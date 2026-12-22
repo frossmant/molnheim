@@ -81,7 +81,7 @@ if env_flag("WEBVIRTCLOUD_HTTPS"):
     CSRF_COOKIE_SECURE = True
     SECURE_SSL_REDIRECT = True
     # VMs fetch cloud-init metadata over plain HTTP
-    SECURE_REDIRECT_EXEMPT = [r"^datasource/"]
+    SECURE_REDIRECT_EXEMPT = [r"^datasource/", r"^healthz$"]
     SECURE_HSTS_SECONDS = 31536000
 
 # Application definition

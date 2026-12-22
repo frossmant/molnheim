@@ -5,21 +5,58 @@
 set -eu
 cd /srv/molnheim
 
+# An explicit mount, even an empty one, belongs to the existing Compose layout.
+mkdir -p data /var/www
+for dir in ssh pki backups; do
+    case "$dir" in
+        backups) target=/srv/molnheim/backups ;;
+        *) target=/var/www/.$dir ;;
+    esac
+    if [ -L "$target" ]; then
+        [ "$(readlink "$target")" = "/srv/molnheim/data/$dir" ] || exit 1
+    elif ! grep -Fq " $target " /proc/self/mountinfo && { [ ! -d "$target" ] || [ -z "$(ls -A "$target")" ]; }; then
+        if [ -d "$target" ]; then rmdir "$target"; fi
+        [ ! -L "data/$dir" ] || exit 1
+        mkdir -p "data/$dir"
+        ln -s "/srv/molnheim/data/$dir" "$target"
+    fi
+done
+for dir in data/tls data/ca data/ssh data/pki data/backups; do
+    [ ! -L "$dir" ] || exit 1
+done
+mkdir -p data/tls data/ca
+for path in data/secret_key data/db.sqlite3 data/local_settings.py; do
+    [ ! -L "$path" ] || exit 1
+done
 if [ -z "${MOLNHEIM_SECRET_KEY:-${SECRET_KEY:-}}" ] && [ ! -s data/secret_key ]; then
     (umask 077 && venv/bin/python3 -c 'import secrets; print(secrets.token_urlsafe(50))' > data/secret_key)
 fi
-# the database lives in the data volume
 touch data/db.sqlite3
 ln -sfn /srv/molnheim/data/db.sqlite3 db.sqlite3
-
-# The database holds compute passwords and password hashes: the data (the
-# database, the key, local_settings.py), keys and backups are readable by the
-# panel's user only.
-chown -R www-data:www-data data /var/www/.ssh /var/www/.pki
+chown -Rh www-data:www-data data /var/www/.ssh /var/www/.pki
 chown www-data:www-data backups
-chmod 700 data backups /var/www/.ssh /var/www/.pki
+chmod 700 data data/tls backups /var/www/.ssh /var/www/.pki
 chmod 600 data/db.sqlite3
 [ ! -f data/local_settings.py ] || chmod 600 data/local_settings.py
+
+runuser -u www-data -- venv/bin/python3 conf/docker/provision.py
+: > /etc/nginx/molnheim-tls.inc
+if [ -s data/tls/molnheim.crt ]; then
+    cat > /etc/nginx/molnheim-tls.inc <<'TLS'
+listen 443 ssl;
+ssl_certificate /srv/molnheim/data/tls/molnheim.crt;
+ssl_certificate_key /srv/molnheim/data/tls/molnheim.key;
+TLS
+fi
+nginx -t
+store=/usr/local/share/ca-certificates/molnheim
+mkdir -p "$store"
+rm -f "$store"/*.crt
+for ca in data/ca/*.crt; do
+    [ -f "$ca" ] && [ ! -L "$ca" ] || continue
+    install -m 644 "$ca" "$store/"
+done
+update-ca-certificates --fresh >/dev/null
 
 # Cron uses the container clock. The wizard stores only validated JSON.
 if [ -n "${MOLNHEIM_TIMEZONE:-}" ]; then

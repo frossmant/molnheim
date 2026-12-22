@@ -92,10 +92,9 @@ LABEL org.opencontainers.image.version="0.1" \
       org.opencontainers.image.created="${MOLNHEIM_CREATED}"
 RUN test "$(cat VERSION)" = 0.1 && printf '%s\n' "$MOLNHEIM_REVISION" > REVISION
 
-EXPOSE 80
-# the database, secret key and logs; SSH keys and TLS certificates for the
-# computes; the daily backups
-VOLUME ["/srv/molnheim/data", "/var/www/.ssh", "/var/www/.pki", "/srv/molnheim/backups"]
+EXPOSE 80 443
+# Explicit Compose mounts take precedence over the single data directory.
+VOLUME ["/srv/molnheim/data"]
 
 HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 CMD ["healthcheck"]
 

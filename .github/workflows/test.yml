@@ -219,7 +219,7 @@ jobs:
       # The browser reaches the console through nginx on the panel's port
       - name: Console Through Nginx Only
         run: |
-          [ "$(docker inspect -f '{{json .Config.ExposedPorts}}' molnheim:ci)" = '{"80/tcp":{}}' ]
+          docker inspect -f '{{json .Config.ExposedPorts}}' molnheim:ci | jq -e 'keys == ["443/tcp","80/tcp"]'
           code=$(curl -s -m 5 -o /dev/null -w '%{http_code}' -H 'Connection: Upgrade' -H 'Upgrade: websocket' \
             -H 'Sec-WebSocket-Version: 13' -H 'Sec-WebSocket-Key: dGVzdGtleXRlc3RrZXk9PQ==' http://127.0.0.1:8080/novncd/ || true)
           [ "$code" = 101 ] || { echo "websocket upgrade through nginx: $code"; exit 1; }

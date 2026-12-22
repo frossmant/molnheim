@@ -85,7 +85,7 @@ class Compute(Model):
         default="",
         validators=[validate_gstfsd_key],
         help_text=_(
-            "GSTFSD_KEY in the host's /etc/default/webvirt-gstfsd: the panel sets the root password and SSH key "
+            "GSTFSD_KEY in the host's /etc/default/molnheim-gstfsd: the panel sets the root password and SSH key "
             "of a shut-off VM with it; empty: they cannot be set there"
         ),
     )

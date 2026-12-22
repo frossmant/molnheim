@@ -5,7 +5,7 @@ def earlier_names(apps, schema_editor):
     """The backups made so far named their files from their UUID only."""
     Backup = apps.get_model("vmbackups", "Backup")
     for backup in Backup.objects.all():
-        Backup.objects.filter(pk=backup.pk).update(prefix=f"wvc-{backup.uuid}")
+        Backup.objects.filter(pk=backup.pk).update(prefix=f"molnheim-{backup.uuid}")
 
 
 class Migration(migrations.Migration):

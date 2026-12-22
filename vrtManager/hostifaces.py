@@ -11,7 +11,7 @@ instead, over the SSH login of its qemu+ssh connection (read-only commands):
 and hands it on as objects with the calls the panel makes of a libvirt virInterface (name,
 MACString, XMLDesc, isActive). Nothing on the host is changed: such a host's interfaces are
 shown read-only (can_change_interfaces answers no). A connection other than SSH, or
-WEBVIRTCLOUD_HOST_INTERFACES=0, lists none, as before.
+MOLNHEIM_HOST_INTERFACES=0, lists none, as before.
 """
 import json
 import logging
@@ -340,8 +340,8 @@ class HostIface:
 
 # ------------------------------------------------------------------------- fetching over SSH
 def _off():
-    """WEBVIRTCLOUD_HOST_INTERFACES=0 turns the SSH read off."""
-    return os.environ.get("WEBVIRTCLOUD_HOST_INTERFACES", "1").strip() == "0"
+    """MOLNHEIM_HOST_INTERFACES=0 turns the SSH read off."""
+    return os.environ.get("MOLNHEIM_HOST_INTERFACES", "1").strip() == "0"
 
 
 def ssh_command(uri):

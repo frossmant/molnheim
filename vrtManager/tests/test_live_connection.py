@@ -8,18 +8,18 @@ without a trace.
 TEST_LIBVIRT_SSH_ALIASES=1 adds the ssh tests that need these entries in the
 ssh configuration of the user running the tests (SSH_HOST is the ssh compute):
 
-    Host wvc-alias
+    Host molnheim-alias
         HostName SSH_HOST
-    Host wvc-relay
+    Host molnheim-relay
         HostName 127.0.0.1
         Port 2222
         HostKeyAlias SSH_HOST
-    Host wvc-silent
+    Host molnheim-silent
         HostName 127.0.0.1
         Port 2223
 
 TEST_LIBVIRT_SSH_JUMP=1 adds a ProxyJump test through
-    Host wvc-jump
+    Host molnheim-jump
         HostName SSH_HOST
         ProxyJump user@another-host
 """
@@ -216,7 +216,7 @@ class LiveBoundedOpenTestCase(unittest.TestCase):
 
     @unittest.skipUnless(os.environ.get("TEST_LIBVIRT_SSH_ALIASES"), "Set TEST_LIBVIRT_SSH_ALIASES=1 (see the module docstring)")
     def test_an_ssh_config_alias_is_used(self):
-        conn, _ = timed("wvc-alias", self.ssh_login, "", CONN_SSH)
+        conn, _ = timed("molnheim-alias", self.ssh_login, "", CONN_SSH)
         self.assertNotIsInstance(conn, libvirt.libvirtError)
         self.assertTrue(conn.getVersion())
 
@@ -227,7 +227,7 @@ class LiveBoundedOpenTestCase(unittest.TestCase):
         silent.bind(("127.0.0.1", 2223))
         silent.listen(5)  # no ssh banner ever comes
         self.addCleanup(silent.close)
-        result, took = timed("wvc-silent", self.ssh_login, "", CONN_SSH)
+        result, took = timed("molnheim-silent", self.ssh_login, "", CONN_SSH)
         self.assertIsInstance(result, libvirt.libvirtError)
         self.assertLess(took, CONNECT_TIMEOUT + 1)
 
@@ -235,16 +235,16 @@ class LiveBoundedOpenTestCase(unittest.TestCase):
     def test_a_slow_ssh_open_that_completes_later_is_used(self):
         relay = Relay((self.ssh_host, 22), port=2222, frozen=True)
         self.addCleanup(relay.close)
-        self.check_slow_open_completes_later(("wvc-relay", self.ssh_login, "", CONN_SSH), relay)
+        self.check_slow_open_completes_later(("molnheim-relay", self.ssh_login, "", CONN_SSH), relay)
 
     @unittest.skipUnless(os.environ.get("TEST_LIBVIRT_SSH_ALIASES"), "Set TEST_LIBVIRT_SSH_ALIASES=1 (see the module docstring)")
     def test_a_silent_ssh_host_is_noticed_and_reconnected(self):
         relay = Relay((self.ssh_host, 22), port=2222)
         self.addCleanup(relay.close)
-        self.check_silent_host_is_noticed_and_replaced(("wvc-relay", self.ssh_login, "", CONN_SSH), relay)
+        self.check_silent_host_is_noticed_and_replaced(("molnheim-relay", self.ssh_login, "", CONN_SSH), relay)
 
     @unittest.skipUnless(os.environ.get("TEST_LIBVIRT_SSH_JUMP"), "Set TEST_LIBVIRT_SSH_JUMP=1 (see the module docstring)")
     def test_ssh_through_a_jump_host(self):
-        conn, _ = timed("wvc-jump", self.ssh_login, "", CONN_SSH)
+        conn, _ = timed("molnheim-jump", self.ssh_login, "", CONN_SSH)
         self.assertNotIsInstance(conn, libvirt.libvirtError)
         self.assertTrue(conn.getVersion())

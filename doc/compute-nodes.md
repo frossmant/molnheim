@@ -55,17 +55,17 @@ sudo systemctl stop libvirtd.service; sudo systemctl enable --now libvirtd-tls.s
 
 ## 3. Install gstfsd
 
-gstfsd sets the root password and SSH key of a shut-off VM. The bootstrap script already installed it and made its key; read the key for step 4 with `sudo cat /etc/default/webvirt-gstfsd`. Without the script, or to update gstfsd:
+gstfsd sets the root password and SSH key of a shut-off VM. The bootstrap script already installed it and made its key; read the key for step 4 with `sudo cat /etc/default/molnheim-gstfsd`. Without the script, or to update gstfsd:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/frossmant/molnheim/master/conf/daemon/gstfsd | sudo tee /usr/local/bin/gstfsd > /dev/null
 sudo chmod +x /usr/local/bin/gstfsd
-curl -fsSL https://raw.githubusercontent.com/frossmant/molnheim/master/conf/systemd/webvirt-gstfsd.service | sudo tee /etc/systemd/system/webvirt-gstfsd.service > /dev/null
+curl -fsSL https://raw.githubusercontent.com/frossmant/molnheim/master/conf/systemd/molnheim-gstfsd.service | sudo tee /etc/systemd/system/molnheim-gstfsd.service > /dev/null
 # its key, once: keep the file when you update gstfsd
-[ -s /etc/default/webvirt-gstfsd ] || sudo sh -c 'umask 077 && echo "GSTFSD_KEY=$(python3 -c "import secrets; print(secrets.token_hex(32))")" > /etc/default/webvirt-gstfsd'
-sudo chown root:root /etc/default/webvirt-gstfsd && sudo chmod 600 /etc/default/webvirt-gstfsd
-sudo systemctl daemon-reload && sudo systemctl enable webvirt-gstfsd && sudo systemctl restart webvirt-gstfsd
-sudo cat /etc/default/webvirt-gstfsd   # the key for step 4
+[ -s /etc/default/molnheim-gstfsd ] || sudo sh -c 'umask 077 && echo "GSTFSD_KEY=$(python3 -c "import secrets; print(secrets.token_hex(32))")" > /etc/default/molnheim-gstfsd'
+sudo chown root:root /etc/default/molnheim-gstfsd && sudo chmod 600 /etc/default/molnheim-gstfsd
+sudo systemctl daemon-reload && sudo systemctl enable molnheim-gstfsd && sudo systemctl restart molnheim-gstfsd
+sudo cat /etc/default/molnheim-gstfsd   # the key for step 4
 ```
 
 gstfsd does only what the panel signs with this key. It listens on 127.0.0.1:16510 only, which serves a panel on the compute itself that adds it as `localhost` or `127.0.0.1`.
@@ -73,9 +73,9 @@ gstfsd does only what the panel signs with this key. It listens on 127.0.0.1:165
 **A panel on another machine or in a container** (the Docker setup, also on the compute) reaches it at the compute's address. Its traffic is not encrypted, and a password hash crosses it: allow TCP 16510 only from the panel's IP, on a network you trust. Then let it in:
 
 ```bash
-sudo sed -i '/^GSTFSD_BIND_HOST=/d; /^GSTFSD_ALLOW_REMOTE=/d' /etc/default/webvirt-gstfsd
-printf 'GSTFSD_BIND_HOST=0.0.0.0\nGSTFSD_ALLOW_REMOTE=1\n' | sudo tee -a /etc/default/webvirt-gstfsd > /dev/null
-sudo systemctl restart webvirt-gstfsd
+sudo sed -i '/^GSTFSD_BIND_HOST=/d; /^GSTFSD_ALLOW_REMOTE=/d' /etc/default/molnheim-gstfsd
+printf 'GSTFSD_BIND_HOST=0.0.0.0\nGSTFSD_ALLOW_REMOTE=1\n' | sudo tee -a /etc/default/molnheim-gstfsd > /dev/null
+sudo systemctl restart molnheim-gstfsd
 ```
 
 A running VM gets its password and keys through its QEMU guest agent instead, without gstfsd. On RHEL-family guests, SELinux lets the agent add SSH keys only after `sudo setsebool -P virt_qemu_ga_manage_ssh on` inside the guest.

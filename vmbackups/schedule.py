@@ -35,7 +35,7 @@ RETRY_AFTER = datetime.timedelta(hours=1)  # a deletion or check that failed is 
 # each compute's submissions in a task of their own, at most one a compute: with a thread for every
 # compute, hung hosts take no thread a healthy host's task needs (threads start only when needed)
 THREADS = 64
-_pool = ThreadPoolExecutor(THREADS, thread_name_prefix="wvc-schedule")
+_pool = ThreadPoolExecutor(THREADS, thread_name_prefix="molnheim-schedule")
 _tasks = {}  # compute id -> the future of its last task
 _read = set()  # (compute id, local day) whose VMs an "every VM of" schedule has read from the host
 

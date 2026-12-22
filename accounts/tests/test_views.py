@@ -96,8 +96,8 @@ class AccountsTestCase(TestCase):
             reverse("accounts:change_password"),
             {
                 "old_password": "wrongpass",
-                "new_password1": "Wvc-changed-9",
-                "new_password2": "Wvc-changed-9",
+                "new_password1": "Molnheim-changed-9",
+                "new_password2": "Molnheim-changed-9",
             },
         )
         self.assertEqual(response.status_code, 200)
@@ -106,15 +106,15 @@ class AccountsTestCase(TestCase):
             reverse("accounts:change_password"),
             {
                 "old_password": "test",
-                "new_password1": "Wvc-changed-9",
-                "new_password2": "Wvc-changed-9",
+                "new_password1": "Molnheim-changed-9",
+                "new_password2": "Molnheim-changed-9",
             },
         )
         self.assertRedirects(response, reverse("accounts:profile"))
 
         self.client.logout()
 
-        logged_in = self.client.login(request=RequestFactory().get("/"), username="test", password="Wvc-changed-9")
+        logged_in = self.client.login(request=RequestFactory().get("/"), username="test", password="Molnheim-changed-9")
         self.assertTrue(logged_in)
 
     def test_the_user_and_the_vm_of_a_new_ownership_are_searched(self):

@@ -216,7 +216,7 @@ class _UploadTarget:
         normalize = posixpath.normpath if self.remote else os.path.abspath
         self.base = normalize(path)
         self.final = normalize(join(self.base, file_name))
-        self.part = normalize(join(self.base, f"{file_name}.wvc_upload_{upload_id}.part"))
+        self.part = normalize(join(self.base, f"{file_name}.molnheim_upload_{upload_id}.part"))
         for target in (self.final, self.part):
             if self.remote:
                 contained = target.startswith(self.base.rstrip("/") + "/")

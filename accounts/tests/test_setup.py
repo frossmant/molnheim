@@ -17,18 +17,18 @@ from molnheim.environment import apply_aliases
 class EnvironmentTests(SimpleTestCase):
     def test_aliases_and_legacy_settings(self):
         env = {"MOLNHEIM_HTTPS": "true", "MOLNHEIM_LDAP_ENABLED": "false", "MOLNHEIM_TIMEZONE": "Europe/Stockholm",
-               "MOLNHEIM_EMAIL_USE_TLS": "1", "WEBVIRTCLOUD_DB_HOST": "db", "MOLNHEIM_COMPUTES": "vm=host"}
+               "MOLNHEIM_EMAIL_USE_TLS": "1", "MOLNHEIM_DB_HOST": "db", "MOLNHEIM_COMPUTES": "vm=host"}
         apply_aliases(env)
-        self.assertEqual(env["WEBVIRTCLOUD_HTTPS"], "1")
-        self.assertEqual(env["WEBVIRTCLOUD_LDAP"], "0")
-        self.assertEqual(env["WEBVIRTCLOUD_DB_HOST"], "db")
-        self.assertEqual(env["WEBVIRTCLOUD_COMPUTES"], "vm=host")
+        self.assertEqual(env["MOLNHEIM_HTTPS"], "1")
+        self.assertEqual(env["MOLNHEIM_LDAP_ENABLED"], "0")
+        self.assertEqual(env["MOLNHEIM_DB_HOST"], "db")
+        self.assertEqual(env["MOLNHEIM_COMPUTES"], "vm=host")
         self.assertEqual(env["TZ"], "Europe/Stockholm")
         self.assertEqual(env["EMAIL_USE_TLS"], "1")
 
     def test_invalid_configuration_stops_startup(self):
         for env in [{"MOLNHEIM_HTTPS": "maybe"}, {"MOLNHEIM_DATABASE": "postgresql"},
-                    {"MOLNHEIM_DATABASE": "sqlite", "WEBVIRTCLOUD_DB_HOST": "db"}]:
+                    {"MOLNHEIM_DATABASE": "sqlite", "MOLNHEIM_DB_HOST": "db"}]:
             with self.subTest(env=env), self.assertRaises(ImproperlyConfigured):
                 apply_aliases(env)
 

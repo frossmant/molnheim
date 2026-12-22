@@ -17,7 +17,7 @@ if [ "$engine" = podman ]; then export BUILDAH_FORMAT=docker; fi
 FROM $name:base
 RUN apt-get update -qq && apt-get install -y --no-install-recommends strace
 BUILD
-"$engine" run -d --network none --hostname localhost --name "$name" -e WEBVIRTCLOUD_TLS=1 -e WEBVIRTCLOUD_HTTPS=1 \
+"$engine" run -d --network none --hostname localhost --name "$name" -e MOLNHEIM_TLS=1 -e MOLNHEIM_HTTPS=1 \
     -e MOLNHEIM_ADMIN_PASSWORD="$(od -An -N24 -tx1 /dev/urandom | tr -d ' \n')" \
     --entrypoint strace "$name:trace" -f -e trace=connect,sendto,sendmsg -o /tmp/network.log \
     start supervisord -c /etc/supervisor/supervisord.conf

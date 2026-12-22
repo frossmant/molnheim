@@ -13,7 +13,7 @@ from computes.utils import refresh_instance_database
 
 class ChangedConnectionTests(TestCase):
     def setUp(self):
-        self.compute = Compute.objects.create(name="kvm1", hostname="192.0.2.1", login="wvc", password="old", type=1)
+        self.compute = Compute.objects.create(name="kvm1", hostname="192.0.2.1", login="molnheim", password="old", type=1)
 
     @patch("computes.models.connection_manager")
     def test_the_old_connection_is_retired_on_a_change_and_a_delete(self, manager):
@@ -22,16 +22,16 @@ class ChangedConnectionTests(TestCase):
         manager.retire_connection.assert_not_called()  # the same connection
         self.compute.password = "new"
         self.compute.save()
-        manager.retire_connection.assert_called_once_with("192.0.2.1", "wvc", "old", 1)
+        manager.retire_connection.assert_called_once_with("192.0.2.1", "molnheim", "old", 1)
         self.compute.delete()
-        manager.retire_connection.assert_called_with("192.0.2.1", "wvc", "new", 1)
+        manager.retire_connection.assert_called_with("192.0.2.1", "molnheim", "new", 1)
 
     @patch("computes.models.wvmHostDetails")
     @patch("computes.models.connection_manager")
     def test_a_connection_checked_is_opened_anew(self, manager, host):
         manager.retire_connection.side_effect = lambda *args: host.assert_not_called()
-        Compute(name="kvm2", hostname="192.0.2.2", login="wvc", password="pw", type=1).clean()
-        manager.retire_connection.assert_called_once_with("192.0.2.2", "wvc", "pw", 1)
+        Compute(name="kvm2", hostname="192.0.2.2", login="molnheim", password="pw", type=1).clean()
+        manager.retire_connection.assert_called_once_with("192.0.2.2", "molnheim", "pw", 1)
         host.assert_called_once()
 
     def test_a_listing_read_before_the_compute_changed_is_not_saved(self):

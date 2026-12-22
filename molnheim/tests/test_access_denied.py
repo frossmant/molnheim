@@ -17,7 +17,7 @@ class AccessDeniedTests(TestCase):
         self.assertEqual(row.message, "Access denied (403): GET /admin/users/")
 
     def test_a_refused_api_token_is_logged(self):
-        response = self.client.get(reverse("instance-list"), HTTP_AUTHORIZATION="Token wvc_" + "0" * 64)
+        response = self.client.get(reverse("instance-list"), HTTP_AUTHORIZATION="Token mol_" + "0" * 64)
         self.assertEqual(response.status_code, 401)
         self.assertEqual(Logs.objects.get(message__startswith="Access denied").message, "Access denied (401): GET /api/v1/instances/")
 

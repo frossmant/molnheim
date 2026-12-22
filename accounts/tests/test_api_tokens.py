@@ -25,7 +25,7 @@ class ApiTokenTests(TestCase):
         self.client.force_login(self.user)
         response = self.client.post(reverse("accounts:api_token_create"), {"name": name, "days": days}, follow=True)
         self.assertEqual(response.status_code, 200)
-        return re.search(r"wvc_[0-9a-f]{64}", response.content.decode()).group(0)
+        return re.search(r"mol_[0-9a-f]{64}", response.content.decode()).group(0)
 
     def api(self, token):
         self.client.logout()
@@ -69,7 +69,7 @@ class ApiTokenTests(TestCase):
         token = self.make()
         ApiToken.objects.update(expiry=timezone.now() - timedelta(seconds=1))
         self.assertEqual(self.api(token).status_code, 401)
-        self.assertEqual(self.api("wvc_" + "0" * 64).status_code, 401)
+        self.assertEqual(self.api("mol_" + "0" * 64).status_code, 401)
 
     def test_an_inactive_users_token_is_refused(self):
         token = self.make()
@@ -100,7 +100,7 @@ class ApiTokenTests(TestCase):
         self.client.force_login(self.user)
         response = self.client.post(reverse("accounts:api_token_create"), {"name": " ", "days": "30"})
         self.assertFalse(ApiToken.objects.exists())
-        self.assertNotRegex(response.content.decode(), r"wvc_[0-9a-f]{64}")
+        self.assertNotRegex(response.content.decode(), r"mol_[0-9a-f]{64}")
 
     def test_knox_makes_no_table_of_its_own(self):
         # accounts.ApiToken replaces knox's AuthToken; a knox_authtoken table
@@ -135,7 +135,7 @@ class ApiTokenTests(TestCase):
             self.make(name=f"t{number}")
         response = self.client.post(reverse("accounts:api_token_create"), {"name": "one more", "days": "30"})
         self.assertEqual(ApiToken.objects.filter(user=self.user).count(), 10)
-        self.assertNotRegex(response.content.decode(), r"wvc_[0-9a-f]{64}")
+        self.assertNotRegex(response.content.decode(), r"mol_[0-9a-f]{64}")
         self.assertIn("at most 10", response.content.decode())
 
     def test_a_form_sent_twice_makes_one_token(self):
@@ -163,7 +163,7 @@ class AdminApiTokenTests(TestCase):
         self.admin = get_user_model().objects.create_superuser("tok-admin", "admin@example.com", "pw")
         self.client.force_login(self.user)
         response = self.client.post(reverse("accounts:api_token_create"), {"name": "ansible", "days": "90"}, follow=True)
-        self.token = re.search(r"wvc_[0-9a-f]{64}", response.content.decode()).group(0)
+        self.token = re.search(r"mol_[0-9a-f]{64}", response.content.decode()).group(0)
         self.stored = ApiToken.objects.get(user=self.user)
 
     def delete_url(self, user):

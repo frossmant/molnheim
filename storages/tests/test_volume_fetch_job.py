@@ -52,10 +52,10 @@ class FetchJobTestCase(TransactionTestCase):
         return Operation.objects.filter(kind="volume.fetch").first()
 
     def run_job(self, op, chunks, size=None):
-        acquire("wvc-test:1:a", "wvc-test")
-        Operation.objects.filter(pk=op.pk).update(state=Operation.RUNNING, worker="wvc-test:1:a")
+        acquire("molnheim-test:1:a", "molnheim-test")
+        Operation.objects.filter(pk=op.pk).update(state=Operation.RUNNING, worker="molnheim-test:1:a")
         op.refresh_from_db()
-        ctx = Context(op, SimpleNamespace(identity="wvc-test:1:a"))
+        ctx = Context(op, SimpleNamespace(identity="molnheim-test:1:a"))
         with patch("storages.jobs.open_download", return_value=answer(chunks, size)) as get:
             FetchVolume().precheck(op, ctx)
             result = FetchVolume().run(op, ctx)
@@ -105,13 +105,13 @@ class FetchJobTestCase(TransactionTestCase):
 
     def test_an_address_that_fails_says_why(self):
         op = self.queue()
-        acquire("wvc-test:1:a", "wvc-test")
-        Operation.objects.filter(pk=op.pk).update(state=Operation.RUNNING, worker="wvc-test:1:a")
+        acquire("molnheim-test:1:a", "molnheim-test")
+        Operation.objects.filter(pk=op.pk).update(state=Operation.RUNNING, worker="molnheim-test:1:a")
         op.refresh_from_db()
         failing = util.OperationError("The server answered 404 Not Found, not the whole file")
         with patch("storages.jobs.open_download", side_effect=failing), \
                 self.assertRaisesRegex(util.OperationError, "404 Not Found"):
-            FetchVolume().run(op, Context(op, SimpleNamespace(identity="wvc-test:1:a")))
+            FetchVolume().run(op, Context(op, SimpleNamespace(identity="molnheim-test:1:a")))
         self.stg.new_raw_volume.assert_not_called()
 
     def test_a_name_taken_meanwhile_deletes_nothing(self):

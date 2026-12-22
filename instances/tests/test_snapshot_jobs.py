@@ -48,10 +48,10 @@ class SnapshotJobsTestCase(TransactionTestCase):
                       set(Claim.objects.values_list("resource", "mode")))
         self.assertFalse(self.proxy.create_snapshot.called or self.proxy.create_external_snapshot.called
                          or self.proxy.snapshot_revert.called or self.proxy.revert_external_snapshot.called)
-        acquire("wvc-test:1:a", "wvc-test")
-        Operation.objects.filter(pk=op.pk).update(state=Operation.RUNNING, worker="wvc-test:1:a")
+        acquire("molnheim-test:1:a", "molnheim-test")
+        Operation.objects.filter(pk=op.pk).update(state=Operation.RUNNING, worker="molnheim-test:1:a")
         op.refresh_from_db()
-        ctx = Context(op, SimpleNamespace(identity="wvc-test:1:a"))
+        ctx = Context(op, SimpleNamespace(identity="molnheim-test:1:a"))
         kind = get_kind(op.kind)
         kind.precheck(op, ctx)
         return op, kind.run(op, ctx)

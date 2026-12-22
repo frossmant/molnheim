@@ -45,10 +45,10 @@ class VolumeCloneJobTestCase(TransactionTestCase):
                              set(Claim.objects.values_list("resource", "mode")))
         self.stg.clone_volume.assert_not_called()
 
-        acquire("wvc-test:1:a", "wvc-test")
-        Operation.objects.filter(pk=op.pk).update(state=Operation.RUNNING, worker="wvc-test:1:a")
+        acquire("molnheim-test:1:a", "molnheim-test")
+        Operation.objects.filter(pk=op.pk).update(state=Operation.RUNNING, worker="molnheim-test:1:a")
         op.refresh_from_db()
-        CloneVolume().run(op, Context(op, SimpleNamespace(identity="wvc-test:1:a")))
+        CloneVolume().run(op, Context(op, SimpleNamespace(identity="molnheim-test:1:a")))
         op.refresh_from_db()
         self.stg.get_volume.assert_called_with("base.qcow2")
         self.stg.clone_volume.assert_called_once_with(self.stg.get_volume.return_value, "copy.qcow2", None, False)

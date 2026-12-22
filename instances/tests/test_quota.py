@@ -57,7 +57,7 @@ class QuotaTests(TestCase):
         get_settings()  # app settings are normally loaded by middleware
         self.user = get_user_model().objects.create_user("quota-user", password="pw")
         UserAttributes.objects.create(user=self.user, max_instances=5, max_cpus=8, max_memory=8192, max_disk_size=100)
-        self.up = Compute.objects.create(name="up", hostname="wvc-alias", login="root", password="", type=2)
+        self.up = Compute.objects.create(name="up", hostname="molnheim-alias", login="root", password="", type=2)
         self.down = Compute.objects.create(name="down", hostname="192.0.2.1", login="u", password="p", type=1)
         self.status_checks = []
 

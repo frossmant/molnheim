@@ -26,7 +26,7 @@ from vmbackups.jobs import VerifyBackup
 from vmbackups.models import Backup, BackupFile, BackupTarget, BackupTargetPool
 from vrtManager.util import OperationError
 
-WORKER = "wvc-test:1:v"
+WORKER = "molnheim-test:1:v"
 DOMAIN = b"<domain/>"
 
 
@@ -103,7 +103,7 @@ class VerifyBackupTests(TransactionTestCase):
     def verify(self, backup=None):
         backup = backup or self.incremental
         op = jobs.submit("backup.verify", self.admin, {"backup": str(backup.uuid)}, f"key-{uuid4().hex[:12]}")
-        acquire(WORKER, "wvc-test")
+        acquire(WORKER, "molnheim-test")
         Operation.objects.filter(pk=op.pk).update(state=Operation.RUNNING, worker=WORKER)
         op.refresh_from_db()
         try:

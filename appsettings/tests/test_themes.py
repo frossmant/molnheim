@@ -1,4 +1,4 @@
-"""static/css/themes holds every theme in dev/scss/wvc-themes, compiled from
+"""static/css/themes holds every theme in dev/scss/molnheim-themes, compiled from
 these sources with the pinned libsass (manage.py build_themes)."""
 
 from django.test import SimpleTestCase
@@ -9,7 +9,7 @@ from appsettings.views import THEMES_DIR
 
 class ThemeTests(SimpleTestCase):
     def test_the_shipped_themes_are_compiled_from_these_sources(self):
-        themes = sorted(p.name for p in (SCSS / "wvc-themes").iterdir() if p.is_dir())
+        themes = sorted(p.name for p in (SCSS / "molnheim-themes").iterdir() if p.is_dir())
         self.assertIn("zephyr", themes)
         self.assertEqual(sorted(p.name for p in THEMES_DIR.iterdir()), [f"{theme}.min.css" for theme in themes])
         for theme in themes:

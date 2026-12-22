@@ -47,7 +47,7 @@ urlpatterns = [
     re_path(r"^api/(?:.*/)?$", api_not_found),
 ]
 
-# settings-dev installs the toolbar; WEBVIRTCLOUD_DEBUG alone does not
+# settings-dev installs the toolbar; MOLNHEIM_DEBUG alone does not
 if "debug_toolbar" in settings.INSTALLED_APPS:
     import debug_toolbar
 

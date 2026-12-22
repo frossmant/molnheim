@@ -12,7 +12,7 @@ from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 from django.db import connection
 
-PREFIX = "webvirtcloud-backup-"
+PREFIX = "molnheim-backup-"
 
 
 class Command(BaseCommand):

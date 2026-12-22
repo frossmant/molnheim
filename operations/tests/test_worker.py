@@ -152,7 +152,7 @@ class WorkerTestCase(TransactionTestCase):
 
     def test_a_connection_error_fails_the_job_without_naming_the_host(self):
         op = self.submit("test.noop", {}, "key-00000001")
-        failure = ConnectionFailed("Cannot connect to qemu+ssh://root@wvc-test-host.example.com/system")
+        failure = ConnectionFailed("Cannot connect to qemu+ssh://root@molnheim-test-host.example.com/system")
         with patch.object(fakes.NoopKind, "precheck", side_effect=failure):
             self.start()
             self.assertTrue(wait_for(lambda: state(op) == Operation.FAILED))
@@ -394,7 +394,7 @@ class RequestJobTestCase(TransactionTestCase):
 
 class DataDirTestCase(SimpleTestCase):
     def test_the_data_dir_does_not_follow_the_log_file(self):
-        with self.settings(WEBVIRTCLOUD_LOG_FILE="/var/log/wvc-test/webvirtcloud.log"):
+        with self.settings(MOLNHEIM_LOG_FILE="/var/log/molnheim-test/molnheim.log"):
             moved = data_dir()
         self.assertEqual(str(moved), str(settings.BASE_DIR / "data"))
 
@@ -416,18 +416,18 @@ class HostIdentityTestCase(SimpleTestCase):
 
     def test_an_id_another_worker_created_first_is_kept(self):
         def lose_the_race(src, dst):
-            open(dst, "w").write("wvc-test-first")
+            open(dst, "w").write("molnheim-test-first")
             raise FileExistsError(dst)
 
         with patch("operations.worker.os.link", side_effect=lose_the_race):
-            self.assertEqual(host_identity(self.dir), "wvc-test-first")
+            self.assertEqual(host_identity(self.dir), "molnheim-test-first")
         self.assertEqual(sorted(os.listdir(self.dir)), ["node_id"])
 
     def test_a_new_hostname_on_the_same_data_dir_is_the_same_host(self):
         # a recreated container gets a new hostname but keeps its data volume
-        with patch("operations.worker.socket.gethostname", return_value="wvc-test-a"):
+        with patch("operations.worker.socket.gethostname", return_value="molnheim-test-a"):
             first = host_identity(self.dir)
-        with patch("operations.worker.socket.gethostname", return_value="wvc-test-b"):
+        with patch("operations.worker.socket.gethostname", return_value="molnheim-test-b"):
             self.assertEqual(host_identity(self.dir), first)
 
 

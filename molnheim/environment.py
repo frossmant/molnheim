@@ -9,8 +9,7 @@ FLAGS = {
     "HTTPS", "DEBUG", "SERIAL_CONSOLE", "HOST_INTERFACES", "EMAIL_USE_TLS", "LDAP_ENABLED",
     "LDAP_MIRROR_GROUPS", "LDAP_START_TLS", "LDAP_TLS_VERIFY", "SETUP",
 }
-SPECIAL = {"TIMEZONE": "TZ", "LDAP_ENABLED": "WEBVIRTCLOUD_LDAP", "SETUP": "MOLNHEIM_SETUP"}
-LEGACY = {"LOG_FILE", "COMPUTES", "COMPUTES_LOGIN", "TEST_DB"}
+SPECIAL = {"TIMEZONE": "TZ"}
 
 
 def apply_aliases(env):
@@ -27,11 +26,11 @@ def apply_aliases(env):
             env[SPECIAL[name]] = value
         elif name in DIRECT:
             env[name] = value
-        elif name in FLAGS or name in LEGACY or name.startswith(("DB_", "LDAP_")):
-            env["WEBVIRTCLOUD_" + name] = value
+        elif name in FLAGS:
+            env[key] = value
 
     database = env.get("MOLNHEIM_DATABASE", "").lower()
-    host = env.get("WEBVIRTCLOUD_DB_HOST")
+    host = env.get("MOLNHEIM_DB_HOST")
     if database not in ("", "sqlite", "postgresql"):
         raise ImproperlyConfigured("MOLNHEIM_DATABASE must be sqlite or postgresql")
     if database == "postgresql" and not host:

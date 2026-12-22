@@ -139,7 +139,7 @@ class _HostRead(threading.Thread):
     thread: one stuck on its host does not hold the process when it exits."""
 
     def __init__(self, compute, read, stand_in=(None, 0)):
-        super().__init__(daemon=True, name=f"wvc-host-{compute.pk}")
+        super().__init__(daemon=True, name=f"molnheim-host-{compute.pk}")
         self.compute, self.read, self.result, self.ended = compute, read, None, None
         self.stand_in = stand_in  # a "needs" read's: (the result, when it ended) of the one before, if it read
 

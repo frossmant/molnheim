@@ -77,7 +77,7 @@ class InstancesTestCase(TestCase):
             # Add disks for testing
             cls.connection.create_volume(
                 livetest.POOL,
-                "wvc-test-volume",
+                "molnheim-test-volume",
                 1,
                 "qcow2",
                 False,
@@ -92,7 +92,7 @@ class InstancesTestCase(TestCase):
             cls.connection._defineXML(cls.xml)
             refresh_instance_database(cls.compute)
             # The compute may hold other VMs; never pick one of them.
-            cls.instance: Instance = Instance.objects.get(compute=cls.compute, name="wvc-test-vm")
+            cls.instance: Instance = Instance.objects.get(compute=cls.compute, name="molnheim-test-vm")
         except Exception as e:
             cls.instance = None
             if getattr(cls, "connection", None):
@@ -171,16 +171,16 @@ class InstancesTestCase(TestCase):
                 "instances:create_instance", args=[self.compute.id, "x86_64", "q35"]
             ),
             {
-                "name": "wvc-test-new",
+                "name": "molnheim-test-new",
                 "firmware": "BIOS",
                 "vcpu": 1,
                 "vcpu_mode": "host-model",
                 "memory": 128,
                 "device0": "disk",
                 "bus0": "virtio",
-                "images": f"{livetest.POOL}/wvc-test-volume.qcow2",
+                "images": f"{livetest.POOL}/molnheim-test-volume.qcow2",
                 "storage-control": livetest.POOL,
-                "image-control": "wvc-test.qcow2",
+                "image-control": "molnheim-test.qcow2",
                 "networks": "default",
                 "network-control": "default",
                 "cache_mode": "directsync",
@@ -199,7 +199,7 @@ class InstancesTestCase(TestCase):
         self.assertEqual(response.status_code, 302)
         run(Operation.objects.get(kind="instance.create"))
 
-        instance_qs: Instance = Instance.objects.filter(name="wvc-test-new")
+        instance_qs: Instance = Instance.objects.filter(name="molnheim-test-new")
         self.assertEqual(len(instance_qs), 1)
 
         instance = instance_qs[0]
@@ -216,7 +216,7 @@ class InstancesTestCase(TestCase):
 
     def test_create_from_xml(self):
         uuid = str(uuid4())
-        xml = self.xml.replace("wvc-test-vm", "wvc-test-vm-xml")
+        xml = self.xml.replace("molnheim-test-vm", "molnheim-test-vm-xml")
         xml = re.sub(r"\s?<uuid>.*?</uuid>", f"<uuid>{uuid}</uuid>", xml)
         response = self.client.post(
             reverse("instances:create_instance_select_type", args=[self.compute.id]),
@@ -227,7 +227,7 @@ class InstancesTestCase(TestCase):
         )
         self.assertEqual(response.status_code, 302)
 
-        xml_instance_qs: Instance = Instance.objects.filter(name="wvc-test-vm-xml")
+        xml_instance_qs: Instance = Instance.objects.filter(name="molnheim-test-vm-xml")
         self.assertEqual(len(xml_instance_qs), 1)
 
         xml_instance = xml_instance_qs[0]
@@ -397,7 +397,7 @@ class InstancesTestCase(TestCase):
             reverse("instances:add_new_vol", args=[self.instance.id]),
             {
                 "storage": livetest.POOL,
-                "name": "wvc-test-volume-2",
+                "name": "molnheim-test-volume-2",
                 "size": 1,
             },
             HTTP_REFERER=reverse("index"),
@@ -413,7 +413,7 @@ class InstancesTestCase(TestCase):
                 "storage": livetest.POOL,
                 "dev": "vdb",
                 "path": self.instance.disks[1]["path"],
-                "name": "wvc-test-volume-2.qcow2",
+                "name": "molnheim-test-volume-2.qcow2",
             },
             HTTP_REFERER=reverse("index"),
         )
@@ -442,7 +442,7 @@ class InstancesTestCase(TestCase):
             reverse("instances:add_existing_vol", args=[self.instance.id]),
             {
                 "selected_storage": livetest.POOL,
-                "vols": "wvc-test-volume.qcow2",
+                "vols": "molnheim-test-volume.qcow2",
             },
             HTTP_REFERER=reverse("index"),
         )
@@ -455,7 +455,7 @@ class InstancesTestCase(TestCase):
         response = self.client.post(
             reverse("instances:edit_volume", args=[self.instance.id]),
             {
-                "vol_path": f"{livetest.POOL_PATH}/wvc-test-volume.qcow2",
+                "vol_path": f"{livetest.POOL_PATH}/molnheim-test-volume.qcow2",
                 "vol_bus": "virtio",
                 "vol_bus_old": "virtio",
                 "vol_format": "qcow2",
@@ -632,9 +632,9 @@ class InstancesTestCase(TestCase):
         response = self.client.post(
             reverse("instances:clone", args=[self.instance.id]),
             {
-                "name": "wvc-test-vm-clone",
+                "name": "molnheim-test-vm-clone",
                 "clone-net-mac-0": "de:ad:be:ef:de:ad",
-                "disk-vda": "wvc-test-clone.img",
+                "disk-vda": "molnheim-test-clone.img",
                 "clone-title": "",
                 "clone-description": "",
                 "clone": "",
@@ -646,7 +646,7 @@ class InstancesTestCase(TestCase):
         run(Operation.objects.get(kind="instance.clone"))
         self.assertEqual(Instance.objects.count(), instance_count + 1)
 
-        clone_qs = Instance.objects.filter(name="wvc-test-vm-clone")
+        clone_qs = Instance.objects.filter(name="molnheim-test-vm-clone")
         self.assertEqual(len(clone_qs), 1)
         clone = clone_qs[0]
 
@@ -673,9 +673,9 @@ class InstancesTestCase(TestCase):
         response = self.client.post(
             reverse("instances:clone", args=[self.instance.id]),
             {
-                "name": "wvc-test-vm-clone",
+                "name": "molnheim-test-vm-clone",
                 "clone-net-mac-0": "de:ad:be:ef:de:ad",
-                "disk-vda": "wvc-test-clone.img",
+                "disk-vda": "molnheim-test-clone.img",
                 "clone-title": "",
                 "clone-description": "",
                 "clone": "",
@@ -693,9 +693,9 @@ class InstancesTestCase(TestCase):
         response = self.client.post(
             reverse("instances:clone", args=[self.instance.id]),
             {
-                "name": "wvc-test-vm",
+                "name": "molnheim-test-vm",
                 "clone-net-mac-0": "de:ad:be:ef:de:ad",
-                "disk-vda": "wvc-test.img",
+                "disk-vda": "molnheim-test.img",
                 "clone-title": "",
                 "clone-description": "",
                 "clone": "",
@@ -725,9 +725,9 @@ class InstancesTestCase(TestCase):
         response = self.client.post(
             reverse("instances:clone", args=[self.instance.id]),
             {
-                "name": "wvc-test-vm-clone",
+                "name": "molnheim-test-vm-clone",
                 "clone-net-mac-0": "gh:ad:be:ef:de:ad",
-                "disk-vda": "wvc-test-clone.img",
+                "disk-vda": "molnheim-test-clone.img",
                 "clone-title": "",
                 "clone-description": "",
                 "clone": "",

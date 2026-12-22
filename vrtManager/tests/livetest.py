@@ -12,9 +12,9 @@ import os
 import libvirt
 import time
 
-PREFIX = "wvc-test-"
-POOL = "wvc-test"
-POOL_PATH = "/var/lib/libvirt/wvc-test"
+PREFIX = "molnheim-test-"
+POOL = "molnheim-test"
+POOL_PATH = "/var/lib/libvirt/molnheim-test"
 
 UNDEFINE_FLAGS = (
     libvirt.VIR_DOMAIN_UNDEFINE_MANAGED_SAVE

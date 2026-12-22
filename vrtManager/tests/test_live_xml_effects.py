@@ -32,7 +32,7 @@ def domain_xml(name, disk, iso):
 <domain type='kvm'>
   <name>{name}</name>
   <title>original title</title>
-  <metadata><app:info xmlns:app='http://example.com/wvc-test'>keep-metadata</app:info></metadata>
+  <metadata><app:info xmlns:app='http://example.com/molnheim-test'>keep-metadata</app:info></metadata>
   <memory unit='MiB'>128</memory>
   <currentMemory unit='MiB'>128</currentMemory>
   <memoryBacking><nosharepages/></memoryBacking>

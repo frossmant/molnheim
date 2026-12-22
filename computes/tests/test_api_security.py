@@ -179,7 +179,7 @@ class APISecurityTestCase(TestCase):
 
     def test_busy_instance_api_does_not_report_success(self):
         self.client.force_login(self.regular_user)
-        with patch("instances.views.libvirt_instance_lock", side_effect=claims.Busy("instance:wvc-test")), patch(
+        with patch("instances.views.libvirt_instance_lock", side_effect=claims.Busy("instance:molnheim-test")), patch(
             "instances.models.wvmInstance"
         ) as proxy:
             response = self.client.post(

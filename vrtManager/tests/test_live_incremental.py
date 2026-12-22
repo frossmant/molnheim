@@ -80,12 +80,12 @@ class LiveIncrementalTestCase(SimpleTestCase):
         self.write(dom, "0xaa", 0)
         for offset in range(8, 16):
             self.write(dom, "0xdd", offset * MIB)
-        self.backup(proxy, NAME + "-full.qcow2", checkpoint="wvc-1")
+        self.backup(proxy, NAME + "-full.qcow2", checkpoint="molnheim-1")
         self.write(dom, "0xbb", 2 * MIB)
-        self.assertGreaterEqual(proxy.checkpoint_sizes("wvc-1", ["vda"])["vda"], MIB)  # the block written since
-        self.backup(proxy, NAME + "-inc1.qcow2", incremental="wvc-1", checkpoint="wvc-2", backing=NAME + "-full.qcow2")
+        self.assertGreaterEqual(proxy.checkpoint_sizes("molnheim-1", ["vda"])["vda"], MIB)  # the block written since
+        self.backup(proxy, NAME + "-inc1.qcow2", incremental="molnheim-1", checkpoint="molnheim-2", backing=NAME + "-full.qcow2")
         self.write(dom, "0xcc", 4 * MIB)
-        self.backup(proxy, NAME + "-inc2.qcow2", incremental="wvc-2", checkpoint="wvc-3", backing=NAME + "-inc1.qcow2")
+        self.backup(proxy, NAME + "-inc2.qcow2", incremental="molnheim-2", checkpoint="molnheim-3", backing=NAME + "-inc1.qcow2")
 
         pool.refresh(0)
         inc2 = pool.storageVolLookupByName(NAME + "-inc2.qcow2")
@@ -103,16 +103,16 @@ class LiveIncrementalTestCase(SimpleTestCase):
         self.assertEqual(data[MIB:2 * MIB].count(0), MIB)
         self.assertEqual(data[8 * MIB:16 * MIB], b"\xdd" * 8 * MIB)
 
-        proxy.prune_checkpoints(keep={"wvc-3"}, known={"wvc-1": 1, "wvc-2": 2, "wvc-3": 3}, devs=["vda"])
-        self.assertEqual([c.getName() for c in dom.listAllCheckpoints(0)], ["wvc-3"])
+        proxy.prune_checkpoints(keep={"molnheim-3"}, known={"molnheim-1": 1, "molnheim-2": 2, "molnheim-3": 3}, devs=["vda"])
+        self.assertEqual([c.getName() for c in dom.listAllCheckpoints(0)], ["molnheim-3"])
         nodes = json.loads(libvirt_qemu.qemuMonitorCommand(
             dom, json.dumps({"execute": "query-named-block-nodes", "arguments": {"flat": True}}), 0))["return"]
-        self.assertEqual(sorted({b["name"] for n in nodes for b in n.get("dirty-bitmaps", [])}), ["wvc-3"])
+        self.assertEqual(sorted({b["name"] for n in nodes for b in n.get("dirty-bitmaps", [])}), ["molnheim-3"])
 
         # after a migration the checkpoint's record is gone, its bitmap is not: the pruning finds it
-        dom.checkpointLookupByName("wvc-3").delete(libvirt.VIR_DOMAIN_CHECKPOINT_DELETE_METADATA_ONLY)
-        self.assertIsNone(proxy.checkpoint_sizes("wvc-3", ["vda"]))
-        proxy.prune_checkpoints(keep=set(), known={"wvc-3": 3}, devs=["vda"])
+        dom.checkpointLookupByName("molnheim-3").delete(libvirt.VIR_DOMAIN_CHECKPOINT_DELETE_METADATA_ONLY)
+        self.assertIsNone(proxy.checkpoint_sizes("molnheim-3", ["vda"]))
+        proxy.prune_checkpoints(keep=set(), known={"molnheim-3": 3}, devs=["vda"])
         nodes = json.loads(libvirt_qemu.qemuMonitorCommand(
             dom, json.dumps({"execute": "query-named-block-nodes", "arguments": {"flat": True}}), 0))["return"]
         self.assertEqual([b for n in nodes for b in n.get("dirty-bitmaps", [])], [])

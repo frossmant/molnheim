@@ -15,7 +15,7 @@ class OverviewStatusTests(TestCase):
             get_user_model().objects.create_superuser(username="ov-admin", password="pwd", email="ov@example.com")
         )
         # an ssh_config alias: not a name a TCP probe can reach
-        self.compute = Compute.objects.create(name="ov-alias", hostname="wvc-alias", login="root", password="", type=2)
+        self.compute = Compute.objects.create(name="ov-alias", hostname="molnheim-alias", login="root", password="", type=2)
 
     def test_compute_list_shows_why_a_host_is_not_connected(self):
         with patch.object(Compute, "status", new_callable=PropertyMock, return_value=False), patch.object(

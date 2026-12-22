@@ -10,7 +10,7 @@ class ProvisionTests(TestCase):
     def test_tls_renewal_and_operator_certificate(self):
         with TemporaryDirectory() as tmp:
             folder = Path(tmp)
-            env = {"WEBVIRTCLOUD_TLS": "1", "ALLOWED_HOSTS": "nas,10.0.0.1",
+            env = {"MOLNHEIM_TLS": "1", "ALLOWED_HOSTS": "nas,10.0.0.1",
                    "CSRF_TRUSTED_ORIGINS": "https://panel.test:8443"}
             tls(folder, env)
             cert = folder / "molnheim.crt"

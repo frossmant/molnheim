@@ -28,12 +28,12 @@ Keep a copy off the Docker host. See [restore and rollback](upgrading.md#restore
 
 ### Off-site copy
 
-`webvirt-offsite.timer` copies the backups every day at 03:45 with [restic](https://restic.net) over SFTP to another server, encrypted with a password that only you and the panel's host hold, and keeps 7 daily, 4 weekly and 6 monthly copies there. It runs on the panel's host as root, also with Docker. It fails, and `journalctl -u webvirt-offsite` says why, when the newest backup is older than 26 hours or the copy does not finish.
+`molnheim-offsite.timer` copies the backups every day at 03:45 with [restic](https://restic.net) over SFTP to another server, encrypted with a password that only you and the panel's host hold, and keeps 7 daily, 4 weekly and 6 monthly copies there. It runs on the panel's host as root, also with Docker. It fails, and `journalctl -u molnheim-offsite` says why, when the newest backup is older than 26 hours or the copy does not finish.
 
-On the other server, create the user the copies go to (`wvcbackup` on `backup.example.com` below):
+On the other server, create the user the copies go to (`molnheimbackup` on `backup.example.com` below):
 
 ```bash
-useradd -m wvcbackup && install -d -o wvcbackup -m 700 ~wvcbackup/.ssh
+useradd -m molnheimbackup && install -d -o molnheimbackup -m 700 ~molnheimbackup/.ssh
 ```
 
 On the panel's host, from a root shell in a source checkout:
@@ -42,40 +42,40 @@ On the panel's host, from a root shell in a source checkout:
 
    ```bash
    apt-get -y install restic curl
-   install -m 755 conf/webvirt-offsite.sh /usr/local/sbin/webvirt-offsite
-   cp conf/systemd/webvirt-offsite.service conf/systemd/webvirt-offsite.timer /etc/systemd/system/
+   install -m 755 conf/molnheim-offsite.sh /usr/local/sbin/molnheim-offsite
+   cp conf/systemd/molnheim-offsite.service conf/systemd/molnheim-offsite.timer /etc/systemd/system/
    ```
 
 2. Give the host a key of its own for the other server:
 
    ```bash
    install -d -m 700 /root/.ssh
-   ssh-keygen -q -t ed25519 -N '' -f /root/.ssh/webvirtcloud-offsite
+   ssh-keygen -q -t ed25519 -N '' -f /root/.ssh/molnheim-offsite
    cat >> /root/.ssh/config <<'EOF'
-   Host webvirtcloud-offsite
+   Host molnheim-offsite
      HostName backup.example.com
-     User wvcbackup
-     IdentityFile /root/.ssh/webvirtcloud-offsite
+     User molnheimbackup
+     IdentityFile /root/.ssh/molnheim-offsite
    EOF
    ```
 
-   Add `/root/.ssh/webvirtcloud-offsite.pub` to `~wvcbackup/.ssh/authorized_keys` on the other server (owned by `wvcbackup`, mode 600), then connect once to record the server's key:
+   Add `/root/.ssh/molnheim-offsite.pub` to `~molnheimbackup/.ssh/authorized_keys` on the other server (owned by `molnheimbackup`, mode 600), then connect once to record the server's key:
 
    ```bash
-   ssh -o StrictHostKeyChecking=accept-new webvirtcloud-offsite true
+   ssh -o StrictHostKeyChecking=accept-new molnheim-offsite true
    ```
 
-3. Write the settings with a new password and create the repository. With Docker, set `WVC_BACKUPS` to the volume, `$(docker volume inspect -f '{{.Mountpoint}}' molnheim_molnheim-backups)`. `WVC_HEARTBEAT` is optional: a URL called after each good copy, such as a [healthchecks.io](https://healthchecks.io) check, which tells you when a day passes without one.
+3. Write the settings with a new password and create the repository. With Docker, set `MOLNHEIM_BACKUPS` to the volume, `$(docker volume inspect -f '{{.Mountpoint}}' molnheim_molnheim-backups)`. `MOLNHEIM_HEARTBEAT` is optional: a URL called after each good copy, such as a [healthchecks.io](https://healthchecks.io) check, which tells you when a day passes without one.
 
    ```bash
-   install -m 600 /dev/null /etc/webvirtcloud-offsite.env
-   cat > /etc/webvirtcloud-offsite.env <<EOF
-   RESTIC_REPOSITORY=sftp:webvirtcloud-offsite:restic
+   install -m 600 /dev/null /etc/molnheim-offsite.env
+   cat > /etc/molnheim-offsite.env <<EOF
+   RESTIC_REPOSITORY=sftp:molnheim-offsite:restic
    RESTIC_PASSWORD=$(head -c 30 /dev/urandom | base64)
-   WVC_BACKUPS=$(docker inspect -f '{{range .Mounts}}{{if eq .Destination "/srv/molnheim/backups"}}{{.Source}}{{end}}{{end}}' molnheim)
-   WVC_HEARTBEAT=
+   MOLNHEIM_BACKUPS=$(docker inspect -f '{{range .Mounts}}{{if eq .Destination "/srv/molnheim/backups"}}{{.Source}}{{end}}{{end}}' molnheim)
+   MOLNHEIM_HEARTBEAT=
    EOF
-   (set -a && . /etc/webvirtcloud-offsite.env && restic init)
+   (set -a && . /etc/molnheim-offsite.env && restic init)
    ```
 
    Keep `RESTIC_REPOSITORY`, `RESTIC_PASSWORD` and the server's address in your password manager: without the password nobody can read the copies, you included.
@@ -83,17 +83,17 @@ On the panel's host, from a root shell in a source checkout:
 4. Start it and take the first copy:
 
    ```bash
-   systemctl daemon-reload && systemctl enable --now webvirt-offsite.timer &&
-   systemctl start webvirt-offsite && journalctl -u webvirt-offsite -n 5
+   systemctl daemon-reload && systemctl enable --now molnheim-offsite.timer &&
+   systemctl start molnheim-offsite && journalctl -u molnheim-offsite -n 5
    ```
 
 To get a backup back when the panel's host is lost, give the new host a key as in step 2, then:
 
 ```bash
-read -rs RESTIC_PASSWORD && export RESTIC_PASSWORD RESTIC_REPOSITORY=sftp:webvirtcloud-offsite:restic
-restic snapshots --tag webvirtcloud
-restic restore latest --tag webvirtcloud --target /root/offsite-restore
-b=$(find /root/offsite-restore -type d -name 'webvirtcloud-backup-*' -printf '%T@ %p\n' | sort -n | tail -n 1 | cut -d' ' -f2-)
+read -rs RESTIC_PASSWORD && export RESTIC_PASSWORD RESTIC_REPOSITORY=sftp:molnheim-offsite:restic
+restic snapshots --tag molnheim
+restic restore latest --tag molnheim --target /root/offsite-restore
+b=$(find /root/offsite-restore -type d -name 'molnheim-backup-*' -printf '%T@ %p\n' | sort -n | tail -n 1 | cut -d' ' -f2-)
 ```
 
 and follow [Moving to a new machine](upgrading.md#moving-to-a-new-machine) with that `b` (leave out its `b=` line).

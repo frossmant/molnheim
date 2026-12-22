@@ -22,10 +22,10 @@ wvm_create = MagicMock()  # the page and the job reach the same host
 
 def run(op):
     """The queued job, run and finished as the worker does."""
-    acquire("wvc-test:1:a", "wvc-test")
-    Operation.objects.filter(pk=op.pk).update(state=Operation.RUNNING, worker="wvc-test:1:a")
+    acquire("molnheim-test:1:a", "molnheim-test")
+    Operation.objects.filter(pk=op.pk).update(state=Operation.RUNNING, worker="molnheim-test:1:a")
     op.refresh_from_db()
-    result = get_kind(op.kind).run(op, Context(op, SimpleNamespace(identity="wvc-test:1:a")))
+    result = get_kind(op.kind).run(op, Context(op, SimpleNamespace(identity="molnheim-test:1:a")))
     finish(op, Outcome(Operation.SUCCEEDED, result=result))
 
 

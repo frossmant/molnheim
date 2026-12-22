@@ -11,7 +11,7 @@
 | `MOLNHEIM_HTTPS=1` | HTTPS profile, see [HTTPS and reverse proxy](#https-and-reverse-proxy) |
 | `MOLNHEIM_SERIAL_CONSOLE=1` | serial console, see [Serial console](#serial-console) |
 | `MOLNHEIM_DEBUG=1` | Django debug mode: error pages show the traceback and settings; for trying things out only, never on a panel others use |
-| `MOLNHEIM_DB_HOST` | use PostgreSQL instead of sqlite (new installs); `MOLNHEIM_DB_PORT`/`_NAME`/`_USER`/`_PASSWORD` default to 5432/webvirtcloud/webvirtcloud/empty |
+| `MOLNHEIM_DB_HOST` | use PostgreSQL instead of sqlite (new installs); `MOLNHEIM_DB_PORT`/`_NAME`/`_USER`/`_PASSWORD` default to 5432/molnheim/molnheim/empty |
 | `MOLNHEIM_EMAIL_HOST`, `MOLNHEIM_EMAIL_PORT`, `MOLNHEIM_EMAIL_HOST_USER`, `MOLNHEIM_EMAIL_HOST_PASSWORD`, `MOLNHEIM_EMAIL_USE_TLS`, `MOLNHEIM_DEFAULT_FROM_EMAIL` | SMTP for e-mail OTP; `MOLNHEIM_EMAIL_USE_TLS` is 1 (STARTTLS, the default) or 0; the sender `MOLNHEIM_DEFAULT_FROM_EMAIL` defaults to `MOLNHEIM_EMAIL_HOST_USER` |
 | `MOLNHEIM_TIMEZONE` | time zone of the panel's dates and times and, in Docker, of the container (its daily backup), e.g. `Europe/Istanbul`; default UTC |
 | `MOLNHEIM_LOG_FILE` | log file (default `data/molnheim.log`; a relative path is from the panel's directory; rotated at 10 MB × 5) |
@@ -21,11 +21,11 @@
 | `MOLNHEIM_LDAP_ENABLED=true`, `MOLNHEIM_LDAP_*` | LDAP / Active Directory sign-in, see [LDAP from the environment](ldap.md#from-the-environment) |
 | `MOLNHEIM_HOST_INTERFACES=0` | do not read the interfaces of a host whose libvirt has no interface driver over SSH (see [Host interfaces without the interface driver](configuration.md#host-interfaces-without-the-interface-driver)) |
 
-Legacy switches take `1` or `0`. The corresponding `MOLNHEIM_*` switches also accept `true` and `false`.
+Boolean `MOLNHEIM_*` settings accept `true`, `false`, `1` and `0`.
 
 ### Where to set them
 
-Use [Docker configuration](install.md#configuration) for new installations. Set variables in `.env`. Existing `docker-compose.override.yml` files are supported. `MOLNHEIM_*` aliases take precedence over their legacy names. For example, `MOLNHEIM_HTTPS=true` corresponds to `WEBVIRTCLOUD_HTTPS=1`. Recreate the container after edits.
+Use [Docker configuration](install.md#configuration) for new installations. Set variables in `.env`. Existing `docker-compose.override.yml` files are supported. Recreate the container after edits.
 
 ```bash
 docker compose up -d
@@ -160,7 +160,7 @@ The [deployment kit](../deploy/offline/README.md) uses plain `KEY=value` lines. 
 - `MOLNHEIM_DATA_DIR` defaults to `./data`. The panel keeps SSH keys under `ssh/`, compute certificates under `pki/`, daily backups under `backups/`, internal CA certificates under `ca/` and HTTPS credentials under `tls/`. Explicit mounts still take precedence for SSH, PKI and daily backups.
 - `MOLNHEIM_BACKUP_DIR` defaults to `./backups` outside the data directory. `MOLNHEIM_BACKUP_KEEP` defaults to 7 and applies to pre-update archives only.
 - `MOLNHEIM_HTTPS_PORT` defaults to 8443. Update `MOLNHEIM_CSRF_TRUSTED_ORIGINS` to match the port. The offline kit publishes only port 443 from the container. Port 80 stays available internally for health checks and the cloud-init datasource.
-- `MOLNHEIM_TLS=1` or `WEBVIRTCLOUD_TLS=1` creates a self-signed P-256 certificate. `MOLNHEIM_TLS_DAYS` defaults to 3650 (range 1–3650). On startup the generated certificate renews when names change or the remaining lifetime falls below 30 days or half the configured duration, whichever is shorter. Set `MOLNHEIM_TLS_AUTO_RENEW=false` to disable renewal. Names come from localhost, 127.0.0.1, the configured hostname, allowed hosts and trusted origins. A catch-all host cannot be used as a certificate name. `data/tls/.generated` records the SHA-256 fingerprint and alternate names. Provide `molnheim.crt` and `molnheim.key` together under `data/tls/` for an operator certificate. Restart to reload. `MOLNHEIM_HTTPS` controls Django's secure cookies, redirects and HSTS separately.
-- Put one PEM CA per `data/ca/*.crt` file. The system trust store refreshes on startup. `MOLNHEIM_LDAP_CA_FILE` or `WEBVIRTCLOUD_LDAP_CA_FILE` overrides LDAP trust.
+- `MOLNHEIM_TLS=1` creates a self-signed P-256 certificate. `MOLNHEIM_TLS_DAYS` defaults to 3650 (range 1–3650). On startup the generated certificate renews when names change or the remaining lifetime falls below 30 days or half the configured duration, whichever is shorter. Set `MOLNHEIM_TLS_AUTO_RENEW=false` to disable renewal. Names come from localhost, 127.0.0.1, the configured hostname, allowed hosts and trusted origins. A catch-all host cannot be used as a certificate name. `data/tls/.generated` records the SHA-256 fingerprint and alternate names. Provide `molnheim.crt` and `molnheim.key` together under `data/tls/` for an operator certificate. Restart to reload. `MOLNHEIM_HTTPS` controls Django's secure cookies, redirects and HSTS separately.
+- Put one PEM CA per `data/ca/*.crt` file. The system trust store refreshes on startup. `MOLNHEIM_LDAP_CA_FILE` overrides LDAP trust.
 - The first generated Ed25519 public key appears in the logs. Use [SSH setup](compute-nodes.md#ssh) to authorize it. System health displays the public key, certificate expiration and fingerprint, local CA file names and most recent daily backup. These details stay out of the diagnostics download.
 - `VERSION` supplies the application version. Optional build arguments `MOLNHEIM_REVISION` and `MOLNHEIM_CREATED` supply the source commit and UTC build timestamp for OCI labels. Omitted values default to `unknown`. The public `/healthz` endpoint includes `version` and `commit` even on failure.

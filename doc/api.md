@@ -11,7 +11,7 @@ The REST API (Django REST Framework, documented with `drf-spectacular`) takes th
 For scripts and tools: **Profile → API Tokens**. A token acts as its user and is shown once. Setting a user's password (as an administrator) deletes that user's tokens. Send it as a header:
 
 ```bash
-curl -H "Authorization: Token wvc_..." https://<server>/api/v1/instances/
+curl -H "Authorization: Token mol_..." https://<server>/api/v1/instances/
 ```
 
 ## Requests

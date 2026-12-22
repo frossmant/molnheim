@@ -2922,11 +2922,11 @@ class wvmInstance(wvmConnect):
         return pool.createXML(xml, 0).path()
 
     def drop_checkpoint_metadata(self):
-        """The backups' checkpoints (wvc-) of a shut-off VM forgotten, as
+        """The backups' checkpoints (molnheim-) of a shut-off VM forgotten, as
         libvirt deletes bitmaps only of a running one: the next scheduled
         backup is full, and removes the bitmaps left (prune_checkpoints)."""
         for checkpoint in self.instance.listAllCheckpoints(0):
-            if checkpoint.getName().startswith("wvc-"):
+            if checkpoint.getName().startswith("molnheim-"):
                 checkpoint.delete(VIR_DOMAIN_CHECKPOINT_DELETE_METADATA_ONLY)
 
     def begin_clone_backup(self, targets, incremental=None, checkpoint=None):

@@ -330,7 +330,7 @@ class InstanceSecurityMutationsTestCase(TestCase):
 
     def test_busy_instance_redirects_without_executing_the_operation(self):
         self.client.force_login(self.owner)
-        with patch("instances.views.libvirt_instance_lock", side_effect=claims.Busy("instance:wvc-test")), patch(
+        with patch("instances.views.libvirt_instance_lock", side_effect=claims.Busy("instance:molnheim-test")), patch(
             "instances.models.wvmInstance"
         ) as proxy:
             response = self.client.post(reverse("instances:poweron", args=[self.instance.pk]), {})

@@ -49,8 +49,8 @@ if not SECRET_KEY:
         except OSError:
             pass
 
-# WEBVIRTCLOUD_DEBUG=1 shows error details on the pages: for trying things out only
-DEBUG = env_flag("WEBVIRTCLOUD_DEBUG")
+# MOLNHEIM_DEBUG=1 shows error details on the pages: for trying things out only
+DEBUG = env_flag("MOLNHEIM_DEBUG")
 
 MAC_OUI = '52:54:10'
 
@@ -76,7 +76,7 @@ SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
 # Production profile for a panel served over HTTPS: secure cookies, HTTP to
 # HTTPS redirect and HSTS. Off by default (plain HTTP).
-if env_flag("WEBVIRTCLOUD_HTTPS"):
+if env_flag("MOLNHEIM_HTTPS"):
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
     SECURE_SSL_REDIRECT = True
@@ -169,17 +169,17 @@ WSGI_APPLICATION = "molnheim.wsgi.application"
 # Database
 # https://docs.djangoproject.com/en/3.0/ref/settings/#databases
 
-# sqlite by default; PostgreSQL when WEBVIRTCLOUD_DB_HOST is set (a host name,
+# sqlite by default; PostgreSQL when MOLNHEIM_DB_HOST is set (a host name,
 # an IP, or a unix socket directory).
-if db_host := os.getenv("WEBVIRTCLOUD_DB_HOST"):
+if db_host := os.getenv("MOLNHEIM_DB_HOST"):
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.postgresql",
             "HOST": db_host,
-            "PORT": os.getenv("WEBVIRTCLOUD_DB_PORT", "5432"),
-            "NAME": os.getenv("WEBVIRTCLOUD_DB_NAME", "webvirtcloud"),
-            "USER": os.getenv("WEBVIRTCLOUD_DB_USER", "webvirtcloud"),
-            "PASSWORD": os.getenv("WEBVIRTCLOUD_DB_PASSWORD", ""),
+            "PORT": os.getenv("MOLNHEIM_DB_PORT", "5432"),
+            "NAME": os.getenv("MOLNHEIM_DB_NAME", "molnheim"),
+            "USER": os.getenv("MOLNHEIM_DB_USER", "molnheim"),
+            "PASSWORD": os.getenv("MOLNHEIM_DB_PASSWORD", ""),
             # seconds to connect: libpq waits for the operating system's TCP timeout (minutes)
             "OPTIONS": {"connect_timeout": 5},
         }
@@ -196,7 +196,7 @@ else:
             "OPTIONS": {"transaction_mode": "IMMEDIATE", "timeout": 20, "init_command": "PRAGMA journal_mode=WAL"},
             # A file, not shared-cache memory: test threads and worker processes
             # open the same database, and shared-cache locks ignore the timeout.
-            "TEST": {"NAME": os.getenv("WEBVIRTCLOUD_TEST_DB") or Path.joinpath(BASE_DIR, "test_db.sqlite3")},
+            "TEST": {"NAME": os.getenv("MOLNHEIM_TEST_DB") or Path.joinpath(BASE_DIR, "test_db.sqlite3")},
         }
     }
 
@@ -288,8 +288,8 @@ LOCALE_PATHS = [
 # Resolve the application log path (a relative one from the panel's directory)
 # and make sure its directory exists, so a clean checkout, CI, or a Docker
 # build (none of which create data/) does not fail when logging is configured.
-WEBVIRTCLOUD_LOG_FILE = str(BASE_DIR / (os.getenv("WEBVIRTCLOUD_LOG_FILE") or "data/molnheim.log"))
-os.makedirs(os.path.dirname(WEBVIRTCLOUD_LOG_FILE), exist_ok=True)
+MOLNHEIM_LOG_FILE = str(BASE_DIR / (os.getenv("MOLNHEIM_LOG_FILE") or "data/molnheim.log"))
+os.makedirs(os.path.dirname(MOLNHEIM_LOG_FILE), exist_ok=True)
 
 LOGGING = {
     'version': 1,
@@ -313,7 +313,7 @@ LOGGING = {
             'level': 'INFO',
             # every web worker writes the file: one rotates it at a time, under a lock
             'class': 'concurrent_log_handler.ConcurrentRotatingFileHandler',
-            'filename': WEBVIRTCLOUD_LOG_FILE,
+            'filename': MOLNHEIM_LOG_FILE,
             'maxBytes': 10 * 1024 * 1024,
             'backupCount': 5,
             'formatter': 'standard',
@@ -351,7 +351,7 @@ WS_HOST = "127.0.0.1"
 # Serial console (xterm.js over socketiod) for VMs without graphics. socketiod
 # accepts only the console page's signed token (as noVNC does); while this is
 # False it refuses every connection. Restart socketiod after changing it.
-SERIAL_CONSOLE_ENABLED = env_flag("WEBVIRTCLOUD_SERIAL_CONSOLE")
+SERIAL_CONSOLE_ENABLED = env_flag("MOLNHEIM_SERIAL_CONSOLE")
 
 SOCKETIO_PORT = 6081
 # Listen on localhost only; the console page reaches socketiod through the
@@ -432,9 +432,9 @@ REST_FRAMEWORK = {
 }
 
 # API tokens (django-rest-knox): kept as SHA-512 digests, sent as
-# "Authorization: Token wvc_..."; made and deleted on the profile page
+# "Authorization: Token mol_..."; made and deleted on the profile page
 KNOX_TOKEN_MODEL = "accounts.ApiToken"
-REST_KNOX = {"TOKEN_PREFIX": "wvc_"}
+REST_KNOX = {"TOKEN_PREFIX": "mol_"}
 # knox stays installed for its token code, but its migrations would create a
 # knox_authtoken table that accounts.ApiToken replaces
 MIGRATION_MODULES = {"knox": None}
@@ -469,13 +469,13 @@ EMAIL_TIMEOUT = 10
 if HAS_LDAP:
     AUTH_LDAP_CONNECTION_OPTIONS = {ldap.OPT_NETWORK_TIMEOUT: 5, ldap.OPT_TIMEOUT: 10}
 
-# LDAP / Active Directory from the environment (WEBVIRTCLOUD_LDAP=1 and WEBVIRTCLOUD_LDAP_*,
+# LDAP / Active Directory from the environment (MOLNHEIM_LDAP_ENABLED=1 and MOLNHEIM_LDAP_*,
 # molnheim/ldap_env.py), for Docker; data/local_settings.py below can still change it
 from molnheim import ldap_env  # noqa: E402
 
 if ldap_env.enabled():
     if not HAS_LDAP:
-        raise ImproperlyConfigured("WEBVIRTCLOUD_LDAP=1 needs python-ldap and django-auth-ldap (conf/requirements-ldap.txt)")
+        raise ImproperlyConfigured("MOLNHEIM_LDAP_ENABLED=1 needs python-ldap and django-auth-ldap (conf/requirements-ldap.txt)")
     from django_auth_ldap.config import LDAPGroupQuery  # noqa: E402
 
     globals().update(ldap_env.ldap_settings(os.environ, ldap, LDAPSearch, NestedActiveDirectoryGroupType, LDAPGroupQuery))

@@ -52,10 +52,10 @@ class CreateJobTestCase(TransactionTestCase):
         self.assertEqual(response["Location"], f"/api/v1/operations/{op.pk}/")
         self.conn.create_instance.assert_not_called()
 
-        acquire("wvc-test:1:a", "wvc-test")
-        Operation.objects.filter(pk=op.pk).update(state=Operation.RUNNING, worker="wvc-test:1:a")
+        acquire("molnheim-test:1:a", "molnheim-test")
+        Operation.objects.filter(pk=op.pk).update(state=Operation.RUNNING, worker="molnheim-test:1:a")
         op.refresh_from_db()
-        CreateInstance().run(op, Context(op, SimpleNamespace(identity="wvc-test:1:a")))
+        CreateInstance().run(op, Context(op, SimpleNamespace(identity="molnheim-test:1:a")))
         self.assertEqual(self.conn.create_instance.call_args.kwargs["uuid"], op.intent["uuid"])
         # a console password of its own: without one, anyone reaching the VNC port is in
         self.assertEqual(self.conn.create_instance.call_args.kwargs["console_pass"], "random")
@@ -96,11 +96,11 @@ class CreateJobTestCase(TransactionTestCase):
         # a pair Settings made one libvirt refuses after the job was asked for: refused before a disk is made
         op = Operation.objects.get()
         Operation.objects.filter(pk=op.pk).update(params={**op.params, "cache_mode": "writeback"})
-        acquire("wvc-test:1:a", "wvc-test")
-        Operation.objects.filter(pk=op.pk).update(state=Operation.RUNNING, worker="wvc-test:1:a")
+        acquire("molnheim-test:1:a", "molnheim-test")
+        Operation.objects.filter(pk=op.pk).update(state=Operation.RUNNING, worker="molnheim-test:1:a")
         op.refresh_from_db()
         with self.assertRaisesRegex(OperationError, "does not go with disk I/O native"):
-            CreateInstance().run(op, Context(op, SimpleNamespace(identity="wvc-test:1:a")))
+            CreateInstance().run(op, Context(op, SimpleNamespace(identity="molnheim-test:1:a")))
         self.conn.create_volume.assert_not_called()
 
     def test_the_cpu_is_a_mode_or_a_model_the_host_offers(self):
@@ -137,13 +137,13 @@ class CreateJobTestCase(TransactionTestCase):
         self.client.post(f"/api/v1/computes/{self.compute.pk}/instances/create/x86_64/q35/", BODY,
                          content_type="application/json")
         op = Operation.objects.get()
-        acquire("wvc-test:1:a", "wvc-test")
-        Operation.objects.filter(pk=op.pk).update(state=Operation.RUNNING, worker="wvc-test:1:a")
+        acquire("molnheim-test:1:a", "molnheim-test")
+        Operation.objects.filter(pk=op.pk).update(state=Operation.RUNNING, worker="molnheim-test:1:a")
         op.refresh_from_db()
         self.conn.create_instance.side_effect = RuntimeError("no such bus")
         self.conn.delete_volume.side_effect = libvirt.libvirtError("volume is busy")
         with self.assertRaises(OperationError) as raised:
-            CreateInstance().run(op, Context(op, SimpleNamespace(identity="wvc-test:1:a")))
+            CreateInstance().run(op, Context(op, SimpleNamespace(identity="molnheim-test:1:a")))
         self.assertEqual(str(raised.exception), "The panel failed unexpectedly; its log has the details. "
                          "Remove these volumes by hand: /srv/default/api-vm.qcow2")
         self.assertIn("RuntimeError: no such bus", traceback_of(raised.exception))
@@ -153,14 +153,14 @@ class CreateJobTestCase(TransactionTestCase):
         self.client.post(f"/api/v1/computes/{self.compute.pk}/instances/create/x86_64/q35/", BODY,
                          content_type="application/json")
         op = Operation.objects.get()
-        acquire("wvc-test:1:a", "wvc-test")
-        Operation.objects.filter(pk=op.pk).update(state=Operation.RUNNING, worker="wvc-test:1:a")
+        acquire("molnheim-test:1:a", "molnheim-test")
+        Operation.objects.filter(pk=op.pk).update(state=Operation.RUNNING, worker="molnheim-test:1:a")
         op.refresh_from_db()
         self.conn.create_instance.side_effect = libvirt.libvirtError("End of file while reading data")
         for lookup in (None, libvirt.libvirtError("Cannot recv data")):  # defined; the host cannot tell
             self.conn.wvm.lookupByUUIDString.side_effect = lookup
             with self.assertRaisesMessage(libvirt.libvirtError, "End of file while reading data"):
-                CreateInstance().run(op, Context(op, SimpleNamespace(identity="wvc-test:1:a")))
+                CreateInstance().run(op, Context(op, SimpleNamespace(identity="molnheim-test:1:a")))
         self.conn.delete_volume.assert_not_called()
 
     @patch("instances.jobs.wvmConnect")
@@ -269,8 +269,8 @@ class CreateJobTestCase(TransactionTestCase):
                                     content_type="application/json")
         self.assertEqual(response.status_code, 202)
         op = Operation.objects.get()
-        acquire("wvc-test:1:a", "wvc-test")
-        Operation.objects.filter(pk=op.pk).update(state=Operation.RUNNING, worker="wvc-test:1:a")
+        acquire("molnheim-test:1:a", "molnheim-test")
+        Operation.objects.filter(pk=op.pk).update(state=Operation.RUNNING, worker="molnheim-test:1:a")
         op.refresh_from_db()
-        CreateInstance().run(op, Context(op, SimpleNamespace(identity="wvc-test:1:a")))
+        CreateInstance().run(op, Context(op, SimpleNamespace(identity="molnheim-test:1:a")))
         self.assertEqual(self.conn.create_instance.call_args.kwargs["nwfilter"], "")

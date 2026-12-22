@@ -43,13 +43,13 @@ class CreateRollbackTestCase(TestCase):
             missing.get_error_code = lambda: VIR_ERR_NO_DOMAIN
             conn.wvm.lookupByUUIDString.side_effect = missing  # until the job defines the VM
             op = jobs.submit("instance.create", self.admin, {**PARAMS, "compute": self.compute.pk}, "key-rollback1")
-            acquire("wvc-test:1:a", "wvc-test")
-            Operation.objects.filter(pk=op.pk).update(state=Operation.RUNNING, worker="wvc-test:1:a")
+            acquire("molnheim-test:1:a", "molnheim-test")
+            Operation.objects.filter(pk=op.pk).update(state=Operation.RUNNING, worker="molnheim-test:1:a")
             op.refresh_from_db()
             for attr, value in conn_setup.items():
                 getattr(conn, attr).side_effect = value
             with self.assertRaises(Exception):
-                CreateInstance().run(op, Context(op, SimpleNamespace(identity="wvc-test:1:a")))
+                CreateInstance().run(op, Context(op, SimpleNamespace(identity="molnheim-test:1:a")))
         return conn
 
     def test_failed_definition_removes_the_new_volume(self):

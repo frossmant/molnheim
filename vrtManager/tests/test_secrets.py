@@ -23,7 +23,7 @@ class CreateSecretTests(SimpleTestCase):
     def test_the_usage_is_text_of_its_element(self):
         for usage_type, element, usage in (
             ("volume", "volume", "/var/lib/libvirt/images/vm-1.qcow2"),
-            ("iscsi", "target", "iqn.2026-10.test.wvc:lun"),
+            ("iscsi", "target", "iqn.2026-10.test.molnheim:lun"),
             ("ceph", "name", "client.libvirt secret"),
             ("tls", "name", "migration"),
             ("vtpm", "name", "VM web-1's vTPM"),

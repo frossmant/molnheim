@@ -86,12 +86,12 @@ class SnapshotDeleteJobTestCase(TransactionTestCase):
 
     def test_run_records_the_files_before_the_delete(self):
         op = self.submitted()
-        acquire("wvc-test:1:a", "wvc-test")
-        Operation.objects.filter(pk=op.pk).update(state=Operation.RUNNING, worker="wvc-test:1:a")
+        acquire("molnheim-test:1:a", "molnheim-test")
+        Operation.objects.filter(pk=op.pk).update(state=Operation.RUNNING, worker="molnheim-test:1:a")
         op.refresh_from_db()
         self.wvm.return_value = proxy(before={"disks": {"vda": ["/p/a"]}, "own": ["/p/a.one"], "points": []},
                                       left=["/p/a.one"])
-        ctx = Context(op, SimpleNamespace(identity="wvc-test:1:a"))
+        ctx = Context(op, SimpleNamespace(identity="molnheim-test:1:a"))
         kind = DeleteExternalSnapshot()
         kind.precheck(op, ctx)
         result = kind.run(op, ctx)

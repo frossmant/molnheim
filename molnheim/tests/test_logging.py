@@ -36,10 +36,10 @@ class LoggingConfigTestCase(SimpleTestCase):
 
         tmp = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, tmp)
-        log = os.path.join(tmp, "nested", "wvc.log")
+        log = os.path.join(tmp, "nested", "molnheim.log")
         env = {
             **os.environ,
-            "WEBVIRTCLOUD_LOG_FILE": log,
+            "MOLNHEIM_LOG_FILE": log,
             "DJANGO_SETTINGS_MODULE": "molnheim.settings",
         }
         result = subprocess.run(
@@ -59,14 +59,14 @@ class LoggingConfigTestCase(SimpleTestCase):
 
         tmp = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, tmp)
-        log = os.path.join(tmp, "wvc.log")
+        log = os.path.join(tmp, "molnheim.log")
         handler_class = import_string(settings.LOGGING["handlers"]["default"]["class"])
         first, second = (handler_class(log, maxBytes=100, backupCount=5) for _ in range(2))
         self.addCleanup(first.close)
         self.addCleanup(second.close)
 
         def write(handler, text):
-            handler.emit(logging.LogRecord("wvc", logging.INFO, __file__, 0, text, None, None))
+            handler.emit(logging.LogRecord("molnheim", logging.INFO, __file__, 0, text, None, None))
 
         write(second, "second, before")
         for _ in range(3):

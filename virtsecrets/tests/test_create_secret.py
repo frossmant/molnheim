@@ -15,7 +15,7 @@ from virtsecrets.forms import AddSecret
 
 class CreateSecretFormTests(SimpleTestCase):
     def test_a_password_keeps_its_spaces_and_the_flags_are_checkboxes(self):
-        form = AddSecret({"usage_type": "iscsi", "usage": "iqn.2026-10.test.wvc:lun", "value": " pw ", "private": "on"})
+        form = AddSecret({"usage_type": "iscsi", "usage": "iqn.2026-10.test.molnheim:lun", "value": " pw ", "private": "on"})
         self.assertTrue(form.is_valid(), form.errors)
         self.assertEqual((form.cleaned_data["value"], form.cleaned_data["ephemeral"], form.cleaned_data["private"]),
                          (" pw ", False, True))

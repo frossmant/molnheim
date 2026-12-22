@@ -248,9 +248,9 @@ class FilesTestCase(unittest.TestCase):
     def test_manifests_of_either_naming_are_found(self):
         pool = MagicMock()
         uuid = "00000000-0000-4000-8000-000000000001"
-        pool.listVolumes.return_value = [f"wvc-{uuid}-manifest.json", f"web-01-{uuid}-manifest.json",
+        pool.listVolumes.return_value = [f"molnheim-{uuid}-manifest.json", f"web-01-{uuid}-manifest.json",
                                          f"web-01-{uuid}-vda.qcow2", "notes-manifest.json"]
-        self.assertEqual(manifest_names(pool), [f"web-01-{uuid}-manifest.json", f"wvc-{uuid}-manifest.json"])
+        self.assertEqual(manifest_names(pool), [f"molnheim-{uuid}-manifest.json", f"web-01-{uuid}-manifest.json"])
 
     def test_space_counts_virtual_capacity_and_the_margin(self):
         # 2 x 10 GiB plus max(10 % of it, 1 GiB) = 22 GiB
@@ -268,8 +268,8 @@ class FilesTestCase(unittest.TestCase):
         conn, pool = MagicMock(), MagicMock()
         pool.storageVolLookupByName.side_effect = error(libvirt.VIR_ERR_NO_STORAGE_VOL)
         conn.download_volume.return_value = b"other"
-        with self.assertRaisesRegex(util.OperationError, "wvc-x-domain.xml"):
-            put_file(conn, pool, "wvc-x-domain.xml", b"data", (107, 107))
+        with self.assertRaisesRegex(util.OperationError, "molnheim-x-domain.xml"):
+            put_file(conn, pool, "molnheim-x-domain.xml", b"data", (107, 107))
         conn.upload_volume.return_value.delete.assert_called_once_with(0)
 
     def test_put_file_returns_the_sha256_and_replaces_a_volume(self):
@@ -277,12 +277,12 @@ class FilesTestCase(unittest.TestCase):
         old = pool.storageVolLookupByName.return_value
         conn.download_volume.return_value = b"data"
         self.assertEqual(
-            put_file(conn, pool, "wvc-x-domain.xml", b"data", (107, 108)),
+            put_file(conn, pool, "molnheim-x-domain.xml", b"data", (107, 108)),
             "3a6eb0790f39ac87c94f3856b2dd2c5d110e6811602261a9a923d3bb23adc8b7",
         )
         old.delete.assert_called_once_with(0)
         # written as QEMU's user: an NFS export that squashes root refuses root's files
-        conn.upload_volume.assert_called_once_with(pool, "wvc-x-domain.xml", b"data", owner=(107, 108), mode="0644")
+        conn.upload_volume.assert_called_once_with(pool, "molnheim-x-domain.xml", b"data", owner=(107, 108), mode="0644")
 
     def test_a_tpm_directory_that_does_not_exist_gives_no_pool(self):
         import errno
@@ -544,41 +544,41 @@ class CheckpointTestCase(unittest.TestCase):
         sized = ("<domaincheckpoint><disks><disk name='vda' checkpoint='bitmap' size='0'/>"
                  "<disk name='vdb' checkpoint='bitmap' size='4096'/></disks></domaincheckpoint>")
         lost = sized.replace(" size='4096'", "")  # libvirt leaves size out for a lost or invalid bitmap
-        p = self.proxy({"wvc-a": sized, "wvc-b": lost})
-        self.assertEqual(p.checkpoint_sizes("wvc-a", ["vda", "vdb"]), {"vda": 0, "vdb": 4096})
-        self.assertIsNone(p.checkpoint_sizes("wvc-b", ["vda", "vdb"]))
-        self.assertIsNone(p.checkpoint_sizes("wvc-a", ["vda", "vdb", "vdc"]))
-        self.assertIsNone(p.checkpoint_sizes("wvc-x", ["vda"]))  # not on this host (after a migration)
-        p.instance.checkpointLookupByName("wvc-a").getXMLDesc.assert_called_with(libvirt.VIR_DOMAIN_CHECKPOINT_XML_SIZE)
+        p = self.proxy({"molnheim-a": sized, "molnheim-b": lost})
+        self.assertEqual(p.checkpoint_sizes("molnheim-a", ["vda", "vdb"]), {"vda": 0, "vdb": 4096})
+        self.assertIsNone(p.checkpoint_sizes("molnheim-b", ["vda", "vdb"]))
+        self.assertIsNone(p.checkpoint_sizes("molnheim-a", ["vda", "vdb", "vdc"]))
+        self.assertIsNone(p.checkpoint_sizes("molnheim-x", ["vda"]))  # not on this host (after a migration)
+        p.instance.checkpointLookupByName("molnheim-a").getXMLDesc.assert_called_with(libvirt.VIR_DOMAIN_CHECKPOINT_XML_SIZE)
 
     def test_pruning_keeps_the_anchors_and_removes_orphan_bitmaps(self):
-        p = self.proxy({"wvc-keep": "<x/>", "wvc-old": "<x/>", "other": "<x/>"})
-        self.gone = {"wvc-lost"}
-        p.prune_checkpoints(keep={"wvc-keep"}, known={"wvc-keep": 1, "wvc-old": 2, "wvc-orphan": 3, "wvc-lost": 4},
+        p = self.proxy({"molnheim-keep": "<x/>", "molnheim-old": "<x/>", "other": "<x/>"})
+        self.gone = {"molnheim-lost"}
+        p.prune_checkpoints(keep={"molnheim-keep"}, known={"molnheim-keep": 1, "molnheim-old": 2, "molnheim-orphan": 3, "molnheim-lost": 4},
                             devs=["vda"])
-        self.assertEqual(sorted(self.deleted), [("wvc-lost", libvirt.VIR_DOMAIN_CHECKPOINT_DELETE_METADATA_ONLY),
-                                                ("wvc-old", 0), ("wvc-orphan", 0)])
+        self.assertEqual(sorted(self.deleted), [("molnheim-lost", libvirt.VIR_DOMAIN_CHECKPOINT_DELETE_METADATA_ONLY),
+                                                ("molnheim-old", 0), ("molnheim-orphan", 0)])
         # a name libvirt does not list is redefined first, so its bitmap goes with it
-        self.assertEqual([(n, f) for n, f, _x in self.redefined], [("wvc-lost", libvirt.VIR_DOMAIN_CHECKPOINT_CREATE_REDEFINE),
-                                                                  ("wvc-orphan", libvirt.VIR_DOMAIN_CHECKPOINT_CREATE_REDEFINE)])
-        xml = etree.fromstring(dict((n, x) for n, _f, x in self.redefined)["wvc-orphan"])
-        self.assertEqual((xml.findtext("creationTime"), xml.xpath("disks/disk/@bitmap")), ("3", ["wvc-orphan"]))
+        self.assertEqual([(n, f) for n, f, _x in self.redefined], [("molnheim-lost", libvirt.VIR_DOMAIN_CHECKPOINT_CREATE_REDEFINE),
+                                                                  ("molnheim-orphan", libvirt.VIR_DOMAIN_CHECKPOINT_CREATE_REDEFINE)])
+        xml = etree.fromstring(dict((n, x) for n, _f, x in self.redefined)["molnheim-orphan"])
+        self.assertEqual((xml.findtext("creationTime"), xml.xpath("disks/disk/@bitmap")), ("3", ["molnheim-orphan"]))
 
     def test_metadata_only_drop_offline(self):
-        p = self.proxy({"wvc-a": "<x/>", "wvc-b": "<x/>", "other": "<x/>"})
+        p = self.proxy({"molnheim-a": "<x/>", "molnheim-b": "<x/>", "other": "<x/>"})
         p.drop_checkpoint_metadata()
-        self.assertEqual(sorted(self.deleted), [("wvc-a", libvirt.VIR_DOMAIN_CHECKPOINT_DELETE_METADATA_ONLY),
-                                                ("wvc-b", libvirt.VIR_DOMAIN_CHECKPOINT_DELETE_METADATA_ONLY)])
+        self.assertEqual(sorted(self.deleted), [("molnheim-a", libvirt.VIR_DOMAIN_CHECKPOINT_DELETE_METADATA_ONLY),
+                                                ("molnheim-b", libvirt.VIR_DOMAIN_CHECKPOINT_DELETE_METADATA_ONLY)])
 
     def test_an_incremental_backup_names_its_base_and_checkpoint(self):
         p = wvmBackup.__new__(wvmBackup)
         p.instance = MagicMock()
-        p.begin_clone_backup([{"dev": "vda", "path": "/b/x.qcow2", "format": "qcow2"}], incremental="wvc-a",
-                             checkpoint="wvc-b")
+        p.begin_clone_backup([{"dev": "vda", "path": "/b/x.qcow2", "format": "qcow2"}], incremental="molnheim-a",
+                             checkpoint="molnheim-b")
         backup_xml, checkpoint_xml, _flags = p.instance.backupBegin.call_args.args
-        self.assertEqual(etree.fromstring(backup_xml).findtext("incremental"), "wvc-a")
+        self.assertEqual(etree.fromstring(backup_xml).findtext("incremental"), "molnheim-a")
         cp = etree.fromstring(checkpoint_xml)
-        self.assertEqual((cp.findtext("name"), cp.xpath("disks/disk/@name")), ("wvc-b", ["vda"]))
+        self.assertEqual((cp.findtext("name"), cp.xpath("disks/disk/@name")), ("molnheim-b", ["vda"]))
         p.begin_clone_backup([{"dev": "vda", "path": "/b/x.qcow2", "format": "qcow2"}])
         self.assertIsNone(etree.fromstring(p.instance.backupBegin.call_args.args[0]).find("incremental"))
         self.assertIsNone(p.instance.backupBegin.call_args.args[1])
@@ -586,9 +586,9 @@ class CheckpointTestCase(unittest.TestCase):
     def test_an_incremental_target_has_its_base_as_backing_file(self):
         p = wvmBackup.__new__(wvmBackup)
         p.wvm = MagicMock()
-        p.make_live_targets([{"dev": "vda", "capacity": GIB, "format": "qcow2"}], "b1", {"vda": "wvc-n-vda.qcow2"}, 107, 107,
-                            backing={"vda": "wvc-p-vda.qcow2"})
+        p.make_live_targets([{"dev": "vda", "capacity": GIB, "format": "qcow2"}], "b1", {"vda": "molnheim-n-vda.qcow2"}, 107, 107,
+                            backing={"vda": "molnheim-p-vda.qcow2"})
         vol = etree.fromstring(p.wvm.storagePoolLookupByName.return_value.createXML.call_args.args[0])
         # relative: the target pool's directory may differ per host
         self.assertEqual((vol.findtext("backingStore/path"), vol.xpath("string(backingStore/format/@type)")),
-                         ("wvc-p-vda.qcow2", "qcow2"))
+                         ("molnheim-p-vda.qcow2", "qcow2"))

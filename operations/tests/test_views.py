@@ -176,28 +176,28 @@ class JobsPageTestCase(TransactionTestCase):
         self.assertContains(response, "page=2")
 
     def _pages_seen_by(self, user):
-        Operation.objects.filter(pk=self.op.pk).update(resource_label="wvc-test-host/wvc-test-vm")
+        Operation.objects.filter(pk=self.op.pk).update(resource_label="molnheim-test-host/molnheim-test-vm")
         self.client.force_login(user)
         return [self.client.get(reverse("operations:jobs")), self.client.get(reverse("operations:job", args=[self.op.pk]))]
 
     def test_a_plain_owner_sees_only_the_vm_name(self):
         for response in self._pages_seen_by(self.user):
-            self.assertContains(response, "wvc-test-vm")
-            self.assertNotContains(response, "wvc-test-host")
+            self.assertContains(response, "molnheim-test-vm")
+            self.assertNotContains(response, "molnheim-test-host")
 
     def test_users_who_may_see_hosts_see_the_compute_name(self):
         self.user.user_permissions.add(Permission.objects.get(codename="view_instances",
                                                               content_type__app_label="instances"))
         for response in self._pages_seen_by(self.user) + self._pages_seen_by(self.admin):
-            self.assertContains(response, "wvc-test-host")
-            self.assertContains(response, "wvc-test-vm")
+            self.assertContains(response, "molnheim-test-host")
+            self.assertContains(response, "molnheim-test-vm")
 
     def test_the_list_wraps_a_resource_after_its_slash_only(self):
-        Operation.objects.filter(pk=self.op.pk).update(resource_label="wvc-test-host/wvc-test-<vm>")
+        Operation.objects.filter(pk=self.op.pk).update(resource_label="molnheim-test-host/molnheim-test-<vm>")
         self.client.force_login(self.admin)
         self.assertContains(self.client.get(reverse("operations:jobs")),
-                            '<span class="text-nowrap">wvc-test-host</span>/<wbr>'
-                            '<span class="text-nowrap">wvc-test-&lt;vm&gt;</span>')
+                            '<span class="text-nowrap">molnheim-test-host</span>/<wbr>'
+                            '<span class="text-nowrap">molnheim-test-&lt;vm&gt;</span>')
 
     @override_settings(TIME_ZONE="Europe/Istanbul")
     def test_dates_show_in_the_app_format_and_time_zone(self):
@@ -294,7 +294,7 @@ class JobsPageTestCase(TransactionTestCase):
                             '<span class="badge job-state bg-warning text-dark">uncertain</span>')
 
     def test_a_narrow_list_shows_resource_and_user_under_the_job(self):
-        Operation.objects.filter(pk=self.op.pk).update(resource_label="wvc-test-host/wvc-test-vm")
+        Operation.objects.filter(pk=self.op.pk).update(resource_label="molnheim-test-host/molnheim-test-vm")
         self.client.force_login(self.admin)
         html = self.client.get(reverse("operations:jobs")).content.decode()
         # below md only Job and State are columns
@@ -302,7 +302,7 @@ class JobsPageTestCase(TransactionTestCase):
             self.assertIn(f'<th scope="col" class="d-none d-md-table-cell">{header}</th>', html)
         self.assertIn('<span class="d-md-none"> &middot; page_user</span>', html)
         narrow = re.search(r'<div class="d-md-none small">(.*?)</div>', html, re.S).group(1)
-        self.assertIn('<span class="text-nowrap">wvc-test-vm</span>', narrow)
+        self.assertIn('<span class="text-nowrap">molnheim-test-vm</span>', narrow)
         # a plain user's list has no user
         self.client.force_login(self.user)
         self.assertNotContains(self.client.get(reverse("operations:jobs")), "&middot; page_user")

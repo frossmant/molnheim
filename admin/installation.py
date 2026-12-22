@@ -28,7 +28,7 @@ def installation(base, home=None):
     try:
         result["ca"] = sorted(item.name for item in (data / "ca").glob("*.crt")
                               if item.is_file() and not item.is_symlink())
-        stamps = [item.stat().st_mtime for item in (base / "backups").glob("webvirtcloud-backup-*")
+        stamps = [item.stat().st_mtime for item in (base / "backups").glob("molnheim-backup-*")
                   if (item / "secret_key").is_file() and
                   ((item / "db.sqlite3").is_file() or (item / "db.pgdump").is_file())]
         if stamps:

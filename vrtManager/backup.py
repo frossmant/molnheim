@@ -186,12 +186,12 @@ class wvmBackup(wvmInstance):
         return {dev: sizes[dev] for dev in devs} if set(devs) <= set(sizes) else None
 
     def prune_checkpoints(self, keep, known, devs):
-        """Deletes the backups' checkpoints (wvc-) of a running VM but those
+        """Deletes the backups' checkpoints (molnheim-) of a running VM but those
         of keep, and their bitmaps. known: {name: creation time} of the
         checkpoints the panel made; one libvirt no longer lists (after a
         migration) is redefined first so that its bitmap goes too."""
         listed = {cp.getName() for cp in self.instance.listAllCheckpoints(0)}
-        for name in sorted(({n for n in listed if n.startswith("wvc-")} | set(known)) - set(keep)):
+        for name in sorted(({n for n in listed if n.startswith("molnheim-")} | set(known)) - set(keep)):
             if name not in listed:
                 disks = "".join(f"<disk name='{dev}' checkpoint='bitmap' bitmap='{name}'/>" for dev in devs)
                 try:

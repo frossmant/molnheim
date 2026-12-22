@@ -32,12 +32,12 @@ class HostIdentityTests(TestCase):
         self.addCleanup(patcher.stop)
 
     def add(self, name, hostname):
-        return self.client.post(reverse("add_tcp_host"), {"name": name, "hostname": hostname, "login": "wvc",
+        return self.client.post(reverse("add_tcp_host"), {"name": name, "hostname": hostname, "login": "molnheim",
                                                           "password": "pw", "details": "", "type": 1})
 
     def edit(self, compute, hostname):
         return self.client.post(reverse("compute_update", args=[compute.id]),
-                                {"name": compute.name, "hostname": hostname, "login": "wvc", "password": "",
+                                {"name": compute.name, "hostname": hostname, "login": "molnheim", "password": "",
                                  "details": "", "type": 1})
 
     def test_a_host_is_added_once_whatever_it_is_reached_by(self):
@@ -48,7 +48,7 @@ class HostIdentityTests(TestCase):
         self.assertFalse(Compute.objects.filter(name="kvm1-again").exists())
 
     def test_a_compute_added_before_is_recorded_on_the_computes_page(self):
-        Compute.objects.create(name="old", hostname="192.0.2.1", login="wvc", password="pw", type=1)
+        Compute.objects.create(name="old", hostname="192.0.2.1", login="molnheim", password="pw", type=1)
         with patch.object(Compute, "status", new_callable=PropertyMock, return_value=True), \
                 patch("computes.views.shown_capacity", return_value=None):
             self.client.get(reverse("computes"))
@@ -56,7 +56,7 @@ class HostIdentityTests(TestCase):
         self.assertContains(self.add("new", "kvm1.example.org"), "This host is already added as old")
 
     def test_a_compute_with_vms_whose_host_is_not_known_keeps_its_connection(self):
-        compute = Compute.objects.create(name="old", hostname="192.0.2.9", login="wvc", password="pw", type=1)
+        compute = Compute.objects.create(name="old", hostname="192.0.2.9", login="molnheim", password="pw", type=1)
         Instance.objects.create(compute=compute, name="web-1", uuid="33333333-3333-3333-3333-333333333333")
         self.assertContains(self.edit(compute, "192.0.2.2"), "The host its VMs are on is not known yet")
         compute.refresh_from_db()
@@ -82,7 +82,7 @@ class HostIdentityTests(TestCase):
 
     def test_a_change_is_checked_while_the_compute_is_held(self):
         # no VM list can add the old host's VMs between the check and the save
-        compute = Compute.objects.create(name="kvm", hostname="192.0.2.9", login="wvc", password="pw", type=1)
+        compute = Compute.objects.create(name="kvm", hostname="192.0.2.9", login="molnheim", password="pw", type=1)
         held = []
 
         def checked(*args):
@@ -99,7 +99,7 @@ class HostIdentityTests(TestCase):
 
     def test_the_api_checks_the_host_too(self):
         self.add("kvm1", "192.0.2.1")
-        data = {"name": "kvm1-api", "hostname": "kvm1.example.org", "login": "wvc", "password": "pw", "type": 1}
+        data = {"name": "kvm1-api", "hostname": "kvm1.example.org", "login": "molnheim", "password": "pw", "type": 1}
         response = self.client.post("/api/v1/computes/", data, content_type="application/json")
         self.assertEqual(response.status_code, 400)
         self.assertIn("This host is already added as kvm1", str(response.json()))

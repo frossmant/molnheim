@@ -20,5 +20,5 @@ class WorkerInstallTestCase(SimpleTestCase):
         compose = (BASE / "docker-compose.yml").read_text()
         self.assertRegex(compose, r"stop_grace_period:\s*9\ds")
         # the worker's host identity lives in the data volume, not in a fixed hostname
-        self.assertIn("webvirtcloud-data:/srv/molnheim/data", compose)
+        self.assertIn("molnheim-data:/srv/molnheim/data", compose)
         self.assertNotIn("hostname:", compose)

@@ -127,7 +127,7 @@ class HostReadingTestCase(TestCase):
         with self.assertRaises(libvirt.libvirtError):
             hostifaces.all_interfaces(conn)
         self.assertEqual(hostifaces.all_interfaces(no_driver_conn("qemu+tcp://kvm01/system")), [])
-        with patch.dict(os.environ, {"WEBVIRTCLOUD_HOST_INTERFACES": "0"}):
+        with patch.dict(os.environ, {"MOLNHEIM_HOST_INTERFACES": "0"}):
             self.assertEqual(hostifaces.all_interfaces(no_driver_conn()), [])
         self.assertEqual(self.ran, [])
 

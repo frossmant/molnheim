@@ -2,9 +2,9 @@
 """Live tests that need a running guest OS with qemu-guest-agent.
 
 Set TEST_LIBVIRT_GUEST_IMAGE to the path of an installed Linux image on the
-test host: a BIOS-bootable qcow2 volume in a storage pool other than wvc-test,
+test host: a BIOS-bootable qcow2 volume in a storage pool other than molnheim-test,
 with qemu-guest-agent enabled.
-The tests boot wvc-test VMs from qcow2 overlays in the test pool, so the
+The tests boot molnheim-test VMs from qcow2 overlays in the test pool, so the
 image itself is only read. They are skipped while a running VM uses the
 image, since its content would change under the overlays. Runs only with TEST_LIBVIRT_HOST set as well (see
 vrtManager/tests/livetest.py).
@@ -107,10 +107,10 @@ class LiveGuestTestCase(TestCase):
         ).path()
         data = livetest.create_volume(self.conn, P + name + "-data") if data_disk else None
         disks = f"<disk type='file' device='disk'><driver name='qemu' type='qcow2'/><source file='{root}'/>" \
-                "<target dev='vda' bus='virtio'/><serial>wvc-root</serial></disk>"
+                "<target dev='vda' bus='virtio'/><serial>molnheim-root</serial></disk>"
         if data:
             disks += f"<disk type='file' device='disk'><driver name='qemu' type='qcow2'/><source file='{data}'/>" \
-                     "<target dev='vdb' bus='virtio'/><serial>wvc-data</serial></disk>"
+                     "<target dev='vdb' bus='virtio'/><serial>molnheim-data</serial></disk>"
         # No PCI controllers: libvirt then adds the root ports the devices need
         # plus one free port, which the NIC hotplug test uses. With explicit
         # controllers it adds no free port.
@@ -317,14 +317,14 @@ class LiveGuestTestCase(TestCase):
         # Persistent only: bus and serial change at the next start
         self.post("edit_volume", inst, {
             "edit_volume": "1", "dev": "vdb", "vol_path": data, "vol_bus": "sata",
-            "vol_serial": "wvc-edited", "vol_format": "qcow2",
+            "vol_serial": "molnheim-edited", "vol_format": "qcow2",
         })
-        self.assertNotIn(("wvc-edited", "sata"), self.guest_view(dom)["disks"])
+        self.assertNotIn(("molnheim-edited", "sata"), self.guest_view(dom)["disks"])
         self.post("powercycle", inst)
         self.wait_agent(dom)
 
         self.assert_guest_matches_config(dom)
-        self.assertIn(("wvc-edited", "sata"), self.guest_view(dom)["disks"])
+        self.assertIn(("molnheim-edited", "sata"), self.guest_view(dom)["disks"])
 
     def test_nic_mac_change_reaches_the_guest_after_a_restart(self):
         dom, inst = self.boot("gmac")

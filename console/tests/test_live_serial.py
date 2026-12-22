@@ -1,4 +1,4 @@
-"""Live serial console: socketiod opens a running wvc-test VM's console on the
+"""Live serial console: socketiod opens a running molnheim-test VM's console on the
 TCP host (TEST_LIBVIRT_HOST, with its password) and on the SSH host
 (TEST_LIBVIRT_SSH_HOST). The VM has no graphics and no OS; SeaBIOS writes its
 banner to the serial port, again on each reboot after it finds no boot disk.

@@ -22,17 +22,17 @@ services:
         required: false
     volumes:
       # Persistent SQLite database and runtime data
-      - webvirtcloud-data:/srv/molnheim/data
+      - molnheim-data:/srv/molnheim/data
       # Persistent SSH keys for compute node authentication
-      - webvirtcloud-ssh:/var/www/.ssh
+      - molnheim-ssh:/var/www/.ssh
       # Persistent TLS client certificates for TLS computes (.pki/libvirt)
-      - webvirtcloud-pki:/var/www/.pki
+      - molnheim-pki:/var/www/.pki
       # Daily backups of the database, keys and certificates (manage.py backup)
-      - webvirtcloud-backups:/srv/molnheim/backups
+      - molnheim-backups:/srv/molnheim/backups
 
-# Preserve Compose labels and storage from earlier source installations.
+# See doc/upgrading.md before changing volume names.
 volumes:
-  webvirtcloud-data:
-  webvirtcloud-ssh:
-  webvirtcloud-pki:
-  webvirtcloud-backups:
+  molnheim-data:
+  molnheim-ssh:
+  molnheim-pki:
+  molnheim-backups:

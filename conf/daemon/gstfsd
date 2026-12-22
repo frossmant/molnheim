@@ -333,7 +333,7 @@ def serve():
     # loopback unless explicitly allowed.
     if not HEX64.fullmatch(KEY):
         sys.stderr.write("gstfsd: GSTFSD_KEY must be 64 hexadecimal characters (lowercase); "
-                         "set it in /etc/default/webvirt-gstfsd\n")
+                         "set it in /etc/default/molnheim-gstfsd\n")
         return 1
     if not 0 < DEADLINE <= MAX_DEADLINE:
         sys.stderr.write("gstfsd: GSTFSD_DEADLINE must be above 0 and at most %d seconds\n" % MAX_DEADLINE)

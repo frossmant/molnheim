@@ -52,10 +52,10 @@ class CloudInitCreateTestCase(TransactionTestCase):
 
     def run_job(self):
         op = Operation.objects.get()
-        acquire("wvc-test:1:a", "wvc-test")
-        Operation.objects.filter(pk=op.pk).update(state=Operation.RUNNING, worker="wvc-test:1:a")
+        acquire("molnheim-test:1:a", "molnheim-test")
+        Operation.objects.filter(pk=op.pk).update(state=Operation.RUNNING, worker="molnheim-test:1:a")
         op.refresh_from_db()
-        CreateInstance().run(op, Context(op, SimpleNamespace(identity="wvc-test:1:a")))
+        CreateInstance().run(op, Context(op, SimpleNamespace(identity="molnheim-test:1:a")))
         return op
 
     def test_the_seed_goes_into_the_disks_pool_and_a_cdrom(self):

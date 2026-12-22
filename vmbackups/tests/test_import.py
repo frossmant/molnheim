@@ -22,7 +22,7 @@ from vmbackups.jobs import ImportBackups
 from vmbackups.models import Backup, BackupTarget, BackupTargetPool
 
 GIB = 1024**3
-WORKER = "wvc-test:1:a"
+WORKER = "molnheim-test:1:a"
 DOMAIN = b"<domain><name>vm1</name></domain>"
 
 
@@ -32,9 +32,9 @@ def manifest(uuid, vm_uuid="51515151-0000-4000-8000-000000000001"):
         "created_at": "2026-11-01T10:00:00+00:00", "consistency": "frozen", "nvram": "none", "left_out": [],
         "libvirt": 11010000, "hypervisor": 10001000,
         "files": [
-            {"role": "disk", "dev": "vda", "volume": f"wvc-{uuid}-vda.qcow2", "format": "qcow2", "capacity": GIB,
+            {"role": "disk", "dev": "vda", "volume": f"molnheim-{uuid}-vda.qcow2", "format": "qcow2", "capacity": GIB,
              "size": GIB // 2, "sha256": ""},
-            {"role": "domain", "dev": "", "volume": f"wvc-{uuid}-domain.xml", "format": "", "capacity": len(DOMAIN),
+            {"role": "domain", "dev": "", "volume": f"molnheim-{uuid}-domain.xml", "format": "", "capacity": len(DOMAIN),
              "size": len(DOMAIN), "sha256": hashlib.sha256(DOMAIN).hexdigest()},
         ],
     }
@@ -57,9 +57,9 @@ class ImportTests(TransactionTestCase):
         self.a, self.b = str(uuid4()), str(uuid4())
         self.files = {}
         for uuid in (self.a, self.b):
-            self.files[f"wvc-{uuid}-manifest.json"] = json.dumps(manifest(uuid)).encode()
-            self.files[f"wvc-{uuid}-domain.xml"] = DOMAIN
-            self.files[f"wvc-{uuid}-vda.qcow2"] = None
+            self.files[f"molnheim-{uuid}-manifest.json"] = json.dumps(manifest(uuid)).encode()
+            self.files[f"molnheim-{uuid}-domain.xml"] = DOMAIN
+            self.files[f"molnheim-{uuid}-vda.qcow2"] = None
         self.pool = MagicMock()
 
         def volume(name):
@@ -83,7 +83,7 @@ class ImportTests(TransactionTestCase):
 
     def read(self):
         op = jobs.submit("backup.import", self.admin, {"target": self.target.pk}, f"key-{uuid4().hex[:12]}")
-        acquire(WORKER, "wvc-test")
+        acquire(WORKER, "molnheim-test")
         Operation.objects.filter(pk=op.pk).update(state=Operation.RUNNING, worker=WORKER)
         op.refresh_from_db()
         result = ImportBackups().run(op, Context(op, SimpleNamespace(identity=WORKER)))
@@ -98,7 +98,7 @@ class ImportTests(TransactionTestCase):
         self.assertEqual((backup.state, backup.target, backup.instance, backup.vm_name, backup.consistency),
                          (Backup.READY, self.target, self.vm, "vm1", "frozen"))
         self.assertEqual(backup.created_at.isoformat(), "2026-11-01T10:00:00+00:00")
-        self.assertEqual(backup.prefix, f"wvc-{self.a}")  # its files' names, as the target has them
+        self.assertEqual(backup.prefix, f"molnheim-{self.a}")  # its files' names, as the target has them
         self.assertEqual(sorted(backup.files.values_list("role", flat=True)), ["disk", "domain"])
         self.assertEqual(self.read()["added"], 0)
         self.assertEqual(Backup.objects.count(), 2)
@@ -107,87 +107,87 @@ class ImportTests(TransactionTestCase):
         base, top = sorted((self.a, self.b), reverse=True)  # the base's manifest is listed last
         older = manifest(base)
         older["created_at"] = "2026-10-31T10:00:00+00:00"
-        older["checkpoint"] = f"wvc-{base}"
+        older["checkpoint"] = f"molnheim-{base}"
         newer = manifest(top)
         newer["parent"] = base
-        self.files[f"wvc-{base}-manifest.json"] = json.dumps(older).encode()
-        self.files[f"wvc-{top}-manifest.json"] = json.dumps(newer).encode()
+        self.files[f"molnheim-{base}-manifest.json"] = json.dumps(older).encode()
+        self.files[f"molnheim-{top}-manifest.json"] = json.dumps(newer).encode()
         self.assertEqual(self.read()["added"], 2)
         self.assertEqual(Backup.objects.get(uuid=top).parent, Backup.objects.get(uuid=base))
-        self.assertEqual(Backup.objects.get(uuid=base).checkpoint, f"wvc-{base}")
+        self.assertEqual(Backup.objects.get(uuid=base).checkpoint, f"molnheim-{base}")
 
     def test_a_time_without_a_zone_does_not_stop_the_others(self):
         odd = manifest(self.a)
         odd["created_at"] = "2026-11-01T10:00:00"
-        self.files[f"wvc-{self.a}-manifest.json"] = json.dumps(odd).encode()
+        self.files[f"molnheim-{self.a}-manifest.json"] = json.dumps(odd).encode()
         self.assertGreaterEqual(self.read()["added"], 1)
         self.assertTrue(Backup.objects.filter(uuid=self.b).exists())
 
     def test_a_manifest_with_a_bad_uuid_does_not_stop_the_others(self):
         bad = manifest(self.a)
         bad["backup"] = "not-a-uuid"
-        self.files[f"wvc-{self.a}-manifest.json"] = json.dumps(bad).encode()
+        self.files[f"molnheim-{self.a}-manifest.json"] = json.dumps(bad).encode()
         result = self.read()
         self.assertEqual(result["added"], 1)
-        self.assertIn(f"wvc-{self.a}-manifest.json", result["warning"][0]["values"]["names"])
+        self.assertIn(f"molnheim-{self.a}-manifest.json", result["warning"][0]["values"]["names"])
 
     def test_a_manifest_without_its_definition_or_disks_is_not_read(self):
         empty = manifest(self.a)
         empty["files"] = []
-        self.files[f"wvc-{self.a}-manifest.json"] = json.dumps(empty).encode()
+        self.files[f"molnheim-{self.a}-manifest.json"] = json.dumps(empty).encode()
         result = self.read()
         self.assertEqual(result["added"], 1)  # only b
-        self.assertIn(f"wvc-{self.a}-manifest.json", result["warning"][0]["values"]["names"])
+        self.assertIn(f"molnheim-{self.a}-manifest.json", result["warning"][0]["values"]["names"])
 
     def test_an_unreadable_manifest_does_not_stop_the_others(self):
         real = self.files.copy()
 
         def get(conn, pool, name):
-            if name == f"wvc-{self.a}-manifest.json":
+            if name == f"molnheim-{self.a}-manifest.json":
                 raise libvirt.libvirtError("Permission denied")
             return real[name]
 
         with patch("vmbackups.jobs.get_file", side_effect=get):
             result = self.read()
         self.assertEqual(result["added"], 1)
-        self.assertIn(f"wvc-{self.a}-manifest.json", result["warning"][0]["values"]["names"])
+        self.assertIn(f"molnheim-{self.a}-manifest.json", result["warning"][0]["values"]["names"])
 
     def test_an_incremental_backup_without_its_base_is_incomplete(self):
         lonely = manifest(self.a)
         lonely["parent"] = str(uuid4())
-        self.files[f"wvc-{self.a}-manifest.json"] = json.dumps(lonely).encode()
+        self.files[f"molnheim-{self.a}-manifest.json"] = json.dumps(lonely).encode()
         result = self.read()
         self.assertEqual(result["added"], 1)
-        self.assertIn(f"wvc-{self.a}-manifest.json", result["warning"][0]["values"]["names"])
+        self.assertIn(f"molnheim-{self.a}-manifest.json", result["warning"][0]["values"]["names"])
 
     def test_a_manifest_with_a_missing_file_is_incomplete(self):
-        del self.files[f"wvc-{self.b}-vda.qcow2"]
-        self.files[f"wvc-{self.a}-domain.xml"] = b"<domain/>"  # changed since it was written
+        del self.files[f"molnheim-{self.b}-vda.qcow2"]
+        self.files[f"molnheim-{self.a}-domain.xml"] = b"<domain/>"  # changed since it was written
         result = self.read()
         self.assertEqual(result["added"], 0)
         # the job page shows a warning
         self.assertEqual(result["warning"][0]["values"]["names"],
-                         ", ".join(sorted([f"wvc-{self.a}-manifest.json", f"wvc-{self.b}-manifest.json"])))
+                         ", ".join(sorted([f"molnheim-{self.a}-manifest.json", f"molnheim-{self.b}-manifest.json"])))
         self.assertFalse(Backup.objects.exists())
 
     def test_a_damaged_manifest_is_passed_over(self):
-        self.files[f"wvc-{self.a}-manifest.json"] = b'{"format": 1, "backup'  # cut short as it was written
+        self.files[f"molnheim-{self.a}-manifest.json"] = b'{"format": 1, "backup'  # cut short as it was written
         result = self.read()
         self.assertEqual(result["added"], 1)
-        self.assertEqual(result["warning"][0]["values"]["names"], f"wvc-{self.a}-manifest.json")
+        self.assertEqual(result["warning"][0]["values"]["names"], f"molnheim-{self.a}-manifest.json")
         self.assertTrue(Backup.objects.filter(uuid=self.b).exists())
 
     def test_a_manifest_of_another_format_or_without_its_fields_is_passed_over(self):
         other = manifest(self.a)
         other["format"] = 2
-        self.files[f"wvc-{self.a}-manifest.json"] = json.dumps(other).encode()
+        self.files[f"molnheim-{self.a}-manifest.json"] = json.dumps(other).encode()
         broken = manifest(self.b)
         broken["created_at"] = "yesterday"  # parse_datetime gives None
-        self.files[f"wvc-{self.b}-manifest.json"] = json.dumps(broken).encode()
+        self.files[f"molnheim-{self.b}-manifest.json"] = json.dumps(broken).encode()
         result = self.read()
         self.assertEqual(result["added"], 0)
-        self.assertIn(f"wvc-{self.b}-manifest.json", result["warning"][0]["values"]["names"])
-        self.assertIn(f"wvc-{self.a}-manifest.json", result["warning"][0]["values"]["names"])
+        self.assertIn(f"molnheim-{self.b}-manifest.json", result["warning"][0]["values"]["names"])
+        self.assertIn(f"molnheim-{self.a}-manifest.json", result["warning"][0]["values"]["names"])
 
     def test_a_known_backup_is_left_alone(self):
         Backup.objects.create(uuid=self.a, target=self.target, vm_uuid="x", vm_name="kept", compute_name="h1",

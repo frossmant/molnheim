@@ -102,7 +102,7 @@ class AdminTestCase(TestCase):
         self.assertEqual(rows()[1], count)
 
     def test_a_block_deletes_the_api_tokens_an_unblock_would_bring_back(self):
-        user = User.objects.create_user("taken", password="Wvc-taken-9")
+        user = User.objects.create_user("taken", password="Molnheim-taken-9")
         for block in (lambda: self.client.post(reverse("admin:user_block", args=[user.id])),
                       lambda: self.client.post(reverse("admin:user_update", args=[user.id]),
                                                {"username": "taken", "role": "user", "max_instances": 1, "max_cpus": 1,
@@ -122,7 +122,7 @@ class AdminTestCase(TestCase):
             self.client.cookies.pop("messages", None)
             return [str(m) for m in get_messages(response.wsgi_request)]
 
-        user = User.objects.create_user("asked", password="Wvc-asked-9")
+        user = User.objects.create_user("asked", password="Molnheim-asked-9")
         page = html.fromstring(self.client.get(reverse("admin:user_list")).content)
         (block,) = page.xpath("//form[@action=$u]/button", u=reverse("admin:user_block", args=[user.id]))
         self.assertIn("API tokens are deleted", block.get("data-confirm"))
@@ -161,7 +161,7 @@ class AdminTestCase(TestCase):
             reverse("admin:user_create"),
             {
                 "username": "test",
-                "password": "Wvc-created-9",
+                "password": "Molnheim-created-9",
                 "role": "user",
                 "max_instances": 1,
                 "max_cpus": 1,

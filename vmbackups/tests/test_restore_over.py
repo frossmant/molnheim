@@ -27,7 +27,7 @@ from vmbackups.models import Backup, BackupFile, BackupTarget, BackupTargetPool
 from vrtManager.util import OperationError
 
 GIB = 1024**3
-WORKER = "wvc-test:1:a"
+WORKER = "molnheim-test:1:a"
 NVRAM = "/var/lib/libvirt/qemu/nvram/vm1_VARS.fd"
 CURRENT = (
     "<domain type='kvm'><name>vm1</name><uuid>51515151-0000-4000-8000-000000000001</uuid>"
@@ -122,7 +122,7 @@ class RestoreOverTests(TransactionTestCase):
 
     def submit(self):
         op = jobs.submit("backup.restore_over", self.admin, {"backup": str(self.backup.uuid)}, f"key-{uuid4().hex[:12]}")
-        acquire(WORKER, "wvc-test")
+        acquire(WORKER, "molnheim-test")
         Operation.objects.filter(pk=op.pk).update(state=Operation.RUNNING, worker=WORKER)
         op.refresh_from_db()
         return op

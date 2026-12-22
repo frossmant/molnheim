@@ -130,9 +130,8 @@ class AccountsUtilsTestCase(TestCase):
         self.assertEqual(self.client.post(reverse("accounts:otp_qr"), {"token": f"{self.user.pk}:x:y"}).status_code, 404)
         self.assertEqual(self.client.post(reverse("accounts:otp_qr")).status_code, 404)
 
-    def test_the_qr_code_is_what_django_qr_code_drew(self):
-        # sha256 of the SVG django-qr-code 4.2.0 made for this URL
-        # Keep the original issuer here. Changing the fixture changes every QR comparison.
-        url = "otpauth://totp/WebVirtCloud:alice?secret=JBSWY3DPEHPK3PXP&issuer=WebVirtCloud"
+    def test_molnheim_qr_code_matches_reference(self):
+        # Reference SVG for the Molnheim issuer and fixed test secret.
+        url = "otpauth://totp/Molnheim:alice?secret=JBSWY3DPEHPK3PXP&issuer=Molnheim"
         svg = str(otp_qr_svg(SimpleNamespace(config_url=url)))
-        self.assertEqual(hashlib.sha256(svg.encode()).hexdigest(), "b57323be725891af13d862a3a3351cac3ac64a493793c0258cf3e4a5886467c2")
+        self.assertEqual(hashlib.sha256(svg.encode()).hexdigest(), "b9fc370de9c3b3d0c1383bea015ab5af38db5596d5c7b82c68fd388b52206fee")

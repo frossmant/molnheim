@@ -46,10 +46,10 @@ class BulkPowerTestCase(TransactionTestCase):
         return response, [str(m) for m in get_messages(response.wsgi_request)]
 
     def run_job(self, op):
-        acquire("wvc-test:1:a", "wvc-test")
-        Operation.objects.filter(pk=op.pk).update(state=Operation.RUNNING, worker="wvc-test:1:a")
+        acquire("molnheim-test:1:a", "molnheim-test")
+        Operation.objects.filter(pk=op.pk).update(state=Operation.RUNNING, worker="molnheim-test:1:a")
         op.refresh_from_db()
-        ctx = Context(op, SimpleNamespace(identity="wvc-test:1:a"))
+        ctx = Context(op, SimpleNamespace(identity="molnheim-test:1:a"))
         kind = {"instance.start": StartVM, "instance.shutdown": ShutdownVM, "instance.force_off": ForceOffVM}[op.kind]()
         kind.precheck(op, ctx)
         return kind.run(op, ctx)
@@ -125,9 +125,9 @@ class BulkPowerTestCase(TransactionTestCase):
         self.proxies["bp-vm1"].get_status.return_value = 5
         self.submit("force_off", self.vms[:1])
         op = Operation.objects.get()
-        acquire("wvc-test:1:a", "wvc-test")
-        Operation.objects.filter(pk=op.pk).update(state=Operation.RUNNING, worker="wvc-test:1:a")
-        execute(SimpleNamespace(identity="wvc-test:1:a", recovery=MagicMock()), op.pk)
+        acquire("molnheim-test:1:a", "molnheim-test")
+        Operation.objects.filter(pk=op.pk).update(state=Operation.RUNNING, worker="molnheim-test:1:a")
+        execute(SimpleNamespace(identity="molnheim-test:1:a", recovery=MagicMock()), op.pk)
         op.refresh_from_db()
         self.assertEqual((op.state, Claim.objects.filter(operation=op).count()), (Operation.FAILED, 0))
 

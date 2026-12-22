@@ -46,10 +46,10 @@ class DestroyOrderTestCase(TransactionTestCase):
 
     def run_job(self, op):
         """The job as the worker runs it; its result."""
-        acquire("wvc-test:1:a", "wvc-test")
-        Operation.objects.filter(pk=op.pk).update(state=Operation.RUNNING, worker="wvc-test:1:a")
+        acquire("molnheim-test:1:a", "molnheim-test")
+        Operation.objects.filter(pk=op.pk).update(state=Operation.RUNNING, worker="molnheim-test:1:a")
         op.refresh_from_db()
-        ctx = Context(op, SimpleNamespace(identity="wvc-test:1:a"))
+        ctx = Context(op, SimpleNamespace(identity="molnheim-test:1:a"))
         DeleteInstance().precheck(op, ctx)
         return DeleteInstance().run(op, ctx)
 

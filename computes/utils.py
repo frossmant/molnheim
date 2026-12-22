@@ -69,7 +69,7 @@ def libvirt_instance_lock(instance):
         yield
 
 
-# pg_advisory_xact_lock key of the ownership step ("wvc_own")
+# pg_advisory_xact_lock key of the ownership step
 OWNERSHIP_LOCK = 0x7776635F6F776E
 
 

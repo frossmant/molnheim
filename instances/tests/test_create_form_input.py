@@ -196,7 +196,7 @@ class FlavorPresetTests(TestCase):
     """Flavors are presets of the one form; they are managed outside it."""
 
     def setUp(self):
-        self.flavor = Flavor.objects.create(label="wvc-test", memory=512, vcpu=1, disk=10)
+        self.flavor = Flavor.objects.create(label="molnheim-test", memory=512, vcpu=1, disk=10)
 
     def test_a_flavor_is_a_preset_button(self):
         _, response = render_create_page(self)
@@ -205,7 +205,7 @@ class FlavorPresetTests(TestCase):
         self.assertEqual((preset.get("data-vcpu"), preset.get("data-memory"), preset.get("data-disk")), ("1", "512", "10"))
         self.assertEqual((preset.get("type"), preset.get("aria-pressed")), ("button", "false"))
         # what a screen reader hears when it is applied (create_instance.js), in the page's language
-        self.assertEqual(preset.get("data-status"), "wvc-test: 1 vCPU, 512 MiB, new 10 GiB disk")
+        self.assertEqual(preset.get("data-status"), "molnheim-test: 1 vCPU, 512 MiB, new 10 GiB disk")
 
     def test_the_flavor_dialog_sits_outside_the_form(self):
         _, response = render_create_page(self)
@@ -221,7 +221,7 @@ class InPageFlavorTests(TestCase):
     presets and flavor dialog, so the unfinished VM form stays."""
 
     def setUp(self):
-        self.flavor = Flavor.objects.create(label="wvc-test", memory=512, vcpu=1, disk=10)
+        self.flavor = Flavor.objects.create(label="molnheim-test", memory=512, vcpu=1, disk=10)
         render_create_page(self)  # logs in a superuser
 
     def post(self, url, data=None):
@@ -232,7 +232,7 @@ class InPageFlavorTests(TestCase):
 
     def test_an_added_flavor_is_a_preset_and_a_dialog_row(self):
         reply = self.post(reverse("instances:flavor_create"), {"label": "big", "memory": 4096, "vcpu": 4, "disk": 40})
-        self.assertEqual(reply.xpath("//*[@id='presets']//button/@data-label")[-2:], ["wvc-test", "big"])
+        self.assertEqual(reply.xpath("//*[@id='presets']//button/@data-label")[-2:], ["molnheim-test", "big"])
         self.assertEqual(len(reply.xpath("//*[@id='flavors']//li")), Flavor.objects.count())
         self.assertEqual(reply.xpath("//*[@id='flavors']//input[@name='label']/@value"), [])
 
@@ -244,8 +244,8 @@ class InPageFlavorTests(TestCase):
 
     def test_a_deleted_flavor_leaves_the_presets(self):
         reply = self.post(reverse("instances:flavor_delete", args=[self.flavor.id]))
-        self.assertNotIn("wvc-test", reply.xpath("//*[@id='presets']//button/@data-label"))
-        self.assertNotIn("wvc-test", reply.xpath("//*[@id='flavors']//li//strong/text()"))
+        self.assertNotIn("molnheim-test", reply.xpath("//*[@id='presets']//button/@data-label"))
+        self.assertNotIn("molnheim-test", reply.xpath("//*[@id='flavors']//li//strong/text()"))
 
 
 class SubmittedListsTests(TestCase):

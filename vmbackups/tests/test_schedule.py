@@ -26,7 +26,7 @@ from vmbackups.models import Backup, BackupFile, BackupPolicy, BackupRun, Backup
 from vrtManager.util import OperationError
 
 UTC = datetime.timezone.utc
-WORKER = "wvc-test:1:a"
+WORKER = "molnheim-test:1:a"
 
 
 def at(*args):
@@ -128,7 +128,7 @@ class ScheduleTests(TransactionTestCase):
 
         self.pass_at(at(2026, 11, 17, 7, 59))
         op = self.creates()[0]
-        acquire(WORKER, "wvc-test")
+        acquire(WORKER, "molnheim-test")
         Operation.objects.filter(pk=op.pk).update(state=Operation.RUNNING, worker=WORKER)
         op.refresh_from_db()
         with patch("django.utils.timezone.now", return_value=at(2026, 11, 17, 8, 1)):  # it waited for a slot
@@ -141,7 +141,7 @@ class ScheduleTests(TransactionTestCase):
         from operations.jobs import Context
         from vmbackups.jobs import CreateBackup
 
-        acquire(WORKER, "wvc-test")
+        acquire(WORKER, "molnheim-test")
         Operation.objects.filter(pk=op.pk).update(state=Operation.RUNNING, worker=WORKER)
         op.refresh_from_db()
         with patch("django.utils.timezone.now", return_value=now):
@@ -548,7 +548,7 @@ class ScheduleTests(TransactionTestCase):
     def run_delete(self, backup):
         op = jobs.submit("backup.delete", self.admin, {"backup": str(backup.uuid), "retention": self.policy.pk},
                          "key-retain-0001")
-        acquire(WORKER, "wvc-test")
+        acquire(WORKER, "molnheim-test")
         Operation.objects.filter(pk=op.pk).update(state=Operation.RUNNING, worker=WORKER)
         op.refresh_from_db()
         return op, Context(op, SimpleNamespace(identity=WORKER))
@@ -586,7 +586,7 @@ class ScheduleTests(TransactionTestCase):
 
     def run_check(self, names):
         op = jobs.submit("backup.check", self.admin, {"target": self.target.pk}, "key-check-0001")
-        acquire(WORKER, "wvc-test")
+        acquire(WORKER, "molnheim-test")
         Operation.objects.filter(pk=op.pk).update(state=Operation.RUNNING, worker=WORKER)
         op.refresh_from_db()
         pool = MagicMock()

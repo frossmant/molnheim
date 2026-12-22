@@ -187,7 +187,7 @@ class StorageRefusalTests(TestCase):
     def test_another_volume_of_the_target_pool_is_deleted(self, mock_wvm):
         conn = mock_wvm.return_value
         conn.check_unused_elsewhere.return_value = None
-        self.client.post(self.url, {"del_volume": "1", "volname": "wvc-00000000-0000-4000-8000-000000000009-vda.qcow2"})
+        self.client.post(self.url, {"del_volume": "1", "volname": "molnheim-00000000-0000-4000-8000-000000000009-vda.qcow2"})
         conn.del_volume.assert_called_once()
 
     @patch("storages.views.wvmStorage")

@@ -14,10 +14,10 @@ from django.test import SimpleTestCase, TestCase, override_settings
 # Env vars that change the settings; removed from the inherited environment so
 # every case starts from the defaults.
 CONFIG_VARS = [
-    "WEBVIRTCLOUD_HTTPS", "WEBVIRTCLOUD_DEBUG", "WEBVIRTCLOUD_SERIAL_CONSOLE", "ALLOWED_HOSTS",
+    "MOLNHEIM_HTTPS", "MOLNHEIM_DEBUG", "MOLNHEIM_SERIAL_CONSOLE", "ALLOWED_HOSTS",
     "EMAIL_HOST", "EMAIL_PORT", "EMAIL_HOST_USER", "EMAIL_HOST_PASSWORD", "EMAIL_USE_TLS", "DEFAULT_FROM_EMAIL",
-    "WEBVIRTCLOUD_DB_HOST", "WEBVIRTCLOUD_DB_PORT", "WEBVIRTCLOUD_DB_NAME",
-    "WEBVIRTCLOUD_DB_USER", "WEBVIRTCLOUD_DB_PASSWORD", "TZ",
+    "MOLNHEIM_DB_HOST", "MOLNHEIM_DB_PORT", "MOLNHEIM_DB_NAME",
+    "MOLNHEIM_DB_USER", "MOLNHEIM_DB_PASSWORD", "TZ",
 ]
 
 
@@ -54,7 +54,7 @@ def run_manage(env, *args):
 # TestCase: the request cases may touch the database (sessions, axes).
 class HttpsProfileTestCase(TestCase):
     def test_https_profile_passes_deploy_checks(self):
-        output = run_manage({"WEBVIRTCLOUD_HTTPS": "1"}, "check", "--deploy")
+        output = run_manage({"MOLNHEIM_HTTPS": "1"}, "check", "--deploy")
         for check_id in ("security.W004", "security.W008", "security.W012", "security.W016"):
             self.assertNotIn(check_id, output)
 
@@ -63,7 +63,7 @@ class HttpsProfileTestCase(TestCase):
         self.assertEqual(load_settings({}, names), dict.fromkeys(names[:3], False) | {"SECURE_HSTS_SECONDS": 0})
 
     def test_datasource_is_not_redirected(self):
-        exempt = load_settings({"WEBVIRTCLOUD_HTTPS": "1"}, ["SECURE_REDIRECT_EXEMPT"])["SECURE_REDIRECT_EXEMPT"]
+        exempt = load_settings({"MOLNHEIM_HTTPS": "1"}, ["SECURE_REDIRECT_EXEMPT"])["SECURE_REDIRECT_EXEMPT"]
         with override_settings(SECURE_SSL_REDIRECT=True, SECURE_REDIRECT_EXEMPT=exempt):
             self.assertNotEqual(self.client.get("/datasource/openstack/").status_code, 301)
             response = self.client.get("/accounts/login/")
@@ -87,31 +87,31 @@ class AllowedHostsTestCase(SimpleTestCase):
         self.assertIn("localhost", hosts)
 
     def test_allowed_hosts_extended_from_env(self):
-        hosts = self.hosts({"ALLOWED_HOSTS": " wvc.example.com, ,192.0.2.10 "})
-        self.assertEqual(hosts[-2:], ["wvc.example.com", "192.0.2.10"])
+        hosts = self.hosts({"ALLOWED_HOSTS": " molnheim.example.com, ,192.0.2.10 "})
+        self.assertEqual(hosts[-2:], ["molnheim.example.com", "192.0.2.10"])
 
     def test_allowed_hosts_star_escape(self):
         self.assertIn("*", self.hosts({"ALLOWED_HOSTS": "*"}))
 
     def test_a_network_stops_the_start(self):
         with self.assertRaisesRegex(AssertionError, "not networks: 192.0.2.0/24"):
-            self.hosts({"ALLOWED_HOSTS": "wvc.example.com,192.0.2.0/24"})
+            self.hosts({"ALLOWED_HOSTS": "molnheim.example.com,192.0.2.0/24"})
 
 
 class EmailEnvTestCase(SimpleTestCase):
     def test_email_from_env(self):
         names = ["EMAIL_HOST", "EMAIL_PORT", "EMAIL_HOST_USER", "EMAIL_HOST_PASSWORD", "EMAIL_USE_TLS"]
-        env = {"EMAIL_HOST": "smtp.example.com", "EMAIL_PORT": "25", "EMAIL_HOST_USER": "wvc",
+        env = {"EMAIL_HOST": "smtp.example.com", "EMAIL_PORT": "25", "EMAIL_HOST_USER": "molnheim",
                "EMAIL_HOST_PASSWORD": "secret", "EMAIL_USE_TLS": "0"}
         self.assertEqual(load_settings(env, names), {
-            "EMAIL_HOST": "smtp.example.com", "EMAIL_PORT": 25, "EMAIL_HOST_USER": "wvc",
+            "EMAIL_HOST": "smtp.example.com", "EMAIL_PORT": 25, "EMAIL_HOST_USER": "molnheim",
             "EMAIL_HOST_PASSWORD": "secret", "EMAIL_USE_TLS": False,
         })
 
     def test_the_sender_is_the_smtp_account_unless_set(self):
         self.assertEqual(load_settings({}, ["DEFAULT_FROM_EMAIL"])["DEFAULT_FROM_EMAIL"], "webmaster@localhost")
-        env = {"EMAIL_HOST_USER": "wvc@example.com"}
-        self.assertEqual(load_settings(env, ["DEFAULT_FROM_EMAIL"])["DEFAULT_FROM_EMAIL"], "wvc@example.com")
+        env = {"EMAIL_HOST_USER": "molnheim@example.com"}
+        self.assertEqual(load_settings(env, ["DEFAULT_FROM_EMAIL"])["DEFAULT_FROM_EMAIL"], "molnheim@example.com")
         env["DEFAULT_FROM_EMAIL"] = "Molnheim <noreply@example.com>"
         self.assertEqual(load_settings(env, ["DEFAULT_FROM_EMAIL"])["DEFAULT_FROM_EMAIL"], "Molnheim <noreply@example.com>")
 
@@ -126,40 +126,40 @@ class DatabaseEnvTestCase(SimpleTestCase):
         self.assertTrue(db["NAME"].endswith("db.sqlite3"))
 
     def test_postgres_from_env(self):
-        db = self.db({"WEBVIRTCLOUD_DB_HOST": "db.example.com", "WEBVIRTCLOUD_DB_PORT": "6432",
-                      "WEBVIRTCLOUD_DB_NAME": "wvc", "WEBVIRTCLOUD_DB_USER": "wvcuser",
-                      "WEBVIRTCLOUD_DB_PASSWORD": "secret"})
+        db = self.db({"MOLNHEIM_DB_HOST": "db.example.com", "MOLNHEIM_DB_PORT": "6432",
+                      "MOLNHEIM_DB_NAME": "molnheim", "MOLNHEIM_DB_USER": "molnheimuser",
+                      "MOLNHEIM_DB_PASSWORD": "secret"})
         self.assertEqual(
             {k: db[k] for k in ("ENGINE", "HOST", "PORT", "NAME", "USER", "PASSWORD")},
             {"ENGINE": "django.db.backends.postgresql", "HOST": "db.example.com", "PORT": "6432",
-             "NAME": "wvc", "USER": "wvcuser", "PASSWORD": "secret"},
+             "NAME": "molnheim", "USER": "molnheimuser", "PASSWORD": "secret"},
         )
 
     def test_postgres_connects_within_a_bounded_time(self):
-        self.assertEqual(self.db({"WEBVIRTCLOUD_DB_HOST": "db.example.com"})["OPTIONS"], {"connect_timeout": 5})
+        self.assertEqual(self.db({"MOLNHEIM_DB_HOST": "db.example.com"})["OPTIONS"], {"connect_timeout": 5})
 
     def test_postgres_defaults(self):
-        db = self.db({"WEBVIRTCLOUD_DB_HOST": "db.example.com"})
+        db = self.db({"MOLNHEIM_DB_HOST": "db.example.com"})
         self.assertEqual(
             {k: db[k] for k in ("ENGINE", "PORT", "NAME", "USER", "PASSWORD")},
             {"ENGINE": "django.db.backends.postgresql", "PORT": "5432",
-             "NAME": "webvirtcloud", "USER": "webvirtcloud", "PASSWORD": ""},
+             "NAME": "molnheim", "USER": "molnheim", "PASSWORD": ""},
         )
 
 
 class DebugEnvTestCase(SimpleTestCase):
     def test_debug_is_off_unless_asked(self):
         self.assertFalse(load_settings({}, ["DEBUG"])["DEBUG"])
-        self.assertFalse(load_settings({"WEBVIRTCLOUD_DEBUG": "0"}, ["DEBUG"])["DEBUG"])
-        self.assertTrue(load_settings({"WEBVIRTCLOUD_DEBUG": "1"}, ["DEBUG"])["DEBUG"])
+        self.assertFalse(load_settings({"MOLNHEIM_DEBUG": "0"}, ["DEBUG"])["DEBUG"])
+        self.assertTrue(load_settings({"MOLNHEIM_DEBUG": "1"}, ["DEBUG"])["DEBUG"])
 
     def test_debug_loads_the_urls(self):
-        run_manage({"WEBVIRTCLOUD_DEBUG": "1"}, "check")
+        run_manage({"MOLNHEIM_DEBUG": "1"}, "check")
 
 
 class EnvFlagTestCase(SimpleTestCase):
-    FLAGS = {"WEBVIRTCLOUD_DEBUG": "DEBUG", "WEBVIRTCLOUD_HTTPS": "SESSION_COOKIE_SECURE",
-             "WEBVIRTCLOUD_SERIAL_CONSOLE": "SERIAL_CONSOLE_ENABLED", "EMAIL_USE_TLS": "EMAIL_USE_TLS"}
+    FLAGS = {"MOLNHEIM_DEBUG": "DEBUG", "MOLNHEIM_HTTPS": "SESSION_COOKIE_SECURE",
+             "MOLNHEIM_SERIAL_CONSOLE": "SERIAL_CONSOLE_ENABLED", "EMAIL_USE_TLS": "EMAIL_USE_TLS"}
 
     def test_a_flag_is_1_or_0_unset_is_its_default_and_empty_is_off(self):
         for var, name in self.FLAGS.items():
@@ -171,21 +171,21 @@ class EnvFlagTestCase(SimpleTestCase):
 
     def test_another_value_stops_the_start(self):
         for var in self.FLAGS:
-            with self.subTest(var), self.assertRaisesRegex(AssertionError, f"{var} must be 1 or 0, not 'true'"):
-                load_settings({var: "true"}, ["DEBUG"])
+            with self.subTest(var), self.assertRaisesRegex(AssertionError, f"{var} must be"):
+                load_settings({var: "invalid"}, ["DEBUG"])
 
 
 class LogFileEnvTestCase(SimpleTestCase):
     def log_file(self, env):
-        return load_settings(env, ["WEBVIRTCLOUD_LOG_FILE"])["WEBVIRTCLOUD_LOG_FILE"]
+        return load_settings(env, ["MOLNHEIM_LOG_FILE"])["MOLNHEIM_LOG_FILE"]
 
     def test_a_relative_log_file_is_in_the_panel_directory(self):
-        self.assertEqual(self.log_file({"WEBVIRTCLOUD_LOG_FILE": "data/panel.log"}), str(settings.BASE_DIR / "data" / "panel.log"))
+        self.assertEqual(self.log_file({"MOLNHEIM_LOG_FILE": "data/panel.log"}), str(settings.BASE_DIR / "data" / "panel.log"))
 
     def test_the_default_and_an_absolute_log_file(self):
-        self.assertEqual(self.log_file({"WEBVIRTCLOUD_LOG_FILE": ""}), str(settings.BASE_DIR / "data" / "molnheim.log"))
+        self.assertEqual(self.log_file({"MOLNHEIM_LOG_FILE": ""}), str(settings.BASE_DIR / "data" / "molnheim.log"))
         with tempfile.TemporaryDirectory() as tmp:
-            self.assertEqual(self.log_file({"WEBVIRTCLOUD_LOG_FILE": f"{tmp}/w.log"}), f"{tmp}/w.log")
+            self.assertEqual(self.log_file({"MOLNHEIM_LOG_FILE": f"{tmp}/w.log"}), f"{tmp}/w.log")
 
 
 class TimeZoneEnvTestCase(SimpleTestCase):

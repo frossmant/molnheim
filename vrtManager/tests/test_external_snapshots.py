@@ -277,13 +277,13 @@ class CreateTestCase(unittest.TestCase):
         # libvirt 11.10 refuses an offline external snapshot while a checkpoint exists
         p = proxy(status=5)
         events = []
-        checkpoints = [MagicMock(**{"getName.return_value": n}) for n in ("wvc-a", "other")]
+        checkpoints = [MagicMock(**{"getName.return_value": n}) for n in ("molnheim-a", "other")]
         for cp in checkpoints:
             cp.delete.side_effect = lambda flags, n=cp.getName(): events.append(("delete", n, flags))
         p.instance.listAllCheckpoints.return_value = checkpoints
         p.instance.snapshotCreateXML.side_effect = lambda xml, flags: events.append(("snapshot",))
         p.create_external_snapshot("snap-1")
-        self.assertEqual(events, [("delete", "wvc-a", libvirt.VIR_DOMAIN_CHECKPOINT_DELETE_METADATA_ONLY), ("snapshot",)])
+        self.assertEqual(events, [("delete", "molnheim-a", libvirt.VIR_DOMAIN_CHECKPOINT_DELETE_METADATA_ONLY), ("snapshot",)])
 
     def test_description_is_escaped(self):
         p = proxy()

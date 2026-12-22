@@ -352,7 +352,7 @@ class CreateBackup(Kind):
         # a schedule deleted since the job was queued: the backup is kept, without it
         policy = BackupPolicy.objects.filter(pk=op.params.get("policy")).first() if op.params.get("policy") else None
         # a running VM's scheduled backup makes a checkpoint the next one builds on (bitmaps need qcow2 disks)
-        checkpoint = (f"wvc-{op.intent['backup']}" if live and policy and policy.full_every > 1
+        checkpoint = (f"molnheim-{op.intent['backup']}" if live and policy and policy.full_every > 1
                       and all(d["format"] == "qcow2" for d in plan["disks"]) else "")
         parent, changed = _chain_parent(policy, instance, target, plan, proxy, pool) if checkpoint else (None, None)
         # an incremental backup copies the blocks changed since its parent only

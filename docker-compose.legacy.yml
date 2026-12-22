@@ -2,13 +2,13 @@
 volumes:
   molnheim-data:
     external: true
-    name: ${COMPOSE_PROJECT_NAME}_webvirtcloud-data
+    name: ${MOLNHEIM_DATA_VOLUME:?Existing volume name required}
   molnheim-backups:
     external: true
-    name: ${COMPOSE_PROJECT_NAME}_webvirtcloud-backups
+    name: ${MOLNHEIM_BACKUPS_VOLUME:?Existing volume name required}
   molnheim-ssh:
     external: true
-    name: ${COMPOSE_PROJECT_NAME}_webvirtcloud-ssh
+    name: ${MOLNHEIM_SSH_VOLUME:?Existing volume name required}
   molnheim-pki:
     external: true
-    name: ${COMPOSE_PROJECT_NAME}_webvirtcloud-pki
+    name: ${MOLNHEIM_PKI_VOLUME:?Existing volume name required}

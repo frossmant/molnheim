@@ -13,8 +13,8 @@ from computes.models import Compute
 class OperationLocksTestCase(TransactionTestCase):
     def setUp(self):
         self.compute = SimpleNamespace(pk=987654321)
-        self.first = SimpleNamespace(pk=987654321, uuid="wvc-test-uuid-1", compute=self.compute)
-        self.second = SimpleNamespace(pk=987654322, uuid="wvc-test-uuid-2", compute=self.compute)
+        self.first = SimpleNamespace(pk=987654321, uuid="molnheim-test-uuid-1", compute=self.compute)
+        self.second = SimpleNamespace(pk=987654322, uuid="molnheim-test-uuid-2", compute=self.compute)
 
     def test_sibling_vm_can_run_while_same_vm_and_vm_set_changes_are_refused(self):
         acquired = threading.Event()
@@ -129,7 +129,7 @@ class ComputeConcurrencyTestCase(TransactionTestCase):
             password="pwd",
             type=CONN_SOCKET,
         )
-        Instance.objects.create(compute=compute, name="wvc-test-existing", uuid="existing-uuid-1234")
+        Instance.objects.create(compute=compute, name="molnheim-test-existing", uuid="existing-uuid-1234")
 
         # Libvirt returns an empty list: a refresh that ran would delete the VM
         mock_proxy = MagicMock()
@@ -156,7 +156,7 @@ class ComputeConcurrencyTestCase(TransactionTestCase):
 
         compute = Compute.objects.create(name=name, hostname="192.0.2.10", login="test", password="pwd",
                                          type=CONN_SOCKET)
-        Instance.objects.create(compute=compute, name="wvc-test-gone", uuid="wvc-test-gone-uuid")
+        Instance.objects.create(compute=compute, name="molnheim-test-gone", uuid="molnheim-test-gone-uuid")
         compute.proxy = MagicMock()
         compute.proxy.wvm.listAllDomains.side_effect = domains
         compute.status = True
@@ -172,7 +172,7 @@ class ComputeConcurrencyTestCase(TransactionTestCase):
 
         def vm_operation():
             try:
-                with libvirt_instance_lock(SimpleNamespace(uuid="wvc-test-uuid-1", compute=compute)):
+                with libvirt_instance_lock(SimpleNamespace(uuid="molnheim-test-uuid-1", compute=compute)):
                     outcome.append("ran")
             except Exception as err:
                 outcome.append(err)
@@ -228,13 +228,13 @@ class ComputeConcurrencyTestCase(TransactionTestCase):
         from operations.models import Claim, Operation
 
         dom = type("Dom", (), {"UUIDString": lambda self: "33333333-4444-5555-6666-777777777777",
-                               "name": lambda self: "wvc-test-vm"})()
+                               "name": lambda self: "molnheim-test-vm"})()
         compute = self._reconcile_compute("reconcile-job-test", lambda: [dom])
-        op = Operation.objects.create(kind="test.job", username="wvc-test-user", submission_key="key-00000001",
+        op = Operation.objects.create(kind="test.job", username="molnheim-test-user", submission_key="key-00000001",
                                       state=Operation.RUNNING)
         Claim.objects.create(operation=op, resource=claims.compute_key(compute.id), mode=Claim.SHARED)
         refresh_instance_database(compute)
-        self.assertTrue(Instance.objects.filter(compute=compute, name="wvc-test-vm").exists())
+        self.assertTrue(Instance.objects.filter(compute=compute, name="molnheim-test-vm").exists())
 
     def test_libvirt_compute_lock_held_by_another_holder_is_busy(self):
         from computes.utils import libvirt_compute_lock

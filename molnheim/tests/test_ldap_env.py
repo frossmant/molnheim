@@ -17,14 +17,14 @@ except ImportError:  # conf/requirements-ldap.txt not installed
     ldap = None
 
 BASE = {
-    "WEBVIRTCLOUD_LDAP": "1",
-    "WEBVIRTCLOUD_LDAP_URI": "ldaps://dc01.example.com:636",
-    "WEBVIRTCLOUD_LDAP_BIND_DN": "CN=svc,OU=Service,DC=example,DC=com",
-    "WEBVIRTCLOUD_LDAP_BIND_PASSWORD": "secret",
-    "WEBVIRTCLOUD_LDAP_USER_BASE": "OU=Users,DC=example,DC=com",
-    "WEBVIRTCLOUD_LDAP_GROUP_ACCESS": "CN=wvc-users,OU=Groups,DC=example,DC=com",
-    "WEBVIRTCLOUD_LDAP_GROUP_STAFF": "CN=wvc-staff,OU=Groups,DC=example,DC=com",
-    "WEBVIRTCLOUD_LDAP_GROUP_ADMINS": "CN=wvc-admins,OU=Groups,DC=example,DC=com",
+    "MOLNHEIM_LDAP_ENABLED": "1",
+    "MOLNHEIM_LDAP_URI": "ldaps://dc01.example.com:636",
+    "MOLNHEIM_LDAP_BIND_DN": "CN=svc,OU=Service,DC=example,DC=com",
+    "MOLNHEIM_LDAP_BIND_PASSWORD": "secret",
+    "MOLNHEIM_LDAP_USER_BASE": "OU=Users,DC=example,DC=com",
+    "MOLNHEIM_LDAP_GROUP_ACCESS": "CN=molnheim-users,OU=Groups,DC=example,DC=com",
+    "MOLNHEIM_LDAP_GROUP_STAFF": "CN=molnheim-staff,OU=Groups,DC=example,DC=com",
+    "MOLNHEIM_LDAP_GROUP_ADMINS": "CN=molnheim-admins,OU=Groups,DC=example,DC=com",
 }
 
 
@@ -36,18 +36,18 @@ def settings_for(environ):
 class LdapFromEnvironmentTestCase(unittest.TestCase):
     def test_off_unless_asked(self):
         self.assertEqual(settings_for({}), {})
-        self.assertEqual(settings_for({**BASE, "WEBVIRTCLOUD_LDAP": "0"}), {})
+        self.assertEqual(settings_for({**BASE, "MOLNHEIM_LDAP_ENABLED": "0"}), {})
 
     def test_active_directory_over_ldaps_with_group_roles(self):
         s = settings_for(BASE)
         self.assertEqual(s["AUTH_LDAP_SERVER_URI"], "ldaps://dc01.example.com:636")
-        self.assertEqual((s["AUTH_LDAP_BIND_DN"], s["AUTH_LDAP_BIND_PASSWORD"]), (BASE["WEBVIRTCLOUD_LDAP_BIND_DN"], "secret"))
-        self.assertEqual(s["AUTH_LDAP_USER_SEARCH"].base_dn, BASE["WEBVIRTCLOUD_LDAP_USER_BASE"])
+        self.assertEqual((s["AUTH_LDAP_BIND_DN"], s["AUTH_LDAP_BIND_PASSWORD"]), (BASE["MOLNHEIM_LDAP_BIND_DN"], "secret"))
+        self.assertEqual(s["AUTH_LDAP_USER_SEARCH"].base_dn, BASE["MOLNHEIM_LDAP_USER_BASE"])
         self.assertEqual(s["AUTH_LDAP_USER_SEARCH"].filterstr, "(sAMAccountName=%(user)s)")
-        self.assertEqual(s["AUTH_LDAP_GROUP_SEARCH"].base_dn, BASE["WEBVIRTCLOUD_LDAP_USER_BASE"])  # default: the user base
+        self.assertEqual(s["AUTH_LDAP_GROUP_SEARCH"].base_dn, BASE["MOLNHEIM_LDAP_USER_BASE"])  # default: the user base
         self.assertIsInstance(s["AUTH_LDAP_GROUP_TYPE"], NestedActiveDirectoryGroupType)
-        self.assertEqual(s["AUTH_LDAP_REQUIRE_GROUP"], BASE["WEBVIRTCLOUD_LDAP_GROUP_ACCESS"])
-        self.assertEqual(s["AUTH_LDAP_USER_FLAGS_BY_GROUP"]["is_superuser"], BASE["WEBVIRTCLOUD_LDAP_GROUP_ADMINS"])
+        self.assertEqual(s["AUTH_LDAP_REQUIRE_GROUP"], BASE["MOLNHEIM_LDAP_GROUP_ACCESS"])
+        self.assertEqual(s["AUTH_LDAP_USER_FLAGS_BY_GROUP"]["is_superuser"], BASE["MOLNHEIM_LDAP_GROUP_ADMINS"])
         # admins are staff too
         self.assertIsInstance(s["AUTH_LDAP_USER_FLAGS_BY_GROUP"]["is_staff"], LDAPGroupQuery)
         options = s["AUTH_LDAP_GLOBAL_OPTIONS"]
@@ -56,17 +56,17 @@ class LdapFromEnvironmentTestCase(unittest.TestCase):
         self.assertFalse(s["AUTH_LDAP_MIRROR_GROUPS"])
 
     def test_options(self):
-        s = settings_for({**BASE, "WEBVIRTCLOUD_LDAP_TLS_VERIFY": "0", "WEBVIRTCLOUD_LDAP_MIRROR_GROUPS": "1",
-                          "WEBVIRTCLOUD_LDAP_GROUP_ACCESS": "", "WEBVIRTCLOUD_LDAP_GROUP_STAFF": "",
-                          "WEBVIRTCLOUD_LDAP_GROUP_BASE": "OU=Groups,DC=example,DC=com"})
+        s = settings_for({**BASE, "MOLNHEIM_LDAP_TLS_VERIFY": "0", "MOLNHEIM_LDAP_MIRROR_GROUPS": "1",
+                          "MOLNHEIM_LDAP_GROUP_ACCESS": "", "MOLNHEIM_LDAP_GROUP_STAFF": "",
+                          "MOLNHEIM_LDAP_GROUP_BASE": "OU=Groups,DC=example,DC=com"})
         self.assertEqual(s["AUTH_LDAP_GLOBAL_OPTIONS"][ldap.OPT_X_TLS_REQUIRE_CERT], ldap.OPT_X_TLS_NEVER)
         self.assertTrue(s["AUTH_LDAP_MIRROR_GROUPS"] and s["AUTH_LDAP_FIND_GROUP_PERMS"])
         self.assertIsNone(s["AUTH_LDAP_REQUIRE_GROUP"])
         self.assertEqual(s["AUTH_LDAP_GROUP_SEARCH"].base_dn, "OU=Groups,DC=example,DC=com")
 
     def test_a_wrong_value_stops_the_start(self):
-        for environ in ({**BASE, "WEBVIRTCLOUD_LDAP": "yes"}, {**BASE, "WEBVIRTCLOUD_LDAP_URI": ""},
-                        {**BASE, "WEBVIRTCLOUD_LDAP_TLS_VERIFY": "true"}):
+        for environ in ({**BASE, "MOLNHEIM_LDAP_ENABLED": "yes"}, {**BASE, "MOLNHEIM_LDAP_URI": ""},
+                        {**BASE, "MOLNHEIM_LDAP_TLS_VERIFY": "true"}):
             with self.subTest(environ=environ), self.assertRaises(ImproperlyConfigured):
                 settings_for(environ)
 

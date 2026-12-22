@@ -9,6 +9,26 @@ docker inspect --format '{{.Image}} {{index .Config.Labels "com.docker.compose.p
 
 Keep the old image until you have checked the new installation. Never use `docker compose down -v` on an installation you want to keep.
 
+## Check existing volumes before updating
+
+Record the current mounts while the container is running.
+
+```bash
+docker inspect --format '{{range .Mounts}}{{println .Destination .Name}}{{end}}' "$(docker compose ps -q molnheim)"
+```
+
+If your named volumes differ from the new Compose defaults, save [the volume override](../docker-compose.legacy.yml) alongside the updated Compose file. Add the following to `.env`, replacing each example with the exact recorded name. For standalone installations use `compose.yaml` in place of `docker-compose.yml`. Keep custom bind mounts in your own override.
+
+```dotenv
+COMPOSE_FILE=docker-compose.yml:docker-compose.legacy.yml
+MOLNHEIM_DATA_VOLUME=existing-data
+MOLNHEIM_BACKUPS_VOLUME=existing-backups
+MOLNHEIM_SSH_VOLUME=existing-ssh
+MOLNHEIM_PKI_VOLUME=existing-pki
+```
+
+Review [environment settings](configuration.md) before starting. Use the `MOLNHEIM_` prefix and set `MOLNHEIM_DB_NAME` and `MOLNHEIM_DB_USER` explicitly if your PostgreSQL values differ from the new defaults. Check the resolved mounts with `docker compose config` before running `up`.
+
 ## Docker
 
 For the standalone `compose.yaml`, update the image in the installation directory.
@@ -29,23 +49,6 @@ docker compose ps
 
 Sign in and verify your hosts and backup settings. If a previously configured installation asks for first-run setup, stop it and check the volume names and database settings.
 
-## Moving from WebVirtCloud
-
-The source checkout still uses the original Docker volume keys. Keep the existing Compose project name, change the service key in overrides to `molnheim` and update mount targets from `/srv/webvirtcloud` to `/srv/molnheim`. Existing environment variables remain supported. Use [Molnheim names](configuration.md#environment-variables) for new settings.
-
-The default endpoint changed to `127.0.0.1:8080`. Set `MOLNHEIM_BIND` in `.env` to keep a custom address and port.
-
-### Switch from a source checkout to the standalone image
-
-For standard named volumes, stop the old stack with `docker compose down` after backing up. In a separate directory, save [compose.image.yml](../compose.image.yml) as `compose.yaml` and [docker-compose.legacy.yml](../docker-compose.legacy.yml) under its original name. Copy the original settings and add these lines to `.env`, substituting the recorded project name.
-
-```dotenv
-COMPOSE_PROJECT_NAME=original-project-name
-COMPOSE_FILE=compose.yaml:docker-compose.legacy.yml
-```
-
-Remove any local build settings and check custom overrides before starting. Run `docker compose pull` and `docker compose up -d --wait`. The override requires all four original volumes and fails if any are missing. Keep it for subsequent updates. For bind mounts, keep the source deployment or restore a backup into fresh volumes.
-
 ## Restore and rollback
 
 Stop the affected panel. For rollback, select the image that made the backup. For a locally retained image, tag its recorded image ID with `docker image tag IMAGE_ID molnheim:rollback` and set `MOLNHEIM_IMAGE=molnheim:rollback` and `MOLNHEIM_PULL_POLICY=never` in the recovery directory's `.env`. Restore the matching backup into a new project as described below. An older image may be incompatible with an upgraded database.
@@ -57,7 +60,7 @@ Use a fresh standalone project with empty volumes and a different project name. 
 ```bash
 (
   set -eu
-  b=../webvirtcloud-backup-YYYYMMDD-HHMMSS
+  b=../molnheim-backup-YYYYMMDD-HHMMSS
   test -s "$b/secret_key"
   test -s "$b/db.sqlite3"
   docker compose create --no-build

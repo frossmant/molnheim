@@ -67,10 +67,10 @@ class CloneJobTestCase(TransactionTestCase):
             (f"volume:{c}:default/copy.qcow2", "exclusive")})
         self.proxy.clone_instance.assert_not_called()
 
-        acquire("wvc-test:1:a", "wvc-test")
-        Operation.objects.filter(pk=op.pk).update(state=Operation.RUNNING, worker="wvc-test:1:a")
+        acquire("molnheim-test:1:a", "molnheim-test")
+        Operation.objects.filter(pk=op.pk).update(state=Operation.RUNNING, worker="molnheim-test:1:a")
         op.refresh_from_db()
-        CloneInstance().run(op, Context(op, SimpleNamespace(identity="wvc-test:1:a")))
+        CloneInstance().run(op, Context(op, SimpleNamespace(identity="molnheim-test:1:a")))
         self.proxy.clone_instance.assert_called_once_with(op.intent["clone"], op.intent["uuid"], on_nvram=ANY)
         clone = Instance.objects.get(uuid=op.intent["uuid"])
         self.assertTrue(UserInstance.objects.filter(instance=clone, user=self.admin).exists())
@@ -82,10 +82,10 @@ class CloneJobTestCase(TransactionTestCase):
         op = Operation.objects.filter(kind="instance.clone").first()
         if op is None:
             return None, None
-        acquire("wvc-test:1:a", "wvc-test")
-        Operation.objects.filter(pk=op.pk).update(state=Operation.RUNNING, worker="wvc-test:1:a")
+        acquire("molnheim-test:1:a", "molnheim-test")
+        Operation.objects.filter(pk=op.pk).update(state=Operation.RUNNING, worker="molnheim-test:1:a")
         op.refresh_from_db()
-        return op, CloneInstance().run(op, Context(op, SimpleNamespace(identity="wvc-test:1:a")))
+        return op, CloneInstance().run(op, Context(op, SimpleNamespace(identity="molnheim-test:1:a")))
 
     def test_the_clone_takes_the_size_given_and_starts(self):
         # before the clone is recorded: until then the quota counts the job, at the size charged
@@ -299,8 +299,8 @@ class LiveCloneJobTestCase(TransactionTestCase):
                               "disk_owner_uid": 107, "disk_owner_gid": 107}, **intent})
 
     def run_job(self, op):
-        acquire("wvc-test:1:a", "wvc-test")
-        Operation.objects.filter(pk=op.pk).update(state=Operation.RUNNING, worker="wvc-test:1:a")
+        acquire("molnheim-test:1:a", "molnheim-test")
+        Operation.objects.filter(pk=op.pk).update(state=Operation.RUNNING, worker="molnheim-test:1:a")
         op.refresh_from_db()
         test = self
 
@@ -309,7 +309,7 @@ class LiveCloneJobTestCase(TransactionTestCase):
                 test.events.append(("intent", *sorted(values)))
                 super().record_intent(**values)
 
-        return CloneInstance().run(op, Recording(op, SimpleNamespace(identity="wvc-test:1:a")))
+        return CloneInstance().run(op, Recording(op, SimpleNamespace(identity="molnheim-test:1:a")))
 
     def deleted(self):
         return [c.args[0] for c in self.proxy.get_volume_by_path.call_args_list]

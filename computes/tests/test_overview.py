@@ -47,7 +47,7 @@ class OverviewTestCase(TestCase):
     @patch("computes.views.wvmHostDetails")
     def test_a_host_shows_its_vms_capacity_hardware_and_software(self, details):
         conn = details.return_value
-        conn.get_node_info.return_value = ("wvc-host", "x86_64", 32 * GIB, 8, "Xeon", "qemu+tcp://192.0.2.1/system")
+        conn.get_node_info.return_value = ("molnheim-host", "x86_64", 32 * GIB, 8, "Xeon", "qemu+tcp://192.0.2.1/system")
         conn.get_cpu_topology.return_value = {"nodes": 2, "sockets": 2, "cores": 4, "mhz": 2400, "cpus": 8}
         conn.wvm.getType.return_value = "QEMU"
         conn.get_version.return_value = "10.1.0"

@@ -47,10 +47,10 @@ class CloneRowTests(TransactionTestCase):
         return Operation.objects.get(submission_key=key)
 
     def run_and_finish(self, op, outcome):
-        acquire("wvc-test:1:a", "wvc-test")
-        Operation.objects.filter(pk=op.pk).update(state=Operation.RUNNING, worker="wvc-test:1:a")
+        acquire("molnheim-test:1:a", "molnheim-test")
+        Operation.objects.filter(pk=op.pk).update(state=Operation.RUNNING, worker="molnheim-test:1:a")
         op.refresh_from_db()
-        CloneVolume().run(op, Context(op, SimpleNamespace(identity="wvc-test:1:a")))
+        CloneVolume().run(op, Context(op, SimpleNamespace(identity="molnheim-test:1:a")))
         jobs.finish(op, outcome)
 
     def test_a_clone_writes_its_row_when_it_ends(self):

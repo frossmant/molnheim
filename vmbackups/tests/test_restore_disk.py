@@ -21,7 +21,7 @@ from vmbackups.models import Backup, BackupFile, BackupTarget, BackupTargetPool
 from vrtManager.util import OperationError
 
 GIB = 1024**3
-WORKER = "wvc-test:1:a"
+WORKER = "molnheim-test:1:a"
 
 
 def error(code):
@@ -64,7 +64,7 @@ class RestoreDiskTests(TransactionTestCase):
         raw = {"backup": str(self.backup.uuid), "dev": "vdb", "compute": self.compute.pk, "pool": "default",
                "name": "vm1-vdb-restored.raw", **fields}
         op = jobs.submit("backup.restore_disk", self.admin, raw, f"key-{uuid4().hex[:12]}")
-        acquire(WORKER, "wvc-test")
+        acquire(WORKER, "molnheim-test")
         Operation.objects.filter(pk=op.pk).update(state=Operation.RUNNING, worker=WORKER)
         op.refresh_from_db()
         return op

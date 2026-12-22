@@ -109,7 +109,7 @@ class OperationsApiTestCase(TransactionTestCase):
         self.client.force_login(self.owner)
         self.assertEqual(self.client.post(f"/api/v1/operations/{self.op.pk}/cancel/").status_code, 400)
 
-    def _labels_seen_by(self, user, label="wvc-test-host/wvc-test-vm"):
+    def _labels_seen_by(self, user, label="molnheim-test-host/molnheim-test-vm"):
         op = jobs.submit("test.noop", self.owner, {"uuid": "u2"}, "key-00000002")
         Operation.objects.filter(pk=op.pk).update(resource_label=label)
         self.client.force_login(user)
@@ -121,18 +121,18 @@ class OperationsApiTestCase(TransactionTestCase):
         return listed + [detail, job["resource_label"], cancelled]
 
     def test_a_plain_owner_sees_only_the_vm_name(self):
-        self.assertEqual(self._labels_seen_by(self.owner), ["wvc-test-vm"] * 4)
+        self.assertEqual(self._labels_seen_by(self.owner), ["molnheim-test-vm"] * 4)
 
     def test_a_compute_name_with_a_slash_stays_hidden(self):
         # libvirt refuses "/" in VM names; compute names may contain it
-        self.assertEqual(self._labels_seen_by(self.owner, "wvc-test-region/wvc-test-host/wvc-test-vm"),
-                         ["wvc-test-vm"] * 4)
+        self.assertEqual(self._labels_seen_by(self.owner, "molnheim-test-region/molnheim-test-host/molnheim-test-vm"),
+                         ["molnheim-test-vm"] * 4)
 
     def test_users_who_may_see_hosts_see_the_compute_name(self):
         self.owner.user_permissions.add(Permission.objects.get(codename="view_instances",
                                                                content_type__app_label="instances"))
-        self.assertEqual(self._labels_seen_by(self.owner), ["wvc-test-host/wvc-test-vm"] * 4)
+        self.assertEqual(self._labels_seen_by(self.owner), ["molnheim-test-host/molnheim-test-vm"] * 4)
 
     def test_superusers_see_the_compute_name(self):
         admin = get_user_model().objects.create_superuser("api_admin", "a@example.com", "pw")
-        self.assertEqual(self._labels_seen_by(admin), ["wvc-test-host/wvc-test-vm"] * 4)
+        self.assertEqual(self._labels_seen_by(admin), ["molnheim-test-host/molnheim-test-vm"] * 4)

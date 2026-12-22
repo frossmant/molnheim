@@ -40,10 +40,10 @@ class FstrimTestCase(TransactionTestCase):
         self.assertRedirects(response, reverse("instances:instance", args=[self.vm.pk]) + "#disks",
                              fetch_redirect_response=False)
         op = Operation.objects.get(kind="instance.fstrim")
-        acquire("wvc-test:1:a", "wvc-test")
-        Operation.objects.filter(pk=op.pk).update(state=Operation.RUNNING, worker="wvc-test:1:a")
+        acquire("molnheim-test:1:a", "molnheim-test")
+        Operation.objects.filter(pk=op.pk).update(state=Operation.RUNNING, worker="molnheim-test:1:a")
         op.refresh_from_db()
-        ctx = Context(op, SimpleNamespace(identity="wvc-test:1:a"))
+        ctx = Context(op, SimpleNamespace(identity="molnheim-test:1:a"))
         TrimVM().precheck(op, ctx)
         return TrimVM().run(op, ctx)
 

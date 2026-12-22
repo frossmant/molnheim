@@ -33,7 +33,7 @@ class DataSourceTestCase(TestCase):
         response = self.client.get(reverse("ds_openstack_metadata", args=["latest"]))
         self.assertEqual(response.status_code, 200)
         data = json.loads(response.content.decode("utf-8"))
-        self.assertEqual(data["uuid"], "iid-dswebvirtcloud")
+        self.assertEqual(data["uuid"], "iid-dsmolnheim")
         self.assertIn("hostname", data)
 
     def test_os_metadata_json_invalid_version(self):

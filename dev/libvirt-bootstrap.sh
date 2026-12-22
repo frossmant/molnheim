@@ -390,22 +390,22 @@ __check_end_of_life_versions
 # script runs in, else from GitHub. Its key is made once and kept: the
 # panel's copy of it (the host's gstfsd key) stays valid.
 install_gstfsd() {
-    if [ ! -s /etc/default/webvirt-gstfsd ]; then
+    if [ ! -s /etc/default/molnheim-gstfsd ]; then
         key="$(python3 -c 'import secrets; print(secrets.token_hex(32))')" || return 1
-        (umask 077 && printf 'GSTFSD_KEY=%s\n' "$key" > /etc/default/webvirt-gstfsd) || return 1
+        (umask 077 && printf 'GSTFSD_KEY=%s\n' "$key" > /etc/default/molnheim-gstfsd) || return 1
     fi
     # only root reads it, also when it was there already
-    chown root:root /etc/default/webvirt-gstfsd && chmod 600 /etc/default/webvirt-gstfsd || return 1
+    chown root:root /etc/default/molnheim-gstfsd && chmod 600 /etc/default/molnheim-gstfsd || return 1
     src="$(dirname "$0")/.."
     if [ -f "$src/conf/daemon/gstfsd" ]; then
         install -m 755 "$src/conf/daemon/gstfsd" /usr/local/bin/gstfsd &&
-        install -m 644 "$src/conf/systemd/webvirt-gstfsd.service" /etc/systemd/system/ || return 1
+        install -m 644 "$src/conf/systemd/molnheim-gstfsd.service" /etc/systemd/system/ || return 1
     else
         curl -fsSL https://raw.githubusercontent.com/frossmant/molnheim/master/conf/daemon/gstfsd -o /usr/local/bin/gstfsd &&
         chmod +x /usr/local/bin/gstfsd &&
-        curl -fsSL https://raw.githubusercontent.com/frossmant/molnheim/master/conf/systemd/webvirt-gstfsd.service -o /etc/systemd/system/webvirt-gstfsd.service || return 1
+        curl -fsSL https://raw.githubusercontent.com/frossmant/molnheim/master/conf/systemd/molnheim-gstfsd.service -o /etc/systemd/system/molnheim-gstfsd.service || return 1
     fi
-    systemctl daemon-reload && systemctl enable webvirt-gstfsd && systemctl restart webvirt-gstfsd || return 1
+    systemctl daemon-reload && systemctl enable molnheim-gstfsd && systemctl restart molnheim-gstfsd || return 1
 }
 
 # libvirtd started by systemd sockets ignores libvirtd_opts="-l"; TCP needs its socket
@@ -482,8 +482,8 @@ daemons_running_centos() {
         systemctl enable --now virtproxyd-tcp.socket || return 1
         # EL10's policy lets virtproxyd read but not map the SASL database, so TCP logins fail
         if selinuxenabled 2>/dev/null; then
-            echo '(allow virtproxyd_t virt_etc_t (file (map)))' > /tmp/wvc-virtproxyd-sasl.cil &&
-            semodule -i /tmp/wvc-virtproxyd-sasl.cil || return 1
+            echo '(allow virtproxyd_t virt_etc_t (file (map)))' > /tmp/molnheim-virtproxyd-sasl.cil &&
+            semodule -i /tmp/molnheim-virtproxyd-sasl.cil || return 1
         fi
     else
         if [ -f /usr/lib/systemd/system/libvirtd-tcp.socket ]; then

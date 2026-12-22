@@ -107,14 +107,14 @@ class Worker:
         self.control_hosts = set()
         self.control_tasks = 0  # control tasks for hosts that run
         self.hosts_lock = threading.Lock()
-        self.pool = ThreadPoolExecutor(MAX_SLOTS, thread_name_prefix="wvc-job")
-        self.control = ThreadPoolExecutor(CONTROL_THREADS, thread_name_prefix="wvc-control")
-        self.progress_pool = ThreadPoolExecutor(PROGRESS_THREADS, thread_name_prefix="wvc-progress")
+        self.pool = ThreadPoolExecutor(MAX_SLOTS, thread_name_prefix="molnheim-job")
+        self.control = ThreadPoolExecutor(CONTROL_THREADS, thread_name_prefix="molnheim-control")
+        self.progress_pool = ThreadPoolExecutor(PROGRESS_THREADS, thread_name_prefix="molnheim-progress")
         self.recovery = Scheduler(self)
         self._last = {"heartbeat": 0.0, "progress": 0.0, "housekeeping": 0.0, "periodic": 0.0}
         self.housekeeping = None  # the future of the last housekeeping pass
         # a thread of their own: a pass stuck on a host takes no thread recovery or a cancel needs
-        self.periodic_pool = ThreadPoolExecutor(1, thread_name_prefix="wvc-periodic")
+        self.periodic_pool = ThreadPoolExecutor(1, thread_name_prefix="molnheim-periodic")
         self.periodic = None  # the future of the last pass
 
     # -- process ------------------------------------------------------------

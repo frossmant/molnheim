@@ -13,7 +13,7 @@ from libvirt import libvirtError
 from vrtManager.instance import wvmInstance
 
 OS_VERSIONS = ["latest", ""]
-OS_UUID = "iid-dswebvirtcloud"
+OS_UUID = "iid-dsmolnheim"
 
 
 # The cloud-init endpoints are fetched by booting VMs, which do not log in.

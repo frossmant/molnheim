@@ -61,7 +61,6 @@ RUN mkdir -m 700 "$HOME" data && python conf/secret_generator.py > data/secret_k
 CMD ["python", "manage.py", "test", "--noinput"]
 
 FROM base
-RUN ln -s /srv/molnheim /srv/webvirtcloud
 
 # 4 gunicorn workers of 4 threads (about 140 MB each); docker-compose.override.yml can set another number
 ENV GUNICORN_CMD_ARGS="--workers 4" MOLNHEIM_SETUP=1

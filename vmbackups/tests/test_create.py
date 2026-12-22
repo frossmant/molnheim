@@ -24,7 +24,7 @@ from vrtManager.util import OperationError
 
 GIB = 1024**3
 MIB = 1024**2
-WORKER = "wvc-test:1:a"
+WORKER = "molnheim-test:1:a"
 NVRAM = "/var/lib/libvirt/qemu/nvram/vm1_VARS.fd"
 
 
@@ -104,7 +104,7 @@ class CreateBackupTests(TransactionTestCase):
     def submit(self, frozen=False):
         op = jobs.submit("backup.create", self.admin, {"instance": self.vm.pk, "target": self.target.pk, "frozen": frozen},
                          f"key-{uuid4().hex[:12]}")
-        acquire(WORKER, "wvc-test")
+        acquire(WORKER, "molnheim-test")
         Operation.objects.filter(pk=op.pk).update(state=Operation.RUNNING, worker=WORKER)
         op.refresh_from_db()
         return op
@@ -462,7 +462,7 @@ class CreateBackupTests(TransactionTestCase):
                                              owner=self.admin)
         op = jobs.submit("backup.create", self.admin, {"instance": self.vm.pk, "target": self.target.pk,
                                                        "policy": policy.pk}, "key-policy-0001")
-        acquire(WORKER, "wvc-test")
+        acquire(WORKER, "molnheim-test")
         Operation.objects.filter(pk=op.pk).update(state=Operation.RUNNING, worker=WORKER)
         op.refresh_from_db()
         self.run_job(op)
@@ -489,7 +489,7 @@ class CreateBackupTests(TransactionTestCase):
         for _n in range(links):
             parent = Backup.objects.create(target=self.target, instance=self.vm, vm_uuid=self.vm.uuid, vm_name="vm1",
                                            compute_name="h1", state=Backup.READY, policy=self.policy, parent=parent)
-            parent.checkpoint = f"wvc-{parent.uuid}"
+            parent.checkpoint = f"molnheim-{parent.uuid}"
             parent.save()
             BackupFile.objects.create(backup=parent, role=BackupFile.DISK, dev="vda", volume=f"{parent.prefix}-vda.qcow2",
                                       format="qcow2", capacity=GIB)
@@ -501,7 +501,7 @@ class CreateBackupTests(TransactionTestCase):
     def scheduled(self):
         op = jobs.submit("backup.create", self.admin, {"instance": self.vm.pk, "target": self.target.pk,
                                                        "policy": self.policy.pk}, f"key-{uuid4().hex[:12]}")
-        acquire(WORKER, "wvc-test")
+        acquire(WORKER, "molnheim-test")
         Operation.objects.filter(pk=op.pk).update(state=Operation.RUNNING, worker=WORKER)
         op.refresh_from_db()
         return op
@@ -511,7 +511,7 @@ class CreateBackupTests(TransactionTestCase):
         op = self.scheduled()
         self.run_job(op)
         backup = self.backup(op)
-        self.assertEqual((backup.parent, backup.checkpoint), (parent, f"wvc-{backup.uuid}"))
+        self.assertEqual((backup.parent, backup.checkpoint), (parent, f"molnheim-{backup.uuid}"))
         self.assertEqual(self.proxy.make_live_targets.call_args.kwargs["backing"], {"vda": f"{parent.prefix}-vda.qcow2"})
         self.assertEqual(self.proxy.begin_clone_backup.call_args.kwargs,
                          {"incremental": parent.checkpoint, "checkpoint": backup.checkpoint})
@@ -541,7 +541,7 @@ class CreateBackupTests(TransactionTestCase):
         self.run_job(op)
         backup = self.backup(op)
         self.assertIsNone(backup.parent)
-        self.assertEqual(backup.checkpoint, f"wvc-{backup.uuid}")  # the next one builds on it
+        self.assertEqual(backup.checkpoint, f"molnheim-{backup.uuid}")  # the next one builds on it
         self.assertEqual(self.proxy.begin_clone_backup.call_args.kwargs, {"incremental": None, "checkpoint": backup.checkpoint})
         self.assertEqual(self.proxy.make_live_targets.call_args.kwargs["backing"], {})
 

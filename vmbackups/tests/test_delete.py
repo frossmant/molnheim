@@ -20,7 +20,7 @@ from vmbackups.jobs import DeleteBackup
 from vmbackups.models import Backup, BackupTarget, BackupTargetPool
 from vrtManager.util import OperationError
 
-WORKER = "wvc-test:1:a"
+WORKER = "molnheim-test:1:a"
 
 
 class DeleteBackupTests(TransactionTestCase):
@@ -36,7 +36,7 @@ class DeleteBackupTests(TransactionTestCase):
         prefix = self.backup.prefix
         self.pool = MagicMock()
         self.pool.listVolumes.return_value = [f"{prefix}-vda.qcow2", f"{prefix}-domain.xml", f"{prefix}-manifest.json",
-                                              "wvc-00000000-0000-4000-8000-000000000009-vda.qcow2", "other.img"]
+                                              "molnheim-00000000-0000-4000-8000-000000000009-vda.qcow2", "other.img"]
         self.removed = []
         for name, value in (
             ("vmbackups.jobs.wvmConnect", MagicMock()),
@@ -49,7 +49,7 @@ class DeleteBackupTests(TransactionTestCase):
 
     def submit(self):
         op = jobs.submit("backup.delete", self.admin, {"backup": str(self.backup.uuid)}, f"key-{uuid4().hex[:12]}")
-        acquire(WORKER, "wvc-test")
+        acquire(WORKER, "molnheim-test")
         Operation.objects.filter(pk=op.pk).update(state=Operation.RUNNING, worker=WORKER)
         op.refresh_from_db()
         return op
@@ -113,7 +113,7 @@ class DeleteBackupTests(TransactionTestCase):
                               compute_name="h1", state=Backup.READY, policy=policy)  # newer: self.backup is beyond keep
         op = jobs.submit("backup.delete", self.admin, {"backup": str(self.backup.uuid), "retention": policy.pk},
                          f"key-{uuid4().hex[:12]}")
-        acquire(WORKER, "wvc-test")
+        acquire(WORKER, "molnheim-test")
         Operation.objects.filter(pk=op.pk).update(state=Operation.RUNNING, worker=WORKER)
         op.refresh_from_db()
 

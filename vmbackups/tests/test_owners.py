@@ -24,7 +24,7 @@ from vmbackups.tests.test_create import plan, proxy, target_pool
 from vrtManager.util import OperationError
 
 GIB = 1024**3
-WORKER = "wvc-test:1:a"
+WORKER = "molnheim-test:1:a"
 DEFINITION = (
     "<domain type='kvm'><name>vm1</name><uuid>71717171-0000-4000-8000-000000000001</uuid>"
     "<memory unit='KiB'>2097152</memory><vcpu>2</vcpu>"
@@ -61,7 +61,7 @@ class OwnerTests(TransactionTestCase):
 
     def submit(self, kind, raw, user=None):
         op = jobs.submit(kind, user or self.owner, raw, f"key-{uuid4().hex[:12]}")
-        acquire(WORKER, "wvc-test")
+        acquire(WORKER, "molnheim-test")
         Operation.objects.filter(pk=op.pk).update(state=Operation.RUNNING, worker=WORKER)
         op.refresh_from_db()
         return op

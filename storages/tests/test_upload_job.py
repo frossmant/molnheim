@@ -80,7 +80,7 @@ class LocalPool:
         return os.path.join(self.pool, name)
 
     def part(self, op):
-        return self.path(f"disk.iso.wvc_upload_{op.pk.hex}.part")
+        return self.path(f"disk.iso.molnheim_upload_{op.pk.hex}.part")
 
     def read(self, path):
         with open(path, "rb") as stream:
@@ -454,7 +454,7 @@ class SshUploadTests(UploadTestCase):
         return conn
 
     def part(self, op):
-        return f"{self.base}/disk.iso.wvc_upload_{op.pk.hex}.part"
+        return f"{self.base}/disk.iso.molnheim_upload_{op.pk.hex}.part"
 
     def test_three_chunks_over_sftp(self):
         op = self.send(0, b"aaa")

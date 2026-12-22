@@ -49,10 +49,10 @@ class MigrateJobTestCase(TransactionTestCase):
 
     def start(self, op):
         """The job as the worker takes it."""
-        acquire("wvc-test:1:a", "wvc-test")
-        Operation.objects.filter(pk=op.pk).update(state=Operation.RUNNING, worker="wvc-test:1:a")
+        acquire("molnheim-test:1:a", "molnheim-test")
+        Operation.objects.filter(pk=op.pk).update(state=Operation.RUNNING, worker="molnheim-test:1:a")
         op.refresh_from_db()
-        return Context(op, SimpleNamespace(identity="wvc-test:1:a"))
+        return Context(op, SimpleNamespace(identity="molnheim-test:1:a"))
 
     def test_the_worker_migrates_and_moves_the_record(self):
         op = self.queue(live_migrate="true")

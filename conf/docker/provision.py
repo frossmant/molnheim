@@ -51,7 +51,7 @@ def tls(folder, env):
         raise ValueError("Provide both molnheim.crt and molnheim.key")
     if key.exists():
         key.chmod(0o600)
-    if not flag(env.get("MOLNHEIM_TLS") or env.get("WEBVIRTCLOUD_TLS") or "0"):
+    if not flag(env.get("MOLNHEIM_TLS") or "0"):
         return
     days = int(env.get("MOLNHEIM_TLS_DAYS") or "3650")
     if not 1 <= days <= 3650:

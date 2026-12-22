@@ -84,17 +84,17 @@ class BackupTests(SimpleTestCase):
         self.assertEqual(oct(copy.stat().st_mode & 0o777), "0o600")
 
     def test_only_the_newest_backups_and_no_partial_one_are_kept(self):
-        for made, name in ((1, "webvirtcloud-backup-20260101-000000"), (2, "webvirtcloud-backup-20260102-000000"),
-                           (3, ".webvirtcloud-backup-20260103-000000")):
+        for made, name in ((1, "molnheim-backup-20260101-000000"), (2, "molnheim-backup-20260102-000000"),
+                           (3, ".molnheim-backup-20260103-000000")):
             (self.backups / name).mkdir(parents=True)
             os.utime(self.backups / name, (made, made))
         backup = self.backup("--keep", "2")
-        self.assertEqual(self.kept(), ["webvirtcloud-backup-20260102-000000", backup.name])
+        self.assertEqual(self.kept(), ["molnheim-backup-20260102-000000", backup.name])
 
     def test_the_newest_are_kept_by_when_they_were_made_not_by_name(self):
         # 02:50 CEST, then 02:10 CET forty minutes later as the clock went back; or an
         # older backup named in another time zone
-        older = self.backups / "webvirtcloud-backup-20261025-025000"
+        older = self.backups / "molnheim-backup-20261025-025000"
         older.mkdir(parents=True)
         os.utime(older, (1, 1))
         with patch("appsettings.management.commands.backup.datetime") as clock:
@@ -103,10 +103,10 @@ class BackupTests(SimpleTestCase):
         self.assertEqual(self.kept(), [newest.name])
 
     def test_a_failed_backup_leaves_nothing_and_deletes_no_older_one(self):
-        (self.backups / "webvirtcloud-backup-20260101-000000").mkdir(parents=True)
+        (self.backups / "molnheim-backup-20260101-000000").mkdir(parents=True)
         with patch.object(Command, "copy", side_effect=OSError("No space left on device")), self.assertRaises(OSError):
             self.backup("--keep", "1")
-        self.assertEqual(self.kept(), ["webvirtcloud-backup-20260101-000000"])
+        self.assertEqual(self.kept(), ["molnheim-backup-20260101-000000"])
 
     def test_a_damaged_copy_fails(self):
         with patch("appsettings.management.commands.backup.sqlite3") as sqlite, \
@@ -125,7 +125,7 @@ class BackupTests(SimpleTestCase):
 
     def postgresql(self):
         return patch.dict(connection.settings_dict, ENGINE="django.db.backends.postgresql", HOST="192.0.2.10",
-                          PORT="5432", NAME="webvirtcloud", USER="webvirtcloud", PASSWORD="db password")
+                          PORT="5432", NAME="molnheim", USER="molnheim", PASSWORD="db password")
 
     def test_a_postgresql_database_is_dumped_with_its_password_out_of_the_command_line(self):
         def pg_dump(args, env, **kwargs):
@@ -137,7 +137,7 @@ class BackupTests(SimpleTestCase):
             backup = self.backup()
         args, env = run.call_args.args[0], run.call_args.kwargs["env"]
         self.assertEqual(args, ["pg_dump", "--format=custom", f"--file={backup.parent}/.{backup.name}/db.pgdump",
-                                "--host=192.0.2.10", "--port=5432", "--username=webvirtcloud", "--dbname=webvirtcloud"])
+                                "--host=192.0.2.10", "--port=5432", "--username=molnheim", "--dbname=molnheim"])
         self.assertEqual(env["PGPASSWORD"], "db password")
         self.assertEqual((backup / "db.pgdump").read_bytes(), b"PGDMP")
         self.assertEqual(oct((backup / "db.pgdump").stat().st_mode & 0o777), "0o600")

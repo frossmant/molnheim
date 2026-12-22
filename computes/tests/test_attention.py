@@ -29,9 +29,9 @@ class AttentionBoxTests(TestCase):
     def setUp(self):
         self.admin = get_user_model().objects.create_superuser("at-admin", "at@example.com", "pw")
         self.client.force_login(self.admin)
-        self.up = Compute.objects.create(name="up", hostname="192.0.2.1", login="wvc", password="", type=1,
+        self.up = Compute.objects.create(name="up", hostname="192.0.2.1", login="molnheim", password="", type=1,
                                          host_uuid="11111111-0000-0000-0000-000000000000")
-        self.down = Compute.objects.create(name="down", hostname="192.0.2.2", login="wvc", password="", type=1,
+        self.down = Compute.objects.create(name="down", hostname="192.0.2.2", login="molnheim", password="", type=1,
                                            host_uuid="22222222-0000-0000-0000-000000000000")
         self.vm = Instance.objects.create(compute=self.up, name="vm1", uuid="33333333-0000-4000-8000-000000000001")
         self.addCleanup(lambda: [read.join(5) for read in views._reading.values()])  # none left for the next test
@@ -49,7 +49,7 @@ class AttentionBoxTests(TestCase):
 
     def test_what_vms_need_is_read_on_each_load_the_last_standing_in_when_late(self):
         self.down.delete()
-        Compute.objects.create(name="up2", hostname="192.0.2.3", login="wvc", password="", type=1,
+        Compute.objects.create(name="up2", hostname="192.0.2.3", login="molnheim", password="", type=1,
                                host_uuid="44444444-0000-0000-0000-000000000000")
         none = {"networks": [], "filters": [], "secrets": [], "usages": []}
         lacking = {"up": {"uses": {**none, "networks": ["lab"]}, "has": {**none, "networks": ["lab"], "filters": {}}},
@@ -115,7 +115,7 @@ class AttentionBoxTests(TestCase):
     def test_what_a_vm_could_not_find_on_another_host(self):
         # a network, a filter or a secret its VMs use that another host lacks, or a filter of other rules there
         self.down.delete()
-        up2 = Compute.objects.create(name="up2", hostname="192.0.2.3", login="wvc", password="", type=1,
+        up2 = Compute.objects.create(name="up2", hostname="192.0.2.3", login="molnheim", password="", type=1,
                                      host_uuid="44444444-0000-0000-0000-000000000000")
         none = {"networks": [], "filters": [], "secrets": [], "usages": []}
         needs = {"up": {"uses": {"networks": ["prod", "lab"], "filters": ["base", "web", "gone"], "secrets": ["s-1"],

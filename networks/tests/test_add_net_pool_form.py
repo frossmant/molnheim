@@ -7,7 +7,7 @@ from networks.forms import AddNetPool
 
 
 def form(**fields):
-    return AddNetPool({"name": "wvc-test-net", "forward": "nat", **fields})
+    return AddNetPool({"name": "molnheim-test-net", "forward": "nat", **fields})
 
 
 class SubnetTests(SimpleTestCase):
@@ -41,7 +41,7 @@ NETWORKS = [{"name": "default", "ips": [{"subnet": __import__("ipaddress").ip_ne
 
 
 def errors(**fields):
-    f = AddNetPool({"name": "wvc-test-net", **fields}, networks=NETWORKS)
+    f = AddNetPool({"name": "molnheim-test-net", **fields}, networks=NETWORKS)
     f.is_valid()
     return sorted(f.errors)
 

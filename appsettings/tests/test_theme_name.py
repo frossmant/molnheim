@@ -18,6 +18,17 @@ class ThemeNameTests(TestCase):
         (href,) = html.fromstring(self.client.get(url).content).xpath("//link[@id='molnheim_css']/@href")
         return href
 
+    def test_sign_in_brand_follows_the_panel_theme(self):
+        anonymous = self.client_class()
+        for theme, logo in (("darkly", "logo-dark.svg"), ("zephyr", "logo.svg")):
+            with self.subTest(theme=theme):
+                self.client.post(reverse("appsettings"), {"BOOTSTRAP_THEME": theme})
+                page = anonymous.get(reverse("accounts:login"))
+                self.assertContains(page, f"/static/brand/{logo}")
+                self.assertContains(page, "js/login_form.js", count=1)
+                self.assertNotContains(page, "js/tablesort.min.js")
+                self.assertNotContains(page, "js/jquery.js")
+
     def test_a_name_that_is_not_a_theme_is_refused(self):
         for theme in ("../../etc", "flatly.min.css", "nope", ""):
             with self.subTest(theme=theme):

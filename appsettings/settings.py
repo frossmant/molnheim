@@ -1,3 +1,4 @@
+# Modified for Molnheim.
 from django.db import Error as DatabaseError
 
 from .models import AppSettings
@@ -12,8 +13,8 @@ app_settings = Settings()
 
 def get_settings():
     try:
-        entries = list(AppSettings.objects.all())
+        entries = list(AppSettings.objects.values_list("key", "value"))
     except DatabaseError:
         return  # keep the values already loaded; a failed read must not crash the request
-    for entry in entries:
-        setattr(app_settings, entry.key, entry.value)
+    for key, value in entries:
+        setattr(app_settings, key, value)

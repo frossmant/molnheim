@@ -1,3 +1,4 @@
+# Modified for Molnheim.
 # The panel in one container: supervisord runs nginx, gunicorn, the job
 # worker, the two console daemons and cron (conf/docker).
 FROM ubuntu:26.04 AS base
@@ -43,13 +44,32 @@ RUN --mount=type=cache,target=/root/.cache/pip \
     && venv/bin/pip install -r conf/requirements.txt -r conf/requirements-ldap.txt \
     && venv/bin/pip uninstall -y pip
 
+# Linux test environment. BuildKit skips this stage for the runtime image.
+FROM build AS test
+RUN apt-get update -qq \
+    && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends g++ gettext nodejs \
+    && rm -rf /var/lib/apt/lists/*
+COPY dev/requirements.txt dev/requirements.txt
+RUN --mount=type=cache,target=/root/.cache/pip \
+    venv/bin/python -m ensurepip \
+    && venv/bin/python -m pip install -r dev/requirements.txt
+RUN --mount=type=cache,target=/root/.cache/pip venv/bin/python -m pip install --upgrade "pip>=26.2"
+ENV PATH="/srv/webvirtcloud/venv/bin:${PATH}" HOME=/tmp/molnheim-home
+WORKDIR /tmp/molnheim
+RUN chown www-data:www-data .
+COPY --chown=www-data:www-data . .
+USER www-data
+RUN mkdir -m 700 "$HOME" data && python conf/secret_generator.py > data/secret_key
+CMD ["python", "manage.py", "test", "--noinput"]
+
 FROM base
 
 # 4 gunicorn workers of 4 threads (about 140 MB each); docker-compose.override.yml can set another number
-ENV GUNICORN_CMD_ARGS="--workers 4"
+ENV GUNICORN_CMD_ARGS="--workers 4" MOLNHEIM_SETUP=1
 
 COPY --from=build /srv/webvirtcloud/venv venv
-COPY . .
+# Source checkouts can have a restrictive umask. Keep code root-owned and readable by www-data.
+COPY --exclude=dev --exclude=pyproject.toml --exclude=docker-compose.yml --chmod=u=rwX,go=rX . .
 
 # The code stays root's: the panel writes only to its data and backup
 # directories (made its own at start). A key exists only for collectstatic.

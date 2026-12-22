@@ -1,10 +1,11 @@
 #!/bin/sh
+# Modified for Molnheim.
 # The container's start: secret key and database in place, the
 # data the panel's own, migrations run; then the command (supervisord).
 set -eu
 cd /srv/webvirtcloud
 
-if [ -z "${SECRET_KEY:-}" ] && [ ! -s data/secret_key ]; then
+if [ -z "${MOLNHEIM_SECRET_KEY:-${SECRET_KEY:-}}" ] && [ ! -s data/secret_key ]; then
     (umask 077 && venv/bin/python3 -c 'import secrets; print(secrets.token_urlsafe(50))' > data/secret_key)
 fi
 # the database lives in the data volume
@@ -19,6 +20,19 @@ chown www-data:www-data backups
 chmod 700 data backups /var/www/.ssh /var/www/.pki
 chmod 600 data/db.sqlite3
 [ ! -f data/local_settings.py ] || chmod 600 data/local_settings.py
+
+# Cron uses the container clock. The wizard stores only validated JSON.
+if [ -n "${MOLNHEIM_TIMEZONE:-}" ]; then
+    export TZ="$MOLNHEIM_TIMEZONE"
+elif [ -z "${TZ:-}" ] && [ -f data/setup.json ]; then
+    TZ=$(runuser -u www-data -- venv/bin/python3 -c 'import json; print(json.load(open("data/setup.json"))["timezone"])')
+    export TZ
+fi
+case "${MOLNHEIM_BACKUPS_ENABLED:-true}" in
+    true|1) cp conf/docker/backup.cron /etc/cron.d/webvirtcloud-backup ;;
+    false|0) : > /etc/cron.d/webvirtcloud-backup ;;
+    *) echo "MOLNHEIM_BACKUPS_ENABLED must be true, false, 1 or 0" >&2; exit 1 ;;
+esac
 
 # cron starts its jobs with an empty environment: the backup reads this one
 (umask 077 && export -p > /run/webvirtcloud.env)

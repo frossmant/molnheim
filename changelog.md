@@ -1,0 +1,20 @@
+# Changelog
+
+## 0.1
+
+### Features
+
+- Manage Linux KVM hosts from a web browser.
+- Create, clone, and migrate virtual machines.
+- Open VNC and serial consoles.
+- Monitor host and VM activity.
+- Manage storage, networks, and host interfaces.
+- Take snapshots and schedule backups.
+- Set user permissions and resource quotas.
+- Sign in with LDAP or Active Directory.
+- Protect accounts with two-factor authentication.
+- Automate VM management through the REST API.
+- Deploy Molnheim with Docker Compose.
+- Create the first administrator with a one-time setup token.
+- Configure the panel in a single `.env` file.
+- Store data in Docker volumes or local directories.

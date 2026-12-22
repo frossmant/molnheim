@@ -4,7 +4,7 @@
 {% load common_tags %}
 {% load operations %}
 {# the page's own section is marked (active, aria-current); the labels of Jobs and Administration show only in the phone menu #}
-<nav class="navbar sticky-top navbar-expand-md navbar-dark bg-primary mb-3" aria-label="{% trans 'Menu' %}">
+<nav class="navbar sticky-top navbar-expand-lg navbar-dark molnheim-nav mb-4" aria-label="{% trans 'Menu' %}">
   <div class="container">
     <a class="navbar-brand" href="{% url 'index' %}">
       <img class="molnheim-nav-logo" src="{% static 'brand/logo-dark.svg' %}" width="145" height="26" alt="Molnheim">
@@ -14,7 +14,8 @@
     </button>
     <div class="collapse navbar-collapse" id="navbar">
       <ul class="navbar-nav">
-        {% class_active request '^/instances' as here %}
+        {% app_active request 'instances' as here %}
+        {% if not here %}{% view_active request 'index' as here %}{% endif %}
         <li class="nav-item">
           <a class="nav-link {{ here }}" href="{% url 'instances:index' %}"{% if here %} aria-current="page"{% endif %}>{% bs_icon 'pc-display-horizontal' %} {% trans "Instances" %}</a>
         </li>

@@ -1,3 +1,4 @@
+# Modified for Molnheim.
 """The menu on every page: the page's own section marked, the count of unfinished jobs, the languages."""
 
 from django.contrib.auth import get_user_model
@@ -25,6 +26,11 @@ class NavbarTests(TestCase):
         current = self.menu().xpath('.//a[@aria-current="page"]')
         self.assertEqual([a.get("href") for a in current], ["/jobs/"])
         self.assertIn("active", current[0].get("class").split())
+
+    def test_root_marks_the_instances_link_as_current(self):
+        for path in ("/", "/instances/"):
+            with self.subTest(path=path):
+                self.assertEqual(self.menu(path).xpath('.//a[@aria-current="page"]/@href'), ["/instances/"])
 
     def test_jobs_shows_how_many_of_ones_own_jobs_are_not_finished(self):
         self.job(self.owner, Operation.QUEUED, "a")

@@ -22,6 +22,9 @@ backups
 **/venv*
 **/.venv*
 **/env*
+# Keep source files whose names also start with env.
+!molnheim/environment.py
+!static/icon_cache/envelope-open_None_None_None.svg
 **/.env*
 **/__pycache__
 **/*.py[cod]
@@ -47,6 +50,18 @@ pyproject.toml
 *.md
 doc
 dev
-Vagrantfile
 install.sh
 molnheim.sh
+
+# Inputs to the Linux test stage, excluded from the runtime COPY.
+!docker-compose.yml
+!pyproject.toml
+!dev/requirements.txt
+!dev/scss/**
+
+# Private Docker bind mounts
+/ssh/
+/certificates/
+
+# Local configuration copied into the data volume
+/local_settings.py

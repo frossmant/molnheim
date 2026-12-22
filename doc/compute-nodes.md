@@ -17,30 +17,14 @@ curl -fsSL https://raw.githubusercontent.com/frossmant/molnheim/master/dev/libvi
 
 ## 2. Let the panel connect
 
-Set up the connection type you will choose on the Computes page: SSH, TCP or TLS. A panel installed on the compute itself (installer or manual installation) can use the local socket, which needs nothing here.
+Choose SSH, TCP or TLS on the Computes page. The panel runs in a container, so use the host address even if Docker and KVM run on the same machine.
 
 ### SSH
 
-Give the user the panel runs as an SSH key and copy it to the compute node. **Use only the block for your installation type:** a key set up with the host commands is not seen by the panel in Docker. `ssh-copy-id` asks for the compute node's root password once. `accept-new` accepts a new host's key on first connect and refuses a changed one.
-
-**Installer or manual installation**, on the panel host:
-
-```bash
-U=www-data   # the web service user: www-data on Debian/Ubuntu, nginx on RHEL/openSUSE
-H=$(getent passwd $U | cut -d: -f6)
-sudo install -d -m 700 -o $U -g $U $H/.ssh
-sudo -u $U ssh-keygen -t ed25519 -N "" -f $H/.ssh/id_ed25519
-printf 'Host *\n  StrictHostKeyChecking accept-new\n' | sudo -u $U tee $H/.ssh/config > /dev/null
-sudo chmod 600 $H/.ssh/config
-sudo -u $U ssh-copy-id root@<compute-node-ip>
-sudo -u $U ssh root@<compute-node-ip> true   # no password or prompt: ready
-```
-
-**Docker**, on the Docker host from the directory with `docker-compose.yml`; the commands run inside the container (always as `www-data`: the keys are kept in the `webvirtcloud-ssh` volume, and a key made as root is not used by the panel):
+Run these commands in the directory containing `docker-compose.yml`. Replace `<compute-node-ip>` with the host address. Check the SSH fingerprint before accepting a new host key. Skip key generation if the panel already has a key.
 
 ```bash
 docker compose exec -u www-data molnheim ssh-keygen -t ed25519 -N "" -f /var/www/.ssh/id_ed25519
-docker compose exec -u www-data molnheim sh -c 'printf "Host *\n  StrictHostKeyChecking accept-new\n" > ~/.ssh/config && chmod 600 ~/.ssh/config'
 docker compose exec -u www-data molnheim ssh-copy-id root@<compute-node-ip>
 docker compose exec -u www-data molnheim ssh root@<compute-node-ip> true   # no password or prompt: ready
 ```
@@ -55,7 +39,7 @@ sudo saslpasswd2 -a libvirt <login>   # asks for its password
 
 ### TLS
 
-**On the panel host:** put the CA certificate and the panel's client certificate and key in the panel user's `~/.pki/libvirt/` as `cacert.pem`, `clientcert.pem` and `clientkey.pem`, readable only by that user: in the home of `www-data` (`nginx` on RHEL / openSUSE) with the installer or a manual installation; in Docker `/var/www/.pki/libvirt/` (the `webvirtcloud-pki` volume), owned by `www-data`.
+In the container, store `cacert.pem`, `clientcert.pem` and `clientkey.pem` in `/var/www/.pki/libvirt/`. Give only `www-data` access to the private key.
 
 **On the compute node:** install the same CA certificate and a server certificate whose subjectAltName is the address the panel uses, then let libvirt listen for TLS:
 

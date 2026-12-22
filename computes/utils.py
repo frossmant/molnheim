@@ -98,8 +98,9 @@ def move_ownership(source, target):
     for run in BackupRun.objects.filter(instance=source):  # a schedule's run of the day: not taken twice
         if (run.policy_id, run.day) not in taken:
             BackupRun.objects.filter(pk=run.pk).update(instance=target)
+    owners = {owner.user_id: owner for owner in UserInstance.objects.filter(instance=target)}
     for ui in UserInstance.objects.filter(instance=source):
-        existing = UserInstance.objects.filter(instance=target, user=ui.user).first()
+        existing = owners.get(ui.user_id)
         if existing is None:
             ui.instance = target
             ui.save(update_fields=["instance"])

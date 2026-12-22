@@ -88,10 +88,8 @@ STATS_SAMPLE_SIGNER = signing.TimestampSigner(salt="instances.stats-sample")
 
 
 def index(request):
-    instances = None
-
     # a user who sees no hosts makes the panel read only those of their own VMs
-    computes = _listed_computes(request.user, list(Compute.objects.all().order_by("name")))
+    computes = list(_listed_computes(request.user, Compute.objects.order_by("name")))
     # read first: the poll's first answer then tells a change made while the page was read
     vm_states = utils.vm_states(request.user, computes)
     for compute in computes:
@@ -163,21 +161,22 @@ def _listed_computes(user, computes):
     only those of the user's own VMs."""
     if user.is_superuser or user.has_perm("instances.view_instances"):
         return computes
-    own = set(Instance.objects.filter(userinstance__user=user).values_list("compute_id", flat=True))
-    return [c for c in computes if c.pk in own]
+    own = Instance.objects.filter(userinstance__user=user).values("compute_id")
+    return computes.filter(pk__in=own)
 
 
 def states(request):
     """The VM lists' poll: utils.vm_states of the list's hosts; ?compute=id
     for one host's list (administrators)."""
-    computes = list(Compute.objects.all())
     if compute := request.GET.get("compute"):
         if not request.user.is_superuser:
             raise PermissionDenied
         if not compute.isdigit():
             raise Http404
         computes = [get_object_or_404(Compute, pk=compute)]
-    response = JsonResponse({"computes": utils.vm_states(request.user, _listed_computes(request.user, computes))})
+    else:
+        computes = _listed_computes(request.user, Compute.objects.all())
+    response = JsonResponse({"computes": utils.vm_states(request.user, computes)})
     response["Cache-Control"] = "no-store"
     return response
 

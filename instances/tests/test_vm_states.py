@@ -1,3 +1,4 @@
+# Modified for Molnheim.
 """The VM lists follow libvirt: instances:states gives the states of the
 listed VMs, read in one call per host; vm_states.js polls it and reloads the
 list when an answer differs from the one before. A user who does not see
@@ -7,13 +8,14 @@ import json
 from unittest.mock import MagicMock, PropertyMock, patch
 
 from django.contrib.auth import get_user_model
-from django.test import TestCase
+from django.test import RequestFactory, TestCase
 from django.urls import reverse
 from libvirt import libvirtError
 from lxml import html
 
 from accounts.models import UserInstance
 from computes.models import Compute
+from instances import utils, views
 from instances.models import Instance
 
 UP = {"aaaaaaaa-0000-4000-8000-000000000001": ["web", 1], "aaaaaaaa-0000-4000-8000-000000000002": ["db", 5]}
@@ -41,6 +43,27 @@ class VmStatesTestCase(TestCase):
         self.assertEqual(response["Cache-Control"], "no-store")
         self.assertEqual(response.json()["computes"], {str(self.up.pk): {"ok": True, "vms": UP},
                                                        str(self.down.pk): {"ok": False}})
+
+    def test_single_host_poll_only_queries_that_host(self):
+        request = RequestFactory().get("/", {"compute": self.up.pk})
+        request.user = self.admin
+        with patch.object(utils, "host_domain_states", return_value={self.up.pk: UP}), self.assertNumQueries(1):
+            views.states(request)
+
+    def test_list_reuses_hosts_without_loading_each_relation(self):
+        vm = Instance.objects.select_related(None).get(pk=self.web.pk)
+        with patch.object(Compute, "status", False), self.assertNumQueries(0):
+            utils.read_list_rows([vm], [self.up])
+            self.assertIs(vm.compute, self.up)
+
+    def test_clone_names_skip_existing_numbers_and_fill_gaps(self):
+        for i in (1, 3, 4):
+            Instance.objects.create(compute=self.up, name=f"copy{i}", uuid=f"test-{i}")
+        with patch.object(utils.app_settings, "CLONE_INSTANCE_DEFAULT_PREFIX", "copy", create=True):
+            with self.assertNumQueries(1):
+                self.assertEqual(utils.get_clone_free_names(3), ["copy2", "copy5", "copy6"])
+            with self.assertNumQueries(0):
+                self.assertEqual(utils.get_clone_free_names(0), [])
 
     def test_a_host_whose_listing_fails_cannot_be_read(self):
         def fails():

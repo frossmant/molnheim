@@ -8,19 +8,28 @@
 
 Molnheim is a web interface for managing KVM hosts and virtual machines through libvirt. You can create VMs, open their consoles, manage storage and networks, and schedule backups from your browser.
 
+**Molnheim only supports container deployments.** Run the panel with Docker Compose on Linux. The KVM hosts it manages can be separate machines.
+
 ## Deploy with Docker Compose
 
-Molnheim only supports container deployments. On a Linux host with Git, Docker Engine and Docker Compose installed, run the following commands.
+Install Git, Docker Engine with BuildKit, and Docker Compose v2.24 or newer. For a fresh installation, run the following on the Docker host.
 
 ```bash
 git clone https://github.com/frossmant/molnheim.git
 cd molnheim
-docker compose up -d
+cp .env.example .env
+chmod 600 .env
+docker compose up -d --wait
+docker compose exec molnheim cat data/setup_token
 ```
 
-Open [http://localhost](http://localhost) on the Docker host. For remote access, [configure the server hostname or IP address](doc/install.md#docker).
+Open [http://127.0.0.1:8080](http://127.0.0.1:8080), enter the one-time token, and create your administrator account. For a remote server, run `ssh -L 8080:127.0.0.1:8080 user@server` on your computer first.
 
-[Sign in as an administrator](doc/install.md#first-login) and [connect your first KVM host](doc/compute-nodes.md).
+The wizard can also [add a KVM host](doc/compute-nodes.md). Restart with `docker compose restart molnheim` to apply hostname or time zone changes.
+
+Prefer guided installation? Run `./install.sh --docker` from the checkout instead of copying the environment file and starting Compose yourself.
+
+See [Docker configuration and updates](doc/install.md), [development](CONTRIBUTING.md), and the [changelog](changelog.md).
 
 ## Credits and license
 

@@ -1,4 +1,5 @@
 /*!
+ * Modified for Molnheim.
  * WebVirtCloud (http://github.com/retspen/webvirtcloud)
  * Code licensed under the Apache License v2.0.
  * For details, see http://www.apache.org/licenses/LICENSE-2.0.
@@ -349,20 +350,59 @@ td .tag-more {
     height: 0.85em;
 }
 
-/* the menu: its links in the full light of the theme's navbar, an icon beside each label; the page's own
-   section underlined (on a phone, a bar at its side) and bolder */
-/* Keep the sails visible even on bright Bootswatch primary colors. */
-.molnheim-nav-logo {
-    display: block;
-    box-sizing: content-box;
-    padding: 5px 9px;
-    background: #002e58;
-    border-radius: 6px;
+/* Nordic Sunset. The selected theme supplies the panel and form colors. */
+body[data-sign-in] {
+    min-height: 100vh;
+    background: linear-gradient(155deg, rgba(255,184,0,.09), transparent 45%),
+                var(--bs-body-bg);
 }
-.navbar-dark {
+#setup-form label {
+    display: block;
+    font-weight: 600;
+    margin: 1rem 0 .35rem;
+}
+#setup-form .helptext {
+    display: block;
+    font-size: .875rem;
+    color: var(--bs-secondary-color);
+}
+#setup-form .errorlist {
+    color: var(--bs-danger-text-emphasis);
+    margin-block: .75rem;
+}
+.sign-in-card {
+    border-radius: 1rem;
+    overflow: hidden;
+}
+.sign-in-card::before {
+    content: "";
+    height: .3rem;
+    background: linear-gradient(90deg, #ffb800 33%, #ff530b 33% 66%, #ff404b 66%);
+}
+.molnheim-nav {
+    background: #002e58;
     --bs-navbar-color: #fff;
     --bs-navbar-hover-color: #fff;
     --bs-navbar-active-color: #fff;
+    --bs-navbar-toggler-border-color: rgba(255,255,255,.55);
+}
+.molnheim-nav-logo {
+    display: block;
+}
+.molnheim-nav .nav-link:focus-visible {
+    outline: 2px solid #ffb800;
+    outline-offset: 2px;
+}
+#state-pills .nav-link {
+    border-radius: 2rem;
+}
+#main .table > thead > tr > th {
+    vertical-align: middle;
+    background-color: var(--bs-tertiary-bg);
+}
+#main .form-control:focus-visible, #main .form-select:focus-visible {
+    outline: 2px solid var(--bs-emphasis-color);
+    outline-offset: 2px;
 }
 .navbar .nav-link {
     display: flex;
@@ -374,12 +414,12 @@ td .tag-more {
 }
 .navbar .nav-link.active {
     font-weight: 600;
-    box-shadow: inset 3px 0 0 currentColor;
+    box-shadow: inset 3px 0 0 #ffb800;
     padding-left: .75rem;
 }
-@media (min-width: 768px) {
+@media (min-width: 992px) {
     .navbar .nav-link.active {
-        box-shadow: inset 0 -2px 0 currentColor;
+        box-shadow: inset 0 -3px 0 #ffb800;
         padding-left: var(--bs-navbar-nav-link-padding-x);
     }
     .navbar .nav-link:hover:not(.active) {
@@ -390,7 +430,7 @@ td .tag-more {
     vertical-align: -.125em;
 }
 /* beside the other links Jobs and Administration are icons; their names stay for screen readers and the phone menu */
-@media (min-width: 768px) {
+@media (min-width: 992px) {
     .navbar .nav-label {
         position: absolute;
         width: 1px;

@@ -15,6 +15,7 @@ for arg in "$@"; do
         echo "Usage: $0 [OPTIONS]"
         echo ""
         echo "OPTIONS:"
+        echo "  --docker         Configure and start Docker Compose from this checkout."
         echo "  -v, --verbose    Enable verbose installation output."
         echo "  -h, --help       Show this help message and exit."
         echo ""
@@ -24,6 +25,12 @@ for arg in "$@"; do
         exit 0
     fi
 done
+
+if [ "${1:-}" = "--docker" ]; then
+    cd "$(dirname "${BASH_SOURCE[0]}")" || exit 1
+    [ -f conf/docker/install.sh ] || { echo "Run ./install.sh --docker from a Molnheim checkout." >&2; exit 1; }
+    exec bash conf/docker/install.sh
+fi
 
 # Ensure script runs with root privileges
 if [ "$(id -u)" != "0" ]; then

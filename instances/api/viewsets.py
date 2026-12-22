@@ -63,7 +63,7 @@ class InstancesViewSet(viewsets.ViewSet):
     def list(self, request):
         # as the VM list: the hosts read first (all at once, one that does not answer
         # left as last read), so that VMs added, renamed or removed outside are seen
-        computes = _listed_computes(request.user, list(Compute.objects.all()))
+        computes = list(_listed_computes(request.user, Compute.objects.all()))
         host_domain_states(computes)
         for compute in computes:
             utils.refresh_instance_database(compute)

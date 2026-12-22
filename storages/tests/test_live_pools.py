@@ -1,7 +1,8 @@
+# Modified for Molnheim.
 """Live check that a directory or NFS pool created on the storages page
 starts when its directory does not exist yet: libvirt builds it. Runs only
 with TEST_LIBVIRT_HOST set; the NFS case needs TEST_LIBVIRT_NFS_EXPORT, a
-directory the host exports to its 127.0.0.1 (the Vagrant computes do)."""
+directory the host exports to its 127.0.0.1."""
 
 import os
 import unittest

@@ -1,5 +1,7 @@
+# Modified for Molnheim.
 from django.conf import settings
-from django.contrib.auth.views import LoginView, LogoutView
+from django.contrib.auth.views import LogoutView
+from .setup import SetupLoginView as LoginView
 from django.urls import path
 
 from . import views

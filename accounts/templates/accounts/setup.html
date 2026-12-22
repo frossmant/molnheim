@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Set up Molnheim{% endblock %}
+{% block page_header %}{% endblock %}
+{% block body_attrs %} data-sign-in{% endblock %}
+{% block content %}
+<div class="row justify-content-center py-4">
+  <div class="col-md-9 col-lg-8">
+    <div class="card sign-in-card shadow-sm">
+      <div class="card-body p-4 p-sm-5">
+        <div class="mb-4">{% include "accounts/brand.html" %}</div>
+        <h1 class="h4">Set up Molnheim</h1>
+        <form method="post" id="setup-form">
+          {% csrf_token %}
+          {{ form.non_field_errors }}
+          <fieldset>
+            <legend class="h5 mt-3">1. Welcome</legend>
+            <p>Enter the one-time token shown by the installer. To retrieve it on the Docker host, run</p>
+            <pre class="bg-body-tertiary p-2 rounded"><code>docker compose exec molnheim cat data/setup_token</code></pre>
+            {{ form.token.as_field_group }}
+          </fieldset>
+          <fieldset>
+            <legend class="h5 mt-3">2. Administrator</legend>
+            {{ form.username.as_field_group }}
+            {{ form.password1.as_field_group }}
+            {{ form.password2.as_field_group }}
+          </fieldset>
+          <fieldset>
+            <legend class="h5 mt-3">3. Site settings</legend>
+            <p>Localhost always works. Restart the container after setup to apply changes to the hostname and time zone.</p>
+            {{ form.hostname.as_field_group }}
+            {{ form.timezone.as_field_group }}
+          </fieldset>
+          <fieldset>
+            <legend class="h5 mt-3">4. First KVM host</legend>
+            <p>Optional. Leave the address blank to add a host later. SSH keys and host verification must be configured separately.</p>
+            {{ form.compute.as_field_group }}
+            {{ form.login.as_field_group }}
+          </fieldset>
+          <fieldset>
+            <legend class="h5 mt-3">5. Finish</legend>
+            <p>Activate your administrator account and close setup. The token can only be used once.</p>
+          </fieldset>
+          <div class="d-flex justify-content-between mt-4">
+            <button type="button" class="btn btn-outline-secondary" hidden id="setup-back">Back</button>
+            <button type="button" class="btn btn-primary ms-auto" hidden id="setup-next">Continue</button>
+            <button type="submit" class="btn btn-primary ms-auto">Finish setup</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block panel_scripts %}<script src="{% static 'js/setup.js' %}"></script>{% endblock %}

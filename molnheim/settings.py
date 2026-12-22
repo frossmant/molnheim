@@ -4,6 +4,7 @@ Django settings for molnheim project.
 
 """
 
+import json
 import os
 import sys
 try:
@@ -30,6 +31,15 @@ def env_flag(name, default="0"):
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+from molnheim.environment import apply_aliases  # noqa: E402
+
+apply_aliases(os.environ)
+FIRST_RUN_SETUP = env_flag("MOLNHEIM_SETUP")
+try:
+    site_defaults = json.loads((BASE_DIR / "data" / "setup.json").read_text())
+except FileNotFoundError:
+    site_defaults = {}
+
 SECRET_KEY = os.getenv("SECRET_KEY", "")
 if not SECRET_KEY:
     secret_file = BASE_DIR / "data" / "secret_key"
@@ -47,6 +57,8 @@ MAC_OUI = '52:54:10'
 # Host names the panel answers to. The installer writes the server's; add more
 # (comma-separated, "*" for any) through the environment.
 ALLOWED_HOSTS = ["localhost", "127.0.0.1", "[::1]"]
+if site_host := os.getenv("MOLNHEIM_HOSTNAME") or site_defaults.get("hostname"):
+    ALLOWED_HOSTS.append(site_host)
 if extra_hosts := os.getenv("ALLOWED_HOSTS"):
     ALLOWED_HOSTS.extend([host.strip() for host in extra_hosts.split(",") if host.strip()])
 # Django compares the request's host with each entry as a name: a network
@@ -242,7 +254,7 @@ LANGUAGES = [
 ]
 
 # the installer writes the server's zone; Docker takes TZ (Django sets the process's TZ from this)
-TIME_ZONE = os.getenv("TZ") or "UTC"
+TIME_ZONE = os.getenv("TZ") or site_defaults.get("timezone") or "UTC"
 if TIME_ZONE.startswith(":"):  # ":/etc/localtime", a libc form naming a file, is no zone name for Django
     TIME_ZONE = "UTC"
 

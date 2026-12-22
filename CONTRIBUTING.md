@@ -1,6 +1,30 @@
 <!-- Modified for Molnheim. -->
 # Development
 
+## Linux containers
+
+From the repository root, use Docker with BuildKit and Compose. This runs the Ubuntu panel on loopback and keeps its database and keys in separate development volumes.
+
+```bash
+export COMPOSE_PROJECT_NAME=molnheim-dev MOLNHEIM_BIND=127.0.0.1:8088
+docker compose up --build -d --wait
+docker compose exec molnheim cat data/setup_token
+```
+
+Open [the panel](http://127.0.0.1:8088/) and complete the first-run wizard. Existing installations use their normal sign-in. Rebuild after source changes. Run `docker compose down` in the same shell to stop it and retain the volumes. Use a separate Docker engine if a container named `molnheim` already exists.
+
+Build a disposable Linux test image from the same dependencies. It runs without a host checkout mount, production volumes or a running hypervisor.
+
+```bash
+docker build --target test -t molnheim-test .
+docker run --rm --init molnheim-test
+docker run --rm --init molnheim-test sh -ec 'coverage run manage.py test --noinput && coverage report --skip-covered'
+```
+
+## Native Linux development tools
+
+Only container deployments are supported. The following instructions are for contributors running tools and tests on Linux.
+
 Run `manage.py` as your normal user (`sudo` only for system packages): if it ever runs as root, `db.sqlite3` and `data/` end up root-owned and later runs fail with "readonly database" or "Permission denied".
 
 1. System packages. The virtualenv reuses the distro's `libvirt`, `lxml` and `ldap` bindings when their versions satisfy `conf/requirements.txt`; otherwise pip installs or builds newer ones:
@@ -10,7 +34,7 @@ Run `manage.py` as your normal user (`sudo` only for system packages): if it eve
    sudo dnf -y install git python3-devel libvirt-devel python3-libvirt python3-lxml python3-ldap gcc
 
    # Ubuntu / Debian
-   sudo apt-get update && sudo apt-get -y install git python3-venv python3-dev python3-lxml python3-libvirt python3-ldap libvirt-dev zlib1g-dev libldap2-dev libsasl2-dev gcc pkg-config
+   sudo apt-get update && sudo apt-get -y install git python3-venv python3-dev python3-lxml python3-libvirt python3-ldap libvirt-dev zlib1g-dev libldap2-dev libsasl2-dev gcc g++ pkg-config gettext nodejs
 
    # openSUSE Leap 15.x / Tumbleweed / SLES 15 (use python3.11 instead of python3 below)
    sudo zypper --non-interactive install -y git hostname python311 python311-devel python311-pip python311-libvirt-python python311-lxml python311-ldap libvirt-devel openldap2-devel cyrus-sasl-devel libopenssl-devel gcc pkg-config
@@ -44,6 +68,16 @@ Run `manage.py` as your normal user (`sudo` only for system packages): if it eve
    ```
 
    Open `http://127.0.0.1:8000`. The dev server serves the static files from `static/` while `DEBUG` is on; to try the panel with `DEBUG = False`, add `--insecure` (development only: in production nginx serves `staticfiles/`, which `collectstatic` fills). The browser consoles connect to `/novncd/` and `/socket.io/` on the panel's own address, which the dev server does not proxy: try them in the Docker image, or behind nginx with `conf/nginx/webvirtcloud.conf`.
+
+## Release notes
+
+Keep Molnheim at **0.1** until the project owner explicitly requests a version change. Update [changelog.md](changelog.md) under `## 0.1` and use only `### Features` for this version.
+
+When the owner requests a new version, add it above the previous release. Include `### Features`, `### Enhancements`, and `### Bugs` in that order. Write one short, plain-language bullet per change.
+
+### Publish the container
+
+Manually run the **Publish Molnheim 0.1** workflow on `master` to test and publish Linux AMD64 and ARM64 images to GHCR. It tags the image with `0.1` and the commit SHA. Check the package visibility before announcing public availability.
 
 ## Keyboard layouts
 
@@ -96,51 +130,4 @@ export TEST_LIBVIRT_LVM_DEVICE=/dev/vdb   # optional: an empty disk of 4 GiB or 
 export TEST_LIBVIRT_ISCSI_TARGET=iqn.2026-10.test.wvc:lun   # optional: a target on the host's 127.0.0.1, open to any initiator, with a LUN
 export TEST_LIBVIRT_NFS_EXPORT=/srv/wvc-nfs   # optional: a directory the host exports to its 127.0.0.1 over NFS
 python manage.py test
-```
-
-### Vagrant test computes
-
-The `Vagrantfile` makes two disposable compute nodes for the live tests. It needs Vagrant with the `vagrant-libvirt` plugin, a KVM host with `qemu-kvm` and `cyrus-sasl-md5`, and a user in the `libvirt` group.
-
-Each node is AlmaLinux 10 with nested KVM, set up by `dev/libvirt-bootstrap.sh` (with this checkout's gstfsd), with:
-
-- a SASL user for TCP (`wvc`, password `wvc-test`) and your `~/.ssh/id_ed25519.pub` for root;
-- TLS logins (SASL) with certificates from a throwaway CA that `vagrant up` makes in `.vagrant/tls`; the TLS run takes its client certificate from there through `HOME`;
-- an empty second disk (`/dev/vdb`) for the LVM tests, a 1 GiB iSCSI LUN on 127.0.0.1 for the iSCSI test and an NFS export (`/srv/wvc-nfs`) to 127.0.0.1 for the NFS pool test.
-
-Migration runs between the two. On a host that also runs Docker, let the VMs' network (the bridge of `virsh net-info vagrant-libvirt`, `virbr1` here) through Docker's forward rules:
-
-```bash
-sudo iptables -I DOCKER-USER -i virbr1 -j ACCEPT
-sudo iptables -I DOCKER-USER -o virbr1 -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
-```
-
-Start the nodes and run the suite over TCP (compute1) and SSH (compute2):
-
-```bash
-vagrant up --provider=libvirt
-C1=$(vagrant ssh compute1 -c "hostname -I" | awk '{print $1}') C2=$(vagrant ssh compute2 -c "hostname -I" | awk '{print $1}')
-for h in $C1 $C2; do ssh-keygen -R $h; ssh -o StrictHostKeyChecking=accept-new root@$h true; done   # new VMs, new host keys
-export TEST_LIBVIRT_HOST=$C1 TEST_LIBVIRT_TYPE=1 TEST_LIBVIRT_LOGIN=wvc TEST_LIBVIRT_PASSWORD=wvc-test
-export TEST_LIBVIRT_SSH_HOST=$C2 TEST_LIBVIRT_SSH_LOGIN=root TEST_LIBVIRT_MIGRATE_ADDRESS=$C2 TEST_LIBVIRT_LVM_DEVICE=/dev/vdb TEST_LIBVIRT_ISCSI_TARGET=iqn.2026-10.test.wvc:lun TEST_LIBVIRT_NFS_EXPORT=/srv/wvc-nfs
-python manage.py test
-```
-
-Over TLS, compute1 again:
-
-```bash
-HOME=$PWD/.vagrant/tls TEST_LIBVIRT_TYPE=3 TEST_LIBVIRT_SSH_HOST= python manage.py test
-```
-
-Over the local socket: a socket compute is the panel's own libvirt, so the committed HEAD runs inside compute1:
-
-```bash
-git archive HEAD | vagrant ssh compute1 -c "sudo sh -c 'rm -rf /root/wvc && mkdir /root/wvc && tar -x -C /root/wvc'"
-vagrant ssh compute1 -c "sudo -i sh -ec 'dnf -y install python3-devel openldap-devel cyrus-sasl-devel gcc; cd /root/wvc; python3 -m venv --system-site-packages venv; venv/bin/pip install -r dev/requirements.txt; mkdir data; venv/bin/python conf/secret_generator.py > data/secret_key; TEST_LIBVIRT_HOST=localhost TEST_LIBVIRT_TYPE=4 TEST_LIBVIRT_LOGIN=wvc TEST_LIBVIRT_PASSWORD=wvc-test TEST_LIBVIRT_LVM_DEVICE=/dev/vdb TEST_LIBVIRT_ISCSI_TARGET=iqn.2026-10.test.wvc:lun TEST_LIBVIRT_NFS_EXPORT=/srv/wvc-nfs venv/bin/python manage.py test'"
-```
-
-Remove the nodes:
-
-```bash
-vagrant destroy -f
 ```

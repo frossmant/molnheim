@@ -1,11 +1,11 @@
+# Modified for Molnheim.
 """Live check that a LUN of an iSCSI pool attaches to a VM.
 
 An iSCSI volume's path is a /dev/disk/by-path link, not the pool target
 plus the volume name, and the pool knows no format: the LUN attaches as
 <disk type='block'> with a raw driver. Runs only with TEST_LIBVIRT_HOST
 and TEST_LIBVIRT_ISCSI_TARGET (the IQN of a target with at least one LUN
-on 127.0.0.1 of that host, open to any initiator: the Vagrant computes
-serve one) set.
+on 127.0.0.1 of that host, open to any initiator) set.
 """
 
 import os

@@ -3,19 +3,7 @@
 
 An LDAP user is authenticated by LDAP and authorized through the Molnheim permissions. This is a minimal config; see the [django-auth-ldap documentation](https://django-auth-ldap.readthedocs.io) for more.
 
-## Install the packages
-
-The Docker image includes them. On an installer or manual installation, add them to the virtualenv; pip builds `python-ldap` against these headers. Install the headers for your system, then the packages:
-
-```bash
-apt-get -y install libldap2-dev libsasl2-dev   # Ubuntu / Debian
-dnf -y install openldap-devel cyrus-sasl-devel   # RHEL / Rocky / AlmaLinux
-zypper --non-interactive install -y openldap2-devel cyrus-sasl-devel   # openSUSE
-```
-
-```bash
-/srv/webvirtcloud/venv/bin/pip3 install -r /srv/webvirtcloud/conf/requirements-ldap.txt
-```
+The container includes the LDAP libraries. Start with [environment settings](#from-the-environment) for Active Directory.
 
 ## Configure
 
@@ -89,7 +77,7 @@ Restart the panel as [Local settings](configuration.md#local-settings) says.
 
 ## From the environment
 
-Active Directory can also be set up with environment variables (Docker: `environment:` in `docker-compose.override.yml`), without `data/local_settings.py`, which still runs after them and can change any of the settings:
+Active Directory can also be set up with environment variables (in `.env`), without `data/local_settings.py`, which still runs after them and can change any of the settings:
 
 | Variable | Effect |
 | --- | --- |

@@ -1,6 +1,12 @@
 # Modified for Molnheim.
 .vagrant
 .venv
+.ruff_cache/
+/docker-compose.override.yml
+/.env
+/.env.*
+!/.env.example
+!/.env.advanced.example
 venv
 venv2
 .vscode
@@ -35,3 +41,10 @@ data/
 
 # Panel backups (manage.py backup)
 /backups/
+
+# Private Docker bind mounts
+/ssh/
+/certificates/
+
+# Local configuration copied into the data volume
+/local_settings.py

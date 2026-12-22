@@ -1,4 +1,4 @@
-{# Modified for Molnheim. #}{% extends "base.html" %}
+{# Modified for Molnheim. #}{% extends "accounts/sign_in_base.html" %}
 {% load static %}
 {% load i18n %}
 
@@ -6,12 +6,12 @@
 {% block page_header %}{% endblock page_header %}{# the page has its own heading #}
 
 {% block content %}
-<div class="row justify-content-center pt-5">
+<div class="row justify-content-center py-4 py-sm-5">
     <div class="col-sm-9 col-md-7 col-lg-6">
-        <div class="card shadow-sm">
+        <div class="card sign-in-card shadow-sm">
             <div class="card-body p-4 p-sm-5">
                 <div class="text-center mb-4">
-                    <div class="d-inline-block rounded-3 bg-primary text-white fs-2 lh-1 p-3 mb-3"><i class="bi bi-shield-check"></i></div>
+                    <div class="mb-4">{% include "accounts/brand.html" %}</div>
                     <h1 class="h3 fw-bold mb-1">{% trans "Two-factor authentication" %}</h1>
                     <p class="text-body-secondary small mb-0">{% trans "Enter your authentication code to continue" %}</p>
                 </div>
@@ -74,7 +74,3 @@
     </div>
 </div>
 {% endblock %}
-
-{% block script %}
-<script src="{% static 'js/login_form.js' %}"></script>
-{% endblock script %}

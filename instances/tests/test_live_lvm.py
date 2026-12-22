@@ -1,10 +1,11 @@
+# Modified for Molnheim.
 """Live checks of VM disks on an LVM pool, created on the storage page.
 
 Volumes of a logical pool are block devices: they attach as <disk
 type='block'> with a raw driver. The pool cannot resize them, so a disk
 resize is refused with a message. Runs only with TEST_LIBVIRT_HOST
 and TEST_LIBVIRT_LVM_DEVICE set; the device, an empty disk of at least
-4 GiB on that host, is wiped (the Vagrant computes' /dev/vdb).
+4 GiB on that host, is wiped.
 """
 
 import os

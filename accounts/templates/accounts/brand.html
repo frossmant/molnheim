@@ -1,0 +1,6 @@
+{% load static %}
+{% if dark_theme %}
+    <img class="img-fluid" src="{% static 'brand/logo-dark.svg' %}" width="290" height="53" alt="Molnheim">
+{% else %}
+    <img class="img-fluid" src="{% static 'brand/logo.svg' %}" width="290" height="53" alt="Molnheim">
+{% endif %}

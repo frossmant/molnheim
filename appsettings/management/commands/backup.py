@@ -1,3 +1,4 @@
+# Modified for Molnheim.
 import fcntl
 import os
 import shutil
@@ -72,7 +73,7 @@ class Command(BaseCommand):
         # the key in use: SECRET_KEY from the environment has no data/secret_key
         (to / "secret_key").write_text(settings.SECRET_KEY + "\n")
         data = settings.BASE_DIR / "data"
-        for source in (data / "node_id", data / "local_settings.py"):
+        for source in (data / "node_id", data / "local_settings.py", data / "setup.json"):
             if source.is_file():
                 shutil.copyfile(source, to / source.name)
         ssh = Path.home() / ".ssh"

@@ -1,3 +1,4 @@
+# Modified for Molnheim.
 import os
 import random
 import re
@@ -51,8 +52,10 @@ def novnc_unreachable(compute_type, socket, listener):
 
 def get_clone_free_names(size=10):
     prefix = app_settings.CLONE_INSTANCE_DEFAULT_PREFIX
+    if size <= 0:
+        return []
     free_names = []
-    existing_names = [i.name for i in Instance.objects.filter(name__startswith=prefix)]
+    existing_names = set(Instance.objects.filter(name__startswith=prefix).values_list("name", flat=True))
     index = 1
     while len(free_names) < size:
         new_name = prefix + str(index)
@@ -441,7 +444,8 @@ def read_list_rows(instances, computes):
     by_pk = {compute.pk: compute for compute in computes}
     rows, shown = {}, {}
     for inst in instances:
-        inst.compute = by_pk.get(inst.compute_id, inst.compute)
+        if inst.compute_id in by_pk:
+            inst.compute = by_pk[inst.compute_id]
         shown.setdefault(inst.compute_id, set()).add(inst.uuid)
     for compute in {inst.compute_id: inst.compute for inst in instances}.values():
         try:

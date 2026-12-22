@@ -1,3 +1,4 @@
+# Modified for Molnheim.
 import os
 
 from django.apps import AppConfig
@@ -35,13 +36,15 @@ def grant_change_password(sender, instance, created, raw=False, **kwargs):
         instance.user_permissions.add(permission)
 
 
-def _store_generated_password(password):
+def _store_generated_password(password, *, setup=False):
     """
     Write the generated admin password to data/admin_password (mode 0600)
     instead of printing it, so it does not end up in install logs or
     `docker logs`. Abort provisioning if private storage fails.
     """
     path = admin_password_path()
+    if setup:
+        path = os.path.join(os.path.dirname(path), "setup_token")
     try:
         os.makedirs(os.path.dirname(path), exist_ok=True)
         # Never write through a pre-existing file or symlink (this runs as
@@ -85,13 +88,15 @@ def create_admin(sender, **kwargs):
     admin_pass = os.environ.get("ADMIN_PASSWORD")
     generated_password = not admin_pass
 
+    from django.conf import settings
+    setup = generated_password and settings.FIRST_RUN_SETUP
     if generated_password:
-        admin_pass = secrets.token_urlsafe(16)
-        _store_generated_password(admin_pass)
+        admin_pass = secrets.token_urlsafe(32 if setup else 16)
+        _store_generated_password(admin_pass, setup=setup)
 
     print(f"\033[1m* \033[92mCreating default admin user '{admin_user}'\033[0m")
     with transaction.atomic():
-        admin = User.objects.create_superuser(admin_user, None, admin_pass)
+        admin = User.objects.create_superuser(admin_user, None, admin_pass, is_active=not setup)
         UserAttributes.objects.create(
             user=admin,
             must_change_password=generated_password,

@@ -1,7 +1,7 @@
 <!-- Modified for Molnheim. -->
 # Updating
 
-- Update: [Docker](#docker) or [installer and manual installation](#installer-and-manual-installation)
+- [Update the Docker deployment](#docker). Non-container instructions below are historical references only.
 - [Restore and rollback](#restore-and-rollback)
 - [Moving to a new machine](#moving-to-a-new-machine)
 - [Behavior changes](behavior-changes.md): what an update changes for operators and users
@@ -18,7 +18,7 @@ Existing `WEBVIRTCLOUD_*` environment variables, database defaults, volume keys,
 
 ## Docker
 
-Each new container runs the migrations at start; the database, the secret key and [`data/local_settings.py`](configuration.md#local-settings) stay in the `webvirtcloud-data` volume. Keep your environment in `docker-compose.override.yml` (at least `ALLOWED_HOSTS`, see [Docker](install.md#docker)). An override that mounts your own `settings.py` (`./settings.py:/srv/webvirtcloud/webvirtcloud/settings.py`, as the README of older versions said) would keep that old file: remove the mount and move your own values into `data/local_settings.py`.
+Each new container runs the migrations at start; the database, the secret key and [`data/local_settings.py`](configuration.md#local-settings) stay in the `webvirtcloud-data` volume. Keep your [Docker settings](install.md#configuration) in `.env` or your existing `docker-compose.override.yml`. An override that mounts your own `settings.py` (`./settings.py:/srv/webvirtcloud/webvirtcloud/settings.py`, as the README of older versions said) would keep that old file: remove the mount and move your own values into `data/local_settings.py`.
 
 Run the commands in the directory you installed from. Compose names the deployment after that directory (`molnheim`), so another clone in a directory of the same name acts on the same containers and volumes.
 
@@ -144,7 +144,7 @@ pg_restore --no-owner -h "$WEBVIRTCLOUD_DB_HOST" -U webvirtcloud -d webvirtcloud
 
 ## Moving to a new machine
 
-A [backup](backups.md) moves the panel to a new machine, or back onto lost volumes: the database, the secret key (signed-in users stay signed in), the worker's id and the SSH keys and TLS certificates the computes accept. Install the panel there first, the same version or a newer one, then copy the backup directory over and set `b` to it. The backup does not hold `docker-compose.override.yml`, the nginx config or `/etc/default/webvirtcloud`: bring your own lines over yourself. Users sign in with their passwords from the backup; the new installation's `data/admin_password` no longer applies. The backup's `secret_key` is the key in use, also one set as `SECRET_KEY` in the environment. With PostgreSQL, restore the backup's `db.pgdump` as in [Restoring a PostgreSQL database](#restoring-a-postgresql-database) and leave out the line below that restores `db.sqlite3` (the backup has none); stop the old panel before the new one starts: both would run the jobs of the one database.
+A [backup](backups.md) moves the panel to a new machine, or back onto lost volumes: the database, the secret key (signed-in users stay signed in), the worker's id and the SSH keys and TLS certificates the computes accept. Install the panel there first, the same version or a newer one, then copy the backup directory over and set `b` to it. The backup does not hold `.env`, `docker-compose.override.yml`, the nginx config or `/etc/default/webvirtcloud`: bring your own lines over yourself. Users sign in with their passwords from the backup; the new installation's `data/admin_password` no longer applies. The backup's `secret_key` is the key in use, also one set as `SECRET_KEY` in the environment. With PostgreSQL, restore the backup's `db.pgdump` as in [Restoring a PostgreSQL database](#restoring-a-postgresql-database) and leave out the line below that restores `db.sqlite3` (the backup has none); stop the old panel before the new one starts: both would run the jobs of the one database.
 
 Docker, in the directory you installed from:
 
@@ -156,6 +156,7 @@ docker compose run --rm --no-deps -T --entrypoint /srv/webvirtcloud/venv/bin/pyt
   -c "import os,sqlite3,sys,tempfile; t=tempfile.mktemp(); open(t,'wb').write(sys.stdin.buffer.read()); [os.remove(p) for p in ('data/db.sqlite3-journal','data/db.sqlite3-wal','data/db.sqlite3-shm') if os.path.exists(p)]; sqlite3.connect(t).backup(sqlite3.connect('data/db.sqlite3'))" < "$b/db.sqlite3" &&
 { [ ! -f "$b/secret_key" ] || docker compose cp "$b/secret_key" molnheim:/srv/webvirtcloud/data/; } &&
 { [ ! -f "$b/local_settings.py" ] || docker compose cp "$b/local_settings.py" molnheim:/srv/webvirtcloud/data/; } &&
+{ [ ! -f "$b/setup.json" ] || docker compose cp "$b/setup.json" molnheim:/srv/webvirtcloud/data/; } &&
 docker compose cp "$b/node_id" molnheim:/srv/webvirtcloud/data/ &&
 { [ ! -d "$b/ssh" ] || docker compose cp "$b/ssh/." molnheim:/var/www/.ssh/; } &&
 { [ ! -d "$b/pki" ] || docker compose cp "$b/pki/." molnheim:/var/www/.pki/; } &&

@@ -5,8 +5,9 @@
 
 | Variable | Effect |
 | --- | --- |
+| `MOLNHEIM_BIND` | Docker Compose host address and port, default `80`. Set `MOLNHEIM_BIND=127.0.0.1:8088` in the shell or project `.env` file for a local panel. |
 | `ALLOWED_HOSTS` | extra host names/IPs the panel answers to (comma-separated, `*` for any; a network such as `192.0.2.0/24` is refused at start); other hosts get 400 |
-| `CSRF_TRUSTED_ORIGINS` | extra trusted origins, e.g. `https://wvc.example.com` |
+| `CSRF_TRUSTED_ORIGINS` | extra trusted origins, e.g. `https://molnheim.example.com` |
 | `WEBVIRTCLOUD_HTTPS=1` | HTTPS profile, see [HTTPS and reverse proxy](#https-and-reverse-proxy) |
 | `WEBVIRTCLOUD_SERIAL_CONSOLE=1` | serial console, see [Serial console](#serial-console) |
 | `WEBVIRTCLOUD_DEBUG=1` | Django debug mode: error pages show the traceback and settings; for trying things out only, never on a panel others use |
@@ -20,25 +21,19 @@
 | `WEBVIRTCLOUD_LDAP=1`, `WEBVIRTCLOUD_LDAP_*` | LDAP / Active Directory sign-in, see [LDAP from the environment](ldap.md#from-the-environment) |
 | `WEBVIRTCLOUD_HOST_INTERFACES=0` | do not read the interfaces of a host whose libvirt has no interface driver over SSH (see [Host interfaces without the interface driver](configuration.md#host-interfaces-without-the-interface-driver)) |
 
-The on/off variables take `1` or `0`; any other value, such as `true`, stops the panel at start with an error naming the variable.
+Legacy switches take `1` or `0`. The corresponding `MOLNHEIM_*` switches also accept `true` and `false`.
 
 ### Where to set them
 
-**Docker:** the `environment:` list of `docker-compose.override.yml`; every process in the container gets it. Then:
+Use [Docker configuration](install.md#configuration) for new installations. Set variables in `.env`. Existing `docker-compose.override.yml` files are supported. `MOLNHEIM_*` aliases take precedence over their legacy names. For example, `MOLNHEIM_HTTPS=true` corresponds to `WEBVIRTCLOUD_HTTPS=1`. Recreate the container after edits.
 
 ```bash
 docker compose up -d
 ```
 
-**Installer and manual installation:** `/etc/default/webvirtcloud` (root, mode 600), one `NAME='value'` per line (single quotes: systemd and the shell then read the same value). Then:
-
-```bash
-systemctl restart webvirt-cloud webvirt-novncd webvirt-socketiod webvirt-worker
-```
-
 ### Workers
 
-gunicorn runs at most 8 workers (fewer on hosts with under 4 CPUs), in Docker 4, of 4 threads each; each worker takes about 140 MB and sends at most 2 requests at a time to one compute. To change it, set `GUNICORN_CMD_ARGS=--workers N` in a drop-in of `webvirt-cloud` (`systemctl edit webvirt-cloud`: `[Service]` and `Environment="GUNICORN_CMD_ARGS=--workers N"`) or in `docker-compose.override.yml`.
+The container runs four Gunicorn workers by default. To change the count, set `GUNICORN_CMD_ARGS=--workers 2` in `.env` and recreate the container.
 
 ## Local settings
 
@@ -46,21 +41,14 @@ Options that are not environment variables (LDAP, `OTP_ENABLED`, `LOGIN_TRUSTED_
 
 ```python
 TIME_ZONE = "Europe/Istanbul"
-ALLOWED_HOSTS += ["wvc.example.com"]
+ALLOWED_HOSTS += ["molnheim.example.com"]
 OTP_ENABLED = True
 ```
 
 - It uses the names of `settings.py`, not of the environment variables: a line `WEBVIRTCLOUD_HTTPS = 1` does nothing; `SERIAL_CONSOLE_ENABLED = True` sets what `WEBVIRTCLOUD_SERIAL_CONSOLE=1` sets.
 - Its values win over the environment's.
 - A value `settings.py` derives from another is not derived again: with `EMAIL_HOST_USER` set here, set `DEFAULT_FROM_EMAIL` here too. The log file is set only with `WEBVIRTCLOUD_LOG_FILE` in the environment.
-- The installer writes the server's time zone, the noVNC port and its names and IPs into it.
-- It may hold passwords (LDAP): keep it the panel user's with mode 600.
-
-After a change, on an installer or manual installation:
-
-```bash
-systemctl restart webvirt-cloud webvirt-novncd webvirt-socketiod webvirt-worker
-```
+- Use mode 600 for local settings that contain passwords.
 
 Docker keeps it in the `webvirtcloud-data` volume. Write it next to the compose file, then (the start makes it the panel user's):
 
@@ -75,14 +63,6 @@ Some distributions ship libvirt without its interface driver (`virtinterfaced`; 
 
 ## Running manage.py
 
-Installer and manual installation, from a root shell (`nginx` instead of `www-data` on RHEL / openSUSE):
-
-```bash
-cd /srv/webvirtcloud
-[ ! -f /etc/default/webvirtcloud ] || { set -a; . /etc/default/webvirtcloud; set +a; }
-runuser -u www-data -- venv/bin/python3 manage.py <command>
-```
-
 Docker, in the directory you installed from:
 
 ```bash
@@ -94,7 +74,7 @@ docker compose exec -u www-data molnheim venv/bin/python3 manage.py <command>
 For a panel served over HTTPS:
 
 - set `WEBVIRTCLOUD_HTTPS=1`: session and CSRF cookies become HTTPS-only, HTTP is redirected to HTTPS (except `/datasource/`, which VMs fetch over HTTP), and HSTS is sent for one year;
-- add the HTTPS origin to `CSRF_TRUSTED_ORIGINS`, e.g. `CSRF_TRUSTED_ORIGINS=https://wvc.example.com` and `WEBVIRTCLOUD_HTTPS=1` in `/etc/default/webvirtcloud`.
+- add the HTTPS origin to `CSRF_TRUSTED_ORIGINS`, e.g. `CSRF_TRUSTED_ORIGINS=https://molnheim.example.com` and `WEBVIRTCLOUD_HTTPS=1` in `/etc/default/webvirtcloud`.
 
 A proxy that ends TLS sends `X-Forwarded-Proto: https`.
 
@@ -111,7 +91,7 @@ Molnheim serves cloud-init metadata to guest instances: the hostname, and the SS
 ```yaml
 datasource:
   OpenStack:
-    metadata_urls: [ "http://wvc.example.com/datasource" ]
+    metadata_urls: [ "http://molnheim.example.com/datasource" ]
 ```
 
 Without the network: tick **Cloud-init seed** (Advanced) when creating a VM. The VM gets a CD-ROM with its hostname and your SSH keys (a NoCloud seed, `cidata-<uuid>.iso` in the disk's directory pool), which the image's cloud-init reads at first boot; it is deleted with the VM's disks.
@@ -150,7 +130,7 @@ On the Settings page (Alerts), **Alert e-mail addresses** get a mail, through th
 
 ## Serial console
 
-A VM without graphics (no `<graphics>` device, a `<console type='pty'>`) opens a serial console (xterm.js) instead of VNC. It is off by default. To turn it on, set `WEBVIRTCLOUD_SERIAL_CONSOLE=1` (Docker: in `docker-compose.override.yml`, then `docker compose up -d`) or `SERIAL_CONSOLE_ENABLED = True` in [`data/local_settings.py`](#local-settings) and `systemctl restart webvirt-cloud webvirt-socketiod`.
+A VM without graphics (no `<graphics>` device, a `<console type='pty'>`) opens a serial console (xterm.js) instead of VNC. It is off by default. To turn it on, set `MOLNHEIM_SERIAL_CONSOLE=true` in `.env` and run `docker compose up -d --wait`.
 
 - The VM page's Settings → Console switches a shut-off VM between VNC and serial (Console type). A new VNC console takes the form's other fields; on a TCP or TLS compute it needs Listen on: All interfaces (SSH and socket computes reach a localhost console).
 - The guest must use its serial port: a login prompt needs `systemctl enable --now serial-getty@ttyS0`, boot messages need the kernel parameter `console=ttyS0,115200`. The console shows only what the guest writes after it opens; press Enter for a new prompt.

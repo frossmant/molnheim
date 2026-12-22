@@ -40,7 +40,7 @@ class NavbarTests(TestCase):
         self.job(self.other, Operation.RUNNING, "d")  # another user's job is not counted for this one
         badge = self.menu().xpath('.//a[@href="/jobs/"]//span[contains(@class, "badge")]')[0]
         self.assertEqual(badge.xpath('./span[@aria-hidden="true"]')[0].text, "2")
-        self.assertEqual(badge.xpath('./span[@class="visually-hidden"]')[0].text, "2 jobs not finished")
+        self.assertEqual(badge.xpath('./span[@class="visually-hidden"]')[0].text, "Active jobs 2")
 
     def test_administration_sections_and_retired_pages(self):
         self.owner.is_superuser = True
@@ -56,9 +56,28 @@ class NavbarTests(TestCase):
             self.assertEqual(self.client.get(reverse(name)).status_code, 404)
         self.assertEqual(self.client.post(reverse("admin:tombstone_delete", args=[1])).status_code, 404)
 
-    def test_no_badge_without_unfinished_jobs(self):
+    def test_top_bar_tools(self):
+        self.owner.is_superuser = True
+        self.owner.save()
+        nav = self.menu()
+        self.assertTrue(nav.xpath('./ul[1]//a[@href="/jobs/"]'))
+        self.assertTrue(nav.xpath('./ul[1]//a[@href="/"]//span[text()="Dashboard"]'))
+        tools = nav.xpath('./ul[2]')[0]
+        self.assertTrue(tools.xpath('./li/a[@aria-label="API"]'))
+        self.assertTrue(tools.xpath('.//a[@aria-label="Profile"]'))
+        self.assertEqual(tools.xpath('.//div[contains(@class,"dropdown-menu")]//a/@href'), [reverse("accounts:profile")])
+        self.assertTrue(tools.xpath('.//form[@method="post"]'))
+
+    def test_failed_badge_is_separate_and_successes_do_not_count(self):
+        self.job(self.owner, Operation.SUCCEEDED, "s")
+        self.job(self.other, Operation.FAILED, "other")
+        self.assertFalse(self.menu().xpath('.//*[@data-count and not(@hidden)]'))
         self.job(self.owner, Operation.FAILED, "a")
-        self.assertEqual(self.menu().xpath('.//span[contains(@class, "badge")]'), [])
+        nav = self.menu()
+        self.assertEqual(nav.xpath('.//*[@data-count and not(@hidden)]/@data-count'), ["failed"])
+        self.assertTrue(nav.xpath('.//button[@aria-controls="work-jobs"]'))
+        data = html.fromstring(self.client.get(reverse("activity")).content)
+        self.assertEqual([data.get("data-" + key) for key in ("running", "failed", "alarms")], ["0", "1", "0"])
 
     def test_a_language_button_sets_the_language_and_comes_back_to_the_page(self):
         buttons = self.menu().xpath('.//form[@action="/i18n/setlang/"]//button[@name="language"]')

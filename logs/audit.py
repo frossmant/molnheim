@@ -75,32 +75,109 @@ def reason(exc, user):
     return type(exc).__name__
 
 
+def _clean(value):
+    from operations.utils import safe_text
+
+    return safe_text(redact(str(value)))[:500]
+
+
+def _begin(request, compute, subject, action, uuid):
+    from uuid import uuid4
+
+    from operations import claims, jobs
+
+    user = request.user
+    if not getattr(user, "pk", None) or not user.is_authenticated:
+        return None
+    resource = claims.instance_key(uuid) if uuid else (
+        claims.compute_key(compute.pk) if getattr(compute, "pk", None) else "panel:settings")
+    label = _clean(subject)
+    if uuid and user.is_superuser:
+        label = f"{host_of(compute)}/{label}"
+    op = jobs.submit("panel.change", user, {
+        "resource": resource, "label": label[:255], "action": _clean(action)
+    }, uuid4().hex)
+    op.phase = op.params["action"][:255]
+    op.client_ip = request_ip(request)
+    op.save(update_fields=["phase", "client_ip"])
+    if transaction.get_connection().in_atomic_block:
+        raw = getattr(request, "_request", request)
+        raw.__dict__.setdefault("_transaction_jobs", []).append(op)
+    return op
+
+
+def _end(request, op, user, host, instance, subject, entry, failure=None):
+    from operations import claims, jobs, utils
+    from operations.models import Operation
+
+    if op is not None and transaction.get_connection().needs_rollback:
+        # A broken outer transaction cannot accept any writes until it exits.
+        return
+    message = (subject, entry.action)
+    if failure is not None:
+        message += (failure,)
+    with transaction.atomic():
+        if op is not None:
+            action = _clean(entry.action)
+            if entry.uuid and op.resource != claims.instance_key(entry.uuid):
+                op.resource = claims.instance_key(entry.uuid)
+                op.save(update_fields=["resource"])
+            outcome = jobs.Outcome(Operation.SUCCEEDED if failure is None else Operation.FAILED,
+                                   result={"action": action},
+                                   error=[] if failure is None else utils.say(_clean(failure)))
+            if not jobs.finish(op, outcome):
+                return
+        write(user, host, instance, message, failure is None, op.client_ip if op else request_ip(request), entry.uuid)
+
+
+def recover_rollbacks(request):
+    """Record attempts whose surrounding transaction rolled back, without replaying effects."""
+    from operations import jobs, utils
+    from operations.models import Operation
+
+    pending = [op for op in request.__dict__.pop("_transaction_jobs", []) if op.pk]
+    if not pending:
+        return
+    saved = set(Operation.objects.filter(pk__in=[op.pk for op in pending]).values_list("pk", flat=True))
+    for op in pending:
+        if op.pk in saved:
+            continue
+        with transaction.atomic():
+            op.state = Operation.RUNNING
+            op.finished_at = None
+            op.save(force_insert=True)
+            reason = "The database transaction rolled back. Check any external effects."
+            jobs.finish(op, jobs.Outcome(Operation.FAILED, result={"action": op.params["action"]},
+                                         error=op.error or utils.say(reason)))
+            write(op.username, "-", "", (op.resource_label, op.params["action"], reason), False, op.client_ip)
+
+
 @contextmanager
 def audit(request, compute, subject, action, instance="", uuid=""):
-    """
-    Write one row when the block ends: done, or failed with the reason when it
-    raises (the exception goes on). The block may set entry.action, entry.uuid,
-    or entry.skip when nothing was done.
-    """
+    """Run an authorized change as a request job. Never persist raw form data."""
     entry = Entry(action, uuid=uuid)
-    user, host, ip = request.user.get_username(), host_of(compute), request_ip(request)
+    user, host = request.user.get_username(), host_of(compute)
+    op = _begin(request, compute, subject, action, uuid)
     try:
         yield entry
     except Exception as exc:
-        write(user, host, instance, (subject, entry.action, reason(exc, request.user)), False, ip, entry.uuid)
+        _end(request, op, user, host, instance, subject, entry, reason(exc, request.user))
         raise
-    if not entry.skip:
-        write(user, host, instance, (subject, entry.action), True, ip, entry.uuid)
+    if entry.skip:
+        if op is not None:
+            op.delete()
+    else:
+        _end(request, op, user, host, instance, subject, entry)
 
 
 def failed(request, compute, subject, action, why, instance="", uuid=""):
-    """Write the failure row of an action that was refused before it started."""
+    """An explicitly refused change has its own failed job."""
     from vrtManager.util import OperationError
 
     if isinstance(why, OperationError):
-        why = why.args[0]  # English: str() is the reader's language
-    write(request.user.get_username(), host_of(compute), instance, (subject, action, why), False,
-          request_ip(request), uuid)
+        why = why.args[0]
+    op = _begin(request, compute, subject, action, uuid)
+    _end(request, op, request.user.get_username(), host_of(compute), instance, subject, Entry(action, uuid=uuid), str(why))
 
 
 def audit_vm(request, instance, action):

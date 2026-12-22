@@ -74,7 +74,8 @@ class VolumeCloneJobTestCase(TransactionTestCase):
         response = self.client.post(url, {"cln_volume": "1", "image": "base.qcow2", "name": "copy",
                                           "submission_key": "key-vol00004"}, follow=True)
         self.assertContains(response, "The running VMs vm use volume base.qcow2")
-        self.assertFalse(Operation.objects.exists())
+        self.assertTrue(Operation.objects.filter(kind="panel.change", state=Operation.FAILED).exists())
+        self.assertFalse(Operation.objects.exclude(kind="panel.change", state=Operation.FAILED).exists())
 
     @patch("storages.views.wvmStorage")
     def test_a_volume_a_job_writes_is_not_copied(self, page):
@@ -86,7 +87,8 @@ class VolumeCloneJobTestCase(TransactionTestCase):
         response = self.client.post(url, {"cln_volume": "1", "image": "base.qcow2", "name": "copy",
                                           "submission_key": "key-vol00005"}, follow=True)
         self.assertContains(response, "try again in a moment")
-        self.assertFalse(Operation.objects.exists())
+        self.assertTrue(Operation.objects.filter(kind="panel.change", state=Operation.FAILED).exists())
+        self.assertFalse(Operation.objects.exclude(kind="panel.change", state=Operation.FAILED).exists())
 
     def test_recovery(self):
         self.stg.get_volumes.return_value = ["base.qcow2", "copy.qcow2"]

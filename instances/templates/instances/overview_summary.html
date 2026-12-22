@@ -1,0 +1,54 @@
+{% load i18n common_tags bootstrap_icons %}
+<div class="card card-body d-flex flex-md-row gap-3 mb-3">
+    <div class="flex-grow-1">
+            {% if not instance.is_template %}
+            <div class="d-flex flex-wrap column-gap-3 row-gap-1 small mt-2">
+                {% if not instance.guest_agent %}
+                    <span>{% bs_icon 'dash-circle' %} {% trans "Guest agent off" %}</span>
+                {% elif instance.guest_agent_ready %}
+                    <span><span class="text-success">{% bs_icon 'check-circle' %}</span> {% trans "Guest agent connected" %}</span>
+                {% else %}
+                    <span><span class="text-warning">{% bs_icon 'exclamation-circle' %}</span> {% trans "Guest agent not connected" %}</span>
+                {% endif %}
+                <span>{% bs_icon 'camera' %} {% blocktrans count counter=instance.snapshots|length %}{{ counter }} snapshot{% plural %}{{ counter }} snapshots{% endblocktrans %}</span>
+            </div>
+            {% endif %}
+            <dl class="row g-2 small mb-0 mt-1">
+                <div class="col-auto col-lg-2">
+                    <dt class="fw-normal text-body-secondary d-inline d-lg-block">{% trans "CPU" %}</dt>
+                    <dd class="mb-0 d-inline d-lg-block">{% firstof instance.cur_vcpu instance.vcpu %} {% trans "of" %} {{ instance.vcpu }} {% trans "vCPU" %}</dd>
+                </div>
+                <div class="col-auto col-lg-2">
+                    <dt class="fw-normal text-body-secondary d-inline d-lg-block">{% trans "Memory" %}</dt>
+                    <dd class="mb-0 d-inline d-lg-block">{{ instance.cur_memory }} MiB</dd>
+                </div>
+                <div class="col-auto col-lg-5">
+                    <dt class="fw-normal text-body-secondary d-inline d-lg-block">{% trans "Disks" %}</dt>
+                    <dd class="mb-0 d-inline d-lg-block">{% for disk in instance.disks %}{{ disk.dev }} {{ disk.size|binary_size }}{% if not forloop.last %} · {% endif %}{% empty %}{% trans "None" %}{% endfor %}</dd>
+                </div>
+                {% if not instance.is_template %}
+                <div class="col-auto col-lg-3">
+                    <dt class="fw-normal text-body-secondary d-inline d-lg-block">{% trans "IPv4" %}</dt>
+                    <dd class="mb-0 d-inline d-lg-block font-monospace" data-address-mac="{% for nic in instance.networks %}{{ nic.mac }} {% endfor %}" data-address-family="ipv4" data-empty="—">{% trans "Reading…" %}</dd>
+                </div>
+                {% endif %}
+            </dl>
+            </div>
+            {% if show_screen %}
+            {# the VM's screen, read by instance_page.js every few seconds and shown once one has come; opens the console where it can #}
+            {# its caption: whether the picture follows the VM (a suspended one's stays), and that a click opens the console #}
+            {% if screen_opens_console %}
+            <button type="button" class="vm-screen" id="vm-screen" hidden data-url="{% url 'console' compute.id instance.uuid %}"
+                    data-window="console-{{ instance.uuid }}" data-screen-url="{% url 'instances:screen' instance.id %}">
+            {% else %}
+            <div class="vm-screen" id="vm-screen" hidden data-screen-url="{% url 'instances:screen' instance.id %}">
+            {% endif %}
+                <span class="vm-screen-frame"><img alt="{% blocktrans with name=instance.name %}Screen of {{ name }}{% endblocktrans %}"></span>
+                <span class="vm-screen-caption">
+                    {% if instance.status == 3 %}<span class="vm-screen-state">{% bs_icon 'pause-fill' %} {% trans "Suspended" %}</span>
+                    {% else %}<span class="vm-screen-state"><span class="vm-screen-live" aria-hidden="true"></span> {% trans "Live" context "screen" %}</span>{% endif %}
+                    {% if screen_opens_console %}<span class="vm-screen-open">{% trans "Open console" %}</span>{% endif %}
+                </span>
+            {% if screen_opens_console %}</button>{% else %}</div>{% endif %}
+            {% endif %}
+</div>

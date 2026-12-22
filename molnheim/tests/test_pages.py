@@ -69,10 +69,15 @@ class PageTests(TestCase):
         pages = dict(self.pages())
         for name in ("instances:instance", "overview", "computes", "instances:index"):
             tree, = pages[name].xpath('//aside[@class="fleet-tree"]')
+            # Menu templates are inert until a row is opened.
+            self.assertTrue(tree.xpath('.//template/a[contains(@href, "#resize")]'))
+            for menu in tree.xpath(".//template"):
+                menu.drop_tree()
             self.assertNotIn("Storage", tree.text_content())
             self.assertNotIn("Networks", tree.text_content())
-            self.assertIn("Physical", tree.text_content())
-            self.assertIn("Logical", tree.text_content())
+            self.assertNotIn("Physical", tree.text_content())
+            self.assertNotIn("Logical", tree.text_content())
+        self.assertTrue(pages["instances:instance"].xpath('//button[@id="overview-tab" and @aria-selected="true"]'))
         active, = pages["instances:instance"].xpath('//aside[@class="fleet-tree"]//a[@aria-current="page"]')
         self.assertEqual(active.text_content().strip(), "test")
 

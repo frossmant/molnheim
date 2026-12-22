@@ -64,6 +64,7 @@ class Operation(models.Model):
 
     class Meta:
         ordering = ["-created_at"]
+        indexes = [models.Index(fields=["-finished_at", "-id"], name="operation_recent_end")]
         constraints = [models.UniqueConstraint(fields=["user", "submission_key"], name="unique_submission")]
 
     @classmethod

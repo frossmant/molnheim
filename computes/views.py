@@ -265,6 +265,8 @@ def computes(request):
             totals["cpus"] += given["cpus"]
             totals["assigned"] += given["assigned"]["all"]
             totals["memory"] += given["memory"]
+    if navigation.get("active_cluster"):
+        totals.update(fleet_tree.reserve_capacity([h for h in computes if h.status is True], len(computes)))
     return render(request, "computes/list.html",
                   {**navigation, "computes": computes, "clusters": cluster_groups(computes), "totals": totals, "job_resource": claims.bulk_migrate_key(),
                    "tags": Tag.counts(computes), "attention": attention(computes)})
@@ -554,7 +556,8 @@ def balance(request):
         return redirect("balance")
 
     scope = {k: request.GET[k] for k in ("site", "customer", "cluster", "node") if k in request.GET}
-    _, hosts, instances, loads, room, sizes = read_fleet(request)
+    computes, hosts, instances, loads, room, sizes = read_fleet(request)
+    summaries = fleet_tree.cluster_totals(scope, computes, instances, loads, sizes)
     hosts = {pk: host for pk, host in hosts.items() if not host.maintenance}
     teams = cluster_groups(hosts.values())
     peers = {host.pk: team for team in teams for host in team}
@@ -589,7 +592,7 @@ def balance(request):
     for vm, _source, target in moves:
         by_pk[vm].target = hosts[target]
     return render(request, "computes/balance.html", {
-        "hosts": hosts.values(), "plans": plans, "scope": scope,
+        "hosts": hosts.values(), "plans": plans, "scope": scope, "summaries": summaries,
         "scope_query": urlencode(scope),
         "moves": [by_pk[vm] for vm, _source, _target in moves],
         "pinned": [instance for instance in running if str(instance.pk) in pinned],
@@ -633,7 +636,8 @@ def compute_create(request, FormClass):
     form.fields["datacenter"] = forms.ChoiceField(
         label=_("Datacenter"), required=not testing, choices=[("", _("Choose…"))] + [(n, n) for n in Datacenter.names()])
     form.fields["customer"] = forms.CharField(max_length=80, required=False, label=_("Customer"))
-    form.fields["cluster"] = forms.CharField(max_length=80, required=False, label=_("Cluster"))
+    form.fields["cluster"] = forms.CharField(max_length=80, required=False, label=_("Cluster"),
+        help_text=_("Leave blank to create a separate cluster for this host."))
     if testing:
         return test_connection(request, form)
     if request.method == "POST":

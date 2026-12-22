@@ -21,6 +21,15 @@
         </div>
         <div class="small text-body-secondary mt-1">{% trans "User" %}: {{ job.username }}</div>
     </div>
+    {% if job.result.changes and request.user.is_superuser %}
+      <ul class="list-group list-group-flush">
+        {% for change in job.result.changes %}<li class="list-group-item text-break">{{ change }}</li>{% endfor %}
+      </ul>
+    {% endif %}
+    {% if job.result.verified %}<p class="card-body mb-0">{% trans "Backup verified" %}</p>{% endif %}
+    {% if job.result.removed %}<div class="card-body">
+      {% for name,count in job.result.removed.items %}<div>{{ name }} · {{ count }}</div>{% endfor %}
+    </div>{% endif %}
     {% if job.phase or op.progress_total or job.cancellable or job.error or job.result.open or job.result.links or job.result.warning or job.result.left_behind or job.result.trimmed or job.resolution %}
         <div class="card-body pb-0">
             {% if job.phase or job.cancellable %}

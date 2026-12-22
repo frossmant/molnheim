@@ -4,6 +4,7 @@
 {% block page_heading %}<a href="{% url 'vmbackups:index' %}">{% trans "Backups" %}</a> / Molnheim{% endblock %}
 {% block page_heading_extra %}<a class="btn btn-outline-secondary" href="{% url 'vmbackups:panel' %}">{% trans "Refresh" %}</a>{% endblock %}
 {% block content %}
+{% if backup_job %}<a class="btn btn-sm btn-outline-secondary mb-3" href="{% url 'operations:job' backup_job.pk %}">{% trans "Panel backup" %} · {{ backup_job.get_state_display }} →</a>{% endif %}
 <div class="row g-3">
   <div class="col-lg-7">
     <section class="card card-body">

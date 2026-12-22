@@ -56,7 +56,7 @@ class PolicyModelTests(TestCase):
                                                        state=BackupRun.SUBMITTED, operation=job)
         self.assertEqual(runs[Operation.CANCELLED].reason, say("The job was cancelled"))  # a job cancelled without an error
         housekeeping()
-        self.assertFalse(Operation.objects.exists())
+        self.assertEqual(Operation.objects.get().kind, "panel.maintenance")
         for run in runs.values():
             run.refresh_from_db()
         self.assertEqual((runs[Operation.SUCCEEDED].outcome, runs[Operation.SUCCEEDED].note), (BackupRun.SUCCEEDED, []))

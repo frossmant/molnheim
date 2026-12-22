@@ -211,7 +211,8 @@ class LocalUploadTests(LocalPool, UploadTestCase):
             stream.write(b"mine")
         with self.assertRaises(FileExistsError):
             self.send(0, b"aaa")
-        self.assertFalse(Operation.objects.exists())
+        self.assertTrue(Operation.objects.filter(kind="panel.change", state=Operation.FAILED).exists())
+        self.assertFalse(Operation.objects.exclude(kind="panel.change", state=Operation.FAILED).exists())
         self.assertFalse(Claim.objects.exists())
 
     def test_a_destination_that_appears_before_the_rename_fails_the_job(self):
@@ -328,7 +329,8 @@ class LocalUploadTests(LocalPool, UploadTestCase):
         user = User.objects.create_user("up_user", "up_user@example.com", "pw")
         with self.assertRaises(PermissionDenied):
             self.send(0, b"aaa", user=user)
-        self.assertFalse(Operation.objects.exists())
+        self.assertTrue(Operation.objects.filter(kind="panel.change", state=Operation.FAILED).exists())
+        self.assertFalse(Operation.objects.exclude(kind="panel.change", state=Operation.FAILED).exists())
 
     def test_an_idle_upload_expires(self):
         op = self.send(0, b"aaa")
@@ -647,7 +649,8 @@ class UploadViewTests(LocalPool, UploadTestCase):
                 response = self.post(**kwargs, **extra)
                 self.assertEqual(response.status_code, status)
                 self.assertIn(error, response.json()["error"])
-        self.assertFalse(Operation.objects.exists())
+        self.assertTrue(Operation.objects.filter(kind="panel.change", state=Operation.FAILED).exists())
+        self.assertFalse(Operation.objects.exclude(kind="panel.change", state=Operation.FAILED).exists())
 
     def test_a_taken_name(self):
         with open(self.path(), "wb") as stream:

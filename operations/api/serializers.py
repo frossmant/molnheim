@@ -4,7 +4,7 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 from rest_framework import serializers
 
-from operations.jobs import KINDS, label_of
+from operations.jobs import KINDS, action_of
 from operations.models import Operation
 from operations.utils import shown_label, words
 
@@ -26,7 +26,7 @@ class OperationSerializer(serializers.ModelSerializer):
         read_only_fields = fields
 
     def get_label(self, op) -> str:
-        return str(_(label_of(op.kind)))
+        return str(_(action_of(op)))
 
     def get_phase(self, op) -> str:
         """The phase in the viewer's language; a job running past its time

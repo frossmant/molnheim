@@ -8,36 +8,6 @@
 {% block page_heading %}{% trans "Profile" %}{% endblock page_heading %}
 
 {% block content %}
-<nav class="nav nav-pills mb-4">
-<a class="nav-link {% if page == 'edit' %}active{% endif %}" href="{% url 'accounts:profile' %}">{% trans "Edit profile" %}</a>
-<a class="nav-link {% if page == 'appearance' %}active{% endif %}" href="?page=appearance">{% trans "Appearance" %}</a>
-<a class="nav-link {% if page == 'language' %}active{% endif %}" href="?page=language">{% trans "Language" %}</a>
-</nav>
-{% if page == 'appearance' %}
-<section class="card col-lg-6">
-            <form method="post" class="card-body border-top">{% csrf_token %}
-                <label class="form-label" for="personal-theme">{% trans "My theme" %}</label>
-                <select id="personal-theme" class="form-select" name="personal_theme" data-preview-theme="{% trans 'Cancel preview' %}">
-                    <option value="" data-default="{{ app_settings.BOOTSTRAP_THEME }}">{% trans "Use panel default" %}</option>
-                    {% for theme in personal_themes %}
-                    <option value="{{ theme }}"{% if theme == user.userattributes.theme %} selected{% endif %}>{% include "theme_name.html" %}</option>
-                    {% endfor %}
-                </select>
-                <button type="submit" class="btn btn-outline-primary mt-2">{% trans "Save theme" %}</button>
-            </form>
-</section>
-{% elif page == 'language' %}
-<form method="post" class="card card-body col-lg-6">{% csrf_token %}
-<label class="form-label" for="personal-language">{% trans "Language" %}</label>
-<select id="personal-language" class="form-select" name="personal_language">
-<option value="">{% trans "Use panel default" %} ({{ app_settings.PANEL_LANGUAGE }})</option>
-{% get_available_languages as available %}
-{% get_language_info_list for available as languages %}
-{% for lang in languages %}<option lang="{{ lang.code }}" value="{{ lang.code }}"{% if lang.code == user.userattributes.language %} selected{% endif %}>{{ lang.name_local }}</option>{% endfor %}
-</select>
-<button class="btn btn-primary mt-3 align-self-start">{% trans "Save" %}</button>
-</form>
-{% else %}
 <div class="row g-4">
     <div class="col-lg-4">
         <section class="card" aria-labelledby="identity-title">
@@ -74,6 +44,39 @@
     </div>
 
     <div class="col-lg-8">
+        <section class="card mb-4">
+            <h2 class="card-header h5">{% trans "Appearance" %}</h2>
+            <div class="d-flex flex-wrap gap-2 p-3 border-bottom align-items-center">
+                <label for="display-density">{% trans "Display density" %}</label>
+                <select id="display-density" class="form-select form-select-sm w-auto">
+                    <option value="comfortable">{% trans "Comfortable" %}</option>
+                    <option value="compact">{% trans "Compact" %}</option>
+                </select>
+                <small class="text-body-secondary">{% trans "This browser only" %}</small>
+            </div>
+            <div class="row g-0">
+            <form method="post" class="col-md-6 p-3">{% csrf_token %}
+                <label class="form-label" for="personal-theme">{% trans "My theme" %}</label>
+                <select id="personal-theme" class="form-select" name="personal_theme" data-preview-theme="{% trans 'Cancel preview' %}">
+                    <option value="" data-default="{{ app_settings.BOOTSTRAP_THEME }}">{% trans "Use panel default" %}</option>
+                    {% for theme in personal_themes %}
+                    <option value="{{ theme }}"{% if theme == user.userattributes.theme %} selected{% endif %}>{% include "theme_name.html" %}</option>
+                    {% endfor %}
+                </select>
+                <button type="submit" class="btn btn-outline-primary mt-2">{% trans "Save theme" %}</button>
+            </form>
+            <form method="post" class="col-md-6 p-3">{% csrf_token %}
+                <label class="form-label" for="personal-language">{% trans "Language" %}</label>
+                <select id="personal-language" class="form-select" name="personal_language">
+                <option value="">{% trans "Use panel default" %} ({{ app_settings.PANEL_LANGUAGE }})</option>
+                {% get_available_languages as available %}
+                {% get_language_info_list for available as languages %}
+                {% for lang in languages %}<option lang="{{ lang.code }}" value="{{ lang.code }}"{% if lang.code == user.userattributes.language %} selected{% endif %}>{{ lang.name_local }}</option>{% endfor %}
+                </select>
+                <button class="btn btn-outline-primary mt-2">{% trans "Save" %}</button>
+            </form>
+            </div>
+        </section>
         <section class="card mb-4" id="sshkeys" aria-labelledby="sshkeys-title">
             <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
                 <h2 class="h5 mb-0" id="sshkeys-title">{% trans "SSH keys" %} <span class="badge text-bg-light border">{{ publickeys|length }}</span></h2>
@@ -81,7 +84,7 @@
                     {% bs_icon 'plus-lg' %} {% trans "Add SSH key" %}
                 </button>
             </div>
-            <div class="card-body small text-body-secondary">{% trans "Offered when you create a VM and on a VM's Access tab." %}</div>
+            <div class="card-body small text-body-secondary">{% trans "Offered when you create a VM and on a VM's Console tab." %}</div>
             <div class="list-group list-group-flush">{% include "ssh_key_list.html" %}</div>
             <div class="collapse" id="add-ssh-key">
                 <form method="post" action="{% url 'accounts:ssh_key_create' %}" class="card-body border-top" aria-label="{% trans 'Add key to user form' %}">
@@ -112,5 +115,4 @@
         </section>
     </div>
 </div>
-{% endif %}
 {% endblock %}

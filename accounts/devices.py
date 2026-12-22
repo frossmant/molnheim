@@ -128,7 +128,8 @@ def approve(request):
                 with audit(request, None, f"Native device {grant.name}", "approve"):
                     context["result"] = "Approved. Return to your app."
         elif request.POST.get("decision") == "deny":
-            grants.delete()
+            with audit(request, None, f"Native device {grant.name}", "deny"):
+                grants.delete()
             context["result"] = "Request declined."
         else:
             context.update(grant=grant, code=code)

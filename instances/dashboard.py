@@ -15,7 +15,7 @@ from django.contrib.auth.decorators import permission_required
 from computes.hardware import enabled
 from computes.models import Compute
 from logs.models import Logs
-from operations.jobs import label_of
+from operations.jobs import action_of
 from molnheim.build_info import REVISION, VERSION
 from operations.models import Operation, last_seen, worker_gone
 from operations.utils import shown_label
@@ -41,17 +41,24 @@ def graph(host, hours, start, rows):
             continue
         segments = []
         last = None
+        bucket = None
         for row in rows:
             value = getattr(row, key)
             if value is None:
                 last = None
                 continue
-            if last is None or row.at - last > timedelta(minutes=12):
+            gap = timedelta(hours=2) if row.archived or (last and last.archived) else timedelta(minutes=12)
+            if last is None or row.at - last.at > gap:
                 segments.append([])
+                bucket = None
             x = round((row.at - start).total_seconds() / (hours * 6), 2)
             level = max(0, min(100, round(value / 1.5))) if key == "temperature" else value
+            # Bound long chart series to about two readings per horizontal unit.
+            if bucket == int(x * 2):
+                segments[-1].pop()
+            bucket = int(x * 2)
             segments[-1].append(f"{x},{100-level}")
-            last = row.at
+            last = row
         charts.append((key, [" ".join(s) for s in segments],
                        getattr(rows[-1], key) if rows else None))
     changes = [r for i, r in enumerate(rows) if i == 0 or r.online != rows[i-1].online]
@@ -85,13 +92,13 @@ def dashboard_data(request, charts=True):
     vms = Instance.objects.order_by("name")
     if not (user.is_superuser or user.has_perm("instances.view_instances")):
         vms = vms.filter(userinstance__user=user).distinct()
-    ops = Operation.visible_to(user).only("resource_label", "kind", "created_at", "finished_at", "state").order_by("-created_at")
-    recent = list(ops[:6])
+    ops = Operation.visible_to(user).only("resource_label", "kind", "result", "phase", "created_at", "finished_at", "state").order_by("-created_at")
+    recent = list(ops.exclude(kind="panel.maintenance", state=Operation.SUCCEEDED)[:6])
     failed = ops.filter(state__in=[Operation.FAILED, Operation.UNCERTAIN], resolution="")
     attention = list(failed[:8])
     for op in recent + attention:
         op.display = shown_label(op, user)
-        op.action = label_of(op.kind)
+        op.action = action_of(op)
     context = {"vms": list(vms.values("pk", "name", "uuid", "is_template", "compute_id")),
                "recent": recent, "attention": attention, "active": ops.filter(state__in=Operation.ACTIVE).count()}
     context.update(blueprints=[vm for vm in context["vms"] if vm["is_template"]], failed_count=failed.count())
@@ -99,10 +106,11 @@ def dashboard_data(request, charts=True):
         hosts = latest()
         if user.is_superuser:
             context["moves"] = list(balance(hosts, context["vms"]))
-        hours = {"1": 1, "168": 168, "24": 24}.get(request.GET.get("hours"), 1 if user.is_superuser else 24)
+        ranges = {"live": 0.5, "1": 1, "24": 24, "168": 168, "720": 720, "8760": 8760}
+        hours = ranges.get(request.GET.get("hours"), 0.5 if user.is_superuser else 24)
         intervals = (5, 10, 30, 60)
         context.update(intervals=intervals, refresh=next((n for n in intervals if str(n) == request.GET.get("refresh")), 5))
-        context["live"] = user.is_superuser and request.GET.get("hours", "live") == "live"
+        context["half_hour"] = hours == 0.5
         selected = next((h for h in hosts if str(h.pk) == request.GET.get("host")), hosts[0] if hosts else None)
         if hosts and charts:
             ids = set(request.GET.getlist("host"))
@@ -129,7 +137,7 @@ def dashboard_data(request, charts=True):
         events = [(e.at, e.subject, e.detail, e.warning) for e in MonitorEvent.objects.order_by("-at")[:25]]
         events.extend((e.date, e.instance or e.host or e.user, e.message, e.success is False)
                       for e in Logs.objects.order_by("-date")[:25])
-        events.extend((op.finished_at or op.created_at, op.resource_label, f"{label_of(op.kind)} · {op.state}",
+        events.extend((op.finished_at or op.created_at, op.resource_label, f"{action_of(op)} · {op.state}",
                        op.state in (Operation.FAILED, Operation.UNCERTAIN)) for op in ops[:25])
         context["events"] = sorted(events, key=lambda row: row[0], reverse=True)[:25]
     return context

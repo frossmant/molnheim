@@ -1,6 +1,5 @@
 {% load i18n %}
 <div data-tree>
 {% include "inventory_branch.html" with branches=sites only %}
-{% if user.is_superuser %}<small class="text-body-secondary"><a href="{% url 'placement' %}">{% trans "Manage inventory" %}</a></small>
-{% else %}{% for vm in owned %}<a href="{% url 'instances:instance' vm.pk %}">{{ vm.name }}</a>{% empty %}—{% endfor %}{% endif %}
+{% if not user.is_superuser %}{% for vm in owned %}<a href="{% url 'instances:instance' vm.pk %}">{{ vm.name }}</a>{% empty %}—{% endfor %}{% endif %}
 </div>

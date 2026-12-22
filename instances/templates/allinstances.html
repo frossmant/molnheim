@@ -6,7 +6,7 @@
 {% block page_heading %}{% if scope_title %}{{ scope_title }}{% else %}{% trans "Instances" %}{% endif %}{% endblock page_heading %}
 
 {% block page_heading_extra %}
-    {% include "fleet_context.html" %}
+    {% if active_cluster %}<a class="btn btn-outline-secondary" href="{% url 'placement' %}?manage={{ active_cluster }}">{% trans "Add or remove hosts" %}</a>{% endif %}
     <div class="d-flex flex-wrap justify-content-end gap-2 mt-1">
         {# the list's search and the address search, as one control #}
         <div class="input-group w-auto">
@@ -21,6 +21,7 @@
 {% endblock page_heading_extra %}
 
 {% block content %}
+    {% include "fleet_context.html" %}
 
     <div id="fleet-summary">{% include "instances/overview.html" %}</div>
     {% if show_hosts %}

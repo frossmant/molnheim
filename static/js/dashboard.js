@@ -62,7 +62,20 @@
             if (current === revision) health.removeAttribute('aria-busy');
         }
     }
-    health?.addEventListener('change', updateHealth);
+    health?.addEventListener('change', event => {
+        if (event.target.name !== 'refresh' || health.hasAttribute('aria-busy')) return updateHealth();
+        const url = new URL(location.href);
+        url.searchParams.set('refresh', event.target.value);
+        history.replaceState(null, '', url);
+        revision++;
+        for (const option of event.target.options) option.defaultSelected = option.selected;
+        health.querySelector('.host-charts')?.setRefresh(Number(event.target.value) * 1000);
+        for (const link of health.querySelectorAll('[data-all-hosts], .host-key a')) {
+            const target = new URL(link.href);
+            target.searchParams.set('refresh', event.target.value);
+            link.href = target.href;
+        }
+    });
     health?.addEventListener('click', event => {
         const link = event.target.closest('[data-all-hosts], .host-key a');
         if (!link || event.ctrlKey || event.metaKey || event.shiftKey) return;
@@ -76,13 +89,23 @@
         updated.querySelectorAll('details').forEach(d => d.open = open.has(d.querySelector('summary')?.textContent));
         const old = panel.querySelector('.host-charts');
         const keep = preserve && old?.hasAttribute('data-live') && updated.querySelector('.host-charts[data-live]');
-        if (keep) keep.replaceWith(old);
-        else if (old) {
+        if (keep) {
+            // Temperature comes from worker samples. Replace only that chart on the dashboard timer.
+            const sensor = old.querySelector('[data-metric="temperature"]');
+            if (sensor) {
+                Chart.getChart(sensor.querySelector('canvas'))?.destroy();
+                sensor.remove();
+            }
+            const fresh = keep.querySelector('[data-metric="temperature"]');
+            if (fresh) old.append(fresh);
+            old.dataset.start = keep.dataset.start;
+            keep.replaceWith(old);
+        } else if (old) {
             old.stopPolling?.();
             old.querySelectorAll('canvas').forEach(c => Chart.getChart(c)?.destroy());
         }
         panel.replaceChildren(...updated.childNodes);
-        if (!keep && panel === health) drawHostCharts();
+        if (panel === health) drawHostCharts(Boolean(keep));
     }
     pollWhileVisible(60000, () => {
         const version = revision;

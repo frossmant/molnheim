@@ -5,6 +5,8 @@ reports through. Submitting, cancelling, finishing and resolving jobs (spec
 sections 2-5)."""
 
 import logging
+from contextlib import contextmanager
+from uuid import uuid4
 import re
 from dataclasses import dataclass, field
 from datetime import timedelta
@@ -59,6 +61,12 @@ class Cancelled(Exception):
 
 def get_kind(name):
     return KINDS[name]
+
+
+def action_of(op):
+    if op.kind == "panel.change":
+        return op.result.get("action") or op.params.get("action") or label_of(op.kind)
+    return label_of(op.kind)
 
 
 def label_of(name):
@@ -332,3 +340,84 @@ def take_remembered(request, resource):
 
 
 register_periodic(alerts.send)
+
+
+@register
+class RequestChange(Kind):
+    """Synchronous mutations retain their existing resource locks and authorization."""
+    name = "panel.change"
+    label = gettext_noop("Change")
+    runs_in_request = True
+
+    def normalize(self, raw):
+        return {key: raw[key] for key in ("resource", "label", "action")}
+
+    def plan(self, user, params):
+        return Plan({}, params["resource"], params["label"])
+
+    def expire(self, op):
+        if op.started_at and op.started_at < timezone.now() - timedelta(hours=1):
+            finish(op, Outcome(Operation.UNCERTAIN, error=utils.say(
+                gettext_noop("No completion was recorded. Verify the resource before retrying."))))
+
+
+@register
+class InventorySync(RequestChange):
+    # Ownership changes have their own per-VM audit rows.
+    name = "panel.inventory"
+    label = gettext_noop("Reconcile VM inventory")
+
+
+@register
+class Maintenance(RequestChange):
+    name = "panel.maintenance"
+    label = gettext_noop("Maintenance")
+
+    def log_entry(self, op, state):
+        return "-", "", "", f"{op.resource_label} ({op.pk}) {state}"
+
+
+@register
+class PanelBackup(Maintenance):
+    name = "panel.backup"
+    label = gettext_noop("Panel backup")
+
+    def expire(self, op):
+        # The backup command holds the file lock during the entire copy.
+        if not op.phase:
+            return super().expire(op)
+        if op.phase != "Waiting for backup timer" or op.created_at >= timezone.now() - timedelta(minutes=15):
+            return
+        from appsettings.models import PanelBackup as Schedule
+        with transaction.atomic():
+            if Schedule.objects.filter(job_id=op.pk, requested=True).update(requested=False, status="failed"):
+                finish(op, Outcome(Operation.FAILED, error=utils.say(gettext_noop("Backup timer did not start."))))
+
+
+def start_system(label, *, kind="panel.maintenance", phase="", actor=None, ip=None):
+    """The timer or command owns execution, so a worker must never pick it up."""
+    now = timezone.now()
+    return Operation.objects.create(
+        kind=kind, resource=kind, resource_label=label, user=actor,
+        username=actor.get_username() if actor else "Molnheim (system)", client_ip=ip,
+        submission_key=uuid4().hex, state=Operation.RUNNING, worker=Operation.REQUEST,
+        started_at=now, heartbeat_at=now, phase=phase)
+
+
+def fail_system(op, exc):
+    # External commands may include credentials and filesystem paths in their errors.
+    finish(op, Outcome(Operation.FAILED, error=utils.say(
+        gettext_noop("Task failed (%(error)s). Check the application logs."), error=type(exc).__name__)))
+
+
+@contextmanager
+def system_run(label, *, kind="panel.maintenance"):
+    op = start_system(label, kind=kind)
+    try:
+        yield op
+    except Exception as exc:
+        fail_system(op, exc)
+        raise
+    else:
+        if op.state == Operation.RUNNING:
+            finish(op, Outcome(Operation.SUCCEEDED, result=op.result))

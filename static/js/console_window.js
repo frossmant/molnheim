@@ -27,7 +27,7 @@ document.addEventListener("click", function (event) {
         if (!frame || event.origin !== location.origin || event.source !== frame.contentWindow) return;
         if (event.data === "molnheim:close-console") {
             stop();
-            tab.focus();
+            tab.focus({preventScroll: true});
         } else if (event.data?.type === "console-size") {
             const {width, height, bar} = event.data;
             if (![width, height, bar].every(Number.isFinite) || width <= 0 || height <= 0 || bar < 0) return;

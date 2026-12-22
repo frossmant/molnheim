@@ -1,10 +1,26 @@
 {% load i18n %}
-<div data-running="{{ running }}" data-alarms="{{ count }}">
-<div hidden>{% for op in finished %}<a data-notice="job-{{ op.pk }}-{{ op.state }}" href="{% url 'operations:job' op.pk %}">{% include "operations/state_badge.html" with state=op.state %} {{ op.action }} · {{ op.display }}</a>{% endfor %}</div>
-{% for subject, alarm in alarms %}<div data-notice="alarm-{{ subject }}-{{ alarm }}" class="p-2 border-bottom"><i class="bi bi-exclamation-triangle"></i> {{ subject }} · {{ alarm }}</div>{% endfor %}
-{% for op in rows %}
-<a class="d-block p-2 border-bottom" href="{% url 'operations:job' op.pk %}">{% include "operations/state_badge.html" with state=op.state %} {{ op.action }} · {{ op.display }}
-{% if op.progress_total %}<progress class="w-100" max="{{ op.progress_total }}" value="{{ op.progress_done|default:0 }}"></progress>{% endif %}</a>
-{% empty %}{% if not alarms %}<p class="p-2">{% trans "No jobs" %}</p>{% endif %}{% endfor %}
-<a class="d-block p-2" href="{% url 'operations:jobs' %}">{% trans "View all" %} →</a>
+<div data-running="{{ running }}" data-failed="{{ failed }}" data-alarms="{{ count }}">
+  <div hidden>
+    {% if maintenance %}
+      <a data-maintenance href="{% url 'operations:jobs' %}?kind=panel.maintenance">
+        {% include "operations/state_badge.html" with state="succeeded" %}
+        <strong>{% trans "Maintenance" %}</strong><span></span>
+      </a>
+      {% for pk in maintenance %}<i data-notice="maintenance-{{ pk }}"></i>{% endfor %}
+    {% endif %}
+    {% for item in shared %}{% if item.name %}
+      <div data-notice="job-{{ item.pk }}-{{ item.state }}">
+        {% include "operations/state_badge.html" with state=item.state %}
+        <strong>{% trans "VM job" %}</strong> {{ item.name }}
+      </div>
+    {% endif %}{% endfor %}
+  </div>
+  <div hidden>
+    {% for op in finished %}{% include "dock_job.html" with notice=True %}{% endfor %}
+  </div>
+  <div class="dock-alarms">
+    {% for subject, alarm in alarms %}<div data-notice="alarm-{{ subject }}-{{ alarm }}" class="p-2 border-bottom"><i class="bi bi-exclamation-triangle text-warning"></i> {{ subject }} · {{ alarm }}</div>{% endfor %}
+    {% for op in failures %}{% include "dock_job.html" %}{% endfor %}
+    {% if not alarms and not failures %}<p class="p-3"><i class="bi bi-check-circle text-success"></i> {% trans "No alarms" %}</p>{% endif %}
+  </div>
 </div>

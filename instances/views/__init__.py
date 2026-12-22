@@ -63,9 +63,20 @@ def index(request):
     # a user who sees no hosts makes the panel read only those of their own VMs
     computes = list(_listed_computes(request.user, Compute.objects.order_by("name")))
     if request.user.is_superuser and request.GET.get("new"):
+        from computes.models import Cluster
+        from computes.views import read_hosts
+
+        computes = fleet_tree.scoped(request, computes)
+        clusters = Cluster.objects.all()
+        cluster = next((c for c in clusters if (c.datacenter, c.customer, c.name) ==
+                        tuple(request.GET.get(k) for k in ("site", "customer", "cluster"))), None)
+        if cluster and cluster.placement_rule != "manual":
+            read_hosts(computes)
+        reachable = [c for c in computes if c.status is True and c.ram_usage is not None]
         return render(request, "choose_host.html", {
-            "computes": computes,
-            "reachable_computes": [c for c in computes if c.status is True and c.ram_usage is not None],
+            "computes": computes, "clusters": clusters, "cluster": cluster,
+            "preferred": fleet_tree.choose_host(reachable, cluster.placement_rule) if cluster else None,
+            "reachable_computes": reachable,
         })
     all_hosts = computes
     computes = fleet_tree.scoped(request, computes)
@@ -95,7 +106,7 @@ def index(request):
         group = request.GET.get("group")
         instances = [vm for vm in instances if not vm.is_template and (not group or vm.vm_group == group)]
     utils.read_list_rows(instances, computes)
-    navigation = fleet_tree.tree(request, all_hosts, guests=request.GET.get("view") != "physical", rows=instances)
+    navigation = fleet_tree.tree(request, all_hosts, rows=instances)
     states_url = reverse("instances:states")
     if navigation.get("scope_query"):
         states_url += "?" + navigation["scope_query"]
@@ -1179,6 +1190,7 @@ from .hardware import (
 )
 from ..guest_access import gstfsd_request as gstfsd_request
 from .bulk import (
+    bulk_group as bulk_group,
     bulk_tag as bulk_tag,
     bulk_power as bulk_power,
     bulk_snapshot as bulk_snapshot,

@@ -1,0 +1,18 @@
+{% load i18n %}
+<div data-commands="{{ user.pk }}">
+{% if user.is_superuser %}
+<a href="{% url 'instances:index' %}?new=1"><i class="bi bi-plus-lg"></i> {% trans "New VM" %}</a>
+<a href="{% url 'placement' %}?create=1"><i class="bi bi-diagram-3"></i> {% trans "Create cluster" %}</a>
+<a href="{% url 'add_ssh_host' %}"><i class="bi bi-hdd-rack"></i> {% trans "Add host" %} · SSH</a>
+<a href="{% url 'balance' %}"><i class="bi bi-speedometer"></i> {% trans "Cluster Resources" %}</a>
+{% for cluster in clusters %}
+<a href="{% url 'computes' %}?site={{ cluster.datacenter|urlencode }}&amp;customer={{ cluster.customer|urlencode }}&amp;cluster={{ cluster.name|urlencode }}"><i class="bi bi-diagram-3"></i> {{ cluster }} <small>{% trans "Cluster" %}</small></a>
+{% endfor %}
+{% for host in hosts %}
+<a href="{% url 'overview' host.pk %}" data-keywords="{% for tag in host.tags.all %}{{ tag.name }} {% endfor %}{{ host.placement }}"><i class="bi bi-hdd-rack"></i> {{ host.name }} <small>{{ host.hostname }}</small></a>
+{% endfor %}
+{% endif %}
+{% for vm in vms %}
+<a href="{% url 'instances:instance' vm.pk %}" data-keywords="{{ vm.uuid }}{% if user.is_superuser %} {{ vm.vm_group }} {{ vm.compute.placement }} {% for tag in vm.tags.all %}{{ tag.name }} {% endfor %}{% endif %}"><i class="bi bi-display"></i> {{ vm.name }} <small>{% if vm.is_template %}{% trans "Template" %}{% else %}VM{% endif %}{% if user.is_superuser %} · {{ vm.compute.name }}{% endif %}</small></a>
+{% endfor %}
+</div>

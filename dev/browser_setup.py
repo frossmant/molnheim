@@ -84,7 +84,6 @@ with sync_playwright() as playwright:
     fragment = page.request.get(sys.argv[1] + "/instances/states/?fleet=1")
     assert fragment.ok and "fleet-grid" in fragment.text()
     page.goto(sys.argv[1] + "/accounts/profile/")
-    page.click('a[href="?page=appearance"]')
     page.select_option("#personal-theme", "catppuccin-latte")
     expect(page.locator("#molnheim_css")).to_have_attribute("href", sys.argv[1] + "/static/css/themes/catppuccin-latte.min.css")
     page.get_by_text("Cancel preview").click()
@@ -98,7 +97,6 @@ with sync_playwright() as playwright:
         assert page.locator("#navbar .nav-link").evaluate_all(
             "links => new Set(links.map(link => link.getBoundingClientRect().top)).size === 1")
     page.goto(sys.argv[1] + "/accounts/profile/")
-    page.click('a[href="?page=appearance"]')
     page.select_option("#personal-theme", "catppuccin-latte")
     page.locator("form:has(#personal-theme) button[type=submit]").click()
     expect(page.locator("#personal-theme")).to_have_value("catppuccin-latte")

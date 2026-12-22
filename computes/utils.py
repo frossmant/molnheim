@@ -236,7 +236,11 @@ def refresh_instance_database(compute):
             if host_domains is None:
                 return
 
-            with transaction.atomic():
+            from operations.jobs import system_run
+
+            with system_run(compute.name, kind="panel.inventory") as job, transaction.atomic():
+                changes = []
+                job.result = {"changes": changes}
                 lock_ownership()
                 # the compute may have been deleted while libvirt was asked
                 comp_locked = Compute.objects.select_for_update().filter(pk=compute_pk).first()
@@ -251,12 +255,14 @@ def refresh_instance_database(compute):
                     if inst.uuid in host_domains:
                         new_name = host_domains[inst.uuid]
                         if inst.name != new_name:
+                            changes.append(f"Rename {inst.uuid} · {inst.name} → {new_name}")
                             inst.name = new_name
                             inst.save(update_fields=["name"])
 
                 # 2. Instances gone from this compute
                 for inst in db_instances:
                     if inst.uuid not in host_domains:
+                        changes.append(f"Remove {inst.uuid} · {inst.name}")
                         forget(inst)
 
                 # 3. Instances created out-of-band. A UUID that also exists on another
@@ -264,6 +270,7 @@ def refresh_instance_database(compute):
                 #    ownership is restored.
                 expired = InstanceTombstone.objects.filter(removed__lt=cutoff)
                 for t in expired:
+                    changes.append(f"Expire {t.uuid} · {t.name}")
                     write("-", t.host or "-", t.name, f"VM {t.name} ({t.uuid}): removed record expired", True, uuid=t.uuid)
                 expired.delete()
                 for uuid, name in host_domains.items():
@@ -273,6 +280,8 @@ def refresh_instance_database(compute):
                             uuid=uuid,
                             defaults={"name": name},
                         )
+                        if created:
+                            changes.append(f"Add {uuid} · {name}")
                         if created and not Instance.objects.filter(uuid=uuid).exclude(compute=compute).exists():
                             _restore(inst)
         return True

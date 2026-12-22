@@ -25,10 +25,10 @@ def detail(request, host, vm=None):
         scope["node"] = str(host.pk)
     if vm and vm.vm_group:
         scope["group"] = vm.vm_group
-    return tree(request, list(Compute.objects.order_by("name")), guests=bool(vm), selected=scope, current=vm)
+    return tree(request, list(Compute.objects.order_by("name")), selected=scope, current=vm)
 
 
-def tree(request, hosts, guests=False, rows=(), selected=None, current=None):
+def tree(request, hosts, rows=(), selected=None, current=None):
     if not request.user.is_superuser:
         return {}
     from instances.dashboard import latest
@@ -36,7 +36,7 @@ def tree(request, hosts, guests=False, rows=(), selected=None, current=None):
 
     prefetch_related_objects(hosts, "tags")
     states = {row.pk: getattr(row, "info", None) for row in rows}
-    samples = {} if guests else {h.pk: h for h in latest()}
+    samples = {h.pk: h for h in latest()}
     scope = selected or {k: request.GET[k] for k in ("site", "customer", "cluster", "node", "group") if k in request.GET}
     sites = {}
     saved_clusters = list(Cluster.objects.all())
@@ -63,30 +63,31 @@ def tree(request, hosts, guests=False, rows=(), selected=None, current=None):
         parent(name)
     for org in Organization.objects.all():
         parent(org.site, org.name)
-    for saved in saved_clusters:
-        parent(saved.datacenter, saved.customer, saved.name)
-
     group_names = set()
+    for saved in saved_clusters:
+        path, lineage = parent(saved.datacenter, saved.customer, saved.name)
+        lineage[-1]["pk"] = saved.pk
+        for group in saved.vm_groups:
+            child(lineage[-1]["children"], "group", group, dict(path, group=group))
+        if current and saved.contains(current.compute):
+            group_names.update(saved.vm_groups)
+
     guests_by_host = {}
-    if guests:
-        for vm in Instance.objects.filter(compute__in=hosts, is_template=False).only(
-                "pk", "name", "compute_id", "vm_group").order_by("name"):
-            guests_by_host.setdefault(vm.compute_id, []).append(vm)
+    for vm in Instance.objects.filter(compute__in=hosts, is_template=False).only(
+                "pk", "name", "compute_id", "vm_group", "uuid").order_by("name"):
+        guests_by_host.setdefault(vm.compute_id, []).append(vm)
     title = [scope.get(k) for k in ("site", "customer", "cluster")]
     for host in hosts:
         path, lineage = parent(host.site_name, host.customer, host.cluster)
         if str(host.pk) == scope.get("node"):
             title.append(host.name)
-        if not guests or not host.cluster:
-            path["node"] = str(host.pk)
-            node = child(lineage[-1]["children"], "host", host.name, path)
-            node["pk"] = host.pk
-            sample = samples.get(host.pk)
-            node["online"] = sample.sample.online if sample and sample.fresh else None
-            lineage.append(node)
+        node = child(lineage[-1]["children"], "host", host.name, dict(path, node=str(host.pk)))
+        node["pk"] = host.pk
+        sample = samples.get(host.pk)
+        node["online"] = sample.sample.online if sample and sample.fresh else None
         members = guests_by_host.get(host.pk, [])
         for node in lineage:
-            node["count"] += len(members) if guests else 1
+            node["count"] += len(members)
         for vm in members:
             node = lineage[-1]
             if vm.vm_group:
@@ -105,12 +106,95 @@ def tree(request, hosts, guests=False, rows=(), selected=None, current=None):
 
     title.append(scope.get("group"))
     physical = {k: v for k, v in scope.items() if k != "group"}
-    logical = physical.copy()
-    if logical.get("cluster"):
-        logical.pop("node", None)
     active_cluster = next((c.pk for c in saved_clusters if physical == {
         "site": c.datacenter, "customer": c.customer, "cluster": c.name}), None)
-    return {"branches": ordered(sites), "scope_query": urlencode(scope), "guest_view": guests,
+    return {"branches": ordered(sites), "scope_query": urlencode(scope),
             "scope_title": " / ".join(filter(None, title)), "active_cluster": active_cluster,
-            "physical_query": urlencode(physical), "logical_query": urlencode(logical),
+            "physical_query": urlencode(physical),
             "group_names": sorted(group_names), "current_vm": current, "scope_group": scope.get("group")}
+
+
+def choose_host(hosts, rule):
+    """Rank eligible hosts by running allocations, with stable ties."""
+    if rule == "manual":
+        return None
+    ranked = []
+    for host in hosts:
+        if host.status is not True or host.maintenance or host.read_only:
+            continue
+        data = host.shown_capacity
+        if not data or not data.get("memory") or not data.get("cpus"):
+            continue
+        ram, cpu = data["memory"], data["cpus"]
+        used = data.get("assigned", {}).get("running")
+        allocated = data.get("vcpus", {}).get("running")
+        if used is None or allocated is None or used >= ram:
+            continue
+        pressure = max(used / ram, allocated / cpu)
+        score = {"memory": used - ram, "cpu": allocated - cpu, "balanced": pressure}[rule]
+        ranked.append((score, pressure, host.pk))
+    return min(ranked)[2] if ranked else None
+
+
+def cluster_totals(scope, computes, instances, loads, sizes):
+    """Include empty clusters and count capacity only where hosts reported it."""
+    from collections import Counter
+
+    running = Counter(vm.compute_id for vm in instances if vm.info and vm.info[0] == 1)
+    rows = {}
+
+    def row(site, customer, cluster):
+        key = (site, customer, cluster)
+        query = dict(site=site, customer=customer, cluster=cluster)
+        return rows.setdefault(key, dict(query=urlencode(query), placement=" / ".join(filter(None, key)),
+                                         hosts=0, online=0, running=0, memory=0, capacity=0, vcpus=0, cpus=0,
+                                         maintenance=0, members=[]))
+
+    if "node" not in scope:
+        for saved in Cluster.objects.all():
+            path = dict(site=saved.datacenter, customer=saved.customer, cluster=saved.name)
+            if all(path[k] == v for k, v in scope.items()):
+                row(**path)
+    for host in computes:
+        total = row(host.site_name, host.customer, host.cluster)
+        total["hosts"] += 1
+        total["maintenance"] += int(bool(host.maintenance))
+        if host.pk in sizes:
+            memory, cpus = sizes[host.pk]
+            assigned, vcpus = loads[host.pk]
+            total["members"].append(host)
+            total["online"] += 1
+            total["running"] += running[host.pk]
+            total["memory"] += assigned * 1024
+            total["capacity"] += memory * 1024
+            total["vcpus"] += vcpus
+            total["cpus"] += cpus
+    for total in rows.values():
+        total.update(reserve_capacity(total.pop("members"), total["hosts"]))
+    return [rows[key] for key in sorted(rows)]
+
+
+def reserve_capacity(hosts, expected):
+    """Estimate aggregate spare resources after the worst single host loss."""
+    eligible = []
+    demand_ram = demand_cpu = 0
+    if len(hosts) != expected:
+        return {"reserve": "unknown", "incomplete": True}
+    for host in hosts:
+        data = getattr(host, "shown_capacity", None) or {}
+        ram = data.get("assigned", {}).get("running")
+        cpu = data.get("vcpus", {}).get("running")
+        if ram is None or cpu is None or not data.get("memory") or not data.get("cpus"):
+            return {"reserve": "unknown", "incomplete": True}
+        demand_ram += ram
+        demand_cpu += cpu
+        if not host.maintenance and not host.read_only:
+            eligible.append((data["memory"], data["cpus"]))
+    if len(eligible) < 2:
+        return {"reserve": "single"}
+    # Worst loss can be a different host for each resource.
+    memory, cpus = zip(*eligible)
+    free = sum(memory) - max(memory) - demand_ram
+    cores = sum(cpus) - max(cpus) - demand_cpu
+    return dict(reserve="ok" if min(free, cores) >= 0 else "low",
+                ram_margin=abs(free), deficit=free < 0, cpu_margin=cores)

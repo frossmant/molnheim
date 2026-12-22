@@ -5,6 +5,7 @@
 {% get_current_language as LANGUAGE_CODE %}<html lang="{{ LANGUAGE_CODE }}" data-panel-theme="{{ panel_theme }}">
   <head>
     <meta charset="utf-8">
+    {% if user.is_authenticated %}<script src="{% static 'js/density.js' %}" data-user="{{ user.pk }}"></script>{% endif %}
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="Manage KVM hosts and virtual machines with Molnheim">
     <meta name="author" content="anatoliy.guskov@gmail.com">
@@ -42,7 +43,7 @@
       {% if branches and user.is_superuser %}{% include "fleet_tree.html" %}<div class="fleet-results">{% endif %}
       {% block page_header %}{# a page with a heading of its own leaves it out #}
       {# the heading first, the page's buttons beside it, or under it on a narrow screen #}
-      <div class="d-flex flex-wrap align-items-start justify-content-between column-gap-3 row-gap-2 mb-3">
+      <div class="{% if branches %}object-heading {% endif %}d-flex flex-wrap align-items-start justify-content-between column-gap-3 row-gap-2 mb-3">
         <h1 class="h3 mb-0">
           {% block page_heading %}
           {% endblock page_heading %}

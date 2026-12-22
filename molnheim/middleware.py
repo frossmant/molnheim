@@ -15,7 +15,7 @@ from django.utils.translation import gettext_lazy as _
 from django.views import csrf
 import libvirt
 from libvirt import libvirtError
-from logs.audit import request_ip, write
+from logs.audit import recover_rollbacks, request_ip, write
 from operations import claims, jobs
 from operations.utils import busy_message, public_error_text, said, summary, words
 
@@ -123,6 +123,7 @@ class RequestIdMiddleware:
             response = self.get_response(request)
         finally:
             log_context.request_ip.reset(token)
+            recover_rollbacks(request)
         response["X-Request-ID"] = request.request_id
         return response
 

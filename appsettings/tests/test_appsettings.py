@@ -37,7 +37,7 @@ class AppSettingsTestCase(TestCase):
         response = self.client.post(reverse("appsettings"), {}, HTTP_ACCEPT_LANGUAGE="tr", follow=True)
         self.assertEqual([str(m) for m in get_messages(response.wsgi_request)], ["Hiçbir şey değişmedi"])
         # the groups' links stay the English slugs: the page translates only their titles
-        self.assertContains(response, 'href="#new-vm-defaults"')
+        self.assertContains(response, 'href="?section=new-vm-defaults"')
 
     def test_appsettings_update_setting(self):
         setting = AppSettings.objects.get(key="SHOW_ACCESS_ROOT_PASSWORD")
@@ -104,7 +104,7 @@ class AppSettingsTestCase(TestCase):
     def test_the_clone_name_prefix_is_text(self):
         self.post("CLONE_INSTANCE_DEFAULT_PREFIX", "web-")
         self.assertEqual(AppSettings.objects.get(key="CLONE_INSTANCE_DEFAULT_PREFIX").value, "web-")
-        page = self.client.get(reverse("appsettings")).content.decode()
+        page = self.client.get(reverse("appsettings"), {"section": "clones"}).content.decode()
         self.assertIn('name="CLONE_INSTANCE_DEFAULT_PREFIX" value="web-"', page)
 
     def test_the_clone_name_prefix_makes_clone_names(self):
@@ -156,24 +156,26 @@ class AppSettingsTestCase(TestCase):
 
         self.assertIn("Disk I/O native needs disk cache none or directsync", Logs.objects.latest("id").message)
 
-    def page(self):
+    def page(self, section="appearance"):
         from lxml import html
 
-        return html.fromstring(self.client.get(reverse("appsettings")).content)
+        return html.fromstring(self.client.get(reverse("appsettings"), {"section": section}).content)
 
     def test_settings_are_grouped_with_their_descriptions_shown(self):
-        page = self.page()
-        titles = [h.text_content().strip() for h in page.xpath("//section/div[@class='card-header']/h2")]
-        self.assertEqual(titles[:4], ["Appearance", "New VM defaults", "Disks", "Clones"])
-        # the index jumps to each group
-        links = page.xpath("//nav[@aria-label='Settings groups']//a/@href")
-        self.assertEqual(links[:3], ["#appearance", "#new-vm-defaults", "#disks"])
-        self.assertEqual([page.get_element_by_id(link[1:]).tag for link in links], ["section"] * len(links))
-        # every setting is in one group, with a label tied to its field and its description shown
-        keys = page.xpath("//form//*[self::input or self::select][@name and @name!='csrfmiddlewaretoken' and not(starts-with(@name, 'was-'))]/@name")
-        names = set(AppSettings.objects.exclude(key="BOOTSTRAP_THEME").values_list("key", flat=True))
-        # a switch has its hidden False under the same name
-        self.assertEqual(sorted({k for k in keys if k not in ("BOOTSTRAP_THEME", "language")}), sorted(names))
+        nav = "//nav[@aria-label='Settings groups']//a"
+        links = self.page().xpath(nav + "/@href")
+        self.assertEqual(links[:3], ["?section=appearance", "?section=new-vm-defaults", "?section=disks"])
+        keys = set()
+        for link in links:
+            section = link.split("=")[1]
+            page = self.page(section)
+            self.assertEqual(page.xpath(nav + "[@aria-current='page']/@href"), [link])
+            self.assertEqual(page.xpath("//section[@aria-labelledby='settings-heading']/@id"), [section])
+            names = set(page.xpath("//section//form//*[self::input or self::select][@name and @name!='csrfmiddlewaretoken' and not(starts-with(@name, 'was-'))]/@name"))
+            self.assertFalse(keys & names)
+            keys.update(names)
+        self.assertEqual(keys, set(AppSettings.objects.values_list("key", flat=True)))
+        page = self.page("lists-and-pages")
         (field,) = page.xpath("//*[@name='LOGS_PER_PAGE']")
         self.assertEqual((field.get("type"), field.get("min"), field.get("max")), ("number", "1", "1000"))
         self.assertEqual(page.xpath(f"//label[@for='{field.get('id')}']/text()"), ["Logs per Page"])
@@ -185,10 +187,11 @@ class AppSettingsTestCase(TestCase):
         from logs.models import Logs
 
         Logs.objects.all().delete()
-        response = self.client.post(reverse("appsettings"), {
+        url = reverse("appsettings") + "?section=console"
+        response = self.client.post(url, {
             "CONSOLE_SCALE": "True", "CONSOLE_VIEW_ONLY": "False",
             "CONSOLE_RESIZE_SESSION": "False", "CONSOLE_CLIP_VIEWPORT": "True"})
-        self.assertRedirects(response, reverse("appsettings"))
+        self.assertRedirects(response, url)
         values = dict(AppSettings.objects.filter(key__startswith="CONSOLE_").values_list("key", "value"))
         self.assertEqual(values, {"CONSOLE_SCALE": "True", "CONSOLE_VIEW_ONLY": "False",
                                   "CONSOLE_RESIZE_SESSION": "False", "CONSOLE_CLIP_VIEWPORT": "True"})
@@ -200,7 +203,7 @@ class AppSettingsTestCase(TestCase):
 
     def test_a_true_or_false_setting_is_a_switch(self):
         AppSettings.objects.filter(key="CONSOLE_SCALE").update(value="True")
-        page = self.page()
+        page = self.page("console")
         # in the form's order: the hidden False, the switch, the value the page showed
         fields = page.xpath("//form//input[@name='CONSOLE_SCALE' or @name='was-CONSOLE_SCALE']")
         self.assertEqual([(f.get("type"), f.get("value")) for f in fields],

@@ -61,7 +61,7 @@ rfb.addEventListener('connect', () => {
         fit();
     }
     showStatus(status.dataset.connected, 'success');
-    rfb.focus();
+    if (window.self === window.top) rfb.focus();
 });
 // the server's own words (untranslated) on hover
 rfb.addEventListener('securityfailure', (e) => {

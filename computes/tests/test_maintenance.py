@@ -232,7 +232,8 @@ class MaintenanceWithMigrationTests(TestCase):
 
     def test_the_host_goes_in_maintenance_with_the_job(self):
         self.assertRedirects(self.post(), reverse("instances", args=[self.compute.pk]), fetch_redirect_response=False)
-        (op,) = Operation.objects.all()
+        op = Operation.objects.get(kind="host.bulk_migrate")
+        self.assertEqual(Operation.objects.get(kind="panel.change").state, Operation.SUCCEEDED)
         self.assertTrue(op.params["maintenance"])
         self.assertTrue(self.maintenance())
         self.assertEqual(self.compute.maintenance_since, op.created_at)  # the job is of this maintenance
@@ -253,14 +254,14 @@ class MaintenanceWithMigrationTests(TestCase):
         Compute.objects.filter(pk=self.compute.pk).update(maintenance_since=None)
         self.post()
         self.assertTrue(self.maintenance())
-        self.assertEqual(Operation.objects.count(), 2)
+        self.assertEqual(Operation.objects.filter(kind="host.bulk_migrate").count(), 2)
 
     def test_the_form_sent_again_does_not_put_it_back(self):
         self.post()
         Compute.objects.filter(pk=self.compute.pk).update(maintenance_since=None)  # taken out since
         self.post()
         self.assertFalse(self.maintenance())
-        self.assertEqual(Operation.objects.count(), 1)
+        self.assertEqual(Operation.objects.filter(kind="host.bulk_migrate").count(), 1)
 
     def page(self, **query):
         def read_list_rows(instances, computes):  # a running VM, without asking a host

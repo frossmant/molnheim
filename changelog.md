@@ -4,7 +4,23 @@
 
 ### Features
 
-- Browse physical hosts or logical VM groups in a persistent inventory tree.
+- Administration settings now open one section per horizontal subtab, with a separate URL for each section.
+- Navigation badges for active jobs, failed jobs and alarms. Inventory and search moved out of the bottom bar.
+- Completion and failure toasts for visible jobs, with shared VM status and grouped maintenance successes.
+- Change history in Jobs for synchronous edits, scheduled maintenance and panel backups, including the actor, resource, timing and outcome.
+- Collapsible icon sidebar and a top bar with separate administration, API and profile controls.
+
+- Cluster health and N+1 estimates, new VM placement preferences, bulk VM grouping, dashboard chart ranges and compact display density.
+
+- Compact VM, host and cluster tabs, inventory shortcuts and status icons, navigation badges for Jobs and Alarms, and global search with Ctrl/⌘ K.
+
+- Refresh host charts at a selected interval across ranges from 30 minutes to one year.
+
+- Edit profile details, appearance and language on one page.
+
+- Manage clusters, hosts and VM groups in one inventory tree and compare cluster resources.
+
+- Open VMs on Overview and connect to the console on demand.
 
 - Check SQLite rollback compatibility on a private copy during offline updates.
 

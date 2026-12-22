@@ -2,6 +2,7 @@ import uuid
 from urllib.parse import quote
 
 from django import template
+from django.db.models import Count, Q
 from django.middleware.csrf import get_token
 from django.urls import reverse
 from django.utils.html import format_html, format_html_join
@@ -78,9 +79,11 @@ def wrap_at_slash(label):
 
 
 @register.simple_tag
-def active_job_count(user):
-    """How many of the jobs the user sees are queued, running or cancelling: the menu's Jobs badge."""
-    return Operation.visible_to(user).filter(state__in=Operation.ACTIVE).count()
+def nav_job_counts(user):
+    return Operation.visible_to(user).filter(state__in=(*Operation.ACTIVE, Operation.FAILED)).aggregate(
+        running=Count("pk", filter=Q(state__in=Operation.ACTIVE)),
+        failed=Count("pk", filter=Q(state=Operation.FAILED, resolution="")),
+    )
 
 
 @register.inclusion_tag("operations/job_panel_script.html", takes_context=True)

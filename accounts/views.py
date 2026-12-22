@@ -51,15 +51,14 @@ def logout_others(request):
 def profile(request):
     from appsettings.context_processors import THEMES
     from django.conf import settings
-    from django.urls import reverse
 
-    page = request.GET.get("page", "edit")
     if request.method == "POST" and "personal_language" in request.POST:
         language = request.POST["personal_language"]
         if not language or language in dict(settings.LANGUAGES):
-            UserAttributes.objects.update_or_create(user=request.user, defaults={"language": language})
+            with audit(request, None, f"User {request.user.username}", f"change language to {language}"):
+                UserAttributes.objects.update_or_create(user=request.user, defaults={"language": language})
             messages.success(request, _("Profile updated"))
-        response = redirect(reverse("accounts:profile") + "?page=language")
+        response = redirect("accounts:profile")
         response.delete_cookie(settings.LANGUAGE_COOKIE_NAME, path=settings.LANGUAGE_COOKIE_PATH)
         return response
 
@@ -68,10 +67,9 @@ def profile(request):
         if theme and theme not in THEMES:
             messages.error(request, _("Unknown theme"))
         else:
-            UserAttributes.objects.update_or_create(user=request.user, defaults={"theme": theme})
+            with audit(request, None, f"User {request.user.username}", f"change theme to {theme}"):
+                UserAttributes.objects.update_or_create(user=request.user, defaults={"theme": theme})
             messages.success(request, _("Theme saved"))
-        if page == "appearance":
-            return redirect(reverse("accounts:profile") + "?page=appearance")
         return redirect("accounts:profile")
     publickeys = UserSSHKey.objects.filter(user_id=request.user.id).order_by("keyname")
     profile_form = ProfileForm(request.POST or None, instance=request.user)
@@ -104,7 +102,6 @@ def profile(request):
             "publickeys": publickeys,
             "profile_form": profile_form,
             "personal_themes": THEMES,
-            "page": page if page in ("appearance", "language") else "edit",
             "ssh_key_form": ssh_key_form,
             "api_tokens": ApiToken.objects.filter(user=request.user),
             "api_token_form": ApiTokenForm(),

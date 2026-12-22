@@ -75,7 +75,7 @@ class AlertTests(TestCase):
         channels("ops@example.com", "https://hooks.example.com/x")
         alerts.alert(say("Subject"), say("Text"))
         with patch("operations.alerts._post", side_effect=OSError("refused")):
-            alerts.send()
+            self.assertEqual(alerts.send(), {"webhook"})
         notice = Alert.objects.get()
         self.assertEqual((notice.mailed, notice.posted, notice.sent_at, notice.tries), (True, False, None, 1))
         self.assertIn("webhook: refused", notice.error)
@@ -169,7 +169,7 @@ class AlertTests(TestCase):
         self.assertEqual(AppSettings.objects.get(key="ALERT_WEBHOOK").value, url)
         from logs.models import Logs
         self.assertFalse(Logs.objects.filter(message__contains="x" * 40).exists())  # a secret of its own
-        self.assertContains(self.client.get(reverse("appsettings")), 'maxlength="255"')
+        self.assertContains(self.client.get(reverse("appsettings"), {"section": "alerts"}), 'maxlength="255"')
 
 
     def test_a_test_alert_goes_at_once_to_each_channel_saved(self):
@@ -184,7 +184,7 @@ class AlertTests(TestCase):
         self.assertContains(response, "Webhook: the test alert failed: refused")
         self.assertEqual(mail.outbox[0].subject, "Molnheim: Test alert")
         self.assertFalse(Alert.objects.exists())  # not queued
-        page = self.client.get(reverse("appsettings")).content.decode()
+        page = self.client.get(reverse("appsettings"), {"section": "alerts"}).content.decode()
         self.assertLess(page.index("Save Alerts"), page.index('name="test_alert"'))  # Enter saves
 
 

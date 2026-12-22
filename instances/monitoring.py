@@ -7,7 +7,9 @@ from datetime import timedelta
 
 from cryptography import x509
 from django.conf import settings
-from django.db import close_old_connections
+from django.db import close_old_connections, transaction
+from django.db.models import Max
+from django.db.models.functions import TruncHour
 from django.utils import timezone
 from libvirt import VIR_CONNECT_LIST_STORAGE_POOLS_ACTIVE, libvirtError
 
@@ -131,9 +133,20 @@ def sample_guests(host):
         Instance.objects.filter(pk=vm.pk, compute=host, uuid=vm.uuid).update(tuning_samples=history)
 
 
+@transaction.atomic
+def retain_history(now):
+    """Keep one reading per host per completed hour after the first week."""
+    HostSample.objects.filter(at__lt=now - timedelta(days=365)).delete()
+    cutoff = (now - timedelta(days=7)).replace(minute=0, second=0, microsecond=0)
+    old = HostSample.objects.filter(archived=False, at__lt=cutoff)
+    keep = old.values("compute_id", hour=TruncHour("at")).annotate(last=Max("pk")).values("last")
+    old.filter(pk__in=keep).update(archived=True, hardware={}, warnings=[])
+    old.delete()
+
+
 def sample():
     now = timezone.now()
-    HostSample.objects.filter(at__lt=now - timedelta(days=7)).delete()
+    retain_history(now)
     MonitorEvent.objects.filter(at__lt=now - timedelta(days=30)).delete()
     for detail in certificates(now):
         if not MonitorEvent.objects.filter(subject="Certificate", detail=detail, at__gt=now-timedelta(days=1)).exists():

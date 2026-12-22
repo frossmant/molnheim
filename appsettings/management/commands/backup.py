@@ -11,7 +11,9 @@ from pathlib import Path
 
 from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
-from django.db import connection
+from django.db import connection, transaction
+from operations import jobs, utils
+from operations.models import Operation
 from django.utils import timezone
 
 from appsettings.models import PanelBackup
@@ -74,27 +76,47 @@ class Command(BaseCommand):
             if due:
                 self.run_due(backups, keep)
             else:
-                self.stdout.write(str(self.backup(backups, keep)))
+                with jobs.system_run("Molnheim · CLI", kind="panel.backup") as op:
+                    self.stdout.write(str(self.backup(backups, keep)))
+                    op.result = {"verified": True, "keep": keep}
 
     def run_due(self, backups, keep):
         now = timezone.localtime()
-        schedule, _created = PanelBackup.objects.get_or_create(pk=1)
-        scheduled = (schedule.enabled and schedule.scheduling_allowed() and schedule.last_day != now.date()
-                     and schedule.daily.replace(second=0, microsecond=0) == now.time().replace(second=0, microsecond=0))
         row = PanelBackup.objects.filter(pk=1)
-        if not scheduled and not schedule.requested:
-            # Holding the exclusive lock means a previous running process exited.
+        with transaction.atomic():
+            schedule, _created = PanelBackup.objects.select_for_update().get_or_create(pk=1)
+            scheduled = (schedule.enabled and schedule.scheduling_allowed() and schedule.last_day != now.date()
+                         and schedule.daily.replace(second=0, microsecond=0) == now.time().replace(second=0, microsecond=0))
+            op = Operation.objects.select_for_update().filter(
+                pk=schedule.job_id, kind="panel.backup", state=Operation.RUNNING).first()
+            # Holding the exclusive lock proves a previous running command exited.
             if schedule.status == "running":
+                if op:
+                    jobs.finish(op, jobs.Outcome(Operation.UNCERTAIN, error=utils.say("Backup process interrupted")))
                 row.update(status="failed")
-            return
-        row.update(status="running", requested=False, started=now,
-                   last_day=now.date() if scheduled else schedule.last_day)
+                op = None
+            if schedule.requested and schedule.job_id and not op:
+                row.update(requested=False, status="failed")
+                if not scheduled:
+                    return
+            if not scheduled and not schedule.requested:
+                return
+            if not op:
+                op = jobs.start_system("Molnheim", kind="panel.backup")
+            op.phase = "Copying and verifying panel backup"
+            op.save(update_fields=["phase"])
+            row.update(status="running", requested=False, started=now, job_id=op.pk,
+                       last_day=now.date() if scheduled else schedule.last_day)
         try:
             self.stdout.write(str(self.backup(backups, keep)))
-        except Exception:
-            row.update(status="failed")
+        except Exception as exc:
+            with transaction.atomic():
+                jobs.fail_system(op, exc)
+                row.update(status="failed")
             raise
-        row.update(status="done")
+        with transaction.atomic():
+            jobs.finish(op, jobs.Outcome(Operation.SUCCEEDED, result={"verified": True, "keep": keep}))
+            row.update(status="done")
 
     def backup(self, backups, keep):
         name = PREFIX + datetime.now().strftime("%Y%m%d-%H%M%S")

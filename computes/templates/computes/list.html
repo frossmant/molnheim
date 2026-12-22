@@ -7,14 +7,21 @@
 {% block title %}{% trans "Infrastructure" %}{% endblock %}
 {% block page_heading %}{% if scope_title %}{{ scope_title }}{% else %}{% trans "Infrastructure" %}{% endif %}{% endblock page_heading %}
 {% block page_heading_extra %}
-    {% include "fleet_context.html" %}
-    {% if active_cluster %}<a class="btn btn-outline-secondary" href="{% url 'placement' %}?manage={{ active_cluster }}">{% trans "Members" %}</a>{% endif %}
+    {% if active_cluster %}<a class="btn btn-outline-secondary" href="{% url 'placement' %}?manage={{ active_cluster }}">{% trans "Add or remove hosts" %}</a>{% endif %}
     <input id="filter" class="form-control w-auto" type="text" placeholder="{% trans 'Search' %}" aria-label="{% trans 'Search' %}">
 
     {% include 'create_comp_block.html' %}
 {% endblock page_heading_extra %}
 {% block content %}
+    {% include "fleet_context.html" %}
 
+{% if active_cluster %}
+<div class="d-flex flex-wrap gap-2 align-items-center mb-3 small">
+    <strong>{% trans "Online hosts" %}</strong> {{ totals.connected }} / {{ totals.hosts }}
+    <strong class="ms-2">N+1</strong> {% include "computes/reserve.html" with total=totals %}
+    <a class="ms-auto" href="{% url 'balance' %}?{{ physical_query }}">{% trans "Cluster Resources" %} →</a>
+</div>
+{% endif %}
 {% include "cluster_checks.html" %}
 <div id="job-panel" aria-live="polite"></div>
 {% include "computes/attention.html" %}
@@ -68,7 +75,7 @@
                 <tr>
                     <th scope="col">{% trans "Host" %}</th>
                     <th scope="col" class="d-none d-md-table-cell" data-sort-method="number">{% trans "VMs" %}</th>
-                    <th scope="col" class="d-none d-md-table-cell" data-sort-method="number">{% trans "vCPUs" %}</th>
+                    <th scope="col" class="d-none d-md-table-cell" data-sort-method="none">{% trans "CPU" %}</th>
                     <th scope="col" data-sort-method="number">{% trans "Memory" %}</th>
                     <th scope="col" data-sort-method="none"><span class="visually-hidden">{% trans "Actions" %}</span></th>
                 </tr>
@@ -102,10 +109,7 @@
                         <a class="fs-4 lh-sm text-decoration-none" href="{% url 'instances' compute.id %}">{{ given.vm_count }}</a>
                         <div class="small text-body-secondary">{% blocktrans with running=given.vms.running %}{{ running }} running{% endblocktrans %}</div>
                     </td>
-                    <td class="py-3 d-none d-md-table-cell" data-sort="{{ given.ratio|stringformat:".2f" }}">
-                        <div class="fw-semibold">{{ given.ratio|floatformat:1 }}:1</div>
-                        <div class="small">{% trans "vCPUs" %} <strong>{{ given.vcpus.all }}</strong> · {% trans "Logical CPUs" %} <strong>{{ given.cpus }}</strong></div>
-                        <div class="small text-body-secondary">{% trans "vCPUs of running VMs" %} {{ given.vcpus.running }}</div>
+                    <td class="py-3 d-none d-md-table-cell">
                         {% if given.cpus and given.vcpus.running > given.cpus %}
                         <span class="badge text-bg-warning">{% trans "CPU overcommit" %} · {% widthratio given.vcpus.running given.cpus 100 %}%</span>
                         {% elif given.cpus and given.vcpus.all > given.cpus %}
@@ -114,11 +118,10 @@
                         <div class="small mt-1" data-meter="{% url 'compute_graph' compute.pk %}">
                           {% trans "CPU in use" %} <strong>—</strong>
                           <div class="progress mt-1" style="height:.5rem"><div class="progress-bar"></div></div>
-                          <div class="text-body-secondary mt-1">{% trans "Sockets" %} <span>—</span> · {% trans "Physical cores" %} <span>—</span></div>
                         </div>
                     </td>
                     <td class="py-3" data-sort="{{ given.memory_percent }}">
-                        {% include "computes/capacity_memory.html" %}
+                        {% include "computes/capacity_memory.html" with compact=True %}
                     </td>
                     {% else %}
                     {# on a phone the VM and vCPU columns are hidden: the totals above have them #}

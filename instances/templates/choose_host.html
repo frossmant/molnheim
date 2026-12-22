@@ -3,6 +3,10 @@
 {% block title %}{% trans "New instance" %}{% endblock %}
 {% block page_heading %}{% trans "New instance" %}{% endblock %}
 {% block content %}
+<nav class="d-flex flex-wrap gap-2 mb-3">
+{% for c in clusters %}<a class="btn btn-sm {% if c == cluster %}btn-primary{% else %}btn-outline-secondary{% endif %}" href="?new=1&amp;site={{ c.datacenter|urlencode }}&amp;customer={{ c.customer|urlencode }}&amp;cluster={{ c.name|urlencode }}">{{ c }}</a>{% endfor %}
+{% if cluster %}<a class="btn btn-sm btn-link" href="{% url 'placement' %}?manage={{ cluster.pk }}">{{ cluster.get_placement_rule_display }} · {% trans "Settings" %}</a>{% endif %}
+</nav>
 <form id="AddInstance">
 {% include "create_steps.html" with step=1 %}
                 <div class="text-body-secondary mb-3">{% trans "Choose the host the VM runs on." %}</div>
@@ -15,9 +19,9 @@
                         <div class="small text-body-secondary">{% trans "No new VM comes to a host in maintenance." %}</div>
                     </div>
                     {% else %}
-                    <label class="list-group-item list-group-item-action py-3"><input type="radio" class="form-check-input float-start me-3" name="host" required value="{% url 'instances:create_instance_select_type' compute.id %}">
+                    <label class="list-group-item list-group-item-action py-3"><input type="radio" class="form-check-input float-start me-3" name="host" {% if preferred == compute.pk %}checked{% endif %} required value="{% url 'instances:create_instance_select_type' compute.id %}">
                         <div class="row g-2 align-items-center">
-                            <div class="col-12 col-md-3 fw-semibold">{{ compute.name }}</div>
+                            <div class="col-12 col-md-3 fw-semibold">{{ compute.name }}{% if preferred == compute.pk %} <span class="badge text-bg-success">{% trans "Recommended" %}</span>{% endif %}</div>
                             <div class="col-6 col-md-4">
                                 <div class="small text-body-secondary">{% trans "Logical CPUs" %} · {{ compute.cpu_count }}</div>
                                 <div class="cpu-usage d-flex align-items-center gap-2" data-url="{% url 'compute_graph' compute.id %}">
@@ -53,7 +57,7 @@
                     {% endfor %}
 </div>
 <div class="mt-3"><a class="btn btn-outline-secondary" href="{% url 'instances:index' %}">{% trans "Cancel" %}</a>
-<button class="btn btn-primary" disabled>{% trans "Next" %} {% bs_icon 'chevron-right' %}</button></div>
+<button class="btn btn-primary" {% if not preferred %}disabled{% endif %}>{% trans "Next" %} {% bs_icon 'chevron-right' %}</button></div>
 </form>
 {% endblock %}
 {% block script %}<script src="{% static 'js/new_vm_dialog.js' %}"></script>{% endblock %}

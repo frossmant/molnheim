@@ -9,7 +9,7 @@ from ipaddress import ip_address
 from django.core.exceptions import ValidationError
 from django.core.validators import MaxLengthValidator, RegexValidator
 from django.db import IntegrityError, transaction
-from django.db.models import BooleanField, CharField, DateTimeField, IntegerField, ManyToManyField, Model, Q, UniqueConstraint
+from django.db.models import BooleanField, CharField, CheckConstraint, DateTimeField, IntegerField, JSONField, ManyToManyField, Model, Q, UniqueConstraint
 from django.utils.functional import cached_property
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import gettext_noop
@@ -76,6 +76,10 @@ class Organization(Model):
 
 class Cluster(Model):
     """Named placement. Existing host and job records use the full placement tuple."""
+    POLICIES = (("balanced", _("Balanced")), ("memory", _("Most free memory")),
+                ("cpu", _("Most free CPUs")), ("manual", _("Manual")))
+    placement_rule = CharField(max_length=12, choices=POLICIES, default="balanced", editable=False)
+    vm_groups = JSONField(default=list, editable=False)
     datacenter = CharField(max_length=80)
     customer = CharField(max_length=80, blank=True, default="")
     name = CharField(max_length=80)
@@ -157,7 +161,10 @@ class Compute(Model):
     tags = ManyToManyField(Tag, blank=True, related_name="computes", verbose_name=_("tags"))
 
     class Meta:
-        constraints = [UniqueConstraint(fields=["host_uuid"], condition=~Q(host_uuid=""), name="one_compute_per_host")]
+        constraints = [
+            UniqueConstraint(fields=["host_uuid"], condition=~Q(host_uuid=""), name="one_compute_per_host"),
+            CheckConstraint(condition=~Q(cluster=""), name="compute_has_cluster"),
+        ]
 
     @property
     def read_only(self):
@@ -345,7 +352,32 @@ class Compute(Model):
         """Its connection as saved is not used again (connection_manager)."""
         connection_manager.retire_connection(self.hostname, self.login, self.password, self.type)
 
+    def validate_constraints(self, exclude=None):
+        # A blank cluster is allocated atomically on save, after form validation.
+        if not self.cluster:
+            exclude = set(exclude or ()) | {"cluster"}
+        super().validate_constraints(exclude=exclude)
+
+    def own_cluster(self):
+        site = self.site_name if self.pk else self.datacenter or "Default"
+        base = self.name.strip()[:80] or "Host"
+        name = base
+        number = 1
+        while not Cluster.objects.get_or_create(datacenter=site, customer=self.customer, name=name)[1]:
+            number += 1
+            suffix = f" ({number})"
+            name = base[:80 - len(suffix)] + suffix
+        self.cluster = name
+
+    @transaction.atomic
     def save(self, *args, **kwargs):
+        if not self.cluster.strip():
+            self.own_cluster()
+            if kwargs.get("update_fields"):
+                kwargs["update_fields"] = set(kwargs["update_fields"]) | {"cluster"}
+        elif not self.pk or not kwargs.get("update_fields") or "cluster" in kwargs["update_fields"]:
+            Cluster.objects.get_or_create(datacenter=self.site_name if self.pk else self.datacenter or "Default",
+                                          customer=self.customer, name=self.cluster)
         before = Compute.objects.filter(pk=self.pk).first() if self.pk else None
         changed = before and any(getattr(before, field) != getattr(self, field) for field in ENDPOINT)
         if changed:

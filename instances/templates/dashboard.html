@@ -42,13 +42,15 @@
     {% if hosts %}
     <form class="host-filters" id="host-filters">
       <select class="form-select form-select-sm w-auto" name="hours" aria-label="History">
-        {% if user.is_superuser %}<option value="live" {% if live %}selected{% endif %}>{% trans "Live" %}</option>{% endif %}
-        <option value="1" {% if not live and hours == 1 %}selected{% endif %}>{% trans "1 hour" %}</option>
-        <option value="24" {% if not live and hours == 24 %}selected{% endif %}>{% trans "24 hours" %}</option>
+        <option value="live" {% if half_hour %}selected{% endif %}>{% trans "30 minutes" %}</option>
+        <option value="1" {% if hours == 1 %}selected{% endif %}>{% trans "1 hour" %}</option>
+        <option value="24" {% if hours == 24 %}selected{% endif %}>{% trans "24 hours" %}</option>
         <option value="168" {% if hours == 168 %}selected{% endif %}>{% trans "7 days" %}</option>
+        <option value="720" {% if hours == 720 %}selected{% endif %}>{% trans "1 month" %}</option>
+        <option value="8760" {% if hours == 8760 %}selected{% endif %}>{% trans "1 year" %}</option>
       </select>
       {% if user.is_superuser %}
-      <select class="form-select form-select-sm w-auto" name="refresh" aria-label="{% trans "Refresh" %}" {% if not live %}hidden{% endif %}>
+      <select class="form-select form-select-sm w-auto" name="refresh" aria-label="{% trans "Refresh" %}">
         {% for seconds in intervals %}<option value="{{ seconds }}" {% if seconds == refresh %}selected{% endif %}>{{ seconds }} s</option>{% endfor %}
       </select>{% endif %}
       <noscript><button class="btn btn-sm btn-primary">{% trans "Apply" %}</button></noscript>
@@ -57,7 +59,7 @@
   </div>
   <div class="card-body">
     <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
-      {% if hosts %}<a data-all-hosts class="btn btn-sm btn-outline-secondary" href="?hours={% if live %}live{% else %}{{ hours }}{% endif %}">{% trans "All hosts" %}</a>{% endif %}
+      {% if hosts %}<a data-all-hosts class="btn btn-sm btn-outline-secondary" href="?hours={% if half_hour %}live{% else %}{{ hours|stringformat:"d" }}{% endif %}&amp;refresh={{ refresh }}">{% trans "All hosts" %}</a>{% endif %}
       {% for h in hosts %}
       <label class="host-choice" style="--hue:{{ h.hue }}">
         <input type="checkbox" name="host" form="host-filters" value="{{ h.pk }}" {% if h.chosen %}checked{% endif %}>
@@ -68,15 +70,17 @@
     </div>
     {% if hosts and not chosen %}<p class="text-body-secondary">{% trans "Select a host to show its graphs." %}</p>{% endif %}
     {% if chosen %}
-    <div class="host-charts" data-hours="{{ hours }}" data-start="{{ chart_start|stringformat:'.0f' }}" {% if live %}data-live{% endif %}>
+    <div class="host-charts" data-hours="{{ hours|stringformat:'g' }}" data-start="{{ chart_start|stringformat:'.0f' }}" {% if user.is_superuser %}data-live{% endif %}>
       {% for metric,series in charts %}
       <section class="border rounded-3 p-3" data-metric="{{ metric }}">
+        <button type="button" class="btn btn-sm btn-outline-secondary float-end" data-scale aria-pressed="false">{% trans "Auto scale" %}</button>
         <h3 class="h6">{% if metric == "memory" %}{% trans "Memory" %}{% elif metric == "storage" %}{% trans "Storage" %}{% else %}{{ metric|upper }}{% endif %}</h3>
         <div class="chart-area"><canvas role="img" aria-label="{{ metric }}"></canvas></div>
         <div class="chart-legend">
         {% for h,segments,value in series %}
-        <div data-segments="{{ segments|join:';' }}" data-id="{{ h.pk }}" {% if live %}data-url="{% url 'compute_graph' h.pk %}"{% endif %} class="host-key small" style="--hue:{{ h.hue }}"><a href="?host={{ h.pk }}&amp;hours={% if live %}live{% else %}{{ hours }}{% endif %}">{{ h.name }}</a>
+        <div data-segments="{{ segments|join:';' }}" data-id="{{ h.pk }}" {% if user.is_superuser %}data-url="{% url 'compute_graph' h.pk %}"{% endif %} class="host-key small" style="--hue:{{ h.hue }}"><a href="?host={{ h.pk }}&amp;hours={% if half_hour %}live{% else %}{{ hours|stringformat:"d" }}{% endif %}&amp;refresh={{ refresh }}">{{ h.name }}</a>
           <strong>{% if value != None %}{{ value }}{% if metric == "temperature" %}°C{% else %}%{% endif %}{% else %}—{% endif %}</strong>
+          <small class="text-body-secondary" data-range title="{% trans 'Minimum and maximum displayed readings' %}"></small>
         </div>
         {% endfor %}
         </div>

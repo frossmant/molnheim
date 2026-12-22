@@ -51,6 +51,15 @@
                 </div>
                 {% endif %}
                 {% if request.user.is_superuser %}
+                <div class="dropup">
+                    <button type="button" class="btn btn-sm btn-outline-primary dropdown-toggle" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">{% trans "VM group" %}</button>
+                    <div class="dropdown-menu p-3" style="width:min(20rem,90vw)">
+                        <label for="bulk-group">{% trans "VM group" %}</label>
+                        <input id="bulk-group" type="text" name="vm_group" class="form-control form-control-sm mb-2" maxlength="80">
+                        <button class="btn btn-sm btn-primary" type="submit" name="action" value="group_set" formaction="{% url 'instances:bulk_group' %}">{% trans "Apply" %}</button>
+                        <button class="btn btn-sm btn-outline-secondary" type="submit" name="action" value="group_clear" formaction="{% url 'instances:bulk_group' %}">{% trans "Remove from group" %}</button>
+                    </div>
+                </div>
                 {# tags are a superuser's, as on the VM's Settings tab #}
                 <div class="dropup">
                     <button type="button" class="btn btn-sm btn-outline-primary dropdown-toggle" data-bs-toggle="dropdown" data-bs-auto-close="outside"

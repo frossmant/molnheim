@@ -11,7 +11,7 @@
 <div class="alert alert-warning mb-0" data-refused>{% blocktrans %}The disks could not be checked: {{ error }}{% endblocktrans %}</div>
 {% elif not disks and not pending %}
 {% if not missing_volumes %}
-<p class="small text-body-secondary mb-0">{% trans "The VM has no disk files: its disks stay where they are." %}</p>
+<p class="small text-body-secondary mb-0">{% trans "No disks will be copied. Verify that the destination host can access the existing storage." %}</p>
 {% endif %}
 {% else %}
 {% for disk in disks %}

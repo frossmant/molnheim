@@ -9,6 +9,7 @@
       <img class="molnheim-nav-logo" src="{% static 'brand/logo-dark.svg' %}" width="145" height="26" alt="Molnheim">
     </a>
     <button type="button" id="nav-layout" class="btn btn-sm text-white" aria-label="{% trans 'Sidebar' %}" title="{% trans 'Sidebar' %}" aria-pressed="true" hidden><i class="bi bi-layout-sidebar-inset" aria-hidden="true"></i></button>
+    <button id="nav-icons" type="button" class="btn btn-sm text-white" aria-label="{% trans 'Icons only' %}" title="{% trans 'Icons only' %}" aria-pressed="false" hidden><i class="bi bi-chevron-bar-left"></i></button>
     <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar" aria-expanded="false" aria-label="{% trans 'Menu' %}">
       <span class="navbar-toggler-icon"></span>
     </button>
@@ -21,18 +22,18 @@
         {% if request.user.is_superuser %}
         {% class_active request '^/(instances/(?!flavor)|computes(?!/balance/)|inventory/hosts/)' as here %}
         <li class="nav-item">
-          <a class="nav-link {{ here }}" href="{% url 'computes' %}"{% if here %} aria-current="page"{% endif %}>{% bs_icon 'pc-display' %} {% trans "Infrastructure" %}</a>
+          <a class="nav-link {{ here }}" href="{% url 'computes' %}"{% if here %} aria-current="page"{% endif %}>{% bs_icon 'pc-display' %} <span>{% trans "Infrastructure" %}</span></a>
         </li>
         {% else %}
         {% class_active request '^/instances/(?!flavor)' as here %}
         <li class="nav-item">
-          <a class="nav-link {{ here }}" href="{% url 'instances:index' %}"{% if here %} aria-current="page"{% endif %}>{% bs_icon 'pc-display-horizontal' %} {% trans "Instances" %}</a>
+          <a class="nav-link {{ here }}" href="{% url 'instances:index' %}"{% if here %} aria-current="page"{% endif %}>{% bs_icon 'pc-display-horizontal' %} <span>{% trans "Instances" %}</span></a>
         </li>
         {% endif %}
         {% if request.user.is_superuser %}
         {% class_active request '^/instances/flavor' as here %}
         <li class="nav-item">
-          <a class="nav-link {{ here }}" href="{% url 'instances:flavors' %}?tab=templates"{% if here %} aria-current="page"{% endif %}>{% bs_icon 'layers' %} {% trans "Templates" %}</a>
+          <a class="nav-link {{ here }}" href="{% url 'instances:flavors' %}?tab=templates"{% if here %} aria-current="page"{% endif %}>{% bs_icon 'layers' %} <span>{% trans "Templates" %}</span></a>
         </li>
         {% view_active request 'storage_pools' as here %}
         <li class="nav-item">
@@ -40,17 +41,16 @@
         </li>
         {% class_active request '^/backups' as here %}
         <li class="nav-item">
-          <a class="nav-link {{ here }}" href="{% url 'vmbackups:index' %}"{% if here %} aria-current="page"{% endif %}>{% bs_icon 'archive' %} {% trans "Backups" %}</a>
+          <a class="nav-link {{ here }}" href="{% url 'vmbackups:index' %}"{% if here %} aria-current="page"{% endif %}>{% bs_icon 'archive' %} <span>{% trans "Backups" %}</span></a>
         </li>
         {% endif %}
-      </ul>
-      <ul class="navbar-nav ms-auto">
         {% class_active request '^/jobs' as here %}
-        {% active_job_count request.user as active_jobs %}
+        {% nav_job_counts request.user as counts %}
         <li class="nav-item">
           <a class="nav-link {{ here }}" href="{% url 'operations:jobs' %}" title="{% trans 'Jobs' %}"{% if here %} aria-current="page"{% endif %}>
             {% bs_icon 'list-task' %} <span class="nav-label">{% trans "Jobs" %}</span>
-            {% if active_jobs %}<span class="badge rounded-pill text-bg-light"><span aria-hidden="true">{{ active_jobs }}</span><span class="visually-hidden">{% blocktrans count n=active_jobs %}{{ n }} job not finished{% plural %}{{ n }} jobs not finished{% endblocktrans %}</span></span>{% endif %}
+            <span class="badge rounded-pill nav-count" data-count="running" title="{% trans 'Active jobs' %}" {% if not counts.running %}hidden{% endif %}><span aria-hidden="true">{{ counts.running }}</span><span class="visually-hidden">{% trans "Active jobs" %} {{ counts.running }}</span></span>
+            <span class="badge rounded-pill nav-count" data-count="failed" title="{% trans 'Failed jobs' %}" {% if not counts.failed %}hidden{% endif %}><span aria-hidden="true">{{ counts.failed }}</span><span class="visually-hidden">{% trans "Failed jobs" %} {{ counts.failed }}</span></span>
           </a>
         </li>
         {% if request.user.is_superuser %}
@@ -58,27 +58,46 @@
           <a title="{% trans 'System health' %}" class="nav-link metric-link {% view_active request 'admin:health' %}" href="{% url 'admin:health' %}"{% if request.resolver_match.url_name == "health" %} aria-current="page"{% endif %}><i class="bi bi-activity" aria-hidden="true"></i> <span>{% trans "System health" %}</span></a>
         </li>
         <li class="nav-item">
-          <a title="{% trans 'Performance tuning' %}" class="nav-link metric-link {% view_active request 'tuning' %}{% view_active request 'balance' %}" href="{% url 'tuning' %}"{% if request.resolver_match.url_name == "tuning" or request.resolver_match.url_name == "balance" %} aria-current="page"{% endif %}><i class="bi bi-speedometer" aria-hidden="true"></i> <span>{% trans "Performance tuning" %}</span></a>
+          <a title="{% trans 'Performance' %}" class="nav-link metric-link {% view_active request 'tuning' %}{% view_active request 'balance' %}" href="{% url 'tuning' %}"{% if request.resolver_match.url_name == "tuning" or request.resolver_match.url_name == "balance" %} aria-current="page"{% endif %}><i class="bi bi-speedometer" aria-hidden="true"></i> <span>{% trans "Performance" %}</span></a>
         </li>
+        {% endif %}
+      </ul>
+      <ul class="navbar-nav ms-auto nav-tools">
+        <li class="nav-item">
+          <button type="button" class="nav-link" id="command-open" title="{% trans 'Search' %}" aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k"><i class="bi bi-search"></i><span>{% trans "Search" %} <kbd>Ctrl K</kbd></span></button>
+        </li>
+        {% if not branches %}
+        <li class="nav-item">
+          <button type="button" class="nav-link" title="{% trans 'Inventory' %}" aria-controls="work-tree" aria-haspopup="dialog"><i class="bi bi-diagram-3"></i><span>{% trans "Inventory" %}</span></button>
+        </li>
+        {% endif %}
+        <li class="nav-item">
+          <button type="button" class="nav-link" aria-label="{% trans 'Alarms' %}" title="{% trans 'Alarms' %}" aria-controls="work-jobs" aria-haspopup="dialog"><i class="bi bi-bell"></i><span>{% trans "Alarms" %}</span>
+            <span class="badge rounded-pill nav-count" data-count="alarms" title="{% trans 'Alarms' %}" hidden><span aria-hidden="true"></span><span class="visually-hidden"></span></span>
+          </button>
+        </li>
+        {% if request.user.is_superuser %}
         {% administration_section request as section %}
         <li class="nav-item">
-          <a class="nav-link{% if section %} active{% endif %}" id="administration" href="{% url 'appsettings' %}" title="{% trans 'Administration' %}"{% if section %} aria-current="page"{% endif %}>
+          <a class="nav-link{% if section %} active{% endif %}" id="administration" aria-label="{% trans 'Administration' %}" href="{% url 'appsettings' %}" title="{% trans 'Administration' %}"{% if section %} aria-current="page"{% endif %}>
             {% bs_icon 'wrench-adjustable' %} <span class="nav-label">{% trans "Administration" %}</span>
           </a>
         </li>
         {% endif %}
+        <li class="nav-item">
+          <a class="nav-link {% view_active request 'api_docs' %}" href="{% url 'api_docs' %}" title="API" aria-label="API"><i class="bi bi-code-slash"></i> <span>API</span></a>
+        </li>
         {% class_active request '^/accounts' as here %}
         <li class="nav-item dropdown">
-          <a class="nav-link dropdown-toggle {{ here }}" href="#" id="navbarUserDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+          <a class="nav-link dropdown-toggle {{ here }}" href="#" id="navbarUserDropdown" title="{% trans 'Profile' %}" aria-label="{% trans 'Profile' %}" role="button" data-bs-toggle="dropdown" aria-expanded="false">
             {% bs_icon 'person-square' %} <span class="nav-username">{{ request.user.username }}</span>
           </a>
           <div class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarUserDropdown">
-            <a class="dropdown-item {% view_active request 'accounts:profile' %}" href="{% url 'accounts:profile' %}">{% bs_icon 'person-vcard' %} <span class="profile-label">{% trans "Profile" %}</span><span class="profile-user text-break">{{ request.user.username }}</span></a>
-            <a class="dropdown-item {% view_active request 'api_docs' %}" href="{% url 'api_docs' %}"><i class="bi bi-code-slash"></i> {% trans "API documentation" %}</a>
+            <a title="{% trans 'Edit profile' %}" class="dropdown-item {% view_active request 'accounts:profile' %}" href="{% url 'accounts:profile' %}">{% bs_icon 'person-vcard' %} <span class="profile-label">{% trans "Edit profile" %}</span><span class="profile-user text-break">{{ request.user.username }}</span></a>
             <div class="dropdown-divider"></div>
             <form method="post" action="{% url 'accounts:logout' %}">
               {% csrf_token %}
-              <button type="submit" class="dropdown-item">{% bs_icon 'power' %} {% trans "Log out" %}</button>
+              <button type="submit" class="dropdown-item" title="{% trans 'Log out' %}">{% bs_icon 'power' %} <span>{% trans "Log out" %}</span></button>
             </form>
           </div>
         </li>

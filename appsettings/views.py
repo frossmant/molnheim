@@ -10,6 +10,7 @@ from django.contrib import messages
 from django.db import DatabaseError, transaction
 from django.http import HttpResponseRedirect
 from django.shortcuts import render
+from django.utils.text import slugify
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_noop
 from logs.audit import audit
@@ -182,8 +183,16 @@ def appsettings(request):
         groups.append((title, [settings_by_key.pop(key) for key in keys if key in settings_by_key]))
     if settings_by_key:
         groups.append((gettext_noop("Other"), sorted(settings_by_key.values(), key=lambda s: s.name)))
-    for _title, settings_list in groups:
-        for setting in settings_list:
-            setting.bounds = NUMBERS.get(setting.key)
-    return render(request, "appsettings.html",
-                  {"bootstrap_theme": bootstrap_theme, "themes_list": themes_list, "groups": groups})
+    sections = {"appearance": (gettext_noop("Appearance"), [])}
+    sections.update({slugify(title): (title, items) for title, items in groups if items})
+    selected = request.GET.get("section", "appearance")
+    if selected not in sections:
+        selected = "appearance"
+    title, items = sections[selected]
+    for setting in items:
+        setting.bounds = NUMBERS.get(setting.key)
+    return render(request, "appsettings.html", {
+        "bootstrap_theme": bootstrap_theme, "themes_list": themes_list,
+        "tabs": [(key, group[0]) for key, group in sections.items()],
+        "selected": selected, "title": title, "settings": items,
+    })

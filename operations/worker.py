@@ -406,13 +406,23 @@ def housekeeping():
         .exclude(state=Operation.UNCERTAIN).exclude(claims__isnull=False)
         .values_list("pk", flat=True)[:500]
     )
-    Operation.objects.filter(pk__in=old).delete()
-    Claim.objects.filter(operation__isnull=True, expires_at__lt=timezone.now()).delete()
-    # nothing else removes the Logs page's rows or the expired sessions
-    Logs.objects.filter(date__lt=timezone.now() - timedelta(days=utils.log_retention_days())).delete()
-    import_module(settings.SESSION_ENGINE).SessionStore.clear_expired()
     from accounts.models import DeviceGrant
-    DeviceGrant.objects.filter(expires__lte=timezone.now()).delete()
+    from django.contrib.sessions.models import Session
+
+    now = timezone.now()
+    groups = {
+        "Jobs": Operation.objects.filter(pk__in=old),
+        "Claims": Claim.objects.filter(operation__isnull=True, expires_at__lt=now),
+        "Logs": Logs.objects.filter(date__lt=now - timedelta(days=utils.log_retention_days())),
+        "Device grants": DeviceGrant.objects.filter(expires__lte=now),
+    }
+    expired = Session.objects.filter(expire_date__lt=now)
+    if old or any(q.exists() for q in groups.values()) or expired.exists():
+        with jobs.system_run("Remove expired records") as job:
+            removed = {name: q.delete()[0] for name, q in groups.items()}
+            removed["Sessions"] = expired.count()
+            import_module(settings.SESSION_ENGINE).SessionStore.clear_expired()
+            job.result = {"removed": removed}
     # each kind ends its idle jobs; HOUSEKEEPING_EVERY bounds how late an idle request job ends
     for op in Operation.objects.filter(state__in=ACTIVE, worker=Operation.REQUEST):
         try:
@@ -423,8 +433,22 @@ def housekeeping():
 
 def periodic():
     """The apps' periodic tasks, each guarded: one failing stops none of the others."""
+    def tracked(task):
+        label = {
+            "operations.alerts.send": "Deliver and expire alerts",
+            "instances.schedules.run_schedules": "Check VM power schedules",
+            "instances.monitoring.sample": "Collect host metrics and retain history",
+            "instances.jobs.watch_faults": "Check VM faults",
+            "vmbackups.schedule.run_schedules": "Check backup schedules and retention",
+        }.get(f"{task.__module__}.{task.__name__}", task.__name__)
+        with jobs.system_run(label) as op:
+            result = task()
+            if task is jobs.alerts.send and result:
+                jobs.finish(op, jobs.Outcome(Operation.FAILED, error=utils.say(
+                    gettext_noop("Alert delivery failed via %(channels)s."), channels=", ".join(sorted(result)))))
+
     for task in list(jobs.PERIODIC):
-        _guarded(task)
+        _guarded(lambda task=task: tracked(task))
 
 
 class Scheduler:

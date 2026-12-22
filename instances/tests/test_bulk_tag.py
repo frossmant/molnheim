@@ -33,6 +33,14 @@ class BulkTagTestCase(TestCase):
     def vm_tags(self):
         return [sorted(vm.tags.values_list("name", flat=True)) for vm in self.vms]
 
+    def test_bulk_group_and_clear(self):
+        url = reverse("instances:bulk_group")
+        ids = [v.pk for v in self.vms]
+        self.client.post(url, {"vm": ids, "action": "group_set", "vm_group": "Apps"})
+        self.assertEqual(Instance.objects.filter(vm_group="Apps").count(), 2)
+        self.client.post(url, {"vm": ids, "action": "group_clear"})
+        self.assertFalse(Instance.objects.exclude(vm_group="").exists())
+
     def test_added_and_removed_with_a_row_for_each_vm_changed(self):
         self.vms[0].tags.add(Tag.objects.create(name="web"))
         self.assertEqual(self.post("tag_add", " Web ", self.vms), ["Tag web added to 1 VM"])  # vm1 had it

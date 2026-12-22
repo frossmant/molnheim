@@ -404,6 +404,7 @@
     });
 
     // the tab a redirect points to; a template opens on its clone form
+    window.addEventListener("hashchange", () => restoreInstanceTab(document, location.hash, show_tab, load_osinfo));
     restoreInstanceTab(document, location.hash || summary.dataset.opensOn, show_tab, load_osinfo);
     // none open (a template has no Access tab): the first section the page has
     if (!document.querySelector("#navbtn .nav-link.active")) {

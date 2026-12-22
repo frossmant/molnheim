@@ -5,6 +5,14 @@
     if (!navbar) return;
     const layout = document.getElementById("nav-layout");
     const wide = window.matchMedia("(min-width: 1200px)");
+    const icons = document.getElementById("nav-icons");
+    let compact = false;
+    try { compact = localStorage.getItem("molnheim.icons") === "on"; } catch {}
+    for (const link of navbar.querySelectorAll(".nav-link, .dropdown-item")) {
+        const label = link.title || link.textContent.trim();
+        link.title = label;
+        if (!link.hasAttribute("aria-label") && !link.querySelector(".badge")) link.setAttribute("aria-label", label);
+    }
     let sidebar = true;
     try { sidebar = localStorage.getItem("molnheim.sidebar") !== "off"; } catch {}
     function fit() {
@@ -17,19 +25,29 @@
         if (wrapped()) navbar.classList.add("nav-tight");
     }
     function arrange() {
+        icons.hidden = !wide.matches || !sidebar;
+        document.body.classList.toggle("icons-only", !icons.hidden && compact);
+        icons.setAttribute("aria-pressed", String(compact));
+        icons.firstElementChild.className = compact ? "bi bi-chevron-bar-right" : "bi bi-chevron-bar-left";
         layout.hidden = !wide.matches;
         layout.setAttribute("aria-pressed", String(sidebar));
         document.body.classList.toggle("with-sidebar", wide.matches && sidebar);
         fit();
         measure();
     }
-    if (layout) {
+    if (layout && icons) {
+        icons.onclick = () => {
+            compact = !compact;
+            try { localStorage.setItem("molnheim.icons", compact ? "on" : "off"); } catch {}
+            arrange();
+        };
         layout.addEventListener("click", () => {
             sidebar = !sidebar;
             try { localStorage.setItem("molnheim.sidebar", sidebar ? "on" : "off"); } catch {}
             arrange();
         });
         wide.addEventListener("change", arrange);
+        document.addEventListener("nav-counts", fit);
         window.addEventListener("resize", fit);
         document.fonts?.ready.then(fit);
         document.getElementById("molnheim_css")?.addEventListener("load", fit);

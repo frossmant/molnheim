@@ -515,6 +515,7 @@ class PermissionSet(models.Model):
 
 
 class HostSample(models.Model):
+    archived = models.BooleanField(default=False)
     compute = models.ForeignKey(Compute, on_delete=models.CASCADE)
     at = models.DateTimeField(auto_now_add=True, db_index=True)
     online = models.BooleanField()
@@ -526,7 +527,10 @@ class HostSample(models.Model):
     temperature = models.FloatField(null=True)
 
     class Meta:
-        indexes = [models.Index(fields=["compute", "-at"], name="host_sample_recent")]
+        indexes = [
+            models.Index(fields=["compute", "-at"], name="host_sample_recent"),
+            models.Index(fields=["archived", "at"], name="host_sample_retention"),
+        ]
 
 
 class MonitorEvent(models.Model):

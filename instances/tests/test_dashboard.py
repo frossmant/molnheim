@@ -38,7 +38,33 @@ class DashboardTests(TestCase):
         self.assertEqual([cell.text_content() for cell in cells[1:]], ["host-a / guest-a", "Storage unavailable"])
         self.assertIn("text-danger-emphasis", cells[2].get("class"))
 
-    def test_live_and_history_are_exclusive(self):
+    def test_refresh_across_ranges(self):
+        for key, hours in [("live", 0.5), ("1", 1), ("24", 24), ("168", 168), ("720", 720), ("8760", 8760)]:
+            with self.subTest(key=key):
+                response = self.client.get("/", {"hours": key, "refresh": "10"})
+                self.assertEqual(response.context["hours"], hours)
+                page = html.fromstring(response.content)
+                self.assertEqual(page.xpath("//select[@name='hours']/option[@selected]/@value"), [key])
+                self.assertEqual(page.xpath("//select[@name='refresh' and not(@hidden)]/option[@selected]/@value"), ["10"])
+                self.assertEqual(page.xpath("//div[@data-live]/@data-hours"), [str(hours)])
+                self.assertTrue(page.xpath("//div[@data-url and @data-segments]"))
+
+    def test_retention_and_history(self):
+        from instances.monitoring import retain_history
+
+        now = timezone.now().replace(minute=50, second=0, microsecond=0)
+        for days, minutes in [(366, 0), (40, 20), (40, 10), (9, 0), (2, 15), (2, 10)]:
+            row = HostSample.objects.create(compute=self.host, online=True, cpu=minutes)
+            HostSample.objects.filter(pk=row.pk).update(at=now - timedelta(days=days, minutes=minutes))
+        retain_history(now)
+        retain_history(now)
+        self.assertEqual(HostSample.objects.filter(archived=False).count(), 2)
+        self.assertEqual(list(HostSample.objects.filter(archived=True).order_by("at").values_list("cpu", flat=True)), [10, 0])
+        for hours, count in [(168, 2), (720, 3), (8760, 4)]:
+            response = self.client.get("/", {"hours": hours})
+            self.assertEqual(len(response.context["chosen"][0].history), count)
+
+    def test_default_range_and_refresh(self):
         page = html.fromstring(self.client.get("/", {"refresh": 30}).content)
         self.assertEqual(page.xpath("//select[@name='hours']/option[@selected]/@value"), ["live"])
         self.assertEqual(page.xpath("//select[@name='refresh']/option[@selected]/@value"), ["30"])
@@ -106,11 +132,12 @@ class DashboardTests(TestCase):
         PowerSchedule.objects.update(due=timezone.now() - timedelta(seconds=5))
         run_schedules()
         run_schedules()
-        self.assertEqual(Operation.objects.get().kind, "instance.reboot")
+        self.assertEqual(Operation.objects.get(kind="panel.change").result["action"], "schedule reboot")
+        self.assertEqual(Operation.objects.filter(kind="instance.reboot").count(), 1)
         self.assertGreater(PowerSchedule.objects.get().due, timezone.now())
         PowerSchedule.objects.update(due=timezone.now() - timedelta(hours=1))
         run_schedules()
-        self.assertEqual(Operation.objects.count(), 1)
+        self.assertEqual(Operation.objects.count(), 2)
         self.assertIn("missed", MonitorEvent.objects.get().detail)
 
     def test_revoked_owner(self):

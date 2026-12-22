@@ -45,7 +45,7 @@ socket.on('pty_output', (data) => {
 socket.on('connect', () => {
     showStatus(status.dataset.connected, 'success');
     resize();
-    term.focus();
+    if (window.self === window.top) term.focus();
     // a serial console shows nothing until the VM writes
     setTimeout(() => {
         if (!output && socket.connected) {

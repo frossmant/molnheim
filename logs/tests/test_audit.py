@@ -77,6 +77,30 @@ class AuditTests(TestCase):
     def row(self):
         return Logs.objects.get()
 
+    def test_rollback_records_the_attempt_without_replaying_it(self):
+        from logs.audit import recover_rollbacks
+        from operations.models import Operation
+
+        with self.assertRaises(ValueError):
+            with transaction.atomic():
+                with audit(self.request, self.compute, "Compute c", "change settings"):
+                    self.assertEqual(Operation.objects.get().state, Operation.RUNNING)
+                raise ValueError()
+        recover_rollbacks(self.request)
+        self.assertEqual(Operation.objects.get().state, Operation.FAILED)
+        self.assertFalse(self.row().success)
+
+    def test_failure_is_redacted_in_jobs(self):
+        from operations.models import Operation
+
+        with self.assertRaises(OperationError):
+            with audit(self.request, self.compute, "Compute c", "set password"):
+                raise OperationError("password=private-value")
+        op = Operation.objects.get()
+        self.assertEqual(op.state, Operation.FAILED)
+        self.assertNotIn("private-value", str(op.error))
+        self.assertTrue(op.finished_at >= op.started_at)
+
     def test_a_block_that_ends_writes_done(self):
         with audit(self.request, self.compute, "Compute c (192.0.2.5)", "delete"):
             pass

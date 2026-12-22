@@ -41,6 +41,34 @@ def _chosen_vms(request):
 
 @require_POST
 @superuser_only
+@transaction.atomic
+def bulk_group(request):
+    ids = _chosen_vms(request)
+    name = request.POST.get("vm_group", "").strip()
+    if request.POST.get("action") == "group_clear":
+        name = ""
+    elif request.POST.get("action") != "group_set" or not name or len(name) > 80 or not name.isprintable():
+        messages.error(request, _("Choose a VM group"))
+        return _back_to_list(request)
+    if not 0 < len(ids) <= BULK_MAX:
+        messages.error(request, _("Choose at most %(count)s VMs at once") % {"count": BULK_MAX})
+        return _back_to_list(request)
+    lock_ownership()
+    vms = list(Instance.objects.select_for_update().filter(pk__in=ids, is_template=False).order_by("pk"))
+    if len(vms) != len(ids) or (name and len({(v.compute.site_name, v.compute.customer, v.compute.cluster) for v in vms}) != 1):
+        messages.error(request, _("Select VMs in one cluster."))
+        return _back_to_list(request)
+    for vm in vms:
+        if vm.vm_group != name:
+            with audit_vm(request, vm, f"group {name}" if name else "clear group"):
+                vm.vm_group = name
+                vm.save(update_fields=["vm_group"])
+    messages.success(request, _("VM group updated"))
+    return _back_to_list(request)
+
+
+@require_POST
+@superuser_only
 def bulk_tag(request):
     """Adds a tag to, or removes it from, the VMs chosen on the VM list, as each VM's Settings tab
     does: a log row for each VM changed, not while the VM's tags are kept or given back (forget)

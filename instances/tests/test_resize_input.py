@@ -71,6 +71,10 @@ class ResizeInputTests(TestCase):
         messages, proxy = self.post("instances:resizevm_cpu", {"vcpu": "4", "cur_vcpu": "2"})
         proxy.resize_cpu.assert_called_once_with("2", "4")
         self.assertEqual(messages, ["vCPUs set to 2 (maximum 4)"])
+        from operations.models import Operation
+        op = Operation.objects.get()
+        self.assertEqual((op.user, op.resource, op.state), (self.user, "instance:" + self.vm.uuid, Operation.SUCCEEDED))
+        self.assertContains(self.client.get(reverse("operations:job", args=[op.pk])), "set vCPUs to 2 (maximum 4)")
 
     def test_a_disk_replaced_meanwhile_is_not_grown(self):
         # the form showed another disk at vda: an administrator replaced it

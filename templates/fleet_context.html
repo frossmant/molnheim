@@ -1,4 +1,8 @@
 {% load i18n %}
 {% if active_cluster %}
-<a class="btn btn-outline-secondary" href="{% url 'balance' %}?{{ physical_query }}">{% trans "Balance" %}</a>
+<nav class="object-tabs" aria-label="{% trans 'Cluster' %}">
+  <a href="{% url 'computes' %}?{{ physical_query }}" {% if request.resolver_match.url_name == "computes" %}aria-current="page"{% endif %}><i class="bi bi-hdd-rack"></i> {% trans "Hosts" %}</a>
+  <a href="{% url 'instances:index' %}?{{ physical_query }}" {% if request.resolver_match.url_name != "computes" %}aria-current="page"{% endif %}><i class="bi bi-display"></i> {% trans "VMs" %}</a>
+  <a href="{% url 'balance' %}?{{ physical_query }}"><i class="bi bi-speedometer"></i> {% trans "Balance" %}</a>
+</nav>
 {% endif %}

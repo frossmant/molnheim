@@ -16,6 +16,7 @@ urlpatterns = [
     path("flavor/<int:pk>/delete/", views.flavor_delete, name="flavor_delete"),
     path("<int:pk>/", views.instance, name="instance"),
     path("bulk_power/", views.bulk_power, name="bulk_power"),
+    path("bulk_group/", views.bulk_group, name="bulk_group"),
     path("bulk_tag/", views.bulk_tag, name="bulk_tag"),
     path("bulk_snapshot/", views.bulk_snapshot, name="bulk_snapshot"),
     path("<int:pk>/poweron/", views.poweron, name="poweron"),

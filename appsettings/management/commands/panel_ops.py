@@ -19,7 +19,8 @@ class Command(BaseCommand):
         if name and action not in ("hosts-test", "hosts-hardware"):
             raise CommandError("Unexpected argument")
         if action == "maintenance":
-            with connection.cursor() as cursor:
+            from operations.jobs import system_run
+            with system_run("Database maintenance"), connection.cursor() as cursor:
                 if connection.vendor == "sqlite":
                     cursor.execute("PRAGMA optimize=0x10002")
                 elif connection.vendor == "postgresql":

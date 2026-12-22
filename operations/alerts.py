@@ -98,6 +98,7 @@ def send():
                 Alert.objects.filter(pk=notice.pk).update(sent_at=timezone.now())
             if not done and notice.tries + 1 >= TRIES:
                 logger.error("alert %s given up: %s", notice.pk, "; ".join(errors))
+    return down
 
 
 def _try(channel, down, notice, deliver):

@@ -381,7 +381,11 @@ class RequestJobTestCase(TransactionTestCase):
         Session.objects.create(session_key="expired-session", session_data="", expire_date=timezone.now() - timedelta(1))
         Session.objects.create(session_key="current-session", session_data="", expire_date=timezone.now() + timedelta(1))
         housekeeping()
-        self.assertEqual(list(Logs.objects.values_list("message", flat=True)), ["kept"])
+        self.assertFalse(Logs.objects.filter(pk=old.pk).exists())
+        self.assertTrue(Logs.objects.filter(pk=kept.pk).exists())
+        cleanup = Operation.objects.get(resource_label="Remove expired records")
+        self.assertEqual(cleanup.result["removed"]["Logs"], 1)
+        self.assertTrue(Logs.objects.filter(message__contains=str(cleanup.pk), success=True).exists())
         self.assertEqual(list(Session.objects.values_list("session_key", flat=True)), ["current-session"])
 
     def test_one_failing_expire_does_not_stop_the_others(self):

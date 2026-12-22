@@ -1,22 +1,23 @@
 // Live charts and the host list share the signed CPU sample returned by the host API.
-function drawHostCharts() {
+function drawHostCharts(temperatureOnly = false) {
     const group = document.querySelector('.host-charts');
     if (!group) return;
-    const interval = Number(document.querySelector('#host-filters [name=refresh]')?.value || 5) * 1000;
+    let interval = Number(document.querySelector('#host-filters [name=refresh]')?.value || 5) * 1000;
     const stops = [];
-    group.stopPolling = () => stops.forEach(stop => stop());
+    if (!temperatureOnly) group.stopPolling = () => stops.splice(0).forEach(stop => stop());
     const start = Number(group.dataset.start);
     const duration = Number(group.dataset.hours) * 3600000;
     const hosts = new Map();
     for (const section of group.querySelectorAll('[data-metric]')) {
         const metric = section.dataset.metric;
+        if (temperatureOnly && metric !== 'temperature') continue;
         const live = group.hasAttribute('data-live') && metric !== 'temperature';
         const unit = metric === 'temperature' ? '°C' : '%';
         const rows = [...section.querySelectorAll('.host-key')];
         const datasets = rows.map(row => {
             const color = getComputedStyle(row, '::before').backgroundColor;
             const data = [];
-            if (!live && row.dataset.segments) {
+            if (row.dataset.segments) {
                 for (const segment of row.dataset.segments.split(';')) {
                     if (data.length) data.push({x:data.at(-1).x + 1, y:null});
                     for (const pair of segment.split(' ')) {
@@ -28,83 +29,111 @@ function drawHostCharts() {
             return {label:row.querySelector('a').textContent, data, borderColor:color,
                 backgroundColor:color, borderWidth:2, pointRadius:data.length > 30 ? 0 : 2};
         });
-        // Keep the right edge at now, but skip empty history before the first sample.
-        const first = datasets.reduce((x, series) => Math.min(x, series.data[0]?.x ?? x), start + duration);
-        const left = first === start + duration ? start : Math.min(first, start + duration - 600000);
-        const format = new Intl.DateTimeFormat(document.documentElement.lang || undefined, live
-            ? {timeStyle:'medium'} : start + duration - left > 86400000 ? {day:'numeric', month:'short'} : {timeStyle:'short'});
+        const format = new Intl.DateTimeFormat(document.documentElement.lang || undefined,
+            duration > 86400000 ? {day:'numeric', month:'short'} : {timeStyle:'short'});
+        const stamp = new Intl.DateTimeFormat(document.documentElement.lang || undefined,
+            {dateStyle:'medium', timeStyle:duration <= 3600000 ? 'medium' : 'short'});
+        const number = new Intl.NumberFormat(undefined, {maximumFractionDigits:1});
+        function range(row, series) {
+            const values = series.map(point => point.y).filter(Number.isFinite);
+            const label = row.querySelector('[data-range]');
+            if (label) label.textContent = values.length > 1 ?
+                '↓ ' + number.format(Math.min(...values)) + unit + '  ↑ ' + number.format(Math.max(...values)) + unit : '';
+        }
+        rows.forEach((row, i) => range(row, datasets[i].data));
         const style = getComputedStyle(section);
         const grid = {color:style.getPropertyValue('--bs-border-color')};
         const chart = new Chart(section.querySelector('canvas'), {
             type:'line', data:{datasets}, options:{
                 animation:false, maintainAspectRatio:false, color:style.color,
+                interaction:{mode:'nearest', axis:'x', intersect:false},
                 scales:{
-                    x:{type:'linear', grid, ...(live ? {} : {min:left, max:start + duration}),
+                    x:{type:'linear', grid, min:start, max:start + duration,
                         ticks:{color:style.color, maxRotation:0, maxTicksLimit:10, callback:x => format.format(x)}},
                     y:{min:0, max:metric === 'temperature' ? 150 : 100, grid,
                         ticks:{color:style.color, maxTicksLimit:6, callback:y => y + unit}}
                 },
                 plugins:{legend:{display:false}, tooltip:{callbacks:{
-                    title:items => format.format(items[0].parsed.x),
-                    label:item => item.dataset.label + ' · ' + item.parsed.y + unit
+                    title:items => stamp.format(items[0].parsed.x),
+                    label:item => item.dataset.label + ' · ' + number.format(item.parsed.y) + unit
                 }}}
             }
         });
+        const scale = section.querySelector('[data-scale]');
+        if (scale) scale.onclick = () => {
+            const auto = scale.getAttribute('aria-pressed') !== 'true';
+            scale.setAttribute('aria-pressed', String(auto));
+            scale.classList.toggle('active', auto);
+            try { sessionStorage.setItem('molnheim.chart.auto.' + metric, String(auto)); } catch {}
+            const axis = chart.options.scales.y;
+            axis.max = auto ? undefined : (metric === 'temperature' ? 150 : 100);
+            axis.suggestedMax = 5;
+            chart.update('none');
+        };
+        try {
+            if (scale && sessionStorage.getItem('molnheim.chart.auto.' + metric) === 'true') scale.click();
+        } catch {}
         if (live) rows.forEach((row, i) => {
             if (!hosts.has(row.dataset.url)) hosts.set(row.dataset.url, []);
-            row.querySelector('strong').textContent = '—';
             hosts.get(row.dataset.url).push((values, time) => {
                 const value = values[metric];
                 const series = datasets[i].data;
+                while (series.length && series[0].x < time - duration) series.shift();
+                // Keep the latest live reading in each time bucket, even on a year-long chart.
+                const bucket = Math.max(interval, duration / 1200);
+                const previous = series.at(-1);
+                if (previous && Math.floor(previous.x / bucket) === Math.floor(time / bucket)) series.pop();
                 series.push({x:time, y:value});
-                if (series.length > 10) series.shift();
+                range(row, series);
+                datasets[i].pointRadius = series.length > 30 ? 0 : 2;
                 row.querySelector('strong').textContent = value == null ? '—' : value + '%';
-                chart.options.scales.x.min = time - 9 * interval;
+                chart.options.scales.x.min = time - duration;
                 chart.options.scales.x.max = time;
                 chart.update('none');
             });
         });
     }
-    for (const [url, writers] of hosts) stops.push(watchHost(url, group, values => {
-        const time = Date.now();
-        for (const write of writers) write(values, time);
-    }, 'storage', interval));
+    if (temperatureOnly) return;
+    group.setRefresh = milliseconds => {
+        group.stopPolling();
+        interval = milliseconds;
+        for (const [url, writers] of hosts) stops.push(watchHost(url, group, values => {
+            const time = Date.now();
+            for (const write of writers) write(values, time);
+        }, 'storage', interval));
+    };
+    group.setRefresh(interval);
 }
 
 function watchHost(path, element, draw, detail, interval = 5000) {
-    let token, pending = false;
+    let token, pending = false, stopped = false;
     async function read() {
         if (pending || document.hidden || !element.getClientRects().length || window.sessionEnded) return;
         pending = true;
         const url = new URL(path, location.href);
         if (token) url.searchParams.set('cpu_sample', token);
-        if (!token || detail === 'storage') url.searchParams.set(detail, '1');
+        if (detail && (!token || detail === 'storage')) url.searchParams.set(detail, '1');
         let data;
         try {
             const response = await fetch(url);
             if (response.ok && !response.redirected) data = await response.json();
         } catch { /* Leave a gap when the host cannot answer. */ }
         finally { pending = false; }
-        if (!element.isConnected) return;
+        if (stopped || !element.isConnected) return;
         token = data?.cpu_sample;
         const percent = n => Number.isFinite(n) ? Math.round(n * 10) / 10 : null;
         draw({cpu:percent(data?.cpudata), memory:percent(data?.memdata?.percent),
-            storage:percent(data?.storage), topology:data?.topology});
+            storage:percent(data?.storage)});
     }
     read();
     const timer = setInterval(read, interval);
-    return () => clearInterval(timer);
+    return () => { stopped = true; clearInterval(timer); };
 }
 
 drawHostCharts();
 for (const meter of document.querySelectorAll('[data-meter]')) {
-    watchHost(meter.dataset.meter, meter, ({cpu, topology}) => {
+    watchHost(meter.dataset.meter, meter, ({cpu}) => {
         meter.querySelector('strong').textContent = cpu == null ? '—' : cpu + '%';
         meter.querySelector('.progress-bar').style.width = (cpu ?? 0) + '%';
-        if (topology) {
-            const [sockets, cores] = meter.querySelectorAll('span');
-            sockets.textContent = topology.sockets ?? '—';
-            cores.textContent = topology.cores ?? '—';
-        }
-    }, 'topology');
+    });
 }

@@ -23,6 +23,7 @@ class PanelBackup(models.Model):
     enabled = models.BooleanField(default=True)
     daily = models.TimeField(default=datetime.time(3, 15))
     requested = models.BooleanField(default=False)
+    job_id = models.UUIDField(null=True, editable=False)
     last_day = models.DateField(null=True)
     status = models.CharField(default="", max_length=12)
     started = models.DateTimeField(null=True)

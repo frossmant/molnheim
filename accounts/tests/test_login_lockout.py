@@ -92,7 +92,7 @@ class LockoutSettingsTests(TestCase):
 class SettingsPageTests(TestCase):
     def test_both_values_are_on_the_settings_page(self):
         self.client.force_login(get_user_model().objects.create_superuser("lo-admin", "lo@example.com", "pw"))
-        page = self.client.get(reverse("appsettings")).content.decode()
+        page = self.client.get(reverse("appsettings"), {"section": "login"}).content.decode()
         self.assertIn('name="LOGIN_FAILURE_LIMIT"', page)
         self.assertIn('name="LOGIN_LOCKOUT_MINUTES"', page)
         self.client.post(reverse("appsettings"), {"LOGIN_LOCKOUT_MINUTES": "45"})

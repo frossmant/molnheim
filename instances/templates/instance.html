@@ -48,9 +48,9 @@
                     </div>
                     {% if instance.title %}<p class="text-body-secondary mb-1">{{ instance.title }}</p>{% endif %}
                     {% include 'instances/host_link.html' %}
-                    {% if request.user.is_superuser %}<a class="d-inline-block mt-1" href="{% url 'instances:manage' instance.pk %}"><i class="bi bi-sliders"></i> Manage · Notes, schedules &amp; configuration</a>{% endif %}
+                    {% if request.user.is_superuser %}<a class="d-inline-block mt-1" href="{% url 'instances:manage' instance.pk %}"><i class="bi bi-sliders"></i> {% trans "Manage" %}</a>{% endif %}
                 </div>
-                <div class="d-flex flex-column align-items-end gap-3">
+                <div class="d-flex flex-column align-items-end gap-1">
                     {% if not instance.is_template %}{% include 'instances/power_tab.html' %}{% endif %}
                     <div class="d-flex flex-wrap gap-2 justify-content-end">
                     {% if request.user.is_superuser and not instance.is_template and instance.status == 5 %}
@@ -78,68 +78,23 @@
                 {% endif %}
             </div>
             {% endif %}
-            {% if not instance.is_template %}
-            <div class="d-flex flex-wrap column-gap-3 row-gap-1 small mt-2">
-                {% if not instance.guest_agent %}
-                    <span>{% bs_icon 'dash-circle' %} {% trans "Guest agent off" %}</span>
-                {% elif instance.guest_agent_ready %}
-                    <span><span class="text-success">{% bs_icon 'check-circle' %}</span> {% trans "Guest agent connected" %}</span>
-                {% else %}
-                    <span><span class="text-warning">{% bs_icon 'exclamation-circle' %}</span> {% trans "Guest agent not connected" %}</span>
-                {% endif %}
-                <span>{% bs_icon 'camera' %} {% blocktrans count counter=instance.snapshots|length %}{{ counter }} snapshot{% plural %}{{ counter }} snapshots{% endblocktrans %}</span>
             </div>
-            {% endif %}
-            <dl class="row g-2 small mb-0 mt-1">
-                <div class="col-auto col-lg-2">
-                    <dt class="fw-normal text-body-secondary d-inline d-lg-block">{% trans "CPU" %}</dt>
-                    <dd class="mb-0 d-inline d-lg-block">{% firstof instance.cur_vcpu instance.vcpu %} {% trans "of" %} {{ instance.vcpu }} {% trans "vCPU" %}</dd>
-                </div>
-                <div class="col-auto col-lg-2">
-                    <dt class="fw-normal text-body-secondary d-inline d-lg-block">{% trans "Memory" %}</dt>
-                    <dd class="mb-0 d-inline d-lg-block">{{ instance.cur_memory }} MiB</dd>
-                </div>
-                <div class="col-auto col-lg-5">
-                    <dt class="fw-normal text-body-secondary d-inline d-lg-block">{% trans "Disks" %}</dt>
-                    <dd class="mb-0 d-inline d-lg-block">{% for disk in instance.disks %}{{ disk.dev }} {{ disk.size|binary_size }}{% if not forloop.last %} · {% endif %}{% empty %}{% trans "None" %}{% endfor %}</dd>
-                </div>
-                {% if not instance.is_template %}
-                <div class="col-auto col-lg-3">
-                    <dt class="fw-normal text-body-secondary d-inline d-lg-block">{% trans "IPv4" %}</dt>
-                    <dd class="mb-0 d-inline d-lg-block font-monospace" data-address-mac="{% for nic in instance.networks %}{{ nic.mac }} {% endfor %}" data-address-family="ipv4" data-empty="—">{% trans "Reading…" %}</dd>
-                </div>
-                {% endif %}
-            </dl>
-            </div>
-            {% if show_screen %}
-            {# the VM's screen, read by instance_page.js every few seconds and shown once one has come; opens the console where it can #}
-            {# its caption: whether the picture follows the VM (a suspended one's stays), and that a click opens the console #}
-            {% if screen_opens_console %}
-            <button type="button" class="vm-screen" id="vm-screen" hidden data-url="{% url 'console' compute.id instance.uuid %}"
-                    data-window="console-{{ instance.uuid }}" data-screen-url="{% url 'instances:screen' instance.id %}">
-            {% else %}
-            <div class="vm-screen" id="vm-screen" hidden data-screen-url="{% url 'instances:screen' instance.id %}">
-            {% endif %}
-                <span class="vm-screen-frame"><img alt="{% blocktrans with name=instance.name %}Screen of {{ name }}{% endblocktrans %}"></span>
-                <span class="vm-screen-caption">
-                    {% if instance.status == 3 %}<span class="vm-screen-state">{% bs_icon 'pause-fill' %} {% trans "Suspended" %}</span>
-                    {% else %}<span class="vm-screen-state"><span class="vm-screen-live" aria-hidden="true"></span> {% trans "Live" context "screen" %}</span>{% endif %}
-                    {% if screen_opens_console %}<span class="vm-screen-open">{% trans "Open console" %}</span>{% endif %}
-                </span>
-            {% if screen_opens_console %}</button>{% else %}</div>{% endif %}
-            {% endif %}
+            {% if instance.is_template %}{% include "instances/overview_summary.html" %}{% endif %}
         </div>
         <div class="card-footer p-1">
             {# p-1 inside the scroller keeps the focus ring from being clipped #}
-            <ul class="nav nav-pills nav-fill flex-nowrap overflow-x-auto gap-1 p-1 small" id="navbtn" role="tablist" aria-label="{% trans "Instance actions" %}">
+            <ul class="nav object-tabs flex-nowrap overflow-x-auto gap-1 p-1 small" id="navbtn" role="tablist" aria-label="{% trans "Instance actions" %}">
                 {# a template is cloned, not run: no power, access, snapshots or stats #}
                 {% if not instance.is_template %}
                 <li class="nav-item" role="presentation">
-                    <button class="nav-link text-nowrap px-2 active" id="access-tab" aria-controls="access" data-bs-toggle="pill" data-bs-target="#access" type="button" role="tab" aria-selected="true"><i class="bi bi-terminal" aria-hidden="true"></i> {% trans "Console" %}</button>
+                    <button class="nav-link text-nowrap px-2 active" id="overview-tab" aria-controls="overview" data-bs-toggle="pill" data-bs-target="#overview" type="button" role="tab" aria-selected="true"><i class="bi bi-grid" aria-hidden="true"></i> {% trans "Overview" %}</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link text-nowrap px-2" id="access-tab" aria-controls="access" data-bs-toggle="pill" data-bs-target="#access" type="button" role="tab" aria-selected="false"><i class="bi bi-terminal" aria-hidden="true"></i> {% trans "Console" %}</button>
                 </li>
                 {% endif %}
                 <li class="nav-item" role="presentation">
-                    <button class="nav-link text-nowrap px-2" id="resize-tab" aria-controls="resize" data-bs-toggle="pill" data-bs-target="#resize" type="button" role="tab" aria-selected="false">{% bs_icon 'arrows-angle-expand' %} {% trans "Resize" %}</button>
+                    <button class="nav-link text-nowrap px-2" id="resize-tab" aria-controls="resize" data-bs-toggle="pill" data-bs-target="#resize" type="button" role="tab" aria-selected="false"><i class="bi bi-cpu" aria-hidden="true"></i> {% trans "Compute" %}</button>
                 </li>
                 {% if can_snapshot and not instance.is_template %}
                 <li class="nav-item" role="presentation">
@@ -175,6 +130,7 @@
         <!-- Tab panes -->
         <div class="tab-content" id=mainTabMenuContent>
             {% if not instance.is_template %}
+            {% include 'instances/overview_tab.html' %}
             {% include 'instances/access_tab.html' %}
             {% endif %}
             {% include 'instances/resize_tab.html' %}

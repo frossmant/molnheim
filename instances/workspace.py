@@ -3,6 +3,8 @@ from hashlib import sha256
 
 from django import forms
 from django.db import transaction
+from django.db.models import Value
+from django.db.models.functions import Concat
 from django.http import Http404
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
@@ -14,7 +16,8 @@ from accounts.models import VMRole
 from admin.decorators import superuser_only
 from computes import inventory as fleet_tree
 from computes.models import Cluster, Compute, Datacenter, Organization
-from operations.jobs import label_of
+from logs.audit import audit, audit_vm
+from operations.jobs import action_of
 from operations.models import Operation, last_seen, worker_gone
 from operations.utils import shown_label
 from vrtManager.connection import wvmConnect
@@ -39,10 +42,12 @@ def roles(request):
         if "remove" in request.POST:
             role = get_object_or_404(VMRole, pk=request.POST["remove"])
             if not role.vmrole_set.exists():
-                role.delete()
+                with audit(request, None, f"VM role {role.name}", "delete"):
+                    role.delete()
             return redirect("vm_roles")
         if form.is_valid():
-            form.save()
+            with audit(request, None, f"VM role {form.cleaned_data['name']}", "create"):
+                form.save()
             return redirect("vm_roles")
     items = list(VMRole.objects.order_by("name"))
     for item in items:
@@ -57,7 +62,7 @@ def activity(request):
     user = request.user
     ops = Operation.visible_to(user)
     active = ops.filter(state__in=Operation.ACTIVE)
-    errors = ops.filter(state__in=(Operation.FAILED, Operation.UNCERTAIN), resolution="")
+    errors = ops.filter(state=Operation.UNCERTAIN, resolution="")
     alarms = []
     if user.has_perm("accounts.monitor_hosts"):
         for host in latest():
@@ -67,12 +72,31 @@ def activity(request):
                 alarms.extend((host.name, warning) for warning in host.sample.warnings)
     if active.exclude(worker=Operation.REQUEST).exists() and worker_gone(last_seen()):
         alarms.append((_("Jobs"), _("Worker unavailable")))
-    rows = list(active.order_by("created_at")) + list(errors.order_by("-created_at")[:8])
-    finished = list(ops.filter(state__in=Operation.TERMINAL, finished_at__isnull=False).order_by("-finished_at")[:20])
-    for op in rows + finished:
+    failures = list(errors.order_by("-created_at")[:20])
+    recent = Operation.objects.filter(state__in=Operation.TERMINAL, finished_at__isnull=False).order_by("-finished_at", "-pk")
+    shared = []
+    if not user.is_superuser:
+        # A shared VM permits a status notice only. Job detail permissions stay unchanged.
+        vms = Instance.objects.all()
+        if not user.has_perm("instances.view_instances"):
+            vms = vms.filter(userinstance__user=user)
+        keys = vms.exclude(uuid="").annotate(key=Concat(Value("instance:"), "uuid")).values("key")
+        others = recent.exclude(user=user).filter(resource__in=keys).values("pk", "state", "resource")[:100]
+        shared = list(others)
+        if shared:
+            names = {"instance:" + uuid: name for uuid, name in vms.filter(
+                uuid__in=[item["resource"].partition(":")[2] for item in shared]).values_list("uuid", "name")}
+            for item in shared:
+                item["name"] = names.get(item["resource"])
+        recent = recent.filter(user=user)
+    finished = list(recent.exclude(kind="panel.maintenance", state=Operation.SUCCEEDED)[:100])
+    maintenance = recent.filter(kind="panel.maintenance", state=Operation.SUCCEEDED).values_list(
+        "pk", flat=True)[:20] if user.is_superuser else []
+    for op in finished + failures:
         op.display = shown_label(op, user)
-        op.action = label_of(op.kind)
-    return render(request, "activity.html", {"rows": rows, "finished": finished, "running": active.count(),
+        op.action = action_of(op)
+    return render(request, "activity.html", {"finished": finished, "shared": shared, "maintenance": maintenance, "failures": failures, "running": active.count(),
+                  "failed": ops.filter(state=Operation.FAILED, resolution="").count(),
                   "alarms": alarms, "count": len(alarms) + errors.count()})
 
 
@@ -85,7 +109,16 @@ def inventory(request):
     if not user.is_superuser:
         if not user.has_perm("instances.view_instances"):
             vms = vms.filter(userinstance__user=user)
+        if "palette" in request.GET:
+            return render(request, "palette_items.html", {"vms": vms.select_related(None).only("pk", "uuid", "name", "is_template")})
         return render(request, "inventory.html", {"owned": vms})
+    if "palette" in request.GET:
+        return render(request, "palette_items.html", {
+            "vms": vms.select_related("compute").prefetch_related("tags", "compute__tags"),
+            "hosts": Compute.objects.prefetch_related("tags").order_by("name"),
+            "clusters": Cluster.objects.all(),
+        })
+
     def branch(name, icon):
         return {"name": name, "icon": icon, "children": {}, "hosts": []}
 
@@ -172,6 +205,32 @@ def placement(request):
             raise Http404
         selected = get_object_or_404(Cluster.objects.select_for_update(), pk=request.GET["manage"])
     hosts = list(Compute.objects.prefetch_related("tags").order_by("name"))
+    if selected and "placement_rule" in request.POST:
+        rule = request.POST["placement_rule"]
+        if rule not in dict(Cluster.POLICIES):
+            from django.http import HttpResponseBadRequest
+            return HttpResponseBadRequest()
+        with audit(request, None, f"Cluster {selected}", f"placement {selected.placement_rule} → {rule}") as entry:
+            entry.skip = selected.placement_rule == rule
+            selected.placement_rule = rule
+            selected.save(update_fields=["placement_rule"])
+        return redirect(request.get_full_path())
+    if selected and "group" in request.GET:
+        form = forms.Form(request.POST if request.method == "POST" else None)
+        form.fields["name"] = forms.CharField(max_length=80, label=_("VM group"),
+            widget=forms.TextInput(attrs={"class": "form-control"}))
+        if form.is_valid():
+            name = form.cleaned_data["name"]
+            if name not in selected.vm_groups:
+                with audit(request, None, f"Cluster {selected}", f"create group {name}"):
+                    selected.vm_groups.append(name)
+                    selected.save(update_fields=["vm_groups"])
+            from urllib.parse import urlencode
+            from django.urls import reverse
+            query = urlencode(dict(site=selected.datacenter, customer=selected.customer, cluster=selected.name, group=name))
+            return redirect(reverse("instances:index") + "?" + query)
+        return render(request, "placement.html", {**fleet_tree.tree(request, hosts),
+            "group_form": form, "selected": selected})
     rename = None
     if not selected and request.GET.get("site") and "cluster" not in request.GET:
         site, org = request.GET["site"], request.GET.get("customer", "")
@@ -179,8 +238,10 @@ def placement(request):
         rename.fields["name"] = forms.CharField(max_length=80, initial=org or site,
             label=_("Organization") if org else _("Site"), widget=forms.TextInput(attrs={"class": "form-control"}))
         if rename.is_valid():
-            if rename_branch(hosts, site, org, rename.cleaned_data["name"]):
-                return redirect("placement")
+            with audit(request, None, f"Inventory {site} {org}", f"rename to {rename.cleaned_data['name']}") as entry:
+                if rename_branch(hosts, site, org, rename.cleaned_data["name"]):
+                    return redirect("placement")
+                entry.skip = True
             rename.add_error("name", _("This name is already in use."))
     initial = {"datacenter": request.GET.get("site", "Default"), "customer": request.GET.get("customer", ""),
                "cluster": request.GET.get("cluster", ""), "hosts": request.GET.getlist("node")}
@@ -201,7 +262,7 @@ def placement(request):
         form.fields["customer"].required = True
     if selected or creating or new_org or "new_site" in request.POST:
         form.fields["hosts"].required = False
-    if selected or creating:
+    if not new_org and "new_site" not in request.POST:
         form.fields["cluster"].required = True
     if selected and request.method == "POST" and request.POST.get("revision") != revision:
         return render(request, "placement_conflict.html", status=409)
@@ -215,19 +276,29 @@ def placement(request):
         if (selected or creating) and duplicates.exists():
             form.add_error("cluster", _("This cluster already exists."))
         else:
-            Datacenter.objects.get_or_create(name=values["datacenter"])
-            if values["customer"] and "new_site" not in request.POST:
-                Organization.objects.get_or_create(site=values["datacenter"], name=values["customer"])
-            if selected:
-                old = [host.pk for host in hosts if selected.contains(host)]
-                Compute.objects.filter(pk__in=old).exclude(pk__in=members).update(cluster="")
-                Cluster.objects.filter(pk=selected.pk).update(**key)
-            elif new_org or "new_site" in request.POST:
+            destination = " / ".join(filter(None, (key["datacenter"], key["customer"], key["name"])))
+            with audit(request, None, f"Inventory {selected or destination}", f"save placement {destination}"):
+                Datacenter.objects.get_or_create(name=values["datacenter"])
+                if values["customer"] and "new_site" not in request.POST:
+                    Organization.objects.get_or_create(site=values["datacenter"], name=values["customer"])
+                if selected:
+                    member_ids = set(members.values_list("pk", flat=True))
+                    Cluster.objects.filter(pk=selected.pk).update(**key)
+                    for host in hosts:
+                        if selected.contains(host) and host.pk not in member_ids:
+                            with audit(request, host, f"Host {host.name}", f"remove from {selected}") as entry:
+                                host.own_cluster()
+                                Compute.objects.filter(pk=host.pk).update(cluster=host.cluster)
+                                entry.action += f" → {host.cluster}"
+                elif new_org or "new_site" in request.POST:
+                    return redirect("placement")
+                elif values["cluster"]:
+                    Cluster.objects.get_or_create(**key)
+                for host in members:
+                    if (host.site_name, host.customer, host.cluster) != (key["datacenter"], key["customer"], key["name"]):
+                        with audit(request, host, f"Host {host.name}", f"move {host.placement} → {destination}"):
+                            Compute.objects.filter(pk=host.pk).update(**values)
                 return redirect("placement")
-            elif values["cluster"]:
-                Cluster.objects.get_or_create(**key)
-            members.update(**values)
-            return redirect("placement")
     fields = []
     for key in ("datacenter", "customer", "cluster"):
         form.fields[key].widget.attrs.update({"list": key, "class": "form-control"})
@@ -250,6 +321,8 @@ def vm_group(request, pk):
     if name is None or len(name) > 80 or not name.isprintable():
         from django.http import HttpResponseBadRequest
         return HttpResponseBadRequest()
-    vm.vm_group = name.strip()
-    vm.save(update_fields=["vm_group"])
+    if vm.vm_group != name.strip():
+        with audit_vm(request, vm, f"group {vm.vm_group or '—'} → {name.strip() or '—'}"):
+            vm.vm_group = name.strip()
+            vm.save(update_fields=["vm_group"])
     return redirect("instances:instance", pk=vm.pk)

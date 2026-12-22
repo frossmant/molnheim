@@ -1,0 +1,10 @@
+{% load i18n %}
+<section class="card card-body mb-3" data-step="{% trans 'Review' %}" data-review hidden>
+    <h2 class="h5">{% trans "Review" %}</h2>
+    <p>{% if instance %}{{ instance.name }} · {% endif %}{{ compute.name }} {% if arch %}· {{ arch }} · {{ machine }}{% endif %}</p>
+    <dl class="row mb-0 text-break"></dl>
+</section>
+<div data-navigation hidden class="mb-3">
+    <button class="btn btn-outline-secondary" type="button" data-prev>{% trans "Back" %}</button>
+    <button class="btn btn-primary" type="button" data-next>{% trans "Next" %}</button>
+</div>

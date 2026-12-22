@@ -1,0 +1,10 @@
+{% load i18n %}
+<div data-branches>
+{% if offline %}{% trans "Unreachable" %}{% else %}
+<details><summary>{% trans "Networks" %}</summary>
+<a href="{% url 'networks' host.pk %}">{% trans "View all" %}</a>
+{% for name in networks %}<a href="{% url 'network' host.pk name %}">{{ name }}</a>{% endfor %}</details>
+<details><summary>{% trans "Storage" %}</summary>
+<a href="{% url 'storages' host.pk %}">{% trans "View all" %}</a>
+{% for name in pools %}<a href="{% url 'storage' host.pk name %}">{{ name }}</a>{% endfor %}</details>
+{% endif %}</div>

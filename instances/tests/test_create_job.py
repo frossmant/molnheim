@@ -61,6 +61,20 @@ class CreateJobTestCase(TransactionTestCase):
         self.assertEqual(self.conn.create_instance.call_args.kwargs["console_pass"], "random")
         self.assertTrue(Instance.objects.filter(uuid=op.intent["uuid"], name="api-vm").exists())
 
+    def test_installation_iso_uses_the_named_file_pool_and_selected_bus(self):
+        from instances.jobs import _installation_media
+
+        self.conn.get_storages.return_value = ["media"]
+        pool = self.conn.get_storage.return_value
+        pool.XMLDesc.return_value = "<pool type='dir'/>"
+        pool.listVolumes.return_value = ["linux.iso", "base.img"]
+        data = {"iso": "media/linux.iso", "add_cdrom": "sata"}
+        _installation_media(self.conn, data)
+        self.conn.get_volume_path.assert_called_once_with("linux.iso", "media")
+        for bad in ({"iso": "media/base.img"}, {"iso": "media/gone.iso"}, {"add_cdrom": "None"}):
+            with self.assertRaises(OperationError):
+                _installation_media(self.conn, {**data, **bad})
+
     def test_the_api_takes_secure_boot_and_a_tpm(self):
         url = f"/api/v1/computes/{self.compute.pk}/instances/create/x86_64/pc/"
         body = {**BODY, "firmware": "UEFI Secure Boot", "tpm": True}

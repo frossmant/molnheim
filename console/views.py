@@ -16,7 +16,7 @@ from instances.utils import can_open_console, novnc_unreachable
 from libvirt import libvirtError
 from operations.utils import safe_text
 from vrtManager.instance import wvmInstance
-from molnheim.middleware import error_text
+from molnheim.middleware import CONTENT_SECURITY_POLICY, error_text
 
 logger = logging.getLogger(__name__)
 
@@ -38,6 +38,19 @@ def keyboard_layouts():
 
 
 def console(request, compute_id, uuid):
+    response = _console(request, compute_id, uuid)
+    response["Cache-Control"] = "private, no-store"
+    if request.GET.get("embedded") == "1":
+        if response.status_code == 302:
+            response["Location"] += "?embedded=1"
+        elif response.status_code == 200:
+            response["X-Frame-Options"] = "SAMEORIGIN"
+            response["Content-Security-Policy"] = CONTENT_SECURITY_POLICY.replace(
+                "frame-ancestors 'none'", "frame-ancestors 'self'")
+    return response
+
+
+def _console(request, compute_id, uuid):
     """The console page of the VM with this UUID on this compute. A console
     that cannot open gets a page that says why, and no console client."""
     instance = Instance.objects.filter(compute_id=compute_id, uuid=uuid).first()

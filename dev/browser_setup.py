@@ -48,6 +48,10 @@ with sync_playwright() as playwright:
     page.get_by_label("Overview", exact=True).check()
     assert page.request.get(sys.argv[1] + "/diagnostics.zip").ok
     page.goto(sys.argv[1] + "/instances/")
+    page.get_by_role("link", name="Flavors", exact=True).click()
+    expect(page.locator("#flavors")).to_be_visible()
+    expect(page.locator("#navbar [aria-current=page]")).to_have_text("Flavors")
+    page.goto(sys.argv[1] + "/instances/")
     expect(page.locator("#fleet-summary")).to_be_visible()
     fragment = page.request.get(sys.argv[1] + "/instances/states/?fleet=1")
     assert fragment.ok and "fleet-grid" in fragment.text()

@@ -48,6 +48,8 @@ ALLOWED_FOR_ANY_USER = {
     "accounts:otp_qr": "the OTP QR code a mailed link opens: only with that signed, hour-old-at-most link",
     "accounts:logout": "logout",
     "accounts:logout_others": "end only the current user’s other sessions",
+    "activity": "the user's visible operations and permitted host alerts",
+    "inventory": "only visible VMs for non-admins",
     "accounts:profile": "the user's own profile",
     "accounts:change_password": "the user's own password; new users get the permission by default",
     "accounts:ssh_key_create": "the user's own SSH keys",

@@ -95,6 +95,20 @@ class StartCheckTests(SimpleTestCase):
                                       "managedSaveGetXMLDesc.return_value": f"<domain><devices>{saved}</devices></domain>"})
         return proxy
 
+    def test_wizard_builds_devices_from_inventory_and_rechecks_them(self):
+        from vrtManager.nodedevs import creation_devices, creation_hostdevs
+
+        conn = self.proxy("")
+        choices = [d["id"] for d in creation_devices(conn)]
+        self.assertFalse(any("00:06." in item for item in choices))
+        ids = [next(i for i in choices if i.startswith(prefix)) for prefix in ("pci:0000:00:0a.", "usb:1:3:")]
+        pci_node, usb_node = creation_hostdevs(conn, "guest", ids)
+        self.assertEqual(pci_node.find("source/address").get("slot"), "0x0a")
+        self.assertEqual(usb_node.find("source/address").get("device"), "3")
+        conn.wvm.listAllDevices.return_value = []
+        with self.assertRaises(util.OperationError):
+            creation_hostdevs(conn, "guest", ids)
+
     def test_the_host_s_own_nic_refuses_the_start(self):
         own_nic = PCI_01.replace("0x01", "0x06")
         with self.assertRaisesRegex(util.OperationError, "holds the host's eth0"):

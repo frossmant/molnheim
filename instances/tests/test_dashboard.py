@@ -27,6 +27,14 @@ class DashboardTests(TestCase):
         self.vm = Instance.objects.create(compute=self.host, name="private-vm", uuid="00000000-0000-4000-8000-000000000001")
         self.url = reverse("instances:manage", args=[self.vm.pk])
 
+    def test_graph_host_selection(self):
+        other = Compute.objects.create(name="second", hostname="192.0.2.2", type=4)
+        for ids, expected in [([], 2), ([other.pk], 1), ([self.host.pk, other.pk], 2)]:
+            response = self.client.get(reverse("index"), {"host": ids, "hours": 1})
+            self.assertEqual(len(response.context["chosen"]), expected)
+            self.assertEqual(response.context["hours"], 1)
+            self.assertContains(response, 'form="host-filters"', count=2)
+
     @patch("instances.monitoring.alert")
     def test_transitions_and_private_diagnostics(self, alert):
         with patch.dict("os.environ", MOLNHEIM_CPU_THRESHOLD="75"):

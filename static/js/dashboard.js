@@ -15,7 +15,7 @@
             panel.hidden = !input.checked;
             try { localStorage.setItem(key, input.checked ? "on" : "off"); } catch {}
         });
-        label.append(input, panel.dataset.widget);
+        label.append(input, panel.querySelector("h2")?.textContent || panel.dataset.widget);
         menu.append(label);
     });
     function favorites() {
@@ -38,6 +38,7 @@
             if (panel.contains(document.activeElement)) continue;
             if (Array.from(panel.querySelectorAll("select")).some(select =>
                 Array.from(select.options).some(option => option.selected !== option.defaultSelected))) continue;
+            if (panel.querySelector("input[name=host]:checked:not([checked]), input[name=host][checked]:not(:checked)")) continue;
             const updated = next.querySelector(panel.id ? "#" + panel.id : '[data-widget="' + panel.dataset.widget + '"]');
             if (!updated) continue;
             const details = panel.querySelectorAll("details");

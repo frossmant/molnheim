@@ -76,6 +76,14 @@ class CreateFormInputTests(TestCase):
         self.assertRedirects(response, reverse("instances", args=[compute.id]), fetch_redirect_response=False)
         self.assertEqual(Operation.objects.get().kind, "instance.create")
 
+    def test_extra_disks_and_invalid_device(self):
+        data = valid(disk_source="new", hdd_size="10", storage="default-pool", extra_disk=["16", "20"])
+        for bad in ({"extra_disk": ["0"]}, {"iso": "missing/file.iso"}, {"host_devices": ["pci:missing"]}):
+            render_create_page(self, {**data, **bad})
+            self.assertFalse(Operation.objects.exists())
+        render_create_page(self, data)
+        self.assertEqual(Operation.objects.get().params["extra_disks"], ["16", "20"])
+
     def test_the_cloud_init_seed_is_chosen_on_the_form(self):
         _, response = render_create_page(self)
         (box,) = html.fromstring(response.content).xpath("//input[@name='cloud_init']")
@@ -207,11 +215,15 @@ class FlavorPresetTests(TestCase):
         # what a screen reader hears when it is applied (create_instance.js), in the page's language
         self.assertEqual(preset.get("data-status"), "molnheim-test: 1 vCPU, 512 MiB, new 10 GiB disk")
 
-    def test_the_flavor_dialog_sits_outside_the_form(self):
+    def test_flavors_have_a_separate_admin_page(self):
         _, response = render_create_page(self)
+        self.assertNotContains(response, "flavors-dialog")
+        from django.contrib.auth import get_user_model
+        self.client.force_login(get_user_model().objects.create_superuser(username="flavors"))
+        response = self.client.get(reverse("instances:flavors"))
+        self.assertEqual(response.status_code, 200)
         page = html.fromstring(response.content)
-        self.assertEqual(page.xpath("//form[@id='create-vm-form']//*[@id='flavors-dialog']"), [])
-        actions = page.get_element_by_id("flavors-dialog").xpath(".//form/@action")
+        actions = page.get_element_by_id("flavors").xpath(".//form/@action")
         self.assertIn(reverse("instances:flavor_delete", args=[self.flavor.id]), actions)
         self.assertEqual(actions[-1], reverse("instances:flavor_create"))
 

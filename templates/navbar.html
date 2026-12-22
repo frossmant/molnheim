@@ -16,13 +16,17 @@
       <ul class="navbar-nav">
         {% view_active request 'index' as dash %}
         <li class="nav-item">
-          <a class="nav-link {{ dash }}" href="{% url 'index' %}" aria-label="Dashboard" title="Dashboard"{% if dash %} aria-current="page"{% endif %}><i class="bi bi-speedometer2"></i><span class="dashboard-label">Dashboard</span></a>
+          <a class="nav-link {{ dash }}" href="{% url 'index' %}" aria-label="{% trans 'Dashboard' %}" title="{% trans 'Dashboard' %}"{% if dash %} aria-current="page"{% endif %}><i class="bi bi-speedometer2"></i><span class="dashboard-label">{% trans "Dashboard" %}</span></a>
         </li>
-        {% app_active request 'instances' as here %}
+        {% class_active request '^/instances/(?!flavor)' as here %}
         <li class="nav-item">
           <a class="nav-link {{ here }}" href="{% url 'instances:index' %}"{% if here %} aria-current="page"{% endif %}>{% bs_icon 'pc-display-horizontal' %} {% trans "Instances" %}</a>
         </li>
         {% if request.user.is_superuser %}
+        {% class_active request '^/instances/flavor' as here %}
+        <li class="nav-item">
+          <a class="nav-link {{ here }}" href="{% url 'instances:flavors' %}"{% if here %} aria-current="page"{% endif %}>{% bs_icon 'layers' %} {% trans "Flavors" %}</a>
+        </li>
         {% class_active request '^/computes' as here %}
         <li class="nav-item">
           <a class="nav-link {{ here }}" href="{% url 'computes' %}"{% if here %} aria-current="page"{% endif %}>{% bs_icon 'pc-display' %} {% trans "Computes" %}</a>
@@ -56,6 +60,7 @@
           <div class="dropdown-menu dropdown-menu-end" aria-labelledby="administration">
             <a class="dropdown-item {% view_active request 'admin:user_list' %}" href="{% url 'admin:user_list' %}">{% bs_icon 'person' %} {% trans "Users" %}</a>
             <a class="dropdown-item {% view_active request 'admin:group_list' %}" href="{% url 'admin:group_list' %}">{% bs_icon 'people-fill' %} {% trans "Groups" %}</a>
+            <a class="dropdown-item" href="{% url 'vm_roles' %}"><i class="bi bi-shield-lock"></i> {% trans "VM roles" %}</a>
             <a class="dropdown-item {% view_active request 'admin:logs' %}" href="{% url 'admin:logs' %}">{% bs_icon 'card-list' %} {% trans "Logs" %}</a>
             <a class="dropdown-item {% view_active request 'admin:tombstone_list' %}" href="{% url 'admin:tombstone_list' %}">{% bs_icon 'trash' %} {% trans "Removed VMs" %}</a>
             <a class="dropdown-item {% view_active request 'admin:tag_list' %}" href="{% url 'admin:tag_list' %}">{% bs_icon 'tag' %} {% trans "Tags" %}</a>

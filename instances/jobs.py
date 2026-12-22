@@ -23,7 +23,7 @@ from vrtManager import util
 from vrtManager.connection import NVRAM_DIR, wvmConnect
 from vrtManager.create import cpu_choices, wvmCreate
 from vrtManager.instance import HOST_DEVICES, check_snapshot_name, wvmInstance, wvmInstances
-from vrtManager.nodedevs import check_hostdevs
+from vrtManager.nodedevs import check_hostdevs, creation_hostdevs
 from vrtManager.storage import FILE_POOL_TYPES
 
 from accounts.models import UserInstance, UserSSHKey
@@ -860,7 +860,29 @@ def _disk_names(data):
     pool its VM's name, on a file pool with the suffix of its format."""
     if not (data["hdd_size"] or data["template"]):
         return None, []  # existing volumes only
-    return data["storage"] or data["template_pool"], [data["name"] + ext for ext in ("", ".img", ".qcow", ".qcow2")]
+    bases = [data["name"], *(name for name, _ in _extra_disks(data))]
+    return data["storage"] or data["template_pool"], [base + ext for base in bases for ext in ("", ".img", ".qcow", ".qcow2")]
+
+
+def _extra_disks(data):
+    sizes = data.get("extra_disks", [])
+    if sizes and (not data["hdd_size"] or len(sizes) > 15):
+        raise util.OperationError(_("Choose up to 15 additional new disks."))
+    for number, size in enumerate(sizes, 2):
+        if not str(size).isdecimal() or len(str(size)) > 8 or int(size) < 1:
+            raise util.OperationError(_("Enter a positive disk size in GiB."))
+        yield f'{data["name"]}-disk{number}', int(size)
+
+
+def _installation_media(conn, data):
+    pool, _sep, name = data["iso"].partition("/")
+    if (data["add_cdrom"] == "None" or pool not in conn.get_storages(only_actives=True)
+            or not name.lower().endswith(".iso") or "/" in name):
+        raise util.OperationError(_("Select an ISO image and a CD-ROM bus."))
+    storage = conn.get_storage(pool)
+    if name not in storage.listVolumes() or util.get_xml_path(storage.XMLDesc(0), "/pool/@type") not in FILE_POOL_TYPES:
+        raise util.OperationError(_("Choose an ISO from an active file pool."))
+    return conn.get_volume_path(name, pool)
 
 
 def _check_disk_name(conn, data):
@@ -948,6 +970,9 @@ class CreateInstance(Kind):
             raise util.OperationError(_("First you need to create or select an image"))
         if len(sources) > 1:
             raise util.OperationError(_("Choose one disk source: a new disk, existing volumes or a template"))
+        if data.get("iso"):
+            _installation_media(conn, data)
+        creation_hostdevs(conn, data["name"], data.get("host_devices"))
         _check_disk_name(conn, data)
         if data["cache_mode"] not in conn.get_cache_modes():
             raise util.OperationError(_("Invalid cache mode"))
@@ -974,6 +999,11 @@ class CreateInstance(Kind):
     def plan(self, user, params):
         compute = Compute.objects.get(pk=params["compute"])
         keys = vm_claims(compute, params["name"])
+        if params.get("iso"):
+            pool, _, name = params["iso"].partition("/")
+            keys[claims.volume_key(compute.pk, pool, name)] = Claim.SHARED
+        for base, _ in _extra_disks(params):
+            keys[claims.name_key(base)] = Claim.EXCLUSIVE
         # the volumes it is made from: not while a download writes them; a writable one
         # exclusive, as an attach holds it, a template or an image in a CD-ROM shared
         if params["template"]:
@@ -1036,6 +1066,11 @@ class CreateInstance(Kind):
                                           meta_prealloc, default_disk_owner_uid, default_disk_owner_gid)
                 created.append(path)
                 volume_list.append(volume(path))
+                for base, size in _extra_disks(data):
+                    path = conn.create_volume(data["storage"], base, size, default_disk_format,
+                                              meta_prealloc, default_disk_owner_uid, default_disk_owner_gid)
+                    created.append(path)
+                    volume_list.append(volume(path))
             elif data["template"]:
                 path = conn.clone_from_template(data["name"], conn.get_volume_path(data["template"], data["template_pool"]), data["storage"],
                                                 meta_prealloc, default_disk_owner_uid, default_disk_owner_gid)
@@ -1046,6 +1081,8 @@ class CreateInstance(Kind):
                     pool, _sep, name = image.partition("/")  # an existing volume is "pool/volume"
                     volume_list.append(volume(conn.get_volume_path(name, pool), device, bus))
 
+            if data.get("iso"):
+                volume_list.append(volume(_installation_media(conn, data), "cdrom", data["add_cdrom"]))
             if data["cloud_init"]:
                 ctx.set_phase(gettext_noop("Writing the cloud-init seed"))
                 keys = UserSSHKey.objects.filter(user=op.user).values_list("keypublic", flat=True)
@@ -1074,6 +1111,7 @@ class CreateInstance(Kind):
                 console_pass="random",  # without one, anyone reaching the VNC port is in
                 mac=data["mac"],
                 qemu_ga=data["qemu_ga"],
+                hostdevs=creation_hostdevs(conn, data["name"], data.get("host_devices")),
                 add_cdrom=data["add_cdrom"],
                 add_input=data["add_input"],
                 tpm_model=conn.get_tpm_model(data["arch"], data["machine"]) if data["tpm"] else None,

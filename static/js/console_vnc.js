@@ -1,5 +1,5 @@
 // The VNC console page: noVNC's RFB in the page's screen, driven from the
-// panel's bar: status, keys, clipboard, view, touch keyboard, reconnect.
+// panel's bar: status, keys, clipboard, view, touch keyboard.
 import RFB from './novnc/core/rfb.js';
 import Keyboard from './novnc/core/input/keyboard.js';
 import KeyTable from './novnc/core/input/keysym.js';
@@ -19,7 +19,7 @@ const url = scheme + window.location.host + '/novncd/?token=' + encodeURICompone
 const rfb = new RFB(document.getElementById('screen'), url,
     { credentials: config.password ? { password: config.password } : {} });
 
-// ---- status and reconnect
+// ---- connection status
 
 let connected = false;
 let closed = false;
@@ -33,6 +33,27 @@ function showStatus(text, color) {
 
 rfb.addEventListener('connect', () => {
     connected = true;
+    if (window.opener && window.top === window && resize.value === 'scale') {
+        const surface = document.getElementById('screen');
+        let timer;
+        const fit = () => {
+            clearTimeout(timer);
+            timer = setTimeout(() => {
+                const canvas = surface.querySelector('canvas');
+                if (!canvas?.width || !canvas.height || document.fullscreenElement) return;
+                observer.disconnect();
+                const dx = outerWidth - innerWidth;
+                const dy = outerHeight - innerHeight + document.querySelector('.console-bar').offsetHeight;
+                const ratio = Math.min(1, (screen.availWidth - dx) / canvas.width,
+                    (screen.availHeight - dy) / canvas.height);
+                if (ratio > 0) window.resizeTo(Math.round(canvas.width * ratio + dx),
+                    Math.round(canvas.height * ratio + dy));
+            }, 250);
+        };
+        const observer = new MutationObserver(fit);
+        observer.observe(surface, {subtree: true, childList: true, attributeFilter: ['width', 'height']});
+        fit();
+    }
     showStatus(status.dataset.connected, 'success');
     rfb.focus();
 });
@@ -51,18 +72,13 @@ rfb.addEventListener('disconnect', (e) => {
         // noVNC calls a server's close clean too: the VM's stop, a migration, a restarted proxy
         showStatus(disconnecting ? status.dataset.disconnected : status.dataset.lost, 'danger');
     }
-    connectionButton.textContent = connectionButton.dataset.reconnect;
     credentialsDialog.hide();
 });
 // the token is good for one connection soon after the page loads: a new
 // connection takes a new page
 connectionButton.addEventListener('click', () => {
-    if (closed) {
-        window.location.reload();
-    } else {
-        disconnecting = true;
-        rfb.disconnect();
-    }
+    disconnecting = true;
+    rfb.disconnect();
 });
 
 // ---- the VNC password, when the server asks for it
@@ -222,7 +238,7 @@ function applyView() {
 }
 
 // a touch screen cannot scroll a screen larger than the window: it starts fitted
-resize.value = isTouchDevice && config.resize === 'off' ? 'scale' : config.resize;
+resize.value = (isTouchDevice || window.opener) && config.resize === 'off' ? 'scale' : config.resize;
 clip.checked = config.clip;
 viewOnly.checked = config.viewOnly;
 applyView();

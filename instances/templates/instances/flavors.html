@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Flavors" %}{% endblock %}
+{% block page_heading %}{% trans "Flavors" %}{% endblock %}
+{% block content %}
+<div class="card col-xl-8">
+    {% include 'create_flavors.html' %}
+</div>
+{% endblock %}

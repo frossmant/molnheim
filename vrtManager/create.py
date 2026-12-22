@@ -105,6 +105,7 @@ class wvmCreate(wvmConnect):
         add_input="default",
         tpm_model=None,
         panic_model=None,
+        hostdevs=(),
     ):
         """
         Create VM function. firmware: BIOS, UEFI or UEFI Secure Boot, of
@@ -286,4 +287,9 @@ class wvmCreate(wvmConnect):
         xml += """
               </devices>
             </domain>"""
+        if hostdevs:
+            from lxml import etree
+            tree = util.xml_tree(xml)
+            tree.find("devices").extend(hostdevs)
+            xml = etree.tostring(tree, encoding="unicode")
         return self._defineXML(xml)

@@ -91,7 +91,7 @@ class PageControls:
             "console": bool(doc.xpath("//button[@id='console_button']")),
             "vv file": bool(doc.xpath("//a[@href=$a]", a=reverse("instances:getvvfile", args=[pk]))),
             "vdi": bool(doc.xpath("//*[@id='vdi_url']")),
-            "power": form("poweron") or bool(doc.xpath("//button[@formaction=$a]", a=reverse("instances:poweroff", args=[pk]))),
+            "power": form("poweron") or form("poweroff"),
             "root password": form("rootpasswd"),
             "ssh key": form("add_public_key"),
             # a running VM with hotplug shows per-vCPU buttons instead of the CPU form
@@ -209,10 +209,10 @@ class PageControlsTestCase(PageControls, TestCase):
                 self.controls(admin)
                 self.assertEqual('id="vdi_url"' in self.last_page, shown)
 
-    def test_the_power_tab_offers_the_state_s_actions_and_confirms_a_power_cut(self):
+    def test_the_header_offers_the_state_s_actions_and_confirms_a_power_cut(self):
         admin = get_user_model().objects.create_superuser("power_admin", "pa@example.com", "x")
         owner = self.user("power_owner", owner={})
-        # each action under the state it leads to (active, suspended, off), the power cut ones after them
+        # Routine actions precede the forced actions in the header.
         for user, status, names in ((admin, 1, ["suspend", "poweroff", "powerforce", "powercycle"]),
                                     (admin, 3, ["resume", "powerforce"]), (owner, 3, []), (admin, 5, ["poweron"])):
             with self.subTest(user=user.username, status=status):
@@ -247,15 +247,15 @@ class PageControlsTestCase(PageControls, TestCase):
                 (switch,) = lxml_html.fromstring(self.last_page).xpath("//input[@id='autostart']")
                 self.assertEqual(switch.get("disabled") is not None, disabled)
 
-    def test_the_power_tab_marks_the_current_state_or_names_another(self):
+    def test_state_appears_once_beside_the_name(self):
         admin = get_user_model().objects.create_superuser("power_strip_admin", "ps@example.com", "x")
         for status, now in ((1, "Active"), (3, "Suspended"), (5, "Off"), (6, None)):
             with self.subTest(status=status):
                 self.controls(admin, status=status)
-                (tab,) = lxml_html.fromstring(self.last_page).xpath("//div[@id='power']")
-                marked = [s.text_content() for s in tab.xpath(".//span[@class='fw-semibold']")]
-                self.assertEqual(marked, [now] if now else [])
-                self.assertEqual("The VM's state: Crashed" in tab.text_content(), now is None)
+                doc = lxml_html.fromstring(self.last_page)
+                self.assertEqual(doc.xpath("//*[@id='vm-name']/following-sibling::span[1]/text()"), [now or "Crashed"])
+                self.assertFalse(doc.xpath("//*[@id='power-tab']"))
+                self.assertNotIn("A power cut:", doc.text_content())
 
     def test_a_running_paused_or_shut_off_vm_can_be_cloned(self):
         changer = self.user("vm_cloner", perms=("clone_instances",), owner={"is_change": True})

@@ -20,7 +20,7 @@ Molnheim is a web panel for libvirt hosts. libvirt is the source of truth; VMs k
 | Serving | nginx in front of gunicorn (gthread workers); nginx serves the static files |
 | Processes | systemd units on hosts, supervisord in the Docker image |
 
-Every page is sent with `X-Frame-Options: DENY` and `Content-Security-Policy: script-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'`: the panel runs only scripts it serves itself, cannot be shown in a frame, and its forms post only to its own origin.
+The embedded console permits same-origin framing only. Other pages are sent with `X-Frame-Options: DENY` and `Content-Security-Policy: script-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'`: the panel runs only scripts it serves itself, cannot be shown in a frame, and its forms post only to its own origin.
 
 ## Processes
 

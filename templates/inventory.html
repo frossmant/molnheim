@@ -1,0 +1,16 @@
+{% load i18n %}
+<div data-tree>
+{% for site, hosts in sites %}
+<details open><summary><i class="bi bi-buildings"></i> {{ site }}</summary>
+{% for host in hosts %}
+<details data-host="{% url 'inventory_resources' host.pk %}"><summary>{{ host.name }}</summary>
+<a href="{% url 'overview' host.pk %}">{% trans "Overview" %}</a>
+<details><summary>{% trans "Instances" %} · {{ host.guests|length }}</summary>
+{% for vm in host.guests %}<a href="{% url 'instances:instance' vm.pk %}">{{ vm.name }}</a>{% endfor %}</details>
+<div data-resources>…</div>
+</details>
+{% endfor %}</details>
+{% endfor %}
+{% if user.is_superuser %}<small class="text-body-secondary">{% trans "Datacenter" %} · {% trans "Tags" %} <code>dc-…</code></small>
+{% else %}{% for vm in owned %}<a href="{% url 'instances:instance' vm.pk %}">{{ vm.name }}</a>{% empty %}—{% endfor %}{% endif %}
+</div>

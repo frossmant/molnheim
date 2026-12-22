@@ -26,6 +26,7 @@
                             <option value="power">Power operator</option>
                             <option value="console">Console user</option>
                             <option value="operator">Power and console</option>
+                            {% for role in vm_roles %}<option value="custom-{{ role.pk }}">{{ role.name }}</option>{% endfor %}
                         </select>
                         {% else %}
                         <p class="mb-0">{% trans "Every user who is not an administrator is already an owner." %}</p>

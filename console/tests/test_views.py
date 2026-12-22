@@ -79,6 +79,11 @@ class ConsoleViewsTestCase(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, "console-vnc.html")
+        self.assertEqual(response["X-Frame-Options"], "DENY")
+        embedded = self.client.get(self.url, {"embedded": "1"})
+        self.assertEqual(embedded["X-Frame-Options"], "SAMEORIGIN")
+        self.assertIn("frame-ancestors 'self'", embedded["Content-Security-Policy"])
+        self.assertContains(embedded, "Close console")
         config = vnc_config(response)
         signer = TimestampSigner(salt="console.novnc")
         unsigned = signer.unsign(config["token"], max_age=120)

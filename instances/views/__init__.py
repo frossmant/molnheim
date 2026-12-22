@@ -6,6 +6,7 @@ import subprocess
 from concurrent.futures import ThreadPoolExecutor
 
 from accounts.models import UserInstance, UserSSHKey
+from accounts.models import VMRole
 from admin.decorators import superuser_only
 from appsettings.settings import app_settings
 from computes.forms import TagsForm
@@ -49,7 +50,7 @@ from vmbackups.utils import backup_problem, vm_tab
 from .. import utils
 from ..api.serializers import DestroyOptionsSerializer
 from ..forms import ConsoleForm
-from ..states import POWER_STATES, STATES, UNKNOWN, allowed_actions
+from ..states import STATES, UNKNOWN, allowed_actions
 
 # the VM page waits this long (seconds) for the compute's drbdadm status
 DRBD_STATUS_TIMEOUT = 10
@@ -244,7 +245,6 @@ def _instance_page(request, pk, instance, compute):
     can_open_console = utils.can_open_console(request.user, instance)
     can_power = request.user.is_superuser or bool(userinstance and userinstance.is_power)
     power_actions = allowed_actions(request.user, instance, instance.status)
-    power_states = POWER_STATES  # the power tab names any other state above its strip
     # a remote viewer on the user's computer reaches a VNC or SPICE console that listens beyond the host's loopback
     vdi_reachable = instance.console_type in ("vnc", "spice") and not util.is_loopback(instance.console_listener_address)
     # root's password and keys change in a shut-off VM's disk (gstfsd on the host), or through a running VM's agent
@@ -343,6 +343,7 @@ def _instance_page(request, pk, instance, compute):
         "compute": compute,
         "computes": computes,
         "users": users,
+        "vm_roles": VMRole.objects.order_by("name") if request.user.is_superuser else (),
         "tags_form": TagsForm(initial={"tags": [t.name for t in instance.tags.all()]}) if request.user.is_superuser else None,
         "publickeys": publickeys,
         "userinstance": userinstance,
@@ -358,7 +359,6 @@ def _instance_page(request, pk, instance, compute):
         "can_clone": can_clone,
         "can_snapshot": can_snapshot,
         "power_actions": power_actions,
-        "power_states": power_states,
         "vdi_reachable": vdi_reachable,
         "guest_access_ready": guest_access_ready,
         "show_settings": show_settings,
@@ -526,6 +526,8 @@ def osinfo(request, pk):
 def guess_mac_address(request, vname):
     data = {"vname": vname}
     mac = utils.get_dhcp_mac_address(vname)
+    if request.GET.get("reserved") == "1":
+        return JsonResponse({"mac": mac or None})
     if not mac:
         mac = utils.get_random_mac_address()
     data["mac"] = mac
@@ -994,9 +996,12 @@ def add_owner(request, pk):
             entry.skip = True
         else:
             role = request.POST.get("role", "operator")
-            if role not in ("viewer", "power", "console", "operator"):
+            if role.startswith("custom-") and role[7:].isdigit():
+                flags = get_object_or_404(VMRole, pk=role[7:]).effective()
+            elif role not in ("viewer", "power", "console", "operator"):
                 raise PermissionDenied
-            flags = {"is_power": role in ("power", "operator"), "is_console": role in ("console", "operator")}
+            else:
+                flags = {"is_power": role in ("power", "operator"), "is_console": role in ("console", "operator")}
             entry.skip = not UserInstance.objects.get_or_create(instance=instance, user=user, defaults=flags)[1]
     if taken:
         failed_vm(request, instance, action, "only one owner is allowed")
@@ -1119,6 +1124,7 @@ from .creation import (
     create_instance_select_type as create_instance_select_type,
     refused_lists as refused_lists,
     create_instance as create_instance,
+    flavors as flavors,
     flavors_reply as flavors_reply,
     flavor_create as flavor_create,
     flavor_delete as flavor_delete,

@@ -1,7 +1,7 @@
 {# Modified for Molnheim. #}{% load static %}
 {% load i18n %}
 {% get_current_language as LANGUAGE_CODE %}<!DOCTYPE html>
-<html lang="{{ LANGUAGE_CODE }}">
+<html lang="{{ LANGUAGE_CODE }}" data-panel-theme="{{ panel_theme }}">
 
 <head>
     <meta charset="utf-8">
@@ -20,7 +20,7 @@
 <body>
     {# the whole window, 100dvh: vh-100 would run under a phone browser's bar #}
     <div class="d-flex flex-column p-0 bg-dark" style="height: 100dvh;">
-        <nav class="navbar navbar-expand-md navbar-dark bg-primary py-1" aria-label="{% trans "Console" %}">
+        <nav class="navbar navbar-expand-lg console-bar border-bottom py-1" aria-label="{% trans "Console" %}">
             <div class="container-fluid">
                 <span class="navbar-brand py-0">{{ instance.name }}</span>
                 {% block navbarstatus %}{% endblock %}
@@ -34,15 +34,18 @@
                     <ul class="navbar-nav me-auto">
                         {% block navbarmenu %}{% endblock %}
                     </ul>
-                    {% block navbarend %}{% endblock %}
+
                 </div>
                 {% endblock %}
+                <button type="button" class="btn btn-sm btn-outline-secondary" id="connection_button"
+                        data-return="{% if instance %}{% url 'instances:instance' instance.id %}#access{% else %}/{% endif %}">{% trans "Close console" %}</button>
             </div>
         </nav>
         {% block content %}{% endblock %}
     </div>
     <script src="{% static "js/bootstrap.bundle.min.js" %}"></script>
 
+    <script src="{% static 'js/console_close.js' %}"></script>
     {% block foot %}{% endblock %}
 </body>
 

@@ -34,9 +34,9 @@
             {% if submitted_lists %}{{ submitted_lists|json_script:"submitted-lists" }}{% endif %}
             {% include "instances/form_errors.html" with form=vm_form %}
 
-            <section class="card mb-3" aria-labelledby="size-heading">
+            <section class="card mb-3" data-step="{% trans 'Name' %}" aria-labelledby="size-heading">
                 <div class="card-body">
-                    <h2 class="h5 card-title" id="size-heading">{% trans "Name and size" %}</h2>
+                    <h2 class="h5 card-title" id="size-heading">{% trans "Name" %}</h2>
                     <div class="mb-3">
                         <label for="vm_name" class="form-label">{% trans "Name" %}</label>
                         <input id="vm_name" type="text" class="form-control{{ vm_form.name|invalid }}" name="name"
@@ -46,12 +46,14 @@
                         {% field_error vm_form.name "vm_name" %}
                     </div>
 
+                </div>
+            </section>
+            <section class="card mb-3" data-step="{% trans 'Size' %}">
+                <div class="card-body">
+                    <h2 class="h5">{% trans "Size" %}</h2>
                     <div class="mb-3">
                         <div class="d-flex align-items-center mb-1">
                             <span class="form-label mb-0" id="presets-label">{% trans "Presets" %}</span>
-                            <button type="button" class="btn btn-link btn-sm ms-auto" data-bs-toggle="modal" data-bs-target="#flavors-dialog">
-                                {% trans "Manage flavors" %}
-                            </button>
                         </div>
                         {% include 'create_presets.html' %}
                         <div id="preset-status" class="visually-hidden" role="status"></div>
@@ -112,7 +114,7 @@
                 </div>
             </section>
 
-            <section class="card mb-3" aria-labelledby="disk-heading">
+            <section class="card mb-3" data-step="{% trans 'Disk' %}" aria-labelledby="disk-heading">
                 <div class="card-body">
                     <h2 class="h5 card-title" id="disk-heading">{% trans "Disk" %}</h2>
                     <fieldset class="mb-3">
@@ -154,6 +156,9 @@
                                 </div>
                             </div>
                         </div>
+                        <div id="extra-disks" data-size="{% trans 'Size (GiB)' %}" data-remove="{% trans 'Remove' %}"></div>
+                        {{ extra_disks|json_script:"extra-disk-values" }}
+                        <button class="btn btn-outline-secondary btn-sm mt-3" type="button" id="add-disk">{% trans "Add disk" %}</button>
                     </fieldset>
 
                     <fieldset id="source-existing" class="disk-source"{% if disk_source != "existing" %} hidden disabled{% endif %}>
@@ -224,7 +229,7 @@
                 </div>
             </section>
 
-            <section class="card mb-3" aria-labelledby="network-heading">
+            <section class="card mb-3" data-step="{% trans 'Networks' %}" aria-labelledby="network-heading">
                 <div class="card-body">
                     <h2 class="h5 card-title" id="network-heading">{% trans "Networks" %}</h2>
                     <label for="network-control" class="form-label">{% trans "Add networks" %}</label>
@@ -249,7 +254,42 @@
                 </div>
             </section>
 
-            <section class="accordion mb-3" aria-labelledby="advanced-heading">
+            <section class="card card-body mb-3" data-step="{% trans 'Installation media' %}">
+                <h2 class="h5">{% trans "Installation media" %}</h2>
+                <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="vm_add_cdrom" class="form-label">{% trans "CD-ROM" %}</label>
+                                <select id="vm_add_cdrom" class="form-select{{ vm_form.add_cdrom|invalid }}" name="add_cdrom"{% error_attrs vm_form.add_cdrom "vm_add_cdrom" %}>
+                                    <option value="None"{% if vm_form.add_cdrom.value == "None" %} selected{% endif %}>{% trans "None" %}</option>
+                                    {% for bus in cdrom_buses %}
+                                    <option value="{{ bus }}"{% if bus == vm_form.add_cdrom.value %} selected{% endif %}>{% trans bus %}</option>
+                                    {% endfor %}
+                                </select>
+                                {% field_error vm_form.add_cdrom "vm_add_cdrom" %}
+                            </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="iso-pool">{% trans "Storage pool" %}</label>
+                        <select id="iso-pool" class="form-select">
+                            <option value="">{% trans "None" %}</option>
+                            {% for pool in storages %}<option>{{ pool }}</option>{% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label" for="iso">{% trans "ISO image" %}</label>
+                        <select class="form-select" name="iso" id="iso" data-initial="{{ request.POST.iso }}">
+                            <option value="">{% trans "None" %}</option>
+                        </select>
+                    </div>
+                </div>
+            </section>
+            <section class="card card-body mb-3" data-step="{% trans 'Host devices' %}">
+                <h2 class="h5">{% trans "Host devices" %}</h2>
+                <p>{% trans "Devices of the host given to the VM. The VM starts only on a host that has them; it is not migrated while it has them, and its clones get none." %}</p>
+                {{ selected_devices|json_script:"selected-devices" }}
+                <button class="btn btn-outline-secondary align-self-start" id="list-devices" type="button">{% trans "Show PCI and USB devices" %}</button>
+                <div id="device-list" class="mt-2" role="status" data-empty="{% trans 'No available devices' %}" data-error="{% trans 'Unable to load devices' %}"></div>
+            </section>
+            <section class="accordion mb-3" data-step="{% trans 'Advanced' %}" aria-labelledby="advanced-heading">
                 <div class="accordion-item">
                     <h2 class="accordion-header" id="advanced-heading">
                         <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#advanced"
@@ -308,16 +348,6 @@
                                 {% field_error vm_form.listener_addr "vm_listener_addr" %}
                             </div>
                             <div class="col-md-6">
-                                <label for="vm_add_cdrom" class="form-label">{% trans "CD-ROM" %}</label>
-                                <select id="vm_add_cdrom" class="form-select{{ vm_form.add_cdrom|invalid }}" name="add_cdrom"{% error_attrs vm_form.add_cdrom "vm_add_cdrom" %}>
-                                    <option value="None"{% if vm_form.add_cdrom.value == "None" %} selected{% endif %}>{% trans "None" %}</option>
-                                    {% for bus in cdrom_buses %}
-                                    <option value="{{ bus }}"{% if bus == vm_form.add_cdrom.value %} selected{% endif %}>{% trans bus %}</option>
-                                    {% endfor %}
-                                </select>
-                                {% field_error vm_form.add_cdrom "vm_add_cdrom" %}
-                            </div>
-                            <div class="col-md-6">
                                 <label for="vm_add_input" class="form-label">{% trans "Input device" %}</label>
                                 <select id="vm_add_input" class="form-select{{ vm_form.add_input|invalid }}" name="add_input"{% error_attrs vm_form.add_input "vm_add_input" %}>
                                     <option value="None"{% if vm_form.add_input.value == "None" %} selected{% endif %}>{% trans "None" %}</option>
@@ -350,28 +380,18 @@
                 </div>
             </section>
 
-            <div class="d-flex flex-wrap gap-2 justify-content-end mb-4">
+            {% include "instances/wizard_controls.html" %}
+            <div data-finish class="d-flex flex-wrap gap-2 justify-content-end mb-4">
                 <a class="btn btn-link" href="{% url 'instances' compute.id %}">{% trans "Cancel" %}</a>
                 <button type="submit" class="btn btn-primary" name="create" value="1" formnovalidate>{% trans "Create VM" %}</button>
             </div>
         </form>
         {% endif %}
     </div>
-
-    <div class="modal fade" id="flavors-dialog" tabindex="-1" aria-labelledby="flavors-dialog-title" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-scrollable">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h2 class="modal-title h5" id="flavors-dialog-title">{% trans "Flavors" %}</h2>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% trans "Close" %}"></button>
-                </div>
-                {% include 'create_flavors.html' %}
-            </div>
-        </div>
-    </div>
 {% endblock %}
 
 {% block script %}
 <script src="{% static 'js/tom-select.complete.min.js' %}"></script>
 <script src="{% static 'js/create_instance.js' %}"></script>
+<script src="{% static 'js/vm_wizard.js' %}"></script>
 {% endblock %}

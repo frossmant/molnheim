@@ -50,7 +50,13 @@
                         {% endfor %}
                     </select>
                 </div>
+                <input type="hidden" name="sort" value="{{ sort }}">
+                <div class="w-100"></div>
+                <label class="col small">{% trans "Resource" %}<input class="form-control form-control-sm" name="resource" value="{{ filters.resource }}"></label>
+                <label class="col small">{% trans "Created" %} · {% trans "From" %}<input class="form-control form-control-sm" type="date" name="from" value="{{ filters.from }}"></label>
+                <label class="col small">{% trans "To" %}<input class="form-control form-control-sm" type="date" name="until" value="{{ filters.until }}"></label>
                 <div class="col-12 col-lg-auto d-flex gap-2 justify-content-end">
+                    <button class="btn btn-sm btn-outline-secondary align-self-end">{% trans "Apply" %}</button>
                     {% if filtered %}<a class="btn btn-sm btn-link" href="{% url 'operations:jobs' %}">{% trans "Clear the filters" %}</a>{% endif %}
                 </div>
             </form>
@@ -68,10 +74,11 @@
             <table class="table table-hover align-middle mb-0">
                 <thead>
                     <tr>
-                        <th scope="col">{% trans "Job" %}</th>
-                        <th scope="col" class="d-none d-md-table-cell">{% trans "Resource" %}</th>
-                        {% if request.user.is_superuser %}<th scope="col" class="d-none d-md-table-cell">{% trans "User" %}</th>{% endif %}
-                        <th scope="col" class="text-end">{% trans "State" %}</th>
+                        {% for label, query, direction in headers %}
+                        <th scope="col" class="text-nowrap{% if not forloop.first and not forloop.last %} d-none d-md-table-cell{% endif %}"{% if direction %} aria-sort="{{ direction }}"{% endif %}>
+                            <a class="text-body text-decoration-none" href="?{{ query }}">{{ label }} {% if direction == 'ascending' %}↑{% elif direction %}↓{% else %}<span class="text-body-secondary">↕</span>{% endif %}</a>
+                        </th>
+                        {% endfor %}
                     </tr>
                 </thead>
                 <tbody>
@@ -98,12 +105,15 @@
                                 {% elif op.state == "failed" or op.state == "uncertain" %}
                                     <div class="small text-body-secondary" title="{{ row.error }}">{{ row.error|truncatechars:80 }}</div>
                                 {% endif %}
-                                <div class="small text-body-secondary">{{ op.created_at|date:"Y-m-d H:i:s T" }}{% if request.user.is_superuser %}<span class="d-md-none"> &middot; {{ row.username }}</span>{% endif %}</div>
-                                {# below md the hidden columns show here #}
+                                {% if request.user.is_superuser %}<span class="d-md-none"> &middot; {{ row.username }}</span>{% endif %}
                                 <div class="d-md-none small">{% include "operations/resource_link.html" with url=op.resource_url label=row.resource_label %}</div>
+                                <div class="d-md-none small text-body-secondary">{{ op.created_at|date:"Y-m-d H:i:s T" }}<br>{{ op.started_at|date:"H:i:s"|default:"—" }} → {{ op.finished_at|date:"H:i:s"|default:"—" }}</div>
                             </td>
                             <td class="d-none d-md-table-cell">{% include "operations/resource_link.html" with url=op.resource_url label=row.resource_label %}</td>
-                            {% if request.user.is_superuser %}<td class="text-nowrap d-none d-md-table-cell">{{ row.username }}</td>{% endif %}
+                            {% if request.user.is_superuser %}<td class="d-none d-md-table-cell">{{ row.username }}</td>{% endif %}
+                            <td class="small text-nowrap d-none d-md-table-cell">{{ op.created_at|date:"Y-m-d H:i:s T"|default:"—" }}</td>
+                            <td class="small text-nowrap d-none d-md-table-cell">{{ op.started_at|date:"Y-m-d H:i:s T"|default:"—" }}</td>
+                            <td class="small text-nowrap d-none d-md-table-cell">{{ op.finished_at|date:"Y-m-d H:i:s T"|default:"—" }}</td>
                             <td class="text-end">{% include "operations/state_badge.html" with state=op.state %}</td>
                         </tr>
                     {% endfor %}

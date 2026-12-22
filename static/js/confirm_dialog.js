@@ -22,7 +22,7 @@ function confirmAction(action, question, danger, act, opener) {
     };
     dialog.addEventListener("hidden.bs.modal", function () {
         if (parent) {
-            // a form sent in place (the flavors) keeps its dialog; a page sent away does not care
+            // a form sent in place keeps its dialog; a page sent away does not care
             bootstrap.Modal.getOrCreateInstance(parent).show();
         } else if (!confirmed && opener && opener.isConnected) {
             var menu = opener.closest(".dropdown-menu");

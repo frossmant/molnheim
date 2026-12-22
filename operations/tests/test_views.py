@@ -299,7 +299,7 @@ class JobsPageTestCase(TransactionTestCase):
         html = self.client.get(reverse("operations:jobs")).content.decode()
         # below md only Job and State are columns
         for header in ("Resource", "User"):
-            self.assertIn(f'<th scope="col" class="d-none d-md-table-cell">{header}</th>', html)
+            self.assertRegex(html, rf'<th scope="col" class="text-nowrap d-none d-md-table-cell">\s*<a [^>]+>{header} ')
         self.assertIn('<span class="d-md-none"> &middot; page_user</span>', html)
         narrow = re.search(r'<div class="d-md-none small">(.*?)</div>', html, re.S).group(1)
         self.assertIn('<span class="text-nowrap">molnheim-test-vm</span>', narrow)

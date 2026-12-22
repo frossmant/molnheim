@@ -216,6 +216,32 @@ def pools(request, compute_id):
     return JsonResponse([p for p in sorted(found, key=lambda p: p["name"]) if not types[0] or p["type"] in types], safe=False)
 
 
+def protection():
+    """Find each VM's latest intact restore point, including its dependencies."""
+    backups = list(Backup.objects.filter(state=Backup.READY).only(
+        "instance_id", "parent_id", "created_at", "verified_at", "damage").order_by("-created_at"))
+    by_id = {b.pk: b for b in backups}
+    points = {}
+    for point in backups:
+        if not point.instance_id or point.instance_id in points:
+            continue
+        seen = set()
+        verified = True
+        item = point
+        while item and not item.damage and item.pk not in seen:
+            verified = verified and bool(item.verified_at)
+            if not item.parent_id:
+                points[point.instance_id] = (point.created_at, verified)
+                break
+            seen.add(item.pk)
+            item = by_id.get(item.parent_id)
+    rows = [(vm, *points.get(vm.pk, (None, False))) for vm in
+            Instance.objects.filter(is_template=False).only("name", "compute").order_by("name")]
+    covered = sum(bool(at) for vm, at, ok in rows)
+    return {"coverage": sorted(rows, key=lambda row: bool(row[1])), "covered": covered,
+            "verified": sum(ok for vm, at, ok in rows), "missing": len(rows) - covered}
+
+
 @superuser_only
 def index(request):
     """Every backup, newest first; filtered by VM name, target and state."""
@@ -237,6 +263,7 @@ def index(request):
     for backup in page:
         backup.tombstone = backup.vm_uuid in removed
     return render(request, "vmbackups/index.html", {
+        **protection(),
         "rows": page.object_list, "page": page, "targets": BackupTarget.objects.order_by("name"),
         "vm": vm, "target": target, "state": state, "pending_deletes": pending_deletes(),
         "page_query": urlencode({k: v for k, v in request.GET.items() if k != "page"}),

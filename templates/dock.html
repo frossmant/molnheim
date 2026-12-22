@@ -1,0 +1,9 @@
+{% load i18n static %}
+<aside id="work-dock" class="small shadow" data-activity="{% url 'activity' %}" data-inventory="{% url 'inventory' %}">
+<div id="work-tree" hidden></div>
+<div id="work-jobs" hidden></div>
+<div class="d-flex">
+<button type="button" class="btn btn-sm text-body" aria-expanded="false" aria-controls="work-tree"><i class="bi bi-diagram-3"></i> {% trans "Inventory" %}</button>
+<button type="button" class="btn btn-sm text-body" aria-expanded="false" aria-controls="work-jobs"><i class="bi bi-list-task"></i> {% trans "Jobs" %} <b>…</b> · {% trans "Alarms" %} <b>…</b></button>
+</div></aside>
+<script defer src="{% static 'js/workspace.js' %}"></script>

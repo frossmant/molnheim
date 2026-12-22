@@ -243,6 +243,8 @@ Use **Dashboard → Host health → Hardware sensors** or the host’s **Diagnos
 - `ipmiutil lan` supplies only interface mode, address assignment mode and serial-over-LAN status. `ipmitool` also provides manufacturer, model, FRU checksum, chassis faults, BMC firmware, controller availability, supported capabilities and system event log (SEL) usage where available. SEL overflow or use at 90% or more raises a warning.
 - Probes use fixed read commands with Linux `timeout` and `head`. The dashboard keeps up to 128 numeric readings per sample. No controller accounts, addresses, serial numbers or raw command output are saved. Molnheim never changes BMC settings, clears logs or issues IPMI power commands.
 
+On the dashboard, select one or more hosts and choose **Apply** to compare their resource history. **All hosts** resets the selection.
+
 ### Live host statistics
 
 Open **Dashboard → Host health → Live statistics** as an administrator. The same SSH host opt-in enables this page. For example, set `MOLNHEIM_HARDWARE_HOSTS=kvm01,kvm02` in the deployment environment and recreate the container. Enable only trusted hosts with verified SSH host keys.
@@ -255,7 +257,11 @@ When available, `tuned-adm active` supplies the current TuneD profile on the liv
 
 Administrators can open **Manage** on a VM to save notes, compare the next boot configuration against a baseline and review the snapshot tree. Set a count to keep the newest internal snapshots. Older internal leaves are marked for manual review. Current, parent and external snapshots stay protected from the review list. Delete only after checking the snapshot in the Snapshots tab.
 
-Use **Settings → Options** to change the description or mark a VM as a template. Choose a template on the dashboard to open the clone form. The disk and network tabs include filters for hosts with multiple devices.
+Choose **Use as a template** on a powered-off VM to open its template switch in **Settings → Options**. Turning it on disables autostart and prevents starting that VM. Clone it first if you need to keep the original available. Select a template on the dashboard or after choosing a host in **New VM**. Review its inherited configuration and disk names before cloning. Host devices stay with the original VM.
+
+For a new configuration, choose a machine type, enter a name, then step through size, disks, networks, installation media, host devices and advanced options. Additional new disks share the primary disk’s pool. Review the settings before submitting. Administrators manage size presets under **Flavors** in the sidebar.
+
+The VM header contains the power controls. **Power** groups forced actions, which require confirmation. **Access** opens a console inline or in a separate window. **Migrate** opens the destination and storage choices directly. The disk and network tabs include filters for hosts with multiple devices.
 
 Scheduled start, graceful shutdown and guest reboot use the job queue. Choose a future UTC time and optionally repeat every day. The worker skips runs more than ten minutes late, checks access again and records skipped actions in the event timeline. A reboot job requests a reboot from libvirt. Verify guest uptime to confirm completion. Bulk power and snapshot jobs show the most recent batch's progress in the same session.
 

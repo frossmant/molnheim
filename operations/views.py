@@ -45,6 +45,31 @@ def jobs(request):
     for field in ("state", "kind"):
         if value := request.GET.get(field):
             qs = qs.filter(**{field: value})
+    if request.user.is_superuser and (resource := request.GET.get("resource")):
+        qs = qs.filter(resource_label__icontains=resource)
+    from datetime import date
+    for key, lookup in (("from", "created_at__date__gte"), ("until", "created_at__date__lte")):
+        if value := request.GET.get(key):
+            try:
+                qs = qs.filter(**{lookup: date.fromisoformat(value)})
+            except ValueError:
+                qs = qs.none()
+    columns = [("kind", _("Job")), ("resource_label", _("Resource"))]
+    if request.user.is_superuser:
+        columns.append(("username", _("User")))
+    columns.extend([("created_at", _("Created")), ("started_at", _("Started")),
+                    ("finished_at", _("Finished")), ("state", _("State"))])
+    sort = request.GET.get("sort", "-created_at")
+    if sort not in {prefix + key for key, label in columns for prefix in ("", "-")}:
+        sort = "-created_at"
+    qs = qs.order_by(sort, "-pk")
+    headers = []
+    for key, label in columns:
+        params = request.GET.copy()
+        params.pop("page", None)
+        params["sort"] = "-" + key if sort == key else key
+        direction = "ascending" if sort == key else "descending" if sort == "-" + key else ""
+        headers.append((label, params.urlencode(), direction))
     batch = request.session.get("last_bulk", {})
     progress = None
     if batch and request.GET.get("kind") == batch["kind"]:
@@ -63,8 +88,8 @@ def jobs(request):
                    .exclude(worker=Operation.REQUEST).exists())
     return render(request, "operations/jobs.html",
                   {"page": page, "rows": rows, "batch": progress, "worker_last_seen": seen, "worker_unavailable": unavailable,
-                   "filters": request.GET, "active_states": Operation.ACTIVE,
-                   "filtered": any(request.GET.get(field) for field in ("compute", "username", "state", "kind")),
+                   "headers": headers, "sort": sort, "filters": request.GET, "active_states": Operation.ACTIVE,
+                   "filtered": any(request.GET.get(field) for field in ("compute", "username", "state", "kind", "resource", "from", "until")),
                    "follow": any(op.state in Operation.ACTIVE for op in page.object_list) or bool(progress and progress["done"] < progress["total"]),
                    "states": Operation.ACTIVE + Operation.TERMINAL,
                    "kinds": sorted((name, _(kind.label)) for name, kind in jobs_module.KINDS.items()),

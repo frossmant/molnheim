@@ -34,10 +34,7 @@ def latest():
     return hosts
 
 
-def graph(host, hours):
-    now = timezone.now()
-    start = now - timedelta(hours=hours)
-    rows = list(HostSample.objects.filter(compute=host, at__gte=start).defer("hardware").order_by("at"))
+def graph(host, hours, start, rows):
     charts = []
     for key in (*METRICS, "temperature"):
         if key == "temperature" and not enabled(host):
@@ -51,7 +48,7 @@ def graph(host, hours):
                 continue
             if last is None or row.at - last > timedelta(minutes=12):
                 segments.append([])
-            x = round((row.at - start).total_seconds() / (hours * 6))
+            x = round((row.at - start).total_seconds() / (hours * 6), 2)
             level = max(0, min(100, round(value / 1.5))) if key == "temperature" else value
             segments[-1].append(f"{x},{100-level}")
             last = row.at
@@ -66,6 +63,23 @@ def dashboard(request):
     return render(request, "dashboard.html", dashboard_data(request))
 
 
+def balance(hosts, vms):
+    """Review candidates only. Migration still needs the ordinary target checks."""
+    eligible = [h for h in hosts if h.fresh and h.sample.online and not h.maintenance
+                and None not in (h.sample.cpu, h.sample.memory)]
+    if len(eligible) < 2:
+        return
+    pressure = lambda h: max(h.sample.cpu, h.sample.memory)
+    target = min(eligible, key=pressure)
+    if pressure(target) > 65:
+        return
+    for host in eligible:
+        if pressure(host) >= 75 and pressure(host) - pressure(target) >= 25:
+            guests = [vm for vm in vms if vm["compute_id"] == host.pk and not vm["is_template"]]
+            if guests:
+                yield host, target, guests
+
+
 def dashboard_data(request, charts=True):
     user = request.user
     vms = Instance.objects.order_by("name")
@@ -78,16 +92,33 @@ def dashboard_data(request, charts=True):
     for op in recent + attention:
         op.display = shown_label(op, user)
         op.action = label_of(op.kind)
-    context = {"vms": list(vms.values("pk", "name", "uuid", "is_template")),
+    context = {"vms": list(vms.values("pk", "name", "uuid", "is_template", "compute_id")),
                "recent": recent, "attention": attention, "active": ops.filter(state__in=Operation.ACTIVE).count()}
     context.update(blueprints=[vm for vm in context["vms"] if vm["is_template"]], failed_count=failed.count())
     if user.has_perm("accounts.monitor_hosts"):
         hosts = latest()
-        hours = 168 if request.GET.get("hours") == "168" else 24
+        if user.is_superuser:
+            context["moves"] = list(balance(hosts, context["vms"]))
+        hours = {"1": 1, "168": 168}.get(request.GET.get("hours"), 24)
         selected = next((h for h in hosts if str(h.pk) == request.GET.get("host")), hosts[0] if hosts else None)
-        if selected and charts:
-            context["hardware_enabled"] = enabled(selected)
-            context["charts"], context["history"], context["changes"] = graph(selected, hours)
+        if hosts and charts:
+            ids = set(request.GET.getlist("host"))
+            chosen = [host for host in hosts if str(host.pk) in ids] or hosts
+            start = timezone.now() - timedelta(hours=hours)
+            samples = {host.pk: [] for host in chosen}
+            query = HostSample.objects.filter(compute_id__in=list(samples), at__gte=start)
+            for row in query.defer("hardware", "warnings").order_by("at").iterator():
+                samples[row.compute_id].append(row)
+            lines = {}
+            for i, host in enumerate(hosts):
+                host.chosen = host.pk in samples
+                host.hue = (i * 137 + 213) % 360
+                if host.chosen:
+                    host.hardware_enabled = enabled(host)
+                    series, host.history, host.changes = graph(host, hours, start, samples[host.pk])
+                    for key, segments, value in series:
+                        lines.setdefault(key, []).append((host, segments, value))
+            context.update(chosen=chosen, charts=lines.items())
         context.update(hosts=hosts, selected=selected, hours=hours, limits=thresholds(),
                        online=sum(h.fresh and h.sample.online for h in hosts),
                        certificates=certificates(timezone.now()))

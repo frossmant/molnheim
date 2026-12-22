@@ -12,7 +12,7 @@ from .models import BackupPolicy, BackupTarget
 
 def offer_pools(field, types=()):
     """The pool field offers the chosen compute's active file pools (of these types), as
-    pool_choices.js reads them (views.pools); a name can still be typed."""
+    pool_choices.js reads them (views.pools)."""
     field.widget.attrs["data-pools"] = reverse("vmbackups:pools", args=[0]) + "?types=" + ",".join(types)
 
 
@@ -20,11 +20,19 @@ class TargetPoolForm(forms.Form):
     """A compute's storage pool for a target; computes that have one already are not offered."""
 
     compute = forms.ModelChoiceField(Compute.objects.all(), label=_("Compute"))
-    pool = forms.CharField(label=_("Storage pool"), max_length=128)
+    pool = forms.CharField(label=_("Storage pool"), max_length=128, strip=False,
+                           widget=forms.Select(choices=[("", _("Choose…"))]))
 
     def __init__(self, *args, target=None, **kwargs):
         super().__init__(*args, **kwargs)
         offer_pools(self.fields["pool"], TARGET_TYPES)
+        # Re-select only if the submitted name is returned by this host.
+        self.fields["pool"].widget.attrs.update({
+            "data-initial": self["pool"].value() or "",
+            "data-loading": _("Loading pools…"),
+            "data-empty": _("No active directory or NFS pools available"),
+            "data-error": _("Unable to load pools"),
+        })
         if target is not None:
             self.fields["compute"].queryset = Compute.objects.exclude(backuptargetpool__target=target)
 

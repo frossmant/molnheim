@@ -1,12 +1,12 @@
 // The serial console page: xterm.js on socketiod (Socket.IO behind nginx's
-// /socket.io/), driven from the panel's bar: status, keys, reconnect.
+// /socket.io/), driven from the panel's bar: status, keys, close.
 import { bindFullscreen, bindKeyAction } from './console_keys.js';
 
 const status = document.getElementById('status');
 const connectionButton = document.getElementById('connection_button');
 
 // the page's signed token is the credential, good for two minutes: a new
-// connection takes a new page (Reconnect), not an automatic retry
+// connection takes a new page (open again), not an automatic retry
 const token = JSON.parse(document.getElementById('serial-token').textContent);
 const socket = io({ transports: ['websocket', 'polling'], auth: { token }, reconnection: false });
 
@@ -31,7 +31,6 @@ function resize() {
 function showStatus(text, color) {
     status.textContent = text;
     status.className = 'badge text-bg-' + color;
-    connectionButton.textContent = socket.connected ? connectionButton.dataset.disconnect : connectionButton.dataset.reconnect;
 }
 
 let output = false;
@@ -72,11 +71,7 @@ socket.on('disconnect', (reason) => {
 socket.on('connect_error', (err) => showStatus(err.message, 'danger'));
 
 connectionButton.addEventListener('click', () => {
-    if (socket.connected) {
-        socket.disconnect();
-    } else {
-        window.location.reload();
-    }
+    socket.disconnect();
 });
 
 const keys = { ctrlc: '\x03', ctrld: '\x04', ctrlz: '\x1a', ctrlbackslash: '\x1c', sendtab: '\t', sendesc: '\x1b' };

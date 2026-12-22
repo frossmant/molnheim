@@ -4,6 +4,17 @@
 
 ### Features
 
+- Review and acknowledge per-VM tuning suggestions.
+- Browse inventory and follow jobs and alarms across pages.
+- Review backup protection and host load, and reuse VM permission templates.
+- Group VM settings, fit console windows and sort jobs by start or finish time.
+
+- Create VMs in steps and review disks, installation media and host devices.
+- Manage flavors from the sidebar and migrate VMs from their action bar.
+- Compare host charts and open a console inside the VM page.
+- Choose backup pools from the selected host.
+- Use Swedish, French or German.
+
 - Pair mobile and desktop apps with revocable device tokens.
 - Read host and VM statistics and manage resources through the API.
 - Assign power and console access separately for each VM.

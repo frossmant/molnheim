@@ -5,6 +5,7 @@ from computes.models import Compute
 from computes.utils import libvirt_compute_lock, refresh_instance_database
 from django.conf import settings
 from django.contrib import messages
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.translation import gettext as _
@@ -18,7 +19,7 @@ from vrtManager import util
 from vrtManager.create import cpu_choices, wvmCreate
 from vrtManager.nodedevs import check_hostdevs
 from ..forms import FlavorForm, NewVMForm
-from ..models import Flavor
+from ..models import Flavor, Instance
 from . import CDROM_BUSES, from_script, get_safe_redirect
 
 
@@ -83,6 +84,7 @@ def create_instance_select_type(request, compute_id):
 
     return render(request, "create_instance_w1.html", {
         "compute": compute,
+        "blueprints": Instance.objects.filter(compute=compute, is_template=True).order_by("name"),
         "hypervisors": hypervisors,
         "default_arch": app_settings.INSTANCE_ARCH_DEFAULT_TYPE,
         "default_machine": app_settings.INSTANCE_MACHINE_DEFAULT_TYPE,
@@ -129,8 +131,9 @@ def create_instance(request, compute_id, arch, machine):
         "compute_id": compute_id,
         "arch": arch,
         "machine": machine,
+        "extra_disks": request.POST.getlist("extra_disk"),
+        "selected_devices": request.POST.getlist("host_devices"),
         "flavors": Flavor.objects.order_by("id"),
-        "flavor_form": FlavorForm(),
         "disk_sources": DISK_SOURCES,
         "disk_source": disk_source,
         "storages": [],  # not read: the page has no pool or network to offer
@@ -144,6 +147,10 @@ def create_instance(request, compute_id, arch, machine):
             compute.password,
             compute.type
         )
+
+        if request.method == "GET" and "host_devices" in request.GET:
+            from vrtManager.nodedevs import creation_devices
+            return JsonResponse({"devices": list(creation_devices(conn))})
 
         default_firmware = app_settings.INSTANCE_FIRMWARE_DEFAULT_TYPE
         default_cpu_mode = app_settings.INSTANCE_CPU_DEFAULT_MODE
@@ -198,6 +205,9 @@ def create_instance(request, compute_id, arch, machine):
                     refused = True
                     if form.is_valid():
                         data = form.cleaned_data
+                        data["extra_disks"] = request.POST.getlist("extra_disk")
+                        data["iso"] = request.POST.get("iso", "")
+                        data["host_devices"] = request.POST.getlist("host_devices")
                         images = data["images"].split(",") if data["images"] else []
                         raw = {**data, "compute": compute.id, "arch": arch, "machine": machine,
                                "devices": [[request.POST.get(f"device{i}", ""), request.POST.get(f"bus{i}", "")]
@@ -227,6 +237,13 @@ def create_instance(request, compute_id, arch, machine):
     return render(request, "create_instance_w2.html", context)
 
 
+@superuser_only
+def flavors(request):
+    return render(request, "instances/flavors.html", {
+        "flavors": Flavor.objects.order_by("id"), "flavor_form": FlavorForm(),
+    })
+
+
 def flavors_reply(request, flavor_form):
     return render(request, "create_flavors_reply.html",
                   {"flavors": Flavor.objects.order_by("id"), "flavor_form": flavor_form})
@@ -241,7 +258,7 @@ def flavor_create(request):
         if from_script(request):
             return flavors_reply(request, FlavorForm())
         messages.success(request, _("Flavor created"))
-        return get_safe_redirect(request, default=reverse("instances:index"))
+        return get_safe_redirect(request, default=reverse("instances:flavors"))
     if from_script(request):
         return flavors_reply(request, form)
 
@@ -261,7 +278,7 @@ def flavor_delete(request, pk):
         if from_script(request):
             return flavors_reply(request, FlavorForm())
         messages.success(request, _("Flavor deleted"))
-        return get_safe_redirect(request, default=reverse("instances:index"))
+        return get_safe_redirect(request, default=reverse("instances:flavors"))
 
     return render(
         request,

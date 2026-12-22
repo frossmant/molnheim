@@ -6,9 +6,9 @@
 {% load operations %}
 <div class="tab-pane" id="settings" role="tabpanel">
     <!-- Nav tabs -->
-    <div class="card">
-    <div class="card-header bg-transparent pb-0">
-    <ul class="nav nav-underline nav-fill flex-nowrap overflow-x-auto text-nowrap p-1 small" role="tablist" aria-label="Instance settings">
+    <div class="card settings-layout">
+    <div class="settings-menu">
+    <ul class="nav nav-pills p-2 small" role="tablist" aria-label="Instance settings">
         {% if instance.guest_agent_ready %}
             <li class="nav-item" role="presentation">
                 <button class="px-1 nav-link" data-bs-toggle="tab" id="osinfo-tab" data-bs-target="#osinfo" type="button" role="tab" aria-controls="osinfo" aria-selected="false">
@@ -17,11 +17,13 @@
             </li>
         {% endif %}
         {% if request.user.is_superuser %}
+            <li role="presentation" class="settings-label">{% trans "Firmware" %}</li>
             <li class="nav-item" role="presentation">
                 <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#boot_opt" type="button" role="tab" aria-controls="boot_opt" aria-selected="true">
                     {% trans "Boot" %}
                 </button>
             </li>
+            <li role="presentation" class="settings-label">{% trans "Hardware" %}</li>
             <li class="nav-item" role="presentation">
                 <button class="nav-link" data-bs-toggle="tab" data-bs-target="#disks" type="button" role="tab" aria-controls="disks" aria-selected="false">
                     {% trans "Disk" %}
@@ -50,6 +52,7 @@
             </li>
         {% endif %}
         {% if can_clone %}
+            <li role="presentation" class="settings-label">{% trans "Advanced" %}</li>
             <li class="nav-item" role="presentation">
                 <button class="nav-link" data-bs-toggle="tab" data-bs-target="#clone" type="button" role="tab" aria-controls="clone" aria-selected="false">
                     {% trans "Clone" %}
@@ -57,11 +60,6 @@
             </li>
         {% endif %}
         {% if request.user.is_superuser %}
-            <li class="nav-item" role="presentation">
-                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#migrate" type="button" role="tab" aria-controls="migrate" aria-selected="false">
-                    {% trans "Migrate" %}
-                </button>
-            </li>
             <li class="nav-item" role="presentation">
                 <button class="nav-link" data-bs-toggle="tab" data-bs-target="#xmledit" type="button" role="tab" aria-controls="xmledit" aria-selected="false">
                     {% trans "XML" %}
@@ -76,6 +74,7 @@
             </li>
         {% endif %}
         {% if request.user.is_superuser %}
+            <li role="presentation" class="settings-label">{% trans "Access" %}</li>
             <li class="nav-item" role="presentation">
                 <button class="nav-link" data-bs-toggle="tab" data-bs-target="#users" type="button" role="tab" aria-controls="users" aria-selected="false">
                     {% trans "Users" %}
@@ -94,6 +93,9 @@
         {% endif %}
         {% if request.user.is_superuser %}
         <div role="tabpanel" class="tab-pane active" id="boot_opt">
+            {% with fw=instance.firmware %}
+            <div class="mb-3 border-bottom pb-3 text-break"><strong>{% trans "Firmware" %}</strong> · {{ fw.loader|default:"BIOS" }} {{ fw.type|default:"" }}</div>
+            {% endwith %}
             {# the devices the VM tries in turn when it starts, and those it does not try; each moves on its own #}
             <section class="mb-4" aria-labelledby="boot-order-heading">
                 <h2 class="h6" id="boot-order-heading">{% trans "Boot order" %}</h2>
@@ -331,10 +333,10 @@
                 <div class="card">
                 <div class="list-group list-group-flush">
                 {% for network in instance.config_networks %}
-                    <article class="list-group-item py-3" aria-labelledby="nic-{{ forloop.counter0 }}">
+                    <article class="list-group-item py-3 vm-nic" aria-labelledby="nic-{{ forloop.counter0 }}">
                         {# the NIC as a cable from the VM to its source: solid while its link is up, dashed while down #}
                         <div class="d-flex flex-wrap align-items-center column-gap-3 row-gap-2">
-                            <div class="d-flex align-items-center gap-2 me-auto text-break">
+                            <div class="nic-route me-auto">
                                 <h3 class="h6 mb-0" id="nic-{{ forloop.counter0 }}">eth{{ forloop.counter0 }}</h3>
                                 <span class="nic-wire{% if network.state == 'up' %} nic-up{% endif %}" aria-hidden="true"></span>
                                 <span class="fw-semibold">{{ network.nic|default:"—" }}</span>
@@ -354,7 +356,7 @@
                             </div>
                         </div>
                         <div class="d-flex flex-wrap align-items-center column-gap-4 row-gap-1 mt-2">
-                            <span class="text-break text-body-secondary" data-address-mac="{{ network.mac }}" data-address-family="ipv4" data-empty="{% trans "No IPv4 address known" %}">{% trans "Reading…" %}</span>
+                            <span class="nic-ip text-break text-body-secondary" data-address-mac="{{ network.mac }}" data-address-family="ipv4" data-empty="{% trans "No IPv4 address known" %}">{% trans "Reading…" %}</span>
                             <form action="{% url 'instances:set_link_state' instance.id %}" method="post" aria-label="{% trans "Link state form" %}">{% csrf_token %}
                                 <input type="hidden" name="mac" value="{{ network.mac }}">
                                 <input type="hidden" name="set_link_state" value="{{ network.state }}">
@@ -554,108 +556,6 @@
             {% endif %}
         </div>
         {% endif %}
-        <div role="tabpanel" class="tab-pane" id="migrate">
-            {# a VM that cannot go anywhere gets the reason, not the form #}
-            {% if migrate_refusal %}
-            <p class="text-body-secondary mb-0">{{ migrate_refusal }}</p>
-            {% else %}
-            <form action="{% url 'instances:migrate' instance.id %}" method="post" aria-labelledby="migrate-route">{% csrf_token %}{% submission_key %}
-                <header class="border-bottom pb-3 mb-4">
-                    <h2 class="h6" id="migrate-route">{% trans "Migration route" %}</h2>
-                    <div class="row g-2 align-items-end">
-                        <div class="col">
-                            <label class="form-label small" for="migrate-from">{% trans "From" %}</label>
-                            <input class="form-control" id="migrate-from" value="{{ compute.name }}" readonly>
-                        </div>
-                        <div class="col-auto pb-2 text-body-secondary" aria-hidden="true">→</div>
-                        <div class="col">
-                            <label class="form-label small" for="migrate_compute">{% trans "To" %}</label>
-                            <select class="form-select" name="compute_id" id="migrate_compute">
-                                {% for comp in computes %}
-                                {% if comp.id != compute.id %}<option value="{{ comp.id }}">{{ comp.name }}</option>{% endif %}
-                                {% endfor %}
-                            </select>
-                        </div>
-                    </div>
-                    <p class="small text-body-secondary mt-3 mb-0">
-                        {% if instance.status == 1 %}{% trans "The VM is running: it migrates live, or paused for the transfer when Live migration is off." %}
-                        {% elif instance.status == 3 %}{% trans "The VM is paused: it stays paused on the destination." %}
-                        {% elif instance.status == 5 %}{% trans "The VM is shut off: it moves offline." %}{% endif %}
-                        {% trans "Both hosts need the same emulator; the VM's definition leaves the source host." %}
-                    </p>
-                </header>
-                <section class="card mb-3" aria-labelledby="migrate-storage">
-                    <div class="card-body">
-                        <h2 class="h6 mb-3" id="migrate-storage">{% bs_icon 'device-hdd' %} {% trans "Storage" %}</h2>
-                        <div id="migrate-plan" data-url="{% url 'instances:migrate_plan' instance.id %}" data-targets-url="{% url 'instances:migrate_targets' instance.id %}" aria-live="polite"
-                             data-checking-hosts="{% trans "Checking the hosts…" %}" data-hosts-failed="{% trans "The hosts could not be checked." %}"
-                             data-no-host="{% trans "No host can take the VM now." %}" data-checking-disks="{% trans "Checking the disks…" %}"
-                             data-disks-failed="{% trans "The disks could not be checked." %}"></div>
-                    </div>
-                </section>
-                <section class="card mb-4" aria-labelledby="migrate-transfer">
-                    <div class="card-body">
-                        <h2 class="h6 mb-3" id="migrate-transfer">{% bs_icon 'arrow-left-right' %} {% trans "Transfer settings" %}</h2>
-                        {% if instance.status == 1 or instance.status == 3 %}
-                        <div class="row g-3">
-                            <div class="col-12 col-md-6">
-                                <div class="form-check form-switch">
-                                    <input class="form-check-input" type="checkbox" role="switch" name="live_migrate" value="true" id="vm_live_migrate" aria-describedby="live-help" checked>
-                                    <label class="form-check-label fw-semibold" for="vm_live_migrate">{% trans "Live migration" %}</label>
-                                </div>
-                                <p class="small text-body-secondary mt-1 mb-0" id="live-help">{% trans "The VM keeps running while its memory is copied. Off, it is paused for the transfer." %}</p>
-                            </div>
-                            {% if instance.status == 1 %}
-                            <div class="col-12 col-md-6">
-                                <div class="form-check form-switch">
-                                    <input class="form-check-input" type="checkbox" role="switch" name="autoconverge" value="true" id="autoconverge" aria-describedby="autoconverge-help" checked>
-                                    <label class="form-check-label fw-semibold" for="autoconverge">{% trans "Auto converge" %}</label>
-                                </div>
-                                <p class="small text-body-secondary mt-1 mb-0" id="autoconverge-help">{% trans "Slows the guest's CPUs so that a busy VM's live migration can finish. Only with Live migration." %}</p>
-                            </div>
-                            <div class="col-12 col-md-6">
-                                <div class="form-check form-switch">
-                                    <input class="form-check-input" type="checkbox" role="switch" name="compress" value="true" id="compress" aria-describedby="compress-help">
-                                    <label class="form-check-label fw-semibold" for="compress">{% trans "Compressed" %}</label>
-                                </div>
-                                <p class="small text-body-secondary mt-1 mb-0" id="compress-help">{% trans "Compresses the memory sent: less network, more CPU on both hosts." %}</p>
-                            </div>
-                            {% endif %}
-                        </div>
-                        {% endif %}
-                        {# the switches that can lose data, set apart from how the memory moves #}
-                        <div{% if instance.status == 1 or instance.status == 3 %} class="border-top pt-3 mt-3"{% endif %}>
-                        <div class="row g-3">
-                            {% if instance.status == 1 %}
-                            <div class="col-12 col-md-6">
-                                <div class="form-check form-switch">
-                                    <input class="form-check-input" type="checkbox" role="switch" name="unsafe_migrate" value="true" id="vm_unsafe_migrate" aria-describedby="unsafe-help">
-                                    <label class="form-check-label fw-semibold" for="vm_unsafe_migrate">{% trans "Unsafe migration" %}</label>
-                                </div>
-                                <p class="small text-danger mt-1 mb-0" id="unsafe-help">{% trans "Skips libvirt's safety checks, such as a disk cache mode that can corrupt data in a migration." %}</p>
-                            </div>
-                            {% endif %}
-                            <div class="col-12 col-md-6">
-                                <div class="form-check form-switch">
-                                    <input class="form-check-input" type="checkbox" role="switch" name="delete_source" value="true" id="delete_source" aria-describedby="delete-source-help">
-                                    <label class="form-check-label fw-semibold" for="delete_source">{% trans "Delete the source files of copied disks" %}</label>
-                                </div>
-                                <p class="small text-danger mt-1 mb-0" id="delete-source-help">{% trans "After a migration that copied disks, their files on the source host go. Disks on shared storage stay." %}</p>
-                            </div>
-                        </div>
-                        </div>
-                    </div>
-                </section>
-                <footer class="border-top pt-3">
-                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
-                        <p class="small text-body-secondary mb-0">{% trans "Migration runs as a background job." %}</p>
-                        {# enabled once the disks of the chosen destination are shown #}
-                        <button type="submit" class="btn btn-primary ms-auto" name="migrate" disabled>{% trans "Migrate" %}</button>
-                    </div>
-                </footer>
-            </form>
-            {% endif %}
-        </div>
         <div role="tabpanel" class="tab-pane" id="xmledit">
             {% if instance.status != 5 %}
                 <p class="small text-body-secondary" id="xml-next-start">{% trans "This is the definition for the VM's next start; a saved change applies then." %}</p>
@@ -797,6 +697,7 @@
         {% if can_clone %}
         <div role="tabpanel" class="tab-pane" id="clone">
             <form action="{% url 'instances:clone' instance.id %}" method="post" aria-labelledby="clone-heading">{% csrf_token %}{% submission_key %}
+                <section data-step="{% trans 'Name' %}">
                 <header class="mb-4">
                     <h2 class="h6 mb-1" id="clone-heading">{% trans "Create a clone" %}</h2>
                     <p class="small text-body-secondary mb-0">{% blocktrans with name=instance.name %}Source VM: {{ name }}{% endblocktrans %}</p>
@@ -809,15 +710,23 @@
                     <label class="form-label" for="clone_name">{% trans "Clone name" %}</label>
                     <div class="row g-2">
                         <div class="col-12 col-sm">
-                            <input class="form-control" id="clone_name" name="name" type="text" maxlength="64" value="{{ instance.name }}-clone" aria-describedby="clone-name-help"
+                            <input class="form-control" id="clone_name" name="name" type="text" required maxlength="64" value="{{ instance.name }}-clone" aria-describedby="clone-name-help"
                                    data-source="{{ instance.name }}" data-guess-url="{% url 'instances:guess_clone_name' %}"
                                    data-guess-mac-url="{% url 'instances:guess_mac_address' '__name__' %}">
                         </div>
                         <div class="col-12 col-sm-auto">
-                            <button class="btn btn-outline-secondary" type="button" id="guess-clone-name">{% trans "Guess" %}</button>
+                            <button class="btn btn-outline-secondary" type="button" id="guess-clone-name">{% trans "Suggest DHCP name" %}</button>
                         </div>
                     </div>
-                    <p class="small text-body-secondary mt-1 mb-0" id="clone-name-help" data-no-name="{% trans "The DHCP file has no free name to suggest." %}"></p>
+                    <p class="small text-body-secondary mt-1 mb-0" id="clone-name-help" role="status"
+                       data-first="{% trans 'Enter the clone name first.' %}"
+                       data-checking="{% trans 'Checking the DHCP reservation…' %}"
+                       data-changed="{% trans 'The form changed. Check the reservation again.' %}"
+                       data-applied="{% trans 'Applied the reserved MAC to the first adapter.' %}"
+                       data-missing="{% trans 'No MAC reserved for this name. The current address is unchanged.' %}"
+                       data-failed="{% trans 'DHCP lookup failed. The address is unchanged.' %}"
+                       data-suggested="{% trans 'Suggested an unused DHCP name. Use Look up DHCP MAC to apply its reservation.' %}"
+                       data-manual="{% trans 'DHCP lookup failed. Enter the name manually.' %}" data-no-name="{% trans "No unused DHCP name found. Enter a clone name manually." %}">{% trans "Enter a name or suggest an unused DHCP reservation. Changing the name updates the volume names." %}</p>
                     {% elif app_settings.CLONE_INSTANCE_AUTO_NAME == 'True' %}
                     <label class="form-label" for="clone_instance_auto_name">{% trans "Clone name" %}</label>
                     <input class="form-control" id="clone_instance_auto_name" type="text" value="{% trans "Automatic" %}" disabled>
@@ -830,7 +739,29 @@
                     </select>
                     {% endif %}
                 </div>
+                </section>
+                <section data-step="{% trans 'Size' %}">
+                <fieldset class="mb-4" aria-describedby="clone-size-help">
+                    <legend class="h6">{% trans "Size" %}</legend>
+                    <div class="row g-3">
+                        <div class="col-6 col-md-3">
+                            <label class="form-label" for="clone-vcpu">{% trans "vCPUs" %}</label>
+                            <input class="form-control" id="clone-vcpu" name="clone-vcpu" type="number" min="1" max="{{ vcpu_host }}" inputmode="numeric" value="{{ instance.config_vcpu }}">
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <label class="form-label" for="clone-memory">{% trans "Memory (MiB)" %}</label>
+                            <input class="form-control" id="clone-memory" name="clone-memory" type="number" min="1" inputmode="numeric" value="{{ instance.config_memory }}">
+                        </div>
+                    </div>
+                    <p class="small text-body-secondary mt-1 mb-2" id="clone-size-help">{% trans "The VM's size to start from; the quota counts the larger of the two." %}</p>
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" role="switch" id="clone-start" name="clone-start" value="true">
+                        <label class="form-check-label" for="clone-start">{% trans "Start the clone when it is made" %}</label>
+                    </div>
+                </fieldset>
+                </section>
                 {% if request.user.is_superuser %}
+                <section data-step="{% trans 'Network and storage' %}">
                 <div class="row g-3 mb-4">
                     {% if instance.config_networks %}
                     <div class="col-12 col-lg-6">
@@ -843,10 +774,10 @@
                                     <label class="form-label small" for="clone-net-mac-{{ forloop.counter0 }}">{% trans "New MAC address" %}</label>
                                     <div class="input-group">
                                         <input class="form-control" id="clone-net-mac-{{ forloop.counter0 }}" name="clone-net-mac-{{ forloop.counter0 }}" type="text" value="{{ network.mac }}" data-new-mac>
-                                        <button class="btn btn-outline-secondary" type="button" data-random-mac="clone-net-mac-{{ forloop.counter0 }}">{% trans "Random" %}</button>
+                                        <button class="btn btn-outline-secondary" type="button" data-random-mac="clone-net-mac-{{ forloop.counter0 }}">{% trans "Generate MAC" %}</button>
                                         {% if forloop.first %}
                                         {# the DHCP host entry of the clone's name holds one address: the first NIC's #}
-                                        <button class="btn btn-outline-secondary" type="button" id="guess-clone-mac">{% trans "Guess" %}</button>
+                                        <button class="btn btn-outline-secondary" type="button" id="guess-clone-mac">{% trans "Look up DHCP MAC" %}</button>
                                         {% endif %}
                                     </div>
                                 </div>
@@ -879,25 +810,9 @@
                         </section>
                     </div>
                 </div>
+                </section>
                 {% endif %}
-                <fieldset class="mb-4" aria-describedby="clone-size-help">
-                    <legend class="h6">{% trans "Size" %}</legend>
-                    <div class="row g-3">
-                        <div class="col-6 col-md-3">
-                            <label class="form-label" for="clone-vcpu">{% trans "vCPUs" %}</label>
-                            <input class="form-control" id="clone-vcpu" name="clone-vcpu" type="number" min="1" max="{{ vcpu_host }}" inputmode="numeric" value="{{ instance.config_vcpu }}">
-                        </div>
-                        <div class="col-6 col-md-3">
-                            <label class="form-label" for="clone-memory">{% trans "Memory (MiB)" %}</label>
-                            <input class="form-control" id="clone-memory" name="clone-memory" type="number" min="1" inputmode="numeric" value="{{ instance.config_memory }}">
-                        </div>
-                    </div>
-                    <p class="small text-body-secondary mt-1 mb-2" id="clone-size-help">{% trans "The VM's size to start from; the quota counts the larger of the two." %}</p>
-                    <div class="form-check form-switch">
-                        <input class="form-check-input" type="checkbox" role="switch" id="clone-start" name="clone-start" value="true">
-                        <label class="form-check-label" for="clone-start">{% trans "Start the clone when it is made" %}</label>
-                    </div>
-                </fieldset>
+                <section data-step="{% trans 'Optional details' %}">
                 <fieldset class="mb-4">
                     <legend class="h6">{% trans "Optional details" %}</legend>
                     <label class="form-label" for="clone-title">{% trans "Title" %}</label>
@@ -905,7 +820,9 @@
                     <label class="form-label" for="clone-description">{% trans "Description" %}</label>
                     <textarea class="form-control" id="clone-description" name="clone-description" rows="3"></textarea>
                 </fieldset>
-                <footer class="border-top pt-3">
+                </section>
+                {% if instance.is_template %}{% include "instances/wizard_controls.html" %}{% endif %}
+                <footer data-finish class="border-top pt-3">
                     {% if usb_hostdevs or pci_hostdevs or other_hostdevs %}
                     <p class="small text-body-secondary mb-2">{% trans "The clone gets none of the VM's host devices: one VM holds a device of the host." %}</p>
                     {% endif %}

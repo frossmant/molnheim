@@ -14,7 +14,7 @@ class FormPageTests(TestCase):
         page = html.fromstring(self.client.get(reverse("vmbackups:target_new")).content)
         self.assertEqual(page.xpath("//select[@name='compute']/option[1]/text()"), ["Choose…"])
         self.assertEqual(page.xpath("//input[@name='name']/@placeholder"), [])
-        (pool,) = page.xpath("//input[@name='pool']")
+        (pool,) = page.xpath("//select[@name='pool']")
         self.assertEqual(pool.get("data-pools"), reverse("vmbackups:pools", args=[0]) + "?types=dir,netfs")
 
     def test_a_compute_s_file_pools_are_listed_with_their_types(self):

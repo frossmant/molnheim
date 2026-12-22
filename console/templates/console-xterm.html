@@ -21,10 +21,7 @@
 
 {% block navbarmenu %}{% include "console-menu.html" with serial=True %}{% endblock %}
 
-{% block navbarend %}
-<button type="button" class="btn btn-sm btn-light" id="connection_button"
-    data-disconnect="{% trans "Disconnect" %}" data-reconnect="{% trans "Reconnect" %}">{% trans "Disconnect" %}</button>
-{% endblock %}
+
 
 {% block content %}
 <div id="terminal" class="flex-grow-1 bg-black" style="min-height: 0;"></div>

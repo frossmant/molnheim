@@ -412,3 +412,43 @@ def check_hostdevs(conn, vm, trees, restore=False):
     if problems:
         unique = list({util.render(m["text"], m["values"], str): m for m in problems}.values())
         raise HostDevicesRefused(gettext_noop("%(problems)s"), problems=unique)
+
+
+def creation_devices(conn):
+    """Offer host devices by identity. Rebuild XML from current inventory at creation."""
+    pci, usb = node_devices(conn)
+    for dev in pci:
+        if dev["resources"] or dev["vms"] or dev["bridge_class"] or dev["bridge"] or dev["group"] is None:
+            continue
+        yield {"id": "pci:" + dev["address"] + ":" + dev["ids"],
+               "label": f'PCI {dev["address"]} · {dev["vendor"]} {dev["product"]}'}
+    for dev in usb:
+        if dev["resources"] or dev["vms"] or dev["hub"] or dev["by_model"]:
+            continue
+        yield {"id": f'usb:{dev["bus"]}:{dev["device"]}:{dev["ids"]}',
+               "label": f'USB {dev["bus"]}/{dev["device"]} · {dev["vendor"]} {dev["product"]}'}
+
+
+def creation_hostdevs(conn, name, selected):
+    if not selected:
+        return []
+    available = {d["id"] for d in creation_devices(conn)}
+    if not set(selected) <= available or len(set(selected)) != len(selected):
+        raise util.OperationError(_("A selected host device is unavailable."))
+    tree = etree.Element("domain")
+    devices = etree.SubElement(tree, "devices")
+    for identity in selected:
+        kind, *parts = identity.split(":")
+        source = etree.SubElement(etree.SubElement(devices, "hostdev", mode="subsystem", type=kind, managed="yes"), "source")
+        if kind == "pci":
+            domain, bus, location = parts[:3]
+            slot, function = location.split(".")
+            etree.SubElement(source, "address", domain="0x" + domain, bus="0x" + bus,
+                             slot="0x" + slot, function="0x" + function)
+        else:
+            bus, device, vendor, product = parts
+            etree.SubElement(source, "vendor", id="0x" + vendor)
+            etree.SubElement(source, "product", id="0x" + product)
+            etree.SubElement(source, "address", bus=bus, device=device)
+    check_hostdevs(conn, name, [tree])
+    return list(devices)

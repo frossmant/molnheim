@@ -11,6 +11,7 @@ urlpatterns = [
     path("states/", views.states, name="states"),
     path("find_address/", views.find_address, name="find_address"),
     path("report.xlsx", views.vm_report, name="vm_report"),
+    path("flavors/", views.flavors, name="flavors"),
     path("flavor/create/", views.flavor_create, name="flavor_create"),
     path("flavor/<int:pk>/delete/", views.flavor_delete, name="flavor_delete"),
     path("<int:pk>/", views.instance, name="instance"),

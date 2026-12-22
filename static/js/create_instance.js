@@ -62,14 +62,6 @@ function clear_presets() {
     });
 }
 
-// Adding or deleting a flavor stays on the page: its reply replaces the
-// presets and the dialog's list and form, and the dialog keeps the focus.
-function show_flavors(reply) {
-    const parts = new DOMParser().parseFromString(reply, "text/html");
-    ["#presets", "#flavors"].forEach(sel => document.querySelector(sel).replaceWith(parts.querySelector(sel)));
-    document.querySelector("#flavors .is-invalid, #flavors input:not([type=hidden])").focus();
-}
-
 // Disk and network rows: one per chosen volume or network, cloned from
 // the page's row templates; the fields the server reads are derived
 // from them in sync_lists.
@@ -235,10 +227,6 @@ if (document.querySelector("#create-vm-form")) {
     });
     show_source(document.querySelector('input[name="disk_source"]:checked').value);
     $("#create-vm-form").on("click", ".preset", function () { apply_preset(this); });
-    $("#flavors-dialog").on("submit", "form", function (event) {
-        event.preventDefault();
-        $.post(this.action, $(this).serialize(), show_flavors).fail(() => this.submit());
-    });
     ["#vm_vcpu", "#vm_memory", "#vm_hdd_size"].forEach(function (sel) {
         document.querySelector(sel).addEventListener("input", clear_presets);
     });

@@ -197,9 +197,24 @@
     var cloneName = document.getElementById("clone_name");
     // the DHCP host entry of the clone's name holds one address: the first NIC's
     function guess_mac_address() {
-        $.getJSON(cloneName.dataset.guessMacUrl.replace("__name__", encodeURIComponent(cloneName.value)), function (data) {
-            $('input[name="clone-net-mac-0"]').val(data['mac']);
-        });
+        const name = cloneName.value.trim();
+        const field = document.getElementById("clone-net-mac-0");
+        const original = field.value;
+        const help = document.getElementById("clone-name-help");
+        if (!name || name === "." || name === "..") {
+            help.textContent = help.dataset.first;
+            return;
+        }
+        help.textContent = help.dataset.checking;
+        $.getJSON(cloneName.dataset.guessMacUrl.replace("__name__", encodeURIComponent(name)) + "?reserved=1", function (data) {
+            if (cloneName.value.trim() !== name || field.value !== original) {
+                help.textContent = help.dataset.changed;
+                return;
+            }
+            if (data.mac) field.value = data.mac;
+            help.textContent = data.mac ? help.dataset.applied :
+                help.dataset.missing;
+        }).fail(() => { help.textContent = help.dataset.failed; });
     }
     // each disk of the clone is named after the clone
     function update_clone_disk_name(new_vname) {
@@ -224,7 +239,9 @@
     function guess_clone_name() {
         var help = $('#clone-name-help');
         var noName = help[0].dataset.noName;
+        const before = cloneName.value;
         $.getJSON(cloneName.dataset.guessUrl, function (data) {
+            if (before !== cloneName.value) return;
             // a free name of the DHCP file, if there is one
             if (!data.name) {
                 help.text(noName);
@@ -233,8 +250,8 @@
             help.text('');
             cloneName.value = data['name'].split(".")[0];
             update_clone_disk_name(cloneName.value);
-            guess_mac_address();
-        });
+            help.text(help[0].dataset.suggested);
+        }).fail(() => help.text(help[0].dataset.manual));
     }
     if (cloneName) {
         cloneName.addEventListener("input", function () { update_clone_disk_name(cloneName.value); });
@@ -369,9 +386,15 @@
         });
     });
 
+    on("template-link", "click", event => {
+        event.preventDefault();
+        restoreInstanceTab(document, "#options", show_tab, load_osinfo);
+        document.getElementById("is_template")?.focus();
+    });
+
     // the tab a redirect points to; a template opens on its clone form
     restoreInstanceTab(document, location.hash || summary.dataset.opensOn, show_tab, load_osinfo);
-    // none open (a template has no Power tab): the first section the page has
+    // none open (a template has no Access tab): the first section the page has
     if (!document.querySelector("#navbtn .nav-link.active")) {
         var first = document.querySelector("#navbtn .nav-link");
         if (first) { show_tab(first.getAttribute("data-bs-target")); }

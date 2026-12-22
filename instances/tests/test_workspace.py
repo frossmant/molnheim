@@ -1,0 +1,63 @@
+from unittest.mock import patch, PropertyMock
+
+from django.contrib.auth import get_user_model
+from django.test import TestCase
+from django.urls import reverse
+from django.utils import timezone
+
+from accounts.models import VMRole
+from computes.models import Compute
+from instances.models import HostSample, Instance
+from vmbackups.models import Backup, BackupTarget
+from vmbackups.views import protection
+
+
+class WorkspaceTests(TestCase):
+    def setUp(self):
+        self.user = get_user_model().objects.create_superuser("reviewer", password="x")
+        self.client.force_login(self.user)
+        self.host = Compute.objects.create(name="source", hostname="192.0.2.1", type=4)
+        self.vm = Instance.objects.create(compute=self.host, name="example", uuid="00000000-0000-4000-8000-000000000001")
+
+    @patch.object(Instance, "inst_xml", new_callable=PropertyMock)
+    def test_acknowledgement_is_scoped_and_reversible(self, xml):
+        xml.return_value = "<domain><devices><disk device='disk'><target dev='sda' bus='ide'/></disk></devices></domain>"
+        url = reverse("tuning_review", args=[self.vm.pk])
+        sig = self.client.get(url).context["visible"][0][-1]
+        data = {"action": "ack", "signature": sig}
+        self.assertEqual(len(self.client.post(url, data).context["muted"]), 1)
+        self.assertEqual(len(self.client.get(url).context["visible"]), 1)
+        self.assertFalse(self.client.post(url, {**data, "action": "restore"}).context["muted"])
+        self.client.post(url, data)
+        xml.return_value = xml.return_value.replace("ide", "sata")
+        self.assertFalse(self.client.get(url).context["muted"])
+        self.assertEqual(self.client.post(url, data).status_code, 409)
+
+    def test_roles(self):
+        base = VMRole.objects.create(name="base", is_power=True)
+        self.client.post(reverse("vm_roles"), {"name": "child", "parent": base.pk, "is_console": "on"})
+        flags = VMRole.objects.get(name="child").effective()
+        self.assertEqual({key for key, val in flags.items() if val}, {"is_console", "is_power"})
+
+    def test_coverage_requires_an_intact_chain(self):
+        target = BackupTarget.objects.create(name="test")
+        args = dict(instance=self.vm, vm_name=self.vm.name, target=target, state=Backup.READY, verified_at=timezone.now())
+        parent = Backup.objects.create(**args)
+        Backup.objects.create(**args, parent=parent)
+        self.assertEqual(protection()["verified"], 1)
+        parent.damage = ["disk"]
+        parent.save()
+        self.assertEqual(protection()["missing"], 1)
+
+    def test_balance_and_inventory(self):
+        other = Compute.objects.create(name="dest", hostname="192.0.2.2", type=4)
+        HostSample.objects.create(compute=self.host, online=True, cpu=90, memory=10)
+        HostSample.objects.create(compute=other, online=True, cpu=15, memory=10)
+        self.assertContains(self.client.get(reverse("index")), "#migrate")
+        other.maintenance_since = timezone.now()
+        other.save()
+        self.assertNotContains(self.client.get(reverse("index")), "#migrate")
+        self.assertContains(self.client.get(reverse("inventory")), "example")
+        self.client.force_login(get_user_model().objects.create_user("plain"))
+        self.assertNotContains(self.client.get(reverse("inventory")), "example")
+        self.assertEqual(self.client.get(reverse("tuning_review", args=[self.vm.pk])).status_code, 403)

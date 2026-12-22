@@ -1,92 +1,131 @@
 {% extends "base.html" %}
+{% load i18n %}
 {% load static %}
-{% block title %}Dashboard{% endblock %}
-{% block page_heading %}Dashboard{% endblock %}
+{% block title %}{% trans "Dashboard" %}{% endblock %}
+{% block page_heading %}{% trans "Dashboard" %}{% endblock %}
 {% block page_heading_extra %}
 <div class="d-flex flex-wrap gap-2">
-  <a class="btn btn-primary" href="{% url 'instances:index' %}">Instances <i class="bi bi-arrow-up-right"></i></a>
-  {% if perms.accounts.download_diagnostics %}<a class="btn btn-outline-secondary" href="{% url 'diagnostics' %}"><i class="bi bi-download"></i> Diagnostics</a>{% endif %}
+  {% if user.is_superuser %}<a class="btn btn-outline-secondary" href="{% url 'tuning' %}"><i class="bi bi-speedometer2"></i> {% trans "Performance tuning" %}</a>{% endif %}
+  <a class="btn btn-primary" href="{% url 'instances:index' %}">{% trans "Instances" %} <i class="bi bi-arrow-up-right"></i></a>
+  {% if perms.accounts.download_diagnostics %}<a class="btn btn-outline-secondary" href="{% url 'diagnostics' %}"><i class="bi bi-download"></i> {% trans "Diagnostics" %}</a>{% endif %}
   <div class="dropdown">
-    <button class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown" data-bs-auto-close="outside">Widgets</button>
+    <button class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown" data-bs-auto-close="outside">{% trans "Widgets" %}</button>
     <div id="widget-menu" class="dropdown-menu dropdown-menu-end p-3" data-user="{{ user.pk }}"></div>
   </div>
 </div>
 {% endblock %}
 {% block content %}
 <div id="certificate-warnings">{% for warning in certificates %}<div class="alert alert-warning">{{ warning }}</div>{% endfor %}</div>
+{% if user.is_superuser %}
+<section class="card mb-3" data-widget="{% trans 'Resource balancing' %}" id="balancing">
+  <h2 class="card-header h6 mb-0">{% trans "Resource balancing" %}</h2>
+  {% for source, target, guests in moves %}
+  <details class="p-3"><summary>{{ source.name }} (CPU {{ source.sample.cpu }}% · RAM {{ source.sample.memory }}%) → {{ target.name }} (CPU {{ target.sample.cpu }}% · RAM {{ target.sample.memory }}%)</summary>
+  <p class="small text-body-secondary">{% trans "Review destination capacity and compatibility before migrating." %}</p>
+  {% for vm in guests %}<a class="btn btn-sm btn-outline-primary" href="{% url 'instances:instance' vm.pk %}#migrate">{{ vm.name }} ↗</a> {% endfor %}</details>
+  {% empty %}<div class="small text-body-secondary p-2">{% trans "No migration recommendations" %}</div>{% endfor %}
+</section>
+{% endif %}
 <div id="fleet-summary" data-widget="Overview">
   <div class="fleet-grid mb-3">
-    <div class="fleet-tile"><span><i class="bi bi-pc-display"></i>Instances</span><strong>{{ vms|length }}</strong><a href="{% url 'instances:index' %}">View all</a></div>
+    <div class="fleet-tile"><span><i class="bi bi-pc-display"></i>{% trans "Instances" %}</span><strong>{{ vms|length }}</strong><a href="{% url 'instances:index' %}">{% trans "View all" %}</a></div>
     {% if perms.accounts.monitor_hosts %}
-      <div class="fleet-tile"><span><i class="bi bi-hdd-network"></i>Online hosts</span><strong>{{ online }} <small>/ {{ hosts|length }}</small></strong>{% if user.is_superuser %}<a href="{% url 'computes' %}">{% if hosts %}Manage hosts{% else %}Add host{% endif %}</a>{% endif %}</div>
+      <div class="fleet-tile"><span><i class="bi bi-hdd-network"></i>{% trans "Online hosts" %}</span><strong>{{ online }} <small>/ {{ hosts|length }}</small></strong>{% if user.is_superuser %}<a href="{% url 'computes' %}">{% if hosts %}{% trans "Manage hosts" %}{% else %}{% trans "Add host" %}{% endif %}</a>{% endif %}</div>
     {% endif %}
-    <div class="fleet-tile"><span><i class="bi bi-activity"></i>Active jobs</span><strong>{{ active }}</strong><a href="{% url 'operations:jobs' %}">All jobs</a></div>
-    <div class="fleet-tile"><span><i class="bi bi-exclamation-circle"></i>Needs attention</span><strong class="{% if failed_count %}text-danger{% endif %}">{{ failed_count }}</strong><small>Failed or uncertain jobs</small></div>
+    <div class="fleet-tile"><span><i class="bi bi-activity"></i>{% trans "Active jobs" %}</span><strong>{{ active }}</strong><a href="{% url 'operations:jobs' %}">{% trans "All jobs" %}</a></div>
+    <div class="fleet-tile"><span><i class="bi bi-exclamation-circle"></i>{% trans "Needs attention" %}</span><strong class="{% if failed_count %}text-danger{% endif %}">{{ failed_count }}</strong><small>{% trans "Failed or uncertain jobs" %}</small></div>
   </div>
 </div>
 {% if perms.accounts.monitor_hosts %}
 <section class="card mb-3" data-widget="Host health">
   <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
-    <h2 class="h6 mb-0">Host health</h2>
-    {% if hosts %}<form class="d-flex gap-2">
-      <select class="form-select form-select-sm" name="host" aria-label="Host">{% for h in hosts %}<option value="{{ h.pk }}" {% if selected.pk == h.pk %}selected{% endif %}>{{ h.name }}</option>{% endfor %}</select>
-      <select class="form-select form-select-sm" name="hours" aria-label="History"><option value="24" {% if hours == 24 %}selected{% endif %}>24 hours</option><option value="168" {% if hours == 168 %}selected{% endif %}>7 days</option></select>
-      <button class="btn btn-sm btn-outline-primary">View</button>
-    </form>{% endif %}
+    <h2 class="h6 mb-0">{% trans "Host health" %}</h2>
+    {% if hosts %}
+    <form class="host-filters" id="host-filters">
+      <select class="form-select form-select-sm w-auto" name="hours" aria-label="History">
+        <option value="1" {% if hours == 1 %}selected{% endif %}>{% trans "1 hour" %}</option>
+        <option value="24" {% if hours == 24 %}selected{% endif %}>{% trans "24 hours" %}</option>
+        <option value="168" {% if hours == 168 %}selected{% endif %}>{% trans "7 days" %}</option>
+      </select>
+      <button class="btn btn-sm btn-primary">{% trans "Apply" %}</button>
+    </form>
+    {% endif %}
   </div>
   <div class="card-body">
-    <div class="d-flex gap-2 flex-wrap">
-    {% for h in hosts %}
-      <a class="btn btn-sm rounded-pill {% if not h.fresh %}btn-outline-secondary{% elif h.sample.online %}btn-outline-success{% else %}btn-outline-danger{% endif %}" href="?host={{ h.pk }}&amp;hours={{ hours }}">{{ h.name }} · {% if not h.fresh %}No recent data{% elif h.sample.online %}Online{% else %}Unreachable{% endif %}{% if h.sample.warnings %} · {{ h.sample.warnings|join:", " }}{% endif %}</a>
-    {% empty %}Add a compute host to begin collecting resource history.{% endfor %}
+    <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
+      {% if hosts %}<a class="btn btn-sm btn-outline-secondary" href="?hours={{ hours }}">{% trans "All hosts" %}</a>{% endif %}
+      {% for h in hosts %}
+      <label class="host-choice" style="--hue:{{ h.hue }}">
+        <input type="checkbox" name="host" form="host-filters" value="{{ h.pk }}" {% if h.chosen %}checked{% endif %}>
+        {{ h.name }} <small>{% if not h.fresh %}{% trans "No recent data" %}{% elif h.sample.online %}{% trans "Online" %}{% else %}{% trans "Unreachable" %}{% endif %}</small>
+        {% if h.sample.warnings %}<small class="text-warning-emphasis">{{ h.sample.warnings|join:", " }}</small>{% endif %}
+      </label>
+      {% empty %}{% trans "Add a compute host to begin collecting resource history." %}{% endfor %}
     </div>
-    {% if selected %}
-    <p class="small text-body-secondary mt-3">{{ selected.name }} · {% if selected.sample %}Last sample {{ selected.sample.at|date:"Y-m-d H:i T" }}{% else %}Waiting for first sample{% endif %} · Storage shows the fullest active pool.{% if hardware_enabled and selected.sample.hardware.controller.TuneD %} · TuneD <strong>{{ selected.sample.hardware.controller.TuneD }}</strong>{% endif %}</p>
-    <div class="row g-3">
-      {% for metric,segments,value in charts %}
-      <div class="col-sm-6 {% if hardware_enabled %}col-xl-3{% else %}col-xl-4{% endif %}"><div class="border rounded-3 p-3">
-        <div class="d-flex justify-content-between"><strong>{{ metric|upper }}</strong><span {% if metric in selected.sample.warnings %}class="text-warning-emphasis"{% endif %}>{% if value != None %}{{ value }}{% if metric == "temperature" %}°C{% else %}%{% endif %}{% else %}—{% endif %}</span></div>
-        {% if segments %}<svg class="metric-history history-{{ metric }}" role="img" aria-label="{{ metric }} history over {{ hours }} hours" width="100%" height="90" viewBox="0 0 600 100" preserveAspectRatio="none">
+    {% if chosen %}
+    <div class="host-charts">
+      {% for metric,series in charts %}
+      <section class="border rounded-3 p-3">
+        <h3 class="h6">{% if metric == "memory" %}{% trans "Memory" %}{% elif metric == "storage" %}{% trans "Storage" %}{% else %}{{ metric|upper }}{% endif %}</h3>
+        <svg class="metric-history" role="img" aria-label="{{ metric }} history over {{ hours }} hours" width="100%" height="100" viewBox="0 0 600 100" preserveAspectRatio="none">
           <path d="M0 25H600 M0 50H600 M0 75H600" stroke="var(--bs-border-color)" fill="none"/>
-          {% for points in segments %}<polyline points="{{ points }}" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" fill="none" vector-effect="non-scaling-stroke"/>{% endfor %}
-        </svg>{% else %}<p class="text-body-secondary small my-3">No readings yet</p>{% endif %}
-        <div class="small text-body-secondary d-flex justify-content-between"><span>−{{ hours }}h</span><span>Now</span></div>
-      </div></div>
+          {% for h,segments,value in series %}
+          <g class="host-line" style="--hue:{{ h.hue }}"><title>{{ h.name }}</title>
+            {% for points in segments %}<polyline points="{{ points }}" stroke="currentColor" stroke-width="3" stroke-linecap="round" fill="none" vector-effect="non-scaling-stroke"/>{% endfor %}
+          </g>
+          {% endfor %}
+        </svg>
+        <div class="small text-body-secondary d-flex justify-content-between mb-2"><span>−{{ hours }}h</span><span>{% trans "Now" %}</span></div>
+        {% for h,segments,value in series %}
+        <div class="host-key small" style="--hue:{{ h.hue }}"><a href="?host={{ h.pk }}&amp;hours={{ hours }}">{{ h.name }}</a>
+          <strong>{% if value != None %}{{ value }}{% if metric == "temperature" %}°C{% else %}%{% endif %}{% else %}—{% endif %}</strong>
+        </div>
+        {% endfor %}
+      </section>
       {% endfor %}
     </div>
+    <p class="form-text">{% trans "Storage shows the fullest active pool." %}</p>
+    {% for selected in chosen %}
+    {% with history=selected.history changes=selected.changes hardware_enabled=selected.hardware_enabled %}
+    <div class="border-top py-2">
+      <strong>{{ selected.name }}</strong> · {% if selected.sample %}{% trans "Last sample" %} {{ selected.sample.at|date:"Y-m-d H:i T" }}{% else %}{% trans "Waiting for first sample" %}{% endif %}
+      {% if hardware_enabled and selected.sample.hardware.controller.TuneD %} · TuneD {{ selected.sample.hardware.controller.TuneD }}{% endif %}
     {% include "computes/hardware.html" with on_dashboard=True %}
-{% if user.is_superuser %}{% if hardware_enabled %}<a class="btn btn-sm btn-outline-primary me-2 mt-2" href="{% url 'compute_live' selected.pk %}"><i class="bi bi-activity"></i> Live statistics</a>{% endif %}{% endif %}
-{% if user.is_superuser %}<a class="d-inline-block mt-2" href="{% url 'compute_diagnostics' selected.pk %}">Host diagnostics <i class="bi bi-arrow-up-right"></i></a>{% endif %}
-    <details class="mt-3"><summary>Connection history · {{ selected.name }}</summary>
-      <div class="table-responsive"><table class="table table-sm"><thead><tr><th>Time</th><th>Status</th><th>CPU %</th><th>Memory %</th><th>Storage %</th></tr></thead>
+{% if user.is_superuser %}{% if hardware_enabled %}<a class="btn btn-sm btn-outline-primary me-2 mt-2" href="{% url 'compute_live' selected.pk %}"><i class="bi bi-activity"></i> {% trans "Live statistics" %}</a>{% endif %}{% endif %}
+{% if user.is_superuser %}<a class="d-inline-block mt-2" href="{% url 'compute_diagnostics' selected.pk %}">{% trans "Host diagnostics" %} <i class="bi bi-arrow-up-right"></i></a>{% endif %}
+    <details class="mt-3"><summary>{% trans "Connection history" %} · {{ selected.name }}</summary>
+      <div class="table-responsive"><table class="table table-sm"><thead><tr><th>{% trans "Time" %}</th><th>{% trans "Status" %}</th><th>CPU %</th><th>Memory %</th><th>Storage %</th></tr></thead>
       <tbody>{% for s in history %}<tr><td>{{ s.at|date:"Y-m-d H:i" }}</td><td>{{ s.online|yesno:"Online,Unreachable" }}</td><td>{{ s.cpu|default_if_none:"—" }}</td><td>{{ s.memory|default_if_none:"—" }}</td><td>{{ s.storage|default_if_none:"—" }}</td></tr>{% endfor %}</tbody></table></div>
       <h3 class="h6">Connection changes in the selected period</h3>
       <ul>{% for s in changes %}<li>{{ s.at|date:"Y-m-d H:i T" }} · {{ s.online|yesno:"Connected,Unreachable" }}</li>{% endfor %}</ul>
       <small>Latest 12 samples · Alerts at CPU {{ limits.cpu }}%, memory {{ limits.memory }}%, storage {{ limits.storage }}%</small>
     </details>
+    </div>
+    {% endwith %}
+    {% endfor %}
     {% endif %}
   </div>
 </section>
 {% endif %}
 <div class="dash-panels">
-  <section class="card" data-widget="Favorites"><h2 class="card-header h6">Favorite VMs</h2><div class="list-group list-group-flush">
+  <section class="card" data-widget="Favorites"><h2 class="card-header h6">{% trans "Favorite VMs" %}</h2><div class="list-group list-group-flush">
     {% for vm in vms %}<a hidden data-star="{{ vm.uuid }}" class="list-group-item list-group-item-action" href="{% url 'instances:instance' vm.pk %}"><i class="bi bi-star-fill text-warning"></i> {{ vm.name }}</a>{% endfor %}
-    <p id="no-stars" class="m-3 text-body-secondary">Star a VM on the <a href="{% url 'instances:index' %}">Instances page</a> to pin it here.</p>
+    <p id="no-stars" class="m-3 text-body-secondary">Star a VM on the <a href="{% url 'instances:index' %}">{% trans "Instances" %} page</a> to pin it here.</p>
   </div></section>
   {% if user.is_superuser or perms.instances.clone_instances %}
-  <section class="card" data-widget="Templates"><h2 class="card-header h6">Create from a template</h2><div class="list-group list-group-flush">
-    {% for vm in blueprints %}<a class="list-group-item list-group-item-action" href="{% url 'instances:instance' vm.pk %}#clone">{{ vm.name }} · Clone</a>{% empty %}<p class="m-3 text-body-secondary">Use the template switch in a powered-off VM’s settings to make it available here.</p>{% endfor %}
+  <section class="card" data-widget="Templates"><h2 class="card-header h6">{% trans "Create from a template" %}</h2><div class="list-group list-group-flush">
+    {% for vm in blueprints %}<a class="list-group-item list-group-item-action" href="{% url 'instances:instance' vm.pk %}#clone">{{ vm.name }} · {% trans "Clone" %}</a>{% empty %}<p class="m-3 text-body-secondary">{% trans "Use the template switch in a powered-off VM’s settings to make it available here." %}</p>{% endfor %}
   </div></section>{% endif %}
   {% include "instances/dashboard_jobs.html" with title="Recent operations" jobs=recent %}
   {% include "instances/dashboard_jobs.html" with title="Needs attention" jobs=attention %}
 </div>
 {% if perms.accounts.view_events %}
-<section class="card mt-3" data-widget="System events">
-  <h2 class="card-header h6">System events</h2>
+<section class="card mt-3" data-widget="{% trans "System events" %}">
+  <h2 class="card-header h6">{% trans "System events" %}</h2>
   <div class="list-group list-group-flush">
     {% for at,subject,detail,warning in events %}
     <div class="list-group-item d-flex gap-3 flex-wrap"><time class="small text-body-secondary">{{ at|date:"M j H:i" }}</time><strong class="text-break">{{ subject }}</strong><span class="text-break {% if warning %}text-danger-emphasis{% endif %}">{{ detail|truncatechars:240 }}</span></div>
-    {% empty %}<p class="m-3">No events yet.</p>{% endfor %}
+    {% empty %}<p class="m-3">{% trans "No events yet." %}</p>{% endfor %}
   </div>
 </section>
 {% endif %}

@@ -13,6 +13,16 @@
     <div>
         {% include "create_steps.html" with step=2 %}
 
+        {% if blueprints %}
+        <section class="card card-body mb-3">
+            <h2 class="h5">{% trans "Create from a template" %}</h2>
+            <div class="d-flex flex-wrap gap-2">
+                {% for vm in blueprints %}
+                <a class="btn btn-outline-primary" href="{% url 'instances:instance' vm.pk %}#clone">{{ vm.name }}</a>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
         <section class="card mb-3" aria-labelledby="machine-heading">
             <div class="card-body">
                 <h2 class="h5 card-title" id="machine-heading">{% trans "Machine" %}</h2>

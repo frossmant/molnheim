@@ -29,7 +29,7 @@ class CreateRollbackTestCase(TestCase):
         self.admin = get_user_model().objects.create_superuser("rb_admin", "r@example.com", "pw")
         self.compute = Compute.objects.create(name="rb", hostname="192.0.2.41", login="", password="", type=4)
 
-    def run_job(self, **conn_setup):
+    def run_job(self, extra_disks=(), **conn_setup):
         with patch("instances.jobs.wvmCreate") as wvm:
             conn = wvm.return_value
             conn.get_cache_modes.return_value = {"none": "Disable cache"}
@@ -42,7 +42,7 @@ class CreateRollbackTestCase(TestCase):
             missing = libvirtError("no domain")
             missing.get_error_code = lambda: VIR_ERR_NO_DOMAIN
             conn.wvm.lookupByUUIDString.side_effect = missing  # until the job defines the VM
-            op = jobs.submit("instance.create", self.admin, {**PARAMS, "compute": self.compute.pk}, "key-rollback1")
+            op = jobs.submit("instance.create", self.admin, {**PARAMS, "compute": self.compute.pk, "extra_disks": list(extra_disks)}, "key-rollback1")
             acquire("molnheim-test:1:a", "molnheim-test")
             Operation.objects.filter(pk=op.pk).update(state=Operation.RUNNING, worker="molnheim-test:1:a")
             op.refresh_from_db()
@@ -51,6 +51,12 @@ class CreateRollbackTestCase(TestCase):
             with self.assertRaises(Exception):
                 CreateInstance().run(op, Context(op, SimpleNamespace(identity="molnheim-test:1:a")))
         return conn
+
+    def test_failed_definition_removes_all_new_disks(self):
+        paths = ["/pool/rb-vm.qcow2", "/pool/rb-vm-disk2.qcow2"]
+        conn = self.run_job(extra_disks=["12"], create_volume=paths, create_instance=libvirtError("rejected"))
+        self.assertEqual([call.args[0] for call in conn.delete_volume.call_args_list], paths)
+        self.assertEqual([disk["path"] for disk in conn.create_instance.call_args.kwargs["volumes"]], paths)
 
     def test_failed_definition_removes_the_new_volume(self):
         conn = self.run_job(create_instance=libvirtError("rejected"))

@@ -120,3 +120,32 @@ class DeviceGrant(models.Model):
     expires = models.DateTimeField(db_index=True)
     user = models.ForeignKey(User, null=True, on_delete=models.CASCADE)
     stamp = models.CharField(max_length=64, blank=True)
+
+
+class VMRole(models.Model):
+    """Immutable templates can only inherit from an existing, older role."""
+    flags = ("is_power", "is_console", "is_change", "is_delete", "is_vnc")
+    id = models.BigAutoField(primary_key=True)
+    name = models.CharField(max_length=64, unique=True)
+    parent = models.ForeignKey("self", blank=True, null=True, on_delete=models.PROTECT)
+    is_power = models.BooleanField(default=False)
+    is_console = models.BooleanField(default=False)
+    is_change = models.BooleanField(default=False)
+    is_delete = models.BooleanField(default=False)
+    is_vnc = models.BooleanField(default=False)
+
+    def __str__(self):
+        return self.name
+
+    def effective(self):
+        grants = dict.fromkeys(self.flags, False)
+        seen = set()
+        role = self
+        while role:
+            if role.pk in seen:
+                raise ValueError("Circular role inheritance")
+            seen.add(role.pk)
+            for key in grants:
+                grants[key] |= getattr(role, key)
+            role = role.parent
+        return grants

@@ -14,6 +14,17 @@
 <a class="btn btn-outline-primary btn-sm" href="{% url 'vmbackups:targets' %}">{% bs_icon 'hdd-network' %} {% trans "Backup targets" %}</a>{% endblock page_heading_extra %}
 
 {% block content %}
+<details class="card mb-3">
+<summary class="card-header">{% trans "Backup protection" %} · {{ covered }}/{{ coverage|length }}
+<span class="ms-3">{% trans "Verified" %} {{ verified }}</span>
+<span class="ms-3">{% trans "Unprotected" %} {{ missing }}</span></summary>
+<div class="table-responsive"><table class="table mb-0">
+<thead><tr><th>{% trans "Name" %}</th><th>{% trans "Latest backup" %}</th><th>{% trans "Verified" %}</th></tr></thead>
+<tbody>{% for vm, at, ok in coverage %}<tr>
+<td><a href="{% url 'instances:instance' vm.pk %}#backups">{{ vm.name }}</a></td>
+<td>{% if at %}{{ at|date:"Y-m-d H:i T" }}{% else %}{% trans "Unprotected" %}{% endif %}</td>
+<td>{% if ok %}{% trans "Yes" %}{% elif at %}{% trans "No" %}{% else %}—{% endif %}</td>
+</tr>{% endfor %}</tbody></table></div></details>
     {% if rows or vm or target or state %}{# while there is a backup to filter #}
     <form method="get" class="row g-2 mb-3" aria-label="{% trans "Filter" %}" data-filter-form>
         <div class="col-12 col-md">

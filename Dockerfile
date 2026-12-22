@@ -69,7 +69,7 @@ ENV GUNICORN_CMD_ARGS="--workers 4" MOLNHEIM_SETUP=1
 COPY --from=build /srv/molnheim/venv venv
 # Source checkouts can have a restrictive umask. Keep code root-owned and readable by www-data.
 COPY . .
-RUN rm -rf dev pyproject.toml docker-compose.yml && chmod -R a+rX .
+RUN rm -rf dev deploy pyproject.toml docker-compose.yml && chmod -R a+rX .
 
 # The code stays root's: the panel writes only to its data and backup
 # directories (made its own at start). A key exists only for collectstatic.

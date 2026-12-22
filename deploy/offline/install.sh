@@ -29,15 +29,17 @@ case "$name" in
     *.tar) tag=${name%.tar} ;;
     *) fail "Expected a .tar or .tar.gz archive" ;;
 esac
-tag=${tag#molnheim-}
-[ "$tag" != molnheim ] || tag=latest
+case "$tag" in
+    molnheim-*) tag=${tag#molnheim-} ;;
+    *) tag=latest ;;
+esac
 case "$tag" in ''|[.-]*|*[!A-Za-z0-9._-]*) fail "Invalid image tag" ;; esac
 [ "${#tag}" -le 128 ] || fail "Image tag is too long"
 mkdir -p "$dest"
 dest=$(CDPATH= cd "$dest" && pwd -P)
 [ "$dest" != / ] && [ "$dest" != "$src" ] || fail "Choose a dedicated installation directory"
 mkdir -p "$dest/images"
-for path in .env .env.previous images docker-compose.yml update.sh env.example; do
+for path in .env .env.previous images images/current docker-compose.yml update.sh env.example; do
     [ ! -L "$dest/$path" ] || fail "Unexpected symlink: $path"
 done
 stage=$(mktemp -d "$dest/.install.XXXXXX")
@@ -75,6 +77,7 @@ for f in env.example docker-compose.yml update.sh .env; do mv "$stage/$f" "$dest
 for file in "$dest"/images/molnheim-*.tar "$dest"/images/molnheim-*.tar.gz; do
     if [ -f "$file" ] && [ "$file" != "$dest/images/$name" ]; then rm -f "$file"; fi
 done
-printf '%s\n' "$name" > "$dest/images/current"
+printf '%s\n' "$name" > "$stage/current"
+mv "$stage/current" "$dest/images/current"
 if [ -n "${password:-}" ]; then printf 'Initial admin password: %s\n' "$password"; fi
 printf 'Review %s/.env, then run sh update.sh in that directory.\n' "$dest"

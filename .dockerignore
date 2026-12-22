@@ -76,3 +76,9 @@ conf/docker/install.sh
 deploy
 **/*.tar
 **/*.tar.gz
+# Only the static kit inputs used by the installer tests.
+!deploy/offline/install.sh
+!deploy/offline/update.sh
+!deploy/offline/docker-compose.yml
+!deploy/offline/.env.example
+!dev/test-offline-install.sh

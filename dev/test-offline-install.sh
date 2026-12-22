@@ -4,7 +4,8 @@ set -eu
 root=$(pwd)
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
-cp -R deploy/offline "$tmp/kit"
+mkdir "$tmp/kit"
+cp deploy/offline/*.sh deploy/offline/.env.example deploy/offline/docker-compose.yml "$tmp/kit/"
 cd "$tmp/kit"
 sh -n install.sh
 sh -n update.sh
@@ -25,9 +26,14 @@ test "$(ls -l ../panel/.env | cut -c1-10)" = -rw-------
 echo 'EXTRA=unchanged' >> ../panel/.env
 cp ../panel/.env ../before
 echo next > images/molnheim-next.tar
+echo 'MOLNHEIM_FUTURE=option' >> .env.example
 sh install.sh -d ../panel -i images/molnheim-next.tar > ../second
 if grep -q 'password:' ../second; then exit 1; fi
+grep -q MOLNHEIM_FUTURE ../second
 cmp ../before ../panel/.env.previous
 sed 's/molnheim:master-123/molnheim:next/' ../before | cmp - ../panel/.env
 test ! -e ../panel/images/molnheim-master-123.tar.gz
 if sh "$root/deploy/offline/update.sh" 2>/dev/null; then exit 1; fi
+echo portable > custom.tar
+sh install.sh -d ../custom -i custom.tar >/dev/null
+grep -qx MOLNHEIM_IMAGE=molnheim:latest ../custom/.env

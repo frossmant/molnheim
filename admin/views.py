@@ -573,3 +573,44 @@ def tag_delete(request, pk):
             "vms": ngettext("%(count)s VM", "%(count)s VMs", vms) % {"count": vms},
             "hosts": ngettext("%(count)s host", "%(count)s hosts", hosts) % {"count": hosts}},
     })
+
+
+@superuser_only
+def system_health(request):
+    """Diagnostics deliberately exclude settings, names, addresses and job payloads."""
+    import django
+    from shutil import disk_usage
+    from django.db import connection
+    from django.http import JsonResponse
+    from operations.models import Operation, last_seen, worker_gone
+
+    now = timezone.now()
+    seen = last_seen()
+    jobs = Operation.visible_to(request.user)
+    counts = jobs.aggregate(
+        active=Count("pk", filter=Q(state__in=Operation.ACTIVE)),
+        failed=Count("pk", filter=Q(state=Operation.FAILED, finished_at__gte=now - timedelta(days=1))),
+        unresolved=Count("pk", filter=Q(state=Operation.UNCERTAIN, resolved_at__isnull=True)),
+    )
+    storage = {}
+    for folder in ("data", "backups"):
+        try:
+            disk = disk_usage(settings.BASE_DIR / folder)
+            storage[folder] = {"free": disk.free, "total": disk.total}
+        except OSError:
+            storage[folder] = None
+    report = {
+        "storage": storage, "version": "0.1",
+        "checked_at": now, "django": django.get_version(), "database": connection.vendor,
+        "worker_online": not worker_gone(seen), "worker_seen": seen, "jobs": counts,
+    }
+    if request.GET.get("download") == "json":
+        response = JsonResponse(report, json_dumps_params={"indent": 2})
+        response["Content-Disposition"] = 'attachment; filename="molnheim-health.json"'
+    else:
+        response = render(request, "admin/health.html", {
+            **report, "recent": jobs.order_by("-created_at")[:6],
+            "events": Logs.objects.order_by("-date")[:6],
+        })
+    response["Cache-Control"] = "private, no-store"
+    return response

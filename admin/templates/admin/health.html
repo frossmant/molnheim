@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% load i18n common_tags %}
+{% block title %}{% trans "System health" %} · Molnheim{% endblock %}
+{% block page_heading %}{% trans "System health" %}{% endblock %}
+{% block page_heading_extra %}
+<a class="btn btn-outline-secondary" href="{% url 'admin:health' %}"><i class="bi bi-arrow-clockwise"></i> {% trans "Refresh" %}</a>
+<a class="btn btn-primary" href="?download=json"><i class="bi bi-download"></i> {% trans "Download diagnostics" %}</a>
+{% endblock %}
+{% block content %}
+<p class="text-body-secondary small">Molnheim {{ version }} · Django {{ django }} · {{ database }} · {{ checked_at|date:"Y-m-d H:i:s T" }}</p>
+<div class="fleet-grid mb-4">
+  <div class="fleet-tile">
+    <span><i class="bi bi-activity"></i> {% trans "Job worker" %}</span>
+    {% if worker_online %}<strong class="text-success-emphasis">{% trans "Online" %}</strong>{% else %}<strong class="text-danger-emphasis">{% trans "Offline" %}</strong>{% endif %}
+    <small>{{ worker_seen|date:"Y-m-d H:i:s T"|default:"—" }}</small>
+  </div>
+  <div class="fleet-tile"><span><i class="bi bi-list-task"></i> {% trans "Active jobs" %}</span><strong>{{ jobs.active }}</strong><a href="{% url 'operations:jobs' %}">{% trans "Jobs" %} ↗</a></div>
+  <div class="fleet-tile"><span><i class="bi bi-exclamation-circle"></i> {% trans "Failed" %}</span><strong{% if jobs.failed %} class="text-danger-emphasis"{% endif %}>{{ jobs.failed }}</strong><a href="{% url 'operations:jobs' %}?state=failed">{% trans "Last 24 hours" %} ↗</a></div>
+  <div class="fleet-tile"><span><i class="bi bi-question-circle"></i> {% trans "Unresolved" %}</span><strong{% if jobs.unresolved %} class="text-warning-emphasis"{% endif %}>{{ jobs.unresolved }}</strong><a href="{% url 'operations:jobs' %}?state=uncertain">{% trans "Jobs" %} ↗</a></div>
+</div>
+<div class="row g-3">
+  <section class="col-lg-6">
+    <h2 class="h5"><a href="{% url 'operations:jobs' %}">{% trans "Jobs" %} ↗</a></h2>
+    <div class="list-group">
+    {% for job in recent %}
+      <a href="{% url 'operations:job' job.pk %}" class="list-group-item list-group-item-action text-break">
+        <small class="float-end ms-2">{{ job.created_at|date:"M j H:i" }}</small>
+        <b>{{ job.resource_label }}</b><div class="small">{{ job.kind }} {% include "operations/state_badge.html" with state=job.state %}</div>
+      </a>
+    {% empty %}<div class="list-group-item">{% trans "No recent activity" %}</div>{% endfor %}
+    </div>
+  </section>
+  <section class="col-lg-6">
+    <h2 class="h5"><a href="{% url 'admin:logs' %}">{% trans "Logs" %} ↗</a></h2>
+    <div class="list-group">
+    {% for event in events %}
+      <div class="list-group-item text-break">
+        <small class="float-end ms-2">{{ event.date|date:"M j H:i" }}</small>
+        <b>{{ event.user }}</b><div class="small">{{ event.message|truncatechars:110 }}</div>
+      </div>
+    {% empty %}<div class="list-group-item">{% trans "No recent activity" %}</div>{% endfor %}
+    </div>
+  </section>
+</div>
+<section class="mt-4">
+  <h2 class="h5">{% trans "Free space" %}</h2>
+  <div class="list-group">
+    {% for folder, volume in storage.items %}
+    <div class="list-group-item d-flex justify-content-between flex-wrap gap-2">
+      <code>/srv/molnheim/{{ folder }}</code>
+      {% if volume %}<span>{{ volume.free|binary_size }} / {{ volume.total|binary_size }}</span>{% else %}{% trans "Unknown" %}{% endif %}
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

@@ -138,3 +138,17 @@ A VM without graphics (no `<graphics>` device, a `<console type='pty'>`) opens a
 - It accepts the console page's signed token, which expires after 120 s, only from a session of the user it was given to, as noVNC does. An open console checks its user's access about every 10 s and closes once it is lost.
 - One console per VM, at most 20 at a time; a second one is refused with the reason, except a superuser's, which takes the console over.
 - View console logs with `docker compose logs molnheim`.
+
+## Dashboard and favorites
+
+The Instances page summarizes the machines you can access. CPU and memory figures compare running VMs with all VMs that returned readings. They show allocations, not live CPU load or guest memory use. Search and filters change the list. The overview keeps the full totals.
+
+Use the star beside a VM to add it to Favorites. Stars are saved per account in this browser. Select several VMs to see their combined resources in the bulk action bar. Hidden rows are excluded.
+
+On wide screens, use the button beside the Molnheim logo to switch between the sidebar and the top menu. Small screens use the collapsible menu.
+
+## System health
+
+Superusers can open System health to check the worker heartbeat, jobs, recent log entries and free space. Data and backup volumes can share a filesystem. Their available space should never be added together.
+
+Download diagnostics saves a JSON snapshot of software versions, database type, storage capacity, worker status and job counts. The download excludes job details, log messages and account information.

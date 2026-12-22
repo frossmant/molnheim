@@ -43,6 +43,8 @@ function filterTable(doc) {
     var state = states ? states.value : "";
     var tags = doc.getElementById("tag-filter");
     var tag = tags ? tags.value : "";
+    var favorites = doc.getElementById("favorites");
+    var onlyFavorites = favorites && favorites.getAttribute("aria-pressed") === "true";
     var anyShown = false;
     // by tag name: no names of an object's own ("constructor") to start with
     var counts = {"": 0}, tagCounts = Object.create(null), vms = 0, shownVms = 0;
@@ -59,7 +61,7 @@ function filterTable(doc) {
             var searched = row.dataset.search !== undefined ? row.dataset.search : row.textContent;
             var rowTags = row.dataset.tags || "";
             var tagged = !tag || (tag === "-" ? rowTags === "" : rowTags.split(" ").indexOf(tag) >= 0);
-            var searchFound = hostMatches || fold(searched).includes(text);
+            var searchFound = (!onlyFavorites || row.dataset.starred === "true") && (hostMatches || fold(searched).includes(text));
             var found = searchFound && tagged;
             var inState = !state || (mark && mark.dataset.state === state);
             row.hidden = !(inState && found);
@@ -219,10 +221,42 @@ if (typeof module !== "undefined") {
             chooseTag(badge.dataset.tagFilter);
         }
     });
+    const favorites = document.getElementById("favorites");
+    function toggleFavorites(active) {
+        favorites.setAttribute("aria-pressed", String(active));
+        favorites.classList.toggle("active", active);
+    }
+    if (favorites) {
+        favorites.hidden = false;
+        favorites.addEventListener("click", function () {
+            toggleFavorites(favorites.getAttribute("aria-pressed") !== "true");
+            filterTable(document);
+        });
+        document.querySelectorAll("[data-favorite]").forEach(function (star) {
+            const storageKey = "molnheim.favorite." + favorites.dataset.user + "." + star.dataset.favorite;
+            function paint(active) {
+                star.setAttribute("aria-pressed", String(active));
+                star.closest("tr").dataset.starred = String(active);
+                star.firstElementChild.className = active ? "bi bi-star-fill" : "bi bi-star";
+            }
+            star.hidden = false;
+            try { paint(localStorage.getItem(storageKey) === "1"); } catch {}
+            star.addEventListener("click", function () {
+                const active = star.getAttribute("aria-pressed") !== "true";
+                paint(active);
+                try {
+                    if (active) localStorage.setItem(storageKey, "1");
+                    else localStorage.removeItem(storageKey);
+                } catch {}
+                filterTable(document);
+            });
+        });
+    }
     var clear = document.getElementById("clear-filters");
     if (clear) {
         clear.addEventListener("click", function () {
             search.value = "";
+            if (favorites) toggleFavorites(false);
             keep("");
             if (chooseTag) {
                 chooseTag("");

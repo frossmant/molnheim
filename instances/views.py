@@ -117,11 +117,27 @@ def index(request):
         request,
         "allinstances.html",
         {"computes": computes, "show_hosts": show_hosts, "own_hosts_down": own_hosts_down,
+         "fleet": fleet_summary(instances),
+         "online_count": sum(c.status is True for c in computes),
          # the hosts a new VM can go to: one that stopped answering since status has no numbers
          "reachable_computes": [c for c in computes if c.status is True and c.ram_usage is not None],
          "unreachable_computes": [c for c in computes if c.status is not True],
          **vm_list_context(request, instances, reverse("instances:states"), vm_states)},
     )
+
+
+def fleet_summary(instances):
+    """Reuse the authorized list snapshot without opening another host connection."""
+    known = [vm.info for vm in instances if vm.info and len(vm.info) >= 4]
+    running = [info for info in known if info[0] in (1, 2)]
+    return {
+        "running": len(running),
+        "unknown": len(instances) - len(known),
+        "cpus": sum(info[3] for info in known),
+        "memory": sum(info[2] for info in known) * 1024,
+        "running_cpus": sum(info[3] for info in running),
+        "running_memory": sum(info[2] for info in running) * 1024,
+    }
 
 
 def vm_list_context(request, instances, states_url, vm_states):

@@ -20,3 +20,9 @@
 - Store data in Docker volumes or local directories.
 - Deploy a prebuilt image on AMD64 or ARM64.
 - Check first login, upgrades and SQLite recovery in Docker tests.
+- Switch between a desktop sidebar and a top menu.
+- View running VMs, online hosts and allocated resources.
+- Mark favorite VMs and filter the list.
+- See CPU and memory totals for selected VMs.
+- Check worker health, job failures, recent activity and free space.
+- Download a system health report without credentials or host names.

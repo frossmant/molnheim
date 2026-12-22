@@ -1,0 +1,39 @@
+{% load i18n common_tags %}
+<section class="fleet-grid mb-4" aria-label="{% trans 'Overview' %}">
+    <div class="fleet-tile">
+        <span><i class="bi bi-hdd-stack"></i> {% trans "Instances" %}</span>
+        <strong>{{ instances|length }}</strong>
+        <div class="fleet-states">
+            <span class="text-success-emphasis"><i class="bi bi-circle-fill"></i> {{ fleet.running }} {% trans "running" %}</span>
+            {% if fleet.unknown %}<span class="text-warning-emphasis">{{ fleet.unknown }} {% trans "Unknown" %}</span>{% endif %}
+        </div>
+    </div>
+    {% if show_hosts %}
+    <div class="fleet-tile">
+        <span><i class="bi bi-hdd-network"></i> {% trans "Online hosts" %}</span>
+        <strong>{{ online_count }} <small>/ {{ computes|length }}</small></strong>
+        {% if request.user.is_superuser %}<a href="{% url 'computes' %}">{% if computes %}{% trans "Computes" %}{% else %}{% trans "Add host" %}{% endif %} <i class="bi bi-arrow-up-right"></i></a>
+        {% else %}<span>{% trans "Online" %}</span>{% endif %}
+    </div>
+    {% endif %}
+    <div class="fleet-tile">
+        <span><i class="bi bi-cpu"></i> {% trans "vCPUs of running VMs" %}</span>
+        {% if fleet.unknown and fleet.unknown == instances|length %}
+        <strong>—</strong><small>{% trans "Unknown" %}</small>
+        {% else %}
+        <strong>{{ fleet.running_cpus }} <small>/ {{ fleet.cpus }}</small></strong>
+        <progress value="{{ fleet.running_cpus|stringformat:'d' }}" max="{{ fleet.cpus|default:1|stringformat:'d' }}" aria-label="{% trans 'vCPUs of running VMs' %}"></progress>
+        {% if fleet.unknown %}<small>{% trans "Excludes unavailable VMs" %}</small>{% endif %}
+        {% endif %}
+    </div>
+    <div class="fleet-tile">
+        <span><i class="bi bi-memory"></i> {% trans "Memory of running VMs" %}</span>
+        {% if fleet.unknown and fleet.unknown == instances|length %}
+        <strong>—</strong><small>{% trans "Unknown" %}</small>
+        {% else %}
+        <strong>{{ fleet.running_memory|binary_size }} <small>/ {{ fleet.memory|binary_size }}</small></strong>
+        <progress value="{{ fleet.running_memory|stringformat:'d' }}" max="{{ fleet.memory|default:1|stringformat:'d' }}" aria-label="{% trans 'Memory of running VMs' %}"></progress>
+        {% if fleet.unknown %}<small>{% trans "Excludes unavailable VMs" %}</small>{% endif %}
+        {% endif %}
+    </div>
+</section>

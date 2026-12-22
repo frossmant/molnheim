@@ -9,6 +9,7 @@
     <a class="navbar-brand" href="{% url 'index' %}">
       <img class="molnheim-nav-logo" src="{% static 'brand/logo-dark.svg' %}" width="145" height="26" alt="Molnheim">
     </a>
+    <button type="button" id="nav-layout" class="btn btn-sm text-white" aria-label="{% trans 'Sidebar' %}" title="{% trans 'Sidebar' %}" aria-pressed="true" hidden><i class="bi bi-layout-sidebar-inset" aria-hidden="true"></i></button>
     <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar" aria-expanded="false" aria-label="{% trans 'Menu' %}">
       <span class="navbar-toggler-icon"></span>
     </button>
@@ -40,7 +41,11 @@
           </a>
         </li>
         {% if request.user.is_superuser %}
+        <li class="nav-item">
+          <a class="nav-link {% view_active request 'admin:health' %}" href="{% url 'admin:health' %}"{% if request.resolver_match.url_name == "health" %} aria-current="page"{% endif %}><i class="bi bi-activity" aria-hidden="true"></i> {% trans "System health" %}</a>
+        </li>
         {% app_active request 'admin' as here %}
+        {% if request.resolver_match.url_name == "health" %}{% view_active request 'appsettings' as here %}{% endif %}
         {% if not here %}{% view_active request 'appsettings' as here %}{% endif %}
         <li class="nav-item dropdown">
           <a class="nav-link dropdown-toggle {{ here }}" id="administration" href="#" title="{% trans 'Administration' %}" role="button" data-bs-toggle="dropdown" aria-expanded="false">

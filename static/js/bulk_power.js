@@ -13,6 +13,19 @@
     function update() {
         var boxes = onScreen();
         var chosen = boxes.filter(function (box) { return box.checked; }).length;
+        const summary = document.getElementById("selection-size");
+        if (summary && chosen) {
+            let cpu = 0, kib = 0, unknown = 0;
+            for (const box of boxes) {
+                if (!box.checked) continue;
+                if (!box.dataset.cpu || !box.dataset.kib) { unknown++; continue; }
+                cpu += Number(box.dataset.cpu);
+                kib += Number(box.dataset.kib);
+            }
+            const gib = (kib / 1048576).toLocaleString(undefined, {maximumFractionDigits: 2});
+            summary.textContent = unknown === chosen ? unknown + " " + summary.dataset.unknown : cpu + " " + summary.dataset.cpu + " · " + gib + " GiB" +
+                (unknown ? " · " + unknown + " " + summary.dataset.unknown : "");
+        }
         var tooMany = chosen > Number(count.dataset.max);  // the server takes at most that many
         form.querySelectorAll("button[name='action']").forEach(function (button) { button.disabled = tooMany || !!button.dataset.busy; });  // not one being sent (submit_busy.js)
         count.textContent = (tooMany ? count.dataset.tooMany : count.dataset.text).replace("%(count)s", chosen);

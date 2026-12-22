@@ -224,13 +224,17 @@ jobs:
             -H 'Sec-WebSocket-Version: 13' -H 'Sec-WebSocket-Key: dGVzdGtleXRlc3RrZXk9PQ==' http://127.0.0.1:8080/novncd/ || true)
           [ "$code" = 101 ] || { echo "websocket upgrade through nginx: $code"; exit 1; }
 
-      - name: Test setup, login, persistence and SQLite recovery
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Prepare Playwright with the runner's Chrome
         run: |
-          python3 -m venv "$RUNNER_TEMP/browser"
-          source "$RUNNER_TEMP/browser/bin/activate"
-          pip install playwright==1.60.0
-          playwright install --with-deps chromium --only-shell
-          BROWSER_TEST=1 bash dev/test-container.sh molnheim:ci
+          google-chrome --version
+          python -m pip install playwright==1.60.0
+
+      - name: Test setup, login, navigation and SQLite recovery
+        run: PLAYWRIGHT_CHANNEL=chrome BROWSER_TEST=1 bash dev/test-container.sh molnheim:ci
 
       - name: Check out the previous container layout
         uses: actions/checkout@v4

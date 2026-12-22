@@ -1,0 +1,36 @@
+# Modified for Molnheim.
+services:
+  molnheim:
+    image: ${MOLNHEIM_IMAGE:-ghcr.io/frossmant/molnheim:0.1}
+    pull_policy: ${MOLNHEIM_PULL_POLICY:-missing}
+    container_name: ${MOLNHEIM_CONTAINER:-molnheim}
+    restart: unless-stopped
+    # above supervisord's 80 s for the worker, which drains its jobs for 60 s
+    stop_grace_period: 95s
+    # every request is a line of gunicorn's access log: kept to 5 files of 10 MB, as the panel's own log
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "5"
+    ports:
+      - "${MOLNHEIM_BIND:-${MOLNHEIM_LISTEN:-127.0.0.1}:${MOLNHEIM_PORT:-8080}}:80"
+    # Private local settings, with no file required for existing checkouts.
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      # Persistent SQLite database and runtime data
+      - molnheim-data:/srv/molnheim/data
+      # Persistent SSH keys for compute node authentication
+      - molnheim-ssh:/var/www/.ssh
+      # Persistent TLS client certificates for TLS computes (.pki/libvirt)
+      - molnheim-pki:/var/www/.pki
+      # Daily backups of the database, keys and certificates (manage.py backup)
+      - molnheim-backups:/srv/molnheim/backups
+
+volumes:
+  molnheim-data:
+  molnheim-ssh:
+  molnheim-pki:
+  molnheim-backups:

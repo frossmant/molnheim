@@ -1,0 +1,73 @@
+#!/usr/bin/env bash
+# Use a unique project and a private copy of Compose, never a developer's .env.
+set -euo pipefail
+tmp=$(mktemp -d)
+project=molnheimtest$(basename "$tmp" | tr -dc 'a-z0-9')
+cp compose.image.yml "$tmp/compose.yaml"
+cd "$tmp"
+export MOLNHEIM_CONTAINER="$project" MOLNHEIM_IMAGE="${1:-molnheim:ci}" MOLNHEIM_PULL_POLICY=never
+export MOLNHEIM_BIND=127.0.0.1:
+unset COMPOSE_FILE
+compose() { docker compose -p "$project" -f compose.yaml "$@"; }
+cleanup() {
+    compose down -v
+    rm -rf "$tmp/recovery"
+    rm -f compose.yaml
+    cd /
+    rmdir "$tmp"
+}
+trap cleanup EXIT
+compose up -d --wait --wait-timeout 180
+panel() { compose exec -T molnheim "$@"; }
+panel test -s data/setup_token
+panel test -s data/secret_key
+url="http://$(compose port molnheim 80)"
+curl -fsSL "$url/" | grep 'id="setup-form"' >/dev/null
+if [[ ${BROWSER_TEST:-} == 1 ]]; then
+    panel cat data/setup_token | python3 "$OLDPWD/dev/browser_setup.py" "$url"
+    panel test ! -e data/setup_token
+fi
+panel sh -c 'echo upgrade-check > data/upgrade-check'
+compose up -d --force-recreate --wait --wait-timeout 180
+panel grep -qx upgrade-check data/upgrade-check
+backup=$(panel runuser -u www-data -- venv/bin/python manage.py backup)
+panel venv/bin/python - <<'PY'
+import sqlite3
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+backup, = Path("backups").glob("*-backup-*/db.sqlite3")
+assert (backup.parent / "secret_key").read_text().strip() == Path("data/secret_key").read_text().strip()
+with TemporaryDirectory() as folder:
+    restored = sqlite3.connect(folder + "/restored.db")
+    sqlite3.connect(backup.resolve().as_uri() + "?mode=ro", uri=True).backup(restored)
+    assert restored.execute("PRAGMA integrity_check").fetchall() == [("ok",)]
+    restored.execute("ATTACH DATABASE 'file:data/db.sqlite3?mode=ro' AS live")
+    for table in ("auth_user", "django_migrations"):
+        sql = f"SELECT * FROM {{}}.{table} ORDER BY id"
+        rows = restored.execute(sql.format("main")).fetchall()
+        assert rows and rows == restored.execute(sql.format("live")).fetchall()
+PY
+
+# Restore into a new set of volumes after the wizard has created an active user.
+if [[ ${BROWSER_TEST:-} == 1 ]]; then
+    compose cp "molnheim:$backup" recovery
+    before=$(panel sha256sum data/secret_key data/node_id)
+    compose down -v
+    compose create --no-build
+    for file in db.sqlite3 secret_key node_id setup.json local_settings.py; do
+        if test -f "recovery/$file"; then
+            compose cp "recovery/$file" molnheim:/srv/molnheim/data/
+        fi
+    done
+    for dir in ssh pki; do
+        if test -d "recovery/$dir"; then
+            compose cp "recovery/$dir/." "molnheim:/var/www/.$dir/"
+        fi
+    done
+    compose up -d --wait --wait-timeout 180
+    after=$(panel sha256sum data/secret_key data/node_id)
+    test "$before" = "$after"
+    panel test ! -e data/setup_token
+    panel venv/bin/python manage.py shell -c 'from django.contrib.auth.models import User; assert User.objects.filter(username="smokeadmin", is_active=True, is_superuser=True).exists()'
+fi

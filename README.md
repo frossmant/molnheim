@@ -12,7 +12,16 @@ Molnheim is a web interface for managing KVM hosts and virtual machines through 
 
 ## Deploy with Docker Compose
 
-Install Git, Docker Engine with BuildKit, and Docker Compose v2.24 or newer. For a fresh installation, run the following on the Docker host.
+Use Docker Engine with Docker Compose v2.24 or newer. For a fresh installation after the [0.1 image](https://github.com/frossmant/molnheim/pkgs/container/molnheim) is published, run these commands on the Docker host.
+
+```bash
+mkdir molnheim && cd molnheim
+curl -fsSL https://raw.githubusercontent.com/frossmant/molnheim/master/compose.image.yml -o compose.yaml
+docker compose up -d --wait
+docker compose exec molnheim cat data/setup_token
+```
+
+To build from source, use Git and Docker BuildKit in a separate directory.
 
 ```bash
 git clone https://github.com/frossmant/molnheim.git
@@ -27,7 +36,7 @@ Open [http://127.0.0.1:8080](http://127.0.0.1:8080), enter the one-time token, a
 
 The wizard can also [add a KVM host](doc/compute-nodes.md). Restart with `docker compose restart molnheim` to apply hostname or time zone changes.
 
-Prefer guided installation? Run `./install.sh --docker` from the checkout instead of copying the environment file and starting Compose yourself.
+For guided setup from a source checkout, run `./install.sh` after cloning. For existing installations, follow the [upgrade guide](doc/upgrading.md) to reuse your data.
 
 See [Docker configuration and updates](doc/install.md), [development](CONTRIBUTING.md), and the [changelog](changelog.md).
 

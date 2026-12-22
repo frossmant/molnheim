@@ -18,3 +18,5 @@
 - Create the first administrator with a one-time setup token.
 - Configure the panel in a single `.env` file.
 - Store data in Docker volumes or local directories.
+- Deploy a prebuilt image on AMD64 or ARM64.
+- Check first login, upgrades and SQLite recovery in Docker tests.

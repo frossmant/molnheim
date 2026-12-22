@@ -6,25 +6,17 @@
 
 ## Panel backups
 
-The panel backs itself up every day at 03:15 (cron in Docker; otherwise `webvirt-backup.timer`, within 10 minutes after and at the next boot if the server was off) into a new directory under `/srv/webvirtcloud/backups`, in Docker the `webvirtcloud-backups` volume, and keeps the newest 7. A backup holds:
+The container runs a panel backup at 03:15 daily and keeps the seven newest backups in `/srv/molnheim/backups`. Each includes the database, secret key, worker identity, SSH keys, TLS certificates and any local settings or wizard configuration. SQLite backups include an integrity check. PostgreSQL uses a custom-format dump. Back up your Compose files and `.env` separately.
 
-- `db.sqlite3`: a consistent copy taken while the panel runs, checked with `PRAGMA integrity_check`
-- `db.pgdump` instead, with PostgreSQL: a `pg_dump` of the database in its custom format. The Docker image has `pg_dump`; otherwise install the PostgreSQL client (`postgresql-client` on Debian and Ubuntu, `postgresql` on RHEL), of the server's major version or newer. Without it the backup fails
-- `secret_key`, `node_id` and `local_settings.py`
-- `ssh/`: the SSH keys of the panel's user, which the SSH computes accept
-- `pki/`: the TLS client certificates of the panel's user, which the TLS computes accept
-- `commit`, outside Docker
-
-The database holds compute passwords and keys: the directories are readable only by the panel's user. They are on the same host as the panel; the [off-site copy](#off-site-copy) keeps them on another server too. A failed backup is reported in `docker logs` or by `systemctl status webvirt-backup` and deletes no older backup.
-
-Take one now:
+Run a backup now and copy it to a private directory on the host.
 
 ```bash
-docker compose exec -u www-data molnheim venv/bin/python3 manage.py backup   # Docker
-systemctl start webvirt-backup && journalctl -u webvirt-backup -n 3                          # otherwise
+umask 077
+backup=$(docker compose exec -T -u www-data molnheim venv/bin/python manage.py backup) &&
+docker compose cp "molnheim:$backup" ..
 ```
 
-To restore one, follow [Restore and rollback](upgrading.md#restore-and-rollback) with `b` set to its directory. In Docker, copy it out of the volume first (`docker compose cp molnheim:/srv/webvirtcloud/backups/webvirtcloud-backup-YYYYMMDD-HHMMSS ..`) and leave out the `git checkout` and `build` lines: the backup has no commit. To move the panel to a new machine, see [Moving to a new machine](upgrading.md#moving-to-a-new-machine).
+Keep a copy off the Docker host. See [restore and rollback](upgrading.md#restore-and-rollback).
 
 ### Off-site copy
 
@@ -36,7 +28,7 @@ On the other server, create the user the copies go to (`wvcbackup` on `backup.ex
 useradd -m wvcbackup && install -d -o wvcbackup -m 700 ~wvcbackup/.ssh
 ```
 
-On the panel's host, from a root shell in the panel's checkout (`/srv/webvirtcloud`, or the clone Docker runs from):
+On the panel's host, from a root shell in a source checkout:
 
 1. Install restic and curl (RHEL: `dnf -y install epel-release && dnf -y install restic`, openSUSE: `zypper -n install restic curl`) and the job:
 
@@ -65,14 +57,14 @@ On the panel's host, from a root shell in the panel's checkout (`/srv/webvirtclo
    ssh -o StrictHostKeyChecking=accept-new webvirtcloud-offsite true
    ```
 
-3. Write the settings with a new password and create the repository. With Docker, set `WVC_BACKUPS` to the volume, `$(docker volume inspect -f '{{.Mountpoint}}' webvirtcloud_webvirtcloud-backups)`. `WVC_HEARTBEAT` is optional: a URL called after each good copy, such as a [healthchecks.io](https://healthchecks.io) check, which tells you when a day passes without one.
+3. Write the settings with a new password and create the repository. With Docker, set `WVC_BACKUPS` to the volume, `$(docker volume inspect -f '{{.Mountpoint}}' molnheim_molnheim-backups)`. `WVC_HEARTBEAT` is optional: a URL called after each good copy, such as a [healthchecks.io](https://healthchecks.io) check, which tells you when a day passes without one.
 
    ```bash
    install -m 600 /dev/null /etc/webvirtcloud-offsite.env
    cat > /etc/webvirtcloud-offsite.env <<EOF
    RESTIC_REPOSITORY=sftp:webvirtcloud-offsite:restic
    RESTIC_PASSWORD=$(head -c 30 /dev/urandom | base64)
-   WVC_BACKUPS=/srv/webvirtcloud/backups
+   WVC_BACKUPS=$(docker inspect -f '{{range .Mounts}}{{if eq .Destination "/srv/molnheim/backups"}}{{.Source}}{{end}}{{end}}' molnheim)
    WVC_HEARTBEAT=
    EOF
    (set -a && . /etc/webvirtcloud-offsite.env && restic init)

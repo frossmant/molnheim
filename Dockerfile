@@ -18,7 +18,7 @@ RUN apt-get update -qq \
         tzdata \
     && rm -rf /var/lib/apt/lists/*
 
-WORKDIR /srv/webvirtcloud
+WORKDIR /srv/molnheim
 
 # Compilers and headers for libvirt-python and python-ldap stay in this stage.
 FROM base AS build
@@ -54,7 +54,7 @@ RUN --mount=type=cache,target=/root/.cache/pip \
     venv/bin/python -m ensurepip \
     && venv/bin/python -m pip install -r dev/requirements.txt
 RUN --mount=type=cache,target=/root/.cache/pip venv/bin/python -m pip install --upgrade "pip>=26.2"
-ENV PATH="/srv/webvirtcloud/venv/bin:${PATH}" HOME=/tmp/molnheim-home
+ENV PATH="/srv/molnheim/venv/bin:${PATH}" HOME=/tmp/molnheim-home
 WORKDIR /tmp/molnheim
 RUN chown www-data:www-data .
 COPY --chown=www-data:www-data . .
@@ -63,29 +63,30 @@ RUN mkdir -m 700 "$HOME" data && python conf/secret_generator.py > data/secret_k
 CMD ["python", "manage.py", "test", "--noinput"]
 
 FROM base
+RUN ln -s /srv/molnheim /srv/webvirtcloud
 
 # 4 gunicorn workers of 4 threads (about 140 MB each); docker-compose.override.yml can set another number
 ENV GUNICORN_CMD_ARGS="--workers 4" MOLNHEIM_SETUP=1
 
-COPY --from=build /srv/webvirtcloud/venv venv
+COPY --from=build /srv/molnheim/venv venv
 # Source checkouts can have a restrictive umask. Keep code root-owned and readable by www-data.
 COPY --exclude=dev --exclude=pyproject.toml --exclude=docker-compose.yml --chmod=u=rwX,go=rX . .
 
 # The code stays root's: the panel writes only to its data and backup
 # directories (made its own at start). A key exists only for collectstatic.
-RUN SECRET_KEY=build-only WEBVIRTCLOUD_LOG_FILE=/tmp/build.log venv/bin/python3 manage.py collectstatic --noinput \
+RUN SECRET_KEY=build-only MOLNHEIM_LOG_FILE=/tmp/build.log venv/bin/python3 manage.py collectstatic --noinput \
     && rm -f /tmp/build.log  # the log handler makes the file at its first line only
 
 COPY conf/docker/nginx.conf /etc/nginx/nginx.conf
-COPY conf/nginx/webvirtcloud.conf /etc/nginx/conf.d/
+COPY conf/docker/site.conf /etc/nginx/conf.d/
 COPY conf/docker/supervisord.conf /etc/supervisor/supervisord.conf
-COPY --chmod=644 conf/docker/backup.cron /etc/cron.d/webvirtcloud-backup
+COPY --chmod=644 conf/docker/backup.cron /etc/cron.d/molnheim-backup
 COPY --chmod=755 conf/docker/start conf/docker/healthcheck /usr/local/bin/
 
 EXPOSE 80
 # the database, secret key and logs; SSH keys and TLS certificates for the
 # computes; the daily backups
-VOLUME ["/srv/webvirtcloud/data", "/var/www/.ssh", "/var/www/.pki", "/srv/webvirtcloud/backups"]
+VOLUME ["/srv/molnheim/data", "/var/www/.ssh", "/var/www/.pki", "/srv/molnheim/backups"]
 
 HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 CMD ["healthcheck"]
 

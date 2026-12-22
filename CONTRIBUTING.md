@@ -6,12 +6,12 @@
 From the repository root, use Docker with BuildKit and Compose. This runs the Ubuntu panel on loopback and keeps its database and keys in separate development volumes.
 
 ```bash
-export COMPOSE_PROJECT_NAME=molnheim-dev MOLNHEIM_BIND=127.0.0.1:8088
+export MOLNHEIM_CONTAINER=molnheim-dev COMPOSE_PROJECT_NAME=molnheim-dev MOLNHEIM_BIND=127.0.0.1:8088
 docker compose up --build -d --wait
 docker compose exec molnheim cat data/setup_token
 ```
 
-Open [the panel](http://127.0.0.1:8088/) and complete the first-run wizard. Existing installations use their normal sign-in. Rebuild after source changes. Run `docker compose down` in the same shell to stop it and retain the volumes. Use a separate Docker engine if a container named `molnheim` already exists.
+Open [the panel](http://127.0.0.1:8088/) and complete the first-run wizard. Existing installations use their normal sign-in. Rebuild after source changes. Run `docker compose down` in the same shell to stop it and retain the volumes.
 
 Build a disposable Linux test image from the same dependencies. It runs without a host checkout mount, production volumes or a running hypervisor.
 
@@ -67,7 +67,7 @@ Run `manage.py` as your normal user (`sudo` only for system packages): if it eve
    python manage.py run_worker --settings=molnheim.settings-dev
    ```
 
-   Open `http://127.0.0.1:8000`. The dev server serves the static files from `static/` while `DEBUG` is on; to try the panel with `DEBUG = False`, add `--insecure` (development only: in production nginx serves `staticfiles/`, which `collectstatic` fills). The browser consoles connect to `/novncd/` and `/socket.io/` on the panel's own address, which the dev server does not proxy: try them in the Docker image, or behind nginx with `conf/nginx/webvirtcloud.conf`.
+   Open `http://127.0.0.1:8000`. The dev server serves the static files from `static/` while `DEBUG` is on; to try the panel with `DEBUG = False`, add `--insecure` (development only: in production nginx serves `staticfiles/`, which `collectstatic` fills). The browser consoles connect to `/novncd/` and `/socket.io/` on the panel's own address, which the dev server does not proxy: try them in the Docker image, or behind nginx with `conf/docker/site.conf`.
 
 ## Release notes
 
@@ -75,9 +75,20 @@ Keep Molnheim at **0.1** until the project owner explicitly requests a version c
 
 When the owner requests a new version, add it above the previous release. Include `### Features`, `### Enhancements`, and `### Bugs` in that order. Write one short, plain-language bullet per change.
 
-### Publish the container
+### Test and publish the container
 
-Manually run the **Publish Molnheim 0.1** workflow on `master` to test and publish Linux AMD64 and ARM64 images to GHCR. It tags the image with `0.1` and the commit SHA. Check the package visibility before announcing public availability.
+Build the runtime image and test it in disposable Compose projects.
+
+```bash
+docker build -t molnheim:ci .
+bash dev/test-container.sh molnheim:ci
+git archive 1f50d62e | docker build -t molnheim:previous -
+bash dev/test-upgrade.sh molnheim:previous molnheim:ci
+```
+
+For browser coverage, install Playwright in a virtual environment, run `playwright install chromium --only-shell` and set `BROWSER_TEST=1` for the first script.
+
+After the test matrix, Docker checks and image scan pass on a push to `master`, GitHub Actions publishes Linux AMD64 and ARM64 images to GHCR with the tags `0.1` and `sha-<commit>`. Check package visibility before announcing public availability.
 
 ## Keyboard layouts
 
@@ -110,7 +121,7 @@ python manage.py test   # all tests, including vrtManager
 ruff check .
 ```
 
-Each app keeps its tests in a `tests/` package, and the tests of the libvirt layer are in `vrtManager/tests`, so `python manage.py test instances` runs one app; `--parallel` spreads the tests over the CPUs. The suite includes mocked regression tests and disk/clone tests on libvirt's in-process `test:///default` driver. Set `WEBVIRTCLOUD_DB_HOST` (and the other `WEBVIRTCLOUD_DB_*` variables) to run it against PostgreSQL, as CI does.
+Each app keeps its tests in a `tests/` package, and the tests of the libvirt layer are in `vrtManager/tests`, so `python manage.py test instances` runs one app; `--parallel` spreads the tests over the CPUs. The suite includes mocked regression tests and disk/clone tests on libvirt's in-process `test:///default` driver. Set `MOLNHEIM_DB_HOST` (and the other `MOLNHEIM_DB_*` variables) to run it against PostgreSQL, as CI does.
 
 CI tests Python 3.10–3.14 on Ubuntu (sqlite, and PostgreSQL on 3.12), the Docker image, and the installer on Ubuntu 22.04 / 24.04 / 26.04, Debian 12 / 13, AlmaLinux 10, openEuler 24.03 and openSUSE Leap 15.6 / 16.0 (`dev/test-installer.sh IMAGE` runs one of these locally).
 

@@ -5,21 +5,21 @@
 
 | Variable | Effect |
 | --- | --- |
-| `MOLNHEIM_BIND` | Docker Compose host address and port, default `80`. Set `MOLNHEIM_BIND=127.0.0.1:8088` in the shell or project `.env` file for a local panel. |
-| `ALLOWED_HOSTS` | extra host names/IPs the panel answers to (comma-separated, `*` for any; a network such as `192.0.2.0/24` is refused at start); other hosts get 400 |
-| `CSRF_TRUSTED_ORIGINS` | extra trusted origins, e.g. `https://molnheim.example.com` |
-| `WEBVIRTCLOUD_HTTPS=1` | HTTPS profile, see [HTTPS and reverse proxy](#https-and-reverse-proxy) |
-| `WEBVIRTCLOUD_SERIAL_CONSOLE=1` | serial console, see [Serial console](#serial-console) |
-| `WEBVIRTCLOUD_DEBUG=1` | Django debug mode: error pages show the traceback and settings; for trying things out only, never on a panel others use |
-| `WEBVIRTCLOUD_DB_HOST` | use PostgreSQL instead of sqlite (new installs); `WEBVIRTCLOUD_DB_PORT`/`_NAME`/`_USER`/`_PASSWORD` default to 5432/webvirtcloud/webvirtcloud/empty |
-| `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS`, `DEFAULT_FROM_EMAIL` | SMTP for e-mail OTP; `EMAIL_USE_TLS` is 1 (STARTTLS, the default) or 0; the sender `DEFAULT_FROM_EMAIL` defaults to `EMAIL_HOST_USER` |
-| `TZ` | time zone of the panel's dates and times and, in Docker, of the container (its daily backup), e.g. `Europe/Istanbul`; default UTC (the installer writes the server's zone into `data/local_settings.py`, which wins) |
-| `WEBVIRTCLOUD_LOG_FILE` | log file (default `data/webvirtcloud.log`; a relative path is from the panel's directory; rotated at 10 MB × 5) |
-| `SECRET_KEY` | Django secret key (default: the `data/secret_key` file) |
-| `ADMIN_USERNAME`, `ADMIN_PASSWORD` | the first superuser, read by the first `migrate` only, see [First login](install.md#first-login) |
-| `WEBVIRTCLOUD_COMPUTES`, `WEBVIRTCLOUD_COMPUTES_LOGIN` | SSH computes added by each `migrate` when the panel does not have them yet (by name or address), e.g. `kvm01=192.0.2.11,kvm02=192.0.2.12`; the login defaults to `root`. Existing computes are not changed |
-| `WEBVIRTCLOUD_LDAP=1`, `WEBVIRTCLOUD_LDAP_*` | LDAP / Active Directory sign-in, see [LDAP from the environment](ldap.md#from-the-environment) |
-| `WEBVIRTCLOUD_HOST_INTERFACES=0` | do not read the interfaces of a host whose libvirt has no interface driver over SSH (see [Host interfaces without the interface driver](configuration.md#host-interfaces-without-the-interface-driver)) |
+| `MOLNHEIM_BIND` | Docker Compose host address and port, default `127.0.0.1:8080`. Set `MOLNHEIM_BIND=127.0.0.1:8088` in the shell or project `.env` file for a local panel. |
+| `MOLNHEIM_ALLOWED_HOSTS` | extra host names/IPs the panel answers to (comma-separated, `*` for any; a network such as `192.0.2.0/24` is refused at start); other hosts get 400 |
+| `MOLNHEIM_CSRF_TRUSTED_ORIGINS` | extra trusted origins, e.g. `https://molnheim.example.com` |
+| `MOLNHEIM_HTTPS=1` | HTTPS profile, see [HTTPS and reverse proxy](#https-and-reverse-proxy) |
+| `MOLNHEIM_SERIAL_CONSOLE=1` | serial console, see [Serial console](#serial-console) |
+| `MOLNHEIM_DEBUG=1` | Django debug mode: error pages show the traceback and settings; for trying things out only, never on a panel others use |
+| `MOLNHEIM_DB_HOST` | use PostgreSQL instead of sqlite (new installs); `MOLNHEIM_DB_PORT`/`_NAME`/`_USER`/`_PASSWORD` default to 5432/webvirtcloud/webvirtcloud/empty |
+| `MOLNHEIM_EMAIL_HOST`, `MOLNHEIM_EMAIL_PORT`, `MOLNHEIM_EMAIL_HOST_USER`, `MOLNHEIM_EMAIL_HOST_PASSWORD`, `MOLNHEIM_EMAIL_USE_TLS`, `MOLNHEIM_DEFAULT_FROM_EMAIL` | SMTP for e-mail OTP; `MOLNHEIM_EMAIL_USE_TLS` is 1 (STARTTLS, the default) or 0; the sender `MOLNHEIM_DEFAULT_FROM_EMAIL` defaults to `MOLNHEIM_EMAIL_HOST_USER` |
+| `MOLNHEIM_TIMEZONE` | time zone of the panel's dates and times and, in Docker, of the container (its daily backup), e.g. `Europe/Istanbul`; default UTC |
+| `MOLNHEIM_LOG_FILE` | log file (default `data/molnheim.log`; a relative path is from the panel's directory; rotated at 10 MB × 5) |
+| `MOLNHEIM_SECRET_KEY` | Django secret key (default: the `data/secret_key` file) |
+| `MOLNHEIM_ADMIN_USERNAME`, `MOLNHEIM_ADMIN_PASSWORD` | the first superuser, read by the first `migrate` only, see [First login](install.md#first-login) |
+| `MOLNHEIM_COMPUTES`, `MOLNHEIM_COMPUTES_LOGIN` | SSH computes added by each `migrate` when the panel does not have them yet (by name or address), e.g. `kvm01=192.0.2.11,kvm02=192.0.2.12`; the login defaults to `root`. Existing computes are not changed |
+| `MOLNHEIM_LDAP_ENABLED=true`, `MOLNHEIM_LDAP_*` | LDAP / Active Directory sign-in, see [LDAP from the environment](ldap.md#from-the-environment) |
+| `MOLNHEIM_HOST_INTERFACES=0` | do not read the interfaces of a host whose libvirt has no interface driver over SSH (see [Host interfaces without the interface driver](configuration.md#host-interfaces-without-the-interface-driver)) |
 
 Legacy switches take `1` or `0`. The corresponding `MOLNHEIM_*` switches also accept `true` and `false`.
 
@@ -45,21 +45,21 @@ ALLOWED_HOSTS += ["molnheim.example.com"]
 OTP_ENABLED = True
 ```
 
-- It uses the names of `settings.py`, not of the environment variables: a line `WEBVIRTCLOUD_HTTPS = 1` does nothing; `SERIAL_CONSOLE_ENABLED = True` sets what `WEBVIRTCLOUD_SERIAL_CONSOLE=1` sets.
+- It uses the names of `settings.py`, not of the environment variables: a line `MOLNHEIM_HTTPS = 1` does nothing; `SERIAL_CONSOLE_ENABLED = True` sets what `MOLNHEIM_SERIAL_CONSOLE=1` sets.
 - Its values win over the environment's.
-- A value `settings.py` derives from another is not derived again: with `EMAIL_HOST_USER` set here, set `DEFAULT_FROM_EMAIL` here too. The log file is set only with `WEBVIRTCLOUD_LOG_FILE` in the environment.
+- A value `settings.py` derives from another is not derived again: with `EMAIL_HOST_USER` set here, set `DEFAULT_FROM_EMAIL` here too. The log file is set only with `MOLNHEIM_LOG_FILE` in the environment.
 - Use mode 600 for local settings that contain passwords.
 
-Docker keeps it in the `webvirtcloud-data` volume. Write it next to the compose file, then (the start makes it the panel user's):
+Docker keeps it in the data volume. Write it next to the compose file, then (the start makes it the panel user's):
 
 ```bash
-docker compose cp local_settings.py molnheim:/srv/webvirtcloud/data/
+docker compose cp local_settings.py molnheim:/srv/molnheim/data/
 docker compose restart molnheim
 ```
 
 ## Host interfaces without the interface driver
 
-Some distributions ship libvirt without its interface driver (`virtinterfaced`; openSUSE Leap 16 for one). The Interfaces pages of such a host read its interfaces from the host itself, over the SSH login of the compute, with read-only commands: `ip -j -d addr` (devices, bonds, VLANs, bridges, addresses), `ovs-vsctl` (Open vSwitch bridges, their ports and VLAN tags) and `nmcli` (start on boot, how addresses are set), the last two when installed. They are shown read-only; change them on the host, for example with `nmcli`. A compute over TCP or TLS lists none. `WEBVIRTCLOUD_HOST_INTERFACES=0` turns the reading off.
+Some distributions ship libvirt without its interface driver (`virtinterfaced`; openSUSE Leap 16 for one). The Interfaces pages of such a host read its interfaces from the host itself, over the SSH login of the compute, with read-only commands: `ip -j -d addr` (devices, bonds, VLANs, bridges, addresses), `ovs-vsctl` (Open vSwitch bridges, their ports and VLAN tags) and `nmcli` (start on boot, how addresses are set), the last two when installed. They are shown read-only; change them on the host, for example with `nmcli`. A compute over TCP or TLS lists none. `MOLNHEIM_HOST_INTERFACES=0` turns the reading off.
 
 ## Running manage.py
 
@@ -73,8 +73,8 @@ docker compose exec -u www-data molnheim venv/bin/python3 manage.py <command>
 
 For a panel served over HTTPS:
 
-- set `WEBVIRTCLOUD_HTTPS=1`: session and CSRF cookies become HTTPS-only, HTTP is redirected to HTTPS (except `/datasource/`, which VMs fetch over HTTP), and HSTS is sent for one year;
-- add the HTTPS origin to `CSRF_TRUSTED_ORIGINS`, e.g. `CSRF_TRUSTED_ORIGINS=https://molnheim.example.com` and `WEBVIRTCLOUD_HTTPS=1` in `/etc/default/webvirtcloud`.
+- set `MOLNHEIM_HTTPS=1`: session and CSRF cookies become HTTPS-only, HTTP is redirected to HTTPS (except `/datasource/`, which VMs fetch over HTTP), and HSTS is sent for one year;
+- add the HTTPS origin to `MOLNHEIM_CSRF_TRUSTED_ORIGINS`, e.g. `MOLNHEIM_CSRF_TRUSTED_ORIGINS=https://molnheim.example.com` and `MOLNHEIM_HTTPS=1` in `.env`.
 
 A proxy that ends TLS sends `X-Forwarded-Proto: https`.
 
@@ -137,4 +137,4 @@ A VM without graphics (no `<graphics>` device, a `<console type='pty'>`) opens a
 - socketiod listens on 127.0.0.1:6081; the page reaches it through nginx's `/socket.io/` location on the panel's own address.
 - It accepts the console page's signed token, which expires after 120 s, only from a session of the user it was given to, as noVNC does. An open console checks its user's access about every 10 s and closes once it is lost.
 - One console per VM, at most 20 at a time; a second one is refused with the reason, except a superuser's, which takes the console over.
-- novncd and socketiod log to the journal (`journalctl -u webvirt-novncd -u webvirt-socketiod`) or, in Docker, to `docker logs`: a console that was refused or could not connect says why there.
+- View console logs with `docker compose logs molnheim`.

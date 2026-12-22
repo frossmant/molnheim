@@ -288,7 +288,7 @@ LOCALE_PATHS = [
 # Resolve the application log path (a relative one from the panel's directory)
 # and make sure its directory exists, so a clean checkout, CI, or a Docker
 # build (none of which create data/) does not fail when logging is configured.
-WEBVIRTCLOUD_LOG_FILE = str(BASE_DIR / (os.getenv("WEBVIRTCLOUD_LOG_FILE") or "data/webvirtcloud.log"))
+WEBVIRTCLOUD_LOG_FILE = str(BASE_DIR / (os.getenv("WEBVIRTCLOUD_LOG_FILE") or "data/molnheim.log"))
 os.makedirs(os.path.dirname(WEBVIRTCLOUD_LOG_FILE), exist_ok=True)
 
 LOGGING = {

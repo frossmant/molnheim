@@ -5,7 +5,7 @@ Molnheim supports container deployments only. The panel runs in a Linux containe
 
 ## Docker
 
-Follow the [Docker quick start](../README.md#deploy-with-docker-compose). Docker builds the image from the checkout. The default `.env.example` binds to `127.0.0.1:8080` and uses SQLite. No Python installation is needed on the Docker host.
+Follow the [Docker quick start](../README.md#deploy-with-docker-compose). The standalone Compose file pulls the published image. A source checkout builds it locally. Each defaults to `127.0.0.1:8080` with SQLite. No Python installation is needed on the Docker host.
 
 For a guided installation, run `./install.sh --docker` in the checkout. It checks Docker, asks for the hostname and port, offers bind mounts, and waits for a healthy container. It preserves an existing `.env`.
 
@@ -29,7 +29,7 @@ Run `docker compose exec -u www-data molnheim venv/bin/python manage.py changepa
 
 ## Configuration
 
-Edit `.env` and run `docker compose up -d --wait` to recreate the service. Keep the file private and back it up separately.
+Create or edit `.env` beside your Compose file and run `docker compose up -d --wait` to recreate the service. Keep the file private and back it up separately.
 
 | Setting | Purpose |
 | --- | --- |
@@ -48,7 +48,7 @@ Copy selected settings from [the advanced example](../.env.advanced.example) int
 
 Compose keeps panel data, backups, SSH keys and certificates in four named volumes by default. Keep the same Compose project name when upgrading. Never run `docker compose down -v` if you want to keep those volumes.
 
-For a new installation using bind mounts, put this line in `.env` before the first start.
+For a new source installation using bind mounts, put this line in `.env` before the first start.
 
 ```dotenv
 COMPOSE_FILE=docker-compose.yml:docker-compose.bind.yml
@@ -58,16 +58,4 @@ Use dedicated empty directories named `data/`, `backups/`, `ssh/` and `certifica
 
 ## Updates
 
-Back up the panel and `.env` before updating. For a checkout on the release branch, run these commands from its directory.
-
-```bash
-git pull --ff-only
-docker compose up -d --build --wait
-docker compose ps
-```
-
-For existing WebVirtCloud deployments, read the [migration guide](upgrading.md) first. Legacy configuration names, volume keys and override files still work. Without `.env` or `MOLNHEIM_BIND`, the legacy host port remains 80.
-
-### Prebuilt images
-
-After the maintainer publishes the 0.1 image, set `MOLNHEIM_IMAGE=ghcr.io/frossmant/molnheim:0.1` and `MOLNHEIM_PULL_POLICY=missing` in `.env`. Use `docker compose pull && docker compose up -d --no-build --wait` to update from the registry.
+Follow the [upgrade and rollback guide](upgrading.md) before switching deployment methods. The standalone file and source checkout use different volume names. Both default to `127.0.0.1:8080`. Set `MOLNHEIM_BIND` explicitly if you need to keep an existing address and port.

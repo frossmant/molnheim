@@ -37,7 +37,7 @@ backups
 **/.DS_Store
 **/.vagrant
 
-# repository, CI, docs and the other ways to install
+# Repository, documentation and development files
 .git
 .gitignore
 .github
@@ -45,13 +45,13 @@ backups
 .dockerignore
 Dockerfile
 docker-compose*.yml
+compose.image.yml
 _config.yml
 pyproject.toml
 *.md
 doc
 dev
 install.sh
-molnheim.sh
 
 # Inputs to the Linux test stage, excluded from the runtime COPY.
 !docker-compose.yml
@@ -65,3 +65,9 @@ molnheim.sh
 
 # Local configuration copied into the data volume
 /local_settings.py
+
+# Host utilities and browser tests do not run inside the panel.
+conf/systemd
+conf/webvirt-offsite.sh
+conf/docker/install.sh
+/static/brand/*.png

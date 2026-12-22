@@ -1,0 +1,14 @@
+# Attach an existing source installation to compose.image.yml without copying data.
+volumes:
+  molnheim-data:
+    external: true
+    name: ${COMPOSE_PROJECT_NAME}_webvirtcloud-data
+  molnheim-backups:
+    external: true
+    name: ${COMPOSE_PROJECT_NAME}_webvirtcloud-backups
+  molnheim-ssh:
+    external: true
+    name: ${COMPOSE_PROJECT_NAME}_webvirtcloud-ssh
+  molnheim-pki:
+    external: true
+    name: ${COMPOSE_PROJECT_NAME}_webvirtcloud-pki

@@ -32,20 +32,13 @@ browser ── nginx :80 (:443 with your TLS)
              └── /socket.io/  → socketiod 127.0.0.1:6081 (serial console, off by default)
 
 worker (manage.py run_worker)  long operations, one per installation
-backup (manage.py backup)      daily, from webvirt-backup.timer or cron in Docker
+backup (manage.py backup)      daily, from cron in Docker
 
 Django, worker, novncd, socketiod ── libvirt (TCP, SSH, TLS or local socket) ── compute hosts
 panel ── gstfsd on a compute, optional (root password and SSH key of a shut-off VM), port 16510 (HMAC-signed requests; loopback only unless set up for a remote panel)
 ```
 
-| Unit (systemd) | supervisord program (Docker) | Runs |
-|---|---|---|
-| `webvirt-cloud` | `gunicorn` | gunicorn |
-| `webvirt-novncd` | `novncd` | `console/novncd` |
-| `webvirt-socketiod` | `socketiod` | `console/socketiod` |
-| `webvirt-worker` | `worker` | `manage.py run_worker` |
-| `webvirt-backup.timer` | `cron` (`/etc/cron.d/webvirtcloud-backup`) | `manage.py backup` |
-| `webvirt-gstfsd` (on computes) | | `conf/daemon/gstfsd` |
+Supervisor runs nginx, Gunicorn, both console services, the worker and cron in the panel container. The optional guest filesystem service runs on the compute host.
 
 ## Apps
 

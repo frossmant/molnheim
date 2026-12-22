@@ -26,14 +26,14 @@ jobs:
             database: postgresql
 
     # Used by the postgresql leg only; settings fall back to sqlite when
-    # WEBVIRTCLOUD_DB_HOST is empty.
+    # MOLNHEIM_DB_HOST is empty.
     services:
       postgres:
         image: postgres:17-alpine
         env:
-          POSTGRES_USER: webvirtcloud
-          POSTGRES_PASSWORD: webvirtcloud
-          POSTGRES_DB: webvirtcloud
+          POSTGRES_USER: molnheim
+          POSTGRES_PASSWORD: ci-only
+          POSTGRES_DB: molnheim
         ports:
           - 5432:5432
         options: >-
@@ -44,8 +44,10 @@ jobs:
 
     env:
       SECRET_KEY: ci-only-not-a-secret
-      WEBVIRTCLOUD_DB_HOST: ${{ matrix.database == 'postgresql' && 'localhost' || '' }}
-      WEBVIRTCLOUD_DB_PASSWORD: webvirtcloud
+      MOLNHEIM_DB_HOST: ${{ matrix.database == 'postgresql' && 'localhost' || '' }}
+      MOLNHEIM_DB_NAME: molnheim
+      MOLNHEIM_DB_USER: molnheim
+      MOLNHEIM_DB_PASSWORD: ci-only
 
     steps:
       - name: Checkout Code
@@ -169,7 +171,7 @@ jobs:
       - name: No Runtime Data In Image
         run: |
           docker run --rm --entrypoint sh molnheim:ci -c '
-            cd /srv/webvirtcloud
+            cd /srv/molnheim
             for f in data/secret_key data/admin_password data/local_settings.py data/local_settings.py~ settings.py; do
               if [ -e "$f" ]; then echo "$f is in the image"; exit 1; fi
             done'
@@ -177,12 +179,12 @@ jobs:
       # The default profile, and the HTTPS profile behind a TLS proxy
       - name: Start Containers
         run: |
-          docker run -d --name wvc -p 127.0.0.1:8080:80 molnheim:ci
-          docker run -d --name wvc-https -e WEBVIRTCLOUD_HTTPS=1 molnheim:ci
+          docker run -d --name molnheimci -p 127.0.0.1:8080:80 molnheim:ci
+          docker run -d --name molnheimci-https -e MOLNHEIM_HTTPS=1 molnheim:ci
 
       - name: Wait Until Healthy
         run: |
-          for c in wvc wvc-https; do
+          for c in molnheimci molnheimci-https; do
             for i in $(seq 40); do
               [ "$(docker inspect -f '{{.State.Health.Status}}' $c)" = healthy ] && continue 2
               sleep 5
@@ -194,7 +196,7 @@ jobs:
           done
 
       - name: Import Compiled Dependencies
-        run: docker exec wvc /srv/webvirtcloud/venv/bin/python3 -c "import libvirt, ldap, lxml.etree, psycopg"
+        run: docker exec molnheimci /srv/molnheim/venv/bin/python3 -c "import libvirt, ldap, lxml.etree, psycopg"
 
       # Static URLs carry no version: browsers must revalidate them
       - name: Static Files Revalidated
@@ -208,7 +210,7 @@ jobs:
           h=$(curl -s -m 5 -D - -o /dev/null -H "If-None-Match: $etag" "$url")
           echo "$h" | head -1 | grep -q " 304" || { echo "$h"; exit 1; }
           [ "$(echo "$h" | header cache-control)" = no-cache ]
-          docker exec wvc sh -c 'echo "/* changed */" >> /srv/webvirtcloud/staticfiles/css/themes/zephyr.min.css'
+          docker exec molnheimci sh -c 'echo "/* changed */" >> /srv/molnheim/staticfiles/css/themes/zephyr.min.css'
           h=$(curl -s -m 5 -D - -o /dev/null -H "If-None-Match: $etag" "$url")
           echo "$h" | head -1 | grep -q " 200" || { echo "$h"; exit 1; }
           new=$(echo "$h" | header etag)
@@ -221,3 +223,39 @@ jobs:
           code=$(curl -s -m 5 -o /dev/null -w '%{http_code}' -H 'Connection: Upgrade' -H 'Upgrade: websocket' \
             -H 'Sec-WebSocket-Version: 13' -H 'Sec-WebSocket-Key: dGVzdGtleXRlc3RrZXk9PQ==' http://127.0.0.1:8080/novncd/ || true)
           [ "$code" = 101 ] || { echo "websocket upgrade through nginx: $code"; exit 1; }
+
+      - name: Test setup, login, persistence and SQLite recovery
+        run: |
+          python3 -m venv "$RUNNER_TEMP/browser"
+          source "$RUNNER_TEMP/browser/bin/activate"
+          pip install playwright==1.60.0
+          playwright install --with-deps chromium --only-shell
+          BROWSER_TEST=1 bash dev/test-container.sh molnheim:ci
+
+      - name: Check out the previous container layout
+        uses: actions/checkout@v4
+        with:
+          ref: 1f50d62e68058a98c42f3e4f32e676dffc4db1ca
+          path: previous
+          persist-credentials: false
+
+      - name: Test upgrade from the previous container layout
+        run: |
+          docker build -t molnheim:previous previous
+          bash dev/test-upgrade.sh molnheim:previous molnheim:ci
+
+      - name: Scan the runtime image
+        uses: aquasecurity/trivy-action@57a97c7e7821a5776cebc9bb87c984fa69cba8f1 # 0.35.0
+        with:
+          image-ref: molnheim:ci
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
+
+  publish:
+    needs: [test, docker]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/publish.yml

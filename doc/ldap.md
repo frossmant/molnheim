@@ -81,21 +81,21 @@ Active Directory can also be set up with environment variables (in `.env`), with
 
 | Variable | Effect |
 | --- | --- |
-| `WEBVIRTCLOUD_LDAP=1` | LDAP sign-in on |
-| `WEBVIRTCLOUD_LDAP_URI` | e.g. `ldaps://dc01.example.com:636` (several: space-separated) |
-| `WEBVIRTCLOUD_LDAP_BIND_DN`, `WEBVIRTCLOUD_LDAP_BIND_PASSWORD` | the service account |
-| `WEBVIRTCLOUD_LDAP_USER_BASE` | where users are searched (subtree) |
-| `WEBVIRTCLOUD_LDAP_USER_FILTER` | default `(sAMAccountName=%(user)s)` |
-| `WEBVIRTCLOUD_LDAP_GROUP_BASE` | where groups are searched; default the user base |
-| `WEBVIRTCLOUD_LDAP_GROUP_ACCESS` | group a user needs to sign in; empty: any user found |
-| `WEBVIRTCLOUD_LDAP_GROUP_STAFF` | group whose members are staff |
-| `WEBVIRTCLOUD_LDAP_GROUP_ADMINS` | group whose members are superusers (and staff) |
-| `WEBVIRTCLOUD_LDAP_MIRROR_GROUPS=1` | the user's LDAP groups become the panel's groups |
-| `WEBVIRTCLOUD_LDAP_START_TLS=1` | StartTLS on an `ldap://` URI |
-| `WEBVIRTCLOUD_LDAP_TLS_VERIFY=0` | do not check the server's certificate (default `1`: checked) |
-| `WEBVIRTCLOUD_LDAP_CA_FILE` | CA bundle for the check; default the system's |
+| `MOLNHEIM_LDAP_ENABLED=true` | LDAP sign-in on |
+| `MOLNHEIM_LDAP_URI` | e.g. `ldaps://dc01.example.com:636` (several: space-separated) |
+| `MOLNHEIM_LDAP_BIND_DN`, `MOLNHEIM_LDAP_BIND_PASSWORD` | the service account |
+| `MOLNHEIM_LDAP_USER_BASE` | where users are searched (subtree) |
+| `MOLNHEIM_LDAP_USER_FILTER` | default `(sAMAccountName=%(user)s)` |
+| `MOLNHEIM_LDAP_GROUP_BASE` | where groups are searched; default the user base |
+| `MOLNHEIM_LDAP_GROUP_ACCESS` | group a user needs to sign in; empty: any user found |
+| `MOLNHEIM_LDAP_GROUP_STAFF` | group whose members are staff |
+| `MOLNHEIM_LDAP_GROUP_ADMINS` | group whose members are superusers (and staff) |
+| `MOLNHEIM_LDAP_MIRROR_GROUPS=1` | the user's LDAP groups become the panel's groups |
+| `MOLNHEIM_LDAP_START_TLS=1` | StartTLS on an `ldap://` URI |
+| `MOLNHEIM_LDAP_TLS_VERIFY=0` | do not check the server's certificate (default `1`: checked) |
+| `MOLNHEIM_LDAP_CA_FILE` | CA bundle for the check; default the system's |
 
-Groups are Active Directory groups, nested ones included. `WEBVIRTCLOUD_LDAP=1` without `URI` and `USER_BASE`, or without the LDAP packages, stops the panel at start with an error that says so.
+Groups are Active Directory groups, nested ones included. `MOLNHEIM_LDAP_ENABLED=true` without `URI` and `USER_BASE`, or without the LDAP packages, stops the panel at start with an error that says so.
 
 ## Moving a user off LDAP
 

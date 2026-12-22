@@ -15,21 +15,22 @@ services:
         max-size: 10m
         max-file: "5"
     ports:
-      - "${MOLNHEIM_BIND:-${MOLNHEIM_LISTEN:-0.0.0.0}:${MOLNHEIM_PORT:-80}}:80"
+      - "${MOLNHEIM_BIND:-${MOLNHEIM_LISTEN:-127.0.0.1}:${MOLNHEIM_PORT:-8080}}:80"
     # Private local settings, with no file required for existing checkouts.
     env_file:
       - path: .env
         required: false
     volumes:
       # Persistent SQLite database and runtime data
-      - webvirtcloud-data:/srv/webvirtcloud/data
+      - webvirtcloud-data:/srv/molnheim/data
       # Persistent SSH keys for compute node authentication
       - webvirtcloud-ssh:/var/www/.ssh
       # Persistent TLS client certificates for TLS computes (.pki/libvirt)
       - webvirtcloud-pki:/var/www/.pki
       # Daily backups of the database, keys and certificates (manage.py backup)
-      - webvirtcloud-backups:/srv/webvirtcloud/backups
+      - webvirtcloud-backups:/srv/molnheim/backups
 
+# Preserve Compose labels and storage from earlier source installations.
 volumes:
   webvirtcloud-data:
   webvirtcloud-ssh:

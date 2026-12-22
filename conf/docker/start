@@ -3,14 +3,14 @@
 # The container's start: secret key and database in place, the
 # data the panel's own, migrations run; then the command (supervisord).
 set -eu
-cd /srv/webvirtcloud
+cd /srv/molnheim
 
 if [ -z "${MOLNHEIM_SECRET_KEY:-${SECRET_KEY:-}}" ] && [ ! -s data/secret_key ]; then
     (umask 077 && venv/bin/python3 -c 'import secrets; print(secrets.token_urlsafe(50))' > data/secret_key)
 fi
 # the database lives in the data volume
 touch data/db.sqlite3
-ln -sfn /srv/webvirtcloud/data/db.sqlite3 db.sqlite3
+ln -sfn /srv/molnheim/data/db.sqlite3 db.sqlite3
 
 # The database holds compute passwords and password hashes: the data (the
 # database, the key, local_settings.py), keys and backups are readable by the
@@ -29,13 +29,13 @@ elif [ -z "${TZ:-}" ] && [ -f data/setup.json ]; then
     export TZ
 fi
 case "${MOLNHEIM_BACKUPS_ENABLED:-true}" in
-    true|1) cp conf/docker/backup.cron /etc/cron.d/webvirtcloud-backup ;;
-    false|0) : > /etc/cron.d/webvirtcloud-backup ;;
+    true|1) cp conf/docker/backup.cron /etc/cron.d/molnheim-backup ;;
+    false|0) : > /etc/cron.d/molnheim-backup ;;
     *) echo "MOLNHEIM_BACKUPS_ENABLED must be true, false, 1 or 0" >&2; exit 1 ;;
 esac
 
 # cron starts its jobs with an empty environment: the backup reads this one
-(umask 077 && export -p > /run/webvirtcloud.env)
+(umask 077 && export -p > /run/molnheim.env)
 
 runuser -u www-data -- venv/bin/python3 manage.py migrate --noinput
 exec "$@"

@@ -25,9 +25,30 @@ with sync_playwright() as playwright:
     page.click("#btn-signin")
     expect(page.locator("#btn-signin")).to_have_count(0)
     expect(page.locator(".fleet-grid")).to_be_visible()
+    expect(page.locator("body.with-sidebar")).to_be_visible()
     page.click("#nav-layout")
     page.reload()
     expect(page.locator("#nav-layout")).to_have_attribute("aria-pressed", "false")
+    for width in (1605, 1200):
+        page.set_viewport_size({"width": width, "height": 800})
+        links = page.locator("#navbar .nav-link")
+        expect(page.locator("#navbar .nav-label").first).to_have_text("Jobs")
+        boxes = links.evaluate_all("""items => items.map(item => {
+            const box = item.getBoundingClientRect();
+            return [box.top + box.height / 2, box.right, box.height];
+        })""")
+        assert len({round(box[0]) for box in boxes}) == 1, boxes
+        assert all(right <= width and height <= 45 for _, right, height in boxes), boxes
+        assert page.locator("#navbar .nav-label").first.bounding_box()["width"] > 10
+    page.goto(sys.argv[1] + "/appsettings/")
+    for flavor in ("latte", "frappe", "macchiato", "mocha"):
+        theme = "catppuccin-" + flavor
+        page.select_option("#theme", theme)
+        page.locator("form:has(#theme) button").click()
+        expect(page.locator("#molnheim_css")).to_have_attribute("href", "/static/css/themes/" + theme + ".min.css")
+        expect(page.locator("#theme")).to_have_value(theme)
+        assert page.locator("#navbar .nav-link").evaluate_all(
+            "links => new Set(links.map(link => link.getBoundingClientRect().top)).size === 1")
     page.click('a[href="/admin/health/"]')
     expect(page.locator('a[href="?download=json"]')).to_be_visible()
     page.set_viewport_size({"width": 375, "height": 800})

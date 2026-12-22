@@ -3,6 +3,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
 
+from computes.from_env import ssh_config
 from conf.docker.provision import fingerprint, ssh, tls
 
 
@@ -39,3 +40,26 @@ class ProvisionTests(TestCase):
             ssh(folder)
             self.assertFalse((folder / "id_ed25519").exists())
             self.assertEqual((folder / "config").read_text(), "Host example")
+
+    def test_shared_and_per_host_keys(self):
+        env = {"MOLNHEIM_COMPUTES": "one=192.0.2.1,two=192.0.2.2", "MOLNHEIM_COMPUTES_KEY": "id_ed25519"}
+        with TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            ssh(folder)
+            self.assertEqual(ssh_config(env, folder).count("/ssh/id_ed25519"), 2)
+            (folder / "other").write_bytes((folder / "id_ed25519").read_bytes())
+            rules = ssh_config(dict(env, MOLNHEIM_COMPUTES_KEYS="two=other"), folder)
+            self.assertIn("host 192.0.2.2\n    IdentitiesOnly yes\n    IdentityFile /srv/molnheim/config/ssh/other", rules)
+            self.assertEqual(rules.count("/ssh/id_ed25519"), 1)
+            self.assertEqual((folder / "other").stat().st_mode & 0o777, 0o600)
+            self.assertEqual(ssh_config({}, folder), "")
+
+    def test_invalid_key_mappings_fail_before_connection(self):
+        with TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            (folder / "invalid").write_text("not a key")
+            (folder / "link").symlink_to(folder / "invalid")
+            for mapping in ("one=../private", "one=missing", "one=link", "one=invalid", "unknown=invalid",
+                            "one=key,one=other", "one=key\nHost *"):
+                with self.subTest(mapping=mapping), self.assertRaises(ValueError):
+                    ssh_config({"MOLNHEIM_COMPUTES": "one=192.0.2.1", "MOLNHEIM_COMPUTES_KEYS": mapping}, folder)

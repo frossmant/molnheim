@@ -19,6 +19,7 @@
 | `MOLNHEIM_ADMIN_USERNAME`, `MOLNHEIM_ADMIN_PASSWORD` | the first superuser, read by the first `migrate` only, see [First login](install.md#first-login) |
 | `MOLNHEIM_COMPUTES`, `MOLNHEIM_COMPUTES_LOGIN` | SSH computes added by each `migrate` when the panel does not have them yet (by name or address), e.g. `kvm01=192.0.2.11,kvm02=192.0.2.12`; the login defaults to `root`. Existing computes are not changed |
 | `MOLNHEIM_LDAP_ENABLED=true`, `MOLNHEIM_LDAP_*` | LDAP / Active Directory sign-in, see [LDAP from the environment](ldap.md#from-the-environment) |
+| `MOLNHEIM_COMPUTES_KEY`, `MOLNHEIM_COMPUTES_KEYS` | [Shared and per-host SSH key filenames](compute-nodes.md#register-hosts-at-startup) in `config/ssh/` |
 | `MOLNHEIM_HOST_INTERFACES=0` | do not read the interfaces of a host whose libvirt has no interface driver over SSH (see [Host interfaces without the interface driver](configuration.md#host-interfaces-without-the-interface-driver)) |
 
 Boolean `MOLNHEIM_*` settings accept `true`, `false`, `1` and `0`.

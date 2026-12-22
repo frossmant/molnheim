@@ -29,6 +29,23 @@ docker compose exec -u www-data molnheim ssh-copy-id root@<compute-node-ip>
 docker compose exec -u www-data molnheim ssh root@<compute-node-ip> true   # no password or prompt: ready
 ```
 
+#### Register hosts at startup
+
+Put the following settings in the deployment’s private `.env` or in the service’s Compose `environment` section. The standard Compose files already load `.env`.
+
+```dotenv
+MOLNHEIM_COMPUTES=kvm01=192.0.2.11,kvm02=192.0.2.12
+MOLNHEIM_COMPUTES_LOGIN=root
+MOLNHEIM_COMPUTES_KEY=id_ed25519
+MOLNHEIM_COMPUTES_KEYS=kvm02=kvm02_ed25519
+```
+
+The example uses `id_ed25519` for kvm01 and overrides it for kvm02. Omit the last line to share one key. To override several hosts, separate `name=filename` entries with commas. Omit both key settings to use normal OpenSSH key selection.
+
+Place private keys directly in the [configuration mount](install.md#storage) under `ssh/` before startup. For `MOLNHEIM_CONFIG_DIR=./storage/config`, use `./storage/config/ssh/`. The offline kit defaults to `./config/ssh/`. Use dedicated keys that work without a passphrase. Install the matching public key in the remote account’s `authorized_keys`. Keep private key contents out of Git, Compose and environment variables.
+
+Recreate the container after edits. Startup checks selected files and refuses missing keys, links and invalid keys. Missing hosts are added. Existing database entries are never renamed, updated or removed. SSH rules match the configured address, so keep it in sync with the panel. Existing user SSH configuration is preserved. To check selection without connecting, run `docker compose exec -u www-data molnheim ssh -G root@192.0.2.12 | grep identityfile`.
+
 ### TCP
 
 The bootstrap script makes libvirt ask for a SASL login. Create it on the compute node and enter it, with its password, on the Computes page (`saslpasswd2` is in `sasl2-bin` on Debian / Ubuntu and in `cyrus-sasl` on the RHEL family):

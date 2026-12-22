@@ -47,6 +47,9 @@ chmod 700 data config config/ssh config/pki config/tls config/ca backups runtime
 chmod 600 data/db.sqlite3
 [ ! -f config/local_settings.py ] || chmod 600 config/local_settings.py
 
+# Validate explicit keys before generating a fallback identity. Leave user SSH config untouched.
+mkdir -p /etc/ssh/ssh_config.d
+runuser -u www-data -- venv/bin/python3 -m computes.from_env > /etc/ssh/ssh_config.d/00-molnheim.conf
 runuser -u www-data -- venv/bin/python3 conf/docker/provision.py
 : > /etc/nginx/molnheim-tls.inc
 if [ -s config/tls/molnheim.crt ]; then

@@ -20,7 +20,9 @@ class ThemeNameTests(TestCase):
 
     def test_sign_in_brand_follows_the_panel_theme(self):
         anonymous = self.client_class()
-        for theme, logo in (("darkly", "logo-dark.svg"), ("zephyr", "logo.svg")):
+        for theme, logo in (("darkly", "logo-dark.svg"), ("zephyr", "logo.svg"),
+                            ("catppuccin-latte", "logo.svg"), ("catppuccin-frappe", "logo-dark.svg"),
+                            ("catppuccin-macchiato", "logo-dark.svg"), ("catppuccin-mocha", "logo-dark.svg")):
             with self.subTest(theme=theme):
                 self.client.post(reverse("appsettings"), {"BOOTSTRAP_THEME": theme})
                 page = anonymous.get(reverse("accounts:login"))

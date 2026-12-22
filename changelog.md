@@ -5,6 +5,7 @@
 ### Features
 
 - Manage Linux KVM hosts from a web browser.
+- Register KVM hosts with shared or per-host SSH keys at startup.
 - Create, clone, and migrate virtual machines.
 - Open VNC and serial consoles.
 - Monitor host and VM activity.
@@ -21,6 +22,7 @@
 - Deploy a prebuilt image on AMD64 or ARM64.
 - Check first login, upgrades and SQLite recovery in Docker tests.
 - Switch between a desktop sidebar and a top menu.
+- Choose Catppuccin Latte, Frappé, Macchiato or Mocha.
 - View running VMs, online hosts and allocated resources.
 - Mark favorite VMs and filter the list.
 - See CPU and memory totals for selected VMs.

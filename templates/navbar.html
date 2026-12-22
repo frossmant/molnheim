@@ -3,8 +3,7 @@
 {% load bootstrap_icons %}
 {% load common_tags %}
 {% load operations %}
-{# the page's own section is marked (active, aria-current); the labels of Jobs and Administration show only in the phone menu #}
-<nav class="navbar sticky-top navbar-expand-lg navbar-dark molnheim-nav mb-4" aria-label="{% trans 'Menu' %}">
+<nav class="navbar sticky-top navbar-expand-xl navbar-dark molnheim-nav mb-4" aria-label="{% trans 'Menu' %}">
   <div class="container">
     <a class="navbar-brand" href="{% url 'index' %}">
       <img class="molnheim-nav-logo" src="{% static 'brand/logo-dark.svg' %}" width="145" height="26" alt="Molnheim">
@@ -66,7 +65,7 @@
         {% class_active request '^/accounts' as here %}
         <li class="nav-item dropdown">
           <a class="nav-link dropdown-toggle {{ here }}" href="#" id="navbarUserDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-            {% bs_icon 'person-square' %} {{ request.user.username }}
+            {% bs_icon 'person-square' %} <span class="nav-username">{{ request.user.username }}</span>
           </a>
           <div class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarUserDropdown">
             <a class="dropdown-item {% view_active request 'accounts:profile' %}" href="{% url 'accounts:profile' %}">{% bs_icon 'person-vcard' %} {% trans "Profile" %}</a>

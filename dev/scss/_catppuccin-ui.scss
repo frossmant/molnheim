@@ -1,0 +1,22 @@
+:root {
+    color-scheme: #{$scheme};
+    --molnheim-nav-bg: #{$rail};
+    --molnheim-nav-accent: #{$accent};
+    --molnheim-nav-text: #{$navtext};
+    --molnheim-progress: #{$blue};
+    --molnheim-progress-alt: #{$green};
+}
+.btn { background-image: none; }
+.card, .dropdown-menu { box-shadow: 0 .25rem 1rem rgba($rail, .08); }
+@if $scheme == dark {
+    .btn-close { filter: invert(1); }
+    .btn-primary, .btn-success, .btn-danger, .btn-info, .btn-warning { color: $base; }
+    .alert, .list-group-item { color: $text; }
+    @each $name, $color in $theme-colors {
+        .alert-#{$name}, .list-group-item-#{$name} {
+            background-color: mix($color, $base, 13%);
+            border-color: mix($color, $base, 40%);
+            color: mix($color, $text, 70%);
+        }
+    }
+}

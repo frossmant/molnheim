@@ -67,7 +67,7 @@ Use plain `KEY=value` lines without shell expansion, quoting or inline comments.
 - Set `MOLNHEIM_TLS_DAYS` to 1–3650 days for new certificates (default 3650). Set `MOLNHEIM_TLS_AUTO_RENEW=false` to disable replacement of a generated pair, including on hostname changes.
 - Place the certificate chain and unencrypted private key in `config/tls/molnheim.crt` and `config/tls/molnheim.key`. Set key permissions to 600. Restart after replacement. Keep generated and operator-supplied pairs separate.
 - Copy trusted internal CA certificates to `config/ca/`, one PEM certificate per `.crt` file. Restart to refresh the trust store.
-- Add the public key in `config/ssh/id_ed25519.pub` to the authorized keys of the intended SSH user. Preload verified host keys in `config/ssh/known_hosts` for strict verification. Add KVM hosts under **Computes** or use `MOLNHEIM_COMPUTES=name=address` with `MOLNHEIM_COMPUTES_LOGIN`.
+- Add the public key in `config/ssh/id_ed25519.pub` to the authorized keys of the intended SSH user. Preload verified host keys in `config/ssh/known_hosts` for strict verification. Add KVM hosts under **Computes** or use `MOLNHEIM_COMPUTES=name=address` with `MOLNHEIM_COMPUTES_LOGIN`. Set `MOLNHEIM_COMPUTES_KEY=id_ed25519` for an existing shared key or `MOLNHEIM_COMPUTES_KEYS=kvm01=key1,kvm02=key2` for overrides. Place those files under `config/ssh/` before starting.
 - For Active Directory use internal DNS, synchronized clocks and LDAPS. Set `MOLNHEIM_LDAP_ENABLED=true`, the URI, bind DN, password and user base from `env.example`. Restrict access with the group setting. Test with a separate browser session while retaining local admin access.
 
 ## Upgrade

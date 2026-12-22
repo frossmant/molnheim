@@ -2,7 +2,8 @@
 from molnheim.build_info import VERSION
 from .settings import app_settings as settings
 
-DARK_THEMES = {"cyborg", "darkly", "quartz", "slate", "solar", "superhero", "vapor"}
+DARK_THEMES = {"catppuccin-frappe", "catppuccin-macchiato", "catppuccin-mocha",
+               "cyborg", "darkly", "quartz", "slate", "solar", "superhero", "vapor"}
 
 
 def app_settings(request):

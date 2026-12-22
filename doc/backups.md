@@ -4,6 +4,14 @@
 - [Panel backups](#panel-backups): the panel's own database, keys and settings, every day.
 - [VM backups](#vm-backups): the VMs' disks, into a storage pool.
 
+## Offline recovery
+
+The [offline update script](../deploy/offline/README.md#roll-back-sqlite) stops the panel before saving the single data directory in `MOLNHEIM_BACKUP_DIR`. Save `.env` and the matching image separately. The archive contains credentials. Store a protected copy away from the host.
+
+Use `manage.py restore /restore.tar.gz` in a one-off container with the original panel stopped and the trusted archive mounted read-only. The kit includes a [complete rollback command](../deploy/offline/README.md#roll-back-sqlite). Restore refuses a live worker or Gunicorn sharing the directory. It checks SQLite integrity, rejects links and unsafe archive paths, and retains replaced files under `data/before-restore-*`. Review and securely remove those copies when no longer needed.
+
+The archive must contain the files directly at its root. To use a daily SQLite backup, package its contents with `tar -czf restore.tar.gz -C "$backup_directory" .`. Keep your existing TLS and CA directories when using a daily backup that omits them. Recovery targets the single-directory layout. Use the [separate volume or PostgreSQL procedure](upgrading.md#restore-and-rollback) for other installations. VM disks require separate backups.
+
 ## Panel backups
 
 The container runs a panel backup at 03:15 daily and keeps the seven newest backups in `/srv/molnheim/backups`. Each includes the database, secret key, worker identity, SSH keys, TLS certificates and any local settings or wizard configuration. SQLite backups include an integrity check. PostgreSQL uses a custom-format dump. Back up your Compose files and `.env` separately.

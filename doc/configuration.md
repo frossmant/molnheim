@@ -152,3 +152,15 @@ On wide screens, use the button beside the Molnheim logo to switch between the s
 Superusers can open System health to check the worker heartbeat, jobs, recent log entries and free space. Data and backup volumes can share a filesystem. Their available space should never be added together.
 
 Download diagnostics saves a JSON snapshot of software versions, database type, storage capacity, worker status and job counts. The download excludes job details, log messages and account information.
+
+## Air-gapped installations
+
+The [deployment kit](../deploy/offline/README.md) uses plain `KEY=value` lines. Set `MOLNHEIM_ENGINE` to `auto`, `docker` or `podman`. The default chooses Docker Compose when present. The configured local `MOLNHEIM_IMAGE` must already be loaded or included in the bundle. The update script never pulls it.
+
+- `MOLNHEIM_DATA_DIR` defaults to `./data`. The panel keeps SSH keys under `ssh/`, compute certificates under `pki/`, daily backups under `backups/`, internal CA certificates under `ca/` and HTTPS credentials under `tls/`. Explicit mounts still take precedence for SSH, PKI and daily backups.
+- `MOLNHEIM_BACKUP_DIR` defaults to `./backups` outside the data directory. `MOLNHEIM_BACKUP_KEEP` defaults to 7 and applies to pre-update archives only.
+- `MOLNHEIM_HTTPS_PORT` defaults to 8443. Update `MOLNHEIM_CSRF_TRUSTED_ORIGINS` to match the port. The offline kit publishes only port 443 from the container. Port 80 stays available internally for health checks and the cloud-init datasource.
+- `MOLNHEIM_TLS=1` or `WEBVIRTCLOUD_TLS=1` creates a self-signed P-256 certificate for ten years. Names come from localhost, 127.0.0.1, the configured hostname, allowed hosts and trusted origins. A catch-all host cannot be used as a certificate name. `data/tls/.generated` records the SHA-256 fingerprint and alternate names. Provide `molnheim.crt` and `molnheim.key` together under `data/tls/` for an operator certificate. Restart to reload. `MOLNHEIM_HTTPS` controls Django's secure cookies, redirects and HSTS separately.
+- Put one PEM CA per `data/ca/*.crt` file. The system trust store refreshes on startup. `MOLNHEIM_LDAP_CA_FILE` or `WEBVIRTCLOUD_LDAP_CA_FILE` overrides LDAP trust.
+- The first generated Ed25519 public key appears in the logs. Use [SSH setup](compute-nodes.md#ssh) to authorize it. System health displays the public key, certificate expiration and fingerprint, local CA file names and most recent daily backup. These details stay out of the diagnostics download.
+- `VERSION` supplies the application version. Optional build arguments `MOLNHEIM_REVISION` and `MOLNHEIM_CREATED` supply the source commit and UTC build timestamp for OCI labels. Omitted values default to `unknown`. The public `/healthz` endpoint includes `version` and `commit` even on failure.

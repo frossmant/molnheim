@@ -1,6 +1,17 @@
 <!-- Modified for Molnheim. -->
 # Behavior changes
 
+## Molnheim 0.1 containers
+
+- The offline kit uses one data directory and publishes only HTTPS. Standard Compose retains its separate volumes and HTTP endpoint.
+- Startup creates missing SSH credentials and reloads local CA certificates. A new SSH configuration accepts new host keys and rejects changed keys. Supply verified known hosts and your own SSH configuration for stricter policies.
+- A TLS certificate pair enables port 443 in the container. Generated certificates renew on restart if host names change or fewer than 30 days remain. Operator certificates take precedence.
+- Health checks include the version and revision. The footer shows the version.
+- Offline updates back up the stopped panel before recreation. The installer preserves existing settings except for the image tag. New settings are listed for manual review.
+- The panel must be stopped before restoring a SQLite archive. See [recovery](backups.md#offline-recovery).
+
+## Earlier behavior
+
 What an update from an older version changes for operators and users. To run the `manage.py` commands below, see [Running manage.py](configuration.md#running-managepy).
 
 - Requests for a host not in `ALLOWED_HOSTS` get 400. The installer writes the server's names and IPs; add more with the `ALLOWED_HOSTS` env var. The cloud-init datasource host must be allowed too.

@@ -8,7 +8,7 @@
 
 Molnheim is a web interface for managing KVM hosts and virtual machines through libvirt. You can create VMs, open their consoles, manage storage and networks, and schedule backups from your browser.
 
-**Molnheim only supports container deployments.** Run the panel with Docker Compose on Linux. The KVM hosts it manages can be separate machines.
+**Molnheim only supports container deployments.** Use Docker Compose on Linux or the [air-gapped kit](deploy/offline/README.md) with Docker or Podman, including Docker on Synology DSM. The KVM hosts it manages can be separate machines.
 
 ## Deploy with Docker Compose
 

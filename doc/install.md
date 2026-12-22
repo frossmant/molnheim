@@ -3,6 +3,19 @@
 
 Molnheim supports container deployments only. The panel runs in a Linux container and connects to KVM hosts through libvirt.
 
+## Air-gapped Linux
+
+Use the [offline deployment kit](../deploy/offline/README.md) from the same commit as the image. Verify the signed bundle before unpacking it. Use Docker Compose v2 or Podman. On Synology DSM use Container Manager and substitute `/volume1/docker/molnheim` for `/opt/molnheim`.
+
+```sh
+sh install.sh -d /opt/molnheim
+cd /opt/molnheim
+# Check .env before starting
+sh update.sh
+```
+
+Open `https://HOST:8443`. The installer prints a generated password once. For interactive setup, clear the administrator password variable before the first start. Repeat the two commands with the next verified bundle to update. The kit supports new Molnheim installations and their updates.
+
 ## Docker
 
 Follow the [Docker quick start](../README.md#deploy-with-docker-compose). The standalone Compose file pulls the published image. A source checkout builds it locally. Each defaults to `127.0.0.1:8080` with SQLite. No Python installation is needed on the Docker host.

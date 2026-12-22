@@ -26,3 +26,9 @@
 - See CPU and memory totals for selected VMs.
 - Check worker health, job failures, recent activity and free space.
 - Download a system health report without credentials or host names.
+- Install offline with Docker Compose or Podman.
+- Keep panel data and keys in one directory.
+- Enable built-in HTTPS and trust local certificates.
+- Create an SSH key on first startup.
+- Back up and restore offline SQLite installations.
+- Show build and certificate details in System health.

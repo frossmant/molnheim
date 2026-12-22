@@ -21,10 +21,10 @@ Choose SSH, TCP or TLS on the Computes page. The panel runs in a container, so u
 
 ### SSH
 
-Run these commands in the directory containing `docker-compose.yml`. Replace `<compute-node-ip>` with the host address. Check the SSH fingerprint before accepting a new host key. Skip key generation if the panel already has a key.
+Run these commands in the directory containing `docker-compose.yml`. Replace `<compute-node-ip>` with the host address. The container creates a key if needed. Verify the host fingerprint independently and add it to known_hosts before connecting.
 
 ```bash
-docker compose exec -u www-data molnheim ssh-keygen -t ed25519 -N "" -f /var/www/.ssh/id_ed25519
+docker compose exec -u www-data molnheim cat /var/www/.ssh/id_ed25519.pub
 docker compose exec -u www-data molnheim ssh-copy-id root@<compute-node-ip>
 docker compose exec -u www-data molnheim ssh root@<compute-node-ip> true   # no password or prompt: ready
 ```

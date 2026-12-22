@@ -51,7 +51,7 @@ jobs:
 
     steps:
       - name: Checkout Code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Python ${{ matrix.python-version }}
         uses: actions/setup-python@v5
@@ -144,7 +144,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       # Files that exist in a used checkout and must never enter the image
       - name: Plant Secret Sentinels
@@ -237,7 +237,7 @@ jobs:
         run: PLAYWRIGHT_CHANNEL=chrome BROWSER_TEST=1 bash dev/test-container.sh molnheim:ci
 
       - name: Check out the previous container layout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: a3da96d5e93e031584323d897602b85089de0d3e
           path: previous

@@ -1,7 +1,7 @@
 # Modified for Molnheim.
 # The panel in one container: supervisord runs nginx, gunicorn, the job
 # worker, the two console daemons and cron (conf/docker).
-FROM ubuntu:26.04 AS base
+FROM ubuntu:26.04@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd AS base
 
 RUN apt-get update -qq \
     && DEBIAN_FRONTEND=noninteractive apt-get install -qqy --no-install-recommends \
@@ -11,6 +11,7 @@ RUN apt-get update -qq \
         libsasl2-modules \
         libvirt0 \
         nginx \
+        openssl \
         openssh-client \
         postgresql-client \
         python3 \
@@ -36,12 +37,10 @@ RUN apt-get update -qq \
         zlib1g-dev \
     && rm -rf /var/lib/apt/lists/*
 
-COPY conf/requirements.txt conf/requirements-ldap.txt conf/
-# pip's cache stays on the build host for the next build; pip itself is not
-# shipped: a dependency change is a new image
-RUN --mount=type=cache,target=/root/.cache/pip \
-    python3 -m venv venv \
-    && venv/bin/pip install -r conf/requirements.txt -r conf/requirements-ldap.txt \
+COPY conf/requirements.txt conf/requirements-ldap.txt conf/runtime.lock conf/
+# Runtime wheels and source archives are verified before installation.
+RUN python3 -m venv venv \
+    && venv/bin/pip install --no-cache-dir --require-hashes -r conf/runtime.lock \
     && venv/bin/pip uninstall -y pip
 
 # Linux test environment. BuildKit skips this stage for the runtime image.
@@ -50,10 +49,9 @@ RUN apt-get update -qq \
     && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends g++ gettext nodejs \
     && rm -rf /var/lib/apt/lists/*
 COPY dev/requirements.txt dev/requirements.txt
-RUN --mount=type=cache,target=/root/.cache/pip \
-    venv/bin/python -m ensurepip \
+RUN venv/bin/python -m ensurepip \
     && venv/bin/python -m pip install -r dev/requirements.txt
-RUN --mount=type=cache,target=/root/.cache/pip venv/bin/python -m pip install --upgrade "pip>=26.2"
+RUN venv/bin/python -m pip install --upgrade "pip>=26.2"
 ENV PATH="/srv/molnheim/venv/bin:${PATH}" HOME=/tmp/molnheim-home
 WORKDIR /tmp/molnheim
 RUN chown www-data:www-data .
@@ -70,7 +68,8 @@ ENV GUNICORN_CMD_ARGS="--workers 4" MOLNHEIM_SETUP=1
 
 COPY --from=build /srv/molnheim/venv venv
 # Source checkouts can have a restrictive umask. Keep code root-owned and readable by www-data.
-COPY --exclude=dev --exclude=pyproject.toml --exclude=docker-compose.yml --chmod=u=rwX,go=rX . .
+COPY . .
+RUN rm -rf dev pyproject.toml docker-compose.yml && chmod -R a+rX .
 
 # The code stays root's: the panel writes only to its data and backup
 # directories (made its own at start). A key exists only for collectstatic.
@@ -80,8 +79,10 @@ RUN SECRET_KEY=build-only MOLNHEIM_LOG_FILE=/tmp/build.log venv/bin/python3 mana
 COPY conf/docker/nginx.conf /etc/nginx/nginx.conf
 COPY conf/docker/site.conf /etc/nginx/conf.d/
 COPY conf/docker/supervisord.conf /etc/supervisor/supervisord.conf
-COPY --chmod=644 conf/docker/backup.cron /etc/cron.d/molnheim-backup
-COPY --chmod=755 conf/docker/start conf/docker/healthcheck /usr/local/bin/
+COPY conf/docker/backup.cron /etc/cron.d/molnheim-backup
+COPY conf/docker/start conf/docker/healthcheck /usr/local/bin/
+
+RUN chmod 644 /etc/cron.d/molnheim-backup && chmod 755 /usr/local/bin/start /usr/local/bin/healthcheck
 
 EXPOSE 80
 # the database, secret key and logs; SSH keys and TLS certificates for the

@@ -94,7 +94,7 @@ class HostTagsTests(TestCase):
         no_host_answers(self)
 
     def test_the_host_form_sets_the_tags(self):
-        self.client.post(reverse("add_tcp_host"), {"name": "kvm1", "hostname": "192.0.2.1", "login": "molnheim",
+        self.client.post(reverse("add_tcp_host"), {"datacenter": "Default", "name": "kvm1", "hostname": "192.0.2.1", "login": "molnheim",
                                                    "password": "pw", "details": "", "tags": ["Rack-1", "gpu"]})
         compute = Compute.objects.get(name="kvm1")
         self.assertEqual(sorted(compute.tags.values_list("name", flat=True)), ["gpu", "rack-1"])
@@ -152,7 +152,7 @@ class HostTagsTests(TestCase):
         self.assertEqual((compute.name, list(compute.tags.values_list("name", flat=True))), ("kvm1b", ["gpu"]))
 
     def test_the_socket_form_has_them_too(self):
-        self.client.post(reverse("add_socket_host"), {"name": "local", "hostname": "localhost", "details": "",
+        self.client.post(reverse("add_socket_host"), {"datacenter": "Default", "name": "local", "hostname": "localhost", "details": "",
                                                       "tags": ["lab"]})
         self.assertEqual(list(Compute.objects.get(name="local").tags.values_list("name", flat=True)), ["lab"])
 

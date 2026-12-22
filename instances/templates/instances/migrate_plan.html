@@ -1,10 +1,18 @@
 {% load i18n %}
 {% load common_tags %}
 {# the disks of the Migrate tab for the chosen destination: where each goes; data-refused keeps the form from being sent #}
+{% for dev, volume in missing_volumes %}
+<div class="alert alert-warning text-break" data-refused>
+    <strong>{{ dev }} · {{ volume }}</strong>
+    {% trans "The destination cannot use this volume. Check shared storage. To copy an eligible file instead, use its absolute path in the VM definition." %}
+</div>
+{% endfor %}
 {% if error %}
 <div class="alert alert-warning mb-0" data-refused>{% blocktrans %}The disks could not be checked: {{ error }}{% endblocktrans %}</div>
 {% elif not disks and not pending %}
+{% if not missing_volumes %}
 <p class="small text-body-secondary mb-0">{% trans "The VM has no disk files: its disks stay where they are." %}</p>
+{% endif %}
 {% else %}
 {% for disk in disks %}
 <div{% if not forloop.first %} class="border-top pt-3 mt-3"{% endif %}>

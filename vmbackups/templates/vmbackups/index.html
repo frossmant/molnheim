@@ -10,7 +10,8 @@
 
 {% block page_heading %}{% trans "Backups" %}{% endblock page_heading %}
 
-{% block page_heading_extra %}<a class="btn btn-outline-primary btn-sm" href="{% url 'vmbackups:policies' %}">{% bs_icon 'list-task' %} {% trans "Schedules" %}</a>
+{% block page_heading_extra %}<a class="btn btn-outline-primary btn-sm" href="{% url 'vmbackups:panel' %}">{% bs_icon 'archive' %} Molnheim</a>
+<a class="btn btn-outline-primary btn-sm" href="{% url 'vmbackups:policies' %}">{% bs_icon 'list-task' %} {% trans "Schedules" %}</a>
 <a class="btn btn-outline-primary btn-sm" href="{% url 'vmbackups:targets' %}">{% bs_icon 'hdd-network' %} {% trans "Backup targets" %}</a>{% endblock page_heading_extra %}
 
 {% block content %}

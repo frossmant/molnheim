@@ -67,6 +67,7 @@ ALLOWED_FOR_ANY_USER = {
     "operation-list": "API: filtered to the user's own jobs",
     "operation-resource": "API: checks per resource who may see it",
     "operations:jobs": "lists only the user's own jobs",
+    "api_docs": "Signed-in API guide with links to the authenticated schema",
     "schema": "API docs: any authenticated user (SERVE_PERMISSIONS)",
     "schema-json": "API docs: any authenticated user (SERVE_PERMISSIONS)",
     "schema-redoc": "API docs: any authenticated user (SERVE_PERMISSIONS)",

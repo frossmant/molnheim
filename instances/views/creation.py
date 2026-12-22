@@ -105,13 +105,18 @@ def refused_lists(post):
     """The volume pool, volumes and networks of a refused create form as
     submitted, for the page to rebuild them."""
     images = post["images"].split(",") if post.get("images") else []
+    caches = post.getlist("image_cache")
+    models, filters = post.getlist("net_model"), post.getlist("nwfilter")
     networks = post["networks"].split(",") if post.get("networks") else []
     macs = post.get("mac", "").split(",")
     return {
         "pool": post.get("storage-control", ""),
-        "disks": [{"volume": image, "device": post.get(f"device{i}", ""), "bus": post.get(f"bus{i}", "")}
+        "disks": [{"volume": image, "device": post.get(f"device{i}", ""), "bus": post.get(f"bus{i}", ""),
+                   **({"cache": caches[i]} if i < len(caches) else {})}
                   for i, image in enumerate(images)],
-        "networks": [{"name": network, "mac": macs[i] if i < len(macs) else ""}
+        "networks": [{"name": network, "mac": macs[i] if i < len(macs) else "",
+                      **({"model": models[i]} if len(models) > 1 and i < len(models) else {}),
+                      **({"filter": filters[i]} if len(filters) > 1 and i < len(filters) else {})}
                      for i, network in enumerate(networks)],
     }
 
@@ -132,6 +137,7 @@ def create_instance(request, compute_id, arch, machine):
         "arch": arch,
         "machine": machine,
         "extra_disks": request.POST.getlist("extra_disk"),
+        "extra_cache": request.POST.getlist("extra_cache"),
         "selected_devices": request.POST.getlist("host_devices"),
         "flavors": Flavor.objects.order_by("id"),
         "disk_sources": DISK_SOURCES,
@@ -207,6 +213,10 @@ def create_instance(request, compute_id, arch, machine):
                         data = form.cleaned_data
                         data["extra_disks"] = request.POST.getlist("extra_disk")
                         data["iso"] = request.POST.get("iso", "")
+                        for field in ("extra_cache", "image_cache", "net_model", "nwfilter"):
+                            values = request.POST.getlist(field)
+                            if values and (field.endswith("_cache") or len(values) > 1):
+                                data[field + "_list"] = values
                         data["host_devices"] = request.POST.getlist("host_devices")
                         images = data["images"].split(",") if data["images"] else []
                         raw = {**data, "compute": compute.id, "arch": arch, "machine": machine,
@@ -241,6 +251,8 @@ def create_instance(request, compute_id, arch, machine):
 def flavors(request):
     return render(request, "instances/flavors.html", {
         "flavors": Flavor.objects.order_by("id"), "flavor_form": FlavorForm(),
+        "templates_tab": request.GET.get("tab") == "templates",
+        "templates": Instance.objects.filter(is_template=True).select_related("compute").order_by("name"),
     })
 
 

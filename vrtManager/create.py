@@ -236,10 +236,13 @@ class wvmCreate(wvmConnect):
             if idx < len(macs):
                 xml += f"""<mac address='{macs[idx].strip()}'/>"""
             xml += f"""<source network='{util.xml_escape(net)}'/>"""
-            if nwfilter:
-                xml += f"""<filterref filter='{util.xml_escape(nwfilter)}'/>"""
-            if virtio:
-                xml += f"""<model type='{net_model}'/>"""
+            selected_filter = nwfilter[idx] if isinstance(nwfilter, list) else nwfilter
+            model = net_model[idx] if isinstance(net_model, list) else net_model
+            if selected_filter:
+                xml += f"""<filterref filter='{util.xml_escape(selected_filter)}'/>"""
+            if virtio or model not in ("default", "virtio", ""):
+                model = "virtio" if model == "default" else model
+                xml += f"""<model type='{util.xml_escape(model)}'/>"""
             xml += """</interface>"""
 
         if console_pass == "random":

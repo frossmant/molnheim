@@ -1,9 +1,6 @@
-// The new-VM dialog's CPU bars and capacity lines, read when the
-// dialog opens, two reads at a time: a CPU read holds a worker for
-// a second, a capacity read while it reads the host's VMs. Answers
-// of an earlier opening are ignored.
+// Read CPU and capacity for one host at a time.
 const addInstance = document.getElementById("AddInstance");
-let opening = 0, queue = [], reading = 0;
+let queue = [], reading = 0;
 
 // a percentage as the page's language writes it: 13% in English, %13 in Turkish
 const percentFormat = new Intl.NumberFormat(document.documentElement.lang || undefined, {style: "percent"});
@@ -31,23 +28,22 @@ function show(element, data) {
 
 function readNext() {
     while (reading < 2 && queue.length) {
-        const element = queue.shift(), current = opening;
+        const element = queue.shift();
         reading++;
         $.get(element.dataset.url)
-            .done((data) => { if (current === opening) show(element, data); })
-            .fail(() => { if (current === opening) show(element, null); })
+            .done((data) => { show(element, data); })
+            .fail(() => { show(element, null); })
             .always(() => { reading--; readNext(); });
     }
 }
 
-addInstance.addEventListener("show.bs.modal", function () {
-    opening++;
-    addInstance.querySelectorAll(".cpu-usage").forEach((cell) => setCpuUsage(cell, null, "…"));
-    // host by host, as the list shows them
-    queue = Array.from(addInstance.querySelectorAll(".cpu-usage, .compute-capacity"));
-    readNext();
-});
-addInstance.addEventListener("hide.bs.modal", function () {
-    opening++;
-    queue = [];
-});
+addInstance.onchange = () => {
+    addInstance.querySelector('button').disabled = !addInstance.elements.host.value;
+};
+addInstance.onsubmit = event => {
+    event.preventDefault();
+    location.assign(addInstance.elements.host.value);
+};
+addInstance.querySelectorAll(".cpu-usage").forEach(cell => setCpuUsage(cell, null, "…"));
+queue = Array.from(addInstance.querySelectorAll(".cpu-usage, .compute-capacity"));
+readNext();

@@ -31,6 +31,8 @@ class Reach:
         takes a copy, chosen on the VM's Migrate tab)."""
         from instances.jobs import migration_target
 
+        if not instance.compute.shares_cluster(target) and not (instance.info and instance.info[0] == 5):
+            return _("Live migration requires both hosts to be in the same cluster.")
         pair = (instance.compute_id, target.pk)
         if pair not in self.hosts:
             # kept once it passed: a refusal may be the VM's own (gone meanwhile), not the hosts'

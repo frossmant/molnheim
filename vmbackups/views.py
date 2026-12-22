@@ -34,7 +34,7 @@ from vrtManager.backup import pool_space, target_pool
 from vrtManager.connection import wvmConnect
 from vrtManager.util import OperationError
 
-from .forms import PolicyForm, RestoreDiskForm, RestoreForm, TargetForm, TargetPoolForm
+from .forms import PolicyForm, RestoreDiskForm, RestoreForm, TargetPoolForm
 from .jobs import _over_names, _over_plan, _proxy, _vm_pool
 from .models import Backup, BackupPolicy, BackupRun, BackupTarget
 from .utils import inside_vm_pool, pending_deletes
@@ -63,14 +63,16 @@ def targets(request):
 @superuser_only
 def target_new(request):
     """A new backup target, with its first host's storage pool."""
-    form = TargetForm(request.POST or None)
+    form = TargetPoolForm(request.POST or None)
     if form.is_valid():
         data = form.cleaned_data
         try:
-            with audit(request, data["compute"], f"Backup target {data['name']}", f"add with storage pool {data['pool']}"):
+            with audit(request, data["compute"], f"Backup target {data['pool']}", f"add with storage pool {data['pool']}"):
                 pool = target_pool(connect(data["compute"]), data["pool"])
                 with transaction.atomic():
-                    target = BackupTarget.objects.create(name=data["name"])
+                    target, created = BackupTarget.objects.get_or_create(name=data["pool"])
+                    if not created:
+                        raise OperationError(gettext_noop("A backup target with this name exists"))
                     target.pools.create(compute=data["compute"], pool=data["pool"], pool_uuid=pool.UUIDString())
         except libvirtError as err:
             form.add_error("pool", str(err))

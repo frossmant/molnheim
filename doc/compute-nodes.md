@@ -3,6 +3,12 @@
 
 A compute node is a KVM host the panel manages over libvirt. Before you add one, make sure the compute's VNC ports (`5900`–`65535`) accept connections **only** from the panel's IP, never from public networks.
 
+## Placement and storage
+
+Choose a datacenter when adding a host. Existing unassigned hosts appear under Default. Use Inventory to assign a customer or cluster. A host without a cluster cannot participate in live migration. Balance considers peers within the same datacenter, customer and cluster. Clearing a VM checkbox keeps it on its current host and recalculates the proposal.
+
+Under Storage pools, select New pool beside a cluster member. For directory, network filesystem and Ceph pools you can apply the same definition to all listed hosts. A local directory on each host does not provide shared storage. Verify the backing storage separately. If a host fails during creation, successful pools remain in place. Check each host before retrying. Use the pool detail page to designate an existing file pool for ISO uploads.
+
 ## 1. Install KVM and libvirt
 
 The bootstrap script handles Ubuntu, Debian, CentOS, Fedora, Rocky Linux and AlmaLinux 10, openEuler 24.03 LTS, openSUSE and SLES:
@@ -116,6 +122,7 @@ Set `MOLNHEIM_READ_ONLY_HOSTS=192.0.2.11,kvm02.example.com` and recreate the con
 ## Migration
 
 - **Shared storage:** define it as a storage pool on every host. A VM migrates when its disk, backing and ISO files and block devices are volumes of the destination's pools.
+- Named volumes can migrate live when the same pool and volume resolve to the same shared data on both hosts. Matching names alone do not prove this. Molnheim offers disk copying for file sources with a path. Changing a disk reference does not move its data.
 - **Without shared storage:** after choosing the destination, the **Disks** list shows each disk and the destination pools that can take a copy (directory, filesystem and NFS pools; a pool with a file of the same name refuses it); a disk on storage both hosts share can stay there. Plain raw or qcow2 disks without a backing file are copied, through the destination's migration port range (49152-49215 by default). **Delete the source files of copied disks** removes them after the migration, unless another VM or volume uses them.
 - **Shut-off VMs:** a shut-off VM moves offline, with its NVRAM file (UEFI). When its disks are copied or it has a TPM, it is started paused for the migration instead (its CPUs never run) and shut off on the destination.
 - **Hosts that differ:** the Computes page's box above the hosts names a host that lacks an active network, a network filter or a secret the VMs of another host use, or has a filter of that name with other rules: the migration check refuses moving those VMs there.

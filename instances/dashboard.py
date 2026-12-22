@@ -52,7 +52,7 @@ def graph(host, hours, start, rows):
             level = max(0, min(100, round(value / 1.5))) if key == "temperature" else value
             segments[-1].append(f"{x},{100-level}")
             last = row.at
-        charts.append((key, [" ".join(s + s[:1] if len(s) == 1 else s) for s in segments],
+        charts.append((key, [" ".join(s) for s in segments],
                        getattr(rows[-1], key) if rows else None))
     changes = [r for i, r in enumerate(rows) if i == 0 or r.online != rows[i-1].online]
     return charts, rows[-12:][::-1], changes[::-1]
@@ -70,11 +70,11 @@ def balance(hosts, vms):
     if len(eligible) < 2:
         return
     pressure = lambda h: max(h.sample.cpu, h.sample.memory)
-    target = min(eligible, key=pressure)
-    if pressure(target) > 65:
-        return
     for host in eligible:
-        if pressure(host) >= 75 and pressure(host) - pressure(target) >= 25:
+        if pressure(host) < 75:
+            continue
+        target = min((peer for peer in eligible if host.shares_cluster(peer)), key=pressure, default=None)
+        if target and pressure(target) <= 65 and pressure(host) - pressure(target) >= 25:
             guests = [vm for vm in vms if vm["compute_id"] == host.pk and not vm["is_template"]]
             if guests:
                 yield host, target, guests
@@ -99,7 +99,8 @@ def dashboard_data(request, charts=True):
         hosts = latest()
         if user.is_superuser:
             context["moves"] = list(balance(hosts, context["vms"]))
-        hours = {"1": 1, "168": 168}.get(request.GET.get("hours"), 24)
+        hours = {"1": 1, "168": 168, "24": 24}.get(request.GET.get("hours"), 1 if user.is_superuser else 24)
+        context["live"] = user.is_superuser and request.GET.get("hours", "live") == "live"
         selected = next((h for h in hosts if str(h.pk) == request.GET.get("host")), hosts[0] if hosts else None)
         if hosts and charts:
             ids = set(request.GET.getlist("host"))
@@ -118,7 +119,7 @@ def dashboard_data(request, charts=True):
                     series, host.history, host.changes = graph(host, hours, start, samples[host.pk])
                     for key, segments, value in series:
                         lines.setdefault(key, []).append((host, segments, value))
-            context.update(chosen=chosen, charts=lines.items())
+            context.update(chosen=chosen, charts=lines.items(), chart_start=start.timestamp() * 1000)
         context.update(hosts=hosts, selected=selected, hours=hours, limits=thresholds(),
                        online=sum(h.fresh and h.sample.online for h in hosts),
                        certificates=certificates(timezone.now()))

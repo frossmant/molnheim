@@ -6,38 +6,37 @@ document.addEventListener("click", function (event) {
 });
 
 (() => {
-    const open = document.getElementById("inline-open");
-    if (!open) return;
     const container = document.getElementById("inline-console");
-    const popup = document.getElementById("console_button");
-    const close = document.getElementById("inline-close");
-    function stop() {
-        container.replaceChildren();
-        open.hidden = false;
-        close.hidden = true;
-        open.setAttribute("aria-expanded", "false");
-    }
-    open.addEventListener("click", () => {
+    if (!container) return;
+    const tab = document.getElementById("access-tab");
+    const stop = () => container.replaceChildren();
+    function start() {
+        if (container.firstChild || !tab.classList.contains("active")) return;
         const frame = document.createElement("iframe");
         frame.title = "VM console";
         frame.allowFullscreen = true;
-        frame.src = popup.dataset.url + "?embedded=1";
-        container.replaceChildren(frame);
-        open.hidden = true;
-        close.hidden = false;
-        open.setAttribute("aria-expanded", "true");
-        frame.focus();
-    });
-    function dismiss() {
-        stop();
-        open.focus();
+        frame.src = container.dataset.url + "?embedded=1";
+        container.append(frame);
     }
-    close.addEventListener("click", dismiss);
-    popup.addEventListener("click", stop);
-    document.getElementById("access-tab").addEventListener("hidden.bs.tab", stop);
+    tab.addEventListener("shown.bs.tab", start);
+    tab.addEventListener("hidden.bs.tab", stop);
+    tab.addEventListener("click", () => requestAnimationFrame(start));
+    document.getElementById("vm-screen")?.addEventListener("click", stop);
     window.addEventListener("message", event => {
         const frame = container.firstElementChild;
-        if (frame && event.origin === location.origin && event.source === frame.contentWindow &&
-            event.data === "molnheim:close-console") dismiss();
+        if (!frame || event.origin !== location.origin || event.source !== frame.contentWindow) return;
+        if (event.data === "molnheim:close-console") {
+            stop();
+            tab.focus();
+        } else if (event.data?.type === "console-size") {
+            const {width, height, bar} = event.data;
+            frame.style.width = "min(100%, " + width + "px, " + (75 * width / height) + "vh)";
+            frame.style.aspectRatio = width + " / " + height;
+            frame.style.boxSizing = "content-box";
+            frame.style.height = "auto";
+            frame.style.marginInline = "auto";
+            frame.style.height = (frame.clientWidth * height / width + bar) + "px";
+        }
     });
+    window.addEventListener("DOMContentLoaded", () => requestAnimationFrame(start));
 })();

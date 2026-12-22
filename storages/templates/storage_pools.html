@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% load i18n static %}
+{% block title %}{% trans "Storage pools" %}{% endblock %}
+{% block page_heading %}{% trans "Storage pools" %}{% endblock %}
+{% block content %}
+{% if not clusters %}<script src="{% static 'js/cluster_checks.js' %}" defer></script>{% endif %}
+<div data-clusters>
+{% regroup hosts by placement as placements %}
+{% for group in placements %}
+<section class="card mb-3">
+  <h2 class="card-header h6">{{ group.grouper }}</h2>
+  <div class="list-group list-group-flush">
+    {% for host in group.list %}
+    <div class="list-group-item d-flex flex-wrap gap-2 align-items-center">
+      <a class="me-auto fw-bold text-break" href="{% url 'storages' host.pk %}">{{ host.name }}</a>
+      <a class="btn btn-sm btn-outline-secondary" href="{% url 'storages' host.pk %}">{% trans "Storage pools" %}</a>
+      {% if not host.read_only %}<a class="btn btn-sm btn-primary" href="{% url 'storages' host.pk %}?new=1">+ {% trans "New pool" %}</a>{% endif %}
+      <div class="w-100" data-check="?host={{ host.pk }}" data-error="{% trans 'Unavailable' %}"></div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% empty %}<a href="{% url 'computes' %}">{% trans "Computes" %}</a>{% endfor %}
+</div>
+{% include "cluster_checks.html" %}
+{% endblock %}

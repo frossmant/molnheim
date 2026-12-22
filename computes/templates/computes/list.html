@@ -7,11 +7,13 @@
 {% block title %}{% trans "Computes" %}{% endblock %}
 {% block page_heading %}{% trans "Computes" %}{% endblock page_heading %}
 {% block page_heading_extra %}
+    <a class="btn btn-outline-secondary" href="{% url 'placement' %}">{% trans "Datacenter" %}</a>
     <input id="filter" class="form-control w-auto" type="text" placeholder="{% trans 'Search' %}" aria-label="{% trans 'Search' %}">
     {% if computes|length > 1 %}<a href="{% url 'balance' %}" class="btn btn-outline-primary">{% trans "Balance" %}</a>{% endif %}
     {% include 'create_comp_block.html' %}
 {% endblock page_heading_extra %}
 {% block content %}
+{% include "cluster_checks.html" %}
 <div id="job-panel" aria-live="polite"></div>
 {% include "computes/attention.html" %}
 {% if not computes %}
@@ -41,7 +43,7 @@
             <div class="card h-100"><div class="card-body">
                 <div class="small text-body-secondary">{% bs_icon 'cpu' %} {% trans "vCPUs given" %}</div>
                 <div class="fs-4 lh-sm">{{ totals.vcpus }}</div>
-                <div class="small text-body-secondary">{% blocktrans count counter=totals.cpus %}on {{ counter }} CPU{% plural %}on {{ counter }} CPUs{% endblocktrans %}</div>
+                <div class="small text-body-secondary">{% trans "Logical CPUs" %} {{ totals.cpus }}</div>
             </div></div>
         </div>
         <div class="col">
@@ -84,6 +86,7 @@
                             <span class="badge text-bg-light border">{{ compute.connection_name }}</span>
                         </div>
                         <div class="small text-body-secondary font-monospace mt-1">{{ compute.hostname }}</div>
+                        <div class="small text-body-secondary text-break">{{ compute.placement }}</div>
                         {% if compute.details %}<div class="small text-body-secondary">{{ compute.details }}</div>{% endif %}
                         {% with tags=compute.tags.all %}{% if tags %}<div class="mt-1">{% include 'common/tag_badges.html' with tags=tags|slice:":3" more=tags|slice:"3:" filter=True %}</div>{% endif %}{% endwith %}
                         {% if compute.status is not True %}
@@ -96,7 +99,19 @@
                         <div class="small text-body-secondary">{% blocktrans with running=given.vms.running %}{{ running }} running{% endblocktrans %}</div>
                     </td>
                     <td class="py-3 d-none d-md-table-cell" data-sort="{{ given.ratio|stringformat:".2f" }}">
-                        {% include "computes/capacity_vcpus.html" %}
+                        <div class="fw-semibold">{{ given.ratio|floatformat:1 }}:1</div>
+                        <div class="small">{% trans "vCPUs" %} <strong>{{ given.vcpus.all }}</strong> · {% trans "Logical CPUs" %} <strong>{{ given.cpus }}</strong></div>
+                        <div class="small text-body-secondary">{% trans "vCPUs of running VMs" %} {{ given.vcpus.running }}</div>
+                        {% if given.cpus and given.vcpus.running > given.cpus %}
+                        <span class="badge text-bg-warning">{% trans "CPU overcommit" %} · {% widthratio given.vcpus.running given.cpus 100 %}%</span>
+                        {% elif given.cpus and given.vcpus.all > given.cpus %}
+                        <span class="small text-warning-emphasis">{% trans "CPU overcommit if all VMs start" %}</span>
+                        {% endif %}
+                        <div class="small mt-1" data-meter="{% url 'compute_graph' compute.pk %}">
+                          {% trans "CPU in use" %} <strong>—</strong>
+                          <div class="progress mt-1" style="height:.5rem"><div class="progress-bar"></div></div>
+                          <div class="text-body-secondary mt-1">{% trans "Sockets" %} <span>—</span> · {% trans "Physical cores" %} <span>—</span></div>
+                        </div>
                     </td>
                     <td class="py-3" data-sort="{{ given.memory_percent }}">
                         {% include "computes/capacity_memory.html" %}
@@ -136,6 +151,7 @@
 
 {% block script %}
 <script src="{% static 'js/poll.js' %}"></script>
+<script src="{% static 'js/host_charts.js' %}"></script>
 {% job_panel_script job_resource %}
 <script src="{% static 'js/table_filter.js' %}"></script>
 {% endblock script %}

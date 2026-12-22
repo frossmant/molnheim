@@ -156,6 +156,7 @@
                                 </div>
                             </div>
                         </div>
+                        {{ extra_cache|json_script:"extra-cache-values" }}
                         <div id="extra-disks" data-size="{% trans 'Size (GiB)' %}" data-remove="{% trans 'Remove' %}"></div>
                         {{ extra_disks|json_script:"extra-disk-values" }}
                         <button class="btn btn-outline-secondary btn-sm mt-3" type="button" id="add-disk">{% trans "Add disk" %}</button>
@@ -190,6 +191,14 @@
                                 </select>
                                 <span class="row-item text-break"></span>
                                 <button type="button" class="btn btn-sm btn-link ms-auto row-remove" aria-label="{% trans "Remove" %}">{% bs_icon 'x-lg' %}</button>
+                                <details class="w-100"><summary>{% trans "Advanced" %}</summary>
+                                    <label>{% trans "Disk cache mode" %}
+                                    <select class="form-select" name="image_cache" aria-label="{% trans 'Disk cache mode' %}">
+                                        {% for mode, name in cache_modes %}
+                                        <option value="{{ mode }}"{% if mode == vm_form.cache_mode.value %} selected{% endif %}>{% trans name %}</option>
+                                        {% endfor %}
+                                    </select></label>
+                                </details>
                             </li>
                         </template>
                     </fieldset>
@@ -226,6 +235,19 @@
                             </div>
                         </div>
                     </fieldset>
+                    <details id="primary-cache" class="w-100 mt-2"><summary>{% trans 'Advanced' %}</summary>
+                        <div class="row g-2 mt-1">
+                            <div class="col-md-6">
+                                <label for="vm_cache_mode" class="form-label">{% trans "Disk cache mode" %}</label>
+                                <select id="vm_cache_mode" class="form-select{{ vm_form.cache_mode|invalid }}" name="cache_mode"{% error_attrs vm_form.cache_mode "vm_cache_mode" %}>
+                                    {% for mode, name in cache_modes %}
+                                    <option value="{{ mode }}"{% if mode == vm_form.cache_mode.value %} selected{% endif %}>{% trans name %}</option>
+                                    {% endfor %}
+                                </select>
+                                {% field_error vm_form.cache_mode "vm_cache_mode" %}
+                            </div>
+                        </div>
+                    </details>
                 </div>
             </section>
 
@@ -248,6 +270,29 @@
                                    autocomplete="off" autocapitalize="none" spellcheck="false"
                                    pattern="[a-fA-F0-9:]+" aria-label="{% trans "MAC address" %}">
                             <button type="button" class="btn btn-sm btn-link ms-auto row-remove" aria-label="{% trans "Remove" %}">{% bs_icon 'x-lg' %}</button>
+                            <details class="w-100 mt-2"><summary>{% trans 'Advanced' %}</summary>
+                                <div class="row g-2 mt-1">
+                                    <div class="col-md-6">
+                                        <span class="form-label">{% trans "NIC type" %}</span>
+                                        <select aria-label="{% trans 'NIC type' %}" class="form-select{{ vm_form.net_model|invalid }}" name="net_model"{% error_attrs vm_form.net_model "vm_net_model" %}>
+                                            {% for model in net_models_host %}
+                                            <option value="{{ model }}"{% if model == vm_form.net_model.value %} selected{% endif %}>{{ model }}</option>
+                                            {% endfor %}
+                                        </select>
+                                        {% field_error vm_form.net_model "vm_net_model" %}
+                                    </div>
+                                    <div class="col-md-6">
+                                        <span class="form-label">{% trans "Network filter" %}</span>
+                                        <select aria-label="{% trans 'Network filter' %}" class="form-select{{ vm_form.nwfilter|invalid }}" name="nwfilter"{% error_attrs vm_form.nwfilter "vm_nwfilter" %}>
+                                            <option value="">{% trans "None" %}</option>
+                                            {% for nwfilter in nwfilters %}
+                                            <option value="{{ nwfilter }}"{% if nwfilter == vm_form.nwfilter.value %} selected{% endif %}>{{ nwfilter }}</option>
+                                            {% endfor %}
+                                        </select>
+                                        {% field_error vm_form.nwfilter "vm_nwfilter" %}
+                                    </div>
+                                </div>
+                            </details>
                         </li>
                     </template>
                     {% field_error vm_form.mac "vm_mac" %}
@@ -300,34 +345,6 @@
                     <div class="accordion-collapse collapse" id="advanced">
                         <div class="accordion-body">
                         <div class="row g-3">
-                            <div class="col-md-6">
-                                <label for="vm_cache_mode" class="form-label">{% trans "Disk cache mode" %}</label>
-                                <select id="vm_cache_mode" class="form-select{{ vm_form.cache_mode|invalid }}" name="cache_mode"{% error_attrs vm_form.cache_mode "vm_cache_mode" %}>
-                                    {% for mode, name in cache_modes %}
-                                    <option value="{{ mode }}"{% if mode == vm_form.cache_mode.value %} selected{% endif %}>{% trans name %}</option>
-                                    {% endfor %}
-                                </select>
-                                {% field_error vm_form.cache_mode "vm_cache_mode" %}
-                            </div>
-                            <div class="col-md-6">
-                                <label for="vm_net_model" class="form-label">{% trans "NIC type" %}</label>
-                                <select id="vm_net_model" class="form-select{{ vm_form.net_model|invalid }}" name="net_model"{% error_attrs vm_form.net_model "vm_net_model" %}>
-                                    {% for model in net_models_host %}
-                                    <option value="{{ model }}"{% if model == vm_form.net_model.value %} selected{% endif %}>{{ model }}</option>
-                                    {% endfor %}
-                                </select>
-                                {% field_error vm_form.net_model "vm_net_model" %}
-                            </div>
-                            <div class="col-md-6">
-                                <label for="vm_nwfilter" class="form-label">{% trans "Network filter" %}</label>
-                                <select id="vm_nwfilter" class="form-select{{ vm_form.nwfilter|invalid }}" name="nwfilter"{% error_attrs vm_form.nwfilter "vm_nwfilter" %}>
-                                    <option value="">{% trans "None" %}</option>
-                                    {% for nwfilter in nwfilters %}
-                                    <option value="{{ nwfilter }}"{% if nwfilter == vm_form.nwfilter.value %} selected{% endif %}>{{ nwfilter }}</option>
-                                    {% endfor %}
-                                </select>
-                                {% field_error vm_form.nwfilter "vm_nwfilter" %}
-                            </div>
                             <div class="col-md-6">
                                 <label for="vm_video" class="form-label">{% trans "Video" %}</label>
                                 <select id="vm_video" class="form-select{{ vm_form.video|invalid }}" name="video"{% error_attrs vm_form.video "vm_video" %}>

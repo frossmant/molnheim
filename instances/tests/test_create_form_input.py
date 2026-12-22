@@ -77,12 +77,14 @@ class CreateFormInputTests(TestCase):
         self.assertEqual(Operation.objects.get().kind, "instance.create")
 
     def test_extra_disks_and_invalid_device(self):
-        data = valid(disk_source="new", hdd_size="10", storage="default-pool", extra_disk=["16", "20"])
-        for bad in ({"extra_disk": ["0"]}, {"iso": "missing/file.iso"}, {"host_devices": ["pci:missing"]}):
+        data = valid(disk_source="new", hdd_size="10", storage="default-pool", extra_disk=["16", "20"],
+                     extra_cache=["none", "directsync"])
+        for bad in ({"extra_cache": ["bad", "none"]}, {"extra_disk": ["0"]}, {"iso": "missing/file.iso"}, {"host_devices": ["pci:missing"]}):
             render_create_page(self, {**data, **bad})
             self.assertFalse(Operation.objects.exists())
         render_create_page(self, data)
         self.assertEqual(Operation.objects.get().params["extra_disks"], ["16", "20"])
+        self.assertEqual(Operation.objects.get().params["extra_cache_list"], ["none", "directsync"])
 
     def test_the_cloud_init_seed_is_chosen_on_the_form(self):
         _, response = render_create_page(self)

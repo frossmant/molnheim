@@ -26,7 +26,7 @@ class ComputeAuditRowTests(TestCase):
         return {"name": "c1", "hostname": hostname, "login": "admin", "password": "", "details": "", "type": 1}
 
     def test_add_change_delete_write_rows(self):
-        self.client.post(reverse("add_tcp_host"), {**self.form_data("192.0.2.5"), "password": "secret"})
+        self.client.post(reverse("add_tcp_host"), {"datacenter": "Default", **self.form_data("192.0.2.5"), "password": "secret"})
         row = Logs.objects.get()
         self.assertEqual(
             (row.message, row.success, row.host, row.ip, row.user),
@@ -68,7 +68,7 @@ class ComputeAuditRowTests(TestCase):
         self.assertEqual([r.success for r in Logs.objects.all()], [False, False])
 
     def test_the_api_writes_the_same_rows(self):
-        data = {"name": "c1", "hostname": "192.0.2.5", "login": "admin", "password": "secret", "type": 1}
+        data = {"datacenter": "Default", "name": "c1", "hostname": "192.0.2.5", "login": "admin", "password": "secret", "type": 1}
         res = self.client.post("/api/v1/computes/", data, content_type="application/json")
         self.assertEqual(res.status_code, 201)
         pk = res.json()["id"]

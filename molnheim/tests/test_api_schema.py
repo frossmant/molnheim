@@ -54,6 +54,13 @@ class APISchemaTestCase(TestCase):
 
 
 class SchemaPermissionTestCase(TestCase):
+    def test_docs_link_to_authenticated_references(self):
+        self.assertEqual(self.client.get("/api-docs/").status_code, 302)
+        self.client.force_login(get_user_model().objects.create_user("reader"))
+        response = self.client.get("/api-docs/")
+        for url in ("/swagger/", "/redoc/", "/api/schema/", "#apitokens"):
+            self.assertContains(response, url)
+
     def test_schema_requires_login(self):
         client = APIClient()
         for url in SCHEMA_URLS:

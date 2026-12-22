@@ -1,0 +1,5 @@
+{% load i18n %}
+<nav class="nav nav-tabs mb-3">
+    <a class="nav-link {% if request.resolver_match.url_name == 'tuning' %}active{% endif %}" href="{% url 'tuning' %}">{% trans "Instances" %}</a>
+    <a class="nav-link {% if request.resolver_match.url_name == 'balance' %}active{% endif %}" href="{% url 'balance' %}">{% trans "Balance" %}</a>
+</nav>

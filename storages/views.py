@@ -5,10 +5,12 @@ import logging
 from admin.decorators import superuser_only
 from appsettings.settings import app_settings
 from computes.models import Compute
+from computes.cluster import groups
 from computes.utils import libvirt_compute_lock
 from instances.utils import paths_used_on_other_computes
 from django.contrib import messages
-from django.http import HttpResponseRedirect, JsonResponse, StreamingHttpResponse
+from vrtManager.storage import FILE_POOL_TYPES
+from django.http import HttpResponseBadRequest, HttpResponseRedirect, JsonResponse, StreamingHttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.http import content_disposition_header
@@ -66,6 +68,57 @@ def _handle_iso_upload(request, conn, compute, pool):
 
 
 @superuser_only
+def storage_pools(request):
+    if "host" in request.GET:
+        pk = request.GET["host"]
+        if not pk.isdecimal() or len(pk) > 18:
+            return HttpResponseBadRequest()
+        host = get_object_or_404(Compute, pk=pk)
+        try:
+            pools = wvmStorages(host.hostname, host.login, host.password, host.type).get_storages_info()
+        except libvirtError:
+            return HttpResponseBadRequest()
+        return render(request, "pool_links.html", {"host": host, "pools": pools})
+    hosts = sorted(Compute.objects.prefetch_related("tags"), key=lambda host: (host.placement, host.name))
+    return render(request, "storage_pools.html", {"hosts": hosts, "clusters": groups(hosts)})
+
+
+def _cluster_targets(request, form, members):
+    if (not members or form.cleaned_data["stg_type"] not in {"dir", "netfs", "rbd"}
+            or set(request.POST.getlist("members")) != {str(host.pk) for host in members}):
+        form.add_error(None, _("Check the cluster hosts and pool type."))
+        return []
+    targets = []
+    for host in members:
+        if host.read_only:
+            form.add_error(None, f"{host.name}: " + _("Read-only"))
+            continue
+        try:
+            conn = wvmStorages(host.hostname, host.login, host.password, host.type)
+            secrets = [item["uuid"] for item in conn.get_secrets_info() if item["usage_type"] == "ceph"]
+            check = AddStgPool(request.POST, pools=conn.get_storages_info(), ceph_secrets=secrets)
+            if check.is_valid():
+                targets.append((host, conn))
+            else:
+                form.add_error(None, f"{host.name}: {check.errors.as_text()}")
+        except libvirtError as err:
+            form.add_error(None, f"{host.name}: {err}")
+    return targets
+
+
+def _create_pool(request, compute, conn, data):
+    with audit(request, compute, f"Storage pool {data['name']}", "add"):
+        if data["stg_type"] == "rbd":
+            conn.create_storage_ceph(data["stg_type"], data["name"], data["ceph_pool"],
+                                     data["ceph_host"], data["ceph_user"], data["secret"])
+        elif data["stg_type"] == "netfs":
+            conn.create_storage_netfs(data["stg_type"], data["name"], data["netfs_host"],
+                                      data["source"], data["source_format"], data["target"])
+        else:
+            conn.create_storage(data["stg_type"], data["name"], data["source"], data["target"])
+
+
+@superuser_only
 def storages(request, compute_id):
     """
     :param request:
@@ -74,9 +127,11 @@ def storages(request, compute_id):
     """
 
     compute = get_object_or_404(Compute, pk=compute_id)
+    members = next((team for team in groups() if compute in team), [])
     form = AddStgPool()
     context = {
         "compute": compute,
+        "members": members,
         "form": form,
         "storages": None,  # not read: the page shows no list
         # the new pool dialog's type: its radio cards tell the ISO pool from another directory
@@ -88,7 +143,7 @@ def storages(request, compute_id):
             compute.hostname, compute.login, compute.password, compute.type
         )
         storages = conn.get_storages_info()
-        iso_pool = next((pool for pool in storages if pool["name"] == "iso"), None)
+        iso_pool = next((pool for pool in storages if pool["name"] == compute.iso_pool), None)
         # the secrets an RBD pool can use, by the name they were given
         ceph_secrets = [secret for secret in conn.get_secrets_info() if secret["usage_type"] == "ceph"]
 
@@ -96,20 +151,24 @@ def storages(request, compute_id):
             form = AddStgPool(request.POST, pools=storages, ceph_secrets=[s["uuid"] for s in ceph_secrets])
             if form.is_valid():
                 data = form.cleaned_data
-                try:
-                    with audit(request, compute, f"Storage pool {data['name']}", "add"):
-                        if data["stg_type"] == "rbd":
-                            conn.create_storage_ceph(data["stg_type"], data["name"], data["ceph_pool"],
-                                                     data["ceph_host"], data["ceph_user"], data["secret"])
-                        elif data["stg_type"] == "netfs":
-                            conn.create_storage_netfs(data["stg_type"], data["name"], data["netfs_host"],
-                                                      data["source"], data["source_format"], data["target"])
-                        else:
-                            conn.create_storage(data["stg_type"], data["name"], data["source"], data["target"])
-                except libvirtError as err:  # shown in the dialog, which opens again
-                    form.add_error(None, str(err))
-                else:
-                    return HttpResponseRedirect(reverse("storage", args=[compute_id, data["name"]]))
+                targets = [(compute, conn)]
+                if compute.read_only:
+                    form.add_error(None, _("Read-only"))
+                elif "cluster_all" in request.POST:
+                    targets = _cluster_targets(request, form, members)
+                if not form.errors:
+                    created = []
+                    for host, connection in targets:
+                        try:
+                            _create_pool(request, host, connection, data)
+                            created.append(host.name)
+                        except libvirtError as err:
+                            form.add_error(None, f"{host.name}: {err}")
+                    if form.errors:
+                        if created:
+                            messages.success(request, _("Pool created") + " · " + ", ".join(created))
+                    else:
+                        return HttpResponseRedirect(reverse("storage", args=[compute_id, data["name"]]))
             elif form.has_error("name", "taken"):
                 failed(request, compute, f"Storage pool {form.data['name'].strip()}", "add", "name already in use")
         context.update({"form": form, "storages": storages, "iso_pool": iso_pool, "ceph_secrets": ceph_secrets})
@@ -143,6 +202,16 @@ def storage(request, compute_id, pool):
 
     if request.method == "POST":
         subject = f"Storage pool {pool}"
+        if "use_iso" in request.POST:
+            if not state or conn.get_type() not in FILE_POOL_TYPES or len(pool) > 255:
+                return HttpResponseBadRequest()
+            with audit(request, compute, subject, "set ISO pool"):
+                Compute.objects.filter(pk=compute.pk).update(iso_pool=pool)
+            return redirect("storage", compute_id, pool)
+        if "reset_iso" in request.POST:
+            with audit(request, compute, subject, "reset ISO pool"):
+                Compute.objects.filter(pk=compute.pk, iso_pool=pool).update(iso_pool="iso")
+            return redirect("storage", compute_id, pool)
         if "start" in request.POST:
             with audit(request, compute, subject, "start"):
                 conn.start()
@@ -161,6 +230,7 @@ def storage(request, compute_id, pool):
                 with claims.hold(in_pool), audit(request, compute, subject, "delete"):
                     refuse_target_pool(compute, pool)
                     conn.delete()
+                    Compute.objects.filter(pk=compute.pk, iso_pool=pool).update(iso_pool="iso")
             except OperationError as err:  # a VM names it for a disk
                 messages.error(request, str(err))
                 return HttpResponseRedirect(request.get_full_path())
@@ -284,6 +354,7 @@ def storage(request, compute_id, pool):
         "status": status,
         "path": conn.get_target_path() or conn.get_source_name(),  # an RBD pool: its Ceph pool
         "type": conn.get_type(),
+        "file_pool_types": FILE_POOL_TYPES,
         "autostart": conn.get_autostart(),
         "job_resource": claims.pool_key(compute.id, pool),
     })

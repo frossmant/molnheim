@@ -188,7 +188,9 @@ function restore_submitted() {
     const lists = element ? JSON.parse(element.textContent) : {networks: [], disks: [], pool: ""};
     lists.networks.forEach(function (nic) {
         networks_control.addOption({value: nic.name, text: nic.name});
-        add_network_row(nic.name, nic.mac);
+        const row = add_network_row(nic.name, nic.mac);
+        if (nic.model != null) row.querySelector("[name=net_model]").value = nic.model;
+        if (nic.filter != null) row.querySelector("[name=nwfilter]").value = nic.filter;
         networks_control.addItem(nic.name, true);
     });
     const loads = [];
@@ -198,6 +200,7 @@ function restore_submitted() {
             return $.when(...lists.disks.map(function (disk) {
                 images_control.addOption({value: disk.volume, text: disk.volume});
                 const row = add_disk_row(disk.volume);
+                if (disk.cache != null) row.querySelector("[name=image_cache]").value = disk.cache;
                 images_control.addItem(disk.volume, true);
                 const bus = row.querySelector(".disk-bus");
                 select_value(row.querySelector(".disk-device"), disk.device);

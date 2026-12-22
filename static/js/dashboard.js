@@ -45,7 +45,11 @@
             updated.querySelectorAll("details").forEach((detail, i) => {
                 if (details[i]?.open) detail.open = true;
             });
+            const old = panel.querySelector(".host-charts");
+            if (old?.hasAttribute("data-live")) updated.querySelector(".host-charts")?.replaceWith(old);
+            else old?.querySelectorAll("canvas").forEach(c => Chart.getChart(c)?.destroy());
             panel.replaceChildren(...updated.childNodes);
+            if (old && !old.hasAttribute("data-live")) drawHostCharts();
         }
         favorites();
     });

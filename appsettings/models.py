@@ -1,3 +1,6 @@
+import datetime
+import os
+
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
@@ -11,3 +14,19 @@ class AppSettings(models.Model):
     value = models.CharField(_("value"), max_length=255)
     choices = models.CharField(_("choices"), max_length=70)
     description = models.CharField(_("description"), max_length=100, null=True)
+
+
+class PanelBackup(models.Model):
+    """One schedule per installation, consumed under the backup command's file lock."""
+
+    id = models.PositiveSmallIntegerField(primary_key=True)
+    enabled = models.BooleanField(default=True)
+    daily = models.TimeField(default=datetime.time(3, 15))
+    requested = models.BooleanField(default=False)
+    last_day = models.DateField(null=True)
+    status = models.CharField(default="", max_length=12)
+    started = models.DateTimeField(null=True)
+
+    @staticmethod
+    def scheduling_allowed():
+        return os.environ.get("MOLNHEIM_BACKUPS_ENABLED", "true") in ("true", "1")

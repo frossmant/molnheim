@@ -1,14 +1,17 @@
 (() => {
     const list = document.getElementById('tuning-list');
     async function check(panel, form) {
+        const token = panel.token = {};
         try {
             const response = await fetch(panel.dataset.review, form ? {method:'POST', body:form} : {});
             if (!response.ok || response.redirected) throw Error();
             const fragment = new DOMParser().parseFromString(await response.text(), 'text/html').querySelector('[data-findings]');
             if (!fragment) throw Error();
-            panel.replaceChildren(fragment);
+            if (panel.token === token) panel.replaceChildren(fragment);
         } catch {
-            panel.textContent = list.dataset.error;
+            if (panel.token === token) panel.textContent = list.dataset.error;
+        } finally {
+            display();
         }
     }
     list.addEventListener('submit', event => {
@@ -18,35 +21,31 @@
         event.submitter.disabled = true;
         check(event.target.closest('[data-review]'), data);
     });
-    list.addEventListener('click', async event => {
-        const row = event.target.closest('[data-reading]');
-        if (!row || event.target.tagName !== 'BUTTON') return;
-        const output = row.querySelector('output');
-        event.target.disabled = true;
-        output.textContent = '…';
-        try {
-            const url = new URL(row.dataset.reading, location.href);
-            const first = await (await fetch(url)).json();
-            let data = first;
-            if (first.sample && first.memdata.total) {
-                url.searchParams.set('sample', first.sample);
-                await new Promise(resolve => setTimeout(resolve, 5000));
-                data = await (await fetch(url)).json();
-            }
-            const cpu = data.cpudata == null ? '—' : data.cpudata + '%';
-            const mem = data.memdata;
-            const ram = mem.total ? Math.round(mem.used / 1024) + ' / ' + Math.round(mem.total / 1024) + ' MiB' : '—';
-            output.textContent = cpu + ' · ' + ram + ' · ' + data.timeline;
-        } catch {
-            output.textContent = list.dataset.error;
-        } finally {
-            event.target.disabled = false;
-        }
-    });
     const panels = Array.from(list.querySelectorAll('[data-review]'));
-    async function scan() {
-        while (panels.length) await check(panels.shift());
+    const muted = document.getElementById('show-muted');
+    const status = document.getElementById('scan-status');
+    let scanning = false;
+    function display() {
+        for (const panel of panels) {
+            panel.parentElement.hidden = !(panel.querySelector('[value=ack]') ||
+                (muted.checked && panel.querySelector('details')) || panel.textContent === list.dataset.error);
+        }
+        document.getElementById('tuning-empty').hidden = scanning || panels.some(p => !p.parentElement.hidden);
     }
-    scan();
-    scan();
+    muted.onchange = display;
+    async function refresh() {
+        if (scanning || document.hidden || list.querySelector('details[open], :focus')) return;
+        scanning = true;
+        const queue = panels.slice();
+        async function scan() {
+            while (queue.length) await check(queue.shift());
+        }
+        await Promise.all([scan(), scan()]);
+        scanning = false;
+        status.textContent = new Date().toLocaleTimeString();
+        display();
+    }
+    refresh();
+    setInterval(refresh, 300000);
+    document.addEventListener('visibilitychange', refresh);
 })();

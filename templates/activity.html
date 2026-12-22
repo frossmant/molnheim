@@ -1,6 +1,7 @@
 {% load i18n %}
 <div data-running="{{ running }}" data-alarms="{{ count }}">
-{% for subject, alarm in alarms %}<div class="p-2 border-bottom"><i class="bi bi-exclamation-triangle"></i> {{ subject }} · {{ alarm }}</div>{% endfor %}
+<div hidden>{% for op in finished %}<a data-notice="job-{{ op.pk }}-{{ op.state }}" href="{% url 'operations:job' op.pk %}">{% include "operations/state_badge.html" with state=op.state %} {{ op.action }} · {{ op.display }}</a>{% endfor %}</div>
+{% for subject, alarm in alarms %}<div data-notice="alarm-{{ subject }}-{{ alarm }}" class="p-2 border-bottom"><i class="bi bi-exclamation-triangle"></i> {{ subject }} · {{ alarm }}</div>{% endfor %}
 {% for op in rows %}
 <a class="d-block p-2 border-bottom" href="{% url 'operations:job' op.pk %}">{% include "operations/state_badge.html" with state=op.state %} {{ op.action }} · {{ op.display }}
 {% if op.progress_total %}<progress class="w-100" max="{{ op.progress_total }}" value="{{ op.progress_done|default:0 }}"></progress>{% endif %}</a>

@@ -1,5 +1,7 @@
 # Modified for Molnheim.
 from django.conf import settings
+from django.contrib.auth.decorators import login_required
+from django.views.generic import TemplateView
 from django.urls import include, path, re_path
 from drf_spectacular.views import (
     SpectacularAPIView,
@@ -11,6 +13,8 @@ from rest_framework.decorators import api_view
 from rest_framework.exceptions import NotFound
 
 from appsettings.views import appsettings
+from computes import cluster
+from storages.views import storage_pools
 from console.views import console
 from instances import tuning, workspace
 from instances.dashboard import dashboard, diagnostics
@@ -27,10 +31,13 @@ def api_not_found(request):
 
 
 urlpatterns = [
+    path("storage-pools/", storage_pools, name="storage_pools"),
     path("tuning/", tuning.tuning, name="tuning"),
     path("tuning/<int:pk>/", tuning.review, name="tuning_review"),
     path("vm-roles/", workspace.roles, name="vm_roles"),
     path("activity/", workspace.activity, name="activity"),
+    path("inventory/cluster/<int:pk>/", cluster.storage, name="cluster_storage"),
+    path("inventory/hosts/", workspace.placement, name="placement"),
     path("inventory/", workspace.inventory, name="inventory"),
     path("inventory/<int:pk>/", workspace.resources, name="inventory_resources"),
     path("", dashboard, name="index"),
@@ -48,6 +55,7 @@ urlpatterns = [
     path("healthz", operations_views.healthz, name="healthz"),
     path("backups/", include("vmbackups.urls")),
     path('api/v1/', include("molnheim.urls-api")),
+    path("api-docs/", login_required(TemplateView.as_view(template_name="api_docs.html")), name="api_docs"),
     path("api/schema/", SpectacularAPIView.as_view(), name="schema"),
     re_path(r"^swagger\.(?P<format>json|yaml)$", SpectacularAPIView.as_view(), name="schema-json"),
     path("swagger/", SpectacularSwaggerSplitView.as_view(url_name="schema"), name="schema-swagger-ui"),

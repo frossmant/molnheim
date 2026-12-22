@@ -50,17 +50,11 @@ const state = () => [cells.map((c) => [c.bar.style.width, c.meter.attrs["aria-va
                      lines.map((l) => l.textContent)];
 const answer = (i, data) => { const r = requests[i]; data === null ? r.err() : r.ok(data); r.end(); };
 const out = {};
-handlers["show.bs.modal"]();
 out.loading = state();
-handlers["hide.bs.modal"]();
-answer(0, {cpudata: 5});
-answer(1, "stale");
-out.hidden = [state(), requests.length];
-handlers["show.bs.modal"]();
-answer(2, {cpudata: 41.6});
-answer(3, "\\nGiven 1.\\n");
-answer(4, null);
-answer(5, null);
+answer(0, {cpudata: 41.6});
+answer(1, "\\nGiven 1.\\n");
+answer(2, null);
+answer(3, null);
 out.filled = state();
 out.all = requests.map((r) => r.url);
 console.log(JSON.stringify(out));
@@ -84,7 +78,7 @@ class CreateDialogCpuTestCase(TestCase):
             self.addCleanup(p.stop)
 
     def page(self):
-        response = self.client.get(reverse("instances:index"))
+        response = self.client.get(reverse("instances:index"), {"new": 1})
         self.assertEqual(response.status_code, 200)
         return response.content.decode()
 
@@ -107,13 +101,11 @@ class CreateDialogCpuTestCase(TestCase):
         result = json.loads(out.stdout)
         waiting = [[["0%", None, "…"]] * 3, ["", "", ""]]
         self.assertEqual(result["loading"], waiting)
-        # answers that come after the dialog closed change nothing and read no more
-        self.assertEqual(result["hidden"], [waiting, 2])
         # a failed CPU read is a dash, a failed line stays empty
         self.assertEqual(result["filled"], [[["42%", "42", "42%"], ["0%", None, "—"], ["0%", None, "…"]],
                                             ["Given 1.", "", ""]])
         # the CPU and the line of one host, then the next host; two at a time
-        self.assertEqual(result["all"], [cpu[0], line[0], cpu[0], line[0], cpu[1], line[1], cpu[2], line[2]])
+        self.assertEqual(result["all"], [cpu[0], line[0], cpu[1], line[1], cpu[2], line[2]])
 
     def test_each_host_carries_its_capacity_line_url(self):
         urls = html.fromstring(self.page()).xpath("//*[@id='AddInstance']//*[contains(@class, 'compute-capacity')]/@data-url")
@@ -138,18 +130,18 @@ class CreateDialogHostsTestCase(TestCase):
     def dialog(self, reachable):
         with patch.object(Compute, "status", property(lambda compute: compute.name in reachable)), \
                 patch.object(Compute, "connection_error", property(lambda c: None if c.name in reachable else "unreachable")):
-            response = self.client.get(reverse("instances:index"))
+            response = self.client.get(reverse("instances:index"), {"new": 1})
         return html.fromstring(response.content).get_element_by_id("AddInstance")
 
     def test_only_reachable_computes_are_listed(self):
         dialog = self.dialog({"cd2"})
-        self.assertEqual([e.text for e in dialog.xpath(".//a/div/div[1]")], ["cd2"])
+        self.assertEqual([e.text for e in dialog.xpath(".//label/div/div[1]")], ["cd2"])
         self.assertNotIn("No compute is reachable", dialog.text_content())
 
     def test_a_host_in_maintenance_is_listed_but_cannot_be_chosen(self):
         Compute.objects.filter(name="cd1").update(maintenance_since=timezone.now())
         dialog = self.dialog({"cd1", "cd2"})
-        self.assertEqual([e.text for e in dialog.xpath(".//a/div/div[1]")], ["cd2"])
+        self.assertEqual([e.text for e in dialog.xpath(".//label/div/div[1]")], ["cd2"])
         (item,) = dialog.xpath(".//div[@aria-disabled='true']")
         self.assertIn("cd1", item.text_content())
         self.assertIn("Maintenance", item.text_content())
@@ -163,9 +155,10 @@ class CreateDialogHostsTestCase(TestCase):
     def test_a_panel_without_computes_says_to_add_one(self):
         # the first visit: the dialog and the list lead to the Computes page, and no filter is said to hide VMs
         Compute.objects.all().delete()
-        response = self.client.get(reverse("instances:index"))
+        response = self.client.get(reverse("instances:index"), {"new": 1})
         dialog = html.fromstring(response.content).get_element_by_id("AddInstance")
         self.assertIn("There is no compute yet: add the first host on the Computes page.", dialog.text_content())
         self.assertEqual(dialog.xpath(".//p/a/@href"), [reverse("computes")])
+        response = self.client.get(reverse("instances:index"))
         self.assertContains(response, "There are no VMs here yet.")
         self.assertNotContains(response, "No VM matches the search")

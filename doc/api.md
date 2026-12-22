@@ -1,6 +1,10 @@
 # Molnheim API
 
-Use HTTPS and the same server origin for every request. Paths below are relative to `/api/v1/`. The signed-in documentation is at `/swagger/`, `/redoc/` and `/api/schema/`. Browser sessions require CSRF protection for writes. HTTP Basic is disabled.
+Use HTTPS and the same server origin for every request. Paths below are relative to `/api/v1/`. Open **API documentation** from the sidebar or the top bar account menu. The signed-in documentation is at `/swagger/`, `/redoc/` and `/api/schema/`. Browser sessions require CSRF protection for writes. HTTP Basic is disabled.
+
+## Compute placement
+
+Supply an existing `datacenter` name when creating a compute. Use `Default` for the initial datacenter. The optional `customer` and `cluster` fields identify its placement within that datacenter. Live migration requires a matching datacenter, customer and nonempty cluster.
 
 ## Pair a mobile or desktop app
 

@@ -27,8 +27,8 @@ UUID = "31313131-4242-5353-6464-757575757575"
 class MigrateJobTestCase(TransactionTestCase):
     def setUp(self):
         get_settings()
-        self.source = Compute.objects.create(name="mig-src", hostname="192.0.2.50", login="root", password="", type=1)
-        self.dest = Compute.objects.create(name="mig-dst", hostname="192.0.2.51", login="root", password="", type=1)
+        self.source = Compute.objects.create(cluster="lab", name="mig-src", hostname="192.0.2.50", login="root", password="", type=1)
+        self.dest = Compute.objects.create(cluster="lab", name="mig-dst", hostname="192.0.2.51", login="root", password="", type=1)
         self.vm = Instance.objects.create(compute=self.source, name="mig-vm", uuid=UUID)
         self.client.force_login(get_user_model().objects.create_superuser("mig_admin", "a@example.com", "pw"))
         proxy = MagicMock()
@@ -41,6 +41,14 @@ class MigrateJobTestCase(TransactionTestCase):
         self.dest_conn = patch("instances.utils.wvmInstances").start().return_value
         self.dest_conn.moveto.return_value = ("live", [])
         self.addCleanup(patch.stopall)
+
+    def test_live_requires_cluster_peer(self):
+        for cluster in ("", "other"):
+            self.dest.cluster = cluster
+            self.dest.save()
+            self.client.post(reverse("instances:migrate", args=[self.vm.pk]),
+                             {"compute_id": self.dest.pk, "submission_key": "key-mig00001", "live_migrate": "true"})
+            self.assertFalse(Operation.objects.exists())
 
     def queue(self, **form):
         self.client.post(reverse("instances:migrate", args=[self.vm.pk]),
@@ -180,6 +188,19 @@ class MigrateJobTestCase(TransactionTestCase):
         get_kind(op.kind).run(op, ctx)
         self.assertEqual(self.dest_conn.moveto.call_args.kwargs["pools"], {"vda": "fast"})
 
+    def test_migration_advice_only_for_missing_named_disks(self):
+        Instance.proxy.instance.XMLDesc.return_value = (
+            "<domain><devices><disk type='volume' device='disk'><source pool='p' volume='vol'/>"
+            "<target dev='vda'/></disk></devices></domain>")
+        with patch("instances.views.migration.wvmInstances") as instances:
+            dest = instances.return_value
+            dest.migration_plan.return_value = ([], [])
+            for missing in ([], [("vda", "p/vol")]):
+                dest.missing_disks.return_value = missing
+                response = self.client.get(reverse("instances:migrate_plan", args=[self.vm.pk]), {"compute_id": self.dest.pk})
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(b"absolute path" in response.content, bool(missing))
+
     def test_the_migrate_tab_lists_each_disk_with_where_it_can_go(self):
         Instance.proxy.instance.XMLDesc.return_value = "<domain/>"
         Instance.proxy.get_status.return_value = 5
@@ -220,8 +241,8 @@ class MigrateJobTestCase(TransactionTestCase):
         self.assertEqual(self.client.get(reverse("instances:migrate_plan", args=[self.vm.pk])).status_code, 404)
 
     def test_the_destinations_that_cannot_be_chosen(self):
-        down = Compute.objects.create(name="mig-down", hostname="192.0.2.52", login="root", password="", type=1)
-        alias = Compute.objects.create(name="mig-alias", hostname="192.0.2.53", login="root", password="", type=1)
+        down = Compute.objects.create(cluster="lab", name="mig-down", hostname="192.0.2.52", login="root", password="", type=1)
+        alias = Compute.objects.create(cluster="lab", name="mig-alias", hostname="192.0.2.53", login="root", password="", type=1)
         Instance.proxy.host_uuid.return_value = "aaaaaaaa-0000-0000-0000-000000000050"
         # the alias is the source host under another record: the same libvirt host UUID
         uuids = {alias.pk: "aaaaaaaa-0000-0000-0000-000000000050"}

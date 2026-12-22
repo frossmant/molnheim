@@ -71,8 +71,7 @@ elif [ -z "${TZ:-}" ] && [ -f config/setup.json ]; then
     export TZ
 fi
 case "${MOLNHEIM_BACKUPS_ENABLED:-true}" in
-    true|1) cp conf/docker/backup.cron /etc/cron.d/molnheim-backup ;;
-    false|0) : > /etc/cron.d/molnheim-backup ;;
+    true|1|false|0) cp conf/docker/backup.cron /etc/cron.d/molnheim-backup ;;
     *) echo "MOLNHEIM_BACKUPS_ENABLED must be true, false, 1 or 0" >&2; exit 1 ;;
 esac
 

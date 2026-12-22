@@ -83,12 +83,12 @@ class ComputeInputValidationTestCase(TestCase):
         from computes.api.serializers import ComputeSerializer
 
         serializer = ComputeSerializer(
-            data={"name": "c", "hostname": "host.example.com", "login": "root", "type": 2}
+            data={"datacenter": "Default", "name": "c", "hostname": "host.example.com", "login": "root", "type": 2}
         )
         self.assertTrue(serializer.is_valid(), serializer.errors)
 
     def test_api_accepts_empty_login_for_tcp(self):
         from computes.api.serializers import ComputeSerializer
 
-        serializer = ComputeSerializer(data={"name": "c", "hostname": "192.0.2.1", "login": "", "type": 1})
+        serializer = ComputeSerializer(data={"datacenter": "Default", "name": "c", "hostname": "192.0.2.1", "login": "", "type": 1})
         self.assertTrue(serializer.is_valid(), serializer.errors)

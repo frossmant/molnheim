@@ -1,10 +1,13 @@
 from django.urls import path
 
+from appsettings.panel_backup import panel_backup
+
 from . import views
 
 app_name = "vmbackups"
 
 urlpatterns = [
+    path("panel/", panel_backup, name="panel"),
     path("", views.index, name="index"),
     path("<uuid:uuid>/delete/", views.delete, name="delete"),
     path("<uuid:uuid>/verify/", views.verify, name="verify"),

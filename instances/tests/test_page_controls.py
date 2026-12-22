@@ -88,7 +88,7 @@ class PageControls:
             return bool(doc.xpath("//form[@action=$a]", a=reverse(f"instances:{name}", args=[pk])))
 
         found = {
-            "console": bool(doc.xpath("//button[@id='console_button']")),
+            "console": bool(doc.xpath("//div[@id='inline-console']")),
             "vv file": bool(doc.xpath("//a[@href=$a]", a=reverse("instances:getvvfile", args=[pk]))),
             "vdi": bool(doc.xpath("//*[@id='vdi_url']")),
             "power": form("poweron") or form("poweroff"),

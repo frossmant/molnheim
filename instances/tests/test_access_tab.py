@@ -26,7 +26,7 @@ class AccessTabTests(SimpleTestCase):
     def test_a_running_or_paused_vm_opens_its_console(self):
         for status, console in ((1, True), (3, True), (5, False)):
             with self.subTest(status=status):
-                self.assertEqual(bool(tab(status=status).xpath("//button[@id='console_button']")), console)
+                self.assertEqual(bool(tab(status=status).xpath("//div[@id='inline-console']")), console)
 
     def test_a_remote_viewer_is_offered_only_where_it_reaches_the_console(self):
         for reachable in (True, False):

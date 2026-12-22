@@ -56,6 +56,16 @@ class Tag(Model):
 ENDPOINT = ("hostname", "login", "password", "type")
 
 
+class Datacenter(Model):
+    name = CharField(max_length=80, primary_key=True)
+
+    @classmethod
+    def names(cls, hosts=None):
+        if hosts is None:
+            hosts = Compute.objects.only("datacenter").prefetch_related("tags")
+        return sorted({"Default", *cls.objects.values_list("name", flat=True), *(h.site_name for h in hosts)})
+
+
 class Compute(Model):
     last_connected = DateTimeField(null=True, blank=True, editable=False)
     name = CharField(_("name"), max_length=64, unique=True)
@@ -104,6 +114,21 @@ class Compute(Model):
     # it is ready once none of its VMs runs (refuse_new_vms, refuse_start);
     # since when: the host's bulk migrations from then on are its own
     maintenance_since = DateTimeField(null=True, blank=True, editable=False)
+    datacenter = CharField(max_length=80, blank=True, null=True, editable=False)
+    customer = CharField(max_length=80, blank=True, default="", editable=False)
+    iso_pool = CharField(max_length=255, default="iso", editable=False)
+    cluster = CharField(max_length=80, blank=True, default="", editable=False)
+
+    @property
+    def site_name(self):
+        if self.datacenter is not None:
+            return self.datacenter or "Default"
+        return next((t.name[3:] for t in self.tags.all() if t.name.startswith("dc-") and t.name[3:]), "Default")
+
+    @property
+    def placement(self):
+        return " / ".join(filter(None, (self.site_name, self.customer, self.cluster)))
+
     tags = ManyToManyField(Tag, blank=True, related_name="computes", verbose_name=_("tags"))
 
     class Meta:
@@ -120,6 +145,13 @@ class Compute(Model):
     def _in_maintenance_now(self):
         """Read now: a page or job may hold the compute from before it went in maintenance."""
         return Compute.objects.filter(pk=self.pk, maintenance_since__isnull=False).exists()
+
+    def shares_cluster(self, other):
+        return bool(self.cluster) and self.cluster == other.cluster and self.customer == other.customer and self.site_name == other.site_name
+
+    def require_live_peer(self, other):
+        if not self.shares_cluster(other):
+            raise util.OperationError(gettext_noop("Live migration requires both hosts to be in the same cluster."))
 
     def refuse_new_vms(self):
         """Refuses a VM made on or migrated to the host while it is in maintenance."""

@@ -5,7 +5,6 @@
 {% block page_heading %}{% trans "Dashboard" %}{% endblock %}
 {% block page_heading_extra %}
 <div class="d-flex flex-wrap gap-2">
-  {% if user.is_superuser %}<a class="btn btn-outline-secondary" href="{% url 'tuning' %}"><i class="bi bi-speedometer2"></i> {% trans "Performance tuning" %}</a>{% endif %}
   <a class="btn btn-primary" href="{% url 'instances:index' %}">{% trans "Instances" %} <i class="bi bi-arrow-up-right"></i></a>
   {% if perms.accounts.download_diagnostics %}<a class="btn btn-outline-secondary" href="{% url 'diagnostics' %}"><i class="bi bi-download"></i> {% trans "Diagnostics" %}</a>{% endif %}
   <div class="dropdown">
@@ -43,8 +42,9 @@
     {% if hosts %}
     <form class="host-filters" id="host-filters">
       <select class="form-select form-select-sm w-auto" name="hours" aria-label="History">
+        {% if user.is_superuser %}<option value="live" {% if live %}selected{% endif %}>{% trans "Live" %} · 5 s</option>{% endif %}
         <option value="1" {% if hours == 1 %}selected{% endif %}>{% trans "1 hour" %}</option>
-        <option value="24" {% if hours == 24 %}selected{% endif %}>{% trans "24 hours" %}</option>
+        <option value="24" {% if not live and hours == 24 %}selected{% endif %}>{% trans "24 hours" %}</option>
         <option value="168" {% if hours == 168 %}selected{% endif %}>{% trans "7 days" %}</option>
       </select>
       <button class="btn btn-sm btn-primary">{% trans "Apply" %}</button>
@@ -53,7 +53,7 @@
   </div>
   <div class="card-body">
     <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
-      {% if hosts %}<a class="btn btn-sm btn-outline-secondary" href="?hours={{ hours }}">{% trans "All hosts" %}</a>{% endif %}
+      {% if hosts %}<a class="btn btn-sm btn-outline-secondary" href="?hours={% if live %}live{% else %}{{ hours }}{% endif %}">{% trans "All hosts" %}</a>{% endif %}
       {% for h in hosts %}
       <label class="host-choice" style="--hue:{{ h.hue }}">
         <input type="checkbox" name="host" form="host-filters" value="{{ h.pk }}" {% if h.chosen %}checked{% endif %}>
@@ -63,21 +63,13 @@
       {% empty %}{% trans "Add a compute host to begin collecting resource history." %}{% endfor %}
     </div>
     {% if chosen %}
-    <div class="host-charts">
+    <div class="host-charts" data-hours="{{ hours }}" data-start="{{ chart_start|stringformat:'.0f' }}" {% if live %}data-live{% endif %}>
       {% for metric,series in charts %}
-      <section class="border rounded-3 p-3">
+      <section class="border rounded-3 p-3" data-metric="{{ metric }}">
         <h3 class="h6">{% if metric == "memory" %}{% trans "Memory" %}{% elif metric == "storage" %}{% trans "Storage" %}{% else %}{{ metric|upper }}{% endif %}</h3>
-        <svg class="metric-history" role="img" aria-label="{{ metric }} history over {{ hours }} hours" width="100%" height="100" viewBox="0 0 600 100" preserveAspectRatio="none">
-          <path d="M0 25H600 M0 50H600 M0 75H600" stroke="var(--bs-border-color)" fill="none"/>
-          {% for h,segments,value in series %}
-          <g class="host-line" style="--hue:{{ h.hue }}"><title>{{ h.name }}</title>
-            {% for points in segments %}<polyline points="{{ points }}" stroke="currentColor" stroke-width="3" stroke-linecap="round" fill="none" vector-effect="non-scaling-stroke"/>{% endfor %}
-          </g>
-          {% endfor %}
-        </svg>
-        <div class="small text-body-secondary d-flex justify-content-between mb-2"><span>−{{ hours }}h</span><span>{% trans "Now" %}</span></div>
+        <div style="height:12rem"><canvas role="img" aria-label="{{ metric }}"></canvas></div>
         {% for h,segments,value in series %}
-        <div class="host-key small" style="--hue:{{ h.hue }}"><a href="?host={{ h.pk }}&amp;hours={{ hours }}">{{ h.name }}</a>
+        <div data-segments="{{ segments|join:';' }}" data-id="{{ h.pk }}" {% if live %}data-url="{% url 'compute_graph' h.pk %}"{% endif %} class="host-key small" style="--hue:{{ h.hue }}"><a href="?host={{ h.pk }}&amp;hours={% if live %}live{% else %}{{ hours }}{% endif %}">{{ h.name }}</a>
           <strong>{% if value != None %}{{ value }}{% if metric == "temperature" %}°C{% else %}%{% endif %}{% else %}—{% endif %}</strong>
         </div>
         {% endfor %}
@@ -122,12 +114,25 @@
 {% if perms.accounts.view_events %}
 <section class="card mt-3" data-widget="{% trans "System events" %}">
   <h2 class="card-header h6">{% trans "System events" %}</h2>
-  <div class="list-group list-group-flush">
-    {% for at,subject,detail,warning in events %}
-    <div class="list-group-item d-flex gap-3 flex-wrap"><time class="small text-body-secondary">{{ at|date:"M j H:i" }}</time><strong class="text-break">{{ subject }}</strong><span class="text-break {% if warning %}text-danger-emphasis{% endif %}">{{ detail|truncatechars:240 }}</span></div>
-    {% empty %}<p class="m-3">{% trans "No events yet." %}</p>{% endfor %}
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0" aria-label="{% trans "System events" %}">
+      <thead><tr>
+        <th scope="col" class="ps-3">{% trans "Time" %}</th>
+        <th scope="col" style="width: 28%">{% trans "Target" %}</th>
+        <th scope="col">{% trans "Message" %}</th>
+      </tr></thead>
+      <tbody>
+      {% for at,subject,detail,warning in events %}
+        <tr>
+          <td class="ps-3 small text-body-secondary text-nowrap"><time datetime="{{ at|date:'c' }}">{{ at|date:"M j H:i" }}</time></td>
+          <td class="fw-semibold text-break">{{ subject }}</td>
+          <td class="pe-3 text-break {% if warning %}text-danger-emphasis{% endif %}">{{ detail|truncatechars:240 }}</td>
+        </tr>
+      {% empty %}<tr><td colspan="3" class="p-3">{% trans "No events yet." %}</td></tr>{% endfor %}
+      </tbody>
+    </table>
   </div>
 </section>
 {% endif %}
 {% endblock %}
-{% block script %}<script src="{% static 'js/poll.js' %}"></script><script src="{% static 'js/dashboard.js' %}"></script>{% endblock %}
+{% block script %}<script src="{% static 'js/chart.umd.min.js' %}"></script><script src="{% static 'js/host_charts.js' %}"></script><script src="{% static 'js/poll.js' %}"></script><script src="{% static 'js/dashboard.js' %}"></script>{% endblock %}

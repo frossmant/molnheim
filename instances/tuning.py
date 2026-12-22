@@ -1,5 +1,6 @@
 """Read the persistent definition only. Configuration edits stay in the VM editor."""
 from hashlib import sha256
+import time
 
 from django.db import transaction
 from django.http import HttpResponse
@@ -11,12 +12,21 @@ from libvirt import libvirtError
 from lxml import etree
 
 from admin.decorators import superuser_only
+from computes.cluster import groups as cluster_groups
 from logs.audit import audit_vm
 from .models import Instance
 
 
 def findings(xml):
     root = etree.fromstring(xml, parser=etree.XMLParser(resolve_entities=False, no_network=True))
+    description = (root.findtext("description") or "").lower()
+    if "windows" in description or root.xpath("//*[local-name()='os' and contains(@id, 'microsoft.com/win')]"):
+        if root.find("./features/hyperv") is None:
+            yield "Windows", "Hyper-V", "xmledit", _("Review Hyper-V enlightenments for Windows and check migration compatibility.")
+        if root.find("./devices/video/model[@type='cirrus']") is not None:
+            yield "Video", "Cirrus", "xmledit", _("Review the legacy display adapter and check guest drivers before switching.")
+        if root.findtext("on_crash") == "destroy":
+            yield "on_crash", "destroy", "options", _("Review whether the VM should restart after a crash.")
     for disk in root.findall("./devices/disk[@device='disk']/target"):
         bus = disk.get("bus")
         if bus in ("ide", "sata"):
@@ -34,10 +44,41 @@ def findings(xml):
         yield "guest-agent", "—", "options", _("Enable the guest agent for better guest visibility.")
 
 
+def migration_volumes(destination, definitions):
+    """Check named disks against a selected destination, never against a guessed host."""
+    volumes = {}
+    for xml in definitions:
+        root = etree.fromstring(xml, parser=etree.XMLParser(resolve_entities=False, no_network=True))
+        for disk in root.xpath("./devices/disk[@type='volume'][@device='disk'][source/@pool and source/@volume]"):
+            source = disk.find("source")
+            target = disk.find("target")
+            key = (target.get("dev") if target is not None else "?", source.get("pool") + "/" + source.get("volume"))
+            volumes[key] = etree.tostring(disk)
+    if not volumes:
+        return []
+    return [(target, label) for target, label in destination.missing_disks(volumes.values())
+            if isinstance(label, str) and (target, label) in volumes]
+
+
+def pressure(samples):
+    if len(samples) != 4 or not 0 <= time.time() - samples[-1][0] <= 900:
+        return
+    loads = []
+    for (start, before, cores, _free), (end, after, count, _remaining) in zip(samples, samples[1:]):
+        if not 240 <= end - start <= 720 or cores != count or after < before:
+            return
+        loads.append((after - before) / (end - start) / count / 1e7)
+    if min(loads) >= 90:
+        yield "CPU", "≥90%", "graphics", _("Sustained CPU load. Review the workload and vCPU allocation.")
+    if all(row[3] is not None and row[3] < 10 for row in samples):
+        yield "RAM", "<10%", "graphics", _("Low usable guest memory. Review memory allocation.")
+
+
 @superuser_only
 @require_GET
 def tuning(request):
-    return render(request, "tuning.html", {"guests": Instance.objects.filter(is_template=False).order_by("name")})
+    return render(request, "tuning.html", {"clusters": cluster_groups(),
+                                             "guests": Instance.objects.filter(is_template=False).select_related("compute").order_by("name")})
 
 
 @superuser_only
@@ -46,7 +87,7 @@ def tuning(request):
 def review(request, pk):
     vm = get_object_or_404(Instance, pk=pk, is_template=False)
     try:
-        checks = list(findings(vm.inst_xml))
+        checks = list(findings(vm.inst_xml)) + list(pressure(vm.tuning_samples))
     except (libvirtError, etree.XMLSyntaxError):
         return HttpResponse(status=503)
     suggestions = []

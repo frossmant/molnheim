@@ -6,6 +6,7 @@ from datetime import timedelta
 from pathlib import Path
 from unittest.mock import PropertyMock, patch
 
+from lxml import html
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
@@ -27,6 +28,16 @@ class DashboardTests(TestCase):
         self.vm = Instance.objects.create(compute=self.host, name="private-vm", uuid="00000000-0000-4000-8000-000000000001")
         self.url = reverse("instances:manage", args=[self.vm.pk])
 
+    def test_event_columns(self):
+        MonitorEvent.objects.create(subject="host-a / guest-a", detail="Storage unavailable", warning=True)
+        page = html.fromstring(self.client.get("/").content)
+        table, = page.xpath("//section[@data-widget='System events']//table")
+        self.assertEqual(table.xpath("thead/tr/th/text()"), ["Time", "Target", "Message"])
+        cells = table.xpath("tbody/tr[1]/td")
+        self.assertTrue(cells[0].xpath("time/@datetime"))
+        self.assertEqual([cell.text_content() for cell in cells[1:]], ["host-a / guest-a", "Storage unavailable"])
+        self.assertIn("text-danger-emphasis", cells[2].get("class"))
+
     def test_graph_host_selection(self):
         other = Compute.objects.create(name="second", hostname="192.0.2.2", type=4)
         for ids, expected in [([], 2), ([other.pk], 1), ([self.host.pk, other.pk], 2)]:
@@ -47,7 +58,8 @@ class DashboardTests(TestCase):
         page = self.client.get("/")
         self.assertContains(page, "CPU at 76%")
         self.assertContains(page, "Host unreachable")
-        self.assertContains(page, "<polyline")
+        self.assertContains(page, "data-segments=")
+        self.assertContains(page, "data-live")
         response = self.client.get("/diagnostics.zip")
         self.assertIn("no-store", response["Cache-Control"])
         with zipfile.ZipFile(io.BytesIO(response.content)) as bundle:

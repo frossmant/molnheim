@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% load i18n django_bootstrap5 %}
+{% block title %}Molnheim · {% trans "Backups" %}{% endblock %}
+{% block page_heading %}<a href="{% url 'vmbackups:index' %}">{% trans "Backups" %}</a> / Molnheim{% endblock %}
+{% block page_heading_extra %}<a class="btn btn-outline-secondary" href="{% url 'vmbackups:panel' %}">{% trans "Refresh" %}</a>{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-lg-7">
+    <section class="card card-body">
+      <h2 class="h5">{% trans "Latest backup" %} · {{ latest|date:"Y-m-d H:i T"|default:"—" }}</h2>
+      <p>{% trans "Includes the panel database, settings and private keys. Back up VM disks separately." %}</p>
+      <p><code>/srv/molnheim/backups/</code> · {% trans "Backups to keep" %} {{ keep }}</p>
+      {% if schedule.requested %}
+        <p role="status">{% trans "Backup queued for the next minute." %}</p>
+      {% else %}
+        {% if schedule.started %}
+          <p role="status">{{ schedule.started|date:"Y-m-d H:i T" }} ·
+            {% if schedule.status == "failed" %}<strong class="text-danger">{% trans "Failed" %}</strong>
+            {% elif schedule.status == "running" %}{% trans "Running" %}
+            {% else %}{% trans "Done" %}{% endif %}
+          </p>
+        {% endif %}
+        {% if schedule.status != "running" %}
+          <form method="post">{% csrf_token %}<button class="btn btn-primary" name="run" value="1">{% trans "Back up now" %}</button></form>
+        {% endif %}
+      {% endif %}
+    </section>
+  </div>
+  <div class="col-lg-5">
+    <section class="card card-body">
+      <h2 class="h5">{% trans "Schedule" %} · {{ zone }}</h2>
+      {% if available %}
+        <form method="post">{% csrf_token %}{% bootstrap_form form %}
+          <button class="btn btn-primary">{% trans "Save" %}</button>
+        </form>
+      {% else %}
+        <p>{% trans "Disabled" %} · <code>MOLNHEIM_BACKUPS_ENABLED=false</code></p>
+      {% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}

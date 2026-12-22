@@ -25,8 +25,8 @@ class MigrateFormTests(TestCase):
         self.addCleanup(self.conn.close)
         self.domain = self.conn.defineXML(DOMAIN)
         self.addCleanup(self.remove_domain)
-        self.compute = Compute.objects.create(name="mf", hostname="localhost", login="", password="", type=4)
-        self.other = Compute.objects.create(name="mf-other", hostname="198.51.100.30", login="", password="", type=4)
+        self.compute = Compute.objects.create(cluster="lab", name="mf", hostname="localhost", login="", password="", type=4)
+        self.other = Compute.objects.create(cluster="lab", name="mf-other", hostname="198.51.100.30", login="", password="", type=4)
         self.vm = Instance.objects.create(compute=self.compute, name=self.domain.name(), uuid=self.domain.UUIDString())
         for target, value in (("get_machine_types", ["pc"]), ("get_nwfilters", [])):
             patcher = patch(f"vrtManager.connection.wvmConnect.{target}", return_value=value)

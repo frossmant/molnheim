@@ -66,7 +66,7 @@ class ComputesTestCase(TestCase):
         response = self.client.post(
             reverse("add_socket_host"),
             {
-                "name": "l1",
+                "name": "l1", "datacenter": "Default",
                 "details": "Created",
                 "hostname": "localhost",
                 "type": 4,

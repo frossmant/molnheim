@@ -318,6 +318,17 @@
     var migrateLoading = null;
     function loadMigratePlan() {
         if (!migrateCompute.value) return;
+        var live = document.getElementById("vm_live_migrate");
+        if (live) {
+            var outside = !migrateCompute.selectedOptions[0].hasAttribute("data-peer");
+            var help = document.getElementById("cluster-help");
+            help.hidden = !outside;
+            // Keep the requested transfer mode. Pausing a VM requires an explicit choice.
+            live.onchange = function () {
+                live.setCustomValidity(outside && live.checked ? help.textContent : "");
+            };
+            live.onchange();
+        }
         if (migrateLoading) migrateLoading.abort();
         var loading = migrateLoading = new AbortController();
         var submit = migratePlan.closest("form").querySelector('button[name="migrate"]');

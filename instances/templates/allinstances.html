@@ -92,7 +92,4 @@
 {% block script %}
     {% include 'instances/vm_list_scripts.html' %}
     <script src="{% static 'js/find_address.js' %}"></script>
-    {% if request.user.is_superuser %}
-        <script src="{% static 'js/new_vm_dialog.js' %}"></script>
-    {% endif %}
 {% endblock script %}

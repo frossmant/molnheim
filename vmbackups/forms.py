@@ -7,7 +7,7 @@ from instances.models import Instance
 
 from vrtManager.backup import TARGET_TYPES
 
-from .models import BackupPolicy, BackupTarget
+from .models import BackupPolicy
 
 
 def offer_pools(field, types=()):
@@ -35,17 +35,6 @@ class TargetPoolForm(forms.Form):
         })
         if target is not None:
             self.fields["compute"].queryset = Compute.objects.exclude(backuptargetpool__target=target)
-
-
-class TargetForm(TargetPoolForm):
-    name = forms.CharField(label=_("Name"), max_length=64)
-    field_order = ["name", "compute", "pool"]
-
-    def clean_name(self):
-        name = self.cleaned_data["name"]
-        if BackupTarget.objects.filter(name=name).exists():
-            raise forms.ValidationError(_("A backup target with this name exists"))
-        return name
 
 
 class RestoreForm(forms.Form):

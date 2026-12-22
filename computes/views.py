@@ -9,7 +9,10 @@ from contextlib import suppress
 from copy import copy
 
 from admin.decorators import superuser_only
+from computes.cluster import groups as cluster_groups
 from django.conf import settings
+from django import forms
+from computes.models import Datacenter
 from django.contrib import messages
 from django.core import signing
 from django.db import IntegrityError, transaction
@@ -259,7 +262,7 @@ def computes(request):
             totals["assigned"] += given["assigned"]["all"]
             totals["memory"] += given["memory"]
     return render(request, "computes/list.html",
-                  {"computes": computes, "totals": totals, "job_resource": claims.bulk_migrate_key(),
+                  {"computes": computes, "clusters": cluster_groups(computes), "totals": totals, "job_resource": claims.bulk_migrate_key(),
                    "tags": Tag.counts(computes), "attention": attention(computes)})
 
 
@@ -611,12 +614,19 @@ def saved(request, form):
 @superuser_only
 def compute_create(request, FormClass):
     form = FormClass(request.POST or None)
-    if FormClass == SshComputeForm and "test_ssh" in request.POST:
+    testing = FormClass == SshComputeForm and "test_ssh" in request.POST
+    form.fields["datacenter"] = forms.ChoiceField(
+        label=_("Datacenter"), required=not testing, choices=[("", _("Choose…"))] + [(n, n) for n in Datacenter.names()])
+    form.fields["customer"] = forms.CharField(max_length=80, required=False, label=_("Customer"))
+    form.fields["cluster"] = forms.CharField(max_length=80, required=False, label=_("Cluster"))
+    if testing:
         return test_connection(request, form)
     if request.method == "POST":
         with utils.hosts_lock():
             if form.is_valid():
                 compute = form.instance
+                for key in ("datacenter", "customer", "cluster"):
+                    setattr(compute, key, form.cleaned_data[key])
                 with audit(request, compute, f"Compute {compute.name} ({compute.hostname})", "add"):
                     form.save()
                 return saved(request, form)
@@ -695,6 +705,19 @@ def compute_graph(request, compute_id):
     """
     comp_mgr = ComputeManager(compute_id)
     data = comp_mgr.compute_graph(request.GET.get("cpu_sample"))
+    if request.user.is_superuser and request.GET.get("topology"):
+        values = json.loads(data)
+        with suppress(libvirtError):
+            values["topology"] = comp_mgr.compute.proxy.get_cpu_topology()
+        return JsonResponse(values)
+    if request.user.is_superuser and request.GET.get("storage"):
+        from instances.monitoring import storage
+        values = json.loads(data)
+        try:
+            values["storage"] = storage(comp_mgr.compute.proxy)
+        except libvirtError:
+            values["storage"] = None
+        return JsonResponse(values)
 
     return HttpResponse(data, content_type="application/json")
 

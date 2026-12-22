@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "API documentation" %}{% endblock %}
+{% block page_heading %}{% trans "API documentation" %}{% endblock %}
+{% block page_heading_extra %}
+<a class="btn btn-primary" href="{% url 'schema-redoc' %}">ReDoc</a>
+<a class="btn btn-outline-primary" href="{% url 'schema-swagger-ui' %}">Swagger UI</a>
+<a class="btn btn-outline-secondary" href="{% url 'schema' %}" download>OpenAPI ↓</a>
+{% endblock %}
+{% block content %}
+<div class="card card-body mb-3">
+  <h2 class="h5">REST API · v1</h2>
+  <code class="text-break">https://{{ request.get_host }}/api/v1/</code>
+  <div class="table-responsive"><table class="table mt-3 mb-0">
+    <tbody>
+      <tr><th scope="row">{% trans "Profile" %}</th><td><code>GET auth/me/</code></td></tr>
+      <tr><th scope="row">{% trans "Dashboard" %}</th><td><code>GET dashboard/</code></td></tr>
+      <tr><th scope="row">{% trans "Instances" %}</th><td><code>GET instances/</code></td></tr>
+    </tbody>
+  </table></div>
+</div>
+<section class="card card-body">
+  <h2 class="h5"><a href="{% url 'accounts:profile' %}#apitokens">{% trans "API tokens" %} ↗</a></h2>
+  <pre class="mb-0"><code>curl -H "Authorization: Token $MOLNHEIM_TOKEN" \
+  "https://{{ request.get_host }}/api/v1/auth/me/"</code></pre>
+</section>
+{% endblock %}

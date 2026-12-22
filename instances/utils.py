@@ -333,6 +333,8 @@ def migrate_instance(
     of any compute may use them (used_anywhere), and are named in the log
     otherwise. Returns the mode."""
     source, target = instance.compute, migration_target(new_compute)
+    if live:
+        source.require_live_peer(new_compute)
 
     def log(action, error=None):
         message = f"VM {instance.name}: {action}" + (f": {reason(error, user)}" if error is not None else "")

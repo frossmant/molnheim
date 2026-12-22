@@ -27,7 +27,7 @@
                         {% if show_hosts and not one_host %}
                             <td>
                                 {# the host pages are a superuser's #}
-                                {% if request.user.is_superuser %}<a href="{% url 'overview' instance.compute.id %}">{{ instance.compute.name }}</a>{% else %}{{ instance.compute.name }}{% endif %}
+                                {% if request.user.is_superuser %}<a href="{% url 'overview' instance.compute.id %}">{{ instance.compute.name }}</a> {% if request.user.is_superuser %}<small class="text-body-secondary text-break">{{ instance.compute.placement }}</small>{% endif %}{% else %}{{ instance.compute.name }}{% endif %}
                             </td>
                         {% endif %}
                         <td>

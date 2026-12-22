@@ -43,7 +43,7 @@ class MigrationAddressTests(TestCase):
 
     def test_the_compute_form_saves_it(self):
         self.client.force_login(get_user_model().objects.create_superuser("ma-admin", "ma@example.com", "pw"))
-        compute = Compute.objects.create(name="ma", hostname="10.0.0.9", login="root", password="", type=2)
+        compute = Compute.objects.create(cluster="lab", name="ma", hostname="10.0.0.9", login="root", password="", type=2)
         data = {"name": "ma", "hostname": "10.0.0.9", "login": "root", "type": 2, "details": "", "migration_address": "198.51.100.9"}
         self.client.post(reverse("compute_update", args=[compute.id]), data)
         compute.refresh_from_db()
@@ -60,8 +60,8 @@ class MigrationAddressTests(TestCase):
         self.assertContains(self.client.get(reverse("compute_update", args=[compute.id])), "migrations over TLS")
 
     def test_a_migration_uses_the_destination_address(self):
-        source = Compute.objects.create(name="ma-src", hostname="10.0.0.8", login="root", password="", type=2)
-        dest = Compute.objects.create(name="ma-dst", hostname="kvm9", login="root", password="", type=2,
+        source = Compute.objects.create(cluster="lab", name="ma-src", hostname="10.0.0.8", login="root", password="", type=2)
+        dest = Compute.objects.create(cluster="lab", name="ma-dst", hostname="kvm9", login="root", password="", type=2,
                                       migration_address="198.51.100.9")
         vm = Instance.objects.create(compute=source, name="vm", uuid="u-ma")
         user = get_user_model().objects.create_superuser("ma-mig", "mm@example.com", "pw")

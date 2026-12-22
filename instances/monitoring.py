@@ -15,7 +15,7 @@ from computes import diagnostics, hardware
 from computes.models import Compute
 from operations.alerts import alert
 from operations.utils import say
-from .models import HostSample, MonitorEvent
+from .models import HostSample, Instance, MonitorEvent
 
 METRICS = ("cpu", "memory", "storage")
 _pending = {}
@@ -111,6 +111,26 @@ def certificates(now):
     return warnings
 
 
+def sample_guests(host):
+    import libvirt
+
+    flags = libvirt.VIR_DOMAIN_STATS_CPU_TOTAL | libvirt.VIR_DOMAIN_STATS_VCPU | libvirt.VIR_DOMAIN_STATS_BALLOON
+    records = host.connection.getAllDomainStats(flags, libvirt.VIR_CONNECT_GET_ALL_DOMAINS_STATS_NOWAIT)
+    counters = {dom.UUIDString(): values for dom, values in records}
+    now = int(time.time())
+    for vm in Instance.objects.filter(compute=host, is_template=False).only("uuid", "tuning_samples"):
+        values = counters.get(vm.uuid, {})
+        cpu, cores = values.get("cpu.time"), values.get("vcpu.current")
+        if not cores or not cpu:
+            continue
+        usable, total = values.get("balloon.usable"), values.get("balloon.available")
+        free = None
+        if total and usable is not None and 0 <= usable <= total and 0 <= now - values.get("balloon.last-update", 0) < 600:
+            free = round(100 * usable / total, 1)
+        history = vm.tuning_samples[-3:] + [[now, cpu, cores, free]]
+        Instance.objects.filter(pk=vm.pk, compute=host, uuid=vm.uuid).update(tuning_samples=history)
+
+
 def sample():
     now = timezone.now()
     HostSample.objects.filter(at__lt=now - timedelta(days=7)).delete()
@@ -127,6 +147,8 @@ def sample():
             answers[host.pk] = read(host)
             if answers[host.pk] is not None and hardware.enabled(host):
                 probes[host.pk] = hardware.collect(host)
+            if answers[host.pk] is not None:
+                sample_guests(host)
         except Exception as error:
             logger.warning("Host %s monitoring failed (%s)", host.pk, type(error).__name__)
         finally:

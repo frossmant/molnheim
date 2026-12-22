@@ -4,7 +4,7 @@
 {% load bootstrap_icons %}
 {% if request.user.is_superuser %}
     {% if state != 0 %}
-        {% if pool == "iso" %}
+        {% if pool == compute.iso_pool %}
             <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#IsoUpload">
                 <span aria-hidden="true">{% bs_icon 'upload' %}</span> {% trans "Upload ISO" %}
             </button>

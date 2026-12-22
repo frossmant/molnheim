@@ -1,6 +1,6 @@
 from copy import copy
 
-from computes.models import Compute
+from computes.models import Compute, Datacenter
 from computes.validators import validate_gstfsd_key
 from drf_spectacular.utils import OpenApiParameter
 from rest_framework import serializers
@@ -19,6 +19,18 @@ def with_tag(queryset, request):
 
 
 class ComputeSerializer(serializers.ModelSerializer):
+    datacenter = serializers.CharField(max_length=80)
+    customer = serializers.CharField(required=False, allow_blank=True, max_length=80)
+    cluster = serializers.CharField(required=False, allow_blank=True, max_length=80)
+
+    def validate_datacenter(self, value):
+        return serializers.ChoiceField(choices=Datacenter.names()).run_validation(value)
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        data["datacenter"] = instance.site_name
+        return data
+
     tags = serializers.SlugRelatedField(**TAGS)
     password = serializers.CharField(
         style={"input_type": "password"},
@@ -62,4 +74,4 @@ class ComputeSerializer(serializers.ModelSerializer):
     class Meta:
         model = Compute
         fields = ["id", "name", "hostname", "login", "password", "type", "details", "migration_address", "migration_tls",
-                  "gstfsd_key", "tags"]
+                  "gstfsd_key", "tags", "datacenter", "customer", "cluster"]

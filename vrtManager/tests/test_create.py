@@ -196,12 +196,15 @@ class NewVmTextTests(SimpleTestCase):
                 patch.object(wvmCreate, "get_dom_capabilities", return_value=PORTS_DOM_CAPS):
             conn.create_instance(name="vm-1", memory=512, vcpu=1, vcpu_mode="host-model",
                                  uuid="00000000-0000-4000-8000-0000000000c2", arch="x86_64", machine="pc",
-                                 firmware="BIOS", volumes=[volume], networks=odd, nwfilter=odd, virtio=True,
+                                 firmware="BIOS", volumes=[volume], networks=odd + ",isolated", nwfilter=[odd, ""],
+                                 net_model=["virtio", "e1000e"], virtio=True,
                                  listener_addr="0.0.0.0", add_cdrom="None", add_input="None")
         devices = etree.fromstring(conn.wvm.defineXML.call_args.args[0]).find("devices")
         self.assertEqual(devices.find("disk/source").get("file"), f"/srv/{odd}/vm.qcow2")
         self.assertEqual(devices.find("interface/source").get("network"), odd)
         self.assertEqual(devices.find("interface/filterref").get("filter"), odd)
+        self.assertEqual(devices.xpath("interface/model/@type"), ["virtio", "e1000e"])
+        self.assertEqual(len(devices.findall("interface/filterref")), 1)
 
 
 def defined_crash_devices(machine, panic_model):

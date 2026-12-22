@@ -18,7 +18,7 @@ JOB_CANCELLED = gettext_noop("The job was cancelled")
 class BackupTarget(models.Model):
     """Storage the backups go to: a pool on each compute that sees it."""
 
-    name = models.CharField(max_length=64, unique=True)
+    name = models.CharField(max_length=128, unique=True)
     created_at = models.DateTimeField(auto_now_add=True)
     checked_at = models.DateTimeField(null=True)  # its last target check that ended
     owners = models.BooleanField(default=False)  # VM owners with the backup permission may use it

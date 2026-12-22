@@ -15,7 +15,7 @@ class ComputeFormTests(TestCase):
         no_host_answers(self)
 
     def add(self, **data):
-        return self.client.post(reverse("add_tcp_host"), {"name": "kvm1", "hostname": "192.0.2.1", "login": "molnheim",
+        return self.client.post(reverse("add_tcp_host"), {"datacenter": "Default", "name": "kvm1", "hostname": "192.0.2.1", "login": "molnheim",
                                                           "password": "pw", "details": "", **data}, follow=True)
 
     def test_a_posted_kind_is_not_taken(self):

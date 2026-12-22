@@ -32,7 +32,7 @@ class HostIdentityTests(TestCase):
         self.addCleanup(patcher.stop)
 
     def add(self, name, hostname):
-        return self.client.post(reverse("add_tcp_host"), {"name": name, "hostname": hostname, "login": "molnheim",
+        return self.client.post(reverse("add_tcp_host"), {"datacenter": "Default", "name": name, "hostname": hostname, "login": "molnheim",
                                                           "password": "pw", "details": "", "type": 1})
 
     def edit(self, compute, hostname):
@@ -99,7 +99,7 @@ class HostIdentityTests(TestCase):
 
     def test_the_api_checks_the_host_too(self):
         self.add("kvm1", "192.0.2.1")
-        data = {"name": "kvm1-api", "hostname": "kvm1.example.org", "login": "molnheim", "password": "pw", "type": 1}
+        data = {"datacenter": "Default", "name": "kvm1-api", "hostname": "kvm1.example.org", "login": "molnheim", "password": "pw", "type": 1}
         response = self.client.post("/api/v1/computes/", data, content_type="application/json")
         self.assertEqual(response.status_code, 400)
         self.assertIn("This host is already added as kvm1", str(response.json()))

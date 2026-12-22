@@ -82,6 +82,11 @@
             </li>
         {% endif %}
     </ul>
+    {% if instance.protected %}
+    <p class="small p-2">{% trans "This VM is protected: an administrator turns its protection off on the Settings tab first." %}</p>
+    {% elif can_delete %}
+    <a class="d-block text-danger small p-3" href="{% url 'instances:destroy' instance.id %}">{% trans "Review destruction" %}</a>
+    {% endif %}
     </div>
     {% if instance.status != 5 %}
         <p class="small text-body-secondary px-3 pt-3 mb-0" id="next-start-note">{% trans "While the VM runs, most settings here apply at its next start." %}</p>

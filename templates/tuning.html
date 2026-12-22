@@ -3,19 +3,21 @@
 {% block title %}{% trans "Performance tuning" %}{% endblock %}
 {% block page_heading %}{% trans "Performance tuning" %}{% endblock %}
 {% block content %}
+{% include "tuning_tabs.html" %}
+{% include "cluster_checks.html" %}
 <p class="text-body-secondary">{% trans "Review settings for the next start. Acknowledging a finding silences it for this VM for all administrators." %}</p>
+<label class="mb-3"><input type="checkbox" class="form-check-input" id="show-muted"> {% trans "Acknowledged" %}</label>
+<output id="scan-status" class="ms-2 small" aria-live="polite">…</output>
 <div id="tuning-list" data-error="{% trans 'Unavailable' %}">
 {% for vm in guests %}
-<section class="card mb-3">
+<section hidden class="card mb-3">
 <h2 class="card-header h6 mb-0 d-flex flex-wrap gap-2"><a href="{% url 'instances:instance' vm.pk %}">{{ vm.name }}</a>
 <span class="text-body-secondary">{{ vm.compute.name }}</span>
 <a class="ms-auto" href="{% url 'instances:instance' vm.pk %}#graphics">{% trans "Stats" %} ↗</a></h2>
-<div class="px-3 pt-2 small" data-reading="{% url 'instances:stats' vm.pk %}">
-<button type="button" class="btn btn-sm btn-outline-secondary">{% trans "Refresh" %}</button>
-{% trans "CPU" %} ({% trans "of the host" %}) · RAM (RSS) <output>—</output></div>
 <div class="card-body" data-review="{% url 'tuning_review' vm.pk %}">…</div>
 </section>
-{% empty %}—{% endfor %}
+{% endfor %}
+<p id="tuning-empty" hidden>{% trans "No open recommendations" %}</p>
 </div>
 {% endblock %}
 {% block script %}<script src="{% static 'js/tuning.js' %}"></script>{% endblock %}

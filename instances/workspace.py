@@ -9,7 +9,8 @@ from django.views.decorators.http import require_GET, require_http_methods
 
 from accounts.models import VMRole
 from admin.decorators import superuser_only
-from computes.models import Compute
+from computes.cluster import groups as cluster_groups
+from computes.models import Compute, Datacenter
 from operations.jobs import label_of
 from operations.models import Operation, last_seen, worker_gone
 from operations.utils import shown_label
@@ -64,10 +65,11 @@ def activity(request):
     if active.exclude(worker=Operation.REQUEST).exists() and worker_gone(last_seen()):
         alarms.append((_("Jobs"), _("Worker unavailable")))
     rows = list(active.order_by("created_at")) + list(errors.order_by("-created_at")[:8])
-    for op in rows:
+    finished = list(ops.filter(state__in=Operation.TERMINAL, finished_at__isnull=False).order_by("-finished_at")[:20])
+    for op in rows + finished:
         op.display = shown_label(op, user)
         op.action = label_of(op.kind)
-    return render(request, "activity.html", {"rows": rows, "running": active.count(),
+    return render(request, "activity.html", {"rows": rows, "finished": finished, "running": active.count(),
                   "alarms": alarms, "count": len(alarms) + errors.count()})
 
 
@@ -81,15 +83,28 @@ def inventory(request):
         if not user.has_perm("instances.view_instances"):
             vms = vms.filter(userinstance__user=user)
         return render(request, "inventory.html", {"owned": vms})
-    sites = defaultdict(list)
+    def branch(name, icon):
+        return {"name": name, "icon": icon, "children": {}, "hosts": []}
+
+    hosts = list(Compute.objects.order_by("name").prefetch_related("tags"))
+    sites = {name: branch(name, "bi-buildings") for name in Datacenter.names(hosts)}
     by_host = defaultdict(list)
     for vm in vms:
         by_host[vm.compute_id].append(vm)
-    for host in Compute.objects.order_by("name").prefetch_related("tags"):
+    for host in hosts:
         host.guests = by_host[host.pk]
-        site = next((t.name[3:] for t in host.tags.all() if t.name.startswith("dc-") and t.name[3:]), _("Default"))
-        sites[site].append(host)
-    return render(request, "inventory.html", {"sites": sorted(sites.items())})
+        node = sites[host.site_name]
+        for icon, name in (("bi-people", host.customer), ("bi-diagram-3", host.cluster)):
+            if name:
+                node = node["children"].setdefault((icon, name), branch(name, icon))
+        node["hosts"].append(host)
+
+    def ordered(nodes):
+        for node in nodes.values():
+            node["children"] = ordered(node["children"])
+        return sorted(nodes.values(), key=lambda node: node["name"])
+
+    return render(request, "inventory.html", {"sites": ordered(sites)})
 
 
 @superuser_only
@@ -104,3 +119,37 @@ def resources(request, pk):
     except Exception:
         return render(request, "resources.html", {"offline": True})
     return render(request, "resources.html", {"host": host, "networks": networks, "pools": pools})
+
+
+class PlacementForm(forms.Form):
+    hosts = forms.ModelMultipleChoiceField(queryset=Compute.objects.all(), label=_("Hosts"),
+                                           widget=forms.CheckboxSelectMultiple)
+    datacenter = forms.CharField(max_length=80, label=_("Datacenter"))
+    customer = forms.CharField(max_length=80, required=False, label=_("Customer"))
+    cluster = forms.CharField(max_length=80, required=False, label=_("Cluster"))
+
+
+@superuser_only
+@require_http_methods(["GET", "POST"])
+def placement(request):
+    hosts = list(Compute.objects.prefetch_related("tags").order_by("name"))
+    initial = {"datacenter": "Default"}
+    for host in hosts:
+        if str(host.pk) == request.GET.get("edit"):
+            initial = dict(hosts=[host.pk], datacenter=host.site_name, customer=host.customer, cluster=host.cluster)
+    form = PlacementForm(request.POST if request.method == "POST" else None, initial=initial)
+    if "new_site" in request.POST:
+        form.fields["hosts"].required = False
+    if form.is_valid():
+        values = form.cleaned_data.copy()
+        Datacenter.objects.get_or_create(name=values["datacenter"])
+        if "new_site" in request.POST:
+            return redirect("placement")
+        values.pop("hosts").update(**values)
+        return redirect("placement")
+    fields = []
+    for key in ("datacenter", "customer", "cluster"):
+        form.fields[key].widget.attrs.update({"list": key, "class": "form-control"})
+        names = Datacenter.names(hosts) if key == "datacenter" else sorted({getattr(h, key) for h in hosts} - {""})
+        fields.append((form[key], names))
+    return render(request, "placement.html", {"hosts": hosts, "form": form, "fields": fields, "clusters": cluster_groups(hosts)})

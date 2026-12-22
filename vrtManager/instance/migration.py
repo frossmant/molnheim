@@ -443,7 +443,7 @@ class MigrationMixin:
         return sorted(uuid or usage for uuid, usage_type, usage in refs
                       if (uuid.lower() not in uuids if uuid else (usage_type, usage) not in usages))
 
-    def missing_disks(self, definitions, copied=()):
+    def missing_disks(self, definitions, copied=(), *, refresh=True, local=False):
         """(target, source) of the disks in the VM definitions (XML) that are
         not volumes of this host's active storage pools: the VM's own files,
         their backing files (as the definition or this host's volume lists
@@ -481,8 +481,8 @@ class MigrationMixin:
                     continue
                 checked.add(key)
                 volume = self.find_volume(*key)
-                if volume is None or ElementTree.fromstring(
-                        volume.storagePoolLookupByVolume().XMLDesc(0)).get("type") in ("logical", "disk"):
+                if volume is None or (not local and ElementTree.fromstring(
+                        volume.storagePoolLookupByVolume().XMLDesc(0)).get("type") in ("logical", "disk")):
                     unseen.append((target, key))
                     continue
                 backing = ElementTree.fromstring(volume.XMLDesc(0)).findtext("backingStore/path")
@@ -490,7 +490,7 @@ class MigrationMixin:
                     queue.append(((None, backing), target))
             return unseen
 
-        if missing():
+        if refresh and missing():
             for pool in self.wvm.listAllStoragePools(VIR_CONNECT_LIST_STORAGE_POOLS_ACTIVE):
                 with contextlib.suppress(libvirtError):
                     pool.refresh(0)

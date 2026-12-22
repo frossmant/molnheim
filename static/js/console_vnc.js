@@ -33,7 +33,7 @@ function showStatus(text, color) {
 
 rfb.addEventListener('connect', () => {
     connected = true;
-    if (window.opener && window.top === window && resize.value === 'scale') {
+    if ((window.opener || window.top !== window) && resize.value === 'scale') {
         const surface = document.getElementById('screen');
         let timer;
         const fit = () => {
@@ -41,6 +41,11 @@ rfb.addEventListener('connect', () => {
             timer = setTimeout(() => {
                 const canvas = surface.querySelector('canvas');
                 if (!canvas?.width || !canvas.height || document.fullscreenElement) return;
+                if (window.top !== window) {
+                    parent.postMessage({type:'console-size', width:canvas.width, height:canvas.height,
+                        bar:document.querySelector('.console-bar').offsetHeight}, location.origin);
+                    return;
+                }
                 observer.disconnect();
                 const dx = outerWidth - innerWidth;
                 const dy = outerHeight - innerHeight + document.querySelector('.console-bar').offsetHeight;
@@ -51,6 +56,7 @@ rfb.addEventListener('connect', () => {
             }, 250);
         };
         const observer = new MutationObserver(fit);
+        if (window.top !== window) window.addEventListener('resize', fit);
         observer.observe(surface, {subtree: true, childList: true, attributeFilter: ['width', 'height']});
         fit();
     }
@@ -238,7 +244,7 @@ function applyView() {
 }
 
 // a touch screen cannot scroll a screen larger than the window: it starts fitted
-resize.value = (isTouchDevice || window.opener) && config.resize === 'off' ? 'scale' : config.resize;
+resize.value = (isTouchDevice || window.opener || window.top !== window) && config.resize === 'off' ? 'scale' : config.resize;
 clip.checked = config.clip;
 viewOnly.checked = config.viewOnly;
 applyView();

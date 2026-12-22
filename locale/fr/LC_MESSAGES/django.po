@@ -2309,10 +2309,6 @@ msgstr "Apparence"
 msgid "Language"
 msgstr "Langue"
 
-#: appsettings/templates/appsettings.html:59
-msgid "Yours only, in this browser"
-msgstr "Seulement le vôtre, dans ce navigateur"
-
 #: appsettings/templates/appsettings.html:60
 msgid "Change language"
 msgstr "Changer de langue"
@@ -5464,11 +5460,6 @@ msgstr "Pas encore de saveur."
 msgid "Create a VM"
 msgstr "Créer un VM"
 
-#: instances/templates/create_steps.html:18
-#: instances/templates/create_steps.html:20
-msgid "Details"
-msgstr "Détails"
-
 #: instances/templates/dashboard.html:4 instances/templates/dashboard.html:5
 #: templates/navbar.html:19
 msgid "Dashboard"
@@ -5772,14 +5763,6 @@ msgid ""
 msgstr ""
 "Seuls les propriétaires de cette instance et les administrateurs peuvent "
 "ouvrir sa console."
-
-#: instances/templates/instances/access_tab.html:13
-msgid "Open console here"
-msgstr "Ouvrir la console ici"
-
-#: instances/templates/instances/access_tab.html:15
-msgid "Open in new window"
-msgstr "Ouvrir dans une nouvelle fenêtre"
 
 #: instances/templates/instances/access_tab.html:21
 msgid "Remote viewer"
@@ -14170,10 +14153,6 @@ msgstr "Modifier"
 msgid "Worker unavailable"
 msgstr "Service de traitement indisponible"
 
-#: instances/workspace.py:90
-msgid "Default"
-msgstr "Par défaut"
-
 #: templates/dock.html:6
 msgid "Inventory"
 msgstr "Inventaire"
@@ -14245,3 +14224,131 @@ msgstr "Sans protection"
 #| msgid "Restore backup"
 msgid "Latest backup"
 msgstr "Dernière sauvegarde"
+
+#: accounts/templates/profile.html:12
+msgid "Edit profile"
+msgstr "Modifier le profil"
+
+#: appsettings/templates/appsettings.html:59
+msgid "Default for users without a personal language"
+msgstr "Langue par défaut sans préférence personnelle"
+
+#: computes/cluster.py:48 templates/cluster_result.html:5
+msgid "Cluster storage"
+msgstr "Stockage du cluster"
+
+#: computes/models.py:154 computes/reach.py:35
+#: instances/templates/instances/migrate_tab.html:53
+msgid "Live migration requires both hosts to be in the same cluster."
+msgstr ""
+"La migration à chaud exige que les deux hôtes soient dans le même cluster."
+
+#: computes/templates/computes/list.html:106
+msgid "CPU overcommit"
+msgstr "Surallocation CPU"
+
+#: computes/templates/computes/list.html:108
+msgid "CPU overcommit if all VMs start"
+msgstr "Surallocation CPU si toutes les VM démarrent"
+
+#: computes/views.py:620 instances/workspace.py:128
+#: templates/placement.html:14
+msgid "Customer"
+msgstr "Client"
+
+#: computes/views.py:621 instances/workspace.py:129
+#: templates/placement.html:14
+msgid "Cluster"
+msgstr "Cluster"
+
+#: instances/templates/dashboard.html:45
+msgid "Live"
+msgstr "En direct"
+
+#: instances/templates/instances/flavors.html:3
+#: instances/templates/instances/flavors.html:4
+#: instances/templates/instances/flavors.html:8 templates/navbar.html:28
+msgid "Templates"
+msgstr "Modèles"
+
+#: instances/templates/instances/migrate_plan.html:7
+msgid ""
+"The destination cannot use this volume. Check shared storage. To copy an "
+"eligible file instead, use its absolute path in the VM definition."
+msgstr ""
+"La destination ne peut pas utiliser ce volume. Vérifiez le stockage partagé."
+" Pour copier un fichier compatible, indiquez son chemin absolu dans la "
+"définition de la VM."
+
+#: instances/tuning.py:25
+msgid ""
+"Review Hyper-V enlightenments for Windows and check migration compatibility."
+msgstr ""
+"Examinez les optimisations Hyper-V pour Windows et la compatibilité de "
+"migration."
+
+#: instances/tuning.py:27
+msgid ""
+"Review the legacy display adapter and check guest drivers before switching."
+msgstr ""
+"Vérifiez la carte graphique ancienne et les pilotes invités avant de "
+"changer."
+
+#: instances/tuning.py:29
+msgid "Review whether the VM should restart after a crash."
+msgstr "Vérifiez si la VM doit redémarrer après un plantage."
+
+#: instances/tuning.py:72
+msgid "Sustained CPU load. Review the workload and vCPU allocation."
+msgstr "Charge CPU soutenue. Vérifiez la charge et les vCPU alloués."
+
+#: instances/tuning.py:74
+msgid "Low usable guest memory. Review memory allocation."
+msgstr "Peu de mémoire disponible dans la VM. Vérifiez la mémoire allouée."
+
+#: storages/templates/create_stg_block.html:181
+msgid "Create on all cluster hosts"
+msgstr "Créer sur tous les hôtes du cluster"
+
+#: storages/templates/storage.html:31 storages/templates/storage.html:102
+msgid "Reset ISO pool"
+msgstr "Réinitialiser le pool ISO"
+
+#: storages/templates/storage.html:33 storages/templates/storage.html:104
+msgid "Use as ISO pool"
+msgstr "Utiliser comme pool ISO"
+
+#: storages/views.py:79
+msgid "Check the cluster hosts and pool type."
+msgstr "Vérifiez les hôtes du cluster et le type de pool."
+
+#: storages/views.py:159
+msgid "Pool created"
+msgstr "Pool créé"
+
+#: templates/api_docs.html:3 templates/api_docs.html:4
+#: templates/navbar.html:90
+msgid "API documentation"
+msgstr "Documentation de l’API"
+
+#: templates/cluster_result.html:6
+msgid "These hosts cannot access the listed storage or could not be checked."
+msgstr ""
+"Ces hôtes ne peuvent pas accéder au stockage indiqué ou n’ont pas pu être "
+"vérifiés."
+
+#: templates/panel_backup.html:11
+msgid ""
+"Includes the panel database, settings and private keys. Back up VM disks "
+"separately."
+msgstr ""
+"Inclut la base de données du panneau, les paramètres et les clés privées. "
+"Sauvegardez les disques des VM séparément."
+
+#: templates/panel_backup.html:12
+msgid "Backups to keep"
+msgstr "Sauvegardes à conserver"
+
+#: templates/panel_backup.html:14
+msgid "Backup queued for the next minute."
+msgstr "Sauvegarde prévue à la minute suivante."

@@ -102,10 +102,14 @@ class Migrations(Kind):
                 vm, source, target = move
                 if not Instance.objects.filter(pk=vm, compute_id=source).exists():
                     continue  # it left its host meanwhile
-                raw = {"instance": vm, "source": source, "target": target, "live": True, "autoconverge": True,
-                       **self.options}
                 try:
-                    self.check_move(source, target)  # a host put in maintenance since
+                    self.check_move(source, target)
+                    pair = Compute.objects.in_bulk([source, target])
+                    if source not in pair or target not in pair:
+                        raise util.OperationError(gettext_noop("A host was changed or deleted: the VMs not yet started stay where they are"))
+                    live = pair[source].shares_cluster(pair[target])
+                    raw = {"instance": vm, "source": source, "target": target, "live": live,
+                           "offline": not live, "autoconverge": live, **self.options}
                     child = jobs.submit("instance.migrate", op.user, raw, f"bulk-{op.pk.hex}-{vm}", parent=op)
                 except claims.Busy as busy:
                     if busy.blocker is not None and busy.blocker.state == Operation.UNCERTAIN:
@@ -204,6 +208,9 @@ class Balance(Migrations):
     def check_move(self, source, target):
         """Balance leaves a host in maintenance out: it takes no VM and gives none."""
         super().check_move(source, target)
+        pair = Compute.objects.in_bulk([source, target])
+        if source in pair and target in pair:
+            pair[source].require_live_peer(pair[target])
         if host := Compute.objects.filter(pk=source, maintenance_since__isnull=False).first():
             raise util.OperationError(gettext_noop("%(compute)s is in maintenance: Balance leaves it out"),
                                       compute=host.name)

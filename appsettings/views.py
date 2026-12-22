@@ -176,6 +176,7 @@ def appsettings(request):
             messages.info(request, _("Nothing changed"))
         return HttpResponseRedirect(request.get_full_path())
 
+    settings_by_key.pop("PANEL_LANGUAGE", None)
     groups = []
     for title, keys in GROUPS:
         groups.append((title, [settings_by_key.pop(key) for key in keys if key in settings_by_key]))

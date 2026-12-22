@@ -62,13 +62,15 @@ class ComputesPageTests(TestCase):
         self.assertIn("host-one Connected TCP 192.0.2.1", cells[0])
         self.assertEqual(cells[1], "6 3 running")
         self.assertIn("2.5:1", cells[2])
-        self.assertIn("40 vCPUs on 16 CPUs", cells[2])
-        self.assertIn("24 in running VMs", cells[2])
+        self.assertIn("CPU overcommit · 150%", cells[2])
+        self.assertIn("CPU in use", cells[2])
+        self.assertIn("vCPUs 40 · Logical CPUs 16", cells[2])
+        self.assertIn("vCPUs of running VMs 24", cells[2])
         self.assertIn("75% 48 GiB / 64 GiB", cells[3])
         self.assertIn("32 GiB in running VMs", cells[3])
         # the totals of the hosts read: host-two's capacity could not be
         totals = [" ".join(card.text_content().split()) for card in page.xpath("//div[@class='card-body']")]
-        self.assertEqual(totals, ["Hosts 2 / 2 connected", "VMs 3 / 6 running", "vCPUs given 40 on 16 CPUs",
+        self.assertEqual(totals, ["Hosts 2 / 2 connected", "VMs 3 / 6 running", "vCPUs given 40 Logical CPUs 16",
                                   "Memory given 48 GiB of 64 GiB"])
         # host-two could not be read: one cell says so
         self.assertIn("capacity could not be read", " ".join(two.text_content().split()))
@@ -85,7 +87,7 @@ class SingularTests(TestCase):
             page = html.fromstring(self.client.get(reverse("computes")).content)
             line = self.client.get(reverse("compute_capacity", args=[c.id])).content.decode()
         (cell,) = page.xpath("//tbody/tr/td[3]")
-        self.assertIn("1 vCPU on 1 CPU", " ".join(cell.text_content().split()))
+        self.assertIn("vCPUs 1 · Logical CPUs 1", " ".join(cell.text_content().split()))
         self.assertEqual(" ".join(line.split()), "Given to VMs: 1 vCPU (1.0:1), 1 GiB memory.")
 
 

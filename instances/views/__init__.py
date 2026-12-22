@@ -61,6 +61,11 @@ STATS_SAMPLE_SIGNER = signing.TimestampSigner(salt="instances.stats-sample")
 def index(request):
     # a user who sees no hosts makes the panel read only those of their own VMs
     computes = list(_listed_computes(request.user, Compute.objects.order_by("name")))
+    if request.user.is_superuser and request.GET.get("new"):
+        return render(request, "choose_host.html", {
+            "computes": computes,
+            "reachable_computes": [c for c in computes if c.status is True and c.ram_usage is not None],
+        })
     # read first: the poll's first answer then tells a change made while the page was read
     vm_states = utils.vm_states(request.user, computes)
     for compute in computes:
@@ -70,11 +75,12 @@ def index(request):
     own_hosts_down = False
     if request.user.is_superuser and app_settings.VIEW_INSTANCES_LIST_STYLE == "grouped":
         # each host's VMs by name: the database keeps no order of its own
-        prefetch_related_objects(computes, Prefetch("instance_set", queryset=Instance.objects.order_by("name")),
+        prefetch_related_objects(computes, "tags", Prefetch("instance_set", queryset=Instance.objects.order_by("name")),
                                  "instance_set__userinstance_set__user", "instance_set__tags")
         instances = [inst for compute in computes for inst in compute.instance_set.all()]
     elif show_hosts:
-        instances = list(Instance.objects.order_by("name").prefetch_related("userinstance_set__user", "tags"))
+        instances = list(Instance.objects.order_by("name").select_related("compute").prefetch_related(
+            "userinstance_set__user", "tags", "compute__tags"))
     else:
         instances = list(Instance.objects.filter(
             userinstance__user=request.user
@@ -91,7 +97,6 @@ def index(request):
          "fleet": fleet_summary(instances),
          "online_count": sum(c.status is True for c in computes),
          # the hosts a new VM can go to: one that stopped answering since status has no numbers
-         "reachable_computes": [c for c in computes if c.status is True and c.ram_usage is not None],
          "unreachable_computes": [c for c in computes if c.status is not True],
          **vm_list_context(request, instances, reverse("instances:states"), vm_states)},
     )

@@ -87,15 +87,22 @@ class TargetPageTests(TestCase):
 
     def test_a_target_is_added_with_its_pool_uuid(self, mock_pool, mock_conn):
         mock_pool.return_value = pool_mock()
-        response = self.client.post(reverse("vmbackups:target_new"), {"name": "nfs1", "compute": self.c1.id, "pool": "b1"})
-        target = BackupTarget.objects.get(name="nfs1")
+        response = self.client.post(reverse("vmbackups:target_new"), {"compute": self.c1.id, "pool": "b1"})
+        target = BackupTarget.objects.get(name="b1")
         self.assertRedirects(response, reverse("vmbackups:target", args=[target.id]), fetch_redirect_response=False)
         row = target.pools.get()
         self.assertEqual((row.compute, row.pool, row.pool_uuid), (self.c1, "b1", "aaaaaaaa-0000-4000-8000-000000000001"))
 
+    def test_duplicate_name_does_not_merge_hosts(self, mock_pool, mock_conn):
+        target = self.add_target()
+        mock_pool.return_value = pool_mock()
+        response = self.client.post(reverse("vmbackups:target_new"), {"compute": self.c2.id, "pool": "nfs1"})
+        self.assertContains(response, "A backup target with this name exists")
+        self.assertEqual(target.pools.get().compute, self.c1)
+
     def test_a_refused_pool_adds_no_target(self, mock_pool, mock_conn):
         mock_pool.side_effect = OperationError("Storage pool %(pool)s is not usable", pool="b1")
-        response = self.client.post(reverse("vmbackups:target_new"), {"name": "nfs1", "compute": self.c1.id, "pool": "b1"})
+        response = self.client.post(reverse("vmbackups:target_new"), {"compute": self.c1.id, "pool": "b1"})
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Storage pool b1 is not usable")
         self.assertFalse(BackupTarget.objects.exists())

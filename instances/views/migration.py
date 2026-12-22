@@ -7,6 +7,7 @@ from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
 from django.views.decorators.http import require_POST
 from libvirt import VIR_DOMAIN_XML_INACTIVE, libvirtError
+from instances.tuning import migration_volumes
 from operations import claims, jobs
 from molnheim.middleware import error_text
 from vrtManager.instance import wvmInstances
@@ -85,8 +86,10 @@ def migrate_plan(request, pk):
         dest = wvmInstances(target.hostname, target.login, target.password, target.type)
         pools = [{"name": name, "free": pool.info()[3]} for name, (pool, directory) in sorted(dest.file_pools().items())]
         domain = instance.proxy.instance
-        disks, pending = dest.migration_plan(instance.proxy, domain.XMLDesc(0), domain.XMLDesc(VIR_DOMAIN_XML_INACTIVE))
-        context = {"disks": disks, "pending": pending, "pools": pools, "shut_off": instance.proxy.get_status() == 5}
+        definitions = (domain.XMLDesc(0), domain.XMLDesc(VIR_DOMAIN_XML_INACTIVE))
+        disks, pending = dest.migration_plan(instance.proxy, *definitions)
+        context = {"disks": disks, "pending": pending, "pools": pools, "shut_off": instance.proxy.get_status() == 5,
+                   "missing_volumes": migration_volumes(dest, definitions)}
     except libvirtError as err:
         context = {"error": error_text(request, err)}
     return render(request, "instances/migrate_plan.html", context)

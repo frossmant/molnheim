@@ -104,7 +104,7 @@ class MaintenanceGuardTests(TestCase):
 class BalanceLeavesItOutTests(TestCase):
     def setUp(self):
         self.admin = get_user_model().objects.create_superuser("mb-admin", "mb@example.com", "pw")
-        self.hosts = [Compute.objects.create(name=f"mb-{n}", hostname=f"192.0.2.7{n}", login="", password="", type=4)
+        self.hosts = [Compute.objects.create(cluster="lab", name=f"mb-{n}", hostname=f"192.0.2.7{n}", login="", password="", type=4)
                       for n in range(2)]
         self.vm = Instance.objects.create(compute=self.hosts[0], name="mb-vm", uuid="00000000-0000-4000-8000-000000000201")
         self.params = {"parallel": 1, "moves": [[self.vm.pk, self.hosts[0].pk, self.hosts[1].pk]]}

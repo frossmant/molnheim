@@ -9,7 +9,7 @@
 
     {# one form: a card per pool type, the fields of the chosen one (the others hidden and disabled, so not sent) #}
     <div class="modal fade" id="AddStgPool" tabindex="-1" aria-labelledby="AddStgPoolLabel" aria-hidden="true"
-         {% if form.errors %}data-open{% endif %}>
+         {% if form.errors or request.GET.new %}data-open{% endif %}>
         <div class="modal-dialog modal-lg modal-dialog-scrollable modal-fullscreen-sm-down">
             <form method="post" class="modal-content" id="pool-form"{% if ceph_secrets %} data-ceph-secrets{% endif %}>{% csrf_token %}
                 <input type="hidden" name="stg_type" value="{{ form.stg_type.value|default:"dir" }}">
@@ -35,7 +35,6 @@
                             {% trans "Network filesystem" as title %}{% trans "Image files on a server's share, mounted on the host." as help %}
                             {% include "radio_card.html" with name="pool_kind" value="netfs" chosen=pool_kind %}
                             {% if iso_pool %}
-                            {# the upload button is on the page of the pool named iso only #}
                             <div class="col">
                                 <div class="border rounded p-2 h-100">
                                     <div class="d-flex flex-wrap align-items-center gap-2">
@@ -43,7 +42,7 @@
                                         <span class="badge text-bg-light border">{% trans "Already on this host" %}</span>
                                     </div>
                                     <div class="small text-body-secondary font-monospace text-break">{{ iso_pool.path }}</div>
-                                    <a class="small" href="{% url 'storage' compute.id 'iso' %}">{% trans "Open the ISO pool" %} →</a>
+                                    <a class="small" href="{% url 'storage' compute.id iso_pool.name %}">{% trans "Open the ISO pool" %} →</a>
                                 </div>
                             </div>
                             {% else %}
@@ -66,7 +65,7 @@
                         <div class="mb-3">
                             <label for="pool_dir_target" class="form-label">{% trans "Directory" %}</label>
                             <input id="pool_dir_target" type="text" class="form-control font-monospace{% if pool_kind == "dir" %}{{ form.target|invalid }}{% endif %}" name="target" value="{% if pool_kind == "dir" %}{{ form.target.value|default:"" }}{% endif %}"
-                                   data-follow-name="/var/lib/libvirt/" placeholder="/var/lib/libvirt/vm-images" maxlength="100" required {% if pool_kind == "dir" %}{% error_attrs form.target "pool_dir_target" "pool_dir_target_help" %}{% else %}aria-describedby="pool_dir_target_help"{% endif %}>
+                                   data-follow-name="/var/lib/libvirt/pools/" placeholder="/var/lib/libvirt/pools/vm-images" maxlength="100" required {% if pool_kind == "dir" %}{% error_attrs form.target "pool_dir_target" "pool_dir_target_help" %}{% else %}aria-describedby="pool_dir_target_help"{% endif %}>
                             <div class="form-text" id="pool_dir_target_help">{% trans "Made on the host if it does not exist." %}</div>
                             {% if pool_kind == "dir" %}{% field_error form.target "pool_dir_target" %}{% endif %}
                         </div>
@@ -158,7 +157,7 @@
                             <div class="col-sm-6">
                                 <label for="pool_netfs_target" class="form-label">{% trans "Mounted on" %}</label>
                                 <input id="pool_netfs_target" type="text" class="form-control font-monospace{% if pool_kind == "netfs" %}{{ form.target|invalid }}{% endif %}" name="target" value="{% if pool_kind == "netfs" %}{{ form.target.value|default:"" }}{% endif %}"
-                                       data-follow-name="/var/lib/libvirt/" placeholder="/var/lib/libvirt/nfs-share" maxlength="100" required {% if pool_kind == "netfs" %}{% error_attrs form.target "pool_netfs_target" "pool_netfs_target_help" %}{% else %}aria-describedby="pool_netfs_target_help"{% endif %}>
+                                       data-follow-name="/var/lib/libvirt/pools/" placeholder="/var/lib/libvirt/pools/nfs-share" maxlength="100" required {% if pool_kind == "netfs" %}{% error_attrs form.target "pool_netfs_target" "pool_netfs_target_help" %}{% else %}aria-describedby="pool_netfs_target_help"{% endif %}>
                                 <div class="form-text" id="pool_netfs_target_help">{% trans "A directory of the host; made if it does not exist." %}</div>
                                 {% if pool_kind == "netfs" %}{% field_error form.target "pool_netfs_target" %}{% endif %}
                             </div>
@@ -171,12 +170,18 @@
                         <div class="mb-3">
                             <label for="pool_iso_target" class="form-label">{% trans "Directory" %}</label>
                             <input id="pool_iso_target" type="text" class="form-control font-monospace{% if pool_kind == "iso" %}{{ form.target|invalid }}{% endif %}" name="target"
-                                   value="{% if pool_kind == "iso" and form.target.value %}{{ form.target.value }}{% else %}/var/lib/libvirt/iso{% endif %}" maxlength="100" required {% if pool_kind == "iso" %}{% error_attrs form.target "pool_iso_target" %}{% endif %}>
+                                   value="{% if pool_kind == "iso" and form.target.value %}{{ form.target.value }}{% else %}/var/lib/libvirt/pools/iso{% endif %}" maxlength="100" required {% if pool_kind == "iso" %}{% error_attrs form.target "pool_iso_target" %}{% endif %}>
                             {% if pool_kind == "iso" %}{% field_error form.target "pool_iso_target" %}{% endif %}
                         </div>
                     </fieldset>
                     {% endif %}
 
+                    {% if members %}
+                    <fieldset data-kinds="dir netfs rbd" class="mb-3">
+                        <label><input class="form-check-input" type="checkbox" name="cluster_all" value="1"> {% trans "Create on all cluster hosts" %}</label>
+                        <div class="small text-body-secondary">{% for member in members %}<input type="hidden" name="members" value="{{ member.pk }}">{{ member.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</div>
+                    </fieldset>
+                    {% endif %}
                     <p class="small text-body-secondary mb-0">{% bs_icon 'info-circle' %} {% trans "The pool starts at once, and with the host from then on." %}</p>
                 </div>
                 <div class="modal-footer">

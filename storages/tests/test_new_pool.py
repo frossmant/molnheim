@@ -106,7 +106,9 @@ class DialogTests(TestCase):
         self.assertEqual(page.get_element_by_id("pool_netfs_source").get("value"), "/export")
         self.assertIsNone(page.get_element_by_id("pool_lvm_source").get("value") or None)
         self.assertIsNone(page.get_element_by_id("pool_dir_target").get("aria-invalid"))
-        self.assertEqual(page.get_element_by_id("pool_iso_target").get("value"), "/var/lib/libvirt/iso")
+        for field in ("pool_dir_target", "pool_netfs_target"):
+            self.assertEqual(page.get_element_by_id(field).get("data-follow-name"), "/var/lib/libvirt/pools/")
+        self.assertEqual(page.get_element_by_id("pool_iso_target").get("value"), "/var/lib/libvirt/pools/iso")
 
     def test_an_lvm_pool_refused_for_its_acknowledgement_says_so_beside_it(self):
         page = self.page(self.client.post(self.url, {"create": "1", "pool_kind": "logical", "stg_type": "logical",
@@ -120,6 +122,23 @@ class DialogTests(TestCase):
         page = self.page(self.client.post(self.url, {"create": "1", "pool_kind": "dir", "stg_type": "dir",
                                                      "name": "new", "target": "/srv/new"}))
         self.assertIn("Permission denied", page.xpath("string(//div[@id='AddStgPool']//div[contains(@class,'form-errors')])"))
+
+    def test_cluster_pool_preflight(self):
+        self.compute.cluster = "lab"
+        self.compute.save()
+        peer = Compute.objects.create(cluster="lab", name="peer", hostname="192.0.2.26", type=1)
+        self.assertContains(self.client.get(reverse("storage_pools")), "peer")
+        self.assertContains(self.client.get(reverse("storage_pools"), {"host": peer.pk}), "data-cluster-result")
+        data = {"create": "1", "cluster_all": "1", "members": [self.compute.pk],
+                "stg_type": "dir", "name": "new", "target": "/srv/new"}
+        self.assertContains(self.client.post(self.url, data), "Check the cluster")
+        data["members"].append(peer.pk)
+        self.conn.get_storages_info.side_effect = [[], [], libvirtError("offline")]
+        self.assertContains(self.client.post(self.url, data), "offline")
+        self.conn.create_storage.assert_not_called()
+        self.conn.get_storages_info.side_effect = None
+        self.assertEqual(self.client.post(self.url, data).status_code, 302)
+        self.assertEqual(self.conn.create_storage.call_count, 2)
 
     def test_a_pool_made(self):
         response = self.client.post(self.url, {"create": "1", "pool_kind": "iso", "stg_type": "dir",

@@ -12,6 +12,9 @@ from pathlib import Path
 from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 from django.db import connection
+from django.utils import timezone
+
+from appsettings.models import PanelBackup
 
 from appsettings.integrity import MANIFEST, checksums, verify
 
@@ -39,11 +42,12 @@ class Command(BaseCommand):
             "SSH keys and TLS certificates of the panel's user into a new directory in backups/, then delete all but the newest --keep backups.")
 
     def add_arguments(self, parser):
+        parser.add_argument("--due", action="store_true", help="Run a requested or scheduled panel backup")
         parser.add_argument("--keep", type=int, default=os.getenv("MOLNHEIM_DAILY_BACKUP_KEEP", "7"), help="number of daily copies to keep")
 
     def handle(self, *args, keep, **options):
         try:
-            self.create(keep)
+            self.create(keep, options["due"])
         except Exception:
             from instances.monitoring import event
             try:
@@ -54,7 +58,7 @@ class Command(BaseCommand):
                 logging.getLogger(__name__).warning("Could not record backup alert")
             raise
 
-    def create(self, keep):
+    def create(self, keep, due=False):
         if keep < 1:
             raise CommandError("--keep must be at least 1")
         os.umask(0o077)  # the database holds compute passwords and keys
@@ -64,8 +68,33 @@ class Command(BaseCommand):
             try:
                 fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
             except BlockingIOError:
+                if due:
+                    return
                 raise CommandError("Another backup is running") from None
+            if due:
+                self.run_due(backups, keep)
+            else:
+                self.stdout.write(str(self.backup(backups, keep)))
+
+    def run_due(self, backups, keep):
+        now = timezone.localtime()
+        schedule, _created = PanelBackup.objects.get_or_create(pk=1)
+        scheduled = (schedule.enabled and schedule.scheduling_allowed() and schedule.last_day != now.date()
+                     and schedule.daily.replace(second=0, microsecond=0) == now.time().replace(second=0, microsecond=0))
+        row = PanelBackup.objects.filter(pk=1)
+        if not scheduled and not schedule.requested:
+            # Holding the exclusive lock means a previous running process exited.
+            if schedule.status == "running":
+                row.update(status="failed")
+            return
+        row.update(status="running", requested=False, started=now,
+                   last_day=now.date() if scheduled else schedule.last_day)
+        try:
             self.stdout.write(str(self.backup(backups, keep)))
+        except Exception:
+            row.update(status="failed")
+            raise
+        row.update(status="done")
 
     def backup(self, backups, keep):
         name = PREFIX + datetime.now().strftime("%Y%m%d-%H%M%S")

@@ -7,15 +7,16 @@
     const next = nav.querySelector("[data-next]");
     const prev = nav.querySelector("[data-prev]");
     const finish = form.querySelector("[data-finish]");
-    const rail = document.createElement("ol");
+    const rail = document.getElementById("creation-steps") || document.createElement("ol");
+    const offset = rail.children.length;
     rail.className = "list-unstyled d-flex gap-2 flex-wrap small";
-    steps[0].before(rail);
+    if (!offset) steps[0].before(rail);
     let current = 0;
     const buttons = steps.map((step, index) => {
         const item = document.createElement("li");
         const button = document.createElement("button");
         button.type = "button";
-        button.textContent = (index + 1) + ". " + step.dataset.step;
+        button.textContent = (index + offset + 1) + ". " + step.dataset.step;
         button.onclick = () => show(index);
         item.append(button);
         rail.append(item);
@@ -28,7 +29,7 @@
         for (const step of steps.slice(0, -1)) {
             const values = [];
             for (const field of step.querySelectorAll("input,select,textarea")) {
-                if (field.matches(":disabled, [type=hidden], [type=radio]:not(:checked), [type=checkbox]:not(:checked), .ts-control input") ||
+                if (field.closest("#primary-cache[hidden]") || field.matches(":disabled, [type=hidden], [type=radio]:not(:checked), [type=checkbox]:not(:checked), .ts-control input") ||
                     !field.value || field.id === "storage-control") continue;
                 const label = field.getAttribute("aria-label") || field.labels?.[0]?.textContent.trim() || field.name;
                 if (field.type === "checkbox") values.push(label);
@@ -98,9 +99,25 @@
     show(Math.max(0, steps.findIndex(step => step.querySelector(".is-invalid"))), false);
 
     if (form.id !== "create-vm-form") return;
+    const primaryCache = form.querySelector("#primary-cache");
+    const existing = form.querySelector("#source-existing");
+    const newDisk = form.querySelector("#source-new");
+    const fromTemplate = form.querySelector("#source-template");
+    function cacheVisibility() {
+        primaryCache.hidden = !existing.disabled;
+        if (!newDisk.disabled) form.querySelector("#extra-disks").before(primaryCache);
+        else if (!fromTemplate.disabled) fromTemplate.append(primaryCache);
+        else existing.after(primaryCache);
+    }
+    const cacheObserver = new MutationObserver(cacheVisibility);
+    for (const source of [newDisk, existing, fromTemplate]) {
+        cacheObserver.observe(source, {attributes:true, attributeFilter:["disabled"]});
+    }
+    cacheVisibility();
     const disks = form.querySelector("#extra-disks");
     const add = form.querySelector("#add-disk");
-    function addDisk(size) {
+    const restoredCache = JSON.parse(document.getElementById("extra-cache-values").textContent);
+    function addDisk(size, index) {
         const row = document.createElement("div");
         row.className = "input-group mt-3";
         const label = document.createElement("span");
@@ -113,6 +130,20 @@
         Object.assign(remove, {type: "button", className: "btn btn-outline-danger", textContent: disks.dataset.remove});
         remove.onclick = () => { row.remove(); add.disabled = false; };
         row.append(label, input, remove);
+        const source = form.querySelector("#vm_cache_mode");
+        const advanced = document.createElement("details");
+        advanced.className = "w-100 mt-2";
+        advanced.append(source.closest("details").querySelector("summary").cloneNode(true));
+        const cache = source.cloneNode(true);
+        cache.removeAttribute("id");
+        cache.name = "extra_cache";
+        cache.value = restoredCache[index] ?? source.value;
+        const caption = document.createElement("label");
+        caption.textContent = source.labels[0].textContent;
+        cache.setAttribute("aria-label", caption.textContent);
+        caption.append(cache);
+        advanced.append(caption);
+        row.append(advanced);
         disks.append(row);
         add.disabled = disks.children.length >= 15;
         if (!size) input.focus();

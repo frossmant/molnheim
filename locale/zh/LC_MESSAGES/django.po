@@ -1859,10 +1859,6 @@ msgstr "外观"
 msgid "Language"
 msgstr "语言"
 
-#: appsettings/templates/appsettings.html:44
-msgid "Yours only, in this browser"
-msgstr "仅对您生效，仅限此浏览器"
-
 #: appsettings/templates/appsettings.html:45
 msgid "Change language"
 msgstr "更改语言"
@@ -4611,11 +4607,6 @@ msgstr "尚无规格。"
 #: instances/templates/create_steps.html:3
 msgid "Create a VM"
 msgstr "创建虚拟机"
-
-#: instances/templates/create_steps.html:18
-#: instances/templates/create_steps.html:20
-msgid "Details"
-msgstr "详情"
 
 #: instances/templates/instance.html:39
 #: instances/templates/instance_actions.html:13
@@ -12816,14 +12807,6 @@ msgstr "系统事件"
 msgid "No events yet."
 msgstr "暂无事件。"
 
-#: instances/templates/instances/access_tab.html:13
-msgid "Open console here"
-msgstr "在此打开控制台"
-
-#: instances/templates/instances/access_tab.html:15
-msgid "Open in new window"
-msgstr "在新窗口中打开"
-
 #: instances/templates/instances/dashboard_jobs.html:3
 msgid "Recent operations"
 msgstr "最近的操作"
@@ -12979,10 +12962,6 @@ msgstr "修改"
 msgid "Worker unavailable"
 msgstr "工作进程不可用"
 
-#: instances/workspace.py:90
-msgid "Default"
-msgstr "默认"
-
 #: templates/dock.html:6
 msgid "Inventory"
 msgstr "资源清单"
@@ -13050,3 +13029,119 @@ msgstr "未受保护"
 #| msgid "Restore backup"
 msgid "Latest backup"
 msgstr "最新备份"
+
+#: accounts/templates/profile.html:12
+msgid "Edit profile"
+msgstr "编辑个人资料"
+
+#: appsettings/templates/appsettings.html:59
+msgid "Default for users without a personal language"
+msgstr "未设置个人语言时的默认语言"
+
+#: computes/cluster.py:48 templates/cluster_result.html:5
+msgid "Cluster storage"
+msgstr "集群存储"
+
+#: computes/models.py:154 computes/reach.py:35
+#: instances/templates/instances/migrate_tab.html:53
+msgid "Live migration requires both hosts to be in the same cluster."
+msgstr "实时迁移要求两台主机位于同一集群中。"
+
+#: computes/templates/computes/list.html:106
+msgid "CPU overcommit"
+msgstr "CPU 超配"
+
+#: computes/templates/computes/list.html:108
+msgid "CPU overcommit if all VMs start"
+msgstr "启动所有虚拟机时 CPU 将超配"
+
+#: computes/views.py:620 instances/workspace.py:128
+#: templates/placement.html:14
+msgid "Customer"
+msgstr "客户"
+
+#: computes/views.py:621 instances/workspace.py:129
+#: templates/placement.html:14
+msgid "Cluster"
+msgstr "集群"
+
+#: instances/templates/dashboard.html:45
+msgid "Live"
+msgstr "实时"
+
+#: instances/templates/instances/flavors.html:3
+#: instances/templates/instances/flavors.html:4
+#: instances/templates/instances/flavors.html:8 templates/navbar.html:28
+msgid "Templates"
+msgstr "模板"
+
+#: instances/templates/instances/migrate_plan.html:7
+msgid ""
+"The destination cannot use this volume. Check shared storage. To copy an "
+"eligible file instead, use its absolute path in the VM definition."
+msgstr "目标主机无法使用此卷。请检查共享存储。如需复制符合条件的文件，请在虚拟机定义中使用其绝对路径。"
+
+#: instances/tuning.py:25
+msgid ""
+"Review Hyper-V enlightenments for Windows and check migration compatibility."
+msgstr "请检查 Windows 的 Hyper-V 优化选项和迁移兼容性。"
+
+#: instances/tuning.py:27
+msgid ""
+"Review the legacy display adapter and check guest drivers before switching."
+msgstr "更换旧版显示适配器前，请检查来宾驱动程序。"
+
+#: instances/tuning.py:29
+msgid "Review whether the VM should restart after a crash."
+msgstr "请确认虚拟机崩溃后是否应重新启动。"
+
+#: instances/tuning.py:72
+msgid "Sustained CPU load. Review the workload and vCPU allocation."
+msgstr "CPU 持续高负载。请检查工作负载和 vCPU 分配。"
+
+#: instances/tuning.py:74
+msgid "Low usable guest memory. Review memory allocation."
+msgstr "来宾可用内存不足。请检查内存分配。"
+
+#: storages/templates/create_stg_block.html:181
+msgid "Create on all cluster hosts"
+msgstr "在所有集群主机上创建"
+
+#: storages/templates/storage.html:31 storages/templates/storage.html:102
+msgid "Reset ISO pool"
+msgstr "重置 ISO 池"
+
+#: storages/templates/storage.html:33 storages/templates/storage.html:104
+msgid "Use as ISO pool"
+msgstr "用作 ISO 池"
+
+#: storages/views.py:79
+msgid "Check the cluster hosts and pool type."
+msgstr "请检查集群主机和存储池类型。"
+
+#: storages/views.py:159
+msgid "Pool created"
+msgstr "存储池已创建"
+
+#: templates/api_docs.html:3 templates/api_docs.html:4
+#: templates/navbar.html:90
+msgid "API documentation"
+msgstr "API 文档"
+
+#: templates/cluster_result.html:6
+msgid "These hosts cannot access the listed storage or could not be checked."
+msgstr "这些主机无法访问所列存储，或无法检查。"
+
+#: templates/panel_backup.html:11
+msgid ""
+"Includes the panel database, settings and private keys. Back up VM disks "
+"separately."
+msgstr "包含面板数据库、设置和私钥。请单独备份虚拟机磁盘。"
+
+#: templates/panel_backup.html:12
+msgid "Backups to keep"
+msgstr "保留的备份数"
+
+#: templates/panel_backup.html:14
+msgid "Backup queued for the next minute."
+msgstr "备份已排队，将在下一分钟执行。"

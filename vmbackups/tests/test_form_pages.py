@@ -13,7 +13,7 @@ class FormPageTests(TestCase):
     def test_a_new_target_s_form(self):
         page = html.fromstring(self.client.get(reverse("vmbackups:target_new")).content)
         self.assertEqual(page.xpath("//select[@name='compute']/option[1]/text()"), ["Choose…"])
-        self.assertEqual(page.xpath("//input[@name='name']/@placeholder"), [])
+        self.assertEqual(page.xpath("//input[@name='name']"), [])
         (pool,) = page.xpath("//select[@name='pool']")
         self.assertEqual(pool.get("data-pools"), reverse("vmbackups:pools", args=[0]) + "?types=dir,netfs")
 

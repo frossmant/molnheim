@@ -112,8 +112,8 @@ class BalancePageTests(TestCase):
     def setUp(self):
         self.conn = libvirt.open("test:///default")
         self.addCleanup(self.conn.close)
-        self.compute = Compute.objects.create(name="ba", hostname="localhost", login="", password="", type=4)
-        self.other = Compute.objects.create(name="ba-other", hostname="198.51.100.41", login="", password="", type=4)
+        self.compute = Compute.objects.create(cluster="lab", name="ba", hostname="localhost", login="", password="", type=4)
+        self.other = Compute.objects.create(cluster="lab", name="ba-other", hostname="198.51.100.41", login="", password="", type=4)
         self.vms = {}
         for name, running, disk in (("ba-1", True, ""), ("ba-2", True, ""), ("ba-off", False, ""),
                                     ("ba-local", True, LOCAL)):
@@ -203,7 +203,7 @@ class Ctx:
 
 class BalanceJobTests(TestCase):
     def setUp(self):
-        self.hosts = [Compute.objects.create(name=f"bj-{n}", hostname=f"192.0.2.5{n}", login="", password="", type=4)
+        self.hosts = [Compute.objects.create(cluster="lab", name=f"bj-{n}", hostname=f"192.0.2.5{n}", login="", password="", type=4)
                       for n in range(3)]
         self.vms = [Instance.objects.create(compute=self.hosts[0], name=f"bj-{n}",
                                             uuid=f"00000000-0000-4000-8000-00000000010{n}") for n in range(2)]

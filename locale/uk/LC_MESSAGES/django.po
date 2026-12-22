@@ -2179,10 +2179,6 @@ msgstr "Вигляд"
 msgid "Language"
 msgstr "Мова"
 
-#: appsettings/templates/appsettings.html:59
-msgid "Yours only, in this browser"
-msgstr "Лише для вас, у цьому браузері"
-
 #: appsettings/templates/appsettings.html:60
 msgid "Change language"
 msgstr "Змінити мову"
@@ -5096,11 +5092,6 @@ msgstr "Типових розмірів ще немає."
 #: instances/templates/create_steps.html:3
 msgid "Create a VM"
 msgstr "Створити ВМ"
-
-#: instances/templates/create_steps.html:18
-#: instances/templates/create_steps.html:20
-msgid "Details"
-msgstr "Подробиці"
 
 #: instances/templates/instance.html:39
 #: instances/templates/instance_actions.html:13
@@ -13786,14 +13777,6 @@ msgstr "Системні події"
 msgid "No events yet."
 msgstr "Подій ще немає."
 
-#: instances/templates/instances/access_tab.html:13
-msgid "Open console here"
-msgstr "Відкрити консоль тут"
-
-#: instances/templates/instances/access_tab.html:15
-msgid "Open in new window"
-msgstr "Відкрити в новому вікні"
-
 #: instances/templates/instances/dashboard_jobs.html:3
 msgid "Recent operations"
 msgstr "Останні операції"
@@ -13959,10 +13942,6 @@ msgstr "Змінити"
 msgid "Worker unavailable"
 msgstr "Обробник недоступний"
 
-#: instances/workspace.py:90
-msgid "Default"
-msgstr "Типовий"
-
 #: templates/dock.html:6
 msgid "Inventory"
 msgstr "Інвентар"
@@ -14034,3 +14013,125 @@ msgstr "Незахищені"
 #| msgid "Restore backup"
 msgid "Latest backup"
 msgstr "Остання резервна копія"
+
+#: accounts/templates/profile.html:12
+msgid "Edit profile"
+msgstr "Редагувати профіль"
+
+#: appsettings/templates/appsettings.html:59
+msgid "Default for users without a personal language"
+msgstr "Типова мова без особистих налаштувань"
+
+#: computes/cluster.py:48 templates/cluster_result.html:5
+msgid "Cluster storage"
+msgstr "Сховище кластера"
+
+#: computes/models.py:154 computes/reach.py:35
+#: instances/templates/instances/migrate_tab.html:53
+msgid "Live migration requires both hosts to be in the same cluster."
+msgstr "Для живої міграції обидва вузли мають бути в одному кластері."
+
+#: computes/templates/computes/list.html:106
+msgid "CPU overcommit"
+msgstr "Надмірне виділення ЦП"
+
+#: computes/templates/computes/list.html:108
+msgid "CPU overcommit if all VMs start"
+msgstr "Надмірне виділення ЦП у разі запуску всіх ВМ"
+
+#: computes/views.py:620 instances/workspace.py:128
+#: templates/placement.html:14
+msgid "Customer"
+msgstr "Клієнт"
+
+#: computes/views.py:621 instances/workspace.py:129
+#: templates/placement.html:14
+msgid "Cluster"
+msgstr "Кластер"
+
+#: instances/templates/dashboard.html:45
+msgid "Live"
+msgstr "Наживо"
+
+#: instances/templates/instances/flavors.html:3
+#: instances/templates/instances/flavors.html:4
+#: instances/templates/instances/flavors.html:8 templates/navbar.html:28
+msgid "Templates"
+msgstr "Шаблони"
+
+#: instances/templates/instances/migrate_plan.html:7
+msgid ""
+"The destination cannot use this volume. Check shared storage. To copy an "
+"eligible file instead, use its absolute path in the VM definition."
+msgstr ""
+"Цільовий хост не може використати цей том. Перевірте спільне сховище. Щоб "
+"скопіювати сумісний файл, укажіть його абсолютний шлях у визначенні ВМ."
+
+#: instances/tuning.py:25
+msgid ""
+"Review Hyper-V enlightenments for Windows and check migration compatibility."
+msgstr "Перевірте оптимізації Hyper-V для Windows та сумісність міграції."
+
+#: instances/tuning.py:27
+msgid ""
+"Review the legacy display adapter and check guest drivers before switching."
+msgstr "Перед заміною перевірте застарілий відеоадаптер і драйвери ВМ."
+
+#: instances/tuning.py:29
+msgid "Review whether the VM should restart after a crash."
+msgstr "Перевірте, чи потрібно перезапускати ВМ після збою."
+
+#: instances/tuning.py:72
+msgid "Sustained CPU load. Review the workload and vCPU allocation."
+msgstr "Тривале навантаження на ЦП. Перевірте завдання та виділення vCPU."
+
+#: instances/tuning.py:74
+msgid "Low usable guest memory. Review memory allocation."
+msgstr "Мало доступної пам’яті у ВМ. Перевірте виділення пам’яті."
+
+#: storages/templates/create_stg_block.html:181
+msgid "Create on all cluster hosts"
+msgstr "Створити на всіх вузлах кластера"
+
+#: storages/templates/storage.html:31 storages/templates/storage.html:102
+msgid "Reset ISO pool"
+msgstr "Скинути пул ISO"
+
+#: storages/templates/storage.html:33 storages/templates/storage.html:104
+msgid "Use as ISO pool"
+msgstr "Використовувати як пул ISO"
+
+#: storages/views.py:79
+msgid "Check the cluster hosts and pool type."
+msgstr "Перевірте вузли кластера й тип пулу."
+
+#: storages/views.py:159
+msgid "Pool created"
+msgstr "Пул створено"
+
+#: templates/api_docs.html:3 templates/api_docs.html:4
+#: templates/navbar.html:90
+msgid "API documentation"
+msgstr "Документація API"
+
+#: templates/cluster_result.html:6
+msgid "These hosts cannot access the listed storage or could not be checked."
+msgstr ""
+"Ці вузли не мають доступу до зазначеного сховища або їх не вдалося "
+"перевірити."
+
+#: templates/panel_backup.html:11
+msgid ""
+"Includes the panel database, settings and private keys. Back up VM disks "
+"separately."
+msgstr ""
+"Містить базу даних панелі, налаштування та приватні ключі. Створюйте "
+"резервні копії дисків ВМ окремо."
+
+#: templates/panel_backup.html:12
+msgid "Backups to keep"
+msgstr "Кількість копій для зберігання"
+
+#: templates/panel_backup.html:14
+msgid "Backup queued for the next minute."
+msgstr "Резервне копіювання заплановано на наступну хвилину."

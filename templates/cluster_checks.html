@@ -1,0 +1,9 @@
+{% load i18n static %}
+{% if clusters %}
+<div data-clusters aria-live="polite">
+{% for members in clusters %}
+<div data-check="{% url 'cluster_storage' members.0.pk %}" data-error="{{ members.0.placement }} · {% trans 'Unavailable' %}"></div>
+{% endfor %}
+</div>
+<script src="{% static 'js/cluster_checks.js' %}" defer></script>
+{% endif %}

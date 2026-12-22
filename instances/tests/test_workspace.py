@@ -16,7 +16,7 @@ class WorkspaceTests(TestCase):
     def setUp(self):
         self.user = get_user_model().objects.create_superuser("reviewer", password="x")
         self.client.force_login(self.user)
-        self.host = Compute.objects.create(name="source", hostname="192.0.2.1", type=4)
+        self.host = Compute.objects.create(cluster="lab", name="source", hostname="192.0.2.1", type=4)
         self.vm = Instance.objects.create(compute=self.host, name="example", uuid="00000000-0000-4000-8000-000000000001")
 
     @patch.object(Instance, "inst_xml", new_callable=PropertyMock)
@@ -32,6 +32,37 @@ class WorkspaceTests(TestCase):
         xml.return_value = xml.return_value.replace("ide", "sata")
         self.assertFalse(self.client.get(url).context["muted"])
         self.assertEqual(self.client.post(url, data).status_code, 409)
+
+    def test_template_library_and_placement(self):
+        self.vm.is_template = True
+        self.vm.save()
+        library = self.client.get(reverse("instances:flavors"), {"tab": "templates"})
+        self.assertContains(library, reverse("instances:instance", args=[self.vm.pk]) + "#clone")
+        values = {"hosts": [self.host.pk], "datacenter": "North", "customer": "Team", "cluster": "Lab"}
+        self.assertRedirects(self.client.post(reverse("placement"), values), reverse("placement"))
+        self.assertContains(self.client.get(reverse("inventory")), "North / Team / Lab")
+
+    def test_language_preference_and_reset(self):
+        url = reverse("accounts:profile") + "?page=language"
+        self.client.post(reverse("appsettings"), {"PANEL_LANGUAGE": "sv"})
+        self.assertContains(self.client.get(url), 'lang="sv" data-panel-theme')
+        self.client.post(url, {"personal_language": "de"})
+        self.assertContains(self.client.get(url), 'lang="de" data-panel-theme')
+        self.client.post(url, {"personal_language": ""})
+        self.assertContains(self.client.get(url), 'lang="sv" data-panel-theme')
+
+    def test_windows_findings_and_sustained_pressure(self):
+        from instances.tuning import findings, pressure
+
+        xml = """<domain><description>Windows Domain Server 2022</description>
+        <on_crash>destroy</on_crash><devices><video><model type="cirrus"/></video>
+        <channel><target name="org.qemu.guest_agent.0"/></channel></devices></domain>"""
+        self.assertEqual([row[0] for row in findings(xml)], ["Windows", "Video", "on_crash"])
+        now = int(timezone.now().timestamp())
+        samples = [[now - 900 + 300*i, 290_000_000_000*i, 1, 5] for i in range(4)]
+        self.assertEqual([row[0] for row in pressure(samples)], ["CPU", "RAM"])
+        samples[-1][1] = 0
+        self.assertFalse(list(pressure(samples)))
 
     def test_roles(self):
         base = VMRole.objects.create(name="base", is_power=True)
@@ -50,7 +81,7 @@ class WorkspaceTests(TestCase):
         self.assertEqual(protection()["missing"], 1)
 
     def test_balance_and_inventory(self):
-        other = Compute.objects.create(name="dest", hostname="192.0.2.2", type=4)
+        other = Compute.objects.create(cluster="lab", name="dest", hostname="192.0.2.2", type=4)
         HostSample.objects.create(compute=self.host, online=True, cpu=90, memory=10)
         HostSample.objects.create(compute=other, online=True, cpu=15, memory=10)
         self.assertContains(self.client.get(reverse("index")), "#migrate")

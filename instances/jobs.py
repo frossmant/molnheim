@@ -903,6 +903,9 @@ def _check_networks(conn, data):
         raise util.OperationError(_("Each network card needs a network"))
     for network in sorted(set(networks) - set(conn.get_networks())):
         raise util.OperationError(_("This host has no network %(name)s"), name=network)
+    for name in data.get("nwfilter_list", []):
+        if name and name not in conn.get_nwfilters():
+            raise util.OperationError(_("This host has no network filter %(name)s"), name=name)
     if data["nwfilter"] and data["nwfilter"] not in conn.get_nwfilters():
         raise util.OperationError(_("This host has no network filter %(name)s"), name=data["nwfilter"])
 
@@ -977,6 +980,23 @@ class CreateInstance(Kind):
         if data["cache_mode"] not in conn.get_cache_modes():
             raise util.OperationError(_("Invalid cache mode"))
         _disk_io(data)
+        caches = data.get("extra_cache_list", [])
+        if caches and len(caches) != len(data.get("extra_disks", [])):
+            raise util.OperationError(_("Invalid cache mode"))
+        image_caches = data.get("image_cache_list", [])
+        if image_caches and (not data["images"] or len(image_caches) != len(data["images"].split(","))):
+            raise util.OperationError(_("Invalid cache mode"))
+        for cache in caches + image_caches:
+            if cache not in conn.get_cache_modes():
+                raise util.OperationError(_("Invalid cache mode"))
+            _disk_io({"cache_mode": cache})
+        for field in ("net_model_list", "nwfilter_list"):
+            if field in data and len(data[field]) != len(data["networks"].split(",")):
+                raise util.OperationError(_("Each network card needs a network"))
+        for model in data.get("net_model_list", []):
+            if model not in conn.get_network_models(data["arch"]):
+                raise util.OperationError(_("A %(arch)s VM cannot have a %(model)s network card"),
+                                          arch=data["arch"], model=model)
         if data["vcpu_mode"] not in cpu_choices(conn.get_dom_capabilities(data["arch"], data["machine"])):
             raise util.OperationError(_("This host offers no CPU mode or model %(mode)s"), mode=data["vcpu_mode"])
         if data["net_model"] and data["net_model"] not in conn.get_network_models(data["arch"]):
@@ -1035,6 +1055,8 @@ class CreateInstance(Kind):
     def run(self, op, ctx):
         data = op.params
         io_mode = _disk_io(data)  # Settings may have changed since the job was asked for
+        for cache in data.get("extra_cache_list", []) + data.get("image_cache_list", []):
+            _disk_io({"cache_mode": cache})
         c = Compute.objects.get(pk=data["compute"])
         conn = wvmCreate(c.hostname, c.login, c.password, c.type)
         meta_prealloc = bool(data["meta_prealloc"])
@@ -1070,7 +1092,10 @@ class CreateInstance(Kind):
                     path = conn.create_volume(data["storage"], base, size, default_disk_format,
                                               meta_prealloc, default_disk_owner_uid, default_disk_owner_gid)
                     created.append(path)
-                    volume_list.append(volume(path))
+                    disk = volume(path)
+                    if data.get("extra_cache_list"):
+                        disk["cache_mode"] = data["extra_cache_list"][len(volume_list) - 1]
+                    volume_list.append(disk)
             elif data["template"]:
                 path = conn.clone_from_template(data["name"], conn.get_volume_path(data["template"], data["template_pool"]), data["storage"],
                                                 meta_prealloc, default_disk_owner_uid, default_disk_owner_gid)
@@ -1079,7 +1104,10 @@ class CreateInstance(Kind):
             else:
                 for image, (device, bus) in zip(data["images"].split(","), data["devices"]):
                     pool, _sep, name = image.partition("/")  # an existing volume is "pool/volume"
-                    volume_list.append(volume(conn.get_volume_path(name, pool), device, bus))
+                    disk = volume(conn.get_volume_path(name, pool), device, bus)
+                    if data.get("image_cache_list"):
+                        disk["cache_mode"] = data["image_cache_list"][len(volume_list)]
+                    volume_list.append(disk)
 
             if data.get("iso"):
                 volume_list.append(volume(_installation_media(conn, data), "cdrom", data["add_cdrom"]))
@@ -1105,8 +1133,8 @@ class CreateInstance(Kind):
                 networks=data["networks"],
                 virtio=data["virtio"],
                 listener_addr=data["listener_addr"],
-                nwfilter=data["nwfilter"],
-                net_model="virtio" if data["net_model"] == "default" else data["net_model"],
+                nwfilter=data.get("nwfilter_list", data["nwfilter"]),
+                net_model=data.get("net_model_list", "virtio" if data["net_model"] == "default" else data["net_model"]),
                 video=data["video"],
                 console_pass="random",  # without one, anyone reaching the VNC port is in
                 mac=data["mac"],
@@ -1259,7 +1287,10 @@ class MigrateInstance(Kind):
     def validate(self, user, params):
         if not user.is_superuser:
             raise PermissionDenied
-        migration_target(_instance(params["instance"]), params["target"])
+        instance = _instance(params["instance"])
+        target = migration_target(instance, params["target"])
+        if params["live"]:
+            instance.compute.require_live_peer(target)
 
     def plan(self, user, params):
         instance = _instance(params["instance"])
@@ -1289,7 +1320,9 @@ class MigrateInstance(Kind):
         instance = _instance(op.params["instance"])
         if instance.compute_id != op.intent["compute"]:
             raise util.OperationError(MOVED)
-        migration_target(instance, op.params["target"])
+        target = migration_target(instance, op.params["target"])
+        if op.params["live"]:
+            instance.compute.require_live_peer(target)
 
     def run(self, op, ctx):
         p = op.params

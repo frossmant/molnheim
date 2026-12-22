@@ -19,7 +19,7 @@
                         <label class="form-label small" for="migrate_compute">{% trans "To" %}</label>
                         <select class="form-select" name="compute_id" id="migrate_compute">
                             {% for comp in computes %}
-                            {% if comp.id != compute.id %}<option value="{{ comp.id }}">{{ comp.name }}</option>{% endif %}
+                            {% if comp.id != compute.id %}<option value="{{ comp.id }}"{% if compute.cluster and comp.cluster == compute.cluster and comp.site_name == compute.site_name and comp.customer == compute.customer %} data-peer{% endif %}>{{ comp.name }}</option>{% endif %}
                             {% endfor %}
                         </select>
                     </div>
@@ -50,6 +50,7 @@
                                 <input class="form-check-input" type="checkbox" role="switch" name="live_migrate" value="true" id="vm_live_migrate" aria-describedby="live-help" checked>
                                 <label class="form-check-label fw-semibold" for="vm_live_migrate">{% trans "Live migration" %}</label>
                             </div>
+                            <p id="cluster-help" class="small text-warning mt-1 mb-0" hidden>{% trans "Live migration requires both hosts to be in the same cluster." %}</p>
                             <p class="small text-body-secondary mt-1 mb-0" id="live-help">{% trans "The VM keeps running while its memory is copied. Off, it is paused for the transfer." %}</p>
                         </div>
                         {% if instance.status == 1 %}

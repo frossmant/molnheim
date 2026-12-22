@@ -4,6 +4,26 @@
 
 ### Features
 
+- Align dashboard events by time, target and message.
+- Manage pools by cluster and choose an existing ISO pool.
+- Check cluster storage and restrict live migration to cluster peers.
+- Open Balance from Performance tuning.
+
+- Warn about unavailable named volumes in the migration preview.
+- Open the API reference and Swagger UI from the account section.
+- Run and schedule Molnheim backups from the Backups page.
+- Name backup targets after their storage pools.
+- Default new pool paths to `/var/lib/libvirt/pools/`.
+- Manage templates and flavors on one page.
+- Compare live host charts, CPU topology and vCPU overcommit.
+- Organize hosts by datacenter, customer and cluster.
+- Warn about unavailable cluster pools and VM volumes.
+- Choose an existing storage pool for ISO uploads.
+- Set profile language and appearance, and see job and alarm notifications.
+- Review sustained VM load and Windows settings from the navigation bar.
+- Choose hosts and configure disks and network adapters in the VM wizard.
+- Open consoles automatically and use direct sidebar links.
+
 - Review and acknowledge per-VM tuning suggestions.
 - Browse inventory and follow jobs and alarms across pages.
 - Review backup protection and host load, and reuse VM permission templates.

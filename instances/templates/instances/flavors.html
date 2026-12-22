@@ -1,9 +1,28 @@
 {% extends "base.html" %}
 {% load i18n %}
-{% block title %}{% trans "Flavors" %}{% endblock %}
-{% block page_heading %}{% trans "Flavors" %}{% endblock %}
+{% block title %}{% trans "Templates" %} &amp; {% trans "Flavors" %}{% endblock %}
+{% block page_heading %}{% trans "Templates" %} &amp; {% trans "Flavors" %}{% endblock %}
 {% block content %}
-<div class="card col-xl-8">
-    {% include 'create_flavors.html' %}
+<nav class="nav nav-pills mb-3">
+    <a class="nav-link{% if not templates_tab %} active{% endif %}" href="{% url 'instances:flavors' %}">{% trans "Flavors" %}</a>
+    <a class="nav-link{% if templates_tab %} active{% endif %}" href="?tab=templates">{% trans "Templates" %}</a>
+</nav>
+{% if templates_tab %}
+<div class="card col-xl-8" id="templates">
+    <ul class="list-group list-group-flush">
+    {% for vm in templates %}
+        <li class="list-group-item d-flex flex-wrap gap-3 align-items-center py-3">
+            <div class="me-auto"><a class="fw-semibold" href="{% url 'instances:instance' vm.pk %}">{{ vm.name }}</a>
+            <div class="small text-body-secondary">{{ vm.compute.name }}</div></div>
+            <a href="{% url 'instances:instance' vm.pk %}#options">{% trans "Settings" %}</a>
+            <a class="btn btn-sm btn-outline-primary" href="{% url 'instances:instance' vm.pk %}#clone">{% trans "Clone" %}</a>
+        </li>
+    {% empty %}
+        <li class="list-group-item py-3">{% trans "Use the template switch in a powered-off VM’s settings to make it available here." %}</li>
+    {% endfor %}
+    </ul>
 </div>
+{% else %}
+<div class="card col-xl-8">{% include 'create_flavors.html' %}</div>
+{% endif %}
 {% endblock %}

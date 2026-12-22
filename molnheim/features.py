@@ -40,7 +40,7 @@ ADMIN = names("accounts", "user_instance_create user_instance_update user_instan
     health group_list group_create group_update group_delete user_list user_create user_update user_delete
     user_block user_unblock logs logs_export tombstone_list tombstone_delete tag_list tag_update tag_delete
 """) | names("vmbackups", """
-    index verify restore_disk policies policy_new policy targets target_new pools target
+    index panel verify restore_disk policies policy_new policy targets target_new pools target
 """) | names("instances", """
     flavors flavor_create flavor_delete bulk_tag add_owner set_protected set_disk_limit set_tags
 """) | set("""

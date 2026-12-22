@@ -14,6 +14,8 @@ Use regular files for certificates and keys. Linked certificate files prevent a 
 
 ## Panel backups
 
+Administrators can open **Backups → Molnheim** to request a backup at the next minute, see the latest result or change the daily time in the panel time zone. `MOLNHEIM_BACKUPS_ENABLED=false` disables the daily schedule. Manual and scheduled backups share retention.
+
 The container runs a panel backup at 03:15 daily and keeps the seven newest backups in `/srv/molnheim/backups` by default. Set `MOLNHEIM_DAILY_BACKUP_KEEP` to change this count (1–3650). The offline updater uses `MOLNHEIM_BACKUP_KEEP` separately. The SSH directory includes nested and hidden files. SSH symlinks are skipped. Each includes the database, secret key, worker identity, SSH keys, TLS certificates and any local settings or wizard configuration. SQLite backups include an integrity check. PostgreSQL uses a custom-format dump. Back up your Compose files and `.env` separately.
 
 Run a backup now and copy it to a private directory on the host.

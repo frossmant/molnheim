@@ -42,6 +42,7 @@ class UserSSHKey(models.Model):
 
 
 class UserAttributes(models.Model):
+    language = models.CharField(max_length=16, default="", blank=True, editable=False)
     theme = models.CharField(max_length=64, blank=True, default="", editable=False)
     user = models.OneToOneField(User, on_delete=models.CASCADE)
     can_clone_instances = models.BooleanField(default=True)

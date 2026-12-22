@@ -30,6 +30,18 @@ class PoolPageTests(TestCase):
                                                   "type": "qcow2"}]
         self.conn.volume_users.return_value = {}
 
+    def test_existing_share_as_iso_pool(self):
+        self.conn.get_size.return_value = (10, 4)
+        self.conn.get_type.return_value = "netfs"
+        url = reverse("storage", args=[self.compute.pk, "nas_iso"])
+        self.assertContains(self.client.get(url), "Use as ISO pool")
+        self.client.post(url, {"use_iso": "1"})
+        self.assertContains(self.client.get(url), "Upload ISO")
+        self.client.post(url, {"reset_iso": "1"})
+        self.assertContains(self.client.get(url), "New volume")
+        self.conn.get_type.return_value = "logical"
+        self.assertEqual(self.client.post(url, {"use_iso": "1"}).status_code, 400)
+
     def test_the_page_answers_while_a_volume_is_cloned(self):
         self.conn.get_size.return_value = (0, 0)  # an iSCSI pool without LUNs
         response = self.client.get(reverse("storage", args=[self.compute.pk, "default"]))

@@ -18,8 +18,8 @@ from vrtManager import util
 class MigrationBookkeepingTests(TestCase):
     def setUp(self):
         self.admin = get_user_model().objects.create_superuser("mb-admin", "mb@example.com", "pw")
-        self.source = Compute.objects.create(name="mb-src", hostname="198.51.100.8", login="root", password="", type=2)
-        self.dest = Compute.objects.create(name="mb-dst", hostname="198.51.100.9", login="root", password="", type=2)
+        self.source = Compute.objects.create(cluster="lab", name="mb-src", hostname="198.51.100.8", login="root", password="", type=2)
+        self.dest = Compute.objects.create(cluster="lab", name="mb-dst", hostname="198.51.100.9", login="root", password="", type=2)
         self.vm = Instance.objects.create(compute=self.source, name="vm", uuid="u-mb", is_template=True)
 
     def migrate(self, vm=None, up=True, autostart=False, autostart_error=None):

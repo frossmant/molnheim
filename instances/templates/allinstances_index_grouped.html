@@ -34,7 +34,7 @@
                         </td>
                         <td colspan="{% if app_settings.VM_DRBD_STATUS == 'True' %}3{% else %}2{% endif %}">
                             <div class="d-flex flex-wrap align-items-center gap-2">
-                                <a class="fw-semibold" href="{% url 'overview' compute.id %}">{{ compute.name }}</a>
+                                <a class="fw-semibold" href="{% url 'overview' compute.id %}">{{ compute.name }}</a> {% if request.user.is_superuser %}<small class="text-body-secondary text-break">{{ compute.placement }}</small>{% endif %}
                                 {% if compute.status is True %}
                                     <span class="badge bg-success-subtle text-success-emphasis">{% trans "Connected" %}</span>
                                 {% else %}

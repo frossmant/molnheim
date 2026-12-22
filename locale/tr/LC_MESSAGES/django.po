@@ -1942,10 +1942,6 @@ msgstr "Görünüm"
 msgid "Language"
 msgstr "Dil"
 
-#: appsettings/templates/appsettings.html:44
-msgid "Yours only, in this browser"
-msgstr "Yalnızca sizin için, bu tarayıcıda"
-
 #: appsettings/templates/appsettings.html:45
 msgid "Change language"
 msgstr "Dili değiştir"
@@ -4869,11 +4865,6 @@ msgstr "Henüz hazır boyut yok."
 #: instances/templates/create_steps.html:3
 msgid "Create a VM"
 msgstr "Sanal makine oluştur"
-
-#: instances/templates/create_steps.html:18
-#: instances/templates/create_steps.html:20
-msgid "Details"
-msgstr "Ayrıntılar"
 
 #: instances/templates/instance.html:39
 #: instances/templates/instance_actions.html:13
@@ -13688,14 +13679,6 @@ msgstr "Sistem olayları"
 msgid "No events yet."
 msgstr "Henüz olay yok."
 
-#: instances/templates/instances/access_tab.html:13
-msgid "Open console here"
-msgstr "Konsolu burada aç"
-
-#: instances/templates/instances/access_tab.html:15
-msgid "Open in new window"
-msgstr "Yeni pencerede aç"
-
 #: instances/templates/instances/dashboard_jobs.html:3
 msgid "Recent operations"
 msgstr "Son işlemler"
@@ -13860,10 +13843,6 @@ msgstr "Değiştir"
 msgid "Worker unavailable"
 msgstr "İşleyici kullanılamıyor"
 
-#: instances/workspace.py:90
-msgid "Default"
-msgstr "Varsayılan"
-
 #: templates/dock.html:6
 msgid "Inventory"
 msgstr "Envanter"
@@ -13935,3 +13914,125 @@ msgstr "Korumasız"
 #| msgid "Restore backup"
 msgid "Latest backup"
 msgstr "Son yedek"
+
+#: accounts/templates/profile.html:12
+msgid "Edit profile"
+msgstr "Profili düzenle"
+
+#: appsettings/templates/appsettings.html:59
+msgid "Default for users without a personal language"
+msgstr "Kişisel dil seçmeyenler için varsayılan"
+
+#: computes/cluster.py:48 templates/cluster_result.html:5
+msgid "Cluster storage"
+msgstr "Küme depolaması"
+
+#: computes/models.py:154 computes/reach.py:35
+#: instances/templates/instances/migrate_tab.html:53
+msgid "Live migration requires both hosts to be in the same cluster."
+msgstr "Canlı taşıma için iki sunucu aynı kümede olmalıdır."
+
+#: computes/templates/computes/list.html:106
+msgid "CPU overcommit"
+msgstr "CPU aşırı tahsisi"
+
+#: computes/templates/computes/list.html:108
+msgid "CPU overcommit if all VMs start"
+msgstr "Tüm sanal makineler başlarsa CPU aşırı tahsisi"
+
+#: computes/views.py:620 instances/workspace.py:128
+#: templates/placement.html:14
+msgid "Customer"
+msgstr "Müşteri"
+
+#: computes/views.py:621 instances/workspace.py:129
+#: templates/placement.html:14
+msgid "Cluster"
+msgstr "Küme"
+
+#: instances/templates/dashboard.html:45
+msgid "Live"
+msgstr "Canlı"
+
+#: instances/templates/instances/flavors.html:3
+#: instances/templates/instances/flavors.html:4
+#: instances/templates/instances/flavors.html:8 templates/navbar.html:28
+msgid "Templates"
+msgstr "Şablonlar"
+
+#: instances/templates/instances/migrate_plan.html:7
+msgid ""
+"The destination cannot use this volume. Check shared storage. To copy an "
+"eligible file instead, use its absolute path in the VM definition."
+msgstr ""
+"Hedef bu birimi kullanamıyor. Paylaşılan depolamayı kontrol edin. Uygun bir "
+"dosyayı kopyalamak için VM tanımında mutlak yolunu kullanın."
+
+#: instances/tuning.py:25
+msgid ""
+"Review Hyper-V enlightenments for Windows and check migration compatibility."
+msgstr ""
+"Windows için Hyper-V iyileştirmelerini ve taşıma uyumluluğunu inceleyin."
+
+#: instances/tuning.py:27
+msgid ""
+"Review the legacy display adapter and check guest drivers before switching."
+msgstr ""
+"Değiştirmeden önce eski ekran kartını ve konuk sürücülerini inceleyin."
+
+#: instances/tuning.py:29
+msgid "Review whether the VM should restart after a crash."
+msgstr "Çökme sonrası sanal makinenin yeniden başlatılmasını değerlendirin."
+
+#: instances/tuning.py:72
+msgid "Sustained CPU load. Review the workload and vCPU allocation."
+msgstr "Sürekli CPU yükü. İş yükünü ve vCPU tahsisini inceleyin."
+
+#: instances/tuning.py:74
+msgid "Low usable guest memory. Review memory allocation."
+msgstr "Konukta kullanılabilir bellek az. Bellek tahsisini inceleyin."
+
+#: storages/templates/create_stg_block.html:181
+msgid "Create on all cluster hosts"
+msgstr "Tüm küme sunucularında oluştur"
+
+#: storages/templates/storage.html:31 storages/templates/storage.html:102
+msgid "Reset ISO pool"
+msgstr "ISO havuzunu sıfırla"
+
+#: storages/templates/storage.html:33 storages/templates/storage.html:104
+msgid "Use as ISO pool"
+msgstr "ISO havuzu olarak kullan"
+
+#: storages/views.py:79
+msgid "Check the cluster hosts and pool type."
+msgstr "Küme sunucularını ve havuz türünü kontrol edin."
+
+#: storages/views.py:159
+msgid "Pool created"
+msgstr "Havuz oluşturuldu"
+
+#: templates/api_docs.html:3 templates/api_docs.html:4
+#: templates/navbar.html:90
+msgid "API documentation"
+msgstr "API belgeleri"
+
+#: templates/cluster_result.html:6
+msgid "These hosts cannot access the listed storage or could not be checked."
+msgstr "Bu sunucular belirtilen depolamaya erişemiyor veya denetlenemedi."
+
+#: templates/panel_backup.html:11
+msgid ""
+"Includes the panel database, settings and private keys. Back up VM disks "
+"separately."
+msgstr ""
+"Panel veritabanı, ayarlar ve özel anahtarlar dahildir. Sanal makine "
+"disklerini ayrı yedekleyin."
+
+#: templates/panel_backup.html:12
+msgid "Backups to keep"
+msgstr "Saklanacak yedek sayısı"
+
+#: templates/panel_backup.html:14
+msgid "Backup queued for the next minute."
+msgstr "Yedekleme sonraki dakika için sıraya alındı."

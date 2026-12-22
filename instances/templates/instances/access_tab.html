@@ -8,14 +8,7 @@
                 {% if not can_open_console %}
                 <p class="mb-0">{% trans "Only the owners of this instance and administrators can open its console." %}</p>
                 {% elif instance.status == 1 or instance.status == 3 %}
-                {# one window per VM: opening it again reloads it; a paused VM shows its last screen #}
-                <div class="d-flex flex-wrap align-items-center gap-2 gap-sm-3">
-                    <button type="button" class="btn btn-primary" id="inline-open" aria-controls="inline-console" aria-expanded="false">{% trans "Open console here" %}</button>
-                    <button type="button" class="btn btn-outline-secondary" id="console_button"
-                            data-url="{% url 'console' compute.id instance.uuid %}" data-window="console-{{ instance.uuid }}">{% trans "Open in new window" %}</button>
-                    <button type="button" class="btn btn-outline-secondary" id="inline-close" hidden>{% trans "Close console" %}</button>
-                </div>
-                <div id="inline-console"></div>
+                <div id="inline-console" data-url="{% url 'console' compute.id instance.uuid %}"></div>
                 {% if vdi_reachable %}
                 <div class="row g-2 align-items-center mt-2">
                     <label for="vdi_url_input" class="col-12 col-sm-3 col-lg-2 col-form-label">{% trans "Remote viewer" %}</label>

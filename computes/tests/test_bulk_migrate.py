@@ -29,8 +29,8 @@ class BulkMigratePageTests(TestCase):
     def setUp(self):
         self.conn = libvirt.open("test:///default")
         self.addCleanup(self.conn.close)
-        self.compute = Compute.objects.create(name="ev", hostname="localhost", login="", password="", type=4)
-        self.other = Compute.objects.create(name="ev-other", hostname="198.51.100.31", login="", password="", type=4)
+        self.compute = Compute.objects.create(cluster="lab", name="ev", hostname="localhost", login="", password="", type=4)
+        self.other = Compute.objects.create(cluster="lab", name="ev-other", hostname="198.51.100.31", login="", password="", type=4)
         self.vms = {}
         for name, running, disk in (("ev-run", True, ""), ("ev-off", False, ""), ("ev-local", True, LOCAL)):
             domain = self.conn.defineXML(DOMAIN.format(name=name, disk=disk.format(name=name)))
@@ -76,7 +76,7 @@ class BulkMigratePageTests(TestCase):
         self.assertIn("not on storage both hosts share", local.getparent().getparent().text_content())
 
     def test_a_host_in_maintenance_is_no_destination(self):
-        Compute.objects.create(name="ev-rest", hostname="198.51.100.32", login="", password="", type=4, maintenance_since=timezone.now())
+        Compute.objects.create(cluster="lab", name="ev-rest", hostname="198.51.100.32", login="", password="", type=4, maintenance_since=timezone.now())
         page = self.page()
         self.assertEqual(page.xpath("//select[@id='bulk-migrate-target']"), [])  # one destination left: no choice
         self.assertNotIn("ev-rest", page.text_content())
@@ -103,7 +103,7 @@ class BulkMigratePageTests(TestCase):
     def test_one_destination_is_named_and_several_are_a_choice(self):
         self.assertEqual(self.page().xpath("//select[@name='target']"), [])
         self.assertIn("ev-other", self.page().xpath("//div[contains(@class, 'card-header')]/span/text()"))
-        Compute.objects.create(name="ev-third", hostname="198.51.100.32", login="", password="", type=4)
+        Compute.objects.create(cluster="lab", name="ev-third", hostname="198.51.100.32", login="", password="", type=4)
         self.assertEqual(self.page().xpath("//select[@name='target']/option/text()"),
                          ["Spread over the other hosts", "ev-other", "ev-third"])
 
@@ -116,7 +116,7 @@ class BulkMigratePageTests(TestCase):
                                                                form.xpath(".//input[@name='target']/@value"))}
 
     def test_with_several_hosts_the_vms_spread_over_them(self):
-        Compute.objects.create(name="ev-third", hostname="198.51.100.32", login="", password="", type=4)
+        Compute.objects.create(cluster="lab", name="ev-third", hostname="198.51.100.32", login="", password="", type=4)
         self.assertEqual(self.spread(self.page()), {"ev-run": "ev-other"})
         both = [self.vms["ev-run"].pk, self.vms["ev-off"].pk]
         # a shut-off VM ticked goes too, to the host the running one left emptier
@@ -125,7 +125,7 @@ class BulkMigratePageTests(TestCase):
         self.assertEqual(self.spread(self.page(shown=both, vm=both[1:])), {"ev-off": "ev-other"})
 
     def test_the_vms_spread_also_when_this_hosts_capacity_cannot_be_read(self):
-        Compute.objects.create(name="ev-third", hostname="198.51.100.32", login="", password="", type=4)
+        Compute.objects.create(cluster="lab", name="ev-third", hostname="198.51.100.32", login="", password="", type=4)
         real = Compute.capacity.func
 
         def capacity(host):
@@ -135,7 +135,7 @@ class BulkMigratePageTests(TestCase):
             self.assertEqual(self.spread(self.page()), {"ev-run": "ev-other"})
 
     def test_spread_vms_go_in_one_bulk_migration_job_with_their_hosts(self):
-        third = Compute.objects.create(name="ev-third", hostname="198.51.100.32", login="", password="", type=4)
+        third = Compute.objects.create(cluster="lab", name="ev-third", hostname="198.51.100.32", login="", password="", type=4)
         run, off = self.vms["ev-run"].pk, self.vms["ev-off"].pk
         response = self.client.post(reverse("bulk_migrate", args=[self.compute.id]),
                                     {"spread": "1", "instance": [run, off], "target": [self.other.pk, third.pk],
@@ -165,8 +165,8 @@ class Ctx:
 
 class BulkMigrateJobTests(TestCase):
     def setUp(self):
-        self.compute = Compute.objects.create(name="ej", hostname="192.0.2.40", login="", password="", type=4)
-        self.other = Compute.objects.create(name="ej-other", hostname="192.0.2.41", login="", password="", type=4)
+        self.compute = Compute.objects.create(cluster="lab", name="ej", hostname="192.0.2.40", login="", password="", type=4)
+        self.other = Compute.objects.create(cluster="lab", name="ej-other", hostname="192.0.2.41", login="", password="", type=4)
         self.vms = [Instance.objects.create(compute=self.compute, name=f"ej-{n}", uuid=f"00000000-0000-4000-8000-00000000000{n}")
                     for n in range(3)]
         self.admin = get_user_model().objects.create_superuser("ej-admin", "ej@example.com", "pw")
@@ -222,7 +222,7 @@ class BulkMigrateJobTests(TestCase):
             claims.admit({claims.reconcile_key(self.compute.pk): Claim.EXCLUSIVE}, holder="test")
 
     def test_a_vm_that_left_the_host_meanwhile_stays_where_it_went(self):
-        third = Compute.objects.create(name="ej-third", hostname="192.0.2.42", login="", password="", type=4)
+        third = Compute.objects.create(cluster="lab", name="ej-third", hostname="192.0.2.42", login="", password="", type=4)
         left = self.vms[2]
 
         def ends(job):  # while the first migrations run, the last VM is moved to a third host
@@ -277,7 +277,7 @@ class BulkMigrateJobTests(TestCase):
         self.assertEqual(self.migrations.exclude(pk=stuck.pk).count(), 2)
 
     def test_a_migration_from_a_host_the_vm_left_is_refused(self):
-        third = Compute.objects.create(name="ej-third", hostname="192.0.2.42", login="", password="", type=4)
+        third = Compute.objects.create(cluster="lab", name="ej-third", hostname="192.0.2.42", login="", password="", type=4)
         raw = {"instance": self.vms[0].pk, "source": third.pk, "target": self.other.pk}
         with self.assertRaisesRegex(util.OperationError, "moved to another compute"):
             jobs.submit("instance.migrate", self.admin, raw, "key-mig00003")

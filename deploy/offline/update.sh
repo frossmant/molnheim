@@ -87,12 +87,37 @@ fi
 schema() {
     "$engine" run --rm --network none --pull=never -v "$data:/check:ro" \
         --entrypoint /srv/molnheim/venv/bin/python "$old" -c '
-import sqlite3, json
-db = sqlite3.connect("file:/check/db.sqlite3?mode=ro", uri=True)
-if db.execute("pragma quick_check").fetchone() == ("ok",):
-    print(json.dumps([db.execute(sql).fetchall() for sql in (
-        "select app, name from django_migrations order by app, name",
-        "select sql from sqlite_master order by type, name")]))' || return 1
+import json, shutil, sqlite3, sys, tempfile
+from pathlib import Path
+
+# The panel is stopped. SQLite may need to rebuild the WAL index, even
+# for a read-only check. Never create it in the production data directory.
+try:
+    with tempfile.TemporaryDirectory() as tmp:
+        for suffix in ("", "-wal", "-journal"):
+            src = Path("/check/db.sqlite3" + suffix)
+            try:
+                src.lstat()
+            except FileNotFoundError:
+                if not suffix:
+                    raise
+                continue
+            if src.is_symlink() or not src.is_file():
+                raise OSError("Unexpected file type: " + src.name)
+            shutil.copyfile(src, Path(tmp) / src.name)
+        db = sqlite3.connect("file:" + tmp + "/db.sqlite3?mode=rw", uri=True)
+        try:
+            if db.execute("pragma quick_check").fetchall() != [("ok",)]:
+                raise sqlite3.DatabaseError("SQLite quick_check failed")
+            result = [db.execute(sql).fetchall() for sql in (
+                "select app, name from django_migrations order by app, name",
+                "select sql from sqlite_master order by type, name")]
+        finally:
+            db.close()
+    print(json.dumps(result))
+except (OSError, sqlite3.Error) as error:
+    print("SQLite rollback check failed:", error, file=sys.stderr)
+    sys.exit(1)' || return 1
 }
 before=
 compose() {
@@ -115,6 +140,9 @@ if [ -n "$old" ] || [ -n "$contents" ]; then
         "$engine" stop -t 95 molnheim
         if [ -f .env.healthy ] && ! grep -Eq '^MOLNHEIM_(DB_HOST=.+|DATABASE=postgresql)' .env .env.healthy; then
             before=$(schema) || before=
+            if [ -z "$before" ]; then
+                echo "Warning: automatic rollback unavailable. Continuing with backup and health checks." >&2
+            fi
         fi
     fi
     if ! as_owner tar -czf - -C "$data" . -C "$config" . > "$snapshot.part" || ! tar -tvzf "$snapshot.part" > "$snapshot.list" ||

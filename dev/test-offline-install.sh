@@ -9,6 +9,47 @@ cp deploy/offline/*.sh deploy/offline/.env.example deploy/offline/docker-compose
 cd "$tmp/kit"
 sh -n install.sh
 sh -n update.sh
+# Run the updater probe against stopped SQLite snapshots without a Docker daemon.
+python3 - <<'PY'
+import json
+from pathlib import Path
+import shutil
+import sqlite3
+import subprocess
+import sys
+
+source = Path("update.sh").read_text().split('python "$old" -c '+chr(39), 1)[1].split(chr(39), 1)[0]
+snapshot = Path("check")
+snapshot.mkdir()
+probe = source.replace("/check/db.sqlite3", "check/db.sqlite3")
+
+def check(valid=True):
+    before = {p: p.read_bytes() for p in snapshot.iterdir()}
+    result = subprocess.run([sys.executable, "-c", probe], capture_output=True, text=True)
+    assert before == {p: p.read_bytes() for p in snapshot.iterdir()}
+    if valid:
+        assert result.returncode == 0, result.stderr
+        return json.loads(result.stdout)[0]
+    assert result.returncode and not result.stdout and "Traceback" not in result.stderr
+
+check(False)
+db = sqlite3.connect("source.db")
+assert db.execute("pragma journal_mode=wal").fetchone()[0] == "wal"
+db.execute("create table django_migrations(app text, name text)")
+db.execute("pragma wal_checkpoint(truncate)")
+db.execute("insert into django_migrations values (?, ?)", ("computes", "0018_cluster"))
+db.commit()
+target = snapshot / "db.sqlite3"
+shutil.copyfile("source.db", target)
+assert check() == []
+wal = snapshot / "db.sqlite3-wal"
+shutil.copyfile("source.db-wal", wal)
+db.close()
+assert check() == [["computes", "0018_cluster"]]
+wal.unlink()
+target.write_bytes(b"invalid database")
+check(False)
+PY
 mkdir images bin
 export PATH="$PWD/bin:$PATH"
 echo 'echo panel.test' > bin/hostname

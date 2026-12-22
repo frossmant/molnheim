@@ -4,6 +4,8 @@
 
 ### Features
 
+- Check SQLite rollback compatibility on a private copy during offline updates.
+
 - Manage clusters and browse hosts, VMs, networks and storage in Infrastructure.
 - Show each dashboard graph at full width.
 - Separate configuration, instance and host metrics, and cluster migration plans in Performance tuning.

@@ -64,6 +64,10 @@
     <dd class="col-md-9">{{ installation.ca|join:", "|default:"—" }}</dd>
     <dt class="col-md-3">{% trans "SSH key" %}</dt>
     <dd class="col-md-9"><code>{{ installation.ssh|default:"—" }}</code></dd>
+    {% for host, key in ssh_hosts %}
+    <dt class="col-md-3"><a href="{% url 'compute_diagnostics' host.pk %}">{{ host.name }}</a></dt>
+    <dd class="col-md-9">{{ key.name }} · <code>{{ key.fingerprint|default:"—" }}</code></dd>
+    {% endfor %}
     <dt class="col-md-3">{% trans "Backups" %}</dt>
     <dd class="col-md-9">{{ installation.backup|date:"Y-m-d H:i T"|default:"—" }}</dd>
   </dl>

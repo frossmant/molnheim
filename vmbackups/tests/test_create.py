@@ -9,6 +9,7 @@ from uuid import uuid4
 import libvirt
 from django.contrib.auth import get_user_model
 from django.test import TransactionTestCase
+from django.urls import reverse
 from lxml import html as lxml_html
 
 from appsettings.settings import get_settings
@@ -611,10 +612,13 @@ class BackupTabTests(PageControls, TransactionTestCase):
             self.assertIn("nfs1", page.xpath("string(//select[@id='backup-target'])"))
             self.assertIn("3\xa0GiB", page.xpath("string(//div[@id='backups']//table)"))
             backup_proxy.return_value.backup_plan.side_effect = OperationError("%(vm)s has TPM state", vm="ctl-vm")
-            self.controls(admin)
-            page = lxml_html.fromstring(self.last_page)
-            self.assertIn("ctl-vm has TPM state", page.xpath("string(//div[@id='backups'])"))
-            self.assertFalse(page.xpath("//div[@id='backups']//form[contains(@action, '/create/')]"))
+            backup_proxy.assert_not_called()
+            self.assertTrue(page.xpath("//form[@id='backup-create' and @hidden]"))
+            url = reverse("instances:instance", args=[self.instance.pk]) + "?fragment=backup-check"
+            self.assertEqual(self.client.get(url).json()["problem"], "ctl-vm has TPM state")
+            self.client.force_login(self.user("no-backups", owner={"is_change": True}))
+            self.assertEqual(self.client.get(url).status_code, 403)
+            backup_proxy.assert_called_once()
 
     def test_an_owner_gets_no_link_to_a_job_they_cannot_open(self):
         owner = self.user("tab-owner3", perms=("backup_instances",), owner={"is_change": True})

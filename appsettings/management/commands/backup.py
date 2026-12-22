@@ -1,5 +1,6 @@
 # Modified for Molnheim.
 import fcntl
+import json
 import os
 import shutil
 import sqlite3
@@ -12,7 +13,25 @@ from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 from django.db import connection
 
+from appsettings.integrity import MANIFEST, checksums, verify
+
 PREFIX = "molnheim-backup-"
+
+
+def copy_credentials(folder, target, *, skip_links=False):
+    """Only save regular files and directories that offline restore accepts."""
+    def check(directory, names):
+        ignored = []
+        for name in names:
+            path = Path(directory) / name
+            if skip_links and path.is_symlink():
+                ignored.append(name)
+                continue
+            if path.is_symlink() or not (path.is_dir() or path.is_file()):
+                raise CommandError(f"Replace the link or special file before backup: {path}")
+        return ignored
+
+    shutil.copytree(folder, target, ignore=check, copy_function=shutil.copyfile)
 
 
 class Command(BaseCommand):
@@ -20,9 +39,22 @@ class Command(BaseCommand):
             "SSH keys and TLS certificates of the panel's user into a new directory in backups/, then delete all but the newest --keep backups.")
 
     def add_arguments(self, parser):
-        parser.add_argument("--keep", type=int, default=7, help="how many backups to keep (default 7)")
+        parser.add_argument("--keep", type=int, default=os.getenv("MOLNHEIM_DAILY_BACKUP_KEEP", "7"), help="number of daily copies to keep")
 
     def handle(self, *args, keep, **options):
+        try:
+            self.create(keep)
+        except Exception:
+            from instances.monitoring import event
+            try:
+                event("Panel backup", "Backup failed. Check container logs and available disk space.", True)
+            except Exception:
+                # A database failure must not mask the original backup error.
+                import logging
+                logging.getLogger(__name__).warning("Could not record backup alert")
+            raise
+
+    def create(self, keep):
         if keep < 1:
             raise CommandError("--keep must be at least 1")
         os.umask(0o077)  # the database holds compute passwords and keys
@@ -41,6 +73,8 @@ class Command(BaseCommand):
         partial.mkdir()
         try:
             self.copy(partial)
+            (partial / MANIFEST).write_text(json.dumps(checksums(partial), sort_keys=True))
+            verify(partial)
             partial.rename(backups / name)
         except BaseException:
             shutil.rmtree(partial, ignore_errors=True)
@@ -80,17 +114,14 @@ class Command(BaseCommand):
         for name in ("tls", "ca"):
             folder = data / name
             if folder.is_dir():
-                shutil.copytree(folder, to / name, symlinks=True)
+                copy_credentials(folder, to / name)
         ssh = Path.home() / ".ssh"
         if ssh.is_dir():
-            (to / "ssh").mkdir()
-            for source in ssh.iterdir():
-                if source.is_file() and not source.is_symlink():
-                    shutil.copyfile(source, to / "ssh" / source.name)
-        # the TLS client certificates libvirt reads (~/.pki/libvirt); a link stays a link
+            copy_credentials(ssh, to / "ssh", skip_links=True)
+        # the TLS client certificates libvirt reads (~/.pki/libvirt)
         pki = Path.home() / ".pki"
         if pki.is_dir():
-            shutil.copytree(pki, to / "pki", symlinks=True)
+            copy_credentials(pki, to / "pki")
         if (settings.BASE_DIR / ".git").exists():
             commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=settings.BASE_DIR, capture_output=True, text=True)
             if commit.returncode == 0:

@@ -26,8 +26,8 @@ class NoPciSlotTests(TestCase):
                                                 uuid="aaaaaaaa-7777-2222-3333-444444444444")
 
     def post(self, view, data, error):
-        with patch("instances.models.wvmInstance") as wvm, patch("instances.views.wvmStorage") as storage, \
-                patch("instances.views.wvmCreate") as create:
+        with patch("instances.models.wvmInstance") as wvm, patch("instances.views.storage.wvmStorage") as storage, \
+                patch("instances.views.storage.wvmCreate") as create:
             proxy = wvm.return_value
             proxy.get_disk_devices.return_value = proxy.get_media_devices.return_value = []
             proxy.get_disk_bus_types.return_value = ["virtio", "sata", "scsi"]

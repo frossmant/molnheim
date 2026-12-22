@@ -14,8 +14,11 @@
     </button>
     <div class="collapse navbar-collapse" id="navbar">
       <ul class="navbar-nav">
+        {% view_active request 'index' as dash %}
+        <li class="nav-item">
+          <a class="nav-link {{ dash }}" href="{% url 'index' %}" aria-label="Dashboard" title="Dashboard"{% if dash %} aria-current="page"{% endif %}><i class="bi bi-speedometer2"></i><span class="dashboard-label">Dashboard</span></a>
+        </li>
         {% app_active request 'instances' as here %}
-        {% if not here %}{% view_active request 'index' as here %}{% endif %}
         <li class="nav-item">
           <a class="nav-link {{ here }}" href="{% url 'instances:index' %}"{% if here %} aria-current="page"{% endif %}>{% bs_icon 'pc-display-horizontal' %} {% trans "Instances" %}</a>
         </li>

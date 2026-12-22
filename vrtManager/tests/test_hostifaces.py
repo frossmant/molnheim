@@ -105,7 +105,7 @@ class HostReadingTestCase(TestCase):
     def test_read_over_the_connection_s_ssh_login_with_read_only_commands(self):
         hostifaces.all_interfaces(no_driver_conn("qemu+ssh://admin@kvm01:2222/system?keyfile=/k"))
         cmd, script = self.ran[0]
-        self.assertEqual(cmd, ["ssh", "-T", "-o", "BatchMode=yes", "-o", "ConnectTimeout=8",
+        self.assertEqual(cmd, ["ssh", "-T", "-o", "BatchMode=yes", "-o", "StrictHostKeyChecking=yes", "-o", "ConnectTimeout=8",
                                "-p", "2222", "-l", "admin", "-i", "/k", "kvm01", "sh", "-s"])
         for change in ("add-", "del-", "-- set", " set ", "connection up", "connection down", "link set", "addr add"):
             self.assertNotIn(change, script)

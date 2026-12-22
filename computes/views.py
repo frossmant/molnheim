@@ -23,7 +23,8 @@ from django.utils.translation import gettext_noop
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_POST
 from molnheim.middleware import error_text
-from instances.models import Instance
+from instances.models import HostSample, Instance
+from instances.monitoring import thresholds
 from instances.utils import read_list_rows, vm_states
 from instances.views import vm_list_context
 from libvirt import libvirtError
@@ -45,7 +46,7 @@ from computes.forms import (
 )
 from computes.models import ENDPOINT, Compute, Tag
 
-from . import utils
+from . import diagnostics, hardware, utils
 
 logger = logging.getLogger(__name__)
 
@@ -101,7 +102,7 @@ LIST_WAIT = 10
 
 
 # what the box above the hosts tells of: a pool this full (percent), a snapshot this old
-POOL_FULL = 85
+POOL_FULL = thresholds()["storage"]
 SNAPSHOT_OLD = timedelta(days=30)
 
 
@@ -242,6 +243,8 @@ def computes(request):
     read_hosts(computes, attention=True)
     for compute in computes:
         compute.connection_name = CONNECTIONS.get(compute.type, "")
+        if compute.status is True:
+            diagnostics.record_success(compute)
         if compute.read_uuid:
             # one added before host UUIDs were kept (Compute.clean); none for a second record of a host
             with suppress(IntegrityError):
@@ -341,6 +344,7 @@ def overview(request, compute_id):
                .order_by("-created_at").first() if compute.maintenance else None}
     context["bulk_running"] = context["bulk"] is not None and context["bulk"].state in Operation.ACTIVE
     if context["connected"]:
+        diagnostics.record_success(compute)
         try:
             conn = wvmHostDetails(compute.hostname, compute.login, compute.password, compute.type)
             hostname, arch, memory, _cpus, processor, uri = conn.get_node_info()
@@ -360,6 +364,17 @@ def overview(request, compute_id):
             # libvirt starts these itself when the host boots: the panel cannot refuse that
             with suppress(libvirtError):
                 context["autostart"] = sorted(dom.name() for dom in compute.proxy.wvm.listAllDomains() if dom.autostart())
+    if getattr(request.resolver_match, "url_name", "") == "compute_diagnostics":
+        if compute.type == CONN_SSH:
+            context["identity"] = diagnostics.identity(compute.hostname)
+            if hardware.enabled(compute):
+                compute.sample = HostSample.objects.filter(compute=compute).order_by("-at").first()
+                context["hardware_enabled"] = True
+            if request.method == "POST":
+                context["system"] = diagnostics.system_info(compute)
+        if not context["connected"]:
+            context["hint"] = diagnostics.hint(compute.connection_error)
+        return render(request, "computes/diagnostics.html", context)
     return render(request, "overview.html", context)
 
 
@@ -567,6 +582,23 @@ def balance(request):
 FORMS = {form.conn_type: form for form in (TcpComputeForm, SshComputeForm, TlsComputeForm, SocketComputeForm)}
 
 
+def test_connection(request, form):
+    host = form.instance
+    with utils.hosts_lock(host if host.pk else None):
+        if form.is_valid():
+            if host.pk and not {"hostname", "login"}.intersection(form.changed_data) and not host.unreachable:
+                host.retire_connection()
+                try:
+                    host.host_uuid = host.proxy.host_uuid()
+                except libvirtError as exc:
+                    host.unreachable = str(exc)
+            if host.unreachable or not host.host_uuid:
+                messages.error(request, diagnostics.hint(host.unreachable))
+            else:
+                messages.success(request, _("SSH and libvirt connected. No changes were saved."))
+    return render(request, "computes/form.html", {"form": form, "checked": diagnostics.identity(host.hostname or "")})
+
+
 def saved(request, form):
     """Tells that the panel cannot connect to the compute the form saved, and why (Compute.clean)."""
     if form.instance.unreachable:
@@ -579,6 +611,8 @@ def saved(request, form):
 @superuser_only
 def compute_create(request, FormClass):
     form = FormClass(request.POST or None)
+    if FormClass == SshComputeForm and "test_ssh" in request.POST:
+        return test_connection(request, form)
     if request.method == "POST":
         with utils.hosts_lock():
             if form.is_valid():
@@ -599,6 +633,8 @@ def compute_update(request, compute_id):
     subject = f"Compute {compute.name} ({compute.hostname})"
     before = snapshot(compute)
     form = FormClass(request.POST or None, instance=compute)
+    if FormClass == SshComputeForm and "test_ssh" in request.POST:
+        return test_connection(request, form)
     if request.method == "POST":
         # held as a delete holds it: a job on the compute keeps the host it was admitted for
         with audit(request, compute, subject, "change") as entry, utils.hosts_lock(compute):

@@ -85,6 +85,7 @@ function filterTable(doc) {
         }
         anyShown = anyShown || shown;
     });
+    if (doc.dispatchEvent && typeof CustomEvent !== "undefined") doc.dispatchEvent(new CustomEvent("panel-filter"));
     var noMatch = doc.getElementById("no-match");
     if (noMatch) {
         noMatch.hidden = anyShown;

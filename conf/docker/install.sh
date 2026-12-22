@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Called by ./install.sh --docker from a checkout. Never source user-provided .env as shell code.
+# Called by ./install.sh from a checkout. Never source user-provided .env as shell code.
 set -euo pipefail
 umask 077
 command -v docker >/dev/null || { echo "Install Docker Engine and Compose first." >&2; exit 1; }
@@ -27,13 +27,16 @@ if [[ ! -e .env ]]; then
              -e "s/^MOLNHEIM_LISTEN=.*/MOLNHEIM_LISTEN=$listen/" \
              -e "s/^MOLNHEIM_HOSTNAME=.*/MOLNHEIM_HOSTNAME=$host/" .env.example > .env)
         if [[ $bind == [yY] ]]; then
-            echo "COMPOSE_FILE=docker-compose.yml:docker-compose.bind.yml" >> .env
+            sed -i.bak 's/^# \(MOLNHEIM_[A-Z]*_DIR=\.\/storage\/.*\)$/\1/' .env
+            rm -f .env.bak
         fi
     fi
 else
     echo "Keeping existing .env settings."
 fi
 
+MOLNHEIM_REVISION=$(git rev-parse --short HEAD 2>/dev/null || echo unknown)
+export MOLNHEIM_REVISION
 docker compose config --quiet
 docker compose up -d --wait --wait-timeout 180
 echo "Molnheim is healthy. HTTP endpoint:"

@@ -1,0 +1,1 @@
+{% if theme == "catppuccin-frappe" %}Catppuccin Frappé{% elif theme|slice:":11" == "catppuccin-" %}Catppuccin {{ theme|slice:"11:"|title }}{% else %}{{ theme }}{% endif %}

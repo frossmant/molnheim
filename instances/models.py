@@ -509,3 +509,42 @@ class PermissionSet(models.Model):
         ]
 
         managed = False
+
+
+class HostSample(models.Model):
+    compute = models.ForeignKey(Compute, on_delete=models.CASCADE)
+    at = models.DateTimeField(auto_now_add=True, db_index=True)
+    online = models.BooleanField()
+    cpu = models.PositiveSmallIntegerField(null=True)
+    memory = models.PositiveSmallIntegerField(null=True)
+    storage = models.PositiveSmallIntegerField(null=True)
+    warnings = models.JSONField(default=list)
+    hardware = models.JSONField(default=dict)
+    temperature = models.FloatField(null=True)
+
+    class Meta:
+        indexes = [models.Index(fields=["compute", "-at"], name="host_sample_recent")]
+
+
+class MonitorEvent(models.Model):
+    at = models.DateTimeField(auto_now_add=True, db_index=True)
+    subject = models.CharField(max_length=255)
+    detail = models.CharField(max_length=255)
+    warning = models.BooleanField(default=False)
+
+
+class VMProfile(models.Model):
+    instance = models.OneToOneField(Instance, on_delete=models.CASCADE)
+    notes = models.TextField(blank=True)
+    cloud = models.TextField(blank=True)
+    keep = models.PositiveSmallIntegerField(default=0)
+    baseline = models.JSONField(default=dict)
+
+
+class PowerSchedule(models.Model):
+    instance = models.ForeignKey(Instance, on_delete=models.CASCADE)
+    owner = models.ForeignKey("auth.User", on_delete=models.CASCADE)
+    action = models.CharField(max_length=12)
+    due = models.DateTimeField(db_index=True)
+    daily = models.BooleanField(default=False)
+    uuid = models.CharField(max_length=36)

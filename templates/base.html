@@ -2,7 +2,7 @@
 {% load django_bootstrap5 %}
 {% load i18n %}
 <!DOCTYPE html>
-{% get_current_language as LANGUAGE_CODE %}<html lang="{{ LANGUAGE_CODE }}">
+{% get_current_language as LANGUAGE_CODE %}<html lang="{{ LANGUAGE_CODE }}" data-panel-theme="{{ panel_theme }}">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -13,7 +13,7 @@
 
     <!-- Bootstrap Core CSS -->
     {# error pages render without app_settings: they get zephyr #}
-    {% with theme=app_settings.BOOTSTRAP_THEME|default:"zephyr" %}<link href="{% static "css/themes/"|add:theme|add:".min.css" %}" rel="stylesheet" id="molnheim_css">{% endwith %}
+    {% with theme=panel_theme|default:"zephyr" %}<link href="{% static "css/themes/"|add:theme|add:".min.css" %}" rel="stylesheet" id="molnheim_css">{% endwith %}
 
     <!-- Molnheim CSS -->
     <link href="{% static "css/molnheim.css" %}" rel="stylesheet">
@@ -97,6 +97,7 @@
     <script src="{% static 'js/back_links.js' %}"></script>
     <script src="{% static 'js/scroll_rows.js' %}"></script>
     <script src="{% static 'js/navbar_height.js' %}"></script>
+    <script src="{% static 'js/panel_controls.js' %}"></script>
     <script src="{% static 'js/console_window.js' %}"></script>
     {% endblock panel_scripts %}
     {% block script %}{% endblock %}

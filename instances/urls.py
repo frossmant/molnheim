@@ -1,11 +1,13 @@
 from django.urls import path
 
 from . import views
+from .views.manage import manage
 
 app_name = "instances"
 
 urlpatterns = [
     path("", views.index, name="index"),
+    path("<int:pk>/manage/", manage, name="manage"),
     path("states/", views.states, name="states"),
     path("find_address/", views.find_address, name="find_address"),
     path("report.xlsx", views.vm_report, name="vm_report"),

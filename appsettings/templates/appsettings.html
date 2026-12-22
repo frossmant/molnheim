@@ -61,12 +61,12 @@
                 </form>
                 <form method="post" class="col-md-6">{% csrf_token %}
                     <label class="form-label" for="theme">{% trans bootstrap_theme.name %}</label>
-                    <select id="theme" class="form-select" name="{{ bootstrap_theme.key }}" aria-describedby="theme-help">
+                    <select id="theme" data-preview-theme="{% trans 'Cancel preview' %}" class="form-select" name="{{ bootstrap_theme.key }}" aria-describedby="theme-help">
                     {% for theme in themes_list %}
-                        <option value="{{ theme }}"{% if bootstrap_theme.value == theme %} selected{% endif %}>{% if theme == "catppuccin-frappe" %}Catppuccin Frappé{% elif theme|slice:":11" == "catppuccin-" %}Catppuccin {{ theme|slice:"11:"|title }}{% else %}{{ theme }}{% endif %}</option>
+                        <option value="{{ theme }}"{% if bootstrap_theme.value == theme %} selected{% endif %}>{% include "theme_name.html" %}</option>
                     {% endfor %}
                     </select>
-                    <div id="theme-help" class="form-text">{% trans "For every user" %}</div>
+                    <div id="theme-help" class="form-text">{% trans "Default for users without a personal theme" %}</div>
                     <button type="submit" class="btn btn-sm btn-outline-primary mt-2">{% trans "Change theme" %}</button>
                 </form>
             </div>

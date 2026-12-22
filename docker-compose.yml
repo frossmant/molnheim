@@ -1,19 +1,25 @@
 # Modified for Molnheim.
 services:
   molnheim:
-    build: .
+    build:
+      context: .
+      args:
+        MOLNHEIM_REVISION: "${MOLNHEIM_REVISION:-unknown}"
     image: ${MOLNHEIM_IMAGE:-molnheim:latest}
     pull_policy: ${MOLNHEIM_PULL_POLICY:-build}
     container_name: ${MOLNHEIM_CONTAINER:-molnheim}
     restart: unless-stopped
+    cpus: "${MOLNHEIM_CPUS:-0}"
+    mem_limit: "${MOLNHEIM_MEMORY_LIMIT:-0}"
+    pids_limit: ${MOLNHEIM_PIDS_LIMIT:--1}
     # above supervisord's 80 s for the worker, which drains its jobs for 60 s
     stop_grace_period: 95s
     # every request is a line of gunicorn's access log: kept to 5 files of 10 MB, as the panel's own log
     logging:
       driver: json-file
       options:
-        max-size: 10m
-        max-file: "5"
+        max-size: "${MOLNHEIM_LOG_SIZE_MB:-10}m"
+        max-file: "${MOLNHEIM_LOG_FILES:-5}"
     ports:
       - "${MOLNHEIM_BIND:-${MOLNHEIM_LISTEN:-127.0.0.1}:${MOLNHEIM_PORT:-8080}}:80"
     # Private local settings, with no file required for existing checkouts.

@@ -10,21 +10,33 @@ The [offline update script](../deploy/offline/README.md#roll-back-sqlite) stops 
 
 Use `manage.py restore /restore.tar.gz` in a one-off container with the original panel stopped and the trusted archive mounted read-only. The kit includes a [complete rollback command](../deploy/offline/README.md#roll-back-sqlite). Restore refuses a live worker or Gunicorn sharing the directory. It checks SQLite integrity, rejects links and unsafe archive paths, and retains replaced files under `before-restore-*` in each of the data and config directories. Review and securely remove those copies when no longer needed.
 
-The archive must contain the files directly at its root. To use a daily SQLite backup, package its contents with `tar -czf restore.tar.gz -C "$backup_directory" .`. Keep your existing TLS and CA directories when using a daily backup that omits them. Mount both configuration and data during recovery. See [PostgreSQL recovery](upgrading.md#restoring-a-postgresql-database) for external databases. VM disks require separate backups.
+Use regular files for certificates and keys. Linked certificate files prevent a backup from being published. The archive must contain the files directly at its root. To use a daily SQLite backup, package its contents with `tar -czf restore.tar.gz -C "$backup_directory" .`. Keep your existing TLS and CA directories when using a daily backup that omits them. Mount both configuration and data during recovery. See [PostgreSQL recovery](upgrading.md#restoring-a-postgresql-database) for external databases. VM disks require separate backups.
 
 ## Panel backups
 
-The container runs a panel backup at 03:15 daily and keeps the seven newest backups in `/srv/molnheim/backups`. Each includes the database, secret key, worker identity, SSH keys, TLS certificates and any local settings or wizard configuration. SQLite backups include an integrity check. PostgreSQL uses a custom-format dump. Back up your Compose files and `.env` separately.
+The container runs a panel backup at 03:15 daily and keeps the seven newest backups in `/srv/molnheim/backups` by default. Set `MOLNHEIM_DAILY_BACKUP_KEEP` to change this count (1–3650). The offline updater uses `MOLNHEIM_BACKUP_KEEP` separately. The SSH directory includes nested and hidden files. SSH symlinks are skipped. Each includes the database, secret key, worker identity, SSH keys, TLS certificates and any local settings or wizard configuration. SQLite backups include an integrity check. PostgreSQL uses a custom-format dump. Back up your Compose files and `.env` separately.
 
 Run a backup now and copy it to a private directory on the host.
 
 ```bash
 umask 077
-backup=$(docker compose exec -T -u www-data molnheim venv/bin/python manage.py backup) &&
+backup=$(docker compose exec -T molnheim molnheim backup) &&
+docker compose exec -T molnheim molnheim verify "$backup" &&
 docker compose cp "molnheim:$backup" ..
 ```
 
-Keep a copy off the Docker host. See [restore and rollback](upgrading.md#restore-and-rollback).
+Before publishing a backup or pruning older copies, Molnheim re-reads the saved files and verifies their checksums. Run `docker compose exec molnheim molnheim backup verify` to check the latest copy again. Each new daily backup contains a SHA-256 manifest covering the database and saved files. Verification detects accidental changes. An attacker who can replace the backup can also replace its manifest. Restore checks an included manifest before installing anything. Older archives without one still receive SQLite integrity checks.
+
+To restore a trusted SQLite archive into an existing installation with its original configuration, stop the panel first. With `restore.tar.gz` in the current directory run
+
+```bash
+docker compose stop molnheim &&
+docker compose run --rm --no-deps --entrypoint molnheim \
+  -v "$PWD/restore.tar.gz:/restore.tar.gz:ro" molnheim restore /restore.tar.gz &&
+docker compose up -d --wait
+```
+
+Ensure the panel user can read the mounted archive. Keep a copy off the Docker host. See [restore and rollback](upgrading.md#restore-and-rollback).
 
 ### Off-site copy
 

@@ -105,7 +105,7 @@ def ssh(folder):
     config = folder / "config"
     if not config.exists():
         with config.open("x") as stream:
-            stream.write("Host *\n    StrictHostKeyChecking accept-new\n")
+            stream.write("Host *\n    StrictHostKeyChecking yes\n")
 
 
 if __name__ == "__main__":

@@ -87,8 +87,15 @@ def allowed_actions(user, instance, state):
         return {"clone"} if user.has_perm("instances.clone_instances") else set()
     if user.is_superuser:
         actions = STATE_ACTIONS.get(state, set())
-    elif not manages(user, instance) or state == 3:
+    elif state == 3:
         return set()
     else:
+        owner = next((ui for ui in instance.userinstance_set.all() if ui.user_id == user.id), None)
+        if not owner:
+            return set()
         actions = STATE_ACTIONS.get(state, set()) - SUPERUSER_ONLY
+        if not owner.is_power:
+            actions = actions & {"console"}
+        if not owner.is_console:
+            actions = actions - {"console"}
     return actions - {"powercycle"} if instance.is_template else actions

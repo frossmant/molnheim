@@ -1,5 +1,9 @@
 # Modified for Molnheim.
+import os
 from collections import Counter
+from computes.policy import read_only
+from computes.ssh import trusted_host
+from vrtManager.connection import CONN_SSH
 from ipaddress import ip_address
 
 from django.core.exceptions import ValidationError
@@ -53,6 +57,7 @@ ENDPOINT = ("hostname", "login", "password", "type")
 
 
 class Compute(Model):
+    last_connected = DateTimeField(null=True, blank=True, editable=False)
     name = CharField(_("name"), max_length=64, unique=True)
     hostname = CharField(_("hostname"), max_length=64, validators=[validate_hostname])
     login = CharField(_("login"), max_length=32, blank=True, validators=[validate_login])
@@ -105,6 +110,10 @@ class Compute(Model):
         constraints = [UniqueConstraint(fields=["host_uuid"], condition=~Q(host_uuid=""), name="one_compute_per_host")]
 
     @property
+    def read_only(self):
+        return read_only(self.hostname)
+
+    @property
     def maintenance(self):
         return self.maintenance_since is not None
 
@@ -114,12 +123,16 @@ class Compute(Model):
 
     def refuse_new_vms(self):
         """Refuses a VM made on or migrated to the host while it is in maintenance."""
+        if self.read_only:
+            raise util.OperationError("Read-only compute")
         if self._in_maintenance_now():
             raise util.OperationError(gettext_noop("%(compute)s is in maintenance: no new VM or migration comes to it"),
                                       compute=self.name)
 
     def refuse_start(self):
         """Refuses starting or resuming a VM of the host, or its autostart, while it is in maintenance."""
+        if self.read_only:
+            raise util.OperationError("Read-only compute")
         if self._in_maintenance_now():
             raise util.OperationError(gettext_noop("%(compute)s is in maintenance: its VMs cannot be started there; "
                                                    "migrate the VM to start it on another host"), compute=self.name)
@@ -240,6 +253,12 @@ class Compute(Model):
         before = Compute.objects.filter(pk=self.pk).values(*ENDPOINT, "host_uuid").first() if self.pk else None
         if before and all(before[field] == getattr(self, field) for field in ENDPOINT):
             return
+        if self.type == CONN_SSH and os.getenv("MOLNHEIM_REQUIRE_HOST_KEY") == "1":
+            validate_hostname(self.hostname)
+            validate_login(self.login)
+            if not trusted_host(self.hostname, self.login):
+                raise ValidationError(_("Check the SSH login, authorized key and libvirt permissions.") + " " +
+                                      _("Verify the host fingerprint and review known_hosts."))
         # connected anew: a connection this process still has proves no credentials (another
         # process may have seen them change)
         self.retire_connection()
@@ -271,8 +290,11 @@ class Compute(Model):
 
     def save(self, *args, **kwargs):
         before = Compute.objects.filter(pk=self.pk).first() if self.pk else None
+        changed = before and any(getattr(before, field) != getattr(self, field) for field in ENDPOINT)
+        if changed:
+            self.last_connected = None
         super().save(*args, **kwargs)
-        if before and any(getattr(before, field) != getattr(self, field) for field in ENDPOINT):
+        if changed:
             before.retire_connection()
 
     def delete(self, *args, **kwargs):

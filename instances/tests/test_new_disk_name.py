@@ -25,8 +25,8 @@ class NewDiskNameTestCase(TestCase):
 
     def attach(self, view, data, live=((), ()), config=((), ()), status=1):
         """The attach_disk call of view; live and config are (disks, media) of each definition."""
-        with patch("instances.models.wvmInstance") as wvm, patch("instances.views.wvmStorage") as storage, patch(
-            "instances.views.wvmCreate"
+        with patch("instances.models.wvmInstance") as wvm, patch("instances.views.storage.wvmStorage") as storage, patch(
+            "instances.views.storage.wvmCreate"
         ) as create:
             proxy = wvm.return_value
             proxy.get_disk_devices.side_effect = lambda **kw: list((config if kw.get("config") else live)[0])

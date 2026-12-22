@@ -63,7 +63,7 @@ CMD ["python", "manage.py", "test", "--noinput"]
 FROM base
 
 # 4 gunicorn workers of 4 threads (about 140 MB each); docker-compose.override.yml can set another number
-ENV GUNICORN_CMD_ARGS="--workers 4" MOLNHEIM_SETUP=1
+ENV GUNICORN_CMD_ARGS="--workers 4" MOLNHEIM_SETUP=1 MOLNHEIM_REQUIRE_HOST_KEY=1
 
 COPY --from=build /srv/molnheim/venv venv
 # Source checkouts can have a restrictive umask. Keep code root-owned and readable by www-data.
@@ -79,9 +79,9 @@ COPY conf/docker/nginx.conf /etc/nginx/nginx.conf
 COPY conf/docker/site.conf /etc/nginx/conf.d/
 COPY conf/docker/supervisord.conf /etc/supervisor/supervisord.conf
 COPY conf/docker/backup.cron /etc/cron.d/molnheim-backup
-COPY conf/docker/start conf/docker/healthcheck /usr/local/bin/
+COPY conf/docker/molnheim conf/docker/start conf/docker/healthcheck /usr/local/bin/
 
-RUN chmod 644 /etc/cron.d/molnheim-backup && chmod 755 /usr/local/bin/start /usr/local/bin/healthcheck
+RUN chmod 644 /etc/cron.d/molnheim-backup && chmod 755 /usr/local/bin/molnheim /usr/local/bin/start /usr/local/bin/healthcheck
 
 ARG MOLNHEIM_REVISION=unknown
 ARG MOLNHEIM_CREATED=unknown

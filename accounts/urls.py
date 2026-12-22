@@ -4,15 +4,17 @@ from django.contrib.auth.views import LogoutView
 from .setup import SetupLoginView as LoginView
 from django.urls import path
 
-from . import views
+from . import devices, views
 from .forms import LoginForm
 from .otp import SingleDeviceOTPForm
 
 app_name = "accounts"
 
 urlpatterns = [
+    path("pair/", devices.approve, name="pair"),
     # LOGOUT_REDIRECT_URL sends a signed-out user to the sign-in page
     path("logout/", LogoutView.as_view(), name="logout"),
+    path("logout/others/", views.logout_others, name="logout_others"),
     path("profile/", views.profile, name="profile"),
     path("profile/<int:user_id>/", views.account, name="account"),
     path("profile/<int:user_id>/api_token/<str:token_key>/delete/", views.api_token_delete,

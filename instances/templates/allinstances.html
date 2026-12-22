@@ -20,7 +20,7 @@
 {% endblock page_heading_extra %}
 
 {% block content %}
-    {% include "instances/overview.html" %}
+    <div id="fleet-summary">{% include "instances/overview.html" %}</div>
     {% if show_hosts %}
         {% if unreachable_computes %}
             {# one alert for every host the panel cannot reach, each with why #}

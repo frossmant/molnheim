@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Pair a device{% endblock %}
+{% block page_heading %}Pair a device{% endblock %}
+{% block content %}
+<div class="card card-body mx-auto" style="max-width:34rem">
+{% if error %}<p class="alert alert-warning">{{ error }}</p>{% endif %}
+{% if result %}<p>{{ result }}</p><a href="{% url 'accounts:profile' %}#apitokens">Manage access</a>
+{% else %}
+<form method="post">{% csrf_token %}
+{% if grant %}
+  <h2 class="h5 text-break">{{ grant.name }}</h2>
+  <p>Allow this device to use the API as <strong>{{ request.user.username }}</strong> for {{ grant.days }} days?</p>
+  <p class="alert alert-warning">The app will have your account permissions. Approve only a request you started on your own device. The device name is supplied by the app.</p>
+  <input type="hidden" name="code" value="{{ code }}">
+  <button class="btn btn-primary" name="decision" value="approve">Approve device</button>
+  <button class="btn btn-outline-danger" name="decision" value="deny">Decline</button>
+{% else %}
+  <label for="pair-code" class="form-label">Enter the code displayed in your app</label>
+  <input id="pair-code" class="form-control mb-2" name="code" required maxlength="11" autocomplete="off" placeholder="XXXXX-XXXXX">
+  <p>Never enter a code sent to you by someone else.</p>
+  <button class="btn btn-primary">Review device</button>
+{% endif %}
+</form>
+{% endif %}
+</div>
+{% endblock %}

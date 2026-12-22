@@ -49,6 +49,15 @@ class OwnershipTestCase(TestCase):
     def rows(self):
         return list(Logs.objects.order_by("id").values_list("user", "host", "message"))
 
+    def test_rediscovery_preserves_restricted_access(self):
+        self.owned_vm(self.host_a)
+        UserInstance.objects.filter(user=self.owner).update(is_power=False, is_console=False)
+        refresh_instance_database(self.host_a)
+        self.on(self.host_a, [("vm", UUID)])
+        refresh_instance_database(self.host_a)
+        owner = UserInstance.objects.get(user=self.owner)
+        self.assertFalse(owner.is_power or owner.is_console)
+
     def test_vm_that_disappears_and_returns_keeps_its_owners(self):
         self.owned_vm(self.host_a)
         refresh_instance_database(self.host_a)  # undefined for a while
@@ -156,7 +165,8 @@ class OwnershipTestCase(TestCase):
         self.assertEqual(self.ownership(self.host_b), (False, []))
         self.assertEqual(self.ownership(host_c), (False, []))
         self.assertEqual(InstanceTombstone.objects.get().owners,
-                         [{"user": self.owner.id, "is_change": True, "is_delete": False, "is_vnc": True}])
+                         [{"user": self.owner.id, "is_change": True, "is_delete": False, "is_vnc": True,
+                           "is_power": True, "is_console": True}])
 
     @override_settings(INSTANCE_OWNERSHIP_RETENTION_DAYS=30)
     def test_ownership_is_kept_for_a_bounded_time(self):

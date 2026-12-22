@@ -3,4 +3,4 @@
 {{ states_url|json_script:"vm-states-url" }}
 {{ vm_states|json_script:"vm-states" }}
 <script src="{% static 'js/vm_states.js' %}"></script>
-<script src="{% static 'js/vm_states_start.js' %}"></script>
+<script src="{% static 'js/vm_states_start.js' %}" data-state="{{ state_poll }}" data-fleet="{{ fleet_poll }}"></script>

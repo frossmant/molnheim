@@ -1,0 +1,86 @@
+// Theme previews use the actual bundled stylesheet and never save until submitted.
+document.querySelectorAll("[data-preview-theme]").forEach(select => {
+    const link = document.getElementById("molnheim_css");
+    const initial = link.href;
+    const reset = document.createElement("button");
+    reset.type = "button";
+    reset.className = "btn btn-sm btn-link";
+    reset.textContent = select.dataset.previewTheme;
+    reset.hidden = true;
+    select.after(reset);
+    select.addEventListener("change", () => {
+        const name = select.value || select.selectedOptions[0].dataset.default;
+        if (!/^[a-z0-9_-]+$/i.test(name)) return;
+        link.href = new URL(name + ".min.css", initial).href;
+        reset.hidden = false;
+    });
+    reset.onclick = () => {
+        link.href = initial;
+        select.selectedIndex = Array.from(select.options).findIndex(option => option.defaultSelected);
+        if (select.selectedIndex < 0) select.selectedIndex = 0;
+        reset.hidden = true;
+    };
+});
+
+document.querySelectorAll("table[data-grid]").forEach(table => {
+    const tools = table.closest(".table-responsive").previousElementSibling;
+    if (!tools?.matches("[data-grid-tools]")) return;
+    tools.hidden = false;
+    const [prev, next] = tools.querySelectorAll("button");
+    const limit = tools.querySelector("select");
+    const columns = tools.querySelector("details");
+    const headings = [...table.tHead.rows[0].cells];
+    headings.forEach((heading, i) => {
+        if (i === 0 || i === headings.length - 1 || (i === 1 && table.querySelector("[data-search]"))) return;
+        const label = document.createElement("label");
+        label.className = "d-block small mt-1";
+        const box = document.createElement("input");
+        box.type = "checkbox";
+        box.checked = true;
+        label.append(box, " " + heading.textContent.trim());
+        columns.append(label);
+        const key = "molnheim.column." + location.pathname + "." + heading.textContent.trim();
+        try { box.checked = localStorage.getItem(key) !== "hide"; } catch {}
+        function apply() {
+            for (const row of table.rows) {
+                if (!row.hasAttribute("data-group-header")) row.cells[i]?.classList.toggle("grid-hidden", !box.checked);
+                else {
+                    const span = headings.length - row.cells.length + 1;
+                    if (i > span) row.cells[i - span + 1]?.classList.toggle("grid-hidden", !box.checked);
+                    else row.cells[1].colSpan = headings.slice(1, span + 1).filter(cell => !cell.classList.contains("grid-hidden")).length;
+                }
+            }
+        }
+        apply();
+        box.onchange = () => {
+            apply();
+            try { localStorage.setItem(key, box.checked ? "show" : "hide"); } catch {}
+        };
+    });
+    let page = 0;
+    function draw() {
+        const rows = [...table.querySelectorAll("tbody tr:not([data-group-header])")].filter(row => !row.hidden);
+        const size = Number(limit.value) || rows.length || 1;
+        const pages = Math.max(1, Math.ceil(rows.length / size));
+        page = Math.min(page, pages - 1);
+        rows.forEach((row, i) => {
+            const offPage = Math.floor(i / size) !== page;
+            row.classList.toggle("grid-hidden", offPage);
+            if (offPage) row.querySelectorAll('input[name="vm"]:checked').forEach(box => { box.checked = false; });
+        });
+        for (const group of table.tBodies) {
+            group.querySelector("[data-group-header]")?.classList.toggle("grid-hidden",
+                !group.querySelector("tr:not([data-group-header]):not([hidden]):not(.grid-hidden)"));
+        }
+        prev.disabled = page === 0;
+        next.disabled = page + 1 >= pages;
+        tools.querySelector("[role=status]").textContent = (page + 1) + " / " + pages;
+    }
+    function first() { page = 0; draw(); }
+    prev.onclick = () => { page--; draw(); };
+    next.onclick = () => { page++; draw(); };
+    limit.onchange = first;
+    table.addEventListener("afterSort", first);
+    document.addEventListener("panel-filter", first);
+    draw();
+});

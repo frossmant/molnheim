@@ -227,7 +227,7 @@ class PendingEditsTestCase(TestCase):
 
     def test_a_disk_with_a_pending_source_is_not_deleted(self):
         # running: vda is A, its definition for the next start uses B
-        with patch("instances.models.wvmInstance") as wvm, patch("instances.views.wvmStorage") as storage:
+        with patch("instances.models.wvmInstance") as wvm, patch("instances.views.storage.wvmStorage") as storage:
             proxy = wvm.return_value
             live, pending = disk("vda", "default", ""), {**disk("vda", "default", ""), "path": "/pool/b.qcow2"}
             proxy.get_disk_devices.side_effect = lambda **kw: [pending] if kw.get("config") else [live]
@@ -237,7 +237,7 @@ class PendingEditsTestCase(TestCase):
 
     def test_the_disk_of_a_saved_state_is_not_deleted(self):
         # the saved state starts with it
-        with patch("instances.models.wvmInstance") as wvm, patch("instances.views.wvmStorage") as storage:
+        with patch("instances.models.wvmInstance") as wvm, patch("instances.views.storage.wvmStorage") as storage:
             proxy = wvm.return_value
             proxy.get_managed_save_image.return_value = 1
             proxy.get_disk_devices.side_effect = lambda **kw: [disk("vda", "default", "")]

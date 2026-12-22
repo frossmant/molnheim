@@ -64,7 +64,7 @@ class BackupTests(SimpleTestCase):
         backup = self.backup()
         with closing(sqlite3.connect(backup / "db.sqlite3")) as db:
             self.assertEqual(db.execute("SELECT name FROM computes_compute").fetchall(), [("kept",)])
-        self.assertEqual(sorted(p.name for p in backup.iterdir()), ["db.sqlite3", "local_settings.py", "node_id", "secret_key", "ssh"])
+        self.assertEqual(sorted(p.name for p in backup.iterdir()), ["checksums.json", "db.sqlite3", "local_settings.py", "node_id", "secret_key", "ssh"])
         # the key in use, also when it came from the environment and not config/secret_key
         self.assertEqual((backup / "secret_key").read_text(), "key in use\n")
         self.assertEqual(oct((backup / "secret_key").stat().st_mode & 0o777), "0o600")
@@ -73,6 +73,24 @@ class BackupTests(SimpleTestCase):
         self.assertEqual(oct(backup.stat().st_mode & 0o777), "0o700")
         self.assertEqual(oct((backup / "db.sqlite3").stat().st_mode & 0o777), "0o600")
         self.assertEqual(oct((backup / "ssh/id_ed25519").stat().st_mode & 0o777), "0o600")
+
+    @patch.dict(os.environ, MOLNHEIM_DAILY_BACKUP_KEEP="1")
+    def test_daily_retention_and_nested_credentials(self):
+        self.backups.mkdir()
+        (self.backups / "molnheim-backup-20250101-010101").mkdir()
+        path = self.base / "home/.ssh/includes/.settings"
+        path.parent.mkdir()
+        path.write_text("identity")
+        backup = self.backup()
+        self.assertEqual((backup / "ssh/includes/.settings").read_text(), "identity")
+        self.assertEqual(self.kept(), [backup.name])
+
+    def test_manifest_detects_changed_credentials(self):
+        backup = self.backup()
+        call_command("verify", str(backup), stdout=StringIO())
+        (backup / "ssh/id_ed25519").write_text("different")
+        with self.assertRaisesRegex(CommandError, "checksum mismatch"):
+            call_command("verify", str(backup))
 
     def test_server_certificate_and_ca_are_saved(self):
         for name in ("tls/molnheim.key", "ca/site.crt"):
@@ -92,6 +110,14 @@ class BackupTests(SimpleTestCase):
         self.assertEqual(copy.read_text(), "tls key")
         self.assertEqual(oct(copy.stat().st_mode & 0o777), "0o600")
 
+    def test_symlink_in_credentials_does_not_publish_unrestorable_backup(self):
+        key = self.base / "config/tls/key"
+        key.parent.mkdir()
+        key.symlink_to(self.base / "config/secret_key")
+        with self.assertRaisesRegex(CommandError, "Replace the link"):
+            self.backup()
+        self.assertEqual(self.kept(), [])
+
     def test_only_the_newest_backups_and_no_partial_one_are_kept(self):
         for made, name in ((1, "molnheim-backup-20260101-000000"), (2, "molnheim-backup-20260102-000000"),
                            (3, ".molnheim-backup-20260103-000000")):
@@ -110,6 +136,14 @@ class BackupTests(SimpleTestCase):
             clock.now.return_value = datetime(2026, 10, 25, 2, 10)
             newest = self.backup("--keep", "1")
         self.assertEqual(self.kept(), [newest.name])
+
+    def test_failed_verification_preserves_existing_backup(self):
+        old = "molnheim-backup-20260101-000000"
+        (self.backups / old).mkdir(parents=True)
+        with patch("appsettings.management.commands.backup.verify", side_effect=CommandError("mismatch")):
+            with self.assertRaisesRegex(CommandError, "mismatch"):
+                self.backup("--keep", "1")
+        self.assertEqual(self.kept(), [old])
 
     def test_a_failed_backup_leaves_nothing_and_deletes_no_older_one(self):
         (self.backups / "molnheim-backup-20260101-000000").mkdir(parents=True)

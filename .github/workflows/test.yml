@@ -7,6 +7,8 @@ on:
   push:
     branches: [master]
   pull_request:
+  schedule:
+    - cron: "23 4 * * 1"
 
 # the jobs only read the code
 permissions:
@@ -165,6 +167,7 @@ jobs:
           context: .
           load: true
           tags: molnheim:ci
+          build-args: MOLNHEIM_REVISION=${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
@@ -247,6 +250,14 @@ jobs:
         run: |
           docker build -t molnheim:previous previous
           bash dev/test-upgrade.sh molnheim:previous molnheim:ci
+
+      - name: Exercise offline installation and replacement on Linux
+        run: |
+          if ! command -v podman >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y podman
+          fi
+          sudo env CI=true bash dev/test-offline-engines.sh
 
       - name: Scan the runtime image
         uses: aquasecurity/trivy-action@57a97c7e7821a5776cebc9bb87c984fa69cba8f1 # 0.35.0

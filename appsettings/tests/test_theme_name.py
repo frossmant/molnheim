@@ -42,3 +42,13 @@ class ThemeNameTests(TestCase):
         self.client.post(reverse("appsettings"), {"BOOTSTRAP_THEME": "flatly"})
         self.assertEqual(AppSettings.objects.get(key="BOOTSTRAP_THEME").value, "flatly")
         self.assertEqual(self.theme_link(reverse("appsettings")), "/static/css/themes/flatly.min.css")
+
+    def test_personal_theme_does_not_change_default(self):
+        url = reverse("accounts:profile")
+        self.client.post(url, {"personal_theme": "catppuccin-mocha"})
+        self.assertIn("catppuccin-mocha", self.theme_link(url))
+        self.assertEqual(AppSettings.objects.get(key="BOOTSTRAP_THEME").value, self.before)
+        self.client.post(url, {"personal_theme": "../../bad"})
+        self.assertIn("catppuccin-mocha", self.theme_link(url))
+        self.client.post(url, {"personal_theme": ""})
+        self.assertIn(self.before, self.theme_link(url))

@@ -35,6 +35,7 @@
                     </div>
                     {% if instance.title %}<p class="text-body-secondary mb-1">{{ instance.title }}</p>{% endif %}
                     {% include 'instances/host_link.html' %}
+                    {% if request.user.is_superuser %}<a class="d-inline-block mt-1" href="{% url 'instances:manage' instance.pk %}"><i class="bi bi-sliders"></i> Manage · Notes, schedules &amp; configuration</a>{% endif %}
                 </div>
                 <div class="d-flex gap-2 flex-shrink-0">
                     {% if instance.is_template and can_clone %}

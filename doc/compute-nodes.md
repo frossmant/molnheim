@@ -21,13 +21,17 @@ Choose SSH, TCP or TLS on the Computes page. The panel runs in a container, so u
 
 ### SSH
 
-Run these commands in the directory containing `docker-compose.yml`. Replace `<compute-node-ip>` with the host address. The container creates a key if needed. Verify the host fingerprint independently and add it to known_hosts before connecting.
+Run these commands in the directory containing `docker-compose.yml`. Replace `<compute-node-ip>` with the host address. The container creates a key if needed. Verify the host key independently before connecting. On the KVM host console, run `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub`. Copy the public key from that host through a trusted channel. Confirm its fingerprint matches and put a line such as `192.0.2.11 ssh-ed25519 BASE64_PUBLIC_KEY` in the panel’s `config/ssh/known_hosts`. Use the same address you register. Existing installations should review previously accepted host keys.
+
+New SSH registrations use strict host key checking and run `true` over SSH. If verification or login fails, the wizard, web form and API refuse registration. Startup skips the unverified entry and logs a warning. Fix the trust file or login and restart to retry. The private key used by the panel for authentication is separate from the remote server’s host key.
 
 ```bash
 docker compose exec -u www-data molnheim cat /var/www/.ssh/id_ed25519.pub
 docker compose exec -u www-data molnheim ssh-copy-id root@<compute-node-ip>
 docker compose exec -u www-data molnheim ssh root@<compute-node-ip> true   # no password or prompt: ready
 ```
+
+SFTP uploads of ISO images use the SSH key configured for the host. If an explicitly configured key fails, the upload stops without trying another identity.
 
 #### Register hosts at startup
 
@@ -44,7 +48,7 @@ The example uses `id_ed25519` for kvm01 and overrides it for kvm02. Omit the las
 
 Place private keys directly in the [configuration mount](install.md#storage) under `ssh/` before startup. For `MOLNHEIM_CONFIG_DIR=./storage/config`, use `./storage/config/ssh/`. The offline kit defaults to `./config/ssh/`. Use dedicated keys that work without a passphrase. Install the matching public key in the remote account’s `authorized_keys`. Keep private key contents out of Git, Compose and environment variables.
 
-Recreate the container after edits. Startup checks selected files and refuses missing keys, links and invalid keys. Missing hosts are added. Existing database entries are never renamed, updated or removed. SSH rules match the configured address, so keep it in sync with the panel. Existing user SSH configuration is preserved. To check selection without connecting, run `docker compose exec -u www-data molnheim ssh -G root@192.0.2.12 | grep identityfile`.
+Recreate the container after edits. Startup checks selected files and refuses missing keys, links and invalid keys. Missing hosts are added. Existing entries stay unchanged by default. Set `MOLNHEIM_COMPUTES_SYNC=true` to update addresses and logins for matching SSH names at startup. The panel verifies host identity and refuses conflicts. It never removes hosts. Disable sync again before editing those endpoints manually. SSH rules match the configured address, so keep it in sync with the panel. Existing user SSH configuration is preserved. To check selection without connecting, run `docker compose exec -u www-data molnheim ssh -G root@192.0.2.12 | grep identityfile`.
 
 ### TCP
 
@@ -101,7 +105,13 @@ A running VM gets its password and keys through its QEMU guest agent instead, wi
 
 Add it on the panel's Computes page, with the `GSTFSD_KEY` value from step 3 as its gstfsd key.
 
+You can test the connection before saving the compute. After saving, administrators can open **Diagnostics** from the host overview. For SSH hosts, select **Check Linux host over SSH** to retrieve the kernel version, uptime and interface addresses.
+
 If libvirt warns `Host SMBIOS information is not available`, install `dmidecode` (`apt-get`, `dnf` or `zypper install -y dmidecode`) and restart `libvirtd` (`virtqemud` on the RHEL family 10).
+
+## Read-only hosts
+
+Set `MOLNHEIM_READ_ONLY_HOSTS=192.0.2.11,kvm02.example.com` and recreate the container. Use the exact registered addresses, including every alias you use. This applies to all users, including administrators. Molnheim opens read-only libvirt connections and blocks interactive consoles, ISO uploads and guest credential changes. Inventory and panel metadata remain available. Some operations that require privileged XML may also be unavailable. Use a restricted account on the KVM host for independent enforcement.
 
 ## Migration
 

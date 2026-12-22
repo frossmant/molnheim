@@ -38,7 +38,9 @@ The wizard can also [add a KVM host](doc/compute-nodes.md). Restart with `docker
 
 For guided setup from a source checkout, run `./install.sh` after cloning. For existing installations, follow the [upgrade guide](doc/upgrading.md) to reuse your data.
 
-See [Docker configuration and updates](doc/install.md), [development](CONTRIBUTING.md), and the [changelog](changelog.md).
+Run `docker compose exec molnheim molnheim help` for [administrative commands, Docker secrets and resource limits](doc/configuration.md#container-operations).
+
+See [native client pairing and API](doc/api.md), [permissions](doc/permissions.md), [dashboard and hardware monitoring](doc/configuration.md#host-monitoring), [VM administration](doc/configuration.md#vm-administration), [Docker configuration and updates](doc/install.md), [development](CONTRIBUTING.md), and the [changelog](changelog.md).
 
 ## Credits and license
 

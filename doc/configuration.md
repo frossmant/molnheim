@@ -1,6 +1,48 @@
 <!-- Modified for Molnheim. -->
 # Configuration
 
+## Container operations
+
+Run commands with `docker compose exec molnheim molnheim` followed by the command below. For example, run `docker compose exec molnheim molnheim status`. With Podman, use `podman exec -it molnheim molnheim status`.
+
+| Command | Purpose |
+| --- | --- |
+| `help`, `version` | Show available commands or the image version and revision. |
+| `status`, `doctor` | Check running services and panel health, or diagnose configuration and storage. |
+| `hosts list` | Show registered hosts without contacting them. |
+| `hosts hardware [NAME]` | Show cached sensor and BMC readings for enabled SSH hosts. |
+| `hosts test [NAME]` | Test libvirt connections. Returns a failure if no hosts match or a connection fails. |
+| `password reset [USERNAME]` | Prompt for a new local password. Defaults to the configured admin username or `admin`. |
+| `backup [--keep N]` | Make and verify a panel backup, then retain the newest N copies. |
+| `backup list` | Show backup directories, newest first. |
+| `backup verify [DIRECTORY]` | Check the newest backup or a specific directory against its manifest. |
+| `maintenance` | Run database maintenance now. |
+
+Run `restore ARCHIVE` only in a [one-off container with the panel stopped](backups.md). It restores SQLite panel data. VM disks and external PostgreSQL recovery are separate.
+
+Maintenance runs daily at 04:15 on the container clock, independently of backups. It runs SQLite `PRAGMA optimize` or PostgreSQL `ANALYZE (SKIP_LOCKED)`. Set `MOLNHEIM_MAINTENANCE_ENABLED=false` to disable the schedule. The job does not run a full vacuum.
+
+Set optional limits in `.env`, for example `MOLNHEIM_CPUS=2`, `MOLNHEIM_MEMORY_LIMIT=2g` and `MOLNHEIM_PIDS_LIMIT=512`. By default Molnheim sets no fixed resource budget. Docker Compose and the offline Podman launcher apply limits when recreating the container. Check that the host supports the requested limits.
+
+### Docker secrets
+
+For a fresh installation with `compose.yaml`, put the panel key in a private `secrets/panel_key` file and save this as `compose.override.yaml` beside it. With `docker-compose.yml`, use `docker-compose.override.yml`.
+
+```yaml
+services:
+  molnheim:
+    secrets: [panel_key]
+    environment:
+      MOLNHEIM_SECRET_KEY_FILE: /run/secrets/panel_key
+secrets:
+  panel_key:
+    file: ./secrets/panel_key
+```
+
+Keep the directory private and make the mounted file readable by the container's `www-data` user. Use an absolute container path to a single nonempty UTF-8 line. Never set both the value and its file. The same suffix works for `MOLNHEIM_ADMIN_PASSWORD`, `MOLNHEIM_DB_PASSWORD`, `MOLNHEIM_EMAIL_HOST_PASSWORD` and `MOLNHEIM_LDAP_BIND_PASSWORD`. The admin password is for initial provisioning. Use the reset command for an existing account.
+
+Preserve the original panel key when switching an existing installation. Keep the mounted secret available on every start and protect backups, which include the active panel key. Recreate the container after changing settings with `docker compose up -d --force-recreate --wait`.
+
 ## Environment variables
 
 | Variable | Effect |
@@ -14,6 +56,8 @@
 | `MOLNHEIM_DB_HOST` | use PostgreSQL instead of sqlite (new installs); `MOLNHEIM_DB_PORT`/`_NAME`/`_USER`/`_PASSWORD` default to 5432/molnheim/molnheim/empty |
 | `MOLNHEIM_EMAIL_HOST`, `MOLNHEIM_EMAIL_PORT`, `MOLNHEIM_EMAIL_HOST_USER`, `MOLNHEIM_EMAIL_HOST_PASSWORD`, `MOLNHEIM_EMAIL_USE_TLS`, `MOLNHEIM_DEFAULT_FROM_EMAIL` | SMTP for e-mail OTP; `MOLNHEIM_EMAIL_USE_TLS` is 1 (STARTTLS, the default) or 0; the sender `MOLNHEIM_DEFAULT_FROM_EMAIL` defaults to `MOLNHEIM_EMAIL_HOST_USER` |
 | `MOLNHEIM_TIMEZONE` | time zone of the panel's dates and times and, in Docker, of the container (its daily backup), e.g. `Europe/Istanbul`; default UTC |
+| `MOLNHEIM_READ_ONLY_HOSTS` | Comma-separated registered host addresses for [read-only access](compute-nodes.md#read-only-hosts). |
+| `MOLNHEIM_LOG_SIZE_MB`, `MOLNHEIM_LOG_FILES` | Rotation size in MiB (1–4096, default 10) and retained application log backups (1–100, default 5). Docker uses the same values for its log size and total file count. Podman uses the size limit. |
 | `MOLNHEIM_LOG_FILE` | log file (default `runtime-logs/molnheim.log`; a relative path is from the panel's directory; rotated at 10 MB × 5) |
 | `MOLNHEIM_SECRET_KEY` | Django secret key (default: the `config/secret_key` file) |
 | `MOLNHEIM_ADMIN_USERNAME`, `MOLNHEIM_ADMIN_PASSWORD` | the first superuser, read by the first `migrate` only, see [First login](install.md#first-login) |
@@ -35,6 +79,10 @@ docker compose up -d
 ### Workers
 
 The container runs four Gunicorn workers by default. To change the count, set `GUNICORN_CMD_ARGS=--workers 2` in `.env` and recreate the container.
+
+## Account controls
+
+Use **Profile → Sign out other sessions** to end your other browser sessions. The current session and API tokens remain active. Revoke tokens separately in the profile. Administrators can adjust the failure limit, lockout duration and session length in Settings. Use **Logs** to search audit records or show only failures. **Excel** exports the matching rows across pages, up to 100,000 rows.
 
 ## Local settings
 
@@ -142,11 +190,76 @@ A VM without graphics (no `<graphics>` device, a `<console type='pty'>`) opens a
 
 ## Dashboard and favorites
 
+Set these optional values in `.env` and recreate the container to apply them.
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `MOLNHEIM_STATE_POLL_SECONDS` | 5 | Check VM states every 1–3600 seconds while the list is visible. |
+| `MOLNHEIM_FLEET_POLL_SECONDS` | 30 | Refresh totals on the first state check after this interval (1–3600 seconds). |
+| `MOLNHEIM_DAILY_BACKUP_KEEP` | 7 | Keep 1–3650 daily panel backups. |
+
+Totals refresh in place. A changed VM list waits for active dialogs and jobs before reloading. The VM performance graphs have their own refresh schedule.
+
 The Instances page summarizes the machines you can access. CPU and memory figures compare running VMs with all VMs that returned readings. They show allocations, not live CPU load or guest memory use. Search and filters change the list. The overview keeps the full totals.
 
 Use the star beside a VM to add it to Favorites. Stars are saved per account in this browser. Select several VMs to see their combined resources in the bulk action bar. Hidden rows are excluded.
 
 On wide screens, use the button beside the Molnheim logo to switch between the sidebar and the top menu. Small screens use the collapsible menu.
+
+### Host monitoring
+
+The dashboard opens after sign-in. Use **Widgets** to choose sections and star VMs on **Instances** to pin them. The browser remembers those choices per user. While the dashboard is visible it refreshes cached information every minute. It does not open a new libvirt connection on each page visit.
+
+Administrators can select a host and view 24 hours or seven days of samples. The worker samples each host about every five minutes. CPU is a short utilization sample. Memory uses host statistics. Storage tracks the fullest active pool. A gap means no reading. Hosts without a reading in the last 15 minutes appear stale. Connection changes and system events appear alongside jobs and audit records. Samples expire after seven days and monitoring events after 30 days.
+
+Configure email or a webhook under **Settings → Alerts**. Molnheim reports connectivity changes, new threshold warnings, failed backups and certificate warnings. The worker checks local PEM certificates in `config/tls`, `config/ca` and `config/pki`. Certificate reminders repeat at most daily per warning. Use external monitoring for a stopped worker or database outage.
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `MOLNHEIM_CPU_THRESHOLD` | 90 | Host CPU usage (%) |
+| `MOLNHEIM_MEMORY_THRESHOLD` | 90 | Host memory usage (%) |
+| `MOLNHEIM_STORAGE_THRESHOLD` | 85 | Active storage pool usage (%) |
+| `MOLNHEIM_CERT_WARNING_DAYS` | 30 | Days before certificate expiration |
+| `MOLNHEIM_HARDWARE_HOSTS` | empty | Comma-separated compute names or `*` for all SSH hosts |
+| `MOLNHEIM_TEMPERATURE_THRESHOLD` | 85 | Upper bound in °C for each temperature sensor |
+
+**Diagnostics** downloads a ZIP containing the build, database type, worker status, thresholds, job counts, certificate warning count and anonymous host resource readings. It excludes names, addresses, identifiers, raw logs, hardware inventory, credentials, notes, cloud-init and VM XML.
+
+### Hardware monitoring over SSH
+
+Install the tools on the KVM hosts. The configured SSH user needs permission to read the sensors and local BMC. Molnheim uses the host's configured SSH identity and requires a trusted host key. It never prompts for sudo or uses remote BMC passwords.
+
+For example, to enable two registered hosts, set the following in `.env` and recreate the panel container.
+
+```ini
+MOLNHEIM_HARDWARE_HOSTS=kvm01,kvm02
+MOLNHEIM_TEMPERATURE_THRESHOLD=85
+```
+
+Use **Dashboard → Host health → Hardware sensors** or the host’s **Diagnostics** page. Alternatively, run `docker compose exec molnheim molnheim hosts hardware kvm01` to see the last sample. Allow one sampling interval. A missing tool or insufficient permissions can leave readings unavailable.
+
+- `sensors` supplies CPU, chipset, adapter and drive temperatures, fans and voltages.
+- `ipmiutil sensor` supplies numeric BMC readings. When unavailable, Molnheim tries `ipmitool sdr`. Empty slots are skipped. The collector keeps reported alarms, including low readings, and applies the lower of the configured ceiling and a reported high limit.
+- `ipmiutil lan` supplies only interface mode, address assignment mode and serial-over-LAN status. `ipmitool` also provides manufacturer, model, FRU checksum, chassis faults, BMC firmware, controller availability, supported capabilities and system event log (SEL) usage where available. SEL overflow or use at 90% or more raises a warning.
+- Probes use fixed read commands with Linux `timeout` and `head`. The dashboard keeps up to 128 numeric readings per sample. No controller accounts, addresses, serial numbers or raw command output are saved. Molnheim never changes BMC settings, clears logs or issues IPMI power commands.
+
+### Live host statistics
+
+Open **Dashboard → Host health → Live statistics** as an administrator. The same SSH host opt-in enables this page. For example, set `MOLNHEIM_HARDWARE_HOSTS=kvm01,kvm02` in the deployment environment and recreate the container. Enable only trusted hosts with verified SSH host keys.
+
+The visible page requests a one-second Linux sample every five seconds. Pause to stop refreshing. Each sample uses one SSH connection. Live per-core, load, memory, swap, filesystem, disk I/O, network and process readings stay out of the database. The process panel shows executable names and lifetime average CPU usage. It omits command arguments. The host needs readable `/proc`, `awk`, `ps`, `df`, `timeout`, `sed` and `head` for full coverage.
+
+When available, `tuned-adm active` supplies the current TuneD profile on the live page and in periodic hardware readings. No profile is changed.
+
+### VM administration
+
+Administrators can open **Manage** on a VM to save notes, compare the next boot configuration against a baseline and review the snapshot tree. Set a count to keep the newest internal snapshots. Older internal leaves are marked for manual review. Current, parent and external snapshots stay protected from the review list. Delete only after checking the snapshot in the Snapshots tab.
+
+Use **Settings → Options** to change the description or mark a VM as a template. Choose a template on the dashboard to open the clone form. The disk and network tabs include filters for hosts with multiple devices.
+
+Scheduled start, graceful shutdown and guest reboot use the job queue. Choose a future UTC time and optionally repeat every day. The worker skips runs more than ten minutes late, checks access again and records skipped actions in the event timeline. A reboot job requests a reboot from libvirt. Verify guest uptime to confirm completion. Bulk power and snapshot jobs show the most recent batch's progress in the same session.
+
+The cloud-init editor accepts a YAML mapping beginning with `#cloud-config`. It checks syntax, without validating individual cloud-init modules. Download saved user-data or a NoCloud ISO with the VM name and UUID. Upload the ISO to storage and attach it as CD-ROM media for first boot. Saving does not apply the configuration to an existing guest or publish it to the unauthenticated metadata service. Notes and cloud-init are stored in the panel database and backups. Keep secrets out of both.
 
 ## System health
 

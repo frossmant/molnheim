@@ -12,7 +12,7 @@ from rest_framework.exceptions import NotFound
 
 from appsettings.views import appsettings
 from console.views import console
-from instances.views import index
+from instances.dashboard import dashboard, diagnostics
 from operations import views as operations_views
 
 
@@ -26,7 +26,8 @@ def api_not_found(request):
 
 
 urlpatterns = [
-    path("", index, name="index"),
+    path("", dashboard, name="index"),
+    path("diagnostics.zip", diagnostics, name="diagnostics"),
     path("admin/", include(("admin.urls", "admin"), namespace="admin")),
     path("accounts/", include("accounts.urls")),
     path("appsettings/", appsettings, name="appsettings"),

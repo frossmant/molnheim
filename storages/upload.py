@@ -4,6 +4,7 @@ import atexit
 import errno
 import os
 import posixpath
+from pathlib import Path
 import stat
 import threading
 import time
@@ -17,6 +18,7 @@ from django.utils.translation import gettext_noop
 from libvirt import VIR_ERR_NO_STORAGE_VOL, libvirtError
 
 from computes.models import Compute
+from computes.ssh import identities
 from logs.audit import audit
 from operations import claims, jobs
 from operations.models import Claim, Operation
@@ -231,6 +233,14 @@ class _UploadTarget:
         if self.remote:
             hostname, separator, port = self.conn.host.partition(":")
             self.key = (hostname, int(port) if separator else 22, self.conn.login, self.conn.passwd)
+            self.auth = {}
+            filename = identities(os.environ).get(hostname.lower())
+            if filename:
+                path = Path.home() / ".ssh" / filename
+                if path.is_symlink() or not path.is_file():
+                    raise PermissionError("Configured SSH private key is unavailable")
+                self.auth = {"key_filename": str(path), "allow_agent": False, "look_for_keys": False}
+                self.key += (filename, path.stat().st_mtime_ns)
             taken = _ssh_pool.take(self.key)
             if taken is not None:
                 self.ssh, self.opened = taken
@@ -255,7 +265,7 @@ class _UploadTarget:
             ssh.set_missing_host_key_policy(paramiko.RejectPolicy())
             ssh.connect(
                 hostname=hostname, port=port,
-                username=self.conn.login, password=self.conn.passwd,
+                username=self.conn.login, password=None if self.auth else self.conn.passwd, **self.auth,
                 timeout=SSH_CONNECT_TIMEOUT_SECONDS,
                 banner_timeout=SSH_CONNECT_TIMEOUT_SECONDS,
                 auth_timeout=SSH_CONNECT_TIMEOUT_SECONDS,
@@ -414,6 +424,10 @@ class _VolumeTarget:
 
 
 def _target(conn, op):
+    from computes.policy import read_only
+
+    if os.getenv("MOLNHEIM_READ_ONLY_HOSTS") and read_only(conn.host.partition(":")[0]):
+        raise PermissionError(_("Read-only"))
     if conn.conn in (CONN_TCP, CONN_TLS):
         return _VolumeTarget(conn, op.params["name"], op.params["size"])
     return _UploadTarget(conn, conn.get_target_path(), op.params["name"], op.pk.hex)

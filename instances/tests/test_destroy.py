@@ -229,7 +229,7 @@ class DestroyOrderTestCase(TransactionTestCase):
 
     def test_a_volume_the_vms_snapshots_need_is_kept_after_the_detach(self):
         disk = {"dev": "vdb", "path": "/pool/data.qcow2", "storage": "default", "image": "data.qcow2"}
-        with patch("instances.models.wvmInstance") as wvm, patch("instances.views.wvmStorage") as storage:
+        with patch("instances.models.wvmInstance") as wvm, patch("instances.views.storage.wvmStorage") as storage:
             proxy = wvm.return_value
             proxy.get_disk_devices.return_value = [disk]
             proxy.get_managed_save_image.return_value = 0

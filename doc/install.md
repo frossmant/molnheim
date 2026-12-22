@@ -20,7 +20,15 @@ Open `https://HOST:8443`. The installer prints a generated password once. For in
 
 Follow the [Docker quick start](../README.md#deploy-with-docker-compose). The standalone Compose file pulls the published image. A source checkout builds it locally. Each defaults to `127.0.0.1:8080` with SQLite. No Python installation is needed on the Docker host.
 
-For a guided installation, run `./install.sh --docker` in the checkout. It checks Docker, asks for the hostname and port, offers bind mounts, and waits for a healthy container. It preserves an existing `.env`.
+For a guided installation, run `./install.sh` in the checkout. It checks Docker, asks for the hostname and port, offers bind mounts, and waits for a healthy container. It preserves an existing `.env`.
+
+## Diagnostics
+
+Run `docker compose exec molnheim molnheim doctor` from the Compose directory. For an offline installation use `docker exec molnheim molnheim doctor` or `podman exec molnheim molnheim doctor`.
+
+Startup checks the effective environment, storage mounts and free space before changing ownership. Each mount needs at least 64 MiB free. After provisioning, the doctor checks the panel user's directory permissions, configured private keys and Django configuration. It prints the image version and build revision. Published builds and the guided installer supply the revision. For manual builds, export `MOLNHEIM_REVISION=$(git rev-parse --short HEAD)` before building or the revision may show as `unknown`.
+
+If startup fails, check `docker compose logs --tail=80 molnheim`. Keep logs private. See [backups](backups.md) for the backup, verification and restore commands.
 
 ## First login
 
@@ -30,7 +38,7 @@ On a new installation, get the one-time token from the Docker host.
 docker compose exec molnheim cat config/setup_token
 ```
 
-Open the panel and choose an administrator name and password. Leave the optional KVM address blank to add a host later. The wizard registers SSH hosts without installing keys. Follow [SSH setup](compute-nodes.md) to finish connecting them.
+Open the panel and choose an administrator name and password. Leave the optional KVM address blank to add a host later. The wizard requires a trusted SSH host key and working login to register a host. Follow [SSH setup](compute-nodes.md) to finish connecting them.
 
 After setup, sign in with the new account. The token is removed. Run `docker compose restart molnheim` to load the hostname and time zone saved in `config/setup.json`. Values explicitly set in `.env` take precedence.
 
@@ -76,6 +84,8 @@ MOLNHEIM_DATA_VOLUME=panel-db
 MOLNHEIM_LOGS_DIR=./storage/logs
 MOLNHEIM_BACKUP_DIR=./storage/backups
 ```
+
+If you used the retired `docker-compose.bind.yml`, remove it from `COMPOSE_FILE` and any `-f` arguments before upgrading. Set all four directory variables to your existing paths. The old defaults were `./storage/config`, `./storage/data`, `./storage/logs` and `./storage/backups`. Check the mounts with `docker compose config` before starting.
 
 Set `MOLNHEIM_DATA_DIR=./storage/data` for a fourth folder. Use absolute paths or paths starting with `./`. Use separate, dedicated locations outside the image build context or under the excluded `storage/` folder. The container changes ownership and permissions. Never mount a personal SSH directory. Keep SQLite on a local filesystem.
 

@@ -14,6 +14,8 @@ class UserInstanceManager(models.Manager):
 class UserInstance(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE)
     instance = models.ForeignKey(Instance, on_delete=models.CASCADE)
+    is_power = models.BooleanField(default=True)
+    is_console = models.BooleanField(default=True)
     is_change = models.BooleanField(default=False)
     is_delete = models.BooleanField(default=False)
     is_vnc = models.BooleanField(default=False)
@@ -40,6 +42,7 @@ class UserSSHKey(models.Model):
 
 
 class UserAttributes(models.Model):
+    theme = models.CharField(max_length=64, blank=True, default="", editable=False)
     user = models.OneToOneField(User, on_delete=models.CASCADE)
     can_clone_instances = models.BooleanField(default=True)
     must_change_password = models.BooleanField(default=False)
@@ -85,7 +88,12 @@ class PermissionSet(models.Model):
 
     class Meta:
         default_permissions = ()
-        permissions = (("change_password", _("Can change password")),)
+        permissions = (
+            ("change_password", _("Can change password")),
+            ("monitor_hosts", "Read host health and hardware history"),
+            ("view_events", "Read system events"),
+            ("download_diagnostics", "Download system diagnostics"),
+        )
 
         managed = False
 
@@ -96,7 +104,19 @@ class ApiToken(AbstractAuthToken):
     LIMIT = 10  # per user, expired ones not counted
 
     name = models.CharField(_("name"), max_length=64)
+    https_only = models.BooleanField(default=False)
     last_used = models.DateTimeField(_("last used"), null=True, blank=True)
 
     class Meta:
         ordering = ["-created"]
+
+
+class DeviceGrant(models.Model):
+    """Single-use approval, with only digests of the two pairing codes."""
+    device = models.CharField(max_length=64, primary_key=True)
+    code = models.CharField(max_length=64, unique=True)
+    name = models.CharField(max_length=64)
+    days = models.PositiveSmallIntegerField()
+    expires = models.DateTimeField(db_index=True)
+    user = models.ForeignKey(User, null=True, on_delete=models.CASCADE)
+    stamp = models.CharField(max_length=64, blank=True)

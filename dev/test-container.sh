@@ -30,7 +30,17 @@ fi
 panel sh -c 'echo upgrade-check > data/upgrade-check'
 compose up -d --force-recreate --wait --wait-timeout 180
 panel grep -qx upgrade-check data/upgrade-check
-backup=$(panel runuser -u www-data -- venv/bin/python manage.py backup)
+panel molnheim doctor
+panel molnheim version | grep -q 'Molnheim 0.1'
+panel molnheim status
+panel molnheim hosts list
+panel molnheim maintenance
+panel grep -q 'molnheim maintenance' /etc/cron.d/molnheim-maintenance
+backup=$(panel molnheim backup)
+panel molnheim verify "$backup"
+panel molnheim backup list | grep -Fx "$backup"
+panel molnheim backup verify
+panel molnheim backup verify "$backup"
 panel venv/bin/python - <<'PY'
 import sqlite3
 from pathlib import Path

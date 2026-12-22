@@ -11,6 +11,12 @@
 {% block page_heading %}{% trans "Jobs" %}{% endblock page_heading %}
 
 {% block content %}
+{% if batch %}
+<section class="card card-body mb-3">
+  <label for="batch-progress">Last bulk operation · {{ batch.done }} of {{ batch.total }} finished · {{ batch.failed }} failed or uncertain</label>
+  <progress id="batch-progress" class="w-100" value="{{ batch.done }}" max="{{ batch.total }}"></progress>
+</section>
+{% endif %}
 {% if worker_unavailable %}
     <div class="alert alert-warning shadow-sm">
         {% bs_icon 'exclamation-triangle' %}
@@ -51,7 +57,12 @@
         {% endif %}{% endif %}
     </div>
     {% if not rows %}
-        <div class="card-body text-center text-body-secondary">{% trans "No jobs" %}</div>
+        <div class="card-body text-center py-5">
+            <h2 class="h5">{% trans "No jobs" %}</h2>
+            {% if filtered %}<a href="{% url 'operations:jobs' %}">{% trans "Clear the filters" %}</a>
+            {% else %}<p class="text-body-secondary">{% trans "VM operations and backup progress will appear here." %}</p>
+            <a href="{% url 'instances:index' %}">{% trans "View instances" %}</a>{% endif %}
+        </div>
     {% else %}
         <div class="table-responsive position-relative">
             <table class="table table-hover align-middle mb-0">

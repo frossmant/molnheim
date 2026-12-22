@@ -242,7 +242,7 @@ LOGIN_TRUSTED_PROXIES = []
 
 LOGOUT_REDIRECT_URL = "/accounts/login/"
 
-LOGIN_REDIRECT_URL="/instances/"
+LOGIN_REDIRECT_URL="/"
 
 LANGUAGE_CODE = "en-us"
 # the languages the panel is translated into, each with a full catalog in locale/
@@ -296,6 +296,7 @@ LOGGING = {
     'disable_existing_loggers': False,
     'formatters': {
         'standard': {
+            '()': 'molnheim.log_context.SafeFormatter',
             'format': '[%(asctime)s] %(levelname)s %(name)s [%(process)d %(threadName)s] '
                       '%(request_id)s %(user)s %(ip)s: %(message)s'
         },
@@ -314,8 +315,8 @@ LOGGING = {
             # every web worker writes the file: one rotates it at a time, under a lock
             'class': 'concurrent_log_handler.ConcurrentRotatingFileHandler',
             'filename': MOLNHEIM_LOG_FILE,
-            'maxBytes': 10 * 1024 * 1024,
-            'backupCount': 5,
+            'maxBytes': int(os.getenv('MOLNHEIM_LOG_SIZE_MB', '10')) * 1024 * 1024,
+            'backupCount': int(os.getenv('MOLNHEIM_LOG_FILES', '5')),
             'formatter': 'standard',
             'filters': ['request'],
         },

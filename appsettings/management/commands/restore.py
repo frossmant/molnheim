@@ -12,6 +12,7 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import connections
 
 from molnheim.data_lock import lock
+from appsettings.integrity import MANIFEST, verify
 
 FILES = {"db.sqlite3", "db.sqlite3-shm", "db.sqlite3-wal", "db.sqlite3-journal", "secret_key",
          "node_id", "local_settings.py", "admin_password", "setup_token", "setup.json"}
@@ -37,8 +38,10 @@ def restore(data, archive, config):
                         raise CommandError("Unsafe path or link in backup.")
                     if not path.parts:
                         continue
-                    if path.parts[0] in FOLDERS or (str(path) in FILES and member.isfile()):
+                    if path.parts[0] in FOLDERS or (str(path) in FILES | {MANIFEST, "commit"} and member.isfile()):
                         source.extract(member, location(path.parts[0])[1], filter="data")
+            if (Path(cfg) / MANIFEST).exists():
+                verify(Path(cfg), stage)
             db = stage / "db.sqlite3"
             if not db.is_file() or db.stat().st_size == 0:
                 raise CommandError("Expected a SQLite backup at the archive root.")

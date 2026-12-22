@@ -31,6 +31,8 @@ from appsettings.settings import app_settings
 from computes.models import Compute
 from instances import addresses, utils
 from instances.models import Instance
+from instances.monitoring import sample
+from instances.schedules import run_schedules
 from instances.states import state_reason
 from logs.audit import write
 from operations import alerts, claims
@@ -1644,6 +1646,32 @@ class ShutdownVM(_Power):
 
     def done(self, dom):  # shut off, or gone: a transient VM is removed as it stops
         return dom is None or not dom.isActive()
+
+
+
+@register
+class RebootVM(ShutdownVM):
+    name = "instance.reboot"
+    label = "Reboot"
+    action = "reboot requested"
+
+    def check(self, instance):
+        super().check(instance)
+        instance.compute.refuse_start()
+        if instance.is_template:
+            raise PermissionDenied
+
+    def power(self, proxy):
+        proxy.instance.reboot(0)
+
+    def reconcile(self, op):
+        if not op.intent.get("powering"):
+            return Outcome(Operation.FAILED, error=say(self.not_done))
+        return Outcome(Operation.UNCERTAIN, error=say("Check guest uptime before retrying a reboot"))
+
+
+register_periodic(run_schedules)
+register_periodic(sample)
 
 
 @register

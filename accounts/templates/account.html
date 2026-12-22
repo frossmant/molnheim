@@ -75,11 +75,16 @@
                         {% include 'common/tag_badges.html' with tags=inst.instance.tags.all %}
                     </div>
                     <div class="col-12 col-md-6 d-flex flex-wrap gap-1">
-                        {# the rights as the VM's Users tab names them: every owner powers the VM and opens its console #}
+                        {% if inst.is_power and inst.is_console and not inst.is_change and not inst.is_delete %}
+                        <span class="badge text-bg-light border">{% trans "Power and console only" %}</span>
+                        {% else %}
+                        {% if inst.is_power %}<span class="badge text-bg-light border">Power</span>{% endif %}
+                        {% if inst.is_console %}<span class="badge text-bg-light border">Console</span>{% endif %}
+                        {% endif %}
                         {% if inst.is_change %}<span class="badge text-bg-light border">{% trans "Change settings" %}</span>{% endif %}
                         {% if inst.is_delete %}<span class="badge text-bg-light border">{% trans "Delete the VM" %}</span>{% endif %}
-                        {% if inst.is_change and inst.is_vnc %}<span class="badge text-bg-light border">{% trans "Change console settings" %}</span>{% endif %}
-                        {% if not inst.is_change and not inst.is_delete %}<span class="small text-body-secondary">{% trans "Power and console only" %}</span>{% endif %}
+                        {% if inst.is_change and inst.is_console and inst.is_vnc %}<span class="badge text-bg-light border">{% trans "Change console settings" %}</span>{% endif %}
+                        {% if not inst.is_change and not inst.is_delete and not inst.is_power and not inst.is_console %}<span class="small text-body-secondary">{% trans "Viewer" %}</span>{% endif %}
                     </div>
                 </div>
                 <div class="dropdown flex-shrink-0">

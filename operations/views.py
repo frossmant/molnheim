@@ -45,6 +45,13 @@ def jobs(request):
     for field in ("state", "kind"):
         if value := request.GET.get(field):
             qs = qs.filter(**{field: value})
+    batch = request.session.get("last_bulk", {})
+    progress = None
+    if batch and request.GET.get("kind") == batch["kind"]:
+        counts = Counter(Operation.visible_to(request.user).filter(pk__in=batch["ids"]).values_list("state", flat=True))
+        if counts:
+            progress = {"total": sum(counts.values()), "done": sum(counts[s] for s in Operation.TERMINAL),
+                        "failed": counts[Operation.FAILED] + counts[Operation.UNCERTAIN]}
     page = Paginator(qs, 50).get_page(request.GET.get("page"))
     link_resources(request.user, page.object_list)
     # the model for its datetimes, the serialized job for its labels
@@ -55,10 +62,10 @@ def jobs(request):
                    and Operation.visible_to(request.user).filter(state__in=Operation.ACTIVE)
                    .exclude(worker=Operation.REQUEST).exists())
     return render(request, "operations/jobs.html",
-                  {"page": page, "rows": rows, "worker_last_seen": seen, "worker_unavailable": unavailable,
+                  {"page": page, "rows": rows, "batch": progress, "worker_last_seen": seen, "worker_unavailable": unavailable,
                    "filters": request.GET, "active_states": Operation.ACTIVE,
                    "filtered": any(request.GET.get(field) for field in ("compute", "username", "state", "kind")),
-                   "follow": any(op.state in Operation.ACTIVE for op in page.object_list),
+                   "follow": any(op.state in Operation.ACTIVE for op in page.object_list) or bool(progress and progress["done"] < progress["total"]),
                    "states": Operation.ACTIVE + Operation.TERMINAL,
                    "kinds": sorted((name, _(kind.label)) for name, kind in jobs_module.KINDS.items()),
                    "bytes_kinds": {name for name, kind in jobs_module.KINDS.items() if kind.progress_bytes},

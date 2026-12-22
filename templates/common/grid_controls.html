@@ -1,0 +1,12 @@
+{% load i18n %}
+<div data-grid-tools hidden>
+  <div class="d-flex flex-wrap gap-2 align-items-start justify-content-end mb-2">
+    <details><summary class="btn btn-sm btn-outline-secondary">{% trans "Columns" %}</summary></details>
+    <select aria-label="{% trans 'Rows per page' %}" class="form-select form-select-sm w-auto">
+      <option>25</option><option>50</option><option>100</option><option value="0">{% trans "All" %}</option>
+    </select>
+    <button type="button" class="btn btn-sm btn-outline-secondary" aria-label="{% trans 'Previous page' %}">‹</button>
+    <span class="align-self-center small" role="status"></span>
+    <button type="button" class="btn btn-sm btn-outline-secondary" aria-label="{% trans 'Next page' %}">›</button>
+  </div>
+</div>

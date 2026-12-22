@@ -105,7 +105,7 @@ def move_ownership(source, target):
             ui.instance = target
             ui.save(update_fields=["instance"])
             continue
-        for flag in ("is_change", "is_delete", "is_vnc"):
+        for flag in ("is_change", "is_delete", "is_vnc", "is_power", "is_console"):
             if getattr(ui, flag):
                 setattr(existing, flag, True)
         existing.save()
@@ -133,7 +133,8 @@ def forget(inst):
 
 def _bury(inst):
     owners = [
-        {"user": ui.user_id, "is_change": ui.is_change, "is_delete": ui.is_delete, "is_vnc": ui.is_vnc}
+        {"user": ui.user_id, "is_change": ui.is_change, "is_delete": ui.is_delete, "is_vnc": ui.is_vnc,
+         "is_power": ui.is_power, "is_console": ui.is_console}
         for ui in UserInstance.objects.filter(instance=inst)
     ]
     tombstone = InstanceTombstone(uuid=inst.uuid, name=inst.name, host=inst.compute.name, is_template=inst.is_template,
@@ -161,6 +162,8 @@ def _restore(inst):
                 is_change=owner["is_change"],
                 is_delete=owner["is_delete"],
                 is_vnc=owner["is_vnc"],
+                is_power=owner.get("is_power", True),
+                is_console=owner.get("is_console", True),
             )
     inst.tags.set(Tag.objects.filter(name__in=tombstone.tags))
     # not a schedule that chooses its VMs by compute or tag since: it chooses this one, or not, by itself

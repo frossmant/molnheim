@@ -83,13 +83,17 @@ def vm_tab(instance, user):
     if not targets:
         problem = (gettext("No backup target open to VM owners has a storage pool on this VM's host.") if owner
                    else gettext("No backup target has a storage pool on this VM's host."))
-    else:
-        c = instance.compute
-        try:
-            wvmBackup(c.hostname, c.login, c.password, c.type, instance.name, uuid=instance.uuid).backup_plan()
-        except libvirtError as err:
-            problem = str(err)
     schedules = [] if owner else BackupPolicy.objects.filter(
         Q(instances=instance) | Q(compute=instance.compute_id) | Q(tag__instances=instance)).distinct().order_by("name")
     return {"rows": rows, "targets": targets, "problem": problem, "schedules": schedules,
             "pending_deletes": pending_deletes()}
+
+
+def backup_problem(instance):
+    """Check libvirt only when the user opens the tab. Jobs recheck before writing."""
+    c = instance.compute
+    try:
+        wvmBackup(c.hostname, c.login, c.password, c.type, instance.name, uuid=instance.uuid).backup_plan()
+    except libvirtError as err:
+        return str(err)
+    return ""

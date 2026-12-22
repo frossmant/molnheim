@@ -1,0 +1,270 @@
+# Modified for Molnheim.
+from admin.decorators import superuser_only
+from appsettings.settings import app_settings
+from computes.models import Compute
+from computes.utils import libvirt_compute_lock, refresh_instance_database
+from django.conf import settings
+from django.contrib import messages
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
+from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
+from libvirt import libvirtError
+from logs.audit import audit
+from operations import claims, jobs
+from operations.utils import busy_message
+from molnheim.middleware import error_text, same_origin_referer
+from vrtManager import util
+from vrtManager.create import cpu_choices, wvmCreate
+from vrtManager.nodedevs import check_hostdevs
+from ..forms import FlavorForm, NewVMForm
+from ..models import Flavor
+from . import CDROM_BUSES, from_script, get_safe_redirect
+
+
+def in_maintenance(request, compute):
+    """Back to the page it was asked from (else the host's VM list), saying
+    why, when the host a VM is made on is in maintenance."""
+    try:
+        compute.refuse_new_vms()
+    except util.OperationError as err:
+        messages.error(request, str(err))
+        return redirect(same_origin_referer(request, reverse("instances", args=[compute.pk])))
+    return None
+
+
+@superuser_only
+def create_instance_select_type(request, compute_id):
+    compute = get_object_or_404(Compute, pk=compute_id)
+    if refused := in_maintenance(request, compute):
+        return refused
+
+    conn = wvmCreate(compute.hostname, compute.login, compute.password, compute.type)
+    instances = conn.get_instances()
+    all_hypervisors = conn.get_hypervisors_machines()
+
+    supported_arch = [
+        "x86_64",
+        "i686",
+        "aarch64",
+        "armv7l",
+        "ppc64",
+        "ppc64le",
+        "s390x",
+    ]
+    hypervisors = [hpv for hpv in all_hypervisors.keys() if hpv in supported_arch]
+
+    # a refused definition comes back in the editor, its reason beside it
+    xml, xml_error = "", None
+    if request.method == "POST" and "create_xml" in request.POST:
+        xml = request.POST.get("dom_xml", "")
+        try:
+            name = util.get_xml_path(xml, "/domain/name")
+            if not name:
+                xml_error = _("The XML has no name")
+            elif name in instances:
+                xml_error = _("A virtual machine with this name already exists")
+            else:
+                with libvirt_compute_lock(compute):
+                    with audit(request, compute, f"VM {name}", "define from XML", instance=name) as entry:
+                        compute.refuse_new_vms()  # put in maintenance since the page was opened
+                        check_hostdevs(conn, name, [util.xml_tree(xml)])
+                        conn._defineXML(xml)
+                        refresh_instance_database(compute)
+                        instance = compute.instance_set.get(name=name)
+                        entry.uuid = instance.uuid
+                return redirect(reverse("instances:instance", args=[instance.id]))
+        except util.etree.Error as err:
+            xml_error = _("The XML is not well-formed: %(error)s") % {"error": err}
+        except util.OperationError as err:
+            xml_error = error_text(request, err)
+        except libvirtError as err:
+            xml_error = _("libvirt Error - %(exception)s") % {"exception": error_text(request, err)}
+
+    return render(request, "create_instance_w1.html", {
+        "compute": compute,
+        "hypervisors": hypervisors,
+        "default_arch": app_settings.INSTANCE_ARCH_DEFAULT_TYPE,
+        "default_machine": app_settings.INSTANCE_MACHINE_DEFAULT_TYPE,
+        "xml": xml,
+        "xml_error": xml_error,
+    })
+
+
+# the create form's disk sources: (value, title, help)
+DISK_SOURCES = [
+    ("new", gettext_lazy("New disk"), gettext_lazy("An empty disk of the size you set")),
+    ("existing", gettext_lazy("Existing volumes"), gettext_lazy("Volumes already in a pool")),
+    ("template", gettext_lazy("Clone from template"), gettext_lazy("A copy of a template volume")),
+]
+
+
+def refused_lists(post):
+    """The volume pool, volumes and networks of a refused create form as
+    submitted, for the page to rebuild them."""
+    images = post["images"].split(",") if post.get("images") else []
+    networks = post["networks"].split(",") if post.get("networks") else []
+    macs = post.get("mac", "").split(",")
+    return {
+        "pool": post.get("storage-control", ""),
+        "disks": [{"volume": image, "device": post.get(f"device{i}", ""), "bus": post.get(f"bus{i}", "")}
+                  for i, image in enumerate(images)],
+        "networks": [{"name": network, "mac": macs[i] if i < len(macs) else ""}
+                     for i, network in enumerate(networks)],
+    }
+
+
+@superuser_only
+def create_instance(request, compute_id, arch, machine):
+    compute = get_object_or_404(Compute, pk=compute_id)
+    if refused := in_maintenance(request, compute):
+        return refused
+    vm_form = None
+    refused = False
+    disk_source = request.POST.get("disk_source", "new")
+    if disk_source not in [value for value, _title, _help in DISK_SOURCES]:
+        disk_source = "new"
+    context = {
+        "compute": compute,
+        "compute_id": compute_id,
+        "arch": arch,
+        "machine": machine,
+        "flavors": Flavor.objects.order_by("id"),
+        "flavor_form": FlavorForm(),
+        "disk_sources": DISK_SOURCES,
+        "disk_source": disk_source,
+        "storages": [],  # not read: the page has no pool or network to offer
+        "networks": [],
+    }
+
+    try:
+        conn = wvmCreate(
+            compute.hostname,
+            compute.login,
+            compute.password,
+            compute.type
+        )
+
+        default_firmware = app_settings.INSTANCE_FIRMWARE_DEFAULT_TYPE
+        default_cpu_mode = app_settings.INSTANCE_CPU_DEFAULT_MODE
+        default_video = app_settings.INSTANCE_VIDEO_DEFAULT_TYPE
+        default_cache = app_settings.INSTANCE_VOLUME_DEFAULT_CACHE
+        disk_buses = conn.get_disk_bus_types(arch, machine)
+        networks = sorted(conn.get_networks())
+        default_nic_type = app_settings.INSTANCE_NIC_DEFAULT_TYPE
+        storages = sorted(conn.get_storages(only_actives=True))
+        default_cdrom = app_settings.INSTANCE_CDROM_ADD
+        default_input_device_bus = app_settings.INSTANCE_INPUT_DEFAULT_DEVICE
+        dom_caps = conn.get_dom_capabilities(arch, machine)
+        virtio_support = conn.is_supports_virtio(arch, machine)
+        context.update({
+            "videos": conn.get_video_models(arch, machine),
+            "cache_modes": sorted(conn.get_cache_modes().items()),
+            "listener_addr": settings.QEMU_CONSOLE_LISTENER_ADDRESSES,
+            "disk_devices": conn.get_disk_device_types(arch, machine),
+            "disk_buses": disk_buses,
+            "default_bus": app_settings.INSTANCE_VOLUME_DEFAULT_BUS,
+            "cdrom_buses": [bus for bus in disk_buses if bus in CDROM_BUSES],
+            "networks": networks,
+            "nwfilters": conn.get_nwfilters(),
+            "net_models_host": conn.get_network_models(arch),
+            "storages": storages,
+            "input_device_buses": ["default", "virtio", "usb"],
+            "dom_caps": dom_caps,
+            "virtio_support": virtio_support,
+            "firmwares": conn.get_firmwares(arch, machine),
+            "tpm_support": bool(conn.get_tpm_model(arch, machine)),
+        })
+
+        if not storages:
+            raise util.OperationError(_("This host has no running storage pool for the VM's disks: add or start one on its Storage page."))
+        if not networks:
+            raise util.OperationError(_("This host has no network for the VM: add one on its Networks page."))
+
+        vm_form = NewVMForm(initial={
+            # a default this host does not offer is no choice: the select asks for one
+            "vcpu": 1, "memory": 512, "firmware": default_firmware,
+            "vcpu_mode": default_cpu_mode if default_cpu_mode in cpu_choices(dom_caps) else "",
+            "cache_mode": default_cache, "net_model": default_nic_type, "listener_addr": "0.0.0.0",
+            "add_cdrom": default_cdrom, "add_input": default_input_device_bus, "video": default_video,
+            "qemu_ga": True, "virtio": bool(virtio_support),
+        })
+
+        if conn:
+            if request.method == "POST":
+                if "create" in request.POST:
+                    # the submitted form comes back bound if the page shows it again
+                    form = vm_form = NewVMForm(request.POST)
+                    refused = True
+                    if form.is_valid():
+                        data = form.cleaned_data
+                        images = data["images"].split(",") if data["images"] else []
+                        raw = {**data, "compute": compute.id, "arch": arch, "machine": machine,
+                               "devices": [[request.POST.get(f"device{i}", ""), request.POST.get(f"bus{i}", "")]
+                                           for i in range(len(images))]}
+                        try:
+                            op = jobs.submit("instance.create", request.user, raw,
+                                             request.POST.get("submission_key", ""))
+                        except claims.Busy as busy:
+                            messages.error(request, busy_message(busy, request.user))
+                        except jobs.SubmissionConflict as err:
+                            messages.error(request, str(err))
+                        else:
+                            if op.params["machine"] != machine:
+                                messages.warning(request, _("The machine type is q35, not %(machine)s: "
+                                                            "UEFI Secure Boot needs it") % {"machine": machine})
+                            jobs.remember_job(request, op)
+                            return redirect(reverse("instances", args=[compute.id]))
+    except libvirtError as lib_err:
+        messages.error(request, lib_err)
+
+    context.update({"vm_form": vm_form, "refused": refused})
+    if refused:
+        context["submitted_lists"] = refused_lists(request.POST)
+        if disk_source == "template":
+            context["template_restore"] = {"pool": request.POST.get("template_pool", ""),
+                                           "template": request.POST.get("template", "")}
+    return render(request, "create_instance_w2.html", context)
+
+
+def flavors_reply(request, flavor_form):
+    return render(request, "create_flavors_reply.html",
+                  {"flavors": Flavor.objects.order_by("id"), "flavor_form": flavor_form})
+
+
+@superuser_only
+def flavor_create(request):
+    form = FlavorForm(request.POST or None)
+    if form.is_valid():
+        with audit(request, None, f"Flavor {form.cleaned_data['label']}", "add"):
+            form.save()
+        if from_script(request):
+            return flavors_reply(request, FlavorForm())
+        messages.success(request, _("Flavor created"))
+        return get_safe_redirect(request, default=reverse("instances:index"))
+    if from_script(request):
+        return flavors_reply(request, form)
+
+    return render(
+        request,
+        "common/form.html",
+        {"form": form, "title": _("Create flavor")},
+    )
+
+
+@superuser_only
+def flavor_delete(request, pk):
+    flavor = get_object_or_404(Flavor, pk=pk)
+    if request.method == "POST":
+        with audit(request, None, f"Flavor {flavor.label}", "delete"):
+            flavor.delete()
+        if from_script(request):
+            return flavors_reply(request, FlavorForm())
+        messages.success(request, _("Flavor deleted"))
+        return get_safe_redirect(request, default=reverse("instances:index"))
+
+    return render(
+        request,
+        "common/confirm_delete.html",
+        {"object": flavor, "consequence": _("Only the size template goes; VMs made from it keep their size.")},
+    )

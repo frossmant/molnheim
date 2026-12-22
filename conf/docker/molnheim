@@ -1,0 +1,40 @@
+#!/bin/sh
+set -eu
+cd /srv/molnheim
+case "${1:-}" in
+    version) echo "Molnheim $(cat VERSION) revision $(cat REVISION)"; exit 0 ;;
+    status) supervisorctl status; exec /usr/local/bin/healthcheck ;;
+    help|-h|--help|'')
+        echo 'Usage: molnheim doctor | status | version | maintenance
+       molnheim backup [--keep N] | backup list | backup verify [DIRECTORY]
+       molnheim restore ARCHIVE | hosts list | hosts test [NAME] | hosts hardware [NAME] | password reset [USERNAME]'
+        exit 0 ;;
+esac
+if [ "$(id -u)" = 0 ]; then
+    exec runuser -u www-data -- /usr/local/bin/molnheim "$@"
+fi
+manage() { exec venv/bin/python3 manage.py "$@"; }
+case "$1" in
+    doctor) exec venv/bin/python3 -m molnheim.doctor ;;
+    maintenance) manage panel_ops maintenance ;;
+    backup)
+        case "${2:-}" in
+            list) shift 2; manage panel_ops backup-list "$@" ;;
+            verify)
+                shift 2
+                if [ "$#" = 0 ]; then manage panel_ops backup-verify; fi
+                manage verify "$@" ;;
+            *) manage "$@" ;;
+        esac ;;
+    hosts)
+        case "${2:-}" in
+            list|test|hardware) action=$2; shift 2; manage panel_ops "hosts-$action" "$@" ;;
+        esac ;;
+    password)
+        if [ "${2:-}" = reset ] && [ "$#" -le 3 ]; then
+            manage changepassword "${3:-${MOLNHEIM_ADMIN_USERNAME:-${ADMIN_USERNAME:-admin}}}"
+        fi ;;
+    restore|verify) manage "$@" ;;
+esac
+echo 'Invalid command. Run molnheim help.' >&2
+exit 2

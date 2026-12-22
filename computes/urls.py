@@ -8,7 +8,7 @@ from nodedevs.views import nodedevs
 from nwfilters.views import nwfilter, nwfilters
 from storages.views import download_volume, get_volumes, storage, storages
 
-from . import forms, views
+from . import forms, live, views
 
 
 def superuser_only_patterns(patterns):
@@ -58,6 +58,8 @@ urlpatterns = [
         include(
             [
                 path("", views.overview, name="overview"),
+                path("live/", live.live, name="compute_live"),
+                path("diagnostics/", views.overview, name="compute_diagnostics"),
                 path("update/", views.compute_update, name="compute_update"),
                 path("delete/", views.compute_delete, name="compute_delete"),
                 path("maintenance/", views.maintenance, name="compute_maintenance"),

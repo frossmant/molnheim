@@ -38,6 +38,25 @@ class SSHPoolTestCase(unittest.TestCase):
         with target(**kwargs) as t:
             return t.ssh
 
+    @patch.dict(os.environ, MOLNHEIM_COMPUTES="one=192.0.2.1,two=192.0.2.2",
+                MOLNHEIM_COMPUTES_KEYS="one=custom", MOLNHEIM_COMPUTES_KEY="shared")
+    def test_configured_identity_wins_over_default_keys(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+
+        with TemporaryDirectory() as home, patch.object(Path, "home", return_value=Path(home)):
+            folder = Path(home) / ".ssh"
+            folder.mkdir()
+            for address, key in (("192.0.2.1", "custom"), ("192.0.2.2", "shared")):
+                (folder / key).touch()
+                kwargs = self.request(host=address).connect.call_args.kwargs
+                self.assertEqual(kwargs["key_filename"], str(folder / key))
+                self.assertFalse(kwargs["allow_agent"] or kwargs["look_for_keys"])
+                self.assertIsNone(kwargs["password"])
+                (folder / key).unlink()
+                with self.assertRaises(PermissionError):
+                    self.request(host=address)
+
     def test_chunks_and_uploads_share_one_connection(self):
         first = self.request()
         self.assertIs(self.request(), first)

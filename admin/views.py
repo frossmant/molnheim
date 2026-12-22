@@ -8,9 +8,9 @@ from appsettings.settings import app_settings
 from computes.utils import lock_ownership, users_lock
 from django.conf import settings
 from django.contrib import messages
-from django.contrib.auth import SESSION_KEY, update_session_auth_hash
+from django.contrib.auth import update_session_auth_hash
 from django.contrib.auth.models import Group, Permission, User
-from django.contrib.sessions.models import Session
+from accounts.sessions import end_sessions
 from django.core.paginator import Paginator
 from django.http import HttpResponse
 from django.db import IntegrityError, transaction
@@ -352,14 +352,6 @@ def user_delete(request, pk):
     )
 
 
-def end_sessions(user):
-    """Sign a blocked user out: django-auth-ldap does not check is_active for
-    an open session, so a blocked LDAP user would keep theirs."""
-    for session in Session.objects.filter(expire_date__gt=timezone.now()):
-        if session.get_decoded().get(SESSION_KEY) == str(user.pk):
-            session.delete()
-
-
 @require_POST
 @superuser_only
 def user_block(request, pk):
@@ -595,7 +587,7 @@ def system_health(request):
         unresolved=Count("pk", filter=Q(state=Operation.UNCERTAIN, resolved_at__isnull=True)),
     )
     storage = {}
-    for folder in ("data", "backups"):
+    for folder in ("data", "config", "runtime-logs", "backups"):
         try:
             disk = disk_usage(settings.BASE_DIR / folder)
             storage[folder] = {"free": disk.free, "total": disk.total}
@@ -610,7 +602,18 @@ def system_health(request):
         response = JsonResponse(report, json_dumps_params={"indent": 2})
         response["Content-Disposition"] = 'attachment; filename="molnheim-health.json"'
     else:
+        from computes.diagnostics import identity
+        from computes.models import Compute
+        from computes.from_env import CONN_SSH
+
+        keys = {}
+        ssh_hosts = []
+        for host in Compute.objects.filter(type=CONN_SSH).order_by("name"):
+            if host.hostname not in keys:
+                keys[host.hostname] = identity(host.hostname)
+            ssh_hosts.append((host, keys[host.hostname]))
         response = render(request, "admin/health.html", {
+            "ssh_hosts": ssh_hosts,
             **report, "installation": installation(settings.BASE_DIR), "recent": jobs.order_by("-created_at")[:6],
             "events": Logs.objects.order_by("-date")[:6],
         })

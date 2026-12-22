@@ -1,0 +1,55 @@
+{% load common_tags l10n %}
+{% if error %}<p data-probe-error>{{ error }}</p>{% else %}
+<div data-cpu="{{ cpu|unlocalize }}" data-memory="{{ memory.percent|unlocalize }}" class="fleet-grid mb-3">
+  <div class="fleet-tile"><span>CPU · {{ cores|length }} logical</span><strong>{{ cpu }}%</strong><small>{% if mhz %}{{ mhz }} MHz average{% endif %}</small></div>
+  <div class="fleet-tile"><span>Load · 1 / 5 / 15 min</span><strong class="fs-5">{{ load }}</strong><small>Running / total tasks · {{ tasks }}</small></div>
+  <div class="fleet-tile"><span>Uptime</span><strong class="fs-5">{{ uptime }}</strong><small>TuneD · {{ tuned|default:"Unavailable" }}</small></div>
+  <div class="fleet-tile"><span>Memory</span><strong>{{ memory.percent|default_if_none:"—" }}%</strong><small>{{ memory.used|binary_size }} / {{ memory.MemTotal|binary_size }}</small></div>
+</div>
+<div class="card card-body mb-3">
+  <h2 class="h6">Logical CPUs</h2>
+  <div class="row g-2">
+    {% for name,busy in cores %}<div class="col-6 col-md-4 col-xl-3 d-flex gap-2 align-items-center small"><span>{{ name }}</span><progress class="flex-grow-1 w-25" max="100" value="{{ busy }}" aria-label="{{ name }}"></progress>{{ busy }}%</div>{% endfor %}
+  </div>
+</div>
+<div class="row g-3">
+<div class="col-xl-6">
+  <section class="card card-body mb-3">
+    <h2 class="h6">Memory &amp; swap</h2>
+    <div class="d-flex gap-3 flex-wrap small">
+      <span>Available <strong>{{ memory.MemAvailable|binary_size }}</strong></span>
+      <span>Free <strong>{{ memory.MemFree|binary_size }}</strong></span>
+      <span>Cache <strong>{{ memory.Cached|binary_size }}</strong></span>
+      <span>Buffers <strong>{{ memory.Buffers|binary_size }}</strong></span>
+      <span>Swap <strong>{{ memory.swap|binary_size }} / {{ memory.SwapTotal|binary_size }}</strong></span>
+    </div>
+  </section>
+  <section class="card card-body mb-3">
+    <h2 class="h6">Network interfaces</h2>
+    <div class="table-responsive"><table class="table table-sm small mb-0">
+      <thead><tr><th>Interface</th><th>↓ Receive</th><th>↑ Send</th><th>Received</th><th>Sent</th></tr></thead>
+      <tbody>{% for name,rx,tx,received,sent in net %}<tr><th>{{ name }}</th><td>{{ rx|binary_size }}/s</td><td>{{ tx|binary_size }}/s</td><td>{{ received|binary_size }}</td><td>{{ sent|binary_size }}</td></tr>{% empty %}<tr><td colspan="5">No interfaces reported</td></tr>{% endfor %}</tbody>
+    </table></div>
+  </section>
+  <section class="card card-body mb-3">
+    <h2 class="h6">Disk activity</h2>
+    <div class="table-responsive"><table class="table table-sm small">
+      <thead><tr><th>Device</th><th>Read</th><th>Write</th><th>Busy</th></tr></thead>
+      <tbody>{% for name,read,write,busy in io %}<tr><th>{{ name }}</th><td>{{ read|binary_size }}/s</td><td>{{ write|binary_size }}/s</td><td>{{ busy }}%</td></tr>{% empty %}<tr><td colspan="4">No block devices reported</td></tr>{% endfor %}</tbody>
+    </table></div>
+    <h2 class="h6">Local filesystems</h2>
+    {% for path,total,used,pct in files %}<div class="small d-flex justify-content-between gap-2"><strong class="text-break">{{ path }}</strong><span>{{ used|binary_size }} / {{ total|binary_size }} · {{ pct }}%</span></div><progress class="w-100 mb-2" aria-label="{{ path }}" max="100" value="{{ pct }}"></progress>{% empty %}No local filesystems reported{% endfor %}
+  </section>
+</div>
+<div class="col-xl-6">
+  <section class="card card-body">
+    <h2 class="h6">Top processes</h2>
+    <p class="form-text mt-0">CPU is the process lifetime average. Memory is resident size. Arguments are omitted.</p>
+    <div class="table-responsive"><table class="table table-sm small mb-0">
+      <thead><tr><th>PID</th><th>Program</th><th>Threads</th><th>Memory</th><th>CPU</th></tr></thead>
+      <tbody>{% for pid,name,threads,rss,usage in processes %}<tr><td>{{ pid|unlocalize }}</td><th class="text-break">{{ name }}</th><td>{{ threads }}</td><td>{{ rss|binary_size }}</td><td>{{ usage }}%</td></tr>{% empty %}<tr><td colspan="5">Process data unavailable</td></tr>{% endfor %}</tbody>
+    </table></div>
+  </section>
+</div>
+</div>
+{% endif %}

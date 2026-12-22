@@ -9,7 +9,12 @@
             {% if backups.problem %}
                 <div class="alert alert-warning" role="status">{% bs_icon 'exclamation-triangle' %} {{ backups.problem }}</div>
             {% else %}
-            <form action="{% url 'vmbackups:create' instance.id %}" method="post" aria-label="{% trans "Back up now" %}">{% csrf_token %}{% submission_key %}
+            <div id="backup-spinner" class="spinner-border spinner-border-sm" role="status" hidden></div>
+            <div class="alert alert-warning" id="backup-check" role="status" hidden
+                 data-error="{% trans 'Could not load data from the host' %}">
+                <span></span> <button type="button" class="btn btn-sm btn-outline-secondary">{% trans "Try again" %}</button>
+            </div>
+            <form id="backup-create" hidden action="{% url 'vmbackups:create' instance.id %}" method="post" aria-label="{% trans "Back up now" %}">{% csrf_token %}{% submission_key %}
                 <div class="row g-2 align-items-center">
                     <div class="col-12 col-md">
                         <label class="visually-hidden" for="backup-target">{% trans "Backup target" %}</label>

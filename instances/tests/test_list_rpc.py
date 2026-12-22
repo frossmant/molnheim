@@ -49,7 +49,7 @@ class ListReadTests(TestCase):
         patches = [patch("instances.views.refresh_instance_database"), patch("computes.views.utils.refresh_instance_database"),
                    patch("vrtManager.connection.connection_manager.get_connection", return_value=self.conn),
                    counted(libvirt.virDomain, "info"), counted(libvirt.virDomain, "XMLDesc"),
-                   counted(libvirt.virConnect, "lookupByUUIDString")]
+                   counted(libvirt.virConnect, "getAllDomainStats"), counted(libvirt.virConnect, "lookupByUUIDString")]
         # the grouped list's host line; the test driver has no memory stats
         patches += [patch.object(Compute, k, new_callable=PropertyMock, return_value=v)
                     for k, v in {"cpu_count": 1, "ram_size": 1024, "ram_usage": 0}.items()]
@@ -66,7 +66,7 @@ class ListReadTests(TestCase):
     def assert_read_once_a_host(self, url):
         response, calls = self.get(url)
         # each VM the list shows once; the host's other domains (the test driver's own) not at all
-        self.assertEqual(calls, {"XMLDesc": len(VMS)})
+        self.assertEqual(calls, {"getAllDomainStats": 1, "XMLDesc": len(VMS)})
         self.assertContains(response, "2048 MiB", count=len(VMS))
         self.assertContains(response, "Active")
         self.assertContains(response, "vm-a title")
@@ -79,6 +79,11 @@ class ListReadTests(TestCase):
         AppSettings.objects.filter(key="VIEW_INSTANCES_LIST_STYLE").update(value="grouped")
         self.assert_read_once_a_host(reverse("instances:index"))
 
+    def test_counters_and_states_share_one_sample(self):
+        response, calls = self.get(reverse("instances:states") + "?fleet=1")
+        self.assertIn("fleet-grid", response.json()["fleet"])
+        self.assertEqual(calls["getAllDomainStats"], 1)
+
     def test_compute_instances(self):
         self.assert_read_once_a_host(reverse("instances", args=[self.compute.id]))
 
@@ -90,6 +95,6 @@ class ListReadTests(TestCase):
         self.client.force_login(user)
         response, calls = self.get(reverse("instances:index"))
         # the other VMs of the host, the test driver's own and other tests' included, are not read
-        self.assertEqual(calls, {"XMLDesc": 1})
+        self.assertEqual(calls, {"getAllDomainStats": 1, "XMLDesc": 1})
         self.assertContains(response, "vm-a title")
         self.assertNotContains(response, "vm-b")

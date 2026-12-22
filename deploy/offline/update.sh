@@ -5,9 +5,10 @@ umask 077
 cd "$(dirname "$0")"
 fail() { echo "$*" >&2; exit 1; }
 [ -f .env ] || fail "Run sh install.sh -d DIR from the bundle first."
+envfile=.env
 setting() {
     awk -v key="$1" -v fallback="$2" 'index($0,key"=")==1 {v=substr($0,length(key)+2);n++}
-        END{if(n>1) exit 1; print length(v)?v:fallback}' .env
+        END{if(n>1) exit 1; print length(v)?v:fallback}' "$envfile"
 }
 engine=${MOLNHEIM_ENGINE:-$(setting MOLNHEIM_ENGINE auto)}
 if [ "$engine" = auto ]; then
@@ -70,21 +71,34 @@ if "$engine" container inspect molnheim >/dev/null 2>&1; then
 fi
 loaded=$("$engine" load -i "images/$archive")
 printf '%s\n' "$loaded"
-source=$(printf '%s\n' "$loaded" | awk '/^Loaded image:/ && $NF ~ /^(localhost\/)?molnheim:/ {print $NF; exit}')
+source=$(printf '%s\n' "$loaded" | awk '/^Loaded image:/ && $NF ~ /^(localhost\/|docker\.io\/library\/)?molnheim:/ {print $NF; exit}')
 [ -n "$source" ] || fail "Expected an archive containing molnheim:TAG"
 "$engine" image inspect "$source" >/dev/null
-if [ "$engine" = docker ] && [ "$source" != "${source#localhost/}" ]; then
-    docker tag "$source" "${source#localhost/}"
+short=${source##*/}
+if [ "$source" != "$short" ]; then
+    "$engine" tag "$source" "$short"
 fi
 "$engine" tag "$source" molnheim:latest
-if [ "$image" != molnheim:latest ] && [ "$image" != "${source#localhost/}" ]; then
+if [ "$image" != molnheim:latest ] && [ "$image" != "$short" ]; then
     echo "Using configured $image instead of $source." >&2
 fi
 "$engine" image inspect "$image" >/dev/null || fail "Configured image not loaded. Check MOLNHEIM_IMAGE."
+# Only retry a known healthy deployment with the same SQLite migration history.
+schema() {
+    "$engine" run --rm --network none --pull=never -v "$data:/check:ro" \
+        --entrypoint /srv/molnheim/venv/bin/python "$old" -c '
+import sqlite3, json
+db = sqlite3.connect("file:/check/db.sqlite3?mode=ro", uri=True)
+if db.execute("pragma quick_check").fetchone() == ("ok",):
+    print(json.dumps([db.execute(sql).fetchall() for sql in (
+        "select app, name from django_migrations order by app, name",
+        "select sql from sqlite_master order by type, name")]))' || return 1
+}
+before=
 compose() {
-    MOLNHEIM_CONFIG_DIR="$config" MOLNHEIM_LOGS_DIR="$logs" MOLNHEIM_BACKUP_DIR="$backup" \
+    MOLNHEIM_ENV_FILE="$envfile" MOLNHEIM_CONFIG_DIR="$config" MOLNHEIM_LOGS_DIR="$logs" MOLNHEIM_BACKUP_DIR="$backup" \
     MOLNHEIM_IMAGE="$image" MOLNHEIM_DATA_DIR="$data" MOLNHEIM_HTTPS_PORT="$port" \
-        docker compose -f docker-compose.yml "$@"
+        docker compose --env-file "$envfile" -f docker-compose.yml "$@"
 }
 mkdir -p "$backup/panel"
 if [ "$engine" = docker ]; then compose config --quiet; fi
@@ -99,32 +113,70 @@ if [ -n "$old" ] || [ -n "$contents" ]; then
     if [ -n "$old" ]; then
         "$engine" tag "$old" molnheim:previous
         "$engine" stop -t 95 molnheim
+        if [ -f .env.healthy ] && ! grep -Eq '^MOLNHEIM_(DB_HOST=.+|DATABASE=postgresql)' .env .env.healthy; then
+            before=$(schema) || before=
+        fi
     fi
-    if ! as_owner tar -czf - -C "$data" . -C "$config" . > "$snapshot.part" || ! tar -tzf "$snapshot.part" >/dev/null; then
-        rm -f "$snapshot.part"
+    if ! as_owner tar -czf - -C "$data" . -C "$config" . > "$snapshot.part" || ! tar -tvzf "$snapshot.part" > "$snapshot.list" ||
+        grep -q '^[^d-]' "$snapshot.list"; then
+        rm -f "$snapshot.part" "$snapshot.list"
         if [ -n "$old" ]; then "$engine" start molnheim; fi
         fail "Backup failed"
     fi
+    rm -f "$snapshot.list"
     mv "$snapshot.part" "$snapshot"
     echo "Saved $snapshot"
 fi
-if [ "$engine" = docker ]; then
-    compose up -d --remove-orphans --force-recreate
-    compose ps
-else
-    if [ -n "$old" ]; then podman rm molnheim; fi
-    podman run --pull=never -d --name molnheim --restart=unless-stopped --stop-timeout 95 \
-        --log-driver=k8s-file --log-opt max-size=10m --env-file .env \
-        -p "$port:443" -v "$data:/srv/molnheim/data:Z" -v "$config:/srv/molnheim/config:Z" \
-        -v "$logs:/srv/molnheim/runtime-logs:Z" -v "$backup/panel:/srv/molnheim/backups:Z" "$image"
-    podman ps --filter name=molnheim
+launch() {
+    if [ "$engine" = docker ]; then
+        compose up -d --force-recreate || return 1
+    else
+        if "$engine" container inspect molnheim >/dev/null 2>&1; then
+            podman rm molnheim || return 1
+        fi
+        set --
+        cpus=$(setting MOLNHEIM_CPUS "") || return 1
+        memory=$(setting MOLNHEIM_MEMORY_LIMIT "") || return 1
+        pids=$(setting MOLNHEIM_PIDS_LIMIT "") || return 1
+        [ -z "$cpus" ] || set -- "$@" "--cpus=$cpus"
+        [ -z "$memory" ] || set -- "$@" "--memory=$memory"
+        [ -z "$pids" ] || set -- "$@" "--pids-limit=$pids"
+        podman run "$@" --pull=never -d --name molnheim --restart=unless-stopped --stop-timeout 95 \
+            --log-driver=k8s-file --log-opt "max-size=$(setting MOLNHEIM_LOG_SIZE_MB 10)m" --env-file "$envfile" \
+            -p "$port:443" -v "$data:/srv/molnheim/data:Z" -v "$config:/srv/molnheim/config:Z" \
+            -v "$logs:/srv/molnheim/runtime-logs:Z" -v "$backup/panel:/srv/molnheim/backups:Z" "$image" || return 1
+    fi
+    i=0
+    until "$engine" exec molnheim healthcheck >/dev/null 2>&1; do
+        i=$((i + 1))
+        [ "$i" -lt 90 ] || return 1
+        sleep 2
+    done
+}
+if ! launch; then
+    echo "Update failed. Backup location: $backup" >&2
+    [ -n "$old" ] || fail "First start failed. Check container logs."
+    if "$engine" container inspect molnheim >/dev/null 2>&1; then
+        "$engine" stop -t 95 molnheim || fail "Cannot stop failed update"
+    fi
+    [ -n "$before" ] && [ "$before" = "$(schema)" ] || fail "Cannot verify database compatibility. Follow the rollback guide."
+    image=molnheim:previous
+    envfile=.env.healthy
+    # Never point the previous image at unverified data or new log/backup mounts.
+    [ "$(directory "$(setting MOLNHEIM_DATA_DIR ./data)")" = "$data" ] &&
+        [ "$(directory "$(setting MOLNHEIM_CONFIG_DIR ./config)")" = "$config" ] ||
+        fail "Previous storage differs. Follow the rollback guide."
+    logs=$(directory "$(setting MOLNHEIM_LOGS_DIR ./logs)")
+    backup=$(directory "$(setting MOLNHEIM_BACKUP_DIR ./backups)")
+    check_dirs "$data" "$config" "$logs" "$backup"
+    mkdir -p "$backup/panel"
+    port=$(setting MOLNHEIM_HTTPS_PORT 8443)
+    launch || fail "Previous image failed. Follow the rollback guide."
+    fail "Previous image is healthy again. Review .env before retrying."
 fi
-i=0
-until "$engine" exec molnheim healthcheck >/dev/null 2>&1; do
-    i=$((i + 1))
-    [ "$i" -lt 90 ] || fail "Health check failed. Check $engine logs molnheim and follow README rollback."
-    sleep 2
-done
+healthy=$(mktemp .env.healthy.XXXXXX)
+cp .env "$healthy"
+mv "$healthy" .env.healthy
 # Only expire this kit's dated archives after a healthy start.
 set -- "$backup"/data-????????T??????Z.tar.gz
 while [ "$#" -gt "$keep" ]; do rm -f "$1"; shift; done
@@ -135,7 +187,7 @@ previous=$("$engine" image inspect -f '{{.Id}}' molnheim:previous 2>/dev/null ||
 next=$(mktemp images/.loaded.XXXXXX)
 if [ -f "$history" ]; then
     while read -r id tag; do
-        case "$tag" in molnheim:latest|molnheim:previous) continue ;; molnheim:*|localhost/molnheim:*) ;; *) continue ;; esac
+        case "$tag" in molnheim:latest|molnheim:previous) continue ;; molnheim:*|localhost/molnheim:*|docker.io/library/molnheim:*) ;; *) continue ;; esac
         actual=$("$engine" image inspect -f '{{.Id}}' "$tag" 2>/dev/null || :)
         [ -n "$actual" ] && [ "$actual" = "$id" ] || continue
         if [ "$id" != "$current" ] && [ "$id" != "$previous" ]; then
@@ -144,7 +196,7 @@ if [ -f "$history" ]; then
         printf '%s %s\n' "$id" "$tag" >> "$next"
     done < "$history"
 fi
-for tag in "$source" "${source#localhost/}"; do
+for tag in "$source" "$short"; do
     id=$("$engine" image inspect -f '{{.Id}}' "$tag")
     printf '%s %s\n' "$id" "$tag" >> "$next"
 done

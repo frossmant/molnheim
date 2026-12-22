@@ -53,7 +53,7 @@ def open_tunnel(host, user, target):
     ours, theirs = socket.socketpair()
     # ServerAliveInterval: a console whose screen stays the same sends nothing,
     # and a firewall on the way may end an idle connection
-    argv = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", "-o", "ServerAliveInterval=30", "-W", target]
+    argv = ["ssh", "-o", "BatchMode=yes", "-o", "StrictHostKeyChecking=yes", "-o", "ConnectTimeout=10", "-o", "ServerAliveInterval=30", "-W", target]
     if user:
         argv += ["-l", user]
     tunnel = Tunnel(argv + ["--", host], theirs)

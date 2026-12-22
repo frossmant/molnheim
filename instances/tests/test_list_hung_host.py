@@ -17,12 +17,14 @@ class HungHostTests(TestCase):
     def test_a_host_that_does_not_answer_is_left_out_in_time(self):
         hung, ok = (Compute.objects.create(name=name, hostname=f"192.0.2.{n}", login="", password="", type=1)
                     for n, name in ((1, "hung"), (2, "ok")))
+        attempts = []
         release = threading.Event()
         self.addCleanup(release.set)
 
         def states(proxy_of):
             def get_domain_states():
                 if proxy_of == "hung":
+                    attempts.append(proxy_of)
                     release.wait(5)
                 return {"u-1": ["vm", 1]}
             return SimpleNamespace(get_domain_states=get_domain_states)
@@ -33,6 +35,8 @@ class HungHostTests(TestCase):
                 patch.object(utils, "LIST_HOST_WAIT", 0.5):
             start = time.monotonic()
             result = utils.host_domain_states([hung, ok])
+            self.assertEqual(utils.host_domain_states([hung, ok]), result)
+            self.assertEqual(attempts, ["hung"])
             waited = time.monotonic() - start
         self.assertLess(waited, 2)
         self.assertEqual(result, {hung.pk: None, ok.pk: {"u-1": ["vm", 1]}})

@@ -411,6 +411,8 @@ def housekeeping():
     # nothing else removes the Logs page's rows or the expired sessions
     Logs.objects.filter(date__lt=timezone.now() - timedelta(days=utils.log_retention_days())).delete()
     import_module(settings.SESSION_ENGINE).SessionStore.clear_expired()
+    from accounts.models import DeviceGrant
+    DeviceGrant.objects.filter(expires__lte=timezone.now()).delete()
     # each kind ends its idle jobs; HOUSEKEEPING_EVERY bounds how late an idle request job ends
     for op in Operation.objects.filter(state__in=ACTIVE, worker=Operation.REQUEST):
         try:

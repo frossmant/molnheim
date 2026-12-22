@@ -30,6 +30,12 @@ from instances.models import Instance
 
 # URL name -> why any authenticated user may reach it.
 ALLOWED_FOR_ANY_USER = {
+    "client-features": "catalog of scoped panel actions",
+    "client-dashboard": "only visible VMs and jobs, infrastructure for administrators",
+    "accounts:pair": "the current user approves an expiring device code over HTTPS",
+    "pair-start": "request an unprivileged device code",
+    "pair-token": "exchange a browser-approved device code",
+    "client-me": "inspect or revoke only the current credential",
     "healthz": "a monitor's check: tells only whether the database and the job worker run",
     "index": "landing page",
     "instances:index": "lists only the user's own instances",
@@ -41,6 +47,7 @@ ALLOWED_FOR_ANY_USER = {
     "accounts:email_otp": "part of the login flow (its own issues are tracked separately)",
     "accounts:otp_qr": "the OTP QR code a mailed link opens: only with that signed, hour-old-at-most link",
     "accounts:logout": "logout",
+    "accounts:logout_others": "end only the current user’s other sessions",
     "accounts:profile": "the user's own profile",
     "accounts:change_password": "the user's own password; new users get the permission by default",
     "accounts:ssh_key_create": "the user's own SSH keys",
@@ -67,6 +74,8 @@ ALLOWED_FOR_ANY_USER = {
 # URL name -> why an anonymous visitor may reach it. Everything else must
 # redirect to the login page.
 ALLOWED_FOR_ANONYMOUS = {
+    "pair-start": "HTTPS only, browser approval required before granting access",
+    "pair-token": "HTTPS only, valid single-use device secret and approval required",
     "healthz": "a monitor's check: tells only whether the database and the job worker run",
     "accounts:login": "login page",
     "accounts:email_otp": "part of the login flow (its own issues are tracked separately)",
@@ -86,6 +95,8 @@ DENIED = (403, 404)
 # in both directions: an extra URL is a privilege leak, a missing one is a
 # regression. Must match the roles table in doc/permissions.md.
 VIEW_VM = {
+    "client-statistics",
+    "client-access",
     "instances:instance",
     "instances:status",
     "instances:nic_addresses",

@@ -1,4 +1,6 @@
+from molnheim import client_api as client, features
 from django.urls import include, path
+from accounts import devices
 from rest_framework_nested import routers
 
 from computes.api.viewsets import ComputeArchitecturesView, ComputeViewSet
@@ -35,6 +37,19 @@ storage_router.register(r'volumes', VolumeViewSet, basename='compute-storage-vol
 
 
 urlpatterns = [
+    path("features/", features.Features.as_view(), name="client-features"),
+    path("features/<path:route>", features.Feature.as_view(), name="client-feature"),
+    path("dashboard/", client.Dashboard.as_view(), name="client-dashboard"),
+    path("diagnostics/", client.Diagnostics.as_view(), name="client-diagnostics"),
+    path("computes/<int:compute_id>/history/", client.History.as_view(), name="client-history"),
+    path("computes/<int:compute_id>/hardware/", client.Hardware.as_view(), name="client-hardware"),
+    path("computes/<int:compute_id>/live/", client.Live.as_view(), name="client-live"),
+    path("instances/<int:pk>/access/", client.Access.as_view(), name="client-access"),
+    path("instances/<int:pk>/statistics/", client.Statistics.as_view(), name="client-statistics"),
+    path("instances/<int:pk>/management/", client.Management.as_view(), name="client-management"),
+    path("auth/device/", devices.StartPairing.as_view(), name="pair-start"),
+    path("auth/device/token/", devices.CompletePairing.as_view(), name="pair-token"),
+    path("auth/me/", devices.ClientIdentity.as_view(), name="client-me"),
     path('', include(router.urls)),
     path('', include(compute_router.urls)),
     path('', include(storage_router.urls)),

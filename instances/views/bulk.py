@@ -1,0 +1,153 @@
+# Modified for Molnheim.
+from admin.decorators import superuser_only
+from computes.forms import TagsForm
+from computes.models import Tag
+from computes.utils import lock_ownership
+from django.contrib import messages
+from django.core.exceptions import PermissionDenied
+from django.http import Http404, HttpResponseRedirect
+from django.db import transaction
+from django.shortcuts import redirect
+from django.urls import reverse
+from django.utils.http import url_has_allowed_host_and_scheme
+from django.utils.translation import gettext as _
+from django.utils.translation import ngettext
+from django.views.decorators.http import require_POST
+from libvirt import libvirtError
+from logs.audit import audit_vm
+from operations import claims, jobs
+from operations.jobs import KEY_RE
+from operations.utils import busy_message
+from molnheim.middleware import error_text
+from vrtManager import util
+from vrtManager.instance import check_snapshot_name
+from instances.models import Instance
+from . import BULK_MAX, _visible_name, _visible_vms
+
+
+def _back_to_list(request):
+    """The VM list the bulk form was sent from (its next field): the VM list or a host's Instances page."""
+    url = request.POST.get("next", "")
+    # a path of this site; not "?page=2", which is the bulk view's own address, nor redirect()'s view names
+    if url.startswith("/") and url_has_allowed_host_and_scheme(url, allowed_hosts={request.get_host()}):
+        return HttpResponseRedirect(url)
+    return redirect("instances:index")
+
+
+def _chosen_vms(request):
+    """The VMs chosen on the VM list (its bulk form's boxes), as ids, each once."""
+    return list(dict.fromkeys(int(pk) for pk in request.POST.getlist("vm") if pk.isascii() and pk.isdigit() and len(pk) <= 10))
+
+
+@require_POST
+@superuser_only
+def bulk_tag(request):
+    """Adds a tag to, or removes it from, the VMs chosen on the VM list, as each VM's Settings tab
+    does: a log row for each VM changed, not while the VM's tags are kept or given back (forget)
+    nor while a tag is renamed or deleted (the tag checked under the same lock)."""
+    action, vms = request.POST.get("action"), _chosen_vms(request)
+    if action not in ("tag_add", "tag_remove") or not vms:
+        messages.error(request, _("Choose the VMs and write the tag"))
+        return _back_to_list(request)
+    if len(vms) > BULK_MAX:
+        messages.error(request, _("Choose at most %(count)s VMs at once") % {"count": BULK_MAX})
+        return _back_to_list(request)
+    remove, changed = action == "tag_remove", 0
+    with transaction.atomic():
+        lock_ownership()
+        form = TagsForm({"tags": [request.POST.get("tag", "")]})
+        instances = Instance.objects.filter(pk__in=vms).select_related("compute")
+        if not form.is_valid() or not form.cleaned_data["tags"] or not instances.exists():
+            messages.error(request, " ".join(form.errors.get("tags", [])) or _("Choose the VMs and write the tag"))
+            return _back_to_list(request)
+        (name,) = form.cleaned_data["tags"]
+        tag = Tag.objects.filter(name=name).first() if remove else Tag.named([name])[0]
+        if tag is None:
+            messages.error(request, _("There is no tag %(tag)s") % {"tag": name})
+            return _back_to_list(request)
+        # those it changes: with the tag to remove it from, without it to add it
+        for instance in instances.filter(tags=tag) if remove else instances.exclude(tags=tag):
+            with audit_vm(request, instance, f"{'untag' if remove else 'tag'} {name}"):
+                (instance.tags.remove if remove else instance.tags.add)(tag)
+            changed += 1
+    text = (ngettext("Tag %(tag)s removed from %(count)s VM", "Tag %(tag)s removed from %(count)s VMs", changed) if remove
+            else ngettext("Tag %(tag)s added to %(count)s VM", "Tag %(tag)s added to %(count)s VMs", changed))
+    messages.success(request, text % {"tag": name, "count": changed})
+    return _back_to_list(request)
+
+
+def _queue_each(request, vms, kind, raw, refused):
+    """A job of kind for each of vms (raw: its parameters, the VM given), followed on the Jobs page.
+    A VM refused (refused: the words, with %(vm)s), gone or held by another job is named, if the
+    user may see it; the others are queued. One key per VM: a resent form queues none twice."""
+    key = request.POST.get("submission_key", "")
+    seen = dict(_visible_vms(request, vms).values_list("pk", "name"))
+    queued = 0
+    batch = []
+    for pk in vms:
+        name = seen.get(pk) or _("a chosen VM")  # one the user may not see is not named
+        try:
+            job = jobs.submit(kind, request.user, {**raw, "instance": pk}, f"{key}-{pk}")
+            batch.append(str(job.pk))
+            queued += 1
+        except claims.Busy as busy:
+            messages.error(request, f"{name}: {busy_message(busy, request.user)}")
+        except (Http404, PermissionDenied, Instance.DoesNotExist):
+            messages.error(request, refused % {"vm": name})
+        except (jobs.SubmissionConflict, libvirtError) as err:
+            messages.error(request, f"{name}: {error_text(request, err)}")
+    if not queued:
+        return _back_to_list(request)
+    messages.success(request, ngettext("%(count)s VM is queued; the Jobs page follows it.",
+                                       "%(count)s VMs are queued; the Jobs page follows them.", queued) % {"count": queued})
+    request.session["last_bulk"] = {"kind": kind, "ids": batch}
+    return redirect(reverse("operations:jobs") + f"?kind={kind}")
+
+
+def _bulk_refused(request, vms, text):
+    """Why the VM list's bulk form cannot be taken (text when nothing fits), or None."""
+    key = request.POST.get("submission_key", "")
+    if not vms or not KEY_RE.fullmatch(key) or len(key) > 50:
+        return text
+    if len(vms) > BULK_MAX:
+        return _("Choose at most %(count)s VMs at once") % {"count": BULK_MAX}
+    return None
+
+
+@require_POST
+def bulk_power(request):
+    """Starts, shuts down or forces off the VMs chosen on the VM list: a job each
+    (instances.jobs.POWER), as their pages' buttons do."""
+    from instances.jobs import POWER  # instances.jobs imports this module
+
+    action, vms = request.POST.get("action", ""), _chosen_vms(request)
+    refusal = _bulk_refused(request, vms, _("Choose the VMs you may power, and Start, Shut down or Force off"))
+    if action not in POWER or refusal:
+        messages.error(request, refusal or _("Choose the VMs you may power, and Start, Shut down or Force off"))
+        return _back_to_list(request)
+    return _queue_each(request, vms, POWER[action], {}, _("%(vm)s: you may not power it now"))
+
+
+@require_POST
+def bulk_snapshot(request):
+    """An external snapshot, of one name and without memory, of each VM chosen on the VM list: a
+    snapshot.create job each, as on its Snapshots tab, which has the other choices."""
+    name, vms = request.POST.get("snapshot_name", "").strip(), _chosen_vms(request)
+    refusal = _bulk_refused(request, vms, _("Choose the VMs and write the snapshot's name"))
+    if not name or refusal:
+        messages.error(request, refusal or _("Choose the VMs and write the snapshot's name"))
+        return _back_to_list(request)
+    try:
+        check_snapshot_name(name)
+    except util.OperationError as err:
+        messages.error(request, error_text(request, err))
+        return _back_to_list(request)
+    # a template's page has no snapshot controls: none is taken here either
+    # of the VMs the user sees: one they do not see is refused as any other they may not snapshot
+    templates = set(_visible_vms(request, vms).filter(is_template=True).values_list("pk", flat=True))
+    for pk in templates:
+        messages.error(request, _("%(vm)s: a template's snapshots are not taken here") % {"vm": _visible_name(request, pk)})
+    if templates and not set(vms) - templates:
+        return _back_to_list(request)
+    return _queue_each(request, [pk for pk in vms if pk not in templates], "snapshot.create",
+                       {"name": name, "external": True}, _("%(vm)s: you may not snapshot it"))

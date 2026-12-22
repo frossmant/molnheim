@@ -37,7 +37,28 @@ from .lockout import locked_usernames, unlock
 from .utils import OTP_LINK, OTP_LINK_MAX_AGE, get_existing_totp_device, get_user_totp_device, otp_qr_svg, send_email_with_otp
 
 
+@require_POST
+@login_required
+def logout_others(request):
+    from accounts.sessions import end_sessions
+
+    with audit(request, None, f"User {request.user.username}", "sign out other sessions"):
+        end_sessions(request.user, keep=request.session.session_key)
+    messages.success(request, _("Other sessions signed out"))
+    return redirect("accounts:profile")
+
+
 def profile(request):
+    from appsettings.context_processors import THEMES
+
+    if request.method == "POST" and "personal_theme" in request.POST:
+        theme = request.POST["personal_theme"]
+        if theme and theme not in THEMES:
+            messages.error(request, _("Unknown theme"))
+        else:
+            UserAttributes.objects.update_or_create(user=request.user, defaults={"theme": theme})
+            messages.success(request, _("Theme saved"))
+        return redirect("accounts:profile")
     publickeys = UserSSHKey.objects.filter(user_id=request.user.id).order_by("keyname")
     profile_form = ProfileForm(request.POST or None, instance=request.user)
     ssh_key_form = UserSSHKeyForm()
@@ -68,6 +89,7 @@ def profile(request):
         {
             "publickeys": publickeys,
             "profile_form": profile_form,
+            "personal_themes": THEMES,
             "ssh_key_form": ssh_key_form,
             "api_tokens": ApiToken.objects.filter(user=request.user),
             "api_token_form": ApiTokenForm(),

@@ -40,15 +40,35 @@ with sync_playwright() as playwright:
         assert len({round(box[0]) for box in boxes}) == 1, boxes
         assert all(right <= width and height <= 45 for _, right, height in boxes), boxes
         assert page.locator("#navbar .nav-label").first.bounding_box()["width"] > 10
+    expect(page.locator("#fleet-summary")).to_be_visible()
+    expect(page.locator("h1")).to_contain_text("Dashboard")
+    page.get_by_role("button", name="Widgets").click()
+    page.get_by_label("Overview", exact=True).uncheck()
+    expect(page.locator("#fleet-summary")).to_be_hidden()
+    page.get_by_label("Overview", exact=True).check()
+    assert page.request.get(sys.argv[1] + "/diagnostics.zip").ok
+    page.goto(sys.argv[1] + "/instances/")
+    expect(page.locator("#fleet-summary")).to_be_visible()
+    fragment = page.request.get(sys.argv[1] + "/instances/states/?fleet=1")
+    assert fragment.ok and "fleet-grid" in fragment.text()
+    page.goto(sys.argv[1] + "/accounts/profile/")
+    page.select_option("#personal-theme", "catppuccin-latte")
+    expect(page.locator("#molnheim_css")).to_have_attribute("href", sys.argv[1] + "/static/css/themes/catppuccin-latte.min.css")
+    page.get_by_text("Cancel preview").click()
     page.goto(sys.argv[1] + "/appsettings/")
     for flavor in ("latte", "frappe", "macchiato", "mocha"):
         theme = "catppuccin-" + flavor
         page.select_option("#theme", theme)
-        page.locator("form:has(#theme) button").click()
+        page.locator("form:has(#theme) button[type=submit]").click()
         expect(page.locator("#molnheim_css")).to_have_attribute("href", "/static/css/themes/" + theme + ".min.css")
         expect(page.locator("#theme")).to_have_value(theme)
         assert page.locator("#navbar .nav-link").evaluate_all(
             "links => new Set(links.map(link => link.getBoundingClientRect().top)).size === 1")
+    page.goto(sys.argv[1] + "/accounts/profile/")
+    page.select_option("#personal-theme", "catppuccin-latte")
+    page.locator("form:has(#personal-theme) button[type=submit]").click()
+    expect(page.locator("#personal-theme")).to_have_value("catppuccin-latte")
+    expect(page.locator("#molnheim_css")).to_have_attribute("href", "/static/css/themes/catppuccin-latte.min.css")
     page.click('a[href="/admin/health/"]')
     expect(page.locator('a[href="?download=json"]')).to_be_visible()
     page.set_viewport_size({"width": 375, "height": 800})

@@ -1,0 +1,123 @@
+import io
+import json
+import tempfile
+import zipfile
+from datetime import timedelta
+from pathlib import Path
+from unittest.mock import PropertyMock, patch
+
+from django.contrib.auth import get_user_model
+from django.test import TestCase
+from django.urls import reverse
+from django.utils import timezone
+
+from computes.models import Compute
+from instances.models import HostSample, Instance, MonitorEvent, PowerSchedule, VMProfile
+from instances.monitoring import certificates, record, sample
+from instances.schedules import run_schedules
+from instances.views.manage import snapshot_tree
+from operations.models import Operation
+
+
+class DashboardTests(TestCase):
+    def setUp(self):
+        self.admin = get_user_model().objects.create_superuser("secret-user", "secret@example.com", "x")
+        self.client.force_login(self.admin)
+        self.host = Compute.objects.create(name="private-host", hostname="192.0.2.1", type=4, login="root", password="secret-pass")
+        self.vm = Instance.objects.create(compute=self.host, name="private-vm", uuid="00000000-0000-4000-8000-000000000001")
+        self.url = reverse("instances:manage", args=[self.vm.pk])
+
+    @patch("instances.monitoring.alert")
+    def test_transitions_and_private_diagnostics(self, alert):
+        with patch.dict("os.environ", MOLNHEIM_CPU_THRESHOLD="75"):
+            record(self.host, {"cpu": 76})
+            record(self.host, {"cpu": 78})
+            record(self.host, None)
+            record(self.host, None)
+            record(self.host, {"cpu": 40})
+        self.assertEqual(alert.call_count, 3)
+        page = self.client.get("/")
+        self.assertContains(page, "CPU at 76%")
+        self.assertContains(page, "Host unreachable")
+        self.assertContains(page, "<polyline")
+        response = self.client.get("/diagnostics.zip")
+        self.assertIn("no-store", response["Cache-Control"])
+        with zipfile.ZipFile(io.BytesIO(response.content)) as bundle:
+            self.assertEqual(json.loads(bundle.read("hosts.json"))[0]["cpu"], 40)
+            for name in bundle.namelist():
+                for text in (b"secret", b"private", b"192.0.2.1"):
+                    self.assertNotIn(text, bundle.read(name))
+
+    @patch("instances.monitoring.read", return_value={"storage": 99})
+    def test_sample_cadence(self, read):
+        sample()
+        sample()
+        read.assert_called_once()
+        self.assertEqual(HostSample.objects.get().warnings, ["storage"])
+
+    def test_owner_scope(self):
+        self.client.force_login(get_user_model().objects.create_user("plain"))
+        self.assertNotContains(self.client.get("/"), "private")
+        self.assertEqual(self.client.get("/diagnostics.zip").status_code, 403)
+        self.assertEqual(self.client.get(self.url).status_code, 403)
+        self.assertEqual(self.client.post(self.url, {"action": "baseline"}).status_code, 403)
+
+    def test_certificate_expiry(self):
+        with tempfile.TemporaryDirectory() as tmp, self.settings(BASE_DIR=Path(tmp)):
+            cert = Path(tmp) / "config/tls/panel.crt"
+            cert.parent.mkdir(parents=True)
+            cert.write_bytes(b"test")
+            with patch("instances.monitoring.x509.load_pem_x509_certificates") as load:
+                load.return_value = [load.return_value]
+                load.return_value[0].not_valid_after_utc = timezone.now() + timedelta(days=4)
+                self.assertIn("panel.crt expires", certificates(timezone.now())[0])
+
+    def test_daily_schedule_and_expired_window(self):
+        when = timezone.now() + timedelta(hours=1)
+        result = self.client.post(self.url, {"action": "schedule", "power": "reboot", "daily": "on",
+                                            "due": when.strftime("%Y-%m-%dT%H:%M")})
+        self.assertEqual(result.status_code, 302)
+        PowerSchedule.objects.update(due=timezone.now() - timedelta(seconds=5))
+        run_schedules()
+        run_schedules()
+        self.assertEqual(Operation.objects.get().kind, "instance.reboot")
+        self.assertGreater(PowerSchedule.objects.get().due, timezone.now())
+        PowerSchedule.objects.update(due=timezone.now() - timedelta(hours=1))
+        run_schedules()
+        self.assertEqual(Operation.objects.count(), 1)
+        self.assertIn("missed", MonitorEvent.objects.get().detail)
+
+    def test_revoked_owner(self):
+        PowerSchedule.objects.create(due=timezone.now(), action="start", instance=self.vm, uuid=self.vm.uuid, owner=self.admin)
+        self.admin.is_superuser = False
+        self.admin.save()
+        run_schedules()
+        self.assertFalse(Operation.objects.exists())
+        self.assertFalse(PowerSchedule.objects.exists())
+
+    @patch.object(Instance, "snapshots", new_callable=PropertyMock, return_value=[])
+    @patch("instances.views.manage.configuration", return_value={"CPU": 2})
+    def test_admin_tools(self, config, snaps):
+        self.client.post(self.url, {"action": "baseline"})
+        config.return_value = {"CPU": 4}
+        self.assertContains(self.client.get(self.url), "Changed")
+        form = {"action": "save", "notes": "private text", "keep": 3, "cloud": "bad"}
+        self.assertContains(self.client.post(self.url, form), "YAML mapping")
+        form["cloud"] = "#cloud-config\npackages: [curl]"
+        self.assertEqual(self.client.post(self.url, form).status_code, 302)
+        self.assertEqual(VMProfile.objects.get().keep, 3)
+        response = self.client.get(self.url + "?download=user-data")
+        self.assertEqual(response.content.decode(), form["cloud"])
+        self.assertIn("attachment", response["Content-Disposition"])
+        from vrtManager.tests.test_cloud_init_seed import read_iso
+        label, files = read_iso(self.client.get(self.url + "?download=seed").content)
+        self.assertEqual(label, "cidata")
+        self.assertEqual(files["user-data"], form["cloud"])
+        self.assertEqual(json.loads(files["meta-data"])["instance-id"], self.vm.uuid)
+
+    def test_review_only_old_internal_leaves(self):
+        snaps = [{"name": "new", "current": True}, {"name": "remote", "external": True},
+                 {"name": "leaf", "parent": "root"}, {"name": "root", "children": 1}]
+        rows = snapshot_tree(snaps, 1)
+        self.assertEqual([s["name"] for s, _, review in rows if review], ["leaf"])
+        self.assertIn("└", rows[-1][1])

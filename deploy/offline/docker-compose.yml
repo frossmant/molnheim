@@ -4,8 +4,11 @@ services:
     image: ${MOLNHEIM_IMAGE:-molnheim:latest}
     pull_policy: never
     container_name: molnheim
-    env_file: .env
+    env_file: "${MOLNHEIM_ENV_FILE:-.env}"
     restart: unless-stopped
+    cpus: "${MOLNHEIM_CPUS:-0}"
+    mem_limit: "${MOLNHEIM_MEMORY_LIMIT:-0}"
+    pids_limit: ${MOLNHEIM_PIDS_LIMIT:--1}
     ports:
       - "${MOLNHEIM_HTTPS_PORT:-8443}:443"
     volumes:
@@ -17,5 +20,5 @@ services:
     logging:
       driver: json-file
       options:
-        max-size: "10m"
-        max-file: "5"
+        max-size: "${MOLNHEIM_LOG_SIZE_MB:-10}m"
+        max-file: "${MOLNHEIM_LOG_FILES:-5}"

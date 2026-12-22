@@ -77,7 +77,7 @@ class ChangeXmlTestCase(TestCase):
         hostdev = ("<devices><hostdev mode='subsystem' type='pci' managed='{}'><source><address domain='0x0000' "
                    "bus='0x00' slot='0x0a' function='0x0'/></source></hostdev></devices>")
         given = EDITED.replace("</domain>", hostdev.format("yes") + "</domain>")
-        with patch("instances.views.check_hostdevs", side_effect=OperationError("PCI device 0000:00:0a.0 is given to db-1")) \
+        with patch("instances.views.hardware.check_hostdevs", side_effect=OperationError("PCI device 0000:00:0a.0 is given to db-1")) \
                 as check:
             response, define = self.post(confirm=True, xml=given)
             define.assert_not_called()
@@ -97,7 +97,7 @@ class ChangeXmlTestCase(TestCase):
         nic = ("<devices><interface type='hostdev' managed='{}'><source><address type='pci' domain='0x0000' "
                "bus='0x00' slot='0x0a' function='0x0'/></source></interface></devices>")
         had = EDITED.replace("2048", "1024").replace("</domain>", nic.format("no") + "</domain>")
-        with patch("instances.views.check_hostdevs") as check:
+        with patch("instances.views.hardware.check_hostdevs") as check:
             self.post(confirm=True, xml=had.replace("'no'", "'yes'"), base=had, current=had)
         check.assert_called_once()
 

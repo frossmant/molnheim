@@ -21,6 +21,7 @@ from django.views.decorators.debug import sensitive_post_parameters
 
 from computes.from_env import CONN_SSH
 from computes.models import Compute
+from computes.ssh import trusted_host
 from computes.validators import validate_hostname, validate_login
 from .models import UserAttributes
 
@@ -41,6 +42,13 @@ class SetupForm(BaseUserCreationForm):
         self.fields["hostname"].disabled = bool(os.getenv("MOLNHEIM_HOSTNAME"))
         for field in self.fields.values():
             field.widget.attrs["class"] = "form-select" if isinstance(field, forms.ChoiceField) else "form-control"
+
+    def clean(self):
+        data = super().clean()
+        if (os.getenv("MOLNHEIM_REQUIRE_HOST_KEY") == "1" and data.get("compute") and "login" in data
+                and not trusted_host(data["compute"], data["login"] or "root")):
+            self.add_error("compute", "Verify the SSH host key and login or leave this field empty.")
+        return data
 
     def clean_compute(self):
         value = self.cleaned_data["compute"]

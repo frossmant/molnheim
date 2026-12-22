@@ -10,4 +10,4 @@
 # this long.
 # Everything else comes from the user's ssh configuration (aliases,
 # ProxyJump, keys).
-exec ssh -o ConnectTimeout=10 -o BatchMode=yes "$@"
+exec ssh -o StrictHostKeyChecking=yes -o ConnectTimeout=10 -o BatchMode=yes "$@"

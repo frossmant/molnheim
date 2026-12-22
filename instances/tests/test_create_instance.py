@@ -31,8 +31,8 @@ def run(op):
 
 @patch("instances.jobs.wvmCreate", new=wvm_create)
 class CreateInstanceViewTests(TestCase):
-    @patch("instances.views.wvmCreate", new=wvm_create)
-    @patch("instances.views.NewVMForm")
+    @patch("instances.views.creation.wvmCreate", new=wvm_create)
+    @patch("instances.views.creation.NewVMForm")
     def test_successful_create_redirects_to_the_compute_instances_with_a_queued_job(self, form_class):
         response, conn = self.create(form_class)
 
@@ -48,8 +48,8 @@ class CreateInstanceViewTests(TestCase):
         self.assertEqual(conn.create_instance.call_args.kwargs["volumes"][0]["bus"], "virtio")
         self.assertTrue(Instance.objects.filter(name="new-vm").exists())
 
-    @patch("instances.views.wvmCreate", new=wvm_create)
-    @patch("instances.views.NewVMForm")
+    @patch("instances.views.creation.wvmCreate", new=wvm_create)
+    @patch("instances.views.creation.NewVMForm")
     def test_the_volumes_it_is_made_from_are_claimed(self, form_class):
         # not while a download writes them: an existing disk exclusive, a template shared
         self.create(form_class)
@@ -67,8 +67,8 @@ class CreateInstanceViewTests(TestCase):
                       [str(m) for m in get_messages(response.wsgi_request)])
         self.assertFalse(Operation.objects.exists())
 
-    @patch("instances.views.wvmCreate", new=wvm_create)
-    @patch("instances.views.NewVMForm")
+    @patch("instances.views.creation.wvmCreate", new=wvm_create)
+    @patch("instances.views.creation.NewVMForm")
     def test_a_volume_is_taken_from_its_own_pool(self, form_class):
         # another pool may have a volume of the same name
         _, conn = self.create(form_class)
@@ -86,8 +86,8 @@ class CreateInstanceViewTests(TestCase):
             conn.get_volume_path.side_effect = None
         self.assertEqual(conn.clone_from_template.call_args.args[:3], ("new-vm", "/pool-b/base.qcow2", "default"))
 
-    @patch("instances.views.wvmCreate", new=wvm_create)
-    @patch("instances.views.NewVMForm")
+    @patch("instances.views.creation.wvmCreate", new=wvm_create)
+    @patch("instances.views.creation.NewVMForm")
     def test_secure_boot_and_a_tpm_reach_the_definition(self, form_class):
         _, conn = self.create(form_class, firmware="UEFI Secure Boot", tpm=True)
         run(Operation.objects.get())
@@ -95,16 +95,16 @@ class CreateInstanceViewTests(TestCase):
         self.assertEqual((kwargs["firmware"], kwargs["machine"], kwargs["tpm_model"]),
                          ("UEFI Secure Boot", "q35", "tpm-crb"))
 
-    @patch("instances.views.wvmCreate", new=wvm_create)
-    @patch("instances.views.NewVMForm")
+    @patch("instances.views.creation.wvmCreate", new=wvm_create)
+    @patch("instances.views.creation.NewVMForm")
     def test_secure_boot_on_another_machine_type_says_so_in_the_users_language(self, form_class):
         self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "tr"
         response, _ = self.create(form_class, machine="pc", firmware="UEFI Secure Boot")
         self.assertEqual([str(m) for m in get_messages(response.wsgi_request)],
                          ["Makine türü pc değil q35: UEFI Secure Boot bunu gerektiriyor"])
 
-    @patch("instances.views.wvmCreate", new=wvm_create)
-    @patch("instances.views.NewVMForm")
+    @patch("instances.views.creation.wvmCreate", new=wvm_create)
+    @patch("instances.views.creation.NewVMForm")
     def test_a_firmware_or_a_tpm_the_host_does_not_offer_is_refused(self, form_class):
         for data, host in (({"firmware": "UEFI Secure Boot"}, {"get_firmwares": ["BIOS", "UEFI"]}),
                            ({"tpm": True}, {"get_tpm_model": None})):
@@ -115,8 +115,8 @@ class CreateInstanceViewTests(TestCase):
                 self.assertFalse(Operation.objects.exists())
                 conn.create_instance.assert_not_called()
 
-    @patch("instances.views.wvmCreate", new=wvm_create)
-    @patch("instances.views.NewVMForm")
+    @patch("instances.views.creation.wvmCreate", new=wvm_create)
+    @patch("instances.views.creation.NewVMForm")
     def test_invalid_devices_are_refused_before_anything_is_created(self, form_class):
         for data in (
             {"add_cdrom": "virtio"},  # no ejectable media
@@ -185,7 +185,7 @@ class CreateInstanceViewTests(TestCase):
         )
         return response, conn
 
-    @patch("instances.views.wvmCreate")
+    @patch("instances.views.creation.wvmCreate")
     def test_firmware_list_uses_the_chosen_machine_type(self, connection_class):
         user = get_user_model().objects.create_superuser(
             username="create-fw-admin", password="password", email="fw@example.com"

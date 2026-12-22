@@ -30,6 +30,9 @@ PERMISSION_NAMES = {
 
 # what each permission lets a user do, shown beside its switch
 PERMISSION_HELP = {
+    "monitor_hosts": _("See all host names, health, hardware sensors, certificate warnings and resource history"),
+    "view_events": _("Read fleet alerts and recent audit entries across all users"),
+    "download_diagnostics": _("Download a sanitized system report"),
     "backup_instances": _("Back up the VMs they may change into targets open to VM owners, restore those backups over "
                           "the VM or as a new VM, and delete the backups they took, within their quotas"),
     "change_password": _("Change their own password on their profile page"),

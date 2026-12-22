@@ -350,7 +350,7 @@ def ssh_command(uri):
     if not u.scheme.endswith(("+ssh", "+libssh2", "+libssh")) or not u.hostname:
         return None
     query = urllib.parse.parse_qs(u.query)
-    cmd = ["ssh", "-T", "-o", "BatchMode=yes", "-o", "ConnectTimeout=8"]
+    cmd = ["ssh", "-T", "-o", "BatchMode=yes", "-o", "StrictHostKeyChecking=yes", "-o", "ConnectTimeout=8"]
     if u.port:
         cmd += ["-p", str(u.port)]
     if u.username:

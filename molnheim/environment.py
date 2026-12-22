@@ -1,4 +1,6 @@
 """Translate Molnheim's public settings before loading older integrations."""
+from pathlib import Path
+
 from django.core.exceptions import ImproperlyConfigured
 
 DIRECT = {
@@ -12,7 +14,33 @@ FLAGS = {
 SPECIAL = {"TIMEZONE": "TZ"}
 
 
+SECRET_NAMES = ("SECRET_KEY", "ADMIN_PASSWORD", "DB_PASSWORD", "EMAIL_HOST_PASSWORD", "LDAP_BIND_PASSWORD")
+
+
+def load_secrets(env):
+    for name in SECRET_NAMES:
+        key = "MOLNHEIM_" + name
+        source = key + "_FILE"
+        if not env.get(source):
+            continue
+        if env.get(key) or (name in DIRECT and env.get(name)):
+            raise ImproperlyConfigured(f"Set only one of {key} and {source}")
+        path = Path(env[source])
+        try:
+            if not path.is_absolute() or not path.is_file():
+                raise ValueError
+            with path.open(encoding="utf-8") as stream:
+                value = stream.read(65537).rstrip("\r\n")
+            if not value or len(value) > 65536 or "\x00" in value or "\n" in value or "\r" in value:
+                raise ValueError
+        except (OSError, ValueError):
+            raise ImproperlyConfigured(f"{source} requires a readable, nonempty single-line secret file") from None
+        env[key] = value
+        del env[source]
+
+
 def apply_aliases(env):
+    load_secrets(env)
     for key, value in list(env.items()):
         if not key.startswith("MOLNHEIM_") or not value:
             continue

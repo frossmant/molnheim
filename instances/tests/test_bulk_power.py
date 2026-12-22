@@ -58,6 +58,7 @@ class BulkPowerTestCase(TransactionTestCase):
         response, said = self.submit("start", self.vms)
         self.assertRedirects(response, reverse("operations:jobs") + "?kind=instance.start", fetch_redirect_response=False)
         self.assertEqual(said, ["2 VMs are queued; the Jobs page follows them."])
+        self.assertContains(self.client.get(response.url), "0 of 2 finished")
         ops = list(Operation.objects.order_by("resource_label"))
         self.assertEqual([(op.kind, op.params, op.resource_label) for op in ops],
                          [("instance.start", {"instance": vm.pk}, f"bp-host/{vm.name}") for vm in self.vms])

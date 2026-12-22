@@ -8,6 +8,8 @@
 {% block title %}{% trans "Overview" %} - {{ compute.name }}{% endblock %}
 
 {% block page_heading_extra %}
+{% if compute.read_only %}<span class="badge text-bg-secondary">{% trans "Read-only" %}</span>{% endif %}
+<a class="btn btn-sm btn-outline-primary" href="{% url 'compute_diagnostics' compute.id %}">{% trans "Diagnostics" %}</a>
 {% if compute.maintenance %}
 <form method="post" action="{% url 'compute_maintenance' compute.id %}" class="d-inline">{% csrf_token %}
     <input type="hidden" name="maintenance" value="off">

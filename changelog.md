@@ -4,6 +4,37 @@
 
 ### Features
 
+- Pair mobile and desktop apps with revocable device tokens.
+- Read host and VM statistics and manage resources through the API.
+- Assign power and console access separately for each VM.
+- Grant monitoring, event and diagnostic permissions to users or groups.
+- View live CPU, memory, disk, network and process statistics.
+- Show the active TuneD profile when available.
+
+- Customize the dashboard and pin favorite VMs.
+- Track host health, resource history and system events.
+- Monitor temperatures, fans, voltages and IPMI health over SSH.
+- Receive alerts for host outages, failed backups and expiring certificates.
+- Download anonymous diagnostics.
+- Save VM notes and compare configurations.
+- Schedule starts, shutdowns and guest reboots.
+- Review snapshot trees and retention policies.
+- Edit cloud-init and download NoCloud images.
+- Filter disks and network devices.
+- Track bulk job progress.
+
+- Read passwords and the panel key from mounted secrets.
+- Verify panel backups before replacing older copies.
+- Schedule daily database maintenance.
+- Limit container CPU, memory and process counts.
+- Check panel status, test hosts and reset passwords from the CLI.
+
+- Use per-host SSH keys for ISO uploads.
+- Set refresh intervals for VM states and dashboard totals.
+- Check backup availability when opening the Backups tab.
+- Configure daily backup retention and preserve nested SSH files.
+- Restore previous log and backup mounts during offline rollback.
+
 - Manage Linux KVM hosts from a web browser.
 - Register KVM hosts with shared or per-host SSH keys at startup.
 - Create, clone, and migrate virtual machines.
@@ -16,12 +47,26 @@
 - Protect accounts with two-factor authentication.
 - Automate VM management through the REST API.
 - Deploy Molnheim with Docker Compose.
+- Check settings, storage and SSH keys with `molnheim doctor`.
+- Configure log rotation and retention.
+- Verify backup files before recovery.
+- Verify SSH host keys during registration.
+- Monitor selected KVM hosts in read-only mode.
+- Sign out other browser sessions from the profile.
+- Mask credentials in application and audit logs.
 - Create the first administrator with a one-time setup token.
 - Configure the panel in a single `.env` file.
 - Store data in Docker volumes or local directories.
 - Deploy a prebuilt image on AMD64 or ARM64.
 - Check first login, upgrades and SQLite recovery in Docker tests.
-- Switch between a desktop sidebar and a top menu.
+- Switch between a desktop sidebar and a responsive top menu.
+- Preview themes and save a personal preference.
+- Choose columns and page sizes for hosts and virtual machines.
+- Refresh dashboard totals automatically.
+- Test SSH connections before saving hosts.
+- Check host uptime, kernel, network addresses and key fingerprints.
+- Sync verified SSH host changes from the environment.
+- Check storage mounts and retry compatible offline updates.
 - Choose Catppuccin Latte, Frappé, Macchiato or Mocha.
 - View running VMs, online hosts and allocated resources.
 - Mark favorite VMs and filter the list.

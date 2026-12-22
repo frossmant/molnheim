@@ -4,6 +4,7 @@ import random
 import re
 import string
 import threading
+import weakref
 import time
 from collections import namedtuple
 from copy import copy as shallow_copy
@@ -21,7 +22,7 @@ from libvirt import libvirtError
 from logs.audit import reason, write
 from operations.models import Operation
 from operations.utils import migration_bandwidth
-from vrtManager.connection import CONN_TCP, CONN_TLS, counted_thread, other_hosts, wvmConnect
+from vrtManager.connection import CONN_TCP, CONN_TLS, DomainStates, counted_thread, other_hosts, wvmConnect
 from vrtManager.instance import wvmInstance, wvmInstances
 from vrtManager.util import ConnectionFailed, HostBusy, is_loopback, message, vol_dev_type
 
@@ -33,14 +34,14 @@ def can_open_console(user, instance):
     """
     The single rule for console access (noVNC page, novncd, the virt-viewer
     .vv file and the VDI URL): an active superuser or an active owner of the
-    VM. The global view_instances permission is read-only and does not grant
+    VM with console access. The global view_instances permission is read-only and does not grant
     an interactive console.
     """
-    if not user.is_active:
+    if not user.is_active or (os.getenv("MOLNHEIM_READ_ONLY_HOSTS") and instance.compute.read_only):
         return False
     if user.is_superuser:
         return True
-    return UserInstance.objects.filter(instance=instance, user=user).exists()
+    return UserInstance.objects.filter(instance=instance, user=user, is_console=True).exists()
 
 
 def novnc_unreachable(compute_type, socket, listener):
@@ -435,7 +436,7 @@ def record_migration(instance, new_compute):
             instance.save()
 
 
-def read_list_rows(instances, computes):
+def read_list_rows(instances, computes, *, totals=False):
     """Each VM's info and title for a VM list, read once a host
     (get_domain_rows), not three calls a VM; a VM whose host or whose
     domain cannot be read has no info: the list shows it unknown. The VMs
@@ -449,7 +450,11 @@ def read_list_rows(instances, computes):
         shown.setdefault(inst.compute_id, set()).add(inst.uuid)
     for compute in {inst.compute_id: inst.compute for inst in instances}.values():
         try:
-            rows[compute.pk] = compute.proxy.get_domain_rows(shown[compute.pk]) if compute.status is True else {}
+            snapshot = vars(compute).pop("_domain_snapshot", None)
+            if snapshot is not None:
+                rows[compute.pk] = compute.proxy.get_domain_rows(shown[compute.pk], snapshot=snapshot, totals=totals)
+            else:
+                rows[compute.pk] = compute.proxy.get_domain_rows(shown[compute.pk]) if compute.status is True else {}
         except libvirtError:
             rows[compute.pk] = {}
     for inst in instances:
@@ -461,7 +466,12 @@ def read_list_rows(instances, computes):
 LIST_HOST_WAIT = 10
 
 
-def host_domain_states(computes):
+# Keep only weak references so completed polls release their host immediately.
+_stalled_polls = weakref.WeakValueDictionary()
+_poll_lock = threading.Lock()
+
+
+def host_domain_states(computes, *, resources=False):
     """{compute pk: get_domain_states(), or None when it cannot be read}, all
     hosts asked at once. One that fails, or does not answer within
     LIST_HOST_WAIT seconds, is None and is marked not answering for the rest
@@ -474,22 +484,36 @@ def host_domain_states(computes):
             try:
                 if compute.status is not True:
                     raise compute.connection  # the error it connected with
-                answers[pk] = compute.proxy.get_domain_states()
+                proxy = compute.proxy
+                answers[pk] = proxy.get_domain_states(resources=True) if resources else proxy.get_domain_states()
             except Exception as error:
                 answers[pk] = error
 
     # each thread a copy of its compute: one that answers late sets nothing on the request's;
     # daemon threads: one stuck on its host does not hold the process when it exits
-    threads = [threading.Thread(target=read, args=(compute.pk, shallow_copy(compute)), daemon=True)
-               for compute in computes]
-    for thread in threads:
+    threads = {}
+    for compute in computes:
+        key = (compute.pk, compute.hostname)
+        with _poll_lock:
+            previous = _stalled_polls.get(key)
+            if previous and previous.is_alive() and previous.retry_at > time.monotonic():
+                continue
+        thread = threading.Thread(target=read, args=(compute.pk, shallow_copy(compute)), daemon=True)
+        threads[key] = thread
         thread.start()
     deadline = time.monotonic() + LIST_HOST_WAIT
-    for thread in threads:
+    for key, thread in threads.items():
         thread.join(max(0, deadline - time.monotonic()))
+        if thread.is_alive():
+            with _poll_lock:
+                thread.retry_at = time.monotonic() + 30
+                _stalled_polls[key] = thread
     states = {}
     for compute in computes:
         answer = answers.get(compute.pk)
+        vars(compute).pop("_domain_snapshot", None)
+        if isinstance(answer, DomainStates):
+            compute._domain_snapshot = answer
         states[compute.pk] = answer if isinstance(answer, dict) else None
         if isinstance(answer, dict):
             continue
@@ -500,7 +524,7 @@ def host_domain_states(computes):
     return states
 
 
-def vm_states(user, computes):
+def vm_states(user, computes, *, resources=False):
     """{compute pk: {"ok": True, "vms": {uuid: [name, state]}}, or {"ok": False}
     for a host that cannot be read}: what the VM lists poll, read from libvirt
     (host_domain_states); for a user who does not see hosts only their own
@@ -509,7 +533,7 @@ def vm_states(user, computes):
     own = None if show_hosts else set(
         Instance.objects.filter(userinstance__user=user).values_list("compute_id", "uuid"))
     result = {}
-    states = host_domain_states(computes)
+    states = host_domain_states(computes, resources=True) if resources else host_domain_states(computes)
     for compute in computes:
         vms = states[compute.pk]
         result[str(compute.pk)] = {"ok": False} if vms is None else {
@@ -591,14 +615,14 @@ def get_clone_disk_name(disk, prefix, clone_name):
 def can_manage_console(user, instance):
     """
     Who may see and change a VM's console settings, including its VNC
-    password: an active superuser, or an active owner with both is_change and
+    password: an active superuser, or an active owner with is_console, is_change and
     is_vnc. No one on a template: it is cloned, not run.
     is_staff and the global view_instances permission alone do not count.
     """
-    if not user.is_active or instance.is_template:
+    if not user.is_active or instance.is_template or (os.getenv('MOLNHEIM_READ_ONLY_HOSTS') and instance.compute.read_only):
         return False
     if user.is_superuser:
         return True
     return UserInstance.objects.filter(
-        instance=instance, user=user, is_change=True, is_vnc=True
+        instance=instance, user=user, is_change=True, is_console=True, is_vnc=True
     ).exists()

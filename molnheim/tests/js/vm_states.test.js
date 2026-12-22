@@ -1,6 +1,6 @@
 // Modified for Molnheim.
 // Behaviour of static/js/vm_states.js (with static/js/poll.js) under a fake
-// clock, document and jQuery. Run by molnheim/tests/test_poll_js.py:
+// clock, document and panelFetch. Run by molnheim/tests/test_poll_js.py:
 // node vm_states.test.js static/js/poll.js static/js/vm_states.js
 const fs = require("fs");
 const assert = require("assert");
@@ -23,12 +23,12 @@ global.window = { backgroundJobRunning: false, location: { reload() { window.rel
 
 // each poll answers with what the test puts in `answer`
 let answer = null, asked = [];
-global.$ = { getJSON(url) {
+global.panelFetch = function (url) {
     asked.push(url);
     const value = answer;
     const r = { always(f) { f(); return r; }, done(f) { f(value); return r; } };
-    return r;
-} };
+    return {then(f) { f({json: () => value}); return r; }};
+};
 eval(fs.readFileSync(process.argv[2], "utf8"));
 eval(fs.readFileSync(process.argv[3], "utf8"));
 
@@ -80,4 +80,22 @@ for (const [what, set, unset] of [
     answer = { computes: base };
     advance(5000);
 }
+// Combine the totals request with the first due state poll.
+timers = []; asked = []; window.reloads = 0;
+const realNow = Date.now;
+Date.now = () => now;
+let shown;
+global.DOMParser = class {
+    parseFromString(html) { return { querySelector: () => html }; }
+};
+followVmStates("/states/", base, {
+    contains: () => false, replaceChildren: card => { shown = card; }
+}, { state: "2", fleet: "5" });
+advance(4000);
+answer = { computes: base, fleet: "totals" };
+advance(2000);
+assert.deepStrictEqual(asked, ["/states/", "/states/", "/states/", "/states/?fleet=1"]);
+assert.strictEqual(shown, "totals");
+assert.strictEqual(window.reloads, 0);
+Date.now = realNow;
 console.log("ok");

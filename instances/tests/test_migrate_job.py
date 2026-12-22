@@ -183,7 +183,7 @@ class MigrateJobTestCase(TransactionTestCase):
     def test_the_migrate_tab_lists_each_disk_with_where_it_can_go(self):
         Instance.proxy.instance.XMLDesc.return_value = "<domain/>"
         Instance.proxy.get_status.return_value = 5
-        with patch("instances.views.wvmInstances") as instances:
+        with patch("instances.views.migration.wvmInstances") as instances:
             dest = instances.return_value
             fast, default = MagicMock(), MagicMock()
             fast.info.return_value = default.info.return_value = [2, 0, 0, 8 << 30]
@@ -213,7 +213,7 @@ class MigrateJobTestCase(TransactionTestCase):
         self.assertIn("/nfs/new.qcow2</span>:\n            on storage both hosts share", page)
         # a disk that cannot go keeps the form from being sent, as does a destination that does not answer
         self.assertEqual(page.count("data-refused"), 2)
-        with patch("instances.views.wvmInstances", side_effect=libvirtError("no answer")):
+        with patch("instances.views.migration.wvmInstances", side_effect=libvirtError("no answer")):
             page = self.client.get(reverse("instances:migrate_plan", args=[self.vm.pk]),
                                    {"compute_id": self.dest.pk}).content.decode()
         self.assertIn("data-refused", page)

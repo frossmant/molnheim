@@ -228,7 +228,7 @@ class InstanceSecurityMutationsTestCase(TestCase):
         # change_user has is_change=True, is_delete=False. Disk views are
         # superuser-only, so is_change alone is not enough.
         self.client.force_login(self.change_user)
-        with patch("instances.models.wvmInstance"), patch("instances.views.wvmStorage") as mock_storage:
+        with patch("instances.models.wvmInstance"), patch("instances.views.storage.wvmStorage") as mock_storage:
             res = self.client.post(
                 reverse("instances:delete_vol", args=[self.instance.id]),
                 {"storage": "default", "dev": "vda", "path": "/path"},

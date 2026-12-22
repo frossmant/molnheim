@@ -101,10 +101,48 @@
     });
 
     if (summary.dataset.vdiUrl) {
-        $.get(summary.dataset.vdiUrl, function (data) {
-            $("#vdi_url_input").attr("value", data);
-            $("#vdi_url").attr("href", data);
+        on("access-tab", "shown.bs.tab", async function () {
+            const link = document.getElementById("vdi_url");
+            if (!link || link.dataset.loaded) return;
+            try {
+                const url = await (await panelFetch(summary.dataset.vdiUrl)).text();
+                if (!/^(vnc|spice):\/\//i.test(url)) return;
+                document.getElementById("vdi_url_input").value = url;
+                link.href = url;
+                link.dataset.loaded = "1";
+            } catch {
+                link.removeAttribute("href");
+            }
         });
+    }
+
+    const backupForm = document.getElementById("backup-create");
+    if (backupForm) {
+        const warning = document.getElementById("backup-check");
+        async function checkBackup() {
+            if (backupForm.hasAttribute("aria-busy")) return;
+            backupForm.setAttribute("aria-busy", "true");
+            backupForm.hidden = warning.hidden = true;
+            const spinner = document.getElementById("backup-spinner");
+            spinner.hidden = false;
+            let problem = warning.dataset.error;
+            try {
+                const response = await panelFetch(location.pathname + "?fragment=backup-check");
+                const data = await response.json();
+                if (response.ok && typeof data.problem === "string") problem = data.problem;
+            } catch {
+                // Keep the action unavailable until a successful check.
+            } finally {
+                spinner.hidden = true;
+                backupForm.removeAttribute("aria-busy");
+            }
+            warning.querySelector("span").textContent = problem;
+            warning.hidden = !problem;
+            backupForm.hidden = Boolean(problem);
+        }
+        on("backups-tab", "shown.bs.tab", checkBackup);
+        if (document.getElementById("backups-tab")?.classList.contains("active")) checkBackup();
+        warning.querySelector("button").addEventListener("click", checkBackup);
     }
 
     // a switch whose form is sent as soon as it is flipped
@@ -133,13 +171,17 @@
     }
     var pool = document.getElementById("selected_storage");
     if (pool) {
-        pool.addEventListener("change", function () {
-            $.getJSON(pool.dataset.volumesUrl.replace("__pool__", encodeURIComponent(pool.value)), function (data) {
-                var vols = $("#vols").empty();
-                $.each(data['vols'], function (i, item) {
-                    vols.append($("<option>").val(item).text(item));
-                });
-            });
+        pool.addEventListener("change", async function () {
+            const selected = pool.value;
+            const volumes = document.getElementById("vols");
+            volumes.replaceChildren();
+            try {
+                const response = await panelFetch(pool.dataset.volumesUrl.replace("__pool__", encodeURIComponent(selected)));
+                const data = await response.json();
+                if (selected === pool.value) volumes.replaceChildren(...data.vols.map(name => new Option(name, name)));
+            } catch {
+                // A failed request must not leave the previous pool's options selected.
+            }
         });
     }
 
@@ -316,6 +358,16 @@
         });
         migrateCompute.addEventListener("change", loadMigratePlan);
     }
+
+    document.querySelectorAll("[data-filter-devices]").forEach(input => {
+        const devices = input.closest("section").querySelectorAll("article.list-group-item");
+        input.addEventListener("input", () => {
+            const query = input.value.trim().toLowerCase();
+            for (const device of devices) {
+                device.hidden = !device.textContent.toLowerCase().includes(query);
+            }
+        });
+    });
 
     // the tab a redirect points to; a template opens on its clone form
     restoreInstanceTab(document, location.hash || summary.dataset.opensOn, show_tab, load_osinfo);

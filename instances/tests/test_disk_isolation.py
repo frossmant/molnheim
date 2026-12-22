@@ -73,8 +73,8 @@ class DiskViewsTenantIsolationTestCase(TestCase):
         for user in (self.change_user, self.staff_change_user):
             self.client.force_login(user)
             with patch("instances.models.wvmInstance") as mock_wvm, patch(
-                "instances.views.wvmStorage"
-            ) as mock_storage, patch("instances.views.wvmCreate") as mock_create:
+                "instances.views.storage.wvmStorage"
+            ) as mock_storage, patch("instances.views.storage.wvmCreate") as mock_create:
                 for name, extra in DISK_ENDPOINTS:
                     res = self._post(
                         name,
@@ -106,7 +106,7 @@ class DiskViewsTenantIsolationTestCase(TestCase):
     def test_delete_vol_deletes_the_volume_attached_to_dev_not_the_posted_one(self):
         self.client.force_login(self.superuser)
         with patch("instances.models.wvmInstance") as mock_wvm, patch(
-            "instances.views.wvmStorage"
+            "instances.views.storage.wvmStorage"
         ) as mock_storage:
             mock_wvm.return_value.get_disk_devices.return_value = [VM_DISK]
             mock_wvm.return_value.get_managed_save_image.return_value = 0
@@ -125,7 +125,7 @@ class DiskViewsTenantIsolationTestCase(TestCase):
 
         self.client.force_login(self.superuser)
         with patch("instances.models.wvmInstance") as mock_wvm, patch(
-            "instances.views.wvmStorage"
+            "instances.views.storage.wvmStorage"
         ) as mock_storage:
             mock_wvm.return_value.get_disk_devices.return_value = [VM_DISK]
             mock_wvm.return_value.get_managed_save_image.return_value = 0
@@ -138,7 +138,7 @@ class DiskViewsTenantIsolationTestCase(TestCase):
     def test_delete_vol_refuses_dev_not_attached_to_vm(self):
         self.client.force_login(self.superuser)
         with patch("instances.models.wvmInstance") as mock_wvm, patch(
-            "instances.views.wvmStorage"
+            "instances.views.storage.wvmStorage"
         ) as mock_storage:
             mock_wvm.return_value.get_disk_devices.return_value = [VM_DISK]
             res = self._post(
@@ -181,8 +181,8 @@ class DiskViewsTenantIsolationTestCase(TestCase):
     def test_add_new_vol_rejects_unknown_bus(self):
         self.client.force_login(self.superuser)
         with patch("instances.models.wvmInstance") as mock_wvm, patch(
-            "instances.views.wvmCreate"
-        ) as mock_create, patch("instances.views.wvmStorage"):
+            "instances.views.storage.wvmCreate"
+        ) as mock_create, patch("instances.views.storage.wvmStorage"):
             proxy = mock_wvm.return_value
             proxy.get_disk_devices.return_value = [VM_DISK]
             proxy.get_media_devices.return_value = []
@@ -206,7 +206,7 @@ class DiskViewsTenantIsolationTestCase(TestCase):
     def test_add_existing_vol_rejects_volume_not_in_pool(self):
         self.client.force_login(self.superuser)
         with patch("instances.models.wvmInstance") as mock_wvm, patch(
-            "instances.views.wvmStorage"
+            "instances.views.storage.wvmStorage"
         ) as mock_storage:
             proxy = mock_wvm.return_value
             proxy.get_disk_devices.return_value = [VM_DISK]
@@ -229,7 +229,7 @@ class DiskViewsTenantIsolationTestCase(TestCase):
     def test_add_existing_vol_attaches_the_volume_by_its_own_path(self):
         self.client.force_login(self.superuser)
         with patch("instances.models.wvmInstance") as mock_wvm, patch(
-            "instances.views.wvmStorage"
+            "instances.views.storage.wvmStorage"
         ) as mock_storage:
             proxy = mock_wvm.return_value
             proxy.get_disk_devices.return_value = [VM_DISK]
@@ -266,8 +266,8 @@ class DiskViewsTenantIsolationTestCase(TestCase):
     def test_add_new_vol_rejects_unsafe_volume_name(self):
         self.client.force_login(self.superuser)
         with patch("instances.models.wvmInstance") as mock_wvm, patch(
-            "instances.views.wvmCreate"
-        ) as mock_create, patch("instances.views.wvmStorage"):
+            "instances.views.storage.wvmCreate"
+        ) as mock_create, patch("instances.views.storage.wvmStorage"):
             self._mock_disk_options(mock_wvm.return_value)
             res = self._post(
                 "add_new_vol",
@@ -331,7 +331,7 @@ class DiskViewsTenantIsolationTestCase(TestCase):
         self.client.force_login(self.superuser)
         for name in ("edit_volume", "detach_vol", "delete_vol"):
             with self.subTest(name), patch("instances.models.wvmInstance") as mock_wvm, \
-                    patch("instances.views.wvmStorage") as mock_storage:
+                    patch("instances.views.storage.wvmStorage") as mock_storage:
                 proxy = mock_wvm.return_value
                 proxy.get_disk_devices.return_value = [moved]
                 res = self._post(name, {"edit_volume": "1", "dev": "vda", "path": VM_DISK["path"],
@@ -382,8 +382,8 @@ class DiskViewsTenantIsolationTestCase(TestCase):
     def test_disk_names_with_trailing_newline_are_rejected(self):
         self.client.force_login(self.superuser)
         with patch("instances.models.wvmInstance") as mock_wvm, patch(
-            "instances.views.wvmCreate"
-        ) as mock_create, patch("instances.views.wvmStorage"):
+            "instances.views.storage.wvmCreate"
+        ) as mock_create, patch("instances.views.storage.wvmStorage"):
             self._mock_disk_options(mock_wvm.return_value)
             self._post(
                 "add_new_vol",
@@ -395,8 +395,8 @@ class DiskViewsTenantIsolationTestCase(TestCase):
     def test_add_new_vol_attaches_the_format_the_pool_created(self):
         self.client.force_login(self.superuser)
         with patch("instances.models.wvmInstance") as mock_wvm, patch(
-            "instances.views.wvmCreate"
-        ) as mock_create, patch("instances.views.wvmStorage") as mock_storage:
+            "instances.views.storage.wvmCreate"
+        ) as mock_create, patch("instances.views.storage.wvmStorage") as mock_storage:
             proxy = mock_wvm.return_value
             self._mock_disk_options(proxy)
             mock_create.return_value.create_volume.return_value = "/mnt/nfs/disk.img"

@@ -195,6 +195,7 @@
                 {% endfor %}
             </section>
             <section aria-labelledby="disks-heading">
+                {% if instance.config_disks|length > 1 %}<input type="search" class="form-control form-control-sm mb-2" data-filter-devices aria-label="Filter by disk name, bus or image" placeholder="Filter by disk name, bus or image">{% endif %}
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
                     <h2 class="h6 mb-0" id="disks-heading">{% trans "Disks" %} <span class="text-body-secondary fw-normal">· {{ instance.config_disks|length }}</span></h2>
                     {% include 'add_instance_volume.html' %}
@@ -322,6 +323,7 @@
         <div role="tabpanel" class="tab-pane" id="network">
             {# a row per NIC in one list, as the disks; its QoS limits fold out like its device details #}
             <section aria-labelledby="nics-heading">
+                {% if instance.config_networks|length > 1 %}<input type="search" class="form-control form-control-sm mb-2" data-filter-devices aria-label="Filter by network, MAC or IP" placeholder="Filter by network, MAC or IP">{% endif %}
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
                     <h2 class="h6 mb-0" id="nics-heading">{% trans "Network devices" %} <span class="text-body-secondary fw-normal">({{ instance.config_networks|length }})</span></h2>
                     {% include 'add_instance_network_block.html' %}
@@ -693,7 +695,7 @@
                     <h2 class="h6 mb-0" id="owners-heading">{% trans "Instance owners" %}</h2>
                     {% include 'add_instance_owner_block.html' %}
                 </div>
-                <p class="small text-body-secondary">{% trans "Every owner can power the VM and open its console. A new owner has no other right until it is given one." %}</p>
+                <p class="small text-body-secondary">{% trans "Choose a role when adding a user. Edit their access to customize individual permissions." %}</p>
                 {% if userinstances %}
                 <ul class="list-group">
                     {% for userinstance in userinstances %}
@@ -702,11 +704,12 @@
                             <div class="col-12 col-md">
                                 <a class="fw-semibold text-break" href="{% url 'accounts:account' userinstance.user.id %}">{{ userinstance.user }}</a>
                                 <p class="small mb-0 mt-1">
-                                    {% if userinstance.is_change or userinstance.is_delete %}
-                                    {% if userinstance.is_change %}{% trans "Change settings" %}{% endif %}{% if userinstance.is_change and userinstance.is_delete %} · {% endif %}{% if userinstance.is_delete %}{% trans "Delete the VM" %}{% endif %}{% if userinstance.is_change and userinstance.is_vnc %} · {% trans "Change console settings" %}{% endif %}
-                                    {% else %}
-                                    <span class="text-body-secondary">{% trans "Power and console only" %}</span>
-                                    {% endif %}
+                                    View
+                                    {% if userinstance.is_power %} · Power{% endif %}
+                                    {% if userinstance.is_console %} · Console{% endif %}
+                                    {% if userinstance.is_change %} · Change settings{% endif %}
+                                    {% if userinstance.is_delete %} · Delete the VM{% endif %}
+                                    {% if userinstance.is_change and userinstance.is_console and userinstance.is_vnc %} · Change console settings{% endif %}
                                 </p>
                             </div>
                             {% if request.user.is_superuser %}

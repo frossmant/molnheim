@@ -50,7 +50,9 @@
             </details>
         </div>
     </section>
-    <div class="d-flex justify-content-end gap-2">
+    {% if checked %}<p class="text-break">{{ checked.name }} · <code>{{ checked.fingerprint|default:"—" }}</code></p>{% endif %}
+    <div class="d-flex flex-wrap justify-content-end gap-2">
+        {% if form.kind == "SSH" %}<button type="submit" name="test_ssh" value="1" class="btn btn-outline-primary">{% trans "Test SSH connection" %}</button>{% endif %}
         <a class="btn btn-outline-secondary" href="{% url 'computes' %}">{% trans "Cancel" %}</a>
         <button type="submit" class="btn btn-primary">{% trans "Save" %}</button>
     </div>

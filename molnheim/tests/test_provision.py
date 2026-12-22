@@ -63,3 +63,13 @@ class ProvisionTests(TestCase):
                             "one=key,one=other", "one=key\nHost *"):
                 with self.subTest(mapping=mapping), self.assertRaises(ValueError):
                     ssh_config({"MOLNHEIM_COMPUTES": "one=192.0.2.1", "MOLNHEIM_COMPUTES_KEYS": mapping}, folder)
+
+    def test_mount_isolation(self):
+        from conf.docker.storage import validate
+        layout = "\n".join(f"1 0 8:1 /host/{name} /srv/molnheim/{name} rw - ext4 /dev/x rw"
+                           for name in ("config", "data", "backups", "runtime-logs"))
+        validate(layout)
+        with self.assertRaises(ValueError):
+            validate(layout.replace("/host/data", "/host/config/data"))
+        with self.assertRaises(ValueError):
+            validate(layout.replace("/host/data", "/host/backups"))

@@ -26,7 +26,7 @@ class MissingFieldTestCase(TestCase):
         )
 
     def post(self, name, data=None):
-        with patch("instances.models.wvmInstance"), patch("instances.views.wvmInterface"):
+        with patch("instances.models.wvmInstance"), patch("instances.views.network.wvmInterface"):
             return self.client.post(
                 reverse(f"instances:{name}", args=[self.instance.id]),
                 data or {},
@@ -43,7 +43,7 @@ class MissingFieldTestCase(TestCase):
         self.assert_reported(self.post("add_network"))
 
     def test_add_network_mutation_is_not_attempted(self):
-        with patch("instances.models.wvmInstance") as wvm, patch("instances.views.wvmInterface"):
+        with patch("instances.models.wvmInstance") as wvm, patch("instances.views.network.wvmInterface"):
             self.client.post(reverse("instances:add_network", args=[self.instance.id]), {})
             wvm.return_value.add_network.assert_not_called()
 
@@ -98,6 +98,6 @@ class MissingFieldTestCase(TestCase):
         }
         for view, (data, method) in cases.items():
             with self.subTest(view=view):
-                with patch("instances.models.wvmInstance") as wvm, patch("instances.views.wvmInterface"):
+                with patch("instances.models.wvmInstance") as wvm, patch("instances.views.network.wvmInterface"):
                     self.client.post(reverse(f"instances:{view}", args=[self.instance.id]), data)
                     getattr(wvm.return_value, method).assert_not_called()

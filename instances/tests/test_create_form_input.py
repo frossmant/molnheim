@@ -65,7 +65,7 @@ class CreateFormInputTests(TestCase):
 
     def test_a_host_that_cannot_be_read_is_a_message(self):
         import libvirt
-        with patch("instances.views.wvmCreate", side_effect=libvirt.libvirtError("unreachable")):
+        with patch("instances.views.creation.wvmCreate", side_effect=libvirt.libvirtError("unreachable")):
             _, response = render_create_page(self)
         self.assertEqual(response.status_code, 200)
         self.assertTrue(any("unreachable" in str(m) for m in response.context["messages"]))

@@ -29,6 +29,20 @@
                 {% bootstrap_form profile_form %}
                 <button type="submit" class="btn btn-primary w-100">{% trans "Save profile" %}</button>
             </form>
+            <form method="post" class="card-body border-top">{% csrf_token %}
+                <label class="form-label" for="personal-theme">{% trans "My theme" %}</label>
+                <select id="personal-theme" class="form-select" name="personal_theme" data-preview-theme="{% trans 'Cancel preview' %}">
+                    <option value="" data-default="{{ app_settings.BOOTSTRAP_THEME }}">{% trans "Use panel default" %}</option>
+                    {% for theme in personal_themes %}
+                    <option value="{{ theme }}"{% if theme == user.userattributes.theme %} selected{% endif %}>{% include "theme_name.html" %}</option>
+                    {% endfor %}
+                </select>
+                <button type="submit" class="btn btn-outline-primary mt-2">{% trans "Save theme" %}</button>
+            </form>
+            <form method="post" class="card-body border-top" action="{% url 'accounts:logout_others' %}">
+                {% csrf_token %}
+                <button class="btn btn-outline-secondary btn-sm" type="submit">{% trans "Sign out other sessions" %}</button>
+            </form>
             {# an LDAP user's password is changed in LDAP #}
             {% if perms.accounts.change_password and user.has_usable_password %}
                 <div class="card-footer">
@@ -65,6 +79,7 @@
                 </button>
             </div>
             <div class="card-body small text-body-secondary">{% blocktrans %}A token lets a script or a tool use the REST API as you, without your password or OTP: send it as <code>Authorization: Token &lt;token&gt;</code>. A password change does not delete tokens: delete a token you no longer use, or one that may have leaked.{% endblocktrans %}</div>
+            {% if request.is_secure %}<a class="mx-3 my-2" href="{% url 'accounts:pair' %}">Pair a device</a>{% endif %}
             <div class="list-group list-group-flush">{% include "api_token_list.html" %}</div>
             <div class="collapse" id="create-api-token">
                 <form method="post" action="{% url 'accounts:api_token_create' %}" class="card-body border-top" aria-label="{% trans 'Create an API token' %}">

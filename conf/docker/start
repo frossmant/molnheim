@@ -7,14 +7,8 @@ cd /srv/molnheim
 
 # Only dedicated storage directories may be mounted here.
 mkdir -p config data runtime-logs backups /var/www /run/molnheim
-for mount in config data runtime-logs backups; do
-    for other in config data runtime-logs backups; do
-        if [ "$mount" != "$other" ] && [ "$mount" -ef "$other" ]; then
-            echo "Use separate mounts for $mount and $other" >&2
-            exit 1
-        fi
-    done
-done
+venv/bin/python3 conf/docker/storage.py
+venv/bin/python3 -m molnheim.doctor --preflight
 for dir in config data runtime-logs backups config/ssh config/pki config/tls config/ca; do
     [ ! -L "$dir" ] || exit 1
     mkdir -p "$dir"
@@ -26,7 +20,7 @@ if [ -e data/secret_key ] || [ -e data/node_id ] || [ -e data/setup.json ]; then
     echo "Old storage layout detected. See doc/upgrading.md before starting." >&2
     exit 1
 fi
-if [ -z "${MOLNHEIM_SECRET_KEY:-${SECRET_KEY:-}}" ] && [ ! -s config/secret_key ] && [ -s data/db.sqlite3 ]; then
+if [ -z "${MOLNHEIM_SECRET_KEY_FILE:-${MOLNHEIM_SECRET_KEY:-${SECRET_KEY:-}}}" ] && [ ! -s config/secret_key ] && [ -s data/db.sqlite3 ]; then
     echo "Existing database requires its original config directory or secret key." >&2
     exit 1
 fi
@@ -36,7 +30,7 @@ for dir in ssh pki; do
     fi
     ln -sfn "/srv/molnheim/config/$dir" "/var/www/.$dir"
 done
-if [ -z "${MOLNHEIM_SECRET_KEY:-${SECRET_KEY:-}}" ] && [ ! -s config/secret_key ]; then
+if [ -z "${MOLNHEIM_SECRET_KEY_FILE:-${MOLNHEIM_SECRET_KEY:-${SECRET_KEY:-}}}" ] && [ ! -s config/secret_key ]; then
     (umask 077 && venv/bin/python3 -c 'import secrets; print(secrets.token_urlsafe(50))' > config/secret_key)
 fi
 touch data/db.sqlite3
@@ -82,8 +76,14 @@ case "${MOLNHEIM_BACKUPS_ENABLED:-true}" in
     *) echo "MOLNHEIM_BACKUPS_ENABLED must be true, false, 1 or 0" >&2; exit 1 ;;
 esac
 
+case "${MOLNHEIM_MAINTENANCE_ENABLED:-true}" in
+    true|1) cp conf/docker/maintenance.cron /etc/cron.d/molnheim-maintenance ;;
+    false|0) : > /etc/cron.d/molnheim-maintenance ;;
+esac
+
 # cron starts its jobs with an empty environment: the backup reads this one
 (umask 077 && export -p > /run/molnheim.env)
 
+runuser -u www-data -- venv/bin/python3 -m molnheim.doctor
 runuser -u www-data -- venv/bin/python3 manage.py migrate --noinput
 exec "$@"

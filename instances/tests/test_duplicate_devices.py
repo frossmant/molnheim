@@ -38,7 +38,7 @@ class DuplicateDeviceTests(TestCase):
         response = self.client.post(reverse(f"instances:{name}", args=[self.vm.pk]), data)
         return [str(m) for m in get_messages(response.wsgi_request)]
 
-    @patch("instances.views.wvmStorage")
+    @patch("instances.views.storage.wvmStorage")
     def test_a_disk_of_the_vm_is_not_attached_again(self, storage):
         pool = storage.return_value
         pool.get_volumes.return_value = ["data.qcow2"]
@@ -54,7 +54,7 @@ class DuplicateDeviceTests(TestCase):
         self.assertEqual(self.post("add_existing_vol", form), ["data.qcow2 is already a disk of this VM"])
         self.proxy.attach_disk.assert_called_once()
 
-    @patch("instances.views.wvmStorage")
+    @patch("instances.views.storage.wvmStorage")
     def test_a_volume_a_job_writes_is_not_attached(self, storage):
         # a download holds the volume it writes: the VM would get a half-written disk; nothing is read before the claim
         pool = storage.return_value
@@ -71,7 +71,7 @@ class DuplicateDeviceTests(TestCase):
         self.proxy.attach_disk.assert_not_called()
         pool.get_volume_format_type.assert_not_called()
 
-    @patch("instances.views.wvmStorage")
+    @patch("instances.views.storage.wvmStorage")
     def test_a_backup_volume_is_not_attached(self, storage):
         # the VM would write into the backup, and its deletion would remove the VM's disk
         from vmbackups.models import Backup, BackupTarget, BackupTargetPool
@@ -100,7 +100,7 @@ class DuplicateDeviceTests(TestCase):
         self.proxy.iso_location.return_value = ("isos", "/var/lib/libvirt/isos/alma.iso")
         admit({f"volume:{self.vm.compute_id}:isos/alma.iso": Claim.EXCLUSIVE}, holder="other-node:1:1")
         busy = ["A short operation is in progress on this resource; try again in a moment."]
-        with patch("instances.views.cdrom_bus_choices", return_value=["sata"]):
+        with patch("instances.views.storage.cdrom_bus_choices", return_value=["sata"]):
             self.assertEqual(self.post("add_cdrom", {"bus": "sata", "media": "alma.iso"}), busy)
         self.assertEqual(self.post("mount_iso", {"mount_iso": "sda", "media": "alma.iso"})[-1:], busy)
         self.proxy.attach_disk.assert_not_called()
@@ -118,7 +118,7 @@ class DuplicateDeviceTests(TestCase):
     def test_an_iso_in_a_cdrom_of_the_vm_is_not_added_again(self):
         iso = "/var/lib/libvirt/isos/alma.iso"
         self.proxy.iso_location.return_value = ("isos", iso)
-        with patch("instances.views.cdrom_bus_choices", return_value=["sata"]):
+        with patch("instances.views.storage.cdrom_bus_choices", return_value=["sata"]):
             form = {"bus": "sata", "media": "alma.iso"}
             self.post("add_cdrom", form)
             self.proxy.attach_disk.assert_called_once()

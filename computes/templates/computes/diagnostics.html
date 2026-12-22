@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{{ compute.name }} · {% trans "Diagnostics" %}{% endblock %}
+{% block page_heading %}{{ compute.name }} · {% trans "Diagnostics" %}{% endblock %}
+{% block page_heading_extra %}{% if hardware_enabled %}<a class="btn btn-primary" href="{% url 'compute_live' compute.pk %}">Live statistics</a>{% endif %}<a class="btn btn-outline-secondary" href="{% url 'index' %}?host={{ compute.pk }}">Resource history</a> <a class="btn btn-outline-secondary" href="{% url 'overview' compute.id %}">{% trans "Overview" %}</a>{% endblock %}
+{% block content %}
+{% if hint %}<div class="alert alert-warning">{{ compute.connection_error }} · {{ hint }}</div>{% endif %}
+{% if read_error %}<p class="alert alert-warning">{{ read_error }}</p>{% endif %}
+<div class="row g-3">
+<section class="col-lg-6"><div class="card card-body h-100 text-break">
+<h2 class="h5">{{ compute.hostname }}</h2>
+<p>{% if connected %}<span class="badge bg-success-subtle text-success-emphasis">{% trans "Connected" %}</span>{% else %}<span class="badge bg-danger-subtle text-danger-emphasis">{% trans "Not connected" %}</span>{% endif %}
+{% if compute.maintenance %}<span class="badge text-bg-warning">{% trans "In maintenance" %}</span>{% endif %}</p>
+<p>{% trans "Last successful check" %} · {{ compute.last_connected|date:"Y-m-d H:i T"|default:"—" }}</p>
+{% if identity %}<p>SSH · {{ compute.login }} · {{ identity.name }}<br><code>{{ identity.fingerprint|default:"—" }}</code></p>
+<form method="post">{% csrf_token %}<button class="btn btn-outline-primary">{% trans "Check Linux host over SSH" %}</button></form>{% endif %}
+{% if system.error %}<p class="alert alert-warning mt-3">{{ system.error }}</p>{% elif system %}
+<p class="mt-3">Linux {{ system.kernel }} · {% trans "Uptime" %} {{ system.uptime }}</p><pre>{{ system.interfaces }}</pre>{% endif %}
+</div></section>
+<section class="col-lg-6"><div class="card card-body h-100">
+{% if host %}<h2 class="h5">{{ host.hypervisor }} {{ host.hypervisor_version }} · libvirt {{ host.libvirt_version }}</h2>
+<p>{{ host.processor|default:host.arch }}<br>{{ host.topology.cores|default:"—" }} {% trans "cores" %} · {{ host.topology.cpus }} {% trans "threads" %}</p>{% endif %}
+<h2 class="h5">{% trans "Storage" %}</h2>{% include "computes/capacity_storage.html" %}
+<a class="mt-3" href="{% url 'interfaces' compute.id %}">{% trans "Network interfaces" %}</a>
+</div></section></div>
+{% include "computes/hardware.html" with selected=compute %}
+{% endblock %}

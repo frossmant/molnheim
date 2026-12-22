@@ -182,7 +182,7 @@ class VMRowTests(TestCase):
         self.proxy.get_disk_devices.return_value = [disk]
         self.proxy.get_managed_save_image.return_value = 0
         self.proxy.paths_used_by_other_domains.return_value = set()
-        with patch("instances.views.wvmStorage"):
+        with patch("instances.views.storage.wvmStorage"):
             self.proxy.wait_disk_detached.return_value = False
             self.post("delete_vol", {"dev": "vdb", "path": "/pool/data.qcow2"})
             self.proxy.wait_disk_detached.return_value = True
@@ -211,7 +211,7 @@ class DefineFromXmlRowTests(TestCase):
         return Logs.objects.get()
 
     def test_a_host_device_the_host_cannot_give_is_refused(self):
-        with patch("instances.views.check_hostdevs", side_effect=OperationError("PCI device 0000:00:0a.0 is given to db-1")):
+        with patch("instances.views.creation.check_hostdevs", side_effect=OperationError("PCI device 0000:00:0a.0 is given to db-1")):
             row = self.post("<domain type='test'><name>with-device</name><memory>1024</memory><os><type>hvm</type></os>"
                             "</domain>")
         self.assertEqual((row.message, row.success), ("VM with-device: define from XML: PCI device 0000:00:0a.0 is given to db-1",

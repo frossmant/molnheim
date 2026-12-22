@@ -11,6 +11,7 @@ import uuid
 from urllib.parse import quote
 
 import libvirt
+from computes.policy import read_only
 from django.conf import settings
 from django.core.signals import request_finished, request_started
 from django.utils.functional import cached_property
@@ -352,18 +353,20 @@ class wvmConnection(object):
     def __connect_tcp(self):
         flags = [libvirt.VIR_CRED_AUTHNAME, libvirt.VIR_CRED_PASSPHRASE]
         auth = [flags, self.__libvirt_auth_credentials_callback, None]
-        return libvirt.openAuth(f"qemu+tcp://{self.host}/system", auth, 0)
+        return libvirt.openAuth(f"qemu+tcp://{self.host}/system", auth, libvirt.VIR_CONNECT_RO if read_only(self.host) else 0)
 
     def __connect_ssh(self):
-        return libvirt.open(f"qemu+ssh://{self.login}@{self.host}/system?command={quote(SSH_COMMAND)}")
+        opener = libvirt.openReadOnly if read_only(self.host) else libvirt.open
+        return opener(f"qemu+ssh://{self.login}@{self.host}/system?command={quote(SSH_COMMAND)}")
 
     def __connect_tls(self):
         flags = [libvirt.VIR_CRED_AUTHNAME, libvirt.VIR_CRED_PASSPHRASE]
         auth = [flags, self.__libvirt_auth_credentials_callback, None]
-        return libvirt.openAuth(f"qemu+tls://{self.login}@{self.host}/system", auth, 0)
+        return libvirt.openAuth(f"qemu+tls://{self.login}@{self.host}/system", auth, libvirt.VIR_CONNECT_RO if read_only(self.host) else 0)
 
     def __connect_socket(self):
-        return libvirt.open("qemu:///system")
+        opener = libvirt.openReadOnly if read_only(self.host) else libvirt.open
+        return opener("qemu:///system")
 
     def retire(self):
         """Open a new connection when next asked, and leave the current one to
@@ -507,6 +510,29 @@ connection_manager = wvmConnectionManager(
 )
 
 
+class DomainStates(dict):
+    """JSON-compatible states with a request-local snapshot for authorized row reads."""
+
+    def __init__(self, records):
+        self.records = records
+        super().__init__((dom.UUIDString(), [dom.name(), data["state.state"], data["state.reason"]])
+                         for dom, data in records)
+
+
+def host_metadata(connection, name, read):
+    """Cache only successful hardware reads. A new libvirt connection starts empty."""
+    if not isinstance(connection, libvirt.virConnect):
+        return read()
+    cache = vars(connection).setdefault("_molnheim_metadata", {})
+    now = time.monotonic()
+    value = cache.get(name)
+    if value and value[0] > now:
+        return value[1]
+    result = read()
+    cache[name] = (now + 30, result)
+    return result
+
+
 class wvmConnect(object):
     def __init__(self, host, login, passwd, conn):
         self.login = login
@@ -523,7 +549,7 @@ class wvmConnect(object):
     @cached_property
     def capabilities_xml(self):
         """The host's capabilities, read once per object (a request): most getters below parse them"""
-        return self.wvm.getCapabilities()
+        return host_metadata(self.wvm, "capabilities", self.wvm.getCapabilities)
 
     def host_uuid(self):
         """The host's UUID (capabilities): compute records of one host share it"""
@@ -532,7 +558,7 @@ class wvmConnect(object):
     @cached_property
     def host_info(self):
         """The host's info (architecture, memory in MiB, CPUs, ...), read once per object"""
-        return self.wvm.getInfo()
+        return host_metadata(self.wvm, "info", self.wvm.getInfo)
 
     @cached_property
     def dom_cap_xmls(self):
@@ -1174,12 +1200,14 @@ class wvmConnect(object):
             instances.append(name)
         return instances
 
-    def get_domain_states(self):
+    def get_domain_states(self, resources=False):
         """{uuid: [name, state, reason]} of every domain, in one call."""
-        return {dom.UUIDString(): [dom.name(), stats["state.state"], stats["state.reason"]]
-                for dom, stats in self.wvm.getAllDomainStats(libvirt.VIR_DOMAIN_STATS_STATE)}
+        kinds = libvirt.VIR_DOMAIN_STATS_STATE
+        if resources:
+            kinds |= libvirt.VIR_DOMAIN_STATS_BALLOON | libvirt.VIR_DOMAIN_STATS_VCPU
+        return DomainStates(self.wvm.getAllDomainStats(kinds))
 
-    def get_domain_rows(self, uuids=None):
+    def get_domain_rows(self, uuids=None, *, snapshot=None, totals=False):
         """{uuid: (info, title, reason)} of every domain, or of those in uuids,
         as the VM lists show them: info in virDomainGetInfo's shape (state, max
         memory KiB, memory KiB, vCPUs), reason the state's (virDomainGetState),
@@ -1187,9 +1215,14 @@ class wvmConnect(object):
         from each domain's live XML, which the title needs anyway. A domain
         gone meanwhile is left out."""
         rows = {}
-        for dom, stats in self.wvm.getAllDomainStats(libvirt.VIR_DOMAIN_STATS_STATE):
+        records = snapshot.records if snapshot is not None else self.wvm.getAllDomainStats(libvirt.VIR_DOMAIN_STATS_STATE)
+        for dom, stats in records:
             if uuids is not None and dom.UUIDString() not in uuids:
                 continue  # a VM the list does not show: its XML is not read
+            if totals and "balloon.current" in stats and "vcpu.current" in stats:
+                info = [stats["state.state"], None, stats["balloon.current"], stats["vcpu.current"]]
+                rows[dom.UUIDString()] = (info, "", stats["state.reason"])
+                continue
             try:
                 doc = etree.fromstring(dom.XMLDesc(0))
             except libvirtError:

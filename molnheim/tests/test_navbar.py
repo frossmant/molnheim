@@ -27,10 +27,10 @@ class NavbarTests(TestCase):
         self.assertEqual([a.get("href") for a in current], ["/jobs/"])
         self.assertIn("active", current[0].get("class").split())
 
-    def test_root_marks_the_instances_link_as_current(self):
+    def test_dashboard_and_instances_mark_their_own_link(self):
         for path in ("/", "/instances/"):
             with self.subTest(path=path):
-                self.assertEqual(self.menu(path).xpath('.//a[@aria-current="page"]/@href'), ["/instances/"])
+                self.assertEqual(self.menu(path).xpath('.//a[@aria-current="page"]/@href'), [path])
 
     def test_jobs_shows_how_many_of_ones_own_jobs_are_not_finished(self):
         self.job(self.owner, Operation.QUEUED, "a")

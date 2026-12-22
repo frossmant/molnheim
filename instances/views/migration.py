@@ -1,0 +1,92 @@
+# Modified for Molnheim.
+from admin.decorators import superuser_only
+from computes.models import Compute
+from django.contrib import messages
+from django.http import Http404, JsonResponse
+from django.shortcuts import get_object_or_404, render
+from django.urls import reverse
+from django.views.decorators.http import require_POST
+from libvirt import VIR_DOMAIN_XML_INACTIVE, libvirtError
+from operations import claims, jobs
+from molnheim.middleware import error_text
+from vrtManager.instance import wvmInstances
+from . import _back, _busy, get_instance, get_safe_redirect
+
+
+@require_POST
+@superuser_only
+def migrate(request, pk):
+    get_instance(request.user, pk)
+    compute_id = request.POST.get("compute_id", "")
+    if not compute_id.isdigit():
+        raise Http404
+    target_host = get_object_or_404(Compute, pk=compute_id)
+    raw = {"instance": pk, "target": target_host.pk, "live": request.POST.get("live_migrate"),
+           "unsafe": request.POST.get("unsafe_migrate"),
+           "autoconverge": request.POST.get("autoconverge"), "compress": request.POST.get("compress"),
+           "delete_source": request.POST.get("delete_source"),
+           "disk_pools": {key.removeprefix("pool-"): value for key, value in request.POST.items()
+                          if key.startswith("pool-")}}
+    try:
+        op = jobs.submit("instance.migrate", request.user, raw, request.POST.get("submission_key", ""))
+    except claims.Busy as busy:
+        return _busy(request, pk, busy)
+    except (jobs.SubmissionConflict, libvirtError) as err:
+        messages.error(request, error_text(request, err))
+    else:
+        jobs.remember_job(request, op)
+    return get_safe_redirect(request, default=reverse("instances:instance", args=[pk]))
+
+
+@require_POST
+@superuser_only
+def move_disk(request, pk):
+    get_instance(request.user, pk)
+    raw = {"instance": pk, "dev": request.POST.get("dev", ""), "pool": request.POST.get("pool", "")}
+    try:
+        op = jobs.submit("disk.move", request.user, raw, request.POST.get("submission_key", ""))
+    except claims.Busy as busy:
+        return _busy(request, pk, busy)
+    except (jobs.SubmissionConflict, libvirtError) as err:
+        messages.error(request, error_text(request, err))
+    else:
+        jobs.remember_job(request, op)
+    return _back(request, pk, "disks")
+
+
+@superuser_only
+def migrate_targets(request, pk):
+    """The Migrate tab's destinations that cannot be chosen, {id: why}: one
+    that cannot be reached, or the VM's own host under another record.
+    Loaded when the tab opens, so the page does not wait for the hosts."""
+    from instances.jobs import migration_target
+
+    instance = get_instance(request.user, pk)
+    refused = {}
+    for target in Compute.objects.exclude(pk=instance.compute_id):
+        try:
+            migration_target(instance, target.pk)
+        except libvirtError as err:
+            refused[target.pk] = error_text(request, err)
+    return JsonResponse(refused)
+
+
+@superuser_only
+def migrate_plan(request, pk):
+    """The disks of the Migrate tab for the chosen destination, loaded when
+    one is chosen: each with the pools of the destination it can be copied
+    into, or the storage both hosts share."""
+    instance = get_instance(request.user, pk)
+    compute_id = request.GET.get("compute_id", "")
+    if not compute_id.isdigit():
+        raise Http404
+    target = get_object_or_404(Compute, pk=compute_id)
+    try:
+        dest = wvmInstances(target.hostname, target.login, target.password, target.type)
+        pools = [{"name": name, "free": pool.info()[3]} for name, (pool, directory) in sorted(dest.file_pools().items())]
+        domain = instance.proxy.instance
+        disks, pending = dest.migration_plan(instance.proxy, domain.XMLDesc(0), domain.XMLDesc(VIR_DOMAIN_XML_INACTIVE))
+        context = {"disks": disks, "pending": pending, "pools": pools, "shut_off": instance.proxy.get_status() == 5}
+    except libvirtError as err:
+        context = {"error": error_text(request, err)}
+    return render(request, "instances/migrate_plan.html", context)

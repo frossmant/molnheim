@@ -196,4 +196,3 @@ class ExceptionMiddleware:
                 # removed on the host, as a VM undefined in virsh: not a fault of the panel
                 return render(request, "404.html", {"request_path": request.path}, status=404)
             return render(request, "500.html", {"libvirt_error": True}, status=500)
-            # TODO: check connecting to host via VPN

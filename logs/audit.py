@@ -8,6 +8,7 @@ from django.db import transaction
 
 from accounts.lockout import client_ip
 from logs.models import Logs
+from molnheim.log_context import redact
 
 logger = logging.getLogger("logs.audit")
 
@@ -17,6 +18,10 @@ def write(user, host, instance, message, success=None, ip=None, uuid=""):
     Save one Logs row. A failure is written to the log file instead and never
     raised, so an audit write cannot break the action it records.
     """
+    # Redact each field before adding punctuation. An action ending in
+    # "password" must not consume the failure reason as a credential.
+    parts = message if isinstance(message, tuple) else (message,)
+    message = ": ".join(redact(str(part)) for part in parts)
     user, host, instance, uuid = user[:150], host[:255], instance[:255], uuid[:36]
     try:
         with transaction.atomic():
@@ -82,10 +87,10 @@ def audit(request, compute, subject, action, instance="", uuid=""):
     try:
         yield entry
     except Exception as exc:
-        write(user, host, instance, f"{subject}: {entry.action}: {reason(exc, request.user)}", False, ip, entry.uuid)
+        write(user, host, instance, (subject, entry.action, reason(exc, request.user)), False, ip, entry.uuid)
         raise
     if not entry.skip:
-        write(user, host, instance, f"{subject}: {entry.action}", True, ip, entry.uuid)
+        write(user, host, instance, (subject, entry.action), True, ip, entry.uuid)
 
 
 def failed(request, compute, subject, action, why, instance="", uuid=""):
@@ -94,7 +99,7 @@ def failed(request, compute, subject, action, why, instance="", uuid=""):
 
     if isinstance(why, OperationError):
         why = why.args[0]  # English: str() is the reader's language
-    write(request.user.get_username(), host_of(compute), instance, f"{subject}: {action}: {why}", False,
+    write(request.user.get_username(), host_of(compute), instance, (subject, action, why), False,
           request_ip(request), uuid)
 
 

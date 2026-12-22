@@ -1,5 +1,5 @@
 // Repeats request() while the page is visible and passes each answer to
-// onData. request() returns a jQuery promise (e.g. $.getJSON(url)); onData is
+// onData. request() returns a native or jQuery promise; onData is
 // called after the poller's own bookkeeping, so an error in it does not stop
 // the polling. One request at a time: the next one starts
 // interval ms after the previous one has finished, so a slow host does not
@@ -18,14 +18,13 @@ function pollWhileVisible(interval, request, onData, firstDelay) {
             return;  // a page whose session ended asks nothing more (session_end.js)
         }
         running = true;
-        request()
-            .always(function () {
-                running = false;
-                if (!stopped && !document.hidden) {
-                    timer = setTimeout(run, interval);
-                }
-            })
-            .done(onData);
+        function finished() {
+            running = false;
+            if (!stopped && !document.hidden) timer = setTimeout(run, interval);
+        }
+        const result = request();
+        if (result.always) result.always(finished).done(onData);
+        else result.then(data => { finished(); onData(data); }, finished);
     }
 
     function resume() {

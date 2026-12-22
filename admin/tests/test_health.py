@@ -42,3 +42,19 @@ class HealthTests(TestCase):
         self.assertEqual(report.json()["jobs"]["failed"], 1)
         self.assertNotContains(report, "private-")
         self.assertIn("no-store", report["Cache-Control"])
+
+
+class InstallationTests(SimpleTestCase):
+    def test_only_public_material_is_displayed(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from admin.installation import installation
+
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / ".ssh").mkdir()
+            (root / ".ssh/id_ed25519").write_text("private")
+            (root / ".ssh/id_ed25519.pub").write_text("ssh-ed25519 example comment")
+            (root / "data/ca").mkdir(parents=True)
+            (root / "data/ca/internal.crt").touch()
+            self.assertEqual(installation(root, root), {"ssh": "ssh-ed25519 example", "ca": ["internal.crt"]})

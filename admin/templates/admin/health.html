@@ -53,4 +53,19 @@
     {% endfor %}
   </div>
 </section>
+<section class="mt-4">
+  <h2 class="h5">{% trans "System" %}</h2>
+  <dl class="row text-break">
+    <dt class="col-md-3">TLS · {% trans "Expires" %}</dt>
+    <dd class="col-md-9">{{ installation.expires|date:"Y-m-d H:i T"|default:"—" }}</dd>
+    <dt class="col-md-3">TLS · SHA-256</dt>
+    <dd class="col-md-9"><code>{{ installation.fingerprint|default:"—" }}</code></dd>
+    <dt class="col-md-3">CA</dt>
+    <dd class="col-md-9">{{ installation.ca|join:", "|default:"—" }}</dd>
+    <dt class="col-md-3">{% trans "SSH key" %}</dt>
+    <dd class="col-md-9"><code>{{ installation.ssh|default:"—" }}</code></dd>
+    <dt class="col-md-3">{% trans "Backups" %}</dt>
+    <dd class="col-md-9">{{ installation.backup|date:"Y-m-d H:i T"|default:"—" }}</dd>
+  </dl>
+</section>
 {% endblock %}

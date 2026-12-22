@@ -34,6 +34,7 @@ from vmbackups.models import Backup, BackupPolicy
 
 from . import forms
 from .decorators import superuser_only
+from .installation import installation
 
 
 def form_seen(*snapshots):
@@ -610,7 +611,7 @@ def system_health(request):
         response["Content-Disposition"] = 'attachment; filename="molnheim-health.json"'
     else:
         response = render(request, "admin/health.html", {
-            **report, "recent": jobs.order_by("-created_at")[:6],
+            **report, "installation": installation(settings.BASE_DIR), "recent": jobs.order_by("-created_at")[:6],
             "events": Logs.objects.order_by("-date")[:6],
         })
     response["Cache-Control"] = "private, no-store"

@@ -84,6 +84,14 @@ COPY conf/docker/start conf/docker/healthcheck /usr/local/bin/
 
 RUN chmod 644 /etc/cron.d/molnheim-backup && chmod 755 /usr/local/bin/start /usr/local/bin/healthcheck
 
+ARG MOLNHEIM_REVISION=unknown
+ARG MOLNHEIM_CREATED=unknown
+LABEL org.opencontainers.image.version="0.1" \
+      org.opencontainers.image.revision="${MOLNHEIM_REVISION}" \
+      org.opencontainers.image.source="https://github.com/frossmant/molnheim" \
+      org.opencontainers.image.created="${MOLNHEIM_CREATED}"
+RUN test "$(cat VERSION)" = 0.1 && printf '%s\n' "$MOLNHEIM_REVISION" > REVISION
+
 EXPOSE 80
 # the database, secret key and logs; SSH keys and TLS certificates for the
 # computes; the daily backups

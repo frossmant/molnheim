@@ -58,6 +58,7 @@
       {% endif %}
       <div id="messages">{% bootstrap_messages %}</div>
       {% block content %}{% endblock %}
+      {% if molnheim_version %}<footer class="text-center small text-body-secondary mt-4">Molnheim {{ molnheim_version }}</footer>{% endif %}
     </div>
 
     {% block panel_scripts %}

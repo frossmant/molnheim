@@ -1,3 +1,4 @@
+# Modified for Molnheim.
 from collections import Counter
 from urllib.parse import urlencode
 
@@ -16,6 +17,7 @@ from vrtManager.util import OperationError
 
 from computes.models import Compute
 from instances.models import Instance
+from molnheim.build_info import REVISION, VERSION
 from vmbackups.models import BackupTarget
 
 from . import jobs as jobs_module
@@ -137,7 +139,7 @@ def healthz(request):
     try:
         seen = last_seen()
     except DatabaseError:
-        return JsonResponse({"database": False, "worker": False}, status=503)
+        return JsonResponse({"version": VERSION, "commit": REVISION, "database": False, "worker": False}, status=503)
     running = not worker_gone(seen)
-    return JsonResponse({"database": True, "worker": running, "worker_seen": seen and seen.isoformat()},
+    return JsonResponse({"version": VERSION, "commit": REVISION, "database": True, "worker": running, "worker_seen": seen and seen.isoformat()},
                         status=200 if running else 503)

@@ -1,4 +1,4 @@
-{% extends "base.html" %}
+{# Modified for Molnheim. #}{% extends "base.html" %}
 {% load i18n common_tags %}
 {% block title %}{% trans "System health" %} · Molnheim{% endblock %}
 {% block page_heading %}{% trans "System health" %}{% endblock %}
@@ -7,7 +7,7 @@
 <a class="btn btn-primary" href="?download=json"><i class="bi bi-download"></i> {% trans "Download diagnostics" %}</a>
 {% endblock %}
 {% block content %}
-<p class="text-body-secondary small">Molnheim {{ version }} · Django {{ django }} · {{ database }} · {{ checked_at|date:"Y-m-d H:i:s T" }}</p>
+<p class="text-body-secondary small">Molnheim {{ version }} · {{ commit|truncatechars:14 }} · Django {{ django }} · {{ database }} · {{ checked_at|date:"Y-m-d H:i:s T" }}</p>
 <div class="fleet-grid mb-4">
   <div class="fleet-tile">
     <span><i class="bi bi-activity"></i> {% trans "Job worker" %}</span>

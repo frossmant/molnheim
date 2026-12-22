@@ -191,6 +191,8 @@ class AlertTests(TestCase):
 class HealthzTests(TestCase):
     def test_without_a_login_it_tells_whether_the_worker_runs(self):
         response = self.client.get(reverse("healthz"))
+        from molnheim.build_info import VERSION, REVISION
+        self.assertEqual((response.json()["version"], response.json()["commit"]), (VERSION, REVISION))
         self.assertEqual((response.status_code, response.json()["worker"]), (503, False))
         WorkerLease.objects.create(holder="w", host="h", heartbeat_at=timezone.now())
         response = self.client.get(reverse("healthz"))

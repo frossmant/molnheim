@@ -579,6 +579,7 @@ def tag_delete(request, pk):
 def system_health(request):
     """Diagnostics deliberately exclude settings, names, addresses and job payloads."""
     import django
+    from molnheim.build_info import VERSION, REVISION
     from shutil import disk_usage
     from django.db import connection
     from django.http import JsonResponse
@@ -600,7 +601,7 @@ def system_health(request):
         except OSError:
             storage[folder] = None
     report = {
-        "storage": storage, "version": "0.1",
+        "storage": storage, "version": VERSION, "commit": REVISION,
         "checked_at": now, "django": django.get_version(), "database": connection.vendor,
         "worker_online": not worker_gone(seen), "worker_seen": seen, "jobs": counts,
     }

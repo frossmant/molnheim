@@ -14,18 +14,12 @@ Keep the old image until you have checked the new installation. Never use `docke
 Record the current mounts while the container is running.
 
 ```bash
-docker inspect --format '{{range .Mounts}}{{println .Destination .Name}}{{end}}' "$(docker compose ps -q molnheim)"
+docker inspect --format '{{range .Mounts}}{{println .Destination .Name .Source}}{{end}}' "$(docker compose ps -q molnheim)"
 ```
 
-If your named volumes differ from the new Compose defaults, save [the volume override](../docker-compose.legacy.yml) alongside the updated Compose file. Add the following to `.env`, replacing each example with the exact recorded name. For standalone installations use `compose.yaml` in place of `docker-compose.yml`. Keep custom bind mounts in your own override.
+Check the [four mount destinations](install.md#storage). If you already use this layout, retain the same directories or volume names in `.env`.
 
-```dotenv
-COMPOSE_FILE=docker-compose.yml:docker-compose.legacy.yml
-MOLNHEIM_DATA_VOLUME=existing-data
-MOLNHEIM_BACKUPS_VOLUME=existing-backups
-MOLNHEIM_SSH_VOLUME=existing-ssh
-MOLNHEIM_PKI_VOLUME=existing-pki
-```
+If your earlier Molnheim installation keeps keys in `data/`, take a panel backup and use the [fresh project procedure](#moving-to-a-new-machine) below. Save any missing `tls/`, `ca/`, `setup_token` or `admin_password` from the old data mount into the backup directory first. Preserve the old backup history separately. Remove old storage overrides from the new project. Keep the old mounts intact until you verify the new panel.
 
 Review [environment settings](configuration.md) before starting. Use the `MOLNHEIM_` prefix and set `MOLNHEIM_DB_NAME` and `MOLNHEIM_DB_USER` explicitly if your PostgreSQL values differ from the new defaults. Check the resolved mounts with `docker compose config` before running `up`.
 
@@ -55,7 +49,7 @@ Stop the affected panel. For rollback, select the image that made the backup. Fo
 
 ## Moving to a new machine
 
-Use a fresh standalone project with empty volumes and a different project name. Restore your private settings, omitting any legacy volume override. Keep the original panel stopped so two workers cannot run the same jobs. Set `b` to your trusted backup directory. These commands create the container without starting the panel, then restore SQLite and the saved files.
+Use a fresh standalone project with empty volumes and a different project name. Restore your private settings, using fresh storage paths and volume names. Keep the original panel stopped so two workers cannot run the same jobs. Set `b` to your trusted backup directory. These commands create the container without starting the panel, then restore SQLite and the saved files.
 
 ```bash
 (
@@ -64,13 +58,17 @@ Use a fresh standalone project with empty volumes and a different project name. 
   test -s "$b/secret_key"
   test -s "$b/db.sqlite3"
   docker compose create --no-build
-  for file in db.sqlite3 secret_key node_id setup.json local_settings.py; do
+  docker compose cp "$b/db.sqlite3" molnheim:/srv/molnheim/data/
+  for file in secret_key node_id setup.json setup_token admin_password local_settings.py; do
     if test -f "$b/$file"; then
-      docker compose cp "$b/$file" molnheim:/srv/molnheim/data/
+      docker compose cp "$b/$file" molnheim:/srv/molnheim/config/
     fi
   done
-  if test -d "$b/ssh"; then docker compose cp "$b/ssh/." molnheim:/var/www/.ssh/; fi
-  if test -d "$b/pki"; then docker compose cp "$b/pki/." molnheim:/var/www/.pki/; fi
+  for dir in ssh pki ca tls; do
+    if test -d "$b/$dir"; then
+      docker compose cp "$b/$dir" molnheim:/srv/molnheim/config/
+    fi
+  done
   docker compose up -d --wait
 )
 ```
@@ -79,4 +77,4 @@ Verify login with the restored credentials before retiring the previous project.
 
 ### Restoring a PostgreSQL database
 
-Restore `db.pgdump` to a new empty database with `pg_restore --exit-on-error --no-owner --dbname=DATABASE "$b/db.pgdump"`. Configure the new database connection in `.env`. Follow the file restore steps above, omitting the SQLite check and removing `db.sqlite3` from the loop.
+Restore `db.pgdump` to a new empty database with `pg_restore --exit-on-error --no-owner --dbname=DATABASE "$b/db.pgdump"`. Configure the new database connection in `.env`. Follow the file restore steps above, omitting the SQLite check and the database copy command.

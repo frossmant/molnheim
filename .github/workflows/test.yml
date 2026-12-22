@@ -149,8 +149,8 @@ jobs:
       # Files that exist in a used checkout and must never enter the image
       - name: Plant Secret Sentinels
         run: |
-          mkdir -p data
-          for f in data/secret_key data/admin_password data/local_settings.py data/local_settings.py~ settings.py; do
+          mkdir -p data config storage
+          for f in storage/sentinel data/sentinel config/secret_key config/admin_password config/local_settings.py config/local_settings.py~ settings.py; do
             echo sentinel > "$f"
           done
 
@@ -172,7 +172,7 @@ jobs:
         run: |
           docker run --rm --entrypoint sh molnheim:ci -c '
             cd /srv/molnheim
-            for f in data/secret_key data/admin_password data/local_settings.py data/local_settings.py~ settings.py; do
+            for f in storage/sentinel data/sentinel config/secret_key config/admin_password config/local_settings.py config/local_settings.py~ settings.py; do
               if [ -e "$f" ]; then echo "$f is in the image"; exit 1; fi
             done'
 
@@ -239,7 +239,7 @@ jobs:
       - name: Check out the previous container layout
         uses: actions/checkout@v4
         with:
-          ref: f2e0783e5f24397b63482d8093d01f63a9eb0941
+          ref: a3da96d5e93e031584323d897602b85089de0d3e
           path: previous
           persist-credentials: false
 

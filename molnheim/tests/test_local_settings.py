@@ -1,5 +1,5 @@
 # Modified for Molnheim.
-"""data/local_settings.py: an installation's own settings, run at the end of settings.py."""
+"""config/local_settings.py: an installation's own settings, run at the end of settings.py."""
 
 import runpy
 import shutil
@@ -15,14 +15,14 @@ class LocalSettingsTests(SimpleTestCase):
         self.base = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.base)
         (self.base / "molnheim").mkdir()
-        (self.base / "data").mkdir()
+        (self.base / "config").mkdir()
         shutil.copy(settings.BASE_DIR / "molnheim" / "settings.py", self.base / "molnheim" / "settings.py")
 
     def load(self):
         return runpy.run_path(str(self.base / "molnheim" / "settings.py"))
 
     def test_it_sets_and_changes_the_defaults(self):
-        (self.base / "data" / "local_settings.py").write_text(
+        (self.base / "config" / "local_settings.py").write_text(
             'TIME_ZONE = "Europe/Istanbul"\nALLOWED_HOSTS += ["panel.example.com"]\n')
         values = self.load()
         self.assertEqual(values["TIME_ZONE"], "Europe/Istanbul")
@@ -30,14 +30,14 @@ class LocalSettingsTests(SimpleTestCase):
         self.assertIn("localhost", values["ALLOWED_HOSTS"])  # the defaults it added to stay
 
     def test_a_file_saved_with_a_byte_order_mark_is_read(self):
-        (self.base / "data" / "local_settings.py").write_bytes(b'\xef\xbb\xbfTIME_ZONE = "Europe/Istanbul"\n')
+        (self.base / "config" / "local_settings.py").write_bytes(b'\xef\xbb\xbfTIME_ZONE = "Europe/Istanbul"\n')
         self.assertEqual(self.load()["TIME_ZONE"], "Europe/Istanbul")
 
     def test_without_it_the_defaults_hold(self):
         self.assertEqual(self.load()["WS_PORT"], 6080)
 
     def test_an_error_in_it_names_the_file(self):
-        (self.base / "data" / "local_settings.py").write_text("ALLOWED_HOSTS = [\n")
+        (self.base / "config" / "local_settings.py").write_text("ALLOWED_HOSTS = [\n")
         with self.assertRaises(SyntaxError) as error:
             self.load()
-        self.assertEqual(error.exception.filename, str(self.base / "data" / "local_settings.py"))
+        self.assertEqual(error.exception.filename, str(self.base / "config" / "local_settings.py"))

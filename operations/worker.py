@@ -53,14 +53,14 @@ ACTIVE = (Operation.RUNNING, Operation.CANCELLING)
 
 
 def data_dir():
-    """The installation's persistent data directory (the Docker volume)."""
-    data = settings.BASE_DIR / "data"
+    """The installation's persistent configuration directory (the Docker volume)."""
+    data = settings.BASE_DIR / "config"
     os.makedirs(data, exist_ok=True)
     return data
 
 
 def host_identity(data):
-    """The worker's host: a random id created once in the data directory,
+    """The worker's host: a random id created once in the configuration directory,
     which also holds the worker's flock. A recreated container on the same
     volume is the same host (the flock proves its old worker is gone);
     another installation sharing the database is another host, even with
@@ -90,7 +90,7 @@ class Worker:
         self.heartbeat_every = heartbeat_every
         self.progress_every = progress_every
         self.grace = grace
-        self.lock_path = data / "worker.lock"
+        self.lock_path = data / "node_id"
         self.exit_on_lost_lease = exit_on_lost_lease
         self.stopping = threading.Event()
         self.lost_lease = False
@@ -124,7 +124,7 @@ class Worker:
         with os._exit, so job threads past the grace period end with it; a
         manager loop failing other than on the database ends the process the
         same way (status 1)."""
-        lock = open(self.lock_path, "a")
+        lock = open(self.lock_path, "r")
         try:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:

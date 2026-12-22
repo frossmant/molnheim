@@ -9,7 +9,10 @@ services:
     ports:
       - "${MOLNHEIM_HTTPS_PORT:-8443}:443"
     volumes:
+      - "${MOLNHEIM_CONFIG_DIR:-./config}:/srv/molnheim/config:Z"
       - "${MOLNHEIM_DATA_DIR:-./data}:/srv/molnheim/data:Z"
+      - "${MOLNHEIM_LOGS_DIR:-./logs}:/srv/molnheim/runtime-logs:Z"
+      - "${MOLNHEIM_BACKUP_DIR:-./backups}/panel:/srv/molnheim/backups:Z"
     stop_grace_period: 95s
     logging:
       driver: json-file

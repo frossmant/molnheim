@@ -5,54 +5,62 @@
 set -eu
 cd /srv/molnheim
 
-# An explicit mount, even an empty one, belongs to the existing Compose layout.
-mkdir -p data /var/www
-for dir in ssh pki backups; do
-    case "$dir" in
-        backups) target=/srv/molnheim/backups ;;
-        *) target=/var/www/.$dir ;;
-    esac
-    if [ -L "$target" ]; then
-        [ "$(readlink "$target")" = "/srv/molnheim/data/$dir" ] || exit 1
-    elif ! grep -Fq " $target " /proc/self/mountinfo && { [ ! -d "$target" ] || [ -z "$(ls -A "$target")" ]; }; then
-        if [ -d "$target" ]; then rmdir "$target"; fi
-        [ ! -L "data/$dir" ] || exit 1
-        mkdir -p "data/$dir"
-        ln -s "/srv/molnheim/data/$dir" "$target"
-    fi
+# Only dedicated storage directories may be mounted here.
+mkdir -p config data runtime-logs backups /var/www /run/molnheim
+for mount in config data runtime-logs backups; do
+    for other in config data runtime-logs backups; do
+        if [ "$mount" != "$other" ] && [ "$mount" -ef "$other" ]; then
+            echo "Use separate mounts for $mount and $other" >&2
+            exit 1
+        fi
+    done
 done
-for dir in data/tls data/ca data/ssh data/pki data/backups; do
+for dir in config data runtime-logs backups config/ssh config/pki config/tls config/ca; do
     [ ! -L "$dir" ] || exit 1
+    mkdir -p "$dir"
 done
-mkdir -p data/tls data/ca
-for path in data/secret_key data/db.sqlite3 data/local_settings.py; do
+for path in config/* data/db.sqlite3; do
     [ ! -L "$path" ] || exit 1
 done
-if [ -z "${MOLNHEIM_SECRET_KEY:-${SECRET_KEY:-}}" ] && [ ! -s data/secret_key ]; then
-    (umask 077 && venv/bin/python3 -c 'import secrets; print(secrets.token_urlsafe(50))' > data/secret_key)
+if [ -e data/secret_key ] || [ -e data/node_id ] || [ -e data/setup.json ]; then
+    echo "Old storage layout detected. See doc/upgrading.md before starting." >&2
+    exit 1
+fi
+if [ -z "${MOLNHEIM_SECRET_KEY:-${SECRET_KEY:-}}" ] && [ ! -s config/secret_key ] && [ -s data/db.sqlite3 ]; then
+    echo "Existing database requires its original config directory or secret key." >&2
+    exit 1
+fi
+for dir in ssh pki; do
+    if [ -d "/var/www/.$dir" ] && [ ! -L "/var/www/.$dir" ]; then
+        rmdir "/var/www/.$dir" || exit 1
+    fi
+    ln -sfn "/srv/molnheim/config/$dir" "/var/www/.$dir"
+done
+if [ -z "${MOLNHEIM_SECRET_KEY:-${SECRET_KEY:-}}" ] && [ ! -s config/secret_key ]; then
+    (umask 077 && venv/bin/python3 -c 'import secrets; print(secrets.token_urlsafe(50))' > config/secret_key)
 fi
 touch data/db.sqlite3
 ln -sfn /srv/molnheim/data/db.sqlite3 db.sqlite3
-chown -Rh www-data:www-data data /var/www/.ssh /var/www/.pki
+chown -Rh www-data:www-data data config runtime-logs /run/molnheim
 chown www-data:www-data backups
-chmod 700 data data/tls backups /var/www/.ssh /var/www/.pki
+chmod 700 data config config/ssh config/pki config/tls config/ca backups runtime-logs /run/molnheim
 chmod 600 data/db.sqlite3
-[ ! -f data/local_settings.py ] || chmod 600 data/local_settings.py
+[ ! -f config/local_settings.py ] || chmod 600 config/local_settings.py
 
 runuser -u www-data -- venv/bin/python3 conf/docker/provision.py
 : > /etc/nginx/molnheim-tls.inc
-if [ -s data/tls/molnheim.crt ]; then
+if [ -s config/tls/molnheim.crt ]; then
     cat > /etc/nginx/molnheim-tls.inc <<'TLS'
 listen 443 ssl;
-ssl_certificate /srv/molnheim/data/tls/molnheim.crt;
-ssl_certificate_key /srv/molnheim/data/tls/molnheim.key;
+ssl_certificate /srv/molnheim/config/tls/molnheim.crt;
+ssl_certificate_key /srv/molnheim/config/tls/molnheim.key;
 TLS
 fi
 nginx -t
 store=/usr/local/share/ca-certificates/molnheim
 mkdir -p "$store"
 rm -f "$store"/*.crt
-for ca in data/ca/*.crt; do
+for ca in config/ca/*.crt; do
     [ -f "$ca" ] && [ ! -L "$ca" ] || continue
     install -m 644 "$ca" "$store/"
 done
@@ -61,8 +69,8 @@ update-ca-certificates --fresh >/dev/null
 # Cron uses the container clock. The wizard stores only validated JSON.
 if [ -n "${MOLNHEIM_TIMEZONE:-}" ]; then
     export TZ="$MOLNHEIM_TIMEZONE"
-elif [ -z "${TZ:-}" ] && [ -f data/setup.json ]; then
-    TZ=$(runuser -u www-data -- venv/bin/python3 -c 'import json; print(json.load(open("data/setup.json"))["timezone"])')
+elif [ -z "${TZ:-}" ] && [ -f config/setup.json ]; then
+    TZ=$(runuser -u www-data -- venv/bin/python3 -c 'import json; print(json.load(open("config/setup.json"))["timezone"])')
     export TZ
 fi
 case "${MOLNHEIM_BACKUPS_ENABLED:-true}" in

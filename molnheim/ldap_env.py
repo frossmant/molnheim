@@ -1,5 +1,5 @@
 """LDAP / Active Directory sign-in from the environment (MOLNHEIM_LDAP_*), for Docker and
-other setups configured by environment variables. data/local_settings.py (doc/ldap.md) runs
+other setups configured by environment variables. config/local_settings.py (doc/ldap.md) runs
 after it and still sets or changes any of these.
 
     MOLNHEIM_LDAP_ENABLED=1                  on (python-ldap and django-auth-ldap must be installed)

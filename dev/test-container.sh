@@ -19,13 +19,13 @@ cleanup() {
 trap cleanup EXIT
 compose up -d --wait --wait-timeout 180
 panel() { compose exec -T molnheim "$@"; }
-panel test -s data/setup_token
-panel test -s data/secret_key
+panel test -s config/setup_token
+panel test -s config/secret_key
 url="http://$(compose port molnheim 80)"
 curl -fsSL "$url/" | grep 'id="setup-form"' >/dev/null
 if [[ ${BROWSER_TEST:-} == 1 ]]; then
-    panel cat data/setup_token | python3 "$OLDPWD/dev/browser_setup.py" "$url"
-    panel test ! -e data/setup_token
+    panel cat config/setup_token | python3 "$OLDPWD/dev/browser_setup.py" "$url"
+    panel test ! -e config/setup_token
 fi
 panel sh -c 'echo upgrade-check > data/upgrade-check'
 compose up -d --force-recreate --wait --wait-timeout 180
@@ -37,7 +37,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 backup, = Path("backups").glob("*-backup-*/db.sqlite3")
-assert (backup.parent / "secret_key").read_text().strip() == Path("data/secret_key").read_text().strip()
+assert (backup.parent / "secret_key").read_text().strip() == Path("config/secret_key").read_text().strip()
 with TemporaryDirectory() as folder:
     restored = sqlite3.connect(folder + "/restored.db")
     sqlite3.connect(backup.resolve().as_uri() + "?mode=ro", uri=True).backup(restored)
@@ -52,22 +52,23 @@ PY
 # Restore into a new set of volumes after the wizard has created an active user.
 if [[ ${BROWSER_TEST:-} == 1 ]]; then
     compose cp "molnheim:$backup" recovery
-    before=$(panel sha256sum data/secret_key data/node_id)
+    before=$(panel sha256sum config/secret_key config/node_id)
     compose down -v
     compose create --no-build
-    for file in db.sqlite3 secret_key node_id setup.json local_settings.py; do
+    compose cp recovery/db.sqlite3 molnheim:/srv/molnheim/data/
+    for file in secret_key node_id setup.json local_settings.py; do
         if test -f "recovery/$file"; then
-            compose cp "recovery/$file" molnheim:/srv/molnheim/data/
+            compose cp "recovery/$file" molnheim:/srv/molnheim/config/
         fi
     done
-    for dir in ssh pki; do
+    for dir in ssh pki tls ca; do
         if test -d "recovery/$dir"; then
-            compose cp "recovery/$dir/." "molnheim:/var/www/.$dir/"
+            compose cp "recovery/$dir" "molnheim:/srv/molnheim/config/"
         fi
     done
     compose up -d --wait --wait-timeout 180
-    after=$(panel sha256sum data/secret_key data/node_id)
+    after=$(panel sha256sum config/secret_key config/node_id)
     test "$before" = "$after"
-    panel test ! -e data/setup_token
+    panel test ! -e config/setup_token
     panel venv/bin/python manage.py shell -c 'from django.contrib.auth.models import User; assert User.objects.filter(username="smokeadmin", is_active=True, is_superuser=True).exists()'
 fi

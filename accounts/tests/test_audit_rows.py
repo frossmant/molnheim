@@ -41,7 +41,7 @@ class OwnAccountRowTests(TestCase):
     def test_the_first_login_password_change(self):
         self.bob.user_permissions.clear()
         UserAttributes.objects.update_or_create(user=self.bob, defaults={"must_change_password": True})
-        # the last forced change deletes data/admin_password: not this checkout's
+        # the last forced change deletes config/admin_password: not this checkout's
         with tempfile.TemporaryDirectory() as base, override_settings(BASE_DIR=Path(base)):
             self.client.post(reverse("accounts:change_password"), {
                 "old_password": "Bob-pass-2026", "new_password1": "Bob-new-pass-1", "new_password2": "Bob-new-pass-1"})

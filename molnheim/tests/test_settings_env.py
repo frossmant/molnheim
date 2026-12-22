@@ -183,7 +183,7 @@ class LogFileEnvTestCase(SimpleTestCase):
         self.assertEqual(self.log_file({"MOLNHEIM_LOG_FILE": "data/panel.log"}), str(settings.BASE_DIR / "data" / "panel.log"))
 
     def test_the_default_and_an_absolute_log_file(self):
-        self.assertEqual(self.log_file({"MOLNHEIM_LOG_FILE": ""}), str(settings.BASE_DIR / "data" / "molnheim.log"))
+        self.assertEqual(self.log_file({"MOLNHEIM_LOG_FILE": ""}), str(settings.BASE_DIR / "runtime-logs" / "molnheim.log"))
         with tempfile.TemporaryDirectory() as tmp:
             self.assertEqual(self.log_file({"MOLNHEIM_LOG_FILE": f"{tmp}/w.log"}), f"{tmp}/w.log")
 

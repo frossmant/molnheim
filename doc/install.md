@@ -27,14 +27,14 @@ For a guided installation, run `./install.sh --docker` in the checkout. It check
 On a new installation, get the one-time token from the Docker host.
 
 ```bash
-docker compose exec molnheim cat data/setup_token
+docker compose exec molnheim cat config/setup_token
 ```
 
 Open the panel and choose an administrator name and password. Leave the optional KVM address blank to add a host later. The wizard registers SSH hosts without installing keys. Follow [SSH setup](compute-nodes.md) to finish connecting them.
 
-After setup, sign in with the new account. The token is removed. Run `docker compose restart molnheim` to load the hostname and time zone saved in `data/setup.json`. Values explicitly set in `.env` take precedence.
+After setup, sign in with the new account. The token is removed. Run `docker compose restart molnheim` to load the hostname and time zone saved in `config/setup.json`. Values explicitly set in `.env` take precedence.
 
-Existing databases keep their users. Older installations with a generated initial password can still read it with `docker compose exec molnheim cat data/admin_password` until the first password change. Setting `MOLNHEIM_ADMIN_PASSWORD` before the first startup skips the wizard. Remove that variable and recreate the container after provisioning.
+Existing databases keep their users. Older installations with a generated initial password can still read it with `docker compose exec molnheim cat config/admin_password` until the first password change. Setting `MOLNHEIM_ADMIN_PASSWORD` before the first startup skips the wizard. Remove that variable and recreate the container after provisioning.
 
 ### Lost password
 
@@ -59,16 +59,28 @@ Copy selected settings from [the advanced example](../.env.advanced.example) int
 
 ## Storage
 
-Compose keeps panel data, backups, SSH keys and certificates in four named volumes by default. Keep the same Compose project name when upgrading. Never run `docker compose down -v` if you want to keep those volumes.
+Standard Compose uses four named volumes. Set any of these variables in the project’s private `.env` before starting. A directory takes precedence over the corresponding Docker volume. Unset both to use the project default.
 
-For a new source installation using bind mounts, put this line in `.env` before the first start.
+| Contents | Host directory | Docker volume name | Container path |
+| --- | --- | --- | --- |
+| SSH, TLS, CA, PKI, secret key, node ID and setup | `MOLNHEIM_CONFIG_DIR` | `MOLNHEIM_CONFIG_VOLUME` | `/srv/molnheim/config` |
+| SQLite database and journals | `MOLNHEIM_DATA_DIR` | `MOLNHEIM_DATA_VOLUME` | `/srv/molnheim/data` |
+| Panel and worker logs | `MOLNHEIM_LOGS_DIR` | `MOLNHEIM_LOGS_VOLUME` | `/srv/molnheim/runtime-logs` |
+| Daily panel backups | `MOLNHEIM_BACKUP_DIR` | `MOLNHEIM_BACKUP_VOLUME` | `/srv/molnheim/backups` |
+
+For example, keep three folders beside the Compose file and use a named volume for SQLite.
 
 ```dotenv
-COMPOSE_FILE=docker-compose.yml:docker-compose.bind.yml
+MOLNHEIM_CONFIG_DIR=./storage/config
+MOLNHEIM_DATA_VOLUME=panel-db
+MOLNHEIM_LOGS_DIR=./storage/logs
+MOLNHEIM_BACKUP_DIR=./storage/backups
 ```
 
-Use dedicated empty directories named `data/`, `backups/`, `ssh/` and `certificates/` beside the Compose file. The container changes ownership and permissions on these paths. Never point them at your personal SSH directory. Switching storage modes does not copy files. [Back up](backups.md) and migrate existing data first.
+Set `MOLNHEIM_DATA_DIR=./storage/data` for a fourth folder. Use absolute paths or paths starting with `./`. Use separate, dedicated locations outside the image build context or under the excluded `storage/` folder. The container changes ownership and permissions. Never mount a personal SSH directory. Keep SQLite on a local filesystem.
+
+Check the resolved mounts with `docker compose config` privately. Changing these settings does not move files. Keep the same Compose project name when upgrading and avoid `docker compose down -v` on a live installation.
 
 ## Updates
 
-Follow the [upgrade and rollback guide](upgrading.md) before switching deployment methods. The standalone file and source checkout use different volume names. Both default to `127.0.0.1:8080`. Set `MOLNHEIM_BIND` explicitly if you need to keep an existing address and port.
+Follow the [upgrade and rollback guide](upgrading.md) before changing storage or deployment methods.

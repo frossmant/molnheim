@@ -22,7 +22,7 @@ class LoginRequiredMiddlewareCheckTestCase(SimpleTestCase):
         self.assertEqual(self.ids(old), ["accounts.E002"])
 
     def test_django_s_own_is_warned_of(self):
-        # it signs in too: an update with it in data/local_settings.py still starts the panel
+        # it signs in too: an update with it in config/local_settings.py still starts the panel
         self.assertEqual(self.ids([DJANGO if m == NEW else m for m in settings.MIDDLEWARE]), ["accounts.W002"])
 
     def test_missing_login_middleware_is_rejected(self):

@@ -39,7 +39,7 @@ class SetupTests(TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.base = Path(tmp.name)
-        self.token = self.base / "data/setup_token"
+        self.token = self.base / "config/setup_token"
         self.url = reverse("accounts:login")
         User.objects.all().delete()
         base = override_settings(BASE_DIR=self.base)

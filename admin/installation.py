@@ -8,7 +8,7 @@ from cryptography.hazmat.primitives import hashes
 
 
 def installation(base, home=None):
-    data = base / "data"
+    data = base / "config"
     result = {}
     try:
         path = data / "tls" / "molnheim.crt"

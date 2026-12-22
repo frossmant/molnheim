@@ -7,7 +7,7 @@ The container includes the LDAP libraries. Start with [environment settings](#fr
 
 ## Configure
 
-Put one of the two examples below into [`data/local_settings.py`](configuration.md#local-settings), which has `ldap`, `LDAPSearch` and `NestedActiveDirectoryGroupType` at hand, and change the names to yours. In each:
+Put one of the two examples below into [`config/local_settings.py`](configuration.md#local-settings), which has `ldap`, `LDAPSearch` and `NestedActiveDirectoryGroupType` at hand, and change the names to yours. In each:
 
 - `AUTH_LDAP_REQUIRE_GROUP` is the group a user needs to sign in (`False`: no group needed);
 - `AUTH_LDAP_USER_FLAGS_BY_GROUP` makes members of these groups staff or superusers;
@@ -77,7 +77,7 @@ Restart the panel as [Local settings](configuration.md#local-settings) says.
 
 ## From the environment
 
-Active Directory can also be set up with environment variables (in `.env`), without `data/local_settings.py`, which still runs after them and can change any of the settings:
+Active Directory can also be set up with environment variables (in `.env`), without `config/local_settings.py`, which still runs after them and can change any of the settings:
 
 | Variable | Effect |
 | --- | --- |

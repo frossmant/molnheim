@@ -38,11 +38,11 @@ docker compose config --quiet
 docker compose up -d --wait --wait-timeout 180
 echo "Molnheim is healthy. HTTP endpoint:"
 docker compose port molnheim 80
-if docker compose exec -T molnheim test -s data/setup_token; then
+if docker compose exec -T molnheim test -s config/setup_token; then
     if [[ -t 1 ]]; then
         echo "One-time setup token:"
-        docker compose exec -T molnheim cat data/setup_token
+        docker compose exec -T molnheim cat config/setup_token
     else
-        echo "Retrieve the setup token with: docker compose exec molnheim cat data/setup_token"
+        echo "Retrieve the setup token with: docker compose exec molnheim cat config/setup_token"
     fi
 fi

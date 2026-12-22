@@ -16,7 +16,7 @@ class FirstLoginPasswordChangeTestCase(TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
-        self.password_file = Path(self.tmp.name) / "data" / "admin_password"
+        self.password_file = Path(self.tmp.name) / "config" / "admin_password"
         self.password_file.parent.mkdir()
         self.password_file.write_text(GENERATED + "\n")
         settings_override = override_settings(BASE_DIR=Path(self.tmp.name))

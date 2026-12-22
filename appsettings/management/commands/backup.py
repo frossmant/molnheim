@@ -70,12 +70,17 @@ class Command(BaseCommand):
             self.dump_postgresql(database, to / "db.pgdump")
         else:
             self.stderr.write("The database is not sqlite and is not in the backup: back it up with its own tools.")
-        # the key in use: SECRET_KEY from the environment has no data/secret_key
+        # the key in use: SECRET_KEY from the environment has no config/secret_key
         (to / "secret_key").write_text(settings.SECRET_KEY + "\n")
-        data = settings.BASE_DIR / "data"
-        for source in (data / "node_id", data / "local_settings.py", data / "setup.json"):
+        data = settings.BASE_DIR / "config"
+        for source in (data / "node_id", data / "local_settings.py", data / "setup.json",
+                       data / "setup_token", data / "admin_password"):
             if source.is_file():
                 shutil.copyfile(source, to / source.name)
+        for name in ("tls", "ca"):
+            folder = data / name
+            if folder.is_dir():
+                shutil.copytree(folder, to / name, symlinks=True)
         ssh = Path.home() / ".ssh"
         if ssh.is_dir():
             (to / "ssh").mkdir()

@@ -78,7 +78,7 @@ def finish_setup(form, pending, path):
 @method_decorator([login_not_required, sensitive_post_parameters(), never_cache, csrf_protect], name="dispatch")
 class SetupLoginView(LoginView):
     def dispatch(self, request, *args, **kwargs):
-        path = settings.BASE_DIR / "data" / "setup_token"
+        path = settings.BASE_DIR / "config" / "setup_token"
         if not path.is_file():
             return super().dispatch(request, *args, **kwargs)
         pending = User.objects.filter(is_active=False, is_superuser=True, userattributes__must_change_password=True).first()

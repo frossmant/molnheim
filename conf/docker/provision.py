@@ -110,5 +110,5 @@ def ssh(folder):
 
 if __name__ == "__main__":
     os.umask(0o077)
-    tls(Path("data/tls"), os.environ)
+    tls(Path("config/tls"), os.environ)
     ssh(Path("/var/www/.ssh"))

@@ -55,6 +55,6 @@ class InstallationTests(SimpleTestCase):
             (root / ".ssh").mkdir()
             (root / ".ssh/id_ed25519").write_text("private")
             (root / ".ssh/id_ed25519.pub").write_text("ssh-ed25519 example comment")
-            (root / "data/ca").mkdir(parents=True)
-            (root / "data/ca/internal.crt").touch()
+            (root / "config/ca").mkdir(parents=True)
+            (root / "config/ca/internal.crt").touch()
             self.assertEqual(installation(root, root), {"ssh": "ssh-ed25519 example", "ca": ["internal.crt"]})

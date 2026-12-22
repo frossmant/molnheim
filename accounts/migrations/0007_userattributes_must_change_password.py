@@ -7,7 +7,7 @@ from django.db import migrations, models
 
 def flag_legacy_generated_password(apps, schema_editor):
     """Preserve first-login enforcement for installations with a password file."""
-    path = Path(settings.BASE_DIR) / "data" / "admin_password"
+    path = Path(settings.BASE_DIR) / "config" / "admin_password"
     try:
         generated = path.read_text().strip()
     except FileNotFoundError:

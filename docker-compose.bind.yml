@@ -2,7 +2,7 @@
 services:
   molnheim:
     volumes:
-      - ./data:/srv/molnheim/data
-      - ./backups:/srv/molnheim/backups
-      - ./ssh:/var/www/.ssh
-      - ./certificates:/var/www/.pki
+      - "${MOLNHEIM_CONFIG_DIR:-./storage/config}:/srv/molnheim/config"
+      - "${MOLNHEIM_DATA_DIR:-./storage/data}:/srv/molnheim/data"
+      - "${MOLNHEIM_LOGS_DIR:-./storage/logs}:/srv/molnheim/runtime-logs"
+      - "${MOLNHEIM_BACKUP_DIR:-./storage/backups}:/srv/molnheim/backups"

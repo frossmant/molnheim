@@ -14,8 +14,8 @@
 | `MOLNHEIM_DB_HOST` | use PostgreSQL instead of sqlite (new installs); `MOLNHEIM_DB_PORT`/`_NAME`/`_USER`/`_PASSWORD` default to 5432/molnheim/molnheim/empty |
 | `MOLNHEIM_EMAIL_HOST`, `MOLNHEIM_EMAIL_PORT`, `MOLNHEIM_EMAIL_HOST_USER`, `MOLNHEIM_EMAIL_HOST_PASSWORD`, `MOLNHEIM_EMAIL_USE_TLS`, `MOLNHEIM_DEFAULT_FROM_EMAIL` | SMTP for e-mail OTP; `MOLNHEIM_EMAIL_USE_TLS` is 1 (STARTTLS, the default) or 0; the sender `MOLNHEIM_DEFAULT_FROM_EMAIL` defaults to `MOLNHEIM_EMAIL_HOST_USER` |
 | `MOLNHEIM_TIMEZONE` | time zone of the panel's dates and times and, in Docker, of the container (its daily backup), e.g. `Europe/Istanbul`; default UTC |
-| `MOLNHEIM_LOG_FILE` | log file (default `data/molnheim.log`; a relative path is from the panel's directory; rotated at 10 MB × 5) |
-| `MOLNHEIM_SECRET_KEY` | Django secret key (default: the `data/secret_key` file) |
+| `MOLNHEIM_LOG_FILE` | log file (default `runtime-logs/molnheim.log`; a relative path is from the panel's directory; rotated at 10 MB × 5) |
+| `MOLNHEIM_SECRET_KEY` | Django secret key (default: the `config/secret_key` file) |
 | `MOLNHEIM_ADMIN_USERNAME`, `MOLNHEIM_ADMIN_PASSWORD` | the first superuser, read by the first `migrate` only, see [First login](install.md#first-login) |
 | `MOLNHEIM_COMPUTES`, `MOLNHEIM_COMPUTES_LOGIN` | SSH computes added by each `migrate` when the panel does not have them yet (by name or address), e.g. `kvm01=192.0.2.11,kvm02=192.0.2.12`; the login defaults to `root`. Existing computes are not changed |
 | `MOLNHEIM_LDAP_ENABLED=true`, `MOLNHEIM_LDAP_*` | LDAP / Active Directory sign-in, see [LDAP from the environment](ldap.md#from-the-environment) |
@@ -37,7 +37,7 @@ The container runs four Gunicorn workers by default. To change the count, set `G
 
 ## Local settings
 
-Options that are not environment variables (LDAP, `OTP_ENABLED`, `LOGIN_TRUSTED_PROXIES` or any other setting of `molnheim/settings.py`) go into `data/local_settings.py`. `settings.py` runs it after its own defaults, with their names at hand, so it sets or changes any of them (`ALLOWED_HOSTS += [...]`). Updates replace `settings.py` and leave this file alone. For example:
+Options that are not environment variables (LDAP, `OTP_ENABLED`, `LOGIN_TRUSTED_PROXIES` or any other setting of `molnheim/settings.py`) go into `config/local_settings.py`. `settings.py` runs it after its own defaults, with their names at hand, so it sets or changes any of them (`ALLOWED_HOSTS += [...]`). Updates replace `settings.py` and leave this file alone. For example:
 
 ```python
 TIME_ZONE = "Europe/Istanbul"
@@ -50,10 +50,10 @@ OTP_ENABLED = True
 - A value `settings.py` derives from another is not derived again: with `EMAIL_HOST_USER` set here, set `DEFAULT_FROM_EMAIL` here too. The log file is set only with `MOLNHEIM_LOG_FILE` in the environment.
 - Use mode 600 for local settings that contain passwords.
 
-Docker keeps it in the data volume. Write it next to the compose file, then (the start makes it the panel user's):
+Docker keeps it in the config volume. Write it next to the compose file, then (the start makes it the panel user's):
 
 ```bash
-docker compose cp local_settings.py molnheim:/srv/molnheim/data/
+docker compose cp local_settings.py molnheim:/srv/molnheim/config/
 docker compose restart molnheim
 ```
 
@@ -82,7 +82,7 @@ Failed logins are counted per client address, so the panel must see the real one
 
 - **Only the bundled nginx:** nothing more; it passes the client address in `X-Real-IP`.
 - **A proxy in front of the bundled nginx:** set nginx's `set_real_ip_from` / `real_ip_header` for that proxy, or all clients share its address.
-- **A proxy that replaces the bundled nginx:** it sets `X-Real-IP` itself. On another machine (gunicorn bound beyond 127.0.0.1), it must also be in `LOGIN_TRUSTED_PROXIES` in [`data/local_settings.py`](#local-settings).
+- **A proxy that replaces the bundled nginx:** it sets `X-Real-IP` itself. On another machine (gunicorn bound beyond 127.0.0.1), it must also be in `LOGIN_TRUSTED_PROXIES` in [`config/local_settings.py`](#local-settings).
 
 ## Cloud-init datasource
 
@@ -116,7 +116,7 @@ Create VMs with **Clone from template**, this VM's disk as **Template volume** a
 
 ## Two-factor login (OTP)
 
-Set `OTP_ENABLED = True` in [`data/local_settings.py`](#local-settings) to ask for a one-time code at login. It is per user: a user without a confirmed device signs in with the password alone.
+Set `OTP_ENABLED = True` in [`config/local_settings.py`](#local-settings) to ask for a one-time code at login. It is per user: a user without a confirmed device signs in with the password alone.
 
 The QR code is mailed as a link to a page that shows it, good for one hour: the mail does not hold the code's secret. Email OTP QR code on a user's page (Users) sends it; Lost OTP? on the login page sends it to an enrolled user who gives their address.
 
@@ -157,10 +157,11 @@ Download diagnostics saves a JSON snapshot of software versions, database type, 
 
 The [deployment kit](../deploy/offline/README.md) uses plain `KEY=value` lines. Set `MOLNHEIM_ENGINE` to `auto`, `docker` or `podman`. The default chooses Docker Compose when present. The configured local `MOLNHEIM_IMAGE` must already be loaded or included in the bundle. The update script never pulls it.
 
-- `MOLNHEIM_DATA_DIR` defaults to `./data`. The panel keeps SSH keys under `ssh/`, compute certificates under `pki/`, daily backups under `backups/`, internal CA certificates under `ca/` and HTTPS credentials under `tls/`. Explicit mounts still take precedence for SSH, PKI and daily backups.
+- `MOLNHEIM_DATA_DIR` defaults to `./data` for SQLite. `MOLNHEIM_CONFIG_DIR` defaults to `./config` for settings, identity, SSH, PKI, CA and TLS. `MOLNHEIM_LOGS_DIR` defaults to `./logs`.
+- Daily backups go under `panel/` inside the backup directory.
 - `MOLNHEIM_BACKUP_DIR` defaults to `./backups` outside the data directory. `MOLNHEIM_BACKUP_KEEP` defaults to 7 and applies to pre-update archives only.
 - `MOLNHEIM_HTTPS_PORT` defaults to 8443. Update `MOLNHEIM_CSRF_TRUSTED_ORIGINS` to match the port. The offline kit publishes only port 443 from the container. Port 80 stays available internally for health checks and the cloud-init datasource.
-- `MOLNHEIM_TLS=1` creates a self-signed P-256 certificate. `MOLNHEIM_TLS_DAYS` defaults to 3650 (range 1–3650). On startup the generated certificate renews when names change or the remaining lifetime falls below 30 days or half the configured duration, whichever is shorter. Set `MOLNHEIM_TLS_AUTO_RENEW=false` to disable renewal. Names come from localhost, 127.0.0.1, the configured hostname, allowed hosts and trusted origins. A catch-all host cannot be used as a certificate name. `data/tls/.generated` records the SHA-256 fingerprint and alternate names. Provide `molnheim.crt` and `molnheim.key` together under `data/tls/` for an operator certificate. Restart to reload. `MOLNHEIM_HTTPS` controls Django's secure cookies, redirects and HSTS separately.
-- Put one PEM CA per `data/ca/*.crt` file. The system trust store refreshes on startup. `MOLNHEIM_LDAP_CA_FILE` overrides LDAP trust.
+- `MOLNHEIM_TLS=1` creates a self-signed P-256 certificate. `MOLNHEIM_TLS_DAYS` defaults to 3650 (range 1–3650). On startup the generated certificate renews when names change or the remaining lifetime falls below 30 days or half the configured duration, whichever is shorter. Set `MOLNHEIM_TLS_AUTO_RENEW=false` to disable renewal. Names come from localhost, 127.0.0.1, the configured hostname, allowed hosts and trusted origins. A catch-all host cannot be used as a certificate name. `config/tls/.generated` records the SHA-256 fingerprint and alternate names. Provide `molnheim.crt` and `molnheim.key` together under `config/tls/` for an operator certificate. Restart to reload. `MOLNHEIM_HTTPS` controls Django's secure cookies, redirects and HSTS separately.
+- Put one PEM CA per `config/ca/*.crt` file. The system trust store refreshes on startup. `MOLNHEIM_LDAP_CA_FILE` overrides LDAP trust.
 - The first generated Ed25519 public key appears in the logs. Use [SSH setup](compute-nodes.md#ssh) to authorize it. System health displays the public key, certificate expiration and fingerprint, local CA file names and most recent daily backup. These details stay out of the diagnostics download.
 - `VERSION` supplies the application version. Optional build arguments `MOLNHEIM_REVISION` and `MOLNHEIM_CREATED` supply the source commit and UTC build timestamp for OCI labels. Omitted values default to `unknown`. The public `/healthz` endpoint includes `version` and `commit` even on failure.

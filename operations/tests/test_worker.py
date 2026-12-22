@@ -396,7 +396,7 @@ class DataDirTestCase(SimpleTestCase):
     def test_the_data_dir_does_not_follow_the_log_file(self):
         with self.settings(MOLNHEIM_LOG_FILE="/var/log/molnheim-test/molnheim.log"):
             moved = data_dir()
-        self.assertEqual(str(moved), str(settings.BASE_DIR / "data"))
+        self.assertEqual(str(moved), str(settings.BASE_DIR / "config"))
 
 
 class HostIdentityTestCase(SimpleTestCase):

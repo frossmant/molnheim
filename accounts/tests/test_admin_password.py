@@ -32,9 +32,9 @@ class GeneratedAdminPasswordTestCase(TestCase):
 
     def test_password_is_written_to_a_private_file_not_printed(self):
         with tempfile.TemporaryDirectory() as tmp:
-            (Path(tmp) / "data").mkdir()
+            (Path(tmp) / "config").mkdir()
             output = self._run_create_admin(tmp)
-            password_file = Path(tmp) / "data" / "admin_password"
+            password_file = Path(tmp) / "config" / "admin_password"
 
             self.assertTrue(password_file.exists())
             password = password_file.read_text().strip()
@@ -46,14 +46,14 @@ class GeneratedAdminPasswordTestCase(TestCase):
 
     def test_does_not_follow_a_planted_symlink(self):
         with tempfile.TemporaryDirectory() as tmp:
-            (Path(tmp) / "data").mkdir()
+            (Path(tmp) / "config").mkdir()
             victim = Path(tmp) / "victim"
             victim.write_text("original\n")
-            (Path(tmp) / "data" / "admin_password").symlink_to(victim)
+            (Path(tmp) / "config" / "admin_password").symlink_to(victim)
 
             self._run_create_admin(tmp)
 
-            password_file = Path(tmp) / "data" / "admin_password"
+            password_file = Path(tmp) / "config" / "admin_password"
             self.assertEqual(victim.read_text(), "original\n")
             self.assertFalse(password_file.is_symlink())
             self.assertEqual(stat.S_IMODE(password_file.stat().st_mode), 0o600)
@@ -75,7 +75,7 @@ class GeneratedAdminPasswordTestCase(TestCase):
                 with self.assertRaises(RuntimeError):
                     self._run_create_admin(tmp)
             # The second migrate has nothing left to apply: an empty plan.
-            (Path(tmp) / "data").mkdir(exist_ok=True)
+            (Path(tmp) / "config").mkdir(exist_ok=True)
             self._run_create_admin(tmp, plan=[])
             self.assertTrue(get_user_model().objects.filter(username="admin").exists())
 

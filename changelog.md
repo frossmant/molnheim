@@ -27,7 +27,7 @@
 - Check worker health, job failures, recent activity and free space.
 - Download a system health report without credentials or host names.
 - Install offline with Docker Compose or Podman.
-- Keep panel data and keys in one directory.
+- Configure separate storage for settings, data, logs and backups.
 - Enable built-in HTTPS and trust local certificates.
 - Create an SSH key on first startup.
 - Back up and restore offline SQLite installations.

@@ -42,7 +42,7 @@ class TestRunner(DiscoverRunner):
 
     def setup_databases(self, **kwargs):
         # migrate creates the admin user (accounts.apps.create_admin): with a
-        # password given it writes no data/admin_password into the checkout
+        # password given it writes no config/admin_password into the checkout
         if not os.environ.get("ADMIN_PASSWORD"):  # an empty one counts as none
             os.environ["ADMIN_PASSWORD"] = secrets.token_urlsafe(16)
         # Django clones a SQLite test database by copying its main file, but

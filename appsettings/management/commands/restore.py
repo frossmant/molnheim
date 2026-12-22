@@ -18,14 +18,18 @@ FILES = {"db.sqlite3", "db.sqlite3-shm", "db.sqlite3-wal", "db.sqlite3-journal",
 FOLDERS = {"ssh", "pki", "ca", "tls"}
 
 
-def restore(data, archive):
+def restore(data, archive, config):
     try:
         fd = lock(data, exclusive=True)
     except BlockingIOError:
         raise CommandError("Stop Gunicorn and the job worker before restoring.") from None
     try:
-        with tempfile.TemporaryDirectory(dir=data) as tmp:
+        with tempfile.TemporaryDirectory(dir=data) as tmp, tempfile.TemporaryDirectory(dir=config) as cfg:
             stage = Path(tmp)
+
+            def location(name):
+                return (data, stage) if name.startswith("db.sqlite3") else (config, Path(cfg))
+
             with tarfile.open(archive, "r:*") as source:
                 for member in source:
                     path = Path(member.name)
@@ -34,7 +38,7 @@ def restore(data, archive):
                     if not path.parts:
                         continue
                     if path.parts[0] in FOLDERS or (str(path) in FILES and member.isfile()):
-                        source.extract(member, stage, filter="data")
+                        source.extract(member, location(path.parts[0])[1], filter="data")
             db = stage / "db.sqlite3"
             if not db.is_file() or db.stat().st_size == 0:
                 raise CommandError("Expected a SQLite backup at the archive root.")
@@ -45,30 +49,34 @@ def restore(data, archive):
                 conn.execute("PRAGMA wal_checkpoint(TRUNCATE)")
             for suffix in ("-wal", "-shm", "-journal"):
                 (stage / ("db.sqlite3" + suffix)).unlink(missing_ok=True)
-            if not (stage / "secret_key").is_file() and not os.getenv("SECRET_KEY"):
+            if not (Path(cfg) / "secret_key").is_file() and not (os.getenv("SECRET_KEY") or os.getenv("MOLNHEIM_SECRET_KEY")):
                 raise CommandError("No secret key in backup or environment.")
-            previous = Path(tempfile.mkdtemp(prefix="before-restore-", dir=data))
+            previous = {folder: Path(tempfile.mkdtemp(prefix="before-restore-", dir=folder))
+                        for folder in (data, config)}
             moved = []
             installed = []
             try:
                 for name in sorted(FILES | FOLDERS):
-                    dest = data / name
-                    new = stage / name
+                    folder, staging = location(name)
+                    dest = folder / name
+                    new = staging / name
                     if not new.exists() and name in {"ca", "tls"}:
                         continue
                     if dest.is_symlink() or dest.is_mount():
                         raise CommandError(f"Unexpected link or mount at {name}")
                     if dest.exists():
-                        dest.rename(previous / name)
+                        dest.rename(previous[folder] / name)
                         moved.append(name)
                     if new.exists():
                         new.rename(dest)
                         installed.append(name)
             except BaseException:
                 for name in reversed(installed):
-                    (data / name).rename(stage / name)
+                    folder, staging = location(name)
+                    (folder / name).rename(staging / name)
                 for name in moved:
-                    (previous / name).rename(data / name)
+                    folder, _ = location(name)
+                    (previous[folder] / name).rename(folder / name)
                 raise
             return previous
     except (OSError, sqlite3.Error, tarfile.TarError) as exc:
@@ -78,7 +86,7 @@ def restore(data, archive):
 
 
 class Command(BaseCommand):
-    help = "Restore a trusted .tar or .tar.gz into a stopped single-directory SQLite installation."
+    help = "Restore a trusted .tar or .tar.gz into a stopped SQLite installation."
     requires_system_checks = []
 
     def add_arguments(self, parser):
@@ -88,5 +96,5 @@ class Command(BaseCommand):
         if settings.DATABASES["default"]["ENGINE"] != "django.db.backends.sqlite3":
             raise CommandError("Use pg_restore for PostgreSQL.")
         connections.close_all()
-        saved = restore(settings.BASE_DIR / "data", archive)
-        self.stdout.write(f"Previous files saved in {saved}")
+        saved = restore(settings.BASE_DIR / "data", archive, settings.BASE_DIR / "config")
+        self.stdout.write(f"Previous files saved in {', '.join(map(str, saved.values()))}")

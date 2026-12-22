@@ -37,16 +37,16 @@ else
     exit 1
 fi
 "$engine" exec "$name" sh -ec '
-    test -s data/ssh/id_ed25519
-    test -d data/backups && test -d data/pki
+    test -s config/ssh/id_ed25519
+    test -d backups && test -d config/pki
     test -s /tmp/network.log
     if grep "sa_family=AF_INET" /tmp/network.log | grep -Ev "127[.]0[.]0[.]1|::1"; then exit 1; fi
     openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -subj /CN=operator \
-        -keyout data/tls/molnheim.key -out data/tls/molnheim.crt
-    sha256sum data/tls/molnheim.* > /tmp/operator.sha
-    cp data/tls/molnheim.crt data/ca/operator.crt
-    rm data/ssh/config
+        -keyout config/tls/molnheim.key -out config/tls/molnheim.crt
+    sha256sum config/tls/molnheim.* > /tmp/operator.sha
+    cp config/tls/molnheim.crt config/ca/operator.crt
+    rm config/ssh/config
 '
 "$engine" restart -t 5 "$name" >/dev/null
 ready
-"$engine" exec "$name" sh -ec 'sha256sum -c /tmp/operator.sha; openssl verify data/tls/molnheim.crt; test -s data/ssh/config'
+"$engine" exec "$name" sh -ec 'sha256sum -c /tmp/operator.sha; openssl verify config/tls/molnheim.crt; test -s config/ssh/config'

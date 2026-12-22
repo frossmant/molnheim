@@ -27,11 +27,11 @@ class BackupTests(SimpleTestCase):
         self.base = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.base)
         self.addCleanup(os.umask, os.umask(0o022))  # the command sets its own
-        for path, text in (("data/secret_key", "key"), ("data/node_id", "a1b2c3"),
-                           ("data/local_settings.py", "DEBUG = False"), ("home/.ssh/id_ed25519", "private")):
+        for path, text in (("config/secret_key", "key"), ("config/node_id", "a1b2c3"),
+                           ("config/local_settings.py", "DEBUG = False"), ("home/.ssh/id_ed25519", "private")):
             (self.base / path).parent.mkdir(parents=True, exist_ok=True)
             (self.base / path).write_text(text)
-        (self.base / "home/.ssh/agent").symlink_to(self.base / "data/secret_key")
+        (self.base / "home/.ssh/agent").symlink_to(self.base / "config/secret_key")
         overridden = override_settings(BASE_DIR=self.base, SECRET_KEY="key in use")
         overridden.enable()
         self.addCleanup(overridden.disable)
@@ -65,7 +65,7 @@ class BackupTests(SimpleTestCase):
         with closing(sqlite3.connect(backup / "db.sqlite3")) as db:
             self.assertEqual(db.execute("SELECT name FROM computes_compute").fetchall(), [("kept",)])
         self.assertEqual(sorted(p.name for p in backup.iterdir()), ["db.sqlite3", "local_settings.py", "node_id", "secret_key", "ssh"])
-        # the key in use, also when it came from the environment and not data/secret_key
+        # the key in use, also when it came from the environment and not config/secret_key
         self.assertEqual((backup / "secret_key").read_text(), "key in use\n")
         self.assertEqual(oct((backup / "secret_key").stat().st_mode & 0o777), "0o600")
         self.assertEqual([p.name for p in (backup / "ssh").iterdir()], ["id_ed25519"])  # not what a link points to
@@ -73,6 +73,15 @@ class BackupTests(SimpleTestCase):
         self.assertEqual(oct(backup.stat().st_mode & 0o777), "0o700")
         self.assertEqual(oct((backup / "db.sqlite3").stat().st_mode & 0o777), "0o600")
         self.assertEqual(oct((backup / "ssh/id_ed25519").stat().st_mode & 0o777), "0o600")
+
+    def test_server_certificate_and_ca_are_saved(self):
+        for name in ("tls/molnheim.key", "ca/site.crt"):
+            path = self.base / "config" / name
+            path.parent.mkdir()
+            path.write_text(name)
+        backup = self.backup()
+        for name in ("tls/molnheim.key", "ca/site.crt"):
+            self.assertEqual((backup / name).read_text(), name)
 
     def test_a_backup_holds_the_tls_certificates_of_the_panel_user(self):
         key = self.base / "home/.pki/libvirt/clientkey.pem"

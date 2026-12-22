@@ -9,7 +9,7 @@ from django.db import transaction
 def admin_password_path():
     from django.conf import settings
 
-    return os.path.join(str(settings.BASE_DIR), "data", "admin_password")
+    return os.path.join(str(settings.BASE_DIR), "config", "admin_password")
 
 
 def _migrated(state_apps, model, field=None):
@@ -38,7 +38,7 @@ def grant_change_password(sender, instance, created, raw=False, **kwargs):
 
 def _store_generated_password(password, *, setup=False):
     """
-    Write the generated admin password to data/admin_password (mode 0600)
+    Write the generated admin password to config/admin_password (mode 0600)
     instead of printing it, so it does not end up in install logs or
     `docker logs`. Abort provisioning if private storage fails.
     """
@@ -48,7 +48,7 @@ def _store_generated_password(password, *, setup=False):
     try:
         os.makedirs(os.path.dirname(path), exist_ok=True)
         # Never write through a pre-existing file or symlink (this runs as
-        # root in Docker, while data/ belongs to www-data).
+        # root in Docker, while config/ belongs to www-data).
         if os.path.lexists(path):
             os.unlink(path)
         fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
@@ -59,7 +59,7 @@ def _store_generated_password(password, *, setup=False):
     except OSError as err:
         raise RuntimeError(
             f"Cannot securely store the generated admin password at {path}. "
-            "Fix the data directory permissions and run migrate again."
+            "Fix the config directory permissions and run migrate again."
         ) from err
 
 

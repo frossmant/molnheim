@@ -12,13 +12,13 @@ Molnheim is a web interface for managing KVM hosts and virtual machines through 
 
 ## Deploy with Docker Compose
 
-Use Docker Engine with Docker Compose v2.24 or newer. For a fresh installation after the [0.1 image](https://github.com/frossmant/molnheim/pkgs/container/molnheim) is published, run these commands on the Docker host.
+Use Docker Engine with Docker Compose v2.24 or newer. Compose creates four named volumes by default. To [choose host folders or volume names](doc/install.md#storage), configure `.env` before the first start. For a fresh installation after the [0.1 image](https://github.com/frossmant/molnheim/pkgs/container/molnheim) is published, run these commands on the Docker host.
 
 ```bash
 mkdir molnheim && cd molnheim
 curl -fsSL https://raw.githubusercontent.com/frossmant/molnheim/master/compose.image.yml -o compose.yaml
 docker compose up -d --wait
-docker compose exec molnheim cat data/setup_token
+docker compose exec molnheim cat config/setup_token
 ```
 
 To build from source, use Git and Docker BuildKit in a separate directory.
@@ -29,7 +29,7 @@ cd molnheim
 cp .env.example .env
 chmod 600 .env
 docker compose up -d --wait
-docker compose exec molnheim cat data/setup_token
+docker compose exec molnheim cat config/setup_token
 ```
 
 Open [http://127.0.0.1:8080](http://127.0.0.1:8080), enter the one-time token, and create your administrator account. For a remote server, run `ssh -L 8080:127.0.0.1:8080 user@server` on your computer first.

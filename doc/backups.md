@@ -6,11 +6,11 @@
 
 ## Offline recovery
 
-The [offline update script](../deploy/offline/README.md#roll-back-sqlite) stops the panel before saving the single data directory in `MOLNHEIM_BACKUP_DIR`. Save `.env` and the matching image separately. The archive contains credentials. Store a protected copy away from the host.
+The [offline update script](../deploy/offline/README.md#roll-back-sqlite) stops the panel before saving the database and configuration together in `MOLNHEIM_BACKUP_DIR`. Save `.env` and the matching image separately. The archive contains credentials. Store a protected copy away from the host.
 
-Use `manage.py restore /restore.tar.gz` in a one-off container with the original panel stopped and the trusted archive mounted read-only. The kit includes a [complete rollback command](../deploy/offline/README.md#roll-back-sqlite). Restore refuses a live worker or Gunicorn sharing the directory. It checks SQLite integrity, rejects links and unsafe archive paths, and retains replaced files under `data/before-restore-*`. Review and securely remove those copies when no longer needed.
+Use `manage.py restore /restore.tar.gz` in a one-off container with the original panel stopped and the trusted archive mounted read-only. The kit includes a [complete rollback command](../deploy/offline/README.md#roll-back-sqlite). Restore refuses a live worker or Gunicorn sharing the directory. It checks SQLite integrity, rejects links and unsafe archive paths, and retains replaced files under `before-restore-*` in each of the data and config directories. Review and securely remove those copies when no longer needed.
 
-The archive must contain the files directly at its root. To use a daily SQLite backup, package its contents with `tar -czf restore.tar.gz -C "$backup_directory" .`. Keep your existing TLS and CA directories when using a daily backup that omits them. Recovery targets the single-directory layout. Use the [separate volume or PostgreSQL procedure](upgrading.md#restore-and-rollback) for other installations. VM disks require separate backups.
+The archive must contain the files directly at its root. To use a daily SQLite backup, package its contents with `tar -czf restore.tar.gz -C "$backup_directory" .`. Keep your existing TLS and CA directories when using a daily backup that omits them. Mount both configuration and data during recovery. See [PostgreSQL recovery](upgrading.md#restoring-a-postgresql-database) for external databases. VM disks require separate backups.
 
 ## Panel backups
 

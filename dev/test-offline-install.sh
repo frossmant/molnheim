@@ -48,6 +48,11 @@ case "$1" in
 esac
 STUB
 (cd ../panel && MOLNHEIM_ENGINE=docker sh update.sh > /dev/null)
+echo db > ../panel/data/db.sqlite3
+echo key > ../panel/config/secret_key
+(cd ../panel && MOLNHEIM_ENGINE=docker sh update.sh >/dev/null)
+tar -tzf ../panel/backups/data-*.tar.gz | grep -qx './secret_key'
+tar -tzf ../panel/backups/data-*.tar.gz | grep -qx './db.sqlite3'
 grep -qx 'tag localhost/molnheim:next molnheim:next' ../panel/commands
 grep -qx 'tag localhost/molnheim:next molnheim:latest' ../panel/commands
 grep -q 'up -d --remove-orphans' ../panel/commands

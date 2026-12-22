@@ -20,17 +20,17 @@ services:
       - path: .env
         required: false
     volumes:
-      # Persistent SQLite database and runtime data
-      - molnheim-data:/srv/molnheim/data
-      # Persistent SSH keys for compute node authentication
-      - molnheim-ssh:/var/www/.ssh
-      # Persistent TLS client certificates for TLS computes (.pki/libvirt)
-      - molnheim-pki:/var/www/.pki
-      # Daily backups of the database, keys and certificates (manage.py backup)
-      - molnheim-backups:/srv/molnheim/backups
+      - "${MOLNHEIM_CONFIG_DIR:-molnheim-config}:/srv/molnheim/config"
+      - "${MOLNHEIM_DATA_DIR:-molnheim-data}:/srv/molnheim/data"
+      - "${MOLNHEIM_LOGS_DIR:-molnheim-logs}:/srv/molnheim/runtime-logs"
+      - "${MOLNHEIM_BACKUP_DIR:-molnheim-backups}:/srv/molnheim/backups"
 
 volumes:
+  molnheim-config:
+    name: "${MOLNHEIM_CONFIG_VOLUME:-${COMPOSE_PROJECT_NAME}_molnheim-config}"
   molnheim-data:
-  molnheim-ssh:
-  molnheim-pki:
+    name: "${MOLNHEIM_DATA_VOLUME:-${COMPOSE_PROJECT_NAME}_molnheim-data}"
+  molnheim-logs:
+    name: "${MOLNHEIM_LOGS_VOLUME:-${COMPOSE_PROJECT_NAME}_molnheim-logs}"
   molnheim-backups:
+    name: "${MOLNHEIM_BACKUP_VOLUME:-${COMPOSE_PROJECT_NAME}_molnheim-backups}"

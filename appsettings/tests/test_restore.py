@@ -19,7 +19,9 @@ class RestoreTests(TestCase):
             root = Path(tmp)
             data = root / "data"
             data.mkdir()
-            (data / "secret_key").write_text("current")
+            config = root / "config"
+            config.mkdir()
+            (config / "secret_key").write_text("current")
             (root / "secret_key").write_text("saved")
             with closing(sqlite3.connect(root / "db.sqlite3")) as db:
                 db.execute("create table django_migrations(id integer)")
@@ -30,12 +32,12 @@ class RestoreTests(TestCase):
             fd = lock(data)
             try:
                 with self.assertRaisesRegex(CommandError, "Stop Gunicorn"):
-                    restore(data, archive)
+                    restore(data, archive, config)
             finally:
                 os.close(fd)
-            old = restore(data, archive)
-            self.assertEqual((old / "secret_key").read_text(), "current")
-            self.assertEqual((data / "secret_key").read_text(), "saved")
+            old = restore(data, archive, config)
+            self.assertEqual((old[config] / "secret_key").read_text(), "current")
+            self.assertEqual((config / "secret_key").read_text(), "saved")
 
     def test_unsafe_archive(self):
         with TemporaryDirectory() as tmp:
@@ -43,4 +45,4 @@ class RestoreTests(TestCase):
             with tarfile.open(path, "w") as out:
                 out.addfile(tarfile.TarInfo("../bad"))
             with self.assertRaisesRegex(CommandError, "Unsafe"):
-                restore(Path(tmp), path)
+                restore(Path(tmp), path, Path(tmp))

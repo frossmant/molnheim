@@ -9,7 +9,7 @@ import os
 import sys
 try:
     import ldap
-    # data/local_settings.py sets up LDAP with these (doc/ldap.md)
+    # config/local_settings.py sets up LDAP with these (doc/ldap.md)
     from django_auth_ldap.config import LDAPSearch, NestedActiveDirectoryGroupType  # noqa: F401
     HAS_LDAP = True
 except ImportError:
@@ -36,13 +36,13 @@ from molnheim.environment import apply_aliases  # noqa: E402
 apply_aliases(os.environ)
 FIRST_RUN_SETUP = env_flag("MOLNHEIM_SETUP")
 try:
-    site_defaults = json.loads((BASE_DIR / "data" / "setup.json").read_text())
+    site_defaults = json.loads((BASE_DIR / "config" / "setup.json").read_text())
 except FileNotFoundError:
     site_defaults = {}
 
 SECRET_KEY = os.getenv("SECRET_KEY", "")
 if not SECRET_KEY:
-    secret_file = BASE_DIR / "data" / "secret_key"
+    secret_file = BASE_DIR / "config" / "secret_key"
     if secret_file.exists():
         try:
             SECRET_KEY = secret_file.read_text().strip()
@@ -287,8 +287,8 @@ LOCALE_PATHS = [
 
 # Resolve the application log path (a relative one from the panel's directory)
 # and make sure its directory exists, so a clean checkout, CI, or a Docker
-# build (none of which create data/) does not fail when logging is configured.
-MOLNHEIM_LOG_FILE = str(BASE_DIR / (os.getenv("MOLNHEIM_LOG_FILE") or "data/molnheim.log"))
+# build (none of which create runtime-logs/) does not fail when logging is configured.
+MOLNHEIM_LOG_FILE = str(BASE_DIR / (os.getenv("MOLNHEIM_LOG_FILE") or "runtime-logs/molnheim.log"))
 os.makedirs(os.path.dirname(MOLNHEIM_LOG_FILE), exist_ok=True)
 
 LOGGING = {
@@ -464,13 +464,13 @@ DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL") or EMAIL_HOST_USER or "webm
 # seconds an SMTP server may take to answer; without it a server that stops answering holds the request for good
 EMAIL_TIMEOUT = 10
 
-# LDAP, set up in data/local_settings.py (doc/ldap.md): seconds to connect and for
+# LDAP, set up in config/local_settings.py (doc/ldap.md): seconds to connect and for
 # each answer, as python-ldap waits for a server without end
 if HAS_LDAP:
     AUTH_LDAP_CONNECTION_OPTIONS = {ldap.OPT_NETWORK_TIMEOUT: 5, ldap.OPT_TIMEOUT: 10}
 
 # LDAP / Active Directory from the environment (MOLNHEIM_LDAP_ENABLED=1 and MOLNHEIM_LDAP_*,
-# molnheim/ldap_env.py), for Docker; data/local_settings.py below can still change it
+# molnheim/ldap_env.py), for Docker; config/local_settings.py below can still change it
 from molnheim import ldap_env  # noqa: E402
 
 if ldap_env.enabled():
@@ -482,13 +482,13 @@ if ldap_env.enabled():
     if "django_auth_ldap.backend.LDAPBackend" not in AUTHENTICATION_BACKENDS:
         AUTHENTICATION_BACKENDS.append("django_auth_ldap.backend.LDAPBackend")
 
-# This installation's own settings: data/local_settings.py, which updates do not
-# change (Docker keeps it in the data volume). It runs here, after the defaults
+# This installation's own settings: config/local_settings.py, which updates do not
+# change (Docker keeps it in the config volume). It runs here, after the defaults
 # above and with their names, so it sets or changes any of them, for example
 #   ALLOWED_HOSTS += ["panel.example.com"]
 # or the LDAP options (doc/ldap.md). A value worked out above from another
 # (DEFAULT_FROM_EMAIL, the log file) is not worked out again.
-LOCAL_SETTINGS = BASE_DIR / "data" / "local_settings.py"
+LOCAL_SETTINGS = BASE_DIR / "config" / "local_settings.py"
 try:
     local_settings = LOCAL_SETTINGS.read_bytes()  # bytes: Python reads its encoding, a BOM too
 except FileNotFoundError:  # one that cannot be read stops the panel, not silently

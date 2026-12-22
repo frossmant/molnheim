@@ -57,7 +57,7 @@ WORKDIR /tmp/molnheim
 RUN chown www-data:www-data .
 COPY --chown=www-data:www-data . .
 USER www-data
-RUN mkdir -m 700 "$HOME" data && python conf/secret_generator.py > data/secret_key
+RUN mkdir -m 700 "$HOME" data config && python conf/secret_generator.py > config/secret_key
 CMD ["python", "manage.py", "test", "--noinput"]
 
 FROM base
@@ -92,8 +92,7 @@ LABEL org.opencontainers.image.version="0.1" \
 RUN test "$(cat VERSION)" = 0.1 && printf '%s\n' "$MOLNHEIM_REVISION" > REVISION
 
 EXPOSE 80 443
-# Explicit Compose mounts take precedence over the single data directory.
-VOLUME ["/srv/molnheim/data"]
+VOLUME ["/srv/molnheim/config", "/srv/molnheim/data", "/srv/molnheim/runtime-logs", "/srv/molnheim/backups"]
 
 HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 CMD ["healthcheck"]
 

@@ -24,7 +24,7 @@ class Page(HTMLParser):
 
 
 base = "https://127.0.0.1"
-context = ssl.create_default_context(cafile="data/tls/molnheim.crt")
+context = ssl.create_default_context(cafile="config/tls/molnheim.crt")
 client = urllib.request.build_opener(urllib.request.HTTPSHandler(context=context),
                                     urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
 health = client.open(base + "/healthz", timeout=10)

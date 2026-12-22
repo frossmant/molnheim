@@ -11,7 +11,7 @@ From a clean checkout with Docker Compose, start an isolated panel at [localhost
 export COMPOSE_PROJECT_NAME=molnheim-dev MOLNHEIM_CONTAINER=molnheim-dev
 export MOLNHEIM_BIND=127.0.0.1:8088 MOLNHEIM_IMAGE=molnheim:dev
 docker compose up -d --build --wait
-docker compose exec molnheim cat data/setup_token
+docker compose exec molnheim cat config/setup_token
 ```
 
 Complete first-run setup once. Run `docker compose down` in the same shell to stop the panel and keep its volumes.

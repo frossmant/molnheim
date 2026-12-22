@@ -38,6 +38,9 @@ printf '%s\n' "$loaded"
 source=$(printf '%s\n' "$loaded" | awk '/^Loaded image:/ && $NF ~ /^(localhost\/)?molnheim:/ {print $NF; exit}')
 [ -n "$source" ] || fail "Expected an archive containing molnheim:TAG"
 "$engine" image inspect "$source" >/dev/null
+if [ "$engine" = docker ] && [ "$source" != "${source#localhost/}" ]; then
+    docker tag "$source" "${source#localhost/}"
+fi
 "$engine" tag "$source" molnheim:latest
 if [ "$image" != molnheim:latest ] && [ "$image" != "${source#localhost/}" ]; then
     echo "Using configured $image instead of $source." >&2
@@ -56,14 +59,23 @@ if "$engine" container inspect molnheim >/dev/null 2>&1; then
     old=$("$engine" inspect -f '{{.Image}}' molnheim)
     "$engine" tag "$old" molnheim:previous
 fi
-if [ -n "$old" ] || [ -n "$(ls -A "$data")" ]; then
-    size=$(du -sk "$data" | awk '{print $1}')
+# Rootless Podman maps the panel uid outside the invoking account.
+as_owner() {
+    if [ "$engine" = podman ] && [ "$(id -u)" != 0 ]; then
+        podman unshare "$@"
+    else
+        "$@"
+    fi
+}
+contents=$(as_owner ls -A "$data")
+if [ -n "$old" ] || [ -n "$contents" ]; then
+    size=$(as_owner du -sk "$data" | awk '{print $1}')
     free=$(df -Pk "$backup" | awk 'END{print $4}')
     [ "$free" -gt "$((size + 1024))" ] || fail "Not enough space for backup"
     if [ -n "$old" ]; then "$engine" stop -t 95 molnheim; fi
     snapshot=$backup/data-$(date -u +%Y%m%dT%H%M%SZ).tar.gz
     [ ! -e "$snapshot" ] || fail "A snapshot already exists for this second"
-    if ! tar -czf "$snapshot.part" -C "$data" . || ! tar -tzf "$snapshot.part" >/dev/null; then
+    if ! as_owner tar -czf "$snapshot.part" -C "$data" . || ! tar -tzf "$snapshot.part" >/dev/null; then
         rm -f "$snapshot.part"
         if [ -n "$old" ]; then "$engine" start molnheim; fi
         fail "Backup failed"

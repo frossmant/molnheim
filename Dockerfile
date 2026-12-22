@@ -1,7 +1,7 @@
 # Modified for Molnheim.
 # The panel in one container: supervisord runs nginx, gunicorn, the job
 # worker, the two console daemons and cron (conf/docker).
-FROM ubuntu:26.04@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd AS base
+FROM docker.io/library/ubuntu:26.04@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd AS base
 
 RUN apt-get update -qq \
     && DEBIAN_FRONTEND=noninteractive apt-get install -qqy --no-install-recommends \

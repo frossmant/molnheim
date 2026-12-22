@@ -1,8 +1,11 @@
 {% load i18n %}
 {% if active_cluster %}
 <nav class="object-tabs" aria-label="{% trans 'Cluster' %}">
-  <a href="{% url 'computes' %}?{{ physical_query }}" {% if request.resolver_match.url_name == "computes" %}aria-current="page"{% endif %}><i class="bi bi-hdd-rack"></i> {% trans "Hosts" %}</a>
-  <a href="{% url 'instances:index' %}?{{ physical_query }}" {% if request.resolver_match.url_name != "computes" %}aria-current="page"{% endif %}><i class="bi bi-display"></i> {% trans "VMs" %}</a>
-  <a href="{% url 'balance' %}?{{ physical_query }}"><i class="bi bi-speedometer"></i> {% trans "Balance" %}</a>
+  <a href="{% url 'computes' %}?{{ physical_query }}" {% if request.resolver_match.url_name == "computes" %}aria-current="page"{% endif %}><i class="bi bi-speedometer2"></i> {% trans "Overview" %}</a>
+  <a href="{% url 'instances:index' %}?{{ physical_query }}" {% if request.resolver_match.view_name == "instances:index" %}aria-current="page"{% endif %}><i class="bi bi-display"></i> {% trans "VMs" %}</a>
+  <a href="{% url 'storage_pools' %}?{{ physical_query }}" {% if request.resolver_match.url_name == "storage_pools" and not media %}aria-current="page"{% endif %}><i class="bi bi-device-hdd"></i> {% trans "Storage" %}</a>
+  <a href="{% url 'storage_pools' %}?{{ physical_query }}&amp;media=1" {% if media %}aria-current="page"{% endif %}><i class="bi bi-disc"></i> {% trans "Installation media" %}</a>
+  <a href="{% url 'vmbackups:index' %}?{{ physical_query }}" {% if request.resolver_match.view_name == "vmbackups:index" %}aria-current="page"{% endif %}><i class="bi bi-archive"></i> {% trans "Backups" %}</a>
+  <a href="{% url 'balance' %}?{{ physical_query }}" {% if request.resolver_match.url_name == "balance" %}aria-current="page"{% endif %}><i class="bi bi-speedometer"></i> {% trans "Balance" %}</a>
 </nav>
 {% endif %}

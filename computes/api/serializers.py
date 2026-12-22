@@ -19,7 +19,7 @@ def with_tag(queryset, request):
 
 
 class ComputeSerializer(serializers.ModelSerializer):
-    datacenter = serializers.CharField(max_length=80)
+    datacenter = serializers.CharField(max_length=80, required=False)
     customer = serializers.CharField(required=False, allow_blank=True, max_length=80)
     cluster = serializers.CharField(required=False, allow_blank=True, max_length=80)
 

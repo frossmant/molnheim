@@ -7,6 +7,23 @@ from django.utils.translation import gettext
 register = template.Library()
 
 
+@register.simple_tag(takes_context=True)
+def inventory_branches(context):
+    """Reuse the page's tree or supply the selected host on its subpages."""
+    from computes.inventory import detail
+    from computes.models import Compute
+
+    branches = context.get("branches")
+    request = context.get("request")
+    host = context.get("compute")
+    if branches or not isinstance(host, Compute) or not host.pk or not request:
+        return branches
+    match = request.resolver_match
+    if match and str(match.kwargs.get("compute_id")) == str(host.pk):
+        return detail(request, host).get("branches")
+    return branches
+
+
 @register.simple_tag
 def administration_section(request):
     match = request.resolver_match

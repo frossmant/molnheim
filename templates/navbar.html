@@ -6,6 +6,7 @@
 <nav class="navbar sticky-top navbar-expand-xl navbar-dark molnheim-nav mb-4" aria-label="{% trans 'Menu' %}">
   <div class="container">
     <a class="navbar-brand" href="{% url 'index' %}">
+      <img class="nav-ship" src="{% static 'brand/ship-dark.svg' %}" width="34" height="23" alt="Molnheim">
       <img class="molnheim-nav-logo" src="{% static 'brand/logo-dark.svg' %}" width="145" height="26" alt="Molnheim">
     </a>
     <button type="button" id="nav-layout" class="btn btn-sm text-white" aria-label="{% trans 'Sidebar' %}" title="{% trans 'Sidebar' %}" aria-pressed="true" hidden><i class="bi bi-layout-sidebar-inset" aria-hidden="true"></i></button>
@@ -20,9 +21,10 @@
           <a class="nav-link {{ dash }}" href="{% url 'index' %}" aria-label="{% trans 'Dashboard' %}" title="{% trans 'Dashboard' %}"{% if dash %} aria-current="page"{% endif %}><i class="bi bi-speedometer2"></i><span class="dashboard-label">{% trans "Dashboard" %}</span></a>
         </li>
         {% if request.user.is_superuser %}
-        {% class_active request '^/(instances/(?!flavor)|computes(?!/balance/)|inventory/hosts/)' as here %}
+        {% class_active request '^/(instances/(?!flavor)|computes|backups|inventory/hosts/)' as here %}
+        {% if active_cluster %}{% view_active request 'storage_pools' as cluster_storage %}{% endif %}
         <li class="nav-item">
-          <a class="nav-link {{ here }}" href="{% url 'computes' %}"{% if here %} aria-current="page"{% endif %}>{% bs_icon 'pc-display' %} <span>{% trans "Infrastructure" %}</span></a>
+          <a class="nav-link {{ here }} {{ cluster_storage }}" href="{% url 'computes' %}"{% if here or cluster_storage %} aria-current="page"{% endif %}>{% bs_icon 'pc-display' %} <span>{% trans "Infrastructure" %}</span></a>
         </li>
         {% else %}
         {% class_active request '^/instances/(?!flavor)' as here %}
@@ -35,14 +37,12 @@
         <li class="nav-item">
           <a class="nav-link {{ here }}" href="{% url 'instances:flavors' %}?tab=templates"{% if here %} aria-current="page"{% endif %}>{% bs_icon 'layers' %} <span>{% trans "Templates" %}</span></a>
         </li>
+        {% if not active_cluster %}
         {% view_active request 'storage_pools' as here %}
-        <li class="nav-item">
+        <li class="nav-item top-menu-only">
           <a class="nav-link metric-link {{ here }}" href="{% url 'storage_pools' %}" title="{% trans 'Storage pools' %}"{% if here %} aria-current="page"{% endif %}><i class="bi bi-device-hdd"></i> <span>{% trans "Storage pools" %}</span></a>
         </li>
-        {% class_active request '^/backups' as here %}
-        <li class="nav-item">
-          <a class="nav-link {{ here }}" href="{% url 'vmbackups:index' %}"{% if here %} aria-current="page"{% endif %}>{% bs_icon 'archive' %} <span>{% trans "Backups" %}</span></a>
-        </li>
+        {% endif %}
         {% endif %}
         {% class_active request '^/jobs' as here %}
         {% nav_job_counts request.user as counts %}
@@ -58,12 +58,12 @@
           <a title="{% trans 'System health' %}" class="nav-link metric-link {% view_active request 'admin:health' %}" href="{% url 'admin:health' %}"{% if request.resolver_match.url_name == "health" %} aria-current="page"{% endif %}><i class="bi bi-activity" aria-hidden="true"></i> <span>{% trans "System health" %}</span></a>
         </li>
         <li class="nav-item">
-          <a title="{% trans 'Performance' %}" class="nav-link metric-link {% view_active request 'tuning' %}{% view_active request 'balance' %}" href="{% url 'tuning' %}"{% if request.resolver_match.url_name == "tuning" or request.resolver_match.url_name == "balance" %} aria-current="page"{% endif %}><i class="bi bi-speedometer" aria-hidden="true"></i> <span>{% trans "Performance" %}</span></a>
+          <a title="{% trans 'Performance' %}" class="nav-link metric-link {% view_active request 'tuning' %}" href="{% url 'tuning' %}"{% if request.resolver_match.url_name == "tuning" %} aria-current="page"{% endif %}><i class="bi bi-speedometer" aria-hidden="true"></i> <span>{% trans "Performance" %}</span></a>
         </li>
         {% endif %}
       </ul>
       <ul class="navbar-nav ms-auto nav-tools">
-        <li class="nav-item">
+        <li class="nav-item top-menu-only">
           <button type="button" class="nav-link" id="command-open" title="{% trans 'Search' %}" aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k"><i class="bi bi-search"></i><span>{% trans "Search" %} <kbd>Ctrl K</kbd></span></button>
         </li>
         {% if not branches %}
@@ -71,7 +71,7 @@
           <button type="button" class="nav-link" title="{% trans 'Inventory' %}" aria-controls="work-tree" aria-haspopup="dialog"><i class="bi bi-diagram-3"></i><span>{% trans "Inventory" %}</span></button>
         </li>
         {% endif %}
-        <li class="nav-item">
+        <li class="nav-item top-menu-only">
           <button type="button" class="nav-link" aria-label="{% trans 'Alarms' %}" title="{% trans 'Alarms' %}" aria-controls="work-jobs" aria-haspopup="dialog"><i class="bi bi-bell"></i><span>{% trans "Alarms" %}</span>
             <span class="badge rounded-pill nav-count" data-count="alarms" title="{% trans 'Alarms' %}" hidden><span aria-hidden="true"></span><span class="visually-hidden"></span></span>
           </button>

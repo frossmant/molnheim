@@ -573,6 +573,7 @@ button.vm-screen:hover .vm-screen-frame { border-color: var(--bs-link-color); }
 .with-sidebar .molnheim-nav {
     position: fixed;
     inset: 0 auto 0 0;
+    margin-bottom:0 !important;
     width: var(--rail);
     overflow-y: auto;
     background: var(--molnheim-nav-bg, linear-gradient(160deg, #07375c, #081f38 70%));
@@ -818,12 +819,8 @@ body .badge:is([data-state],.job-state,.bg-success,.text-bg-success,.bg-success-
 #command-results a,#tree-actions a { display:flex; gap:.75rem; align-items:center; padding:.55rem .85rem; color:inherit; overflow-wrap:anywhere; }
 #command-results a:is(:hover,[aria-selected=true]),#tree-actions a:is(:hover,:focus-visible) { background:var(--bs-secondary-bg); color:var(--bs-link-color); }
 #tree-actions { position:fixed; inset:auto; margin:0; min-width:min(12rem,95vw); max-width:95vw; max-height:75dvh; color:var(--bs-body-color); }
-.tree-more { background:none; color:inherit; border:0; border-radius:.25rem; padding:.2rem .4rem; }
-.tree-more:hover { background:var(--bs-secondary-bg); }
 .tree-vm { display:flex; align-items:center; }
-@media (hover:hover) {
-    :is(summary,.tree-vm):not(:hover,:focus-within) > .tree-more { opacity:0; }
-}
+
 .object-heading h1 { font-size:1.5rem; }
 .object-heading :is(.btn,.form-control) { font-size:.875rem; padding:.3rem .6rem; }
 #vm-summary { border:0; background:transparent; }
@@ -859,10 +856,23 @@ body #main.fleet-layout {
 }
 .fleet-results { min-width:0; padding:1.5rem clamp(1rem,2vw,2rem); }
 .fleet-tree {
-    position:sticky; top:4rem; height:calc(100dvh - 4rem); display:flex; flex-direction:column;
+    position:sticky; top:var(--navbar-height,4rem); height:calc(100dvh - var(--navbar-height,4rem));
+    display:flex; flex-direction:column; min-width:0;
     background:var(--bs-tertiary-bg); border-right:1px solid var(--bs-border-color); font-size:.875rem;
 }
+body:has(#main.fleet-layout) { padding-bottom:0 !important; }
+body:has(#main.fleet-layout) .molnheim-nav { margin-bottom:0 !important; }
 .with-sidebar .fleet-tree { top:0; height:100dvh; }
+.tree-toolbar input { min-width:0; }
+.inventory-collapsed .tree-toolbar { justify-content:center; }
+@media (min-width:992px) {
+    body #main.fleet-layout.inventory-collapsed { grid-template-columns:3rem minmax(0,1fr); }
+}
+@media (max-width:991px) {
+    .fleet-layout.inventory-collapsed .fleet-tree { height:auto; }
+    .inventory-collapsed .tree-toolbar { justify-content:start; }
+    #inventory-toggle i { display:inline-block; transform:rotate(90deg); }
+}
 .fleet-scroll { flex:1; overflow:auto; padding:0 .45rem 1rem; }
 .fleet-tree summary { display:flex; align-items:center; cursor:pointer; }
 .fleet-tree summary::-webkit-details-marker { display:none; }
@@ -874,6 +884,8 @@ body #main.fleet-layout {
 .fleet-tree .tree-link:hover,.fleet-tree .tree-link[aria-current] { background:var(--bs-secondary-bg); color:var(--bs-link-color); }
 .fleet-tree .tree-link[aria-current] { box-shadow:inset 3px 0 var(--bs-primary); font-weight:600; }
 .fleet-tree small { margin-left:auto; color:var(--bs-secondary-color); }
+.fleet-tree [data-move] { cursor:grab; }
+.fleet-tree .tree-drop > .tree-link { background:var(--bs-primary-bg-subtle); box-shadow:inset 0 0 0 2px var(--bs-primary); }
 .tree-level { margin-left:.5rem; padding-left:.4rem; border-left:1px solid var(--bs-border-color); }
 .fleet-tree [hidden] { display:none !important; }
 @media (max-width: 991px) {
@@ -881,8 +893,6 @@ body #main.fleet-layout {
     .fleet-layout .fleet-tree { position:static; height:38dvh; border-right:0; border-bottom:1px solid var(--bs-border-color); }
 }
 
-.fleet-tree .tree-add { display:grid; place-items:center; width:1.75rem; height:1.75rem; font-size:1.2rem; border-radius:.35rem; }
-.fleet-tree .tree-add:hover, .fleet-tree .tree-add:focus-visible { background:var(--bs-secondary-bg); }
 
 .host-charts h3 { line-height:2rem; }
 .host-key [data-range] { font-variant-numeric:tabular-nums; white-space:pre; }
@@ -906,9 +916,13 @@ html[data-density=compact] .molnheim-nav .nav-link { padding-block:.32rem; }
 .with-sidebar .molnheim-nav > .container { padding-inline:.35rem; }
 .with-sidebar .navbar-brand .molnheim-nav-logo { width:7.6rem; height:auto; }
 .with-sidebar.icons-only { --rail:4rem; }
-.icons-only .navbar-brand { display:none; }
+.nav-ship, .with-sidebar #navbar .top-menu-only, .icons-only .molnheim-nav-logo { display:none; }
+.icons-only .navbar-brand { margin:0; width:100%; }
+.icons-only .nav-ship { display:block; margin:auto; }
+.icons-only #navbar { margin-top:.4rem; }
+.icons-only #navbar .nav-link, .icons-only #navbar .dropdown-item { min-height:2.2rem; }
 .icons-only .molnheim-nav > .container { justify-content:center; }
-.icons-only #navbar :is(.nav-link,.dropdown-item) { justify-content:center; padding:.65rem 0; gap:0; }
+.icons-only #navbar :is(.nav-link,.dropdown-item) { justify-content:center; padding:.42rem 0; gap:0; }
 .icons-only #navbar :is(.nav-link,.dropdown-item) > span { position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden; }
 .icons-only #navbar :is(i,svg) { margin:0; flex-shrink:0; }
 .icons-only #navbar .nav-item.dropdown { margin-top:.3rem; padding-top:.3rem; }

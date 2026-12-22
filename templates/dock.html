@@ -1,7 +1,7 @@
 {% load i18n static %}
-<div id="notifications" class="toast-container position-fixed end-0 p-3" style="top:4rem" aria-live="polite" data-close="{% trans 'Close' %}" data-user="{{ user.pk }}"></div>
+<div id="notifications" class="toast-container position-fixed end-0 bottom-0 p-3" aria-live="polite" data-close="{% trans 'Close' %}" data-user="{{ user.pk }}"></div>
 <dialog id="work-dock" class="small shadow" aria-labelledby="work-title" data-activity="{% url 'activity' %}" data-inventory="{% url 'inventory' %}">
-  <form method="dialog" class="d-flex align-items-center p-3 border-bottom"><h2 id="work-title" class="h5 mb-0">{% trans "Alarms" %}</h2><button class="btn-close ms-auto" aria-label="{% trans 'Close' %}"></button></form>
+  <form method="dialog" class="d-flex align-items-center p-3 border-bottom"><strong id="work-title" class="h5 mb-0">{% trans "Alarms" %}</strong><button class="btn-close ms-auto" aria-label="{% trans 'Close' %}"></button></form>
   <div id="work-tree" hidden></div>
   <div id="work-jobs" hidden></div>
 </dialog>

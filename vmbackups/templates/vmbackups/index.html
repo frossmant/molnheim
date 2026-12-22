@@ -8,13 +8,18 @@
 
 {% block title %}{% trans "Backups" %}{% endblock %}
 
-{% block page_heading %}{% trans "Backups" %}{% endblock page_heading %}
+{% block page_heading %}{% if scope_title %}{{ scope_title }} · {% endif %}{% trans "Backups" %}{% endblock page_heading %}
 
 {% block page_heading_extra %}<a class="btn btn-outline-primary btn-sm" href="{% url 'vmbackups:panel' %}">{% bs_icon 'archive' %} Molnheim</a>
 <a class="btn btn-outline-primary btn-sm" href="{% url 'vmbackups:policies' %}">{% bs_icon 'list-task' %} {% trans "Schedules" %}</a>
 <a class="btn btn-outline-primary btn-sm" href="{% url 'vmbackups:targets' %}">{% bs_icon 'hdd-network' %} {% trans "Backup targets" %}</a>{% endblock page_heading_extra %}
 
 {% block content %}
+{% include "fleet_context.html" %}
+{% if active_cluster %}
+<p class="text-body-secondary small">{% trans "Showing backups of VMs currently in this cluster. Schedules and backup targets are shared across clusters." %}
+<a href="{% url 'vmbackups:index' %}">{% trans "All backups" %}</a></p>
+{% endif %}
 <details class="card mb-3">
 <summary class="card-header">{% trans "Backup protection" %} · {{ covered }}/{{ coverage|length }}
 <span class="ms-3">{% trans "Verified" %} {{ verified }}</span>
@@ -28,6 +33,7 @@
 </tr>{% endfor %}</tbody></table></div></details>
     {% if rows or vm or target or state %}{# while there is a backup to filter #}
     <form method="get" class="row g-2 mb-3" aria-label="{% trans "Filter" %}" data-filter-form>
+        {% for key,value in cluster_fields.items %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endfor %}
         <div class="col-12 col-md">
             <label class="visually-hidden" for="filter-vm">{% trans "VM" %}</label>
             <input type="search" class="form-control" id="filter-vm" name="vm" value="{{ vm }}" placeholder="{% trans "VM name" %}">
@@ -53,7 +59,7 @@
         </div>
         {% if vm or target or state %}
         <div class="col-12 col-md-auto">
-            <a class="btn btn-link" href="{% url 'vmbackups:index' %}">{% trans "Clear the filters" %}</a>
+            <a class="btn btn-link" href="{% url 'vmbackups:index' %}{% if active_cluster %}?{{ physical_query }}{% endif %}">{% trans "Clear the filters" %}</a>
         </div>
         {% endif %}
     </form>

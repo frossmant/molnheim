@@ -123,16 +123,27 @@ def inventory(request):
         return {"name": name, "icon": icon, "children": {}, "hosts": []}
 
     hosts = list(Compute.objects.order_by("name").prefetch_related("tags"))
-    sites = {name: branch(name, "bi-buildings") for name in Datacenter.names(hosts)}
+    organizations = {}
+
+    def folder(customer, site, cluster=""):
+        name = customer or "Default"
+        node = organizations.setdefault(customer, branch(name, "bi-people"))
+        for icon, label in (("bi-buildings", site), ("bi-diagram-3", cluster)):
+            if label:
+                node = node["children"].setdefault(label, branch(label, icon))
+        return node
+
+    clusters = list(Cluster.objects.all())
+    for org, site in fleet_tree.branches(hosts, clusters):
+        folder(org, site)
+    for cluster in clusters:
+        folder(cluster.customer, cluster.datacenter, cluster.name)
     by_host = defaultdict(list)
     for vm in vms:
         by_host[vm.compute_id].append(vm)
     for host in hosts:
         host.guests = by_host[host.pk]
-        node = sites[host.site_name]
-        for icon, name in (("bi-people", host.customer), ("bi-diagram-3", host.cluster)):
-            if name:
-                node = node["children"].setdefault((icon, name), branch(name, icon))
+        node = folder(host.customer, host.site_name, host.cluster)
         node["hosts"].append(host)
 
     def ordered(nodes):
@@ -140,7 +151,7 @@ def inventory(request):
             node["children"] = ordered(node["children"])
         return sorted(nodes.values(), key=lambda node: node["name"])
 
-    return render(request, "inventory.html", {"sites": ordered(sites)})
+    return render(request, "inventory.html", {"sites": ordered(organizations)})
 
 
 @superuser_only
@@ -195,6 +206,56 @@ def rename_branch(hosts, site, org, name):
     return True
 
 
+def create_branch(request, hosts, kind):
+    """Only the new name is editable. Resolve its parent from the inventory."""
+    from django.urls import reverse
+    from urllib.parse import urlencode
+
+    org, site = request.GET.get("customer", ""), request.GET.get("site", "")
+    titles = {"organization": _("Create organization"), "site": _("Create site"), "cluster": _("Create cluster")}
+    form = forms.Form(request.POST if request.method == "POST" else None)
+    form.fields["name"] = forms.CharField(max_length=80, label=_("Name"),
+        widget=forms.TextInput(attrs={"class": "form-control", "autofocus": True}))
+    orgs = Organization.objects
+    clusters = Cluster.objects
+    pairs = fleet_tree.branches(hosts, clusters.all())
+    names = {customer for customer, _site in pairs}
+    parents = []
+    if kind != "organization":
+        if org not in names:
+            raise Http404
+        parents.append(org or "Default")
+    if kind == "cluster":
+        if not site or (org, site) not in pairs:
+            raise Http404
+        parents.append(site)
+    if form.is_valid():
+        name = form.cleaned_data["name"]
+        if kind == "organization":
+            duplicate = name == "Default" or name in names
+            path = dict(customer=name)
+        elif kind == "site":
+            duplicate = (org, name) in pairs
+            path = dict(site=name, customer=org)
+        else:
+            duplicate = clusters.filter(customer=org, datacenter=site, name=name).exists()
+            path = dict(site=site, customer=org, cluster=name)
+        if duplicate:
+            form.add_error("name", _("This name is already in use."))
+        else:
+            with audit(request, None, "Inventory", f"create {kind} {' / '.join([*parents, name])}"):
+                if kind == "organization":
+                    orgs.get_or_create(name=name, site="")
+                elif kind == "site":
+                    Datacenter.objects.get_or_create(name=name)
+                    orgs.get_or_create(name=org, site=name)
+                else:
+                    clusters.get_or_create(customer=org, datacenter=site, name=name)
+            return redirect(reverse("computes") + "?" + urlencode(path))
+    return render(request, "placement.html", {**fleet_tree.tree(request, hosts), "branch_form": form,
+                  "branch_title": titles[kind], "parent_path": " / ".join(parents)})
+
+
 @superuser_only
 @require_http_methods(["GET", "POST"])
 @transaction.atomic
@@ -205,6 +266,8 @@ def placement(request):
             raise Http404
         selected = get_object_or_404(Cluster.objects.select_for_update(), pk=request.GET["manage"])
     hosts = list(Compute.objects.prefetch_related("tags").order_by("name"))
+    if request.GET.get("create") in ("organization", "site", "cluster"):
+        return create_branch(request, hosts, request.GET["create"])
     if selected and "placement_rule" in request.POST:
         rule = request.POST["placement_rule"]
         if rule not in dict(Cluster.POLICIES):
@@ -215,6 +278,24 @@ def placement(request):
             selected.placement_rule = rule
             selected.save(update_fields=["placement_rule"])
         return redirect(request.get_full_path())
+    if selected and "assign" in request.GET:
+        name = request.GET["assign"]
+        members = [h.pk for h in hosts if selected.contains(h)]
+        guests = Instance.objects.filter(compute_id__in=members, is_template=False)
+        if not name or (name not in selected.vm_groups and not guests.filter(vm_group=name).exists()):
+            raise Http404
+        form = forms.Form(request.POST if request.method == "POST" else None)
+        form.fields["guests"] = forms.ModelMultipleChoiceField(
+            queryset=guests.exclude(vm_group=name).order_by("name"), widget=forms.CheckboxSelectMultiple,
+            label=_("Virtual machines"))
+        if form.is_valid():
+            for vm in form.cleaned_data["guests"].select_related("compute"):
+                if not selected.contains(vm.compute):
+                    return render(request, "placement_conflict.html", status=409)
+                set_group(request, vm, name)
+            return redirect("placement")
+        return render(request, "placement.html", {**fleet_tree.tree(request, hosts), "assignment": form,
+                      "selected": selected, "group_name": name})
     if selected and "group" in request.GET:
         form = forms.Form(request.POST if request.method == "POST" else None)
         form.fields["name"] = forms.CharField(max_length=80, label=_("VM group"),
@@ -276,19 +357,20 @@ def placement(request):
         if (selected or creating) and duplicates.exists():
             form.add_error("cluster", _("This cluster already exists."))
         else:
-            destination = " / ".join(filter(None, (key["datacenter"], key["customer"], key["name"])))
+            destination = " / ".join(filter(None, (key["customer"] or "Default", key["datacenter"], key["name"])))
             with audit(request, None, f"Inventory {selected or destination}", f"save placement {destination}"):
                 Datacenter.objects.get_or_create(name=values["datacenter"])
-                if values["customer"] and "new_site" not in request.POST:
+                if values["customer"] or "new_site" in request.POST:
                     Organization.objects.get_or_create(site=values["datacenter"], name=values["customer"])
                 if selected:
                     member_ids = set(members.values_list("pk", flat=True))
                     Cluster.objects.filter(pk=selected.pk).update(**key)
+                    Cluster.objects.get_or_create(datacenter="Default", customer="", name="Default")
                     for host in hosts:
                         if selected.contains(host) and host.pk not in member_ids:
                             with audit(request, host, f"Host {host.name}", f"remove from {selected}") as entry:
-                                host.own_cluster()
-                                Compute.objects.filter(pk=host.pk).update(cluster=host.cluster)
+                                host.default_cluster()
+                                Compute.objects.filter(pk=host.pk).update(cluster=host.cluster, datacenter=host.datacenter, customer=host.customer)
                                 entry.action += f" → {host.cluster}"
                 elif new_org or "new_site" in request.POST:
                     return redirect("placement")
@@ -321,8 +403,30 @@ def vm_group(request, pk):
     if name is None or len(name) > 80 or not name.isprintable():
         from django.http import HttpResponseBadRequest
         return HttpResponseBadRequest()
-    if vm.vm_group != name.strip():
-        with audit_vm(request, vm, f"group {vm.vm_group or '—'} → {name.strip() or '—'}"):
-            vm.vm_group = name.strip()
-            vm.save(update_fields=["vm_group"])
+    if "cluster_id" in request.POST:
+        from django.utils.http import url_has_allowed_host_and_scheme
+
+        destination = request.POST.get("next", "")
+        with transaction.atomic():
+            vm = get_object_or_404(Instance.objects.select_for_update(), pk=pk, is_template=False)
+            host = Compute.objects.select_for_update().get(pk=vm.compute_id)
+            cluster = get_object_or_404(Cluster, datacenter=host.site_name, customer=host.customer, name=host.cluster)
+            if str(cluster.pk) != request.POST["cluster_id"] or request.POST.get("previous_group") != vm.vm_group:
+                raise Http404
+            if name and name not in cluster.vm_groups:
+                members = [h.pk for h in Compute.objects.prefetch_related("tags") if cluster.contains(h)]
+                if not Instance.objects.filter(compute_id__in=members, is_template=False, vm_group=name).exists():
+                    raise Http404
+            set_group(request, vm, name)
+        if destination.startswith("/") and url_has_allowed_host_and_scheme(destination, allowed_hosts=set()):
+            return redirect(destination)
+        return redirect("instances:instance", pk=vm.pk)
+    set_group(request, vm, name.strip())
     return redirect("instances:instance", pk=vm.pk)
+
+
+def set_group(request, vm, name):
+    if vm.vm_group != name:
+        with audit_vm(request, vm, f"group {vm.vm_group or '—'} → {name or '—'}"):
+            vm.vm_group = name
+            vm.save(update_fields=["vm_group"])

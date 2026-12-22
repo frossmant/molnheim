@@ -30,6 +30,7 @@
 
   <body class="pb-5"{% block body_attrs %}{% endblock %}>
 
+    {% inventory_branches as branches %}
     {% block navbar %}{# a page that leads nowhere else leaves it out #}
     {% if request.user.is_authenticated %}
     {# for the keyboard: past the menu, shown when it has the focus #}

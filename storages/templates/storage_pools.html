@@ -1,8 +1,25 @@
 {% extends "base.html" %}
 {% load i18n static %}
 {% block title %}{% trans "Storage pools" %}{% endblock %}
-{% block page_heading %}{% trans "Storage pools" %}{% endblock %}
+{% block page_heading %}{% if scope_title %}{{ scope_title }} · {% endif %}{% if media %}{% trans "Installation media" %}{% else %}{% trans "Storage pools" %}{% endif %}{% endblock %}
 {% block content %}
+{% include "fleet_context.html" %}
+{% if active_cluster and not hosts %}<a href="{% url 'placement' %}?manage={{ active_cluster }}">{% trans "Add or remove hosts" %}</a>{% endif %}
+{% if media %}
+<section class="card">
+  <h2 class="card-header h6">{% trans "Installation media pools" %}</h2>
+  <p class="card-body mb-0 text-body-secondary">{% trans "Each server uses its configured ISO pool. Open a pool to manage images, or select a different pool in server storage." %}</p>
+  <div class="list-group list-group-flush">
+    {% for host in hosts %}
+    <div class="list-group-item d-flex flex-wrap gap-3 align-items-center">
+      <a class="me-auto fw-bold" href="{% url 'overview' host.pk %}">{{ host.name }}</a>
+      {% if host.iso_pool %}<a href="{% url 'storage' host.pk host.iso_pool %}"><i class="bi bi-disc"></i> {{ host.iso_pool }}</a>{% endif %}
+      <a class="btn btn-sm btn-outline-secondary" href="{% url 'storages' host.pk %}">{% trans "Storage pools" %}</a>
+    </div>
+    {% empty %}<p class="list-group-item mb-0">{% trans "No hosts in this cluster." %}</p>{% endfor %}
+  </div>
+</section>
+{% else %}
 {% if not clusters %}<script src="{% static 'js/cluster_checks.js' %}" defer></script>{% endif %}
 <div data-clusters>
 {% regroup hosts by placement as placements %}
@@ -23,4 +40,5 @@
 {% empty %}<a href="{% url 'computes' %}">{% trans "Computes" %}</a>{% endfor %}
 </div>
 {% include "cluster_checks.html" %}
+{% endif %}
 {% endblock %}

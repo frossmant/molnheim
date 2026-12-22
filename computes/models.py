@@ -92,7 +92,7 @@ class Cluster(Model):
         return (self.datacenter, self.customer, self.name) == (host.site_name, host.customer, host.cluster)
 
     def __str__(self):
-        return " / ".join(filter(None, (self.datacenter, self.customer, self.name)))
+        return " / ".join((self.customer or "Default", self.datacenter, self.name))
 
 
 class Compute(Model):
@@ -156,7 +156,7 @@ class Compute(Model):
 
     @property
     def placement(self):
-        return " / ".join(filter(None, (self.site_name, self.customer, self.cluster)))
+        return " / ".join((self.customer or "Default", self.site_name, self.cluster))
 
     tags = ManyToManyField(Tag, blank=True, related_name="computes", verbose_name=_("tags"))
 
@@ -358,23 +358,17 @@ class Compute(Model):
             exclude = set(exclude or ()) | {"cluster"}
         super().validate_constraints(exclude=exclude)
 
-    def own_cluster(self):
-        site = self.site_name if self.pk else self.datacenter or "Default"
-        base = self.name.strip()[:80] or "Host"
-        name = base
-        number = 1
-        while not Cluster.objects.get_or_create(datacenter=site, customer=self.customer, name=name)[1]:
-            number += 1
-            suffix = f" ({number})"
-            name = base[:80 - len(suffix)] + suffix
-        self.cluster = name
+    def default_cluster(self):
+        # The empty customer key is the legacy default organization.
+        self.datacenter, self.customer, self.cluster = "Default", "", "Default"
+        Cluster.objects.get_or_create(datacenter=self.datacenter, customer=self.customer, name=self.cluster)
 
     @transaction.atomic
     def save(self, *args, **kwargs):
         if not self.cluster.strip():
-            self.own_cluster()
+            self.default_cluster()
             if kwargs.get("update_fields"):
-                kwargs["update_fields"] = set(kwargs["update_fields"]) | {"cluster"}
+                kwargs["update_fields"] = set(kwargs["update_fields"]) | {"datacenter", "customer", "cluster"}
         elif not self.pk or not kwargs.get("update_fields") or "cluster" in kwargs["update_fields"]:
             Cluster.objects.get_or_create(datacenter=self.site_name if self.pk else self.datacenter or "Default",
                                           customer=self.customer, name=self.cluster)

@@ -1,12 +1,14 @@
 {% load i18n vm_states %}
 {% for branch in branches %}
-<details data-key="{{ branch.query }}" {% if branch.kind != "group" %}open{% endif %}>
-  <summary>
+<details data-key="{{ branch.kind }}:{{ branch.query }}" {% if branch.kind != "group" %}open{% endif %}>
+  <summary {% if branch.kind == "logical" or branch.kind == "group" %}data-drop-cluster="{{ branch.cluster_id|default:'' }}" data-group="{% if branch.kind == 'group' %}{{ branch.name }}{% endif %}"{% endif %}>
     <a class="tree-link" {% if branch.kind == "host" %}data-host="{{ branch.pk }}"{% endif %} {% if branch.active %}aria-current="page"{% endif %}
-       href="{% if branch.kind == 'host' %}{% url 'overview' branch.pk %}{% elif branch.kind == 'cluster' or branch.kind == 'group' %}{% url 'instances:index' %}?{{ branch.query }}{% else %}{% url 'computes' %}?{{ branch.query }}{% endif %}">
+       href="{% if branch.kind == 'host' %}{% url 'overview' branch.pk %}{% elif branch.kind == 'group' or branch.kind == 'logical' %}{% url 'instances:index' %}?{{ branch.query }}{% else %}{% url 'computes' %}?{{ branch.query }}{% endif %}">
       {% if branch.kind == "site" %}<i class="bi bi-buildings"></i>
       {% elif branch.kind == "organization" %}<i class="bi bi-people"></i>
       {% elif branch.kind == "cluster" %}<i class="bi bi-diagram-3"></i>
+      {% elif branch.kind == "physical" %}<i class="bi bi-server"></i>
+      {% elif branch.kind == "logical" %}<i class="bi bi-collection"></i>
       {% elif branch.kind == "group" %}<i class="bi bi-folder2"></i>
       {% else %}<i class="bi bi-hdd-rack {% if branch.online == True %}text-success{% elif branch.online == False %}text-danger{% endif %}"></i>{% endif %}
       <span>{{ branch.name }}</span>{% if branch.kind != "host" %}<small>{{ branch.count }}</small>{% endif %}
@@ -18,24 +20,31 @@
         <a href="{% url 'networks' branch.pk %}">{% trans "Networks" %}</a>
         <a href="{% url 'compute_diagnostics' branch.pk %}">{% trans "Diagnostics" %}</a>
       {% elif branch.kind == "cluster" and branch.pk %}
-        <a href="{% url 'computes' %}?{{ branch.query }}">{% trans "Hosts" %}</a>
+        <a href="{% url 'computes' %}?{{ branch.query }}">{% trans "Cluster overview" %}</a>
         <a href="{% url 'placement' %}?manage={{ branch.pk }}">{% trans "Add or remove hosts" %}</a>
         <a href="{% url 'placement' %}?manage={{ branch.pk }}&amp;group=1">{% trans "Create VM group" %}</a>
+        <a href="{% url 'storage_pools' %}?{{ branch.query }}">{% trans "Storage" %}</a>
         <a href="{% url 'balance' %}?{{ branch.query }}">{% trans "Balance" %}</a>
-      {% elif branch.kind == "site" or branch.kind == "organization" %}
-        <a href="{% url 'placement' %}?create=1&amp;{{ branch.query }}">{% trans "Create cluster" %}</a>
+        <a href="{% url 'instances:index' %}?new=1&amp;{{ branch.query }}">{% trans "Add virtual machine" %}</a>
+      {% elif branch.kind == "physical" and branch.cluster_id %}
+        <a href="{% url 'placement' %}?manage={{ branch.cluster_id }}">{% trans "Add or remove hosts" %}</a>
+      {% elif branch.kind == "logical" and branch.cluster_id %}
+        <a href="{% url 'placement' %}?manage={{ branch.cluster_id }}&amp;group=1">{% trans "Create VM group" %}</a>
+        <a href="{% url 'instances:index' %}?new=1&amp;{{ branch.query }}">{% trans "Add virtual machine" %}</a>
+      {% elif branch.kind == "site" %}
+        <a href="{% url 'placement' %}?create=cluster&amp;{{ branch.query }}">{% trans "Create cluster" %}</a>
+      {% elif branch.kind == "organization" %}
+        <a href="{% url 'placement' %}?create=site&amp;{{ branch.query }}">{% trans "Create site" %}</a>
+      {% elif branch.kind == "group" %}
+        {% if branch.cluster_id %}<a href="{% url 'placement' %}?manage={{ branch.cluster_id }}&amp;assign={{ branch.name|urlencode }}">{% trans "Add VMs to group" %}</a>{% endif %}
+        <a href="{% url 'instances:index' %}?{{ branch.query }}">{% trans "View virtual machines" %}</a>
       {% endif %}
     </template>
-    {% if branch.kind == "cluster" and branch.pk %}
-      <a class="tree-add" href="{% url 'placement' %}?manage={{ branch.pk }}&amp;group=1" title="{% trans 'Create VM group' %}" aria-label="{% trans 'Create VM group' %} · {{ branch.name }}">+</a>
-    {% elif branch.kind == "site" or branch.kind == "organization" %}
-      <a class="tree-add" href="{% url 'placement' %}?create=1&amp;{{ branch.query }}" title="{% trans 'Create cluster' %}" aria-label="{% trans 'Create cluster' %} · {{ branch.name }}">+</a>
-    {% endif %}
   </summary>
   <div class="tree-level">
     {% if branch.children %}{% include "fleet_branch.html" with branches=branch.children %}{% endif %}
     {% for vm in branch.vms %}
-      <a class="tree-link" data-host="{{ vm.compute_id }}" data-uuid="{{ vm.uuid }}" {% if vm.pk == current_vm.pk %}aria-current="page"{% endif %} href="{% url 'instances:instance' vm.pk %}">
+      <a class="tree-link" draggable="true" data-move="{% url 'vm_group' vm.pk %}" data-cluster="{{ branch.cluster_id|default:'' }}" data-group="{{ vm.vm_group }}" data-host="{{ vm.compute_id }}" data-uuid="{{ vm.uuid }}" {% if vm.pk == current_vm.pk %}aria-current="page"{% endif %} href="{% url 'instances:instance' vm.pk %}">
         {% if vm.tree_info %}{% vm_state vm.tree_info.0 as state %}<i class="bi bi-display text-{{ state.1 }}" aria-label="{{ state.0 }}"></i>{% else %}<i class="bi bi-display"></i>{% endif %}
         <span>{{ vm.name }}</span>
       </a>
@@ -44,6 +53,7 @@
         <a href="{{ detail }}#access">{% trans "Console" %}</a>
         <a href="{{ detail }}#resize">{% trans "Compute" %}</a>
         <a href="{{ detail }}#graphics">{% trans "Stats" %}</a>
+        <a href="{{ detail }}?group_picker=1">{% trans "VM group" %}</a>
         <a href="{{ detail }}#settings">{% trans "Settings" %}</a>
         <a href="{{ detail }}#migrate">{% trans "Migrate" %}</a>
       </template>

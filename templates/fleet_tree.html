@@ -1,12 +1,24 @@
 {% load i18n static vm_states %}
 {% vm_state 1 as running %}{% vm_state 3 as paused %}{% vm_state 5 as stopped %}
 <div id="tree-actions" popover="auto" class="shadow rounded border p-1 bg-body"></div>
-<aside class="fleet-tree" data-online="{% trans 'Online' %}" data-states="{% url 'instances:states' %}" data-running="{{ running.0 }}" data-paused="{{ paused.0 }}" data-stopped="{{ stopped.0 }}" data-unknown="{% trans 'Unknown' %}" data-actions="{% trans 'Actions' %}" data-user="{{ request.user.pk }}" aria-label="{% trans 'Inventory' %}">
-  <div class="p-2"><input type="search" class="form-control form-control-sm" aria-label="{% trans 'Search' %}" placeholder="{% trans 'Search' %}"></div>
-  <div class="fleet-scroll">
+<form hidden id="inventory-move" method="post">
+  {% csrf_token %}
+  <input type="hidden" name="cluster_id">
+  <input type="hidden" name="previous_group">
+  <input type="hidden" name="vm_group">
+  <input type="hidden" name="next" value="{{ request.get_full_path }}">
+</form>
+<aside class="fleet-tree" data-online="{% trans 'Online' %}" data-states="{% url 'instances:states' %}" data-running="{{ running.0 }}" data-paused="{{ paused.0 }}" data-stopped="{{ stopped.0 }}" data-unknown="{% trans 'Unknown' %}" data-user="{{ request.user.pk }}" aria-label="{% trans 'Inventory' %}">
+  <div class="tree-toolbar d-flex align-items-center gap-1 p-2"><input type="search" class="form-control form-control-sm" aria-label="{% trans 'Search' %}" placeholder="{% trans 'Search' %}">
+    <button id="inventory-toggle" type="button" class="btn btn-sm text-body" aria-controls="inventory-list" aria-expanded="true"
+            data-collapse="{% trans 'Collapse inventory' %}" data-expand="{% trans 'Expand inventory' %}" aria-label="{% trans 'Collapse inventory' %}">
+      <i class="bi bi-chevron-bar-left" aria-hidden="true"></i>
+    </button>
+  </div>
+  <div class="fleet-scroll" id="inventory-list">
     <div class="d-flex align-items-center">
-      <a class="tree-link" href="{% url 'computes' %}" {% if not scope_query and not selected %}aria-current="page"{% endif %}><i class="bi bi-globe"></i> {% trans "Inventory" %}</a>
-      <a class="tree-add" href="{% url 'placement' %}?create=1" aria-label="{% trans 'Create cluster' %}" title="{% trans 'Create cluster' %}">+</a>
+      <a class="tree-link" href="{% url 'computes' %}" {% if not scope_query and not selected and not compute %}aria-current="page"{% endif %}><i class="bi bi-globe"></i> <span>{% trans "Inventory" %}</span></a>
+      <template><a href="{% url 'placement' %}?create=organization">{% trans "Create organization" %}</a></template>
     </div>
     {% include "fleet_branch.html" %}
   </div>

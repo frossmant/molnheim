@@ -67,7 +67,10 @@ class PageTests(TestCase):
 
     def test_inventory_remains_visible_on_detail_pages(self):
         pages = dict(self.pages())
-        for name in ("instances:instance", "overview", "computes", "instances:index"):
+        for name in ("instances:instance", "overview", "computes", "instances:index", "instances",
+                     "storages", "networks", "network", "interfaces", "nwfilters", "virtsecrets", "nodedevs"):
+            if name in ("instances", "storages", "networks", "network", "interfaces", "nwfilters", "virtsecrets", "nodedevs"):
+                self.assertEqual(len(pages[name].xpath('//aside[@class="fleet-tree"]//a[@aria-current="page" and @data-host]')), 1, name)
             tree, = pages[name].xpath('//aside[@class="fleet-tree"]')
             # Menu templates are inert until a row is opened.
             self.assertTrue(tree.xpath('.//template/a[contains(@href, "#resize")]'))
@@ -75,8 +78,8 @@ class PageTests(TestCase):
                 menu.drop_tree()
             self.assertNotIn("Storage", tree.text_content())
             self.assertNotIn("Networks", tree.text_content())
-            self.assertNotIn("Physical", tree.text_content())
-            self.assertNotIn("Logical", tree.text_content())
+            for kind in ("Physical", "Logical"):
+                self.assertTrue(tree.xpath(f'.//details[starts-with(@data-key,"{kind.lower()}:")]/summary/a/span[text()="{kind}"]'))
         self.assertTrue(pages["instances:instance"].xpath('//button[@id="overview-tab" and @aria-selected="true"]'))
         active, = pages["instances:instance"].xpath('//aside[@class="fleet-tree"]//a[@aria-current="page"]')
         self.assertEqual(active.text_content().strip(), "test")

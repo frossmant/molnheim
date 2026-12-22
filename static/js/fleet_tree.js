@@ -10,6 +10,21 @@
     }
     const scroll = tree.querySelector('.fleet-scroll');
     const search = tree.querySelector('input');
+    const toggle = tree.querySelector('#inventory-toggle');
+    function setCollapsed(collapsed) {
+        tree.closest('.fleet-layout').classList.toggle('inventory-collapsed', collapsed);
+        toggle.setAttribute('aria-expanded', String(!collapsed));
+        toggle.title = collapsed ? toggle.dataset.expand : toggle.dataset.collapse;
+        toggle.setAttribute('aria-label', toggle.title);
+        toggle.firstElementChild.className = collapsed ? 'bi bi-chevron-bar-right' : 'bi bi-chevron-bar-left';
+        search.hidden = scroll.hidden = collapsed;
+    }
+    setCollapsed(read('collapsed') === '1');
+    toggle.onclick = () => {
+        setCollapsed(!scroll.hidden);
+        save('collapsed', scroll.hidden ? '1' : '0');
+        if (!scroll.hidden) scroll.scrollTop = Number(read('scroll'));
+    };
     const nodes = [...tree.querySelectorAll('details')];
     for (const node of nodes) {
         const saved = read(node.dataset.key);
@@ -25,7 +40,53 @@
         const box = active.getBoundingClientRect(), panel = scroll.getBoundingClientRect();
         if (box.top < panel.top || box.bottom > panel.bottom) scroll.scrollTop += box.top - panel.top - 50;
     }
-    scroll.addEventListener('scroll', () => save('scroll', scroll.scrollTop));
+    scroll.addEventListener('scroll', () => { if (!scroll.hidden) save('scroll', scroll.scrollTop); });
+    const move = document.getElementById('inventory-move');
+    let dragged, highlighted;
+    function highlight(target) {
+        highlighted?.classList.remove('tree-drop');
+        highlighted = target;
+        highlighted?.classList.add('tree-drop');
+    }
+    tree.addEventListener('dragstart', event => {
+        dragged = event.target.closest('[data-move]');
+        if (!dragged?.dataset.cluster) return;
+        event.dataTransfer.clearData();
+        event.dataTransfer.setData('text/plain', dragged.querySelector('span').textContent);
+        event.dataTransfer.effectAllowed = 'move';
+    });
+    function destination(event) {
+        const target = event.target.closest('[data-drop-cluster]');
+        return target && dragged?.dataset.cluster && target.dataset.dropCluster === dragged.dataset.cluster &&
+            target.dataset.group !== dragged.dataset.group ? target : null;
+    }
+    tree.addEventListener('dragover', event => {
+        if (!dragged) return;
+        event.preventDefault();
+        const target = destination(event);
+        event.dataTransfer.dropEffect = target ? 'move' : 'none';
+        if (target !== highlighted) highlight(target);
+    });
+    tree.addEventListener('dragleave', event => {
+        if (!tree.contains(event.relatedTarget)) highlight(null);
+    });
+    tree.addEventListener('dragend', () => {
+        dragged = null;
+        highlight(null);
+    });
+    tree.addEventListener('drop', event => {
+        if (!dragged) return;
+        event.preventDefault();
+        const target = destination(event);
+        highlight(null);
+        if (!target) return;
+        move.action = dragged.dataset.move;
+        move.elements.cluster_id.value = dragged.dataset.cluster;
+        move.elements.previous_group.value = dragged.dataset.group;
+        move.elements.vm_group.value = target.dataset.group;
+        save(target.parentElement.dataset.key, '1');
+        move.requestSubmit();
+    });
     const menu = document.getElementById('tree-actions');
     for (const link of tree.querySelectorAll('.tree-link')) {
         const template = link.nextElementSibling;
@@ -37,11 +98,8 @@
             row.append(link, template);
         }
         if (!menu.showPopover || !template.content.querySelector('a')) continue;
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.className = 'tree-more bi bi-three-dots';
-        button.ariaLabel = tree.dataset.actions + ' · ' + link.querySelector('span').textContent;
-        template.after(button);
+        link.setAttribute('aria-haspopup', 'true');
+        link.setAttribute('aria-keyshortcuts', 'Shift+F10');
         function open(x, y) {
             const heading = document.createElement('a');
             heading.className = 'fw-bold border-bottom';
@@ -53,11 +111,6 @@
             menu.style.top = Math.max(0, Math.min(y, innerHeight - menu.offsetHeight - 8)) + 'px';
             heading.focus({preventScroll:true});
         }
-        button.onclick = event => {
-            event.preventDefault();
-            const rect = button.getBoundingClientRect();
-            open(rect.left, rect.bottom);
-        };
         link.oncontextmenu = event => {
             event.preventDefault();
             open(event.clientX, event.clientY);
@@ -65,7 +118,8 @@
         link.onkeydown = event => {
             if (event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10')) {
                 event.preventDefault();
-                button.click();
+                const rect = link.getBoundingClientRect();
+                open(rect.left, rect.bottom);
             }
         };
     }

@@ -4,6 +4,7 @@ import logging
 
 from admin.decorators import superuser_only
 from appsettings.settings import app_settings
+from computes import inventory as fleet_tree
 from computes.models import Compute
 from computes.cluster import groups
 from computes.utils import libvirt_compute_lock
@@ -80,7 +81,10 @@ def storage_pools(request):
             return HttpResponseBadRequest()
         return render(request, "pool_links.html", {"host": host, "pools": pools})
     hosts = sorted(Compute.objects.prefetch_related("tags"), key=lambda host: (host.placement, host.name))
-    return render(request, "storage_pools.html", {"hosts": hosts, "clusters": groups(hosts)})
+    navigation = fleet_tree.tree(request, hosts)
+    hosts = fleet_tree.scoped(request, hosts)
+    return render(request, "storage_pools.html", {**navigation, "hosts": hosts, "clusters": groups(hosts),
+                                                   "media": bool(navigation["active_cluster"] and request.GET.get("media") == "1")})
 
 
 def _cluster_targets(request, form, members):

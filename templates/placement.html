@@ -1,10 +1,26 @@
 {% extends 'base.html' %}
 {% load i18n %}
 {% block title %}{% trans "Site" %}{% endblock %}
-{% block page_heading %}{% if group_form %}{% trans "Create VM group" %}{% elif selected %}{% trans "Add or remove hosts" %}{% elif request.GET.create %}{% trans "Create cluster" %}{% else %}{% trans "Inventory" %}{% endif %}{% endblock %}
+{% block page_heading %}{% if assignment %}{% trans "Add VMs to group" %}{% elif branch_form %}{{ branch_title }}{% elif group_form %}{% trans "Create VM group" %}{% elif selected %}{% trans "Add or remove hosts" %}{% elif request.GET.create %}{% trans "Create cluster" %}{% else %}{% trans "Inventory" %}{% endif %}{% endblock %}
 {% block content %}
 
-{% if group_form %}
+{% if assignment %}
+<form method="post" class="card card-body">{% csrf_token %}
+  <h2 class="h5">{{ selected }} / {{ group_name }}</h2>
+  <p>{% trans "Selected VMs will leave their current groups. They stay on the same hosts." %}</p>
+  {{ assignment.guests.errors }}
+  {% for option in assignment.guests %}<label class="py-1">{{ option.tag }} {{ option.data.value.instance.name }} · {{ option.data.value.instance.compute.name }}{% if option.data.value.instance.vm_group %} / {{ option.data.value.instance.vm_group }}{% endif %}</label>
+  {% empty %}<p>{% trans "No other virtual machines in this cluster." %}</p>{% endfor %}
+  <div class="mt-3"><button class="btn btn-primary" {% if not assignment.guests|length %}disabled{% endif %}>{% trans "Add VMs to group" %}</button></div>
+</form>
+{% elif branch_form %}
+<form method="post" class="card card-body">{% csrf_token %}
+  {% if parent_path %}<p class="text-body-secondary">{{ parent_path }}</p>{% endif %}
+  <label>{{ branch_form.name.label }}{{ branch_form.name }}{{ branch_form.name.errors }}</label>
+  <div class="mt-3"><button class="btn btn-primary">{{ branch_title }}</button>
+  <a class="btn btn-link" href="{% url 'computes' %}">{% trans "Cancel" %}</a></div>
+</form>
+{% elif group_form %}
 <h2 class="h5">{{ selected }}</h2>
 <form method="post" class="d-flex gap-2 align-items-end">{% csrf_token %}
 <label>{{ group_form.name.label }}{{ group_form.name }}{{ group_form.name.errors }}</label>
@@ -30,7 +46,7 @@
   </div>
   <div class="form-text">{% trans "Preselect a host when creating a VM in this cluster. Balanced keeps the larger of CPU and memory allocation as low as possible. You can override the selection." %}</div>
 </form>
-<p>{% trans "Checked hosts join this cluster. Unchecked members each get their own cluster. Running VMs stay on their hosts." %}</p>
+<p>{% trans "Checked hosts join this cluster. Unchecked members return to the Default organization, site and cluster. Running VMs stay on their hosts." %}</p>
 {% else %}
 {% if managed and not request.GET.create %}<div class="card mb-3">
 <h2 class="card-header h6">{% trans "Clusters" %}</h2>
@@ -57,7 +73,7 @@
 <div class="table-responsive"><table class="table align-middle"><thead><tr><th>{% trans "Hosts" %}</th><th>{% trans "Site" %}</th><th>{% trans "Organization" %}</th><th>{% trans "Cluster" %}</th><th></th></tr></thead>
 <tbody>{% for host in hosts %}<tr>
 <td><label><input class="form-check-input me-2" type="checkbox" name="hosts" value="{{ host.pk }}"{% if host.pk|stringformat:"s" in form.hosts.value or host.pk in form.hosts.value %} checked{% endif %}>{{ host.name }}</label></td>
-<td>{{ host.site_name }}</td><td>{{ host.customer }}</td><td>{{ host.cluster }}</td>
+<td>{{ host.site_name }}</td><td>{{ host.customer|default:"Default" }}</td><td>{{ host.cluster }}</td>
 <td>{% if not selected %}<a href="?edit={{ host.pk }}">{% trans "Edit" %}</a>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
 <div>{% if not selected %}<button class="btn btn-primary">{% trans "Save" %}</button>{% else %}<button class="btn btn-primary">{% trans "Save changes" %}</button> <a class="btn btn-link" href="{% url 'placement' %}">{% trans "Cancel" %}</a>{% endif %} <a class="btn btn-link" href="{% url 'computes' %}">{% trans "Infrastructure" %}</a></div>
 </form>

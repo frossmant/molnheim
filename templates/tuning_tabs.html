@@ -3,5 +3,4 @@
     <a class="nav-link{% if tab == 'configuration' %} active{% endif %}"{% if tab == 'configuration' %} aria-current="page"{% endif %} href="{% url 'tuning' %}">{% trans "Instance Configuration" %}</a>
     <a class="nav-link{% if tab == 'resources' %} active{% endif %}"{% if tab == 'resources' %} aria-current="page"{% endif %} href="{% url 'tuning' %}?tab=resources">{% trans "Instance Resources" %}</a>
     <a class="nav-link{% if tab == 'hosts' %} active{% endif %}"{% if tab == 'hosts' %} aria-current="page"{% endif %} href="{% url 'tuning' %}?tab=hosts">{% trans "Host Resources" %}</a>
-    <a class="nav-link{% if request.resolver_match.url_name == 'balance' %} active{% endif %}"{% if request.resolver_match.url_name == 'balance' %} aria-current="page"{% endif %} href="{% url 'balance' %}">{% trans "Cluster Resources" %}</a>
 </nav>

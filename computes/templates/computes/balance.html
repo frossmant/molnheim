@@ -5,10 +5,10 @@
 {% load operations %}
 {% load bootstrap_icons %}
 {% block title %}{% trans "Cluster Resources" %}{% endblock %}
-{% block page_heading %}{% trans "Performance" %}{% endblock %}
+{% block page_heading %}{% if scope_title %}{{ scope_title }} · {% endif %}{% trans "Cluster Resources" %}{% endblock %}
 {% block content %}
-{% include "tuning_tabs.html" %}
-{% if scope.site %}<a class="d-inline-block mb-3" href="{% url 'computes' %}?{{ scope_query }}">← {{ scope.site }}{% if scope.customer %} / {{ scope.customer }}{% endif %}{% if scope.cluster %} / {{ scope.cluster }}{% endif %}</a>{% endif %}
+{% include "fleet_context.html" %}
+{% if scope.site and not active_cluster %}<a class="d-inline-block mb-3" href="{% url 'computes' %}?{{ scope_query }}">← {{ scope.site }}{% if scope.customer %} / {{ scope.customer }}{% endif %}{% if scope.cluster %} / {{ scope.cluster }}{% endif %}</a>{% endif %}
 {% if summaries %}
 <div class="card table-responsive mb-4">
 <table class="table align-middle mb-0">

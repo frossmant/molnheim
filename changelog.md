@@ -4,6 +4,13 @@
 
 ### Features
 
+- Right-click Inventory to create an organization, then create sites and clusters in their parent menus. Cluster menus offer VM creation and groups. Right-click a group to assign VMs from its cluster.
+- Unassigned hosts join Default / Default / Default. Migration 0022 also moves single-host clusters in the default site and organization when their names match their hosts, placement is balanced and there are no VM groups. Review matching clusters before upgrading, since cluster membership affects live migration and balancing.
+- Each cluster separates Physical hosts from Logical VMs. Drag a VM onto a group to assign it or onto Logical to ungroup it without changing hosts.
+- Select a cluster for server statistics, VMs, storage, installation media, backups and balancing. The Backups tab links to the full backup history, including deleted VMs.
+- Inventory stays visible across server tabs. Open Storage for the selected cluster or server. Search, Alarms and Storage pools leave the main sidebar. Notifications stack upward from the bottom right.
+- Inventory collapses independently of the main sidebar. Both sidebars fill the desktop viewport. The compact menu retains the ship logo and keyboard search remains available with Ctrl or Cmd K.
+
 - Administration settings now open one section per horizontal subtab, with a separate URL for each section.
 - Navigation badges for active jobs, failed jobs and alarms. Inventory and search moved out of the bottom bar.
 - Completion and failure toasts for visible jobs, with shared VM status and grouped maintenance successes.

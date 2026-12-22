@@ -592,6 +592,7 @@ def balance(request):
     for vm, _source, target in moves:
         by_pk[vm].target = hosts[target]
     return render(request, "computes/balance.html", {
+        **(fleet_tree.tree(request, list(Compute.objects.all())) if scope else {}),
         "hosts": hosts.values(), "plans": plans, "scope": scope, "summaries": summaries,
         "scope_query": urlencode(scope),
         "moves": [by_pk[vm] for vm, _source, _target in moves],
@@ -634,10 +635,10 @@ def compute_create(request, FormClass):
     form = FormClass(request.POST or None)
     testing = FormClass == SshComputeForm and "test_ssh" in request.POST
     form.fields["datacenter"] = forms.ChoiceField(
-        label=_("Datacenter"), required=not testing, choices=[("", _("Choose…"))] + [(n, n) for n in Datacenter.names()])
-    form.fields["customer"] = forms.CharField(max_length=80, required=False, label=_("Customer"))
+        label=_("Site"), initial="Default", required=not testing, choices=[("", _("Choose…"))] + [(n, n) for n in Datacenter.names()])
+    form.fields["customer"] = forms.CharField(max_length=80, required=False, label=_("Organization"))
     form.fields["cluster"] = forms.CharField(max_length=80, required=False, label=_("Cluster"),
-        help_text=_("Leave blank to create a separate cluster for this host."))
+        help_text=_("Leave blank to join the Default organization, site and cluster."))
     if testing:
         return test_connection(request, form)
     if request.method == "POST":

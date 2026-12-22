@@ -15,7 +15,7 @@ Molnheim is a web interface for managing KVM hosts and virtual machines through 
 Install Git, Docker Engine with BuildKit, and Docker Compose v2.24 or newer. For a fresh installation, run the following on the Docker host.
 
 ```bash
-git clone https://github.com/frossmant/molnheim.git
+git clone --branch codex/initial-cleanup https://github.com/frossmant/molnheim.git
 cd molnheim
 cp .env.example .env
 chmod 600 .env

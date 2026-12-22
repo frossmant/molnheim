@@ -51,3 +51,8 @@ accesslog = '-'
 access_log_format = '%({x-real-ip}i)s %(l)s %(u)s %(t)s "%(r)s" %(s)s %(b)s "%(f)s" "%(a)s" %({x-request-id}o)s'
 
 proc_name = None
+
+
+def on_starting(server):
+    from molnheim.data_lock import lock
+    server.data_lock = lock("data")

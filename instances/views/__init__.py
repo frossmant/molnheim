@@ -9,6 +9,7 @@ from accounts.models import UserInstance, UserSSHKey
 from accounts.models import VMRole
 from admin.decorators import superuser_only
 from appsettings.settings import app_settings
+from computes import inventory as fleet_tree
 from computes.forms import TagsForm
 from computes.models import Compute, Tag
 from computes.validators import validate_hostname, validate_login
@@ -66,6 +67,8 @@ def index(request):
             "computes": computes,
             "reachable_computes": [c for c in computes if c.status is True and c.ram_usage is not None],
         })
+    all_hosts = computes
+    computes = fleet_tree.scoped(request, computes)
     # read first: the poll's first answer then tells a change made while the page was read
     vm_states = utils.vm_states(request.user, computes)
     for compute in computes:
@@ -79,7 +82,7 @@ def index(request):
                                  "instance_set__userinstance_set__user", "instance_set__tags")
         instances = [inst for compute in computes for inst in compute.instance_set.all()]
     elif show_hosts:
-        instances = list(Instance.objects.order_by("name").select_related("compute").prefetch_related(
+        instances = list(Instance.objects.filter(compute__in=computes).order_by("name").select_related("compute").prefetch_related(
             "userinstance_set__user", "tags", "compute__tags"))
     else:
         instances = list(Instance.objects.filter(
@@ -89,16 +92,20 @@ def index(request):
         # a host of their own VMs is down
         own_hosts_down = any(c.status is not True for c in computes)
     utils.read_list_rows(instances, computes)
+    navigation = fleet_tree.tree(request, all_hosts, guests=True, rows=instances)
+    states_url = reverse("instances:states")
+    if navigation.get("scope_query"):
+        states_url += "?" + navigation["scope_query"]
 
     return render(
         request,
         "allinstances.html",
-        {"computes": computes, "show_hosts": show_hosts, "own_hosts_down": own_hosts_down,
+        {**navigation, "computes": computes, "show_hosts": show_hosts, "own_hosts_down": own_hosts_down,
          "fleet": fleet_summary(instances),
          "online_count": sum(c.status is True for c in computes),
          # the hosts a new VM can go to: one that stopped answering since status has no numbers
          "unreachable_computes": [c for c in computes if c.status is not True],
-         **vm_list_context(request, instances, reverse("instances:states"), vm_states)},
+         **vm_list_context(request, instances, states_url, vm_states)},
     )
 
 
@@ -169,6 +176,7 @@ def states(request):
     else:
         computes = _listed_computes(request.user, Compute.objects.all())
     computes = list(computes)
+    computes = fleet_tree.scoped(request, computes)
     fleet = not compute and request.GET.get("fleet") == "1"
     result = {"computes": utils.vm_states(request.user, computes, resources=fleet)}
     if fleet:

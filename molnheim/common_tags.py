@@ -8,6 +8,22 @@ register = template.Library()
 
 
 @register.simple_tag
+def administration_section(request):
+    match = request.resolver_match
+    if not match:
+        return ""
+    if match.view_name == "appsettings":
+        return "settings"
+    if match.view_name in ("vm_roles", "admin:logs"):
+        return "security"
+    if match.view_name.startswith(("admin:user_", "admin:group_")):
+        return "users"
+    if match.view_name.startswith("admin:tag_"):
+        return "tags"
+    return ""
+
+
+@register.simple_tag
 def app_active(request, app_name):
     # resolver_match is None on error pages such as 404
     match = request.resolver_match

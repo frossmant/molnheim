@@ -121,7 +121,7 @@ def forget(inst):
     compute is deleted. Its ownership goes to the same UUID on another
     compute (an out-of-band move) or is kept in a tombstone in case the VM
     comes back. Two other computes with the UUID: either may be a copy, so
-    the Removed VMs page shows the owners for an administrator to add."""
+    retain the ownership record without automatically assigning it to either copy."""
     elsewhere = list(Instance.objects.filter(uuid=inst.uuid).exclude(compute_id=inst.compute_id)[:2])
     if len(elsewhere) == 1:
         move_ownership(inst, elsewhere[0])
@@ -144,7 +144,7 @@ def _bury(inst):
                                   backups=list(inst.backups.values_list("pk", flat=True)))
     if tombstone.keeps_anything():
         tombstone.save()
-        _log(inst, "kept on the Removed VMs page")
+        _log(inst, "ownership retained")
     else:
         _log(inst, "left the panel (nothing to keep)")
 
@@ -172,7 +172,7 @@ def _restore(inst):
     inst.is_template, inst.protected = tombstone.is_template, tombstone.protected
     inst.save(update_fields=["is_template", "protected"])
     InstanceTombstone.objects.filter(uuid=inst.uuid).delete()
-    _log(inst, "restored from the Removed VMs page")
+    _log(inst, "ownership restored")
 
 
 def _host_domains(compute):

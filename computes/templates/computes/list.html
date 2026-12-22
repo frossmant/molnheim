@@ -4,19 +4,23 @@
 {% load static %}
 {% load bootstrap_icons %}
 {% load operations %}
-{% block title %}{% trans "Computes" %}{% endblock %}
-{% block page_heading %}{% trans "Computes" %}{% endblock page_heading %}
+{% block title %}{% trans "Infrastructure" %}{% endblock %}
+{% block page_heading %}{% trans "Infrastructure" %}{% endblock page_heading %}
 {% block page_heading_extra %}
     <a class="btn btn-outline-secondary" href="{% url 'placement' %}">{% trans "Datacenter" %}</a>
     <input id="filter" class="form-control w-auto" type="text" placeholder="{% trans 'Search' %}" aria-label="{% trans 'Search' %}">
-    {% if computes|length > 1 %}<a href="{% url 'balance' %}" class="btn btn-outline-primary">{% trans "Balance" %}</a>{% endif %}
+
     {% include 'create_comp_block.html' %}
 {% endblock page_heading_extra %}
 {% block content %}
+{% if branches %}<div class="fleet-layout">{% include "fleet_tree.html" %}<div class="fleet-results">
+{% include "fleet_context.html" %}{% endif %}
 {% include "cluster_checks.html" %}
 <div id="job-panel" aria-live="polite"></div>
 {% include "computes/attention.html" %}
-{% if not computes %}
+{% if not computes and active_cluster %}
+    <a class="btn btn-outline-primary" href="{% url 'placement' %}?manage={{ active_cluster }}">{% trans "Edit" %} · {% trans "Members" %}</a>
+{% elif not computes %}
     <section class="card card-body text-center py-5">
         <h2 class="h5">{% trans "You don't have any computes" %}</h2>
         <p>{% trans "Connect a KVM host to see its resources and manage virtual machines." %}</p>
@@ -147,6 +151,7 @@
         <button type="button" class="btn btn-link" id="clear-filters">{% trans "Clear the filters" %}</button>
     </div>
 {% endif %}
+{% if branches %}</div></div>{% endif %}
 {% endblock content %}
 
 {% block script %}

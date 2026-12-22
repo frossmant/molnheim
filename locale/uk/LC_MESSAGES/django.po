@@ -2161,11 +2161,6 @@ msgstr "варіанти"
 msgid "description"
 msgstr "опис"
 
-#: appsettings/templates/appsettings.html:4
-#: appsettings/templates/appsettings.html:6
-msgid "Edit settings"
-msgstr "Редагувати налаштування"
-
 #: appsettings/templates/appsettings.html:36
 msgid "Settings groups"
 msgstr "Групи налаштувань"
@@ -2658,33 +2653,16 @@ msgstr[3] "%(counter)s завдання в черзі понад годину"
 msgid "Computes"
 msgstr "Хости"
 
-#: computes/templates/computes/balance.html:18
-msgid ""
-"Migrations that give each host about the same share of its memory, then of "
-"its CPUs, for its running VMs: a host twice as large takes twice as much."
-msgstr ""
-"Міграції, які дають кожному хосту приблизно однакову частку його пам’яті, а "
-"потім його CPU, для його запущених ВМ: удвічі більший хост бере вдвічі "
-"більше."
-
 #: computes/templates/computes/balance.html:20
 #: computes/templates/computes/bulk_migrate.html:31
 msgid "These hosts cannot be read and are left out:"
 msgstr "Ці хости неможливо прочитати, їх не враховано:"
-
-#: computes/templates/computes/balance.html:23
-msgid "These hosts are in maintenance and are left out:"
-msgstr "Ці хости на обслуговуванні, їх не враховано:"
 
 #: computes/templates/computes/balance.html:35
 #: instances/templates/instances/snapshots_tab.html:18
 #: vmbackups/templates/vmbackups/restore_over.html:19
 msgid "Now"
 msgstr "Зараз"
-
-#: computes/templates/computes/balance.html:35
-msgid "Running VMs"
-msgstr "Запущені ВМ"
 
 #: computes/templates/computes/balance.html:36
 #: computes/templates/computes/balance.html:39
@@ -2766,27 +2744,10 @@ msgstr ""
 "Обробник виконує одне завдання за раз: задайте «Паралельність обробника» 2 "
 "або більше на сторінці налаштувань."
 
-#: computes/templates/computes/balance.html:100
-msgid "The hosts are balanced: no migration would even them out more."
-msgstr "Хости збалансовано: жодна міграція не вирівняє їх більше."
-
-#: computes/templates/computes/balance.html:105
-msgid "Stay where they are"
-msgstr "Лишаються на місці"
-
-#: computes/templates/computes/balance.html:110
-#: computes/templates/computes/balance.html:119
-msgid "Let it move"
-msgstr "Дозволити переміщення"
-
 #: computes/templates/computes/balance.html:113
 #: computes/templates/computes/bulk_migrate.html:77
 msgid "Why"
 msgstr "Чому"
-
-#: computes/templates/computes/balance.html:122
-msgid "You kept it here: tick it to let it move"
-msgstr "Ви залишили її тут: позначте, щоб дозволити переміщення"
 
 #: computes/templates/computes/bulk_migrate.html:19
 #, python-format
@@ -3464,17 +3425,6 @@ msgstr "Хост збережено, але панель не може до нь
 #, python-format
 msgid "Host %(host)s removed from the panel"
 msgstr "Хост %(host)s вилучено з панелі"
-
-#: computes/views.py:647
-#, python-format
-msgid ""
-"Its VMs keep running on the host and leave the panel; their owners are kept "
-"for %(days)s days on the Removed VMs page and come back if the host is added "
-"again."
-msgstr ""
-"Його ВМ продовжують працювати на хості й зникають із панелі; їхні власники "
-"зберігаються %(days)s днів на сторінці «Вилучені ВМ» і повертаються, якщо "
-"хост додати знову."
 
 #: console/refusals.py:6
 msgid "The serial console is turned off on this server"
@@ -5248,10 +5198,6 @@ msgstr "Перезапуск живлення"
 #: instances/templates/instance_name_cell.html:13
 msgid "more owners"
 msgstr "інших власників"
-
-#: instances/templates/instances/access_tab.html:2
-msgid "Instance access options"
-msgstr "Параметри доступу до віртуальної машини"
 
 #: instances/templates/instances/access_tab.html:7
 msgid "Screen"
@@ -10564,10 +10510,6 @@ msgstr "Головна"
 msgid "Administration"
 msgstr "Адміністрування"
 
-#: templates/navbar.html:40
-msgid "VM report (.xlsx)"
-msgstr "Звіт про ВМ (.xlsx)"
-
 #: virtsecrets/forms.py:19
 msgid "The usage cannot have control characters or line breaks"
 msgstr ""
@@ -13908,26 +13850,6 @@ msgstr "Перед міграцією перевірте місткість і �
 msgid "No migration recommendations"
 msgstr "Немає рекомендацій щодо міграції"
 
-#: instances/tuning.py:24
-msgid ""
-"Consider VirtIO for lower disk overhead. Install the guest driver before "
-"changing the boot disk."
-msgstr ""
-"Розгляньте VirtIO для зменшення витрат на дискові операції. Перед зміною "
-"завантажувального диска встановіть драйвер у гостьовій ОС."
-
-#: instances/tuning.py:32
-msgid ""
-"Consider a VirtIO adapter. Check guest drivers and network configuration "
-"first."
-msgstr ""
-"Розгляньте адаптер VirtIO. Спочатку перевірте драйвери й мережу гостьової "
-"ОС."
-
-#: instances/tuning.py:34
-msgid "Enable the guest agent for better guest visibility."
-msgstr "Увімкніть гостьовий агент для отримання додаткових відомостей."
-
 #: instances/workspace.py:25
 msgid "Inherit from"
 msgstr "Успадкувати від"
@@ -14067,28 +13989,6 @@ msgstr ""
 "Цільовий хост не може використати цей том. Перевірте спільне сховище. Щоб "
 "скопіювати сумісний файл, укажіть його абсолютний шлях у визначенні ВМ."
 
-#: instances/tuning.py:25
-msgid ""
-"Review Hyper-V enlightenments for Windows and check migration compatibility."
-msgstr "Перевірте оптимізації Hyper-V для Windows та сумісність міграції."
-
-#: instances/tuning.py:27
-msgid ""
-"Review the legacy display adapter and check guest drivers before switching."
-msgstr "Перед заміною перевірте застарілий відеоадаптер і драйвери ВМ."
-
-#: instances/tuning.py:29
-msgid "Review whether the VM should restart after a crash."
-msgstr "Перевірте, чи потрібно перезапускати ВМ після збою."
-
-#: instances/tuning.py:72
-msgid "Sustained CPU load. Review the workload and vCPU allocation."
-msgstr "Тривале навантаження на ЦП. Перевірте завдання та виділення vCPU."
-
-#: instances/tuning.py:74
-msgid "Low usable guest memory. Review memory allocation."
-msgstr "Мало доступної пам’яті у ВМ. Перевірте виділення пам’яті."
-
 #: storages/templates/create_stg_block.html:181
 msgid "Create on all cluster hosts"
 msgstr "Створити на всіх вузлах кластера"
@@ -14135,3 +14035,164 @@ msgstr "Кількість копій для зберігання"
 #: templates/panel_backup.html:14
 msgid "Backup queued for the next minute."
 msgstr "Резервне копіювання заплановано на наступну хвилину."
+
+#: computes/templates/computes/balance.html:7 templates/fleet_context.html:15
+#: templates/tuning_tabs.html:6
+msgid "Cluster Resources"
+msgstr "Ресурси кластерів"
+
+#: computes/templates/computes/balance.html:17
+msgid "Reset exclusions"
+msgstr "Скинути винятки"
+
+#: computes/templates/computes/balance.html:19
+msgid ""
+"Each cluster has its own migration plan. Uncheck a VM to keep it on its host"
+" and recalculate the recommendations."
+msgstr ""
+"Кожен кластер має власний план міграції. Зніміть позначку з ВМ, щоб залишити"
+" її на вузлі й перерахувати рекомендації."
+
+#: computes/templates/computes/balance.html:93
+msgid ""
+"No migration recommendations. Balancing requires two available hosts in the "
+"same datacenter, customer and cluster."
+msgstr ""
+"Немає рекомендацій щодо міграції. Для балансування потрібні два доступні "
+"вузли одного клієнта в одному дата-центрі й кластері."
+
+#: computes/templates/computes/list.html:7
+#: computes/templates/computes/list.html:8 templates/navbar.html:24
+msgid "Infrastructure"
+msgstr "Інфраструктура"
+
+#: computes/views.py:708
+msgid ""
+"Its VMs keep running on the host and leave the panel. Their owners are kept "
+"for %(days)s days and come back if the host is added again."
+msgstr ""
+"ВМ продовжать працювати на вузлі й зникнуть із панелі. Дані власників "
+"зберігаються %(days)s днів і відновлюються після повторного додавання вузла."
+
+#: instances/templates/dashboard.html:69
+msgid "Select a host to show its graphs."
+msgstr "Виберіть вузол для графіків."
+
+#: instances/tuning.py:25
+msgid ""
+"This VM has no Hyper-V features configured. Windows can use them to read the"
+" clock with less CPU overhead. Before enabling them in the VM XML, check "
+"that every migration host supports the same features."
+msgstr ""
+"Функції Hyper-V не налаштовано. Вони зменшують витрати процесора на читання "
+"годинника Windows. Перед увімкненням в XML ВМ перевірте підтримку на всіх "
+"цільових вузлах."
+
+#: instances/tuning.py:27
+msgid ""
+"Cirrus can limit screen resolution. If the console is hard to use, install "
+"the guest driver for a newer display adapter before switching."
+msgstr ""
+"Cirrus може обмежувати роздільність. Перед зміною відеокарти встановіть "
+"драйвер у гостьовій ОС."
+
+#: instances/tuning.py:29
+msgid ""
+"After a crash the VM stays off. Its disks are kept. Choose restart if the "
+"service should recover automatically."
+msgstr ""
+"Після збою ВМ залишається вимкненою. Диски зберігаються. Для автоматичного "
+"запуску виберіть restart."
+
+#: instances/tuning.py:34
+msgid ""
+"This disk uses an emulated controller. VirtIO can reduce CPU use during disk"
+" access. Install the VirtIO driver first or the VM may fail to boot."
+msgstr ""
+"Контролер диска емулюється. VirtIO може знизити навантаження на процесор. "
+"Спочатку встановіть драйвер, інакше ВМ може не запуститися."
+
+#: instances/tuning.py:42
+msgid ""
+"VirtIO can reduce CPU use during network transfers. Install the driver first"
+" and verify the IP settings after switching adapters."
+msgstr ""
+"VirtIO може знизити навантаження на процесор під час обміну даними. "
+"Встановіть драйвер і перевірте IP після заміни адаптера."
+
+#: instances/tuning.py:44
+msgid ""
+"The guest agent channel is missing. Enable it and run the QEMU guest agent "
+"inside the VM so the host can read guest IP addresses."
+msgstr ""
+"Канал агента відсутній. Увімкніть його та запустіть агент QEMU у ВМ, щоб "
+"вузол бачив її IP-адреси."
+
+#: instances/tuning.py:72
+msgid ""
+"The VM used at least 90% of its vCPU capacity for three intervals. Check "
+"busy processes before adding vCPUs."
+msgstr ""
+"Три інтервали ВМ використовувала щонайменше 90 % потужності vCPU. Перевірте "
+"процеси перед додаванням vCPU."
+
+#: instances/tuning.py:74
+msgid ""
+"The guest reported less than 10% usable memory in four samples. Check for "
+"swapping before adding RAM."
+msgstr ""
+"У чотирьох вимірах доступно менше 10 % пам’яті. Перевірте підкачку перед "
+"додаванням RAM."
+
+#: instances/workspace.py:174
+msgid "This cluster already exists."
+msgstr "Цей кластер уже існує."
+
+#: templates/administration_tabs.html:5 templates/administration_tabs.html:10
+msgid "User management"
+msgstr "Керування користувачами"
+
+#: templates/administration_tabs.html:6 templates/administration_tabs.html:15
+msgid "Security"
+msgstr "Безпека"
+
+#: templates/fleet_context.html:6
+msgid "Summary"
+msgstr "Зведення"
+
+#: templates/host_resources.html:3 templates/tuning_tabs.html:5
+msgid "Host Resources"
+msgstr "Ресурси вузлів"
+
+#: templates/placement.html:9
+msgid ""
+"Checked hosts join this cluster. Unchecked members leave it. Running VMs "
+"stay on their hosts."
+msgstr ""
+"Позначені вузли приєднаються до кластера. Непозначені учасники вийдуть із "
+"нього. Запущені ВМ залишаться на своїх вузлах."
+
+#: templates/placement.html:12
+msgid "Clusters"
+msgstr "Кластери"
+
+#: templates/placement_conflict.html:6
+msgid ""
+"Host assignments changed. Review the current members before saving again."
+msgstr ""
+"Призначення вузлів змінилися. Перевірте поточних учасників перед повторним "
+"збереженням."
+
+#: templates/tuning.html:8
+msgid "Recent samples flag sustained high CPU use or low available memory."
+msgstr ""
+"Останні вимірювання вказують на тривале високе навантаження на процесор або "
+"брак доступної пам’яті."
+
+#: templates/tuning_tabs.html:3
+msgid "Instance Configuration"
+msgstr "Конфігурація екземплярів"
+
+#: templates/tuning_tabs.html:4
+msgid "Instance Resources"
+msgstr "Ресурси екземплярів"

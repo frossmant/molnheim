@@ -1,6 +1,9 @@
 from collections import defaultdict
+from hashlib import sha256
 
 from django import forms
+from django.db import transaction
+from django.http import Http404
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import gettext_lazy as _
@@ -9,8 +12,9 @@ from django.views.decorators.http import require_GET, require_http_methods
 
 from accounts.models import VMRole
 from admin.decorators import superuser_only
+from computes import inventory as fleet_tree
 from computes.cluster import groups as cluster_groups
-from computes.models import Compute, Datacenter
+from computes.models import Cluster, Compute, Datacenter
 from operations.jobs import label_of
 from operations.models import Operation, last_seen, worker_gone
 from operations.utils import shown_label
@@ -131,25 +135,60 @@ class PlacementForm(forms.Form):
 
 @superuser_only
 @require_http_methods(["GET", "POST"])
+@transaction.atomic
 def placement(request):
+    selected = None
+    if request.GET.get("manage"):
+        if not request.GET["manage"].isascii() or not request.GET["manage"].isdigit() or len(request.GET["manage"]) > 18:
+            raise Http404
+        selected = get_object_or_404(Cluster.objects.select_for_update(), pk=request.GET["manage"])
     hosts = list(Compute.objects.prefetch_related("tags").order_by("name"))
-    initial = {"datacenter": "Default"}
+    initial = {"datacenter": request.GET.get("site", "Default"), "customer": request.GET.get("customer", ""),
+               "cluster": request.GET.get("cluster", ""), "hosts": request.GET.getlist("node")}
     for host in hosts:
         if str(host.pk) == request.GET.get("edit"):
             initial = dict(hosts=[host.pk], datacenter=host.site_name, customer=host.customer, cluster=host.cluster)
+    revision = ""
+    if selected:
+        # A stale form must not silently evict hosts added by another administrator.
+        placements = [(h.pk, h.site_name, h.customer, h.cluster) for h in hosts]
+        revision = sha256(repr((selected.datacenter, selected.customer, selected.name, placements)).encode()).hexdigest()
+        initial = dict(datacenter=selected.datacenter, customer=selected.customer, cluster=selected.name,
+                       hosts=[h.pk for h in hosts if selected.contains(h)])
     form = PlacementForm(request.POST if request.method == "POST" else None, initial=initial)
-    if "new_site" in request.POST:
+    creating = "new_cluster" in request.POST
+    if selected or creating or "new_site" in request.POST:
         form.fields["hosts"].required = False
+    if selected or creating:
+        form.fields["cluster"].required = True
+    if selected and request.method == "POST" and request.POST.get("revision") != revision:
+        return render(request, "placement_conflict.html", status=409)
     if form.is_valid():
         values = form.cleaned_data.copy()
-        Datacenter.objects.get_or_create(name=values["datacenter"])
-        if "new_site" in request.POST:
+        members = values.pop("hosts")
+        key = dict(datacenter=values["datacenter"], customer=values["customer"], name=values["cluster"])
+        duplicates = Cluster.objects.filter(**key)
+        if selected:
+            duplicates = duplicates.exclude(pk=selected.pk)
+        if (selected or creating) and duplicates.exists():
+            form.add_error("cluster", _("This cluster already exists."))
+        else:
+            Datacenter.objects.get_or_create(name=values["datacenter"])
+            if selected:
+                old = [host.pk for host in hosts if selected.contains(host)]
+                Compute.objects.filter(pk__in=old).exclude(pk__in=members).update(cluster="")
+                Cluster.objects.filter(pk=selected.pk).update(**key)
+            elif "new_site" in request.POST:
+                return redirect("placement")
+            elif values["cluster"]:
+                Cluster.objects.get_or_create(**key)
+            members.update(**values)
             return redirect("placement")
-        values.pop("hosts").update(**values)
-        return redirect("placement")
     fields = []
     for key in ("datacenter", "customer", "cluster"):
         form.fields[key].widget.attrs.update({"list": key, "class": "form-control"})
         names = Datacenter.names(hosts) if key == "datacenter" else sorted({getattr(h, key) for h in hosts} - {""})
         fields.append((form[key], names))
-    return render(request, "placement.html", {"hosts": hosts, "form": form, "fields": fields, "clusters": cluster_groups(hosts)})
+    return render(request, "placement.html", {**fleet_tree.tree(request, hosts),
+        "hosts": hosts if selected else fleet_tree.scoped(request, hosts), "form": form, "fields": fields,
+        "revision": revision, "managed": Cluster.objects.all(), "selected": selected, "clusters": cluster_groups(fleet_tree.scoped(request, hosts))})

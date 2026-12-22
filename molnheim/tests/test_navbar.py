@@ -3,6 +3,7 @@
 
 from django.contrib.auth import get_user_model
 from django.test import TestCase
+from django.urls import reverse
 from lxml import html
 
 from operations.models import Operation
@@ -40,6 +41,20 @@ class NavbarTests(TestCase):
         badge = self.menu().xpath('.//a[@href="/jobs/"]//span[contains(@class, "badge")]')[0]
         self.assertEqual(badge.xpath('./span[@aria-hidden="true"]')[0].text, "2")
         self.assertEqual(badge.xpath('./span[@class="visually-hidden"]')[0].text, "2 jobs not finished")
+
+    def test_administration_sections_and_retired_pages(self):
+        self.owner.is_superuser = True
+        self.owner.save()
+        nav = self.menu()
+        self.assertEqual(nav.get_element_by_id("administration").get("href"), reverse("appsettings"))
+        self.assertTrue(nav.xpath('.//a[@href="/storage-pools/"]'))
+        for name in ("admin:user_list", "admin:group_list", "vm_roles", "admin:logs", "admin:tag_list"):
+            self.assertNotIn(reverse(name), nav.xpath(".//a/@href"))
+            page = html.fromstring(self.client.get(reverse(name)).content)
+            self.assertTrue(page.xpath('//nav[@aria-label="Administration"]//a[contains(@class,"active")]'))
+        for name in ("admin:tombstone_list", "instances:vm_report"):
+            self.assertEqual(self.client.get(reverse(name)).status_code, 404)
+        self.assertEqual(self.client.post(reverse("admin:tombstone_delete", args=[1])).status_code, 404)
 
     def test_no_badge_without_unfinished_jobs(self):
         self.job(self.owner, Operation.FAILED, "a")

@@ -38,6 +38,12 @@ class DashboardTests(TestCase):
         self.assertEqual([cell.text_content() for cell in cells[1:]], ["host-a / guest-a", "Storage unavailable"])
         self.assertIn("text-danger-emphasis", cells[2].get("class"))
 
+    def test_live_and_history_are_exclusive(self):
+        page = html.fromstring(self.client.get("/", {"refresh": 30}).content)
+        self.assertEqual(page.xpath("//select[@name='hours']/option[@selected]/@value"), ["live"])
+        self.assertEqual(page.xpath("//select[@name='refresh']/option[@selected]/@value"), ["30"])
+        self.assertEqual(self.client.get("/", {"host": "none"}).context["chosen"], [])
+
     def test_graph_host_selection(self):
         other = Compute.objects.create(name="second", hostname="192.0.2.2", type=4)
         for ids, expected in [([], 2), ([other.pk], 1), ([self.host.pk, other.pk], 2)]:

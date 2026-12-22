@@ -73,7 +73,7 @@ def balance(hosts, vms):
     for host in eligible:
         if pressure(host) < 75:
             continue
-        target = min((peer for peer in eligible if host.shares_cluster(peer)), key=pressure, default=None)
+        target = min((peer for peer in eligible if peer.pk != host.pk and host.shares_cluster(peer)), key=pressure, default=None)
         if target and pressure(target) <= 65 and pressure(host) - pressure(target) >= 25:
             guests = [vm for vm in vms if vm["compute_id"] == host.pk and not vm["is_template"]]
             if guests:
@@ -100,11 +100,13 @@ def dashboard_data(request, charts=True):
         if user.is_superuser:
             context["moves"] = list(balance(hosts, context["vms"]))
         hours = {"1": 1, "168": 168, "24": 24}.get(request.GET.get("hours"), 1 if user.is_superuser else 24)
+        intervals = (5, 10, 30, 60)
+        context.update(intervals=intervals, refresh=next((n for n in intervals if str(n) == request.GET.get("refresh")), 5))
         context["live"] = user.is_superuser and request.GET.get("hours", "live") == "live"
         selected = next((h for h in hosts if str(h.pk) == request.GET.get("host")), hosts[0] if hosts else None)
         if hosts and charts:
             ids = set(request.GET.getlist("host"))
-            chosen = [host for host in hosts if str(host.pk) in ids] or hosts
+            chosen = [host for host in hosts if str(host.pk) in ids] or ([] if ids == {"none"} else hosts)
             start = timezone.now() - timedelta(hours=hours)
             samples = {host.pk: [] for host in chosen}
             query = HostSample.objects.filter(compute_id__in=list(samples), at__gte=start)

@@ -12,7 +12,7 @@ from libvirt import libvirtError
 from lxml import etree
 
 from admin.decorators import superuser_only
-from computes.cluster import groups as cluster_groups
+from .dashboard import latest
 from logs.audit import audit_vm
 from .models import Instance
 
@@ -22,16 +22,16 @@ def findings(xml):
     description = (root.findtext("description") or "").lower()
     if "windows" in description or root.xpath("//*[local-name()='os' and contains(@id, 'microsoft.com/win')]"):
         if root.find("./features/hyperv") is None:
-            yield "Windows", "Hyper-V", "xmledit", _("Review Hyper-V enlightenments for Windows and check migration compatibility.")
+            yield "Windows", "Hyper-V", "xmledit", _("This VM has no Hyper-V features configured. Windows can use them to read the clock with less CPU overhead. Before enabling them in the VM XML, check that every migration host supports the same features.")
         if root.find("./devices/video/model[@type='cirrus']") is not None:
-            yield "Video", "Cirrus", "xmledit", _("Review the legacy display adapter and check guest drivers before switching.")
+            yield "Video", "Cirrus", "xmledit", _("Cirrus can limit screen resolution. If the console is hard to use, install the guest driver for a newer display adapter before switching.")
         if root.findtext("on_crash") == "destroy":
-            yield "on_crash", "destroy", "options", _("Review whether the VM should restart after a crash.")
+            yield "on_crash", "destroy", "options", _("After a crash the VM stays off. Its disks are kept. Choose restart if the service should recover automatically.")
     for disk in root.findall("./devices/disk[@device='disk']/target"):
         bus = disk.get("bus")
         if bus in ("ide", "sata"):
             yield "disk-" + disk.get("dev", ""), bus, "disks", _(
-                "Consider VirtIO for lower disk overhead. Install the guest driver before changing the boot disk.")
+                "This disk uses an emulated controller. VirtIO can reduce CPU use during disk access. Install the VirtIO driver first or the VM may fail to boot.")
     for nic in root.findall("./devices/interface"):
         model = nic.find("model")
         mac = nic.find("mac")
@@ -39,9 +39,9 @@ def findings(xml):
             name = mac.get("address") if mac is not None else None
             if name:
                 yield "nic-" + name, model.get("type"), "network", _(
-                    "Consider a VirtIO adapter. Check guest drivers and network configuration first.")
+                    "VirtIO can reduce CPU use during network transfers. Install the driver first and verify the IP settings after switching adapters.")
     if root.find("./devices/channel/target[@name='org.qemu.guest_agent.0']") is None:
-        yield "guest-agent", "—", "options", _("Enable the guest agent for better guest visibility.")
+        yield "guest-agent", "—", "options", _("The guest agent channel is missing. Enable it and run the QEMU guest agent inside the VM so the host can read guest IP addresses.")
 
 
 def migration_volumes(destination, definitions):
@@ -69,16 +69,21 @@ def pressure(samples):
             return
         loads.append((after - before) / (end - start) / count / 1e7)
     if min(loads) >= 90:
-        yield "CPU", "≥90%", "graphics", _("Sustained CPU load. Review the workload and vCPU allocation.")
+        yield "CPU", "≥90%", "graphics", _("The VM used at least 90% of its vCPU capacity for three intervals. Check busy processes before adding vCPUs.")
     if all(row[3] is not None and row[3] < 10 for row in samples):
-        yield "RAM", "<10%", "graphics", _("Low usable guest memory. Review memory allocation.")
+        yield "RAM", "<10%", "graphics", _("The guest reported less than 10% usable memory in four samples. Check for swapping before adding RAM.")
 
 
 @superuser_only
 @require_GET
 def tuning(request):
-    return render(request, "tuning.html", {"clusters": cluster_groups(),
-                                             "guests": Instance.objects.filter(is_template=False).select_related("compute").order_by("name")})
+    tab = request.GET.get("tab")
+    if tab == "hosts":
+        hosts = sorted(latest(), key=lambda h: (h.site_name, h.customer, h.cluster, h.name))
+        return render(request, "host_resources.html", {"hosts": hosts, "tab": tab})
+    guests = Instance.objects.filter(is_template=False).select_related("compute").order_by("name")
+    return render(request, "tuning.html", {"tab": "resources" if tab == "resources" else "configuration",
+                                           "guests": guests})
 
 
 @superuser_only
@@ -87,7 +92,7 @@ def tuning(request):
 def review(request, pk):
     vm = get_object_or_404(Instance, pk=pk, is_template=False)
     try:
-        checks = list(findings(vm.inst_xml)) + list(pressure(vm.tuning_samples))
+        checks = list(pressure(vm.tuning_samples)) if request.GET.get("tab") == "resources" else list(findings(vm.inst_xml))
     except (libvirtError, etree.XMLSyntaxError):
         return HttpResponse(status=503)
     suggestions = []

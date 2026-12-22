@@ -30,12 +30,9 @@ document.addEventListener("click", function (event) {
             tab.focus();
         } else if (event.data?.type === "console-size") {
             const {width, height, bar} = event.data;
-            frame.style.width = "min(100%, " + width + "px, " + (75 * width / height) + "vh)";
-            frame.style.aspectRatio = width + " / " + height;
-            frame.style.boxSizing = "content-box";
-            frame.style.height = "auto";
-            frame.style.marginInline = "auto";
-            frame.style.height = (frame.clientWidth * height / width + bar) + "px";
+            if (![width, height, bar].every(Number.isFinite) || width <= 0 || height <= 0 || bar < 0) return;
+            // Keep the toolbar full width. noVNC centers the scaled guest inside the available height.
+            frame.style.height = (Math.min(frame.clientWidth * height / width, innerHeight * 0.75) + bar) + "px";
         }
     });
     window.addEventListener("DOMContentLoaded", () => requestAnimationFrame(start));

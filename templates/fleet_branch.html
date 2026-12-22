@@ -1,0 +1,25 @@
+{% load i18n vm_states %}
+{% for branch in branches %}
+<details open data-key="{{ branch.query }}">
+  <summary><a class="tree-link" href="?{{ branch.query }}" {% if branch.active %}aria-current="page"{% endif %}><i class="bi bi-{{ branch.icon }}"></i> {{ branch.name }} <small>{{ branch.count }}</small></a></summary>
+  <div class="tree-level">
+    {% if branch.children %}{% include "fleet_branch.html" with branches=branch.children %}{% endif %}
+    {% for host in branch.hosts %}
+      <details data-key="host-{{ host.pk }}" {% if host.tree_active %}open{% endif %}>
+        <summary><a class="tree-link" href="?{{ host.tree_query }}" {% if host.tree_active %}aria-current="page"{% endif %}>
+          {% if host.tree_online == True %}<i class="bi bi-server text-success" role="img" aria-label="{% trans 'Online' %}"></i>
+          {% elif host.tree_online == False %}<i class="bi bi-server text-danger" role="img" aria-label="{% trans 'Offline' %}"></i>
+          {% else %}<i class="bi bi-server text-secondary" role="img" aria-label="{% trans 'Unavailable' %}"></i>{% endif %}
+          {{ host.name }} <small>{{ host.tree_vms|length }}</small></a></summary>
+        <div class="tree-level">
+          {% for vm in host.tree_vms %}<a class="tree-link" href="{% url 'instances:instance' vm.pk %}">{% if vm.tree_info %}{% vm_state vm.tree_info.0 as state %}<i class="bi bi-display text-{{ state.1 }}" role="img" aria-label="{{ state.0 }}"></i>{% else %}<i class="bi bi-display"></i>{% endif %} {{ vm.name }}</a>{% endfor %}
+          <details data-host="{% url 'inventory_resources' host.pk %}">
+            <summary>{% trans "Storage" %} · {% trans "Networks" %}</summary>
+            <div data-resources>…</div>
+          </details>
+        </div>
+      </details>
+    {% endfor %}
+  </div>
+</details>
+{% endfor %}

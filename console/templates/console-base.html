@@ -20,18 +20,13 @@
 <body>
     {# the whole window, 100dvh: vh-100 would run under a phone browser's bar #}
     <div class="d-flex flex-column p-0 bg-dark" style="height: 100dvh;">
-        <nav class="navbar navbar-expand-lg console-bar border-bottom py-1" aria-label="{% trans "Console" %}">
-            <div class="container-fluid">
+        <nav class="navbar navbar-expand flex-wrap console-bar border-bottom py-1" aria-label="{% trans "Console" %}">
+            <div class="container-fluid flex-wrap">
                 <span class="navbar-brand py-0">{{ instance.name }}</span>
                 {% block navbarstatus %}{% endblock %}
                 {% block navbar %}
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse"
-                    aria-expanded="false" aria-label="{% trans 'Menu' %}">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-
-                <div class="collapse navbar-collapse">
-                    <ul class="navbar-nav me-auto">
+                <div class="flex-grow-1">
+                    <ul class="navbar-nav me-auto flex-wrap">
                         {% block navbarmenu %}{% endblock %}
                     </ul>
 

@@ -4,28 +4,33 @@
 {% load static %}
 {% load operations %}
 {% load bootstrap_icons %}
-{% block title %}{% trans "Balance" %}{% endblock %}
+{% block title %}{% trans "Cluster Resources" %}{% endblock %}
 {% block page_heading %}{% trans "Performance tuning" %}{% endblock %}
 {% block content %}
 {% include "tuning_tabs.html" %}
-<p class="text-body-secondary">{% trans "Migrations that give each host about the same share of its memory, then of its CPUs, for its running VMs: a host twice as large takes twice as much." %}</p>
-{% if unreachable %}
-<div class="alert alert-warning shadow-sm">{% trans "These hosts cannot be read and are left out:" %} {{ unreachable|join:", " }}</div>
+{% if scope.site %}<a class="d-inline-block mb-3" href="{% url 'computes' %}?{{ scope_query }}">← {{ scope.site }}{% if scope.customer %} / {{ scope.customer }}{% endif %}{% if scope.cluster %} / {{ scope.cluster }}{% endif %}</a>{% endif %}
+<form method="get" id="balance-form">
+    {% for key,value in scope.items %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endfor %}
+    {% for instance in moves %}<input type="hidden" name="shown" value="{{ instance.pk }}">{% endfor %}
+    {% for instance in pinned %}<input type="hidden" name="shown" value="{{ instance.pk }}">{% endfor %}
+</form>
+{% if pinned %}<a class="btn btn-outline-secondary btn-sm mb-3" href="{% url 'balance' %}?{{ scope_query }}">{% trans "Reset exclusions" %} ({{ pinned|length }})</a>{% endif %}
+{% if plans %}
+<p class="text-body-secondary">{% trans "Each cluster has its own migration plan. Uncheck a VM to keep it on its host and recalculate the recommendations." %}</p>
 {% endif %}
-{% if resting %}
-<div class="alert alert-secondary shadow-sm">{% trans "These hosts are in maintenance and are left out:" %} {{ resting|join:", " }}</div>
-{% endif %}
-
-{# each host's running VMs: the share of its memory now and, light to dark, after the migrations #}
+{% for plan in plans %}
+<section class="mb-4">
+<h2 class="h5"><i class="bi bi-diagram-3"></i> {{ plan.placement }}</h2>
+{% with moves=plan.moves %}
 <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3 mb-4">
-    {% for host in hosts %}
+    {% for host in plan.hosts %}
     <div class="col">
         <div class="card h-100 shadow-sm"><div class="card-body">
             <div class="d-flex justify-content-between mb-2"><span class="fw-semibold">{{ host.name }}</span>
                 <span class="small text-body-secondary">{% widthratio host.size.0 1 1024 as bytes %}{{ bytes|binary_size }}</span></div>
-            {% for bar in host.bars %}{% if forloop.first or moves %}
+            {% for bar in host.bars %}
             {% if forloop.first %}{% with memory=host.before.0 vcpus=host.before.1 %}
-            <div class="d-flex justify-content-between small"><span class="text-body-secondary">{% if moves %}{% trans "Now" %}{% else %}{% trans "Running VMs" %}{% endif %}</span>
+            <div class="d-flex justify-content-between small"><span class="text-body-secondary">{% trans "Now" %}</span>
                 <span>{% widthratio memory 1 1024 as bytes %}{{ bytes|binary_size }}, {% blocktrans count counter=vcpus %}{{ counter }} vCPU{% plural %}{{ counter }} vCPUs{% endblocktrans %} {% blocktrans count counter=host.size.1 %}on {{ counter }} CPU{% plural %}on {{ counter }} CPUs{% endblocktrans %}</span></div>
             {% endwith %}{% else %}{% with memory=host.after.0 vcpus=host.after.1 %}
             <div class="d-flex justify-content-between small mt-2"><span class="text-body-secondary">{% trans "After" %}</span>
@@ -33,27 +38,20 @@
             {% endwith %}{% endif %}
             <div class="progress" role="progressbar" style="--bs-progress-height: 0.6rem;" aria-label="{% if forloop.first %}{% trans "Memory now" %}{% else %}{% trans "Memory after" %}{% endif %}"
                  aria-valuenow="{{ bar|floatformat:0 }}" aria-valuemin="0" aria-valuemax="100">
-                <div class="progress-bar bg-primary{% if forloop.first and moves %} bg-opacity-50{% endif %}" style="width: {{ bar|stringformat:".1f" }}%"></div>
+                <div class="progress-bar bg-primary{% if forloop.first %} bg-opacity-50{% endif %}" style="width: {{ bar|stringformat:".1f" }}%"></div>
             </div>
-            {% endif %}{% endfor %}
+            {% endfor %}
         </div></div>
     </div>
     {% endfor %}
 </div>
-
-{# unticking a VM keeps it where it is and makes the proposal again #}
-<form method="get" id="balance-form">
-    {% for instance in moves %}<input type="hidden" name="shown" value="{{ instance.pk }}">{% endfor %}
-    {% for instance in pinned %}<input type="hidden" name="shown" value="{{ instance.pk }}">{% endfor %}
-</form>
-{% if moves %}
 <form method="post" class="card shadow-sm mb-4">{% csrf_token %}{% submission_key %}
     <div class="card-header fw-semibold">{% blocktrans count counter=moves|length %}Proposed migration ({{ counter }}){% plural %}Proposed migrations ({{ counter }}){% endblocktrans %}</div>
     <div class="table-responsive">
         <table class="table table-hover align-middle mb-0">
             <thead>
                 <tr>
-                    <th scope="col" class="ps-3"><input class="form-check-input" type="checkbox" id="balance-all" form="balance-form"{% if not pinned %} checked{% endif %} aria-label="{% trans "Select all" %}" title="{% trans "Select all" %}"></th>
+                    <th scope="col"><span class="visually-hidden">{% trans "VM" %}</span></th>
                     <th scope="col">{% trans "Name" %}</th>
                     <th scope="col" class="text-end">{% trans "Memory" %}</th>
                     <th scope="col" class="text-end">vCPU</th>
@@ -78,8 +76,8 @@
     </div>
     <div class="card-footer d-flex flex-wrap align-items-center gap-2">
         {% if parallel %}
-        <label class="small text-body-secondary" for="balance-parallel">{% trans "Migrations at once" %}</label>
-        <select name="parallel" id="balance-parallel" class="form-select form-select-sm w-auto">
+        <label class="small text-body-secondary" for="balance-parallel-{{ forloop.counter }}">{% trans "Migrations at once" %}</label>
+        <select name="parallel" id="balance-parallel-{{ forloop.counter }}" class="form-select form-select-sm w-auto">
             {% for n in parallel %}<option value="{{ n }}"{% if forloop.last %} selected{% endif %}>{{ n }}</option>{% endfor %}
         </select>
         {% blocktrans count counter=moves|length asvar label %}Migrate {{ counter }} VM{% plural %}Migrate {{ counter }} VMs{% endblocktrans %}
@@ -89,45 +87,11 @@
         {% endif %}
     </div>
 </form>
-{% else %}
-<div class="alert alert-success shadow-sm">{% trans "The hosts are balanced: no migration would even them out more." %}</div>
-{% endif %}
-
-{% if pinned or unmovable %}
-<div class="card shadow-sm">
-    <div class="card-header fw-semibold">{% trans "Stay where they are" %}</div>
-    <div class="table-responsive">
-        <table class="table align-middle mb-0">
-            <thead>
-                <tr>
-                    <th scope="col" class="ps-3"><span class="visually-hidden">{% trans "Let it move" %}</span></th>
-                    <th scope="col">{% trans "Name" %}</th>
-                    <th scope="col">{% trans "Host" %}</th>
-                    <th scope="col">{% trans "Why" %}</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for instance in pinned %}
-                <tr>
-                    <td class="ps-3"><input class="form-check-input" type="checkbox" name="vm" value="{{ instance.pk }}" id="balance-{{ instance.pk }}" form="balance-form" aria-label="{% trans "Let it move" %}" title="{% trans "Let it move" %}"></td>
-                    <td><label for="balance-{{ instance.pk }}">{{ instance.name }}</label></td>
-                    <td>{{ instance.compute.name }}</td>
-                    <td class="small text-body-secondary">{% trans "You kept it here: tick it to let it move" %}</td>
-                </tr>
-                {% endfor %}
-                {% for instance in unmovable %}
-                <tr>
-                    <td class="ps-3"></td>
-                    <td>{{ instance.name }}</td>
-                    <td>{{ instance.compute.name }}</td>
-                    <td class="small text-body-secondary">{% for refusal in instance.refusals %}{{ refusal }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
-</div>
-{% endif %}
+{% endwith %}
+</section>
+{% empty %}
+<p class="alert alert-secondary">{% trans "No migration recommendations. Balancing requires two available hosts in the same datacenter, customer and cluster." %}</p>
+{% endfor %}
 {% endblock %}
 {% block script %}
 <script src="{% static 'js/balance.js' %}"></script>

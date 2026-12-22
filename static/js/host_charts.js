@@ -2,6 +2,9 @@
 function drawHostCharts() {
     const group = document.querySelector('.host-charts');
     if (!group) return;
+    const interval = Number(document.querySelector('#host-filters [name=refresh]')?.value || 5) * 1000;
+    const stops = [];
+    group.stopPolling = () => stops.forEach(stop => stop());
     const start = Number(group.dataset.start);
     const duration = Number(group.dataset.hours) * 3600000;
     const hosts = new Map();
@@ -37,7 +40,7 @@ function drawHostCharts() {
                 animation:false, maintainAspectRatio:false, color:style.color,
                 scales:{
                     x:{type:'linear', grid, ...(live ? {} : {min:left, max:start + duration}),
-                        ticks:{color:style.color, maxRotation:0, maxTicksLimit:4, callback:x => format.format(x)}},
+                        ticks:{color:style.color, maxRotation:0, maxTicksLimit:10, callback:x => format.format(x)}},
                     y:{min:0, max:metric === 'temperature' ? 150 : 100, grid,
                         ticks:{color:style.color, maxTicksLimit:6, callback:y => y + unit}}
                 },
@@ -56,19 +59,19 @@ function drawHostCharts() {
                 series.push({x:time, y:value});
                 if (series.length > 10) series.shift();
                 row.querySelector('strong').textContent = value == null ? '—' : value + '%';
-                chart.options.scales.x.min = time - 45000;
+                chart.options.scales.x.min = time - 9 * interval;
                 chart.options.scales.x.max = time;
                 chart.update('none');
             });
         });
     }
-    for (const [url, writers] of hosts) watchHost(url, group, values => {
+    for (const [url, writers] of hosts) stops.push(watchHost(url, group, values => {
         const time = Date.now();
         for (const write of writers) write(values, time);
-    }, 'storage');
+    }, 'storage', interval));
 }
 
-function watchHost(path, element, draw, detail) {
+function watchHost(path, element, draw, detail, interval = 5000) {
     let token, pending = false;
     async function read() {
         if (pending || document.hidden || !element.getClientRects().length || window.sessionEnded) return;
@@ -82,13 +85,15 @@ function watchHost(path, element, draw, detail) {
             if (response.ok && !response.redirected) data = await response.json();
         } catch { /* Leave a gap when the host cannot answer. */ }
         finally { pending = false; }
+        if (!element.isConnected) return;
         token = data?.cpu_sample;
         const percent = n => Number.isFinite(n) ? Math.round(n * 10) / 10 : null;
         draw({cpu:percent(data?.cpudata), memory:percent(data?.memdata?.percent),
             storage:percent(data?.storage), topology:data?.topology});
     }
     read();
-    setInterval(read, 5000);
+    const timer = setInterval(read, interval);
+    return () => clearInterval(timer);
 }
 
 drawHostCharts();

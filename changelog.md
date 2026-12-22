@@ -4,6 +4,15 @@
 
 ### Features
 
+- Manage clusters and browse hosts, VMs, networks and storage in Infrastructure.
+- Show each dashboard graph at full width.
+- Separate configuration, instance and host metrics, and cluster migration plans in Performance tuning.
+- Group user management and security under Administration and promote Storage pools.
+
+- Show console controls across the full width of the Console tab.
+- Filter hosts and VMs by inventory branch and balance each cluster independently.
+- Update dashboard graphs as filters change and explain VM tuning recommendations.
+
 - Align dashboard events by time, target and message.
 - Manage pools by cluster and choose an existing ISO pool.
 - Check cluster storage and restrict live migration to cluster peers.

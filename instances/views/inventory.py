@@ -4,7 +4,8 @@ from accounts.models import UserInstance
 from admin.decorators import superuser_only
 from computes.models import Compute
 from django.contrib import messages
-from django.http import HttpResponse, JsonResponse
+from django.conf import settings
+from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import redirect
 from django.urls import reverse
 from django.utils import timezone
@@ -81,8 +82,10 @@ def vm_report(request):
     Every VM on every compute (shut-off ones and those the panel has not
     registered too), with its state, host, OS, size, addresses and owners,
     as an Excel workbook; a second sheet says what could not be read
-    (instances/addresses.py inventory). Linked from the Administration menu.
+    (instances/addresses.py inventory).
     """
+    if not getattr(settings, "VM_REPORT_ENABLED", False):
+        raise Http404
     known, targets = _address_scope(request.user)[1:]
     try:
         result = addresses.inventory(targets)

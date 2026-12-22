@@ -66,6 +66,23 @@ class Datacenter(Model):
         return sorted({"Default", *cls.objects.values_list("name", flat=True), *(h.site_name for h in hosts)})
 
 
+class Cluster(Model):
+    """Named placement. Existing host and job records use the full placement tuple."""
+    datacenter = CharField(max_length=80)
+    customer = CharField(max_length=80, blank=True, default="")
+    name = CharField(max_length=80)
+
+    class Meta:
+        ordering = ["datacenter", "customer", "name"]
+        constraints = [UniqueConstraint(fields=["datacenter", "customer", "name"], name="unique_cluster_placement")]
+
+    def contains(self, host):
+        return (self.datacenter, self.customer, self.name) == (host.site_name, host.customer, host.cluster)
+
+    def __str__(self):
+        return " / ".join(filter(None, (self.datacenter, self.customer, self.name)))
+
+
 class Compute(Model):
     last_connected = DateTimeField(null=True, blank=True, editable=False)
     name = CharField(_("name"), max_length=64, unique=True)

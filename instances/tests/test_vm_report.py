@@ -9,11 +9,10 @@ from computes.models import Compute, Tag
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Permission
 from django.contrib.messages import get_messages
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 from instances import addresses
 from instances.models import Instance
-from lxml import html
 from openpyxl import load_workbook
 
 UUID_A = "11111111-2222-3333-4444-00000000000a"
@@ -27,6 +26,7 @@ def vm(uuid, name, compute_id, state=1, addresses_=(), os="AlmaLinux 10.0", fami
             "macs": ["52:54:00:00:00:01"], "os": os, "os_family": family, "addresses": list(addresses_)}
 
 
+@override_settings(VM_REPORT_ENABLED=True)
 class VmReportTests(TestCase):
     def setUp(self):
         User = get_user_model()
@@ -86,14 +86,6 @@ class VmReportTests(TestCase):
                 response, inventory = self.report(user)
                 self.assertEqual(response.status_code, 403)
                 inventory.assert_not_called()
-
-    def test_the_administration_menu_offers_it_to_superusers_only(self):
-        for user, offered in ((self.admin, True), (self.owner, False)):
-            with self.subTest(user=user.username):
-                self.client.force_login(user)
-                page = html.fromstring(self.client.get(reverse("accounts:profile")).content)
-                links = page.xpath("//div[@aria-labelledby='administration']//a/@href")
-                self.assertEqual(reverse("instances:vm_report") in links, offered)
 
     def test_too_many_searches_return_to_the_list(self):
         response, _ = self.report(self.admin, side_effect=addresses.Busy)

@@ -4,7 +4,7 @@
 <form method="post" class="d-flex flex-wrap gap-2 align-items-center mb-2">{% csrf_token %}
 <input type="hidden" name="signature" value="{{ signature }}">
 <div class="flex-grow-1"><strong>{{ key }} · {{ value }}</strong><div>{{ text }}</div></div>
-<a class="btn btn-sm btn-outline-primary" href="{% url 'instances:instance' vm.pk %}#{{ tab }}">{% trans "Settings" %}</a>
+<a class="btn btn-sm btn-outline-primary" href="{% url 'instances:instance' vm.pk %}#{{ tab }}">{% if tab == "graphics" %}{% trans "Stats" %}{% else %}{% trans "Settings" %}{% endif %}</a>
 <button class="btn btn-sm btn-outline-secondary" name="action" value="ack">{% trans "Acknowledge" %}</button>
 </form>
 {% empty %}<span class="text-body-secondary">{% trans "No open recommendations" %}</span>{% endfor %}

@@ -137,6 +137,37 @@ class BalancePageTests(TestCase):
     def moved(self, page):
         return page.xpath("//form[@method='post']//input[@name='instance']/@value")
 
+    def test_separate_cluster_forms(self):
+        for index, name in enumerate(("east", "west")):
+            host = Compute.objects.create(datacenter="Other", cluster="lab", name=name,
+                                          hostname=f"198.51.100.{50+index}", login="", password="", type=4)
+            if not index:
+                self.vms["ba-2"].compute = host
+                self.vms["ba-2"].save()
+                Instance.objects.create(compute=host, name="ba-1", uuid=self.vms["ba-1"].uuid)
+        page = self.page()
+        forms = page.xpath("//form[@method='post'][.//input[@name='instance']]")
+        self.assertEqual(len(forms), 2)
+        for form in forms:
+            source, = form.xpath(".//input[@name='source']/@value")
+            target, = form.xpath(".//input[@name='target']/@value")
+            self.assertTrue(Compute.objects.get(pk=source).shares_cluster(Compute.objects.get(pk=target)))
+
+    def test_selected_branch_limits_proposals(self):
+        self.assertFalse(self.moved(self.page(site="Other", cluster="lab", customer="")))
+        page = self.page(site="Default", cluster="lab", customer="")
+        self.assertTrue(self.moved(page))
+        self.assertEqual(page.xpath("//form[@id='balance-form']//input[@name='cluster']/@value"), ["lab"])
+
+    def test_separate_sites_are_not_a_balancing_group(self):
+        self.other.datacenter = "North"
+        self.other.save()
+        page = self.page()
+        self.assertFalse(self.moved(page))
+        self.assertEqual(self.response.context["plans"], [])
+        self.assertNotContains(self.response, "The hosts are balanced")
+        self.assertNotContains(self.response, "Stay where they are")
+
     def test_a_running_vm_moves_to_the_emptier_host(self):
         page = self.page()
         self.assertEqual(self.moved(page), [str(self.vms["ba-1"].pk)])
@@ -146,14 +177,14 @@ class BalancePageTests(TestCase):
         pk = str(self.vms["ba-1"].pk)
         page = self.page(shown=pk)
         self.assertEqual(self.moved(page), [str(self.vms["ba-2"].pk)])
-        (box,) = page.xpath("//input[@name='vm'][@value=$pk]", pk=pk)
-        self.assertIsNone(box.get("checked"))  # listed to tick again
+        self.assertFalse(page.xpath("//input[@name='vm'][@value=$pk]", pk=pk))
+        self.assertTrue(page.xpath("//input[@name='shown'][@value=$pk]", pk=pk))
+        self.assertContains(self.response, "Reset exclusions")
         self.assertEqual(self.moved(self.page(shown=pk, vm=pk)), [pk])
 
     def test_a_vm_with_a_disk_the_hosts_do_not_share_cannot_move_and_still_counts(self):
         page = self.page()
-        (row,) = [row for row in page.xpath("//tr") if "ba-local" in row.text_content()]
-        self.assertIn("not on storage both hosts share", row.text_content())
+        self.assertNotContains(self.response, "ba-local")
         host = next(host for host in self.response.context["hosts"] if host == self.compute)
         self.assertEqual(host.before, [3 * 128 * 1024, 3])  # the shut-off VM is not counted
         self.assertNotIn(str(self.vms["ba-off"].pk), page.xpath("//input[@name='vm' or @name='instance']/@value"))
@@ -166,14 +197,14 @@ class BalancePageTests(TestCase):
         with patch("computes.views.read_hosts", side_effect=read_hosts):
             page = self.page()
         self.assertEqual(self.moved(page), [])
-        self.assertIn("ba-other", page.xpath("//div[contains(@class, 'alert-warning')]")[0].text_content())
+        self.assertContains(self.response, "No migration recommendations")
 
     def test_a_host_in_maintenance_is_left_out(self):
         Compute.objects.filter(pk=self.other.pk).update(maintenance_since=timezone.now())
         page = self.page()
         self.assertEqual(self.moved(page), [])
         self.assertEqual(list(self.response.context["hosts"]), [self.compute])
-        self.assertIn("in maintenance and are left out: ba-other", page.xpath("//div[contains(@class, 'alert-secondary')]")[0].text_content())
+        self.assertContains(self.response, "No migration recommendations")
         self.assertEqual(page.xpath("//div[contains(@class, 'alert-warning')]"), [])  # not said to be unreadable
 
     def test_the_moves_shown_go_in_one_balance_job(self):

@@ -9,6 +9,8 @@ from contextlib import suppress
 from copy import copy
 
 from admin.decorators import superuser_only
+from urllib.parse import urlencode
+from computes import inventory as fleet_tree
 from computes.cluster import groups as cluster_groups
 from django.conf import settings
 from django import forms
@@ -241,6 +243,8 @@ def computes(request):
     """The computes, with what each has given its VMs, and the totals of the
     ones the panel reaches."""
     computes = list(Compute.objects.order_by("name").prefetch_related("tags"))
+    navigation = fleet_tree.tree(request, computes)
+    computes = fleet_tree.scoped(request, computes)
     totals = {"hosts": len(computes), "connected": 0, "vms": 0, "running": 0,
               "vcpus": 0, "cpus": 0, "assigned": 0, "memory": 0}
     read_hosts(computes, attention=True)
@@ -262,7 +266,7 @@ def computes(request):
             totals["assigned"] += given["assigned"]["all"]
             totals["memory"] += given["memory"]
     return render(request, "computes/list.html",
-                  {"computes": computes, "clusters": cluster_groups(computes), "totals": totals, "job_resource": claims.bulk_migrate_key(),
+                  {**navigation, "computes": computes, "clusters": cluster_groups(computes), "totals": totals, "job_resource": claims.bulk_migrate_key(),
                    "tags": Tag.counts(computes), "attention": attention(computes)})
 
 
@@ -397,7 +401,7 @@ def instances(request, compute_id):
     )
 
 
-def read_fleet():
+def read_fleet(request=None):
     """The computes; those the panel reads now, {pk: compute}, read side by
     side and bounded (one that does not answer is left out); their VMs, with
     their info; what each gives its running VMs, {pk: [memory KiB, vCPUs]};
@@ -405,6 +409,8 @@ def read_fleet():
     list, leave of its memory, {pk: KiB}; and its size, {pk: (memory KiB,
     CPUs)}."""
     computes = list(Compute.objects.order_by("name"))
+    if request is not None:
+        computes = fleet_tree.scoped(request, computes)
     read_hosts(computes)
     hosts = {compute.pk: compute for compute in computes if compute.status is True and compute.shown_capacity}
     for compute in hosts.values():
@@ -546,39 +552,47 @@ def balance(request):
             return redirect("computes")
         return redirect("balance")
 
-    computes, hosts, instances, loads, room, sizes = read_fleet()
-    # a host in maintenance is left out: its VMs neither count nor move, and it takes none
-    resting = [hosts.pop(pk) for pk in [pk for pk, compute in hosts.items() if compute.maintenance]]
-    loads, room, sizes = ({pk: part[pk] for pk in hosts} for part in (loads, room, sizes))
+    scope = {k: request.GET[k] for k in ("site", "customer", "cluster", "node") if k in request.GET}
+    _, hosts, instances, loads, room, sizes = read_fleet(request)
+    hosts = {pk: host for pk, host in hosts.items() if not host.maintenance}
+    teams = cluster_groups(hosts.values())
+    peers = {host.pk: team for team in teams for host in team}
     running = [instance for instance in instances
-               if instance.info and instance.info[0] == 1 and instance.compute_id in hosts]
+               if instance.info and instance.info[0] == 1 and instance.compute_id in peers]
     pinned = set(request.GET.getlist("shown")) - set(request.GET.getlist("vm"))
-    movable, unmovable, reach = [], [], Reach(request)
-    for instance in running:
-        if str(instance.pk) in pinned:
+    reach = Reach(request)
+    by_pk = {instance.pk: instance for instance in running}
+    plans, moves, after = [], [], loads.copy()
+    for team in teams:
+        ids = {host.pk for host in team}
+        candidates = []
+        for vm in running:
+            if vm.compute_id not in ids or str(vm.pk) in pinned:
+                continue
+            targets = {h.pk for h in team if h.pk != vm.compute_id and reach.refusal(vm, h) is None}
+            if targets:
+                candidates.append((vm.pk, vm.compute_id, vm.info[2], vm.info[3], targets))
+        plan, projected = propose({pk: loads[pk] for pk in ids}, candidates,
+                                  {pk: room[pk] for pk in ids}, {pk: sizes[pk] for pk in ids})
+        if not plan:
             continue
-        refusals = {target: reach.refusal(instance, target)
-                    for target in hosts.values() if target.pk != instance.compute_id}
-        targets = {target.pk for target, refusal in refusals.items() if refusal is None}
-        if targets:
-            movable.append((instance.pk, instance.compute_id, instance.info[2], instance.info[3], targets))
-        elif refusals:
-            instance.refusals = [f"{target.name}: {refusal}" for target, refusal in refusals.items()]
-            unmovable.append(instance)
-    moves, after = propose(loads, movable, room, sizes)
+        affected = {pk for _, src, dst in plan for pk in (src, dst)}
+        plans.append({"placement": team[0].placement, "hosts": [h for h in team if h.pk in affected],
+                      "moves": [by_pk[vm] for vm, _, _ in plan]})
+        moves.extend(plan)
+        after.update(projected)
     # the bars: the share of each host's memory before and after
     for pk, compute in hosts.items():
         compute.before, compute.after, compute.size = loads[pk], after[pk], sizes[pk]
         compute.bars = [min(load[0] * 100 / max(sizes[pk][0], 1), 100) for load in (loads[pk], after[pk])]
-    by_pk = {instance.pk: instance for instance in running}
     for vm, _source, target in moves:
         by_pk[vm].target = hosts[target]
     return render(request, "computes/balance.html", {
-        "hosts": hosts.values(), "resting": resting,
-        "unreachable": [compute for compute in computes if compute.pk not in hosts and compute not in resting],
+        "hosts": hosts.values(), "plans": plans, "scope": scope,
+        "scope_query": urlencode(scope),
         "moves": [by_pk[vm] for vm, _source, _target in moves],
         "pinned": [instance for instance in running if str(instance.pk) in pinned],
-        "unmovable": unmovable, "parallel": range(1, parallel_limit() + 1)})
+        "parallel": range(1, parallel_limit() + 1)})
 
 
 # the form of each kind of compute, by Compute.type
@@ -691,8 +705,8 @@ def compute_delete(request, compute_id):
         request,
         "common/confirm_delete.html",
         {"object": compute,
-         "consequence": _("Its VMs keep running on the host and leave the panel; their owners are kept for "
-                          "%(days)s days on the Removed VMs page and come back if the host is added again.")
+         "consequence": _("Its VMs keep running on the host and leave the panel. Their owners are kept for "
+                          "%(days)s days and come back if the host is added again.")
                         % {"days": getattr(settings, "INSTANCE_OWNERSHIP_RETENTION_DAYS", 30)}},
     )
 

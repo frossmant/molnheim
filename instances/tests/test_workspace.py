@@ -42,6 +42,32 @@ class WorkspaceTests(TestCase):
         self.assertRedirects(self.client.post(reverse("placement"), values), reverse("placement"))
         self.assertContains(self.client.get(reverse("inventory")), "North / Team / Lab")
 
+    def test_manage_cluster_membership(self):
+        from computes.models import Cluster
+        url = reverse("placement")
+        data = {"datacenter": "East", "customer": "Test", "cluster": "Web"}
+        self.assertRedirects(self.client.post(url, dict(data, new_cluster="")), url)
+        cluster = Cluster.objects.get(name="Web")
+        self.assertContains(self.client.get(url), "East / Test / Web")
+        self.assertContains(self.client.post(url, dict(data, new_cluster="")), "This cluster already exists.")
+        manage = f"{url}?manage={cluster.pk}"
+        data["revision"] = self.client.get(manage).context["revision"]
+        self.assertRedirects(self.client.post(manage, dict(data, hosts=[self.host.pk])), url)
+        self.assertEqual(self.client.post(manage, data).status_code, 409)
+        data["revision"] = self.client.get(manage).context["revision"]
+        self.host.refresh_from_db()
+        self.assertTrue(cluster.contains(self.host))
+        self.assertRedirects(self.client.post(manage, dict(data, cluster="Backend", hosts=[self.host.pk])), url)
+        self.host.refresh_from_db()
+        self.assertEqual(self.host.cluster, "Backend")
+        data["revision"] = self.client.get(manage).context["revision"]
+        self.assertRedirects(self.client.post(manage, dict(data, cluster="Backend")), url)
+        self.host.refresh_from_db()
+        self.assertEqual(self.host.cluster, "")
+        self.assertEqual(self.vm.compute_id, self.host.pk)
+        self.client.force_login(get_user_model().objects.create_user("viewer"))
+        self.assertEqual(self.client.post(manage, data).status_code, 403)
+
     def test_language_preference_and_reset(self):
         url = reverse("accounts:profile") + "?page=language"
         self.client.post(reverse("appsettings"), {"PANEL_LANGUAGE": "sv"})
@@ -63,6 +89,25 @@ class WorkspaceTests(TestCase):
         self.assertEqual([row[0] for row in pressure(samples)], ["CPU", "RAM"])
         samples[-1][1] = 0
         self.assertFalse(list(pressure(samples)))
+
+    @patch.object(Instance, "inst_xml", new_callable=PropertyMock)
+    def test_resource_tabs(self, xml):
+        from instances.models import HostSample
+        HostSample.objects.create(compute=self.host, online=True, cpu=72, memory=0)
+        url = reverse("tuning")
+        self.assertContains(self.client.get(url, {"tab": "hosts"}), "72%")
+        review = reverse("tuning_review", args=[self.vm.pk])
+        self.assertContains(self.client.get(url, {"tab": "resources"}), review + "?tab=resources")
+        self.assertEqual(self.client.get(review, {"tab": "resources"}).status_code, 200)
+        now = int(timezone.now().timestamp())
+        self.vm.tuning_samples = [[now - 900 + 300*i, 290_000_000_000*i, 1, 5] for i in range(4)]
+        self.vm.save(update_fields=["tuning_samples"])
+        result = self.client.get(review, {"tab": "resources"})
+        self.assertEqual([row[0] for row in result.context["visible"]], ["CPU", "RAM"])
+        xml.assert_not_called()
+        xml.return_value = "<domain><devices/></domain>"
+        self.assertFalse(any(row[0] in ("CPU", "RAM") and row[2] == "graphics"
+                             for row in self.client.get(review).context["visible"]))
 
     def test_roles(self):
         base = VMRole.objects.create(name="base", is_power=True)

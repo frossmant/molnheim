@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Host Resources" %}{% endblock %}
+{% block page_heading %}{% trans "Performance tuning" %}{% endblock %}
+{% block content %}
+{% include "tuning_tabs.html" %}
+<div class="card table-responsive">
+<table class="table align-middle mb-0">
+<thead><tr>
+    <th>{% trans "Host" %}</th><th>{% trans "Status" %}</th>
+    <th>CPU</th><th>{% trans "Memory" %}</th><th>{% trans "Storage" %}</th><th>{% trans "Last sample" %}</th>
+</tr></thead>
+<tbody>
+{% for host in hosts %}
+    {% ifchanged host.site_name host.customer host.cluster %}
+    <tr class="table-active"><th colspan="6"><i class="bi bi-diagram-3"></i> {{ host.placement }}</th></tr>
+    {% endifchanged %}
+    <tr>
+        <th scope="row"><a href="{% url 'compute_diagnostics' host.pk %}">{{ host.name }} ↗</a></th>
+        <td>{% if not host.fresh %}{% trans "Unavailable" %}{% elif host.sample.online %}{% trans "Online" %}{% else %}{% trans "Offline" %}{% endif %}</td>
+        {% if host.fresh and host.sample.online %}
+        <td>{% if host.sample.cpu != None %}{{ host.sample.cpu }}%{% else %}—{% endif %}</td>
+        <td>{% if host.sample.memory != None %}{{ host.sample.memory }}%{% else %}—{% endif %}</td>
+        <td>{% if host.sample.storage != None %}{{ host.sample.storage }}%{% else %}—{% endif %}</td>
+        {% else %}<td>—</td><td>—</td><td>—</td>{% endif %}
+        <td>{{ host.sample.at|date:"Y-m-d H:i T"|default:"—" }}</td>
+    </tr>
+{% empty %}
+    <tr><td colspan="6">{% trans "Waiting for first sample" %}</td></tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+<p class="form-text">{% trans "Storage shows the fullest active pool." %}</p>
+{% endblock %}

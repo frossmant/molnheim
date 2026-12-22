@@ -22,7 +22,7 @@ def names(namespace, entries):
 # Each callback retains its own object-level and action permissions. Never proxy
 # login, account recovery, device approval, token issuance, or arbitrary URLs.
 USER = names("instances", """
-    index states find_address vm_report instance bulk_power bulk_snapshot poweron powercycle
+    index states find_address instance bulk_power bulk_snapshot poweron powercycle
     poweroff suspend resume force_off destroy migrate status screen nic_addresses stats osinfo
     rootpasswd add_public_key resizevm_cpu resize_memory resize_disk add_new_vol delete_vol
     add_existing_vol edit_volume detach_vol add_cdrom add_pcie_slots fstrim detach_cdrom unmount_iso
@@ -38,7 +38,7 @@ USER = names("instances", """
 
 ADMIN = names("accounts", "user_instance_create user_instance_update user_instance_delete") | names("admin", """
     health group_list group_create group_update group_delete user_list user_create user_update user_delete
-    user_block user_unblock logs logs_export tombstone_list tombstone_delete tag_list tag_update tag_delete
+    user_block user_unblock logs logs_export tag_list tag_update tag_delete
 """) | names("vmbackups", """
     index panel verify restore_disk policies policy_new policy targets target_new pools target
 """) | names("instances", """

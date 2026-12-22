@@ -1841,11 +1841,6 @@ msgstr "选项"
 msgid "description"
 msgstr "描述"
 
-#: appsettings/templates/appsettings.html:4
-#: appsettings/templates/appsettings.html:6
-msgid "Edit settings"
-msgstr "编辑设置"
-
 #: appsettings/templates/appsettings.html:21
 msgid "Settings groups"
 msgstr "设置分组"
@@ -2286,30 +2281,16 @@ msgstr[0] "%(counter)s 个任务排队超过一小时"
 msgid "Computes"
 msgstr "计算节点"
 
-#: computes/templates/computes/balance.html:15
-msgid ""
-"Migrations that give each host about the same share of its memory, then of "
-"its CPUs, for its running VMs: a host twice as large takes twice as much."
-msgstr "使每台主机为其运行中的虚拟机分配大致相同比例的内存（其次是 CPU）的迁移：两倍大的主机承担两倍的负载。"
-
 #: computes/templates/computes/balance.html:17
 #: computes/templates/computes/bulk_migrate.html:30
 msgid "These hosts cannot be read and are left out:"
 msgstr "以下主机无法读取，已排除："
-
-#: computes/templates/computes/balance.html:20
-msgid "These hosts are in maintenance and are left out:"
-msgstr "这些主机正在维护，未计入："
 
 #: computes/templates/computes/balance.html:32
 #: instances/templates/instances/snapshots_tab.html:18
 #: vmbackups/templates/vmbackups/restore_over.html:19
 msgid "Now"
 msgstr "现在"
-
-#: computes/templates/computes/balance.html:32
-msgid "Running VMs"
-msgstr "运行中的虚拟机"
 
 #: computes/templates/computes/balance.html:33
 #: computes/templates/computes/balance.html:36
@@ -2377,27 +2358,10 @@ msgid ""
 " Settings page."
 msgstr "任务执行器一次只运行一个任务：请在设置页面将工作进程并发数设为 2 或更大。"
 
-#: computes/templates/computes/balance.html:97
-msgid "The hosts are balanced: no migration would even them out more."
-msgstr "主机已均衡：没有能使其更均衡的迁移。"
-
-#: computes/templates/computes/balance.html:102
-msgid "Stay where they are"
-msgstr "留在原处"
-
-#: computes/templates/computes/balance.html:107
-#: computes/templates/computes/balance.html:116
-msgid "Let it move"
-msgstr "允许迁移"
-
 #: computes/templates/computes/balance.html:110
 #: computes/templates/computes/bulk_migrate.html:76
 msgid "Why"
 msgstr "原因"
-
-#: computes/templates/computes/balance.html:119
-msgid "You kept it here: tick it to let it move"
-msgstr "您将其保留在原处：勾选后即可迁移"
 
 #: computes/templates/computes/bulk_migrate.html:18
 #, python-format
@@ -3032,14 +2996,6 @@ msgstr "没有其他主机能容纳它"
 #, python-format
 msgid "The host was saved, but the panel cannot connect to it: %(error)s"
 msgstr "主机已保存，但面板无法连接到它：%(error)s"
-
-#: computes/views.py:644
-#, python-format
-msgid ""
-"Its VMs keep running on the host and leave the panel; their owners are kept "
-"for %(days)s days on the Removed VMs page and come back if the host is added "
-"again."
-msgstr "其虚拟机继续在主机上运行并离开面板；其所有者在“已移除的虚拟机”页面保留 %(days)s 天，如果再次添加该主机则会恢复。"
 
 #: console/refusals.py:6
 msgid "The serial console is turned off on this server"
@@ -4742,10 +4698,6 @@ msgstr "电源重置"
 #: instances/templates/instance_name_cell.html:13
 msgid "more owners"
 msgstr "更多所有者"
-
-#: instances/templates/instances/access_tab.html:2
-msgid "Instance access options"
-msgstr "虚拟机访问选项"
 
 #: instances/templates/instances/access_tab.html:7
 msgid "Screen"
@@ -9554,10 +9506,6 @@ msgstr "首页"
 msgid "Administration"
 msgstr "管理"
 
-#: templates/navbar.html:40
-msgid "VM report (.xlsx)"
-msgstr "虚拟机报告 (.xlsx)"
-
 #: templates/navbar.html:58
 msgid "Log out"
 msgstr "退出登录"
@@ -12932,22 +12880,6 @@ msgstr "迁移前请检查目标主机的容量和兼容性。"
 msgid "No migration recommendations"
 msgstr "暂无迁移建议"
 
-#: instances/tuning.py:24
-msgid ""
-"Consider VirtIO for lower disk overhead. Install the guest driver before "
-"changing the boot disk."
-msgstr "可考虑使用 VirtIO 降低磁盘开销。更改启动盘前请先在客户机中安装驱动程序。"
-
-#: instances/tuning.py:32
-msgid ""
-"Consider a VirtIO adapter. Check guest drivers and network configuration "
-"first."
-msgstr "可考虑使用 VirtIO 网卡。请先检查客户机驱动和网络配置。"
-
-#: instances/tuning.py:34
-msgid "Enable the guest agent for better guest visibility."
-msgstr "启用客户机代理以获取更多信息。"
-
 #: instances/workspace.py:25
 msgid "Inherit from"
 msgstr "继承自"
@@ -13081,28 +13013,6 @@ msgid ""
 "eligible file instead, use its absolute path in the VM definition."
 msgstr "目标主机无法使用此卷。请检查共享存储。如需复制符合条件的文件，请在虚拟机定义中使用其绝对路径。"
 
-#: instances/tuning.py:25
-msgid ""
-"Review Hyper-V enlightenments for Windows and check migration compatibility."
-msgstr "请检查 Windows 的 Hyper-V 优化选项和迁移兼容性。"
-
-#: instances/tuning.py:27
-msgid ""
-"Review the legacy display adapter and check guest drivers before switching."
-msgstr "更换旧版显示适配器前，请检查来宾驱动程序。"
-
-#: instances/tuning.py:29
-msgid "Review whether the VM should restart after a crash."
-msgstr "请确认虚拟机崩溃后是否应重新启动。"
-
-#: instances/tuning.py:72
-msgid "Sustained CPU load. Review the workload and vCPU allocation."
-msgstr "CPU 持续高负载。请检查工作负载和 vCPU 分配。"
-
-#: instances/tuning.py:74
-msgid "Low usable guest memory. Review memory allocation."
-msgstr "来宾可用内存不足。请检查内存分配。"
-
 #: storages/templates/create_stg_block.html:181
 msgid "Create on all cluster hosts"
 msgstr "在所有集群主机上创建"
@@ -13145,3 +13055,136 @@ msgstr "保留的备份数"
 #: templates/panel_backup.html:14
 msgid "Backup queued for the next minute."
 msgstr "备份已排队，将在下一分钟执行。"
+
+#: computes/templates/computes/balance.html:7 templates/fleet_context.html:15
+#: templates/tuning_tabs.html:6
+msgid "Cluster Resources"
+msgstr "集群资源"
+
+#: computes/templates/computes/balance.html:17
+msgid "Reset exclusions"
+msgstr "重置排除项"
+
+#: computes/templates/computes/balance.html:19
+msgid ""
+"Each cluster has its own migration plan. Uncheck a VM to keep it on its host"
+" and recalculate the recommendations."
+msgstr "每个集群都有独立的迁移计划。取消勾选虚拟机可将其保留在当前主机上并重新计算建议。"
+
+#: computes/templates/computes/balance.html:93
+msgid ""
+"No migration recommendations. Balancing requires two available hosts in the "
+"same datacenter, customer and cluster."
+msgstr "暂无迁移建议。负载均衡需要同一数据中心、同一客户和同一集群中的两台可用主机。"
+
+#: computes/templates/computes/list.html:7
+#: computes/templates/computes/list.html:8 templates/navbar.html:24
+msgid "Infrastructure"
+msgstr "基础设施"
+
+#: computes/views.py:708
+msgid ""
+"Its VMs keep running on the host and leave the panel. Their owners are kept "
+"for %(days)s days and come back if the host is added again."
+msgstr "虚拟机将继续在主机上运行并从面板中移除。所有者信息保留 %(days)s 天，重新添加主机后将恢复。"
+
+#: instances/templates/dashboard.html:69
+msgid "Select a host to show its graphs."
+msgstr "请选择主机以显示图表。"
+
+#: instances/tuning.py:25
+msgid ""
+"This VM has no Hyper-V features configured. Windows can use them to read the"
+" clock with less CPU overhead. Before enabling them in the VM XML, check "
+"that every migration host supports the same features."
+msgstr ""
+"未配置 Hyper-V 功能。它们可降低 Windows 读取时钟的 CPU 开销。在虚拟机 XML 中启用前，请检查所有迁移目标主机是否支持相同功能。"
+
+#: instances/tuning.py:27
+msgid ""
+"Cirrus can limit screen resolution. If the console is hard to use, install "
+"the guest driver for a newer display adapter before switching."
+msgstr "Cirrus 可能限制分辨率。切换到较新的显卡前，请在客户机内安装驱动程序。"
+
+#: instances/tuning.py:29
+msgid ""
+"After a crash the VM stays off. Its disks are kept. Choose restart if the "
+"service should recover automatically."
+msgstr "崩溃后虚拟机保持关闭，磁盘会保留。如需自动恢复，请选择 restart。"
+
+#: instances/tuning.py:34
+msgid ""
+"This disk uses an emulated controller. VirtIO can reduce CPU use during disk"
+" access. Install the VirtIO driver first or the VM may fail to boot."
+msgstr "此磁盘使用模拟控制器。VirtIO 可减少磁盘访问的 CPU 开销。请先安装驱动，否则虚拟机可能无法启动。"
+
+#: instances/tuning.py:42
+msgid ""
+"VirtIO can reduce CPU use during network transfers. Install the driver first"
+" and verify the IP settings after switching adapters."
+msgstr "VirtIO 可降低网络传输的 CPU 开销。请先安装驱动，更换网卡后检查 IP 设置。"
+
+#: instances/tuning.py:44
+msgid ""
+"The guest agent channel is missing. Enable it and run the QEMU guest agent "
+"inside the VM so the host can read guest IP addresses."
+msgstr "缺少客户机代理通道。请启用通道并在虚拟机内启动 QEMU 客户机代理，让主机读取其 IP 地址。"
+
+#: instances/tuning.py:72
+msgid ""
+"The VM used at least 90% of its vCPU capacity for three intervals. Check "
+"busy processes before adding vCPUs."
+msgstr "连续三个区间内 vCPU 使用率均至少为 90%。增加 vCPU 前请检查繁忙进程。"
+
+#: instances/tuning.py:74
+msgid ""
+"The guest reported less than 10% usable memory in four samples. Check for "
+"swapping before adding RAM."
+msgstr "四次采样中可用内存均低于 10%。增加内存前请检查交换空间使用情况。"
+
+#: instances/workspace.py:174
+msgid "This cluster already exists."
+msgstr "该集群已存在。"
+
+#: templates/administration_tabs.html:5 templates/administration_tabs.html:10
+msgid "User management"
+msgstr "用户管理"
+
+#: templates/administration_tabs.html:6 templates/administration_tabs.html:15
+msgid "Security"
+msgstr "安全"
+
+#: templates/fleet_context.html:6
+msgid "Summary"
+msgstr "概览"
+
+#: templates/host_resources.html:3 templates/tuning_tabs.html:5
+msgid "Host Resources"
+msgstr "主机资源"
+
+#: templates/placement.html:9
+msgid ""
+"Checked hosts join this cluster. Unchecked members leave it. Running VMs "
+"stay on their hosts."
+msgstr "勾选的主机将加入此集群，取消勾选的成员将退出。运行中的虚拟机仍留在原主机上。"
+
+#: templates/placement.html:12
+msgid "Clusters"
+msgstr "集群"
+
+#: templates/placement_conflict.html:6
+msgid ""
+"Host assignments changed. Review the current members before saving again."
+msgstr "主机分配已更改。请检查当前成员后再保存。"
+
+#: templates/tuning.html:8
+msgid "Recent samples flag sustained high CPU use or low available memory."
+msgstr "近期采样可显示持续的 CPU 高负载或可用内存不足。"
+
+#: templates/tuning_tabs.html:3
+msgid "Instance Configuration"
+msgstr "实例配置"
+
+#: templates/tuning_tabs.html:4
+msgid "Instance Resources"
+msgstr "实例资源"

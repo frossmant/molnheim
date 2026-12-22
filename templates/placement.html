@@ -3,19 +3,37 @@
 {% block title %}{% trans "Datacenter" %}{% endblock %}
 {% block page_heading %}{% trans "Datacenter" %}{% endblock %}
 {% block content %}
+<div class="fleet-layout">{% include "fleet_tree.html" with editing=True %}<div class="fleet-results">
+{% if selected %}
+<h2 class="h5">{{ selected }}</h2>
+<p>{% trans "Checked hosts join this cluster. Unchecked members leave it. Running VMs stay on their hosts." %}</p>
+{% else %}
+<div class="card mb-3">
+<h2 class="card-header h6">{% trans "Clusters" %}</h2>
+{% for group in managed %}
+<div class="d-flex align-items-center gap-2 px-3 py-2 border-bottom">
+<a class="me-auto text-break" href="{% url 'computes' %}?site={{ group.datacenter|urlencode }}&amp;customer={{ group.customer|urlencode }}&amp;cluster={{ group.name|urlencode }}">{{ group }}</a>
+<a class="btn btn-sm btn-outline-secondary" href="?manage={{ group.pk }}">{% trans "Edit" %} · {% trans "Members" %}</a></div>
+{% endfor %}
+</div>
 {% include "cluster_checks.html" %}
+{% endif %}
 <form method="post" class="card card-body">{% csrf_token %}
+{% if selected %}<input type="hidden" name="revision" value="{{ revision }}">{% endif %}
 <div class="row g-3 mb-4">{% for field, names in fields %}
 <label class="col-md-4">{{ field.label }}{{ field }}{{ field.errors }}
 <datalist id="{{ field.name }}">{% for name in names %}<option value="{{ name }}">{% endfor %}</datalist></label>
 {% endfor %}</div>
-<button type="submit" class="btn btn-outline-secondary align-self-start mb-3" name="new_site">+ {% trans "Datacenter" %}</button>
+{% if not selected %}<div class="d-flex gap-2 mb-3">
+<button type="submit" class="btn btn-outline-primary" name="new_cluster">+ {% trans "Cluster" %}</button>
+<button type="submit" class="btn btn-outline-secondary" name="new_site">+ {% trans "Datacenter" %}</button>
+</div>{% endif %}
 {{ form.hosts.errors }}
 <div class="table-responsive"><table class="table align-middle"><thead><tr><th>{% trans "Hosts" %}</th><th>{% trans "Datacenter" %}</th><th>{% trans "Customer" %}</th><th>{% trans "Cluster" %}</th><th></th></tr></thead>
 <tbody>{% for host in hosts %}<tr>
 <td><label><input class="form-check-input me-2" type="checkbox" name="hosts" value="{{ host.pk }}"{% if host.pk|stringformat:"s" in form.hosts.value or host.pk in form.hosts.value %} checked{% endif %}>{{ host.name }}</label></td>
 <td>{{ host.site_name }}</td><td>{{ host.customer }}</td><td>{{ host.cluster }}</td>
-<td><a href="?edit={{ host.pk }}">{% trans "Edit" %}</a></td></tr>{% endfor %}</tbody></table></div>
-<div><button class="btn btn-primary">{% trans "Save" %}</button> <a class="btn btn-link" href="{% url 'computes' %}">{% trans "Computes" %}</a></div>
-</form>
+<td>{% if not selected %}<a href="?edit={{ host.pk }}">{% trans "Edit" %}</a>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+<div>{% if not selected %}<button class="btn btn-primary">{% trans "Save" %}</button>{% else %}<button class="btn btn-primary">{% trans "Save changes" %}</button> <a class="btn btn-link" href="{% url 'placement' %}">{% trans "Cancel" %}</a>{% endif %} <a class="btn btn-link" href="{% url 'computes' %}">{% trans "Computes" %}</a></div>
+</form></div></div>
 {% endblock %}

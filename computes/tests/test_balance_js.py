@@ -1,6 +1,4 @@
-"""The Balance page's script (static/js/balance.js): a ticked or unticked VM
-makes the proposal again; the header box ticks or unticks every VM listed
-first."""
+"""Cluster exclusions recalculate the plan without submitting a migration."""
 
 import json
 import shutil
@@ -12,7 +10,7 @@ SCRIPT = Path(__file__).resolve().parents[2] / "static" / "js" / "balance.js"
 
 RUN = """
 const vm = require("vm");
-const boxes = [{name: "vm", id: "moves", checked: true}, {name: "vm", id: "stays", checked: false}];
+const boxes = [{name: "vm", id: "balance-7", checked: true}, {name: "vm", id: "balance-8", checked: true}];
 let handler, submitted = 0;
 const form = {elements: boxes, submit: () => { submitted += 1; }};
 const other = {elements: [], submit: () => { throw new Error("another form"); }};
@@ -22,7 +20,10 @@ vm.runInNewContext(SCRIPT, vm.createContext({document: {
 }}));
 const seen = [];
 for (const [id, checked, owner] of STEPS) {
-    handler({target: {id, checked, form: owner === "other" ? other : form}});
+    const target = boxes.find(box => box.id === id) || {id, name: "parallel"};
+    target.checked = checked;
+    target.form = owner === "other" ? other : form;
+    handler({target});
     seen.push(boxes.filter((b) => b.checked).map((b) => b.id));
 }
 console.log(JSON.stringify({seen, submitted}));
@@ -38,11 +39,11 @@ class BalanceScriptTests(unittest.TestCase):
         return json.loads(out.stdout)
 
     def test_a_vm_box_makes_the_proposal_again(self):
-        self.assertEqual(self.run_script([["balance-7", False]]), {"seen": [["moves"]], "submitted": 1})
+        self.assertEqual(self.run_script([["balance-7", False]]), {"seen": [["balance-8"]], "submitted": 1})
 
     def test_a_change_outside_the_proposal_does_not_reload_it(self):
         self.assertEqual(self.run_script([["balance-parallel", True, "other"]])["submitted"], 0)
 
-    def test_select_all_ticks_or_unticks_every_vm_and_makes_the_proposal_again(self):
-        result = self.run_script([["balance-all", True], ["balance-all", False]])
-        self.assertEqual(result, {"seen": [["moves", "stays"], []], "submitted": 2})
+    def test_excluding_a_vm_preserves_the_other_cluster_selection(self):
+        result = self.run_script([["balance-8", False], ["balance-7", False]])
+        self.assertEqual(result, {"seen": [["balance-7"], []], "submitted": 2})

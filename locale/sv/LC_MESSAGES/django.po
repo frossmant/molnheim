@@ -2253,11 +2253,6 @@ msgstr "Val"
 msgid "description"
 msgstr "Beskrivning"
 
-#: appsettings/templates/appsettings.html:4
-#: appsettings/templates/appsettings.html:6
-msgid "Edit settings"
-msgstr "Edit Inställningar"
-
 #: appsettings/templates/appsettings.html:36
 msgid "Settings groups"
 msgstr "Inställningar grupper"
@@ -2765,22 +2760,10 @@ msgstr[1] "%(counter)s jobb köade i över en timme"
 msgid "Computes"
 msgstr "Värdar"
 
-#: computes/templates/computes/balance.html:18
-msgid ""
-"Migrations that give each host about the same share of its memory, then of "
-"its CPUs, for its running VMs: a host twice as large takes twice as much."
-msgstr ""
-"Migrationer som ger varje värd ungefär samma del av sitt minne, sedan dess "
-"CPU, för dess körning VMsEn värd dubbelt så stor tar dubbelt så mycket."
-
 #: computes/templates/computes/balance.html:20
 #: computes/templates/computes/bulk_migrate.html:31
 msgid "These hosts cannot be read and are left out:"
 msgstr "Dessa värdar kan inte läsas och lämnas ut:"
-
-#: computes/templates/computes/balance.html:23
-msgid "These hosts are in maintenance and are left out:"
-msgstr "Dessa värdar är i underhåll och lämnas ut:"
 
 #: computes/templates/computes/balance.html:35
 #: instances/templates/dashboard.html:67
@@ -2788,10 +2771,6 @@ msgstr "Dessa värdar är i underhåll och lämnas ut:"
 #: vmbackups/templates/vmbackups/restore_over.html:19
 msgid "Now"
 msgstr "Nu"
-
-#: computes/templates/computes/balance.html:35
-msgid "Running VMs"
-msgstr "Running VMs"
 
 #: computes/templates/computes/balance.html:36
 #: computes/templates/computes/balance.html:39
@@ -2865,27 +2844,10 @@ msgstr ""
 "Arbetaren kör ett jobb åt gången: Ange Worker Concurrency till 2 eller mer "
 "på sidan Inställningar."
 
-#: computes/templates/computes/balance.html:100
-msgid "The hosts are balanced: no migration would even them out more."
-msgstr "Värdarna är balanserade: ingen migration skulle till och med ut mer."
-
-#: computes/templates/computes/balance.html:105
-msgid "Stay where they are"
-msgstr "Stanna där de är"
-
-#: computes/templates/computes/balance.html:110
-#: computes/templates/computes/balance.html:119
-msgid "Let it move"
-msgstr "Låt det röra sig"
-
 #: computes/templates/computes/balance.html:113
 #: computes/templates/computes/bulk_migrate.html:77
 msgid "Why"
 msgstr "Varför"
-
-#: computes/templates/computes/balance.html:122
-msgid "You kept it here: tick it to let it move"
-msgstr "Du höll det här: kryssa det för att låta det röra sig"
 
 #: computes/templates/computes/bulk_migrate.html:19
 #, python-format
@@ -3637,17 +3599,6 @@ msgstr "Värden sparades, men panelen kan inte ansluta till den: %(error)s"
 #, python-format
 msgid "Host %(host)s removed from the panel"
 msgstr "Värd %(host)s borttagen från panelen"
-
-#: computes/views.py:684
-#, python-format
-msgid ""
-"Its VMs keep running on the host and leave the panel; their owners are kept "
-"for %(days)s days on the Removed VMs page and come back if the host is added"
-" again."
-msgstr ""
-"Det är VMs fortsätta springa på värden och lämna panelen; deras ägare hålls "
-"för %(days)s dagar på den borttagna VMs sida och komma tillbaka om värden "
-"läggs till igen."
 
 #: console/refusals.py:6
 msgid "The serial console is turned off on this server"
@@ -5668,10 +5619,6 @@ msgstr "Favoriter"
 #: instances/templates/instance_name_cell.html:14
 msgid "more owners"
 msgstr "fler ägare"
-
-#: instances/templates/instances/access_tab.html:2
-msgid "Instance access options"
-msgstr "Instance Access-alternativ"
 
 #: instances/templates/instances/access_tab.html:7
 msgid "Screen"
@@ -11060,10 +11007,6 @@ msgstr[1] "%(n)s jobb som inte är färdiga"
 msgid "Administration"
 msgstr "Administration"
 
-#: templates/navbar.html:66
-msgid "VM report (.xlsx)"
-msgstr "VM-rapport (.xlsx)"
-
 #: virtsecrets/forms.py:19
 msgid "The usage cannot have control characters or line breaks"
 msgstr "Användningen kan inte ha kontrollkaraktärer eller linjeavbrott"
@@ -13806,26 +13749,6 @@ msgstr "Kontrollera målets kapacitet och kompatibilitet före migrering."
 msgid "No migration recommendations"
 msgstr "Inga migreringsförslag"
 
-#: instances/tuning.py:24
-msgid ""
-"Consider VirtIO for lower disk overhead. Install the guest driver before "
-"changing the boot disk."
-msgstr ""
-"Överväg VirtIO för lägre diskbelastning. Installera drivrutinen i gästen "
-"innan du ändrar startdisken."
-
-#: instances/tuning.py:32
-msgid ""
-"Consider a VirtIO adapter. Check guest drivers and network configuration "
-"first."
-msgstr ""
-"Överväg VirtIO. Kontrollera först gästens drivrutiner och "
-"nätverksinställningar."
-
-#: instances/tuning.py:34
-msgid "Enable the guest agent for better guest visibility."
-msgstr "Aktivera gästagenten för mer information om gästen."
-
 #: instances/workspace.py:25
 msgid "Inherit from"
 msgstr "Ärv från"
@@ -13965,32 +13888,6 @@ msgstr ""
 "Målvärden kan inte använda volymen. Kontrollera delad lagring. Om filen kan "
 "kopieras anger du dess absoluta sökväg i VM-definitionen."
 
-#: instances/tuning.py:25
-msgid ""
-"Review Hyper-V enlightenments for Windows and check migration compatibility."
-msgstr ""
-"Granska Hyper-V-optimeringar för Windows och kontrollera "
-"migreringskompatibiliteten."
-
-#: instances/tuning.py:27
-msgid ""
-"Review the legacy display adapter and check guest drivers before switching."
-msgstr ""
-"Granska det äldre grafikkortet och kontrollera gästdrivrutinerna före byte."
-
-#: instances/tuning.py:29
-msgid "Review whether the VM should restart after a crash."
-msgstr "Kontrollera om VM ska starta om efter en krasch."
-
-#: instances/tuning.py:72
-msgid "Sustained CPU load. Review the workload and vCPU allocation."
-msgstr ""
-"Ihållande CPU-belastning. Kontrollera arbetslast och vCPU-tilldelning."
-
-#: instances/tuning.py:74
-msgid "Low usable guest memory. Review memory allocation."
-msgstr "Lite tillgängligt minne i gästen. Kontrollera minnestilldelningen."
-
 #: storages/templates/create_stg_block.html:181
 msgid "Create on all cluster hosts"
 msgstr "Skapa på alla värdar i klustret"
@@ -14037,3 +13934,165 @@ msgstr "Antal kopior att spara"
 #: templates/panel_backup.html:14
 msgid "Backup queued for the next minute."
 msgstr "Säkerhetskopiering köad till nästa minut."
+
+#: computes/templates/computes/balance.html:7 templates/fleet_context.html:15
+#: templates/tuning_tabs.html:6
+msgid "Cluster Resources"
+msgstr "Klusterresurser"
+
+#: computes/templates/computes/balance.html:17
+msgid "Reset exclusions"
+msgstr "Återställ undantag"
+
+#: computes/templates/computes/balance.html:19
+msgid ""
+"Each cluster has its own migration plan. Uncheck a VM to keep it on its host"
+" and recalculate the recommendations."
+msgstr ""
+"Varje kluster har en egen migreringsplan. Avmarkera en VM för att behålla "
+"den på värden och beräkna om förslagen."
+
+#: computes/templates/computes/balance.html:93
+msgid ""
+"No migration recommendations. Balancing requires two available hosts in the "
+"same datacenter, customer and cluster."
+msgstr ""
+"Inga migreringsförslag. Balansering kräver två tillgängliga värdar i samma "
+"datacenter och kluster för samma kund."
+
+#: computes/templates/computes/list.html:7
+#: computes/templates/computes/list.html:8 templates/navbar.html:24
+msgid "Infrastructure"
+msgstr "Infrastruktur"
+
+#: computes/views.py:708
+msgid ""
+"Its VMs keep running on the host and leave the panel. Their owners are kept "
+"for %(days)s days and come back if the host is added again."
+msgstr ""
+"VM:arna fortsätter att köras på värden och tas bort från panelen. "
+"Ägaruppgifterna sparas i %(days)s dagar och återställs om värden läggs till "
+"igen."
+
+#: instances/templates/dashboard.html:69
+msgid "Select a host to show its graphs."
+msgstr "Välj en värd för att visa diagram."
+
+#: instances/tuning.py:25
+msgid ""
+"This VM has no Hyper-V features configured. Windows can use them to read the"
+" clock with less CPU overhead. Before enabling them in the VM XML, check "
+"that every migration host supports the same features."
+msgstr ""
+"Inga Hyper-V-funktioner har ställts in. De kan minska CPU-belastningen när "
+"Windows läser klockan. Kontrollera stödet på alla målvärdar innan du "
+"aktiverar dem i VM:ens XML."
+
+#: instances/tuning.py:27
+msgid ""
+"Cirrus can limit screen resolution. If the console is hard to use, install "
+"the guest driver for a newer display adapter before switching."
+msgstr ""
+"Cirrus kan begränsa upplösningen. Installera drivrutinen i gästen innan du "
+"byter till ett nyare grafikkort."
+
+#: instances/tuning.py:29
+msgid ""
+"After a crash the VM stays off. Its disks are kept. Choose restart if the "
+"service should recover automatically."
+msgstr ""
+"Efter en krasch förblir VM:en avstängd. Diskarna finns kvar. Välj restart "
+"för automatisk omstart."
+
+#: instances/tuning.py:34
+msgid ""
+"This disk uses an emulated controller. VirtIO can reduce CPU use during disk"
+" access. Install the VirtIO driver first or the VM may fail to boot."
+msgstr ""
+"Disken använder en emulerad styrenhet. VirtIO kan minska CPU-belastningen. "
+"Installera drivrutinen först så att VM:en kan starta."
+
+#: instances/tuning.py:42
+msgid ""
+"VirtIO can reduce CPU use during network transfers. Install the driver first"
+" and verify the IP settings after switching adapters."
+msgstr ""
+"VirtIO kan minska CPU-belastningen vid nätverkstrafik. Installera "
+"drivrutinen först och kontrollera IP-inställningarna efter bytet."
+
+#: instances/tuning.py:44
+msgid ""
+"The guest agent channel is missing. Enable it and run the QEMU guest agent "
+"inside the VM so the host can read guest IP addresses."
+msgstr ""
+"Gästagentens kanal saknas. Aktivera den och kör QEMU-gästagenten i VM:en så "
+"att värden kan läsa IP-adresser."
+
+#: instances/tuning.py:72
+msgid ""
+"The VM used at least 90% of its vCPU capacity for three intervals. Check "
+"busy processes before adding vCPUs."
+msgstr ""
+"VM:en använde minst 90 % av sin vCPU-kapacitet under tre intervall. "
+"Kontrollera processerna innan du lägger till vCPU:er."
+
+#: instances/tuning.py:74
+msgid ""
+"The guest reported less than 10% usable memory in four samples. Check for "
+"swapping before adding RAM."
+msgstr ""
+"Gästen rapporterade mindre än 10 % tillgängligt minne i fyra mätningar. "
+"Kontrollera växling innan du lägger till RAM."
+
+#: instances/workspace.py:174
+msgid "This cluster already exists."
+msgstr "Klustret finns redan."
+
+#: templates/administration_tabs.html:5 templates/administration_tabs.html:10
+msgid "User management"
+msgstr "Användarhantering"
+
+#: templates/administration_tabs.html:6 templates/administration_tabs.html:15
+msgid "Security"
+msgstr "Säkerhet"
+
+#: templates/fleet_context.html:6
+msgid "Summary"
+msgstr "Översikt"
+
+#: templates/host_resources.html:3 templates/tuning_tabs.html:5
+msgid "Host Resources"
+msgstr "Värdresurser"
+
+#: templates/placement.html:9
+msgid ""
+"Checked hosts join this cluster. Unchecked members leave it. Running VMs "
+"stay on their hosts."
+msgstr ""
+"Markerade värdar går med i klustret. Avmarkerade medlemmar lämnar det. "
+"Virtuella maskiner fortsätter att köras på sina värdar."
+
+#: templates/placement.html:12
+msgid "Clusters"
+msgstr "Kluster"
+
+#: templates/placement_conflict.html:6
+msgid ""
+"Host assignments changed. Review the current members before saving again."
+msgstr ""
+"Värdtilldelningarna har ändrats. Kontrollera de aktuella medlemmarna innan "
+"du sparar igen."
+
+#: templates/tuning.html:8
+msgid "Recent samples flag sustained high CPU use or low available memory."
+msgstr ""
+"De senaste mätningarna visar om processorbelastningen är fortsatt hög eller "
+"det tillgängliga minnet är lågt."
+
+#: templates/tuning_tabs.html:3
+msgid "Instance Configuration"
+msgstr "Instanskonfiguration"
+
+#: templates/tuning_tabs.html:4
+msgid "Instance Resources"
+msgstr "Instansresurser"

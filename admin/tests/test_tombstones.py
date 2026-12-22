@@ -16,6 +16,7 @@ from vmbackups.models import Backup, BackupPolicy, BackupTarget
 UUID = "00000000-0000-4000-8000-000000000001"
 
 
+@override_settings(REMOVED_VM_PAGES=True)
 class TombstoneTests(TestCase):
     def setUp(self):
         self.client.force_login(User.objects.create_superuser("ts-admin", "ts@example.com", "pw"))

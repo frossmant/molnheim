@@ -23,7 +23,7 @@ Use **Groups** to grant reusable sets of global permissions. For example, a moni
 
 | Action on a VM | Superuser | Owner | Owner flag / permission needed | `view_instances` only |
 |---|---|---|---|---|
-| Create a VM; the VM report (Excel) | ✅ | ❌ | — | ❌ |
+| Create a VM | ✅ | ❌ | — | ❌ |
 | See the VM (list, detail) | ✅ | ✅ | — | ✅ |
 | Start, shut down, power cycle, force off | ✅ | ✅ | `is_power` | ❌ |
 | Open the console (noVNC or, when it is on, the serial console; `.vv` file for virt-viewer, VDI URL) | ✅ | ✅ | `is_console` | ❌ |

@@ -2291,11 +2291,6 @@ msgstr "choix"
 msgid "description"
 msgstr "Désignation des marchandises"
 
-#: appsettings/templates/appsettings.html:4
-#: appsettings/templates/appsettings.html:6
-msgid "Edit settings"
-msgstr "Modifier les paramètres"
-
 #: appsettings/templates/appsettings.html:36
 msgid "Settings groups"
 msgstr "Paramètres des groupes"
@@ -2807,23 +2802,10 @@ msgstr[1] "%(counter)s emplois en attente pendant plus d'une heure"
 msgid "Computes"
 msgstr "Hôtes"
 
-#: computes/templates/computes/balance.html:18
-msgid ""
-"Migrations that give each host about the same share of its memory, then of "
-"its CPUs, for its running VMs: a host twice as large takes twice as much."
-msgstr ""
-"Migrations qui donnent à chaque hôte la même part de sa mémoire, puis de ses"
-" processeurs, pour sa course VMs: un hôte deux fois plus grand prend deux "
-"fois plus."
-
 #: computes/templates/computes/balance.html:20
 #: computes/templates/computes/bulk_migrate.html:31
 msgid "These hosts cannot be read and are left out:"
 msgstr "Ces hôtes ne peuvent pas être lus et sont exclus:"
-
-#: computes/templates/computes/balance.html:23
-msgid "These hosts are in maintenance and are left out:"
-msgstr "Ces hôtes sont en maintenance et sont laissés à l'écart:"
 
 #: computes/templates/computes/balance.html:35
 #: instances/templates/dashboard.html:67
@@ -2831,10 +2813,6 @@ msgstr "Ces hôtes sont en maintenance et sont laissés à l'écart:"
 #: vmbackups/templates/vmbackups/restore_over.html:19
 msgid "Now"
 msgstr "Maintenant"
-
-#: computes/templates/computes/balance.html:35
-msgid "Running VMs"
-msgstr "Courir VMs"
 
 #: computes/templates/computes/balance.html:36
 #: computes/templates/computes/balance.html:39
@@ -2908,27 +2886,10 @@ msgstr ""
 "Le travailleur exécute un travail à la fois : définissez la proportionnalité"
 " du travailleur à 2 ou plus sur la page Paramètres."
 
-#: computes/templates/computes/balance.html:100
-msgid "The hosts are balanced: no migration would even them out more."
-msgstr "Les hôtes sont équilibrés : aucune migration ne les ferait même plus."
-
-#: computes/templates/computes/balance.html:105
-msgid "Stay where they are"
-msgstr "Restez où ils sont"
-
-#: computes/templates/computes/balance.html:110
-#: computes/templates/computes/balance.html:119
-msgid "Let it move"
-msgstr "Laisse-le bouger."
-
 #: computes/templates/computes/balance.html:113
 #: computes/templates/computes/bulk_migrate.html:77
 msgid "Why"
 msgstr "Pourquoi"
-
-#: computes/templates/computes/balance.html:122
-msgid "You kept it here: tick it to let it move"
-msgstr "Tu l'as gardé ici : cochez-le pour le laisser bouger"
 
 #: computes/templates/computes/bulk_migrate.html:19
 #, python-format
@@ -3685,17 +3646,6 @@ msgstr ""
 #, python-format
 msgid "Host %(host)s removed from the panel"
 msgstr "Hôte %(host)s enlevé du panneau"
-
-#: computes/views.py:684
-#, python-format
-msgid ""
-"Its VMs keep running on the host and leave the panel; their owners are kept "
-"for %(days)s days on the Removed VMs page and come back if the host is added"
-" again."
-msgstr ""
-"Ses VMs continuer à courir sur l'hôte et quitter le panneau; leurs "
-"propriétaires sont gardés pour %(days)s jours sur le Supprimé VMs page et "
-"revenir si l'hôte est ajouté à nouveau."
 
 #: console/refusals.py:6
 msgid "The serial console is turned off on this server"
@@ -5748,10 +5698,6 @@ msgstr "Favoris"
 #: instances/templates/instance_name_cell.html:14
 msgid "more owners"
 msgstr "plus de propriétaires"
-
-#: instances/templates/instances/access_tab.html:2
-msgid "Instance access options"
-msgstr "Options d'accès aux instances"
 
 #: instances/templates/instances/access_tab.html:7
 msgid "Screen"
@@ -11263,10 +11209,6 @@ msgstr[1] "%(n)s emplois non terminés"
 msgid "Administration"
 msgstr "Administration"
 
-#: templates/navbar.html:66
-msgid "VM report (.xlsx)"
-msgstr "Rapport VM (.xlsx)"
-
 #: virtsecrets/forms.py:19
 msgid "The usage cannot have control characters or line breaks"
 msgstr ""
@@ -14119,26 +14061,6 @@ msgstr ""
 msgid "No migration recommendations"
 msgstr "Aucune migration recommandée"
 
-#: instances/tuning.py:24
-msgid ""
-"Consider VirtIO for lower disk overhead. Install the guest driver before "
-"changing the boot disk."
-msgstr ""
-"Envisagez VirtIO pour réduire la charge des E/S. Installez le pilote invité "
-"avant de modifier le disque de démarrage."
-
-#: instances/tuning.py:32
-msgid ""
-"Consider a VirtIO adapter. Check guest drivers and network configuration "
-"first."
-msgstr ""
-"Envisagez une carte VirtIO. Vérifiez d’abord les pilotes et le réseau de "
-"l’invité."
-
-#: instances/tuning.py:34
-msgid "Enable the guest agent for better guest visibility."
-msgstr "Activez l’agent invité pour obtenir plus de détails."
-
 #: instances/workspace.py:25
 msgid "Inherit from"
 msgstr "Hériter de"
@@ -14280,32 +14202,6 @@ msgstr ""
 " Pour copier un fichier compatible, indiquez son chemin absolu dans la "
 "définition de la VM."
 
-#: instances/tuning.py:25
-msgid ""
-"Review Hyper-V enlightenments for Windows and check migration compatibility."
-msgstr ""
-"Examinez les optimisations Hyper-V pour Windows et la compatibilité de "
-"migration."
-
-#: instances/tuning.py:27
-msgid ""
-"Review the legacy display adapter and check guest drivers before switching."
-msgstr ""
-"Vérifiez la carte graphique ancienne et les pilotes invités avant de "
-"changer."
-
-#: instances/tuning.py:29
-msgid "Review whether the VM should restart after a crash."
-msgstr "Vérifiez si la VM doit redémarrer après un plantage."
-
-#: instances/tuning.py:72
-msgid "Sustained CPU load. Review the workload and vCPU allocation."
-msgstr "Charge CPU soutenue. Vérifiez la charge et les vCPU alloués."
-
-#: instances/tuning.py:74
-msgid "Low usable guest memory. Review memory allocation."
-msgstr "Peu de mémoire disponible dans la VM. Vérifiez la mémoire allouée."
-
 #: storages/templates/create_stg_block.html:181
 msgid "Create on all cluster hosts"
 msgstr "Créer sur tous les hôtes du cluster"
@@ -14352,3 +14248,165 @@ msgstr "Sauvegardes à conserver"
 #: templates/panel_backup.html:14
 msgid "Backup queued for the next minute."
 msgstr "Sauvegarde prévue à la minute suivante."
+
+#: computes/templates/computes/balance.html:7 templates/fleet_context.html:15
+#: templates/tuning_tabs.html:6
+msgid "Cluster Resources"
+msgstr "Ressources des clusters"
+
+#: computes/templates/computes/balance.html:17
+msgid "Reset exclusions"
+msgstr "Réinitialiser les exclusions"
+
+#: computes/templates/computes/balance.html:19
+msgid ""
+"Each cluster has its own migration plan. Uncheck a VM to keep it on its host"
+" and recalculate the recommendations."
+msgstr ""
+"Chaque cluster a son propre plan de migration. Décochez une VM pour la "
+"garder sur son hôte et recalculer les recommandations."
+
+#: computes/templates/computes/balance.html:93
+msgid ""
+"No migration recommendations. Balancing requires two available hosts in the "
+"same datacenter, customer and cluster."
+msgstr ""
+"Aucune migration recommandée. L’équilibrage nécessite deux hôtes disponibles"
+" du même client dans le même centre de données et le même cluster."
+
+#: computes/templates/computes/list.html:7
+#: computes/templates/computes/list.html:8 templates/navbar.html:24
+msgid "Infrastructure"
+msgstr "Infrastructure"
+
+#: computes/views.py:708
+msgid ""
+"Its VMs keep running on the host and leave the panel. Their owners are kept "
+"for %(days)s days and come back if the host is added again."
+msgstr ""
+"Les VM continuent de fonctionner sur l’hôte et quittent le panneau. Leurs "
+"propriétaires sont conservés pendant %(days)s jours et rétablis si l’hôte "
+"est ajouté à nouveau."
+
+#: instances/templates/dashboard.html:69
+msgid "Select a host to show its graphs."
+msgstr "Sélectionnez un hôte pour afficher ses graphiques."
+
+#: instances/tuning.py:25
+msgid ""
+"This VM has no Hyper-V features configured. Windows can use them to read the"
+" clock with less CPU overhead. Before enabling them in the VM XML, check "
+"that every migration host supports the same features."
+msgstr ""
+"Aucune fonction Hyper-V configurée. Elles peuvent réduire le coût CPU de "
+"lecture de l’horloge Windows. Vérifiez leur prise en charge sur tous les "
+"hôtes cibles avant de les activer dans le XML de la VM."
+
+#: instances/tuning.py:27
+msgid ""
+"Cirrus can limit screen resolution. If the console is hard to use, install "
+"the guest driver for a newer display adapter before switching."
+msgstr ""
+"Cirrus peut limiter la résolution. Installez le pilote dans le système "
+"invité avant de passer à une carte plus récente."
+
+#: instances/tuning.py:29
+msgid ""
+"After a crash the VM stays off. Its disks are kept. Choose restart if the "
+"service should recover automatically."
+msgstr ""
+"Après un plantage, la VM reste arrêtée et ses disques sont conservés. "
+"Choisissez restart pour la relancer automatiquement."
+
+#: instances/tuning.py:34
+msgid ""
+"This disk uses an emulated controller. VirtIO can reduce CPU use during disk"
+" access. Install the VirtIO driver first or the VM may fail to boot."
+msgstr ""
+"Ce disque utilise un contrôleur émulé. VirtIO peut réduire la charge CPU. "
+"Installez d’abord son pilote pour éviter un échec au démarrage."
+
+#: instances/tuning.py:42
+msgid ""
+"VirtIO can reduce CPU use during network transfers. Install the driver first"
+" and verify the IP settings after switching adapters."
+msgstr ""
+"VirtIO peut réduire la charge CPU du trafic réseau. Installez le pilote puis"
+" vérifiez les paramètres IP après le changement."
+
+#: instances/tuning.py:44
+msgid ""
+"The guest agent channel is missing. Enable it and run the QEMU guest agent "
+"inside the VM so the host can read guest IP addresses."
+msgstr ""
+"Le canal de l’agent est absent. Activez-le et lancez l’agent QEMU dans la VM"
+" pour que l’hôte lise ses adresses IP."
+
+#: instances/tuning.py:72
+msgid ""
+"The VM used at least 90% of its vCPU capacity for three intervals. Check "
+"busy processes before adding vCPUs."
+msgstr ""
+"La VM a utilisé au moins 90 % de ses vCPU pendant trois intervalles. "
+"Vérifiez les processus avant d’ajouter des vCPU."
+
+#: instances/tuning.py:74
+msgid ""
+"The guest reported less than 10% usable memory in four samples. Check for "
+"swapping before adding RAM."
+msgstr ""
+"Moins de 10 % de mémoire disponible sur quatre relevés. Vérifiez le swap "
+"avant d’ajouter de la RAM."
+
+#: instances/workspace.py:174
+msgid "This cluster already exists."
+msgstr "Ce cluster existe déjà."
+
+#: templates/administration_tabs.html:5 templates/administration_tabs.html:10
+msgid "User management"
+msgstr "Gestion des utilisateurs"
+
+#: templates/administration_tabs.html:6 templates/administration_tabs.html:15
+msgid "Security"
+msgstr "Sécurité"
+
+#: templates/fleet_context.html:6
+msgid "Summary"
+msgstr "Résumé"
+
+#: templates/host_resources.html:3 templates/tuning_tabs.html:5
+msgid "Host Resources"
+msgstr "Ressources des hôtes"
+
+#: templates/placement.html:9
+msgid ""
+"Checked hosts join this cluster. Unchecked members leave it. Running VMs "
+"stay on their hosts."
+msgstr ""
+"Les hôtes cochés rejoignent ce cluster. Les membres décochés le quittent. "
+"Les VM en cours restent sur leurs hôtes."
+
+#: templates/placement.html:12
+msgid "Clusters"
+msgstr "Clusters"
+
+#: templates/placement_conflict.html:6
+msgid ""
+"Host assignments changed. Review the current members before saving again."
+msgstr ""
+"Les affectations des hôtes ont changé. Vérifiez les membres actuels avant de"
+" réessayer."
+
+#: templates/tuning.html:8
+msgid "Recent samples flag sustained high CPU use or low available memory."
+msgstr ""
+"Les mesures récentes signalent une utilisation élevée et prolongée du "
+"processeur ou un manque de mémoire disponible."
+
+#: templates/tuning_tabs.html:3
+msgid "Instance Configuration"
+msgstr "Configuration des instances"
+
+#: templates/tuning_tabs.html:4
+msgid "Instance Resources"
+msgstr "Ressources des instances"

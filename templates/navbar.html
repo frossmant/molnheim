@@ -18,18 +18,25 @@
         <li class="nav-item">
           <a class="nav-link {{ dash }}" href="{% url 'index' %}" aria-label="{% trans 'Dashboard' %}" title="{% trans 'Dashboard' %}"{% if dash %} aria-current="page"{% endif %}><i class="bi bi-speedometer2"></i><span class="dashboard-label">{% trans "Dashboard" %}</span></a>
         </li>
+        {% if request.user.is_superuser %}
+        {% class_active request '^/(instances/(?!flavor)|computes(?!/balance/)|inventory/hosts/)' as here %}
+        <li class="nav-item">
+          <a class="nav-link {{ here }}" href="{% url 'computes' %}"{% if here %} aria-current="page"{% endif %}>{% bs_icon 'pc-display' %} {% trans "Infrastructure" %}</a>
+        </li>
+        {% else %}
         {% class_active request '^/instances/(?!flavor)' as here %}
         <li class="nav-item">
           <a class="nav-link {{ here }}" href="{% url 'instances:index' %}"{% if here %} aria-current="page"{% endif %}>{% bs_icon 'pc-display-horizontal' %} {% trans "Instances" %}</a>
         </li>
+        {% endif %}
         {% if request.user.is_superuser %}
         {% class_active request '^/instances/flavor' as here %}
         <li class="nav-item">
-          <a class="nav-link {{ here }}" href="{% url 'instances:flavors' %}"{% if here %} aria-current="page"{% endif %}>{% bs_icon 'layers' %} {% trans "Templates" %} &amp; {% trans "Flavors" %}</a>
+          <a class="nav-link {{ here }}" href="{% url 'instances:flavors' %}?tab=templates"{% if here %} aria-current="page"{% endif %}>{% bs_icon 'layers' %} {% trans "Templates" %}</a>
         </li>
-        {% class_active request '^/computes(?!/balance/)' as here %}
+        {% view_active request 'storage_pools' as here %}
         <li class="nav-item">
-          <a class="nav-link {{ here }}" href="{% url 'computes' %}"{% if here %} aria-current="page"{% endif %}>{% bs_icon 'pc-display' %} {% trans "Computes" %}</a>
+          <a class="nav-link metric-link {{ here }}" href="{% url 'storage_pools' %}" title="{% trans 'Storage pools' %}"{% if here %} aria-current="page"{% endif %}><i class="bi bi-device-hdd"></i> <span>{% trans "Storage pools" %}</span></a>
         </li>
         {% class_active request '^/backups' as here %}
         <li class="nav-item">
@@ -53,28 +60,11 @@
         <li class="nav-item">
           <a title="{% trans 'Performance tuning' %}" class="nav-link metric-link {% view_active request 'tuning' %}{% view_active request 'balance' %}" href="{% url 'tuning' %}"{% if request.resolver_match.url_name == "tuning" or request.resolver_match.url_name == "balance" %} aria-current="page"{% endif %}><i class="bi bi-speedometer" aria-hidden="true"></i> <span>{% trans "Performance tuning" %}</span></a>
         </li>
-        {% app_active request 'admin' as here %}
-        {% if request.resolver_match.url_name == "health" %}{% view_active request 'appsettings' as here %}{% endif %}
-        {% if not here %}{% view_active request 'appsettings' as here %}{% endif %}
-        <li class="nav-item dropdown">
-          <a class="nav-link dropdown-toggle {{ here }}" id="administration" href="#" title="{% trans 'Administration' %}" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+        {% administration_section request as section %}
+        <li class="nav-item">
+          <a class="nav-link{% if section %} active{% endif %}" id="administration" href="{% url 'appsettings' %}" title="{% trans 'Administration' %}"{% if section %} aria-current="page"{% endif %}>
             {% bs_icon 'wrench-adjustable' %} <span class="nav-label">{% trans "Administration" %}</span>
           </a>
-          <div class="rail-heading">
-            {% bs_icon 'wrench-adjustable' %} <span class="nav-label">{% trans "Administration" %}</span>
-          </div>
-          <div class="dropdown-menu dropdown-menu-end" aria-labelledby="administration">
-            <a class="dropdown-item {% view_active request 'admin:user_list' %}" href="{% url 'admin:user_list' %}">{% bs_icon 'person' %} {% trans "Users" %}</a>
-            <a class="dropdown-item {% view_active request 'admin:group_list' %}" href="{% url 'admin:group_list' %}">{% bs_icon 'people-fill' %} {% trans "Groups" %}</a>
-            <a class="dropdown-item" href="{% url 'vm_roles' %}"><i class="bi bi-shield-lock"></i> {% trans "VM roles" %}</a>
-            <a class="dropdown-item {% view_active request 'admin:logs' %}" href="{% url 'admin:logs' %}">{% bs_icon 'card-list' %} {% trans "Logs" %}</a>
-            <a class="dropdown-item {% view_active request 'admin:tombstone_list' %}" href="{% url 'admin:tombstone_list' %}">{% bs_icon 'trash' %} {% trans "Removed VMs" %}</a>
-            <a class="dropdown-item {% view_active request 'admin:tag_list' %}" href="{% url 'admin:tag_list' %}">{% bs_icon 'tag' %} {% trans "Tags" %}</a>
-            <a class="dropdown-item" href="{% url 'instances:vm_report' %}">{% bs_icon 'download' %} {% trans "VM report (.xlsx)" %}</a>
-            <div class="dropdown-divider"></div>
-            <a class="dropdown-item {% view_active request 'storage_pools' %}" href="{% url 'storage_pools' %}">{% bs_icon 'device-hdd' %} {% trans "Storage pools" %}</a>
-            <a class="dropdown-item {% view_active request 'appsettings' %}" href="{% url 'appsettings' %}">{% bs_icon 'gear-wide-connected' %} {% trans "Settings" %}</a>
-          </div>
         </li>
         {% endif %}
         {% class_active request '^/accounts' as here %}
@@ -82,11 +72,8 @@
           <a class="nav-link dropdown-toggle {{ here }}" href="#" id="navbarUserDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
             {% bs_icon 'person-square' %} <span class="nav-username">{{ request.user.username }}</span>
           </a>
-          <div class="rail-heading">
-            {% bs_icon 'person-square' %} <span class="nav-username">{{ request.user.username }}</span>
-          </div>
           <div class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarUserDropdown">
-            <a class="dropdown-item {% view_active request 'accounts:profile' %}" href="{% url 'accounts:profile' %}">{% bs_icon 'person-vcard' %} {% trans "Profile" %}</a>
+            <a class="dropdown-item {% view_active request 'accounts:profile' %}" href="{% url 'accounts:profile' %}">{% bs_icon 'person-vcard' %} <span class="profile-label">{% trans "Profile" %}</span><span class="profile-user text-break">{{ request.user.username }}</span></a>
             <a class="dropdown-item {% view_active request 'api_docs' %}" href="{% url 'api_docs' %}"><i class="bi bi-code-slash"></i> {% trans "API documentation" %}</a>
             <div class="dropdown-divider"></div>
             <form method="post" action="{% url 'accounts:logout' %}">

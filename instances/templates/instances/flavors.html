@@ -1,11 +1,11 @@
 {% extends "base.html" %}
 {% load i18n %}
-{% block title %}{% trans "Templates" %} &amp; {% trans "Flavors" %}{% endblock %}
-{% block page_heading %}{% trans "Templates" %} &amp; {% trans "Flavors" %}{% endblock %}
+{% block title %}{% trans "Templates" %}{% endblock %}
+{% block page_heading %}{% trans "Templates" %}{% endblock %}
 {% block content %}
 <nav class="nav nav-pills mb-3">
-    <a class="nav-link{% if not templates_tab %} active{% endif %}" href="{% url 'instances:flavors' %}">{% trans "Flavors" %}</a>
     <a class="nav-link{% if templates_tab %} active{% endif %}" href="?tab=templates">{% trans "Templates" %}</a>
+    <a class="nav-link{% if not templates_tab %} active{% endif %}" href="{% url 'instances:flavors' %}">{% trans "Flavors" %}</a>
 </nav>
 {% if templates_tab %}
 <div class="card col-xl-8" id="templates">

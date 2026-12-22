@@ -1924,11 +1924,6 @@ msgstr "seçenekler"
 msgid "description"
 msgstr "tanım"
 
-#: appsettings/templates/appsettings.html:4
-#: appsettings/templates/appsettings.html:6
-msgid "Edit settings"
-msgstr "Ayarları düzenle"
-
 #: appsettings/templates/appsettings.html:21
 msgid "Settings groups"
 msgstr "Ayar grupları"
@@ -2403,33 +2398,16 @@ msgstr[1] "%(counter)s iş bir saatten uzun kuyrukta bekliyor"
 msgid "Computes"
 msgstr "Sunucular"
 
-#: computes/templates/computes/balance.html:15
-msgid ""
-"Migrations that give each host about the same share of its memory, then of "
-"its CPUs, for its running VMs: a host twice as large takes twice as much."
-msgstr ""
-"Her sunucuya, çalışan sanal makineleri için belleğinin, ardından CPU'larının "
-"yaklaşık aynı payını veren taşımalar: iki kat büyük bir sunucu iki katını "
-"alır."
-
 #: computes/templates/computes/balance.html:17
 #: computes/templates/computes/bulk_migrate.html:30
 msgid "These hosts cannot be read and are left out:"
 msgstr "Bu sunucular okunamıyor ve hesaba katılmadı:"
-
-#: computes/templates/computes/balance.html:20
-msgid "These hosts are in maintenance and are left out:"
-msgstr "Bu sunucular bakımda ve hesaba katılmadı:"
 
 #: computes/templates/computes/balance.html:32
 #: instances/templates/instances/snapshots_tab.html:18
 #: vmbackups/templates/vmbackups/restore_over.html:19
 msgid "Now"
 msgstr "Şimdi"
-
-#: computes/templates/computes/balance.html:32
-msgid "Running VMs"
-msgstr "Çalışan sanal makineler"
 
 #: computes/templates/computes/balance.html:33
 #: computes/templates/computes/balance.html:36
@@ -2503,27 +2481,10 @@ msgstr ""
 "İş yürütücü aynı anda tek iş çalıştırıyor: Ayarlar sayfasında Eş zamanlı iş "
 "sayısı değerini 2 veya daha fazla yapın."
 
-#: computes/templates/computes/balance.html:97
-msgid "The hosts are balanced: no migration would even them out more."
-msgstr "Sunucular dengeli: onları daha fazla dengeleyecek bir taşıma yok."
-
-#: computes/templates/computes/balance.html:102
-msgid "Stay where they are"
-msgstr "Yerinde kalanlar"
-
-#: computes/templates/computes/balance.html:107
-#: computes/templates/computes/balance.html:116
-msgid "Let it move"
-msgstr "Taşınabilsin"
-
 #: computes/templates/computes/balance.html:110
 #: computes/templates/computes/bulk_migrate.html:76
 msgid "Why"
 msgstr "Neden"
-
-#: computes/templates/computes/balance.html:119
-msgid "You kept it here: tick it to let it move"
-msgstr "Yerinde tuttunuz: taşınabilmesi için işaretleyin"
 
 #: computes/templates/computes/bulk_migrate.html:18
 #, python-format
@@ -3198,17 +3159,6 @@ msgstr "Başka hiçbir sunucuda ona yer yok"
 #, python-format
 msgid "The host was saved, but the panel cannot connect to it: %(error)s"
 msgstr "Sunucu kaydedildi, ancak panel ona bağlanamıyor: %(error)s"
-
-#: computes/views.py:644
-#, python-format
-msgid ""
-"Its VMs keep running on the host and leave the panel; their owners are kept "
-"for %(days)s days on the Removed VMs page and come back if the host is added "
-"again."
-msgstr ""
-"Sanal makineleri sunucuda çalışmaya devam eder ve panelden çıkar; sahipleri "
-"Kaldırılan Sanal Makineler sayfasında %(days)s gün tutulur ve sunucu yeniden "
-"eklenirse geri gelir."
 
 #: console/refusals.py:6
 msgid "The serial console is turned off on this server"
@@ -5006,10 +4956,6 @@ msgstr "Yeniden başlat"
 #: instances/templates/instance_name_cell.html:13
 msgid "more owners"
 msgstr "sahip daha"
-
-#: instances/templates/instances/access_tab.html:2
-msgid "Instance access options"
-msgstr "Sanal makine erişim seçenekleri"
 
 #: instances/templates/instances/access_tab.html:7
 msgid "Screen"
@@ -10160,10 +10106,6 @@ msgstr "Ana sayfa"
 msgid "Administration"
 msgstr "Yönetim"
 
-#: templates/navbar.html:40
-msgid "VM report (.xlsx)"
-msgstr "Sanal makine raporu (.xlsx)"
-
 #: templates/navbar.html:58
 msgid "Log out"
 msgstr "Oturumu kapat"
@@ -13809,26 +13751,6 @@ msgstr "Taşımadan önce hedef kapasitesini ve uyumluluğunu denetleyin."
 msgid "No migration recommendations"
 msgstr "Taşıma önerisi yok"
 
-#: instances/tuning.py:24
-msgid ""
-"Consider VirtIO for lower disk overhead. Install the guest driver before "
-"changing the boot disk."
-msgstr ""
-"Disk yükünü azaltmak için VirtIO kullanabilirsiniz. Önyükleme diskini "
-"değiştirmeden önce konuk sürücüsünü kurun."
-
-#: instances/tuning.py:32
-msgid ""
-"Consider a VirtIO adapter. Check guest drivers and network configuration "
-"first."
-msgstr ""
-"VirtIO bağdaştırıcısını değerlendirin. Önce konuk sürücülerini ve ağı "
-"kontrol edin."
-
-#: instances/tuning.py:34
-msgid "Enable the guest agent for better guest visibility."
-msgstr "Daha fazla bilgi için konuk aracısını etkinleştirin."
-
 #: instances/workspace.py:25
 msgid "Inherit from"
 msgstr "Devralınan rol"
@@ -13968,30 +13890,6 @@ msgstr ""
 "Hedef bu birimi kullanamıyor. Paylaşılan depolamayı kontrol edin. Uygun bir "
 "dosyayı kopyalamak için VM tanımında mutlak yolunu kullanın."
 
-#: instances/tuning.py:25
-msgid ""
-"Review Hyper-V enlightenments for Windows and check migration compatibility."
-msgstr ""
-"Windows için Hyper-V iyileştirmelerini ve taşıma uyumluluğunu inceleyin."
-
-#: instances/tuning.py:27
-msgid ""
-"Review the legacy display adapter and check guest drivers before switching."
-msgstr ""
-"Değiştirmeden önce eski ekran kartını ve konuk sürücülerini inceleyin."
-
-#: instances/tuning.py:29
-msgid "Review whether the VM should restart after a crash."
-msgstr "Çökme sonrası sanal makinenin yeniden başlatılmasını değerlendirin."
-
-#: instances/tuning.py:72
-msgid "Sustained CPU load. Review the workload and vCPU allocation."
-msgstr "Sürekli CPU yükü. İş yükünü ve vCPU tahsisini inceleyin."
-
-#: instances/tuning.py:74
-msgid "Low usable guest memory. Review memory allocation."
-msgstr "Konukta kullanılabilir bellek az. Bellek tahsisini inceleyin."
-
 #: storages/templates/create_stg_block.html:181
 msgid "Create on all cluster hosts"
 msgstr "Tüm küme sunucularında oluştur"
@@ -14036,3 +13934,164 @@ msgstr "Saklanacak yedek sayısı"
 #: templates/panel_backup.html:14
 msgid "Backup queued for the next minute."
 msgstr "Yedekleme sonraki dakika için sıraya alındı."
+
+#: computes/templates/computes/balance.html:7 templates/fleet_context.html:15
+#: templates/tuning_tabs.html:6
+msgid "Cluster Resources"
+msgstr "Küme kaynakları"
+
+#: computes/templates/computes/balance.html:17
+msgid "Reset exclusions"
+msgstr "Hariç tutulanları sıfırla"
+
+#: computes/templates/computes/balance.html:19
+msgid ""
+"Each cluster has its own migration plan. Uncheck a VM to keep it on its host"
+" and recalculate the recommendations."
+msgstr ""
+"Her kümenin ayrı bir taşıma planı vardır. Bir sanal makineyi sunucusunda "
+"tutmak ve önerileri yeniden hesaplamak için işaretini kaldırın."
+
+#: computes/templates/computes/balance.html:93
+msgid ""
+"No migration recommendations. Balancing requires two available hosts in the "
+"same datacenter, customer and cluster."
+msgstr ""
+"Taşıma önerisi yok. Dengeleme için aynı veri merkezinde, aynı müşteriye ve "
+"kümeye ait iki kullanılabilir sunucu gerekir."
+
+#: computes/templates/computes/list.html:7
+#: computes/templates/computes/list.html:8 templates/navbar.html:24
+msgid "Infrastructure"
+msgstr "Altyapı"
+
+#: computes/views.py:708
+msgid ""
+"Its VMs keep running on the host and leave the panel. Their owners are kept "
+"for %(days)s days and come back if the host is added again."
+msgstr ""
+"VM’ler sunucuda çalışmaya devam eder ve panelden kaldırılır. Sahip bilgileri"
+" %(days)s gün saklanır ve sunucu yeniden eklenirse geri yüklenir."
+
+#: instances/templates/dashboard.html:69
+msgid "Select a host to show its graphs."
+msgstr "Grafikler için bir sunucu seçin."
+
+#: instances/tuning.py:25
+msgid ""
+"This VM has no Hyper-V features configured. Windows can use them to read the"
+" clock with less CPU overhead. Before enabling them in the VM XML, check "
+"that every migration host supports the same features."
+msgstr ""
+"Hyper-V özellikleri ayarlanmamış. Windows saati daha az işlemci yüküyle "
+"okuyabilir. VM XML dosyasında etkinleştirmeden önce tüm hedeflerde desteği "
+"kontrol edin."
+
+#: instances/tuning.py:27
+msgid ""
+"Cirrus can limit screen resolution. If the console is hard to use, install "
+"the guest driver for a newer display adapter before switching."
+msgstr ""
+"Cirrus çözünürlüğü sınırlayabilir. Yeni karta geçmeden önce konuk sürücüsünü"
+" kurun."
+
+#: instances/tuning.py:29
+msgid ""
+"After a crash the VM stays off. Its disks are kept. Choose restart if the "
+"service should recover automatically."
+msgstr ""
+"Çökmeden sonra VM kapalı kalır. Diskler korunur. Otomatik başlatma için "
+"restart seçin."
+
+#: instances/tuning.py:34
+msgid ""
+"This disk uses an emulated controller. VirtIO can reduce CPU use during disk"
+" access. Install the VirtIO driver first or the VM may fail to boot."
+msgstr ""
+"Disk denetleyicisi öykünmelidir. VirtIO işlemci yükünü azaltabilir. Önce "
+"sürücüyü kurun, aksi halde VM açılmayabilir."
+
+#: instances/tuning.py:42
+msgid ""
+"VirtIO can reduce CPU use during network transfers. Install the driver first"
+" and verify the IP settings after switching adapters."
+msgstr ""
+"VirtIO ağ aktarımında işlemci yükünü azaltabilir. Önce sürücüyü kurun ve "
+"değişimden sonra IP ayarlarını kontrol edin."
+
+#: instances/tuning.py:44
+msgid ""
+"The guest agent channel is missing. Enable it and run the QEMU guest agent "
+"inside the VM so the host can read guest IP addresses."
+msgstr ""
+"Konuk aracı kanalı eksik. IP adreslerinin okunması için kanalı açıp VM "
+"içinde QEMU konuk aracını çalıştırın."
+
+#: instances/tuning.py:72
+msgid ""
+"The VM used at least 90% of its vCPU capacity for three intervals. Check "
+"busy processes before adding vCPUs."
+msgstr ""
+"VM üç aralıkta vCPU kapasitesinin en az %90’ını kullandı. vCPU eklemeden "
+"önce süreçleri kontrol edin."
+
+#: instances/tuning.py:74
+msgid ""
+"The guest reported less than 10% usable memory in four samples. Check for "
+"swapping before adding RAM."
+msgstr ""
+"Dört ölçümde kullanılabilir bellek %10’un altındaydı. RAM eklemeden önce "
+"takas kullanımını kontrol edin."
+
+#: instances/workspace.py:174
+msgid "This cluster already exists."
+msgstr "Bu küme zaten var."
+
+#: templates/administration_tabs.html:5 templates/administration_tabs.html:10
+msgid "User management"
+msgstr "Kullanıcı yönetimi"
+
+#: templates/administration_tabs.html:6 templates/administration_tabs.html:15
+msgid "Security"
+msgstr "Güvenlik"
+
+#: templates/fleet_context.html:6
+msgid "Summary"
+msgstr "Özet"
+
+#: templates/host_resources.html:3 templates/tuning_tabs.html:5
+msgid "Host Resources"
+msgstr "Sunucu kaynakları"
+
+#: templates/placement.html:9
+msgid ""
+"Checked hosts join this cluster. Unchecked members leave it. Running VMs "
+"stay on their hosts."
+msgstr ""
+"Seçili sunucular kümeye katılır. Seçimi kaldırılan üyeler ayrılır. Çalışan "
+"sanal makineler sunucularında kalır."
+
+#: templates/placement.html:12
+msgid "Clusters"
+msgstr "Kümeler"
+
+#: templates/placement_conflict.html:6
+msgid ""
+"Host assignments changed. Review the current members before saving again."
+msgstr ""
+"Sunucu atamaları değişti. Tekrar kaydetmeden önce mevcut üyeleri kontrol "
+"edin."
+
+#: templates/tuning.html:8
+msgid "Recent samples flag sustained high CPU use or low available memory."
+msgstr ""
+"Son örnekler sürekli yüksek işlemci kullanımını veya düşük kullanılabilir "
+"belleği gösterir."
+
+#: templates/tuning_tabs.html:3
+msgid "Instance Configuration"
+msgstr "Örnek yapılandırması"
+
+#: templates/tuning_tabs.html:4
+msgid "Instance Resources"
+msgstr "Örnek kaynakları"

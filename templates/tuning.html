@@ -4,8 +4,11 @@
 {% block page_heading %}{% trans "Performance tuning" %}{% endblock %}
 {% block content %}
 {% include "tuning_tabs.html" %}
-{% include "cluster_checks.html" %}
+{% if tab == "resources" %}
+<p class="text-body-secondary">{% trans "Recent samples flag sustained high CPU use or low available memory." %}</p>
+{% else %}
 <p class="text-body-secondary">{% trans "Review settings for the next start. Acknowledging a finding silences it for this VM for all administrators." %}</p>
+{% endif %}
 <label class="mb-3"><input type="checkbox" class="form-check-input" id="show-muted"> {% trans "Acknowledged" %}</label>
 <output id="scan-status" class="ms-2 small" aria-live="polite">…</output>
 <div id="tuning-list" data-error="{% trans 'Unavailable' %}">
@@ -14,7 +17,7 @@
 <h2 class="card-header h6 mb-0 d-flex flex-wrap gap-2"><a href="{% url 'instances:instance' vm.pk %}">{{ vm.name }}</a>
 <span class="text-body-secondary">{{ vm.compute.name }}</span>
 <a class="ms-auto" href="{% url 'instances:instance' vm.pk %}#graphics">{% trans "Stats" %} ↗</a></h2>
-<div class="card-body" data-review="{% url 'tuning_review' vm.pk %}">…</div>
+<div class="card-body" data-review="{% url 'tuning_review' vm.pk %}{% if tab == 'resources' %}?tab=resources{% endif %}">…</div>
 </section>
 {% endfor %}
 <p id="tuning-empty" hidden>{% trans "No open recommendations" %}</p>

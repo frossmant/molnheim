@@ -1,0 +1,20 @@
+{% load i18n bootstrap_icons %}
+{% with name=request.resolver_match.url_name %}
+<nav class="nav nav-tabs mb-3" aria-label="{% trans 'Administration' %}">
+  <a class="nav-link{% if section == 'settings' %} active{% endif %}" href="{% url 'appsettings' %}"><i aria-hidden="true" class="bi bi-gear"></i> {% trans "Settings" %}</a>
+  <a class="nav-link{% if section == 'users' %} active{% endif %}" href="{% url 'admin:user_list' %}"><i aria-hidden="true" class="bi bi-people"></i> {% trans "User management" %}</a>
+  <a class="nav-link{% if section == 'security' %} active{% endif %}" href="{% url 'vm_roles' %}"><i aria-hidden="true" class="bi bi-shield-lock"></i> {% trans "Security" %}</a>
+  <a class="nav-link{% if section == 'tags' %} active{% endif %}" href="{% url 'admin:tag_list' %}"><i aria-hidden="true" class="bi bi-tag"></i> {% trans "Tags" %}</a>
+</nav>
+{% if section == 'users' %}
+<nav class="nav nav-pills mb-3" aria-label="{% trans 'User management' %}">
+  <a class="nav-link{% if name|slice:':5' == 'user_' %} active{% endif %}" href="{% url 'admin:user_list' %}">{% trans "Users" %}</a>
+  <a class="nav-link{% if name|slice:':6' == 'group_' %} active{% endif %}" href="{% url 'admin:group_list' %}"><span aria-hidden="true">{% bs_icon "people-fill" %}</span> {% trans "Groups" %}</a>
+</nav>
+{% elif section == 'security' %}
+<nav class="nav nav-pills mb-3" aria-label="{% trans 'Security' %}">
+  <a class="nav-link{% if name == 'vm_roles' %} active{% endif %}" href="{% url 'vm_roles' %}">{% trans "VM roles" %}</a>
+  <a class="nav-link{% if name == 'logs' %} active{% endif %}" href="{% url 'admin:logs' %}"><span aria-hidden="true">{% bs_icon "card-list" %}</span> {% trans "Logs" %}</a>
+</nav>
+{% endif %}
+{% endwith %}

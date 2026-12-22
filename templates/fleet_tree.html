@@ -1,0 +1,22 @@
+{% load i18n static %}
+{% if branches %}
+<aside class="card fleet-tree" data-user="{{ request.user.pk }}">
+  <div class="d-flex align-items-center gap-1 px-2 py-1">
+    <i class="bi bi-diagram-3"></i><strong class="flex-grow-1">{% trans "Inventory" %}</strong>
+    <button class="btn btn-sm" type="button" aria-expanded="true" aria-controls="fleet-content" aria-label="{% trans 'Inventory' %}"><i class="bi bi-chevron-up"></i></button>
+  </div>
+  <div id="fleet-content">
+  <div class="px-2"><input class="form-control form-control-sm" type="search" aria-label="{% trans 'Search' %}" placeholder="{% trans 'Search' %}"></div>
+  <nav class="nav nav-underline px-3 border-bottom">
+    <a class="nav-link {% if not guest_view and not editing %}active{% endif %}" href="{% url 'computes' %}?{{ scope_query }}"><i class="bi bi-server"></i> {% trans "Hosts" %}</a>
+    <a class="nav-link {% if guest_view %}active{% endif %}" href="{% url 'instances:index' %}?{{ scope_query }}"><i class="bi bi-pc-display-horizontal"></i> {% trans "VMs" %}</a>
+  </nav>
+  <div class="p-2">
+    <a class="tree-link" href="{{ request.path }}" {% if not scope_query %}aria-current="page"{% endif %}>{% trans "All hosts" %}</a>
+    {% include "fleet_branch.html" %}
+  </div>
+  <a class="border-top p-3 small" href="{% url 'placement' %}?{{ scope_query }}"><i class="bi bi-pencil"></i> {% trans "Datacenter" %}</a>
+  </div>
+</aside>
+<script defer src="{% static 'js/fleet_tree.js' %}"></script>
+{% endif %}

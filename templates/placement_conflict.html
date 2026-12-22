@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Cluster" %}{% endblock %}
+{% block page_heading %}{% trans "Cluster" %}{% endblock %}
+{% block content %}
+<p class="alert alert-warning">{% trans "Host assignments changed. Review the current members before saving again." %}</p>
+<a class="btn btn-primary" href="{% url 'placement' %}?manage={{ request.GET.manage }}">{% trans "Members" %}</a>
+{% endblock %}

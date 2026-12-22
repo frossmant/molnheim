@@ -19,7 +19,7 @@ function followVmStates(url, rendered, summary, settings = {}) {
     let nextFleet = Date.now() + fleetInterval;
     function request() {
         const refresh = summary && Date.now() >= nextFleet;
-        return panelFetch(refresh ? url + "?fleet=1" : url).then(response => response.json());
+        return panelFetch(refresh ? url + (url.includes("?") ? "&" : "?") + "fleet=1" : url).then(response => response.json());
     }
     var last = vmStatesKey(rendered);
     return pollWhileVisible(interval, request, function (data) {

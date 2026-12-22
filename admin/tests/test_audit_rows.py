@@ -1,7 +1,7 @@
 """Changes to users and groups write rows on the Logs page."""
 
 from django.contrib.auth.models import Group, Permission, User
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from logs.models import Logs
@@ -109,6 +109,7 @@ class GroupAndRemovedVMRowTests(TestCase):
             ("Group ops: delete", True),
         ])
 
+    @override_settings(REMOVED_VM_PAGES=True)
     def test_a_removed_vm_record_delete(self):
         from instances.models import InstanceTombstone
         uuid = "55555555-5555-5555-5555-555555555555"

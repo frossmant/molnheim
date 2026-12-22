@@ -69,8 +69,8 @@ class OwnershipTestCase(TestCase):
         self.assertEqual(self.ownership(self.host_a), (True, [(self.owner, True, False, True)]))
         self.assertFalse(InstanceTombstone.objects.exists())
         self.assertEqual(self.rows(), [
-            ("-", "host-a", f"VM vm ({UUID}): kept on the Removed VMs page"),
-            ("-", "host-a", f"VM vm ({UUID}): restored from the Removed VMs page"),
+            ("-", "host-a", f"VM vm ({UUID}): ownership retained"),
+            ("-", "host-a", f"VM vm ({UUID}): ownership restored"),
         ])
 
     def test_vm_that_returns_gets_its_protection_schedules_and_backups_back(self):
@@ -219,7 +219,7 @@ class OwnershipTestCase(TestCase):
         self.assertEqual((tombstone.owners[0]["user"], tombstone.host), (self.owner.id, "host-a"))
         self.assertEqual(self.rows(), [
             ("cd-admin", "-", "Login"),
-            ("-", "host-a", f"VM vm ({UUID}): kept on the Removed VMs page"),
+            ("-", "host-a", f"VM vm ({UUID}): ownership retained"),
             ("cd-admin", "host-a", "Compute host-a (host-a.example): delete"),
         ])
 

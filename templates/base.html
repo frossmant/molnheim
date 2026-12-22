@@ -1,5 +1,5 @@
 {# Modified for Molnheim. #}{% load static %}
-{% load django_bootstrap5 %}
+{% load django_bootstrap5 common_tags %}
 {% load i18n %}
 <!DOCTYPE html>
 {% get_current_language as LANGUAGE_CODE %}<html lang="{{ LANGUAGE_CODE }}" data-panel-theme="{{ panel_theme }}">
@@ -52,6 +52,10 @@
         </div>
       </div>
       {% endblock page_header %}
+      {% if request.user.is_superuser %}
+        {% administration_section request as section %}
+        {% if section %}{% include "administration_tabs.html" %}{% endif %}
+      {% endif %}
       {% if request.user.is_authenticated %}
       {# the words session_end.js shows when the session ends while the page is open #}
       <div id="session-ended" hidden data-text="{% trans "You were signed out: this page is no longer updated." %}"

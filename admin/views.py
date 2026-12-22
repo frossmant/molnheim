@@ -12,7 +12,7 @@ from django.contrib.auth import update_session_auth_hash
 from django.contrib.auth.models import Group, Permission, User
 from accounts.sessions import end_sessions
 from django.core.paginator import Paginator
-from django.http import HttpResponse
+from django.http import Http404, HttpResponse
 from django.db import IntegrityError, transaction
 from django.db.models import Count, Exists, OuterRef, ProtectedError, Q
 from django.shortcuts import get_object_or_404, redirect, render
@@ -452,6 +452,8 @@ def logs_export(request):
 def tombstone_list(request):
     """The owners kept for VMs that vanished from their compute, in case the
     same UUID comes back."""
+    if not getattr(settings, "REMOVED_VM_PAGES", False):
+        raise Http404
     tombstones = list(InstanceTombstone.objects.order_by("-removed"))
     ids = {owner["user"] for tombstone in tombstones for owner in tombstone.owners}
     names = dict(User.objects.filter(id__in=ids).values_list("id", "username"))
@@ -471,6 +473,8 @@ def tombstone_list(request):
 
 @superuser_only
 def tombstone_delete(request, pk):
+    if not getattr(settings, "REMOVED_VM_PAGES", False):
+        raise Http404
     tombstone = get_object_or_404(InstanceTombstone, pk=pk)
     if request.method == "POST":
         with audit(request, tombstone.host or None, f"Removed VM {tombstone.name} ({tombstone.uuid})", "delete",

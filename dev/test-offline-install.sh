@@ -1,0 +1,33 @@
+#!/bin/sh
+# Modified for Molnheim.
+set -eu
+root=$(pwd)
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+cp -R deploy/offline "$tmp/kit"
+cd "$tmp/kit"
+sh -n install.sh
+sh -n update.sh
+mkdir images bin
+export PATH="$PWD/bin:$PATH"
+echo 'echo panel.test' > bin/hostname
+echo 'echo "2: eth0 inet 192.0.2.18/24"; echo "3: docker0 inet 172.17.0.1/16"' > bin/ip
+echo 'touch "$0.called"; exit 1' > bin/docker
+chmod +x bin/*
+echo image > images/molnheim-master-123.tar.gz
+sh install.sh -d ../panel > ../first
+test ! -f bin/docker.called
+grep -q 'Initial admin password:' ../first
+grep -q 'https://192.0.2.18:8443' ../panel/.env
+grep -q 'panel.test' ../panel/.env
+if grep -q 172.17 ../panel/.env; then exit 1; fi
+test "$(ls -l ../panel/.env | cut -c1-10)" = -rw-------
+echo 'EXTRA=unchanged' >> ../panel/.env
+cp ../panel/.env ../before
+echo next > images/molnheim-next.tar
+sh install.sh -d ../panel -i images/molnheim-next.tar > ../second
+if grep -q 'password:' ../second; then exit 1; fi
+cmp ../before ../panel/.env.previous
+sed 's/molnheim:master-123/molnheim:next/' ../before | cmp - ../panel/.env
+test ! -e ../panel/images/molnheim-master-123.tar.gz
+if sh "$root/deploy/offline/update.sh" 2>/dev/null; then exit 1; fi

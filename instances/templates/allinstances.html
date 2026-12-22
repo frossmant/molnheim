@@ -3,9 +3,10 @@
 {% load static %}
 {% load operations %}
 {% block title %}{% trans "Instances" %}{% endblock %}
-{% block page_heading %}{% trans "Instances" %}{% endblock page_heading %}
+{% block page_heading %}{% if scope_title %}{{ scope_title }}{% else %}{% trans "Instances" %}{% endif %}{% endblock page_heading %}
 
 {% block page_heading_extra %}
+    {% include "fleet_context.html" %}
     <div class="d-flex flex-wrap justify-content-end gap-2 mt-1">
         {# the list's search and the address search, as one control #}
         <div class="input-group w-auto">
@@ -20,8 +21,7 @@
 {% endblock page_heading_extra %}
 
 {% block content %}
-{% if branches %}<div class="fleet-layout">{% include "fleet_tree.html" %}<div class="fleet-results">
-{% include "fleet_context.html" %}{% endif %}
+
     <div id="fleet-summary">{% include "instances/overview.html" %}</div>
     {% if show_hosts %}
         {% if unreachable_computes %}
@@ -90,7 +90,7 @@
             </div>
         </div>
     </div>
-{% if branches %}</div></div>{% endif %}
+
 {% endblock content %}
 {% block script %}
     {% include 'instances/vm_list_scripts.html' %}

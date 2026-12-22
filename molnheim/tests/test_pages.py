@@ -65,6 +65,17 @@ class PageTests(TestCase):
         self.assertTrue({"index", "overview", "instances:instance", "nwfilter"} <= set(checked), checked)
         self.assertIn("instances:create_instance", checked)
 
+    def test_inventory_remains_visible_on_detail_pages(self):
+        pages = dict(self.pages())
+        for name in ("instances:instance", "overview", "computes", "instances:index"):
+            tree, = pages[name].xpath('//aside[@class="fleet-tree"]')
+            self.assertNotIn("Storage", tree.text_content())
+            self.assertNotIn("Networks", tree.text_content())
+            self.assertIn("Physical", tree.text_content())
+            self.assertIn("Logical", tree.text_content())
+        active, = pages["instances:instance"].xpath('//aside[@class="fleet-tree"]//a[@aria-current="page"]')
+        self.assertEqual(active.text_content().strip(), "test")
+
     def test_no_page_repeats_an_id(self):
         # a repeated ID makes getElementById, labels and Bootstrap targets reach the first one only
         for name, page in self.pages():

@@ -4,6 +4,8 @@
 
 ### Features
 
+- Browse physical hosts or logical VM groups in a persistent inventory tree.
+
 - Check SQLite rollback compatibility on a private copy during offline updates.
 
 - Manage clusters and browse hosts, VMs, networks and storage in Infrastructure.

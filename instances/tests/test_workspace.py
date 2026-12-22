@@ -68,6 +68,70 @@ class WorkspaceTests(TestCase):
         self.client.force_login(get_user_model().objects.create_user("viewer"))
         self.assertEqual(self.client.post(manage, data).status_code, 403)
 
+    def test_physical_and_logical_inventory(self):
+        from computes.inventory import detail
+        from django.test import RequestFactory
+
+        request = RequestFactory().get("/")
+        request.user = self.user
+        standalone = Compute.objects.create(name="solo", hostname="192.0.2.3", type=4)
+        physical = detail(request, self.host)["branches"][0]["children"]
+        self.assertEqual([(n["kind"], n["name"]) for n in physical], [("cluster", "lab"), ("host", "solo")])
+        self.assertEqual(physical[0]["children"][0]["name"], "source")
+        self.assertFalse(physical[0]["children"][0]["vms"])
+        logical = detail(request, self.host, self.vm)["branches"][0]["children"]
+        self.assertEqual(logical[0]["vms"], [self.vm])
+        self.assertEqual(logical[1]["pk"], standalone.pk)
+        self.assertFalse(standalone.shares_cluster(self.host))
+
+    def test_logical_group_scope_and_resources(self):
+        url = reverse("vm_group", args=[self.vm.pk])
+        self.assertEqual(self.client.post(url, {"vm_group": "Web & API"}).status_code, 302)
+        Instance.objects.create(compute=self.host, name="db", uuid="00000000-0000-4000-8000-000000000002")
+        scope = {"site": "Default", "customer": "", "cluster": "lab", "group": "Web & API"}
+
+        def sample(rows, hosts, **kwargs):
+            for row in rows:
+                row.info = [1, 0, 2048, 2, 0]
+
+        with patch("instances.views.refresh_instance_database"), patch("instances.views.utils.vm_states", return_value={}), \
+                patch("instances.views.utils.read_list_rows", side_effect=sample):
+            response = self.client.get(reverse("instances:index"), scope)
+            self.assertEqual(response.context["instances"], [self.vm])
+            self.assertEqual(response.context["fleet"]["running_cpus"], 2)
+            self.assertEqual(response.context["fleet"]["running_memory"], 2048 * 1024)
+            self.assertIn("group=Web+%26+API", response.context["states_url"])
+            poll = self.client.get(reverse("instances:states"), dict(scope, fleet=1))
+            self.assertEqual(poll.status_code, 200)
+            self.assertIn("<strong>1</strong>", poll.json()["fleet"])
+        self.assertEqual(self.client.post(url, {"vm_group": ""}).status_code, 302)
+        self.vm.refresh_from_db()
+        self.assertEqual(self.vm.vm_group, "")
+        self.client.force_login(get_user_model().objects.create_user("plain-user"))
+        self.assertEqual(self.client.post(url, {"vm_group": "admin"}).status_code, 403)
+
+    def test_rename_keeps_cluster_and_host_placement_together(self):
+        from computes.models import Cluster, Datacenter
+        url = reverse("placement")
+        data = {"hosts": [self.host.pk], "datacenter": "East", "customer": "Tech", "cluster": "lab"}
+        self.client.post(url, data)
+        Datacenter.objects.create(name="West")
+        site = url + "?site=East"
+        self.assertContains(self.client.post(site, {"rename": "", "name": "West"}), "already in use")
+        self.assertRedirects(self.client.post(site, {"rename": "", "name": "North"}), url)
+        org = url + "?site=North&customer=Tech"
+        self.assertRedirects(self.client.post(org, {"rename": "", "name": "IT"}), url)
+        self.host.refresh_from_db()
+        self.assertEqual(self.host.placement, "North / IT / lab")
+        self.assertTrue(Cluster.objects.get(name="lab").contains(self.host))
+
+    def test_create_an_empty_organization(self):
+        url = reverse("placement")
+        self.assertRedirects(self.client.post(url, {"datacenter": "East", "customer": "Acme", "new_org": ""}), url)
+        self.assertContains(self.client.get(url), "site=East&amp;customer=Acme")
+        self.host.refresh_from_db()
+        self.assertEqual(self.host.customer, "")
+
     def test_language_preference_and_reset(self):
         url = reverse("accounts:profile") + "?page=language"
         self.client.post(reverse("appsettings"), {"PANEL_LANGUAGE": "sv"})

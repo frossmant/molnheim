@@ -13,8 +13,7 @@ from django.views.decorators.http import require_GET, require_http_methods
 from accounts.models import VMRole
 from admin.decorators import superuser_only
 from computes import inventory as fleet_tree
-from computes.cluster import groups as cluster_groups
-from computes.models import Cluster, Compute, Datacenter
+from computes.models import Cluster, Compute, Datacenter, Organization
 from operations.jobs import label_of
 from operations.models import Operation, last_seen, worker_gone
 from operations.utils import shown_label
@@ -128,9 +127,39 @@ def resources(request, pk):
 class PlacementForm(forms.Form):
     hosts = forms.ModelMultipleChoiceField(queryset=Compute.objects.all(), label=_("Hosts"),
                                            widget=forms.CheckboxSelectMultiple)
-    datacenter = forms.CharField(max_length=80, label=_("Datacenter"))
-    customer = forms.CharField(max_length=80, required=False, label=_("Customer"))
+    datacenter = forms.CharField(max_length=80, label=_("Site"))
+    customer = forms.CharField(max_length=80, required=False, label=_("Organization"))
     cluster = forms.CharField(max_length=80, required=False, label=_("Cluster"))
+
+
+def rename_branch(hosts, site, org, name):
+    """Update the saved inventory and host placement together, including legacy dc- tags."""
+    sites = set(Datacenter.names(hosts))
+    if site not in sites:
+        raise Http404
+    members = [host for host in hosts if host.site_name == site]
+    clusters = Cluster.objects.filter(datacenter=site)
+    organizations = Organization.objects.filter(site=site)
+    if org:
+        names = {host.customer for host in members} | set(clusters.values_list("customer", flat=True))
+        names.update(organizations.values_list("name", flat=True))
+        if org not in names:
+            raise Http404
+        if name in names:
+            return False
+        organizations.filter(name=org).delete()
+        Organization.objects.create(site=site, name=name)
+        clusters.filter(customer=org).update(customer=name)
+        Compute.objects.filter(pk__in=[h.pk for h in members if h.customer == org]).update(customer=name)
+    else:
+        if name in sites or Cluster.objects.filter(datacenter=name).exists() or Organization.objects.filter(site=name).exists():
+            return False
+        Datacenter.objects.get_or_create(name=name)
+        organizations.update(site=name)
+        clusters.update(datacenter=name)
+        Compute.objects.filter(pk__in=[h.pk for h in members]).update(datacenter=name)
+        Datacenter.objects.filter(name=site).delete()
+    return True
 
 
 @superuser_only
@@ -143,6 +172,16 @@ def placement(request):
             raise Http404
         selected = get_object_or_404(Cluster.objects.select_for_update(), pk=request.GET["manage"])
     hosts = list(Compute.objects.prefetch_related("tags").order_by("name"))
+    rename = None
+    if not selected and request.GET.get("site") and "cluster" not in request.GET:
+        site, org = request.GET["site"], request.GET.get("customer", "")
+        rename = forms.Form(request.POST if "rename" in request.POST else None)
+        rename.fields["name"] = forms.CharField(max_length=80, initial=org or site,
+            label=_("Organization") if org else _("Site"), widget=forms.TextInput(attrs={"class": "form-control"}))
+        if rename.is_valid():
+            if rename_branch(hosts, site, org, rename.cleaned_data["name"]):
+                return redirect("placement")
+            rename.add_error("name", _("This name is already in use."))
     initial = {"datacenter": request.GET.get("site", "Default"), "customer": request.GET.get("customer", ""),
                "cluster": request.GET.get("cluster", ""), "hosts": request.GET.getlist("node")}
     for host in hosts:
@@ -155,9 +194,12 @@ def placement(request):
         revision = sha256(repr((selected.datacenter, selected.customer, selected.name, placements)).encode()).hexdigest()
         initial = dict(datacenter=selected.datacenter, customer=selected.customer, cluster=selected.name,
                        hosts=[h.pk for h in hosts if selected.contains(h)])
-    form = PlacementForm(request.POST if request.method == "POST" else None, initial=initial)
+    form = PlacementForm(request.POST if request.method == "POST" and "rename" not in request.POST else None, initial=initial)
     creating = "new_cluster" in request.POST
-    if selected or creating or "new_site" in request.POST:
+    new_org = "new_org" in request.POST
+    if new_org:
+        form.fields["customer"].required = True
+    if selected or creating or new_org or "new_site" in request.POST:
         form.fields["hosts"].required = False
     if selected or creating:
         form.fields["cluster"].required = True
@@ -174,11 +216,13 @@ def placement(request):
             form.add_error("cluster", _("This cluster already exists."))
         else:
             Datacenter.objects.get_or_create(name=values["datacenter"])
+            if values["customer"] and "new_site" not in request.POST:
+                Organization.objects.get_or_create(site=values["datacenter"], name=values["customer"])
             if selected:
                 old = [host.pk for host in hosts if selected.contains(host)]
                 Compute.objects.filter(pk__in=old).exclude(pk__in=members).update(cluster="")
                 Cluster.objects.filter(pk=selected.pk).update(**key)
-            elif "new_site" in request.POST:
+            elif new_org or "new_site" in request.POST:
                 return redirect("placement")
             elif values["cluster"]:
                 Cluster.objects.get_or_create(**key)
@@ -188,7 +232,24 @@ def placement(request):
     for key in ("datacenter", "customer", "cluster"):
         form.fields[key].widget.attrs.update({"list": key, "class": "form-control"})
         names = Datacenter.names(hosts) if key == "datacenter" else sorted({getattr(h, key) for h in hosts} - {""})
+        if key == "customer":
+            names = sorted(set(names).union(Organization.objects.values_list("name", flat=True)))
+        if key == "cluster":
+            names = sorted(set(names).union(Cluster.objects.values_list("name", flat=True)))
         fields.append((form[key], names))
     return render(request, "placement.html", {**fleet_tree.tree(request, hosts),
-        "hosts": hosts if selected else fleet_tree.scoped(request, hosts), "form": form, "fields": fields,
-        "revision": revision, "managed": Cluster.objects.all(), "selected": selected, "clusters": cluster_groups(fleet_tree.scoped(request, hosts))})
+        "hosts": hosts, "rename": rename, "form": form, "fields": fields,
+        "revision": revision, "managed": Cluster.objects.all(), "selected": selected})
+
+
+@superuser_only
+@require_http_methods(["POST"])
+def vm_group(request, pk):
+    vm = get_object_or_404(Instance, pk=pk, is_template=False)
+    name = request.POST.get("vm_group")
+    if name is None or len(name) > 80 or not name.isprintable():
+        from django.http import HttpResponseBadRequest
+        return HttpResponseBadRequest()
+    vm.vm_group = name.strip()
+    vm.save(update_fields=["vm_group"])
+    return redirect("instances:instance", pk=vm.pk)

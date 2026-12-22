@@ -1,18 +1,4 @@
 {% load i18n %}
-{% if scope_title %}
-<h2 class="h5 text-break"><i class="bi bi-diagram-3"></i> {{ scope_title }}</h2>
+{% if active_cluster %}
+<a class="btn btn-outline-secondary" href="{% url 'balance' %}?{{ physical_query }}">{% trans "Balance" %}</a>
 {% endif %}
-<nav class="nav nav-tabs mb-3">
-  <a class="nav-link {% if not guest_view %}active{% endif %}" href="{% url 'computes' %}?{{ scope_query }}">{% trans "Summary" %}</a>
-  <a class="nav-link {% if guest_view %}active{% endif %}" href="{% url 'instances:index' %}?{{ scope_query }}">{% trans "Instances" %}</a>
-  {% if request.GET.node %}
-    {% for host in computes %}
-    <a class="nav-link" href="{% url 'overview' host.pk %}">{% trans "Host" %}</a>
-    <a class="nav-link" href="{% url 'storages' host.pk %}">{% trans "Storage" %}</a>
-    <a class="nav-link" href="{% url 'networks' host.pk %}">{% trans "Networks" %}</a>
-    {% endfor %}
-  {% else %}
-    <a class="nav-link" href="{% url 'balance' %}?{{ scope_query }}">{% trans "Cluster Resources" %}</a>
-  {% endif %}
-  <a class="nav-link" href="{% url 'placement' %}?{% if active_cluster %}manage={{ active_cluster }}{% else %}{{ scope_query }}{% endif %}">{% trans "Settings" %}</a>
-</nav>

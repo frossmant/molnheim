@@ -39,6 +39,7 @@ class Instance(models.Model):
     uuid = models.CharField(_("uuid"), max_length=36, db_index=True)
     is_template = models.BooleanField(_("is template"), default=False)
     # not deleted nor restored over until a superuser turns it off (instances.jobs.unprotected)
+    vm_group = models.CharField(max_length=80, blank=True, default="", editable=False)
     tuning_samples = models.JSONField(default=list, editable=False)
     tuning_ack = models.JSONField(default=dict, editable=False)
     protected = models.BooleanField(_("protected"), default=False)

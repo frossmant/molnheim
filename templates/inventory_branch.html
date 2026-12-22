@@ -3,11 +3,11 @@
 <details open><summary><i class="bi {{ branch.icon }}"></i> {{ branch.name }}</summary>
 {% if branch.children %}{% include "inventory_branch.html" with branches=branch.children only %}{% endif %}
 {% for host in branch.hosts %}
-<details data-host="{% url 'inventory_resources' host.pk %}"><summary title="{{ host.placement }}">{{ host.name }}</summary>
+<details><summary title="{{ host.placement }}">{{ host.name }}</summary>
 <a href="{% url 'overview' host.pk %}">{% trans "Overview" %}</a>
 <details><summary>{% trans "Instances" %} · {{ host.guests|length }}</summary>
 {% for vm in host.guests %}<a href="{% url 'instances:instance' vm.pk %}">{{ vm.name }}</a>{% endfor %}</details>
-<div data-resources>…</div>
+
 </details>
 {% endfor %}
 </details>

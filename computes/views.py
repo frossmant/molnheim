@@ -382,6 +382,7 @@ def overview(request, compute_id):
         if not context["connected"]:
             context["hint"] = diagnostics.hint(compute.connection_error)
         return render(request, "computes/diagnostics.html", context)
+    context.update(fleet_tree.detail(request, compute))
     return render(request, "overview.html", context)
 
 

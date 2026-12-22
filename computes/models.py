@@ -66,6 +66,14 @@ class Datacenter(Model):
         return sorted({"Default", *cls.objects.values_list("name", flat=True), *(h.site_name for h in hosts)})
 
 
+class Organization(Model):
+    site = CharField(max_length=80)
+    name = CharField(max_length=80)
+
+    class Meta:
+        constraints = [UniqueConstraint(fields=["site", "name"], name="unique_site_organization")]
+
+
 class Cluster(Model):
     """Named placement. Existing host and job records use the full placement tuple."""
     datacenter = CharField(max_length=80)

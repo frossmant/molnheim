@@ -3,7 +3,7 @@ from urllib.parse import urlencode
 
 from django.db.models import prefetch_related_objects
 
-from .models import Cluster, Datacenter
+from .models import Cluster, Compute, Datacenter, Organization
 
 
 def scoped(request, hosts):
@@ -17,59 +17,100 @@ def scoped(request, hosts):
             and ("node" not in q or str(h.pk) == q["node"])]
 
 
-def tree(request, hosts, guests=False, rows=()):
+def detail(request, host, vm=None):
     if not request.user.is_superuser:
         return {}
-    prefetch_related_objects(hosts, "tags")
+    scope = dict(site=host.site_name, customer=host.customer, cluster=host.cluster)
+    if not vm or not host.cluster:
+        scope["node"] = str(host.pk)
+    if vm and vm.vm_group:
+        scope["group"] = vm.vm_group
+    return tree(request, list(Compute.objects.order_by("name")), guests=bool(vm), selected=scope, current=vm)
+
+
+def tree(request, hosts, guests=False, rows=(), selected=None, current=None):
+    if not request.user.is_superuser:
+        return {}
     from instances.dashboard import latest
+    from instances.models import Instance
+
+    prefetch_related_objects(hosts, "tags")
     states = {row.pk: getattr(row, "info", None) for row in rows}
-    samples = {h.pk: h for h in latest()}
-    prefetch_related_objects(hosts, "instance_set")
-    scope = {k: request.GET[k] for k in ("site", "customer", "cluster", "node") if k in request.GET}
-
-    def branch(name, icon, path):
-        return dict(name=name, icon=icon, query=urlencode(path), active=scope == path,
-                    children={}, hosts=[], count=0)
-
-    sites = {name: branch(name, "buildings", {"site": name}) for name in Datacenter.names(hosts)}
+    samples = {} if guests else {h.pk: h for h in latest()}
+    scope = selected or {k: request.GET[k] for k in ("site", "customer", "cluster", "node", "group") if k in request.GET}
+    sites = {}
     saved_clusters = list(Cluster.objects.all())
+
+    def child(nodes, kind, name, path):
+        return nodes.setdefault((kind, name), dict(kind=kind, name=name, query=urlencode(path),
+            active=not current and path == scope, children={}, vms=[], count=0))
+
+    def parent(site, org="", cluster=""):
+        path = {"site": site}
+        node = child(sites, "site", site, path)
+        lineage = [node]
+        path["customer"] = org
+        if org:
+            node = child(node["children"], "organization", org, path)
+            lineage.append(node)
+        path["cluster"] = cluster
+        if cluster:
+            node = child(node["children"], "cluster", cluster, path)
+            lineage.append(node)
+        return path, lineage
+
+    for name in Datacenter.names(hosts):
+        parent(name)
+    for org in Organization.objects.all():
+        parent(org.site, org.name)
     for saved in saved_clusters:
-        site = saved.datacenter
-        parent = sites.setdefault(site, branch(site, "buildings", {"site": site}))
-        path = {"site": site, "customer": saved.customer}
-        if saved.customer:
-            parent = parent["children"].setdefault(("customer", saved.customer), branch(saved.customer, "people", path))
-        path["cluster"] = saved.name
-        item = branch(saved.name, "diagram-3", path)
-        parent["children"][("cluster", saved.name)] = item
+        parent(saved.datacenter, saved.customer, saved.name)
+
+    group_names = set()
+    guests_by_host = {}
+    if guests:
+        for vm in Instance.objects.filter(compute__in=hosts, is_template=False).only(
+                "pk", "name", "compute_id", "vm_group").order_by("name"):
+            guests_by_host.setdefault(vm.compute_id, []).append(vm)
+    title = [scope.get(k) for k in ("site", "customer", "cluster")]
     for host in hosts:
-        path = {"site": host.site_name}
-        parent = sites[host.site_name]
-        sample = samples.get(host.pk)
-        host.tree_online = sample.sample.online if sample and sample.fresh else None
-        host.tree_vms = sorted((vm for vm in host.instance_set.all() if not vm.is_template), key=lambda vm: vm.name)
-        for vm in host.tree_vms:
+        path, lineage = parent(host.site_name, host.customer, host.cluster)
+        if str(host.pk) == scope.get("node"):
+            title.append(host.name)
+        if not guests or not host.cluster:
+            path["node"] = str(host.pk)
+            node = child(lineage[-1]["children"], "host", host.name, path)
+            node["pk"] = host.pk
+            sample = samples.get(host.pk)
+            node["online"] = sample.sample.online if sample and sample.fresh else None
+            lineage.append(node)
+        members = guests_by_host.get(host.pk, [])
+        for node in lineage:
+            node["count"] += len(members) if guests else 1
+        for vm in members:
+            node = lineage[-1]
+            if vm.vm_group:
+                if current and (current.compute_id == host.pk or current.compute.shares_cluster(host)):
+                    group_names.add(vm.vm_group)
+                node = child(node["children"], "group", vm.vm_group, dict(path, group=vm.vm_group))
+                node["count"] += 1
             vm.tree_info = states.get(vm.pk)
-        count = len(host.tree_vms) if guests else 1
-        parent["count"] += count
-        for key, icon in (("customer", "people"), ("cluster", "diagram-3")):
-            name = getattr(host, key)
-            path[key] = name
-            if name:
-                parent = parent["children"].setdefault((key, name), branch(name, icon, path))
-                parent["count"] += count
-        path["node"] = host.pk
-        host.tree_query = urlencode(path)
-        host.tree_active = str(host.pk) == scope.get("node")
-        parent["hosts"].append(host)
+            node["vms"].append(vm)
 
     def ordered(nodes):
         for node in nodes.values():
             node["children"] = ordered(node["children"])
-        return sorted(nodes.values(), key=lambda node: node["name"])
+            node["vms"].sort(key=lambda vm: vm.name.casefold())
+        return sorted(nodes.values(), key=lambda node: (node["kind"] == "host", node["name"].casefold()))
 
-    title = " / ".join(filter(None, (scope.get("site"), scope.get("customer"), scope.get("cluster"),
-                                     next((h.name for h in hosts if h.tree_active), ""))))
-    active_cluster = next((c.pk for c in saved_clusters if scope == {
+    title.append(scope.get("group"))
+    physical = {k: v for k, v in scope.items() if k != "group"}
+    logical = physical.copy()
+    if logical.get("cluster"):
+        logical.pop("node", None)
+    active_cluster = next((c.pk for c in saved_clusters if physical == {
         "site": c.datacenter, "customer": c.customer, "cluster": c.name}), None)
-    return {"active_cluster": active_cluster, "scope_title": title, "branches": ordered(sites), "scope_query": urlencode(scope), "guest_view": guests}
+    return {"branches": ordered(sites), "scope_query": urlencode(scope), "guest_view": guests,
+            "scope_title": " / ".join(filter(None, title)), "active_cluster": active_cluster,
+            "physical_query": urlencode(physical), "logical_query": urlencode(logical),
+            "group_names": sorted(group_names), "current_vm": current, "scope_group": scope.get("group")}

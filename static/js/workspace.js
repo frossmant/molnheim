@@ -32,12 +32,6 @@
         show(button.getAttribute('aria-expanded') === 'true' ? '' : button.getAttribute('aria-controls'));
     try { show(sessionStorage.getItem('work-panel') || ''); } catch {}
     document.addEventListener('keydown', e => { if (e.key === 'Escape') show(''); });
-    tree.addEventListener('toggle', e => {
-        const host = e.target;
-        if (host.open && host.dataset.host) {
-            load(host.dataset.host, '[data-branches]', host.querySelector('[data-resources]'));
-        }
-    }, true);
     const alerts = document.getElementById('notifications');
     const storageKey = 'activity:' + alerts.dataset.user;
     let previous;

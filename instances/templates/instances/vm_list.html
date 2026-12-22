@@ -73,7 +73,7 @@
     {% if not instances %}
         <p class="text-center text-body-secondary py-4">{% trans "There are no VMs here yet." %}
         {% if request.user.is_superuser and not one_host and not computes %}<br><a class="btn btn-primary mt-3" href="{% url 'add_ssh_host' %}">{% trans "Connect your first KVM host" %}</a>{% endif %}</p>
-    {% elif app_settings.VIEW_INSTANCES_LIST_STYLE == 'grouped' and request.user.is_superuser and not one_host %}
+    {% elif app_settings.VIEW_INSTANCES_LIST_STYLE == 'grouped' and request.user.is_superuser and not one_host and not request.GET.site %}
         {% include 'allinstances_index_grouped.html' %}
     {% else %}
         {% include 'allinstances_index_nongrouped.html' %}

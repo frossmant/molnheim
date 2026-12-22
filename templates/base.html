@@ -38,7 +38,8 @@
     {% endif %}
     {% endblock navbar %}
 
-    <div role="main" id="main" class="container">
+    <div role="main" id="main" class="container{% if branches and user.is_superuser %} fleet-layout{% endif %}">
+      {% if branches and user.is_superuser %}{% include "fleet_tree.html" %}<div class="fleet-results">{% endif %}
       {% block page_header %}{# a page with a heading of its own leaves it out #}
       {# the heading first, the page's buttons beside it, or under it on a narrow screen #}
       <div class="d-flex flex-wrap align-items-start justify-content-between column-gap-3 row-gap-2 mb-3">
@@ -64,6 +65,7 @@
       <div id="messages">{% bootstrap_messages %}</div>
       {% block content %}{% endblock %}
       {% if molnheim_version %}<footer class="text-center small text-body-secondary mt-4">Molnheim {{ molnheim_version }}</footer>{% endif %}
+      {% if branches and user.is_superuser %}</div>{% endif %}
     </div>
 
     {% block panel_scripts %}

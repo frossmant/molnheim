@@ -15,6 +15,19 @@
 {% block page_header %}{% endblock page_header %}{# the card below has the heading #}
 
 {% block content %}
+    {% if current_vm and not instance.is_template %}
+    <div class="d-flex flex-wrap gap-2 justify-content-between align-items-start mb-3">
+      <a class="small text-break" href="{% url 'instances:index' %}?{{ scope_query }}"><i class="bi bi-diagram-3"></i> {{ scope_title }}</a>
+      <details>
+        <summary class="small text-primary"><i class="bi bi-folder2"></i> {% trans "VM group" %}</summary>
+        <form class="d-flex flex-wrap gap-2 mt-2" method="post" action="{% url 'vm_group' instance.pk %}">{% csrf_token %}
+          <input class="form-control form-control-sm w-auto" name="vm_group" value="{{ instance.vm_group }}" maxlength="80" list="vm-groups" placeholder="{% trans 'Ungrouped' %}" aria-label="{% trans 'VM group' %}">
+          <datalist id="vm-groups">{% for name in group_names %}<option value="{{ name }}">{% endfor %}</datalist>
+          <button class="btn btn-primary btn-sm">{% trans "Save" %}</button>
+        </form>
+      </details>
+    </div>
+    {% endif %}
     {# the VM at a glance in one card: who and where it is, what it has, and its sections as the card's footer #}
     <section class="card mb-3" aria-labelledby="vm-name" id="vm-summary" data-status="{{ instance.status }}" data-reason="{{ instance.state_and_reason.1 }}"
              data-status-url="{% url 'instances:status' instance.id %}" data-osinfo-url="{% url 'instances:osinfo' instance.id %}"

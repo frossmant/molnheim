@@ -91,8 +91,11 @@ def index(request):
         # other users get no host names or connection errors, only whether
         # a host of their own VMs is down
         own_hosts_down = any(c.status is not True for c in computes)
+    if request.user.is_superuser and request.GET.get("site"):
+        group = request.GET.get("group")
+        instances = [vm for vm in instances if not vm.is_template and (not group or vm.vm_group == group)]
     utils.read_list_rows(instances, computes)
-    navigation = fleet_tree.tree(request, all_hosts, guests=True, rows=instances)
+    navigation = fleet_tree.tree(request, all_hosts, guests=request.GET.get("view") != "physical", rows=instances)
     states_url = reverse("instances:states")
     if navigation.get("scope_query"):
         states_url += "?" + navigation["scope_query"]
@@ -186,6 +189,10 @@ def states(request):
         rows = Instance.objects.only("compute_id", "uuid").filter(compute__in=computes)
         if not show:
             rows = rows.filter(userinstance__user=request.user)
+        if request.user.is_superuser and request.GET.get("site"):
+            rows = rows.filter(is_template=False)
+            if request.GET.get("group"):
+                rows = rows.filter(vm_group=request.GET["group"])
         rows = list(rows)
         utils.read_list_rows(rows, computes, totals=True)
         result["fleet"] = render_to_string("instances/overview.html", {
@@ -351,6 +358,7 @@ def _instance_page(request, pk, instance, compute):
     backups = vm_tab(instance, request.user) if may_back_up and not instance.is_template else None
 
     return render(request, "instance.html", {
+        **fleet_tree.detail(request, compute, instance),
         "instance": instance,
         "backups": backups,
         "compute": compute,

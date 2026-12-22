@@ -37,6 +37,7 @@ urlpatterns = [
     path("vm-roles/", workspace.roles, name="vm_roles"),
     path("activity/", workspace.activity, name="activity"),
     path("inventory/cluster/<int:pk>/", cluster.storage, name="cluster_storage"),
+    path("inventory/vm/<int:pk>/group/", workspace.vm_group, name="vm_group"),
     path("inventory/hosts/", workspace.placement, name="placement"),
     path("inventory/", workspace.inventory, name="inventory"),
     path("inventory/<int:pk>/", workspace.resources, name="inventory_resources"),

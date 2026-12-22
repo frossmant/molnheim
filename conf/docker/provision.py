@@ -37,6 +37,12 @@ def fingerprint(cert):
     return hashlib.sha256(ssl.PEM_cert_to_DER_cert(cert.read_text())).hexdigest()
 
 
+def flag(value):
+    if value.lower() not in ("true", "false", "0", "1"):
+        raise ValueError("Expected true, false, 1 or 0 for TLS switches")
+    return value.lower() in ("true", "1")
+
+
 def tls(folder, env):
     cert, key, marker = (folder / f for f in ("molnheim.crt", "molnheim.key", ".generated"))
     if any(p.is_symlink() for p in (folder, cert, key, marker)):
@@ -45,7 +51,13 @@ def tls(folder, env):
         raise ValueError("Provide both molnheim.crt and molnheim.key")
     if key.exists():
         key.chmod(0o600)
-    if env.get("MOLNHEIM_TLS", env.get("WEBVIRTCLOUD_TLS", "0")).lower() not in ("1", "true"):
+    if not flag(env.get("MOLNHEIM_TLS") or env.get("WEBVIRTCLOUD_TLS") or "0"):
+        return
+    days = int(env.get("MOLNHEIM_TLS_DAYS") or "3650")
+    if not 1 <= days <= 3650:
+        raise ValueError("MOLNHEIM_TLS_DAYS must be between 1 and 3650")
+    renew = flag(env.get("MOLNHEIM_TLS_AUTO_RENEW") or "1")
+    if cert.exists() and not renew:
         return
     sans = names(env)
     if cert.exists():
@@ -55,7 +67,7 @@ def tls(folder, env):
             return
         if not isinstance(previous, dict) or previous.get("sha256") != fingerprint(cert):
             return
-        fresh = subprocess.run(["openssl", "x509", "-in", cert, "-noout", "-checkend", "2592000"],
+        fresh = subprocess.run(["openssl", "x509", "-in", cert, "-noout", "-checkend", str(min(2592000, days * 43200))],
                                stdout=subprocess.DEVNULL).returncode == 0
         if previous.get("sans") == sans and fresh:
             return
@@ -63,7 +75,7 @@ def tls(folder, env):
     from tempfile import TemporaryDirectory
     with TemporaryDirectory(dir=folder) as temp:
         tmp = Path(temp)
-        args = ["openssl", "req", "-new", "-x509", "-days", "3650", "-subj", "/CN=Molnheim",
+        args = ["openssl", "req", "-new", "-x509", "-days", str(days), "-subj", "/CN=Molnheim",
                 "-addext", "subjectAltName=" + ",".join(sans), "-out", tmp / "cert"]
         if key.exists():
             args += ["-key", key]

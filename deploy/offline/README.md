@@ -62,6 +62,7 @@ Use plain `KEY=value` lines without shell expansion, quoting or inline comments.
 
 ### Certificates, KVM hosts and Active Directory
 
+- Set `MOLNHEIM_TLS_DAYS` to 1–3650 days for new certificates (default 3650). Set `MOLNHEIM_TLS_AUTO_RENEW=false` to disable replacement of a generated pair, including on hostname changes.
 - Place the certificate chain and unencrypted private key in `data/tls/molnheim.crt` and `data/tls/molnheim.key`. Set key permissions to 600. Restart after replacement. Keep generated and operator-supplied pairs separate.
 - Copy trusted internal CA certificates to `data/ca/`, one PEM certificate per `.crt` file. Restart to refresh the trust store.
 - Add the public key in `data/ssh/id_ed25519.pub` to the authorized keys of the intended SSH user. Preload verified host keys in `data/ssh/known_hosts` for strict verification. Add KVM hosts under **Computes** or use `MOLNHEIM_COMPUTES=name=address` with `MOLNHEIM_COMPUTES_LOGIN`.

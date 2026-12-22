@@ -20,6 +20,10 @@ class ProvisionTests(TestCase):
             tls(folder, env)
             self.assertEqual(first, fingerprint(cert))
             env["ALLOWED_HOSTS"] = "new.test"
+            tls(folder, dict(env, MOLNHEIM_TLS_AUTO_RENEW="false"))
+            self.assertEqual(first, fingerprint(cert))
+            with self.assertRaises(ValueError):
+                tls(folder, dict(env, MOLNHEIM_TLS_DAYS="0"))
             tls(folder, env)
             self.assertNotEqual(first, fingerprint(cert))
             (folder / ".generated").write_text('{"sha256":"different"}')

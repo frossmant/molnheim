@@ -8,13 +8,19 @@
 
 Molnheim is a web interface for managing KVM hosts and virtual machines through libvirt. You can create VMs, open their consoles, manage storage and networks, and schedule backups from your browser.
 
-## Getting started
+## Deploy with Docker Compose
 
-1. [Install Molnheim](doc/install.md) on Linux or [run it with Docker](doc/install.md#docker).
-2. [Sign in as an administrator](doc/install.md#first-login).
-3. [Connect your first KVM host](doc/compute-nodes.md).
+Molnheim only supports container deployments. On a Linux host with Git, Docker Engine and Docker Compose installed, run the following commands.
 
-For an existing installation, see the [upgrade and migration guide](doc/upgrading.md). For local development, see [CONTRIBUTING.md](CONTRIBUTING.md).
+```bash
+git clone https://github.com/frossmant/molnheim.git
+cd molnheim
+docker compose up -d
+```
+
+Open [http://localhost](http://localhost) on the Docker host. For remote access, [configure the server hostname or IP address](doc/install.md#docker).
+
+[Sign in as an administrator](doc/install.md#first-login) and [connect your first KVM host](doc/compute-nodes.md).
 
 ## Credits and license
 

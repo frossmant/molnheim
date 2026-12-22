@@ -37,3 +37,18 @@ if sh "$root/deploy/offline/update.sh" 2>/dev/null; then exit 1; fi
 echo portable > custom.tar
 sh install.sh -d ../custom -i custom.tar >/dev/null
 grep -qx MOLNHEIM_IMAGE=molnheim:latest ../custom/.env
+# A Docker host loading a Podman archive needs both local tags.
+cat > bin/docker <<'STUB'
+#!/bin/sh
+echo "$*" >> "$PWD/commands"
+case "$1" in
+    load) echo "Loaded image: localhost/molnheim:next" ;;
+    container) exit 1 ;;
+    image) echo sha256:local ;;
+esac
+STUB
+(cd ../panel && MOLNHEIM_ENGINE=docker sh update.sh > /dev/null)
+grep -qx 'tag localhost/molnheim:next molnheim:next' ../panel/commands
+grep -qx 'tag localhost/molnheim:next molnheim:latest' ../panel/commands
+grep -q 'up -d --remove-orphans' ../panel/commands
+if grep -qw pull ../panel/commands; then exit 1; fi

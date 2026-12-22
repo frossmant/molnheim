@@ -25,7 +25,7 @@ For Docker use `docker build` and `docker save` without the Podman format option
 
 ## Install
 
-Use a dedicated directory and an account with access to the engine and its data. Run from the unpacked bundle. The installer only places files.
+Use a dedicated directory. For rootful Docker or Podman, run as root so updates can archive the private panel directory. Rootless Podman uses the same account and user namespace for every update. Run from the unpacked bundle. The installer only places files.
 
 ```sh
 sh install.sh -d /opt/molnheim
@@ -69,7 +69,7 @@ Use plain `KEY=value` lines without shell expansion, quoting or inline comments.
 
 ## Upgrade
 
-From the new verified bundle run the same install command against the original directory. It saves `.env.previous`, changes only the image selection, reports missing settings and refreshes `env.example`. Review the changes, then run `sh update.sh` in the installation directory. The script loads the local image, stops an existing panel, archives its data, recreates the container and checks its health. Keep the previous verified bundle until the update has been tested. There is no automatic database downgrade.
+From the new verified bundle run the same install command against the original directory. It saves `.env.previous`, changes only the image selection, reports missing settings and refreshes `env.example`. Review the changes, then run `sh update.sh` in the installation directory. The script loads the local image, stops an existing panel, archives its data, recreates the container and checks its health. The kit retains the prior image as `molnheim:previous` and retires older, unchanged image tags recorded in its local inventory after a healthy start. Keep the previous verified bundle until the update has been tested. There is no automatic database downgrade.
 
 ## Roll back SQLite
 

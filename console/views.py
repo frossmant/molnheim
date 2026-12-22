@@ -1,3 +1,4 @@
+# Modified for Molnheim.
 # pylint: disable=no-name-in-module,no-member
 
 import functools
@@ -15,7 +16,7 @@ from instances.utils import can_open_console, novnc_unreachable
 from libvirt import libvirtError
 from operations.utils import safe_text
 from vrtManager.instance import wvmInstance
-from webvirtcloud.middleware import error_text
+from molnheim.middleware import error_text
 
 logger = logging.getLogger(__name__)
 

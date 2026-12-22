@@ -1,3 +1,4 @@
+# Modified for Molnheim.
 """Live checks that each domain edit does what it says and nothing else.
 
 For every edit the persistent definition (inactive, with secrets) is read
@@ -26,7 +27,7 @@ PARSER = etree.XMLParser(remove_blank_text=True)
 
 
 def domain_xml(name, disk, iso):
-    """A VM with elements WebVirtCloud does not manage, which edits must keep."""
+    """A VM with elements Molnheim does not manage, which edits must keep."""
     return f"""
 <domain type='kvm'>
   <name>{name}</name>

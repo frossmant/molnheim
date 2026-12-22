@@ -1,3 +1,4 @@
+# Modified for Molnheim.
 import contextlib
 import logging
 
@@ -16,7 +17,7 @@ from libvirt import libvirtError
 from operations import claims, jobs
 from operations.utils import busy_message
 from logs.audit import audit, failed
-from webvirtcloud.middleware import error_text
+from molnheim.middleware import error_text
 
 from vrtManager.util import OperationError
 from vrtManager.storage import wvmStorage, wvmStorages
@@ -25,7 +26,7 @@ from storages.forms import AddStgPool, CloneImage, CreateVolumeForm
 from storages.jobs import is_iso
 from storages.upload import write_chunk
 from vmbackups.utils import backups_of, pool_stop_claims, refuse_backup_volume, refuse_target_pool
-from webvirtcloud.gunicorn_worker import request_progressed
+from molnheim.gunicorn_worker import request_progressed
 
 
 def _handle_iso_upload(request, conn, compute, pool):

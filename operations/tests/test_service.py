@@ -1,3 +1,4 @@
+# Modified for Molnheim.
 from datetime import timedelta
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -14,7 +15,7 @@ from operations import claims, jobs
 from operations.jobs import Outcome
 from operations.models import Claim, LeaseLost, Operation, WorkerLease, acquire
 from operations.tests import fakes
-from webvirtcloud.log_context import request_ip
+from molnheim.log_context import request_ip
 
 KEY = "key-00000001"
 

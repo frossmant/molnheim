@@ -1,3 +1,4 @@
+# Modified for Molnheim.
 from contextlib import contextmanager
 import logging
 from datetime import timedelta
@@ -182,7 +183,7 @@ def _host_domains(compute):
 
 def refresh_instance_database(compute):
     """
-    Synchronizes the WebVirtCloud database with libvirt domain state.
+    Synchronizes the Molnheim database with libvirt domain state.
     Libvirt is the single source of truth:
       - VMs removed in virt-manager/virsh are deleted from the database; their
         ownership is moved to the same UUID on another compute or kept in a

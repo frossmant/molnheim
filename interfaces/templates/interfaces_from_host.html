@@ -1,0 +1,6 @@
+{% load i18n %}
+{% load bootstrap_icons %}
+{# a host whose libvirt has no interface driver (openSUSE Leap 16): its interfaces are read from the host itself (vrtManager/hostifaces.py) #}
+<div class="alert alert-secondary small">
+    {% bs_icon 'info-circle' %} {% trans "This host's libvirt has no interface driver: its interfaces are read from the host itself (kernel, Open vSwitch, NetworkManager) and shown read-only. Change them on the host, for example with nmcli." %}
+</div>

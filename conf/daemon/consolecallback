@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Modified for Molnheim.
 # consolecallback <instance id> <user id> - the serial console of one VM on stdin/stdout
 # (socketiod runs it in a pty, one per client). It opens the console through
 # the compute's connection (its stored credentials); the connection's event
@@ -16,7 +17,7 @@ import django
 ROOT_PATH = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 if ROOT_PATH not in sys.path:
     sys.path.append(ROOT_PATH)
-os.environ.setdefault("DJANGO_SETTINGS_MODULE", "webvirtcloud.settings")
+os.environ.setdefault("DJANGO_SETTINGS_MODULE", "molnheim.settings")
 django.setup()
 
 import libvirt  # noqa: E402

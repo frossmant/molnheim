@@ -1,3 +1,4 @@
+<!-- Modified for Molnheim. -->
 # Updating
 
 - Update: [Docker](#docker) or [installer and manual installation](#installer-and-manual-installation)
@@ -7,25 +8,33 @@
 
 Every update first backs the panel up into a directory of its own (mode 700, named by date): the database, the commit it was taken from and the files the update could change. The database is copied with SQLite's backup API, which also finishes a write interrupted by a crash. This covers sqlite only; with PostgreSQL (`WEBVIRTCLOUD_DB_HOST`), back up that database yourself before updating.
 
+## Moving from WebVirtCloud
+
+The Django package is now `molnheim`. Update custom imports and use `molnheim.settings` and `molnheim.wsgi`. The installer now runs `molnheim.sh`.
+
+For Docker, stop the old stack with `docker compose down` before switching checkouts. Keep the same Compose project name with `COMPOSE_PROJECT_NAME` so the existing volumes are reused. Change the service key in any override files to `molnheim`. See the [upgrade guide](doc/upgrading.md) for backup instructions.
+
+Existing `WEBVIRTCLOUD_*` environment variables, database defaults, volume keys, backup names, systemd units and system installation paths retain their original names for compatibility.
+
 ## Docker
 
 Each new container runs the migrations at start; the database, the secret key and [`data/local_settings.py`](configuration.md#local-settings) stay in the `webvirtcloud-data` volume. Keep your environment in `docker-compose.override.yml` (at least `ALLOWED_HOSTS`, see [Docker](install.md#docker)). An override that mounts your own `settings.py` (`./settings.py:/srv/webvirtcloud/webvirtcloud/settings.py`, as the README of older versions said) would keep that old file: remove the mount and move your own values into `data/local_settings.py`.
 
-Run the commands in the directory you installed from. Compose names the deployment after that directory (`webvirtcloud`), so another clone in a directory of the same name acts on the same containers and volumes.
+Run the commands in the directory you installed from. Compose names the deployment after that directory (`molnheim`), so another clone in a directory of the same name acts on the same containers and volumes.
 
 ```bash
-cd webvirtcloud &&
+cd molnheim &&
 b=../webvirtcloud-backup-$(date +%Y%m%d-%H%M%S) &&
 mkdir -m 700 "$b" && git rev-parse HEAD > "$b/commit" &&
 git checkout master && git pull &&
 docker compose build &&
 docker compose stop -t 95 &&
-{ docker compose cp webvirtcloud:/var/www/.pki "$b/pki" || mkdir -m 700 "$b/pki"; } &&
-docker compose run --rm --no-deps -T --entrypoint /srv/webvirtcloud/venv/bin/python3 webvirtcloud \
+{ docker compose cp molnheim:/var/www/.pki "$b/pki" || mkdir -m 700 "$b/pki"; } &&
+docker compose run --rm --no-deps -T --entrypoint /srv/webvirtcloud/venv/bin/python3 molnheim \
   -c "import sqlite3,sys,tempfile; t=tempfile.mktemp(); sqlite3.connect('data/db.sqlite3').backup(sqlite3.connect(t)); sys.stdout.buffer.write(open(t,'rb').read())" > "$b/db.sqlite3.part" &&
 mv "$b/db.sqlite3.part" "$b/db.sqlite3" &&
 docker compose up -d --no-start &&
-docker compose cp "$b/pki/." webvirtcloud:/var/www/.pki/ &&
+docker compose cp "$b/pki/." molnheim:/var/www/.pki/ &&
 docker compose start
 ```
 
@@ -75,17 +84,17 @@ Restoring puts back the database as it was at the backup; changes made since are
 Docker, in the directory you installed from:
 
 ```bash
-cd webvirtcloud &&
+cd molnheim &&
 b=../webvirtcloud-backup-YYYYMMDD-HHMMSS &&
 docker compose stop -t 95 &&
-docker compose run --rm --no-deps -T --entrypoint /srv/webvirtcloud/venv/bin/python3 webvirtcloud \
+docker compose run --rm --no-deps -T --entrypoint /srv/webvirtcloud/venv/bin/python3 molnheim \
   -c "import os,sqlite3,sys,tempfile; t=tempfile.mktemp(); open(t,'wb').write(sys.stdin.buffer.read()); [os.remove(p) for p in ('data/db.sqlite3-journal','data/db.sqlite3-wal','data/db.sqlite3-shm') if os.path.exists(p)]; sqlite3.connect(t).backup(sqlite3.connect('data/db.sqlite3'))" < "$b/db.sqlite3" &&
 git checkout "$(cat "$b/commit")" &&
 docker compose build &&
 docker compose up -d --no-start &&
-{ [ ! -d "$b/pki" ] || docker compose cp "$b/pki/." webvirtcloud:/var/www/.pki/; } &&
+{ [ ! -d "$b/pki" ] || docker compose cp "$b/pki/." molnheim:/var/www/.pki/; } &&
 docker compose start &&
-docker compose exec webvirtcloud chown -R www-data:www-data /var/www/.pki
+docker compose exec molnheim chown -R www-data:www-data /var/www/.pki
 ```
 
 A version from before `data/local_settings.py` builds its `settings.py` from a template and does not read that file: to roll back to one, mount your `settings.py` again as that version's README says. The container fixes the ownership and modes of the database and keys at start; the last line gives the TLS client certificates to `www-data` also in an image of v4.3.0 or older, which neither does that nor keeps them in a volume.
@@ -140,16 +149,16 @@ A [backup](backups.md) moves the panel to a new machine, or back onto lost volum
 Docker, in the directory you installed from:
 
 ```bash
-cd webvirtcloud &&
+cd molnheim &&
 b=../webvirtcloud-backup-YYYYMMDD-HHMMSS &&
 docker compose stop -t 95 &&
-docker compose run --rm --no-deps -T --entrypoint /srv/webvirtcloud/venv/bin/python3 webvirtcloud \
+docker compose run --rm --no-deps -T --entrypoint /srv/webvirtcloud/venv/bin/python3 molnheim \
   -c "import os,sqlite3,sys,tempfile; t=tempfile.mktemp(); open(t,'wb').write(sys.stdin.buffer.read()); [os.remove(p) for p in ('data/db.sqlite3-journal','data/db.sqlite3-wal','data/db.sqlite3-shm') if os.path.exists(p)]; sqlite3.connect(t).backup(sqlite3.connect('data/db.sqlite3'))" < "$b/db.sqlite3" &&
-{ [ ! -f "$b/secret_key" ] || docker compose cp "$b/secret_key" webvirtcloud:/srv/webvirtcloud/data/; } &&
-{ [ ! -f "$b/local_settings.py" ] || docker compose cp "$b/local_settings.py" webvirtcloud:/srv/webvirtcloud/data/; } &&
-docker compose cp "$b/node_id" webvirtcloud:/srv/webvirtcloud/data/ &&
-{ [ ! -d "$b/ssh" ] || docker compose cp "$b/ssh/." webvirtcloud:/var/www/.ssh/; } &&
-{ [ ! -d "$b/pki" ] || docker compose cp "$b/pki/." webvirtcloud:/var/www/.pki/; } &&
+{ [ ! -f "$b/secret_key" ] || docker compose cp "$b/secret_key" molnheim:/srv/webvirtcloud/data/; } &&
+{ [ ! -f "$b/local_settings.py" ] || docker compose cp "$b/local_settings.py" molnheim:/srv/webvirtcloud/data/; } &&
+docker compose cp "$b/node_id" molnheim:/srv/webvirtcloud/data/ &&
+{ [ ! -d "$b/ssh" ] || docker compose cp "$b/ssh/." molnheim:/var/www/.ssh/; } &&
+{ [ ! -d "$b/pki" ] || docker compose cp "$b/pki/." molnheim:/var/www/.pki/; } &&
 docker compose up -d    # the container migrates and fixes ownership and modes at start
 ```
 

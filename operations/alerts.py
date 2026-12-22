@@ -1,3 +1,4 @@
+# Modified for Molnheim.
 """Notices for the operator: a backup that failed, was not taken, is missing or damaged, a job that ended
 uncertain, and a VM a fault stopped or paused (instances.jobs.watch_faults). alert() queues one in the
 caller's transaction, so a failed send never holds up the change it tells of; send(), a periodic task of the
@@ -47,10 +48,10 @@ def alert(subject, text):
 def test():
     """A test notice sent at once to the channels saved: {channel: None when it took it, else the error}."""
     emails, url = channels()
-    subject, text = gettext("Test alert"), gettext("WebVirtCloud sends its alerts here.")
+    subject, text = gettext("Test alert"), gettext("Molnheim sends its alerts here.")
     results = {}
     if emails:
-        results["mail"] = _attempt(lambda: send_mail(f"WebVirtCloud: {subject}", text, None, emails))
+        results["mail"] = _attempt(lambda: send_mail(f"Molnheim: {subject}", text, None, emails))
     if url:
         results["webhook"] = _attempt(lambda: _post(url, json.dumps(
             {"subject": subject, "text": f"{subject}\n{text}", "time": timezone.now().isoformat()}).encode()))
@@ -86,7 +87,7 @@ def send():
                 continue
             subject, text, errors = words(notice.subject), words(notice.text), []
             if emails and not notice.mailed:
-                errors += _try("mail", down, notice, lambda: send_mail(f"WebVirtCloud: {subject}", text, None, emails))
+                errors += _try("mail", down, notice, lambda: send_mail(f"Molnheim: {subject}", text, None, emails))
             if url and not notice.posted:
                 body = json.dumps({"subject": subject, "text": f"{subject}\n{text}",
                                    "time": notice.created_at.isoformat()}).encode()

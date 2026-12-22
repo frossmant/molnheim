@@ -1,3 +1,4 @@
+# Modified for Molnheim.
 from django.conf import settings
 from django.core.checks import Error, Tags, Warning, register
 
@@ -14,7 +15,7 @@ def password_change_middleware_check(app_configs, **kwargs):
         return [
             Error(
                 "ForcePasswordChangeMiddleware must follow AuthenticationMiddleware.",
-                hint=f"data/local_settings.py sets MIDDLEWARE: keep '{required}' after AuthenticationMiddleware, as webvirtcloud/settings.py has it.",
+                hint=f"data/local_settings.py sets MIDDLEWARE: keep '{required}' after AuthenticationMiddleware, as molnheim/settings.py has it.",
                 id="accounts.E001",
             )
         ]
@@ -24,7 +25,7 @@ def password_change_middleware_check(app_configs, **kwargs):
 @register(Tags.security)
 def login_required_middleware_check(app_configs, **kwargs):
     middleware = list(settings.MIDDLEWARE)
-    required = "webvirtcloud.middleware.LoginRequiredMiddleware"
+    required = "molnheim.middleware.LoginRequiredMiddleware"
     django_s = "django.contrib.auth.middleware.LoginRequiredMiddleware"
     old = "login_required.middleware.LoginRequiredMiddleware"
     if django_s in middleware and old not in middleware:
@@ -33,7 +34,7 @@ def login_required_middleware_check(app_configs, **kwargs):
             Warning(
                 "MIDDLEWARE uses Django's LoginRequiredMiddleware, not the panel's.",
                 hint=f"data/local_settings.py sets MIDDLEWARE: replace '{django_s}' with '{required}', "
-                "as webvirtcloud/settings.py has it.",
+                "as molnheim/settings.py has it.",
                 id="accounts.W002",
             )
         ]
@@ -42,7 +43,7 @@ def login_required_middleware_check(app_configs, **kwargs):
             Error(
                 "MIDDLEWARE must use the panel's LoginRequiredMiddleware.",
                 hint=f"data/local_settings.py sets MIDDLEWARE: replace '{old}' with '{required}' "
-                "and delete LOGIN_REQUIRED_IGNORE_VIEW_NAMES, as webvirtcloud/settings.py has it.",
+                "and delete LOGIN_REQUIRED_IGNORE_VIEW_NAMES, as molnheim/settings.py has it.",
                 id="accounts.E002",
             )
         ]

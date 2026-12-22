@@ -1,3 +1,4 @@
+# Modified for Molnheim.
 import datetime
 from collections import Counter
 from urllib.parse import urlencode
@@ -28,7 +29,7 @@ from logs.audit import audit
 from operations import claims, jobs
 from operations.models import Claim
 from operations.utils import busy_message
-from webvirtcloud.middleware import error_text, same_origin_referer
+from molnheim.middleware import error_text, same_origin_referer
 from vrtManager.backup import pool_space, target_pool
 from vrtManager.connection import wvmConnect
 from vrtManager.util import OperationError

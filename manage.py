@@ -1,11 +1,12 @@
 #!/usr/bin/env python
+# Modified for Molnheim.
 """Django's command-line utility for administrative tasks."""
 import os
 import sys
 
 
 def main():
-    os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'webvirtcloud.settings')
+    os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'molnheim.settings')
     try:
         from django.core.management import execute_from_command_line
     except ImportError as exc:

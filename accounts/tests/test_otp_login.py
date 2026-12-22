@@ -1,3 +1,4 @@
+# Modified for Molnheim.
 """OTP login (SingleDeviceOTPForm): a user with a confirmed TOTP device must
 enter a valid code; a user without one logs in with the password alone. The
 device is chosen by the server (a posted device id is ignored), so the single
@@ -12,7 +13,7 @@ from django_otp.oath import totp
 from django_otp.plugins.otp_totp.models import TOTPDevice
 
 import accounts.urls
-import webvirtcloud.urls
+import molnheim.urls
 from accounts.otp import SingleDeviceOTPForm
 
 
@@ -91,7 +92,7 @@ class SingleDeviceOTPFormTestCase(TestCase):
 
 def reload_urls():
     importlib.reload(accounts.urls)
-    importlib.reload(webvirtcloud.urls)
+    importlib.reload(molnheim.urls)
     clear_url_caches()
 
 

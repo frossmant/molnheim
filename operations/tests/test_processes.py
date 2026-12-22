@@ -1,3 +1,4 @@
+# Modified for Molnheim.
 """Real processes: a worker killed at each point is recovered by the next;
 one worker per host; concurrent admissions and submissions never double up."""
 
@@ -51,7 +52,7 @@ def _submit(user_pk, results):
     os._exit(0)
 
 
-@tag("processes")  # run outside the --parallel pool (webvirtcloud/test_runner.py)
+@tag("processes")  # run outside the --parallel pool (molnheim/test_runner.py)
 class ProcessTestCase(TransactionTestCase):
     def setUp(self):
         self.ctx = multiprocessing.get_context("fork")

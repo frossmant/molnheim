@@ -1,4 +1,5 @@
-"""External snapshots go through libvirt's snapshot API; WebVirtCloud only
+# Modified for Molnheim.
+"""External snapshots go through libvirt's snapshot API; Molnheim only
 checks preconditions and picks the flags. libvirt is mocked here; the live
 cases are in vrtManager/tests/test_live_snapshots.py."""
 

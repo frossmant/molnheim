@@ -1,3 +1,4 @@
+# Modified for Molnheim.
 from django.utils.translation import gettext_noop
 import base64
 import contextlib
@@ -812,7 +813,7 @@ class wvmInstance(wvmConnect):
     def __init__(self, host, login, passwd, conn, vname, uuid=None):
         wvmConnect.__init__(self, host, login, passwd, conn)
         # A known VM is found by UUID: a name can be renamed or swapped
-        # outside WebVirtCloud. No fallback to the name.
+        # outside Molnheim. No fallback to the name.
         self.instance = self.wvm.lookupByUUIDString(uuid) if uuid else self.get_instance(vname)
 
     def osinfo(self):
@@ -2185,7 +2186,7 @@ class wvmInstance(wvmConnect):
             if self.instance.snapshotCurrent(0).numChildren(0):
                 raise util.OperationError(gettext_noop("Newer snapshots exist after the last revert; delete them first"))
         elif self.instance.snapshotListNames(0):
-            # only after changes outside WebVirtCloud; a create would start a second root
+            # only after changes outside Molnheim; a create would start a second root
             raise util.OperationError(gettext_noop("No snapshot is current; revert to a snapshot first"))
         tree = etree.fromstring(self._XMLDesc(0))
         for disk in tree.xpath("devices/disk"):
@@ -2290,7 +2291,7 @@ class wvmInstance(wvmConnect):
         snap = self._snapshot(name, external=True)
         self._check_snapshot_state()
         tree = etree.fromstring(snap.getXMLDesc(0))
-        # Snapshots of UEFI VMs taken before WebVirtCloud used libvirt's
+        # Snapshots of UEFI VMs taken before Molnheim used libvirt's
         # snapshot API saved the loader switched to rom; a revert would
         # restore that.
         saved = self._saved_definition(tree)
@@ -2810,6 +2811,25 @@ class wvmInstance(wvmConnect):
                 raise util.OperationError(gettext_noop("Clone failed (%(err)s); remove these copies by hand: %(leftovers)s"), err=err, leftovers=', '.join(leftovers)) from err
             raise
 
+    def running_capacity(self, dev, capacity):
+        """The virtual size of disk dev as the running VM's QEMU has it (virDomainGetBlockInfo):
+        a copy of the running disk must be exactly that size, or QEMU refuses it ("Source and
+        target image have different sizes"). The storage pool's size (capacity) can differ: a
+        disk resized without a pool refresh, or a raw disk whose first bytes still hold an old
+        qcow2 header, which the pool reads. capacity when the VM does not run or QEMU cannot tell."""
+        if not self.instance.isActive():
+            return capacity
+        try:
+            running = self.instance.blockInfo(dev, 0)[0]
+        except libvirtError:
+            return capacity
+        if not isinstance(running, int) or running <= 0:
+            return capacity
+        if running != capacity:
+            logger.warning("%s disk %s: the storage pool says %d bytes, the running disk is %d: copied at %d",
+                           self.instance.name(), dev, capacity, running, running)
+        return running
+
     def live_clone_targets(self, clone_data, free_percent=10, free_min_gib=1):
         """Refuses a live clone that cannot work, before anything is
         allocated; returns the new volume of each copied disk, in disk order:
@@ -2841,7 +2861,7 @@ class wvmInstance(wvmConnect):
             pool = vol.storagePoolLookupByVolume()
             name = clone_data["disk-" + dev]
             self._refuse_taken(pool, name)
-            capacity = vol.info()[1]
+            capacity = self.running_capacity(dev, vol.info()[1])
             pools[pool.name()] = pool
             copied[pool.name()] = copied.get(pool.name(), 0) + capacity
             targets.append(

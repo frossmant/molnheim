@@ -1,3 +1,4 @@
+# Modified for Molnheim.
 """gunicorn's settings for the panel (systemd and Docker run it with -c)."""
 
 import os
@@ -20,7 +21,7 @@ def get_workers():
 workers = get_workers()
 # threads of a worker: a request waiting on a host that does not answer
 # holds one thread, not the whole worker
-worker_class = 'webvirtcloud.gunicorn_worker.Worker'
+worker_class = 'molnheim.gunicorn_worker.Worker'
 threads = 4
 # a worker takes no more connections than it has threads: one whose threads
 # are all busy leaves new requests to the others. nginx opens a connection

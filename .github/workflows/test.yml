@@ -1,3 +1,4 @@
+# Modified for Molnheim.
 name: Test Suite
 
 # a branch with a pull request (also one stacked on another) is tested by its
@@ -105,7 +106,7 @@ jobs:
           coverage run manage.py test
           coverage report --skip-covered
 
-      # The project test runner (webvirtcloud/test_runner.py) on the Docker
+      # The project test runner (molnheim/test_runner.py) on the Docker
       # image's Python, whose default start method its workers need changed
       - name: Run Test Suite In Parallel
         if: matrix.python-version == '3.14' && matrix.database == 'sqlite'
@@ -161,13 +162,13 @@ jobs:
         with:
           context: .
           load: true
-          tags: webvirtcloud:ci
+          tags: molnheim:ci
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
       - name: No Runtime Data In Image
         run: |
-          docker run --rm --entrypoint sh webvirtcloud:ci -c '
+          docker run --rm --entrypoint sh molnheim:ci -c '
             cd /srv/webvirtcloud
             for f in data/secret_key data/admin_password data/local_settings.py data/local_settings.py~ settings.py; do
               if [ -e "$f" ]; then echo "$f is in the image"; exit 1; fi
@@ -176,8 +177,8 @@ jobs:
       # The default profile, and the HTTPS profile behind a TLS proxy
       - name: Start Containers
         run: |
-          docker run -d --name wvc -p 127.0.0.1:8080:80 webvirtcloud:ci
-          docker run -d --name wvc-https -e WEBVIRTCLOUD_HTTPS=1 webvirtcloud:ci
+          docker run -d --name wvc -p 127.0.0.1:8080:80 molnheim:ci
+          docker run -d --name wvc-https -e WEBVIRTCLOUD_HTTPS=1 molnheim:ci
 
       - name: Wait Until Healthy
         run: |
@@ -216,7 +217,7 @@ jobs:
       # The browser reaches the console through nginx on the panel's port
       - name: Console Through Nginx Only
         run: |
-          [ "$(docker inspect -f '{{json .Config.ExposedPorts}}' webvirtcloud:ci)" = '{"80/tcp":{}}' ]
+          [ "$(docker inspect -f '{{json .Config.ExposedPorts}}' molnheim:ci)" = '{"80/tcp":{}}' ]
           code=$(curl -s -m 5 -o /dev/null -w '%{http_code}' -H 'Connection: Upgrade' -H 'Upgrade: websocket' \
             -H 'Sec-WebSocket-Version: 13' -H 'Sec-WebSocket-Key: dGVzdGtleXRlc3RrZXk9PQ==' http://127.0.0.1:8080/novncd/ || true)
           [ "$code" = 101 ] || { echo "websocket upgrade through nginx: $code"; exit 1; }

@@ -14,7 +14,7 @@ from libvirt import (
     libvirtError,
 )
 
-from vrtManager import util
+from vrtManager import hostifaces, util
 from vrtManager.connection import wvmConnect
 
 # a link speed the kernel gives when it does not know one
@@ -78,7 +78,7 @@ def interface_info(iface, tree):
                         "link": member_state, "speed": member_speed})
     return {"name": iface.name(), "type": tree.get("type"), "mac": iface.MACString() or None,
             "mtu": attribute(tree, "mtu", "size"), "link": state, "speed": speed, "members": members,
-            "stp": attribute(tree, "bridge", "stp")}
+            "stp": attribute(tree, "bridge", "stp"), "from_host": isinstance(iface, hostifaces.HostIface)}
 
 
 def networks_by_device(conn):
@@ -113,7 +113,7 @@ def panel_devices(conn, addresses):
     and a virtio card, running_xml) and that leases them may carry them."""
     remote = any(not address.is_loopback for address in addresses)
     devices = set()
-    for iface in conn.listAllInterfaces(0):
+    for iface in hostifaces.all_interfaces(conn):
         try:
             tree = ElementTree.fromstring(iface.XMLDesc(0))
             carries = addresses & {ipaddress.ip_address(ip.get("address")) for ip in tree.iter("ip")}
@@ -133,7 +133,7 @@ class wvmInterfaces(wvmConnect):
         """Every interface of the host (interface_info) and whether libvirt
         has it active: one listing, two calls per interface."""
         ifaces = []
-        for iface in self.wvm.listAllInterfaces(0):
+        for iface in hostifaces.all_interfaces(self.wvm):
             info = interface_info(iface, ElementTree.fromstring(running_xml(iface)))
             info["state"] = iface.isActive()
             ifaces.append(info)
@@ -146,7 +146,7 @@ class wvmInterfaces(wvmConnect):
         or a VM's macvtap card uses and not a VM's tap (libvirt names them
         vnetN and macvtapN)."""
         taken = {"lo"}
-        for iface in self.wvm.listAllInterfaces(0):
+        for iface in hostifaces.all_interfaces(self.wvm):
             tree = ElementTree.fromstring(iface.XMLDesc(VIR_INTERFACE_XML_INACTIVE))
             if tree.get("type") in ("bridge", "bond", "vlan"):
                 taken.update(element.get("name") for element in tree.iter("interface"))

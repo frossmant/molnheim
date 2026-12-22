@@ -1,6 +1,7 @@
+<!-- Modified for Molnheim. -->
 # LDAP
 
-An LDAP user is authenticated by LDAP and authorized through the WebVirtCloud permissions. This is a minimal config; see the [django-auth-ldap documentation](https://django-auth-ldap.readthedocs.io) for more.
+An LDAP user is authenticated by LDAP and authorized through the Molnheim permissions. This is a minimal config; see the [django-auth-ldap documentation](https://django-auth-ldap.readthedocs.io) for more.
 
 ## Install the packages
 
@@ -41,10 +42,10 @@ AUTH_LDAP_GROUP_SEARCH = LDAPSearch(
 )
 AUTH_LDAP_GROUP_TYPE = NestedActiveDirectoryGroupType()
 
-AUTH_LDAP_REQUIRE_GROUP = "CN=WebVirtCloud Access,CN=Users,DC=example,DC=com"
+AUTH_LDAP_REQUIRE_GROUP = "CN=Molnheim Access,CN=Users,DC=example,DC=com"
 AUTH_LDAP_USER_FLAGS_BY_GROUP = {
-    "is_staff": "CN=WebVirtCloud Staff,CN=Users,DC=example,DC=com",
-    "is_superuser": "CN=WebVirtCloud Admins,CN=Users,DC=example,DC=com",
+    "is_staff": "CN=Molnheim Staff,CN=Users,DC=example,DC=com",
+    "is_superuser": "CN=Molnheim Admins,CN=Users,DC=example,DC=com",
 }
 AUTH_LDAP_USER_ATTR_MAP = {
     "first_name": "givenName",
@@ -72,10 +73,10 @@ AUTH_LDAP_GROUP_SEARCH = LDAPSearch(
 )
 AUTH_LDAP_GROUP_TYPE = GroupOfUniqueNamesType()
 
-AUTH_LDAP_REQUIRE_GROUP = "cn=webvirtcloud-access,ou=groups,dc=example,dc=com"
+AUTH_LDAP_REQUIRE_GROUP = "cn=molnheim-access,ou=groups,dc=example,dc=com"
 AUTH_LDAP_USER_FLAGS_BY_GROUP = {
-    "is_staff": "cn=webvirtcloud-staff,ou=groups,dc=example,dc=com",
-    "is_superuser": "cn=webvirtcloud-admins,ou=groups,dc=example,dc=com",
+    "is_staff": "cn=molnheim-staff,ou=groups,dc=example,dc=com",
+    "is_superuser": "cn=molnheim-admins,ou=groups,dc=example,dc=com",
 }
 AUTH_LDAP_USER_ATTR_MAP = {
     "first_name": "givenName",
@@ -86,6 +87,28 @@ AUTH_LDAP_USER_ATTR_MAP = {
 
 Restart the panel as [Local settings](configuration.md#local-settings) says.
 
+## From the environment
+
+Active Directory can also be set up with environment variables (Docker: `environment:` in `docker-compose.override.yml`), without `data/local_settings.py`, which still runs after them and can change any of the settings:
+
+| Variable | Effect |
+| --- | --- |
+| `WEBVIRTCLOUD_LDAP=1` | LDAP sign-in on |
+| `WEBVIRTCLOUD_LDAP_URI` | e.g. `ldaps://dc01.example.com:636` (several: space-separated) |
+| `WEBVIRTCLOUD_LDAP_BIND_DN`, `WEBVIRTCLOUD_LDAP_BIND_PASSWORD` | the service account |
+| `WEBVIRTCLOUD_LDAP_USER_BASE` | where users are searched (subtree) |
+| `WEBVIRTCLOUD_LDAP_USER_FILTER` | default `(sAMAccountName=%(user)s)` |
+| `WEBVIRTCLOUD_LDAP_GROUP_BASE` | where groups are searched; default the user base |
+| `WEBVIRTCLOUD_LDAP_GROUP_ACCESS` | group a user needs to sign in; empty: any user found |
+| `WEBVIRTCLOUD_LDAP_GROUP_STAFF` | group whose members are staff |
+| `WEBVIRTCLOUD_LDAP_GROUP_ADMINS` | group whose members are superusers (and staff) |
+| `WEBVIRTCLOUD_LDAP_MIRROR_GROUPS=1` | the user's LDAP groups become the panel's groups |
+| `WEBVIRTCLOUD_LDAP_START_TLS=1` | StartTLS on an `ldap://` URI |
+| `WEBVIRTCLOUD_LDAP_TLS_VERIFY=0` | do not check the server's certificate (default `1`: checked) |
+| `WEBVIRTCLOUD_LDAP_CA_FILE` | CA bundle for the check; default the system's |
+
+Groups are Active Directory groups, nested ones included. `WEBVIRTCLOUD_LDAP=1` without `URI` and `USER_BASE`, or without the LDAP packages, stops the panel at start with an error that says so.
+
 ## Moving a user off LDAP
 
-To move a user from LDAP to WebVirtCloud, change its password in the UI and remove it from the LDAP group.
+To move a user from LDAP to Molnheim, change its password in the UI and remove it from the LDAP group.

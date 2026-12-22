@@ -1,3 +1,4 @@
+# Modified for Molnheim.
 from django.urls import reverse
 from drf_spectacular.utils import extend_schema
 from rest_framework import mixins, status, viewsets
@@ -7,7 +8,7 @@ from rest_framework.response import Response
 from admin.permissions import IsSuperUser
 from operations import jobs
 from operations.api.serializers import OperationSerializer
-from webvirtcloud.serializers import ErrorSerializer
+from molnheim.serializers import ErrorSerializer
 
 from .models import Backup
 from .serializers import (BackupSerializer, CreateBackupSerializer, RestoreBackupSerializer, RestoreDiskSerializer,

@@ -1,3 +1,4 @@
+# Modified for Molnheim.
 from django.utils.translation import gettext_noop
 import contextlib
 import errno
@@ -15,7 +16,7 @@ from django.core.signals import request_finished, request_started
 from django.utils.functional import cached_property
 from libvirt import libvirtError
 from lxml import etree
-from vrtManager import util
+from vrtManager import hostifaces, util
 
 CONN_SOCKET = 4
 CONN_TLS = 3
@@ -673,8 +674,9 @@ class wvmConnect(object):
         return virtnet
 
     def get_ifaces(self):
-        """The names of the host's interfaces, in every state."""
-        return [iface.name() for iface in self.wvm.listAllInterfaces(0)]
+        """The names of the host's interfaces, in every state (read from the host itself
+        where its libvirt has no interface driver: hostifaces)."""
+        return [iface.name() for iface in hostifaces.all_interfaces(self.wvm)]
 
     def get_nwfilters(self):
         """
@@ -946,7 +948,7 @@ class wvmConnect(object):
         return util.get_xml_path(self.get_dom_cap_xml(arch, machine), func=get_video_list)
 
     def get_iface(self, name):
-        return self.wvm.interfaceLookupByName(name)
+        return hostifaces.interface_by_name(self.wvm, name)
 
     def get_secrets_info(self):
         """Every secret of the host: UUID, usage type and usage (a volume
@@ -1015,7 +1017,7 @@ class wvmConnect(object):
         exclusive on the file server, unlike a directory listing, which an
         NFS client may cache. Any other failure raises: it tells nothing."""
         marker = (
-            f"<volume><name>webvirtcloud-check-{uuid.uuid4().hex}</name><capacity>0</capacity>"
+            f"<volume><name>molnheim-check-{uuid.uuid4().hex}</name><capacity>0</capacity>"
             "<target><format type='raw'/></target></volume>"
         )
         mine = pool.createXML(marker, 0)
@@ -1064,7 +1066,7 @@ class wvmConnect(object):
             yield pool
             return
         pool = self.wvm.storagePoolCreateXML(
-            f"<pool type='dir'><name>webvirtcloud-nvram-{uuid.uuid4().hex[:8]}</name>"
+            f"<pool type='dir'><name>molnheim-nvram-{uuid.uuid4().hex[:8]}</name>"
             f"<target><path>{NVRAM_DIR}</path></target></pool>",
             0,
         )
@@ -1089,7 +1091,7 @@ class wvmConnect(object):
         else:
             try:
                 pool = self.wvm.storagePoolCreateXML(
-                    f"<pool type='dir'><name>webvirtcloud-tpm-{uuid.uuid4().hex[:8]}</name>"
+                    f"<pool type='dir'><name>molnheim-tpm-{uuid.uuid4().hex[:8]}</name>"
                     f"<target><path>{path}</path></target></pool>",
                     libvirt.VIR_STORAGE_POOL_CREATE_WITH_BUILD if build else 0,
                 )
@@ -1326,11 +1328,14 @@ class wvmConnect(object):
         only reads them. The definition sent is invalid, so nothing is
         defined: a backend without define refuses it as unsupported, one with
         define as bad XML. Any other refusal, of the connection say, is not an
-        answer and is raised; one the host's access rules give is a no."""
+        answer and is raised; one the host's access rules give is a no, and so is a host
+        without libvirt's interface driver (its interfaces are read from the host: hostifaces)."""
         try:
             self.wvm.interfaceDefineXML("<interface/>", 0)
         except libvirtError as err:
             if err.get_error_code() in (libvirt.VIR_ERR_NO_SUPPORT, libvirt.VIR_ERR_OPERATION_DENIED):
+                return False
+            if hostifaces.missing_driver(err):
                 return False
             if err.get_error_code() in (libvirt.VIR_ERR_XML_ERROR, libvirt.VIR_ERR_XML_DETAIL):
                 return True

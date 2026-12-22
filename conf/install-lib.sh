@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
+# Modified for Molnheim.
 # Idempotent installer primitives. Sourcing this file has NO side effects;
-# it only defines functions, so it can be unit-tested (webvirtcloud/tests/sh/install_lib.test.sh).
+# it only defines functions, so it can be unit-tested (molnheim/tests/sh/install_lib.test.sh).
 
 # Create <data_dir>/secret_key (mode 600) only if missing or empty; keep an
 # existing key. A blank key would make Django fail to boot, so an empty file is
 # treated as missing, and the function fails when it could not write one.
-wvc_ensure_secret_key() {
+molnheim_ensure_secret_key() {
   local data_dir="$1" python="${2:-python3}" key_file
   key_file="$data_dir/secret_key"
   mkdir -p "$data_dir"
@@ -23,7 +24,7 @@ wvc_ensure_secret_key() {
 # exist: the installation's own settings, which a re-run and updates keep.
 # 0 + "created" when written; 1 + "kept" when it already exists; 2 when it could
 # not be written (no file is left).
-wvc_ensure_local_settings() {
+molnheim_ensure_local_settings() {
   local data_dir="$1" file
   file="$data_dir/local_settings.py"
   if [ -f "$file" ]; then
@@ -39,7 +40,7 @@ wvc_ensure_local_settings() {
 }
 
 # Restrict modes so the secret, the local settings and the db are not world-readable.
-wvc_harden_modes() {
+molnheim_harden_modes() {
   local db="$1" data_dir="$2" file
   [ -e "$db" ] && chmod 600 "$db"
   [ -d "$data_dir" ] && chmod 700 "$data_dir"
@@ -52,7 +53,7 @@ wvc_harden_modes() {
 # Install the nginx main config only on first run (keeping a one-time backup of
 # whatever was there), and always refresh the app's conf.d snippet. A re-run
 # therefore never clobbers an operator's edited main nginx.conf.
-wvc_install_nginx() {
+molnheim_install_nginx() {
   local main_template="$1" snippet="$2" etc="$3" marker
   marker="$etc/.wvc-nginx-installed"
   mkdir -p "$etc/conf.d"
@@ -69,7 +70,7 @@ wvc_install_nginx() {
 
 # Python list literal for ALLOWED_HOSTS: the FQDN, the loopbacks and the given
 # IPs. IPv6 addresses are bracketed, as Django compares them.
-wvc_allowed_hosts() {
+molnheim_allowed_hosts() {
   local host out="" seen=" "
   for host in "$1" localhost 127.0.0.1 ::1 "${@:2}"; do
     case "$host" in *:*) host="[$host]" ;; esac

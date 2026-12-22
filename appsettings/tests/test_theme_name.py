@@ -1,3 +1,4 @@
+# Modified for Molnheim.
 """The settings page picks one of the prebuilt themes in static/css/themes;
 every page links the chosen theme's file."""
 
@@ -14,7 +15,7 @@ class ThemeNameTests(TestCase):
         self.before = AppSettings.objects.get(key="BOOTSTRAP_THEME").value
 
     def theme_link(self, url):
-        (href,) = html.fromstring(self.client.get(url).content).xpath("//link[@id='wvc_css']/@href")
+        (href,) = html.fromstring(self.client.get(url).content).xpath("//link[@id='molnheim_css']/@href")
         return href
 
     def test_a_name_that_is_not_a_theme_is_refused(self):

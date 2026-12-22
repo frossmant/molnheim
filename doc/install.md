@@ -1,3 +1,4 @@
+<!-- Modified for Molnheim. -->
 # Installation
 
 The panel runs on a virtual machine, a physical host or a KVM host itself, with Python 3.10 or newer. Install it one of three ways, then do the [first login](#first-login):
@@ -9,7 +10,7 @@ The panel runs on a virtual machine, a physical host or a KVM host itself, with 
 ## Installer
 
 ```bash
-curl -fsSL -O https://raw.githubusercontent.com/retspen/webvirtcloud/master/install.sh
+curl -fsSL -O https://raw.githubusercontent.com/frossmant/molnheim/master/install.sh
 chmod 744 install.sh
 sudo ./install.sh
 ```
@@ -25,13 +26,13 @@ Running it again:
 
 ```bash
 # 1. Clone repository:
-git clone https://github.com/retspen/webvirtcloud
-cd webvirtcloud
+git clone https://github.com/frossmant/molnheim
+cd molnheim
 
 # 2. Set the names/IPs the panel is reached by (git pull never touches this file):
 cat > docker-compose.override.yml <<'EOF'
 services:
-  webvirtcloud:
+  molnheim:
     environment:
       - ALLOWED_HOSTS=wvc.example.com,192.0.2.10
 EOF
@@ -58,7 +59,7 @@ Open the steps for your system:
 apt-get update && apt-get -y install git python3-venv python3-dev python3-lxml python3-libvirt libvirt-dev zlib1g-dev libxslt1-dev nginx libsasl2-modules gcc pkg-config python3-guestfs libssl-dev
 
 # 2. Code
-git clone https://github.com/retspen/webvirtcloud /srv/webvirtcloud
+git clone https://github.com/frossmant/molnheim /srv/webvirtcloud
 cd /srv/webvirtcloud
 
 # 3. This installation's settings (data/local_settings.py, see Configuration) and secret key
@@ -99,7 +100,7 @@ dnf -y install epel-release && crb enable   # Rocky / AlmaLinux; on RHEL and Ora
 dnf -y install git python3-devel libvirt-devel python3-libvirt python3-lxml cyrus-sasl-md5 openssl-devel glibc gcc nginx python3-libguestfs iproute-tc policycoreutils-python-utils
 
 # 2. Code
-git clone https://github.com/retspen/webvirtcloud /srv/webvirtcloud
+git clone https://github.com/frossmant/molnheim /srv/webvirtcloud
 cd /srv/webvirtcloud
 
 # 3. This installation's settings (data/local_settings.py, see Configuration) and secret key
@@ -149,7 +150,7 @@ On SLES 15, enable the Python 3 module and SUSE Package Hub first (`SUSEConnect 
 zypper --non-interactive install -y git hostname python311 python311-base python311-devel python311-pip python311-libvirt-python python311-lxml libvirt-devel libopenssl-devel gcc pkg-config nginx
 
 # 2. Code
-git clone https://github.com/retspen/webvirtcloud /srv/webvirtcloud
+git clone https://github.com/frossmant/molnheim /srv/webvirtcloud
 cd /srv/webvirtcloud
 
 # 3. This installation's settings (data/local_settings.py, see Configuration) and secret key
@@ -188,7 +189,7 @@ The first `migrate` creates a superuser named `admin` with a random password, wr
 
 ```bash
 sudo cat /srv/webvirtcloud/data/admin_password            # installer or manual installation
-docker compose exec webvirtcloud cat data/admin_password   # Docker
+docker compose exec molnheim cat data/admin_password   # Docker
 ```
 
 Sign in at `http://<server-ip>`; you must set a new password at the first login, and the file is then deleted.

@@ -1,4 +1,5 @@
 #!/bin/bash
+# Modified for Molnheim.
 # Installs the panel with install.sh in a systemd container of one distribution
 # and checks that it answers: its services run, it has a secret key, an admin
 # password and its local settings, and the login page loads. It installs the
@@ -59,7 +60,9 @@ done
 docker exec "$name" bash -c '
   # git comes with the installer; the mounted clone is not root'"'"'s
   printf "[safe]\n\tdirectory = *\n" >> /etc/gitconfig
-  mkdir -p /root/inst && cp /installed/install.sh /installed/webvirtcloud.sh /root/inst/
+  installer=/installed/molnheim.sh
+  [ -f "$installer" ] || installer=/installed/webvirtcloud.sh
+  mkdir -p /root/inst && cp /installed/install.sh "$installer" /root/inst/
   cd /root/inst && printf "n\n\n" | APP_REPO_URL=/installed ./install.sh' ||
   { docker exec "$name" tail -n 50 /var/log/webvirtcloud-install.log; exit 1; }
 

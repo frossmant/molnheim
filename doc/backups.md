@@ -1,3 +1,4 @@
+<!-- Modified for Molnheim. -->
 # Backups
 
 - [Panel backups](#panel-backups): the panel's own database, keys and settings, every day.
@@ -19,11 +20,11 @@ The database holds compute passwords and keys: the directories are readable only
 Take one now:
 
 ```bash
-docker compose exec -u www-data webvirtcloud venv/bin/python3 manage.py backup   # Docker
+docker compose exec -u www-data molnheim venv/bin/python3 manage.py backup   # Docker
 systemctl start webvirt-backup && journalctl -u webvirt-backup -n 3                          # otherwise
 ```
 
-To restore one, follow [Restore and rollback](upgrading.md#restore-and-rollback) with `b` set to its directory. In Docker, copy it out of the volume first (`docker compose cp webvirtcloud:/srv/webvirtcloud/backups/webvirtcloud-backup-YYYYMMDD-HHMMSS ..`) and leave out the `git checkout` and `build` lines: the backup has no commit. To move the panel to a new machine, see [Moving to a new machine](upgrading.md#moving-to-a-new-machine).
+To restore one, follow [Restore and rollback](upgrading.md#restore-and-rollback) with `b` set to its directory. In Docker, copy it out of the volume first (`docker compose cp molnheim:/srv/webvirtcloud/backups/webvirtcloud-backup-YYYYMMDD-HHMMSS ..`) and leave out the `git checkout` and `build` lines: the backup has no commit. To move the panel to a new machine, see [Moving to a new machine](upgrading.md#moving-to-a-new-machine).
 
 ### Off-site copy
 

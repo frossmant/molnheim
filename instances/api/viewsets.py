@@ -1,3 +1,4 @@
+# Modified for Molnheim.
 from admin.permissions import IsSuperUser
 from computes import utils
 from computes.api.serializers import TAG_PARAMETER, with_tag
@@ -27,7 +28,7 @@ from operations.api.serializers import OperationSerializer
 from rest_framework import permissions, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
-from webvirtcloud.serializers import ActionStatusSerializer, ErrorSerializer
+from molnheim.serializers import ActionStatusSerializer, ErrorSerializer
 
 from .serializers import (
     CreateInstanceSerializer,

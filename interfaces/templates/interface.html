@@ -34,7 +34,7 @@
 {% block content %}
     {% include "computes/host_nav.html" with section="interfaces" detail=True %}
 
-    {% if changeable is False %}{% include 'interfaces_unchangeable.html' %}{% endif %}
+    {% if changeable is False %}{% if info.from_host is True %}{% include 'interfaces_from_host.html' %}{% else %}{% include 'interfaces_unchangeable.html' %}{% endif %}{% endif %}
     {% if info %}
     <div class="card mb-3">
         <div class="card-header">{% trans "Interface" %}</div>
@@ -85,7 +85,8 @@
         </ul>
     </div>
 
-    {% if changeable %}
+    {# the addressing: as libvirt configures it, or as the host itself reports it (hostifaces) #}
+    {% if changeable or info.from_host is True %}
     <div class="row row-cols-1 row-cols-md-2 g-3 mb-3">
         {% for family, addressing in info.addressing %}
         <div class="col">

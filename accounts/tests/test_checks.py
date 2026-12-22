@@ -1,10 +1,11 @@
+# Modified for Molnheim.
 from django.conf import settings
 from django.test import SimpleTestCase, override_settings
 
 from accounts.checks import login_required_middleware_check
 
 OLD = "login_required.middleware.LoginRequiredMiddleware"
-NEW = "webvirtcloud.middleware.LoginRequiredMiddleware"
+NEW = "molnheim.middleware.LoginRequiredMiddleware"
 DJANGO = "django.contrib.auth.middleware.LoginRequiredMiddleware"
 
 

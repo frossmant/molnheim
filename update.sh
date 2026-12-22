@@ -1,5 +1,6 @@
 #!/bin/bash
-# Updates an installer or manual installation of WebVirtCloud to the newest
+# Modified for Molnheim.
+# Updates an installer or manual installation of Molnheim to the newest
 # master, as root:
 #
 #   (set -o pipefail &&
@@ -60,7 +61,7 @@ main() {
     # older versions changed themselves are put back below
     local edited
     edited=$(git status --porcelain --untracked-files=no | cut -c4- |
-             grep -vE '^(static/|dev/scss/|install\.sh$|webvirtcloud\.sh$)')
+             grep -vE '^(static/|dev/scss/|install\.sh$|(webvirtcloud|molnheim)\.sh$)')
     [ -z "$edited" ] || fail "these files of the repository were changed here; keep your changes elsewhere and undo them: $edited"
   fi
   # the database the panel uses, as its settings give it (the environment, settings.py and
@@ -69,7 +70,9 @@ main() {
   if [ -n "$resume" ]; then
     database=$(cat "$resume/database") || fail "$resume/database is missing"
   else
-    loaded=$(DJANGO_SETTINGS_MODULE=webvirtcloud.settings venv/bin/python3 -c 'from django.conf import settings
+    module=webvirtcloud.settings
+    [ ! -f molnheim/settings.py ] || module=molnheim.settings
+    loaded=$(DJANGO_SETTINGS_MODULE=$module venv/bin/python3 -c 'from django.conf import settings
 d = settings.DATABASES["default"]; print("DATABASE", d["ENGINE"].rsplit(".", 1)[-1], d["NAME"])' 2>&1)
     database=$(sed -n 's/^DATABASE //p' <<< "$loaded")
     [ -n "$database" ] || fail "the panel's settings do not load: $loaded"
@@ -118,7 +121,7 @@ d = settings.DATABASES["default"]; print("DATABASE", d["ENGINE"].rsplit(".", 1)[
     # what older versions left in the checkout: their own settings.py (git pull now
     # brings settings.py), migrations an old installer generated (archived whole,
     # then removed), static files they collected into the tracked static/, and
-    # install.sh and webvirtcloud.sh they deleted
+    # install.sh and molnheim.sh they deleted
     if [ -f webvirtcloud/settings.py ] && ! git ls-files --error-unmatch webvirtcloud/settings.py >/dev/null 2>&1; then
       mv webvirtcloud/settings.py "$b"/ || fail "cannot move the old settings.py; the panel is stopped, the backup is $b"
     fi
@@ -127,7 +130,7 @@ d = settings.DATABASES["default"]; print("DATABASE", d["ENGINE"].rsplit(".", 1)[
       xargs -0 -r rm -f < "$b/local-migrations.list" && rm "$b/local-migrations.list" ||
       fail "cannot keep the generated migrations; the panel is stopped, the backup is $b"
     local changed
-    changed=$(git ls-files -m -- static dev/scss install.sh webvirtcloud.sh)
+    changed=$(git ls-files -m -- static dev/scss install.sh webvirtcloud.sh molnheim.sh)
     # shellcheck disable=SC2086
     [ -z "$changed" ] || git checkout -- $changed ||
       fail "cannot restore the tracked files older versions changed; the panel is stopped, the backup is $b"

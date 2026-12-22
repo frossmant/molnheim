@@ -166,3 +166,38 @@ class LinkBadgeTestCase(TestCase):
         for link in ("unknown", None):
             self.assertIn("Link unknown", render_to_string("link_badge.html", {"link": link}))
         self.assertIn("Link dormant", render_to_string("link_badge.html", {"link": "dormant"}))
+
+
+class HostReadInterfacesTestCase(TestCase):
+    """A host whose libvirt has no interface driver: its interfaces, read from the host itself
+    (vrtManager/hostifaces), are listed read-only with their addresses, and the note says why."""
+
+    NOTE = "has no interface driver"
+
+    def setUp(self):
+        self.client.force_login(get_user_model().objects.create_superuser("iface_host", "ih@example.com", "x"))
+        self.compute = Compute.objects.create(name="iface-host", hostname="127.0.0.1:1", login="root", password="", type=2)
+
+    def test_the_list_says_the_interfaces_come_from_the_host(self):
+        ifaces = [{"name": "br0", "type": "bridge", "mac": None, "link": "up", "members": [], "from_host": True}]
+        with patch("interfaces.views.wvmInterfaces") as conn_cls:
+            conn_cls.return_value.get_ifaces_info.return_value = ifaces
+            conn_cls.return_value.can_change_interfaces.return_value = False
+            page = self.client.get(reverse("interfaces", args=[self.compute.id])).content.decode()
+        self.assertIn(self.NOTE, page)
+        self.assertNotIn(UnchangeableHostTestCase.NOTE, page)
+        self.assertNotIn("#AddInterface", page)
+
+    def test_an_interface_shows_the_addresses_the_host_reports(self):
+        info = {"name": "mgt0", "type": "vlan", "mac": "02:00:00:00:00:02", "mtu": "9000", "link": "up", "speed": None,
+                "members": [], "stp": None, "from_host": True, "start_mode": "onboot",
+                "ipv4": {"method": "static", "addresses": ["10.0.0.5/24"]}, "ipv6": {"method": None, "addresses": []}}
+        with patch("interfaces.views.wvmInterface") as conn_cls:
+            conn = conn_cls.return_value
+            conn.can_change_interfaces.return_value = False
+            conn.get_info.return_value = info
+            conn.is_active.return_value = 1
+            page = self.client.get(reverse("interface", args=[self.compute.id, "mgt0"])).content.decode()
+        self.assertIn(self.NOTE, page)
+        self.assertIn("10.0.0.5/24", page)
+        self.assertNotIn('name="stop"', page)

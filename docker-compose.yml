@@ -1,8 +1,9 @@
+# Modified for Molnheim.
 services:
-  webvirtcloud:
+  molnheim:
     build: .
-    image: webvirtcloud:latest
-    container_name: webvirtcloud
+    image: molnheim:latest
+    container_name: molnheim
     restart: unless-stopped
     # above supervisord's 80 s for the worker, which drains its jobs for 60 s
     stop_grace_period: 95s
@@ -24,13 +25,25 @@ services:
       # - WEBVIRTCLOUD_DB_PASSWORD=change-me
       # Optional: SMTP for e-mail OTP (also EMAIL_PORT, EMAIL_USE_TLS=0/1)
       # - EMAIL_HOST=smtp.example.com
-      # - EMAIL_HOST_USER=webvirtcloud@example.com
+      # - EMAIL_HOST_USER=molnheim@example.com
       # - EMAIL_HOST_PASSWORD=change-me
       # Host names/IPs the panel is reached by (comma-separated; "*" accepts any).
       # Without it only localhost works. Set it in docker-compose.override.yml.
       - ALLOWED_HOSTS=localhost
       # Time zone of the panel's dates and the daily backup (e.g. Europe/Istanbul)
       - TZ=UTC
+      # Optional: SSH computes added at start when missing (name=address, comma-separated; login default root)
+      # - WEBVIRTCLOUD_COMPUTES=kvm01=192.0.2.11,kvm02=192.0.2.12
+      # - WEBVIRTCLOUD_COMPUTES_LOGIN=root
+      # Optional: Active Directory sign-in (doc/ldap.md#from-the-environment)
+      # - WEBVIRTCLOUD_LDAP=1
+      # - WEBVIRTCLOUD_LDAP_URI=ldaps://dc01.example.com:636
+      # - WEBVIRTCLOUD_LDAP_BIND_DN=CN=svc-wvc,OU=Service,DC=example,DC=com
+      # - WEBVIRTCLOUD_LDAP_BIND_PASSWORD=change-me
+      # - WEBVIRTCLOUD_LDAP_USER_BASE=OU=Users,DC=example,DC=com
+      # - WEBVIRTCLOUD_LDAP_GROUP_ACCESS=CN=wvc-users,OU=Groups,DC=example,DC=com
+      # - WEBVIRTCLOUD_LDAP_GROUP_STAFF=CN=wvc-staff,OU=Groups,DC=example,DC=com
+      # - WEBVIRTCLOUD_LDAP_GROUP_ADMINS=CN=wvc-admins,OU=Groups,DC=example,DC=com
     volumes:
       # Persistent SQLite database and runtime data
       - webvirtcloud-data:/srv/webvirtcloud/data

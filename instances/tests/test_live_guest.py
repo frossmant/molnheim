@@ -1,3 +1,4 @@
+# Modified for Molnheim.
 """Live tests that need a running guest OS with qemu-guest-agent.
 
 Set TEST_LIBVIRT_GUEST_IMAGE to the path of an installed Linux image on the
@@ -266,7 +267,7 @@ class LiveGuestTestCase(TestCase):
         self.assertLessEqual({"kernel-release", "zone", "host-name"}, set(response.json()))
 
         # The NIC is matched by MAC in the agent's report. Whether the guest has
-        # an address depends on its network configuration, not on WebVirtCloud.
+        # an address depends on its network configuration, not on Molnheim.
         mac = self.live(dom).xpath("devices/interface/mac/@address")[0]
         self.assertIn(mac, [nic["hwaddr"] for nic in agent_interfaces(inst.proxy.instance).values()])
 
@@ -283,7 +284,7 @@ class LiveGuestTestCase(TestCase):
                 break
         self.assertFalse(dom.isActive(), "guest did not shut down on ACPI")
 
-    # The guest sees the hardware WebVirtCloud configures
+    # The guest sees the hardware Molnheim configures
 
     def test_guest_sees_the_configured_hardware(self):
         dom, _ = self.boot("ghw", data_disk=True)

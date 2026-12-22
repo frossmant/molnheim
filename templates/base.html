@@ -1,4 +1,4 @@
-{% load static %}
+{# Modified for Molnheim. #}{% load static %}
 {% load django_bootstrap5 %}
 {% load i18n %}
 <!DOCTYPE html>
@@ -6,17 +6,17 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="WebVirtCloud panel for manage virtual machine">
+    <meta name="description" content="Manage KVM hosts and virtual machines with Molnheim">
     <meta name="author" content="anatoliy.guskov@gmail.com">
 
     <title>{% block title %}{% endblock %}</title>
 
     <!-- Bootstrap Core CSS -->
     {# error pages render without app_settings: they get zephyr #}
-    {% with theme=app_settings.BOOTSTRAP_THEME|default:"zephyr" %}<link href="{% static "css/themes/"|add:theme|add:".min.css" %}" rel="stylesheet" id="wvc_css">{% endwith %}
+    {% with theme=app_settings.BOOTSTRAP_THEME|default:"zephyr" %}<link href="{% static "css/themes/"|add:theme|add:".min.css" %}" rel="stylesheet" id="molnheim_css">{% endwith %}
 
-    <!-- WebVirtCloud CSS -->
-    <link href="{% static "css/webvirtcloud.css" %}" rel="stylesheet">
+    <!-- Molnheim CSS -->
+    <link href="{% static "css/molnheim.css" %}" rel="stylesheet">
 
     <!-- Aditional CSS -->
     {% block style %}{% endblock %}
@@ -24,7 +24,7 @@
     <!-- Custom Fonts -->
     <link href="{% static "css/bootstrap-icons.min.css" %}" rel="stylesheet" type="text/css">
 
-    <link rel="shortcut icon" href="{%  static 'favicon.ico' %}">
+    <link rel="shortcut icon" href="{%  static 'molnheim.svg' %}">
   </head>
 
   <body class="pb-5"{% block body_attrs %}{% endblock %}>

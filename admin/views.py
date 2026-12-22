@@ -1,3 +1,4 @@
+# Modified for Molnheim.
 from contextlib import contextmanager
 from datetime import timedelta
 
@@ -449,7 +450,7 @@ def logs_export(request):
         notes.append(f"Only the newest {EXPORT_ROWS} rows: narrow the search for the others")
     response = HttpResponse(workbook("Logs", header, data, "About", notes),
                             content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
-    name = f"webvirtcloud-logs-{timezone.localtime():%Y%m%d-%H%M%S}.xlsx"
+    name = f"molnheim-logs-{timezone.localtime():%Y%m%d-%H%M%S}.xlsx"
     response["Content-Disposition"] = f'attachment; filename="{name}"'
     return response
 

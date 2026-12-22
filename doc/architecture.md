@@ -1,6 +1,7 @@
-# WebVirtCloud architecture
+<!-- Modified for Molnheim. -->
+# Molnheim architecture
 
-WebVirtCloud is a web panel for libvirt hosts. libvirt is the source of truth; VMs keep running when the panel is stopped.
+Molnheim is a web panel for libvirt hosts. libvirt is the source of truth; VMs keep running when the panel is stopped.
 
 - **libvirt holds** the VMs, pools, networks and devices; the panel reads them when a page needs them.
 - **The panel's database holds** what libvirt does not: users, permissions, quotas, compute connection details, jobs, the audit log, settings and, per VM, the compute, name and UUID that permissions hang on.

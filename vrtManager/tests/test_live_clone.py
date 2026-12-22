@@ -76,6 +76,14 @@ class LiveCloneTargetsTestCase(unittest.TestCase):
         with self.assertRaisesRegex(util.OperationError, text):
             p.live_clone_targets(FORM, 10, 5)
 
+    def test_a_copy_is_made_at_the_running_disk_s_size(self):
+        # the pool says 120 GiB, the running QEMU 121 GiB: the copy must be 121 GiB
+        p = proxy(capacity=120 * GIB, free=500 * GIB)
+        p.instance.isActive.return_value = 1
+        p.instance.blockInfo.return_value = [121 * GIB, 0, 0]
+        targets = p.live_clone_targets(FORM, 10, 5)
+        self.assertEqual(targets[0]["capacity"], 121 * GIB)
+
     def test_targets_of_the_copied_disks(self):
         p = proxy()
         self.assertEqual(

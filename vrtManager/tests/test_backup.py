@@ -79,6 +79,22 @@ class BackupPlanTestCase(unittest.TestCase):
         self.assertIsNone(plan["nvram"])
         self.assertIn("<name>vm1</name>", plan["definition"])
 
+    def test_a_running_disk_is_copied_at_its_running_size(self):
+        # the pool's size can be stale (a resize without a pool refresh) or wrong (an old qcow2
+        # header in a raw disk): QEMU copies only into a target of the running disk's size
+        p = proxy(state=libvirt.VIR_DOMAIN_RUNNING)
+        p.instance.isActive.return_value = 1
+        p.instance.blockInfo.side_effect = lambda dev, flags: {"vda": [10 * GIB, 0, 0], "vdb": [21 * GIB, 0, 0]}[dev]
+        disks = {d["dev"]: d["capacity"] for d in p.backup_plan()["disks"]}
+        self.assertEqual(disks, {"vda": 10 * GIB, "vdb": 21 * GIB})
+
+    def test_a_shut_off_disk_keeps_the_pool_s_size(self):
+        p = proxy()
+        p.instance.isActive.return_value = 0
+        disks = {d["dev"]: d["capacity"] for d in p.backup_plan()["disks"]}
+        self.assertEqual(disks, {"vda": 10 * GIB, "vdb": 20 * GIB})
+        p.instance.blockInfo.assert_not_called()
+
     def test_a_disks_allocation_counts_its_backing_files(self):
         # an overlay holds what changed since its snapshot: the backup copies the chain flat
         p = proxy()

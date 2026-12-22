@@ -1,7 +1,8 @@
 #!/bin/bash
+# Modified for Molnheim.
 #
-# WebVirtCloud Installer Bootstrap Script
-# https://github.com/retspen/webvirtcloud
+# Molnheim Installer Bootstrap Script
+# https://github.com/frossmant/molnheim
 #
 
 set -o pipefail
@@ -9,7 +10,7 @@ set -o pipefail
 # Display help without requiring root privileges
 for arg in "$@"; do
     if [ "$arg" = "-h" ] || [ "$arg" = "--help" ]; then
-        echo "WebVirtCloud Installer Bootstrap"
+        echo "Molnheim Installer Bootstrap"
         echo ""
         echo "Usage: $0 [OPTIONS]"
         echo ""
@@ -18,8 +19,8 @@ for arg in "$@"; do
         echo "  -h, --help       Show this help message and exit."
         echo ""
         echo "Environment Variables:"
-        echo "  WEBVIRTCLOUD_SCRIPT_URL    Custom URL to fetch webvirtcloud.sh installer"
-        echo "  APP_REPO_URL               Custom WebVirtCloud git repository URL"
+        echo "  WEBVIRTCLOUD_SCRIPT_URL    Custom URL to fetch molnheim.sh installer"
+        echo "  APP_REPO_URL               Custom Molnheim git repository URL"
         exit 0
     fi
 done
@@ -37,7 +38,7 @@ if [ "$(id -u)" != "0" ]; then
     fi
 fi
 
-# Locate existing webvirtcloud.sh or download it securely
+# Locate existing molnheim.sh or download it securely
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" 2>/dev/null && pwd)"
 TMP_DIR=""
 
@@ -53,7 +54,7 @@ trap cleanup EXIT INT TERM
 download_installer() {
     local url="$1"
     local dest="$2"
-    echo "* Downloading webvirtcloud installer from $url..."
+    echo "* Downloading Molnheim installer from $url..."
 
     if command -v curl >/dev/null 2>&1; then
         curl -fsSL --connect-timeout 15 --retry 3 -o "$dest" "$url"
@@ -65,14 +66,14 @@ download_installer() {
     fi
 }
 
-if [ -f "$SCRIPT_DIR/webvirtcloud.sh" ]; then
-    INSTALLER="$SCRIPT_DIR/webvirtcloud.sh"
-elif [ -f "./webvirtcloud.sh" ]; then
-    INSTALLER="./webvirtcloud.sh"
+if [ -f "$SCRIPT_DIR/molnheim.sh" ]; then
+    INSTALLER="$SCRIPT_DIR/molnheim.sh"
+elif [ -f "./molnheim.sh" ]; then
+    INSTALLER="./molnheim.sh"
 else
     TMP_DIR="$(mktemp -d -t wvc-install.XXXXXX)"
-    INSTALLER="$TMP_DIR/webvirtcloud.sh"
-    UPSTREAM_URL="${WEBVIRTCLOUD_SCRIPT_URL:-https://raw.githubusercontent.com/retspen/webvirtcloud/master/webvirtcloud.sh}"
+    INSTALLER="$TMP_DIR/molnheim.sh"
+    UPSTREAM_URL="${WEBVIRTCLOUD_SCRIPT_URL:-https://raw.githubusercontent.com/frossmant/molnheim/master/molnheim.sh}"
     download_installer "$UPSTREAM_URL" "$INSTALLER"
 fi
 
@@ -96,7 +97,7 @@ INSTALL_STATUS="${PIPESTATUS[0]}"
 
 if [ "$INSTALL_STATUS" -ne 0 ]; then
     echo "" >&2
-    echo "Error: WebVirtCloud installation failed with exit code $INSTALL_STATUS." >&2
+    echo "Error: Molnheim installation failed with exit code $INSTALL_STATUS." >&2
     echo "See $LOG_FILE for details." >&2
     exit "$INSTALL_STATUS"
 fi

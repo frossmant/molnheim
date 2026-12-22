@@ -1,3 +1,4 @@
+# Modified for Molnheim.
 import json
 import logging
 import threading
@@ -21,7 +22,7 @@ from django.utils.translation import gettext_lazy as _
 from django.utils.translation import gettext_noop
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_POST
-from webvirtcloud.middleware import error_text
+from molnheim.middleware import error_text
 from instances.models import Instance
 from instances.utils import read_list_rows, vm_states
 from instances.views import vm_list_context

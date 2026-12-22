@@ -1,3 +1,4 @@
+# Modified for Molnheim.
 """The contract every kind of job follows (spec section 5), the kinds by name
 (filled by each app's jobs.py via register) and the context a running job
 reports through. Submitting, cancelling, finishing and resolving jobs (spec
@@ -17,7 +18,7 @@ from django.utils.translation import gettext, gettext_noop
 
 from logs.audit import write
 from vrtManager.util import OperationError
-from webvirtcloud.log_context import request_ip
+from molnheim.log_context import request_ip
 
 from . import alerts, claims, utils
 from .models import Claim, LeaseLost, Operation, fenced

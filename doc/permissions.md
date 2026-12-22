@@ -1,6 +1,7 @@
+<!-- Modified for Molnheim. -->
 # Users, Roles and Permissions
 
-WebVirtCloud combines three kinds of access rights:
+Molnheim combines three kinds of access rights:
 
 - **Superuser** (`is_superuser`): full administration — computes, storage pools, networks, interfaces, nwfilters, secrets, app settings, users, and every VM.
 - **Global permissions** (Django permissions, set per user or group in the admin pages):

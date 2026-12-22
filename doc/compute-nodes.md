@@ -1,3 +1,4 @@
+<!-- Modified for Molnheim. -->
 # Adding a Compute Node
 
 A compute node is a KVM host the panel manages over libvirt. Before you add one, make sure the compute's VNC ports (`5900`–`65535`) accept connections **only** from the panel's IP, never from public networks.
@@ -7,7 +8,7 @@ A compute node is a KVM host the panel manages over libvirt. Before you add one,
 The bootstrap script handles Ubuntu, Debian, CentOS, Fedora, Rocky Linux and AlmaLinux 10, openEuler 24.03 LTS, openSUSE and SLES:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/retspen/webvirtcloud/master/dev/libvirt-bootstrap.sh | sudo sh
+curl -fsSL https://raw.githubusercontent.com/frossmant/molnheim/master/dev/libvirt-bootstrap.sh | sudo sh
 # or, from a cloned repository: sudo sh ./dev/libvirt-bootstrap.sh
 ```
 
@@ -38,10 +39,10 @@ sudo -u $U ssh root@<compute-node-ip> true   # no password or prompt: ready
 **Docker**, on the Docker host from the directory with `docker-compose.yml`; the commands run inside the container (always as `www-data`: the keys are kept in the `webvirtcloud-ssh` volume, and a key made as root is not used by the panel):
 
 ```bash
-docker compose exec -u www-data webvirtcloud ssh-keygen -t ed25519 -N "" -f /var/www/.ssh/id_ed25519
-docker compose exec -u www-data webvirtcloud sh -c 'printf "Host *\n  StrictHostKeyChecking accept-new\n" > ~/.ssh/config && chmod 600 ~/.ssh/config'
-docker compose exec -u www-data webvirtcloud ssh-copy-id root@<compute-node-ip>
-docker compose exec -u www-data webvirtcloud ssh root@<compute-node-ip> true   # no password or prompt: ready
+docker compose exec -u www-data molnheim ssh-keygen -t ed25519 -N "" -f /var/www/.ssh/id_ed25519
+docker compose exec -u www-data molnheim sh -c 'printf "Host *\n  StrictHostKeyChecking accept-new\n" > ~/.ssh/config && chmod 600 ~/.ssh/config'
+docker compose exec -u www-data molnheim ssh-copy-id root@<compute-node-ip>
+docker compose exec -u www-data molnheim ssh root@<compute-node-ip> true   # no password or prompt: ready
 ```
 
 ### TCP
@@ -73,9 +74,9 @@ sudo systemctl stop libvirtd.service; sudo systemctl enable --now libvirtd-tls.s
 gstfsd sets the root password and SSH key of a shut-off VM. The bootstrap script already installed it and made its key; read the key for step 4 with `sudo cat /etc/default/webvirt-gstfsd`. Without the script, or to update gstfsd:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/retspen/webvirtcloud/master/conf/daemon/gstfsd | sudo tee /usr/local/bin/gstfsd > /dev/null
+curl -fsSL https://raw.githubusercontent.com/frossmant/molnheim/master/conf/daemon/gstfsd | sudo tee /usr/local/bin/gstfsd > /dev/null
 sudo chmod +x /usr/local/bin/gstfsd
-curl -fsSL https://raw.githubusercontent.com/retspen/webvirtcloud/master/conf/systemd/webvirt-gstfsd.service | sudo tee /etc/systemd/system/webvirt-gstfsd.service > /dev/null
+curl -fsSL https://raw.githubusercontent.com/frossmant/molnheim/master/conf/systemd/webvirt-gstfsd.service | sudo tee /etc/systemd/system/webvirt-gstfsd.service > /dev/null
 # its key, once: keep the file when you update gstfsd
 [ -s /etc/default/webvirt-gstfsd ] || sudo sh -c 'umask 077 && echo "GSTFSD_KEY=$(python3 -c "import secrets; print(secrets.token_hex(32))")" > /etc/default/webvirt-gstfsd'
 sudo chown root:root /etc/default/webvirt-gstfsd && sudo chmod 600 /etc/default/webvirt-gstfsd

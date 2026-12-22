@@ -1,3 +1,4 @@
+# Modified for Molnheim.
 """Where the VMs of a bulk migration or a balance can migrate without a disk
 copy, each host and each directory a pair of hosts may share asked once:
 the pages ask it for every VM and destination."""
@@ -7,7 +8,7 @@ import os
 from django.utils.translation import gettext_lazy as _
 from libvirt import VIR_DOMAIN_XML_INACTIVE, libvirtError
 from vrtManager.instance import file_disks, wvmInstances
-from webvirtcloud.middleware import error_text
+from molnheim.middleware import error_text
 
 
 class Reach:

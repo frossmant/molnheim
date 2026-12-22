@@ -1,3 +1,4 @@
+# Modified for Molnheim.
 import difflib
 import functools
 import hashlib
@@ -35,7 +36,7 @@ from django.db import transaction
 from django.db.models import Prefetch, prefetch_related_objects
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
-from webvirtcloud.common_tags import binary_size
+from molnheim.common_tags import binary_size
 from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import gettext as _
@@ -58,7 +59,7 @@ from operations import claims, jobs
 from operations.jobs import KEY_RE
 from operations.models import Claim
 from operations.utils import HOST_BUSY, busy_message, summary
-from webvirtcloud.middleware import error_text, same_origin_referer
+from molnheim.middleware import error_text, same_origin_referer
 from vrtManager import util
 from vrtManager.connection import CONNECT_TIMEOUT
 from vrtManager.create import cpu_choices, wvmCreate
@@ -2880,7 +2881,7 @@ def create_instance_select_type(request, compute_id):
     instances = conn.get_instances()
     all_hypervisors = conn.get_hypervisors_machines()
 
-    # Supported hypervisors by webvirtcloud: i686, x86_64(for now)
+    # Supported hypervisors by Molnheim: i686, x86_64(for now)
     supported_arch = [
         "x86_64",
         "i686",

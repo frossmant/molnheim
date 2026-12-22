@@ -66,6 +66,8 @@ def interfaces(request, compute_id):
                     return HttpResponseRedirect(reverse("interface", args=[compute_id, data["name"]]))
         context.update({
             "ifaces_all": ifaces_all,
+            # read from the host itself (no interface driver in its libvirt): hostifaces
+            "ifaces_from_host": any(iface.get("from_host") is True for iface in ifaces_all),
             "iface_groups": iface_groups,
             "changeable": changeable,
             "form": form,

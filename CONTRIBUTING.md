@@ -1,3 +1,4 @@
+<!-- Modified for Molnheim. -->
 # Development
 
 Run `manage.py` as your normal user (`sudo` only for system packages): if it ever runs as root, `db.sqlite3` and `data/` end up root-owned and later runs fail with "readonly database" or "Permission denied".
@@ -33,13 +34,13 @@ Run `manage.py` as your normal user (`sudo` only for system packages): if it eve
 
    ```bash
    python manage.py migrate
-   python manage.py runserver 0.0.0.0:8000 --settings=webvirtcloud.settings-dev
+   python manage.py runserver 0.0.0.0:8000 --settings=molnheim.settings-dev
    ```
 
    Long operations (create, clone, migrate, delete) wait in the queue until the job worker runs; start it in another terminal with the virtualenv active:
 
    ```bash
-   python manage.py run_worker --settings=webvirtcloud.settings-dev
+   python manage.py run_worker --settings=molnheim.settings-dev
    ```
 
    Open `http://127.0.0.1:8000`. The dev server serves the static files from `static/` while `DEBUG` is on; to try the panel with `DEBUG = False`, add `--insecure` (development only: in production nginx serves `staticfiles/`, which `collectstatic` fills). The browser consoles connect to `/novncd/` and `/socket.io/` on the panel's own address, which the dev server does not proxy: try them in the Docker image, or behind nginx with `conf/nginx/webvirtcloud.conf`.

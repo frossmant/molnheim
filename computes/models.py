@@ -1,3 +1,4 @@
+# Modified for Molnheim.
 from collections import Counter
 from ipaddress import ip_address
 
@@ -140,7 +141,7 @@ class Compute(Model):
 
     @cached_property
     def status(self):
-        """True if WebVirtCloud can connect to the host (within the connect
+        """True if Molnheim can connect to the host (within the connect
         timeout; a host that failed recently is not tried again at once)."""
         return isinstance(self.connection, virConnect)
 

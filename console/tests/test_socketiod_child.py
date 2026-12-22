@@ -1,3 +1,4 @@
+# Modified for Molnheim.
 """socketiod as a process: each client gets the output of its own console
 worker, the worker is reaped, and a client without a valid token is refused.
 The workers cannot reach libvirt here (the VMs' compute is the local socket),
@@ -68,7 +69,7 @@ def start_socketiod(test):
     db = {k: connection.settings_dict[k] for k in ("ENGINE", "USER", "PASSWORD", "HOST", "PORT", "OPTIONS")}
     db["NAME"] = str(connection.settings_dict["NAME"])
     (Path(tmp.name) / "socketiod_test_settings.py").write_text(
-        "from webvirtcloud.settings import *  # noqa\n"
+        "from molnheim.settings import *  # noqa\n"
         "SERIAL_CONSOLE_ENABLED = True\n"
         "DATABASES = {'default': %r}\n" % db
     )

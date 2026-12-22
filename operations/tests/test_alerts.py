@@ -1,3 +1,4 @@
+# Modified for Molnheim.
 """Alerts: a failed backup, a scheduled backup not taken, backups found missing and an uncertain job are
 queued with the change they tell of and sent by mail and webhook; /healthz tells a monitor whether the
 worker runs."""
@@ -46,14 +47,14 @@ class AlertTests(TestCase):
         jobs.finish(self.op("backup.create"), jobs.Outcome(Operation.SUCCEEDED))
         alerts.send()
         subjects = [m.subject for m in mail.outbox]
-        self.assertEqual(subjects, ["WebVirtCloud: Job failed: Back up VM: vm1 2026-11-19 03:00",
-                                    "WebVirtCloud: Job ended uncertain: Clone VM: vm1 2026-11-19 03:00"])
+        self.assertEqual(subjects, ["Molnheim: Job failed: Back up VM: vm1 2026-11-19 03:00",
+                                    "Molnheim: Job ended uncertain: Clone VM: vm1 2026-11-19 03:00"])
         Alert.objects.all().delete()
         mail.outbox.clear()
         with override_settings(LANGUAGE_CODE="tr"):  # in the panel's language, the kind's label too
             jobs.finish(self.op("backup.create"), jobs.Outcome(Operation.FAILED, error=say("Disk full")))
             alerts.send()
-        self.assertEqual(mail.outbox[0].subject, "WebVirtCloud: İş başarısız: Sanal makineyi yedekle: vm1 2026-11-19 03:00")
+        self.assertEqual(mail.outbox[0].subject, "Molnheim: İş başarısız: Sanal makineyi yedekle: vm1 2026-11-19 03:00")
         self.assertIn("Disk full", mail.outbox[0].body)
         self.assertEqual(mail.outbox[0].to, ["ops@example.com"])
         self.assertTrue(all(a.sent_at for a in Alert.objects.all()))
@@ -181,7 +182,7 @@ class AlertTests(TestCase):
             response = self.client.post(reverse("appsettings"), {"test_alert": "1"}, follow=True)
         self.assertContains(response, "E-mail: the test alert was sent")
         self.assertContains(response, "Webhook: the test alert failed: refused")
-        self.assertEqual(mail.outbox[0].subject, "WebVirtCloud: Test alert")
+        self.assertEqual(mail.outbox[0].subject, "Molnheim: Test alert")
         self.assertFalse(Alert.objects.exists())  # not queued
         page = self.client.get(reverse("appsettings")).content.decode()
         self.assertLess(page.index("Save Alerts"), page.index('name="test_alert"'))  # Enter saves

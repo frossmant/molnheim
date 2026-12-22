@@ -1,5 +1,6 @@
+// Modified for Molnheim.
 // A session that ends while the page is open: a script's request is answered 401
-// (webvirtcloud.middleware.LoginRequiredMiddleware). sessionEnd() says so, with a link to sign
+// (molnheim.middleware.LoginRequiredMiddleware). sessionEnd() says so, with a link to sign
 // in and come back here, and the page stops asking and reloading (poll.js, pageInUse): what it
 // shows is no longer updated. A jQuery request's 401 calls it; a fetch's caller does. Gives
 // the words it shows.

@@ -1,3 +1,4 @@
+<!-- Modified for Molnheim. -->
 # Configuration
 
 ## Environment variables
@@ -15,6 +16,9 @@
 | `WEBVIRTCLOUD_LOG_FILE` | log file (default `data/webvirtcloud.log`; a relative path is from the panel's directory; rotated at 10 MB × 5) |
 | `SECRET_KEY` | Django secret key (default: the `data/secret_key` file) |
 | `ADMIN_USERNAME`, `ADMIN_PASSWORD` | the first superuser, read by the first `migrate` only, see [First login](install.md#first-login) |
+| `WEBVIRTCLOUD_COMPUTES`, `WEBVIRTCLOUD_COMPUTES_LOGIN` | SSH computes added by each `migrate` when the panel does not have them yet (by name or address), e.g. `kvm01=192.0.2.11,kvm02=192.0.2.12`; the login defaults to `root`. Existing computes are not changed |
+| `WEBVIRTCLOUD_LDAP=1`, `WEBVIRTCLOUD_LDAP_*` | LDAP / Active Directory sign-in, see [LDAP from the environment](ldap.md#from-the-environment) |
+| `WEBVIRTCLOUD_HOST_INTERFACES=0` | do not read the interfaces of a host whose libvirt has no interface driver over SSH (see [Host interfaces without the interface driver](configuration.md#host-interfaces-without-the-interface-driver)) |
 
 The on/off variables take `1` or `0`; any other value, such as `true`, stops the panel at start with an error naming the variable.
 
@@ -38,7 +42,7 @@ gunicorn runs at most 8 workers (fewer on hosts with under 4 CPUs), in Docker 4,
 
 ## Local settings
 
-Options that are not environment variables (LDAP, `OTP_ENABLED`, `LOGIN_TRUSTED_PROXIES` or any other setting of `webvirtcloud/settings.py`) go into `data/local_settings.py`. `settings.py` runs it after its own defaults, with their names at hand, so it sets or changes any of them (`ALLOWED_HOSTS += [...]`). Updates replace `settings.py` and leave this file alone. For example:
+Options that are not environment variables (LDAP, `OTP_ENABLED`, `LOGIN_TRUSTED_PROXIES` or any other setting of `molnheim/settings.py`) go into `data/local_settings.py`. `settings.py` runs it after its own defaults, with their names at hand, so it sets or changes any of them (`ALLOWED_HOSTS += [...]`). Updates replace `settings.py` and leave this file alone. For example:
 
 ```python
 TIME_ZONE = "Europe/Istanbul"
@@ -61,9 +65,13 @@ systemctl restart webvirt-cloud webvirt-novncd webvirt-socketiod webvirt-worker
 Docker keeps it in the `webvirtcloud-data` volume. Write it next to the compose file, then (the start makes it the panel user's):
 
 ```bash
-docker compose cp local_settings.py webvirtcloud:/srv/webvirtcloud/data/
-docker compose restart webvirtcloud
+docker compose cp local_settings.py molnheim:/srv/webvirtcloud/data/
+docker compose restart molnheim
 ```
+
+## Host interfaces without the interface driver
+
+Some distributions ship libvirt without its interface driver (`virtinterfaced`; openSUSE Leap 16 for one). The Interfaces pages of such a host read its interfaces from the host itself, over the SSH login of the compute, with read-only commands: `ip -j -d addr` (devices, bonds, VLANs, bridges, addresses), `ovs-vsctl` (Open vSwitch bridges, their ports and VLAN tags) and `nmcli` (start on boot, how addresses are set), the last two when installed. They are shown read-only; change them on the host, for example with `nmcli`. A compute over TCP or TLS lists none. `WEBVIRTCLOUD_HOST_INTERFACES=0` turns the reading off.
 
 ## Running manage.py
 
@@ -78,7 +86,7 @@ runuser -u www-data -- venv/bin/python3 manage.py <command>
 Docker, in the directory you installed from:
 
 ```bash
-docker compose exec -u www-data webvirtcloud venv/bin/python3 manage.py <command>
+docker compose exec -u www-data molnheim venv/bin/python3 manage.py <command>
 ```
 
 ## HTTPS and reverse proxy
@@ -98,7 +106,7 @@ Failed logins are counted per client address, so the panel must see the real one
 
 ## Cloud-init datasource
 
-WebVirtCloud serves cloud-init metadata to guest instances: the hostname, and the SSH keys of the VM's users for the image's default user. The panel finds the VM by the reverse DNS name of the address the request comes from: its first label must be the name of exactly one VM, or no keys are sent. The host in the URL must be in `ALLOWED_HOSTS`:
+Molnheim serves cloud-init metadata to guest instances: the hostname, and the SSH keys of the VM's users for the image's default user. The panel finds the VM by the reverse DNS name of the address the request comes from: its first label must be the name of exactly one VM, or no keys are sent. The host in the URL must be in `ALLOWED_HOSTS`:
 
 ```yaml
 datasource:

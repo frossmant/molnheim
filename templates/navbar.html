@@ -1,11 +1,14 @@
-{% load i18n %}
+{# Modified for Molnheim. #}{% load i18n %}
+{% load static %}
 {% load bootstrap_icons %}
 {% load common_tags %}
 {% load operations %}
 {# the page's own section is marked (active, aria-current); the labels of Jobs and Administration show only in the phone menu #}
 <nav class="navbar sticky-top navbar-expand-md navbar-dark bg-primary mb-3" aria-label="{% trans 'Menu' %}">
   <div class="container">
-    <a class="navbar-brand" href="{% url 'index' %}">WebVirtCloud</a>
+    <a class="navbar-brand" href="{% url 'index' %}">
+      <img class="molnheim-nav-logo" src="{% static 'brand/logo-dark.svg' %}" width="145" height="26" alt="Molnheim">
+    </a>
     <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar" aria-expanded="false" aria-label="{% trans 'Menu' %}">
       <span class="navbar-toggler-icon"></span>
     </button>

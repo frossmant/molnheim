@@ -1,13 +1,14 @@
 #!/bin/sh -
+# Modified for Molnheim.
 #===============================================================================
 # vim: softtabstop=4 shiftwidth=4 expandtab fenc=utf-8 spell spelllang=en cc=81
 #===============================================================================
 #
 #          FILE: libvirt-bootstrap.sh
 #
-#   DESCRIPTION: Bootstrap webvirtcloud installation for various distributions
+#   DESCRIPTION: Bootstrap Molnheim installation for various distributions
 #
-#          BUGS: https://github.com/retspen/webvirtcloud/issues
+#          BUGS: https://github.com/frossmant/molnheim/issues
 #
 #     COPYRIGHT: (c) 2015 by the WebVirtCloud Team
 #
@@ -400,9 +401,9 @@ install_gstfsd() {
         install -m 755 "$src/conf/daemon/gstfsd" /usr/local/bin/gstfsd &&
         install -m 644 "$src/conf/systemd/webvirt-gstfsd.service" /etc/systemd/system/ || return 1
     else
-        curl -fsSL https://raw.githubusercontent.com/retspen/webvirtcloud/master/conf/daemon/gstfsd -o /usr/local/bin/gstfsd &&
+        curl -fsSL https://raw.githubusercontent.com/frossmant/molnheim/master/conf/daemon/gstfsd -o /usr/local/bin/gstfsd &&
         chmod +x /usr/local/bin/gstfsd &&
-        curl -fsSL https://raw.githubusercontent.com/retspen/webvirtcloud/master/conf/systemd/webvirt-gstfsd.service -o /etc/systemd/system/webvirt-gstfsd.service || return 1
+        curl -fsSL https://raw.githubusercontent.com/frossmant/molnheim/master/conf/systemd/webvirt-gstfsd.service -o /etc/systemd/system/webvirt-gstfsd.service || return 1
     fi
     systemctl daemon-reload && systemctl enable webvirt-gstfsd && systemctl restart webvirt-gstfsd || return 1
 }

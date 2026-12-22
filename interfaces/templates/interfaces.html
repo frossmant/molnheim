@@ -14,7 +14,7 @@
 {% block content %}
     {% include "computes/host_nav.html" with section="interfaces" %}
 
-    {% if changeable is False %}{% include 'interfaces_unchangeable.html' %}{% endif %}
+    {% if changeable is False %}{% if ifaces_from_host %}{% include 'interfaces_from_host.html' %}{% else %}{% include 'interfaces_unchangeable.html' %}{% endif %}{% endif %}
     {% if ifaces_all is None %}{# not read: the error above says why #}{% elif not ifaces_all %}
         <p class="text-center text-body-secondary py-4">{% trans "libvirt lists no interfaces of this host." %}</p>
     {% else %}

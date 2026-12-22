@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Modified for Molnheim.
 # The VNC console proxy: nginx passes /novncd/ websockets to it; each one
 # carries a console token and is joined to that VM's VNC server, directly,
 # through an SSH tunnel or a local Unix socket.
@@ -17,7 +18,7 @@ import django
 ROOT_PATH = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 if ROOT_PATH not in sys.path:
     sys.path.append(ROOT_PATH)
-os.environ.setdefault("DJANGO_SETTINGS_MODULE", "webvirtcloud.settings")
+os.environ.setdefault("DJANGO_SETTINGS_MODULE", "molnheim.settings")
 django.setup()
 
 from websockify import ProxyRequestHandler, WebSocketProxy  # noqa: E402
@@ -28,11 +29,11 @@ from logs.audit import write  # noqa: E402
 from operations.utils import safe_text, traceback_of  # noqa: E402
 from vrtManager.connection import CONN_SOCKET, CONN_SSH, CONNECT_TIMEOUT  # noqa: E402
 from vrtManager.util import is_loopback  # noqa: E402
-from webvirtcloud.settings import WS_HOST, WS_PORT  # noqa: E402
+from molnheim.settings import WS_HOST, WS_PORT  # noqa: E402
 
 
 def get_parser(default_host=WS_HOST, default_port=WS_PORT or 6080):
-    parser = argparse.ArgumentParser(description="WebVirtCloud noVNC daemon")
+    parser = argparse.ArgumentParser(description="Molnheim noVNC daemon")
     parser.add_argument(
         "-v",
         "--verbose",

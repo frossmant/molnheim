@@ -1,5 +1,6 @@
+# Modified for Molnheim.
 [Unit]
-Description=WebVirtCloud panel (gunicorn)
+Description=Molnheim panel (gunicorn)
 Wants=network-online.target
 After=network-online.target
 
@@ -8,7 +9,7 @@ User=www-data
 Group=www-data
 WorkingDirectory=/srv/webvirtcloud
 EnvironmentFile=-/etc/default/webvirtcloud
-ExecStart=/srv/webvirtcloud/venv/bin/gunicorn webvirtcloud.wsgi:application -c /srv/webvirtcloud/gunicorn.conf.py
+ExecStart=/srv/webvirtcloud/venv/bin/gunicorn molnheim.wsgi:application -c /srv/webvirtcloud/gunicorn.conf.py
 # gunicorn stops its workers itself; the rest of the group is killed after the timeout
 KillMode=mixed
 TimeoutStopSec=90

@@ -104,10 +104,11 @@ class wvmBackup(wvmInstance):
                     raise
                 raise OperationError(gettext_noop("Disk %(dev)s (%(path)s) is in no storage pool of the host; it cannot be backed up"),
                               dev=dev, path=path) from err
-            info = vol.info()
+            # a running disk is copied at its running size (running_capacity), not the pool's
+            capacity = self.running_capacity(dev, vol.info()[1])
             disks.append({"dev": dev, "path": path, "pool": vol.storagePoolLookupByVolume().name(),
-                          "format": disk_format, "capacity": info[1],
-                          "allocation": min(info[1], self._chain_allocation(vol))})
+                          "format": disk_format, "capacity": capacity,
+                          "allocation": min(capacity, self._chain_allocation(vol))})
 
         if self.instance.state()[0] != libvirt.VIR_DOMAIN_SHUTOFF:
             # a running VM's disks are copied: the definition kept must name the same ones

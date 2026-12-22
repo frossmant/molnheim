@@ -1,3 +1,4 @@
+# Modified for Molnheim.
 from django.utils.translation import gettext_noop
 import hashlib
 import ipaddress
@@ -38,7 +39,7 @@ def digest(text):
 
 
 class OperationError(libvirt.libvirtError):
-    """An error with WebVirtCloud's own message (see message()). Its args are
+    """An error with Molnheim's own message (see message()). Its args are
     the English message, for logs and the audit log; str() is the message in
     the active language, English outside a request. A job keeps the text and
     values (operations.utils.said) and shows them in its reader's language.

@@ -1,4 +1,4 @@
-{% load i18n %}
+{# Modified for Molnheim. #}{% load i18n %}
 {% load common_tags %}
 {% load django_bootstrap5 %}
 {% load bootstrap_icons %}
@@ -771,7 +771,7 @@
                                         <label class="form-check-label" for="{{ choice.id_for_label }}">{{ choice.choice_label }}</label>
                                     </div>
                                     {% if choice.data.value == "set" %}
-                                    {# shown while "Set a new one" is chosen (webvirtcloud.css) #}
+                                    {# shown while "Set a new one" is chosen (molnheim.css) #}
                                     <div class="console-new-password ms-4 mt-1 mb-2">
                                         <label class="form-label small" for="{{ console_form.password.id_for_label }}">{{ console_form.password.label }}</label>
                                         {{ console_form.password }}

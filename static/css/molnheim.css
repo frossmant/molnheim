@@ -89,7 +89,7 @@
 
 /* Small movements, for those who want them: what the pointer is on, menus and dialogs, and one page to the next. */
 @media (prefers-reduced-motion:no-preference) {
-    .btn, .card, .nav-link, .dropdown-item, .list-group-item, .tree-link, .form-control, .form-select, .table > tbody > tr > *, .vm-meter span, .vm-star, .host-choice, .source-option {
+    .btn, .card, .nav-link, .dropdown-item, .list-group-item, .tree-link, .host-card, .form-control, .form-select, .table > tbody > tr > *, .vm-meter span, .vm-star, .host-choice, .source-option {
         transition:color var(--quick) ease, background-color var(--quick) ease, border-color var(--quick) ease, box-shadow var(--quick) ease, opacity var(--quick) ease, width .5s ease;
     }
     .btn:active:not(:disabled) { transform:scale(.98); }
@@ -626,7 +626,7 @@ button.vm-screen:hover .vm-screen-frame { border-color: var(--bs-link-color); }
 
 /* The compact layout keeps the original horizontal menu and mobile collapse. */
 .with-sidebar {
-    --rail: 15rem;
+    --rail: min(var(--tree-width,17rem),45vw);
     padding-left: var(--rail);
 }
 .with-sidebar .molnheim-nav {
@@ -1216,3 +1216,77 @@ html[data-density=compact] .molnheim-nav .nav-link { padding-block:.32rem; }
 .chosen-bar[hidden] { display:none; }
 .settings-menu .nav-link { background-image:none; }
 @media (max-width:575.98px) { .vm-table .vm-star { display:none; } .vm-table .vm-place { padding-left:0; } .list-tools { width:100%; justify-content:flex-end; } }
+
+/* One navigation: the menu's column holds the inventory under Infrastructure, and ends in a row of the reader's own things. */
+.with-sidebar .molnheim-nav > .container { display:grid; grid-template-columns:minmax(0,1fr) auto auto; grid-template-rows:auto minmax(0,1fr); align-items:center; align-content:stretch; }
+.with-sidebar #navbar { grid-column:1/-1; align-self:stretch; min-height:0; }
+.with-sidebar #navbar .navbar-nav:not(.nav-tools) { flex:1 1 auto; flex-wrap:nowrap; min-height:0; gap:.125rem; }
+.with-sidebar.icons-only .molnheim-nav > .container { grid-template-columns:minmax(0,1fr); grid-template-rows:auto auto auto minmax(0,1fr); justify-items:center; }
+.with-sidebar:not(.icons-only) #navbar .nav-tools { flex-flow:row wrap; align-items:center; gap:.125rem; border-top:1px solid #ffffff26; padding-top:.5rem; margin-top:.5rem; }
+.with-sidebar:not(.icons-only) .nav-tools > li:has(#administration) { order:-1; flex:0 0 100%; }
+.with-sidebar:not(.icons-only) .nav-tools > li:not(:has(#administration)) :is(.nav-label,.nav-link > span:not(.nav-count),button.dropdown-item > span) { position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden; }
+.with-sidebar:not(.icons-only) .nav-tools > .nav-item.dropdown { flex:1 1 0; min-width:0; border:0 !important; margin:0 !important; padding:0 !important; }
+.with-sidebar:not(.icons-only) #navbar .nav-tools .dropdown-menu { display:flex; align-items:center; padding:0; }
+.with-sidebar:not(.icons-only) .nav-tools .dropdown-menu > a { flex:1 1 0; min-width:0; }
+.with-sidebar:not(.icons-only) .nav-tools .profile-user { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.nav-tree { min-width:0; }
+.with-sidebar .nav-tree:not([hidden]) { display:flex; flex:1 1 0; min-height:14rem; margin-inline:-.35rem; }
+.with-sidebar .nav-tree:has(.closed) { flex:none; min-height:0; }
+.tree-in-nav #main.fleet-layout { grid-template-columns:minmax(0,1fr) !important; }
+.nav-tree .fleet-tree {
+    --bs-body-color:var(--molnheim-nav-text,#d3e2f1); --bs-body-color-rgb:211,226,241; --bs-body-bg:#ffffff12; --bs-secondary-bg:#ffffff1c; --bs-tertiary-bg:transparent;
+    --bs-secondary-color:#a9bdd2; --bs-border-color:#ffffff2e; --bs-link-color:#fff; --bs-primary:var(--molnheim-nav-accent,#ffbc31);
+    --molnheim-count-bg:#ffffff1c; --molnheim-count-color:#d3e2f1; --bs-primary-bg-subtle:#ffffff2e;
+    --bs-success-rgb:88,204,148; --bs-warning-rgb:255,198,84; --bs-danger-rgb:255,138,138; --bs-info-rgb:122,205,245; --bs-secondary-rgb:169,189,210;
+    position:static; flex:1; min-width:0; height:auto; min-height:0; border:0; color:var(--bs-body-color); background:none;
+}
+.nav-tree .fleet-tree :is(.form-control,.form-select) { color:var(--bs-body-color); background-color:#ffffff12; border-color:transparent; }
+.nav-tree .fleet-tree .form-control::placeholder { color:var(--bs-secondary-color); }
+.nav-tree .fleet-tree option { color:#17212f; background:#fff; }
+.nav-tree .fleet-tree .btn { --bs-btn-bg:transparent; --bs-btn-border-color:transparent; --bs-btn-hover-bg:#ffffff1c; --bs-btn-hover-border-color:transparent; background-image:none; box-shadow:none; }
+.nav-tree .fleet-tree .tree-toolbar { padding:.35rem .5rem !important; }
+.nav-tree .fleet-scroll { scrollbar-color:#ffffff40 transparent; scrollbar-width:thin; padding-bottom:.5rem; }
+.nav-tree .fleet-tree .tree-link:is(:hover,[aria-current]) { color:#fff; }
+.nav-tree .tree-preview { background:#13263d; }
+.nav-tree #inventory-toggle i { display:inline-block; transform:rotate(90deg); }
+.nav-tree .fleet-tree.closed .tree-toolbar { justify-content:start; }
+.nav-tree .fleet-tree.closed #inventory-toggle { width:100%; text-align:start; }
+.nav-tree .fleet-tree.closed #inventory-toggle::after { content:attr(data-name); margin-left:.5rem; }
+.with-sidebar .nav-tree .tree-resizer { position:fixed; inset:0 auto 0 calc(var(--rail) - 4px); }
+@media (max-width:1199.98px) { .molnheim-nav .navbar-collapse { max-height:calc(100dvh - 4.5rem); overflow-y:auto; } }
+@media (max-width:991px) { .nav-tree .fleet-tree:not(.closed) .fleet-scroll { max-height:45dvh; } }
+
+/* The VM page: its name, state, buttons and tabs stay while the page scrolls beneath them. */
+@media (min-width:768px) and (min-height:600px) {
+    #vm-summary { position:sticky; top:var(--navbar-height,0px); z-index:1010; background:var(--bs-body-bg) !important; border-radius:0 !important; padding-top:.75rem; }
+    html:has(#vm-summary) { scroll-padding-top:calc(var(--navbar-height,0px) + 8.5rem); }
+    .fleet-results:has(#vm-summary) { padding-top:.5rem; }
+}
+/* Its settings and large operations open at the side, so that the page stays in view. */
+@media (min-width:576px) {
+    :is(#settings-dialog,#migrate-dialog,#clone-dialog,#snapshots-dialog) .modal-dialog { margin:0 0 0 auto; width:100%; height:100dvh; min-height:0; max-height:none; align-items:stretch; }
+    :is(#settings-dialog,#migrate-dialog,#clone-dialog,#snapshots-dialog) .modal-content { max-height:none; height:100%; border-width:0 0 0 1px; border-radius:var(--radius-lg) 0 0 var(--radius-lg); }
+}
+#settings-dialog { --bs-modal-width:54rem; }
+#settings-dialog .modal-body { padding-top:0; }
+body:has(.vm-operation.show) > .modal-backdrop { --bs-backdrop-opacity:.25; }
+@media (prefers-reduced-motion:no-preference) {
+    :is(#settings-dialog,#migrate-dialog,#clone-dialog,#snapshots-dialog).show .modal-content { animation:panel-side .2s ease-out; }
+    @keyframes panel-side { from { opacity:0; translate:2.5rem 0; } }
+}
+
+/* The dashboard's hosts: a card each with its use of the last day; the chosen ones' graphs are below. */
+.host-cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(16rem,100%),1fr)); gap:.75rem; }
+.host-card { position:relative; display:flex; flex-direction:column; gap:.5rem; padding:.75rem 1rem; border:1px solid var(--bs-border-color); border-radius:var(--radius-lg); cursor:pointer; overflow-wrap:anywhere; --series:hsl(var(--hue) 70% var(--chart-lightness,40%)); }
+.host-card:hover { background:var(--bs-tertiary-bg); }
+.host-card:has(:checked) { border-color:var(--bs-primary); box-shadow:inset 0 0 0 1px var(--bs-primary); }
+.host-card:has(:focus-visible) { outline:2px solid var(--bs-link-color); outline-offset:2px; }
+.host-card > input { position:absolute; opacity:0; pointer-events:none; }
+.host-card-head { display:flex; align-items:center; gap:.5rem; }
+.host-card-head strong { margin-right:auto; font-weight:600; }
+.host-card-head .vm-state { font-size:var(--text-sm); color:var(--bs-secondary-color); }
+.host-trend { display:grid; grid-template-columns:4.5rem 4.5rem minmax(0,1fr); align-items:center; gap:.5rem; font-size:var(--text-sm); }
+.host-trend > span { color:var(--bs-secondary-color); }
+.host-trend > strong { font-weight:500; font-variant-numeric:tabular-nums; }
+.host-trend svg { display:block; width:100%; height:1.5rem; fill:none; stroke:var(--series); stroke-width:1.5; stroke-linejoin:round; stroke-linecap:round; overflow:visible; }
+.host-trend polyline { vector-effect:non-scaling-stroke; }

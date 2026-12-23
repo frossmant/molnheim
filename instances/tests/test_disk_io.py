@@ -60,7 +60,7 @@ class HostTests(TestCase):
             record(self.host, {"cpu": 5, "memory": 6, "storage": 7, "disk_io": 1234.5})
         self.assertEqual(HostSample.objects.get().disk_io, 1234.5)
         self.assertFalse(HostAlarm.objects.exists())
-        page = self.client.get("/")
+        page = self.client.get("/", {"host": "all"})
         self.assertEqual([key for key, _rows in page.context["charts"]], ["cpu", "memory", "disk_io"])
         self.assertContains(page, "1234.5 MB/s")
 

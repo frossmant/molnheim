@@ -32,6 +32,8 @@
         <li class="nav-item">
           <a class="nav-link {{ here }} {{ cluster_storage }}" href="{% url 'computes' %}?inventory=1"{% if here or cluster_storage %} aria-current="page"{% endif %}>{% bs_icon 'pc-display' %} <span>{% trans "Infrastructure" %}</span></a>
         </li>
+        {# the inventory's tree (fleet_tree.html) on the pages that have it, when the menu is a column (navbar_height.js) #}
+        <li class="nav-tree" id="nav-tree" hidden></li>
         {% else %}
         {% class_active request '^/instances/(?!flavor)' as here %}
         <li class="nav-item">

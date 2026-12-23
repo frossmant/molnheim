@@ -37,7 +37,7 @@
     const search = tree.querySelector('input');
     const toggle = tree.querySelector('#inventory-toggle');
     function setCollapsed(collapsed) {
-        tree.closest('.fleet-layout').classList.toggle('inventory-collapsed', collapsed);
+        document.querySelector('.fleet-layout').classList.toggle('inventory-collapsed', collapsed);
         toggle.setAttribute('aria-expanded', String(!collapsed));
         toggle.title = collapsed ? toggle.dataset.expand : toggle.dataset.collapse;
         toggle.setAttribute('aria-label', toggle.title);
@@ -466,7 +466,7 @@
     const grip = tree.querySelector('.tree-resizer');
     function resize(value) {
         const width = Math.min(520, Math.max(240, Math.round(value)));
-        tree.closest('.fleet-layout').style.setProperty('--tree-width', width + 'px');
+        document.documentElement.style.setProperty('--tree-width', width + 'px');
         grip.setAttribute('aria-valuenow', width);
         try { localStorage.setItem(prefix + 'width', width); } catch {}
     }
@@ -476,14 +476,14 @@
         grip.setPointerCapture(event.pointerId);
     };
     grip.onpointermove = event => {
-        if (grip.hasPointerCapture(event.pointerId)) resize(event.clientX - tree.getBoundingClientRect().left);
+        if (grip.hasPointerCapture(event.pointerId)) resize(event.clientX - (tree.closest('#navbar') ? 0 : tree.getBoundingClientRect().left));
     };
     grip.ondblclick = () => resize(272);
     grip.onkeydown = event => {
         const step = {ArrowLeft: -16, ArrowRight: 16}[event.key];
         if (step) {
             event.preventDefault();
-            resize(tree.offsetWidth + step);
+            resize(Number(grip.getAttribute('aria-valuenow')) + step);
         }
     };
     tree.addEventListener('keydown', event => {

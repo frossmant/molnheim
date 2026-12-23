@@ -91,7 +91,7 @@ class DashboardTests(TestCase):
     def test_refresh_across_ranges(self):
         for key, hours in [("live", 0.5), ("1", 1), ("24", 24), ("168", 168), ("720", 720), ("8760", 8760)]:
             with self.subTest(key=key):
-                response = self.client.get("/", {"hours": key, "refresh": "10"})
+                response = self.client.get("/", {"hours": key, "refresh": "10", "host": "all"})
                 self.assertEqual(response.context["hours"], hours)
                 page = html.fromstring(response.content)
                 self.assertEqual(page.xpath("//select[@name='hours']/option[@selected]/@value"), [key])
@@ -111,7 +111,7 @@ class DashboardTests(TestCase):
         self.assertEqual(HostSample.objects.filter(archived=False).count(), 2)
         self.assertEqual(list(HostSample.objects.filter(archived=True).order_by("at").values_list("cpu", flat=True)), [10, 0])
         for hours, count in [(168, 2), (720, 3), (8760, 4)]:
-            response = self.client.get("/", {"hours": hours})
+            response = self.client.get("/", {"hours": hours, "host": self.host.pk})
             self.assertEqual(len(response.context["chosen"][0].history), count)
 
     def test_default_range_and_refresh(self):
@@ -120,13 +120,31 @@ class DashboardTests(TestCase):
         self.assertEqual(page.xpath("//select[@name='refresh']/option[@selected]/@value"), ["30"])
         self.assertEqual(self.client.get("/", {"host": "none"}).context["chosen"], [])
 
+    def test_each_host_has_a_card_with_the_last_day(self):
+        now = timezone.now()
+        HostSample.objects.all().delete()
+        for hours, cpu, disk in ((23, 10, 0), (22.9, 30, 40), (2, 50, 10), (1.7, None, 20), (0, 62, 80), (30, 99, 999)):
+            row = HostSample.objects.create(compute=self.host, online=True, cpu=cpu, memory=50, disk_io=disk)
+            HostSample.objects.filter(pk=row.pk).update(at=now - timedelta(hours=hours))
+        response = self.client.get("/")
+        host, = response.context["hosts"]
+        self.assertEqual(response.context["chosen"], [])
+        cpu, memory, disk = host.trends
+        self.assertEqual(cpu, ("cpu", 62, ["20,80 20,80", "549,50 549,50", "600,38 600,38"]))
+        self.assertEqual(memory[:2], ("memory", 50))
+        self.assertEqual(disk[1], 80)
+        self.assertTrue(disk[2][-1].endswith(",0"))  # to its own largest, without the older 999
+        page = html.fromstring(response.content)
+        self.assertEqual(len(page.xpath("//label[contains(@class, 'host-card')]//*[name()='svg']")), 3)
+        self.assertFalse(page.xpath("//div[@data-live]"))
+
     def test_graph_host_selection(self):
         other = Compute.objects.create(name="second", hostname="192.0.2.2", type=4)
-        for ids, expected in [([], 2), ([other.pk], 1), ([self.host.pk, other.pk], 2)]:
+        for ids, expected in [([], 0), (["all"], 2), ([other.pk], 1), ([self.host.pk, other.pk], 2)]:
             response = self.client.get(reverse("index"), {"host": ids, "hours": 1})
             self.assertEqual(len(response.context["chosen"]), expected)
             self.assertEqual(response.context["hours"], 1)
-            self.assertContains(response, 'form="host-filters"', count=2)
+            self.assertContains(response, 'type="checkbox" name="host" form="host-filters"', count=2)
 
     @patch("instances.monitoring.alert")
     def test_transitions_and_private_diagnostics(self, alert):
@@ -137,7 +155,7 @@ class DashboardTests(TestCase):
             record(self.host, None)
             record(self.host, {"cpu": 40})
         self.assertEqual(alert.call_count, 3)
-        page = self.client.get("/")
+        page = self.client.get("/", {"host": "all"})
         self.assertContains(page, "CPU at 76%")
         self.assertContains(page, "Host unreachable")
         self.assertContains(page, "data-segments=")

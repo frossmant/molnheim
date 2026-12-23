@@ -3,29 +3,29 @@
 <div id="power" class="d-flex flex-wrap gap-2 justify-content-end">
     {% if "poweron" in power_actions %}
     <form method="post" action="{% url 'instances:poweron' instance.id %}">{% csrf_token %}
-        <button type="submit" class="btn btn-sm btn-outline-primary" name="poweron">{% trans "Power on" %}</button>
+        <button type="submit" class="btn btn-sm btn-primary" name="poweron">{% trans "Power on" %}</button>
     </form>
     {% endif %}
     {% if instance.status == 3 and not power_actions %}<span class="small">{% trans "An administrator can resume it." %}</span>{% endif %}
     {% if "resume" in power_actions %}
     <form method="post" action="{% url 'instances:resume' instance.id %}">{% csrf_token %}
-        <button type="submit" class="btn btn-sm btn-outline-primary" name="resume">{% trans "Resume" %}</button>
-    </form>
-    {% endif %}
-    {% if "suspend" in power_actions %}
-    <form method="post" action="{% url 'instances:suspend' instance.id %}">{% csrf_token %}
-        <button type="submit" class="btn btn-sm btn-outline-primary" name="suspend">{% trans "Suspend" %}</button>
+        <button type="submit" class="btn btn-sm btn-outline-secondary" name="resume">{% trans "Resume" %}</button>
     </form>
     {% endif %}
     {% if "poweroff" in power_actions %}
     <form method="post" action="{% url 'instances:poweroff' instance.id %}">{% csrf_token %}
-        <button type="submit" class="btn btn-sm btn-outline-primary" name="poweroff">{% trans "Power off" %}</button>
+        <button type="submit" class="btn btn-sm btn-outline-secondary" name="poweroff">{% trans "Power off" %}</button>
     </form>
     {% endif %}
     <div class="dropdown">
-        {% if "force_off" in power_actions or "powercycle" in power_actions or "poweron" in power_actions and instance.has_managed_save_image %}
+        {% if "suspend" in power_actions or "force_off" in power_actions or "powercycle" in power_actions or "poweron" in power_actions and instance.has_managed_save_image %}
         <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">{% trans "Power" %}</button>
         <div class="dropdown-menu dropdown-menu-end p-2">
+            {% if "suspend" in power_actions %}
+            <form method="post" action="{% url 'instances:suspend' instance.id %}" class="d-flex flex-column mb-2">{% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-outline-secondary" name="suspend">{% trans "Suspend" %}</button>
+            </form>
+            {% endif %}
             {% if "poweron" in power_actions and instance.has_managed_save_image %}
             <form method="post" action="{% url 'instances:poweron' instance.id %}" class="d-flex flex-column gap-2">{% csrf_token %}
                 <span class="small me-auto">{% trans "The VM has a saved state: Power On resumes it as it was when saved." %}</span>

@@ -48,6 +48,9 @@
                 </div>
                 {# one row where it fits: power, then the VM's own pages, then the refresh #}
                 <div class="vm-actions d-flex flex-wrap gap-2 justify-content-sm-end">
+                    {% if can_open_console and not instance.is_template and instance.status != 5 %}
+                    <button type="button" class="btn btn-sm btn-primary" data-url="{% url 'console' compute.id instance.uuid %}" data-window="console-{{ instance.uuid }}"><i class="bi bi-terminal" aria-hidden="true"></i> {% trans "Console" %}</button>
+                    {% endif %}
                     {% if not instance.is_template %}{% include 'instances/power_tab.html' %}{% endif %}
                     {% if request.user.is_superuser and not instance.is_template and instance.status == 5 %}
                     <a class="btn btn-sm btn-outline-secondary" id="template-link" href="#options">{% trans "Use as a template" %}</a>
@@ -58,7 +61,10 @@
                     {% if can_see_details and instance.guest_agent_ready %}
                     <button type="button" class="btn btn-sm btn-outline-secondary" id="os-details-button">{% bs_icon 'info-circle' %} {% trans "OS details" %}</button>
                     {% endif %}
-                    {% if request.user.is_superuser %}<a data-job-action class="btn btn-sm btn-outline-secondary" href="{% url 'instances:manage' instance.pk %}"><i class="bi bi-sliders" aria-hidden="true"></i> {% trans "Manage" %}</a>{% endif %}
+                    {% if show_settings %}
+                    <button type="button" class="btn btn-sm btn-outline-secondary" id="settings-tab" aria-controls="settings-dialog" data-operation data-bs-target="#settings" aria-haspopup="dialog">{% bs_icon 'gear-wide-connected' %} {% trans "Settings" %}</button>
+                    {% endif %}
+                    {% if request.user.is_superuser %}<a data-job-action class="btn btn-sm btn-outline-secondary" href="{% url 'instances:manage' instance.pk %}" title="{% trans "Manage" %}" aria-label="{% trans "Manage" %}"><i class="bi bi-sliders" aria-hidden="true"></i></a>{% endif %}
                     <a class="btn btn-sm btn-outline-secondary" href="{% url 'instances:instance' instance.id %}" title="{% trans "Refresh" %}" aria-label="{% trans "Refresh" %}">{% bs_icon 'arrow-clockwise' %}</a>
                 </div>
             </div>
@@ -154,11 +160,6 @@
                     </ul>
                 </li>
                 {% endif %}
-                {% if show_settings %}
-                <li class="nav-item" role="presentation">
-                    <button class="nav-link text-nowrap px-2" id="settings-tab" aria-controls="settings" data-bs-toggle="pill" data-bs-target="#settings" type="button" role="tab" aria-selected="false">{% bs_icon 'gear-wide-connected' %} {% trans "Settings" %}</button>
-                </li>
-                {% endif %}
             </ul>
         </div>
     </section>
@@ -178,13 +179,13 @@
                 {% include 'instances/disk_devices.html' %}
             {% endif %}
             {% if request.user.is_superuser and show_settings %}{% include 'instances/network_tab.html' %}{% endif %}
-            {% if show_settings %}{% include 'instances/settings_tab.html' %}{% endif %}
             {% if not can_change and can_see_details and not instance.is_template %}{% include 'instances/stats_tab.html' %}{% endif %}
             {% if request.user.is_superuser and not instance.is_template %}{% include "instances/logs_tab.html" %}{% endif %}
             {% if backups %}{% include 'vmbackups/vm_tab.html' %}{% endif %}
 
         </div>
     </div>
+            {% if show_settings %}{% include "instances/operation_dialog.html" with operation="settings" heading=_("Settings") pane="instances/settings_tab.html" %}{% endif %}
             {% if can_snapshot and not instance.is_template %}{% include "instances/operation_dialog.html" with operation="snapshots" heading=_("Snapshots") pane="instances/snapshot_loader.html" %}{% endif %}
             {% if request.user.is_superuser and show_settings %}{% include "instances/operation_dialog.html" with operation="migrate" heading=_("Migrate") pane="instances/migrate_tab.html" %}{% endif %}
             {% if can_clone %}{% include "instances/operation_dialog.html" with operation="clone" heading=_("Clone") pane="instances/clone_tab.html" %}{% endif %}

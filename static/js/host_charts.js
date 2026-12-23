@@ -74,6 +74,8 @@ function drawHostCharts(temperatureOnly = false) {
             if (scale && sessionStorage.getItem('molnheim.chart.auto.' + metric) === 'true') scale.click();
         } catch {}
         if (live) rows.forEach((row, i) => {
+            // the host's card shows the same reading as its graph
+            const card = document.querySelector('.host-card input[value="' + row.dataset.id + '"]')?.closest('.host-card');
             if (!hosts.has(row.dataset.url)) hosts.set(row.dataset.url, []);
             hosts.get(row.dataset.url).push((values, time) => {
                 const value = values[metric];
@@ -87,6 +89,8 @@ function drawHostCharts(temperatureOnly = false) {
                 range(row, series);
                 datasets[i].pointRadius = series.length > 30 ? 0 : 2;
                 hostReading(row, value, values.failed, unit);
+                const now = card?.querySelector('[data-now="' + metric + '"]');
+                if (now && !values.failed) now.textContent = value == null ? '—' : number.format(value) + unit;
                 chart.options.scales.x.min = time - duration;
                 chart.options.scales.x.max = time;
                 chart.update('none');

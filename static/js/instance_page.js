@@ -24,15 +24,29 @@
         if (document.querySelector("#vm-job [data-restarting]")) return;
         const dialog = document.getElementById(trigger.getAttribute("aria-controls"));
         bootstrap.Modal.getOrCreateInstance(dialog).show(trigger);
+        // opened by the address: the browser takes the focus to the page once it has loaded
+        if (document.readyState !== "complete") window.addEventListener("load", () => setTimeout(() => {
+            if (dialog.classList.contains("show") && !dialog.contains(document.activeElement)) dialog.focus();
+        }), {once: true});
     }
     document.querySelectorAll("[data-operation]").forEach(trigger => {
         trigger.addEventListener("click", () => openOperation(trigger));
     });
     document.querySelectorAll(".vm-operation").forEach(dialog => {
         dialog.addEventListener("shown.bs.modal", event => {
-            dialog.returnFocus = event.relatedTarget?.closest(".dropdown")?.querySelector("[data-bs-toggle=dropdown]") || dialog.returnFocus;
+            if (event.target !== dialog) return;  // one opened from within it
+            dialog.returnFocus = event.relatedTarget?.closest(".dropdown")?.querySelector("[data-bs-toggle=dropdown]") || event.relatedTarget || dialog.returnFocus;
         });
-        dialog.addEventListener("hidden.bs.modal", () => dialog.returnFocus?.focus());
+        dialog.addEventListener("hidden.bs.modal", event => {
+            if (event.target !== dialog) return;
+            // closed, it stays closed when the page is read again
+            const pane = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
+            if (pane && dialog.contains(pane)) history.replaceState(null, "", location.pathname + location.search);
+            dialog.returnFocus?.focus();
+        });
+        dialog.querySelectorAll(".modal").forEach(inner => inner.addEventListener("keydown", event => {
+            if (event.key === "Escape") event.stopPropagation();  // closes the inner one alone
+        }));
     });
     const removeVM = document.querySelector("[data-delete-dialog]");
     removeVM?.addEventListener("click", event => {
@@ -595,7 +609,7 @@
         // the notifications are a part of the Overview tab
         const holder = isPane ? null : target.closest(".tab-pane");
         if (holder) restoreInstanceTab(document, "#" + holder.id, show_tab, load_osinfo);
-        if (holder || isPane && target.getBoundingClientRect().top < 0) target.scrollIntoView();
+        if (holder || isPane && target.getBoundingClientRect().top < summary.getBoundingClientRect().bottom) target.scrollIntoView();
     }
 
     // the tab a redirect points to; a template opens on its clone form

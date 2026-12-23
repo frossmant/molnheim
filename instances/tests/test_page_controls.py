@@ -219,7 +219,7 @@ class PageControlsTestCase(PageControls, TestCase):
         admin = get_user_model().objects.create_superuser("power_admin", "pa@example.com", "x")
         owner = self.user("power_owner", owner={})
         # Routine actions precede the forced actions in the header.
-        for user, status, names in ((admin, 1, ["suspend", "poweroff", "powerforce", "powercycle"]),
+        for user, status, names in ((admin, 1, ["poweroff", "suspend", "powerforce", "powercycle"]),
                                     (admin, 3, ["resume", "powerforce"]), (owner, 3, []), (admin, 5, ["poweron"])):
             with self.subTest(user=user.username, status=status):
                 self.controls(user, status=status)

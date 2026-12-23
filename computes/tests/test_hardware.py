@@ -95,7 +95,7 @@ User Access: private-account
         call_command("panel_ops", "hosts-hardware", "lab", stdout=out)
         self.assertIn("4600.0 RPM", out.getvalue())
         self.client.force_login(get_user_model().objects.create_superuser("operator", "ops@example.org", "test"))
-        page = self.client.get("/")
+        page = self.client.get("/", {"host": "all"})
         self.assertContains(page, "BelowCrit")
         self.assertContains(page, "Failover")
         from django.urls import reverse

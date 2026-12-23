@@ -115,7 +115,7 @@ class BrowserTests(StaticLiveServerTestCase):
     def pages(self):
         vm = reverse("instances:instance", args=[self.vm.pk])
         scope = "?site=Site&customer=Example&cluster=Main"
-        return [reverse("index"), reverse("instances:index"), vm, vm + "#graphics", vm + "#disks", vm + "#processor", vm + "#network",
+        return [reverse("index"), reverse("index") + "?host=all", reverse("instances:index"), vm, vm + "#graphics", vm + "#disks", vm + "#processor", vm + "#network",
                 reverse("instances:compare") + f"?vm={self.vm.pk}", reverse("instances:index") + "?new=1",
                 reverse("computes"), reverse("computes") + scope, reverse("overview", args=[self.host.pk]), reverse("storages", args=[self.host.pk]),
                 reverse("networks", args=[self.host.pk]), reverse("instances:create_instance_select_type", args=[self.host.pk]), reverse("balance") + scope,
@@ -194,4 +194,40 @@ class BrowserTests(StaticLiveServerTestCase):
         page.select_option("#apart", str(rule.pk))
         page.wait_for_url(f"**apart={rule.pk}*")
         self.assertEqual(page.input_value("#apart"), str(rule.pk))
+        self.assertEqual(page.problems, [])
+
+    def test_the_inventory_is_in_the_menu(self):
+        page = self.open("light")
+        page.goto(self.live_server_url + reverse("instances:index"))
+        self.assertEqual(page.locator("#nav-tree .fleet-tree").count(), 1)
+        page.click("#nav-icons")  # icons alone: a column of its own
+        self.assertEqual(page.locator("#main > .fleet-tree").count(), 1)
+        page.click("#nav-icons")
+        self.assertEqual(page.locator("#nav-tree .fleet-tree").count(), 1)
+        self.assertEqual(page.problems, [])
+
+    def test_the_settings_open_beside_the_page(self):
+        page = self.open("light")
+        address = self.live_server_url + reverse("instances:instance", args=[self.vm.pk])
+        page.goto(address + "#options")
+        page.wait_for_selector("#settings-dialog.show #options.active")
+        page.wait_for_function("document.querySelector('#settings-dialog').contains(document.activeElement)")
+        page.keyboard.press("Escape")
+        page.wait_for_selector("#settings-dialog", state="hidden")
+        self.assertEqual(page.url, address)
+        page.click("#settings-tab")
+        page.wait_for_selector("#settings-dialog.show")
+        self.assertEqual(page.evaluate("document.querySelector('#vm-summary').getBoundingClientRect().top >= 0"), True)
+        page.keyboard.press("Escape")
+        page.wait_for_function("document.activeElement.id === 'settings-tab'")
+        self.assertEqual(page.problems, [])
+
+    def test_a_host_s_card_opens_its_graphs(self):
+        page = self.open("light")
+        page.goto(self.live_server_url + reverse("index"))
+        self.assertEqual(page.locator(".host-charts").count(), 0)
+        page.locator(".host-card strong").first.click()
+        page.wait_for_selector(".host-charts canvas")
+        page.locator(".host-card strong").first.click()
+        page.wait_for_selector(".host-charts", state="detached")
         self.assertEqual(page.problems, [])

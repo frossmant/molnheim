@@ -76,6 +76,37 @@ def graph(host, hours, start, rows):
     return charts, rows[-12:][::-1], changes[::-1]
 
 
+TREND = 60  # points of a trend line
+
+
+def trends(hosts):
+    """Give each host its card's lines: (metric, latest reading, lines) of the last day, each line the points of an
+    SVG 600 wide and 100 high. A line breaks where readings are missing; disk I/O is drawn to its own largest."""
+    now = timezone.now()
+    span = timedelta(days=1)
+    readings = {host.pk: [] for host in hosts}
+    for pk, at, *values in HostSample.objects.filter(compute_id__in=list(readings), at__gte=now - span).order_by("at") \
+            .values_list("compute_id", "at", "cpu", "memory", "disk_io").iterator():
+        readings[pk].append(((at - now + span) / span, values))
+    for host in hosts:
+        host.trends = []
+        for i, metric in enumerate(("cpu", "memory", "disk_io")):
+            slots = {}  # the average of each part of the day
+            for x, values in readings[host.pk]:
+                if values[i] is not None:
+                    slots.setdefault(min(TREND - 1, int(x * TREND)), []).append(values[i])
+            slots = {slot: sum(values) / len(values) for slot, values in slots.items()}
+            top = 100 if metric != "disk_io" else max([1, *slots.values()])
+            lines, last = [], None
+            for slot, value in sorted(slots.items()):
+                if last is None or slot - last > 2:
+                    lines.append([])
+                lines[-1].append(f"{round(slot * 600 / (TREND - 1))},{round(100 - 100 * min(value, top) / top)}")
+                last = slot
+            latest_value = getattr(host.sample, metric) if host.fresh and host.sample.online else None
+            host.trends.append((metric, latest_value, [" ".join(line if len(line) > 1 else line * 2) for line in lines]))
+
+
 @never_cache
 def dashboard(request):
     return render(request, "dashboard.html", dashboard_data(request))
@@ -176,8 +207,9 @@ def dashboard_data(request, charts=True):
         selected = next((h for h in hosts if str(h.pk) == request.GET.get("host")), hosts[0] if hosts else None)
         if hosts and charts:
             ids = set(request.GET.getlist("host"))
-            chosen = [host for host in hosts if str(host.pk) in ids] or ([] if ids == {"none"} else hosts)
+            chosen = [host for host in hosts if str(host.pk) in ids] or (hosts if ids == {"all"} else [])
             start = timezone.now() - timedelta(hours=hours)
+            trends(hosts)
             samples = {host.pk: [] for host in chosen}
             query = HostSample.objects.filter(compute_id__in=list(samples), at__gte=start)
             for row in query.defer("hardware", "warnings").order_by("at").iterator():

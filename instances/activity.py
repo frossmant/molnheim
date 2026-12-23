@@ -48,12 +48,17 @@ def activity(kind):
     return {"icon": "hourglass-split", "label": _("VM job in progress")}
 
 
+def percent_done(done, total):
+    return max(0, min(100, done * 100 // total)) if total and total > 0 and done is not None else None
+
+
 def inventory_activity():
     result = {}
     for key, kind, done, total in reservations().values_list(
             "resource", "operation__kind", "operation__progress_done", "operation__progress_total"):
         item = activity(kind)
-        if total and total > 0 and done is not None:
-            item["percent"] = max(0, min(100, done * 100 // total))
+        percent = percent_done(done, total)
+        if percent is not None:
+            item["percent"] = percent
         result[key.removeprefix(instance_key(""))] = item
     return result

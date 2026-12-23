@@ -15,9 +15,7 @@
 
 {% block content %}
 {% if not groups %}
-    <div class="alert alert-warning shadow-sm">
-        {% bs_icon 'exclamation-triangle' %} {% trans "There are no groups yet." %}
-    </div>
+    {% trans "There are no groups yet." as title %}{% trans "A group gives its members the same roles on the same part of the inventory." as text %}{% url 'admin:group_create' as url %}{% trans "New group" as label %}{% include "common/empty.html" with icon="people" %}
 {% else %}
     <div class="card mb-3">
         <div class="card-header d-flex flex-wrap align-items-center gap-2">

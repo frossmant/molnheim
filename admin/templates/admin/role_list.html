@@ -15,9 +15,7 @@
 
 {% block content %}
 {% if not roles %}
-    <div class="alert alert-warning shadow-sm">
-        {% bs_icon 'exclamation-triangle' %} {% trans "There are no roles yet." %}
-    </div>
+    {% trans "There are no roles yet." as title %}{% trans "A role is a named set of rights, given to users or groups." as text %}{% url 'admin:role_create' as url %}{% trans "New role" as label %}{% include "common/empty.html" with icon="shield-check" %}
 {% else %}
     <div class="card mb-3">
         <div class="card-header d-flex flex-wrap align-items-center gap-2">

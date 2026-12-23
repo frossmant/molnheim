@@ -22,11 +22,7 @@
 {% if not computes and active_cluster %}
     <a class="btn btn-outline-primary" data-cluster-dialog href="{% url 'placement' %}?manage={{ active_cluster }}&amp;dialog=members">{% trans "Edit" %} · {% trans "Members" %}</a>
 {% elif not computes %}
-    <section class="card card-body text-center py-5">
-        <h2 class="h5">{% trans "There are no hosts yet" %}</h2>
-        <p>{% trans "Connect a KVM host to see its resources and manage virtual machines." %}</p>
-        <a class="btn btn-primary align-self-center" href="{% url 'add_ssh_host' %}">{% trans "Add SSH host" %}</a>
-    </section>
+    {% trans "There are no hosts yet" as title %}{% trans "Connect a KVM host to see its resources and manage virtual machines." as text %}{% url 'add_ssh_host' as url %}{% trans "Add SSH host" as label %}{% include "common/empty.html" with icon="hdd-rack" %}
 {% else %}
     {# the totals of the hosts the panel reaches #}
     <div class="row row-cols-2 row-cols-lg-4 g-3 mb-4">

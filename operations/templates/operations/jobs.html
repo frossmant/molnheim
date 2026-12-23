@@ -53,12 +53,10 @@
         {% endif %}
     </div>
     {% if not rows %}
-        <div class="card-body text-center py-5">
-            <h2 class="h5">{% trans "No jobs" %}</h2>
-            {% if filtered %}<a href="{% url 'operations:jobs' %}">{% trans "Clear the filters" %}</a>
-            {% elif tab == "all" %}<p class="text-body-secondary">{% trans "VM operations and backup progress will appear here." %}</p>
-            <a href="{% url 'instances:index' %}">{% trans "View virtual machines" %}</a>{% endif %}
-        </div>
+        {% trans "No jobs" as title %}
+        {% if filtered %}{% trans "No job matches the filters." as text %}{% url 'operations:jobs' as url %}{% trans "Clear the filters" as label %}{% include "common/empty.html" with icon="search" %}
+        {% elif tab == "all" %}{% trans "VM operations and backup progress will appear here." as text %}{% url 'instances:index' as url %}{% trans "View virtual machines" as label %}{% include "common/empty.html" with icon="list-task" %}
+        {% else %}{% include "common/empty.html" with icon="list-task" %}{% endif %}
     {% else %}
         <div class="table-responsive position-relative">
             <table class="table table-hover align-middle mb-0">

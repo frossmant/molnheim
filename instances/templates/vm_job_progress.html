@@ -1,6 +1,12 @@
 {% load i18n common_tags operations %}
-<section class="card card-body mb-3" {% if restarting %}data-restarting{% elif limited %}data-limited{% endif %}>
-  <h2 class="h5"><i class="bi bi-{{ activity.icon }} text-info"></i> {{ activity.label }}</h2>
+<section class="job-line" {% if restarting %}data-restarting{% else %}data-limited{% endif %}>
+  <div class="job-line-head"><h2 class="h6 mb-0"><i class="bi bi-{{ activity.icon }}" aria-hidden="true"></i> {{ activity.label }}</h2>
+    {% if op %}<span>{% if phase %}{{ phase }}{% else %}{{ op.state|state_label }}{% endif %}{% if op.progress_total %} · {% if progress_bytes %}{{ op.progress_done|default:0|binary_size }} / {{ op.progress_total|binary_size }}{% else %}{{ op.progress_done|default:0 }} / {{ op.progress_total }}{% endif %}{% endif %}</span>{% endif %}
+    {% if percent is not None %}<strong>{{ percent|percent }}</strong>{% endif %}
+    {% if op %}<a href="{% url 'operations:job' op.pk %}">{% trans "View job" %}</a>{% endif %}
+    {% if can_open_console %}<a class="btn btn-sm btn-primary" href="{% url 'console' instance.compute_id instance.uuid %}" data-window="console-{{ instance.uuid }}"><i class="bi bi-terminal" aria-hidden="true"></i> {% trans "Open console" %}</a>{% endif %}</div>
+  {% if percent is not None %}<progress value="{{ percent|stringformat:'d' }}" max="100" aria-label="{% trans 'Job progress' %}"></progress>
+  {% else %}<progress aria-label="{% trans 'Job progress' %}"></progress>{% endif %}
   {% if restarting %}
   <p>{% blocktrans %}Settings are read-only during restart. The job waits up to {{ wait_minutes }} minutes for a graceful shutdown. It never forces the VM off.{% endblocktrans %}</p>
   {% if can_open_console %}<p>{% trans "If the guest is stuck, shut it down from the console. The job starts the VM with its saved settings once it powers off. Rebooting inside the guest keeps the old settings." %}</p>{% endif %}
@@ -8,16 +14,5 @@
   <p>{% trans "Read-only view during disk operations. Live checks and changes resume automatically when the job ends." %}</p>
   {% else %}
   <p>{% trans "Live details and VM actions are paused until the job ends. This page will refresh automatically." %}</p>
-  {% endif %}
-  {% if can_open_console %}
-  <div class="mb-3"><a class="btn btn-primary" href="{% url 'console' instance.compute_id instance.uuid %}" data-window="console-{{ instance.uuid }}"><i class="bi bi-display"></i> {% trans "Open console" %}</a></div>
-  {% endif %}
-  {% if op %}
-    <p>{{ op.state|state_label }}{% if phase %} · {{ phase }}{% endif %}</p>
-    {% if op.progress_total %}
-      <progress class="w-100" value="{{ op.progress_done|default:0 }}" max="{{ op.progress_total }}" aria-label="{% trans 'Job progress' %}"></progress>
-      <p>{% if progress_bytes %}{{ op.progress_done|default:0|binary_size }} / {{ op.progress_total|binary_size }}{% else %}{{ op.progress_done|default:0 }} / {{ op.progress_total }}{% endif %}</p>
-    {% endif %}
-    <a href="{% url 'operations:job' op.pk %}">{% trans "View job" %}</a>
   {% endif %}
 </section>

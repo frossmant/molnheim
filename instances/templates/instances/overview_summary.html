@@ -39,13 +39,13 @@
             </dl>
             </div>
             {% if show_screen %}
-            {# the VM's screen, read by instance_page.js every few seconds and shown once one has come; opens the console where it can #}
+            {# the VM's screen, read by instance_page.js every few seconds: grey until one has come, hidden while there is none; opens the console where it can #}
             {# its caption: whether the picture follows the VM (a suspended one's stays), and that a click opens the console #}
             {% if screen_opens_console %}
-            <button type="button" class="vm-screen" id="vm-screen" hidden data-url="{% url 'console' compute.id instance.uuid %}"
+            <button type="button" class="vm-screen vm-screen-waiting" id="vm-screen" data-url="{% url 'console' compute.id instance.uuid %}"
                     data-window="console-{{ instance.uuid }}" data-screen-url="{% url 'instances:screen' instance.id %}">
             {% else %}
-            <div class="vm-screen" id="vm-screen" hidden data-screen-url="{% url 'instances:screen' instance.id %}">
+            <div class="vm-screen vm-screen-waiting" id="vm-screen" data-screen-url="{% url 'instances:screen' instance.id %}">
             {% endif %}
                 <span class="vm-screen-frame"><img alt="{% blocktrans with name=instance.name %}Screen of {{ name }}{% endblocktrans %}"></span>
                 <span class="vm-screen-caption">

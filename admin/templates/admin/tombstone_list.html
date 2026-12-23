@@ -10,7 +10,7 @@
 {% block content %}
 <p class="text-body-secondary">{% trans "VMs that vanished from their host. Their owners, tags, protection and schedules come back if the same UUID shows up again before the record expires; their backups come back with them." %}</p>
 {% if not tombstones %}
-    <p class="text-center text-body-secondary py-4">{% trans "No removed VMs" %}</p>
+    {% trans "No removed VMs" as title %}{% trans "A VM that vanishes from its host is kept here for a while." as text %}{% include "common/empty.html" with icon="check-circle" %}
 {% else %}
     <div class="card mb-3">
         <div class="card-header d-flex flex-wrap align-items-center gap-2">

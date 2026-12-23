@@ -1,0 +1,33 @@
+{% extends "accounts/sign_in_base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Molnheim" %} - {% trans "Two-factor authentication" %}{% endblock title %}
+{% block page_header %}{% endblock page_header %}{# the page has its own heading #}
+
+{% block content %}
+<div class="row justify-content-center py-4 py-sm-5">
+    <div class="col-sm-9 col-md-7 col-lg-6">
+        <div class="card sign-in-card shadow-sm">
+            <div class="card-body p-4 p-sm-5">
+                <div class="text-center mb-4">
+                    <div class="mb-4" aria-hidden="true">{% include "accounts/brand.html" %}</div>
+                    <h1 class="h3 fw-bold mb-1">{% trans "Two-factor authentication" %}</h1>
+                    <p class="text-body-secondary small mb-0">{% blocktrans %}Enter the six digits your authenticator app shows for {{ username }}.{% endblocktrans %}</p>
+                </div>
+                <form id="form-signin" method="post" aria-label="{% trans 'Security code' %}">
+                    {% csrf_token %}
+                    <div class="mb-4">
+                        <label class="form-label small fw-medium" for="id_otp_token">{% trans "Security code" %}</label>
+                        <input type="text" id="id_otp_token" class="form-control form-control-lg text-center font-monospace{% if form.errors %} is-invalid{% endif %}" name="otp_token" placeholder="000000" inputmode="numeric" pattern="[0-9 ]*" maxlength="7" autocomplete="one-time-code" required autofocus{% if form.errors %} aria-describedby="code-error"{% endif %}>
+                        {% if form.errors %}<div class="invalid-feedback" id="code-error" role="alert">{% for errors in form.errors.values %}{% for error in errors %}<div>{{ error }}</div>{% endfor %}{% endfor %}</div>{% endif %}
+                    </div>
+                    <button id="btn-signin" class="btn btn-primary w-100 py-2" type="submit">{% trans "Verify and sign in" %}</button>
+                </form>
+                <div class="d-flex flex-wrap justify-content-between gap-2 small mt-3">
+                    <a href="{% url 'accounts:login' %}">{% trans "Sign in as someone else" %}</a>
+                    <a href="{% url 'accounts:email_otp' %}">{% trans "Lost OTP?" %}</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

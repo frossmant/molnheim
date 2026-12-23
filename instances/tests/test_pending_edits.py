@@ -240,8 +240,8 @@ class PendingEditsTestCase(TestCase):
                      "get_console_listener_addr": ("0.0.0.0", "0.0.0.0")}
         for status in (1, 3):
             (element,) = self.page(status=status, **reachable).xpath(screen)
-            # shown once its script has read a frame; a button that opens the console
-            self.assertEqual((element.tag, element.get("hidden"), element.get("data-screen-url")), ("button", "", url))
+            # grey until its script has read a frame; a button that opens the console
+            self.assertEqual((element.tag, element.get("hidden"), element.get("data-screen-url")), ("button", None, url))
         caption = "normalize-space(//*[@id='vm-screen']/*[@class='vm-screen-caption'])"
         self.assertEqual(self.page(status=1, **reachable).xpath(caption), "Live Open console")
         self.assertEqual(self.page(status=3, **reachable).xpath(caption), "Suspended Open console")  # its last picture

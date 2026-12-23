@@ -1,10 +1,23 @@
 // Reuse one notice per region. Never put response bodies into error messages.
 const panelFeedback = (() => {
     const words = document.currentScript.dataset;
+    // Grey lines in the place of what is read, where the notice is all its region has; else a word beside the rest.
     function loading(box, message = words.loading) {
         clear(box);
+        if (box.parentElement?.children.length === 1 && !box.parentElement.closest('output, [role=status]')) {
+            const lines = document.createElement('div');
+            lines.className = 'skeleton';
+            lines.setAttribute('aria-hidden', 'true');
+            const label = document.createElement('span');
+            label.className = 'visually-hidden';
+            label.textContent = message;
+            box.setAttribute('role', 'status');
+            box.setAttribute('aria-busy', 'true');
+            box.replaceChildren(lines, label);
+            return;
+        }
         const spinner = document.createElement('span');
-        spinner.className = 'spinner-border spinner-border-sm me-2';
+        spinner.className = 'loading-dot me-2';
         spinner.setAttribute('aria-hidden', 'true');
         box.setAttribute('role', 'status');
         box.setAttribute('aria-busy', 'true');

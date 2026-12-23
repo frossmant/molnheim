@@ -8,11 +8,26 @@
 <dialog id="command-palette" aria-label="{% trans 'Search' %}" data-address="{% url 'instances:find_address' %}">
   <div class="d-flex align-items-center gap-2 p-2 border-bottom">
     <i class="bi bi-search ms-2"></i>
-    <input autofocus type="search" class="form-control border-0" aria-label="{% trans 'Search' %}" placeholder="{% trans 'Search' %}" role="combobox" aria-expanded="true" aria-controls="command-results" autocomplete="off">
+    <input autofocus type="search" class="form-control border-0" aria-label="{% trans 'Search' %}" placeholder="{% trans 'Search, or do: restart web-03, open console' %}" role="combobox" aria-expanded="true" aria-controls="command-results" autocomplete="off">
     <button class="btn-close me-2" aria-label="{% trans 'Close' %}" type="button"></button>
   </div>
   <div id="command-results" role="listbox" aria-label="{% trans 'Search' %}"></div>
   <div class="p-2 small text-body-secondary border-top" role="status" data-empty="{% trans 'No results' %}" data-address="{% trans 'Find IP / MAC' %}"></div>
 </dialog>
+{# what the search can do with a VM (commands.js): data-needs is the right it takes, data-state the states it applies to; 0 stands for the VM #}
+<template id="command-verbs" data-question="{% trans 'The guest of %(name)s is asked to shut down. Nothing is forced.' %}" data-states="{% url 'instances:states' %}">
+  {% if user.is_authenticated %}{% with vm="00000000-0000-0000-0000-000000000000" %}
+  <a data-verb="console" data-needs="console" data-state="1 2 3" data-words="open console screen" href="{% url 'console' 0 vm %}"><i class="bi bi-terminal"></i>{% trans "Open console" %}</a>
+  <a data-verb="start" data-needs="power" data-state="5" data-words="start power on boot" data-post href="{% url 'instances:poweron' 0 %}"><i class="bi bi-play-fill"></i>{% trans "Start" %}</a>
+  <a data-verb="stop" data-needs="power" data-state="1 2" data-words="shut down stop power off" data-post data-asks href="{% url 'instances:poweroff' 0 %}"><i class="bi bi-stop-fill"></i>{% trans "Shut down" %}</a>
+  <a data-verb="restart" data-needs="power" data-state="1 2" data-words="restart reboot" data-post data-asks href="{% url 'instances:restart_vm' 0 %}"><i class="bi bi-arrow-clockwise"></i>{% trans "Restart" %}</a>
+  <a data-verb="suspend" data-needs="admin" data-state="1 2" data-words="suspend pause" data-post href="{% url 'instances:suspend' 0 %}"><i class="bi bi-pause-fill"></i>{% trans "Suspend" %}</a>
+  <a data-verb="resume" data-needs="admin" data-state="3" data-words="resume" data-post href="{% url 'instances:resume' 0 %}"><i class="bi bi-play-fill"></i>{% trans "Resume" %}</a>
+  <a data-verb="snapshot" data-needs="snapshot" data-words="snapshot" href="{% url 'instances:instance' 0 %}#snapshots"><i class="bi bi-camera"></i>{% trans "Snapshots" %}</a>
+  <a data-verb="migrate" data-needs="admin" data-words="migrate move" href="{% url 'instances:instance' 0 %}#migrate"><i class="bi bi-arrow-left-right"></i>{% trans "Migrate" %}</a>
+  <a data-verb="clone" data-needs="clone" data-words="clone copy" href="{% url 'instances:instance' 0 %}#clone"><i class="bi bi-copy"></i>{% trans "Clone" %}</a>
+  <a data-verb="settings" data-needs="change" data-words="settings edit" href="{% url 'instances:instance' 0 %}#settings"><i class="bi bi-gear-wide-connected"></i>{% trans "Settings" %}</a>
+  {% endwith %}{% endif %}
+</template>
 <script defer src="{% static 'js/workspace.js' %}"></script>
 <script defer src="{% static 'js/commands.js' %}"></script>

@@ -41,6 +41,11 @@
 - Add two themes of the panel's own, Molnheim light and Molnheim dark, and make the light one the default in place of Zephyr. An install that showed Zephyr as its default changes to it; the other themes stay.
 - Show each running VM's CPU and memory use in the VM list, as bars that follow the readings. The tiles above it are one line, the host stands under the VM's name, and Views and Display (rows per page, columns) share the filters' row. The host, vCPU and memory size columns are off until chosen.
 - Lead each page with one solid button, use one set of sizes for text, corners and gaps, and take the frames off Settings, Profile and the schedule forms.
+- List what needs attention in one list, the gravest first, with what to do about it on each row. A filter chooses the kind.
+- Do things from the search (Ctrl K): "restart web-03", "open console web-03", or a VM's name alone for all it can do. It offers what the reader may do and what the VM's state allows.
+- Show a VM's job as a thin line with how far it is, on its page and under its name in the VM list.
+- Ask for the one-time code on a page of its own after the password, and only a user who has set it up.
+- Show grey lines where something is being read, and say on an empty page what it is for, with one button to begin.
 - Hold the inventory in the sidebar, under Infrastructure, in place of a second column. On a phone it is in the menu. With icons only, or the menu at the top, it keeps its column.
 - Keep a VM's name, state, buttons and tabs in view while its page scrolls. The Console button is among them, Suspend is under Power, and Settings opens at the side with the page behind it, as Snapshots, Migrate and Clone do.
 - Show each host on the dashboard as a card with trend lines of its last 24 hours. Its full graphs open when it is chosen; none is at first.

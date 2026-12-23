@@ -34,7 +34,7 @@
         </table>
     </div>
     {% else %}
-        <p class="text-center text-body-secondary py-4">{% trans "No backup schedule yet." %} {% trans "A schedule backs chosen VMs, or every VM of a host, up every day and keeps the newest." %}</p>
+        {% trans "No backup schedule yet" as title %}{% trans "A schedule backs chosen VMs, or every VM of a host, up every day and keeps the newest." as text %}{% url 'vmbackups:policy_new' as url %}{% trans "New schedule" as label %}{% include "common/empty.html" with icon="archive" %}
     {% endif %}
 
 {% endblock %}

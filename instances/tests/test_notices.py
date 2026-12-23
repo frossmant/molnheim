@@ -71,7 +71,7 @@ class StoredNoticesTests(TestCase):
             Operation(kind="instance.migrate", user=self.admin, username="n-admin", state=Operation.FAILED, resource="x",
                       resource_label="n/x", submission_key=str(i), error=[]) for i in range(attention.JOBS + 5))
         page = self.client.get(reverse("attention"))
-        self.assertEqual(len(html.fromstring(page.content).xpath("//section[@id='jobs']//*[contains(@class, 'attention-row')]")), attention.JOBS)
+        self.assertEqual(len(html.fromstring(page.content).xpath("//li[@data-item='jobs']")), attention.JOBS)
         self.assertContains(page, f"The newest {attention.JOBS} of {attention.JOBS + 5}.")
 
     def test_the_disk_names_of_the_delete_form_are_keyed(self):

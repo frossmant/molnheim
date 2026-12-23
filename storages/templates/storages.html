@@ -6,12 +6,12 @@
 
 {% block content %}
     {% include "computes/host_nav.html" with section="storages" %}
-    <div class="d-flex flex-wrap gap-2 justify-content-end align-items-center mb-3">
+    <div class="host-tools d-flex flex-wrap gap-2 justify-content-end align-items-center mb-3">
         {% if not compute.read_only %}{% include 'create_stg_block.html' %}{% endif %}
     </div>
 
     {% if storages is None %}{# not read: the error above says why #}{% elif not storages %}
-        <p class="text-center text-body-secondary py-4">{% trans "This host has no storage pools." %}</p>
+        {% if not compute.read_only %}{% trans "This host has no storage pools." as title %}{% trans "A pool holds the disks and installation images of the VMs." as text %}{% trans "Add storage pool" as label %}{% include "common/empty.html" with icon="device-hdd" modal="AddStgPool" %}{% else %}{% trans "This host has no storage pools." as title %}{% trans "A pool holds the disks and installation images of the VMs." as text %}{% include "common/empty.html" with icon="device-hdd" %}{% endif %}
     {% else %}
         {# a card per pool, as the host Overview's Hardware and Software cards #}
         <div class="row row-cols-1 row-cols-md-2 g-3 mb-4">

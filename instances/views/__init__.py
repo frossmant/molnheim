@@ -48,7 +48,7 @@ from vrtManager import util
 from vrtManager.instance import BYTES_MAX, IOPS_MAX, USAGE_MAX_WINDOW, VIR_ERR_AGENT_COMMAND_TIMEOUT
 from vrtManager.nodedevs import device_names
 from instances.models import Instance, PowerSchedule
-from instances.activity import activity, blocks_reads, current_job, inventory_activity, reservations
+from instances.activity import activity, blocks_reads, current_job, inventory_activity, percent_done, reservations
 from vmbackups.utils import backup_problem, vm_tab
 
 from .. import usage as vm_usage
@@ -182,8 +182,10 @@ def vm_list_context(request, instances, states_url, vm_states):
                .values_list("resource", flat=True))
     vm_rights_listed = {i.pk: vm_rights(request.user, i) or () for i in instances}
     now = vm_usage.current([vm for vm in instances if "details" in vm_rights_listed[vm.pk]])
+    activities = inventory_activity()
     for vm in instances:
         vm.usage_now = now.get(vm.pk)
+        vm.activity = activities.get(str(vm.uuid))
     return {
         "instances": instances,
         "states": [label for label, _color in STATES.values()] + [UNKNOWN[0]],
@@ -257,6 +259,8 @@ def states(request):
                 rows = fleet_tree.group_members(rows, request.GET["group"])
         rows = list(rows)
         utils.read_list_rows(rows, computes, totals=True)
+        activities = inventory_activity()
+        result["working"] = {str(vm.uuid): activities[str(vm.uuid)] for vm in rows if str(vm.uuid) in activities}
         result["usage"] = vm_usage.current([vm for vm in rows if "details" in (vm_rights(request.user, vm) or ())])
         if request.user.is_superuser and request.GET.get("site") and (
                 request.GET.get("group") or request.GET.get("logical") == "1"):
@@ -332,6 +336,7 @@ def instance(request, pk):
 
                 context.update(instance=instance, can_open_console=utils.can_open_console(request.user, instance),
                                restarting=job.kind == "instance.restart", wait_minutes=RestartVM.wait // 60)
+            context["percent"] = percent_done(job.progress_done, job.progress_total)
             if request.user.is_superuser or job.user_id == request.user.pk:
                 kind = KINDS.get(job.kind)
                 context.update(op=job, phase=OperationSerializer().get_phase(job),
@@ -349,7 +354,7 @@ def instance(request, pk):
                     # The domain may be between shutdown and startup.
                     pass
             context.update(fleet_tree.detail(request, compute, instance), instance=instance)
-            if context.get("limited") and "details" in vm_rights(request.user, instance):
+            if not context.get("restarting") and "details" in vm_rights(request.user, instance):
                 context.update(show_details=True, saved=_limited_summary(instance))
             response = render(request, "vm_busy.html", context)
         response["Cache-Control"] = "private, no-store"

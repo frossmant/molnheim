@@ -7,6 +7,8 @@ from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
 
+from accounts.models import UserInstance
+from accounts.rights import vm_rights
 from computes.models import Compute
 from instances.models import HostSample, Instance
 from vmbackups.models import Backup, BackupTarget
@@ -130,7 +132,7 @@ class WorkspaceTests(TestCase):
             job.progress_done = 222
             job.save()
             poll = {"fragment": "job-status"}
-            self.assertContains(self.client.get(url, poll), 'value="222"')
+            self.assertContains(self.client.get(url, poll), 'value="48"')
             job.state = Operation.SUCCEEDED
             job.save()
             self.assertEqual(self.client.get(url, poll).status_code, 204)
@@ -283,6 +285,16 @@ class WorkspaceTests(TestCase):
         response = self.client.get(url)
         self.assertContains(response, self.vm.uuid)
         self.assertContains(response, reverse("overview", args=[self.host.pk]))
+        def may():
+            link, = html.fromstring(self.client.get(url).content).xpath("//a[@data-vm]")
+            return set(link.get("data-may").split())
+        self.assertLessEqual({"admin", "power", "console"}, may())
+        # what the search offers to do with a VM is what the user may do
+        viewer = get_user_model().objects.create_user("sees")
+        UserInstance.objects.create(user=viewer, instance=self.vm)
+        self.client.force_login(viewer)
+        self.assertNotIn("admin", may())
+        self.assertEqual(may(), set(vm_rights(viewer, self.vm)))
         self.client.force_login(get_user_model().objects.create_user("restricted"))
         response = self.client.get(url)
         self.assertNotContains(response, self.vm.uuid)
@@ -306,7 +318,7 @@ class WorkspaceTests(TestCase):
     def test_template_library_and_placement(self):
         self.vm.is_template = True
         self.vm.save()
-        self.assertNotContains(self.client.get(reverse("instances:flavors"), {"tab": "templates"}), "#clone")
+        self.assertNotContains(self.client.get(reverse("instances:flavors"), {"tab": "templates"}), reverse("instances:instance", args=[self.vm.pk]) + "#clone")
         library = self.client.get(reverse("instances:flavors"), {"tab": "templates", "cluster": "lab"})
         self.assertContains(library, reverse("instances:instance", args=[self.vm.pk]) + "#clone")
         values = {"hosts": [self.host.pk], "datacenter": "North", "customer": "Team", "cluster": "Lab"}
@@ -914,10 +926,10 @@ class WorkspaceTests(TestCase):
         other = Compute.objects.create(cluster="lab", name="dest", hostname="192.0.2.2", type=4)
         HostSample.objects.create(compute=self.host, online=True, cpu=90, memory=10)
         HostSample.objects.create(compute=other, online=True, cpu=15, memory=10)
-        self.assertContains(self.client.get(reverse("index")), "#migrate")
+        self.assertContains(self.client.get(reverse("index")), reverse("instances:instance", args=[self.vm.pk]) + "#migrate")
         other.maintenance_since = timezone.now()
         other.save()
-        self.assertNotContains(self.client.get(reverse("index")), "#migrate")
+        self.assertNotContains(self.client.get(reverse("index")), reverse("instances:instance", args=[self.vm.pk]) + "#migrate")
         self.assertContains(self.client.get(reverse("inventory")), "example")
         self.client.force_login(get_user_model().objects.create_user("plain"))
         self.assertNotContains(self.client.get(reverse("inventory")), "example")

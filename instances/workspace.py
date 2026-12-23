@@ -77,7 +77,7 @@ def inventory(request):
     if not user.is_superuser:
         vms = visible_vms(user, vms)
         if "palette" in request.GET:
-            return render(request, "palette_items.html", {"vms": vms.select_related(None).only("pk", "uuid", "name", "is_template")})
+            return render(request, "palette_items.html", {"vms": vms.select_related("compute").prefetch_related("userinstance_set")})
         return render(request, "inventory.html", {"owned": vms})
     if "palette" in request.GET:
         return render(request, "palette_items.html", {

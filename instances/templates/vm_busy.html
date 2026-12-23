@@ -4,7 +4,7 @@
 {% block page_heading %}{{ instance.name }}{% endblock %}
 {% block content %}
 <div id="vm-job" data-stale="{% trans 'VM job status unavailable. Retrying automatically.' %}" role="status">{% include "vm_job_progress.html" %}</div>
-{% if limited and show_details %}
+{% if show_details %}
 <section class="card card-body" id="vm-limited">
   <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
     <h2 class="h5 mb-0">{% trans "Overview" %}</h2>

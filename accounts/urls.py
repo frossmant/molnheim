@@ -1,12 +1,9 @@
 # Modified for Molnheim.
-from django.conf import settings
 from django.contrib.auth.views import LogoutView
-from .setup import SetupLoginView as LoginView
 from django.urls import path
 
 from . import devices, oidc, passkeys, views
-from .forms import LoginForm
-from .otp import SingleDeviceOTPForm
+from .otp import SignIn, sign_in_code
 
 app_name = "accounts"
 
@@ -51,6 +48,8 @@ urlpatterns = [
     path("profile/<int:user_id>/passkey/<int:pk>/delete/", passkeys.delete_of, name="account_passkey_delete"),
     path("passkeys/sign-in/options/", passkeys.sign_in_options, name="passkey_sign_in_options"),
     path("passkeys/sign-in/", passkeys.sign_in, name="passkey_sign_in"),
+    path("login/", SignIn.as_view(), name="login"),
+    path("login/code/", sign_in_code, name="sign_in_code"),
     path("otp_enroll/", views.otp_enroll, name="otp_enroll"),
     path("email_otp/", views.email_otp, name="email_otp"),
     path("otp_qr/", views.otp_qr, name="otp_qr"),
@@ -62,21 +61,3 @@ urlpatterns = [
     path("admin_reset_otp/<int:user_id>/", views.admin_reset_otp, name="admin_reset_otp"),
     path("admin_unlock/<int:user_id>/", views.admin_unlock, name="admin_unlock"),
 ]
-
-if settings.OTP_ENABLED:
-    urlpatterns += [
-        path(
-            "login/",
-            LoginView.as_view(
-                template_name="accounts/otp_login.html",
-                authentication_form=SingleDeviceOTPForm,
-                redirect_authenticated_user=True,
-            ),
-            name="login",
-        ),
-    ]
-else:
-    urlpatterns += (
-        path("login/", LoginView.as_view(template_name="login.html", authentication_form=LoginForm,
-                                           redirect_authenticated_user=True), name="login"),
-    )

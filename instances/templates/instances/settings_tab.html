@@ -94,7 +94,7 @@
         {% if can_own_hardware %}{% include 'instances/own_hardware_tab.html' %}{% endif %}
         {% if request.user.is_superuser %}
         <div role="tabpanel" class="tab-pane" id="processor">
-            <div id="processor-form" data-url="{% url 'instances:processor_form' instance.pk %}" data-failed="{% trans 'Could not load CPU and RAM settings.' %}">{% trans "Loading…" %}</div>
+            <div id="processor-form" data-url="{% url 'instances:processor_form' instance.pk %}" data-failed="{% trans 'Could not load CPU and RAM settings.' %}">{% trans "Loading…" as reading %}{% include "common/skeleton.html" with text=reading %}</div>
         </div>
         <div role="tabpanel" class="tab-pane{% if not can_change %} active{% endif %}" id="boot_opt">
             {% with fw=instance.firmware %}

@@ -86,7 +86,9 @@ class PolicyPageTests(TestCase):
         from lxml import html as lxml_html
 
         page = lxml_html.fromstring(self.client.get(reverse("vmbackups:policies")).content)
-        self.assertEqual(page.xpath("//a[@href=$u]/@href", u=reverse("vmbackups:policy_new")), [reverse("vmbackups:policy_new")])
+        # the heading's button, which gives way to the empty page's own
+        self.assertEqual(len(page.xpath("//a[@href=$u]", u=reverse("vmbackups:policy_new"))), 2)
+        self.assertEqual(len(page.xpath("//*[@class='empty-state']/a[@href=$u]", u=reverse("vmbackups:policy_new"))), 1)
         self.assertFalse(page.xpath("//div[@role='main']//form[@method='post']"))  # no form on the list
         new = lxml_html.fromstring(self.client.get(reverse("vmbackups:policy_new")).content)
         self.assertTrue(new.xpath("//input[@name='name']"))

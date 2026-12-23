@@ -7,6 +7,65 @@
     if (/Mac|iPhone|iPad/.test(navigator.platform)) trigger.querySelector('kbd').textContent = '⌘ K';
     let index, items, timer, generation = 0, pending, failure;
 
+    // What can be done with a VM: "restart web-03", or a VM's name alone, which lists it all.
+    const templates = document.getElementById('command-verbs');
+    const verbs = [...templates.content.querySelectorAll('[data-verb]')].map(link => ({
+        label: link.textContent.trim(), icon: link.querySelector('i').className, href: link.getAttribute('href'), ...link.dataset,
+        words: (link.dataset.words + ' ' + link.textContent).toLowerCase().trim().split(/\s+/)
+    }));
+    let guests = [], states = {};
+    const here = () => document.querySelector('#vm-summary') && location.pathname;
+    function applies(verb, vm) {
+        const state = states[vm.host + ':' + vm.uuid];
+        return vm.may.includes(verb.needs) && (!verb.state || state === undefined || verb.state.split(' ').includes(String(state)));
+    }
+    function run(verb, vm) {
+        const href = verb.href.replace('/0/', '/' + (verb.verb === 'console' ? vm.host : vm.pk) + '/').replace(/0{8}-[0-]+/, vm.uuid);
+        if (verb.verb === 'console') return window.open(href, 'console-' + vm.uuid, 'width=800,height=648,resizable=yes');
+        if (verb.post === undefined) {
+            if (new URL(href, location.href).href === location.href) return location.reload();
+            return location.assign(href);
+        }
+        const send = () => {
+            const form = document.createElement('form');
+            form.method = 'post';
+            form.action = href;
+            const key = Array.from(crypto.getRandomValues(new Uint8Array(16)), n => n.toString(16).padStart(2, '0')).join('');
+            const token = document.querySelector('#navbar input[name=csrfmiddlewaretoken]').value;
+            for (const [name, value] of [['csrfmiddlewaretoken', token], ['submission_key', key]]) {
+                form.append(Object.assign(document.createElement('input'), {type: 'hidden', name, value}));
+            }
+            document.body.append(form);
+            form.submit();
+        };
+        if (verb.asks === undefined) return send();
+        confirmAction(verb.label + ' · ' + vm.name, templates.dataset.question.replace('%(name)s', vm.name), false, send, null);
+    }
+    function actions(words) {
+        if (!words[0]) return [];
+        const found = [];
+        const hits = verb => words.filter(word => word.length > 1 && verb.words.some(known => known.startsWith(word)));
+        for (const verb of verbs) {
+            const said = hits(verb);
+            const names = words.filter(word => !said.includes(word));
+            if (!said.length) continue;
+            // the more of the words are the verb's, the earlier it is; without a VM's name, the VM of this page
+            for (const vm of guests) {
+                if (!(names.length ? names.every(word => vm.search.includes(word)) : vm.href === here()) || !applies(verb, vm)) continue;
+                found.push({verb, vm, rank: said.length * 10 + (names.includes(vm.name.toLowerCase()) ? 5 : 0)});
+            }
+        }
+        if (!found.length) {  // a name that is one VM's: all it can do
+            const named = guests.filter(vm => words.every(word => vm.name.toLowerCase().includes(word)));
+            const vm = named.length === 1 ? named[0] : named.find(vm => vm.name.toLowerCase() === words.join(' '));
+            if (vm) for (const verb of verbs) if (applies(verb, vm)) found.push({verb, vm, rank: 0});
+        }
+        found.sort((a, b) => b.rank - a.rank);
+        return found.slice(0, 20).map(({verb, vm, rank}) => ({
+            label: verb.label + ' · ' + vm.name, icon: verb.icon, href: '#', act: () => run(verb, vm), after: !rank
+        }));
+    }
+
     function select(i) {
         if (!list.children.length) return;
         list.children[index]?.setAttribute('aria-selected', 'false');
@@ -21,11 +80,18 @@
         const words = input.value.toLowerCase().trim().split(/\s+/);
         list.replaceChildren();
         input.removeAttribute('aria-activedescendant');
-        for (const item of [...matches, ...items]) {
-            if (item.search && !words.every(word => item.search.includes(word))) continue;
+        const doing = actions(words);
+        const shown = items.filter(item => item.search && words.every(word => item.search.includes(word)));
+        // told to do something, that is first; a VM's name alone finds the VM first
+        for (const item of [...matches, ...doing.filter(item => !item.after), ...shown, ...doing.filter(item => item.after)]) {
             const row = document.createElement('a');
             row.href = item.href;
-            if (item.tab) row.onclick = event => {
+            if (item.act) row.onclick = event => {
+                event.preventDefault();
+                dialog.close();
+                item.act();
+            };
+            else if (item.tab) row.onclick = event => {
                 event.preventDefault();
                 dialog.close();
                 item.tab.click();
@@ -71,6 +137,8 @@
             const label = link.title || link.textContent.trim().replace(/\s+/g, ' ');
             items.push({label, href: link.href, icon: link.querySelector('i')?.className || 'bi bi-arrow-up-right',
                 search: (label + ' ' + (link.dataset.keywords || '')).toLowerCase()});
+            if (link.dataset.vm) guests.push({...link.dataset, pk: link.dataset.vm, href: link.getAttribute('href'),
+                may: link.dataset.may.split(' '), search: items.at(-1).search});
         }
     }
 
@@ -78,6 +146,7 @@
         if (dialog.open) return input.focus();
         const token = ++generation;
         items = [];
+        guests = [];
         pending = true;
         failure = false;
         input.value = '';
@@ -89,6 +158,14 @@
         }
         collect(document.querySelectorAll('#navbar a.nav-link[href], #navbar a.dropdown-item[href]'));
         render();
+        // which of them run: what does not apply now is left out once that is known
+        fetch(templates.dataset.states).then(response => response.json()).then(data => {
+            states = {};
+            for (const [host, answer] of Object.entries(data.computes)) {
+                for (const [uuid, vm] of Object.entries(answer.vms || {})) states[host + ':' + uuid] = vm[1];
+            }
+            if (token === generation && !pending) render();
+        }).catch(() => {});
         try {
             const response = await fetch(document.getElementById('work-dock').dataset.inventory + '?palette=1');
             const root = new DOMParser().parseFromString(await response.text(), 'text/html').querySelector('[data-commands]');

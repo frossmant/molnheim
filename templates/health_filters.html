@@ -13,6 +13,7 @@
         </select>
     </label>
     {% endif %}
+    {% if kind_filter %}<label class="small mw-100">{% trans "Kind" %}<select class="form-select form-select-sm" data-filter="kind"><option value="">{% trans "All kinds" %}</option></select></label>{% endif %}
     <label class="small mw-100">{% trans "Organization" %}<select class="form-select form-select-sm" data-filter="org"><option value="">{% trans "All organizations" %}</option></select></label>
     <label class="small mw-100">{% trans "Cluster" %}<select class="form-select form-select-sm" data-filter="cluster"><option value="">{% trans "All clusters" %}</option></select></label>
     <label class="small mw-100">{% trans "Host" %}<select class="form-select form-select-sm" data-filter="host"><option value="">{% trans "All hosts" %}</option></select></label>

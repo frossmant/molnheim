@@ -62,7 +62,7 @@ class RuleTests(Base):
         found = apart.broken()
         self.assertEqual([(row["host"], row["vms"]) for row in found], [(self.hosts[0], self.vms)])
         self.assertEqual(apart.neighbours(self.vms[0], self.hosts[0]), ["dc2"])
-        self.assertContains(self.client.get(reverse("attention")), 'id="together"')
+        self.assertContains(self.client.get(reverse("attention")), 'data-item="together"')
         Instance.objects.filter(pk=self.vms[1].pk).update(compute=self.hosts[1])
         self.assertEqual(apart.broken(), [])
         self.client.post(url, {"rule": rule.pk, "delete": "1"})

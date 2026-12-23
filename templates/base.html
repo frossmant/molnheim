@@ -44,7 +44,7 @@
       {% if branches and user.is_superuser %}{% include "fleet_tree.html" %}<div class="fleet-results">{% endif %}
       {% block page_header %}{# a page with a heading of its own leaves it out #}
       {# the heading first, the page's buttons beside it, or under it on a narrow screen #}
-      <div class="{% if branches %}object-heading {% endif %}d-flex flex-wrap align-items-start justify-content-between column-gap-3 row-gap-2 mb-3">
+      <div class="page-heading {% if branches %}object-heading {% endif %}d-flex flex-wrap align-items-start justify-content-between column-gap-3 row-gap-2 mb-3">
         <h1 class="h3 mb-0">
           {% block page_heading %}
           {% endblock page_heading %}

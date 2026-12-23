@@ -95,6 +95,24 @@ class VMUsageTests(Base):
         self.vm.info = [5, 4 * 2**20, 2 * 2**20, 2, 0]
         self.assertEqual(usage.current([self.vm]), {})  # off
 
+    def test_the_list_tells_a_vm_s_job_and_how_far_it_is_to_those_who_see_the_vm(self):
+        from operations.claims import instance_key
+        from operations.models import Claim, Operation
+
+        other = Instance.objects.create(compute=self.host, name="u-other", uuid="u2")
+        for vm, total in ((self.vm, 200), (other, None)):
+            job = Operation.objects.create(kind="backup.create", state=Operation.RUNNING, resource=instance_key(vm.uuid),
+                                           submission_key=vm.name, progress_done=86, progress_total=total)
+            Claim.objects.create(operation=job, resource=job.resource, mode=Claim.EXCLUSIVE)
+        user = get_user_model().objects.create_user("u-jobs")
+        UserInstance.objects.create(instance=self.vm, user=user)
+        with patch("instances.views.utils.read_list_rows"), patch("instances.views.utils.vm_states", return_value={}):
+            def working():
+                return self.client.get(reverse("instances:states"), {"fleet": 1, "line": 1}).json()["working"]
+            self.assertEqual({uuid: job.get("percent") for uuid, job in working().items()}, {"u1": 43, "u2": None})
+            self.client.force_login(user)
+            self.assertEqual(list(working()), ["u1"])
+
     def test_a_month_of_little_use_says_the_vm_is_larger_than_needed(self):
         now = timezone.now()
         xml = "<domain><vcpu>8</vcpu><memory>8388608</memory></domain>"

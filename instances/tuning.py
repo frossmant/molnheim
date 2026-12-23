@@ -27,6 +27,8 @@ from operations.models import Operation
 from .models import Instance
 from .usage import sizing
 
+WARNINGS = {"volume", "media", "block", "network", "CPU", "RAM"}  # the kinds that are more than a recommendation (tuning_checks.html)
+
 
 def advisory_checks(vm):
     """Review only. Use inventory history for peers so opening one VM never probes other hosts."""
@@ -271,5 +273,6 @@ def review(request, pk):
     visible, muted = [], []
     for row in suggestions:
         (muted if row[-1] in vm.tuning_ack.values() else visible).append(row)
+    visible.sort(key=lambda row: row[4] not in WARNINGS)
     return render(request, "tuning_checks.html", {
         "vm": vm, "visible": visible, "muted": muted, "fixable": not vm.compute.read_only})

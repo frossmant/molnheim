@@ -19,7 +19,7 @@
             <a class="btn btn-sm btn-outline-primary" href="{% url 'instances:instance' vm.pk %}#clone">{% trans "Clone" %}</a>
         </li>
     {% empty %}
-        <li class="list-group-item py-3">{% trans "Use the template switch in a powered-off VM’s settings to make it available here." %}</li>
+        <li class="list-group-item">{% trans "No templates yet" as title %}{% trans "Use the template switch in a powered-off VM’s settings to make it available here." as text %}{% url 'instances:index' as url %}{% trans "Virtual machines" as label %}{% include "common/empty.html" with icon="layers" %}</li>
     {% endfor %}
     </ul>
 </div>

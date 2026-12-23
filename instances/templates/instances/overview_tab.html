@@ -9,7 +9,7 @@
           <h2 class="modal-title fs-5" id="fix-title">{% trans "Suggested changes" %} · {{ instance.name }}</h2>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% trans 'Close' %}"></button>
         </div>
-        <div class="modal-body"><div id="suggested-fixes" data-url="{% url 'instances:suggested_fixes' instance.id %}" data-failed="{% trans "The suggestions could not be read." %}">{% trans "Reading…" %}</div></div>
+        <div class="modal-body"><div id="suggested-fixes" data-url="{% url 'instances:suggested_fixes' instance.id %}" data-failed="{% trans "The suggestions could not be read." %}">{% trans "Reading…" as reading %}{% include "common/skeleton.html" with text=reading %}</div></div>
       </div>
     </div>
   </div>

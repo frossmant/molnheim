@@ -29,7 +29,7 @@
         </table>
     </div>
     {% else %}
-        <p class="text-center text-body-secondary py-4">{% trans "No backup target yet." %}</p>
+        {% trans "No backup target yet" as title %}{% trans "Backups need a place to go: a directory or NFS storage pool apart from the VMs' disks." as text %}{% url 'vmbackups:target_new' as url %}{% trans "New target" as label %}{% include "common/empty.html" with icon="hdd-network" %}
     {% endif %}
 
 {% endblock %}

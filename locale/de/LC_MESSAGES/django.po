@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Molnheim 0.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 23:12+0000\n"
+"POT-Creation-Date: 2026-12-23 23:38+0000\n"
 "PO-Revision-Date: 2026-12-22 20:52+0100\n"
 "Last-Translator: Molnheim\n"
 "Language-Team: de\n"
@@ -48,7 +48,7 @@ msgstr "Benutzer"
 
 #: accounts/forms.py:24 accounts/templates/profile.html:107
 #: admin/templates/admin/logs.html:43 instances/templates/instance.html:9
-#: templates/fleet_tree.html:6 templates/health_filters.html:19
+#: templates/fleet_tree.html:6 templates/health_filters.html:20
 #: templates/storage_forecast.html:23
 msgid "Virtual machine"
 msgstr "Virtuelle Maschine"
@@ -68,7 +68,7 @@ msgstr "Ein/Aus-Steuerung"
 #: accounts/forms.py:25 accounts/models.py:42 accounts/rights.py:39
 #: instances/templates/instances/notifications.html:78
 #: instances/templates/instances/overview_summary.html:54
-#: instances/templates/vm_job_progress.html:13
+#: instances/templates/vm_job_progress.html:7 templates/dock.html:20
 msgid "Open console"
 msgstr "Konsole öffnen"
 
@@ -88,7 +88,8 @@ msgstr "ISO-Abbilder einlegen"
 
 #: accounts/forms.py:26 accounts/models.py:44 accounts/rights.py:42
 #: appsettings/views.py:67 instances/templates/instance.html:141
-#: instances/templates/instance.html:189 templates/attention.html:46
+#: instances/templates/instance.html:189 templates/attention.html:59
+#: templates/dock.html:26
 msgid "Snapshots"
 msgstr "Snapshots"
 
@@ -117,6 +118,7 @@ msgstr "Sicherungen"
 #: instances/templates/instances/flavors.html:19
 #: nwfilters/templates/nwfilters.html:55 nwfilters/templates/nwfilters.html:92
 #: storages/templates/storage.html:176 storages/templates/storage.html:236
+#: templates/dock.html:28
 msgid "Clone"
 msgstr "Klonen"
 
@@ -370,15 +372,15 @@ msgstr "Ein anderer Benutzer des Panels ist mit dieser Anmeldung verbunden."
 msgid "Single sign-on is connected to your account."
 msgstr "Single Sign-on ist mit Ihrem Konto verbunden."
 
-#: accounts/otp.py:27
+#: accounts/otp.py:47
 msgid "Please enter your OTP token."
 msgstr "Bitte geben Sie Ihren OTP-Code ein."
 
-#: accounts/otp.py:28
+#: accounts/otp.py:48
 msgid "Invalid token. Please make sure you have entered it correctly."
 msgstr "Ungültiger Code. Bitte prüfen Sie Ihre Eingabe."
 
-#: accounts/otp.py:30
+#: accounts/otp.py:50
 #, python-format
 msgid ""
 "Verification temporarily disabled because of %(failure_count)d failed "
@@ -393,7 +395,7 @@ msgstr[1] ""
 "Die Prüfung ist wegen %(failure_count)d fehlgeschlagener Versuche "
 "vorübergehend deaktiviert, bitte versuchen Sie es bald erneut."
 
-#: accounts/otp.py:34
+#: accounts/otp.py:54
 msgid "Verification of the token is currently disabled"
 msgstr "Die Prüfung des Codes ist derzeit deaktiviert"
 
@@ -434,14 +436,16 @@ msgstr "Konsole ohne Passwort"
 msgid "Edit templates"
 msgstr "Vorlagen bearbeiten"
 
-#: accounts/rights.py:49 admin/templates/admin/user_access.html:18
-#: appsettings/views.py:51 computes/templates/computes/balance.html:42
+#: accounts/rights.py:49 admin/templates/admin/tag_list.html:13
+#: admin/templates/admin/user_access.html:18 appsettings/views.py:51
+#: computes/templates/computes/balance.html:42
 #: computes/templates/computes/host_nav.html:11
 #: computes/templates/computes/host_nav.html:12
 #: computes/templates/computes/instances.html:6
 #: computes/templates/overview.html:70 instances/templates/allinstances.html:5
 #: instances/templates/allinstances.html:6 instances/templates/dashboard.html:9
 #: instances/templates/dashboard.html:31
+#: instances/templates/instances/flavors.html:22
 #: instances/templates/instances/host_link.html:7
 #: instances/templates/instances/host_link.html:9
 #: instances/templates/instances/overview.html:4 instances/workspace.py:435
@@ -826,8 +830,8 @@ msgstr "Benutzerbereiche"
 
 #: accounts/templates/account.html:58 accounts/templates/account.html:68
 #: admin/forms.py:337 admin/templates/admin/tag_list.html:25
-#: computes/templates/computes/list.html:42
-#: computes/templates/computes/list.html:71 computes/templates/overview.html:64
+#: computes/templates/computes/list.html:38
+#: computes/templates/computes/list.html:67 computes/templates/overview.html:64
 #: instances/snapshot_schedule.py:149
 #: instances/templates/instances/snapshot_schedules.html:11
 #: instances/views/inventory.py:127 vmbackups/forms.py:97
@@ -850,13 +854,13 @@ msgid "Add VM"
 msgstr "VM hinzufügen"
 
 #: accounts/templates/account.html:78 admin/templates/admin/logs.html:42
-#: computes/templates/computes/list.html:70 instances/templates/alarms.html:15
+#: computes/templates/computes/list.html:66 instances/templates/alarms.html:15
 #: instances/templates/allinstances.html:92
 #: instances/templates/allinstances_index_nongrouped.html:9
 #: instances/templates/create_steps.html:5
 #: instances/templates/instances/new_vm.html:9
 #: instances/templates/vm_busy.html:16 instances/views/inventory.py:103
-#: templates/health_filters.html:18 templates/host_qemu.html:3
+#: templates/health_filters.html:19 templates/host_qemu.html:3
 #: templates/host_resources.html:11 templates/storage_forecast.html:23
 msgid "Host"
 msgstr "Host"
@@ -867,7 +871,7 @@ msgstr "Host"
 msgid "Viewer"
 msgstr "Betrachter"
 
-#: accounts/templates/account.html:88 computes/templates/computes/list.html:130
+#: accounts/templates/account.html:88 computes/templates/computes/list.html:126
 #: instances/templates/instance_actions.html:9
 #: storages/templates/storage.html:173
 #, python-format
@@ -937,7 +941,6 @@ msgid "New password"
 msgstr "Neues Passwort"
 
 #: accounts/templates/accounts/change_password_form.html:48
-#: accounts/templates/accounts/otp_login.html:48
 #: accounts/templates/login.html:48
 msgid "Toggle password visibility"
 msgstr "Passwort ein- oder ausblenden"
@@ -1051,7 +1054,8 @@ msgid "Send"
 msgstr "Senden"
 
 #: accounts/templates/accounts/lockout.html:4
-#: accounts/templates/accounts/otp_login.html:5 accounts/templates/login.html:5
+#: accounts/templates/accounts/sign_in_code.html:3
+#: accounts/templates/login.html:5
 msgid "Molnheim"
 msgstr "Molnheim"
 
@@ -1116,66 +1120,14 @@ msgid "Enter the six digits the app shows."
 msgstr "Geben Sie die sechs Ziffern ein, die die App anzeigt."
 
 #: accounts/templates/accounts/otp_enroll.html:16
-#: accounts/templates/accounts/otp_login.html:57
+#: accounts/templates/accounts/sign_in_code.html:16
+#: accounts/templates/accounts/sign_in_code.html:19
 msgid "Security code"
 msgstr "Sicherheitscode"
 
 #: accounts/templates/accounts/otp_enroll.html:17
 msgid "Turn on"
 msgstr "Einschalten"
-
-#: accounts/templates/accounts/otp_login.html:5
-msgid "Sign in with OTP"
-msgstr "Mit OTP anmelden"
-
-#: accounts/templates/accounts/otp_login.html:15
-msgid "Two-factor authentication"
-msgstr "Zwei-Faktor-Authentifizierung"
-
-#: accounts/templates/accounts/otp_login.html:16
-msgid "Enter your authentication code to continue"
-msgstr "Geben Sie Ihren Authentifizierungscode ein, um fortzufahren"
-
-#: accounts/templates/accounts/otp_login.html:36
-#: accounts/templates/login.html:36 console/templates/console-vnc.html:76
-msgid "Username"
-msgstr "Benutzername"
-
-#: accounts/templates/accounts/otp_login.html:39
-#: accounts/templates/login.html:39
-msgid "Enter username"
-msgstr "Benutzernamen eingeben"
-
-#: accounts/templates/accounts/otp_login.html:44
-#: accounts/templates/login.html:44 admin/forms.py:274
-#: admin/templates/admin/user_form.html:32
-#: console/templates/console-vnc.html:79 instances/forms.py:40
-#: instances/templates/instances/access_tab.html:48
-msgid "Password"
-msgstr "Passwort"
-
-#: accounts/templates/accounts/otp_login.html:47
-#: accounts/templates/login.html:47
-msgid "Enter password"
-msgstr "Passwort eingeben"
-
-#: accounts/templates/accounts/otp_login.html:52
-#: accounts/templates/login.html:52
-msgid "Caps Lock is on"
-msgstr "Die Feststelltaste ist aktiv"
-
-#: accounts/templates/accounts/otp_login.html:58
-msgid "Lost OTP?"
-msgstr "OTP verloren?"
-
-#: accounts/templates/accounts/otp_login.html:64
-msgid "Leave empty if you have not set up two-factor authentication."
-msgstr ""
-"Leer lassen, wenn Sie keine Zwei-Faktor-Authentifizierung eingerichtet haben."
-
-#: accounts/templates/accounts/otp_login.html:69
-msgid "Verify and sign in"
-msgstr "Prüfen und anmelden"
 
 #: accounts/templates/accounts/otp_qr.html:4
 #: accounts/templates/accounts/otp_qr.html:6 accounts/utils.py:66
@@ -1311,6 +1263,30 @@ msgstr "Weiter"
 msgid "Finish setup"
 msgstr "Einrichtung abschließen"
 
+#: accounts/templates/accounts/sign_in_code.html:3
+#: accounts/templates/accounts/sign_in_code.html:13
+msgid "Two-factor authentication"
+msgstr "Zwei-Faktor-Authentifizierung"
+
+#: accounts/templates/accounts/sign_in_code.html:14
+#, python-format
+msgid "Enter the six digits your authenticator app shows for %(username)s."
+msgstr ""
+"Geben Sie die sechs Ziffern ein, die Ihre Authentifizierungs-App für "
+"%(username)s anzeigt."
+
+#: accounts/templates/accounts/sign_in_code.html:23
+msgid "Verify and sign in"
+msgstr "Prüfen und anmelden"
+
+#: accounts/templates/accounts/sign_in_code.html:26
+msgid "Sign in as someone else"
+msgstr "Als jemand anderes anmelden"
+
+#: accounts/templates/accounts/sign_in_code.html:27
+msgid "Lost OTP?"
+msgstr "OTP verloren?"
+
 #: accounts/templates/api_token_created.html:4
 #: accounts/templates/api_token_created.html:5
 msgid "API token created"
@@ -1344,8 +1320,8 @@ msgstr "Aktionen für API-Token %(name)s"
 #: accounts/templates/api_token_list.html:12
 #: accounts/templates/passkey_list.html:7
 #: accounts/templates/ssh_key_list.html:13
-#: admin/templates/admin/group_list.html:48
-#: admin/templates/admin/role_list.html:44
+#: admin/templates/admin/group_list.html:46
+#: admin/templates/admin/role_list.html:42
 #: admin/templates/admin/tag_list.html:39
 #: admin/templates/admin/tombstone_list.html:48
 #: admin/templates/admin/user_list.html:81
@@ -1397,6 +1373,29 @@ msgstr "Falscher Benutzername oder falsches Passwort."
 #: accounts/templates/login.html:33
 msgid "Login form"
 msgstr "Anmeldeformular"
+
+#: accounts/templates/login.html:36 console/templates/console-vnc.html:76
+msgid "Username"
+msgstr "Benutzername"
+
+#: accounts/templates/login.html:39
+msgid "Enter username"
+msgstr "Benutzernamen eingeben"
+
+#: accounts/templates/login.html:44 admin/forms.py:274
+#: admin/templates/admin/user_form.html:32
+#: console/templates/console-vnc.html:79 instances/forms.py:40
+#: instances/templates/instances/access_tab.html:48
+msgid "Password"
+msgstr "Passwort"
+
+#: accounts/templates/login.html:47
+msgid "Enter password"
+msgstr "Passwort eingeben"
+
+#: accounts/templates/login.html:52
+msgid "Caps Lock is on"
+msgstr "Die Feststelltaste ist aktiv"
 
 #: accounts/templates/passkey_list.html:7
 #, python-format
@@ -1519,7 +1518,7 @@ msgstr "Eine Liste"
 msgid "Group Health results by"
 msgstr "Ergebnisse unter Zustand gruppieren nach"
 
-#: accounts/templates/profile.html:108 templates/health_filters.html:19
+#: accounts/templates/profile.html:108 templates/health_filters.html:20
 msgid "Finding"
 msgstr "Befund"
 
@@ -1589,7 +1588,7 @@ msgstr "Single Sign-on"
 #: accounts/templates/profile.html:148
 #: computes/templates/computes/diagnostics.html:12
 #: computes/templates/computes/host_base.html:9
-#: computes/templates/computes/list.html:85
+#: computes/templates/computes/list.html:81
 #: console/templates/console-vnc.html:13
 #: console/templates/console-xterm.html:16
 #: instances/templates/allinstances_index_grouped.html:40
@@ -1811,16 +1810,16 @@ msgstr "Zwei-Faktor-Anmeldung verlangen"
 #: admin/templates/admin/group_form.html:35
 #: admin/templates/admin/role_list.html:6
 #: admin/templates/admin/role_list.html:8
-#: admin/templates/admin/role_list.html:24
+#: admin/templates/admin/role_list.html:22
 #: templates/administration_tabs.html:13
 msgid "Roles"
 msgstr "Rollen"
 
-#: admin/forms.py:84 admin/templates/admin/group_list.html:38
+#: admin/forms.py:84 admin/templates/admin/group_list.html:36
 msgid "Only VMs already assigned to each member"
 msgstr "Nur VMs, die jedem Mitglied bereits zugewiesen sind"
 
-#: admin/forms.py:84 admin/templates/admin/group_list.html:39
+#: admin/forms.py:84 admin/templates/admin/group_list.html:37
 msgid "The full inventory"
 msgstr "Der gesamte Bestand"
 
@@ -1836,9 +1835,9 @@ msgstr ""
 
 #: admin/forms.py:221 admin/templates/admin/group_list.html:6
 #: admin/templates/admin/group_list.html:8
-#: admin/templates/admin/group_list.html:24
+#: admin/templates/admin/group_list.html:22
 #: admin/templates/admin/role_form.html:24
-#: admin/templates/admin/role_list.html:36
+#: admin/templates/admin/role_list.html:34
 #: admin/templates/admin/user_form.html:89
 #: templates/administration_tabs.html:12
 msgid "Groups"
@@ -1859,7 +1858,7 @@ msgstr "NEW_USER_DEFAULT_INSTANCES: %(name)s ist nicht genau eine VM"
 #: instances/templates/create_instance_w2.html:74
 #: instances/templates/instances/clone_tab.html:58
 #: instances/templates/instances/resize_tab.html:28
-#: instances/templates/instances/vm_list.html:65
+#: instances/templates/instances/vm_list.html:70
 #: instances/views/inventory.py:103
 msgid "vCPUs"
 msgstr "vCPUs"
@@ -1868,7 +1867,7 @@ msgstr "vCPUs"
 #: computes/templates/computes/balance.html:58
 #: computes/templates/computes/balance.html:113
 #: computes/templates/computes/bulk_migrate.html:74
-#: computes/templates/computes/list.html:73
+#: computes/templates/computes/list.html:69
 #: computes/templates/computes/live.html:17
 #: computes/templates/computes/live_sample.html:7
 #: computes/templates/computes/live_sample.html:49
@@ -1938,12 +1937,12 @@ msgid "Edit roles"
 msgstr "Rollen bearbeiten"
 
 #: admin/templates/admin/group_form.html:47
-#: admin/templates/admin/role_list.html:19
+#: admin/templates/admin/role_list.html:18
 msgid "There are no roles yet."
 msgstr "Es gibt noch keine Rollen."
 
 #: admin/templates/admin/group_form.html:58
-#: admin/templates/admin/group_list.html:37 templates/fleet_tree.html:46
+#: admin/templates/admin/group_list.html:35 templates/fleet_tree.html:46
 #: templates/fleet_tree.html:52 templates/fleet_tree.html:75
 #: templates/placement.html:4
 msgid "Inventory"
@@ -1981,8 +1980,8 @@ msgid "Who gets these roles."
 msgstr "Wer diese Rollen erhält."
 
 #: admin/templates/admin/group_form.html:96
-#: admin/templates/admin/group_list.html:25 admin/templates/admin/logs.html:21
-#: admin/templates/admin/role_list.html:25
+#: admin/templates/admin/group_list.html:23 admin/templates/admin/logs.html:21
+#: admin/templates/admin/role_list.html:23
 #: admin/templates/admin/tag_list.html:18
 #: admin/templates/admin/tombstone_list.html:18
 #: admin/templates/admin/user_access.html:19
@@ -2033,32 +2032,40 @@ msgid "Create group"
 msgstr "Gruppe erstellen"
 
 #: admin/templates/admin/group_list.html:12
+#: admin/templates/admin/group_list.html:18
 msgid "New group"
 msgstr "Neue Gruppe"
 
-#: admin/templates/admin/group_list.html:19
+#: admin/templates/admin/group_list.html:18
 #: admin/templates/admin/user_form.html:101
 msgid "There are no groups yet."
 msgstr "Es gibt noch keine Gruppen."
 
-#: admin/templates/admin/group_list.html:25
+#: admin/templates/admin/group_list.html:18
+msgid ""
+"A group gives its members the same roles on the same part of the inventory."
+msgstr ""
+"Eine Gruppe gibt ihren Mitgliedern dieselben Rollen im selben Teil des "
+"Inventars."
+
+#: admin/templates/admin/group_list.html:23
 msgid "Search groups"
 msgstr "Gruppen suchen"
 
-#: admin/templates/admin/group_list.html:35
+#: admin/templates/admin/group_list.html:33
 #, python-format
 msgid "%(count)s member"
 msgid_plural "%(count)s members"
 msgstr[0] "%(count)s Mitglied"
 msgstr[1] "%(count)s Mitglieder"
 
-#: admin/templates/admin/group_list.html:36
+#: admin/templates/admin/group_list.html:34
 #: admin/templates/admin/user_form.html:97
 msgid "no roles"
 msgstr "keine Rollen"
 
-#: admin/templates/admin/group_list.html:44
-#: admin/templates/admin/role_list.html:40
+#: admin/templates/admin/group_list.html:42
+#: admin/templates/admin/role_list.html:38
 #: admin/templates/admin/user_list.html:66
 #: computes/templates/computes/list.html:23
 #: instances/templates/instances/edit_instance_volume.html:4
@@ -2069,14 +2076,14 @@ msgstr "keine Rollen"
 msgid "Edit"
 msgstr "Bearbeiten"
 
-#: admin/templates/admin/group_list.html:46
-#: admin/templates/admin/role_list.html:42
+#: admin/templates/admin/group_list.html:44
+#: admin/templates/admin/role_list.html:40
 #: admin/templates/admin/user_list.html:68
 #, python-format
 msgid "More actions for %(name)s"
 msgstr "Weitere Aktionen für %(name)s"
 
-#: admin/templates/admin/group_list.html:57
+#: admin/templates/admin/group_list.html:55
 msgid "No group matches the search."
 msgstr "Keine Gruppe entspricht der Suche."
 
@@ -2166,8 +2173,8 @@ msgstr "Freier Speicherplatz"
 #: instances/templates/instances/overview.html:23
 #: instances/templates/instances/overview.html:33
 #: instances/templates/instances/own_hardware_tab.html:8
-#: instances/templates/instances/vm_list.html:65
-#: instances/views/__init__.py:651 logs/views.py:18
+#: instances/templates/instances/vm_list.html:70
+#: instances/views/__init__.py:656 logs/views.py:18
 #: networks/templates/cluster_networks.html:31 storages/sharing.py:420
 #: templates/fleet_tree.html:46
 msgid "Unknown"
@@ -2212,9 +2219,9 @@ msgstr "Protokolle durchsuchen"
 msgid "Failed only"
 msgstr "Nur fehlgeschlagene"
 
-#: admin/templates/admin/logs.html:27 computes/templates/computes/list.html:148
-#: instances/templates/instances/vm_list.html:51
-#: operations/templates/operations/jobs.html:58
+#: admin/templates/admin/logs.html:27 computes/templates/computes/list.html:144
+#: instances/templates/instances/vm_list.html:56
+#: operations/templates/operations/jobs.html:57
 #: vmbackups/templates/vmbackups/index.html:110
 msgid "Clear the filters"
 msgstr "Filter zurücksetzen"
@@ -2263,7 +2270,7 @@ msgstr ""
 "eine VM zuweisen."
 
 #: admin/templates/admin/role_form.html:24
-#: admin/templates/admin/role_list.html:36
+#: admin/templates/admin/role_list.html:34
 #: computes/templates/computes/form.html:47
 #: instances/templates/instances/edit_instance_volume.html:83
 #: instances/templates/instances/network_tab.html:96
@@ -2304,14 +2311,21 @@ msgid "Create role"
 msgstr "Rolle erstellen"
 
 #: admin/templates/admin/role_list.html:12
+#: admin/templates/admin/role_list.html:18
 msgid "New role"
 msgstr "Neue Rolle"
 
-#: admin/templates/admin/role_list.html:25
+#: admin/templates/admin/role_list.html:18
+msgid "A role is a named set of rights, given to users or groups."
+msgstr ""
+"Eine Rolle ist ein benannter Satz von Rechten, der Benutzern oder Gruppen "
+"gegeben wird."
+
+#: admin/templates/admin/role_list.html:23
 msgid "Search roles"
 msgstr "Rollen suchen"
 
-#: admin/templates/admin/role_list.html:53
+#: admin/templates/admin/role_list.html:51
 msgid "No role matches the search."
 msgstr "Keine Rolle entspricht der Suche."
 
@@ -2335,18 +2349,26 @@ msgstr ""
 msgid "No tags yet"
 msgstr "Noch keine Tags"
 
+#: admin/templates/admin/tag_list.html:13
+msgid ""
+"Give a VM its first tag in its settings, or choose several in the list and "
+"tag them at once."
+msgstr ""
+"Geben Sie einer VM ihr erstes Tag in ihren Einstellungen, oder wählen Sie "
+"mehrere in der Liste und taggen Sie sie auf einmal."
+
 #: admin/templates/admin/tag_list.html:18
 msgid "Search tags"
 msgstr "Tags suchen"
 
 #: admin/templates/admin/tag_list.html:24
-#: instances/templates/instances/vm_list.html:102
-#: instances/templates/instances/vm_list.html:104 vmbackups/forms.py:97
+#: instances/templates/instances/vm_list.html:107
+#: instances/templates/instances/vm_list.html:109 vmbackups/forms.py:97
 msgid "Tag"
 msgstr "Tag"
 
 #: admin/templates/admin/tag_list.html:26
-#: computes/templates/computes/list.html:35
+#: computes/templates/computes/list.html:31
 #: instances/templates/dashboard.html:38
 #: instances/templates/instances/overview.html:15 instances/workspace.py:139
 #: storages/templates/storage_pools.html:40 templates/placement.html:74
@@ -2355,7 +2377,7 @@ msgid "Hosts"
 msgstr "Hosts"
 
 #: admin/templates/admin/tag_list.html:27
-#: computes/templates/computes/list.html:74
+#: computes/templates/computes/list.html:70
 #: instances/templates/allinstances_index_grouped.html:22
 #: instances/templates/allinstances_index_nongrouped.html:19
 #: instances/templates/instances/settings_tab.html:161
@@ -2396,6 +2418,12 @@ msgstr ""
 #: admin/templates/admin/tombstone_list.html:13
 msgid "No removed VMs"
 msgstr "Keine entfernten VMs"
+
+#: admin/templates/admin/tombstone_list.html:13
+msgid "A VM that vanishes from its host is kept here for a while."
+msgstr ""
+"Eine VM, die von ihrem Host verschwindet, wird hier eine Zeit lang "
+"aufbewahrt."
 
 #: admin/templates/admin/tombstone_list.html:18
 msgid "Search removed VMs"
@@ -3840,7 +3868,7 @@ msgid "Bring VMs back"
 msgstr "VMs zurückholen"
 
 #: computes/jobs.py:298 computes/templates/computes/balance.html:9
-#: templates/attention.html:39 templates/fleet_branch.html:37
+#: templates/attention.html:50 templates/fleet_branch.html:37
 #: templates/fleet_context.html:17
 msgid "Balance"
 msgstr "Lastausgleich"
@@ -4010,7 +4038,7 @@ msgstr ""
 "Eine Datenträgerdatei liegt nicht auf Speicher, den beide Hosts gemeinsam "
 "nutzen: Migrieren Sie die VM über ihre eigene Seite"
 
-#: computes/rounds.py:80 instances/dashboard.py:147 instances/tuning.py:250
+#: computes/rounds.py:80 instances/dashboard.py:147 instances/tuning.py:252
 msgid "The status has already changed."
 msgstr "Der Status hat sich bereits geändert."
 
@@ -4179,7 +4207,7 @@ msgstr "Regel hinzufügen"
 #: computes/templates/computes/balance.html:50 computes/views.py:277
 #: computes/views.py:715 instances/templates/instances/overview_tab.html:44
 #: instances/workspace.py:143 templates/fleet_context.html:11
-#: templates/health_filters.html:17 templates/palette_items.html:10
+#: templates/health_filters.html:18 templates/palette_items.html:10
 #: templates/placement.html:56 templates/placement.html:74
 #: templates/placement_conflict.html:3 templates/placement_conflict.html:4
 msgid "Cluster"
@@ -4464,7 +4492,7 @@ msgstr[1] ""
 "Arbeitsspeicher."
 
 #: computes/templates/computes/capacity_line.txt:4
-#: computes/templates/computes/list.html:123
+#: computes/templates/computes/list.html:119
 #: computes/templates/overview.html:101
 msgid "The capacity could not be read."
 msgstr "Die Kapazität konnte nicht gelesen werden."
@@ -4569,7 +4597,7 @@ msgstr "Ressourcenverlauf"
 #: computes/templates/computes/diagnostics.html:5
 #: computes/templates/computes/host_nav.html:7
 #: computes/templates/computes/host_nav.html:8
-#: computes/templates/computes/list.html:132 computes/templates/overview.html:8
+#: computes/templates/computes/list.html:128 computes/templates/overview.html:8
 #: instances/templates/dashboard.html:29 instances/templates/instance.html:93
 #: instances/templates/instances/overview.html:2
 #: instances/templates/instances/overview_tab.html:39
@@ -4580,13 +4608,13 @@ msgstr "Übersicht"
 
 #: computes/templates/computes/diagnostics.html:12
 #: computes/templates/computes/host_base.html:11
-#: computes/templates/computes/list.html:87
+#: computes/templates/computes/list.html:83
 #: instances/templates/allinstances_index_grouped.html:42
 msgid "Not connected"
 msgstr "Nicht verbunden"
 
 #: computes/templates/computes/diagnostics.html:13
-#: computes/templates/computes/list.html:90
+#: computes/templates/computes/list.html:86
 #: computes/templates/computes/round.html:28
 msgid "In maintenance"
 msgstr "In Wartung"
@@ -4777,13 +4805,13 @@ msgstr ""
 "ihn aus."
 
 #: computes/templates/computes/host_base.html:38
-#: computes/templates/computes/list.html:133
+#: computes/templates/computes/list.html:129
 #: computes/templates/overview.html:52
 msgid "Edit connection"
 msgstr "Verbindung bearbeiten"
 
 #: computes/templates/computes/host_base.html:39
-#: computes/templates/computes/list.html:135
+#: computes/templates/computes/list.html:131
 msgid "Remove from panel"
 msgstr "Aus dem Panel entfernen"
 
@@ -4832,7 +4860,9 @@ msgstr "Geräte"
 
 #: computes/templates/computes/instances.html:18
 #: computes/templates/computes/instances.html:21
-#: instances/templates/create_inst_block.html:2 templates/palette_items.html:4
+#: instances/templates/create_inst_block.html:2
+#: instances/templates/instances/vm_list.html:42
+#: instances/templates/instances/vm_list.html:43 templates/palette_items.html:4
 #: vmbackups/templates/vmbackups/restore_modes.html:4
 msgid "New VM"
 msgstr "Neue VM"
@@ -4861,49 +4891,49 @@ msgstr "Cluster bearbeiten"
 msgid "Add or remove hosts"
 msgstr "Hosts hinzufügen oder entfernen"
 
-#: computes/templates/computes/list.html:26
+#: computes/templates/computes/list.html:25
 msgid "There are no hosts yet"
 msgstr "Es gibt noch keine Hosts"
 
-#: computes/templates/computes/list.html:27
+#: computes/templates/computes/list.html:25
 msgid "Connect a KVM host to see its resources and manage virtual machines."
 msgstr ""
 "Verbinden Sie einen KVM-Host, um seine Ressourcen zu sehen und virtuelle "
 "Maschinen zu verwalten."
 
-#: computes/templates/computes/list.html:28
+#: computes/templates/computes/list.html:25
 msgid "Add SSH host"
 msgstr "SSH-Host hinzufügen"
 
-#: computes/templates/computes/list.html:37
+#: computes/templates/computes/list.html:33
 msgid "connected"
 msgstr "verbunden"
 
-#: computes/templates/computes/list.html:44
+#: computes/templates/computes/list.html:40
 #: instances/templates/instances/overview.html:7
 msgid "running"
 msgstr "läuft"
 
-#: computes/templates/computes/list.html:49
+#: computes/templates/computes/list.html:45
 msgid "vCPUs given"
 msgstr "Zugeteilte vCPUs"
 
-#: computes/templates/computes/list.html:51
+#: computes/templates/computes/list.html:47
 #: computes/templates/computes/live_sample.html:10
 #: computes/templates/overview.html:148 instances/templates/choose_host.html:31
 msgid "Logical CPUs"
 msgstr "Logische CPUs"
 
-#: computes/templates/computes/list.html:56
+#: computes/templates/computes/list.html:52
 msgid "Memory given"
 msgstr "Zugeteilter Arbeitsspeicher"
 
-#: computes/templates/computes/list.html:58
+#: computes/templates/computes/list.html:54
 #, python-format
 msgid "of %(memory)s"
 msgstr "von %(memory)s"
 
-#: computes/templates/computes/list.html:72
+#: computes/templates/computes/list.html:68
 #: computes/templates/computes/summary.html:13
 #: computes/templates/computes/summary.html:25
 #: instances/templates/allinstances_index_grouped.html:18
@@ -4916,33 +4946,33 @@ msgstr "von %(memory)s"
 msgid "CPU"
 msgstr "CPU"
 
-#: computes/templates/computes/list.html:90
+#: computes/templates/computes/list.html:86
 msgid "Maintenance requested"
 msgstr "Wartung angefordert"
 
-#: computes/templates/computes/list.html:104
+#: computes/templates/computes/list.html:100
 #, python-format
 msgid "%(running)s running"
 msgstr "%(running)s laufen"
 
-#: computes/templates/computes/list.html:108
+#: computes/templates/computes/list.html:104
 msgid "CPU overcommit"
 msgstr "CPU-Überbuchung"
 
-#: computes/templates/computes/list.html:110
+#: computes/templates/computes/list.html:106
 msgid "CPU overcommit if all VMs start"
 msgstr "CPU-Überbuchung, wenn alle VMs starten"
 
-#: computes/templates/computes/list.html:113
+#: computes/templates/computes/list.html:109
 #: computes/templates/overview.html:109
 msgid "CPU in use"
 msgstr "CPU-Auslastung"
 
-#: computes/templates/computes/list.html:123
+#: computes/templates/computes/list.html:119
 msgid "No capacity while the host cannot be reached."
 msgstr "Keine Kapazitätsangabe, solange der Host nicht erreichbar ist."
 
-#: computes/templates/computes/list.html:147
+#: computes/templates/computes/list.html:143
 msgid "No host matches the filters."
 msgstr "Kein Host entspricht den Filtern."
 
@@ -4953,7 +4983,7 @@ msgstr "Anhalten"
 #: computes/templates/computes/live.html:9
 #: instances/templates/instance_actions.html:24
 #: instances/templates/instance_actions.html:33
-#: instances/templates/instances/power_tab.html:12
+#: instances/templates/instances/power_tab.html:12 templates/dock.html:25
 msgid "Resume"
 msgstr "Fortsetzen"
 
@@ -5541,7 +5571,7 @@ msgid "Site"
 msgstr "Standort"
 
 #: computes/views.py:277 computes/views.py:714 instances/workspace.py:141
-#: instances/workspace.py:475 templates/health_filters.html:16
+#: instances/workspace.py:475 templates/health_filters.html:17
 #: templates/placement.html:57 templates/placement.html:74
 msgid "Organization"
 msgstr "Organisation"
@@ -5960,6 +5990,44 @@ msgstr "Vorlagen können nicht gestartet werden."
 msgid "This flavor already exists."
 msgstr "Dieses Größenprofil existiert bereits."
 
+#: instances/attention.py:28
+msgid "Host alarm"
+msgstr "Host-Alarm"
+
+#: instances/attention.py:29
+msgid "Failed job"
+msgstr "Fehlgeschlagener Auftrag"
+
+#: instances/attention.py:30
+msgid "Storage pool soon full"
+msgstr "Speicherpool bald voll"
+
+#: instances/attention.py:31
+msgid "To be kept on different hosts"
+msgstr "Auf verschiedenen Hosts zu halten"
+
+#: instances/attention.py:32
+msgid "Missing or overdue backup"
+msgstr "Sicherung fehlt oder ist überfällig"
+
+#: instances/attention.py:33 instances/fixes.py:91 instances/forms.py:204
+#: instances/templates/create_instance_w2.html:417
+#: instances/templates/instances/settings_tab.html:474
+msgid "Guest agent"
+msgstr "Gastagent"
+
+#: instances/attention.py:34
+msgid "Disk to fix"
+msgstr "Zu behebender Datenträger"
+
+#: instances/attention.py:35
+msgid "Old snapshots"
+msgstr "Alte Snapshots"
+
+#: instances/attention.py:36
+msgid "Running with other settings than saved"
+msgstr "Läuft mit anderen Einstellungen als gespeichert"
+
 #: instances/dashboard.py:131
 msgid "Alarm acknowledged. Monitoring continues."
 msgstr "Alarm bestätigt. Die Überwachung läuft weiter."
@@ -6106,12 +6174,6 @@ msgstr ""
 msgid "Confirm that the service can stay offline until you start it manually."
 msgstr ""
 "Bestätigen Sie, dass der Dienst ausfallen darf, bis Sie ihn von Hand starten."
-
-#: instances/fixes.py:91 instances/forms.py:204
-#: instances/templates/create_instance_w2.html:417
-#: instances/templates/instances/settings_tab.html:474
-msgid "Guest agent"
-msgstr "Gastagent"
 
 #: instances/fixes.py:94
 msgid ""
@@ -7103,10 +7165,10 @@ msgstr "Die VM wurde nicht eingeschaltet"
 #: instances/jobs.py:1902 instances/templates/instance_actions.html:19
 #: instances/templates/instance_actions.html:35
 #: instances/templates/instances/manage.html:37
-#: instances/templates/instances/vm_list.html:67
+#: instances/templates/instances/vm_list.html:72
 #: interfaces/templates/interface.html:18 networks/templates/network.html:18
 #: storages/templates/storage.html:15 storages/templates/storage.html:26
-#: templates/fleet_branch.html:79
+#: templates/dock.html:21 templates/fleet_branch.html:79
 msgid "Start"
 msgstr "Starten"
 
@@ -7116,7 +7178,7 @@ msgstr "Die VM ist nicht ausgeschaltet"
 
 #: instances/jobs.py:1923 instances/templates/instance_actions.html:29
 #: instances/templates/instances/manage.html:37
-#: instances/templates/instances/vm_list.html:69
+#: instances/templates/instances/vm_list.html:74 templates/dock.html:22
 msgid "Shut down"
 msgstr "Herunterfahren"
 
@@ -7155,7 +7217,7 @@ msgstr "Der Neustart wurde nicht abgeschlossen: Prüfen Sie, ob die VM läuft"
 
 #: instances/jobs.py:2026 instances/templates/instance_actions.html:53
 #: instances/templates/instances/power_tab.html:40
-#: instances/templates/instances/vm_list.html:71
+#: instances/templates/instances/vm_list.html:76
 msgid "Force off"
 msgstr "Ausschalten erzwingen"
 
@@ -7281,7 +7343,7 @@ msgstr "Läuft"
 msgid "Kept"
 msgstr "Aufbewahrung"
 
-#: instances/models.py:820 instances/templates/instances/vm_list.html:59
+#: instances/models.py:820 instances/templates/instances/vm_list.html:64
 #: vmbackups/models.py:112 vmbackups/models.py:250
 #: vmbackups/templates/vmbackups/policy.html:40
 msgid "Skipped"
@@ -7349,7 +7411,7 @@ msgstr "Die Einstellungen wurden nicht geändert"
 #: instances/remediation.py:89
 #: instances/templates/instances/notifications.html:82
 #: instances/templates/instances/notifications.html:93
-#: templates/attention.html:56 templates/tuning_checks.html:9
+#: templates/attention.html:57 templates/tuning_checks.html:9
 msgid "Remediate"
 msgstr "Beheben"
 
@@ -7758,7 +7820,7 @@ msgid "Response"
 msgstr "Reaktion"
 
 #: instances/templates/alarms.html:20
-#: operations/templates/operations/jobs.html:109 templates/tuning.html:13
+#: operations/templates/operations/jobs.html:107 templates/tuning.html:13
 #: templates/tuning_checks.html:14
 msgid "Acknowledged"
 msgstr "Bestätigt"
@@ -7766,13 +7828,13 @@ msgstr "Bestätigt"
 #: instances/templates/alarms.html:22
 #: instances/templates/instances/acknowledge.html:3
 #: operations/templates/operations/job.html:93
-#: operations/templates/operations/jobs.html:111 templates/attention.html:15
-#: templates/attention.html:24 templates/attention.html:47
+#: operations/templates/operations/jobs.html:109 templates/attention.html:41
+#: templates/attention.html:46 templates/attention.html:60
 #: templates/tuning_checks.html:11
 msgid "Acknowledge"
 msgstr "Bestätigen"
 
-#: instances/templates/alarms.html:23 templates/attention.html:25
+#: instances/templates/alarms.html:23 templates/attention.html:45
 msgid ""
 "Close this alarm by hand, for example after replacing a disk or turning off "
 "its monitoring? If the condition is still there, the next reading opens a "
@@ -7784,8 +7846,8 @@ msgstr ""
 
 #: instances/templates/alarms.html:23
 #: operations/templates/operations/job.html:133
-#: operations/templates/operations/job.html:151 templates/attention.html:16
-#: templates/attention.html:25
+#: operations/templates/operations/job.html:151 templates/attention.html:42
+#: templates/attention.html:45
 msgid "Resolve"
 msgstr "Abschließen"
 
@@ -7857,7 +7919,8 @@ msgstr "IP/MAC suchen"
 #: instances/templates/create_instance_w1.html:6
 #: instances/templates/create_instance_w2.html:9
 #: instances/templates/instances/new_vm.html:3
-#: instances/templates/instances/new_vm.html:4 templates/fleet_branch.html:56
+#: instances/templates/instances/new_vm.html:4
+#: instances/templates/instances/vm_list.html:44 templates/fleet_branch.html:56
 msgid "New virtual machine"
 msgstr "Neue virtuelle Maschine"
 
@@ -8009,7 +8072,8 @@ msgstr "Ausgewählt"
 #: instances/templates/choose_host.html:8 instances/templates/instance.html:65
 #: instances/templates/instance.html:188
 #: instances/templates/instances/flavors.html:18 molnheim/common_tags.py:47
-#: templates/tuning_checks.html:10 vmbackups/templates/vmbackups/policy.html:76
+#: templates/dock.html:29 templates/tuning_checks.html:10
+#: vmbackups/templates/vmbackups/policy.html:76
 msgid "Settings"
 msgstr "Einstellungen"
 
@@ -8020,7 +8084,7 @@ msgstr "Auf einem anderen Host halten als die VMs von"
 #: instances/templates/choose_host.html:14
 #: instances/templates/dashboard.html:87
 #: instances/templates/instances/fixes_form.html:26
-#: instances/templates/instances/vm_list.html:95
+#: instances/templates/instances/vm_list.html:100
 #: storages/templates/shared_pools.html:54
 msgid "Apply"
 msgstr "Anwenden"
@@ -8123,6 +8187,7 @@ msgid "Add volume"
 msgstr "Volumen hinzufügen"
 
 #: instances/templates/create_instance_w2.html:32
+#: networks/templates/networks.html:14
 msgid "Add network"
 msgstr "Netzwerk hinzufügen"
 
@@ -8329,8 +8394,8 @@ msgstr "Noch keine Größenprofile."
 
 #: instances/templates/create_steps.html:2
 #: instances/templates/instances/overview_tab.html:45
-#: instances/templates/instances/vm_list.html:91
-#: instances/templates/instances/vm_list.html:93
+#: instances/templates/instances/vm_list.html:96
+#: instances/templates/instances/vm_list.html:98
 #: instances/templates/vm_busy.html:17 instances/workspace.py:452
 #: templates/fleet_context.html:3
 msgid "VM group"
@@ -8343,7 +8408,7 @@ msgstr "VM erstellen"
 #: instances/templates/create_steps.html:15
 #: instances/templates/instances/wizard_controls.html:2
 #: instances/templates/instances/wizard_controls.html:3
-#: templates/attention.html:63
+#: templates/attention.html:54
 msgid "Review"
 msgstr "Überprüfen"
 
@@ -8424,7 +8489,7 @@ msgstr "Virtuelle Maschinen, Aufträge und Hosts"
 msgid "See them"
 msgstr "Anzeigen"
 
-#: instances/templates/dashboard.html:43 templates/attention.html:11
+#: instances/templates/dashboard.html:43
 msgid "Failed or uncertain jobs"
 msgstr "Fehlgeschlagene oder ungewisse Aufträge"
 
@@ -8500,7 +8565,7 @@ msgstr ""
 "vollständigen Diagramme zu sehen."
 
 #: instances/templates/dashboard.html:86 storages/sharing.py:115
-#: storages/templates/create_stg_block.html:19 templates/health_filters.html:18
+#: storages/templates/create_stg_block.html:19 templates/health_filters.html:19
 msgid "All hosts"
 msgstr "Alle Hosts"
 
@@ -8676,7 +8741,7 @@ msgstr "Vorgänge"
 
 #: instances/templates/instance.html:146 instances/templates/instance.html:190
 #: instances/templates/instances/migrate_tab.html:102
-#: instances/templates/instances/quick_action.html:56
+#: instances/templates/instances/quick_action.html:56 templates/dock.html:27
 msgid "Migrate"
 msgstr "Migrieren"
 
@@ -8699,7 +8764,7 @@ msgid "More actions"
 msgstr "Weitere Aktionen"
 
 #: instances/templates/instance_actions.html:47
-#: instances/templates/instances/power_tab.html:26
+#: instances/templates/instances/power_tab.html:26 templates/dock.html:24
 msgid "Suspend"
 msgstr "Pausieren"
 
@@ -8735,7 +8800,13 @@ msgstr "Aus- und einschalten"
 msgid "Favorites"
 msgstr "Favoriten"
 
-#: instances/templates/instance_name_cell.html:16
+#: instances/templates/instance_name_cell.html:7
+#: instances/templates/vm_job_progress.html:8
+#: instances/templates/vm_job_progress.html:9
+msgid "Job progress"
+msgstr "Auftragsfortschritt"
+
+#: instances/templates/instance_name_cell.html:17
 msgid "more owners"
 msgstr "weitere Eigentümer"
 
@@ -9011,7 +9082,7 @@ msgstr "Virtuelle Maschinen, höchstens %(most)s"
 
 #: instances/templates/instances/compare.html:17
 #: instances/templates/instances/stats_tab.html:10
-#: instances/templates/instances/vm_list.html:73
+#: instances/templates/instances/vm_list.html:78
 msgid "Compare"
 msgstr "Vergleichen"
 
@@ -9432,6 +9503,10 @@ msgstr "Vorlagen"
 #: instances/templates/instances/flavors.html:9
 msgid "Flavors"
 msgstr "Größenprofile"
+
+#: instances/templates/instances/flavors.html:22
+msgid "No templates yet"
+msgstr "Noch keine Vorlagen"
 
 #: instances/templates/instances/fleet_line.html:3
 #, python-format
@@ -9929,7 +10004,7 @@ msgstr "Nicht bestätigt"
 msgid "Compatible"
 msgstr "Kompatibel"
 
-#: instances/templates/instances/migrate_plan.html:21 instances/tuning.py:198
+#: instances/templates/instances/migrate_plan.html:21 instances/tuning.py:200
 msgid "Required CPU features"
 msgstr "Erforderliche CPU-Funktionen"
 
@@ -10389,7 +10464,7 @@ msgstr ""
 "gestartet wurde. Ein Neustart im Gast genügt nicht."
 
 #: instances/templates/instances/notifications.html:14
-#: templates/attention.html:82
+#: templates/attention.html:62
 msgid ""
 "Restart the VM? Its guest is asked to shut down and the VM starts with its "
 "saved settings. Nothing is forced."
@@ -10398,7 +10473,7 @@ msgstr ""
 "mit ihren gespeicherten Einstellungen. Nichts wird erzwungen."
 
 #: instances/templates/instances/notifications.html:14
-#: templates/attention.html:82
+#: templates/attention.html:62
 msgid "Restart to use saved settings"
 msgstr "Neu starten und gespeicherte Einstellungen verwenden"
 
@@ -10427,7 +10502,7 @@ msgid "Keep running settings"
 msgstr "Laufende Einstellungen behalten"
 
 #: instances/templates/instances/notifications.html:39
-#: templates/attention.html:80
+#: templates/attention.html:36
 #, python-format
 msgid "Restarts %(when)s."
 msgstr "Startet %(when)s neu."
@@ -10482,15 +10557,15 @@ msgstr ""
 "einen Datenträger verschieben."
 
 #: instances/templates/instances/notifications.html:71
-#: molnheim/common_tags.py:145 templates/attention.html:62
+#: molnheim/common_tags.py:145 templates/attention.html:33
 #: templates/fleet_tree.html:46
 msgid "Guest agent channel missing"
 msgstr "Kanal des Gast-Agents fehlt"
 
 #: instances/templates/instances/notifications.html:71
 #: instances/templates/instances/overview_summary.html:11
-#: instances/tuning.py:199 molnheim/common_tags.py:145
-#: templates/attention.html:62 templates/fleet_tree.html:46
+#: instances/tuning.py:201 molnheim/common_tags.py:145
+#: templates/attention.html:33 templates/fleet_tree.html:46
 msgid "Guest agent not connected"
 msgstr "Gastagent nicht verbunden"
 
@@ -10507,7 +10582,7 @@ msgstr ""
 msgid "The channel is already in the saved settings."
 msgstr "Der Kanal steht bereits in den gespeicherten Einstellungen."
 
-#: instances/templates/instances/notifications.html:74 instances/tuning.py:53
+#: instances/templates/instances/notifications.html:74 instances/tuning.py:55
 msgid ""
 "The channel exists, but the host cannot read guest IP addresses or OS "
 "details. If the VM has finished booting, check the service inside the guest."
@@ -10710,7 +10785,7 @@ msgstr "Virtuelle CPUs"
 #: instances/templates/instances/snapshots_tab.html:25
 #: instances/templates/instances/snapshots_tab.html:71
 #: instances/templates/instances/snapshots_tab.html:72
-#: instances/templates/instances/vm_list.html:80
+#: instances/templates/instances/vm_list.html:85
 msgid "Snapshot name"
 msgstr "Name des Snapshots"
 
@@ -10924,6 +10999,7 @@ msgid "Could not load CPU and RAM settings."
 msgstr "Die Einstellungen für CPU und RAM konnten nicht geladen werden."
 
 #: instances/templates/instances/settings_tab.html:97 templates/base.html:102
+#: vmbackups/templates/vmbackups/vm_tab.html:12
 msgid "Loading…"
 msgstr "Wird geladen…"
 
@@ -11308,7 +11384,7 @@ msgstr "Nicht verbunden: Ist der Agent im Gast installiert und gestartet?"
 msgid "When the guest crashes or hangs"
 msgstr "Wenn der Gast abstürzt oder hängt"
 
-#: instances/templates/instances/settings_tab.html:493
+#: instances/templates/instances/settings_tab.html:493 templates/dock.html:23
 msgid "Restart"
 msgstr "Neu starten"
 
@@ -11351,7 +11427,10 @@ msgstr ""
 #: instances/templates/instances/snapshot_schedule.html:6
 #: instances/templates/instances/snapshot_schedule.html:8
 #: instances/templates/instances/snapshot_schedules.html:6
+#: instances/templates/instances/snapshot_schedules.html:19
+#: vmbackups/templates/vmbackups/index.html:151
 #: vmbackups/templates/vmbackups/policies.html:10
+#: vmbackups/templates/vmbackups/policies.html:37
 #: vmbackups/templates/vmbackups/policy_new.html:5
 #: vmbackups/templates/vmbackups/policy_new.html:8
 msgid "New schedule"
@@ -11388,7 +11467,7 @@ msgid "Day"
 msgstr "Tag"
 
 #: instances/templates/instances/snapshot_schedule.html:23
-#: instances/templates/instances/vm_list.html:78
+#: instances/templates/instances/vm_list.html:83
 msgid "Snapshot"
 msgstr "Snapshot"
 
@@ -11461,8 +11540,16 @@ msgid "Disabled"
 msgstr "Deaktiviert"
 
 #: instances/templates/instances/snapshot_schedules.html:19
-msgid "No snapshot schedule yet."
-msgstr "Noch kein Snapshot-Zeitplan."
+msgid "No snapshot schedule yet"
+msgstr "Noch kein Snapshot-Zeitplan"
+
+#: instances/templates/instances/snapshot_schedules.html:19
+msgid ""
+"A schedule takes a snapshot of chosen VMs at a set time and deletes its own "
+"older ones."
+msgstr ""
+"Ein Zeitplan erstellt zu einer festen Zeit einen Snapshot ausgewählter VMs "
+"und löscht seine eigenen älteren."
 
 #: instances/templates/instances/snapshots_tab.html:11
 msgid ""
@@ -11762,54 +11849,72 @@ msgid "There are no VMs here yet."
 msgstr "Hier gibt es noch keine VMs."
 
 #: instances/templates/instances/vm_list.html:41
+msgid "VMs run on KVM hosts: connect one, and the VMs it has are listed here."
+msgstr ""
+"VMs laufen auf KVM-Hosts: Verbinden Sie einen, dann werden seine VMs hier "
+"aufgeführt."
+
+#: instances/templates/instances/vm_list.html:41
 msgid "Connect your first KVM host"
 msgstr "Verbinden Sie Ihren ersten KVM-Host"
 
-#: instances/templates/instances/vm_list.html:50
+#: instances/templates/instances/vm_list.html:42
+#: instances/templates/instances/vm_list.html:43
+#: instances/templates/instances/vm_list.html:44
+msgid "Create one from an installation image, a disk image or a template."
+msgstr ""
+"Erstellen Sie eine aus einem Installationsabbild, einem Datenträgerabbild "
+"oder einer Vorlage."
+
+#: instances/templates/instances/vm_list.html:45
+msgid "An administrator gives you access to VMs."
+msgstr "Ein Administrator gibt Ihnen Zugriff auf VMs."
+
+#: instances/templates/instances/vm_list.html:55
 msgid "No VM matches the filters."
 msgstr "Keine VM entspricht den Filtern."
 
-#: instances/templates/instances/vm_list.html:57
+#: instances/templates/instances/vm_list.html:62
 msgid "The chosen VMs"
 msgstr "Die gewählten VMs"
 
-#: instances/templates/instances/vm_list.html:58
+#: instances/templates/instances/vm_list.html:63
 msgid "Review the VMs for this action."
 msgstr "Prüfen Sie die VMs für diese Aktion."
 
-#: instances/templates/instances/vm_list.html:58
+#: instances/templates/instances/vm_list.html:63
 msgid "Included"
 msgstr "Enthalten"
 
-#: instances/templates/instances/vm_list.html:59
+#: instances/templates/instances/vm_list.html:64
 msgid "Unavailable for this state or permission"
 msgstr "In diesem Zustand oder mit dieser Berechtigung nicht verfügbar"
 
-#: instances/templates/instances/vm_list.html:60
+#: instances/templates/instances/vm_list.html:65
 msgid "Selection changed. Review the VMs again."
 msgstr "Die Auswahl hat sich geändert. Prüfen Sie die VMs erneut."
 
-#: instances/templates/instances/vm_list.html:63
+#: instances/templates/instances/vm_list.html:68
 #, python-format
 msgid "%%(count)s chosen"
 msgstr "%%(count)s ausgewählt"
 
-#: instances/templates/instances/vm_list.html:64
+#: instances/templates/instances/vm_list.html:69
 #, python-format
 msgid "%%(count)s chosen: at most %(max)s at once"
 msgstr "%%(count)s ausgewählt: höchstens %(max)s gleichzeitig"
 
-#: instances/templates/instances/vm_list.html:66
+#: instances/templates/instances/vm_list.html:71
 msgid "Power the chosen VMs"
 msgstr "Gewählte VMs ein- oder ausschalten"
 
-#: instances/templates/instances/vm_list.html:69
+#: instances/templates/instances/vm_list.html:74
 msgid "Shut down the chosen VMs? Their guests are asked to power off."
 msgstr ""
 "Die gewählten VMs herunterfahren? Ihre Gäste werden aufgefordert, sich "
 "auszuschalten."
 
-#: instances/templates/instances/vm_list.html:71
+#: instances/templates/instances/vm_list.html:76
 msgid ""
 "Force off the chosen VMs? They stop at once, as if unplugged, and may lose "
 "unsaved data."
@@ -11817,11 +11922,11 @@ msgstr ""
 "Ausschalten der gewählten VMs erzwingen? Sie stoppen sofort, als wäre der "
 "Stecker gezogen, und können ungespeicherte Daten verlieren."
 
-#: instances/templates/instances/vm_list.html:83
+#: instances/templates/instances/vm_list.html:88
 msgid "Take snapshots"
 msgstr "Snapshots erstellen"
 
-#: instances/templates/instances/vm_list.html:85
+#: instances/templates/instances/vm_list.html:90
 msgid ""
 "An external snapshot of each chosen VM, without memory and without freezing "
 "its file systems"
@@ -11829,20 +11934,20 @@ msgstr ""
 "Ein externer Snapshot jeder gewählten VM, ohne Arbeitsspeicher und ohne "
 "Einfrieren der Dateisysteme"
 
-#: instances/templates/instances/vm_list.html:96
+#: instances/templates/instances/vm_list.html:101
 msgid "Remove from group"
 msgstr "Aus Gruppe entfernen"
 
-#: instances/templates/instances/vm_list.html:107
+#: instances/templates/instances/vm_list.html:112
 msgid "Add tag"
 msgstr "Tag hinzufügen"
 
-#: instances/templates/instances/vm_list.html:108
+#: instances/templates/instances/vm_list.html:113
 #: templates/common/tag_badge.html:6
 msgid "Remove tag"
 msgstr "Tag entfernen"
 
-#: instances/templates/instances/vm_list.html:112
+#: instances/templates/instances/vm_list.html:117
 msgid "Clear the choice"
 msgstr "Auswahl aufheben"
 
@@ -11868,7 +11973,11 @@ msgstr "Zuletzt erfasste Einstellungen"
 msgid "No saved configuration has been recorded yet."
 msgstr "Es wurde noch keine gespeicherte Konfiguration erfasst."
 
-#: instances/templates/vm_job_progress.html:5
+#: instances/templates/vm_job_progress.html:6
+msgid "View job"
+msgstr "Auftrag ansehen"
+
+#: instances/templates/vm_job_progress.html:11
 #, python-format
 msgid ""
 "Settings are read-only during restart. The job waits up to %(wait_minutes)s "
@@ -11878,7 +11987,7 @@ msgstr ""
 "wartet bis zu %(wait_minutes)s Minuten auf ein ordnungsgemäßes "
 "Herunterfahren. Er schaltet die VM nie zwangsweise aus."
 
-#: instances/templates/vm_job_progress.html:6
+#: instances/templates/vm_job_progress.html:12
 msgid ""
 "If the guest is stuck, shut it down from the console. The job starts the VM "
 "with its saved settings once it powers off. Rebooting inside the guest keeps "
@@ -11888,7 +11997,7 @@ msgstr ""
 "startet die VM mit den gespeicherten Einstellungen, sobald sie ausgeschaltet "
 "ist. Ein Neustart im Gast behält die alten Einstellungen."
 
-#: instances/templates/vm_job_progress.html:8
+#: instances/templates/vm_job_progress.html:14
 msgid ""
 "Read-only view during disk operations. Live checks and changes resume "
 "automatically when the job ends."
@@ -11896,7 +12005,7 @@ msgstr ""
 "Schreibgeschützte Ansicht während Datenträgervorgängen. Live-Prüfungen und "
 "Änderungen sind nach Ende des Auftrags automatisch wieder möglich."
 
-#: instances/templates/vm_job_progress.html:10
+#: instances/templates/vm_job_progress.html:16
 msgid ""
 "Live details and VM actions are paused until the job ends. This page will "
 "refresh automatically."
@@ -11904,15 +12013,7 @@ msgstr ""
 "Aktuelle Details und VM-Aktionen sind angehalten, bis der Auftrag endet. "
 "Diese Seite aktualisiert sich von selbst."
 
-#: instances/templates/vm_job_progress.html:18
-msgid "Job progress"
-msgstr "Auftragsfortschritt"
-
-#: instances/templates/vm_job_progress.html:21
-msgid "View job"
-msgstr "Auftrag ansehen"
-
-#: instances/tuning.py:41
+#: instances/tuning.py:43
 msgid ""
 "Consider Q35 for new PCIe guests. Keep a working i440FX guest on its tested "
 "machine type until you have tested boot, IDE devices, PCI addresses and "
@@ -11922,7 +12023,7 @@ msgstr ""
 "i440FX-Gast auf seinem erprobten Maschinentyp, bis Sie Start, IDE-Geräte, "
 "PCI-Adressen und Migration an einer Kopie getestet haben."
 
-#: instances/tuning.py:47
+#: instances/tuning.py:49
 msgid ""
 "Check that every migration destination supports these required CPU features "
 "before moving the VM. Keep features the guest needs."
@@ -11931,7 +12032,7 @@ msgstr ""
 "erforderlichen CPU-Funktionen unterstützt. Behalten Sie Funktionen, die der "
 "Gast braucht."
 
-#: instances/tuning.py:50
+#: instances/tuning.py:52
 msgid ""
 "For migration between different processors, test a named CPU model supported "
 "by all hosts."
@@ -11939,7 +12040,7 @@ msgstr ""
 "Testen Sie für die Migration zwischen verschiedenen Prozessoren ein "
 "benanntes CPU-Modell, das alle Hosts unterstützen."
 
-#: instances/tuning.py:62
+#: instances/tuning.py:64
 msgid ""
 "This ID appears more than once in saved configurations. Verify the live "
 "ports and controller bindings before assigning a unique ID to each interface."
@@ -11948,7 +12049,7 @@ msgstr ""
 "aktiven Ports und Controller-Bindungen, bevor Sie jeder Schnittstelle eine "
 "eindeutige ID geben."
 
-#: instances/tuning.py:70
+#: instances/tuning.py:72
 msgid ""
 "This VM has no Hyper-V features configured. Windows can use them to read the "
 "clock with less CPU overhead. Before enabling them in the VM XML, check that "
@@ -11958,7 +12059,7 @@ msgstr ""
 "die Uhr mit weniger CPU-Aufwand lesen. Prüfen Sie vor dem Aktivieren im VM-"
 "XML, dass jeder Migrationshost dieselben Funktionen unterstützt."
 
-#: instances/tuning.py:72
+#: instances/tuning.py:74
 msgid ""
 "Cirrus can limit screen resolution. If the console is hard to use, install "
 "the guest driver for a newer display adapter before switching."
@@ -11967,7 +12068,7 @@ msgstr ""
 "bedienen ist, installieren Sie vor dem Wechsel den Gasttreiber für einen "
 "neueren Grafikadapter."
 
-#: instances/tuning.py:74
+#: instances/tuning.py:76
 msgid ""
 "Automatic restart can repeat a crash. Choose destroy to leave the VM off for "
 "investigation. Its disks are kept. Keep restart if automatic recovery is "
@@ -11978,11 +12079,11 @@ msgstr ""
 "Datenträger bleiben erhalten. Behalten Sie restart, wenn eine automatische "
 "Wiederherstellung nötig ist."
 
-#: instances/tuning.py:82
+#: instances/tuning.py:84
 msgid "External snapshots need this drive empty."
 msgstr "Für externe Snapshots muss dieses Laufwerk leer sein."
 
-#: instances/tuning.py:85
+#: instances/tuning.py:87
 msgid ""
 "External snapshots need a disk named by its file. This one names a volume of "
 "a storage pool: naming its file instead changes no data."
@@ -11991,13 +12092,13 @@ msgstr ""
 "angegeben ist. Dieser nennt ein Volumen eines Speicherpools: Stattdessen "
 "seine Datei anzugeben, ändert keine Daten."
 
-#: instances/tuning.py:87
+#: instances/tuning.py:89
 msgid "External snapshots need a disk that is a file. This one is not."
 msgstr ""
 "Externe Snapshots benötigen einen Datenträger, der eine Datei ist. Dieser "
 "ist keine."
 
-#: instances/tuning.py:92
+#: instances/tuning.py:94
 msgid ""
 "This disk uses an emulated controller. VirtIO can reduce CPU use during disk "
 "access. Install the VirtIO driver first or the VM may fail to boot."
@@ -12006,7 +12107,7 @@ msgstr ""
 "CPU-Last bei Datenträgerzugriffen senken. Installieren Sie zuerst den VirtIO-"
 "Treiber, sonst startet die VM möglicherweise nicht."
 
-#: instances/tuning.py:100
+#: instances/tuning.py:102
 msgid ""
 "VirtIO can reduce CPU use during network transfers. Install the driver first "
 "and verify the IP settings after switching adapters."
@@ -12015,7 +12116,7 @@ msgstr ""
 "zuerst den Treiber und prüfen Sie nach dem Wechsel des Adapters die IP-"
 "Einstellungen."
 
-#: instances/tuning.py:102
+#: instances/tuning.py:104
 msgid ""
 "The guest agent channel is missing. Enable it and run the QEMU guest agent "
 "inside the VM so the host can read guest IP addresses."
@@ -12023,7 +12124,7 @@ msgstr ""
 "Der Kanal des Gastagenten fehlt. Aktivieren Sie ihn und starten Sie den QEMU-"
 "Gastagenten in der VM, damit der Host die IP-Adressen des Gasts lesen kann."
 
-#: instances/tuning.py:135
+#: instances/tuning.py:137
 #, no-python-format
 msgid ""
 "The VM used at least 90% of its vCPU capacity for three intervals. Check "
@@ -12032,7 +12133,7 @@ msgstr ""
 "Die VM nutzte drei Intervalle lang mindestens 90 % ihrer vCPU-Kapazität. Vor "
 "weiteren vCPUs aktive Prozesse prüfen."
 
-#: instances/tuning.py:138
+#: instances/tuning.py:140
 #, no-python-format
 msgid ""
 "The guest reported less than 10% usable memory in four samples. Check for "
@@ -12041,72 +12142,72 @@ msgstr ""
 "Vier Messungen ergaben unter 10 % verfügbaren Gastspeicher. Vor mehr RAM die "
 "Swap-Nutzung prüfen."
 
-#: instances/tuning.py:189
+#: instances/tuning.py:191
 msgid "Disk named by a volume"
 msgstr "Datenträger über Volumenamen angegeben"
 
-#: instances/tuning.py:189
+#: instances/tuning.py:191
 msgid "Disk on a block device"
 msgstr "Datenträger auf einem Blockgerät"
 
-#: instances/tuning.py:190
+#: instances/tuning.py:192
 msgid "Disk on network storage"
 msgstr "Datenträger auf Netzwerkspeicher"
 
-#: instances/tuning.py:190
+#: instances/tuning.py:192
 msgid "Media in a drive"
 msgstr "Medium in einem Laufwerk"
 
-#: instances/tuning.py:191
+#: instances/tuning.py:193
 msgid "Disk on an emulated controller"
 msgstr "Datenträger an emuliertem Controller"
 
-#: instances/tuning.py:191
+#: instances/tuning.py:193
 msgid "Emulated network card"
 msgstr "Emulierte Netzwerkkarte"
 
-#: instances/tuning.py:192
+#: instances/tuning.py:194
 msgid "No guest agent channel"
 msgstr "Kein Kanal für den Gastagenten"
 
-#: instances/tuning.py:192
+#: instances/tuning.py:194
 msgid "Windows without Hyper-V features"
 msgstr "Windows ohne Hyper-V-Funktionen"
 
-#: instances/tuning.py:193
+#: instances/tuning.py:195
 msgid "Cirrus display"
 msgstr "Cirrus-Grafik"
 
-#: instances/tuning.py:193
+#: instances/tuning.py:195
 msgid "Automatic restart after a crash"
 msgstr "Automatischer Neustart nach einem Absturz"
 
-#: instances/tuning.py:194
+#: instances/tuning.py:196
 msgid "Short of CPU"
 msgstr "Zu wenig CPU-Leistung"
 
-#: instances/tuning.py:194
+#: instances/tuning.py:196
 msgid "Short of memory"
 msgstr "Zu wenig Arbeitsspeicher"
 
-#: instances/tuning.py:199
+#: instances/tuning.py:201
 msgid "Host-specific CPU"
 msgstr "Hostspezifische CPU"
 
-#: instances/tuning.py:200
+#: instances/tuning.py:202
 msgid "More vCPUs than it uses"
 msgstr "Mehr vCPUs, als sie nutzt"
 
-#: instances/tuning.py:200
+#: instances/tuning.py:202
 msgid "More memory than it uses"
 msgstr "Mehr Arbeitsspeicher, als sie nutzt"
 
-#: instances/tuning.py:237
+#: instances/tuning.py:239
 #, python-format
 msgid "Shared Open vSwitch interface ID %(id)s"
 msgstr "Gemeinsam genutzte Open-vSwitch-Schnittstellen-ID %(id)s"
 
-#: instances/tuning.py:269
+#: instances/tuning.py:271
 msgid "Acknowledged. It can be restored under Health, VM configuration."
 msgstr ""
 "Bestätigt. Unter Zustand, VM-Konfiguration lässt es sich wiederherstellen."
@@ -12212,41 +12313,41 @@ msgstr "Ungültige MAC-Adresse"
 msgid "More MAC addresses than networks"
 msgstr "Mehr MAC-Adressen als Netzwerke"
 
-#: instances/views/__init__.py:363
+#: instances/views/__init__.py:368
 #, python-format
 msgid "The host %(host)s of '%(name)s' cannot be reached: %(error)s"
 msgstr "Der Host %(host)s von '%(name)s' ist nicht erreichbar: %(error)s"
 
-#: instances/views/__init__.py:369
+#: instances/views/__init__.py:374
 #, python-format
 msgid "The host of '%(name)s' cannot be reached right now."
 msgstr "Der Host von '%(name)s' ist derzeit nicht erreichbar."
 
-#: instances/views/__init__.py:370
+#: instances/views/__init__.py:375
 msgid " Jobs on it can be followed under Jobs in the menu."
 msgstr " Aufträge darauf können im Menü unter „Aufträge“ verfolgt werden."
 
-#: instances/views/__init__.py:378
+#: instances/views/__init__.py:383
 #, python-format
 msgid "'%(name)s' is no longer on its host."
 msgstr "'%(name)s' befindet sich nicht mehr auf seinem Host."
 
-#: instances/views/__init__.py:825 instances/views/own_hardware.py:75
+#: instances/views/__init__.py:830 instances/views/own_hardware.py:75
 #, python-format
 msgid "Disk %(dev)s has changed since the page was loaded; reload the page"
 msgstr ""
 "Datenträger %(dev)s hat sich seit dem Laden der Seite geändert; laden Sie "
 "die Seite neu"
 
-#: instances/views/__init__.py:871 instances/views/bulk.py:116
+#: instances/views/__init__.py:876 instances/views/bulk.py:116
 msgid "a chosen VM"
 msgstr "eine gewählte VM"
 
-#: instances/views/__init__.py:891 instances/views/__init__.py:892
+#: instances/views/__init__.py:896 instances/views/__init__.py:897
 msgid "The VM was moved meanwhile; try again."
 msgstr "Die VM wurde inzwischen verschoben; versuchen Sie es erneut."
 
-#: instances/views/__init__.py:1008
+#: instances/views/__init__.py:1013
 msgid ""
 "The running VM has no free PCI slot for another disk on this bus: choose the "
 "scsi bus if the VM has a SCSI controller, or shut the VM down and start it "
@@ -12259,7 +12360,7 @@ msgstr ""
 "Dann hat sie freie. Ein neues Volumen bleibt in seinem Pool und kann als "
 "vorhandenes Volumen angehängt werden."
 
-#: instances/views/__init__.py:1012
+#: instances/views/__init__.py:1017
 msgid ""
 "The running VM has no free PCI slot for the SCSI controller the disk needs: "
 "shut the VM down and start it again: it then has free ones. A new volume "
@@ -12270,66 +12371,66 @@ msgstr ""
 "wieder: Dann hat sie freie. Ein neues Volumen bleibt in seinem Pool und kann "
 "als vorhandenes Volumen angehängt werden."
 
-#: instances/views/__init__.py:1029
+#: instances/views/__init__.py:1034
 #, python-format
 msgid "Invalid disk options: %(options)s"
 msgstr "Ungültige Datenträgeroptionen: %(options)s"
 
-#: instances/views/__init__.py:1039 instances/views/power.py:22
+#: instances/views/__init__.py:1044 instances/views/power.py:22
 #, python-format
 msgid "Invalid options: %(options)s"
 msgstr "Ungültige Optionen: %(options)s"
 
-#: instances/views/__init__.py:1072
+#: instances/views/__init__.py:1077
 msgid "Shut the VM down, or start its QEMU guest agent, and try again"
 msgstr ""
 "Fahren Sie die VM herunter, oder starten Sie ihren QEMU-Gastagenten, und "
 "versuchen Sie es erneut"
 
-#: instances/views/__init__.py:1080
+#: instances/views/__init__.py:1085
 msgid "The change may still be made when the agent answers again."
 msgstr "Die Änderung kann noch erfolgen, wenn der Agent wieder antwortet."
 
-#: instances/views/__init__.py:1095
+#: instances/views/__init__.py:1100
 msgid "Enter a password"
 msgstr "Geben Sie ein Passwort ein"
 
-#: instances/views/__init__.py:1100
+#: instances/views/__init__.py:1105
 msgid "Enter a password of at most 4096 characters, without NUL characters"
 msgstr "Geben Sie ein Passwort mit höchstens 4096 Zeichen ohne NUL-Zeichen ein"
 
-#: instances/views/__init__.py:1116
+#: instances/views/__init__.py:1121
 msgid "Reset root password"
 msgstr "Root-Passwort zurückgesetzt"
 
-#: instances/views/__init__.py:1132
+#: instances/views/__init__.py:1137
 msgid "Select an SSH public key"
 msgstr "Wählen Sie einen öffentlichen SSH-Schlüssel"
 
-#: instances/views/__init__.py:1154
+#: instances/views/__init__.py:1159
 #, python-format
 msgid "Installed new SSH public key %(keyname)s"
 msgstr "Neuer öffentlicher SSH-Schlüssel %(keyname)s installiert"
 
-#: instances/views/__init__.py:1185
+#: instances/views/__init__.py:1190
 #, python-format
 msgid "%(user)s is already an owner"
 msgstr "%(user)s ist bereits Eigentümer"
 
-#: instances/views/__init__.py:1223
+#: instances/views/__init__.py:1228
 msgid "Title and description saved"
 msgstr "Titel und Beschreibung gespeichert"
 
-#: instances/views/__init__.py:1241
+#: instances/views/__init__.py:1246
 msgid "Shut the VM down to change whether it is a template."
 msgstr "Fahren Sie die VM herunter, um zu ändern, ob sie eine Vorlage ist."
 
-#: instances/views/__init__.py:1247
+#: instances/views/__init__.py:1252
 #, python-format
 msgid "%(quota)s: '%(instance_name)s' stays a template."
 msgstr "%(quota)s: '%(instance_name)s' bleibt eine Vorlage."
 
-#: instances/views/__init__.py:1269
+#: instances/views/__init__.py:1274
 msgid "An I/O limit is whole numbers of IOPS and MiB/s, 0 for none"
 msgstr ""
 "Eine E/A-Begrenzung besteht aus ganzen Zahlen für IOPS und MiB/s, 0 für keine"
@@ -14038,6 +14139,14 @@ msgstr "Linux wendet eine Spitze nur auf eingehenden Verkehr an."
 msgid "This host has no networks."
 msgstr "Dieser Host hat keine Netzwerke."
 
+#: networks/templates/networks.html:14
+msgid ""
+"A network connects the host's VMs with each other, and through the host with "
+"the outside."
+msgstr ""
+"Ein Netzwerk verbindet die VMs des Hosts miteinander und über den Host mit "
+"der Außenwelt."
+
 #: networks/templates/networks.html:42
 msgid "from the outside network"
 msgstr "aus dem externen Netzwerk"
@@ -14405,6 +14514,16 @@ msgstr "Netzwerkfilter"
 msgid "This host has no network filters."
 msgstr "Dieser Host hat keine Netzwerkfilter."
 
+#: nwfilters/templates/nwfilters.html:15
+msgid "A filter decides which traffic a VM's network card lets through."
+msgstr ""
+"Ein Filter entscheidet, welchen Datenverkehr die Netzwerkkarte einer VM "
+"durchlässt."
+
+#: nwfilters/templates/nwfilters.html:15
+msgid "Add filter"
+msgstr "Filter hinzufügen"
+
 #: nwfilters/templates/nwfilters.html:20
 msgid "Search filters"
 msgstr "Filter suchen"
@@ -14621,7 +14740,7 @@ msgid "Cancel the job"
 msgstr "Auftrag abbrechen"
 
 #: operations/templates/operations/job.html:58
-#: operations/templates/operations/jobs.html:91
+#: operations/templates/operations/jobs.html:89
 #: vmbackups/templates/vmbackups/state.html:1
 msgid "Progress"
 msgstr "Fortschritt"
@@ -14748,7 +14867,7 @@ msgid "Failed jobs are then no longer counted in red, for any user"
 msgstr ""
 "Fehlgeschlagene Aufträge werden dann für keinen Benutzer mehr rot gezählt"
 
-#: operations/templates/operations/jobs.html:39 templates/attention.html:12
+#: operations/templates/operations/jobs.html:39
 msgid "Acknowledge all"
 msgstr "Alle bestätigen"
 
@@ -14760,15 +14879,19 @@ msgstr "Alle Auftragsspalten durchsuchen"
 msgid "Clear"
 msgstr "Zurücksetzen"
 
-#: operations/templates/operations/jobs.html:57
+#: operations/templates/operations/jobs.html:56
 msgid "No jobs"
 msgstr "Keine Aufträge"
 
-#: operations/templates/operations/jobs.html:59
+#: operations/templates/operations/jobs.html:57
+msgid "No job matches the filters."
+msgstr "Kein Auftrag entspricht den Filtern."
+
+#: operations/templates/operations/jobs.html:58
 msgid "VM operations and backup progress will appear here."
 msgstr "VM-Vorgänge und der Fortschritt von Sicherungen erscheinen hier."
 
-#: operations/templates/operations/jobs.html:60
+#: operations/templates/operations/jobs.html:58
 msgid "View virtual machines"
 msgstr "Virtuelle Maschinen ansehen"
 
@@ -15975,6 +16098,14 @@ msgstr "Neuer Pool"
 msgid "This host has no storage pools."
 msgstr "Dieser Host hat keine Speicherpools."
 
+#: storages/templates/storages.html:14
+msgid "A pool holds the disks and installation images of the VMs."
+msgstr "Ein Pool enthält die Datenträger und Installationsabbilder der VMs."
+
+#: storages/templates/storages.html:14
+msgid "Add storage pool"
+msgstr "Speicherpool hinzufügen"
+
 #: storages/templates/storages.html:50
 msgid "No size"
 msgstr "Keine Größe"
@@ -16273,115 +16404,90 @@ msgstr "API"
 msgid "Nothing needs attention."
 msgstr "Nichts erfordert Aufmerksamkeit."
 
-#: templates/attention.html:8
+#: templates/attention.html:7
 msgid ""
-"What the panel found, and what to do about it. VMs are read every five "
-"minutes."
+"VMs, hosts, storage, backups and jobs are watched. What the panel finds is "
+"listed here."
 msgstr ""
-"Was das Panel gefunden hat und was Sie tun können. VMs werden alle fünf "
-"Minuten gelesen."
+"VMs, Hosts, Speicher, Sicherungen und Aufträge werden überwacht. Was das "
+"Panel findet, wird hier aufgeführt."
 
-#: templates/attention.html:17
-#, python-format
-msgid "The newest %(shown)s of %(total)s."
-msgstr "Die neuesten %(shown)s von %(total)s."
-
-#: templates/attention.html:17
-msgid "All failed jobs"
-msgstr "Alle fehlgeschlagenen Aufträge"
-
-#: templates/attention.html:20
-msgid "Host alarms"
-msgstr "Hostalarme"
-
-#: templates/attention.html:28
-msgid "Storage pools soon full"
-msgstr "Bald volle Speicherpools"
-
-#: templates/attention.html:31
+#: templates/attention.html:24
 #, python-format
 msgid "%(percent)s%% used, full in %(counter)s day at this pace"
 msgid_plural "%(percent)s%% used, full in %(counter)s days at this pace"
 msgstr[0] "%(percent)s%% belegt, bei diesem Tempo in %(counter)s Tag voll"
 msgstr[1] "%(percent)s%% belegt, bei diesem Tempo in %(counter)s Tagen voll"
 
-#: templates/attention.html:32 templates/storage_forecast.html:3
-#: templates/tuning_tabs.html:7
-msgid "Storage forecast"
-msgstr "Speicherprognose"
-
-#: templates/attention.html:35
-msgid "To be kept on different hosts"
-msgstr "Auf verschiedenen Hosts zu halten"
-
-#: templates/attention.html:38
+#: templates/attention.html:27
 #, python-format
 msgid "Together on %(host)s:"
 msgstr "Zusammen auf %(host)s:"
 
-#: templates/attention.html:42
-msgid "Old snapshots"
-msgstr "Alte Snapshots"
+#: templates/attention.html:30
+msgid "Backup overdue"
+msgstr "Sicherung überfällig"
 
-#: templates/attention.html:45
-msgid "Oldest snapshot"
-msgstr "Ältester Snapshot"
-
-#: templates/attention.html:45
-msgid "A snapshot grows with every write and slows the disk."
-msgstr ""
-"Ein Snapshot wächst mit jedem Schreibvorgang und bremst den Datenträger."
-
-#: templates/attention.html:50
-msgid "Disks to fix"
-msgstr "Zu korrigierende Datenträger"
-
-#: templates/attention.html:51
-msgid "Review disk fixes in VM configuration"
-msgstr "Datenträgerkorrekturen in der VM-Konfiguration prüfen"
-
-#: templates/attention.html:59
-msgid "Guest agents"
-msgstr "Gast-Agents"
-
-#: templates/attention.html:68
-msgid "Missing or overdue backups"
-msgstr "Fehlende oder überfällige Sicherungen"
-
-#: templates/attention.html:71 vmbackups/templates/vmbackups/index.html:32
-#: vmbackups/templates/vmbackups/index.html:39
-#: vmbackups/templates/vmbackups/index.html:58
-msgid "Overdue"
-msgstr "Überfällig"
-
-#: templates/attention.html:71 vmbackups/templates/vmbackups/index.html:51
+#: templates/attention.html:30 vmbackups/templates/vmbackups/index.html:51
 msgid "Latest usable backup"
 msgstr "Letzte verwendbare Sicherung"
 
-#: templates/attention.html:72
+#: templates/attention.html:30
 msgid "No usable backup"
 msgstr "Keine verwendbare Sicherung"
 
-#: templates/attention.html:72 vmbackups/templates/vmbackups/index.html:40
+#: templates/attention.html:30 vmbackups/templates/vmbackups/index.html:40
 #: vmbackups/templates/vmbackups/index.html:59
 msgid "No schedule"
 msgstr "Kein Zeitplan"
 
-#: templates/attention.html:73
+#: templates/attention.html:35
+msgid "Oldest snapshot"
+msgstr "Ältester Snapshot"
+
+#: templates/attention.html:35
+msgid "A snapshot grows with every write and slows the disk."
+msgstr ""
+"Ein Snapshot wächst mit jedem Schreibvorgang und bremst den Datenträger."
+
+#: templates/attention.html:48 templates/storage_forecast.html:3
+#: templates/tuning_tabs.html:7
+msgid "Storage forecast"
+msgstr "Speicherprognose"
+
+#: templates/attention.html:52
 msgid "Back up"
 msgstr "Sichern"
 
-#: templates/attention.html:74
-msgid "Back them up by a schedule"
-msgstr "Nach einem Zeitplan sichern"
-
-#: templates/attention.html:77
-msgid "Running with other settings than saved"
-msgstr "Läuft mit anderen Einstellungen als gespeichert"
-
-#: templates/attention.html:83
+#: templates/attention.html:63
 msgid "See the differences"
 msgstr "Unterschiede ansehen"
+
+#: templates/attention.html:68
+#, python-format
+msgid "Show all %%(count)s"
+msgstr "Alle %%(count)s anzeigen"
+
+#: templates/attention.html:70
+msgid "Acknowledge all failed jobs"
+msgstr "Alle fehlgeschlagenen Aufträge bestätigen"
+
+#: templates/attention.html:71
+#, python-format
+msgid "The newest %(shown)s of %(total)s."
+msgstr "Die neuesten %(shown)s von %(total)s."
+
+#: templates/attention.html:71
+msgid "All failed jobs"
+msgstr "Alle fehlgeschlagenen Aufträge"
+
+#: templates/attention.html:72
+msgid "Back up VMs by a schedule"
+msgstr "VMs nach Zeitplan sichern"
+
+#: templates/attention.html:73
+msgid "VMs are read every five minutes."
+msgstr "VMs werden alle fünf Minuten gelesen."
 
 #: templates/base.html:37
 msgid "Skip to content"
@@ -16456,9 +16562,19 @@ msgstr "Kein Tag"
 msgid "More tags"
 msgstr "Weitere Tags"
 
+#: templates/dock.html:11
+msgid "Search, or do: restart web-03, open console"
+msgstr "Suchen oder ausführen: restart web-03, open console"
+
 #: templates/dock.html:15
 msgid "No results"
 msgstr "Keine Ergebnisse"
+
+#: templates/dock.html:18
+#, python-format
+msgid "The guest of %%(name)s is asked to shut down. Nothing is forced."
+msgstr ""
+"Der Gast von %%(name)s wird gebeten herunterzufahren. Nichts wird erzwungen."
 
 #: templates/error.html:14
 msgid "HTTP status"
@@ -16681,19 +16797,27 @@ msgstr "Hinweis"
 msgid "Information"
 msgstr "Information"
 
-#: templates/health_filters.html:16 vmbackups/templates/vmbackups/index.html:17
+#: templates/health_filters.html:16
+msgid "Kind"
+msgstr "Art"
+
+#: templates/health_filters.html:16
+msgid "All kinds"
+msgstr "Alle Arten"
+
+#: templates/health_filters.html:17 vmbackups/templates/vmbackups/index.html:17
 msgid "All organizations"
 msgstr "Alle Organisationen"
 
-#: templates/health_filters.html:17
+#: templates/health_filters.html:18
 msgid "All clusters"
 msgstr "Alle Cluster"
 
-#: templates/health_filters.html:19
+#: templates/health_filters.html:20
 msgid "Group by"
 msgstr "Gruppieren nach"
 
-#: templates/health_filters.html:20 vmbackups/templates/vmbackups/index.html:46
+#: templates/health_filters.html:21 vmbackups/templates/vmbackups/index.html:46
 msgid "Clear filters"
 msgstr "Filter löschen"
 
@@ -17114,6 +17238,17 @@ msgstr "Geheimnis erstellen"
 #: virtsecrets/templates/secrets.html:15
 msgid "This host has no secrets."
 msgstr "Dieser Host hat keine Geheimnisse."
+
+#: virtsecrets/templates/secrets.html:15
+msgid ""
+"A secret holds a password that a storage pool or an encrypted disk needs."
+msgstr ""
+"Ein Geheimnis enthält ein Passwort, das ein Speicherpool oder ein "
+"verschlüsselter Datenträger benötigt."
+
+#: virtsecrets/templates/secrets.html:15
+msgid "Add secret"
+msgstr "Geheimnis hinzufügen"
 
 #: virtsecrets/templates/secrets.html:20
 msgid "Search secrets"
@@ -17944,6 +18079,12 @@ msgstr "Überprüft"
 msgid "Unprotected"
 msgstr "Ungeschützt"
 
+#: vmbackups/templates/vmbackups/index.html:32
+#: vmbackups/templates/vmbackups/index.html:39
+#: vmbackups/templates/vmbackups/index.html:58
+msgid "Overdue"
+msgstr "Überfällig"
+
 #: vmbackups/templates/vmbackups/index.html:35
 msgid "Protection"
 msgstr "Schutz"
@@ -18069,9 +18210,16 @@ msgid "No backup matches the filter."
 msgstr "Keine Sicherung entspricht dem Filter."
 
 #: vmbackups/templates/vmbackups/index.html:151
-msgid "No backup yet. Back a VM up from its Backups tab."
+msgid "No backup yet"
+msgstr "Noch keine Sicherung"
+
+#: vmbackups/templates/vmbackups/index.html:151
+msgid ""
+"A schedule backs your VMs up every day. A single VM is backed up from its "
+"Backups tab."
 msgstr ""
-"Noch keine Sicherung. Sichern Sie eine VM über ihren Tab „Sicherungen“."
+"Ein Zeitplan sichert Ihre VMs jeden Tag. Eine einzelne VM wird auf ihrem "
+"Reiter „Sicherungen“ gesichert."
 
 #: vmbackups/templates/vmbackups/policies.html:6
 #: vmbackups/templates/vmbackups/policy.html:8
@@ -18129,8 +18277,8 @@ msgid "Every %(n)s backups"
 msgstr "Alle %(n)s Sicherungen"
 
 #: vmbackups/templates/vmbackups/policies.html:37
-msgid "No backup schedule yet."
-msgstr "Noch kein Sicherungszeitplan."
+msgid "No backup schedule yet"
+msgstr "Noch kein Sicherungszeitplan"
 
 #: vmbackups/templates/vmbackups/policies.html:37
 msgid ""
@@ -18401,6 +18549,7 @@ msgstr "Ziel löschen"
 #: vmbackups/templates/vmbackups/target_new.html:7
 #: vmbackups/templates/vmbackups/target_new.html:9
 #: vmbackups/templates/vmbackups/targets.html:9
+#: vmbackups/templates/vmbackups/targets.html:32
 msgid "New target"
 msgstr "Neues Ziel"
 
@@ -18416,8 +18565,16 @@ msgstr ""
 "demselben Speicher geht mit ihm verloren."
 
 #: vmbackups/templates/vmbackups/targets.html:32
-msgid "No backup target yet."
-msgstr "Noch kein Sicherungsziel."
+msgid "No backup target yet"
+msgstr "Noch kein Sicherungsziel"
+
+#: vmbackups/templates/vmbackups/targets.html:32
+msgid ""
+"Backups need a place to go: a directory or NFS storage pool apart from the "
+"VMs' disks."
+msgstr ""
+"Sicherungen brauchen einen Ort: ein Verzeichnis oder einen NFS-Speicherpool, "
+"getrennt von den Datenträgern der VMs."
 
 #: vmbackups/templates/vmbackups/vm_tab.html:18
 msgid "Requesting backup… You can keep using this page."

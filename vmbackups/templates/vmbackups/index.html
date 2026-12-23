@@ -148,7 +148,7 @@
     {% elif vm or target or state %}
         <p class="text-center text-body-secondary py-4">{% trans "No backup matches the filter." %}</p>
     {% else %}
-        <p class="text-center text-body-secondary py-4">{% trans "No backup yet. Back a VM up from its Backups tab." %}</p>
+        {% trans "No backup yet" as title %}{% trans "A schedule backs your VMs up every day. A single VM is backed up from its Backups tab." as text %}{% url 'vmbackups:policy_new' as url %}{% trans "New schedule" as label %}{% include "common/empty.html" with icon="archive" %}
     {% endif %}
 {% endblock %}
 

@@ -5,6 +5,7 @@ from datetime import timedelta
 from unittest.mock import PropertyMock, patch
 
 import libvirt
+from lxml import html
 from django.contrib.auth import get_user_model
 from django.template import Context, Template
 from django.test import SimpleTestCase, TestCase
@@ -278,10 +279,13 @@ class AttentionTests(TestCase):
         Operation.objects.create(kind="instance.start", username="x", submission_key="f1", state=Operation.FAILED, finished_at=timezone.now())
         response = self.client.get(page)
         self.assertEqual((response.context["total"], attention.count()), (4, 4))
-        for text in ("amber", "blocky", "Restart to use saved settings", "CPU at 99%", "Acknowledge all"):
+        for text in ("amber", "blocky", "Restart to use saved settings", "CPU at 99%", "Acknowledge all failed jobs"):
             self.assertContains(response, text)
         self.assertContains(response, reverse("tuning"))
-        self.assertContains(response, 'id="disks"><summary')
+        # one list, the gravest first
+        rows = html.fromstring(response.content).xpath("//ul[@id='health-list']/li")
+        self.assertEqual([(row.get("data-item"), row.xpath(".//@data-level")[0]) for row in rows],
+                         [("alarms", "warning"), ("jobs", "warning"), ("disks", "warning"), ("differs", "information")])
         self.assertContains(response, 'class="nav-label">Health</span>')
         self.assertNotContains(response, "tmpl")
         self.assertContains(self.client.get(reverse("index")), page)
@@ -295,7 +299,9 @@ class AttentionTests(TestCase):
         Operation.objects.create(kind="backup.create", username="x", submission_key="backup", state=Operation.FAILED,
                                  resource="instance:u0", finished_at=timezone.now())
         response = self.client.get(reverse("attention"))
-        self.assertContains(response, "Repeated disk issue", count=1)
+        self.assertContains(response, "Repeated disk issue", count=101)
+        rows = html.fromstring(response.content).xpath("//ul[@id='health-list']/li")
+        self.assertEqual([row.get("data-item") for row in rows[:3]], ["alarms", "jobs", "disks"])
         self.assertContains(response, 'data-level="critical"', count=2)
         self.assertContains(response, 'data-level="warning"', count=101)
         self.assertContains(response, f'data-host="{self.host.name}"', count=103)

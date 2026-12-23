@@ -9,7 +9,7 @@
             {% if backups.problem %}
                 <div class="alert alert-warning" role="status">{% bs_icon 'exclamation-triangle' %} {{ backups.problem }}</div>
             {% else %}
-            <div id="backup-spinner" class="spinner-border spinner-border-sm" role="status" hidden></div>
+            <div id="backup-spinner" role="status" hidden><div class="skeleton" aria-hidden="true"></div><span class="visually-hidden">{% trans "Loading…" %}</span></div>
             <div class="alert alert-warning" id="backup-check" role="status" hidden
                  data-error="{% trans 'Could not load data from the host' %}">
                 <span></span> <button type="button" class="btn btn-sm btn-outline-secondary">{% trans "Try again" %}</button>

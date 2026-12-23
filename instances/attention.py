@@ -3,8 +3,8 @@ from datetime import timedelta
 
 from django.db.models import F, Q
 from django.shortcuts import get_object_or_404, redirect, render
-from django.urls import reverse
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST
 
@@ -22,6 +22,44 @@ from .models import HostAlarm, Instance, PowerSchedule
 
 SNAPSHOT_OLD = timedelta(days=30)
 JOBS = 100  # the newest failed ones the page lists
+LEVELS = ("emergency", "critical", "warning", "notice", "information")  # the list's order
+# the kinds of finding, in the order of the list within a level: its name, and its level where that is the same for all
+KINDS = {
+    "alarms": (_("Host alarm"), None),
+    "jobs": (_("Failed job"), None),
+    "filling": (_("Storage pool soon full"), None),
+    "together": (_("To be kept on different hosts"), "warning"),
+    "unprotected": (_("Missing or overdue backup"), None),
+    "agents": (_("Guest agent"), "warning"),
+    "disks": (_("Disk to fix"), "warning"),
+    "snapshots": (_("Old snapshots"), "notice"),
+    "differs": (_("Running with other settings than saved"), "information"),
+}
+
+
+def _level(kind, row, outage):
+    if kind == "alarms":
+        return ("emergency" if outage else "critical") if row.category == "offline" else "warning"
+    if kind == "jobs":
+        return "critical" if row.critical else "warning"
+    if kind == "filling":
+        return "critical" if row["left"] <= 7 else "warning"
+    return "warning" if row.overdue else "notice"  # unprotected
+
+
+def _host(kind, row):
+    if kind == "jobs":
+        return row.host
+    if kind in ("filling", "together"):
+        return row["host"]
+    return row.vm.compute if kind == "unprotected" else row.compute
+
+
+def listed(rows, outage):
+    """Every finding as an item of one list, the gravest first."""
+    items = [{"kind": kind, "name": name, "row": row, "host": _host(kind, row), "level": level or _level(kind, row, outage)}
+             for kind, (name, level) in KINDS.items() for row in rows[kind]]
+    return sorted(items, key=lambda item: LEVELS.index(item["level"]))
 
 
 def _vms(**found):
@@ -90,7 +128,8 @@ def attention(request):
                 op.host = next((h for h in hosts.values() if str(h.pk) == key), None)
         op.critical = op.state == Operation.UNCERTAIN or op.kind == "backup.create"
         op.action, op.display = action_of(op), shown_label(op, request.user)
-    return render(request, "attention.html", {**rows, "outage": outage, "totals": totals, "total": sum(totals.values())})
+    return render(request, "attention.html", {
+        "items": listed(rows, outage), "totals": totals, "total": sum(totals.values()), "jobs": len(rows["jobs"])})
 
 
 @superuser_only
@@ -100,4 +139,4 @@ def acknowledge_snapshots(request, pk):
     vm = get_object_or_404(Instance, pk=pk, is_template=False)
     with audit_vm(request, vm, "acknowledge old snapshots"):
         Instance.objects.filter(pk=pk).update(snapshots_acknowledged=vm.oldest_snapshot)
-    return redirect(reverse("attention") + "#snapshots")
+    return redirect("attention")

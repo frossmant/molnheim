@@ -1,4 +1,4 @@
-{% load i18n %}
+{% load i18n vm_states %}
 <div data-commands="{{ user.pk }}">
 {% if user.is_superuser %}
 <a href="{% url 'instances:index' %}?new=1"><i class="bi bi-plus-lg"></i> {% trans "New VM" %}</a>
@@ -13,7 +13,7 @@
 <a href="{% url 'overview' host.pk %}" data-keywords="{% for tag in host.tags.all %}{{ tag.name }} {% endfor %}{{ host.placement }}"><i class="bi bi-hdd-rack"></i> {{ host.name }} <small>{{ host.hostname }}</small></a>
 {% endfor %}
 {% endif %}
-{% for vm in vms %}
-<a href="{% url 'instances:instance' vm.pk %}" data-keywords="{{ vm.uuid }}{% if user.is_superuser %} {{ vm.vm_group }} {{ vm.compute.placement }} {% for tag in vm.tags.all %}{{ tag.name }} {% endfor %}{% endif %}"><i class="bi bi-display"></i> {{ vm.name }} <small>{% if vm.is_template %}{% trans "Template" %}{% else %}VM{% endif %}{% if user.is_superuser %} · {{ vm.compute.name }}{% endif %}</small></a>
+{% for vm in vms %}{% vm_may vm as may %}
+<a href="{% url 'instances:instance' vm.pk %}" data-vm="{{ vm.pk|stringformat:'d' }}" data-host="{{ vm.compute_id|stringformat:'d' }}" data-uuid="{{ vm.uuid }}" data-name="{{ vm.name }}" data-may="{% if vm.is_template %}template {% if 'clone' in may %}clone{% endif %}{% else %}{{ may|join:' ' }}{% if user.is_superuser %} admin{% endif %}{% endif %}" data-keywords="{{ vm.uuid }}{% if user.is_superuser %} {{ vm.vm_group }} {{ vm.compute.placement }} {% for tag in vm.tags.all %}{{ tag.name }} {% endfor %}{% endif %}"><i class="bi bi-display"></i> {{ vm.name }} <small>{% if vm.is_template %}{% trans "Template" %}{% else %}VM{% endif %}{% if user.is_superuser %} · {{ vm.compute.name }}{% endif %}</small></a>
 {% endfor %}
 </div>

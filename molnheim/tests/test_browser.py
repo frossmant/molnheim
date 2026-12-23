@@ -11,6 +11,7 @@ from django.contrib.staticfiles.testing import StaticLiveServerTestCase
 from django.test import Client, override_settings, tag
 from django.urls import reverse
 from django.utils import timezone
+from django_otp.plugins.otp_totp.models import TOTPDevice
 
 from accounts.models import UserAttributes
 from computes.models import Cluster, Compute
@@ -231,3 +232,39 @@ class BrowserTests(StaticLiveServerTestCase):
         page.locator(".host-card strong").first.click()
         page.wait_for_selector(".host-charts", state="detached")
         self.assertEqual(page.problems, [])
+
+    def test_the_search_does_things(self):
+        page = self.open("light")
+        page.goto(self.live_server_url + reverse("instances:index"))
+        page.keyboard.press("Control+k")
+        page.wait_for_selector("#command-results a:has-text('app01')")
+        page.fill("#command-palette input", "migrate app01")
+        self.assertIn("app01", page.inner_text("#command-results a[aria-selected=true]"))
+        page.fill("#command-palette input", "restart app01")
+        page.keyboard.press("Enter")
+        page.wait_for_selector("#confirm-dialog.show")
+        self.assertIn("app01", page.inner_text("#confirm-dialog"))
+        page.click("#confirm-dialog .btn-close")
+        page.keyboard.press("Control+k")
+        page.wait_for_selector("#command-results a:has-text('app01')")
+        page.fill("#command-palette input", "settings app01")
+        page.keyboard.press("Enter")
+        page.wait_for_selector("#settings-dialog.show")
+        self.assertEqual(page.problems, [])
+
+    @override_settings(OTP_ENABLED=True)
+    def test_the_code_is_asked_for_after_the_password(self):
+        user = User.objects.create_user("coded", password="pw-correct-horse")
+        TOTPDevice.objects.create(user=user, confirmed=True)
+        for look in ("light", "phone"):
+            page = self.open(look, signed_in=False)
+            page.goto(self.live_server_url + reverse("accounts:login"))
+            page.fill("#id_username", "coded")
+            page.fill("#id_password", "pw-correct-horse")
+            page.click("#btn-signin")
+            page.wait_for_selector("#id_otp_token")
+            self.assertEqual({key: value for key, value in page.evaluate(CHECK).items() if value}, {})
+            page.fill("#id_otp_token", "000000")
+            page.click("#btn-signin")
+            page.wait_for_selector("#code-error")
+            self.assertEqual(page.problems, [])

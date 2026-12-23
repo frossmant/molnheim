@@ -10,7 +10,7 @@
 {% block content %}
 <p class="text-body-secondary">{% trans "The tags of VMs and hosts. A tag is made when it is first given, on a VM's Options tab or a host's form." %}</p>
 {% if not tags %}
-    <p class="text-center text-body-secondary py-4">{% trans "No tags yet" %}</p>
+    {% trans "No tags yet" as title %}{% trans "Give a VM its first tag in its settings, or choose several in the list and tag them at once." as text %}{% url 'instances:index' as url %}{% trans "Virtual machines" as label %}{% include "common/empty.html" with icon="tag" %}
 {% else %}
     <div class="card mb-3">
         <div class="card-header d-flex flex-wrap align-items-center gap-2">

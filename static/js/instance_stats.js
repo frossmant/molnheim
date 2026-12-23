@@ -103,6 +103,8 @@
             tbody.empty().append($("<tr>").append($("<td colspan='4' class='text-body-secondary'>").text(text)));
         }
         note(table.dataset.loading);
+        // grey lines in the rows' place
+        tbody.find("td").empty().attr({role: "status", "aria-label": table.dataset.loading}).append($("<div>").addClass("skeleton"));
         $.getJSON(table.dataset.url, function (data) {
             if (!data.length) {
                 note(table.dataset.empty);

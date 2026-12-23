@@ -9,6 +9,9 @@ const healthFilters = (() => {
     const report = (visible, total) => {
         bar.querySelector('output').textContent = visible + ' / ' + total;
     };
+    let whole = false;
+    const rest = document.getElementById('health-rest');
+    if (rest) rest.onclick = () => { whole = true; update(); };
     function update() {
         for (const [index, select] of location.entries()) {
             const previous = select.value;
@@ -25,17 +28,15 @@ const healthFilters = (() => {
         const rows = document.querySelectorAll('.attention-row');
         if (rows.length) {
             for (const row of rows) row.hidden = !matches(row) || !accepts(row);
-            for (const section of document.querySelectorAll('[data-health-section]')) {
-                const count = section.querySelectorAll('.attention-row:not([hidden])').length;
-                section.hidden = !count;
-                const total = section.querySelector('[data-total]');
-                // the page may list only the newest of a section: its own total stands until a filter is on
-                total.dataset.all ??= total.textContent;
-                total.textContent = selects.some(s => s.value) ? count : total.dataset.all;
-            }
+            const found = [...rows].filter(row => !row.hidden);
+            // a long list shows its first, the gravest, until asked for the rest
+            const first = whole ? Infinity : Number(document.getElementById('health-list').dataset.first);
+            for (const row of found.slice(first)) row.hidden = true;
+            rest.hidden = found.length <= first;
+            rest.textContent = rest.dataset.text.replace('%(count)s', found.length);
             const global = document.querySelector('[data-global]');
             if (global) global.hidden = selects.some(s => s.value);
-            report([...rows].filter(row => !row.hidden).length, rows.length);
+            report(found.length, rows.length);
         } else {
             for (const row of document.querySelectorAll('tr[data-scope]')) row.hidden = !matches(row);
             for (const heading of document.querySelectorAll('tbody:has([data-scope]) .table-active')) {

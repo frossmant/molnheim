@@ -26,6 +26,19 @@ function showUsage(usage) {
     });
 }
 
+// a VM's job under its name (instance_name_cell.html): what it does, and how far it is
+function showWorking(working) {
+    document.querySelectorAll("[data-working]").forEach(function (line) {
+        const job = working[line.dataset.working];
+        line.hidden = !job;
+        if (!job) return;
+        const known = Number.isFinite(job.percent);
+        line.firstElementChild.textContent = job.label + (known ? " · " + job.percent + "%" : "");
+        if (known) line.lastElementChild.value = job.percent;
+        else line.lastElementChild.removeAttribute("value");
+    });
+}
+
 function followVmStates(url, rendered, summary, settings = {}) {
     const interval = (Number(settings.state) || 5) * 1000;
     const fleetInterval = (Number(settings.fleet) || 30) * 1000;
@@ -40,6 +53,9 @@ function followVmStates(url, rendered, summary, settings = {}) {
         if (data.usage) {
             nextFleet = Date.now() + fleetInterval;
             showUsage(data.usage);
+            showWorking(data.working || {});
+            // a job's line moves on sooner
+            if (Object.keys(data.working || {}).length) nextFleet = Date.now() + Math.min(10000, fleetInterval);
         }
         if (summary && data.fleet) {
             if (!summary.contains(document.activeElement)) {

@@ -129,7 +129,7 @@
             reading = true;
             var frame = new Image();
             frame.alt = shown.alt;
-            frame.onload = function () { shown.replaceWith(frame); shown = frame; screen.hidden = false; reading = false; };
+            frame.onload = function () { shown.replaceWith(frame); shown = frame; screen.hidden = false; screen.classList.remove("vm-screen-waiting"); reading = false; };
             frame.onerror = function () { screen.hidden = true; reading = false; };
             frame.src = screen.dataset.screenUrl + "?t=" + Date.now();
         };

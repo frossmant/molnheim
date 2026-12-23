@@ -49,6 +49,21 @@ class WorkspaceTests(TestCase):
             self.assertContains(private, "Migration in progress")
             self.assertNotContains(private, str(job.pk))
 
+            job.phase = "Private progress"
+            job.save(update_fields=["phase"])
+            poll = {"fragment": "job-status"}
+            fragment = self.client.get(url, poll)
+            self.assertNotContains(fragment, "Private progress")
+            self.assertNotContains(fragment, str(job.pk))
+            viewer.userinstance_set.all().delete()
+            self.assertEqual(self.client.get(url, poll).status_code, 404)
+            self.client.force_login(self.user)
+            job.phase = "<b>Copying</b>"
+            job.save(update_fields=["phase"])
+            fragment = self.client.get(url, poll)
+            self.assertContains(fragment, "&lt;b&gt;Copying&lt;/b&gt;")
+            self.assertNotContains(fragment, "<b>Copying</b>")
+
     def test_backup_navigation(self):
         from operations import claims
         from operations.models import Claim, Operation
@@ -777,11 +792,31 @@ class WorkspaceTests(TestCase):
         self.client.post(url, {"personal_language": ""})
         self.assertContains(self.client.get(url), 'lang="sv" data-panel-theme')
 
+    @patch.object(Instance, "inst_xml", new_callable=PropertyMock)
+    def test_machine_cpu_and_shared_port_are_advice_only(self, xml):
+        from instances.models import SavedConfig
+
+        xml.return_value = """<domain><os><type machine="pc-i440fx-10.0"/></os>
+        <cpu mode="host-model"><feature name="avx" policy="require"/></cpu>
+        <on_crash>destroy</on_crash><devices>
+        <interface><virtualport type="openvswitch"><parameters interfaceid="shared-id"/></virtualport></interface>
+        <channel><target name="org.qemu.guest_agent.0"/></channel></devices></domain>"""
+        peer = Instance.objects.create(compute=self.host, name="peer", uuid="00000000-0000-4000-8000-000000000002")
+        SavedConfig.note(peer, xml.return_value)
+        url = reverse("tuning_review", args=[self.vm.pk])
+        response = self.client.get(url)
+        self.assertContains(response, "shared-id")
+        self.assertContains(response, "avx")
+        self.assertContains(response, "pc-i440fx-10.0")
+        self.assertNotContains(response, "data-remediate")
+        SavedConfig.note(peer, xml.return_value.replace("shared-id", "unique-id"))
+        self.assertNotContains(self.client.get(url), "shared-id")
+
     def test_windows_findings_and_sustained_pressure(self):
         from instances.tuning import findings, pressure
 
         xml = """<domain><description>Windows Domain Server 2022</description>
-        <on_crash>destroy</on_crash><devices><video><model type="cirrus"/></video>
+        <on_crash>restart</on_crash><devices><video><model type="cirrus"/></video>
         <channel><target name="org.qemu.guest_agent.0"/></channel></devices></domain>"""
         self.assertEqual([row[0] for row in findings(xml)], ["Windows", "Video", "on_crash"])
         now = int(timezone.now().timestamp())

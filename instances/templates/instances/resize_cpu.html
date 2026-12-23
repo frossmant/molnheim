@@ -1,0 +1,19 @@
+{% load i18n %}
+                <form class="row g-2 align-items-end" action="{% url 'instances:resizevm_cpu' instance.id %}" method="post">{% csrf_token %}
+                    <div class="col-6 col-sm-3">
+                        <label class="form-label small mb-1" for="{{ prefix }}cur_vcpu">{% trans "Current" %}</label>
+                        <select class="form-select" id="{{ prefix }}cur_vcpu" name="cur_vcpu" aria-describedby="{{ prefix }}cpu-help">
+                            {% for cpu in instance.vcpu_range %}<option value="{{ cpu }}"{% if cpu == instance.config_cur_vcpu %} selected{% endif %}>{{ cpu }}</option>{% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-6 col-sm-3">
+                        <label class="form-label small mb-1" for="{{ prefix }}max_vcpu">{% trans "Maximum" %}</label>
+                        <select class="form-select" id="{{ prefix }}max_vcpu" name="vcpu" aria-describedby="{{ prefix }}cpu-help">
+                            {% for cpu in instance.vcpu_range %}<option value="{{ cpu }}"{% if cpu == instance.config_vcpu %} selected{% endif %}>{{ cpu }}</option>{% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-12 col-sm-auto ms-sm-auto">
+                        <button type="submit" class="btn btn-primary resize-act" name="resizevm_cpu">{% trans "Resize CPU" %}</button>
+                    </div>
+                </form>
+                <p class="small text-body-secondary mt-1 mb-0" id="{{ prefix }}cpu-help">{% if instance.status == 5 %}{% trans "The VM gets these at its next start." %}{% else %}{% trans "The VM keeps running with the vCPUs it has. It gets these after it is shut down and started again." %}{% endif %}</p>

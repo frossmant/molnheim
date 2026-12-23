@@ -7,7 +7,8 @@
         try {
             if (!document.hidden) {
                 const response = await fetch(url, {cache: 'no-store', signal: AbortSignal.timeout(10000)});
-                if (response.redirected) return location.reload();
+                // Access can be revoked while the page is open, or the job can delete the VM.
+                if (response.redirected || [401, 403, 404].includes(response.status)) return location.reload();
                 if (response.status === 204) {
                     if (!progress.hidden) return location.reload();
                 } else if (response.ok) {

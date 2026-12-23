@@ -24,6 +24,37 @@ from operations.models import Operation
 from .models import Instance
 
 
+def advisory_checks(vm):
+    """Review only. Use inventory history for peers so opening one VM never probes other hosts."""
+    from django.db.models import Max
+    from .models import SavedConfig
+
+    root = etree.fromstring(vm.inst_xml, parser=etree.XMLParser(resolve_entities=False, no_network=True))
+    machine = root.find("os/type")
+    name = machine.get("machine", "") if machine is not None else ""
+    if name == "pc" or name.startswith("pc-i440fx-"):
+        yield "i440FX", name, "xmledit", _(
+            "Consider Q35 for new PCIe guests. Keep a working i440FX guest on its tested machine type until you have tested boot, IDE devices, PCI addresses and migration on a copy.")
+    cpu = root.find("cpu")
+    if cpu is not None:
+        required = sorted(cpu.xpath("feature[@policy='require']/@name"))
+        if required:
+            yield "Required CPU features", ", ".join(required), "processor", _(
+                "Check that every migration destination supports these required CPU features before moving the VM. Keep features the guest needs.")
+        if cpu.get("mode") in ("host-passthrough", "maximum"):
+            yield "Host-specific CPU", cpu.get("mode"), "processor", _(
+                "For migration between different processors, test a named CPU model supported by all hosts.")
+    ports = root.xpath("devices/interface/virtualport[@type='openvswitch']/parameters/@interfaceid")
+    if ports:
+        latest = SavedConfig.objects.exclude(instance__uuid=vm.uuid).filter(
+            instance__is_template=False).order_by().values("instance").annotate(last=Max("pk")).values("last")
+        peers = SavedConfig.objects.filter(pk__in=latest)
+        for port in set(ports):
+            if port and (ports.count(port) > 1 or peers.filter(xml__icontains=port).exists()):
+                yield "Shared Open vSwitch interface ID " + port, port, "xmledit", _(
+                    "This ID appears more than once in saved configurations. Verify the live ports and controller bindings before assigning a unique ID to each interface.")
+
+
 def findings(xml):
     root = etree.fromstring(xml, parser=etree.XMLParser(resolve_entities=False, no_network=True))
     description = (root.findtext("description") or "").lower()
@@ -32,8 +63,8 @@ def findings(xml):
             yield "Windows", "Hyper-V", "xmledit", _("This VM has no Hyper-V features configured. Windows can use them to read the clock with less CPU overhead. Before enabling them in the VM XML, check that every migration host supports the same features.")
         if root.find("./devices/video/model[@type='cirrus']") is not None:
             yield "Video", "Cirrus", "xmledit", _("Cirrus can limit screen resolution. If the console is hard to use, install the guest driver for a newer display adapter before switching.")
-        if root.findtext("on_crash") == "destroy":
-            yield "on_crash", "destroy", "options", _("After a crash the VM stays off. Its disks are kept. Choose restart if the service should recover automatically.")
+    if root.findtext("on_crash") == "restart":
+        yield "on_crash", "restart", "options", _("Automatic restart can repeat a crash. Choose destroy to leave the VM off for investigation. Its disks are kept. Keep restart if automatic recovery is required.")
     for disk in root.findall("./devices/disk"):  # as vrtManager.instance.snapshots.check_snapshot_disks
         target = disk.find("target")
         if target is None:
@@ -152,7 +183,7 @@ KINDS = [
     ("network", gettext_lazy("Disk on network storage")), ("media", gettext_lazy("Media in a drive")),
     ("disk", gettext_lazy("Disk on an emulated controller")), ("nic", gettext_lazy("Emulated network card")),
     ("guest-agent", gettext_lazy("No guest agent channel")), ("Windows", gettext_lazy("Windows without Hyper-V features")),
-    ("Video", gettext_lazy("Cirrus display")), ("on_crash", gettext_lazy("Off after a crash")),
+    ("Video", gettext_lazy("Cirrus display")), ("on_crash", gettext_lazy("Automatic restart after a crash")),
     ("CPU", gettext_lazy("Short of CPU")), ("RAM", gettext_lazy("Short of memory")),
 ]
 
@@ -176,12 +207,21 @@ def kind_of(key, value):
 def review(request, pk):
     vm = get_object_or_404(Instance, pk=pk, is_template=False)
     try:
-        checks = list(pressure(vm.tuning_samples)) if request.GET.get("tab") == "resources" else list(findings(vm.inst_xml))
+        resources = request.GET.get("tab") == "resources"
+        checks = list(pressure(vm.tuning_samples)) if resources else list(findings(vm.inst_xml))
+        manual = [] if resources else list(advisory_checks(vm))
+        checks.extend(manual)
     except (libvirtError, etree.XMLSyntaxError):
         return HttpResponse(status=503)
     suggestions = []
     for key, value, tab, text in checks:
-        suggestions.append((title_of(key, value), value, tab, text, kind_of(key, value), signature(vm, key, value)))
+        kind = kind_of(key, value)
+        title = title_of(key, value)
+        if (key, value, tab, text) in manual:
+            kind = "advisory"
+            if key.endswith(value):
+                title = key
+        suggestions.append((title, value, tab, text, kind, signature(vm, key, value)))
     if request.method == "POST":
         action = request.POST.get("action")
         if action not in ("ack", "restore"):

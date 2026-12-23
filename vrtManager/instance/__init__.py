@@ -965,6 +965,48 @@ class wvmInstance(PowerMixin, StorageMixin, NetworkMixin, SnapshotsMixin, Clonin
                 return
         raise util.OperationError(gettext_noop("The VM has no video card"))
 
+    def cpu_options(self, tree):
+        from vrtManager.create import cpu_choices
+
+        cpu = tree.find("cpu")
+        current = ""
+        if cpu is not None:
+            current = cpu.get("mode", "custom")
+            if current == "custom":
+                current = cpu.findtext("model", "")
+        guest = tree.find("os/type")
+        if guest is None or not guest.get("arch") or not guest.get("machine"):
+            return {"current": current, "choices": []}
+        args = guest.get("arch"), guest.get("machine")
+        modes = self.get_cpu_modes(*args)
+        models = self.get_cpu_custom_types(*args) if "custom" in modes else []
+        choices = cpu_choices({"cpu_modes": modes, "cpu_custom_models": models})
+        return {"current": current, "choices": [value for value in choices if value != current]}
+
+    def set_cpu_type(self, choice):
+        from vrtManager.create import CPU_MODES
+
+        tree = etree.fromstring(self._XMLDesc(PERSISTENT_XML))
+        if not choice or choice not in self.cpu_options(tree)["choices"]:
+            raise util.OperationError(gettext_noop("Choose a different CPU type supported by this host."))
+        cpu = tree.find("cpu")
+        if cpu is None:
+            cpu = etree.SubElement(tree, "cpu")
+        for key in ("match", "check", "migratable"):
+            cpu.attrib.pop(key, None)
+        for child in list(cpu):
+            if child.tag in ("model", "vendor"):
+                cpu.remove(child)
+        if choice in CPU_MODES:
+            cpu.set("mode", choice)
+        else:
+            cpu.set("mode", "custom")
+            cpu.set("match", "exact")
+            model = etree.Element("model", fallback="forbid")
+            model.text = choice
+            cpu.insert(0, model)
+        self._defineXML(etree.tostring(tree).decode())
+
     def resize_cpu(self, cur_vcpu, vcpu):
         """The current and maximum vCPUs of the VM's next start. A CPU topology
         fixes the maximum: libvirt refuses another one."""

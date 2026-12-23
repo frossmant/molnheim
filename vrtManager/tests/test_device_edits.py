@@ -43,6 +43,25 @@ def defined(p):
     return etree.fromstring(xml)
 
 
+class CpuTypeTests(unittest.TestCase):
+    def test_change_only_saved_model_and_keep_topology(self):
+        p = proxy()
+        xml = PERSISTENT.replace("<type>", "<type arch='x86_64' machine='pc'>").replace(
+            "<devices>", "<cpu mode='host-model'><topology sockets='1' cores='4' threads='1'/></cpu><devices>")
+        p._XMLDesc = lambda flags: xml if flags == PERSISTENT_XML else LIVE
+        p.get_cpu_modes = MagicMock(return_value=["host-model", "custom", "host-passthrough"])
+        p.get_cpu_custom_types = MagicMock(return_value=["Haswell"])
+        with self.assertRaises(util.OperationError):
+            p.set_cpu_type("unsupported")
+        p._defineXML.assert_not_called()
+        p.set_cpu_type("Haswell")
+        self.assertEqual(defined(p).findtext("cpu/model"), "Haswell")
+        self.assertEqual(defined(p).find("cpu/topology").get("cores"), "4")
+        self.assertEqual(defined(p).findtext("title"), "pending")
+        p.set_cpu_type("host-passthrough")
+        self.assertEqual(defined(p).find("cpu").get("mode"), "host-passthrough")
+
+
 class DetachDiskTestCase(unittest.TestCase):
     def test_each_definition_is_detached_as_it_describes_the_disk(self):
         p = proxy()

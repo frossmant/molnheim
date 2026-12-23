@@ -1,6 +1,19 @@
 {% load i18n common_tags %}
 <div class="tab-pane active" id="overview" role="tabpanel" aria-labelledby="overview-tab">
   {% include "instances/overview_summary.html" %}
+  {% if can_fix %}
+  <div class="modal fade" id="fix-dialog" tabindex="-1" aria-labelledby="fix-title" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title fs-5" id="fix-title">{% trans "Suggested changes" %} · {{ instance.name }}</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% trans 'Close' %}"></button>
+        </div>
+        <div class="modal-body"><div id="suggested-fixes" data-url="{% url 'instances:suggested_fixes' instance.id %}" data-failed="{% trans "The suggestions could not be read." %}">{% trans "Reading…" %}</div></div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
   <div id="vm-meters" class="row row-cols-2 row-cols-xl-4 g-2 mb-3">
     {% trans "CPU" as cpu %}{% trans "RAM (RSS)" as ram %}{% trans "Network" as network %}{% trans "Disk I/O" as disk %}
     {% include "instances/meter.html" with label=cpu metric="cpu" %}
@@ -11,7 +24,12 @@
   {% if notice_count %}{% include "instances/notifications.html" %}{% endif %}
   <div class="row g-3">
     <div class="col-xl-6"><section class="card card-body h-100">
-      <h2 class="h6">{% trans "Overview" %}</h2>
+      <div class="d-flex align-items-center justify-content-between mb-2">
+        <h2 class="h6 mb-0">{% trans "Overview" %}</h2>
+        {% if can_fix %}{% if not can_snapshot or not instance.snapshot_warning or instance.snapshot_fixed_next_start %}
+        <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#fix-dialog">{% trans "Fix Settings" %}</button>
+        {% endif %}{% endif %}
+      </div>
       <dl class="mb-0 text-break">
         <dt>UUID</dt><dd class="font-monospace small">{{ instance.uuid }}</dd>
         {% if request.user.is_superuser %}

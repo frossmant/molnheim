@@ -82,8 +82,7 @@ def remove_disk(request, pk):
 def add_card(request, pk):
     instance = get_instance(request.user, pk, perm_type="hardware")
     network = request.POST.get("network", "")
-    conn = _conn(instance)
-    if network not in conn.get_networks():
+    if not network or network not in (conn := _conn(instance)).get_networks():
         messages.error(request, _("No network selected"))
         return _back(request, pk, TAB)
     # an administrator's network filter on the VM's cards holds for this one too

@@ -1,0 +1,14 @@
+{% load i18n %}
+{% for node in nodes %}
+<div data-scope-node class="my-1">
+  {% if node.children %}<details open><summary>{% endif %}
+  <label class="text-break">
+    <input class="form-check-input me-1" type="checkbox" name="{{ node.field }}" value="{{ node.value }}"{% if node.checked %} checked{% endif %}>
+    <i class="bi bi-{{ node.icon }}" aria-hidden="true"></i> {{ node.label }}{% if node.template %} · {% trans "Template" %}{% endif %}
+    {% if node.children %}<span class="badge rounded-pill text-bg-secondary">{{ node.count }}</span>{% endif %}
+  </label>
+  {% if node.children %}</summary>
+    <div class="ms-4">{% include "admin/inventory_choices.html" with nodes=node.children only %}</div>
+  </details>{% endif %}
+</div>
+{% endfor %}

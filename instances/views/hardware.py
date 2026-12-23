@@ -3,11 +3,12 @@ import difflib
 from admin.decorators import superuser_only
 from django.contrib import messages
 from django.http import JsonResponse
-from django.shortcuts import redirect
+from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_noop
-from django.views.decorators.http import require_POST
+from django.views.decorators.cache import never_cache
+from django.views.decorators.http import require_GET, require_POST
 from libvirt import libvirtError
 from logs.audit import audit_vm
 from lxml import etree
@@ -134,6 +135,32 @@ def set_vcpu(request, pk):
     with audit_vm(request, instance, f"{'enable' if enabled else 'disable'} vCPU {id}"):
         instance.proxy.set_vcpu(id, 1 if enabled else 0)
     return _back(request, pk, "resize")
+
+
+@superuser_only
+@require_GET
+@never_cache
+def processor_form(request, pk):
+    instance = get_instance(request.user, pk, perm_type="change")
+    if instance.held_by_job:
+        return JsonResponse({"error": _("Wait for the current VM job to finish.")}, status=409)
+    try:
+        cpu = instance.proxy.cpu_options(etree.fromstring(instance.inst_xml))
+    except (libvirtError, util.OperationError):
+        cpu = {"current": _("Unavailable"), "choices": []}
+    return render(request, "instances/processor_form.html", {"instance": instance, "cpu": cpu})
+
+
+@require_POST
+@superuser_only
+@serialize_instance_mutation
+def set_cpu_type(request, pk):
+    instance = get_instance(request.user, pk, perm_type="change")
+    choice = request.POST.get("cpu_type", "")
+    with audit_vm(request, instance, "change CPU type"):
+        instance.proxy.set_cpu_type(choice)
+    messages.success(request, _("CPU type saved for the next start."))
+    return _back(request, pk, "processor")
 
 
 @require_POST

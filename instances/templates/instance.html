@@ -96,7 +96,10 @@
                 {% endif %}
                 {% if can_change %}
                 <li class="nav-item" role="presentation">
-                    <button class="nav-link text-nowrap px-2" id="resize-tab" aria-controls="resize" data-bs-toggle="pill" data-bs-target="#resize" type="button" role="tab" aria-selected="false"><i class="bi bi-cpu" aria-hidden="true"></i> {% trans "Compute" context "VM resources" %}</button>
+                    <button class="nav-link text-nowrap px-2" id="resize-tab" aria-controls="resize" data-bs-toggle="pill" data-bs-target="#resize" type="button" role="tab" aria-selected="false"><i class="bi bi-cpu" aria-hidden="true"></i> {% trans "Resources" %}</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link text-nowrap px-2" id="resizevm_disk-tab" aria-controls="resizevm_disk" data-bs-toggle="pill" data-bs-target="#resizevm_disk" type="button" role="tab" aria-selected="false">{% bs_icon 'device-hdd' %} {% trans "Storage" %}</button>
                 </li>
                 {% endif %}
                 {% if can_snapshot and not instance.is_template %}

@@ -13,9 +13,6 @@
                 <li class="nav-item" role="presentation">
                     <button class="nav-link" id="resizevm_mem-tab" data-bs-toggle="tab" data-bs-target="#resizevm_mem" type="button" role="tab" aria-controls="resizevm_mem" aria-selected="false">{% trans "Memory" %}</button>
                 </li>
-                <li class="nav-item" role="presentation">
-                    <button class="nav-link" id="resizevm_disk-tab" data-bs-toggle="tab" data-bs-target="#resizevm_disk" type="button" role="tab" aria-controls="resizevm_disk" aria-selected="false">{% trans "Disks" %}</button>
-                </li>
             </ul>
         </div>
         <div class="tab-content card-body">
@@ -46,24 +43,7 @@
                 <p class="small text-body-secondary mt-n2 mb-3">{% trans "Click a vCPU to turn it on or off now; the next start keeps it so." %}{% if instance.status == 3 %} {% trans "A paused VM cannot let one go: resume it to turn vCPUs off." %}{% endif %}</p>
                 {% endif %}
                 {% endwith %}
-                <form class="row g-2 align-items-end" action="{% url 'instances:resizevm_cpu' instance.id %}" method="post">{% csrf_token %}
-                    <div class="col-6 col-sm-3">
-                        <label class="form-label small mb-1" for="cur_vcpu">{% trans "Current" %}</label>
-                        <select class="form-select" id="cur_vcpu" name="cur_vcpu" aria-describedby="cpu-help">
-                            {% for cpu in instance.vcpu_range %}<option value="{{ cpu }}"{% if cpu == instance.config_cur_vcpu %} selected{% endif %}>{{ cpu }}</option>{% endfor %}
-                        </select>
-                    </div>
-                    <div class="col-6 col-sm-3">
-                        <label class="form-label small mb-1" for="max_vcpu">{% trans "Maximum" %}</label>
-                        <select class="form-select" id="max_vcpu" name="vcpu" aria-describedby="cpu-help">
-                            {% for cpu in instance.vcpu_range %}<option value="{{ cpu }}"{% if cpu == instance.config_vcpu %} selected{% endif %}>{{ cpu }}</option>{% endfor %}
-                        </select>
-                    </div>
-                    <div class="col-12 col-sm-auto ms-sm-auto">
-                        <button type="submit" class="btn btn-primary resize-act" name="resizevm_cpu">{% trans "Resize CPU" %}</button>
-                    </div>
-                </form>
-                <p class="small text-body-secondary mt-1 mb-0" id="cpu-help">{% if instance.status == 5 %}{% trans "The VM gets these at its next start." %}{% else %}{% trans "The VM keeps running with the vCPUs it has. It gets these after it is shut down and started again." %}{% endif %}</p>
+                {% include 'instances/resize_cpu.html' with prefix='' %}
                 {% if request.user.is_superuser %}
                 <form class="mt-3" action="{% url 'instances:set_vcpu_hotplug' instance.id %}" method="post">{% csrf_token %}
                     <input type="hidden" name="vcpu_hotplug" value="{% if instance.config_vcpu_hotplug %}False{% else %}True{% endif %}">
@@ -81,22 +61,17 @@
                     <span class="small">{% blocktrans with cur=instance.cur_memory max=instance.memory %}{{ cur }} MiB of {{ max }} MiB{% endblocktrans %}</span>
                     <span class="small ms-auto text-body-secondary">{% blocktrans with total=memory_host|binary_size %}Host: {{ total }}{% endblocktrans %}</span>
                 </div>
-                <form class="row g-2 align-items-end" action="{% url 'instances:resize_memory' instance.id %}" method="post">{% csrf_token %}
-                    <div class="col-6 col-sm-3">
-                        <label class="form-label small mb-1" for="cur_memory">{% trans "Current (MiB)" %}</label>
-                        <input class="form-control" type="number" id="cur_memory" name="cur_memory" min="1" step="1" value="{% if instance.memory != instance.config_memory %}{{ instance.config_cur_memory }}{% else %}{{ instance.cur_memory }}{% endif %}" aria-describedby="memory-help">
-                    </div>
-                    <div class="col-6 col-sm-3">
-                        <label class="form-label small mb-1" for="max_memory">{% trans "Maximum (MiB)" %}</label>
-                        <input class="form-control" type="number" id="max_memory" name="memory" min="1" step="1" value="{{ instance.config_memory }}" aria-describedby="memory-help">
-                    </div>
-                    <div class="col-12 col-sm-auto ms-sm-auto">
-                        <button type="submit" class="btn btn-primary resize-act" name="resizevm_mem">{% trans "Resize memory" %}</button>
-                    </div>
-                </form>
-                <p class="small text-body-secondary mt-1 mb-0" id="memory-help">{% if instance.status == 5 %}{% trans "The VM gets these at its next start." %}{% else %}{% trans "The current memory changes now, up to the maximum the VM runs with. It gets another maximum after it is shut down and started again." %}{% endif %}</p>
+                {% include 'instances/resize_memory.html' with prefix='' %}
             </div>
+        </div>
+    </div>
+</div>
             <div class="tab-pane" id="resizevm_disk" role="tabpanel" aria-labelledby="resizevm_disk-tab">
+                <div class="card card-body">
+                <div class="d-flex align-items-center gap-3 mb-2">
+                    <h2 class="h6 mb-0">{% trans "Disks" %}</h2>
+                    {% if request.user.is_superuser %}<a href="#disks" class="small">{% trans "Disk settings" %}</a>{% elif can_own_hardware %}<a href="#own-hardware" class="small">{% trans "Disks and network cards" %}</a>{% endif %}
+                </div>
                 <p class="small text-body-secondary mb-3" id="disks-grow-help">{% trans "A new size in GiB, larger than the disk's; empty keeps a disk as it is. Disks grow while the VM runs; the guest then grows its partition and file system." %}</p>
                 <form action="{% url 'instances:resize_disk' instance.id %}" method="post">{% csrf_token %}
                     {% for disk in instance.disks %}
@@ -125,6 +100,4 @@
                     </div>
                 </form>
             </div>
-        </div>
-    </div>
 </div>

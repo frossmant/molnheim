@@ -34,10 +34,29 @@ function utcOf(value) {
     return isNaN(date) ? "" : date.toISOString().slice(0, 16);
 }
 
+function restartFields(date, clock, now) {
+    [date.value, clock.value] = localTime(now, "m").split(" ");
+    date.min = date.value;
+}
+
 if (typeof module !== "undefined") {
-    module.exports = {localTime: localTime, showLocalTimes: showLocalTimes, utcOf: utcOf};
+    module.exports = {localTime: localTime, showLocalTimes: showLocalTimes, utcOf: utcOf, restartFields: restartFields};
 } else {
     showLocalTimes(document);
+    const restart = document.getElementById("restart-due");
+    if (restart) {
+        const clock = document.getElementById("restart-clock");
+        const form = restart.form;
+        document.getElementById("restart-zone").textContent = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        restart.closest(".dropdown").addEventListener("show.bs.dropdown", () => {
+            restartFields(restart, clock, new Date());
+        });
+        form.addEventListener("submit", () => {
+            const local = restart.value + "T" + clock.value;
+            // Do not silently schedule an hour later across the spring DST gap.
+            form.elements.due.value = localTime(new Date(local), "m") === local.replace("T", " ") ? utcOf(local) : "";
+        }, true);
+    }
     // parts of pages that polls and dialogs put in later
     new MutationObserver(function (changes) {
         if (changes.some(function (change) { return change.addedNodes.length; })) {

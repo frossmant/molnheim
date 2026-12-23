@@ -60,6 +60,23 @@ class PendingEditsTestCase(TestCase):
         self.assertEqual(response.status_code, 200)
         return html.fromstring(response.content)
 
+    def test_storage_and_resource_tabs_and_processor_settings(self):
+        doc = self.page()
+        self.assertTrue(doc.xpath("//*[@id='resize-tab' and contains(., 'Resources')]"))
+        self.assertTrue(doc.xpath("//*[@id='resizevm_disk-tab' and contains(., 'Storage')]"))
+        self.assertFalse(doc.xpath("//*[@id='resize']//*[@id='resizevm_disk']"))
+        with patch("instances.models.wvmInstance") as wvm:
+            vm = wvm.return_value
+            vm._XMLDesc.return_value = "<domain/>"
+            vm.cpu_options.return_value = {"current": "host-model", "choices": ["Haswell"]}
+            vm.get_max_cpus.return_value = [1, 2]
+            vm.get_vcpu.return_value = vm.get_cur_vcpu.return_value = 2
+            vm.get_memory.return_value = vm.get_cur_memory.return_value = 1024
+            response = self.client.get(doc.get_element_by_id("processor-form").get("data-url"))
+            self.assertContains(response, "Haswell")
+            self.assertContains(response, 'id="settings-cur_vcpu"')
+            self.assertContains(response, 'id="settings-max_memory"')
+
     def test_the_disk_edit_form_shows_the_pending_definition(self):
         # running: cache=none and a new disk vdb pending, vda's serial live only
         doc = self.page(

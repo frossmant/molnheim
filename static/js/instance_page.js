@@ -346,25 +346,32 @@
     }
 
     // forms whose choices are read from the host: loaded once, when their tab first opens
-    function loadWithTab(id, pane) {
+    function loadWithTab(id, pane, dialog) {
         var box = document.getElementById(id);
         if (!box) return;
-        document.querySelector('[data-bs-target="' + pane + '"]').addEventListener("shown.bs.tab", function () {
+        const trigger = dialog || document.querySelector('[data-bs-target="' + pane + '"]');
+        trigger.addEventListener(dialog ? "show.bs.modal" : "shown.bs.tab", function () {
             if (box.dataset.loaded) return;
             box.dataset.loaded = "true";
             fetch(box.dataset.url).then(function (response) {
-                if (!response.ok) throw new Error(response.statusText);
+                if (response.redirected || !response.ok) throw new Error(response.statusText);
                 return response.text();
             }).then(function (html) {
                 box.innerHTML = html;
                 box.dispatchEvent(new Event("loaded"));
             }).catch(function () {
+                delete box.dataset.loaded;
                 box.textContent = box.dataset.failed;
             });
         });
     }
+    loadWithTab("processor-form", "#processor");
     loadWithTab("host-devices", "#hostdevs");
-    loadWithTab("suggested-fixes", "#optimize");
+    const fixes = document.getElementById("fix-dialog");
+    if (fixes) {
+        loadWithTab("suggested-fixes", null, fixes);
+        if (location.hash === "#optimize") bootstrap.Modal.getOrCreateInstance(fixes).show();
+    }
 
     // Apply waits for a chosen change
     on("suggested-fixes", "loaded", function () {

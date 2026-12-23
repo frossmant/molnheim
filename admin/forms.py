@@ -81,7 +81,7 @@ class GroupForm(forms.ModelForm):
 
     # its inventory (accounts.models.GroupInventory): none, everything, or what is chosen below
     scope = forms.ChoiceField(widget=forms.RadioSelect, initial="given", required=False, choices=[
-        ("given", _("The virtual machines given to each member")), ("everything", _("The full inventory")),
+        ("given", _("Only VMs already assigned to each member")), ("everything", _("The full inventory")),
         ("chosen", _("Chosen sites, clusters, VM groups and virtual machines"))])
     sites = forms.MultipleChoiceField(required=False)
     clusters = forms.ModelMultipleChoiceField(queryset=Cluster.objects.all(), required=False)
@@ -127,21 +127,49 @@ class GroupForm(forms.ModelForm):
         return cleaned
 
     def inventory_tree(self):
-        """[(site's value, its label, chosen, [(cluster, chosen, [(VM group's value, its name,
-        depth, chosen)], [(VM, chosen)])])], as the form shows it."""
-        chosen = {name: {str(value) for value in self[name].value() or ()} for name in ("sites", "clusters", "vm_groups", "instances")}
-        tree = []
+        """Mirror logical placement using the same scope values as the permission checks."""
+        chosen = {name: {str(value) for value in self[name].value() or ()}
+                  for name in ("sites", "clusters", "vm_groups", "instances")}
+
+        def node(field, value, label, icon):
+            return dict(field=field, value=value, label=label, icon=icon,
+                        checked=str(value) in chosen[field], children=[])
+
+        def add_vm(parent, vm):
+            leaf = node("instances", vm.pk, vm.name, "display")
+            leaf["template"] = vm.is_template
+            parent["children"].append(leaf)
+
+        organizations = {}
         for org, site in self.pairs:
-            rows = []
-            for cluster in (c for c in self.clusters if (c.customer, c.datacenter) == (org, site)):
-                vms = sorted((vm for host in self.hosts if cluster.contains(host) for vm in host.instance_set.all()),
-                             key=lambda vm: vm.name)
-                groups = [(value, path.rpartition(" / ")[2], path.count(" / "), value in chosen["vm_groups"])
-                          for path in self.paths[cluster.pk] for value in [json.dumps((cluster.pk, path))]]
-                rows.append((cluster, str(cluster.pk) in chosen["clusters"], groups, [(vm, str(vm.pk) in chosen["instances"]) for vm in vms]))
-            value = json.dumps((org, site))
-            tree.append((value, f"{org} / {site}" if org else site, value in chosen["sites"], rows))
-        return tree
+            root = node("sites", json.dumps((org, site)), site, "buildings")
+            organizations.setdefault(org, []).append(root)
+            hosts = [h for h in self.hosts if (h.customer, h.site_name) == (org, site)]
+            placed = set()
+            for cluster in self.clusters:
+                if (cluster.customer, cluster.datacenter) != (org, site):
+                    continue
+                branch = node("clusters", cluster.pk, cluster.name, "diagram-3")
+                root["children"].append(branch)
+                folders = {"": branch}
+                for path in self.paths[cluster.pk]:
+                    parent, _, name = path.rpartition(" / ")
+                    folder = node("vm_groups", json.dumps((cluster.pk, path)), name, "folder")
+                    folders[parent]["children"].append(folder)
+                    folders[path] = folder
+                members = [h for h in hosts if cluster.contains(h)]
+                placed.update(h.pk for h in members)
+                for vm in sorted((v for h in members for v in h.instance_set.all()), key=lambda v: v.name):
+                    add_vm(folders.get(vm.vm_group, branch), vm)
+            for host in hosts:
+                if host.pk not in placed:
+                    for vm in host.instance_set.all():
+                        add_vm(root, vm)
+        def count_vms(item):
+            item["count"] = int(item["field"] == "instances") + sum(count_vms(c) for c in item["children"])
+            return item["count"]
+
+        return [(org, sites, sum(count_vms(site) for site in sites)) for org, sites in organizations.items()]
 
     def role_rows(self):
         """Each role's checkbox and the names of its permissions."""

@@ -155,7 +155,7 @@ class FixesMixin:
                 element.text = str(mib * 1024)
 
     def _fix_crash(self, tree, _target):
-        self._crash_action(tree, "restart")
+        tree.find("on_crash").text = "destroy"
 
     @staticmethod
     def _fix_agent(tree, _target):

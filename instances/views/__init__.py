@@ -1200,6 +1200,8 @@ from .hardware import (
     resize_memory as resize_memory,
     fstrim as fstrim,
     set_vcpu as set_vcpu,
+    processor_form as processor_form,
+    set_cpu_type as set_cpu_type,
     set_vcpu_hotplug as set_vcpu_hotplug,
     set_autostart as set_autostart,
     unset_autostart as unset_autostart,

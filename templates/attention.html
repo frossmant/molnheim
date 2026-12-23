@@ -1,8 +1,9 @@
 {% extends "base.html" %}
 {% load i18n common_tags operations %}
 {% block title %}{% trans "Needs attention" %}{% endblock %}
-{% block page_heading %}{% trans "Needs attention" %}{% endblock %}
+{% block page_heading %}{% trans "Health" %}{% endblock %}
 {% block content %}
+{% include "tuning_tabs.html" with tab="attention" %}
 {% if not total %}<div class="card card-body text-center py-5"><i class="bi bi-check-circle text-success fs-1" aria-hidden="true"></i><p class="mb-0">{% trans "Nothing needs attention." %}</p></div>
 {% else %}<p class="text-body-secondary">{% trans "What the panel found, and what to do about it. VMs are read every five minutes." %}</p>{% endif %}
 
@@ -17,10 +18,11 @@
       </div></div>{% endfor %}</div></section>
 {% endif %}
 {% if disks %}
-<section class="card mb-3" id="disks"><h2 class="card-header h6">{% trans "Disks to fix" %} <span class="badge text-bg-warning">{{ totals.disks }}</span></h2>
+<details class="card mb-3" id="disks"><summary class="card-header fw-semibold">{% trans "Disks to fix" %} <span class="badge text-bg-warning">{{ totals.disks }}</span></summary>
+  <div class="card-body py-2"><a href="{% url 'tuning' %}">{% trans "Review disk fixes in VM configuration" %}</a></div>
   <div class="list-group list-group-flush">{% for vm in disks %}
     <div class="list-group-item attention-row"><div class="text-break"><a class="fw-semibold" href="{% url 'instances:instance' vm.pk %}">{{ vm.name }}</a> <span class="small text-body-secondary">{{ vm.compute.name }}</span><div class="small">{{ vm.disk_warning }}</div></div>
-      {% if not vm.compute.read_only %}<div class="attention-actions"><a class="btn btn-sm btn-primary" href="{% url 'instances:instance' vm.pk %}#optimize">{% trans "Fix Settings" %}</a></div>{% endif %}</div>{% endfor %}</div></section>
+      {% if not vm.compute.read_only %}<div class="attention-actions"><a class="btn btn-sm btn-primary" href="{% url 'instances:instance' vm.pk %}#optimize">{% trans "Remediate" %}</a></div>{% endif %}</div>{% endfor %}</div></details>
 {% endif %}
 {% if unprotected %}
 <section class="card mb-3" id="unprotected"><h2 class="card-header h6">{% trans "Virtual machines without a backup" %} <span class="badge text-bg-warning">{{ totals.unprotected }}</span></h2>

@@ -292,6 +292,8 @@ class RolePagesTests(TestCase):
         Instance.objects.filter(pk=vm.pk).update(vm_group="Acme / Web")
         cluster = Cluster.objects.get(name=host.cluster)
         page = html.fromstring(self.client.get(url).content)
+        folders = page.xpath("//input[@name='instances']/ancestor::details/summary/label/input[@name='vm_groups']/@value")
+        self.assertEqual(folders, [json.dumps((cluster.pk, path)) for path in ("Acme", "Acme / Web")])
         self.assertEqual(page.xpath("//input[@name='vm_groups']/@value"),
                          [json.dumps((cluster.pk, path)) for path in ("Acme", "Acme / Web")])
         save(scope="chosen", sites=[site], instances=[vm.pk], vm_groups=[json.dumps((cluster.pk, "Acme"))])

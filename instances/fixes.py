@@ -1,4 +1,4 @@
-"""The Optimization page's findings as ready-made changes: the section of a VM's settings that Fix Settings opens."""
+"""The Optimization page's findings as ready-made changes: the VM overview dialog that Fix Settings opens."""
 import hashlib
 
 from django.contrib import messages
@@ -84,8 +84,9 @@ def _change(vm, tree, key, value):
                 **({} if model == "vga" else {"check": _("The guest needs the driver of this display adapter.")})}
     if key == "on_crash":
         return {"fix": "crash", "name": _("After a crash"),
-                "text": _("The VM stays off after its guest crashes. Restart brings the service back by itself."),
-                "before": value, "after": "restart"}
+                "text": _("Leave the VM off after a reported crash to prevent restart loops. Its disks are kept. Watchdog actions are unchanged."),
+                "before": value, "after": "destroy",
+                "check": _("Confirm that the service can stay offline until you start it manually.")}
     if key == "guest-agent":
         return {"fix": "agent", "name": _("Guest agent"), "before": _("None"), "after": "org.qemu.guest_agent.0"}
     if kind == "disk":
@@ -159,6 +160,8 @@ def suggested_fixes(request, pk):
     """The section's form, loaded when it opens: what it suggests is read from the host. ?finding=, a
     signature, for the change of one finding, as the Optimization page's Remediate opens it."""
     vm = get_instance(request.user, pk, perm_type="change")
+    if vm.held_by_job:
+        return render(request, "instances/fixes_form.html", {"error": _("Wait for the current VM job to finish.")})
     finding = request.GET.get("finding")
     context = {"instance": vm, "single": finding is not None}
     try:
@@ -189,23 +192,23 @@ def apply_fixes(request, pk):
     chosen = set(request.POST.getlist("fix"))
     if not chosen:
         messages.error(request, _("Choose at least one change"))
-        return _back(request, pk, "optimize")
+        return _back(request, pk, "overview")
     try:
         xml = vm.inst_xml
         rows = [row for row in suggestions(vm) if "fix" in row]
         offered = [row["fix"] for row in rows]
         if request.POST.get("seen") != seen(xml) or not chosen <= set(offered) or not vm.persistent:
             messages.error(request, _("The VM's settings changed meanwhile; review them again"))
-            return _back(request, pk, "optimize")
+            return _back(request, pk, "overview")
         keys = [key for key in offered if key in chosen]
         amounts = amounts_of([row for row in rows if row["fix"] in chosen], request.POST)
         with audit_vm(request, vm, "fix settings: " + told(keys, amounts)):
             vm.proxy.apply_fixes(keys, xml, amounts)
     except libvirtError as err:
         messages.error(request, error_text(request, err))
-        return _back(request, pk, "optimize")
+        return _back(request, pk, "overview")
     text = ngettext("%(count)s setting fixed.", "%(count)s settings fixed.", len(keys)) % {"count": len(keys)}
     if vm.proxy.get_status() != 5:
         text += " " + _("The VM uses it after it is shut down and started again.")
     messages.success(request, text)
-    return _back(request, pk, "optimize")
+    return _back(request, pk, "overview")

@@ -53,7 +53,7 @@ class LiveFixesTestCase(TestCase):
         dom = self.conn.defineXML(
             f"<domain type='{os.environ.get('TEST_LIBVIRT_DOMAIN', 'kvm')}'><name>{P}fixes</name>"
             "<description>windows</description><memory unit='MiB'>64</memory><vcpu>1</vcpu>"
-            "<os><type arch='x86_64' machine='q35'>hvm</type></os><features><acpi/></features><on_crash>destroy</on_crash><devices>"
+            "<os><type arch='x86_64' machine='q35'>hvm</type></os><features><acpi/></features><on_crash>restart</on_crash><devices>"
             f"<disk type='volume' device='disk'><driver name='qemu' type='qcow2'/><source pool='{livetest.POOL}' volume='{P}a.qcow2'/>"
             "<target dev='vda' bus='virtio'/></disk>"
             f"<disk type='file' device='disk'><driver name='qemu' type='qcow2'/><source file='{livetest.POOL_PATH}/{P}b.qcow2'/>"

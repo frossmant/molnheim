@@ -204,6 +204,9 @@ class AttentionTests(TestCase):
         self.assertEqual((response.context["total"], attention.count()), (4, 4))
         for text in ("amber", "blocky", "Restart to use saved settings", "CPU at 99%", "Acknowledge all"):
             self.assertContains(response, text)
+        self.assertContains(response, reverse("tuning"))
+        self.assertContains(response, 'id="disks"><summary')
+        self.assertContains(response, 'class="nav-label">Health</span>')
         self.assertNotContains(response, "tmpl")
         self.assertContains(self.client.get(reverse("index")), page)
 

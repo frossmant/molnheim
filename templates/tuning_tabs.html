@@ -1,5 +1,6 @@
 {% load i18n %}
-<nav class="nav nav-tabs mb-3">
+<nav class="nav nav-tabs mb-3" aria-label="{% trans 'Health' %}">
+    <a class="nav-link{% if tab == 'attention' %} active{% endif %}"{% if tab == 'attention' %} aria-current="page"{% endif %} href="{% url 'attention' %}">{% trans "Needs attention" %}</a>
     <a class="nav-link{% if tab == 'configuration' %} active{% endif %}"{% if tab == 'configuration' %} aria-current="page"{% endif %} href="{% url 'tuning' %}">{% trans "VM configuration" %}</a>
     <a class="nav-link{% if tab == 'resources' %} active{% endif %}"{% if tab == 'resources' %} aria-current="page"{% endif %} href="{% url 'tuning' %}?tab=resources">{% trans "VM resources" %}</a>
     <a class="nav-link{% if tab == 'hosts' %} active{% endif %}"{% if tab == 'hosts' %} aria-current="page"{% endif %} href="{% url 'tuning' %}?tab=hosts">{% trans "Host resources" %}</a>

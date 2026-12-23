@@ -1,4 +1,4 @@
-"""Fix Settings opens the Optimization section of a VM's settings: each finding with its change,
+"""Fix Settings opens a dialog on the VM overview: each finding with its change,
 already chosen unless the guest must be ready for it; Apply makes them in one save."""
 
 import time
@@ -23,7 +23,7 @@ from vrtManager.instance import wvmInstance
 UUID = "51515151-4242-5353-6464-757575757575"
 XML = """<domain type='kvm'><name>win</name><description>Windows Server</description>
 <os><type arch='x86_64' machine='pc-q35-8.2'>hvm</type></os><features><acpi/></features><clock offset='localtime'/>
-<on_crash>destroy</on_crash><devices>
+<on_crash>restart</on_crash><devices>
 <disk type='volume' device='disk'><driver name='qemu' type='qcow2'/><source pool='default' volume='win.qcow2'/>
 <target dev='vda' bus='virtio'/></disk>
 <disk type='file' device='disk'><source file='/pool/data.qcow2'/><target dev='sda' bus='sata'/>
@@ -33,8 +33,8 @@ XML = """<domain type='kvm'><name>win</name><description>Windows Server</descrip
 <disk type='file' device='cdrom'><source file='/pool/win.iso'/><target dev='sdb' bus='sata'/><readonly/></disk>
 <interface type='network'><mac address='52:54:00:00:00:51'/><source network='default'/><model type='e1000'/></interface>
 <video><model type='cirrus' vram='16384' heads='1' primary='yes'/></video></devices></domain>"""
-READY = ["file:vda", "hyperv", "video", "crash", "agent"]
-CHECK = ["eject:sdb", "bus:sda", "nic:52:54:00:00:00:51"]
+READY = ["file:vda", "hyperv", "video", "agent"]
+CHECK = ["crash", "eject:sdb", "bus:sda", "nic:52:54:00:00:00:51"]
 
 
 def proxy_of(xml, active=False):
@@ -82,7 +82,7 @@ class FixesTestCase(TestCase):
     def apply(self, *fixes, **data):
         response = self.client.post(reverse("instances:apply_fixes", args=[self.vm.pk]),
                                     {"fix": fixes, "seen": seen(self.definition()), **data})
-        self.assertRedirects(response, reverse("instances:instance", args=[self.vm.pk]) + "#optimize",
+        self.assertRedirects(response, reverse("instances:instance", args=[self.vm.pk]) + "#overview",
                              fetch_redirect_response=False)
         return [str(m) for m in get_messages(response.wsgi_request)][-1]
 
@@ -108,7 +108,7 @@ class FixesTestCase(TestCase):
         self.assertIsNone(moved.find("address"))
         self.assertEqual(tree.xpath("devices/interface/model/@type"), ["virtio"])
         self.assertEqual(dict(tree.find("devices/video/model").attrib), {"type": "vga", "heads": "1", "primary": "yes"})
-        self.assertEqual((tree.findtext("on_crash"), tree.find("devices/panic").get("model")), ("restart", "isa"))
+        self.assertEqual(tree.findtext("on_crash"), "destroy")
         self.assertTrue(tree.xpath("features/hyperv/vapic") and tree.xpath("clock/timer[@name='hypervclock']"))
         self.assertTrue(tree.xpath("devices/channel/target[@name='org.qemu.guest_agent.0']"))
         # what is left is not a setting: the block and network disks, and the drive the mock did not empty
@@ -129,7 +129,7 @@ class FixesTestCase(TestCase):
             self.proxy.apply_fixes(["crash"], "<domain/>")
 
     def test_an_acknowledged_finding_is_not_suggested(self):
-        self.vm.tuning_ack = {"on_crash": signature(self.vm, "on_crash", "destroy")}
+        self.vm.tuning_ack = {"on_crash": signature(self.vm, "on_crash", "restart")}
         self.vm.save(update_fields=["tuning_ack"])
         self.assertNotContains(self.client.get(self.url), 'value="crash"')
 
@@ -151,12 +151,13 @@ class FixesTestCase(TestCase):
         self.assertEqual(self.client.get(self.url).status_code, 403)
         self.assertEqual(self.client.post(apply, {"fix": "crash"}).status_code, 403)
 
-    def test_the_optimization_page_links_to_it(self):
-        self.assertContains(self.client.get(reverse("tuning")), "<h1", status_code=200)
-        self.assertContains(self.client.get(reverse("tuning_review", args=[self.vm.pk])),
-                            reverse("instances:instance", args=[self.vm.pk]) + "#optimize")
+    def test_optimization_offers_only_one_fix_action(self):
+        url = reverse("tuning_review", args=[self.vm.pk])
+        page = self.client.get(url)
+        self.assertContains(page, "data-remediate=")
+        self.assertNotContains(page, "#optimize")
         with mock.patch.object(Compute, "read_only", True):
-            self.assertNotContains(self.client.get(reverse("tuning_review", args=[self.vm.pk])), "#optimize")
+            self.assertNotContains(self.client.get(url), "data-remediate=")
 
     def finding(self, key):
         value = next(row[1] for row in (*findings(self.definition()), *pressure(self.vm.tuning_samples)) if row[0] == key)
@@ -198,7 +199,7 @@ class FixesTestCase(TestCase):
         AppSettings.objects.filter(key="WORKER_CONCURRENCY").update(value="4")
         self.use(XML, active=True)
         chosen = [f"{self.vm.pk}|{self.finding(key)}|{value}" for key, value in
-                  (("on_crash", "destroy"), ("snapshot-vdc", "block"), ("snapshot-vda", "volume"))]
+                  (("on_crash", "restart"), ("snapshot-vdc", "block"), ("snapshot-vda", "volume"))]
         self.client.post(reverse("tuning_remediate"), {"finding": [*chosen, "999|x|y", "junk"], "submission_key": "key-remediate1"})
         op = Operation.objects.get(kind="instances.remediate")
         self.assertEqual(op.params["items"], [[self.vm.pk, [self.finding("snapshot-vdc")]], [self.vm.pk, [self.finding("snapshot-vda")]],

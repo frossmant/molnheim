@@ -56,7 +56,7 @@
         <div class="row g-3">
             <div class="col-lg-3">
                 <h2 class="h6 fw-semibold mb-1" id="inventory-heading">{% trans "Inventory" %}</h2>
-                <p class="small text-body-secondary mb-0">{% trans "The virtual machines the members see, and the roles' virtual machine permissions count on." %}</p>
+                <p class="small text-body-secondary mb-0">{% trans "Choose which VMs members can see and manage with these roles." %}</p>
             </div>
             <div class="col-lg-9 form-section-fields">
                 <div role="radiogroup" aria-labelledby="inventory-heading">
@@ -71,29 +71,14 @@
                 {% for error in form.sites.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
                 {% for error in form.clusters.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
                 {% for error in form.instances.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
-                {# group_form.js shows the tree while Chosen is on; a branch opens where something in it is chosen #}
+                {% for error in form.vm_groups.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
                 <div id="inventory-tree" class="border rounded p-3 mt-2 overflow-auto" style="max-height: 28rem"{% if form.scope.value != "chosen" %} hidden{% endif %}>
                     <p class="small text-body-secondary">{% trans "Choosing one includes everything inside it, also groups and virtual machines added later." %}</p>
-                    {% for value, label, chosen, clusters in form.inventory_tree %}
-                    <div class="mb-2">
-                        <label class="fw-semibold"><input class="form-check-input me-1" type="checkbox" name="sites" value="{{ value }}"{% if chosen %} checked{% endif %}> <i class="bi bi-buildings" aria-hidden="true"></i> {{ label }}</label>
-                        {% for cluster, chosen, groups, vms in clusters %}
-                        <div class="ms-4 mt-1">
-                            <label><input class="form-check-input me-1" type="checkbox" name="clusters" value="{{ cluster.pk }}"{% if chosen %} checked{% endif %}> <i class="bi bi-diagram-3" aria-hidden="true"></i> {{ cluster.name }}</label>
-                            {% for value, name, depth, chosen in groups %}
-                            <label class="d-block text-break" style="margin-left: calc({{ depth }} * 1.25rem + 1.5rem)"><input class="form-check-input me-1" type="checkbox" name="vm_groups" value="{{ value }}"{% if chosen %} checked{% endif %}> <i class="bi bi-folder" aria-hidden="true"></i> {{ name }}</label>
-                            {% endfor %}
-                            {% if vms %}
-                            <details class="ms-4 small">
-                                <summary>{% blocktrans count count=vms|length %}{{ count }} virtual machine{% plural %}{{ count }} virtual machines{% endblocktrans %}</summary>
-                                {% for vm, chosen in vms %}
-                                <label class="d-block text-break"><input class="form-check-input me-1" type="checkbox" name="instances" value="{{ vm.pk }}"{% if chosen %} checked{% endif %}> {{ vm.name }}{% if vm.vm_group %} <span class="text-body-secondary">· {{ vm.vm_group }}</span>{% endif %}{% if vm.is_template %} · {% trans "Template" %}{% endif %}</label>
-                                {% endfor %}
-                            </details>
-                            {% endif %}
-                        </div>
-                        {% endfor %}
-                    </div>
+                    {% for org, sites, count in form.inventory_tree %}
+                    <details open>
+                        <summary class="fw-semibold"><i class="bi bi-people" aria-hidden="true"></i> {% if org %}{{ org }}{% else %}{% trans "Default" %}{% endif %} <span class="badge rounded-pill text-bg-secondary">{{ count }}</span></summary>
+                        <div class="ms-4">{% include "admin/inventory_choices.html" with nodes=sites only %}</div>
+                    </details>
                     {% endfor %}
                 </div>
             </div>

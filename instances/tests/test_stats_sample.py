@@ -27,6 +27,21 @@ STATS_JS = settings.BASE_DIR / "static" / "js" / "instance_stats.js"
 SAMPLE = {"key": [7, 4, ["vda"], [["52:54:00:00:00:01", "vnet0"]]], "counters": [1, [[2, 3]], [[4, 5]], 100.0]}
 
 
+class MemoryReadingsTestCase(unittest.TestCase):
+    def test_guest_memory_is_independent_of_host_overhead(self):
+        from unittest.mock import Mock
+        from vrtManager.instance import wvmInstance
+
+        vm = Mock()
+        vm.get_status.return_value = 1
+        stats = {"actual": 2048, "rss": 2100, "available": 1900, "usable": 600}
+        vm.instance.memoryStats.return_value = stats
+        self.assertEqual(wvmInstance.mem_usage(vm), {
+            "total": 2048, "used": 2100, "guest_total": 1900, "guest_used": 1300})
+        del stats["usable"]
+        self.assertEqual(wvmInstance.mem_usage(vm), {"total": 2048, "used": 2100})
+
+
 class StatsViewTestCase(TestCase):
     def setUp(self):
         self.compute = Compute.objects.create(name="stats", hostname="192.0.2.1", login="u", password="p", type=1)

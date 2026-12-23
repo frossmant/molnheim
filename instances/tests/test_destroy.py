@@ -53,6 +53,47 @@ class DestroyOrderTestCase(TransactionTestCase):
         DeleteInstance().precheck(op, ctx)
         return DeleteInstance().run(op, ctx)
 
+    def test_unchecking_every_disk_keeps_all_files(self):
+        self.run_job(self.queue(disk_review=["", "disk"]))
+        self.proxy.delete.assert_called_once()
+        self.proxy.split_disk_paths_by_use.assert_not_called()
+        self.proxy.get_volume_by_path.assert_not_called()
+
+    def reviewed_disks(self):
+        from vrtManager.instance import wvmInstance
+
+        disks = [{"dev": "vda", "path": "/a"}, {"dev": "vdb", "path": "/b"}]
+        self.proxy.get_disk_devices.return_value = disks
+        self.proxy._seed_path.return_value = "/seed"
+        self.proxy._snapshot_chain_files.return_value = []
+        self.proxy.paths_used_by_other_domains.return_value = set()
+        self.proxy.split_disk_paths_by_use.side_effect = lambda elsewhere, retain: (
+            wvmInstance.split_disk_paths_by_use(self.proxy, retain=retain))
+        page = self.client.get(reverse("instances:destroy", args=[self.instance.pk]))
+        self.assertContains(page, 'name="selected_disk"', count=2)
+        return sorted(utils.deletion_disks(disks))
+
+    def test_delete_just_one_file(self):
+        keys = self.reviewed_disks()
+        key = next(iter(utils.deletion_disks([{"path": "/b"}])))
+        self.run_job(self.queue(disk_review=keys, selected_disk=[key]))
+        self.proxy.get_volume_by_path.assert_called_once_with("/b")
+
+    def test_delete_all_reviewed_files(self):
+        keys = self.reviewed_disks()
+        self.run_job(self.queue(disk_review=keys, selected_disk=keys))
+        self.assertEqual({call.args[0] for call in self.proxy.get_volume_by_path.call_args_list},
+                         {"/a", "/b", "/seed"})
+
+    def test_changed_disk_selection_blocks_shutdown(self):
+        keys = self.reviewed_disks()
+        self.proxy.get_disk_devices.return_value = [{"path": "/new"}]
+        self.proxy.instance.isActive.return_value = True
+        with self.assertRaises(OperationError):
+            self.run_job(self.queue(disk_review=keys, selected_disk=keys))
+        self.proxy.force_shutdown.assert_not_called()
+        self.proxy.delete.assert_not_called()
+
     def test_the_page_queues_the_delete_and_changes_nothing(self):
         response = self.client.post(reverse("instances:destroy", args=[self.instance.id]),
                                     {"submission_key": "key-destroy01", "delete_disk": "true"})

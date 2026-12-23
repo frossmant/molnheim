@@ -1751,7 +1751,8 @@ class DeleteInstance(Kind):
 
     def normalize(self, raw):
         return {"instance": int(raw["instance"]), "delete_disk": bool(raw.get("delete_disk")),
-                "delete_nvram": bool(raw.get("delete_nvram"))}
+                "delete_nvram": bool(raw.get("delete_nvram")),
+                **({key: raw[key] for key in ("disk_review", "selected_disk")} if "disk_review" in raw else {})}
 
     def validate(self, user, params):
         unprotected(_deletable(user, params["instance"]))
@@ -1774,8 +1775,19 @@ class DeleteInstance(Kind):
         to_delete, shared = [], []
         if op.params["delete_disk"]:
             # known before the VM is stopped: a host that cannot be checked stops nothing
+            def keep_unchecked(disks, files):
+                choices = utils.deletion_disks(disks)
+                selected = set(op.params["selected_disk"])
+                if sorted(choices) != op.params["disk_review"] or not selected.issubset(choices):
+                    raise util.OperationError(gettext_noop("The VM disks changed. Review the disk list again."))
+                if selected == choices.keys():
+                    return set()
+                # Partial removal keeps snapshot files, seeds and all unselected chains.
+                return set(files) - {choices[key]["path"] for key in selected}
+
             to_delete, shared = proxy.split_disk_paths_by_use(
-                lambda own: utils.paths_used_on_other_computes(instance.compute, own))
+                lambda own: utils.paths_used_on_other_computes(instance.compute, own),
+                **({"retain": keep_unchecked} if "disk_review" in op.params else {}))
         ctx.record_intent(to_delete=to_delete, shared=shared)
         ctx.set_phase(gettext_noop("Deleting the VM"))
         # paused and other active states stop too, or the VM runs on as a transient domain

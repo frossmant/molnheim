@@ -5,7 +5,7 @@
 <form method="post" action="{% url 'instances:set_cpu_type' instance.pk %}" class="d-flex flex-wrap gap-2">
     {% csrf_token %}
     <select class="form-select w-auto" name="cpu_type" aria-label="{% trans 'CPU type' %}" required>
-        <option value="">{% trans "Choose a CPU type" %}</option>
+        <option value="" selected disabled>{{ cpu.current|default:_("Hypervisor default") }}</option>
         {% for choice in cpu.choices %}<option value="{{ choice }}">{{ choice }}</option>{% endfor %}
     </select>
     <button class="btn btn-primary">{% trans "Save CPU type" %}</button>

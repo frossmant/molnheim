@@ -8,7 +8,7 @@
             {% if instance.protected %}
             <p class="mb-0">{% trans "This VM is protected: an administrator turns its protection off on the Settings tab first." %}</p>
             {% elif can_delete %}
-            <a href="{% url 'instances:destroy' instance.id %}" class="btn btn-danger mb-2">{% trans "Review destruction" %}</a>
+            <a href="{% url 'instances:destroy' instance.id %}" class="btn btn-danger mb-2">{% trans "Delete Virtual Machine" %}</a>
             <p class="small text-body-secondary mb-0">{% trans "The next page shows what goes and lets you keep the disk files." %}</p>
             {% else %}
             <p class="mb-0">{% trans "Only the owners allowed to delete this VM and administrators can destroy it." %}</p>

@@ -175,13 +175,13 @@ class StorageMixin:
         xml_disk += """</disk>"""
         self._attach_device(xml_disk)
 
-    def detach_disk(self, target_dev):
+    def detach_disk(self, target_dev, *, cdrom_only=False):
         """Detach target_dev from each definition that has it, as that definition describes it."""
         found = False
         for xml_flags, affect in self._definitions():
             tree = etree.fromstring(self._XMLDesc(xml_flags))
             disks = tree.xpath("./devices/disk[target/@dev=$dev]", dev=target_dev)
-            if disks:
+            if disks and (not cdrom_only or disks[0].get("device") == "cdrom"):
                 found = True
                 self.instance.detachDeviceFlags(etree.tostring(disks[0]).decode(), affect)
         if not found:
@@ -193,7 +193,7 @@ class StorageMixin:
         drive = "./devices/disk[@device='cdrom'][target/@dev=$dev]"
         live = etree.fromstring(self._XMLDesc(0)).xpath(drive, dev=target_dev) if self.instance.isActive() else []
         if not live or live[0].find("target").get("bus") in ("scsi", "usb"):
-            self.detach_disk(target_dev)
+            self.detach_disk(target_dev, cdrom_only=True)
             return False
         saved = etree.fromstring(self._XMLDesc(VIR_DOMAIN_XML_INACTIVE)).xpath(drive, dev=target_dev)
         if saved and self.instance.isPersistent():

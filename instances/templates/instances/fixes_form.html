@@ -39,7 +39,7 @@
         </select>
         <button type="submit" class="btn btn-primary">{% trans "Move disk" %}</button>
     </div>
-    <p class="form-text text-break mb-0">{% blocktrans with path=row.path %}The disk is copied into the pool, a running VM's without stopping it, and the VM uses the copy; {{ path }} is deleted then, unless a VM or volume of any host uses it.{% endblocktrans %}</p>
+    <p class="form-text text-break mb-0">{% blocktrans with path=row.path %}A running VM stays online while the disk is copied and new writes are synchronized. When the copy is ready, the VM switches to it without a restart. A stopped VM uses the copy at its next start. The original file ({{ path }}) is deleted only after the switch and only if no other VM or volume uses it.{% endblocktrans %}</p>
     {% else %}
     <p class="small mb-0">{% blocktrans with size=row.size|binary_size %}No storage pool of disk files on this host has {{ size }} free. Add one or free space, then come back.{% endblocktrans %}</p>
     {% endif %}

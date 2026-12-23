@@ -1015,6 +1015,10 @@ def destroy(request, pk):
         if not options.is_valid():
             messages.error(request, _("Invalid options: %(options)s") % {"options": ", ".join(options.errors)})
             return redirect(reverse("instances:destroy", args=[pk]))
+        if "disk_review" in request.POST:
+            selected = sorted(set(request.POST.getlist("selected_disk")))
+            options.validated_data.update(delete_disk=bool(selected), selected_disk=selected,
+                                          disk_review=sorted(set(request.POST.getlist("disk_review")) - {""}))
         try:
             op = jobs.submit("instance.delete", request.user, {"instance": pk, **options.validated_data},
                              request.POST.get("submission_key", ""))
@@ -1033,6 +1037,7 @@ def destroy(request, pk):
         {
             "show_host": sees_all(request.user),
             "instance": instance,
+            "disk_choices": {} if instance.protected else utils.deletion_disks(instance.disks + instance.config_disks),
             # get_instance(perm_type="delete") above already refused the rest
             "can_delete": True,
         },

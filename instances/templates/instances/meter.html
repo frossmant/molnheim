@@ -1,7 +1,11 @@
 {% load i18n %}
 <div class="card card-body p-3 vm-meter" data-meter="{{ metric }}">
-  <span class="small text-body-secondary">{{ label }}</span>
-  <strong class="fs-5 my-1">—</strong>
+  <span class="small text-body-secondary">{{ label }}{% if metric == "ram" %} <abbr tabindex="0" title="{% trans 'Resident Set Size is physical host RAM occupied by the VM process, including overhead. It can exceed assigned RAM. Guest memory use may differ.' %}">(RSS)</abbr>{% endif %}</span>
+  <strong class="{% if metric == 'ram' %}fs-6{% else %}fs-5{% endif %} my-1">—</strong>
+  {% if metric == "ram" %}
+  <small class="text-body-secondary mb-1">{% trans "Resident / assigned" %}</small>
+  <small data-guest-ram hidden>{% trans "Guest used / total" %} <span></span></small>
+  {% endif %}
   <svg viewBox="0 0 240 52" preserveAspectRatio="none" aria-hidden="true" focusable="false">
     <path class="vm-grid-line" d="M0 2H240 M0 26H240 M0 50H240"/>
     <path class="vm-trend" d=""/>

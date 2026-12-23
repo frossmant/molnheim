@@ -37,7 +37,8 @@ class PendingEditsTestCase(TestCase):
         ):
             proxy = wvm.return_value
             proxy.get_status.return_value = status
-            proxy._XMLDesc.return_value = "<domain><devices/></domain>"  # read for the external snapshot warning
+            proxy.instance.snapshotNum.return_value = 0
+            proxy._XMLDesc.return_value = "<domain><devices/></domain>"
             proxy.get_memory.return_value = proxy.get_cur_memory.return_value = 1024
             proxy.get_max_memory.return_value = 4096
             getters = {"get_vcpu": (1, 1), "get_cur_vcpu": (1, 1), "get_title": ("", ""),
@@ -76,8 +77,10 @@ class PendingEditsTestCase(TestCase):
         self.assertTrue(doc.xpath("//*[@id='mainTabMenuContent']/*[@id='network']"))
         self.assertTrue(doc.xpath("//*[@id='settings']//*[@id='options']//*[@id='rename-vm']"))
         self.assertTrue(doc.xpath("//*[@id='advanced']//*[@id='options-crash']"))
-        self.assertEqual(set(doc.xpath("//*[@id='vm-operations']//button[@role='tab']/@aria-controls")),
-                         {"snapshots", "migrate", "clone"})
+        self.assertEqual(set(doc.xpath("//*[@id='vm-operations']//button[@data-operation]/@aria-controls")),
+                         {"snapshots-dialog", "migrate-dialog", "clone-dialog"})
+        self.assertTrue(doc.xpath("//*[@id='vm-operations']//a[@data-delete-dialog]"))
+        self.assertNotIn("Review destruction", doc.text_content())
         self.assertTrue(doc.xpath("//*[@id='vm-operations']//a[contains(@href,'#scheduled-power')]"))
         with patch("instances.models.wvmInstance") as wvm:
             vm = wvm.return_value
@@ -88,6 +91,7 @@ class PendingEditsTestCase(TestCase):
             vm.get_memory.return_value = vm.get_cur_memory.return_value = 1024
             response = self.client.get(doc.get_element_by_id("processor-form").get("data-url"))
             self.assertContains(response, "Haswell")
+            self.assertContains(response, '<option value="" selected disabled>host-model</option>')
             self.assertContains(response, 'id="settings-cur_vcpu"')
             self.assertContains(response, 'id="settings-max_memory"')
 

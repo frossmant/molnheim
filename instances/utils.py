@@ -181,6 +181,13 @@ def used_anywhere(path, skip=None):
     return answer[0] if answer else True
 
 
+def deletion_disks(disks):
+    """Deduplicate live and saved files without exposing host paths to owners."""
+    from hashlib import sha256
+
+    return {sha256(d["path"].encode()).hexdigest(): d for d in disks if d.get("path")}
+
+
 def disk_gib(disks):
     """The size of the disks in whole GiB each, as the quota counts them."""
     return sum(int(disk["size"] or 0) >> 30 for disk in disks)

@@ -1,45 +1,34 @@
 {% extends 'base.html' %}
 {% load i18n %}
 {% load operations %}
-{% block title %}{% blocktrans with name=instance.name %}Destroy {{ name }}{% endblocktrans %}{% endblock title %}
+{% block title %}{% blocktrans with name=instance.name %}Delete {{ name }}{% endblocktrans %}{% endblock title %}
 
 {% block page_heading %}
-{% blocktrans with name=instance.name %}Destroy {{ name }}{% endblocktrans %}{% if show_host %} <small class="text-body-secondary fs-6">{% blocktrans with host=instance.compute.name %}on {{ host }}{% endblocktrans %}</small>{% endif %}
+{% blocktrans with name=instance.name %}Delete {{ name }}{% endblocktrans %}{% if show_host %} <small class="text-body-secondary fs-6">{% blocktrans with host=instance.compute.name %}on {{ host }}{% endblocktrans %}</small>{% endif %}
 {% endblock page_heading %}
 
 {% block content %}
-<p class="small">{% trans "The VM's definition, saved state and snapshot records are removed. A running VM is forced off first; what the guest has not written to disk is lost." %}</p>
+<div id="delete-review">
+<p class="small">{% trans "The VM's definition, saved state and snapshot records are removed. A running VM is forced off first. Unsaved data will be lost." %}</p>
 {% if instance.protected %}
 <div class="alert alert-warning" role="status">{% trans "This VM is protected: an administrator turns its protection off on the Settings tab first." %}</div>
 <a class="btn btn-secondary" href="{% url 'instances:instance' instance.id %}">{% trans "Cancel" %}</a>
 {% else %}
 <form action="{% url 'instances:destroy' instance.id %}" method="post" id="delete_form">{% csrf_token %}{% submission_key %}
+    <input type="hidden" name="disk_review" value="">
+    {% if disk_choices %}
     <fieldset class="mb-3">
-        <legend class="h6">{% trans "What should happen to the files?" %}</legend>
-        <div class="row g-2">
-            <div class="col-12 col-md-6">
-                <label class="border rounded p-3 d-block h-100">
-                    <input class="form-check-input me-2" type="radio" name="delete_disk" value="true" checked>
-                    <strong>{% trans "Delete disk files" %}</strong>
-                    <span class="small d-block mt-2">{% trans "With them go this VM's external snapshot files, snapshot memory files and cloud-init seed." %}</span>
-                </label>
-            </div>
-            <div class="col-12 col-md-6">
-                <label class="border rounded p-3 d-block h-100">
-                    <input class="form-check-input me-2" type="radio" name="delete_disk" value="false">
-                    <strong>{% trans "Keep the disk files" %}</strong>
-                    <span class="small d-block mt-2">{% trans "They stay with their internal snapshot data; the snapshot records still go with the VM." %}</span>
-                </label>
-            </div>
-        </div>
-    </fieldset>
-    {% if instance.config_disks %}
-    <p class="small fw-semibold mb-1">{% trans "Disks" %}</p>
-    <ul class="small ps-3">
-        {% for disk in instance.config_disks %}
-        <li><strong>{{ disk.dev }}</strong>{% if request.user.is_superuser %} <span class="text-break">{{ disk.path|default:_("no file") }}</span>{% endif %}</li>
+        <legend class="h6">{% trans "Disks to delete" %}</legend>
+        <p class="small">{% trans "Uncheck any disk to keep its files. Clear all disks to keep them all." %}</p>
+        {% for key,disk in disk_choices.items %}
+        <input type="hidden" name="disk_review" value="{{ key }}">
+        <label class="d-block border rounded p-2 mb-1 text-break">
+            <input type="checkbox" class="form-check-input me-2" name="selected_disk" value="{{ key }}" checked>
+            <strong>{{ disk.dev }}</strong>{% if request.user.is_superuser %} {{ disk.path }}{% endif %}
+        </label>
         {% endfor %}
-    </ul>
+        <p class="form-text">{% trans "Selecting all disks also removes private external snapshot files, snapshot memory and the cloud-init seed." %}</p>
+    </fieldset>
     {% endif %}
     <p class="small text-body-secondary">{% trans "A file another VM uses on any of the panel's hosts, directly or under its own disk, is kept, and so is the template a disk was made from. If a host cannot be checked, the VM is not destroyed." %}</p>
     {% if instance.nvram %}
@@ -54,8 +43,9 @@
     <div class="border-top pt-3 d-flex flex-wrap align-items-center gap-2">
         <span class="small text-danger me-auto">{% trans "This cannot be undone." %}</span>
         <a class="btn btn-outline-secondary" href="{% url 'instances:instance' instance.id %}">{% trans "Cancel" %}</a>
-        <button class="btn btn-danger" type="submit" name="delete">{% trans "Destroy VM" %}</button>
+        <button class="btn btn-danger" type="submit" name="delete">{% trans "Delete Virtual Machine" %}</button>
     </div>
 </form>
 {% endif %}
+</div>
 {% endblock content %}

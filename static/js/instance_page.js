@@ -34,6 +34,35 @@
         });
         dialog.addEventListener("hidden.bs.modal", () => dialog.returnFocus?.focus());
     });
+    const removeVM = document.querySelector("[data-delete-dialog]");
+    removeVM?.addEventListener("click", event => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+        event.preventDefault();
+        const dialog = document.getElementById("delete-dialog");
+        const body = dialog.querySelector(".modal-body");
+        async function read() {
+            body.replaceChildren();
+            const notice = panelFeedback.notice(body);
+            panelFeedback.loading(notice);
+            try {
+                const review = await panelFeedback.fragment(removeVM.href, "#delete-review");
+                review.querySelectorAll("a.btn").forEach(cancel => {
+                    const button = document.createElement("button");
+                    button.type = "button";
+                    button.className = cancel.className;
+                    button.textContent = cancel.textContent;
+                    button.dataset.bsDismiss = "modal";
+                    cancel.replaceWith(button);
+                });
+                if (notice.isConnected) body.replaceChildren(review);
+            } catch {
+                panelFeedback.failed(notice, read);
+            }
+        }
+        bootstrap.Modal.getOrCreateInstance(dialog).show(removeVM);
+        read();
+    });
+
     const schedule = document.querySelector("[data-schedule-dialog]");
     schedule?.addEventListener("click", event => {
         if (event.ctrlKey || event.metaKey || event.shiftKey) return;

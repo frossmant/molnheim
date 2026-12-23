@@ -35,9 +35,13 @@
                     {% if cd.leaving %}
                     <span class="badge text-bg-light border">{% trans "Removed at the next start" %}</span>
                     {% else %}
-                    <button type="submit" class="btn btn-sm btn-outline-secondary" formaction="{% url 'instances:detach_cdrom' instance.id cd.dev %}" formmethod="post">{% trans "Detach" %}</button>
+                    <button type="submit" class="btn btn-sm btn-outline-danger" formaction="{% url 'instances:detach_cdrom' instance.id cd.dev %}" formmethod="post" formnovalidate>{% trans "Delete CD-ROM drive" %}</button>
                     {% endif %}
                 </div>
+                {% if not cd.leaving %}
+                <p class="form-text">{% trans "Deleting the drive keeps the ISO file." %}
+                {% if instance.status != 5 and cd.bus == "ide" or instance.status != 5 and cd.bus == "sata" %}{% trans "The drive disappears after a full shutdown and start." %}{% endif %}</p>
+                {% endif %}
                 {% if cd.bus == "usb" %}
                 {# libvirt has no empty USB drive: it is detached, not ejected #}
                 {% elif cd.image %}

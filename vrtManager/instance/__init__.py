@@ -832,9 +832,10 @@ class wvmInstance(PowerMixin, StorageMixin, NetworkMixin, SnapshotsMixin, Clonin
             mem_stats = self.instance.memoryStats()
             rss = mem_stats["rss"] if "rss" in mem_stats else 0
             total = mem_stats["actual"] if "actual" in mem_stats else 0
-            available = total - rss
-            if available < 0:
-                available = 0
+            # Balloon statistics may be absent even when RSS is known.
+            guest, usable = mem_stats.get("available"), mem_stats.get("usable")
+            if guest and usable is not None and 0 <= usable <= guest:
+                mem_usage.update(guest_total=guest, guest_used=guest - usable)
 
             mem_usage["used"] = rss
             mem_usage["total"] = total
@@ -1060,7 +1061,7 @@ class wvmInstance(PowerMixin, StorageMixin, NetworkMixin, SnapshotsMixin, Clonin
         are this VM's: their backing files do not count."""
         return self.paths_in_use(self.instance.UUIDString(), own)
 
-    def split_disk_paths_by_use(self, elsewhere=None):
+    def split_disk_paths_by_use(self, elsewhere=None, *, retain=None):
         """This VM's disk paths, split into (only this VM, also used by another
         domain). Its disks are those it runs with and those of its next start.
         With external snapshots, the files below a disk that the snapshots
@@ -1069,7 +1070,8 @@ class wvmInstance(PowerMixin, StorageMixin, NetworkMixin, SnapshotsMixin, Clonin
         paths of these that other hosts use."""
         self.refresh_instance_pools()
         own = []
-        for disk in self.get_disk_devices() + self.get_disk_devices(config=True):
+        disks = self.get_disk_devices() + self.get_disk_devices(config=True)
+        for disk in disks:
             if disk["path"] and disk["path"] not in own:
                 own.append(disk["path"])
         own += self._snapshot_chain_files(own)
@@ -1079,6 +1081,8 @@ class wvmInstance(PowerMixin, StorageMixin, NetworkMixin, SnapshotsMixin, Clonin
         used_elsewhere = self.paths_used_by_other_domains(own)
         if elsewhere:
             used_elsewhere |= elsewhere(own)
+        retained = retain(disks, own) if retain else set()
+        used_elsewhere |= retained
         # a kept file keeps the files below it
         for path in [path for path in own if path in used_elsewhere]:
             while (path := self.backing_path(path)) and path not in used_elsewhere:
@@ -1093,7 +1097,7 @@ class wvmInstance(PowerMixin, StorageMixin, NetworkMixin, SnapshotsMixin, Clonin
 
         return (
             sorted((path for path in own if path not in used_elsewhere), key=below, reverse=True),
-            [path for path in own if path in used_elsewhere],
+            [path for path in own if path in used_elsewhere and path not in retained],
         )
 
     def _seed_path(self):

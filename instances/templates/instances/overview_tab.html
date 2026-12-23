@@ -24,7 +24,7 @@
       <a class="small" href="#graphics">{% trans "View stats" %} ↗</a>
     </div>
     <div class="vm-meter-grid">
-    {% trans "CPU" as cpu %}{% trans "RAM (RSS)" as ram %}{% trans "Network" as network %}{% trans "Disk I/O" as disk %}
+    {% trans "CPU" as cpu %}{% trans "Host RAM" as ram %}{% trans "Network" as network %}{% trans "Disk I/O" as disk %}
     {% include "instances/meter.html" with label=cpu metric="cpu" %}
     {% include "instances/meter.html" with label=ram metric="ram" %}
     {% include "instances/meter.html" with label=network metric="network" %}

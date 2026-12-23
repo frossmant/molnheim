@@ -1,0 +1,34 @@
+{% load i18n %}
+{# what to know of the VM, under the meters of its overview; the badge by its name leads here (views.instance: notice_count) #}
+<section class="mb-3" id="vm-notifications" aria-labelledby="vm-notifications-title" tabindex="-1">
+  <h2 class="h5" id="vm-notifications-title">{% trans "Notifications" %}</h2>
+  {% if can_see_details and instance.config_drift %}
+  <form class="alert alert-warning" method="post" action="{% url 'instances:keep_running' instance.id %}">{% csrf_token %}
+    <input type="hidden" name="seen" value="{{ instance.drift_seen }}">
+    <strong><i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i> {% trans "The running configuration of this virtual machine differs from its saved settings." %}</strong>
+    {% if can_fix %}
+    <div>{% trans "Fix Settings saves the running settings; the VM is not restarted. To use the saved ones instead, shut it down and start it again. A restart from inside the guest is not enough." %}</div>
+    <button type="submit" class="btn btn-sm btn-primary mt-2" data-confirm="{% trans 'Save the running values of the chosen settings? Changes that wait for the next start are lost.' %}">{% trans "Fix Settings" %}</button>
+    {% else %}
+    <div>{% trans "Shut it down and start it again to use the saved ones. A restart from inside the guest is not enough." %}</div>
+    {% endif %}
+    {# its boxes are sent with the button above, closed too: all are chosen until one is cleared #}
+    <details class="mt-2">
+      <summary>{% blocktrans count counter=instance.config_drift|length %}{{ counter }} difference{% plural %}{{ counter }} differences{% endblocktrans %}</summary>
+      {# the values name files and devices of the host: for its administrators #}
+      {% if request.user.is_superuser %}
+      <div class="table-responsive"><table class="table table-sm mb-0 mt-2 small">
+        <thead><tr>{% if can_fix %}<th scope="col"><span class="visually-hidden">{% trans "Choose" %}</span></th>{% endif %}<th scope="col">{% trans "Setting" %}</th><th scope="col">{% trans "Running" context "settings" %}</th><th scope="col">{% trans "Saved" context "settings" %}</th></tr></thead>
+        <tbody>{% for row in instance.config_drift %}<tr>{% if can_fix %}<td><input class="form-check-input" type="checkbox" name="keep" value="{{ row.key }}" id="keep-{{ forloop.counter }}" checked></td>{% endif %}<th scope="row" class="fw-normal text-break">{% if can_fix %}<label for="keep-{{ forloop.counter }}">{{ row.label }}</label>{% else %}{{ row.label }}{% endif %}</th><td class="text-break">{{ row.now }}</td><td class="text-break">{{ row.next }}</td></tr>{% endfor %}</tbody>
+      </table></div>
+      {% else %}<ul class="mb-0 mt-1">{% for row in instance.config_drift %}<li class="text-break">{{ row.label }}</li>{% endfor %}</ul>{% endif %}
+    </details>
+  </form>
+  {% endif %}
+  {% if can_snapshot and instance.snapshot_warning %}
+  <div class="alert alert-warning" role="status"><i class="bi bi-exclamation-triangle-fill"></i>
+      {% trans "External snapshots unavailable" %} · {{ instance.snapshot_warning }}
+      {% if instance.snapshot_fixed_next_start %}<div>{% trans "This is fixed: shut the VM down and start it again to use the new settings." %}</div>
+      {% elif request.user.is_superuser and not compute.read_only and not instance.is_template %}<a class="btn btn-sm btn-primary ms-2" href="#optimize">{% trans "Fix Settings" %}</a>{% endif %}</div>
+  {% endif %}
+</section>

@@ -469,16 +469,28 @@
 
     // A user can switch tabs after following a shortcut. Selecting the same
     // shortcut again would leave the URL unchanged and fire no hashchange.
-    document.getElementById("tree-actions")?.addEventListener("click", event => {
+    ["tree-actions", "vm-summary", "vm-notifications"].forEach(id => document.getElementById(id)?.addEventListener("click", event => {
         const link = event.target.closest("a");
         if (link?.hash && link.href === location.href && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
             event.preventDefault();
-            restoreInstanceTab(document, link.hash, show_tab, load_osinfo);
+            openSection();
         }
-    });
+    }));
+
+    // what was in a hidden pane when the browser looked for it is brought into view
+    function openSection() {
+        restoreInstanceTab(document, location.hash, show_tab, load_osinfo);
+        const target = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
+        if (!target) return;
+        const isPane = target.classList.contains("tab-pane");
+        // the notifications are a part of the Overview tab
+        const holder = isPane ? null : target.closest(".tab-pane");
+        if (holder) show_tab("#" + holder.id);
+        if (holder || isPane && target.getBoundingClientRect().top < 0) target.scrollIntoView();
+    }
 
     // the tab a redirect points to; a template opens on its clone form
-    window.addEventListener("hashchange", () => restoreInstanceTab(document, location.hash, show_tab, load_osinfo));
+    window.addEventListener("hashchange", openSection);
     restoreInstanceTab(document, location.hash || summary.dataset.opensOn, show_tab, load_osinfo);
     // none open (a template has no Access tab): the first section the page has
     if (!document.querySelector("#navbtn .nav-link.active")) {

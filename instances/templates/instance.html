@@ -23,12 +23,6 @@
 
     </div>
     {% endif %}
-    {% if can_snapshot and instance.snapshot_warning %}
-    <div class="alert alert-warning" role="status"><i class="bi bi-exclamation-triangle-fill"></i>
-        {% trans "External snapshots unavailable" %} · {{ instance.snapshot_warning }}
-        {% if instance.snapshot_fixed_next_start %}<div>{% trans "This is fixed: shut the VM down and start it again to use the new settings." %}</div>
-        {% elif request.user.is_superuser and not compute.read_only and not instance.is_template %}<a class="btn btn-sm btn-primary ms-2" href="#optimize">{% trans "Fix Settings" %}</a>{% endif %}</div>
-    {% endif %}
     {# the VM at a glance in one card: who and where it is, what it has, and its sections as the card's footer #}
     <section class="card mb-3" aria-labelledby="vm-name" id="vm-summary" {% if instance.config_drift is not None %}data-differs="{{ instance.config_drift|yesno:'1,' }}"{% endif %} {% if can_snapshot %}data-snapshot-warning="{{ instance.snapshot_warning }}"{% endif %} data-status="{{ instance.status }}" data-reason="{{ instance.state_and_reason.1 }}"
              data-status-url="{% url 'instances:status' instance.id %}" {% if can_see_details %}data-osinfo-url="{% url 'instances:osinfo' instance.id %}"{% endif %}
@@ -46,6 +40,7 @@
                         {% vm_state instance.status as state %}
                         <span class="badge text-bg-{{ state.1 }}">{{ state.0 }}</span>
                         {% if instance.is_template %}<span class="badge text-bg-light border">{% trans "Template" %}</span>{% endif %}
+                        {% if notice_count %}<a class="badge text-bg-warning text-decoration-none" href="#vm-notifications"><i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i> {% blocktrans count counter=notice_count %}{{ counter }} notification{% plural %}{{ counter }} notifications{% endblocktrans %}</a>{% endif %}
                         {% include 'common/tag_badges.html' with tags=instance.tags.all %}
                     </div>
                     {% if instance.title %}<p class="text-body-secondary mb-1">{{ instance.title }}</p>{% endif %}
@@ -157,6 +152,8 @@
 
         </div>
     </div>
+    {# below the tabs for one who has no Overview tab, which shows them #}
+    {% if notice_count and instance.is_template or notice_count and not can_see_details %}{% include 'instances/notifications.html' %}{% endif %}
 
     </div>
 {% endblock %}

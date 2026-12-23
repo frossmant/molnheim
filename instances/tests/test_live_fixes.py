@@ -74,7 +74,8 @@ class LiveFixesTestCase(TestCase):
         response = self.client.post(reverse("instances:apply_fixes", args=[vm.pk]), {"fix": fixes, "seen": seen(vm.inst_xml)},
                                     follow=True)
         self.assertContains(response, "settings fixed")
-        self.assertContains(response, "The running VM differs from its saved settings")
+        self.assertContains(response, "The running configuration of this virtual machine differs from its saved settings.")
+        self.assertContains(response, 'href="#vm-notifications"')
         self.assertTrue(Instance.objects.get(pk=vm.pk).config_differs)
         self.assertContains(response, "This is fixed")  # the running VM keeps its disks until it starts again
         self.assertContains(self.client.get(reverse("instances:suggested_fixes", args=[vm.pk])), "Nothing to fix.")

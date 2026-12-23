@@ -1,4 +1,4 @@
-"""What a running VM has otherwise than its saved definition: the comparison, the inventory's colour and the overview's warning."""
+"""What a running VM has otherwise than its saved definition: the comparison, the inventory's colour and the VM page's notification."""
 import re
 import subprocess
 from pathlib import Path
@@ -168,7 +168,14 @@ class ShownTests(TestCase):
         self.client.force_login(user)
         self.keep(changed, keep=["memory:"]).assert_not_called()
 
-    def test_the_overview_lists_them_and_tells_values_to_administrators(self):
+    def test_the_section_the_badge_leads_to_has_an_id_of_its_own(self):
+        root = Path(settings.BASE_DIR)
+        self.assertIn('href="#vm-notifications"', (root / "instances/templates/instance.html").read_text())
+        self.assertIn('id="vm-notifications"', (root / "instances/templates/instances/notifications.html").read_text())
+        # the panel's own frame around every page: its pop-ups are #notifications
+        self.assertFalse([path.name for path in (root / "templates").glob("*.html") if 'id="vm-notifications"' in path.read_text()])
+
+    def test_the_notification_lists_them_and_tells_values_to_administrators(self):
         changed = SAVED.replace("/vm/a.qcow2", "/vm/b.qcow2")
         with patch.object(Instance, "proxy", PropertyMock()) as proxy, patch.object(Instance, "inst_xml", changed):
             proxy.return_value._XMLDesc.return_value = RUNNING
@@ -181,13 +188,14 @@ class ShownTests(TestCase):
         shown = {}
         for admin in (True, False):
             request.user = Mock(is_superuser=admin)
-            with patch("django.template.loader_tags.IncludeNode.render", return_value=""):
-                shown[admin] = render_to_string("instances/overview_tab.html", {"instance": Mock(
-                    id=1, config_drift=rows, networks=[], disks=[]), "request": request, "can_fix": admin})
+            shown[admin] = render_to_string("instances/notifications.html", {
+                "instance": Mock(id=1, config_drift=rows), "request": request, "can_fix": admin, "can_see_details": True})
         self.assertIn("/vm/b.qcow2", shown[True])
         self.assertIn('value="disk:vda"', shown[True])
         self.assertIn("Disk vda", shown[False])
-        self.assertNotIn("<form", shown[False])
+        # one click saves them all; the list below the button is to look at, or to clear one
+        self.assertLess(shown[True].index('type="submit"'), shown[True].index("<details"))
+        self.assertNotIn('type="submit"', shown[False])
         self.assertNotIn("/vm/", shown[False])
 
 

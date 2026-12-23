@@ -419,6 +419,9 @@ def _instance_page(request, pk, instance, compute):
         "publickeys": publickeys,
         "userinstances": userinstances,
         "can_see_details": "details" in rights,
+        # the notifications under the overview's meters (instances/notifications.html)
+        "notice_count": bool(can_snapshot and instance.snapshot_warning)
+        + bool("details" in rights and not instance.is_template and instance.config_drift),
         "can_access": can_open_console or (can_change and "True" in (
             app_settings.SHOW_ACCESS_ROOT_PASSWORD, app_settings.SHOW_ACCESS_SSH_KEYS)),
         "can_manage_console": can_manage_console,

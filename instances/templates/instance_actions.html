@@ -1,14 +1,16 @@
 {% load i18n %}
 {% load bootstrap_icons %}
 {% load vm_states %}
-{# the actions this user may use on the VM now (states.allowed_actions), as one group of the same shape in every row: the console, the power action the state calls for (its icon only, named on hover), and a menu of the others; what does not apply now is disabled, all of it for a VM its owner cannot use now (one an administrator paused). The console's word is hidden on a phone. #}
+{# the actions this user may use on the VM now (states.allowed_actions), as one group of the same shape in every row: the console, the power action the state calls for (its icon only, named on hover), and a menu of the others; what the user has no right to is not there, what does not apply now is disabled, as all of a VM an administrator paused is. The console's word is hidden on a phone. #}
 {% vm_actions instance as actions %}
-{% vm_manages instance as manages %}
-{% if actions or manages and instance.info %}
+{% vm_may instance as may %}
+{% if actions or instance.info and "console" in may or instance.info and "power" in may %}
 <div class="d-flex justify-content-end">
 <div class="btn-group" role="group" aria-label="{% blocktrans with name=instance.name %}Actions for {{ name }}{% endblocktrans %}">
+    {% if "console" in may %}
     <button class="btn btn-sm btn-outline-secondary" type="button" data-url="{% url 'console' instance.compute_id instance.uuid %}" data-window="console-{{ instance.uuid }}"
         aria-label="{% trans "Console" %}"{% if "console" not in actions %} disabled{% endif %}>{% bs_icon 'display' %} <span class="d-none d-sm-inline">{% trans "Console" %}</span></button>
+    {% endif %}
     {% if "clone" in actions %}
         <a href="{% url 'instances:instance' instance.id %}#clone" class="btn btn-sm btn-outline-secondary" title="{% trans "Clone" %}" aria-label="{% trans "Clone" %}">{% bs_icon 'copy' %}</a>
     {% elif "poweron" in actions %}
@@ -26,13 +28,14 @@
             {% csrf_token %}
             <button type="submit" class="btn btn-sm btn-outline-secondary" title="{% trans "Shut down" %}" aria-label="{% trans "Shut down" %}">{% bs_icon 'stop-fill' %}</button>
         </form>
-    {% else %}
+    {% elif "power" in may %}
         {% if instance.info.0 == 3 %}
         <button type="button" class="btn btn-sm btn-outline-secondary" title="{% trans "Resume" %}" aria-label="{% trans "Resume" %}" disabled>{% bs_icon 'play-fill' %}</button>
         {% else %}
         <button type="button" class="btn btn-sm btn-outline-secondary" title="{% trans "Start" %}" aria-label="{% trans "Start" %}" disabled>{% bs_icon 'play-fill' %}</button>
         {% endif %}
     {% endif %}
+    {% if "power" in may %}
     <div class="btn-group">
         {# fixed: the menu would be cut off by the table's scrolling box #}
         <button class="btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="dropdown" aria-expanded="false"
@@ -58,6 +61,7 @@
             {% endif %}
         </ul>
     </div>
+    {% endif %}
 </div>
 </div>
 {% endif %}

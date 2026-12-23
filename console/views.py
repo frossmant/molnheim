@@ -6,6 +6,7 @@ import json
 import logging
 from pathlib import Path
 
+from accounts.rights import vm_rights
 from appsettings.settings import app_settings
 from console import tokens
 from django.conf import settings
@@ -115,10 +116,12 @@ def _console(request, compute_id, uuid):
     if console_error:
         return render(request, "console-error.html", {"instance": instance, "console_error": console_error})
 
+    rights = vm_rights(request.user, instance)
+    can_mount = "media" in rights and not instance.compute.read_only
     # the console daemons' credential for this page
     token = tokens.sign(compute_id, uuid, request.user.id, console_type)
     if console_type == "pty":
-        return render(request, "console-xterm.html", {"instance": instance, "token": token})
+        return render(request, "console-xterm.html", {"instance": instance, "token": token, "can_mount": can_mount})
 
     # how the VNC page starts (Settings > Console); its View menu changes them
     if app_settings.CONSOLE_RESIZE_SESSION == "True":
@@ -130,9 +133,9 @@ def _console(request, compute_id, uuid):
     vnc = {
         "token": token,
         # without the permission the VNC server asks the user for it
-        "password": console_passwd if request.user.has_perm("instances.passwordless_console") else None,
+        "password": console_passwd if "passwordless" in rights else None,
         "resize": resize,
         "clip": app_settings.CONSOLE_CLIP_VIEWPORT == "True",
         "viewOnly": app_settings.CONSOLE_VIEW_ONLY == "True",
     }
-    return render(request, "console-vnc.html", {"instance": instance, "vnc": vnc, "layouts": keyboard_layouts()})
+    return render(request, "console-vnc.html", {"instance": instance, "vnc": vnc, "layouts": keyboard_layouts(), "can_mount": can_mount})

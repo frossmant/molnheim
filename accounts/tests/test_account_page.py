@@ -44,7 +44,8 @@ class AccountPageTests(TestCase):
         self.assertNotContains(response, "<td>True</td>", html=True)
         self.assertNotContains(response, "<td>False</td>", html=True)
         # what the user may do beyond power and console, in the VM Users tab's words, and the VM's host
-        self.assertContains(response, "Power and console only")
+        self.assertContains(response, "Power controls")
+        self.assertContains(response, "Open console")
         self.assertNotContains(response, "Change settings")
         self.assertContains(response, "Host: ap-host")
         # the console settings come with the right to change the VM
@@ -52,7 +53,6 @@ class AccountPageTests(TestCase):
         response = self.page()
         self.assertContains(response, "Change settings")
         self.assertContains(response, "Change console settings")
-        self.assertNotContains(response, "Power and console only")
 
     def test_a_blocked_user_is_marked(self):
         self.assertNotContains(self.page(), "Blocked")

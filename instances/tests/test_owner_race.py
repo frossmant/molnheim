@@ -1,5 +1,5 @@
-"""With one owner per VM, two owners added at the same moment, from the VM
-page or a user's page: the second waits for the first and is refused. SQLite's
+"""Two owners added at the same moment, from the VM page or a user's page: the
+second waits for the first, and the VM has both. SQLite's
 IMMEDIATE transactions serialize them; PostgreSQL takes the ownership lock."""
 
 import threading
@@ -7,7 +7,6 @@ import time
 from unittest.mock import patch
 
 from accounts.models import UserInstance
-from appsettings.models import AppSettings
 from computes.models import Compute
 from django.contrib.auth import get_user_model
 from django.db import connection
@@ -20,10 +19,6 @@ UUID = "55555555-5555-5555-5555-555555555555"
 
 class OwnerRaceTests(TransactionTestCase):
     def setUp(self):
-        AppSettings.objects.update_or_create(
-            key="ALLOW_INSTANCE_MULTIPLE_OWNER",
-            defaults={"name": "Multiple owners", "value": "False", "choices": "True,False"},
-        )
         users = get_user_model().objects
         self.admin = users.create_superuser("race-admin", "race@example.com", "pw")
         self.bob, self.carol = users.create_user("bob"), users.create_user("carol")
@@ -51,8 +46,7 @@ class OwnerRaceTests(TransactionTestCase):
 
     def race(self, first, second):
         """first stops after its check, with its transaction open, while
-        second runs; second must then find first's owner. Both answer: the
-        VM page redirects, a refused user's page shows the form again."""
+        second runs; both answer, and both owners are there."""
         self.answers = []
         checked, go = threading.Event(), threading.Event()
         real = UserInstance.objects.get_or_create
@@ -74,5 +68,5 @@ class OwnerRaceTests(TransactionTestCase):
             b.join(30)
 
         self.assertEqual(len(self.answers), 2)
-        self.assertTrue(set(self.answers) <= {200, 302}, self.answers)
-        self.assertEqual(list(UserInstance.objects.values_list("user__username", flat=True)), ["bob"])
+        self.assertTrue(set(self.answers) == {302}, self.answers)
+        self.assertEqual(sorted(UserInstance.objects.values_list("user__username", flat=True)), ["bob", "carol"])

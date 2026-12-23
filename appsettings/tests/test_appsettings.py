@@ -37,7 +37,7 @@ class AppSettingsTestCase(TestCase):
         response = self.client.post(reverse("appsettings"), {}, HTTP_ACCEPT_LANGUAGE="tr", follow=True)
         self.assertEqual([str(m) for m in get_messages(response.wsgi_request)], ["Hiçbir şey değişmedi"])
         # the groups' links stay the English slugs: the page translates only their titles
-        self.assertContains(response, 'href="?section=new-vm-defaults"')
+        self.assertContains(response, 'href="?section=virtual-machines"')
 
     def test_appsettings_update_setting(self):
         setting = AppSettings.objects.get(key="SHOW_ACCESS_ROOT_PASSWORD")
@@ -156,7 +156,7 @@ class AppSettingsTestCase(TestCase):
 
         self.assertIn("Disk I/O native needs disk cache none or directsync", Logs.objects.latest("id").message)
 
-    def page(self, section="appearance"):
+    def page(self, section="general"):
         from lxml import html
 
         return html.fromstring(self.client.get(reverse("appsettings"), {"section": section}).content)
@@ -164,18 +164,17 @@ class AppSettingsTestCase(TestCase):
     def test_settings_are_grouped_with_their_descriptions_shown(self):
         nav = "//nav[@aria-label='Settings groups']//a"
         links = self.page().xpath(nav + "/@href")
-        self.assertEqual(links[:3], ["?section=appearance", "?section=new-vm-defaults", "?section=disks"])
+        self.assertEqual(links[:3], ["?section=general", "?section=virtual-machines", "?section=console"])
         keys = set()
         for link in links:
             section = link.split("=")[1]
             page = self.page(section)
             self.assertEqual(page.xpath(nav + "[@aria-current='page']/@href"), [link])
-            self.assertEqual(page.xpath("//section[@aria-labelledby='settings-heading']/@id"), [section])
-            names = set(page.xpath("//section//form//*[self::input or self::select][@name and @name!='csrfmiddlewaretoken' and not(starts-with(@name, 'was-'))]/@name"))
+            names = set(page.xpath("//form//*[self::input or self::select][@name and @name!='csrfmiddlewaretoken' and not(starts-with(@name, 'was-'))]/@name"))
             self.assertFalse(keys & names)
             keys.update(names)
         self.assertEqual(keys, set(AppSettings.objects.values_list("key", flat=True)))
-        page = self.page("lists-and-pages")
+        page = self.page("general")
         (field,) = page.xpath("//*[@name='LOGS_PER_PAGE']")
         self.assertEqual((field.get("type"), field.get("min"), field.get("max")), ("number", "1", "1000"))
         self.assertEqual(page.xpath(f"//label[@for='{field.get('id')}']/text()"), ["Logs per Page"])

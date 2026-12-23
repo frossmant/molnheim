@@ -54,8 +54,10 @@ class ChangePasswordPermissionTestCase(TestCase):
         self.assertNotContains(self.client.get(reverse("accounts:profile")), reverse("accounts:change_password"))
 
     def test_create_form_ticks_it_and_the_admin_choice_wins(self):
-        self.assertIn(permission(), UserCreateForm().fields["user_permissions"].initial)
-        form = UserCreateForm(data={"username": "unticked", "password": "Kq7-panel-pass", "is_active": True, "role": "user"})
+        admin = get_user_model()(is_superuser=True)
+        (group,) = UserCreateForm(manager=admin).fields["groups"].initial  # ticked: its role has the permission
+        self.assertIn(permission(), group.permissions.all())
+        form = UserCreateForm(data={"username": "unticked", "password": "Kq7-panel-pass", "is_active": True}, manager=admin)
         self.assertTrue(form.is_valid(), form.errors)
         self.assertFalse(can_change(form.save()))
 

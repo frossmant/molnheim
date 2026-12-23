@@ -11,6 +11,7 @@ from copy import copy as shallow_copy
 from contextlib import contextmanager
 
 from accounts.models import UserInstance, UserAttributes
+from accounts.rights import sees_all, visible_vms, vm_rights
 from appsettings.settings import app_settings
 from computes.models import Compute
 from computes.utils import lock_ownership, move_ownership
@@ -33,15 +34,13 @@ from .states import state_reason
 def can_open_console(user, instance):
     """
     The single rule for console access (noVNC page, novncd, the virt-viewer
-    .vv file and the VDI URL): an active superuser or an active owner of the
-    VM with console access. The global view_instances permission is read-only and does not grant
+    .vv file and the VDI URL): an active superuser or an active user with the
+    console right on the VM. The global view_instances permission is read-only and does not grant
     an interactive console.
     """
     if not user.is_active or (os.getenv("MOLNHEIM_READ_ONLY_HOSTS") and instance.compute.read_only):
         return False
-    if user.is_superuser:
-        return True
-    return UserInstance.objects.filter(instance=instance, user=user, is_console=True).exists()
+    return "console" in (vm_rights(user, instance) or ())
 
 
 def novnc_unreachable(compute_type, socket, listener):
@@ -214,11 +213,12 @@ def quota_message(exceeded):
 
 
 @other_hosts()
-def check_user_quota(user, instance, cpu, memory, disk_size):
+def check_user_quota(user, instance, cpu, memory, disk_size, vm=None):
     """
     The quota the user would exceed by adding these amounts (instances,
     vCPUs, memory MiB, disk GiB) to their VMs, a QuotaExceeded, or "". A quota of -1 has no
-    limit; 0 allows none. QUOTA_UNVERIFIED if a
+    limit; 0 allows none. vm is the VM they are added to: one the user has through a role, not
+    given to them, is none of theirs, so nothing is counted. QUOTA_UNVERIFIED if a
     VM that counts cannot be read (its host is down, the VM is gone, a disk's
     size is unknown): the usage is unknown, so an increase is refused.
     """
@@ -226,6 +226,8 @@ def check_user_quota(user, instance, cpu, memory, disk_size):
     msg = ""
 
     if user.is_superuser:
+        return msg
+    if vm is not None and not UserInstance.objects.filter(user=user, instance=vm).exists():
         return msg
     # adding nothing (a shrink) cannot exceed a quota
     if instance <= 0 and cpu <= 0 and memory <= 0 and disk_size <= 0:
@@ -534,9 +536,9 @@ def vm_states(user, computes, *, resources=False):
     for a host that cannot be read}: what the VM lists poll, read from libvirt
     (host_domain_states); for a user who does not see hosts only their own
     VMs (a VM is its host and UUID: one UUID may be defined on two hosts)."""
-    show_hosts = user.is_superuser or user.has_perm("instances.view_instances")
+    show_hosts = sees_all(user)
     own = None if show_hosts else set(
-        Instance.objects.filter(userinstance__user=user).values_list("compute_id", "uuid"))
+        visible_vms(user).values_list("compute_id", "uuid"))
     result = {}
     states = host_domain_states(computes, resources=True) if resources else host_domain_states(computes)
     for compute in computes:
@@ -620,14 +622,10 @@ def get_clone_disk_name(disk, prefix, clone_name):
 def can_manage_console(user, instance):
     """
     Who may see and change a VM's console settings, including its VNC
-    password: an active superuser, or an active owner with is_console, is_change and
-    is_vnc. No one on a template: it is cloned, not run.
-    is_staff and the global view_instances permission alone do not count.
+    password: an active superuser, or an active user with the console settings
+    right on the VM, which needs the console and change rights too. No one on
+    a template: it is cloned, not run.
     """
     if not user.is_active or instance.is_template or (os.getenv('MOLNHEIM_READ_ONLY_HOSTS') and instance.compute.read_only):
         return False
-    if user.is_superuser:
-        return True
-    return UserInstance.objects.filter(
-        instance=instance, user=user, is_change=True, is_console=True, is_vnc=True
-    ).exists()
+    return "console_settings" in (vm_rights(user, instance) or ())

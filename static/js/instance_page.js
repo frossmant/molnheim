@@ -4,7 +4,7 @@
     var summary = document.getElementById("vm-summary");
 
     const guestIcon = document.getElementById("guest-os-icon");
-    if (guestIcon && summary) {
+    if (guestIcon && summary && summary.dataset.osinfoUrl) {
         $.getJSON(summary.dataset.osinfoUrl, {icon: 1}, function (data) {
             const version = document.getElementById("guest-agent-version");
             if (version && data.agent_version) version.textContent = " · " + data.agent_version;
@@ -112,10 +112,7 @@
     }
     on("os-details-button", "click", get_osinfo);
     on("osinfo-tab", "click", get_osinfo);
-    on("clone-button", "click", function () {
-        show_tab('#settings');
-        show_tab('#clone');
-    });
+    on("clone-button", "click", () => show_tab('#clone'));
 
     if (summary.dataset.vdiUrl) {
         on("access-tab", "shown.bs.tab", async function () {

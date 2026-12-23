@@ -5,6 +5,7 @@ import re
 import string
 import time
 from libvirt import (
+    VIR_DOMAIN_AFFECT_CONFIG,
     VIR_DOMAIN_AFFECT_LIVE,
     VIR_DOMAIN_PAUSED,
     VIR_DOMAIN_RUNNING,
@@ -176,6 +177,19 @@ class StorageMixin:
                 self.instance.detachDeviceFlags(etree.tostring(disks[0]).decode(), affect)
         if not found:
             raise util.OperationError(gettext_noop("Disk %(target_dev)s is not in the VM's definition"), target_dev=target_dev)
+
+    def detach_cdrom(self, target_dev):
+        """Detach a CD-ROM drive. QEMU takes a SATA or IDE one off no running VM: that one leaves the
+        definition of the next start only. True when the running VM keeps it until then."""
+        drive = "./devices/disk[@device='cdrom'][target/@dev=$dev]"
+        live = etree.fromstring(self._XMLDesc(0)).xpath(drive, dev=target_dev) if self.instance.isActive() else []
+        if not live or live[0].find("target").get("bus") in ("scsi", "usb"):
+            self.detach_disk(target_dev)
+            return False
+        saved = etree.fromstring(self._XMLDesc(VIR_DOMAIN_XML_INACTIVE)).xpath(drive, dev=target_dev)
+        if saved and self.instance.isPersistent():
+            self.instance.detachDeviceFlags(etree.tostring(saved[0]).decode(), VIR_DOMAIN_AFFECT_CONFIG)
+        return True
 
     def has_disk(self, target_dev):
         """True while the live or the persistent definition still has target_dev."""

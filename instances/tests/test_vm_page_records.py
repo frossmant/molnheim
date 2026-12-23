@@ -44,7 +44,7 @@ class VmPageRecordsTestCase(TestCase):
         UserInstance.objects.create(instance=other, user=self.owner, is_change=True)
         response = self.page()
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.context["userinstance"].instance, self.vm)
+        self.assertFalse(response.context["can_change"])
 
     def test_a_vm_removed_outside_the_panel_sends_the_user_to_the_list(self):
         error = libvirtError("Domain not found")

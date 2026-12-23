@@ -34,6 +34,11 @@
 <div class="card mb-3">
     <div class="card-header d-flex flex-wrap align-items-center gap-2">
         <span class="me-auto">{% trans "Jobs" %} <span class="badge text-bg-light border">{{ page.paginator.count }}</span></span>
+        {% if tab == "failed" and unacknowledged %}
+        <form method="post" action="{% url 'operations:acknowledge_all' %}">{% csrf_token %}
+            <button class="btn btn-sm btn-outline-primary" title="{% trans "Failed jobs are then no longer counted in red, for any user" %}">{% trans "Acknowledge all" %}</button>
+        </form>
+        {% endif %}
         {% if rows or filtered %}
         <form method="get" class="d-flex flex-grow-1 gap-2 justify-content-end" role="search" data-filter-form>
             <input type="search" name="q" value="{{ filters.q }}" maxlength="200" class="form-control form-control-sm"
@@ -69,7 +74,7 @@
                 <tbody>
                     {% for op, row in rows %}
                         <tr>
-                            <td style="min-width: 12rem;">
+                            <td class="text-break" style="min-width: 12rem;">
                                 <a href="{% url 'operations:job' row.id %}">{{ row.label }}</a>
                                 {% if op.state in active_states %}
                                     {% if row.phase or op.progress_total %}
@@ -88,7 +93,7 @@
                                         </div>
                                     {% endif %}
                                 {% elif op.state == "failed" or op.state == "uncertain" %}
-                                    <div class="small text-body-secondary" title="{{ row.error }}">{{ row.error|truncatechars:80 }}</div>
+                                    <div class="small text-body-secondary text-break">{{ row.error }}</div>
                                 {% endif %}
                                 {% if request.user.is_superuser %}<span class="d-md-none"> &middot; {{ row.username }}</span>{% endif %}
                                 <div class="d-md-none small">{% include "operations/resource_link.html" with url=op.resource_url label=row.resource_label %}</div>
@@ -96,10 +101,15 @@
                             </td>
                             <td class="d-none d-md-table-cell">{% include "operations/resource_link.html" with url=op.resource_url label=row.resource_label %}</td>
                             {% if request.user.is_superuser %}<td class="d-none d-md-table-cell">{{ row.username }}</td>{% endif %}
-                            <td class="small text-nowrap d-none d-md-table-cell">{{ op.created_at|date:"Y-m-d H:i:s T"|default:"—" }}</td>
-                            <td class="small text-nowrap d-none d-md-table-cell">{{ op.started_at|date:"Y-m-d H:i:s T"|default:"—" }}</td>
-                            <td class="small text-nowrap d-none d-md-table-cell">{{ op.finished_at|date:"Y-m-d H:i:s T"|default:"—" }}</td>
-                            <td class="text-end">{% include "operations/state_badge.html" with state=op.state %}</td>
+                            <td class="small d-none d-md-table-cell">{% if op.created_at %}<span class="text-nowrap">{{ op.created_at|date:"Y-m-d" }}</span> <span class="text-nowrap">{{ op.created_at|date:"H:i:s T" }}</span>{% else %}—{% endif %}</td>
+                            <td class="small d-none d-md-table-cell">{% if op.started_at %}<span class="text-nowrap">{{ op.started_at|date:"Y-m-d" }}</span> <span class="text-nowrap">{{ op.started_at|date:"H:i:s T" }}</span>{% else %}—{% endif %}</td>
+                            <td class="small d-none d-md-table-cell">{% if op.finished_at %}<span class="text-nowrap">{{ op.finished_at|date:"Y-m-d" }}</span> <span class="text-nowrap">{{ op.finished_at|date:"H:i:s T" }}</span>{% else %}—{% endif %}</td>
+                            <td class="text-end">{% include "operations/state_badge.html" with state=op.state %}
+                                {% if op.state == "failed" %}
+                                {% if op.resolution %}<div class="small text-body-secondary">{% trans "Acknowledged" %}</div>
+                                {% else %}<form method="post" action="{% url 'operations:acknowledge' op.pk %}" class="mt-1">{% csrf_token %}
+                                    <button class="btn btn-sm btn-outline-secondary text-nowrap">{% trans "Acknowledge" %}</button></form>{% endif %}
+                                {% endif %}</td>
                         </tr>
                     {% endfor %}
                 </tbody>

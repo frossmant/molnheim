@@ -12,9 +12,9 @@
     {% endfor %}
 </nav>
 {% trans title as group_title %}
-<section class="card mb-3" id="{{ selected }}" aria-labelledby="settings-heading">
-    <div class="card-header"><h2 class="h5 mb-0" id="settings-heading">{{ group_title }}</h2></div>
-    {% if selected == "appearance" %}
+{% if selected == "general" %}
+<section class="card mb-3" id="appearance" aria-labelledby="appearance-heading">
+    <div class="card-header"><h2 class="h5 mb-0" id="appearance-heading">{% trans "Appearance" %}</h2></div>
         <div class="card-body row g-3">
             <form method="post" class="col-md-6">{% csrf_token %}
                 <label class="form-label" for="language">{% trans "Language" %}</label>
@@ -40,9 +40,14 @@
                 <button type="submit" class="btn btn-sm btn-outline-primary mt-2">{% trans "Change theme" %}</button>
             </form>
         </div>
-    {% else %}
-        <form method="post" class="card-body">{% csrf_token %}
-            <div class="row g-3">
+</section>
+{% endif %}
+{% if sections %}
+<form method="post">{% csrf_token %}
+    {% for heading, settings in sections %}
+    <section class="card mb-3" aria-labelledby="settings-heading-{{ forloop.counter }}">
+        <div class="card-header"><h2 class="h5 mb-0" id="settings-heading-{{ forloop.counter }}">{% if heading %}{% trans heading %}{% else %}{{ group_title }}{% endif %}</h2></div>
+        <div class="card-body row g-3">
             {% for setting in settings %}
                 <div class="col-md-6">
                 {% if setting.choices == "True,False" %}
@@ -73,16 +78,17 @@
                     <div id="help-{{ setting.key }}" class="form-text">{% trans setting.description %}</div>
                 </div>
             {% endfor %}
-            </div>
-            <div class="border-top mt-3 pt-3 d-flex flex-wrap justify-content-end gap-2">
-                {# Save first: Enter in a field saves #}
-                <button type="submit" class="btn btn-primary">{% blocktrans %}Save {{ group_title }}{% endblocktrans %}</button>
-                {% if title == "Alerts" %}{# to the addresses and webhook saved #}
-                <a class="btn btn-outline-secondary" href="{% url 'alarms' %}">{% trans "Notification history" %}</a>
-                <button type="submit" name="test_alert" value="1" class="btn btn-outline-secondary order-first" formnovalidate>{% trans "Send a test alert" %}</button>
-                {% endif %}
-            </div>
-        </form>
-    {% endif %}
-</section>
+        </div>
+    </section>
+    {% endfor %}
+    <div class="mb-3 d-flex flex-wrap justify-content-end gap-2">
+        {# Save first: Enter in a field saves #}
+        <button type="submit" class="btn btn-primary">{% blocktrans %}Save {{ group_title }}{% endblocktrans %}</button>
+        {% if title == "Alerts" %}{# to the addresses and webhook saved #}
+        <a class="btn btn-outline-secondary" href="{% url 'alarms' %}">{% trans "Notification history" %}</a>
+        <button type="submit" name="test_alert" value="1" class="btn btn-outline-secondary order-first" formnovalidate>{% trans "Send a test alert" %}</button>
+        {% endif %}
+    </div>
+</form>
+{% endif %}
 {% endblock %}

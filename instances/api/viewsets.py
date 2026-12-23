@@ -1,4 +1,5 @@
 # Modified for Molnheim.
+from accounts.rights import sees_all, visible_vms
 from admin.permissions import IsSuperUser
 from computes import utils
 from computes.api.serializers import TAG_PARAMETER, with_tag
@@ -68,14 +69,10 @@ class InstancesViewSet(viewsets.ViewSet):
         for compute in computes:
             utils.refresh_instance_database(compute)
 
-        if request.user.is_superuser or request.user.has_perm(
-            "instances.view_instances"
-        ):
+        if sees_all(request.user):
             queryset = Instance.objects.all().prefetch_related("userinstance_set")
         else:
-            queryset = Instance.objects.filter(
-                userinstance__user=request.user
-            ).prefetch_related("userinstance_set")
+            queryset = visible_vms(request.user).prefetch_related("userinstance_set")
         serializer = InstanceSerializer(
             with_tag(queryset, request), many=True, context={"request": request}
         )
@@ -102,14 +99,10 @@ class InstanceViewSet(viewsets.ViewSet):
     def list(self, request, compute_pk=None):
         compute = get_object_or_404(Compute, pk=compute_pk)
 
-        is_admin = request.user.is_superuser or request.user.has_perm(
-            "instances.view_instances"
-        )
+        is_admin = sees_all(request.user)
 
         if not is_admin:
-            if not Instance.objects.filter(
-                compute=compute, userinstance__user=request.user
-            ).exists():
+            if not visible_vms(request.user, Instance.objects.filter(compute=compute)).exists():
                 return Response([])
 
         utils.refresh_instance_database(compute)
@@ -119,9 +112,7 @@ class InstanceViewSet(viewsets.ViewSet):
                 "userinstance_set"
             )
         else:
-            queryset = Instance.objects.filter(
-                compute=compute, userinstance__user=request.user
-            ).prefetch_related("userinstance_set")
+            queryset = visible_vms(request.user, Instance.objects.filter(compute=compute)).prefetch_related("userinstance_set")
         serializer = InstanceSerializer(
             with_tag(queryset, request), many=True, context={"request": request}
         )

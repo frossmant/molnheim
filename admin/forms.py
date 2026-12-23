@@ -1,3 +1,4 @@
+import json
 from decimal import ROUND_HALF_UP, Decimal
 
 from django import forms
@@ -6,51 +7,39 @@ from django.contrib.auth import password_validation
 from django.contrib.auth.forms import AdminPasswordChangeForm
 from django.contrib.auth.models import Group, User
 from django.core.exceptions import ValidationError
-from django.db.models import Q
+from django.db import transaction
+from django.db.models import Prefetch
 from django.utils.translation import gettext_lazy as _
 
 from accounts.forms import UniqueEmailMixin
-from accounts.models import UserAttributes, UserInstance
-from appsettings.settings import app_settings
-from computes.models import Tag
+from accounts.models import GroupInventory, Role, UserAttributes
+from accounts.rights import CATALOG, gives_group
+from computes.inventory import branches
+from computes.models import Cluster, Compute, Tag
 from instances.models import Instance
 
 from .models import Permission
 
-
-# each permission's name in the user's language: the database keeps the English one
-PERMISSION_NAMES = {
-    "backup_instances": _("Can back up instances"),
-    "change_password": _("Can change password"),
-    "clone_instances": _("Can clone instances"),
-    "passwordless_console": _("Can access console without password"),
-    "snapshot_instances": _("Can snapshot instances"),
-    "view_instances": _("Can view instances"),
-}
-
-# what each permission lets a user do, shown beside its switch
-PERMISSION_HELP = {
-    "monitor_hosts": _("See all host names, health, hardware sensors, certificate warnings and resource history"),
-    "view_events": _("Read fleet alerts and recent audit entries across all users"),
-    "download_diagnostics": _("Download a sanitized system report"),
-    "backup_instances": _("Back up the VMs they may change into targets open to VM owners, restore those backups over "
-                          "the VM or as a new VM, and delete the backups they took, within their quotas"),
-    "change_password": _("Change their own password on their profile page"),
-    "clone_instances": _("Clone the VMs they may change and the templates they may view, within their quota"),
-    "passwordless_console": _("Open a console without the VM's console password"),
-    "snapshot_instances": _("Take, revert and delete snapshots of the VMs they may change"),
-    "view_instances": _("See every VM and host in the lists, read-only"),
-}
+# the group a new user starts in, unless unticked (accounts.0021 makes it, with the role User)
+DEFAULT_GROUP = "Users"
 
 
-def permission_rows(field):
-    """Each permission's checkbox of a bound field with its name and what it lets a user do."""
-    rows = []
+class PermissionsField(forms.ModelMultipleChoiceField):
+    """The fixed permissions (accounts.rights.CATALOG), a switch each."""
+
+    def __init__(self, **kwargs):
+        super().__init__(Permission.objects.filter(content_type__model="permissionset").select_related("content_type"),
+                         widget=forms.CheckboxSelectMultiple, label=_("Permissions"), required=False, **kwargs)
+
+
+def permission_sections(field):
+    """The catalog's sections with each permission's checkbox of a bound field, name and help."""
+    boxes = {}
     for box in field:
         permission = box.data["value"].instance
-        rows.append((box, PERMISSION_NAMES.get(permission.codename, permission.name),
-                     PERMISSION_HELP.get(permission.codename, "")))
-    return rows
+        boxes[permission.content_type.app_label, permission.codename] = box
+    return [(section, [(boxes[app, codename], name, text) for app, codename, name, text in rows if (app, codename) in boxes])
+            for section, rows in CATALOG]
 
 
 class TagForm(forms.ModelForm):
@@ -63,10 +52,23 @@ class TagForm(forms.ModelForm):
         return self.cleaned_data["name"].strip().lower()
 
 
+class RoleForm(forms.ModelForm):
+    permissions = PermissionsField()
+
+    class Meta:
+        model = Role
+        fields = ["name", "permissions"]
+
+    def permission_sections(self):
+        return permission_sections(self["permissions"])
+
+
 class GroupForm(forms.ModelForm):
-    permissions = forms.ModelMultipleChoiceField(
+    """A group: its roles and its members. Its own permissions follow its roles (accounts.apps)."""
+    roles = forms.ModelMultipleChoiceField(
         widget=forms.CheckboxSelectMultiple,
-        queryset=Permission.objects.filter(content_type__model="permissionset"),
+        queryset=Role.objects.order_by("name").prefetch_related("permissions__content_type"),
+        label=_("Roles"),
         required=False,
     )
 
@@ -76,48 +78,117 @@ class GroupForm(forms.ModelForm):
         required=False,
     )
 
-    def __init__(self, *args, **kwargs):
-        super(GroupForm, self).__init__(*args, **kwargs)
-        instance = getattr(self, "instance", None)
-        if instance and instance.id:
-            self.fields["users"].initial = self.instance.user_set.all()
-
-    def permission_rows(self):
-        return permission_rows(self["permissions"])
-
-    def save_m2m(self):
-        self.instance.user_set.set(self.cleaned_data["users"])
-
-    def save(self, *args, **kwargs):
-        instance = super(GroupForm, self).save()
-        self.save_m2m()
-        return instance
+    # its inventory (accounts.models.GroupInventory): none, everything, or what is chosen below
+    scope = forms.ChoiceField(widget=forms.RadioSelect, initial="given", required=False, choices=[
+        ("given", _("The virtual machines given to each member")), ("everything", _("The full inventory")),
+        ("chosen", _("Chosen sites, clusters, VM groups and virtual machines"))])
+    sites = forms.MultipleChoiceField(required=False)
+    clusters = forms.ModelMultipleChoiceField(queryset=Cluster.objects.all(), required=False)
+    vm_groups = forms.MultipleChoiceField(required=False)
+    instances = forms.ModelMultipleChoiceField(queryset=Instance.objects.all(), required=False)
 
     class Meta:
         model = Group
-        fields = "__all__"
+        fields = ["name"]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.hosts = list(Compute.objects.order_by("name").prefetch_related(
+            "tags", Prefetch("instance_set", queryset=Instance.objects.order_by("name"))))
+        self.clusters = list(Cluster.objects.all())
+        inventory = getattr(self.instance, "inventory", None) if self.instance.pk else None
+        # what is chosen already is always there to keep, empty or not
+        self.pairs = sorted({(org, site) for org, site in branches(self.hosts, self.clusters) if site}  # not an organization without sites
+                            | {tuple(pair) for pair in (inventory.sites if inventory else ())})
+        self.fields["sites"].choices = [(json.dumps(pair), " / ".join(pair)) for pair in self.pairs]
+        self.paths = {}  # each cluster's VM groups, with those they are inside
+        for cluster in self.clusters:
+            names = {*cluster.vm_groups, *(vm.vm_group for host in self.hosts if cluster.contains(host) for vm in host.instance_set.all())}
+            names |= {path for pk, path in (inventory.vm_groups if inventory else ()) if pk == cluster.pk}
+            self.paths[cluster.pk] = sorted({" / ".join(parts[:n]) for parts in (name.split(" / ") for name in names if name)
+                                             for n in range(1, len(parts) + 1)}, key=lambda path: path.split(" / "))
+        self.fields["vm_groups"].choices = [(json.dumps((pk, path)), path) for pk, paths in self.paths.items() for path in paths]
+        if self.instance.pk:
+            self.fields["users"].initial = self.instance.user_set.all()
+            self.fields["roles"].initial = self.instance.roles.all()
+            if inventory:
+                self.initial["scope"] = "everything" if inventory.everything else "chosen"
+                self.initial["sites"] = [json.dumps(site) for site in inventory.sites]
+                self.initial["vm_groups"] = [json.dumps(group) for group in inventory.vm_groups]
+                self.initial["clusters"] = [cluster.pk for cluster in inventory.clusters.all()]
+                self.initial["instances"] = [vm.pk for vm in inventory.instances.all()]
+
+    def clean(self):
+        cleaned = super().clean()
+        if cleaned.get("scope") == "chosen" and not any(
+                cleaned.get(name) for name in ("sites", "clusters", "vm_groups", "instances")):
+            self.add_error("scope", _("Choose at least one site, cluster, VM group or virtual machine"))
+        return cleaned
+
+    def inventory_tree(self):
+        """[(site's value, its label, chosen, [(cluster, chosen, [(VM group's value, its name,
+        depth, chosen)], [(VM, chosen)])])], as the form shows it."""
+        chosen = {name: {str(value) for value in self[name].value() or ()} for name in ("sites", "clusters", "vm_groups", "instances")}
+        tree = []
+        for org, site in self.pairs:
+            rows = []
+            for cluster in (c for c in self.clusters if (c.customer, c.datacenter) == (org, site)):
+                vms = sorted((vm for host in self.hosts if cluster.contains(host) for vm in host.instance_set.all()),
+                             key=lambda vm: vm.name)
+                groups = [(value, path.rpartition(" / ")[2], path.count(" / "), value in chosen["vm_groups"])
+                          for path in self.paths[cluster.pk] for value in [json.dumps((cluster.pk, path))]]
+                rows.append((cluster, str(cluster.pk) in chosen["clusters"], groups, [(vm, str(vm.pk) in chosen["instances"]) for vm in vms]))
+            value = json.dumps((org, site))
+            tree.append((value, f"{org} / {site}" if org else site, value in chosen["sites"], rows))
+        return tree
+
+    def role_rows(self):
+        """Each role's checkbox and the names of its permissions."""
+        return [(box, permission_names(box.data["value"].instance)) for box in self["roles"]]
+
+    def save(self, *args, **kwargs):
+        with transaction.atomic():
+            group = super().save()
+            group.user_set.set(self.cleaned_data["users"])
+            group.roles.set(self.cleaned_data["roles"])
+            self.save_inventory(group)
+        return group
+
+    def save_inventory(self, group):
+        scope = self.cleaned_data.get("scope") or "given"
+        if scope == "given":
+            for inventory in GroupInventory.objects.filter(group=group):
+                inventory.delete()
+            return
+        chosen = scope == "chosen"
+        inventory, _created = GroupInventory.objects.update_or_create(group=group, defaults={
+            "everything": not chosen, "sites": [json.loads(site) for site in self.cleaned_data["sites"]] if chosen else [],
+            "vm_groups": [json.loads(group) for group in self.cleaned_data["vm_groups"]] if chosen else []})
+        inventory.clusters.set(self.cleaned_data["clusters"] if chosen else [])
+        inventory.instances.set(self.cleaned_data["instances"] if chosen else [])
+
+
+def inventory_value(group):
+    """A group's inventory as it is saved now, to see whether it changed."""
+    inventory = GroupInventory.objects.filter(group=group).first()
+    return None if inventory is None else (
+        inventory.everything, sorted(map(tuple, inventory.sites)), sorted(map(tuple, inventory.vm_groups)), sorted(inventory.clusters.values_list("pk", flat=True)),
+        sorted(inventory.instances.values_list("pk", flat=True)))
+
+
+def permission_names(role):
+    """The names of a role's permissions, as the catalog has them."""
+    given = {(p.content_type.app_label, p.codename) for p in role.permissions.all()}
+    return [name for _section, rows in CATALOG for app, codename, name, _text in rows if (app, codename) in given]
 
 
 class UserForm(UniqueEmailMixin, forms.ModelForm):
-    # one choice for is_staff and is_superuser: a superuser keeps the
-    # is_staff it had (it adds nothing to every permission)
-    role = forms.ChoiceField(
-        label=_("Role"),
-        widget=forms.RadioSelect,
-        choices=[("user", _("User")), ("template_editor", _("Template editor")), ("superuser", _("Superuser"))],
-        initial="user",
-    )
-
-    user_permissions = forms.ModelMultipleChoiceField(
-        widget=forms.CheckboxSelectMultiple,
-        queryset=Permission.objects.filter(content_type__model="permissionset"),
-        label=_("Permissions"),
-        required=False,
-    )
+    is_superuser = forms.BooleanField(label=_("Superuser"), required=False)
+    user_permissions = PermissionsField()
 
     groups = forms.ModelMultipleChoiceField(
         widget=forms.CheckboxSelectMultiple,
-        queryset=Group.objects.all(),
+        queryset=Group.objects.order_by("name").prefetch_related("roles"),
         label=_("Groups"),
         required=False,
     )
@@ -132,38 +203,51 @@ class UserForm(UniqueEmailMixin, forms.ModelForm):
             "email",
             "user_permissions",
             "is_active",
+            "is_superuser",
+            "is_staff",
         ]
+        labels = {"is_staff": _("Template editor")}
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, manager, **kwargs):
+        """manager: who fills the form in. One who is no superuser makes no superusers, and gives only
+        the groups they may (accounts.rights.gives_group)."""
         super().__init__(*args, **kwargs)
-        if self.instance.is_superuser:
-            self.initial["role"] = "superuser"
-        elif self.instance.is_staff:
-            self.initial["role"] = "template_editor"
+        # who edits templates by a role is not staff: only one who is, by LDAP or from
+        # before roles, has the switch, to take it away. For a superuser it means nothing
+        if self.instance.is_superuser or not self.instance.is_staff:
+            self.fields.pop("is_staff", None)
+        if not manager.is_superuser:
+            for name in ("is_superuser", "is_staff", "user_permissions"):
+                self.fields.pop(name, None)
+            groups = Group.objects.select_related("inventory").prefetch_related("permissions__content_type")
+            self.fields["groups"].queryset = self.fields["groups"].queryset.filter(
+                pk__in=[group.pk for group in groups if gives_group(manager, group)])
 
     def clean(self):
         cleaned = super().clean()
-        role = cleaned.get("role")
-        if role:
-            cleaned["is_superuser"] = self.instance.is_superuser = role == "superuser"
-            if role != "superuser":
-                self.instance.is_staff = role == "template_editor"
+        # a superuser made one no more is no template editor by what createsuperuser set
+        if "is_superuser" in self.fields and self.initial.get("is_superuser") and not cleaned.get("is_superuser"):
+            self.instance.is_staff = False
         return cleaned
 
-    def permission_rows(self):
-        return permission_rows(self["user_permissions"])
+    def permission_sections(self):
+        return permission_sections(self["user_permissions"])
+
+    def superuser(self):
+        return "is_superuser" in self.fields and self["is_superuser"].value()
+
+    def extra_permissions(self):
+        """How many permissions the user has besides the groups'."""
+        return len(self["user_permissions"].value() or [])
+
 
 class UserCreateForm(UserForm):
     password = forms.CharField(label=_("Password"), widget=forms.PasswordInput)
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        # New users may change their own password and open their VMs' consoles
-        # (whose VNC password the console page sends) unless unticked here
-        self.fields["user_permissions"].initial = Permission.objects.filter(
-            Q(content_type__app_label="accounts", codename="change_password")
-            | Q(content_type__app_label="instances", codename="passwordless_console")
-        )
+        # may change their own password and open their VMs' consoles without one
+        self.fields["groups"].initial = Group.objects.filter(name=DEFAULT_GROUP)
 
     def clean(self):
         # the VMs a new user owns, by name: a name may repeat across hosts
@@ -173,10 +257,6 @@ class UserCreateForm(UserForm):
             found = list(Instance.objects.filter(name=name)[:2])
             if len(found) != 1:
                 raise ValidationError(_("NEW_USER_DEFAULT_INSTANCES: %(name)s is not exactly one VM") % {"name": name})
-            # as on the VM's Users tab: with one owner allowed, an owned VM is not given a second
-            if app_settings.ALLOW_INSTANCE_MULTIPLE_OWNER == "False" and UserInstance.objects.filter(instance=found[0]).exists():
-                raise ValidationError(_("NEW_USER_DEFAULT_INSTANCES: %(name)s has an owner, and only one is allowed")
-                                      % {"name": name})
             self.default_instances += found
         return cleaned
 
@@ -211,6 +291,7 @@ class UserCreateForm(UserForm):
             "email",
             "user_permissions",
             "is_active",
+            "is_superuser",
         ]
 
 

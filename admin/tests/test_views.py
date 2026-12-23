@@ -105,7 +105,7 @@ class AdminTestCase(TestCase):
         user = User.objects.create_user("taken", password="Molnheim-taken-9")
         for block in (lambda: self.client.post(reverse("admin:user_block", args=[user.id])),
                       lambda: self.client.post(reverse("admin:user_update", args=[user.id]),
-                                               {"username": "taken", "role": "user", "max_instances": 1, "max_cpus": 1,
+                                               {"username": "taken", "max_instances": 1, "max_cpus": 1,
                                                 "max_memory": 1, "max_disk_size": 1, "max_backup_size": 0, "seen": user_seen(user)})):
             _, token = ApiToken.objects.create(user)
             self.assertEqual(block().status_code, 302)

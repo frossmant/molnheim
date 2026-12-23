@@ -1,7 +1,8 @@
 from django import template
 from django.utils.crypto import salted_hmac
 
-from instances.states import allowed_actions, manages, state_label
+from accounts.rights import vm_rights
+from instances.states import allowed_actions, state_label
 
 register = template.Library()
 
@@ -21,9 +22,9 @@ def vm_actions(context, instance):
 
 
 @register.simple_tag(takes_context=True)
-def vm_manages(context, instance):
-    """{% vm_manages instance as manages %}: the user is a superuser or one of the VM's owners."""
-    return manages(context["request"].user, instance)
+def vm_may(context, instance):
+    """{% vm_may instance as may %}: the user's rights on the VM (accounts.rights.VM_RIGHTS)."""
+    return vm_rights(context["request"].user, instance) or frozenset()
 
 
 @register.filter

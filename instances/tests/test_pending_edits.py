@@ -166,18 +166,12 @@ class PendingEditsTestCase(TestCase):
                 doc = self.page(live=disks, config=disks, get_storages=(pools,) * 2)
                 self.assertEqual(doc.xpath("//div[@id='movedisk0']//button[@type='submit']/@disabled"), disabled)
 
-    def test_the_disks_tab_counts_free_pcie_slots_now_and_from_the_next_start(self):
-        doc = self.page(get_pcie_slots=((7, 0), (12, 5)))
-        (form,) = doc.xpath("//form[@action=$a]", a=reverse("instances:add_pcie_slots", args=[self.instance.id]))
-        line = " ".join(form.getparent().xpath("./span")[0].text_content().split())
-        self.assertEqual(line, "PCIe slots: 0 free of 7 · 5 free from the next start")
-        # a persistent definition without root ports shows the running VM's count only
-        doc = self.page(get_pcie_slots=((7, 2), None))
-        (form,) = doc.xpath("//form[@action=$a]", a=reverse("instances:add_pcie_slots", args=[self.instance.id]))
-        self.assertEqual(" ".join(form.getparent().xpath("./span")[0].text_content().split()), "PCIe slots: 2 free of 7")
-        # not a PCIe machine: no line
-        doc = self.page(get_pcie_slots=(None, None))
-        self.assertFalse(doc.xpath("//form[@action=$a]", a=reverse("instances:add_pcie_slots", args=[self.instance.id])))
+    def test_a_cdrom_drive_that_goes_at_the_next_start_is_marked(self):
+        drives = [{"dev": dev, "bus": "sata", "image": None, "storage": None, "path": None} for dev in ("sda", "sdb")]
+        doc = self.page(get_media_devices=(drives, drives[1:]))
+        detach = doc.xpath("//button[contains(@formaction, '/detach_cdrom/')]")
+        self.assertEqual([(b.get("formaction").split("/")[-2], b.get("disabled")) for b in detach], [("sdb", None)])
+        self.assertIn("Removed at the next start", doc.text_content())
 
     def test_the_disks_tab_frees_unused_space_of_a_running_vm_and_says_when_no_disk_passes_it_on(self):
         url = reverse("instances:fstrim", args=[self.instance.id])

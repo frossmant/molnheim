@@ -13,7 +13,7 @@ from datetime import timedelta
 
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
-from django.db.models import F, Value
+from django.db.models import F, Q, Value
 from django.db.models.functions import Coalesce
 from django.utils import timezone
 from django.utils.translation import gettext, gettext_noop
@@ -321,6 +321,15 @@ def _alert(op, outcome):
     elif outcome.state == Operation.FAILED and op.kind in ALERTED_FAILURES:
         alerts.alert(utils.say(gettext_noop("Job failed: %(job)s"), job=job),
                      utils.say(gettext_noop("Job #%(id)s (%(job)s) failed: %(error)s"), id=op.pk, job=job, error=error))
+
+
+def acknowledge(user, op=None):
+    """Mark a failed job as seen, with the failed jobs it started; without op every one the user sees. The job
+    stays failed, but is counted as failing no more, for anyone. How many it marked."""
+    failed = Operation.visible_to(user).filter(state=Operation.FAILED, resolution="")
+    if op is not None:
+        failed = failed.filter(Q(pk=op.pk) | Q(parent=op))
+    return failed.update(resolution=Operation.ACKNOWLEDGED, resolved_by=user, resolved_at=timezone.now())
 
 
 def resolve(op_id, user, outcome_state, note):

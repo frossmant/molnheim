@@ -55,7 +55,7 @@
         </div>
       </div>
       {% endblock page_header %}
-      {% if request.user.is_superuser %}
+      {% if request.user.is_authenticated %}
         {% administration_section request as section %}
         {% if section %}{% include "administration_tabs.html" %}{% endif %}
       {% endif %}

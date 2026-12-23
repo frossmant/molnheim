@@ -17,7 +17,7 @@
         <div class="row g-3">
             <div class="col-lg-3">
                 <h2 class="h6 fw-semibold mb-1">{% trans "Group" %}</h2>
-                <p class="small text-body-secondary mb-0">{% trans "Users who share a set of permissions." %}</p>
+                <p class="small text-body-secondary mb-0">{% trans "Users who have the same roles." %}</p>
             </div>
             <div class="col-lg-9 form-section-fields">
                 <div class="row"><div class="col-sm-6">{% bootstrap_field form.name %}</div></div>
@@ -28,22 +28,73 @@
     <section class="form-section">
         <div class="row g-3">
             <div class="col-lg-3">
-                <h2 class="h6 fw-semibold mb-1">{% trans "Permissions" %}</h2>
-                <p class="small text-body-secondary mb-0">{% trans "Each member has these permissions besides their own." %}</p>
+                <h2 class="h6 fw-semibold mb-1">{% trans "Roles" %}</h2>
+                <p class="small text-body-secondary mb-0">{% trans "What the members may do." %} <a href="{% url 'admin:role_list' %}">{% trans "Edit roles" %}</a></p>
             </div>
-            <div class="col-lg-9 form-section-fields">
+            <fieldset class="col-lg-9 form-section-fields">
+                <legend class="visually-hidden">{% trans "Roles" %}</legend>
                 <div class="border-top">
-                    {% for box, name, help in form.permission_rows %}
+                    {% for box, names in form.role_rows %}
                         <div class="form-check form-switch border-bottom py-2 ps-5">
-                            <input id="{{ box.id_for_label }}" class="form-check-input" type="checkbox" role="switch" name="permissions"
+                            <input id="{{ box.id_for_label }}" class="form-check-input" type="checkbox" role="switch" name="roles"
                                    value="{{ box.data.value }}"{% if box.data.selected %} checked{% endif %}>
                             <label class="form-check-label" for="{{ box.id_for_label }}">
-                                <span class="d-block">{{ name }}</span>
-                                <span class="small text-body-secondary">{{ help }}</span>
+                                <span class="d-block">{{ box.choice_label }}</span>
+                                <span class="small text-body-secondary">{{ names|join:" · "|default:"—" }}</span>
                             </label>
                         </div>
+                    {% empty %}
+                        <p class="small text-body-secondary mt-2 mb-0">{% trans "There are no roles yet." %}</p>
                     {% endfor %}
-                    {% for error in form.permissions.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                </div>
+                {% for error in form.roles.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+            </fieldset>
+        </div>
+    </section>
+
+    <section class="form-section">
+        <div class="row g-3">
+            <div class="col-lg-3">
+                <h2 class="h6 fw-semibold mb-1" id="inventory-heading">{% trans "Inventory" %}</h2>
+                <p class="small text-body-secondary mb-0">{% trans "The virtual machines the members see, and the roles' virtual machine permissions count on." %}</p>
+            </div>
+            <div class="col-lg-9 form-section-fields">
+                <div role="radiogroup" aria-labelledby="inventory-heading">
+                    {% for choice in form.scope %}
+                    <div class="form-check">
+                        <input id="{{ choice.id_for_label }}" class="form-check-input" type="radio" name="scope" value="{{ choice.data.value }}"{% if choice.data.selected %} checked{% endif %}>
+                        <label class="form-check-label" for="{{ choice.id_for_label }}">{{ choice.choice_label }}</label>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% for error in form.scope.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                {% for error in form.sites.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                {% for error in form.clusters.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                {% for error in form.instances.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                {# group_form.js shows the tree while Chosen is on; a branch opens where something in it is chosen #}
+                <div id="inventory-tree" class="border rounded p-3 mt-2 overflow-auto" style="max-height: 28rem"{% if form.scope.value != "chosen" %} hidden{% endif %}>
+                    <p class="small text-body-secondary">{% trans "Choosing one includes everything inside it, also groups and virtual machines added later." %}</p>
+                    {% for value, label, chosen, clusters in form.inventory_tree %}
+                    <div class="mb-2">
+                        <label class="fw-semibold"><input class="form-check-input me-1" type="checkbox" name="sites" value="{{ value }}"{% if chosen %} checked{% endif %}> <i class="bi bi-buildings" aria-hidden="true"></i> {{ label }}</label>
+                        {% for cluster, chosen, groups, vms in clusters %}
+                        <div class="ms-4 mt-1">
+                            <label><input class="form-check-input me-1" type="checkbox" name="clusters" value="{{ cluster.pk }}"{% if chosen %} checked{% endif %}> <i class="bi bi-diagram-3" aria-hidden="true"></i> {{ cluster.name }}</label>
+                            {% for value, name, depth, chosen in groups %}
+                            <label class="d-block text-break" style="margin-left: calc({{ depth }} * 1.25rem + 1.5rem)"><input class="form-check-input me-1" type="checkbox" name="vm_groups" value="{{ value }}"{% if chosen %} checked{% endif %}> <i class="bi bi-folder" aria-hidden="true"></i> {{ name }}</label>
+                            {% endfor %}
+                            {% if vms %}
+                            <details class="ms-4 small">
+                                <summary>{% blocktrans count count=vms|length %}{{ count }} virtual machine{% plural %}{{ count }} virtual machines{% endblocktrans %}</summary>
+                                {% for vm, chosen in vms %}
+                                <label class="d-block text-break"><input class="form-check-input me-1" type="checkbox" name="instances" value="{{ vm.pk }}"{% if chosen %} checked{% endif %}> {{ vm.name }}{% if vm.vm_group %} <span class="text-body-secondary">· {{ vm.vm_group }}</span>{% endif %}{% if vm.is_template %} · {% trans "Template" %}{% endif %}</label>
+                                {% endfor %}
+                            </details>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endfor %}
                 </div>
             </div>
         </div>
@@ -53,7 +104,7 @@
         <div class="row g-3">
             <div class="col-lg-3">
                 <h2 class="h6 fw-semibold mb-1">{% trans "Members" %}</h2>
-                <p class="small text-body-secondary mb-0">{% trans "Who gets these permissions." %}</p>
+                <p class="small text-body-secondary mb-0">{% trans "Who gets these roles." %}</p>
             </div>
             <fieldset class="col-lg-9 form-section-fields">
                 <legend class="visually-hidden">{% trans "Members" %}</legend>
@@ -78,4 +129,5 @@
 
 {% block script %}
 <script src="{% static 'js/table_filter.js' %}"></script>
+<script src="{% static 'js/group_form.js' %}"></script>
 {% endblock script %}

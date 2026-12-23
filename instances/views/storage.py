@@ -3,6 +3,8 @@ import os
 from admin.decorators import superuser_only
 from appsettings.settings import app_settings
 from django.contrib import messages
+from django.core.exceptions import PermissionDenied
+from django.http import JsonResponse
 from django.shortcuts import redirect
 from django.urls import reverse
 from molnheim.common_tags import binary_size
@@ -13,7 +15,7 @@ from libvirt import VIR_ERR_NO_SUPPORT, libvirtError
 from logs.audit import audit_vm, failed_vm
 from operations import claims
 from operations.models import Claim
-from molnheim.middleware import same_origin_referer
+from molnheim.middleware import error_text, same_origin_referer
 from vrtManager import util
 from vrtManager.create import wvmCreate
 from vrtManager.storage import rbd_source_children, wvmStorage
@@ -74,7 +76,7 @@ def resize_disk(request, pk):
     disk_sum = sum([disk["size"] >> 30 for disk in disks_new])
     disk_new_sum = sum([disk["size_new"] >> 30 for disk in disks_new])
     quota_msg = utils.check_user_quota(
-        request.user, 0, 0, 0, disk_new_sum - disk_sum
+        request.user, 0, 0, 0, disk_new_sum - disk_sum, vm=instance
     )
     if not request.user.is_superuser and quota_msg:
         msg = quota_refused(quota_msg, gettext_noop("%(quota)s: cannot resize the disks of '%(instance_name)s'."),
@@ -479,8 +481,9 @@ def cdrom_bus_choices(instance):
 def detach_cdrom(request, pk, dev):
     instance = get_instance(request.user, pk, perm_type="change")
     with audit_vm(request, instance, f"remove CD-ROM {dev}"):
-        instance.proxy.detach_disk(dev)
-
+        next_start = instance.proxy.detach_cdrom(dev)
+    if next_start:
+        messages.info(request, _("CD-ROM drive %(dev)s is removed when the VM is shut down and started again") % {"dev": dev})
     return _back(request, pk, "disks")
 
 
@@ -498,6 +501,14 @@ def unmount_iso(request, pk):
     return redirect(same_origin_referer(request, reverse("instances:instance", args=[pk])) + "#disks")
 
 
+def _insert_iso(request, instance, dev, image):
+    pool, _path = instance.proxy.iso_location(image)
+    # the image shared: not inserted while a download writes it (Busy names the job)
+    with claims.hold({claims.volume_key(instance.compute_id, pool, image): Claim.SHARED}), \
+            audit_vm(request, instance, f"insert media {image} into {dev}"):
+        instance.proxy.mount_iso(dev, image, pool)
+
+
 @require_POST
 @superuser_only
 @serialize_instance_mutation
@@ -506,14 +517,48 @@ def mount_iso(request, pk):
     image = request.POST.get("media", "")
     dev = request.POST.get("mount_iso", "")
     try:
-        pool, _path = instance.proxy.iso_location(image)
-        # the image shared: not inserted while a download writes it (Busy names the job)
-        with claims.hold({claims.volume_key(instance.compute_id, pool, image): Claim.SHARED}), \
-                audit_vm(request, instance, f"insert media {image} into {dev}"):
-            instance.proxy.mount_iso(dev, image, pool)
+        _insert_iso(request, instance, dev, image)
     except libvirtError as err:
         messages.error(request, err)
     return redirect(same_origin_referer(request, reverse("instances:instance", args=[pk])) + "#disks")
+
+
+def _console_media(request, instance):
+    """The VM's CD-ROM drives and the ISO images to choose from, for the console's CD-ROM menu. A cloud-init
+    seed holds its VM's user data: only a superuser is shown those."""
+    isos = [name for name in instance.media_iso if request.user.is_superuser or not name.lower().startswith("cidata-")]
+    drives = [{"dev": cd["dev"], "image": cd["image"] or (cd["path"] or "").rpartition("/")[2]}
+              for cd in instance.media if cd["bus"] != "usb" and not cd["leaving"]]  # an empty USB drive libvirt has not
+    return JsonResponse({"drives": drives, "images": isos})
+
+
+def console_media(request, pk):
+    instance = get_instance(request.user, pk, perm_type="media")
+    try:
+        response = _console_media(request, instance)
+    except libvirtError as err:
+        response = JsonResponse({"detail": error_text(request, err)}, status=409)
+    response["Cache-Control"] = "private, no-store"
+    return response
+
+
+@require_POST
+@serialize_instance_mutation
+def set_console_media(request, pk):
+    """Insert the ISO image named media into the CD-ROM drive dev, or eject what it has when media is empty."""
+    instance = get_instance(request.user, pk, perm_type="media")
+    dev, image = request.POST.get("dev", ""), request.POST.get("media", "")
+    if image.lower().startswith("cidata-") and not request.user.is_superuser:
+        raise PermissionDenied
+    try:
+        if image:
+            _insert_iso(request, instance, dev, image)
+        else:
+            with audit_vm(request, instance, f"eject media from {dev}"):
+                instance.proxy.umount_iso(dev)
+        return _console_media(request, instance)
+    except libvirtError as err:
+        return JsonResponse({"detail": error_text(request, err)}, status=409)
 
 
 @require_POST

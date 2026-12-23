@@ -3,7 +3,8 @@ from contextlib import contextmanager
 from datetime import timedelta
 
 from accounts.lockout import locked_usernames
-from accounts.models import ApiToken, Instance, UserAttributes, UserInstance
+from accounts.rights import manages
+from accounts.models import ApiToken, Instance, Role, UserAttributes, UserInstance
 from appsettings.settings import app_settings
 from computes.utils import lock_ownership, users_lock
 from django.conf import settings
@@ -11,6 +12,7 @@ from django.contrib import messages
 from django.contrib.auth import update_session_auth_hash
 from django.contrib.auth.models import Group, Permission, User
 from accounts.sessions import end_sessions
+from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.http import Http404, HttpResponse
 from django.db import IntegrityError, transaction
@@ -22,7 +24,7 @@ from django.utils.translation import gettext_lazy as _
 from django.utils.translation import ngettext
 from django.views.decorators.http import require_POST
 from django.views.decorators.debug import sensitive_post_parameters
-from computes.models import Tag
+from computes.models import Cluster, Tag
 from instances.models import InstanceTombstone
 from instances.report import workbook
 from logs.audit import audit, changed_fields, snapshot
@@ -33,7 +35,7 @@ from vrtManager import util
 from vmbackups.models import Backup, BackupPolicy
 
 from . import forms
-from .decorators import superuser_only
+from .decorators import needs, superuser_only
 from .installation import installation
 
 
@@ -51,12 +53,88 @@ STALE = _("%(name)s was changed meanwhile: here it is as it is now; make your ch
 
 def group_snapshot(group):
     """snapshot() of a group with its members, which are a reverse relation snapshot() does not see."""
-    return snapshot(group) | {"users": frozenset(group.user_set.values_list("pk", flat=True))}
+    snap = snapshot(group) | {"users": frozenset(group.user_set.values_list("pk", flat=True)),
+                              "roles": frozenset(group.roles.values_list("pk", flat=True)), "inventory": forms.inventory_value(group)}
+    del snap["permissions"]  # they follow the roles
+    return snap
+
+
+@superuser_only
+def role_list(request):
+    roles = list(Role.objects.order_by("name").prefetch_related("permissions__content_type", "groups"))
+    for role in roles:
+        role.permission_names = forms.permission_names(role)
+    return render(request, "admin/role_list.html", {"roles": roles})
+
+
+@superuser_only
+def role_create(request):
+    form = forms.RoleForm(request.POST or None)
+    if form.is_valid():
+        with audit(request, None, f"Role {form.cleaned_data['name']}", "add"), transaction.atomic():
+            form.save()
+        return redirect("admin:role_list")
+    return render(request, "admin/role_form.html", {"form": form, "title": _("Create role")})
+
+
+@superuser_only
+def role_update(request, pk):
+    role = get_object_or_404(Role, pk=pk)
+    form = forms.RoleForm(instance=role)
+    if request.method == "POST":
+        try:
+            # as group_update
+            with audit(request, None, f"Role {role.name}", "change") as entry, users_lock():
+                role = Role.objects.get(pk=pk)
+                before = snapshot(role)
+                if request.POST.get("seen") != form_seen(before):
+                    raise Stale("changed since the form was shown")
+                form = forms.RoleForm(request.POST, instance=role)
+                entry.skip = not form.is_valid()
+                if form.is_valid():
+                    form.save()
+                    fields = changed_fields(before, snapshot(role))
+                    entry.action = "change " + ", ".join(fields)
+                    entry.skip = not fields
+        except Stale:
+            messages.error(request, STALE % {"name": role.name})
+            return redirect(request.get_full_path())
+        except claims.Busy as busy:
+            messages.error(request, busy_message(busy, request.user))
+            return redirect(request.get_full_path())
+        if form.is_valid():
+            return redirect("admin:role_list")
+    return render(request, "admin/role_form.html", {
+        "form": form, "role": role, "seen": form_seen(snapshot(Role.objects.get(pk=pk))), "title": _("Update role")})
+
+
+@superuser_only
+def role_delete(request, pk):
+    role = get_object_or_404(Role, pk=pk)
+    if request.method == "POST":
+        with audit(request, None, f"Role {role.name}", "delete"), transaction.atomic():
+            deleted, _rows = role.delete()
+        if deleted:
+            messages.success(request, _("Role %(role)s deleted") % {"role": role.name})
+        return redirect("admin:role_list")
+    return render(request, "common/confirm_delete.html", {
+        "object": role, "consequence": _("The members of its groups lose the permissions it gave them. "
+                                         "Rights already given on single VMs stay.")})
 
 
 @superuser_only
 def group_list(request):
-    groups = Group.objects.annotate(members=Count("user", distinct=True), perms=Count("permissions", distinct=True)).order_by("name")
+    groups = Group.objects.annotate(members=Count("user")).order_by("name").select_related("inventory").prefetch_related(
+        "roles", "inventory__clusters", "inventory__instances")
+    clusters = Cluster.objects.in_bulk()
+    for group in groups:
+        if inventory := getattr(group, "inventory", None):
+            vms = [vm.name for vm in inventory.instances.all()]
+            group.inventory_names = [
+                *(f"{org} / {site}" if org else site for org, site in inventory.sites),
+                *map(str, inventory.clusters.all()),
+                *(f"{clusters[pk].name}: {path}" for pk, path in inventory.vm_groups if pk in clusters),
+                *vms[:5], *(["…"] if len(vms) > 5 else [])]
     return render(
         request,
         "admin/group_list.html",
@@ -149,6 +227,14 @@ OWN_ACCOUNT = _("You cannot block, delete or demote your own account")
 NO_SUPERUSER = _("This would leave no active superuser")
 
 
+def managed_user(request, pk):
+    """The user to change: one a user manager may (accounts.rights.manages), any for a superuser."""
+    user = get_object_or_404(User, pk=pk)
+    if not manages(request.user, user):
+        raise PermissionDenied
+    return user
+
+
 class NoSuperuser(Exception):
     pass
 
@@ -169,7 +255,7 @@ def refused(request, err):
     messages.error(request, NO_SUPERUSER if isinstance(err, NoSuperuser) else busy_message(err, request.user))
 
 
-@superuser_only
+@needs("manage_users")
 def user_list(request):
     # API tokens that still work: an expired one is deleted only at the user's next create
     live = Q(auth_token_set__expiry__isnull=True) | Q(auth_token_set__expiry__gt=timezone.now())
@@ -179,7 +265,10 @@ def user_list(request):
     users = User.objects.annotate(
         api_tokens=Count("auth_token_set", filter=live),
         can_clone=Exists(clone.filter(Q(user=OuterRef("pk")) | Q(group__user=OuterRef("pk")))),
-    ).order_by("username").prefetch_related("groups")
+    ).order_by("username").prefetch_related("groups__inventory", "groups__permissions__content_type", "user_permissions__content_type")
+    users = list(users)
+    for user in users:
+        user.managed = manages(request.user, user)
     return render(
         request,
         "admin/user_list.html",
@@ -192,9 +281,9 @@ def user_list(request):
 
 
 @sensitive_post_parameters()
-@superuser_only
+@needs("manage_users")
 def user_create(request):
-    user_form = forms.UserCreateForm(request.POST or None)
+    user_form = forms.UserCreateForm(request.POST or None, manager=request.user)
     attributes_form = forms.UserAttributesForm(request.POST or None)
     if user_form.is_valid() and attributes_form.is_valid():
         # the form's checks again (its e-mail address one user's, the default VMs' one owner), with the inserts
@@ -233,18 +322,18 @@ class Stale(Exception):
 def user_edit_forms(request, pk):
     """The user and quota forms of user pk as saved now, bound to the posted
     values, and the fingerprint and snapshots of what they hold."""
-    user = User.objects.get(pk=pk)
+    user = managed_user(request, pk)  # as saved now: they may have been given more meanwhile
     attributes, _created = UserAttributes.objects.get_or_create(user=user)
     before = (snapshot(user), snapshot(attributes))
     data = request.POST if request.method == "POST" else None
-    return (forms.UserForm(data, instance=user), forms.UserAttributesForm(data, instance=attributes),
+    return (forms.UserForm(data, instance=user, manager=request.user), forms.UserAttributesForm(data, instance=attributes),
             form_seen(*before), before)
 
 
 @sensitive_post_parameters()
-@superuser_only
+@needs("manage_users")
 def user_update(request, pk):
-    user = get_object_or_404(User, pk=pk)
+    user = managed_user(request, pk)
     subject = f"User {user.username}"
     valid = False
     if request.method == "POST":
@@ -257,7 +346,7 @@ def user_update(request, pk):
                     raise Stale("changed since the form was shown")
                 valid = user_form.is_valid() and attributes_form.is_valid()
                 if valid and user == request.user and not (user_form.cleaned_data["is_active"]
-                                                           and user_form.cleaned_data["is_superuser"]):
+                                                           and user_form.instance.is_superuser):
                     user_form.add_error(None, OWN_ACCOUNT)
                     valid = False
                 entry.skip = not valid
@@ -301,9 +390,9 @@ def user_update(request, pk):
 
 
 @sensitive_post_parameters()
-@superuser_only
+@needs("manage_users")
 def user_update_password(request, pk):
-    user = get_object_or_404(User, pk=pk)
+    user = managed_user(request, pk)
     if request.method == "POST":
         form = forms.AdminPasswordForm(user, request.POST)
         valid = form.is_valid()
@@ -328,9 +417,9 @@ def user_update_password(request, pk):
     return render(request, "admin/user_password_form.html", {"form": form, "edited_user": user})
 
 
-@superuser_only
+@needs("manage_users")
 def user_delete(request, pk):
-    user = get_object_or_404(User, pk=pk)
+    user = managed_user(request, pk)
     if user == request.user:
         messages.error(request, OWN_ACCOUNT)
         return redirect("admin:user_list")
@@ -353,9 +442,9 @@ def user_delete(request, pk):
 
 
 @require_POST
-@superuser_only
+@needs("manage_users")
 def user_block(request, pk):
-    user: User = get_object_or_404(User, pk=pk)
+    user: User = managed_user(request, pk)
     if user == request.user:
         messages.error(request, OWN_ACCOUNT)
         return redirect("admin:user_list")
@@ -374,9 +463,9 @@ def user_block(request, pk):
 
 
 @require_POST
-@superuser_only
+@needs("manage_users")
 def user_unblock(request, pk):
-    user: User = get_object_or_404(User, pk=pk)
+    user: User = managed_user(request, pk)
     try:
         with audit(request, None, f"User {user.username}", "unblock") as entry, users_lock():
             entry.skip = user.is_active  # not blocked
@@ -411,7 +500,7 @@ def _result(success):
     return _("Unknown") if success is None else _("Done") if success else _("Failed")
 
 
-@superuser_only
+@needs("read_logs")
 def logs(request):
     rows, text, failed, query = _logs(request)
     logs = Paginator(rows, int(app_settings.LOGS_PER_PAGE)).get_page(request.GET.get("page"))
@@ -424,7 +513,7 @@ def logs(request):
                                                "time_zone": timezone.get_current_timezone_name()})
 
 
-@superuser_only
+@needs("read_logs")
 def logs_export(request):
     """The rows the Logs page shows for the same search, every page of them,
     as an Excel workbook."""
@@ -492,7 +581,7 @@ def tombstone_delete(request, pk):
 
 
 
-@superuser_only
+@needs("manage_tags")
 def tag_list(request):
     """The tags of VMs and hosts, with how many of each have them."""
     # in name order: a query that counts leaves the model's ordering out
@@ -516,7 +605,7 @@ def _retag_removed_vms(old, new):
                 tombstone.delete()
 
 
-@superuser_only
+@needs("manage_tags")
 def tag_update(request, pk):
     tag = get_object_or_404(Tag, pk=pk)
     old = tag.name
@@ -546,7 +635,7 @@ def _refuse_used(request, schedules):
     return redirect("admin:tag_list")
 
 
-@superuser_only
+@needs("manage_tags")
 def tag_delete(request, pk):
     tag = get_object_or_404(Tag, pk=pk)
     if request.method == "POST":
@@ -572,7 +661,7 @@ def tag_delete(request, pk):
     })
 
 
-@superuser_only
+@needs("view_health")
 def system_health(request):
     """Diagnostics deliberately exclude settings, names, addresses and job payloads."""
     import django
@@ -587,7 +676,7 @@ def system_health(request):
     jobs = Operation.visible_to(request.user)
     counts = jobs.aggregate(
         active=Count("pk", filter=Q(state__in=Operation.ACTIVE)),
-        failed=Count("pk", filter=Q(state=Operation.FAILED, finished_at__gte=now - timedelta(days=1))),
+        failed=Count("pk", filter=Q(state=Operation.FAILED, resolution="", finished_at__gte=now - timedelta(days=1))),
         unresolved=Count("pk", filter=Q(state=Operation.UNCERTAIN, resolved_at__isnull=True)),
     )
     storage = {}

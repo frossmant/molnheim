@@ -23,7 +23,8 @@ class Controls(SimpleTestCase):
         request = RequestFactory().post("/")
         request.user = User(is_staff=True)
         for callback in [appsettings, *(url.callback for url in urlpatterns)]:
-            with self.subTest(view=callback.__name__), self.assertRaises(PermissionDenied):
+            with self.subTest(view=callback.__name__), patch.object(User, "has_perm", return_value=False), \
+                    self.assertRaises(PermissionDenied):
                 callback(request)
 
     def test_preflight(self):

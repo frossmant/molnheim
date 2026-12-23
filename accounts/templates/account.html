@@ -54,15 +54,17 @@
     </div>
     <nav class="card-footer d-flex flex-wrap gap-3 small" aria-label="{% trans 'User sections' %}">
         <a href="#instances">{% trans "VMs" %} <span class="badge text-bg-light border">{{ user_insts|length }}</span></a>
+        {% if request.user.is_superuser %}
         <a href="#public-keys">{% trans "SSH keys" %} <span class="badge text-bg-light border">{{ publickeys|length }}</span></a>
         <a href="#apitokens">{% trans "API tokens" %} <span class="badge text-bg-light border">{{ api_tokens|length }}</span></a>
+        {% endif %}
     </nav>
 </section>
 
 <section class="card mb-4" id="instances" aria-labelledby="instances-title">
     <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
         <h2 class="h5 mb-0" id="instances-title">{% trans "VMs" %} <span class="badge text-bg-light border">{{ user_insts|length }}</span></h2>
-        <a href="{% url 'accounts:user_instance_create' user.id %}" class="btn btn-sm btn-primary">{% bs_icon 'plus-lg' %} {% trans "Add VM" %}</a>
+        {% if request.user.is_superuser %}<a href="{% url 'accounts:user_instance_create' user.id %}" class="btn btn-sm btn-primary">{% bs_icon 'plus-lg' %} {% trans "Add VM" %}</a>{% endif %}
     </div>
     <div class="list-group list-group-flush">
         {% for inst in user_insts %}
@@ -75,18 +77,10 @@
                         {% include 'common/tag_badges.html' with tags=inst.instance.tags.all %}
                     </div>
                     <div class="col-12 col-md-6 d-flex flex-wrap gap-1">
-                        {% if inst.is_power and inst.is_console and not inst.is_change and not inst.is_delete %}
-                        <span class="badge text-bg-light border">{% trans "Power and console only" %}</span>
-                        {% else %}
-                        {% if inst.is_power %}<span class="badge text-bg-light border">Power</span>{% endif %}
-                        {% if inst.is_console %}<span class="badge text-bg-light border">Console</span>{% endif %}
-                        {% endif %}
-                        {% if inst.is_change %}<span class="badge text-bg-light border">{% trans "Change settings" %}</span>{% endif %}
-                        {% if inst.is_delete %}<span class="badge text-bg-light border">{% trans "Delete the VM" %}</span>{% endif %}
-                        {% if inst.is_change and inst.is_console and inst.is_vnc %}<span class="badge text-bg-light border">{% trans "Change console settings" %}</span>{% endif %}
-                        {% if not inst.is_change and not inst.is_delete and not inst.is_power and not inst.is_console %}<span class="small text-body-secondary">{% trans "Viewer" %}</span>{% endif %}
+                        {% for right in inst.rights_shown %}<span class="badge text-bg-light border">{{ right }}</span>{% empty %}<span class="small text-body-secondary">{% trans "Viewer" %}</span>{% endfor %}
                     </div>
                 </div>
+                {% if request.user.is_superuser %}
                 <div class="dropdown flex-shrink-0">
                     <button class="btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="dropdown" aria-expanded="false"
                             aria-label="{% blocktrans with name=inst.instance.name %}Actions for {{ name }}{% endblocktrans %}">{% bs_icon 'three-dots' %}</button>
@@ -95,6 +89,7 @@
                         <li><a class="dropdown-item text-danger" href="{% url 'accounts:user_instance_delete' inst.id %}">{% trans "Remove from user" %}</a></li>
                     </ul>
                 </div>
+                {% endif %}
             </div>
         </div>
         {% empty %}
@@ -103,6 +98,8 @@
     </div>
 </section>
 
+{# deleting another user's keys and tokens is a superuser's #}
+{% if request.user.is_superuser %}
 <section class="card mb-4" id="public-keys" aria-labelledby="public-keys-title">
     <div class="card-header"><h2 class="h5 mb-0" id="public-keys-title">{% trans "SSH keys" %} <span class="badge text-bg-light border">{{ publickeys|length }}</span></h2></div>
     <div class="list-group list-group-flush">{% include "ssh_key_list.html" with owner=user %}</div>
@@ -112,4 +109,5 @@
     <div class="card-header"><h2 class="h5 mb-0" id="apitokens-title">{% trans "API tokens" %} <span class="badge text-bg-light border">{{ api_tokens|length }}</span></h2></div>
     <div class="list-group list-group-flush">{% include "api_token_list.html" with owner=user %}</div>
 </section>
+{% endif %}
 {% endblock content %}

@@ -20,14 +20,13 @@
                             <option value="{{ user.id }}">{{ user.username }}</option>
                             {% endfor %}
                         </select>
-                        <label class="form-label mt-3" for="owner-role">VM role</label>
-                        <select class="form-select" name="role" id="owner-role">
-                            <option value="viewer">Viewer</option>
-                            <option value="power">Power operator</option>
-                            <option value="console">Console user</option>
-                            <option value="operator">Power and console</option>
-                            {% for role in vm_roles %}<option value="custom-{{ role.pk }}">{{ role.name }}</option>{% endfor %}
+                        <label class="form-label mt-3" for="owner-role">{% trans "Role" %}</label>
+                        <select class="form-select" name="role" id="owner-role" aria-describedby="owner-role-help">
+                            <option value="operator">{% trans "Power and console" %}</option>
+                            <option value="viewer">{% trans "Viewer" %}</option>
+                            {% for role in vm_roles %}<option value="role-{{ role.pk }}">{{ role.name }}</option>{% endfor %}
                         </select>
+                        <p class="form-text mb-0" id="owner-role-help">{% trans "The role's rights are copied to this VM. Later changes of the role do not change them." %} <a href="{% url 'admin:role_list' %}">{% trans "Edit roles" %}</a></p>
                         {% else %}
                         <p class="mb-0">{% trans "Every user who is not an administrator is already an owner." %}</p>
                         {% endif %}

@@ -201,6 +201,21 @@ class MigrateJobTestCase(TransactionTestCase):
                 self.assertEqual(response.status_code, 200)
                 self.assertEqual(b"absolute path" in response.content, bool(missing))
 
+    def test_the_vms_interfaces_are_asked_about_under_network(self):
+        Instance.proxy.instance.XMLDesc.return_value = (
+            "<domain><devices><interface type='bridge'><source bridge='br0'/></interface></devices></domain>")
+        with patch("instances.views.migration.wvmInstances") as instances:
+            dest = instances.return_value
+            dest.migration_plan.return_value = ([], [])
+            for there, network in ((["br0", "eth0"], "Check that br0 on the destination reaches the same network"),
+                                   (["eth0"], "The destination has no interface br0"),
+                                   (libvirtError("no interfaces"), "Check that br0 on the destination")):
+                dest.get_ifaces.side_effect = [there]
+                page = self.client.get(reverse("instances:migrate_plan", args=[self.vm.pk]),
+                                       {"compute_id": self.dest.pk}).content.decode()
+                self.assertIn(network, page)
+                self.assertLess(page.index(network), page.index("Storage"))
+
     def test_the_migrate_tab_lists_each_disk_with_where_it_can_go(self):
         Instance.proxy.instance.XMLDesc.return_value = "<domain/>"
         Instance.proxy.get_status.return_value = 5

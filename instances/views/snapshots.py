@@ -1,6 +1,5 @@
 # Modified for Molnheim.
 from django.contrib import messages
-from django.core.exceptions import PermissionDenied
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 from libvirt import libvirtError
@@ -20,9 +19,7 @@ def snapshot(request, pk):
 @require_POST
 @serialize_instance_mutation
 def delete_snapshot(request, pk):
-    instance = get_instance(request.user, pk, perm_type="change")
-    if not request.user.has_perm("instances.snapshot_instances"):
-        raise PermissionDenied
+    instance = get_instance(request.user, pk, perm_type="snapshot")
     snap_name = request.POST.get("name", "")
     try:
         with audit_vm(request, instance, f"delete snapshot {snap_name}"):
@@ -52,9 +49,7 @@ def revert_external_snapshot(request, pk):
 
 def _snapshot_job(request, pk, kind, params):
     """Queue a snapshot job on the VM: the job panel shows it; refusals become messages."""
-    get_instance(request.user, pk, perm_type="change")
-    if not request.user.has_perm("instances.snapshot_instances"):
-        raise PermissionDenied
+    get_instance(request.user, pk, perm_type="snapshot")
     try:
         op = jobs.submit(kind, request.user, {"instance": pk, **params}, request.POST.get("submission_key", ""))
     except claims.Busy as busy:

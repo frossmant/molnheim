@@ -41,7 +41,7 @@ def resizevm_cpu(request, pk):
         return redirect(reverse("instances:instance", args=[instance.id]) + "#resize")
 
     quota_msg = utils.check_user_quota(
-        request.user, 0, int(new_vcpu) - vcpu, 0, 0
+        request.user, 0, int(new_vcpu) - vcpu, 0, 0, vm=instance
     )
     if not request.user.is_superuser and quota_msg:
         msg = quota_refused(quota_msg, gettext_noop("%(quota)s: cannot resize the CPU of '%(instance_name)s'."),
@@ -76,7 +76,7 @@ def resize_memory(request, pk):
     if int(new_cur_memory) > int(new_memory):
         messages.error(request, _("The current memory cannot be more than the maximum"))
         return redirect(reverse("instances:instance", args=[instance.id]) + "#resizevm_mem")
-    quota_msg = utils.check_user_quota(request.user, 0, 0, int(new_memory) - memory, 0)
+    quota_msg = utils.check_user_quota(request.user, 0, 0, int(new_memory) - memory, 0, vm=instance)
     if not request.user.is_superuser and quota_msg:
         msg = quota_refused(quota_msg, gettext_noop("%(quota)s: cannot resize the memory of '%(instance_name)s'."),
                             instance_name=instance.name)
@@ -88,29 +88,6 @@ def resize_memory(request, pk):
             "cur": new_cur_memory, "max": new_memory})
 
     return redirect(reverse("instances:instance", args=[instance.id]) + "#resizevm_mem")
-
-
-# the PCIe slots the Add slots button adds at a time
-PCIE_SLOTS_ADDED = 4
-
-
-@require_POST
-@superuser_only
-@serialize_instance_mutation
-def add_pcie_slots(request, pk):
-    """Free PCIe slots for devices added later: a running VM gets them at its next start."""
-    instance = get_instance(request.user, pk, perm_type="change")
-    if instance.pcie_slots is None:
-        messages.error(request, _("The VM's machine has no PCIe slots to add"))
-        return _back(request, pk, "disks")
-    with audit_vm(request, instance, f"add {PCIE_SLOTS_ADDED} PCIe slots"):
-        instance.proxy.add_pcie_slots(PCIE_SLOTS_ADDED)
-    if instance.proxy.get_status() == 5:
-        messages.success(request, _("%(count)s PCIe slots added") % {"count": PCIE_SLOTS_ADDED})
-    else:
-        messages.success(request, _("%(count)s PCIe slots added: the VM gets them at its next start")
-                         % {"count": PCIE_SLOTS_ADDED})
-    return _back(request, pk, "disks")
 
 
 @require_POST

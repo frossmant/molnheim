@@ -15,7 +15,7 @@ from django.shortcuts import redirect, render
 from django.utils.translation import gettext_lazy as _
 from django.views.decorators.http import require_http_methods
 
-from admin.decorators import superuser_only
+from admin.decorators import needs
 from admin.installation import installation
 from django.db import transaction
 from logs.audit import audit, request_ip
@@ -68,7 +68,7 @@ class ScheduleForm(forms.ModelForm):
         widgets = {"daily": forms.TimeInput(format="%H:%M", attrs={"type": "time"})}
 
 
-@superuser_only
+@needs("manage_panel_backup")
 @require_http_methods(["GET", "POST"])
 def panel_backup(request):
     if request.method == "POST" and "archive" in request.POST:

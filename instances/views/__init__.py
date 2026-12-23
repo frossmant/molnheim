@@ -6,7 +6,8 @@ import subprocess
 from concurrent.futures import ThreadPoolExecutor
 
 from accounts.models import UserInstance, UserSSHKey
-from accounts.models import VMRole
+from accounts.models import Role
+from accounts.rights import VM_RIGHTS, groups_with, sees_all, visible_vms, vm_rights
 from admin.decorators import superuser_only
 from appsettings.settings import app_settings
 from computes import inventory as fleet_tree
@@ -38,7 +39,7 @@ from django.views.decorators.debug import sensitive_post_parameters
 from passlib.exc import PasswordValueError
 from passlib.hash import sha512_crypt
 from libvirt import VIR_DOMAIN_PAUSED, VIR_ERR_NO_DOMAIN, libvirtError
-from logs.audit import audit_vm, failed_vm
+from logs.audit import audit_vm
 from operations import claims, jobs
 from operations.utils import HOST_BUSY, busy_message, summary
 from molnheim.middleware import error_text, same_origin_referer
@@ -87,7 +88,7 @@ def index(request):
     for compute in computes:
         refresh_instance_database(compute)
 
-    show_hosts = request.user.is_superuser or request.user.has_perm("instances.view_instances")
+    show_hosts = sees_all(request.user)
     own_hosts_down = False
     if request.user.is_superuser and app_settings.VIEW_INSTANCES_LIST_STYLE == "grouped":
         # each host's VMs by name: the database keeps no order of its own
@@ -98,9 +99,7 @@ def index(request):
         instances = list(Instance.objects.filter(compute__in=computes).order_by("name").select_related("compute").prefetch_related(
             "userinstance_set__user", "tags", "compute__tags"))
     else:
-        instances = list(Instance.objects.filter(
-            userinstance__user=request.user
-        ).order_by("name").prefetch_related("userinstance_set__user", "tags"))
+        instances = list(visible_vms(request.user).order_by("name").prefetch_related("userinstance_set__user", "tags"))
         # other users get no host names or connection errors, only whether
         # a host of their own VMs is down
         own_hosts_down = any(c.status is not True for c in computes)
@@ -158,6 +157,7 @@ def vm_list_context(request, instances, states_url, vm_states):
             if state != instance.drbd:
                 instance.drbd = state
                 Instance.objects.filter(pk=instance.pk).update(drbd=state)
+    vm_rights_listed = {i.pk: vm_rights(request.user, i) or () for i in instances}
     return {
         "instances": instances,
         "states": [label for label, _color in STATES.values()] + [UNKNOWN[0]],
@@ -166,21 +166,19 @@ def vm_list_context(request, instances, states_url, vm_states):
         # a superuser's bulk tag box offers every tag, as the Settings tab's picker
         "tag_names": list(Tag.objects.order_by("name").values_list("name", flat=True)) if request.user.is_superuser else [],
         "bulk_max": BULK_MAX,
-        # the bulk snapshot box: for one who may snapshot a listed VM (change rights and the permission)
-        "snapshotable": request.user.is_superuser or (request.user.has_perm("instances.snapshot_instances") and
-                                                     UserInstance.objects.filter(user=request.user, is_change=True).exists()),
-        # the VMs this user may power (_power_instance): theirs, or every one for a superuser
-        "powerable": {i.pk for i in instances} if request.user.is_superuser else
-        set(UserInstance.objects.filter(user=request.user, is_power=True).values_list("instance_id", flat=True)),
+        # the bulk snapshot box: for one who may snapshot a listed VM
+        "snapshotable": request.user.is_superuser or any("snapshot" in rights for rights in vm_rights_listed.values()),
+        # the VMs this user may power (_power_instance)
+        "powerable": {pk for pk, rights in vm_rights_listed.items() if "power" in rights},
     }
 
 
 def _listed_computes(user, computes):
     """The hosts of the VM list: every host for a user who sees hosts, else
     only those of the user's own VMs."""
-    if user.is_superuser or user.has_perm("instances.view_instances"):
+    if sees_all(user):
         return computes
-    own = Instance.objects.filter(userinstance__user=user).values("compute_id")
+    own = visible_vms(user).values("compute_id")
     return computes.filter(pk__in=own)
 
 
@@ -205,8 +203,7 @@ def states(request):
                                   "compute_id", "uuid", "disk_warning")}
     if request.GET.get("counts") == "1":
         guests = Instance.objects.filter(compute__in=computes, is_template=False)
-        if not (request.user.is_superuser or request.user.has_perm("instances.view_instances")):
-            guests = guests.filter(userinstance__user=request.user).distinct()
+        guests = visible_vms(request.user, guests)
         counts = {"online": 0, "offline": 0, "unknown": 0, "paused": 0}
         status = {1: "online", 2: "online", 3: "paused", 5: "offline", 6: "offline", 7: "paused"}
         for host_id, uuid in guests.values_list("compute_id", "uuid"):
@@ -216,10 +213,9 @@ def states(request):
     elif fleet:
         from django.template.loader import render_to_string
 
-        show = request.user.is_superuser or request.user.has_perm("instances.view_instances")
+        show = sees_all(request.user)
         rows = Instance.objects.only("compute_id", "uuid").filter(compute__in=computes)
-        if not show:
-            rows = rows.filter(userinstance__user=request.user)
+        rows = visible_vms(request.user, rows)
         if request.user.is_superuser and request.GET.get("site"):
             rows = rows.filter(is_template=False)
             if request.GET.get("group"):
@@ -241,8 +237,8 @@ def states(request):
 
 def instance(request, pk):
     if request.GET.get("fragment") == "backup-check":
-        instance = get_instance(request.user, pk, perm_type="change")
-        if instance.is_template or not request.user.has_perm("instances.backup_instances"):
+        instance = get_instance(request.user, pk, perm_type="backup")
+        if instance.is_template:
             raise PermissionDenied
         response = JsonResponse({"problem": backup_problem(instance)})
         response["Cache-Control"] = "private, no-store"
@@ -254,7 +250,7 @@ def instance(request, pk):
     if compute.status is not True:
         if isinstance(compute.connection, util.HostBusy):
             msg = _(HOST_BUSY)
-        elif request.user.is_superuser or request.user.has_perm("instances.view_instances"):
+        elif sees_all(request.user):
             msg = _("The host %(host)s of '%(name)s' cannot be reached: %(error)s") % {
                 "host": compute.name,
                 "name": instance.name,
@@ -290,15 +286,11 @@ def _instance_page(request, pk, instance, compute):
     console_form = None
     if can_manage_console:
         console_form = ConsoleForm(instance=instance, is_superuser=request.user.is_superuser)
-    try:
-        userinstance = UserInstance.objects.get(instance=instance, user=request.user)
-    except UserInstance.DoesNotExist:
-        userinstance = None
-    # The page offers only what the backend allows this user (get_instance
-    # perm_type="change", utils.can_open_console); is_staff and the global
-    # view_instances permission are read-only.
+    # The page offers only what the backend allows this user (get_instance,
+    # utils.can_open_console); the global view_instances permission is read-only.
+    rights = vm_rights(request.user, instance)
     can_open_console = utils.can_open_console(request.user, instance)
-    can_power = request.user.is_superuser or bool(userinstance and userinstance.is_power)
+    can_power = "power" in rights
     power_actions = allowed_actions(request.user, instance, instance.status)
     # a remote viewer on the user's computer reaches a VNC or SPICE console that listens beyond the host's loopback
     vdi_reachable = instance.console_type in ("vnc", "spice") and not util.is_loopback(instance.console_listener_address)
@@ -310,18 +302,11 @@ def _instance_page(request, pk, instance, compute):
     # clicked, it opens the console where the console page can: a VNC one novncd reaches
     screen_opens_console = show_screen and instance.console_type == "vnc" and not utils.novnc_unreachable(
         instance.compute.type, instance.proxy.get_console_socket(), instance.console_listener_address)
-    # get_instance(perm_type="delete"): a template only for superusers and staff owners
-    can_delete = request.user.is_superuser or bool(
-        userinstance and userinstance.is_delete and (request.user.is_staff or not instance.is_template)
-    )
-    # get_instance(perm_type="change"): a template only for superusers and staff owners
-    can_change = request.user.is_superuser or bool(
-        userinstance and userinstance.is_change and (request.user.is_staff or not instance.is_template)
-    )
-    can_clone = request.user.has_perm("instances.clone_instances") and (instance.is_template or can_change)
-    can_snapshot = can_change and request.user.has_perm("instances.snapshot_instances")
+    can_delete, can_change = "delete" in rights, "change" in rights
+    can_clone, can_snapshot = "clone" in rights, "snapshot" in rights
     show_settings = (
-        request.user.is_superuser or can_manage_console or can_clone or can_change or instance.guest_agent_ready
+        request.user.is_superuser or can_manage_console or can_change or can_delete
+        or ("details" in rights and instance.guest_agent_ready)
     )
 
     clone_free_names = utils.get_clone_free_names if can_clone else []
@@ -372,15 +357,15 @@ def _instance_page(request, pk, instance, compute):
             row["name"] = names.get(row["address"], "")
     # owners see the devices their VM has; only superusers change them
     show_hostdevs = not instance.is_template and (
-        request.user.is_superuser or bool(usb_hostdevs or pci_hostdevs or other_hostdevs))
+        request.user.is_superuser or "details" in rights and bool(usb_hostdevs or pci_hostdevs or other_hostdevs))
     show_settings = show_settings or show_hostdevs
 
     from .migration import migration_refusal
     migrate_refusal = migration_refusal(instance, computes_count, (usb_hostdevs, pci_hostdevs, other_hostdevs))
 
     # superusers back VMs up; not a template, which is cloned
-    # superusers, and owners with the backup permission who may change the VM
-    may_back_up = not compute.read_only and can_change and request.user.has_perm("instances.backup_instances")
+    # superusers, and those with the backup right
+    may_back_up = not compute.read_only and "backup" in rights
     backups = vm_tab(instance, request.user) if may_back_up and not instance.is_template else None
 
     return render(request, "instance.html", {
@@ -390,11 +375,16 @@ def _instance_page(request, pk, instance, compute):
         "compute": compute,
         "computes": computes,
         "users": users,
-        "vm_roles": VMRole.objects.order_by("name") if request.user.is_superuser else (),
+        "vm_roles": [role for role in Role.objects.order_by("name").prefetch_related("permissions") if any(role.vm_flags().values())]
+        if request.user.is_superuser else (),
+        "edits_templates": "edit_templates" in rights,
+        "groups_with": groups_with(instance) if request.user.is_superuser else (),
         "tags_form": TagsForm(initial={"tags": [t.name for t in instance.tags.all()]}) if request.user.is_superuser else None,
         "publickeys": publickeys,
-        "userinstance": userinstance,
         "userinstances": userinstances,
+        "can_see_details": "details" in rights,
+        "can_access": can_open_console or (can_change and "True" in (
+            app_settings.SHOW_ACCESS_ROOT_PASSWORD, app_settings.SHOW_ACCESS_SSH_KEYS)),
         "can_manage_console": can_manage_console,
         "console_form": console_form,
         "can_open_console": can_open_console,
@@ -463,7 +453,7 @@ def nic_addresses(request, pk):
     """The VM's addresses by MAC, which its page shows once it has loaded
     (vm_addresses.js): the guest agent may take its whole timeout. A host
     that cannot be read gives none."""
-    instance = get_instance(request.user, pk)
+    instance = get_instance(request.user, pk, perm_type="details")
     try:
         found = instance.proxy.get_addresses()
     except libvirtError:
@@ -520,6 +510,16 @@ def drbd_status(request, pk):
     return drbd_state(drbd_report(instance.compute), instance.name)
 
 
+def needs_details(func):
+    """For users who may see the VM's details and statistics."""
+    @functools.wraps(func)
+    def wrapper(request, pk):
+        get_instance(request.user, pk, perm_type="details")
+        return func(request, pk)
+
+    return wrapper
+
+
 def _stats_sample(instance, token):
     """The usage sample in a token of this VM's stats on its current compute,
     or None when there is none, it is altered or too old."""
@@ -534,6 +534,7 @@ def _stats_sample(instance, token):
     return data["sample"]
 
 
+@needs_details
 def stats(request, pk):
     instance = get_instance(request.user, pk)
     usage = instance.proxy.usage(_stats_sample(instance, request.GET.get("sample")))
@@ -558,6 +559,7 @@ def stats(request, pk):
     return JsonResponse(result)
 
 
+@needs_details
 def osinfo(request, pk):
     instance = get_instance(request.user, pk)
     if request.GET.get("icon") == "1":
@@ -668,49 +670,21 @@ def get_instance(user, pk, perm_type="view"):
     """
     Check that instance is available for user, if not raise 404 or PermissionDenied.
     perm_type:
-      - 'view': superuser, has_perm("instances.view_instances"), or UserInstance owner
-      - 'power': superuser or owner with power rights
-      - 'mutate': power or settings rights, only for acquiring a VM lock
-      - 'change': superuser or (UserInstance owner and is_change)
-      - 'delete': superuser or (UserInstance owner and is_delete)
-      A template is changed or deleted only by superusers and staff owners.
+      - 'view': whoever sees the VM (accounts.rights.vm_rights)
+      - a right on it (VM_RIGHTS): superusers and users who have it, not on a read-only host
+      - 'mutate': power, change or media rights, only for acquiring a VM lock
     """
-    valid_perms = {"view", "power", "change", "delete", "mutate"}
-    if perm_type not in valid_perms:
+    if perm_type not in ("view", "mutate", *VM_RIGHTS):
         raise PermissionDenied
 
     instance = get_object_or_404(Instance.objects.select_related("compute"), pk=pk)
-    if user.is_superuser:
-        if perm_type != "view" and instance.compute.read_only:
-            raise PermissionDenied
-        return instance
-    user_inst = user.userinstance_set.filter(instance=instance).first()
-    has_owner_rel = user_inst is not None
-
-    if not has_owner_rel and not user.has_perm("instances.view_instances"):
+    rights = vm_rights(user, instance)
+    if rights is None:
         raise Http404()
-
-    if perm_type != "view" and instance.compute.read_only:
-        raise PermissionDenied
-    if perm_type == "view":
+    if perm_type == "view" or (perm_type == "details" and "details" in rights):
         return instance
-
-    if perm_type == "mutate":
-        if not user_inst or not (user_inst.is_power or user_inst.is_change):
-            raise PermissionDenied
-    elif perm_type == "power":
-        if not (user_inst and user_inst.is_power):
-            raise PermissionDenied
-    elif perm_type == "change":
-        # A template is changed only by superusers (above) and staff owners
-        if not (user_inst and user_inst.is_change) or (instance.is_template and not user.is_staff):
-            raise PermissionDenied
-    elif perm_type == "delete":
-        if not (user_inst and user_inst.is_delete) or (instance.is_template and not user.is_staff):
-            raise PermissionDenied
-    else:
+    if instance.compute.read_only or not rights & ({"power", "change", "media"} if perm_type == "mutate" else {perm_type}):
         raise PermissionDenied
-
     return instance
 
 
@@ -729,10 +703,7 @@ BULK_MAX = 500
 
 def _visible_vms(request, vms):
     """Those of the VMs (ids) the user may see: superusers and view_instances users every one."""
-    visible = Instance.objects.filter(pk__in=vms)
-    if request.user.is_superuser or request.user.has_perm("instances.view_instances"):
-        return visible
-    return visible.filter(userinstance__user=request.user)
+    return visible_vms(request.user, Instance.objects.filter(pk__in=vms))
 
 
 def _visible_name(request, pk):
@@ -875,12 +846,11 @@ def invalid_disk_options(
 PCI_SLOTS_FULL = "No more available PCI slots"
 # a disk on the scsi bus needs no slot of its own when the VM already has a SCSI controller
 DISK_NO_PCI_SLOT = gettext_lazy("The running VM has no free PCI slot for another disk on this bus: choose the scsi bus "
-                     "if the VM has a SCSI controller, or shut the VM down and add the disk then; Add PCIe slots "
-                     "on the Disks tab gives it free ones from its next start. A new volume stays in its pool, "
+                     "if the VM has a SCSI controller, or shut the VM down and start it again: it then has "
+                     "free ones. A new volume stays in its pool, "
                      "to attach as an existing volume.")
 SCSI_NO_PCI_SLOT = gettext_lazy("The running VM has no free PCI slot for the SCSI controller the disk needs: shut the VM "
-                     "down and add the disk then; Add PCIe slots on the Disks tab gives it free ones from its next "
-                     "start. A new volume stays in its pool, to attach as an existing volume.")
+                     "down and start it again: it then has free ones. A new volume stays in its pool, to attach as an existing volume.")
 
 
 def no_pci_slot(request, err, advice):
@@ -920,19 +890,12 @@ def destroy(request, pk):
         return redirect(reverse("instances:instance", args=[pk]))
 
     instance = get_instance(request.user, pk, perm_type="delete")
-    try:
-        userinstance = instance.userinstance_set.get(user=request.user)
-    except UserInstance.DoesNotExist:
-        userinstance = UserInstance(
-            is_delete=request.user.is_superuser
-        )
-
     return render(
         request,
         "instances/destroy_instance_form.html",
         {
+            "show_host": sees_all(request.user),
             "instance": instance,
-            "userinstance": userinstance,
             # get_instance(perm_type="delete") above already refused the rest
             "can_delete": True,
         },
@@ -1042,28 +1005,18 @@ def add_owner(request, pk):
         raise Http404
     user = get_object_or_404(User, pk=user_id)
 
-    action = f"add owner {user.username}"
-    # the check and the insert in one step: two owners added at once must not
-    # both find the VM without one; the row is written after the transaction
-    with audit_vm(request, instance, action) as entry, transaction.atomic():
-        lock_ownership()
-        taken = (app_settings.ALLOW_INSTANCE_MULTIPLE_OWNER == "False"
-                 and UserInstance.objects.filter(instance=instance).exists())
-        if taken:
-            entry.skip = True
-        else:
-            role = request.POST.get("role", "operator")
-            if role.startswith("custom-") and role[7:].isdigit():
-                flags = get_object_or_404(VMRole, pk=role[7:]).effective()
-            elif role not in ("viewer", "power", "console", "operator"):
-                raise PermissionDenied
-            else:
-                flags = {"is_power": role in ("power", "operator"), "is_console": role in ("console", "operator")}
-            entry.skip = not UserInstance.objects.get_or_create(instance=instance, user=user, defaults=flags)[1]
-    if taken:
-        failed_vm(request, instance, action, "only one owner is allowed")
-        messages.error(request, _("Only one owner is allowed and the one already added"))
-    elif entry.skip:
+    # a role of the Roles page, whose VM permissions are copied to the owner's rights on this VM; or a preset
+    role = request.POST.get("role", "operator")
+    if role.startswith("role-") and role[5:].isdigit():
+        flags = get_object_or_404(Role, pk=role[5:]).vm_flags()
+    elif role in ("viewer", "power", "console", "operator"):
+        flags = {"is_power": role in ("power", "operator"), "is_console": role in ("console", "operator"), "is_details": True}
+    else:
+        raise PermissionDenied
+    with audit_vm(request, instance, f"add owner {user.username}") as entry, transaction.atomic():
+        lock_ownership()  # not while the VM's owners move to another record of it (computes.utils)
+        entry.skip = not UserInstance.objects.get_or_create(instance=instance, user=user, defaults=flags)[1]
+    if entry.skip:
         messages.warning(request, _("%(user)s is already an owner") % {"user": user})
     return _back(request, pk, "users")
 
@@ -1113,10 +1066,10 @@ def change_options(request, pk):
 @serialize_instance_mutation
 def set_template(request, pk):
     """Marks a shut-off VM as a template, or a template as a VM again; only
-    superusers and staff. A template is not counted and cannot be started:
+    superusers and template editors. A template is not counted and cannot be started:
     making it a VM again adds it to the owner's usage, so the quota applies."""
     instance = get_instance(request.user, pk, perm_type="change")
-    if not (request.user.is_superuser or request.user.is_staff):
+    if "edit_templates" not in vm_rights(request.user, instance):
         raise PermissionDenied
     is_template = bool(request.POST.get("is_template"))
     if instance.proxy.get_status() != 5:
@@ -1124,7 +1077,7 @@ def set_template(request, pk):
         return _back(request, pk, "options")
     if instance.is_template and not is_template and not request.user.is_superuser:
         quota_msg = utils.check_user_quota(request.user, 1, instance.vcpu, instance.memory,
-                                           utils.disk_gib(instance.disks))
+                                           utils.disk_gib(instance.disks), vm=instance)
         if quota_msg:
             messages.error(request, quota_refused(quota_msg, gettext_noop("%(quota)s: '%(instance_name)s' stays a template."),
                                                   instance_name=instance.name))
@@ -1197,7 +1150,6 @@ from .devices import (
 from .hardware import (
     resizevm_cpu as resizevm_cpu,
     resize_memory as resize_memory,
-    add_pcie_slots as add_pcie_slots,
     fstrim as fstrim,
     set_vcpu as set_vcpu,
     set_vcpu_hotplug as set_vcpu_hotplug,
@@ -1245,6 +1197,8 @@ from .storage import (
     detach_cdrom as detach_cdrom,
     unmount_iso as unmount_iso,
     mount_iso as mount_iso,
+    console_media as console_media,
+    set_console_media as set_console_media,
     refresh_iso as refresh_iso,
 )
 from .network import (

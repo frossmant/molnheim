@@ -332,7 +332,7 @@ class QuotaRaceTestCase(TransactionTestCase):
         self.allocated = 2  # two VMs with one vCPU each
         self.outcomes = []  # the messages of each resize
 
-    def fake_quota(self, user, instance, cpu, memory, disk):
+    def fake_quota(self, user, instance, cpu, memory, disk, vm=None):
         seen = self.allocated
         time.sleep(0.3)  # widen the window between the check and the change
         return QuotaExceeded("cpu", seen + cpu, QUOTA_CPUS) if seen + cpu > QUOTA_CPUS else None

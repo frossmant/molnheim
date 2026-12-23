@@ -46,9 +46,9 @@ def _may_restore(user, backup):
     the backup's VM, on a target open to VM owners (the jobs check again)."""
     if user.is_superuser:
         return
-    if backup.instance_id is None or not backup.target.owners or not user.has_perm("instances.backup_instances"):
+    if backup.instance_id is None or not backup.target.owners:
         raise PermissionDenied
-    get_instance(user, backup.instance_id, perm_type="change")
+    get_instance(user, backup.instance_id, perm_type="backup")
 
 
 def connect(compute):
@@ -198,9 +198,7 @@ def create(request, instance_id):
     """Back up now, from the VM's Backups tab: a backup.create job."""
     instance = get_object_or_404(Instance, pk=instance_id)
     if not request.user.is_superuser:  # before the form is read: the job checks again
-        if not request.user.has_perm("instances.backup_instances"):
-            raise PermissionDenied
-        get_instance(request.user, instance.pk, perm_type="change")
+        get_instance(request.user, instance.pk, perm_type="backup")
     page = reverse("instances:instance", args=[instance.pk]) + "#backups"
     raw = {"instance": instance.pk, "target": request.POST.get("target", ""), "frozen": request.POST.get("frozen", "")}
     asynchronous = request.headers.get("Accept") == "application/json"

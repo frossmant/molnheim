@@ -6,10 +6,11 @@ import os
 import unittest
 
 from django.contrib.auth import get_user_model
-from django.test import TestCase
+from django.test import Client, TestCase
 from django.urls import reverse
 from lxml import etree
 
+from accounts.models import UserInstance
 from computes.models import Compute
 from computes.utils import refresh_instance_database
 from instances.fixes import seen
@@ -80,3 +81,49 @@ class LiveFixesTestCase(TestCase):
         self.assertEqual(vm.snapshot_warning, "")
         vm.proxy.create_external_snapshot("after-fix", free_min_gib=0)
         self.assertEqual(dom.snapshotListNames(0), ["after-fix"])
+
+    def test_a_sata_cdrom_drive_goes_at_the_next_start_and_the_vm_gets_spare_slots(self):
+        compute = Compute.objects.create(name="live-cd", details="test", **self.compute_args)
+        self.client.force_login(get_user_model().objects.create_superuser("live_admin", "l@example.com", "pw"))
+        drives = "".join(f"<disk type='file' device='cdrom'><target dev='{dev}' bus='sata'/><readonly/></disk>" for dev in ("sda", "sdb"))
+        dom = self.conn.defineXML(
+            f"<domain type='{os.environ.get('TEST_LIBVIRT_DOMAIN', 'kvm')}'><name>{P}cd</name>"
+            "<memory unit='MiB'>64</memory><vcpu>1</vcpu><os><type arch='x86_64' machine='q35'>hvm</type></os>"
+            f"<devices>{drives}<rng model='virtio'><backend model='random'>/dev/urandom</backend></rng></devices></domain>")
+        self.addCleanup(dom.undefine)
+        refresh_instance_database(compute)
+        vm = Instance.objects.get(name=f"{P}cd")
+
+        def devs(flags):
+            return etree.fromstring(dom.XMLDesc(flags)).xpath("devices/disk[@device='cdrom']/target/@dev")
+
+        self.client.post(reverse("instances:poweron", args=[vm.pk]))
+        self.addCleanup(lambda: dom.isActive() and dom.destroy())
+        self.assertTrue(dom.isActive())
+        self.assertGreaterEqual(Instance.objects.get(pk=vm.pk).proxy.get_pcie_slots()[1], 4)
+        # the console's CD-ROM menu, for one with that right alone; another VM's cloud-init seed is not theirs to see
+        for name in ("boot.iso", "x.qcow2"):
+            self.pool.createXML(f"<volume><name>{P}{name}</name><capacity unit='MiB'>1</capacity></volume>", 0)
+        seed = self.pool.createXML("<volume><name>cidata-other.iso</name><capacity unit='MiB'>1</capacity></volume>", 0)
+        self.addCleanup(seed.delete)
+        user = get_user_model().objects.create_user("live_media")
+        UserInstance.objects.create(user=user, instance=vm, is_power=False, is_media=True)
+        guest = Client()
+        guest.force_login(user)
+        state = guest.get(reverse("instances:console_media", args=[vm.pk])).json()
+        self.assertEqual([drive["dev"] for drive in state["drives"]], ["sda", "sdb"])
+        self.assertIn(f"{P}boot.iso", state["images"])
+        self.assertNotIn("cidata-other.iso", state["images"])
+        change = reverse("instances:set_console_media", args=[vm.pk])
+        self.assertEqual(guest.post(change, {"dev": "sdb", "media": "cidata-other.iso"}).status_code, 403)
+        for image in (f"{P}boot.iso", ""):
+            state = guest.post(change, {"dev": "sdb", "media": image}).json()
+            self.assertEqual(state["drives"][1], {"dev": "sdb", "image": image})
+        self.assertEqual(guest.post(change, {"dev": "sdz", "media": f"{P}boot.iso"}).status_code, 409)
+        self.client.post(reverse("instances:detach_cdrom", args=[vm.pk, "sda"]))
+        self.assertEqual((devs(0), devs(2)), (["sda", "sdb"], ["sdb"]))
+        page = self.client.get(reverse("instances:instance", args=[vm.pk]))
+        self.assertContains(page, "Removed at the next start", count=1)
+        dom.destroy()
+        dom.create()
+        self.assertEqual(devs(0), ["sdb"])

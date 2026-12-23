@@ -78,7 +78,7 @@ repair_numbers = importlib.import_module("appsettings.migrations.0026_repair_num
 class DescriptionsTestCase(TestCase):
     def test_every_setting_says_what_it_does_within_its_column(self):
         limit = AppSettings._meta.get_field("description").max_length
-        removed = {"VIEW_INSTANCE_DETAIL_BOTTOM_BAR"}  # by 0023
+        removed = {"VIEW_INSTANCE_DETAIL_BOTTOM_BAR", "ALLOW_INSTANCE_MULTIPLE_OWNER"}  # by 0023 and 0034
         # as the last migration that describes a setting says
         for key, text in {**descriptions.DESCRIPTIONS, **vnc_and_nic.DESCRIPTIONS}.items():
             with self.subTest(key=key):

@@ -14,6 +14,7 @@ from rest_framework.renderers import JSONRenderer
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from accounts.rights import vm_rights
 from admin.permissions import IsSuperUser
 from computes import hardware, live
 from computes.models import Compute
@@ -112,17 +113,16 @@ class Access(ClientView):
         """Current user's VM rights. State and quota checks still apply at execution."""
         user = request.user
         vm = get_instance(user, pk)
-        owner = vm.userinstance_set.filter(user=user).first()
-        editable = not vm.compute.read_only and (user.is_superuser or not vm.is_template or user.is_staff)
-        change = editable and (user.is_superuser or bool(owner and owner.is_change))
+        rights = frozenset() if vm.compute.read_only else vm_rights(user, vm)
         return Response({
-            "power": not vm.compute.read_only and (user.is_superuser or bool(owner and owner.is_power)),
+            "details": "details" in (vm_rights(user, vm) or ()),
+            "power": "power" in rights,
             "console": can_open_console(user, vm),
             "console_settings": can_manage_console(user, vm),
-            "change": change,
-            "delete": editable and (user.is_superuser or bool(owner and owner.is_delete)),
-            "snapshot": change and user.has_perm("instances.snapshot_instances"),
-            "backup": change and user.has_perm("instances.backup_instances"),
+            "change": "change" in rights,
+            "delete": "delete" in rights,
+            "snapshot": "snapshot" in rights,
+            "backup": "backup" in rights,
         })
 
 

@@ -4,6 +4,7 @@ The lists and the VM page use these through templatetags/vm_states.py.
 """
 
 import libvirt
+from accounts.rights import vm_rights
 from django.utils.translation import gettext_lazy as _
 
 # state (virDomainState): label, Bootstrap color
@@ -66,34 +67,25 @@ def state_reason(state, reason):
     return REASONS.get((state, reason))
 
 
-def manages(user, instance):
-    """Superusers and a VM's owners: the users its power actions are for."""
-    # the lists prefetch userinstance_set
-    return user.is_superuser or any(ui.user_id == user.id for ui in instance.userinstance_set.all())
-
-
 def allowed_actions(user, instance, state):
     """
     The power actions the state allows and the user may use: superusers all,
-    a VM's owners all but suspend and resume, nobody else any (the
-    view_instances permission is read-only). A VM suspended by an
-    administrator offers its owner nothing. A template is not started (a
-    power cycle starts it again) but cloned, by anyone with the clone
-    permission who sees it.
+    others those of their rights on the VM (vm_rights), never suspend and
+    resume. A VM suspended by an administrator offers them nothing. A
+    template is not started (a power cycle starts it again) but cloned, by
+    anyone with the clone right who sees it.
     """
+    rights = vm_rights(user, instance) or frozenset()
     if state == 5 and instance.is_template:
-        return {"clone"} if user.has_perm("instances.clone_instances") else set()
+        return {"clone"} & rights
     if user.is_superuser:
         actions = STATE_ACTIONS.get(state, set())
     elif state == 3:
         return set()
     else:
-        owner = next((ui for ui in instance.userinstance_set.all() if ui.user_id == user.id), None)
-        if not owner:
-            return set()
         actions = STATE_ACTIONS.get(state, set()) - SUPERUSER_ONLY
-        if not owner.is_power:
+        if "power" not in rights:
             actions = actions & {"console"}
-        if not owner.is_console:
+        if "console" not in rights:
             actions = actions - {"console"}
     return actions - {"powercycle"} if instance.is_template else actions

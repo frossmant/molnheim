@@ -22,6 +22,7 @@ from libvirt import (VIR_DOMAIN_PAUSED, VIR_DOMAIN_RUNNING, VIR_DOMAIN_SHUTOFF, 
                      VIR_STORAGE_VOL_GET_PHYSICAL, libvirtError)
 
 from accounts.models import UserAttributes
+from accounts.rights import may_somewhere
 from appsettings.settings import app_settings
 from computes.models import Compute
 from instances.jobs import (MOVED, PAUSED_FROZEN, THAW_FAILED, _instance, _log, _snapshot_free_space, record_vm, unprotected,
@@ -56,13 +57,13 @@ def _superuser(user):
 
 
 def _may_use(user, instance=None, target=None):
-    """A superuser; or a VM owner with the backup permission, who may change
-    instance, on a target open to VM owners."""
+    """A superuser; or a user with the backup right on instance (on some VM, when it is not
+    known), on a target open to VM owners."""
     if user is None or not user.is_active:
         raise PermissionDenied
     if user.is_superuser:
         return
-    if not user.has_perm("instances.backup_instances"):
+    if not may_somewhere(user, "backup"):
         raise PermissionDenied
     if instance is not None:
         from instances.views import get_instance
@@ -70,7 +71,7 @@ def _may_use(user, instance=None, target=None):
         if instance.is_template:  # a template is cloned, not backed up by its owner
             raise PermissionDenied
         try:
-            get_instance(user, instance.pk, perm_type="change")
+            get_instance(user, instance.pk, perm_type="backup")
         except Http404 as err:
             raise PermissionDenied from err
     if target is not None and not target.owners:

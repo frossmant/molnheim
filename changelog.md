@@ -9,14 +9,24 @@
 - Record changes of the cluster automation settings in Jobs and the audit log.
 - Resolve a host alarm by hand when no reading will clear it, as after replacing a disk.
 - Name the fields of the VM creation form in its error summary in every language.
+- Show a migration's network check under Network, not Storage, and warn when the destination lacks the interface.
 - Rewrite the Swedish, German and French translations, which were poor machine output, with one set of terms in each language.
 
 ### Features
 
+- Scan host and shared pools for disk references, sort by allocated space and preview targeted shared pool repairs.
+
+- Users, groups, roles and permissions: fixed permissions, roles made of them, and groups that link users to roles and to an inventory, which is everything or chosen sites, clusters, VM groups with all they contain, and VMs. Updating keeps everyone's access (doc/permissions.md).
+- Permissions for Molnheim's own administration: settings, users, audit log, tags, panel backups and system health.
+- Pages show only the tabs and buttons the user may use.
+- A VM can always be given to several users: the setting for it is gone. The Settings page has six tabs instead of eleven.
+- Acknowledge a failed job, or all of them: the red count goes for every user. The Jobs table shows errors in full and fits its page.
+- Mount and eject ISO images from the console.
+- Clone is a tab of the VM page.
+- Detach a SATA or IDE CD-ROM drive of a running VM: it goes at the next start.
+- A VM started from the panel gets spare PCIe slots by itself, so disks and network devices can be added while it runs. The button for it is gone.
 - Fix Settings on the Optimization page (was Performance) opens the VM's settings with the suggested changes already chosen, to apply in one save. It also makes disks ready for external snapshots.
 - Move a disk on a block device, such as an LVM volume, into a storage pool of files.
-
-- Scan host and shared pools for disk references, sort by allocated space and preview targeted shared pool repairs.
 
 - Resume job updates on new activity, flag stale progress and reconnect automatically after network interruptions.
 

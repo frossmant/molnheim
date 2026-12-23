@@ -2,7 +2,8 @@ import logging
 import os
 from datetime import timedelta
 
-from admin.decorators import superuser_only
+from admin.decorators import needs, superuser_only
+from admin.views import managed_user
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import get_user_model, update_session_auth_hash
@@ -224,9 +225,9 @@ def ssh_key_delete(request, pk, user_id=None):
     )
 
 
-@superuser_only
+@needs("manage_users")
 def account(request, user_id):
-    user = get_object_or_404(User, id=user_id)
+    user = managed_user(request, user_id)
     user_insts = UserInstance.objects.filter(user_id=user_id).select_related("instance__compute").prefetch_related(
         "instance__tags").order_by("instance__name")
     publickeys = UserSSHKey.objects.filter(user_id=user_id).order_by("keyname")
@@ -286,7 +287,7 @@ def user_instance_create(request, user_id):
     form = forms.UserInstanceForm(request.POST or None, initial={"user": user})
     if form.is_valid():
         instance = form.cleaned_data["instance"]
-        # the form's one-owner check again, with the insert in one step, as on the VM page
+        # the form's check again, with the insert in one step, as on the VM page
         with audit_vm(request, instance, f"add owner {form.cleaned_data['user'].username}") as entry, \
                 transaction.atomic():
             lock_ownership()
@@ -425,9 +426,9 @@ def otp_qr(request):
 
 
 @require_POST
-@superuser_only
+@needs("manage_users")
 def admin_email_otp(request, user_id):
-    user = get_object_or_404(get_user_model(), pk=user_id)
+    user = managed_user(request, user_id)
     subject = f"User {user.username}"
     if user.email != "":
         try:
@@ -448,10 +449,10 @@ def admin_email_otp(request, user_id):
 
 
 @require_POST
-@superuser_only
+@needs("manage_users")
 def admin_unlock(request, user_id):
     """End the user's lock after failed sign-ins, from every address."""
-    user = get_object_or_404(get_user_model(), pk=user_id)
+    user = managed_user(request, user_id)
     with audit(request, None, f"User {user.username}", "unlock sign-in") as entry:
         entry.skip = not unlock(user.username)  # another administrator was first, or the lock ran out
     messages.success(request, _("The sign-in lock of %(user)s is ended.") % {"user": user})
@@ -459,11 +460,11 @@ def admin_unlock(request, user_id):
 
 
 @require_POST
-@superuser_only
+@needs("manage_users")
 def admin_reset_otp(request, user_id):
     """Forget the user's OTP device, as when it is lost or stolen: they sign
     in with the password alone until a new QR code is mailed."""
-    user = get_object_or_404(get_user_model(), pk=user_id)
+    user = managed_user(request, user_id)
     with audit(request, None, f"User {user.username}", "reset OTP"):
         TOTPDevice.objects.filter(user=user).delete()
     messages.success(request, _("OTP of %(user)s was reset: a new QR code can be mailed.") % {"user": user})

@@ -19,7 +19,7 @@ from django.utils.translation import pgettext
 from django.utils.translation import gettext_noop
 from libvirt import libvirtError
 
-from accounts.models import UserInstance
+from accounts.rights import sees_all, visible_vms
 from appsettings.models import AppSettings
 from instances.models import Instance
 from vrtManager.nodedevs import HostDevicesRefused
@@ -168,7 +168,7 @@ def may_see(op, user):
 def shown_label(op, user):
     """The job's "<compute>/<vm>" label, without the compute for users the app hides hosts from.
     A compute name may contain "/", a VM name may not (libvirt refuses it)."""
-    if user.is_superuser or user.has_perm("instances.view_instances"):
+    if sees_all(user):
         return op.resource_label
     return op.resource_label.rsplit("/", 1)[-1]
 
@@ -179,10 +179,7 @@ def visible(user, key):
     kind, _sep, rest = key.partition(":")
     if kind != "instance":
         return False  # compute, storage and network pages are superuser-only
-    instances = Instance.objects.filter(uuid=rest)
-    if user.has_perm("instances.view_instances"):
-        return instances.exists()
-    return UserInstance.objects.filter(user=user, instance__in=instances).exists()
+    return visible_vms(user, Instance.objects.filter(uuid=rest)).exists()
 
 
 def summary(op, user):

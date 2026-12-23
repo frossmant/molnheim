@@ -12,7 +12,8 @@ from django.utils.translation import gettext_lazy as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods
 
-from accounts.models import VMRole
+from accounts.models import GroupInventory
+from accounts.rights import visible_vms
 from admin.decorators import superuser_only
 from computes import inventory as fleet_tree
 from computes.models import Cluster, Compute, Datacenter, Organization
@@ -23,36 +24,6 @@ from operations.utils import shown_label
 from vrtManager.connection import wvmConnect
 from .dashboard import latest
 from .models import Instance
-
-
-class RoleForm(forms.ModelForm):
-    class Meta:
-        model = VMRole
-        fields = ["name", "parent", *VMRole.flags]
-        labels = {"name": _("Name"), "parent": _("Inherit from"), "is_power": _("Power"),
-                  "is_console": _("Console"), "is_change": _("Change"), "is_delete": _("Delete"),
-                  "is_vnc": _("Console settings")}
-
-
-@superuser_only
-@require_http_methods(["GET", "POST"])
-def roles(request):
-    form = RoleForm(request.POST if request.method == "POST" else None)
-    if request.method == "POST":
-        if "remove" in request.POST:
-            role = get_object_or_404(VMRole, pk=request.POST["remove"])
-            if not role.vmrole_set.exists():
-                with audit(request, None, f"VM role {role.name}", "delete"):
-                    role.delete()
-            return redirect("vm_roles")
-        if form.is_valid():
-            with audit(request, None, f"VM role {form.cleaned_data['name']}", "create"):
-                form.save()
-            return redirect("vm_roles")
-    items = list(VMRole.objects.order_by("name"))
-    for item in items:
-        item.grants = [form.fields[k].label for k, v in item.effective().items() if v]
-    return render(request, "vm_roles.html", {"form": form, "roles": items})
 
 
 @login_required
@@ -77,9 +48,7 @@ def activity(request):
     shared = []
     if not user.is_superuser:
         # A shared VM permits a status notice only. Job detail permissions stay unchanged.
-        vms = Instance.objects.all()
-        if not user.has_perm("instances.view_instances"):
-            vms = vms.filter(userinstance__user=user)
+        vms = visible_vms(user)
         keys = vms.exclude(uuid="").annotate(key=Concat(Value("instance:"), "uuid")).values("key")
         others = recent.exclude(user=user).filter(resource__in=keys).values("pk", "state", "resource")[:100]
         shared = list(others)
@@ -106,8 +75,7 @@ def inventory(request):
     user = request.user
     vms = Instance.objects.order_by("name")
     if not user.is_superuser:
-        if not user.has_perm("instances.view_instances"):
-            vms = vms.filter(userinstance__user=user)
+        vms = visible_vms(user, vms)
         if "palette" in request.GET:
             return render(request, "palette_items.html", {"vms": vms.select_related(None).only("pk", "uuid", "name", "is_template")})
         return render(request, "inventory.html", {"owned": vms})
@@ -194,6 +162,7 @@ def rename_branch(hosts, site, org, name):
         Organization.objects.get_or_create(site=site, name=name)
         clusters.filter(customer=org).update(customer=name)
         Compute.objects.filter(pk__in=[h.pk for h in members if h.customer == org]).update(customer=name)
+        GroupInventory.rename_sites(lambda o, s: (name, s) if (o, s) == (org, site) else (o, s))
     else:
         if name in sites or Cluster.objects.filter(datacenter=name).exists() or Organization.objects.filter(site=name).exists():
             return False
@@ -201,6 +170,7 @@ def rename_branch(hosts, site, org, name):
         organizations.update(site=name)
         clusters.update(datacenter=name)
         Compute.objects.filter(pk__in=[h.pk for h in members]).update(datacenter=name)
+        GroupInventory.rename_sites(lambda o, s: (o, name) if s == site else (o, s))
         Datacenter.objects.filter(name=site).delete()
     return True
 
@@ -281,6 +251,7 @@ def edit_inventory(request, selected, hosts):
         with audit(request, None, f"Organization {org or 'Default'}", "delete organization"):
             owned.delete()
             orgs.filter(name=org).delete()
+            GroupInventory.rename_sites(lambda o, s: None if o == org else (o, s))
             orphaned = {s for o, s in pairs if o == org} - {s for o, s in pairs if o != org}
             Datacenter.objects.filter(name__in=orphaned).delete()
         return redirect(reverse("computes") + "?inventory=1")
@@ -295,6 +266,7 @@ def edit_inventory(request, selected, hosts):
             orgs.filter(name=org).update(name=name)
             clusters.filter(customer=org).update(customer=name)
             Compute.objects.filter(customer=org).update(customer=name)
+            GroupInventory.rename_sites(lambda o, s: (name, s) if o == org else (o, s))
         path = dict(customer=name)
     elif kind == "site":
         if not site or (org, site) not in pairs:
@@ -308,6 +280,7 @@ def edit_inventory(request, selected, hosts):
             orgs.get_or_create(name=org, site=name)
             clusters.filter(customer=org, datacenter=site).update(datacenter=name)
             Compute.objects.filter(pk__in=ids).update(datacenter=name)
+            GroupInventory.rename_sites(lambda o, s: (o, name) if (o, s) == (org, site) else (o, s))
             if not any(o != org and s == site for o, s in pairs):
                 Datacenter.objects.filter(name=site).delete()
         path = dict(customer=org, site=name)
@@ -403,6 +376,7 @@ def edit_inventory(request, selected, hosts):
                     set_group(request, vm, new + vm.vm_group[len(old):])
                 selected.vm_groups = remaining
                 selected.save(update_fields=["vm_groups"])
+                GroupInventory.rename_vm_group(selected, old, None if kind == "remove" else new)
             return redirect(reverse("instances:index") + "?" + urlencode(path))
         else:
             raise Http404

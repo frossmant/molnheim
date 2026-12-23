@@ -44,7 +44,7 @@ class GuestIconTests(SimpleTestCase):
         response = osinfo(request, 42)
         self.assertContains(response, "opensuse.svg")
         self.assertContains(response, "9.2.1")
-        get_instance.assert_called_once_with(request.user, 42)
+        get_instance.assert_any_call(request.user, 42, perm_type="details")
         vm.proxy.osinfo.assert_not_called()
         vm.proxy.guest_agent_version.side_effect = libvirtError("unsupported")
         self.assertContains(osinfo(request, 42), "opensuse.svg")

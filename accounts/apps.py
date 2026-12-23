@@ -36,6 +36,51 @@ def grant_change_password(sender, instance, created, raw=False, **kwargs):
         instance.user_permissions.add(permission)
 
 
+def sync_group_permissions(groups):
+    """Each group's own permissions, which has_perm() and LDAP's group permissions read, are those of
+    its roles; not the VM permissions of a group with an inventory, which count only there (accounts.rights)."""
+    from django.contrib.auth.models import Group, Permission
+
+    for group in Group.objects.filter(pk__in=groups).select_related("inventory"):
+        permissions = Permission.objects.filter(role__groups=group).distinct()
+        if hasattr(group, "inventory"):
+            permissions = permissions.exclude(content_type__app_label="instances")
+        group.permissions.set(permissions)
+
+
+def inventory_changed(sender, instance, **kwargs):
+    sync_group_permissions([instance.group_id])
+
+
+def role_changed(sender, instance, action, reverse, pk_set, raw=False, **kwargs):
+    """A role's permissions or groups changed (Role.permissions, Role.groups), from either end."""
+    if action not in ("post_add", "post_remove", "pre_clear", "post_clear"):
+        return
+    from .models import Role
+
+    groups_changed = sender is Role.groups.through
+    if action == "pre_clear":  # afterwards nothing tells which groups the role had
+        instance._groups_cleared = list(instance.groups.values_list("pk", flat=True)) if groups_changed and not reverse else []
+        return
+    if groups_changed and reverse:  # group.roles
+        groups = [instance.pk]
+    elif reverse:  # permission.role_set
+        groups = list(Role.groups.through.objects.values_list("group_id", flat=True))
+    elif groups_changed:
+        groups = pk_set or instance.__dict__.pop("_groups_cleared", [])
+    else:
+        groups = list(instance.groups.values_list("pk", flat=True))
+    sync_group_permissions(groups)
+
+
+def role_deleting(sender, instance, **kwargs):
+    instance._groups_left = list(instance.groups.values_list("pk", flat=True))
+
+
+def role_deleted(sender, instance, **kwargs):
+    sync_group_permissions(instance._groups_left)
+
+
 def _store_generated_password(password, *, setup=False):
     """
     Write the generated admin password to config/admin_password (mode 0600)
@@ -117,6 +162,16 @@ class AccountsConfig(AppConfig):
         from django.db.models.signals import post_save
 
         post_save.connect(grant_change_password, sender=settings.AUTH_USER_MODEL)
+        from django.db.models.signals import m2m_changed, post_delete, pre_delete
+
+        from .models import GroupInventory, Role
+
+        post_save.connect(inventory_changed, sender=GroupInventory)
+        post_delete.connect(inventory_changed, sender=GroupInventory)
+        m2m_changed.connect(role_changed, sender=Role.permissions.through)
+        m2m_changed.connect(role_changed, sender=Role.groups.through)
+        pre_delete.connect(role_deleting, sender=Role)
+        post_delete.connect(role_deleted, sender=Role)
         from django.contrib.auth.signals import user_logged_in
 
         from .lockout import start_session

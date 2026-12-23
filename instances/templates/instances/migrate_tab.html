@@ -31,9 +31,9 @@
                     {% trans "Both hosts need the same emulator; the VM's definition leaves the source host." %}
                 </p>
             </header>
-            <section class="card mb-3" aria-labelledby="migrate-storage">
+            {# its network and storage sections: migrate_plan.html #}
+            <section class="card mb-3">
                 <div class="card-body">
-                    <h2 class="h6 mb-3" id="migrate-storage">{% bs_icon 'device-hdd' %} {% trans "Storage" %}</h2>
                     <div id="migrate-plan" data-url="{% url 'instances:migrate_plan' instance.id %}" data-targets-url="{% url 'instances:migrate_targets' instance.id %}" aria-live="polite"
                          data-checking-hosts="{% trans "Checking the hosts…" %}" data-hosts-failed="{% trans "The hosts could not be checked." %}"
                          data-no-host="{% trans "No host can take the VM now." %}" data-checking-disks="{% trans "Checking the disks…" %}"

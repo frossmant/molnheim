@@ -13,7 +13,7 @@ from computes.models import Compute
 from instances.models import Instance
 
 RAW = "Raw-Passw0rd-in-the-form"
-LIMITS = {"role": "user", "max_instances": 1, "max_cpus": 1, "max_memory": 1, "max_disk_size": 4, "max_backup_size": 0}
+LIMITS = {"max_instances": 1, "max_cpus": 1, "max_memory": 1, "max_disk_size": 4, "max_backup_size": 0}
 
 
 class UserCreateTests(TestCase):
@@ -41,16 +41,18 @@ class UserCreateTests(TestCase):
     def test_a_new_user_may_change_the_password_and_open_consoles_unless_unticked(self):
         # new VMs have a VNC password, which the console page sends only with passwordless_console
         page = self.client.get(reverse("admin:user_create")).content.decode()
-        ticked = set(re.findall(r'<input[^>]*name="user_permissions"[^>]*value="(\d+)"[^>]*checked', page))
-        self.assertEqual(ticked, {str(self.change_password.pk), str(Permission.objects.get(codename="passwordless_console").pk)})
+        self.assertEqual(re.findall(r'<input[^>]*name="user_permissions"[^>]*value="(\d+)"[^>]*checked', page), [])
+        group = Group.objects.get(name="Users")
+        self.assertEqual(re.findall(r'<input[^>]*name="groups"\s+value="(\d+)"[^>]*checked', page), [str(group.pk)])
+        self.assertEqual({p.codename for p in group.permissions.all()}, {"change_password", "passwordless_console"})
 
     def test_permissions_are_named_in_the_users_language(self):
         # the database keeps each permission's English name
         page = self.client.get(reverse("admin:user_create"), HTTP_ACCEPT_LANGUAGE="tr").content.decode()
-        for name in ("Parola değiştirebilir", "Sanal makineleri klonlayabilir", "Parolasız konsol erişimi yapabilir",
-                     "Sanal makinelerin anlık görüntüsünü alabilir", "Sanal makineleri görebilir"):
+        for name in ("Kendi parolasını değiştir", "Sanal makineleri klonla", "Konsolları parolasız aç",
+                     "Sanal makinelerin anlık görüntüsünü al", "Tüm sanal makineleri gör"):
             self.assertIn(name, page)
-        self.assertNotIn("Can clone instances", page)
+        self.assertNotIn("Clone virtual machines", page)
 
     def test_groups_and_permissions_are_saved(self):
         group = Group.objects.create(name="uc-group")
@@ -105,14 +107,8 @@ class DefaultInstancesTests(TestCase):
         self.assertEqual([o.instance for o in UserInstance.objects.filter(user__username="newbie")], [self.web])
 
     @override_settings(NEW_USER_DEFAULT_INSTANCES=["web"])
-    def test_an_owned_vm_is_not_given_a_second_owner_when_one_is_allowed(self):
-        from appsettings.models import AppSettings
-
+    def test_an_owned_vm_is_given_to_the_new_user_too(self):
         UserInstance.objects.create(user=User.objects.create_user("alice"), instance=self.web)
-        AppSettings.objects.filter(key="ALLOW_INSTANCE_MULTIPLE_OWNER").update(value="False")
-        self.assertContains(self.create(), "NEW_USER_DEFAULT_INSTANCES: web has an owner, and only one is allowed")
-        self.assertFalse(User.objects.filter(username="newbie").exists())
-        AppSettings.objects.filter(key="ALLOW_INSTANCE_MULTIPLE_OWNER").update(value="True")
         self.assertRedirects(self.create(), reverse("admin:user_list"))
         self.assertEqual(UserInstance.objects.filter(instance=self.web).count(), 2)
 

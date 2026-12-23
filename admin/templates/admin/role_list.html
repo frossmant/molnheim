@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% load static %}
+{% load bootstrap_icons %}
+
+{% block title %}{% trans "Roles" %}{% endblock %}
+
+{% block page_heading %}{% trans "Roles" %}{% endblock page_heading %}
+
+{% block page_heading_extra %}
+<a href="{% url 'admin:role_create' %}" class="btn btn-primary">
+    <span aria-hidden="true">{% bs_icon 'plus-lg' %}</span> {% trans "New role" %}
+</a>
+{% endblock page_heading_extra %}
+
+{% block content %}
+{% if not roles %}
+    <div class="alert alert-warning shadow-sm">
+        {% bs_icon 'exclamation-triangle' %} {% trans "There are no roles yet." %}
+    </div>
+{% else %}
+    <div class="card mb-3">
+        <div class="card-header d-flex flex-wrap align-items-center gap-2">
+            <span class="me-auto">{% trans "Roles" %} <span class="badge text-bg-light border">{{ roles|length }}</span></span>
+            <input id="filter" class="form-control form-control-sm w-auto" type="search" placeholder="{% trans "Search" %}" aria-label="{% trans "Search roles" %}">
+        </div>
+        <div class="list-group list-group-flush searchable">
+        {% for role in roles %}
+            <div class="list-group-item py-3" data-search="{{ role.name }}">
+                <div class="row g-2 align-items-center">
+                    <div class="col-12 col-md-4">
+                        <a href="{% url 'admin:role_update' role.id %}" class="fw-semibold text-break">{{ role.name }}</a>
+                    </div>
+                    <div class="col-12 col-md-5 small text-body-secondary">
+                        {{ role.permission_names|join:" · "|default:"—" }}
+                        <div class="mt-1">{% trans "Groups" %}: {% for group in role.groups.all %}{{ group.name }}{% if not forloop.last %}, {% endif %}{% empty %}{% trans "none" %}{% endfor %}</div>
+                    </div>
+                    <div class="col-12 col-md-3 text-md-end">
+                        <div class="btn-group">
+                            <a href="{% url 'admin:role_update' role.id %}" class="btn btn-sm btn-outline-secondary">{% trans "Edit" %}</a>
+                            <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="dropdown" aria-expanded="false"
+                                    data-bs-popper-config='{"strategy": "fixed"}' aria-label="{% blocktrans with name=role.name %}More actions for {{ name }}{% endblocktrans %}">{% bs_icon 'three-dots' %}</button>
+                            <ul class="dropdown-menu dropdown-menu-end shadow">
+                                <li><a class="dropdown-item text-danger" href="{% url 'admin:role_delete' role.id %}">{% bs_icon 'trash' %} {% trans "Delete" %}</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+        </div>
+        <div role="status">
+            <div id="no-match" class="text-center text-body-secondary py-3" hidden>{% trans "No role matches the search." %}</div>
+        </div>
+    </div>
+{% endif %}
+{% endblock content %}
+
+{% block script %}
+{% if roles %}<script src="{% static 'js/table_filter.js' %}"></script>{% endif %}
+{% endblock script %}

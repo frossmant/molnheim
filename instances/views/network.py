@@ -107,8 +107,7 @@ def add_network(request, pk):
             instance.proxy.add_network(mac, source, source_type, model=model, nwfilter=nwfilter)
     except libvirtError as err:
         if not no_pci_slot(request, err, _("The running VM has no free PCI slot for another network device: "
-                                           "shut it down and add the device then; Add PCIe slots on the Disks "
-                                           "tab gives it free ones from its next start.")):
+                                           "shut it down and start it again: it then has free ones.")):
             raise
     return _back(request, pk, "network")
 

@@ -1,7 +1,6 @@
 """VM page owner changes and flavor changes write rows on the Logs page."""
 
 from accounts.models import UserInstance
-from appsettings.models import AppSettings
 from computes.models import Compute
 from django.contrib.auth import get_user_model
 from django.test import TestCase
@@ -27,14 +26,13 @@ class VMOwnerRowTests(TestCase):
         add = reverse("instances:add_owner", args=[self.vm.pk])
         self.client.post(add, {"user_id": self.bob.pk})
         self.client.post(add, {"user_id": self.bob.pk})  # already an owner: nothing changed
-        AppSettings.objects.filter(key="ALLOW_INSTANCE_MULTIPLE_OWNER").update(value="False")
         self.client.post(add, {"user_id": self.carol.pk})
-        self.assertFalse(UserInstance.objects.filter(user=self.carol).exists())
+        self.assertTrue(UserInstance.objects.filter(user=self.carol).exists())
         ui = UserInstance.objects.get(user=self.bob)
         self.client.post(reverse("accounts:user_instance_delete", args=[ui.pk]))
         self.assertEqual(rows(), [
             ("VM vm: add owner bob", True),
-            ("VM vm: add owner carol: only one owner is allowed", False),
+            ("VM vm: add owner carol", True),
             ("VM vm: remove owner bob", True),
         ])
         shown = [log["message"] for log in self.client.get(reverse("vm_logs", args=[self.vm.pk])).json()]

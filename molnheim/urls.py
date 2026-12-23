@@ -34,7 +34,6 @@ urlpatterns = [
     path("storage-pools/", storage_pools, name="storage_pools"),
     path("tuning/", tuning.tuning, name="tuning"),
     path("tuning/<int:pk>/", tuning.review, name="tuning_review"),
-    path("vm-roles/", workspace.roles, name="vm_roles"),
     path("activity/", workspace.activity, name="activity"),
     path("inventory/cluster/<int:pk>/", cluster.storage, name="cluster_storage"),
     path("inventory/vm/<int:pk>/group/", workspace.vm_group, name="vm_group"),

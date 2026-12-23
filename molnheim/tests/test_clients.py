@@ -117,7 +117,7 @@ class ClientTests(TestCase):
     def test_separate_vm_roles(self):
         vm = self.vm
         url = f"/api/v1/instances/{vm.pk}/access/"
-        owner = UserInstance.objects.create(user=self.user, instance=vm, is_power=False, is_console=False)
+        owner = UserInstance.objects.create(user=self.user, instance=vm, is_details=False, is_power=False, is_console=False)
         self.assertFalse(any(self.get(url).json().values()))
         self.assertEqual(self.post(f"/api/v1/features/instances/{vm.pk}/poweron/", {}).status_code, 403)
         self.assertEqual(allowed_actions(self.user, vm, 1), set())

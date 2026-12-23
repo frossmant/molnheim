@@ -13,10 +13,11 @@ from django.urls import reverse
 from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
+from logs.audit import audit
 from vrtManager.util import OperationError
 
+from accounts.rights import visible_vms
 from computes.models import Compute
-from instances.models import Instance
 from molnheim.build_info import REVISION, VERSION
 from vmbackups.models import BackupTarget
 
@@ -162,7 +163,8 @@ def jobs(request):
                    and Operation.visible_to(request.user).filter(state__in=Operation.ACTIVE)
                    .exclude(worker=Operation.REQUEST).exists())
     return render(request, "operations/jobs.html",
-                  {"tab": tab, "tabs": links, "page": page, "rows": rows, "batch": progress, "worker_last_seen": seen, "worker_unavailable": unavailable,
+                  {"tab": tab, "tabs": links,
+                   "unacknowledged": tab == "failed" and Operation.visible_to(request.user).filter(state=Operation.FAILED, resolution="").exists(), "page": page, "rows": rows, "batch": progress, "worker_last_seen": seen, "worker_unavailable": unavailable,
                    "headers": headers, "sort": sort, "filters": request.GET, "active_states": Operation.ACTIVE,
                    "filtered": bool(query) or any(request.GET.get(field) for field in ("compute", "username", "state", "kind", "resource", "from", "until")),
                    "follow": tab == "running" or any(op.state in Operation.ACTIVE for op in page.object_list) or bool(progress and progress["done"] < progress["total"]),
@@ -177,8 +179,7 @@ def link_resources(user, ops):
     A backup's or a pool's job has none: a restore names the new VM, a pool may be gone."""
     parts = [op.resource.partition(":")[::2] for op in ops]
     named = lambda kind: [rest for each, rest in parts if each == kind]
-    seen_all = user.is_superuser or user.has_perm("instances.view_instances")
-    vms = Instance.objects.all() if seen_all else Instance.objects.filter(userinstance__user=user)
+    vms = visible_vms(user)
     found = list(vms.filter(uuid__in=named("instance")).values_list("uuid", "pk"))
     once = [uuid for uuid, n in Counter(uuid for uuid, _pk in found).items() if n == 1]
     vm_of = {uuid: pk for uuid, pk in found if uuid in once}
@@ -261,6 +262,18 @@ def cancel(request, pk):
     except OperationError as err:
         messages.error(request, words(said(err)))
     return redirect("operations:job", pk=op.pk)
+
+
+@require_POST
+def acknowledge(request, pk=None):
+    """One failed job, or every one the user sees, as seen: the red count goes for everyone."""
+    from instances.views import get_safe_redirect
+
+    op = _get(request.user, pk) if pk else None
+    with audit(request, None, f"Job {op.pk}" if op else "Failed jobs", "acknowledge") as entry:
+        count = jobs_module.acknowledge(request.user, op)
+        entry.skip = not count
+    return get_safe_redirect(request, default=reverse("operations:job", args=[pk]) if pk else reverse("operations:jobs"))
 
 
 @require_POST

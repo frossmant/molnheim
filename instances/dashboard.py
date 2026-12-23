@@ -4,6 +4,7 @@ import re
 import zipfile
 from datetime import timedelta
 
+from accounts.rights import may_somewhere, visible_vms
 from admin.decorators import superuser_only
 from django.contrib import messages
 from django.core.paginator import Paginator
@@ -145,8 +146,7 @@ def balance(hosts, vms):
 def dashboard_data(request, charts=True):
     user = request.user
     vms = Instance.objects.order_by("name")
-    if not (user.is_superuser or user.has_perm("instances.view_instances")):
-        vms = vms.filter(userinstance__user=user).distinct()
+    vms = visible_vms(user, vms)
     ops = Operation.visible_to(user).only("resource_label", "kind", "result", "phase", "created_at", "finished_at", "state").order_by("-created_at")
     recent = list(ops.exclude(kind="panel.maintenance", state=Operation.SUCCEEDED)[:6])
     failed = ops.filter(state__in=[Operation.FAILED, Operation.UNCERTAIN], resolution="")
@@ -157,7 +157,7 @@ def dashboard_data(request, charts=True):
     context = {"vms": list(vms.values("pk", "name", "uuid", "is_template", "compute_id")),
                "recent": recent, "attention": attention, "active": ops.filter(state__in=Operation.ACTIVE).count()}
     context["instance_count"] = sum(not vm["is_template"] for vm in context["vms"])
-    context.update(blueprints=[vm for vm in context["vms"] if vm["is_template"]], failed_count=failed.count())
+    context.update(may_clone=may_somewhere(user, "clone"), blueprints=[vm for vm in context["vms"] if vm["is_template"]], failed_count=failed.count())
     if user.has_perm("accounts.monitor_hosts"):
         hosts = latest()
         if user.is_superuser:

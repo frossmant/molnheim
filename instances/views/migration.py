@@ -88,6 +88,14 @@ def migrate_targets(request, pk):
     return JsonResponse(refused)
 
 
+def _interfaces(dest):
+    """The destination's interface names, or None when it does not tell."""
+    try:
+        return set(dest.get_ifaces())
+    except libvirtError:
+        return None
+
+
 @superuser_only
 def migrate_plan(request, pk):
     """The disks of the Migrate tab for the chosen destination, loaded when
@@ -107,8 +115,11 @@ def migrate_plan(request, pk):
         warnings = dest.check_migration_networks(instance.proxy, trees)
         devices = sorted({dev for tree in trees for dev in tree.xpath(
             "devices/interface[@type='bridge']/source/@bridge | devices/interface[@type='direct']/source/@dev")})
+        there = _interfaces(dest) if devices else None
         disks, pending = dest.migration_plan(instance.proxy, *definitions)
-        context = {"network_warnings": warnings, "devices": devices,
+        context = {"network_warnings": warnings,
+                   "missing_devices": [dev for dev in devices if there and dev not in there],
+                   "devices": [dev for dev in devices if not there or dev in there],
                    "disks": disks, "pending": pending, "pools": pools, "shut_off": instance.proxy.get_status() == 5,
                    "missing_volumes": migration_volumes(dest, definitions)}
     except libvirtError as err:

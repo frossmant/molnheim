@@ -1,12 +1,34 @@
 # Modified for Molnheim.
+import logging
+
 from libvirt import VIR_DOMAIN_RUNNING, VIR_DOMAIN_SHUTDOWN_ACPI_POWER_BTN, VIR_DOMAIN_XML_INACTIVE, libvirtError
 from lxml import etree
 from vrtManager.nodedevs import check_hostdevs
 from . import VIR_ERR_AGENT_COMMAND_FAILED
 
 
+logger = logging.getLogger(__name__)
+
+# the free PCIe slots a VM starts with, for the disks and network devices added while it runs
+SPARE_PCIE_SLOTS = 4
+
+
 class PowerMixin:
+    def spare_pcie_slots(self):
+        """A running PCIe machine gets no new slot, and each virtio disk and NIC needs one: one that
+        starts with too few free gets more first. Not a VM resumed from its saved state, whose hardware
+        that is; and a VM that cannot be given them starts all the same."""
+        try:
+            if self.instance.hasManagedSaveImage(0):
+                return
+            slots = self.get_pcie_slots(config=True)
+            if slots and slots[1] < SPARE_PCIE_SLOTS:
+                self.add_pcie_slots(SPARE_PCIE_SLOTS - slots[1])
+        except libvirtError as err:
+            logger.warning("No spare PCIe slots for %s: %s", self.instance.name(), err)
+
     def start(self, flags=0):
+        self.spare_pcie_slots()
         self.instance.createWithFlags(flags)
 
     def check_start_hostdevs(self, restore=True):

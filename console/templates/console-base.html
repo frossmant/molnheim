@@ -41,6 +41,7 @@
     <script src="{% static "js/bootstrap.bundle.min.js" %}"></script>
 
     <script src="{% static 'js/console_close.js' %}"></script>
+    {% if can_mount %}<script src="{% static 'js/console_media.js' %}"></script>{% endif %}
     {% block foot %}{% endblock %}
 </body>
 

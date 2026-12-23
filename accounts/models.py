@@ -1,9 +1,12 @@
+from computes.models import Cluster
 from django.contrib.auth.models import User
 from django.core.validators import MinValueValidator
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 from instances.models import Instance
 from knox.models import AbstractAuthToken
+
+from .rights import VM_RIGHTS, in_vm_group
 
 
 class UserInstanceManager(models.Manager):
@@ -14,11 +17,16 @@ class UserInstanceManager(models.Manager):
 class UserInstance(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE)
     instance = models.ForeignKey(Instance, on_delete=models.CASCADE)
+    is_details = models.BooleanField(default=True)
     is_power = models.BooleanField(default=True)
     is_console = models.BooleanField(default=True)
     is_change = models.BooleanField(default=False)
     is_delete = models.BooleanField(default=False)
     is_vnc = models.BooleanField(default=False)
+    is_media = models.BooleanField(default=False)
+    is_snapshot = models.BooleanField(default=False)
+    is_backup = models.BooleanField(default=False)
+    is_clone = models.BooleanField(default=False)
 
     objects = UserInstanceManager()
 
@@ -27,6 +35,16 @@ class UserInstance(models.Model):
             "inst": self.instance,
             "user": self.user,
         }
+
+    def rights_shown(self):
+        """The rights this row gives, named for the pages; those that need another one only with it."""
+        names = {"is_details": _("Details"), "is_power": _("Power controls"), "is_console": _("Open console"), "is_media": _("Mount ISO images"),
+                 "is_change": _("Change settings"),
+                 "is_vnc": _("Change console settings"), "is_snapshot": _("Snapshots"), "is_backup": _("Backups"),
+                 "is_clone": _("Clone"), "is_delete": _("Delete the VM")}
+        needs = {"is_vnc": ("is_change", "is_console"), "is_snapshot": ("is_change",), "is_backup": ("is_change",)}
+        return [name for flag, name in names.items()
+                if getattr(self, flag) and all(getattr(self, need) for need in needs.get(flag, ()))]
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["user", "instance"], name="unique_user_instance")]
@@ -94,6 +112,12 @@ class PermissionSet(models.Model):
             ("monitor_hosts", "Read host health and hardware history"),
             ("view_events", "Read system events"),
             ("download_diagnostics", "Download system diagnostics"),
+            ("manage_settings", "Can change panel settings"),
+            ("manage_users", "Can manage users"),
+            ("read_logs", "Can read the audit log"),
+            ("manage_tags", "Can manage tags"),
+            ("manage_panel_backup", "Can manage panel backups"),
+            ("view_health", "Can see system health"),
         )
 
         managed = False
@@ -123,30 +147,63 @@ class DeviceGrant(models.Model):
     stamp = models.CharField(max_length=64, blank=True)
 
 
-class VMRole(models.Model):
-    """Immutable templates can only inherit from an existing, older role."""
-    flags = ("is_power", "is_console", "is_change", "is_delete", "is_vnc")
+class GroupInventory(models.Model):
+    """Where a group's VM permissions count, and the VMs its members see: everything, or the sites,
+    clusters, VM groups and VMs chosen. A group without one gives them on the VMs given to each member."""
+    group = models.OneToOneField("auth.Group", on_delete=models.CASCADE, related_name="inventory")
+    everything = models.BooleanField(default=False)
+    sites = models.JSONField(default=list, blank=True)  # [[organization, site]]: a site is a name of the hosts'
+    clusters = models.ManyToManyField("computes.Cluster", blank=True, related_name="+")
+    vm_groups = models.JSONField(default=list, blank=True)  # [[cluster's id, path]], each with the groups inside it
+    instances = models.ManyToManyField(Instance, blank=True, related_name="group_inventories")
+
+    def host_ids(self, hosts):
+        """Those of the hosts in the chosen sites and clusters."""
+        sites = {tuple(site) for site in self.sites}
+        clusters = list(self.clusters.all())
+        return {host.pk for host in hosts if (host.customer, host.site_name) in sites
+                or any(cluster.contains(host) for cluster in clusters)}
+
+    @classmethod
+    def rename_sites(cls, renamed):
+        """The chosen sites after a rename or a deletion: renamed(organization, site) is the new pair,
+        or None when it is gone, so that one made again later under the name is not chosen."""
+        for inventory in cls.objects.select_for_update().exclude(sites=[]):
+            sites = [list(new) for new in (renamed(*site) for site in inventory.sites) if new]
+            if sites != inventory.sites:
+                inventory.sites = sites
+                inventory.save(update_fields=["sites"])
+
+
+    @classmethod
+    def rename_vm_group(cls, cluster, old, new):
+        """The chosen VM groups of the cluster after group old, with those inside it, became new (None: gone)."""
+        for inventory in cls.objects.select_for_update().exclude(vm_groups=[]):
+            groups = [[pk, path] if pk != cluster.pk or not in_vm_group(path, old) else [pk, new + path[len(old):]]
+                      for pk, path in inventory.vm_groups if new is not None or pk != cluster.pk or not in_vm_group(path, old)]
+            if groups != inventory.vm_groups:
+                inventory.vm_groups = groups
+                inventory.save(update_fields=["vm_groups"])
+
+    def hosts_of_vm_groups(self, hosts):
+        """[(the ids of the hosts of the group's cluster, its path)] of the chosen VM groups."""
+        clusters = Cluster.objects.in_bulk([pk for pk, _path in self.vm_groups])
+        return [({host.pk for host in hosts if clusters[pk].contains(host)}, path)
+                for pk, path in self.vm_groups if pk in clusters]
+
+
+class Role(models.Model):
+    """A named set of permissions (accounts.rights.CATALOG). Its groups' members have them (accounts.apps)."""
     id = models.BigAutoField(primary_key=True)
-    name = models.CharField(max_length=64, unique=True)
-    parent = models.ForeignKey("self", blank=True, null=True, on_delete=models.PROTECT)
-    is_power = models.BooleanField(default=False)
-    is_console = models.BooleanField(default=False)
-    is_change = models.BooleanField(default=False)
-    is_delete = models.BooleanField(default=False)
-    is_vnc = models.BooleanField(default=False)
+    name = models.CharField(_("name"), max_length=150, unique=True, error_messages={
+        "unique": _("There is a role with this name already")})
+    permissions = models.ManyToManyField("auth.Permission", blank=True)
+    groups = models.ManyToManyField("auth.Group", blank=True, related_name="roles")
 
     def __str__(self):
         return self.name
 
-    def effective(self):
-        grants = dict.fromkeys(self.flags, False)
-        seen = set()
-        role = self
-        while role:
-            if role.pk in seen:
-                raise ValueError("Circular role inheritance")
-            seen.add(role.pk)
-            for key in grants:
-                grants[key] |= getattr(role, key)
-            role = role.parent
-        return grants
+    def vm_flags(self):
+        """The UserInstance flags that give a user this role on one VM."""
+        codenames = {p.codename for p in self.permissions.all()}
+        return {flag: codename in codenames for flag, codename in VM_RIGHTS.values() if flag}

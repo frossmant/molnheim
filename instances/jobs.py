@@ -43,15 +43,12 @@ from operations.models import Claim, Operation
 
 
 def _authorized(user, pk):
-    """The instance views' rule: change access and the snapshot permission."""
+    """The instance views' rule: the snapshot right."""
     from instances.views import get_instance
 
     if user is None or not user.is_active:
         raise PermissionDenied
-    instance = get_instance(user, pk, perm_type="change")
-    if not user.has_perm("instances.snapshot_instances"):
-        raise PermissionDenied
-    return instance
+    return get_instance(user, pk, perm_type="snapshot")
 
 
 def _proxy(instance):
@@ -349,9 +346,12 @@ def vm_outcome(op, owner, volumes, pools=None):
 def _clonable(user, pk):
     from instances.views import _clone_source
 
-    if user is None or not user.has_perm("instances.clone_instances"):
+    if user is None or not user.is_active:
         raise PermissionDenied
-    return _clone_source(user, pk)
+    try:
+        return _clone_source(user, pk)
+    except Http404 as err:  # their access was taken away
+        raise PermissionDenied from err
 
 
 def _merged(jobs):
@@ -508,7 +508,7 @@ def _revert_quota(user, instance, proxy, params):
         cpus = max(int(vcpu) for vcpu, _memory in sizes) - max(proxy.get_vcpu(), proxy.get_vcpu(config=True))
         memory = (max(int(memory) // 1024 for _vcpu, memory in sizes)
                   - max(proxy.get_memory(), proxy.get_memory(config=True)))
-    quota = utils.check_user_quota(user, 0, cpus, memory, 0)
+    quota = utils.check_user_quota(user, 0, cpus, memory, 0, vm=instance)
     if quota == utils.QUOTA_UNVERIFIED:
         raise util.OperationError(utils.QUOTA_UNVERIFIED_TEXT)
     if quota:

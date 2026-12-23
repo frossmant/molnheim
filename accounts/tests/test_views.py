@@ -1,7 +1,5 @@
 from unittest.mock import PropertyMock, patch
 
-from appsettings.models import AppSettings
-from appsettings.settings import app_settings
 from computes.models import Compute
 from django.conf import settings
 from django.contrib.messages import get_messages
@@ -14,7 +12,7 @@ from libvirt import libvirtError
 from lxml import html
 
 
-from accounts.forms import UserInstanceForm, UserSSHKeyForm
+from accounts.forms import UserSSHKeyForm
 from accounts.models import UserInstance, UserSSHKey
 from accounts.utils import validate_ssh_key
 
@@ -293,35 +291,9 @@ class AccountsTestCase(TestCase):
         )
         self.assertFalse(form.is_valid())
 
-        self.addCleanup(setattr, app_settings, "ALLOW_INSTANCE_MULTIPLE_OWNER", app_settings.ALLOW_INSTANCE_MULTIPLE_OWNER)
-        app_settings.ALLOW_INSTANCE_MULTIPLE_OWNER = "False"
-        form = UserInstanceForm(
-            {
-                "user": self.admin_user.id,
-                "instance": self.instance.id,
-                "is_change": False,
-                "is_delete": False,
-                "is_vnc": False,
-            }
-        )
-        form.save()
-        form = UserInstanceForm(
-            {
-                "user": self.test_user.id,
-                "instance": self.instance.id,
-                "is_change": False,
-                "is_delete": False,
-                "is_vnc": False,
-            }
-        )
-        self.assertFalse(form.is_valid())
 
-
-class SingleOwnerEditTests(TestCase):
-    """With one owner per VM, the owner's own rights can still be changed."""
-
-    def test_the_only_owner_is_edited(self):
-        AppSettings.objects.filter(key="ALLOW_INSTANCE_MULTIPLE_OWNER").update(value="False")
+class OwnerEditTests(TestCase):
+    def test_each_owners_rights_are_edited(self):
         admin = get_user_model().objects.create_superuser("audit-admin", "audit@example.com", "pw")
         bob = get_user_model().objects.create_user("bob")
         compute = Compute.objects.create(name="c1", hostname="127.0.0.1", login="", password="", type=4)
@@ -332,7 +304,6 @@ class SingleOwnerEditTests(TestCase):
         self.assertRedirects(response, reverse("accounts:account", args=[bob.pk]), fetch_redirect_response=False)
         ui.refresh_from_db()
         self.assertTrue(ui.is_vnc)
-        # owners given while more were allowed: each one's rights still change
         carol = UserInstance.objects.create(user=get_user_model().objects.create_user("carol"), instance=vm)
         response = self.client.post(reverse("accounts:user_instance_update", args=[carol.pk]), {"is_delete": "on"})
         self.assertRedirects(response, reverse("accounts:account", args=[carol.user.pk]), fetch_redirect_response=False)

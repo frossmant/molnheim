@@ -25,8 +25,8 @@ USER = names("instances", """
     index states find_address instance bulk_power bulk_snapshot poweron powercycle
     poweroff suspend resume force_off destroy migrate status screen nic_addresses stats osinfo
     rootpasswd add_public_key resizevm_cpu resize_memory resize_disk add_new_vol delete_vol
-    add_existing_vol edit_volume detach_vol add_cdrom add_pcie_slots fstrim detach_cdrom unmount_iso
-    mount_iso refresh_iso snapshot delete_snapshot revert_snapshot create_external_snapshot
+    add_existing_vol edit_volume detach_vol add_cdrom fstrim detach_cdrom unmount_iso
+    mount_iso console_media set_console_media refresh_iso snapshot delete_snapshot revert_snapshot create_external_snapshot
     revert_external_snapshot delete_external_snapshot set_vcpu set_vcpu_hotplug set_autostart
     unset_autostart set_bootmenu unset_bootmenu set_bootorder change_xml set_guest_agent
     set_video_model set_rng set_tpm set_on_crash change_network add_network delete_network
@@ -34,7 +34,7 @@ USER = names("instances", """
     add_pci_hostdev delete_pci_hostdev set_link_state set_qos unset_qos clone update_console
     change_options set_template getvvfile create_instance_select_type create_instance
     guess_mac_address guess_clone_name random_mac_address sshkeys
-""") | names("operations", "jobs job cancel resolve") | {"vm_logs"} | names("vmbackups", "create delete restore restore_over")
+""") | names("operations", "jobs job cancel resolve acknowledge acknowledge_all") | {"vm_logs"} | names("vmbackups", "create delete restore restore_over")
 
 ADMIN = names("accounts", "user_instance_create user_instance_update user_instance_delete") | names("admin", """
     health group_list group_create group_update group_delete user_list user_create user_update user_delete

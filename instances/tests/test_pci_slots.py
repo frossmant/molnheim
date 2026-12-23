@@ -120,39 +120,29 @@ class PcieSlotsTests(SimpleTestCase):
         self.assertEqual([port.get("index") for port in ports], ["1", "2", "3", None, None, None, None])
 
 
-class AddPcieSlotsViewTests(TestCase):
-    def setUp(self):
-        self.admin = get_user_model().objects.create_superuser("pa-admin", "pa@example.com", "x")
-        compute = Compute.objects.create(name="pa", hostname="127.0.0.1:1", login="root", password="", type=1)
-        self.instance = Instance.objects.create(compute=compute, name="pa-vm",
-                                                uuid="aaaaaaaa-8888-2222-3333-444444444444")
-        self.url = reverse("instances:add_pcie_slots", args=[self.instance.id])
+class SparePcieSlotsTests(SimpleTestCase):
+    """A VM started by the panel has free slots for the devices added while it runs."""
 
-    def post(self, status=1, slots=(7, 0), user=None):
-        self.client.force_login(user or self.admin)
-        with patch("instances.models.wvmInstance") as wvm:
-            wvm.return_value.get_status.return_value = status
-            wvm.return_value.get_pcie_slots.return_value = slots
-            response = self.client.post(self.url, HTTP_REFERER=reverse("instances:instance", args=[self.instance.id]))
-        return response, wvm.return_value.add_pcie_slots, [str(m) for m in get_messages(response.wsgi_request)]
+    def start(self, saved=False, xml=DOMAIN, error=None):
+        p = proxy(xml)
+        p.instance = MagicMock()
+        p.instance.hasManagedSaveImage.return_value = saved
+        p._defineXML.side_effect = error
+        p.start()
+        p.instance.createWithFlags.assert_called_once_with(0)
+        return p._defineXML
 
-    def test_a_running_vm_gets_them_at_its_next_start(self):
-        _response, add, texts = self.post(status=1)
-        add.assert_called_once_with(4)
-        self.assertEqual(texts, ["4 PCIe slots added: the VM gets them at its next start"])
-        self.assertTrue(Logs.objects.get(instance="pa-vm").success)
+    def test_a_vm_with_too_few_free_gets_the_rest_as_it_starts(self):
+        (defined,), _ = self.start().call_args
+        self.assertEqual(len(etree.fromstring(defined).findall("devices/controller[@model='pcie-root-port']")), 6)
 
-    def test_a_shut_off_vm_has_them_at_once(self):
-        _response, _add, texts = self.post(status=5)
-        self.assertEqual(texts, ["4 PCIe slots added"])
+    def test_one_with_enough_or_a_saved_state_or_no_such_slots_starts_as_it_is(self):
+        enough = "<domain><devices>" + "".join(
+            f"<controller type='pci' index='{i}' model='pcie-root-port'/>" for i in range(1, 5)) + "</devices></domain>"
+        self.start(xml=enough).assert_not_called()
+        self.start(saved=True).assert_not_called()
+        self.start(xml="<domain><devices/></domain>").assert_not_called()
 
-    def test_a_machine_without_pcie_slots_is_refused(self):
-        _response, add, texts = self.post(slots=None)
-        add.assert_not_called()
-        self.assertEqual(texts, ["The VM's machine has no PCIe slots to add"])
-
-    def test_only_a_superuser_adds_them(self):
-        user = get_user_model().objects.create_user("pa-user", password="x")
-        response, add, _texts = self.post(user=user)
-        self.assertEqual(response.status_code, 403)
-        add.assert_not_called()
+    def test_a_vm_that_cannot_get_them_still_starts(self):
+        with self.assertLogs("vrtManager.instance.power", "WARNING"):
+            self.start(error=libvirtError("too many"))

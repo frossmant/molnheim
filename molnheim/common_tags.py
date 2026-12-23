@@ -2,7 +2,8 @@ import re
 
 from django import template
 from django.utils import formats
-from django.utils.translation import gettext
+from django.urls import reverse
+from django.utils.translation import gettext, gettext_lazy
 
 register = template.Library()
 
@@ -24,24 +25,34 @@ def inventory_branches(context):
     return branches
 
 
+# the Administration pages: section, permission (None: a superuser's), first page, icon, title
+ADMINISTRATION = [
+    ("settings", "manage_settings", "appsettings", "gear", gettext_lazy("Settings")),
+    ("users", "manage_users", "admin:user_list", "people", gettext_lazy("Users and access")),
+    ("logs", "read_logs", "admin:logs", "card-list", gettext_lazy("Logs")),
+    ("tags", "manage_tags", "admin:tag_list", "tag", gettext_lazy("Tags")),
+    ("panel", "manage_panel_backup", "vmbackups:panel", "archive", gettext_lazy("Molnheim backup")),
+    ("health", "view_health", "admin:health", "activity", gettext_lazy("System health")),
+]
+
+
+@register.simple_tag
+def administration_tabs(request):
+    """The Administration pages the user may open."""
+    return [{"section": section, "url": reverse(url), "icon": icon, "title": title}
+            for section, codename, url, icon, title in ADMINISTRATION if request.user.has_perm(f"accounts.{codename}")]
+
+
 @register.simple_tag
 def administration_section(request):
     match = request.resolver_match
     if not match:
         return ""
-    if match.view_name == "admin:health":
-        return "health"
-    if match.view_name == "vmbackups:panel":
-        return "panel"
-    if match.view_name == "appsettings":
-        return "settings"
-    if match.view_name in ("vm_roles", "admin:logs"):
-        return "security"
-    if match.view_name.startswith(("admin:user_", "admin:group_")):
+    if match.view_name.startswith(("admin:user_", "admin:group_", "admin:role_")):
         return "users"
     if match.view_name.startswith("admin:tag_"):
         return "tags"
-    return ""
+    return next((section for section, _codename, url, _icon, _title in ADMINISTRATION if url == match.view_name), "")
 
 
 @register.simple_tag

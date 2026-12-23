@@ -5,9 +5,10 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from logs.models import Logs
+from accounts.models import Role
 from admin.tests.edits import group_seen, user_seen
 
-ATTRIBUTES = {"role": "user", "max_instances": 2, "max_cpus": 2, "max_memory": 2, "max_disk_size": 20, "max_backup_size": 0}
+ATTRIBUTES = {"max_instances": 2, "max_cpus": 2, "max_memory": 2, "max_disk_size": 20, "max_backup_size": 0}
 
 
 def rows():
@@ -93,19 +94,19 @@ class GroupAndRemovedVMRowTests(TestCase):
 
     def test_group_add_change_delete(self):
         member = User.objects.create_user("dave")
-        permission = Permission.objects.get(content_type__app_label="accounts", codename="change_password")
+        role = Role.objects.get(name="User")
         self.client.post(reverse("admin:group_create"), {"name": "ops"})
         group = Group.objects.get(name="ops")
         url = reverse("admin:group_update", args=[group.pk])
         self.client.post(url, {"name": "ops", "users": [member.pk], "seen": group_seen(group)})
-        self.client.post(url, {"name": "ops", "users": [member.pk], "permissions": [permission.pk], "seen": group_seen(group)})
+        self.client.post(url, {"name": "ops", "users": [member.pk], "roles": [role.pk], "seen": group_seen(group)})
         # no change
-        self.client.post(url, {"name": "ops", "users": [member.pk], "permissions": [permission.pk], "seen": group_seen(group)})
+        self.client.post(url, {"name": "ops", "users": [member.pk], "roles": [role.pk], "seen": group_seen(group)})
         self.client.post(reverse("admin:group_delete", args=[group.pk]))
         self.assertEqual(rows(), [
             ("Group ops: add", True),
             ("Group ops: change users", True),
-            ("Group ops: change permissions", True),
+            ("Group ops: change roles", True),
             ("Group ops: delete", True),
         ])
 

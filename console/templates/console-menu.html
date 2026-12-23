@@ -56,3 +56,16 @@
 <li class="nav-item" id="fullscreen_button">
     <a class="nav-link" href="#">{% trans "Fullscreen" %}</a>
 </li>
+{% if can_mount %}
+<li class="nav-item dropdown">
+    <a class="nav-link dropdown-toggle" href="#" role="button" id="mediaMenuLink" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">{% trans "CD-ROM" %}</a>
+    {# console_media.js: a list of images for each drive, read when the menu opens #}
+    <form class="dropdown-menu shadow p-3" id="media_menu" aria-labelledby="mediaMenuLink" style="min-width: min(22rem, 95vw);"
+          data-url="{% url 'instances:console_media' instance.id %}" data-set-url="{% url 'instances:set_console_media' instance.id %}"
+          data-drive="{% trans "CD-ROM" %}" data-empty="{% trans "No media" %}" data-none="{% trans "The VM has no CD-ROM drive." %}"
+          data-loading="{% trans "Reading…" %}" data-failed="{% trans "The ISO images could not be read." %}">{% csrf_token %}
+        <div id="media_drives"></div>
+        <div class="small text-danger" id="media_error" role="alert"></div>
+    </form>
+</li>
+{% endif %}

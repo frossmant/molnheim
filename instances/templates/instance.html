@@ -29,7 +29,7 @@
     {% endif %}
     {# the VM at a glance in one card: who and where it is, what it has, and its sections as the card's footer #}
     <section class="card mb-3" aria-labelledby="vm-name" id="vm-summary" {% if can_snapshot %}data-snapshot-warning="{{ instance.snapshot_warning }}"{% endif %} data-status="{{ instance.status }}" data-reason="{{ instance.state_and_reason.1 }}"
-             data-status-url="{% url 'instances:status' instance.id %}" data-osinfo-url="{% url 'instances:osinfo' instance.id %}"
+             data-status-url="{% url 'instances:status' instance.id %}" {% if can_see_details %}data-osinfo-url="{% url 'instances:osinfo' instance.id %}"{% endif %}
              data-opens-on="{% if instance.is_template and can_clone %}#clone{% endif %}"
              data-random-mac-url="{% url 'instances:random_mac_address' %}"
              {% if can_open_console and vdi_reachable %}data-vdi-url="{% url 'vdi_url' compute.id instance.name %}"{% endif %}>
@@ -59,7 +59,7 @@
                     {% if instance.is_template and can_clone %}
                     <button type="button" class="btn btn-sm btn-primary" id="clone-button">{% bs_icon 'copy' %} {% trans "Clone" %}</button>
                     {% endif %}
-                    {% if instance.guest_agent_ready %}
+                    {% if can_see_details and instance.guest_agent_ready %}
                     <button type="button" class="btn btn-sm btn-outline-secondary" id="os-details-button">{% bs_icon 'info-circle' %} {% trans "OS details" %}</button>
                     {% endif %}
                     <a class="btn btn-sm btn-outline-secondary" href="{% url 'instances:instance' instance.id %}">{% bs_icon 'arrow-clockwise' %} {% trans "Refresh" %}</a>
@@ -85,17 +85,24 @@
             {# p-1 inside the scroller keeps the focus ring from being clipped #}
             <ul class="nav object-tabs flex-nowrap overflow-x-auto gap-1 p-1 small" id="navbtn" role="tablist" aria-label="{% trans "Instance actions" %}">
                 {# a template is cloned, not run: no power, access, snapshots or stats #}
+                {# and each user has the tabs of what they may do here #}
                 {% if not instance.is_template %}
+                {% if can_see_details %}
                 <li class="nav-item" role="presentation">
                     <button class="nav-link text-nowrap px-2 active" id="overview-tab" aria-controls="overview" data-bs-toggle="pill" data-bs-target="#overview" type="button" role="tab" aria-selected="true"><i class="bi bi-grid" aria-hidden="true"></i> {% trans "Overview" %}</button>
                 </li>
+                {% endif %}
+                {% if can_access %}
                 <li class="nav-item" role="presentation">
-                    <button class="nav-link text-nowrap px-2" id="access-tab" aria-controls="access" data-bs-toggle="pill" data-bs-target="#access" type="button" role="tab" aria-selected="false"><i class="bi bi-terminal" aria-hidden="true"></i> {% trans "Console" %}</button>
+                    <button class="nav-link text-nowrap px-2{% if not can_see_details %} active{% endif %}" id="access-tab" aria-controls="access" data-bs-toggle="pill" data-bs-target="#access" type="button" role="tab" aria-selected="{{ can_see_details|yesno:'false,true' }}"><i class="bi bi-terminal" aria-hidden="true"></i> {% trans "Console" %}</button>
                 </li>
                 {% endif %}
+                {% endif %}
+                {% if can_change %}
                 <li class="nav-item" role="presentation">
                     <button class="nav-link text-nowrap px-2" id="resize-tab" aria-controls="resize" data-bs-toggle="pill" data-bs-target="#resize" type="button" role="tab" aria-selected="false"><i class="bi bi-cpu" aria-hidden="true"></i> {% trans "Compute" context "VM resources" %}</button>
                 </li>
+                {% endif %}
                 {% if can_snapshot and not instance.is_template %}
                 <li class="nav-item" role="presentation">
                     <button class="nav-link text-nowrap px-2" id="snapshots-tab" aria-controls="snapshots" data-bs-toggle="pill" data-bs-target="#snapshots" type="button" role="tab" aria-selected="false">{% bs_icon 'camera' %} {% trans "Snapshot" %}</button>
@@ -106,12 +113,17 @@
                     <button class="nav-link text-nowrap px-2" id="migrate-tab" aria-controls="migrate" data-bs-toggle="pill" data-bs-target="#migrate" type="button" role="tab" aria-selected="false">{% bs_icon 'arrow-left-right' %} {% trans "Migrate" %}</button>
                 </li>
                 {% endif %}
+                {% if can_clone %}
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link text-nowrap px-2" id="clone-tab" aria-controls="clone" data-bs-toggle="pill" data-bs-target="#clone" type="button" role="tab" aria-selected="false">{% bs_icon 'copy' %} {% trans "Clone" %}</button>
+                </li>
+                {% endif %}
                 {% if show_settings %}
                 <li class="nav-item" role="presentation">
                     <button class="nav-link text-nowrap px-2" id="settings-tab" aria-controls="settings" data-bs-toggle="pill" data-bs-target="#settings" type="button" role="tab" aria-selected="false">{% bs_icon 'gear-wide-connected' %} {% trans "Settings" %}</button>
                 </li>
                 {% endif %}
-                {% if not instance.is_template %}
+                {% if can_see_details and not instance.is_template %}
                 <li class="nav-item" role="presentation">
                     <button class="nav-link text-nowrap px-2" id="graphics-tab" aria-controls="graphics" data-bs-toggle="pill" data-bs-target="#graphics" type="button" role="tab" aria-selected="false">{% bs_icon 'bar-chart-line' %} {% trans "Stats" %}</button>
                 </li>
@@ -130,14 +142,15 @@
         <!-- Tab panes -->
         <div class="tab-content" id=mainTabMenuContent>
             {% if not instance.is_template %}
-            {% include 'instances/overview_tab.html' %}
-            {% include 'instances/access_tab.html' %}
+            {% if can_see_details %}{% include 'instances/overview_tab.html' %}{% endif %}
+            {% if can_access %}{% include 'instances/access_tab.html' %}{% endif %}
             {% endif %}
-            {% include 'instances/resize_tab.html' %}
+            {% if can_change %}{% include 'instances/resize_tab.html' %}{% endif %}
             {% if can_snapshot and not instance.is_template %}{% include 'instances/snapshots_tab.html' %}{% endif %}
             {% if request.user.is_superuser and show_settings %}{% include 'instances/migrate_tab.html' %}{% endif %}
+            {% if can_clone %}{% include 'instances/clone_tab.html' %}{% endif %}
             {% if show_settings %}{% include 'instances/settings_tab.html' %}{% endif %}
-            {% if not instance.is_template %}{% include 'instances/stats_tab.html' %}{% endif %}
+            {% if can_see_details and not instance.is_template %}{% include 'instances/stats_tab.html' %}{% endif %}
             {% if backups %}{% include 'vmbackups/vm_tab.html' %}{% endif %}
 
         </div>
@@ -154,9 +167,9 @@
 <script src="{% static 'js/chart.umd.min.js' %}"></script>
 <script src="{% static 'js/charts.js' %}"></script>
 <script src="{% static 'js/poll.js' %}"></script>
-{% if not instance.is_template %}<script src="{% static 'js/instance_stats.js' %}"></script><script src="{% static 'js/vm_meters.js' %}"></script>{% endif %}
+{% if can_see_details and not instance.is_template %}<script src="{% static 'js/instance_stats.js' %}"></script><script src="{% static 'js/vm_meters.js' %}"></script>{% endif %}
 <script src="{% static 'js/instance_status.js' %}"></script>
-<script src="{% static 'js/vm_addresses.js' %}" data-url="{% url 'instances:nic_addresses' instance.id %}"></script>
+{% if can_see_details %}<script src="{% static 'js/vm_addresses.js' %}" data-url="{% url 'instances:nic_addresses' instance.id %}"></script>{% endif %}
 {% job_panel_script job_resource %}
 <script src="{% static 'js/instance_tabs.js' %}"></script>
 <script src="{% static 'js/instance_page.js' %}"></script>

@@ -1,0 +1,155 @@
+{% load i18n %}
+{% load common_tags %}
+{% load django_bootstrap5 %}
+{% load bootstrap_icons %}
+{% load vm_states %}
+{% load operations %}
+<div role="tabpanel" class="tab-pane" id="clone" aria-labelledby="clone-tab">
+<div class="card"><div class="card-body">
+    <form action="{% url 'instances:clone' instance.id %}" method="post" aria-labelledby="clone-heading">{% csrf_token %}{% submission_key %}
+        <section data-step="{% trans 'Name' %}">
+        <header class="mb-4">
+            <h2 class="h6 mb-1" id="clone-heading">{% trans "Create a clone" %}</h2>
+            <p class="small text-body-secondary mb-0">{% blocktrans with name=instance.name %}Source VM: {{ name }}{% endblocktrans %}</p>
+            {% if instance.config_tpm == "emulator" %}
+            <p class="small text-body-secondary mb-0" id="clone-tpm">{% trans "The clone gets a new, empty TPM: keys in this VM's TPM, such as BitLocker's, do not come along." %}</p>
+            {% endif %}
+        </header>
+        <div class="mb-4">
+            {% if request.user.is_superuser %}
+            <label class="form-label" for="clone_name">{% trans "Clone name" %}</label>
+            <div class="row g-2">
+                <div class="col-12 col-sm">
+                    <input class="form-control" id="clone_name" name="name" type="text" required maxlength="64" value="{{ instance.name }}-clone" aria-describedby="clone-name-help"
+                           data-source="{{ instance.name }}" data-guess-url="{% url 'instances:guess_clone_name' %}"
+                           data-guess-mac-url="{% url 'instances:guess_mac_address' '__name__' %}">
+                </div>
+                <div class="col-12 col-sm-auto">
+                    <button class="btn btn-outline-secondary" type="button" id="guess-clone-name">{% trans "Suggest DHCP name" %}</button>
+                </div>
+            </div>
+            <p class="small text-body-secondary mt-1 mb-0" id="clone-name-help" role="status"
+               data-first="{% trans 'Enter the clone name first.' %}"
+               data-checking="{% trans 'Checking the DHCP reservation…' %}"
+               data-changed="{% trans 'The form changed. Check the reservation again.' %}"
+               data-applied="{% trans 'Applied the reserved MAC to the first adapter.' %}"
+               data-missing="{% trans 'No MAC reserved for this name. The current address is unchanged.' %}"
+               data-failed="{% trans 'DHCP lookup failed. The address is unchanged.' %}"
+               data-suggested="{% trans 'Suggested an unused DHCP name. Use Look up DHCP MAC to apply its reservation.' %}"
+               data-manual="{% trans 'DHCP lookup failed. Enter the name manually.' %}" data-no-name="{% trans "No unused DHCP name found. Enter a clone name manually." %}">{% trans "Enter a name or suggest an unused DHCP reservation. Changing the name updates the volume names." %}</p>
+            {% elif app_settings.CLONE_INSTANCE_AUTO_NAME == 'True' %}
+            <label class="form-label" for="clone_instance_auto_name">{% trans "Clone name" %}</label>
+            <input class="form-control" id="clone_instance_auto_name" type="text" value="{% trans "Automatic" %}" disabled>
+            {% else %}
+            <label class="form-label" for="select_clone_name">{% trans "Clone name" %}</label>
+            <select class="form-select" id="select_clone_name" name="name">
+                {% for name in clone_free_names %}
+                <option value="{{ name }}">{{ name }}</option>
+                {% endfor %}
+            </select>
+            {% endif %}
+        </div>
+        </section>
+        <section data-step="{% trans 'Size' %}">
+        <fieldset class="mb-4" aria-describedby="clone-size-help">
+            <legend class="h6">{% trans "Size" %}</legend>
+            <div class="row g-3">
+                <div class="col-6 col-md-3">
+                    <label class="form-label" for="clone-vcpu">{% trans "vCPUs" %}</label>
+                    <input class="form-control" id="clone-vcpu" name="clone-vcpu" type="number" min="1" max="{{ vcpu_host }}" inputmode="numeric" value="{{ instance.config_vcpu }}">
+                </div>
+                <div class="col-6 col-md-3">
+                    <label class="form-label" for="clone-memory">{% trans "Memory (MiB)" %}</label>
+                    <input class="form-control" id="clone-memory" name="clone-memory" type="number" min="1" inputmode="numeric" value="{{ instance.config_memory }}">
+                </div>
+            </div>
+            <p class="small text-body-secondary mt-1 mb-2" id="clone-size-help">{% trans "The VM's size to start from; the quota counts the larger of the two." %}</p>
+            <div class="form-check form-switch my-2">
+                <input class="form-check-input" type="checkbox" id="clone-disconnect" name="clone-disconnect" value="true">
+                <label class="form-check-label" for="clone-disconnect">{% trans "Disconnect all network adapters on the clone" %}</label>
+                <div class="form-text">{% trans "Use the console to change static IP addresses and the hostname before reconnecting. The clone gets new MAC addresses and does not inherit the source cloud-init seed." %}</div>
+            </div>
+            <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" role="switch" id="clone-start" name="clone-start" value="true">
+                <label class="form-check-label" for="clone-start">{% trans "Start the clone when it is made" %}</label>
+            </div>
+        </fieldset>
+        </section>
+        {% if request.user.is_superuser %}
+        <section data-step="{% trans 'Network and storage' %}">
+        <div class="row g-3 mb-4">
+            {% if instance.config_networks %}
+            <div class="col-12 col-lg-6">
+                <section class="card h-100" aria-labelledby="clone-network-heading">
+                    <div class="card-body">
+                        <h3 class="h6 mb-3" id="clone-network-heading">{% bs_icon 'ethernet' %} {% trans "Network" %}</h3>
+                        {% for network in instance.config_networks %}
+                        <div{% if not forloop.first %} class="border-top pt-3 mt-3"{% endif %}>
+                            <p class="small mb-2"><strong>eth{{ forloop.counter0 }}</strong> <span class="text-body-secondary">{{ network.nic }}</span></p>
+                            <label class="form-label small" for="clone-net-mac-{{ forloop.counter0 }}">{% trans "New MAC address" %}</label>
+                            <div class="input-group">
+                                <input class="form-control" id="clone-net-mac-{{ forloop.counter0 }}" name="clone-net-mac-{{ forloop.counter0 }}" type="text" value="{{ network.mac }}" data-new-mac>
+                                <button class="btn btn-outline-secondary" type="button" data-random-mac="clone-net-mac-{{ forloop.counter0 }}">{% trans "Generate MAC" %}</button>
+                                {% if forloop.first %}
+                                {# the DHCP host entry of the clone's name holds one address: the first NIC's #}
+                                <button class="btn btn-outline-secondary" type="button" id="guess-clone-mac">{% trans "Look up DHCP MAC" %}</button>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </section>
+            </div>
+            {% endif %}
+            <div class="col-12{% if instance.config_networks %} col-lg-6{% endif %}">
+                <section class="card h-100" aria-labelledby="clone-storage-heading">
+                    <div class="card-body">
+                        <h3 class="h6 mb-3" id="clone-storage-heading">{% bs_icon 'device-hdd' %} {% trans "Storage" %}</h3>
+                        {% for disk in instance.config_disks %}
+                        <div{% if not forloop.first %} class="border-top pt-3 mt-3"{% endif %}>
+                            <p class="small mb-2"><strong>{{ disk.dev }}</strong> <span class="text-body-secondary">{% blocktrans with pool=disk.storage %}{{ pool }} pool{% endblocktrans %}, {{ disk.format }}</span></p>
+                            <label class="form-label small" for="disk_name-{{ disk.dev }}">{% trans "New volume name" %}</label>
+                            <input class="form-control" id="disk_name-{{ disk.dev }}" name="disk-{{ disk.dev }}" type="text" value="{{ disk.image }}" data-image="{{ disk.image }}">
+                            {# a running or paused VM's disks are copied by a backup job, which does not preallocate #}
+                            {% if disk.format == 'qcow2' and instance.status == 5 %}
+                            <div class="form-check mt-2">
+                                <input class="form-check-input" id="meta-{{ disk.dev }}" name="meta-{{ disk.dev }}" type="checkbox" value="true">
+                                <label class="form-check-label small" for="meta-{{ disk.dev }}">{% trans "Preallocate qcow2 metadata" %}</label>
+                            </div>
+                            {% endif %}
+                        </div>
+                        {% empty %}
+                        <p class="small text-body-secondary mb-0">{% trans "The VM has no disk to copy." %}</p>
+                        {% endfor %}
+                    </div>
+                </section>
+            </div>
+        </div>
+        </section>
+        {% endif %}
+        <section data-step="{% trans 'Optional details' %}">
+        <fieldset class="mb-4">
+            <legend class="h6">{% trans "Optional details" %}</legend>
+            <label class="form-label" for="clone-title">{% trans "Title" %}</label>
+            <input class="form-control mb-3" id="clone-title" name="clone-title" type="text">
+            <label class="form-label" for="clone-description">{% trans "Description" %}</label>
+            <textarea class="form-control" id="clone-description" name="clone-description" rows="3"></textarea>
+        </fieldset>
+        </section>
+        {% if instance.is_template %}{% include "instances/wizard_controls.html" %}{% endif %}
+        <footer data-finish class="border-top pt-3">
+            {% if usb_hostdevs or pci_hostdevs or other_hostdevs %}
+            <p class="small text-body-secondary mb-2">{% trans "The clone gets none of the VM's host devices: one VM holds a device of the host." %}</p>
+            {% endif %}
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+                <p class="small text-body-secondary mb-0">{% trans "Cloning runs as a background job." %}</p>
+                {% if instance.status == 1 or instance.status == 3 or instance.status == 5 %}
+                <button type="submit" class="btn btn-primary ms-auto" name="clone">{% trans "Clone" %}</button>
+                {% else %}
+                <button type="button" class="btn btn-primary ms-auto" disabled name="clone">{% trans "Clone" %}</button>
+                {% endif %}
+            </div>
+        </footer>
+    </form>
+</div></div>
+</div>

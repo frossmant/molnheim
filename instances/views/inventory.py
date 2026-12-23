@@ -1,6 +1,7 @@
 # Modified for Molnheim.
 from ipaddress import ip_address
 from accounts.models import UserInstance
+from accounts.rights import sees_all, visible_vms
 from admin.decorators import superuser_only
 from computes.models import Compute
 from django.contrib import messages
@@ -21,12 +22,12 @@ def _address_scope(user):
     targets. Administrators read every compute, VMs the panel has not
     registered included; other users only their own VMs. A VM is its compute
     and UUID: one UUID may be defined on two hosts."""
-    show_hosts = user.is_superuser or user.has_perm("instances.view_instances")
+    show_hosts = sees_all(user)
     if show_hosts:
         known = {(inst.compute_id, inst.uuid): inst for inst in Instance.objects.all()}
         return show_hosts, known, [addresses.Target(compute, None) for compute in Compute.objects.all()]
     known = {(inst.compute_id, inst.uuid): inst for inst in
-             Instance.objects.filter(userinstance__user=user).select_related("compute")}
+             visible_vms(user).select_related("compute")}
     scopes = {}
     for inst in known.values():
         scopes.setdefault(inst.compute_id, addresses.Target(inst.compute, set())).uuids.add(inst.uuid)

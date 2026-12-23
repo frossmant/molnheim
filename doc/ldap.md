@@ -100,3 +100,5 @@ Groups are Active Directory groups, nested ones included. `MOLNHEIM_LDAP_ENABLED
 ## Moving a user off LDAP
 
 To move a user from LDAP to Molnheim, change its password in the UI and remove it from the LDAP group.
+
+With `AUTH_LDAP_MIRROR_GROUPS` (`MOLNHEIM_LDAP_MIRROR_GROUPS=1`) a user's LDAP groups become their Molnheim groups at each sign-in. Give those groups roles and an inventory under **Administration → Users and access → Groups**. The members then have them. Mirroring also takes a user out of the groups LDAP does not have, *Users* included, so give an LDAP group its role *User*.

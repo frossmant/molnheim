@@ -24,7 +24,7 @@
         <div class="list-group-item py-3" data-search="{{ user.username }} {{ user.email }}{% for group in user.groups.all %} {{ group.name }}{% endfor %} {% if user.is_superuser %}{% trans "Superuser" %}{% elif user.is_staff %}{% trans "Template editor" %}{% else %}{% trans "User" %}{% endif %} {% if user.is_active %}{% trans "Active" %}{% else %}{% trans "Blocked" %}{% endif %}{% if user.username|lower in locked %} {% trans "Sign-in locked" %}{% endif %}">
             <div class="row g-2 align-items-center">
                 <div class="col-12 col-md-4">
-                    <a href="{% url 'accounts:account' user.id %}" class="fw-semibold text-break">{{ user.username }}</a>
+                    {% if user.managed %}<a href="{% url 'accounts:account' user.id %}" class="fw-semibold text-break">{{ user.username }}</a>{% else %}<span class="fw-semibold text-break">{{ user.username }}</span>{% endif %}
                     <div class="d-flex flex-wrap align-items-center gap-2 mt-1 small text-body-secondary">
                         {% if user.is_superuser %}
                             <span class="badge text-bg-secondary">{% trans "Superuser" %}</span>
@@ -60,6 +60,7 @@
                     </div>
                 </div>
                 <div class="col-12 col-md-3 text-md-end">
+                    {% if user.managed %}
                     <div class="btn-group">
                         <a href="{% url 'admin:user_update' user.id %}" class="btn btn-sm btn-outline-secondary">{% trans "Edit" %}</a>
                         <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="dropdown" aria-expanded="false"
@@ -81,6 +82,7 @@
                             {% endif %}</li>
                         </ul>
                     </div>
+                    {% endif %}
                 </div>
             </div>
         </div>

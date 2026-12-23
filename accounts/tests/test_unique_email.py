@@ -22,7 +22,7 @@ class UniqueEmailTests(TestCase):
         self.assertEqual(self.bob.email, "")
 
     def test_the_admin_form_refuses_another_users_address(self):
-        form = UserForm({"username": "bob", "email": "alice@example.com", "is_active": "on"}, instance=self.bob)
+        form = UserForm({"username": "bob", "email": "alice@example.com", "is_active": "on"}, instance=self.bob, manager=User(is_superuser=True))
         self.assertEqual(form.errors["email"], ["Another user has this email address"])
 
     def test_own_address_and_no_address_are_kept(self):

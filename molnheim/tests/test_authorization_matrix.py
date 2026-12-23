@@ -18,12 +18,12 @@ tests with libvirt mocked.
 from unittest.mock import MagicMock, patch
 
 from django.contrib.auth import get_user_model
-from django.contrib.auth.models import Permission
+from django.contrib.auth.models import Group, Permission
 from django.db import transaction
 from django.test import Client, TestCase
 from django.urls import NoReverseMatch, URLPattern, URLResolver, get_resolver, resolve, reverse
 
-from accounts.models import UserInstance, UserSSHKey
+from accounts.models import GroupInventory, Role, UserInstance, UserSSHKey
 from appsettings.models import AppSettings
 from computes.models import Compute
 from instances.models import Instance
@@ -67,6 +67,7 @@ ALLOWED_FOR_ANY_USER = {
     "operation-list": "API: filtered to the user's own jobs",
     "operation-resource": "API: checks per resource who may see it",
     "operations:jobs": "lists only the user's own jobs",
+    "operations:acknowledge_all": "marks only the failed jobs the user sees as seen",
     "api_docs": "Signed-in API guide with links to the authenticated schema",
     "schema": "API docs: any authenticated user (SERVE_PERMISSIONS)",
     "schema-json": "API docs: any authenticated user (SERVE_PERMISSIONS)",
@@ -97,17 +98,31 @@ DENIED = (403, 404)
 # Per-role reachability on the test VM, outside ALLOWED_FOR_ANY_USER. Compared
 # in both directions: an extra URL is a privilege leak, a missing one is a
 # regression. Must match the roles table in doc/permissions.md.
-VIEW_VM = {
-    "client-statistics",
+SEE_VM = {
     "client-access",
     "instances:instance",
     "instances:status",
-    "instances:nic_addresses",
-    "instances:stats",
-    "instances:osinfo",
     "instances:sshkeys",
     "instance-detail",
     "compute-instance-detail",
+}
+VIEW_VM = SEE_VM | {  # with the details right, which every owner had
+    "client-statistics",
+    "instances:nic_addresses",
+    "instances:stats",
+    "instances:osinfo",
+}
+MEDIA = {"instances:console_media", "instances:set_console_media"}
+CONSOLE = {"instances:getvvfile", "instances:screen"}
+SNAPSHOTS_BACKUP_CLONE = {
+    "instances:clone",
+    "instances:delete_external_snapshot",
+    "vmbackups:create",
+    "instances:snapshot",
+    "instances:delete_snapshot",
+    "instances:revert_snapshot",
+    "instances:create_external_snapshot",
+    "instances:revert_external_snapshot",
 }
 POWER_AND_CONSOLE = {
     "instances:poweron",
@@ -315,7 +330,7 @@ class AuthorizationMatrixTestCase(TestCase):
             username=f"matrix_{role}", password="x", is_staff=is_staff
         )
         if view_instances:
-            user.user_permissions.add(Permission.objects.get(codename="view_instances"))
+            user.user_permissions.set(Permission.objects.filter(codename__in=["view_instances", "details_instances"]))
         if owner_flags is not None:
             UserInstance.objects.create(instance=self.instance, user=user, **owner_flags)
         return user
@@ -345,6 +360,21 @@ class AuthorizationMatrixTestCase(TestCase):
                     ([], []),
                     f"{role}: (unexpectedly reachable, unexpectedly denied)",
                 )
+
+    def test_a_role_reaches_what_it_names(self):
+        """Through a group with the full inventory, no VM given: a console user the console alone, an
+        administrator what an owner with every right does."""
+        for name, expected in (("Console user", SEE_VM | CONSOLE), ("Virtual machine operator", VIEW_VM | POWER_AND_CONSOLE | MEDIA),
+                               ("Virtual machine administrator", VIEW_VM | MEDIA | POWER_AND_CONSOLE | CHANGE_VM | CONSOLE_SETTINGS
+                                | TEMPLATE_FLAG | DELETE_VM | SNAPSHOTS_BACKUP_CLONE)):
+            with self.subTest(role=name):
+                user = get_user_model().objects.create_user(f"matrix {name}")
+                group = Group.objects.create(name=f"matrix {name}")
+                GroupInventory.objects.create(group=group, everything=True)
+                group.roles.add(Role.objects.get(name=name))
+                user.groups.add(group)
+                reachable = self._reachable(user)
+                self.assertEqual((sorted(reachable - expected), sorted(expected - reachable)), ([], []))
 
     def test_role_reachability_on_a_template_vm(self):
         self.instance.is_template = True

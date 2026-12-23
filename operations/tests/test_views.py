@@ -320,7 +320,7 @@ class JobsPageTestCase(TransactionTestCase):
         Operation.objects.filter(pk=self.op.pk).update(state=Operation.FAILED, error=say("x" * 200))
         response = self.client.get(reverse("operations:jobs"))
         self.assertNotContains(response, "Copying")
-        self.assertContains(response, "x" * 79 + "\u2026")
+        self.assertContains(response, "x" * 200)
 
     def test_single_search_and_reset_for_legacy_links(self):
         self.client.force_login(self.admin)

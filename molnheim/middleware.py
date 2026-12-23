@@ -13,6 +13,7 @@ from django.shortcuts import redirect, render, resolve_url
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import gettext_lazy as _
 from django.views import csrf
+from accounts.rights import sees_all
 import libvirt
 from libvirt import libvirtError
 from logs.audit import recover_rollbacks, request_ip, write
@@ -78,7 +79,7 @@ def error_text(request, exception):
     users the public text.
     """
     user = getattr(request, "user", None)
-    if user and (user.is_superuser or user.has_perm("instances.view_instances")):
+    if user and sees_all(user):
         return words(said(exception))
     return public_error_text(exception)
 

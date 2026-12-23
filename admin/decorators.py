@@ -10,3 +10,17 @@ def superuser_only(function):
         return function(request, *args, **kwargs)
 
     return _inner
+
+
+def needs(codename):
+    """For users with the permission accounts.codename (accounts.rights.CATALOG), superusers too."""
+    def decorator(function):
+        @wraps(function)
+        def _inner(request, *args, **kwargs):
+            if not request.user.has_perm(f"accounts.{codename}"):
+                raise PermissionDenied
+            return function(request, *args, **kwargs)
+
+        return _inner
+
+    return decorator

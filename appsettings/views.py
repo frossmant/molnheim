@@ -2,7 +2,7 @@ import re
 from urllib.parse import urlsplit
 from pathlib import Path
 
-from admin.decorators import superuser_only
+from admin.decorators import needs
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.validators import URLValidator, validate_email
@@ -42,29 +42,41 @@ NUMBERS = {
 # settings whose values the audit log does not show
 SECRET_SETTINGS = {"ALERT_WEBHOOK"}
 
-# the Settings page's groups, in order; a setting in none shows under Other. The
-# titles stay English here: the page links them by slug and translates them
+# the Settings page's tabs, in order, each with its sections; a setting in none shows under Other.
+# The titles stay English here: the page links the tabs by slug and translates them
 GROUPS = [
-    (gettext_noop("New VM defaults"), ["INSTANCE_ARCH_DEFAULT_TYPE", "INSTANCE_MACHINE_DEFAULT_TYPE",
-                            "INSTANCE_FIRMWARE_DEFAULT_TYPE", "INSTANCE_CPU_DEFAULT_MODE", "INSTANCE_NIC_DEFAULT_TYPE",
-                            "INSTANCE_VIDEO_DEFAULT_TYPE", "INSTANCE_INPUT_DEFAULT_DEVICE", "INSTANCE_CDROM_ADD"]),
-    (gettext_noop("Disks"), ["INSTANCE_VOLUME_DEFAULT_BUS", "INSTANCE_VOLUME_DEFAULT_FORMAT", "INSTANCE_VOLUME_DEFAULT_CACHE",
-                  "INSTANCE_VOLUME_DEFAULT_IO", "INSTANCE_VOLUME_DEFAULT_DISCARD",
-                  "INSTANCE_VOLUME_DEFAULT_DETECT_ZEROES", "INSTANCE_VOLUME_DEFAULT_SCSI_CONTROLLER",
-                  "INSTANCE_VOLUME_DEFAULT_OWNER_UID", "INSTANCE_VOLUME_DEFAULT_OWNER_GID"]),
-    (gettext_noop("Clones"), ["CLONE_INSTANCE_AUTO_NAME", "CLONE_INSTANCE_DEFAULT_PREFIX"]),
-    (gettext_noop("Console"), ["CONSOLE_SCALE", "CONSOLE_VIEW_ONLY", "CONSOLE_RESIZE_SESSION", "CONSOLE_CLIP_VIEWPORT"]),
-    (gettext_noop("VM access and owners"), ["SHOW_ACCESS_ROOT_PASSWORD", "SHOW_ACCESS_SSH_KEYS",
-                                 "ALLOW_INSTANCE_MULTIPLE_OWNER", "QUOTA_DEBUG"]),
-    (gettext_noop("Snapshots and jobs"), ["SNAPSHOT_FREE_SPACE_PERCENT", "SNAPSHOT_FREE_SPACE_MIN_GIB",
-                               "WORKER_CONCURRENCY", "JOB_RETENTION_DAYS"]),
-    (gettext_noop("Migrations"), ["MIGRATION_BANDWIDTH"]),
-    (gettext_noop("Login"), ["LOGIN_FAILURE_LIMIT", "LOGIN_LOCKOUT_MINUTES", "LOGIN_SESSION_HOURS",
-                                  "LOGIN_NOTICE"]),
-    (gettext_noop("Alerts"), ["ALERT_EMAILS", "ALERT_WEBHOOK"]),
-    (gettext_noop("Lists and pages"), ["VIEW_INSTANCES_LIST_STYLE", "VM_DRBD_STATUS", "LOGS_PER_PAGE",
-                                         "LOG_RETENTION_DAYS"]),
+    (gettext_noop("General"), [
+        (gettext_noop("Lists and pages"), ["VIEW_INSTANCES_LIST_STYLE", "VM_DRBD_STATUS", "LOGS_PER_PAGE"]),
+    ]),
+    (gettext_noop("Virtual machines"), [
+        (gettext_noop("New VM defaults"), ["INSTANCE_ARCH_DEFAULT_TYPE", "INSTANCE_MACHINE_DEFAULT_TYPE",
+                                           "INSTANCE_FIRMWARE_DEFAULT_TYPE", "INSTANCE_CPU_DEFAULT_MODE", "INSTANCE_NIC_DEFAULT_TYPE",
+                                           "INSTANCE_VIDEO_DEFAULT_TYPE", "INSTANCE_INPUT_DEFAULT_DEVICE", "INSTANCE_CDROM_ADD"]),
+        (gettext_noop("New disk defaults"), ["INSTANCE_VOLUME_DEFAULT_BUS", "INSTANCE_VOLUME_DEFAULT_FORMAT",
+                                             "INSTANCE_VOLUME_DEFAULT_CACHE", "INSTANCE_VOLUME_DEFAULT_IO",
+                                             "INSTANCE_VOLUME_DEFAULT_DISCARD", "INSTANCE_VOLUME_DEFAULT_DETECT_ZEROES",
+                                             "INSTANCE_VOLUME_DEFAULT_SCSI_CONTROLLER", "INSTANCE_VOLUME_DEFAULT_OWNER_UID",
+                                             "INSTANCE_VOLUME_DEFAULT_OWNER_GID"]),
+        (gettext_noop("Clones"), ["CLONE_INSTANCE_AUTO_NAME", "CLONE_INSTANCE_DEFAULT_PREFIX"]),
+        (gettext_noop("What users see"), ["SHOW_ACCESS_ROOT_PASSWORD", "SHOW_ACCESS_SSH_KEYS", "QUOTA_DEBUG"]),
+    ]),
+    (gettext_noop("Console"), [
+        (None, ["CONSOLE_SCALE", "CONSOLE_VIEW_ONLY", "CONSOLE_RESIZE_SESSION", "CONSOLE_CLIP_VIEWPORT"]),
+    ]),
+    (gettext_noop("Jobs and history"), [
+        (gettext_noop("Snapshots"), ["SNAPSHOT_FREE_SPACE_PERCENT", "SNAPSHOT_FREE_SPACE_MIN_GIB"]),
+        (gettext_noop("Jobs"), ["WORKER_CONCURRENCY", "MIGRATION_BANDWIDTH"]),
+        (gettext_noop("History"), ["JOB_RETENTION_DAYS", "LOG_RETENTION_DAYS"]),
+    ]),
+    (gettext_noop("Login"), [
+        (None, ["LOGIN_FAILURE_LIMIT", "LOGIN_LOCKOUT_MINUTES", "LOGIN_SESSION_HOURS", "LOGIN_NOTICE"]),
+    ]),
+    (gettext_noop("Alerts"), [(None, ["ALERT_EMAILS", "ALERT_WEBHOOK"])]),
 ]
+# a tab's former names, in links and bookmarks
+FORMER = {"new-vm-defaults": "virtual-machines", "disks": "virtual-machines", "clones": "virtual-machines",
+          "vm-access-and-owners": "virtual-machines", "snapshots-and-jobs": "jobs-and-history",
+          "migrations": "jobs-and-history"}
 
 
 def refusal(setting, value):
@@ -105,9 +117,9 @@ def combined_refusal(values):
     return None
 
 
-@superuser_only
+@needs("manage_settings")
 def appsettings(request):
-    """The settings, in groups; a group's form saves its changed settings,
+    """The settings, in tabs; a tab's form saves its changed settings,
     or none of them when one is refused."""
     bootstrap_theme = AppSettings.objects.get(key="BOOTSTRAP_THEME")
     themes_list = sorted(p.name.removesuffix(".min.css") for p in THEMES_DIR.glob("*.min.css"))
@@ -178,21 +190,22 @@ def appsettings(request):
         return HttpResponseRedirect(request.get_full_path())
 
     settings_by_key.pop("PANEL_LANGUAGE", None)
-    groups = []
-    for title, keys in GROUPS:
-        groups.append((title, [settings_by_key.pop(key) for key in keys if key in settings_by_key]))
+    tabs = {}
+    for title, sections in GROUPS:
+        shown = [(heading, [settings_by_key.pop(key) for key in keys if key in settings_by_key]) for heading, keys in sections]
+        tabs[slugify(title)] = (title, [section for section in shown if section[1]])
     if settings_by_key:
-        groups.append((gettext_noop("Other"), sorted(settings_by_key.values(), key=lambda s: s.name)))
-    sections = {"appearance": (gettext_noop("Appearance"), [])}
-    sections.update({slugify(title): (title, items) for title, items in groups if items})
-    selected = request.GET.get("section", "appearance")
-    if selected not in sections:
-        selected = "appearance"
-    title, items = sections[selected]
-    for setting in items:
-        setting.bounds = NUMBERS.get(setting.key)
+        tabs["other"] = (gettext_noop("Other"), [(None, sorted(settings_by_key.values(), key=lambda s: s.name))])
+    selected = request.GET.get("section", "general")
+    selected = FORMER.get(selected, selected)
+    if selected not in tabs:
+        selected = "general"
+    title, sections = tabs[selected]
+    for _heading, items in sections:
+        for setting in items:
+            setting.bounds = NUMBERS.get(setting.key)
     return render(request, "appsettings.html", {
         "bootstrap_theme": bootstrap_theme, "themes_list": themes_list,
-        "tabs": [(key, group[0]) for key, group in sections.items()],
-        "selected": selected, "title": title, "settings": items,
+        "tabs": [(key, tab[0]) for key, tab in tabs.items()],
+        "selected": selected, "title": title, "sections": sections,
     })

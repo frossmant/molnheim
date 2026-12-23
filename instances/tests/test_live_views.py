@@ -4,7 +4,6 @@ import unittest
 
 from instances.templatetags.vm_states import disk_seen
 from accounts.models import UserAttributes, UserInstance, UserSSHKey
-from appsettings.models import AppSettings
 from computes.models import Compute
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Permission
@@ -610,22 +609,18 @@ class InstancesTestCase(TestCase):
         self.assertEqual(user_instance.instance_id, self.instance.id)
         self.assertEqual(user_instance.user_id, self.admin_user.id)
 
-        # test when no multiple owners allowed
-        setting = AppSettings.objects.get(key="ALLOW_INSTANCE_MULTIPLE_OWNER")
-        setting.value = "False"
-        setting.save()
-
+        # a VM always takes another owner
         response = self.client.post(
             reverse("instances:add_owner", args=[self.instance.id]),
             {"user_id": self.test_user.id},
             HTTP_REFERER=reverse("index"),
         )
         self.assertEqual(response.status_code, 302)
-        self.assertEqual(UserInstance.objects.count(), 1)
+        self.assertEqual(UserInstance.objects.count(), 2)
 
         response = self.client.post(reverse("accounts:user_instance_delete", args=[user_instance.id]))
         self.assertEqual(response.status_code, 302)
-        self.assertEqual(UserInstance.objects.count(), 0)
+        self.assertEqual(UserInstance.objects.count(), 1)
 
     def test_clone(self):
         instance_count = Instance.objects.count()

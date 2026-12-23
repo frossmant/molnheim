@@ -33,7 +33,11 @@
                     </div>
                     <div class="col-12 col-md-5 small text-body-secondary">
                         {% blocktrans count count=group.members %}{{ count }} member{% plural %}{{ count }} members{% endblocktrans %}
-                        · {% blocktrans count count=group.perms %}{{ count }} permission{% plural %}{{ count }} permissions{% endblocktrans %}
+                        {% for role in group.roles.all %}<span class="badge text-bg-light border mw-100 text-wrap text-break">{{ role.name }}</span>{% empty %}· {% trans "no roles" %}{% endfor %}
+                        <div class="mt-1">{% trans "Inventory" %}:
+                            {% if not group.inventory %}{% trans "The virtual machines given to each member" %}
+                            {% elif group.inventory.everything %}{% trans "The full inventory" %}
+                            {% else %}{{ group.inventory_names|join:", " }}{% endif %}</div>
                     </div>
                     <div class="col-12 col-md-3 text-md-end">
                         <div class="btn-group">

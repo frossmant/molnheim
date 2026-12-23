@@ -3,7 +3,8 @@ from contextlib import contextmanager
 import logging
 from datetime import timedelta
 
-from accounts.models import UserInstance
+from accounts.models import GroupInventory, UserInstance
+from accounts.rights import VM_FLAGS
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.db import connection, transaction
@@ -105,10 +106,12 @@ def move_ownership(source, target):
             ui.instance = target
             ui.save(update_fields=["instance"])
             continue
-        for flag in ("is_change", "is_delete", "is_vnc", "is_power", "is_console"):
+        for flag in VM_FLAGS:
             if getattr(ui, flag):
                 setattr(existing, flag, True)
         existing.save()
+    for inventory in source.group_inventories.all():
+        inventory.instances.add(target)
     flags = [flag for flag in ("is_template", "protected") if getattr(source, flag) and not getattr(target, flag)]
     for flag in flags:
         setattr(target, flag, True)
@@ -133,12 +136,12 @@ def forget(inst):
 
 def _bury(inst):
     owners = [
-        {"user": ui.user_id, "is_change": ui.is_change, "is_delete": ui.is_delete, "is_vnc": ui.is_vnc,
-         "is_power": ui.is_power, "is_console": ui.is_console}
+        {"user": ui.user_id} | {flag: getattr(ui, flag) for flag in VM_FLAGS}
         for ui in UserInstance.objects.filter(instance=inst)
     ]
     tombstone = InstanceTombstone(uuid=inst.uuid, name=inst.name, host=inst.compute.name, is_template=inst.is_template,
                                   protected=inst.protected, owners=owners,
+                                  groups=list(inst.group_inventories.values_list("group_id", flat=True)),
                                   tags=list(inst.tags.values_list("name", flat=True)),
                                   policies=list(inst.backup_policies.values_list("pk", flat=True)),
                                   backups=list(inst.backups.values_list("pk", flat=True)))
@@ -159,12 +162,10 @@ def _restore(inst):
             UserInstance.objects.create(
                 instance=inst,
                 user_id=owner["user"],
-                is_change=owner["is_change"],
-                is_delete=owner["is_delete"],
-                is_vnc=owner["is_vnc"],
-                is_power=owner.get("is_power", True),
-                is_console=owner.get("is_console", True),
+                # one kept before a right was its own flag: as its owner had it then
+                **{flag: owner.get(flag, flag in ("is_details", "is_power", "is_console")) for flag in VM_FLAGS},
             )
+    inst.group_inventories.set(GroupInventory.objects.filter(group__in=tombstone.groups))
     inst.tags.set(Tag.objects.filter(name__in=tombstone.tags))
     # not a schedule that chooses its VMs by compute or tag since: it chooses this one, or not, by itself
     inst.backup_policies.set(BackupPolicy.objects.filter(pk__in=tombstone.policies, compute=None, tag=None))

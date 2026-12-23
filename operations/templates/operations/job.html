@@ -33,7 +33,7 @@
     {% if job.result.removed %}<div class="card-body">
       {% for name,count in job.result.removed.items %}<div>{{ name }} · {{ count }}</div>{% endfor %}
     </div>{% endif %}
-    {% if job.phase or op.progress_total or job.cancellable or job.error or job.result.open or job.result.links or job.result.warning or job.result.left_behind or job.result.trimmed or job.resolution %}
+    {% if op.state == "failed" or job.phase or op.progress_total or job.cancellable or job.error or job.result.open or job.result.links or job.result.warning or job.result.left_behind or job.result.trimmed or job.resolution %}
         <div class="card-body pb-0">
             {% if job.phase or job.cancellable %}
                 <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
@@ -88,7 +88,14 @@
                     {% for item in job.result.left_behind %}<li class="text-break"><code>{{ item }}</code></li>{% endfor %}
                 </ul>
             {% endif %}
-            {% if job.resolution %}
+            {% if op.state == "failed" and not job.resolution %}
+                <form method="post" action="{% url 'operations:acknowledge' op.pk %}" class="d-flex flex-wrap align-items-center gap-2 mb-3">{% csrf_token %}
+                    <button class="btn btn-outline-primary">{% trans "Acknowledge" %}</button>
+                    <span class="small text-body-secondary">{% trans "The job stays failed, but is no longer counted in red, for any user." %}</span>
+                </form>
+            {% elif job.resolution == "acknowledged" %}
+                <p class="mb-3">{% blocktrans with user=op.resolved_by|default:"—" when=op.resolved_at|date:"Y-m-d H:i:s T" %}Acknowledged by {{ user }}, {{ when }}{% endblocktrans %}</p>
+            {% elif job.resolution %}
                 <h2 class="h6">{% trans "Resolution" %}</h2>
                 <p class="mb-3">{{ job.resolution|state_label }}: {{ job.resolution_note }}</p>
             {% endif %}

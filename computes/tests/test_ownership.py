@@ -166,7 +166,8 @@ class OwnershipTestCase(TestCase):
         self.assertEqual(self.ownership(host_c), (False, []))
         self.assertEqual(InstanceTombstone.objects.get().owners,
                          [{"user": self.owner.id, "is_change": True, "is_delete": False, "is_vnc": True,
-                           "is_power": True, "is_console": True}])
+                           "is_power": True, "is_console": True,
+                           "is_details": True, "is_media": False, "is_snapshot": False, "is_backup": False, "is_clone": False}])
 
     @override_settings(INSTANCE_OWNERSHIP_RETENTION_DAYS=30)
     def test_ownership_is_kept_for_a_bounded_time(self):

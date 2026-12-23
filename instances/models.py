@@ -19,7 +19,9 @@ from .states import DISK_ERRORS, REASONS
 
 def default_flavor_cluster():
     from computes.models import Cluster
-    return Cluster.default().pk
+    # the id alone: migration 0027 calls this, maybe before the table has every column of the model
+    pk = Cluster.objects.filter(is_default=True).order_by().values_list("pk", flat=True).first()
+    return Cluster.default().pk if pk is None else pk
 
 
 class Flavor(models.Model):
@@ -82,7 +84,9 @@ class Instance(models.Model):
 
     @cached_property
     def media(self) -> list[dict]:
-        return self.proxy.get_media_devices()
+        """The CD-ROM drives it has now; leaving: one the next start has no more (detach_cdrom)."""
+        kept = {cd["dev"] for cd in self.proxy.get_media_devices(config=True)} if self.status != 5 else None
+        return [{**cd, "leaving": kept is not None and cd["dev"] not in kept} for cd in self.proxy.get_media_devices()]
 
     @cached_property
     def media_iso(self) -> list[str]:
@@ -237,16 +241,6 @@ class Instance(models.Model):
         for net in networks:
             net["target"] = live_targets.get(net["mac"], "")
         return networks
-
-    @cached_property
-    def pcie_slots(self) -> tuple[int, int] | None:
-        """(PCIe slots, free ones) the VM has now; None: not a PCIe machine."""
-        return self.proxy.get_pcie_slots()
-
-    @cached_property
-    def config_pcie_slots(self) -> tuple[int, int] | None:
-        """The same at its next start, which added slots wait for while it runs."""
-        return self.proxy.get_pcie_slots(config=True)
 
     @cached_property
     def config_disks(self) -> list[dict]:
@@ -508,6 +502,7 @@ class InstanceTombstone(models.Model):
     is_template = models.BooleanField(default=False)
     protected = models.BooleanField(default=False)
     owners = models.JSONField(default=list)  # [{"user": id, "is_change": .., "is_delete": .., "is_vnc": ..}]
+    groups = models.JSONField(default=list)  # the ids of the groups it was chosen for (accounts.GroupInventory)
     tags = models.JSONField(default=list)  # the names: a tag deleted meanwhile is not given back
     policies = models.JSONField(default=list)  # the ids of the schedules that chose it: one deleted is not
     backups = models.JSONField(default=list)  # the ids of its backups: not a copy's under the same UUID
@@ -517,7 +512,7 @@ class InstanceTombstone(models.Model):
         return "%s (%s)" % (self.name, self.uuid)
 
     def keeps_anything(self):
-        return bool(self.owners or self.is_template or self.protected or self.tags or self.policies or self.backups)
+        return bool(self.owners or self.groups or self.is_template or self.protected or self.tags or self.policies or self.backups)
 
 
 class PermissionSet(models.Model):
@@ -533,6 +528,14 @@ class PermissionSet(models.Model):
             ("view_instances", "Can view instances"),
             ("snapshot_instances", "Can snapshot instances"),
             ("backup_instances", "Can back up instances"),
+            ("details_instances", "Can see instance details and statistics"),
+            ("power_instances", "Can start and stop instances"),
+            ("console_instances", "Can open instance consoles"),
+            ("media_instances", "Can mount ISO images"),
+            ("change_instances", "Can edit instance settings and resources"),
+            ("console_settings", "Can change console settings"),
+            ("delete_instances", "Can delete instances"),
+            ("edit_templates", "Can edit templates"),
         ]
 
         managed = False

@@ -122,7 +122,7 @@
     {% for vm in vms %}<a hidden data-star="{{ vm.uuid }}" class="list-group-item list-group-item-action" href="{% url 'instances:instance' vm.pk %}"><i class="bi bi-star-fill text-warning"></i> {{ vm.name }}</a>{% endfor %}
     <p id="no-stars" class="m-3 text-body-secondary">Star a VM on the <a href="{% url 'instances:index' %}">{% trans "Instances" %} page</a> to pin it here.</p>
   </div></section>
-  {% if user.is_superuser or perms.instances.clone_instances %}
+  {% if may_clone %}
   <section class="card" data-widget="Templates"><h2 class="card-header h6">{% trans "Create from a template" %}</h2><div class="list-group list-group-flush">
     {% for vm in blueprints %}<a class="list-group-item list-group-item-action" href="{% url 'instances:instance' vm.pk %}#clone">{{ vm.name }} · {% trans "Clone" %}</a>{% empty %}<p class="m-3 text-body-secondary">{% trans "Use the template switch in a powered-off VM’s settings to make it available here." %}</p>{% endfor %}
   </div></section>{% endif %}

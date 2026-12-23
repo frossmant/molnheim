@@ -74,8 +74,10 @@ def duration(start, end):
 
 @register.filter
 def wrap_at_slash(label):
-    """A "<compute>/<vm>" label that wraps after its slash only, never inside a name."""
-    return format_html_join(mark_safe("/<wbr>"), '<span class="text-nowrap">{}</span>', ((part,) for part in label.split("/")))
+    """A "<compute>/<vm>" label that wraps after its slash and at spaces, never inside a name."""
+    return format_html_join(mark_safe("/<wbr>"), "{}", (
+        (format_html_join(" ", '<span class="text-nowrap">{}</span>', ((word,) for word in part.split(" "))),)
+        for part in label.split("/")))
 
 
 @register.simple_tag

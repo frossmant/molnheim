@@ -173,7 +173,7 @@ class TemplateFlagQuotaTests(TestCase):
         Instance.objects.filter(pk=self.vm.pk).update(is_template=True)
         check, _ = self.post(self.staff, is_template=False)
         self.assertFalse(self.vm.is_template)
-        check.assert_called_once_with(self.staff, 1, 2, 2048, 10)
+        check.assert_called_once_with(self.staff, 1, 2, 2048, 10, vm=self.vm)
 
     def test_over_quota_the_template_stays_a_template(self):
         Instance.objects.filter(pk=self.vm.pk).update(is_template=True)

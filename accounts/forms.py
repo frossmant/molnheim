@@ -1,4 +1,3 @@
-from appsettings.settings import app_settings
 from django.contrib.auth import get_user_model
 from django.contrib.auth.forms import AuthenticationForm
 from django.core.validators import MaxLengthValidator
@@ -19,21 +18,14 @@ class UserInstanceForm(ModelForm):
             self.fields["user"].disabled = True
             self.fields["instance"].disabled = True
 
-    def clean_instance(self):
-        instance = self.cleaned_data["instance"]
-        # a new owner only: rights of one the VM has may still be changed after the setting is turned off
-        if app_settings.ALLOW_INSTANCE_MULTIPLE_OWNER == "False" and self.instance.pk is None:
-            if UserInstance.objects.filter(instance=instance).exists():
-                raise ValidationError(_("Instance owned by another user"))
-
-        return instance
-
     class Meta:
         model = UserInstance
         fields = "__all__"
         labels = {"user": _("User"), "instance": _("Instance"), "is_change": _("Change settings"), "is_delete": _("Delete the VM"),
-                  "is_power": _("Power controls"), "is_console": _("Open console"), "is_vnc": _("Change console settings")}
-        help_texts = {"is_vnc": _("Requires Change settings and Open console")}
+                  "is_power": _("Power controls"), "is_console": _("Open console"), "is_vnc": _("Change console settings"),
+                  "is_details": _("Details and statistics"), "is_media": _("Mount ISO images"), "is_snapshot": _("Snapshots"), "is_backup": _("Backups"), "is_clone": _("Clone")}
+        help_texts = {"is_vnc": _("Requires Change settings and Open console"),
+                      **dict.fromkeys(("is_snapshot", "is_backup", "is_clone"), _("Requires Change settings"))}
         # a list of every user and every VM
         widgets = {"user": Select(attrs={"data-searchable": ""}), "instance": Select(attrs={"data-searchable": ""})}
 

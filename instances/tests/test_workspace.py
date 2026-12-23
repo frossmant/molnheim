@@ -5,7 +5,6 @@ from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
 
-from accounts.models import VMRole
 from computes.models import Compute
 from instances.models import HostSample, Instance
 from vmbackups.models import Backup, BackupTarget
@@ -741,12 +740,6 @@ class WorkspaceTests(TestCase):
         xml.return_value = "<domain><devices/></domain>"
         self.assertFalse(any(row[0] in ("CPU", "RAM") and row[2] == "graphics"
                              for row in self.client.get(review).context["visible"]))
-
-    def test_roles(self):
-        base = VMRole.objects.create(name="base", is_power=True)
-        self.client.post(reverse("vm_roles"), {"name": "child", "parent": base.pk, "is_console": "on"})
-        flags = VMRole.objects.get(name="child").effective()
-        self.assertEqual({key for key, val in flags.items() if val}, {"is_console", "is_power"})
 
     def test_coverage_requires_an_intact_chain(self):
         target = BackupTarget.objects.create(name="test")

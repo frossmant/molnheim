@@ -1,10 +1,22 @@
 {% load i18n %}
 {% load common_tags %}
-{# the disks of the Migrate tab for the chosen destination: where each goes; data-refused keeps the form from being sent #}
+{# the Migrate tab for the chosen destination: the networks the VM needs there, and where each disk goes; data-refused keeps the form from being sent #}
+{% if network_warnings or missing_devices or devices %}
+<section class="mb-3">
+<h3 class="h6 mb-2"><i class="bi bi-diagram-2" aria-hidden="true"></i> {% trans "Network" %}</h3>
 {% for name, source, target in network_warnings %}
 <div class="alert alert-warning">{% blocktrans %}Network {{ name }} uses {{ source }} here and {{ target }} on the destination. Confirm both reach the same network.{% endblocktrans %}</div>
 {% endfor %}
-{% if devices %}<div class="alert alert-warning">{% trans "Confirm these host interfaces reach the same network on the destination." %} {{ devices|join:", " }}</div>{% endif %}
+{% for name in missing_devices %}
+<div class="alert alert-warning">{% blocktrans %}The destination has no interface {{ name }}, which the VM's network uses. Create it there first, or the migration fails.{% endblocktrans %}</div>
+{% endfor %}
+{% for name in devices %}
+<p class="small text-body-secondary mb-0">{% blocktrans %}The VM is connected to the host's {{ name }}. Check that {{ name }} on the destination reaches the same network.{% endblocktrans %}</p>
+{% endfor %}
+</section>
+{% endif %}
+<section>
+<h3 class="h6 mb-2"><i class="bi bi-device-hdd" aria-hidden="true"></i> {% trans "Storage" %}</h3>
 {% for dev, volume in missing_volumes %}
 <div class="alert alert-warning text-break" data-refused>
     <strong>{{ dev }} · {{ volume }}</strong>
@@ -66,3 +78,4 @@
     {% if shut_off %}{% trans "A shut-off VM is started paused for a copy, its CPUs never run, and is shut off on the destination." %}{% endif %}
 </p>
 {% endif %}
+</section>

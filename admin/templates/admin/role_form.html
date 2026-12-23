@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% load django_bootstrap5 %}
+{% load i18n %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block page_heading %}{{ title }}{% endblock page_heading %}
+
+{% block content %}
+<form id="create-update" method="post">
+    {% csrf_token %}
+    {% if seen %}<input type="hidden" name="seen" value="{{ seen }}">{% endif %}
+    {% bootstrap_form_errors form type="non_fields" %}
+
+    <section class="form-section">
+        <div class="row g-3">
+            <div class="col-lg-3">
+                <h2 class="h6 fw-semibold mb-1">{% trans "Role" %}</h2>
+                <p class="small text-body-secondary mb-0">{% trans "A named set of permissions. Link it to groups to give it to their members, or choose it when giving a user a VM." %}</p>
+            </div>
+            <div class="col-lg-9 form-section-fields">
+                <div class="row"><div class="col-sm-6">{% bootstrap_field form.name %}</div></div>
+                {% if role %}
+                <p class="small text-body-secondary mb-0">{% trans "Groups" %}: {% for group in role.groups.all %}<a href="{% url 'admin:group_update' group.id %}">{{ group.name }}</a>{% if not forloop.last %}, {% endif %}{% empty %}{% trans "none" %}{% endfor %}</p>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+
+    <section class="form-section">
+        <div class="row g-3">
+            <div class="col-lg-3">
+                <h2 class="h6 fw-semibold mb-1">{% trans "Permissions" %}</h2>
+                <p class="small text-body-secondary mb-0">{% trans "What the role lets its users do. Hosts, storage and networks are for superusers only." %}</p>
+            </div>
+            <div class="col-lg-9 form-section-fields">
+                {% include "admin/permission_switches.html" with field="permissions" %}
+                {% for error in form.permissions.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+            </div>
+        </div>
+    </section>
+
+    <div class="form-section d-flex justify-content-end gap-2">
+        <a class="btn btn-outline-secondary" href="{% url 'admin:role_list' %}">{% trans "Cancel" %}</a>
+        <button type="submit" class="btn btn-primary">{% if role %}{% trans "Save changes" %}{% else %}{% trans "Create role" %}{% endif %}</button>
+    </div>
+</form>
+{% endblock content %}

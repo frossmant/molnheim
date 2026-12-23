@@ -1,4 +1,5 @@
 # Modified for Molnheim.
+from accounts.rights import vm_rights
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied
 from django.http import HttpResponse
@@ -96,7 +97,7 @@ def getvvfile(request, pk):
         response.writelines(f"port={proxy.get_console_port()}\n")
         response.writelines(f"title={keyfile_value(proxy.instance.name())}\n")
         # as the console page: without the permission the viewer asks for the password
-        if request.user.has_perm("instances.passwordless_console"):
+        if "passwordless" in vm_rights(request.user, instance):
             response.writelines(f"password={keyfile_value(proxy.get_console_passwd() or '')}\n")
     response.writelines("enable-usbredir=1\n")
     response.writelines("disable-effects=all\n")

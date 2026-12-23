@@ -1,6 +1,7 @@
 # Modified for Molnheim.
+from accounts.rights import vm_rights
 from django.contrib import messages
-from django.contrib.auth.decorators import permission_required
+from django.core.exceptions import PermissionDenied
 from django.shortcuts import redirect
 from django.urls import reverse
 from django.views.decorators.http import require_POST
@@ -12,15 +13,15 @@ from . import _busy, get_instance, serialize_user_quota
 
 def _clone_source(user, pk):
     """Cloning copies the source disks, so it needs change permission on the
-    source VM. Templates are meant to be deployed from, so viewing is enough."""
+    source VM. Templates are meant to be deployed from, so viewing is enough
+    (vm_rights)."""
     instance = get_instance(user, pk)
-    if not instance.is_template:
-        instance = get_instance(user, pk, perm_type="change")
+    if "clone" not in vm_rights(user, instance) or (instance.compute.read_only and not instance.is_template):
+        raise PermissionDenied
     return instance
 
 
 @require_POST
-@permission_required("instances.clone_instances", raise_exception=True)
 @serialize_user_quota
 def clone(request, pk):
     _clone_source(request.user, pk)  # 403/404 first

@@ -26,6 +26,7 @@ class Operation(models.Model):
     ACTIVE = (QUEUED, RUNNING, CANCELLING)
     TERMINAL = (SUCCEEDED, FAILED, CANCELLED, UNCERTAIN)
     STATES = [(s, s) for s in ACTIVE + TERMINAL]
+    ACKNOWLEDGED = "acknowledged"  # the resolution of a failed job a user has seen
     REQUEST = "request"  # the worker of a job a request runs
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)

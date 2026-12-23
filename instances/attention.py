@@ -5,13 +5,12 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
 
 from admin.decorators import superuser_only
+from computes.models import Compute
 from operations.jobs import action_of
 from operations.models import Operation
 from operations.utils import shown_label
 
 from .models import HostAlarm, Instance, PowerSchedule
-
-SHOWN = 100
 
 
 def _vms(**found):
@@ -48,11 +47,23 @@ def count():
 @require_GET
 def attention(request):
     rows = found()
-    totals = {name: len(part) if isinstance(part, list) else part.count() for name, part in rows.items()}
-    rows = {name: list(part[:SHOWN]) for name, part in rows.items()}
+    rows["disks"] = rows["disks"].select_related("compute").order_by("disk_warning", "name")
+    rows["differs"] = rows["differs"].select_related("compute")
+    totals = {name: len(part) for name, part in rows.items()}
+    hosts = {host.name: host for host in Compute.objects.all()}
+    uuids = [op.resource.partition(":")[2] for op in rows["jobs"] if op.resource.startswith("instance:")]
+    owners = {vm.uuid: vm.compute for vm in Instance.objects.filter(uuid__in=uuids).select_related("compute")}
     due = dict(PowerSchedule.objects.filter(action="restart", daily=False, instance__in=rows["differs"]).values_list("instance", "due"))
     for vm in rows["differs"]:
         vm.restart_due = due.get(vm.pk)
     for op in rows["jobs"]:
+        kind, _, key = op.resource.partition(":")
+        op.host = hosts.get(op.resource_label.rpartition("/")[0] or op.resource_label)
+        if not op.host:
+            if kind == "instance":
+                op.host = owners.get(key)
+            elif kind == "compute":
+                op.host = next((h for h in hosts.values() if str(h.pk) == key), None)
+        op.critical = op.state == Operation.UNCERTAIN or op.kind == "backup.create"
         op.action, op.display = action_of(op), shown_label(op, request.user)
-    return render(request, "attention.html", {**rows, "totals": totals, "total": sum(totals.values()), "shown": SHOWN})
+    return render(request, "attention.html", {**rows, "totals": totals, "total": sum(totals.values())})

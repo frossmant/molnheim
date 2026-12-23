@@ -4,7 +4,7 @@
 <tbody>
 {% for host in hosts %}
     {% ifchanged host.placement %}<tr class="table-active"><th colspan="5"><i class="bi bi-diagram-3"></i> {{ host.placement }}</th></tr>{% endifchanged %}
-    <tr>
+    <tr {% include "health_scope.html" %}>
         <th scope="row"><a href="{% url 'overview' host.pk %}">{{ host.name }}</a></th>
         {% if host.software %}
         <td>{{ host.software.qemu }}{% if host.older %} <span class="badge text-bg-warning">{% trans "Older" %}</span>{% endif %}</td>

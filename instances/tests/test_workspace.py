@@ -842,6 +842,8 @@ class WorkspaceTests(TestCase):
         result = self.client.get(review, {"tab": "resources"})
         self.assertEqual([row[4] for row in result.context["visible"]], ["CPU", "RAM"])
         self.assertContains(result, "Short of memory")
+        self.assertContains(result, 'data-level="warning"', count=2)
+        self.assertContains(self.client.get(url), 'id="health-group"')
         # acknowledged by its signature, whatever its title says
         sign = result.context["visible"][0][-1]
         self.client.post(review + "?tab=resources", {"action": "ack", "signature": sign})

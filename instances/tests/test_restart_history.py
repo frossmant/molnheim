@@ -210,6 +210,20 @@ class AttentionTests(TestCase):
         self.assertNotContains(response, "tmpl")
         self.assertContains(self.client.get(reverse("index")), page)
 
+    def test_health_groups_disks_and_keeps_scope_beyond_first_hundred(self):
+        Instance.objects.bulk_create([
+            Instance(compute=self.host, name=f"disk-{n}", uuid=f"u{n}", disk_warning="Repeated disk issue")
+            for n in range(101)
+        ])
+        HostAlarm.objects.create(compute=self.host, condition="offline", detail="Offline", observed_at=timezone.now())
+        Operation.objects.create(kind="backup.create", username="x", submission_key="backup", state=Operation.FAILED,
+                                 resource="instance:u0", finished_at=timezone.now())
+        response = self.client.get(reverse("attention"))
+        self.assertContains(response, "Repeated disk issue", count=1)
+        self.assertContains(response, 'data-level="critical"', count=2)
+        self.assertContains(response, 'data-level="warning"', count=101)
+        self.assertContains(response, f'data-host="{self.host.name}"', count=103)
+
     def test_a_user_has_the_failed_jobs_instead(self):
         self.client.force_login(get_user_model().objects.create_user("owner"))
         self.assertEqual(self.client.get(reverse("attention")).status_code, 403)

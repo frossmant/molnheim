@@ -9,6 +9,7 @@
 {% else %}
 <p class="text-body-secondary">{% trans "Review settings for the next start. Acknowledging a finding silences it for this VM for all administrators." %}</p>
 {% endif %}
+{% include "health_filters.html" with grouping=True %}
 <label class="mb-3"><input type="checkbox" class="form-check-input" id="show-muted"> {% trans "Acknowledged" %}</label>
 <output id="scan-status" class="ms-2 small" aria-live="polite">…</output>
 <form method="post" action="{% url 'tuning_remediate' %}" id="remediate" class="card card-body py-2 mb-3 sticky-top" hidden>{% csrf_token %}{% submission_key %}
@@ -27,7 +28,7 @@
 </form>
 <div id="tuning-list" data-every="{% if remediating %}15{% else %}300{% endif %}" data-error="{% trans 'Unavailable' %}">
 {% for vm in guests %}
-<section hidden class="card mb-3">
+<section hidden {% include "health_scope.html" with host=vm.compute %} class="card mb-3">
 <h2 class="card-header h6 mb-0 d-flex flex-wrap gap-2"><a href="{% url 'instances:instance' vm.pk %}">{{ vm.name }}</a>
 <span class="text-body-secondary">{{ vm.compute.name }}</span>
 <a class="ms-auto" href="{% url 'instances:instance' vm.pk %}#graphics">{% trans "Stats" %} ↗</a></h2>
@@ -44,4 +45,4 @@
     </div></div>
 </div>
 {% endblock %}
-{% block script %}<script src="{% static 'js/tuning.js' %}"></script>{% endblock %}
+{% block script %}<script defer src="{% static 'js/tuning.js' %}"></script>{% endblock %}

@@ -1,10 +1,10 @@
 {% load i18n %}
 <div data-findings>
 {% for key, value, tab, text, kind, signature in visible %}
-<form method="post" class="finding">{% csrf_token %}
+<form method="post" class="finding" data-title="{{ key }}">{% csrf_token %}
 <input type="hidden" name="signature" value="{{ signature }}">
 {% if fixable and kind != "advisory" %}<input class="form-check-input mt-0" type="checkbox" name="finding" form="remediate" value="{{ vm.pk }}|{{ signature }}|{{ value }}" data-kind="{{ kind }}" aria-label="{% blocktrans with vm=vm.name %}Choose {{ key }} of {{ vm }}{% endblocktrans %}">{% endif %}
-<div><strong class="text-break">{{ key }}</strong><div class="small text-body-secondary">{{ text }}</div></div>
+<div>{% if kind == "volume" or kind == "media" or kind == "block" or kind == "network" or kind == "CPU" or kind == "RAM" %}{% include "health_severity.html" with level="warning" %}{% else %}{% include "health_severity.html" with level="recommendation" %}{% endif %} <strong class="text-break">{{ key }}</strong><div class="small text-body-secondary">{{ text }}</div></div>
 <div class="finding-actions">
 {% if fixable and kind != "advisory" %}<button type="button" class="btn btn-sm btn-primary" data-remediate="{% url 'instances:suggested_fixes' vm.pk %}?finding={{ signature }}" data-title="{{ vm.name }} · {{ key }}">{% trans "Remediate" %}</button>{% endif %}
 <a class="btn btn-sm btn-outline-secondary" href="{% url 'instances:instance' vm.pk %}#{{ tab }}">{% if tab == "graphics" %}{% trans "Stats" %}{% else %}{% trans "Settings" %}{% endif %}</a>
@@ -14,7 +14,7 @@
 {% if muted %}<details class="mt-2"><summary>{% trans "Acknowledged" %} · {{ muted|length }}</summary>
 {% for key, value, tab, text, kind, signature in muted %}
 <form method="post" class="mt-2">{% csrf_token %}<input type="hidden" name="signature" value="{{ signature }}">
-<strong>{{ key }}</strong> {{ text }}
+{% if kind == "volume" or kind == "media" or kind == "block" or kind == "network" or kind == "CPU" or kind == "RAM" %}{% include "health_severity.html" with level="warning" %}{% else %}{% include "health_severity.html" with level="recommendation" %}{% endif %} <strong>{{ key }}</strong> {{ text }}
 <button class="btn btn-sm btn-link" name="action" value="restore">{% trans "Restore" %}</button></form>
 {% endfor %}</details>{% endif %}
 </div>

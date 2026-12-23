@@ -1,0 +1,21 @@
+{% load i18n static %}
+<div id="health-filters" hidden class="d-flex flex-wrap align-items-end gap-2 mb-3">
+    {% if not hosts_only %}
+    <label class="small">{% trans "Severity" %}
+        <select class="form-select form-select-sm" data-filter="severity">
+            <option value="">{% trans "All severities" %}</option>
+            <option value="critical">{% trans "Critical" %}</option>
+            <option value="warning">{% trans "Warning" %}</option>
+            <option value="recommendation">{% trans "Recommendation" %}</option>
+            <option value="information">{% trans "Information" %}</option>
+        </select>
+    </label>
+    {% endif %}
+    <label class="small mw-100">{% trans "Organization" %}<select class="form-select form-select-sm" data-filter="org"><option value="">{% trans "All organizations" %}</option></select></label>
+    <label class="small mw-100">{% trans "Cluster" %}<select class="form-select form-select-sm" data-filter="cluster"><option value="">{% trans "All clusters" %}</option></select></label>
+    <label class="small mw-100">{% trans "Host" %}<select class="form-select form-select-sm" data-filter="host"><option value="">{% trans "All hosts" %}</option></select></label>
+    {% if grouping %}<label class="small">{% trans "Group by" %}<select class="form-select form-select-sm" id="health-group"><option value="vm">{% trans "Virtual machine" %}</option><option value="finding">{% trans "Finding" %}</option></select></label>{% endif %}
+    <button class="btn btn-sm btn-outline-secondary" type="button">{% trans "Clear filters" %}</button>
+    <output class="small align-self-end py-1" aria-live="polite"></output>
+</div>
+<script src="{% static 'js/health_filters.js' %}" defer></script>

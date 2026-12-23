@@ -11,7 +11,8 @@
         } catch {
             if (panel.token === token) panel.textContent = list.dataset.error;
         } finally {
-            display();
+            if (!scanning || form) display();
+            else if (!pending) pending = setTimeout(display, 200);
         }
     }
     // Remediate: the change of one finding, in a dialog
@@ -37,7 +38,7 @@
     // Remediate chosen: the findings ticked, each kind's all at once
     const batch = document.getElementById('remediate');
     const kinds = document.getElementById('remediate-kind');
-    const boxes = () => Array.from(list.querySelectorAll('[name=finding]'));
+    const boxes = () => Array.from(list.querySelectorAll('[name=finding]:enabled'));
     function count() {
         const all = boxes(), found = {};
         for (const box of all) found[box.dataset.kind] = (found[box.dataset.kind] || 0) + 1;
@@ -70,24 +71,92 @@
         const data = new FormData(event.target);
         data.set('action', event.submitter.value);
         event.submitter.disabled = true;
-        check(event.target.closest('[data-review]'), data);
+        check((event.target.origin || event.target).closest('[data-review]'), data);
     });
     const panels = Array.from(list.querySelectorAll('[data-review]'));
     const muted = document.getElementById('show-muted');
     const status = document.getElementById('scan-status');
     let scanning = false;
+    const groups = document.createElement('div');
+    list.prepend(groups);
+    const {bar, matches, accepts, report} = healthFilters;
+    bar.addEventListener('filter', display);
+
+    let pending;
     function display() {
-        for (const panel of panels) {
-            panel.parentElement.hidden = !(panel.querySelector('[value=ack]') ||
-                (muted.checked && panel.querySelector('details')) || panel.textContent === list.dataset.error);
+        clearTimeout(pending);
+        pending = null;
+        // Move the original forms so a finding can only be submitted once.
+        // A replaced review fragment takes its old forms with it.
+        for (const form of groups.querySelectorAll('.finding')) {
+            form.querySelector('[data-owner]').remove();
+            form.anchor.replaceWith(form);
         }
+        groups.replaceChildren();
+        const grouped = document.getElementById('health-group').value === 'finding';
+        const buckets = new Map();
+        let total = 0, visible = 0;
+        for (const panel of panels) {
+            const card = panel.parentElement;
+            const eligible = matches(card);
+            let show = eligible && panel.textContent === list.dataset.error;
+            const details = panel.querySelector('details');
+            let restored = 0;
+            for (const form of panel.querySelectorAll('form')) {
+                const open = form.classList.contains('finding');
+                if (!open && !muted.checked) continue;
+                total++;
+                form.hidden = !eligible || !accepts(form);
+                const box = form.querySelector('[name=finding]');
+                if (box) {
+                    box.disabled = form.hidden;
+                    if (form.hidden) box.checked = false;
+                }
+                if (form.hidden) continue;
+                visible++;
+                if (!open) restored++;
+                if (!open || !grouped) {
+                    show = true;
+                    continue;
+                }
+                const title = form.dataset.title.split(' · ')[0];
+                if (!buckets.has(title)) buckets.set(title, []);
+                buckets.get(title).push(form);
+                form.origin = form.parentElement;
+                form.anchor = document.createComment('finding');
+                form.before(form.anchor);
+                const owner = card.querySelector('h2 a').cloneNode(true);
+                owner.dataset.owner = '';
+                owner.className = 'd-block fw-semibold';
+                form.querySelector('div').prepend(owner);
+            }
+            if (details) {
+                details.hidden = !restored;
+                details.querySelector('summary').textContent = details.querySelector('summary').textContent.split(' · ')[0] + ' · ' + restored;
+            }
+            card.hidden = !show;
+        }
+        for (const [title, forms] of buckets) {
+            const section = document.createElement('section');
+            section.className = 'card mb-3';
+            const header = document.createElement('h2');
+            header.className = 'card-header h6 mb-0';
+            header.textContent = title + ' · ' + forms.length;
+            const body = document.createElement('div');
+            body.className = 'card-body';
+            body.append(...forms);
+            section.append(header, body);
+            groups.append(section);
+        }
+        report(visible, total);
         count();
-        document.getElementById('tuning-empty').hidden = scanning || panels.some(p => !p.parentElement.hidden);
+        document.getElementById('tuning-empty').hidden = scanning || visible > 0 || panels.some(p => !p.parentElement.hidden);
     }
     muted.onchange = display;
     async function refresh() {
         if (scanning || document.hidden || list.querySelector('details[open], :focus, :checked') || dialog.classList.contains('show')) return;
         scanning = true;
+
         const queue = panels.slice();
         async function scan() {
             while (queue.length) await check(queue.shift());

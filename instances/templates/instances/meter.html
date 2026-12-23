@@ -1,5 +1,13 @@
-<div class="col"><div class="card card-body h-100 p-3" data-meter="{{ metric }}">
+{% load i18n %}
+<div class="card card-body p-3 vm-meter" data-meter="{{ metric }}">
   <span class="small text-body-secondary">{{ label }}</span>
-  <strong class="my-1">—</strong>
-  <div class="progress" style="height:.35rem" aria-hidden="true"><div class="progress-bar"></div></div>
-</div></div>
+  <strong class="fs-5 my-1">—</strong>
+  <svg viewBox="0 0 240 52" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+    <path class="vm-grid-line" d="M0 2H240 M0 26H240 M0 50H240"/>
+    <path class="vm-trend" d=""/>
+  </svg>
+  <small class="mt-2 text-body-secondary">
+    {% if metric == "cpu" %}{% trans "Scale" %}{% else %}{% trans "Peak" %}{% endif %}
+    <span data-reference>—</span>
+  </small>
+</div>

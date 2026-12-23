@@ -28,3 +28,8 @@ class InstanceTabsTestCase(unittest.TestCase):
         result = subprocess.run(["node", str(BASE / "instances/tests/js/local_time.test.js"), str(BASE / "static/js/local_time.js")],
                                 capture_output=True, text=True, timeout=60)
         self.assertEqual(result.returncode, 0, result.stderr)
+
+    @unittest.skipUnless(shutil.which("node"), "node is not installed")
+    def test_vm_meters_js(self):
+        subprocess.run(["node", str(BASE / "instances/tests/js/vm_meters.test.js"), str(BASE / "static/js/vm_meters.js")],
+                       check=True, timeout=60)

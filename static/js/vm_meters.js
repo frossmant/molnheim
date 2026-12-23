@@ -1,34 +1,80 @@
+// A moving minute of actual observations. Never bridge a failed or paused poll.
 (() => {
+    const interval = 5000;
+    function totalRate(rows) {
+        const values = rows.flatMap(row => row.data);
+        return values.length && values.every(Number.isFinite) ? values.reduce((a, b) => a + b, 0) : null;
+    }
+
+    function trend(points, now, value, fixedScale) {
+        while (points.length && now - points[0].time > 60000) points.shift();
+        points.push({time: now, value});
+        const values = points.map(p => p.value).filter(Number.isFinite);
+        const peak = values.length ? Math.max(...values) : null;
+        const scale = fixedScale || peak || 1;
+        let path = '', previous = null;
+        for (const point of points) {
+            if (!Number.isFinite(point.value)) {
+                previous = null;
+                continue;
+            }
+            const x = (239 - (now - point.time) * 238 / 60000).toFixed(1);
+            const y = (50 - 48 * Math.min(1, Math.max(0, point.value / scale))).toFixed(1);
+            // A zero-length round stroke marks the first sample, even in isolation.
+            path += previous && point.time - previous.time < interval * 2 ? 'L' + x + ' ' + y : 'M' + x + ' ' + y + 'l0 0';
+            previous = point;
+        }
+        return {path, peak};
+    }
+
+    if (typeof module !== 'undefined') {
+        module.exports = {trend, totalRate};
+        return;
+    }
     const pane = document.getElementById('graphics');
     const overview = document.getElementById('overview-tab');
     const meters = document.getElementById('vm-meters');
-    if (overview && meters) {
-        let sample;
-        const peaks = {network: 0, disk: 0};
-        function show(key, value, unit, max = 100) {
+    if (!pane || !overview || !meters) return;
+    const status = meters.querySelector('[data-sample-status]');
+    const units = {cpu: '%', ram: ' MiB', network: ' Mbit/s', disk: ' MB/s'};
+    const series = {cpu: [], ram: [], network: [], disk: []};
+    let sample;
+    function draw(readings, message) {
+        const now = performance.now();
+        for (const [key, unit] of Object.entries(units)) {
             const card = meters.querySelector('[data-meter=' + key + ']');
-            card.querySelector('strong').textContent = value == null ? '—' : formatNumber(value) + unit;
-            card.querySelector('.progress-bar').style.width = (max && value != null ? Math.min(100, 100 * value / max) : 0) + '%';
+            const value = readings[key];
+            const cpu = key === 'cpu';
+            const {path, peak} = trend(series[key], now, value, cpu ? 100 : null);
+            const display = n => Number.isFinite(n) ? (n > 0 && n < 0.1 ? '<' + formatNumber(0.1) : formatNumber(n)) + unit : '—';
+            card.querySelector('strong').textContent = display(value);
+            card.querySelector('.vm-trend').setAttribute('d', path);
+            card.querySelector('[data-reference]').textContent = cpu ? '0–100%' : display(peak);
         }
-        function rate(key, rows, unit) {
-            const values = rows.flatMap(row => row.data);
-            const total = values.length && values.every(Number.isFinite) ? values.reduce((a,b) => a+b, 0) : null;
-            peaks[key] = Math.max(peaks[key], total || 0);
-            show(key, total, unit, peaks[key]);
-            meters.querySelector('[data-meter=' + key + ']').title = 'Peak · ' + formatNumber(peaks[key]) + unit;
-        }
-        const monitor = pollWhileVisible(5000, () => $.getJSON(pane.dataset.url, sample ? {sample} : {})
-            .fail(() => {
-                sample = null;
-                for (const key of ['cpu','ram','network','disk']) show(key, null, '');
-            }), data => {
-                sample = data.sample;
-                show('cpu', data.cpudata, '%');
-                show('ram', data.memdata.total ? Math.round(data.memdata.used / 1024) : null, ' MiB', data.memdata.total / 1024);
-                rate('network', data.netdata, ' Mbit/s');
-                rate('disk', data.blkdata, ' MB/s');
-            }, 0);
-        overview.addEventListener('hidden.bs.tab', monitor.stop);
-        overview.addEventListener('shown.bs.tab', () => { sample = null; monitor.start(); });
+        if (status.textContent !== message) status.textContent = message;
     }
+    const monitor = pollWhileVisible(interval, () => $.ajax({
+        url: pane.dataset.url, dataType: 'json', data: sample ? {sample} : {}, timeout: 10000
+    }).fail(() => {
+        sample = null;
+        draw({}, meters.dataset.failed);
+    }), data => {
+        sample = data.sample;
+        const readings = {
+            cpu: data.cpudata,
+            ram: data.memdata.used > 0 ? Math.round(data.memdata.used / 1024) : null,
+            network: totalRate(data.netdata),
+            disk: totalRate(data.blkdata)
+        };
+        draw(readings, Object.values(readings).some(Number.isFinite) ? '' : meters.dataset.waiting);
+    }, 0);
+    function pause() {
+        sample = null;
+        draw({}, meters.dataset.waiting);
+    }
+    overview.addEventListener('hidden.bs.tab', () => { monitor.stop(); pause(); });
+    overview.addEventListener('shown.bs.tab', () => { sample = null; monitor.start(); });
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) pause();
+    });
 })();

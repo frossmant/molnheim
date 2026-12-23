@@ -14,13 +14,24 @@
     </div>
   </div>
   {% endif %}
-  <div id="vm-meters" class="row row-cols-2 row-cols-xl-4 g-2 mb-3">
+  {% if not instance.is_template and instance.status != 5 %}
+  <section id="vm-meters" class="mb-3" aria-labelledby="resource-heading"
+           data-failed="{% trans 'Readings unavailable · Retrying…' %}" data-waiting="{% trans 'Collecting samples…' %}">
+    <div class="d-flex flex-wrap gap-2 align-items-center mb-2">
+      <h2 class="h6 mb-0" id="resource-heading">{% trans "Resources" %}</h2>
+      <span class="small text-body-secondary">{% trans "Last 60 seconds" %}</span>
+      <span class="small text-body-secondary ms-auto" data-sample-status role="status">{% trans "Collecting samples…" %}</span>
+      <a class="small" href="#graphics">{% trans "View stats" %} ↗</a>
+    </div>
+    <div class="vm-meter-grid">
     {% trans "CPU" as cpu %}{% trans "RAM (RSS)" as ram %}{% trans "Network" as network %}{% trans "Disk I/O" as disk %}
     {% include "instances/meter.html" with label=cpu metric="cpu" %}
     {% include "instances/meter.html" with label=ram metric="ram" %}
     {% include "instances/meter.html" with label=network metric="network" %}
     {% include "instances/meter.html" with label=disk metric="disk" %}
-  </div>
+    </div>
+  </section>
+  {% endif %}
   {% if notice_count %}{% include "instances/notifications.html" %}{% endif %}
   <div class="row g-3">
     <div class="col-xl-6"><section class="card card-body h-100">
@@ -30,7 +41,7 @@
         <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#fix-dialog">{% trans "Fix Settings" %}</button>
         {% endif %}{% endif %}
       </div>
-      <dl class="mb-0 text-break">
+      <dl class="mb-0 text-break vm-facts">
         <dt>UUID</dt><dd class="font-monospace small">{{ instance.uuid }}</dd>
         {% if request.user.is_superuser %}
         <dt>{% trans "Cluster" %}</dt><dd>{{ compute.cluster }}</dd>
@@ -44,7 +55,7 @@
       <h2 class="h6">{% trans "Disks" %}</h2>
       {% for disk in instance.disks %}
       <div class="py-2 {% if not forloop.first %}border-top{% endif %}">
-        <div class="d-flex justify-content-between"><strong>{{ disk.dev }}</strong>{{ disk.size|binary_size }}</div>
+        <div class="d-flex justify-content-between gap-2"><strong>{{ disk.dev }}</strong>{{ disk.size|binary_size }}</div>
         <div class="text-body-secondary">{{ disk.bus }} · {{ disk.format }}</div>
         {% if request.user.is_superuser and disk.storage %}<div class="text-break">{{ disk.storage }}</div>{% endif %}
       </div>

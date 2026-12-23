@@ -60,6 +60,12 @@ class PendingEditsTestCase(TestCase):
         self.assertEqual(response.status_code, 200)
         return html.fromstring(response.content)
 
+    def test_resource_graphs_only_on_running_overview(self):
+        doc = self.page()
+        self.assertEqual(len(doc.xpath("//*[@id='vm-meters']//*[@data-meter]")), 4)
+        self.assertFalse(doc.xpath("//*[@id='vm-meters']//*[contains(@class,'progress-bar')]"))
+        self.assertFalse(self.page(status=5).xpath("//*[@id='vm-meters']"))
+
     def test_storage_and_resource_tabs_and_processor_settings(self):
         doc = self.page()
         self.assertTrue(doc.xpath("//*[@id='resize-tab' and contains(., 'Resources')]"))

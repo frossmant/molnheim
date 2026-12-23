@@ -1004,3 +1004,23 @@ html[data-density=compact] .molnheim-nav .nav-link { padding-block:.32rem; }
     .fleet-tree.closed #inventory-toggle::after { content: attr(data-name); margin-left: .5rem; }
 }
 @media (min-width: 992px) { .fleet-results > nav.object-tabs, nav.object-tabs { flex-wrap: wrap; } }
+
+/* VM overview: size tiles against available content width, including with both sidebars open. */
+.vm-meter-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.75rem; }
+#vm-meters { container-type:inline-size; }
+@container (min-width: 46rem) {
+    .vm-meter-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
+}
+@container (max-width: 20rem) {
+    .vm-meter-grid { grid-template-columns:1fr; }
+}
+.vm-meter { font-variant-numeric:tabular-nums; min-width:0; overflow-wrap:anywhere; }
+.vm-meter svg { display:block; width:100%; height:3.25rem; margin-top:auto; fill:none; }
+.vm-meter path { vector-effect:non-scaling-stroke; }
+.vm-grid-line { stroke:var(--bs-border-color); stroke-dasharray:3 4; }
+.vm-trend { stroke:var(--bs-primary-text-emphasis); stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+.vm-meter[data-meter="ram"] .vm-trend { stroke:var(--bs-success-text-emphasis); }
+.vm-meter[data-meter="network"] .vm-trend { stroke:var(--bs-info-text-emphasis); }
+.vm-meter[data-meter="disk"] .vm-trend { stroke:var(--bs-warning-text-emphasis); }
+.vm-facts dt { font-size:.875rem; color:var(--bs-secondary-color); font-weight:500; }
+.vm-facts dd:last-child { margin-bottom:0; }

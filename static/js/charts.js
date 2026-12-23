@@ -2,7 +2,7 @@
 // last CHART_POINTS readings, a gap where a reading is missing, and the
 // colours of the selected Bootstrap theme. A reading is placed at the time
 // it came: one that took longer stands farther from the one before. Each
-// is labelled with the time the panel gave it.
+// is labelled with the reader's own time.
 var CHART_POINTS = 10;
 // the pixels a tick's label needs from the next one
 var TICK_ROOM = 60;
@@ -94,7 +94,7 @@ function lineChart(canvas, unit, labels, options) {
     });
 }
 
-// the label of the reading at x (seconds) of chart: the panel's time of it
+// the label of the reading at x (seconds) of chart: the reader's time of it
 function labelAt(chart, x) {
     return (chart.timeLabels || {})[x] || "";
 }
@@ -104,7 +104,7 @@ function labelAt(chart, x) {
 function addPoint(chart, label, values, at) {
     var x = at === undefined ? Date.now() / 1000 : at;
     chart.timeLabels = chart.timeLabels || {};  // a reading's x: its label
-    chart.timeLabels[x] = label;
+    chart.timeLabels[x] = typeof localTime === "function" ? localTime(new Date(x * 1000), "t") : label;
     chart.data.datasets.forEach(function (set, i) {
         set.data.push({x: x, y: values[i] == null ? null : values[i]});
     });

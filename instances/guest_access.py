@@ -29,7 +29,7 @@ def gstfsd_request(compute, data):
     if os.getenv("MOLNHEIM_READ_ONLY_HOSTS") and compute.read_only:
         raise util.OperationError("Read-only compute")
     if not compute.gstfsd_key:
-        raise util.OperationError(_("Set the gstfsd key of %(compute)s first (Computes, edit the host)") % {
+        raise util.OperationError(_("Set the gstfsd key of %(compute)s first (Hosts, edit the host)") % {
             "compute": compute.name})
     try:
         # the host name may resolve to IPv4 or IPv6

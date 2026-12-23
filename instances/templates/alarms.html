@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n operations %}
+{% load i18n operations common_tags %}
 {% block title %}{% trans "Alarms and notifications" %}{% endblock %}
 {% block page_heading %}{% trans "Alarms and notifications" %}{% endblock %}
 {% block page_heading_extra %}
@@ -16,8 +16,8 @@
 <tbody>{% for alarm in alarms %}<tr>
 <th><a href="{% url 'index' %}?host={{ alarm.compute_id }}">{{ alarm.compute.name }}</a></th>
 <td class="text-break"><span class="badge text-bg-{% if alarm.condition == 'offline' %}danger{% else %}warning{% endif %}">{{ alarm.category|upper }}</span> {{ alarm.detail }}</td>
-<td>{{ alarm.opened_at|date:"Y-m-d H:i T" }}</td><td>{{ alarm.observed_at|date:"Y-m-d H:i T" }}</td>
-<td>{% if alarm.acknowledged_at %}{% trans "Acknowledged" %} · {{ alarm.acknowledged_by|default:"—" }}<div class="small">{{ alarm.acknowledged_at|date:"Y-m-d H:i T" }}</div>{% endif %}
+<td>{{ alarm.opened_at|when }}</td><td>{{ alarm.observed_at|when }}</td>
+<td>{% if alarm.acknowledged_at %}{% trans "Acknowledged" %} · {{ alarm.acknowledged_by|default:"—" }}<div class="small">{{ alarm.acknowledged_at|when }}</div>{% endif %}
 <form method="post" class="d-flex flex-wrap gap-1">{% csrf_token %}<input type="hidden" name="id" value="{{ alarm.pk }}">
 {% if not alarm.acknowledged_at %}<button class="btn btn-sm btn-outline-primary" name="action" value="ack">{% trans "Acknowledge" %}</button>{% endif %}
 <button class="btn btn-sm btn-outline-secondary" name="action" value="resolve" data-confirm="{% trans 'Close this alarm by hand, for example after replacing a disk or turning off its monitoring? If the condition is still there, the next reading opens a new alarm.' %}">{% trans "Resolve" %}</button></form></td>
@@ -25,7 +25,7 @@
 <div class="card-footer small">{% trans "Thresholds" %} · CPU {{ limits.cpu }}% · RAM {{ limits.memory }}% · {% trans "Storage" %} {{ limits.storage }}%</div>
 </section>
 <details class="card mb-3"><summary class="card-header">{% trans "Recent recoveries" %} · {{ recovered|length }}</summary>
-{% for alarm in recovered %}<div class="px-3 py-2 border-top">{{ alarm.resolved_at|date:"Y-m-d H:i T" }} · <strong>{{ alarm.compute.name }}</strong> · {{ alarm.detail }} · {{ alarm.opened_at|timesince:alarm.resolved_at }}</div>{% endfor %}</details>
+{% for alarm in recovered %}<div class="px-3 py-2 border-top">{{ alarm.resolved_at|when }} · <strong>{{ alarm.compute.name }}</strong> · {{ alarm.detail }} · {{ alarm.opened_at|timesince:alarm.resolved_at }}</div>{% endfor %}</details>
 <section class="card">
 <div class="card-header d-flex flex-wrap gap-2 align-items-center">
 <h2 class="h6 mb-0 me-auto">{% trans "Notifications" %}</h2>
@@ -36,10 +36,10 @@
 <div class="p-3 small">{% trans "Enabled channels" %} · {% if mail_enabled %}{% trans "Email" %} {% endif %}{% if webhook_enabled %}{% trans "Webhook" %}{% elif not mail_enabled %}{% trans "None. New alarms are recorded locally." %}{% endif %}</div>
 <div class="table-responsive"><table class="table align-middle mb-0">
 <thead><tr><th>{% trans "Created" %}</th><th>{% trans "Message" %}</th><th>{% trans "Delivered to" %}</th><th>{% trans "Status" %}</th></tr></thead>
-<tbody>{% for notice in notices %}<tr><td>{{ notice.created_at|date:"Y-m-d H:i T" }}</td>
+<tbody>{% for notice in notices %}<tr><td>{{ notice.created_at|when }}</td>
 <td class="text-break"><details><summary>{{ notice.subject|words }}</summary>{{ notice.text|words }}</details></td>
 <td>{% if notice.mailed %}{% trans "Email" %} {% endif %}{% if notice.posted %}{% trans "Webhook" %}{% elif not notice.mailed %}—{% endif %}</td>
-<td>{% if notice.sent_at %}<span class="text-success">{% trans "Sent" %}</span> · {{ notice.sent_at|date:"H:i T" }}
+<td>{% if notice.sent_at %}<span class="text-success">{% trans "Sent" %}</span> · {{ notice.sent_at|when }}
 {% elif notice.tries >= tries %}<form method="post">{% csrf_token %}<input type="hidden" name="id" value="{{ notice.pk }}"><span class="text-danger">{% trans "Failed" %}</span>
 <button class="btn btn-sm btn-outline-primary" name="action" value="retry">{% trans "Retry" %}</button></form>
 {% else %}{% trans "Pending" %} · {{ notice.tries }}/{{ tries }}{% endif %}

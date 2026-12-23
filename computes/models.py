@@ -9,7 +9,7 @@ from ipaddress import ip_address
 from django.core.exceptions import ValidationError
 from django.core.validators import MaxLengthValidator, RegexValidator
 from django.db import IntegrityError, transaction
-from django.db.models import BooleanField, CharField, CheckConstraint, DateTimeField, IntegerField, JSONField, ManyToManyField, Model, Q, UniqueConstraint
+from django.db.models import CASCADE, BooleanField, CharField, CheckConstraint, DateTimeField, IntegerField, JSONField, ManyToManyField, Model, OneToOneField, Q, UniqueConstraint
 from django.db.models.deletion import ProtectedError
 from django.db.models.signals import pre_delete
 from django.dispatch import receiver
@@ -109,6 +109,14 @@ class Cluster(Model):
 
     def __str__(self):
         return " / ".join((self.customer or "Default", self.datacenter, self.name))
+
+
+class MaintenanceRound(Model):
+    """The hosts of a cluster in maintenance one after another (computes.rounds): those done so far."""
+
+    cluster = OneToOneField(Cluster, on_delete=CASCADE, related_name="maintenance_round")
+    started_at = DateTimeField(auto_now_add=True)
+    done = JSONField(default=list, editable=False)
 
 
 @receiver(pre_delete, sender=Cluster)

@@ -30,9 +30,8 @@ function drawHostCharts(temperatureOnly = false) {
                 backgroundColor:color, borderWidth:2, pointRadius:data.length > 30 ? 0 : 2};
         });
         const format = new Intl.DateTimeFormat(document.documentElement.lang || undefined,
-            duration > 86400000 ? {day:'numeric', month:'short'} : {timeStyle:'short'});
-        const stamp = new Intl.DateTimeFormat(document.documentElement.lang || undefined,
-            {dateStyle:'medium', timeStyle:duration <= 3600000 ? 'medium' : 'short'});
+            duration > 86400000 ? {day:'numeric', month:'short'} : {hour:'2-digit', minute:'2-digit', hourCycle:'h23'});
+        const stamp = {format:time => localTime(new Date(time), duration <= 3600000 ? 's' : 'm')};
         const number = new Intl.NumberFormat(undefined, {maximumFractionDigits:1});
         function range(row, series) {
             const values = series.map(point => point.y).filter(Number.isFinite);

@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load i18n common_tags bootstrap_icons static %}
-{% block title %}{% trans "New instance" %}{% endblock %}
-{% block page_heading %}{% trans "New instance" %}{% endblock %}
+{% block title %}{% trans "New virtual machine" %}{% endblock %}
+{% block page_heading %}{% trans "New virtual machine" %}{% endblock %}
 {% block content %}
 {% if not request.GET.group %}<nav class="d-flex flex-wrap gap-2 mb-3">
 {% for c in clusters %}<a class="btn btn-sm {% if c == cluster %}btn-primary{% else %}btn-outline-secondary{% endif %}" href="?new=1&amp;site={{ c.datacenter|urlencode }}&amp;customer={{ c.customer|urlencode }}&amp;cluster={{ c.name|urlencode }}">{{ c }}</a>{% endfor %}
@@ -50,9 +50,9 @@
                     {% empty %}
                     {% url 'computes' as computes_url %}
                     {% if computes %}
-                    <p>{% blocktrans %}No compute is reachable: see the <a href="{{ computes_url }}">Computes</a> page.{% endblocktrans %}</p>
+                    <p>{% blocktrans %}No host can be reached: see the <a href="{{ computes_url }}">Hosts</a> page.{% endblocktrans %}</p>
                     {% else %}
-                    <p>{% blocktrans %}There is no compute yet: add the first host on the <a href="{{ computes_url }}">Computes</a> page.{% endblocktrans %}</p>
+                    <p>{% blocktrans %}There is no host yet: add the first one on the <a href="{{ computes_url }}">Hosts</a> page.{% endblocktrans %}</p>
                     {% endif %}
                     {% endfor %}
 </div>

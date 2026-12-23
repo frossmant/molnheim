@@ -7,7 +7,7 @@ from lxml import etree
 
 from vrtManager import util
 from . import PERSISTENT_XML
-from .keep import keep
+from .keep import keep, restorable
 
 # what Windows takes from every KVM host, and virt-install gives it
 HYPERV = ("<hyperv mode='custom'><relaxed state='on'/><vapic state='on'/>"
@@ -75,6 +75,19 @@ class FixesMixin:
         xml, left = keep(self._XMLDesc(VIR_DOMAIN_XML_SECURE), saved, keys)
         if left:
             raise util.OperationError(gettext_noop("These running settings cannot be saved: %(names)s"),
+                                      names=", ".join(key.rstrip(":").replace(":", " ") for key in left))
+        self._defineXML(xml)
+
+    def restore_settings(self, keys, older, seen):
+        """Saves the settings of the keys as an older definition of the VM has them over those of the one seen, all or none."""
+        saved = self._XMLDesc(PERSISTENT_XML)
+        if saved != seen:
+            raise util.OperationError(gettext_noop("The VM's settings changed meanwhile; review them again"))
+        if any(key.startswith("disk:") for key in keys) and not restorable(older, saved):
+            raise util.OperationError(gettext_noop("The VM's disks have changed since: they are not rolled back"))
+        xml, left = keep(older, saved, keys, exact=True)
+        if left:
+            raise util.OperationError(gettext_noop("These settings cannot be rolled back: %(names)s"),
                                       names=", ".join(key.rstrip(":").replace(":", " ") for key in left))
         self._defineXML(xml)
 

@@ -1,10 +1,10 @@
-{% load i18n %}
+{% load i18n common_tags %}
 <section class="card" data-widget="{{ title }}">
   <h2 class="card-header h6">{% if title == "Needs attention" %}{% trans "Needs attention" %}{% else %}{% trans "Recent operations" %}{% endif %}</h2>
   <div class="list-group list-group-flush">
     {% for op in jobs %}
     <a class="list-group-item list-group-item-action" href="{% url 'operations:job' op.pk %}">
-      <div class="d-flex justify-content-between gap-2"><strong class="text-break">{{ op.action }}</strong><small class="text-body-secondary">{{ op.created_at|date:"M j H:i" }}</small></div>
+      <div class="d-flex justify-content-between gap-2"><strong class="text-break">{{ op.action }}</strong><small class="text-body-secondary">{{ op.created_at|when }}</small></div>
       <span class="text-break">{{ op.display }}</span> · <span class="{% if op.state == 'failed' or op.state == 'uncertain' %}text-danger-emphasis{% else %}text-body-secondary{% endif %}">{{ op.state }}</span>
     </a>
     {% empty %}<p class="m-3 text-body-secondary">{% if title == "Needs attention" %}{% trans "No failed or uncertain jobs." %}{% else %}{% trans "No recent jobs." %}{% endif %}</p>{% endfor %}

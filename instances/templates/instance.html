@@ -6,7 +6,7 @@
 {% load operations %}
 {% load bootstrap_icons %}
 
-{% block title %}{% trans "Instance" %} - {{ instance.name }}{% endblock %}
+{% block title %}{% trans "Virtual machine" %} - {{ instance.name }}{% endblock %}
 
 {% block style %}
 {% if request.user.is_superuser %}<link href="{% static 'css/tom-select.bootstrap5.min.css' %}" rel="stylesheet">{% endif %}
@@ -45,11 +45,10 @@
                     </div>
                     {% if instance.title %}<p class="text-body-secondary mb-1">{{ instance.title }}</p>{% endif %}
                     {% include 'instances/host_link.html' %}
-                    {% if request.user.is_superuser %}<a class="d-inline-block mt-1" href="{% url 'instances:manage' instance.pk %}"><i class="bi bi-sliders"></i> {% trans "Manage" %}</a>{% endif %}
                 </div>
-                <div class="d-flex flex-column align-items-end gap-1">
+                {# one row where it fits: power, then the VM's own pages, then the refresh #}
+                <div class="vm-actions d-flex flex-wrap gap-2 justify-content-sm-end">
                     {% if not instance.is_template %}{% include 'instances/power_tab.html' %}{% endif %}
-                    <div class="d-flex flex-wrap gap-2 justify-content-end">
                     {% if request.user.is_superuser and not instance.is_template and instance.status == 5 %}
                     <a class="btn btn-sm btn-outline-secondary" id="template-link" href="#options">{% trans "Use as a template" %}</a>
                     {% endif %}
@@ -59,8 +58,8 @@
                     {% if can_see_details and instance.guest_agent_ready %}
                     <button type="button" class="btn btn-sm btn-outline-secondary" id="os-details-button">{% bs_icon 'info-circle' %} {% trans "OS details" %}</button>
                     {% endif %}
-                    <a class="btn btn-sm btn-outline-secondary" href="{% url 'instances:instance' instance.id %}">{% bs_icon 'arrow-clockwise' %} {% trans "Refresh" %}</a>
-                    </div>
+                    {% if request.user.is_superuser %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'instances:manage' instance.pk %}"><i class="bi bi-sliders" aria-hidden="true"></i> {% trans "Manage" %}</a>{% endif %}
+                    <a class="btn btn-sm btn-outline-secondary" href="{% url 'instances:instance' instance.id %}" title="{% trans "Refresh" %}" aria-label="{% trans "Refresh" %}">{% bs_icon 'arrow-clockwise' %}</a>
                 </div>
             </div>
             {# shown by instance_status.js while the VM's state cannot be read #}
@@ -80,7 +79,7 @@
         </div>
         <div class="card-footer p-1">
             {# p-1 inside the scroller keeps the focus ring from being clipped #}
-            <ul class="nav object-tabs flex-nowrap overflow-x-auto gap-1 p-1 small" id="navbtn" role="tablist" aria-label="{% trans "Instance actions" %}">
+            <ul class="nav object-tabs flex-nowrap overflow-x-auto gap-1 p-1 small" id="navbtn" role="tablist" aria-label="{% trans "VM actions" %}">
                 {# a template is cloned, not run: no power, access, snapshots or stats #}
                 {# and each user has the tabs of what they may do here #}
                 {% if not instance.is_template %}

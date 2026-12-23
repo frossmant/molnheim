@@ -14,7 +14,8 @@
                     {{ state }} <span class="badge text-bg-light ms-1" data-count-state="{{ state }}"></span>
                 </button>
                 {% endfor %}
-                <button hidden type="button" class="btn btn-sm btn-outline-secondary rounded-pill ms-auto" id="favorites" aria-pressed="false" data-user="{{ request.user.pk }}"><i class="bi bi-star-fill"></i> {% trans "Favorites" %}</button>
+                <button hidden type="button" class="btn btn-sm btn-outline-secondary rounded-pill ms-auto" id="noticed" aria-pressed="false"><i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i> {% trans "Needs attention" %} <span class="badge text-bg-light"></span></button>
+                <button hidden type="button" class="btn btn-sm btn-outline-secondary rounded-pill" id="favorites" aria-pressed="false" data-user="{{ request.user.pk }}"><i class="bi bi-star-fill"></i> {% trans "Favorites" %}</button>
             </div>
         </nav>
         {% include 'common/tag_filter.html' %}

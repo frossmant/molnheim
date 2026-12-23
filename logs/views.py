@@ -24,7 +24,7 @@ def vm_logs(request, pk):
             "instance": log.instance,
             "message": log.message,
             "result": results[log.success],
-            # as the Logs page shows it: in the panel's time zone, which the tab's heading names
+            "at": log.date.isoformat(),
             "date": timezone.localtime(log.date).strftime("%Y-%m-%d %H:%M:%S"),
         })
     return JsonResponse(logs, safe=False)

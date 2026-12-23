@@ -38,9 +38,12 @@ def _topology(tree):
         or node.get(key, "1") != "1")
 
 
-def _cpu(running, saved):
+def _cpu(running, saved, exact):
     """The CPU models, or None for both where the running one is only the host's written out."""
     now, later = running.find("cpu"), saved.find("cpu")
+    if exact:  # two saved definitions
+        return tuple(None if node is None or not (node.findtext("model") or node.get("mode"))
+                     else node.findtext("model") or node.get("mode") for node in (now, later))
     if now is None or later is None or later.get("mode") in CPU_FROM_HOST and now.get("mode") != "host-passthrough":
         return None, None
 
@@ -93,7 +96,8 @@ def _attributes(node, path, keys):
     return {key: found.get(key) for key in keys if found.get(key)} if found is not None else {}
 
 
-def _source(node):
+def source_of(node):
+    """The file, volume or device a disk is on."""
     source = node.find("source")
     if source is None:
         return None
@@ -105,7 +109,7 @@ def _source(node):
 def _disk(node):
     driver = _attributes(node, "driver", DISK_DRIVER)
     target = node.find("target")
-    words = [_source(node) or "", target.get("bus") or "", *(f"{key}={driver[key]}" for key in DISK_DRIVER if key in driver)]
+    words = [source_of(node) or "", target.get("bus") or "", *(f"{key}={driver[key]}" for key in DISK_DRIVER if key in driver)]
     if node.get("device") == "cdrom" and not words[0]:
         words = ["", target.get("bus") or ""]  # an empty drive keeps the driver of the media it had, or not
     if node.find("readonly") is not None and node.get("device") not in ("cdrom", "floppy"):
@@ -230,10 +234,10 @@ def _devices(running, saved):
         yield "device", name, *(None if not n else "+" if max(counts) == 1 else str(n) for n in counts)
 
 
-def _settings(running, saved):
+def _settings(running, saved, exact):
     yield "memory", "", _mib(running), _mib(saved)
     yield "vcpus", "", _vcpus(running), _vcpus(saved)
-    yield "cpu", "", *_cpu(running, saved)
+    yield "cpu", "", *_cpu(running, saved, exact)
     yield "topology", "", _topology(running), _topology(saved)
     yield "machine", "", *(tree.xpath("string(os/type/@machine)") for tree in (running, saved))
     yield "firmware", "", *_firmwares(running, saved)
@@ -251,10 +255,10 @@ def is_running(xml):
     return etree.fromstring(xml).get("id") is not None
 
 
-def drift(running, saved):
+def drift(running, saved, exact=False):
     """[(kind, name, what the running VM has, what its next start gives it)], from the VM's two XMLs. None or ""
-    is nothing, and "+" is there."""
+    is nothing, and "+" is there. exact: both are saved definitions, an older one and this one."""
     if running == saved:
         return []
     running, saved = etree.fromstring(running), etree.fromstring(saved)
-    return [row for row in _settings(running, saved) if (row[2] or None) != (row[3] or None)]
+    return [row for row in _settings(running, saved, exact) if (row[2] or None) != (row[3] or None)]

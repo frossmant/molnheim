@@ -232,7 +232,7 @@ class DeleteVolumeTestCase(unittest.TestCase):
         asked = []
         conn.check_unused_elsewhere("disk.qcow2", lambda paths: asked.append(paths) or set())
         self.assertEqual(asked, [["/pool/disk.qcow2"]])
-        with self.assertRaisesRegex(util.InUse, "disk.qcow2 is in use on another compute"):
+        with self.assertRaisesRegex(util.InUse, "disk.qcow2 is in use on another host"):
             conn.check_unused_elsewhere("disk.qcow2", set)
 
 

@@ -26,13 +26,19 @@
     {% if autostart %}
     <div class="mt-2">{% blocktrans with vms=autostart|join:", " %}These VMs start by themselves when the host boots: {{ vms }}. Turn their autostart off before restarting the host.{% endblocktrans %}</div>
     {% endif %}
+    {% if not bulk_running %}
+    <div class="d-flex flex-wrap gap-2 mt-2">
+        {% if away %}<form method="post" action="{% url 'bring_back' compute.id %}">{% csrf_token %}{% submission_key %}<button type="submit" class="btn btn-sm btn-warning"{% if not connected %} disabled{% endif %}>{% blocktrans count counter=away %}End maintenance and bring {{ counter }} VM back{% plural %}End maintenance and bring {{ counter }} VMs back{% endblocktrans %}</button></form>{% endif %}
+        <a class="btn btn-sm btn-outline-secondary" href="{{ round_url }}">{% trans "Rolling maintenance" %}</a>
+    </div>
+    {% endif %}
     {% if bulk and not given or bulk and given.active %}
     <div class="mt-2 small">
         {% url 'operations:job' bulk.pk as job_url %}
         {% if bulk_running %}
         {% blocktrans %}Its VMs are being migrated: <a href="{{ job_url }}">see the job</a>.{% endblocktrans %}
         {% else %}
-        {% blocktrans with state=bulk.state|state_label when=bulk.created_at|date:"SHORT_DATETIME_FORMAT" %}Its last bulk migration, of {{ when }}: {{ state }}. <a href="{{ job_url }}">See the job</a>.{% endblocktrans %}
+        {% blocktrans with state=bulk.state|state_label when=bulk.created_at|when %}Its last bulk migration, of {{ when }}: {{ state }}. <a href="{{ job_url }}">See the job</a>.{% endblocktrans %}
         {% endif %}
     </div>
     {% endif %}
@@ -61,7 +67,7 @@
             <div class="small text-body-secondary">
                 {% blocktrans with running=given.vms.running shutoff=given.vms.shutoff %}{{ running }} running, {{ shutoff }} shut off{% endblocktrans %}{% if given.vms.paused %}, {% blocktrans with paused=given.vms.paused %}{{ paused }} paused{% endblocktrans %}{% endif %}{% if given.vms.other %}, {% blocktrans with other=given.vms.other %}{{ other }} other{% endblocktrans %}{% endif %}
             </div>
-            <a class="small" href="{% url 'instances' compute.id %}">{% trans "Instances" %} &rarr;</a>
+            <a class="small" href="{% url 'instances' compute.id %}">{% trans "Virtual machines" %} &rarr;</a>
             </div>
         </div>
     </div>

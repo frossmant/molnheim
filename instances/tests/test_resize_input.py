@@ -88,10 +88,10 @@ class ResizeInputTests(TestCase):
         proxy.resize_disk.assert_not_called()
         self.assertEqual(messages, ["Enter disk sizes as whole GiB"])
 
-    def test_vcpus_change_only_on_a_shut_off_vm(self):
+    def test_a_running_vm_gets_the_vcpus_at_its_next_start(self):
         messages, proxy = self.post("instances:resizevm_cpu", {"vcpu": "4", "cur_vcpu": "4"}, status=VIR_DOMAIN_RUNNING)
-        proxy.resize_cpu.assert_not_called()
-        self.assertEqual(messages, ["Shut off the VM to change its vCPUs"])
+        proxy.resize_cpu.assert_called_once_with("4", "4")
+        self.assertEqual(messages, ["vCPUs set to 4 (maximum 4). The VM uses it after it is shut down and started again."])
 
     def test_current_vcpus_above_the_maximum_are_refused(self):
         messages, proxy = self.post("instances:resizevm_cpu", {"vcpu": "2", "cur_vcpu": "4"})
@@ -103,12 +103,12 @@ class ResizeInputTests(TestCase):
         proxy.resize_mem.assert_not_called()
         self.assertEqual(messages, ["The current memory cannot be more than the maximum"])
 
-    def test_a_running_vm_offers_no_maximum_memory(self):
+    def test_a_running_vm_offers_its_maximum_memory(self):
         with patch("instances.models.wvmInstance"):
             self.vm.__dict__["status"] = VIR_DOMAIN_RUNNING
             from django.template.loader import render_to_string
             html = render_to_string("instances/resize_tab.html", {"instance": self.vm, "can_change": True})
-        self.assertRegex(html, r'<input [^>]*name="memory"[^>]*disabled>')
+        self.assertNotRegex(html, r'<input [^>]*name="memory"[^>]*disabled>')
 
 
 class VcpuRangeTests(SimpleTestCase):

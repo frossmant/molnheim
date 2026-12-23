@@ -17,6 +17,7 @@ from computes import cluster
 from storages.views import storage_pools
 from console.views import console
 from instances import remediation, tuning, workspace
+from instances.attention import attention
 from instances.dashboard import alarms, dashboard, diagnostics
 from operations import views as operations_views
 
@@ -36,6 +37,7 @@ urlpatterns = [
     path("tuning/host-qemu/", tuning.host_qemu, name="tuning_host_qemu"),
     path("tuning/remediate/", remediation.remediate, name="tuning_remediate"),
     path("tuning/<int:pk>/", tuning.review, name="tuning_review"),
+    path("attention/", attention, name="attention"),
     path("activity/", workspace.activity, name="activity"),
     path("inventory/cluster/<int:pk>/", cluster.storage, name="cluster_storage"),
     path("inventory/vm/<int:pk>/group/", workspace.vm_group, name="vm_group"),

@@ -18,6 +18,7 @@ function advance(ms) {
 }
 const realNow = Date.now;
 Date.now = () => 1700000000000 + now;
+global.localTime = (date) => date.toISOString();
 global.document = { documentElement: { lang: "en" }, hidden: false, addEventListener() {}, activeElement: null, querySelector: () => null };
 global.window = { backgroundJobRunning: false,
                   location: { reload() { window.reloaded = true; }, assign(url) { window.opened = url; } } };

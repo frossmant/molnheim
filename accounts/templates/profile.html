@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n common_tags %}
 {% load django_bootstrap5 %}
 {% load bootstrap_icons %}
 
@@ -22,7 +22,7 @@
                 </div>
                 {% if user.get_full_name %}<div class="text-body-secondary text-break">{{ user.username }}</div>{% endif %}
                 {% if user.email %}<div class="small text-break mt-2">{{ user.email }}</div>{% endif %}
-                <div class="small text-body-secondary mt-2">{% trans "Last login" %} {{ user.last_login|date:"Y-m-d H:i"|default:_("never") }}</div>
+                <div class="small text-body-secondary mt-2">{% trans "Last login" %} {{ user.last_login|when|default:_("never") }}</div>
             </div>
             <form method="post" class="card-body" aria-label="{% trans 'Edit user info form' %}">
                 {% csrf_token %}

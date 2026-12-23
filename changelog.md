@@ -27,6 +27,13 @@
 - Compare the hosts' QEMU versions and machine types under Optimization, Host Resources.
 - Users with the new permission create virtual machines on the hosts and in the VM groups of their group's inventory. Another new permission lets them add and remove disks and network cards.
 - Show a running VM whose settings differ from its saved ones in amber in the inventory, and list the differences on its page, where the running values can be saved in place of the saved ones.
+- Restart a VM to use its saved settings, now or later: its guest is asked to shut down and it starts again. Nothing is forced.
+- Change the vCPUs and maximum memory of a running VM: it gets them after it is shut down and started.
+- Settings history: the last 50 saved configurations of a VM, what changed in each, and rolling chosen settings back. Disks that changed since are left alone.
+- Needs attention: one page for VMs that run with other settings than saved, disks to fix, VMs without a backup, failed jobs and host alarms.
+- Rolling maintenance of a cluster: move the VMs off a host, patch it, bring its VMs back, then the next host.
+- Times are in the reader's time zone and 24 hours, with UTC on hover. "Virtual machines" and "Hosts" are the names everywhere.
+- The VM list starts higher, marks VMs with notifications and filters them. Empty inventory branches can be hidden. On a phone the inventory starts closed and tables are not cut off.
 - The warnings of a VM are in a Notifications section under the meters of its overview. A badge by its name counts them and leads there.
 - Quotas for groups, beside those of users.
 - Roles can require two-factor sign-in. Users set it up themselves, on their profile or when a role asks for it.

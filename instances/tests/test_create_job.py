@@ -213,14 +213,14 @@ class CreateJobTestCase(TransactionTestCase):
         url = f"/api/v1/computes/{self.compute.pk}/instances/create/x86_64/q35/"
         self.conn.get_storage.return_value.listVolumes.return_value = ["api-vm.qcow2"]
         response = self.client.post(url, BODY, content_type="application/json")
-        self.assertContains(response, "Image has already exist", status_code=400)
+        self.assertContains(response, "A disk image of that name already exists", status_code=400)
         self.assertFalse(Operation.objects.exists())
         self.conn.get_storage.assert_called_with("default")
         # one made after the job was queued
         self.conn.get_storage.return_value.listVolumes.return_value = []
         self.client.post(url, BODY, content_type="application/json")
         self.conn.get_storage.return_value.listVolumes.return_value = ["api-vm.img"]
-        with self.assertRaisesMessage(libvirt.libvirtError, "Image has already exist"):
+        with self.assertRaisesMessage(libvirt.libvirtError, "A disk image of that name already exists"):
             CreateInstance().precheck(Operation.objects.get(), None)
 
     def test_the_worker_checks_the_user_and_the_name_again(self):

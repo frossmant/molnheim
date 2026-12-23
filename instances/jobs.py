@@ -73,7 +73,7 @@ def _vm_plan(params):
     )
 
 
-MOVED = _("The VM moved to another compute after the job was queued")
+MOVED = _("The VM moved to another host after the job was queued")
 
 
 def unprotected(instance):
@@ -217,15 +217,15 @@ def clone_data(user, instance, fields):
         raise util.OperationError(_("%(quota)s: cannot create '%(clone_name)s'."),
                                   quota=utils.quota_message(quota_msg), clone_name=data["name"])
     if check_instance:
-        raise util.OperationError(_("Instance '%(clone_name)s' already exists!"), clone_name=data["name"])
+        raise util.OperationError(_("A VM named '%(clone_name)s' already exists"), clone_name=data["name"])
     if len(data["name"]) > 64:  # as a new VM's: the panel's records hold 255
-        raise util.OperationError(_("Instance name '%(clone_name)s' is longer than 64 characters"),
+        raise util.OperationError(_("The VM name '%(clone_name)s' is longer than 64 characters"),
                                   clone_name=data["name"])
     if not re.match(r"^[a-zA-Z0-9-]+$", data["name"]):
-        raise util.OperationError(_("Instance name '%(clone_name)s' contains invalid characters!"),
+        raise util.OperationError(_("The VM name '%(clone_name)s' contains invalid characters"),
                                   clone_name=data["name"])
     if invalid_macs:
-        raise util.OperationError(_("Instance MAC '%(clone_mac)s' invalid format!"), clone_mac=", ".join(invalid_macs))
+        raise util.OperationError(_("The MAC address '%(clone_mac)s' is not valid"), clone_mac=", ".join(invalid_macs))
     # two NICs of one address on a network take each other's traffic
     taken = {net["mac"].lower() for net in instance.config_networks}
     for key, value in data.items():
@@ -409,7 +409,7 @@ class DeleteExternalSnapshot(Kind):
             raise  # unreachable: recovery waits and retries
         except libvirtError as err:  # OperationError is a libvirtError too
             if err.get_error_code() == VIR_ERR_NO_DOMAIN:
-                return Outcome(Operation.UNCERTAIN, error=say(_("The VM is no longer on its compute")))
+                return Outcome(Operation.UNCERTAIN, error=say(_("The VM is no longer on its host")))
             raise
         if jobs:
             return Outcome(Operation.RUNNING, phase=gettext_noop("libvirt is still merging the snapshot"),
@@ -427,7 +427,7 @@ class DeleteExternalSnapshot(Kind):
         return _log(op, state, f"delete external snapshot {op.params['name']}")
 
 
-GONE = _("The VM is no longer on the compute the job ran on")
+GONE = _("The VM is no longer on the host the job ran on")
 
 
 @register
@@ -669,7 +669,7 @@ class CloneInstance(Kind):
         instance.compute.refuse_new_vms()
         # a VM found on a host since the job was queued may have taken the name
         if Instance.objects.filter(name=op.intent["name"]).exists():
-            raise util.OperationError(_("Instance '%(clone_name)s' already exists!"), clone_name=op.intent["name"])
+            raise util.OperationError(_("A VM named '%(clone_name)s' already exists"), clone_name=op.intent["name"])
         _check_clone_state(instance.proxy, op.intent["clone"])
 
     def run(self, op, ctx):
@@ -779,7 +779,7 @@ class CloneInstance(Kind):
         if proxy is None:
             created = ", ".join(c["path"] for c in op.intent.get("created", []))
             return Outcome(Operation.UNCERTAIN, error=say(_(
-                "The VM is no longer on the compute the job ran on; check these volumes, then resolve this job: "
+                "The VM is no longer on the host the job ran on; check these volumes, then resolve this job: "
                 "%(volumes)s"), volumes=created))
         thawed, vm = [], op.resource_label.rpartition("/")[2]
         status = proxy.get_status()
@@ -975,7 +975,7 @@ def _check_disk_name(conn, data):
         storage = conn.get_storage(pool)
         storage.refresh(0)
         if set(names) & set(storage.listVolumes()):
-            raise util.OperationError(_("Image has already exist. Please check volumes or change instance name"))
+            raise util.OperationError(_("A disk image of that name already exists: check the volumes or choose another VM name"))
 
 
 def _check_networks(conn, data):
@@ -1069,7 +1069,7 @@ class CreateInstance(Kind):
         if data["name"] in conn.get_instances():
             raise util.OperationError(_("A virtual machine with this name already exists"))
         if Instance.objects.filter(name__exact=data["name"]):
-            raise util.OperationError(_("There is an instance with same name. Remove it and try again!"))
+            raise util.OperationError(_("There is already a VM of that name"))
         sources = [source for source in ("hdd_size", "template", "images") if data[source]]
         if not sources:
             raise util.OperationError(_("First you need to create or select an image"))
@@ -1157,7 +1157,7 @@ class CreateInstance(Kind):
             check(op.user, op.params, quota=False)
         # a VM found on a host since the job was queued may have taken the name
         if Instance.objects.filter(name__exact=op.params["name"]).exists():
-            raise util.OperationError(_("There is an instance with same name. Remove it and try again!"))
+            raise util.OperationError(_("There is already a VM of that name"))
         c = Compute.objects.get(pk=op.params["compute"])
         check_vm_folder(c, op.params)
         c.refuse_new_vms()  # put in maintenance since the job was queued
@@ -1323,7 +1323,7 @@ def migration_target(instance, target_pk):
     reached."""
     target = Compute.objects.get(pk=target_pk)
     if target.pk == instance.compute_id:
-        raise util.OperationError(_("The instance is already on %(compute)s"), compute=target.name)
+        raise util.OperationError(_("The VM is already on %(compute)s"), compute=target.name)
     target.refuse_new_vms()
     if not target.status:
         raise util.OperationError(_("%(compute)s is not reachable"), compute=target.name)
@@ -1522,7 +1522,7 @@ class MigrateInstance(Kind):
                 return Outcome(Operation.CANCELLED)
             return Outcome(Operation.FAILED, error=say(_("The VM stayed on the source host")))
         return Outcome(Operation.UNCERTAIN, error=say(_(
-            "The VM is on both computes or on neither; check them, then resolve this job.")))
+            "The VM is on both hosts or on neither; check them, then resolve this job.")))
 
 
 DISK_DEV = re.compile(r"[a-z][a-z0-9]*")
@@ -1933,6 +1933,64 @@ class RebootVM(ShutdownVM):
         if not op.intent.get("powering"):
             return Outcome(Operation.FAILED, error=say(self.not_done))
         return Outcome(Operation.UNCERTAIN, error=say("Check guest uptime before retrying a reboot"))
+
+
+@register
+class RestartVM(ShutdownVM):
+    """Shuts the guest down and starts the VM again, so that it runs with its saved settings: a reboot
+    keeps the ones it has. Nothing is forced: a guest that does not shut down in time keeps running."""
+
+    name = "instance.restart"
+    label = gettext_noop("Restart with the saved settings")
+    action = "restart with the saved settings"
+    cancellable = True
+    wait = 600
+
+    def check(self, instance):
+        super().check(instance)
+        if instance.is_template:
+            raise PermissionDenied
+        if not instance.persistent:
+            raise util.OperationError(gettext_noop("A VM that exists only while it runs has no settings to change."))
+        instance.compute.refuse_start()
+        instance.proxy.check_start_hostdevs(restore=False)  # before it stops: it would not start again
+
+    def run(self, op, ctx):
+        instance = _instance(op.params["instance"])
+        self.check(instance)
+        ctx.record_intent(powering=True)
+        ctx.set_phase(gettext_noop("Waiting for the guest to shut down"))
+        proxy = instance.proxy
+        proxy.shutdown()
+        until = time.monotonic() + self.wait
+        while proxy.instance.isActive():
+            op.refresh_from_db(fields=["cancel_requested"])
+            if op.cancel_requested:
+                raise Cancelled
+            if time.monotonic() > until:
+                raise util.OperationError(gettext_noop(
+                    "The guest did not shut down within %(minutes)s minutes. Nothing was forced; if it still does, start the VM."),
+                    minutes=self.wait // 60)
+            time.sleep(1)
+        instance.compute.refuse_start()
+        ctx.record_intent(starting=True)
+        ctx.set_phase(gettext_noop("Starting the VM"))
+        slots = proxy.start()
+        instance.runs_as_saved()
+        if utils.started("", slots):
+            ctx.record_intent(pcie_slots=slots)
+        return {}
+
+    def cancel(self, op):
+        """run sees the cancel; the guest may still shut down."""
+
+    not_done = gettext_noop("The restart was not finished: check whether the VM runs")
+
+    def reconcile(self, op):
+        dom = _domain(op.intent["compute"], op.intent["uuid"])
+        if op.intent.get("starting") and dom is not None and dom.isActive():
+            return Outcome(Operation.SUCCEEDED)
+        return Outcome(Operation.FAILED, error=say(self.not_done))
 
 
 register_periodic(run_schedules)

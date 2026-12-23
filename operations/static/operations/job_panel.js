@@ -111,7 +111,7 @@ function jobPanel(element, urls, csrfToken, initialIds, states, text) {
         var seen = last.worker_last_seen ? new Date(last.worker_last_seen) : null;
         if (waiting && last.worker_gone) {
             html += '<div class="alert alert-warning mb-3" role="status">'
-                + esc(seen ? text.worker_gone.replace("%(when)s", seen.toLocaleString(document.documentElement.lang || undefined)) : text.worker_never) + "</div>";
+                + esc(seen ? text.worker_gone.replace("%(when)s", localTime(seen, "s")) : text.worker_never) + "</div>";
         }
         if (html !== rendered) {
             element.innerHTML = html;

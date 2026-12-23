@@ -5,7 +5,7 @@
 
     <div class="modal fade" id="addInstanceNetwork" tabindex="-1" role="dialog" aria-labelledby="addInstanceNetworkLabel" aria-hidden="true">
         <div class="modal-dialog">
-            <form class="modal-content" action="{% url 'instances:add_network' instance.id %}" method="post" aria-label="{% trans "Add instance network form" %}">{% csrf_token %}
+            <form class="modal-content" action="{% url 'instances:add_network' instance.id %}" method="post" aria-label="{% trans "Add network card form" %}">{% csrf_token %}
                 <div class="modal-header">
                     <h5 class="modal-title" id="addInstanceNetworkLabel">{% trans "Add network device" %}</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% trans "Close" %}"></button>

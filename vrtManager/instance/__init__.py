@@ -425,8 +425,8 @@ class wvmInstance(PowerMixin, StorageMixin, NetworkMixin, SnapshotsMixin, Clonin
         mem = util.get_xml_path(self._XMLDesc(PERSISTENT_XML if config else 0), "/domain/memory")
         return int(mem) // 1024
 
-    def get_cur_memory(self):
-        mem = util.get_xml_path(self._XMLDesc(0), "/domain/currentMemory")
+    def get_cur_memory(self, config=False):
+        mem = util.get_xml_path(self._XMLDesc(PERSISTENT_XML if config else 0), "/domain/currentMemory")
         return int(mem) // 1024
 
     def get_title(self, config=False):
@@ -823,7 +823,7 @@ class wvmInstance(PowerMixin, StorageMixin, NetworkMixin, SnapshotsMixin, Clonin
                     self._defineXML(etree.tostring(tree).decode())
         else:
             raise util.OperationError(
-                gettext_noop("Please shutdown the instance then try to enable vCPU hotplug")
+                gettext_noop("Shut the VM down, then turn vCPU hot plug on")
             )
 
     def mem_usage(self):
@@ -966,7 +966,7 @@ class wvmInstance(PowerMixin, StorageMixin, NetworkMixin, SnapshotsMixin, Clonin
         raise util.OperationError(gettext_noop("The VM has no video card"))
 
     def resize_cpu(self, cur_vcpu, vcpu):
-        """The current and maximum vCPUs of a shut-off VM. A CPU topology
+        """The current and maximum vCPUs of the VM's next start. A CPU topology
         fixes the maximum: libvirt refuses another one."""
         topology = etree.fromstring(self._XMLDesc(PERSISTENT_XML)).find("cpu/topology")
         if topology is not None:
@@ -987,23 +987,19 @@ class wvmInstance(PowerMixin, StorageMixin, NetworkMixin, SnapshotsMixin, Clonin
         self._defineXML(etree.tostring(tree).decode())
 
     def resize_mem(self, cur_memory, memory):
-        """
-        Function change ram and cpu on vds.
-        """
+        """The current and maximum memory (MiB) of the VM. An active one (running, paused, ...) gets
+        another maximum at its next start, and its current memory now if its own maximum allows it;
+        a paused guest's balloon driver applies that once it is resumed."""
         memory = int(memory) * 1024
         cur_memory = int(cur_memory) * 1024
-        # an active VM (running, paused, ...) changes only its current memory;
-        # a paused guest's balloon driver applies it once it is resumed
         if self.instance.isActive():
-            # the next start's maximum may differ (set with virsh --config):
-            # checked before the running VM changes
-            pending = int(etree.fromstring(self._XMLDesc(PERSISTENT_XML)).findtext("memory"))
-            if cur_memory > pending:
-                raise util.OperationError(gettext_noop("The VM's next start has a maximum memory of %(max)s MiB"),
-                                          max=pending // 1024)
-            self.set_memory(cur_memory, VIR_DOMAIN_AFFECT_LIVE)
-            self.set_memory(cur_memory, VIR_DOMAIN_AFFECT_CONFIG)
-            return
+            now = int(etree.fromstring(self._XMLDesc(0)).findtext("memory"))
+            later = int(etree.fromstring(self._XMLDesc(PERSISTENT_XML)).findtext("memory"))
+            if cur_memory <= now:
+                self.set_memory(cur_memory, VIR_DOMAIN_AFFECT_LIVE)
+            if memory == later:
+                self.set_memory(cur_memory, VIR_DOMAIN_AFFECT_CONFIG)
+                return
 
         xml = self._XMLDesc(PERSISTENT_XML)
         tree = etree.fromstring(xml)

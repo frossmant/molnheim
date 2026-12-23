@@ -21,7 +21,7 @@ class UserInstanceForm(ModelForm):
     class Meta:
         model = UserInstance
         fields = "__all__"
-        labels = {"user": _("User"), "instance": _("Instance"), "is_change": _("Change settings"), "is_delete": _("Delete the VM"),
+        labels = {"user": _("User"), "instance": _("Virtual machine"), "is_change": _("Change settings"), "is_delete": _("Delete the VM"),
                   "is_power": _("Power controls"), "is_console": _("Open console"), "is_vnc": _("Change console settings"),
                   "is_details": _("Details and statistics"), "is_media": _("Mount ISO images"), "is_snapshot": _("Snapshots"), "is_backup": _("Backups"), "is_clone": _("Clone"), "is_hardware": _("Disks and network cards")}
         help_texts = {"is_vnc": _("Requires Change settings and Open console"),

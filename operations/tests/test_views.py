@@ -267,15 +267,14 @@ class JobsPageTestCase(TransactionTestCase):
                             '<span class="text-nowrap">molnheim-test-&lt;vm&gt;</span>')
 
     @override_settings(TIME_ZONE="Europe/Istanbul")
-    def test_dates_show_in_the_app_format_and_time_zone(self):
+    def test_dates_are_for_the_browser_to_show_in_its_time_zone(self):
         at = datetime(2026, 10, 13, 20, 4, 0, 801375, tzinfo=timezone.utc)
         Operation.objects.filter(pk=self.op.pk).update(created_at=at, started_at=at, finished_at=at,
                                                        state=Operation.SUCCEEDED)
         self.client.force_login(self.admin)
         for response in (self.client.get(reverse("operations:jobs")),
                          self.client.get(reverse("operations:job", args=[self.op.pk]))):
-            self.assertContains(response, "2026-10-13 23:04:00 +03")
-            self.assertNotContains(response, "2026-10-13T20:04")
+            self.assertContains(response, '<time datetime="2026-10-13T20:04:00+00:00" data-local="s" title="2026-10-13 20:04:00 UTC">')
 
     def test_the_job_page_shows_how_long_it_waited_and_ran(self):
         at = datetime(2026, 10, 13, 20, 4, 0, tzinfo=timezone.utc)

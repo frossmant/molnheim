@@ -3,7 +3,7 @@
 <div id="tree-actions" popover="auto" class="shadow rounded border p-1 bg-body"></div>
 <dialog id="quick-vm" class="rounded border bg-body text-body p-4 shadow" style="width:min(30rem,95vw)" aria-labelledby="quick-title"
         data-loading="{% trans 'Checking VM…' %}" data-checking="{% trans 'Checking storage…' %}" data-error="{% trans 'Checks failed. Try again or open the full page.' %}">
-  <h2 class="h5" id="quick-title">{% trans "Virtual Machine" %}</h2>
+  <h2 class="h5" id="quick-title">{% trans "Virtual machine" %}</h2>
   <p class="small text-body-secondary text-break" data-vm></p>
   <div data-content aria-live="polite"></div>
   <div class="mt-3 d-flex align-items-center justify-content-between">
@@ -45,8 +45,11 @@
 </dialog>
 <aside class="fleet-tree" data-online="{% trans 'Online' %}" data-states="{% url 'instances:states' %}?inventory=1" data-running="{{ running.0 }}" data-paused="{{ paused.0 }}" data-stopped="{{ stopped.0 }}" data-differs="{% trans 'Differs from its saved settings: shut it down and start it to use them' %}" data-unknown="{% trans 'Unknown' %}" data-user="{{ request.user.pk }}" aria-label="{% trans 'Inventory' %}">
   <div class="tree-toolbar d-flex align-items-center gap-1 p-2"><input type="search" class="form-control form-control-sm" aria-label="{% trans 'Search' %}" placeholder="{% trans 'Search' %}">
+    <button id="inventory-empty" type="button" class="btn btn-sm text-body" aria-pressed="false" data-hide="{% trans 'Hide empty branches' %}" data-show="{% trans 'Show empty branches' %}" hidden>
+      <i class="bi bi-eye" aria-hidden="true"></i>
+    </button>
     <button id="inventory-toggle" type="button" class="btn btn-sm text-body" aria-controls="inventory-list" aria-expanded="true"
-            data-collapse="{% trans 'Collapse inventory' %}" data-expand="{% trans 'Expand inventory' %}" aria-label="{% trans 'Collapse inventory' %}">
+            data-name="{% trans 'Inventory' %}" data-collapse="{% trans 'Collapse inventory' %}" data-expand="{% trans 'Expand inventory' %}" aria-label="{% trans 'Collapse inventory' %}">
       <i class="bi bi-chevron-bar-left" aria-hidden="true"></i>
     </button>
   </div>

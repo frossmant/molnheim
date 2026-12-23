@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% load i18n common_tags operations %}
+{% block title %}{% trans "Needs attention" %}{% endblock %}
+{% block page_heading %}{% trans "Needs attention" %}{% endblock %}
+{% block content %}
+{% if not total %}<div class="card card-body text-center py-5"><i class="bi bi-check-circle text-success fs-1" aria-hidden="true"></i><p class="mb-0">{% trans "Nothing needs attention." %}</p></div>
+{% else %}<p class="text-body-secondary">{% trans "What the panel found, and what to do about it. VMs are read every five minutes." %}</p>{% endif %}
+
+{% if differs %}
+<section class="card mb-3" id="differs"><h2 class="card-header h6">{% trans "Running with other settings than saved" %} <span class="badge text-bg-warning">{{ totals.differs }}</span></h2>
+  <div class="list-group list-group-flush">{% for vm in differs %}
+    <div class="list-group-item attention-row"><div class="text-break"><a class="fw-semibold" href="{% url 'instances:instance' vm.pk %}">{{ vm.name }}</a> <span class="small text-body-secondary">{{ vm.compute.name }}</span>
+      {% if vm.restart_due %}<div class="small"><i class="bi bi-clock" aria-hidden="true"></i> {% blocktrans with when=vm.restart_due|when %}Restarts {{ when }}.{% endblocktrans %}</div>{% endif %}</div>
+      <div class="attention-actions">
+        <form method="post" action="{% url 'instances:restart_vm' vm.pk %}">{% csrf_token %}{% submission_key %}<button type="submit" class="btn btn-sm btn-primary" data-confirm="{% trans 'Restart the VM? Its guest is asked to shut down and the VM starts with its saved settings. Nothing is forced.' %}">{% trans "Restart to use saved settings" %}</button></form>
+        <a class="btn btn-sm btn-outline-secondary" href="{% url 'instances:instance' vm.pk %}#vm-notifications">{% trans "See the differences" %}</a>
+      </div></div>{% endfor %}</div></section>
+{% endif %}
+{% if disks %}
+<section class="card mb-3" id="disks"><h2 class="card-header h6">{% trans "Disks to fix" %} <span class="badge text-bg-warning">{{ totals.disks }}</span></h2>
+  <div class="list-group list-group-flush">{% for vm in disks %}
+    <div class="list-group-item attention-row"><div class="text-break"><a class="fw-semibold" href="{% url 'instances:instance' vm.pk %}">{{ vm.name }}</a> <span class="small text-body-secondary">{{ vm.compute.name }}</span><div class="small">{{ vm.disk_warning }}</div></div>
+      {% if not vm.compute.read_only %}<div class="attention-actions"><a class="btn btn-sm btn-primary" href="{% url 'instances:instance' vm.pk %}#optimize">{% trans "Fix Settings" %}</a></div>{% endif %}</div>{% endfor %}</div></section>
+{% endif %}
+{% if unprotected %}
+<section class="card mb-3" id="unprotected"><h2 class="card-header h6">{% trans "Virtual machines without a backup" %} <span class="badge text-bg-warning">{{ totals.unprotected }}</span></h2>
+  <div class="list-group list-group-flush">{% for row in unprotected %}
+    <div class="list-group-item attention-row"><div class="text-break"><a class="fw-semibold" href="{% url 'instances:instance' row.vm.pk %}">{{ row.vm.name }}</a> <span class="small text-body-secondary">{{ row.vm.compute.name }}</span></div>
+      <div class="attention-actions"><a class="btn btn-sm btn-primary" href="{% url 'instances:instance' row.vm.pk %}#backups">{% trans "Back up" %}</a></div></div>{% endfor %}</div>
+  <div class="card-footer small"><a href="{% url 'vmbackups:policies' %}">{% trans "Back them up by a schedule" %}</a></div></section>
+{% endif %}
+{% if jobs %}
+<section class="card mb-3" id="jobs"><h2 class="card-header h6 d-flex align-items-center gap-2">{% trans "Failed or uncertain jobs" %} <span class="badge text-bg-danger">{{ totals.jobs }}</span>
+    <form class="ms-auto" method="post" action="{% url 'operations:acknowledge_all' %}">{% csrf_token %}<button class="btn btn-sm btn-outline-secondary">{% trans "Acknowledge all" %}</button></form></h2>
+  <div class="list-group list-group-flush">{% for op in jobs %}
+    <div class="list-group-item attention-row"><div class="text-break"><a class="fw-semibold" href="{% url 'operations:job' op.pk %}">{% trans op.action %}</a> <span class="small text-body-secondary">{{ op.display }} · {{ op.created_at|when }}</span></div>
+      <div class="attention-actions">{% if op.state == "failed" %}<form method="post" action="{% url 'operations:acknowledge' op.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-secondary">{% trans "Acknowledge" %}</button></form>
+      {% else %}<a class="btn btn-sm btn-primary" href="{% url 'operations:job' op.pk %}">{% trans "Resolve" %}</a>{% endif %}</div></div>{% endfor %}</div></section>
+{% endif %}
+{% if alarms %}
+<section class="card mb-3" id="alarms"><h2 class="card-header h6">{% trans "Host alarms" %} <span class="badge text-bg-danger">{{ totals.alarms }}</span></h2>
+  <div class="list-group list-group-flush">{% for alarm in alarms %}
+    <div class="list-group-item attention-row"><div class="text-break"><a class="fw-semibold" href="{% url 'overview' alarm.compute_id %}">{{ alarm.compute.name }}</a> <span class="small text-body-secondary">{{ alarm.opened_at|when }}</span><div class="small">{{ alarm.detail }}</div></div>
+      <form class="attention-actions" method="post" action="{% url 'alarms' %}">{% csrf_token %}<input type="hidden" name="id" value="{{ alarm.pk }}">
+        <button class="btn btn-sm btn-outline-secondary" name="action" value="ack">{% trans "Acknowledge" %}</button>
+        <button class="btn btn-sm btn-outline-secondary" name="action" value="resolve" data-confirm="{% trans 'Close this alarm by hand, for example after replacing a disk or turning off its monitoring? If the condition is still there, the next reading opens a new alarm.' %}">{% trans "Resolve" %}</button></form></div>{% endfor %}</div></section>
+{% endif %}
+{% endblock %}

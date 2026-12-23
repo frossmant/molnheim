@@ -1,11 +1,28 @@
 import re
+from datetime import timezone
 
 from django import template
 from django.utils import formats
 from django.urls import reverse
+from django.utils.html import format_html
 from django.utils.translation import gettext, gettext_lazy
 
 register = template.Library()
+
+
+@register.filter
+def when(value, precision="m"):
+    """A time as the reader's own (static/js/local_time.js), and in UTC on hover: to the minute, "s" to the second or "t" the time alone."""
+    if not value:
+        return ""
+    at = value.astimezone(timezone.utc)
+    day, clock = f"{at:%Y-%m-%d}", f"{at:%H:%M}" if precision == "m" else f"{at:%H:%M:%S}"
+    if precision == "t":
+        return format_html('<time datetime="{}" data-local="t" title="{} {} UTC">{} UTC</time>',
+                           at.isoformat(timespec="seconds"), day, clock, clock)
+    # narrow, it breaks between the day and the time alone
+    return format_html('<time datetime="{0}" data-local="{1}" title="{2} {3} UTC"><span class="text-nowrap">{2}</span> '
+                       '<span class="text-nowrap">{3} UTC</span></time>', at.isoformat(timespec="seconds"), precision, day, clock)
 
 
 @register.simple_tag(takes_context=True)
@@ -102,3 +119,17 @@ def binary_size(value):
 def percent(value):
     """A percentage as the page's language writes it: 13% in English, %13 in Turkish."""
     return gettext("%(percent)s%%") % {"percent": formats.number_format(value)}
+
+
+@register.simple_tag
+def vm_notices(instance, may):
+    """What the VM's Notifications would say (instances/notifications.html), as the monitor last read it, for one with
+    these rights on it: a word each."""
+    if not may or not instance.info or instance.is_template:
+        return []
+    notices = []
+    if "details" in may and instance.config_differs and instance.info[0] != 5:
+        notices.append(gettext("The running configuration of this virtual machine differs from its saved settings."))
+    if "snapshot" in may and instance.disk_warning:
+        notices.append(instance.disk_warning)
+    return notices

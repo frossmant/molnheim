@@ -45,6 +45,8 @@ function filterTable(doc) {
     var tag = tags ? tags.value : "";
     var favorites = doc.getElementById("favorites");
     var onlyFavorites = favorites && favorites.getAttribute("aria-pressed") === "true";
+    var noticed = doc.getElementById("noticed");
+    var onlyNoticed = noticed && noticed.getAttribute("aria-pressed") === "true";
     var anyShown = false;
     // by tag name: no names of an object's own ("constructor") to start with
     var counts = {"": 0}, tagCounts = Object.create(null), vms = 0, shownVms = 0;
@@ -61,7 +63,7 @@ function filterTable(doc) {
             var searched = row.dataset.search !== undefined ? row.dataset.search : row.textContent;
             var rowTags = row.dataset.tags || "";
             var tagged = !tag || (tag === "-" ? rowTags === "" : rowTags.split(" ").indexOf(tag) >= 0);
-            var searchFound = (!onlyFavorites || row.dataset.starred === "true") && (hostMatches || fold(searched).includes(text));
+            var searchFound = (!onlyFavorites || row.dataset.starred === "true") && (!onlyNoticed || row.querySelector("[data-noticed]")) && (hostMatches || fold(searched).includes(text));
             var found = searchFound && tagged;
             var inState = !state || (mark && mark.dataset.state === state);
             row.hidden = !(inState && found);
@@ -222,6 +224,25 @@ if (typeof module !== "undefined") {
             chooseTag(badge.dataset.tagFilter);
         }
     });
+    // the VMs with notifications (instance_name_cell.html): shown while the list has any
+    const noticed = document.getElementById("noticed");
+    function toggleNoticed(active) {
+        noticed.setAttribute("aria-pressed", String(active));
+        noticed.classList.toggle("active", active);
+        filterTable(document);
+    }
+    if (noticed) {
+        const many = document.querySelectorAll("[data-noticed]").length;
+        noticed.hidden = !many;
+        noticed.querySelector(".badge").textContent = many;
+        noticed.addEventListener("click", function () {
+            toggleNoticed(noticed.getAttribute("aria-pressed") !== "true");
+        });
+        // the page of what needs attention asks for them
+        if (many && query.has("noticed")) {
+            toggleNoticed(true);
+        }
+    }
     const favorites = document.getElementById("favorites");
     function toggleFavorites(active) {
         favorites.setAttribute("aria-pressed", String(active));
@@ -258,6 +279,7 @@ if (typeof module !== "undefined") {
         clear.addEventListener("click", function () {
             search.value = "";
             if (favorites) toggleFavorites(false);
+            if (noticed) toggleNoticed(false);
             keep("");
             if (chooseTag) {
                 chooseTag("");

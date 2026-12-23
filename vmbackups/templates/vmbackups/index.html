@@ -33,7 +33,7 @@
 <tbody>{% for policy,guest,run,label,status in schedules %}
 <tr><td><a href="{% url 'instances:instance' guest.pk %}#backups">{{ guest.name }}</a></td>
 <td><a href="{% url 'vmbackups:policy' policy.pk %}">{{ policy.name }}</a> · {{ policy.time|time:"H:i" }}</td>
-<td>{{ run.created_at|date:"Y-m-d H:i"|default:"—" }}</td>
+<td>{{ run.created_at|when|default:"—" }}</td>
 <td class="{% if status == 'failed' %}text-danger{% elif status == 'succeeded' %}text-success{% elif status == 'skipped' %}text-warning{% endif %}">{{ label }}</td></tr>
 {% endfor %}</tbody></table></div>{% else %}<p class="px-3 text-body-secondary">{% trans "No scheduled VMs." %}</p>{% endif %}
 </section>
@@ -49,10 +49,10 @@
 <td><a href="{% url 'instances:instance' row.vm.pk %}#backups">{{ row.vm.name }}</a>
 <div class="small text-body-secondary">{{ row.vm.compute.name }}</div></td>
 <td>{{ row.count }}{% if row.excluded %}<div class="small text-danger">{{ row.excluded }} {% trans "excluded due to damaged or incomplete chains" %}</div>{% endif %}</td>
-<td>{% if row.point %}{{ row.point.created_at|date:"Y-m-d H:i T" }}{% else %}<span class="badge text-bg-danger">{% trans "Unprotected" %}</span>{% endif %}
+<td>{% if row.point %}{{ row.point.created_at|when }}{% else %}<span class="badge text-bg-danger">{% trans "Unprotected" %}</span>{% endif %}
 {% if row.overdue %}<span class="badge text-bg-warning">{% trans "Overdue" %}</span>{% endif %}</td>
-<td>{% if row.upcoming %}{{ row.upcoming|date:"Y-m-d H:i T" }}{% else %}{% trans "No schedule" %}{% endif %}</td>
-<td>{% if row.checked %}<span class="text-success">{% trans "Verified" %}</span><div class="small">{{ row.checked|date:"Y-m-d H:i T" }}</div>{% elif row.point %}{% trans "Needs verification" %}{% else %}—{% endif %}</td>
+<td>{% if row.upcoming %}{{ row.upcoming|when }}{% else %}{% trans "No schedule" %}{% endif %}</td>
+<td>{% if row.checked %}<span class="text-success">{% trans "Verified" %}</span><div class="small">{{ row.checked|when }}</div>{% elif row.point %}{% trans "Needs verification" %}{% else %}—{% endif %}</td>
 <td>{% if row.point %}<form method="post" class="d-flex gap-1" action="{% url 'vmbackups:verify' row.point.uuid %}">{% csrf_token %}{% submission_key %}
 <button class="btn btn-sm btn-outline-secondary">{% trans "Verify" %}</button>
 <a class="btn btn-sm btn-outline-primary" href="{% url 'vmbackups:restore' row.point.uuid %}">{% trans "Restore" %}</a></form>
@@ -106,7 +106,7 @@
             {% for backup in rows %}
                 <tr>
                     {# date and time wrap apart on a phone #}
-                    <td class="text-nowrap">{{ backup.created_at|date:"Y-m-d" }}<br class="d-sm-none"><span class="d-none d-sm-inline"> </span>{{ backup.created_at|date:"H:i" }}
+                    <td>{{ backup.created_at|when }}
                         <div class="small text-nowrap" title="{% trans "Target" %}"><a class="link-secondary" href="{% url 'vmbackups:target' backup.target_id %}">{{ backup.target.name }}</a></div></td>
                     <td style="max-width: min(12rem, 30vw);">{# a long name is cut, whole on hover #}
                         {% if backup.instance %}<a class="d-inline-block text-truncate mw-100 align-bottom" title="{{ backup.vm_name }}" href="{% url 'instances:instance' backup.instance.id %}">{{ backup.vm_name }}</a>

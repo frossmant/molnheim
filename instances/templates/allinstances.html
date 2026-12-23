@@ -2,8 +2,8 @@
 {% load i18n %}
 {% load static %}
 {% load operations %}
-{% block title %}{% trans "Instances" %}{% endblock %}
-{% block page_heading %}{% if scope_title %}{{ scope_title }}{% else %}{% trans "Instances" %}{% endif %}{% endblock page_heading %}
+{% block title %}{% trans "Virtual machines" %}{% endblock %}
+{% block page_heading %}{% if scope_title %}{{ scope_title }}{% else %}{% trans "Virtual machines" %}{% endif %}{% endblock page_heading %}
 
 {% block page_heading_extra %}
     {% if active_cluster and not scope_group %}<a class="btn btn-outline-secondary" href="{% url 'placement' %}?manage={{ active_cluster }}">{% trans "Add or remove hosts" %}</a>{% endif %}

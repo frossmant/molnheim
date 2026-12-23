@@ -149,7 +149,7 @@ class AttentionBoxTests(TestCase):
 
     def test_nothing_to_look_at_shows_no_box(self):
         self.down.delete()
-        self.assertNotContains(self.page(), "Needs attention")
+        self.assertEqual(self.page().context["attention"], {})
 
     def test_hosts_pools_and_snapshots(self):
         page = self.page(pools=[{"name": "default", "percent": 91}], snapshots=[{"vm": "vm1", "count": 2}])

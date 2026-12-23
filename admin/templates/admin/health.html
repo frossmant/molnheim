@@ -7,12 +7,12 @@
 <a class="btn btn-primary" href="?download=json"><i class="bi bi-download"></i> {% trans "Download diagnostics" %}</a>
 {% endblock %}
 {% block content %}
-<p class="text-body-secondary small">Molnheim {{ version }} · {{ commit|truncatechars:14 }} · Django {{ django }} · {{ database }} · {{ checked_at|date:"Y-m-d H:i:s T" }}</p>
+<p class="text-body-secondary small">Molnheim {{ version }} · {{ commit|truncatechars:14 }} · Django {{ django }} · {{ database }} · {{ checked_at|when:"s" }}</p>
 <div class="fleet-grid mb-4">
   <div class="fleet-tile">
     <span><i class="bi bi-activity"></i> {% trans "Job worker" %}</span>
     {% if worker_online %}<strong class="text-success-emphasis">{% trans "Online" %}</strong>{% else %}<strong class="text-danger-emphasis">{% trans "Offline" %}</strong>{% endif %}
-    <small>{{ worker_seen|date:"Y-m-d H:i:s T"|default:"—" }}</small>
+    <small>{{ worker_seen|when:"s"|default:"—" }}</small>
   </div>
   <div class="fleet-tile"><span><i class="bi bi-list-task"></i> {% trans "Active jobs" %}</span><strong>{{ jobs.active }}</strong><a href="{% url 'operations:jobs' %}">{% trans "Jobs" %} ↗</a></div>
   <div class="fleet-tile"><span><i class="bi bi-exclamation-circle"></i> {% trans "Failed" %}</span><strong{% if jobs.failed %} class="text-danger-emphasis"{% endif %}>{{ jobs.failed }}</strong><a href="{% url 'operations:jobs' %}?state=failed">{% trans "Last 24 hours" %} ↗</a></div>
@@ -24,7 +24,7 @@
     <div class="list-group">
     {% for job in recent %}
       <a href="{% url 'operations:job' job.pk %}" class="list-group-item list-group-item-action text-break">
-        <small class="float-end ms-2">{{ job.created_at|date:"M j H:i" }}</small>
+        <small class="float-end ms-2">{{ job.created_at|when }}</small>
         <b>{{ job.resource_label }}</b><div class="small">{{ job.kind }} {% include "operations/state_badge.html" with state=job.state %}</div>
       </a>
     {% empty %}<div class="list-group-item">{% trans "No recent activity" %}</div>{% endfor %}
@@ -35,7 +35,7 @@
     <div class="list-group">
     {% for event in events %}
       <div class="list-group-item text-break">
-        <small class="float-end ms-2">{{ event.date|date:"M j H:i" }}</small>
+        <small class="float-end ms-2">{{ event.date|when }}</small>
         <b>{{ event.user }}</b><div class="small">{{ event.message|truncatechars:110 }}</div>
       </div>
     {% empty %}<div class="list-group-item">{% trans "No recent activity" %}</div>{% endfor %}
@@ -57,7 +57,7 @@
   <h2 class="h5">{% trans "System" %}</h2>
   <dl class="row text-break">
     <dt class="col-md-3">TLS · {% trans "Expires" %}</dt>
-    <dd class="col-md-9">{{ installation.expires|date:"Y-m-d H:i T"|default:"—" }}</dd>
+    <dd class="col-md-9">{{ installation.expires|when|default:"—" }}</dd>
     <dt class="col-md-3">TLS · SHA-256</dt>
     <dd class="col-md-9"><code>{{ installation.fingerprint|default:"—" }}</code></dd>
     <dt class="col-md-3">CA</dt>
@@ -69,7 +69,7 @@
     <dd class="col-md-9">{{ key.name }} · <code>{{ key.fingerprint|default:"—" }}</code></dd>
     {% endfor %}
     <dt class="col-md-3">{% trans "Backups" %}</dt>
-    <dd class="col-md-9">{{ installation.backup|date:"Y-m-d H:i T"|default:"—" }}</dd>
+    <dd class="col-md-9">{{ installation.backup|when|default:"—" }}</dd>
   </dl>
 </section>
 {% endblock %}

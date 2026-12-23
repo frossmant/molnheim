@@ -5,7 +5,7 @@
 {% for host in branch.hosts %}
 <details><summary title="{{ host.placement }}">{{ host.name }}</summary>
 <a href="{% url 'overview' host.pk %}">{% trans "Overview" %}</a>
-<details><summary>{% trans "Instances" %} · {{ host.guests|length }}</summary>
+<details><summary>{% trans "Virtual machines" %} · {{ host.guests|length }}</summary>
 {% for vm in host.guests %}<a href="{% url 'instances:instance' vm.pk %}">{{ vm.name }}</a>{% endfor %}</details>
 
 </details>

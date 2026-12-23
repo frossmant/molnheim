@@ -149,7 +149,7 @@ def _checked(op):
     target = BackupTarget.objects.get(pk=op.params["target"])
     _may_use(op.user, instance, target)  # again: rights may have changed since the job was queued
     if instance.compute_id != op.intent["compute"]:
-        raise util.OperationError(_("The VM moved to another compute after the job was queued"))
+        raise util.OperationError(_("The VM moved to another host after the job was queued"))
     row = _target_row(target, instance.compute)
     proxy = _proxy(instance)
     pool = target_pool(proxy, row.pool, row.pool_uuid)
@@ -532,7 +532,7 @@ class CreateBackup(Kind):
         if proxy is None:
             Backup.objects.filter(pk=backup.pk).update(state=Backup.FAILED, finished_at=timezone.now())
             return Outcome(Operation.UNCERTAIN, error=say(_(
-                "The VM is no longer on the compute the job ran on; check these volumes of the backup target, "
+                "The VM is no longer on the host the job ran on; check these volumes of the backup target, "
                 "then resolve this job: %(volumes)s"), volumes=names))
         # after the thaw: an unreachable target must not keep a guest frozen
         pool = target_pool(proxy, op.intent["pool"], op.intent["pool_uuid"])
@@ -600,7 +600,7 @@ def _target_pool(target):
             return conn, target_pool(conn, row.pool, row.pool_uuid)
         except libvirtError:
             continue
-    raise util.OperationError(_("No compute of backup target %(target)s reaches its storage pool"), target=target.name)
+    raise util.OperationError(_("No host of backup target %(target)s reaches its storage pool"), target=target.name)
 
 
 def _target_claims(target):
@@ -917,11 +917,11 @@ def _connect(compute):
 def _check_name(name):
     """A new VM's name, as the clone's."""
     if Instance.objects.filter(name=name).exists():
-        raise util.OperationError(_("Instance '%(clone_name)s' already exists!"), clone_name=name)
+        raise util.OperationError(_("A VM named '%(clone_name)s' already exists"), clone_name=name)
     if len(name) > 64:
-        raise util.OperationError(_("Instance name '%(clone_name)s' is longer than 64 characters"), clone_name=name)
+        raise util.OperationError(_("The VM name '%(clone_name)s' is longer than 64 characters"), clone_name=name)
     if not re.fullmatch(r"[a-zA-Z0-9-]+", name):
-        raise util.OperationError(_("Instance name '%(clone_name)s' contains invalid characters!"), clone_name=name)
+        raise util.OperationError(_("The VM name '%(clone_name)s' contains invalid characters"), clone_name=name)
 
 
 def _check_files(conn, pool, files):
@@ -1373,7 +1373,7 @@ class RestoreOver(Kind):
         instance = Instance.objects.select_related("compute").get(pk=backup.instance_id)
         if instance.compute_id != op.intent["compute"]:
             return Outcome(Operation.UNCERTAIN, error=say(_(
-                "The VM moved to another compute; check its disks and the restore's copies, then resolve this job")))
+                "The VM moved to another host; check its disks and the restore's copies, then resolve this job")))
         proxy = _proxy(instance)
         if op.intent.get("switching"):
             current = etree.fromstring(proxy._XMLDesc(PERSISTENT_XML))

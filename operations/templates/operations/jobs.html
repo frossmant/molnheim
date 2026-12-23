@@ -28,7 +28,7 @@
 {% if worker_unavailable %}
     <div class="alert alert-warning shadow-sm">
         {% bs_icon 'exclamation-triangle' %}
-        {% if worker_last_seen %}{% blocktrans with when=worker_last_seen|date:"Y-m-d H:i:s T" %}The job worker is not running; it was last seen {{ when }}. Jobs wait until it runs again.{% endblocktrans %}{% else %}{% trans "The job worker has not run yet. Jobs wait until it runs." %}{% endif %}
+        {% if worker_last_seen %}{% blocktrans with when=worker_last_seen|when:"s" %}The job worker is not running; it was last seen {{ when }}. Jobs wait until it runs again.{% endblocktrans %}{% else %}{% trans "The job worker has not run yet. Jobs wait until it runs." %}{% endif %}
     </div>
 {% endif %}
 <div class="card mb-3">
@@ -57,7 +57,7 @@
             <h2 class="h5">{% trans "No jobs" %}</h2>
             {% if filtered %}<a href="{% url 'operations:jobs' %}">{% trans "Clear the filters" %}</a>
             {% elif tab == "all" %}<p class="text-body-secondary">{% trans "VM operations and backup progress will appear here." %}</p>
-            <a href="{% url 'instances:index' %}">{% trans "View instances" %}</a>{% endif %}
+            <a href="{% url 'instances:index' %}">{% trans "View virtual machines" %}</a>{% endif %}
         </div>
     {% else %}
         <div class="table-responsive position-relative">
@@ -97,13 +97,13 @@
                                 {% endif %}
                                 {% if request.user.is_superuser %}<span class="d-md-none"> &middot; {{ row.username }}</span>{% endif %}
                                 <div class="d-md-none small">{% include "operations/resource_link.html" with url=op.resource_url label=row.resource_label %}</div>
-                                <div class="d-md-none small text-body-secondary">{{ op.created_at|date:"Y-m-d H:i:s T" }}<br>{{ op.started_at|date:"H:i:s"|default:"—" }} → {{ op.finished_at|date:"H:i:s"|default:"—" }}</div>
+                                <div class="d-md-none small text-body-secondary">{{ op.created_at|when:"s" }}<br>{{ op.started_at|when:"t"|default:"—" }} → {{ op.finished_at|when:"t"|default:"—" }}</div>
                             </td>
                             <td class="d-none d-md-table-cell">{% include "operations/resource_link.html" with url=op.resource_url label=row.resource_label %}</td>
                             {% if request.user.is_superuser %}<td class="d-none d-md-table-cell">{{ row.username }}</td>{% endif %}
-                            <td class="small d-none d-md-table-cell">{% if op.created_at %}<span class="text-nowrap">{{ op.created_at|date:"Y-m-d" }}</span> <span class="text-nowrap">{{ op.created_at|date:"H:i:s T" }}</span>{% else %}—{% endif %}</td>
-                            <td class="small d-none d-md-table-cell">{% if op.started_at %}<span class="text-nowrap">{{ op.started_at|date:"Y-m-d" }}</span> <span class="text-nowrap">{{ op.started_at|date:"H:i:s T" }}</span>{% else %}—{% endif %}</td>
-                            <td class="small d-none d-md-table-cell">{% if op.finished_at %}<span class="text-nowrap">{{ op.finished_at|date:"Y-m-d" }}</span> <span class="text-nowrap">{{ op.finished_at|date:"H:i:s T" }}</span>{% else %}—{% endif %}</td>
+                            <td class="small d-none d-md-table-cell">{{ op.created_at|when:"s"|default:"—" }}</td>
+                            <td class="small d-none d-md-table-cell">{{ op.started_at|when:"s"|default:"—" }}</td>
+                            <td class="small d-none d-md-table-cell">{{ op.finished_at|when:"s"|default:"—" }}</td>
                             <td class="text-end">{% include "operations/state_badge.html" with state=op.state %}
                                 {% if op.state == "failed" %}
                                 {% if op.resolution %}<div class="small text-body-secondary">{% trans "Acknowledged" %}</div>

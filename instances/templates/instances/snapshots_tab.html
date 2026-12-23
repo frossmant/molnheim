@@ -1,6 +1,4 @@
-{% load i18n %}
-{% load tz %}
-{% get_current_timezone as TIME_ZONE %}
+{% load i18n common_tags %}
 {% load operations %}
 {% load vm_states %}
 <div class="tab-pane" id="snapshots" role="tabpanel">
@@ -85,7 +83,7 @@
                     <li class="snap-node d-flex flex-wrap align-items-start gap-2">
                         <span class="snap-dot{% if snap.current %} snap-current{% endif %}" aria-hidden="true"></span>
                         <div class="me-auto text-break">
-                            <strong>{{ snap.name }}</strong> <span class="small text-body-secondary text-nowrap ms-1">{{ snap.date|date:"Y-m-d H:i" }}</span>
+                            <strong>{{ snap.name }}</strong> <span class="small text-body-secondary text-nowrap ms-1">{{ snap.date|when }}</span>
                             {% if snap.description %}<div>{{ snap.description }}</div>{% endif %}
                             <div class="small text-body-secondary">{% if snap.external %}{% trans "external" %}{% if snap.memory %}, {% trans "with memory" %}{% endif %}{% else %}{% trans "internal" %}{% endif %}{% if snap.current %}; <span class="text-body">{% trans "the VM goes on from this one" %}</span>{% endif %}</div>
                         </div>
@@ -128,7 +126,7 @@
                 {% endif %}
             </div>
             {% if instance.internal_snapshots and instance.status != 5 %}<p class="small text-body-secondary mt-1 mb-0">{% trans "Shut the VM down to revert to an internal snapshot." %}</p>{% endif %}
-            <p class="small text-body-secondary mt-2 mb-0">{% blocktrans %}Times in {{ TIME_ZONE }}. A VM with snapshots cannot be migrated.{% endblocktrans %}</p>
+            <p class="small text-body-secondary mt-2 mb-0">{% trans "A VM with snapshots cannot be migrated." %}</p>
         </div>
     </div>
     {% endwith %}

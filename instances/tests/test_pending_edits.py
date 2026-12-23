@@ -342,13 +342,13 @@ class PendingEditsTestCase(TestCase):
                 self.assertEqual(buttons, {"False": off_disabled, "True": False})
 
     def test_buttons_shown_as_disabled_cannot_submit(self):
-        # running: the CPU resize, vCPU hot plug, template and disk removal forms wait for a shutdown;
-        # the title, description and video model are of the next start, saved at once
+        # running: the vCPU hot plug, template and disk removal forms wait for a shutdown;
+        # the vCPUs, title, description and video model are of the next start, saved at once
         doc = self.page(live=[disk("vda", "default", "")], config=[disk("vda", "default", "")])
         self.assertGreater(len(doc.xpath("//button[@disabled]")), 4)
         shown = doc.xpath("//button[contains(concat(' ', @class, ' '), ' disabled ')]")
         self.assertEqual([b for b in shown if b.get("disabled") is None], [])
-        for action, waits in (("resizevm_cpu", True), ("set_vcpu_hotplug", True), ("set_template", True),
+        for action, waits in (("resizevm_cpu", False), ("set_vcpu_hotplug", True), ("set_template", True),
                               ("detach_vol", True), ("delete_vol", True),
                               ("change_options", False), ("set_video_model", False)):
             with self.subTest(action):

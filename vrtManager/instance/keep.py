@@ -7,7 +7,7 @@ from copy import deepcopy
 
 from lxml import etree
 
-from .drift import counted_as, drift, hostdev_names
+from .drift import counted_as, drift, hostdev_names, source_of
 
 # what a running device has of its start alone
 STARTED = ("alias", "backingStore", "mirror")
@@ -74,6 +74,11 @@ def _clean(node, like=None):
         # a socket libvirt made for this run
         if node.get("type") == "unix" and source is not None and "/channel/" in source.get("path", ""):
             node.remove(source)
+    if node.tag == "graphics" and like is not None:
+        # a version of the history has no passwords: the console keeps the one it has
+        for name in ("passwd", "passwdValidTo"):
+            if like.get(name) and not node.get(name):
+                node.set(name, like.get(name))
     # the order it boots in is a setting of its own
     _put(node, "boot", None if like is None else like.find("boot"))
     return node
@@ -116,6 +121,8 @@ class Keeper:
 
     def cpu(self, _name):
         old, new = _section(self.saved, "cpu"), deepcopy(self.running.find("cpu"))
+        if new is None:
+            new = etree.Element("cpu")
         for tag in CPU_KEEPS:
             _put(new, tag, old.find(tag))
         if new.get("check") == "full":  # of the running one: it would refuse a start after a QEMU update
@@ -180,7 +187,18 @@ class Keeper:
         self.device(lambda node: counted_as(node) == name)
 
 
-def keep(running, saved, keys):
+def disk_files(xml):
+    """What the disks of the definition are on, CD-ROM and floppy drives aside."""
+    return {source_of(node) for node in etree.fromstring(xml).findall("devices/disk") if node.get("device", "disk") in ("disk", "lun")}
+
+
+def restorable(older, saved):
+    """Whether the disks of an older definition may come back: only the same files under other names or buses. A
+    disk added, moved, snapshot or deleted since is left as it is: the older file may be gone, or another's base."""
+    return disk_files(older) == disk_files(saved)
+
+
+def keep(running, saved, keys, exact=False):
     """(the saved XML with the running VM's settings of the keys (key_of), those of them it would still not have)."""
     keeper = Keeper(running, saved)
     # the boot order last: it is of the devices the others bring
@@ -188,4 +206,4 @@ def keep(running, saved, keys):
         kind, _sep, name = key.partition(":")
         getattr(keeper, "counted" if kind == "device" else kind)(name)
     xml = etree.tostring(keeper.saved).decode()
-    return xml, sorted(set(keys) & {key_of(row) for row in drift(running, xml)})
+    return xml, sorted(set(keys) & {key_of(row) for row in drift(running, xml, exact)})

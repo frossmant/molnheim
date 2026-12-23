@@ -970,3 +970,37 @@ html[data-density=compact] .molnheim-nav .nav-link { padding-block:.32rem; }
 .finding > div:first-of-type { grid-column:2; }
 .finding-actions { display:flex; gap:.5rem; }
 @media (max-width: 991.98px) { .finding-actions { grid-column:2; flex-wrap:wrap; } }
+
+/* the VM list's figures on one line, so that the list starts high on the page */
+.fleet-slim { grid-template-columns: repeat(auto-fit, minmax(min(9.5rem, 100%), 1fr)); gap: .6rem; }
+.fleet-slim .fleet-tile { gap: .15rem; padding: .6rem .85rem; border-radius: .7rem; font-size: .8rem; }
+.fleet-slim .fleet-tile strong { font-size: 1.15rem; }
+.fleet-slim .fleet-tile progress { height: .45rem; margin-bottom: .2rem; }
+.vm-actions { flex: 0 1 auto; }
+@media (min-width: 576px) { .vm-actions { max-width: 70%; } }
+
+.hide-empty .tree-empty { display: none; }
+.fleet-tree.closed #inventory-empty { display: none; }
+
+/* a table whose rows are cards on a phone: each cell with the name of its column (data-label) */
+@media (max-width: 767px) {
+    .table-stack thead { display: none; }
+    .table-stack, .table-stack tbody, .table-stack tr { display: block; width: 100%; }
+    .table-stack tr { padding: .5rem 0; border-bottom: 1px solid var(--bs-border-color); }
+    .table-stack :is(td, th) { display: block; border: 0; padding-block: .2rem !important; }
+    .table-stack td.d-none { display: none; }
+    .table-stack td[data-label] { display: grid; grid-template-columns: minmax(6.5rem, 40%) minmax(0, 1fr); gap: .1rem .5rem; }
+    .table-stack td[data-label]::before { content: attr(data-label); grid-row: 1 / span 9; color: var(--bs-secondary-color); font-size: .85em; }
+    .table-stack td[data-label] > * { grid-column: 2; }
+}
+
+.attention-row { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; justify-content: space-between; }
+.attention-row > :first-child { flex: 1 1 14rem; min-width: 0; }
+.attention-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+@media (max-width: 767px) { .table-stack td[data-label] > .badge { justify-self: start; } }
+/* closed above the page, the inventory's bar says what it opens */
+@media (max-width: 991px) {
+    .fleet-tree.closed #inventory-toggle { width: 100%; text-align: start; }
+    .fleet-tree.closed #inventory-toggle::after { content: attr(data-name); margin-left: .5rem; }
+}
+@media (min-width: 992px) { .fleet-results > nav.object-tabs, nav.object-tabs { flex-wrap: wrap; } }

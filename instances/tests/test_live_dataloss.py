@@ -468,7 +468,7 @@ class LiveDataLossTestCase(TestCase):
         self.assertEqual((disk.find("driver").get("cache"), disk.findtext("serial")), ("none", "molnheim-serial"))
         self.assertEqual(dom.XMLDesc(0), live)
 
-    def test_pending_options_are_shown_and_kept_by_the_next_edit_and_cpus_wait_for_shut_off(self):
+    def test_pending_options_and_vcpus_are_shown_and_kept_by_the_next_edit(self):
         from lxml import etree, html
 
         dom, inst = self.vm("options-pending", [])
@@ -485,15 +485,11 @@ class LiveDataLossTestCase(TestCase):
         options = form("change_options")
         self.assertEqual(options["title"], "molnheim-title")
         self.post("change_options", inst, {**options, "description": "molnheim-description"})
-        # vCPUs are refused: the VM would get them at its next start, past the quota counted now;
-        # the page disables their fields while it runs, so this is a direct post of both
-        response = self.post("resizevm_cpu", inst, {**form("resizevm_cpu"), "vcpu": "2", "cur_vcpu": "1"})
-        self.assertIn("Shut off the VM to change its vCPUs",
-                      [str(m) for m in get_messages(response.wsgi_request)])
+        self.post("resizevm_cpu", inst, {**form("resizevm_cpu"), "vcpu": "2", "cur_vcpu": "1"})
 
         tree = etree.fromstring(dom.XMLDesc(libvirt.VIR_DOMAIN_XML_INACTIVE))
         self.assertEqual((tree.findtext("title"), tree.findtext("description"), tree.findtext("vcpu")),
-                         ("molnheim-title", "molnheim-description", "1"))
+                         ("molnheim-title", "molnheim-description", "2"))
         self.assertEqual(dom.XMLDesc(0), live)
 
     def test_pending_boot_order_and_video_are_shown_and_a_live_only_choice_changes_nothing(self):

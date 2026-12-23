@@ -32,17 +32,15 @@ def resizevm_cpu(request, pk):
     if not _is_int(new_vcpu) or not _is_int(new_cur_vcpu) or int(new_cur_vcpu) < 1:
         messages.error(request, _("Enter a whole number of vCPUs"))
         return redirect(reverse("instances:instance", args=[instance.id]) + "#resize")
-    # a running VM would get them only at its next start, past the quota counted now
-    if instance.proxy.instance.isActive():
-        messages.error(request, _("Shut off the VM to change its vCPUs"))
-        return redirect(reverse("instances:instance", args=[instance.id]) + "#resize")
     if int(new_cur_vcpu) > int(new_vcpu):
         messages.error(request, _("The current vCPUs cannot be more than the maximum"))
         return redirect(reverse("instances:instance", args=[instance.id]) + "#resize")
 
-    quota_msg = utils.check_user_quota(
-        request.user, 0, int(new_vcpu) - vcpu, 0, 0, vm=instance
-    )
+    active = instance.proxy.instance.isActive()
+    # a running VM counts what it has until its next start, or what it gets there if that is more (utils._size_of)
+    counted = max(vcpu, instance.proxy.get_vcpu(config=True)) if active else vcpu
+    more = (max(vcpu, int(new_vcpu)) if active else int(new_vcpu)) - counted
+    quota_msg = utils.check_user_quota(request.user, 0, more, 0, 0, vm=instance)
     if not request.user.is_superuser and quota_msg:
         msg = quota_refused(quota_msg, gettext_noop("%(quota)s: cannot resize the CPU of '%(instance_name)s'."),
                             instance_name=instance.name)
@@ -52,7 +50,8 @@ def resizevm_cpu(request, pk):
         vcpu = new_vcpu
         with audit_vm(request, instance, f"set vCPUs to {cur_vcpu} (maximum {vcpu})"):
             instance.proxy.resize_cpu(cur_vcpu, vcpu)
-        messages.success(request, _("vCPUs set to %(cur)s (maximum %(max)s)") % {"cur": cur_vcpu, "max": vcpu})
+        messages.success(request, _("vCPUs set to %(cur)s (maximum %(max)s)") % {"cur": cur_vcpu, "max": vcpu}
+                         + (". " + _("The VM uses it after it is shut down and started again.") if active else ""))
     return redirect(reverse("instances:instance", args=[instance.id]) + "#resize")
 
 
@@ -65,18 +64,17 @@ def resize_memory(request, pk):
 
     new_memory = request.POST.get("memory", "")
     new_cur_memory = request.POST.get("cur_memory", "")
-    # The quota charges the maximum. An active VM keeps it (resize_mem changes
-    # only the current memory there); pass the current maximum, so a VM that
-    # shuts down meanwhile does not get an unchecked one.
-    if instance.proxy.instance.isActive():
-        new_memory = memory
+    active = instance.proxy.instance.isActive()
     if not _is_int(new_memory) or not _is_int(new_cur_memory) or int(new_cur_memory) < 1:
         messages.error(request, _("Enter a whole number for memory"))
         return redirect(reverse("instances:instance", args=[instance.id]) + "#resizevm_mem")
     if int(new_cur_memory) > int(new_memory):
         messages.error(request, _("The current memory cannot be more than the maximum"))
         return redirect(reverse("instances:instance", args=[instance.id]) + "#resizevm_mem")
-    quota_msg = utils.check_user_quota(request.user, 0, 0, int(new_memory) - memory, 0, vm=instance)
+    # the quota charges the maximum: a running VM's counts until its next start, or the one it gets there if that is more
+    counted = max(memory, instance.proxy.get_memory(config=True)) if active else memory
+    more = (max(memory, int(new_memory)) if active else int(new_memory)) - counted
+    quota_msg = utils.check_user_quota(request.user, 0, 0, more, 0, vm=instance)
     if not request.user.is_superuser and quota_msg:
         msg = quota_refused(quota_msg, gettext_noop("%(quota)s: cannot resize the memory of '%(instance_name)s'."),
                             instance_name=instance.name)
@@ -85,7 +83,8 @@ def resize_memory(request, pk):
         with audit_vm(request, instance, f"set memory to {new_cur_memory} MiB (maximum {new_memory} MiB)"):
             instance.proxy.resize_mem(new_cur_memory, new_memory)
         messages.success(request, _("Memory set to %(cur)s MiB (maximum %(max)s MiB)") % {
-            "cur": new_cur_memory, "max": new_memory})
+            "cur": new_cur_memory, "max": new_memory}
+            + (". " + _("The VM uses the maximum after it is shut down and started again.") if active and int(new_memory) != memory else ""))
 
     return redirect(reverse("instances:instance", args=[instance.id]) + "#resizevm_mem")
 

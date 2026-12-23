@@ -1,6 +1,6 @@
 {% extends "base.html" %}
-{% load i18n static %}
-{% block title %}{% trans "Host Resources" %}{% endblock %}
+{% load i18n static common_tags %}
+{% block title %}{% trans "Host resources" %}{% endblock %}
 {% block page_heading %}{% trans "Optimization" %}{% endblock %}
 {% block content %}
 {% include "tuning_tabs.html" %}
@@ -23,7 +23,7 @@
         <td>{% if host.sample.memory != None %}{{ host.sample.memory }}%{% else %}—{% endif %}</td>
         <td>{% if host.sample.storage != None %}{{ host.sample.storage }}%{% else %}—{% endif %}</td>
         {% else %}<td>—</td><td>—</td><td>—</td>{% endif %}
-        <td>{{ host.sample.at|date:"Y-m-d H:i T"|default:"—" }}</td>
+        <td>{{ host.sample.at|when|default:"—" }}</td>
     </tr>
 {% empty %}
     <tr><td colspan="6">{% trans "Waiting for first sample" %}</td></tr>

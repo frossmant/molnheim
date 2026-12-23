@@ -1,29 +1,52 @@
-{% load i18n %}
+{% load i18n operations common_tags %}
 {# what to know of the VM, under the meters of its overview; the badge by its name leads here (views.instance: notice_count) #}
 <section class="mb-3" id="vm-notifications" aria-labelledby="vm-notifications-title" tabindex="-1">
   <h2 class="h5" id="vm-notifications-title">{% trans "Notifications" %}</h2>
   {% if can_see_details and instance.config_drift %}
-  <form class="alert alert-warning" method="post" action="{% url 'instances:keep_running' instance.id %}">{% csrf_token %}
-    <input type="hidden" name="seen" value="{{ instance.drift_seen }}">
+  <div class="alert alert-warning">
+    <form id="keep-running" method="post" action="{% url 'instances:keep_running' instance.id %}">{% csrf_token %}<input type="hidden" name="seen" value="{{ instance.drift_seen }}"></form>
     <strong><i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i> {% trans "The running configuration of this virtual machine differs from its saved settings." %}</strong>
-    {% if can_fix %}
-    <div>{% trans "Fix Settings saves the running settings; the VM is not restarted. To use the saved ones instead, shut it down and start it again. A restart from inside the guest is not enough." %}</div>
-    <button type="submit" class="btn btn-sm btn-primary mt-2" data-confirm="{% trans 'Save the running values of the chosen settings? Changes that wait for the next start are lost.' %}">{% trans "Fix Settings" %}</button>
-    {% else %}
-    <div>{% trans "Shut it down and start it again to use the saved ones. A restart from inside the guest is not enough." %}</div>
+    <div>{% trans "The saved settings are used once the VM is shut down and started. A reboot inside the guest is not enough." %}</div>
+    {% if can_power and "poweroff" in power_actions or can_fix %}
+    <div class="d-flex flex-wrap gap-2 mt-2">
+      {% if can_power and "poweroff" in power_actions %}
+      <form method="post" action="{% url 'instances:restart_vm' instance.id %}">{% csrf_token %}{% submission_key %}
+        <button type="submit" class="btn btn-sm btn-primary" data-confirm="{% trans 'Restart the VM? Its guest is asked to shut down and the VM starts with its saved settings. Nothing is forced.' %}">{% trans "Restart to use saved settings" %}</button>
+      </form>
+      {% if request.user.is_superuser %}
+      <div class="dropdown">
+        <button type="button" class="btn btn-sm btn-outline-primary dropdown-toggle" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">{% trans "Restart later" %}</button>
+        <form class="dropdown-menu p-3" style="width:min(19rem,90vw)" method="post" action="{% url 'instances:restart_vm' instance.id %}">{% csrf_token %}
+          <label class="form-label" for="restart-due">{% trans "Restart at (your time)" %}</label>
+          <input class="form-control form-control-sm mb-2" type="datetime-local" id="restart-due" required data-utc="due"><input type="hidden" name="due">
+          <button type="submit" class="btn btn-sm btn-primary" name="when" value="later">{% trans "Schedule" %}</button>
+        </form>
+      </div>
+      {% endif %}
+      {% endif %}
+      {% if can_fix %}
+      <button type="submit" form="keep-running" class="btn btn-sm btn-outline-primary" data-confirm="{% trans 'Save the running values of the chosen settings? Changes that wait for the next start are lost.' %}">{% trans "Keep running settings" %}</button>
+      {% endif %}
+    </div>
     {% endif %}
-    {# its boxes are sent with the button above, closed too: all are chosen until one is cleared #}
+    {% if restart_due %}
+    <form class="mt-2 small" method="post" action="{% url 'instances:restart_vm' instance.id %}">{% csrf_token %}
+      <i class="bi bi-clock" aria-hidden="true"></i> {% blocktrans with when=restart_due.due|when %}Restarts {{ when }}.{% endblocktrans %}
+      {% if request.user.is_superuser %}<button type="submit" class="btn btn-sm btn-link p-0 align-baseline" name="when" value="cancel">{% trans "Cancel" %}</button>{% endif %}
+    </form>
+    {% endif %}
+    {# its boxes are sent with Keep running settings, closed too: all are chosen until one is cleared #}
     <details class="mt-2">
       <summary>{% blocktrans count counter=instance.config_drift|length %}{{ counter }} difference{% plural %}{{ counter }} differences{% endblocktrans %}</summary>
       {# the values name files and devices of the host: for its administrators #}
       {% if request.user.is_superuser %}
       <div class="table-responsive"><table class="table table-sm mb-0 mt-2 small">
         <thead><tr>{% if can_fix %}<th scope="col"><span class="visually-hidden">{% trans "Choose" %}</span></th>{% endif %}<th scope="col">{% trans "Setting" %}</th><th scope="col">{% trans "Running" context "settings" %}</th><th scope="col">{% trans "Saved" context "settings" %}</th></tr></thead>
-        <tbody>{% for row in instance.config_drift %}<tr>{% if can_fix %}<td><input class="form-check-input" type="checkbox" name="keep" value="{{ row.key }}" id="keep-{{ forloop.counter }}" checked></td>{% endif %}<th scope="row" class="fw-normal text-break">{% if can_fix %}<label for="keep-{{ forloop.counter }}">{{ row.label }}</label>{% else %}{{ row.label }}{% endif %}</th><td class="text-break">{{ row.now }}</td><td class="text-break">{{ row.next }}</td></tr>{% endfor %}</tbody>
+        <tbody>{% for row in instance.config_drift %}<tr>{% if can_fix %}<td><input class="form-check-input" type="checkbox" name="keep" form="keep-running" value="{{ row.key }}" id="keep-{{ forloop.counter }}" checked></td>{% endif %}<th scope="row" class="fw-normal text-break">{% if can_fix %}<label for="keep-{{ forloop.counter }}">{{ row.label }}</label>{% else %}{{ row.label }}{% endif %}</th><td class="text-break">{{ row.now }}</td><td class="text-break">{{ row.next }}</td></tr>{% endfor %}</tbody>
       </table></div>
       {% else %}<ul class="mb-0 mt-1">{% for row in instance.config_drift %}<li class="text-break">{{ row.label }}</li>{% endfor %}</ul>{% endif %}
     </details>
-  </form>
+  </div>
   {% endif %}
   {% if can_snapshot and instance.snapshot_warning %}
   <div class="alert alert-warning" role="status"><i class="bi bi-exclamation-triangle-fill"></i>

@@ -317,7 +317,7 @@ class LocalUploadTests(LocalPool, UploadTestCase):
             self.compute.delete()
         Compute.objects.filter(pk=self.compute.pk).delete()  # the row gone without Compute.delete()
         op = jobs.cancel(op.pk, self.admin)
-        self.assertEqual((op.state, words(op.error)), (Operation.FAILED, "The compute was deleted"))
+        self.assertEqual((op.state, words(op.error)), (Operation.FAILED, "The host was deleted"))
 
     def test_ending_before_anything_was_created_needs_no_connection(self):
         op = jobs.submit("volume.upload", self.admin, {"compute": self.compute.pk, "pool": "default",

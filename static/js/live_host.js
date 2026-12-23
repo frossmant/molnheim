@@ -31,7 +31,7 @@
         const scroll = [...target.querySelectorAll(".table-responsive")].map(table => table.scrollLeft);
         target.replaceChildren(...body.childNodes);
         target.querySelectorAll(".table-responsive").forEach((table, i) => { table.scrollLeft = scroll[i] || 0; });
-        status.textContent = status.dataset.updated + " " + new Date().toLocaleTimeString();
+        status.textContent = status.dataset.updated + " " + localTime(new Date(), "t");
     }, 0);
     button.addEventListener("click", () => {
         paused = !paused;

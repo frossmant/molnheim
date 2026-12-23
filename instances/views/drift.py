@@ -6,6 +6,7 @@ from django.views.decorators.http import require_POST
 from libvirt import libvirtError
 
 from admin.decorators import superuser_only
+from instances.models import SavedConfig
 from logs.audit import audit_vm
 from molnheim.middleware import error_text
 from vrtManager.instance.keep import key_of
@@ -29,6 +30,7 @@ def keep_running(request, pk):
         return _back(request, pk, "vm-notifications")
     names = ", ".join(f"{key_of(row).removesuffix(':')} {row[3] or '-'} -> {row[2] or '-'}" for row in rows if key_of(row) in chosen)
     try:
+        SavedConfig.note(vm, vm.inst_xml)  # what is overwritten can be rolled back
         with audit_vm(request, vm, f"save the running settings: {names}"):
             vm.proxy.keep_running(sorted(chosen), vm.inst_xml)
     except libvirtError as err:

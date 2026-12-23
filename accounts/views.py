@@ -308,7 +308,7 @@ def user_instance_create(request, user_id):
         "common/form.html",
         {
             "form": form,
-            "title": _("Create user instance"),
+            "title": _("Give a VM to the user"),
             "searchable": True,
         },
     )
@@ -343,7 +343,7 @@ def user_instance_update(request, pk):
         "common/form.html",
         {
             "form": form,
-            "title": _("Update user instance"),
+            "title": _("Change the rights on a VM"),
         },
     )
 

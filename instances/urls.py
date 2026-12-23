@@ -2,8 +2,10 @@ from django.urls import path
 
 from . import own_vm, views
 from .views.drift import keep_running
+from .views.history import history, restore_settings
 from .views.manage import manage
 from .views.quick import quick_action
+from .views.restart import restart_vm
 from .views.hardware import rename_vm
 from .views.own_hardware import add_card, add_disk, remove_card, remove_disk
 from .fixes import apply_fixes, suggested_fixes
@@ -22,6 +24,9 @@ urlpatterns = [
     path("<int:pk>/fixes/", suggested_fixes, name="suggested_fixes"),
     path("<int:pk>/fixes/apply/", apply_fixes, name="apply_fixes"),
     path("<int:pk>/keep-running/", keep_running, name="keep_running"),
+    path("<int:pk>/history/", history, name="history"),
+    path("<int:pk>/history/<int:kept>/restore/", restore_settings, name="restore_settings"),
+    path("<int:pk>/restart/", restart_vm, name="restart_vm"),
     path("states/", views.states, name="states"),
     path("find_address/", views.find_address, name="find_address"),
     path("report.xlsx", views.vm_report, name="vm_report"),

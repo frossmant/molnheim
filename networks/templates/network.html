@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n common_tags %}
 {% load static %}
 {% load bootstrap_icons %}
 
@@ -223,7 +223,7 @@
                             <td class="text-nowrap">
                                 {% if lease.expires %}
                                     <div>{% blocktrans with time=lease.expires|timeuntil %}in {{ time }}{% endblocktrans %}</div>
-                                    <div class="small text-body-secondary">{{ lease.expires|date:"Y-m-d H:i" }}</div>
+                                    <div class="small text-body-secondary">{{ lease.expires|when }}</div>
                                 {% else %}
                                     {% trans "Never" %}
                                 {% endif %}

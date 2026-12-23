@@ -63,5 +63,5 @@ class MovedWhileWaitingTestCase(TestCase):
                              {"delete_disk": "on", "submission_key": "key-moved001"})
         op = Operation.objects.get(kind="instance.delete")
         Instance.objects.filter(pk=self.vm.pk).update(compute=self.target)
-        with self.assertRaisesMessage(OperationError, "The VM moved to another compute"):
+        with self.assertRaisesMessage(OperationError, "The VM moved to another host"):
             DeleteInstance().precheck(op, None)

@@ -131,6 +131,7 @@ POWER_AND_CONSOLE = {
     "instances:poweroff",
     "instances:powercycle",
     "instances:force_off",
+    "instances:restart_vm",
     "compute-instance-poweron",
     "compute-instance-poweroff",
     "compute-instance-powercycle",

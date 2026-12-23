@@ -102,7 +102,7 @@
             tbody.empty();
             $.each(data, function (id, row) {
                 $("<tr>")
-                    .append($("<td>").addClass("text-nowrap").text(row['date']))
+                    .append($("<td>").addClass("text-nowrap").text(localTime(new Date(row['at']), 's')))
                     .append($("<td>").text(row['user']))
                     .append($("<td>").text(row['message']))
                     .append($("<td>").text(row['result']))

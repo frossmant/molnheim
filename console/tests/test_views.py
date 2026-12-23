@@ -184,7 +184,7 @@ class ConsoleViewsTestCase(TestCase):
         # console's own error page, without the VM's name or a console token
         self.assertEqual(response.status_code, 403)
         self.assertTemplateUsed(response, "console-error.html")
-        self.assertIn("permission", response.content.decode("utf-8").lower())
+        self.assertContains(response, "You may not open this console", status_code=403)
         self.assertNotContains(response, "vm-alpha", status_code=403)
         self.assertNotIn("token", response.context)
 

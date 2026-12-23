@@ -94,7 +94,7 @@
         }
         await Promise.all([scan(), scan()]);
         scanning = false;
-        status.textContent = new Date().toLocaleTimeString();
+        status.textContent = localTime(new Date(), "t");
         display();
     }
     refresh();

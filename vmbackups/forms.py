@@ -85,7 +85,7 @@ class PolicyForm(forms.ModelForm):
     hosts that have a pool of its target (a tag's: those that have it now). The fields of
     the other two are not read: a choice left in them is not saved."""
 
-    SCOPES = {"compute": _("Every VM of a compute"), "instances": _("These VMs"), "tag": _("Every VM with a tag")}
+    SCOPES = {"compute": _("Every VM of a host"), "instances": _("These VMs"), "tag": _("Every VM with a tag")}
     scope = forms.ChoiceField(label=_("Which VMs"), choices=SCOPES.items(), widget=forms.RadioSelect, initial="compute")
 
     class Meta:

@@ -338,13 +338,14 @@ class ResizeMemTestCase(unittest.TestCase):
         )
         p._defineXML.assert_not_called()
 
-    def test_an_active_vm_whose_next_start_has_a_lower_maximum_changes_nothing(self):
-        # set with virsh --config: the running VM's maximum is higher
+    def test_an_active_vm_gets_another_maximum_at_its_next_start(self):
         p = proxy(active=True)
-        p._XMLDesc = lambda flags: "<domain><memory>65536</memory></domain>"
-        with self.assertRaisesRegex(util.OperationError, "next start has a maximum memory"):
-            p.resize_mem(96, 160)
+        p._XMLDesc = lambda flags: "<domain><memory>131072</memory><currentMemory>131072</currentMemory></domain>"
+        p.resize_mem(160, 192)  # above what it runs with: nothing changes now
         p.instance.setMemoryFlags.assert_not_called()
+        self.assertEqual((defined(p).findtext("memory"), defined(p).findtext("currentMemory")), (str(192 * 1024), str(160 * 1024)))
+        p.resize_mem(96, 192)
+        p.instance.setMemoryFlags.assert_called_once_with(96 * 1024, VIR_DOMAIN_AFFECT_LIVE)
 
     def test_a_stopped_vm_gets_both_values_in_its_definition(self):
         p = proxy(active=False)

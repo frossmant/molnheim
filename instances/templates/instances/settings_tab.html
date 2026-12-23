@@ -19,7 +19,7 @@
     <!-- Nav tabs -->
     <div class="card settings-layout">
     <div class="settings-menu">
-    <ul class="nav nav-pills p-2 small" role="tablist" aria-label="{% trans 'Instance settings' %}">
+    <ul class="nav nav-pills p-2 small" role="tablist" aria-label="{% trans 'VM settings' %}">
         {% if can_see_details and instance.guest_agent_ready %}
             <li class="nav-item" role="presentation">
                 <button class="px-1 nav-link" data-bs-toggle="tab" id="osinfo-tab" data-bs-target="#osinfo" type="button" role="tab" aria-controls="osinfo" aria-selected="false">
@@ -259,7 +259,7 @@
                                 {% endif %}
                             </div>
                             <div class="col-12 col-md-4 d-flex flex-wrap justify-content-md-end gap-2">
-                                <form class="d-inline" action="{% url 'instances:edit_volume' instance.id %}" method="post" aria-label="{% trans "Edit instance volume form" %}">
+                                <form class="d-inline" action="{% url 'instances:edit_volume' instance.id %}" method="post" aria-label="{% trans "Edit disk form" %}">
                                     {% csrf_token %}
                                     <input type="hidden" name="path" value="{{ disk.path|default:'' }}">
                                     <input type="hidden" name="dev" value="{{ disk.dev }}">
@@ -580,7 +580,7 @@
             {% if instance.status != 5 %}
                 <p class="small text-body-secondary" id="xml-next-start">{% trans "This is the definition for the VM's next start; a saved change applies then." %}</p>
             {% endif %}
-            <form action="{% url 'instances:change_xml' instance.id %}" method="post" role="form" aria-label="{% trans 'Edit instance XML form' %}" id="xml-form">
+            <form action="{% url 'instances:change_xml' instance.id %}" method="post" role="form" aria-label="{% trans 'Edit XML form' %}" id="xml-form">
                 {% csrf_token %}
                 <div class="xml-editor mb-3">
                     <textarea id="editor">{{ instance.inst_xml }}</textarea>
@@ -612,7 +612,7 @@
         <div role="tabpanel" class="tab-pane" id="users">
             <section aria-labelledby="owners-heading">
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
-                    <h2 class="h6 mb-0" id="owners-heading">{% trans "Instance owners" %}</h2>
+                    <h2 class="h6 mb-0" id="owners-heading">{% trans "VM owners" %}</h2>
                     {% include 'add_instance_owner_block.html' %}
                 </div>
                 <p class="small text-body-secondary">{% trans "Choose a role when adding a user. Edit their access to customize individual permissions." %}</p>

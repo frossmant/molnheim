@@ -1,4 +1,4 @@
-{% load i18n %}
+{% load i18n common_tags %}
 <div id="matrix-result">
 {% if offline %}<p class="text-warning">{% trans "Unavailable" %} · {{ offline|join:", " }}</p>{% endif %}
 {% if warnings %}<div class="alert alert-warning" role="status"><strong>{% trans "Shared storage needs attention" %}</strong>
@@ -13,7 +13,7 @@
 <tbody>{% for row in rows %}<tr>
 <td class="fw-semibold">{{ row.name }}{% if row.is_backup %} <span class="badge text-bg-primary">{% trans "Backup" %}</span>{% endif %}{% if row.is_media %} <span class="badge text-bg-secondary">{% trans "Media" %}</span>{% endif %}</td><td>{{ row.pool.type|default:"—" }}</td>
 <td style="min-width: 13rem">{% if row.shared %}{% include "computes/pool_bar.html" with pool=row.pool hide_name=True %}{% else %}<span class="small text-body-secondary">{% trans "Capacity unavailable" %}</span>{% endif %}</td>
-<td>{% if not row.healthy %}<span class="text-warning">{% trans "Needs attention" %}</span>{% elif row.verified %}<span class="text-success">{% trans "Last verified" %}</span><small class="d-block">{{ row.checked|date:"Y-m-d H:i T" }}</small>{% elif row.shared %}{% trans "Shared" %}{% else %}<span class="text-warning">{% trans "Needs attention" %}</span>{% endif %}</td>
+<td>{% if not row.healthy %}<span class="text-warning">{% trans "Needs attention" %}</span>{% elif row.verified %}<span class="text-success">{% trans "Last verified" %}</span><small class="d-block">{{ row.checked|when }}</small>{% elif row.shared %}{% trans "Shared" %}{% else %}<span class="text-warning">{% trans "Needs attention" %}</span>{% endif %}</td>
 {% for host,pool,issue in row.cells %}<td>
 {% if pool %}<a href="{% url 'storage' host.pk row.name %}">{% endif %}
 {% if issue %}<strong class="text-warning">{{ issue }}</strong>{% else %}<span class="text-success">{% trans "Active" %}</span>{% if pool.type == "dir" and not row.verified %} · {% trans "Mount unverified" %}{% endif %}{% endif %}

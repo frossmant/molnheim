@@ -18,7 +18,7 @@
     </a>
     <template>
       {% if branch.kind == "host" %}
-        <a href="{% url 'instances' branch.pk %}">{% trans "Instances" %}</a>
+        <a href="{% url 'instances' branch.pk %}">{% trans "Virtual machines" %}</a>
         <a href="{% url 'storages' branch.pk %}">{% trans "Storage" %}</a>
         <a href="{% url 'networks' branch.pk %}">{% trans "Networks" %}</a>
         <a href="{% url 'compute_diagnostics' branch.pk %}">{% trans "Diagnostics" %}</a>
@@ -53,7 +53,7 @@
         <a href="{% url 'placement' %}?create=site&amp;{{ branch.query }}">{% trans "Create site" %}</a>
       {% elif branch.kind == "group" %}
         {% if branch.cluster_id %}
-        <a href="{% url 'instances:index' %}?new=1&amp;{{ branch.query }}">{% trans "Create New Virtual Machine" %}</a>
+        <a href="{% url 'instances:index' %}?new=1&amp;{{ branch.query }}">{% trans "New virtual machine" %}</a>
         <a href="{% url 'placement' %}?manage={{ branch.cluster_id }}&amp;group=1&amp;parent={{ branch.full|urlencode }}">{% trans "Add Group" %}</a>
         <a data-edit="{{ branch.name }}" href="{% url 'placement' %}?manage={{ branch.cluster_id }}&amp;change=group&amp;old={{ branch.full|urlencode }}">{% trans "Edit Group" %}</a>
         <a class="text-danger" {% if branch.count %}aria-disabled="true" title="{% trans 'Move all VMs out of this group and its subgroups first.' %}"{% else %}href="{% url 'placement' %}?manage={{ branch.cluster_id }}&amp;change=remove&amp;old={{ branch.full|urlencode }}"{% endif %}>{% trans "Remove Group" %}</a>

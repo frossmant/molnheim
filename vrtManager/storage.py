@@ -303,7 +303,7 @@ class wvmStorage(wvmConnect):
         host's lock, which a host that does not answer would hold meanwhile."""
         path = self.pool.storageVolLookupByName(name).path()
         if path in elsewhere([path]):
-            raise util.InUse(gettext_noop("Volume %(name)s is in use on another compute that shares this storage"), name=name)
+            raise util.InUse(gettext_noop("Volume %(name)s is in use on another host that shares this storage"), name=name)
 
     def volume_users(self):
         """{path: VM names, sorted} of the paths this host uses (path_users): none for

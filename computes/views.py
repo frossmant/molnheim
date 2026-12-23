@@ -380,6 +380,11 @@ def overview(request, compute_id):
                "bulk": Operation.objects.filter(kind="host.bulk_migrate", resource=claims.compute_key(compute.pk))
                .filter(Q(created_at__gte=compute.maintenance_since) | Q(state__in=Operation.ACTIVE))
                .order_by("-created_at").first() if compute.maintenance else None}
+    if compute.maintenance:
+        from .jobs import brought_away
+        from .rounds import round_url
+
+        context.update(away=len(brought_away(compute)), round_url=round_url(compute))
     context["bulk_running"] = context["bulk"] is not None and context["bulk"].state in Operation.ACTIVE
     if context["connected"]:
         diagnostics.record_success(compute)

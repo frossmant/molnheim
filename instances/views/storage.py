@@ -346,7 +346,7 @@ def delete_vol_action(request, pk, tab):
     if disk is None or not disk["storage"] or not disk["image"]:
         messages.error(
             request,
-            _("Disk %(dev)s is not a storage volume of this instance") % {"dev": dev},
+            _("Disk %(dev)s is not a storage volume of this VM") % {"dev": dev},
         )
         return _back(request, pk, tab)
     # its saved state starts with the disk: the volume must stay until then

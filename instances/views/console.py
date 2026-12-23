@@ -46,10 +46,7 @@ def update_console(request, pk):
                     if not instance.proxy.set_console_passwd(password):
                         raise util.OperationError("The VM has no graphics device")
             except util.OperationError:
-                msg = _(
-                    "Error setting console password. "
-                    + "You should check that your instance have an graphic device."
-                )
+                msg = _("The console password could not be set. Check that the VM has a graphics device.")
                 messages.error(request, msg)
 
         if "keymap" in form.changed_data:

@@ -245,6 +245,49 @@ class BulkMigrate(Migrations):
         return source, "", "", message if state == Operation.SUCCEEDED else f"{message} ({state})"
 
 
+def brought_away(compute):
+    """[(VM, host)]: the VMs that bulk migrations moved off the host since it went in maintenance, and that are
+    still where they went."""
+    jobs_of = Operation.objects.filter(kind="host.bulk_migrate", resource=claims.compute_key(compute.pk),
+                                       created_at__gte=compute.maintenance_since)
+    went = {}
+    for params in Operation.objects.filter(parent__in=jobs_of, kind="instance.migrate", state=Operation.SUCCEEDED).order_by(
+            "created_at").values_list("params", flat=True):
+        went[params["instance"]] = params["target"]
+    return [(pk, host) for pk, host in Instance.objects.filter(pk__in=went).order_by("pk").values_list("pk", "compute_id")
+            if went[pk] == host != compute.pk]
+
+
+@register
+class BringBack(Migrations):
+    """Migrates the VMs that a host's maintenance moved away back to it: one that cannot go now stays, skipped."""
+
+    name = "host.bring_back"
+    label = gettext_noop("Bring VMs back")
+
+    def normalize(self, raw):
+        moves = {int(vm): int(source) for vm, source in raw["moves"]}
+        return {"compute": int(raw["compute"]), "parallel": int(raw["parallel"]),
+                "moves": [[vm, source] for vm, source in sorted(moves.items())]}
+
+    def moves(self, params):
+        return [(vm, source, params["compute"]) for vm, source in params["moves"]]
+
+    def look(self, op, vm, target):
+        instance = Instance.objects.select_related("compute").get(pk=vm)
+        if reason := Reach(SimpleNamespace(user=op.user)).refusal(instance, target):
+            raise Skipped(reason)
+
+    def plan(self, user, params):
+        compute = Compute.objects.get(pk=params["compute"])
+        return Plan(claims={claims.bulk_migrate_key(): Claim.EXCLUSIVE}, resource=claims.compute_key(compute.pk),
+                    label=compute.name, intent={"started": {}, "where": _where(self.hosts(params))})
+
+    def log_entry(self, op, state):
+        message = f"Bring back {len(op.params['moves'])} VMs"
+        return op.resource_label, "", "", message if state == Operation.SUCCEEDED else f"{message} ({state})"
+
+
 @register
 class Balance(Migrations):
     """Migrates running VMs between hosts, as the Balance page proposed, to

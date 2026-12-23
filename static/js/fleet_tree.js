@@ -43,8 +43,10 @@
         toggle.setAttribute('aria-label', toggle.title);
         toggle.firstElementChild.className = collapsed ? 'bi bi-chevron-bar-right' : 'bi bi-chevron-bar-left';
         search.hidden = scroll.hidden = collapsed;
+        tree.classList.toggle('closed', collapsed);
     }
-    setCollapsed(read('collapsed') === '1');
+    // on a phone it is above the page, not beside it: closed until it is opened
+    setCollapsed(read('collapsed') === null ? matchMedia('(max-width: 991px)').matches : read('collapsed') === '1');
     toggle.onclick = () => {
         setCollapsed(!scroll.hidden);
         save('collapsed', scroll.hidden ? '1' : '0');
@@ -59,6 +61,23 @@
             if (!search.value.trim()) save(node.dataset.key, node.open ? '1' : '0');
         });
     }
+    // branches with neither a host nor a VM, hidden while the reader wants it so
+    const empties = tree.querySelector('#inventory-empty');
+    const bare = nodes.filter(node => !node.querySelector('[data-host]') && !node.parentElement.closest('details:has([data-host])'));
+    function hideEmpty(hidden) {
+        tree.classList.toggle('hide-empty', hidden);
+        empties.setAttribute('aria-pressed', String(hidden));
+        empties.title = hidden ? empties.dataset.show : empties.dataset.hide;
+        empties.setAttribute('aria-label', empties.title);
+        empties.firstElementChild.className = hidden ? 'bi bi-eye-slash' : 'bi bi-eye';
+        try { localStorage.setItem(prefix + 'empty', hidden ? '1' : '0'); } catch {}
+    }
+    for (const node of bare) node.classList.add('tree-empty');
+    empties.hidden = !bare.length;
+    let hideNow = false;
+    try { hideNow = localStorage.getItem(prefix + 'empty') === '1'; } catch {}
+    hideEmpty(hideNow);
+    empties.onclick = () => hideEmpty(!tree.classList.contains('hide-empty'));
     scroll.scrollTop = Number(read('scroll'));
     const active = scroll.querySelector('[aria-current]');
     if (active) {

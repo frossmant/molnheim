@@ -56,11 +56,11 @@ class LogsPageTests(TestCase):
         page = self.page(q="bob")
         self.assertTrue(page.xpath("//a[contains(@href, 'page=2') and contains(@href, 'q=bob')]"))
 
-    def test_dates_have_the_year_and_the_time_zone(self):
+    def test_dates_have_the_year_and_utc_until_the_browser_shows_its_own(self):
         page = self.page(q="alice")
-        self.assertIn("Date (UTC)", [" ".join(th.text_content().split()) for th in page.xpath("//thead//th")])
+        self.assertIn("Date", [" ".join(th.text_content().split()) for th in page.xpath("//thead//th")])
         log = Logs.objects.get(user="alice")
-        self.assertEqual(self.rows(page)[0][1], log.date.strftime("%Y-%m-%d %H:%M:%S"))
+        self.assertEqual(self.rows(page)[0][1], log.date.strftime("%Y-%m-%d %H:%M:%S UTC"))
 
     def test_a_vm_row_links_the_vm_while_it_is_there(self):
         # not its user or host: the row keeps their names, which another may take later

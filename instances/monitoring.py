@@ -18,7 +18,7 @@ from computes import diagnostics, hardware
 from computes.models import Compute
 from operations.alerts import alert
 from operations.utils import say
-from .models import HostAlarm, HostSample, Instance, MonitorEvent
+from .models import HostAlarm, HostSample, Instance, MonitorEvent, SavedConfig
 
 METRICS = ("cpu", "memory", "storage")
 _pending = {}
@@ -160,6 +160,8 @@ def sample_guests(host):
     busy = inventory_activity()
     guests = {vm.uuid: vm for vm in Instance.objects.select_related(None).filter(
         compute=host, is_template=False).only("uuid", "tuning_samples", "disk_warning", "config_differs")}
+    # the last kept settings of each: only another one is written
+    kept = dict(SavedConfig.objects.filter(instance__in=[vm.pk for vm in guests.values()]).order_by("pk").values_list("instance", "digest"))
     for domain, values in records:
         uuid = domain.UUIDString()
         vm = guests.get(uuid)
@@ -171,7 +173,9 @@ def sample_guests(host):
             if uuid not in busy:
                 xml = domain.XMLDesc(0)
                 warning = snapshot_warning(xml)
-                differs = is_running(xml) and bool(drift(xml, domain.XMLDesc(libvirt.VIR_DOMAIN_XML_INACTIVE)))
+                saved = domain.XMLDesc(libvirt.VIR_DOMAIN_XML_INACTIVE) if is_running(xml) else xml
+                differs = saved is not xml and bool(drift(xml, saved))
+                SavedConfig.note(vm, saved, last=kept.get(vm.pk))
         except libvirtError:
             pass
         if (warning, differs) != (vm.disk_warning, vm.config_differs):

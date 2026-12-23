@@ -46,7 +46,7 @@ from molnheim.middleware import error_text, same_origin_referer
 from vrtManager import util
 from vrtManager.instance import BYTES_MAX, IOPS_MAX, USAGE_MAX_WINDOW, VIR_ERR_AGENT_COMMAND_TIMEOUT
 from vrtManager.nodedevs import device_names
-from instances.models import Instance
+from instances.models import Instance, PowerSchedule
 from instances.activity import activity, current_job, inventory_activity
 from vmbackups.utils import backup_problem, vm_tab
 
@@ -434,6 +434,7 @@ def _instance_page(request, pk, instance, compute):
         "can_change": can_change,
         "can_clone": can_clone,
         "can_snapshot": can_snapshot,
+        "restart_due": PowerSchedule.objects.filter(instance=instance, action="restart", daily=False).order_by("due").first(),
         "power_actions": power_actions,
         "vdi_reachable": vdi_reachable,
         "guest_access_ready": guest_access_ready,

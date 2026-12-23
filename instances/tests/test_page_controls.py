@@ -140,8 +140,8 @@ class PageControlsTestCase(PageControls, TestCase):
             self.controls(self.user("hdr-owner", owner={}))
             owner_page = lxml_html.fromstring(self.last_page)
         links = "//nav[@aria-label='Location']/a"
-        self.assertEqual([a.text_content().strip() for a in admin_page.xpath(links)], ["ctl-compute", "Instances"])
-        self.assertEqual([a.text_content().strip() for a in owner_page.xpath(links)], ["Instances"])
+        self.assertEqual([a.text_content().strip() for a in admin_page.xpath(links)], ["ctl-compute", "Virtual machines"])
+        self.assertEqual([a.text_content().strip() for a in owner_page.xpath(links)], ["Virtual machines"])
         self.assertIn("Guest agent not connected", self.last_page)
         self.assertIn("vda 2\xa0GiB · vdb 1\xa0GiB", self.last_page)
         # filled by its script once the page has loaded ("—" when it has none)

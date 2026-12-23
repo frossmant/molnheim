@@ -1,5 +1,9 @@
+import hashlib
+from contextlib import suppress
+
 from computes.models import Compute
 from django.db import models
+from django.utils import timezone
 from django.utils.functional import cached_property
 from django.utils.translation import gettext_lazy as _
 from libvirt import (
@@ -10,8 +14,9 @@ from libvirt import (
     VIR_DOMAIN_SNAPSHOT_LIST_INTERNAL,
     libvirtError,
 )
+from lxml import etree
 from operations import claims
-from operations.models import Claim
+from operations.models import Claim, Operation
 from vrtManager.instance import PERSISTENT_XML, wvmInstance
 
 from .states import DISK_ERRORS, REASONS
@@ -274,6 +279,10 @@ class Instance(models.Model):
         return self.proxy.get_memory(config=True)
 
     @cached_property
+    def config_cur_memory(self) -> int:
+        return self.proxy.get_cur_memory(config=True)
+
+    @cached_property
     def config_title(self) -> str:
         """Title and description of the persistent definition, which the
         options form changes."""
@@ -484,7 +493,9 @@ class Instance(models.Model):
         Instance.objects.filter(pk=self.pk, uuid=self.uuid).update(config_differs=False)
 
     def note_drift(self):
-        """Keeps what config_drift says for the inventory, which does not read each VM."""
+        """Keeps what config_drift says for the inventory, which does not read each VM, and the saved settings if new."""
+        with suppress(libvirtError):
+            SavedConfig.note(self, self.inst_xml)
         if self.config_drift is not None and self.config_differs != bool(self.config_drift):
             self.config_differs = bool(self.config_drift)
             Instance.objects.filter(pk=self.pk, uuid=self.uuid).update(config_differs=self.config_differs)
@@ -630,6 +641,55 @@ class VMProfile(models.Model):
     cloud = models.TextField(blank=True)
     keep = models.PositiveSmallIntegerField(default=0)
     baseline = models.JSONField(default=dict)
+
+
+class SavedConfig(models.Model):
+    """The saved settings of a VM as they were, to compare and roll back (instances.views.history). Noted when a
+    page or a job has read them and by the monitor, so also what changed outside the panel. Without passwords."""
+    KEPT = 50
+
+    instance = models.ForeignKey(Instance, on_delete=models.CASCADE, related_name="saved_configs")
+    at = models.DateTimeField(default=timezone.now, editable=False)
+    xml = models.TextField(editable=False)
+    digest = models.CharField(max_length=64, editable=False)
+    # what the panel did last on the VM before: its words and user, empty when it did nothing
+    cause = models.CharField(max_length=255, blank=True, default="", editable=False)
+    username = models.CharField(max_length=150, blank=True, default="", editable=False)
+
+    class Meta:
+        ordering = ["-pk"]
+
+    @staticmethod
+    def clean_xml(xml):
+        tree = etree.fromstring(xml)
+        for node in tree.xpath("devices/graphics"):
+            for name in ("passwd", "passwdValidTo"):
+                node.attrib.pop(name, None)
+        return etree.tostring(tree).decode()
+
+    @classmethod
+    def note(cls, vm, xml, last=None):
+        """Keeps the definition if it is another than the last kept; last: that one's digest, read already."""
+        from operations.jobs import action_of
+
+        xml = cls.clean_xml(xml)
+        digest = hashlib.sha256(xml.encode()).hexdigest()
+        if last == digest:
+            return
+        newest = cls.objects.filter(instance=vm).only("digest", "at").first()
+        if newest and newest.digest == digest:
+            return
+        cause, username = "", ""
+        if newest:
+            op = Operation.objects.filter(resource=claims.instance_key(vm.uuid), state=Operation.SUCCEEDED,
+                                          finished_at__gte=newest.at).order_by("-finished_at").first()
+            if op:
+                cause, username = action_of(op), op.username
+        if not Instance.objects.filter(pk=vm.pk).exists():  # deleted meanwhile
+            return
+        cls.objects.create(instance_id=vm.pk, xml=xml, digest=digest, cause=str(cause)[:255], username=username)
+        kept = cls.objects.filter(instance=vm).values_list("pk", flat=True)[:cls.KEPT]
+        cls.objects.filter(instance=vm).exclude(pk__in=list(kept)).delete()
 
 
 class PowerSchedule(models.Model):

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n common_tags %}
 {% load bootstrap_icons %}
 {% load operations %}
 
@@ -9,7 +9,7 @@
 
 {% block content %}
     {% include "vmbackups/restore_modes.html" %}
-    <p>{% blocktrans with vm=backup.vm_name time=backup.created_at|date:"Y-m-d H:i" target=backup.target.name %}The backup of {{ vm }} taken {{ time }}, in {{ target }}, is restored over the VM: its disks are copied as new volumes and the VM is switched to them. Its settings, MAC addresses and UUID stay.{% endblocktrans %}</p>
+    <p>{% blocktrans with vm=backup.vm_name time=backup.created_at|when target=backup.target.name %}The backup of {{ vm }} taken {{ time }}, in {{ target }}, is restored over the VM: its disks are copied as new volumes and the VM is switched to them. Its settings, MAC addresses and UUID stay.{% endblocktrans %}</p>
     {% include "vmbackups/damage_warning.html" %}
     {% if problem %}
         <div class="alert alert-warning" role="status">{% bs_icon 'exclamation-triangle' %} {{ problem }}</div>

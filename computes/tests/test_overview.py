@@ -58,7 +58,7 @@ class OverviewTestCase(TestCase):
         self.assertIn("Connected", text(page, "//div[@id='host_status']"))
         self.assertIn("rack 4", text(page, "//div[@id='host_status']"))
         cards = [" ".join(" ".join(card.itertext()).split()) for card in page.xpath("//div[@class='card h-100']")]
-        self.assertIn("VMs 6 3 running, 2 shut off, 1 paused Instances →", cards)
+        self.assertIn("VMs 6 3 running, 2 shut off, 1 paused Virtual machines →", cards)
         self.assertTrue(any(card.startswith("vCPUs 1.5:1 12 vCPUs on 8 CPUs 6 in running VMs") for card in cards), cards)
         self.assertTrue(any(card.startswith("Memory 75% 24 GiB / 32 GiB") for card in cards), cards)
         self.assertTrue(any("380 GiB used · 120 GiB free · 500 GiB total" in card for card in cards), cards)

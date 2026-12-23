@@ -11,7 +11,7 @@
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% trans "Close" %}"></button>
                 </div>
                 <div class="modal-body">
-                    <form id="add-owner-form" method="post" action="{% url 'instances:add_owner' instance.id %}" role="form" aria-label="{% trans 'Add instance owner form' %}">{% csrf_token %}
+                    <form id="add-owner-form" method="post" action="{% url 'instances:add_owner' instance.id %}" role="form" aria-label="{% trans 'Add owner form' %}">{% csrf_token %}
                         {# users who are not owners yet; a superuser can use every VM #}
                         {% if users %}
                         <label class="form-label" for="add-owner-user">{% trans "User" %}</label>

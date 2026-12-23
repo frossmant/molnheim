@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n common_tags %}
 {% load static %}
 {% load bootstrap_icons %}
 {% load django_bootstrap5 %}
@@ -11,7 +11,7 @@
 
 {% block content %}
     {% include "vmbackups/restore_modes.html" %}
-    <p>{% blocktrans with vm=backup.vm_name time=backup.created_at|date:"Y-m-d H:i" target=backup.target.name %}The backup of {{ vm }} taken {{ time }}, in {{ target }}, is restored as a new VM with its own UUID and MAC addresses.{% endblocktrans %}</p>
+    <p>{% blocktrans with vm=backup.vm_name time=backup.created_at|when target=backup.target.name %}The backup of {{ vm }} taken {{ time }}, in {{ target }}, is restored as a new VM with its own UUID and MAC addresses.{% endblocktrans %}</p>
     {% include "vmbackups/damage_warning.html" %}
     <div class="card" style="max-width: 40rem;">
         <div class="card-body">

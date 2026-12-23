@@ -68,7 +68,7 @@ def change_network(request, pk):
         return redirect(back)
 
     if instance.proxy.get_status() != 5:
-        messages.success(request, _("Network Device Config is changed. Please shutdown instance to activate."))
+        messages.success(request, _("The network card is changed. The VM uses it after it is shut down and started again."))
     else:
         messages.success(request, _("Network device changed"))
     return redirect(back)

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n common_tags %}
 {% load static %}
 {% load bootstrap_icons %}
 
@@ -57,7 +57,7 @@
                         {% endif %}{% endif %}
                     </div>
                     <div class="text-body-secondary mt-1">
-                        {% trans "Last login" %}: <span class="text-nowrap">{{ user.last_login|date:"Y-m-d H:i"|default:_("never") }}</span>
+                        {% trans "Last login" %}: <span class="text-nowrap">{{ user.last_login|when|default:_("never") }}</span>
                     </div>
                 </div>
                 <div class="col-12 col-md-3 text-md-end">

@@ -12,6 +12,7 @@ from django.db import connection
 from django.db.models import Count, OuterRef, Subquery
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_http_methods
 from django.utils import timezone
@@ -24,9 +25,11 @@ from logs.audit import audit
 from logs.models import Logs
 from operations.jobs import action_of
 from molnheim.build_info import REVISION, VERSION
+from molnheim.middleware import same_origin_referer
 from operations import alerts
 from operations.models import Alert, Operation, last_seen, worker_gone
 from operations.utils import shown_label
+from . import attention
 from .models import HostAlarm, HostSample, Instance, MonitorEvent
 from .monitoring import METRICS, certificates, thresholds
 
@@ -111,7 +114,7 @@ def alarms(request):
             return HttpResponse(status=400)
         if not changed:
             messages.info(request, _("The status has already changed."))
-        return redirect("alarms")
+        return redirect(same_origin_referer(request, reverse("alarms")))
     emails, webhook = alerts.channels()
     mode = request.GET.get("delivery", "all")
     notices = {"pending": pending.filter(tries__lt=alerts.TRIES), "failed": failed}.get(mode, Alert.objects.all())
@@ -150,14 +153,16 @@ def dashboard_data(request, charts=True):
     ops = Operation.visible_to(user).only("resource_label", "kind", "result", "phase", "created_at", "finished_at", "state").order_by("-created_at")
     recent = list(ops.exclude(kind="panel.maintenance", state=Operation.SUCCEEDED)[:6])
     failed = ops.filter(state__in=[Operation.FAILED, Operation.UNCERTAIN], resolution="")
-    attention = list(failed[:8])
-    for op in recent + attention:
+    unsolved = list(failed[:8])
+    for op in recent + unsolved:
         op.display = shown_label(op, user)
         op.action = action_of(op)
     context = {"vms": list(vms.values("pk", "name", "uuid", "is_template", "compute_id")),
-               "recent": recent, "attention": attention, "active": ops.filter(state__in=Operation.ACTIVE).count()}
+               "recent": recent, "attention": unsolved, "active": ops.filter(state__in=Operation.ACTIVE).count()}
     context["instance_count"] = sum(not vm["is_template"] for vm in context["vms"])
     context.update(may_clone=may_somewhere(user, "clone"), blueprints=[vm for vm in context["vms"] if vm["is_template"]], failed_count=failed.count())
+    if user.is_superuser:
+        context["attention_count"] = attention.count()
     if user.has_perm("accounts.monitor_hosts"):
         hosts = latest()
         if user.is_superuser:

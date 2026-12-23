@@ -5,7 +5,7 @@
 {% block content %}
 <div class="card overflow-hidden">
   <div class="table-responsive">
-    <table class="table align-middle mb-0">
+    <table class="table align-middle mb-0 table-stack">
       <thead><tr>
         <th>{{ level }}</th>
         <th>{% trans "Reporting hosts" %}</th>
@@ -17,15 +17,15 @@
       {% for row in summaries %}
         <tr>
           <th scope="row" class="py-3"><a href="{% url 'computes' %}?{{ row.query }}">{{ row.name }}</a></th>
-          <td>{{ row.reporting }} / {{ row.hosts }}
+          <td data-label="{% trans "Reporting hosts" %}">{{ row.reporting }} / {{ row.hosts }}
             {% if row.reporting < row.hosts %}<span class="badge text-bg-warning">{% trans "Partial data" %}</span>{% endif %}
           </td>
           {% if row.reporting %}
-          <td>{{ row.running }} / {{ row.vms }}</td>
-          <td>{{ row.cpu.assigned }} {% trans "vCPUs" %} / {{ row.cpu.total }} {% trans "logical CPUs" %}
+          <td data-label="{% trans "Running VMs" %}">{{ row.running }} / {{ row.vms }}</td>
+          <td data-label="{% trans "CPU" %}">{{ row.cpu.assigned }} {% trans "vCPUs" %} / {{ row.cpu.total }} {% trans "logical CPUs" %}
             {% include "computes/usage.html" with usage=row.cpu.usage %}
           </td>
-          <td>{{ row.memory.assigned|binary_size }} / {{ row.memory.total|binary_size }}
+          <td data-label="{% trans "Memory" %}">{{ row.memory.assigned|binary_size }} / {{ row.memory.total|binary_size }}
             {% include "computes/usage.html" with usage=row.memory.usage %}
           </td>
           {% else %}

@@ -35,7 +35,7 @@
         {% else %}
         {% class_active request '^/instances/(?!flavor)' as here %}
         <li class="nav-item">
-          <a class="nav-link {{ here }}" href="{% url 'instances:index' %}"{% if here %} aria-current="page"{% endif %}>{% bs_icon 'pc-display-horizontal' %} <span>{% trans "Instances" %}</span></a>
+          <a class="nav-link {{ here }}" href="{% url 'instances:index' %}"{% if here %} aria-current="page"{% endif %}>{% bs_icon 'pc-display-horizontal' %} <span>{% trans "Virtual machines" %}</span></a>
         </li>
         {% endif %}
         {% if request.user.is_superuser %}
@@ -56,6 +56,9 @@
           </a>
         </li>
         {% if request.user.is_superuser %}
+        <li class="nav-item">
+          <a title="{% trans 'Needs attention' %}" class="nav-link {% view_active request 'attention' %}" href="{% url 'attention' %}"{% if request.resolver_match.url_name == "attention" %} aria-current="page"{% endif %}><i class="bi bi-exclamation-circle" aria-hidden="true"></i> <span class="nav-label">{% trans "Needs attention" %}</span></a>
+        </li>
         <li class="nav-item">
           <a title="{% trans 'Optimization' %}" class="nav-link metric-link {% view_active request 'tuning' %}" href="{% url 'tuning' %}"{% if request.resolver_match.url_name == "tuning" %} aria-current="page"{% endif %}><i class="bi bi-speedometer" aria-hidden="true"></i> <span>{% trans "Optimization" %}</span></a>
         </li>

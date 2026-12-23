@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n django_bootstrap5 %}
+{% load i18n django_bootstrap5 common_tags %}
 {% block title %}Molnheim · {% trans "Backups" %}{% endblock %}
 {% block page_heading %}{% trans "Administration" %}{% endblock %}
 {% block page_heading_extra %}<a class="btn btn-outline-secondary" href="{% url 'vmbackups:panel' %}">{% trans "Refresh" %}</a>{% endblock %}
@@ -8,14 +8,14 @@
 <div class="row g-3">
   <div class="col-lg-7">
     <section class="card card-body">
-      <h2 class="h5">{% trans "Latest backup" %} · {{ latest|date:"Y-m-d H:i T"|default:"—" }}</h2>
+      <h2 class="h5">{% trans "Latest backup" %} · {{ latest|when|default:"—" }}</h2>
       <p>{% trans "Includes the panel database, settings and private keys. Back up VM disks separately." %}</p>
       <p><code>/srv/molnheim/backups/</code> · {% trans "Backups to keep" %} {{ keep }}</p>
       {% if schedule.requested %}
         <p role="status">{% trans "Backup queued for the next minute." %}</p>
       {% else %}
         {% if schedule.started %}
-          <p role="status">{{ schedule.started|date:"Y-m-d H:i T" }} ·
+          <p role="status">{{ schedule.started|when }} ·
             {% if schedule.status == "failed" %}<strong class="text-danger">{% trans "Failed" %}</strong>
             {% elif schedule.status == "running" %}{% trans "Running" %}
             {% else %}{% trans "Done" %}{% endif %}

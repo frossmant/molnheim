@@ -495,7 +495,7 @@ def end(op, state, error=()):
                 return
             compute = Compute.objects.filter(pk=op.params["compute"]).first()
             if compute is None:
-                jobs.finish(op, jobs.Outcome(Operation.FAILED, error=say(gettext_noop("The compute was deleted"))))
+                jobs.finish(op, jobs.Outcome(Operation.FAILED, error=say(gettext_noop("The host was deleted"))))
                 return
             conn = wvmStorage(compute.hostname, compute.login, compute.password, compute.type, op.params["pool"])
             with _target(conn, op) as target:

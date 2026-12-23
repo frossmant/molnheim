@@ -94,7 +94,7 @@
                     <span class="small text-body-secondary">{% trans "The job stays failed, but is no longer counted in red, for any user." %}</span>
                 </form>
             {% elif job.resolution == "acknowledged" %}
-                <p class="mb-3">{% blocktrans with user=op.resolved_by|default:"—" when=op.resolved_at|date:"Y-m-d H:i:s T" %}Acknowledged by {{ user }}, {{ when }}{% endblocktrans %}</p>
+                <p class="mb-3">{% blocktrans with user=op.resolved_by|default:"—" when=op.resolved_at|when:"s" %}Acknowledged by {{ user }}, {{ when }}{% endblocktrans %}</p>
             {% elif job.resolution %}
                 <h2 class="h6">{% trans "Resolution" %}</h2>
                 <p class="mb-3">{{ job.resolution|state_label }}: {{ job.resolution_note }}</p>
@@ -104,24 +104,24 @@
     <ol class="list-group list-group-flush">
         <li class="list-group-item d-flex flex-wrap justify-content-between gap-1 small">
             <span>{% bs_icon 'plus-circle' %} {% trans "Created" %}{% if op.kind == "panel.change" %} · {{ op.params.action }}{% endif %}</span>
-            <span class="text-body-secondary">{{ op.created_at|date:"Y-m-d H:i:s T" }}</span>
+            <span class="text-body-secondary">{{ op.created_at|when:"s" }}</span>
         </li>
         {% if op.started_at %}
             <li class="list-group-item d-flex flex-wrap justify-content-between gap-1 small">
                 <span>{% bs_icon 'play-circle' %} {% trans "Started" %}{% if op.kind == "panel.change" %} · {{ job.label }}{% endif %} &middot; {% blocktrans with time=op.created_at|duration:op.started_at %}queued for {{ time }}{% endblocktrans %}</span>
-                <span class="text-body-secondary">{{ op.started_at|date:"Y-m-d H:i:s T" }}</span>
+                <span class="text-body-secondary">{{ op.started_at|when:"s" }}</span>
             </li>
         {% endif %}
         {% for stamp, phase in phases %}
         <li class="list-group-item d-flex flex-wrap justify-content-between gap-2 small">
             <span><i class="bi bi-clock" aria-hidden="true"></i> {{ phase }}</span>
-            <time class="text-body-secondary">{{ stamp|date:"Y-m-d H:i:s T" }}</time>
+            <time class="text-body-secondary">{{ stamp|when:"s" }}</time>
         </li>
         {% endfor %}
         {% if op.finished_at %}
             <li class="list-group-item d-flex flex-wrap justify-content-between gap-1 small">
                 <span>{% bs_icon 'stop-circle' %} {% trans "Finished" %} · {{ op.get_state_display }}{% if op.started_at %} &middot; {% blocktrans with time=op.started_at|duration:op.finished_at %}ran for {{ time }}{% endblocktrans %}{% endif %}</span>
-                <span class="text-body-secondary">{{ op.finished_at|date:"Y-m-d H:i:s T" }}</span>
+                <span class="text-body-secondary">{{ op.finished_at|when:"s" }}</span>
             </li>
         {% endif %}
     </ol>

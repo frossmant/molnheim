@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load django_bootstrap5 %}
+{% load django_bootstrap5 common_tags %}
 {% load i18n %}
 {% load static %}
 
@@ -19,7 +19,7 @@
             <div class="col-lg-3">
                 <h2 class="h6 fw-semibold mb-1">{% trans "Account" %}</h2>
                 {% if edited_user %}
-                    <p class="small text-body-secondary mb-0">{% trans "Last login" %}: {{ edited_user.last_login|date:"Y-m-d H:i"|default:_("never") }}</p>
+                    <p class="small text-body-secondary mb-0">{% trans "Last login" %}: {{ edited_user.last_login|when|default:_("never") }}</p>
                 {% else %}
                     <p class="small text-body-secondary mb-0">{% trans "What the user signs in with." %}</p>
                 {% endif %}

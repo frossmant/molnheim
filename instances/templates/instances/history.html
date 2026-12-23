@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% load i18n common_tags %}
+{% block title %}{% trans "Settings history" %} · {{ vm.name }}{% endblock %}
+{% block page_heading %}<a href="{% url 'instances:instance' vm.pk %}">{{ vm.name }}</a> / {% trans "Settings history" %}{% endblock %}
+{% block content %}
+<p class="text-body-secondary">{% trans "The VM's saved settings after each change, made in the panel or outside it. The newest 50 are kept." %}</p>
+{% if error %}<div class="alert alert-warning" role="alert">{{ error }}</div>{% endif %}
+{% if chosen %}
+<section class="card mb-4" id="compare">
+  <h2 class="card-header h6">{% blocktrans with when=chosen.at|when %}Settings of {{ when }} and those saved now{% endblocktrans %}</h2>
+  <div class="card-body">
+  {% if rows %}
+  <form method="post" action="{% url 'instances:restore_settings' vm.pk chosen.pk %}">{% csrf_token %}
+    <input type="hidden" name="seen" value="{{ seen }}">
+    <table class="table table-sm align-middle table-stack">
+      <thead><tr><th scope="col">{% trans "Setting" %}</th><th scope="col">{% trans "Then" %}</th><th scope="col">{% trans "Saved now" %}</th></tr></thead>
+      <tbody>{% for row in rows %}<tr>
+        <th scope="row" class="fw-normal text-break"><label><input class="form-check-input me-2" type="checkbox" name="keep" value="{{ row.key }}"{% if row.fixed or not may_restore %} disabled{% else %} checked{% endif %}>{{ row.label }}</label></th>
+        <td class="text-break" data-label="{% trans "Then" %}">{{ row.now }}</td><td class="text-break" data-label="{% trans "Saved now" %}">{{ row.next }}</td></tr>{% endfor %}</tbody>
+    </table>
+    {% if kept_disks %}<p class="small text-body-secondary">{% trans "Disks were added, moved, removed or put on a snapshot since. They stay as they are: an older file may be gone or a snapshot's base." %}</p>{% endif %}
+    {% if may_restore %}<button type="submit" class="btn btn-primary" data-confirm="{% trans "Roll the chosen settings back? A running VM uses them after it is shut down and started again." %}">{% trans "Roll back the chosen settings" %}</button>{% endif %}
+  </form>
+  {% else %}<p class="mb-0">{% trans "No difference in the settings the panel compares." %}</p>{% endif %}
+  {% if xml %}<details class="mt-3"><summary>{% trans "XML differences" %}</summary><pre class="small border rounded p-2 mt-2 mb-0">{{ xml }}</pre></details>{% endif %}
+  </div>
+</section>
+{% endif %}
+<div class="list-group">
+{% for version in versions %}
+  <div class="list-group-item d-flex flex-wrap gap-2 align-items-start{% if version.pk == chosen.pk %} list-group-item-light{% endif %}">
+    <div class="flex-grow-1" style="min-width:12rem">
+      <strong>{{ version.at|when }}</strong>
+      {% if version.current %}<span class="badge text-bg-success">{% trans "Saved now" %}</span>{% endif %}
+      <div class="small text-body-secondary text-break">{% if version.cause %}{{ version.cause }} · {{ version.username }}{% elif version.first %}{% trans "The first kept" %}{% else %}{% trans "Changed outside the panel" %}{% endif %}</div>
+      {% if version.changes %}<ul class="small mb-0 mt-1 ps-3">{% for row in version.changes %}<li class="text-break">{{ row.label }}: {{ row.next }} → {{ row.now }}</li>{% endfor %}</ul>
+      {% elif not version.first %}<div class="small mt-1">{% trans "Only settings the panel does not compare: see the XML differences." %}</div>{% endif %}
+    </div>
+    {% if not version.current %}<a class="btn btn-sm btn-outline-primary" href="?version={{ version.pk }}#compare">{% trans "Compare and roll back" %}</a>{% endif %}
+  </div>
+{% empty %}<p class="text-body-secondary">{% trans "Nothing kept yet." %}</p>{% endfor %}
+</div>
+{% endblock %}

@@ -29,19 +29,19 @@
 {% if scope.site and not active_cluster %}<a class="d-inline-block mb-3" href="{% url 'computes' %}?{{ scope_query }}">← {{ scope.site }}{% if scope.customer %} / {{ scope.customer }}{% endif %}{% if scope.cluster %} / {{ scope.cluster }}{% endif %}</a>{% endif %}
 {% if summaries %}
 <div class="card table-responsive mb-4">
-<table class="table align-middle mb-0">
+<table class="table align-middle mb-0 table-stack">
 <thead><tr>{% if not active_cluster %}<th>{% trans "Cluster" %}</th>{% endif %}<th>{% trans "Online hosts" %}</th>
 <th>{% trans "Running VMs" %}</th><th>{% trans "vCPUs" %} / {% trans "CPUs" %}</th>
 <th>{% trans "Memory" %} / {% trans "Capacity" %}</th><th>{% trans "Health" %}</th></tr></thead>
 <tbody>{% for total in summaries %}
 <tr>{% if not active_cluster %}<th scope="row"><a href="{% url 'instances:index' %}?{{ total.query }}">{{ total.placement }}</a></th>{% endif %}
-<td>{{ total.online }} / {{ total.hosts }}</td>
+<td data-label="{% trans "Online hosts" %}">{{ total.online }} / {{ total.hosts }}</td>
 {% if total.online %}
-<td>{{ total.running }}</td><td>{{ total.vcpus }} / {{ total.cpus }}</td>
-<td>{{ total.memory|binary_size }} / {{ total.capacity|binary_size }}
+<td data-label="{% trans "Running VMs" %}">{{ total.running }}</td><td data-label="{% trans "vCPUs" %} / {% trans "CPUs" %}">{{ total.vcpus }} / {{ total.cpus }}</td>
+<td data-label="{% trans "Memory" %} / {% trans "Capacity" %}">{{ total.memory|binary_size }} / {{ total.capacity|binary_size }}
 <div class="progress mt-1" style="height:.3rem"><div class="progress-bar" style="width:{% widthratio total.memory total.capacity 100 %}%"></div></div></td>
-{% else %}<td>—</td><td>—</td><td>—</td>{% endif %}
-<td>{% if not total.hosts %}—{% elif total.online < total.hosts %}<span class="badge text-bg-danger">{% trans "Degraded" %}</span>
+{% else %}<td class="d-none d-md-table-cell">—</td><td class="d-none d-md-table-cell">—</td><td class="d-none d-md-table-cell">—</td>{% endif %}
+<td data-label="{% trans "Health" %}">{% if not total.hosts %}—{% elif total.online < total.hosts %}<span class="badge text-bg-danger">{% trans "Degraded" %}</span>
 {% elif total.maintenance %}<span class="badge text-bg-warning">{% trans "Maintenance" %} · {{ total.maintenance }}</span>
 {% elif total.incomplete %}{% trans "Unknown" %}{% else %}<span class="badge text-bg-success">{% trans "Online" %}</span>{% endif %}</td>
 </tr>

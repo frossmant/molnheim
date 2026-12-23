@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% load i18n %}
+{% load i18n common_tags %}
 {% load bootstrap_icons %}
 
 {% block title %}{% trans "User profile" %} - {{ user }}{% endblock %}
@@ -27,7 +27,7 @@
                     {% for group in user.groups.all %}<span class="badge text-bg-light border mw-100 text-wrap text-break">{{ group.name }}</span>{% endfor %}
                 </div>
                 <div class="d-flex flex-wrap gap-2 gap-md-4 small text-body-secondary mt-3">
-                    <span>{% trans "Last login" %} {{ user.last_login|date:"Y-m-d H:i"|default:_("never") }}</span>
+                    <span>{% trans "Last login" %} {{ user.last_login|when|default:_("never") }}</span>
                     <span>{% trans "Joined" %} {{ user.date_joined|date:"Y-m-d" }}</span>
                 </div>
             </div>

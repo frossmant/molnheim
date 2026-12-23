@@ -25,7 +25,7 @@ def hint(error):
     if "host key" in text:
         return _("Verify the host fingerprint and review known_hosts.")
     if "refused" in text:
-        return _("Check the listening service and firewall on the compute.")
+        return _("Check the listening service and firewall on the host.")
     if "resolve" in text or "name or service" in text:
         return _("Check the host name and container DNS settings.")
     return _("Check host reachability and the libvirt service.")

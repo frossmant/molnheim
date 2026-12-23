@@ -1,13 +1,10 @@
 """Administrator tools for persistent VM configuration and scheduled actions."""
-from datetime import datetime, timezone as tz
-
 import yaml
 from django import forms
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied
 from django.http import HttpResponse, HttpResponseBadRequest, JsonResponse
 from django.shortcuts import redirect, render
-from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_http_methods
@@ -20,6 +17,7 @@ from instances.models import PowerSchedule, VMProfile
 from logs.audit import audit_vm
 from vrtManager.create import nocloud_seed
 from . import get_instance
+from .restart import due_time
 
 
 class ProfileForm(forms.ModelForm):
@@ -127,16 +125,13 @@ def manage(request, pk, *, native=False):
             return saved()
         elif action == "schedule":
             power = request.POST.get("power")
-            if vm.is_template or power not in ("start", "shutdown", "reboot"):
+            if vm.is_template or power not in ("start", "shutdown", "reboot", "restart"):
                 raise PermissionDenied
-            try:
-                due = datetime.strptime(request.POST.get("due", ""), "%Y-%m-%dT%H:%M").replace(tzinfo=tz.utc)
-                if due <= timezone.now():
-                    raise ValueError
-            except ValueError:
+            due = due_time(request.POST.get("due", ""))
+            if due is None:
                 if native:
                     return JsonResponse({"due": _("Choose a future time in UTC.")}, status=400)
-                messages.error(request, _("Choose a future time in UTC."))
+                messages.error(request, _("Choose a time to come."))
                 return saved()
             with audit_vm(request, vm, "schedule " + power):
                 PowerSchedule.objects.get_or_create(instance=vm, owner=request.user, uuid=vm.uuid,

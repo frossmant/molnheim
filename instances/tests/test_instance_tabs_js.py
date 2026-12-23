@@ -21,3 +21,10 @@ class InstanceTabsTestCase(unittest.TestCase):
             timeout=60,
         )
         self.assertEqual(result.returncode, 0, result.stderr)
+
+    @unittest.skipUnless(shutil.which("node"), "node is not installed")
+    def test_local_time_js(self):
+        """Times in the reader's zone, and a field's time sent in UTC (static/js/local_time.js)."""
+        result = subprocess.run(["node", str(BASE / "instances/tests/js/local_time.test.js"), str(BASE / "static/js/local_time.js")],
+                                capture_output=True, text=True, timeout=60)
+        self.assertEqual(result.returncode, 0, result.stderr)

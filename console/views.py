@@ -64,7 +64,7 @@ def _console(request, compute_id, uuid):
     # Same answer for "no such VM" and "not allowed", so the response
     # does not reveal whether a VM exists.
     if instance is None or not can_open_console(request.user, instance):
-        console_error = _("User does not have permission to access console or host/instance not exist")
+        console_error = _("You may not open this console, or the host or VM does not exist")
         return render(request, "console-error.html", {"console_error": console_error}, status=403)
 
     try:

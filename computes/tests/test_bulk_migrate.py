@@ -4,7 +4,7 @@ shut-off ones to choose and refuses a VM with a disk the two hosts do not
 share. Migrations share the hosts, so the job's migrations are admitted
 together; a create still waits for them."""
 
-from unittest.mock import patch
+from unittest.mock import PropertyMock, patch
 
 import libvirt
 from computes.models import Compute
@@ -280,7 +280,7 @@ class BulkMigrateJobTests(TestCase):
     def test_a_migration_from_a_host_the_vm_left_is_refused(self):
         third = Compute.objects.create(cluster="lab", name="ej-third", hostname="192.0.2.42", login="", password="", type=4)
         raw = {"instance": self.vms[0].pk, "source": third.pk, "target": self.other.pk}
-        with self.assertRaisesRegex(util.OperationError, "moved to another compute"):
+        with self.assertRaisesRegex(util.OperationError, "moved to another host"):
             jobs.submit("instance.migrate", self.admin, raw, "key-mig00003")
 
     def test_the_host_page_shows_the_bulk_migration_and_not_its_migrations(self):
@@ -296,3 +296,62 @@ class BulkMigrateJobTests(TestCase):
         self.assertEqual(shown(claims.compute_key(self.compute.pk)), [str(bulk.pk)])
         self.assertEqual(shown(claims.instance_key(self.vms[0].uuid)), [str(child.pk)])
         self.assertEqual(BulkMigrate().progress(bulk), (0, 1))
+
+
+class RoundTests(TestCase):
+    """A host's VMs come back after its maintenance, and the hosts of a cluster take their turns."""
+
+    def setUp(self):
+        self.hosts = [Compute.objects.create(cluster="lab", name=f"r{n}", hostname=f"192.0.2.{50 + n}", type=4) for n in range(3)]
+        self.a, self.b, self.c = self.hosts
+        self.admin = get_user_model().objects.create_superuser("r-admin")
+        self.client.force_login(self.admin)
+        since = timezone.now()
+        Compute.objects.filter(pk=self.a.pk).update(maintenance_since=since)
+        self.a.refresh_from_db()
+        self.vms = [Instance.objects.create(compute=host, name=f"r-vm{n}", uuid=f"r{n}") for n, host in enumerate((self.b, self.c, self.a))]
+        bulk = Operation.objects.create(kind="host.bulk_migrate", username="x", submission_key="b1", resource=f"compute:{self.a.pk}",
+                                        state=Operation.SUCCEEDED, params={})
+        # the first went and stayed, the second was moved on since, the third did not go
+        for vm, target, state in ((0, self.b, Operation.SUCCEEDED), (1, self.b, Operation.SUCCEEDED), (2, self.b, Operation.FAILED)):
+            Operation.objects.create(kind="instance.migrate", username="x", submission_key=f"m{vm}", parent=bulk, state=state,
+                                     params={"instance": self.vms[vm].pk, "source": self.a.pk, "target": target.pk})
+        for patcher in (patch.object(Compute, "status", PropertyMock(return_value=True)), patch("computes.rounds.read_hosts"),
+                        patch.object(Compute, "shown_capacity", {"active": 0}, create=True)):
+            patcher.start()
+            self.addCleanup(patcher.stop)
+
+    def test_the_vms_that_are_still_where_they_went_come_back(self):
+        from computes.jobs import BringBack, brought_away
+
+        self.assertEqual(brought_away(self.a), [(self.vms[0].pk, self.b.pk)])
+        with patch("operations.utils.concurrency", return_value=4):
+            self.client.post(reverse("bring_back", args=[self.a.pk]), {"submission_key": "key-back0001"})
+        self.a.refresh_from_db()
+        self.assertFalse(self.a.maintenance)
+        op = Operation.objects.get(kind="host.bring_back")
+        self.assertEqual(BringBack().moves(op.params), [(self.vms[0].pk, self.b.pk, self.a.pk)])
+
+    def test_a_host_that_does_not_answer_stays_in_maintenance(self):
+        with patch.object(Compute, "status", PropertyMock(return_value="refused")):
+            self.client.post(reverse("bring_back", args=[self.a.pk]), {"submission_key": "key-back0001"})
+        self.a.refresh_from_db()
+        self.assertTrue(self.a.maintenance)
+
+    def test_one_host_at_a_time(self):
+        url = reverse("cluster_maintenance") + f"?site={self.a.site_name}&customer={self.a.customer}&cluster=lab"
+        self.client.post(url, {"action": "start"})
+        page = self.client.get(url)
+        self.assertEqual([host.stage for host in page.context["hosts"]], ["ready", "waiting", "waiting"])
+        self.assertIsNone(page.context["next_host"])
+        self.assertNotContains(page, reverse("bulk_migrate", args=[self.b.pk]))
+        with patch("operations.utils.concurrency", return_value=4):
+            self.client.post(reverse("bring_back", args=[self.a.pk]), {"submission_key": "key-back0001"})
+        self.assertEqual([host.stage for host in self.client.get(url).context["hosts"]], ["returning", "waiting", "waiting"])
+        Operation.objects.filter(kind="host.bring_back").update(state=Operation.SUCCEEDED)
+        page = self.client.get(url)
+        self.assertEqual([host.stage for host in page.context["hosts"]], ["done", "waiting", "waiting"])
+        self.assertEqual(page.context["next_host"], self.b)
+        self.assertContains(page, reverse("bulk_migrate", args=[self.b.pk]) + "?maintenance=on")
+        self.client.post(url, {"action": "end"})
+        self.assertIsNone(self.client.get(url).context["round"])

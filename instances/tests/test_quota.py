@@ -248,18 +248,19 @@ class QuotaViewTests(TestCase):
         self.assertNotIn("quota is reached", messages[0])
         proxy.resize_cpu.assert_not_called()
 
-    def test_running_vm_memory_charges_no_maximum_change(self):
-        # a running VM keeps its maximum: resize_mem changes the current memory only
+    def test_running_vm_memory_charges_the_maximum_of_its_next_start(self):
         _, check, proxy = self.post("instances:resize_memory", {"memory": 8192, "cur_memory": 1024})
-        self.assertEqual(check.call_args.args[1:], (0, 0, 0, 0))
-        # the maximum passed is the current one: if the VM shut down meanwhile,
-        # resize_mem would write it, and it must not be the unchecked 8192
-        proxy.resize_mem.assert_called_once_with("1024", 2048)
+        self.assertEqual(check.call_args.args[1:], (0, 0, 6144, 0))
+        proxy.resize_mem.assert_called_once_with("1024", "8192")
 
-    def test_paused_vm_memory_charges_no_maximum_change(self):
-        _, check, proxy = self.post("instances:resize_memory", {"memory": 8192, "cur_memory": 1024}, status=VIR_DOMAIN_PAUSED)
+    def test_a_running_vm_counts_its_own_maximum_until_it_restarts(self):
+        _, check, _ = self.post("instances:resize_memory", {"memory": 1024, "cur_memory": 1024})
         self.assertEqual(check.call_args.args[1:], (0, 0, 0, 0))
-        proxy.resize_mem.assert_called_once_with("1024", 2048)
+
+    def test_paused_vm_memory_charges_the_maximum_of_its_next_start(self):
+        _, check, proxy = self.post("instances:resize_memory", {"memory": 8192, "cur_memory": 1024}, status=VIR_DOMAIN_PAUSED)
+        self.assertEqual(check.call_args.args[1:], (0, 0, 6144, 0))
+        proxy.resize_mem.assert_called_once_with("1024", "8192")
 
     def test_shut_off_vm_memory_charges_the_maximum_change(self):
         _, check, _ = self.post("instances:resize_memory", {"memory": 4096, "cur_memory": 1024}, status=5)

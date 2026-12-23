@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n common_tags %}
 {% load static %}
 {% load django_bootstrap5 %}
 {% load bootstrap_icons %}
@@ -37,10 +37,10 @@
                 <thead>
                     <tr>
                         <th scope="col" class="d-none d-md-table-cell">#</th>
-                        <th scope="col">{% blocktrans %}Date ({{ time_zone }}){% endblocktrans %}</th>
+                        <th scope="col">{% trans "Date" %}</th>
                         <th scope="col">{% trans "User" %}</th>
                         <th scope="col" class="d-none d-md-table-cell">{% trans "Host" %}</th>
-                        <th scope="col">{% trans "Instance" %}</th>
+                        <th scope="col">{% trans "Virtual machine" %}</th>
                         <th scope="col">{% trans "Message" %}</th>
                         <th scope="col" class="d-none d-md-table-cell">{% trans "Result" %}</th>
                         <th scope="col" class="d-none d-md-table-cell">{% trans "IP" %}</th>
@@ -50,7 +50,7 @@
                     {% for log in logs %}
                         <tr>
                             <td class="small text-body-secondary d-none d-md-table-cell">{{ log.id }}</td>
-                            <td class="small"><span class="text-nowrap">{{ log.date|date:"Y-m-d" }}</span> <span class="text-nowrap">{{ log.date|date:"H:i:s" }}</span></td>
+                            <td class="small">{{ log.date|when:"s" }}</td>
                             <td>{{ log.user }}</td>
                             <td class="d-none d-md-table-cell">{{ log.host }}</td>
                             <td>{% if log.vm_pk %}<a href="{% url 'instances:instance' log.vm_pk %}">{{ log.instance }}</a>{% else %}{{ log.instance }}{% endif %}</td>

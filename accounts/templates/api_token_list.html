@@ -1,4 +1,4 @@
-{% load i18n %}
+{% load i18n common_tags %}
 {% load bootstrap_icons %}
 {# the tokens of the signed-in user, or of owner on a superuser's view of a user: the items of a list-group #}
 {% for token in api_tokens %}
@@ -15,9 +15,9 @@
     </div>
     <div class="small mt-1">{% trans "Starts with" %} <code>{{ token.token_key }}</code></div>
     <div class="row g-2 small mt-1">
-        <div class="col-12 col-md-4"><span class="text-body-secondary">{% trans "Created" %}</span> <span class="text-nowrap">{{ token.created|date:"Y-m-d H:i" }}</span></div>
-        <div class="col-12 col-md-4"><span class="text-body-secondary">{% trans "Expires" %}</span> <span class="text-nowrap">{% if token.expiry %}{{ token.expiry|date:"Y-m-d H:i" }}{% else %}{% trans "never" %}{% endif %}</span></div>
-        <div class="col-12 col-md-4"><span class="text-body-secondary">{% trans "Last used" %}</span> <span class="text-nowrap">{% if token.last_used %}{{ token.last_used|date:"Y-m-d H:i" }}{% else %}{% trans "never" %}{% endif %}</span></div>
+        <div class="col-12 col-md-4"><span class="text-body-secondary">{% trans "Created" %}</span> <span class="text-nowrap">{{ token.created|when }}</span></div>
+        <div class="col-12 col-md-4"><span class="text-body-secondary">{% trans "Expires" %}</span> <span class="text-nowrap">{% if token.expiry %}{{ token.expiry|when }}{% else %}{% trans "never" %}{% endif %}</span></div>
+        <div class="col-12 col-md-4"><span class="text-body-secondary">{% trans "Last used" %}</span> <span class="text-nowrap">{% if token.last_used %}{{ token.last_used|when }}{% else %}{% trans "never" %}{% endif %}</span></div>
     </div>
 </div>
 {% empty %}

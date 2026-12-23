@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n common_tags %}
 {% block title %}{{ compute.name }} · {% trans "Diagnostics" %}{% endblock %}
 {% block page_heading %}{{ compute.name }} · {% trans "Diagnostics" %}{% endblock %}
 {% block page_heading_extra %}{% if hardware_enabled %}<a class="btn btn-primary" href="{% url 'compute_live' compute.pk %}">{% trans "Live statistics" %}</a>{% endif %}<a class="btn btn-outline-secondary" href="{% url 'index' %}?host={{ compute.pk }}">{% trans "Resource history" %}</a> <a class="btn btn-outline-secondary" href="{% url 'overview' compute.id %}">{% trans "Overview" %}</a>{% endblock %}
@@ -11,7 +11,7 @@
 <h2 class="h5">{{ compute.hostname }}</h2>
 <p>{% if connected %}<span class="badge bg-success-subtle text-success-emphasis">{% trans "Connected" %}</span>{% else %}<span class="badge bg-danger-subtle text-danger-emphasis">{% trans "Not connected" %}</span>{% endif %}
 {% if compute.maintenance %}<span class="badge text-bg-warning">{% trans "In maintenance" %}</span>{% endif %}</p>
-<p>{% trans "Last successful check" %} · {{ compute.last_connected|date:"Y-m-d H:i T"|default:"—" }}</p>
+<p>{% trans "Last successful check" %} · {{ compute.last_connected|when|default:"—" }}</p>
 {% if identity %}<p>SSH · {{ compute.login }} · {{ identity.name }}<br><code>{{ identity.fingerprint|default:"—" }}</code></p>
 <form method="post">{% csrf_token %}<button class="btn btn-outline-primary">{% trans "Check Linux host over SSH" %}</button></form>{% endif %}
 {% if system.error %}<p class="alert alert-warning mt-3">{{ system.error }}</p>{% elif system %}

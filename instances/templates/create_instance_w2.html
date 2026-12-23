@@ -6,7 +6,7 @@
 {% load form_fields %}
 {% load bootstrap_icons %}
 {% block body_attrs %} data-error-focus="manual"{% if refused %} data-refused="1"{% endif %}{% endblock %}
-{% block title %}{% trans "Create new instance" %}{% endblock %}
+{% block title %}{% trans "New virtual machine" %}{% endblock %}
 
 {% block style %}
     <link href="{% static "css/tom-select.bootstrap5.min.css" %}" rel="stylesheet">
@@ -17,7 +17,7 @@
 {% endblock %}
 
 {% block page_heading %}
-{% blocktrans with host=compute.name %}New instance on {{ host }} {% endblocktrans %}
+{% blocktrans with host=compute.name %}New virtual machine on {{ host }}{% endblocktrans %}
 {% endblock page_heading %}
 
 {% block content %}

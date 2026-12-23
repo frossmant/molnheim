@@ -1,6 +1,10 @@
 {% load i18n %}
 {% load common_tags %}
 {# the disks of the Migrate tab for the chosen destination: where each goes; data-refused keeps the form from being sent #}
+{% for name, source, target in network_warnings %}
+<div class="alert alert-warning">{% blocktrans %}Network {{ name }} uses {{ source }} here and {{ target }} on the destination. Confirm both reach the same network.{% endblocktrans %}</div>
+{% endfor %}
+{% if devices %}<div class="alert alert-warning">{% trans "Confirm these host interfaces reach the same network on the destination." %} {{ devices|join:", " }}</div>{% endif %}
 {% for dev, volume in missing_volumes %}
 <div class="alert alert-warning text-break" data-refused>
     <strong>{{ dev }} · {{ volume }}</strong>
@@ -8,7 +12,7 @@
 </div>
 {% endfor %}
 {% if error %}
-<div class="alert alert-warning mb-0" data-refused>{% blocktrans %}The disks could not be checked: {{ error }}{% endblocktrans %}</div>
+<div class="alert alert-warning mb-0" data-refused>{% blocktrans %}Migration check failed: {{ error }}{% endblocktrans %}</div>
 {% elif not disks and not pending %}
 {% if not missing_volumes %}
 <p class="small text-body-secondary mb-0">{% trans "No disks will be copied. Verify that the destination host can access the existing storage." %}</p>

@@ -6,7 +6,9 @@ the pages ask it for every VM and destination."""
 import os
 
 from django.utils.translation import gettext_lazy as _
+from lxml import etree
 from libvirt import VIR_DOMAIN_XML_INACTIVE, libvirtError
+from vrtManager.network import migration_requirements
 from vrtManager.instance import file_disks, wvmInstances
 from molnheim.middleware import error_text
 
@@ -16,6 +18,8 @@ class Reach:
         self.request = request
         self.conns = {}  # compute pk: its connection
         self.hosts = set()  # (source pk, target pk) a VM of the source was found able to go to
+        self.cards = {}
+        self.network_checks = {}
         self.shared = {}  # (source pk, target pk, directory): whether both hosts see it as one, or why not known
         self.directories = {}  # VM pk: the directories of its file disks, or the error that read them
 
@@ -45,11 +49,24 @@ class Reach:
             try:
                 domain = instance.proxy.instance
                 xmls = (domain.XMLDesc(0), domain.XMLDesc(VIR_DOMAIN_XML_INACTIVE))
+                self.cards[instance.pk] = [card for xml in xmls for card in etree.fromstring(xml).findall("devices/interface")]
                 self.directories[instance.pk] = {os.path.dirname(path) for xml in xmls for _disk, path in file_disks(xml)}
             except libvirtError as err:
                 self.directories[instance.pk] = error_text(self.request, err)
         if isinstance(self.directories[instance.pk], str):
             return self.directories[instance.pk]
+        cards = self.cards[instance.pk]
+        requirements = migration_requirements(cards)
+        if any(requirements):
+            key = (*pair, *requirements)
+            if key not in self.network_checks:
+                try:
+                    self._conn(target).check_migration_networks(self._conn(instance.compute), cards)
+                    self.network_checks[key] = None
+                except libvirtError as err:
+                    self.network_checks[key] = error_text(self.request, err)
+            if self.network_checks[key]:
+                return self.network_checks[key]
         for directory in sorted(self.directories[instance.pk]):
             key = (*pair, directory)
             if key not in self.shared:

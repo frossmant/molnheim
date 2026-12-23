@@ -53,7 +53,7 @@ const urls = { resource: "/r", job: (id) => "/j/" + id, cancel: (id) => "/c/" + 
 // the labels and texts the page gives (job_panel_script), here as in English
 const STATES = { queued: "queued", running: "running", cancelling: "cancelling", succeeded: "succeeded",
                  failed: "failed", cancelled: "cancelled", uncertain: "uncertain" };
-const TEXT = { cancel: "Cancel", cancel_confirm: "Cancel %(job)s?", open: "Open", refresh: "Refresh", dismiss: "Dismiss", finishing: "Finishing\u2026",
+const TEXT = { stale: "Retrying automatically", cancel: "Cancel", cancel_confirm: "Cancel %(job)s?", open: "Open", refresh: "Refresh", dismiss: "Dismiss", finishing: "Finishing\u2026",
                not_removed: "Files not removed:", short_operation: "A short operation is in progress.",
                worker_gone: "The job worker is not running; it was last seen %(when)s.", worker_never: "The job worker has not run yet.",
                cancel_failed: "Cancel failed (HTTP %(status)s).",
@@ -99,6 +99,7 @@ advance(3000);
 answer("/r", empty);
 assert.strictEqual(window.backgroundJobRunning, true, "still true while the outcome is fetched");
 answer("/j/a", { status: 0 }, false); // a network error: asked again on the next poll
+assert.ok(el.innerHTML.includes(TEXT.stale));
 advance(3000);
 answer("/r", empty);
 answer("/j/a", { ...running, state: "succeeded", result: { left_behind: ["/pool/a.one"], warning: "not <thawed>" } });
@@ -182,6 +183,7 @@ assert.strictEqual(window.backgroundJobRunning, true, "set at init, not after th
 advance(0);
 answer("/r", empty, false); // a failed first poll keeps it
 assert.strictEqual(window.backgroundJobRunning, true, "kept after a failed first poll");
+assert.ok(el7.innerHTML.includes(TEXT.stale));
 advance(3000);
 answer("/r", empty);
 answer("/j/e", { status: 404 }, false);

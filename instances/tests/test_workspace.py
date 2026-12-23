@@ -25,11 +25,17 @@ class WorkspaceTests(TestCase):
         vm = lookup.return_value
         vm.pk, vm.status, vm.guest_agent_ready = self.vm.pk, 1, True
         vm.held_by_job = vm.newer_than_current_snapshot = False
+        vm.snapshot_warning = ""
         vm.snapshot_jobs = vm.internal_snapshots = []
         response = self.client.get(url)
         self.assertContains(response, reverse("instances:create_external_snapshot", args=[vm.pk]))
         self.assertContains(response, 'name="quiesce" checked')
         self.assertContains(response, 'name="submission_key"')
+        vm.snapshot_warning = "Disk vda is not a file"
+        blocked = self.client.get(url)
+        self.assertContains(blocked, vm.snapshot_warning)
+        self.assertNotContains(blocked, "<form")
+        vm.snapshot_warning = ""
         vm.internal_snapshots = ["existing"]
         self.assertNotContains(self.client.get(url), "<form")
         vm.held_by_job = True
@@ -113,16 +119,16 @@ class WorkspaceTests(TestCase):
         self.assertEqual(response.context["preferred"], self.host.pk)
         self.assertContains(response, "Recommended")
 
-    def test_maintenance_successes_group_and_failures_stay_individual(self):
+    def test_maintenance_successes_are_quiet_and_failures_stay_visible(self):
         from operations.models import Operation
 
         for state in (Operation.SUCCEEDED, Operation.FAILED):
             Operation.objects.create(kind="panel.maintenance", username="system", submission_key=state,
                                      resource_label="Cleanup", state=state, finished_at=timezone.now())
         response = self.client.get(reverse("activity"))
-        self.assertContains(response, 'data-notice="maintenance-', count=1)
+        self.assertNotContains(response, 'data-notice="maintenance-')
         self.assertContains(response, 'data-notice="job-', count=1)
-        self.assertContains(response, "data-maintenance")
+        self.assertNotContains(response, "data-maintenance")
 
     def test_shared_vm_notices_do_not_grant_job_access(self):
         from accounts.models import UserInstance
@@ -355,6 +361,26 @@ class WorkspaceTests(TestCase):
         self.assertNotContains(page, 'name="scope"')
         self.assertContains(page, 'name="cluster" value="lab"')
         self.assertEqual(self.client.get(reverse("vmbackups:index")).context["covered"], 2)
+
+    @patch("networks.views._host_networks")
+    def test_cluster_network_matrix(self, report):
+        for number, name in enumerate(("dest", "offline", "empty"), 2):
+            Compute.objects.create(cluster="lab", name=name, hostname=f"192.0.2.{number}", type=4)
+        Compute.objects.create(name="outside", hostname="192.0.2.9", type=4)
+
+        def inventory(host):
+            if host.name == "offline":
+                return None
+            if host.name == "empty":
+                return {}
+            return {"lan": dict(status=host.name == "source", mode="bridge", profile={"device": host.name})}
+
+        report.side_effect = inventory
+        response = self.client.get(reverse("cluster_networks"), {"customer": "", "site": "Default", "cluster": "lab"})
+        self.assertEqual(report.call_count, 4)
+        for label in ("Inactive", "Missing", "Unknown", "Different settings", "1/4 active"):
+            self.assertContains(response, label)
+        self.assertNotIn(Compute.objects.get(name="outside"), response.context["hosts"])
 
     def test_storage_is_scoped_to_the_selected_cluster(self):
         other = Compute.objects.create(name="outside", hostname="192.0.2.3", type=4)

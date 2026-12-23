@@ -95,11 +95,12 @@ class SnapshotViewsTestCase(TestCase):
 class SnapshotTabTestCase(TestCase):
     setUp = SnapshotViewsTestCase.setUp  # same VM and superuser, without rerunning the view tests
 
-    def page(self, external=(), internal=(), jobs=(), status=1, nvram=None, agent=False):
+    def page(self, external=(), internal=(), jobs=(), status=1, nvram=None, agent=False, xml="<domain><devices/></domain>"):
         with patch("instances.models.wvmInstance") as mock_wvm, patch.object(
             Compute, "status", new_callable=PropertyMock, return_value=True
         ):
             proxy = mock_wvm.return_value
+            proxy._XMLDesc.return_value = xml
             for getter in ("get_networks", "get_ifaces", "get_storages", "get_disk_devices",
                            "get_media_devices", "get_net_devices"):
                 getattr(proxy, getter).return_value = []
@@ -168,6 +169,14 @@ class SnapshotTabTestCase(TestCase):
                 doc = self.page(external=[self.snap("e", memory=memory)], status=status)
                 [button] = doc.xpath("//button[@name='revert_external_snapshot']")
                 self.assertEqual("powered off" in button.get("data-confirm"), restarts)
+
+    def test_non_file_disk_disables_external_snapshot_in_advance(self):
+        doc = self.page(xml="""<domain><devices><disk type="volume" device="disk">
+            <driver type="qcow2"/><target dev="vda"/></disk></devices></domain>""")
+        self.assertIn("Disk vda is not a file", doc.text_content())
+        self.assertTrue(doc.xpath("//button[@name='snapshot' and @disabled]"))
+        self.assertFalse(doc.xpath("//input[@name='vm_group' and not(@type='hidden')]"))
+        self.assertTrue(doc.xpath("//input[@name='vm_group' and @type='hidden']"))
 
     def test_quiesce_is_checked_and_offered_with_a_running_vm_and_its_agent(self):
         # where it cannot be offered it is not shown ticked either

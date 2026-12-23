@@ -5,6 +5,7 @@
 {% block page_heading %}{% trans "Dashboard" %}{% endblock %}
 {% block page_heading_extra %}
 <div class="d-flex flex-wrap gap-2">
+  {% if user.is_superuser %}<a class="btn btn-outline-secondary" href="{% url 'alarms' %}"><i class="bi bi-bell"></i> {% trans "Alarms" %} {% if alarm_count %}<span class="badge text-bg-danger">{{ alarm_count }}</span>{% endif %}</a>{% endif %}
   <a class="btn btn-primary" href="{% url 'instances:index' %}">{% trans "Instances" %} <i class="bi bi-arrow-up-right"></i></a>
   {% if perms.accounts.download_diagnostics %}<a class="btn btn-outline-secondary" href="{% url 'diagnostics' %}"><i class="bi bi-download"></i> {% trans "Diagnostics" %}</a>{% endif %}
   <div class="dropdown">

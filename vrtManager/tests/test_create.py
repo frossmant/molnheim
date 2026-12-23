@@ -64,14 +64,14 @@ def host(dom_cap_xml):
     return conn
 
 
-def defined(firmware, tpm_model=None, guest_profile=""):
+def defined(firmware, tpm_model=None, guest_profile="", max_memory=None):
     conn = wvmCreate.__new__(wvmCreate)
     conn.wvm = MagicMock()
     with patch.object(wvmCreate, "get_capabilities", return_value={"features": ["acpi"], "os_type": "hvm"}), \
             patch.object(wvmCreate, "get_dom_capabilities", return_value=DOM_CAPS):
         conn.create_instance(name="vm-1", memory=512, vcpu=1, vcpu_mode="host-model",
                              uuid="00000000-0000-4000-8000-0000000000c2", arch="x86_64", machine="q35",
-                             guest_profile=guest_profile, firmware=firmware, volumes=[], networks="", nwfilter="", virtio=True,
+                             guest_profile=guest_profile, max_memory=max_memory, firmware=firmware, volumes=[], networks="", nwfilter="", virtio=True,
                              listener_addr="0.0.0.0", add_cdrom="None", add_input="None", tpm_model=tpm_model)
     return etree.fromstring(conn.wvm.defineXML.call_args.args[0])
 
@@ -102,6 +102,12 @@ class HostOffersTests(SimpleTestCase):
 class DefinitionTests(SimpleTestCase):
     def features(self, tree):
         return {f.get("name"): f.get("enabled") for f in tree.findall("os/firmware/feature")}
+
+    def test_current_and_maximum_memory(self):
+        tree = defined("BIOS", max_memory=2048)
+        self.assertEqual(tree.findtext("currentMemory"), str(512 * 1024))
+        self.assertEqual(tree.findtext("memory"), str(2048 * 1024))
+        self.assertEqual(defined("BIOS").findtext("memory"), str(512 * 1024))
 
     def test_guest_profiles(self):
         for profile, clock in (("windows2022", "localtime"), ("windows2025", "localtime"), ("leap16", "utc")):

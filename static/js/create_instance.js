@@ -48,8 +48,10 @@ function apply_preset(button) {
     document.querySelector('[name="memory_unit"]').value = "MB";
     document.querySelector('[name="disk_unit"]').value = "GB";
     document.querySelector("#vm_memory").value = button.dataset.memory;
+    document.querySelector('[name="max_memory_unit"]').value = "MB";
+    document.querySelector("#vm_max_memory").value = button.dataset.memory;
     document.querySelector("#vm_hdd_size").value = button.dataset.disk;
-    for (const id of ["vm_memory", "vm_hdd_size"]) document.getElementById(id).dispatchEvent(new Event("input"));
+    for (const id of ["vm_memory", "vm_max_memory", "vm_hdd_size"]) document.getElementById(id).dispatchEvent(new Event("input"));
     document.querySelector('input[name="disk_source"][value="new"]').checked = true;
     show_source("new");
     clear_presets();
@@ -225,6 +227,14 @@ function restore_submitted() {
 // without storage on the host there is no form to set up
 if (document.querySelector("#create-vm-form")) {
     make_pickers();
+    const seed = document.getElementById("vm_cloud_init");
+    function toggleCloudOptions() {
+        const options = document.getElementById("cloud-options");
+        options.hidden = !seed.checked;
+        options.querySelectorAll("input, select").forEach(field => { field.disabled = !seed.checked; });
+    }
+    seed.addEventListener("change", toggleCloudOptions);
+    toggleCloudOptions();
     document.querySelectorAll('input[name="disk_source"]').forEach(function (radio) {
         radio.addEventListener("change", function () {
             show_source(this.value);
@@ -233,7 +243,7 @@ if (document.querySelector("#create-vm-form")) {
     });
     show_source(document.querySelector('input[name="disk_source"]:checked').value);
     $("#create-vm-form").on("click", ".preset", function () { apply_preset(this); });
-    ["#vm_vcpu", "#vm_memory", "#vm_hdd_size"].forEach(function (sel) {
+    ["#vm_vcpu", "#vm_memory", "#vm_max_memory", "#vm_hdd_size"].forEach(function (sel) {
         document.querySelector(sel).addEventListener("input", clear_presets);
     });
     document.querySelector("#storage-control").addEventListener("change", function () { load_volumes(this.value); });

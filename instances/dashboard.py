@@ -4,10 +4,15 @@ import re
 import zipfile
 from datetime import timedelta
 
+from admin.decorators import superuser_only
+from django.contrib import messages
+from django.core.paginator import Paginator
 from django.db import connection
 from django.db.models import Count, OuterRef, Subquery
 from django.http import HttpResponse
-from django.shortcuts import render
+from django.shortcuts import redirect, render
+from django.utils.translation import gettext as _
+from django.views.decorators.http import require_http_methods
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
 
@@ -17,9 +22,10 @@ from computes.models import Compute
 from logs.models import Logs
 from operations.jobs import action_of
 from molnheim.build_info import REVISION, VERSION
-from operations.models import Operation, last_seen, worker_gone
+from operations import alerts
+from operations.models import Alert, Operation, last_seen, worker_gone
 from operations.utils import shown_label
-from .models import HostSample, Instance, MonitorEvent
+from .models import HostAlarm, HostSample, Instance, MonitorEvent
 from .monitoring import METRICS, certificates, thresholds
 
 
@@ -70,6 +76,46 @@ def dashboard(request):
     return render(request, "dashboard.html", dashboard_data(request))
 
 
+@never_cache
+@superuser_only
+@require_http_methods(["GET", "POST"])
+def alarms(request):
+    active = HostAlarm.objects.filter(resolved_at=None)
+    pending = Alert.objects.filter(sent_at=None)
+    failed = pending.filter(tries__gte=alerts.TRIES)
+    if request.method == "POST":
+        key = request.POST.get("id", "")
+        if not key.isdecimal() or len(key) > 18:
+            return HttpResponse(status=400)
+        action = request.POST.get("action")
+        if action == "ack":
+            changed = active.filter(pk=int(key), acknowledged_at=None).update(
+                acknowledged_at=timezone.now(), acknowledged_by=request.user)
+            if changed:
+                messages.success(request, _("Alarm acknowledged. Monitoring continues."))
+        elif action == "retry":
+            changed = failed.filter(pk=int(key)).update(tries=0, error="")
+            if changed:
+                messages.success(request, _("Notification queued for the remaining channels."))
+        else:
+            return HttpResponse(status=400)
+        if not changed:
+            messages.info(request, _("The status has already changed."))
+        return redirect("alarms")
+    emails, webhook = alerts.channels()
+    mode = request.GET.get("delivery", "all")
+    notices = {"pending": pending.filter(tries__lt=alerts.TRIES), "failed": failed}.get(mode, Alert.objects.all())
+    return render(request, "alarms.html", {
+        "alarms": active.select_related("compute", "acknowledged_by").order_by("acknowledged_at", "-opened_at"),
+        "recovered": HostAlarm.objects.exclude(resolved_at=None).select_related("compute").order_by("-resolved_at")[:20],
+        "stale": [host for host in latest() if not host.fresh],
+        "worker_offline": worker_gone(last_seen()), "limits": thresholds(),
+        "mail_enabled": bool(emails), "webhook_enabled": bool(webhook),
+        "delivery": mode, "failed": failed.count(), "waiting": pending.filter(tries__lt=alerts.TRIES).count(),
+        "tries": alerts.TRIES, "notices": Paginator(notices.order_by("-pk"), 25).get_page(request.GET.get("page")),
+    })
+
+
 def balance(hosts, vms):
     """Review candidates only. Migration still needs the ordinary target checks."""
     eligible = [h for h in hosts if h.fresh and h.sample.online and not h.maintenance
@@ -106,6 +152,7 @@ def dashboard_data(request, charts=True):
     if user.has_perm("accounts.monitor_hosts"):
         hosts = latest()
         if user.is_superuser:
+            context["alarm_count"] = HostAlarm.objects.filter(resolved_at=None, acknowledged_at=None).count()
             context["moves"] = list(balance(hosts, context["vms"]))
         ranges = {"live": 0.5, "1": 1, "24": 24, "168": 168, "720": 720, "8760": 8760}
         hours = ranges.get(request.GET.get("hours"), 0.5 if user.is_superuser else 24)

@@ -194,6 +194,23 @@ class WorkerTestCase(TransactionTestCase):
         time.sleep(0.5)
         self.assertEqual(state(op), Operation.RUNNING)  # left for recovery
 
+    def test_late_progress_cannot_overwrite_a_new_phase(self):
+        op = self.submit("test.scripted", {}, "key-00000001", barrier=True)
+        sampled = threading.Event()
+
+        def slow_progress(snapshot):
+            if not sampled.is_set():
+                Operation.objects.filter(pk=snapshot.pk).update(phase="Finalizing", progress_done=9, progress_total=10)
+                sampled.set()
+                return 1, 10
+
+        with patch.object(fakes.ScriptedKind, "progress", staticmethod(slow_progress)):
+            self.start()
+            self.assertTrue(sampled.wait(5))
+            self.assertTrue(wait_for(lambda: op.pk not in self.worker.progress_pending))
+            op.refresh_from_db()
+            self.assertEqual((op.phase, op.progress_done), ("Finalizing", 9))
+
     def test_no_progress_is_written_after_the_lease_is_lost(self):
         release = threading.Event()
 

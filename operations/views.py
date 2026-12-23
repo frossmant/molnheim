@@ -76,7 +76,34 @@ def matching_jobs(qs, user, query):
 
 
 def jobs(request):
+    from django.db.models import Case, Q, When
+
     qs = Operation.visible_to(request.user)
+    tabs = {
+        "all": _("All"), "running": _("Running"), "failed": _("Failed"),
+        "scheduled": _("Scheduled"), "system": _("System"),
+    }
+    tab = request.GET.get("tab", "all")
+    if tab not in tabs:
+        tab = "all"
+    if tab == "running":
+        qs = qs.filter(state__in=Operation.ACTIVE)
+    elif tab == "failed":
+        qs = qs.filter(state__in=(Operation.FAILED, Operation.UNCERTAIN))
+    elif tab == "scheduled":
+        qs = qs.filter(Q(submission_key__startswith="schedule-") |
+                       (Q(kind="backup.create", params__policy__isnull=False) & ~Q(params__policy=None)))
+    elif tab == "system":
+        qs = qs.filter(kind="panel.maintenance")
+    elif not request.GET.get("kind") and not request.GET.get("q", "").strip():
+        qs = qs.exclude(kind="panel.maintenance", state=Operation.SUCCEEDED)
+    links = []
+    for key, title in tabs.items():
+        params = request.GET.copy()
+        for field in ("page", "state", "kind"):
+            params.pop(field, None)
+        params["tab"] = key
+        links.append((key, title, params.urlencode()))
     if request.user.is_superuser:
         # the host and the user as typed: the start of the host, any part of the name
         if compute := request.GET.get("compute"):
@@ -104,7 +131,8 @@ def jobs(request):
     sort = request.GET.get("sort", "-created_at")
     if sort not in {prefix + key for key, label in columns for prefix in ("", "-")}:
         sort = "-created_at"
-    qs = qs.order_by(sort, "-pk")
+    priority = Case(When(state__in=Operation.ACTIVE, then=0), default=1)
+    qs = qs.order_by(priority, sort, "-pk")
     headers = []
     for key, label in columns:
         params = request.GET.copy()
@@ -134,10 +162,10 @@ def jobs(request):
                    and Operation.visible_to(request.user).filter(state__in=Operation.ACTIVE)
                    .exclude(worker=Operation.REQUEST).exists())
     return render(request, "operations/jobs.html",
-                  {"page": page, "rows": rows, "batch": progress, "worker_last_seen": seen, "worker_unavailable": unavailable,
+                  {"tab": tab, "tabs": links, "page": page, "rows": rows, "batch": progress, "worker_last_seen": seen, "worker_unavailable": unavailable,
                    "headers": headers, "sort": sort, "filters": request.GET, "active_states": Operation.ACTIVE,
                    "filtered": bool(query) or any(request.GET.get(field) for field in ("compute", "username", "state", "kind", "resource", "from", "until")),
-                   "follow": any(op.state in Operation.ACTIVE for op in page.object_list) or bool(progress and progress["done"] < progress["total"]),
+                   "follow": tab == "running" or any(op.state in Operation.ACTIVE for op in page.object_list) or bool(progress and progress["done"] < progress["total"]),
                    "bytes_kinds": {name for name, kind in jobs_module.KINDS.items() if kind.progress_bytes},
                    "page_query": urlencode({k: v for k, v in request.GET.items() if k != "page"})})
 
@@ -177,14 +205,52 @@ def _resource_url(kind, rest, vm_of, hosts, targets, superuser):
     return None
 
 
+def can_retry(user, op):
+    return user.is_superuser and op.kind == "backup.verify" and op.state == Operation.FAILED
+
+
+@require_POST
+def retry(request, pk):
+    from .claims import Busy
+    from .utils import busy_message
+
+    op = _get(request.user, pk)
+    if not can_retry(request.user, op):
+        raise PermissionDenied
+    try:
+        # Revalidate the target and take fresh claims like a new verification.
+        child = jobs_module.submit(op.kind, request.user, op.params, request.POST.get("submission_key", ""), parent=op)
+    except Busy as busy:
+        messages.error(request, busy_message(busy, request.user))
+    except (jobs_module.SubmissionConflict, OperationError) as err:
+        messages.error(request, str(err))
+    else:
+        return redirect("operations:job", pk=child.pk)
+    return redirect("operations:job", pk=pk)
+
+
 def job(request, pk):
+    from datetime import datetime
+    from .utils import shown_label
+
     op = _get(request.user, pk)
     link_resources(request.user, [op])
     kind = jobs_module.KINDS.get(op.kind)
+    visible = Operation.visible_to(request.user)
+    parent = visible.filter(pk=op.parent_id).first() if op.parent_id else None
+    children = list(visible.filter(parent=op).order_by("created_at"))
+    for child in children:
+        child.display = shown_label(child, request.user)
+        child.title = _(jobs_module.action_of(child))
+    phases = [(datetime.fromisoformat(stamp), _("Checking backup status") if
+               op.kind == "backup.create" and text == jobs_module.WAITING_FOR_RECOVERY else _(text))
+              for stamp, text in op.phase_log]
     return render(request, "operations/job.html",
                   {"job": OperationSerializer(op, context={"request": request}).data, "op": op,
                    "progress_bytes": kind is not None and kind.progress_bytes,
-                   "follow": op.state in Operation.ACTIVE})
+                   "worker_unavailable": op.state in Operation.ACTIVE and not op.in_request and worker_gone(last_seen()),
+                   "phases": phases, "parent": parent, "children": children, "retry": can_retry(request.user, op),
+                   "follow": op.state in Operation.ACTIVE or any(c.state in Operation.ACTIVE for c in children)})
 
 
 @require_POST

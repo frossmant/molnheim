@@ -1,4 +1,5 @@
 # Modified for Molnheim.
+from accounts.models import UserSSHKey
 from admin.decorators import superuser_only
 from appsettings.settings import app_settings
 from computes.models import Cluster, Compute
@@ -111,7 +112,7 @@ def create_instance_select_type(request, compute_id):
 # the create form's disk sources: (value, title, help)
 DISK_SOURCES = [
     ("new", gettext_lazy("New disk"), gettext_lazy("An empty disk of the size you set")),
-    ("existing", gettext_lazy("Existing volumes"), gettext_lazy("Volumes already in a pool")),
+    ("existing", gettext_lazy("Import existing volumes"), gettext_lazy("Attach disks in place or copy them into a pool")),
     ("template", gettext_lazy("Clone from template"), gettext_lazy("A copy of a template volume")),
 ]
 
@@ -183,6 +184,10 @@ def create_instance(request, compute_id, arch, machine):
         networks = sorted(conn.get_networks())
         default_nic_type = app_settings.INSTANCE_NIC_DEFAULT_TYPE
         storages = sorted(conn.get_storages(only_actives=True))
+        from storages.models import storage_for
+        media = storage_for(compute)
+        context["media_pool"] = media.media if media and media.media in storages else ""
+        context["media_configured"] = bool(media and media.media)
         default_cdrom = app_settings.INSTANCE_CDROM_ADD
         default_input_device_bus = app_settings.INSTANCE_INPUT_DEFAULT_DEVICE
         dom_caps = conn.get_dom_capabilities(arch, machine)
@@ -199,6 +204,7 @@ def create_instance(request, compute_id, arch, machine):
             "nwfilters": conn.get_nwfilters(),
             "net_models_host": conn.get_network_models(arch),
             "storages": storages,
+            "cloud_keys": UserSSHKey.objects.filter(user=request.user).only("keyname").order_by("keyname"),
             "input_device_buses": ["default", "virtio", "usb"],
             "dom_caps": dom_caps,
             "virtio_support": virtio_support,
@@ -213,7 +219,7 @@ def create_instance(request, compute_id, arch, machine):
 
         vm_form = NewVMForm(initial={
             # a default this host does not offer is no choice: the select asks for one
-            "vcpu": 1, "memory": 512, "firmware": default_firmware,
+            "vcpu": 1, "memory": 512, "max_memory": 512, "firmware": default_firmware,
             "vcpu_mode": default_cpu_mode if default_cpu_mode in cpu_choices(dom_caps) else "",
             "cache_mode": default_cache, "net_model": default_nic_type, "listener_addr": "0.0.0.0",
             "add_cdrom": default_cdrom, "add_input": default_input_device_bus, "video": default_video,

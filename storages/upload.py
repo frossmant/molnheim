@@ -567,7 +567,7 @@ def write_chunk(request, conn, compute, pool, upload_id, raw, chunk_index, chunk
             if not op.intent["created"]:
                 _commit(op, intent={"chunk": expected, "created": True})
             written = target.write(chunk, offset, new)
-            _commit(op, progress_done=written, progress_total=params["size"],
+            _commit(op, progress_done=written, progress_total=params["size"], progress_at=timezone.now(),
                     intent={"chunk": expected + 1, "created": True}, heartbeat_at=timezone.now())
             if last:  # a cancel during the write comes too late
                 _complete(target, op)

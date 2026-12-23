@@ -28,6 +28,44 @@ class DashboardTests(TestCase):
         self.vm = Instance.objects.create(compute=self.host, name="private-vm", uuid="00000000-0000-4000-8000-000000000001")
         self.url = reverse("instances:manage", args=[self.vm.pk])
 
+    def test_alarm_lifecycle_and_permissions(self):
+        from instances.models import HostAlarm
+
+        url = reverse("alarms")
+        with patch("instances.monitoring.alert") as notify:
+            record(self.host, {"storage": 99})
+            alarm = HostAlarm.objects.get()
+            self.assertContains(self.client.get(url), "STORAGE at 99%")
+            self.assertContains(self.client.get("/"), url)
+            self.client.post(url, {"action": "ack", "id": alarm.pk})
+            record(self.host, {"cpu": 10})
+            record(self.host, {"storage": 96})
+            alarm.refresh_from_db()
+            self.assertEqual(alarm.acknowledged_by, self.admin)
+            self.assertIsNone(alarm.resolved_at)
+            self.assertEqual(notify.call_count, 1)
+            record(self.host, {"storage": 25})
+            alarm.refresh_from_db()
+            self.assertIsNotNone(alarm.resolved_at)
+            self.assertEqual(notify.call_count, 2)
+            record(self.host, {"storage": 99})
+            fresh = HostAlarm.objects.get(resolved_at=None)
+            self.assertIsNone(fresh.acknowledged_at)
+            self.assertEqual(notify.call_count, 3)
+        self.client.force_login(get_user_model().objects.create_user("viewer"))
+        self.assertEqual(self.client.get(url).status_code, 403)
+        self.assertEqual(self.client.post(url, {"action": "ack", "id": fresh.pk}).status_code, 403)
+
+    def test_alarm_sensor_recovery_requires_that_sensor(self):
+        from instances.models import HostAlarm
+
+        sensor = dict(source="ipmi", name="CPU", value=96, unit="°C", status="critical", alarm=True)
+        record(self.host, {}, {"readings": [sensor]})
+        record(self.host, {}, {"readings": [dict(sensor, name="Board", alarm=False)]})
+        self.assertEqual(HostAlarm.objects.filter(resolved_at=None).count(), 1)
+        record(self.host, {}, {"readings": [dict(sensor, alarm=False, value=40)]})
+        self.assertFalse(HostAlarm.objects.filter(resolved_at=None).exists())
+
     def test_dashboard_counts(self):
         HostSample.objects.create(compute=self.host, online=True)
         Instance.objects.create(compute=self.host, name="template", is_template=True, uuid="template")

@@ -82,6 +82,7 @@ class Cluster(Model):
     """Named placement. Existing host and job records use the full placement tuple."""
     POLICIES = (("balanced", _("Balanced")), ("memory", _("Most free memory")),
                 ("cpu", _("Most free CPUs")), ("manual", _("Manual")))
+    automation = JSONField(default=dict, editable=False)
     placement_rule = CharField(max_length=12, choices=POLICIES, default="balanced", editable=False)
     is_default = BooleanField(null=True, unique=True, editable=False)
     vm_groups = JSONField(default=list, editable=False)

@@ -210,6 +210,11 @@ def rewrite_for_new_vm(tree, clone_data, uuid):
         if net.get("type") == "hostdev":  # numbered as the form numbers the VM's NICs
             net.getparent().remove(net)
             continue
+        if clone_data.get("disconnect"):
+            link = net.find("link")
+            if link is None:
+                link = etree.SubElement(net, "link")
+            link.set("state", "down")
         mac = clone_data.get(f"clone-net-mac-{num}")
         if not mac:
             raise ValueError(f"No MAC address for network interface {num}")

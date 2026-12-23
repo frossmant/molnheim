@@ -75,6 +75,63 @@ class JobsPageTestCase(TransactionTestCase):
         self.client.force_login(self.user)
         self.assertContains(self.client.get(reverse("operations:jobs")), "No-op")
 
+    def test_job_tabs_and_priority(self):
+        self.client.force_login(self.admin)
+        url = reverse("operations:jobs")
+        def ids(**params):
+            return [op.pk for op, row in self.client.get(url, params).context["rows"]]
+
+        routine = Operation.objects.create(kind="panel.maintenance", state="succeeded", submission_key="routine")
+        failed = Operation.objects.create(kind="panel.maintenance", state="failed", submission_key="problem")
+        scheduled = Operation.objects.create(kind="backup.create", state="succeeded", params={"policy": 9}, submission_key="nightly")
+        manual = Operation.objects.create(kind="backup.create", state="succeeded", params={"policy": None}, submission_key="manual")
+        self.assertEqual(ids(), [self.op.pk, manual.pk, scheduled.pk, failed.pk])
+        self.assertEqual(ids(tab="running"), [self.op.pk])
+        self.assertEqual(ids(tab="system"), [failed.pk, routine.pk])
+        self.assertEqual(ids(tab="failed"), [failed.pk])
+        self.assertEqual(ids(tab="scheduled"), [scheduled.pk])
+        self.client.force_login(self.user)
+        self.assertEqual(ids(tab="system"), [])
+
+    def test_phase_history_and_job_links(self):
+        from types import SimpleNamespace
+        WorkerLease.objects.create(holder="worker", host="host", heartbeat_at=django_timezone.now())
+        Operation.objects.filter(pk=self.op.pk).update(worker="worker")
+        ctx = jobs.Context(self.op, SimpleNamespace(identity="worker"))
+        for phase in ("Preparing", "Preparing", "Transferring"):
+            ctx.set_phase(phase)
+        child = Operation.objects.create(parent=self.op, user=self.admin, kind="backup.verify",
+                                         state=Operation.FAILED, submission_key="verification")
+        url = reverse("operations:job", args=[self.op.pk])
+        detail = reverse("operations:job", args=[child.pk])
+        self.client.force_login(self.user)
+        response = self.client.get(url)
+        self.assertEqual([text for stamp, text in response.context["phases"]], ["Preparing", "Transferring"])
+        self.assertNotContains(response, detail)
+        self.assertEqual(self.client.post(reverse("operations:retry", args=[child.pk])).status_code, 404)
+        self.client.force_login(self.admin)
+        self.assertContains(self.client.get(url), detail)
+        self.assertContains(self.client.get(detail), "Retry verification")
+        self.assertEqual(self.client.post(reverse("operations:retry", args=[self.op.pk])).status_code, 403)
+        with patch("operations.views.jobs_module.submit", return_value=self.op) as submit:
+            response = self.client.post(reverse("operations:retry", args=[child.pk]), {"submission_key": "test-key"})
+            self.assertRedirects(response, url)
+            submit.assert_called_once_with(child.kind, self.admin, child.params, "test-key", parent=child)
+
+    def test_transfer_estimate(self):
+        from operations.templatetags.operations import transfer_estimate
+        now = django_timezone.now()
+        self.op.state = Operation.RUNNING
+        self.op.started_at = now - timedelta(seconds=10)
+        self.op.progress_done = 10240
+        self.op.progress_total = 20480
+        with patch("django.utils.timezone.now", return_value=now):
+            self.assertIn("00:00:10", transfer_estimate(self.op))
+            self.op.progress_at = now - timedelta(seconds=90)
+            self.assertIn("No new progress", transfer_estimate(self.op))
+            self.op.state = Operation.SUCCEEDED
+            self.assertFalse(transfer_estimate(self.op))
+
     def test_search_across_columns(self):
         self.client.force_login(self.admin)
         url = reverse("operations:jobs")

@@ -11,6 +11,14 @@
 {% block page_heading %}{% trans "Jobs" %}{% endblock page_heading %}
 
 {% block content %}
+<nav class="object-tabs" aria-label="{% trans 'Job filters' %}">
+    {% for key, title, query in tabs %}
+    <a href="?{{ query }}"{% if tab == key %} aria-current="page"{% endif %}>{{ title }}</a>
+    {% endfor %}
+</nav>
+{% if tab == "scheduled" %}<p class="small text-body-secondary">{% trans "Jobs submitted by backup and VM power schedules." %}</p>{% endif %}
+<div id="job-refresh-error" class="alert alert-warning" role="status" hidden>{% trans "Job status unavailable. Showing the last update and retrying automatically." %}</div>
+<div id="job-updates" data-list data-follow="{{ follow|yesno:'yes,no' }}">
 {% if batch %}
 <section class="card card-body mb-3">
   <label for="batch-progress">Last bulk operation · {{ batch.done }} of {{ batch.total }} finished · {{ batch.failed }} failed or uncertain</label>
@@ -30,9 +38,12 @@
         <form method="get" class="d-flex flex-grow-1 gap-2 justify-content-end" role="search" data-filter-form>
             <input type="search" name="q" value="{{ filters.q }}" maxlength="200" class="form-control form-control-sm"
                    style="max-width:32rem" aria-label="{% trans 'Search all job columns' %}" placeholder="{% trans 'Search all job columns' %}">
+            <input type="hidden" name="tab" value="{{ tab }}">
+            {% for key,value in filters.items %}{% if key != "q" and key != "page" and key != "tab" and key != "sort" %}
+            <input type="hidden" name="{{ key }}" value="{{ value }}">{% endif %}{% endfor %}
             {% if filters.sort %}<input type="hidden" name="sort" value="{{ sort }}">{% endif %}
             <button class="btn btn-sm btn-outline-secondary">{% trans "Search" %}</button>
-            {% if filtered %}<a class="btn btn-sm btn-link" href="{% url 'operations:jobs' %}">{% trans "Clear" %}</a>{% endif %}
+            {% if filtered %}<a class="btn btn-sm btn-link" href="{% url 'operations:jobs' %}{% if tab != 'all' %}?tab={{ tab }}{% endif %}">{% trans "Clear" %}</a>{% endif %}
         </form>
         {% endif %}
     </div>
@@ -40,7 +51,7 @@
         <div class="card-body text-center py-5">
             <h2 class="h5">{% trans "No jobs" %}</h2>
             {% if filtered %}<a href="{% url 'operations:jobs' %}">{% trans "Clear the filters" %}</a>
-            {% else %}<p class="text-body-secondary">{% trans "VM operations and backup progress will appear here." %}</p>
+            {% elif tab == "all" %}<p class="text-body-secondary">{% trans "VM operations and backup progress will appear here." %}</p>
             <a href="{% url 'instances:index' %}">{% trans "View instances" %}</a>{% endif %}
         </div>
     {% else %}
@@ -66,7 +77,7 @@
                                             {{ row.phase }}
                                             {% if op.progress_total %}
                                                 {% if row.phase %}&middot;{% endif %}
-                                                {% if op.kind in bytes_kinds %}{{ op.progress_done|default:0|binary_size }} / {{ op.progress_total|binary_size }}{% else %}{{ op.progress_done|default:0 }} / {{ op.progress_total }}{% endif %}
+                                                {% if op.kind in bytes_kinds %}{{ op.progress_done|default:0|binary_size }} / {{ op.progress_total|binary_size }}<small class="d-block text-body-secondary">{{ row.transfer }}</small>{% else %}{{ op.progress_done|default:0 }} / {{ op.progress_total }}{% endif %}
                                             {% endif %}
                                         </div>
                                     {% endif %}
@@ -99,8 +110,9 @@
 {% if page.has_other_pages %}
     {% bootstrap_pagination page extra=page_query pages_to_show=5 extra_classes="flex-wrap" %}
 {% endif %}
+</div>
 {% endblock %}
 {% block script %}
     <script src="{% static 'js/filter_form.js' %}"></script>
-    {% if follow %}{% include "operations/follow_active.html" %}{% endif %}
+    <script {% if follow %}id="follow-active-jobs"{% endif %} src="{% static 'operations/follow_active.js' %}"></script>
 {% endblock script %}

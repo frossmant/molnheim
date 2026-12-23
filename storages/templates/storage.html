@@ -119,6 +119,7 @@
     {% elif volumes %}
         <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
             <h2 class="h5 me-auto mb-0">{% trans "Volumes" %}</h2>
+            <a href="?browse=1" class="btn btn-sm btn-outline-primary">{% trans "Browse and check disk usage" %}</a>
             <input id="filter" class="form-control w-auto" type="search" placeholder="{% trans "Search volumes" %}" aria-label="{% trans "Search volumes" %}">
         </div>
         {% if users_read %}

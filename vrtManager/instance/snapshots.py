@@ -22,6 +22,25 @@ from vrtManager import util
 from . import PERSISTENT_XML, check_snapshot_name, logger
 
 
+def check_snapshot_disks(tree):
+    """The live disk topology needed by external snapshots."""
+    for disk in tree.xpath("devices/disk"):
+        dev = disk.xpath("string(target/@dev)")
+        if disk.get("device") in ("cdrom", "floppy"):
+            if disk.xpath("source/@file|source/@dev|source/@name"):
+                raise util.OperationError(gettext_noop("Eject the media from %(dev)s first"), dev=dev)
+        elif disk.get("type") != "file":
+            raise util.OperationError(gettext_noop("Disk %(dev)s is not a file; external snapshots need file disks"), dev=dev)
+
+
+def snapshot_warning(xml):
+    try:
+        check_snapshot_disks(etree.fromstring(xml))
+    except util.OperationError as error:
+        return str(error)
+    return ""
+
+
 class SnapshotsMixin:
     def _snapshot_chain_files(self, tops):
         """The files of this VM's external snapshots that these disk images
@@ -98,13 +117,7 @@ class SnapshotsMixin:
             # only after changes outside Molnheim; a create would start a second root
             raise util.OperationError(gettext_noop("No snapshot is current; revert to a snapshot first"))
         tree = etree.fromstring(self._XMLDesc(0))
-        for disk in tree.xpath("devices/disk"):
-            dev = disk.xpath("string(target/@dev)")
-            if disk.get("device") in ("cdrom", "floppy"):
-                if disk.xpath("source/@file|source/@dev|source/@name"):
-                    raise util.OperationError(gettext_noop("Eject the media from %(dev)s first"), dev=dev)
-            elif disk.get("type") != "file":
-                raise util.OperationError(gettext_noop("Disk %(dev)s is not a file; external snapshots need file disks"), dev=dev)
+        check_snapshot_disks(tree)
         return tree
 
     def create_external_snapshot(self, name, desc="", memory=False, quiesce=False, free_percent=10, free_min_gib=1):

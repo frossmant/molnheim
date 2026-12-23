@@ -79,7 +79,8 @@ class BulkMigratePageTests(TestCase):
         Compute.objects.create(cluster="lab", name="ev-rest", hostname="198.51.100.32", login="", password="", type=4, maintenance_since=timezone.now())
         page = self.page()
         self.assertEqual(page.xpath("//select[@id='bulk-migrate-target']"), [])  # one destination left: no choice
-        self.assertNotIn("ev-rest", page.text_content())
+        self.assertEqual(page.xpath("//form[input[@name='target']]/input[@name='target']/@value"), [str(self.other.pk)])
+        self.assertNotIn("ev-rest", page.xpath("//form[input[@name='target']]")[0].text_content())
 
     def bulk_migrate(self, target, chosen):
         return self.client.post(reverse("bulk_migrate", args=[self.compute.id]),

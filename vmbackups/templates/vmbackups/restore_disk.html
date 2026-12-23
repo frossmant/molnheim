@@ -10,14 +10,14 @@
 {% block page_heading %}<a href="{% url 'vmbackups:index' %}">{% trans "Backups" %}</a> / {% trans "Restore one disk" %}{% endblock page_heading %}
 
 {% block content %}
+    {% include "vmbackups/restore_modes.html" %}
     <p>{% blocktrans with vm=backup.vm_name time=backup.created_at|date:"Y-m-d H:i" target=backup.target.name %}A disk of the backup of {{ vm }} taken {{ time }}, in {{ target }}, is copied as a new volume, attached to no VM.{% endblocktrans %}</p>
     {% include "vmbackups/damage_warning.html" %}
     <div class="card" style="max-width: 40rem;">
         <div class="card-body">
             <form method="post">
                 {% csrf_token %}{% submission_key %}
-                {% bootstrap_form form %}
-                <button type="submit" class="btn btn-primary">{% bs_icon 'arrow-clockwise' %} {% trans "Restore" %}</button>
+                {% include "vmbackups/restore_steps.html" %}
             </form>
         </div>
     </div>

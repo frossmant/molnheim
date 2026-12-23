@@ -45,6 +45,18 @@ class Operation(models.Model):
     # recovery fails a job without it, it never reached libvirt
     effects_started = models.BooleanField(default=False)
     phase = models.CharField(max_length=255, blank=True)
+    phase_log = models.JSONField(default=list, editable=False)
+
+    @staticmethod
+    def track_phase(query, fields):
+        """Called inside the worker fence. Keep repeated progress samples out of the log."""
+        if not fields.get("phase"):
+            return
+        history = query.values_list("phase_log", flat=True).first()
+        if history is not None and (not history or history[-1][1] != fields["phase"]):
+            fields["phase_log"] = history[-99:] + [[timezone.now().isoformat(), fields["phase"]]]
+
+    progress_at = models.DateTimeField(null=True, editable=False)
     progress_done = models.BigIntegerField(null=True)
     progress_total = models.BigIntegerField(null=True)
     result = models.JSONField(default=dict)

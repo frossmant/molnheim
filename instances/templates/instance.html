@@ -18,18 +18,15 @@
     {% if current_vm and not instance.is_template %}
     <div class="d-flex flex-wrap gap-2 justify-content-between align-items-start mb-3">
       <a class="small text-break" href="{% url 'instances:index' %}?{{ scope_query }}"><i class="bi bi-diagram-3"></i> {{ scope_title }}</a>
-      <details{% if request.GET.group_picker %} open{% endif %}>
-        <summary class="small text-primary"><i class="bi bi-folder2"></i> {% trans "VM group" %}</summary>
-        <form class="d-flex flex-wrap gap-2 mt-2" method="post" action="{% url 'vm_group' instance.pk %}">{% csrf_token %}
-          <input class="form-control form-control-sm w-auto" name="vm_group" value="{{ instance.vm_group }}" maxlength="80" list="vm-groups" placeholder="{% trans 'Ungrouped' %}" aria-label="{% trans 'VM group' %}">
-          <datalist id="vm-groups">{% for name in group_names %}<option value="{{ name }}">{% endfor %}</datalist>
-          <button class="btn btn-primary btn-sm">{% trans "Save" %}</button>
-        </form>
-      </details>
+
     </div>
     {% endif %}
+    {% if can_snapshot and instance.snapshot_warning %}
+    <div class="alert alert-warning" role="status"><i class="bi bi-exclamation-triangle-fill"></i>
+        {% trans "External snapshots unavailable" %} · {{ instance.snapshot_warning }}</div>
+    {% endif %}
     {# the VM at a glance in one card: who and where it is, what it has, and its sections as the card's footer #}
-    <section class="card mb-3" aria-labelledby="vm-name" id="vm-summary" data-status="{{ instance.status }}" data-reason="{{ instance.state_and_reason.1 }}"
+    <section class="card mb-3" aria-labelledby="vm-name" id="vm-summary" {% if can_snapshot %}data-snapshot-warning="{{ instance.snapshot_warning }}"{% endif %} data-status="{{ instance.status }}" data-reason="{{ instance.state_and_reason.1 }}"
              data-status-url="{% url 'instances:status' instance.id %}" data-osinfo-url="{% url 'instances:osinfo' instance.id %}"
              data-opens-on="{% if instance.is_template and can_clone %}#clone{% endif %}"
              data-random-mac-url="{% url 'instances:random_mac_address' %}"

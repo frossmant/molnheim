@@ -87,6 +87,21 @@ class AlertTests(TestCase):
         self.assertEqual(json.loads(body)["subject"], "Subject")
         self.assertTrue(Alert.objects.get().sent_at)
 
+    def test_operator_retry_keeps_successful_channels(self):
+        channels("ops@example.com", "https://hooks.example.com/x")
+        notice = Alert.objects.create(subject=say("Storage warning"), text=say("Host"),
+                                      mailed=True, tries=alerts.TRIES, error="webhook refused")
+        self.client.force_login(self.user)
+        url = reverse("alarms")
+        self.assertContains(self.client.get(url, {"delivery": "failed"}), "webhook refused")
+        self.client.post(url, {"id": notice.pk, "action": "retry"})
+        with patch("operations.alerts._post") as post:
+            alerts.send()
+            post.assert_called_once()
+        self.assertFalse(mail.outbox)
+        notice.refresh_from_db()
+        self.assertIsNotNone(notice.sent_at)
+
     def test_a_channel_down_is_tried_once_a_pass_and_notices_wait_without_channels(self):
         channels("", "https://hooks.example.com/x")
         for _ in range(3):

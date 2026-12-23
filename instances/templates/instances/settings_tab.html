@@ -770,6 +770,11 @@
                         </div>
                     </div>
                     <p class="small text-body-secondary mt-1 mb-2" id="clone-size-help">{% trans "The VM's size to start from; the quota counts the larger of the two." %}</p>
+                    <div class="form-check form-switch my-2">
+                        <input class="form-check-input" type="checkbox" id="clone-disconnect" name="clone-disconnect" value="true">
+                        <label class="form-check-label" for="clone-disconnect">{% trans "Disconnect all network adapters on the clone" %}</label>
+                        <div class="form-text">{% trans "Use the console to change static IP addresses and the hostname before reconnecting. The clone gets new MAC addresses and does not inherit the source cloud-init seed." %}</div>
+                    </div>
                     <div class="form-check form-switch">
                         <input class="form-check-input" type="checkbox" role="switch" id="clone-start" name="clone-start" value="true">
                         <label class="form-check-label" for="clone-start">{% trans "Start the clone when it is made" %}</label>

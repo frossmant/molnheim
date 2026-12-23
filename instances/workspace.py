@@ -90,12 +90,11 @@ def activity(request):
                 item["name"] = names.get(item["resource"])
         recent = recent.filter(user=user)
     finished = list(recent.exclude(kind="panel.maintenance", state=Operation.SUCCEEDED)[:100])
-    maintenance = recent.filter(kind="panel.maintenance", state=Operation.SUCCEEDED).values_list(
-        "pk", flat=True)[:20] if user.is_superuser else []
-    for op in finished + failures:
+    running = list(active.order_by("created_at")[:10])
+    for op in finished + failures + running:
         op.display = shown_label(op, user)
         op.action = action_of(op)
-    return render(request, "activity.html", {"finished": finished, "shared": shared, "maintenance": maintenance, "failures": failures, "running": active.count(),
+    return render(request, "activity.html", {"finished": finished, "shared": shared, "active_jobs": running, "failures": failures, "running": active.count(),
                   "failed": ops.filter(state=Operation.FAILED, resolution="").count(),
                   "alarms": alarms, "count": len(alarms) + errors.count()})
 

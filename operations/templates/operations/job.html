@@ -13,6 +13,9 @@
 {% endblock page_heading_extra %}
 
 {% block content %}
+<div id="job-refresh-error" class="alert alert-warning" role="status" hidden>{% trans "Job status unavailable. Showing the last update and retrying automatically." %}</div>
+<div id="job-updates" data-follow="{{ follow|yesno:'yes,no' }}">
+{% if worker_unavailable %}<div class="alert alert-warning" role="status">{% trans "The job worker is unavailable. This is the last recorded status. The host may still be working." %}</div>{% endif %}
 <div class="card mb-3">
     <div class="card-header">
         <div class="d-flex flex-wrap align-items-center gap-2">
@@ -48,7 +51,7 @@
                 {% widthratio op.progress_done|default:0 op.progress_total 100 as percent %}
                 <div class="d-flex flex-wrap justify-content-between gap-2 small mb-2">
                     <span class="text-body-secondary">
-                        {% if progress_bytes %}{{ op.progress_done|default:0|binary_size }} / {{ op.progress_total|binary_size }}{% else %}{{ op.progress_done|default:0 }} / {{ op.progress_total }}{% endif %}
+                        {% if progress_bytes %}{{ op.progress_done|default:0|binary_size }} / {{ op.progress_total|binary_size }}<small class="d-block text-body-secondary">{{ job.transfer }}</small>{% else %}{{ op.progress_done|default:0 }} / {{ op.progress_total }}{% endif %}
                     </span>
                     <strong>{{ percent|percent }}</strong>
                 </div>
@@ -102,6 +105,12 @@
                 <span class="text-body-secondary">{{ op.started_at|date:"Y-m-d H:i:s T" }}</span>
             </li>
         {% endif %}
+        {% for stamp, phase in phases %}
+        <li class="list-group-item d-flex flex-wrap justify-content-between gap-2 small">
+            <span><i class="bi bi-clock" aria-hidden="true"></i> {{ phase }}</span>
+            <time class="text-body-secondary">{{ stamp|date:"Y-m-d H:i:s T" }}</time>
+        </li>
+        {% endfor %}
         {% if op.finished_at %}
             <li class="list-group-item d-flex flex-wrap justify-content-between gap-1 small">
                 <span>{% bs_icon 'stop-circle' %} {% trans "Finished" %} · {{ op.get_state_display }}{% if op.started_at %} &middot; {% blocktrans with time=op.started_at|duration:op.finished_at %}ran for {{ time }}{% endblocktrans %}{% endif %}</span>
@@ -138,6 +147,17 @@
         </div>
     </details>
 {% endif %}
+{% if retry %}<form method="post" action="{% url 'operations:retry' op.pk %}" class="mb-3">
+    {% csrf_token %}{% submission_key %}<button class="btn btn-outline-primary">{% trans "Retry verification" %}</button>
+</form>{% endif %}
+{% if parent %}<a href="{% url 'operations:job' parent.pk %}">← {% trans "Parent job" %}</a>{% endif %}
+{% if children %}
+<section class="card my-3"><h2 class="h6 card-header">{% trans "Related jobs" %} ({{ children|length }})</h2>
+{% for child in children %}<a class="d-flex flex-wrap gap-2 align-items-center border-bottom p-2" href="{% url 'operations:job' child.pk %}">
+{% include "operations/state_badge.html" with state=child.state %} {{ child.title }} · {{ child.display }}</a>{% endfor %}
+</section>
+{% endif %}
+</div>
 {% endblock %}
 {% block script %}
     {% if follow %}{% include "operations/follow_active.html" %}{% endif %}

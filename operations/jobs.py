@@ -164,7 +164,9 @@ class Context:
 
     def _write(self, **fields):
         with fenced(self.worker.identity):
-            if not Operation.objects.filter(pk=self.op.pk, worker=self.worker.identity).update(**fields):
+            query = Operation.objects.filter(pk=self.op.pk, worker=self.worker.identity)
+            Operation.track_phase(query, fields)
+            if not query.update(**fields):
                 raise LeaseLost("the job is no longer this worker's")
         for name, value in fields.items():
             setattr(self.op, name, value)
@@ -301,7 +303,7 @@ def finish(op, outcome, *, worker=None):
 
 
 # kinds whose failure the operator is told of (operations.alerts); every kind's uncertain end too
-ALERTED_FAILURES = ("backup.create", "backup.verify")
+ALERTED_FAILURES = ("backup.create", "backup.verify", "instance.recover_crash", "instance.auto_balance")
 
 
 def _alert(op, outcome):

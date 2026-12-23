@@ -87,6 +87,10 @@ class CloneJobTestCase(TransactionTestCase):
         op.refresh_from_db()
         return op, CloneInstance().run(op, Context(op, SimpleNamespace(identity="molnheim-test:1:a")))
 
+    def test_clone_disconnect_survives_queue(self):
+        op, result = self.clone_with(**{"clone-disconnect": "true"})
+        self.assertTrue(op.intent["clone"]["disconnect"])
+
     def test_the_clone_takes_the_size_given_and_starts(self):
         # before the clone is recorded: until then the quota counts the job, at the size charged
         self.proxy.resize_cpu.side_effect = lambda *a: self.assertFalse(Instance.objects.filter(name="copy").exists())

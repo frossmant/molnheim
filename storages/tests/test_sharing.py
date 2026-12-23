@@ -35,6 +35,24 @@ class ClusterStorageTests(TestCase):
         patcher.start()
         self.addCleanup(patcher.stop)
 
+    @patch("vrtManager.storage.wvmStorage")
+    def test_browser_checks_all_hosts(self, storage):
+        first, second = Mock(), Mock()
+        storage.side_effect = [first, second] * 3
+        first.update_volumes.return_value = [dict(name=f, path="/mnt/images/" + f, size=50, allocation=10)
+                                             for f in ("disk.raw", "free.qcow2", "linux.iso", "base.img")]
+        first.volume_users.return_value = {"/mnt/images/base.img": []}
+        second.volume_users.return_value = {"/mnt/images/disk.raw": ["guest"]}
+        url = self.url + "&browse=images"
+        page = self.client.get(url)
+        self.assertContains(page, "kvm2 / guest")
+        page = self.client.get(url + "&show=review")
+        self.assertEqual([v["name"] for v in page.context["page"]], ["free.qcow2"])
+        second.volume_users.side_effect = libvirtError("offline")
+        page = self.client.get(url + "&show=review")
+        self.assertContains(page, "Usage check incomplete")
+        self.assertFalse(page.context["page"].object_list)
+
     def test_inventory_and_warnings(self):
         page = self.client.get(self.url)
         for label in ("Add Storage Pool", "Set Backup Pool", "Set Media Pool"):
@@ -46,6 +64,7 @@ class ClusterStorageTests(TestCase):
         self.assertEqual([r["name"] for r in matrix.context["candidates"]], ["gfs"])
         self.assertNotContains(matrix, "/mnt/one")
         self.b.get_storages_info.return_value = []
+        self.assertContains(self.client.get(self.url + "&matrix=1"), "Create missing definitions")
         self.assertContains(self.client.get(self.url + "&matrix=1"), "images · kvm2 · Missing pool")
         self.b.get_storages_info.return_value = [dict(pool(), status=0)]
         self.assertContains(self.client.get(self.url + "&matrix=1"), "images · kvm2 · Stopped")
@@ -53,10 +72,13 @@ class ClusterStorageTests(TestCase):
         self.assertContains(self.client.get(self.url + "&matrix=1"), "images · kvm2 · Host unreachable")
 
     def submit(self, **params):
-        response = self.client.post(self.url, dict(members=list(self.conns), submission_key=uuid4().hex, **params))
+        from operations.jobs import Outcome, finish
+        key = uuid4().hex
+        response = self.client.post(self.url, dict(members=list(self.conns), submission_key=key, **params))
         self.assertEqual(response.status_code, 302)
-        op = Operation.objects.get(kind="pool.cluster")
+        op = Operation.objects.get(kind="pool.cluster", submission_key=key)
         ClusterPool().run(op, Mock())
+        finish(op, Outcome(Operation.SUCCEEDED))
 
     @patch("storages.sharing.verify_marker")
     def test_directory_creation(self, probe):
@@ -68,6 +90,40 @@ class ClusterStorageTests(TestCase):
             c.create_storage.assert_called_once_with("dir", "cluster", "", "/mnt/cluster", existing=True)
         probe.assert_called_once()
         self.assertTrue(PoolSharing.objects.get(name="cluster").checked)
+
+    @patch("storages.sharing.verify_marker")
+    def test_repair_only_creates_missing_pool(self, probe):
+        discover(self.cluster, self.hosts)
+        self.b.get_storages_info.return_value = []
+        self.b.create_storage_netfs.side_effect = lambda *args: self.b.get_storages_info.return_value.append(pool())
+        row = discover(self.cluster, self.hosts)["rows"][0]
+        self.submit(mode="repair", pool="images", revision=row["repair"]["revision"])
+        self.a.create_storage_netfs.assert_not_called()
+        self.b.create_storage_netfs.assert_called_once_with("netfs", "images", "nas", "/images", "nfs", "/mnt/images")
+        probe.assert_called_once()
+
+    @patch("storages.sharing.verify_marker")
+    def test_repair_starts_only_stopped_host(self, probe):
+        discover(self.cluster, self.hosts)
+        self.b.get_storages_info.return_value = [dict(pool(), status=0)]
+        target = self.b.get_storage.return_value
+        target.UUIDString.return_value = "images-id"
+        target.create.side_effect = lambda flags: self.b.get_storages_info.return_value[0].update(status=1)
+        plan = discover(self.cluster, self.hosts)["rows"][0]["repair"]
+        self.assertEqual(plan["stopped"], self.hosts[1:])
+        self.submit(mode="repair", pool="images", revision=plan["revision"])
+        target.create.assert_called_once_with(0)
+        self.a.get_storage.assert_not_called()
+        probe.assert_called_once()
+
+    def test_repair_refuses_stale_preview(self):
+        discover(self.cluster, self.hosts)
+        self.b.get_storages_info.return_value = []
+        plan = discover(self.cluster, self.hosts)["rows"][0]["repair"]
+        self.a.get_storages_info.return_value = [dict(pool(), pool_uuid="other")]
+        with self.assertRaises(OperationError):
+            self.submit(mode="repair", pool="images", revision=plan["revision"])
+        self.b.create_storage_netfs.assert_not_called()
 
     def test_marker_cleanup_on_failure(self):
         self.b._find_volume.return_value = None
@@ -94,6 +150,12 @@ class ClusterStorageTests(TestCase):
         result = discover(self.cluster, self.hosts)
         self.assertTrue(result["rows"][0]["is_backup"])
         self.assertFalse(result["rows"][0]["eligible"])
+        self.b.create_storage_netfs.side_effect = lambda *args: self.b.get_storages_info.return_value.append(
+            dict(pool(), pool_uuid="recreated"))
+        self.submit(mode="repair", pool="images", revision=result["rows"][0]["repair"]["revision"])
+        bindings = ClusterStorage.objects.get().backup.pools
+        self.assertEqual(bindings.get(compute=self.hosts[1]).pool_uuid, "recreated")
+        self.assertEqual(bindings.get(compute=self.hosts[0]).pool_uuid, "images-id")
 
     def test_directory_needs_verification(self):
         with self.assertRaises(OperationError):

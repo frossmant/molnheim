@@ -1,0 +1,23 @@
+{% load i18n django_bootstrap5 %}
+{% if review %}
+<h2 class="h5">{% trans "Review restore" %}</h2>
+<dl class="row">
+{% for field in form %}
+    <dt class="col-sm-5">{{ field.label }}</dt>
+    <dd class="col-sm-7 text-break">
+        {% if field.name == "compute" %}{{ form.cleaned_data.compute.name }}
+        {% elif field.name == "start" or field.name == "connect" %}{% if field.value %}{% trans "Yes" %}{% else %}{% trans "No" %}{% endif %}
+        {% else %}{{ field.value }}{% endif %}
+        {{ field.as_hidden }}
+    </dd>
+{% endfor %}
+</dl>
+{% if form.cleaned_data.connect %}<div class="alert alert-warning">{{ form.connect.help_text }}</div>{% endif %}
+<button type="submit" class="btn btn-outline-secondary" name="step" value="edit">{% trans "Back" %}</button>
+<button type="submit" class="btn btn-primary" name="step" value="confirm">{% trans "Restore" %}</button>
+{% else %}
+{% bootstrap_form form %}
+<input type="hidden" name="step" value="review">
+<button type="submit" class="btn btn-primary">{% trans "Review restore" %}</button>
+{% endif %}
+<a class="btn btn-link" href="{% if backup.instance_id %}{% url 'instances:instance' backup.instance_id %}#backups{% else %}{% url 'vmbackups:index' %}{% endif %}">{% trans "Cancel" %}</a>

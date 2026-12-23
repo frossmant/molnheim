@@ -1,6 +1,6 @@
 # Modified for Molnheim.
 import datetime
-from collections import Counter
+from collections import Counter, namedtuple
 from urllib.parse import urlencode
 
 from django.contrib import messages
@@ -9,7 +9,7 @@ from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from django.conf import settings
 from django.core.paginator import Paginator
-from django.db.models import Count, Q
+from django.db.models import Count, F, Q
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -241,34 +241,73 @@ def pools(request, compute_id):
     return JsonResponse([p for p in sorted(found, key=lambda p: p["name"]) if not types[0] or p["type"] in types], safe=False)
 
 
-def protection(hosts=None, members=None):
-    """Find each VM's latest intact restore point, including its dependencies."""
-    backups = list(Backup.objects.filter(state=Backup.READY).only(
-        "instance_id", "parent_id", "created_at", "verified_at", "damage").order_by("-created_at"))
-    by_id = {b.pk: b for b in backups}
-    points = {}
-    for point in backups:
-        if not point.instance_id or point.instance_id in points:
+CoverageRow = namedtuple("CoverageRow", "vm point checked count excluded upcoming overdue")
+
+
+def protection(hosts=None, members=None, schedules=(), deleting=()):
+    """Count usable chains and compare the latest point with daily schedule windows."""
+    from .schedule import WINDOW, occurrences
+
+    now = timezone.now()
+    zone = timezone.get_default_timezone()
+    today = timezone.localtime(now, zone).date()
+    upcoming, due = {}, {}
+    for policy, guest, *_details in schedules:
+        if not policy.enabled:
             continue
-        seen = set()
-        verified = True
-        item = point
-        while item and not item.damage and item.pk not in seen:
-            verified = verified and bool(item.verified_at)
-            if not item.parent_id:
-                points[point.instance_id] = (point.created_at, verified)
+        for day in (today, today + datetime.timedelta(days=1)):
+            start = datetime.datetime.combine(day, policy.time, tzinfo=zone).astimezone(datetime.timezone.utc)
+            if start > now:
+                upcoming[guest.pk] = min(start, upcoming.get(guest.pk, start))
                 break
-            seen.add(item.pk)
-            item = by_id.get(item.parent_id)
-    vms = Instance.objects.filter(is_template=False).only("name", "compute").order_by("name")
+        for _day, start in occurrences(policy, now):
+            if start + WINDOW <= now:
+                due[guest.pk] = max(start, due.get(guest.pk, start))
+
+    vms = Instance.objects.filter(is_template=False).select_related("compute").order_by("name")
     if hosts is not None:
         vms = vms.filter(compute__in=hosts)
     if members is not None:
         vms = vms.filter(pk__in=members)
-    rows = [(vm, *points.get(vm.pk, (None, False))) for vm in vms]
-    covered = sum(bool(at) for vm, at, ok in rows)
-    return {"coverage": sorted(rows, key=lambda row: bool(row[1])), "covered": covered,
-            "verified": sum(ok for vm, at, ok in rows), "missing": len(rows) - covered}
+    backups = Backup.objects.filter(instance__in=vms, state=Backup.READY).annotate(
+        base_uuid=F("manifest__parent")).only(
+        "uuid", "instance_id", "parent_id", "created_at", "verified_at", "damage").order_by("-created_at", "-pk")
+    by_id = {b.pk: b for b in backups if str(b.uuid) not in deleting}
+    chains, latest = {}, {}
+    counts, excluded = Counter(), Counter()
+    for point in by_id.values():
+        path = {}
+        item = point
+        usable, checked = False, None
+        while item and item.pk not in chains and item.pk not in path and not item.damage:
+            path[item.pk] = item
+            if not item.parent_id:
+                usable = not item.base_uuid
+                break
+            item = by_id.get(item.parent_id)
+        if item and item.pk in chains:
+            usable, checked = chains[item.pk]
+        for part in reversed(path.values()):
+            if part.parent_id:
+                checked = min(checked, part.verified_at) if checked and part.verified_at else None
+            else:
+                checked = part.verified_at
+            chains[part.pk] = usable, checked
+        if usable:
+            counts[point.instance_id] += 1
+            latest.setdefault(point.instance_id, (point, checked))
+        else:
+            excluded[point.instance_id] += 1
+
+    rows = []
+    for vm in vms:
+        point, checked = latest.get(vm.pk, (None, None))
+        overdue = vm.pk in due and (not point or point.created_at < due[vm.pk])
+        rows.append(CoverageRow(vm=vm, point=point, checked=checked, count=counts[vm.pk],
+                         excluded=excluded[vm.pk], upcoming=upcoming.get(vm.pk), overdue=overdue))
+    rows.sort(key=lambda row: (bool(row.point), not row.overdue, bool(row.checked)))
+    return {"coverage": rows, "covered": len(latest), "missing": len(rows) - len(latest),
+            "verified": sum(bool(row.checked) for row in rows), "overdue": sum(row.overdue for row in rows)}
 
 
 @superuser_only
@@ -346,13 +385,14 @@ def index(request):
             counts[status] += 1
             label = BackupRun.OUTCOMES.get(status, _("Disabled") if not policy.enabled else _("Waiting"))
             schedules.append((policy, guest, run, label, status))
+    deleting = pending_deletes()
     return render(request, "vmbackups/index.html", {
         "scopes": clusters, "selected_scope": selected, "schedules": schedules,
         "orgs": clusters.order_by("customer").values_list("customer", flat=True).distinct(),
         "outcomes": [(label, counts[key]) for key, label in BackupRun.OUTCOMES.items()],
-        **navigation, **protection(hosts, members),
+        **navigation, **protection(hosts, members, schedules, deleting),
         "rows": page.object_list, "page": page, "targets": targets,
-        "vm": vm, "target": target, "state": state, "pending_deletes": pending_deletes(),
+        "vm": vm, "target": target, "state": state, "pending_deletes": deleting,
         "page_query": urlencode({k: v for k, v in request.GET.items() if k != "page"}),
     })
 
@@ -406,7 +446,9 @@ def restore(request, uuid):
             messages.error(request, error_text(request, err))
             return redirect(reverse("instances:instance", args=[backup.instance_id]) + "#backups")
     form = RestoreForm(request.POST or None, backup=backup, place=place)
-    if form.is_valid():
+    step = request.POST.get("step")
+    valid = form.is_valid()
+    if valid and step not in ("review", "edit"):
         data = {**form.cleaned_data, **(place or {})}
         raw = {"backup": str(backup.uuid), "compute": data["compute"].pk, "pool": data["pool"], "name": data["name"],
                "connect": data["connect"], "start": data["start"]}
@@ -418,7 +460,8 @@ def restore(request, uuid):
             form.add_error(None, error_text(request, err))
         else:
             return redirect("operations:job", op.pk)
-    return render(request, "vmbackups/restore.html", {"backup": backup, "form": form, "place": place})
+    return render(request, "vmbackups/restore.html", {
+        "review": valid and step == "review", "backup": backup, "form": form, "place": place})
 
 
 def _submit(request, kind, raw):
@@ -459,13 +502,16 @@ def restore_disk(request, uuid):
     """Restore one disk of a ready backup as a new volume: a backup.restore_disk job, followed on its page."""
     backup = get_object_or_404(Backup.objects.select_related("target"), uuid=uuid, state=Backup.READY)
     form = RestoreDiskForm(request.POST or None, backup=backup)
-    if form.is_valid():
+    step = request.POST.get("step")
+    valid = form.is_valid()
+    if valid and step not in ("review", "edit"):
         data = form.cleaned_data
         raw = {"backup": str(backup.uuid), "dev": data["dev"], "compute": data["compute"].pk, "pool": data["pool"],
                "name": data["name"]}
         if op := _submit(request, "backup.restore_disk", raw):
             return redirect("operations:job", op.pk)
-    return render(request, "vmbackups/restore_disk.html", {"backup": backup, "form": form})
+    return render(request, "vmbackups/restore_disk.html", {
+        "review": valid and step == "review", "backup": backup, "form": form})
 
 
 HISTORY_DAYS = 14  # the days a schedule's runs are shown for

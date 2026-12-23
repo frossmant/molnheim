@@ -81,6 +81,10 @@ def send():
         for notice in Alert.objects.filter(sent_at__isnull=True, tries__lt=TRIES).order_by("tries", "pk")[:ROWS]:
             wanted = {"mail"} if emails and not notice.mailed else set()
             wanted |= {"webhook"} if url and not notice.posted else set()
+            if not wanted:
+                # A previously failing channel was removed after the other succeeded.
+                Alert.objects.filter(pk=notice.pk, sent_at=None).update(sent_at=timezone.now(), error="")
+                continue
             if wanted <= down:
                 continue  # its channels failed in this pass: not a try of its own
             if not Alert.objects.filter(pk=notice.pk, tries=notice.tries).update(tries=notice.tries + 1):

@@ -28,6 +28,7 @@ from vrtManager.storage import FILE_POOL_TYPES
 
 from accounts.models import UserInstance, UserSSHKey
 from appsettings.settings import app_settings
+from computes import automation
 from computes.models import Compute
 from instances import addresses, utils
 from instances.models import Instance
@@ -139,7 +140,7 @@ def _snapshot_free_space():
 
 
 CLONE_POST_KEY_RE = re.compile(r"^(clone-net-mac-\d+|disk-[a-z0-9]+|meta-[a-z0-9]+)$")
-CLONE_FIELDS = ("name", "clone-title", "clone-description", "clone-vcpu", "clone-memory", "clone-start")
+CLONE_FIELDS = ("name", "clone-title", "clone-description", "clone-vcpu", "clone-memory", "clone-start", "clone-disconnect")
 
 
 def clone_data(user, instance, fields):
@@ -166,6 +167,8 @@ def clone_data(user, instance, fields):
         # the larger: a resize that fails after the copy leaves the clone at the VM's size
         charged[key] = max(int(value), source)
     data["start"] = fields.get("clone-start") == "true"
+    if fields.get("clone-disconnect") == "true":
+        data["disconnect"] = True
     quota = {"cpus": charged["vcpu"], "memory": charged["memory"], "disk": utils.disk_gib(instance.config_disks)}
     quota_msg = utils.check_user_quota(user, 1, quota["cpus"], quota["memory"], quota["disk"])
 
@@ -853,14 +856,79 @@ class CloneInstance(Kind):
 
 
 
+def _cloud_keys(user, data):
+    hostname = data.get("cloud_hostname")
+    if hostname and not re.fullmatch(r"[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?", hostname):
+        raise util.OperationError(_("Use a hostname of up to 63 letters, digits or internal hyphens."))
+    choice = data.get("cloud_identity_id")
+    if choice == "none":
+        return []
+    keys = UserSSHKey.objects.filter(user=user).order_by("pk")
+    if choice:
+        if not re.fullmatch(r"[0-9]{1,18}", choice):
+            raise util.OperationError(_("Choose one of your saved SSH keys."))
+        keys = keys.filter(pk=int(choice))
+    values = list(keys.values_list("keypublic", flat=True))
+    if choice and not values:
+        raise util.OperationError(_("The selected SSH key is no longer available."))
+    return values
+
+
+def _import_names(data):
+    return [data["name"] if i == 0 else f'{data["name"]}-disk{i + 1}'
+            for i in range(len(data["devices"]))] if data.get("import_pool") else []
+
+
+def _check_import(compute, data):
+    from storages.models import managed_pool
+
+    dest = data.get("import_pool")
+    if not data["images"] and not dest:
+        return
+    images = data["images"].split(",")
+    if not data["images"] or len(images) != len(data["devices"]) or len(set(images)) != len(images):
+        raise util.OperationError(_("Select each import volume once and specify its device and bus."))
+    if dest and (managed_pool(compute, dest) or any(device != "disk" for device, bus in data["devices"])):
+        raise util.OperationError(_("Copy disks only into a VM storage pool."))
+    for image, (device, bus) in zip(images, data["devices"]):
+        pool, sep, name = image.partition("/")
+        if not pool or not sep or not name or not bus or not device:
+            raise util.OperationError(_("Choose a pool, volume, device and bus for each imported disk."))
+        if device != "cdrom" and (managed_pool(compute, pool) or name.lower().endswith(".iso")):
+            raise util.OperationError(_("Backup and installation media cannot be imported as writable disks."))
+
+
+def _import_paths(conn, compute, data):
+    """Resolve the whole selection before making the first copy."""
+    paths, writable = [], set()
+    for image, (device, bus) in zip(data["images"].split(","), data["devices"], strict=True):
+        pool, _sep, name = image.partition("/")
+        path = conn.get_volume_path(name, pool)
+        if not path or path in paths:
+            raise util.OperationError(_("An import volume is missing or selected twice."))
+        paths.append(path)
+        if device != "cdrom":
+            writable.add(path)
+    if writable:
+        used = writable.intersection(conn.paths_in_use())
+        if not used and Compute.objects.exclude(pk=compute.pk).exists():
+            used = utils.paths_used_on_other_computes(compute, writable, scanned=[compute.pk])
+        if used:
+            raise util.OperationError(_("These disks are already in use. Clone the VM instead. %(paths)s"),
+                                      paths=", ".join(sorted(used)))
+    return paths
+
+
 def _seed_pool(data):
     """The pool of a new VM's cloud-init seed: the one of its disk."""
-    return data["storage"] or data["images"].split(",")[0].partition("/")[0]
+    return data.get("import_pool") or data["storage"] or data.get("template_pool") or data["images"].split(",")[0].partition("/")[0]
 
 
 def _disk_names(data):
     """The new disk's pool and the names the disk may have there: on a block
     pool its VM's name, on a file pool with the suffix of its format."""
+    if data.get("import_pool"):
+        return data["import_pool"], [base + ext for base in _import_names(data) for ext in ("", ".img", ".qcow", ".qcow2")]
     if not (data["hdd_size"] or data["template"]):
         return None, []  # existing volumes only
     bases = [data["name"], *(name for name, _ in _extra_disks(data))]
@@ -880,8 +948,12 @@ def _extra_disks(data):
         yield f'{data["name"]}-disk{number}', int(size)
 
 
-def _installation_media(conn, data):
+def _installation_media(conn, data, compute):
+    from storages.models import storage_for
+    settings = storage_for(compute)
     pool, _sep, name = data["iso"].partition("/")
+    if not settings or not settings.media or pool != settings.media:
+        raise util.OperationError(_("Choose an ISO from this cluster’s media pool."))
     if (data["add_cdrom"] == "None" or pool not in conn.get_storages(only_actives=True)
             or not name.lower().endswith(".iso") or "/" in name):
         raise util.OperationError(_("Select an ISO image and a CD-ROM bus."))
@@ -997,7 +1069,8 @@ class CreateInstance(Kind):
         if len(sources) > 1:
             raise util.OperationError(_("Choose one disk source: a new disk, existing volumes or a template"))
         if data.get("iso"):
-            _installation_media(conn, data)
+            _installation_media(conn, data, c)
+        _check_import(c, data)
         creation_hostdevs(conn, data["name"], data.get("host_devices"))
         _check_disk_name(conn, data)
         if data["cache_mode"] not in conn.get_cache_modes():
@@ -1027,6 +1100,7 @@ class CreateInstance(Kind):
         if data["add_cdrom"] != "None" and data["add_cdrom"] not in cdrom_buses:
             raise util.OperationError(_("A CD-ROM cannot use the %(bus)s bus"), bus=data["add_cdrom"])
         if data["cloud_init"]:
+            _cloud_keys(user, data)
             if data["add_cdrom"] == "None":
                 raise util.OperationError(_("The cloud-init seed is read from a CD-ROM: choose its bus"))
             pool = conn.get_storage(_seed_pool(data))
@@ -1045,6 +1119,8 @@ class CreateInstance(Kind):
         if params.get("iso"):
             pool, _, name = params["iso"].partition("/")
             keys[claims.volume_key(compute.pk, pool, name)] = Claim.SHARED
+        for base in _import_names(params)[1:]:
+            keys[claims.name_key(base)] = Claim.EXCLUSIVE
         for base, _ in _extra_disks(params):
             keys[claims.name_key(base)] = Claim.EXCLUSIVE
         # the volumes it is made from: not while a download writes them; a writable one
@@ -1072,6 +1148,9 @@ class CreateInstance(Kind):
         conn = wvmCreate(c.hostname, c.login, c.password, c.type)
         if op.params["name"] in conn.get_instances():
             raise util.OperationError(_("A virtual machine with this name already exists"))
+        if op.params.get("iso"):
+            _installation_media(conn, op.params, c)
+        _check_import(c, op.params)
         _check_disk_name(conn, op.params)
         _check_macs(conn, op.params)
         _check_networks(conn, op.params)  # one deleted since the job was queued
@@ -1126,20 +1205,26 @@ class CreateInstance(Kind):
                 created.append(path)
                 volume_list.append(volume(path))
             else:
-                for image, (device, bus) in zip(data["images"].split(","), data["devices"]):
-                    pool, _sep, name = image.partition("/")  # an existing volume is "pool/volume"
-                    disk = volume(conn.get_volume_path(name, pool), device, bus)
+                paths = _import_paths(conn, c, data)
+                names = _import_names(data)
+                for index, (path, (device, bus)) in enumerate(zip(paths, data["devices"])):
+                    if names:
+                        path = conn.clone_from_template(names[index], path, data["import_pool"], False,
+                                                        default_disk_owner_uid, default_disk_owner_gid)
+                        created.append(path)
+                    disk = volume(path, device, bus)
                     if data.get("image_cache_list"):
                         disk["cache_mode"] = data["image_cache_list"][len(volume_list)]
                     volume_list.append(disk)
 
             if data.get("iso"):
-                volume_list.append(volume(_installation_media(conn, data), "cdrom", data["add_cdrom"]))
+                volume_list.append(volume(_installation_media(conn, data, c), "cdrom", data["add_cdrom"]))
             if data["cloud_init"]:
                 ctx.set_phase(gettext_noop("Writing the cloud-init seed"))
-                keys = UserSSHKey.objects.filter(user=op.user).values_list("keypublic", flat=True)
-                user_data = render_to_string("user_data", {"instance_keys": list(keys)})
-                seed = conn.create_seed(_seed_pool(data), op.intent["uuid"], data["name"], user_data)
+                keys = _cloud_keys(op.user, data)
+                user_data = render_to_string("user_data", {"instance_keys": keys})
+                hostname = data.get("cloud_hostname") or data["name"]
+                seed = conn.create_seed(_seed_pool(data), op.intent["uuid"], hostname, user_data)
                 created.append(seed)
                 volume_list.append(volume(seed, "cdrom", data["add_cdrom"]))
 
@@ -1147,6 +1232,7 @@ class CreateInstance(Kind):
             conn.create_instance(
                 name=data["name"],
                 memory=data["memory"],
+                max_memory=data.get("max_memory"),
                 guest_profile=data.get("guest_profile", ""),
                 vcpu=data["vcpu"],
                 vcpu_mode=data["vcpu_mode"],
@@ -1929,3 +2015,58 @@ def watch_faults():
 
 
 register_periodic(watch_faults)
+
+
+class Automated:
+    def normalize(self, raw):
+        return {**super().normalize(raw), "policy": int(raw["policy"])}
+
+    def precheck(self, op, ctx):
+        from computes.models import Cluster
+
+        super().precheck(op, ctx)
+        cluster = Cluster.objects.get(pk=op.params["policy"])
+        vm = _instance(op.params["instance"])
+        policy = cluster.automation
+        if (not policy.get(self.mode) or policy["owner"] != op.user_id or not op.user.is_superuser
+                or policy["changed"] > op.created_at.timestamp() or not cluster.contains(vm.compute)
+                or time.time() - op.created_at.timestamp() > 300 or vm.is_template or vm.protected
+                or vm.compute.maintenance or vm.compute.read_only):
+            raise util.OperationError(_("Cluster automation no longer permits this action."))
+
+
+@register
+class RecoverCrash(Automated, StartVM):
+    name = "instance.recover_crash"
+    label = gettext_noop("Restart crashed VM")
+    mode = "recover"
+
+    def check(self, instance):
+        from libvirt import VIR_DOMAIN_SHUTOFF_CRASHED
+
+        super().check(instance)
+        if instance.state_and_reason != (5, VIR_DOMAIN_SHUTOFF_CRASHED):
+            raise util.OperationError(_("The VM is no longer stopped by a crash."))
+
+
+@register
+class AutoBalance(Automated, MigrateInstance):
+    name = "instance.auto_balance"
+    label = gettext_noop("Automated live migration")
+    mode = "balance"
+
+    def precheck(self, op, ctx):
+        from computes.automation import safe_destination
+        from computes.reach import Reach
+
+        super().precheck(op, ctx)
+        target = Compute.objects.get(pk=op.params["target"])
+        vm = _instance(op.params["instance"])
+        capacity = target.capacity
+        if (target.maintenance or target.read_only or not capacity or not vm.info or vm.info[0] != 1
+                or capacity["memory"] - capacity["assigned"]["running"] - vm.info[1] * 1024 < capacity["memory"] // 10
+                or not safe_destination(vm, target, Reach(None))):
+            raise util.OperationError(_("The destination no longer meets the automatic migration checks."))
+
+
+register_periodic(automation.run)

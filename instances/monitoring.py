@@ -1,4 +1,5 @@
 """Bounded host sampling and change notifications from the existing worker."""
+import hashlib
 import logging
 import os
 import threading
@@ -17,7 +18,7 @@ from computes import diagnostics, hardware
 from computes.models import Compute
 from operations.alerts import alert
 from operations.utils import say
-from .models import HostSample, Instance, MonitorEvent
+from .models import HostAlarm, HostSample, Instance, MonitorEvent
 
 METRICS = ("cpu", "memory", "storage")
 _pending = {}
@@ -59,37 +60,71 @@ def read(host):
     return values
 
 
+def hardware_key(kind, *parts):
+    # Stable identity even when a sensor value changes or its label is long.
+    return kind + ":" + hashlib.sha256("\0".join(parts).encode()).hexdigest()
+
+
+def update_alarms(host, sample, conditions, observed):
+    """Missing telemetry must never resolve an incident."""
+    active = {a.condition: a for a in HostAlarm.objects.filter(compute=host, resolved_at=None)}
+    recovered = []
+    for key, alarm in active.items():
+        measured = key in observed or (key.startswith("fault:") and "faults" in observed)
+        if measured and key not in conditions:
+            alarm.resolved_at = sample.at
+            alarm.save(update_fields=["resolved_at"])
+            recovered.append("Connected" if key == "offline" else f"Recovered from {alarm.detail}")
+    if recovered:
+        event(host.name, " · ".join(recovered)[:255])
+    for key, detail in conditions.items():
+        alarm = active.get(key)
+        if alarm:
+            HostAlarm.objects.filter(pk=alarm.pk).update(detail=detail[:255], observed_at=sample.at)
+        else:
+            HostAlarm.objects.create(compute=host, condition=key, detail=detail[:255], observed_at=sample.at)
+            event(host.name, detail[:255], True)
+
+
+@transaction.atomic
 def record(host, values, sensors=None):
-    old = HostSample.objects.filter(compute=host).order_by("-at").first()
+    first_sample = not HostSample.objects.filter(compute=host).exists()
     online = values is not None
     values = values or {}
     limits = thresholds()
     warnings = [k for k, v in values.items() if v >= limits[k]]
+    probed = sensors is not None
     sensors = sensors or {}
     readings = sensors.get("readings", [])
     hottest = max((r["value"] for r in readings if r["unit"] == "°C"), default=None)
     alarms = [r for r in readings if r["alarm"]]
     if alarms or sensors.get("error") or sensors.get("faults"):
         warnings.append("hardware")
-    HostSample.objects.create(compute=host, online=online, warnings=warnings, hardware=sensors, temperature=hottest, **values)
+    sample = HostSample.objects.create(compute=host, online=online, warnings=warnings, hardware=sensors, temperature=hottest, **values)
     if online:
         diagnostics.record_success(host)
-    if not old or old.online != online:
-        event(host.name, "Connected" if online else "Host unreachable", not online, bool(old) or not online)
-    previous = old.hardware if old else {}
-    prior = {(r["source"], r["name"]) for r in previous.get("readings", []) if r["alarm"]}
-    new = [r for r in alarms if (r["source"], r["name"]) not in prior]
-    if new:
-        first = new[0]
-        event(host.name, f"Hardware alert ({len(new)}): {first['name']} {first['value']} {first['unit']} · {first['status']}", True)
-    for fault in sensors.get("faults", []):
-        if fault not in previous.get("faults", []):
-            event(host.name, fault, True)
-    if sensors.get("error") and not previous.get("error"):
-        event(host.name, sensors["error"], True)
+        if first_sample:
+            event(host.name, "Connected", notify=False)
+    observed = {"offline", *values}
+    conditions = {} if online else {"offline": "Host unreachable"}
     for key in warnings:
-        if key in limits and (not old or key not in old.warnings):
-            event(host.name, f"{key.upper()} at {values[key]}% (threshold {limits[key]}%)", True)
+        if key in limits:
+            conditions[key] = f"{key.upper()} at {values[key]}% (threshold {limits[key]}%)"
+    if probed:
+        observed.add("probe")
+        if sensors.get("error"):
+            conditions["probe"] = sensors["error"]
+        if "faults" in sensors and not sensors.get("error"):
+            observed.add("faults")
+        for fault in sensors.get("faults", []):
+            conditions[hardware_key("fault", fault)] = fault
+        for reading in readings:
+            key = hardware_key("sensor", reading["source"], reading["name"])
+            observed.add(key)
+            if reading["alarm"]:
+                conditions[key] = (f"Hardware alert: {reading['name']} {reading['value']} "
+                                   f"{reading['unit']} · {reading['status']}")
+    update_alarms(host, sample, conditions, observed)
 
 
 def certificates(now):
@@ -118,10 +153,22 @@ def sample_guests(host):
 
     flags = libvirt.VIR_DOMAIN_STATS_CPU_TOTAL | libvirt.VIR_DOMAIN_STATS_VCPU | libvirt.VIR_DOMAIN_STATS_BALLOON
     records = host.connection.getAllDomainStats(flags, libvirt.VIR_CONNECT_GET_ALL_DOMAINS_STATS_NOWAIT)
-    counters = {dom.UUIDString(): values for dom, values in records}
-    now = int(time.time())
-    for vm in Instance.objects.filter(compute=host, is_template=False).only("uuid", "tuning_samples"):
-        values = counters.get(vm.uuid, {})
+    from vrtManager.instance.snapshots import snapshot_warning
+
+    guests = {vm.uuid: vm for vm in Instance.objects.select_related(None).filter(
+        compute=host, is_template=False).only("uuid", "tuning_samples", "disk_warning")}
+    for domain, values in records:
+        uuid = domain.UUIDString()
+        vm = guests.get(uuid)
+        if vm is None:
+            continue
+        try:
+            warning = snapshot_warning(domain.XMLDesc(0))
+        except libvirtError:
+            warning = vm.disk_warning
+        if warning != vm.disk_warning:
+            Instance.objects.filter(pk=vm.pk, compute=host, uuid=uuid).update(disk_warning=warning)
+        now = int(time.time())
         cpu, cores = values.get("cpu.time"), values.get("vcpu.current")
         if not cores or not cpu:
             continue
@@ -147,6 +194,7 @@ def retain_history(now):
 def sample():
     now = timezone.now()
     retain_history(now)
+    HostAlarm.objects.filter(resolved_at__lt=now - timedelta(days=30)).delete()
     MonitorEvent.objects.filter(at__lt=now - timedelta(days=30)).delete()
     for detail in certificates(now):
         if not MonitorEvent.objects.filter(subject="Certificate", detail=detail, at__gt=now-timedelta(days=1)).exists():

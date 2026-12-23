@@ -20,6 +20,8 @@ function jobPanel(element, urls, csrfToken, initialIds, states, text) {
     var outcomes = {};  // id -> finished job, until dismissed
     var unlisted = {};  // id -> active job asked for by its id, not in the list (its resource gone)
     var cancelling = {}; // id -> true: its cancel request runs
+    var stale = false;
+    var missed = {}; // outcomes waiting for a successful retry
     var notice = "";    // why the last cancel failed, until dismissed
     (initialIds || []).forEach(function (id) { pending[id] = true; });
     var last = { jobs: [], others: [], short_operation: false, worker_last_seen: null, worker_gone: false };
@@ -40,7 +42,7 @@ function jobPanel(element, urls, csrfToken, initialIds, states, text) {
 
     function bar(job) {
         if (!job.progress_total) { return ""; }
-        var pct = Math.floor(100 * job.progress_done / job.progress_total);
+        var pct = Math.max(0, Math.min(100, Math.floor(100 * job.progress_done / job.progress_total)));
         // libvirt takes a while to finish the last percent: a full moving bar, not a stuck number
         var finishing = job.state === "running" && pct >= 99;
         return '<div class="progress mt-2" role="progressbar" aria-valuenow="' + (finishing ? 100 : pct)
@@ -71,7 +73,8 @@ function jobPanel(element, urls, csrfToken, initialIds, states, text) {
         var cancel = job.cancellable ? '<button type="button" class="btn btn-sm btn-outline-danger" data-cancel="'
             + esc(job.id) + '" data-label="' + esc(job.label) + '"' + (cancelling[job.id] ? " disabled" : "") + ">" + esc(text.cancel) + "</button>" : "";
         // an uncertain job keeps its claims, so it stays in the list with its error
-        return alertHtml(job.state, header(job.label, job.state, job.phase, cancel) + errorHtml(job) + bar(job));
+        return alertHtml(job.state, header(job.label, job.state, job.phase, cancel) + errorHtml(job) + bar(job)
+            + (job.transfer ? '<small class="d-block mt-1">' + esc(job.transfer) + '</small>' : ''));
     }
 
     function outcomeHtml(job) {
@@ -90,6 +93,7 @@ function jobPanel(element, urls, csrfToken, initialIds, states, text) {
         var html = notice ? alertHtml("failed", '<div class="d-flex flex-wrap align-items-center gap-2"><span>'
             + esc(notice) + '</span><div class="ms-auto"><button type="button" class="btn btn-sm btn-outline-secondary"'
             + ' data-dismiss-error="1">' + esc(text.dismiss) + "</button></div></div>") : "";
+        if (stale || Object.keys(missed).length) html += '<div class="alert alert-warning" role="status">' + esc(text.stale) + '</div>';
         last.jobs.forEach(function (job) { html += jobHtml(job); });
         Object.keys(unlisted).forEach(function (id) { html += jobHtml(unlisted[id]); });
         Object.keys(outcomes).forEach(function (id) { html += outcomeHtml(outcomes[id]); });
@@ -136,8 +140,10 @@ function jobPanel(element, urls, csrfToken, initialIds, states, text) {
     function fetchOutcome(id) {
         if (inflight[id]) { return; }
         inflight[id] = true;
-        $.getJSON(urls.job(id))
+        $.ajax({url: urls.job(id), dataType: "json", timeout: 15000})
             .done(function (job) {
+                if (!pending[id]) return; // already back in the active list
+                delete missed[id];
                 if (dismissed[id]) { delete pending[id]; return; }
                 // still active: pending until a list shows it (one older than the job may not) or it
                 // ends; the next poll asks for it again. It is shown meanwhile: a deleted VM's job
@@ -170,17 +176,21 @@ function jobPanel(element, urls, csrfToken, initialIds, states, text) {
                 if (xhr.status === 403 || xhr.status === 404) {
                     delete pending[id];
                     delete unlisted[id];
-                    render();
+                    delete missed[id];
+                } else if (pending[id]) {
+                    missed[id] = true;
                 }
+                render();
             })
             .always(function () { delete inflight[id]; });
     }
 
     function onData(data) {
+        stale = false;
         var now = {};
         data.jobs.forEach(function (job) { now[job.id] = job; });
         Object.keys(shown).forEach(function (id) { if (!now[id]) { pending[id] = true; } });
-        Object.keys(now).forEach(function (id) { delete pending[id]; delete unlisted[id]; });
+        Object.keys(now).forEach(function (id) { delete pending[id]; delete unlisted[id]; delete missed[id]; });
         shown = now;
         last = data;
         Object.keys(pending).forEach(fetchOutcome);
@@ -204,7 +214,7 @@ function jobPanel(element, urls, csrfToken, initialIds, states, text) {
         cancelling[id] = true;
         notice = "";
         render();
-        $.ajax({ url: urls.cancel(id), type: "POST", headers: { "X-CSRFToken": csrfToken } })
+        $.ajax({ url: urls.cancel(id), type: "POST", timeout: 15000, headers: { "X-CSRFToken": csrfToken } })
             .fail(function (xhr) {
                 // e.g. a queued job started meanwhile and cannot be stopped any more
                 notice = (xhr.responseJSON && xhr.responseJSON.detail)
@@ -219,11 +229,14 @@ function jobPanel(element, urls, csrfToken, initialIds, states, text) {
     }
 
     var poller = pollWhileVisible(3000, function () {
-        return $.getJSON(urls.resource).fail(function (xhr) {
+        return $.ajax({url: urls.resource, dataType: "json", timeout: 15000}).fail(function (xhr) {
             // the resource is gone (an owner's VM deleted) or no longer the user's: its jobs are
             // not listed any more, so each one's outcome is asked for by its id
             if (xhr.status === 403 || xhr.status === 404) {
                 onData(Object.assign({}, last, { jobs: [], others: [] }));
+            } else if (holding) {
+                stale = true;
+                render();
             }
         });
     }, onData, 0);

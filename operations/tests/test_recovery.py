@@ -100,6 +100,8 @@ class RecoveryTestCase(TransactionTestCase):
         self.run_at(1000, Outcome(Operation.RUNNING, phase="merging", progress=(3, 8)))
         op = self.reload(op)
         self.assertEqual((op.phase, op.progress_done, op.progress_total), ("merging", 3, 8))
+        self.assertIsNotNone(op.progress_at)
+        self.assertIsNotNone(op.heartbeat_at)
         self.scheduler.next_try[op.pk] = 0
         self.run_at(1015, Outcome(Operation.RUNNING, progress=(5, 8)))
         op = self.reload(op)
@@ -207,6 +209,7 @@ class RecoveryTestCase(TransactionTestCase):
         self.scheduler.next_try[op.pk] = 0
         self.run_at(1100, Outcome(Operation.RUNNING))
         self.assertNotIn(op.pk, self.scheduler.failing_since)
+        self.assertEqual(self.reload(op).phase, "Monitoring job on host")
 
     def test_a_cancel_of_a_job_libvirt_still_runs_goes_to_libvirt_once(self):
         op = self.orphan({})

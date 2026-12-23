@@ -30,6 +30,26 @@ class PoolPageTests(TestCase):
                                                   "type": "qcow2"}]
         self.conn.volume_users.return_value = {}
 
+    @patch("instances.utils.paths_used_on_other_computes")
+    @patch("vrtManager.storage.wvmStorage")
+    def test_browser_checks_remote_references(self, storage, used):
+        Compute.objects.create(name="remote", hostname="192.0.2.23", type=1)
+        self.conn.get_size.return_value = (10, 4)
+        self.conn.get_type.return_value = "dir"
+        storage.return_value.update_volumes.return_value = self.conn.update_volumes.return_value
+        storage.return_value.volume_users.return_value = {}
+        url = reverse("storage", args=[self.compute.pk, "images"]) + "?browse=1&show=review"
+        used.return_value = {"/p/base.qcow2"}
+        self.assertEqual(self.client.get(url).context["review_count"], 0)
+        used.return_value = set()
+        page = self.client.get(url)
+        self.assertEqual(page.context["review_count"], 1)
+        self.assertContains(page, "base.qcow2")
+        used.side_effect = libvirtError("offline")
+        page = self.client.get(url)
+        self.assertEqual(page.context["review_count"], 0)
+        self.assertContains(page, "Usage check incomplete")
+
     def test_existing_share_as_iso_pool(self):
         self.conn.get_size.return_value = (10, 4)
         self.conn.get_type.return_value = "netfs"

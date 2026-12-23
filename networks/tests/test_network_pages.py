@@ -58,7 +58,7 @@ class NetworkPageTests(TestCase):
         self.assertEqual([row.split(" Edit")[0] for row in rows], ["192.0.2.31 52:54:00:00:00:31 web", "2001:db8:1::31 0:1:0:1 –"])
         self.assertEqual(page.xpath("//tbody/tr/td//input[@name='ip_index']/@value"), ["0", "1"])
         # the VMs on it, linked
-        self.assertEqual(page.xpath(f"//a[@href='{reverse('instances:instance', args=[vm.id])}']/text()"), ["web"])
+        self.assertEqual(page.xpath(f"//a[@href='{reverse('instances:instance', args=[vm.id])}']/text()[normalize-space()]"), ["web"])
         self.assertTrue(page.xpath("//div[@id='QosLimit']"))
 
     def test_a_bridge_or_macvtap_network_has_no_addresses_of_libvirt(self):

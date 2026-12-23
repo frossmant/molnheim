@@ -55,6 +55,7 @@ class Instance(models.Model):
     created = models.DateTimeField(_("created"), auto_now_add=True)
     drbd = models.CharField(_("drbd"), max_length=24, default="None")
     tags = models.ManyToManyField("computes.Tag", blank=True, related_name="instances", verbose_name=_("tags"))
+    disk_warning = models.TextField(blank=True, default="")
     # "state:reason" of the fault (instances.states.REASONS) last alerted; empty without one (instances.jobs.watch_faults)
     fault = models.CharField(max_length=16, blank=True, default="")
 
@@ -447,6 +448,14 @@ class Instance(models.Model):
         return Claim.objects.filter(resource=claims.instance_key(self.uuid), operation__isnull=False).exists()
 
     @cached_property
+    def snapshot_warning(self):
+        from vrtManager.instance.snapshots import snapshot_warning
+        try:
+            return snapshot_warning(self.proxy._XMLDesc(0))
+        except libvirtError:
+            return _("Could not verify the VM disks for external snapshots.")
+
+    @cached_property
     def inst_xml(self):
         # the definition for the next start, which is the current one while the VM is off
         return self.proxy._XMLDesc(PERSISTENT_XML)
@@ -540,6 +549,27 @@ class HostSample(models.Model):
             models.Index(fields=["compute", "-at"], name="host_sample_recent"),
             models.Index(fields=["archived", "at"], name="host_sample_retention"),
         ]
+
+
+class HostAlarm(models.Model):
+    """One incident per condition until a successful reading clears it."""
+    compute = models.ForeignKey(Compute, on_delete=models.CASCADE)
+    condition = models.CharField(max_length=80)
+    detail = models.CharField(max_length=255)
+    opened_at = models.DateTimeField(auto_now_add=True)
+    observed_at = models.DateTimeField()
+    acknowledged_by = models.ForeignKey("auth.User", null=True, on_delete=models.SET_NULL)
+    acknowledged_at = models.DateTimeField(null=True)
+    resolved_at = models.DateTimeField(null=True, db_index=True)
+
+    @property
+    def category(self):
+        return self.condition.partition(":")[0]
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["compute", "condition"],
+                                               condition=models.Q(resolved_at__isnull=True),
+                                               name="open_alarm_per_condition")]
 
 
 class MonitorEvent(models.Model):

@@ -4,6 +4,16 @@
 
 ### Features
 
+- Scan host and shared pools for disk references, sort by allocated space and preview targeted shared pool repairs.
+
+- Resume job updates on new activity, flag stale progress and reconnect automatically after network interruptions.
+
+- Set current and maximum RAM independently, select a cluster ISO directly and cancel from any VM creation step.
+
+- Review timestamped job phases, navigate related jobs and retry failed backup verification. Activity shows active jobs and suppresses successful maintenance notifications.
+- Filter jobs by status or source, follow active jobs in place and see average transfer rates and estimated time remaining.
+- Browse shared storage across hosts, review possible unused disks, start stopped pools and restore missing NFS or directory definitions.
+
 - Cluster Templates with independent flavors, separate host membership and Edit Cluster dialogs, and System health under Administration.
 - Shared and host storage pools show used, free and total capacity with a usage meter.
 

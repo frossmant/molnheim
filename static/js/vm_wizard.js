@@ -154,6 +154,36 @@
         validate();
     }
     for (const unit of form.querySelectorAll("[data-unit]")) bindSize(unit.previousElementSibling, unit);
+    const ram = form.querySelector("#vm_memory");
+    const maxRam = form.querySelector("#vm_max_memory");
+    const ramUnit = ram.nextElementSibling;
+    const maxUnit = maxRam.nextElementSibling;
+    let linked = !maxRam.value || (ram.value === maxRam.value && ramUnit.value === maxUnit.value);
+    function checkRam() {
+        if (maxRam.validationMessage === maxRam.dataset.limitError) maxRam.setCustomValidity("");
+        if (ram.valueAsNumber * scale[ramUnit.value] > maxRam.valueAsNumber * scale[maxUnit.value]) {
+            maxRam.setCustomValidity(maxRam.dataset.limitError);
+        }
+    }
+    function syncRam() {
+        if (linked) {
+            maxUnit.value = ramUnit.value;
+            maxRam.value = ram.value;
+            maxRam.dispatchEvent(new Event("input"));
+        }
+        checkRam();
+    }
+    ram.addEventListener("input", syncRam);
+    ramUnit.addEventListener("change", syncRam);
+    maxRam.addEventListener("input", event => {
+        if (event.isTrusted) linked = false;
+        checkRam();
+    });
+    maxUnit.addEventListener("change", () => { linked = false; checkRam(); });
+    form.addEventListener("click", event => {
+        if (event.target.closest(".preset")) linked = true;
+    }, true);
+    syncRam();
     const restoredUnits = JSON.parse(document.getElementById("extra-unit-values").textContent);
     const disks = form.querySelector("#extra-disks");
     const add = form.querySelector("#add-disk");
@@ -198,33 +228,23 @@
     add.onclick = () => addDisk("");
     JSON.parse(document.getElementById("extra-disk-values").textContent).forEach(addDisk);
 
-    const pool = form.querySelector("#iso-pool");
     const iso = form.querySelector("#iso");
     const bus = form.querySelector("#vm_add_cdrom");
+    const status = form.querySelector("#media-status");
+    const pool = iso.dataset.pool;
     function mediaState() {
-        const off = bus.value === "None";
-        pool.disabled = off;
-        iso.disabled = off || !pool.value || iso.length < 2;
+        iso.disabled = bus.value === "None" || iso.length < 2;
     }
     bus.onchange = mediaState;
-    mediaState();
-    function loadMedia(initial) {
-        const name = pool.value;
-        iso.length = 1;
-        mediaState();
-        if (iso.request) iso.request.abort();
-        if (name) load_list(iso, volumes_url(name), data => {
-            for (const file of data.vols.filter(v => /\.iso$/i.test(v))) {
-                const value = name + "/" + file;
-                iso.add(new Option(file, value, false, value === initial));
+    if (pool) {
+        $.getJSON(volumes_url(pool), data => {
+            for (const file of data.vols.filter(v => /\.iso$/i.test(v) && !v.includes("/"))) {
+                const value = pool + "/" + file;
+                iso.add(new Option(file, value, false, value === iso.dataset.initial));
             }
+            status.textContent = iso.length > 1 ? "" : status.dataset.empty;
             mediaState();
-        });
-    }
-    pool.onchange = () => loadMedia("");
-    if (iso.dataset.initial) {
-        pool.value = iso.dataset.initial.split("/")[0];
-        loadMedia(iso.dataset.initial);
+        }).fail(() => { status.textContent = status.dataset.failed; });
     }
     const selected = JSON.parse(document.getElementById("selected-devices").textContent);
     const load = form.querySelector("#list-devices");

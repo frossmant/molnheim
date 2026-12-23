@@ -1,4 +1,6 @@
 """Cluster discovery is read-only on the hypervisors. Only explicit jobs write probes."""
+import hashlib
+import json
 import secrets
 from uuid import uuid4
 
@@ -115,10 +117,51 @@ def discover(cluster, hosts):
         row.update(cells=cells, shared=shared, healthy=healthy,
                    eligible=bool(ready and not changed and not expected.get("failed") and (network or verified) and len(views) <= 1 and
                                  first["type"] in ("dir", "netfs") and len(name) <= 128))
+        if not offline and record and record.mode != "local":
+            row["repair"] = repair_plan(hosts, pools, expected)
         rows.append(row)
     local = [r.name for r in records.values() if r.mode == "local" and r.name in names]
     return dict(rows=rows, candidates=candidates, offline=offline, warnings=warnings, local=local,
                 backup_names=sorted(backup_names), media_names=sorted(media_names))
+
+
+def repair_plan(hosts, pools, expected):
+    """Only restore a previously observed definition. Never guess a mount from a name."""
+    if not expected or expected.get("failed"):
+        return
+    current = evidence(hosts, pools)
+    existing = [p for p in pools if p]
+    if not existing or any(p.get("unreadable") or p.get("refresh_failed") for p in existing):
+        return
+    first = existing[0]
+    if any(signature(p) != signature(first) for p in existing):
+        return
+    if any(expected.get(key) != value or not value[1] for key, value in current.items()):
+        return
+    missing = [h for h, p in zip(hosts, pools) if not p]
+    stopped = [h for h, p in zip(hosts, pools) if p and not p["status"]]
+    if not (missing or stopped):
+        return
+    data = {"name": first["name"], "stg_type": first["type"], "target": first["path"]}
+    if missing:
+        if any(str(h.pk) in expected and (expected[str(h.pk)][0] != h.hostname
+                                         or expected[str(h.pk)][2] != signature(first)) for h in missing):
+            return
+        if not any(p["status"] for p in existing):
+            return
+        if first["type"] == "netfs":
+            source = first.get("source_id")
+            if not source or len(source[0]) != 1 or source[0][0][1] or source[2] != "nfs":
+                return
+            data.update(netfs_host=source[0][0][0], source=source[1], source_format="nfs")
+        elif first["type"] != "dir":
+            return
+        if not AddStgPool(data).is_valid():
+            return
+    snapshot = sorted((h.pk, h.hostname, h.name, current.get(str(h.pk)), bool(p and p["status"]))
+                      for h, p in zip(hosts, pools))
+    revision = hashlib.sha256(json.dumps([snapshot, expected], sort_keys=True).encode()).hexdigest()
+    return dict(missing=missing, stopped=stopped, config=data, revision=revision)
 
 
 def verify_marker(connections, name, failed):
@@ -149,8 +192,10 @@ def check_access(cluster, hosts, connections, name):
         verify_marker(connections, name, failed)
     except libvirtError:
         ids = [str(hosts[i].pk) for i in failed or [0]]
-        PoolSharing.objects.update_or_create(cluster=cluster, name=name,
-                                             defaults={"checked": None, "evidence": {"failed": ids}})
+        record, _ = PoolSharing.objects.get_or_create(cluster=cluster, name=name)
+        record.checked = None
+        record.evidence = {**record.evidence, "failed": ids}
+        record.save(update_fields=["checked", "evidence"])
         raise
 
 
@@ -168,13 +213,24 @@ def compatible(pool, data):
 
 def configure(cluster, hosts, params, ctx):
     name, data = params["name"], params["config"]
+    repairing = params["mode"] == "repair"
+    inventories = []
     connections, missing = [], []
     for host in hosts:
         conn = connect(host)
         connections.append(conn)
-        pools = conn.get_storages_info()
-        pool = next((p for p in pools if p["name"] == name), None)
+        inventories.append(conn.get_storages_info())
+    before = [next((p for p in pools if p["name"] == name), None) for pools in inventories]
+    if repairing:
+        original = PoolSharing.objects.filter(cluster=cluster, name=name).exclude(mode="local").first()
+        plan = original and repair_plan(hosts, before, original.evidence)
+        if not plan or plan["revision"] != data.get("revision") or params["role"]:
+            raise OperationError(gettext_noop("Storage changed. Refresh the cluster and review the repair again."))
+        data = plan["config"] if plan["missing"] else {}
+    for host, conn, pools, pool in zip(hosts, connections, inventories, before):
         if pool:
+            if repairing and not pool["status"]:
+                continue
             if not pool["status"] or pool.get("refresh_failed") or (data and not compatible(pool, data)):
                 raise OperationError(gettext_noop("Conflicting or inactive pool on %(host)s"), host=host.name)
         elif not data:
@@ -194,10 +250,19 @@ def configure(cluster, hosts, params, ctx):
         raise OperationError(gettext_noop("Choose a different cluster backup or media pool first."))
     ctx.record_intent()
     record, _ = PoolSharing.objects.get_or_create(cluster=cluster, name=name)
-    record.mode = params["mode"]
-    record.checked = None
-    record.evidence = {}
-    record.save()
+    if repairing:
+        for host, conn in zip(hosts, connections):
+            if host in plan["stopped"]:
+                ctx.set_phase(f"{host.name} · {name}")
+                target = conn.get_storage(name)
+                if target.UUIDString() != original.evidence[str(host.pk)][1]:
+                    raise OperationError(gettext_noop("Pool changed before it could be started."))
+                target.create(0)
+    else:
+        record.mode = params["mode"]
+        record.checked = None
+        record.evidence = {}
+        record.save()
     if record.mode == "local":
         return
     for host, conn in missing:
@@ -214,14 +279,53 @@ def configure(cluster, hosts, params, ctx):
     pools = [next((p for p in c.get_storages_info() if p["name"] == name), None) for c in connections]
     if not matching(pools):
         raise OperationError(gettext_noop("Pool definitions differ between hosts. Check the paths and sources."))
+    current = evidence(hosts, pools)
+    if repairing and any(current[key] != value for key, value in evidence(hosts, before).items()):
+        raise OperationError(gettext_noop("Pool changed during repair. Check the shared storage."))
     if pools[0]["type"] in FILE_POOL_TYPES:
         ctx.set_phase(gettext_noop("Verifying shared storage"))
         check_access(cluster, hosts, connections, name)
         record.checked = timezone.now()
     elif pools[0]["type"] != "rbd" or not pools[0].get("source_id"):
         raise OperationError(gettext_noop("Cannot verify this storage type."))
-    record.evidence = evidence(hosts, pools)
+    if repairing:
+        restore_mappings(cluster, hosts, connections, name, current, original.evidence, plan["missing"])
+    record.evidence = current
     record.save()
+
+
+def restore_mappings(cluster, hosts, connections, name, current, previous, missing):
+    """Repair only existing role assignments after the shared file probe succeeds."""
+    from django.db import transaction
+    from computes.models import Compute
+    from vmbackups.models import BackupTargetPool
+    from vrtManager.backup import target_pool
+    from .models import ClusterStorage
+
+    if not missing:
+        return
+    with transaction.atomic():
+        settings = ClusterStorage.objects.select_for_update().filter(cluster=cluster).first()
+        if not settings:
+            return
+        if settings.media == name:
+            Compute.objects.filter(pk__in=[h.pk for h in missing]).update(iso_pool=name)
+        if not settings.backup_id:
+            return
+        bindings = BackupTargetPool.objects.select_for_update().filter(target_id=settings.backup_id, pool=name)
+        if not bindings.exists():
+            return
+        mapping = {binding.compute_id: binding for binding in bindings}
+        for host, conn in zip(hosts, connections):
+            binding = mapping.get(host.pk)
+            old = previous.get(str(host.pk))
+            if not binding or not old or old[0] != host.hostname or old[1] != binding.pool_uuid or old[2] != current[str(host.pk)][2]:
+                raise OperationError(gettext_noop("Backup mapping changed. Check the backup target before using it."))
+            uid = current[str(host.pk)][1]
+            target_pool(conn, name, uid)
+            if host in missing:
+                binding.pool_uuid = uid
+                binding.save(update_fields=["pool_uuid"])
 
 
 def assign(cluster, hosts, connections, name, role, ctx):
@@ -274,3 +378,76 @@ def assign(cluster, hosts, connections, name, role, ctx):
         settings.save()
         PoolSharing.objects.update_or_create(cluster=cluster, name=name,
                                              defaults={"checked": timezone.now(), "evidence": current})
+
+
+def browse_pool(hosts, row, query):
+    """Read one shared inventory and check references on every cluster member."""
+    from django.core.paginator import Paginator
+    from vmbackups.utils import backups_of
+    from vrtManager.storage import wvmStorage
+    from .jobs import is_iso
+
+    name = row["name"]
+    references, failures, backups = {}, [], {}
+    volumes = None
+    for host in hosts:
+        try:
+            conn = wvmStorage(host.hostname, host.login, host.password, host.type, name)
+            if volumes is None:
+                conn.refresh()
+                volumes = conn.update_volumes()
+            for path, users in conn.volume_users().items():
+                references.setdefault(path, []).extend(f"{host.name} / {vm}" for vm in users)
+        except libvirtError:
+            failures.append(host.name)
+    names = [v["name"] for v in volumes or []]
+    # Check registered hosts outside the selected scope as well. A shared
+    # filesystem may be mounted in more than one cluster.
+    from computes.models import Compute
+    from instances.utils import paths_used_on_other_computes
+    candidates = {v["path"] for v in volumes or [] if v["path"] and v["path"] not in references}
+    if candidates and not failures and Compute.objects.exclude(pk__in=[h.pk for h in hosts]).exists():
+        try:
+            for path in paths_used_on_other_computes(hosts[0], candidates, scanned=[h.pk for h in hosts]):
+                references[path] = [_("Referenced on another host")]
+        except libvirtError:
+            failures.append(_("Other hosts"))
+    for host in hosts:
+        backups.update(backups_of(host, name, names))
+    term = query.get("q", "").strip()[:200]
+    category = query.get("show", "")
+    labels = {"used": _("In use"), "review": _("Possible orphan"), "backup": _("Backup"),
+              "iso": _("ISO"), "unknown": _("Unknown"), "other": _("Other")}
+    items = []
+    review_count = review_bytes = 0
+    for vol in volumes or []:
+        filename = vol["name"]
+        users = references.get(vol["path"])
+        if filename in backups:
+            kind = "backup"
+            users = [*(users or []), backups[filename].vm_name]
+        elif is_iso(filename):
+            kind = "iso"
+        elif users is not None:
+            kind = "used"
+        elif failures or not vol["path"]:
+            kind = "unknown"
+        elif (not row["is_backup"] and not row["is_media"] and row["pool"]["type"] in FILE_POOL_TYPES
+              and filename.lower().endswith((".qcow2", ".raw", ".img"))):
+            kind = "review"
+            review_count += 1
+            review_bytes += vol["allocation"]
+        else:
+            kind = "other"
+        if category and category != kind:
+            continue
+        if term.casefold() in " ".join([filename, vol.get("type") or "", *(users or [])]).casefold():
+            items.append(dict(vol, users=users, label=labels[kind], review=kind == "review"))
+    ordering = query.get("order", "name")
+    if ordering not in ("-allocation", "-size", "name"):
+        ordering = "name"
+    if ordering.startswith("-"):
+        items.sort(key=lambda item: (-item[ordering[1:]], item["name"]))
+    return dict(pool=row, failures=failures, categories=labels.items(), term=term, category=category,
+                review_count=review_count, review_bytes=review_bytes, ordering=ordering, total_count=len(names),
+                page=Paginator(items, 50).get_page(query.get("page")))

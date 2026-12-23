@@ -28,15 +28,16 @@ def valid(**fields):
 class CreateFormInputTests(TestCase):
     def test_units_and_guest_profile(self):
         data = valid(disk_source="new", storage="default-pool", hdd_size="1.5", disk_unit="TB",
-                     memory="8", memory_unit="GB", extra_disk=["512", "2"], extra_unit=["MB", "TB"],
+                     memory="8", memory_unit="GB", max_memory="16384", max_memory_unit="MB", extra_disk=["512", "2"], extra_unit=["MB", "TB"],
                      guest_profile="windows2025")
-        for bad in ({"disk_unit": "bytes"}, {"guest_profile": "unknown"}, {"memory": "0.0001"},
+        for bad in ({"max_memory": "4096"}, {"disk_unit": "bytes"}, {"guest_profile": "unknown"}, {"memory": "0.0001"},
                     {"extra_unit": ["MB"]}, {"extra_unit": ["MB", "bogus"]}):
             render_create_page(self, {**data, **bad})
             self.assertFalse(Operation.objects.exists())
         render_create_page(self, data)
         params = Operation.objects.get().params
         self.assertEqual(params["memory"], 8192)
+        self.assertEqual(params["max_memory"], 16384)
         self.assertEqual(params["hdd_size"], 1536)
         self.assertEqual(params["extra_disks"], [0.5, "2048"])
         self.assertEqual(params["guest_profile"], "windows2025")

@@ -12,6 +12,7 @@ from operations.utils import shown_label, words
 class OperationSerializer(serializers.ModelSerializer):
     label = serializers.SerializerMethodField()
     phase = serializers.SerializerMethodField()
+    transfer = serializers.SerializerMethodField()
     error = serializers.SerializerMethodField()
     result = serializers.SerializerMethodField()
     resource_label = serializers.SerializerMethodField()
@@ -21,12 +22,17 @@ class OperationSerializer(serializers.ModelSerializer):
     class Meta:
         model = Operation
         fields = ["id", "kind", "label", "username", "resource", "resource_label", "state", "phase",
-                  "progress_done", "progress_total", "result", "error", "created_at", "started_at",
+                  "progress_done", "progress_total", "progress_at", "transfer", "result", "error", "created_at", "started_at",
                   "finished_at", "cancel_requested", "cancellable", "in_request", "resolution", "resolution_note"]
         read_only_fields = fields
 
     def get_label(self, op) -> str:
         return str(_(action_of(op)))
+
+    def get_transfer(self, op) -> str:
+        from operations.templatetags.operations import transfer_estimate
+        kind = KINDS.get(op.kind)
+        return transfer_estimate(op) if kind and kind.progress_bytes else ""
 
     def get_phase(self, op) -> str:
         """The phase in the viewer's language; a job running past its time

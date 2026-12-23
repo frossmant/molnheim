@@ -43,7 +43,7 @@
     </div>
   </form>
 </dialog>
-<aside class="fleet-tree" data-online="{% trans 'Online' %}" data-states="{% url 'instances:states' %}" data-running="{{ running.0 }}" data-paused="{{ paused.0 }}" data-stopped="{{ stopped.0 }}" data-unknown="{% trans 'Unknown' %}" data-user="{{ request.user.pk }}" aria-label="{% trans 'Inventory' %}">
+<aside class="fleet-tree" data-online="{% trans 'Online' %}" data-states="{% url 'instances:states' %}?inventory=1" data-running="{{ running.0 }}" data-paused="{{ paused.0 }}" data-stopped="{{ stopped.0 }}" data-unknown="{% trans 'Unknown' %}" data-user="{{ request.user.pk }}" aria-label="{% trans 'Inventory' %}">
   <div class="tree-toolbar d-flex align-items-center gap-1 p-2"><input type="search" class="form-control form-control-sm" aria-label="{% trans 'Search' %}" placeholder="{% trans 'Search' %}">
     <button id="inventory-toggle" type="button" class="btn btn-sm text-body" aria-controls="inventory-list" aria-expanded="true"
             data-collapse="{% trans 'Collapse inventory' %}" data-expand="{% trans 'Expand inventory' %}" aria-label="{% trans 'Collapse inventory' %}">

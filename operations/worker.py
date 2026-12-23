@@ -331,7 +331,9 @@ class Worker:
             value = jobs.get_kind(op.kind).progress(op)
             if value is not None:
                 with fenced(self.identity):
-                    self._mine([op.pk]).update(progress_done=value[0], progress_total=value[1])
+                    # A late read must not overwrite recovery or a newer phase.
+                    self._mine([op.pk]).filter(phase=op.phase, progress_at=op.progress_at).update(
+                        progress_done=value[0], progress_total=value[1], progress_at=timezone.now())
         except Exception as err:
             logger.debug("progress of job %s: %s", op.pk, utils.safe_text(err))
         finally:
@@ -440,6 +442,7 @@ def periodic():
             "operations.alerts.send": "Deliver and expire alerts",
             "instances.schedules.run_schedules": "Check VM power schedules",
             "instances.monitoring.sample": "Collect host metrics and retain history",
+            "computes.automation.run": "Check cluster availability and load",
             "instances.jobs.watch_faults": "Check VM faults",
             "vmbackups.schedule.run_schedules": "Check backup schedules and retention",
         }.get(f"{task.__module__}.{task.__name__}", task.__name__)
@@ -517,13 +520,15 @@ class Scheduler:
         return [*raised, *(message for message in finding if message not in raised)]
 
     def _phase(self, op_id, text, progress=None):
-        fields = {"phase": utils.safe_text(text)[:255]} if text else {}
+        fields = {"heartbeat_at": timezone.now()}
+        if text:
+            fields["phase"] = utils.safe_text(text)[:255]
         if progress is not None:
-            fields.update(progress_done=progress[0], progress_total=progress[1])
-        if not fields:
-            return
+            fields.update(progress_done=progress[0], progress_total=progress[1], progress_at=timezone.now())
         with fenced(self.worker.identity):
-            Operation.objects.filter(pk=op_id, worker=self.worker.identity, state__in=ACTIVE).update(**fields)
+            query = Operation.objects.filter(pk=op_id, worker=self.worker.identity, state__in=ACTIVE)
+            Operation.track_phase(query, fields)
+            query.update(**fields)
 
     def _inspect(self, op_id):
         try:
@@ -569,7 +574,10 @@ class Scheduler:
                     self._finish(op, jobs.Outcome(Operation.UNCERTAIN, error=self._error(op_id, utils.say(STALLED))))
                     return
                 self.next_try[op_id] = now + (5 if op.kind == "backup.create" else WATCH_EVERY)
-                self._phase(op_id, outcome.phase, outcome.progress)
+                phase = outcome.phase
+                if not phase and op.phase == WAITING:
+                    phase = gettext_noop("Monitoring job on host")
+                self._phase(op_id, phase, outcome.progress)
                 return
             # the error the job raised does not describe a proven success
             error = outcome.error if outcome.state == Operation.SUCCEEDED else self._error(op_id, outcome.error)

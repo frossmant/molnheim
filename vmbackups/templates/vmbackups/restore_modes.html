@@ -1,0 +1,8 @@
+{% load i18n %}
+<nav class="d-flex flex-wrap gap-2 mb-3" aria-label="{% trans 'Restore mode' %}">
+{% with mode=request.resolver_match.url_name %}
+<a class="btn btn-outline-primary {% if mode == 'restore' %}active{% endif %}" href="{% url 'vmbackups:restore' backup.uuid %}">{% trans "New VM" %}</a>
+{% if backup.instance_id %}<a class="btn btn-outline-primary {% if mode == 'restore_over' %}active{% endif %}" href="{% url 'vmbackups:restore_over' backup.uuid %}">{% trans "Original VM" %}</a>{% endif %}
+{% if user.is_superuser %}<a class="btn btn-outline-primary {% if mode == 'restore_disk' %}active{% endif %}" href="{% url 'vmbackups:restore_disk' backup.uuid %}">{% trans "One disk" %}</a>{% endif %}
+{% endwith %}
+</nav>

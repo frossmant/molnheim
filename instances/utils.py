@@ -95,7 +95,7 @@ def _unanswered(computes):
 
 
 @other_hosts()
-def paths_used_on_other_computes(compute, own):
+def paths_used_on_other_computes(compute, own, *, scanned=None):
     """The paths in own that the VMs and volumes of the panel's other computes
     use (paths_in_use): shared storage holds a file at the same path on every
     host that mounts it, as migration needs. ConnectionFailed naming a compute
@@ -103,7 +103,10 @@ def paths_used_on_other_computes(compute, own):
     used_anywhere), which might use them: users who do not see hosts learn
     only that a host cannot be reached."""
     host = wvmConnect(compute.hostname, compute.login, compute.password, compute.type).host_uuid()
-    others = list(Compute.objects.exclude(pk=compute.pk))
+    # A browser scan includes backing references from every volume. Deletion
+    # callers instead exclude the volumes being removed together.
+    others = list(Compute.objects.exclude(pk__in=scanned or [compute.pk]))
+    skip_volumes = () if scanned else own
     if waiting := _unanswered(others):
         raise ConnectionFailed(gettext_noop("The disk files cannot be checked on %(host)s: it did not answer within "
                                             "%(seconds)s seconds"), host=waiting.name, seconds=USED_CHECK_WAIT)
@@ -121,7 +124,7 @@ def paths_used_on_other_computes(compute, own):
                     conn = wvmConnect(other.hostname, other.login, other.password, other.type)
                     if host and conn.host_uuid() == host:
                         continue  # the VM's own host under another record: its VM is the one going
-                    used.update(conn.paths_in_use(own=own))
+                    used.update(conn.paths_in_use(own=skip_volumes))
             except libvirtError as err:
                 failure.append(ConnectionFailed(gettext_noop("The disk files cannot be checked on %(host)s: %(err)s"),
                                                 host=other.name, err=err))

@@ -17,8 +17,27 @@
 {% for host,pool,issue in row.cells %}<td>
 {% if pool %}<a href="{% url 'storage' host.pk row.name %}">{% endif %}
 {% if issue %}<strong class="text-warning">{{ issue }}</strong>{% else %}<span class="text-success">{% trans "Active" %}</span>{% if pool.type == "dir" and not row.verified %} · {% trans "Mount unverified" %}{% endif %}{% endif %}
-{% if pool %}</a>{% endif %}</td>{% endfor %}
-<td>{% if row.probe %}{% include "verify_pool.html" %}{% else %}—{% endif %}</td></tr>
+{% if pool %}</a>{% endif %}
+</td>{% endfor %}
+<td>
+{% if row.shared %}<a class="btn btn-sm btn-outline-primary mb-1" href="{{ storage_url }}&amp;browse={{ row.name|urlencode }}">{% trans "Browse" %}</a>{% endif %}
+{% if row.probe %}{% include "verify_pool.html" %}{% endif %}
+{% if writable and row.repair %}
+<details><summary class="text-primary">{% trans "Repair pool" %}</summary>
+<form method="post" action="{{ storage_url }}" class="py-2">{% include "pool_submission.html" %}
+<input type="hidden" name="pool" value="{{ row.name }}">
+<input type="hidden" name="mode" value="repair">
+<input type="hidden" name="revision" value="{{ row.repair.revision }}">
+{% if row.repair.config.netfs_host %}<p class="text-break">{{ row.repair.config.netfs_host }}:{{ row.repair.config.source }}</p>{% endif %}
+<p class="text-break">{{ row.pool.path }}</p>
+{% if row.repair.stopped %}<p>{% trans "Start pool" %} · {% for host in row.repair.stopped %}{{ host.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}
+{% if row.repair.missing %}<p>{% trans "Create missing definitions" %} · {% for host in row.repair.missing %}{{ host.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+{% if row.pool.type == "dir" %}<p>{% trans "Mount the shared filesystem first. This only defines the directory pool." %}</p>{% endif %}
+{% if row.is_backup %}<p>{% trans "After verification, update the backup mapping for the recreated pool." %}</p>{% endif %}
+{% endif %}
+<button class="btn btn-sm btn-primary">{% trans "Run repair" %}</button>
+</form></details>
+{% endif %}</td></tr>
 {% empty %}<tr><td colspan="{{ hosts|length|add:5 }}">{% trans "No shared pools found." %}</td></tr>{% endfor %}</tbody></table></div>
 {% if writable %}
 <details class="mb-2"><summary>{% trans "Sharing settings" %}</summary>

@@ -354,7 +354,7 @@ class ClusterPool(Kind):
     def validate(self, user, params):
         if not user or not user.is_active or not user.is_superuser:
             raise PermissionDenied
-        if params["mode"] not in ("auto", "local", "shared"):
+        if params["mode"] not in ("auto", "local", "shared", "repair"):
             raise PermissionDenied
 
     def plan(self, user, params):

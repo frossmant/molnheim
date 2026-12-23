@@ -199,6 +199,10 @@ def states(request):
     computes = fleet_tree.scoped(request, computes)
     fleet = not compute and request.GET.get("fleet") == "1"
     result = {"computes": utils.vm_states(request.user, computes, resources=fleet)}
+    if request.user.is_superuser and request.GET.get("inventory") == "1":
+        result["warnings"] = {f"{host}:{uuid}": warning for host, uuid, warning in
+                              Instance.objects.filter(compute__in=computes).exclude(disk_warning="").values_list(
+                                  "compute_id", "uuid", "disk_warning")}
     if request.GET.get("counts") == "1":
         guests = Instance.objects.filter(compute__in=computes, is_template=False)
         if not (request.user.is_superuser or request.user.has_perm("instances.view_instances")):

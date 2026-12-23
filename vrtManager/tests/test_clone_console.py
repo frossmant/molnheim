@@ -32,6 +32,17 @@ class CloneConsoleTestCase(unittest.TestCase):
     def test_a_source_without_a_password_gives_a_clone_with_one(self):
         self.assertEqual(len(clone_graphics("").get("passwd")), 8)
 
+    def test_disconnected_clone_keeps_network_devices_but_lowers_links(self):
+        proxy = wvmInstance.__new__(wvmInstance)
+        proxy.get_instances = lambda: []
+        proxy._XMLDesc = lambda flags: """<domain><name>original</name><uuid>u</uuid><devices>
+            <interface type="network"><mac/><link state="up"/></interface>
+            <interface type="bridge"><mac/></interface></devices></domain>"""
+        tree, _ = proxy._clone_definition({"name": "copy", "disconnect": True,
+                                           "clone-net-mac-0": "52:54:00:00:00:02",
+                                           "clone-net-mac-1": "52:54:00:00:00:03"}, "new")
+        self.assertEqual(tree.xpath("devices/interface/link/@state"), ["down", "down"])
+
     def test_a_clones_nic_filter_has_its_mac_and_learns_its_ip(self):
         # the source's MAC and IP in clean-traffic's parameters would drop the clone's traffic
         p = wvmInstance.__new__(wvmInstance)

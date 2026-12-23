@@ -3,7 +3,7 @@ from virtsecrets.views import secrets
 from admin.decorators import superuser_only
 from django.urls import URLPattern, URLResolver, include, path
 from interfaces.views import interface, interfaces
-from networks.views import network, networks
+from networks.views import cluster_networks, network, networks
 from nodedevs.views import nodedevs
 from nwfilters.views import nwfilter, nwfilters
 from storages.views import download_volume, get_volumes, storage, storages
@@ -28,6 +28,7 @@ def superuser_only_patterns(patterns):
 
 urlpatterns = [
     path("", views.computes, name="computes"),
+    path("networks/", cluster_networks, name="cluster_networks"),
     path("balance/", views.balance, name="balance"),
     path(
         "add_tcp_host/",

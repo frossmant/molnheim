@@ -144,6 +144,9 @@ class FakeHost:
         self.pool_types = pool_types or {}  # path: the type of its volume's pool, dir if not named
         self.refreshes = 0
 
+    def networkLookupByName(self, name):
+        return MagicMock(**{"XMLDesc.return_value": "<network/>", "isActive.return_value": True})
+
     def listNetworks(self):
         return self.networks
 

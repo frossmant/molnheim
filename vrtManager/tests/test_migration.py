@@ -79,6 +79,20 @@ class ShutOffMigrationTestCase(unittest.TestCase):
                 self.assertEqual(host.defined, [])
                 self.assertIsNone(source.instance.undefined)
 
+    def test_inactive_or_different_vlan_refused_before_moving(self):
+        xml = "<domain><devices><interface type='network'><source network='lan'/></interface></devices></domain>"
+        for active, reason in ((False, "inactive"), (True, "vlan")):
+            source = FakeSource(5, xml=xml)
+            host = FakeHost(networks=["lan"])
+            net = host.networkLookupByName("lan")
+            net.isActive.return_value = active
+            net.XMLDesc.return_value = "<network><vlan><tag id='42'/></vlan></network>"
+            host.networkLookupByName = mock.Mock(return_value=net)
+            with self.assertRaisesRegex(util.OperationError, reason):
+                destination(host).moveto(source, "vm", live=False, unsafe=False, offline=True)
+            self.assertEqual(host.defined, [])
+            self.assertIsNone(source.instance.undefined)
+
     def test_a_network_or_filter_the_destination_does_not_have_is_refused(self):
         # libvirt defines the VM there without them: it would not start
         card = ("<domain><name>vm</name><devices><interface type='network'><source network='lab'/>"

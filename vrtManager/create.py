@@ -3,6 +3,7 @@ import json
 import string
 
 import pycdlib
+from django.utils.translation import gettext_noop
 from vrtManager import util
 from vrtManager.util import WATCHDOG_ACTIONS, needs_watchdog
 from vrtManager.connection import wvmConnect
@@ -107,6 +108,7 @@ class wvmCreate(wvmConnect):
         panic_model=None,
         hostdevs=(),
         guest_profile="",
+        max_memory=None,
     ):
         """
         Create VM function. firmware: BIOS, UEFI or UEFI Secure Boot, of
@@ -116,14 +118,18 @@ class wvmCreate(wvmConnect):
         caps = self.get_capabilities(arch)
         dom_caps = self.get_dom_capabilities(arch, machine)
 
+        maximum = int(memory if max_memory is None else max_memory) * 1024
         memory = int(memory) * 1024
+        if not 0 < memory <= maximum:
+            raise util.OperationError(gettext_noop("Maximum RAM must be at least current RAM."))
 
         xml = f"""
                 <domain type='{dom_caps["domain"]}'>
                   <name>{name}</name>
                   <description>None</description>
                   <uuid>{uuid}</uuid>
-                  <memory unit='KiB'>{memory}</memory>
+                  <memory unit='KiB'>{maximum}</memory>
+                  <currentMemory unit='KiB'>{memory}</currentMemory>
                   <vcpu>{vcpu}</vcpu>"""
 
         secure_boot = firmware == "UEFI Secure Boot"

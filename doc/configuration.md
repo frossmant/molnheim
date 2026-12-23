@@ -214,6 +214,10 @@ Administrators can select a host and view 24 hours or seven days of samples. The
 
 Configure email or a webhook under **Settings → Alerts**. Molnheim reports connectivity changes, new threshold warnings, failed backups and certificate warnings. The worker checks local PEM certificates in `config/tls`, `config/ca` and `config/pki`. Certificate reminders repeat at most daily per warning. Use external monitoring for a stopped worker or database outage.
 
+Administrators can open **Dashboard → Alarms** to acknowledge host outages, CPU, memory, storage and hardware alarms. The dashboard badge counts unacknowledged incidents. Acknowledging an alarm leaves monitoring active. A subsequent healthy reading clears it and queues a recovery notice. Missing readings leave the alarm open. The page flags hosts without samples for 15 minutes. Resolved incidents and notification records expire after 30 days.
+
+**Administration → Alerts → Notification history** shows delivery by channel. After ten attempts, **Retry** queues the notice for outstanding channels using the current settings. Previously successful channels are skipped. With no channels configured, host alarms are still recorded locally.
+
 | Variable | Default | Meaning |
 | --- | --- | --- |
 | `MOLNHEIM_CPU_THRESHOLD` | 90 | Host CPU usage (%) |
@@ -224,6 +228,17 @@ Configure email or a webhook under **Settings → Alerts**. Molnheim reports con
 | `MOLNHEIM_TEMPERATURE_THRESHOLD` | 85 | Upper bound in °C for each temperature sensor |
 
 **Diagnostics** downloads a ZIP containing the build, database type, worker status, thresholds, job counts, certificate warning count and anonymous host resource readings. It excludes names, addresses, identifiers, raw logs, hardware inventory, credentials, notes, cloud-init and VM XML.
+
+### Cluster availability and balancing
+
+On **Infrastructure → Cluster → Balance**, an administrator can enable each policy separately. Both start disabled. The worker checks enabled clusters every five minutes and submits actions as jobs under the administrator who saved the policy. Review the jobs and alarms after enabling either option.
+
+* Crash recovery requires a recent running observation and a subsequent confirmed crash on the same host. An intentional shutdown, a paused guest or lost contact with a host never triggers a restart. The limit is one restart per cluster in 30 minutes.
+* Automatic balancing requires two readings in 15 minutes with source memory at least 85%, destination memory at most 65% and destination CPU below 80%. It queues at most one live move per cluster every 30 minutes. The destination must retain at least 10% memory after accommodating the guest’s maximum RAM. Only moves that improve allocation balance qualify.
+* Both policies skip templates and protected guests. An unavailable, read-only or maintenance host pauses the cluster check. Automatic moves also exclude snapshots, host devices, TPM, NVRAM, direct interfaces and disks without confirmed shared file storage.
+* The memory reserve estimate subtracts the largest host from aggregate spare capacity. It does not guarantee that each VM fits or that network and storage paths work. Cross-host recovery after host loss requires external fencing and orchestration. Molnheim does not start a second copy of an unreachable VM.
+
+The inventory warning triangle identifies an external snapshot limitation detected during host sampling. Open the VM to check its current disk definitions. A qcow2 format alone does not establish a file-backed disk.
 
 ### Hardware monitoring over SSH
 

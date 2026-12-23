@@ -7,6 +7,7 @@ from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
+from lxml import etree
 from libvirt import VIR_DOMAIN_XML_INACTIVE, libvirtError
 from instances.tuning import migration_volumes
 from operations import claims, jobs
@@ -102,8 +103,13 @@ def migrate_plan(request, pk):
         pools = [{"name": name, "free": pool.info()[3]} for name, (pool, directory) in sorted(dest.file_pools().items())]
         domain = instance.proxy.instance
         definitions = (domain.XMLDesc(0), domain.XMLDesc(VIR_DOMAIN_XML_INACTIVE))
+        trees = [etree.fromstring(xml) for xml in definitions]
+        warnings = dest.check_migration_networks(instance.proxy, trees)
+        devices = sorted({dev for tree in trees for dev in tree.xpath(
+            "devices/interface[@type='bridge']/source/@bridge | devices/interface[@type='direct']/source/@dev")})
         disks, pending = dest.migration_plan(instance.proxy, *definitions)
-        context = {"disks": disks, "pending": pending, "pools": pools, "shut_off": instance.proxy.get_status() == 5,
+        context = {"network_warnings": warnings, "devices": devices,
+                   "disks": disks, "pending": pending, "pools": pools, "shut_off": instance.proxy.get_status() == 5,
                    "missing_volumes": migration_volumes(dest, definitions)}
     except libvirtError as err:
         context = {"error": error_text(request, err)}

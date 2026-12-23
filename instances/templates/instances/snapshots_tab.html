@@ -28,7 +28,7 @@
                                 <input type="text" class="form-control" id="snapshot-description" name="description" placeholder="{% trans "Description (optional)" %}">
                             </div>
                             <div class="col-12 col-md-auto d-grid">
-                                <button type="submit" class="btn btn-primary" name="snapshot"{% if instance.internal_snapshots or instance.newer_than_current_snapshot or busy or held %} disabled{% endif %}>{% trans "Take a snapshot" %}</button>
+                                <button type="submit" class="btn btn-primary" name="snapshot"{% if instance.snapshot_warning or instance.internal_snapshots or instance.newer_than_current_snapshot or busy or held %} disabled{% endif %}>{% trans "Take a snapshot" %}</button>
                             </div>
                         </div>
                         <div class="d-flex flex-wrap column-gap-4 mt-2">

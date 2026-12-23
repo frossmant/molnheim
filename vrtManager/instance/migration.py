@@ -34,6 +34,7 @@ from lxml import etree
 from vrtManager import util
 from vrtManager.connection import NVRAM_DIR
 from vrtManager.nwfilters import filter_rules
+from vrtManager.network import migration_requirements, network_differences, network_profile
 from vrtManager.virtsecrets import REF_USAGE_TYPES
 from . import HOST_DEVICES, file_disks
 
@@ -63,6 +64,36 @@ class MigrationMixin:
             elif rules(self.wvm, name)[0] != text:
                 unlike.append(name)
         return sorted(missing), sorted(unlike)
+
+    def check_migration_networks(self, conn, trees):
+        """Check both current and next-boot NICs before copying any disks."""
+        names, filter_names = migration_requirements(trees)
+        networks = sorted(names.difference(self.get_networks())) if names else []
+        if networks:
+            raise util.OperationError(gettext_noop("The destination host does not have these networks of the VM: %(names)s"),
+                                      names=", ".join(networks))
+        filters, unlike = self.nwfilters_unlike(conn, filter_names)
+        if filters:
+            raise util.OperationError(gettext_noop("The destination host does not have these network filters of the VM: %(names)s"),
+                                      names=", ".join(filters))
+        if unlike:
+            raise util.OperationError(gettext_noop("These network filters of the VM have other rules on the destination host: %(names)s"),
+                                      names=", ".join(unlike))
+        warnings = []
+        for name in sorted(names):
+            target = self.get_network(name)
+            if not target.isActive():
+                raise util.OperationError(gettext_noop("Destination network %(name)s is inactive"), name=name)
+            source = conn.wvm.networkLookupByName(name)
+            profiles = [network_profile(etree.fromstring(net.XMLDesc(0))) for net in (source, target)]
+            changes = network_differences(profiles)
+            if "device" in changes:
+                changes.remove("device")
+                warnings.append((name, profiles[0]["device"], profiles[1]["device"]))
+            if changes:
+                raise util.OperationError(gettext_noop("Destination network %(name)s differs in %(fields)s"),
+                                          name=name, fields=", ".join(changes))
+        return warnings
 
     def moveto(self, conn, name, live, unsafe, offline, autoconverge=False, compress=False, uri=None,
                pools=None, on_copy=None, running_only=False, tls=False, bandwidth=0):
@@ -129,17 +160,7 @@ class MigrationMixin:
         if any(etree.fromstring(xml).xpath(HOST_DEVICES) for xml in definitions):
             raise util.OperationError(gettext_noop("A VM with host devices cannot be migrated; remove them first"))
         trees = [etree.fromstring(xml) for xml in definitions]
-        networks, _ = self.unknown_networks(trees)
-        if networks:
-            raise util.OperationError(gettext_noop("The destination host does not have these networks of the VM: %(names)s"),
-                                      names=", ".join(networks))
-        filters, unlike = self.nwfilters_unlike(conn, {name for tree in trees for name in tree.xpath("devices/interface/filterref/@filter")})
-        if filters:
-            raise util.OperationError(gettext_noop("The destination host does not have these network filters of the VM: %(names)s"),
-                                      names=", ".join(filters))
-        if unlike:
-            raise util.OperationError(gettext_noop("These network filters of the VM have other rules on the destination host: %(names)s"),
-                                      names=", ".join(unlike))
+        self.check_migration_networks(conn, trees)
         if secrets := self.unknown_secrets([etree.fromstring(xml) for xml in definitions]):
             raise util.OperationError(gettext_noop("The destination host does not have these secrets of the VM: %(names)s"),
                                       names=", ".join(secrets))

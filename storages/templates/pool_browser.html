@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% load i18n common_tags %}
+{% block title %}{{ pool.name }}{% endblock %}
+{% block page_heading %}{{ pool.name }}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap gap-2 align-items-center mb-3">
+<a class="me-auto" href="{{ storage_url }}">← {% if compute %}{{ compute.name }} · {% trans "Storage" %}{% else %}{% trans "Shared storage pools" %}{% endif %}</a>
+<a class="btn btn-sm btn-outline-secondary" href="{{ request.get_full_path }}"><i class="bi bi-arrow-clockwise"></i> {% trans "Refresh" %}</a>
+</div>
+<div class="card my-3"><div class="card-body">
+{% include "computes/pool_bar.html" with pool=pool.pool hide_name=True %}
+<div class="d-flex gap-3 flex-wrap align-items-center mt-3">
+<a href="{% querystring show=None page=None q=None %}">{% trans "All volumes" %} ({{ total_count }})</a>
+{% if not failures %}<a class="btn btn-sm btn-outline-secondary" href="{% querystring show='review' page=None q=None order='-allocation' %}">{% trans "Possible orphans" %} ({{ review_count }}) · {{ review_bytes|binary_size }} {% trans "allocated" %}</a>{% endif %}
+</div>
+<p class="mt-2 small text-body-secondary">{% trans "Possible orphans are disk images with no known VM, snapshot or backing file references. Check external consumers and alternate mount paths before removing any file." %}</p>
+{% if failures %}<p class="alert alert-warning">{% trans "Usage check incomplete. Orphan detection is disabled." %} {{ failures|join:", " }}</p>{% endif %}
+<form method="get" action="{{ request.path }}" class="d-flex flex-wrap gap-2">
+{% for key,value in request.GET.items %}{% if key != "order" and key != "page" and key != "show" and key != "q" %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endif %}{% endfor %}
+<input name="q" type="search" class="form-control w-auto" maxlength="200" value="{{ term }}" placeholder="{% trans 'Volume, VM or host' %}" aria-label="{% trans 'Search volumes' %}">
+<select class="form-select w-auto" name="show" aria-label="{% trans 'Usage' %}"><option value="">{% trans "All volumes" %}</option>
+{% for key,label in categories %}<option value="{{ key }}"{% if category == key %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+<select name="order" class="form-select w-auto" aria-label="{% trans 'Sort by' %}">
+<option value="name">{% trans "Name" %}</option>
+<option value="-allocation"{% if ordering == "-allocation" %} selected{% endif %}>{% trans "Most allocated" %}</option>
+<option value="-size"{% if ordering == "-size" %} selected{% endif %}>{% trans "Largest capacity" %}</option>
+</select>
+<button class="btn btn-outline-primary">{% trans "Search" %}</button>
+</form></div>
+<div class="table-responsive"><table class="table align-middle mb-0">
+<thead><tr><th>{% trans "Volume" %} ({{ page.paginator.count }})</th><th>{% trans "Format" %}</th><th>{% trans "Capacity" %}</th><th>{% trans "Allocated" %}</th><th>{% trans "Usage" %}</th></tr></thead>
+<tbody>{% for item in page %}<tr><td class="text-break"><details><summary>{{ item.name }}</summary><code>{{ item.path }}</code></details></td><td>{{ item.type|default:"—" }}</td><td>{{ item.size|binary_size }}</td><td>{{ item.allocation|binary_size }}</td>
+<td{% if item.review %} class="text-warning"{% endif %}>{{ item.label }}{% for user in item.users %}<div class="small">{{ user }}</div>{% endfor %}</td></tr>
+{% empty %}<tr><td colspan="5">{% if failures %}{% trans "Incomplete scan. Refresh when all hosts are reachable." %}{% else %}{% trans "No matching volumes" %}{% endif %}</td></tr>{% endfor %}</tbody></table></div></div>
+{% if page.has_previous %}<a class="btn btn-outline-secondary" href="{% querystring page=page.previous_page_number %}">{% trans "Previous" %}</a>{% endif %}
+{% if page.has_next %}<a class="btn btn-outline-secondary" href="{% querystring page=page.next_page_number %}">{% trans "Next" %}</a>{% endif %}
+{% endblock %}

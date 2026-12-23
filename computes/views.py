@@ -433,7 +433,7 @@ def instances(request, compute_id):
     )
 
 
-def read_fleet(request=None):
+def read_fleet(request=None, *, cluster=None):
     """The computes; those the panel reads now, {pk: compute}, read side by
     side and bounded (one that does not answer is left out); their VMs, with
     their info; what each gives its running VMs, {pk: [memory KiB, vCPUs]};
@@ -441,12 +441,15 @@ def read_fleet(request=None):
     list, leave of its memory, {pk: KiB}; and its size, {pk: (memory KiB,
     CPUs)}."""
     computes = list(Compute.objects.order_by("name"))
+    if cluster is not None:
+        computes = [host for host in computes if cluster.contains(host)]
     if request is not None:
         computes = fleet_tree.scoped(request, computes)
     read_hosts(computes)
     hosts = {compute.pk: compute for compute in computes if compute.status is True and compute.shown_capacity}
-    for compute in hosts.values():
-        utils.refresh_instance_database(compute)
+    if cluster is None:
+        for compute in hosts.values():
+            utils.refresh_instance_database(compute)
     instances = list(Instance.objects.filter(compute__in=hosts).order_by("name"))
     read_list_rows(instances, hosts.values())
     loads = {pk: [0, 0] for pk in hosts}
@@ -570,6 +573,17 @@ def balance(request):
     from computes.jobs import parallel_limit
     from computes.reach import Reach
 
+    if request.method == "POST" and "save_automation" in request.POST:
+        key = request.POST["save_automation"]
+        cluster = get_object_or_404(Cluster, pk=key if key.isdecimal() and len(key) <= 18 else 0)
+        modes = {key: request.POST.get(key) == "on" for key in ("recover", "balance")}
+        Cluster.objects.filter(pk=cluster.pk).update(automation={
+            **modes, "owner": request.user.pk, "changed": timezone.now().timestamp(),
+            "last_move": cluster.automation.get("last_move", 0), "last_restart": cluster.automation.get("last_restart", 0)})
+        messages.success(request, _("Cluster automation settings saved."))
+        return redirect(reverse("balance") + "?" + urlencode({
+            "site": cluster.datacenter, "customer": cluster.customer, "cluster": cluster.name}))
+
     if request.method == "POST":
         moves = zip(request.POST.getlist("instance"), request.POST.getlist("source"), request.POST.getlist("target"))
         raw = {"parallel": request.POST.get("parallel", ""), "moves": list(moves)}
@@ -620,8 +634,16 @@ def balance(request):
         compute.bars = [min(load[0] * 100 / max(sizes[pk][0], 1), 100) for load in (loads[pk], after[pk])]
     for vm, _source, target in moves:
         by_pk[vm].target = hosts[target]
+    navigation = fleet_tree.tree(request, list(Compute.objects.all())) if scope else {}
+    if navigation.get("active_cluster"):
+        cluster = Cluster.objects.get(pk=navigation["active_cluster"])
+        members = [host for host in Compute.objects.all() if cluster.contains(host)]
+        reserve = None
+        if len(members) >= 2 and set(hosts) == {host.pk for host in members}:
+            reserve = (sum(room.values()) - max(size[0] for size in sizes.values())) * 1024
+        navigation.update(automation=cluster.automation, reserve=reserve)
     return render(request, "computes/balance.html", {
-        **(fleet_tree.tree(request, list(Compute.objects.all())) if scope else {}),
+        **navigation,
         "hosts": hosts.values(), "plans": plans, "scope": scope, "summaries": summaries,
         "scope_query": urlencode(scope),
         "moves": [by_pk[vm] for vm, _source, _target in moves],

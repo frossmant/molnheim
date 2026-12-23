@@ -103,6 +103,7 @@ def job_panel_script(context, resource):
             "dismiss": gettext("Dismiss"),
             "finishing": gettext("Finishing…"),
             "not_removed": gettext("Files not removed:"),
+            "stale": gettext("Job status unavailable. Retrying automatically."),
             "short_operation": gettext("A short operation is in progress."),
             "worker_gone": gettext("The job worker is not running; it was last seen %(when)s. Jobs wait until it runs again."),
             "worker_never": gettext("The job worker has not run yet. Jobs wait until it runs."),
@@ -110,3 +111,28 @@ def job_panel_script(context, resource):
             "cancel_unreachable": gettext("Cancel failed: the server could not be reached."),
         },
     }}
+
+
+@register.simple_tag
+def transfer_estimate(op):
+    """Average throughput since job start, including preparation time."""
+    from django.utils import timezone
+    from molnheim.common_tags import binary_size
+
+    from operations.jobs import WAITING_FOR_RECOVERY
+    if (op.state != Operation.RUNNING or not op.started_at or not op.progress_total
+            or op.phase == WAITING_FOR_RECOVERY
+            or not 0 < (op.progress_done or 0) < op.progress_total):
+        return ""
+    now = timezone.now()
+    if op.progress_at and (now - op.progress_at).total_seconds() > 60:
+        return gettext("No new progress reading for over a minute")
+    elapsed = ((op.progress_at or now) - op.started_at).total_seconds()
+    if elapsed < 5 or (op.heartbeat_at and (now - op.heartbeat_at).total_seconds() > 60):
+        return ""
+    speed = op.progress_done / elapsed
+    remaining = (op.progress_total - op.progress_done) / speed
+    minutes, seconds = divmod(round(remaining), 60)
+    hours, minutes = divmod(minutes, 60)
+    return gettext("%(speed)s/s average · about %(time)s remaining") % {
+        "speed": binary_size(speed), "time": f"{hours:02}:{minutes:02}:{seconds:02}"}

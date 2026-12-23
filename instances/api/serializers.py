@@ -154,6 +154,8 @@ class CreateInstanceSerializer(serializers.Serializer):
     virtio = serializers.BooleanField(initial=True)
     qemu_ga = serializers.BooleanField(initial=True)
     cloud_init = serializers.BooleanField(required=False)
+    cloud_hostname = serializers.CharField(max_length=63, required=False, allow_blank=True)
+    cloud_identity_id = serializers.CharField(max_length=20, required=False, allow_blank=True)
     video = serializers.CharField(initial="vga")
     listener_addr = serializers.ChoiceField(choices=settings.QEMU_CONSOLE_LISTENER_ADDRESSES)
     submission_key = serializers.CharField(write_only=True)

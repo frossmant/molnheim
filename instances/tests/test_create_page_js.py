@@ -30,6 +30,7 @@ class El {
   set innerHTML(v) { throw new Error("HTML written: " + v); }
   part(sel) { return this.parts[sel]; }
   querySelector(sel) { return this.parts[sel]; }
+  dispatchEvent(event) { this.listeners[event.type]?.(event); }
   addEventListener(event, f) { this.listeners[event] = f; }
   setAttribute(k, v) { this.attrs[k] = String(v); }
   append(child) { child.parent = this; this.children.push(child); }
@@ -43,7 +44,7 @@ const templates = {"disk-row": row_template([".row-label", ".disk-device", ".dis
 const fields = {}, all = {};
 const field = sel => fields[sel] ??= new El();
 const rows = list => field(list).children;
-const document = {getElementById: id => templates[id], querySelector: field, querySelectorAll: sel => all[sel] ?? []};
+const document = {getElementById: id => templates[id] ?? field("#" + id), querySelector: field, querySelectorAll: sel => all[sel] ?? []};
 const replies = [];
 const $ = Object.assign(() => ({ready: f => f()}), {getJSON: (url, f) => { replies.push(f); return {fail() { return this; }}; }});
 const showLoadError = () => {};
@@ -226,13 +227,13 @@ console.log(JSON.stringify({existing, template}));""")
         out = self.run_script("""
 show_source("template");
 apply_preset(presets[1]);
-const applied = {sizes: ["#vm_vcpu", "#vm_memory", "#vm_hdd_size"].map(s => field(s).value),
+const applied = {sizes: ["#vm_vcpu", "#vm_memory", "#vm_max_memory", "#vm_hdd_size"].map(s => field(s).value),
   radio: field('input[name="disk_source"][value="new"]').checked, sources: sources(), pressed: pressed(),
   status: field("#preset-status").textContent};
 clear_presets();
 console.log(JSON.stringify({applied, cleared: pressed()}));""")
         applied = out["applied"]
-        self.assertEqual(applied["sizes"], ["4", "8192", "80"])
+        self.assertEqual(applied["sizes"], ["4", "8192", "8192", "80"])
         self.assertTrue(applied["radio"])
         self.assertEqual(applied["sources"][0], ["source-new", False, False])
         self.assertEqual(applied["pressed"], [["false", "text-body"], ["true", "btn-primary"]])

@@ -84,6 +84,39 @@ def network_mode(tree):
     return "isolated" if mode == "none" else mode
 
 
+def migration_requirements(trees):
+    """Hashable so bulk planning can reuse checks for identical NIC requirements."""
+    def names(xpath):
+        return frozenset(name for tree in trees for name in tree.xpath(xpath))
+
+    return (names("descendant-or-self::interface[@type='network']/source/@network"),
+            names("descendant-or-self::interface/filterref/@filter"))
+
+
+def network_profile(tree):
+    """Guest-facing settings, excluding host-generated UUIDs, MACs and runtime ports."""
+    def vlan(node):
+        return (node.xpath("string(vlan/@trunk)"),
+                tuple(sorted((tag.get("id", ""), tag.get("nativeMode", "")) for tag in node.findall("vlan/tag"))))
+
+    bridge = tree.xpath("string(bridge/@name)") or tree.xpath("string(forward/interface/@dev)")
+    return {
+        "mode": network_mode(tree),
+        "forward": tree.xpath("string(forward/@mode)") or ("nat" if tree.find("forward") is not None else "none"),
+        "device": bridge,
+        "addresses": tuple(sorted((ip["address"] or "", str(ip["subnet"])) for ip in ip_networks(tree))),
+        "mtu": tree.xpath("string(mtu/@size)"),
+        "switch": tree.xpath("string(virtualport/@type)"),
+        "vlan": vlan(tree),
+        "portgroups": tuple(sorted((group.get("name", ""), group.get("default", "no"), vlan(group),
+                                    group.xpath("string(virtualport/@type)")) for group in tree.findall("portgroup"))),
+    }
+
+
+def network_differences(profiles):
+    return [key for key in profiles[0] if any(profile[key] != profiles[0][key] for profile in profiles[1:])]
+
+
 class wvmNetworks(wvmConnect):
     def get_networks_info(self):
         """Each network's state, autostart, device (its bridge, or a macvtap
@@ -102,6 +135,7 @@ class wvmNetworks(wvmConnect):
                 "forward": forward.get("mode") if forward is not None else None,
                 "mode": network_mode(tree),
                 "ips": ip_networks(tree),
+                "profile": network_profile(tree),
             })
         return networks
 

@@ -40,14 +40,25 @@
 <details class="card mb-3" {% if active_cluster %}open{% endif %}>
 <summary class="card-header">{% trans "Backup protection" %} · {{ covered }}/{{ coverage|length }}
 <span class="ms-3">{% trans "Verified" %} {{ verified }}</span>
-<span class="ms-3">{% trans "Unprotected" %} {{ missing }}</span></summary>
-<div class="table-responsive"><table class="table mb-0">
-<thead><tr><th>{% trans "Name" %}</th><th>{% trans "Latest backup" %}</th><th>{% trans "Verified" %}</th></tr></thead>
-<tbody>{% for vm, at, ok in coverage %}<tr>
-<td><a href="{% url 'instances:instance' vm.pk %}#backups">{{ vm.name }}</a></td>
-<td>{% if at %}{{ at|date:"Y-m-d H:i T" }}{% else %}{% trans "Unprotected" %}{% endif %}</td>
-<td>{% if ok %}{% trans "Yes" %}{% elif at %}{% trans "No" %}{% else %}—{% endif %}</td>
-</tr>{% endfor %}</tbody></table></div></details>
+<span class="ms-3">{% trans "Unprotected" %} {{ missing }}</span>
+<span class="ms-3">{% trans "Overdue" %} {{ overdue }}</span></summary>
+<div class="table-responsive"><table class="table align-middle mb-0">
+<thead><tr><th>{% trans "VM" %}</th><th>{% trans "Restore points" %}</th><th>{% trans "Latest usable backup" %}</th>
+<th>{% trans "Next scheduled" %}</th><th>{% trans "Chain verification" %}</th><th>{% trans "Actions" %}</th></tr></thead>
+<tbody>{% for row in coverage %}<tr>
+<td><a href="{% url 'instances:instance' row.vm.pk %}#backups">{{ row.vm.name }}</a>
+<div class="small text-body-secondary">{{ row.vm.compute.name }}</div></td>
+<td>{{ row.count }}{% if row.excluded %}<div class="small text-danger">{{ row.excluded }} {% trans "excluded due to damaged or incomplete chains" %}</div>{% endif %}</td>
+<td>{% if row.point %}{{ row.point.created_at|date:"Y-m-d H:i T" }}{% else %}<span class="badge text-bg-danger">{% trans "Unprotected" %}</span>{% endif %}
+{% if row.overdue %}<span class="badge text-bg-warning">{% trans "Overdue" %}</span>{% endif %}</td>
+<td>{% if row.upcoming %}{{ row.upcoming|date:"Y-m-d H:i T" }}{% else %}{% trans "No schedule" %}{% endif %}</td>
+<td>{% if row.checked %}<span class="text-success">{% trans "Verified" %}</span><div class="small">{{ row.checked|date:"Y-m-d H:i T" }}</div>{% elif row.point %}{% trans "Needs verification" %}{% else %}—{% endif %}</td>
+<td>{% if row.point %}<form method="post" class="d-flex gap-1" action="{% url 'vmbackups:verify' row.point.uuid %}">{% csrf_token %}{% submission_key %}
+<button class="btn btn-sm btn-outline-secondary">{% trans "Verify" %}</button>
+<a class="btn btn-sm btn-outline-primary" href="{% url 'vmbackups:restore' row.point.uuid %}">{% trans "Restore" %}</a></form>
+{% else %}<a href="{% url 'instances:instance' row.vm.pk %}#backups">{% trans "Manage backups" %}</a>{% endif %}</td>
+</tr>{% endfor %}</tbody></table></div>
+<div class="card-footer small text-body-secondary">{% trans "Overdue means no usable backup since the last scheduled time whose six-hour window has closed. Verification shows the oldest check in the latest usable chain." %}</div></details>
     {% if rows or vm or target or state %}{# while there is a backup to filter #}
     <form method="get" class="row g-2 mb-3" aria-label="{% trans "Filter" %}" data-filter-form>
         {% for key,value in cluster_fields.items %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endfor %}

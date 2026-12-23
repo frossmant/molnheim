@@ -111,7 +111,11 @@ def cluster_storage(request, cluster, hosts, navigation):
         name = request.POST.get("pool", "")
         role = request.POST.get("role", "")
         mode = request.POST.get("mode", "shared")
-        if "create" in request.POST:
+        if mode == "repair":
+            if role or "create" in request.POST or len(request.POST.get("revision", "")) != 64:
+                return HttpResponseBadRequest()
+            data = {"revision": request.POST["revision"]}
+        elif "create" in request.POST:
             form = AddStgPool(request.POST, ceph_secrets=[request.POST.get("secret")])
             context["form"] = form
             if not form.is_valid():
@@ -135,6 +139,16 @@ def cluster_storage(request, cluster, hosts, navigation):
             jobs.remember_job(request, op)
             return redirect("operations:job", op.pk)
         return redirect(request.get_full_path())
+    if "browse" in request.GET:
+        from .sharing import browse_pool
+
+        rows = discover(cluster, hosts)["rows"]
+        row = next((r for r in rows if r["name"] == request.GET["browse"] and r["shared"]), None)
+        if not row:
+            messages.warning(request, _("Check shared pool health before browsing."))
+            return redirect(context["storage_url"])
+        context.update(browse_pool(hosts, row, request.GET))
+        return render(request, "pool_browser.html", context)
     if "matrix" in request.GET:
         context.update(discover(cluster, hosts))
         context["choices"] = [r for r in context["rows"] if r["eligible"]]
@@ -245,6 +259,21 @@ def storage(request, compute_id, pool):
 
     state = conn.is_active()
     managed = managed_pool(compute, pool)
+    if state and request.method == "GET" and "browse" in request.GET:
+        from .sharing import browse_pool
+        from vmbackups.models import BackupTargetPool
+
+        try:
+            size, free = conn.get_size()
+            kind = conn.get_type()
+        except libvirtError:
+            size, free, kind = None, None, ""
+        row = dict(name=pool, pool=dict(size=size, free=free, type=kind),
+                   is_media=managed or compute.iso_pool == pool,
+                   is_backup=BackupTargetPool.objects.filter(compute=compute, pool=pool).exists())
+        return render(request, "pool_browser.html", {
+            **browse_pool([compute], row, request.GET), "compute": compute, "storage_url": request.path,
+        })
 
     if request.method == "POST":
         subject = f"Storage pool {pool}"

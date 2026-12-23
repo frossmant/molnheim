@@ -172,6 +172,16 @@ class NewVMForm(forms.Form):
     units = tuple(SIZE_UNITS)
     guest_profile = forms.ChoiceField(choices=GUEST_PROFILES, required=False, initial="linux")
     memory = forms.CharField(max_length=40)
+    max_memory = forms.CharField(max_length=40, required=False)
+
+    def clean_max_memory(self):
+        value = self.cleaned_data["max_memory"]
+        if not value:
+            return self.cleaned_data.get("memory")
+        maximum = wizard_size(value, self.data.get("max_memory_unit", "MB"))
+        if maximum < self.cleaned_data.get("memory", 0):
+            raise forms.ValidationError(_("Maximum RAM must be at least current RAM."))
+        return maximum
 
     def clean_memory(self):
         return wizard_size(self.cleaned_data["memory"], self.data.get("memory_unit", "MB"))
@@ -194,7 +204,9 @@ class NewVMForm(forms.Form):
     qemu_ga = forms.BooleanField(label=_("Guest agent"), required=False)
     mac = forms.CharField(label=_("MAC address"), max_length=255, required=False)  # one per NIC, comma separated
     add_cdrom = forms.CharField(label=_("CD-ROM"), max_length=16)
-    # a NoCloud seed on a CD-ROM: the hostname and the creating user's SSH keys
+    import_pool = forms.CharField(max_length=128, required=False)
+    cloud_hostname = forms.CharField(max_length=63, required=False)
+    cloud_identity_id = forms.CharField(max_length=20, required=False)
     cloud_init = forms.BooleanField(label=_("Cloud-init seed"), required=False)
     add_input = forms.CharField(label=_("Input device"), max_length=16)
     video = forms.CharField(label=_("Video"), max_length=16)

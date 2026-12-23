@@ -5,7 +5,7 @@
     const counts = document.querySelectorAll('#navbar [data-count]');
     async function load(url, selector, target) {
         try {
-            const response = await fetch(url);
+            const response = await fetch(url, {signal: AbortSignal.timeout(15000), cache: "no-store"});
             if (!response.ok || response.redirected) throw Error();
             const fragment = new DOMParser().parseFromString(await response.text(), 'text/html').querySelector(selector);
             if (!fragment) throw Error();
@@ -60,13 +60,7 @@
         const ids = items.map(item => item.dataset.notice);
         if (previous) {
             const fresh = items.filter(i => !previous.includes(i.dataset.notice));
-            const routine = fresh.filter(i => i.dataset.notice.startsWith('maintenance-'));
-            pending.push(...fresh.filter(i => !i.dataset.notice.startsWith('maintenance-')));
-            if (routine.length) {
-                const summary = fragment.querySelector('[data-maintenance]').cloneNode(true);
-                summary.lastElementChild.textContent = '× ' + routine.length;
-                pending.push(summary);
-            }
+            pending.push(...fresh);
             drain();
         }
         previous = ids;
@@ -75,7 +69,13 @@
     async function update() {
         if (!document.hidden) {
             const fragment = await load(dock.dataset.activity, '[data-running]', jobs);
-            if (fragment) notify(fragment);
+            if (fragment) {
+                notify(fragment);
+                const latest = fragment.querySelector('[data-notice^="job-"]')?.dataset.notice || "";
+                document.dispatchEvent(new CustomEvent("job-activity", {
+                    detail: fragment.dataset.running + "/" + latest
+                }));
+            }
             const data = fragment?.dataset;
             let changed = false;
             for (const badge of counts) {

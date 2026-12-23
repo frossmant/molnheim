@@ -17,7 +17,7 @@ from computes import cluster
 from storages.views import storage_pools
 from console.views import console
 from instances import tuning, workspace
-from instances.dashboard import dashboard, diagnostics
+from instances.dashboard import alarms, dashboard, diagnostics
 from operations import views as operations_views
 
 
@@ -42,6 +42,7 @@ urlpatterns = [
     path("inventory/", workspace.inventory, name="inventory"),
     path("inventory/<int:pk>/", workspace.resources, name="inventory_resources"),
     path("", dashboard, name="index"),
+    path("alarms/", alarms, name="alarms"),
     path("diagnostics.zip", diagnostics, name="diagnostics"),
     path("admin/", include(("admin.urls", "admin"), namespace="admin")),
     path("accounts/", include("accounts.urls")),

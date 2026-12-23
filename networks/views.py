@@ -1,7 +1,9 @@
 import ipaddress
+from concurrent.futures import ThreadPoolExecutor
 
 from admin.decorators import superuser_only
-from computes.models import Compute
+from computes import inventory
+from computes.models import Cluster, Compute
 from instances.models import Instance
 from django.contrib import messages
 from django.http import HttpResponseRedirect
@@ -10,7 +12,7 @@ from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 from libvirt import libvirtError
 from logs.audit import audit, failed
-from vrtManager.network import network_size, wvmNetwork, wvmNetworks
+from vrtManager.network import network_differences, network_size, wvmNetwork, wvmNetworks
 from vrtManager.util import OperationError, digest
 
 from networks.forms import AddNetPool
@@ -28,6 +30,35 @@ MODES = {
 }
 # the modes libvirt gives no addresses of its own: the outside network does
 EXTERNAL = ("bridge", "macvtap", "hostdev")
+
+
+def _host_networks(host):
+    try:
+        conn = wvmNetworks(host.hostname, host.login, host.password, host.type)
+        return {net["name"]: net for net in conn.get_networks_info()}
+    except (libvirtError, ValueError):
+        return None
+
+
+@superuser_only
+def cluster_networks(request):
+    fleet = list(Compute.objects.prefetch_related("tags").order_by("name"))
+    navigation = inventory.tree(request, fleet)
+    cluster = get_object_or_404(Cluster, pk=navigation.get("active_cluster") or 0)
+    hosts = [host for host in fleet if cluster.contains(host)]
+    with ThreadPoolExecutor(max_workers=6) as workers:
+        reports = list(workers.map(_host_networks, hosts))
+    rows = []
+    for name in sorted({name for report in reports if report for name in report}):
+        cells = [(host, report is not None, (report or {}).get(name)) for host, report in zip(hosts, reports)]
+        profiles = [net["profile"] for host, known, net in cells if net]
+        differences = network_differences(profiles)
+        ready = sum(bool(net and net["status"]) for host, known, net in cells)
+        rows.append((name, cells, ready, differences))
+    return render(request, "cluster_networks.html", {
+        **navigation, "hosts": hosts, "rows": rows,
+        "offline": [host for host, report in zip(hosts, reports) if report is None],
+    })
 
 
 @superuser_only

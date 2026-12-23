@@ -70,22 +70,33 @@
                     </div>
 
                     <div class="row g-3">
-                        <div class="col-6">
+                        <div class="col-md-4">
                             <label for="vm_vcpu" class="form-label">{% trans "vCPUs" %}</label>
                             <input id="vm_vcpu" type="number" min="1" inputmode="numeric" class="form-control{{ vm_form.vcpu|invalid }}" name="vcpu"
                                    value="{{ vm_form.vcpu.value|default_if_none:"" }}" required{% error_attrs vm_form.vcpu "vm_vcpu" %}>
                             {% field_error vm_form.vcpu "vm_vcpu" %}
                         </div>
-                        <div class="col-6">
-                            <label for="vm_memory" class="form-label">{% trans "Memory" %}</label>
+                        <div class="col-md-4">
+                            <label for="vm_memory" class="form-label">{% trans "Current RAM" %}</label>
                             <div class="input-group">
                             <input id="vm_memory" type="number" min="0" step="any" inputmode="decimal" class="form-control{{ vm_form.memory|invalid }}" name="memory"
                                    value="{{ vm_form.memory.value|default_if_none:"" }}" required{% error_attrs vm_form.memory "vm_memory" %}>
-                            <select class="form-select flex-grow-0 w-auto" aria-label="{% trans "Memory unit" %}" name="memory_unit" data-unit>
+                            <select class="form-select flex-grow-0 w-auto" aria-label="{% trans "Current RAM unit" %}" name="memory_unit" data-unit>
                                 {% for u in vm_form.units %}<option{% if request.POST.memory_unit|default:"MB" == u %} selected{% endif %}>{{ u }}</option>{% endfor %}
                             </select></div>
                             <div class="form-text">{% trans "1 GB = 1,024 MB · 1 TB = 1,024 GB" %}</div>
                             {% field_error vm_form.memory "vm_memory" %}
+                        </div>
+                        <div class="col-md-4">
+                            <label for="vm_max_memory" class="form-label">{% trans "Maximum RAM" %}</label>
+                            <div class="input-group">
+                            <input id="vm_max_memory" type="number" min="0" step="any" inputmode="decimal" class="form-control{{ vm_form.max_memory|invalid }}" name="max_memory" data-limit-error="{% trans 'Maximum RAM must be at least current RAM.' %}"
+                                   value="{{ vm_form.max_memory.value|default_if_none:"" }}" required{% error_attrs vm_form.max_memory "vm_max_memory" %}>
+                            <select class="form-select flex-grow-0 w-auto" aria-label="{% trans "Maximum RAM unit" %}" name="max_memory_unit" data-unit>
+                                {% for u in vm_form.units %}<option{% if request.POST.max_memory_unit|default:"MB" == u %} selected{% endif %}>{{ u }}</option>{% endfor %}
+                            </select></div>
+                            <div class="form-text">{% trans "Upper limit for this VM." %}</div>
+                            {% field_error vm_form.max_memory "vm_max_memory" %}
                         </div>
                         {% if firmwares %}
                         <div class="col-md-6">
@@ -199,6 +210,15 @@
                                 <select class="form-select{{ vm_form.images|invalid }}" id="image-control" multiple aria-label="{% trans "Volumes" %}"{% error_attrs vm_form.images "image-control" %}></select>
                                 {% field_error vm_form.images "image-control" %}
                             </div>
+                        </div>
+                        <div class="mt-3">
+                            <label for="import_pool" class="form-label">{% trans "Import method" %}</label>
+                            <select class="form-select" id="import_pool" name="import_pool">
+                                <option value="">{% trans "Attach original volumes in place" %}</option>
+                                {% for pool in storages %}<option value="{{ pool }}"{% if pool == vm_form.import_pool.value %} selected{% endif %}>{% trans "Copy disks into" %} {{ pool }}</option>{% endfor %}
+                            </select>
+                            <div class="form-text">{% trans "In place, the VM writes directly to the original disks. Copying leaves the originals untouched. Choose unused disks in boot order." %}</div>
+                            {% field_error vm_form.import_pool "import_pool" %}
                         </div>
                         <ul id="img-list" class="list-unstyled mt-2 mb-0" aria-label="{% trans "Chosen volumes" %}"></ul>
                         <template id="disk-row">
@@ -334,17 +354,13 @@
                                 {% field_error vm_form.add_cdrom "vm_add_cdrom" %}
                             </div>
                     <div class="col-md-6">
-                        <label class="form-label" for="iso-pool">{% trans "Storage pool" %}</label>
-                        <select id="iso-pool" class="form-select">
-                            <option value="">{% trans "None" %}</option>
-                            {% for pool in storages %}<option>{{ pool }}</option>{% endfor %}
-                        </select>
-                    </div>
-                    <div class="col-12">
-                        <label class="form-label" for="iso">{% trans "ISO image" %}</label>
-                        <select class="form-select" name="iso" id="iso" data-initial="{{ request.POST.iso }}">
+                        <label class="form-label" for="iso">{% trans "Installation media" %}</label>
+                        <select class="form-select" name="iso" id="iso" data-initial="{{ request.POST.iso }}" data-pool="{{ media_pool }}" disabled>
                             <option value="">{% trans "None" %}</option>
                         </select>
+                        <div class="form-text" id="media-status" role="status" data-empty="{% trans 'No ISO files found in the media pool.' %}" data-failed="{% trans 'Could not load installation media. Check the media pool.' %}">
+                            {% if media_pool %}{% trans "Loading ISO files…" %}{% elif media_configured %}{% trans "The cluster media pool is unavailable on this host." %}{% else %}{% trans "Set a media pool in Cluster Storage to use ISO files." %}{% endif %}
+                        </div>
                     </div>
                 </div>
             </section>
@@ -405,6 +421,19 @@
                                     <label for="vm_cloud_init" class="form-check-label">{% trans "Cloud-init seed" %}</label>
                                     <div id="vm_cloud_init_help" class="form-text">{% trans "The hostname and your SSH keys on the CD-ROM, for cloud images" %}</div>
                                 </div>
+                                <div id="cloud-options" class="mt-2">
+                                    <label for="cloud_hostname" class="form-label">{% trans "Cloud-init hostname" %}</label>
+                                    <input id="cloud_hostname" name="cloud_hostname" class="form-control" maxlength="63" value="{{ vm_form.cloud_hostname.value|default:'' }}" placeholder="{% trans 'Use VM name' %}">
+                                    {% field_error vm_form.cloud_hostname "cloud_hostname" %}
+                                    <label for="cloud_identity_id" class="form-label mt-2">{% trans "SSH public key" %}</label>
+                                    <select class="form-select" id="cloud_identity_id" name="cloud_identity_id">
+                                        <option value="">{% trans "All my keys" %} ({{ cloud_keys|length }})</option>
+                                        {% for key in cloud_keys %}<option value="{{ key.pk }}"{% if vm_form.cloud_identity_id.value == key.pk|stringformat:"s" %} selected{% endif %}>{{ key.keyname }}</option>{% endfor %}
+                                        <option value="none"{% if vm_form.cloud_identity_id.value == "none" %} selected{% endif %}>{% trans "No keys" %}</option>
+                                    </select>
+                                    {% field_error vm_form.cloud_identity_id "cloud_identity_id" %}
+                                    {% if not cloud_keys %}<div class="form-text text-warning">{% trans "No SSH keys saved. Make sure the image supports another login method." %}</div>{% endif %}
+                                </div>
                                 {% if virtio_support %}
                                 <div class="form-check">
                                     <input id="vm_virtio" class="form-check-input" type="checkbox" name="virtio" value="{{ virtio_support }}"{% if vm_form.virtio.value %} checked{% endif %}>
@@ -418,9 +447,8 @@
                 </div>
             </section>
 
-            {% include "instances/wizard_controls.html" %}
+            {% include "instances/wizard_controls.html" with creating_vm=True %}
             <div data-finish class="d-flex flex-wrap gap-2 justify-content-end mb-4">
-                <a class="btn btn-link" href="{% url 'instances' compute.id %}">{% trans "Cancel" %}</a>
                 <button type="submit" class="btn btn-primary" name="create" value="1" formnovalidate>{% trans "Create VM" %}</button>
             </div>
         </form>

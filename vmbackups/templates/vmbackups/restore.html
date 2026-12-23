@@ -10,6 +10,7 @@
 {% block page_heading %}<a href="{% if user.is_superuser %}{% url 'vmbackups:index' %}{% else %}{% url 'instances:instance' backup.instance_id %}#backups{% endif %}">{% trans "Backups" %}</a> / {% trans "Restore" %}{% endblock page_heading %}
 
 {% block content %}
+    {% include "vmbackups/restore_modes.html" %}
     <p>{% blocktrans with vm=backup.vm_name time=backup.created_at|date:"Y-m-d H:i" target=backup.target.name %}The backup of {{ vm }} taken {{ time }}, in {{ target }}, is restored as a new VM with its own UUID and MAC addresses.{% endblocktrans %}</p>
     {% include "vmbackups/damage_warning.html" %}
     <div class="card" style="max-width: 40rem;">
@@ -17,8 +18,7 @@
             <form method="post">
                 {% csrf_token %}{% submission_key %}
                 {% if place %}<p>{% blocktrans with compute=place.compute.name pool=place.pool %}On {{ compute }}, in storage pool {{ pool }}: the VM's host and the pool of its first disk.{% endblocktrans %}</p>{% endif %}
-                {% bootstrap_form form %}
-                <button type="submit" class="btn btn-primary">{% bs_icon 'arrow-clockwise' %} {% trans "Restore" %}</button>
+                {% include "vmbackups/restore_steps.html" %}
             </form>
         </div>
     </div>

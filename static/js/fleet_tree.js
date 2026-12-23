@@ -327,7 +327,7 @@
             if (document.hidden) return;
             const response = await fetch(tree.dataset.states);
             if (!response.ok || response.redirected) throw Error();
-            const {computes} = await response.json();
+            const {computes, warnings = {}} = await response.json();
             for (const link of tree.querySelectorAll('[data-host]')) {
                 const host = computes[link.dataset.host];
                 const icon = link.querySelector('i');
@@ -338,8 +338,11 @@
                     const state = host?.vms?.[link.dataset.uuid]?.[1];
                     link.dataset.state = state ?? '';
                     const [glyph, label] = states[state] || ['display', tree.dataset.unknown];
-                    icon.className = 'bi bi-' + glyph;
-                    icon.title = label;
+                    const current = link.getAttribute('aria-current') === 'page'
+                        ? document.getElementById('vm-summary')?.dataset.snapshotWarning : undefined;
+                    const warning = state && (current ?? warnings[link.dataset.host + ':' + link.dataset.uuid]);
+                    icon.className = 'bi bi-' + (warning ? 'exclamation-triangle-fill text-warning' : glyph);
+                    icon.title = warning ? label + ' · ' + warning : label;
                 }
                 icon.setAttribute('role', 'img');
                 icon.setAttribute('aria-label', icon.title);

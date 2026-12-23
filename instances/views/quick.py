@@ -27,7 +27,9 @@ def quick_action(request, pk, action):
         if vm.held_by_job:
             context["error"] = _("Wait for the current VM job to finish.")
         elif action == "snapshots":
-            if vm.snapshot_jobs or vm.internal_snapshots or vm.newer_than_current_snapshot:
+            if vm.snapshot_warning:
+                context["error"] = vm.snapshot_warning
+            elif vm.snapshot_jobs or vm.internal_snapshots or vm.newer_than_current_snapshot:
                 context["error"] = _("External snapshot unavailable. Check disk jobs and snapshot history.")
             else:
                 context["freeze"] = vm.status == 1 and vm.guest_agent_ready

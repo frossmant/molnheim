@@ -1,13 +1,6 @@
 {% load i18n %}
 <div data-running="{{ running }}" data-failed="{{ failed }}" data-alarms="{{ count }}">
   <div hidden>
-    {% if maintenance %}
-      <a data-maintenance href="{% url 'operations:jobs' %}?kind=panel.maintenance">
-        {% include "operations/state_badge.html" with state="succeeded" %}
-        <strong>{% trans "Maintenance" %}</strong><span></span>
-      </a>
-      {% for pk in maintenance %}<i data-notice="maintenance-{{ pk }}"></i>{% endfor %}
-    {% endif %}
     {% for item in shared %}{% if item.name %}
       <div data-notice="job-{{ item.pk }}-{{ item.state }}">
         {% include "operations/state_badge.html" with state=item.state %}
@@ -18,6 +11,12 @@
   <div hidden>
     {% for op in finished %}{% include "dock_job.html" with notice=True %}{% endfor %}
   </div>
+  {% if active_jobs %}
+  <div class="d-flex justify-content-between p-2">
+    <strong>{% trans "Active jobs" %} ({{ running }})</strong><a href="{% url 'operations:jobs' %}?tab=running">{% trans "View all" %}</a>
+  </div>
+  {% for op in active_jobs %}{% include "dock_job.html" %}{% endfor %}
+  {% endif %}
   <div class="dock-alarms">
     {% for subject, alarm in alarms %}<div data-notice="alarm-{{ subject }}-{{ alarm }}" class="p-2 border-bottom"><i class="bi bi-exclamation-triangle text-warning"></i> {{ subject }} · {{ alarm }}</div>{% endfor %}
     {% for op in failures %}{% include "dock_job.html" %}{% endfor %}

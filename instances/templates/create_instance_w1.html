@@ -49,6 +49,7 @@
             <a class="btn btn-outline-secondary" href="{% url 'instances:index' %}?new=1{% if request.GET.group %}&amp;site={{ compute.site_name|urlencode }}&amp;customer={{ compute.customer|urlencode }}&amp;cluster={{ compute.cluster|urlencode }}&amp;group={{ request.GET.group|urlencode }}{% endif %}">{% trans "Back" %}</a>
             <button class="btn btn-primary" type="button" id="next" disabled
                     data-create-url="{% url 'instances:create_instance' compute.id '__arch__' '__machine__' %}{% if request.GET.group %}?group={{ request.GET.group|urlencode }}&amp;cluster_id={{ request.GET.cluster_id|urlencode }}{% endif %}">{% trans "Next" %}</button>
+            <a class="btn btn-link" href="{% url 'instances' compute.id %}">{% trans "Cancel" %}</a>
         </div>
 
         <section class="accordion mb-3" aria-labelledby="xml-heading">

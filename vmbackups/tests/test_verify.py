@@ -85,6 +85,49 @@ class VerifyBackupTests(TransactionTestCase):
             patcher.start()
             self.addCleanup(patcher.stop)
 
+    def test_coverage_fallback_and_missing_parent(self):
+        from vmbackups.views import protection
+
+        Backup.objects.filter(pk=self.full.pk).update(verified_at=timezone.now())
+        row = protection()["coverage"][0]
+        self.assertEqual(row.count, 2)
+        self.assertIsNone(row.checked)
+        Backup.objects.filter(pk=self.incremental.pk).update(damage=["disk"])
+        row = protection()["coverage"][0]
+        self.assertEqual((row.point, row.count, row.excluded), (self.full, 1, 1))
+        self.assertTrue(row.checked)
+        Backup.objects.filter(pk=self.incremental.pk).update(parent=None, damage=[])
+        self.assertEqual(protection(deleting={str(self.full.uuid)})["missing"], 1)
+
+    def test_coverage_waits_for_schedule_window(self):
+        from vmbackups.views import protection
+
+        start = timezone.localtime(timezone.now(), timezone.get_default_timezone()).replace(
+            hour=12, minute=0, second=0, microsecond=0) + timedelta(days=1)
+        policy = SimpleNamespace(enabled=True, created_at=start - timedelta(minutes=1),
+                                 time=timezone.localtime(start, timezone.get_default_timezone()).time())
+        schedules = [(policy, self.vm)]
+        with patch("vmbackups.views.timezone.now", return_value=start + timedelta(hours=5)):
+            self.assertEqual(protection(schedules=schedules)["overdue"], 0)
+        with patch("vmbackups.views.timezone.now", return_value=start + timedelta(hours=6)):
+            row = protection(schedules=schedules)["coverage"][0]
+            self.assertTrue(row.overdue)
+            self.assertGreater(row.upcoming, start + timedelta(hours=6))
+            policy.enabled = False
+            self.assertEqual(protection(schedules=schedules)["overdue"], 0)
+
+    def test_restore_review_does_not_submit(self):
+        self.client.force_login(self.admin)
+        for route in ("restore", "restore_disk"):
+            url = reverse("vmbackups:" + route, args=[self.full.uuid])
+            data = dict(name="new-copy", compute=self.vm.compute_id, pool="default", dev="vda")
+            with patch("vmbackups.views.jobs.submit") as submit:
+                response = self.client.post(url, dict(data, step="review"))
+                self.assertContains(response, 'value="confirm"')
+                self.assertContains(response, "new-copy")
+                self.assertContains(self.client.post(url, dict(data, step="edit")), 'value="review"')
+                submit.assert_not_called()
+
     def backup(self, parent=None):
         backup = Backup.objects.create(target=self.target, instance=self.vm, vm_uuid=self.vm.uuid, vm_name="vm1",
                                        compute_name="h1", state=Backup.READY, parent=parent,

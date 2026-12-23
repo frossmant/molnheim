@@ -8,6 +8,24 @@
 {% block page_heading %}{{ scope_title|default:"Balance" }}{% endblock %}
 {% block content %}
 {% include "fleet_context.html" %}
+{% if active_cluster %}
+<section class="card mb-3">
+<h2 class="card-header h6 mb-0">{% trans "Availability and automation" %}</h2>
+<form method="post" class="card-body">{% csrf_token %}
+<p>{% trans "Memory reserve after losing the largest host" %} ·
+{% if reserve == None %}<span class="text-warning">{% trans "Requires at least two reporting hosts and no maintenance" %}</span>
+{% elif reserve < 0 %}<span class="text-danger">{% trans "Insufficient capacity" %}</span>
+{% else %}<span class="text-success">{{ reserve|filesizeformat }}</span>{% endif %}</p>
+<div class="form-check form-switch mb-2"><input class="form-check-input" type="checkbox" name="recover" id="recover" {% if automation.recover %}checked{% endif %}>
+<label for="recover">{% trans "Restart crashed VMs on their original host" %}</label>
+<div class="form-text">{% trans "At most one restart per cluster every 30 minutes, after observing a running VM and then a confirmed crash. An unreachable host never triggers a restart elsewhere." %}</div></div>
+<div class="form-check form-switch mb-3"><input class="form-check-input" type="checkbox" name="balance" id="auto-balance" {% if automation.balance %}checked{% endif %}>
+<label for="auto-balance">{% trans "Automatically balance running VMs" %}</label>
+<div class="form-text">{% trans "At most one live move every 30 minutes. Requires sustained memory pressure, compatible networks and shared file disks. Protected VMs and templates are excluded from both actions." %}</div></div>
+<button name="save_automation" value="{{ active_cluster }}" class="btn btn-sm btn-primary">{% trans "Save automation" %}</button>
+{% if automation.status %}<span class="ms-2 small">{{ automation.status }}</span>{% endif %}
+</form></section>
+{% endif %}
 {% if scope.site and not active_cluster %}<a class="d-inline-block mb-3" href="{% url 'computes' %}?{{ scope_query }}">← {{ scope.site }}{% if scope.customer %} / {{ scope.customer }}{% endif %}{% if scope.cluster %} / {{ scope.cluster }}{% endif %}</a>{% endif %}
 {% if summaries %}
 <div class="card table-responsive mb-4">

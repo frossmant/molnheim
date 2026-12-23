@@ -15,13 +15,6 @@
 {% block content %}
     {% include "fleet_context.html" %}
 
-{% if active_cluster %}
-<div class="d-flex flex-wrap gap-2 align-items-center mb-3 small">
-    <strong>{% trans "Online hosts" %}</strong> {{ totals.connected }} / {{ totals.hosts }}
-    <strong class="ms-2">N+1</strong> {% include "computes/reserve.html" with total=totals %}
-    <a class="ms-auto" href="{% url 'balance' %}?{{ physical_query }}">{% trans "Cluster Resources" %} →</a>
-</div>
-{% endif %}
 {% include "cluster_checks.html" %}
 <div id="job-panel" aria-live="polite"></div>
 {% include "computes/attention.html" %}
@@ -97,7 +90,7 @@
                             <span class="badge text-bg-light border">{{ compute.connection_name }}</span>
                         </div>
                         <div class="small text-body-secondary font-monospace mt-1">{{ compute.hostname }}</div>
-                        <div class="small text-body-secondary text-break">{{ compute.placement }}</div>
+                        {% if not active_cluster %}<div class="small text-body-secondary text-break">{{ compute.placement }}</div>{% endif %}
                         {% if compute.details %}<div class="small text-body-secondary">{{ compute.details }}</div>{% endif %}
                         {% with tags=compute.tags.all %}{% if tags %}<div class="mt-1">{% include 'common/tag_badges.html' with tags=tags|slice:":3" more=tags|slice:"3:" filter=True %}</div>{% endif %}{% endwith %}
                         {% if compute.status is not True %}

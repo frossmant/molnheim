@@ -3,6 +3,18 @@
 (function () {
     var summary = document.getElementById("vm-summary");
 
+    const guestIcon = document.getElementById("guest-os-icon");
+    if (guestIcon && summary) {
+        $.getJSON(summary.dataset.osinfoUrl, {icon: 1}, function (data) {
+            const version = document.getElementById("guest-agent-version");
+            if (version && data.agent_version) version.textContent = " · " + data.agent_version;
+            if (!data.src) return;
+            guestIcon.alt = guestIcon.title = data.label;
+            guestIcon.onload = function () { guestIcon.hidden = false; };
+            guestIcon.src = data.src;
+        });
+    }
+
     // Open the tab whose control targets "#<pane id>"
     function show_tab(target) {
         var controls = document.querySelectorAll('[data-bs-target], a[data-bs-toggle][href]');
@@ -401,6 +413,16 @@
         event.preventDefault();
         restoreInstanceTab(document, "#options", show_tab, load_osinfo);
         document.getElementById("is_template")?.focus();
+    });
+
+    // A user can switch tabs after following a shortcut. Selecting the same
+    // shortcut again would leave the URL unchanged and fire no hashchange.
+    document.getElementById("tree-actions")?.addEventListener("click", event => {
+        const link = event.target.closest("a");
+        if (link?.hash && link.href === location.href && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+            event.preventDefault();
+            restoreInstanceTab(document, link.hash, show_tab, load_osinfo);
+        }
     });
 
     // the tab a redirect points to; a template opens on its clone form

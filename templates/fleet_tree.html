@@ -8,6 +8,30 @@
   <input type="hidden" name="vm_group">
   <input type="hidden" name="next" value="{{ request.get_full_path }}">
 </form>
+<dialog id="move-group" class="rounded border bg-body text-body p-4" style="width:min(28rem,95vw)" aria-labelledby="move-title">
+  <form method="dialog">
+    <h2 class="h5" id="move-title">{% trans "Move to group" %}</h2>
+    <p class="text-break text-body-secondary"></p>
+    <label class="form-label" for="move-destination">{% trans "Destination" %}</label>
+    <select autofocus class="form-select" id="move-destination" data-root="{% trans 'Cluster root (Logical)' %}"></select>
+    <div class="d-flex gap-2 justify-content-end mt-3">
+      <button type="button" class="btn btn-outline-secondary">{% trans "Cancel" %}</button>
+      <button type="submit" class="btn btn-primary" disabled>{% trans "Move" %}</button>
+    </div>
+  </form>
+</dialog>
+<dialog data-create="{% trans 'Create' %}" data-save="{% trans 'Save' %}" data-remove="{% trans 'Remove' %}" data-confirm="{% trans 'Remove this group and all its empty subgroups?' %}" style="width:min(24rem,95vw)" id="new-folder" class="rounded border bg-body text-body p-4" aria-labelledby="folder-title">
+  <form method="post">{% csrf_token %}
+    <h2 class="h5" id="folder-title">{% trans "Create VM group" %}</h2>
+    <p class="small text-body-secondary text-break"></p>
+    <label class="form-label" for="folder-name">{% trans "Name" %}</label>
+    <input autofocus required maxlength="80" pattern=".*\S.*" class="form-control" id="folder-name" name="name">
+    <div class="d-flex gap-2 justify-content-end mt-3">
+      <button type="button" class="btn btn-outline-secondary">{% trans "Cancel" %}</button>
+      <button class="btn btn-primary">{% trans "Create" %}</button>
+    </div>
+  </form>
+</dialog>
 <aside class="fleet-tree" data-online="{% trans 'Online' %}" data-states="{% url 'instances:states' %}" data-running="{{ running.0 }}" data-paused="{{ paused.0 }}" data-stopped="{{ stopped.0 }}" data-unknown="{% trans 'Unknown' %}" data-user="{{ request.user.pk }}" aria-label="{% trans 'Inventory' %}">
   <div class="tree-toolbar d-flex align-items-center gap-1 p-2"><input type="search" class="form-control form-control-sm" aria-label="{% trans 'Search' %}" placeholder="{% trans 'Search' %}">
     <button id="inventory-toggle" type="button" class="btn btn-sm text-body" aria-controls="inventory-list" aria-expanded="true"
@@ -17,7 +41,7 @@
   </div>
   <div class="fleet-scroll" id="inventory-list">
     <div class="d-flex align-items-center">
-      <a class="tree-link" href="{% url 'computes' %}" {% if not scope_query and not selected and not compute %}aria-current="page"{% endif %}><i class="bi bi-globe"></i> <span>{% trans "Inventory" %}</span></a>
+      <a class="tree-link" href="{% url 'computes' %}?inventory=1" {% if not scope_query and not selected and not compute %}aria-current="page"{% endif %}><i class="bi bi-globe"></i> <span>{% trans "Inventory" %}</span></a>
       <template><a href="{% url 'placement' %}?create=organization">{% trans "Create organization" %}</a></template>
     </div>
     {% include "fleet_branch.html" %}

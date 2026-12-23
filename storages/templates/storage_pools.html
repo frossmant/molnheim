@@ -1,24 +1,34 @@
 {% extends "base.html" %}
 {% load i18n static %}
 {% block title %}{% trans "Storage pools" %}{% endblock %}
-{% block page_heading %}{% if scope_title %}{{ scope_title }} · {% endif %}{% if media %}{% trans "Installation media" %}{% else %}{% trans "Storage pools" %}{% endif %}{% endblock %}
+{% block page_heading %}{{ scope_title|default:"Storage pools" }}{% endblock %}
 {% block content %}
 {% include "fleet_context.html" %}
-{% if active_cluster and not hosts %}<a href="{% url 'placement' %}?manage={{ active_cluster }}">{% trans "Add or remove hosts" %}</a>{% endif %}
-{% if media %}
-<section class="card">
-  <h2 class="card-header h6">{% trans "Installation media pools" %}</h2>
-  <p class="card-body mb-0 text-body-secondary">{% trans "Each server uses its configured ISO pool. Open a pool to manage images, or select a different pool in server storage." %}</p>
-  <div class="list-group list-group-flush">
-    {% for host in hosts %}
-    <div class="list-group-item d-flex flex-wrap gap-3 align-items-center">
-      <a class="me-auto fw-bold" href="{% url 'overview' host.pk %}">{{ host.name }}</a>
-      {% if host.iso_pool %}<a href="{% url 'storage' host.pk host.iso_pool %}"><i class="bi bi-disc"></i> {{ host.iso_pool }}</a>{% endif %}
-      <a class="btn btn-sm btn-outline-secondary" href="{% url 'storages' host.pk %}">{% trans "Storage pools" %}</a>
-    </div>
-    {% empty %}<p class="list-group-item mb-0">{% trans "No hosts in this cluster." %}</p>{% endfor %}
-  </div>
+{% if active_cluster %}
+<section class="card mb-3">
+<h2 class="card-header h6 d-flex align-items-center gap-2"><span class="me-auto">{% trans "Storage pools" %}</span>
+{% if writer %}<a class="btn btn-sm btn-outline-primary" href="{% url 'storages' writer.pk %}?new=1">{% trans "New pool" %}</a>
+<a class="btn btn-sm btn-primary" href="{% url 'vmbackups:target_new' %}?cluster_id={{ active_cluster }}">{% trans "Add backup pool" %}</a>{% endif %}</h2>
+{% if hosts %}
+<div id="pool-matrix" class="table-responsive" data-active="{% trans 'Active' %}" data-inactive="{% trans 'Inactive' %}" data-missing="{% trans 'Missing' %}" data-error="{% trans 'Unavailable' %}" data-warning="{% trans 'Needs attention' %}" data-empty="{% trans 'No pools found' %}">
+<table class="table align-middle mb-0"><thead><tr><th>{% trans "Pool" %}</th>
+{% for host in hosts %}<th data-check="?host={{ host.pk }}" data-iso="{{ host.iso_pool }}"><a href="{% url 'storages' host.pk %}">{{ host.name }}</a></th>{% endfor %}
+</tr></thead><tbody><tr><td>{% trans "Checking pools…" %}</td></tr></tbody></table>
+</div>
+<script defer src="{% static 'js/pool_matrix.js' %}"></script>
+{% else %}<a class="card-body" href="{% url 'placement' %}?manage={{ active_cluster }}">{% trans "Add or remove hosts" %}</a>{% endif %}
 </section>
+<section class="card mb-3"><h2 class="card-header h6">{% trans "Installation media" %}</h2>
+<div class="list-group list-group-flush">
+{% regroup hosts|dictsort:"iso_pool" by iso_pool as media_groups %}
+{% for group in media_groups %}<div class="list-group-item d-flex gap-3 flex-wrap"><strong>{{ group.grouper }}</strong>
+{% for host in group.list %}<a href="{% url 'storage' host.pk host.iso_pool %}">{{ host.name }}</a>{% endfor %}</div>{% endfor %}
+</div></section>
+<section class="card mb-3"><h2 class="card-header h6">{% trans "Backup pools" %}</h2>
+<div class="list-group list-group-flush">
+{% for target in targets %}<a class="list-group-item list-group-item-action" href="{% url 'vmbackups:target' target.pk %}">{{ target.name }} →</a>
+{% empty %}<span class="list-group-item text-body-secondary">{% trans "No backup pools configured." %}</span>{% endfor %}
+</div></section>
 {% else %}
 {% if not clusters %}<script src="{% static 'js/cluster_checks.js' %}" defer></script>{% endif %}
 <div data-clusters>

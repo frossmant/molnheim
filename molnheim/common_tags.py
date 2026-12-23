@@ -29,6 +29,8 @@ def administration_section(request):
     match = request.resolver_match
     if not match:
         return ""
+    if match.view_name == "vmbackups:panel":
+        return "panel"
     if match.view_name == "appsettings":
         return "settings"
     if match.view_name in ("vm_roles", "admin:logs"):

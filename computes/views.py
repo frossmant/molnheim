@@ -238,13 +238,42 @@ def read_hosts(computes, attention=False):
             compute.connection_error = _("The host did not answer within %(seconds)s seconds") % {"seconds": LIST_WAIT}
 
 
+def capacity_summary(branch):
+    """Sum allocations and weight recent usage by physical capacity."""
+    members = branch.get("members", [])
+    readings = [(host.shown_capacity, sample) for host, sample in members if host.shown_capacity]
+    result = {"name": branch["name"], "query": branch["query"], "hosts": len(members),
+              "reporting": len(readings), "running": sum(g["vms"]["running"] for g, _ in readings),
+              "vms": sum(g["vm_count"] for g, _ in readings)}
+    for metric, capacity, allocation in (("cpu", "cpus", "vcpus"), ("memory", "memory", "assigned")):
+        total = sum(g[capacity] for g, _ in readings)
+        values = [getattr(sample, metric, None) for _, sample in readings]
+        usage = None
+        if total and None not in values:
+            usage = round(sum(value * g[capacity] for value, (g, _) in zip(values, readings)) / total, 1)
+        result[metric] = {"total": total, "assigned": sum(g[allocation]["all"] for g, _ in readings), "usage": usage}
+    return result
+
+
 @superuser_only
 def computes(request):
     """The computes, with what each has given its VMs, and the totals of the
     ones the panel reaches."""
     computes = list(Compute.objects.order_by("name").prefetch_related("tags"))
-    navigation = fleet_tree.tree(request, computes)
+    summary = "cluster" not in request.GET and ("customer" in request.GET or "inventory" in request.GET)
+    navigation = fleet_tree.tree(request, computes, summarize=summary)
     computes = fleet_tree.scoped(request, computes)
+    if summary:
+        children = navigation["branches"]
+        if "site" in request.GET:
+            children = [site for org in children for site in org["children"]]
+        if "customer" in request.GET:
+            children = next((branch["children"] for branch in children if branch["active"]), [])
+        read_hosts(computes)
+        return render(request, "computes/summary.html", {
+            **navigation, "summaries": [capacity_summary(branch) for branch in children],
+            "level": _("Cluster") if "site" in request.GET else _("Site") if "customer" in request.GET else _("Organization"),
+        })
     totals = {"hosts": len(computes), "connected": 0, "vms": 0, "running": 0,
               "vcpus": 0, "cpus": 0, "assigned": 0, "memory": 0}
     read_hosts(computes, attention=True)

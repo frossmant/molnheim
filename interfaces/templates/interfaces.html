@@ -1,18 +1,15 @@
-{% extends "base.html" %}
+{% extends "computes/host_base.html" %}
 {% load i18n %}
 {% load static %}
 {% load bootstrap_icons %}
 
 {% block title %}{% trans "Interfaces" %} - {{ compute.name }}{% endblock %}
 
-{% block page_heading %}{{ compute.name }} - {% trans "Interfaces" %}{% endblock page_heading %}
-
-{% block page_heading_extra %}
-{% if changeable %}{% include 'create_iface_block.html' %}{% endif %}
-{% endblock page_heading_extra %}
-
 {% block content %}
     {% include "computes/host_nav.html" with section="interfaces" %}
+    <div class="d-flex flex-wrap gap-2 justify-content-end align-items-center mb-3">
+        {% if changeable %}{% include 'create_iface_block.html' %}{% endif %}
+    </div>
 
     {% if changeable is False %}{% if ifaces_from_host %}{% include 'interfaces_from_host.html' %}{% else %}{% include 'interfaces_unchangeable.html' %}{% endif %}{% endif %}
     {% if ifaces_all is None %}{# not read: the error above says why #}{% elif not ifaces_all %}

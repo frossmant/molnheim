@@ -1,13 +1,20 @@
 {% load i18n common_tags %}
 <div class="tab-pane active" id="overview" role="tabpanel" aria-labelledby="overview-tab">
   {% include "instances/overview_summary.html" %}
+  <div id="vm-meters" class="row row-cols-2 row-cols-xl-4 g-2 mb-3">
+    {% trans "CPU" as cpu %}{% trans "RAM (RSS)" as ram %}{% trans "Network" as network %}{% trans "Disk I/O" as disk %}
+    {% include "instances/meter.html" with label=cpu metric="cpu" %}
+    {% include "instances/meter.html" with label=ram metric="ram" %}
+    {% include "instances/meter.html" with label=network metric="network" %}
+    {% include "instances/meter.html" with label=disk metric="disk" %}
+  </div>
   <div class="row g-3">
     <div class="col-xl-6"><section class="card card-body h-100">
       <h2 class="h6">{% trans "Overview" %}</h2>
       <dl class="mb-0 text-break">
         <dt>UUID</dt><dd class="font-monospace small">{{ instance.uuid }}</dd>
         {% if request.user.is_superuser %}
-        <dt>{% trans "Cluster" %}</dt><dd>{{ compute.placement }}</dd>
+        <dt>{% trans "Cluster" %}</dt><dd>{{ compute.cluster }}</dd>
         <dt>{% trans "VM group" %}</dt><dd>{{ instance.vm_group|default:"—" }}</dd>
         {% endif %}
         <dt>{% trans "Network" %}</dt>

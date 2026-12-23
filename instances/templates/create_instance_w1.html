@@ -13,7 +13,7 @@
     <div>
         {% include "create_steps.html" with step=2 %}
 
-        {% if blueprints %}
+        {% if blueprints and not request.GET.group %}
         <section class="card card-body mb-3">
             <h2 class="h5">{% trans "Create from a template" %}</h2>
             <div class="d-flex flex-wrap gap-2">
@@ -46,9 +46,9 @@
         </section>
 
         <div class="d-flex flex-wrap gap-2 mb-4">
-            <a class="btn btn-outline-secondary" href="{% url 'instances:index' %}?new=1">{% trans "Back" %}</a>
+            <a class="btn btn-outline-secondary" href="{% url 'instances:index' %}?new=1{% if request.GET.group %}&amp;site={{ compute.site_name|urlencode }}&amp;customer={{ compute.customer|urlencode }}&amp;cluster={{ compute.cluster|urlencode }}&amp;group={{ request.GET.group|urlencode }}{% endif %}">{% trans "Back" %}</a>
             <button class="btn btn-primary" type="button" id="next" disabled
-                    data-create-url="{% url 'instances:create_instance' compute.id '__arch__' '__machine__' %}">{% trans "Next" %}</button>
+                    data-create-url="{% url 'instances:create_instance' compute.id '__arch__' '__machine__' %}{% if request.GET.group %}?group={{ request.GET.group|urlencode }}&amp;cluster_id={{ request.GET.cluster_id|urlencode }}{% endif %}">{% trans "Next" %}</button>
         </div>
 
         <section class="accordion mb-3" aria-labelledby="xml-heading">

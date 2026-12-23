@@ -247,8 +247,16 @@ class wvmInstance(PowerMixin, StorageMixin, NetworkMixin, SnapshotsMixin, Clonin
         # outside Molnheim. No fallback to the name.
         self.instance = self.wvm.lookupByUUIDString(uuid) if uuid else self.get_instance(vname)
 
+    def guest_agent_version(self):
+        info = agent_command(self.instance, "guest-info", timeout=2)
+        version = info.get("version") if isinstance(info, dict) else None
+        return version.strip()[:80] if isinstance(version, str) else ""
+
+    def guest_identity(self):
+        return agent_command(self.instance, "guest-get-osinfo")
+
     def osinfo(self):
-        info = agent_command(self.instance, "guest-get-osinfo")
+        info = self.guest_identity()
         # an agent without one of these commands still gives the rest
         for command in ("guest-get-timezone", "guest-get-host-name"):
             with contextlib.suppress(libvirtError):

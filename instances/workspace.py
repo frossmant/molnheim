@@ -256,6 +256,105 @@ def create_branch(request, hosts, kind):
                   "branch_title": titles[kind], "parent_path": " / ".join(parents)})
 
 
+def edit_inventory(request, selected, hosts):
+    from django.contrib import messages
+    from django.urls import reverse
+    from urllib.parse import urlencode
+
+    q = request.GET
+    kind = q["change"]
+    name = request.POST.get("name", "").strip()
+    if kind != "remove" and (not name or len(name) > 80 or not name.isprintable() or " / " in name):
+        raise ValueError(_("Choose a valid name of up to 80 characters."))
+    duplicate = _("This name is already in use.")
+    clusters = Cluster.objects
+    orgs = Organization.objects
+    org, site = q.get("customer", ""), q.get("site", "")
+    pairs = fleet_tree.branches(hosts, clusters.all())
+    if kind == "organization":
+        if not any(o == org for o, _ in pairs):
+            raise Http404
+        if name == "Default" or any(o == name for o, _ in pairs):
+            raise ValueError(duplicate)
+        with audit(request, None, f"Organization {org or 'Default'}", f"rename to {name}"):
+            orgs.filter(name=org).update(name=name)
+            clusters.filter(customer=org).update(customer=name)
+            Compute.objects.filter(customer=org).update(customer=name)
+        path = dict(customer=name)
+    elif kind == "site":
+        if not site or (org, site) not in pairs:
+            raise Http404
+        if (org, name) in pairs:
+            raise ValueError(duplicate)
+        ids = [h.pk for h in hosts if h.customer == org and h.site_name == site]
+        with audit(request, None, f"Site {org}/{site}", f"rename to {name}"):
+            Datacenter.objects.get_or_create(name=name)
+            orgs.filter(name=org, site=site).delete()
+            orgs.get_or_create(name=org, site=name)
+            clusters.filter(customer=org, datacenter=site).update(datacenter=name)
+            Compute.objects.filter(pk__in=ids).update(datacenter=name)
+            if not any(o != org and s == site for o, s in pairs):
+                Datacenter.objects.filter(name=site).delete()
+        path = dict(customer=org, site=name)
+    elif selected:
+        ids = [h.pk for h in hosts if selected.contains(h)]
+        path = dict(customer=selected.customer, site=selected.datacenter, cluster=selected.name)
+        if kind == "cluster":
+            if selected.name != q.get("old"):
+                raise Http404
+            if clusters.filter(customer=selected.customer, datacenter=selected.datacenter, name=name).exists():
+                raise ValueError(duplicate)
+            with audit(request, None, f"Cluster {selected}", f"rename to {name}"):
+                selected.name = name
+                selected.save(update_fields=["name"])
+                Compute.objects.filter(pk__in=ids).update(cluster=name)
+            path["cluster"] = name
+        elif kind in ("group", "remove"):
+            old = q.get("old", "")
+            guests = list(Instance.objects.select_for_update().filter(compute_id__in=ids, is_template=False).exclude(vm_group=""))
+            known = set(selected.vm_groups) | {vm.vm_group for vm in guests}
+
+            def under(item, root):
+                return item == root or item.startswith(root + " / ")
+
+            if not old or not any(under(g, old) for g in known):
+                raise Http404
+            affected = [vm for vm in guests if under(vm.vm_group, old)]
+            pending = Operation.objects.filter(kind="instance.create", state__in=Operation.ACTIVE)
+            if any(str(job.get("cluster_id")) == str(selected.pk) and under(job.get("vm_group", ""), old)
+                   for job in pending.values_list("params", flat=True)):
+                raise ValueError(_("Wait for VM creation in this group to finish."))
+            remaining = [g for g in selected.vm_groups if not under(g, old)]
+            new = ""
+            if kind == "remove":
+                if affected:
+                    raise ValueError(_("Move all VMs out of this group and its subgroups first."))
+                action = f"remove group {old}"
+            else:
+                parent, sep, _leaf = old.rpartition(" / ")
+                new = parent + sep + name
+                if any(under(g, new) for g in known):
+                    raise ValueError(duplicate)
+                if any(len(new + g[len(old):]) > 80 for g in known if under(g, old)):
+                    raise ValueError(_("A nested group path exceeds 80 characters."))
+                remaining.extend(new + g[len(old):] for g in selected.vm_groups if under(g, old))
+                action = f"rename group {old} → {new}"
+                path["group"] = new
+            with audit(request, None, f"Cluster {selected}", action):
+                for vm in affected:
+                    set_group(request, vm, new + vm.vm_group[len(old):])
+                selected.vm_groups = remaining
+                selected.save(update_fields=["vm_groups"])
+            return redirect(reverse("instances:index") + "?" + urlencode(path))
+        else:
+            raise Http404
+    else:
+        raise Http404
+    clusters.get_or_create(customer="", datacenter="Default", name="Default")
+    messages.success(request, _("Inventory updated."))
+    return redirect(reverse("computes") + "?" + urlencode(path))
+
+
 @superuser_only
 @require_http_methods(["GET", "POST"])
 @transaction.atomic
@@ -266,6 +365,16 @@ def placement(request):
             raise Http404
         selected = get_object_or_404(Cluster.objects.select_for_update(), pk=request.GET["manage"])
     hosts = list(Compute.objects.prefetch_related("tags").order_by("name"))
+    if "change" in request.GET:
+        from django.contrib import messages
+        if request.method != "POST":
+            raise Http404
+        try:
+            with transaction.atomic():
+                return edit_inventory(request, selected, hosts)
+        except ValueError as err:
+            messages.error(request, str(err))
+            return redirect("placement")
     if request.GET.get("create") in ("organization", "site", "cluster"):
         return create_branch(request, hosts, request.GET["create"])
     if selected and "placement_rule" in request.POST:
@@ -298,10 +407,20 @@ def placement(request):
                       "selected": selected, "group_name": name})
     if selected and "group" in request.GET:
         form = forms.Form(request.POST if request.method == "POST" else None)
-        form.fields["name"] = forms.CharField(max_length=80, label=_("VM group"),
+        parent = request.GET.get("parent", "")
+        if parent and parent not in selected.vm_groups:
+            members = [h.pk for h in hosts if selected.contains(h)]
+            if not Instance.objects.filter(compute_id__in=members, vm_group=parent, is_template=False).exists():
+                raise Http404
+        prefix = parent + " / " if parent else ""
+        form.fields["name"] = forms.CharField(max_length=80 - len(prefix), label=_("VM group"),
             widget=forms.TextInput(attrs={"class": "form-control"}))
         if form.is_valid():
-            name = form.cleaned_data["name"]
+            name = prefix + form.cleaned_data["name"]
+            if " / " in form.cleaned_data["name"] or not name.isprintable():
+                raise Http404
+            if parent and parent not in selected.vm_groups:
+                selected.vm_groups = [*selected.vm_groups, parent]
             if name not in selected.vm_groups:
                 with audit(request, None, f"Cluster {selected}", f"create group {name}"):
                     selected.vm_groups.append(name)
@@ -413,9 +532,11 @@ def vm_group(request, pk):
             cluster = get_object_or_404(Cluster, datacenter=host.site_name, customer=host.customer, name=host.cluster)
             if str(cluster.pk) != request.POST["cluster_id"] or request.POST.get("previous_group") != vm.vm_group:
                 raise Http404
-            if name and name not in cluster.vm_groups:
+            # The tree also shows implicit parents of saved or VM-defined paths.
+            if name and not any(path == name or path.startswith(name + " / ") for path in cluster.vm_groups):
                 members = [h.pk for h in Compute.objects.prefetch_related("tags") if cluster.contains(h)]
-                if not Instance.objects.filter(compute_id__in=members, is_template=False, vm_group=name).exists():
+                guests = Instance.objects.filter(compute_id__in=members, is_template=False)
+                if not any(path == name or path.startswith(name + " / ") for path in guests.values_list("vm_group", flat=True)):
                     raise Http404
             set_group(request, vm, name)
         if destination.startswith("/") and url_has_allowed_host_and_scheme(destination, allowed_hosts=set()):

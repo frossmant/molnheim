@@ -6,7 +6,7 @@
                 {% if not instance.guest_agent %}
                     <span>{% bs_icon 'dash-circle' %} {% trans "Guest agent off" %}</span>
                 {% elif instance.guest_agent_ready %}
-                    <span><span class="text-success">{% bs_icon 'check-circle' %}</span> {% trans "Guest agent connected" %}</span>
+                    <span><span class="text-success">{% bs_icon 'check-circle' %}</span> {% trans "Guest agent connected" %}<span id="guest-agent-version" class="text-body-secondary"></span></span>
                 {% else %}
                     <span><span class="text-warning">{% bs_icon 'exclamation-circle' %}</span> {% trans "Guest agent not connected" %}</span>
                 {% endif %}

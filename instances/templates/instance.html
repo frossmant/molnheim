@@ -40,6 +40,7 @@
             <div class="d-flex flex-wrap flex-sm-nowrap justify-content-between align-items-start gap-2">
                 <div class="flex-grow-1" style="min-width: 0;">
                     <div class="d-flex flex-wrap align-items-center gap-2">
+                        <img id="guest-os-icon" hidden width="24" height="24" alt="">
                         <h1 class="h4 mb-0 text-break" id="vm-name">{{ instance.name }}</h1>
                         {% vm_state instance.status as state %}
                         <span class="badge text-bg-{{ state.1 }}">{{ state.0 }}</span>
@@ -154,7 +155,7 @@
 <script src="{% static 'js/chart.umd.min.js' %}"></script>
 <script src="{% static 'js/charts.js' %}"></script>
 <script src="{% static 'js/poll.js' %}"></script>
-{% if not instance.is_template %}<script src="{% static 'js/instance_stats.js' %}"></script>{% endif %}
+{% if not instance.is_template %}<script src="{% static 'js/instance_stats.js' %}"></script><script src="{% static 'js/vm_meters.js' %}"></script>{% endif %}
 <script src="{% static 'js/instance_status.js' %}"></script>
 <script src="{% static 'js/vm_addresses.js' %}" data-url="{% url 'instances:nic_addresses' instance.id %}"></script>
 {% job_panel_script job_resource %}

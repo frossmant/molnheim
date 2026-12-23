@@ -5,6 +5,7 @@
   <a class="nav-link{% if section == 'users' %} active{% endif %}" href="{% url 'admin:user_list' %}"><i aria-hidden="true" class="bi bi-people"></i> {% trans "User management" %}</a>
   <a class="nav-link{% if section == 'security' %} active{% endif %}" href="{% url 'vm_roles' %}"><i aria-hidden="true" class="bi bi-shield-lock"></i> {% trans "Security" %}</a>
   <a class="nav-link{% if section == 'tags' %} active{% endif %}" href="{% url 'admin:tag_list' %}"><i aria-hidden="true" class="bi bi-tag"></i> {% trans "Tags" %}</a>
+  <a class="nav-link{% if section == 'panel' %} active{% endif %}" href="{% url 'vmbackups:panel' %}"><i class="bi bi-archive"></i> {% trans "Molnheim backup" %}</a>
 </nav>
 {% if section == 'users' %}
 <nav class="nav nav-pills mb-3" aria-label="{% trans 'User management' %}">

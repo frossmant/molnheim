@@ -22,7 +22,7 @@ from lxml import etree
 
 from admin.decorators import superuser_only
 from computes import inventory as fleet_tree
-from computes.models import Compute
+from computes.models import Cluster, Compute
 from instances.jobs import unprotected
 from instances.models import Instance
 from instances.views import get_instance
@@ -65,6 +65,10 @@ def targets(request):
 def target_new(request):
     """A new backup target, with its first host's storage pool."""
     form = TargetPoolForm(request.POST or None)
+    if "cluster_id" in request.GET:
+        cluster = get_object_or_404(Cluster, pk=request.GET["cluster_id"])
+        ids = [host.pk for host in Compute.objects.prefetch_related("tags") if cluster.contains(host)]
+        form.fields["compute"].queryset = Compute.objects.filter(pk__in=ids)
     if form.is_valid():
         data = form.cleaned_data
         try:
@@ -148,6 +152,11 @@ def target(request, target_id):
     target = get_object_or_404(BackupTarget, pk=target_id)
     subject = f"Backup target {target.name}"
     form = TargetPoolForm(request.POST if "add_pool" in request.POST else None, target=target)
+    first = target.pools.select_related("compute").first()
+    if first and first.compute.cluster:
+        host = first.compute
+        ids = [h.pk for h in Compute.objects.prefetch_related("tags") if host.shares_cluster(h)]
+        form.fields["compute"].queryset = form.fields["compute"].queryset.filter(pk__in=ids)
     if request.method == "POST" and {"delete", "remove_pool", "add_pool"} & set(request.POST):
         # a job into or out of the target holds it: its pools and the target do not change under it
         try:
@@ -219,7 +228,7 @@ def pools(request, compute_id):
     return JsonResponse([p for p in sorted(found, key=lambda p: p["name"]) if not types[0] or p["type"] in types], safe=False)
 
 
-def protection(hosts=None):
+def protection(hosts=None, members=None):
     """Find each VM's latest intact restore point, including its dependencies."""
     backups = list(Backup.objects.filter(state=Backup.READY).only(
         "instance_id", "parent_id", "created_at", "verified_at", "damage").order_by("-created_at"))
@@ -241,6 +250,8 @@ def protection(hosts=None):
     vms = Instance.objects.filter(is_template=False).only("name", "compute").order_by("name")
     if hosts is not None:
         vms = vms.filter(compute__in=hosts)
+    if members is not None:
+        vms = vms.filter(pk__in=members)
     rows = [(vm, *points.get(vm.pk, (None, False))) for vm in vms]
     covered = sum(bool(at) for vm, at, ok in rows)
     return {"coverage": sorted(rows, key=lambda row: bool(row[1])), "covered": covered,
@@ -252,7 +263,19 @@ def index(request):
     """Every backup, newest first; filtered by VM name, target and state."""
     rows = Backup.objects.select_related("target", "instance", "policy", "operation")
     navigation, hosts = {}, None
-    if "cluster" in request.GET:
+    clusters = Cluster.objects.order_by("customer", "datacenter", "name")
+    selected = request.GET.get("scope", "")
+    if selected:
+        fleet = list(Compute.objects.prefetch_related("tags"))
+        if selected.startswith("org:"):
+            hosts = [h for h in fleet if h.customer == selected[4:]]
+        else:
+            cluster = get_object_or_404(clusters, pk=selected if selected.isdecimal() else 0)
+            hosts = [h for h in fleet if cluster.contains(h)]
+        rows = rows.filter(instance__compute__in=hosts)
+        navigation["cluster_fields"] = {"scope": selected}
+        navigation["physical_query"] = urlencode(navigation["cluster_fields"])
+    elif "cluster" in request.GET:
         fleet = list(Compute.objects.all())
         navigation = fleet_tree.tree(request, fleet)
         if not navigation["active_cluster"]:
@@ -261,6 +284,13 @@ def index(request):
         hosts = fleet_tree.scoped(request, fleet)
         rows = rows.filter(instance__compute__in=hosts)
         navigation["cluster_fields"] = {key: request.GET[key] for key in ("site", "customer", "cluster")}
+    members = None
+    targets = BackupTarget.objects.order_by("name")
+    if group := navigation.get("scope_group"):
+        navigation["cluster_fields"]["group"] = group
+        members = fleet_tree.group_members(Instance.objects.filter(compute__in=hosts, is_template=False), group)
+        rows = rows.filter(instance__in=members)
+        targets = targets.filter(pk__in=rows.values("target_id"))
     vm, target, state = request.GET.get("vm", "").strip(), request.GET.get("target", ""), request.GET.get("state", "")
     if vm:
         rows = rows.filter(vm_name__icontains=vm)
@@ -272,9 +302,37 @@ def index(request):
         rows = rows.filter(state=Backup.READY).exclude(damage=[])
     # schedules add a backup of each VM a night: the list is read a page at a time, as the jobs are
     page = Paginator(rows, 50).get_page(request.GET.get("page"))
+    from django.db.models import OuterRef, Subquery
+
+    recent = BackupRun.objects.filter(policy=OuterRef("policy"), instance=OuterRef("instance")).order_by("-day")
+    runs = BackupRun.objects.filter(pk=Subquery(recent.values("pk")[:1])).select_related("operation")
+    if hosts is not None:
+        runs = runs.filter(instance__compute__in=hosts)
+    if members is not None:
+        runs = runs.filter(instance__in=members)
+    latest = {(run.policy_id, run.instance_id): run for run in runs}
+    schedules = []
+    counts = Counter()
+    for policy in BackupPolicy.objects.order_by("name"):
+        guests = policy.vms()
+        if hosts is not None:
+            guests = guests.filter(compute__in=hosts)
+        if members is not None:
+            guests = guests.filter(pk__in=members)
+        for guest in guests:
+            run = latest.get((policy.pk, guest.pk))
+            status = run.outcome if run else "waiting"
+            if not policy.enabled:
+                status = "disabled"
+            counts[status] += 1
+            label = BackupRun.OUTCOMES.get(status, _("Disabled") if not policy.enabled else _("Waiting"))
+            schedules.append((policy, guest, run, label, status))
     return render(request, "vmbackups/index.html", {
-        **navigation, **protection(hosts),
-        "rows": page.object_list, "page": page, "targets": BackupTarget.objects.order_by("name"),
+        "scopes": clusters, "selected_scope": selected, "schedules": schedules,
+        "orgs": clusters.order_by("customer").values_list("customer", flat=True).distinct(),
+        "outcomes": [(label, counts[key]) for key, label in BackupRun.OUTCOMES.items()],
+        **navigation, **protection(hosts, members),
+        "rows": page.object_list, "page": page, "targets": targets,
         "vm": vm, "target": target, "state": state, "pending_deletes": pending_deletes(),
         "page_query": urlencode({k: v for k, v in request.GET.items() if k != "page"}),
     })

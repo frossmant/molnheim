@@ -1,0 +1,9 @@
+{% load i18n %}
+{% if usage != None %}
+<div class="d-flex align-items-center gap-2 small text-body-secondary">
+  <div class="progress flex-grow-1" style="height:.4rem">
+    <div class="progress-bar" style="width:{{ usage|stringformat:".1f" }}%"></div>
+  </div>
+  {{ usage|floatformat:"-1" }}% {% trans "in use" %}
+</div>
+{% else %}<div class="small text-body-secondary">{% trans "Usage unavailable" %}</div>{% endif %}

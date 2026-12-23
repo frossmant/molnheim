@@ -133,7 +133,16 @@ class CreateInstanceViewTests(TestCase):
                 conn.create_volume.assert_not_called()
                 conn.create_instance.assert_not_called()
 
-    def create(self, form_class, host=None, machine="q35", **data):
+    @patch("instances.views.creation.wvmCreate", new=wvm_create)
+    @patch("instances.views.creation.NewVMForm")
+    def test_create_in_nested_group(self, form_class):
+        response, conn = self.create(form_class, folder="Web / API")
+        self.assertEqual(response.status_code, 302)
+        op = Operation.objects.get(kind="instance.create")
+        run(op)
+        self.assertEqual(Instance.objects.get(name="new-vm").vm_group, "Web / API")
+
+    def create(self, form_class, host=None, machine="q35", folder=None, **data):
         """POST the create form with data over the form's defaults; host: what
         the mocked host answers, over its defaults."""
         user = get_user_model().objects.filter(username="create-test-admin").first() or (
@@ -179,8 +188,16 @@ class CreateInstanceViewTests(TestCase):
             **data,
         }
 
+        url = reverse("instances:create_instance", args=[compute.id, "x86_64", machine])
+        if folder:
+            from computes.models import Cluster
+            from urllib.parse import urlencode
+            cluster = Cluster.objects.get(name=compute.cluster)
+            cluster.vm_groups = [folder]
+            cluster.save()
+            url += "?" + urlencode({"group": folder, "cluster_id": cluster.pk})
         response = self.client.post(
-            reverse("instances:create_instance", args=[compute.id, "x86_64", machine]),
+            url,
             {"create": "1", "device0": "disk", "bus0": "virtio", "submission_key": "key-create01"},
         )
         return response, conn

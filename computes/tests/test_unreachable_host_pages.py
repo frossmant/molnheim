@@ -30,3 +30,8 @@ class UnreachableHostPagesTestCase(TestCase):
                 content = self.client.get(reverse(page, args=[self.compute.id])).content.decode()
                 self.assertIn("192.0.2.10 did not answer within 5 s", content)
                 self.assertNotIn(empty, content)
+                self.assertIn('id="host_status"', content)
+                self.assertIn("Not connected", content)
+                self.assertIn("Put in maintenance", content)
+                for action in ("compute_update", "compute_delete", "compute_diagnostics"):
+                    self.assertIn(reverse(action, args=[self.compute.id]), content)

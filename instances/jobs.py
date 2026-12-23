@@ -310,6 +310,9 @@ def record_vm(op, owner):
     with transaction.atomic():
         vm = Instance.objects.get_or_create(compute_id=op.intent["compute"], uuid=op.intent["uuid"],
                                             defaults={"name": op.intent["name"]})[0]
+        if not owner and op.params.get("vm_group") and not vm.vm_group:
+            vm.vm_group = op.params["vm_group"]
+            vm.save(update_fields=["vm_group"])
         if owner and op.user_id:
             UserInstance.objects.get_or_create(instance=vm, user_id=op.user_id,
                                                defaults={"is_delete": True, "is_change": True, "is_vnc": True})
@@ -937,6 +940,22 @@ def _disk_io(params):
     return io_mode
 
 
+def check_vm_folder(compute, params):
+    from computes.models import Cluster
+
+    group = params.get("vm_group")
+    if not group:
+        return
+    cluster = Cluster.objects.filter(datacenter=compute.site_name, customer=compute.customer, name=compute.cluster).first()
+    if cluster and str(cluster.pk) == str(params.get("cluster_id")):
+        if group in cluster.vm_groups:
+            return
+        members = [h.pk for h in Compute.objects.prefetch_related("tags") if cluster.contains(h)]
+        if Instance.objects.filter(compute_id__in=members, vm_group=group, is_template=False).exists():
+            return
+    raise util.OperationError(_("The VM group is no longer available on this host."))
+
+
 @register
 class CreateInstance(Kind):
     name = "instance.create"
@@ -962,6 +981,7 @@ class CreateInstance(Kind):
         data = params
         c = get_object_or_404(Compute, pk=data["compute"])
         c.refuse_new_vms()
+        check_vm_folder(c, params)
         conn = wvmCreate(c.hostname, c.login, c.password, c.type)
         cdrom_buses = [bus for bus in conn.get_disk_bus_types(data["arch"], data["machine"]) if bus in CDROM_BUSES]
         if data["name"] in conn.get_instances():
@@ -1044,6 +1064,7 @@ class CreateInstance(Kind):
         if Instance.objects.filter(name__exact=op.params["name"]).exists():
             raise util.OperationError(_("There is an instance with same name. Remove it and try again!"))
         c = Compute.objects.get(pk=op.params["compute"])
+        check_vm_folder(c, op.params)
         c.refuse_new_vms()  # put in maintenance since the job was queued
         conn = wvmCreate(c.hostname, c.login, c.password, c.type)
         if op.params["name"] in conn.get_instances():
@@ -1183,7 +1204,8 @@ class CreateInstance(Kind):
         return vm_outcome(op, owner=False, volumes=names, pools=sorted(pools))
 
     def log_entry(self, op, state):
-        return _log(op, state, "create")
+        group = op.params.get("vm_group")
+        return _log(op, state, f"create in {group}" if group else "create")
 
 
 MIGRATE_OPTIONS = ("live", "unsafe", "offline", "autoconverge", "compress", "delete_source", "running_only")
@@ -1549,6 +1571,65 @@ def _removed(op, recovering=False):
     for path in op.intent["shared"]:
         notes += say(DISK_SHARED, path=path)
     return {"open": reverse("instances:index"), **({"warning": notes} if notes else {})}
+
+
+@register
+class RenameInstance(Kind):
+    name = "instance.rename"
+    label = gettext_noop("Rename VM")
+
+    def normalize(self, raw):
+        name = raw.get("name", "").strip()
+        if not re.fullmatch(r"[a-zA-Z0-9_-][a-zA-Z0-9_.-]{0,63}", name):
+            raise util.OperationError(_("Choose a valid VM name of up to 64 characters."))
+        return {"instance": int(raw["instance"]), "name": name}
+
+    def validate(self, user, params):
+        from instances.views import get_instance
+
+        if not user or not user.is_active or not user.is_superuser:
+            raise PermissionDenied
+        vm = unprotected(get_instance(user, params["instance"], perm_type="change"))
+        if vm.is_template or not vm.uuid:
+            raise PermissionDenied
+        if Instance.objects.filter(name=params["name"]).exists():
+            raise util.OperationError(_("A virtual machine with this name already exists"))
+        return vm
+
+    def plan(self, user, params):
+        vm = _instance(params["instance"])
+        plan = _vm_plan(params)
+        plan.claims.update(vm_claims(vm.compute, params["name"]))
+        plan.claims[claims.name_key(vm.name)] = Claim.EXCLUSIVE
+        plan.intent["name"] = vm.name
+        return plan
+
+    def precheck(self, op, ctx):
+        vm = self.validate(op.user, op.params)
+        if (vm.compute_id, vm.uuid, vm.name) != tuple(op.intent[k] for k in ("compute", "uuid", "name")):
+            raise util.OperationError(_("The VM changed after the rename was queued."))
+
+    def run(self, op, ctx):
+        dom = _domain(op.intent["compute"], op.intent["uuid"])
+        if not dom or dom.name() != op.intent["name"] or dom.isActive() or dom.hasManagedSaveImage(0):
+            raise util.OperationError(_("Rename requires a powered-off VM without a saved state."))
+        ctx.set_phase(_("Renaming VM"))
+        dom.rename(op.params["name"], 0)
+        return self.record(op)
+
+    def record(self, op):
+        Instance.objects.filter(pk=op.params["instance"], compute_id=op.intent["compute"],
+                                uuid=op.intent["uuid"]).update(name=op.params["name"])
+        return {"name": op.params["name"]}
+
+    def reconcile(self, op):
+        dom = _domain(op.intent["compute"], op.intent["uuid"])
+        if dom and dom.name() == op.params["name"]:
+            return Outcome(Operation.SUCCEEDED, result=self.record(op))
+        return Outcome(Operation.FAILED, error=say(_("The new VM name could not be confirmed.")))
+
+    def log_entry(self, op, state):
+        return _log(op, state, f"rename to {op.params['name']}")
 
 
 @register

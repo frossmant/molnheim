@@ -10,17 +10,32 @@
 
 {% block page_heading %}{% if scope_title %}{{ scope_title }} · {% endif %}{% trans "Backups" %}{% endblock page_heading %}
 
-{% block page_heading_extra %}<a class="btn btn-outline-primary btn-sm" href="{% url 'vmbackups:panel' %}">{% bs_icon 'archive' %} Molnheim</a>
-<a class="btn btn-outline-primary btn-sm" href="{% url 'vmbackups:policies' %}">{% bs_icon 'list-task' %} {% trans "Schedules" %}</a>
-<a class="btn btn-outline-primary btn-sm" href="{% url 'vmbackups:targets' %}">{% bs_icon 'hdd-network' %} {% trans "Backup targets" %}</a>{% endblock page_heading_extra %}
-
-{% block content %}
-{% include "fleet_context.html" %}
-{% if active_cluster %}
-<p class="text-body-secondary small">{% trans "Showing backups of VMs currently in this cluster. Schedules and backup targets are shared across clusters." %}
-<a href="{% url 'vmbackups:index' %}">{% trans "All backups" %}</a></p>
+{% block page_heading_extra %}
+{% if not scope_group %}
+<form method="get" data-filter-form>
+<select class="form-select form-select-sm" aria-label="{% trans 'Backup scope' %}" name="scope">
+<option value="">{% trans "All organizations" %}</option>
+{% for org in orgs %}<option value="org:{{ org }}" {% if selected_scope == "org:"|add:org %}selected{% endif %}>{{ org|default:"Default" }}</option>{% endfor %}
+<optgroup label="{% trans 'Clusters' %}">{% for c in scopes %}<option value="{{ c.pk }}" {% if selected_scope == c.pk|stringformat:"s" or active_cluster == c.pk %}selected{% endif %}>{{ c }}</option>{% endfor %}</optgroup>
+</select></form>
+<a class="btn btn-primary btn-sm" href="{% url 'vmbackups:policies' %}">{% trans "Schedules" %}</a>
 {% endif %}
-<details class="card mb-3">
+{% endblock %}
+{% block content %}
+{% if scope_group %}{% include "fleet_context.html" %}{% endif %}
+<section class="card mb-3">
+<h2 class="card-header h6">{% trans "Scheduled backups" %}</h2>
+<div class="card-body d-flex flex-wrap gap-4">{% for label,count in outcomes %}<span>{{ label }} <strong>{{ count }}</strong></span>{% endfor %}</div>
+{% if schedules %}<div class="table-responsive" style="max-height:22rem"><table class="table mb-0 align-middle">
+<thead><tr><th>VM</th><th>{% trans "Schedule" %}</th><th>{% trans "Last run" %}</th><th>{% trans "Status" %}</th></tr></thead>
+<tbody>{% for policy,guest,run,label,status in schedules %}
+<tr><td><a href="{% url 'instances:instance' guest.pk %}#backups">{{ guest.name }}</a></td>
+<td><a href="{% url 'vmbackups:policy' policy.pk %}">{{ policy.name }}</a> · {{ policy.time|time:"H:i" }}</td>
+<td>{{ run.created_at|date:"Y-m-d H:i"|default:"—" }}</td>
+<td class="{% if status == 'failed' %}text-danger{% elif status == 'succeeded' %}text-success{% elif status == 'skipped' %}text-warning{% endif %}">{{ label }}</td></tr>
+{% endfor %}</tbody></table></div>{% else %}<p class="px-3 text-body-secondary">{% trans "No scheduled VMs." %}</p>{% endif %}
+</section>
+<details class="card mb-3" {% if scope_group %}open{% endif %}>
 <summary class="card-header">{% trans "Backup protection" %} · {{ covered }}/{{ coverage|length }}
 <span class="ms-3">{% trans "Verified" %} {{ verified }}</span>
 <span class="ms-3">{% trans "Unprotected" %} {{ missing }}</span></summary>
@@ -59,7 +74,7 @@
         </div>
         {% if vm or target or state %}
         <div class="col-12 col-md-auto">
-            <a class="btn btn-link" href="{% url 'vmbackups:index' %}{% if active_cluster %}?{{ physical_query }}{% endif %}">{% trans "Clear the filters" %}</a>
+            <a class="btn btn-link" href="{% url 'vmbackups:index' %}{% if cluster_fields %}?{{ scope_query|default:physical_query }}{% endif %}">{% trans "Clear the filters" %}</a>
         </div>
         {% endif %}
     </form>

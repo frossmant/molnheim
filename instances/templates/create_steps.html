@@ -1,8 +1,9 @@
 {% load i18n %}
+{% if request.GET.group %}<p class="small"><i class="bi bi-folder2"></i> {% trans "VM group" %} · {{ request.GET.group }}</p>{% endif %}
 <nav aria-label="{% trans "Create a VM" %}">
 <ol id="creation-steps" class="list-unstyled d-flex gap-2 flex-wrap small">
-<li>{% if step > 1 %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'instances:index' %}?new=1">1. {% trans "Host" %}</a>{% elif step == 1 %}<span class="btn btn-sm btn-primary" aria-current="step">1. {% trans "Host" %}</span>{% else %}<span class="btn btn-sm btn-outline-secondary disabled">1. {% trans "Host" %}</span>{% endif %}</li>
-<li>{% if step > 2 %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'instances:create_instance_select_type' compute.id %}">2. {% trans "Machine" %}</a>{% elif step == 2 %}<span class="btn btn-sm btn-primary" aria-current="step">2. {% trans "Machine" %}</span>{% else %}<span class="btn btn-sm btn-outline-secondary disabled">2. {% trans "Machine" %}</span>{% endif %}</li>
+<li>{% if step > 1 %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'instances:index' %}?new=1{% if request.GET.group %}&amp;site={{ compute.site_name|urlencode }}&amp;customer={{ compute.customer|urlencode }}&amp;cluster={{ compute.cluster|urlencode }}&amp;group={{ request.GET.group|urlencode }}{% endif %}">1. {% trans "Host" %}</a>{% elif step == 1 %}<span class="btn btn-sm btn-primary" aria-current="step">1. {% trans "Host" %}</span>{% else %}<span class="btn btn-sm btn-outline-secondary disabled">1. {% trans "Host" %}</span>{% endif %}</li>
+<li>{% if step > 2 %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'instances:create_instance_select_type' compute.id %}{% if request.GET.group %}?group={{ request.GET.group|urlencode }}&amp;cluster_id={{ request.GET.cluster_id|urlencode }}{% endif %}">2. {% trans "Machine" %}</a>{% elif step == 2 %}<span class="btn btn-sm btn-primary" aria-current="step">2. {% trans "Machine" %}</span>{% else %}<span class="btn btn-sm btn-outline-secondary disabled">2. {% trans "Machine" %}</span>{% endif %}</li>
 {% if step != 3 %}
 <li><span class="btn btn-sm btn-outline-secondary disabled">3. {% trans "Name" %}</span></li>
 <li><span class="btn btn-sm btn-outline-secondary disabled">4. {% trans "Size" %}</span></li>

@@ -6,14 +6,16 @@
 {% block page_heading %}{% if scope_title %}{{ scope_title }}{% else %}{% trans "Instances" %}{% endif %}{% endblock page_heading %}
 
 {% block page_heading_extra %}
-    {% if active_cluster %}<a class="btn btn-outline-secondary" href="{% url 'placement' %}?manage={{ active_cluster }}">{% trans "Add or remove hosts" %}</a>{% endif %}
+    {% if active_cluster and not scope_group %}<a class="btn btn-outline-secondary" href="{% url 'placement' %}?manage={{ active_cluster }}">{% trans "Add or remove hosts" %}</a>{% endif %}
     <div class="d-flex flex-wrap justify-content-end gap-2 mt-1">
+        {% if not group_overview %}
         {# the list's search and the address search, as one control #}
         <div class="input-group w-auto">
             <input id="filter" class="form-control" type="text" placeholder="{% trans 'Search' %}" aria-label="{% trans 'Search' %}">
-            <button type="button" class="btn btn-outline-secondary" id="find-address-open"
-                    data-bs-toggle="modal" data-bs-target="#find-address">{% trans "Find IP / MAC" %}</button>
+            {% if not scope_group %}<button type="button" class="btn btn-outline-secondary" id="find-address-open"
+                    data-bs-toggle="modal" data-bs-target="#find-address">{% trans "Find IP / MAC" %}</button>{% endif %}
         </div>
+        {% endif %}
         {% if request.user.is_superuser %}
             {% include 'create_inst_block.html' %}
         {% endif %}
@@ -23,7 +25,10 @@
 {% block content %}
     {% include "fleet_context.html" %}
 
+    {% if not scope_group or group_overview %}
     <div id="fleet-summary">{% include "instances/overview.html" %}</div>
+    {% endif %}
+    {% if not group_overview %}
     {% if show_hosts %}
         {% if unreachable_computes %}
             {# one alert for every host the panel cannot reach, each with why #}
@@ -46,6 +51,8 @@
     <div class="col-lg-12">
         {% include 'instances/vm_list.html' %}
     </div>
+    {% endif %}
+    {% if not scope_group %}
     <div class="modal fade" id="find-address" tabindex="-1" aria-labelledby="find-address-title" aria-hidden="true"
          data-url="{% url 'instances:find_address' %}" data-failed="{% trans "The search did not go through. Try again." %}"
          data-none="{% trans "No running VM reports this address." %}"
@@ -92,8 +99,16 @@
         </div>
     </div>
 
+    {% endif %}
 {% endblock content %}
 {% block script %}
+    {% if group_overview %}
+    <script src="{% static 'js/poll.js' %}"></script>
+    {% include "instances/vm_states_poll.html" %}
+    {% else %}
     {% include 'instances/vm_list_scripts.html' %}
+    {% endif %}
+    {% if not scope_group %}
     <script src="{% static 'js/find_address.js' %}"></script>
+    {% endif %}
 {% endblock script %}

@@ -70,6 +70,8 @@ def index(request):
         clusters = Cluster.objects.all()
         cluster = next((c for c in clusters if (c.datacenter, c.customer, c.name) ==
                         tuple(request.GET.get(k) for k in ("site", "customer", "cluster"))), None)
+        if request.GET.get("group") and not cluster:
+            raise Http404
         if cluster and cluster.placement_rule != "manual":
             read_hosts(computes)
         reachable = [c for c in computes if c.status is True and c.ram_usage is not None]
@@ -104,9 +106,13 @@ def index(request):
         own_hosts_down = any(c.status is not True for c in computes)
     if request.user.is_superuser and request.GET.get("site"):
         group = request.GET.get("group")
-        instances = [vm for vm in instances if not vm.is_template and (not group or vm.vm_group == group)]
+        instances = [vm for vm in instances if not vm.is_template and (not group or vm.vm_group == group or vm.vm_group.startswith(group + " / "))]
     utils.read_list_rows(instances, computes)
     navigation = fleet_tree.tree(request, all_hosts, rows=instances)
+    if navigation.get("scope_group"):
+        member_hosts = {vm.compute_id for vm in instances}
+        computes = [host for host in computes if host.pk in member_hosts]
+        navigation["group_overview"] = request.GET.get("tab") != "vms"
     states_url = reverse("instances:states")
     if navigation.get("scope_query"):
         states_url += "?" + navigation["scope_query"]
@@ -203,12 +209,15 @@ def states(request):
         if request.user.is_superuser and request.GET.get("site"):
             rows = rows.filter(is_template=False)
             if request.GET.get("group"):
-                rows = rows.filter(vm_group=request.GET["group"])
+                rows = fleet_tree.group_members(rows, request.GET["group"])
         rows = list(rows)
         utils.read_list_rows(rows, computes, totals=True)
+        if request.user.is_superuser and request.GET.get("site") and request.GET.get("group"):
+            member_hosts = {vm.compute_id for vm in rows}
+            computes = [host for host in computes if host.pk in member_hosts]
         result["fleet"] = render_to_string("instances/overview.html", {
             "instances": rows, "computes": computes, "fleet": fleet_summary(rows), "show_hosts": show,
-            "online_count": sum(host["ok"] for host in result["computes"].values()),
+            "online_count": sum(result["computes"].get(str(c.pk), {}).get("ok", False) for c in computes),
         }, request=request)
     response = JsonResponse(result)
     response["Cache-Control"] = "no-store"
@@ -544,6 +553,15 @@ def stats(request, pk):
 
 def osinfo(request, pk):
     instance = get_instance(request.user, pk)
+    if request.GET.get("icon") == "1":
+        from instances.os_icons import guest_icon
+        summary = guest_icon(instance)
+        try:
+            if instance.guest_agent_ready:
+                summary["agent_version"] = instance.proxy.guest_agent_version()
+        except libvirtError:
+            pass  # Some guests disable guest-info independently of guest-get-osinfo.
+        return JsonResponse(summary)
     try:
         info = instance.proxy.osinfo()
         for fs in info.get("filesystems", []):  # sizes in the page's words

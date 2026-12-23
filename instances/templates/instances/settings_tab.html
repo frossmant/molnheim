@@ -5,6 +5,17 @@
 {% load vm_states %}
 {% load operations %}
 <div class="tab-pane" id="settings" role="tabpanel">
+    {% if request.user.is_superuser and not instance.is_template and not compute.read_only %}
+    <form class="card card-body mb-3" method="post" action="{% url 'instances:rename_vm' instance.pk %}">
+        {% csrf_token %}{% submission_key %}
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+          <label for="rename-vm">{% trans "VM name" %}</label>
+          <input class="form-control w-auto" id="rename-vm" name="name" value="{{ instance.name }}" required maxlength="64">
+          <button class="btn btn-outline-primary" {% if instance.status != 5 or instance.protected or instance.has_managed_save_image %}disabled{% endif %}>{% trans "Rename VM" %}</button>
+          <small class="text-body-secondary">{% trans "Requires a powered-off, unprotected VM without a saved state." %}</small>
+        </div>
+    </form>
+    {% endif %}
     <!-- Nav tabs -->
     <div class="card settings-layout">
     <div class="settings-menu">

@@ -1,4 +1,4 @@
-{% extends "base.html" %}
+{% extends "computes/host_base.html" %}
 {% load i18n %}
 {% load common_tags %}
 {% load static %}
@@ -7,42 +7,7 @@
 
 {% block title %}{% trans "Overview" %} - {{ compute.name }}{% endblock %}
 
-{% block page_heading_extra %}
-{% if compute.read_only %}<span class="badge text-bg-secondary">{% trans "Read-only" %}</span>{% endif %}
-<a class="btn btn-sm btn-outline-primary" href="{% url 'compute_diagnostics' compute.id %}">{% trans "Diagnostics" %}</a>
-{% if compute.maintenance %}
-<form method="post" action="{% url 'compute_maintenance' compute.id %}" class="d-inline">{% csrf_token %}
-    <input type="hidden" name="maintenance" value="off">
-    <button type="submit" class="btn btn-sm btn-warning"{% if bulk_running %} data-confirm="{% trans "Allow new VMs and migrations on the host again? Its bulk migration goes on." %}"{% endif %}>{% bs_icon 'wrench-adjustable' %} {% trans "End maintenance" %}</button>
-</form>
-{% elif given.active %}
-{# its VMs are migrated with it: the Bulk Migrate page puts it in maintenance, with or without moving them #}
-<a class="btn btn-sm btn-outline-secondary" href="{% url 'bulk_migrate' compute.id %}?maintenance=on">{% bs_icon 'wrench-adjustable' %} {% trans "Put in maintenance" %}</a>
-{% else %}
-<form method="post" action="{% url 'compute_maintenance' compute.id %}" class="d-inline">{% csrf_token %}
-    <input type="hidden" name="maintenance" value="on">
-    <button type="submit" class="btn btn-sm btn-outline-secondary" data-confirm="{% trans "Put the host in maintenance? No new VM or migration comes to it, its VMs cannot be started there, and Balance leaves it out." %}">{% bs_icon 'wrench-adjustable' %} {% trans "Put in maintenance" %}</button>
-</form>
-{% endif %}
-<a class="btn btn-sm btn-outline-primary" href="{% url 'compute_update' compute.id %}">{% bs_icon 'pencil' %} {% trans "Edit connection" %}</a>
-<a class="btn btn-sm btn-outline-danger" href="{% url 'compute_delete' compute.id %}">{% bs_icon 'x-circle' %} {% trans "Remove from panel" %}</a>
-{% endblock page_heading_extra %}
-
-{% block page_heading %}{{ compute.name }}{% endblock page_heading %}
-
 {% block content %}
-<div id="host_status" class="d-flex flex-wrap align-items-baseline column-gap-3 text-body-secondary mb-3">
-    <span>
-        {% if connected %}
-            <span class="d-inline-block rounded-circle p-1 flex-shrink-0 bg-success" aria-hidden="true"></span> <span class="text-body">{% trans "Connected" %}</span>
-        {% else %}
-            <span class="d-inline-block rounded-circle p-1 flex-shrink-0 bg-danger" aria-hidden="true"></span> <span class="text-body">{% trans "Not connected" %}</span>
-        {% endif %}
-    </span>
-    <span class="text-break">{{ compute.hostname }}</span>
-    {% if compute.details %}<span class="text-break">{{ compute.details }}</span>{% endif %}
-</div>
-
 {% include "computes/host_nav.html" with section="overview" %}
 
 {% if compute.maintenance %}

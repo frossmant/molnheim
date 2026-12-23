@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% load i18n common_tags %}
+{% block title %}{{ scope_title|default:_("Infrastructure") }}{% endblock %}
+{% block page_heading %}{{ scope_title|default:_("Infrastructure") }}{% endblock %}
+{% block content %}
+<div class="card overflow-hidden">
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead><tr>
+        <th>{{ level }}</th>
+        <th>{% trans "Reporting hosts" %}</th>
+        <th>{% trans "Running VMs" %}</th>
+        <th>{% trans "CPU" %}</th>
+        <th>{% trans "Memory" %}</th>
+      </tr></thead>
+      <tbody>
+      {% for row in summaries %}
+        <tr>
+          <th scope="row" class="py-3"><a href="{% url 'computes' %}?{{ row.query }}">{{ row.name }}</a></th>
+          <td>{{ row.reporting }} / {{ row.hosts }}
+            {% if row.reporting < row.hosts %}<span class="badge text-bg-warning">{% trans "Partial data" %}</span>{% endif %}
+          </td>
+          {% if row.reporting %}
+          <td>{{ row.running }} / {{ row.vms }}</td>
+          <td>{{ row.cpu.assigned }} {% trans "vCPUs" %} / {{ row.cpu.total }} {% trans "logical CPUs" %}
+            {% include "computes/usage.html" with usage=row.cpu.usage %}
+          </td>
+          <td>{{ row.memory.assigned|binary_size }} / {{ row.memory.total|binary_size }}
+            {% include "computes/usage.html" with usage=row.memory.usage %}
+          </td>
+          {% else %}
+          <td colspan="3" class="text-body-secondary">{% if row.hosts %}{% trans "Capacity unavailable" %}{% else %}{% trans "No hosts" %}{% endif %}</td>
+          {% endif %}
+        </tr>
+      {% empty %}
+        <tr><td colspan="5" class="text-center text-body-secondary py-4">{% trans "No entries yet" %}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="card-footer small text-body-secondary">{% trans "CPU and memory show VM allocations against reporting capacity. Usage requires readings from the last 15 minutes." %}</div>
+</div>
+{% endblock %}

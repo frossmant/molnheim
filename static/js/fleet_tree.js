@@ -80,13 +80,39 @@
         const target = destination(event);
         highlight(null);
         if (!target) return;
-        move.action = dragged.dataset.move;
-        move.elements.cluster_id.value = dragged.dataset.cluster;
-        move.elements.previous_group.value = dragged.dataset.group;
-        move.elements.vm_group.value = target.dataset.group;
-        save(target.parentElement.dataset.key, '1');
-        move.requestSubmit();
+        moveVm(dragged, target);
     });
+    function moveVm(vm, target) {
+        move.action = vm.dataset.move;
+        move.elements.cluster_id.value = vm.dataset.cluster;
+        move.elements.previous_group.value = vm.dataset.group;
+        move.elements.vm_group.value = target.dataset.group;
+        for (let node = target.closest('details'); node; node = node.parentElement.closest('details')) {
+            save(node.dataset.key, '1');
+        }
+        move.requestSubmit();
+    }
+    const picker = document.getElementById('move-group');
+    const select = picker.querySelector('select');
+    const submit = picker.querySelector('[type=submit]');
+    picker.querySelector('[type=button]').onclick = () => picker.close();
+    function pickGroup(vm) {
+        const targets = [...tree.querySelectorAll('summary[data-drop-cluster]')]
+            .filter(target => target.dataset.dropCluster === vm.dataset.cluster);
+        picker.querySelector('p').textContent = vm.querySelector('span').textContent;
+        select.replaceChildren(...targets.map(target => new Option(target.dataset.group || select.dataset.root, target.dataset.group)));
+        select.value = vm.dataset.group;
+        select.onchange = () => { submit.disabled = select.selectedIndex < 0 || select.value === vm.dataset.group; };
+        select.onchange();
+        picker.querySelector('form').onsubmit = event => {
+            event.preventDefault();
+            if (submit.disabled) return;
+            picker.close();
+            moveVm(vm, targets[select.selectedIndex]);
+        };
+        picker.showModal();
+    }
+    let menuSource;
     const menu = document.getElementById('tree-actions');
     for (const link of tree.querySelectorAll('.tree-link')) {
         const template = link.nextElementSibling;
@@ -101,15 +127,16 @@
         link.setAttribute('aria-haspopup', 'true');
         link.setAttribute('aria-keyshortcuts', 'Shift+F10');
         function open(x, y) {
-            const heading = document.createElement('a');
-            heading.className = 'fw-bold border-bottom';
+            menuSource = link;
+            const heading = document.createElement(link.closest('summary[data-group]:not([data-group=""])') ? 'div' : 'a');
+            heading.className = 'fw-bold border-bottom px-3 py-2';
             heading.href = link.href;
             heading.textContent = link.querySelector('span').textContent;
             menu.replaceChildren(heading, template.content.cloneNode(true));
             menu.showPopover();
             menu.style.left = Math.max(0, Math.min(x, innerWidth - menu.offsetWidth - 8)) + 'px';
             menu.style.top = Math.max(0, Math.min(y, innerHeight - menu.offsetHeight - 8)) + 'px';
-            heading.focus({preventScroll:true});
+            (heading.tagName === 'DIV' ? menu.querySelector('a') : heading).focus({preventScroll:true});
         }
         link.oncontextmenu = event => {
             event.preventDefault();
@@ -123,7 +150,35 @@
             }
         };
     }
-    menu.onclick = () => menu.hidePopover();
+    const dialog = document.getElementById('new-folder');
+    dialog.querySelector('button').onclick = () => dialog.close();
+    menu.onclick = event => {
+        const link = event.target.closest('a');
+        menu.hidePopover();
+        if (!link?.hasAttribute('href') || !dialog.showModal) return;
+        if (link.hasAttribute('data-pick-group') && menuSource.dataset.cluster) {
+            event.preventDefault();
+            pickGroup(menuSource);
+            return;
+        }
+        const params = new URL(link.href).searchParams;
+        const change = params.get('change');
+        if (!change && !(params.has('manage') && params.get('group') === '1')) return;
+        event.preventDefault();
+        const remove = change === 'remove';
+        const parent = params.get('parent') || '';
+        dialog.querySelector('form').action = link.href;
+        dialog.querySelector('h2').textContent = link.textContent;
+        dialog.querySelector('p').textContent = remove ? params.get('old') + ' · ' + dialog.dataset.confirm : parent;
+        const input = dialog.querySelector('#folder-name');
+        input.disabled = input.hidden = dialog.querySelector('label').hidden = remove;
+        input.value = link.dataset.edit || '';
+        input.maxLength = Math.max(0, 80 - (parent ? parent.length + 3 : 0));
+        const button = dialog.querySelector('button:last-child');
+        button.textContent = remove ? dialog.dataset.remove : change ? dialog.dataset.save : dialog.dataset.create;
+        button.className = remove ? 'btn btn-danger' : 'btn btn-primary';
+        dialog.showModal();
+    };
     menu.onkeydown = event => {
         if (!['ArrowDown', 'ArrowUp'].includes(event.key)) return;
         event.preventDefault();

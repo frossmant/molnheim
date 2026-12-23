@@ -1,15 +1,14 @@
-{% extends "base.html" %}
+{% extends "computes/host_base.html" %}
 {% load i18n %}
 {% load bootstrap_icons %}
 
 {% block title %}{% trans "Networks" %} - {{ compute.name }}{% endblock %}
 
-{% block page_heading %}{{ compute.name }} - {% trans "Networks" %}{% endblock page_heading %}
-
-{% block page_heading_extra %}{% include 'create_net_block.html' %}{% endblock page_heading_extra %}
-
 {% block content %}
     {% include "computes/host_nav.html" with section="networks" %}
+    <div class="d-flex flex-wrap gap-2 justify-content-end align-items-center mb-3">
+        {% include 'create_net_block.html' %}
+    </div>
 
     {% if networks is None %}{# not read: the error above says why #}{% elif not networks %}
         <p class="text-center text-body-secondary py-4">{% trans "This host has no networks." %}</p>

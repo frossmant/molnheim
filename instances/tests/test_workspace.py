@@ -207,6 +207,38 @@ class WorkspaceTests(TestCase):
         request.user = self.user
         self.assertEqual(scoped(request, hosts), [hosts[1]])
 
+    def test_inventory_capacity_by_site_and_cluster(self):
+        from computes.models import Cluster, Organization
+
+        Organization.objects.create(name="Acme", site="Empty")
+        Cluster.objects.create(customer="Acme", datacenter="West", name="Spare")
+        for org, cluster, cpu in [("Acme", "Web", 2), ("Acme", "Data", 6), ("Other", "Web", 8)]:
+            host = Compute.objects.create(name=org + cluster, hostname=org + cluster, type=4,
+                                          customer=org, datacenter="West", cluster=cluster)
+            HostSample.objects.create(compute=host, online=True, cpu=cpu * 10, memory=50)
+
+        def read(hosts):
+            for host in hosts:
+                cpus = 2 if host.cluster == "Web" else 6
+                host.shown_capacity = {"cpus": cpus, "memory": 1024, "vcpus": {"all": 2},
+                                       "assigned": {"all": 512}, "vm_count": 3, "vms": {"running": 1}}
+
+        with patch("computes.views.read_hosts", side_effect=read):
+            url = reverse("computes")
+            root = self.client.get(url, {"inventory": 1})
+            self.assertIn("Acme", [r["name"] for r in root.context["summaries"]])
+            org = self.client.get(url, {"customer": "Acme"})
+            empty, west = org.context["summaries"]
+            self.assertEqual((empty["name"], empty["hosts"]), ("Empty", 0))
+            self.assertEqual((west["name"], west["hosts"], west["vms"], west["running"]), ("West", 2, 6, 2))
+            self.assertEqual(west["cpu"], {"assigned": 4, "total": 8, "usage": 50})
+            self.assertEqual(west["memory"]["total"], 2048)
+            self.assertContains(org, "50% in use")
+            site = self.client.get(url, {"customer": "Acme", "site": "West"})
+            self.assertEqual([(r["name"], r["hosts"]) for r in site.context["summaries"]],
+                             [("Data", 1), ("Spare", 0), ("Web", 1)])
+            self.assertNotContains(site, 'data-meter=')
+
     def test_create_hierarchy_from_context_menu(self):
         from computes.models import Cluster
 
@@ -220,6 +252,15 @@ class WorkspaceTests(TestCase):
         self.assertTrue(Cluster.objects.filter(datacenter="West", customer="Acme", name="Web").exists())
         response = self.client.get(url)
         self.assertNotContains(response, "tree-add")
+        detail = reverse("instances:instance", args=[self.vm.pk])
+        console = reverse("console", args=[self.host.pk, self.vm.uuid])
+        self.assertContains(response, f'href="{console}" data-window="console-{self.vm.uuid}"')
+        for label in ("Open Console", "Create Snapshot", "Migrate to new host", "Edit settings", "Move to group"):
+            self.assertContains(response, label)
+        for tab in ("access", "resize", "graphics", "backups"):
+            self.assertNotContains(response, f'href="{detail}#{tab}"')
+        for tab in ("snapshots", "settings", "migrate"):
+            self.assertContains(response, f'href="{detail}#{tab}"')
         self.assertContains(response, "Create organization")
         self.assertContains(response, "Add virtual machine")
         self.assertEqual(self.client.get(url + "?create=cluster&customer=Acme&site=Fake").status_code, 404)
@@ -248,11 +289,100 @@ class WorkspaceTests(TestCase):
         self.assertContains(response, f'data-check="?host={self.host.pk}"')
         self.assertNotContains(response, f'data-check="?host={other.pk}"')
 
+    def test_nested_inventory_groups(self):
+        from computes.models import Cluster
+
+        cluster = Cluster.objects.get(name="lab")
+        url = reverse("placement") + f"?manage={cluster.pk}&group=1"
+        for parent, name in (("", "A"), ("A", "B"), ("A / B", "C")):
+            from urllib.parse import urlencode
+            page = self.client.post(url + "&" + urlencode({"parent": parent}), {"name": name})
+            self.assertEqual(page.status_code, 302)
+        page = self.client.get(reverse("placement"))
+        self.assertContains(page, 'data-group="A / B / C"')
+        move = dict(cluster_id=cluster.pk, previous_group="", vm_group="A / B / C")
+        self.assertEqual(self.client.post(reverse("vm_group", args=[self.vm.pk]), move).status_code, 302)
+        self.vm.refresh_from_db()
+        self.assertEqual(self.vm.vm_group, "A / B / C")
+        self.assertEqual(self.client.post(url + "&parent=unknown", {"name": "D"}).status_code, 404)
+
+    def test_folder_changes(self):
+        from computes.models import Cluster
+
+        cluster = Cluster.objects.get(name="lab")
+        cluster.vm_groups = ["Web", "Web / API", "Web / API / Edge"]
+        cluster.save()
+        self.vm.vm_group = cluster.vm_groups[-1]
+        self.vm.save()
+        url = reverse("placement") + f"?manage={cluster.pk}&old=Web&change="
+        self.client.post(url + "remove")
+        cluster.refresh_from_db()
+        self.assertEqual(len(cluster.vm_groups), 3)
+        self.client.post(url + "group", {"name": "Apps"})
+        self.vm.refresh_from_db()
+        self.assertEqual(self.vm.vm_group, "Apps / API / Edge")
+        self.vm.vm_group = ""
+        self.vm.save()
+        self.client.post(url.replace("Web", "Apps") + "remove")
+        cluster.refresh_from_db()
+        self.assertEqual(cluster.vm_groups, [])
+
+    def test_inventory_rename(self):
+        from computes.models import Cluster
+
+        cluster = Cluster.objects.get(name="lab")
+        url = reverse("placement")
+        self.client.post(url + f"?change=cluster&manage={cluster.pk}&old=lab", {"name": "East"})
+        self.client.post(url + "?change=organization&customer=", {"name": "Acme"})
+        self.client.post(url + "?change=site&customer=Acme&site=Default", {"name": "North"})
+        cluster.refresh_from_db()
+        self.host.refresh_from_db()
+        self.assertTrue(cluster.contains(self.host))
+        self.assertEqual((cluster.customer, cluster.datacenter, cluster.name), ("Acme", "North", "East"))
+
+    @patch("instances.jobs._domain")
+    def test_rename_job(self, domain):
+        from instances.jobs import RenameInstance
+        from operations.models import Operation
+        from unittest.mock import Mock
+        from libvirt import libvirtError
+
+        self.client.post(reverse("instances:rename_vm", args=[self.vm.pk]), {"name": "vm-new", "submission_key": "rename-test123"})
+        op = Operation.objects.get(kind="instance.rename")
+        job = RenameInstance()
+        job.precheck(op, Mock())
+        dom = domain.return_value
+        dom.name.return_value = self.vm.name
+        dom.isActive.return_value = True
+        with self.assertRaises(libvirtError):
+            job.run(op, Mock())
+        dom.rename.assert_not_called()
+        dom.isActive.return_value = dom.hasManagedSaveImage.return_value = False
+        job.run(op, Mock())
+        dom.rename.assert_called_once_with("vm-new", 0)
+        self.vm.refresh_from_db()
+        self.assertEqual(self.vm.name, "vm-new")
+
+    def test_backup_schedule_scope(self):
+        from computes.models import Cluster
+        from vmbackups.models import BackupPolicy, BackupRun
+
+        target = BackupTarget.objects.create(name="daily")
+        policy = BackupPolicy.objects.create(name="night", time="02:00", keep=3, target=target, compute=self.host)
+        BackupRun.objects.create(policy=policy, instance=self.vm, day=timezone.localdate(), state=BackupRun.FAILED)
+        scope = Cluster.objects.get(name="lab").pk
+        page = self.client.get(reverse("vmbackups:index"), {"scope": scope})
+        self.assertEqual(page.context["schedules"][0][-1], "failed")
+        self.assertFalse(self.client.get(reverse("vmbackups:index"), {"scope": "org:other"}).context["schedules"])
+        outside = Compute.objects.create(name="outside", hostname="192.0.2.3", type=4)
+        form = self.client.get(reverse("vmbackups:target_new"), {"cluster_id": scope}).context["form"]
+        self.assertNotIn(outside, form.fields["compute"].queryset)
+
     def test_inventory_drag_group(self):
         from computes.models import Cluster
 
         cluster = Cluster.objects.get(name="lab")
-        cluster.vm_groups = ["Web", "Data"]
+        cluster.vm_groups = ["Web", "Data", "Platform / Services"]
         cluster.save()
         url = reverse("vm_group", args=[self.vm.pk])
         data = dict(cluster_id=cluster.pk, previous_group="", vm_group="Web", next=reverse("placement"))
@@ -260,7 +390,7 @@ class WorkspaceTests(TestCase):
         self.assertEqual(self.client.post(url, dict(data, vm_group="Missing")).status_code, 404)
         self.assertRedirects(self.client.post(url, data), data["next"], fetch_redirect_response=False)
         self.assertEqual(self.client.post(url, data).status_code, 404)
-        for old, new in (("Web", "Data"), ("Data", "")):
+        for old, new in (("Web", "Data"), ("Data", "Platform"), ("Platform", "Platform / Services"), ("Platform / Services", "")):
             response = self.client.post(url, dict(data, previous_group=old, vm_group=new))
             self.assertEqual(response.status_code, 302)
             self.vm.refresh_from_db()
@@ -292,6 +422,8 @@ class WorkspaceTests(TestCase):
         def sample(rows, hosts, **kwargs):
             for row in rows:
                 row.info = [1, 0, 2048, 2, 0]
+                row.title = ""
+                row.state_reason = None
 
         with patch("instances.views.refresh_instance_database"), patch("instances.views.utils.vm_states", return_value={}), \
                 patch("instances.views.utils.read_list_rows", side_effect=sample):
@@ -303,6 +435,22 @@ class WorkspaceTests(TestCase):
             poll = self.client.get(reverse("instances:states"), dict(scope, fleet=1))
             self.assertEqual(poll.status_code, 200)
             self.assertIn("<strong>1</strong>", poll.json()["fleet"])
+            child = Instance.objects.create(compute=self.host, name="nested", uuid="nested", vm_group="Web & API / Child / Leaf")
+            Instance.objects.create(compute=self.host, name="sibling", uuid="sibling", vm_group="Web & APIs")
+            overview = self.client.get(reverse("instances:index"), scope)
+            self.assertContains(overview, 'id="fleet-summary"')
+            self.assertNotContains(overview, 'id="state-filter"')
+            self.assertNotContains(overview, 'class="btn btn-outline-secondary" href="' + reverse("placement") + '?manage=')
+            self.assertEqual(overview.context["fleet"]["running_cpus"], 4)
+            self.assertContains(overview, "Virtual Machines")
+            listing = self.client.get(reverse("instances:index"), dict(scope, tab="vms"))
+            self.assertCountEqual(listing.context["instances"], [self.vm, child])
+            self.assertContains(listing, 'id="state-filter"')
+            self.assertNotContains(listing, 'id="fleet-summary"')
+            backups = self.client.get(reverse("vmbackups:index"), scope)
+            self.assertContains(backups, "Virtual Machines")
+            self.assertCountEqual([row[0] for row in backups.context["coverage"]], [self.vm, child])
+            self.assertEqual(backups.context["missing"], 2)
         self.assertEqual(self.client.post(url, {"vm_group": ""}).status_code, 302)
         self.vm.refresh_from_db()
         self.assertEqual(self.vm.vm_group, "")

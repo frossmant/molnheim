@@ -83,8 +83,11 @@ def storage_pools(request):
     hosts = sorted(Compute.objects.prefetch_related("tags"), key=lambda host: (host.placement, host.name))
     navigation = fleet_tree.tree(request, hosts)
     hosts = fleet_tree.scoped(request, hosts)
+    from vmbackups.models import BackupTarget
+
+    targets = BackupTarget.objects.filter(pools__compute__in=hosts).distinct().order_by("name")
     return render(request, "storage_pools.html", {**navigation, "hosts": hosts, "clusters": groups(hosts),
-                                                   "media": bool(navigation["active_cluster"] and request.GET.get("media") == "1")})
+                                                   "targets": targets, "writer": next((h for h in hosts if not h.read_only), None)})
 
 
 def _cluster_targets(request, form, members):

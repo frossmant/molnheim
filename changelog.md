@@ -4,6 +4,25 @@
 
 ### Features
 
+- Move a VM to another group or the logical root of its cluster from the inventory menu.
+
+- Show the connected QEMU guest agent version on VM Overview when available.
+
+- Open the console popup, snapshot form, migration page or settings from a VM’s inventory menu.
+
+- Show a guest OS icon beside the VM name using the agent or configured libosinfo metadata.
+
+- Browse inventory capacity by organization, site and cluster, with individual hosts on the cluster page.
+
+- Keep host connection status and management actions above every server tab.
+
+- Group Overview, Virtual Machines and Backups include all subgroups. Host totals count only hosts with member VMs.
+
+- Rename inventory branches in place. Nonempty VM groups cannot be removed. Create a VM directly in a group or rename a powered-off VM from Settings through Jobs.
+
+- Create nested VM groups in a dialog. Overview shows CPU, resident memory and combined network and disk rates. Rate bars scale to the peak seen on the page.
+- Compare pool availability across cluster members in Storage, including ISO and backup pools. Monitor scheduled VM backups by organization or cluster under Backups. Manage Molnheim backups in Administration.
+
 - Right-click Inventory to create an organization, then create sites and clusters in their parent menus. Cluster menus offer VM creation and groups. Right-click a group to assign VMs from its cluster.
 - Unassigned hosts join Default / Default / Default. Migration 0022 also moves single-host clusters in the default site and organization when their names match their hosts, placement is balanced and there are no VM groups. Review matching clusters before upgrading, since cluster membership affects live migration and balancing.
 - Each cluster separates Physical hosts from Logical VMs. Drag a VM onto a group to assign it or onto Logical to ungroup it without changing hosts.

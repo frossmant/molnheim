@@ -23,6 +23,12 @@ from ..models import Flavor, Instance
 from . import CDROM_BUSES, from_script, get_safe_redirect
 
 
+def folder_params(request):
+    if request.GET.get("group"):
+        return {"vm_group": request.GET["group"], "cluster_id": request.GET.get("cluster_id", "")}
+    return {}
+
+
 def in_maintenance(request, compute):
     """Back to the page it was asked from (else the host's VM list), saying
     why, when the host a VM is made on is in maintenance."""
@@ -70,10 +76,17 @@ def create_instance_select_type(request, compute_id):
                     with audit(request, compute, f"VM {name}", "define from XML", instance=name) as entry:
                         compute.refuse_new_vms()  # put in maintenance since the page was opened
                         check_hostdevs(conn, name, [util.xml_tree(xml)])
+                        from instances.jobs import check_vm_folder
+                        folder = folder_params(request)
+                        check_vm_folder(compute, folder)
                         conn._defineXML(xml)
                         refresh_instance_database(compute)
                         instance = compute.instance_set.get(name=name)
                         entry.uuid = instance.uuid
+                        if folder:
+                            instance.vm_group = folder["vm_group"]
+                            instance.save(update_fields=["vm_group"])
+                            entry.action += f" in {instance.vm_group}"
                 return redirect(reverse("instances:instance", args=[instance.id]))
         except util.etree.Error as err:
             xml_error = _("The XML is not well-formed: %(error)s") % {"error": err}
@@ -219,7 +232,7 @@ def create_instance(request, compute_id, arch, machine):
                                 data[field + "_list"] = values
                         data["host_devices"] = request.POST.getlist("host_devices")
                         images = data["images"].split(",") if data["images"] else []
-                        raw = {**data, "compute": compute.id, "arch": arch, "machine": machine,
+                        raw = {**data, **folder_params(request), "compute": compute.id, "arch": arch, "machine": machine,
                                "devices": [[request.POST.get(f"device{i}", ""), request.POST.get(f"bus{i}", "")]
                                            for i in range(len(images))]}
                         try:

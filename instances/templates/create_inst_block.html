@@ -1,2 +1,2 @@
 {% load i18n bootstrap_icons %}
-<a class="btn btn-primary" href="?new=1{% if active_cluster %}&amp;{{ physical_query }}{% endif %}">{% bs_icon 'plus-lg' %} {% trans "New VM" %}</a>
+<a class="btn btn-primary" href="?new=1{% if active_cluster %}&amp;{{ scope_query|default:physical_query }}{% endif %}">{% bs_icon 'plus-lg' %} {% trans "New VM" %}</a>

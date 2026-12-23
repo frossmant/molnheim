@@ -1,10 +1,15 @@
 """Inventory branches and matching list scopes share the same placement fields."""
 from urllib.parse import urlencode
 
-from django.db.models import prefetch_related_objects
+from django.db.models import Q, prefetch_related_objects
 from django.utils.translation import gettext as _
 
 from .models import Cluster, Compute, Datacenter, Organization
+
+
+def group_members(vms, group):
+    """Match the full path or a descendant, excluding siblings with a common prefix."""
+    return vms.filter(Q(vm_group=group) | Q(vm_group__startswith=group + " / "))
 
 
 def branches(hosts, clusters):
@@ -39,7 +44,7 @@ def detail(request, host, vm=None):
     return tree(request, list(Compute.objects.order_by("name")), selected=scope, current=vm)
 
 
-def tree(request, hosts, rows=(), selected=None, current=None):
+def tree(request, hosts, rows=(), selected=None, current=None, summarize=False):
     if not request.user.is_superuser:
         return {}
     from instances.dashboard import latest
@@ -74,6 +79,17 @@ def tree(request, hosts, rows=(), selected=None, current=None):
         branch.update(active=False, cluster_id=cluster.get("pk"))
         return branch
 
+    def folder(root, path, group, increment=0):
+        names = []
+        for part in group.split(" / "):
+            names.append(part)
+            full = " / ".join(names)
+            node = child(root["children"], "group", part, dict(path, group=full))
+            node.update(cluster_id=root.get("cluster_id"), full=full)
+            node["count"] += increment
+            root = node
+        return root
+
     for org, site in branches(hosts, saved_clusters):
         parent(site, org)
     group_names = set()
@@ -83,7 +99,7 @@ def tree(request, hosts, rows=(), selected=None, current=None):
         section(lineage[-1], path, "physical")
         logical = section(lineage[-1], path, "logical")
         for group in saved.vm_groups:
-            child(logical["children"], "group", group, dict(path, group=group))["cluster_id"] = saved.pk
+            folder(logical, path, group)
         if current and saved.contains(current.compute):
             group_names.update(saved.vm_groups)
 
@@ -104,6 +120,9 @@ def tree(request, hosts, rows=(), selected=None, current=None):
         node["pk"] = host.pk
         sample = samples.get(host.pk)
         node["online"] = sample.sample.online if sample and sample.fresh else None
+        if summarize:
+            for ancestor in lineage:
+                ancestor.setdefault("members", []).append((host, sample.sample if node["online"] else None))
         members = guests_by_host.get(host.pk, [])
         for node in lineage:
             node["count"] += len(members)
@@ -113,9 +132,7 @@ def tree(request, hosts, rows=(), selected=None, current=None):
             if vm.vm_group:
                 if current and (current.compute_id == host.pk or current.compute.shares_cluster(host)):
                     group_names.add(vm.vm_group)
-                node = child(node["children"], "group", vm.vm_group, dict(path, group=vm.vm_group))
-                node["cluster_id"] = lineage[-1].get("pk")
-                node["count"] += 1
+                node = folder(logical, path, vm.vm_group, 1)
             vm.tree_info = states.get(vm.pk)
             node["vms"].append(vm)
 
@@ -130,7 +147,7 @@ def tree(request, hosts, rows=(), selected=None, current=None):
     active_cluster = next((c.pk for c in saved_clusters if physical == {
         "site": c.datacenter, "customer": c.customer, "cluster": c.name}), None)
     return {"branches": ordered(organizations), "scope_query": urlencode(scope),
-            "scope_title": " / ".join(filter(None, title)), "active_cluster": active_cluster,
+            "scope_title": " / ".join(filter(None, title[2:] if active_cluster else title)), "active_cluster": active_cluster,
             "physical_query": urlencode(physical),
             "group_names": sorted(group_names), "current_vm": current, "scope_group": scope.get("group")}
 

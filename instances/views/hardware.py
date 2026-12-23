@@ -115,6 +115,23 @@ def add_pcie_slots(request, pk):
 
 @require_POST
 @superuser_only
+def rename_vm(request, pk):
+    try:
+        op = jobs.submit("instance.rename", request.user, {"instance": pk, "name": request.POST.get("name", "")},
+                         request.POST.get("submission_key", ""))
+    except claims.Busy as busy:
+        messages.error(request, busy_message(busy, request.user))
+    except jobs.SubmissionConflict as err:
+        messages.error(request, str(err))
+    except libvirtError as err:
+        messages.error(request, error_text(request, err))
+    else:
+        jobs.remember_job(request, op)
+    return _back(request, pk, "settings")
+
+
+@require_POST
+@superuser_only
 def fstrim(request, pk):
     """Queue a trim of the running VM's file systems (instance.fstrim): the job panel shows it."""
     get_instance(request.user, pk)

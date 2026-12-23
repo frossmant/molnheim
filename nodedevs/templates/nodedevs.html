@@ -1,11 +1,9 @@
-{% extends "base.html" %}
+{% extends "computes/host_base.html" %}
 {% load i18n %}
 {% load static %}
 {% load bootstrap_icons %}
 
 {% block title %}{% trans "Devices" %} - {{ compute.name }}{% endblock %}
-
-{% block page_heading %}{{ compute.name }} - {% trans "Devices" %}{% endblock page_heading %}
 
 {% block content %}
     {% include "computes/host_nav.html" with section="nodedevs" %}

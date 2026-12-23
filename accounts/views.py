@@ -1,3 +1,4 @@
+import base64
 import logging
 import os
 from datetime import timedelta
@@ -22,6 +23,7 @@ from django.utils.translation import gettext_lazy as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 from django.views.decorators.debug import sensitive_post_parameters
+from django_otp import login as otp_login
 from django_otp.plugins.otp_totp.models import TOTPDevice
 
 from accounts.apps import admin_password_path
@@ -34,6 +36,7 @@ from accounts.forms import ApiTokenForm, EmailOTPForm, ProfileForm, UserSSHKeyFo
 from accounts.models import ApiToken, User, UserAttributes, UserInstance, UserSSHKey
 
 from . import forms
+from .gate import needs_otp
 from .lockout import locked_usernames, unlock
 from .utils import OTP_LINK, OTP_LINK_MAX_AGE, get_existing_totp_device, get_user_totp_device, otp_qr_svg, send_email_with_otp
 
@@ -106,6 +109,8 @@ def profile(request):
             "ssh_key_form": ssh_key_form,
             "api_tokens": ApiToken.objects.filter(user=request.user),
             "api_token_form": ApiTokenForm(),
+            "otp_enabled": settings.OTP_ENABLED,
+            "has_otp": TOTPDevice.objects.filter(user=request.user, confirmed=True).exists(),
         },
     )
 
@@ -364,6 +369,37 @@ def user_instance_delete(request, pk):
 
 # a user gets at most one OTP mail per this many seconds
 EMAIL_OTP_INTERVAL = 300
+
+
+@never_cache
+@sensitive_post_parameters("code")
+def otp_enroll(request):
+    """The user sets up their one-time code: the QR code of a device that counts once a code of it
+    was given. Chosen on their profile, or asked for by a role of theirs (accounts.gate)."""
+    if not settings.OTP_ENABLED:
+        raise Http404
+    if TOTPDevice.objects.filter(user=request.user, confirmed=True).exists():
+        return redirect("index")
+    error = None
+    with transaction.atomic():
+        get_user_model().objects.select_for_update().get(pk=request.user.pk)
+        device = TOTPDevice.objects.select_for_update().filter(user=request.user, confirmed=False).first() \
+            or TOTPDevice.objects.create(user=request.user, name="panel", confirmed=False)
+        if request.method == "POST":
+            code = request.POST.get("code", "").replace(" ", "")
+            if device.verify_is_allowed()[0] and device.verify_token(code):
+                with audit(request, None, f"User {request.user.username}", "set up OTP"):
+                    device.confirmed = True
+                    device.save(update_fields=["confirmed"])
+            else:
+                error = _("That code is not right. Wait for the next one and try again; check the clock of your phone.")
+    if device.confirmed:
+        otp_login(request, device)
+        messages.success(request, _("Two-factor sign-in is on: from now on the panel asks for a code when you sign in."))
+        return redirect("index")
+    return render(request, "accounts/otp_enroll.html", {
+        "qr_svg": otp_qr_svg(device), "secret": base64.b32encode(device.bin_key).decode().rstrip("="), "error": error,
+        "required": needs_otp(request.user)}, status=400 if error else 200)
 
 
 @login_not_required

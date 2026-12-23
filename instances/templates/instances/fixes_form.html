@@ -13,10 +13,10 @@
     <div class="list-group mb-3">
         {% for row in changes %}
         <label class="list-group-item d-flex gap-3">
-            <input class="form-check-input flex-shrink-0" type="checkbox" name="fix" value="{{ row.fix }}"{% if not row.check %} checked{% endif %}>
+            <input class="form-check-input flex-shrink-0" type="checkbox" name="fix" value="{{ row.fix }}"{% if single or not row.check %} checked{% endif %}>
             <span class="text-break">
                 <strong>{{ row.name }}</strong>
-                <span class="d-block"><del class="text-body-secondary">{{ row.before }}</del> {% bs_icon 'arrow-right' %} <ins class="text-decoration-none fw-semibold">{{ row.after }}</ins></span>
+                <span class="d-block"><del class="text-body-secondary">{{ row.before }}</del> {% bs_icon 'arrow-right' %} {% if row.amount %}<input class="form-control form-control-sm d-inline-block w-auto" type="number" name="amount-{{ row.fix }}" value="{{ row.amount|stringformat:'d' }}" min="{{ row.least|stringformat:'d' }}" max="{{ row.most|stringformat:'d' }}" step="{{ row.step|stringformat:'d' }}" required aria-label="{{ row.name }}"> {{ row.unit }}{% else %}<ins class="text-decoration-none fw-semibold">{{ row.after }}</ins>{% endif %}</span>
                 <span class="d-block small text-body-secondary">{{ row.text }}</span>
                 {% if row.check %}<span class="d-block small text-warning-emphasis">{% bs_icon 'exclamation-triangle' %} <strong>{% trans "Check first:" %}</strong> {{ row.check }}</span>{% endif %}
             </span>

@@ -1,0 +1,37 @@
+{% load i18n vm_states common_tags %}
+{# for a user with the hardware right who is no superuser (views/own_hardware.py) #}
+<div role="tabpanel" class="tab-pane" id="own-hardware">
+    <section class="mb-4">
+        <h2 class="h6">{% trans "Disks" %}</h2>
+        <ul class="list-group mb-3">
+            {% for disk in instance.config_disks %}
+            <li class="list-group-item d-flex flex-wrap align-items-center gap-2"><strong>{{ disk.dev }}</strong><span class="text-body-secondary">{% if disk.size != None %}{{ disk.size|binary_size }}{% else %}{% trans "Unknown" %}{% endif %}</span>
+                {% if instance.status == 5 and disk.storage %}
+                <form method="post" action="{% url 'instances:remove_own_disk' instance.id %}" class="ms-auto">{% csrf_token %}
+                    <input type="hidden" name="dev" value="{{ disk.dev }}"><input type="hidden" name="disk_seen" value="{{ disk|disk_seen }}">
+                    <button class="btn btn-sm btn-outline-danger" data-confirm="{% blocktrans with dev=disk.dev %}Remove disk {{ dev }}? The disk and everything on it are deleted.{% endblocktrans %}">{% trans "Remove" %}</button>
+                </form>{% endif %}</li>
+            {% endfor %}
+        </ul>
+        {% if instance.status != 5 %}<p class="small text-body-secondary">{% trans "Shut the VM down to remove a disk." %}</p>{% endif %}
+        <form method="post" action="{% url 'instances:add_own_disk' instance.id %}" class="row g-2 align-items-end">{% csrf_token %}
+            <div class="col-sm-3"><label class="form-label small" for="own-size">{% trans "Size (GiB)" %}</label><input class="form-control" id="own-size" name="size" type="number" min="1" value="20" required></div>
+            <div class="col-sm-5"><label class="form-label small" for="own-pool">{% trans "Storage pool" %}</label><select class="form-select" id="own-pool" name="pool">{% for pool in own_pools %}<option>{{ pool }}</option>{% endfor %}</select></div>
+            <div class="col-sm-4"><button class="btn btn-primary">{% trans "Add disk" %}</button></div>
+        </form>
+    </section>
+    <section>
+        <h2 class="h6">{% trans "Network cards" %}</h2>
+        <ul class="list-group mb-3">
+            {% for card in instance.config_networks %}
+            <li class="list-group-item d-flex flex-wrap align-items-center gap-2"><strong>{{ card.nic }}</strong><span class="font-monospace small">{{ card.mac }}</span>
+                <form method="post" action="{% url 'instances:remove_own_card' instance.id %}" class="ms-auto">{% csrf_token %}<input type="hidden" name="mac" value="{{ card.mac }}">
+                    <button class="btn btn-sm btn-outline-danger" data-confirm="{% blocktrans with mac=card.mac %}Remove network card {{ mac }}?{% endblocktrans %}">{% trans "Remove" %}</button></form></li>
+            {% endfor %}
+        </ul>
+        <form method="post" action="{% url 'instances:add_own_card' instance.id %}" class="row g-2 align-items-end">{% csrf_token %}
+            <div class="col-sm-8"><label class="form-label small" for="own-network">{% trans "Network" %}</label><select class="form-select" id="own-network" name="network">{% for network in networks_host %}<option>{{ network }}</option>{% endfor %}</select></div>
+            <div class="col-sm-4"><button class="btn btn-primary">{% trans "Add network device" %}</button></div>
+        </form>
+    </section>
+</div>

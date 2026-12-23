@@ -34,7 +34,7 @@ class MoveDiskJobTestCase(TransactionTestCase):
         patch.object(Compute, "status", True).start()
         self.proxy = patch("instances.jobs.wvmInstance").start().return_value
         self.proxy.disk_move_plan.return_value = {
-            "dev": "vda", "path": OLD, "dest": NEW, "running": True,
+            "dev": "vda", "path": OLD, "named": OLD, "dest": NEW, "running": True,
             "volume": MagicMock(**{"storagePoolLookupByVolume.return_value.name.return_value": "default"})}
         patch("instances.views.get_instance", return_value=self.vm).start()
         self.addCleanup(patch.stopall)

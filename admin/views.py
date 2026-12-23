@@ -3,8 +3,8 @@ from contextlib import contextmanager
 from datetime import timedelta
 
 from accounts.lockout import locked_usernames
-from accounts.rights import manages
-from accounts.models import ApiToken, Instance, Role, UserAttributes, UserInstance
+from accounts.rights import CATALOG, RIGHT_NAMES, create_places, manages, sees_all, sources, visible_vms, vm_rights
+from accounts.models import ApiToken, GroupQuota, Instance, Role, UserAttributes, UserInstance
 from appsettings.settings import app_settings
 from computes.utils import lock_ownership, users_lock
 from django.conf import settings
@@ -54,7 +54,8 @@ STALE = _("%(name)s was changed meanwhile: here it is as it is now; make your ch
 def group_snapshot(group):
     """snapshot() of a group with its members, which are a reverse relation snapshot() does not see."""
     snap = snapshot(group) | {"users": frozenset(group.user_set.values_list("pk", flat=True)),
-                              "roles": frozenset(group.roles.values_list("pk", flat=True)), "inventory": forms.inventory_value(group)}
+                              "roles": frozenset(group.roles.values_list("pk", flat=True)), "inventory": forms.inventory_value(group),
+                              "quota": GroupQuota.objects.filter(group=group).values_list(*forms.GroupQuotaForm.units).first()}
     del snap["permissions"]  # they follow the roles
     return snap
 
@@ -74,7 +75,7 @@ def role_create(request):
         with audit(request, None, f"Role {form.cleaned_data['name']}", "add"), transaction.atomic():
             form.save()
         return redirect("admin:role_list")
-    return render(request, "admin/role_form.html", {"form": form, "title": _("Create role")})
+    return render(request, "admin/role_form.html", {"form": form, "otp_enabled": settings.OTP_ENABLED, "title": _("Create role")})
 
 
 @superuser_only
@@ -105,7 +106,7 @@ def role_update(request, pk):
         if form.is_valid():
             return redirect("admin:role_list")
     return render(request, "admin/role_form.html", {
-        "form": form, "role": role, "seen": form_seen(snapshot(Role.objects.get(pk=pk))), "title": _("Update role")})
+        "form": form, "role": role, "otp_enabled": settings.OTP_ENABLED, "seen": form_seen(snapshot(Role.objects.get(pk=pk))), "title": _("Update role")})
 
 
 @superuser_only
@@ -146,17 +147,17 @@ def group_list(request):
 
 @superuser_only
 def group_create(request):
-    form = forms.GroupForm(request.POST or None)
-    if form.is_valid():
-        with audit(request, None, f"Group {form.cleaned_data['name']}", "add"):
-            form.save()
+    form, quota_form = forms.GroupForm(request.POST or None), forms.GroupQuotaForm(request.POST or None)
+    if form.is_valid() and quota_form.is_valid():
+        with audit(request, None, f"Group {form.cleaned_data['name']}", "add"), transaction.atomic():
+            quota_form.save_for(form.save())
         return redirect("admin:group_list")
 
     return render(
         request,
         "admin/group_form.html",
         {
-            "form": form,
+            "form": form, "attributes_form": quota_form,
             "title": _("Create group"),
         },
     )
@@ -175,9 +176,12 @@ def group_update(request, pk):
                 if request.POST.get("seen") != form_seen(before):
                     raise Stale("changed since the form was shown")
                 form = forms.GroupForm(request.POST, instance=group)
-                entry.skip = not form.is_valid()
-                if form.is_valid():
+                quota_form = forms.GroupQuotaForm(request.POST, instance=GroupQuota.objects.filter(group=group).first())
+                valid = form.is_valid() & quota_form.is_valid()
+                entry.skip = not valid
+                if valid:
                     form.save()
+                    quota_form.save_for(group)
                     fields = changed_fields(before, group_snapshot(group))
                     entry.action = "change " + ", ".join(fields)
                     entry.skip = not fields
@@ -187,16 +191,17 @@ def group_update(request, pk):
         except claims.Busy as busy:
             messages.error(request, busy_message(busy, request.user))
             return redirect(request.get_full_path())
-        if form.is_valid():
+        if valid:
             return redirect("admin:group_list")
     else:
         form = forms.GroupForm(instance=group)
+        quota_form = forms.GroupQuotaForm(instance=GroupQuota.objects.filter(group=group).first())
 
     return render(
         request,
         "admin/group_form.html",
         {
-            "form": form,
+            "form": form, "attributes_form": quota_form,
             "group": group,
             "seen": form_seen(group_snapshot(group)),
             "title": _("Update group"),
@@ -265,7 +270,7 @@ def user_list(request):
     users = User.objects.annotate(
         api_tokens=Count("auth_token_set", filter=live),
         can_clone=Exists(clone.filter(Q(user=OuterRef("pk")) | Q(group__user=OuterRef("pk")))),
-    ).order_by("username").prefetch_related("groups__inventory", "groups__permissions__content_type", "user_permissions__content_type")
+    ).order_by("username").select_related("userattributes").prefetch_related("groups__inventory", "groups__permissions__content_type", "user_permissions__content_type")
     users = list(users)
     for user in users:
         user.managed = manages(request.user, user)
@@ -280,12 +285,21 @@ def user_list(request):
     )
 
 
+def ends_later(user_form, attributes_form):
+    """Whether the last day the forms give the user is not past; a superuser and a blocked user take any."""
+    day = attributes_form.cleaned_data.get("expires_on")
+    if day and day < timezone.localdate() and user_form.cleaned_data["is_active"] and not user_form.instance.is_superuser:
+        attributes_form.add_error("expires_on", _("This day has passed: choose a later one, or none."))
+        return False
+    return True
+
+
 @sensitive_post_parameters()
 @needs("manage_users")
 def user_create(request):
     user_form = forms.UserCreateForm(request.POST or None, manager=request.user)
     attributes_form = forms.UserAttributesForm(request.POST or None)
-    if user_form.is_valid() and attributes_form.is_valid():
+    if user_form.is_valid() and attributes_form.is_valid() and ends_later(user_form, attributes_form):
         # the form's checks again (its e-mail address one user's, the default VMs' one owner), with the inserts
         try:
             with audit(request, None, f"User {user_form.cleaned_data['username']}", "add") as entry, users_lock():
@@ -344,7 +358,7 @@ def user_update(request, pk):
                 user_form, attributes_form, seen, (before, before_attributes) = user_edit_forms(request, pk)
                 if request.POST.get("seen") != seen:
                     raise Stale("changed since the form was shown")
-                valid = user_form.is_valid() and attributes_form.is_valid()
+                valid = user_form.is_valid() and attributes_form.is_valid() and ends_later(user_form, attributes_form)
                 if valid and user == request.user and not (user_form.cleaned_data["is_active"]
                                                            and user_form.instance.is_superuser):
                     user_form.add_error(None, OWN_ACCOUNT)
@@ -441,6 +455,36 @@ def user_delete(request, pk):
     )
 
 
+@needs("manage_users")
+def user_access(request, pk):
+    """What the user may do: their rights on each VM they see and where each comes from, where they
+    may make VMs, and the panel permissions."""
+    user = managed_user(request, pk) if not request.user.is_superuser else get_object_or_404(User, pk=pk)
+    vms = Paginator(visible_vms(user).select_related("compute").order_by("name"), 100).get_page(request.GET.get("page"))
+    names = {right: name for right, name in RIGHT_NAMES}
+    rows = []
+    for vm in vms:
+        rights = vm_rights(user, vm) or frozenset()
+        rows.append((vm, [name for right, name in RIGHT_NAMES if right in rights],
+                     [(source, [names[right] for right, _name in RIGHT_NAMES if right in given and right in rights],
+                       [names[right] for right, _name in RIGHT_NAMES if right in given and right not in rights])
+                      for source, given in sources(user, vm)]))
+    groups = list(user.groups.order_by("name").prefetch_related("permissions__content_type"))
+    own = {(p.content_type.app_label, p.codename) for p in user.user_permissions.select_related("content_type")}
+    held = [(group.name, {(p.content_type.app_label, p.codename) for p in group.permissions.all()}) for group in groups]
+    panel = []
+    for _section, permissions in CATALOG[1:]:
+        for app, codename, name, _text in permissions:
+            origin = [group for group, codes in held if (app, codename) in codes] + (
+                [_("Extra permissions")] if (app, codename) in own else [])
+            if user.is_superuser or origin:
+                panel.append((name, [_("Superuser")] if user.is_superuser else origin))
+    return render(request, "admin/user_access.html", {
+        "shown": user, "vms": vms, "rows": rows, "panel": panel, "sees_all": sees_all(user),
+        "places": [f"{host.name} · {path}" if path else host.name for host, path in create_places(user)] if not user.is_superuser else [],
+        "title": _("Access of %(user)s") % {"user": user.username}})
+
+
 @require_POST
 @needs("manage_users")
 def user_block(request, pk):
@@ -471,6 +515,10 @@ def user_unblock(request, pk):
             entry.skip = user.is_active  # not blocked
             user.is_active = True
             user.save(update_fields=["is_active"])
+            # one whose last day passed would be blocked again at once
+            ended = UserAttributes.objects.filter(user=user, expires_on__lt=timezone.localdate()).update(expires_on=None)
+            if ended:
+                entry.action += ", access ends never"
         messages.success(request, _("%(user)s may sign in again") % {"user": user.username})
     except claims.Busy as busy:
         messages.error(request, busy_message(busy, request.user))

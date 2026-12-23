@@ -1,3 +1,4 @@
+from accounts.rights import vm_rights
 from computes.api.serializers import TAGS
 from computes.models import Compute
 from django.conf import settings
@@ -19,6 +20,11 @@ class InstanceSerializer(serializers.ModelSerializer):
 
 # what a VM's device dicts tell of the host: its files and pools
 HOST_KEYS = {"image", "storage", "path", "backing_file", "loader"}
+
+
+# what a user without the right to see a VM's details reads of it
+WITHOUT_DETAILS = {"id", "compute", "status", "state_reason", "uuid", "name", "tags", "title", "is_template", "protected", "created",
+                   "console_type"}
 
 
 class InstanceDetailsSerializer(serializers.ModelSerializer):
@@ -50,6 +56,10 @@ class InstanceDetailsSerializer(serializers.ModelSerializer):
 
     def get_fields(self):
         fields = super().get_fields()
+        # one who may not see the VM's details gets what its page shows them
+        request, instance = self.context.get("request"), self.instance
+        if request and isinstance(instance, Instance) and "details" not in (vm_rights(request.user, instance) or ()):
+            return {name: field for name, field in fields.items() if name in WITHOUT_DETAILS}
         # the host's files are a superuser's, as on the VM page: its ISO images and the VM's NVRAM file
         if not self.superuser():
             del fields["media_iso"], fields["nvram"]
@@ -57,7 +67,7 @@ class InstanceDetailsSerializer(serializers.ModelSerializer):
 
     def to_representation(self, instance):
         data = super().to_representation(instance)
-        if not self.superuser():  # a disk's, CD-ROM's and firmware's file and pool too
+        if not self.superuser() and "disks" in data:  # a disk's, CD-ROM's and firmware's file and pool too
             for field in ("disks", "media"):
                 data[field] = [{key: value for key, value in device.items() if key not in HOST_KEYS}
                                for device in data[field]]

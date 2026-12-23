@@ -2,7 +2,7 @@
 their memory, then of their CPUs, the hosts give their running VMs, and runs
 the proposal shown in one job of migrate jobs that take only a running VM."""
 
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import libvirt
 from computes.balance import propose, spread
@@ -15,6 +15,7 @@ from django.urls import reverse
 from instances.models import Instance
 from lxml import html
 from operations import claims, jobs
+from operations.utils import words
 from operations.models import Operation
 
 DOMAIN = """<domain type='test'><name>{name}</name><memory unit='MiB'>128</memory><vcpu>1</vcpu>
@@ -184,7 +185,7 @@ class BalancePageTests(TestCase):
 
     def test_a_vm_with_a_disk_the_hosts_do_not_share_cannot_move_and_still_counts(self):
         page = self.page()
-        self.assertNotContains(self.response, "ba-local")
+        self.assertContains(self.response, "ba-other: A disk file is not on storage both hosts share")  # and why
         host = next(host for host in self.response.context["hosts"] if host == self.compute)
         self.assertEqual(host.before, [3 * 128 * 1024, 3])  # the shut-off VM is not counted
         self.assertNotIn(str(self.vms["ba-off"].pk), page.xpath("//input[@name='vm' or @name='instance']/@value"))
@@ -254,13 +255,31 @@ class BalanceJobTests(TestCase):
         def ends(seconds):
             Operation.objects.filter(kind="instance.migrate").update(state=Operation.SUCCEEDED)
 
-        with patch("computes.jobs.time.sleep", side_effect=ends):
+        with patch("computes.jobs.time.sleep", side_effect=ends), patch.object(Balance, "look"):
             self.assertEqual(Balance().run(op, Ctx(op)), {})
         children = Operation.objects.filter(kind="instance.migrate", parent=op)
         self.assertEqual(sorted([job.params["instance"], job.params["source"], job.params["target"]] for job in children),
                          self.moves)
         self.assertTrue(all(job.params["running_only"] for job in children))
         self.assertEqual(Balance().progress(op), (2, 2))
+
+    def test_a_vm_that_cannot_move_is_skipped_and_the_rest_go(self):
+        params = {"parallel": 2, "moves": self.moves}
+        op = Operation.objects.create(kind="host.balance", user=self.admin, username=self.admin.username,
+                                      submission_key="key-bal00009", params=params,
+                                      intent=Balance().plan(self.admin, params).intent)
+
+        def ends(seconds):
+            Operation.objects.filter(kind="instance.migrate").update(state=Operation.SUCCEEDED)
+
+        def refusal(_reach, vm, target):
+            return "its QEMU is older" if vm == self.vms[0] else None
+
+        with patch("computes.jobs.time.sleep", side_effect=ends), patch("computes.reach.Reach.refusal", refusal), \
+                patch.object(Instance, "proxy", new=Mock(**{"get_status.return_value": 1})):
+            result = Balance().run(op, Ctx(op))
+        self.assertEqual(words(result["warning"]), "These VMs were skipped: bj-0: its QEMU is older")
+        self.assertEqual([job.params["instance"] for job in op.children.all()], [self.vms[1].pk])
 
     def test_the_computes_page_shows_the_balance_and_the_hosts_pages_not_its_migrations(self):
         balance = jobs.submit("host.balance", self.admin, {"parallel": 1, "moves": self.moves[:1]}, "key-bal00002")

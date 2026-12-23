@@ -1,4 +1,6 @@
 """The changes the Optimization page suggests, made to the definition of a VM's next start in one save."""
+import math
+
 from django.utils.translation import gettext_noop
 from lxml import etree
 
@@ -16,6 +18,13 @@ def disk_of(tree, dev):
     return found[0] if found else None
 
 
+def vcpu_step(tree):
+    """What the VM's vCPUs are a multiple of: its CPU topology without the cores, 1 without one."""
+    topology = tree.find("cpu/topology")
+    return 1 if topology is None else math.prod(
+        int(topology.get(name, 1)) for name in ("sockets", "dies", "clusters", "threads"))
+
+
 class FixesMixin:
     def volume_file(self, disk):
         """The file of the pool volume a disk (type volume) names, None when its pool keeps no files."""
@@ -25,9 +34,10 @@ class FixesMixin:
             return None
         return pools[source.get("pool")][0].storageVolLookupByName(source.get("volume")).path()
 
-    def apply_fixes(self, keys, seen):
+    def apply_fixes(self, keys, seen, amounts=None):
         """Makes the changes named by keys (tuning.findings) to the definition seen, all or
-        none. CD-ROM media is ejected after, from the running VM too."""
+        none; amounts: {key: the vCPUs, the memory's MiB, or the video model}. Media is ejected after,
+        from the running VM too."""
         xml = self._XMLDesc(PERSISTENT_XML)
         if xml != seen:
             raise util.OperationError(gettext_noop("The VM's settings changed meanwhile; review them again"))
@@ -40,12 +50,12 @@ class FixesMixin:
             if kind == "eject":
                 eject.append(name)
                 continue
-            target = None
-            if kind in ("file", "bus"):
+            target = (amounts or {}).get(key)
+            if kind in ("file", "bus", "drop"):
                 target = disk_of(tree, name)
             elif kind == "nic":
                 target = next(iter(tree.xpath("./devices/interface[mac/@address=$mac]", mac=name)), None)
-            if kind in ("file", "bus", "nic") and target is None:
+            if kind in ("file", "bus", "drop", "nic") and target is None:
                 raise util.OperationError(gettext_noop("The VM's settings changed meanwhile; review them again"))
             work.append((kind, target))
         for kind, target in work:
@@ -64,6 +74,10 @@ class FixesMixin:
             source.attrib.pop(name, None)
         source.set("file", path)
         disk.set("type", "file")
+
+    @staticmethod
+    def _fix_drop(_tree, disk):
+        disk.getparent().remove(disk)
 
     def _fix_bus(self, tree, disk):
         self._change_bus(tree, disk, "virtio")
@@ -86,10 +100,33 @@ class FixesMixin:
             etree.SubElement(clock, "timer", name="hypervclock", present="yes")
 
     @staticmethod
-    def _fix_video(tree, _target):
+    def _fix_video(tree, wanted):
         for model in tree.xpath("./devices/video/model[@type='cirrus']"):
-            model.set("type", "vga")
+            model.set("type", wanted or "vga")
             model.attrib.pop("vram", None)
+
+    def _fix_vcpu(self, tree, count):
+        """All of count vCPUs on at the start. A CPU topology gets the cores that make them."""
+        topology = tree.find("cpu/topology")
+        if topology is not None:
+            step = vcpu_step(tree)
+            if count % step:
+                raise util.OperationError(gettext_noop("The VM's CPU topology takes a multiple of %(count)s vCPUs"), count=step)
+            topology.set("cores", str(count // step))
+        vcpu = tree.find("vcpu")
+        vcpu.text = str(count)
+        vcpu.attrib.pop("current", None)
+        hotplug = tree.find("vcpus")
+        if hotplug is not None:
+            tree.replace(hotplug, self._hotplug_vcpus(count))
+
+    @staticmethod
+    def _fix_memory(tree, mib):
+        for name in ("memory", "currentMemory"):
+            element = tree.find(name)
+            if element is not None:
+                element.set("unit", "KiB")
+                element.text = str(mib * 1024)
 
     def _fix_crash(self, tree, _target):
         self._crash_action(tree, "restart")

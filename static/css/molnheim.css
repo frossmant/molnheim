@@ -963,3 +963,10 @@ html[data-density=compact] .molnheim-nav .nav-link { padding-block:.32rem; }
         position:absolute; top:-.4rem; right:-.15rem; font-size:.65rem;
     }
 }
+
+/* the Optimization page's findings: a box, what is wrong, and its buttons in one column */
+.finding { display:grid; grid-template-columns:auto 1fr auto; gap:.25rem .75rem; align-items:start; padding:.5rem 0; }
+.finding + .finding { border-top:1px solid var(--bs-border-color-translucent); }
+.finding > div:first-of-type { grid-column:2; }
+.finding-actions { display:flex; gap:.5rem; }
+@media (max-width: 991.98px) { .finding-actions { grid-column:2; flex-wrap:wrap; } }

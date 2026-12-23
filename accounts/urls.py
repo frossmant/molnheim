@@ -41,6 +41,7 @@ urlpatterns = [
     path("api_token/create/", views.api_token_create, name="api_token_create"),
     path("api_token/created/", views.api_token_created, name="api_token_created"),
     path("api_token/<str:token_key>/delete/", views.api_token_delete, name="api_token_delete"),
+    path("otp_enroll/", views.otp_enroll, name="otp_enroll"),
     path("email_otp/", views.email_otp, name="email_otp"),
     path("otp_qr/", views.otp_qr, name="otp_qr"),
     path(

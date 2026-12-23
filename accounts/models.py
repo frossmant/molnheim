@@ -27,6 +27,7 @@ class UserInstance(models.Model):
     is_snapshot = models.BooleanField(default=False)
     is_backup = models.BooleanField(default=False)
     is_clone = models.BooleanField(default=False)
+    is_hardware = models.BooleanField(default=False)
 
     objects = UserInstanceManager()
 
@@ -41,8 +42,9 @@ class UserInstance(models.Model):
         names = {"is_details": _("Details"), "is_power": _("Power controls"), "is_console": _("Open console"), "is_media": _("Mount ISO images"),
                  "is_change": _("Change settings"),
                  "is_vnc": _("Change console settings"), "is_snapshot": _("Snapshots"), "is_backup": _("Backups"),
-                 "is_clone": _("Clone"), "is_delete": _("Delete the VM")}
-        needs = {"is_vnc": ("is_change", "is_console"), "is_snapshot": ("is_change",), "is_backup": ("is_change",)}
+                 "is_clone": _("Clone"), "is_hardware": _("Disks and network cards"), "is_delete": _("Delete the VM")}
+        needs = {"is_vnc": ("is_change", "is_console"), "is_snapshot": ("is_change",), "is_backup": ("is_change",),
+                 "is_hardware": ("is_change",)}
         return [name for flag, name in names.items()
                 if getattr(self, flag) and all(getattr(self, need) for need in needs.get(flag, ()))]
 
@@ -65,6 +67,8 @@ class UserAttributes(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE)
     can_clone_instances = models.BooleanField(default=True)
     must_change_password = models.BooleanField(default=False)
+    # the last day the user may sign in (accounts.gate); not for a superuser
+    expires_on = models.DateField(_("access ends"), null=True, blank=True)
     max_instances = models.IntegerField(
         _("max instances"),
         default=2,
@@ -192,12 +196,24 @@ class GroupInventory(models.Model):
                 for pk, path in self.vm_groups if pk in clusters]
 
 
+class GroupQuota(models.Model):
+    """The most the VMs of a group may have together (accounts.rights.group_vms), beside each
+    member's own quota (UserAttributes). -1: no limit."""
+    group = models.OneToOneField("auth.Group", on_delete=models.CASCADE, related_name="quota")
+    max_instances = models.IntegerField(default=-1, validators=[MinValueValidator(-1)])
+    max_cpus = models.IntegerField(default=-1, validators=[MinValueValidator(-1)])
+    max_memory = models.IntegerField(default=-1, validators=[MinValueValidator(-1)])  # MiB
+    max_disk_size = models.IntegerField(default=-1, validators=[MinValueValidator(-1)])  # GiB
+
+
 class Role(models.Model):
     """A named set of permissions (accounts.rights.CATALOG). Its groups' members have them (accounts.apps)."""
     id = models.BigAutoField(primary_key=True)
     name = models.CharField(_("name"), max_length=150, unique=True, error_messages={
         "unique": _("There is a role with this name already")})
     permissions = models.ManyToManyField("auth.Permission", blank=True)
+    # its users set up a one-time code before they do anything else (accounts.gate)
+    require_otp = models.BooleanField(default=False)
     groups = models.ManyToManyField("auth.Group", blank=True, related_name="roles")
 
     def __str__(self):

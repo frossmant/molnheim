@@ -19,7 +19,7 @@
     <!-- Nav tabs -->
     <div class="card settings-layout">
     <div class="settings-menu">
-    <ul class="nav nav-pills p-2 small" role="tablist" aria-label="Instance settings">
+    <ul class="nav nav-pills p-2 small" role="tablist" aria-label="{% trans 'Instance settings' %}">
         {% if can_see_details and instance.guest_agent_ready %}
             <li class="nav-item" role="presentation">
                 <button class="px-1 nav-link" data-bs-toggle="tab" id="osinfo-tab" data-bs-target="#osinfo" type="button" role="tab" aria-controls="osinfo" aria-selected="false">
@@ -45,6 +45,14 @@
             <li class="nav-item" role="presentation">
                 <button class="nav-link" data-bs-toggle="tab" data-bs-target="#optimize" type="button" role="tab" aria-controls="optimize" aria-selected="false">
                     {% trans "Optimization" %}
+                </button>
+            </li>
+        {% endif %}
+        {% if can_own_hardware %}
+            <li role="presentation" class="settings-label">{% trans "Hardware" %}</li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#own-hardware" type="button" role="tab" aria-controls="own-hardware" aria-selected="false">
+                    {% trans "Disks and network cards" %}
                 </button>
             </li>
         {% endif %}
@@ -109,6 +117,7 @@
         {% if can_see_details and instance.guest_agent_ready %}
         {% include 'instances/info_tab.html' %}
         {% endif %}
+        {% if can_own_hardware %}{% include 'instances/own_hardware_tab.html' %}{% endif %}
         {% if request.user.is_superuser %}
         <div role="tabpanel" class="tab-pane active" id="boot_opt">
             {% with fw=instance.firmware %}
@@ -217,7 +226,7 @@
                 {% endfor %}
             </section>
             <section aria-labelledby="disks-heading">
-                {% if instance.config_disks|length > 1 %}<input type="search" class="form-control form-control-sm mb-2" data-filter-devices aria-label="Filter by disk name, bus or image" placeholder="Filter by disk name, bus or image">{% endif %}
+                {% if instance.config_disks|length > 1 %}<input type="search" class="form-control form-control-sm mb-2" data-filter-devices aria-label="{% trans 'Filter by disk name, bus or image' %}" placeholder="{% trans 'Filter by disk name, bus or image' %}">{% endif %}
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
                     <h2 class="h6 mb-0" id="disks-heading">{% trans "Disks" %} <span class="text-body-secondary fw-normal">· {{ instance.config_disks|length }}</span></h2>
                     {% include 'add_instance_volume.html' %}
@@ -336,7 +345,7 @@
         <div role="tabpanel" class="tab-pane" id="network">
             {# a row per NIC in one list, as the disks; its QoS limits fold out like its device details #}
             <section aria-labelledby="nics-heading">
-                {% if instance.config_networks|length > 1 %}<input type="search" class="form-control form-control-sm mb-2" data-filter-devices aria-label="Filter by network, MAC or IP" placeholder="Filter by network, MAC or IP">{% endif %}
+                {% if instance.config_networks|length > 1 %}<input type="search" class="form-control form-control-sm mb-2" data-filter-devices aria-label="{% trans 'Filter by network, MAC or IP' %}" placeholder="{% trans 'Filter by network, MAC or IP' %}">{% endif %}
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
                     <h2 class="h6 mb-0" id="nics-heading">{% trans "Network devices" %} <span class="text-body-secondary fw-normal">({{ instance.config_networks|length }})</span></h2>
                     {% include 'add_instance_network_block.html' %}
@@ -571,7 +580,7 @@
             {% if instance.status != 5 %}
                 <p class="small text-body-secondary" id="xml-next-start">{% trans "This is the definition for the VM's next start; a saved change applies then." %}</p>
             {% endif %}
-            <form action="{% url 'instances:change_xml' instance.id %}" method="post" role="form" aria-label="Edit instance XML form" id="xml-form">
+            <form action="{% url 'instances:change_xml' instance.id %}" method="post" role="form" aria-label="{% trans 'Edit instance XML form' %}" id="xml-form">
                 {% csrf_token %}
                 <div class="xml-editor mb-3">
                     <textarea id="editor">{{ instance.inst_xml }}</textarea>

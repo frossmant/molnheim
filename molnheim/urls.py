@@ -16,7 +16,7 @@ from appsettings.views import appsettings
 from computes import cluster
 from storages.views import storage_pools
 from console.views import console
-from instances import tuning, workspace
+from instances import remediation, tuning, workspace
 from instances.dashboard import alarms, dashboard, diagnostics
 from operations import views as operations_views
 
@@ -33,6 +33,8 @@ def api_not_found(request):
 urlpatterns = [
     path("storage-pools/", storage_pools, name="storage_pools"),
     path("tuning/", tuning.tuning, name="tuning"),
+    path("tuning/host-qemu/", tuning.host_qemu, name="tuning_host_qemu"),
+    path("tuning/remediate/", remediation.remediate, name="tuning_remediate"),
     path("tuning/<int:pk>/", tuning.review, name="tuning_review"),
     path("activity/", workspace.activity, name="activity"),
     path("inventory/cluster/<int:pk>/", cluster.storage, name="cluster_storage"),

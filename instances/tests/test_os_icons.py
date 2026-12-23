@@ -31,6 +31,7 @@ class GuestIconTests(SimpleTestCase):
         vm.inst_xml = "<domain/>"
         self.assertEqual(guest_icon(vm), {})
 
+    @patch("instances.views.current_job", Mock(return_value=None))
     @patch("instances.views.get_instance")
     def test_icon_and_agent_version(self, get_instance):
         from django.test import RequestFactory

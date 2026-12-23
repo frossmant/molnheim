@@ -536,6 +536,8 @@ class PermissionSet(models.Model):
             ("console_settings", "Can change console settings"),
             ("delete_instances", "Can delete instances"),
             ("edit_templates", "Can edit templates"),
+            ("hardware_instances", "Can add and remove disks and network cards"),
+            ("create_instances", "Can create instances"),
         ]
 
         managed = False

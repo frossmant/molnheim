@@ -98,10 +98,7 @@ def resize_disk(request, pk):
     return redirect(reverse("instances:instance", args=[instance.id]) + "#resizevm_disk")
 
 
-@require_POST
-@superuser_only
-@serialize_instance_mutation
-def add_new_vol(request, pk):
+def add_new_vol_action(request, pk, tab):
     instance = get_instance(request.user, pk, perm_type="change")
     storage = request.POST.get("storage", "")
     name = request.POST.get("name", "")
@@ -173,7 +170,14 @@ def add_new_vol(request, pk):
         # the new volume stays in the pool, to attach from Existing volume: it is never deleted unasked
         if not no_pci_slot(request, err, SCSI_NO_PCI_SLOT if bus == "scsi" else DISK_NO_PCI_SLOT):
             raise
-    return _back(request, pk, "disks")
+    return _back(request, pk, tab)
+
+
+@require_POST
+@superuser_only
+@serialize_instance_mutation
+def add_new_vol(request, pk):
+    return add_new_vol_action(request, pk, "disks")
 
 
 @require_POST
@@ -330,35 +334,32 @@ def edit_volume(request, pk):
     return _back(request, pk, "disks")
 
 
-@require_POST
-@superuser_only
-@serialize_compute_mutation
-def delete_vol(request, pk):
+def delete_vol_action(request, pk, tab):
     instance = get_instance(request.user, pk, perm_type="change")
     dev = request.POST.get("dev", "")
 
     # Resolve the volume from the VM's own XML; never trust the posted
     # storage/name, which could point at any volume on the compute.
     if _disk_changed(request, instance.config_disks):
-        return _back(request, pk, "disks")
+        return _back(request, pk, tab)
     disk = next((d for d in instance.disks if d["dev"] == dev), None)
     if disk is None or not disk["storage"] or not disk["image"]:
         messages.error(
             request,
             _("Disk %(dev)s is not a storage volume of this instance") % {"dev": dev},
         )
-        return _back(request, pk, "disks")
+        return _back(request, pk, tab)
     # its saved state starts with the disk: the volume must stay until then
     if instance.proxy.get_managed_save_image():
         messages.error(request, _("The VM has a saved state; start it or remove the saved state first"))
-        return _back(request, pk, "disks")
+        return _back(request, pk, tab)
     # the page lists the persistent disks: delete only a volume both definitions use there
     if not any(d["dev"] == dev and d["path"] == disk["path"] for d in instance.config_disks):
         messages.error(
             request,
             _("Disk %(dev)s has a pending change; delete it once the VM is shut down") % {"dev": dev},
         )
-        return _back(request, pk, "disks")
+        return _back(request, pk, tab)
 
     conn_delete = wvmStorage(
         instance.compute.hostname,
@@ -373,13 +374,13 @@ def delete_vol(request, pk):
             request,
             _("Volume %(vol)s is used by another VM; detach it instead") % {"vol": disk["image"]},
         )
-        return _back(request, pk, "disks")
+        return _back(request, pk, tab)
     try:  # before the disk is detached
         conn_delete.check_unused_elsewhere(
             disk["image"], lambda paths: utils.paths_used_on_other_computes(instance.compute, paths))
     except util.OperationError as err:
         messages.error(request, str(err))
-        return _back(request, pk, "disks")
+        return _back(request, pk, tab)
 
     volume = f"{disk['storage']}/{disk['image']}"
     with audit_vm(request, instance, f"detach disk {dev}"):
@@ -393,7 +394,7 @@ def delete_vol(request, pk):
               "Delete it from the storage pool once the VM is shut down.")
             % {"dev": dev, "vol": disk["image"]},
         )
-        return _back(request, pk, "disks")
+        return _back(request, pk, tab)
     try:
         with audit_vm(request, instance, f"delete volume {volume}"):
             conn_delete.del_volume(disk["image"])
@@ -402,7 +403,14 @@ def delete_vol(request, pk):
             request,
             _("Disk %(dev)s was detached, but its volume was kept: %(err)s") % {"dev": dev, "err": err},
         )
-    return _back(request, pk, "disks")
+    return _back(request, pk, tab)
+
+
+@require_POST
+@superuser_only
+@serialize_compute_mutation
+def delete_vol(request, pk):
+    return delete_vol_action(request, pk, "disks")
 
 
 @require_POST

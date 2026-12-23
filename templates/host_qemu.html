@@ -1,0 +1,17 @@
+{% load i18n %}
+<div class="table-responsive"><table class="table align-middle mb-0">
+<thead><tr><th>{% trans "Host" %}</th><th>QEMU</th><th>libvirt</th><th>{% trans "Newest machine type" %}</th><th>{% trans "Emulator" %}</th></tr></thead>
+<tbody>
+{% for host in hosts %}
+    {% ifchanged host.placement %}<tr class="table-active"><th colspan="5"><i class="bi bi-diagram-3"></i> {{ host.placement }}</th></tr>{% endifchanged %}
+    <tr>
+        <th scope="row"><a href="{% url 'overview' host.pk %}">{{ host.name }}</a></th>
+        {% if host.software %}
+        <td>{{ host.software.qemu }}{% if host.older %} <span class="badge text-bg-warning">{% trans "Older" %}</span>{% endif %}</td>
+        <td>{{ host.software.libvirt }}</td>
+        <td>{{ host.software.machine|default:"—" }}</td>
+        <td class="text-break font-monospace small">{{ host.software.emulator }}{% if host.elsewhere %} <span class="badge text-bg-warning font-sans-serif">{% trans "Differs" %}</span>{% endif %}</td>
+        {% else %}<td colspan="4">{% trans "Unavailable" %}</td>{% endif %}
+    </tr>
+{% endfor %}
+</tbody></table></div>

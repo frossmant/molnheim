@@ -1,9 +1,10 @@
 from django.urls import path
 
-from . import views
+from . import own_vm, views
 from .views.manage import manage
 from .views.quick import quick_action
 from .views.hardware import rename_vm
+from .views.own_hardware import add_card, add_disk, remove_card, remove_disk
 from .fixes import apply_fixes, suggested_fixes
 
 app_name = "instances"
@@ -13,6 +14,10 @@ urlpatterns = [
     path("", views.index, name="index"),
     path("<int:pk>/rename/", rename_vm, name="rename_vm"),
     path("<int:pk>/manage/", manage, name="manage"),
+    path("<int:pk>/hardware/disk/add/", add_disk, name="add_own_disk"),
+    path("<int:pk>/hardware/disk/remove/", remove_disk, name="remove_own_disk"),
+    path("<int:pk>/hardware/card/add/", add_card, name="add_own_card"),
+    path("<int:pk>/hardware/card/remove/", remove_card, name="remove_own_card"),
     path("<int:pk>/fixes/", suggested_fixes, name="suggested_fixes"),
     path("<int:pk>/fixes/apply/", apply_fixes, name="apply_fixes"),
     path("states/", views.states, name="states"),
@@ -114,6 +119,7 @@ urlpatterns = [
     path(
         "guess_mac_address/<vname>/", views.guess_mac_address, name="guess_mac_address"
     ),
+    path("new/", own_vm.new_vm, name="new_vm"),
     path("guess_clone_name/", views.guess_clone_name, name="guess_clone_name"),
     path("random_mac_address/", views.random_mac_address, name="random_mac_address"),
     path("<int:pk>/sshkeys/", views.sshkeys, name="sshkeys"),

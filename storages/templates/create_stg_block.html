@@ -111,7 +111,7 @@
                             </div>
                             <div class="col-sm-6">
                                 <label for="pool_ceph_secret" class="form-label">{% trans "Ceph secret" %}</label>
-                                {% if cluster_dialog %}<input required class="form-control" id="pool_ceph_secret" name="secret" placeholder="Ceph secret UUID" maxlength="36" value="{{ form.secret.value|default:'' }}">
+                                {% if cluster_dialog %}<input required class="form-control" id="pool_ceph_secret" name="secret" placeholder="{% trans 'Ceph secret UUID' %}" maxlength="36" value="{{ form.secret.value|default:'' }}">
                                 {% else %}<select id="pool_ceph_secret" name="secret" class="form-select{{ form.secret|invalid }}" required {% error_attrs form.secret "pool_ceph_secret" "pool_ceph_secret_help" %}>
                                     <option value="">{% trans "Choose…" %}</option>
                                     {% for secret in ceph_secrets %}

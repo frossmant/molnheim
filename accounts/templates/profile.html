@@ -34,6 +34,12 @@
                 {% csrf_token %}
                 <button class="btn btn-outline-secondary btn-sm" type="submit">{% trans "Sign out other sessions" %}</button>
             </form>
+            {% if otp_enabled %}
+            <div class="card-body border-top">
+                {% if has_otp %}<span class="small"><i class="bi bi-shield-check" aria-hidden="true"></i> {% trans "Two-factor sign-in is on." %}</span>
+                {% else %}<a href="{% url 'accounts:otp_enroll' %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-shield-lock" aria-hidden="true"></i> {% trans "Set up two-factor sign-in" %}</a>{% endif %}
+            </div>
+            {% endif %}
             {# an LDAP user's password is changed in LDAP #}
             {% if perms.accounts.change_password and user.has_usable_password %}
                 <div class="card-footer">
@@ -95,7 +101,7 @@
                 </button>
             </div>
             <div class="card-body small text-body-secondary">{% blocktrans %}A token lets a script or a tool use the REST API as you, without your password or OTP: send it as <code>Authorization: Token &lt;token&gt;</code>. A password change does not delete tokens: delete a token you no longer use, or one that may have leaked.{% endblocktrans %}</div>
-            {% if request.is_secure %}<a class="mx-3 my-2" href="{% url 'accounts:pair' %}">Pair a device</a>{% endif %}
+            {% if request.is_secure %}<a class="mx-3 my-2" href="{% url 'accounts:pair' %}">{% trans "Pair a device" %}</a>{% endif %}
             <div class="list-group list-group-flush">{% include "api_token_list.html" %}</div>
             <div class="collapse" id="create-api-token">
                 <form method="post" action="{% url 'accounts:api_token_create' %}" class="card-body border-top" aria-label="{% trans 'Create an API token' %}">

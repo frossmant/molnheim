@@ -8,7 +8,7 @@ from drf_spectacular.contrib.knox_auth_token import KnoxTokenScheme
 from knox.auth import TokenAuthentication as KnoxTokenAuthentication
 from rest_framework import exceptions
 
-from accounts.models import UserAttributes
+from accounts.gate import API_TEXT, barred
 
 # a token's last use is written at most once a minute, not on every request
 LAST_USED_EVERY = timedelta(minutes=1)
@@ -23,9 +23,8 @@ class TokenAuthentication(KnoxTokenAuthentication):
 
     def validate_user(self, auth_token):
         user, token = super().validate_user(auth_token)
-        # as the pages do (ForcePasswordChangeMiddleware), until the user changes the password
-        if UserAttributes.objects.filter(user=user, must_change_password=True).exists():
-            raise exceptions.AuthenticationFailed(_("Change your password before using the API."))
+        if why := barred(user):  # as the pages do (accounts.middleware)
+            raise exceptions.AuthenticationFailed(API_TEXT[why])
         now = timezone.now()
         if token.last_used is None or now - token.last_used >= LAST_USED_EVERY:
             type(token).objects.filter(pk=token.pk).update(last_used=now)

@@ -23,9 +23,9 @@ class UserInstanceForm(ModelForm):
         fields = "__all__"
         labels = {"user": _("User"), "instance": _("Instance"), "is_change": _("Change settings"), "is_delete": _("Delete the VM"),
                   "is_power": _("Power controls"), "is_console": _("Open console"), "is_vnc": _("Change console settings"),
-                  "is_details": _("Details and statistics"), "is_media": _("Mount ISO images"), "is_snapshot": _("Snapshots"), "is_backup": _("Backups"), "is_clone": _("Clone")}
+                  "is_details": _("Details and statistics"), "is_media": _("Mount ISO images"), "is_snapshot": _("Snapshots"), "is_backup": _("Backups"), "is_clone": _("Clone"), "is_hardware": _("Disks and network cards")}
         help_texts = {"is_vnc": _("Requires Change settings and Open console"),
-                      **dict.fromkeys(("is_snapshot", "is_backup", "is_clone"), _("Requires Change settings"))}
+                      **dict.fromkeys(("is_snapshot", "is_backup", "is_clone", "is_hardware"), _("Requires Change settings"))}
         # a list of every user and every VM
         widgets = {"user": Select(attrs={"data-searchable": ""}), "instance": Select(attrs={"data-searchable": ""})}
 

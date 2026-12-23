@@ -10,6 +10,7 @@ from lxml import etree
 from libvirt import VIR_DOMAIN_XML_INACTIVE, libvirtError
 from vrtManager.network import migration_requirements
 from vrtManager.instance import file_disks, wvmInstances
+from vrtManager.instance.migration import qemu_of, refuse_unmovable
 from molnheim.middleware import error_text
 
 
@@ -20,6 +21,8 @@ class Reach:
         self.hosts = set()  # (source pk, target pk) a VM of the source was found able to go to
         self.cards = {}
         self.network_checks = {}
+        self.qemus = {}  # VM pk: what its host runs it with (qemu_of)
+        self.emulators = {}  # (target pk, qemu_of): why the target's QEMU cannot run it, or None
         self.shared = {}  # (source pk, target pk, directory): whether both hosts see it as one, or why not known
         self.directories = {}  # VM pk: the directories of its file disks, or the error that read them
 
@@ -30,9 +33,9 @@ class Reach:
 
     def refusal(self, instance, target):
         """Why the VM cannot migrate to target in a bulk migration, or None:
-        target is another host the panel reaches, and both hosts see every
-        disk file of the VM, now and at its next start (one they do not
-        takes a copy, chosen on the VM's Migrate tab)."""
+        target is another host the panel reaches, whose QEMU runs the VM, and
+        both hosts see every disk file of the VM, now and at its next start (one
+        they do not takes a copy, chosen on the VM's Migrate tab)."""
         from instances.jobs import migration_target
 
         if not instance.compute.shares_cluster(target) and not (instance.info and instance.info[0] == 5):
@@ -49,12 +52,24 @@ class Reach:
             try:
                 domain = instance.proxy.instance
                 xmls = (domain.XMLDesc(0), domain.XMLDesc(VIR_DOMAIN_XML_INACTIVE))
+                refuse_unmovable(domain, instance.info[0] if instance.info else None, xmls)
+                self.qemus[instance.pk] = list(dict.fromkeys(map(qemu_of, xmls)))
                 self.cards[instance.pk] = [card for xml in xmls for card in etree.fromstring(xml).findall("devices/interface")]
                 self.directories[instance.pk] = {os.path.dirname(path) for xml in xmls for _disk, path in file_disks(xml)}
             except libvirtError as err:
                 self.directories[instance.pk] = error_text(self.request, err)
         if isinstance(self.directories[instance.pk], str):
             return self.directories[instance.pk]
+        for qemu in self.qemus[instance.pk]:
+            key = (target.pk, qemu)
+            if key not in self.emulators:
+                try:
+                    self._conn(target).check_emulator(*qemu)
+                    self.emulators[key] = None
+                except libvirtError as err:
+                    self.emulators[key] = error_text(self.request, err)
+            if self.emulators[key]:
+                return self.emulators[key]
         cards = self.cards[instance.pk]
         requirements = migration_requirements(cards)
         if any(requirements):

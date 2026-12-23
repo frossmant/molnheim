@@ -11,6 +11,7 @@ from django.shortcuts import render
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.decorators import method_decorator
+from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_http_methods
@@ -27,8 +28,9 @@ from rest_framework.views import APIView
 
 from logs.audit import audit
 from molnheim.build_info import VERSION
+from .gate import EXPIRED, OTP, PASSWORD, barred
 from .lockout import client_ip
-from .models import ApiToken, DeviceGrant, UserAttributes
+from .models import ApiToken, DeviceGrant
 
 ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 
@@ -97,7 +99,7 @@ class StartPairing(DeviceEndpoint):
         now = timezone.now()
         DeviceGrant.objects.filter(expires__lte=now).delete()
         device = secrets.token_urlsafe(32)
-        code = "".join(secrets.choice(ALPHABET) for _ in range(10))
+        code = "".join(secrets.choice(ALPHABET) for _n in range(10))
         DeviceGrant.objects.create(device=digest(device), code=digest(code), expires=now + timedelta(minutes=5),
                                    **form.validated_data)
         return Response({"verification_uri": request.build_absolute_uri(reverse("accounts:pair")),
@@ -113,24 +115,24 @@ def approve(request):
         raise WebDenied
     if settings.OTP_ENABLED and TOTPDevice.objects.filter(user=request.user, confirmed=True).exists():
         if not request.user.is_verified():
-            return render(request, "accounts/pair.html", {"error": "Sign in again with your one-time password."}, status=403)
+            return render(request, "accounts/pair.html", {"error": _("Sign in again with your one-time password.")}, status=403)
     context = {}
     if request.method == "POST":
         code = request.POST.get("code", "").strip().upper().replace("-", "")
         grants = DeviceGrant.objects.filter(code=digest(code), user=None, expires__gt=timezone.now())
         grant = grants.first()
         if not grant:
-            context["error"] = "Invalid, expired or already used code."
+            context["error"] = _("Invalid, expired or already used code.")
         elif request.POST.get("decision") == "approve":
             with transaction.atomic():
                 if not grants.filter(pk=grant.pk).update(user=request.user, stamp=digest(request.user.get_session_auth_hash())):
-                    return render(request, "accounts/pair.html", {"error": "Code unavailable."}, status=409)
+                    return render(request, "accounts/pair.html", {"error": _("Code unavailable.")}, status=409)
                 with audit(request, None, f"Native device {grant.name}", "approve"):
-                    context["result"] = "Approved. Return to your app."
+                    context["result"] = _("Approved. Return to your app.")
         elif request.POST.get("decision") == "deny":
             with audit(request, None, f"Native device {grant.name}", "deny"):
                 grants.delete()
-            context["result"] = "Request declined."
+            context["result"] = _("Request declined.")
         else:
             context.update(grant=grant, code=code)
     return render(request, "accounts/pair.html", context)
@@ -156,8 +158,7 @@ class CompletePairing(DeviceEndpoint):
         if not grants.filter(user_id=grant.user_id).delete()[0]:
             return Response({"detail": "already_used"}, status=400)
         user = User.objects.select_for_update().filter(pk=grant.user_id, is_active=True).first()
-        if not user or not secrets.compare_digest(grant.stamp, digest(user.get_session_auth_hash())) or (
-                UserAttributes.objects.filter(user=user, must_change_password=True).exists()):
+        if not user or not secrets.compare_digest(grant.stamp, digest(user.get_session_auth_hash())) or barred(user):
             return Response({"detail": "approval_invalid"}, status=403)
         return issue_device(request, user, grant.name, grant.days)
 
@@ -201,8 +202,10 @@ class NativeLogin(DeviceEndpoint):
             user = User.objects.select_for_update().filter(pk=authenticated.pk, is_active=True).first()
             if not user or not secrets.compare_digest(user.get_session_auth_hash(), authenticated.get_session_auth_hash()):
                 return Response({"detail": "Sign in again."}, status=401)
-            if UserAttributes.objects.filter(user=user, must_change_password=True).exists():
-                return Response({"detail": "Change your password in Molnheim before pairing."}, status=403)
+            if why := barred(user):
+                return Response({"detail": {
+                    EXPIRED: "Your access to the panel has ended.", PASSWORD: "Change your password in Molnheim before pairing.",
+                    OTP: "Set up two-factor sign-in in Molnheim before pairing."}[why]}, status=403)
             return issue_device(request, user, data["name"], data["days"])
 
 

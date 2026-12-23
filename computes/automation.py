@@ -4,6 +4,7 @@ from datetime import timedelta
 
 from django.contrib.auth import get_user_model
 from django.utils import timezone
+from django.utils.translation import gettext_noop
 from libvirt import VIR_DOMAIN_SHUTOFF_CRASHED, VIR_DOMAIN_XML_INACTIVE, libvirtError
 from lxml import etree
 
@@ -74,12 +75,12 @@ def evaluate(cluster, owner, now):
     tick = int(now.timestamp())
     recent = tick - config.get("checked", 0) <= 600
     previous = set(config.get("running", [])) if recent else set()
-    config.update(checked=tick, running=[], status="No action needed")
+    config.update(checked=tick, running=[], status=gettext_noop("No action needed"))
     if not members or len(hosts) != len(members) or any(h.maintenance or h.read_only for h in members):
-        config["status"] = "Paused · unavailable, read-only or maintenance host"
+        config["status"] = gettext_noop("Paused · unavailable, read-only or maintenance host")
         return config
     if any(not guest.info for guest in guests):
-        config["status"] = "Paused · incomplete VM inventory"
+        config["status"] = gettext_noop("Paused · incomplete VM inventory")
         return config
     if config.get("recover"):
         for vm in guests:
@@ -90,11 +91,11 @@ def evaluate(cluster, owner, now):
                 config["running"].append(identity)
             elif vm.info[0] == 5 and identity in previous and vm.state_and_reason == (5, VIR_DOMAIN_SHUTOFF_CRASHED):
                 if tick - config.get("last_restart", 0) < 1800:
-                    config["status"] = "Crash restart limit reached · review VM"
+                    config["status"] = gettext_noop("Crash restart limit reached · review VM")
                     continue
                 jobs.submit("instance.recover_crash", owner, {"instance": vm.pk, "policy": cluster.pk},
                             f"recover-{cluster.pk}-{vm.pk}-{tick // 300}")
-                config.update(last_restart=tick, status="Crash recovery queued")
+                config.update(last_restart=tick, status=gettext_noop("Crash recovery queued"))
     if (config.get("balance") and len(hosts) > 1 and tick - config.get("last_move", 0) >= 1800
             and config.get("last_restart") != tick):
         move = move_candidate(hosts, guests, loads, room, sizes, now)
@@ -103,7 +104,7 @@ def evaluate(cluster, owner, now):
             jobs.submit("instance.auto_balance", owner, {"instance": vm, "source": source, "target": target,
                                                         "policy": cluster.pk, "live": True, "running_only": True},
                         f"balance-{cluster.pk}-{tick // 1800}")
-            config.update(last_move=tick, status="Live migration queued")
+            config.update(last_move=tick, status=gettext_noop("Live migration queued"))
     return config
 
 
@@ -125,8 +126,8 @@ def check_policy(cluster, now):
         if owner:
             updated = evaluate(cluster, owner, now)
         else:
-            updated = dict(policy, status="Paused · administrator unavailable", running=[])
+            updated = dict(policy, status=gettext_noop("Paused · administrator unavailable"), running=[])
     except (libvirtError, claims.Busy, jobs.SubmissionConflict):
         logger.warning("Cluster %s automation check failed", cluster.pk, exc_info=True)
-        updated = dict(policy, status="Check failed or VM busy", checked=int(now.timestamp()))
+        updated = dict(policy, status=gettext_noop("Check failed or VM busy"), checked=int(now.timestamp()))
     Cluster.objects.filter(pk=cluster.pk, automation=policy).update(automation=updated)

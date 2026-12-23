@@ -1,6 +1,7 @@
 """Fix Settings opens the Optimization section of a VM's settings: each finding with its change,
 already chosen unless the guest must be ready for it; Apply makes them in one save."""
 
+import time
 from unittest import mock
 
 from django.contrib.auth import get_user_model
@@ -9,10 +10,13 @@ from django.test import TestCase
 from django.urls import reverse
 from lxml import etree
 
+from appsettings.models import AppSettings
 from computes.models import Compute
 from instances.fixes import seen
 from instances.models import Instance
-from instances.tuning import findings, signature
+from instances.remediation import FixSettings, Remediate
+from instances.tuning import findings, pressure, signature
+from operations.models import Operation
 from vrtManager import util
 from vrtManager.instance import wvmInstance
 
@@ -51,6 +55,7 @@ def proxy_of(xml, active=False):
     pool.storageVolLookupByName.side_effect = lambda name: mock.Mock(**{"path.return_value": f"/pool/{name}"})
     proxy.file_pools = lambda: {"default": (pool, "/pool")}
     proxy._volume_details = lambda path: ("lv", 10 << 30, 10 << 30, "vg")
+    dom.blockInfo.return_value = [5 << 30, 1 << 30, 1 << 30]
     proxy.get_video_models = lambda arch, machine: ["vga", "cirrus", "virtio"]
     proxy.get_panic_model = lambda arch, machine: "isa"
     proxy.umount_iso = mock.Mock()
@@ -152,6 +157,61 @@ class FixesTestCase(TestCase):
                             reverse("instances:instance", args=[self.vm.pk]) + "#optimize")
         with mock.patch.object(Compute, "read_only", True):
             self.assertNotContains(self.client.get(reverse("tuning_review", args=[self.vm.pk])), "#optimize")
+
+    def finding(self, key):
+        value = next(row[1] for row in (*findings(self.definition()), *pressure(self.vm.tuning_samples)) if row[0] == key)
+        return signature(self.vm, key, value)
+
+    def test_remediate_opens_the_change_of_one_finding_chosen(self):
+        review = self.client.get(reverse("tuning_review", args=[self.vm.pk]))
+        for row in findings(XML):
+            self.assertContains(review, f"{self.url}?finding={self.finding(row[0])}")
+        page = etree.HTML(self.client.get(self.url, {"finding": self.finding("disk-sda")}).content.decode())
+        self.assertEqual(page.xpath("//input[@name='fix'][@checked]/@value"), ["bus:sda"])
+        self.assertFalse(page.xpath("//form[contains(@action, 'move_disk')]"))
+
+    def test_a_disk_no_pool_has_is_copied_while_the_vm_runs(self):
+        self.use(XML, active=True)
+        page = etree.HTML(self.client.get(self.url).content.decode())
+        self.assertEqual(page.xpath("//input[@name='dev']/@value"), ["vdc", "vdd"])
+
+    def busy(self, cores=2, free=5):
+        now = int(time.time())
+        self.vm.tuning_samples = [[now - 300 * n, (4 - n) * cores * 295 * 10**9, cores, free] for n in (3, 2, 1, 0)]
+        self.vm.save(update_fields=["tuning_samples"])
+
+    def test_a_vm_short_of_cpu_and_memory_gets_more(self):
+        self.use(XML.replace("<on_crash>", "<memory unit='KiB'>2097152</memory><currentMemory unit='KiB'>1048576</currentMemory>"
+                             "<vcpu current='1'>2</vcpu><cpu><topology sockets='1' cores='1' threads='2'/></cpu><on_crash>"))
+        self.busy()
+        self.proxy.host_info = ["x86_64", 65536, 16, 2400, 1, 1, 8, 2]
+        page = etree.HTML(self.client.get(self.url, {"finding": self.finding("CPU")}).content.decode())
+        self.assertEqual(page.xpath("//input[@name='amount-vcpu']/@value"), ["4"])  # the topology has 2 threads a core
+        self.assertEqual(self.apply("vcpu", "memory", **{"amount-vcpu": "6"}), "2 settings fixed.")
+        tree = etree.fromstring(self.definition())
+        self.assertEqual((tree.findtext("vcpu"), tree.find("cpu/topology").get("cores")), ("6", "3"))
+        self.assertEqual((tree.findtext("memory"), tree.findtext("currentMemory")), ("3145728", "3145728"))
+        self.assertContains(self.client.get(self.url, {"finding": self.finding("CPU")}), "from its next start on")
+        self.assertIn("Enter a number from", self.apply("memory", **{"amount-memory": "9999999"}))
+
+    def test_many_findings_are_fixed_in_jobs_the_disks_first(self):
+        AppSettings.objects.filter(key="WORKER_CONCURRENCY").update(value="4")
+        self.use(XML, active=True)
+        chosen = [f"{self.vm.pk}|{self.finding(key)}|{value}" for key, value in
+                  (("on_crash", "destroy"), ("snapshot-vdc", "block"), ("snapshot-vda", "volume"))]
+        self.client.post(reverse("tuning_remediate"), {"finding": [*chosen, "999|x|y", "junk"], "submission_key": "key-remediate1"})
+        op = Operation.objects.get(kind="instances.remediate")
+        self.assertEqual(op.params["items"], [[self.vm.pk, [self.finding("snapshot-vdc")]], [self.vm.pk, [self.finding("snapshot-vda")]],
+                                              [self.vm.pk, [self.finding("on_crash")]]])
+        with mock.patch("instances.remediation.jobs.submit") as submit:
+            for index, item in enumerate(op.params["items"]):
+                Remediate().start(op, tuple(item), index)
+        self.assertEqual([call.args[0] for call in submit.call_args_list], ["disk.move", "instance.fix_settings", "instance.fix_settings"])
+        self.assertEqual(submit.call_args_list[0].args[2], {"instance": self.vm.pk, "dev": "vdc", "pool": "default"})
+        job = Operation(params={"instance": self.vm.pk, "findings": [self.finding("snapshot-vda")]}, intent={"compute": self.compute.pk})
+        FixSettings().run(job, mock.Mock())
+        self.assertIn("/pool/win.qcow2", self.definition())
+        self.assertIsNone(Remediate().start(op, tuple(op.params["items"][1]), 1))  # fixed already
 
     def test_an_emulated_cpu_gets_no_hyperv(self):
         self.assertNotIn("Windows", [row[0] for row in findings(XML.replace("type='kvm'", "type='qemu'"))])

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Set up two-factor sign-in" %}{% endblock %}
+{% block page_heading %}{% trans "Set up two-factor sign-in" %}{% endblock %}
+{% block content %}
+<div class="card" style="max-width: 40rem">
+    <div class="card-body">
+        {% if required %}<p class="alert alert-warning">{% trans "Your role asks for two-factor sign-in. Set it up to go on." %}</p>{% endif %}
+        <ol class="ps-3">
+            <li class="mb-3">{% trans "Open an authenticator app on your phone and scan this code." %}
+                <div class="my-2">{{ qr_svg }}</div>
+                <details class="small"><summary>{% trans "Type it in instead" %}</summary><code class="user-select-all text-break">{{ secret }}</code></details></li>
+            <li>{% trans "Enter the six digits the app shows." %}
+                <form method="post" class="d-flex flex-wrap gap-2 mt-2">{% csrf_token %}
+                    <input class="form-control w-auto font-monospace{% if error %} is-invalid{% endif %}" name="code" inputmode="numeric" pattern="[0-9 ]*" maxlength="7"
+                           autocomplete="one-time-code" placeholder="000000" required autofocus aria-label="{% trans "Security code" %}"{% if error %} aria-describedby="code-error"{% endif %}>
+                    <button class="btn btn-primary">{% trans "Turn on" %}</button>
+                    {% if error %}<div class="invalid-feedback d-block" id="code-error">{{ error }}</div>{% endif %}
+                </form></li>
+        </ol>
+    </div>
+</div>
+{% endblock %}

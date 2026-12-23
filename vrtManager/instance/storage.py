@@ -26,9 +26,18 @@ from vrtManager import util
 from . import PERSISTENT_XML
 
 
+def source_name(source):
+    """What a disk's <source> names: its file, its device, its pool and volume, or its name on the network."""
+    if source is None:
+        return None
+    if source.get("volume"):
+        return f"{source.get('pool')}/{source.get('volume')}"
+    return source.get("file") or source.get("dev") or source.get("name")
+
+
 class StorageMixin:
     def _set_cdrom_media(self, dev, path):
-        """Insert path into, or with None eject, CD-ROM dev.
+        """Insert path into, or with None eject, the CD-ROM or floppy drive dev.
 
         The live and the persistent definition are updated separately from
         their own device XML, so neither is rewritten from the other.
@@ -40,7 +49,7 @@ class StorageMixin:
         devices = []
         for label, xml_flags, _ in definitions:
             tree = etree.fromstring(self._XMLDesc(xml_flags))
-            found = tree.xpath("./devices/disk[@device='cdrom'][target/@dev=$dev]", dev=dev)
+            found = tree.xpath("./devices/disk[@device='cdrom' or @device='floppy'][target/@dev=$dev]", dev=dev)
             if not found:
                 missing = (gettext_noop("CD-ROM %(dev)s is not in the running definition") if label == "running"
                            else gettext_noop("CD-ROM %(dev)s is not in the persistent definition"))
@@ -333,11 +342,12 @@ class StorageMixin:
 
     def disk_move_plan(self, dev, pool_name):
         """Where the disk dev of the VM goes in the pool pool_name of this
-        host: {dev, path, dest, format, pool, volume, running}. Refused with
+        host: {dev, named, path, dest, format, pool, volume, running}. Refused with
         the reason unless the VM is persistent, running, paused or shut off,
         without snapshots, a saved state or a block job; the disk a raw or
-        qcow2 file or block device (an LVM volume) of a storage pool, without a backing file, not read-only,
-        shareable or encrypted, the same file in both definitions; the pool
+        qcow2 file, block device or volume of a storage pool, without a backing file, not read-only,
+        shareable or encrypted, the same file in both definitions; a device or network disk (RBD, iSCSI)
+        no pool has moves while the VM runs, as QEMU copies it then (volume None, never deleted); the pool
         one of disk files, another directory, without a file of that name."""
         dom = self.instance
         state = dom.info()[0]
@@ -350,23 +360,31 @@ class StorageMixin:
                  for xml in (self._XMLDesc(0), self._XMLDesc(PERSISTENT_XML))]
         sources = [disk.find("source") if disk is not None else None for disk in disks]
         disk, source = disks[0], sources[0]
-        at = {"file": "file", "block": "dev"}.get(disk.get("type")) if disk is not None else None
-        if at is None or disk.get("device") != "disk" or None in sources or not source.get(at) \
-                or len({s.get(at) for s in sources}) != 1:
+        at = disk.get("type") if disk is not None else None
+        if at not in ("file", "block", "volume", "network") or disk.get("device") != "disk" or None in sources \
+                or not source_name(source) or len({source_name(s) for s in sources}) != 1:
             raise util.OperationError(gettext_noop("%(dev)s is not a disk file of the VM, the same in its running and next start's definition"), dev=dev)
         driver = disk.find("driver")
         fmt = driver.get("type") if driver is not None else None
         if fmt not in ("raw", "qcow2") or disk.find("readonly") is not None or disk.find("shareable") is not None \
                 or disk.find("encryption") is not None or source.find("encryption") is not None:
             raise util.OperationError(gettext_noop("%(dev)s does not move: only writable raw and qcow2 disks do"), dev=dev)
-        path = source.get(at)
+        path = named = source_name(source)
         try:
-            volume = self.wvm.storageVolLookupByPath(path)
+            if at == "volume":
+                volume = self.get_storage(source.get("pool")).storageVolLookupByName(source.get("volume"))
+                path = volume.path()
+            else:
+                volume = self.wvm.storageVolLookupByPath(path) if at != "network" else None
         except libvirtError as err:
             if err.get_error_code() != VIR_ERR_NO_STORAGE_VOL:
                 raise
-            raise util.OperationError(gettext_noop("%(dev)s does not move: no storage pool has %(path)s"), dev=dev, path=path) from err
-        if ElementTree.fromstring(volume.XMLDesc(0)).findtext("backingStore/path"):
+            if at != "block" or state != VIR_DOMAIN_RUNNING:
+                raise util.OperationError(gettext_noop("%(dev)s does not move: no storage pool has %(path)s"), dev=dev, path=path) from err
+            volume = None
+        if volume is None and state != VIR_DOMAIN_RUNNING:
+            raise util.OperationError(gettext_noop("%(dev)s moves only while the VM runs: QEMU reads it from the network"), dev=dev)
+        if volume is not None and ElementTree.fromstring(volume.XMLDesc(0)).findtext("backingStore/path"):
             raise util.OperationError(gettext_noop("%(dev)s does not move: it has a backing file"), dev=dev)
         pools = self.file_pools()
         if pool_name not in pools:
@@ -376,11 +394,11 @@ class StorageMixin:
             raise util.OperationError(gettext_noop("%(dev)s is in pool %(pool_name)s already"), dev=dev, pool_name=pool_name)
         pool.refresh(0)
         name = os.path.basename(path)
-        if at == "dev":  # a block device becomes a file: named as one, without the marks of a device path
+        if at != "file" and not (at == "volume" and os.path.dirname(path) in {there for _pool, there in pools.values()}):  # a block device becomes a file: named as one, without the marks of a device path
             name = re.sub(r"[^A-Za-z0-9._-]", "-", name) + "." + fmt
         if self._find_volume(pool, name) is not None:
             raise util.OperationError(gettext_noop("Pool %(pool_name)s already has a file %(name)s"), pool_name=pool_name, name=name)
-        return {"dev": dev, "path": path, "dest": f"{directory}/{name}", "format": fmt, "pool": pool,
+        return {"dev": dev, "named": named, "path": path, "dest": f"{directory}/{name}", "format": fmt, "pool": pool,
                 "volume": volume, "running": state != VIR_DOMAIN_SHUTOFF}
 
     def move_disk(self, move):
@@ -418,7 +436,8 @@ class StorageMixin:
                 tree = ElementTree.fromstring(self._XMLDesc(PERSISTENT_XML))
                 disk = tree.find(f"devices/disk/target[@dev='{dev}']/..")
                 disk.set("type", "file")
-                disk.find("source").attrib.pop("dev", None)
+                for name in ("dev", "pool", "volume", "mode"):
+                    disk.find("source").attrib.pop(name, None)
                 disk.find("source").set("file", dest)
                 self._defineXML(ElementTree.tostring(tree, encoding="unicode"))
         except libvirtError as error:
@@ -427,13 +446,13 @@ class StorageMixin:
             raise
 
     def disk_named(self, dev):
-        """The files the running (if active) and next start's definitions name for dev."""
+        """What the running (if active) and next start's definitions name for dev (source_name)."""
         flags = [0, PERSISTENT_XML] if self.instance.isActive() else [PERSISTENT_XML]
         files = set()
         for flag in flags:
             disk = ElementTree.fromstring(self.instance.XMLDesc(flag)).find(f"devices/disk/target[@dev='{dev}']/..")
             source = disk.find("source") if disk is not None else None
-            files.add((source.get("file") or source.get("dev")) if source is not None else None)
+            files.add(source_name(source))
         return files
 
     def remove_disk_copy(self, move, error):

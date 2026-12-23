@@ -17,7 +17,7 @@
         if (paused || document.hidden) return;
         const values = body?.querySelector("[data-cpu]")?.dataset;
         if (!values) {
-            status.textContent = (body?.querySelector("[data-probe-error]")?.textContent || "Sample unavailable.") +
+            status.textContent = (body?.querySelector("[data-probe-error]")?.textContent || status.dataset.unavailable) +
                 " Retrying. Previous readings may be stale.";
             return;
         }
@@ -31,13 +31,13 @@
         const scroll = [...target.querySelectorAll(".table-responsive")].map(table => table.scrollLeft);
         target.replaceChildren(...body.childNodes);
         target.querySelectorAll(".table-responsive").forEach((table, i) => { table.scrollLeft = scroll[i] || 0; });
-        status.textContent = "Updated " + new Date().toLocaleTimeString();
+        status.textContent = status.dataset.updated + " " + new Date().toLocaleTimeString();
     }, 0);
     button.addEventListener("click", () => {
         paused = !paused;
-        button.textContent = paused ? "Resume" : "Pause";
+        button.textContent = paused ? button.dataset.resume : button.dataset.pause;
         button.setAttribute("aria-pressed", String(paused));
-        status.textContent = paused ? "Paused" : "Reading Linux counters…";
+        status.textContent = paused ? status.dataset.paused : status.dataset.reading;
         if (paused) timer.stop();
         else timer.start();
     });

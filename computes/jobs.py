@@ -2,6 +2,7 @@
 
 import time
 from contextlib import suppress
+from types import SimpleNamespace
 
 from django.core.exceptions import PermissionDenied
 from django.utils.translation import gettext_noop
@@ -9,6 +10,7 @@ from instances.models import Instance
 from vrtManager import util
 
 from computes.models import Compute
+from computes.reach import Reach
 from operations import claims, jobs, utils
 from operations.jobs import Cancelled, Kind, Outcome, Plan, register
 from operations.models import Claim, Operation
@@ -29,17 +31,137 @@ def parallel_limit():
     return min(max(1, slots // 2), slots - 1)
 
 
-class Migrations(Kind):
-    """Migrates VMs, each in a migrate job of its own, at most parallel at
-    once: one that fails stays where it is and the rest go on. One such job
-    at a time (it waits in a worker slot for its migrations). A kind gives
-    its moves, [(VM, source, target)], and the options of its migrations."""
+class Skipped(Exception):
+    """An item a batch leaves out: why, a value of a job's message."""
+
+    def __init__(self, reason):
+        super().__init__(str(reason))
+        self.reason = reason
+
+
+class Batch(Kind):
+    """Runs its items, each in a job of its own, at most parallel at once: one that fails leaves the
+    rest to go on. It waits in a worker slot for them. A kind gives its items, tuples that start
+    with the VM, and the job of each (start)."""
 
     cancellable = True
+    phase = ""
+    # what the job says when some of its items did not go, and when it stopped
+    failed = stopped = slots = ""
+
+    def items(self, params):
+        raise NotImplementedError
+
+    def start(self, op, item, index):
+        """Submits the item's job; None leaves the item out, Skipped with a word on why."""
+        raise NotImplementedError
+
+    def changed(self, op):
+        """Why no further item may start, or None."""
+
+    def precheck(self, op, ctx):
+        if op.user is None or not op.user.is_active or not op.user.is_superuser:
+            raise PermissionDenied
+
+    def run(self, op, ctx):
+        p = op.params
+        items = list(enumerate(self.items(p)))
+        names = dict(Instance.objects.filter(pk__in=[item[0] for _index, item in items]).values_list("pk", "name"))
+        waiting = [(index, item) for index, item in items if item[0] in names]  # one deleted meanwhile is left out
+        started, refused, skipped = {}, [], []  # index: its job; the items whose job was refused or not asked for, and why
+        ctx.record_intent()
+        ctx.set_phase(self.phase)
+
+        def stop(text, **values):
+            """End the job failed; recovery, which the worker hands such a job, adds nothing."""
+            ctx.record_intent(stopped=True)
+            raise util.OperationError(text, **values)
+
+        def why(item, reason):
+            return util.message(gettext_noop("%(vm)s: %(reason)s"), vm=names[item[0]], reason=[reason] if isinstance(reason, dict) else reason)
+
+        while True:
+            running = list(Operation.objects.filter(pk__in=started.values(), state__in=Operation.ACTIVE)
+                           .values_list("pk", flat=True))
+            op.refresh_from_db(fields=["cancel_requested"])
+            if op.cancel_requested:
+                for pk in running:
+                    with suppress(Exception):  # it ended meanwhile
+                        jobs.cancel(pk, op.user)
+                raise Cancelled
+            # the worker's slots may have been lowered: this job waits in one, its items need others;
+            # once it ends, the jobs it queued run
+            if parallel_limit() < 1:
+                stop(self.slots)
+            if waiting and (text := self.changed(op)):
+                stop(text)
+            for entry in list(waiting):
+                if len(running) >= min(p["parallel"], parallel_limit()):
+                    break
+                waiting.remove(entry)
+                index, item = entry
+                try:
+                    child = self.start(op, item, index)
+                except Skipped as skip:
+                    skipped.append(why(item, skip.reason))
+                except claims.Busy as busy:
+                    if busy.blocker is not None and busy.blocker.state == Operation.UNCERTAIN:
+                        # it holds its claims until someone resolves it
+                        refused.append(why(item, utils.busy_message(busy, op.user, named=False)))
+                    else:
+                        waiting.append(entry)  # another job holds the VM or a host: asked again on the next round
+                except Exception as err:
+                    refused.append(why(item, util.message(err.text, **err.values) if isinstance(err, util.OperationError)
+                                       else utils.safe_text(err)))
+                else:
+                    if child is not None:
+                        started[index] = child.pk
+                        running.append(child.pk)
+                        ctx.record_intent(started={str(n): str(job) for n, job in started.items()})
+            if not waiting and not running:
+                break
+            time.sleep(2)
+        ended = {job.pk: job for job in Operation.objects.filter(pk__in=started.values())}
+        for index, item in items:
+            job = ended.get(started.get(index))
+            if index in started and (job is None or job.state != Operation.SUCCEEDED):
+                refused.append(why(item, [util.message(m["text"], **m["values"]) for m in job.error] if job and job.error else "-"))
+        if refused:
+            stop(self.failed, vms=refused + skipped)
+        return {"warning": utils.say(gettext_noop("These VMs were skipped: %(vms)s"), vms=skipped)} if skipped else {}
+
+    def progress(self, op):
+        """(the items whose job ended, the items)."""
+        return op.children.filter(state__in=Operation.TERMINAL).count(), len(self.items(op.params))
+
+    def cancel(self, op):
+        """run sees the cancel and cancels the jobs that run."""
+
+    def reconcile(self, op):
+        if op.intent.get("stopped"):
+            return Outcome(Operation.FAILED)  # its own error says why
+        return Outcome(Operation.FAILED, error=utils.say(self.stopped))
+
+
+CHANGED = gettext_noop("A host was changed or deleted: the VMs not yet started stay where they are")
+
+
+class Migrations(Batch):
+    """Migrates VMs, each in a migrate job of its own: one that fails stays
+    where it is and the rest go on. One such job at a time. A kind gives
+    its moves, [(VM, source, target)], and the options of its migrations."""
+
     options = {}
+    phase = gettext_noop("Migrating the VMs")
+    failed = gettext_noop("These VMs did not migrate: %(vms)s")
+    slots = gettext_noop("The worker now runs one job at a time: the VMs not yet started stay where they are")
+    stopped = gettext_noop("The bulk migration stopped: the migrations it started go on as their own jobs; the other VMs stay")
 
     def moves(self, params):
         raise NotImplementedError
+
+    def items(self, params):
+        return self.moves(params)
 
     def hosts(self, params):
         return {host for _vm, source, target in self.moves(params) for host in (source, target)}
@@ -62,89 +184,25 @@ class Migrations(Kind):
         for _vm, source, target in self.moves(params):
             self.check_move(source, target)
 
-    def precheck(self, op, ctx):
-        if op.user is None or not op.user.is_active or not op.user.is_superuser:
-            raise PermissionDenied
+    def changed(self, op):
+        return CHANGED if _where(self.hosts(op.params)) != op.intent["where"] else None
 
-    def run(self, op, ctx):
-        p = op.params
-        moves = self.moves(p)
-        names = dict(Instance.objects.filter(pk__in=[vm for vm, _source, _target in moves]).values_list("pk", "name"))
-        waiting = [move for move in moves if move[0] in names]  # one deleted meanwhile is left out
-        started, refused = {}, []  # VM: its migrate job; the VMs whose job was refused, and why
-        ctx.record_intent()
-        ctx.set_phase(gettext_noop("Migrating the VMs"))
+    def start(self, op, item, index):
+        vm, source, target = item
+        if not Instance.objects.filter(pk=vm, compute_id=source).exists():
+            return None  # it left its host meanwhile
+        self.check_move(source, target)
+        pair = Compute.objects.in_bulk([source, target])
+        if source not in pair or target not in pair:
+            raise util.OperationError(CHANGED)
+        self.look(op, vm, pair[target])
+        live = pair[source].shares_cluster(pair[target])
+        raw = {"instance": vm, "source": source, "target": target, "live": live,
+               "offline": not live, "autoconverge": live, **self.options}
+        return jobs.submit("instance.migrate", op.user, raw, f"bulk-{op.pk.hex}-{vm}", parent=op)
 
-        def stop(text, **values):
-            """End the job failed; recovery, which the worker hands such a job, adds nothing."""
-            ctx.record_intent(stopped=True)
-            raise util.OperationError(text, **values)
-
-        while True:
-            running = list(Operation.objects.filter(pk__in=started.values(), state__in=Operation.ACTIVE)
-                           .values_list("pk", flat=True))
-            op.refresh_from_db(fields=["cancel_requested"])
-            if op.cancel_requested:
-                for pk in running:
-                    with suppress(Exception):  # it ended meanwhile
-                        jobs.cancel(pk, op.user)
-                raise Cancelled
-            # the worker's slots may have been lowered: this job waits in one, its migrations need others;
-            # once it ends, the migrations it queued run
-            if parallel_limit() < 1:
-                stop(gettext_noop("The worker now runs one job at a time: the VMs not yet started stay where they are"))
-            if waiting and _where(self.hosts(p)) != op.intent["where"]:
-                stop(gettext_noop("A host was changed or deleted: the VMs not yet started stay where they are"))
-            for move in list(waiting):
-                if len(running) >= min(p["parallel"], parallel_limit()):
-                    break
-                waiting.remove(move)
-                vm, source, target = move
-                if not Instance.objects.filter(pk=vm, compute_id=source).exists():
-                    continue  # it left its host meanwhile
-                try:
-                    self.check_move(source, target)
-                    pair = Compute.objects.in_bulk([source, target])
-                    if source not in pair or target not in pair:
-                        raise util.OperationError(gettext_noop("A host was changed or deleted: the VMs not yet started stay where they are"))
-                    live = pair[source].shares_cluster(pair[target])
-                    raw = {"instance": vm, "source": source, "target": target, "live": live,
-                           "offline": not live, "autoconverge": live, **self.options}
-                    child = jobs.submit("instance.migrate", op.user, raw, f"bulk-{op.pk.hex}-{vm}", parent=op)
-                except claims.Busy as busy:
-                    if busy.blocker is not None and busy.blocker.state == Operation.UNCERTAIN:
-                        # it holds its claims until someone resolves it
-                        refused.append(f"{names[vm]}: {utils.busy_message(busy, op.user, named=False)}")
-                    else:
-                        waiting.append(move)  # another job holds the VM or a host: asked again on the next round
-                except Exception as err:
-                    refused.append(f"{names[vm]}: {utils.safe_text(err)}")
-                else:
-                    started[vm] = child.pk
-                    running.append(child.pk)
-                    ctx.record_intent(migrations={str(vm): str(job) for vm, job in started.items()})
-            if not waiting and not running:
-                break
-            time.sleep(2)
-        migrated = set(Operation.objects.filter(pk__in=started.values(), state=Operation.SUCCEEDED)
-                       .values_list("pk", flat=True))
-        failed = refused + [names[vm] for vm, job in started.items() if job not in migrated]
-        if failed:
-            stop(gettext_noop("These VMs did not migrate: %(vms)s"), vms=", ".join(failed))
-        return {}
-
-    def progress(self, op):
-        """(the VMs whose migration ended, the VMs to migrate)."""
-        return op.children.filter(state__in=Operation.TERMINAL).count(), len(self.moves(op.params))
-
-    def cancel(self, op):
-        """run sees the cancel and cancels the migrations that run."""
-
-    def reconcile(self, op):
-        if op.intent.get("stopped"):
-            return Outcome(Operation.FAILED)  # its own error says why
-        return Outcome(Operation.FAILED, error=utils.say(gettext_noop(
-            "The bulk migration stopped: the migrations it started go on as their own jobs; the other VMs stay")))
+    def look(self, op, vm, target):
+        """A last look at the VM before its job, for a kind that skips one that cannot move."""
 
 
 @register
@@ -179,7 +237,7 @@ class BulkMigrate(Migrations):
         names = Compute.objects.filter(pk__in=targets).order_by("name").values_list("name", flat=True)
         return Plan(claims={claims.bulk_migrate_key(): Claim.EXCLUSIVE}, resource=claims.compute_key(compute.pk),
                     label=f"{compute.name} -> {', '.join(names)}",
-                    intent={"migrations": {}, "where": _where(self.hosts(params))})
+                    intent={"started": {}, "where": _where(self.hosts(params))})
 
     def log_entry(self, op, state):
         source, _sep, targets = op.resource_label.partition(" -> ")
@@ -196,6 +254,14 @@ class Balance(Migrations):
     name = "host.balance"
     label = gettext_noop("Balance")
     options = {"running_only": True}
+
+    def look(self, op, vm, target):
+        """A VM that cannot go there is skipped, not a failure: the hosts are only less even."""
+        instance = Instance.objects.select_related("compute").get(pk=vm)
+        if instance.proxy.get_status() != 1:
+            raise Skipped(util.message(gettext_noop("The VM is not running")))
+        if reason := Reach(SimpleNamespace(user=op.user)).refusal(instance, target):
+            raise Skipped(reason)
 
     def normalize(self, raw):
         moves = {int(vm): (int(source), int(target)) for vm, source, target in raw["moves"]}
@@ -223,7 +289,7 @@ class Balance(Migrations):
     def plan(self, user, params):
         names = Compute.objects.filter(pk__in=self.hosts(params)).order_by("name").values_list("name", flat=True)
         return Plan(claims={claims.bulk_migrate_key(): Claim.EXCLUSIVE}, resource=claims.bulk_migrate_key(),
-                    label=", ".join(names), intent={"migrations": {}, "where": _where(self.hosts(params))})
+                    label=", ".join(names), intent={"started": {}, "where": _where(self.hosts(params))})
 
     def log_entry(self, op, state):
         message = f"Balance {op.resource_label}: {len(op.params['moves'])} VMs"

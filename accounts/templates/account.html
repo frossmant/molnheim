@@ -33,6 +33,7 @@
             </div>
             <div class="col-lg-4 d-flex flex-wrap justify-content-lg-end gap-2">
                 <a href="{% url 'admin:user_update' user.id %}?next={% url 'accounts:account' user.id %}" class="btn btn-primary">{% bs_icon 'pencil' %} {% trans "Edit user" %}</a>
+                <a href="{% url 'admin:user_access' user.id %}" class="btn btn-outline-secondary"><i class="bi bi-shield-check" aria-hidden="true"></i> {% trans "What may this user do?" %}</a>
                 {% if locked %}
                     <form method="post" action="{% url 'accounts:admin_unlock' user.id %}">{% csrf_token %}
                         <button type="submit" class="btn btn-outline-secondary"><i class="bi bi-unlock" aria-hidden="true"></i> {% trans "Unlock sign-in" %}</button>

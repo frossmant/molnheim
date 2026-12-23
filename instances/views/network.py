@@ -74,21 +74,18 @@ def change_network(request, pk):
     return redirect(back)
 
 
-@require_POST
-@superuser_only
-@serialize_instance_mutation
-def add_network(request, pk):
+def add_network_action(request, pk, tab):
     instance = get_instance(request.user, pk)
 
     network = request.POST.get("add-net-network")
     if not network:
         messages.error(request, _("No network selected"))
-        return _back(request, pk, "network")
+        return _back(request, pk, tab)
     mac = request.POST.get("add-net-mac")
     # the form fills in a random MAC: a form sent twice would add a second NIC with it
     if mac and mac.lower() in {net["mac"].lower() for net in instance.networks + instance.config_networks}:
         messages.error(request, _("The VM already has a network device with MAC %(mac)s") % {"mac": mac})
-        return _back(request, pk, "network")
+        return _back(request, pk, tab)
     nwfilter = request.POST.get("add-net-nwfilter")
     (source, source_type) = utils.get_network_tuple(network)
     model = request.POST.get("add-net-model")
@@ -109,19 +106,30 @@ def add_network(request, pk):
         if not no_pci_slot(request, err, _("The running VM has no free PCI slot for another network device: "
                                            "shut it down and start it again: it then has free ones.")):
             raise
-    return _back(request, pk, "network")
+    return _back(request, pk, tab)
+
+
+@require_POST
+@superuser_only
+@serialize_instance_mutation
+def add_network(request, pk):
+    return add_network_action(request, pk, "network")
+
+
+def delete_network_action(request, pk, tab):
+    instance = get_instance(request.user, pk)
+    mac_address = request.POST.get("delete_network", "")
+
+    with audit_vm(request, instance, f"remove interface {mac_address}"):
+        instance.proxy.delete_network(mac_address)
+    return _back(request, pk, tab)
 
 
 @require_POST
 @superuser_only
 @serialize_instance_mutation
 def delete_network(request, pk):
-    instance = get_instance(request.user, pk)
-    mac_address = request.POST.get("delete_network", "")
-
-    with audit_vm(request, instance, f"remove interface {mac_address}"):
-        instance.proxy.delete_network(mac_address)
-    return _back(request, pk, "network")
+    return delete_network_action(request, pk, "network")
 
 
 @require_POST

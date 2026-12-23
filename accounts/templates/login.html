@@ -30,7 +30,7 @@
                     </div>
                 {% endif %}
 
-                <form id="form-signin" method="post" aria-label="Login form">
+                <form id="form-signin" method="post" aria-label="{% trans 'Login form' %}">
                     {% csrf_token %}
                     <div class="mb-3">
                         <label class="form-label small fw-medium" for="id_username">{% trans "Username" %}</label>

@@ -2,7 +2,7 @@
 {% load i18n %}
 {% block title %}{{ compute.name }} · {% trans "Diagnostics" %}{% endblock %}
 {% block page_heading %}{{ compute.name }} · {% trans "Diagnostics" %}{% endblock %}
-{% block page_heading_extra %}{% if hardware_enabled %}<a class="btn btn-primary" href="{% url 'compute_live' compute.pk %}">Live statistics</a>{% endif %}<a class="btn btn-outline-secondary" href="{% url 'index' %}?host={{ compute.pk }}">Resource history</a> <a class="btn btn-outline-secondary" href="{% url 'overview' compute.id %}">{% trans "Overview" %}</a>{% endblock %}
+{% block page_heading_extra %}{% if hardware_enabled %}<a class="btn btn-primary" href="{% url 'compute_live' compute.pk %}">{% trans "Live statistics" %}</a>{% endif %}<a class="btn btn-outline-secondary" href="{% url 'index' %}?host={{ compute.pk }}">{% trans "Resource history" %}</a> <a class="btn btn-outline-secondary" href="{% url 'overview' compute.id %}">{% trans "Overview" %}</a>{% endblock %}
 {% block content %}
 {% if hint %}<div class="alert alert-warning">{{ compute.connection_error }} · {{ hint }}</div>{% endif %}
 {% if read_error %}<p class="alert alert-warning">{{ read_error }}</p>{% endif %}

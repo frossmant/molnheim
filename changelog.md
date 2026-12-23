@@ -5,6 +5,10 @@
 ### Fixes
 
 - Keep only the latest success of each every-minute worker task, outside the audit log. An idle panel added 8,640 jobs and as many audit rows a day.
+- Balance skips a VM that cannot move, and says why. The page lists such VMs.
+- Migrate to a host whose default emulator has another path when it can run the VM. A host without the VM's machine type is refused before anything is copied.
+- A user without the right to see a VM's details no longer reads its vCPUs, memory and disks in the VM list or the API. The SSH keys of its owners need the right to change it.
+- Write the PCIe slots a start adds to the audit log.
 - Run a daily panel backup up to six hours late when the panel was down at its minute.
 - Record changes of the cluster automation settings in Jobs and the audit log.
 - Resolve a host alarm by hand when no reading will clear it, as after replacing a disk.
@@ -19,6 +23,14 @@
 - Scan host and shared pools for disk references, sort by allocated space and preview targeted shared pool repairs.
 
 - Users, groups, roles and permissions: fixed permissions, roles made of them, and groups that link users to roles and to an inventory, which is everything or chosen sites, clusters, VM groups with all they contain, and VMs. Updating keeps everyone's access (doc/permissions.md).
+- Remediate every recommendation on the Optimization page with one button, or many of them on many VMs in jobs. New: a disk on LVM, RBD or iSCSI is copied into a file, media leaves USB and floppy drives, and a VM short of CPU or memory gets more.
+- Compare the hosts' QEMU versions and machine types under Optimization, Host Resources.
+- Users with the new permission create virtual machines on the hosts and in the VM groups of their group's inventory. Another new permission lets them add and remove disks and network cards.
+- Quotas for groups, beside those of users.
+- Roles can require two-factor sign-in. Users set it up themselves, on their profile or when a role asks for it.
+- A last day of access for a user: they are blocked after it.
+- What may this user do? A page with a user's rights on each VM and where each comes from.
+- The setup wizard, device pairing, live host statistics, VM management and automation status are translated.
 - Permissions for Molnheim's own administration: settings, users, audit log, tags, panel backups and system health.
 - Pages show only the tabs and buttons the user may use.
 - A VM can always be given to several users: the setting for it is gone. The Settings page has six tabs instead of eleven.

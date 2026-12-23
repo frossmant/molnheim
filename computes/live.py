@@ -6,6 +6,7 @@ from datetime import timedelta
 
 from django.http import Http404
 from django.shortcuts import get_object_or_404, render
+from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
 
@@ -110,13 +111,13 @@ def live(request, compute_id):
 
 def read_sample(host):
     if not _slots.acquire(blocking=False):
-        return {"error": "Sampling busy. Retrying shortly."}
+        return {"error": _("Sampling busy. Retrying shortly.")}
     try:
         text, error = hardware.probe(host, SCRIPT, timeout=9)
         try:
             data = {"error": error} if error else parse(text)
         except (ValueError, OverflowError):
-            data = {"error": "Linux counters unavailable. Check /proc and host permissions."}
+            data = {"error": _("Linux counters unavailable. Check /proc and host permissions.")}
         return data
     finally:
         _slots.release()

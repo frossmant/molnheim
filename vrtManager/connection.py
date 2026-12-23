@@ -826,6 +826,11 @@ class wvmConnect(object):
 
         return util.get_xml_path(self.get_cap_xml(), func=machines)
 
+    def get_all_machine_types(self, arch):
+        """Every machine type name of the architecture, a versioned one's alias too."""
+        return util.get_xml_path(self.get_cap_xml(), func=lambda ctx: [
+            str(name) for name in ctx.xpath("/capabilities/guest/arch[@name=$arch]//machine/text()", arch=arch)])
+
     def get_os_loaders(self, arch="x86_64", machine="pc"):
         """
         :param arch: architecture

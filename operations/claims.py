@@ -48,6 +48,11 @@ def bulk_migrate_key():
     return "bulk_migrate"
 
 
+def remediate_key():
+    """The Optimization page's remediation of many VMs: one at a time, as bulk_migrate_key."""
+    return "remediate"
+
+
 def instance_key(uuid):
     return f"instance:{uuid}"
 
@@ -77,6 +82,14 @@ def name_key(name):
 
 def quota_key(user_id):
     return f"quota:user:{user_id}"
+
+
+def quota_keys(user):
+    """What an increase by the user holds while it is checked and made: their quota and those of their groups."""
+    from accounts.models import GroupQuota
+
+    return [quota_key(user.pk), *(f"quota:group:{group}" for group in sorted(
+        GroupQuota.objects.filter(group__user=user).values_list("group_id", flat=True)))]
 
 
 def backup_target_key(target_id):

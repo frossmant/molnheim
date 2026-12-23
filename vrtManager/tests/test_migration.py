@@ -12,6 +12,27 @@ from vrtManager.instance import wvmInstances
 from vrtManager.tests.fakes import FakeDomain, FakeHost, FakeSource, destination, with_disks
 
 
+class EmulatorTestCase(unittest.TestCase):
+    """The destination's QEMU is asked whether it runs the VM: its path and its machine type."""
+
+    def refused(self, code):
+        dest = destination()
+        err = libvirt.libvirtError("no")
+        err.err = (code, 0, "no", 2, None, None, None, 0, 0)
+        dest.wvm.getDomainCapabilities = mock.Mock(side_effect=err)
+        dest.check_emulator("/usr/bin/qemu-system-x86_64", "x86_64", "pc-q35-10.0", "kvm")
+
+    def test_an_unknown_emulator_or_machine_type_is_refused(self):
+        with self.assertRaisesRegex(util.OperationError, "cannot run this VM .*pc-q35-10.0"):
+            self.refused(libvirt.VIR_ERR_INVALID_ARG)
+
+    def test_a_host_that_cannot_tell_is_judged_by_its_own_emulator_and_a_lost_one_is_an_error(self):
+        self.refused(libvirt.VIR_ERR_NO_SUPPORT)  # the same path as the host's own
+        with self.assertRaises(libvirt.libvirtError) as caught:
+            self.refused(libvirt.VIR_ERR_NO_CONNECT)
+        self.assertNotIsInstance(caught.exception, util.OperationError)
+
+
 class MigrationFlagsTestCase(unittest.TestCase):
     def test_the_source_definition_is_always_removed(self):
         for state, live, offline in ((1, True, False), (3, False, False)):

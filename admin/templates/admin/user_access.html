@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% load i18n static %}
+{% block title %}{{ title }}{% endblock %}
+{% block page_heading %}{{ title }}{% endblock %}
+{% block page_heading_extra %}<a class="btn btn-outline-secondary" href="{% url 'admin:user_update' shown.pk %}">{% trans "Edit user" %}</a>{% endblock %}
+{% block content %}
+{% if not shown.is_active %}<p class="alert alert-warning">{% trans "The user is blocked and can do none of this now." %}</p>{% endif %}
+<div class="row g-3 mb-3">
+    <div class="col-lg-6"><section class="card h-100"><h2 class="card-header h6 mb-0">{% trans "In the panel" %}</h2>
+        <ul class="list-group list-group-flush">
+            {% for name, origin in panel %}<li class="list-group-item d-flex flex-wrap justify-content-between gap-2"><span>{{ name }}</span><span class="small text-body-secondary text-break">{{ origin|join:", " }}</span></li>
+            {% empty %}<li class="list-group-item text-body-secondary">{% trans "Nothing" %}</li>{% endfor %}
+        </ul></section></div>
+    <div class="col-lg-6"><section class="card h-100"><h2 class="card-header h6 mb-0">{% trans "May create virtual machines" %}</h2>
+        <div class="card-body">{% if shown.is_superuser %}{% trans "On every host" %}{% else %}{% for place in places %}<span class="badge text-bg-light border text-wrap text-break">{{ place }}</span> {% empty %}<span class="text-body-secondary">{% trans "Nowhere" %}</span>{% endfor %}{% endif %}</div></section></div>
+</div>
+<section class="card">
+    <div class="card-header d-flex flex-wrap align-items-center gap-2"><h2 class="h6 mb-0 me-auto">{% trans "Virtual machines" %} <span class="badge text-bg-light border">{{ vms.paginator.count }}</span></h2>
+        <input id="filter" class="form-control form-control-sm w-auto" type="search" placeholder="{% trans "Search" %}" aria-label="{% trans "Search" %}"></div>
+    <div class="table-responsive"><table class="table align-middle mb-0">
+        <thead><tr><th>{% trans "Name" %}</th><th>{% trans "May" %}</th><th>{% trans "From" %}</th></tr></thead>
+        <tbody class="searchable">
+        {% for vm, rights, origin in rows %}
+        <tr data-search="{{ vm.name }} {{ vm.compute.name }}">
+            <th scope="row"><a href="{% url 'instances:instance' vm.pk %}" class="text-break">{{ vm.name }}</a><div class="small fw-normal text-body-secondary">{{ vm.compute.name }}{% if vm.vm_group %} · {{ vm.vm_group }}{% endif %}{% if vm.is_template %} · {% trans "Template" %}{% endif %}</div></th>
+            <td>{% for right in rights %}<span class="badge text-bg-light border">{{ right }}</span> {% empty %}<span class="text-body-secondary">{% trans "See it in the list" %}</span>{% endfor %}</td>
+            <td class="small">{% for name, given, lacking in origin %}<div class="text-break"><strong>{{ name }}</strong>{% if given|length != rights|length or lacking %}: {{ given|join:", " }}{% endif %}{% if lacking %}{% if given %}; {% endif %}<span class="text-body-secondary">{% blocktrans with rights=lacking|join:", " %}without effect here: {{ rights }}{% endblocktrans %}</span>{% endif %}</div>{% endfor %}</td>
+        </tr>
+        {% empty %}<tr><td colspan="3" class="text-body-secondary">{% trans "The user sees no virtual machines." %}</td></tr>{% endfor %}
+        </tbody></table></div>
+</section>
+{% if vms.has_other_pages %}<nav class="mt-3 d-flex gap-2">
+    {% if vms.has_previous %}<a class="btn btn-sm btn-outline-secondary" href="?page={{ vms.previous_page_number }}">←</a>{% endif %}
+    <span class="align-self-center small">{{ vms.number }} / {{ vms.paginator.num_pages }}</span>
+    {% if vms.has_next %}<a class="btn btn-sm btn-outline-secondary" href="?page={{ vms.next_page_number }}">→</a>{% endif %}</nav>{% endif %}
+{% endblock %}
+{% block script %}<script src="{% static 'js/table_filter.js' %}"></script>{% endblock %}

@@ -1,7 +1,7 @@
-    {% if hardware_enabled %}
+{% load i18n %}    {% if hardware_enabled %}
     <details class="mt-3" {% if "hardware" in selected.sample.warnings %}open{% endif %}>
-      <summary>Hardware sensors · {{ selected.name }} · {{ selected.sample.hardware.readings|length }} readings</summary>
-      <p class="form-text">{% if on_dashboard %}The temperature graph shows the hottest sensor on a 0–150 °C scale.{% else %}Last sample · {{ selected.sample.at|date:"Y-m-d H:i T"|default:"Waiting for first sample" }}{% endif %}</p>
+      <summary>{% trans "Hardware sensors" %} · {{ selected.name }} · {% blocktrans count count=selected.sample.hardware.readings|length %}{{ count }} reading{% plural %}{{ count }} readings{% endblocktrans %}</summary>
+      <p class="form-text">{% if on_dashboard %}{% trans "The temperature graph shows the hottest sensor on a 0–150 °C scale." %}{% else %}{% trans "Last sample" %} · {% if selected.sample.at %}{{ selected.sample.at|date:"Y-m-d H:i T" }}{% else %}{% trans "Waiting for first sample" %}{% endif %}{% endif %}</p>
       {% for fault in selected.sample.hardware.faults %}<p class="alert alert-warning">{{ fault }}</p>{% endfor %}
       {% if selected.sample.hardware.error %}<p class="alert alert-warning">{{ selected.sample.hardware.error }}</p>{% endif %}
       <div class="d-flex flex-wrap gap-3 mb-2 text-break">
@@ -9,7 +9,7 @@
       </div>
       {% if selected.sample.hardware.readings %}
       <div class="table-responsive"><table class="table table-sm">
-        <thead><tr><th>Sensor</th><th>Source</th><th>Reading</th><th>Upper limit</th><th>Status</th></tr></thead>
+        <thead><tr><th>{% trans "Sensor" %}</th><th>{% trans "Source" %}</th><th>{% trans "Reading" %}</th><th>{% trans "Upper limit" %}</th><th>{% trans "Status" %}</th></tr></thead>
         <tbody>{% for s in selected.sample.hardware.readings %}
         <tr {% if s.alarm %}class="table-warning"{% endif %}><th>{{ s.name }}</th><td>{{ s.source }}</td><td>{{ s.value }} {{ s.unit }}</td><td>{{ s.high|default_if_none:"—" }}</td><td>{{ s.status }}</td></tr>
         {% endfor %}</tbody>

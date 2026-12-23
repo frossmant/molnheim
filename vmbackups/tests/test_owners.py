@@ -198,7 +198,8 @@ class OwnerTests(TransactionTestCase):
             with (patch("vmbackups.jobs.check_user_quota", return_value=QuotaExceeded("cpu", 3, 1)) as check,
                   self.assertRaisesMessage(OperationError, "vCPU quota")):
                 self.restore(backup)
-            check.assert_called_once_with(self.owner, 1, 2, 2048, 8)
+            self.assertEqual(check.call_args.args, (self.owner, 1, 2, 2048, 8))
+            self.assertEqual(check.call_args.kwargs["place"].compute, backup.instance.compute)  # its group's quota counts it there
 
     def test_a_restore_counts_in_the_quota_until_its_vm_is_recorded(self):
         from instances.utils import check_user_quota

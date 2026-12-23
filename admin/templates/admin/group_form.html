@@ -120,6 +120,16 @@
         </div>
     </section>
 
+    <section class="form-section">
+        <div class="row g-3">
+            <div class="col-lg-3">
+                <h2 class="h6 fw-semibold mb-1">{% trans "Quota" %}</h2>
+                <p class="small text-body-secondary mb-0">{% trans "The most the group's virtual machines may have together: those of its inventory, or those given to its members. Each member's own quota counts too." %}</p>
+            </div>
+            <div class="col-lg-9 form-section-fields">{% include "admin/quota_fields.html" %}</div>
+        </div>
+    </section>
+
     <div class="form-section d-flex justify-content-end gap-2">
         <a class="btn btn-outline-secondary" href="{% url 'admin:group_list' %}">{% trans "Cancel" %}</a>
         <button type="submit" class="btn btn-primary">{% if group %}{% trans "Save changes" %}{% else %}{% trans "Create group" %}{% endif %}</button>
@@ -130,4 +140,5 @@
 {% block script %}
 <script src="{% static 'js/table_filter.js' %}"></script>
 <script src="{% static 'js/group_form.js' %}"></script>
+<script src="{% static 'js/user_form.js' %}"></script>
 {% endblock script %}

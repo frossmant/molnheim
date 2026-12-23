@@ -13,6 +13,8 @@ from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_http_methods
 from libvirt import libvirtError
 
+from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
 from admin.decorators import superuser_only
 from instances.models import PowerSchedule, VMProfile
 from logs.audit import audit_vm
@@ -21,8 +23,8 @@ from . import get_instance
 
 
 class ProfileForm(forms.ModelForm):
-    keep = forms.IntegerField(min_value=0, max_value=1000, label="Snapshots to keep")
-    cloud = forms.CharField(required=False, max_length=65536, strip=False, label="Cloud-init user-data",
+    keep = forms.IntegerField(min_value=0, max_value=1000, label=gettext_lazy("Snapshots to keep"))
+    cloud = forms.CharField(required=False, max_length=65536, strip=False, label=gettext_lazy("Cloud-init user-data"),
                             widget=forms.Textarea(attrs={"rows": 9, "class": "form-control font-monospace"}))
 
     class Meta:
@@ -33,7 +35,7 @@ class ProfileForm(forms.ModelForm):
     def clean_notes(self):
         value = self.cleaned_data["notes"]
         if len(value) > 8192:
-            raise forms.ValidationError("Notes exceed 8192 characters.")
+            raise forms.ValidationError(_("Notes exceed 8192 characters."))
         return value
 
     def clean_cloud(self):
@@ -45,7 +47,7 @@ class ProfileForm(forms.ModelForm):
                 return text
         except (yaml.YAMLError, ValueError, RecursionError):
             pass
-        raise forms.ValidationError("Start with #cloud-config and provide a YAML mapping.")
+        raise forms.ValidationError(_("Start with #cloud-config and provide a YAML mapping."))
 
 
 def snapshot_tree(snapshots, keep):
@@ -110,7 +112,7 @@ def manage(request, pk, *, native=False):
                 with audit_vm(request, vm, "save VM notes, cloud-init and snapshot policy"):
                     VMProfile.objects.update_or_create(instance=vm, defaults=form.cleaned_data)
                 if not native:
-                    messages.success(request, "VM settings saved.")
+                    messages.success(request, _("VM settings saved."))
                 return saved()
         elif action == "baseline":
             with audit_vm(request, vm, "save configuration baseline"):
@@ -133,8 +135,8 @@ def manage(request, pk, *, native=False):
                     raise ValueError
             except ValueError:
                 if native:
-                    return JsonResponse({"due": "Choose a future time in UTC."}, status=400)
-                messages.error(request, "Choose a future time in UTC.")
+                    return JsonResponse({"due": _("Choose a future time in UTC.")}, status=400)
+                messages.error(request, _("Choose a future time in UTC."))
                 return saved()
             with audit_vm(request, vm, "schedule " + power):
                 PowerSchedule.objects.get_or_create(instance=vm, owner=request.user, uuid=vm.uuid,
@@ -151,7 +153,7 @@ def manage(request, pk, *, native=False):
         if request.GET.get("configuration") == "1":
             data["configuration"] = configuration(vm)
             data["snapshots"] = [dict(snap, review=review)
-                                 for snap, _, review in snapshot_tree(vm.snapshots, profile.keep)]
+                                 for snap, _branch, review in snapshot_tree(vm.snapshots, profile.keep)]
         return JsonResponse(data)
     rows, tree = [], []
     try:
@@ -161,7 +163,7 @@ def manage(request, pk, *, native=False):
                 for k in sorted(before.keys() | current.keys())]
         tree = snapshot_tree(vm.snapshots, profile.keep)
     except libvirtError:
-        messages.warning(request, "Some host data is unavailable. Saved settings are still accessible.")
+        messages.warning(request, _("Some host data is unavailable. Saved settings are still accessible."))
     return render(request, "instances/manage.html", {
         "vm": vm, "profile": profile, "form": form, "rows": rows, "tree": tree,
         "schedules": PowerSchedule.objects.filter(instance=vm).order_by("due")})

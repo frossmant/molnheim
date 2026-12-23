@@ -9,6 +9,13 @@ from libvirt import (
     VIR_DOMAIN_XML_MIGRATABLE,
     VIR_DOMAIN_UNDEFINE_CHECKPOINTS_METADATA,
     VIR_DOMAIN_UNDEFINE_KEEP_NVRAM,
+    VIR_ERR_CONFIG_UNSUPPORTED,
+    VIR_ERR_INTERNAL_ERROR,
+    VIR_ERR_INVALID_ARG,
+    VIR_ERR_NO_SUPPORT,
+    VIR_ERR_OPERATION_FAILED,
+    VIR_ERR_OPERATION_UNSUPPORTED,
+    VIR_ERR_SYSTEM_ERROR,
     VIR_ERR_NO_DOMAIN,
     VIR_ERR_NO_STORAGE_POOL,
     VIR_ERR_NO_STORAGE_VOL,
@@ -39,7 +46,49 @@ from vrtManager.virtsecrets import REF_USAGE_TYPES
 from . import HOST_DEVICES, file_disks
 
 
+def refuse_unmovable(dom, state, definitions):
+    """Refuses (OperationError) a VM that migrates nowhere: dom in state, with definitions its XML now
+    and at its next start."""
+    # libvirt keeps snapshot metadata on the source host: shared disks do
+    # not carry it to the destination.
+    if dom.snapshotNum(0):
+        raise util.OperationError(gettext_noop("A VM with snapshots cannot be migrated"))
+    # a shut-off VM moves as its definition or started paused: either loses the saved memory
+    if state == 5 and dom.hasManagedSaveImage(0):
+        raise util.OperationError(gettext_noop("A VM with a saved state cannot be migrated"))
+    # a host device is of the source host: the destination may have none, or another one
+    if any(etree.fromstring(xml).xpath(HOST_DEVICES) for xml in definitions):
+        raise util.OperationError(gettext_noop("A VM with host devices cannot be migrated; remove them first"))
+
+
+def qemu_of(xml):
+    """(emulator, architecture, machine type, domain type) of a VM's definition: what its host runs it with."""
+    tree = etree.fromstring(xml)
+    kind = tree.find("os/type")
+    return (tree.findtext("devices/emulator"), kind.get("arch") if kind is not None else None,
+            kind.get("machine") if kind is not None else None, tree.get("type"))
+
+
 class MigrationMixin:
+    def check_emulator(self, emulator, arch, machine, domain_type):
+        """Refuses a VM (qemu_of) this host's QEMU cannot run: no emulator at that path, which the VM's
+        definition names, or one without the VM's machine type, as an older QEMU has not a newer one's."""
+        if not emulator:
+            return
+        try:
+            self.wvm.getDomainCapabilities(emulator, arch, machine, domain_type)
+        except libvirtError as err:
+            code = err.get_error_code()
+            if code == VIR_ERR_NO_SUPPORT:
+                if emulator == self.get_emulator(arch):
+                    return
+            elif code not in (VIR_ERR_INVALID_ARG, VIR_ERR_OPERATION_FAILED, VIR_ERR_OPERATION_UNSUPPORTED,
+                              VIR_ERR_INTERNAL_ERROR, VIR_ERR_SYSTEM_ERROR, VIR_ERR_CONFIG_UNSUPPORTED):
+                raise
+            raise util.OperationError(
+                gettext_noop("The destination host's QEMU cannot run this VM (emulator %(emulator)s, machine type %(machine)s): %(error)s"),
+                emulator=emulator, machine=machine or "-", error=err) from err
+
     def nwfilters_unlike(self, source, names):
         """Of the network filters named and those they reference: the ones
         this host does not have, and the ones it has with other rules than
@@ -145,20 +194,11 @@ class MigrationMixin:
                     mode.append(label)
 
         dom = conn.instance
-        # libvirt keeps snapshot metadata on the source host: shared disks do
-        # not carry it to the destination.
-        if dom.snapshotNum(0):
-            raise util.OperationError(gettext_noop("A VM with snapshots cannot be migrated"))
-        # a shut-off VM moves as its definition or started paused: either loses the saved memory
-        if state == 5 and dom.hasManagedSaveImage(0):
-            raise util.OperationError(gettext_noop("A VM with a saved state cannot be migrated"))
         # the definition the migration carries first: it has the disks a migration copies
         definitions = [dom.XMLDesc(0)]
         if state != 5:
             definitions.append(dom.XMLDesc(VIR_DOMAIN_XML_INACTIVE))
-        # a host device is of the source host: the destination may have none, or another one
-        if any(etree.fromstring(xml).xpath(HOST_DEVICES) for xml in definitions):
-            raise util.OperationError(gettext_noop("A VM with host devices cannot be migrated; remove them first"))
+        refuse_unmovable(dom, state, definitions)
         trees = [etree.fromstring(xml) for xml in definitions]
         self.check_migration_networks(conn, trees)
         if secrets := self.unknown_secrets([etree.fromstring(xml) for xml in definitions]):
@@ -173,13 +213,8 @@ class MigrationMixin:
                                       disks=[util.message(gettext_noop("%(target)s (%(source)s)"), target=target,
                                                           source=source) for target, source in missing])
 
-        dom_arch = conn.get_arch()
-        dom_emulator = conn.get_dom_emulator()
-
-        if dom_emulator != self.get_emulator(dom_arch):
-            raise util.OperationError(
-                gettext_noop("Destination host emulator is different. Cannot be migrated")
-            )
+        for qemu in dict.fromkeys(map(qemu_of, definitions)):
+            self.check_emulator(*qemu)
 
         # the TPM state is a file of the source host: a live migration carries it
         tpm_state = etree.fromstring(definitions[0]).xpath("devices/tpm/backend[@type='emulator']")

@@ -16,6 +16,7 @@
         {% else %}<span>{% trans "Online" %}</span>{% endif %}
     </div>
     {% endif %}
+    {% if fleet.sized or fleet.unknown %}
     <div class="fleet-tile">
         <span><i class="bi bi-cpu"></i> {% trans "vCPUs of running VMs" %}</span>
         {% if fleet.unknown and fleet.unknown == instances|length %}
@@ -36,4 +37,5 @@
         {% if fleet.unknown %}<small>{% trans "Excludes unavailable VMs" %}</small>{% endif %}
         {% endif %}
     </div>
+    {% endif %}
 </section>

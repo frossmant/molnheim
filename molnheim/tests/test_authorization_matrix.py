@@ -34,6 +34,8 @@ ALLOWED_FOR_ANY_USER = {
     "client-dashboard": "only visible VMs and jobs, infrastructure for administrators",
     "accounts:pair": "the current user approves an expiring device code over HTTPS",
     "pair-start": "request an unprivileged device code",
+    "native-login": "a native client's sign-in: password and one-time code, throttled and locked as the login page",
+    "accounts:otp_enroll": "the user's own one-time code",
     "pair-token": "exchange a browser-approved device code",
     "client-me": "inspect or revoke only the current credential",
     "healthz": "a monitor's check: tells only whether the database and the job worker run",
@@ -79,6 +81,7 @@ ALLOWED_FOR_ANY_USER = {
 # redirect to the login page.
 ALLOWED_FOR_ANONYMOUS = {
     "pair-start": "HTTPS only, browser approval required before granting access",
+    "native-login": "HTTPS only, a native client's sign-in with password and one-time code",
     "pair-token": "HTTPS only, valid single-use device secret and approval required",
     "healthz": "a monitor's check: tells only whether the database and the job worker run",
     "accounts:login": "login page",
@@ -102,7 +105,6 @@ SEE_VM = {
     "client-access",
     "instances:instance",
     "instances:status",
-    "instances:sshkeys",
     "instance-detail",
     "compute-instance-detail",
 }
@@ -139,6 +141,7 @@ POWER_AND_CONSOLE = {
     # test compute is unreachable; see the console rule tests.
 }
 CHANGE_VM = {
+    "instances:sshkeys",
     "instances:resizevm_cpu",
     "instances:resize_memory",
     "instances:resize_disk",
@@ -152,6 +155,7 @@ CONSOLE_SETTINGS = {"instances:update_console"}
 # Also needs is_staff: whether the VM is a template.
 TEMPLATE_FLAG = {"instances:set_template"}
 DELETE_VM = {"instances:destroy"}
+HARDWARE = {"instances:add_own_disk", "instances:remove_own_disk", "instances:add_own_card", "instances:remove_own_card"}
 
 ROLE_EXPECTATIONS = {
     # role: (is_staff, global view_instances, owner flags or None, expected URLs)
@@ -366,7 +370,7 @@ class AuthorizationMatrixTestCase(TestCase):
         administrator what an owner with every right does."""
         for name, expected in (("Console user", SEE_VM | CONSOLE), ("Virtual machine operator", VIEW_VM | POWER_AND_CONSOLE | MEDIA),
                                ("Virtual machine administrator", VIEW_VM | MEDIA | POWER_AND_CONSOLE | CHANGE_VM | CONSOLE_SETTINGS
-                                | TEMPLATE_FLAG | DELETE_VM | SNAPSHOTS_BACKUP_CLONE)):
+                                | TEMPLATE_FLAG | DELETE_VM | SNAPSHOTS_BACKUP_CLONE | HARDWARE | {"instances:new_vm"})):
             with self.subTest(role=name):
                 user = get_user_model().objects.create_user(f"matrix {name}")
                 group = Group.objects.create(name=f"matrix {name}")

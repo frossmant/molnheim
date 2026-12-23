@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n static %}
+{% load i18n static operations %}
 {% block title %}{% trans "Optimization" %}{% endblock %}
 {% block page_heading %}{% trans "Optimization" %}{% endblock %}
 {% block content %}
@@ -11,7 +11,21 @@
 {% endif %}
 <label class="mb-3"><input type="checkbox" class="form-check-input" id="show-muted"> {% trans "Acknowledged" %}</label>
 <output id="scan-status" class="ms-2 small" aria-live="polite">…</output>
-<div id="tuning-list" data-error="{% trans 'Unavailable' %}">
+<form method="post" action="{% url 'tuning_remediate' %}" id="remediate" class="card card-body py-2 mb-3 sticky-top" hidden>{% csrf_token %}{% submission_key %}
+    <input type="hidden" name="tab" value="{{ tab }}">
+    <div class="d-flex flex-wrap align-items-center gap-2">
+        <label class="small" for="remediate-kind">{% trans "Choose all" %}</label>
+        <select id="remediate-kind" class="form-select form-select-sm w-auto mw-100">
+            <option value="">—</option>
+            {% for kind, name in kinds %}<option value="{{ kind }}" data-name="{{ name }}" hidden>{{ name }}</option>{% endfor %}
+        </select>
+        <button type="button" class="btn btn-sm btn-outline-secondary" id="remediate-none">{% trans "Clear" %}</button>
+        {% if batches %}<button type="submit" class="btn btn-sm btn-primary ms-auto" disabled
+                data-confirm="{% trans "Fix the chosen recommendations? Those that say to install a driver first need it in the guest: without it the VM may not start or has no network." %}">{% trans "Remediate chosen" %} <span class="badge text-bg-light" id="remediate-count">0</span></button>
+        {% else %}<span class="small text-warning-emphasis ms-auto">{% trans "The worker runs one job at a time: set Worker Concurrency to 2 or more on the Settings page." %}</span>{% endif %}
+    </div>
+</form>
+<div id="tuning-list" data-every="{% if remediating %}15{% else %}300{% endif %}" data-error="{% trans 'Unavailable' %}">
 {% for vm in guests %}
 <section hidden class="card mb-3">
 <h2 class="card-header h6 mb-0 d-flex flex-wrap gap-2"><a href="{% url 'instances:instance' vm.pk %}">{{ vm.name }}</a>
@@ -21,6 +35,13 @@
 </section>
 {% endfor %}
 <p id="tuning-empty" hidden>{% trans "No open recommendations" %}</p>
+</div>
+<div class="modal fade" id="remediate-dialog" tabindex="-1" aria-labelledby="remediate-title" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable modal-fullscreen-sm-down"><div class="modal-content">
+        <div class="modal-header"><h2 class="modal-title h5 text-break" id="remediate-title"></h2>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% trans "Close" %}"></button></div>
+        <div class="modal-body" data-reading="{% trans "Reading…" %}" data-failed="{% trans "The suggestions could not be read." %}"></div>
+    </div></div>
 </div>
 {% endblock %}
 {% block script %}<script src="{% static 'js/tuning.js' %}"></script>{% endblock %}

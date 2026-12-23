@@ -1,20 +1,21 @@
 {% extends "base.html" %}
+{% load i18n %}
 {% load static %}
-{% block title %}Live statistics · {{ host.name }}{% endblock %}
-{% block page_heading %}{{ host.name }} / Live statistics{% endblock %}
+{% block title %}{% trans "Live statistics" %} · {{ host.name }}{% endblock %}
+{% block page_heading %}{{ host.name }} / {% trans "Live statistics" %}{% endblock %}
 {% block page_heading_extra %}
-<a class="btn btn-outline-secondary" href="{% url 'compute_diagnostics' host.pk %}">Diagnostics</a>
-<a class="btn btn-outline-secondary" href="{% url 'index' %}?host={{ host.pk }}">History</a>
-<button id="pause-live" type="button" class="btn btn-primary" aria-pressed="false">Pause</button>
+<a class="btn btn-outline-secondary" href="{% url 'compute_diagnostics' host.pk %}">{% trans "Diagnostics" %}</a>
+<a class="btn btn-outline-secondary" href="{% url 'index' %}?host={{ host.pk }}">{% trans "History" %}</a>
+<button id="pause-live" data-pause="{% trans 'Pause' %}" data-resume="{% trans 'Resume' %}" type="button" class="btn btn-primary" aria-pressed="false">{% trans "Pause" %}</button>
 {% endblock %}
 {% block content %}
 <div class="mb-3 d-flex flex-wrap gap-3 align-items-center">
-  <span id="live-status" role="status">Reading Linux counters…</span>
-  <span class="text-body-secondary ms-auto">Refresh every 5 seconds</span>
+  <span id="live-status" role="status" data-unavailable="{% trans 'Sample unavailable.' %}" data-updated="{% trans 'Updated' %}" data-paused="{% trans 'Paused' %}" data-reading="{% trans 'Reading Linux counters…' %}">{% trans "Reading Linux counters…" %}</span>
+  <span class="text-body-secondary ms-auto">{% trans "Refresh every 5 seconds" %}</span>
 </div>
 <div class="card card-body mb-3">
-  <div class="d-flex gap-3"><strong>Usage</strong><span class="text-primary-emphasis">CPU</span><span class="text-success-emphasis">Memory</span><small class="ms-auto text-body-secondary">Last 60 readings</small></div>
-  <svg width="100%" height="110" viewBox="0 0 590 100" preserveAspectRatio="none" role="img" aria-label="CPU and memory utilization from 0 to 100 percent">
+  <div class="d-flex gap-3"><strong>{% trans "Usage" %}</strong><span class="text-primary-emphasis">CPU</span><span class="text-success-emphasis">{% trans "Memory" %}</span><small class="ms-auto text-body-secondary">{% trans "Last 60 readings" %}</small></div>
+  <svg width="100%" height="110" viewBox="0 0 590 100" preserveAspectRatio="none" role="img" aria-label="{% trans 'CPU and memory utilization from 0 to 100 percent' %}">
     <path d="M0 25H590 M0 50H590 M0 75H590" stroke="var(--bs-border-color)" fill="none"/>
     <polyline id="cpu-trend" stroke="var(--bs-primary)" stroke-width="2.5" fill="none" vector-effect="non-scaling-stroke"/>
     <polyline id="memory-trend" stroke="var(--bs-success)" stroke-width="2.5" fill="none" vector-effect="non-scaling-stroke"/>

@@ -611,14 +611,20 @@ def balance(request):
     pinned = set(request.GET.getlist("shown")) - set(request.GET.getlist("vm"))
     reach = Reach(request)
     by_pk = {instance.pk: instance for instance in running}
-    plans, moves, after = [], [], loads.copy()
+    plans, moves, after, stuck = [], [], loads.copy(), []
     for team in teams:
         ids = {host.pk for host in team}
         candidates = []
         for vm in running:
             if vm.compute_id not in ids or str(vm.pk) in pinned:
                 continue
-            targets = {h.pk for h in team if h.pk != vm.compute_id and reach.refusal(vm, h) is None}
+            refusals = {h.name: reach.refusal(vm, h) for h in team if h.pk != vm.compute_id}
+            targets = {h.pk for h in team if h.pk != vm.compute_id and refusals[h.name] is None}
+            if not targets:
+                reasons = {}  # why, once for the hosts it is true of
+                for name, reason in refusals.items():
+                    reasons.setdefault(str(reason), []).append(name)
+                stuck.append((vm, [(reason, names) for reason, names in reasons.items()]))
             if targets:
                 candidates.append((vm.pk, vm.compute_id, vm.info[2], vm.info[3], targets))
         plan, projected = propose({pk: loads[pk] for pk in ids}, candidates,
@@ -646,7 +652,7 @@ def balance(request):
         navigation.update(automation=cluster.automation, reserve=reserve)
     return render(request, "computes/balance.html", {
         **navigation,
-        "hosts": hosts.values(), "plans": plans, "scope": scope, "summaries": summaries,
+        "hosts": hosts.values(), "plans": plans, "stuck": stuck, "scope": scope, "summaries": summaries,
         "scope_query": urlencode(scope),
         "moves": [by_pk[vm] for vm, _source, _target in moves],
         "pinned": [instance for instance in running if str(instance.pk) in pinned],

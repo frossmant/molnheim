@@ -10,8 +10,8 @@ from collections import namedtuple
 from copy import copy as shallow_copy
 from contextlib import contextmanager
 
-from accounts.models import UserInstance, UserAttributes
-from accounts.rights import sees_all, visible_vms, vm_rights
+from accounts.models import GroupQuota, UserInstance, UserAttributes
+from accounts.rights import Access, group_vms, sees_all, visible_vms, vm_rights
 from appsettings.settings import app_settings
 from computes.models import Compute
 from computes.utils import lock_ownership, move_ownership
@@ -193,8 +193,8 @@ QUOTA_UNVERIFIED_TEXT = gettext_noop(
     "their disks cannot be read. Nothing was changed.")
 
 # The quota a change would exceed: instance, cpu, memory or disk, the total it
-# would make and the limit
-QuotaExceeded = namedtuple("QuotaExceeded", "kind total limit")
+# would make, the limit, and the name of the group whose quota it is
+QuotaExceeded = namedtuple("QuotaExceeded", "kind total limit group", defaults=[""])
 QUOTA_REACHED = {
     "instance": gettext_noop("The quota of virtual machines is reached"),
     "cpu": gettext_noop("The vCPU quota is reached"),
@@ -206,85 +206,125 @@ QUOTA_REACHED = {
 def quota_message(exceeded):
     """The quota check's result as messages, with the numbers when QUOTA_DEBUG is on."""
     reached = message(QUOTA_REACHED[exceeded.kind])
+    if exceeded.group:
+        reached = message(gettext_noop("%(quota)s for the group %(group)s"), quota=[reached], group=exceeded.group)
     if app_settings.QUOTA_DEBUG != "True":
         return [reached]
     return [message(gettext_noop("%(quota)s (%(total)s > %(limit)s)"),
                     quota=[reached], total=exceeded.total, limit=exceeded.limit)]
 
 
+# the jobs that make a VM of their user's: each counts from its admission until its VM is recorded
+MAKING = ("instance.clone", "backup.restore", "instance.create")
+
+
+def _making(**users):
+    """The jobs in MAKING of these users whose VM is not recorded yet, with what each adds (intent["quota"])."""
+    return [op for op in Operation.objects.filter(kind__in=MAKING, state__in=Operation.ACTIVE + (Operation.UNCERTAIN,), **users)
+            if "quota" in op.intent and not Instance.objects.filter(uuid=op.intent["uuid"]).exists()]
+
+
+def _exceeded(limits, vms, making, instance, cpu, memory, disk_size, sizes, group=""):
+    """The limit that vms and the jobs making more go over with these amounts added: a QuotaExceeded,
+    QUOTA_UNVERIFIED or "". sizes: the VMs read already, by pk."""
+    instance += len(vms) + len(making)
+    if 0 <= limits.max_instances < instance:
+        return QuotaExceeded("instance", instance, limits.max_instances, group)
+    if limits.max_cpus < 0 and limits.max_memory < 0 and limits.max_disk_size < 0:
+        return ""
+    for op in making:
+        cpu += op.intent["quota"]["cpus"]
+        memory += op.intent["quota"]["memory"]
+        disk_size += op.intent["quota"]["disk"]
+    for vm in vms:
+        if vm.pk not in sizes:
+            sizes[vm.pk] = _size_of(vm, sizes.setdefault("computes", {}))
+        if sizes[vm.pk] is None:
+            return QUOTA_UNVERIFIED
+        vm_cpu, vm_memory, vm_disk = sizes[vm.pk]
+        if vm_disk is None and limits.max_disk_size >= 0:
+            return QUOTA_UNVERIFIED  # not 0 GiB
+        cpu, memory, disk_size = cpu + vm_cpu, memory + vm_memory, disk_size + (vm_disk or 0)
+    msg = ""
+    if 0 <= limits.max_cpus < cpu:
+        msg = QuotaExceeded("cpu", cpu, limits.max_cpus, group)
+    if 0 <= limits.max_memory < memory:
+        msg = QuotaExceeded("memory", memory, limits.max_memory, group)
+    if 0 <= limits.max_disk_size < disk_size:
+        msg = QuotaExceeded("disk", disk_size, limits.max_disk_size, group)
+    return msg
+
+
+def _size_of(vm, computes):
+    """(vCPUs, memory MiB, disk GiB or None when a disk's size is unknown) of the VM, or None when it
+    cannot be read. computes: status is cached per object, so each host is checked once."""
+    compute = computes.setdefault(vm.compute_id, vm.compute)
+    if compute.status is not True:
+        return None
+    try:
+        conn = wvmInstance(
+            compute.hostname,
+            compute.login,
+            compute.password,
+            compute.type,
+            vm.name,
+            uuid=vm.uuid,
+        )
+        # a running VM counts what it has, or what it gets at its next start if that is more
+        with conn.cached_reads():
+            cpu = max(conn.get_vcpu(), conn.get_vcpu(config=True))
+            memory = max(conn.get_memory(), conn.get_memory(config=True))
+            disks = conn.get_disk_devices(), conn.get_disk_devices(config=True)
+        unknown = any(disk["size"] is None for devices in disks for disk in devices)
+        return cpu, memory, None if unknown else max(map(disk_gib, disks))
+    except libvirtError:
+        return None
+
+
 @other_hosts()
-def check_user_quota(user, instance, cpu, memory, disk_size, vm=None):
+def check_user_quota(user, instance, cpu, memory, disk_size, vm=None, place=None):
     """
     The quota the user would exceed by adding these amounts (instances,
     vCPUs, memory MiB, disk GiB) to their VMs, a QuotaExceeded, or "". A quota of -1 has no
     limit; 0 allows none. vm is the VM they are added to: one the user has through a role, not
-    given to them, is none of theirs, so nothing is counted. QUOTA_UNVERIFIED if a
+    given to them, is none of theirs, so nothing is counted in the user's own quota. A new VM is
+    place, an Instance not saved, with its host and VM group. Then the quota of each group of the
+    user whose VMs (accounts.rights.group_vms) it is one of. QUOTA_UNVERIFIED if a
     VM that counts cannot be read (its host is down, the VM is gone, a disk's
     size is unknown): the usage is unknown, so an increase is refused.
     """
-    ua, attributes_created = UserAttributes.objects.get_or_create(user=user)
-    msg = ""
-
     if user.is_superuser:
-        return msg
-    if vm is not None and not UserInstance.objects.filter(user=user, instance=vm).exists():
-        return msg
+        return ""
     # adding nothing (a shrink) cannot exceed a quota
     if instance <= 0 and cpu <= 0 and memory <= 0 and disk_size <= 0:
-        return msg
+        return ""
+    sizes = {}
+    if vm is None or UserInstance.objects.filter(user=user, instance=vm).exists():
+        limits, _created = UserAttributes.objects.get_or_create(user=user)
+        own = [row.instance for row in UserInstance.objects.filter(
+            user=user, instance__is_template=False).select_related("instance__compute")]
+        if exceeded := _exceeded(limits, own, _making(user=user), instance, cpu, memory, disk_size, sizes):
+            return exceeded
+    for quota in GroupQuota.objects.filter(group__user=user).select_related("group__inventory"):
+        vms = group_vms(quota.group)
+        making = _making(user__groups=quota.group)
+        if hasattr(quota.group, "inventory"):
+            access = Access(quota.group, list(Compute.objects.prefetch_related("tags")))
+            computes = Compute.objects.in_bulk()
+            making = [op for op in _making() if op.intent["compute"] in computes and access.covers(
+                Instance(compute=computes[op.intent["compute"]], vm_group=op.params.get("vm_group") or ""))]
+            if not access.covers(vm or place or Instance(compute_id=0)):
+                continue
+        elif vm is not None and instance <= 0 and vm.pk not in {v.pk for v in vms}:
+            continue
+        if exceeded := _exceeded(quota, vms, making, instance, cpu, memory, disk_size, sizes, quota.group.name):
+            return exceeded
+    return ""
 
-    user_instances = UserInstance.objects.filter(user=user, instance__is_template=False).select_related(
-        "instance__compute"
-    )
-    # a clone, or a restore of a backup as a new VM, counts from its job's admission until its VM is recorded
-    clones = [
-        op.intent["quota"] for op in Operation.objects.filter(
-            user=user, kind__in=("instance.clone", "backup.restore"), state__in=Operation.ACTIVE + (Operation.UNCERTAIN,))
-        if "quota" in op.intent and not Instance.objects.filter(uuid=op.intent["uuid"]).exists()
-    ]
-    instance += user_instances.count() + len(clones)
-    if ua.max_instances >= 0 and instance > ua.max_instances:
-        return QuotaExceeded("instance", instance, ua.max_instances)
-    if ua.max_cpus < 0 and ua.max_memory < 0 and ua.max_disk_size < 0:
-        return msg
 
-    for clone in clones:
-        cpu += clone["cpus"]
-        memory += clone["memory"]
-        disk_size += clone["disk"]
-    computes = {}  # status is cached per object: check each host once
-    for usr_inst in user_instances:
-        vm = usr_inst.instance
-        compute = computes.setdefault(vm.compute_id, vm.compute)
-        if compute.status is not True:
-            return QUOTA_UNVERIFIED
-        try:
-            conn = wvmInstance(
-                compute.hostname,
-                compute.login,
-                compute.password,
-                compute.type,
-                vm.name,
-                uuid=vm.uuid,
-            )
-            # a running VM counts what it has, or what it gets at its next start if that is more
-            with conn.cached_reads():
-                cpu += max(conn.get_vcpu(), conn.get_vcpu(config=True))
-                memory += max(conn.get_memory(), conn.get_memory(config=True))
-                disks = conn.get_disk_devices(), conn.get_disk_devices(config=True)
-            if ua.max_disk_size >= 0 and any(disk["size"] is None for devices in disks for disk in devices):
-                return QUOTA_UNVERIFIED  # not 0 GiB
-            disk_size += max(map(disk_gib, disks))
-        except libvirtError:
-            return QUOTA_UNVERIFIED
-
-    if ua.max_cpus >= 0 and cpu > ua.max_cpus:
-        msg = QuotaExceeded("cpu", cpu, ua.max_cpus)
-    if ua.max_memory >= 0 and memory > ua.max_memory:
-        msg = QuotaExceeded("memory", memory, ua.max_memory)
-    if ua.max_disk_size >= 0 and disk_size > ua.max_disk_size:
-        msg = QuotaExceeded("disk", disk_size, ua.max_disk_size)
-    return msg
+def started(action, slots):
+    """A start's words for its log row, with the PCIe slots start() gave the VM: a change of its settings."""
+    return f"{action}, {slots} PCIe slots added" if isinstance(slots, int) and slots else action
 
 
 def get_new_disk_dev(media, disks, bus):

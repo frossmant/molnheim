@@ -18,8 +18,10 @@ The panel shows a user only what they may do: tabs, buttons and Administration p
 | Open consoles without a password (`passwordless_console`) | have the VNC password filled in |
 | Mount ISO images (`media_instances`) | insert an ISO image into the VM's CD-ROM drives, or eject it, from the console's CD-ROM menu |
 | Edit virtual machine settings and resources (`change_instances`) | change vCPUs, memory, disk size, root password, SSH keys, title and description |
+| Add and remove disks and network cards (`hardware_instances`) | add a new disk in a VM storage pool of the host, within the disk quota, delete a disk with its volume, and add and remove cards on the host's networks; also needs editing the VM. A new card gets the network filter of the VM's others |
 | Change console settings (`console_settings`) | change the console's type, password and keymap; also needs opening consoles and editing |
 | Snapshot, back up, clone (`snapshot_instances`, `backup_instances`, `clone_instances`) | do that; also needs editing the VM (a template is cloned by whoever sees it) |
+| Create virtual machines (`create_instances`) | make VMs with **New virtual machine** on the VM list: on the hosts of the group's full inventory, sites and clusters, and in its VM groups. Such a VM has one new disk, one network card and at most an ISO image of the cluster's media pool. It is given to its maker and counts in the quotas. A group without an inventory gives this nowhere |
 | Delete virtual machines (`delete_instances`) | delete the VM, with its disks when chosen |
 | Edit templates (`edit_templates`) | edit and delete templates, not only clone them |
 
@@ -27,7 +29,7 @@ The panel shows a user only what they may do: tabs, buttons and Administration p
 
 **Molnheim administration:** change the panel's settings, manage users, read the audit log, manage tags, manage panel backups, see system health.
 
-**Superusers only:** hosts, storage pools, networks, creating VMs from scratch, disks and media, network and host devices, XML, migration, groups and roles, and giving a user a VM.
+**Superusers only:** hosts, storage pools, networks (who controls a host can read every disk on it), the full VM creation wizard, existing volumes and other media, host devices, XML, migration, groups and roles, and giving a user a VM.
 
 ## Roles and groups
 
@@ -49,7 +51,15 @@ A group's **inventory** is where its VM permissions count, and the VMs its membe
 - **The full inventory:** every VM.
 - **Chosen sites, clusters, VM groups and virtual machines:** those, with everything inside them. A VM group includes the groups nested in it. A VM or nested group added later is included, and one that moves out is not. A renamed or moved VM group stays chosen.
 
-Two groups do not mix: someone in *operators of cluster A* and in *Auditors* starts VMs in cluster A and only looks at the others. The [quota](configuration.md) limits the VMs given to a user, not those they reach through a group's inventory.
+Two groups do not mix: someone in *operators of cluster A* and in *Auditors* starts VMs in cluster A and only looks at the others. The [quota](configuration.md) of a user limits the VMs given to them, not those they reach through a group's inventory.
+
+A **group's quota**, on its form, limits what its VMs may have together: those of its inventory, or without one those given to its members. Each member's own quota counts too. An empty field is no limit.
+
+A role can **require two-factor sign-in**. Its users set up a one-time code before they can use the panel or the API. This works only while two-factor sign-in is on (`OTP_ENABLED`). Any user can set up a code on their profile.
+
+A user's **last day of access**, on their form, suits a consultant. The day after, the user is signed out and blocked and their API tokens are deleted. Unblocking them takes the date away. It does not apply to superusers.
+
+**What may this user do?** in the user list's menu shows the user's rights on each VM and which group or setting gives each, where they may create VMs, and their panel permissions.
 
 ## A VM given to a user
 
@@ -67,7 +77,7 @@ Each group that had permissions gets a role of the same name with exactly those.
 
 | Action on a VM | Superuser | User with access | Right needed (a flag on the VM, or the permission) | `view_instances` only |
 |---|---|---|---|---|
-| Create a VM | ✅ | ❌ | — | ❌ |
+| Create a VM | ✅ | ✅ | `create_instances`, by a group with an inventory | ❌ |
 | See the VM (list, detail) | ✅ | ✅ | — | ✅ |
 | Start, shut down, power cycle, force off | ✅ | ✅ | `is_power` / `power_instances` | ❌ |
 | Open the console (noVNC or, when it is on, the serial console; `.vv` file for virt-viewer, VDI URL) | ✅ | ✅ | `is_console` / `console_instances` | ❌ |
@@ -76,8 +86,9 @@ Each group that had permissions gets a role of the same name with exactly those.
 | Snapshots | ✅ | ✅ | `is_change` and `is_snapshot` / `snapshot_instances` | ❌ |
 | Clone | ✅ | ✅ | `is_change` and `is_clone` / `clone_instances` (templates: viewing the template is enough) | templates only, with `instances.clone_instances` |
 | Delete the VM, with its disk files when chosen | ✅ | ✅ | `is_delete` / `delete_instances` | ❌ |
-| Disks and media (add, attach, edit, detach, delete volumes; CD-ROM/ISO) | ✅ | ❌ | — | ❌ |
-| Network interfaces, host devices (PCI/USB), boot options, vCPU hotplug, autostart, guest agent, video, RNG, TPM, crash and hang action, disk I/O limits, free unused space (fstrim), suspend/resume, migrate, disk moves, protection, raw XML, owners | ✅ | ❌ | — | ❌ |
+| Add a new disk, delete a disk, add and remove network cards | ✅ | ✅ | `is_change` and `is_hardware` / `hardware_instances` | ❌ |
+| Attach, edit and detach volumes; CD-ROM drives (mounting an ISO image: `is_media` / `media_instances`) | ✅ | ❌ | — | ❌ |
+| Edit network interfaces, host devices (PCI/USB), boot options, vCPU hotplug, autostart, guest agent, video, RNG, TPM, crash and hang action, disk I/O limits, free unused space (fstrim), suspend/resume, migrate, disk moves, protection, raw XML, owners | ✅ | ❌ | — | ❌ |
 | Set tags (owners and `view_instances` see them) | ✅ | ❌ | — | ❌ |
 | Backups: back up (within the backup quota), restore over the VM or as a new VM (within the VM quota), into and from targets open to VM owners | ✅ | ✅ | `is_change` and `is_backup` / `backup_instances` | ❌ |
 | Delete a backup one took by hand (not a schedule's) on a target open to VM owners | ✅ | ✅ | `instances.backup_instances` (ownership not needed) | ❌ |

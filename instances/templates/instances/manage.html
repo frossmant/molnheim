@@ -1,75 +1,76 @@
 {% extends "base.html" %}
+{% load i18n %}
 {% load tz %}
-{% block title %}Manage · {{ vm.name }}{% endblock %}
-{% block page_heading %}<a href="{% url 'instances:instance' vm.pk %}">{{ vm.name }}</a> / Manage{% endblock %}
+{% block title %}{% trans "Manage" %} · {{ vm.name }}{% endblock %}
+{% block page_heading %}<a href="{% url 'instances:instance' vm.pk %}">{{ vm.name }}</a> / {% trans "Manage" %}{% endblock %}
 {% block page_heading_extra %}
-<a class="btn btn-outline-secondary" href="{% url 'instances:instance' vm.pk %}#disks">Disks</a>
-<a class="btn btn-outline-secondary" href="{% url 'instances:instance' vm.pk %}#network">Network</a>
-<a class="btn btn-outline-secondary" href="{% url 'instances:instance' vm.pk %}#options">Description &amp; template</a>
+<a class="btn btn-outline-secondary" href="{% url 'instances:instance' vm.pk %}#disks">{% trans "Disks" %}</a>
+<a class="btn btn-outline-secondary" href="{% url 'instances:instance' vm.pk %}#network">{% trans "Network" %}</a>
+<a class="btn btn-outline-secondary" href="{% url 'instances:instance' vm.pk %}#options">{% trans "Description & template" %}</a>
 {% endblock %}
 {% block content %}
-{% if vm.compute.read_only %}<p class="alert alert-info">Read-only host</p>{% endif %}
+{% if vm.compute.read_only %}<p class="alert alert-info">{% trans "Read-only host" %}</p>{% endif %}
 <div class="row g-3">
 <div class="col-lg-6">
 <form method="post" class="card">{% csrf_token %}
-  <h2 class="card-header h6">Administrator notes &amp; provisioning</h2>
+  <h2 class="card-header h6">{% trans "Administrator notes & provisioning" %}</h2>
   <fieldset class="card-body" {% if vm.compute.read_only %}disabled{% endif %}>
     {{ form.non_field_errors }}
-    <label class="form-label" for="id_notes">Notes</label>{{ form.notes }}{{ form.notes.errors }}
-    <label class="form-label mt-3" for="id_cloud">Cloud-init user-data</label>{{ form.cloud }}{{ form.cloud.errors }}
-    <p class="form-text">Start with <code>#cloud-config</code>. Only administrators can download this file. Keep credentials out of notes and user-data. Saving does not change the guest.</p>
-    {% if profile.cloud %}<a href="?download=user-data" class="btn btn-sm btn-outline-secondary mb-3">Download saved user-data</a> <a class="btn btn-sm btn-outline-secondary mb-3" href="?download=seed">Download NoCloud ISO</a><br>{% endif %}
-    <label class="form-label me-2" for="id_keep">Internal snapshots to keep</label>{{ form.keep }}{{ form.keep.errors }}
-    <p class="form-text">Zero disables review. Older leaf snapshots are marked for review. Current snapshots, parents and external snapshots are excluded. Nothing is deleted automatically.</p>
-    <button class="btn btn-primary" name="action" value="save">Save settings</button>
+    <label class="form-label" for="id_notes">{% trans "Notes" %}</label>{{ form.notes }}{{ form.notes.errors }}
+    <label class="form-label mt-3" for="id_cloud">{% trans "Cloud-init user-data" %}</label>{{ form.cloud }}{{ form.cloud.errors }}
+    <p class="form-text">{% blocktrans %}Start with <code>#cloud-config</code>. Only administrators can download this file. Keep credentials out of notes and user-data. Saving does not change the guest.{% endblocktrans %}</p>
+    {% if profile.cloud %}<a href="?download=user-data" class="btn btn-sm btn-outline-secondary mb-3">{% trans "Download saved user-data" %}</a> <a class="btn btn-sm btn-outline-secondary mb-3" href="?download=seed">{% trans "Download NoCloud ISO" %}</a><br>{% endif %}
+    <label class="form-label me-2" for="id_keep">{% trans "Internal snapshots to keep" %}</label>{{ form.keep }}{{ form.keep.errors }}
+    <p class="form-text">{% trans "Zero disables review. Older leaf snapshots are marked for review. Current snapshots, parents and external snapshots are excluded. Nothing is deleted automatically." %}</p>
+    <button class="btn btn-primary" name="action" value="save">{% trans "Save settings" %}</button>
   </fieldset>
 </form>
 </div>
 <div class="col-lg-6">
 {% if not vm.is_template %}
 <section class="card mb-3">
-<h2 class="card-header h6">Scheduled power</h2>
+<h2 class="card-header h6">{% trans "Scheduled power" %}</h2>
 <div class="card-body">
   <form method="post">{% csrf_token %}
     <fieldset {% if vm.compute.read_only %}disabled{% endif %}>
       <div class="d-flex flex-wrap gap-2">
-        <label>Action<select class="form-select" name="power"><option value="start">Start</option><option value="shutdown">Shut down</option><option value="reboot">Reboot guest</option></select></label>
-        <label>Next run (UTC)<input class="form-control" required type="datetime-local" name="due"></label>
+        <label>{% trans "Action" %}<select class="form-select" name="power"><option value="start">{% trans "Start" %}</option><option value="shutdown">{% trans "Shut down" %}</option><option value="reboot">{% trans "Reboot guest" %}</option></select></label>
+        <label>{% trans "Next run (UTC)" %}<input class="form-control" required type="datetime-local" name="due"></label>
       </div>
-      <label class="my-3"><input class="form-check-input" type="checkbox" name="daily"> Repeat daily at this UTC time</label>
-      <p class="form-text">Runs more than ten minutes late are skipped. Reboot requests a guest restart without forcing power off.</p>
-      <button class="btn btn-primary" name="action" value="schedule">Schedule</button>
+      <label class="my-3"><input class="form-check-input" type="checkbox" name="daily"> {% trans "Repeat daily at this UTC time" %}</label>
+      <p class="form-text">{% trans "Runs more than ten minutes late are skipped. Reboot requests a guest restart without forcing power off." %}</p>
+      <button class="btn btn-primary" name="action" value="schedule">{% trans "Schedule" %}</button>
     </fieldset>
   </form>
   {% for item in schedules %}
     <form method="post" class="border-top mt-2 pt-2 d-flex align-items-center gap-2">{% csrf_token %}
-      {{ item.action }} · {{ item.due|utc|date:"Y-m-d H:i" }} UTC {% if item.daily %}· daily{% endif %}
-      <input type="hidden" name="schedule" value="{{ item.pk }}"><button class="btn btn-sm btn-outline-danger ms-auto" name="action" value="cancel" {% if vm.compute.read_only %}disabled{% endif %}>Cancel</button>
+      {{ item.action }} · {{ item.due|utc|date:"Y-m-d H:i" }} UTC {% if item.daily %}· {% trans "daily" %}{% endif %}
+      <input type="hidden" name="schedule" value="{{ item.pk }}"><button class="btn btn-sm btn-outline-danger ms-auto" name="action" value="cancel" {% if vm.compute.read_only %}disabled{% endif %}>{% trans "Cancel" %}</button>
     </form>
   {% endfor %}
 </div></section>
 {% endif %}
 <section class="card">
-<h2 class="card-header h6">Snapshot tree</h2>
+<h2 class="card-header h6">{% trans "Snapshot tree" %}</h2>
 <div class="card-body">
 {% for snap,branch,review in tree %}
   <div class="mb-1 text-break"><code class="snapshot-branch">{{ branch }}</code><strong>{{ snap.name }}</strong>
-    {% if snap.current %}<span class="badge text-bg-primary">Current</span>{% endif %}
-    {% if snap.external %}<span class="badge text-bg-secondary">External</span>{% endif %}
-    {% if review %}<a class="badge text-bg-warning" href="{% url 'instances:instance' vm.pk %}#snapshots">Review for removal</a>{% endif %}
+    {% if snap.current %}<span class="badge text-bg-primary">{% trans "Current" %}</span>{% endif %}
+    {% if snap.external %}<span class="badge text-bg-secondary">{% trans "External" %}</span>{% endif %}
+    {% if review %}<a class="badge text-bg-warning" href="{% url 'instances:instance' vm.pk %}#snapshots">{% trans "Review for removal" %}</a>{% endif %}
     <small class="text-body-secondary">{{ snap.date|date:"Y-m-d H:i" }}</small>
   </div>
-{% empty %}No snapshot data.{% endfor %}
+{% empty %}{% trans "No snapshot data." %}{% endfor %}
 </div></section>
 </div>
 <div class="col-12">
 <section class="card">
-  <h2 class="card-header h6">Configuration comparison</h2>
+  <h2 class="card-header h6">{% trans "Configuration comparison" %}</h2>
   <div class="card-body">
-  <p>Compare the next boot configuration with a saved baseline. Disk sizes are in bytes.</p>
-  <div class="table-responsive"><table class="table"><thead><tr><th>Setting</th><th>Saved</th><th>Current</th></tr></thead>
-  <tbody>{% for field,old,new,changed in rows %}<tr {% if changed %}class="table-warning"{% endif %}><th>{{ field }}{% if changed %} · Changed{% endif %}</th><td class="text-break">{{ old }}</td><td class="text-break">{{ new }}</td></tr>{% endfor %}</tbody></table></div>
-  {% if rows and not vm.compute.read_only %}<form method="post">{% csrf_token %}<button class="btn btn-outline-primary" name="action" value="baseline">{% if profile.baseline %}Replace{% else %}Save{% endif %} baseline</button></form>{% endif %}
+  <p>{% trans "Compare the next boot configuration with a saved baseline. Disk sizes are in bytes." %}</p>
+  <div class="table-responsive"><table class="table"><thead><tr><th>{% trans "Setting" %}</th><th>{% trans "Saved" %}</th><th>{% trans "Current" %}</th></tr></thead>
+  <tbody>{% for field,old,new,changed in rows %}<tr {% if changed %}class="table-warning"{% endif %}><th>{{ field }}{% if changed %} · {% trans "Changed" %}{% endif %}</th><td class="text-break">{{ old }}</td><td class="text-break">{{ new }}</td></tr>{% endfor %}</tbody></table></div>
+  {% if rows and not vm.compute.read_only %}<form method="post">{% csrf_token %}<button class="btn btn-outline-primary" name="action" value="baseline">{% if profile.baseline %}{% trans "Replace baseline" %}{% else %}{% trans "Save baseline" %}{% endif %}</button></form>{% endif %}
   </div>
 </section>
 </div>

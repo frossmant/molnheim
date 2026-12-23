@@ -8,6 +8,7 @@ from django.views.decorators.http import require_POST
 from libvirt import VIR_DOMAIN_START_FORCE_BOOT
 from logs.audit import audit_vm
 from ..api.serializers import PowerOnSerializer
+from ..utils import started
 from . import _power_instance, get_instance, get_safe_redirect, serialize_instance_mutation
 
 
@@ -23,15 +24,15 @@ def poweron(request, pk):
     if instance.is_template:
         messages.warning(request, _("Templates cannot be started."))
     elif options.validated_data["fresh"]:  # the saved state is discarded: the VM boots anew
-        with audit_vm(request, instance, "power on without the saved state"):
+        with audit_vm(request, instance, "power on without the saved state") as entry:
             instance.proxy.check_start_hostdevs(restore=False)
             instance.compute.refuse_start()  # right before the start: maintenance may begin while devices are checked
-            instance.proxy.start(VIR_DOMAIN_START_FORCE_BOOT)
+            entry.action = started(entry.action, instance.proxy.start(VIR_DOMAIN_START_FORCE_BOOT))
     else:
-        with audit_vm(request, instance, "power on"):
+        with audit_vm(request, instance, "power on") as entry:
             instance.proxy.check_start_hostdevs()
             instance.compute.refuse_start()
-            instance.proxy.start()
+            entry.action = started(entry.action, instance.proxy.start())
 
     return get_safe_redirect(
         request, default=reverse("instances:instance", args=[instance.id])
@@ -50,7 +51,7 @@ def powercycle(request, pk):
             instance.proxy.check_start_hostdevs(restore=False)  # before it stops
             instance.proxy.force_shutdown()
             try:
-                instance.proxy.start()
+                entry.action = started(entry.action, instance.proxy.start())
             except Exception:
                 entry.action = "power cycle: forced off, the start failed"
                 messages.warning(request, _("The VM was forced off but did not start again: it stays off."))

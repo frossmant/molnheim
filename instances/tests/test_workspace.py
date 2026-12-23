@@ -803,10 +803,19 @@ class WorkspaceTests(TestCase):
         self.vm.tuning_samples = [[now - 900 + 300*i, 290_000_000_000*i, 1, 5] for i in range(4)]
         self.vm.save(update_fields=["tuning_samples"])
         result = self.client.get(review, {"tab": "resources"})
-        self.assertEqual([row[0] for row in result.context["visible"]], ["CPU", "RAM"])
+        self.assertEqual([row[4] for row in result.context["visible"]], ["CPU", "RAM"])
+        self.assertContains(result, "Short of memory")
+        # acknowledged by its signature, whatever its title says
+        sign = result.context["visible"][0][-1]
+        self.client.post(review + "?tab=resources", {"action": "ack", "signature": sign})
+        self.vm.refresh_from_db()
+        self.assertEqual(self.vm.tuning_ack, {"CPU": sign})
+        result = self.client.get(review, {"tab": "resources"})
+        self.assertEqual([row[4] for row in result.context["visible"]], ["RAM"])
+        self.assertEqual([row[4] for row in result.context["muted"]], ["CPU"])
         xml.assert_not_called()
         xml.return_value = "<domain><devices/></domain>"
-        self.assertFalse(any(row[0] in ("CPU", "RAM") and row[2] == "graphics"
+        self.assertFalse(any(row[4] in ("CPU", "RAM") and row[2] == "graphics"
                              for row in self.client.get(review).context["visible"]))
 
     def test_coverage_requires_an_intact_chain(self):

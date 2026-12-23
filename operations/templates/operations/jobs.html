@@ -21,7 +21,7 @@
 <div id="job-updates" data-list data-follow="{{ follow|yesno:'yes,no' }}">
 {% if batch %}
 <section class="card card-body mb-3">
-  <label for="batch-progress">Last bulk operation · {{ batch.done }} of {{ batch.total }} finished · {{ batch.failed }} failed or uncertain</label>
+  <label for="batch-progress">{% blocktrans with done=batch.done total=batch.total failed=batch.failed %}Last bulk operation · {{ done }} of {{ total }} finished · {{ failed }} failed or uncertain{% endblocktrans %}</label>
   <progress id="batch-progress" class="w-100" value="{{ batch.done }}" max="{{ batch.total }}"></progress>
 </section>
 {% endif %}

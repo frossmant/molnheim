@@ -17,19 +17,23 @@ class PowerMixin:
     def spare_pcie_slots(self):
         """A running PCIe machine gets no new slot, and each virtio disk and NIC needs one: one that
         starts with too few free gets more first. Not a VM resumed from its saved state, whose hardware
-        that is; and a VM that cannot be given them starts all the same."""
+        that is; and a VM that cannot be given them starts all the same. The slots added."""
         try:
             if self.instance.hasManagedSaveImage(0):
-                return
+                return 0
             slots = self.get_pcie_slots(config=True)
             if slots and slots[1] < SPARE_PCIE_SLOTS:
                 self.add_pcie_slots(SPARE_PCIE_SLOTS - slots[1])
+                return SPARE_PCIE_SLOTS - slots[1]
         except libvirtError as err:
             logger.warning("No spare PCIe slots for %s: %s", self.instance.name(), err)
+        return 0
 
     def start(self, flags=0):
-        self.spare_pcie_slots()
+        """Starts the VM; the PCIe slots it was given first, for its log row (utils.started)."""
+        added = self.spare_pcie_slots()
         self.instance.createWithFlags(flags)
+        return added
 
     def check_start_hostdevs(self, restore=True):
         """Refuses a start whose host devices the host cannot give now

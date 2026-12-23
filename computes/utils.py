@@ -55,7 +55,7 @@ def users_lock():
 @contextmanager
 def user_quota_lock(user):
     """One user's quota check and the change it allows run one at a time."""
-    with claims.hold({claims.quota_key(user.pk): Claim.EXCLUSIVE}):
+    with claims.hold(dict.fromkeys(claims.quota_keys(user), Claim.EXCLUSIVE)):
         yield
 
 

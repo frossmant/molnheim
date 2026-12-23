@@ -12,7 +12,7 @@ from django.db.models import Prefetch
 from django.utils.translation import gettext_lazy as _
 
 from accounts.forms import UniqueEmailMixin
-from accounts.models import GroupInventory, Role, UserAttributes
+from accounts.models import GroupInventory, GroupQuota, Role, UserAttributes
 from accounts.rights import CATALOG, gives_group
 from computes.inventory import branches
 from computes.models import Cluster, Compute, Tag
@@ -57,7 +57,8 @@ class RoleForm(forms.ModelForm):
 
     class Meta:
         model = Role
-        fields = ["name", "permissions"]
+        fields = ["name", "permissions", "require_otp"]
+        labels = {"require_otp": _("Require two-factor sign-in")}
 
     def permission_sections(self):
         return permission_sections(self["permissions"])
@@ -303,6 +304,8 @@ class UserAttributesForm(forms.ModelForm):
     """The quota: each limit a number from 0 (none allowed) or No limit,
     which is kept as -1; memory is entered in GiB and kept in MiB."""
 
+    units = QUOTA_UNITS
+    empty = None  # what a limit left empty means: an error here
     max_instances = forms.IntegerField(label=_("VMs"), min_value=0, required=False)
     max_cpus = forms.IntegerField(label=_("vCPUs"), min_value=0, required=False)
     max_memory = forms.DecimalField(label=_("Memory"), min_value=0, required=False)
@@ -311,11 +314,12 @@ class UserAttributesForm(forms.ModelForm):
 
     class Meta:
         model = UserAttributes
-        fields = list(QUOTA_UNITS)
+        fields = [*QUOTA_UNITS, "expires_on"]
+        widgets = {"expires_on": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d")}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        for name in QUOTA_UNITS:
+        for name in self.units:
             limit = getattr(self.instance, name)  # a new user's: the model's default
             self.fields[f"{name}_unlimited"] = forms.BooleanField(label=_("No limit"), required=False, initial=limit == -1)
             if limit == -1:
@@ -328,11 +332,13 @@ class UserAttributesForm(forms.ModelForm):
 
     def clean(self):
         cleaned = super().clean()
-        for name in QUOTA_UNITS:
+        for name in self.units:
             if cleaned.get(f"{name}_unlimited"):
                 cleaned[name] = -1
             elif cleaned.get(name) is None:
-                if name not in self.errors:
+                if name not in self.errors and self.empty is not None:
+                    cleaned[name] = self.empty
+                elif name not in self.errors:
                     self.add_error(name, _("Enter a limit or choose No limit."))
             elif name == "max_memory":
                 cleaned[name] = int((cleaned[name] * 1024).to_integral_value(ROUND_HALF_UP))
@@ -340,7 +346,25 @@ class UserAttributesForm(forms.ModelForm):
 
     def quota_rows(self):
         """Each limit's field, its No limit box and its unit, for the form page."""
-        return [(self[name], self[f"{name}_unlimited"], unit) for name, unit in QUOTA_UNITS.items()]
+        return [(self[name], self[f"{name}_unlimited"], unit) for name, unit in self.units.items()]
+
+
+class GroupQuotaForm(UserAttributesForm):
+    """A group's quota: what its VMs may have together. No limits: the group has none."""
+    units = {name: unit for name, unit in QUOTA_UNITS.items() if name != "max_backup_size"}
+    empty = -1
+    max_backup_size = None
+
+    class Meta:
+        model = GroupQuota
+        fields = ["max_instances", "max_cpus", "max_memory", "max_disk_size"]
+
+    def save_for(self, group):
+        limits = {name: self.cleaned_data[name] for name in self.units}
+        if all(limit == -1 for limit in limits.values()):
+            GroupQuota.objects.filter(group=group).delete()
+        else:
+            GroupQuota.objects.update_or_create(group=group, defaults=limits)
 
 
 class AdminPasswordForm(AdminPasswordChangeForm):

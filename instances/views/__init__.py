@@ -7,7 +7,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 from accounts.models import UserInstance, UserSSHKey
 from accounts.models import Role
-from accounts.rights import VM_RIGHTS, groups_with, sees_all, visible_vms, vm_rights
+from accounts.rights import VM_RIGHTS, create_places, groups_with, sees_all, visible_vms, vm_rights
 from admin.decorators import superuser_only
 from appsettings.settings import app_settings
 from computes import inventory as fleet_tree
@@ -121,25 +121,31 @@ def index(request):
         request,
         "allinstances.html",
         {**navigation, "computes": computes, "show_hosts": show_hosts, "own_hosts_down": own_hosts_down,
-         "fleet": fleet_summary(instances),
+         "fleet": fleet_summary(request.user, instances),
          "online_count": sum(c.status is True for c in computes),
+         "may_create": not request.user.is_superuser and bool(create_places(request.user)),
          # the hosts a new VM can go to: one that stopped answering since status has no numbers
          "unreachable_computes": [c for c in computes if c.status is not True],
          **vm_list_context(request, instances, states_url, vm_states)},
     )
 
 
-def fleet_summary(instances):
-    """Reuse the authorized list snapshot without opening another host connection."""
+def fleet_summary(user, instances):
+    """Reuse the authorized list snapshot without opening another host connection. The vCPUs and
+    memory are of the VMs whose details the user may see (sized: whether there are any)."""
     known = [vm.info for vm in instances if vm.info and len(vm.info) >= 4]
+    sized = known if user.is_superuser else [
+        vm.info for vm in instances if vm.info and len(vm.info) >= 4 and "details" in (vm_rights(user, vm) or ())]
     running = [info for info in known if info[0] in (1, 2)]
+    sized_running = [info for info in sized if info[0] in (1, 2)]
     return {
         "running": len(running),
         "unknown": len(instances) - len(known),
-        "cpus": sum(info[3] for info in known),
-        "memory": sum(info[2] for info in known) * 1024,
-        "running_cpus": sum(info[3] for info in running),
-        "running_memory": sum(info[2] for info in running) * 1024,
+        "sized": user.is_superuser or bool(sized),
+        "cpus": sum(info[3] for info in sized),
+        "memory": sum(info[2] for info in sized) * 1024,
+        "running_cpus": sum(info[3] for info in sized_running),
+        "running_memory": sum(info[2] for info in sized_running) * 1024,
     }
 
 
@@ -216,7 +222,7 @@ def states(request):
         from django.template.loader import render_to_string
 
         show = sees_all(request.user)
-        rows = Instance.objects.only("compute_id", "uuid").filter(compute__in=computes)
+        rows = Instance.objects.only("compute_id", "uuid", "vm_group", "is_template").prefetch_related("userinstance_set").filter(compute__in=computes)
         rows = visible_vms(request.user, rows)
         if request.user.is_superuser and request.GET.get("site"):
             rows = rows.filter(is_template=False)
@@ -229,7 +235,7 @@ def states(request):
             member_hosts = {vm.compute_id for vm in rows}
             computes = [host for host in computes if host.pk in member_hosts]
         result["fleet"] = render_to_string("instances/overview.html", {
-            "instances": rows, "computes": computes, "fleet": fleet_summary(rows), "show_hosts": show,
+            "instances": rows, "computes": computes, "fleet": fleet_summary(request.user, rows), "show_hosts": show,
             "online_count": sum(result["computes"].get(str(c.pk), {}).get("ok", False) for c in computes),
         }, request=request)
     response = JsonResponse(result)
@@ -384,6 +390,7 @@ def _instance_page(request, pk, instance, compute):
         request.user.is_superuser or "details" in rights and bool(usb_hostdevs or pci_hostdevs or other_hostdevs))
     show_settings = show_settings or show_hostdevs
 
+    from ..own_vm import vm_pools
     from .migration import migration_refusal
     migrate_refusal = migration_refusal(instance, computes_count, (usb_hostdevs, pci_hostdevs, other_hostdevs))
 
@@ -423,6 +430,8 @@ def _instance_page(request, pk, instance, compute):
         "vdi_reachable": vdi_reachable,
         "guest_access_ready": guest_access_ready,
         "show_settings": show_settings,
+        "can_own_hardware": "hardware" in rights and not request.user.is_superuser and not compute.read_only,
+        "own_pools": lambda: vm_pools(compute, instance.proxy),
         "can_fix": request.user.is_superuser and not instance.is_template and not compute.read_only,
         "show_hostdevs": show_hostdevs,
         "clone_free_names": clone_free_names,
@@ -652,13 +661,11 @@ def guess_clone_name(request):
 
 
 def sshkeys(request, pk):
-    """
-    :param request:
-    :param vname:
-    :return:
-    """
+    """The public SSH keys of the VM's owners, owner by owner, for a script that puts them in the
+    guest: for one who may change the VM, as its Console tab's SSH keys are."""
     instance = get_instance(request.user, pk)
-    # the keys of the VM's owners, owner by owner
+    if "change" not in vm_rights(request.user, instance):
+        raise PermissionDenied
     instance_keys = list(UserSSHKey.objects.filter(user__userinstance__instance=instance)
                          .order_by("user__userinstance__id", "id").values_list("keypublic", flat=True))
     if request.GET.get("plain", ""):

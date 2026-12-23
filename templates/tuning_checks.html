@@ -1,18 +1,21 @@
 {% load i18n %}
 <div data-findings>
-{% for key, value, tab, text, signature in visible %}
-<form method="post" class="d-flex flex-wrap gap-2 align-items-center mb-2">{% csrf_token %}
+{% for key, value, tab, text, kind, signature in visible %}
+<form method="post" class="finding">{% csrf_token %}
 <input type="hidden" name="signature" value="{{ signature }}">
-<div class="flex-grow-1"><strong>{{ key }} · {{ value }}</strong><div>{{ text }}</div></div>
-<a class="btn btn-sm btn-outline-primary" href="{% url 'instances:instance' vm.pk %}#{{ tab }}">{% if tab == "graphics" %}{% trans "Stats" %}{% else %}{% trans "Settings" %}{% endif %}</a>
-<button class="btn btn-sm btn-outline-secondary" name="action" value="ack">{% trans "Acknowledge" %}</button>
+{% if fixable %}<input class="form-check-input mt-0" type="checkbox" name="finding" form="remediate" value="{{ vm.pk }}|{{ signature }}|{{ value }}" data-kind="{{ kind }}" aria-label="{% blocktrans with vm=vm.name %}Choose {{ key }} of {{ vm }}{% endblocktrans %}">{% endif %}
+<div><strong class="text-break">{{ key }}</strong><div class="small text-body-secondary">{{ text }}</div></div>
+<div class="finding-actions">
+{% if fixable %}<button type="button" class="btn btn-sm btn-primary" data-remediate="{% url 'instances:suggested_fixes' vm.pk %}?finding={{ signature }}" data-title="{{ vm.name }} · {{ key }}">{% trans "Remediate" %}</button>{% endif %}
+<a class="btn btn-sm btn-outline-secondary" href="{% url 'instances:instance' vm.pk %}#{{ tab }}">{% if tab == "graphics" %}{% trans "Stats" %}{% else %}{% trans "Settings" %}{% endif %}</a>
+<button class="btn btn-sm btn-outline-secondary" name="action" value="ack">{% trans "Acknowledge" %}</button></div>
 </form>
 {% empty %}<span class="text-body-secondary">{% trans "No open recommendations" %}</span>{% endfor %}
-{% if fixable %}<a class="btn btn-sm btn-primary mt-1" href="{% url 'instances:instance' vm.pk %}#optimize">{% trans "Fix Settings" %}</a>{% endif %}
+{% if fixable and visible|length > 1 %}<a class="btn btn-sm btn-outline-primary mt-1" href="{% url 'instances:instance' vm.pk %}#optimize">{% trans "Fix Settings" %}</a>{% endif %}
 {% if muted %}<details class="mt-2"><summary>{% trans "Acknowledged" %} · {{ muted|length }}</summary>
-{% for key, value, tab, text, signature in muted %}
+{% for key, value, tab, text, kind, signature in muted %}
 <form method="post" class="mt-2">{% csrf_token %}<input type="hidden" name="signature" value="{{ signature }}">
-<strong>{{ key }} · {{ value }}</strong> {{ text }}
+<strong>{{ key }}</strong> {{ text }}
 <button class="btn btn-sm btn-link" name="action" value="restore">{% trans "Restore" %}</button></form>
 {% endfor %}</details>{% endif %}
 </div>

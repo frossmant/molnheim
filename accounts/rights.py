@@ -25,6 +25,7 @@ VM_RIGHTS = {
     "media": ("is_media", "media_instances"),
     "change": ("is_change", "change_instances"),
     "console_settings": ("is_vnc", "console_settings"),
+    "hardware": ("is_hardware", "hardware_instances"),
     "snapshot": ("is_snapshot", "snapshot_instances"),
     "backup": ("is_backup", "backup_instances"),
     "clone": ("is_clone", "clone_instances"),
@@ -33,6 +34,14 @@ VM_RIGHTS = {
     "passwordless": (None, "passwordless_console"),
     "edit_templates": (None, "edit_templates"),
 }
+# the rights in words, for the access page
+RIGHT_NAMES = [
+    ("details", _("Details")), ("power", _("Power controls")), ("console", _("Open console")),
+    ("passwordless", _("Console without a password")), ("media", _("Mount ISO images")), ("change", _("Change settings")),
+    ("hardware", _("Disks and network cards")), ("console_settings", _("Change console settings")),
+    ("snapshot", _("Snapshots")), ("backup", _("Backups")), ("clone", _("Clone")), ("delete", _("Delete the VM")),
+    ("edit_templates", _("Edit templates")),
+]
 VM_FLAGS = tuple(flag for flag, _codename in VM_RIGHTS.values() if flag)
 
 # (section, [(app, codename, name, what it lets a user do)]), as the role form shows them
@@ -51,6 +60,8 @@ CATALOG = [
          _("Insert an ISO image of the host's pools into the VM's CD-ROM drives, or eject it, from the console")),
         ("instances", "change_instances", _("Edit virtual machine settings and resources"),
          _("vCPUs, memory, disk size, root password, SSH keys, title and description")),
+        ("instances", "hardware_instances", _("Add and remove disks and network cards"),
+         _("New disks in any VM storage pool of the host within the disk quota, and cards on any network of the host; also needs editing the VM")),
         ("instances", "console_settings", _("Change console settings"),
          _("Console type, password and keyboard; also needs opening consoles and editing the VM")),
         ("instances", "snapshot_instances", _("Snapshot virtual machines"),
@@ -59,6 +70,8 @@ CATALOG = [
          _("Back up and restore within the backup quota, on targets open to VM owners; also needs editing the VM")),
         ("instances", "clone_instances", _("Clone virtual machines"),
          _("Templates the user sees, and VMs they may edit, within their quota")),
+        ("instances", "create_instances", _("Create virtual machines"),
+         _("On the hosts and in the VM groups of the group's inventory, within the quota. A group without an inventory gives it nowhere")),
         ("instances", "delete_instances", _("Delete virtual machines"), _("With their disks, when chosen")),
         ("instances", "edit_templates", _("Edit templates"),
          _("Without it, templates can be cloned but not edited or deleted")),
@@ -94,6 +107,7 @@ class Access:
 
     def __init__(self, group, hosts):
         inventory = group.inventory
+        self.name = group.name
         self.codenames = {p.codename for role in group.roles.all() for p in role.permissions.all()}
         self.everything = inventory.everything
         self.hosts = set() if inventory.everything else inventory.host_ids(hosts)
@@ -103,6 +117,25 @@ class Access:
     def covers(self, instance):
         return (self.everything or instance.compute_id in self.hosts or instance.pk in self.vms
                 or any(instance.compute_id in hosts and in_vm_group(instance.vm_group, path) for hosts, path in self.vm_groups))
+
+
+def create_places(user):
+    """[(host, VM group)] where a user who is no superuser may make VMs: the hosts of the inventories of
+    their groups with that permission ("" for no VM group), and the VM groups chosen there."""
+    from computes.models import Compute
+
+    creating = [access for access in group_access(user) if "create_instances" in access.codenames] if user.is_active else []
+    if not creating:
+        return []
+    hosts = {host.pk: host for host in Compute.objects.order_by("name").prefetch_related("tags")}
+    places = {}
+    for access in creating:
+        for pk in hosts if access.everything else access.hosts & hosts.keys():
+            places[pk, ""] = None
+        for members, path in access.vm_groups:
+            places.update({(pk, path): None for pk in members & hosts.keys()})
+    return sorted(((hosts[pk], path) for pk, path in places if not hosts[pk].maintenance and not hosts[pk].read_only),
+                  key=lambda place: (place[0].name, place[1]))
 
 
 def group_access(user):
@@ -172,15 +205,51 @@ def vm_rights(user, instance):
         rights.add("edit_templates")
     if instance.is_template:
         # cloned, not run: its console settings and backups are no user's
-        rights -= {"console_settings", "backup"}
+        rights -= {"console_settings", "backup", "hardware"}
         if "edit_templates" not in rights:
             rights -= {"change", "delete"}
     if "change" not in rights:
         # cloning copies the disks; a template is there to be cloned
-        rights -= {"console_settings", "snapshot", "backup"} | (set() if instance.is_template else {"clone"})
+        rights -= {"console_settings", "snapshot", "backup", "hardware"} | (set() if instance.is_template else {"clone"})
     if "console" not in rights:
         rights -= {"console_settings", "passwordless"}
     return frozenset(rights)
+
+
+def sources(user, instance):
+    """[(where from, the rights it gives)] of the user's rights on the VM, for the access page: what
+    vm_rights puts together, before it takes away those that need another."""
+    if user.is_superuser:
+        return [(_("Superuser"), frozenset(VM_RIGHTS))]
+    found = []
+    given = instance.userinstance_set.filter(user=user).first()
+    if given is not None:
+        found.append((_("Given on this VM"), {right for right, (flag, _codename) in VM_RIGHTS.items() if flag and getattr(given, flag)}))
+    for access in group_access(user):
+        if access.covers(instance):
+            found.append((access.name, {right for right, (_flag, codename) in VM_RIGHTS.items() if codename in access.codenames}))
+    if given is not None or user.has_perm("instances.view_instances"):
+        own = {p.codename for p in user.user_permissions.all()}
+        found.append((_("Extra permissions"), {right for right, (_flag, codename) in VM_RIGHTS.items() if codename in own}))
+        for group in user.groups.filter(inventory__isnull=True).prefetch_related("permissions"):
+            codenames = {p.codename for p in group.permissions.all()}
+            found.append((group.name, {right for right, (_flag, codename) in VM_RIGHTS.items() if codename in codenames}))
+    if user.is_staff:
+        found.append((_("Template editor"), {"edit_templates"}))
+    return [(name, rights) for name, rights in found if rights]
+
+
+def group_vms(group, vms=None):
+    """The VMs that count in a group's quota, templates not: those of its inventory, or without one
+    those given to its members."""
+    from computes.models import Compute
+    from .models import Instance
+
+    vms = Instance.objects.filter(is_template=False).select_related("compute") if vms is None else vms
+    if not hasattr(group, "inventory"):
+        return list(vms.filter(userinstance__user__groups=group).distinct())
+    access = Access(group, list(Compute.objects.prefetch_related("tags")))
+    return [vm for vm in vms if access.covers(vm)]
 
 
 def groups_with(instance):

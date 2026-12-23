@@ -15,6 +15,7 @@ from django.contrib.auth.views import LoginView
 from django.db import IntegrityError, transaction
 from django.shortcuts import redirect, render
 from django.utils.decorators import method_decorator
+from django.utils.translation import gettext_lazy as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_protect
 from django.views.decorators.debug import sensitive_post_parameters
@@ -27,13 +28,13 @@ from .models import UserAttributes
 
 
 class SetupForm(BaseUserCreationForm):
-    token = forms.CharField(label="Setup token", widget=forms.PasswordInput(attrs={"autocomplete": "off"}))
-    hostname = forms.CharField(label="Panel hostname or IPv4 address", required=False,
+    token = forms.CharField(label=_("Setup token"), widget=forms.PasswordInput(attrs={"autocomplete": "off"}))
+    hostname = forms.CharField(label=_("Panel hostname or IPv4 address"), required=False,
                                max_length=253, validators=[validate_hostname])
-    timezone = forms.ChoiceField(label="Time zone")
-    compute = forms.CharField(label="KVM hostname or IPv4 address", required=False,
+    timezone = forms.ChoiceField(label=_("Time zone"))
+    compute = forms.CharField(label=_("KVM hostname or IPv4 address"), required=False,
                               max_length=64, validators=[validate_hostname])
-    login = forms.CharField(label="SSH user", max_length=32, required=False, initial="root", validators=[validate_login])
+    login = forms.CharField(label=_("SSH user"), max_length=32, required=False, initial="root", validators=[validate_login])
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -47,13 +48,13 @@ class SetupForm(BaseUserCreationForm):
         data = super().clean()
         if (os.getenv("MOLNHEIM_REQUIRE_HOST_KEY") == "1" and data.get("compute") and "login" in data
                 and not trusted_host(data["compute"], data["login"] or "root")):
-            self.add_error("compute", "Verify the SSH host key and login or leave this field empty.")
+            self.add_error("compute", _("Verify the SSH host key and login or leave this field empty."))
         return data
 
     def clean_compute(self):
         value = self.cleaned_data["compute"]
         if value and (Compute.objects.filter(name=value).exists() or Compute.objects.filter(hostname=value).exists()):
-            raise forms.ValidationError("This host is already registered. Leave this field empty.")
+            raise forms.ValidationError(_("This host is already registered. Leave this field empty."))
         return value
 
 
@@ -104,14 +105,14 @@ class SetupLoginView(LoginView):
             if not token or not secrets.compare_digest(supplied.encode(), token.encode()) or not pending.check_password(token):
                 form = SetupForm({}, initial=initial, instance=pending)
                 form.errors.clear()
-                form.add_error("token", "Check the setup token and try again.")
+                form.add_error("token", _("Check the setup token and try again."))
             else:
                 form = SetupForm(request.POST, initial=initial, instance=pending)
                 if form.is_valid():
                     try:
                         if finish_setup(form, pending, path):
-                            messages.success(request, "Setup complete. Sign in with your new administrator account.")
+                            messages.success(request, _("Setup complete. Sign in with your new administrator account."))
                         return redirect("accounts:login")
                     except IntegrityError:
-                        form.add_error(None, "The account or host already exists. Review your settings.")
+                        form.add_error(None, _("The account or host already exists. Review your settings."))
         return render(request, "accounts/setup.html", {"form": form})

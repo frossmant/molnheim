@@ -433,7 +433,7 @@ class RolesMigrationTests(TransactionTestCase):
         users_group.permissions.add(monitor)
         base = VMRole.objects.create(name="Ops", is_power=True)
         VMRole.objects.create(name="child", parent=base, is_console=True)
-        MigrationExecutor(connection).migrate([("accounts", "0022_delete_vmrole")])
+        MigrationExecutor(connection).migrate([("accounts", "0024_new_vm_permissions")])
 
         user = get_user_model().objects.get(username="mi-user")
         self.assertEqual(user.get_all_permissions(), {"instances.snapshot_instances", "accounts.monitor_hosts"})
@@ -454,5 +454,6 @@ class RolesMigrationTests(TransactionTestCase):
     def test_the_migration_writes_the_codes_permissions(self):
         filled = import_module("accounts.migrations.0021_fill_roles").PERMISSIONS
         for app, rows in filled.items():
-            self.assertEqual(rows, {codename: str(name) for codename, name in
-                                    apps.get_model(app, "PermissionSet")._meta.permissions})
+            later = import_module("accounts.migrations.0024_new_vm_permissions").NEW if app == "instances" else {}
+            self.assertEqual(rows | later, {codename: str(name) for codename, name in
+                                            apps.get_model(app, "PermissionSet")._meta.permissions})

@@ -95,7 +95,7 @@ class PageTests(TestCase):
     def test_every_page_has_one_main_heading_and_no_empty_one(self):
         # screen readers go to a page's h1; an empty heading is read as nothing. Not
         # pages of the panel: a tab's fragment, the cloud-init data source, the API docs
-        parts = {"cluster_storage", "tuning_review", "inventory", "inventory_resources", "activity", "instances:host_devices", "instances:suggested_fixes", "ds_openstack_index", "schema-redoc", "schema-swagger-ui"}
+        parts = {"cluster_storage", "tuning_review", "inventory", "inventory_resources", "activity", "instances:host_devices", "instances:suggested_fixes", "tuning_host_qemu", "ds_openstack_index", "schema-redoc", "schema-swagger-ui"}
         for name, page in self.pages():
             if name in parts:
                 continue

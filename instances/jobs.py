@@ -168,7 +168,8 @@ def clone_data(user, instance, fields):
     if fields.get("clone-disconnect") == "true":
         data["disconnect"] = True
     quota = {"cpus": charged["vcpu"], "memory": charged["memory"], "disk": utils.disk_gib(instance.config_disks)}
-    quota_msg = utils.check_user_quota(user, 1, quota["cpus"], quota["memory"], quota["disk"])
+    quota_msg = utils.check_user_quota(user, 1, quota["cpus"], quota["memory"], quota["disk"],
+                                       place=Instance(compute=instance.compute))
 
     data["disk_owner_uid"] = int(app_settings.INSTANCE_VOLUME_DEFAULT_OWNER_UID)
     data["disk_owner_gid"] = int(app_settings.INSTANCE_VOLUME_DEFAULT_OWNER_GID)
@@ -253,7 +254,10 @@ def _finish_clone(op, clone, warning):
             proxy.resize_mem(clone["memory"], clone["memory"])
         if clone.get("start"):
             c.refuse_start()  # put in maintenance while the disks were copied: the clone stays off
-            proxy.start()
+            added = proxy.start()
+            if utils.started("", added):
+                write(op.username, c.name, op.intent["name"], f"VM {op.intent['name']}: {utils.started('start the clone', added)}",
+                      True, op.client_ip, op.intent["uuid"])
     except libvirtError as err:
         notes += say(_("The clone is made, but not as asked: %(error)s"), error=err)
         write(op.username, c.name, op.intent["name"], f"VM {op.intent['name']}: resize or start the clone: "
@@ -311,7 +315,7 @@ def record_vm(op, owner):
     with transaction.atomic():
         vm = Instance.objects.get_or_create(compute_id=op.intent["compute"], uuid=op.intent["uuid"],
                                             defaults={"name": op.intent["name"]})[0]
-        if not owner and op.params.get("vm_group") and not vm.vm_group:
+        if op.params.get("vm_group") and not vm.vm_group:
             vm.vm_group = op.params["vm_group"]
             vm.save(update_fields=["vm_group"])
         if owner and op.user_id:
@@ -554,7 +558,7 @@ class RevertSnapshot(Kind):
         # the user's quota until it ends: the worker's check and the revert are one step to other
         # increases (a resize, another revert), as a resize's check and change are
         if not user.is_superuser and not instance.is_template:
-            plan.claims[claims.quota_key(user.pk)] = Claim.EXCLUSIVE
+            plan.claims.update(dict.fromkeys(claims.quota_keys(user), Claim.EXCLUSIVE))
         return plan
 
     def precheck(self, op, ctx):
@@ -1053,7 +1057,9 @@ class CreateInstance(Kind):
         from instances.views import CDROM_BUSES
 
         if not user.is_superuser:
-            raise PermissionDenied
+            from .own_vm import check
+
+            check(user, params)
         data = params
         c = get_object_or_404(Compute, pk=data["compute"])
         c.refuse_new_vms()
@@ -1133,13 +1139,22 @@ class CreateInstance(Kind):
             key = claims.volume_key(compute.pk, pool, name)
             if keys.get(key) != Claim.EXCLUSIVE:  # one given twice keeps its writable claim
                 keys[key] = Claim.SHARED if device == "cdrom" else Claim.EXCLUSIVE
+        intent = {"compute": compute.pk, "uuid": str(uuid4()), "name": params["name"]}
+        if not user.is_superuser:  # it counts in the quotas until its VM is recorded; no other increase is let in meanwhile
+            from .own_vm import quota_of
+
+            intent["quota"] = quota_of(params)
+            keys.update(dict.fromkeys(claims.quota_keys(user), Claim.EXCLUSIVE))
         return Plan(claims=keys, resource=claims.compute_key(compute.pk),
-                    label=f"{compute.name}/{params['name']}",
-                    intent={"compute": compute.pk, "uuid": str(uuid4()), "name": params["name"]})
+                    label=f"{compute.name}/{params['name']}", intent=intent)
 
     def precheck(self, op, ctx):
-        if op.user is None or not op.user.is_active or not op.user.is_superuser:
+        if op.user is None or not op.user.is_active:
             raise PermissionDenied
+        if not op.user.is_superuser:  # their access again; the quota was taken when the job was admitted
+            from .own_vm import check
+
+            check(op.user, op.params, quota=False)
         # a VM found on a host since the job was queued may have taken the name
         if Instance.objects.filter(name__exact=op.params["name"]).exists():
             raise util.OperationError(_("There is an instance with same name. Remove it and try again!"))
@@ -1282,7 +1297,7 @@ class CreateInstance(Kind):
                 raise util.OperationError(_("%(error)s. Remove these volumes by hand: %(volumes)s"),
                                           error=err, volumes=", ".join(leftovers)) from err
             raise
-        record_vm(op, owner=False)
+        record_vm(op, owner="quota" in op.intent)
         return {}
 
     def reconcile(self, op):
@@ -1292,7 +1307,7 @@ class CreateInstance(Kind):
         if data.get("cloud_init"):
             names.append(f"cidata-{op.intent['uuid']}.iso")
             pools.add(_seed_pool(data))
-        return vm_outcome(op, owner=False, volumes=names, pools=sorted(pools))
+        return vm_outcome(op, owner="quota" in op.intent, volumes=names, pools=sorted(pools))
 
     def log_entry(self, op, state):
         group = op.params.get("vm_group")
@@ -1544,9 +1559,10 @@ class MoveDisk(Kind):
     def plan(self, user, params):
         instance, move = _movable(user, params, submitting=True)
         plan = _vm_plan(params)
-        source_pool = move["volume"].storagePoolLookupByVolume().name()
-        name = os.path.basename(move["path"])
-        for pool, name in ((source_pool, name), (params["pool"], os.path.basename(move["dest"]))):
+        held = [(params["pool"], os.path.basename(move["dest"]))]
+        if move["volume"] is not None:
+            held.append((move["volume"].storagePoolLookupByVolume().name(), os.path.basename(move["path"])))
+        for pool, name in held:
             plan.claims[claims.volume_key(instance.compute_id, pool, name)] = Claim.EXCLUSIVE
         return plan
 
@@ -1558,20 +1574,20 @@ class MoveDisk(Kind):
     def run(self, op, ctx):
         instance, move = _movable(op.user, op.params)
         proxy = _proxy(instance)
-        ctx.record_intent(path=move["path"], dest=move["dest"])
+        ctx.record_intent(path=move["path"], named=move["named"], dest=move["dest"])
         ctx.set_phase(gettext_noop("Copying the disk"))
         try:
             proxy.move_disk(move)
         except libvirtError:
             op.refresh_from_db(fields=["cancel_requested"])
             # cancelled only when the copy stopped and the VM kept its file
-            if op.cancel_requested and proxy.disk_named(move["dev"]) == {move["path"]} \
+            if op.cancel_requested and proxy.disk_named(move["dev"]) == {move["named"]} \
                     and not (move["running"] and proxy.instance.blockJobInfo(move["dev"], 0)):
                 raise Cancelled from None
             raise
         # the move stands: a source file that cannot go is only left behind
         try:
-            if not utils.used_anywhere(move["path"]):
+            if move["volume"] is not None and not utils.used_anywhere(move["path"]):
                 move["volume"].delete(0)
                 return {"left_behind": []}
         except libvirtError:
@@ -1606,7 +1622,7 @@ class MoveDisk(Kind):
         named = proxy.disk_named(dev)
         if named == {dest}:
             return Outcome(Operation.SUCCEEDED, result={"left_behind": [path]})
-        if named == {path}:
+        if named == {op.intent.get("named", path)}:
             return Outcome(Operation.FAILED, error=say(_("The disk stayed in %(path)s; remove %(dest)s if it is there"),
                                                        path=path, dest=dest))
         return Outcome(Operation.UNCERTAIN, error=say(_("The definitions of %(dev)s name %(paths)s; check the VM"),
@@ -1836,7 +1852,9 @@ class _Power(Kind):
         instance = _instance(op.params["instance"])
         self.check(instance)
         ctx.record_intent(powering=True)  # libvirt is asked from here: recovery reads what it did
-        self.power(instance.proxy)
+        slots = self.power(instance.proxy)
+        if utils.started("", slots):
+            ctx.record_intent(pcie_slots=slots)
         return {}
 
     # recovery's word when the VM is not as the action leaves it
@@ -1850,7 +1868,7 @@ class _Power(Kind):
         return Outcome(Operation.FAILED, error=say(self.not_done))
 
     def log_entry(self, op, state):
-        return _log(op, state, self.action)
+        return _log(op, state, utils.started(self.action, op.intent.get("pcie_slots")))
 
 
 @register
@@ -1868,7 +1886,7 @@ class StartVM(_Power):
         instance.compute.refuse_start()
 
     def power(self, proxy):
-        proxy.start()
+        return proxy.start()
 
     def done(self, dom):  # running: not a guest that crashed while starting
         return dom is not None and dom.state()[0] == VIR_DOMAIN_RUNNING
@@ -2073,3 +2091,6 @@ class AutoBalance(Automated, MigrateInstance):
 
 
 register_periodic(automation.run)
+
+
+from . import remediation  # noqa: E402,F401  its kinds; it uses the names above

@@ -1006,7 +1006,7 @@ class RestoreBackup(Kind):
             tree.find("memory").get("unit", "KiB"), 1) // 1024
         disk = sum(f.capacity >> 30 for f in backup.files.filter(role=BackupFile.DISK))
         quota = {"cpus": int(tree.findtext("vcpu")), "memory": memory, "disk": disk}
-        exceeded = check_user_quota(user, 1, quota["cpus"], quota["memory"], quota["disk"])
+        exceeded = check_user_quota(user, 1, quota["cpus"], quota["memory"], quota["disk"], place=Instance(compute=compute))
         if exceeded == QUOTA_UNVERIFIED:
             raise util.OperationError(QUOTA_UNVERIFIED_TEXT)
         if exceeded:
@@ -1032,7 +1032,7 @@ class RestoreBackup(Kind):
         keys[claims.backup_key(backup.uuid)] = Claim.SHARED
         keys[claims.backup_target_key(backup.target_id)] = Claim.EXCLUSIVE
         if quota:  # a VM owner's: no other increase of their quota is admitted until the VM is recorded
-            keys[claims.quota_key(user.pk)] = Claim.EXCLUSIVE
+            keys.update(dict.fromkeys(claims.quota_keys(user), Claim.EXCLUSIVE))
         return Plan(
             claims=keys,
             resource=claims.backup_key(backup.uuid),

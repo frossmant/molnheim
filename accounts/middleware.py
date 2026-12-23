@@ -1,30 +1,34 @@
+from django.contrib.auth import logout
 from django.http import JsonResponse
 from django.shortcuts import redirect
-from django.utils.translation import gettext as _
 from django.urls import Resolver404, resolve
 
-from accounts.models import UserAttributes
+from accounts.gate import API_TEXT, EXPIRED, OTP, PASSWORD, barred
 
-ALLOWED_VIEWS = {"accounts:change_password", "accounts:logout", "accounts:login"}
+# the pages open to a user who must change their password, or set up a one-time code, first
+ALLOWED_VIEWS = {
+    PASSWORD: {"accounts:change_password", "accounts:logout", "accounts:login"},
+    OTP: {"accounts:otp_enroll", "accounts:logout", "accounts:login", "set_language"},
+}
 
 
 class ForcePasswordChangeMiddleware:
-    """Send users who must change their password (the generated admin one, or one
-    an administrator set) to the change form."""
+    """Sends users who must change their password (the generated admin one, or one an administrator
+    set) or set up a one-time code to that page, and signs out one whose access ended."""
 
     def __init__(self, get_response):
         self.get_response = get_response
 
     def __call__(self, request):
-        if request.user.is_authenticated and UserAttributes.objects.filter(
-            user=request.user, must_change_password=True
-        ).exists():
+        if request.user.is_authenticated and (why := barred(request.user)):
             try:
                 view_name = resolve(request.path_info).view_name
             except Resolver404:
                 view_name = None
-            if view_name not in ALLOWED_VIEWS:
+            if why == EXPIRED:
+                logout(request)
+            if why == EXPIRED or view_name not in ALLOWED_VIEWS[why]:
                 if request.path_info.startswith("/api/"):  # as for a token (accounts.auth)
-                    return JsonResponse({"detail": _("Change your password before using the API.")}, status=403)
-                return redirect("accounts:change_password")
+                    return JsonResponse({"detail": str(API_TEXT[why])}, status=403)
+                return redirect({EXPIRED: "accounts:login", PASSWORD: "accounts:change_password", OTP: "accounts:otp_enroll"}[why])
         return self.get_response(request)

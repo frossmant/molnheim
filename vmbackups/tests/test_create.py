@@ -219,6 +219,7 @@ class CreateBackupTests(TransactionTestCase):
         self.run_job(op)
         self.proxy.fs_freeze.assert_not_called()
         self.assertEqual(self.backup(op).consistency, Backup.CRASH)
+        jobs.finish(op, jobs.Outcome(Operation.SUCCEEDED))
         with self.assertRaisesMessage(OperationError, "guest agent does not answer"):
             self.submit(frozen=True)
 

@@ -5,7 +5,7 @@
 {% load operations %}
 {% load bootstrap_icons %}
 {% block title %}{% trans "Cluster Resources" %}{% endblock %}
-{% block page_heading %}{{ scope_title|default:"Balance" }}{% endblock %}
+{% block page_heading %}{{ scope_title|default:_("Balance") }}{% endblock %}
 {% block content %}
 {% include "fleet_context.html" %}
 {% if active_cluster %}
@@ -23,7 +23,7 @@
 <label for="auto-balance">{% trans "Automatically balance running VMs" %}</label>
 <div class="form-text">{% trans "At most one live move every 30 minutes. Requires sustained memory pressure, compatible networks and shared file disks. Protected VMs and templates are excluded from both actions." %}</div></div>
 <button name="save_automation" value="{{ active_cluster }}" class="btn btn-sm btn-primary">{% trans "Save automation" %}</button>
-{% if automation.status %}<span class="ms-2 small">{{ automation.status }}</span>{% endif %}
+{% if automation.status %}<span class="ms-2 small">{% trans automation.status %}</span>{% endif %}
 </form></section>
 {% endif %}
 {% if scope.site and not active_cluster %}<a class="d-inline-block mb-3" href="{% url 'computes' %}?{{ scope_query }}">← {{ scope.site }}{% if scope.customer %} / {{ scope.customer }}{% endif %}{% if scope.cluster %} / {{ scope.cluster }}{% endif %}</a>{% endif %}
@@ -132,6 +132,18 @@
 {% empty %}
 <p class="alert alert-secondary">{% trans "No migration recommendations. Balancing requires two available hosts in the same datacenter, customer and cluster." %}</p>
 {% endfor %}
+{% if stuck %}
+<details class="card card-body mb-4">
+    <summary>{% blocktrans count counter=stuck|length %}{{ counter }} running VM cannot move now and is left out{% plural %}{{ counter }} running VMs cannot move now and are left out{% endblocktrans %}</summary>
+    <ul class="small mt-2 mb-0">
+        {% for vm, reasons in stuck %}
+        <li class="text-break"><a href="{% url 'instances:instance' vm.pk %}">{{ vm.name }}</a> <span class="text-body-secondary">· {{ vm.compute.name }}</span>
+            {% for reason, names in reasons %}<div>{{ names|join:", " }}: {{ reason }}</div>{% endfor %}</li>
+        {% endfor %}
+    </ul>
+    <p class="small mt-2 mb-0"><a href="{% url 'tuning' %}?tab=hosts">{% trans "Compare the hosts' QEMU versions" %}</a></p>
+</details>
+{% endif %}
 {% endblock %}
 {% block script %}
 <script src="{% static 'js/balance.js' %}"></script>

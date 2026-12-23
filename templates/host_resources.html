@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n static %}
 {% block title %}{% trans "Host Resources" %}{% endblock %}
 {% block page_heading %}{% trans "Optimization" %}{% endblock %}
 {% block content %}
@@ -32,4 +32,8 @@
 </table>
 </div>
 <p class="form-text">{% trans "Storage shows the fullest active pool." %}</p>
+<h2 class="h5 mt-4">{% trans "QEMU versions" %}</h2>
+<p class="text-body-secondary">{% trans "A running VM moves only to a host whose QEMU has the VM's machine type, at the path the VM's settings name. Keep the hosts of a cluster on one version." %}</p>
+<div class="card" id="host-qemu" data-url="{% url 'tuning_host_qemu' %}" data-failed="{% trans "The hosts could not be read." %}"><p class="m-3">{% trans "Reading…" %}</p></div>
 {% endblock %}
+{% block script %}<script src="{% static 'js/host_qemu.js' %}"></script>{% endblock %}

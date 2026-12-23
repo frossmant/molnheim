@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% load i18n static operations django_bootstrap5 %}
+{% block title %}{% trans "New virtual machine" %}{% endblock %}
+{% block page_heading %}{% trans "New virtual machine" %}{% endblock %}
+{% block content %}
+<div class="card" style="max-width: 48rem">
+    <div class="card-body">
+        <form method="get" id="place-form" class="mb-3">
+            <label class="form-label" for="place">{% trans "Host" %}</label>
+            <select class="form-select" name="place" id="place">{% for key, name in places %}<option value="{{ key }}"{% if key == chosen %} selected{% endif %}>{{ name }}</option>{% endfor %}</select>
+        </form>
+        {% if form %}
+        <form method="post">{% csrf_token %}{% submission_key %}
+            <input type="hidden" name="place" value="{{ chosen }}">
+            {% bootstrap_form_errors form type="non_fields" %}
+            <div class="row g-3">
+                <div class="col-sm-6">{% bootstrap_field form.name %}</div>
+                <div class="col-sm-6">{% bootstrap_field form.guest_profile %}</div>
+                {% if flavors %}<div class="col-12"><span class="form-label d-block">{% trans "Size" %}</span>
+                    {% for flavor in flavors %}<button type="button" class="btn btn-sm btn-outline-secondary mb-1" data-vcpu="{{ flavor.vcpu }}" data-memory="{{ flavor.memory }}" data-disk="{{ flavor.disk }}">{{ flavor.label }}</button> {% endfor %}</div>{% endif %}
+                <div class="col-sm-4">{% bootstrap_field form.vcpu %}</div>
+                <div class="col-sm-4">{% bootstrap_field form.memory %}</div>
+                <div class="col-sm-4">{% bootstrap_field form.hdd_size %}</div>
+                <div class="col-sm-6">{% bootstrap_field form.storage %}</div>
+                <div class="col-sm-6">{% bootstrap_field form.networks %}</div>
+                <div class="col-12">{% bootstrap_field form.iso %}</div>
+            </div>
+            <p class="form-text">{% trans "The virtual machine is yours when it is made, and counts in your quota. It is shut off: start it from its page." %}</p>
+            <button class="btn btn-primary">{% trans "Create" %}</button>
+            <a class="btn btn-outline-secondary" href="{% url 'instances:index' %}">{% trans "Cancel" %}</a>
+        </form>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+{% block script %}<script src="{% static 'js/own_vm.js' %}"></script>{% endblock %}

@@ -162,7 +162,7 @@ class StatsScriptTestCase(TestDriverVM, TestCase):
         script = STATS_JS.read_text()
         js = """
         const vm = require("vm");
-        const charts = [], requests = [], handlers = {};
+        const charts = [], requests = [], handlers = {}, resources = {}, polling = [];
         let poll, fail = false;
         const canvas = {get: () => ({getContext: () => ({})})};
         const $ = () => canvas;
@@ -176,13 +176,14 @@ class StatsScriptTestCase(TestDriverVM, TestCase):
                 return {dataset: DATASET,
                         querySelectorAll: (selector) => CANVASES.filter((c) => selector.includes(Object.keys(c.dataset)[0]))};
             }
+            if (id === "resize-tab") return {addEventListener: (name, handler) => { resources[name] = handler; }};
             if (id === "logs-tab") return null;
             return {};
         }
         const page = {
             $,
             document: {body: {}, documentElement: {lang: "en"}, getElementById,
-                       querySelector: () => ({addEventListener: (name, handler) => { handlers[name] = handler; }})},
+                       querySelector: () => ({classList: {contains: () => true}, addEventListener: (name, handler) => { handlers[name] = handler; }})},
             // Chart.js adds the lists a config leaves out
             getComputedStyle: () => ({getPropertyValue: () => ""}),
             Chart: Object.assign(function (canvas, config) {
@@ -192,12 +193,16 @@ class StatsScriptTestCase(TestDriverVM, TestCase):
                 this.update = () => {};
                 charts.push(this);
             }, {defaults: {}}),
-            pollWhileVisible: (interval, request, onData, first) => { poll = {interval, first, request, onData}; return {}; },
+            pollWhileVisible: (interval, request, onData, first) => { poll = {interval, first, request, onData};
+                return {stop: () => polling.push("stop"), start: () => polling.push("start")}; },
         };
         const context = vm.createContext(page);
         vm.runInContext(CHARTS, context);
         vm.runInContext(SCRIPT, context);
         handlers["shown.bs.tab"]();
+        resources["hidden.bs.tab"]();
+        resources["shown.bs.tab"]();
+        require("assert").deepStrictEqual(polling, ["stop", "start"]);
         const answer = (cpu, sample) => ({cpudata: cpu, window: 9.9, sample: sample, timeline: "t",
                                           memdata: {used: 1024, total: 1024},
                                           // vdb was attached after the page loaded

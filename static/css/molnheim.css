@@ -1039,3 +1039,10 @@ html[data-density=compact] .molnheim-nav .nav-link { padding-block:.32rem; }
 @media (max-width:991px) { .tree-resizer { display:none; } }
 .tree-preview { position:fixed; inset:auto; margin:0; max-width:min(19rem,90vw); pointer-events:none; white-space:pre-line; overflow-wrap:anywhere; }
 .tree-preview:not(:popover-open) { display:none; }
+
+/* Keep the operations menu outside the tab strip's scroll clipping area. */
+#navbtn.object-tabs { overflow:visible; flex-wrap:wrap; }
+#vm-operations:has(.dropdown-item.active) > button { border-bottom-color:var(--bs-primary); color:var(--bs-body-color); }
+#vm-operations .dropdown-item { border:0; padding:.5rem .85rem; color:var(--bs-body-color); }
+#vm-operations .dropdown-item.active { background:var(--bs-primary-bg-subtle); color:var(--bs-primary-text-emphasis); }
+#vm-operations .dropdown-item svg { margin-right:.4rem; }

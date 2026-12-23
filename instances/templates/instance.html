@@ -78,8 +78,7 @@
             {% if instance.is_template %}{% include "instances/overview_summary.html" %}{% endif %}
         </div>
         <div class="card-footer p-1">
-            {# p-1 inside the scroller keeps the focus ring from being clipped #}
-            <ul class="nav object-tabs flex-nowrap overflow-x-auto gap-1 p-1 small" id="navbtn" role="tablist" aria-label="{% trans "VM actions" %}">
+            <ul class="nav object-tabs flex-wrap gap-1 p-1 small" id="navbtn" role="tablist" aria-label="{% trans "VM actions" %}">
                 {# a template is cloned, not run: no power, access, snapshots or stats #}
                 {# and each user has the tabs of what they may do here #}
                 {% if not instance.is_template %}
@@ -102,34 +101,54 @@
                     <button class="nav-link text-nowrap px-2" id="resizevm_disk-tab" aria-controls="resizevm_disk" data-bs-toggle="pill" data-bs-target="#resizevm_disk" type="button" role="tab" aria-selected="false">{% bs_icon 'device-hdd' %} {% trans "Storage" %}</button>
                 </li>
                 {% endif %}
-                {% if can_snapshot and not instance.is_template %}
+                {% if not can_change and can_see_details and not instance.is_template %}
                 <li class="nav-item" role="presentation">
-                    <button class="nav-link text-nowrap px-2" id="snapshots-tab" aria-controls="snapshots" data-bs-toggle="pill" data-bs-target="#snapshots" type="button" role="tab" aria-selected="false">{% bs_icon 'camera' %} {% trans "Snapshot" %}</button>
+                    <button class="nav-link text-nowrap px-2" id="graphics-tab" aria-controls="graphics" data-bs-toggle="pill" data-bs-target="#graphics" type="button" role="tab" aria-selected="false">{% bs_icon 'bar-chart-line' %} {% trans "Resources" %}</button>
                 </li>
                 {% endif %}
                 {% if request.user.is_superuser and show_settings %}
+                {% if not can_change %}
                 <li class="nav-item" role="presentation">
-                    <button class="nav-link text-nowrap px-2" id="migrate-tab" aria-controls="migrate" data-bs-toggle="pill" data-bs-target="#migrate" type="button" role="tab" aria-selected="false">{% bs_icon 'arrow-left-right' %} {% trans "Migrate" %}</button>
+                    <button class="nav-link px-2" data-bs-toggle="pill" data-bs-target="#disks" type="button" role="tab" aria-controls="disks" aria-selected="false">{% bs_icon 'device-hdd' %} {% trans "Storage" %}</button>
                 </li>
                 {% endif %}
-                {% if can_clone %}
                 <li class="nav-item" role="presentation">
-                    <button class="nav-link text-nowrap px-2" id="clone-tab" aria-controls="clone" data-bs-toggle="pill" data-bs-target="#clone" type="button" role="tab" aria-selected="false">{% bs_icon 'copy' %} {% trans "Clone" %}</button>
-                </li>
-                {% endif %}
-                {% if show_settings %}
-                <li class="nav-item" role="presentation">
-                    <button class="nav-link text-nowrap px-2" id="settings-tab" aria-controls="settings" data-bs-toggle="pill" data-bs-target="#settings" type="button" role="tab" aria-selected="false">{% bs_icon 'gear-wide-connected' %} {% trans "Settings" %}</button>
-                </li>
-                {% endif %}
-                {% if can_see_details and not instance.is_template %}
-                <li class="nav-item" role="presentation">
-                    <button class="nav-link text-nowrap px-2" id="graphics-tab" aria-controls="graphics" data-bs-toggle="pill" data-bs-target="#graphics" type="button" role="tab" aria-selected="false">{% bs_icon 'bar-chart-line' %} {% trans "Stats" %}</button>
+                    <button class="nav-link px-2" id="network-tab" data-bs-toggle="pill" data-bs-target="#network" type="button" role="tab" aria-controls="network" aria-selected="false">{% bs_icon 'ethernet' %} {% trans "Network" %}</button>
                 </li>
                 {% endif %}
                 {% if backups %}
                 <li class="nav-item" role="presentation">
                     <button class="nav-link text-nowrap px-2" id="backups-tab" aria-controls="backups" data-bs-toggle="pill" data-bs-target="#backups" type="button" role="tab" aria-selected="false">{% bs_icon 'archive' %} {% trans "Backups" %}</button>
+                </li>
+                {% endif %}
+                {% if can_snapshot and not instance.is_template or request.user.is_superuser and show_settings or can_clone %}
+                <li class="dropdown" role="presentation" id="vm-operations">
+                    <button type="button" class="nav-link dropdown-toggle px-2" data-bs-toggle="dropdown" aria-expanded="false">{% bs_icon 'layers' %} {% trans "Operations" %}</button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                        {% if can_snapshot and not instance.is_template %}
+                        <li class="nav-item" role="presentation">
+                            <button class="dropdown-item" id="snapshots-tab" aria-controls="snapshots" data-bs-toggle="pill" data-bs-target="#snapshots" type="button" role="tab" aria-selected="false">{% bs_icon 'camera' %} {% trans "Snapshots" %}</button>
+                        </li>
+                        {% endif %}
+                        {% if request.user.is_superuser and show_settings %}
+                        <li class="nav-item" role="presentation">
+                            <button class="dropdown-item" id="migrate-tab" aria-controls="migrate" data-bs-toggle="pill" data-bs-target="#migrate" type="button" role="tab" aria-selected="false">{% bs_icon 'arrow-left-right' %} {% trans "Migrate" %}</button>
+                        </li>
+                        {% endif %}
+                        {% if can_clone %}
+                        <li class="nav-item" role="presentation">
+                            <button class="dropdown-item" id="clone-tab" aria-controls="clone" data-bs-toggle="pill" data-bs-target="#clone" type="button" role="tab" aria-selected="false">{% bs_icon 'copy' %} {% trans "Clone" %}</button>
+                        </li>
+                        {% endif %}
+                        {% if request.user.is_superuser and not instance.is_template %}
+                        <li><a class="dropdown-item" href="{% url 'instances:manage' instance.pk %}#scheduled-power"><i class="bi bi-clock" aria-hidden="true"></i> {% trans "Scheduled power" %}</a></li>
+                        {% endif %}
+                    </ul>
+                </li>
+                {% endif %}
+                {% if show_settings %}
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link text-nowrap px-2" id="settings-tab" aria-controls="settings" data-bs-toggle="pill" data-bs-target="#settings" type="button" role="tab" aria-selected="false">{% bs_icon 'gear-wide-connected' %} {% trans "Settings" %}</button>
                 </li>
                 {% endif %}
             </ul>
@@ -144,12 +163,18 @@
             {% if can_see_details %}{% include 'instances/overview_tab.html' %}{% endif %}
             {% if can_access %}{% include 'instances/access_tab.html' %}{% endif %}
             {% endif %}
-            {% if can_change %}{% include 'instances/resize_tab.html' %}{% endif %}
+            {% if can_change %}
+                {% include 'instances/resize_tab.html' %}
+                {% include 'instances/storage_tab.html' %}
+            {% elif request.user.is_superuser and show_settings %}
+                {% include 'instances/disk_devices.html' %}
+            {% endif %}
+            {% if request.user.is_superuser and show_settings %}{% include 'instances/network_tab.html' %}{% endif %}
             {% if can_snapshot and not instance.is_template %}{% include 'instances/snapshots_tab.html' %}{% endif %}
             {% if request.user.is_superuser and show_settings %}{% include 'instances/migrate_tab.html' %}{% endif %}
             {% if can_clone %}{% include 'instances/clone_tab.html' %}{% endif %}
             {% if show_settings %}{% include 'instances/settings_tab.html' %}{% endif %}
-            {% if can_see_details and not instance.is_template %}{% include 'instances/stats_tab.html' %}{% endif %}
+            {% if not can_change and can_see_details and not instance.is_template %}{% include 'instances/stats_tab.html' %}{% endif %}
             {% if backups %}{% include 'vmbackups/vm_tab.html' %}{% endif %}
 
         </div>

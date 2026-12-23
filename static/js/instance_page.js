@@ -476,7 +476,7 @@
 
     // A user can switch tabs after following a shortcut. Selecting the same
     // shortcut again would leave the URL unchanged and fire no hashchange.
-    ["tree-actions", "vm-summary", "vm-notifications"].forEach(id => document.getElementById(id)?.addEventListener("click", event => {
+    ["tree-actions", "vm-summary", "vm-notifications", "vm-meters"].forEach(id => document.getElementById(id)?.addEventListener("click", event => {
         const link = event.target.closest("a");
         if (link?.hash && link.href === location.href && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
             event.preventDefault();
@@ -492,7 +492,7 @@
         const isPane = target.classList.contains("tab-pane");
         // the notifications are a part of the Overview tab
         const holder = isPane ? null : target.closest(".tab-pane");
-        if (holder) show_tab("#" + holder.id);
+        if (holder) restoreInstanceTab(document, "#" + holder.id, show_tab, load_osinfo);
         if (holder || isPane && target.getBoundingClientRect().top < 0) target.scrollIntoView();
     }
 
@@ -500,8 +500,8 @@
     window.addEventListener("hashchange", openSection);
     restoreInstanceTab(document, location.hash || summary.dataset.opensOn, show_tab, load_osinfo);
     // none open (a template has no Access tab): the first section the page has
-    if (!document.querySelector("#navbtn .nav-link.active")) {
-        var first = document.querySelector("#navbtn .nav-link");
+    if (!document.querySelector("#navbtn [role=tab].active")) {
+        var first = document.querySelector("#navbtn [role=tab]");
         if (first) { show_tab(first.getAttribute("data-bs-target")); }
     }
 })();

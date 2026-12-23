@@ -29,7 +29,7 @@
 <div class="col-lg-6">
 {% if not vm.is_template %}
 <section class="card mb-3">
-<h2 class="card-header h6">{% trans "Scheduled power" %}</h2>
+<h2 class="card-header h6" id="scheduled-power">{% trans "Scheduled power" %}</h2>
 <div class="card-body">
   <form method="post">{% csrf_token %}
     <fieldset {% if vm.compute.read_only %}disabled{% endif %}>

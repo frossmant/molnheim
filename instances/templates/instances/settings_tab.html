@@ -5,43 +5,34 @@
 {% load vm_states %}
 {% load operations %}
 <div class="tab-pane" id="settings" role="tabpanel">
-    {% if request.user.is_superuser and not instance.is_template and not compute.read_only %}
-    <form class="card card-body mb-3" method="post" action="{% url 'instances:rename_vm' instance.pk %}">
-        {% csrf_token %}{% submission_key %}
-        <div class="d-flex align-items-center gap-2 flex-wrap">
-          <label for="rename-vm">{% trans "VM name" %}</label>
-          <input class="form-control w-auto" id="rename-vm" name="name" value="{{ instance.name }}" required maxlength="64">
-          <button class="btn btn-outline-primary" {% if instance.status != 5 or instance.protected or instance.has_managed_save_image %}disabled{% endif %}>{% trans "Rename VM" %}</button>
-          <small class="text-body-secondary">{% trans "Requires a powered-off, unprotected VM without a saved state." %}</small>
-        </div>
-    </form>
-    {% endif %}
     <!-- Nav tabs -->
     <div class="card settings-layout">
     <div class="settings-menu">
     <ul class="nav nav-pills p-2 small" role="tablist" aria-label="{% trans 'VM settings' %}">
+        {% if can_change %}
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#options" type="button" role="tab" aria-controls="options" aria-selected="true">
+                    {% trans "General" %}
+                </button>
+            </li>
+        {% endif %}
         {% if can_see_details and instance.guest_agent_ready %}
             <li class="nav-item" role="presentation">
                 <button class="px-1 nav-link" data-bs-toggle="tab" id="osinfo-tab" data-bs-target="#osinfo" type="button" role="tab" aria-controls="osinfo" aria-selected="false">
-                    <span>{% bs_icon 'info-circle' %} </span>
+                    <span>{% trans "OS details" %} </span>
                 </button>
             </li>
         {% endif %}
         {% if request.user.is_superuser %}
-            <li role="presentation" class="settings-label">{% trans "Firmware" %}</li>
+            <li role="presentation" class="settings-label">{% trans "System" %}</li>
             <li class="nav-item" role="presentation">
-                <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#boot_opt" type="button" role="tab" aria-controls="boot_opt" aria-selected="true">
-                    {% trans "Boot" %}
+                <button class="nav-link{% if not can_change %} active{% endif %}" data-bs-toggle="tab" data-bs-target="#boot_opt" type="button" role="tab" aria-controls="boot_opt" aria-selected="{{ can_change|yesno:'false,true' }}">
+                    {% trans "Firmware and boot" %}
                 </button>
             </li>
             <li role="presentation" class="settings-label">{% trans "Hardware" %}</li>
             <li class="nav-item" role="presentation">
                 <button class="nav-link" data-bs-toggle="tab" data-bs-target="#processor" type="button" role="tab" aria-controls="processor" aria-selected="false">{% trans "CPU and RAM" %}</button>
-            </li>
-            <li class="nav-item" role="presentation">
-                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#disks" type="button" role="tab" aria-controls="disks" aria-selected="false">
-                    {% trans "Disk" %}
-                </button>
             </li>
         {% endif %}
         {% if can_own_hardware %}
@@ -55,14 +46,7 @@
         {% if can_manage_console %}
             <li class="nav-item" role="presentation">
                 <button class="nav-link" data-bs-toggle="tab" data-bs-target="#vncsettings" type="button" role="tab" aria-controls="vncsettings" aria-selected="false">
-                    {% trans "Console" %}
-                </button>
-            </li>
-        {% endif %}
-        {% if request.user.is_superuser %}
-            <li class="nav-item" role="presentation">
-                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#network" type="button" role="tab" aria-controls="network" aria-selected="false">
-                    {% trans "Network" %}
+                    {% trans "Console and graphics" %}
                 </button>
             </li>
         {% endif %}
@@ -73,20 +57,16 @@
                 </button>
             </li>
         {% endif %}
-        {% if request.user.is_superuser or can_change %}
-            <li role="presentation" class="settings-label">{% trans "Advanced" %}</li>
-        {% endif %}
         {% if request.user.is_superuser %}
+            <li role="presentation" class="settings-label">{% trans "Advanced" %}</li>
+            {% if can_change %}
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#advanced" type="button" role="tab" aria-controls="advanced" aria-selected="false">{% trans "Guest devices and recovery" %}</button>
+            </li>
+            {% endif %}
             <li class="nav-item" role="presentation">
                 <button class="nav-link" data-bs-toggle="tab" data-bs-target="#xmledit" type="button" role="tab" aria-controls="xmledit" aria-selected="false">
                     {% trans "XML" %}
-                </button>
-            </li>
-        {% endif %}
-        {% if can_change %}
-            <li class="nav-item" role="presentation">
-                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#options" type="button" role="tab" aria-controls="options" aria-selected="false">
-                    {% trans "Options" %}
                 </button>
             </li>
         {% endif %}
@@ -94,7 +74,7 @@
             <li role="presentation" class="settings-label">{% trans "Access" %}</li>
             <li class="nav-item" role="presentation">
                 <button class="nav-link" data-bs-toggle="tab" data-bs-target="#users" type="button" role="tab" aria-controls="users" aria-selected="false">
-                    {% trans "Users" %}
+                    {% trans "Permissions" %}
                 </button>
             </li>
         {% endif %}
@@ -118,7 +98,7 @@
         <div role="tabpanel" class="tab-pane" id="processor">
             <div id="processor-form" data-url="{% url 'instances:processor_form' instance.pk %}" data-failed="{% trans 'Could not load CPU and RAM settings.' %}">{% trans "Loading…" %}</div>
         </div>
-        <div role="tabpanel" class="tab-pane active" id="boot_opt">
+        <div role="tabpanel" class="tab-pane{% if not can_change %} active{% endif %}" id="boot_opt">
             {% with fw=instance.firmware %}
             <div class="mb-3 border-bottom pb-3 text-break"><strong>{% trans "Firmware" %}</strong> · {{ fw.loader|default:"BIOS" }} {{ fw.type|default:"" }}</div>
             {% endwith %}
@@ -159,324 +139,6 @@
                         </div>
                         <p class="small text-body-secondary mb-0" id="bootmenu-help">{% trans "Show a device chooser when the VM starts." %}</p>
                     </form>
-                </div>
-            </section>
-        </div>
-        <div role="tabpanel" class="tab-pane" id="disks">
-            {# its CD-ROM drives, then its disks as list rows; the forms are those of the actions #}
-            {% if instance.status != 5 %}
-            <p class="small text-body-secondary">{% bs_icon 'lock' %} {% trans "The VM is running: CD-ROM drives added now use the USB or SCSI bus. A SATA or IDE CD-ROM drive you detach goes at the next start. Shut the VM down to detach or delete disks." %}</p>
-            {% endif %}
-            <section class="mb-4" aria-labelledby="media-heading">
-                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
-                    <h2 class="h6 mb-0" id="media-heading">{% trans "Removable media" %}</h2>
-                    <div class="d-flex gap-2">
-                        {# the pools are read again: an ISO image copied to one by hand is listed then #}
-                        <form method="post" action="{% url 'instances:refresh_iso' instance.id %}">{% csrf_token %}
-                            <button type="submit" class="btn btn-sm btn-outline-secondary" title="{% trans "Read the storage pools again: an ISO image copied to a pool by hand is listed then" %}">{% bs_icon 'arrow-clockwise' %} {% trans "Refresh ISO list" %}</button>
-                        </form>
-                        {% include 'add_instance_cdrom.html' %}
-                    </div>
-                </div>
-                {% for cd in instance.media %}
-                <div class="card mb-2">
-                    <form class="card-body" method="post" action="{% if cd.image %}{% url 'instances:unmount_iso' instance.id %}{% else %}{% url 'instances:mount_iso' instance.id %}{% endif %}">
-                        {% csrf_token %}
-                        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
-                            <div class="d-flex align-items-center gap-3">
-                                <span class="fs-4 text-body-secondary" aria-hidden="true">{% bs_icon 'disc' %}</span>
-                                <div>
-                                    <div class="fw-semibold">{% trans "CD-ROM" %} {{ forloop.counter }}</div>
-                                    <div class="small text-body-secondary">{{ cd.dev }} · {{ cd.bus }} · {% if cd.image %}{{ cd.image }}{% else %}{% trans "No media" %}{% endif %}</div>
-                                </div>
-                            </div>
-                            {% if cd.leaving %}
-                            <span class="badge text-bg-light border">{% trans "Removed at the next start" %}</span>
-                            {% else %}
-                            <button type="submit" class="btn btn-sm btn-outline-secondary" formaction="{% url 'instances:detach_cdrom' instance.id cd.dev %}" formmethod="post">{% trans "Detach" %}</button>
-                            {% endif %}
-                        </div>
-                        {% if cd.bus == "usb" %}
-                        {# libvirt has no empty USB drive: it is detached, not ejected #}
-                        {% elif cd.image %}
-                        <input type="hidden" name="path" value="{{ cd.path }}">
-                        <button type="submit" class="btn btn-sm btn-outline-secondary" value="{{ cd.dev }}" name="umount_iso">{% bs_icon 'eject' %} {% trans "Unmount" %}</button>
-                        {% elif not cd.leaving %}
-                        <label class="form-label small" for="media-{{ cd.dev }}">{% trans "ISO image" %}</label>
-                        <div class="row g-2">
-                            <div class="col-12 col-sm">
-                                <select name="media" class="form-select form-select-sm" id="media-{{ cd.dev }}">
-                                {% for iso in instance.media_iso %}
-                                    <option value="{{ iso }}">{{ iso }}</option>
-                                {% empty %}
-                                    <option value="none">{% trans "None" %}</option>
-                                {% endfor %}
-                                </select>
-                            </div>
-                            <div class="col-12 col-sm-auto d-grid">
-                                <button type="submit" class="btn btn-sm btn-primary" name="mount_iso" value="{{ cd.dev }}"{% if not instance.media_iso %} disabled{% endif %}>{% trans "Mount" %}</button>
-                            </div>
-                        </div>
-                        {% endif %}
-                    </form>
-                </div>
-                {% empty %}
-                <p class="small text-body-secondary mb-0">{% trans "The VM has no CD-ROM drive." %}</p>
-                {% endfor %}
-            </section>
-            <section aria-labelledby="disks-heading">
-                {% if instance.config_disks|length > 1 %}<input type="search" class="form-control form-control-sm mb-2" data-filter-devices aria-label="{% trans 'Filter by disk name, bus or image' %}" placeholder="{% trans 'Filter by disk name, bus or image' %}">{% endif %}
-                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
-                    <h2 class="h6 mb-0" id="disks-heading">{% trans "Disks" %} <span class="text-body-secondary fw-normal">· {{ instance.config_disks|length }}</span></h2>
-                    {% include 'add_instance_volume.html' %}
-                </div>
-                <div class="card">
-                <div class="list-group list-group-flush">
-                {% for disk in instance.config_disks %}
-                    <article class="list-group-item py-3" aria-labelledby="disk-{{ disk.dev }}">
-                        <div class="row g-3 align-items-start small">
-                            <div class="col-12 col-md-2">
-                                <h3 class="h6 mb-1" id="disk-{{ disk.dev }}">{% bs_icon 'device-hdd' %} {{ disk.dev }}</h3>
-                                <div class="text-body-secondary">{{ disk.bus }} · {{ disk.format }}</div>
-                            </div>
-                            <div class="col-12 col-md-6">
-                                {% if disk.storage is None %}
-                                <div class="alert alert-danger mb-0">{% trans "Error getting disk info" %}</div>
-                                {% else %}
-                                {% widthratio disk.used disk.size 100 as used_percent %}
-                                {# a qcow2 file's metadata can take it past its capacity: the bar stops full #}
-                                {% if used_percent|add:0 > 100 %}{% widthratio 100 1 1 as used_percent %}{% endif %}
-                                <div class="d-flex flex-wrap justify-content-between gap-1">
-                                    <strong>{% trans "Capacity" %} {{ disk.size|binary_size }}</strong>
-                                    <span class="text-body-secondary">{% blocktrans with used=disk.used|binary_size %}{{ used }} used{% endblocktrans %}</span>
-                                </div>
-                                <div class="progress my-2" style="height: .25rem;" role="progressbar" aria-label="{% blocktrans with dev=disk.dev %}{{ dev }} used{% endblocktrans %}" aria-valuenow="{{ used_percent }}" aria-valuemin="0" aria-valuemax="100">
-                                    <div class="progress-bar" style="width: {{ used_percent }}%"></div>
-                                </div>
-                                <div><span class="text-body-secondary">{% trans "Storage pool" %}</span> <strong>{{ disk.storage }}</strong></div>
-                                <div class="text-body-secondary text-break"><span class="visually-hidden">{% trans "Source" %}: </span>{{ disk.path }}</div>
-                                {% endif %}
-                            </div>
-                            <div class="col-12 col-md-4 d-flex flex-wrap justify-content-md-end gap-2">
-                                <form class="d-inline" action="{% url 'instances:edit_volume' instance.id %}" method="post" aria-label="{% trans "Edit disk form" %}">
-                                    {% csrf_token %}
-                                    <input type="hidden" name="path" value="{{ disk.path|default:'' }}">
-                                    <input type="hidden" name="dev" value="{{ disk.dev }}">
-                                    <input type="hidden" name="storage" value="{{ disk.storage }}">
-                                    <input type="hidden" name="name" value="{{ disk.image }}">
-                                    {% include 'instances/edit_instance_volume.html' with id=forloop.counter0 %}
-                                </form>
-                                {% if request.user.is_superuser %}{% include 'instances/move_disk.html' with id=forloop.counter0 %}{% endif %}
-                                <form class="d-inline" action="{% url 'instances:detach_vol' instance.id %}" method="post">
-                                    {% csrf_token %}
-                                    <input type="hidden" name="path" value="{{ disk.path|default:'' }}">
-                                    <input type="hidden" name="dev" value="{{ disk.dev }}">
-                                    <input type="hidden" name="storage" value="{{ disk.storage }}">
-                                    <input type="hidden" name="name" value="{{ disk.image }}">
-                                    <button type="submit" class="btn btn-sm btn-outline-secondary" value="{{ disk.dev }}"{% if instance.status != 5 %} disabled{% endif %} data-confirm="{% blocktrans with dev=disk.dev %}Detach {{ dev }}? Its file is kept.{% endblocktrans %}">{% trans "Detach" %}</button>
-                                </form>
-                                <form class="d-inline" action="{% url 'instances:delete_vol' instance.id %}" method="post">
-                                    {% csrf_token %}
-                                    <input type="hidden" name="path" value="{{ disk.path|default:'' }}">
-                                    <input type="hidden" name="dev" value="{{ disk.dev }}">
-                                    <input type="hidden" name="storage" value="{{ disk.storage }}">
-                                    <input type="hidden" name="name" value="{{ disk.image }}">
-                                    <button type="submit" class="btn btn-sm btn-outline-danger"{% if instance.status != 5 %} disabled{% endif %} data-confirm="{% blocktrans with dev=disk.dev %}Delete {{ dev }}? It is detached and its file and data are removed.{% endblocktrans %}">{% trans "Delete" %}</button>
-                                </form>
-                            </div>
-                        </div>
-                        <details class="small mt-2">
-                            <summary class="text-body-secondary">{% trans "Device details" %}</summary>
-                            <dl class="row mb-0 mt-2" style="max-width: 32rem">
-                                <dt class="col-6 fw-normal text-body-secondary">{% trans "Cache" %}</dt><dd class="col-6 mb-1">{{ disk.cache }}</dd>
-                                <dt class="col-6 fw-normal text-body-secondary">{% trans "IO mode" %}</dt><dd class="col-6 mb-1">{{ disk.io }}</dd>
-                                <dt class="col-6 fw-normal text-body-secondary">{% trans "Discard" %}</dt><dd class="col-6 mb-1">{{ disk.discard }}</dd>
-                                <dt class="col-6 fw-normal text-body-secondary">{% trans "Detect zeroes" %}</dt><dd class="col-6 mb-1">{{ disk.detect_zeroes }}</dd>
-                                <dt class="col-6 fw-normal text-body-secondary">{% trans "Serial" %}</dt><dd class="col-6 mb-1">{{ disk.serial|default:"—" }}</dd>
-                                <dt class="col-6 fw-normal text-body-secondary">{% trans "Read-only" %}</dt><dd class="col-6 mb-1">{{ disk.readonly|yesno }}</dd>
-                                <dt class="col-6 fw-normal text-body-secondary">{% trans "Shareable" %}</dt><dd class="col-6 mb-1">{{ disk.shareable|yesno }}</dd>
-                                <dt class="col-6 fw-normal text-body-secondary">{% trans "I/O limit" %}</dt>
-                                {% with running=disk|running_limit:instance %}
-                                <dd class="col-6 mb-0">{% if disk.iotune_custom %}{% trans "Set in the VM's XML" %}{% elif disk.iops or disk.mibps %}{% blocktrans with iops=disk.iops|default:"–" mibps=disk.mibps|default:"–" %}{{ iops }} IOPS, {{ mibps }} MiB/s{% endblocktrans %}{% else %}{% trans "None" %}{% endif %}
-                                    {# the running VM's, when the next start's above differs from it #}
-                                    {% if running %}<div class="text-body-secondary">{% if running.2 %}{% trans "Running: set in the VM's XML" %}{% elif running.0 or running.1 %}{% blocktrans with iops=running.0|default:"–" mibps=running.1|default:"–" %}Running: {{ iops }} IOPS, {{ mibps }} MiB/s{% endblocktrans %}{% else %}{% trans "Running: none" %}{% endif %}</div>{% endif %}</dd>
-                                {% endwith %}
-                            </dl>
-                            {% with running=disk|running_limit:instance %}{% if request.user.is_superuser and not disk.iotune_custom and not running.2 %}
-                            {# reads and writes together; applied at once on a running VM #}
-                            <form class="d-flex flex-wrap align-items-end gap-2 mt-2" action="{% url 'instances:set_disk_limit' instance.id %}" method="post">{% csrf_token %}
-                                <input type="hidden" name="dev" value="{{ disk.dev }}">
-                                <input type="hidden" name="path" value="{{ disk.path|default:'' }}">
-                                <div>
-                                    <label class="form-label mb-1" for="iops-{{ disk.dev }}">{% trans "IOPS" %}</label>
-                                    <input class="form-control form-control-sm" type="number" min="0" max="10000000" name="iops" id="iops-{{ disk.dev }}" value="{{ disk.iops }}" required style="width: 8rem">
-                                </div>
-                                <div>
-                                    <label class="form-label mb-1" for="mibps-{{ disk.dev }}">{% trans "MiB/s" %}</label>
-                                    <input class="form-control form-control-sm" type="number" min="0" max="1000000" name="mibps" id="mibps-{{ disk.dev }}" value="{{ disk.mibps }}" required style="width: 8rem">
-                                </div>
-                                <button type="submit" class="btn btn-sm btn-outline-secondary">{% trans "Set the limit" %}</button>
-                                <span class="form-text w-100 mt-0">{% trans "Reads and writes together; 0: no limit. A running VM gets it at once." %}</span>
-                            </form>
-                            {% endif %}{% endwith %}
-                        </details>
-                    </article>
-                {% endfor %}
-                </div>
-                </div>
-                {% if instance.status == 1 and request.user.is_superuser %}
-                {# the guest agent trims its file systems' free space; a disk passes it to its image only with discard unmap #}
-                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 small mt-3">
-                    <span class="text-body-secondary">{% if instance.discard_unmap %}{% trans "Free space the guest no longer uses in the image files." %}{% else %}{% trans "No disk has the discard mode unmap while the VM runs: trimming frees no space in its image files. Set it in a disk's device details; it takes effect at the next start." %}{% endif %}</span>
-                    <form action="{% url 'instances:fstrim' instance.id %}" method="post">{% csrf_token %}{% submission_key %}
-                        <button type="submit" class="btn btn-sm btn-outline-secondary"{% if not instance.guest_agent_ready %} disabled title="{% trans "The guest agent is not connected" %}"{% endif %}>{% trans "Free unused space" %}</button>
-                    </form>
-                </div>
-                {% endif %}
-            </section>
-        </div>
-        <div role="tabpanel" class="tab-pane" id="network">
-            {# a row per NIC in one list, as the disks; its QoS limits fold out like its device details #}
-            <section aria-labelledby="nics-heading">
-                {% if instance.config_networks|length > 1 %}<input type="search" class="form-control form-control-sm mb-2" data-filter-devices aria-label="{% trans 'Filter by network, MAC or IP' %}" placeholder="{% trans 'Filter by network, MAC or IP' %}">{% endif %}
-                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
-                    <h2 class="h6 mb-0" id="nics-heading">{% trans "Network devices" %} <span class="text-body-secondary fw-normal">({{ instance.config_networks|length }})</span></h2>
-                    {% include 'add_instance_network_block.html' %}
-                </div>
-                <div class="card">
-                <div class="list-group list-group-flush">
-                {% for network in instance.config_networks %}
-                    <article class="list-group-item py-3 vm-nic" aria-labelledby="nic-{{ forloop.counter0 }}">
-                        {# the NIC as a cable from the VM to its source: solid while its link is up, dashed while down #}
-                        <div class="d-flex flex-wrap align-items-center column-gap-3 row-gap-2">
-                            <div class="nic-route me-auto">
-                                <h3 class="h6 mb-0" id="nic-{{ forloop.counter0 }}">eth{{ forloop.counter0 }}</h3>
-                                <span class="nic-wire{% if network.state == 'up' %} nic-up{% endif %}" aria-hidden="true"></span>
-                                <span class="fw-semibold">{{ network.nic|default:"—" }}</span>
-                            </div>
-                            <div class="d-flex flex-wrap gap-2">
-                                {# a NIC that is a host device is changed in the XML editor #}
-                                {% if network.type != "hostdev" %}
-                                <button class="btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="modal" data-bs-target="#editInstanceNetwork{{ forloop.counter0 }}">{% trans "Edit" %}</button>
-                                {% endif %}
-                                <button class="btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="modal" data-bs-target="#AddQos{{ forloop.counter0 }}">{% trans "Add QoS" %}</button>
-                                {% if network.type != "hostdev" %}
-                                <form action="{% url 'instances:delete_network' instance.id %}" method="post" aria-label="{% trans "Delete network device form" %}">{% csrf_token %}
-                                    <button class="btn btn-sm btn-outline-danger" value="{{ network.mac }}" name="delete_network"
-                                            data-confirm="{% blocktrans with mac=network.mac %}Remove network card {{ mac }}? A running VM loses its connection through it at once.{% endblocktrans %}">{% trans "Delete" %}</button>
-                                </form>
-                                {% endif %}
-                            </div>
-                        </div>
-                        <div class="d-flex flex-wrap align-items-center column-gap-4 row-gap-1 mt-2">
-                            <span class="nic-ip text-break text-body-secondary" data-address-mac="{{ network.mac }}" data-address-family="ipv4" data-empty="{% trans "No IPv4 address known" %}">{% trans "Reading…" %}</span>
-                            <form action="{% url 'instances:set_link_state' instance.id %}" method="post" aria-label="{% trans "Link state form" %}">{% csrf_token %}
-                                <input type="hidden" name="mac" value="{{ network.mac }}">
-                                <input type="hidden" name="set_link_state" value="{{ network.state }}">
-                                <div class="form-check form-switch mb-0 small">
-                                    <input class="form-check-input" type="checkbox" role="switch" id="link-{{ forloop.counter0 }}"{% if network.state == 'up' %} checked{% endif %} data-submit-on-change>
-                                    <label class="form-check-label" for="link-{{ forloop.counter0 }}">{% if network.state == 'up' %}{% trans "Link up" %}{% else %}{% trans "Link down" %}{% endif %}</label>
-                                </div>
-                            </form>
-                        </div>
-                        <div class="small text-body-secondary text-break mt-1">{{ network.model|default:"—" }}, {{ network.mac }}{% if network.filterref %}, {% blocktrans with filter=network.filterref %}filter {{ filter }}{% endblocktrans %}{% endif %}{% if network.inbound or network.outbound %}, {% trans "bandwidth limited" %}{% endif %}</div>
-                        {% if network.type == 'direct' %}
-                        <p class="small text-body-secondary mt-1 mb-0">{% trans "In most configurations, macvtap does not work for host to guest network communication" %}</p>
-                        {% endif %}
-                        <details class="small mt-2">
-                            <summary class="text-body-secondary">{% trans "Device details" %}</summary>
-                            <dl class="row mb-0 mt-2" style="max-width: 32rem">
-                                <dt class="col-4 fw-normal text-body-secondary">{% trans "Type" %}</dt><dd class="col-8 mb-1">{{ network.type }}</dd>
-                                <dt class="col-4 fw-normal text-body-secondary">{% trans "Host device" %}</dt><dd class="col-8 mb-1 text-break">{{ network.target|default:_("no target") }}</dd>
-                                <dt class="col-4 fw-normal text-body-secondary">{% trans "IPv6" %}</dt><dd class="col-8 mb-1 text-break" data-address-mac="{{ network.mac }}" data-address-family="ipv6" data-empty="{% trans "unknown" %}">{% trans "Reading…" %}</dd>
-                            </dl>
-                        </details>
-                        {% if network.inbound or network.outbound %}
-                        <details class="small">
-                            <summary class="text-body-secondary">{% trans "QoS limits" %}: {% if network.inbound and network.outbound %}{% trans "inbound, outbound" %}{% elif network.inbound %}{% trans "inbound" %}{% else %}{% trans "outbound" %}{% endif %}</summary>
-                            {% if network.inbound %}{% include 'instances/nic_qos_form.html' with nic=forloop.counter0 direction="inbound" limit=network.inbound %}{% endif %}
-                            {% if network.outbound %}{% include 'instances/nic_qos_form.html' with nic=forloop.counter0 direction="outbound" limit=network.outbound %}{% endif %}
-                            <p class="text-body-secondary mt-2 mb-0">{% trans "Average and peak are in KiB/s, burst in KiB. A running VM gets a change after it is powered off and on." %}</p>
-                        </details>
-                        {% endif %}
-                    {# the dialogs of Edit and Add QoS #}
-                    {% if network.type != "hostdev" %}
-                    <form action="{% url 'instances:change_network' instance.id %}" method="post" name="edit_network{{ forloop.counter0 }}">{% csrf_token %}
-                        <div class="modal fade" id="editInstanceNetwork{{ forloop.counter0 }}" tabindex="-1" aria-labelledby="editInstanceNetworkLabel{{ forloop.counter0 }}" aria-hidden="true">
-                            <div class="modal-dialog">
-                                <div class="modal-content">
-                                    <div class="modal-header align-items-start">
-                                        <div>
-                                            <h5 class="modal-title" id="editInstanceNetworkLabel{{ forloop.counter0 }}">{% blocktrans with nic=forloop.counter0 %}Edit eth{{ nic }}{% endblocktrans %}</h5>
-                                            <p class="small text-body-secondary mb-0 mt-1">{{ network.model|default:"—" }} · {{ network.mac }}</p>
-                                        </div>
-                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% trans "Close" %}"></button>
-                                    </div>
-                                    <div class="modal-body">
-                                        {% if instance.status != 5 %}
-                                            <p class="small text-body-secondary">{% trans "The VM is running: the changes apply at its next start." %}</p>
-                                        {% endif %}
-                                        <input type="hidden" name="net-old-mac-{{ forloop.counter0 }}" value="{{ network.mac }}">
-                                        <input type="hidden" name="net-seen-{{ forloop.counter0 }}" value="{{ network.seen }}">
-                                        <div class="row g-3">
-                                            <div class="col-12">
-                                                <label class="form-label" for="net-source-{{ forloop.counter0 }}">{% trans "Source" %}</label>
-                                                <select class="form-select" id="net-source-{{ forloop.counter0 }}" name="net-source-{{ forloop.counter0 }}">
-                                                    {# the NIC keeps its source, whatever its kind, unless another is chosen #}
-                                                    <option value="" selected>{% blocktrans with nic=network.nic|default:_("none") %}{{ nic }}, as it is{% endblocktrans %}</option>
-                                                    <optgroup label="{% trans "Networks" %}">
-                                                        {% for c_net in networks_host %}
-                                                        <option value="net:{{ c_net }}">{{ c_net }}</option>
-                                                        {% endfor %}
-                                                    </optgroup>
-                                                    <optgroup label="{% trans "Interfaces" %}">
-                                                        {% for c_iface in interfaces_host %}
-                                                        <option value="iface:{{ c_iface }}">{{ c_iface }}</option>
-                                                        {% endfor %}
-                                                    </optgroup>
-                                                </select>
-                                            </div>
-                                            <div class="col-sm-6">
-                                                <label class="form-label" for="net-model-{{ forloop.counter0 }}">{% trans "Model" %}</label>
-                                                <select class="form-select" id="net-model-{{ forloop.counter0 }}" name="net-model-{{ forloop.counter0 }}">
-                                                    {% for model in net_models_host %}
-                                                    <option value="{{ model }}"{% if model == network.model %} selected{% endif %}>{{ model }}</option>
-                                                    {% endfor %}
-                                                </select>
-                                            </div>
-                                            <div class="col-sm-6">
-                                                <label class="form-label" for="net-nwfilter-{{ forloop.counter0 }}">{% trans "NWFilter" %}</label>
-                                                <select class="form-select" id="net-nwfilter-{{ forloop.counter0 }}" name="net-nwfilter-{{ forloop.counter0 }}">
-                                                    <option value="">{% trans "None" %}</option>
-                                                    {% for c_filters in nwfilters_host %}
-                                                    <option value="{{ c_filters }}"{% if c_filters == network.filterref %} selected{% endif %}>{{ c_filters }}</option>
-                                                    {% endfor %}
-                                                </select>
-                                            </div>
-                                            <div class="col-12">
-                                                <label class="form-label" for="net-mac-{{ forloop.counter0 }}">{% trans "MAC" %}</label>
-                                                <input class="form-control font-monospace" type="text" id="net-mac-{{ forloop.counter0 }}" name="net-mac-{{ forloop.counter0 }}" value="{{ network.mac }}">
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="modal-footer">
-                                        <button class="btn btn-outline-secondary" type="button" data-bs-dismiss="modal">{% trans "Cancel" %}</button>
-                                        <button class="btn btn-primary" name="change_network">{% trans "Save" %}</button>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </form>
-                    {% endif %}
-                    <form action="{% url 'instances:set_qos' instance.id %}" method="post" name="add_qos{{ forloop.counter0 }}" aria-label="{% trans "Add network QoS form" %}">{% csrf_token %}
-                        <input type="hidden" name="net-mac" value="{{ network.mac }}">
-                        {% include 'add_network_qos.html' with id=forloop.counter0 %}
-                    </form>
-                    </article>
-                {% empty %}
-                    <div class="list-group-item small text-body-secondary">{% trans "The VM has no network device." %}</div>
-                {% endfor %}
-                </div>
                 </div>
             </section>
         </div>
@@ -706,8 +368,19 @@
         </div>
         {% endif %}
         {% if can_change %}
-        <div role="tabpanel" class="tab-pane" id="options">
-            {# what the VM is (its name, a template or not), then what the guest sees and what happens when it crashes #}
+        <div role="tabpanel" class="tab-pane active" id="options">
+    {% if request.user.is_superuser and not instance.is_template and not compute.read_only %}
+    <form class="card card-body mb-3" method="post" action="{% url 'instances:rename_vm' instance.pk %}">
+        {% csrf_token %}{% submission_key %}
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+          <label for="rename-vm">{% trans "VM name" %}</label>
+          <input class="form-control w-auto" id="rename-vm" name="name" value="{{ instance.name }}" required maxlength="64">
+          <button class="btn btn-outline-primary" {% if instance.status != 5 or instance.protected or instance.has_managed_save_image %}disabled{% endif %}>{% trans "Rename VM" %}</button>
+          <small class="text-body-secondary">{% trans "Requires a powered-off, unprotected VM without a saved state." %}</small>
+        </div>
+    </form>
+    {% endif %}
+            {# General settings for the VM, including title, template status and tags. #}
             <div class="list-group">
                 <div class="list-group-item p-3 p-md-4">
                     <h2 class="h6 mb-3" id="options-details">{% trans "VM details" %}</h2>
@@ -759,7 +432,11 @@
                     </form>
                 </div>
                 {% endif %}
-                {% if request.user.is_superuser %}
+            </div>
+        </div>
+        {% if request.user.is_superuser %}
+        <div role="tabpanel" class="tab-pane" id="advanced">
+            <div class="list-group">
                 <div class="list-group-item p-3 p-md-4" role="group" aria-labelledby="options-devices">
                     <div class="d-flex flex-wrap justify-content-between column-gap-3 mb-2">
                         <h2 class="h6 mb-0" id="options-devices">{% trans "Devices the guest sees" %}</h2>
@@ -829,9 +506,9 @@
                         {% endif %}
                     </div>
                 </form>
-                {% endif %}
             </div>
         </div>
+        {% endif %}
         {% endif %}
     </div>
     </div>

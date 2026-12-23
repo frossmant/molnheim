@@ -71,6 +71,14 @@ class PendingEditsTestCase(TestCase):
         self.assertTrue(doc.xpath("//*[@id='resize-tab' and contains(., 'Resources')]"))
         self.assertTrue(doc.xpath("//*[@id='resizevm_disk-tab' and contains(., 'Storage')]"))
         self.assertFalse(doc.xpath("//*[@id='resize']//*[@id='resizevm_disk']"))
+        self.assertTrue(doc.xpath("//*[@id='resize']//*[@id='graphics']"))
+        self.assertTrue(doc.xpath("//*[@id='resizevm_disk']//*[@id='disks']"))
+        self.assertTrue(doc.xpath("//*[@id='mainTabMenuContent']/*[@id='network']"))
+        self.assertTrue(doc.xpath("//*[@id='settings']//*[@id='options']//*[@id='rename-vm']"))
+        self.assertTrue(doc.xpath("//*[@id='advanced']//*[@id='options-crash']"))
+        self.assertEqual(set(doc.xpath("//*[@id='vm-operations']//button[@role='tab']/@aria-controls")),
+                         {"snapshots", "migrate", "clone"})
+        self.assertTrue(doc.xpath("//*[@id='vm-operations']//a[contains(@href,'#scheduled-power')]"))
         with patch("instances.models.wvmInstance") as wvm:
             vm = wvm.return_value
             vm._XMLDesc.return_value = "<domain/>"

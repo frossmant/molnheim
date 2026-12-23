@@ -10,14 +10,11 @@
 function restoreInstanceTab(doc, hash, show, loadInfo) {
     var pane = hash && hash.length > 1 ? doc.getElementById(hash.slice(1)) : null;
     if (pane && pane.classList.contains("tab-pane")) {
-        var holder = pane.parentElement;
-        while (holder && !holder.classList.contains("tab-pane")) {
-            holder = holder.parentElement;
+        const targets = [];
+        for (let holder = pane; holder; holder = holder.parentElement) {
+            if (holder.classList.contains("tab-pane")) targets.unshift("#" + holder.id);
         }
-        if (holder) {
-            show("#" + holder.id);
-        }
-        show(hash);
+        targets.forEach(target => show(target));
         if (hash === "#osinfo") {
             loadInfo();
         }

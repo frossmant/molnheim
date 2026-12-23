@@ -74,4 +74,8 @@ assert.deepStrictEqual(run(page([link("#osinfo"), link("#vncsettings")]), "").sh
 assert.deepStrictEqual(run(page([link("#osinfo")]), ""), {shown: ["#osinfo"], loaded: 1});
 // a redirect to OS info loads it
 assert.deepStrictEqual(run(settled(), "#osinfo"), {shown: ["#settings", "#osinfo"], loaded: 1});
+const logs = el("logs", ["tab-pane"]);
+el("resize", ["tab-pane"], [el("graphics", ["tab-pane"], [logs])]);
+assert.deepStrictEqual(run({getElementById: id => id === "logs" ? logs : null}, "#logs").shown,
+    ["#resize", "#graphics", "#logs"]);
 console.log("ok");

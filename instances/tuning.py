@@ -64,7 +64,7 @@ def findings(xml):
         if root.find("./devices/video/model[@type='cirrus']") is not None:
             yield "Video", "Cirrus", "xmledit", _("Cirrus can limit screen resolution. If the console is hard to use, install the guest driver for a newer display adapter before switching.")
     if root.findtext("on_crash") == "restart":
-        yield "on_crash", "restart", "options", _("Automatic restart can repeat a crash. Choose destroy to leave the VM off for investigation. Its disks are kept. Keep restart if automatic recovery is required.")
+        yield "on_crash", "restart", "advanced", _("Automatic restart can repeat a crash. Choose destroy to leave the VM off for investigation. Its disks are kept. Keep restart if automatic recovery is required.")
     for disk in root.findall("./devices/disk"):  # as vrtManager.instance.snapshots.check_snapshot_disks
         target = disk.find("target")
         if target is None:

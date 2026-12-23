@@ -1,4 +1,4 @@
-// The VM page's Stats tab (stats_tab.html): its charts are polled while the
+// The VM page's Resources > Performance tab (stats_tab.html): its charts are polled while the
 // tab is shown and made once; superusers' Logs view loads its rows each time
 // it is shown.
 (function () {
@@ -13,10 +13,15 @@
     function reading(value) {
         return value == null ? "–" : formatNumber(value);
     }
-    stats_tab.addEventListener('hidden.bs.tab', function () {
-        stats_poll.stop();
+    const resources = document.getElementById('resize-tab');
+    function stopStats() { stats_poll?.stop(); }
+    stats_tab.addEventListener('hidden.bs.tab', stopStats);
+    resources?.addEventListener('hidden.bs.tab', stopStats);
+    resources?.addEventListener('shown.bs.tab', () => {
+        if (stats_tab.classList.contains('active')) startStats();
     });
-    stats_tab.addEventListener('shown.bs.tab', function () {
+    stats_tab.addEventListener('shown.bs.tab', startStats);
+    function startStats() {
         if (stats_poll !== null) {
             stats_poll.start();
             return;
@@ -81,7 +86,7 @@
                 push(netChart[nic.mac], "net" + nic.mac + "Now", [pane.dataset.in, pane.dataset.out], "Mbit/s", nic.data);
             });
         }, 0);
-    });
+    }
 
     // a click or the arrow keys: the rows of the moment each time Logs is shown
     var logsTab = document.getElementById("logs-tab");

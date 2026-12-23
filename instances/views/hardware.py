@@ -307,7 +307,7 @@ def set_guest_agent(request, pk):
     if status == "False":
         with audit_vm(request, instance, "remove guest agent channel"):
             instance.proxy.remove_guest_agent()
-    return _back(request, pk, "options")
+    return _back(request, pk, "advanced")
 
 
 @require_POST
@@ -321,7 +321,7 @@ def set_rng(request, pk):
             instance.proxy.set_rng(enabled)
     except util.OperationError as err:
         messages.error(request, err)
-    return _back(request, pk, "options")
+    return _back(request, pk, "advanced")
 
 
 @require_POST
@@ -335,7 +335,7 @@ def set_tpm(request, pk):
             instance.proxy.set_tpm(enabled)
     except util.OperationError as err:
         messages.error(request, err)
-    return _back(request, pk, "options")
+    return _back(request, pk, "advanced")
 
 
 @require_POST
@@ -349,7 +349,7 @@ def set_on_crash(request, pk):
             instance.proxy.set_on_crash(action)
     except util.OperationError as err:
         messages.error(request, err)
-    return _back(request, pk, "options")
+    return _back(request, pk, "advanced")
 
 
 @require_POST
@@ -360,4 +360,4 @@ def set_video_model(request, pk):
     video_model = request.POST.get("video_model", "vga")
     with audit_vm(request, instance, f"set video model {video_model}"):
         instance.proxy.set_video_model(video_model)
-    return _back(request, pk, "options")
+    return _back(request, pk, "advanced")

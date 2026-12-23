@@ -36,8 +36,8 @@
                 <div class="card-body">
                     <div id="migrate-plan" data-url="{% url 'instances:migrate_plan' instance.id %}" data-targets-url="{% url 'instances:migrate_targets' instance.id %}" aria-live="polite"
                          data-checking-hosts="{% trans "Checking the hosts…" %}" data-hosts-failed="{% trans "The hosts could not be checked." %}"
-                         data-no-host="{% trans "No host can take the VM now." %}" data-checking-disks="{% trans "Checking the disks…" %}"
-                         data-disks-failed="{% trans "The disks could not be checked." %}"></div>
+                         data-no-host="{% trans "No host can take the VM now." %}" data-checking-disks="{% trans "Checking machine, CPU, network and storage…" %}"
+                         data-disks-failed="{% trans "Destination compatibility could not be checked." %}"></div>
                 </div>
             </section>
             <section class="card mb-4" aria-labelledby="migrate-transfer">

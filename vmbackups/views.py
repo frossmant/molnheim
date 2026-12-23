@@ -304,7 +304,11 @@ def protection(hosts=None, members=None, schedules=(), deleting=()):
         rows.append(CoverageRow(vm=vm, point=point, checked=checked, count=counts[vm.pk],
                          excluded=excluded[vm.pk], upcoming=upcoming.get(vm.pk), overdue=overdue))
     rows.sort(key=lambda row: (bool(row.point), not row.overdue, bool(row.checked)))
-    return {"coverage": rows, "covered": len(latest), "missing": len(rows) - len(latest),
+    return {"coverage": rows, "unscheduled": sum(not row.upcoming for row in rows),
+            "unverified": sum(bool(row.point) and not row.checked for row in rows),
+            "excluded_chains": sum(bool(row.excluded) for row in rows),
+            "coverage_percent": round(100 * len(latest) / len(rows), 1) if rows else None,
+            "covered": len(latest), "missing": len(rows) - len(latest),
             "verified": sum(bool(row.checked) for row in rows), "overdue": sum(row.overdue for row in rows)}
 
 

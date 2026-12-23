@@ -85,6 +85,23 @@ class VerifyBackupTests(TransactionTestCase):
             patcher.start()
             self.addCleanup(patcher.stop)
 
+    def test_coverage_filters_and_pending_deletion_match_health(self):
+        from instances.attention import _unprotected
+
+        self.client.force_login(self.admin)
+        url = reverse("vmbackups:index")
+        response = self.client.get(url)
+        self.assertContains(response, 'data-coverage="unverified unscheduled"')
+        self.assertEqual(response.context["unverified"], 1)
+        self.assertEqual(response.context["unscheduled"], 1)
+        self.assertFalse(_unprotected())
+        with patch("vmbackups.utils.pending_deletes", return_value={str(self.full.uuid)}), \
+                patch("vmbackups.views.pending_deletes", return_value={str(self.full.uuid)}):
+            self.assertEqual([row.vm for row in _unprotected()], [self.vm])
+            response = self.client.get(url)
+            self.assertEqual(response.context["missing"], 1)
+            self.assertEqual(response.context["excluded_chains"], 1)
+
     def test_coverage_fallback_and_missing_parent(self):
         from vmbackups.views import protection
 

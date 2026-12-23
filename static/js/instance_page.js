@@ -407,19 +407,21 @@
         var loading = migrateLoading = new AbortController();
         var submit = migratePlan.closest("form").querySelector('button[name="migrate"]');
         submit.disabled = true;
-        migratePlan.textContent = migratePlan.dataset.checkingDisks;
-        fetch(migratePlan.dataset.url + "?compute_id=" + encodeURIComponent(migrateCompute.value),
-              {signal: loading.signal}).then(function (response) {
+        const notice = panelFeedback.notice(migratePlan);
+        panelFeedback.loading(notice, migratePlan.dataset.checkingDisks);
+        panelFetch(migratePlan.dataset.url + "?compute_id=" + encodeURIComponent(migrateCompute.value),
+              AbortSignal.any([loading.signal, AbortSignal.timeout(60000)])).then(function (response) {
             if (!response.ok) throw new Error(response.statusText);
             return response.text();
         }).then(function (html) {
+            if (loading.signal.aborted) return;
             migratePlan.innerHTML = html;
+            if (!migratePlan.querySelector('[data-migration-check]')) throw Error();
             // a destination that did not answer, or a disk that cannot go there
             submit.disabled = migratePlan.querySelector("[data-refused]") !== null;
         }).catch(function () {
             if (loading.signal.aborted) return;  // another destination was chosen
-            migratePlan.textContent = migratePlan.dataset.disksFailed;
-            submit.disabled = false;  // the migration checks them again
+            panelFeedback.failed(panelFeedback.notice(migratePlan), loadMigratePlan, migratePlan.dataset.disksFailed);
         });
     }
     // the destinations that cannot be chosen (unreachable, or this host under
@@ -428,8 +430,9 @@
         var submit = migratePlan.closest("form").querySelector('button[name="migrate"]');
         submit.disabled = true;
         migrateCompute.disabled = true;  // no disks are checked for a host before the hosts are
-        migratePlan.textContent = migratePlan.dataset.checkingHosts;
-        fetch(migratePlan.dataset.targetsUrl).then(function (response) {
+        const notice = panelFeedback.notice(migratePlan);
+        panelFeedback.loading(notice, migratePlan.dataset.checkingHosts);
+        panelFetch(migratePlan.dataset.targetsUrl, AbortSignal.timeout(60000)).then(function (response) {
             if (!response.ok) throw new Error(response.statusText);
             return response.json();
         }).then(function (refused) {
@@ -448,7 +451,7 @@
             if (migrateCompute.selectedOptions[0].disabled) migrateCompute.value = first.value;
             loadMigratePlan();
         }).catch(function () {
-            migratePlan.textContent = migratePlan.dataset.hostsFailed;
+            panelFeedback.failed(notice, loadMigrateTargets, migratePlan.dataset.hostsFailed);
         });
     }
     if (migratePlan && migrateCompute) {

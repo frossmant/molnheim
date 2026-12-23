@@ -19,12 +19,16 @@ def _vms(**found):
 
 def _unprotected():
     """The VMs without a usable backup; none is missed where nothing is backed up."""
-    from vmbackups.models import BackupTarget
+    from vmbackups.models import BackupPolicy, BackupTarget
+    from vmbackups.utils import pending_deletes
     from vmbackups.views import protection
 
     if not BackupTarget.objects.exists():
         return []
-    return [row for row in protection()["coverage"] if not row.point]
+    schedules = ((policy, vm) for policy in BackupPolicy.objects.filter(enabled=True)
+                 for vm in policy.vms().only("pk", "compute"))
+    coverage = protection(schedules=schedules, deleting=pending_deletes())["coverage"]
+    return [row for row in coverage if not row.point or row.overdue]
 
 
 def found():

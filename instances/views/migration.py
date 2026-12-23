@@ -13,6 +13,7 @@ from instances.tuning import migration_volumes
 from operations import claims, jobs
 from molnheim.middleware import error_text
 from vrtManager.instance import wvmInstances
+from vrtManager.instance.migration import destination_cpu, qemu_of
 from . import _back, _busy, get_instance, get_safe_redirect
 
 
@@ -93,7 +94,8 @@ def migrate_targets(request, pk):
 def _interfaces(dest):
     """The destination's interface names, or None when it does not tell."""
     try:
-        return set(dest.get_ifaces())
+        # The SSH fallback also returns an empty list when no reading was possible.
+        return set(dest.get_ifaces()) or None
     except libvirtError:
         return None
 
@@ -116,15 +118,24 @@ def migrate_plan(request, pk):
         domain = instance.proxy.instance
         definitions = (domain.XMLDesc(0), domain.XMLDesc(VIR_DOMAIN_XML_INACTIVE))
         trees = [etree.fromstring(xml) for xml in definitions]
+        platforms = list(dict.fromkeys(map(qemu_of, definitions)))
+        checked = [dest.check_emulator(*platform) for platform in platforms]
+        shut_off = instance.proxy.get_status() == 5
+        cpu = trees[0].find("cpu")
+        cpu_checked = destination_cpu(dest, trees[0], platforms[0]) if not shut_off else None
         warnings = dest.check_migration_networks(instance.proxy, trees)
         devices = sorted({dev for tree in trees for dev in tree.xpath(
             "devices/interface[@type='bridge']/source/@bridge | devices/interface[@type='direct']/source/@dev")})
         there = _interfaces(dest) if devices else None
         disks, pending = dest.migration_plan(instance.proxy, *definitions)
-        context = {"network_warnings": warnings,
-                   "missing_devices": [dev for dev in devices if there and dev not in there],
-                   "devices": [dev for dev in devices if not there or dev in there],
-                   "disks": disks, "pending": pending, "pools": pools, "shut_off": instance.proxy.get_status() == 5,
+        context = {"network_warnings": warnings, "platforms": platforms, "machine_checked": all(checked),
+                   "cpu_checked": cpu_checked, "cpu_model": trees[0].findtext("cpu/model"),
+                   "cpu_mode": cpu.get("mode") if cpu is not None else None,
+                   "required_features": trees[0].xpath("cpu/feature[@policy='require']/@name"),
+                   "interfaces_unknown": bool(devices) and there is None,
+                   "missing_devices": [dev for dev in devices if there is not None and dev not in there],
+                   "devices": [dev for dev in devices if there is None or dev in there],
+                   "disks": disks, "pending": pending, "pools": pools, "shut_off": shut_off,
                    "missing_volumes": migration_volumes(dest, definitions)}
     except libvirtError as err:
         context = {"error": error_text(request, err)}

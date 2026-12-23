@@ -264,16 +264,16 @@
                 try {
                     const url = new URL(form.dataset.plan, location.href);
                     url.searchParams.set('compute_id', host.value);
-                    const plan = await (await panelFetch(url)).text();
+                    const plan = await (await panelFetch(url, AbortSignal.timeout(60000))).text();
                     if (current !== revision || !form.isConnected) return;
                     storage.innerHTML = plan;
                     for (const field of storage.querySelectorAll('[id], label[for]')) {
                         if (field.id) field.id = 'quick-' + field.id;
                         if (field.htmlFor) field.htmlFor = 'quick-' + field.htmlFor;
                     }
-                    submit.disabled = !!storage.querySelector('[data-refused]') || !plan.trim();
+                    submit.disabled = !!storage.querySelector('[data-refused]') || !storage.querySelector('[data-migration-check]');
                 } catch {
-                    if (current === revision) storage.textContent = quick.dataset.error;
+                    if (current === revision) panelFeedback.failed(panelFeedback.notice(storage), host.onchange, quick.dataset.error);
                 }
             };
         } catch {

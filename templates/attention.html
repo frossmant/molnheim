@@ -33,9 +33,11 @@
       {% if not vm.compute.read_only %}<div class="attention-actions"><a class="btn btn-sm btn-primary" href="{% url 'instances:instance' vm.pk %}#optimize">{% trans "Remediate" %}</a></div>{% endif %}</div>{% endfor %}</details>{% endfor %}</div></details>
 {% endif %}
 {% if unprotected %}
-<section class="card mb-3" data-health-section id="unprotected"><h2 class="card-header h6">{% trans "Virtual machines without a backup" %} <span data-total class="badge text-bg-warning">{{ totals.unprotected }}</span></h2>
+<section class="card mb-3" data-health-section id="unprotected"><h2 class="card-header h6">{% trans "Missing or overdue backups" %} <span data-total class="badge text-bg-warning">{{ totals.unprotected }}</span></h2>
   <div class="list-group list-group-flush">{% for row in unprotected %}
-    <div class="list-group-item attention-row" {% if row.vm.compute %}{% include "health_scope.html" with host=row.vm.compute %}{% endif %}><div class="text-break">{% include "health_severity.html" with level="warning" %} <a class="fw-semibold" href="{% url 'instances:instance' row.vm.pk %}">{{ row.vm.name }}</a> <span class="small text-body-secondary">{{ row.vm.compute.name }}</span></div>
+    <div class="list-group-item attention-row" {% if row.vm.compute %}{% include "health_scope.html" with host=row.vm.compute %}{% endif %}><div class="text-break">{% include "health_severity.html" with level="warning" %} <a class="fw-semibold" href="{% url 'instances:instance' row.vm.pk %}">{{ row.vm.name }}</a> <span class="small text-body-secondary">{{ row.vm.compute.name }}</span>
+      <div class="small">{% if row.point %}{% trans "Overdue" %} · {% trans "Latest usable backup" %} {{ row.point.created_at|when }}
+      {% else %}{% trans "No usable backup" %}{% endif %}{% if not row.upcoming %} · {% trans "No schedule" %}{% endif %}</div></div>
       <div class="attention-actions"><a class="btn btn-sm btn-primary" href="{% url 'instances:instance' row.vm.pk %}#backups">{% trans "Back up" %}</a></div></div>{% endfor %}</div>
   <div class="card-footer small"><a href="{% url 'vmbackups:policies' %}">{% trans "Back them up by a schedule" %}</a></div></section>
 {% endif %}

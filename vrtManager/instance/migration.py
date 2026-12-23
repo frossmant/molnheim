@@ -3,6 +3,9 @@ from django.utils.translation import gettext_noop
 import contextlib
 import os.path
 from libvirt import (
+    VIR_CPU_COMPARE_IDENTICAL,
+    VIR_CPU_COMPARE_INCOMPATIBLE,
+    VIR_CPU_COMPARE_SUPERSET,
     VIR_DOMAIN_START_PAUSED,
     VIR_DOMAIN_XML_SECURE,
     VIR_DOMAIN_XML_INACTIVE,
@@ -69,6 +72,22 @@ def qemu_of(xml):
             kind.get("machine") if kind is not None else None, tree.get("type"))
 
 
+def destination_cpu(dest, tree, qemu):
+    """Compare the active guest CPU. Host-dependent modes without a resolved model need manual review."""
+    cpu = tree.find("cpu")
+    compare = getattr(dest.wvm, "compareHypervisorCPU", None)
+    if cpu is None or not cpu.findtext("model") or cpu.get("mode", "custom") != "custom" or not compare:
+        return None
+    try:
+        result = compare(*qemu, etree.tostring(cpu, encoding="unicode"), 0)
+    except libvirtError:
+        return None
+    if result == VIR_CPU_COMPARE_INCOMPATIBLE:
+        raise util.OperationError(gettext_noop("The destination cannot provide the VM's CPU model and features (%(model)s)."),
+                                  model=cpu.findtext("model"))
+    return True if result in (VIR_CPU_COMPARE_IDENTICAL, VIR_CPU_COMPARE_SUPERSET) else None
+
+
 class MigrationMixin:
     def check_emulator(self, emulator, arch, machine, domain_type):
         """Refuses a VM (qemu_of) this host's QEMU cannot run: no emulator at that path, which the VM's
@@ -77,6 +96,7 @@ class MigrationMixin:
             return
         try:
             self.wvm.getDomainCapabilities(emulator, arch, machine, domain_type)
+            return True
         except libvirtError as err:
             code = err.get_error_code()
             if code == VIR_ERR_NO_SUPPORT:
@@ -200,6 +220,8 @@ class MigrationMixin:
             definitions.append(dom.XMLDesc(VIR_DOMAIN_XML_INACTIVE))
         refuse_unmovable(dom, state, definitions)
         trees = [etree.fromstring(xml) for xml in definitions]
+        if state != 5:
+            destination_cpu(self, trees[0], qemu_of(definitions[0]))
         self.check_migration_networks(conn, trees)
         if secrets := self.unknown_secrets([etree.fromstring(xml) for xml in definitions]):
             raise util.OperationError(gettext_noop("The destination host does not have these secrets of the VM: %(names)s"),

@@ -188,6 +188,30 @@ class MigrateJobTestCase(TransactionTestCase):
         get_kind(op.kind).run(op, ctx)
         self.assertEqual(self.dest_conn.moveto.call_args.kwargs["pools"], {"vda": "fast"})
 
+    def test_destination_platform_and_cpu_comparison(self):
+        Instance.proxy.get_status.return_value = 1
+        Instance.proxy.instance.XMLDesc.return_value = (
+            "<domain type='kvm'><os><type arch='x86_64' machine='pc-q35-10.0'>hvm</type></os>"
+            "<cpu mode='custom'><model>Haswell</model><feature policy='require' name='avx'/></cpu>"
+            "<devices><emulator>/usr/bin/qemu</emulator></devices></domain>")
+        url = reverse("instances:migrate_plan", args=[self.vm.pk])
+        with patch("instances.views.migration.wvmInstances") as instances:
+            dest = instances.return_value
+            dest.migration_plan.return_value = ([], [])
+            dest.wvm.compareHypervisorCPU.side_effect = [1, 0, libvirtError("unsupported")]
+            page = self.client.get(url, {"compute_id": self.dest.pk})
+            dest.check_emulator.assert_called_once_with("/usr/bin/qemu", "x86_64", "pc-q35-10.0", "kvm")
+            self.assertContains(page, "Compatible")
+            self.assertContains(page, "Haswell")
+            self.assertContains(page, "avx")
+            self.assertNotContains(page, "data-refused")
+            self.assertContains(self.client.get(url, {"compute_id": self.dest.pk}), "data-refused")
+            page = self.client.get(url, {"compute_id": self.dest.pk})
+            self.assertContains(page, "Not confirmed")
+            self.assertNotContains(page, "data-refused")
+            dest.check_emulator.side_effect = libvirtError("machine unavailable")
+            self.assertContains(self.client.get(url, {"compute_id": self.dest.pk}), "data-refused")
+
     def test_migration_advice_only_for_missing_named_disks(self):
         Instance.proxy.instance.XMLDesc.return_value = (
             "<domain><devices><disk type='volume' device='disk'><source pool='p' volume='vol'/>"
@@ -209,11 +233,13 @@ class MigrateJobTestCase(TransactionTestCase):
             dest.migration_plan.return_value = ([], [])
             for there, network in ((["br0", "eth0"], "Check that br0 on the destination reaches the same network"),
                                    (["eth0"], "The destination has no interface br0"),
+                                   ([], "Destination interfaces could not be verified"),
                                    (libvirtError("no interfaces"), "Check that br0 on the destination")):
                 dest.get_ifaces.side_effect = [there]
                 page = self.client.get(reverse("instances:migrate_plan", args=[self.vm.pk]),
                                        {"compute_id": self.dest.pk}).content.decode()
                 self.assertIn(network, page)
+                self.assertEqual("data-refused" in page, there == ["eth0"])
                 self.assertLess(page.index(network), page.index("Storage"))
 
     def test_the_migrate_tab_lists_each_disk_with_where_it_can_go(self):

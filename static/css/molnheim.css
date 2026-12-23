@@ -718,8 +718,7 @@ html[data-panel-theme^="catppuccin-"] .ts-dropdown .active {
 .host-charts svg { overflow:visible; }
 
 /* Keep Bootstrap component variants and the embedded editor on the panel palette. */
-html[data-panel-theme^="catppuccin-"]:not([data-panel-theme$="latte"]) { --chart-lightness:72%; }
-html[data-panel-theme^="catppuccin-"] :is(.table-secondary,.table-light) {
+:is([data-bs-theme=dark],html[data-panel-theme^="catppuccin-"]) :is(.table-secondary,.table-light) {
     --bs-table-bg:var(--bs-secondary-bg);
     --bs-table-color:var(--bs-body-color);
     --bs-table-hover-bg:var(--bs-tertiary-bg);
@@ -1042,6 +1041,40 @@ html[data-density=compact] .molnheim-nav .nav-link { padding-block:.32rem; }
 
 /* Keep the operations menu outside the tab strip's scroll clipping area. */
 #navbtn.object-tabs { overflow:visible; flex-wrap:wrap; }
+@media (max-width:767px) {
+    /* one row to swipe; the operations menu is placed outside it (its popper's strategy is fixed) */
+    #navbtn.object-tabs { flex-wrap:nowrap; overflow-x:auto; overflow-y:hidden; scrollbar-width:none; }
+    #navbtn.object-tabs::-webkit-scrollbar { display:none; }
+    #navbtn.object-tabs > li { flex:none; }
+}
+.vm-notices > li { display:flex; gap:.75rem; align-items:flex-start; padding-block:.6rem; }
+.vm-notices > li > div:not(.vm-notice-actions) { flex:1 1 0; min-width:0; overflow-wrap:anywhere; }
+.vm-notice-actions { display:flex; flex:none; flex-wrap:wrap; justify-content:flex-end; gap:.5rem; }
+@media (max-width:575px) {
+    .vm-notices > li { flex-wrap:wrap; }
+    .vm-notices > li > div:not(.vm-notice-actions) { flex-basis:calc(100% - 2rem); }
+    .vm-notice-actions { flex-basis:100%; justify-content:flex-start; padding-inline-start:1.75rem; }
+}
+
+/* Several dark themes draw alerts solid and outline buttons in a colour too close to the page's. */
+[data-bs-theme=dark] { --chart-lightness:65%; }
+/* these themes' inputs stay white, their links close to the page's colour */
+:is([data-panel-theme=darkly],[data-panel-theme=slate],[data-panel-theme=superhero],[data-panel-theme=solar]) .form-select {
+    --bs-form-select-bg-img:url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23343a40' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+}
+[data-panel-theme=slate] .form-control::placeholder { color:#6c757d; }
+[data-panel-theme=slate] { --bs-link-color-rgb:176,196,214; --bs-link-hover-color-rgb:205,220,232; --bs-link-color:rgb(176,196,214); }
+[data-panel-theme=darkly] { --bs-link-color-rgb:140,180,222; --bs-link-hover-color-rgb:175,205,235; --bs-link-color:rgb(140,180,222); }
+[data-panel-theme=superhero] { --bs-link-color-rgb:246,190,150; --bs-link-hover-color-rgb:250,212,186; --bs-link-color:rgb(246,190,150); }
+[data-bs-theme=dark]:not([data-panel-theme=cyborg]) .badge.text-bg-light:not(.border) { color:#212529 !important; }
+[data-bs-theme=dark] .btn-outline-primary { --bs-btn-color:color-mix(in srgb,var(--bs-primary) 45%,#fff); --bs-btn-border-color:var(--bs-btn-color); --bs-btn-disabled-color:var(--bs-btn-color); }
+[data-bs-theme=dark] .btn-outline-danger { --bs-btn-color:color-mix(in srgb,var(--bs-danger) 55%,#fff); --bs-btn-border-color:var(--bs-btn-color); --bs-btn-disabled-color:var(--bs-btn-color); }
+[data-bs-theme=dark] .text-danger { color:color-mix(in srgb,var(--bs-danger) 55%,#fff) !important; }
+[data-bs-theme=dark] :is(.alert-warning,.alert-info,.alert-danger,.alert-success) { background-image:none; border:1px solid; }
+[data-bs-theme=dark] .alert-warning { background-color:var(--bs-warning-bg-subtle); color:var(--bs-warning-text-emphasis); border-color:var(--bs-warning-border-subtle); }
+[data-bs-theme=dark] .alert-info { background-color:var(--bs-info-bg-subtle); color:var(--bs-info-text-emphasis); border-color:var(--bs-info-border-subtle); }
+[data-bs-theme=dark] .alert-danger { background-color:var(--bs-danger-bg-subtle); color:var(--bs-danger-text-emphasis); border-color:var(--bs-danger-border-subtle); }
+[data-bs-theme=dark] .alert-success { background-color:var(--bs-success-bg-subtle); color:var(--bs-success-text-emphasis); border-color:var(--bs-success-border-subtle); }
 #vm-operations:has(.dropdown-item.active) > button { border-bottom-color:var(--bs-primary); color:var(--bs-body-color); }
 #vm-operations .dropdown-item { border:0; padding:.5rem .85rem; color:var(--bs-body-color); }
 #vm-operations .dropdown-item.active { background:var(--bs-primary-bg-subtle); color:var(--bs-primary-text-emphasis); }

@@ -63,6 +63,11 @@ class Instance(models.Model):
     drbd = models.CharField(_("drbd"), max_length=24, default="None")
     tags = models.ManyToManyField("computes.Tag", blank=True, related_name="instances", verbose_name=_("tags"))
     agent_issue = models.CharField(max_length=16, default="", editable=False)
+    # what an administrator acknowledged of the two (tuning.review), and the [key, value] of the findings
+    # nobody did: kept for the lists, which do not read each VM (note_findings)
+    agent_acknowledged = models.BooleanField(default=False, editable=False)
+    disk_acknowledged = models.BooleanField(default=False, editable=False)
+    open_findings = models.JSONField(default=list, editable=False)
     disk_warning = models.TextField(blank=True, default="")
     # "state:reason" of the fault (instances.states.REASONS) last alerted; empty without one (instances.jobs.watch_faults)
     fault = models.CharField(max_length=16, blank=True, default="")
@@ -516,6 +521,31 @@ class Instance(models.Model):
             Instance.objects.filter(pk=self.pk, uuid=self.uuid, compute_id=self.compute_id).update(
                 disk_warning=warning, agent_issue=agent)
             self.disk_warning, self.agent_issue = warning, agent
+
+    # the finding that tells of each agent_issue (tuning.findings and advisory_checks)
+    AGENT_FINDINGS = {"missing": ("guest-agent", "—"), "disconnected": ("agent-offline", "disconnected")}
+
+    @property
+    def agent_signature(self):
+        from .tuning import signature
+
+        return signature(self, *self.AGENT_FINDINGS[self.agent_issue]) if self.agent_issue else ""
+
+    def note_findings(self, saved):
+        """Keeps which findings of the saved settings are open; after note_warnings."""
+        from .tuning import findings, pressure, signature
+
+        rows = [(key, value) for key, value, *_rest in (*findings(saved), *pressure(self.tuning_samples))]
+        found = [[key, value] for key, value in rows if self.tuning_ack.get(key) != signature(self, key, value)]
+        snapshot = [key for key, _value in rows if key.startswith("snapshot-")]
+        agent = self.AGENT_FINDINGS.get(self.agent_issue)
+        now = {"open_findings": found,
+               "disk_acknowledged": bool(snapshot) and not any(key in snapshot for key, _value in found),
+               "agent_acknowledged": bool(agent) and self.tuning_ack.get(agent[0]) == self.agent_signature}
+        if any(getattr(self, name) != value for name, value in now.items()):
+            Instance.objects.filter(pk=self.pk, uuid=self.uuid, compute_id=self.compute_id).update(**now)
+            for name, value in now.items():
+                setattr(self, name, value)
 
     def note_drift(self):
         """Keeps what config_drift says for the inventory, which does not read each VM, and the saved settings if new."""

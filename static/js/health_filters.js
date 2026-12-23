@@ -28,7 +28,10 @@ const healthFilters = (() => {
             for (const section of document.querySelectorAll('[data-health-section]')) {
                 const count = section.querySelectorAll('.attention-row:not([hidden])').length;
                 section.hidden = !count;
-                section.querySelector('[data-total]').textContent = count;
+                const total = section.querySelector('[data-total]');
+                // the page may list only the newest of a section: its own total stands until a filter is on
+                total.dataset.all ??= total.textContent;
+                total.textContent = selects.some(s => s.value) ? count : total.dataset.all;
             }
             const global = document.querySelector('[data-global]');
             if (global) global.hidden = selects.some(s => s.value);

@@ -84,7 +84,7 @@ def _change(vm, tree, key, value):
                 **({} if model == "vga" else {"check": _("The guest needs the driver of this display adapter.")})}
     if key == "on_crash":
         return {"fix": "crash", "name": _("After a crash"),
-                "text": _("Leave the VM off after a reported crash to prevent restart loops. Its disks are kept. Watchdog actions are unchanged."),
+                "text": _("Leave the VM off after a reported crash, or a hang its watchdog notices, to prevent restart loops. Its disks are kept."),
                 "before": value, "after": "destroy",
                 "check": _("Confirm that the service can stay offline until you start it manually.")}
     if key == "guest-agent":

@@ -122,14 +122,24 @@ def percent(value):
 
 
 @register.simple_tag
-def vm_notices(instance, may):
+def vm_notices(instance, may, admin=False):
     """What the VM's Notifications would say (instances/notifications.html), as the monitor last read it, for one with
-    these rights on it: a word each."""
+    these rights on it, admin a superuser: a word each."""
     if not may or not instance.info or instance.is_template:
         return []
     notices = []
     if "details" in may and instance.config_differs and instance.info[0] != 5:
         notices.append(gettext("The running configuration of this virtual machine differs from its saved settings."))
-    if "snapshot" in may and instance.disk_warning:
+    found = instance.open_findings if admin and not instance.compute.read_only else []
+    if "snapshot" in may and instance.disk_warning and not (
+            admin and (instance.disk_acknowledged or any(key.startswith("snapshot-") for key, _value in found))):
         notices.append(instance.disk_warning)
+    if admin and instance.info[0] == 1 and instance.agent_issue and not instance.agent_acknowledged:
+        missing = instance.agent_issue == "missing"
+        notices.append(gettext("Guest agent channel missing") if missing else gettext("Guest agent not connected"))
+        found = [row for row in found if not missing or row[0] != "guest-agent"]
+    if found:
+        from instances.tuning import title_of
+
+        notices.extend(title_of(key, value) for key, value in found)
     return notices

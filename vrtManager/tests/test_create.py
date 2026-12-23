@@ -233,7 +233,7 @@ def defined_crash_devices(machine, panic_model):
 
 
 class CrashDevicesTests(SimpleTestCase):
-    """A new VM restarts when its guest crashes or hangs: the guest reports a
+    """A new VM stays off when its guest crashes or hangs: the guest reports a
     crash through a panic device, a hang through a watchdog it arms."""
 
     def test_the_host_offers_its_panic_device(self):
@@ -250,8 +250,8 @@ class CrashDevicesTests(SimpleTestCase):
 
     def test_a_new_vm_gets_a_panic_device_and_a_pc_one_a_watchdog(self):
         # q35 has its iTCO watchdog, which libvirt adds with reset
-        self.assertEqual(defined_crash_devices("pc-q35-rhel10.2.0", "isa"), ("restart", [("panic", {"model": "isa"})]))
+        self.assertEqual(defined_crash_devices("pc-q35-rhel10.2.0", "isa"), ("destroy", [("panic", {"model": "isa"})]))
         self.assertEqual(defined_crash_devices("pc-i440fx-rhel7.6.0", "isa"),
-                         ("restart", [("panic", {"model": "isa"}), ("watchdog", {"model": "i6300esb", "action": "reset"})]))
-        self.assertEqual(defined_crash_devices("pc-q35-rhel10.2.0", None), ("restart", []))
-        self.assertEqual(defined_crash_devices("microvm", "isa"), ("restart", [("panic", {"model": "isa"})]))
+                         ("destroy", [("panic", {"model": "isa"}), ("watchdog", {"model": "i6300esb", "action": "poweroff"})]))
+        self.assertEqual(defined_crash_devices("pc-q35-rhel10.2.0", None), ("destroy", []))
+        self.assertEqual(defined_crash_devices("microvm", "isa"), ("destroy", [("panic", {"model": "isa"})]))

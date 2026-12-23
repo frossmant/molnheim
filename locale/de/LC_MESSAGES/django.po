@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Molnheim 0.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 19:13+0000\n"
+"POT-Creation-Date: 2026-12-23 19:48+0000\n"
 "PO-Revision-Date: 2026-12-22 20:52+0100\n"
 "Last-Translator: Molnheim\n"
 "Language-Team: de\n"
@@ -65,7 +65,7 @@ msgid "Power controls"
 msgstr "Ein/Aus-Steuerung"
 
 #: accounts/forms.py:25 accounts/models.py:42 accounts/rights.py:39
-#: instances/templates/instances/notifications.html:75
+#: instances/templates/instances/notifications.html:78
 #: instances/templates/instances/overview_summary.html:54
 #: instances/templates/vm_job_progress.html:13
 msgid "Open console"
@@ -1656,7 +1656,7 @@ msgid "Memory"
 msgstr "Arbeitsspeicher"
 
 #: admin/forms.py:340 instances/drift.py:13 instances/forms.py:171
-#: instances/models.py:317 instances/templates/create_instance_w2.html:143
+#: instances/models.py:322 instances/templates/create_instance_w2.html:143
 #: instances/templates/create_instance_w2.html:145
 #: instances/templates/create_steps.html:10
 #: instances/templates/instances/stats_tab.html:35 vmbackups/forms.py:65
@@ -1934,7 +1934,7 @@ msgstr "Freier Speicherplatz"
 #: instances/templates/instances/overview.html:33
 #: instances/templates/instances/own_hardware_tab.html:8
 #: instances/templates/instances/vm_list.html:34
-#: instances/views/__init__.py:628 logs/views.py:18
+#: instances/views/__init__.py:635 logs/views.py:18
 #: networks/templates/cluster_networks.html:31 storages/sharing.py:420
 #: templates/fleet_tree.html:46
 msgid "Unknown"
@@ -3517,7 +3517,7 @@ msgstr "libvirt des Hosts, auf dem das Panel läuft, über dessen Socket"
 msgid "Physical"
 msgstr "Physisch"
 
-#: computes/inventory.py:80 computes/inventory.py:158
+#: computes/inventory.py:80 computes/inventory.py:159
 msgid "Logical"
 msgstr "Logisch"
 
@@ -3760,7 +3760,7 @@ msgstr ""
 "Eine Datenträgerdatei liegt nicht auf Speicher, den beide Hosts gemeinsam "
 "nutzen: Migrieren Sie die VM über ihre eigene Seite"
 
-#: computes/rounds.py:80 instances/dashboard.py:116
+#: computes/rounds.py:80 instances/dashboard.py:116 instances/tuning.py:248
 msgid "The status has already changed."
 msgstr "Der Status hat sich bereits geändert."
 
@@ -5390,7 +5390,7 @@ msgstr "Vollbild"
 
 #: console/templates/console-menu.html:61
 #: console/templates/console-menu.html:65 instances/forms.py:206
-#: instances/models.py:319 instances/templates/create_instance_w2.html:347
+#: instances/models.py:324 instances/templates/create_instance_w2.html:347
 #: instances/templates/instances/disk_devices.html:31
 msgid "CD-ROM"
 msgstr "CD-ROM"
@@ -5813,12 +5813,12 @@ msgstr "Nach einem Absturz"
 
 #: instances/fixes.py:87
 msgid ""
-"Leave the VM off after a reported crash to prevent restart loops. Its disks "
-"are kept. Watchdog actions are unchanged."
+"Leave the VM off after a reported crash, or a hang its watchdog notices, to "
+"prevent restart loops. Its disks are kept."
 msgstr ""
-"Die VM nach einem gemeldeten Absturz ausgeschaltet lassen, um "
-"Neustartschleifen zu vermeiden. Ihre Datenträger bleiben erhalten. Watchdog-"
-"Aktionen bleiben unverändert."
+"Die VM nach einem gemeldeten Absturz oder einem vom Watchdog bemerkten Hänger"
+" ausgeschaltet lassen, um Neustartschleifen zu vermeiden. Ihre Datenträger "
+"bleiben erhalten."
 
 #: instances/fixes.py:89
 msgid "Confirm that the service can stay offline until you start it manually."
@@ -6976,15 +6976,15 @@ msgstr "erstellt"
 msgid "drbd"
 msgstr "drbd"
 
-#: instances/models.py:321
+#: instances/models.py:326
 msgid "NIC"
 msgstr "NIC"
 
-#: instances/models.py:466
+#: instances/models.py:471
 msgid "Could not verify the VM disks for external snapshots."
 msgstr "Die VM-Datenträger konnten nicht für externe Snapshots geprüft werden."
 
-#: instances/models.py:597
+#: instances/models.py:627
 msgid "Can access console without password"
 msgstr "Kann die Konsole ohne Passwort öffnen"
 
@@ -7043,9 +7043,9 @@ msgid "The settings were not changed"
 msgstr "Die Einstellungen wurden nicht geändert"
 
 #: instances/remediation.py:89
-#: instances/templates/instances/notifications.html:67
-#: instances/templates/instances/notifications.html:81
-#: templates/attention.html:33 templates/tuning_checks.html:9
+#: instances/templates/instances/notifications.html:82
+#: instances/templates/instances/notifications.html:93
+#: templates/attention.html:34 templates/tuning_checks.html:9
 msgid "Remediate"
 msgstr "Beheben"
 
@@ -7369,13 +7369,14 @@ msgid "Acknowledged"
 msgstr "Bestätigt"
 
 #: instances/templates/alarms.html:22
+#: instances/templates/instances/acknowledge.html:3
 #: operations/templates/operations/job.html:93
 #: operations/templates/operations/jobs.html:111 templates/attention.html:15
-#: templates/attention.html:23 templates/tuning_checks.html:11
+#: templates/attention.html:24 templates/tuning_checks.html:11
 msgid "Acknowledge"
 msgstr "Bestätigen"
 
-#: instances/templates/alarms.html:23 templates/attention.html:24
+#: instances/templates/alarms.html:23 templates/attention.html:25
 msgid ""
 "Close this alarm by hand, for example after replacing a disk or turning off "
 "its monitoring? If the condition is still there, the next reading opens a new"
@@ -7388,7 +7389,7 @@ msgstr ""
 #: instances/templates/alarms.html:23
 #: operations/templates/operations/job.html:133
 #: operations/templates/operations/job.html:151 templates/attention.html:16
-#: templates/attention.html:24
+#: templates/attention.html:25
 msgid "Resolve"
 msgstr "Abschließen"
 
@@ -7924,7 +7925,7 @@ msgstr "VM erstellen"
 #: instances/templates/create_steps.html:15
 #: instances/templates/instances/wizard_controls.html:2
 #: instances/templates/instances/wizard_controls.html:3
-#: templates/attention.html:40
+#: templates/attention.html:41
 msgid "Review"
 msgstr "Überprüfen"
 
@@ -9409,7 +9410,7 @@ msgstr "Nicht bestätigt"
 msgid "Compatible"
 msgstr "Kompatibel"
 
-#: instances/templates/instances/migrate_plan.html:20
+#: instances/templates/instances/migrate_plan.html:20 instances/tuning.py:197
 msgid "Required CPU features"
 msgstr "Erforderliche CPU-Funktionen"
 
@@ -9869,7 +9870,7 @@ msgstr ""
 "gestartet wurde. Ein Neustart im Gast genügt nicht."
 
 #: instances/templates/instances/notifications.html:14
-#: templates/attention.html:58
+#: templates/attention.html:60
 msgid ""
 "Restart the VM? Its guest is asked to shut down and the VM starts with its "
 "saved settings. Nothing is forced."
@@ -9878,7 +9879,7 @@ msgstr ""
 "mit ihren gespeicherten Einstellungen. Nichts wird erzwungen."
 
 #: instances/templates/instances/notifications.html:14
-#: templates/attention.html:58
+#: templates/attention.html:60
 msgid "Restart to use saved settings"
 msgstr "Neu starten und gespeicherte Einstellungen verwenden"
 
@@ -9907,7 +9908,7 @@ msgid "Keep running settings"
 msgstr "Laufende Einstellungen behalten"
 
 #: instances/templates/instances/notifications.html:39
-#: templates/attention.html:56
+#: templates/attention.html:58
 #, python-format
 msgid "Restarts %(when)s."
 msgstr "Startet %(when)s neu."
@@ -9933,19 +9934,26 @@ msgctxt "settings"
 msgid "Saved"
 msgstr "Gespeichert"
 
-#: instances/templates/instances/notifications.html:58
+#: instances/templates/instances/notifications.html:61
+#: instances/templates/instances/notifications.html:69
+#: instances/templates/instances/notifications.html:89
+#: templates/health_filters.html:9 templates/health_severity.html:1
+msgid "Warning"
+msgstr "Warnung"
+
+#: instances/templates/instances/notifications.html:62
 #: instances/templates/instances/snapshots_tab.html:14
 msgid "External snapshots unavailable"
 msgstr "Externe Snapshots nicht verfügbar"
 
-#: instances/templates/instances/notifications.html:59
+#: instances/templates/instances/notifications.html:63
 msgid ""
 "This is fixed: shut the VM down and start it again to use the new settings."
 msgstr ""
 "Dies ist behoben: Fahren Sie die VM herunter und starten Sie sie wieder, um "
 "die neuen Einstellungen zu verwenden."
 
-#: instances/templates/instances/notifications.html:60
+#: instances/templates/instances/notifications.html:64
 msgid ""
 "Eject mounted media and check that each disk uses a file path. Review the "
 "storage configuration before moving any disk."
@@ -9954,12 +9962,20 @@ msgstr ""
 " Dateipfad verwendet. Prüfen Sie die Speicherkonfiguration, bevor Sie einen "
 "Datenträger verschieben."
 
-#: instances/templates/instances/notifications.html:65
-#: templates/attention.html:39 templates/fleet_tree.html:46
+#: instances/templates/instances/notifications.html:71
+#: molnheim/common_tags.py:139 templates/attention.html:40
+#: templates/fleet_tree.html:46
 msgid "Guest agent channel missing"
 msgstr "Kanal des Gast-Agents fehlt"
 
-#: instances/templates/instances/notifications.html:66
+#: instances/templates/instances/notifications.html:71
+#: instances/templates/instances/overview_summary.html:11
+#: instances/tuning.py:198 molnheim/common_tags.py:139
+#: templates/attention.html:40 templates/fleet_tree.html:46
+msgid "Guest agent not connected"
+msgstr "Gastagent nicht verbunden"
+
+#: instances/templates/instances/notifications.html:72
 msgid ""
 "The host cannot read guest IP addresses or OS details. Enable the QEMU guest "
 "agent channel, then shut down and start the VM to activate it."
@@ -9968,17 +9984,11 @@ msgstr ""
 "Aktivieren Sie den Kanal des QEMU-Gast-Agents, fahren Sie die VM dann "
 "herunter und starten Sie sie, damit er wirksam wird."
 
-#: instances/templates/instances/notifications.html:68
+#: instances/templates/instances/notifications.html:73
 msgid "The channel is already in the saved settings."
 msgstr "Der Kanal steht bereits in den gespeicherten Einstellungen."
 
-#: instances/templates/instances/notifications.html:70
-#: instances/templates/instances/overview_summary.html:11
-#: templates/attention.html:39 templates/fleet_tree.html:46
-msgid "Guest agent not connected"
-msgstr "Gastagent nicht verbunden"
-
-#: instances/templates/instances/notifications.html:71
+#: instances/templates/instances/notifications.html:74 instances/tuning.py:52
 msgid ""
 "The channel exists, but the host cannot read guest IP addresses or OS "
 "details. If the VM has finished booting, check the service inside the guest."
@@ -9987,7 +9997,11 @@ msgstr ""
 "Betriebssystemdaten des Gasts nicht lesen. Ist die VM vollständig gestartet, "
 "prüfen Sie den Dienst im Gast."
 
-#: instances/templates/instances/notifications.html:73
+#: instances/templates/instances/notifications.html:75
+msgid "Install the agent in the guest"
+msgstr "Den Agent im Gast installieren"
+
+#: instances/templates/instances/notifications.html:76
 msgid ""
 "Windows: install the VirtIO serial driver and QEMU Guest Agent from the "
 "VirtIO package, then start QEMU Guest Agent in Services."
@@ -9996,13 +10010,18 @@ msgstr ""
 "Agent aus dem VirtIO-Paket und starten Sie dann QEMU Guest Agent unter "
 "Dienste."
 
-#: instances/templates/instances/notifications.html:74
+#: instances/templates/instances/notifications.html:77
 msgid ""
 "Linux: install qemu-guest-agent and start its service. Refresh this page to "
 "verify the connection."
 msgstr ""
 "Linux: Installieren Sie qemu-guest-agent und starten Sie den Dienst. Laden "
 "Sie diese Seite neu, um die Verbindung zu prüfen."
+
+#: instances/templates/instances/notifications.html:90
+#: templates/health_filters.html:11 templates/health_severity.html:1
+msgid "Recommendation"
+msgstr "Empfehlung"
 
 #: instances/templates/instances/overview.html:27
 #: instances/templates/instances/overview.html:37
@@ -11220,7 +11239,7 @@ msgstr "Auftragsfortschritt"
 msgid "View job"
 msgstr "Auftrag ansehen"
 
-#: instances/tuning.py:37
+#: instances/tuning.py:40
 msgid ""
 "Consider Q35 for new PCIe guests. Keep a working i440FX guest on its tested "
 "machine type until you have tested boot, IDE devices, PCI addresses and "
@@ -11230,7 +11249,7 @@ msgstr ""
 "i440FX-Gast auf seinem erprobten Maschinentyp, bis Sie Start, IDE-Geräte, "
 "PCI-Adressen und Migration an einer Kopie getestet haben."
 
-#: instances/tuning.py:43
+#: instances/tuning.py:46
 msgid ""
 "Check that every migration destination supports these required CPU features "
 "before moving the VM. Keep features the guest needs."
@@ -11239,7 +11258,7 @@ msgstr ""
 "erforderlichen CPU-Funktionen unterstützt. Behalten Sie Funktionen, die der "
 "Gast braucht."
 
-#: instances/tuning.py:46
+#: instances/tuning.py:49
 msgid ""
 "For migration between different processors, test a named CPU model supported "
 "by all hosts."
@@ -11247,7 +11266,7 @@ msgstr ""
 "Testen Sie für die Migration zwischen verschiedenen Prozessoren ein benanntes"
 " CPU-Modell, das alle Hosts unterstützen."
 
-#: instances/tuning.py:55
+#: instances/tuning.py:61
 msgid ""
 "This ID appears more than once in saved configurations. Verify the live ports"
 " and controller bindings before assigning a unique ID to each interface."
@@ -11256,7 +11275,7 @@ msgstr ""
 "aktiven Ports und Controller-Bindungen, bevor Sie jeder Schnittstelle eine "
 "eindeutige ID geben."
 
-#: instances/tuning.py:63
+#: instances/tuning.py:69
 msgid ""
 "This VM has no Hyper-V features configured. Windows can use them to read the "
 "clock with less CPU overhead. Before enabling them in the VM XML, check that "
@@ -11266,7 +11285,7 @@ msgstr ""
 "die Uhr mit weniger CPU-Aufwand lesen. Prüfen Sie vor dem Aktivieren im VM-"
 "XML, dass jeder Migrationshost dieselben Funktionen unterstützt."
 
-#: instances/tuning.py:65
+#: instances/tuning.py:71
 msgid ""
 "Cirrus can limit screen resolution. If the console is hard to use, install "
 "the guest driver for a newer display adapter before switching."
@@ -11275,7 +11294,7 @@ msgstr ""
 "bedienen ist, installieren Sie vor dem Wechsel den Gasttreiber für einen "
 "neueren Grafikadapter."
 
-#: instances/tuning.py:67
+#: instances/tuning.py:73
 msgid ""
 "Automatic restart can repeat a crash. Choose destroy to leave the VM off for "
 "investigation. Its disks are kept. Keep restart if automatic recovery is "
@@ -11286,11 +11305,11 @@ msgstr ""
 " bleiben erhalten. Behalten Sie restart, wenn eine automatische "
 "Wiederherstellung nötig ist."
 
-#: instances/tuning.py:75
+#: instances/tuning.py:81
 msgid "External snapshots need this drive empty."
 msgstr "Für externe Snapshots muss dieses Laufwerk leer sein."
 
-#: instances/tuning.py:78
+#: instances/tuning.py:84
 msgid ""
 "External snapshots need a disk named by its file. This one names a volume of "
 "a storage pool: naming its file instead changes no data."
@@ -11299,13 +11318,13 @@ msgstr ""
 " ist. Dieser nennt ein Volumen eines Speicherpools: Stattdessen seine Datei "
 "anzugeben, ändert keine Daten."
 
-#: instances/tuning.py:80
+#: instances/tuning.py:86
 msgid "External snapshots need a disk that is a file. This one is not."
 msgstr ""
 "Externe Snapshots benötigen einen Datenträger, der eine Datei ist. Dieser ist"
 " keine."
 
-#: instances/tuning.py:85
+#: instances/tuning.py:91
 msgid ""
 "This disk uses an emulated controller. VirtIO can reduce CPU use during disk "
 "access. Install the VirtIO driver first or the VM may fail to boot."
@@ -11314,7 +11333,7 @@ msgstr ""
 "CPU-Last bei Datenträgerzugriffen senken. Installieren Sie zuerst den VirtIO-"
 "Treiber, sonst startet die VM möglicherweise nicht."
 
-#: instances/tuning.py:93
+#: instances/tuning.py:99
 msgid ""
 "VirtIO can reduce CPU use during network transfers. Install the driver first "
 "and verify the IP settings after switching adapters."
@@ -11323,7 +11342,7 @@ msgstr ""
 "zuerst den Treiber und prüfen Sie nach dem Wechsel des Adapters die IP-"
 "Einstellungen."
 
-#: instances/tuning.py:95
+#: instances/tuning.py:101
 msgid ""
 "The guest agent channel is missing. Enable it and run the QEMU guest agent "
 "inside the VM so the host can read guest IP addresses."
@@ -11331,7 +11350,7 @@ msgstr ""
 "Der Kanal des Gastagenten fehlt. Aktivieren Sie ihn und starten Sie den QEMU-"
 "Gastagenten in der VM, damit der Host die IP-Adressen des Gasts lesen kann."
 
-#: instances/tuning.py:128
+#: instances/tuning.py:134
 #, no-python-format
 msgid ""
 "The VM used at least 90% of its vCPU capacity for three intervals. Check busy"
@@ -11340,7 +11359,7 @@ msgstr ""
 "Die VM nutzte drei Intervalle lang mindestens 90 % ihrer vCPU-Kapazität. Vor "
 "weiteren vCPUs aktive Prozesse prüfen."
 
-#: instances/tuning.py:131
+#: instances/tuning.py:137
 #, no-python-format
 msgid ""
 "The guest reported less than 10% usable memory in four samples. Check for "
@@ -11349,53 +11368,67 @@ msgstr ""
 "Vier Messungen ergaben unter 10 % verfügbaren Gastspeicher. Vor mehr RAM die "
 "Swap-Nutzung prüfen."
 
-#: instances/tuning.py:182
+#: instances/tuning.py:188
 msgid "Disk named by a volume"
 msgstr "Datenträger über Volumenamen angegeben"
 
-#: instances/tuning.py:182
+#: instances/tuning.py:188
 msgid "Disk on a block device"
 msgstr "Datenträger auf einem Blockgerät"
 
-#: instances/tuning.py:183
+#: instances/tuning.py:189
 msgid "Disk on network storage"
 msgstr "Datenträger auf Netzwerkspeicher"
 
-#: instances/tuning.py:183
+#: instances/tuning.py:189
 msgid "Media in a drive"
 msgstr "Medium in einem Laufwerk"
 
-#: instances/tuning.py:184
+#: instances/tuning.py:190
 msgid "Disk on an emulated controller"
 msgstr "Datenträger an emuliertem Controller"
 
-#: instances/tuning.py:184
+#: instances/tuning.py:190
 msgid "Emulated network card"
 msgstr "Emulierte Netzwerkkarte"
 
-#: instances/tuning.py:185
+#: instances/tuning.py:191
 msgid "No guest agent channel"
 msgstr "Kein Kanal für den Gastagenten"
 
-#: instances/tuning.py:185
+#: instances/tuning.py:191
 msgid "Windows without Hyper-V features"
 msgstr "Windows ohne Hyper-V-Funktionen"
 
-#: instances/tuning.py:186
+#: instances/tuning.py:192
 msgid "Cirrus display"
 msgstr "Cirrus-Grafik"
 
-#: instances/tuning.py:186
+#: instances/tuning.py:192
 msgid "Automatic restart after a crash"
 msgstr "Automatischer Neustart nach einem Absturz"
 
-#: instances/tuning.py:187
+#: instances/tuning.py:193
 msgid "Short of CPU"
 msgstr "Zu wenig CPU-Leistung"
 
-#: instances/tuning.py:187
+#: instances/tuning.py:193
 msgid "Short of memory"
 msgstr "Zu wenig Arbeitsspeicher"
+
+#: instances/tuning.py:198
+msgid "Host-specific CPU"
+msgstr "Hostspezifische CPU"
+
+#: instances/tuning.py:235
+#, python-format
+msgid "Shared Open vSwitch interface ID %(id)s"
+msgstr "Gemeinsam genutzte Open-vSwitch-Schnittstellen-ID %(id)s"
+
+#: instances/tuning.py:267
+msgid "Acknowledged. It can be restored under Health, VM configuration."
+msgstr ""
+"Bestätigt. Unter Zustand, VM-Konfiguration lässt es sich wiederherstellen."
 
 #: instances/utils.py:110 instances/utils.py:142
 #, python-format
@@ -11412,7 +11445,7 @@ msgid "The disk files cannot be checked on %(host)s: %(err)s"
 msgstr ""
 "Die Datenträgerdateien können auf %(host)s nicht geprüft werden: %(err)s"
 
-#: instances/utils.py:199
+#: instances/utils.py:201
 msgid ""
 "The quota cannot be checked: a host of your virtual machines cannot be "
 "reached, or the size of one of their disks cannot be read. Nothing was "
@@ -11422,53 +11455,53 @@ msgstr ""
 " ist nicht erreichbar, oder die Größe eines ihrer Datenträger ist nicht "
 "lesbar. Es wurde nichts geändert."
 
-#: instances/utils.py:206
+#: instances/utils.py:208
 msgid "The quota of virtual machines is reached"
 msgstr "Das Kontingent an virtuellen Maschinen ist erreicht"
 
-#: instances/utils.py:207
+#: instances/utils.py:209
 msgid "The vCPU quota is reached"
 msgstr "Das vCPU-Kontingent ist erreicht"
 
-#: instances/utils.py:208
+#: instances/utils.py:210
 msgid "The memory quota is reached"
 msgstr "Das Arbeitsspeicherkontingent ist erreicht"
 
-#: instances/utils.py:209
+#: instances/utils.py:211
 msgid "The disk quota is reached"
 msgstr "Das Datenträgerkontingent ist erreicht"
 
-#: instances/utils.py:217
+#: instances/utils.py:219
 #, python-format
 msgid "%(quota)s for the group %(group)s"
 msgstr "%(quota)s für die Gruppe %(group)s"
 
-#: instances/utils.py:220
+#: instances/utils.py:222
 #, python-format
 msgid "%(quota)s (%(total)s > %(limit)s)"
 msgstr "%(quota)s (%(total)s > %(limit)s)"
 
-#: instances/utils.py:353
+#: instances/utils.py:355
 msgid "None available device name"
 msgstr "Kein freier Gerätename"
 
-#: instances/utils.py:574
+#: instances/utils.py:576
 #, python-format
 msgid "Connection Failed: %(host)s did not answer within %(seconds)s seconds"
 msgstr ""
 "Verbindung fehlgeschlagen: %(host)s hat nicht innerhalb von %(seconds)s "
 "Sekunden geantwortet"
 
-#: instances/utils.py:607
+#: instances/utils.py:609
 #, python-format
 msgid "%(hostname)s via %(address)s"
 msgstr "%(hostname)s über %(address)s"
 
-#: instances/utils.py:640
+#: instances/utils.py:642
 msgid "Invalid MAC address"
 msgstr "Ungültige MAC-Adresse"
 
-#: instances/utils.py:642
+#: instances/utils.py:644
 msgid "More MAC addresses than networks"
 msgstr "Mehr MAC-Adressen als Netzwerke"
 
@@ -11491,22 +11524,22 @@ msgstr " Aufträge darauf können im Menü unter „Aufträge“ verfolgt werden
 msgid "'%(name)s' is no longer on its host."
 msgstr "'%(name)s' befindet sich nicht mehr auf seinem Host."
 
-#: instances/views/__init__.py:802 instances/views/own_hardware.py:75
+#: instances/views/__init__.py:809 instances/views/own_hardware.py:75
 #, python-format
 msgid "Disk %(dev)s has changed since the page was loaded; reload the page"
 msgstr ""
 "Datenträger %(dev)s hat sich seit dem Laden der Seite geändert; laden Sie die"
 " Seite neu"
 
-#: instances/views/__init__.py:848 instances/views/bulk.py:116
+#: instances/views/__init__.py:855 instances/views/bulk.py:116
 msgid "a chosen VM"
 msgstr "eine gewählte VM"
 
-#: instances/views/__init__.py:868 instances/views/__init__.py:869
+#: instances/views/__init__.py:875 instances/views/__init__.py:876
 msgid "The VM was moved meanwhile; try again."
 msgstr "Die VM wurde inzwischen verschoben; versuchen Sie es erneut."
 
-#: instances/views/__init__.py:985
+#: instances/views/__init__.py:992
 msgid ""
 "The running VM has no free PCI slot for another disk on this bus: choose the "
 "scsi bus if the VM has a SCSI controller, or shut the VM down and start it "
@@ -11519,7 +11552,7 @@ msgstr ""
 "Dann hat sie freie. Ein neues Volumen bleibt in seinem Pool und kann als "
 "vorhandenes Volumen angehängt werden."
 
-#: instances/views/__init__.py:989
+#: instances/views/__init__.py:996
 msgid ""
 "The running VM has no free PCI slot for the SCSI controller the disk needs: "
 "shut the VM down and start it again: it then has free ones. A new volume "
@@ -11530,66 +11563,66 @@ msgstr ""
 "wieder: Dann hat sie freie. Ein neues Volumen bleibt in seinem Pool und kann "
 "als vorhandenes Volumen angehängt werden."
 
-#: instances/views/__init__.py:1006
+#: instances/views/__init__.py:1013
 #, python-format
 msgid "Invalid disk options: %(options)s"
 msgstr "Ungültige Datenträgeroptionen: %(options)s"
 
-#: instances/views/__init__.py:1016 instances/views/power.py:22
+#: instances/views/__init__.py:1023 instances/views/power.py:22
 #, python-format
 msgid "Invalid options: %(options)s"
 msgstr "Ungültige Optionen: %(options)s"
 
-#: instances/views/__init__.py:1049
+#: instances/views/__init__.py:1056
 msgid "Shut the VM down, or start its QEMU guest agent, and try again"
 msgstr ""
 "Fahren Sie die VM herunter, oder starten Sie ihren QEMU-Gastagenten, und "
 "versuchen Sie es erneut"
 
-#: instances/views/__init__.py:1057
+#: instances/views/__init__.py:1064
 msgid "The change may still be made when the agent answers again."
 msgstr "Die Änderung kann noch erfolgen, wenn der Agent wieder antwortet."
 
-#: instances/views/__init__.py:1072
+#: instances/views/__init__.py:1079
 msgid "Enter a password"
 msgstr "Geben Sie ein Passwort ein"
 
-#: instances/views/__init__.py:1077
+#: instances/views/__init__.py:1084
 msgid "Enter a password of at most 4096 characters, without NUL characters"
 msgstr "Geben Sie ein Passwort mit höchstens 4096 Zeichen ohne NUL-Zeichen ein"
 
-#: instances/views/__init__.py:1093
+#: instances/views/__init__.py:1100
 msgid "Reset root password"
 msgstr "Root-Passwort zurückgesetzt"
 
-#: instances/views/__init__.py:1109
+#: instances/views/__init__.py:1116
 msgid "Select an SSH public key"
 msgstr "Wählen Sie einen öffentlichen SSH-Schlüssel"
 
-#: instances/views/__init__.py:1131
+#: instances/views/__init__.py:1138
 #, python-format
 msgid "Installed new SSH public key %(keyname)s"
 msgstr "Neuer öffentlicher SSH-Schlüssel %(keyname)s installiert"
 
-#: instances/views/__init__.py:1162
+#: instances/views/__init__.py:1169
 #, python-format
 msgid "%(user)s is already an owner"
 msgstr "%(user)s ist bereits Eigentümer"
 
-#: instances/views/__init__.py:1200
+#: instances/views/__init__.py:1207
 msgid "Title and description saved"
 msgstr "Titel und Beschreibung gespeichert"
 
-#: instances/views/__init__.py:1218
+#: instances/views/__init__.py:1225
 msgid "Shut the VM down to change whether it is a template."
 msgstr "Fahren Sie die VM herunter, um zu ändern, ob sie eine Vorlage ist."
 
-#: instances/views/__init__.py:1224
+#: instances/views/__init__.py:1231
 #, python-format
 msgid "%(quota)s: '%(instance_name)s' stays a template."
 msgstr "%(quota)s: '%(instance_name)s' bleibt eine Vorlage."
 
-#: instances/views/__init__.py:1246
+#: instances/views/__init__.py:1253
 msgid "An I/O limit is whole numbers of IOPS and MiB/s, 0 for none"
 msgstr ""
 "Eine E/A-Begrenzung besteht aus ganzen Zahlen für IOPS und MiB/s, 0 für keine"
@@ -15547,58 +15580,67 @@ msgstr ""
 "Was das Panel gefunden hat und was Sie tun können. VMs werden alle fünf "
 "Minuten gelesen."
 
-#: templates/attention.html:19
+#: templates/attention.html:17
+#, python-format
+msgid "The newest %(shown)s of %(total)s."
+msgstr "Die neuesten %(shown)s von %(total)s."
+
+#: templates/attention.html:17
+msgid "All failed jobs"
+msgstr "Alle fehlgeschlagenen Aufträge"
+
+#: templates/attention.html:20
 msgid "Host alarms"
 msgstr "Hostalarme"
 
-#: templates/attention.html:27
+#: templates/attention.html:28
 msgid "Disks to fix"
 msgstr "Zu korrigierende Datenträger"
 
-#: templates/attention.html:28
+#: templates/attention.html:29
 msgid "Review disk fixes in VM configuration"
 msgstr "Datenträgerkorrekturen in der VM-Konfiguration prüfen"
 
-#: templates/attention.html:36
+#: templates/attention.html:37
 msgid "Guest agents"
 msgstr "Gast-Agents"
 
-#: templates/attention.html:44
+#: templates/attention.html:46
 msgid "Missing or overdue backups"
 msgstr "Fehlende oder überfällige Sicherungen"
 
-#: templates/attention.html:47 vmbackups/templates/vmbackups/index.html:32
+#: templates/attention.html:49 vmbackups/templates/vmbackups/index.html:32
 #: vmbackups/templates/vmbackups/index.html:39
 #: vmbackups/templates/vmbackups/index.html:58
 msgid "Overdue"
 msgstr "Überfällig"
 
-#: templates/attention.html:47 vmbackups/templates/vmbackups/index.html:51
+#: templates/attention.html:49 vmbackups/templates/vmbackups/index.html:51
 msgid "Latest usable backup"
 msgstr "Letzte verwendbare Sicherung"
 
-#: templates/attention.html:48
+#: templates/attention.html:50
 msgid "No usable backup"
 msgstr "Keine verwendbare Sicherung"
 
-#: templates/attention.html:48 vmbackups/templates/vmbackups/index.html:40
+#: templates/attention.html:50 vmbackups/templates/vmbackups/index.html:40
 #: vmbackups/templates/vmbackups/index.html:59
 msgid "No schedule"
 msgstr "Kein Zeitplan"
 
-#: templates/attention.html:49
+#: templates/attention.html:51
 msgid "Back up"
 msgstr "Sichern"
 
-#: templates/attention.html:50
+#: templates/attention.html:52
 msgid "Back them up by a schedule"
 msgstr "Nach einem Zeitplan sichern"
 
-#: templates/attention.html:53
+#: templates/attention.html:55
 msgid "Running with other settings than saved"
 msgstr "Läuft mit anderen Einstellungen als gespeichert"
 
-#: templates/attention.html:59
+#: templates/attention.html:61
 msgid "See the differences"
 msgstr "Unterschiede ansehen"
 
@@ -15888,17 +15930,9 @@ msgstr "Notfall"
 msgid "Critical"
 msgstr "Kritisch"
 
-#: templates/health_filters.html:9 templates/health_severity.html:1
-msgid "Warning"
-msgstr "Warnung"
-
 #: templates/health_filters.html:10 templates/health_severity.html:1
 msgid "Notice"
 msgstr "Hinweis"
-
-#: templates/health_filters.html:11 templates/health_severity.html:1
-msgid "Recommendation"
-msgstr "Empfehlung"
 
 #: templates/health_filters.html:12 templates/health_severity.html:1
 msgid "Information"

@@ -7,7 +7,7 @@
     <form id="keep-running" method="post" action="{% url 'instances:keep_running' instance.id %}">{% csrf_token %}<input type="hidden" name="seen" value="{{ instance.drift_seen }}"></form>
     <strong><i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i> {% trans "The running configuration of this virtual machine differs from its saved settings." %}</strong>
     <div>{% trans "The saved settings are used once the VM is shut down and started. A reboot inside the guest is not enough." %}</div>
-    {% if can_power and "poweroff" in power_actions or can_fix %}
+    {% if can_power and "poweroff" in power_actions or can_keep %}
     <div class="d-flex flex-wrap gap-2 mt-2">
       {% if can_power and "poweroff" in power_actions %}
       <form method="post" action="{% url 'instances:restart_vm' instance.id %}">{% csrf_token %}{% submission_key %}
@@ -29,7 +29,7 @@
       </div>
       {% endif %}
       {% endif %}
-      {% if can_fix %}
+      {% if can_keep %}
       <button type="submit" form="keep-running" class="btn btn-sm btn-outline-primary" data-confirm="{% trans 'Save the running values of the chosen settings? Changes that wait for the next start are lost.' %}">{% trans "Keep running settings" %}</button>
       {% endif %}
     </div>
@@ -46,39 +46,55 @@
       {# the values name files and devices of the host: for its administrators #}
       {% if request.user.is_superuser %}
       <div class="table-responsive"><table class="table table-sm mb-0 mt-2 small">
-        <thead><tr>{% if can_fix %}<th scope="col"><span class="visually-hidden">{% trans "Choose" %}</span></th>{% endif %}<th scope="col">{% trans "Setting" %}</th><th scope="col">{% trans "Running" context "settings" %}</th><th scope="col">{% trans "Saved" context "settings" %}</th></tr></thead>
-        <tbody>{% for row in instance.config_drift %}<tr>{% if can_fix %}<td><input class="form-check-input" type="checkbox" name="keep" form="keep-running" value="{{ row.key }}" id="keep-{{ forloop.counter }}" checked></td>{% endif %}<th scope="row" class="fw-normal text-break">{% if can_fix %}<label for="keep-{{ forloop.counter }}">{{ row.label }}</label>{% else %}{{ row.label }}{% endif %}</th><td class="text-break">{{ row.now }}</td><td class="text-break">{{ row.next }}</td></tr>{% endfor %}</tbody>
+        <thead><tr>{% if can_keep %}<th scope="col"><span class="visually-hidden">{% trans "Choose" %}</span></th>{% endif %}<th scope="col">{% trans "Setting" %}</th><th scope="col">{% trans "Running" context "settings" %}</th><th scope="col">{% trans "Saved" context "settings" %}</th></tr></thead>
+        <tbody>{% for row in instance.config_drift %}<tr>{% if can_keep %}<td><input class="form-check-input" type="checkbox" name="keep" form="keep-running" value="{{ row.key }}" id="keep-{{ forloop.counter }}" checked></td>{% endif %}<th scope="row" class="fw-normal text-break">{% if can_keep %}<label for="keep-{{ forloop.counter }}">{{ row.label }}</label>{% else %}{{ row.label }}{% endif %}</th><td class="text-break">{{ row.now }}</td><td class="text-break">{{ row.next }}</td></tr>{% endfor %}</tbody>
       </table></div>
       {% else %}<ul class="mb-0 mt-1">{% for row in instance.config_drift %}<li class="text-break">{{ row.label }}</li>{% endfor %}</ul>{% endif %}
     </details>
   </div>
   {% endif %}
-  {% if show_snapshot_warning %}
-  <div class="alert alert-warning" role="status"><i class="bi bi-exclamation-triangle-fill"></i>
-      {% trans "External snapshots unavailable" %} · {{ instance.snapshot_warning }}
-      {% if instance.snapshot_fixed_next_start %}<div>{% trans "This is fixed: shut the VM down and start it again to use the new settings." %}</div>
-      {% else %}<div>{% trans "Eject mounted media and check that each disk uses a file path. Review the storage configuration before moving any disk." %}</div>{% endif %}</div>
-  {% endif %}
-  {% if agent_issue %}
-  <div class="alert alert-warning">
-    {% if agent_issue == "missing" %}
-    <strong>{% trans "Guest agent channel missing" %}</strong>
-    <p class="mb-1">{% trans "The host cannot read guest IP addresses or OS details. Enable the QEMU guest agent channel, then shut down and start the VM to activate it." %}</p>
-    {% if agent_fix %}<button type="button" class="btn btn-sm btn-primary mb-2" data-finding="{{ agent_fix.sign }}" data-bs-toggle="modal" data-bs-target="#fix-dialog">{% trans "Remediate" %}</button>
-    {% elif instance.config_guest_agent %}<p>{% trans "The channel is already in the saved settings." %}</p>{% endif %}
-    {% else %}
-    <strong>{% trans "Guest agent not connected" %}</strong>
-    <p class="mb-1">{% trans "The channel exists, but the host cannot read guest IP addresses or OS details. If the VM has finished booting, check the service inside the guest." %}</p>
+  {% if show_snapshot_warning or agent_issue or recommendations %}
+  {# one row each, the warnings first #}
+  <ul class="list-group vm-notices">
+    {% if show_snapshot_warning %}
+    <li class="list-group-item">
+      <i class="bi bi-exclamation-triangle-fill text-warning" role="img" aria-label="{% trans 'Warning' %}"></i>
+      <div><strong>{% trans "External snapshots unavailable" %}</strong><div class="small text-body-secondary">{{ instance.snapshot_warning }}
+        {% if instance.snapshot_fixed_next_start %}{% trans "This is fixed: shut the VM down and start it again to use the new settings." %}
+        {% else %}{% trans "Eject mounted media and check that each disk uses a file path. Review the storage configuration before moving any disk." %}{% endif %}</div></div>
+    </li>
     {% endif %}
-    <div class="small">{% trans "Windows: install the VirtIO serial driver and QEMU Guest Agent from the VirtIO package, then start QEMU Guest Agent in Services." %}</div>
-    <div class="small">{% trans "Linux: install qemu-guest-agent and start its service. Refresh this page to verify the connection." %}</div>
-    {% if can_open_console %}<a class="btn btn-sm btn-outline-secondary mt-2" href="{% url 'console' instance.compute_id instance.uuid %}" data-window="console-{{ instance.uuid }}">{% trans "Open console" %}</a>{% endif %}
-  </div>
+    {% if agent_issue %}
+    <li class="list-group-item">
+      <i class="bi bi-exclamation-triangle-fill text-warning" role="img" aria-label="{% trans 'Warning' %}"></i>
+      <div>
+        <strong>{% if agent_issue == "missing" %}{% trans "Guest agent channel missing" %}{% else %}{% trans "Guest agent not connected" %}{% endif %}</strong>
+        <div class="small text-body-secondary">{% if agent_issue == "missing" %}{% trans "The host cannot read guest IP addresses or OS details. Enable the QEMU guest agent channel, then shut down and start the VM to activate it." %}
+          {% if not agent_fix and instance.config_guest_agent %}{% trans "The channel is already in the saved settings." %}{% endif %}
+          {% else %}{% trans "The channel exists, but the host cannot read guest IP addresses or OS details. If the VM has finished booting, check the service inside the guest." %}{% endif %}</div>
+        <details class="small"><summary>{% trans "Install the agent in the guest" %}</summary>
+          <div>{% trans "Windows: install the VirtIO serial driver and QEMU Guest Agent from the VirtIO package, then start QEMU Guest Agent in Services." %}</div>
+          <div>{% trans "Linux: install qemu-guest-agent and start its service. Refresh this page to verify the connection." %}</div>
+          {% if can_open_console %}<a class="btn btn-sm btn-outline-secondary mt-2" href="{% url 'console' instance.compute_id instance.uuid %}" data-window="console-{{ instance.uuid }}">{% trans "Open console" %}</a>{% endif %}
+        </details>
+      </div>
+      <div class="vm-notice-actions">
+        {% if agent_fix %}<button type="button" class="btn btn-sm btn-primary" data-finding="{{ agent_fix.sign }}" data-bs-toggle="modal" data-bs-target="#fix-dialog">{% trans "Remediate" %}</button>{% endif %}
+        {% if agent_fix or agent_issue == "disconnected" %}{% include "instances/acknowledge.html" with vm=instance sign=instance.agent_signature %}{% endif %}
+      </div>
+    </li>
+    {% endif %}
+    {% for item in recommendations %}
+    <li class="list-group-item">
+      {% if item.key|slice:":9" == "snapshot-" %}<i class="bi bi-exclamation-triangle-fill text-warning" role="img" aria-label="{% trans 'Warning' %}"></i>
+      {% else %}<i class="bi bi-info-circle text-info" role="img" aria-label="{% trans 'Recommendation' %}"></i>{% endif %}
+      <div><strong>{{ item.title }}</strong><div class="small text-body-secondary">{{ item.text }}</div></div>
+      <div class="vm-notice-actions">
+        <button type="button" class="btn btn-sm btn-primary" data-finding="{{ item.sign }}" data-bs-toggle="modal" data-bs-target="#fix-dialog">{% trans "Remediate" %}</button>
+        {% include "instances/acknowledge.html" with vm=instance sign=item.sign resources=item.resources %}
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
   {% endif %}
-  {% for item in recommendations %}
-  <div class="alert {% if item.key|slice:":9" == "snapshot-" %}alert-warning{% else %}alert-info{% endif %} d-flex flex-wrap gap-2 align-items-center">
-    <div class="flex-grow-1"><strong>{{ item.title }}</strong><div class="small">{{ item.text }}</div></div>
-    <button type="button" class="btn btn-sm btn-primary" data-finding="{{ item.sign }}" data-bs-toggle="modal" data-bs-target="#fix-dialog">{% trans "Remediate" %}</button>
-  </div>
-  {% endfor %}
 </section>

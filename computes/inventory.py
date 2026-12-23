@@ -113,7 +113,8 @@ def tree(request, hosts, rows=(), selected=None, current=None, summarize=False):
 
     guests_by_host = {}
     for vm in Instance.objects.filter(compute__in=hosts, is_template=False).only(
-                "pk", "name", "compute_id", "vm_group", "uuid", "config_differs", "disk_warning", "agent_issue").order_by("name"):
+                "pk", "name", "compute_id", "vm_group", "uuid", "config_differs", "disk_warning", "agent_issue",
+                "disk_acknowledged", "agent_acknowledged").order_by("name"):
         guests_by_host.setdefault(vm.compute_id, []).append(vm)
     title = [scope.get("customer") or "Default"] if "customer" in scope else []
     title.extend([scope.get("site"), scope.get("cluster")])

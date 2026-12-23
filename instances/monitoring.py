@@ -164,7 +164,8 @@ def sample_guests(host):
 
     busy = inventory_activity()
     guests = {vm.uuid: vm for vm in Instance.objects.select_related(None).filter(
-        compute=host, is_template=False).only("uuid", "tuning_samples", "disk_warning", "agent_issue", "compute_id", "config_differs")}
+        compute=host, is_template=False).only("uuid", "tuning_samples", "tuning_ack", "disk_warning", "agent_issue", "compute_id",
+                                                 "config_differs", "open_findings", "disk_acknowledged", "agent_acknowledged")}
     # the last kept settings of each: only another one is written
     kept = dict(SavedConfig.objects.filter(instance__in=[vm.pk for vm in guests.values()]).order_by("pk").values_list("instance", "digest"))
     for domain, values in records:
@@ -180,6 +181,7 @@ def sample_guests(host):
                 vm.note_warnings(xml)
                 saved = domain.XMLDesc(libvirt.VIR_DOMAIN_XML_INACTIVE) if is_running(xml) else xml
                 differs = saved is not xml and bool(live_drift(xml, saved))
+                vm.note_findings(saved)
                 SavedConfig.note(vm, saved, last=kept.get(vm.pk))
         except libvirtError:
             pass

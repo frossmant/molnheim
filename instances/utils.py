@@ -183,9 +183,11 @@ def used_anywhere(path, skip=None):
 
 def deletion_disks(disks):
     """Deduplicate live and saved files without exposing host paths to owners."""
-    from hashlib import sha256
+    from django.utils.crypto import salted_hmac
 
-    return {sha256(d["path"].encode()).hexdigest(): d for d in disks if d.get("path")}
+    # keyed: an owner cannot try likely paths against it
+    return {salted_hmac("instances.deletion_disks", d["path"], algorithm="sha256").hexdigest(): d
+            for d in disks if d.get("path")}
 
 
 def disk_gib(disks):

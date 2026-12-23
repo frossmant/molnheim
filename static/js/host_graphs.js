@@ -51,7 +51,8 @@ pollWhileVisible(5000, function () {
         return;
     }
     cpuNow.textContent = formatPercent(data.cpudata);
-    lastUpdate = data.timeline;
-    state.textContent = state.dataset.updated.replace("%(time)s", data.timeline);
+    // the reader's own time, as the charts' (charts.js)
+    lastUpdate = typeof localTime === "function" ? localTime(new Date(), "t") : data.timeline;
+    state.textContent = state.dataset.updated.replace("%(time)s", lastUpdate);
     state.classList.remove("text-danger");
 }, 0);

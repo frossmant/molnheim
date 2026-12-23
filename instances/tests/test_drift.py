@@ -189,7 +189,7 @@ class ShownTests(TestCase):
         for admin in (True, False):
             request.user = Mock(is_superuser=admin)
             shown[admin] = render_to_string("instances/notifications.html", {
-                "instance": Mock(id=1, config_drift=rows), "request": request, "can_fix": admin, "can_see_details": True})
+                "instance": Mock(id=1, config_drift=rows), "request": request, "can_keep": admin, "can_see_details": True})
         self.assertIn("/vm/b.qcow2", shown[True])
         self.assertIn('value="disk:vda"', shown[True])
         self.assertIn("Disk vda", shown[False])

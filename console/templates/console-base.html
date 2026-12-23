@@ -1,7 +1,7 @@
 {# Modified for Molnheim. #}{% load static %}
 {% load i18n %}
 {% get_current_language as LANGUAGE_CODE %}<!DOCTYPE html>
-<html lang="{{ LANGUAGE_CODE }}" data-panel-theme="{{ panel_theme }}">
+<html lang="{{ LANGUAGE_CODE }}" data-panel-theme="{{ panel_theme }}"{% if dark_theme %} data-bs-theme="dark"{% endif %}>
 
 <head>
     <meta charset="utf-8">

@@ -78,7 +78,7 @@
             {% if instance.is_template %}{% include "instances/overview_summary.html" %}{% endif %}
         </div>
         <div class="card-footer p-1">
-            <ul class="nav object-tabs flex-wrap gap-1 p-1 small" id="navbtn" role="tablist" aria-label="{% trans "VM actions" %}">
+            <ul class="nav object-tabs gap-1 p-1 small" id="navbtn" role="tablist" aria-label="{% trans "VM actions" %}">
                 {# a template is cloned, not run: no power, access, snapshots or stats #}
                 {# and each user has the tabs of what they may do here #}
                 {% if not instance.is_template %}
@@ -128,7 +128,7 @@
                 {% endif %}
                 {% if can_snapshot and not instance.is_template or request.user.is_superuser and show_settings or can_clone or can_delete and not instance.protected %}
                 <li class="dropdown" role="presentation" id="vm-operations">
-                    <button data-job-action type="button" class="nav-link dropdown-toggle px-2" data-bs-toggle="dropdown" aria-expanded="false">{% bs_icon 'layers' %} {% trans "Operations" %}</button>
+                    <button data-job-action type="button" class="nav-link dropdown-toggle px-2" data-bs-toggle="dropdown" data-bs-popper-config='{"strategy":"fixed"}' aria-expanded="false">{% bs_icon 'layers' %} {% trans "Operations" %}</button>
                     <ul class="dropdown-menu dropdown-menu-end shadow-sm">
                         {% if can_snapshot and not instance.is_template %}
                         <li class="nav-item" role="presentation">

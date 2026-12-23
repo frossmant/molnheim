@@ -4,9 +4,11 @@ from hashlib import sha256
 import re
 import time
 
+from django.contrib import messages
 from django.db import transaction
 from django.http import HttpResponse
-from django.shortcuts import get_object_or_404, render
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 from django.views.decorators.cache import never_cache
@@ -20,6 +22,7 @@ from vrtManager import util
 from vrtManager.connection import wvmConnect
 from .dashboard import latest
 from logs.audit import audit_vm
+from molnheim.middleware import same_origin_referer
 from operations.models import Operation
 from .models import Instance
 
@@ -44,6 +47,9 @@ def advisory_checks(vm):
         if cpu.get("mode") in ("host-passthrough", "maximum"):
             yield "Host-specific CPU", cpu.get("mode"), "processor", _(
                 "For migration between different processors, test a named CPU model supported by all hosts.")
+    if vm.agent_issue == "disconnected":
+        yield "agent-offline", "disconnected", "advanced", _(
+            "The channel exists, but the host cannot read guest IP addresses or OS details. If the VM has finished booting, check the service inside the guest.")
     ports = root.xpath("devices/interface/virtualport[@type='openvswitch']/parameters/@interfaceid")
     if ports:
         latest = SavedConfig.objects.exclude(instance__uuid=vm.uuid).filter(
@@ -51,7 +57,7 @@ def advisory_checks(vm):
         peers = SavedConfig.objects.filter(pk__in=latest)
         for port in set(ports):
             if port and (ports.count(port) > 1 or peers.filter(xml__icontains=port).exists()):
-                yield "Shared Open vSwitch interface ID " + port, port, "xmledit", _(
+                yield SHARED_PORT + port, port, "xmledit", _(
                     "This ID appears more than once in saved configurations. Verify the live ports and controller bindings before assigning a unique ID to each interface.")
 
 
@@ -186,6 +192,12 @@ KINDS = [
     ("Video", gettext_lazy("Cirrus display")), ("on_crash", gettext_lazy("Automatic restart after a crash")),
     ("CPU", gettext_lazy("Short of CPU")), ("RAM", gettext_lazy("Short of memory")),
 ]
+# the titles of advisory_checks, which are only read
+ADVICE = {
+    "i440FX": "i440FX", "Required CPU features": gettext_lazy("Required CPU features"),
+    "Host-specific CPU": gettext_lazy("Host-specific CPU"), "agent-offline": gettext_lazy("Guest agent not connected"),
+}
+SHARED_PORT = "Shared Open vSwitch interface ID "
 
 
 def title_of(key, value):
@@ -219,17 +231,24 @@ def review(request, pk):
         title = title_of(key, value)
         if (key, value, tab, text) in manual:
             kind = "advisory"
-            if key.endswith(value):
-                title = key
+            if key.startswith(SHARED_PORT):
+                title = _("Shared Open vSwitch interface ID %(id)s") % {"id": value}
+            elif key in ADVICE:
+                title = str(ADVICE[key]) if key == "agent-offline" else f"{ADVICE[key]} · {value}"
         suggestions.append((title, value, tab, text, kind, signature(vm, key, value)))
     if request.method == "POST":
         action = request.POST.get("action")
         if action not in ("ack", "restore"):
             return HttpResponse(status=400)
+        # a button outside the Health page: it goes back to where it was
+        back = redirect(same_origin_referer(request, reverse("instances:instance", args=[pk]))) if "back" in request.POST else None
         match = next((row for row in suggestions if row[-1] == request.POST.get("signature")), None)
         if not match:
-            return HttpResponse(status=409)
+            if back:
+                messages.info(request, _("The status has already changed."))
+            return back or HttpResponse(status=409)
         sign = match[-1]
+        value_of = {key: value for key, value, *_rest in checks}
         key = next(key for key, value, *_rest in checks if signature(vm, key, value) == sign)
         with audit_vm(request, vm, f"tuning {action} {key}"), transaction.atomic():
             vm = Instance.objects.select_for_update().get(pk=pk, uuid=vm.uuid)
@@ -238,6 +257,15 @@ def review(request, pk):
             else:
                 vm.tuning_ack.pop(key, None)
             vm.save(update_fields=["tuning_ack"])
+            if resources:  # judged by the samples: the VM is not read
+                vm.open_findings = [row for row in vm.open_findings if row[0] != key] + ([[key, value_of[key]]] if action == "restore" else [])
+                vm.save(update_fields=["open_findings"])
+            else:
+                with contextlib.suppress(libvirtError, etree.XMLSyntaxError):
+                    vm.note_findings(vm.inst_xml)
+        if back:
+            messages.success(request, _("Acknowledged. It can be restored under Health, VM configuration."))
+            return back
     visible, muted = [], []
     for row in suggestions:
         (muted if row[-1] in vm.tuning_ack.values() else visible).append(row)

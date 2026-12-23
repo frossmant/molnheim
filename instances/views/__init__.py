@@ -215,10 +215,10 @@ def states(request):
     if inventory:
         result["activities"] = inventory_activity()
         result["agents"] = {f"{host}:{uuid}": issue for host, uuid, issue in
-                            Instance.objects.filter(compute__in=computes).exclude(agent_issue="").values_list(
+                            Instance.objects.filter(compute__in=computes, agent_acknowledged=False).exclude(agent_issue="").values_list(
                                 "compute_id", "uuid", "agent_issue")}
         result["warnings"] = {f"{host}:{uuid}": warning for host, uuid, warning in
-                              Instance.objects.filter(compute__in=computes).exclude(disk_warning="").values_list(
+                              Instance.objects.filter(compute__in=computes, disk_acknowledged=False).exclude(disk_warning="").values_list(
                                   "compute_id", "uuid", "disk_warning")}
         result["differs"] = [f"{host}:{uuid}" for host, uuid in Instance.objects.filter(
             compute__in=computes, config_differs=True).values_list("compute_id", "uuid")]
@@ -460,6 +460,7 @@ def _instance_page(request, pk, instance, compute, restart_context=None):
         if request.user.is_superuser:
             with suppress(libvirtError):
                 instance.note_warnings(instance.proxy._XMLDesc(0))
+                instance.note_findings(instance.inst_xml)
 
     from ..own_vm import vm_pools
     from .migration import migration_refusal
@@ -475,15 +476,19 @@ def _instance_page(request, pk, instance, compute, restart_context=None):
 
     from ..tuning import title_of
 
-    agent_issue = instance.agent_issue if request.user.is_superuser and instance.status == 1 and not instance.is_template else ""
+    agent_issue = instance.agent_issue if (request.user.is_superuser and instance.status == 1 and not instance.is_template
+                                           and not instance.agent_acknowledged) else ""
     recommendations = []
     if request.user.is_superuser and not instance.is_template and not compute.read_only and not restart_context and instance.persistent:
-        recommendations = [{"key": key, "title": title_of(key, value), "sign": sign, "text": text}
+        recommendations = [{"key": key, "title": title_of(key, value), "sign": sign, "text": text, "resources": key in ("CPU", "RAM")}
                            for key, value, sign, text in pending_findings(instance)]
     agent_fix = next((r for r in recommendations if r["key"] == "guest-agent"), None)
     snapshot_fixes = [r for r in recommendations if r["key"].startswith("snapshot-")]
     show_snapshot_warning = bool(can_snapshot and instance.snapshot_warning and
-                                 (not snapshot_fixes or instance.snapshot_fixed_next_start))
+                                 (not snapshot_fixes or instance.snapshot_fixed_next_start)
+                                 and not (request.user.is_superuser and instance.disk_acknowledged))
+    # warnings first
+    recommendations.sort(key=lambda row: not row["key"].startswith("snapshot-"))
     if agent_issue == "missing" and agent_fix:
         recommendations.remove(agent_fix)
     return render(request, "instance.html", {
@@ -529,6 +534,8 @@ def _instance_page(request, pk, instance, compute, restart_context=None):
         "can_own_hardware": "hardware" in rights and not request.user.is_superuser and not compute.read_only,
         "own_pools": lambda: vm_pools(compute, instance.proxy),
         "can_fix": bool(recommendations or agent_fix),
+        # saving the running settings needs no recommendation
+        "can_keep": request.user.is_superuser and not instance.is_template and not compute.read_only,
         "show_hostdevs": show_hostdevs,
         "clone_free_names": clone_free_names,
         "default_bus": default_bus,

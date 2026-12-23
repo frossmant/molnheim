@@ -1,0 +1,3 @@
+{% load i18n %}{# silences a finding of vm (tuning.review), and comes back to the page it is on #}
+<form method="post" action="{% url 'tuning_review' vm.pk %}{% if resources %}?tab=resources{% endif %}">{% csrf_token %}<input type="hidden" name="signature" value="{{ sign }}"><input type="hidden" name="back" value="1">
+  <button class="btn btn-sm btn-outline-secondary" name="action" value="ack">{% trans "Acknowledge" %}</button></form>

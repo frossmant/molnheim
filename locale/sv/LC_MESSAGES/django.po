@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Molnheim 0.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 19:13+0000\n"
+"POT-Creation-Date: 2026-12-23 19:48+0000\n"
 "PO-Revision-Date: 2026-12-22 20:52+0100\n"
 "Last-Translator: Molnheim\n"
 "Language-Team: sv\n"
@@ -65,7 +65,7 @@ msgid "Power controls"
 msgstr "Strömkontroller"
 
 #: accounts/forms.py:25 accounts/models.py:42 accounts/rights.py:39
-#: instances/templates/instances/notifications.html:75
+#: instances/templates/instances/notifications.html:78
 #: instances/templates/instances/overview_summary.html:54
 #: instances/templates/vm_job_progress.html:13
 msgid "Open console"
@@ -1621,7 +1621,7 @@ msgid "Memory"
 msgstr "Minne"
 
 #: admin/forms.py:340 instances/drift.py:13 instances/forms.py:171
-#: instances/models.py:317 instances/templates/create_instance_w2.html:143
+#: instances/models.py:322 instances/templates/create_instance_w2.html:143
 #: instances/templates/create_instance_w2.html:145
 #: instances/templates/create_steps.html:10
 #: instances/templates/instances/stats_tab.html:35 vmbackups/forms.py:65
@@ -1897,7 +1897,7 @@ msgstr "Ledigt utrymme"
 #: instances/templates/instances/overview.html:33
 #: instances/templates/instances/own_hardware_tab.html:8
 #: instances/templates/instances/vm_list.html:34
-#: instances/views/__init__.py:628 logs/views.py:18
+#: instances/views/__init__.py:635 logs/views.py:18
 #: networks/templates/cluster_networks.html:31 storages/sharing.py:420
 #: templates/fleet_tree.html:46
 msgid "Unknown"
@@ -3461,7 +3461,7 @@ msgstr "libvirt på värden som panelen kör på, via dess socket"
 msgid "Physical"
 msgstr "Fysisk"
 
-#: computes/inventory.py:80 computes/inventory.py:158
+#: computes/inventory.py:80 computes/inventory.py:159
 msgid "Logical"
 msgstr "Logisk"
 
@@ -3701,7 +3701,7 @@ msgstr ""
 "En diskfil ligger inte på lagring som båda värdarna delar: migrera den från "
 "dess egen sida"
 
-#: computes/rounds.py:80 instances/dashboard.py:116
+#: computes/rounds.py:80 instances/dashboard.py:116 instances/tuning.py:248
 msgid "The status has already changed."
 msgstr "Statusen har redan ändrats."
 
@@ -5311,7 +5311,7 @@ msgstr "Helskärm"
 
 #: console/templates/console-menu.html:61
 #: console/templates/console-menu.html:65 instances/forms.py:206
-#: instances/models.py:319 instances/templates/create_instance_w2.html:347
+#: instances/models.py:324 instances/templates/create_instance_w2.html:347
 #: instances/templates/instances/disk_devices.html:31
 msgid "CD-ROM"
 msgstr "CD-ROM"
@@ -5724,11 +5724,12 @@ msgstr "Efter en krasch"
 
 #: instances/fixes.py:87
 msgid ""
-"Leave the VM off after a reported crash to prevent restart loops. Its disks "
-"are kept. Watchdog actions are unchanged."
+"Leave the VM off after a reported crash, or a hang its watchdog notices, to "
+"prevent restart loops. Its disks are kept."
 msgstr ""
-"Låt VM:en vara avstängd efter en rapporterad krasch, så att den inte startar "
-"om gång på gång. Diskarna behålls. Åtgärder för watchdog ändras inte."
+"Låt VM:en vara avstängd efter en rapporterad krasch eller en hängning som "
+"dess watchdog märker, så att den inte startar om gång på gång. Diskarna "
+"behålls."
 
 #: instances/fixes.py:89
 msgid "Confirm that the service can stay offline until you start it manually."
@@ -6846,15 +6847,15 @@ msgstr "skapad"
 msgid "drbd"
 msgstr "drbd"
 
-#: instances/models.py:321
+#: instances/models.py:326
 msgid "NIC"
 msgstr "NIC"
 
-#: instances/models.py:466
+#: instances/models.py:471
 msgid "Could not verify the VM disks for external snapshots."
 msgstr "VM:ens diskar kunde inte kontrolleras för externa ögonblicksbilder."
 
-#: instances/models.py:597
+#: instances/models.py:627
 msgid "Can access console without password"
 msgstr "Kan öppna konsolen utan lösenord"
 
@@ -6911,9 +6912,9 @@ msgid "The settings were not changed"
 msgstr "Inställningarna ändrades inte"
 
 #: instances/remediation.py:89
-#: instances/templates/instances/notifications.html:67
-#: instances/templates/instances/notifications.html:81
-#: templates/attention.html:33 templates/tuning_checks.html:9
+#: instances/templates/instances/notifications.html:82
+#: instances/templates/instances/notifications.html:93
+#: templates/attention.html:34 templates/tuning_checks.html:9
 msgid "Remediate"
 msgstr "Åtgärda"
 
@@ -7235,13 +7236,14 @@ msgid "Acknowledged"
 msgstr "Kvitterat"
 
 #: instances/templates/alarms.html:22
+#: instances/templates/instances/acknowledge.html:3
 #: operations/templates/operations/job.html:93
 #: operations/templates/operations/jobs.html:111 templates/attention.html:15
-#: templates/attention.html:23 templates/tuning_checks.html:11
+#: templates/attention.html:24 templates/tuning_checks.html:11
 msgid "Acknowledge"
 msgstr "Kvittera"
 
-#: instances/templates/alarms.html:23 templates/attention.html:24
+#: instances/templates/alarms.html:23 templates/attention.html:25
 msgid ""
 "Close this alarm by hand, for example after replacing a disk or turning off "
 "its monitoring? If the condition is still there, the next reading opens a new"
@@ -7254,7 +7256,7 @@ msgstr ""
 #: instances/templates/alarms.html:23
 #: operations/templates/operations/job.html:133
 #: operations/templates/operations/job.html:151 templates/attention.html:16
-#: templates/attention.html:24
+#: templates/attention.html:25
 msgid "Resolve"
 msgstr "Åtgärda"
 
@@ -7779,7 +7781,7 @@ msgstr "Skapa en VM"
 #: instances/templates/create_steps.html:15
 #: instances/templates/instances/wizard_controls.html:2
 #: instances/templates/instances/wizard_controls.html:3
-#: templates/attention.html:40
+#: templates/attention.html:41
 msgid "Review"
 msgstr "Granska"
 
@@ -9237,7 +9239,7 @@ msgstr "Inte bekräftat"
 msgid "Compatible"
 msgstr "Kompatibel"
 
-#: instances/templates/instances/migrate_plan.html:20
+#: instances/templates/instances/migrate_plan.html:20 instances/tuning.py:197
 msgid "Required CPU features"
 msgstr "CPU-funktioner som krävs"
 
@@ -9694,7 +9696,7 @@ msgstr ""
 " räcker inte att starta om inifrån gästen."
 
 #: instances/templates/instances/notifications.html:14
-#: templates/attention.html:58
+#: templates/attention.html:60
 msgid ""
 "Restart the VM? Its guest is asked to shut down and the VM starts with its "
 "saved settings. Nothing is forced."
@@ -9703,7 +9705,7 @@ msgstr ""
 "sparade inställningar. Inget tvingas fram."
 
 #: instances/templates/instances/notifications.html:14
-#: templates/attention.html:58
+#: templates/attention.html:60
 msgid "Restart to use saved settings"
 msgstr "Starta om för att använda sparade inställningar"
 
@@ -9732,7 +9734,7 @@ msgid "Keep running settings"
 msgstr "Behåll de inställningar som körs"
 
 #: instances/templates/instances/notifications.html:39
-#: templates/attention.html:56
+#: templates/attention.html:58
 #, python-format
 msgid "Restarts %(when)s."
 msgstr "Startas om %(when)s."
@@ -9758,19 +9760,26 @@ msgctxt "settings"
 msgid "Saved"
 msgstr "Sparat"
 
-#: instances/templates/instances/notifications.html:58
+#: instances/templates/instances/notifications.html:61
+#: instances/templates/instances/notifications.html:69
+#: instances/templates/instances/notifications.html:89
+#: templates/health_filters.html:9 templates/health_severity.html:1
+msgid "Warning"
+msgstr "Varning"
+
+#: instances/templates/instances/notifications.html:62
 #: instances/templates/instances/snapshots_tab.html:14
 msgid "External snapshots unavailable"
 msgstr "Externa ögonblicksbilder är inte tillgängliga"
 
-#: instances/templates/instances/notifications.html:59
+#: instances/templates/instances/notifications.html:63
 msgid ""
 "This is fixed: shut the VM down and start it again to use the new settings."
 msgstr ""
 "Detta är åtgärdat: stäng av VM:en och starta den igen för att använda de nya "
 "inställningarna."
 
-#: instances/templates/instances/notifications.html:60
+#: instances/templates/instances/notifications.html:64
 msgid ""
 "Eject mounted media and check that each disk uses a file path. Review the "
 "storage configuration before moving any disk."
@@ -9778,12 +9787,20 @@ msgstr ""
 "Mata ut monterade medier och kontrollera att varje disk använder en "
 "filsökväg. Granska lagringskonfigurationen innan du flyttar någon disk."
 
-#: instances/templates/instances/notifications.html:65
-#: templates/attention.html:39 templates/fleet_tree.html:46
+#: instances/templates/instances/notifications.html:71
+#: molnheim/common_tags.py:139 templates/attention.html:40
+#: templates/fleet_tree.html:46
 msgid "Guest agent channel missing"
 msgstr "Kanal för gästagenten saknas"
 
-#: instances/templates/instances/notifications.html:66
+#: instances/templates/instances/notifications.html:71
+#: instances/templates/instances/overview_summary.html:11
+#: instances/tuning.py:198 molnheim/common_tags.py:139
+#: templates/attention.html:40 templates/fleet_tree.html:46
+msgid "Guest agent not connected"
+msgstr "Gästagenten är inte ansluten"
+
+#: instances/templates/instances/notifications.html:72
 msgid ""
 "The host cannot read guest IP addresses or OS details. Enable the QEMU guest "
 "agent channel, then shut down and start the VM to activate it."
@@ -9792,17 +9809,11 @@ msgstr ""
 " Aktivera kanalen för QEMU-gästagenten och stäng sedan av och starta VM:en "
 "för att den ska börja gälla."
 
-#: instances/templates/instances/notifications.html:68
+#: instances/templates/instances/notifications.html:73
 msgid "The channel is already in the saved settings."
 msgstr "Kanalen finns redan i de sparade inställningarna."
 
-#: instances/templates/instances/notifications.html:70
-#: instances/templates/instances/overview_summary.html:11
-#: templates/attention.html:39 templates/fleet_tree.html:46
-msgid "Guest agent not connected"
-msgstr "Gästagenten är inte ansluten"
-
-#: instances/templates/instances/notifications.html:71
+#: instances/templates/instances/notifications.html:74 instances/tuning.py:52
 msgid ""
 "The channel exists, but the host cannot read guest IP addresses or OS "
 "details. If the VM has finished booting, check the service inside the guest."
@@ -9811,7 +9822,11 @@ msgstr ""
 "om operativsystemet. Kontrollera tjänsten i gästen om VM:en har startat "
 "klart."
 
-#: instances/templates/instances/notifications.html:73
+#: instances/templates/instances/notifications.html:75
+msgid "Install the agent in the guest"
+msgstr "Installera agenten i gästen"
+
+#: instances/templates/instances/notifications.html:76
 msgid ""
 "Windows: install the VirtIO serial driver and QEMU Guest Agent from the "
 "VirtIO package, then start QEMU Guest Agent in Services."
@@ -9819,13 +9834,18 @@ msgstr ""
 "Windows: installera drivrutinen VirtIO serial och QEMU Guest Agent från "
 "VirtIO-paketet och starta sedan QEMU Guest Agent under Tjänster."
 
-#: instances/templates/instances/notifications.html:74
+#: instances/templates/instances/notifications.html:77
 msgid ""
 "Linux: install qemu-guest-agent and start its service. Refresh this page to "
 "verify the connection."
 msgstr ""
 "Linux: installera qemu-guest-agent och starta tjänsten. Uppdatera sidan för "
 "att kontrollera anslutningen."
+
+#: instances/templates/instances/notifications.html:90
+#: templates/health_filters.html:11 templates/health_severity.html:1
+msgid "Recommendation"
+msgstr "Rekommendation"
 
 #: instances/templates/instances/overview.html:27
 #: instances/templates/instances/overview.html:37
@@ -11008,7 +11028,7 @@ msgstr "Jobbets förlopp"
 msgid "View job"
 msgstr "Visa jobbet"
 
-#: instances/tuning.py:37
+#: instances/tuning.py:40
 msgid ""
 "Consider Q35 for new PCIe guests. Keep a working i440FX guest on its tested "
 "machine type until you have tested boot, IDE devices, PCI addresses and "
@@ -11018,7 +11038,7 @@ msgstr ""
 "maskintyp den är testad med tills du har testat uppstart, IDE-enheter, PCI-"
 "adresser och migrering på en kopia."
 
-#: instances/tuning.py:43
+#: instances/tuning.py:46
 msgid ""
 "Check that every migration destination supports these required CPU features "
 "before moving the VM. Keep features the guest needs."
@@ -11026,7 +11046,7 @@ msgstr ""
 "Kontrollera att varje målvärd för migrering stöder de här CPU-funktionerna "
 "innan du flyttar VM:en. Behåll funktioner som gästen behöver."
 
-#: instances/tuning.py:46
+#: instances/tuning.py:49
 msgid ""
 "For migration between different processors, test a named CPU model supported "
 "by all hosts."
@@ -11034,7 +11054,7 @@ msgstr ""
 "Vid migrering mellan olika processorer: testa en namngiven CPU-modell som "
 "alla värdar stöder."
 
-#: instances/tuning.py:55
+#: instances/tuning.py:61
 msgid ""
 "This ID appears more than once in saved configurations. Verify the live ports"
 " and controller bindings before assigning a unique ID to each interface."
@@ -11043,7 +11063,7 @@ msgstr ""
 " de aktiva portarna och bindningarna i styrenheten innan du ger varje "
 "gränssnitt ett unikt ID."
 
-#: instances/tuning.py:63
+#: instances/tuning.py:69
 msgid ""
 "This VM has no Hyper-V features configured. Windows can use them to read the "
 "clock with less CPU overhead. Before enabling them in the VM XML, check that "
@@ -11053,7 +11073,7 @@ msgstr ""
 "att läsa klockan med mindre CPU-belastning. Kontrollera att alla "
 "migreringsvärdar stöder samma funktioner innan du aktiverar dem i VM:ens XML."
 
-#: instances/tuning.py:65
+#: instances/tuning.py:71
 msgid ""
 "Cirrus can limit screen resolution. If the console is hard to use, install "
 "the guest driver for a newer display adapter before switching."
@@ -11061,7 +11081,7 @@ msgstr ""
 "Cirrus kan begränsa skärmupplösningen. Om konsolen är svår att använda, "
 "installera gästdrivrutinen för ett nyare grafikkort innan du byter."
 
-#: instances/tuning.py:67
+#: instances/tuning.py:73
 msgid ""
 "Automatic restart can repeat a crash. Choose destroy to leave the VM off for "
 "investigation. Its disks are kept. Keep restart if automatic recovery is "
@@ -11071,11 +11091,11 @@ msgstr ""
 "vara avstängd för felsökning. Diskarna behålls. Behåll restart om automatisk "
 "återhämtning krävs."
 
-#: instances/tuning.py:75
+#: instances/tuning.py:81
 msgid "External snapshots need this drive empty."
 msgstr "Externa ögonblicksbilder kräver att enheten är tom."
 
-#: instances/tuning.py:78
+#: instances/tuning.py:84
 msgid ""
 "External snapshots need a disk named by its file. This one names a volume of "
 "a storage pool: naming its file instead changes no data."
@@ -11083,12 +11103,12 @@ msgstr ""
 "Externa ögonblicksbilder kräver en disk som anges med sin fil. Den här anger "
 "en volym i en lagringspool: att ange dess fil i stället ändrar inga data."
 
-#: instances/tuning.py:80
+#: instances/tuning.py:86
 msgid "External snapshots need a disk that is a file. This one is not."
 msgstr ""
 "Externa ögonblicksbilder kräver en disk som är en fil. Det är inte den här."
 
-#: instances/tuning.py:85
+#: instances/tuning.py:91
 msgid ""
 "This disk uses an emulated controller. VirtIO can reduce CPU use during disk "
 "access. Install the VirtIO driver first or the VM may fail to boot."
@@ -11097,7 +11117,7 @@ msgstr ""
 " diskåtkomst. Installera VirtIO-drivrutinen först, annars kanske VM:en inte "
 "startar."
 
-#: instances/tuning.py:93
+#: instances/tuning.py:99
 msgid ""
 "VirtIO can reduce CPU use during network transfers. Install the driver first "
 "and verify the IP settings after switching adapters."
@@ -11106,7 +11126,7 @@ msgstr ""
 "drivrutinen först och kontrollera IP-inställningarna efter bytet av "
 "nätverkskort."
 
-#: instances/tuning.py:95
+#: instances/tuning.py:101
 msgid ""
 "The guest agent channel is missing. Enable it and run the QEMU guest agent "
 "inside the VM so the host can read guest IP addresses."
@@ -11114,7 +11134,7 @@ msgstr ""
 "Gästagentens kanal saknas. Aktivera den och kör QEMU:s gästagent i VM:en så "
 "att värden kan läsa gästens IP-adresser."
 
-#: instances/tuning.py:128
+#: instances/tuning.py:134
 #, no-python-format
 msgid ""
 "The VM used at least 90% of its vCPU capacity for three intervals. Check busy"
@@ -11123,7 +11143,7 @@ msgstr ""
 "VM:en använde minst 90 % av sin vCPU-kapacitet under tre intervall. "
 "Kontrollera processerna innan du lägger till vCPU:er."
 
-#: instances/tuning.py:131
+#: instances/tuning.py:137
 #, no-python-format
 msgid ""
 "The guest reported less than 10% usable memory in four samples. Check for "
@@ -11132,53 +11152,66 @@ msgstr ""
 "Gästen rapporterade mindre än 10 % tillgängligt minne i fyra mätningar. "
 "Kontrollera växling innan du lägger till RAM."
 
-#: instances/tuning.py:182
+#: instances/tuning.py:188
 msgid "Disk named by a volume"
 msgstr "Disk som anges med volymnamn"
 
-#: instances/tuning.py:182
+#: instances/tuning.py:188
 msgid "Disk on a block device"
 msgstr "Disk på en blockenhet"
 
-#: instances/tuning.py:183
+#: instances/tuning.py:189
 msgid "Disk on network storage"
 msgstr "Disk på nätverkslagring"
 
-#: instances/tuning.py:183
+#: instances/tuning.py:189
 msgid "Media in a drive"
 msgstr "Media i en enhet"
 
-#: instances/tuning.py:184
+#: instances/tuning.py:190
 msgid "Disk on an emulated controller"
 msgstr "Disk på en emulerad styrenhet"
 
-#: instances/tuning.py:184
+#: instances/tuning.py:190
 msgid "Emulated network card"
 msgstr "Emulerat nätverkskort"
 
-#: instances/tuning.py:185
+#: instances/tuning.py:191
 msgid "No guest agent channel"
 msgstr "Ingen kanal för gästagenten"
 
-#: instances/tuning.py:185
+#: instances/tuning.py:191
 msgid "Windows without Hyper-V features"
 msgstr "Windows utan Hyper-V-funktioner"
 
-#: instances/tuning.py:186
+#: instances/tuning.py:192
 msgid "Cirrus display"
 msgstr "Cirrus-grafik"
 
-#: instances/tuning.py:186
+#: instances/tuning.py:192
 msgid "Automatic restart after a crash"
 msgstr "Automatisk omstart efter krasch"
 
-#: instances/tuning.py:187
+#: instances/tuning.py:193
 msgid "Short of CPU"
 msgstr "Ont om processorkraft"
 
-#: instances/tuning.py:187
+#: instances/tuning.py:193
 msgid "Short of memory"
 msgstr "Ont om minne"
+
+#: instances/tuning.py:198
+msgid "Host-specific CPU"
+msgstr "Värdspecifik CPU"
+
+#: instances/tuning.py:235
+#, python-format
+msgid "Shared Open vSwitch interface ID %(id)s"
+msgstr "Delat gränssnitts-ID för Open vSwitch %(id)s"
+
+#: instances/tuning.py:267
+msgid "Acknowledged. It can be restored under Health, VM configuration."
+msgstr "Kvitterat. Det kan återställas under Hälsa, VM-konfiguration."
 
 #: instances/utils.py:110 instances/utils.py:142
 #, python-format
@@ -11194,7 +11227,7 @@ msgstr ""
 msgid "The disk files cannot be checked on %(host)s: %(err)s"
 msgstr "Diskfilerna kan inte kontrolleras på %(host)s: %(err)s"
 
-#: instances/utils.py:199
+#: instances/utils.py:201
 msgid ""
 "The quota cannot be checked: a host of your virtual machines cannot be "
 "reached, or the size of one of their disks cannot be read. Nothing was "
@@ -11203,52 +11236,52 @@ msgstr ""
 "Kvoten kan inte kontrolleras: en värd för dina virtuella maskiner kan inte "
 "nås, eller så kan storleken på en av deras diskar inte läsas. Inget ändrades."
 
-#: instances/utils.py:206
+#: instances/utils.py:208
 msgid "The quota of virtual machines is reached"
 msgstr "Kvoten för virtuella maskiner är nådd"
 
-#: instances/utils.py:207
+#: instances/utils.py:209
 msgid "The vCPU quota is reached"
 msgstr "vCPU-kvoten är nådd"
 
-#: instances/utils.py:208
+#: instances/utils.py:210
 msgid "The memory quota is reached"
 msgstr "Minneskvoten är nådd"
 
-#: instances/utils.py:209
+#: instances/utils.py:211
 msgid "The disk quota is reached"
 msgstr "Diskkvoten är nådd"
 
-#: instances/utils.py:217
+#: instances/utils.py:219
 #, python-format
 msgid "%(quota)s for the group %(group)s"
 msgstr "%(quota)s för gruppen %(group)s"
 
-#: instances/utils.py:220
+#: instances/utils.py:222
 #, python-format
 msgid "%(quota)s (%(total)s > %(limit)s)"
 msgstr "%(quota)s (%(total)s > %(limit)s)"
 
-#: instances/utils.py:353
+#: instances/utils.py:355
 msgid "None available device name"
 msgstr "Inget ledigt enhetsnamn"
 
-#: instances/utils.py:574
+#: instances/utils.py:576
 #, python-format
 msgid "Connection Failed: %(host)s did not answer within %(seconds)s seconds"
 msgstr ""
 "Anslutningen misslyckades: %(host)s svarade inte inom %(seconds)s sekunder"
 
-#: instances/utils.py:607
+#: instances/utils.py:609
 #, python-format
 msgid "%(hostname)s via %(address)s"
 msgstr "%(hostname)s via %(address)s"
 
-#: instances/utils.py:640
+#: instances/utils.py:642
 msgid "Invalid MAC address"
 msgstr "Ogiltig MAC-adress"
 
-#: instances/utils.py:642
+#: instances/utils.py:644
 msgid "More MAC addresses than networks"
 msgstr "Fler MAC-adresser än nätverk"
 
@@ -11271,20 +11304,20 @@ msgstr " Jobb på den kan följas under Jobb i menyn."
 msgid "'%(name)s' is no longer on its host."
 msgstr "'%(name)s' finns inte längre på sin värd."
 
-#: instances/views/__init__.py:802 instances/views/own_hardware.py:75
+#: instances/views/__init__.py:809 instances/views/own_hardware.py:75
 #, python-format
 msgid "Disk %(dev)s has changed since the page was loaded; reload the page"
 msgstr "Disken %(dev)s har ändrats sedan sidan lästes in; läs in sidan på nytt"
 
-#: instances/views/__init__.py:848 instances/views/bulk.py:116
+#: instances/views/__init__.py:855 instances/views/bulk.py:116
 msgid "a chosen VM"
 msgstr "en vald VM"
 
-#: instances/views/__init__.py:868 instances/views/__init__.py:869
+#: instances/views/__init__.py:875 instances/views/__init__.py:876
 msgid "The VM was moved meanwhile; try again."
 msgstr "VM:en flyttades under tiden; försök igen."
 
-#: instances/views/__init__.py:985
+#: instances/views/__init__.py:992
 msgid ""
 "The running VM has no free PCI slot for another disk on this bus: choose the "
 "scsi bus if the VM has a SCSI controller, or shut the VM down and start it "
@@ -11296,7 +11329,7 @@ msgstr ""
 "VM:en och starta den igen, så har den lediga platser. En ny volym ligger kvar"
 " i sin pool och kan anslutas som en befintlig volym."
 
-#: instances/views/__init__.py:989
+#: instances/views/__init__.py:996
 msgid ""
 "The running VM has no free PCI slot for the SCSI controller the disk needs: "
 "shut the VM down and start it again: it then has free ones. A new volume "
@@ -11306,64 +11339,64 @@ msgstr ""
 " behöver: stäng av VM:en och starta den igen, så har den lediga platser. En "
 "ny volym ligger kvar i sin pool och kan anslutas som en befintlig volym."
 
-#: instances/views/__init__.py:1006
+#: instances/views/__init__.py:1013
 #, python-format
 msgid "Invalid disk options: %(options)s"
 msgstr "Ogiltiga diskalternativ: %(options)s"
 
-#: instances/views/__init__.py:1016 instances/views/power.py:22
+#: instances/views/__init__.py:1023 instances/views/power.py:22
 #, python-format
 msgid "Invalid options: %(options)s"
 msgstr "Ogiltiga alternativ: %(options)s"
 
-#: instances/views/__init__.py:1049
+#: instances/views/__init__.py:1056
 msgid "Shut the VM down, or start its QEMU guest agent, and try again"
 msgstr "Stäng av VM:en, eller starta dess QEMU-gästagent, och försök igen"
 
-#: instances/views/__init__.py:1057
+#: instances/views/__init__.py:1064
 msgid "The change may still be made when the agent answers again."
 msgstr "Ändringen kan fortfarande göras när agenten svarar igen."
 
-#: instances/views/__init__.py:1072
+#: instances/views/__init__.py:1079
 msgid "Enter a password"
 msgstr "Ange ett lösenord"
 
-#: instances/views/__init__.py:1077
+#: instances/views/__init__.py:1084
 msgid "Enter a password of at most 4096 characters, without NUL characters"
 msgstr "Ange ett lösenord på högst 4096 tecken, utan NUL-tecken"
 
-#: instances/views/__init__.py:1093
+#: instances/views/__init__.py:1100
 msgid "Reset root password"
 msgstr "Rootlösenordet har återställts"
 
-#: instances/views/__init__.py:1109
+#: instances/views/__init__.py:1116
 msgid "Select an SSH public key"
 msgstr "Välj en publik SSH-nyckel"
 
-#: instances/views/__init__.py:1131
+#: instances/views/__init__.py:1138
 #, python-format
 msgid "Installed new SSH public key %(keyname)s"
 msgstr "Den nya publika SSH-nyckeln %(keyname)s har installerats"
 
-#: instances/views/__init__.py:1162
+#: instances/views/__init__.py:1169
 #, python-format
 msgid "%(user)s is already an owner"
 msgstr "%(user)s är redan ägare"
 
-#: instances/views/__init__.py:1200
+#: instances/views/__init__.py:1207
 msgid "Title and description saved"
 msgstr "Titel och beskrivning har sparats"
 
-#: instances/views/__init__.py:1218
+#: instances/views/__init__.py:1225
 msgid "Shut the VM down to change whether it is a template."
 msgstr "Stäng av VM:en för att ändra om den är en mall."
 
-#: instances/views/__init__.py:1224
+#: instances/views/__init__.py:1231
 #, python-format
 msgid "%(quota)s: '%(instance_name)s' stays a template."
 msgstr "%(quota)s: '%(instance_name)s' förblir en mall."
 
-#: instances/views/__init__.py:1246
+#: instances/views/__init__.py:1253
 msgid "An I/O limit is whole numbers of IOPS and MiB/s, 0 for none"
 msgstr "En I/O-gräns anges som heltal för IOPS och MiB/s, 0 för ingen"
 
@@ -15206,58 +15239,67 @@ msgstr ""
 "Vad panelen har hittat och vad du kan göra åt det. VM:ar läses var femte "
 "minut."
 
-#: templates/attention.html:19
+#: templates/attention.html:17
+#, python-format
+msgid "The newest %(shown)s of %(total)s."
+msgstr "De senaste %(shown)s av %(total)s."
+
+#: templates/attention.html:17
+msgid "All failed jobs"
+msgstr "Alla misslyckade jobb"
+
+#: templates/attention.html:20
 msgid "Host alarms"
 msgstr "Värdlarm"
 
-#: templates/attention.html:27
+#: templates/attention.html:28
 msgid "Disks to fix"
 msgstr "Diskar att åtgärda"
 
-#: templates/attention.html:28
+#: templates/attention.html:29
 msgid "Review disk fixes in VM configuration"
 msgstr "Granska diskåtgärder i VM-konfigurationen"
 
-#: templates/attention.html:36
+#: templates/attention.html:37
 msgid "Guest agents"
 msgstr "Gästagenter"
 
-#: templates/attention.html:44
+#: templates/attention.html:46
 msgid "Missing or overdue backups"
 msgstr "Säkerhetskopior som saknas eller är försenade"
 
-#: templates/attention.html:47 vmbackups/templates/vmbackups/index.html:32
+#: templates/attention.html:49 vmbackups/templates/vmbackups/index.html:32
 #: vmbackups/templates/vmbackups/index.html:39
 #: vmbackups/templates/vmbackups/index.html:58
 msgid "Overdue"
 msgstr "Försenad"
 
-#: templates/attention.html:47 vmbackups/templates/vmbackups/index.html:51
+#: templates/attention.html:49 vmbackups/templates/vmbackups/index.html:51
 msgid "Latest usable backup"
 msgstr "Senaste användbara säkerhetskopia"
 
-#: templates/attention.html:48
+#: templates/attention.html:50
 msgid "No usable backup"
 msgstr "Ingen användbar säkerhetskopia"
 
-#: templates/attention.html:48 vmbackups/templates/vmbackups/index.html:40
+#: templates/attention.html:50 vmbackups/templates/vmbackups/index.html:40
 #: vmbackups/templates/vmbackups/index.html:59
 msgid "No schedule"
 msgstr "Inget schema"
 
-#: templates/attention.html:49
+#: templates/attention.html:51
 msgid "Back up"
 msgstr "Säkerhetskopiera"
 
-#: templates/attention.html:50
+#: templates/attention.html:52
 msgid "Back them up by a schedule"
 msgstr "Säkerhetskopiera dem enligt ett schema"
 
-#: templates/attention.html:53
+#: templates/attention.html:55
 msgid "Running with other settings than saved"
 msgstr "Körs med andra inställningar än de sparade"
 
-#: templates/attention.html:59
+#: templates/attention.html:61
 msgid "See the differences"
 msgstr "Se skillnaderna"
 
@@ -15540,17 +15582,9 @@ msgstr "Nödläge"
 msgid "Critical"
 msgstr "Kritiskt"
 
-#: templates/health_filters.html:9 templates/health_severity.html:1
-msgid "Warning"
-msgstr "Varning"
-
 #: templates/health_filters.html:10 templates/health_severity.html:1
 msgid "Notice"
 msgstr "Notis"
-
-#: templates/health_filters.html:11 templates/health_severity.html:1
-msgid "Recommendation"
-msgstr "Rekommendation"
 
 #: templates/health_filters.html:12 templates/health_severity.html:1
 msgid "Information"

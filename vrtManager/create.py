@@ -169,7 +169,7 @@ class wvmCreate(wvmConnect):
                   <clock offset="utc"/>
                   <on_poweroff>destroy</on_poweroff>
                   <on_reboot>restart</on_reboot>
-                  <on_crash>restart</on_crash>
+                  <on_crash>destroy</on_crash>
                 """
         xml += """<devices>"""
 
@@ -283,11 +283,12 @@ class wvmCreate(wvmConnect):
                    </video>"""
         if tpm_model:
             xml += f"""<tpm model='{tpm_model}'><backend type='emulator' version='2.0'/></tpm>"""
-        # on_crash restart acts on a crash the guest reports and the watchdog on a hang, once the guest arms it
+        # a VM that crashes or hangs stays off for a look instead of restarting again and again: on_crash acts
+        # on a crash the guest reports and the watchdog on a hang, once the guest arms it
         if panic_model:
             xml += f"""<panic model='{panic_model}'/>"""
         if needs_watchdog(arch, machine):
-            xml += f"""<watchdog model='i6300esb' action='{WATCHDOG_ACTIONS["restart"]}'/>"""
+            xml += f"""<watchdog model='i6300esb' action='{WATCHDOG_ACTIONS["destroy"]}'/>"""
         # q35 plugs each PCIe device (a virtio disk, a NIC) into a root port of
         # its own and libvirt makes only as many as the VM is defined with: as
         # virt-install, 14 ports, so a running VM can take more devices

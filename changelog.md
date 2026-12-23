@@ -4,6 +4,13 @@
 
 ### Fixes
 
+- Read dark themes throughout: the inventory tree, chart legends, alerts and outline buttons kept a light theme's colours.
+- Save a running VM's settings also when no recommendation is open for it.
+- Drop acknowledged findings from Needs attention, the inventory and the VM list, which now counts the same notifications as the VM's page. A guest agent that is not connected can be acknowledged too.
+- Show the reader's own time under a host's charts.
+- List the newest 100 failed jobs on Needs attention and link to the rest.
+- Key the hashes that name a VM's disks in the delete form.
+
 - Keep only the latest success of each every-minute worker task, outside the audit log. An idle panel added 8,640 jobs and as many audit rows a day.
 - Balance skips a VM that cannot move, and says why. The page lists such VMs.
 - Migrate to a host whose default emulator has another path when it can run the VM. A host without the VM's machine type is refused before anything is copied.
@@ -17,6 +24,9 @@
 - Rewrite the Swedish, German and French translations, which were poor machine output, with one set of terms in each language.
 
 ### Features
+
+- Leave a new VM off when its guest crashes or hangs, instead of restarting it. The recommendation for VMs that restart now sets the watchdog too. Existing VMs keep their setting until it is changed.
+- Show a VM's notifications as one list, the warnings first.
 
 - Pick the organization and site of a cluster from the existing ones when editing it.
 - Show the memory a VM uses out of its total, with the share, on its overview and Performance pages. The guest's own figure comes first, else what the host holds for it.

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Molnheim\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 19:13+0000\n"
+"POT-Creation-Date: 2026-12-23 19:48+0000\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -71,7 +71,7 @@ msgid "Power controls"
 msgstr "电源控制"
 
 #: accounts/forms.py:25 accounts/models.py:42 accounts/rights.py:39
-#: instances/templates/instances/notifications.html:75
+#: instances/templates/instances/notifications.html:78
 #: instances/templates/instances/overview_summary.html:54
 #: instances/templates/vm_job_progress.html:13
 msgid "Open console"
@@ -1569,7 +1569,7 @@ msgid "Memory"
 msgstr "内存"
 
 #: admin/forms.py:340 instances/drift.py:13 instances/forms.py:171
-#: instances/models.py:317 instances/templates/create_instance_w2.html:143
+#: instances/models.py:322 instances/templates/create_instance_w2.html:143
 #: instances/templates/create_instance_w2.html:145
 #: instances/templates/create_steps.html:10
 #: instances/templates/instances/stats_tab.html:35 vmbackups/forms.py:65
@@ -1839,7 +1839,7 @@ msgstr "可用空间"
 #: instances/templates/instances/overview.html:33
 #: instances/templates/instances/own_hardware_tab.html:8
 #: instances/templates/instances/vm_list.html:34
-#: instances/views/__init__.py:628 logs/views.py:18
+#: instances/views/__init__.py:635 logs/views.py:18
 #: networks/templates/cluster_networks.html:31 storages/sharing.py:420
 #: templates/fleet_tree.html:46
 msgid "Unknown"
@@ -3331,7 +3331,7 @@ msgstr "面板所在主机的 libvirt，通过其套接字连接"
 msgid "Physical"
 msgstr "物理"
 
-#: computes/inventory.py:80 computes/inventory.py:158
+#: computes/inventory.py:80 computes/inventory.py:159
 msgid "Logical"
 msgstr "逻辑"
 
@@ -3548,7 +3548,7 @@ msgid ""
 "A disk file is not on storage both hosts share: migrate it from its page"
 msgstr "有磁盘文件不在两台主机共享的存储上：请在该虚拟机的页面上迁移它"
 
-#: computes/rounds.py:80 instances/dashboard.py:116
+#: computes/rounds.py:80 instances/dashboard.py:116 instances/tuning.py:248
 msgid "The status has already changed."
 msgstr "状态已发生变化。"
 
@@ -5077,7 +5077,7 @@ msgstr "全屏"
 
 #: console/templates/console-menu.html:61
 #: console/templates/console-menu.html:65 instances/forms.py:206
-#: instances/models.py:319 instances/templates/create_instance_w2.html:347
+#: instances/models.py:324 instances/templates/create_instance_w2.html:347
 #: instances/templates/instances/disk_devices.html:31
 msgid "CD-ROM"
 msgstr "CD-ROM"
@@ -5474,9 +5474,9 @@ msgstr "崩溃后"
 
 #: instances/fixes.py:87
 msgid ""
-"Leave the VM off after a reported crash to prevent restart loops. Its disks "
-"are kept. Watchdog actions are unchanged."
-msgstr "报告崩溃后让虚拟机保持关机，以免反复重启。其磁盘会保留。看门狗动作不变。"
+"Leave the VM off after a reported crash, or a hang its watchdog notices, to "
+"prevent restart loops. Its disks are kept."
+msgstr "报告崩溃或看门狗发现挂起后，让虚拟机保持关机，以免反复重启。其磁盘会保留。"
 
 #: instances/fixes.py:89
 msgid "Confirm that the service can stay offline until you start it manually."
@@ -6525,15 +6525,15 @@ msgstr "创建时间"
 msgid "drbd"
 msgstr "drbd"
 
-#: instances/models.py:321
+#: instances/models.py:326
 msgid "NIC"
 msgstr "网卡"
 
-#: instances/models.py:466
+#: instances/models.py:471
 msgid "Could not verify the VM disks for external snapshots."
 msgstr "无法检查虚拟机磁盘是否支持外部快照。"
 
-#: instances/models.py:597
+#: instances/models.py:627
 msgid "Can access console without password"
 msgstr "可无密码访问控制台"
 
@@ -6588,9 +6588,9 @@ msgid "The settings were not changed"
 msgstr "设置未更改"
 
 #: instances/remediation.py:89
-#: instances/templates/instances/notifications.html:67
-#: instances/templates/instances/notifications.html:81
-#: templates/attention.html:33 templates/tuning_checks.html:9
+#: instances/templates/instances/notifications.html:82
+#: instances/templates/instances/notifications.html:93
+#: templates/attention.html:34 templates/tuning_checks.html:9
 msgid "Remediate"
 msgstr "修复"
 
@@ -6898,13 +6898,14 @@ msgid "Acknowledged"
 msgstr "已确认"
 
 #: instances/templates/alarms.html:22
+#: instances/templates/instances/acknowledge.html:3
 #: operations/templates/operations/job.html:93
 #: operations/templates/operations/jobs.html:111 templates/attention.html:15
-#: templates/attention.html:23 templates/tuning_checks.html:11
+#: templates/attention.html:24 templates/tuning_checks.html:11
 msgid "Acknowledge"
 msgstr "确认"
 
-#: instances/templates/alarms.html:23 templates/attention.html:24
+#: instances/templates/alarms.html:23 templates/attention.html:25
 msgid ""
 "Close this alarm by hand, for example after replacing a disk or turning off "
 "its monitoring? If the condition is still there, the next reading opens a new"
@@ -6914,7 +6915,7 @@ msgstr "要手动关闭此警报吗（例如更换磁盘或关闭其监控之后
 #: instances/templates/alarms.html:23
 #: operations/templates/operations/job.html:133
 #: operations/templates/operations/job.html:151 templates/attention.html:16
-#: templates/attention.html:24
+#: templates/attention.html:25
 msgid "Resolve"
 msgstr "处理"
 
@@ -7423,7 +7424,7 @@ msgstr "创建虚拟机"
 #: instances/templates/create_steps.html:15
 #: instances/templates/instances/wizard_controls.html:2
 #: instances/templates/instances/wizard_controls.html:3
-#: templates/attention.html:40
+#: templates/attention.html:41
 msgid "Review"
 msgstr "检查"
 
@@ -8786,7 +8787,7 @@ msgstr "未确认"
 msgid "Compatible"
 msgstr "兼容"
 
-#: instances/templates/instances/migrate_plan.html:20
+#: instances/templates/instances/migrate_plan.html:20 instances/tuning.py:197
 msgid "Required CPU features"
 msgstr "所需的 CPU 功能"
 
@@ -9195,14 +9196,14 @@ msgid ""
 msgstr "虚拟机关机并启动后才会使用已保存的设置。仅在客户机内重启是不够的。"
 
 #: instances/templates/instances/notifications.html:14
-#: templates/attention.html:58
+#: templates/attention.html:60
 msgid ""
 "Restart the VM? Its guest is asked to shut down and the VM starts with its "
 "saved settings. Nothing is forced."
 msgstr "重启虚拟机？将请求客户机关机，然后虚拟机使用已保存的设置启动。不会执行强制操作。"
 
 #: instances/templates/instances/notifications.html:14
-#: templates/attention.html:58
+#: templates/attention.html:60
 msgid "Restart to use saved settings"
 msgstr "重启以使用已保存的设置"
 
@@ -9229,7 +9230,7 @@ msgid "Keep running settings"
 msgstr "保留运行中的设置"
 
 #: instances/templates/instances/notifications.html:39
-#: templates/attention.html:56
+#: templates/attention.html:58
 #, python-format
 msgid "Restarts %(when)s."
 msgstr "将于 %(when)s 重启。"
@@ -9254,50 +9255,63 @@ msgctxt "settings"
 msgid "Saved"
 msgstr "已保存"
 
-#: instances/templates/instances/notifications.html:58
+#: instances/templates/instances/notifications.html:61
+#: instances/templates/instances/notifications.html:69
+#: instances/templates/instances/notifications.html:89
+#: templates/health_filters.html:9 templates/health_severity.html:1
+msgid "Warning"
+msgstr "警告"
+
+#: instances/templates/instances/notifications.html:62
 #: instances/templates/instances/snapshots_tab.html:14
 msgid "External snapshots unavailable"
 msgstr "外部快照不可用"
 
-#: instances/templates/instances/notifications.html:59
+#: instances/templates/instances/notifications.html:63
 msgid ""
 "This is fixed: shut the VM down and start it again to use the new settings."
 msgstr "此问题已修复：请关闭虚拟机并重新启动，以使用新设置。"
 
-#: instances/templates/instances/notifications.html:60
+#: instances/templates/instances/notifications.html:64
 msgid ""
 "Eject mounted media and check that each disk uses a file path. Review the "
 "storage configuration before moving any disk."
 msgstr "请弹出已挂载的介质，并确认每个磁盘都使用文件路径。移动任何磁盘之前，请先检查存储配置。"
 
-#: instances/templates/instances/notifications.html:65
-#: templates/attention.html:39 templates/fleet_tree.html:46
+#: instances/templates/instances/notifications.html:71
+#: molnheim/common_tags.py:139 templates/attention.html:40
+#: templates/fleet_tree.html:46
 msgid "Guest agent channel missing"
 msgstr "缺少客户机代理通道"
 
-#: instances/templates/instances/notifications.html:66
+#: instances/templates/instances/notifications.html:71
+#: instances/templates/instances/overview_summary.html:11
+#: instances/tuning.py:198 molnheim/common_tags.py:139
+#: templates/attention.html:40 templates/fleet_tree.html:46
+msgid "Guest agent not connected"
+msgstr "客户机代理未连接"
+
+#: instances/templates/instances/notifications.html:72
 msgid ""
 "The host cannot read guest IP addresses or OS details. Enable the QEMU guest "
 "agent channel, then shut down and start the VM to activate it."
 msgstr "主机无法读取客户机的 IP 地址或操作系统信息。请启用 QEMU 客户机代理通道，然后关闭并启动虚拟机使其生效。"
 
-#: instances/templates/instances/notifications.html:68
+#: instances/templates/instances/notifications.html:73
 msgid "The channel is already in the saved settings."
 msgstr "该通道已在保存的设置中。"
 
-#: instances/templates/instances/notifications.html:70
-#: instances/templates/instances/overview_summary.html:11
-#: templates/attention.html:39 templates/fleet_tree.html:46
-msgid "Guest agent not connected"
-msgstr "客户机代理未连接"
-
-#: instances/templates/instances/notifications.html:71
+#: instances/templates/instances/notifications.html:74 instances/tuning.py:52
 msgid ""
 "The channel exists, but the host cannot read guest IP addresses or OS "
 "details. If the VM has finished booting, check the service inside the guest."
 msgstr "通道已存在，但主机无法读取客户机的 IP 地址或操作系统信息。如果虚拟机已启动完成，请检查客户机内的服务。"
 
-#: instances/templates/instances/notifications.html:73
+#: instances/templates/instances/notifications.html:75
+msgid "Install the agent in the guest"
+msgstr "在客户机中安装代理"
+
+#: instances/templates/instances/notifications.html:76
 msgid ""
 "Windows: install the VirtIO serial driver and QEMU Guest Agent from the "
 "VirtIO package, then start QEMU Guest Agent in Services."
@@ -9305,11 +9319,16 @@ msgstr ""
 "Windows：从 VirtIO 软件包安装 VirtIO 串行驱动程序和 QEMU Guest Agent，然后在“服务”中启动 QEMU Guest "
 "Agent。"
 
-#: instances/templates/instances/notifications.html:74
+#: instances/templates/instances/notifications.html:77
 msgid ""
 "Linux: install qemu-guest-agent and start its service. Refresh this page to "
 "verify the connection."
 msgstr "Linux：安装 qemu-guest-agent 并启动其服务。刷新此页面以验证连接。"
+
+#: instances/templates/instances/notifications.html:90
+#: templates/health_filters.html:11 templates/health_severity.html:1
+msgid "Recommendation"
+msgstr "建议"
 
 #: instances/templates/instances/overview.html:27
 #: instances/templates/instances/overview.html:37
@@ -10411,7 +10430,7 @@ msgstr "任务进度"
 msgid "View job"
 msgstr "查看任务"
 
-#: instances/tuning.py:37
+#: instances/tuning.py:40
 msgid ""
 "Consider Q35 for new PCIe guests. Keep a working i440FX guest on its tested "
 "machine type until you have tested boot, IDE devices, PCI addresses and "
@@ -10420,25 +10439,25 @@ msgstr ""
 "新的 PCIe 客户机可考虑使用 Q35。在副本上测试启动、IDE 设备、PCI 地址和迁移之前，请让正常工作的 i440FX "
 "客户机保留其经过测试的机器类型。"
 
-#: instances/tuning.py:43
+#: instances/tuning.py:46
 msgid ""
 "Check that every migration destination supports these required CPU features "
 "before moving the VM. Keep features the guest needs."
 msgstr "移动虚拟机之前，请检查每个迁移目标是否支持这些所需的 CPU 功能。请保留客户机需要的功能。"
 
-#: instances/tuning.py:46
+#: instances/tuning.py:49
 msgid ""
 "For migration between different processors, test a named CPU model supported "
 "by all hosts."
 msgstr "在不同处理器之间迁移时，请测试所有主机都支持的命名 CPU 型号。"
 
-#: instances/tuning.py:55
+#: instances/tuning.py:61
 msgid ""
 "This ID appears more than once in saved configurations. Verify the live ports"
 " and controller bindings before assigning a unique ID to each interface."
 msgstr "此 ID 在已保存的配置中多次出现。为每个接口分配唯一 ID 之前，请先核实当前端口和控制器绑定。"
 
-#: instances/tuning.py:63
+#: instances/tuning.py:69
 msgid ""
 "This VM has no Hyper-V features configured. Windows can use them to read the "
 "clock with less CPU overhead. Before enabling them in the VM XML, check that "
@@ -10446,112 +10465,125 @@ msgid ""
 msgstr ""
 "未配置 Hyper-V 功能。它们可降低 Windows 读取时钟的 CPU 开销。在虚拟机 XML 中启用前，请检查所有迁移目标主机是否支持相同功能。"
 
-#: instances/tuning.py:65
+#: instances/tuning.py:71
 msgid ""
 "Cirrus can limit screen resolution. If the console is hard to use, install "
 "the guest driver for a newer display adapter before switching."
 msgstr "Cirrus 可能限制分辨率。切换到较新的显卡前，请在客户机内安装驱动程序。"
 
-#: instances/tuning.py:67
+#: instances/tuning.py:73
 msgid ""
 "Automatic restart can repeat a crash. Choose destroy to leave the VM off for "
 "investigation. Its disks are kept. Keep restart if automatic recovery is "
 "required."
 msgstr "自动重启可能会重复崩溃。选择 destroy 可让虚拟机保持关机以便排查，其磁盘会保留。如需自动恢复，请保留 restart。"
 
-#: instances/tuning.py:75
+#: instances/tuning.py:81
 msgid "External snapshots need this drive empty."
 msgstr "外部快照要求此驱动器为空。"
 
-#: instances/tuning.py:78
+#: instances/tuning.py:84
 msgid ""
 "External snapshots need a disk named by its file. This one names a volume of "
 "a storage pool: naming its file instead changes no data."
 msgstr "外部快照要求磁盘以其文件指定。此磁盘指定的是存储池中的卷：改为指定其文件不会更改任何数据。"
 
-#: instances/tuning.py:80
+#: instances/tuning.py:86
 msgid "External snapshots need a disk that is a file. This one is not."
 msgstr "外部快照要求磁盘是文件。此磁盘不是。"
 
-#: instances/tuning.py:85
+#: instances/tuning.py:91
 msgid ""
 "This disk uses an emulated controller. VirtIO can reduce CPU use during disk "
 "access. Install the VirtIO driver first or the VM may fail to boot."
 msgstr "此磁盘使用模拟控制器。VirtIO 可减少磁盘访问的 CPU 开销。请先安装驱动，否则虚拟机可能无法启动。"
 
-#: instances/tuning.py:93
+#: instances/tuning.py:99
 msgid ""
 "VirtIO can reduce CPU use during network transfers. Install the driver first "
 "and verify the IP settings after switching adapters."
 msgstr "VirtIO 可降低网络传输的 CPU 开销。请先安装驱动，更换网卡后检查 IP 设置。"
 
-#: instances/tuning.py:95
+#: instances/tuning.py:101
 msgid ""
 "The guest agent channel is missing. Enable it and run the QEMU guest agent "
 "inside the VM so the host can read guest IP addresses."
 msgstr "缺少客户机代理通道。请启用通道并在虚拟机内启动 QEMU 客户机代理，让主机读取其 IP 地址。"
 
-#: instances/tuning.py:128
+#: instances/tuning.py:134
 #, no-python-format
 msgid ""
 "The VM used at least 90% of its vCPU capacity for three intervals. Check busy"
 " processes before adding vCPUs."
 msgstr "连续三个区间内 vCPU 使用率均至少为 90%。增加 vCPU 前请检查繁忙进程。"
 
-#: instances/tuning.py:131
+#: instances/tuning.py:137
 #, no-python-format
 msgid ""
 "The guest reported less than 10% usable memory in four samples. Check for "
 "swapping before adding RAM."
 msgstr "四次采样中可用内存均低于 10%。增加内存前请检查交换空间使用情况。"
 
-#: instances/tuning.py:182
+#: instances/tuning.py:188
 msgid "Disk named by a volume"
 msgstr "以卷名指定的磁盘"
 
-#: instances/tuning.py:182
+#: instances/tuning.py:188
 msgid "Disk on a block device"
 msgstr "块设备上的磁盘"
 
-#: instances/tuning.py:183
+#: instances/tuning.py:189
 msgid "Disk on network storage"
 msgstr "网络存储上的磁盘"
 
-#: instances/tuning.py:183
+#: instances/tuning.py:189
 msgid "Media in a drive"
 msgstr "驱动器中有介质"
 
-#: instances/tuning.py:184
+#: instances/tuning.py:190
 msgid "Disk on an emulated controller"
 msgstr "模拟控制器上的磁盘"
 
-#: instances/tuning.py:184
+#: instances/tuning.py:190
 msgid "Emulated network card"
 msgstr "模拟网卡"
 
-#: instances/tuning.py:185
+#: instances/tuning.py:191
 msgid "No guest agent channel"
 msgstr "没有客户机代理通道"
 
-#: instances/tuning.py:185
+#: instances/tuning.py:191
 msgid "Windows without Hyper-V features"
 msgstr "未启用 Hyper-V 功能的 Windows"
 
-#: instances/tuning.py:186
+#: instances/tuning.py:192
 msgid "Cirrus display"
 msgstr "Cirrus 显卡"
 
-#: instances/tuning.py:186
+#: instances/tuning.py:192
 msgid "Automatic restart after a crash"
 msgstr "崩溃后自动重启"
 
-#: instances/tuning.py:187
+#: instances/tuning.py:193
 msgid "Short of CPU"
 msgstr "CPU 不足"
 
-#: instances/tuning.py:187
+#: instances/tuning.py:193
 msgid "Short of memory"
 msgstr "内存不足"
+
+#: instances/tuning.py:198
+msgid "Host-specific CPU"
+msgstr "主机专用 CPU"
+
+#: instances/tuning.py:235
+#, python-format
+msgid "Shared Open vSwitch interface ID %(id)s"
+msgstr "共享的 Open vSwitch 接口 ID %(id)s"
+
+#: instances/tuning.py:267
+msgid "Acknowledged. It can be restored under Health, VM configuration."
+msgstr "已确认。可在“健康状态”的虚拟机配置中恢复。"
 
 #: instances/utils.py:110 instances/utils.py:142
 #, python-format
@@ -10565,58 +10597,58 @@ msgstr "无法在 %(host)s 上检查磁盘文件：它在 %(seconds)s 秒内没�
 msgid "The disk files cannot be checked on %(host)s: %(err)s"
 msgstr "无法在 %(host)s 上检查磁盘文件：%(err)s"
 
-#: instances/utils.py:199
+#: instances/utils.py:201
 msgid ""
 "The quota cannot be checked: a host of your virtual machines cannot be "
 "reached, or the size of one of their disks cannot be read. Nothing was "
 "changed."
 msgstr "无法检查配额：您的某台虚拟机所在主机无法连接，或其某个磁盘的大小无法读取。未做任何更改。"
 
-#: instances/utils.py:206
+#: instances/utils.py:208
 msgid "The quota of virtual machines is reached"
 msgstr "虚拟机配额已用尽"
 
-#: instances/utils.py:207
+#: instances/utils.py:209
 msgid "The vCPU quota is reached"
 msgstr "vCPU 配额已用尽"
 
-#: instances/utils.py:208
+#: instances/utils.py:210
 msgid "The memory quota is reached"
 msgstr "内存配额已用尽"
 
-#: instances/utils.py:209
+#: instances/utils.py:211
 msgid "The disk quota is reached"
 msgstr "磁盘配额已用尽"
 
-#: instances/utils.py:217
+#: instances/utils.py:219
 #, python-format
 msgid "%(quota)s for the group %(group)s"
 msgstr "组 %(group)s 的%(quota)s"
 
-#: instances/utils.py:220
+#: instances/utils.py:222
 #, python-format
 msgid "%(quota)s (%(total)s > %(limit)s)"
 msgstr "%(quota)s（%(total)s > %(limit)s）"
 
-#: instances/utils.py:353
+#: instances/utils.py:355
 msgid "None available device name"
 msgstr "没有可用的设备名称"
 
-#: instances/utils.py:574
+#: instances/utils.py:576
 #, python-format
 msgid "Connection Failed: %(host)s did not answer within %(seconds)s seconds"
 msgstr "连接失败：%(host)s 在 %(seconds)s 秒内无响应"
 
-#: instances/utils.py:607
+#: instances/utils.py:609
 #, python-format
 msgid "%(hostname)s via %(address)s"
 msgstr "%(hostname)s，经由 %(address)s"
 
-#: instances/utils.py:640
+#: instances/utils.py:642
 msgid "Invalid MAC address"
 msgstr "无效的 MAC 地址"
 
-#: instances/utils.py:642
+#: instances/utils.py:644
 msgid "More MAC addresses than networks"
 msgstr "MAC 地址数量多于网络数量"
 
@@ -10639,20 +10671,20 @@ msgstr " 其上的任务可在菜单的“任务”中跟踪。"
 msgid "'%(name)s' is no longer on its host."
 msgstr "“%(name)s”已不在其主机上。"
 
-#: instances/views/__init__.py:802 instances/views/own_hardware.py:75
+#: instances/views/__init__.py:809 instances/views/own_hardware.py:75
 #, python-format
 msgid "Disk %(dev)s has changed since the page was loaded; reload the page"
 msgstr "磁盘 %(dev)s 在页面加载后已更改；请刷新页面"
 
-#: instances/views/__init__.py:848 instances/views/bulk.py:116
+#: instances/views/__init__.py:855 instances/views/bulk.py:116
 msgid "a chosen VM"
 msgstr "所选的一台虚拟机"
 
-#: instances/views/__init__.py:868 instances/views/__init__.py:869
+#: instances/views/__init__.py:875 instances/views/__init__.py:876
 msgid "The VM was moved meanwhile; try again."
 msgstr "该虚拟机在此期间已被移动；请重试。"
 
-#: instances/views/__init__.py:985
+#: instances/views/__init__.py:992
 msgid ""
 "The running VM has no free PCI slot for another disk on this bus: choose the "
 "scsi bus if the VM has a SCSI controller, or shut the VM down and start it "
@@ -10662,7 +10694,7 @@ msgstr ""
 "正在运行的虚拟机没有空闲的 PCI 插槽可供此总线上的另一块磁盘使用：如果虚拟机有 SCSI 控制器，请选择 scsi "
 "总线；或者关闭虚拟机后重新启动，届时会有空闲插槽。新卷会保留在其存储池中，可作为现有卷附加。"
 
-#: instances/views/__init__.py:989
+#: instances/views/__init__.py:996
 msgid ""
 "The running VM has no free PCI slot for the SCSI controller the disk needs: "
 "shut the VM down and start it again: it then has free ones. A new volume "
@@ -10671,64 +10703,64 @@ msgstr ""
 "正在运行的虚拟机没有空闲的 PCI 插槽可供磁盘所需的 SCSI "
 "控制器使用：请关闭虚拟机后重新启动，届时会有空闲插槽。新卷会保留在其存储池中，可作为现有卷附加。"
 
-#: instances/views/__init__.py:1006
+#: instances/views/__init__.py:1013
 #, python-format
 msgid "Invalid disk options: %(options)s"
 msgstr "无效的磁盘选项：%(options)s"
 
-#: instances/views/__init__.py:1016 instances/views/power.py:22
+#: instances/views/__init__.py:1023 instances/views/power.py:22
 #, python-format
 msgid "Invalid options: %(options)s"
 msgstr "无效的选项：%(options)s"
 
-#: instances/views/__init__.py:1049
+#: instances/views/__init__.py:1056
 msgid "Shut the VM down, or start its QEMU guest agent, and try again"
 msgstr "请关闭虚拟机，或启动其 QEMU 客户机代理，然后重试"
 
-#: instances/views/__init__.py:1057
+#: instances/views/__init__.py:1064
 msgid "The change may still be made when the agent answers again."
 msgstr "当代理再次响应时，此更改仍可能生效。"
 
-#: instances/views/__init__.py:1072
+#: instances/views/__init__.py:1079
 msgid "Enter a password"
 msgstr "请输入密码"
 
-#: instances/views/__init__.py:1077
+#: instances/views/__init__.py:1084
 msgid "Enter a password of at most 4096 characters, without NUL characters"
 msgstr "请输入不超过 4096 个字符且不含 NUL 字符的密码"
 
-#: instances/views/__init__.py:1093
+#: instances/views/__init__.py:1100
 msgid "Reset root password"
 msgstr "重置 root 密码"
 
-#: instances/views/__init__.py:1109
+#: instances/views/__init__.py:1116
 msgid "Select an SSH public key"
 msgstr "请选择 SSH 公钥"
 
-#: instances/views/__init__.py:1131
+#: instances/views/__init__.py:1138
 #, python-format
 msgid "Installed new SSH public key %(keyname)s"
 msgstr "已安装新的 SSH 公钥 %(keyname)s"
 
-#: instances/views/__init__.py:1162
+#: instances/views/__init__.py:1169
 #, python-format
 msgid "%(user)s is already an owner"
 msgstr "%(user)s 已是所有者"
 
-#: instances/views/__init__.py:1200
+#: instances/views/__init__.py:1207
 msgid "Title and description saved"
 msgstr "标题和描述已保存"
 
-#: instances/views/__init__.py:1218
+#: instances/views/__init__.py:1225
 msgid "Shut the VM down to change whether it is a template."
 msgstr "请关闭虚拟机以更改其是否为模板。"
 
-#: instances/views/__init__.py:1224
+#: instances/views/__init__.py:1231
 #, python-format
 msgid "%(quota)s: '%(instance_name)s' stays a template."
 msgstr "%(quota)s：“%(instance_name)s”仍为模板。"
 
-#: instances/views/__init__.py:1246
+#: instances/views/__init__.py:1253
 msgid "An I/O limit is whole numbers of IOPS and MiB/s, 0 for none"
 msgstr "I/O 限制须为 IOPS 和 MiB/s 的整数，0 表示不限"
 
@@ -14359,58 +14391,67 @@ msgid ""
 "minutes."
 msgstr "面板发现的问题及处理方法。每五分钟读取一次虚拟机。"
 
-#: templates/attention.html:19
+#: templates/attention.html:17
+#, python-format
+msgid "The newest %(shown)s of %(total)s."
+msgstr "最新的 %(shown)s 个，共 %(total)s 个。"
+
+#: templates/attention.html:17
+msgid "All failed jobs"
+msgstr "所有失败的任务"
+
+#: templates/attention.html:20
 msgid "Host alarms"
 msgstr "主机告警"
 
-#: templates/attention.html:27
+#: templates/attention.html:28
 msgid "Disks to fix"
 msgstr "待修复的磁盘"
 
-#: templates/attention.html:28
+#: templates/attention.html:29
 msgid "Review disk fixes in VM configuration"
 msgstr "检查虚拟机配置中的磁盘修复"
 
-#: templates/attention.html:36
+#: templates/attention.html:37
 msgid "Guest agents"
 msgstr "客户机代理"
 
-#: templates/attention.html:44
+#: templates/attention.html:46
 msgid "Missing or overdue backups"
 msgstr "缺少或逾期的备份"
 
-#: templates/attention.html:47 vmbackups/templates/vmbackups/index.html:32
+#: templates/attention.html:49 vmbackups/templates/vmbackups/index.html:32
 #: vmbackups/templates/vmbackups/index.html:39
 #: vmbackups/templates/vmbackups/index.html:58
 msgid "Overdue"
 msgstr "已逾期"
 
-#: templates/attention.html:47 vmbackups/templates/vmbackups/index.html:51
+#: templates/attention.html:49 vmbackups/templates/vmbackups/index.html:51
 msgid "Latest usable backup"
 msgstr "最新可用备份"
 
-#: templates/attention.html:48
+#: templates/attention.html:50
 msgid "No usable backup"
 msgstr "没有可用的备份"
 
-#: templates/attention.html:48 vmbackups/templates/vmbackups/index.html:40
+#: templates/attention.html:50 vmbackups/templates/vmbackups/index.html:40
 #: vmbackups/templates/vmbackups/index.html:59
 msgid "No schedule"
 msgstr "无计划"
 
-#: templates/attention.html:49
+#: templates/attention.html:51
 msgid "Back up"
 msgstr "备份"
 
-#: templates/attention.html:50
+#: templates/attention.html:52
 msgid "Back them up by a schedule"
 msgstr "按计划备份"
 
-#: templates/attention.html:53
+#: templates/attention.html:55
 msgid "Running with other settings than saved"
 msgstr "运行时使用的设置与已保存的不同"
 
-#: templates/attention.html:59
+#: templates/attention.html:61
 msgid "See the differences"
 msgstr "查看差异"
 
@@ -14688,17 +14729,9 @@ msgstr "紧急"
 msgid "Critical"
 msgstr "严重"
 
-#: templates/health_filters.html:9 templates/health_severity.html:1
-msgid "Warning"
-msgstr "警告"
-
 #: templates/health_filters.html:10 templates/health_severity.html:1
 msgid "Notice"
 msgstr "通知"
-
-#: templates/health_filters.html:11 templates/health_severity.html:1
-msgid "Recommendation"
-msgstr "建议"
 
 #: templates/health_filters.html:12 templates/health_severity.html:1
 msgid "Information"

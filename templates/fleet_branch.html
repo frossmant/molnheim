@@ -64,7 +64,7 @@
   <div class="tree-level">
     {% if branch.children %}{% include "fleet_branch.html" with branches=branch.children %}{% endif %}
     {% for vm in branch.vms %}
-      <a class="tree-link" draggable="true" data-move="{% url 'vm_group' vm.pk %}" data-cluster="{{ branch.cluster_id|default:'' }}" data-group="{{ vm.vm_group }}" data-host="{{ vm.compute_id }}" data-state="{{ vm.tree_info.0 }}" data-activity="{{ vm.activity.label }}" data-uuid="{{ vm.uuid }}" data-host-name="{{ vm.tree_host }}" data-address-url="{% url 'instances:nic_addresses' vm.pk %}" data-agent="{{ vm.agent_issue }}" data-warning="{{ vm.disk_warning }}" data-differs="{{ vm.config_differs|yesno:'1,' }}" {% if vm.pk == current_vm.pk %}aria-current="page"{% endif %} href="{% url 'instances:instance' vm.pk %}">
+      <a class="tree-link" draggable="true" data-move="{% url 'vm_group' vm.pk %}" data-cluster="{{ branch.cluster_id|default:'' }}" data-group="{{ vm.vm_group }}" data-host="{{ vm.compute_id }}" data-state="{{ vm.tree_info.0 }}" data-activity="{{ vm.activity.label }}" data-uuid="{{ vm.uuid }}" data-host-name="{{ vm.tree_host }}" data-address-url="{% url 'instances:nic_addresses' vm.pk %}" data-agent="{% if not vm.agent_acknowledged %}{{ vm.agent_issue }}{% endif %}" data-warning="{% if not vm.disk_acknowledged %}{{ vm.disk_warning }}{% endif %}" data-differs="{{ vm.config_differs|yesno:'1,' }}" {% if vm.pk == current_vm.pk %}aria-current="page"{% endif %} href="{% url 'instances:instance' vm.pk %}">
         {% vm_state vm.tree_info.0 as state %}
         <i class="bi bi-display" role="img" aria-label="{{ state.0 }}"></i>
         <span>{{ vm.name }}</span>

@@ -13,6 +13,9 @@ from operations.utils import shown_label
 from .models import HostAlarm, Instance, PowerSchedule
 
 
+JOBS = 100  # the newest failed ones the page lists
+
+
 def _vms(**found):
     return Instance.objects.filter(is_template=False, **found).order_by("name")
 
@@ -34,9 +37,9 @@ def _unprotected():
 def found():
     """The findings: of the VMs as the monitor last read them, a few minutes ago at most."""
     return {
-        "agents": _vms().exclude(agent_issue="").select_related("compute"),
+        "agents": _vms(agent_acknowledged=False).exclude(agent_issue="").select_related("compute"),
         "differs": _vms(config_differs=True),
-        "disks": _vms().exclude(disk_warning=""),
+        "disks": _vms(disk_acknowledged=False).exclude(disk_warning=""),
         "unprotected": _unprotected(),
         "jobs": Operation.objects.filter(Q(state=Operation.FAILED) | Q(state=Operation.UNCERTAIN), resolution="").order_by("-created_at"),
         "alarms": HostAlarm.objects.filter(resolved_at=None, acknowledged_at=None).select_related("compute").order_by("-opened_at"),
@@ -54,7 +57,9 @@ def attention(request):
     rows = found()
     rows["disks"] = rows["disks"].select_related("compute").order_by("disk_warning", "name")
     rows["differs"] = rows["differs"].select_related("compute")
-    totals = {name: len(part) for name, part in rows.items()}
+    failed = rows["jobs"].count()
+    rows["jobs"] = rows["jobs"][:JOBS]
+    totals = {**{name: len(part) for name, part in rows.items()}, "jobs": failed}
     hosts = {host.name: host for host in Compute.objects.all()}
     offline = {a.compute_id for a in rows["alarms"] if a.category == "offline"}
     outage = len(hosts) > 1 and all(host.pk in offline for host in hosts.values())

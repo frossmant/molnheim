@@ -268,6 +268,12 @@
         input.addEventListener("change", function () { input.form.submit(); });
     });
 
+    // on a phone the tabs are one row to swipe: the open one is brought into it
+    on("navbtn", "shown.bs.tab", event => {
+        const strip = event.currentTarget;
+        if (strip.contains(event.target)) strip.scrollLeft = event.target.offsetLeft - (strip.clientWidth - event.target.offsetWidth) / 2;
+    });
+
     // a memory snapshot freezes the guest by itself: the freeze option waits
     // until memory is unchecked, then is what it was
     document.getElementById("snapshots")?.addEventListener("change", function (event) {
@@ -458,6 +464,9 @@
     if (fixes) {
         loadWithTab("suggested-fixes", null, fixes);
         if (location.hash === "#optimize") bootstrap.Modal.getOrCreateInstance(fixes).show();
+    } else if (location.hash === "#optimize") {
+        // nothing left to change here: what the list told of is among the notifications, if anywhere
+        history.replaceState(history.state, "", document.getElementById("vm-notifications") ? "#vm-notifications" : location.pathname);
     }
 
     // Apply waits for a chosen change

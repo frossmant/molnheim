@@ -13,7 +13,8 @@
   <div class="list-group list-group-flush">{% for op in jobs %}
     <div class="list-group-item attention-row" {% if op.host %}{% include "health_scope.html" with host=op.host %}{% endif %}><div class="text-break">{% if op.critical %}{% include "health_severity.html" with level="critical" %}{% else %}{% include "health_severity.html" with level="warning" %}{% endif %} <a class="fw-semibold" href="{% url 'operations:job' op.pk %}">{% trans op.action %}</a> <span class="small text-body-secondary">{{ op.display }} · {{ op.created_at|when }}</span></div>
       <div class="attention-actions">{% if op.state == "failed" %}<form method="post" action="{% url 'operations:acknowledge' op.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-secondary">{% trans "Acknowledge" %}</button></form>
-      {% else %}<a class="btn btn-sm btn-primary" href="{% url 'operations:job' op.pk %}">{% trans "Resolve" %}</a>{% endif %}</div></div>{% endfor %}</div></section>
+      {% else %}<a class="btn btn-sm btn-primary" href="{% url 'operations:job' op.pk %}">{% trans "Resolve" %}</a>{% endif %}</div></div>{% endfor %}</div>
+  {% if totals.jobs > jobs|length %}<div class="card-footer small">{% blocktrans with shown=jobs|length total=totals.jobs %}The newest {{ shown }} of {{ total }}.{% endblocktrans %} <a href="{% url 'operations:jobs' %}?tab=failed">{% trans "All failed jobs" %}</a></div>{% endif %}</section>
 {% endif %}
 {% if alarms %}
 <section class="card mb-3" data-health-section id="alarms"><h2 class="card-header h6">{% trans "Host alarms" %} <span data-total class="badge text-bg-danger">{{ totals.alarms }}</span></h2>
@@ -37,7 +38,8 @@
   <div class="list-group list-group-flush">{% for vm in agents %}
     <div class="list-group-item attention-row" {% include "health_scope.html" with host=vm.compute %}><div class="text-break">{% include "health_severity.html" with level="warning" %} <strong>{{ vm.name }}</strong> · {{ vm.compute.name }}
       <div class="small">{% if vm.agent_issue == "missing" %}{% trans "Guest agent channel missing" %}{% else %}{% trans "Guest agent not connected" %}{% endif %}</div></div>
-      <div class="attention-actions"><a class="btn btn-sm btn-outline-primary" href="{% url 'instances:instance' vm.pk %}#vm-notifications">{% trans "Review" %}</a></div>
+      <div class="attention-actions"><a class="btn btn-sm btn-primary" href="{% url 'instances:instance' vm.pk %}#vm-notifications">{% trans "Review" %}</a>
+        {% include "instances/acknowledge.html" with sign=vm.agent_signature %}</div>
     </div>{% endfor %}</div></section>
 {% endif %}
 {% if unprotected %}

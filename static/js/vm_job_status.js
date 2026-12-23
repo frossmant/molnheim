@@ -5,6 +5,28 @@
     url.searchParams.set('fragment', 'job-status');
     const warning = document.createElement('div');
     progress.before(warning);
+    function lockChanges() {
+        if (!workspace || workspace.hasAttribute("data-restarting")) return;
+        workspace.setAttribute("data-restarting", "");
+        const lock = () => {
+            for (const control of workspace.querySelectorAll(
+                'form[method="post" i] :is(button,input,select,textarea), [data-job-action], #power, [data-bs-target="#fix-dialog"]'
+            )) {
+                if (!control.inert) control.inert = true;
+            }
+        };
+        lock();
+        // Some settings are fetched when their tab opens.
+        new MutationObserver(lock).observe(workspace, {childList: true, subtree: true});
+        workspace.addEventListener("submit", event => {
+            if (event.target.method === "post") {
+                event.preventDefault();
+                event.stopImmediatePropagation();
+            }
+        }, true);
+    }
+    if (progress.querySelector("[data-restarting]")) lockChanges();
+
     async function update() {
         try {
             if (!document.hidden) {
@@ -16,13 +38,20 @@
                     if (!progress.hidden) return location.reload();
                 } else if (response.ok) {
                     const content = await response.text();
-                    if (workspace && !workspace.hidden) {
-                        workspace.hidden = true;
-                        workspace.inert = true;
-                        window.scrollTo(0, 0);
-                    }
                     progress.hidden = false;
                     if (progress.innerHTML !== content) progress.innerHTML = content;
+                    const restart = progress.querySelector("[data-restarting]");
+                    if (workspace && !workspace.hidden && !(restart && workspace.hasAttribute("data-restarting"))) {
+                        for (const dialog of workspace.querySelectorAll(".modal.show")) {
+                            bootstrap.Modal.getInstance(dialog)?.hide();
+                        }
+                        if (restart) lockChanges();
+                        else {
+                            workspace.hidden = true;
+                            workspace.inert = true;
+                            window.scrollTo(0, 0);
+                        }
+                    }
                 }
                 panelFeedback.clear(warning);
             }

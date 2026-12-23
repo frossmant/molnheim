@@ -16,7 +16,8 @@
     <strong class="small">CPU</strong>
     {% if cpu_checked %}<span class="badge text-bg-success">{% trans "Compatible" %}</span>
     {% else %}<span class="badge text-bg-warning">{% trans "Not confirmed" %}</span>{% endif %}
-    <span class="small text-break">{{ cpu_model|default:cpu_mode|default:"—" }}{% if required_features %} · {% trans "Required" %} {{ required_features|join:", " }}{% endif %}</span>
+    <span class="small text-break">{{ cpu_model|default:cpu_mode|default:"—" }}</span>
+    {% if required_features %}<details class="small w-100 text-break"><summary>{% trans "Required CPU features" %} ({{ required_features|length }})</summary>{{ required_features|join:", " }}</details>{% endif %}
 </div>
 {% if not cpu_checked %}<p class="form-text mb-0">{% trans "Check the CPU model and required features on the destination before moving this VM." %}</p>{% endif %}
 {% endif %}

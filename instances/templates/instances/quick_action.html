@@ -10,11 +10,17 @@
          pattern="[A-Za-z0-9_\-][A-Za-z0-9._\-]{0,63}" title="{% trans 'Use letters, digits, dots, underscores or hyphens. Start with a character other than a dot.' %}">
   <label class="form-label" for="quick-description">{% trans "Description (optional)" %}</label>
   <input id="quick-description" class="form-control" name="description">
-  <p class="form-text">{% trans "External disk snapshot. Memory is excluded." %}</p>
+  {% if instance.status == 1 %}
+  <details class="mt-3" data-advanced>
+    <summary>{% trans "Advanced options" %}</summary>
+    <label class="form-check mt-2"><input class="form-check-input" type="checkbox" name="memory"> {% trans "Save memory too" %}</label>
+    <p class="form-text">{% trans "The VM pauses while its memory is saved." %}</p>
   {% if freeze %}<label class="form-check">
     <input class="form-check-input" type="checkbox" name="quiesce" checked>
     {% trans "Freeze guest filesystems during the snapshot" %}
   </label>{% endif %}
+  </details>
+  {% endif %}
   <button class="btn btn-primary mt-3 w-100" type="submit">{% trans "Create Snapshot" %}</button>
 </form>
 {% else %}
@@ -29,12 +35,24 @@
   </select>
   {% if instance.status == 1 %}
   <p class="form-text" data-live hidden>{% trans "Live migration. The VM keeps running." %}</p>
-  <p class="text-warning small mt-2" data-pause hidden>{% trans "Outside this cluster the VM will pause during transfer." %}</p>
-  <input type="hidden" name="live_migrate" value="true" disabled>
+  <p class="text-warning small mt-2" data-pause hidden>{% trans "The VM will pause during transfer." %}</p>
+
   {% elif instance.status == 3 %}<p class="form-text">{% trans "The VM will remain paused." %}</p>
   {% else %}<p class="form-text">{% trans "The VM will remain shut off." %}</p>{% endif %}
-  <p class="form-text">{% trans "The VM definition moves to the destination. Source disk copies are retained." %}</p>
+  <p class="form-text">{% trans "The VM definition moves to the destination." %}</p>
   <div class="mt-3 small" data-storage aria-live="polite"></div>
+  <details class="mt-3" data-advanced>
+    <summary>{% trans "Advanced options" %}</summary>
+    {% if instance.status == 1 or instance.status == 3 %}
+    <label class="form-check mt-2"><input class="form-check-input" type="checkbox" name="live_migrate" value="true" disabled checked> {% trans "Live migration" %}</label>
+    {% endif %}
+    {% if instance.status == 1 %}
+    <label class="form-check"><input class="form-check-input" type="checkbox" name="autoconverge" value="true"> {% trans "Auto converge" %}</label>
+    <label class="form-check"><input class="form-check-input" type="checkbox" name="compress" value="true"> {% trans "Compress memory during migration" %}</label>
+    <label class="form-check text-danger"><input class="form-check-input" type="checkbox" name="unsafe_migrate" value="true"> {% trans "Unsafe migration skips safety checks and can corrupt data." %}</label>
+    {% endif %}
+    <label class="form-check text-danger"><input class="form-check-input" type="checkbox" name="delete_source" value="true"> {% trans "Delete source files of copied disks after migration" %}</label>
+  </details>
   <button class="btn btn-primary mt-3 w-100" type="submit" disabled>{% trans "Migrate" %}</button>
 </form>
 {% endif %}

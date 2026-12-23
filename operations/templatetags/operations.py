@@ -103,6 +103,7 @@ def job_panel_script(context, resource):
             "open": pgettext("verb", "Open"),
             "refresh": gettext("Refresh"),
             "dismiss": gettext("Dismiss"),
+            "processed": gettext("%(done)s of %(total)s VMs processed"),
             "finishing": gettext("Finishing…"),
             "not_removed": gettext("Files not removed:"),
             "stale": gettext("Job status unavailable. Retrying automatically."),

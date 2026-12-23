@@ -122,14 +122,20 @@ def _change(vm, tree, key, value):
     return {"note": _("A disk on this kind of storage takes no external snapshots. Copy it into a file pool by hand.")}
 
 
-def suggestions(vm, only=None):
-    """The VM's findings nobody acknowledged, each with its change; only: the signatures of those to read."""
-    tree = etree.fromstring(vm.inst_xml)
-    rows = []
+def pending_findings(vm, only=None):
+    """Filter before resolving any host-dependent changes."""
     for key, value, _tab, text in (*findings(vm.inst_xml), *pressure(vm.tuning_samples)):
         sign = signature(vm, key, value)
         if vm.tuning_ack.get(key) == sign or (only is not None and sign not in only):
             continue
+        yield key, value, sign, text
+
+
+def suggestions(vm, only=None):
+    """The VM's findings nobody acknowledged, each with its change; only: the signatures of those to read."""
+    tree = etree.fromstring(vm.inst_xml)
+    rows = []
+    for key, value, sign, text in pending_findings(vm, only):
         rows.append({"key": key, "signature": sign, "text": text, "name": _("Disk %(dev)s") % {"dev": key.partition("-")[2]},
                      **_change(vm, tree, key, value)})
     return rows

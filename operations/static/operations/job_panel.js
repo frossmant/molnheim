@@ -44,11 +44,20 @@ function jobPanel(element, urls, csrfToken, initialIds, states, text) {
         if (!job.progress_total) { return ""; }
         var pct = Math.max(0, Math.min(100, Math.floor(100 * job.progress_done / job.progress_total)));
         // libvirt takes a while to finish the last percent: a full moving bar, not a stuck number
-        var finishing = job.state === "running" && pct >= 99;
-        return '<div class="progress mt-2" role="progressbar" aria-valuenow="' + (finishing ? 100 : pct)
+        var balance = job.kind === "host.balance";
+        var finishing = !balance && job.state === "running" && pct >= 99;
+        var width = finishing ? 100 : pct;
+        // A terminal migration can also have failed. Count processed VMs, not successes.
+        var count = balance ? text.processed.replace("%(done)s", job.progress_done)
+            .replace("%(total)s", job.progress_total) : "";
+        var label = finishing ? text.finishing : percentFormat.format(pct / 100);
+        return '<div class="d-flex align-items-center gap-3 mt-2 small">'
+            + (count ? '<span>' + esc(count) + '</span>' : '')
+            + '<div class="progress flex-grow-1" style="height:.5rem" role="progressbar" aria-label="'
+            + esc(job.label) + '" aria-valuenow="' + width
             + '" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar'
             + (finishing ? " progress-bar-striped progress-bar-animated" : "") + '" style="width:'
-            + (finishing ? 100 : pct) + '%">' + (finishing ? esc(text.finishing) : percentFormat.format(pct / 100)) + "</div></div>";
+            + width + '%"></div></div><strong>' + esc(label) + '</strong></div>';
     }
 
     // label, state badge and muted phase on one line, the buttons on its right

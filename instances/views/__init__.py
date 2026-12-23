@@ -47,7 +47,7 @@ from vrtManager import util
 from vrtManager.instance import BYTES_MAX, IOPS_MAX, USAGE_MAX_WINDOW, VIR_ERR_AGENT_COMMAND_TIMEOUT
 from vrtManager.nodedevs import device_names
 from instances.models import Instance, PowerSchedule
-from instances.activity import activity, current_job, inventory_activity, reservations
+from instances.activity import activity, blocks_reads, current_job, inventory_activity, reservations
 from vmbackups.utils import backup_problem, vm_tab
 
 from .. import utils
@@ -273,6 +273,11 @@ def instance(request, pk):
         context = {}
         if job:
             context["activity"] = activity(job.kind)
+            if job.kind in ("instance.restart", "instance.shutdown"):
+                from instances.jobs import RestartVM
+
+                context.update(instance=instance, can_open_console=utils.can_open_console(request.user, instance),
+                               restarting=job.kind == "instance.restart", wait_minutes=RestartVM.wait // 60)
             if request.user.is_superuser or job.user_id == request.user.pk:
                 kind = KINDS.get(job.kind)
                 context.update(op=job, phase=OperationSerializer().get_phase(job),
@@ -280,6 +285,15 @@ def instance(request, pk):
         if polling:
             response = render(request, "vm_job_progress.html", context) if job else HttpResponse(status=204)
         else:
+            if context.get("restarting") and compute.status is True:
+                try:
+                    with instance.proxy.cached_reads():
+                        response = _instance_page(request, pk, instance, compute, context)
+                    response["Cache-Control"] = "private, no-store"
+                    return response
+                except libvirtError:
+                    # The domain may be between shutdown and startup.
+                    pass
             context.update(fleet_tree.detail(request, compute, instance), instance=instance)
             response = render(request, "vm_busy.html", context)
         response["Cache-Control"] = "private, no-store"
@@ -313,7 +327,9 @@ def instance(request, pk):
         return _instance_page(request, pk, instance, compute)
 
 
-def _instance_page(request, pk, instance, compute):
+def _instance_page(request, pk, instance, compute, restart_context=None):
+    from ..fixes import pending_findings
+
     computes = Compute.objects.all().order_by("name")
     computes_count = computes.count()
     # the add-owner choices: users who are not owners yet; a superuser can use every VM
@@ -412,6 +428,7 @@ def _instance_page(request, pk, instance, compute):
     backups = vm_tab(instance, request.user) if may_back_up and not instance.is_template else None
 
     return render(request, "instance.html", {
+        **(restart_context or {}),
         **fleet_tree.detail(request, compute, instance),
         "instance": instance,
         "backups": backups,
@@ -448,7 +465,8 @@ def _instance_page(request, pk, instance, compute):
         "show_settings": show_settings,
         "can_own_hardware": "hardware" in rights and not request.user.is_superuser and not compute.read_only,
         "own_pools": lambda: vm_pools(compute, instance.proxy),
-        "can_fix": request.user.is_superuser and not instance.is_template and not compute.read_only,
+        "can_fix": (request.user.is_superuser and not instance.is_template and not compute.read_only
+                    and not restart_context and instance.persistent and any(pending_findings(instance))),
         "show_hostdevs": show_hostdevs,
         "clone_free_names": clone_free_names,
         "default_bus": default_bus,
@@ -474,7 +492,7 @@ def _instance_page(request, pk, instance, compute):
 
 def status(request, pk):
     instance = get_instance(request.user, pk)
-    if current_job(instance):
+    if blocks_reads(instance):
         return JsonResponse({"busy": True}, status=409)
     state, reason = instance.proxy.get_state()
     return JsonResponse({"status": state, "reason": reason})
@@ -487,7 +505,7 @@ def screen(request, pk):
     instance = get_instance(request.user, pk)
     if not utils.can_open_console(request.user, instance):
         raise PermissionDenied
-    if current_job(instance):
+    if blocks_reads(instance):
         return HttpResponse(status=409)
     if instance.status not in (1, 3) or instance.console_type not in ("vnc", "spice"):
         raise Http404
@@ -507,7 +525,7 @@ def nic_addresses(request, pk):
     (vm_addresses.js): the guest agent may take its whole timeout. A host
     that cannot be read gives none."""
     instance = get_instance(request.user, pk, perm_type="details")
-    if current_job(instance):
+    if blocks_reads(instance):
         return JsonResponse({})
     try:
         found = instance.proxy.get_addresses()
@@ -592,7 +610,7 @@ def _stats_sample(instance, token):
 @needs_details
 def stats(request, pk):
     instance = get_instance(request.user, pk)
-    if current_job(instance):
+    if blocks_reads(instance):
         return JsonResponse({"busy": True}, status=409)
     usage = instance.proxy.usage(_stats_sample(instance, request.GET.get("sample")))
     mem_usage = instance.proxy.mem_usage()
@@ -619,7 +637,7 @@ def stats(request, pk):
 @needs_details
 def osinfo(request, pk):
     instance = get_instance(request.user, pk)
-    if current_job(instance):
+    if blocks_reads(instance):
         return JsonResponse({"busy": True}, status=409)
     if request.GET.get("icon") == "1":
         from instances.os_icons import guest_icon

@@ -20,13 +20,51 @@
         });
     }
 
+    function openOperation(trigger) {
+        if (document.querySelector("#vm-job [data-restarting]")) return;
+        const dialog = document.getElementById(trigger.getAttribute("aria-controls"));
+        bootstrap.Modal.getOrCreateInstance(dialog).show(trigger);
+    }
+    document.querySelectorAll("[data-operation]").forEach(trigger => {
+        trigger.addEventListener("click", () => openOperation(trigger));
+    });
+    document.querySelectorAll(".vm-operation").forEach(dialog => {
+        dialog.addEventListener("shown.bs.modal", event => {
+            dialog.returnFocus = event.relatedTarget?.closest(".dropdown")?.querySelector("[data-bs-toggle=dropdown]") || dialog.returnFocus;
+        });
+        dialog.addEventListener("hidden.bs.modal", () => dialog.returnFocus?.focus());
+    });
+    const schedule = document.querySelector("[data-schedule-dialog]");
+    schedule?.addEventListener("click", event => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+        event.preventDefault();
+        const dialog = document.getElementById("schedule-dialog");
+        const body = dialog.querySelector(".modal-body");
+        async function read() {
+            const notice = panelFeedback.notice(body);
+            panelFeedback.loading(notice);
+            try {
+                const heading = await panelFeedback.fragment(schedule.href, "#scheduled-power");
+                const fields = heading.nextElementSibling;
+                if (!fields?.querySelector("form")) throw Error();
+                for (const form of fields.querySelectorAll("form")) form.action = schedule.href;
+                if (notice.isConnected) body.replaceChildren(fields);
+            } catch {
+                panelFeedback.failed(notice, read);
+            }
+        }
+        bootstrap.Modal.getOrCreateInstance(dialog).show(schedule);
+        read();
+    });
+
     // Open the tab whose control targets "#<pane id>"
     function show_tab(target) {
         var controls = document.querySelectorAll('[data-bs-target], a[data-bs-toggle][href]');
         for (var i = 0; i < controls.length; i++) {
             var c = controls[i];
             if ((c.getAttribute('data-bs-target') || c.getAttribute('href')) === target) {
-                bootstrap.Tab.getOrCreateInstance(c).show();
+                if (c.hasAttribute("data-operation")) openOperation(c);
+                else bootstrap.Tab.getOrCreateInstance(c).show();
                 return;
             }
         }
@@ -397,6 +435,7 @@
             var outside = !migrateCompute.selectedOptions[0].hasAttribute("data-peer");
             var help = document.getElementById("cluster-help");
             help.hidden = !outside;
+            if (outside) live.closest("details").open = true;
             // Keep the requested transfer mode. Pausing a VM requires an explicit choice.
             live.onchange = function () {
                 live.setCustomValidity(outside && live.checked ? help.textContent : "");
@@ -455,11 +494,13 @@
         });
     }
     if (migratePlan && migrateCompute) {
-        document.querySelector('[data-bs-target="#migrate"]').addEventListener("shown.bs.tab", function () {
-            if (!migratePlan.dataset.loaded) {
-                migratePlan.dataset.loaded = "true";
-                loadMigrateTargets();
+        document.getElementById("migrate-dialog").addEventListener("shown.bs.modal", function () {
+            migratePlan.closest("form").reset();
+            for (const option of migrateCompute.options) {
+                option.disabled = false;
+                option.textContent = option.dataset.original ||= option.textContent;
             }
+            loadMigrateTargets();
         });
         migrateCompute.addEventListener("change", loadMigratePlan);
     }

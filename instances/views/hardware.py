@@ -18,6 +18,7 @@ from molnheim.middleware import error_text
 from vrtManager import util
 from vrtManager.nodedevs import check_hostdevs
 from .. import utils
+from ..activity import blocks_reads
 from . import _back, _hostdevs_of, _is_int, get_instance, quota_refused, serialize_compute_mutation, serialize_instance_mutation, serialize_user_quota
 
 
@@ -142,7 +143,7 @@ def set_vcpu(request, pk):
 @never_cache
 def processor_form(request, pk):
     instance = get_instance(request.user, pk, perm_type="change")
-    if instance.held_by_job:
+    if blocks_reads(instance):
         return JsonResponse({"error": _("Wait for the current VM job to finish.")}, status=409)
     try:
         cpu = instance.proxy.cpu_options(etree.fromstring(instance.inst_xml))

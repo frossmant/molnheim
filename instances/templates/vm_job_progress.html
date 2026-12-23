@@ -1,7 +1,15 @@
 {% load i18n common_tags operations %}
-<section class="card card-body">
+<section class="card card-body mb-3" {% if restarting %}data-restarting{% endif %}>
   <h2 class="h5"><i class="bi bi-{{ activity.icon }} text-info"></i> {{ activity.label }}</h2>
+  {% if restarting %}
+  <p>{% blocktrans %}Settings are read-only during restart. The job waits up to {{ wait_minutes }} minutes for a graceful shutdown. It never forces the VM off.{% endblocktrans %}</p>
+  {% if can_open_console %}<p>{% trans "If the guest is stuck, shut it down from the console. The job starts the VM with its saved settings once it powers off. Rebooting inside the guest keeps the old settings." %}</p>{% endif %}
+  {% else %}
   <p>{% trans "Live details and VM actions are paused until the job ends. This page will refresh automatically." %}</p>
+  {% endif %}
+  {% if can_open_console %}
+  <div class="mb-3"><a class="btn btn-primary" href="{% url 'console' instance.compute_id instance.uuid %}" data-window="console-{{ instance.uuid }}"><i class="bi bi-display"></i> {% trans "Open console" %}</a></div>
+  {% endif %}
   {% if op %}
     <p>{{ op.state|state_label }}{% if phase %} · {{ phase }}{% endif %}</p>
     {% if op.progress_total %}

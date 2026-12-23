@@ -18,6 +18,27 @@ class WorkspaceTests(TestCase):
         self.host = Compute.objects.create(cluster="lab", name="source", hostname="192.0.2.1", type=4)
         self.vm = Instance.objects.create(compute=self.host, name="example", uuid="00000000-0000-4000-8000-000000000001")
 
+    def test_restart_console_respects_rights_without_polling_libvirt(self):
+        from operations import claims
+        from operations.models import Claim, Operation
+
+        job = Operation.objects.create(kind="instance.restart", state=Operation.RUNNING,
+                                       resource=claims.instance_key(self.vm.uuid), params={"instance": self.vm.pk})
+        Claim.objects.create(operation=job, resource=job.resource, mode=Claim.EXCLUSIVE)
+        url = reverse("instances:instance", args=[self.vm.pk])
+        console = reverse("console", args=[self.host.pk, self.vm.uuid])
+        with patch.object(Compute, "status", PropertyMock(return_value=False)), patch.object(Instance, "proxy", PropertyMock(side_effect=AssertionError)):
+            for query in ({}, {"fragment": "job-status"}):
+                page = self.client.get(url, query)
+                self.assertContains(page, f'href="{console}"')
+                self.assertContains(page, "10 minutes")
+                self.assertNotContains(page, 'id="vm-workspace"')
+            viewer = get_user_model().objects.create_user("viewer")
+            viewer.userinstance_set.create(instance=self.vm, is_console=False)
+            self.client.force_login(viewer)
+            self.assertNotContains(self.client.get(url), 'data-window="console-')
+            self.assertNotContains(self.client.get(url, {"fragment": "job-status"}), console)
+
     def test_migration_locks_workspace_and_power(self):
         from operations import claims
         from operations.models import Claim, Operation
@@ -114,6 +135,8 @@ class WorkspaceTests(TestCase):
         response = self.client.get(url)
         self.assertContains(response, reverse("instances:create_external_snapshot", args=[vm.pk]))
         self.assertContains(response, 'name="quiesce" checked')
+        self.assertContains(response, 'name="memory"')
+        self.assertContains(response, 'data-advanced')
         self.assertContains(response, 'name="submission_key"')
         vm.snapshot_warning = "Disk vda is not a file"
         blocked = self.client.get(url)
@@ -142,6 +165,9 @@ class WorkspaceTests(TestCase):
         self.assertContains(response, f'value="{target.pk}" data-peer')
         self.assertContains(response, reverse("instances:migrate_plan", args=[vm.pk]))
         self.assertContains(response, 'type="submit" disabled')
+        self.assertContains(response, 'name="compress"')
+        self.assertContains(response, 'name="delete_source"')
+        self.assertContains(response, 'data-advanced')
         check.side_effect = libvirtError("offline")
         self.assertNotContains(self.client.get(url), "<form")
         vm.snapshots = ["existing"]

@@ -1054,3 +1054,16 @@ html[data-density=compact] .molnheim-nav .nav-link { padding-block:.32rem; }
 .bulk-review { margin-top:1rem; max-height:40dvh; overflow:auto; }
 .bulk-review ul { padding-left:1.25rem; margin-bottom:.75rem; }
 #bulk-power .dropdown-menu { max-width:90vw; }
+
+#quick-vm { width:min(32rem,95vw); max-height:90dvh; overflow:auto; }
+#quick-vm:has([data-advanced][open]) { width:min(52rem,95vw); }
+#quick-vm::backdrop { background:rgba(0,0,0,.5); }
+.vm-operation { --bs-modal-width:42rem; }
+.vm-operation:has([data-advanced][open]), #clone-dialog { --bs-modal-width:58rem; }
+.vm-operation .modal-dialog { max-width:min(var(--bs-modal-width),100vw); }
+.vm-operation .modal-body > .tab-pane { display:block; }
+.vm-operation .modal-body > .tab-pane > .card { border:0; }
+.vm-operation .modal-body > .tab-pane > .card > .card-body { padding:.25rem; }
+[data-advanced] > summary { color:var(--bs-link-color); font-weight:500; }
+
+#vm-workspace[data-restarting] :is(button, a, select, input, textarea)[inert] { opacity: .6; }

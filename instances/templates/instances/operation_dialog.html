@@ -1,0 +1,12 @@
+{% load i18n %}
+<div class="modal vm-operation" id="{{ operation }}-dialog" tabindex="-1" aria-labelledby="{{ operation }}-dialog-title" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-fullscreen-sm-down">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="h5 modal-title text-break" id="{{ operation }}-dialog-title">{{ heading }} · {{ instance.name }}</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% trans 'Close' %}"></button>
+      </div>
+      <div class="modal-body">{% if pane %}{% include pane %}{% endif %}</div>
+    </div>
+  </div>
+</div>

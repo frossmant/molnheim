@@ -54,7 +54,7 @@ const urls = { resource: "/r", job: (id) => "/j/" + id, cancel: (id) => "/c/" + 
 // the labels and texts the page gives (job_panel_script), here as in English
 const STATES = { queued: "queued", running: "running", cancelling: "cancelling", succeeded: "succeeded",
                  failed: "failed", cancelled: "cancelled", uncertain: "uncertain" };
-const TEXT = { stale: "Retrying automatically", cancel: "Cancel", cancel_confirm: "Cancel %(job)s?", open: "Open", refresh: "Refresh", dismiss: "Dismiss", finishing: "Finishing\u2026",
+const TEXT = { processed: "%(done)s of %(total)s VMs processed", stale: "Retrying automatically", cancel: "Cancel", cancel_confirm: "Cancel %(job)s?", open: "Open", refresh: "Refresh", dismiss: "Dismiss", finishing: "Finishing\u2026",
                not_removed: "Files not removed:", short_operation: "A short operation is in progress.",
                worker_gone: "The job worker is not running; it was last seen %(when)s.", worker_never: "The job worker has not run yet.",
                cancel_failed: "Cancel failed (HTTP %(status)s).",
@@ -77,6 +77,10 @@ assert.ok(el.innerHTML.includes('class="alert alert-primary') && el.innerHTML.in
 assert.strictEqual(window.backgroundJobRunning, true);
 
 assert.ok(!el.innerHTML.includes("Finishing"), "a number below 99 %");
+
+advance(3000);
+answer("/r", { ...empty, jobs: [{ ...running, kind: "host.balance", progress_done: 2, progress_total: 3 }] });
+assert.ok(el.innerHTML.includes("2 of 3 VMs processed") && el.innerHTML.includes("<strong>66%</strong>"));
 
 // from 99 % the bar is full, striped, animated and says Finishing
 advance(3000);

@@ -50,6 +50,30 @@ class WithTestDriver(TestCase):
 
 
 class HistoryTests(WithTestDriver):
+    @patch("vrtManager.connection.wvmConnect.get_dom_cap_xml", return_value="<domainCapabilities/>")
+    @patch("vrtManager.connection.wvmConnect.get_nwfilters", return_value=[])
+    def test_restart_keeps_workspace_and_status(self, _filters, _caps):
+        from operations import claims
+        from operations.models import Claim
+
+        job = Operation.objects.create(kind="instance.restart", state=Operation.RUNNING,
+                                       resource=claims.instance_key(self.vm.uuid), params={"instance": self.vm.pk})
+        Claim.objects.create(operation=job, resource=job.resource, mode=Claim.EXCLUSIVE)
+        page = self.client.get(reverse("instances:instance", args=[self.vm.pk]))
+        for marker in ('id="vm-workspace"', 'data-restarting', 'id="settings"', "Open console"):
+            self.assertContains(page, marker)
+        self.assertEqual(self.client.get(reverse("instances:status", args=[self.vm.pk])).status_code, 200)
+
+
+    @patch("vrtManager.connection.wvmConnect.get_dom_cap_xml", return_value="<domainCapabilities/>")
+    @patch("vrtManager.connection.wvmConnect.get_nwfilters", return_value=[])
+    def test_overview_only_offers_pending_fixes(self, _filters, _caps):
+        url = reverse("instances:instance", args=[self.vm.pk])
+        with patch("instances.fixes.pending_findings", return_value=[]):
+            self.assertNotContains(self.client.get(url), 'id="fix-dialog"')
+        with patch("instances.fixes.pending_findings", return_value=[("agent", None, "signature", "agent")]):
+            self.assertContains(self.client.get(url), 'data-bs-target="#fix-dialog"')
+
     def test_each_saved_definition_is_kept_once_with_what_the_panel_did(self):
         page = reverse("instances:history", args=[self.vm.pk])
         self.client.get(page)

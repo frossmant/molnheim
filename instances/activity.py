@@ -15,6 +15,12 @@ def current_job(vm):
     return claim.operation if claim else None
 
 
+def blocks_reads(vm):
+    # Restart waits for guest shutdown between short domain calls.
+    job = current_job(vm)
+    return job is not None and job.kind != "instance.restart"
+
+
 def require_idle(vm):
     """Avoid blocking live preflight reads. Admission still locks atomically."""
     if blocker := current_job(vm):
@@ -23,6 +29,10 @@ def require_idle(vm):
 
 
 def activity(kind):
+    if kind == "instance.restart":
+        return {"icon": "arrow-clockwise", "label": _("Restart with saved settings")}
+    if kind == "instance.shutdown":
+        return {"icon": "power", "label": _("Shutting down")}
     if kind == "backup.create":
         return {"icon": "archive-fill", "label": _("Backup in progress")}
     if kind in ("instance.migrate", "instance.auto_balance"):

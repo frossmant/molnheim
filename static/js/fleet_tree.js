@@ -245,20 +245,33 @@
                 if (submit.disabled) event.preventDefault();
                 submit.disabled = true;
             };
-            if (!form.dataset.plan) return;
+            if (!form.dataset.plan) {
+                const {memory, quiesce} = form.elements;
+                if (memory && quiesce) memory.onchange = () => { quiesce.disabled = memory.checked; };
+                return;
+            }
             const host = form.elements.compute_id;
             const storage = form.querySelector('[data-storage]');
+            const live = form.elements.live_migrate;
+            function transfer() {
+                const peer = host.selectedOptions[0]?.hasAttribute('data-peer');
+                if (live) live.disabled = !peer;
+                const runningLive = peer && live?.checked;
+                if (form.elements.autoconverge) {
+                    form.elements.autoconverge.disabled = !runningLive;
+                    form.elements.compress.disabled = !runningLive;
+                    form.querySelector('[data-live]').hidden = !runningLive;
+                    form.querySelector('[data-pause]').hidden = !host.value || runningLive;
+                }
+            }
+            if (live) live.onchange = transfer;
+            transfer();
             let revision = 0;
             host.onchange = async () => {
                 const current = ++revision;
                 submit.disabled = true;
                 storage.replaceChildren();
-                if (form.elements.live_migrate) {
-                    const live = host.selectedOptions[0].hasAttribute('data-peer');
-                    form.elements.live_migrate.disabled = !live;
-                    form.querySelector('[data-live]').hidden = !live;
-                    form.querySelector('[data-pause]').hidden = !host.value || live;
-                }
+                transfer();
                 if (!host.value) return;
                 storage.textContent = quick.dataset.checking;
                 try {

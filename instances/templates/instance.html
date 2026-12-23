@@ -15,7 +15,7 @@
 {% block page_header %}{% endblock page_header %}{# the card below has the heading #}
 
 {% block content %}
-    <div id="vm-job" data-stale="{% trans 'VM job status unavailable. Retrying automatically.' %}" role="status" hidden></div>
+    <div id="vm-job" data-stale="{% trans 'VM job status unavailable. Retrying automatically.' %}" role="status" {% if not restarting %}hidden{% endif %}>{% if restarting %}{% include "vm_job_progress.html" %}{% endif %}</div>
     <div id="vm-workspace">
     {% if current_vm and not instance.is_template %}
     <div class="d-flex flex-wrap gap-2 justify-content-between align-items-start mb-3">
@@ -58,7 +58,7 @@
                     {% if can_see_details and instance.guest_agent_ready %}
                     <button type="button" class="btn btn-sm btn-outline-secondary" id="os-details-button">{% bs_icon 'info-circle' %} {% trans "OS details" %}</button>
                     {% endif %}
-                    {% if request.user.is_superuser %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'instances:manage' instance.pk %}"><i class="bi bi-sliders" aria-hidden="true"></i> {% trans "Manage" %}</a>{% endif %}
+                    {% if request.user.is_superuser %}<a data-job-action class="btn btn-sm btn-outline-secondary" href="{% url 'instances:manage' instance.pk %}"><i class="bi bi-sliders" aria-hidden="true"></i> {% trans "Manage" %}</a>{% endif %}
                     <a class="btn btn-sm btn-outline-secondary" href="{% url 'instances:instance' instance.id %}" title="{% trans "Refresh" %}" aria-label="{% trans "Refresh" %}">{% bs_icon 'arrow-clockwise' %}</a>
                 </div>
             </div>
@@ -123,25 +123,25 @@
                 {% endif %}
                 {% if can_snapshot and not instance.is_template or request.user.is_superuser and show_settings or can_clone %}
                 <li class="dropdown" role="presentation" id="vm-operations">
-                    <button type="button" class="nav-link dropdown-toggle px-2" data-bs-toggle="dropdown" aria-expanded="false">{% bs_icon 'layers' %} {% trans "Operations" %}</button>
+                    <button data-job-action type="button" class="nav-link dropdown-toggle px-2" data-bs-toggle="dropdown" aria-expanded="false">{% bs_icon 'layers' %} {% trans "Operations" %}</button>
                     <ul class="dropdown-menu dropdown-menu-end shadow-sm">
                         {% if can_snapshot and not instance.is_template %}
                         <li class="nav-item" role="presentation">
-                            <button class="dropdown-item" id="snapshots-tab" aria-controls="snapshots" data-bs-toggle="pill" data-bs-target="#snapshots" type="button" role="tab" aria-selected="false">{% bs_icon 'camera' %} {% trans "Snapshots" %}</button>
+                            <button class="dropdown-item" id="snapshots-tab" aria-controls="snapshots-dialog" data-operation data-bs-target="#snapshots" type="button" aria-haspopup="dialog">{% bs_icon 'camera' %} {% trans "Snapshots" %}</button>
                         </li>
                         {% endif %}
                         {% if request.user.is_superuser and show_settings %}
                         <li class="nav-item" role="presentation">
-                            <button class="dropdown-item" id="migrate-tab" aria-controls="migrate" data-bs-toggle="pill" data-bs-target="#migrate" type="button" role="tab" aria-selected="false">{% bs_icon 'arrow-left-right' %} {% trans "Migrate" %}</button>
+                            <button class="dropdown-item" id="migrate-tab" aria-controls="migrate-dialog" data-operation data-bs-target="#migrate" type="button" aria-haspopup="dialog">{% bs_icon 'arrow-left-right' %} {% trans "Migrate" %}</button>
                         </li>
                         {% endif %}
                         {% if can_clone %}
                         <li class="nav-item" role="presentation">
-                            <button class="dropdown-item" id="clone-tab" aria-controls="clone" data-bs-toggle="pill" data-bs-target="#clone" type="button" role="tab" aria-selected="false">{% bs_icon 'copy' %} {% trans "Clone" %}</button>
+                            <button class="dropdown-item" id="clone-tab" aria-controls="clone-dialog" data-operation data-bs-target="#clone" type="button" aria-haspopup="dialog">{% bs_icon 'copy' %} {% trans "Clone" %}</button>
                         </li>
                         {% endif %}
                         {% if request.user.is_superuser and not instance.is_template %}
-                        <li><a class="dropdown-item" href="{% url 'instances:manage' instance.pk %}#scheduled-power"><i class="bi bi-clock" aria-hidden="true"></i> {% trans "Scheduled power" %}</a></li>
+                        <li><a class="dropdown-item" data-schedule-dialog aria-haspopup="dialog" href="{% url 'instances:manage' instance.pk %}#scheduled-power"><i class="bi bi-clock" aria-hidden="true"></i> {% trans "Scheduled power" %}</a></li>
                         {% endif %}
                     </ul>
                 </li>
@@ -170,15 +170,18 @@
                 {% include 'instances/disk_devices.html' %}
             {% endif %}
             {% if request.user.is_superuser and show_settings %}{% include 'instances/network_tab.html' %}{% endif %}
-            {% if can_snapshot and not instance.is_template %}{% include 'instances/snapshots_tab.html' %}{% endif %}
-            {% if request.user.is_superuser and show_settings %}{% include 'instances/migrate_tab.html' %}{% endif %}
-            {% if can_clone %}{% include 'instances/clone_tab.html' %}{% endif %}
             {% if show_settings %}{% include 'instances/settings_tab.html' %}{% endif %}
             {% if not can_change and can_see_details and not instance.is_template %}{% include 'instances/stats_tab.html' %}{% endif %}
             {% if backups %}{% include 'vmbackups/vm_tab.html' %}{% endif %}
 
         </div>
     </div>
+            {% if can_snapshot and not instance.is_template %}{% include "instances/operation_dialog.html" with operation="snapshots" heading=_("Snapshots") pane="instances/snapshots_tab.html" %}{% endif %}
+            {% if request.user.is_superuser and show_settings %}{% include "instances/operation_dialog.html" with operation="migrate" heading=_("Migrate") pane="instances/migrate_tab.html" %}{% endif %}
+            {% if can_clone %}{% include "instances/operation_dialog.html" with operation="clone" heading=_("Clone") pane="instances/clone_tab.html" %}{% endif %}
+    {% if request.user.is_superuser and not instance.is_template %}
+    {% include "instances/operation_dialog.html" with operation="schedule" heading=_("Scheduled power") %}
+    {% endif %}
     {# below the tabs for one who has no Overview tab, which shows them #}
     {% if notice_count and instance.is_template or notice_count and not can_see_details %}{% include 'instances/notifications.html' %}{% endif %}
 

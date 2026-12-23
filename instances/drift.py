@@ -1,6 +1,10 @@
 """The differences between a running VM and its saved definition (vrtManager.instance.drift), in words."""
+import hashlib
+
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_noop
+
+from vrtManager.instance.keep import key_of
 
 LABELS = {
     "memory": gettext_noop("Memory"), "vcpus": gettext_noop("vCPUs (current / maximum)"), "cpu": gettext_noop("CPU model"),
@@ -12,10 +16,15 @@ LABELS = {
 }
 
 
+def seen(rows):
+    """What a page showed: the running VM's settings are saved only while it is the same."""
+    return hashlib.sha256(repr(rows).encode()).hexdigest()
+
+
 def told(rows):
-    """[{label, now, next}] of drift()'s rows."""
+    """[{key, label, now, next}] of drift()'s rows."""
     def value(text):
         return _("Yes") if text == "+" else text or _("None")
 
-    return [{"label": " ".join(filter(None, (_(LABELS[kind]), name))), "now": value(now), "next": value(later)}
+    return [{"key": key_of((kind, name)), "label": " ".join(filter(None, (_(LABELS[kind]), name))), "now": value(now), "next": value(later)}
             for kind, name, now, later in rows]

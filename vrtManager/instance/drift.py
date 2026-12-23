@@ -138,23 +138,24 @@ def _named(tree, tag, key_path):
     return rows
 
 
+def hostdev_names(node):
+    """The names a device of the host goes by: a running VM's USB device has an address too."""
+    address, vendor = node.find("source/address"), node.find("source/vendor")
+    names = set()
+    if vendor is not None:
+        names.add(f"USB {vendor.get('id')}:{node.find('source/product').get('id')}")
+    if address is not None:
+        if address.get("uuid"):
+            names.add(address.get("uuid"))
+        elif address.get("bus") and address.get("device") and not address.get("slot"):
+            names.add(f"USB {address.get('bus')}.{address.get('device')}")
+        else:
+            names.add("PCI " + ":".join((address.get(key) or "").removeprefix("0x") for key in ("domain", "bus", "slot", "function")))
+    return names or {node.get("type", "hostdev")}
+
+
 def _hostdevs(tree):
-    """The host's devices the VM has: {name: other names it goes by}. A running VM's USB device has an address too."""
-    rows = []
-    for node in tree.findall("devices/hostdev"):
-        address, vendor = node.find("source/address"), node.find("source/vendor")
-        names = set()
-        if vendor is not None:
-            names.add(f"USB {vendor.get('id')}:{node.find('source/product').get('id')}")
-        if address is not None:
-            if address.get("uuid"):
-                names.add(address.get("uuid"))
-            elif address.get("bus") and address.get("device") and not address.get("slot"):
-                names.add(f"USB {address.get('bus')}.{address.get('device')}")
-            else:
-                names.add("PCI " + ":".join((address.get(key) or "").removeprefix("0x") for key in ("domain", "bus", "slot", "function")))
-        rows.append(names or {node.get("type", "hostdev")})
-    return rows
+    return [hostdev_names(node) for node in tree.findall("devices/hostdev")]
 
 
 def _pair_hostdevs(running, saved):
@@ -190,8 +191,13 @@ def _channels(tree):
     return {node.get("name") for node in tree.findall("devices/channel/target") if node.get("name")}
 
 
+def counted_as(node):
+    """The name of a device told by how many there are (COUNTED), or None."""
+    return " ".join(filter(None, (node.tag, node.get("model") or node.get("type")))) if node.tag in COUNTED else None
+
+
 def _counted(tree):
-    return Counter((node.tag, node.get("model") or node.get("type") or "") for tag in COUNTED for node in tree.findall(f"devices/{tag}"))
+    return Counter(counted_as(node) for tag in COUNTED for node in tree.findall(f"devices/{tag}"))
 
 
 def _devices(running, saved):
@@ -219,9 +225,9 @@ def _devices(running, saved):
     for name in sorted(now ^ later):
         yield "channel", name, *("+" if name in names else None for names in (now, later))
     now, later = _counted(running), _counted(saved)
-    for tag, model in sorted(now.keys() | later.keys()):
-        counts = now[tag, model], later[tag, model]
-        yield "device", " ".join(filter(None, (tag, model))), *(None if not n else "+" if max(counts) == 1 else str(n) for n in counts)
+    for name in sorted(now.keys() | later.keys()):
+        counts = now[name], later[name]
+        yield "device", name, *(None if not n else "+" if max(counts) == 1 else str(n) for n in counts)
 
 
 def _settings(running, saved):

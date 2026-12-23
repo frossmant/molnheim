@@ -1,6 +1,7 @@
 from django.urls import path
 
 from . import own_vm, views
+from .views.drift import keep_running
 from .views.manage import manage
 from .views.quick import quick_action
 from .views.hardware import rename_vm
@@ -20,6 +21,7 @@ urlpatterns = [
     path("<int:pk>/hardware/card/remove/", remove_card, name="remove_own_card"),
     path("<int:pk>/fixes/", suggested_fixes, name="suggested_fixes"),
     path("<int:pk>/fixes/apply/", apply_fixes, name="apply_fixes"),
+    path("<int:pk>/keep-running/", keep_running, name="keep_running"),
     path("states/", views.states, name="states"),
     path("find_address/", views.find_address, name="find_address"),
     path("report.xlsx", views.vm_report, name="vm_report"),

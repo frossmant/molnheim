@@ -459,13 +459,23 @@ class Instance(models.Model):
 
     @cached_property
     def config_drift(self):
-        """What its next start changes of the running VM (vrtManager.instance.drift), as [{label, now, next}];
+        """What its next start changes of the running VM (vrtManager.instance.drift), as [{key, label, now, next}];
         None when its host does not tell."""
-        from vrtManager.instance.drift import drift, is_running
         from .drift import told
+        return None if self.drift_rows is None else told(self.drift_rows)
+
+    @cached_property
+    def drift_seen(self):
+        """What the page shows of config_drift: saving the running settings needs it to be the same still."""
+        from .drift import seen
+        return seen(self.drift_rows)
+
+    @cached_property
+    def drift_rows(self):
+        from vrtManager.instance.drift import drift, is_running
         try:
             running = self.proxy._XMLDesc(0)
-            return told(drift(running, self.inst_xml)) if is_running(running) else []
+            return drift(running, self.inst_xml) if is_running(running) else []
         except libvirtError:
             return None
 

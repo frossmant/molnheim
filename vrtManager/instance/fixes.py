@@ -2,10 +2,12 @@
 import math
 
 from django.utils.translation import gettext_noop
+from libvirt import VIR_DOMAIN_XML_SECURE
 from lxml import etree
 
 from vrtManager import util
 from . import PERSISTENT_XML
+from .keep import keep
 
 # what Windows takes from every KVM host, and virt-install gives it
 HYPERV = ("<hyperv mode='custom'><relaxed state='on'/><vapic state='on'/>"
@@ -64,6 +66,17 @@ class FixesMixin:
             self._defineXML(etree.tostring(tree).decode())
         for dev in eject:
             self.umount_iso(dev)
+
+    def keep_running(self, keys, seen):
+        """Saves the running VM's settings of the keys (keep.key_of) over those of the definition seen, all or none."""
+        saved = self._XMLDesc(PERSISTENT_XML)
+        if saved != seen:
+            raise util.OperationError(gettext_noop("The VM's settings changed meanwhile; review them again"))
+        xml, left = keep(self._XMLDesc(VIR_DOMAIN_XML_SECURE), saved, keys)
+        if left:
+            raise util.OperationError(gettext_noop("These running settings cannot be saved: %(names)s"),
+                                      names=", ".join(key.rstrip(":").replace(":", " ") for key in left))
+        self._defineXML(xml)
 
     def _fix_file(self, tree, disk):
         path = self.volume_file(disk)

@@ -8,10 +8,17 @@
       <summary>{% blocktrans count counter=instance.config_drift|length %}{{ counter }} difference{% plural %}{{ counter }} differences{% endblocktrans %}</summary>
       {# the values name files and devices of the host: for its administrators #}
       {% if request.user.is_superuser %}
-      <div class="table-responsive"><table class="table table-sm mb-0 mt-2 small">
-        <thead><tr><th scope="col">{% trans "Setting" %}</th><th scope="col">{% trans "Running" context "settings" %}</th><th scope="col">{% trans "Saved" context "settings" %}</th></tr></thead>
-        <tbody>{% for row in instance.config_drift %}<tr><th scope="row" class="fw-normal text-break">{{ row.label }}</th><td class="text-break">{{ row.now }}</td><td class="text-break">{{ row.next }}</td></tr>{% endfor %}</tbody>
+      <form method="post" action="{% url 'instances:keep_running' instance.id %}">{% csrf_token %}
+      <input type="hidden" name="seen" value="{{ instance.drift_seen }}">
+      <div class="table-responsive"><table class="table table-sm mb-2 mt-2 small">
+        <thead><tr>{% if can_fix %}<th scope="col"><span class="visually-hidden">{% trans "Choose" %}</span></th>{% endif %}<th scope="col">{% trans "Setting" %}</th><th scope="col">{% trans "Running" context "settings" %}</th><th scope="col">{% trans "Saved" context "settings" %}</th></tr></thead>
+        <tbody>{% for row in instance.config_drift %}<tr>{% if can_fix %}<td><input class="form-check-input" type="checkbox" name="keep" value="{{ row.key }}" id="keep-{{ forloop.counter }}" checked></td>{% endif %}<th scope="row" class="fw-normal text-break">{% if can_fix %}<label for="keep-{{ forloop.counter }}">{{ row.label }}</label>{% else %}{{ row.label }}{% endif %}</th><td class="text-break">{{ row.now }}</td><td class="text-break">{{ row.next }}</td></tr>{% endfor %}</tbody>
       </table></div>
+      {% if can_fix %}
+      <button type="submit" class="btn btn-sm btn-primary" data-confirm="{% trans 'Replace the saved values of the chosen settings with the running ones? The saved values are lost.' %}">{% trans "Save the running settings" %}</button>
+      <div class="small mt-1">{% trans "To keep the VM as it runs now instead: the chosen running values replace the saved ones. The VM is not restarted." %}</div>
+      {% endif %}
+      </form>
       {% else %}<ul class="mb-0 mt-1">{% for row in instance.config_drift %}<li class="text-break">{{ row.label }}</li>{% endfor %}</ul>{% endif %}
     </details>
   </div>

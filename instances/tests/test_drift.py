@@ -13,10 +13,12 @@ from django.test import RequestFactory, SimpleTestCase, TestCase
 from django.urls import reverse
 from libvirt import VIR_DOMAIN_XML_INACTIVE
 
+from accounts.models import UserInstance
 from computes.models import Compute
 from instances.models import Instance
 from instances.monitoring import sample_guests
 from vrtManager.instance.drift import drift
+from vrtManager.instance.keep import keep, key_of
 
 SAVED = """<domain type="kvm"><memory unit="KiB">1048576</memory><currentMemory unit="KiB">1048576</currentMemory>
 <vcpu placement="static">2</vcpu><os><type machine="pc-q35-8.2">hvm</type><boot dev="hd"/></os><cpu mode="host-model"/>
@@ -61,6 +63,62 @@ class CompareTests(SimpleTestCase):
         self.assertEqual(drift(RUNNING, gone), [("disk", "vda", "/vm/a.qcow2 · virtio · type=qcow2", None)])
 
 
+class KeepTests(SimpleTestCase):
+    def kept(self, running, saved, keys=None):
+        xml, left = keep(running, saved, keys or [key_of(row) for row in drift(running, saved)])
+        self.assertEqual(left, [])
+        return xml
+
+    def test_a_device_goes_into_the_definition_without_what_its_start_gave_it(self):
+        bare = re.sub(r"<(disk|interface|hostdev).*?</\1>", "", SAVED, flags=re.S)
+        self.assertEqual({row[0] for row in drift(RUNNING, bare)}, {"disk", "nic", "hostdev"})
+        xml = self.kept(RUNNING, bare)
+        self.assertEqual(drift(RUNNING, xml), [])
+        for text in ("index=", "backingStore", "alias", "portid", "br0", "vnet3", "<vlan", 'bus="1"'):
+            self.assertNotIn(text, xml)
+        self.assertIn('<interface type="network">', xml)
+        self.assertIn('<cpu mode="host-model"/>', xml)  # what was the same stays as saved
+
+    def test_only_the_chosen_ones_change(self):
+        saved = SAVED.replace(">1048576</memory>", ">2097152</memory>").replace("destroy", "restart")
+        xml = self.kept(RUNNING, saved, ["event:on_crash"])
+        self.assertEqual([row[0] for row in drift(RUNNING, xml)], ["memory"])
+
+    def test_devices_only_the_definition_has_go(self):
+        saved = SAVED.replace("</devices>", '<disk type="file" device="disk"><source file="/vm/new.raw"/><target dev="vdb" bus="virtio"/></disk>'
+                              '<watchdog model="i6300esb"/></devices>')
+        xml = self.kept(RUNNING, saved)
+        self.assertNotIn("vdb", xml)
+        self.assertNotIn("watchdog", xml)
+        self.assertIn("vda", xml)
+
+    def test_a_taken_address_is_left_to_libvirt(self):
+        address = '<address type="pci" domain="0x0000" bus="0x05" slot="0x00" function="0x0"/>'
+        running = RUNNING.replace("</disk>", address + "</disk>")
+        saved = re.sub(r"<disk.*?</disk>", "", SAVED, flags=re.S).replace("</interface>", address + "</interface>")
+        self.assertEqual(self.kept(running, saved).count('bus="0x05"'), 1)
+
+    def test_memory_brings_its_numa_cells_and_vcpus_their_topology(self):
+        def cpu(cells, cores):
+            return f'<cpu mode="host-model"><topology sockets="1" cores="{cores}" threads="1"/><numa><cell id="0" cpus="0-{cores - 1}" memory="{cells}"/></numa></cpu>'
+
+        running = SAVED.replace('type="kvm"', 'type="kvm" id="3"').replace('<cpu mode="host-model"/>', cpu(1048576, 2))
+        saved = SAVED.replace(">1048576</memory>", ">2097152</memory>").replace('static">2', 'static">4').replace('<cpu mode="host-model"/>', cpu(2097152, 4))
+        self.assertEqual({row[0] for row in drift(running, saved)}, {"memory", "vcpus", "topology"})
+        xml = self.kept(running, saved)
+        self.assertIn('memory="1048576"', xml)
+        self.assertNotIn("2097152", xml)
+
+    def test_boot_order_of_devices_machine_and_firmware(self):
+        running = RUNNING.replace('<boot dev="hd"/>', '<loader type="pflash">/fw/CODE.fd</loader><nvram>/nv/a.fd</nvram>').replace(
+            "</disk>", '<boot order="2"/></disk>').replace("</interface>", '<boot order="1"/></interface>')
+        saved = SAVED.replace("pc-q35-8.2", "pc-q35-9.0")
+        self.assertEqual({row[0] for row in drift(running, saved)}, {"boot", "firmware", "machine"})
+        xml = self.kept(running, saved)
+        self.assertNotIn('<boot dev="hd"/>', xml)
+        self.assertEqual(drift(running, xml), [])
+
+
 class ShownTests(TestCase):
     def setUp(self):
         self.client.force_login(get_user_model().objects.create_superuser("operator"))
@@ -92,6 +150,24 @@ class ShownTests(TestCase):
         self.vm.refresh_from_db()
         self.assertFalse(self.vm.config_differs)
 
+    def keep(self, changed, **data):
+        with patch.object(Instance, "proxy", PropertyMock()) as proxy, patch.object(Instance, "inst_xml", changed):
+            proxy.return_value._XMLDesc.return_value = RUNNING
+            data.setdefault("seen", Instance.objects.get(pk=self.vm.pk).drift_seen)
+            self.client.post(reverse("instances:keep_running", args=[self.vm.pk]), data)
+            return proxy.return_value.keep_running
+
+    def test_running_settings_are_saved_as_shown_by_superusers_alone(self):
+        changed = SAVED.replace(">1048576</memory>", ">2097152</memory>")
+        self.keep(changed, keep=["memory:"]).assert_called_once_with(["memory:"], changed)
+        self.keep(changed, keep=[]).assert_not_called()
+        self.keep(changed, keep=["vcpus:"]).assert_not_called()  # it does not differ
+        self.keep(changed, keep=["memory:"], seen="older").assert_not_called()
+        user = get_user_model().objects.create_user("owner")
+        UserInstance.objects.create(user=user, instance=self.vm, is_change=True)
+        self.client.force_login(user)
+        self.keep(changed, keep=["memory:"]).assert_not_called()
+
     def test_the_overview_lists_them_and_tells_values_to_administrators(self):
         changed = SAVED.replace("/vm/a.qcow2", "/vm/b.qcow2")
         with patch.object(Instance, "proxy", PropertyMock()) as proxy, patch.object(Instance, "inst_xml", changed):
@@ -107,9 +183,11 @@ class ShownTests(TestCase):
             request.user = Mock(is_superuser=admin)
             with patch("django.template.loader_tags.IncludeNode.render", return_value=""):
                 shown[admin] = render_to_string("instances/overview_tab.html", {"instance": Mock(
-                    config_drift=rows, networks=[], disks=[]), "request": request})
+                    id=1, config_drift=rows, networks=[], disks=[]), "request": request, "can_fix": admin})
         self.assertIn("/vm/b.qcow2", shown[True])
+        self.assertIn('value="disk:vda"', shown[True])
         self.assertIn("Disk vda", shown[False])
+        self.assertNotIn("<form", shown[False])
         self.assertNotIn("/vm/", shown[False])
 
 

@@ -62,6 +62,9 @@ class UserSSHKey(models.Model):
 
 
 class UserAttributes(models.Model):
+    density = models.CharField(max_length=16, default="", blank=True, editable=False)
+    vm_layout = models.CharField(max_length=16, default="", blank=True, editable=False)
+    health_group = models.CharField(max_length=16, default="", blank=True, editable=False)
     language = models.CharField(max_length=16, default="", blank=True, editable=False)
     theme = models.CharField(max_length=64, blank=True, default="", editable=False)
     user = models.OneToOneField(User, on_delete=models.CASCADE)

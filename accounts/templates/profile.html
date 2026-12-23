@@ -75,6 +75,35 @@
             </form>
             </div>
         </section>
+        <section class="card mb-4" id="workspace-preferences">
+            <h2 class="card-header h5">{% trans "Workspace preferences" %}</h2>
+            <form method="post" class="card-body">{% csrf_token %}
+                <div class="row g-3">
+                    <label class="col-md">{% trans "Display density" %}
+                        <select class="form-select mt-1" id="display-density" name="density">
+                            <option value="comfortable">{% trans "Comfortable" %}</option>
+                            <option value="compact"{% if user.userattributes.density == "compact" %} selected{% endif %}>{% trans "Compact" %}</option>
+                        </select>
+                    </label>
+                    {% if user.is_superuser %}
+                    <label class="col-md">{% trans "VM list" %}
+                        <select class="form-select mt-1" name="vm_layout">
+                            <option value="">{% trans "Use panel default" %}</option>
+                            <option value="grouped"{% if user.userattributes.vm_layout == "grouped" %} selected{% endif %}>{% trans "Group by host" %}</option>
+                            <option value="nongrouped"{% if user.userattributes.vm_layout == "nongrouped" %} selected{% endif %}>{% trans "One list" %}</option>
+                        </select>
+                    </label>
+                    <label class="col-md">{% trans "Group Health results by" %}
+                        <select class="form-select mt-1" name="health_group">
+                            <option value="vm">{% trans "Virtual machine" %}</option>
+                            <option value="finding"{% if user.userattributes.health_group == "finding" %} selected{% endif %}>{% trans "Finding" %}</option>
+                        </select>
+                    </label>
+                    {% endif %}
+                </div>
+                <button class="btn btn-outline-primary mt-3" name="personal_workspace" type="submit">{% trans "Save preferences" %}</button>
+            </form>
+        </section>
         <section class="card mb-4" id="sshkeys" aria-labelledby="sshkeys-title">
             <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
                 <h2 class="h5 mb-0" id="sshkeys-title">{% trans "SSH keys" %} <span class="badge text-bg-light border">{{ publickeys|length }}</span></h2>

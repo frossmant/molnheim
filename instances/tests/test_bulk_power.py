@@ -222,6 +222,8 @@ class BulkPowerTestCase(TransactionTestCase):
                 patch("instances.views.refresh_instance_database"), patch("instances.views.utils.read_list_rows"):
             page = html.fromstring(self.client.get(reverse("instances:index")).content)
         boxes = page.xpath("//input[@type='checkbox'][@name='vm']")
+        self.assertCountEqual([box.get("data-vm-name") for box in boxes], [vm.name for vm in self.vms])
+        self.assertTrue(all(box.get("data-vm-host") for box in boxes))
         self.assertEqual(sorted(int(box.get("value")) for box in boxes), [vm.pk for vm in self.vms])
         (form,) = page.xpath("//form[@id='bulk-power']")
         self.assertEqual(form.get("action"), reverse("instances:bulk_power"))
@@ -236,4 +238,5 @@ class BulkPowerTestCase(TransactionTestCase):
         with patch("instances.views.utils.vm_states", return_value={}), \
                 patch("instances.views.refresh_instance_database"), patch("instances.views.utils.read_list_rows"):
             page = html.fromstring(self.client.get(reverse("instances:index")).content)
+        self.assertFalse(page.xpath("//input[@name='vm']/@data-vm-host"))
         self.assertEqual([int(box.get("value")) for box in page.xpath("//input[@name='vm']")], [self.vms[1].pk])

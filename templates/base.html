@@ -2,7 +2,7 @@
 {% load django_bootstrap5 common_tags %}
 {% load i18n %}
 <!DOCTYPE html>
-{% get_current_language as LANGUAGE_CODE %}<html lang="{{ LANGUAGE_CODE }}" data-panel-theme="{{ panel_theme }}">
+{% get_current_language as LANGUAGE_CODE %}<html lang="{{ LANGUAGE_CODE }}" data-panel-theme="{{ panel_theme }}"{% if user.userattributes.density %} data-density="{{ user.userattributes.density }}"{% endif %}>
   <head>
     <meta charset="utf-8">
     {% if user.is_authenticated %}<script src="{% static 'js/density.js' %}" data-user="{{ user.pk }}"></script>{% endif %}

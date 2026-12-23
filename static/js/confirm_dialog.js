@@ -3,22 +3,23 @@
 // asked (or null): in another dialog, that one is hidden while asking (Bootstrap
 // does not stack dialogs) and shown again after; not confirmed, it takes the focus
 // back, or its menu's toggle, as a menu's item is hidden with its menu.
-function confirmAction(action, question, danger, act, opener) {
+function confirmAction(action, question, danger, act, opener, review) {
     var dialog = document.getElementById("confirm-dialog");
     var parent = opener && opener.closest(".modal");
     var ok = dialog.querySelector("[data-confirm-ok]");
     var confirmed = false;
     dialog.querySelector(".modal-title").textContent = action;
     dialog.querySelector(".modal-body").textContent = question;
+    if (review) dialog.querySelector(".modal-body").append(review);
     ok.textContent = action;
     ok.className = "btn " + (danger ? "btn-danger" : "btn-primary");
     ok.disabled = true;  // until shown: Bootstrap does not hide a dialog still coming in
-    dialog.addEventListener("shown.bs.modal", function () { ok.disabled = false; }, {once: true});
+    dialog.addEventListener("shown.bs.modal", function () { ok.disabled = !act; }, {once: true});
     ok.onclick = function () {
         ok.disabled = true;  // once: the dialog is still open while it hides
         confirmed = true;
         bootstrap.Modal.getInstance(dialog).hide();
-        act();
+        if (act) act();
     };
     dialog.addEventListener("hidden.bs.modal", function () {
         if (parent) {
@@ -50,5 +51,5 @@ document.addEventListener("click", function (event) {
         button.dataset.confirmed = "1";
         button.click();
         delete button.dataset.confirmed;
-    }, button);
+    }, button, button.confirmReview?.());
 }, true);

@@ -13,10 +13,36 @@ function tick(selector, checked) {
     });
 }
 function count() {
-    const ticked = document.querySelectorAll(".bulk-migrate-vm:checked").length;
+    const selected = [...document.querySelectorAll(".bulk-migrate-vm:checked")].filter(box => !box.disabled);
+    const ticked = selected.length;
+    const all = document.getElementById("bulk-migrate-all");
+    if (all) {
+        const eligible = document.querySelectorAll(".bulk-migrate-vm:not(:disabled)").length;
+        all.checked = eligible > 0 && ticked === eligible;
+        all.indeterminate = ticked > 0 && ticked < eligible;
+        all.disabled = eligible === 0;
+    }
+    const offline = document.getElementById("bulk-migrate-shut-off");
+    if (offline) {
+        const available = [...document.querySelectorAll(".bulk-migrate-vm[data-shut-off]:not(:disabled)")];
+        const chosen = available.filter(box => box.checked).length;
+        offline.disabled = !available.length;
+        offline.checked = chosen > 0 && chosen === available.length;
+        offline.indeterminate = chosen > 0 && chosen < available.length;
+    }
     const button = document.getElementById("bulk-migrate-submit");
     if (button) {
-        button.disabled = ticked === 0;
+        button.disabled = !ticked || !!button.dataset?.busy;
+        button.confirmReview = () => {
+            const list = document.createElement("ul");
+            list.className = "bulk-review";
+            for (const box of selected) {
+                const route = document.createElement("li");
+                route.textContent = box.dataset.route;
+                list.append(route);
+            }
+            return list;
+        };
         document.getElementById("bulk-migrate-count").textContent = ticked;
     }
 }

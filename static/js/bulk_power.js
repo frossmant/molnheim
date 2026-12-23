@@ -6,12 +6,16 @@
     var form = document.getElementById("bulk-power");
     var shown = document.getElementById("bulk-power-shown");
     var count = document.getElementById("bulk-power-count");
+    const selector = "input[name='vm'][form='bulk-power']";
     function onScreen() {
-        return Array.prototype.filter.call(document.querySelectorAll("input[name='vm'][form='bulk-power']"),
+        return Array.prototype.filter.call(document.querySelectorAll(selector),
             function (box) { return box.getClientRects().length > 0; });
     }
     function update() {
         var boxes = onScreen();
+        for (const box of document.querySelectorAll(selector + ":checked")) {
+            if (!box.getClientRects().length) box.checked = false;
+        }
         var chosen = boxes.filter(function (box) { return box.checked; }).length;
         const summary = document.getElementById("selection-size");
         if (summary && chosen) {
@@ -26,6 +30,7 @@
             summary.textContent = unknown === chosen ? unknown + " " + summary.dataset.unknown : cpu + " " + summary.dataset.cpu + " · " + gib + " GiB" +
                 (unknown ? " · " + unknown + " " + summary.dataset.unknown : "");
         }
+        if (summary && !chosen) summary.textContent = "";
         var tooMany = chosen > Number(count.dataset.max);  // the server takes at most that many
         form.querySelectorAll("button[name='action']").forEach(function (button) { button.disabled = tooMany || !!button.dataset.busy; });  // not one being sent (submit_busy.js)
         count.textContent = (tooMany ? count.dataset.tooMany : count.dataset.text).replace("%(count)s", chosen);
@@ -42,7 +47,7 @@
         shown.indeterminate = chosen > 0 && chosen < boxes.length;
     }
     document.getElementById("bulk-power-clear").addEventListener("click", function () {
-        document.querySelectorAll("input[name='vm'][form='bulk-power']").forEach(function (box) { box.checked = false; });
+        document.querySelectorAll(selector).forEach(function (box) { box.checked = false; });
         update();
     });
     // a menu of the bar opens on its text box
@@ -81,17 +86,81 @@
             }
         });
     });
-    form.addEventListener("submit", function (event) {
-        document.querySelectorAll("input[name='vm'][form='bulk-power']:checked").forEach(function (box) {
-            if (!box.getClientRects().length) {
-                box.checked = false;  // hidden: not sent
+    // Shift-click selects a range in the current visible sort order.
+    let anchor, approved;
+    document.addEventListener("click", event => {
+        if (!event.target.matches(selector)) return;
+        const boxes = onScreen();
+        const from = boxes.indexOf(anchor), to = boxes.indexOf(event.target);
+        if (event.shiftKey && from >= 0 && to >= 0) {
+            for (const box of boxes.slice(Math.min(from, to), Math.max(from, to) + 1)) {
+                box.checked = event.target.checked;
             }
-        });
-        // counted again: rows may have come on screen since the buttons were last set
-        if (document.querySelectorAll("input[name='vm'][form='bulk-power']:checked").length > Number(count.dataset.max)) {
-            event.preventDefault();
-            update();
         }
+        anchor = event.target;
+    });
+    function selection(button) {
+        const action = button.value;
+        const field = {snapshot: "snapshot_name", group_set: "vm_group", tag_add: "tag", tag_remove: "tag"}[action];
+        const value = field ? form.elements[field].value.trim() : "";
+        const included = [], skipped = [];
+        for (const box of onScreen()) {
+            if (!box.checked) continue;
+            const data = box.dataset;
+            const label = [data.vmName, data.vmHost].filter(Boolean).join(" · ");
+            // Tags and groups only change panel metadata.
+            const metadata = action.startsWith("tag_") || action.startsWith("group_");
+            if (!metadata && (data.blocked || !data.actions.split(" ").includes(action))) {
+                skipped.push(label + " · " + (data.blocked || form.dataset.unavailable));
+            } else {
+                included.push({box, label});
+            }
+        }
+        const key = JSON.stringify([action, value, included.map(row => row.box.value), skipped]);
+        return {included, skipped, value, key};
+    }
+    form.addEventListener("submit", event => {
+        update();
+        const button = event.submitter;
+        if (!button || button.disabled || form.hidden) {
+            event.preventDefault();
+            return;
+        }
+        const {included, skipped, value, key} = selection(button);
+        if (approved === key) {
+            // Only submit the exact set shown in the review. Server checks still run per VM.
+            const chosen = new Set(included.map(row => row.box));
+            for (const box of onScreen()) box.checked = chosen.has(box);
+            approved = null;
+            return;
+        }
+        event.preventDefault();
+        const review = document.createElement("div");
+        review.className = "bulk-review";
+        for (const [title, rows] of [[form.dataset.included, included.map(row => row.label)], [form.dataset.skipped, skipped]]) {
+            if (!rows.length) continue;
+            const heading = document.createElement("h6");
+            heading.textContent = title + " (" + rows.length + ")";
+            const list = document.createElement("ul");
+            for (const text of rows) {
+                const item = document.createElement("li");
+                item.textContent = text;
+                list.append(item);
+            }
+            review.append(heading, list);
+        }
+        function send() {
+            if (selection(button).key !== key) {
+                update();
+                if (!form.hidden) count.textContent = form.dataset.changed;
+                return;
+            }
+            approved = key;
+            try { form.requestSubmit(button); } finally { approved = null; }
+        }
+        const title = button.textContent.trim() + (value ? " · " + value : "");
+        confirmAction(title, button.dataset.question || form.dataset.review,
+            button.value === "force_off", included.length ? send : null, button, review);
     });
     update();
 })();

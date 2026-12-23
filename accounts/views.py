@@ -56,6 +56,19 @@ def profile(request):
     from appsettings.context_processors import THEMES
     from django.conf import settings
 
+    if request.method == "POST" and "personal_workspace" in request.POST:
+        choices = {"density": ("comfortable", "compact")}
+        if request.user.is_superuser:
+            choices.update(vm_layout=("", "grouped", "nongrouped"), health_group=("vm", "finding"))
+        preferences = {key: request.POST.get(key) for key in choices}
+        if any(preferences[key] not in allowed for key, allowed in choices.items()):
+            messages.error(request, _("Invalid display preferences."))
+        else:
+            with audit(request, None, f"User {request.user.username}", "change display preferences"):
+                UserAttributes.objects.update_or_create(user=request.user, defaults=preferences)
+            messages.success(request, _("Display preferences saved."))
+        return redirect("accounts:profile")
+
     if request.method == "POST" and "personal_language" in request.POST:
         language = request.POST["personal_language"]
         if not language or language in dict(settings.LANGUAGES):

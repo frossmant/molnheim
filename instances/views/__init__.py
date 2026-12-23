@@ -47,7 +47,7 @@ from vrtManager import util
 from vrtManager.instance import BYTES_MAX, IOPS_MAX, USAGE_MAX_WINDOW, VIR_ERR_AGENT_COMMAND_TIMEOUT
 from vrtManager.nodedevs import device_names
 from instances.models import Instance, PowerSchedule
-from instances.activity import activity, current_job, inventory_activity
+from instances.activity import activity, current_job, inventory_activity, reservations
 from vmbackups.utils import backup_problem, vm_tab
 
 from .. import utils
@@ -91,7 +91,9 @@ def index(request):
 
     show_hosts = sees_all(request.user)
     own_hosts_down = False
-    if request.user.is_superuser and app_settings.VIEW_INSTANCES_LIST_STYLE == "grouped":
+    layout = getattr(getattr(request.user, "userattributes", None), "vm_layout", "")
+    grouped = request.user.is_superuser and (layout or app_settings.VIEW_INSTANCES_LIST_STYLE) == "grouped"
+    if grouped:
         # each host's VMs by name: the database keeps no order of its own
         prefetch_related_objects(computes, "tags", Prefetch("instance_set", queryset=Instance.objects.order_by("name")),
                                  "instance_set__userinstance_set__user", "instance_set__tags")
@@ -100,7 +102,7 @@ def index(request):
         instances = list(Instance.objects.filter(compute__in=computes).order_by("name").select_related("compute").prefetch_related(
             "userinstance_set__user", "tags", "compute__tags"))
     else:
-        instances = list(visible_vms(request.user).order_by("name").prefetch_related("userinstance_set__user", "tags"))
+        instances = list(visible_vms(request.user).order_by("name").select_related("compute").prefetch_related("userinstance_set__user", "tags"))
         # other users get no host names or connection errors, only whether
         # a host of their own VMs is down
         own_hosts_down = any(c.status is not True for c in computes)
@@ -122,6 +124,7 @@ def index(request):
         "allinstances.html",
         {**navigation, "computes": computes, "show_hosts": show_hosts, "own_hosts_down": own_hosts_down,
          "fleet": fleet_summary(request.user, instances),
+         "grouped": grouped,
          "online_count": sum(c.status is True for c in computes),
          "may_create": not request.user.is_superuser and bool(create_places(request.user)),
          # the hosts a new VM can go to: one that stopped answering since status has no numbers
@@ -164,6 +167,8 @@ def vm_list_context(request, instances, states_url, vm_states):
             if state != instance.drbd:
                 instance.drbd = state
                 Instance.objects.filter(pk=instance.pk).update(drbd=state)
+    busy = set(reservations().filter(resource__in=[claims.instance_key(vm.uuid) for vm in instances])
+               .values_list("resource", flat=True))
     vm_rights_listed = {i.pk: vm_rights(request.user, i) or () for i in instances}
     return {
         "instances": instances,
@@ -173,6 +178,7 @@ def vm_list_context(request, instances, states_url, vm_states):
         # a superuser's bulk tag box offers every tag, as the Settings tab's picker
         "tag_names": list(Tag.objects.order_by("name").values_list("name", flat=True)) if request.user.is_superuser else [],
         "bulk_max": BULK_MAX,
+        "bulk_busy": {vm.uuid for vm in instances if claims.instance_key(vm.uuid) in busy},
         # the bulk snapshot box: for one who may snapshot a listed VM
         "snapshotable": request.user.is_superuser or any("snapshot" in rights for rights in vm_rights_listed.values()),
         # the VMs this user may power (_power_instance)

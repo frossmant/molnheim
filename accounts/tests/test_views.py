@@ -49,6 +49,24 @@ class AccountsTestCase(TestCase):
         self.rsa_key = "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAAAgQC6OOdbfv27QVnSC6sKxGaHb6YFc+3gxCkyVR3cTSXE/n5BEGf8aOgBpepULWa1RZfxYHY14PlKULDygdXSdrrR2kNSwoKz/Oo4d+3EE92L7ocl1+djZbptzgWgtw1OseLwbFik+iKlIdqPsH+IUQvX7yV545ZQtAP8Qj1R+uCqkw== test@test"
         self.ecdsa_key = "ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBJc5xpT3R0iFJYNZbmWgAiDlHquX/BcV1kVTsnBfiMsZgU3lGaqz2eb7IBcir/dxGnsVENTTmPQ6sNcxLxT9kkQ= realgecko@archlinux"
 
+    def test_workspace_preferences_are_personal_and_validated(self):
+        url = reverse("accounts:profile")
+        fields = {"personal_workspace": "", "density": "compact", "vm_layout": "nongrouped", "health_group": "finding"}
+        self.assertRedirects(self.client.post(url, fields), url)
+        self.client.post(url, {**fields, "density": "invalid", "vm_layout": "grouped"})
+        page = self.client.get(url)
+        self.assertContains(page, 'data-density="compact"')
+        self.assertContains(page, 'value="nongrouped" selected')
+        self.assertContains(self.client.get(reverse("tuning")), 'value="finding" selected')
+        self.client.force_login(self.test_user)
+        page = self.client.get(url)
+        self.assertNotContains(page, 'data-density="compact"')
+        self.assertNotContains(page, 'name="vm_layout"')
+        self.client.post(url, fields)
+        self.test_user.refresh_from_db()
+        self.assertEqual(self.test_user.userattributes.density, "compact")
+        self.assertEqual(self.test_user.userattributes.vm_layout, "")
+
     def test_profile(self):
         response = self.client.get(reverse("accounts:profile"))
         self.assertEqual(response.status_code, 200)

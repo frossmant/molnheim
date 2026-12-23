@@ -3,7 +3,7 @@
 {% if error %}
 <div class="alert alert-warning mb-0">{{ error }}</div>
 {% elif not changes and not moves and not notes %}
-<p class="text-body-secondary mb-0">{% bs_icon 'check-circle' %} {% trans "Nothing to fix." %}</p>
+<p class="text-body-secondary mb-0">{% bs_icon 'check-circle' %} {% if single %}{% trans "This recommendation is no longer active. Refresh the overview to see current findings." %}{% else %}{% trans "Nothing to fix." %}{% endif %}</p>
 {% endif %}
 {% if changes %}
 <form method="post" action="{% url 'instances:apply_fixes' instance.id %}" data-fixes>{% csrf_token %}

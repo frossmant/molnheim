@@ -18,7 +18,7 @@
 {% if alarms %}
 <section class="card mb-3" data-health-section id="alarms"><h2 class="card-header h6">{% trans "Host alarms" %} <span data-total class="badge text-bg-danger">{{ totals.alarms }}</span></h2>
   <div class="list-group list-group-flush">{% for alarm in alarms %}
-    <div class="list-group-item attention-row" {% if alarm.compute %}{% include "health_scope.html" with host=alarm.compute %}{% endif %}><div class="text-break">{% if alarm.category == "offline" %}{% include "health_severity.html" with level="critical" %}{% else %}{% include "health_severity.html" with level="warning" %}{% endif %} <a class="fw-semibold" href="{% url 'overview' alarm.compute_id %}">{{ alarm.compute.name }}</a> <span class="small text-body-secondary">{{ alarm.opened_at|when }}</span><div class="small">{{ alarm.detail }}</div></div>
+    <div class="list-group-item attention-row" {% if alarm.compute %}{% include "health_scope.html" with host=alarm.compute %}{% endif %}><div class="text-break">{% if alarm.category == "offline" and outage %}{% include "health_severity.html" with level="emergency" %}{% elif alarm.category == "offline" %}{% include "health_severity.html" with level="critical" %}{% else %}{% include "health_severity.html" with level="warning" %}{% endif %} <a class="fw-semibold" href="{% url 'overview' alarm.compute_id %}">{{ alarm.compute.name }}</a> <span class="small text-body-secondary">{{ alarm.opened_at|when }}</span><div class="small">{{ alarm.detail }}</div></div>
       <form class="attention-actions" method="post" action="{% url 'alarms' %}">{% csrf_token %}<input type="hidden" name="id" value="{{ alarm.pk }}">
         <button class="btn btn-sm btn-outline-secondary" name="action" value="ack">{% trans "Acknowledge" %}</button>
         <button class="btn btn-sm btn-outline-secondary" name="action" value="resolve" data-confirm="{% trans 'Close this alarm by hand, for example after replacing a disk or turning off its monitoring? If the condition is still there, the next reading opens a new alarm.' %}">{% trans "Resolve" %}</button></form></div>{% endfor %}</div></section>
@@ -32,11 +32,19 @@
     <div class="list-group-item attention-row" {% if vm.compute %}{% include "health_scope.html" with host=vm.compute %}{% endif %}><div class="text-break">{% include "health_severity.html" with level="warning" %} <a class="fw-semibold" href="{% url 'instances:instance' vm.pk %}">{{ vm.name }}</a> <span class="small text-body-secondary">{{ vm.compute.name }}</span></div>
       {% if not vm.compute.read_only %}<div class="attention-actions"><a class="btn btn-sm btn-primary" href="{% url 'instances:instance' vm.pk %}#optimize">{% trans "Remediate" %}</a></div>{% endif %}</div>{% endfor %}</details>{% endfor %}</div></details>
 {% endif %}
+{% if agents %}
+<section class="card mb-3" data-health-section id="agents"><h2 class="card-header h6">{% trans "Guest agents" %} <span data-total class="badge text-bg-warning">{{ totals.agents }}</span></h2>
+  <div class="list-group list-group-flush">{% for vm in agents %}
+    <div class="list-group-item attention-row" {% include "health_scope.html" with host=vm.compute %}><div class="text-break">{% include "health_severity.html" with level="warning" %} <strong>{{ vm.name }}</strong> · {{ vm.compute.name }}
+      <div class="small">{% if vm.agent_issue == "missing" %}{% trans "Guest agent channel missing" %}{% else %}{% trans "Guest agent not connected" %}{% endif %}</div></div>
+      <div class="attention-actions"><a class="btn btn-sm btn-outline-primary" href="{% url 'instances:instance' vm.pk %}#vm-notifications">{% trans "Review" %}</a></div>
+    </div>{% endfor %}</div></section>
+{% endif %}
 {% if unprotected %}
-<section class="card mb-3" data-health-section id="unprotected"><h2 class="card-header h6">{% trans "Missing or overdue backups" %} <span data-total class="badge text-bg-warning">{{ totals.unprotected }}</span></h2>
+<section class="card mb-3" data-health-section id="unprotected"><h2 class="card-header h6">{% trans "Missing or overdue backups" %} <span data-total class="badge text-bg-secondary">{{ totals.unprotected }}</span></h2>
   <div class="list-group list-group-flush">{% for row in unprotected %}
-    <div class="list-group-item attention-row" {% if row.vm.compute %}{% include "health_scope.html" with host=row.vm.compute %}{% endif %}><div class="text-break">{% include "health_severity.html" with level="warning" %} <a class="fw-semibold" href="{% url 'instances:instance' row.vm.pk %}">{{ row.vm.name }}</a> <span class="small text-body-secondary">{{ row.vm.compute.name }}</span>
-      <div class="small">{% if row.point %}{% trans "Overdue" %} · {% trans "Latest usable backup" %} {{ row.point.created_at|when }}
+    <div class="list-group-item attention-row" {% if row.vm.compute %}{% include "health_scope.html" with host=row.vm.compute %}{% endif %}><div class="text-break">{% if row.overdue %}{% include "health_severity.html" with level="warning" %}{% else %}{% include "health_severity.html" with level="notice" %}{% endif %} <a class="fw-semibold" href="{% url 'instances:instance' row.vm.pk %}">{{ row.vm.name }}</a> <span class="small text-body-secondary">{{ row.vm.compute.name }}</span>
+      <div class="small">{% if row.overdue %}{% trans "Overdue" %} · {% endif %}{% if row.point %}{% trans "Latest usable backup" %} {{ row.point.created_at|when }}
       {% else %}{% trans "No usable backup" %}{% endif %}{% if not row.upcoming %} · {% trans "No schedule" %}{% endif %}</div></div>
       <div class="attention-actions"><a class="btn btn-sm btn-primary" href="{% url 'instances:instance' row.vm.pk %}#backups">{% trans "Back up" %}</a></div></div>{% endfor %}</div>
   <div class="card-footer small"><a href="{% url 'vmbackups:policies' %}">{% trans "Back them up by a schedule" %}</a></div></section>

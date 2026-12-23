@@ -155,11 +155,10 @@ def sample_guests(host):
     records = host.connection.getAllDomainStats(flags, libvirt.VIR_CONNECT_GET_ALL_DOMAINS_STATS_NOWAIT)
     from instances.activity import inventory_activity
     from vrtManager.instance.drift import drift, is_running
-    from vrtManager.instance.snapshots import snapshot_warning
 
     busy = inventory_activity()
     guests = {vm.uuid: vm for vm in Instance.objects.select_related(None).filter(
-        compute=host, is_template=False).only("uuid", "tuning_samples", "disk_warning", "config_differs")}
+        compute=host, is_template=False).only("uuid", "tuning_samples", "disk_warning", "agent_issue", "compute_id", "config_differs")}
     # the last kept settings of each: only another one is written
     kept = dict(SavedConfig.objects.filter(instance__in=[vm.pk for vm in guests.values()]).order_by("pk").values_list("instance", "digest"))
     for domain, values in records:
@@ -169,17 +168,17 @@ def sample_guests(host):
             continue
         try:
             # XMLDesc can wait behind a VM job despite NOWAIT on the stats call.
-            warning, differs = vm.disk_warning, vm.config_differs
+            differs = vm.config_differs
             if uuid not in busy:
                 xml = domain.XMLDesc(0)
-                warning = snapshot_warning(xml)
+                vm.note_warnings(xml)
                 saved = domain.XMLDesc(libvirt.VIR_DOMAIN_XML_INACTIVE) if is_running(xml) else xml
                 differs = saved is not xml and bool(drift(xml, saved))
                 SavedConfig.note(vm, saved, last=kept.get(vm.pk))
         except libvirtError:
             pass
-        if (warning, differs) != (vm.disk_warning, vm.config_differs):
-            Instance.objects.filter(pk=vm.pk, compute=host, uuid=uuid).update(disk_warning=warning, config_differs=differs)
+        if differs != vm.config_differs:
+            Instance.objects.filter(pk=vm.pk, compute=host, uuid=uuid).update(config_differs=differs)
         now = int(time.time())
         cpu, cores = values.get("cpu.time"), values.get("vcpu.current")
         if not cores or not cpu:

@@ -62,6 +62,7 @@ class Instance(models.Model):
     created = models.DateTimeField(_("created"), auto_now_add=True)
     drbd = models.CharField(_("drbd"), max_length=24, default="None")
     tags = models.ManyToManyField("computes.Tag", blank=True, related_name="instances", verbose_name=_("tags"))
+    agent_issue = models.CharField(max_length=16, default="", editable=False)
     disk_warning = models.TextField(blank=True, default="")
     # "state:reason" of the fault (instances.states.REASONS) last alerted; empty without one (instances.jobs.watch_faults)
     fault = models.CharField(max_length=16, blank=True, default="")
@@ -491,6 +492,25 @@ class Instance(models.Model):
     def runs_as_saved(self):
         """It was just started: with its saved settings."""
         Instance.objects.filter(pk=self.pk, uuid=self.uuid).update(config_differs=False)
+
+    @staticmethod
+    def agent_problem(xml):
+        root = etree.fromstring(xml)
+        if root.get("id") is None:
+            return ""
+        target = root.find("./devices/channel/target[@name='org.qemu.guest_agent.0']")
+        if target is None:
+            return "missing"
+        return "disconnected" if target.get("state") != "connected" else ""
+
+    def note_warnings(self, xml):
+        from vrtManager.instance.snapshots import snapshot_warning
+
+        warning, agent = snapshot_warning(xml), self.agent_problem(xml)
+        if (warning, agent) != (self.disk_warning, self.agent_issue):
+            Instance.objects.filter(pk=self.pk, uuid=self.uuid, compute_id=self.compute_id).update(
+                disk_warning=warning, agent_issue=agent)
+            self.disk_warning, self.agent_issue = warning, agent
 
     def note_drift(self):
         """Keeps what config_drift says for the inventory, which does not read each VM, and the saved settings if new."""

@@ -525,7 +525,8 @@
         badge(icon, label);
         const vm = link.dataset;
         vm.state = state ?? '';
-        vm.alert = [warning, drift && tree.dataset.differs].filter(Boolean).join(' · ');
+        const agent = vm.state === '1' && vm.agent && tree.dataset[vm.agent];
+        vm.alert = [warning, drift && tree.dataset.differs, agent].filter(Boolean).join(' · ');
         badge(link.querySelector('[data-alert]'), vm.alert);
         const labelNow = activity?.label || '';
         if (link === menuSource && labelNow !== vm.activity) menu.hidePopover();
@@ -609,7 +610,7 @@
             if (document.hidden) return;
             const response = await panelFetch(tree.dataset.states, AbortSignal.timeout(15000));
             if (!response.ok || response.redirected) throw Error();
-            const {computes, warnings = {}, activities = {}, differs = []} = await response.json();
+            const {computes, warnings = {}, agents = {}, activities = {}, differs = []} = await response.json();
             for (const link of tree.querySelectorAll('[data-host]')) {
                 const host = computes[link.dataset.host];
                 const icon = link.querySelector('i');
@@ -619,13 +620,10 @@
                     continue;
                 }
                 const state = host?.vms?.[link.dataset.uuid]?.[1];
-                const page = link.getAttribute('aria-current') === 'page'
-                    ? document.getElementById('vm-summary')?.dataset : undefined;
-                const warning = page?.snapshotWarning ?? warnings[link.dataset.host + ':' + link.dataset.uuid];
-                let drift = false;
-                if ([1, 3].includes(state) && (page?.differs ?? differs.includes(link.dataset.host + ':' + link.dataset.uuid))) {
-                    drift = true;
-                }
+                const key = link.dataset.host + ':' + link.dataset.uuid;
+                link.dataset.agent = agents[key] || '';
+                const warning = warnings[key];
+                const drift = [1, 3].includes(state) && differs.includes(key);
                 link.sizes = host?.sizes?.[link.dataset.uuid];
                 paint(link, state, warning, drift, activities[link.dataset.uuid]);
                 if (previewLink === link && preview.matches(':popover-open')) renderPreview(link);

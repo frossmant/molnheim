@@ -53,10 +53,32 @@
     </details>
   </div>
   {% endif %}
-  {% if can_snapshot and instance.snapshot_warning %}
+  {% if show_snapshot_warning %}
   <div class="alert alert-warning" role="status"><i class="bi bi-exclamation-triangle-fill"></i>
       {% trans "External snapshots unavailable" %} · {{ instance.snapshot_warning }}
       {% if instance.snapshot_fixed_next_start %}<div>{% trans "This is fixed: shut the VM down and start it again to use the new settings." %}</div>
-      {% elif can_fix %}<button type="button" class="btn btn-sm btn-primary ms-2" data-bs-toggle="modal" data-bs-target="#fix-dialog">{% trans "Fix Settings" %}</button>{% endif %}</div>
+      {% else %}<div>{% trans "Eject mounted media and check that each disk uses a file path. Review the storage configuration before moving any disk." %}</div>{% endif %}</div>
   {% endif %}
+  {% if agent_issue %}
+  <div class="alert alert-warning">
+    {% if agent_issue == "missing" %}
+    <strong>{% trans "Guest agent channel missing" %}</strong>
+    <p class="mb-1">{% trans "The host cannot read guest IP addresses or OS details. Enable the QEMU guest agent channel, then shut down and start the VM to activate it." %}</p>
+    {% if agent_fix %}<button type="button" class="btn btn-sm btn-primary mb-2" data-finding="{{ agent_fix.sign }}" data-bs-toggle="modal" data-bs-target="#fix-dialog">{% trans "Remediate" %}</button>
+    {% elif instance.config_guest_agent %}<p>{% trans "The channel is already in the saved settings." %}</p>{% endif %}
+    {% else %}
+    <strong>{% trans "Guest agent not connected" %}</strong>
+    <p class="mb-1">{% trans "The channel exists, but the host cannot read guest IP addresses or OS details. If the VM has finished booting, check the service inside the guest." %}</p>
+    {% endif %}
+    <div class="small">{% trans "Windows: install the VirtIO serial driver and QEMU Guest Agent from the VirtIO package, then start QEMU Guest Agent in Services." %}</div>
+    <div class="small">{% trans "Linux: install qemu-guest-agent and start its service. Refresh this page to verify the connection." %}</div>
+    {% if can_open_console %}<a class="btn btn-sm btn-outline-secondary mt-2" href="{% url 'console' instance.compute_id instance.uuid %}" data-window="console-{{ instance.uuid }}">{% trans "Open console" %}</a>{% endif %}
+  </div>
+  {% endif %}
+  {% for item in recommendations %}
+  <div class="alert {% if item.key|slice:":9" == "snapshot-" %}alert-warning{% else %}alert-info{% endif %} d-flex flex-wrap gap-2 align-items-center">
+    <div class="flex-grow-1"><strong>{{ item.title }}</strong><div class="small">{{ item.text }}</div></div>
+    <button type="button" class="btn btn-sm btn-primary" data-finding="{{ item.sign }}" data-bs-toggle="modal" data-bs-target="#fix-dialog">{% trans "Remediate" %}</button>
+  </div>
+  {% endfor %}
 </section>

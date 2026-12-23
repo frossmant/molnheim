@@ -1,4 +1,5 @@
 # Modified for Molnheim.
+from contextlib import suppress
 import functools
 import os
 import re
@@ -213,6 +214,9 @@ def states(request):
     result = {"computes": utils.vm_states(request.user, computes, resources=fleet or inventory)}
     if inventory:
         result["activities"] = inventory_activity()
+        result["agents"] = {f"{host}:{uuid}": issue for host, uuid, issue in
+                            Instance.objects.filter(compute__in=computes).exclude(agent_issue="").values_list(
+                                "compute_id", "uuid", "agent_issue")}
         result["warnings"] = {f"{host}:{uuid}": warning for host, uuid, warning in
                               Instance.objects.filter(compute__in=computes).exclude(disk_warning="").values_list(
                                   "compute_id", "uuid", "disk_warning")}
@@ -417,6 +421,9 @@ def _instance_page(request, pk, instance, compute, restart_context=None):
 
     if not instance.is_template:
         instance.note_drift()
+        if request.user.is_superuser:
+            with suppress(libvirtError):
+                instance.note_warnings(instance.proxy._XMLDesc(0))
 
     from ..own_vm import vm_pools
     from .migration import migration_refusal
@@ -427,7 +434,24 @@ def _instance_page(request, pk, instance, compute, restart_context=None):
     may_back_up = not compute.read_only and "backup" in rights
     backups = vm_tab(instance, request.user) if may_back_up and not instance.is_template else None
 
+    from ..tuning import title_of
+
+    agent_issue = instance.agent_issue if request.user.is_superuser and instance.status == 1 and not instance.is_template else ""
+    recommendations = []
+    if request.user.is_superuser and not instance.is_template and not compute.read_only and not restart_context and instance.persistent:
+        recommendations = [{"key": key, "title": title_of(key, value), "sign": sign, "text": text}
+                           for key, value, sign, text in pending_findings(instance)]
+    agent_fix = next((r for r in recommendations if r["key"] == "guest-agent"), None)
+    snapshot_fixes = [r for r in recommendations if r["key"].startswith("snapshot-")]
+    show_snapshot_warning = bool(can_snapshot and instance.snapshot_warning and
+                                 (not snapshot_fixes or instance.snapshot_fixed_next_start))
+    if agent_issue == "missing" and agent_fix:
+        recommendations.remove(agent_fix)
     return render(request, "instance.html", {
+        "show_snapshot_warning": show_snapshot_warning,
+        "agent_issue": agent_issue,
+        "agent_fix": agent_fix,
+        "recommendations": recommendations,
         **(restart_context or {}),
         **fleet_tree.detail(request, compute, instance),
         "instance": instance,
@@ -444,7 +468,7 @@ def _instance_page(request, pk, instance, compute, restart_context=None):
         "userinstances": userinstances,
         "can_see_details": "details" in rights,
         # the notifications under the overview's meters (instances/notifications.html)
-        "notice_count": bool(can_snapshot and instance.snapshot_warning)
+        "notice_count": len(recommendations) + bool(agent_issue) + show_snapshot_warning
         + bool("details" in rights and not instance.is_template and instance.config_drift),
         "can_access": can_open_console or (can_change and "True" in (
             app_settings.SHOW_ACCESS_ROOT_PASSWORD, app_settings.SHOW_ACCESS_SSH_KEYS)),
@@ -465,8 +489,7 @@ def _instance_page(request, pk, instance, compute, restart_context=None):
         "show_settings": show_settings,
         "can_own_hardware": "hardware" in rights and not request.user.is_superuser and not compute.read_only,
         "own_pools": lambda: vm_pools(compute, instance.proxy),
-        "can_fix": (request.user.is_superuser and not instance.is_template and not compute.read_only
-                    and not restart_context and instance.persistent and any(pending_findings(instance))),
+        "can_fix": bool(recommendations or agent_fix),
         "show_hostdevs": show_hostdevs,
         "clone_free_names": clone_free_names,
         "default_bus": default_bus,

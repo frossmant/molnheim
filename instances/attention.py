@@ -34,6 +34,7 @@ def _unprotected():
 def found():
     """The findings: of the VMs as the monitor last read them, a few minutes ago at most."""
     return {
+        "agents": _vms().exclude(agent_issue="").select_related("compute"),
         "differs": _vms(config_differs=True),
         "disks": _vms().exclude(disk_warning=""),
         "unprotected": _unprotected(),
@@ -55,6 +56,8 @@ def attention(request):
     rows["differs"] = rows["differs"].select_related("compute")
     totals = {name: len(part) for name, part in rows.items()}
     hosts = {host.name: host for host in Compute.objects.all()}
+    offline = {a.compute_id for a in rows["alarms"] if a.category == "offline"}
+    outage = len(hosts) > 1 and all(host.pk in offline for host in hosts.values())
     uuids = [op.resource.partition(":")[2] for op in rows["jobs"] if op.resource.startswith("instance:")]
     owners = {vm.uuid: vm.compute for vm in Instance.objects.filter(uuid__in=uuids).select_related("compute")}
     due = dict(PowerSchedule.objects.filter(action="restart", daily=False, instance__in=rows["differs"]).values_list("instance", "due"))
@@ -70,4 +73,4 @@ def attention(request):
                 op.host = next((h for h in hosts.values() if str(h.pk) == key), None)
         op.critical = op.state == Operation.UNCERTAIN or op.kind == "backup.create"
         op.action, op.display = action_of(op), shown_label(op, request.user)
-    return render(request, "attention.html", {**rows, "totals": totals, "total": sum(totals.values())})
+    return render(request, "attention.html", {**rows, "outage": outage, "totals": totals, "total": sum(totals.values())})

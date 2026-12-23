@@ -388,18 +388,30 @@
         var box = document.getElementById(id);
         if (!box) return;
         const trigger = dialog || document.querySelector('[data-bs-target="' + pane + '"]');
-        async function load() {
+        let requestId = 0;
+        let finding;
+        async function load(event) {
+            if (dialog && event?.type === "show.bs.modal") {
+                finding = event.relatedTarget?.dataset.finding;
+                delete box.dataset.loaded;
+                box.replaceChildren();
+            }
             if (box.dataset.loaded) return;
             box.dataset.loaded = "true";
             const notice = panelFeedback.notice(box);
             panelFeedback.loading(notice);
+            const current = ++requestId;
             try {
-                const response = await panelFetch(box.dataset.url, AbortSignal.timeout(45000));
+                const url = new URL(box.dataset.url, location.href);
+                if (finding) url.searchParams.set("finding", finding);
+                const response = await panelFetch(url, AbortSignal.timeout(45000));
                 const html = await response.text();
+                if (current !== requestId) return;
                 if (!html.trim()) throw Error();
                 box.innerHTML = html;
                 box.dispatchEvent(new Event("loaded"));
             } catch {
+                if (current !== requestId) return;
                 delete box.dataset.loaded;
                 panelFeedback.failed(notice, load, box.dataset.failed);
             }

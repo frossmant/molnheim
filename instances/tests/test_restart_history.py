@@ -216,6 +216,38 @@ class AttentionTests(TestCase):
         self.client.force_login(get_user_model().objects.create_superuser("root1"))
         self.host = Compute.objects.create(name="h", hostname="192.0.2.9", type=4)
 
+    def test_inventory_agent_and_disk_refresh(self):
+        vm = Instance.objects.create(compute=self.host, name="win", uuid="u7", disk_warning="old")
+        xml = "<domain id='3'><devices><channel><target name='org.qemu.guest_agent.0' state='disconnected'/></channel></devices></domain>"
+        vm.note_warnings(xml)
+        vm.refresh_from_db()
+        self.assertEqual((vm.agent_issue, vm.disk_warning), ("disconnected", ""))
+        self.assertContains(self.client.get(reverse("attention")), "Guest agent not connected")
+        with patch("instances.utils.vm_states", return_value={}):
+            result = self.client.get(reverse("instances:states"), {"inventory": 1}).json()
+            self.assertEqual(result["agents"], {f"{self.host.pk}:u7": "disconnected"})
+        vm.note_warnings(xml.replace("disconnected", "connected"))
+        vm.refresh_from_db()
+        self.assertEqual(vm.agent_issue, "")
+        self.assertEqual(vm.agent_problem("<domain id='4'/>"), "missing")
+        self.assertEqual(vm.agent_problem("<domain/>"), "")
+
+    def test_backup_notice_and_overdue_warning(self):
+        from types import SimpleNamespace
+
+        vm = Instance.objects.create(compute=self.host, name="win", uuid="u7")
+        rows = [SimpleNamespace(vm=vm, point=None, overdue=late, upcoming=None) for late in (False, True)]
+        with patch("instances.attention._unprotected", return_value=rows):
+            page = self.client.get(reverse("attention"))
+            self.assertContains(page, 'data-level="notice"', count=1)
+            self.assertContains(page, 'data-level="warning"', count=1)
+
+    def test_all_hosts_offline(self):
+        other = Compute.objects.create(name="h2", hostname="192.0.2.10", type=4)
+        for host in (self.host, other):
+            HostAlarm.objects.create(compute=host, condition="offline", detail="Offline", observed_at=timezone.now())
+        self.assertContains(self.client.get(reverse("attention")), 'data-level="emergency"', count=2)
+
     def test_it_lists_what_was_found_with_what_to_do(self):
         page = reverse("attention")
         self.assertContains(self.client.get(page), "Nothing needs attention.")

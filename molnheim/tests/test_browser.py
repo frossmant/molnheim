@@ -197,14 +197,11 @@ class BrowserTests(StaticLiveServerTestCase):
         self.assertEqual(page.input_value("#apart"), str(rule.pk))
         self.assertEqual(page.problems, [])
 
-    def test_the_inventory_is_in_the_menu(self):
+    def test_the_inventory_has_a_column_of_its_own(self):
         page = self.open("light")
         page.goto(self.live_server_url + reverse("instances:index"))
-        self.assertEqual(page.locator("#nav-tree .fleet-tree").count(), 1)
-        page.click("#nav-icons")  # icons alone: a column of its own
-        self.assertEqual(page.locator("#main > .fleet-tree").count(), 1)
-        page.click("#nav-icons")
-        self.assertEqual(page.locator("#nav-tree .fleet-tree").count(), 1)
+        menu, tree = (page.locator(part).bounding_box() for part in (".molnheim-nav", "#main > .fleet-tree"))
+        self.assertGreaterEqual(tree["x"], menu["x"] + menu["width"] - 1)
         self.assertEqual(page.problems, [])
 
     def test_the_settings_open_beside_the_page(self):

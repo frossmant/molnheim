@@ -13,24 +13,6 @@
         link.title = label;
         if (!link.hasAttribute("aria-label") && !link.querySelector(".badge")) link.setAttribute("aria-label", label);
     }
-    // The inventory is a part of the menu where that is a column: the sidebar, and a phone's menu. Beside an
-    // icons-only sidebar, or under a top menu, it keeps a column of its own.
-    const slot = document.getElementById("nav-tree");
-    const tree = slot && document.querySelector(".fleet-tree");
-    const place = tree && document.createComment("inventory");
-    tree?.before(place);
-    const narrow = window.matchMedia("(max-width: 991px)");
-    function plant() {
-        if (!tree) return;
-        const within = narrow.matches || (document.body.classList.contains("with-sidebar") && !document.body.classList.contains("icons-only"));
-        if (within !== slot.contains(tree)) within ? slot.append(tree) : place.after(tree);
-        slot.hidden = !within;
-        document.body.classList.toggle("tree-in-nav", within);
-    }
-    try {  // the width the reader gave the column, on the pages without the tree too
-        const width = Number(localStorage.getItem("fleet." + document.getElementById("notifications")?.dataset.user + ".width"));
-        if (width) document.documentElement.style.setProperty("--tree-width", Math.min(520, Math.max(240, width)) + "px");
-    } catch {}
     let sidebar = true;
     try { sidebar = localStorage.getItem("molnheim.sidebar") !== "off"; } catch {}
     function fit() {
@@ -50,7 +32,6 @@
         layout.hidden = !wide.matches;
         layout.setAttribute("aria-pressed", String(sidebar));
         document.body.classList.toggle("with-sidebar", wide.matches && sidebar);
-        plant();
         fit();
         measure();
     }
@@ -66,7 +47,6 @@
             arrange();
         });
         wide.addEventListener("change", arrange);
-        narrow.addEventListener("change", arrange);
         document.addEventListener("nav-counts", fit);
         window.addEventListener("resize", fit);
         document.fonts?.ready.then(fit);

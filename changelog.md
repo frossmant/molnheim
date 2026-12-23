@@ -46,7 +46,6 @@
 - Show a VM's job as a thin line with how far it is, on its page and under its name in the VM list.
 - Ask for the one-time code on a page of its own after the password, and only a user who has set it up.
 - Show grey lines where something is being read, and say on an empty page what it is for, with one button to begin.
-- Hold the inventory in the sidebar, under Infrastructure, in place of a second column. On a phone it is in the menu. With icons only, or the menu at the top, it keeps its column.
 - Keep a VM's name, state, buttons and tabs in view while its page scrolls. The Console button is among them, Suspend is under Power, and Settings opens at the side with the page behind it, as Snapshots, Migrate and Clone do.
 - Show each host on the dashboard as a card with trend lines of its last 24 hours. Its full graphs open when it is chosen; none is at first.
 - Fade menus, dialogs and changes of page, except for people who ask for less motion.

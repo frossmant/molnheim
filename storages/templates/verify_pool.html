@@ -1,0 +1,5 @@
+{% load i18n %}
+<form method="post" action="{{ storage_url }}">{% include "pool_submission.html" %}
+<input type="hidden" name="pool" value="{{ row.name }}">
+<button class="btn btn-sm btn-outline-secondary">{% trans "Verify shared storage" %}</button>
+</form>

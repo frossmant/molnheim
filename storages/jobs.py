@@ -341,3 +341,47 @@ class FetchVolume(Kind):
         # the address's host only: a signed address's query would show in the log
         return _log(op, state, f"download volume {op.params['name']} from {urlsplit(op.params['url']).hostname}")
 
+
+
+@register
+class ClusterPool(Kind):
+    name = "pool.cluster"
+    label = gettext_noop("Configure shared storage")
+
+    def normalize(self, raw):
+        return {key: raw[key] for key in ("cluster", "members", "name", "config", "mode", "role")}
+
+    def validate(self, user, params):
+        if not user or not user.is_active or not user.is_superuser:
+            raise PermissionDenied
+        if params["mode"] not in ("auto", "local", "shared"):
+            raise PermissionDenied
+
+    def plan(self, user, params):
+        locks = {f"cluster-storage:{params['cluster']}": Claim.EXCLUSIVE}
+        for pk in params["members"]:
+            locks[claims.compute_key(pk)] = Claim.EXCLUSIVE
+            locks[claims.pool_key(pk, params["name"])] = Claim.EXCLUSIVE
+        return Plan(locks, f"cluster:{params['cluster']}:pool:{params['name']}", params["name"])
+
+    def run(self, op, ctx):
+        from computes.models import Cluster
+        from .sharing import configure
+
+        self.validate(op.user, op.params)
+        cluster = Cluster.objects.get(pk=op.params["cluster"])
+        hosts = [h for h in Compute.objects.prefetch_related("tags").order_by("pk") if cluster.contains(h)]
+        if (len(hosts) < 2 or [h.pk for h in hosts] != op.params["members"] or any(h.read_only for h in hosts)):
+            raise util.OperationError(gettext_noop("Check cluster membership and read-only hosts."))
+        configure(cluster, hosts, op.params, ctx)
+        ctx.record_intent(complete=True)
+        return {}
+
+    def reconcile(self, op):
+        if op.intent.get("complete"):
+            return Outcome(Operation.SUCCEEDED)
+        return Outcome(Operation.FAILED, error=utils.say(gettext_noop(
+            "Check the pool on each host. Retry with the same settings to configure missing hosts.")))
+
+    def log_entry(self, op, state):
+        return "-", "", "", f"Cluster {op.params['cluster']} · {op.resource_label} ({state})"

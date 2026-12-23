@@ -138,6 +138,10 @@ class PolicyForm(forms.ModelForm):
             else:
                 hosts = {vm.compute for vm in vms}
             for host in sorted(hosts, key=lambda c: c.name):
+                from storages.models import storage_for
+                settings = storage_for(host)
+                if settings and settings.backup_id and settings.backup_id != target.pk:
+                    raise forms.ValidationError(_("Choose the cluster backup pool."))
                 if target.pool_on(host) is None:
                     raise forms.ValidationError(_("Backup target %(target)s has no storage pool on %(compute)s"),
                                                 params={"target": target.name, "compute": host.name})

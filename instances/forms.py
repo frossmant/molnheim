@@ -17,7 +17,13 @@ class FlavorForm(forms.ModelForm):
 
     class Meta:
         model = Flavor
-        fields = "__all__"
+        fields = ("label", "memory", "vcpu", "disk")
+
+    def clean_label(self):
+        label = self.cleaned_data["label"]
+        if Flavor.objects.filter(cluster_id=self.instance.cluster_id, label=label).exclude(pk=self.instance.pk).exists():
+            raise forms.ValidationError(_("This cluster already has a flavor with this label."))
+        return label
 
 
 def console_seen(console_type, listener, keymap, passwd):
@@ -123,6 +129,34 @@ class ConsoleForm(forms.Form):
         return data
 
 
+SIZE_UNITS = {"MB": 1, "GB": 1024, "TB": 1048576}
+GUEST_PROFILES = (
+    ("linux", _("Other Linux")),
+    ("windows2022", "Microsoft Windows Server 2022"),
+    ("windows2025", "Microsoft Windows Server 2025"),
+    ("windows", _("Other Windows")),
+    ("leap15", "openSUSE Leap 15"), ("leap16", "openSUSE Leap 16"),
+    ("sles15", "SUSE SLES 15"), ("sles16", "SUSE SLES 16"),
+    ("rhel8", "Red Hat RHEL 8"), ("rhel9", "Red Hat RHEL 9"), ("rhel10", "Red Hat RHEL 10"),
+    ("ubuntu2610", "Canonical Ubuntu 26.10"), ("ubuntu26041", "Canonical Ubuntu 26.04.1"),
+)
+
+
+def wizard_size(value, unit, disk=False):
+    """Use whole MiB, returning GiB for the existing disk creation job."""
+    amount = forms.DecimalField(max_digits=32, decimal_places=20).clean(value)
+    if unit not in SIZE_UNITS:
+        raise forms.ValidationError(_("Choose MB, GB or TB."))
+    mib = amount * SIZE_UNITS[unit]
+    if mib < 1:
+        raise forms.ValidationError(_("Ensure this value is greater than or equal to 1 MB."))
+    if mib != int(mib) or mib > 99999999 * 1024:
+        raise forms.ValidationError(_("Choose a size in whole MB up to 99999999 GB."))
+    if not disk:
+        return int(mib)
+    return int(mib) // 1024 if mib % 1024 == 0 else int(mib) / 1024
+
+
 class NewVMForm(forms.Form):
     """The new VM form (create_instance_w2.html); the API takes CreateInstanceSerializer."""
 
@@ -135,7 +169,17 @@ class NewVMForm(forms.Form):
     # a mode of libvirt's (host-model, host-passthrough, maximum) or a CPU model's name
     vcpu_mode = forms.CharField(label=_("CPU mode"), max_length=64)
     disk = forms.IntegerField(label=_("Disk"), required=False)
-    memory = forms.IntegerField(label=_("Memory (MiB)"), min_value=1)
+    units = tuple(SIZE_UNITS)
+    guest_profile = forms.ChoiceField(choices=GUEST_PROFILES, required=False, initial="linux")
+    memory = forms.CharField(max_length=40)
+
+    def clean_memory(self):
+        return wizard_size(self.cleaned_data["memory"], self.data.get("memory_unit", "MB"))
+
+    def clean_hdd_size(self):
+        value = self.cleaned_data["hdd_size"]
+        return wizard_size(value, self.data.get("disk_unit", "GB"), True) if value else None
+
     networks = forms.CharField(label=_("Add networks"), max_length=256)
     nwfilter = forms.CharField(label=_("Network filter"), max_length=256, required=False)
     net_model = forms.CharField(label=_("NIC type"), max_length=256, required=False)
@@ -144,7 +188,7 @@ class NewVMForm(forms.Form):
     template_pool = forms.CharField(label=_("Template pool"), max_length=256, required=False)
     images = forms.CharField(label=_("Volumes"), max_length=256, required=False)  # existing volumes, each "pool/volume"
     cache_mode = forms.CharField(label=_("Disk cache mode"), max_length=16)
-    hdd_size = forms.IntegerField(label=_("Size (GiB)"), min_value=1, required=False)
+    hdd_size = forms.CharField(max_length=40, required=False)
     meta_prealloc = forms.BooleanField(label=_("Preallocate metadata (qcow2)"), required=False)
     virtio = forms.BooleanField(label=_("VirtIO devices"), required=False, initial=True)
     qemu_ga = forms.BooleanField(label=_("Guest agent"), required=False)
@@ -170,6 +214,16 @@ class NewVMForm(forms.Form):
     def clean(self):
         # one MAC per NIC at most, each a MAC address, as the job checks
         cleaned = super().clean()
+        if hasattr(self.data, "getlist"):
+            sizes = self.data.getlist("extra_disk")
+            units = self.data.getlist("extra_unit") or ["GB"] * len(sizes)
+            try:
+                if len(units) != len(sizes) or len(sizes) > 15:
+                    raise forms.ValidationError(_("Check the additional disks and their units."))
+                cleaned["extra_disks"] = [wizard_size(v, u, True) for v, u in zip(sizes, units)]
+                cleaned["extra_disks"] = [str(s) if isinstance(s, int) else s for s in cleaned["extra_disks"]]
+            except forms.ValidationError as err:
+                self.add_error("hdd_size", err)
         try:
             nic_macs(cleaned.get("mac") or "", cleaned.get("networks") or "")
         except ValueError as err:

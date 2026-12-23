@@ -79,7 +79,7 @@ class DialogTests(TestCase):
         self.assertIsNone(page.get_element_by_id("AddStgPool").get("data-open"))
 
     def test_an_iso_pool_on_the_host_is_linked_not_offered(self):
-        self.assertTrue(self.page(self.client.get(self.url)).xpath("//input[@name='pool_kind'][@value='iso']"))
+        self.assertFalse(self.page(self.client.get(self.url)).xpath("//input[@name='pool_kind'][@value='iso']"))
         self.conn.get_storages_info.return_value += [{"name": "iso", "type": "dir", "path": "/srv/iso", "status": 1,
                                                        "autostart": 1, "volumes": 0, "size": 1, "free": 1, "used_percent": 0}]
         page = self.page(self.client.get(self.url))
@@ -108,7 +108,7 @@ class DialogTests(TestCase):
         self.assertIsNone(page.get_element_by_id("pool_dir_target").get("aria-invalid"))
         for field in ("pool_dir_target", "pool_netfs_target"):
             self.assertEqual(page.get_element_by_id(field).get("data-follow-name"), "/var/lib/libvirt/pools/")
-        self.assertEqual(page.get_element_by_id("pool_iso_target").get("value"), "/var/lib/libvirt/pools/iso")
+        self.assertFalse(page.xpath("//*[@id='pool_iso_target']"))
 
     def test_an_lvm_pool_refused_for_its_acknowledgement_says_so_beside_it(self):
         page = self.page(self.client.post(self.url, {"create": "1", "pool_kind": "logical", "stg_type": "logical",
@@ -131,17 +131,13 @@ class DialogTests(TestCase):
         self.assertContains(self.client.get(reverse("storage_pools"), {"host": peer.pk}), "data-cluster-result")
         data = {"create": "1", "cluster_all": "1", "members": [self.compute.pk],
                 "stg_type": "dir", "name": "new", "target": "/srv/new"}
-        self.assertContains(self.client.post(self.url, data), "Check the cluster")
+        self.assertContains(self.client.post(self.url, data), "Cluster Storage")
         data["members"].append(peer.pk)
-        self.conn.get_storages_info.side_effect = [[], [], libvirtError("offline")]
-        self.assertContains(self.client.post(self.url, data), "offline")
+        self.assertContains(self.client.post(self.url, data), "Cluster Storage")
         self.conn.create_storage.assert_not_called()
-        self.conn.get_storages_info.side_effect = None
-        self.assertEqual(self.client.post(self.url, data).status_code, 302)
-        self.assertEqual(self.conn.create_storage.call_count, 2)
 
     def test_a_pool_made(self):
-        response = self.client.post(self.url, {"create": "1", "pool_kind": "iso", "stg_type": "dir",
-                                               "name": "iso", "target": "/var/lib/libvirt/iso"})
-        self.assertRedirects(response, reverse("storage", args=[self.compute.pk, "iso"]), fetch_redirect_response=False)
-        self.conn.create_storage.assert_called_once_with("dir", "iso", "", "/var/lib/libvirt/iso")
+        response = self.client.post(self.url, {"create": "1", "pool_kind": "dir", "stg_type": "dir",
+                                               "name": "images", "target": "/var/lib/libvirt/images2"})
+        self.assertRedirects(response, reverse("storage", args=[self.compute.pk, "images"]), fetch_redirect_response=False)
+        self.conn.create_storage.assert_called_once_with("dir", "images", "", "/var/lib/libvirt/images2")

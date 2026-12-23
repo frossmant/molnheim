@@ -1,4 +1,4 @@
-from unittest.mock import patch, PropertyMock
+from unittest.mock import Mock, patch, PropertyMock
 
 from django.contrib.auth import get_user_model
 from django.test import TestCase
@@ -18,6 +18,78 @@ class WorkspaceTests(TestCase):
         self.client.force_login(self.user)
         self.host = Compute.objects.create(cluster="lab", name="source", hostname="192.0.2.1", type=4)
         self.vm = Instance.objects.create(compute=self.host, name="example", uuid="00000000-0000-4000-8000-000000000001")
+
+    @patch("instances.views.quick.get_instance", new_callable=Mock)
+    def test_inventory_quick_snapshot(self, lookup):
+        url = reverse("instances:quick_action", args=[self.vm.pk, "snapshots"])
+        vm = lookup.return_value
+        vm.pk, vm.status, vm.guest_agent_ready = self.vm.pk, 1, True
+        vm.held_by_job = vm.newer_than_current_snapshot = False
+        vm.snapshot_jobs = vm.internal_snapshots = []
+        response = self.client.get(url)
+        self.assertContains(response, reverse("instances:create_external_snapshot", args=[vm.pk]))
+        self.assertContains(response, 'name="quiesce" checked')
+        self.assertContains(response, 'name="submission_key"')
+        vm.internal_snapshots = ["existing"]
+        self.assertNotContains(self.client.get(url), "<form")
+        vm.held_by_job = True
+        self.assertContains(self.client.get(url), "Wait for the current VM job")
+        self.assertEqual(self.client.post(url).status_code, 405)
+
+    @patch("instances.views.quick.migration_target")
+    @patch("instances.views.quick.get_instance", new_callable=Mock)
+    def test_inventory_quick_migration(self, lookup, check):
+        from libvirt import libvirtError
+
+        url = reverse("instances:quick_action", args=[self.vm.pk, "migrate"])
+        target = Compute.objects.create(name="peer", hostname="192.0.2.2", cluster="lab", type=4)
+        vm = lookup.return_value
+        vm.pk, vm.compute, vm.compute_id = self.vm.pk, self.host, self.host.pk
+        vm.held_by_job, vm.status, vm.snapshots = False, 1, []
+        vm.proxy.get_hostdevs.return_value = ([], [], [])
+        response = self.client.get(url)
+        check.assert_called_once_with(vm, target.pk)
+        self.assertContains(response, f'value="{target.pk}" data-peer')
+        self.assertContains(response, reverse("instances:migrate_plan", args=[vm.pk]))
+        self.assertContains(response, 'type="submit" disabled')
+        check.side_effect = libvirtError("offline")
+        self.assertNotContains(self.client.get(url), "<form")
+        vm.snapshots = ["existing"]
+        self.assertContains(self.client.get(url), "A VM with snapshots cannot be migrated")
+
+    def test_cluster_dialogs_isolate_changes(self):
+        from computes.models import Cluster
+
+        cluster = Cluster.objects.get(name="lab")
+        url = reverse("placement") + f"?manage={cluster.pk}&dialog="
+        edit = self.client.get(url + "edit")
+        self.assertNotContains(edit, 'name="hosts"')
+        self.assertContains(edit, 'name="placement_rule"')
+        result = self.client.post(url + "edit", dict(revision=edit.context["revision"], datacenter="Default",
+                                                       customer="", cluster="Renamed", placement_rule="manual"))
+        self.assertEqual(result.status_code, 302)
+        self.host.refresh_from_db()
+        self.assertEqual(self.host.cluster, "Renamed")
+        members = self.client.get(url + "members")
+        self.assertNotContains(members, 'name="placement_rule"')
+        self.assertNotContains(members, 'name="datacenter"')
+        self.assertContains(members, 'name="hosts"')
+        result = self.client.post(url + "members", dict(revision=members.context["revision"], cluster="Ignored"))
+        self.assertEqual(result.status_code, 302)
+        cluster.refresh_from_db()
+        self.host.refresh_from_db()
+        self.assertEqual((cluster.name, cluster.placement_rule), ("Renamed", "manual"))
+        self.assertFalse(cluster.contains(self.host))
+
+    def test_cluster_presets_are_independent(self):
+        from computes.models import Cluster
+        from instances.models import Flavor
+
+        cluster = Cluster.objects.get(name="lab")
+        for group in (cluster, Cluster.default()):
+            Flavor.objects.create(cluster=group, label="custom", memory=512, disk=10, vcpu=2)
+        page = self.client.get(reverse("instances:flavors") + "?site=Default&cluster=lab")
+        self.assertEqual(list(page.context["flavors"]), [Flavor.objects.get(cluster=cluster, label="custom")])
 
     def test_cluster_placement_rule(self):
         from computes.models import Cluster
@@ -101,7 +173,8 @@ class WorkspaceTests(TestCase):
     def test_template_library_and_placement(self):
         self.vm.is_template = True
         self.vm.save()
-        library = self.client.get(reverse("instances:flavors"), {"tab": "templates"})
+        self.assertNotContains(self.client.get(reverse("instances:flavors"), {"tab": "templates"}), "#clone")
+        library = self.client.get(reverse("instances:flavors"), {"tab": "templates", "cluster": "lab"})
         self.assertContains(library, reverse("instances:instance", args=[self.vm.pk]) + "#clone")
         values = {"hosts": [self.host.pk], "datacenter": "North", "customer": "Team", "cluster": "Lab"}
         self.assertRedirects(self.client.post(reverse("placement"), values), reverse("placement"))
@@ -278,6 +351,8 @@ class WorkspaceTests(TestCase):
         page = self.client.get(reverse("vmbackups:index"), dict(scope, state=Backup.READY))
         self.assertEqual([row.instance for row in page.context["rows"]], [self.vm])
         self.assertEqual(page.context["covered"], 1)
+        self.assertContains(page, 'aria-label="Cluster"')
+        self.assertNotContains(page, 'name="scope"')
         self.assertContains(page, 'name="cluster" value="lab"')
         self.assertEqual(self.client.get(reverse("vmbackups:index")).context["covered"], 2)
 
@@ -551,6 +626,9 @@ class WorkspaceTests(TestCase):
             self.assertEqual(logical.context["scope_title"], "lab / Logical")
             self.assertEqual(logical.context["fleet"]["running_cpus"], 8)
             self.assertNotContains(logical, 'aria-label="Cluster"')
+            self.assertNotContains(logical, reverse("vmbackups:index") + "?")
+            cluster = self.client.get(reverse("vmbackups:index"), {k: v for k, v in root.items() if k != "logical"})
+            self.assertIn(child, [row[0] for row in cluster.context["coverage"]])
             self.assertTrue(self.client.get(reverse("vmbackups:index"), root).context["logical_root"])
             overview = self.client.get(reverse("instances:index"), scope)
             self.assertContains(overview, 'id="fleet-summary"')

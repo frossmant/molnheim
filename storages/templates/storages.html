@@ -7,7 +7,7 @@
 {% block content %}
     {% include "computes/host_nav.html" with section="storages" %}
     <div class="d-flex flex-wrap gap-2 justify-content-end align-items-center mb-3">
-        {% include 'create_stg_block.html' %}
+        {% if not compute.read_only %}{% include 'create_stg_block.html' %}{% endif %}
     </div>
 
     {% if storages is None %}{# not read: the error above says why #}{% elif not storages %}
@@ -20,6 +20,7 @@
                 <div class="card h-100">
                     <div class="card-header d-flex flex-wrap align-items-center gap-2">
                         <a class="fw-semibold me-auto text-break" href="{% url 'storage' compute.id pool.name %}">{{ pool.name }}</a>
+                        <span class="badge text-bg-secondary">{{ pool.sharing }}</span>
                         {% if pool.status %}
                             <span class="badge text-bg-success">{% trans "Active" %}</span>
                         {% else %}

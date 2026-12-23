@@ -1,0 +1,61 @@
+{% load i18n %}
+<div id="matrix-result">
+{% if offline %}<p class="text-warning">{% trans "Unavailable" %} · {{ offline|join:", " }}</p>{% endif %}
+{% if warnings %}<div class="alert alert-warning" role="status"><strong>{% trans "Shared storage needs attention" %}</strong>
+<ul class="mb-0">{% for pool,host,issue in warnings %}<li>{{ pool }} · {{ host }} · {{ issue }}</li>{% endfor %}</ul></div>{% endif %}
+<div class="d-flex flex-wrap gap-4 mb-3">
+<span>{% trans "Backup pool" %} · {% if settings.backup %}<a href="{% url 'vmbackups:target' settings.backup.pk %}">{{ backup_names|join:", "|default:"—" }}</a>{% else %}{{ backup_names|join:", "|default:"—" }}{% endif %}</span>
+<span>{% trans "Media pool" %} · {{ media_names|join:", "|default:"—" }}</span>
+</div>
+<div class="table-responsive"><table class="table align-middle"><thead><tr>
+<th>{% trans "Pool" %}</th><th>{% trans "Type" %}</th><th>{% trans "Capacity" %}</th><th>{% trans "Status" %}</th>
+{% for host in hosts %}<th>{{ host.name }}</th>{% endfor %}<th>{% trans "Actions" %}</th></tr></thead>
+<tbody>{% for row in rows %}<tr>
+<td class="fw-semibold">{{ row.name }}{% if row.is_backup %} <span class="badge text-bg-primary">{% trans "Backup" %}</span>{% endif %}{% if row.is_media %} <span class="badge text-bg-secondary">{% trans "Media" %}</span>{% endif %}</td><td>{{ row.pool.type|default:"—" }}</td>
+<td style="min-width: 13rem">{% if row.shared %}{% include "computes/pool_bar.html" with pool=row.pool hide_name=True %}{% else %}<span class="small text-body-secondary">{% trans "Capacity unavailable" %}</span>{% endif %}</td>
+<td>{% if not row.healthy %}<span class="text-warning">{% trans "Needs attention" %}</span>{% elif row.verified %}<span class="text-success">{% trans "Last verified" %}</span><small class="d-block">{{ row.checked|date:"Y-m-d H:i T" }}</small>{% elif row.shared %}{% trans "Shared" %}{% else %}<span class="text-warning">{% trans "Needs attention" %}</span>{% endif %}</td>
+{% for host,pool,issue in row.cells %}<td>
+{% if pool %}<a href="{% url 'storage' host.pk row.name %}">{% endif %}
+{% if issue %}<strong class="text-warning">{{ issue }}</strong>{% else %}<span class="text-success">{% trans "Active" %}</span>{% if pool.type == "dir" and not row.verified %} · {% trans "Mount unverified" %}{% endif %}{% endif %}
+{% if pool %}</a>{% endif %}</td>{% endfor %}
+<td>{% if row.probe %}{% include "verify_pool.html" %}{% else %}—{% endif %}</td></tr>
+{% empty %}<tr><td colspan="{{ hosts|length|add:5 }}">{% trans "No shared pools found." %}</td></tr>{% endfor %}</tbody></table></div>
+{% if writable %}
+<details class="mb-2"><summary>{% trans "Sharing settings" %}</summary>
+<form method="post" class="d-flex flex-wrap gap-2 my-2" action="{{ storage_url }}">
+{% include "pool_submission.html" %}
+<select name="pool" class="form-select w-auto" aria-label="{% trans 'Pool' %}" required>
+<option value="">{% trans "Choose…" %}</option>
+{% for row in rows %}{% if not row.is_backup and not row.is_media %}<option>{{ row.name }}</option>{% endif %}{% endfor %}
+{% for row in candidates %}<option>{{ row.name }}</option>{% endfor %}
+{% for name in local %}<option>{{ name }}</option>{% endfor %}
+</select>
+<select name="mode" class="form-select w-auto" aria-label="{% trans 'Sharing' %}">
+<option value="auto">{% trans "Automatic" %}</option><option value="shared">{% trans "Shared" %}</option><option value="local">{% trans "Local" %}</option>
+</select><button class="btn btn-outline-primary">{% trans "Apply" %}</button></form>
+<p>{% trans "Local hides this pool from the shared list. Automatic and Shared test file access using a temporary file. Shared keeps missing hosts visible." %}</p>
+</details>{% endif %}
+<p class="small text-body-secondary">{% trans "Active means libvirt started the pool. Verify shared storage to test access across hosts now." %}</p>
+{% if candidates %}<details><summary>{% trans "Verify matching directories" %} ({{ candidates|length }})</summary>
+<p>{% trans "Verification writes a temporary file, checks its contents on every other host and removes it." %}</p>
+{% for row in candidates %}<div class="d-flex gap-3 align-items-center my-2">{{ row.name }} · {{ row.pool.path }} {% include "verify_pool.html" %}</div>{% endfor %}</details>{% endif %}
+</div>
+<div class="modal fade" id="pool-role" tabindex="-1" aria-labelledby="role-title">
+<div class="modal-dialog"><form class="modal-content" method="post" action="{{ storage_url }}">
+{% include "pool_submission.html" %}
+<div class="modal-header"><h2 class="modal-title h5" id="role-title">{% trans "Shared pool" %}</h2>
+<button class="btn-close" type="button" data-bs-dismiss="modal" aria-label="{% trans 'Close' %}"></button></div>
+<div class="modal-body">
+<p>{{ scope_title }} · {% trans "Applies to all hosts in this cluster." %}</p>
+<input type="hidden" name="role">
+{% if choices %}
+<label for="role-pool" class="form-label">{% trans "Shared file pool" %}</label>
+<select id="role-pool" name="pool" class="form-select" required>
+<option value="">{% trans "Choose…" %}</option>
+{% for row in choices %}<option value="{{ row.name }}" data-backup="{{ row.is_backup|yesno:'1,0' }}" data-media="{{ row.is_media|yesno:'1,0' }}">{{ row.name }} · {{ row.pool.path }}</option>{% endfor %}
+</select>
+<p class="small mt-3">{% trans "Saving verifies access with a temporary file on the selected pool." %}</p>
+<p data-backup-note>{% trans "Cluster schedules will use this pool. Existing backups stay in their original locations." %}</p>
+{% else %}<p>{% trans "No eligible shared file pools. Check host availability or verify a matching directory in Cluster Storage." %}</p>{% endif %}
+</div><div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">{% trans "Cancel" %}</button>
+{% if choices %}<button class="btn btn-primary">{% trans "Save" %}</button>{% endif %}</div></form></div></div>

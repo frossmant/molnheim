@@ -1,11 +1,12 @@
 {% extends "base.html" %}
 {% load i18n %}
 {% block title %}{% trans "Templates" %}{% endblock %}
-{% block page_heading %}{% trans "Templates" %}{% endblock %}
+{% block page_heading %}{{ flavor_cluster.name }}{% endblock %}
 {% block content %}
+{% include "fleet_context.html" %}
 <nav class="nav nav-pills mb-3">
-    <a class="nav-link{% if templates_tab %} active{% endif %}" href="?tab=templates">{% trans "Templates" %}</a>
-    <a class="nav-link{% if not templates_tab %} active{% endif %}" href="{% url 'instances:flavors' %}">{% trans "Flavors" %}</a>
+    <a class="nav-link{% if templates_tab %} active{% endif %}" href="?tab=templates&amp;{{ physical_query }}">{% trans "Templates" %}</a>
+    <a class="nav-link{% if not templates_tab %} active{% endif %}" href="?{{ physical_query }}">{% trans "Flavors" %}</a>
 </nav>
 {% if templates_tab %}
 <div class="card col-xl-8" id="templates">

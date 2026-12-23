@@ -34,13 +34,11 @@ class PoolPageTests(TestCase):
         self.conn.get_size.return_value = (10, 4)
         self.conn.get_type.return_value = "netfs"
         url = reverse("storage", args=[self.compute.pk, "nas_iso"])
-        self.assertContains(self.client.get(url), "Use as ISO pool")
-        self.client.post(url, {"use_iso": "1"})
-        self.assertContains(self.client.get(url), "Upload ISO")
-        self.client.post(url, {"reset_iso": "1"})
-        self.assertContains(self.client.get(url), "New volume")
-        self.conn.get_type.return_value = "logical"
-        self.assertEqual(self.client.post(url, {"use_iso": "1"}).status_code, 400)
+        self.assertNotContains(self.client.get(url), "Use as ISO pool")
+        for action in ("use_iso", "reset_iso"):
+            self.assertEqual(self.client.post(url, {action: "1"}).status_code, 400)
+        self.compute.refresh_from_db()
+        self.assertEqual(self.compute.iso_pool, "iso")
 
     def test_the_page_answers_while_a_volume_is_cloned(self):
         self.conn.get_size.return_value = (0, 0)  # an iSCSI pool without LUNs
@@ -246,9 +244,9 @@ class PoolListTests(TestCase):
             page = html.fromstring(self.client.get(reverse("storages", args=[compute.pk])).content)
         cards = [" ".join(" ".join(card.itertext()).split()) for card in page.xpath("//div[@class='card h-100']")]
         self.assertEqual(cards, [
-            "default Active Autostart Type dir Path /var/lib/libvirt/images Volumes 3 60 B free of 100 B",
-            "ceph-vms Active Type rbd Path vms Volumes 9 5 B free of 100 B",
-            "backup Stopped Type dir Path /srv/backup Volumes – Space unavailable while stopped",
+            "default Host pool Active Autostart Type dir Path /var/lib/libvirt/images Volumes 3 40 B used · 60 B free · 100 B total",
+            "ceph-vms Host pool Active Type rbd Path vms Volumes 9 95 B used · 5 B free · 100 B total",
+            "backup Host pool Stopped Type dir Path /srv/backup Volumes – Space unavailable while stopped",
         ])
         self.assertEqual(page.xpath("//div[contains(@class,'progress-bar')]/@class"),
                          ["progress-bar ", "progress-bar bg-danger"])

@@ -439,7 +439,8 @@ def placement(request):
             return redirect("placement")
     if request.GET.get("create") in ("organization", "site", "cluster"):
         return create_branch(request, hosts, request.GET["create"])
-    if selected and "placement_rule" in request.POST:
+    mode = request.GET.get("dialog") if selected else None
+    if selected and not mode and "placement_rule" in request.POST:
         rule = request.POST["placement_rule"]
         if rule not in dict(Cluster.POLICIES):
             from django.http import HttpResponseBadRequest
@@ -515,10 +516,19 @@ def placement(request):
     if selected:
         # A stale form must not silently evict hosts added by another administrator.
         placements = [(h.pk, h.site_name, h.customer, h.cluster) for h in hosts]
-        revision = sha256(repr((selected.datacenter, selected.customer, selected.name, placements)).encode()).hexdigest()
+        revision = sha256(repr((selected.datacenter, selected.customer, selected.name, selected.placement_rule, placements)).encode()).hexdigest()
         initial = dict(datacenter=selected.datacenter, customer=selected.customer, cluster=selected.name,
                        hosts=[h.pk for h in hosts if selected.contains(h)])
-    form = PlacementForm(request.POST if request.method == "POST" and "rename" not in request.POST else None, initial=initial)
+    data = request.POST.copy() if request.method == "POST" and "rename" not in request.POST else None
+    if data is not None and mode == "members":
+        for field in ("datacenter", "customer", "cluster"):
+            data[field] = initial[field]
+    if data is not None and mode == "edit":
+        data.setlist("hosts", [str(pk) for pk in initial["hosts"]])
+        if data.get("placement_rule") not in dict(Cluster.POLICIES):
+            from django.http import HttpResponseBadRequest
+            return HttpResponseBadRequest()
+    form = PlacementForm(data, initial=initial)
     creating = "new_cluster" in request.POST
     new_org = "new_org" in request.POST
     if new_org:
@@ -546,7 +556,10 @@ def placement(request):
                     Organization.objects.get_or_create(site=values["datacenter"], name=values["customer"])
                 if selected:
                     member_ids = set(members.values_list("pk", flat=True))
-                    Cluster.objects.filter(pk=selected.pk).update(**key)
+                    changes = key.copy()
+                    if mode == "edit":
+                        changes["placement_rule"] = data["placement_rule"]
+                    Cluster.objects.filter(pk=selected.pk).update(**changes)
                     for host in hosts:
                         if selected.contains(host) and host.pk not in member_ids:
                             with audit(request, host, f"Host {host.name}", f"remove from {selected}") as entry:
@@ -561,6 +574,11 @@ def placement(request):
                     if (host.site_name, host.customer, host.cluster) != (key["datacenter"], key["customer"], key["name"]):
                         with audit(request, host, f"Host {host.name}", f"move {host.placement} → {destination}"):
                             Compute.objects.filter(pk=host.pk).update(**values)
+                if mode in ("members", "edit"):
+                    from django.urls import reverse
+                    from urllib.parse import urlencode
+                    path = dict(site=key["datacenter"], customer=key["customer"], cluster=key["name"])
+                    return redirect(reverse("computes") + "?" + urlencode(path))
                 return redirect("placement")
     fields = []
     for key in ("datacenter", "customer", "cluster"):

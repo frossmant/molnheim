@@ -1,0 +1,3 @@
+{% load operations %}
+{% csrf_token %}{% submission_key %}
+{% for host in hosts %}<input type="hidden" name="members" value="{{ host.pk }}">{% endfor %}

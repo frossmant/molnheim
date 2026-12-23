@@ -872,6 +872,9 @@ def _extra_disks(data):
     if sizes and (not data["hdd_size"] or len(sizes) > 15):
         raise util.OperationError(_("Choose up to 15 additional new disks."))
     for number, size in enumerate(sizes, 2):
+        if isinstance(size, float) and 0 < size <= 99999999 and (size * 1024).is_integer():
+            yield f'{data["name"]}-disk{number}', size
+            continue
         if not str(size).isdecimal() or len(str(size)) > 8 or int(size) < 1:
             raise util.OperationError(_("Enter a positive disk size in GiB."))
         yield f'{data["name"]}-disk{number}', int(size)
@@ -1144,6 +1147,7 @@ class CreateInstance(Kind):
             conn.create_instance(
                 name=data["name"],
                 memory=data["memory"],
+                guest_profile=data.get("guest_profile", ""),
                 vcpu=data["vcpu"],
                 vcpu_mode=data["vcpu_mode"],
                 uuid=op.intent["uuid"],

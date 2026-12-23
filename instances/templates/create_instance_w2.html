@@ -45,6 +45,16 @@
                         <div id="vm_name_help" class="form-text">{% trans "Letters, digits, dot, dash and underscore." %}</div>
                         {% field_error vm_form.name "vm_name" %}
                     </div>
+                    <div>
+                        <label for="guest-profile" class="form-label">{% trans "Operating system" %}</label>
+                        <select id="guest-profile" name="guest_profile" class="form-select{{ vm_form.guest_profile|invalid }}" aria-describedby="profile-help">
+                            {% for key,title in vm_form.fields.guest_profile.choices %}
+                            <option value="{{ key }}"{% if vm_form.guest_profile.value == key %} selected{% endif %}>{{ title }}</option>
+                            {% endfor %}
+                        </select>
+                        <div id="profile-help" class="form-text" data-windows="{% trans 'Local-time clock. If you use VirtIO devices, have the Windows VirtIO drivers ready.' %}" data-linux="{% trans 'UTC clock. Choose installation media in the media step.' %}"></div>
+                        {% field_error vm_form.guest_profile "guest-profile" %}
+                    </div>
 
                 </div>
             </section>
@@ -67,9 +77,14 @@
                             {% field_error vm_form.vcpu "vm_vcpu" %}
                         </div>
                         <div class="col-6">
-                            <label for="vm_memory" class="form-label">{% trans "Memory (MiB)" %}</label>
-                            <input id="vm_memory" type="number" min="1" inputmode="numeric" class="form-control{{ vm_form.memory|invalid }}" name="memory"
+                            <label for="vm_memory" class="form-label">{% trans "Memory" %}</label>
+                            <div class="input-group">
+                            <input id="vm_memory" type="number" min="0" step="any" inputmode="decimal" class="form-control{{ vm_form.memory|invalid }}" name="memory"
                                    value="{{ vm_form.memory.value|default_if_none:"" }}" required{% error_attrs vm_form.memory "vm_memory" %}>
+                            <select class="form-select flex-grow-0 w-auto" aria-label="{% trans "Memory unit" %}" name="memory_unit" data-unit>
+                                {% for u in vm_form.units %}<option{% if request.POST.memory_unit|default:"MB" == u %} selected{% endif %}>{{ u }}</option>{% endfor %}
+                            </select></div>
+                            <div class="form-text">{% trans "1 GB = 1,024 MB · 1 TB = 1,024 GB" %}</div>
                             {% field_error vm_form.memory "vm_memory" %}
                         </div>
                         {% if firmwares %}
@@ -144,10 +159,15 @@
                                 {% field_error vm_form.storage "new_storage" %}
                             </div>
                             <div class="col-md-6">
-                                <label for="vm_hdd_size" class="form-label">{% trans "Size (GiB)" %}</label>
-                                <input id="vm_hdd_size" type="number" min="1" inputmode="numeric" class="form-control{{ vm_form.hdd_size|invalid }}" name="hdd_size"
+                                <label for="vm_hdd_size" class="form-label">{% trans "Size" %}</label>
+                                <div class="input-group">
+                            <input id="vm_hdd_size" type="number" min="0" step="any" inputmode="decimal" class="form-control{{ vm_form.hdd_size|invalid }}" name="hdd_size"
                                        value="{{ vm_form.hdd_size.value|default_if_none:"" }}" required{% error_attrs vm_form.hdd_size "vm_hdd_size" %}>
-                                {% field_error vm_form.hdd_size "vm_hdd_size" %}
+                                <select class="form-select flex-grow-0 w-auto" aria-label="{% trans "Size unit" %}" name="disk_unit" data-unit>
+                                {% for u in vm_form.units %}<option{% if request.POST.disk_unit|default:"GB" == u %} selected{% endif %}>{{ u }}</option>{% endfor %}
+                            </select></div>
+                            <div class="form-text">{% trans "1 GB = 1,024 MB · 1 TB = 1,024 GB" %}</div>
+                            {% field_error vm_form.hdd_size "vm_hdd_size" %}
                             </div>
                             <div class="col-12">
                                 <div class="form-check">
@@ -157,8 +177,9 @@
                             </div>
                         </div>
                         {{ extra_cache|json_script:"extra-cache-values" }}
-                        <div id="extra-disks" data-size="{% trans 'Size (GiB)' %}" data-remove="{% trans 'Remove' %}"></div>
+                        <div id="extra-disks" data-size-error="{% trans 'Enter a positive size in whole MB, up to 99999999 GB.' %}" data-size="{% trans 'Additional disk' %}" data-remove="{% trans 'Remove' %}"></div>
                         {{ extra_disks|json_script:"extra-disk-values" }}
+                        {{ extra_units|json_script:"extra-unit-values" }}
                         <button class="btn btn-outline-secondary btn-sm mt-3" type="button" id="add-disk">{% trans "Add disk" %}</button>
                     </fieldset>
 

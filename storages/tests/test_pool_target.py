@@ -97,7 +97,7 @@ class PoolTargetTests(SimpleTestCase):
         ceph = [{"uuid": "00000000-0000-0000-0000-000000000001", "usage": "client.libvirt"}]
         page = html.fromstring(render_to_string("create_stg_block.html", {"request": superuser, "ceph_secrets": ceph}))
         fields = page.xpath("//input[@name='target' or @name='source']")
-        self.assertEqual(len(fields), 5)  # directory, LVM device, share, its mount point, ISO directory
+        self.assertEqual(len(fields), 4)  # directory, LVM device, share and its mount point
         for field in fields:
             with self.subTest(id=field.get("id")):
                 self.assertIsNone(field.get("pattern"))

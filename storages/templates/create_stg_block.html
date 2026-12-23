@@ -1,22 +1,22 @@
-{% load i18n %}
+{% load i18n operations %}
 {% load static %}
 {% load bootstrap_icons %}
 {% load form_fields %}
 {% if request.user.is_superuser %}
     <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#AddStgPool">
-        <span aria-hidden="true">{% bs_icon 'plus-lg' %}</span> {% trans "New pool" %}
+        <span aria-hidden="true">{% bs_icon 'plus-lg' %}</span> {% trans "Add Storage Pool" %}
     </button>
 
     {# one form: a card per pool type, the fields of the chosen one (the others hidden and disabled, so not sent) #}
     <div class="modal fade" id="AddStgPool" tabindex="-1" aria-labelledby="AddStgPoolLabel" aria-hidden="true"
          {% if form.errors or request.GET.new %}data-open{% endif %}>
         <div class="modal-dialog modal-lg modal-dialog-scrollable modal-fullscreen-sm-down">
-            <form method="post" class="modal-content" id="pool-form"{% if ceph_secrets %} data-ceph-secrets{% endif %}>{% csrf_token %}
+            <form method="post" class="modal-content" id="pool-form"{% if ceph_secrets or cluster_dialog %} data-ceph-secrets{% endif %}>{% csrf_token %}
                 <input type="hidden" name="stg_type" value="{{ form.stg_type.value|default:"dir" }}">
                 <div class="modal-header">
                     <div>
-                        <h5 class="modal-title" id="AddStgPoolLabel">{% trans "New storage pool" %}</h5>
-                        <div class="small text-body-secondary">{% blocktrans with host=compute.name %}On {{ host }}{% endblocktrans %}</div>
+                        <h5 class="modal-title" id="AddStgPoolLabel">{% trans "Add Storage Pool" %}</h5>
+                        <div class="small text-body-secondary">{% if cluster_dialog %}{{ scope_title }} · {% trans "All hosts" %}{% else %}{% blocktrans with host=compute.name %}On {{ host }}{% endblocktrans %}{% endif %}</div>
                     </div>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% trans "Close" %}"></button>
                 </div>
@@ -28,8 +28,8 @@
                         <div class="row row-cols-1 row-cols-sm-2 g-2">
                             {% trans "Directory" as title %}{% trans "Image files in a directory of the host." as help %}
                             {% include "radio_card.html" with name="pool_kind" value="dir" chosen=pool_kind %}
-                            {% trans "LVM" as title %}{% trans "Logical volumes of a volume group made on a device." as help %}
-                            {% include "radio_card.html" with name="pool_kind" value="logical" chosen=pool_kind %}
+                            {% if not cluster_dialog %}{% trans "LVM" as title %}{% trans "Logical volumes of a volume group made on a device." as help %}
+                            {% include "radio_card.html" with name="pool_kind" value="logical" chosen=pool_kind %}{% endif %}
                             {% trans "Ceph RBD" as title %}{% trans "Images of a pool of an existing Ceph cluster." as help %}
                             {% include "radio_card.html" with name="pool_kind" value="rbd" chosen=pool_kind %}
                             {% trans "Network filesystem" as title %}{% trans "Image files on a server's share, mounted on the host." as help %}
@@ -45,9 +45,6 @@
                                     <a class="small" href="{% url 'storage' compute.id iso_pool.name %}">{% trans "Open the ISO pool" %} →</a>
                                 </div>
                             </div>
-                            {% else %}
-                            {% trans "ISO images" as title %}{% trans "The directory pool named iso, for uploaded ISO images." as help %}
-                            {% include "radio_card.html" with name="pool_kind" value="iso" chosen=pool_kind %}
                             {% endif %}
                         </div>
                     </fieldset>
@@ -55,12 +52,13 @@
                     <div class="mb-3">
                         <label for="pool_name" class="form-label">{% trans "Pool name" %}</label>
                         <input id="pool_name" type="text" class="form-control{{ form.name|invalid }}" name="name" value="{{ form.name.value|default:"" }}"
-                               placeholder="vm-images" maxlength="20" required pattern="[a-zA-Z0-9._\-]+" {% error_attrs form.name "pool_name" "pool_name_help" %}>
-                        <div class="form-text" id="pool_name_help">{% trans "Letters, digits, dots, dashes and underscores; up to 20." %}</div>
+                               placeholder="vm-images" maxlength="128" required pattern="[a-zA-Z0-9._\-]+" {% error_attrs form.name "pool_name" "pool_name_help" %}>
+                        <div class="form-text" id="pool_name_help">{% trans "Letters, digits, dots, dashes and underscores; up to 128." %}</div>
                         {% field_error form.name "pool_name" %}
                     </div>
 
                     <fieldset data-kinds="dir">
+                        {% if cluster_dialog %}<p>{% trans "Mount the shared filesystem (for example GFS2) at the same existing path on every host. Molnheim verifies it with a temporary file." %}</p>{% endif %}
                         <legend class="visually-hidden">{% trans "Directory" %}</legend>
                         <div class="mb-3">
                             <label for="pool_dir_target" class="form-label">{% trans "Directory" %}</label>
@@ -91,7 +89,7 @@
 
                     <fieldset data-kinds="rbd">
                         <legend class="visually-hidden">{% trans "Ceph RBD" %}</legend>
-                        {% if ceph_secrets %}
+                        {% if ceph_secrets or cluster_dialog %}
                         <div class="row g-3 mb-3">
                             <div class="col-sm-6">
                                 <label for="pool_ceph_host" class="form-label">{% trans "Ceph monitor" %}</label>
@@ -113,12 +111,13 @@
                             </div>
                             <div class="col-sm-6">
                                 <label for="pool_ceph_secret" class="form-label">{% trans "Ceph secret" %}</label>
-                                <select id="pool_ceph_secret" name="secret" class="form-select{{ form.secret|invalid }}" required {% error_attrs form.secret "pool_ceph_secret" "pool_ceph_secret_help" %}>
+                                {% if cluster_dialog %}<input required class="form-control" id="pool_ceph_secret" name="secret" placeholder="Ceph secret UUID" maxlength="36" value="{{ form.secret.value|default:'' }}">
+                                {% else %}<select id="pool_ceph_secret" name="secret" class="form-select{{ form.secret|invalid }}" required {% error_attrs form.secret "pool_ceph_secret" "pool_ceph_secret_help" %}>
                                     <option value="">{% trans "Choose…" %}</option>
                                     {% for secret in ceph_secrets %}
                                     <option value="{{ secret.uuid }}"{% if secret.uuid == form.secret.value %} selected{% endif %}>{{ secret.usage }}</option>
                                     {% endfor %}
-                                </select>
+                                </select>{% endif %}
                                 <div class="form-text" id="pool_ceph_secret_help">{% trans "The libvirt secret holding that user's key." %}</div>
                                 {% field_error form.secret "pool_ceph_secret" %}
                             </div>
@@ -164,21 +163,11 @@
                         </div>
                     </fieldset>
 
-                    {% if not iso_pool %}
-                    <fieldset data-kinds="iso">
-                        <legend class="visually-hidden">{% trans "ISO images" %}</legend>
-                        <div class="mb-3">
-                            <label for="pool_iso_target" class="form-label">{% trans "Directory" %}</label>
-                            <input id="pool_iso_target" type="text" class="form-control font-monospace{% if pool_kind == "iso" %}{{ form.target|invalid }}{% endif %}" name="target"
-                                   value="{% if pool_kind == "iso" and form.target.value %}{{ form.target.value }}{% else %}/var/lib/libvirt/pools/iso{% endif %}" maxlength="100" required {% if pool_kind == "iso" %}{% error_attrs form.target "pool_iso_target" %}{% endif %}>
-                            {% if pool_kind == "iso" %}{% field_error form.target "pool_iso_target" %}{% endif %}
-                        </div>
-                    </fieldset>
-                    {% endif %}
-
                     {% if members %}
                     <fieldset data-kinds="dir netfs rbd" class="mb-3">
-                        <label><input class="form-check-input" type="checkbox" name="cluster_all" value="1"> {% trans "Create on all cluster hosts" %}</label>
+                        {% submission_key %}
+                        <label>{% trans "Sharing" %}<select name="mode" class="form-select"><option value="shared">{% trans "Shared" %}</option><option value="auto">{% trans "Automatic" %}</option></select></label>
+                        <p>{% trans "Matching pools are reused. Only missing definitions will be created." %}</p>
                         <div class="small text-body-secondary">{% for member in members %}<input type="hidden" name="members" value="{{ member.pk }}">{{ member.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</div>
                     </fieldset>
                     {% endif %}
@@ -186,7 +175,7 @@
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">{% trans "Cancel" %}</button>
-                    <button type="submit" class="btn btn-primary" name="create">{% trans "Create pool" %}</button>
+                    <button type="submit" class="btn btn-primary" name="create">{% if cluster_dialog %}{% trans "Validate and create" %}{% else %}{% trans "Create pool" %}{% endif %}</button>
                 </div>
             </form>
         </div>

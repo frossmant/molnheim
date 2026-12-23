@@ -164,6 +164,21 @@ class RecoveryTestCase(TransactionTestCase):
         self.run_at(1000 + STALL_LIMIT + 100, Outcome(Operation.RUNNING, stalled=True))
         self.assertEqual(self.reload(op).state, Operation.RUNNING)
 
+    def test_interrupted_backup_rechecks_and_finishes(self):
+        op = self.orphan({})
+        Operation.objects.filter(pk=op.pk).update(kind="backup.create", progress_done=18, progress_total=100)
+        results = [OSError("offline"), Outcome(Operation.RUNNING, progress=(65, 100), phase="Copying disks"),
+                   Outcome(Operation.SUCCEEDED)]
+        with patch("vmbackups.jobs.CreateBackup.reconcile", side_effect=results):
+            for now, expected in [(1000, 18), (1005, 65)]:
+                with patch("operations.worker.time.monotonic", return_value=now):
+                    self.run_due()
+                self.assertEqual(self.reload(op).progress_done, expected)
+                self.assertEqual(self.scheduler.next_try[op.pk], now + 5)
+            with patch("operations.worker.time.monotonic", return_value=1010):
+                self.run_due()
+        self.assertEqual(self.reload(op).state, Operation.SUCCEEDED)
+
     def test_an_unreachable_host_waits_with_growing_intervals(self):
         op = self.orphan({})
         with patch.object(fakes.ScriptedKind, "reconcile", side_effect=OSError("host down")):

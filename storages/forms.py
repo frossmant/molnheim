@@ -44,7 +44,7 @@ class AddStgPool(forms.Form):
     }
 
     name = forms.CharField(
-        label=_("Pool name"), error_messages={"required": _("No pool name has been entered")}, max_length=20
+        label=_("Pool name"), error_messages={"required": _("No pool name has been entered")}, max_length=128
     )
     stg_type = forms.ChoiceField(label=_("Type"), choices=[(t, t) for t in NEEDS])
     target = forms.CharField(label=_("Path"), max_length=100, required=False)

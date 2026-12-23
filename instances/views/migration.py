@@ -5,6 +5,7 @@ from django.contrib import messages
 from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
+from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 from libvirt import VIR_DOMAIN_XML_INACTIVE, libvirtError
 from instances.tuning import migration_volumes
@@ -12,6 +13,20 @@ from operations import claims, jobs
 from molnheim.middleware import error_text
 from vrtManager.instance import wvmInstances
 from . import _back, _busy, get_instance, get_safe_redirect
+
+
+def migration_refusal(instance, computes_count, host_devices):
+    # what keeps the Migrate tab from migrating the VM to any destination
+    if computes_count == 1:
+        return _("There is no other host to migrate to.")
+    elif instance.status not in (1, 3, 5):
+        return _("A VM migrates when it is running, paused or shut off.")
+    elif instance.snapshots:
+        return _("A VM with snapshots cannot be migrated: its snapshots stay on this host. Delete them first.")
+    elif any(host_devices):
+        return _("A VM with host devices cannot be migrated: the destination may not have them. Remove them first.")
+    else:
+        return None
 
 
 @require_POST

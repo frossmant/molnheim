@@ -1,0 +1,101 @@
+from unittest.mock import Mock, patch
+from uuid import uuid4
+
+from django.contrib.auth import get_user_model
+from django.test import TestCase
+from django.urls import reverse
+from libvirt import libvirtError
+
+from computes.models import Cluster, Compute
+from operations.models import Operation
+from storages.jobs import ClusterPool
+from storages.models import ClusterStorage, PoolSharing
+from storages.sharing import discover, verify_marker
+from vrtManager.util import OperationError
+
+
+def pool(name="images", kind="netfs"):
+    return dict(name=name, type=kind, path="/mnt/" + name, status=1, pool_uuid=name + "-id",
+                source_id=[[["nas", ""]], "/" + name, "nfs"] if kind == "netfs" else None,
+                size=100, free=10)
+
+
+class ClusterStorageTests(TestCase):
+    def setUp(self):
+        self.client.force_login(get_user_model().objects.create_superuser("operator", password="pw"))
+        self.hosts = [Compute.objects.create(name=f"kvm{i}", hostname=f"192.0.2.{i}", cluster="lab", type=4)
+                      for i in (1, 2)]
+        self.cluster = Cluster.objects.get(name="lab")
+        self.url = reverse("storage_pools") + "?site=Default&customer=&cluster=lab"
+        self.conns = {h.pk: Mock() for h in self.hosts}
+        self.a, self.b = self.conns.values()
+        self.a.get_storages_info.return_value = [pool(), pool("one"), pool("gfs", "dir")]
+        self.b.get_storages_info.return_value = [pool(), pool("gfs", "dir")]
+        patcher = patch("storages.sharing.connect", side_effect=lambda h: self.conns[h.pk])
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def test_inventory_and_warnings(self):
+        page = self.client.get(self.url)
+        for label in ("Add Storage Pool", "Set Backup Pool", "Set Media Pool"):
+            self.assertContains(page, label)
+        matrix = self.client.get(self.url + "&matrix=1")
+        self.assertIn("90 B used · 10 B free · 100 B total", " ".join(matrix.content.decode().split()))
+        self.assertContains(matrix, 'aria-valuenow="90"')
+        self.assertEqual([r["name"] for r in matrix.context["choices"]], ["images"])
+        self.assertEqual([r["name"] for r in matrix.context["candidates"]], ["gfs"])
+        self.assertNotContains(matrix, "/mnt/one")
+        self.b.get_storages_info.return_value = []
+        self.assertContains(self.client.get(self.url + "&matrix=1"), "images · kvm2 · Missing pool")
+        self.b.get_storages_info.return_value = [dict(pool(), status=0)]
+        self.assertContains(self.client.get(self.url + "&matrix=1"), "images · kvm2 · Stopped")
+        self.b.get_storages_info.side_effect = libvirtError("offline")
+        self.assertContains(self.client.get(self.url + "&matrix=1"), "images · kvm2 · Host unreachable")
+
+    def submit(self, **params):
+        response = self.client.post(self.url, dict(members=list(self.conns), submission_key=uuid4().hex, **params))
+        self.assertEqual(response.status_code, 302)
+        op = Operation.objects.get(kind="pool.cluster")
+        ClusterPool().run(op, Mock())
+
+    @patch("storages.sharing.verify_marker")
+    def test_directory_creation(self, probe):
+        for c in self.conns.values():
+            c.create_storage.side_effect = lambda *a, conn=c, **kw: conn.get_storages_info.return_value.append(
+                pool("cluster", "dir"))
+        self.submit(create="1", stg_type="dir", name="cluster", target="/mnt/cluster")
+        for c in self.conns.values():
+            c.create_storage.assert_called_once_with("dir", "cluster", "", "/mnt/cluster", existing=True)
+        probe.assert_called_once()
+        self.assertTrue(PoolSharing.objects.get(name="cluster").checked)
+
+    def test_marker_cleanup_on_failure(self):
+        self.b._find_volume.return_value = None
+        with self.assertRaises(OperationError):
+            verify_marker([self.a, self.b], "gfs", [])
+        self.a.upload_volume.return_value.delete.assert_called_once_with(0)
+
+    @patch("vrtManager.backup.target_pool")
+    @patch("storages.sharing.verify_marker")
+    def test_media(self, probe, target):
+        self.submit(role="media", pool="images")
+        self.assertEqual(Compute.objects.filter(iso_pool="images").count(), 2)
+        self.assertEqual(ClusterStorage.objects.get().media, "images")
+        self.b.get_storages_info.return_value = [dict(pool(), refresh_failed=True)]
+        self.assertContains(self.client.get(self.url + "&matrix=1"), "images · kvm2 · Refresh failed")
+
+    @patch("vrtManager.backup.target_pool")
+    @patch("storages.sharing.verify_marker")
+    def test_backup(self, probe, target):
+        target.return_value.UUIDString.return_value = "images-id"
+        self.submit(role="backup", pool="images")
+        self.assertEqual(ClusterStorage.objects.get().backup.pools.count(), 2)
+        self.b.get_storages_info.return_value = []
+        result = discover(self.cluster, self.hosts)
+        self.assertTrue(result["rows"][0]["is_backup"])
+        self.assertFalse(result["rows"][0]["eligible"])
+
+    def test_directory_needs_verification(self):
+        with self.assertRaises(OperationError):
+            self.submit(role="backup", pool="gfs")
+        self.assertFalse(ClusterStorage.objects.exists())

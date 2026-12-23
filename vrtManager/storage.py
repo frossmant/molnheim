@@ -1,5 +1,6 @@
 from django.utils.translation import gettext_noop
 import contextlib
+import hashlib
 
 import libvirt
 from lxml import etree
@@ -8,6 +9,19 @@ from vrtManager.connection import wvmConnect
 
 # pools whose volumes are files: they take any image format
 FILE_POOL_TYPES = ("dir", "fs", "netfs")
+
+
+def pool_source(doc):
+    """Only public identifiers, never authentication material."""
+    kind = doc.get("type")
+    hosts = sorted([h.get("name", "").lower(), h.get("port", "6789" if kind == "rbd" else "")]
+                   for h in doc.findall("source/host"))
+    if kind == "netfs" and hosts and doc.find("source/dir") is not None:
+        return [hosts, doc.find("source/dir").get("path"), doc.find("source/format").get("type")
+                if doc.find("source/format") is not None else "auto"]
+    if kind == "rbd" and hosts and doc.findtext("source/name"):
+        return [hosts, doc.findtext("source/name"), doc.findtext("source/namespace")]
+    return None
 
 
 def rbd_source_children(pool):
@@ -42,37 +56,50 @@ def volume_details(vol):
 
 
 class wvmStorages(wvmConnect):
-    def get_storages_info(self):
+    def get_storages_info(self, *, tolerate_errors=False):
         """Each pool's state, autostart, type, path (an RBD pool's Ceph pool),
         volume count, size, free space and the percent used. An active pool
         is refreshed first: libvirt measures its space only when it is
         refreshed, so two hosts sharing a pool's storage told different free
         space, each as of its own last refresh."""
-        get_storages = self.get_storages()
         storages = []
-        for pool in get_storages:
-            stg = self.get_storage(pool)
-            stg_status = stg.isActive()
-            if stg_status:
-                with contextlib.suppress(libvirt.libvirtError):  # refused while a volume is cloned in it
-                    stg.refresh(0)
-            doc = etree.fromstring(stg.XMLDesc(0))
-            stg_vol = len(stg.listVolumes()) if stg_status else None
-            _state, stg_size, _allocation, stg_free = stg.info()
-            storages.append(
-                {
-                    "name": pool,
-                    "status": stg_status,
-                    "autostart": stg.autostart(),
-                    "type": doc.get("type"),
-                    "path": util.get_xpath(doc, "/pool/target/path") or util.get_xpath(doc, "/pool/source/name"),
-                    "volumes": stg_vol,
-                    "size": stg_size,
-                    "free": stg_free,
-                    "used_percent": (stg_size - stg_free) * 100 / stg_size if stg_size else 0,
-                }
-            )
+        for pool in self.get_storages():
+            try:
+                storages.append(self._pool_info(pool))
+            except libvirt.libvirtError:
+                if not tolerate_errors:
+                    raise
+                storages.append(dict(name=pool, status=False, unreadable=True, type="", path=""))
         return storages
+
+    def _pool_info(self, pool):
+        stg = self.get_storage(pool)
+        stg_status = stg.isActive()
+        refresh_failed = False
+        if stg_status:
+            try:
+                stg.refresh(0)
+            except libvirt.libvirtError:
+                refresh_failed = True
+        doc = etree.fromstring(stg.XMLDesc(0))
+        volumes = sorted(stg.listVolumes()) if stg_status else []
+        stg_vol = len(volumes) if stg_status else None
+        _state, stg_size, _allocation, stg_free = stg.info()
+        return {
+            "name": pool,
+            "pool_uuid": doc.findtext("uuid"),
+            "refresh_failed": refresh_failed,
+            "contents": hashlib.sha256(repr(volumes).encode()).hexdigest(),
+            "source_id": pool_source(doc),
+            "status": stg_status,
+            "autostart": stg.autostart(),
+            "type": doc.get("type"),
+            "path": util.get_xpath(doc, "/pool/target/path") or util.get_xpath(doc, "/pool/source/name"),
+            "volumes": stg_vol,
+            "size": stg_size,
+            "free": stg_free,
+            "used_percent": (stg_size - stg_free) * 100 / stg_size if stg_size else 0,
+        }
 
     def define_storage(self, xml, flags):
         """Define the pool, start it with flags and set it to autostart. A
@@ -97,7 +124,7 @@ class wvmStorages(wvmConnect):
                 return self.get_storage(pool_name)
         return None
 
-    def create_storage(self, stg_type, name, source, target):
+    def create_storage(self, stg_type, name, source, target, *, existing=False):
         xml = f"""<pool type='{stg_type}'>
                  <name>{name}</name>"""
         if stg_type == "logical":
@@ -113,6 +140,8 @@ class wvmStorages(wvmConnect):
                        <path>{target}</path>
                   </target>
                 </pool>"""
+        if existing and stg_type == "dir":
+            return self.define_storage(xml, 0)
         # builds the dir pool's directory or the logical pool's volume group
         try:
             return self.define_storage(xml, libvirt.VIR_STORAGE_POOL_CREATE_WITH_BUILD)
@@ -361,7 +390,7 @@ class wvmStorage(wvmConnect):
         disk_owner_uid=0,
         disk_owner_gid=0,
     ):
-        size = int(size) * 1073741824
+        size = int(size * 1073741824) if isinstance(size, float) else int(size) * 1073741824
         if self.get_type() in FILE_POOL_TYPES:
             name += f".{vol_fmt}" if vol_fmt in ("qcow", "qcow2") else ".img"
             alloc = 0

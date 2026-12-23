@@ -25,8 +25,8 @@ $(document).ajaxError(function (event, xhr) {
     }
 });
 
-async function panelFetch(url) {
-    const response = await fetch(url, {headers: {"X-Requested-With": "XMLHttpRequest"}, cache: "no-store"});
+async function panelFetch(url, signal) {
+    const response = await fetch(url, {signal, headers: {"X-Requested-With": "XMLHttpRequest"}, cache: "no-store"});
     if (response.status === 401) sessionEnd();
     if (!response.ok || response.redirected) throw new Error("Panel request failed");
     return response;

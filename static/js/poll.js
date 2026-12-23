@@ -57,6 +57,7 @@ function pageInUse() {
         || !!(active && active.matches && active.matches("input, select, textarea"))
         || !!(window.xmlEditUnsaved && window.xmlEditUnsaved())
         || (typeof bulkPowerChosen === "function" && bulkPowerChosen())  // the VM list's bulk form in use (bulk_power.js)
+        || !!document.querySelector('#backup-create[aria-busy="true"]:not([hidden])')
         || !!document.querySelector("button[data-busy]")  // a form being sent (submit_busy.js)
         || !!window.sessionEnded;  // signed out: the page keeps its notice (session_end.js)
 }

@@ -136,15 +136,52 @@
     const backupForm = document.getElementById("backup-create");
     if (backupForm) {
         const warning = document.getElementById("backup-check");
+        const notice = document.getElementById("backup-request");
+        const submit = backupForm.querySelector("button[type=submit]");
+        backupForm.addEventListener("submit", async event => {
+            if (!window.resourceJobPanel) return;
+            event.preventDefault();
+            if (backupForm.hasAttribute("aria-busy") || submit.disabled) return;
+            backupForm.setAttribute("aria-busy", "true");
+            submit.disabled = true;
+            notice.hidden = false;
+            notice.textContent = notice.dataset.sending;
+            try {
+                const response = await fetch(backupForm.action, {
+                    method: "POST", body: new FormData(backupForm), redirect: "error",
+                    headers: {"Accept": "application/json", "X-Requested-With": "XMLHttpRequest"},
+                    signal: AbortSignal.timeout(30000)
+                });
+                if (response.status === 401) sessionEnd();
+                const data = await response.json();
+                if (response.status !== 202 || !data.job) {
+                    notice.textContent = data.error || notice.dataset.unknown;
+                    return;
+                }
+                backupForm.hidden = true;
+                backupForm.elements.submission_key.value = data.next_key;
+                const link = document.createElement("a");
+                link.href = data.url;
+                link.textContent = notice.dataset.accepted;
+                notice.replaceChildren(link);
+                window.resourceJobPanel.track(data.job);
+            } catch {
+                // A lost response can still mean admission. Keep the key for an idempotent retry.
+                notice.textContent = notice.dataset.unknown;
+            } finally {
+                submit.disabled = false;
+                backupForm.removeAttribute("aria-busy");
+            }
+        });
         async function checkBackup() {
             if (backupForm.hasAttribute("aria-busy")) return;
             backupForm.setAttribute("aria-busy", "true");
-            backupForm.hidden = warning.hidden = true;
+            notice.hidden = backupForm.hidden = warning.hidden = true;
             const spinner = document.getElementById("backup-spinner");
             spinner.hidden = false;
             let problem = warning.dataset.error;
             try {
-                const response = await panelFetch(location.pathname + "?fragment=backup-check");
+                const response = await panelFetch(location.pathname + "?fragment=backup-check", AbortSignal.timeout(15000));
                 const data = await response.json();
                 if (response.ok && typeof data.problem === "string") problem = data.problem;
             } catch {

@@ -96,6 +96,9 @@ class StorageViewSet(viewsets.ViewSet):
             compute.hostname, compute.login, compute.password, compute.type, pk
         )
         # not while a job (a download, a copy) works in it
+        from storages.models import managed_pool
+        if managed_pool(compute, pk):
+            return Response({"detail": _("Managed by cluster")}, status=400)
         with claims.hold(pool_stop_claims(compute, pk)), \
                 audit(request, compute, f"Storage pool {pk}", "stop"):
             ret = conn.stop()

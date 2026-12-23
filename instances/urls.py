@@ -2,11 +2,13 @@ from django.urls import path
 
 from . import views
 from .views.manage import manage
+from .views.quick import quick_action
 from .views.hardware import rename_vm
 
 app_name = "instances"
 
 urlpatterns = [
+    path("<int:pk>/quick/<str:action>/", quick_action, name="quick_action"),
     path("", views.index, name="index"),
     path("<int:pk>/rename/", rename_vm, name="rename_vm"),
     path("<int:pk>/manage/", manage, name="manage"),

@@ -24,8 +24,11 @@
           <a class="nav-link {{ dash }}" href="{% url 'index' %}" aria-label="{% trans 'Dashboard' %}" title="{% trans 'Dashboard' %}"{% if dash %} aria-current="page"{% endif %}><i class="bi bi-speedometer2"></i><span class="dashboard-label">{% trans "Dashboard" %}</span></a>
         </li>
         {% if request.user.is_superuser %}
-        {% class_active request '^/(instances/(?!flavor)|computes|inventory/hosts/)' as here %}
-        {% if active_cluster %}{% view_active request 'storage_pools' as cluster_storage %}{% endif %}
+        {% class_active request '^/(instances/|computes|inventory/hosts/)' as here %}
+        {% if active_cluster %}
+        {% if request.resolver_match.view_name == 'vmbackups:index' %}{% view_active request 'vmbackups:index' as here %}{% endif %}
+        {% view_active request 'storage_pools' as cluster_storage %}
+        {% endif %}
         <li class="nav-item">
           <a class="nav-link {{ here }} {{ cluster_storage }}" href="{% url 'computes' %}?inventory=1"{% if here or cluster_storage %} aria-current="page"{% endif %}>{% bs_icon 'pc-display' %} <span>{% trans "Infrastructure" %}</span></a>
         </li>
@@ -36,20 +39,12 @@
         </li>
         {% endif %}
         {% if request.user.is_superuser %}
-        {% class_active request '^/instances/flavor' as here %}
-        <li class="nav-item">
-          <a class="nav-link {{ here }}" href="{% url 'instances:flavors' %}?tab=templates"{% if here %} aria-current="page"{% endif %}>{% bs_icon 'layers' %} <span>{% trans "Templates" %}</span></a>
-        </li>
         {% if not active_cluster %}
         {% view_active request 'storage_pools' as here %}
         <li class="nav-item top-menu-only">
           <a class="nav-link metric-link {{ here }}" href="{% url 'storage_pools' %}" title="{% trans 'Storage pools' %}"{% if here %} aria-current="page"{% endif %}><i class="bi bi-device-hdd"></i> <span>{% trans "Storage pools" %}</span></a>
         </li>
         {% endif %}
-        {% endif %}
-        {% if request.user.is_superuser %}
-        {% class_active request '^/backups/(?!panel/)' as backups %}
-        <li class="nav-item"><a class="nav-link {{ backups }}" href="{% url 'vmbackups:index' %}"{% if backups %} aria-current="page"{% endif %}>{% bs_icon 'archive' %} <span>{% trans "Backups" %}</span></a></li>
         {% endif %}
         {% class_active request '^/jobs' as here %}
         {% nav_job_counts request.user as counts %}
@@ -61,9 +56,6 @@
           </a>
         </li>
         {% if request.user.is_superuser %}
-        <li class="nav-item">
-          <a title="{% trans 'System health' %}" class="nav-link metric-link {% view_active request 'admin:health' %}" href="{% url 'admin:health' %}"{% if request.resolver_match.url_name == "health" %} aria-current="page"{% endif %}><i class="bi bi-activity" aria-hidden="true"></i> <span>{% trans "System health" %}</span></a>
-        </li>
         <li class="nav-item">
           <a title="{% trans 'Performance' %}" class="nav-link metric-link {% view_active request 'tuning' %}" href="{% url 'tuning' %}"{% if request.resolver_match.url_name == "tuning" %} aria-current="page"{% endif %}><i class="bi bi-speedometer" aria-hidden="true"></i> <span>{% trans "Performance" %}</span></a>
         </li>

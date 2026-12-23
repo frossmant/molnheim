@@ -29,6 +29,8 @@ def administration_section(request):
     match = request.resolver_match
     if not match:
         return ""
+    if match.view_name == "admin:health":
+        return "health"
     if match.view_name == "vmbackups:panel":
         return "panel"
     if match.view_name == "appsettings":
@@ -64,6 +66,15 @@ def class_active(request, pattern):
 
 
 BINARY_UNITS = ("B", "KiB", "MiB", "GiB", "TiB", "PiB")
+
+
+@register.filter
+def pool_usage(pool):
+    size, free = pool.get("size"), pool.get("free")
+    if not isinstance(size, (int, float)) or not isinstance(free, (int, float)) or not size or not 0 <= free <= size:
+        return None
+    used = size - free
+    return dict(pool, used=used, used_percent=100 * used / size)
 
 
 @register.filter

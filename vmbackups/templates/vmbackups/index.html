@@ -11,18 +11,20 @@
 {% block page_heading %}{% if scope_title %}{{ scope_title }} · {% endif %}{% trans "Backups" %}{% endblock page_heading %}
 
 {% block page_heading_extra %}
-{% if not scope_group %}
+{% if not active_cluster %}
 <form method="get" data-filter-form>
 <select class="form-select form-select-sm" aria-label="{% trans 'Backup scope' %}" name="scope">
 <option value="">{% trans "All organizations" %}</option>
 {% for org in orgs %}<option value="org:{{ org }}" {% if selected_scope == "org:"|add:org %}selected{% endif %}>{{ org|default:"Default" }}</option>{% endfor %}
 <optgroup label="{% trans 'Clusters' %}">{% for c in scopes %}<option value="{{ c.pk }}" {% if selected_scope == c.pk|stringformat:"s" or active_cluster == c.pk %}selected{% endif %}>{{ c }}</option>{% endfor %}</optgroup>
 </select></form>
+{% endif %}
+{% if not scope_group %}
 <a class="btn btn-primary btn-sm" href="{% url 'vmbackups:policies' %}">{% trans "Schedules" %}</a>
 {% endif %}
 {% endblock %}
 {% block content %}
-{% if scope_group %}{% include "fleet_context.html" %}{% endif %}
+{% if active_cluster %}{% include "fleet_context.html" %}{% endif %}
 <section class="card mb-3">
 <h2 class="card-header h6">{% trans "Scheduled backups" %}</h2>
 <div class="card-body d-flex flex-wrap gap-4">{% for label,count in outcomes %}<span>{{ label }} <strong>{{ count }}</strong></span>{% endfor %}</div>
@@ -35,7 +37,7 @@
 <td class="{% if status == 'failed' %}text-danger{% elif status == 'succeeded' %}text-success{% elif status == 'skipped' %}text-warning{% endif %}">{{ label }}</td></tr>
 {% endfor %}</tbody></table></div>{% else %}<p class="px-3 text-body-secondary">{% trans "No scheduled VMs." %}</p>{% endif %}
 </section>
-<details class="card mb-3" {% if scope_group %}open{% endif %}>
+<details class="card mb-3" {% if active_cluster %}open{% endif %}>
 <summary class="card-header">{% trans "Backup protection" %} · {{ covered }}/{{ coverage|length }}
 <span class="ms-3">{% trans "Verified" %} {{ verified }}</span>
 <span class="ms-3">{% trans "Unprotected" %} {{ missing }}</span></summary>

@@ -1,4 +1,29 @@
 (() => {
+    document.addEventListener('click', async event => {
+        const link = event.target.closest('a[data-cluster-dialog]');
+        if (!link || event.ctrlKey || event.metaKey || event.shiftKey || !window.HTMLDialogElement) return;
+        event.preventDefault();
+        try {
+            const response = await fetch(link.href);
+            const page = new DOMParser().parseFromString(await response.text(), 'text/html');
+            const form = page.querySelector('#cluster-editor');
+            if (!form) return location.assign(link.href);
+            const editor = document.createElement('dialog');
+            editor.className = 'bg-body text-body rounded border p-0';
+            editor.style.width = 'min(52rem, 95vw)';
+            editor.setAttribute('aria-label', link.textContent.trim());
+            form.querySelector('[data-dismiss-editor]').onclick = e => {
+                e.preventDefault();
+                editor.close();
+            };
+            editor.append(form);
+            editor.onclose = () => editor.remove();
+            document.body.append(editor);
+            editor.showModal();
+        } catch {
+            location.assign(link.href);
+        }
+    }, true);
     const tree = document.querySelector('.fleet-tree');
     if (!tree) return;
     const prefix = 'fleet.' + tree.dataset.user + '.';
@@ -162,12 +187,79 @@
             }
         };
     }
+    const quick = document.getElementById('quick-vm');
+    const content = quick.querySelector('[data-content]');
+    quick.querySelector('[data-cancel]').onclick = () => quick.close();
+    quick.onclose = () => content.replaceChildren();
+
+    async function quickAction(link, source) {
+        quick.querySelector('h2').textContent = link.textContent.trim();
+        quick.querySelector('[data-vm]').textContent = source.querySelector('span').textContent;
+        quick.querySelector('[data-full]').href = link.href;
+        const loading = document.createElement('span');
+        loading.textContent = quick.dataset.loading;
+        content.replaceChildren(loading);
+        quick.showModal();
+        try {
+            const response = await panelFetch(link.dataset.quick);
+            const html = await response.text();
+            if (!loading.isConnected || !quick.open) return;
+            content.innerHTML = html;
+            const form = content.querySelector('form');
+            if (!form) return;
+            form.querySelector('input:not([type=hidden]), select').focus();
+            const submit = form.querySelector('[type=submit]');
+            form.onsubmit = event => {
+                if (submit.disabled) event.preventDefault();
+                submit.disabled = true;
+            };
+            if (!form.dataset.plan) return;
+            const host = form.elements.compute_id;
+            const storage = form.querySelector('[data-storage]');
+            let revision = 0;
+            host.onchange = async () => {
+                const current = ++revision;
+                submit.disabled = true;
+                storage.replaceChildren();
+                if (form.elements.live_migrate) {
+                    const live = host.selectedOptions[0].hasAttribute('data-peer');
+                    form.elements.live_migrate.disabled = !live;
+                    form.querySelector('[data-live]').hidden = !live;
+                    form.querySelector('[data-pause]').hidden = !host.value || live;
+                }
+                if (!host.value) return;
+                storage.textContent = quick.dataset.checking;
+                try {
+                    const url = new URL(form.dataset.plan, location.href);
+                    url.searchParams.set('compute_id', host.value);
+                    const plan = await (await panelFetch(url)).text();
+                    if (current !== revision || !form.isConnected) return;
+                    storage.innerHTML = plan;
+                    for (const field of storage.querySelectorAll('[id], label[for]')) {
+                        if (field.id) field.id = 'quick-' + field.id;
+                        if (field.htmlFor) field.htmlFor = 'quick-' + field.htmlFor;
+                    }
+                    submit.disabled = !!storage.querySelector('[data-refused]') || !plan.trim();
+                } catch {
+                    if (current === revision) storage.textContent = quick.dataset.error;
+                }
+            };
+        } catch {
+            if (loading.isConnected) loading.textContent = quick.dataset.error;
+        }
+    }
+
     const dialog = document.getElementById('new-folder');
     dialog.querySelector('button').onclick = () => dialog.close();
     menu.onclick = event => {
         const link = event.target.closest('a');
         menu.hidePopover();
         if (!link?.hasAttribute('href') || !dialog.showModal) return;
+        if (link.dataset.quick) {
+            event.preventDefault();
+            quickAction(link, menuSource);
+            return;
+        }
         if (link.hasAttribute('data-pick-group') && menuSource.dataset.cluster) {
             event.preventDefault();
             pickGroup(menuSource);

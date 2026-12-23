@@ -102,6 +102,39 @@ class CreateBackupTests(TransactionTestCase):
         self.modes[name] = mode
         return "sha"
 
+    def test_submit_from_vm_without_reloading_or_resubmitting(self):
+        from vmbackups.utils import backup_problem
+        from operations.jobs import WAITING_FOR_RECOVERY
+
+        self.client.force_login(self.admin)
+        url = reverse("vmbackups:create", args=[self.vm.pk])
+        data = {"target": self.target.pk, "submission_key": "test-inventory-1234"}
+        response = self.client.post(url, data, HTTP_ACCEPT="application/json")
+        self.assertEqual(response.status_code, 202)
+        op = Operation.objects.get(pk=response.json()["job"])
+        self.assertEqual(op.state, Operation.QUEUED)
+        self.assertEqual(response.json()["url"], reverse("operations:job", args=[op.pk]))
+        self.assertNotEqual(data["submission_key"], response.json()["next_key"])
+        again = self.client.post(url, data, HTTP_ACCEPT="application/json")
+        self.assertEqual(again.json()["job"], str(op.pk))
+        self.assertEqual(Operation.objects.filter(kind="backup.create").count(), 1)
+        with patch("vmbackups.utils.wvmBackup") as host:
+            self.assertIn("already holds", backup_problem(self.vm))
+            host.assert_not_called()
+        Operation.objects.filter(pk=op.pk).update(state=Operation.RUNNING, phase=WAITING_FOR_RECOVERY)
+        self.assertContains(self.client.get(response.json()["url"]), "Backup status unconfirmed")
+        self.assertContains(self.client.get(reverse("operations:jobs")), "Retrying automatically")
+        self.assertEqual(self.client.post(url, data).status_code, 302)
+
+    def test_async_invalid_target(self):
+        self.client.force_login(self.admin)
+        response = self.client.post(reverse("vmbackups:create", args=[self.vm.pk]),
+                                    {"target": "invalid", "submission_key": "test-backup-1234"},
+                                    HTTP_ACCEPT="application/json")
+        self.assertEqual(response.status_code, 409)
+        self.assertIn("target", response.json()["error"])
+        self.assertFalse(Operation.objects.filter(kind="backup.create").exists())
+
     def submit(self, frozen=False):
         op = jobs.submit("backup.create", self.admin, {"instance": self.vm.pk, "target": self.target.pk, "frozen": frozen},
                          f"key-{uuid4().hex[:12]}")

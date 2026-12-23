@@ -1,0 +1,40 @@
+{% load i18n operations %}
+{% if error %}
+<p class="alert alert-warning" role="alert">{{ error }}</p>
+{% elif action == "snapshots" %}
+<form method="post" action="{% url 'instances:create_external_snapshot' instance.pk %}">
+  {% csrf_token %}{% submission_key %}
+  <input type="hidden" name="inventory" value="1">
+  <label class="form-label" for="quick-name">{% trans "Snapshot name" %}</label>
+  <input id="quick-name" class="form-control mb-3" name="name" required maxlength="64"
+         pattern="[A-Za-z0-9_\-][A-Za-z0-9._\-]{0,63}" title="{% trans 'Use letters, digits, dots, underscores or hyphens. Start with a character other than a dot.' %}">
+  <label class="form-label" for="quick-description">{% trans "Description (optional)" %}</label>
+  <input id="quick-description" class="form-control" name="description">
+  <p class="form-text">{% trans "External disk snapshot. Memory is excluded." %}</p>
+  {% if freeze %}<label class="form-check">
+    <input class="form-check-input" type="checkbox" name="quiesce" checked>
+    {% trans "Freeze guest filesystems during the snapshot" %}
+  </label>{% endif %}
+  <button class="btn btn-primary mt-3 w-100" type="submit">{% trans "Create Snapshot" %}</button>
+</form>
+{% else %}
+<form method="post" action="{% url 'instances:migrate' instance.pk %}" data-plan="{% url 'instances:migrate_plan' instance.pk %}">
+  {% csrf_token %}{% submission_key %}
+  <label class="form-label" for="quick-host">{% trans "Destination host" %}</label>
+  <select id="quick-host" class="form-select" name="compute_id" required>
+    <option value="">{% trans "Choose a host" %}</option>
+    {% for host, peer in targets %}
+      <option value="{{ host.pk }}" {% if peer %}data-peer{% endif %}>{{ host.name }} · {{ host.placement }}</option>
+    {% endfor %}
+  </select>
+  {% if instance.status == 1 %}
+  <p class="form-text" data-live hidden>{% trans "Live migration. The VM keeps running." %}</p>
+  <p class="text-warning small mt-2" data-pause hidden>{% trans "Outside this cluster the VM will pause during transfer." %}</p>
+  <input type="hidden" name="live_migrate" value="true" disabled>
+  {% elif instance.status == 3 %}<p class="form-text">{% trans "The VM will remain paused." %}</p>
+  {% else %}<p class="form-text">{% trans "The VM will remain shut off." %}</p>{% endif %}
+  <p class="form-text">{% trans "The VM definition moves to the destination. Source disk copies are retained." %}</p>
+  <div class="mt-3 small" data-storage aria-live="polite"></div>
+  <button class="btn btn-primary mt-3 w-100" type="submit" disabled>{% trans "Migrate" %}</button>
+</form>
+{% endif %}

@@ -4,7 +4,7 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 from rest_framework import serializers
 
-from operations.jobs import KINDS, action_of
+from operations.jobs import KINDS, WAITING_FOR_RECOVERY, action_of
 from operations.models import Operation
 from operations.utils import shown_label, words
 
@@ -32,6 +32,10 @@ class OperationSerializer(serializers.ModelSerializer):
         """The phase in the viewer's language; a job running past its time
         limit says so (one that can be cancelled is cancelled instead)."""
         phase = _(op.phase) if op.phase else ""
+        if op.kind == "backup.create" and op.phase == WAITING_FOR_RECOVERY:
+            phase = _("Backup status unconfirmed. Retrying automatically. Progress shows the last update.")
+            if op.intent.get("frozen"):
+                phase = _("Guest filesystems may still be frozen. Retrying the backup and thaw checks automatically.")
         if op.state == Operation.RUNNING and op.time_limit and op.started_at \
                 and timezone.now() - op.started_at > timedelta(seconds=op.time_limit):
             return (_("%(phase)s (over its time limit)") % {"phase": phase}).strip()

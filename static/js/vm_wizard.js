@@ -24,30 +24,49 @@
     });
 
     function review() {
-        const list = form.querySelector("[data-review] dl");
+        const list = form.querySelector("[data-sections]");
+        const checks = form.querySelector("[data-checks]");
         list.replaceChildren();
-        for (const step of steps.slice(0, -1)) {
-            const values = [];
-            for (const field of step.querySelectorAll("input,select,textarea")) {
-                if (field.closest("#primary-cache[hidden]") || field.matches(":disabled, [type=hidden], [type=radio]:not(:checked), [type=checkbox]:not(:checked), .ts-control input") ||
-                    !field.value || field.id === "storage-control") continue;
-                const label = field.getAttribute("aria-label") || field.labels?.[0]?.textContent.trim() || field.name;
-                if (field.type === "checkbox") values.push(label);
-                else if (field.type === "radio") values.push(field.labels[0]?.querySelector(".fw-semibold")?.textContent || field.value);
-                else {
-                    const value = field.options ? [...field.selectedOptions].map(o => o.text.trim()).filter(Boolean).join(", ") : field.value;
-                    if (!value) continue;
-                    values.push(label ? label + ": " + value : value);
-                }
-            }
-            const key = document.createElement("dt");
-            key.className = "col-sm-3 mb-2";
-            key.textContent = step.dataset.step;
-            const value = document.createElement("dd");
-            value.className = "col-sm-9 mb-3";
-            value.textContent = values.join(" · ") || "—";
-            list.append(key, value);
+        const valid = !form.querySelector("input:invalid, select:invalid, textarea:invalid");
+        const submit = finish.querySelector("[type=submit]") || finish.querySelector("button");
+        if (submit) submit.disabled = !valid;
+        checks.className = "alert py-2 " + (valid ? "alert-success" : "alert-warning");
+        checks.textContent = valid ? checks.dataset.ready : checks.dataset.error;
+        function element(parent, tag, classes, text) {
+            const node = document.createElement(tag);
+            node.className = classes;
+            if (text) node.textContent = text;
+            parent.append(node);
+            return node;
         }
+        steps.slice(0, -1).forEach((step, index) => {
+            const column = element(list, "div", "col-12 col-xl-6");
+            const invalid = step.querySelector("input:invalid, select:invalid, textarea:invalid");
+            const card = element(column, "section", "border rounded p-3 h-100" + (invalid ? " border-warning" : ""));
+            const header = element(card, "div", "d-flex align-items-center justify-content-between mb-2");
+            element(header, "h3", "h6 mb-0", step.dataset.step);
+            const edit = element(header, "button", "btn btn-sm btn-link p-0", list.dataset.edit);
+            edit.type = "button";
+            edit.setAttribute("aria-label", list.dataset.edit + " " + step.dataset.step);
+            edit.onclick = () => { show(index); invalid?.reportValidity(); };
+            const details = element(card, "dl", "row gy-1 mb-0 small");
+            for (const field of step.querySelectorAll("input,select,textarea")) {
+                if (field.closest("#primary-cache[hidden]") || field.matches(":disabled, [data-unit], [type=hidden], [type=password], [type=radio]:not(:checked), [type=checkbox]:not(:checked), .ts-control input") ||
+                    !field.value || field.id === "storage-control") continue;
+                let label = field.getAttribute("aria-label") || field.labels?.[0]?.textContent.trim() || field.name;
+                let value = field.options ? [...field.selectedOptions].map(o => o.text.trim()).filter(Boolean).join(", ") : field.value;
+                if (field.type === "checkbox") value = list.dataset.enabled;
+                if (field.type === "radio") {
+                    label = step.dataset.step;
+                    value = field.labels[0]?.querySelector(".fw-semibold")?.textContent || field.value;
+                }
+                if (field.nextElementSibling?.matches("[data-unit]")) value += " " + field.nextElementSibling.value;
+                if (!label || !value) continue;
+                element(details, "dt", "col-sm-5 text-body-secondary fw-normal", label);
+                element(details, "dd", "col-sm-7 mb-0 fw-semibold", value);
+            }
+            if (!details.children.length) element(card, "span", "small text-body-secondary", list.dataset.empty);
+        });
     }
 
     function show(index, focus = true) {
@@ -114,6 +133,28 @@
         cacheObserver.observe(source, {attributes:true, attributeFilter:["disabled"]});
     }
     cacheVisibility();
+    const profile = form.querySelector("#guest-profile");
+    const help = form.querySelector("#profile-help");
+    profile.onchange = () => { help.textContent = profile.value.startsWith("windows") ? help.dataset.windows : help.dataset.linux; };
+    profile.onchange();
+    const scale = {MB: 1, GB: 1024, TB: 1048576};
+    function bindSize(input, unit) {
+        let previous = unit.value;
+        function validate() {
+            const mb = input.valueAsNumber * scale[unit.value];
+            input.setCustomValidity(!input.value || (Number.isInteger(mb) && mb >= 1 && mb <= 99999999 * 1024)
+                ? "" : form.querySelector("#extra-disks").dataset.sizeError);
+        }
+        unit.onchange = () => {
+            if (input.value) input.value = input.valueAsNumber * scale[previous] / scale[unit.value];
+            previous = unit.value;
+            validate();
+        };
+        input.addEventListener("input", () => { previous = unit.value; validate(); });
+        validate();
+    }
+    for (const unit of form.querySelectorAll("[data-unit]")) bindSize(unit.previousElementSibling, unit);
+    const restoredUnits = JSON.parse(document.getElementById("extra-unit-values").textContent);
     const disks = form.querySelector("#extra-disks");
     const add = form.querySelector("#add-disk");
     const restoredCache = JSON.parse(document.getElementById("extra-cache-values").textContent);
@@ -129,7 +170,13 @@
         const remove = document.createElement("button");
         Object.assign(remove, {type: "button", className: "btn btn-outline-danger", textContent: disks.dataset.remove});
         remove.onclick = () => { row.remove(); add.disabled = false; };
-        row.append(label, input, remove);
+        const unit = form.querySelector("[name=disk_unit]").cloneNode(true);
+        unit.name = "extra_unit";
+        unit.value = restoredUnits[index] || "GB";
+        input.step = "any";
+        input.min = "0";
+        bindSize(input, unit);
+        row.append(label, input, unit, remove);
         const source = form.querySelector("#vm_cache_mode");
         const advanced = document.createElement("details");
         advanced.className = "w-100 mt-2";

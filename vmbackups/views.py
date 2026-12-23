@@ -9,7 +9,7 @@ from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from django.conf import settings
 from django.core.paginator import Paginator
-from django.db.models import Count
+from django.db.models import Count, Q
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -101,6 +101,9 @@ def pool_state(row):
 def _change_target(request, target, subject, form):
     """Deletes the target, removes or adds a pool of it, as the form asks;
     the page to go to, or None to show the add form's errors."""
+    if target.clusterstorage_set.exists():
+        messages.error(request, _("Manage this backup pool in Cluster Storage."))
+        return redirect("vmbackups:target", target.id)
     if "delete" in request.POST:
         if target.backups.exists():
             messages.error(request, _("Backup target %(target)s has backups; delete them first") % {"target": target.name})
@@ -185,6 +188,7 @@ def target(request, target_id):
         return redirect("vmbackups:target", target.id)
     pools = [pool_state(row) for row in target.pools.select_related("compute").order_by("compute__name")]
     return render(request, "vmbackups/target.html", {"target": target, "pools": pools, "form": form,
+                                                     "managed": target.clusterstorage_set.exists(),
                                                      "backup_count": target.backups.count()})
 
 
@@ -199,16 +203,25 @@ def create(request, instance_id):
         get_instance(request.user, instance.pk, perm_type="change")
     page = reverse("instances:instance", args=[instance.pk]) + "#backups"
     raw = {"instance": instance.pk, "target": request.POST.get("target", ""), "frozen": request.POST.get("frozen", "")}
+    asynchronous = request.headers.get("Accept") == "application/json"
     try:
         op = jobs.submit("backup.create", request.user, raw, request.POST.get("submission_key", ""))
     except claims.Busy as busy:
-        messages.error(request, busy_message(busy, request.user))
+        problem = busy_message(busy, request.user)
     except (jobs.SubmissionConflict, libvirtError) as err:
-        messages.error(request, error_text(request, err))
+        problem = error_text(request, err)
     except (ValueError, BackupTarget.DoesNotExist):
-        messages.error(request, _("Choose a backup target"))
+        problem = _("Choose a backup target")
     else:
+        if asynchronous:
+            from uuid import uuid4
+            return JsonResponse({"job": str(op.pk), "url": reverse("operations:job", args=[op.pk]),
+                                 "next_key": uuid4().hex}, status=202)
         jobs.remember_job(request, op)
+        return redirect(page)
+    if asynchronous:
+        return JsonResponse({"error": str(problem)}, status=409)
+    messages.error(request, problem)
     return redirect(page)
 
 
@@ -295,6 +308,8 @@ def index(request):
             members = fleet_tree.group_members(members, group)
         rows = rows.filter(instance__in=members)
         targets = targets.filter(pk__in=rows.values("target_id"))
+    elif hosts is not None:
+        targets = targets.filter(Q(pools__compute__in=hosts) | Q(pk__in=rows.values("target_id"))).distinct()
     vm, target, state = request.GET.get("vm", "").strip(), request.GET.get("target", ""), request.GET.get("state", "")
     if vm:
         rows = rows.filter(vm_name__icontains=vm)

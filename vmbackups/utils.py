@@ -75,6 +75,10 @@ def vm_tab(instance, user):
     targets open to VM owners, and no schedule."""
     owner = not user.is_superuser
     targets = BackupTarget.objects.filter(pools__compute=instance.compute)
+    from storages.models import storage_for
+    settings = storage_for(instance.compute)
+    if settings and settings.backup_id:
+        targets = targets.filter(pk=settings.backup_id)
     rows = instance.backups.select_related("target", "operation")
     if owner:
         targets, rows = targets.filter(owners=True), rows.filter(target__owners=True)
@@ -91,6 +95,9 @@ def vm_tab(instance, user):
 
 def backup_problem(instance):
     """Check libvirt only when the user opens the tab. Jobs recheck before writing."""
+    # Avoid probing libvirt again while the worker is already copying this VM.
+    if Claim.objects.filter(resource=claims.instance_key(instance.uuid), operation__kind="backup.create").exists():
+        return gettext("A backup job already holds this VM. Check Jobs for its status.")
     c = instance.compute
     try:
         wvmBackup(c.hostname, c.login, c.password, c.type, instance.name, uuid=instance.uuid).backup_plan()

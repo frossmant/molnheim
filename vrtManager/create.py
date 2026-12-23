@@ -106,6 +106,7 @@ class wvmCreate(wvmConnect):
         tpm_model=None,
         panic_model=None,
         hostdevs=(),
+        guest_profile="",
     ):
         """
         Create VM function. firmware: BIOS, UEFI or UEFI Secure Boot, of
@@ -290,9 +291,15 @@ class wvmCreate(wvmConnect):
         xml += """
               </devices>
             </domain>"""
-        if hostdevs:
+        if hostdevs or guest_profile:
             from lxml import etree
             tree = util.xml_tree(xml)
             tree.find("devices").extend(hostdevs)
+            if guest_profile:
+                if guest_profile.startswith("windows"):
+                    tree.find("clock").set("offset", "localtime")
+                metadata = etree.SubElement(tree, "metadata")
+                ns = "urn:molnheim:guest:1"
+                etree.SubElement(metadata, "{%s}profile" % ns, nsmap={"molnheim": ns}).text = guest_profile
             xml = etree.tostring(tree, encoding="unicode")
         return self._defineXML(xml)

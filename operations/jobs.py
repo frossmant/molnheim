@@ -63,6 +63,9 @@ def get_kind(name):
     return KINDS[name]
 
 
+WAITING_FOR_RECOVERY = gettext_noop("Waiting for recovery")
+
+
 def action_of(op):
     if op.kind == "panel.change":
         action = op.result.get("action") or op.params.get("action") or ""

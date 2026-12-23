@@ -32,7 +32,7 @@
             <div class="card h-100">
                 <div class="card-header d-flex flex-wrap align-items-center gap-2">
                     <span class="fw-semibold me-auto text-break">{{ item.row.compute.name }}: {{ item.row.pool }}</span>
-                    {% if not backup_count %}
+                    {% if not backup_count and not managed %}
                     <form method="post">
                         {% csrf_token %}
                         <button type="submit" name="remove_pool" value="{{ item.row.id }}" class="btn btn-sm btn-outline-danger"
@@ -55,6 +55,7 @@
     {% endfor %}
     </div>
 
+    {% if not managed %}
     <div class="card mb-4" style="max-width: 40rem;">
         <div class="card-header fw-semibold">{% trans "Add a compute's storage pool" %}</div>
         <div class="card-body">
@@ -67,7 +68,8 @@
         </div>
     </div>
 
-    {% if not backup_count %}
+    {% endif %}
+    {% if not backup_count and not managed %}
     <form method="post">
         {% csrf_token %}
         <button type="submit" name="delete" value="1" class="btn btn-outline-danger"

@@ -1,57 +1,55 @@
 (() => {
-    const panel = document.getElementById('pool-matrix');
-    const hosts = [...panel.querySelectorAll('th[data-check]')];
-    const labels = panel.dataset;
-    async function read(host) {
-        try {
-            const response = await fetch(host.dataset.check);
-            if (!response.ok || response.redirected) return null;
-            const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
-            if (!doc.querySelector('[data-cluster-result]')) return null;
-            return new Map([...doc.querySelectorAll('[data-pool]')].map(a => [a.dataset.pool, a]));
-        } catch { return null; }
-    }
+    const controls = document.getElementById('pool-controls');
+    const matrix = document.getElementById('pool-matrix');
+    const refresh = document.getElementById('pool-refresh');
     let busy = false;
-    async function refresh() {
-        if (busy || document.hidden) return;
-        busy = true;
-        try {
-            const results = await Promise.all(hosts.map(read));
-            const names = new Set(results.flatMap(pools => pools ? [...pools.keys()] : []));
-            hosts.forEach(host => { if (host.dataset.iso) names.add(host.dataset.iso); });
-            const body = document.createElement('tbody');
-            for (const name of [...names].sort()) {
-                const row = body.insertRow();
-                const title = row.insertCell();
-                title.className = 'text-break fw-semibold';
-                title.textContent = name;
-                const types = new Set();
-                let warning = false;
-                results.forEach((pools, i) => {
-                    const pool = pools?.get(name);
-                    const active = pool?.dataset.active === '1';
-                    if (pool) types.add(pool.dataset.type);
-                    warning ||= !active;
-                    const link = document.createElement('a');
-                    link.href = pool?.getAttribute('href') || hosts[i].querySelector('a').href;
-                    link.className = active ? 'text-success' : 'text-warning';
-                    link.textContent = !pools ? labels.error : !pool ? labels.missing :
-                        (active ? labels.active : labels.inactive) + ' · ' + pool.dataset.type;
-                    if (hosts[i].dataset.iso === name) link.textContent += ' · ISO';
-                    row.insertCell().append(link);
-                });
-                if (warning || types.size > 1) {
-                    const note = document.createElement('div');
-                    note.className = 'small text-warning';
-                    note.textContent = labels.warning;
-                    title.append(note);
-                }
-            }
-            if (!names.size) body.insertRow().insertCell().textContent = results.includes(null) ? labels.error : labels.empty;
-            panel.querySelector('tbody').replaceWith(body);
-        } finally { busy = false; }
+    function editing() {
+        return document.querySelector('.modal.show, .modal[aria-modal], #pool-matrix details[open]');
     }
-    refresh();
-    setInterval(refresh, 300000);
-    document.addEventListener('visibilitychange', refresh);
+    async function load(manual = false) {
+        if (busy || document.hidden || (!manual && editing())) return;
+        busy = true;
+        refresh.disabled = true;
+        try {
+            const response = await fetch(controls.dataset.url + '&matrix=1', {cache: 'no-store', signal: AbortSignal.timeout(45000)});
+            if (!response.ok || response.redirected) throw Error();
+            const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
+            const modal = doc.getElementById('pool-role');
+            const result = doc.getElementById('matrix-result');
+            if (!modal || !result) throw Error();
+            if (!manual && editing()) return;
+            const old = document.getElementById('pool-role');
+            if (old) {
+                bootstrap.Modal.getInstance(old)?.dispose();
+                old.remove();
+            }
+            if (matrix) matrix.replaceChildren(result);
+            document.body.append(modal);
+            const form = modal.querySelector('form');
+            modal.addEventListener('show.bs.modal', event => {
+                const button = event.relatedTarget;
+                const role = button.dataset.poolRole;
+                modal.querySelector('h2').textContent = button.textContent;
+                form.elements.role.value = role;
+                const select = form.elements.pool;
+                if (select) {
+                    select.value = [...select.options].find(o => o.dataset[role] === '1')?.value || '';
+                    modal.querySelector('[data-backup-note]').hidden = role !== 'backup';
+                }
+            });
+            if (controls.hasAttribute('data-writable')) {
+                document.querySelectorAll('[data-pool-role]').forEach(button => { button.disabled = false; });
+            }
+        } catch {
+            (matrix || controls).textContent = controls.dataset.error;
+            document.querySelectorAll('[data-pool-role]').forEach(button => { button.disabled = true; });
+        } finally {
+            busy = false;
+            refresh.disabled = false;
+        }
+    }
+    refresh.addEventListener('click', () => load(true));
+    document.addEventListener('visibilitychange', () => load());
+    setInterval(load, 60000);
+    load();
 })();

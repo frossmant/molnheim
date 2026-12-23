@@ -235,17 +235,34 @@ class FlavorViewSet(viewsets.ModelViewSet):
     lookup_value_converter = "int"
     serializer_class = FlavorSerializer
 
+    def get_queryset(self):
+        from computes.models import Cluster
+        key = self.request.query_params.get("cluster")
+        if key is not None and (not key.isdecimal() or len(key) > 18):
+            return self.queryset.none()
+        return self.queryset.filter(cluster_id=key if key else Cluster.default().pk)
+
     def get_permissions(self):
         if self.action in ["list", "retrieve"]:
             return [permissions.IsAuthenticated()]
         return [IsSuperUser()]
 
     def perform_create(self, serializer):
+        from computes.models import Cluster
+        from rest_framework.exceptions import ValidationError
+        key = self.request.query_params.get("cluster")
+        cluster = get_object_or_404(Cluster, pk=key if key and key.isdecimal() and len(key) <= 18 else 0) if key else Cluster.default()
+        if self.get_queryset().filter(label=serializer.validated_data["label"]).exists():
+            raise ValidationError({"label": _("This flavor already exists.")})
         with audit(self.request, None, f"Flavor {serializer.validated_data['label']}", "add"):
-            serializer.save()
+            serializer.save(cluster=cluster)
 
     def perform_update(self, serializer):
         flavor = serializer.instance
+        label = serializer.validated_data.get("label", flavor.label)
+        if self.get_queryset().exclude(pk=flavor.pk).filter(label=label).exists():
+            from rest_framework.exceptions import ValidationError
+            raise ValidationError({"label": _("This flavor already exists.")})
         subject, before = f"Flavor {flavor.label}", snapshot(flavor)
         with audit(self.request, None, subject, "change") as entry:
             serializer.save()

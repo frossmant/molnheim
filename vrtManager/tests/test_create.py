@@ -64,14 +64,14 @@ def host(dom_cap_xml):
     return conn
 
 
-def defined(firmware, tpm_model=None):
+def defined(firmware, tpm_model=None, guest_profile=""):
     conn = wvmCreate.__new__(wvmCreate)
     conn.wvm = MagicMock()
     with patch.object(wvmCreate, "get_capabilities", return_value={"features": ["acpi"], "os_type": "hvm"}), \
             patch.object(wvmCreate, "get_dom_capabilities", return_value=DOM_CAPS):
         conn.create_instance(name="vm-1", memory=512, vcpu=1, vcpu_mode="host-model",
                              uuid="00000000-0000-4000-8000-0000000000c2", arch="x86_64", machine="q35",
-                             firmware=firmware, volumes=[], networks="", nwfilter="", virtio=True,
+                             guest_profile=guest_profile, firmware=firmware, volumes=[], networks="", nwfilter="", virtio=True,
                              listener_addr="0.0.0.0", add_cdrom="None", add_input="None", tpm_model=tpm_model)
     return etree.fromstring(conn.wvm.defineXML.call_args.args[0])
 
@@ -102,6 +102,12 @@ class HostOffersTests(SimpleTestCase):
 class DefinitionTests(SimpleTestCase):
     def features(self, tree):
         return {f.get("name"): f.get("enabled") for f in tree.findall("os/firmware/feature")}
+
+    def test_guest_profiles(self):
+        for profile, clock in (("windows2022", "localtime"), ("windows2025", "localtime"), ("leap16", "utc")):
+            tree = defined("BIOS", guest_profile=profile)
+            self.assertEqual(tree.find("clock").get("offset"), clock)
+            self.assertEqual(tree.findtext("metadata/{urn:molnheim:guest:1}profile"), profile)
 
     def test_bios_leaves_the_firmware_to_the_machine(self):
         tree = defined("BIOS")

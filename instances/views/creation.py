@@ -1,7 +1,9 @@
 # Modified for Molnheim.
 from admin.decorators import superuser_only
 from appsettings.settings import app_settings
-from computes.models import Compute
+from computes.models import Cluster, Compute
+from computes import inventory as fleet_tree
+from urllib.parse import urlencode
 from computes.utils import libvirt_compute_lock, refresh_instance_database
 from django.conf import settings
 from django.contrib import messages
@@ -150,9 +152,11 @@ def create_instance(request, compute_id, arch, machine):
         "arch": arch,
         "machine": machine,
         "extra_disks": request.POST.getlist("extra_disk"),
+        "extra_units": request.POST.getlist("extra_unit"),
         "extra_cache": request.POST.getlist("extra_cache"),
         "selected_devices": request.POST.getlist("host_devices"),
-        "flavors": Flavor.objects.order_by("id"),
+        "flavors": Flavor.objects.filter(cluster__customer=compute.customer, cluster__name=compute.cluster,
+                                         cluster__datacenter=compute.site_name).order_by("id"),
         "disk_sources": DISK_SOURCES,
         "disk_source": disk_source,
         "storages": [],  # not read: the page has no pool or network to offer
@@ -224,7 +228,6 @@ def create_instance(request, compute_id, arch, machine):
                     refused = True
                     if form.is_valid():
                         data = form.cleaned_data
-                        data["extra_disks"] = request.POST.getlist("extra_disk")
                         data["iso"] = request.POST.get("iso", "")
                         for field in ("extra_cache", "image_cache", "net_model", "nwfilter"):
                             values = request.POST.getlist(field)
@@ -260,50 +263,69 @@ def create_instance(request, compute_id, arch, machine):
     return render(request, "create_instance_w2.html", context)
 
 
+def flavor_cluster(request):
+    if "cluster_id" in request.POST:
+        key = request.POST["cluster_id"]
+        return get_object_or_404(Cluster, pk=key if key.isdecimal() and len(key) <= 18 else 0)
+    if "cluster" in request.GET:
+        return get_object_or_404(Cluster, name=request.GET["cluster"], customer=request.GET.get("customer", ""),
+                                 datacenter=request.GET.get("site", "Default"))
+    return Cluster.default()
+
+
+def flavor_url(cluster):
+    return reverse("instances:flavors") + "?" + urlencode(dict(site=cluster.datacenter, customer=cluster.customer,
+                                                              cluster=cluster.name))
+
+
 @superuser_only
-def flavors(request):
+def flavors(request, flavor_form=None):
+    cluster = flavor_cluster(request)
+    hosts = list(Compute.objects.prefetch_related("tags"))
+    navigation = fleet_tree.tree(request, hosts)
+    navigation.update(active_cluster=cluster.pk, physical_query=flavor_url(cluster).split("?")[1])
     return render(request, "instances/flavors.html", {
-        "flavors": Flavor.objects.order_by("id"), "flavor_form": FlavorForm(),
-        "templates_tab": request.GET.get("tab") == "templates",
-        "templates": Instance.objects.filter(is_template=True).select_related("compute").order_by("name"),
+        **navigation, "flavor_cluster": cluster, "flavors": Flavor.objects.filter(cluster=cluster).order_by("id"),
+        "flavor_form": flavor_form or FlavorForm(instance=Flavor(cluster=cluster)), "templates_tab": request.GET.get("tab") == "templates",
+        "templates": Instance.objects.filter(is_template=True, compute__in=[h for h in hosts if cluster.contains(h)])
+                                     .select_related("compute").order_by("name"),
     })
 
 
 def flavors_reply(request, flavor_form):
-    return render(request, "create_flavors_reply.html",
-                  {"flavors": Flavor.objects.order_by("id"), "flavor_form": flavor_form})
+    cluster = flavor_form.instance.cluster
+    return render(request, "create_flavors_reply.html", {"flavor_cluster": cluster,
+                  "flavors": Flavor.objects.filter(cluster=cluster).order_by("id"), "flavor_form": flavor_form})
 
 
 @superuser_only
 def flavor_create(request):
-    form = FlavorForm(request.POST or None)
+    cluster = flavor_cluster(request)
+    form = FlavorForm(request.POST or None, instance=Flavor(cluster=cluster))
     if form.is_valid():
         with audit(request, None, f"Flavor {form.cleaned_data['label']}", "add"):
             form.save()
         if from_script(request):
-            return flavors_reply(request, FlavorForm())
+            return flavors_reply(request, FlavorForm(instance=Flavor(cluster=cluster)))
         messages.success(request, _("Flavor created"))
-        return get_safe_redirect(request, default=reverse("instances:flavors"))
+        return get_safe_redirect(request, default=flavor_url(cluster))
     if from_script(request):
         return flavors_reply(request, form)
 
-    return render(
-        request,
-        "common/form.html",
-        {"form": form, "title": _("Create flavor")},
-    )
+    return flavors(request, flavor_form=form)
 
 
 @superuser_only
 def flavor_delete(request, pk):
-    flavor = get_object_or_404(Flavor, pk=pk)
+    cluster = flavor_cluster(request)
+    flavor = get_object_or_404(Flavor, pk=pk, cluster=cluster)
     if request.method == "POST":
         with audit(request, None, f"Flavor {flavor.label}", "delete"):
             flavor.delete()
         if from_script(request):
-            return flavors_reply(request, FlavorForm())
+            return flavors_reply(request, FlavorForm(instance=Flavor(cluster=cluster)))
         messages.success(request, _("Flavor deleted"))
-        return get_safe_redirect(request, default=reverse("instances:flavors"))
+        return get_safe_redirect(request, default=flavor_url(cluster))
 
     return render(
         request,

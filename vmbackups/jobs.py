@@ -109,6 +109,13 @@ def _proxy(instance):
     return wvmBackup(c.hostname, c.login, c.password, c.type, instance.name, uuid=instance.uuid)
 
 
+def _require_cluster_target(instance, target):
+    from storages.models import storage_for
+    settings = storage_for(instance.compute)
+    if settings and settings.backup_id and settings.backup_id != target.pk:
+        raise util.OperationError(_("Choose the cluster backup pool."))
+
+
 def _target_row(target, compute):
     row = target.pool_on(compute)
     if row is None:
@@ -303,7 +310,7 @@ class CreateBackup(Kind):
     VM's with libvirt's push backup, from one instant (the live clone's)."""
 
     name = "backup.create"
-    label = _("Back up VM")
+    label = _("Backup Virtual Machine")
     cancellable = True  # libvirt aborts a push backup; an offline copy stops before its next disk
     progress_bytes = True
 
@@ -320,6 +327,7 @@ class CreateBackup(Kind):
         _may_use(user, instance, target)
         if not user.is_superuser and (params["policy"] or params["deadline"]):
             raise PermissionDenied  # only a schedule asks for those
+        _require_cluster_target(instance, target)
         _target_row(target, instance.compute)
         proxy = _proxy(instance)
         _backup_quota(user, _estimate(proxy.backup_plan()))
@@ -338,6 +346,7 @@ class CreateBackup(Kind):
 
     def run(self, op, ctx):
         instance, target, row, proxy, pool, plan = _checked(op)
+        _require_cluster_target(instance, target)
         if op.params.get("policy"):
             # after the host's checks, which may have waited for it: a schedule's backup starts in its window,
             # and on no host gone into maintenance (one by hand may)

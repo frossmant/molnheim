@@ -8,7 +8,7 @@ from logs.audit import audit_vm
 from operations import claims, jobs
 from operations.utils import busy_message
 from molnheim.middleware import error_text
-from . import _back, get_instance, serialize_instance_mutation
+from . import _back, get_instance, get_safe_redirect, serialize_instance_mutation
 
 
 @require_POST
@@ -65,6 +65,8 @@ def _snapshot_job(request, pk, kind, params):
         messages.error(request, error_text(request, err))
     else:
         jobs.remember_job(request, op)
+    if request.POST.get("inventory"):
+        return get_safe_redirect(request)
     return _back(request, pk, "snapshots")
 
 

@@ -47,7 +47,7 @@ class AlertTests(TestCase):
         jobs.finish(self.op("backup.create"), jobs.Outcome(Operation.SUCCEEDED))
         alerts.send()
         subjects = [m.subject for m in mail.outbox]
-        self.assertEqual(subjects, ["Molnheim: Job failed: Back up VM: vm1 2026-11-19 03:00",
+        self.assertEqual(subjects, ["Molnheim: Job failed: Backup Virtual Machine: vm1 2026-11-19 03:00",
                                     "Molnheim: Job ended uncertain: Clone VM: vm1 2026-11-19 03:00"])
         Alert.objects.all().delete()
         mail.outbox.clear()

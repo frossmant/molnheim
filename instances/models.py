@@ -17,8 +17,17 @@ from vrtManager.instance import PERSISTENT_XML, wvmInstance
 from .states import DISK_ERRORS, REASONS
 
 
+def default_flavor_cluster():
+    from computes.models import Cluster
+    return Cluster.default().pk
+
+
 class Flavor(models.Model):
-    label = models.CharField(_("label"), max_length=12, unique=True)
+    cluster = models.ForeignKey("computes.Cluster", on_delete=models.CASCADE, default=default_flavor_cluster)
+    label = models.CharField(_("label"), max_length=12)
+
+    class Meta:
+        unique_together = (("cluster", "label"),)
     memory = models.IntegerField(_("memory"))
     vcpu = models.IntegerField(_("vcpu"))
     disk = models.IntegerField(_("disk"))

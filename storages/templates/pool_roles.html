@@ -1,0 +1,6 @@
+{% load i18n static %}
+<button type="button" class="btn btn-outline-secondary" id="pool-refresh">{% trans "Refresh" %}</button>
+<button type="button" class="btn btn-outline-secondary" data-pool-role="backup" data-bs-toggle="modal" data-bs-target="#pool-role" disabled>{% trans "Set Backup Pool" %}</button>
+<button type="button" class="btn btn-outline-secondary" data-pool-role="media" data-bs-toggle="modal" data-bs-target="#pool-role" disabled>{% trans "Set Media Pool" %}</button>
+<div id="pool-controls" data-url="{{ storage_url }}" data-error="{% trans 'Could not load shared pools. Refresh to retry.' %}" {% if writable %}data-writable{% endif %}></div>
+<script defer src="{% static 'js/pool_matrix.js' %}"></script>

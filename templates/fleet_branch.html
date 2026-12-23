@@ -29,15 +29,15 @@
         <a class="text-danger" data-question="{% trans 'Delete this cluster and all its empty groups?' %}" href="{% url 'placement' %}?change=delete_cluster&amp;manage={{ branch.pk }}">{% trans "Delete cluster" %}</a>
         {% endif %}
         <a href="{% url 'placement' %}?change=move_cluster&amp;manage={{ branch.pk }}">{% trans "Move cluster" %}</a>
-        <a data-edit="{{ branch.name }}" href="{% url 'placement' %}?change=cluster&amp;manage={{ branch.pk }}&amp;old={{ branch.name|urlencode }}">{% trans "Edit Cluster" %}</a>
+        <a data-cluster-dialog href="{% url 'placement' %}?manage={{ branch.pk }}&amp;dialog=edit">{% trans "Edit Cluster" %}</a>
         <a href="{% url 'computes' %}?{{ branch.query }}">{% trans "Cluster overview" %}</a>
-        <a href="{% url 'placement' %}?manage={{ branch.pk }}">{% trans "Add or remove hosts" %}</a>
+        <a data-cluster-dialog href="{% url 'placement' %}?manage={{ branch.pk }}&amp;dialog=members">{% trans "Add or remove hosts" %}</a>
         <a href="{% url 'placement' %}?manage={{ branch.pk }}&amp;group=1">{% trans "Add Group" %}</a>
         <a href="{% url 'storage_pools' %}?{{ branch.query }}">{% trans "Storage" %}</a>
         <a href="{% url 'balance' %}?{{ branch.query }}">{% trans "Balance" %}</a>
         <a href="{% url 'instances:index' %}?new=1&amp;{{ branch.query }}">{% trans "Add virtual machine" %}</a>
       {% elif branch.kind == "physical" and branch.cluster_id %}
-        <a href="{% url 'placement' %}?manage={{ branch.cluster_id }}">{% trans "Add or remove hosts" %}</a>
+        <a data-cluster-dialog href="{% url 'placement' %}?manage={{ branch.cluster_id }}&amp;dialog=members">{% trans "Add or remove hosts" %}</a>
       {% elif branch.kind == "logical" and branch.cluster_id %}
         <a href="{% url 'placement' %}?manage={{ branch.cluster_id }}&amp;group=1">{% trans "Add Group" %}</a>
         <a href="{% url 'instances:index' %}?new=1&amp;{{ branch.query }}">{% trans "Add virtual machine" %}</a>
@@ -78,8 +78,8 @@
         {% if console_url %}
         <a href="{{ console_url }}" data-window="console-{{ vm.uuid }}"><i class="bi bi-terminal" aria-hidden="true"></i> {% trans "Open Console" %}</a>
         {% endif %}
-        <a href="{{ detail }}#snapshots"><i class="bi bi-camera" aria-hidden="true"></i> {% trans "Create Snapshot" %}</a>
-        <a href="{{ detail }}#migrate"><i class="bi bi-arrow-left-right" aria-hidden="true"></i> {% trans "Migrate to new host" %}</a>
+        <a data-quick="{% url 'instances:quick_action' vm.pk 'snapshots' %}" href="{{ detail }}#snapshots"><i class="bi bi-camera" aria-hidden="true"></i> {% trans "Create Snapshot" %}</a>
+        <a data-quick="{% url 'instances:quick_action' vm.pk 'migrate' %}" href="{{ detail }}#migrate"><i class="bi bi-arrow-left-right" aria-hidden="true"></i> {% trans "Migrate to new host" %}</a>
         <a href="{{ detail }}#settings"><i class="bi bi-gear-wide-connected" aria-hidden="true"></i> {% trans "Edit settings" %}</a>
         <a data-pick-group href="{{ detail }}?group_picker=1"><i class="bi bi-folder" aria-hidden="true"></i> {% trans "Move to group" %}</a>
       </template>

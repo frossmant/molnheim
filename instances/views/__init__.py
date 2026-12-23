@@ -371,17 +371,8 @@ def _instance_page(request, pk, instance, compute):
         request.user.is_superuser or bool(usb_hostdevs or pci_hostdevs or other_hostdevs))
     show_settings = show_settings or show_hostdevs
 
-    # what keeps the Migrate tab from migrating the VM to any destination
-    if computes_count == 1:
-        migrate_refusal = _("There is no other host to migrate to.")
-    elif instance.status not in (1, 3, 5):
-        migrate_refusal = _("A VM migrates when it is running, paused or shut off.")
-    elif instance.snapshots:
-        migrate_refusal = _("A VM with snapshots cannot be migrated: its snapshots stay on this host. Delete them first.")
-    elif usb_hostdevs or pci_hostdevs or other_hostdevs:
-        migrate_refusal = _("A VM with host devices cannot be migrated: the destination may not have them. Remove them first.")
-    else:
-        migrate_refusal = None
+    from .migration import migration_refusal
+    migrate_refusal = migration_refusal(instance, computes_count, (usb_hostdevs, pci_hostdevs, other_hostdevs))
 
     # superusers back VMs up; not a template, which is cloned
     # superusers, and owners with the backup permission who may change the VM

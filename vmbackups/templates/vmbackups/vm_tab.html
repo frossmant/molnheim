@@ -14,6 +14,10 @@
                  data-error="{% trans 'Could not load data from the host' %}">
                 <span></span> <button type="button" class="btn btn-sm btn-outline-secondary">{% trans "Try again" %}</button>
             </div>
+            <div id="backup-request" role="status" class="mb-2 small" hidden
+                 data-sending="{% trans 'Requesting backup… You can keep using this page.' %}"
+                 data-accepted="{% trans 'Backup submitted. View job progress' %}"
+                 data-unknown="{% trans 'Submission could not be confirmed. Check Jobs before trying again.' %}"></div>
             <form id="backup-create" hidden action="{% url 'vmbackups:create' instance.id %}" method="post" aria-label="{% trans "Back up now" %}">{% csrf_token %}{% submission_key %}
                 <div class="row g-2 align-items-center">
                     <div class="col-12 col-md">

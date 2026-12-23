@@ -3,13 +3,17 @@
 <nav class="object-tabs" aria-label="{% trans 'VM group' %}">
   <a href="{% url 'instances:index' %}?{{ scope_query }}" {% if group_overview %}aria-current="page"{% endif %}><i class="bi bi-speedometer2"></i> {% trans "Overview" %}</a>
   <a href="{% url 'instances:index' %}?{{ scope_query }}&amp;tab=vms" {% if request.GET.tab == 'vms' %}aria-current="page"{% endif %}><i class="bi bi-display"></i> {% trans "Virtual Machines" %}</a>
+  {% if not logical_root %}
   <a href="{% url 'vmbackups:index' %}?{{ scope_query }}" {% if request.resolver_match.view_name == 'vmbackups:index' %}aria-current="page"{% endif %}><i class="bi bi-archive"></i> {% trans "Backups" %}</a>
+  {% endif %}
 </nav>
 {% elif active_cluster %}
 <nav class="object-tabs" aria-label="{% trans 'Cluster' %}">
   <a href="{% url 'computes' %}?{{ physical_query }}" {% if request.resolver_match.url_name == "computes" %}aria-current="page"{% endif %}><i class="bi bi-speedometer2"></i> {% trans "Overview" %}</a>
   <a href="{% url 'instances:index' %}?{{ physical_query }}" {% if request.resolver_match.view_name == "instances:index" %}aria-current="page"{% endif %}><i class="bi bi-display"></i> {% trans "Virtual Machines" %}</a>
+  <a href="{% url 'instances:flavors' %}?tab=templates&amp;{{ physical_query }}" {% if request.resolver_match.view_name == "instances:flavors" %}aria-current="page"{% endif %}><i class="bi bi-layers"></i> {% trans "Templates" %}</a>
   <a href="{% url 'storage_pools' %}?{{ physical_query }}" {% if request.resolver_match.url_name == "storage_pools" %}aria-current="page"{% endif %}><i class="bi bi-device-hdd"></i> {% trans "Storage" %}</a>
   <a href="{% url 'balance' %}?{{ physical_query }}" {% if request.resolver_match.url_name == "balance" %}aria-current="page"{% endif %}><i class="bi bi-speedometer"></i> {% trans "Balance" %}</a>
+  <a href="{% url 'vmbackups:index' %}?{{ physical_query }}" {% if request.resolver_match.view_name == 'vmbackups:index' %}aria-current="page"{% endif %}><i class="bi bi-archive"></i> {% trans "Backups" %}</a>
 </nav>
 {% endif %}

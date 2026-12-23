@@ -4,8 +4,22 @@
 
 ### Features
 
+- Cluster Templates with independent flavors, separate host membership and Edit Cluster dialogs, and System health under Administration.
+- Shared and host storage pools show used, free and total capacity with a usage meter.
+
+- Choose a guest OS and MB, GB or TB for memory and each new disk. Review settings by section and jump back to edit them before creating the VM.
+
+- Create shared pools from Cluster Storage and verify directory pools such as GFS2 with a temporary file. Host storage still supports individual pools.
+- Set one backup and one media pool per cluster. The shared storage table flags missing, stopped, changed and unreachable pools by host.
+
+- Submit VM backups without reloading the VM page. Job progress explains when the worker cannot confirm backup status and is retrying.
+
+- Create an external snapshot or check storage and migrate a VM from the inventory menu. Advanced options remain on the VM page.
+
 - Set a new default cluster, move a cluster to another site or organization, and remove empty branches with confirmation. Create clusters directly in the inventory dialog.
-- Open Logical for a VM overview, list and backup status across the entire cluster, including ungrouped guests.
+- Manage VM backups from the cluster Backups tab. Tree counts have higher contrast and backup jobs appear as “Backup Virtual Machine”.
+
+- Open Logical for a VM overview and list across the entire cluster, including ungrouped guests.
 - Start or shut down guests from the tree. VM overviews show OS and kernel details when the guest agent supplies them.
 - See total, online and offline counts on the dashboard. Paused guests and unknown states appear separately.
 - Verify or remove individual Molnheim backups in Administration.

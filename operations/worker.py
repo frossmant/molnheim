@@ -39,13 +39,15 @@ HOUSEKEEPING_EVERY = 600.0
 PERIODIC_EVERY = 60.0  # the apps' periodic tasks (jobs.register_periodic): backup schedules
 
 BACKOFF = (30, 60, 120, 300, 600)
+# A push backup may continue on the hypervisor after a monitoring interruption.
+BACKUP_BACKOFF = (5, 10, 15, 30, 60)
 WATCH_EVERY = 15
 STALL_LIMIT = 600  # a block job left at cur == end after a libvirtd restart never ends
 STALLED = gettext_noop("libvirt's merge finished copying but never completed (for example after a "
                        "libvirtd restart); check the VM before resolving")
 ABANDONED = gettext_noop("The worker that ran this job stopped responding; an administrator must make sure it "
                          "is no longer running, then resolve this job")
-WAITING = gettext_noop("Waiting for recovery")
+WAITING = jobs.WAITING_FOR_RECOVERY
 RECOVERY_LIMIT = 3600  # a host gone for good would keep its jobs and their claims forever
 UNREACHABLE = gettext_noop("Recovery could not read the job's state for an hour; check the VM, then "
                            "resolve this job")
@@ -545,11 +547,14 @@ class Scheduler:
                     return
                 n = self.attempts.get(op_id, 0)
                 self.attempts[op_id] = n + 1
-                self.next_try[op_id] = now + BACKOFF[min(n, len(BACKOFF) - 1)]
+                delays = BACKUP_BACKOFF if op.kind == "backup.create" else BACKOFF
+                self.next_try[op_id] = now + delays[min(n, len(delays) - 1)]
                 self._phase(op_id, WAITING)
                 logger.warning("recovery of job %s waits: %s%s", op_id, utils.safe_text(err), traceback_of(err))
                 return
             self.failing_since.pop(op_id, None)
+            if op.kind == "backup.create":
+                self.attempts.pop(op_id, None)
             if outcome.state == Operation.RUNNING:
                 # libvirt still runs it: a cancel asked meanwhile goes to libvirt once, as for a job thread's.
                 # In a thread of its own: a hook may wait for the job to end, which only this inspection
@@ -563,7 +568,7 @@ class Scheduler:
                 elif now - self.stalled_since.setdefault(op_id, now) >= STALL_LIMIT:
                     self._finish(op, jobs.Outcome(Operation.UNCERTAIN, error=self._error(op_id, utils.say(STALLED))))
                     return
-                self.next_try[op_id] = now + WATCH_EVERY
+                self.next_try[op_id] = now + (5 if op.kind == "backup.create" else WATCH_EVERY)
                 self._phase(op_id, outcome.phase, outcome.progress)
                 return
             # the error the job raised does not describe a proven success

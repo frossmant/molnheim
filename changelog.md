@@ -4,6 +4,10 @@
 
 ### Features
 
+- Drag a group onto another group or Logical within the same cluster to move its entire subtree.
+
+- Renaming the default organization, site or cluster keeps its hosts and makes the renamed cluster the destination for new unassigned hosts.
+
 - Move a VM to another group or the logical root of its cluster from the inventory menu.
 
 - Show the connected QEMU guest agent version on VM Overview when available.

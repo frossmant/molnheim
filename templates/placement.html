@@ -46,7 +46,7 @@
   </div>
   <div class="form-text">{% trans "Preselect a host when creating a VM in this cluster. Balanced keeps the larger of CPU and memory allocation as low as possible. You can override the selection." %}</div>
 </form>
-<p>{% trans "Checked hosts join this cluster. Unchecked members return to the Default organization, site and cluster. Running VMs stay on their hosts." %}</p>
+<p>{% trans "Checked hosts join this cluster. Unchecked members return to the default cluster. Running VMs stay on their hosts." %}</p>
 {% else %}
 {% if managed and not request.GET.create %}<div class="card mb-3">
 <h2 class="card-header h6">{% trans "Clusters" %}</h2>

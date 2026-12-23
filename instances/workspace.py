@@ -191,8 +191,8 @@ def rename_branch(hosts, site, org, name):
             raise Http404
         if name in names:
             return False
-        organizations.filter(name=org).delete()
-        Organization.objects.create(site=site, name=name)
+        organizations.filter(name=org).update(name=name)
+        Organization.objects.get_or_create(site=site, name=name)
         clusters.filter(customer=org).update(customer=name)
         Compute.objects.filter(pk__in=[h.pk for h in members if h.customer == org]).update(customer=name)
     else:
@@ -264,7 +264,7 @@ def edit_inventory(request, selected, hosts):
     q = request.GET
     kind = q["change"]
     name = request.POST.get("name", "").strip()
-    if kind != "remove" and (not name or len(name) > 80 or not name.isprintable() or " / " in name):
+    if kind not in ("remove", "move_group") and (not name or len(name) > 80 or not name.isprintable() or " / " in name):
         raise ValueError(_("Choose a valid name of up to 80 characters."))
     duplicate = _("This name is already in use.")
     clusters = Cluster.objects
@@ -274,7 +274,9 @@ def edit_inventory(request, selected, hosts):
     if kind == "organization":
         if not any(o == org for o, _ in pairs):
             raise Http404
-        if name == "Default" or any(o == name for o, _ in pairs):
+        if name == "Default":
+            name = ""
+        if any(o == name for o, _ in pairs):
             raise ValueError(duplicate)
         with audit(request, None, f"Organization {org or 'Default'}", f"rename to {name}"):
             orgs.filter(name=org).update(name=name)
@@ -289,7 +291,7 @@ def edit_inventory(request, selected, hosts):
         ids = [h.pk for h in hosts if h.customer == org and h.site_name == site]
         with audit(request, None, f"Site {org}/{site}", f"rename to {name}"):
             Datacenter.objects.get_or_create(name=name)
-            orgs.filter(name=org, site=site).delete()
+            orgs.filter(name=org, site=site).update(site=name)
             orgs.get_or_create(name=org, site=name)
             clusters.filter(customer=org, datacenter=site).update(datacenter=name)
             Compute.objects.filter(pk__in=ids).update(datacenter=name)
@@ -309,8 +311,12 @@ def edit_inventory(request, selected, hosts):
                 selected.save(update_fields=["name"])
                 Compute.objects.filter(pk__in=ids).update(cluster=name)
             path["cluster"] = name
-        elif kind in ("group", "remove"):
+        elif kind in ("group", "remove", "move_group"):
             old = q.get("old", "")
+            if kind == "move_group":
+                if request.POST.get("cluster_id") != str(selected.pk) or "vm_group" not in request.POST:
+                    raise Http404
+                old = request.POST.get("previous_group", "")
             guests = list(Instance.objects.select_for_update().filter(compute_id__in=ids, is_template=False).exclude(vm_group=""))
             known = set(selected.vm_groups) | {vm.vm_group for vm in guests}
 
@@ -331,14 +337,25 @@ def edit_inventory(request, selected, hosts):
                     raise ValueError(_("Move all VMs out of this group and its subgroups first."))
                 action = f"remove group {old}"
             else:
-                parent, sep, _leaf = old.rpartition(" / ")
-                new = parent + sep + name
+                parent, sep, leaf = old.rpartition(" / ")
+                if kind == "move_group":
+                    destination = request.POST["vm_group"]
+                    if destination and not any(under(g, destination) for g in known):
+                        raise Http404
+                    if under(destination, old):
+                        raise ValueError(_("A group cannot move into itself or a subgroup."))
+                    new = destination + " / " + leaf if destination else leaf
+                    if parent and parent not in remaining:
+                        remaining.append(parent)
+                else:
+                    new = parent + sep + name
                 if any(under(g, new) for g in known):
                     raise ValueError(duplicate)
                 if any(len(new + g[len(old):]) > 80 for g in known if under(g, old)):
                     raise ValueError(_("A nested group path exceeds 80 characters."))
                 remaining.extend(new + g[len(old):] for g in selected.vm_groups if under(g, old))
-                action = f"rename group {old} → {new}"
+                verb = "move" if kind == "move_group" else "rename"
+                action = f"{verb} group {old} → {new}"
                 path["group"] = new
             with audit(request, None, f"Cluster {selected}", action):
                 for vm in affected:
@@ -350,7 +367,6 @@ def edit_inventory(request, selected, hosts):
             raise Http404
     else:
         raise Http404
-    clusters.get_or_create(customer="", datacenter="Default", name="Default")
     messages.success(request, _("Inventory updated."))
     return redirect(reverse("computes") + "?" + urlencode(path))
 
@@ -443,7 +459,8 @@ def placement(request):
                     return redirect("placement")
                 entry.skip = True
             rename.add_error("name", _("This name is already in use."))
-    initial = {"datacenter": request.GET.get("site", "Default"), "customer": request.GET.get("customer", ""),
+    default = Cluster.default()
+    initial = {"datacenter": request.GET.get("site", default.datacenter), "customer": request.GET.get("customer", default.customer),
                "cluster": request.GET.get("cluster", ""), "hosts": request.GET.getlist("node")}
     for host in hosts:
         if str(host.pk) == request.GET.get("edit"):
@@ -484,7 +501,6 @@ def placement(request):
                 if selected:
                     member_ids = set(members.values_list("pk", flat=True))
                     Cluster.objects.filter(pk=selected.pk).update(**key)
-                    Cluster.objects.get_or_create(datacenter="Default", customer="", name="Default")
                     for host in hosts:
                         if selected.contains(host) and host.pk not in member_ids:
                             with audit(request, host, f"Host {host.name}", f"remove from {selected}") as entry:

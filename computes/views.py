@@ -14,7 +14,7 @@ from computes import inventory as fleet_tree
 from computes.cluster import groups as cluster_groups
 from django.conf import settings
 from django import forms
-from computes.models import Datacenter
+from computes.models import Cluster, Datacenter
 from django.contrib import messages
 from django.core import signing
 from django.db import IntegrityError, transaction
@@ -663,11 +663,12 @@ def saved(request, form):
 def compute_create(request, FormClass):
     form = FormClass(request.POST or None)
     testing = FormClass == SshComputeForm and "test_ssh" in request.POST
+    default = Cluster.default()
     form.fields["datacenter"] = forms.ChoiceField(
-        label=_("Site"), initial="Default", required=not testing, choices=[("", _("Choose…"))] + [(n, n) for n in Datacenter.names()])
-    form.fields["customer"] = forms.CharField(max_length=80, required=False, label=_("Organization"))
+        label=_("Site"), initial=default.datacenter, required=not testing, choices=[("", _("Choose…"))] + [(n, n) for n in Datacenter.names()])
+    form.fields["customer"] = forms.CharField(max_length=80, initial=default.customer, required=False, label=_("Organization"))
     form.fields["cluster"] = forms.CharField(max_length=80, required=False, label=_("Cluster"),
-        help_text=_("Leave blank to join the Default organization, site and cluster."))
+        help_text=_("Leave blank to join %(cluster)s.") % {"cluster": default})
     if testing:
         return test_connection(request, form)
     if request.method == "POST":

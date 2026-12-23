@@ -10,6 +10,9 @@ from django.core.exceptions import ValidationError
 from django.core.validators import MaxLengthValidator, RegexValidator
 from django.db import IntegrityError, transaction
 from django.db.models import BooleanField, CharField, CheckConstraint, DateTimeField, IntegerField, JSONField, ManyToManyField, Model, Q, UniqueConstraint
+from django.db.models.deletion import ProtectedError
+from django.db.models.signals import pre_delete
+from django.dispatch import receiver
 from django.utils.functional import cached_property
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import gettext_noop
@@ -63,7 +66,8 @@ class Datacenter(Model):
     def names(cls, hosts=None):
         if hosts is None:
             hosts = Compute.objects.only("datacenter").prefetch_related("tags")
-        return sorted({"Default", *cls.objects.values_list("name", flat=True), *(h.site_name for h in hosts)})
+        return sorted({*cls.objects.values_list("name", flat=True), *Cluster.objects.values_list("datacenter", flat=True),
+                       *(h.site_name for h in hosts)})
 
 
 class Organization(Model):
@@ -79,6 +83,7 @@ class Cluster(Model):
     POLICIES = (("balanced", _("Balanced")), ("memory", _("Most free memory")),
                 ("cpu", _("Most free CPUs")), ("manual", _("Manual")))
     placement_rule = CharField(max_length=12, choices=POLICIES, default="balanced", editable=False)
+    is_default = BooleanField(null=True, unique=True, editable=False)
     vm_groups = JSONField(default=list, editable=False)
     datacenter = CharField(max_length=80)
     customer = CharField(max_length=80, blank=True, default="")
@@ -88,11 +93,36 @@ class Cluster(Model):
         ordering = ["datacenter", "customer", "name"]
         constraints = [UniqueConstraint(fields=["datacenter", "customer", "name"], name="unique_cluster_placement")]
 
+    @classmethod
+    def default(cls):
+        try:
+            return cls.objects.get(is_default=True)
+        except cls.DoesNotExist:
+            # Empty databases (including a flush) have no migration seed.
+            cluster, _ = cls.objects.update_or_create(customer="", datacenter="Default", name="Default",
+                                                       defaults={"is_default": True})
+            return cluster
+
     def contains(self, host):
         return (self.datacenter, self.customer, self.name) == (host.site_name, host.customer, host.cluster)
 
     def __str__(self):
         return " / ".join((self.customer or "Default", self.datacenter, self.name))
+
+
+@receiver(pre_delete, sender=Cluster)
+@receiver(pre_delete, sender=Organization)
+@receiver(pre_delete, sender=Datacenter)
+def protect_default(sender, instance, using, **kwargs):
+    default = Cluster.objects.using(using).filter(is_default=True)
+    if sender is Cluster:
+        default = default.filter(pk=instance.pk)
+    elif sender is Organization:
+        default = default.filter(customer=instance.name, datacenter=instance.site)
+    else:
+        default = default.filter(datacenter=instance.name)
+    if default.exists():
+        raise ProtectedError(_("The default inventory cannot be deleted."), [instance])
 
 
 class Compute(Model):
@@ -359,9 +389,8 @@ class Compute(Model):
         super().validate_constraints(exclude=exclude)
 
     def default_cluster(self):
-        # The empty customer key is the legacy default organization.
-        self.datacenter, self.customer, self.cluster = "Default", "", "Default"
-        Cluster.objects.get_or_create(datacenter=self.datacenter, customer=self.customer, name=self.cluster)
+        default = Cluster.default()
+        self.datacenter, self.customer, self.cluster = default.datacenter, default.customer, default.name
 
     @transaction.atomic
     def save(self, *args, **kwargs):

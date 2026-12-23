@@ -73,7 +73,8 @@ class PageTests(TestCase):
                 self.assertEqual(len(pages[name].xpath('//aside[@class="fleet-tree"]//a[@aria-current="page" and @data-host]')), 1, name)
             tree, = pages[name].xpath('//aside[@class="fleet-tree"]')
             # Menu templates are inert until a row is opened.
-            self.assertTrue(tree.xpath('.//template/a[contains(@href, "#resize")]'))
+            self.assertTrue(tree.xpath('.//template/a[contains(@href, "#snapshots")]'))
+            self.assertFalse(tree.xpath('.//template/a[contains(@href, "#resize")]'))
             for menu in tree.xpath(".//template"):
                 menu.drop_tree()
             self.assertNotIn("Storage", tree.text_content())

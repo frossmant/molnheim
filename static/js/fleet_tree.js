@@ -57,8 +57,17 @@
     });
     function destination(event) {
         const target = event.target.closest('[data-drop-cluster]');
-        return target && dragged?.dataset.cluster && target.dataset.dropCluster === dragged.dataset.cluster &&
-            target.dataset.group !== dragged.dataset.group ? target : null;
+        if (!target || !dragged?.dataset.cluster || target.dataset.dropCluster !== dragged.dataset.cluster) return null;
+        const source = dragged.dataset.group;
+        const parent = target.dataset.group;
+        if (parent === source) return null;
+        if (dragged.hasAttribute('data-folder')) {
+            if (parent.startsWith(source + ' / ')) return null;
+            const leaf = source.split(' / ').pop();
+            const next = parent ? parent + ' / ' + leaf : leaf;
+            if (next === source) return null;
+        }
+        return target;
     }
     tree.addEventListener('dragover', event => {
         if (!dragged) return;
@@ -80,12 +89,12 @@
         const target = destination(event);
         highlight(null);
         if (!target) return;
-        moveVm(dragged, target);
+        moveItem(dragged, target);
     });
-    function moveVm(vm, target) {
-        move.action = vm.dataset.move;
-        move.elements.cluster_id.value = vm.dataset.cluster;
-        move.elements.previous_group.value = vm.dataset.group;
+    function moveItem(item, target) {
+        move.action = item.dataset.move;
+        move.elements.cluster_id.value = item.dataset.cluster;
+        move.elements.previous_group.value = item.dataset.group;
         move.elements.vm_group.value = target.dataset.group;
         for (let node = target.closest('details'); node; node = node.parentElement.closest('details')) {
             save(node.dataset.key, '1');
@@ -108,7 +117,7 @@
             event.preventDefault();
             if (submit.disabled) return;
             picker.close();
-            moveVm(vm, targets[select.selectedIndex]);
+            moveItem(vm, targets[select.selectedIndex]);
         };
         picker.showModal();
     }

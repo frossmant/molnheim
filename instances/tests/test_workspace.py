@@ -327,6 +327,43 @@ class WorkspaceTests(TestCase):
         cluster.refresh_from_db()
         self.assertEqual(cluster.vm_groups, [])
 
+    def test_renamed_default_stays_default(self):
+        from computes.models import Cluster, Datacenter, Organization
+        from django.db import transaction
+        from django.db.models.deletion import ProtectedError
+
+        original = Cluster.default()
+        url = reverse("placement")
+        for query, name in [("organization&customer=", "Acme"), ("site&customer=Acme&site=Default", "North"),
+                            (f"cluster&manage={original.pk}&old=Default", "Production")]:
+            self.assertEqual(self.client.post(url + "?change=" + query, {"name": name}).status_code, 302)
+        self.assertEqual(Cluster.default().pk, original.pk)
+        host = Compute.objects.create(name="new", hostname="192.0.2.98", type=4)
+        self.assertEqual(host.placement, "Acme / North / Production")
+        self.assertFalse(Cluster.objects.filter(customer="").exists())
+        self.assertNotIn("Default", Datacenter.names())
+        for obj in [Cluster.default(), Organization.objects.get(site="North", name="Acme"), Datacenter.objects.get(name="North")]:
+            with self.assertRaises(ProtectedError), transaction.atomic():
+                obj.delete()
+
+    def test_repair_recreated_default(self):
+        from importlib import import_module
+        from types import SimpleNamespace
+        from django.apps import apps
+        from django.db import connection
+        from computes.models import Cluster
+        from logs.models import Logs
+
+        original = Cluster.default()
+        Cluster.objects.filter(pk=original.pk).update(customer="Acme", is_default=None, vm_groups=["Web"])
+        Logs.objects.create(user="admin", message="Organization Default: rename to Acme", success=True)
+        copy = Cluster.objects.create(customer="", datacenter="Default", name="Default")
+        migration = import_module("computes.migrations.0023_default_identity")
+        migration.identify_default(apps, SimpleNamespace(connection=connection))
+        self.assertFalse(Cluster.objects.filter(pk=copy.pk).exists())
+        self.assertEqual(Cluster.default().pk, original.pk)
+        self.assertEqual(Cluster.default().vm_groups, ["Web"])
+
     def test_inventory_rename(self):
         from computes.models import Cluster
 
@@ -377,6 +414,35 @@ class WorkspaceTests(TestCase):
         outside = Compute.objects.create(name="outside", hostname="192.0.2.3", type=4)
         form = self.client.get(reverse("vmbackups:target_new"), {"cluster_id": scope}).context["form"]
         self.assertNotIn(outside, form.fields["compute"].queryset)
+
+    def test_drag_nested_group(self):
+        from computes.models import Cluster
+
+        cluster = Cluster.objects.get(name="lab")
+        groups = ["Web", "Web / API", "Web / API / Edge", "Data", "Data / API", "Apps"]
+        cluster.vm_groups = groups
+        cluster.save()
+        self.vm.vm_group = "Web / API / Edge"
+        self.vm.save()
+        url = reverse("placement") + f"?manage={cluster.pk}&change=move_group"
+        data = dict(cluster_id=cluster.pk, previous_group="Web / API")
+        for target in ("Web / API", "Web / API / Edge", "Data"):
+            self.client.post(url, dict(data, vm_group=target))
+            cluster.refresh_from_db()
+            self.assertEqual(cluster.vm_groups, groups)
+        self.assertEqual(self.client.post(url, dict(data, vm_group="Missing")).status_code, 404)
+        self.assertEqual(self.client.post(url, dict(data, vm_group="Apps", cluster_id=0)).status_code, 404)
+        for target, new in (("Apps", "Apps / API"), ("", "API")):
+            response = self.client.post(url, dict(data, vm_group=target))
+            self.assertEqual(response.status_code, 302)
+            self.vm.refresh_from_db()
+            cluster.refresh_from_db()
+            self.assertEqual(self.vm.vm_group, new + " / Edge")
+            self.assertEqual(self.vm.compute_id, self.host.pk)
+            self.assertIn(new, cluster.vm_groups)
+            self.assertIn(new + " / Edge", cluster.vm_groups)
+            self.assertNotIn(data["previous_group"], cluster.vm_groups)
+            data["previous_group"] = new
 
     def test_inventory_drag_group(self):
         from computes.models import Cluster

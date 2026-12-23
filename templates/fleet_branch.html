@@ -2,7 +2,10 @@
 {% for branch in branches %}
 <details data-key="{{ branch.kind }}:{{ branch.query }}" {% if branch.kind != "group" %}open{% endif %}>
   <summary {% if branch.kind == "logical" or branch.kind == "group" %}data-drop-cluster="{{ branch.cluster_id|default:'' }}" data-group="{% if branch.kind == 'group' %}{{ branch.full }}{% endif %}"{% endif %}>
-    <a class="tree-link" {% if branch.kind == "host" %}data-host="{{ branch.pk }}"{% endif %} {% if branch.active %}aria-current="page"{% endif %}
+    <a class="tree-link" {% if branch.kind == "group" and branch.cluster_id %}
+       draggable="true" data-move="{% url 'placement' %}?manage={{ branch.cluster_id }}&amp;change=move_group"
+       data-folder data-cluster="{{ branch.cluster_id }}" data-group="{{ branch.full }}"
+       {% endif %}{% if branch.kind == "host" %}data-host="{{ branch.pk }}"{% endif %} {% if branch.active %}aria-current="page"{% endif %}
        href="{% if branch.kind == 'host' %}{% url 'overview' branch.pk %}{% elif branch.kind == 'group' or branch.kind == 'logical' %}{% url 'instances:index' %}?{{ branch.query }}{% else %}{% url 'computes' %}?{{ branch.query }}{% endif %}">
       {% if branch.kind == "site" %}<i class="bi bi-buildings"></i>
       {% elif branch.kind == "organization" %}<i class="bi bi-people"></i>

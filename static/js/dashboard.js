@@ -1,14 +1,20 @@
 (() => {
     const countsUrl = document.getElementById("instance-counts").dataset.url;
+    const countsNotice = document.createElement('span');
+    const refreshNotice = document.createElement('div');
+    const filterNotice = document.createElement('div');
     function updateCounts() {
-        return panelFetch(countsUrl).then(response => response.json()).then(counts => {
+        const countsBox = document.getElementById('instance-counts');
+        countsBox.after(countsNotice);
+        return panelFetch(countsUrl, AbortSignal.timeout(15000)).then(response => response.json()).then(counts => {
             document.getElementById("instance-total").textContent = Object.values(counts).reduce((a, b) => a + b, 0);
             for (const cell of document.querySelectorAll("#instance-counts [data-count]")) {
                 const key = cell.dataset.count;
                 cell.textContent = counts[key];
                 if (key === "paused" || key === "unknown") cell.parentElement.hidden = !counts[key];
             }
-        }).catch(() => {});
+            panelFeedback.clear(countsNotice);
+        }).catch(() => panelFeedback.failed(countsNotice, null, panelFeedback.stale));
     }
     updateCounts();
     const menu = document.getElementById("widget-menu");
@@ -56,8 +62,10 @@
         if (!data.has('host')) url.searchParams.set('host', 'none');
         url.searchParams.set('refresh', data.get('refresh') || '5');
         health.setAttribute('aria-busy', 'true');
+        health.prepend(filterNotice);
+        panelFeedback.loading(filterNotice);
         try {
-            const response = await panelFetch(url.href);
+            const response = await panelFetch(url.href, AbortSignal.timeout(30000));
             const next = new DOMParser().parseFromString(await response.text(), 'text/html');
             if (current !== revision) return;
             const updated = next.querySelector('[data-widget="Host health"]');
@@ -69,13 +77,13 @@
             if (focus) Array.from(document.getElementById('host-filters').elements)
                 .find(el => el.name === focus[0] && el.value === focus[1])?.focus({preventScroll:true});
         } catch {
-            if (current === revision) location.assign(url.href);
+            if (current === revision) panelFeedback.failed(filterNotice, updateHealth, panelFeedback.stale);
         } finally {
             if (current === revision) health.removeAttribute('aria-busy');
         }
     }
     health?.addEventListener('change', event => {
-        if (event.target.name !== 'refresh' || health.hasAttribute('aria-busy')) return updateHealth();
+        if (filterNotice.isConnected || event.target.name !== 'refresh' || health.hasAttribute('aria-busy')) return updateHealth();
         const url = new URL(location.href);
         url.searchParams.set('refresh', event.target.value);
         history.replaceState(null, '', url);
@@ -119,12 +127,18 @@
         panel.replaceChildren(...updated.childNodes);
         if (panel === health) drawHostCharts(Boolean(keep));
     }
+    document.getElementById("fleet-summary").before(refreshNotice);
     pollWhileVisible(60000, () => {
         const version = revision;
-        return panelFetch(location.href).then(response => response.text()).then(html => ({html, version}));
+        return panelFetch(location.href, AbortSignal.timeout(30000)).then(response => response.text())
+            .then(html => ({html, version})).catch(() => ({html: '', version}));
     }, ({html, version}) => {
         const next = new DOMParser().parseFromString(html, "text/html");
-        if (next.getElementById("widget-menu")?.dataset.user !== id) return;
+        if (next.getElementById("widget-menu")?.dataset.user !== id) {
+            panelFeedback.failed(refreshNotice, null, panelFeedback.stale);
+            return;
+        }
+        panelFeedback.clear(refreshNotice);
         for (const panel of panels) {
             if (panel.contains(document.activeElement)) continue;
             if (Array.from(panel.querySelectorAll("select")).some(select =>
@@ -132,7 +146,7 @@
             if (panel.querySelector("input[name=host]:checked:not([checked]), input[name=host][checked]:not(:checked)")) continue;
             const updated = next.querySelector(panel.id ? "#" + panel.id : '[data-widget="' + panel.dataset.widget + '"]');
             if (!updated) continue;
-            if (panel === health && (version !== revision || panel.hasAttribute('aria-busy'))) continue;
+            if (panel === health && (version !== revision || filterNotice.isConnected || panel.hasAttribute('aria-busy'))) continue;
             replacePanel(panel, updated, true);
         }
         favorites();

@@ -85,7 +85,7 @@ function drawHostCharts(temperatureOnly = false) {
                 series.push({x:time, y:value});
                 range(row, series);
                 datasets[i].pointRadius = series.length > 30 ? 0 : 2;
-                row.querySelector('strong').textContent = value == null ? '—' : value + '%';
+                hostReading(row, value, values.failed);
                 chart.options.scales.x.min = time - duration;
                 chart.options.scales.x.max = time;
                 chart.update('none');
@@ -104,6 +104,12 @@ function drawHostCharts(temperatureOnly = false) {
     group.setRefresh(interval);
 }
 
+function hostReading(row, value, failed) {
+    const label = row.querySelector('strong');
+    label.classList.toggle('text-warning-emphasis', failed);
+    label.textContent = failed ? panelFeedback.unavailable : value == null ? '—' : value + '%';
+}
+
 function watchHost(path, element, draw, detail, interval = 5000) {
     let token, pending = false, stopped = false;
     async function read() {
@@ -114,14 +120,14 @@ function watchHost(path, element, draw, detail, interval = 5000) {
         if (detail && (!token || detail === 'storage')) url.searchParams.set(detail, '1');
         let data;
         try {
-            const response = await fetch(url);
+            const response = await panelFetch(url, AbortSignal.timeout(15000));
             if (response.ok && !response.redirected) data = await response.json();
         } catch { /* Leave a gap when the host cannot answer. */ }
         finally { pending = false; }
         if (stopped || !element.isConnected) return;
         token = data?.cpu_sample;
         const percent = n => Number.isFinite(n) ? Math.round(n * 10) / 10 : null;
-        draw({cpu:percent(data?.cpudata), memory:percent(data?.memdata?.percent),
+        draw({failed: !data, cpu:percent(data?.cpudata), memory:percent(data?.memdata?.percent),
             storage:percent(data?.storage)});
     }
     read();
@@ -131,8 +137,8 @@ function watchHost(path, element, draw, detail, interval = 5000) {
 
 drawHostCharts();
 for (const meter of document.querySelectorAll('[data-meter]')) {
-    watchHost(meter.dataset.meter, meter, ({cpu}) => {
-        meter.querySelector('strong').textContent = cpu == null ? '—' : cpu + '%';
+    watchHost(meter.dataset.meter, meter, ({cpu, failed}) => {
+        hostReading(meter, cpu, failed);
         meter.querySelector('.progress-bar').style.width = (cpu ?? 0) + '%';
     });
 }

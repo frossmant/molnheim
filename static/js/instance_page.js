@@ -350,20 +350,23 @@
         var box = document.getElementById(id);
         if (!box) return;
         const trigger = dialog || document.querySelector('[data-bs-target="' + pane + '"]');
-        trigger.addEventListener(dialog ? "show.bs.modal" : "shown.bs.tab", function () {
+        async function load() {
             if (box.dataset.loaded) return;
             box.dataset.loaded = "true";
-            fetch(box.dataset.url).then(function (response) {
-                if (response.redirected || !response.ok) throw new Error(response.statusText);
-                return response.text();
-            }).then(function (html) {
+            const notice = panelFeedback.notice(box);
+            panelFeedback.loading(notice);
+            try {
+                const response = await panelFetch(box.dataset.url, AbortSignal.timeout(45000));
+                const html = await response.text();
+                if (!html.trim()) throw Error();
                 box.innerHTML = html;
                 box.dispatchEvent(new Event("loaded"));
-            }).catch(function () {
+            } catch {
                 delete box.dataset.loaded;
-                box.textContent = box.dataset.failed;
-            });
-        });
+                panelFeedback.failed(notice, load, box.dataset.failed);
+            }
+        }
+        trigger.addEventListener(dialog ? "show.bs.modal" : "shown.bs.tab", load);
     }
     loadWithTab("processor-form", "#processor");
     loadWithTab("host-devices", "#hostdevs");

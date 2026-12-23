@@ -43,7 +43,7 @@
     </div>
   </form>
 </dialog>
-<aside class="fleet-tree" data-online="{% trans 'Online' %}" data-states="{% url 'instances:states' %}?inventory=1" data-running="{{ running.0 }}" data-paused="{{ paused.0 }}" data-stopped="{{ stopped.0 }}" data-differs="{% trans 'Differs from its saved settings: shut it down and start it to use them' %}" data-unknown="{% trans 'Unknown' %}" data-user="{{ request.user.pk }}" aria-label="{% trans 'Inventory' %}">
+<aside class="fleet-tree" data-stale="{% trans 'Inventory status may be outdated. Retrying automatically.' %}" data-online="{% trans 'Online' %}" data-states="{% url 'instances:states' %}?inventory=1" data-running="{{ running.0 }}" data-paused="{{ paused.0 }}" data-stopped="{{ stopped.0 }}" data-differs="{% trans 'Differs from its saved settings: shut it down and start it to use them' %}" data-unknown="{% trans 'Unknown' %}" data-user="{{ request.user.pk }}" aria-label="{% trans 'Inventory' %}">
   <div class="tree-toolbar d-flex align-items-center gap-1 p-2"><input type="search" class="form-control form-control-sm" aria-label="{% trans 'Search' %}" placeholder="{% trans 'Search' %}">
     <button id="inventory-empty" type="button" class="btn btn-sm text-body" aria-pressed="false" data-hide="{% trans 'Hide empty branches' %}" data-show="{% trans 'Show empty branches' %}" hidden>
       <i class="bi bi-eye" aria-hidden="true"></i>

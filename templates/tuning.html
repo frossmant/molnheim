@@ -11,7 +11,7 @@
 {% endif %}
 {% include "health_filters.html" with grouping=True %}
 <label class="mb-3"><input type="checkbox" class="form-check-input" id="show-muted"> {% trans "Acknowledged" %}</label>
-<output id="scan-status" class="ms-2 small" aria-live="polite">…</output>
+<output id="scan-status" data-label="{% trans 'Checking VMs' %}" class="ms-2 small" aria-live="polite">…</output>
 <form method="post" action="{% url 'tuning_remediate' %}" id="remediate" class="card card-body py-2 mb-3 sticky-top" hidden>{% csrf_token %}{% submission_key %}
     <input type="hidden" name="tab" value="{{ tab }}">
     <div class="d-flex flex-wrap align-items-center gap-2">
@@ -26,7 +26,7 @@
         {% else %}<span class="small text-warning-emphasis ms-auto">{% trans "The worker runs one job at a time: set Worker Concurrency to 2 or more on the Settings page." %}</span>{% endif %}
     </div>
 </form>
-<div id="tuning-list" data-every="{% if remediating %}15{% else %}300{% endif %}" data-error="{% trans 'Unavailable' %}">
+<div id="tuning-list" data-unconfirmed="{% trans 'Change unconfirmed. Retry to read the current state.' %}" data-every="{% if remediating %}15{% else %}300{% endif %}" data-error="{% trans 'Unavailable' %}">
 {% for vm in guests %}
 <section hidden {% include "health_scope.html" with host=vm.compute %} class="card mb-3">
 <h2 class="card-header h6 mb-0 d-flex flex-wrap gap-2"><a href="{% url 'instances:instance' vm.pk %}">{{ vm.name }}</a>

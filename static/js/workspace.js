@@ -4,16 +4,26 @@
     const jobs = document.getElementById('work-jobs');
     const counts = document.querySelectorAll('#navbar [data-count]');
     async function load(url, selector, target) {
+        if (target.pending || window.sessionEnded) return;
+        target.pending = true;
+        const notice = target.notice ||= document.createElement('div');
+        const previous = target.querySelector(selector);
+        if (!previous) {
+            target.replaceChildren(notice);
+            panelFeedback.loading(notice);
+        }
         try {
-            const response = await fetch(url, {signal: AbortSignal.timeout(15000), cache: "no-store"});
-            if (!response.ok || response.redirected) throw Error();
-            const fragment = new DOMParser().parseFromString(await response.text(), 'text/html').querySelector(selector);
-            if (!fragment) throw Error();
+            const fragment = await panelFeedback.fragment(url, selector, 15000);
+            notice.remove();
             // Keep keyboard focus in the drawer while still checking for new completions.
             if (target !== jobs || !jobs.contains(document.activeElement)) target.replaceChildren(fragment);
             return fragment;
         } catch {
-            target.textContent = '⚠';
+            target.prepend(notice);
+            panelFeedback.failed(notice, target === jobs ? null : () => load(url, selector, target),
+                previous ? panelFeedback.stale : undefined);
+        } finally {
+            target.pending = false;
         }
     }
     for (const button of document.querySelectorAll('#navbar [aria-controls="work-jobs"], #navbar [aria-controls="work-tree"]')) {
@@ -23,7 +33,6 @@
             document.getElementById('work-title').textContent = button.title;
             dock.showModal();
             if (!tree.hidden) {
-                tree.textContent = '…';
                 load(dock.dataset.inventory, '[data-tree]', tree);
             }
         };
@@ -67,6 +76,7 @@
         try { sessionStorage.setItem(storageKey, JSON.stringify(ids)); } catch {}
     }
     async function update() {
+        if (window.sessionEnded) return;
         if (!document.hidden) {
             const fragment = await load(dock.dataset.activity, '[data-running]', jobs);
             if (fragment) {

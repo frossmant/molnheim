@@ -3,6 +3,6 @@
 {% block title %}{{ instance.name }}{% endblock %}
 {% block page_heading %}{{ instance.name }}{% endblock %}
 {% block content %}
-<div id="vm-job" role="status">{% include "vm_job_progress.html" %}</div>
+<div id="vm-job" data-stale="{% trans 'VM job status unavailable. Retrying automatically.' %}" role="status">{% include "vm_job_progress.html" %}</div>
 {% endblock %}
 {% block script %}<script src="{% static 'js/vm_job_status.js' %}" defer></script>{% endblock %}

@@ -589,10 +589,12 @@
         window.addEventListener('resize', dismissPreview);
     }
 
+    const warningBox = document.createElement('div');
+    tools.after(warningBox);
     async function refresh() {
         try {
             if (document.hidden) return;
-            const response = await fetch(tree.dataset.states, {signal: AbortSignal.timeout(15000)});
+            const response = await panelFetch(tree.dataset.states, AbortSignal.timeout(15000));
             if (!response.ok || response.redirected) throw Error();
             const {computes, warnings = {}, activities = {}, differs = []} = await response.json();
             for (const link of tree.querySelectorAll('[data-host]')) {
@@ -616,8 +618,11 @@
                 if (previewLink === link && preview.matches(':popover-open')) renderPreview(link);
             }
             if (filter.value) filterTree(true);
-        } catch { /* Keep the last reading during a temporary outage. */ }
-        finally { setTimeout(refresh, 30000); }
+            panelFeedback.clear(warningBox);
+        } catch {
+            if (!warningBox.hasChildNodes()) panelFeedback.failed(warningBox, null, tree.dataset.stale);
+        }
+        finally { if (!window.sessionEnded) setTimeout(refresh, 30000); }
     }
     refresh();
 })();

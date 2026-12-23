@@ -2,15 +2,31 @@
     const list = document.getElementById('tuning-list');
     async function check(panel, form) {
         const token = panel.token = {};
+        panel.setAttribute('aria-busy', 'true');
+        if (panel.dataset.failed) panelFeedback.loading(panelFeedback.notice(panel));
         try {
-            const response = await fetch(panel.dataset.review, form ? {method:'POST', body:form} : {});
+            const response = await fetch(panel.dataset.review, {
+                method: form ? 'POST' : 'GET', body: form || undefined,
+                signal: AbortSignal.timeout(30000), cache: 'no-store',
+                headers: {'X-Requested-With': 'XMLHttpRequest'}
+            });
+            if (response.status === 401) sessionEnd();
             if (!response.ok || response.redirected) throw Error();
             const fragment = new DOMParser().parseFromString(await response.text(), 'text/html').querySelector('[data-findings]');
             if (!fragment) throw Error();
-            if (panel.token === token) panel.replaceChildren(fragment);
+            if (panel.token === token) {
+                delete panel.dataset.failed;
+                panel.replaceChildren(fragment);
+            }
         } catch {
-            if (panel.token === token) panel.textContent = list.dataset.error;
+            if (panel.token === token) {
+                panel.dataset.failed = '1';
+                // Only re-read after a lost POST. Never replay an acknowledgement.
+                panelFeedback.failed(panelFeedback.notice(panel), () => check(panel),
+                    form ? list.dataset.unconfirmed : list.dataset.error);
+            }
         } finally {
+            if (panel.token === token) panel.removeAttribute('aria-busy');
             if (!scanning || form) display();
             else if (!pending) pending = setTimeout(display, 200);
         }
@@ -22,17 +38,19 @@
         if (!button) return;
         const body = dialog.querySelector('.modal-body');
         document.getElementById('remediate-title').textContent = button.dataset.title;
-        body.textContent = body.dataset.reading;
         bootstrap.Modal.getOrCreateInstance(dialog).show();
-        const token = body.token = {};
-        try {
-            const response = await fetch(button.dataset.remediate, {cache: 'no-store'});
-            if (!response.ok || response.redirected) throw Error();
-            const page = new DOMParser().parseFromString(await response.text(), 'text/html');
-            if (body.token === token) body.replaceChildren(...page.body.childNodes);
-        } catch {
-            if (body.token === token) body.textContent = body.dataset.failed;
+        async function preview() {
+            const notice = panelFeedback.notice(body);
+            panelFeedback.loading(notice, body.dataset.reading);
+            try {
+                const page = await panelFeedback.fragment(button.dataset.remediate, 'body');
+                if (!page.textContent.trim()) throw Error();
+                if (notice.isConnected) body.replaceChildren(...page.childNodes);
+            } catch {
+                panelFeedback.failed(notice, preview, body.dataset.failed);
+            }
         }
+        preview();
     });
 
     // Remediate chosen: the findings ticked, each kind's all at once
@@ -99,7 +117,7 @@
         for (const panel of panels) {
             const card = panel.parentElement;
             const eligible = matches(card);
-            let show = eligible && panel.textContent === list.dataset.error;
+            let show = eligible && Boolean(panel.dataset.failed);
             const details = panel.querySelector('details');
             let restored = 0;
             for (const form of panel.querySelectorAll('form')) {
@@ -149,21 +167,36 @@
             groups.append(section);
         }
         report(visible, total);
+        if (!scanning) {
+            const errors = panels.filter(panel => panel.dataset.failed && matches(panel.parentElement)).length;
+            status.textContent = status.dataset.time || '';
+            if (errors) status.append(' · ' + list.dataset.error + ' (' + errors + ')');
+        }
         count();
         document.getElementById('tuning-empty').hidden = scanning || visible > 0 || panels.some(p => !p.parentElement.hidden);
     }
     muted.onchange = display;
     async function refresh() {
-        if (scanning || document.hidden || list.querySelector('details[open], :focus, :checked') || dialog.classList.contains('show')) return;
+        if (window.sessionEnded || scanning || document.hidden || list.querySelector('details[open], :focus, :checked') || dialog.classList.contains('show')) return;
         scanning = true;
+        let done = 0;
+        const progress = () => panelFeedback.loading(status, status.dataset.label + ' ' + done + ' / ' + panels.length);
+        progress();
 
         const queue = panels.slice();
         async function scan() {
-            while (queue.length) await check(queue.shift());
+            while (queue.length && !window.sessionEnded) {
+                await check(queue.shift());
+                done++;
+                progress();
+            }
         }
         await Promise.all([scan(), scan()]);
         scanning = false;
-        status.textContent = localTime(new Date(), "t");
+        panelFeedback.clear(status);
+
+        status.dataset.time = window.sessionEnded ? list.dataset.error : localTime(new Date(), "t");
+
         display();
     }
     refresh();

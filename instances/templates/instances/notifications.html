@@ -11,7 +11,7 @@
     <div class="d-flex flex-wrap gap-2 mt-2">
       {% if can_power and "poweroff" in power_actions %}
       <form method="post" action="{% url 'instances:restart_vm' instance.id %}">{% csrf_token %}{% submission_key %}
-        <button type="submit" class="btn btn-sm btn-primary" data-confirm="{% trans 'Restart the VM? Its guest is asked to shut down and the VM starts with its saved settings. Nothing is forced.' %}">{% trans "Restart to use saved settings" %}</button>
+        <button type="submit" class="btn btn-sm btn-outline-primary" data-confirm="{% trans 'Restart the VM? Its guest is asked to shut down and the VM starts with its saved settings. Nothing is forced.' %}">{% trans "Restart to use saved settings" %}</button>
       </form>
       {% if request.user.is_superuser %}
       <div class="dropdown">
@@ -24,7 +24,7 @@
           </div>
           <div class="small text-body-secondary mb-2">24h · <span id="restart-zone"></span></div>
           <input type="hidden" name="due">
-          <button type="submit" class="btn btn-sm btn-primary" name="when" value="later">{% trans "Schedule" %}</button>
+          <button type="submit" class="btn btn-sm btn-outline-primary" name="when" value="later">{% trans "Schedule" %}</button>
         </form>
       </div>
       {% endif %}
@@ -79,7 +79,7 @@
         </details>
       </div>
       <div class="vm-notice-actions">
-        {% if agent_fix %}<button type="button" class="btn btn-sm btn-primary" data-finding="{{ agent_fix.sign }}" data-bs-toggle="modal" data-bs-target="#fix-dialog">{% trans "Remediate" %}</button>{% endif %}
+        {% if agent_fix %}<button type="button" class="btn btn-sm btn-outline-primary" data-finding="{{ agent_fix.sign }}" data-bs-toggle="modal" data-bs-target="#fix-dialog">{% trans "Remediate" %}</button>{% endif %}
         {% if agent_fix or agent_issue == "disconnected" %}{% include "instances/acknowledge.html" with vm=instance sign=instance.agent_signature %}{% endif %}
       </div>
     </li>
@@ -90,7 +90,7 @@
       {% else %}<i class="bi bi-info-circle text-info" role="img" aria-label="{% trans 'Recommendation' %}"></i>{% endif %}
       <div><strong>{{ item.title }}</strong><div class="small text-body-secondary">{{ item.text }}</div></div>
       <div class="vm-notice-actions">
-        <button type="button" class="btn btn-sm btn-primary" data-finding="{{ item.sign }}" data-bs-toggle="modal" data-bs-target="#fix-dialog">{% trans "Remediate" %}</button>
+        <button type="button" class="btn btn-sm btn-outline-primary" data-finding="{{ item.sign }}" data-bs-toggle="modal" data-bs-target="#fix-dialog">{% trans "Remediate" %}</button>
         {% include "instances/acknowledge.html" with vm=instance sign=item.sign resources=item.resources %}
       </div>
     </li>

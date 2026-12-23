@@ -13,21 +13,38 @@ function vmStatesKey(states) {
     }).join(";");
 }
 
+// the CPU and memory columns: each VM's last reading (instances/usage_cells.html)
+function showUsage(usage) {
+    document.querySelectorAll("[data-usage]").forEach(function (cell) {
+        const bar = cell.querySelector(".vm-meter-bar"), now = usage[cell.dataset.vm], kind = cell.dataset.usage;
+        if (!bar || !now || now[kind] === null) return;
+        cell.dataset.sort = now[kind];
+        cell.querySelector("[data-text]").textContent = now[kind + "_text"];
+        bar.hidden = false;
+        bar.firstElementChild.style.width = now[kind] + "%";
+        cell.classList.toggle("vm-meter-high", now[kind] >= 90);
+    });
+}
+
 function followVmStates(url, rendered, summary, settings = {}) {
     const interval = (Number(settings.state) || 5) * 1000;
     const fleetInterval = (Number(settings.fleet) || 30) * 1000;
     let nextFleet = Date.now() + fleetInterval;
     function request() {
-        const refresh = summary && Date.now() >= nextFleet;
-        return panelFetch(refresh ? url + (url.includes("?") ? "&" : "?") + "fleet=1" : url).then(response => response.json());
+        const refresh = Date.now() >= nextFleet;
+        const more = "fleet=1" + (summary && summary.dataset.line === undefined ? "" : "&line=1");
+        return panelFetch(refresh ? url + (url.includes("?") ? "&" : "?") + more : url).then(response => response.json());
     }
     var last = vmStatesKey(rendered);
     return pollWhileVisible(interval, request, function (data) {
-        if (summary && data.fleet) {
+        if (data.usage) {
             nextFleet = Date.now() + fleetInterval;
+            showUsage(data.usage);
+        }
+        if (summary && data.fleet) {
             if (!summary.contains(document.activeElement)) {
                 const doc = new DOMParser().parseFromString(data.fleet, "text/html");
-                const card = doc.querySelector("body > .fleet-grid");
+                const card = doc.body.querySelector(":scope > .fleet-grid, :scope > .fleet-line");
                 if (card) summary.replaceChildren(card);
             }
         }

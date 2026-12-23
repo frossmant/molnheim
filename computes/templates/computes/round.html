@@ -36,7 +36,7 @@
       </div></div>
       <div class="attention-actions">
       {% if host.stage == "waiting" and round and not busy %}<a class="btn btn-sm {% if host.pk == next_host.pk %}btn-primary{% else %}btn-outline-primary{% endif %}" href="{% url 'bulk_migrate' host.pk %}?maintenance=on">{% trans "Move its VMs off" %}</a>
-      {% elif host.stage == "occupied" or host.stage == "unknown" %}<a class="btn btn-sm btn-primary" href="{% url 'bulk_migrate' host.pk %}">{% trans "Move its VMs off" %}</a>{% endif %}
+      {% elif host.stage == "occupied" or host.stage == "unknown" %}<a class="btn btn-sm btn-outline-primary" href="{% url 'bulk_migrate' host.pk %}">{% trans "Move its VMs off" %}</a>{% endif %}
       {% if host.maintenance and not host.job %}
       <form method="post" action="{% url 'bring_back' host.pk %}">{% csrf_token %}{% submission_key %}<button class="btn btn-sm {% if host.stage == 'ready' %}btn-primary{% else %}btn-outline-primary{% endif %}"{% if host.stage == "away" %} disabled{% endif %}>{% if host.away %}{% trans "Bring its VMs back" %}{% else %}{% trans "End its maintenance" %}{% endif %}</button></form>
       {% endif %}

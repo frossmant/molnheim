@@ -5,7 +5,7 @@
     const table = document.querySelector('table[data-grid]');
     if (!box || !table) return;
     const search = document.getElementById('filter');
-    const tools = table.closest('.table-responsive').previousElementSibling;
+    const tools = document.getElementById(table.dataset.tools);
     const headings = [...table.tHead.rows[0].cells];
     const columns = () => [...tools.querySelectorAll('details label')].map(label => [label.textContent.trim(), label.querySelector('input')]);
     const pressed = id => document.getElementById(id)?.getAttribute('aria-pressed') === 'true';

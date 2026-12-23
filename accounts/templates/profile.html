@@ -9,6 +9,7 @@
 {% block page_heading %}{% trans "Profile" %}{% endblock page_heading %}
 
 {% block content %}
+<div class="page-flat">
 <div class="row g-4">
     <div class="col-lg-4">
         <section class="card" aria-labelledby="identity-title">
@@ -28,7 +29,7 @@
             <form method="post" class="card-body" aria-label="{% trans 'Edit user info form' %}">
                 {% csrf_token %}
                 {% bootstrap_form profile_form %}
-                <button type="submit" class="btn btn-primary w-100">{% trans "Save profile" %}</button>
+                <button type="submit" class="btn btn-primary">{% trans "Save profile" %}</button>
             </form>
 
             <form method="post" class="card-body border-top" action="{% url 'accounts:logout_others' %}">
@@ -115,7 +116,7 @@
         <section class="card mb-4" id="sshkeys" aria-labelledby="sshkeys-title">
             <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
                 <h2 class="h5 mb-0" id="sshkeys-title">{% trans "SSH keys" %} <span class="badge text-bg-light border">{{ publickeys|length }}</span></h2>
-                <button class="btn btn-sm btn-primary" type="button" data-bs-toggle="collapse" data-bs-target="#add-ssh-key" aria-expanded="false" aria-controls="add-ssh-key">
+                <button class="btn btn-sm btn-outline-primary" type="button" data-bs-toggle="collapse" data-bs-target="#add-ssh-key" aria-expanded="false" aria-controls="add-ssh-key">
                     {% bs_icon 'plus-lg' %} {% trans "Add SSH key" %}
                 </button>
             </div>
@@ -137,7 +138,7 @@
             <div class="card-body border-top" data-passkey hidden data-options="{% url 'accounts:passkey_options' %}" data-done="{% url 'accounts:passkey_add' %}"
                  data-failed="{% trans "The passkey could not be added. Try again." %}" data-stopped="{% trans "No passkey was added." %}" data-known="{% trans "This device or key has a passkey here already." %}">{% csrf_token %}
                 <div class="input-group"><input class="form-control" name="passkey_name" maxlength="64" placeholder="{% trans "Name, such as Work laptop" %}" aria-label="{% trans "Name of the passkey" %}">
-                    <button type="button" class="btn btn-primary">{% trans "Add a passkey" %}</button></div>
+                    <button type="button" class="btn btn-outline-primary">{% trans "Add a passkey" %}</button></div>
                 <div class="small text-danger mt-1" role="status"></div>
             </div>
         </section>
@@ -153,7 +154,7 @@
         <section class="card" id="apitokens" aria-labelledby="apitokens-title">
             <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
                 <h2 class="h5 mb-0" id="apitokens-title">{% trans "API tokens" %} <span class="badge text-bg-light border">{{ api_tokens|length }}</span></h2>
-                <button class="btn btn-sm btn-primary" type="button" data-bs-toggle="collapse" data-bs-target="#create-api-token" aria-expanded="false" aria-controls="create-api-token">
+                <button class="btn btn-sm btn-outline-primary" type="button" data-bs-toggle="collapse" data-bs-target="#create-api-token" aria-expanded="false" aria-controls="create-api-token">
                     {% bs_icon 'plus-lg' %} {% trans "Create an API token" %}
                 </button>
             </div>
@@ -169,6 +170,7 @@
             </div>
         </section>
     </div>
+</div>
 </div>
 {% endblock %}
 {% block script %}<script src="{% static 'js/passkeys.js' %}"></script>{% endblock %}

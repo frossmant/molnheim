@@ -7,6 +7,7 @@
 {% block page_heading %}{% trans "User profile" %}{% endblock page_heading %}
 
 {% block content %}
+<div class="page-flat">
 <section class="card mb-4" aria-labelledby="identity-title">
     <div class="card-body">
         <div class="row g-3 align-items-start">
@@ -65,7 +66,7 @@
 <section class="card mb-4" id="instances" aria-labelledby="instances-title">
     <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
         <h2 class="h5 mb-0" id="instances-title">{% trans "VMs" %} <span class="badge text-bg-light border">{{ user_insts|length }}</span></h2>
-        {% if request.user.is_superuser %}<a href="{% url 'accounts:user_instance_create' user.id %}" class="btn btn-sm btn-primary">{% bs_icon 'plus-lg' %} {% trans "Add VM" %}</a>{% endif %}
+        {% if request.user.is_superuser %}<a href="{% url 'accounts:user_instance_create' user.id %}" class="btn btn-sm btn-outline-primary">{% bs_icon 'plus-lg' %} {% trans "Add VM" %}</a>{% endif %}
     </div>
     <div class="list-group list-group-flush">
         {% for inst in user_insts %}
@@ -116,4 +117,5 @@
     <div class="list-group list-group-flush">{% include "api_token_list.html" with owner=user %}</div>
 </section>
 {% endif %}
+</div>
 {% endblock content %}

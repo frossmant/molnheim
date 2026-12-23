@@ -6,7 +6,7 @@
 {% if fixable and kind != "advisory" %}<input class="form-check-input mt-0" type="checkbox" name="finding" form="remediate" value="{{ vm.pk }}|{{ signature }}|{{ value }}" data-kind="{{ kind }}" aria-label="{% blocktrans with vm=vm.name %}Choose {{ key }} of {{ vm }}{% endblocktrans %}">{% endif %}
 <div>{% if kind == "volume" or kind == "media" or kind == "block" or kind == "network" or kind == "CPU" or kind == "RAM" %}{% include "health_severity.html" with level="warning" %}{% else %}{% include "health_severity.html" with level="recommendation" %}{% endif %} <strong class="text-break">{{ key }}</strong><div class="small text-body-secondary">{{ text }}</div></div>
 <div class="finding-actions">
-{% if fixable and kind != "advisory" %}<button type="button" class="btn btn-sm btn-primary" data-remediate="{% url 'instances:suggested_fixes' vm.pk %}?finding={{ signature }}" data-title="{{ vm.name }} · {{ key }}">{% trans "Remediate" %}</button>{% endif %}
+{% if fixable and kind != "advisory" %}<button type="button" class="btn btn-sm btn-outline-primary" data-remediate="{% url 'instances:suggested_fixes' vm.pk %}?finding={{ signature }}" data-title="{{ vm.name }} · {{ key }}">{% trans "Remediate" %}</button>{% endif %}
 <a class="btn btn-sm btn-outline-secondary" href="{% url 'instances:instance' vm.pk %}#{{ tab }}">{% if tab == "graphics" %}{% trans "Stats" %}{% else %}{% trans "Settings" %}{% endif %}</a>
 <button class="btn btn-sm btn-outline-secondary" name="action" value="ack">{% trans "Acknowledge" %}</button></div>
 </form>

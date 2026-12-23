@@ -38,7 +38,7 @@ class ThemeNameTests(TestCase):
                 self.assertEqual(AppSettings.objects.get(key="BOOTSTRAP_THEME").value, self.before)
 
     def test_pages_link_the_chosen_theme(self):
-        self.assertEqual(self.theme_link(reverse("appsettings")), "/static/css/themes/zephyr.min.css")
+        self.assertEqual(self.theme_link(reverse("appsettings")), "/static/css/themes/molnheim-light.min.css")
         self.client.post(reverse("appsettings"), {"BOOTSTRAP_THEME": "flatly"})
         self.assertEqual(AppSettings.objects.get(key="BOOTSTRAP_THEME").value, "flatly")
         self.assertEqual(self.theme_link(reverse("appsettings")), "/static/css/themes/flatly.min.css")

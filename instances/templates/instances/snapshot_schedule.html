@@ -7,6 +7,7 @@
 {% block style %}<link href="{% static 'css/tom-select.bootstrap5.min.css' %}" rel="stylesheet">{% endblock %}
 {% block page_heading %}<a href="{% url 'instances:snapshot_schedules' %}">{% trans "Snapshot schedules" %}</a> / {{ schedule.name|default:_("New schedule") }}{% endblock page_heading %}
 {% block content %}
+<div class="page-flat">
 <div class="card mb-4" style="max-width: 48rem;"><div class="card-body">
 <form method="post">{% csrf_token %}
   {% bootstrap_form_errors form type="non_fields" %}
@@ -25,6 +26,7 @@
 {% else %}<p class="text-body-secondary">{% trans "No run" %}</p>{% endif %}
 <form method="post">{% csrf_token %}<button name="delete" value="1" class="btn btn-outline-danger" data-confirm="{% trans "Delete this schedule? Its snapshots stay on the VMs." %}">{% trans "Delete schedule" %}</button></form>
 {% endif %}
+</div>
 {% endblock %}
 {% block script %}
 <script src="{% static 'js/tom-select.complete.min.js' %}"></script>

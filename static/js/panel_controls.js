@@ -32,7 +32,7 @@ document.querySelectorAll("[data-preview-theme]").forEach(select => {
 });
 
 document.querySelectorAll("table[data-grid]").forEach(table => {
-    const tools = table.closest(".table-responsive").previousElementSibling;
+    const tools = table.dataset.tools ? document.getElementById(table.dataset.tools) : table.closest(".table-responsive").previousElementSibling;
     if (!tools?.matches("[data-grid-tools]")) return;
     tools.hidden = false;
     const [prev, next] = tools.querySelectorAll("button");
@@ -47,9 +47,10 @@ document.querySelectorAll("table[data-grid]").forEach(table => {
         box.type = "checkbox";
         box.checked = true;
         label.append(box, " " + heading.textContent.trim());
-        columns.append(label);
+        columns.querySelector(".grid-menu").append(label);
         const key = "molnheim.column." + location.pathname + "." + heading.textContent.trim();
-        try { box.checked = localStorage.getItem(key) !== "hide"; } catch {}
+        box.checked = !heading.hasAttribute("data-off");  // one shown only when asked for
+        try { box.checked = (localStorage.getItem(key) || (box.checked ? "show" : "hide")) !== "hide"; } catch {}
         function apply() {
             for (const row of table.rows) {
                 if (!row.hasAttribute("data-group-header")) row.cells[i]?.classList.toggle("grid-hidden", !box.checked);
@@ -66,6 +67,8 @@ document.querySelectorAll("table[data-grid]").forEach(table => {
             try { localStorage.setItem(key, box.checked ? "show" : "hide"); } catch {}
         };
     });
+    document.addEventListener("click", event => { if (!columns.contains(event.target)) columns.open = false; });
+    columns.addEventListener("keydown", event => { if (event.key === "Escape") { columns.open = false; columns.firstElementChild.focus(); } });
     let page = 0;
     function draw() {
         const rows = [...table.querySelectorAll("tbody tr:not([data-group-header])")].filter(row => !row.hidden);
@@ -81,6 +84,7 @@ document.querySelectorAll("table[data-grid]").forEach(table => {
             group.querySelector("[data-group-header]")?.classList.toggle("grid-hidden",
                 !group.querySelector("tr:not([data-group-header]):not([hidden]):not(.grid-hidden)"));
         }
+        for (const part of [prev, next, tools.querySelector("[role=status]")]) part.hidden = pages === 1;
         prev.disabled = page === 0;
         next.disabled = page + 1 >= pages;
         tools.querySelector("[role=status]").textContent = (page + 1) + " / " + pages;

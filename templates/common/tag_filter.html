@@ -8,13 +8,13 @@
         <button type="button" class="nav-link active py-1 px-2" data-pill="" aria-pressed="true">{% bs_icon 'tag' %} {% trans "All tags" %}</button>
         {% if untagged %}
         <button type="button" class="nav-link py-1 px-2" data-pill="-" aria-pressed="false">
-            {% trans "No tag" %} <span class="badge text-bg-light ms-1" data-count-tag="-">{{ untagged }}</span>
+            {% trans "No tag" %} <span class="count" data-count-tag="-">{{ untagged }}</span>
         </button>
         {% endif %}
         {% for name, count in names|slice:":8" %}{% include 'common/tag_pill.html' %}{% endfor %}
         {% with others=names|slice:"8:" %}{% if others %}
         <button type="button" class="nav-link py-1 px-2" data-show-tags>
-            … {% trans "More tags" %} <span class="badge text-bg-light ms-1" data-more-count>{{ others|length }}</span>
+            … {% trans "More tags" %} <span class="count" data-more-count>{{ others|length }}</span>
         </button>
         <span class="tag-pills-more" hidden>{% for name, count in others %}{% include 'common/tag_pill.html' %}{% endfor %}</span>
         {% endif %}{% endwith %}

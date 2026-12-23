@@ -1,20 +1,21 @@
 {% load i18n vm_states %}
-{% include "common/grid_controls.html" %}
 <div class="table-responsive">
-    <table class="table table-hover align-middle" data-sortable data-grid>
+    <table class="table table-hover align-middle vm-table" data-sortable data-grid data-tools="vm-grid-tools">
         <thead>
             <tr>
                 <th scope="col" data-sort-method="none">{% if powerable %}<input class="form-check-input" type="checkbox" id="bulk-power-shown" aria-label="{% trans "Choose the VMs shown" %}">{% else %}<span class="visually-hidden">{% trans "Chosen" %}</span>{% endif %}</th>
                 <th scope="col">{% trans 'Name' %}</th>
                 {% if show_hosts and not one_host %}
-                    <th scope="col">{% trans 'Host' %}</th>
+                    <th scope="col" data-off>{% trans 'Host' %}</th>
                 {% endif %}
                 <th scope="col">{% trans 'Status' %}</th>
                 {% if app_settings.VM_DRBD_STATUS == 'True' %}
                 <th scope="col">{% trans 'Role/Disk' %}</th>
                 {% endif %}
-                <th scope="col" class="d-none d-sm-table-cell" data-sort-method="number">{% trans 'vCPUs' %}</th>
-                <th scope="col" class="d-none d-sm-table-cell" data-sort-method="number">{% trans 'Memory' %}</th>
+                <th scope="col" class="d-none d-sm-table-cell" data-sort-method="number">{% trans "CPU" %}</th>
+                <th scope="col" class="d-none d-sm-table-cell" data-sort-method="number">{% trans "Memory" %}</th>
+                <th scope="col" class="d-none d-sm-table-cell" data-sort-method="number" data-off>{% trans "vCPUs" %}</th>
+                <th scope="col" class="d-none d-sm-table-cell" data-sort-method="number" data-off>{% trans "Memory size" %}</th>
                 <th scope="col" data-sort-method="none"><span class="visually-hidden">{% trans 'Actions' %}</span></th>
             </tr>
         </thead>
@@ -23,7 +24,7 @@
                     {% vm_may instance as may %}{# searched for its name, title, host and owners, not its buttons #}
                     <tr data-tags="{% for tag in instance.tags.all %}{{ tag }}{% if not forloop.last %} {% endif %}{% endfor %}" data-search="{{ instance.name }}{% if instance.info %} {{ instance.title }}{% endif %}{% if show_hosts %} {{ instance.compute.name }}{% for owner in instance.userinstance_set.all %} {{ owner.user }}{% endfor %}{% endif %}">
                         <td>{% include 'instances/bulk_power_box.html' %}</td>
-                        <td>{% include 'instance_name_cell.html' with owners=show_hosts %}</td>
+                        <td>{% include 'instance_name_cell.html' with owners=show_hosts with_host=show_hosts %}</td>
                         {% if show_hosts and not one_host %}
                             <td>
                                 {# the host pages are a superuser's #}
@@ -38,8 +39,7 @@
                                 {% if instance.drbd == "Primary/OK" or instance.drbd == "Secondary/OK" %}<span class="badge bg-success-subtle text-success-emphasis">{% else %}<span class="badge bg-danger-subtle text-danger-emphasis">{% endif %}{{ instance.drbd }}</span>
                         </td>
                         {% endif %}
-                        <td class="d-none d-sm-table-cell" data-sort="{% if "details" in may %}{{ instance.info.3 }}{% endif %}">{% if "details" in may %}{{ instance.info.3 }}{% endif %}</td>
-                        <td class="d-none d-sm-table-cell" data-sort="{% if "details" in may %}{{ instance.info.2 }}{% endif %}">{% if instance.info and "details" in may %}{% widthratio instance.info.2 1024 1 %} MiB{% endif %}</td>
+                            {% include 'instances/usage_cells.html' %}
                         <td>
                             {% include 'instance_actions.html' %}
                         </td>

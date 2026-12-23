@@ -38,6 +38,10 @@
 - Read hosts, VMs, storage pools, backups and alarms with Prometheus at /metrics (doc/configuration.md).
 - Sign in with OpenID Connect single sign-on or with a passkey (doc/sso.md).
 - Save the VM list's filters, columns and sorting under a name.
+- Add two themes of the panel's own, Molnheim light and Molnheim dark, and make the light one the default in place of Zephyr. An install that showed Zephyr as its default changes to it; the other themes stay.
+- Show each running VM's CPU and memory use in the VM list, as bars that follow the readings. The tiles above it are one line, the host stands under the VM's name, and Views and Display (rows per page, columns) share the filters' row. The host, vCPU and memory size columns are off until chosen.
+- Lead each page with one solid button, use one set of sizes for text, corners and gaps, and take the frames off Settings, Profile and the schedule forms.
+- Fade menus, dialogs and changes of page, except for people who ask for less motion.
 - Follow the computer's light or dark mode, with a theme for each.
 - Drag the dashboard's sections into the order you want.
 - Hide empty inventory branches until they are asked for.

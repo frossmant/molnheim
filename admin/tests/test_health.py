@@ -13,9 +13,12 @@ from operations.models import Operation
 class FleetTests(SimpleTestCase):
     def test_running_totals_ignore_offline_and_unknown(self):
         rows = [SimpleNamespace(info=row) for row in ([1, 0, 2048, 2], [5, 0, 1024, 1], None)]
+        host = SimpleNamespace(status=True, ram_size=8 * 2**20)  # one that is down has no memory to give
+        hosts = [host, SimpleNamespace(status=False, ram_size=None)]
+        self.assertEqual(fleet_summary(SimpleNamespace(is_superuser=True), rows, hosts)["assigned"], 25)
         self.assertEqual(fleet_summary(SimpleNamespace(is_superuser=True), rows), {
             "running": 1, "unknown": 1, "sized": True, "cpus": 3, "memory": 3145728,
-            "running_cpus": 2, "running_memory": 2097152,
+            "running_cpus": 2, "running_memory": 2097152, "room": 0, "assigned": None,
         })
 
 

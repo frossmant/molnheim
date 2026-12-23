@@ -21,7 +21,7 @@ class BulkTagTestCase(TestCase):
         self.vms = [Instance.objects.create(compute=compute, name=f"bt-vm{n}", uuid=f"00000000-0000-4000-8000-00000000010{n}")
                     for n in (1, 2)]
         # the list page asks each VM's host: not this machine's libvirt, whose last error would reach other tests
-        patch.object(Instance, "proxy", property(lambda vm: MagicMock(**{"get_status.return_value": 5}))).start()
+        patch.object(Instance, "proxy", property(lambda vm: MagicMock(**{"get_status.return_value": 5, "instance.info.return_value": [5, 2048, 2048, 1, 0]}))).start()
         self.addCleanup(patch.stopall)
 
     def post(self, action, tag, vms):

@@ -8,9 +8,11 @@
 {% block page_heading %}<a href="{% url 'vmbackups:policies' %}">{% trans "Schedules" %}</a> / {% trans "New schedule" %}{% endblock page_heading %}
 
 {% block content %}
+<div class="page-flat">
     <div class="card" style="max-width: 48rem;">
         <div class="card-body">{% include "vmbackups/policy_form.html" %}</div>
     </div>
+</div>
 {% endblock %}
 {% block script %}
 <script src="{% static 'js/tom-select.complete.min.js' %}"></script>

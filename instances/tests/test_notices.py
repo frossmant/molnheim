@@ -80,7 +80,7 @@ class StoredNoticesTests(TestCase):
         self.assertNotIn(sha256(b"/pool/a").hexdigest(), utils.deletion_disks([{"path": "/pool/a"}]))
 
     def test_dark_themes_turn_bootstraps_dark_mode_on(self):
-        for theme, mode in (("darkly", ["dark"]), ("zephyr", [])):
+        for theme, mode in (("darkly", ["dark"]), ("molnheim-dark", ["dark"]), ("zephyr", [])):
             UserAttributes.objects.update_or_create(user=self.admin, defaults={"theme": theme})
             page = html.fromstring(self.client.get(reverse("accounts:profile")).content)
             self.assertEqual(page.xpath("/html/@data-bs-theme"), mode)

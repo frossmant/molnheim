@@ -71,6 +71,30 @@ class VMUsageTests(Base):
         self.assertEqual(page.context["chosen"], [self.vm])
 
 
+    def test_the_list_shows_the_last_reading_of_running_vms_to_those_who_see_the_details(self):
+        now = timezone.now()
+        VMSample.objects.create(instance=self.vm, at=now - timedelta(minutes=20), cpu=80, memory=80)
+        self.vm.info = [1, 4 * 2**20, 2 * 2**20, 2, 0]
+        self.assertEqual(usage.current([self.vm]), {})  # too old
+        VMSample.objects.create(instance=self.vm, at=now - timedelta(minutes=5), cpu=10, memory=10)
+        VMSample.objects.create(instance=self.vm, at=now, cpu=12.4, memory=50)
+        self.assertEqual(usage.current([self.vm]), {self.vm.pk: {
+            "cpu": 12.4, "cpu_text": "12%", "memory": 50, "memory_text": "1\xa0GiB of 2\xa0GiB"}})
+
+        def read(rows, *args, **kwargs):
+            for row in rows:
+                row.info = [1, 4 * 2**20, 2 * 2**20, 2, 0]
+        with patch("instances.views.utils.read_list_rows", side_effect=read), patch("instances.views.utils.vm_states", return_value={}):
+            for scope in ({}, {"compute": self.host.pk}):
+                answer = self.client.get(reverse("instances:states"), {"fleet": 1, "line": 1, **scope}).json()
+                self.assertEqual(answer["usage"][str(self.vm.pk)]["cpu"], 12.4)
+                self.assertIn("fleet-line", answer["fleet"])
+            user = get_user_model().objects.create_user("u-list")
+            self.client.force_login(user)
+            self.assertEqual(self.client.get(reverse("instances:states"), {"fleet": 1}).json()["usage"], {})
+        self.vm.info = [5, 4 * 2**20, 2 * 2**20, 2, 0]
+        self.assertEqual(usage.current([self.vm]), {})  # off
+
     def test_a_month_of_little_use_says_the_vm_is_larger_than_needed(self):
         now = timezone.now()
         xml = "<domain><vcpu>8</vcpu><memory>8388608</memory></domain>"

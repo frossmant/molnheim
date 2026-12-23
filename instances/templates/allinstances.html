@@ -28,7 +28,7 @@
     {% include "fleet_context.html" %}
 
     {% if not scope_group or group_overview %}
-    <div id="fleet-summary">{% include "instances/overview.html" %}</div>
+    <div id="fleet-summary"{% if not group_overview %} data-line{% endif %}>{% if group_overview %}{% include "instances/overview.html" %}{% else %}{% include "instances/fleet_line.html" %}{% endif %}</div>
     {% endif %}
     {% if not group_overview %}
     {% if show_hosts %}

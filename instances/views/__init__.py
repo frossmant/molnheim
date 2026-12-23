@@ -51,6 +51,7 @@ from instances.models import Instance, PowerSchedule
 from instances.activity import activity, blocks_reads, current_job, inventory_activity, reservations
 from vmbackups.utils import backup_problem, vm_tab
 
+from .. import usage as vm_usage
 from .. import utils
 from ..api.serializers import DestroyOptionsSerializer
 from ..forms import ConsoleForm
@@ -130,7 +131,7 @@ def index(request):
         request,
         "allinstances.html",
         {**navigation, "computes": computes, "show_hosts": show_hosts, "own_hosts_down": own_hosts_down,
-         "fleet": fleet_summary(request.user, instances),
+         "fleet": fleet_summary(request.user, instances, computes),
          "grouped": grouped,
          "online_count": sum(c.status is True for c in computes),
          "may_create": not request.user.is_superuser and bool(create_places(request.user)),
@@ -140,15 +141,18 @@ def index(request):
     )
 
 
-def fleet_summary(user, instances):
+def fleet_summary(user, instances, computes=()):
     """Reuse the authorized list snapshot without opening another host connection. The vCPUs and
-    memory are of the VMs whose details the user may see (sized: whether there are any)."""
+    memory are of the VMs whose details the user may see (sized: whether there are any); assigned, a superuser's, is the running VMs'
+    share of the memory of computes that answer."""
     known = [vm.info for vm in instances if vm.info and len(vm.info) >= 4]
     sized = known if user.is_superuser else [
         vm.info for vm in instances if vm.info and len(vm.info) >= 4 and "details" in (vm_rights(user, vm) or ())]
     running = [info for info in known if info[0] in (1, 2)]
     sized_running = [info for info in sized if info[0] in (1, 2)]
+    room = sum(host.ram_size or 0 for host in computes if host.status is True) if user.is_superuser else 0
     return {
+        "room": room, "assigned": round(sum(info[2] for info in sized_running) * 1024 * 100 / room) if room else None,
         "running": len(running),
         "unknown": len(instances) - len(known),
         "sized": user.is_superuser or bool(sized),
@@ -177,6 +181,9 @@ def vm_list_context(request, instances, states_url, vm_states):
     busy = set(reservations().filter(resource__in=[claims.instance_key(vm.uuid) for vm in instances])
                .values_list("resource", flat=True))
     vm_rights_listed = {i.pk: vm_rights(request.user, i) or () for i in instances}
+    now = vm_usage.current([vm for vm in instances if "details" in vm_rights_listed[vm.pk]])
+    for vm in instances:
+        vm.usage_now = now.get(vm.pk)
     return {
         "instances": instances,
         "states": [label for label, _color in STATES.values()] + [UNKNOWN[0]],
@@ -216,7 +223,7 @@ def states(request):
         computes = _listed_computes(request.user, Compute.objects.all())
     computes = list(computes)
     computes = fleet_tree.scoped(request, computes)
-    fleet = not compute and request.GET.get("fleet") == "1"
+    fleet = request.GET.get("fleet") == "1"
     inventory = request.user.is_superuser and request.GET.get("inventory") == "1"
     result = {"computes": utils.vm_states(request.user, computes, resources=fleet or inventory)}
     if inventory:
@@ -242,7 +249,7 @@ def states(request):
         from django.template.loader import render_to_string
 
         show = sees_all(request.user)
-        rows = Instance.objects.only("compute_id", "uuid", "vm_group", "is_template").prefetch_related("userinstance_set").filter(compute__in=computes)
+        rows = Instance.objects.select_related("compute").prefetch_related("userinstance_set").filter(compute__in=computes)
         rows = visible_vms(request.user, rows)
         if request.user.is_superuser and request.GET.get("site"):
             rows = rows.filter(is_template=False)
@@ -250,12 +257,14 @@ def states(request):
                 rows = fleet_tree.group_members(rows, request.GET["group"])
         rows = list(rows)
         utils.read_list_rows(rows, computes, totals=True)
+        result["usage"] = vm_usage.current([vm for vm in rows if "details" in (vm_rights(request.user, vm) or ())])
         if request.user.is_superuser and request.GET.get("site") and (
                 request.GET.get("group") or request.GET.get("logical") == "1"):
             member_hosts = {vm.compute_id for vm in rows}
             computes = [host for host in computes if host.pk in member_hosts]
-        result["fleet"] = render_to_string("instances/overview.html", {
-            "instances": rows, "computes": computes, "fleet": fleet_summary(request.user, rows), "show_hosts": show,
+        # one line above the list, tiles on a group's overview
+        result["fleet"] = render_to_string("instances/fleet_line.html" if request.GET.get("line") == "1" else "instances/overview.html", {
+            "instances": rows, "computes": computes, "fleet": fleet_summary(request.user, rows, computes), "show_hosts": show,
             "online_count": sum(result["computes"].get(str(c.pk), {}).get("ok", False) for c in computes),
         }, request=request)
     response = JsonResponse(result)

@@ -86,10 +86,10 @@ const realNow = Date.now;
 Date.now = () => now;
 let shown;
 global.DOMParser = class {
-    parseFromString(html) { return { querySelector: () => html }; }
+    parseFromString(html) { return { body: { querySelector: () => html } }; }
 };
 followVmStates("/states/", base, {
-    contains: () => false, replaceChildren: card => { shown = card; }
+    dataset: {}, contains: () => false, replaceChildren: card => { shown = card; }
 }, { state: "2", fleet: "5" });
 advance(4000);
 answer = { computes: base, fleet: "totals" };

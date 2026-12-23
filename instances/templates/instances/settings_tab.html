@@ -117,7 +117,7 @@
                     <ul id="boot-spare" class="boot-spare list-unstyled mb-3">
                         {% for device in instance.config_boot_devices %}{% if not device.checked %}{% include "instances/boot_device.html" %}{% endif %}{% endfor %}
                     </ul>
-                    <button type="submit" class="btn btn-sm btn-primary">{% trans "Save order" %}</button>
+                    <button type="submit" class="btn btn-sm btn-outline-primary">{% trans "Save order" %}</button>
                 </form>
             </section>
             <section class="border-top pt-3" aria-labelledby="startup-heading">

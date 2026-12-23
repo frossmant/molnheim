@@ -7,15 +7,18 @@
         <nav class="mb-2" aria-label="{% trans "VM states" %}">
             <div class="nav nav-pills flex-wrap gap-1" id="state-pills">
                 <button type="button" class="nav-link active py-1 px-2" data-pill="" aria-pressed="true">
-                    {% trans "All" %} <span class="badge text-bg-light ms-1" data-count-state=""></span>
+                    {% trans "All" %} <span class="count" data-count-state=""></span>
                 </button>
                 {% for state in states %}
                 <button type="button" class="nav-link py-1 px-2" data-pill="{{ state }}" aria-pressed="false" hidden>
-                    {{ state }} <span class="badge text-bg-light ms-1" data-count-state="{{ state }}"></span>
+                    {{ state }} <span class="count" data-count-state="{{ state }}"></span>
                 </button>
                 {% endfor %}
-                <div class="dropdown ms-auto" id="saved-views" hidden>
-                    <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill dropdown-toggle" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false"><i class="bi bi-bookmark" aria-hidden="true"></i> {% trans "Views" %}</button>
+                <button hidden type="button" class="nav-link py-1 px-2" id="noticed" aria-pressed="false"><i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i> {% trans "Needs attention" %} <span class="badge count"></span></button>
+                <button hidden type="button" class="nav-link py-1 px-2" id="favorites" aria-pressed="false" data-user="{{ request.user.pk }}"><i class="bi bi-star-fill"></i> {% trans "Favorites" %}</button>
+                <span class="list-tools">
+                <div class="dropdown" id="saved-views" hidden>
+                    <button type="button" class="btn btn-sm btn-outline-secondary btn-icon" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false"><i class="bi bi-bookmark" aria-hidden="true"></i> {% trans "Views" %}</button>
                     <div class="dropdown-menu p-2" style="width:min(20rem,90vw)">
                         {% for row in saved_views %}<div class="d-flex align-items-center"><button type="button" class="dropdown-item text-truncate rounded" data-view="{{ forloop.counter0 }}">{{ row.name }}</button>
                             <form method="post" action="{% url 'instances:saved_views' %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><input type="hidden" name="name" value="{{ row.name }}">
@@ -25,75 +28,12 @@
                             <input class="form-control" name="name" maxlength="40" required placeholder="{% trans "Name" %}" aria-label="{% trans "Name of the view" %}"><button class="btn btn-primary">{% trans "Save" %}</button></form>
                     </div>
                 </div>
+                {% include "common/grid_controls.html" with tools_id="vm-grid-tools" %}
+                </span>
                 {{ saved_views|json_script:"saved-views-data" }}
-                <button hidden type="button" class="btn btn-sm btn-outline-secondary rounded-pill" id="noticed" aria-pressed="false"><i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i> {% trans "Needs attention" %} <span class="badge text-bg-light"></span></button>
-                <button hidden type="button" class="btn btn-sm btn-outline-secondary rounded-pill" id="favorites" aria-pressed="false" data-user="{{ request.user.pk }}"><i class="bi bi-star-fill"></i> {% trans "Favorites" %}</button>
             </div>
         </nav>
         {% include 'common/tag_filter.html' %}
-        {% if powerable %}
-        {# the VMs chosen in the list (bulk_power_box.html), a job each (instances.jobs.POWER); bulk_power.js counts those on screen #}
-        {# and shows this bar at the foot of the window while any is chosen #}
-        <form id="bulk-power" class="fixed-bottom bg-body border-top shadow-lg py-2" action="{% url 'instances:bulk_power' %}" method="post"
-              aria-label="{% trans "The chosen VMs" %}" hidden
-              data-review="{% trans 'Review the VMs for this action.' %}" data-included="{% trans 'Included' %}"
-              data-skipped="{% trans 'Skipped' %}" data-unavailable="{% trans 'Unavailable for this state or permission' %}"
-              data-changed="{% trans 'Selection changed. Review the VMs again.' %}">{% csrf_token %}{% submission_key %}
-            <input type="hidden" name="next" value="{{ request.path }}">
-            <div class="container d-flex flex-wrap align-items-center gap-2">
-                <span class="fw-semibold me-2" id="bulk-power-count" data-text="{% trans "%(count)s chosen" %}"
-                      data-too-many="{% blocktrans with max=bulk_max %}%(count)s chosen: at most {{ max }} at once{% endblocktrans %}" data-max="{{ bulk_max }}" aria-live="polite"></span>
-                <span id="selection-size" class="small text-body-secondary" data-unknown="{% trans 'Unknown' %}" data-cpu="{% trans 'vCPUs' %}"></span>
-                <div class="btn-group btn-group-sm" role="group" aria-label="{% trans "Power the chosen VMs" %}">
-                    <button type="submit" class="btn btn-outline-primary" name="action" value="start">{% trans "Start" %}</button>
-                    <button type="submit" class="btn btn-outline-primary" name="action" value="shutdown"
-                            data-question="{% trans "Shut down the chosen VMs? Their guests are asked to power off." %}">{% trans "Shut down" %}</button>
-                    <button type="submit" class="btn btn-outline-danger" name="action" value="force_off"
-                            data-question="{% trans "Force off the chosen VMs? They stop at once, as if unplugged, and may lose unsaved data." %}">{% trans "Force off" %}</button>
-                </div>
-                <button type="button" class="btn btn-sm btn-outline-primary" id="bulk-compare" data-url="{% url 'instances:compare' %}">{% trans "Compare" %}</button>
-                {% if snapshotable %}
-                {# external, without memory and without freezing file systems: the VM's Snapshots tab has those choices #}
-                <div class="dropup">
-                    <button type="button" class="btn btn-sm btn-outline-primary dropdown-toggle" data-bs-toggle="dropdown" data-bs-auto-close="outside"
-                            aria-expanded="false">{% trans "Snapshot" %}</button>
-                    <div class="dropdown-menu p-3" style="width:min(20rem,90vw)">
-                        <label class="form-label" for="bulk-snapshot-name">{% trans "Snapshot name" %}</label>
-                        <div class="input-group input-group-sm">
-                            <input class="form-control" type="text" name="snapshot_name" id="bulk-snapshot-name" maxlength="64" aria-describedby="bulk-snapshot-help">
-                            <button type="submit" class="btn btn-primary" name="action" value="snapshot" formaction="{% url 'instances:bulk_snapshot' %}">{% trans "Take snapshots" %}</button>
-                        </div>
-                        <div class="form-text" id="bulk-snapshot-help">{% trans "An external snapshot of each chosen VM, without memory and without freezing its file systems" %}</div>
-                    </div>
-                </div>
-                {% endif %}
-                {% if request.user.is_superuser %}
-                <div class="dropup">
-                    <button type="button" class="btn btn-sm btn-outline-primary dropdown-toggle" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">{% trans "VM group" %}</button>
-                    <div class="dropdown-menu p-3" style="width:min(20rem,90vw)">
-                        <label for="bulk-group">{% trans "VM group" %}</label>
-                        <input id="bulk-group" type="text" name="vm_group" class="form-control form-control-sm mb-2" maxlength="80">
-                        <button class="btn btn-sm btn-primary" type="submit" name="action" value="group_set" formaction="{% url 'instances:bulk_group' %}">{% trans "Apply" %}</button>
-                        <button class="btn btn-sm btn-outline-secondary" type="submit" name="action" value="group_clear" formaction="{% url 'instances:bulk_group' %}">{% trans "Remove from group" %}</button>
-                    </div>
-                </div>
-                {# tags are a superuser's, as on the VM's Settings tab #}
-                <div class="dropup">
-                    <button type="button" class="btn btn-sm btn-outline-primary dropdown-toggle" data-bs-toggle="dropdown" data-bs-auto-close="outside"
-                            aria-expanded="false">{% trans "Tag" %}</button>
-                    <div class="dropdown-menu p-3" style="width:min(20rem,90vw)">
-                        <label class="form-label" for="bulk-tag">{% trans "Tag" %}</label>
-                        <input class="form-control form-control-sm mb-2" type="text" name="tag" id="bulk-tag" list="bulk-tag-names">
-                        <datalist id="bulk-tag-names">{% for tag in tag_names %}<option value="{{ tag }}">{% endfor %}</datalist>
-                        <button type="submit" class="btn btn-sm btn-primary" name="action" value="tag_add" formaction="{% url 'instances:bulk_tag' %}">{% trans "Add tag" %}</button>
-                        <button type="submit" class="btn btn-sm btn-outline-secondary" name="action" value="tag_remove" formaction="{% url 'instances:bulk_tag' %}">{% trans "Remove tag" %}</button>
-                    </div>
-                </div>
-                {% endif %}
-                <button type="button" class="btn btn-sm btn-link ms-auto" id="bulk-power-clear">{% trans "Clear the choice" %}</button>
-            </div>
-        </form>
-        {% endif %}
         <div id="filter-status" class="visually-hidden" role="status" data-text="{% trans "%(shown)s of %(all)s VMs match" %}"></div>
     {% endif %}
     {% if not instances %}
@@ -110,4 +50,67 @@
         {% trans "No VM matches the filters." %}
         <button type="button" class="btn btn-link" id="clear-filters">{% trans "Clear the filters" %}</button>
     </div>
+            {% if powerable %}
+        {# the VMs chosen in the list (bulk_power_box.html), a job each (instances.jobs.POWER); bulk_power.js counts those on screen #}
+        {# and shows this bar above the foot of the window while any is chosen: sticky, so it comes after the list #}
+        <form id="bulk-power" class="chosen-bar" action="{% url 'instances:bulk_power' %}" method="post"
+              aria-label="{% trans "The chosen VMs" %}" hidden
+              data-review="{% trans 'Review the VMs for this action.' %}" data-included="{% trans 'Included' %}"
+              data-skipped="{% trans 'Skipped' %}" data-unavailable="{% trans 'Unavailable for this state or permission' %}"
+              data-changed="{% trans 'Selection changed. Review the VMs again.' %}">{% csrf_token %}{% submission_key %}
+            <input type="hidden" name="next" value="{{ request.path }}">
+            <div class="d-flex flex-wrap align-items-center gap-1">
+                <span class="fw-semibold me-2" id="bulk-power-count" data-text="{% trans "%(count)s chosen" %}"
+                      data-too-many="{% blocktrans with max=bulk_max %}%(count)s chosen: at most {{ max }} at once{% endblocktrans %}" data-max="{{ bulk_max }}" aria-live="polite"></span>
+                <span id="selection-size" class="small text-body-secondary" data-unknown="{% trans 'Unknown' %}" data-cpu="{% trans 'vCPUs' %}"></span>
+                <div class="btn-group btn-group-sm" role="group" aria-label="{% trans "Power the chosen VMs" %}">
+                    <button type="submit" class="btn btn-outline-secondary btn-icon" name="action" value="start">{% trans "Start" %}</button>
+                    <button type="submit" class="btn btn-outline-secondary btn-icon" name="action" value="shutdown"
+                            data-question="{% trans "Shut down the chosen VMs? Their guests are asked to power off." %}">{% trans "Shut down" %}</button>
+                    <button type="submit" class="btn btn-outline-danger btn-icon" name="action" value="force_off"
+                            data-question="{% trans "Force off the chosen VMs? They stop at once, as if unplugged, and may lose unsaved data." %}">{% trans "Force off" %}</button>
+                </div>
+                <button type="button" class="btn btn-sm btn-outline-secondary btn-icon" id="bulk-compare" data-url="{% url 'instances:compare' %}">{% trans "Compare" %}</button>
+                {% if snapshotable %}
+                {# external, without memory and without freezing file systems: the VM's Snapshots tab has those choices #}
+                <div class="dropup">
+                    <button type="button" class="btn btn-sm btn-outline-secondary btn-icon dropdown-toggle" data-bs-toggle="dropdown" data-bs-auto-close="outside"
+                            aria-expanded="false">{% trans "Snapshot" %}</button>
+                    <div class="dropdown-menu p-3" style="width:min(20rem,90vw)">
+                        <label class="form-label" for="bulk-snapshot-name">{% trans "Snapshot name" %}</label>
+                        <div class="input-group input-group-sm">
+                            <input class="form-control" type="text" name="snapshot_name" id="bulk-snapshot-name" maxlength="64" aria-describedby="bulk-snapshot-help">
+                            <button type="submit" class="btn btn-primary" name="action" value="snapshot" formaction="{% url 'instances:bulk_snapshot' %}">{% trans "Take snapshots" %}</button>
+                        </div>
+                        <div class="form-text" id="bulk-snapshot-help">{% trans "An external snapshot of each chosen VM, without memory and without freezing its file systems" %}</div>
+                    </div>
+                </div>
+                {% endif %}
+                {% if request.user.is_superuser %}
+                <div class="dropup">
+                    <button type="button" class="btn btn-sm btn-outline-secondary btn-icon dropdown-toggle" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">{% trans "VM group" %}</button>
+                    <div class="dropdown-menu p-3" style="width:min(20rem,90vw)">
+                        <label for="bulk-group">{% trans "VM group" %}</label>
+                        <input id="bulk-group" type="text" name="vm_group" class="form-control form-control-sm mb-2" maxlength="80">
+                        <button class="btn btn-sm btn-primary" type="submit" name="action" value="group_set" formaction="{% url 'instances:bulk_group' %}">{% trans "Apply" %}</button>
+                        <button class="btn btn-sm btn-outline-secondary" type="submit" name="action" value="group_clear" formaction="{% url 'instances:bulk_group' %}">{% trans "Remove from group" %}</button>
+                    </div>
+                </div>
+                {# tags are a superuser's, as on the VM's Settings tab #}
+                <div class="dropup">
+                    <button type="button" class="btn btn-sm btn-outline-secondary btn-icon dropdown-toggle" data-bs-toggle="dropdown" data-bs-auto-close="outside"
+                            aria-expanded="false">{% trans "Tag" %}</button>
+                    <div class="dropdown-menu p-3" style="width:min(20rem,90vw)">
+                        <label class="form-label" for="bulk-tag">{% trans "Tag" %}</label>
+                        <input class="form-control form-control-sm mb-2" type="text" name="tag" id="bulk-tag" list="bulk-tag-names">
+                        <datalist id="bulk-tag-names">{% for tag in tag_names %}<option value="{{ tag }}">{% endfor %}</datalist>
+                        <button type="submit" class="btn btn-sm btn-primary" name="action" value="tag_add" formaction="{% url 'instances:bulk_tag' %}">{% trans "Add tag" %}</button>
+                        <button type="submit" class="btn btn-sm btn-outline-secondary" name="action" value="tag_remove" formaction="{% url 'instances:bulk_tag' %}">{% trans "Remove tag" %}</button>
+                    </div>
+                </div>
+                {% endif %}
+                <button type="button" class="btn btn-sm btn-outline-secondary btn-icon" id="bulk-power-clear" title="{% trans "Clear the choice" %}" aria-label="{% trans "Clear the choice" %}"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+            </div>
+        </form>
+        {% endif %}
     {% endif %}

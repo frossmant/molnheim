@@ -26,7 +26,7 @@ class BulkSnapshotTestCase(TestCase):
         self.vms = [Instance.objects.create(compute=compute, name=f"bs-vm{n}", uuid=f"00000000-0000-4000-8000-00000000020{n}")
                     for n in (1, 2)]
         # the VM's host is not this machine's libvirt: its last error would reach other tests
-        proxy = self.proxy = MagicMock(**{"get_status.return_value": 5})
+        proxy = self.proxy = MagicMock(**{"get_status.return_value": 5, "instance.info.return_value": [5, 2048, 2048, 1, 0]})
         proxy.instance.snapshotListNames.return_value = []
         proxy.check_external_snapshot.return_value = None
         patch.object(Instance, "proxy", property(lambda vm: proxy)).start()

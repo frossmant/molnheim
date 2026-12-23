@@ -11,6 +11,7 @@
 {% block page_heading %}<a href="{% url 'vmbackups:policies' %}">{% trans "Schedules" %}</a> / {{ policy.name }}{% endblock page_heading %}
 
 {% block content %}
+<div class="page-flat">
     <h2 class="h5">{% blocktrans count days=days|length %}Last day{% plural %}Last {{ days }} days{% endblocktrans %}</h2>
     {% if grid %}
     <div class="run-grid-scroll mb-2">
@@ -82,6 +83,7 @@
         <button type="submit" name="delete" value="1" class="btn btn-outline-danger"
                 data-confirm="{% trans "Delete this schedule? Its backups are kept." %}">{% bs_icon 'trash' %} {% trans "Delete schedule" %}</button>
     </form>
+</div>
 {% endblock %}
 {% block script %}
 <script src="{% static 'js/tom-select.complete.min.js' %}"></script>

@@ -115,6 +115,12 @@ def binary_size(value):
     return f"{formats.number_format(size, 0 if size.is_integer() else 1)}\xa0{BINARY_UNITS[unit]}"
 
 
+@register.simple_tag
+def kib_size(kib):
+    """{% kib_size n %}: a size in KiB, as libvirt gives a VM's memory."""
+    return binary_size((kib or 0) * 1024)
+
+
 @register.filter
 def percent(value):
     """A percentage as the page's language writes it: 13% in English, %13 in Turkish."""

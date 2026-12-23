@@ -65,7 +65,8 @@ CHECK = """() => {
 @override_settings(ALLOWED_HOSTS=["*"])
 class BrowserTests(StaticLiveServerTestCase):
     serialized_rollback = True  # the settings the migrations made
-    LOOKS = {"light": ("zephyr", 1300, 900), "dark": ("darkly", 1300, 900), "phone": ("zephyr", 390, 844)}
+    LOOKS = {"light": ("molnheim-light", 1300, 900), "dark": ("molnheim-dark", 1300, 900), "phone": ("molnheim-light", 390, 844),
+             "another theme": ("darkly", 1300, 900)}
 
     def setUp(self):
         try:

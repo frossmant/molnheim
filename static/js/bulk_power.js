@@ -35,13 +35,7 @@
         form.querySelectorAll("button[name='action']").forEach(function (button) { button.disabled = tooMany || !!button.dataset.busy; });  // not one being sent (submit_busy.js)
         count.textContent = (tooMany ? count.dataset.tooMany : count.dataset.text).replace("%(count)s", chosen);
         count.classList.toggle("text-danger", tooMany);
-        // the bar at the window's foot, while any VM is chosen; the page ends above it
         form.hidden = chosen === 0;
-        if (form.hidden) {
-            document.body.style.removeProperty("padding-bottom");
-        } else {  // over base.html's pb-5
-            document.body.style.setProperty("padding-bottom", form.offsetHeight + "px", "important");
-        }
         shown.disabled = boxes.length === 0;
         shown.checked = boxes.length > 0 && chosen === boxes.length;
         shown.indeterminate = chosen > 0 && chosen < boxes.length;

@@ -1,0 +1,9 @@
+{% load i18n common_tags %}{# the VM list's figures on one line; instances:states renders it again (fleet=1&line=1) #}
+<p class="fleet-line">
+    <span>{% blocktrans count counter=instances|length %}<strong>{{ counter }}</strong> machine{% plural %}<strong>{{ counter }}</strong> machines{% endblocktrans %}</span>
+    <span class="fleet-running">{% blocktrans count counter=fleet.running %}<strong>{{ counter }}</strong> running{% plural %}<strong>{{ counter }}</strong> running{% endblocktrans %}</span>
+    {% if fleet.unknown %}<span class="text-warning-emphasis">{% blocktrans count counter=fleet.unknown %}<strong>{{ counter }}</strong> unknown{% plural %}<strong>{{ counter }}</strong> unknown{% endblocktrans %}</span>{% endif %}
+    {% if fleet.assigned is not None %}<span title="{% blocktrans with used=fleet.running_memory|binary_size size=fleet.room|binary_size %}The running VMs' memory, {{ used }}, of the hosts' {{ size }}{% endblocktrans %}">{% blocktrans with share=fleet.assigned|percent %}<strong>{{ share }}</strong> of memory assigned{% endblocktrans %}</span>
+    {% elif fleet.sized and fleet.running_memory %}<span title="{% trans 'Memory of running VMs' %}"><strong>{{ fleet.running_memory|binary_size }}</strong> / {{ fleet.memory|binary_size }}</span>{% endif %}
+    {% if show_hosts and request.user.is_superuser and not computes %}<a href="{% url 'computes' %}">{% trans "Add host" %}</a>{% elif show_hosts and online_count != computes|length %}<span class="text-warning-emphasis">{% blocktrans with total=computes|length %}<strong>{{ online_count }}</strong> of {{ total }} hosts online{% endblocktrans %}</span>{% endif %}
+</p>

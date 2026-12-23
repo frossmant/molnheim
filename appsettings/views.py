@@ -122,7 +122,7 @@ def appsettings(request):
     """The settings, in tabs; a tab's form saves its changed settings,
     or none of them when one is refused."""
     bootstrap_theme = AppSettings.objects.get(key="BOOTSTRAP_THEME")
-    themes_list = sorted(p.name.removesuffix(".min.css") for p in THEMES_DIR.glob("*.min.css"))
+    from .context_processors import THEMES as themes_list
     # the theme has its own form
     settings_by_key = {s.key: s for s in AppSettings.objects.exclude(key="BOOTSTRAP_THEME")}
 

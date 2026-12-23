@@ -12,6 +12,8 @@ from django.utils.translation import gettext as _
 from libvirt import VIR_CONNECT_LIST_STORAGE_POOLS_ACTIVE, libvirtError
 from lxml import etree
 
+from molnheim.common_tags import binary_size, percent
+
 from .disk_io import rate
 from .models import PoolSample, VMSample
 
@@ -49,6 +51,19 @@ def note(vm, values, free, now=None):
         use["network"] = None if moved is None else round(moved * 8, 3)
     if any(value is not None for value in use.values()):
         VMSample.objects.create(instance=vm, at=timezone.now(), **use)
+
+
+def current(vms):
+    """{VM's id: what the VM list shows of its use}: its last reading, of the last 15 minutes, for those that run."""
+    running = {vm.pk: vm for vm in vms if vm.info and len(vm.info) >= 4 and vm.info[0] in (1, 2)}
+    found = {}
+    for sample in VMSample.objects.filter(instance__in=running, level=VMSample.RAW, at__gte=timezone.now() - timedelta(minutes=15)).order_by("at"):
+        size = running[sample.instance_id].info[2] * 1024
+        found[sample.instance_id] = {
+            "cpu": sample.cpu, "cpu_text": None if sample.cpu is None else percent(round(sample.cpu)),
+            "memory": sample.memory, "memory_text": None if sample.memory is None else _("%(used)s of %(size)s") % {
+                "used": binary_size(size * sample.memory / 100), "size": binary_size(size)}}
+    return found
 
 
 @transaction.atomic

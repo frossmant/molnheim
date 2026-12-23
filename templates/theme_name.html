@@ -1,1 +1,1 @@
-{% if theme == "catppuccin-frappe" %}Catppuccin Frappé{% elif theme|slice:":11" == "catppuccin-" %}Catppuccin {{ theme|slice:"11:"|title }}{% else %}{{ theme }}{% endif %}
+{% load i18n %}{% if theme == "molnheim-light" %}{% trans "Molnheim, light" %}{% elif theme == "molnheim-dark" %}{% trans "Molnheim, dark" %}{% elif theme == "catppuccin-frappe" %}Catppuccin Frappé{% elif theme|slice:":11" == "catppuccin-" %}Catppuccin {{ theme|slice:"11:"|title }}{% else %}{{ theme }}{% endif %}

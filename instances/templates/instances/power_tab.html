@@ -3,13 +3,13 @@
 <div id="power" class="d-flex flex-wrap gap-2 justify-content-end">
     {% if "poweron" in power_actions %}
     <form method="post" action="{% url 'instances:poweron' instance.id %}">{% csrf_token %}
-        <button type="submit" class="btn btn-sm btn-primary" name="poweron">{% trans "Power on" %}</button>
+        <button type="submit" class="btn btn-sm btn-outline-primary" name="poweron">{% trans "Power on" %}</button>
     </form>
     {% endif %}
     {% if instance.status == 3 and not power_actions %}<span class="small">{% trans "An administrator can resume it." %}</span>{% endif %}
     {% if "resume" in power_actions %}
     <form method="post" action="{% url 'instances:resume' instance.id %}">{% csrf_token %}
-        <button type="submit" class="btn btn-sm btn-primary" name="resume">{% trans "Resume" %}</button>
+        <button type="submit" class="btn btn-sm btn-outline-primary" name="resume">{% trans "Resume" %}</button>
     </form>
     {% endif %}
     {% if "suspend" in power_actions %}

@@ -170,9 +170,9 @@ class NewVMForm(forms.Form):
     vcpu_mode = forms.CharField(label=_("CPU mode"), max_length=64)
     disk = forms.IntegerField(label=_("Disk"), required=False)
     units = tuple(SIZE_UNITS)
-    guest_profile = forms.ChoiceField(choices=GUEST_PROFILES, required=False, initial="linux")
-    memory = forms.CharField(max_length=40)
-    max_memory = forms.CharField(max_length=40, required=False)
+    guest_profile = forms.ChoiceField(label=_("Operating system"), choices=GUEST_PROFILES, required=False, initial="linux")
+    memory = forms.CharField(label=_("Current RAM"), max_length=40)
+    max_memory = forms.CharField(label=_("Maximum RAM"), max_length=40, required=False)
 
     def clean_max_memory(self):
         value = self.cleaned_data["max_memory"]
@@ -198,15 +198,15 @@ class NewVMForm(forms.Form):
     template_pool = forms.CharField(label=_("Template pool"), max_length=256, required=False)
     images = forms.CharField(label=_("Volumes"), max_length=256, required=False)  # existing volumes, each "pool/volume"
     cache_mode = forms.CharField(label=_("Disk cache mode"), max_length=16)
-    hdd_size = forms.CharField(max_length=40, required=False)
+    hdd_size = forms.CharField(label=_("Size"), max_length=40, required=False)
     meta_prealloc = forms.BooleanField(label=_("Preallocate metadata (qcow2)"), required=False)
     virtio = forms.BooleanField(label=_("VirtIO devices"), required=False, initial=True)
     qemu_ga = forms.BooleanField(label=_("Guest agent"), required=False)
     mac = forms.CharField(label=_("MAC address"), max_length=255, required=False)  # one per NIC, comma separated
     add_cdrom = forms.CharField(label=_("CD-ROM"), max_length=16)
-    import_pool = forms.CharField(max_length=128, required=False)
-    cloud_hostname = forms.CharField(max_length=63, required=False)
-    cloud_identity_id = forms.CharField(max_length=20, required=False)
+    import_pool = forms.CharField(label=_("Import method"), max_length=128, required=False)
+    cloud_hostname = forms.CharField(label=_("Cloud-init hostname"), max_length=63, required=False)
+    cloud_identity_id = forms.CharField(label=_("SSH public key"), max_length=20, required=False)
     cloud_init = forms.BooleanField(label=_("Cloud-init seed"), required=False)
     add_input = forms.CharField(label=_("Input device"), max_length=16)
     video = forms.CharField(label=_("Video"), max_length=16)

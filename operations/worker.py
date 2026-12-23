@@ -446,7 +446,7 @@ def periodic():
             "instances.jobs.watch_faults": "Check VM faults",
             "vmbackups.schedule.run_schedules": "Check backup schedules and retention",
         }.get(f"{task.__module__}.{task.__name__}", task.__name__)
-        with jobs.system_run(label) as op:
+        with jobs.system_run(label, routine=True) as op:
             result = task()
             if task is jobs.alerts.send and result:
                 jobs.finish(op, jobs.Outcome(Operation.FAILED, error=utils.say(

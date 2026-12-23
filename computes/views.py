@@ -577,9 +577,11 @@ def balance(request):
         key = request.POST["save_automation"]
         cluster = get_object_or_404(Cluster, pk=key if key.isdecimal() and len(key) <= 18 else 0)
         modes = {key: request.POST.get(key) == "on" for key in ("recover", "balance")}
-        Cluster.objects.filter(pk=cluster.pk).update(automation={
-            **modes, "owner": request.user.pk, "changed": timezone.now().timestamp(),
-            "last_move": cluster.automation.get("last_move", 0), "last_restart": cluster.automation.get("last_restart", 0)})
+        action = "automation: " + ", ".join(f"{mode} {'on' if on else 'off'}" for mode, on in modes.items())
+        with audit(request, None, f"Cluster {cluster}", action):
+            Cluster.objects.filter(pk=cluster.pk).update(automation={
+                **modes, "owner": request.user.pk, "changed": timezone.now().timestamp(),
+                "last_move": cluster.automation.get("last_move", 0), "last_restart": cluster.automation.get("last_restart", 0)})
         messages.success(request, _("Cluster automation settings saved."))
         return redirect(reverse("balance") + "?" + urlencode({
             "site": cluster.datacenter, "customer": cluster.customer, "cluster": cluster.name}))

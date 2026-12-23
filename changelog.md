@@ -2,6 +2,14 @@
 
 ## 0.1
 
+### Fixes
+
+- Keep only the latest success of each every-minute worker task, outside the audit log. An idle panel added 8,640 jobs and as many audit rows a day.
+- Run a daily panel backup up to six hours late when the panel was down at its minute.
+- Record changes of the cluster automation settings in Jobs and the audit log.
+- Resolve a host alarm by hand when no reading will clear it, as after replacing a disk.
+- Name the fields of the VM creation form in its error summary in every language.
+
 ### Features
 
 - Scan host and shared pools for disk references, sort by allocated space and preview targeted shared pool repairs.

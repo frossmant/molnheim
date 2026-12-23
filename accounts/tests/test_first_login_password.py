@@ -92,7 +92,7 @@ class FirstLoginPasswordChangeTestCase(TestCase):
         )
         self.client.force_login(other)
         response = self.client.get(reverse("accounts:change_password"))
-        self.assertContains(response, f'href="{reverse("computes")}"')
+        self.assertContains(response, f'href="{reverse("computes")}?inventory=1"')
         self.assertContains(response, f'href="{reverse("accounts:profile")}"')
         self.assertContains(response, "Current password")
 

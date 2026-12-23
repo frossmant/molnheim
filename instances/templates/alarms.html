@@ -17,8 +17,10 @@
 <th><a href="{% url 'index' %}?host={{ alarm.compute_id }}">{{ alarm.compute.name }}</a></th>
 <td class="text-break"><span class="badge text-bg-{% if alarm.condition == 'offline' %}danger{% else %}warning{% endif %}">{{ alarm.category|upper }}</span> {{ alarm.detail }}</td>
 <td>{{ alarm.opened_at|date:"Y-m-d H:i T" }}</td><td>{{ alarm.observed_at|date:"Y-m-d H:i T" }}</td>
-<td>{% if alarm.acknowledged_at %}{% trans "Acknowledged" %} · {{ alarm.acknowledged_by|default:"—" }}<div class="small">{{ alarm.acknowledged_at|date:"Y-m-d H:i T" }}</div>
-{% else %}<form method="post">{% csrf_token %}<input type="hidden" name="id" value="{{ alarm.pk }}"><button class="btn btn-sm btn-outline-primary" name="action" value="ack">{% trans "Acknowledge" %}</button></form>{% endif %}</td>
+<td>{% if alarm.acknowledged_at %}{% trans "Acknowledged" %} · {{ alarm.acknowledged_by|default:"—" }}<div class="small">{{ alarm.acknowledged_at|date:"Y-m-d H:i T" }}</div>{% endif %}
+<form method="post" class="d-flex flex-wrap gap-1">{% csrf_token %}<input type="hidden" name="id" value="{{ alarm.pk }}">
+{% if not alarm.acknowledged_at %}<button class="btn btn-sm btn-outline-primary" name="action" value="ack">{% trans "Acknowledge" %}</button>{% endif %}
+<button class="btn btn-sm btn-outline-secondary" name="action" value="resolve" data-confirm="{% trans 'Close this alarm by hand, for example after replacing a disk or turning off its monitoring? If the condition is still there, the next reading opens a new alarm.' %}">{% trans "Resolve" %}</button></form></td>
 </tr>{% empty %}<tr><td colspan="5">{% trans "No active host alarms recorded." %}</td></tr>{% endfor %}</tbody></table></div>
 <div class="card-footer small">{% trans "Thresholds" %} · CPU {{ limits.cpu }}% · RAM {{ limits.memory }}% · {% trans "Storage" %} {{ limits.storage }}%</div>
 </section>

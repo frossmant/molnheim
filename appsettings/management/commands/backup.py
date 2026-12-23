@@ -6,7 +6,7 @@ import shutil
 import sqlite3
 import subprocess
 from contextlib import closing
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 
 from django.conf import settings
@@ -21,6 +21,7 @@ from appsettings.models import PanelBackup
 from appsettings.integrity import MANIFEST, checksums, verify
 
 PREFIX = "molnheim-backup-"
+CATCH_UP = timedelta(hours=6)  # a daily backup missed at its minute (a restart, a clock change) still runs this long after
 
 
 def copy_credentials(folder, target, *, skip_links=False):
@@ -86,7 +87,8 @@ class Command(BaseCommand):
         with transaction.atomic():
             schedule, _created = PanelBackup.objects.select_for_update().get_or_create(pk=1)
             scheduled = (schedule.enabled and schedule.scheduling_allowed() and schedule.last_day != now.date()
-                         and schedule.daily.replace(second=0, microsecond=0) == now.time().replace(second=0, microsecond=0))
+                         and timedelta() <= now.replace(tzinfo=None) - datetime.combine(now.date(), schedule.daily.replace(second=0))
+                         < CATCH_UP)
             op = Operation.objects.select_for_update().filter(
                 pk=schedule.job_id, kind="panel.backup", state=Operation.RUNNING).first()
             # Holding the exclusive lock proves a previous running command exited.

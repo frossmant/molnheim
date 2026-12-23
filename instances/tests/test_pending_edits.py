@@ -37,6 +37,7 @@ class PendingEditsTestCase(TestCase):
         ):
             proxy = wvm.return_value
             proxy.get_status.return_value = status
+            proxy._XMLDesc.return_value = "<domain><devices/></domain>"  # read for the external snapshot warning
             proxy.get_memory.return_value = proxy.get_cur_memory.return_value = 1024
             proxy.get_max_memory.return_value = 4096
             getters = {"get_vcpu": (1, 1), "get_cur_vcpu": (1, 1), "get_title": ("", ""),
@@ -223,7 +224,7 @@ class PendingEditsTestCase(TestCase):
                 # the DHCP entry of the clone's name holds one address: only the first NIC guesses it
                 self.assertEqual(len(form.xpath(".//button[@id='guess-clone-mac']")), 1)
                 # a running or paused VM is copied by a backup, which does not preallocate
-                self.assertEqual(form.xpath(".//input[@type='checkbox']/@name"), ["clone-start", *metadata])
+                self.assertEqual(form.xpath(".//input[@type='checkbox']/@name"), ["clone-disconnect", "clone-start", *metadata])
 
     def test_a_disk_with_a_pending_source_is_not_deleted(self):
         # running: vda is A, its definition for the next start uses B

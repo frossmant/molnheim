@@ -64,6 +64,15 @@ class PanelScheduleTests(TestCase):
         op = Operation.objects.get(kind="panel.backup")
         self.assertEqual((op.user_id, op.state), (None, Operation.SUCCEEDED))
 
+    @patch.dict(os.environ, MOLNHEIM_BACKUPS_ENABLED="true")
+    @patch("appsettings.management.commands.backup.timezone.localtime")
+    def test_one_missed_at_its_minute_runs_within_six_hours(self, now):
+        self.client.post(self.url, {"enabled": "on", "daily": "03:15"})
+        for hour, runs in ((3, 0), (9, 0), (8, 1), (8, 1)):
+            now.return_value = datetime.datetime(2026, 12, 22, hour, 14 if hour == 3 else 16, tzinfo=datetime.timezone.utc)
+            self.command.run_due(None, 7)
+            self.assertEqual(self.copy.call_count, runs)
+
     def test_admin_only(self):
         self.client.force_login(get_user_model().objects.create_user("ordinary"))
         self.client.post(self.url, {"run": "1"})

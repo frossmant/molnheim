@@ -259,6 +259,7 @@ class ConsoleSettingsAccessTestCase(TestCase):
             Compute, "status", new_callable=PropertyMock, return_value=True
         ):
             proxy = mock_wvm.return_value
+            proxy._XMLDesc.return_value = "<domain><devices/></domain>"  # read for the external snapshot warning
             proxy.get_memory.return_value = 1024
             proxy.get_cur_memory.return_value = 1024
             proxy.get_max_memory.return_value = 4096

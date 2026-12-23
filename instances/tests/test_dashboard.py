@@ -224,3 +224,31 @@ class DashboardTests(TestCase):
         rows = snapshot_tree(snaps, 1)
         self.assertEqual([s["name"] for s, _, review in rows if review], ["leaf"])
         self.assertIn("└", rows[-1][1])
+
+
+class ResolveAlarmTests(TestCase):
+    def test_an_alarm_no_reading_clears_is_closed_by_hand(self):
+        from instances.models import HostAlarm
+        from logs.models import Logs
+
+        host = Compute.objects.create(name="alarm-host", hostname="alarm", login="", type=1)
+
+        def read(name, alarm):
+            record(host, {}, {"faults": [], "readings": [
+                {"source": "disk", "name": name, "value": 80, "unit": "°C", "alarm": alarm, "status": "hot"}]})
+
+        read("sda", True)
+        read("sdb", False)  # sda was replaced: nothing reads it any more
+        old = HostAlarm.objects.get(resolved_at=None)
+        post = {"id": old.pk, "action": "resolve"}
+        self.client.force_login(get_user_model().objects.create_user("alarm-user", password="x"))
+        self.assertEqual(self.client.post(reverse("alarms"), post).status_code, 403)
+        self.client.force_login(get_user_model().objects.create_superuser("alarm-admin", "a@example.com", "x"))
+        self.assertContains(self.client.get(reverse("alarms")), 'value="resolve"')
+        for _ in range(2):  # a second one changes and logs nothing
+            self.assertRedirects(self.client.post(reverse("alarms"), post), reverse("alarms"))
+        self.assertFalse(HostAlarm.objects.filter(resolved_at=None).exists())
+        self.assertEqual(Logs.objects.filter(message__endswith="resolve", success=True).count(), 1)
+        self.assertEqual(self.client.post(reverse("alarms"), {"id": 0, "action": "resolve"}).status_code, 404)
+        read("sda", True)  # still there: a new alarm
+        self.assertNotEqual(HostAlarm.objects.get(resolved_at=None).pk, old.pk)

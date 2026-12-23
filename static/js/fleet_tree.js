@@ -298,7 +298,7 @@
         dialog.querySelector('form').action = link.href;
         dialog.querySelector('h2').textContent = link.textContent;
         dialog.querySelector('p').textContent = change === 'remove'
-            ? params.get('old') + ' · ' + dialog.dataset.confirm
+            ? params.get('old') + ' · ' + dialog.dataset.removeQuestion
             : [menuSource.querySelector('span').textContent, link.dataset.question || parent].filter(Boolean).join(' · ');
         const input = dialog.querySelector('#folder-name');
         input.disabled = input.hidden = dialog.querySelector('label').hidden = noName;

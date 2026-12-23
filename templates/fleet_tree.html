@@ -30,7 +30,7 @@
     </div>
   </form>
 </dialog>
-<dialog data-create="{% trans 'Create' %}" data-save="{% trans 'Save' %}" data-remove="{% trans 'Remove' %}" data-confirm="{% trans 'Remove this group and all its empty subgroups?' %}" style="width:min(24rem,95vw)" id="new-folder" class="rounded border bg-body text-body p-4" aria-labelledby="folder-title">
+<dialog data-create="{% trans 'Create' %}" data-save="{% trans 'Save' %}" data-remove="{% trans 'Remove' %}" data-remove-question="{% trans 'Remove this group and all its empty subgroups?' %}" style="width:min(24rem,95vw)" id="new-folder" class="rounded border bg-body text-body p-4" aria-labelledby="folder-title">
   <form method="post">{% csrf_token %}
     <h2 class="h5" id="folder-title">{% trans "Create VM group" %}</h2>
     <p class="small text-body-secondary text-break"></p>

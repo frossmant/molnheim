@@ -29,4 +29,4 @@ class FormLabelTests(SimpleTestCase):
         with translation.override("tr"):
             self.assertEqual(str(TcpComputeForm.base_fields["hostname"].label), "FQDN/IP")
             self.assertEqual(str(CreateVolumeForm.base_fields["name"].label), "Ad")
-            self.assertEqual(str(NewVMForm.base_fields["hdd_size"].label), "Boyut (GiB)")
+            self.assertEqual(str(NewVMForm.base_fields["hdd_size"].label), "Boyut")  # its unit is chosen beside it

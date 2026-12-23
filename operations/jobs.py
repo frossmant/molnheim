@@ -398,6 +398,8 @@ class Maintenance(RequestChange):
     label = gettext_noop("Maintenance")
 
     def log_entry(self, op, state):
+        if op.params.get("routine") and state == Operation.SUCCEEDED:
+            return None  # every task of the worker, every minute: millions of rows a year
         return "-", "", "", f"{op.resource_label} ({op.pk}) {state}"
 
 
@@ -418,14 +420,14 @@ class PanelBackup(Maintenance):
                 finish(op, Outcome(Operation.FAILED, error=utils.say(gettext_noop("Backup timer did not start."))))
 
 
-def start_system(label, *, kind="panel.maintenance", phase="", actor=None, ip=None):
+def start_system(label, *, kind="panel.maintenance", phase="", actor=None, ip=None, routine=False):
     """The timer or command owns execution, so a worker must never pick it up."""
     now = timezone.now()
     return Operation.objects.create(
         kind=kind, resource=kind, resource_label=label, user=actor,
         username=actor.get_username() if actor else "Molnheim (system)", client_ip=ip,
         submission_key=uuid4().hex, state=Operation.RUNNING, worker=Operation.REQUEST,
-        started_at=now, heartbeat_at=now, phase=phase)
+        started_at=now, heartbeat_at=now, phase=phase, params={"routine": True} if routine else {})
 
 
 def fail_system(op, exc):
@@ -434,9 +436,18 @@ def fail_system(op, exc):
         gettext_noop("Task failed (%(error)s). Check the application logs."), error=type(exc).__name__)))
 
 
+def drop_older_successes(op):
+    """A routine task's job replaces its earlier successes; failures stay for JOB_RETENTION_DAYS.
+    At most 500 a pass, as housekeeping: an installation may hold a month of them."""
+    older = Operation.objects.filter(kind=op.kind, resource_label=op.resource_label, state=Operation.SUCCEEDED,
+                                     worker=Operation.REQUEST).exclude(pk=op.pk)
+    Operation.objects.filter(pk__in=list(older.order_by().values_list("pk", flat=True)[:500])).delete()
+
+
 @contextmanager
-def system_run(label, *, kind="panel.maintenance"):
-    op = start_system(label, kind=kind)
+def system_run(label, *, kind="panel.maintenance", routine=False):
+    """routine: a task that runs every minute. Only its last success is kept, without a Logs row."""
+    op = start_system(label, kind=kind, routine=routine)
     try:
         yield op
     except Exception as exc:
@@ -445,3 +456,5 @@ def system_run(label, *, kind="panel.maintenance"):
     else:
         if op.state == Operation.RUNNING:
             finish(op, Outcome(Operation.SUCCEEDED, result=op.result))
+            if routine:
+                drop_older_successes(op)

@@ -10,7 +10,7 @@ from django.core.paginator import Paginator
 from django.db import connection
 from django.db.models import Count, OuterRef, Subquery
 from django.http import HttpResponse
-from django.shortcuts import redirect, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_http_methods
 from django.utils import timezone
@@ -19,6 +19,7 @@ from django.views.decorators.cache import never_cache
 from django.contrib.auth.decorators import permission_required
 from computes.hardware import enabled
 from computes.models import Compute
+from logs.audit import audit
 from logs.models import Logs
 from operations.jobs import action_of
 from molnheim.build_info import REVISION, VERSION
@@ -93,6 +94,14 @@ def alarms(request):
                 acknowledged_at=timezone.now(), acknowledged_by=request.user)
             if changed:
                 messages.success(request, _("Alarm acknowledged. Monitoring continues."))
+        elif action == "resolve":
+            # for one no reading will clear, as a replaced disk's; a condition still there opens a new one
+            alarm = get_object_or_404(HostAlarm.objects.select_related("compute"), pk=int(key))
+            with audit(request, alarm.compute, f"Alarm {alarm.detail}", "resolve") as entry:
+                changed = active.filter(pk=alarm.pk).update(resolved_at=timezone.now())
+                entry.skip = not changed
+            if changed:
+                messages.success(request, _("Alarm resolved. A reading that still shows the condition opens a new one."))
         elif action == "retry":
             changed = failed.filter(pk=int(key)).update(tries=0, error="")
             if changed:

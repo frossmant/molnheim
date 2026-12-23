@@ -1,6 +1,7 @@
 """A VM that cannot be read shows as unknown in the lists instead of turning
 the whole page into an error page (host down, failed sync, VM gone)."""
 
+import re
 from types import SimpleNamespace
 from unittest.mock import PropertyMock, patch
 
@@ -63,10 +64,12 @@ class UnreachableListTests(TestCase):
         return response
 
     def assert_unknown(self, response, instances):
+        # the inventory tree's menus are inert templates: its script offers the state's actions
+        shown = re.sub(r"<template>.*?</template>", "", response.content.decode(), flags=re.S)
         for vm in instances:
             self.assertContains(response, vm.name)
-            self.assertNotContains(response, reverse("instances:poweron", args=[vm.id]))
-            self.assertNotContains(response, reverse("instances:poweroff", args=[vm.id]))
+            self.assertNotIn(reverse("instances:poweron", args=[vm.id]), shown)
+            self.assertNotIn(reverse("instances:poweroff", args=[vm.id]), shown)
         states = html.fromstring(response.content).xpath("//span[@data-state]/@data-state")
         self.assertEqual(states.count("Unknown"), len(instances))
 

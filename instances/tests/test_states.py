@@ -1,6 +1,7 @@
 """Every libvirt state has a label, and the lists offer the actions the state
 and the user's permissions allow."""
 
+import re
 from types import SimpleNamespace
 from unittest.mock import PropertyMock, patch
 
@@ -74,6 +75,8 @@ class StateTests(TestCase):
         return response.content.decode()
 
     def offered(self, page, vm):
+        # the inventory tree's menus are inert templates: its script offers the state's actions
+        page = re.sub(r"<template>.*?</template>", "", page, flags=re.S)
         return {a for a in ALL if reverse(f"instances:{a}", args=[vm.id]) in page}
 
     def test_every_state_has_a_label(self):
@@ -311,6 +314,7 @@ class FaultReasonTests(TestCase):
         with patch("instances.models.wvmInstance") as wvm, \
                 patch.object(Compute, "status", new_callable=PropertyMock, return_value=True):
             proxy = wvm.return_value
+            proxy._XMLDesc.return_value = "<domain><devices/></domain>"  # read for the external snapshot warning
             proxy.get_memory.return_value = proxy.get_cur_memory.return_value = 1024
             proxy.get_max_memory.return_value = 4096
             for name in ("get_networks", "get_ifaces", "get_storages", "get_disk_devices", "get_media_devices", "get_net_devices"):

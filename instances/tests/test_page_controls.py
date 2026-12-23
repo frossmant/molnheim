@@ -58,6 +58,7 @@ class PageControls:
         ):
             proxy = mock_wvm.return_value
             proxy.get_memory.return_value = 1024
+            proxy._XMLDesc.return_value = "<domain><devices/></domain>"  # read for the external snapshot warning
             proxy.get_cur_memory.return_value = 1024
             proxy.get_max_memory.return_value = 4096
             proxy.get_vcpu.return_value = 2

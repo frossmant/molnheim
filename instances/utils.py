@@ -585,6 +585,11 @@ def vm_states(user, computes, *, resources=False):
         vms = states[compute.pk]
         result[str(compute.pk)] = {"ok": False} if vms is None else {
             "ok": True, "vms": {u: s for u, s in vms.items() if own is None or (compute.pk, u) in own}}
+        if resources and user.is_superuser and vms:
+            result[str(compute.pk)]["sizes"] = {
+                domain.UUIDString(): [stats.get("vcpu.current"), stats.get("balloon.current")]
+                for domain, stats in getattr(vms, "records", ())
+            }
     return result
 
 

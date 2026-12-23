@@ -203,8 +203,9 @@ def states(request):
     computes = list(computes)
     computes = fleet_tree.scoped(request, computes)
     fleet = not compute and request.GET.get("fleet") == "1"
-    result = {"computes": utils.vm_states(request.user, computes, resources=fleet)}
-    if request.user.is_superuser and request.GET.get("inventory") == "1":
+    inventory = request.user.is_superuser and request.GET.get("inventory") == "1"
+    result = {"computes": utils.vm_states(request.user, computes, resources=fleet or inventory)}
+    if inventory:
         result["activities"] = inventory_activity()
         result["warnings"] = {f"{host}:{uuid}": warning for host, uuid, warning in
                               Instance.objects.filter(compute__in=computes).exclude(disk_warning="").values_list(
@@ -500,6 +501,8 @@ def nic_addresses(request, pk):
     (vm_addresses.js): the guest agent may take its whole timeout. A host
     that cannot be read gives none."""
     instance = get_instance(request.user, pk, perm_type="details")
+    if current_job(instance):
+        return JsonResponse({})
     try:
         found = instance.proxy.get_addresses()
     except libvirtError:

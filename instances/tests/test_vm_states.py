@@ -44,6 +44,18 @@ class VmStatesTestCase(TestCase):
         self.assertEqual(response.json()["computes"], {str(self.up.pk): {"ok": True, "vms": UP},
                                                        str(self.down.pk): {"ok": False}})
 
+    def test_inventory_preview_reuses_the_host_poll(self):
+        from vrtManager.connection import DomainStates
+
+        domain = MagicMock()
+        domain.UUIDString.return_value = self.web.uuid
+        domain.name.return_value = self.web.name
+        snapshot = DomainStates([(domain, {"state.state": 1, "state.reason": 0,
+                                           "vcpu.current": 2, "balloon.current": 1048576})])
+        response = self.get(self.admin, "?inventory=1", read=lambda resources=False: snapshot if resources else {})
+        self.assertEqual(response.json()["computes"][str(self.up.pk)]["sizes"], {self.web.uuid: [2, 1048576]})
+        domain.XMLDesc.assert_not_called()
+
     def test_single_host_poll_only_queries_that_host(self):
         request = RequestFactory().get("/", {"compute": self.up.pk})
         request.user = self.admin

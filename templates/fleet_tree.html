@@ -53,7 +53,24 @@
       <i class="bi bi-chevron-bar-left" aria-hidden="true"></i>
     </button>
   </div>
+  <div class="tree-tools d-flex align-items-center gap-1 px-2 pb-2" data-pin="{% trans 'Pin VM' %}" data-unpin="{% trans 'Unpin VM' %}">
+    <select id="tree-filter" class="form-select form-select-sm" aria-label="{% trans 'Filter inventory' %}">
+      <option value="">{% trans "All inventory" %}</option>
+      <option value="pin">{% trans "Pinned" %}</option>
+      <option value="recent">{% trans "Recently viewed" %}</option>
+      <option value="1">{{ running.0 }}</option>
+      <option value="3">{{ paused.0 }}</option>
+      <option value="5">{{ stopped.0 }}</option>
+      <option value="warning">{% trans "Warnings" %}</option>
+      <option value="busy">{% trans "Busy" %}</option>
+    </select>
+    <button type="button" class="btn btn-sm text-body" data-expand-all title="{% trans 'Expand all' %}" aria-label="{% trans 'Expand all' %}"><i class="bi bi-arrows-expand" aria-hidden="true"></i></button>
+    <button type="button" class="btn btn-sm text-body" data-collapse-all title="{% trans 'Collapse all' %}" aria-label="{% trans 'Collapse all' %}"><i class="bi bi-arrows-collapse" aria-hidden="true"></i></button>
+  </div>
+  <div class="tree-resizer" tabindex="0" role="separator" aria-orientation="vertical" aria-label="{% trans 'Inventory width' %}" aria-valuemin="240" aria-valuemax="520" aria-valuenow="272"></div>
+  <div class="tree-preview card p-2 shadow small" popover="manual" data-address="{% trans 'IP address' %}" data-memory="{% trans 'RAM' %}"></div>
   <div class="fleet-scroll" id="inventory-list">
+    <div id="tree-no-match" class="small text-body-secondary p-2" role="status" hidden>{% trans "No matches" %}</div>
     <div class="d-flex align-items-center">
       <a class="tree-link" href="{% url 'computes' %}?inventory=1" {% if not scope_query and not selected and not compute %}aria-current="page"{% endif %}><i class="bi bi-globe"></i> <span>{% trans "Inventory" %}</span></a>
       <template><a href="{% url 'placement' %}?create=organization">{% trans "Create organization" %}</a></template>

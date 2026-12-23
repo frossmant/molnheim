@@ -64,9 +64,13 @@
   <div class="tree-level">
     {% if branch.children %}{% include "fleet_branch.html" with branches=branch.children %}{% endif %}
     {% for vm in branch.vms %}
-      <a class="tree-link" draggable="true" data-move="{% url 'vm_group' vm.pk %}" data-cluster="{{ branch.cluster_id|default:'' }}" data-group="{{ vm.vm_group }}" data-host="{{ vm.compute_id }}" data-state="{{ vm.tree_info.0 }}" data-activity="{{ vm.activity.label }}" data-uuid="{{ vm.uuid }}" {% if vm.pk == current_vm.pk %}aria-current="page"{% endif %} href="{% url 'instances:instance' vm.pk %}">
-        {% if vm.activity %}<i class="bi bi-{{ vm.activity.icon }} text-info" role="img" title="{{ vm.activity.label }}" aria-label="{{ vm.activity.label }}"></i>{% elif vm.tree_info %}{% vm_state vm.tree_info.0 as state %}<i class="bi bi-display text-{% if vm.config_differs and vm.tree_info.0 != 5 %}warning{% else %}{{ state.1 }}{% endif %}" aria-label="{{ state.0 }}"></i>{% else %}<i class="bi bi-display"></i>{% endif %}
+      <a class="tree-link" draggable="true" data-move="{% url 'vm_group' vm.pk %}" data-cluster="{{ branch.cluster_id|default:'' }}" data-group="{{ vm.vm_group }}" data-host="{{ vm.compute_id }}" data-state="{{ vm.tree_info.0 }}" data-activity="{{ vm.activity.label }}" data-uuid="{{ vm.uuid }}" data-host-name="{{ vm.tree_host }}" data-address-url="{% url 'instances:nic_addresses' vm.pk %}" data-warning="{{ vm.disk_warning }}" data-differs="{{ vm.config_differs|yesno:'1,' }}" {% if vm.pk == current_vm.pk %}aria-current="page"{% endif %} href="{% url 'instances:instance' vm.pk %}">
+        {% vm_state vm.tree_info.0 as state %}
+        <i class="bi bi-display" role="img" aria-label="{{ state.0 }}"></i>
         <span>{{ vm.name }}</span>
+        <i data-alert class="bi bi-exclamation-triangle-fill text-warning" hidden></i>
+        <i data-task class="bi bi-{{ vm.activity.icon }} text-info" {% if not vm.activity %}hidden{% endif %} aria-label="{{ vm.activity.label }}"></i>
+        <b data-percent class="small text-info">{% if vm.activity.percent != None %}{{ vm.activity.percent }}%{% endif %}</b>
       </a>
       <template>
         {% url 'instances:instance' vm.pk as detail %}

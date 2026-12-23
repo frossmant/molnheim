@@ -88,11 +88,13 @@ class WorkspaceTests(TestCase):
             with patch.object(Compute, "connection", PropertyMock(return_value=connection)):
                 sample_guests(self.host)
             domain.XMLDesc.assert_not_called()
+            self.assertEqual(self.client.get(reverse("instances:nic_addresses", args=[self.vm.pk])).json(), {})
             self.assertContains(page, "bi-archive-fill", count=2)
             self.assertContains(page, reverse("operations:job", args=[job.pk]))
             with patch("instances.views.utils.vm_states", return_value={}):
                 states = self.client.get(reverse("instances:states"), {"inventory": 1})
                 self.assertEqual(states.json()["activities"][self.vm.uuid]["icon"], "archive-fill")
+                self.assertEqual(states.json()["activities"][self.vm.uuid]["percent"], 26)
             job.progress_done = 222
             job.save()
             poll = {"fragment": "job-status"}

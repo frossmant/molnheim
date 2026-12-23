@@ -8,6 +8,11 @@
         $.getJSON(summary.dataset.osinfoUrl, {icon: 1}, function (data) {
             const version = document.getElementById("guest-agent-version");
             if (version && data.agent_version) version.textContent = " · " + data.agent_version;
+            const system = document.getElementById('guest-system');
+            if (system && (data.os || data.label)) {
+                system.lastElementChild.textContent = data.os || data.label;
+                system.hidden = false;
+            }
             if (!data.src) return;
             guestIcon.alt = guestIcon.title = data.label;
             guestIcon.onload = function () { guestIcon.hidden = false; };

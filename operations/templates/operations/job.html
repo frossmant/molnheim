@@ -93,18 +93,18 @@
     {% endif %}
     <ol class="list-group list-group-flush">
         <li class="list-group-item d-flex flex-wrap justify-content-between gap-1 small">
-            <span>{% bs_icon 'plus-circle' %} {% trans "Created" %}</span>
+            <span>{% bs_icon 'plus-circle' %} {% trans "Created" %}{% if op.kind == "panel.change" %} · {{ op.params.action }}{% endif %}</span>
             <span class="text-body-secondary">{{ op.created_at|date:"Y-m-d H:i:s T" }}</span>
         </li>
         {% if op.started_at %}
             <li class="list-group-item d-flex flex-wrap justify-content-between gap-1 small">
-                <span>{% bs_icon 'play-circle' %} {% trans "Started" %} &middot; {% blocktrans with time=op.created_at|duration:op.started_at %}queued for {{ time }}{% endblocktrans %}</span>
+                <span>{% bs_icon 'play-circle' %} {% trans "Started" %}{% if op.kind == "panel.change" %} · {{ job.label }}{% endif %} &middot; {% blocktrans with time=op.created_at|duration:op.started_at %}queued for {{ time }}{% endblocktrans %}</span>
                 <span class="text-body-secondary">{{ op.started_at|date:"Y-m-d H:i:s T" }}</span>
             </li>
         {% endif %}
         {% if op.finished_at %}
             <li class="list-group-item d-flex flex-wrap justify-content-between gap-1 small">
-                <span>{% bs_icon 'stop-circle' %} {% trans "Finished" %}{% if op.started_at %} &middot; {% blocktrans with time=op.started_at|duration:op.finished_at %}ran for {{ time }}{% endblocktrans %}{% endif %}</span>
+                <span>{% bs_icon 'stop-circle' %} {% trans "Finished" %} · {{ op.get_state_display }}{% if op.started_at %} &middot; {% blocktrans with time=op.started_at|duration:op.finished_at %}ran for {{ time }}{% endblocktrans %}{% endif %}</span>
                 <span class="text-body-secondary">{{ op.finished_at|date:"Y-m-d H:i:s T" }}</span>
             </li>
         {% endif %}

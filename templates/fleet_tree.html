@@ -24,6 +24,7 @@
   <form method="post">{% csrf_token %}
     <h2 class="h5" id="folder-title">{% trans "Create VM group" %}</h2>
     <p class="small text-body-secondary text-break"></p>
+    <select name="destination" class="form-select mb-2" aria-label="{% trans 'Organization and site' %}" required disabled hidden></select>
     <label class="form-label" for="folder-name">{% trans "Name" %}</label>
     <input autofocus required maxlength="80" pattern=".*\S.*" class="form-control" id="folder-name" name="name">
     <div class="d-flex gap-2 justify-content-end mt-3">

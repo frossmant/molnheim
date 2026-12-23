@@ -142,6 +142,9 @@
             heading.href = link.href;
             heading.textContent = link.querySelector('span').textContent;
             menu.replaceChildren(heading, template.content.cloneNode(true));
+            for (const action of menu.querySelectorAll('[data-power]')) {
+                if (action.dataset.power !== link.dataset.state) action.remove();
+            }
             menu.showPopover();
             menu.style.left = Math.max(0, Math.min(x, innerWidth - menu.offsetWidth - 8)) + 'px';
             menu.style.top = Math.max(0, Math.min(y, innerHeight - menu.offsetHeight - 8)) + 'px';
@@ -172,20 +175,47 @@
         }
         const params = new URL(link.href).searchParams;
         const change = params.get('change');
-        if (!change && !(params.has('manage') && params.get('group') === '1')) return;
+        const create = params.get('create');
+        const power = link.dataset.power;
+        if (!create && !power && !change && !(params.has('manage') && params.get('group') === '1')) return;
         event.preventDefault();
-        const remove = change === 'remove';
+        const remove = ['remove', 'delete_organization', 'delete_cluster'].includes(change);
+        const move = change === 'move_cluster';
+        const noName = remove || move || change === 'default' || !!power;
+        const select = dialog.querySelector('select');
+        select.replaceChildren();
+        select.hidden = select.disabled = !(move || (create === 'cluster' && !params.has('site')));
+        if (!select.disabled) {
+            const current = new URL(menuSource.href).searchParams;
+            for (const site of tree.querySelectorAll('details[data-key^="site:"]')) {
+                const value = site.dataset.key.slice(5);
+                const dest = new URLSearchParams(value);
+                const sameOrg = dest.get('customer') === current.get('customer');
+                if (move ? sameOrg && dest.get('site') === current.get('site') : !sameOrg) continue;
+                select.add(new Option((dest.get('customer') || 'Default') + ' / ' + dest.get('site'), value));
+            }
+        }
+        dialog.querySelector('form').onsubmit = event => {
+            if (create === 'cluster' && !select.disabled) {
+                const url = new URL(link.href);
+                url.searchParams.set('site', new URLSearchParams(select.value).get('site'));
+                event.target.action = url.href;
+            }
+        };
         const parent = params.get('parent') || '';
         dialog.querySelector('form').action = link.href;
         dialog.querySelector('h2').textContent = link.textContent;
-        dialog.querySelector('p').textContent = remove ? params.get('old') + ' · ' + dialog.dataset.confirm : parent;
+        dialog.querySelector('p').textContent = change === 'remove'
+            ? params.get('old') + ' · ' + dialog.dataset.confirm
+            : [menuSource.querySelector('span').textContent, link.dataset.question || parent].filter(Boolean).join(' · ');
         const input = dialog.querySelector('#folder-name');
-        input.disabled = input.hidden = dialog.querySelector('label').hidden = remove;
+        input.disabled = input.hidden = dialog.querySelector('label').hidden = noName;
         input.value = link.dataset.edit || '';
         input.maxLength = Math.max(0, 80 - (parent ? parent.length + 3 : 0));
         const button = dialog.querySelector('button:last-child');
-        button.textContent = remove ? dialog.dataset.remove : change ? dialog.dataset.save : dialog.dataset.create;
-        button.className = remove ? 'btn btn-danger' : 'btn btn-primary';
+        button.textContent = noName && change !== "remove" ? link.textContent : remove ? dialog.dataset.remove : change ? dialog.dataset.save : dialog.dataset.create;
+        button.disabled = !select.disabled && !select.options.length;
+        button.className = remove || power === '1' ? 'btn btn-danger' : 'btn btn-primary';
         dialog.showModal();
     };
     menu.onkeydown = event => {
@@ -214,6 +244,7 @@
                     icon.title = host?.ok ? tree.dataset.online : tree.dataset.unknown;
                 } else {
                     const state = host?.vms?.[link.dataset.uuid]?.[1];
+                    link.dataset.state = state ?? '';
                     const [glyph, label] = states[state] || ['display', tree.dataset.unknown];
                     icon.className = 'bi bi-' + glyph;
                     icon.title = label;

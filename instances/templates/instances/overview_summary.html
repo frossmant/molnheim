@@ -13,6 +13,10 @@
                 <span>{% bs_icon 'camera' %} {% blocktrans count counter=instance.snapshots|length %}{{ counter }} snapshot{% plural %}{{ counter }} snapshots{% endblocktrans %}</span>
             </div>
             {% endif %}
+            <div class="small mt-2 text-break" id="guest-system" hidden>
+                <span class="text-body-secondary">{% trans "Operating system" %}</span>
+                <span></span>
+            </div>
             <dl class="row g-2 small mb-0 mt-1">
                 <div class="col-auto col-lg-2">
                     <dt class="fw-normal text-body-secondary d-inline d-lg-block">{% trans "CPU" %}</dt>

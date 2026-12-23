@@ -65,7 +65,26 @@ def get_kind(name):
 
 def action_of(op):
     if op.kind == "panel.change":
-        return op.result.get("action") or op.params.get("action") or label_of(op.kind)
+        action = op.result.get("action") or op.params.get("action") or ""
+        subject = op.resource_label.partition(" ")[0].lower()
+        if action.startswith("rename to ") and subject in ("organization", "site", "cluster", "inventory"):
+            return f"Rename {subject}"
+        if action.startswith("group "):
+            return "Move virtual machine"
+        for prefix in ("create organization", "create site", "create cluster", "create group",
+                       "move group", "rename group", "move cluster", "delete organization", "delete cluster",
+                       "set default cluster", "verify backup", "delete backup", "remove group"):
+            if action == prefix or action.startswith(prefix + " "):
+                return "Delete group" if prefix == "remove group" else prefix.capitalize()
+        if subject == "host" and action.startswith(("move ", "remove from ")):
+            return "Move host"
+        if action.startswith("save placement "):
+            return "Save placement"
+        if action.startswith("placement "):
+            return "Change placement rule"
+        if action.startswith("Daily backup "):
+            return "Change backup schedule"
+        return action or label_of(op.kind)
     return label_of(op.kind)
 
 

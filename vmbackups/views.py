@@ -287,8 +287,12 @@ def index(request):
     members = None
     targets = BackupTarget.objects.order_by("name")
     if group := navigation.get("scope_group"):
-        navigation["cluster_fields"]["group"] = group
-        members = fleet_tree.group_members(Instance.objects.filter(compute__in=hosts, is_template=False), group)
+        members = Instance.objects.filter(compute__in=hosts, is_template=False)
+        if navigation["logical_root"]:
+            navigation["cluster_fields"]["logical"] = "1"
+        else:
+            navigation["cluster_fields"]["group"] = group
+            members = fleet_tree.group_members(members, group)
         rows = rows.filter(instance__in=members)
         targets = targets.filter(pk__in=rows.values("target_id"))
     vm, target, state = request.GET.get("vm", "").strip(), request.GET.get("target", ""), request.GET.get("state", "")

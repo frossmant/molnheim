@@ -264,13 +264,27 @@ def edit_inventory(request, selected, hosts):
     q = request.GET
     kind = q["change"]
     name = request.POST.get("name", "").strip()
-    if kind not in ("remove", "move_group") and (not name or len(name) > 80 or not name.isprintable() or " / " in name):
+    if kind not in ("remove", "move_group", "default", "move_cluster", "delete_organization", "delete_cluster") and (not name or len(name) > 80 or not name.isprintable() or " / " in name):
         raise ValueError(_("Choose a valid name of up to 80 characters."))
     duplicate = _("This name is already in use.")
     clusters = Cluster.objects
     orgs = Organization.objects
     org, site = q.get("customer", ""), q.get("site", "")
     pairs = fleet_tree.branches(hosts, clusters.all())
+    if kind == "delete_organization":
+        if "customer" not in q or not any(o == org for o, _ in pairs):
+            raise Http404
+        owned = clusters.filter(customer=org)
+        if owned.filter(is_default=True).exists():
+            raise ValueError(_("Choose a default cluster in another organization first."))
+        if any(h.customer == org for h in hosts):
+            raise ValueError(_("Move all hosts and virtual machines out of this organization first."))
+        with audit(request, None, f"Organization {org or 'Default'}", "delete organization"):
+            owned.delete()
+            orgs.filter(name=org).delete()
+            orphaned = {s for o, s in pairs if o == org} - {s for o, s in pairs if o != org}
+            Datacenter.objects.filter(name__in=orphaned).delete()
+        return redirect(reverse("computes") + "?inventory=1")
     if kind == "organization":
         if not any(o == org for o, _ in pairs):
             raise Http404
@@ -301,7 +315,35 @@ def edit_inventory(request, selected, hosts):
     elif selected:
         ids = [h.pk for h in hosts if selected.contains(h)]
         path = dict(customer=selected.customer, site=selected.datacenter, cluster=selected.name)
-        if kind == "cluster":
+        if kind == "delete_cluster":
+            if selected.is_default or ids:
+                raise ValueError(_("Only an empty, non-default cluster can be deleted."))
+            with audit(request, None, f"Cluster {selected}", "delete cluster"):
+                orgs.get_or_create(name=selected.customer, site=selected.datacenter)
+                selected.delete()
+                path.pop("cluster")
+        elif kind == "default":
+            with audit(request, None, f"Cluster {selected}", "set default cluster"):
+                clusters.filter(is_default=True).update(is_default=None)
+                selected.is_default = True
+                selected.save(update_fields=["is_default"])
+        elif kind == "move_cluster":
+            from urllib.parse import parse_qs
+
+            target = parse_qs(request.POST.get("destination", ""), keep_blank_values=True)
+            customer = target.get("customer", [None])[0]
+            destination = target.get("site", [None])[0]
+            if not destination or (customer, destination) not in pairs:
+                raise Http404
+            if clusters.filter(customer=customer, datacenter=destination, name=selected.name).exists():
+                raise ValueError(duplicate)
+            with audit(request, None, f"Cluster {selected}", f"move cluster to {customer or 'Default'} / {destination}"):
+                orgs.get_or_create(name=selected.customer, site=selected.datacenter)
+                selected.customer, selected.datacenter = customer, destination
+                selected.save(update_fields=["customer", "datacenter"])
+                Compute.objects.filter(pk__in=ids).update(customer=customer, datacenter=destination)
+                path.update(customer=customer, site=destination)
+        elif kind == "cluster":
             if selected.name != q.get("old"):
                 raise Http404
             if clusters.filter(customer=selected.customer, datacenter=selected.datacenter, name=name).exists():
@@ -376,6 +418,10 @@ def edit_inventory(request, selected, hosts):
 @transaction.atomic
 def placement(request):
     selected = None
+    if request.GET.get("change") in ("default", "delete_organization", "move_cluster", "delete_cluster"):
+        # Lock in the same order before selecting either side of a default switch.
+        list(Cluster.objects.select_for_update().order_by("pk").values_list("pk", flat=True))
+        list(Compute.objects.select_for_update().order_by("pk").values_list("pk", flat=True))
     if request.GET.get("manage"):
         if not request.GET["manage"].isascii() or not request.GET["manage"].isdigit() or len(request.GET["manage"]) > 18:
             raise Http404

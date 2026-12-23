@@ -23,6 +23,8 @@ class GuestIconTests(SimpleTestCase):
             <os id="http://microsoft.com/win/11"/></libosinfo></metadata></domain>""")
         vm.proxy.guest_identity.return_value = {"id": "rhel", "pretty-name": "RHEL 9"}
         self.assertTrue(guest_icon(vm)["src"].endswith("/redhat.svg"))
+        vm.proxy.guest_identity.return_value = {"name": "openSUSE Leap", "version-id": "16.0", "kernel-name": "Linux"}
+        self.assertEqual(guest_icon(vm)["os"], "openSUSE Leap · 16.0 · Linux")
         vm.proxy.guest_identity.side_effect = libvirtError("offline")
         self.assertTrue(guest_icon(vm)["src"].endswith("/windows.svg"))
         vm.guest_agent_ready = False

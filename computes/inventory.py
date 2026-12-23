@@ -53,7 +53,7 @@ def tree(request, hosts, rows=(), selected=None, current=None, summarize=False):
     prefetch_related_objects(hosts, "tags")
     states = {row.pk: getattr(row, "info", None) for row in rows}
     samples = {h.pk: h for h in latest()}
-    scope = selected or {k: request.GET[k] for k in ("site", "customer", "cluster", "node", "group") if k in request.GET}
+    scope = selected or {k: request.GET[k] for k in ("site", "customer", "cluster", "node", "group", "logical") if k in request.GET}
     organizations = {}
     saved_clusters = list(Cluster.objects.all())
 
@@ -75,8 +75,10 @@ def tree(request, hosts, rows=(), selected=None, current=None, summarize=False):
 
     def section(cluster, path, kind):
         label = _("Physical") if kind == "physical" else _("Logical")
+        if kind == "logical":
+            path = dict(path, logical="1")
         branch = child(cluster["children"], kind, label, path)
-        branch.update(active=False, cluster_id=cluster.get("pk"))
+        branch.update(active=kind == "logical" and path == scope, cluster_id=cluster.get("pk"))
         return branch
 
     def folder(root, path, group, increment=0):
@@ -95,6 +97,9 @@ def tree(request, hosts, rows=(), selected=None, current=None, summarize=False):
     group_names = set()
     for saved in saved_clusters:
         path, lineage = parent(saved.datacenter, saved.customer, saved.name)
+        if saved.is_default:
+            for node in lineage:
+                node["protected"] = True
         lineage[-1]["pk"] = saved.pk
         section(lineage[-1], path, "physical")
         logical = section(lineage[-1], path, "logical")
@@ -111,6 +116,8 @@ def tree(request, hosts, rows=(), selected=None, current=None, summarize=False):
     title.extend([scope.get("site"), scope.get("cluster")])
     for host in hosts:
         path, lineage = parent(host.site_name, host.customer, host.cluster)
+        for node in lineage:
+            node["has_hosts"] = True
         if str(host.pk) == scope.get("node"):
             title.append(host.name)
         physical = section(lineage[-1], path, "physical")
@@ -142,14 +149,15 @@ def tree(request, hosts, rows=(), selected=None, current=None, summarize=False):
             node["vms"].sort(key=lambda vm: vm.name.casefold())
         return sorted(nodes.values(), key=lambda node: (node["kind"] != "physical", node["name"].casefold()))
 
-    title.append(scope.get("group"))
-    physical = {k: v for k, v in scope.items() if k != "group"}
+    logical = scope.get("logical") == "1" and not scope.get("group")
+    title.append(_("Logical") if logical else scope.get("group"))
+    physical = {k: v for k, v in scope.items() if k not in ("group", "logical")}
     active_cluster = next((c.pk for c in saved_clusters if physical == {
         "site": c.datacenter, "customer": c.customer, "cluster": c.name}), None)
     return {"branches": ordered(organizations), "scope_query": urlencode(scope),
             "scope_title": " / ".join(filter(None, title[2:] if active_cluster else title)), "active_cluster": active_cluster,
             "physical_query": urlencode(physical),
-            "group_names": sorted(group_names), "current_vm": current, "scope_group": scope.get("group")}
+            "group_names": sorted(group_names), "current_vm": current, "scope_group": scope.get("group") or logical, "logical_root": logical}
 
 
 def choose_host(hosts, rule):

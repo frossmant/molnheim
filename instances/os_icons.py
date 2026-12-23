@@ -51,11 +51,18 @@ def guest_icon(instance):
             info = instance.proxy.guest_identity()
             if not isinstance(info, dict):
                 info = {}
+            identity = info.get("name") or info.get("pretty-name") or info.get("id")
+            version = info.get("version-id") or info.get("version")
+            parts = [identity, version if version and str(version) not in str(identity) else None,
+                     info.get("kernel-name"), info.get("kernel-release"), info.get("machine")]
+            details = " · ".join(str(part)[:120] for part in parts if part)
             for field in ("id", "name", "pretty-name", "kernel-name"):
                 icon = identify(info.get(field, ""))
                 if icon:
                     label = info.get("pretty-name") or info.get("name") or info[field]
-                    return {"src": static(f"os/{icon}.svg"), "label": str(label)[:120]}
+                    return {"src": static(f"os/{icon}.svg"), "label": str(label)[:120], "os": details}
+            if details:
+                return {"os": details}
     except libvirtError:
         pass
     try:

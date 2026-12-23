@@ -27,9 +27,15 @@
 {% endif %}
 <div id="fleet-summary" data-widget="Overview">
   <div class="fleet-grid mb-3">
-    <div class="fleet-tile"><span><i class="bi bi-pc-display"></i>{% trans "Instances" %}</span><strong>{{ vms|length }}</strong><a href="{% url 'instances:index' %}">{% trans "View all" %}</a></div>
+    <div class="fleet-tile"><span><i class="bi bi-pc-display"></i>{% trans "Instances" %}</span><strong id="instance-total">{{ instance_count }}</strong>
+      <small id="instance-counts" data-url="{% url 'instances:states' %}?counts=1">
+        <span data-count="online">—</span> {% trans "online" %} · <span data-count="offline">—</span> {% trans "offline" %}
+        <span hidden> · <span data-count="paused"></span> {% trans "paused" %}</span>
+        <span hidden> · <span data-count="unknown"></span> {% trans "unknown" %}</span>
+      </small><a href="{% url 'instances:index' %}">{% trans "View all" %}</a></div>
     {% if perms.accounts.monitor_hosts %}
-      <div class="fleet-tile"><span><i class="bi bi-hdd-network"></i>{% trans "Online hosts" %}</span><strong>{{ online }} <small>/ {{ hosts|length }}</small></strong>{% if user.is_superuser %}<a href="{% url 'computes' %}">{% if hosts %}{% trans "Manage hosts" %}{% else %}{% trans "Add host" %}{% endif %}</a>{% endif %}</div>
+      <div class="fleet-tile"><span><i class="bi bi-hdd-network"></i>{% trans "Hosts" %}</span><strong>{{ hosts|length }}</strong>
+        <small>{{ online }} {% trans "online" %} · {{ offline }} {% trans "offline" %}{% if unknown_hosts %} · {{ unknown_hosts }} {% trans "unknown" %}{% endif %}</small>{% if user.is_superuser %}<a href="{% url 'computes' %}">{% if hosts %}{% trans "Manage hosts" %}{% else %}{% trans "Add host" %}{% endif %}</a>{% endif %}</div>
     {% endif %}
     <div class="fleet-tile"><span><i class="bi bi-activity"></i>{% trans "Active jobs" %}</span><strong>{{ active }}</strong><a href="{% url 'operations:jobs' %}">{% trans "All jobs" %}</a></div>
     <div class="fleet-tile"><span><i class="bi bi-exclamation-circle"></i>{% trans "Needs attention" %}</span><strong class="{% if failed_count %}text-danger{% endif %}">{{ failed_count }}</strong><small>{% trans "Failed or uncertain jobs" %}</small></div>

@@ -28,6 +28,18 @@ class DashboardTests(TestCase):
         self.vm = Instance.objects.create(compute=self.host, name="private-vm", uuid="00000000-0000-4000-8000-000000000001")
         self.url = reverse("instances:manage", args=[self.vm.pk])
 
+    def test_dashboard_counts(self):
+        HostSample.objects.create(compute=self.host, online=True)
+        Instance.objects.create(compute=self.host, name="template", is_template=True, uuid="template")
+        Instance.objects.create(compute=self.host, name="off", uuid="off")
+        page = self.client.get("/")
+        self.assertEqual(page.context["instance_count"], 2)
+        self.assertEqual((page.context["online"], page.context["offline"]), (1, 0))
+        states = {str(self.host.pk): {"ok": True, "vms": {self.vm.uuid: ["private-vm", 1], "off": ["off", 5]}}}
+        with patch("instances.views.utils.vm_states", return_value=states):
+            counts = self.client.get(reverse("instances:states"), {"counts": 1}).json()
+            self.assertEqual(counts, {"online": 1, "offline": 1, "paused": 0, "unknown": 0})
+
     def test_event_columns(self):
         MonitorEvent.objects.create(subject="host-a / guest-a", detail="Storage unavailable", warning=True)
         page = html.fromstring(self.client.get("/").content)

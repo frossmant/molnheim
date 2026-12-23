@@ -33,6 +33,48 @@ def _get(user, pk):
         raise Http404 from None
 
 
+def matching_jobs(qs, user, query):
+    """Match the displayed values, including translated titles and local timestamps.
+    Keep only matching IDs until pagination, never search hidden host names or job parameters.
+    """
+    from django.utils.timezone import localtime
+    from .templatetags.operations import state_label
+    from .utils import shown_label
+
+    terms = query[:200].casefold().split()
+    matches = []
+    fields = ("kind", "state", "resource_label", "username", "created_at", "started_at", "finished_at")
+    # Only request jobs need their action to resolve a display name.
+    from django.db.models import Case, CharField, Value, When
+    from django.db.models.fields.json import KeyTextTransform
+
+    rows = qs.only(*fields).annotate(
+        action_text=Case(When(kind="panel.change", then=KeyTextTransform("action", "result")),
+                         default=Value(""), output_field=CharField()),
+        request_text=Case(When(kind="panel.change", then=KeyTextTransform("action", "params")),
+                          default=Value(""), output_field=CharField()))
+    from django.utils.timezone import get_current_timezone
+    zone = get_current_timezone()
+    labels = {key: str(_(kind.label)) for key, kind in jobs_module.KINDS.items()}
+    states = {key: str(state_label(key)) for key in Operation.ACTIVE + Operation.TERMINAL}
+    for op in rows.iterator():
+        op.result = {"action": op.action_text}
+        op.params = {"action": op.request_text}
+        label = _(jobs_module.action_of(op)) if op.kind == "panel.change" else labels.get(op.kind, op.kind)
+        values = [label, shown_label(op, user), states[op.state]]
+        if user.is_superuser:
+            values.append(op.username)
+        text = " ".join(values).casefold()
+        missing = [term for term in terms if term not in text]
+        if missing:
+            times = " ".join(localtime(t, zone).strftime("%Y-%m-%d %H:%M:%S %Z") if t else "—"
+                             for t in (op.created_at, op.started_at, op.finished_at)).casefold()
+            if any(term not in times for term in missing):
+                continue
+        matches.append(op.pk)
+    return matches
+
+
 def jobs(request):
     qs = Operation.visible_to(request.user)
     if request.user.is_superuser:
@@ -77,7 +119,12 @@ def jobs(request):
         if counts:
             progress = {"total": sum(counts.values()), "done": sum(counts[s] for s in Operation.TERMINAL),
                         "failed": counts[Operation.FAILED] + counts[Operation.UNCERTAIN]}
-    page = Paginator(qs, 50).get_page(request.GET.get("page"))
+    query = request.GET.get("q", "").strip()
+    if query:
+        page = Paginator(matching_jobs(qs, request.user, query), 50).get_page(request.GET.get("page"))
+        page.object_list = list(qs.filter(pk__in=page.object_list))
+    else:
+        page = Paginator(qs, 50).get_page(request.GET.get("page"))
     link_resources(request.user, page.object_list)
     # the model for its datetimes, the serialized job for its labels
     rows = [(op, OperationSerializer(op, context={"request": request}).data) for op in page.object_list]
@@ -89,10 +136,8 @@ def jobs(request):
     return render(request, "operations/jobs.html",
                   {"page": page, "rows": rows, "batch": progress, "worker_last_seen": seen, "worker_unavailable": unavailable,
                    "headers": headers, "sort": sort, "filters": request.GET, "active_states": Operation.ACTIVE,
-                   "filtered": any(request.GET.get(field) for field in ("compute", "username", "state", "kind", "resource", "from", "until")),
+                   "filtered": bool(query) or any(request.GET.get(field) for field in ("compute", "username", "state", "kind", "resource", "from", "until")),
                    "follow": any(op.state in Operation.ACTIVE for op in page.object_list) or bool(progress and progress["done"] < progress["total"]),
-                   "states": Operation.ACTIVE + Operation.TERMINAL,
-                   "kinds": sorted((name, _(kind.label)) for name, kind in jobs_module.KINDS.items()),
                    "bytes_kinds": {name for name, kind in jobs_module.KINDS.items() if kind.progress_bytes},
                    "page_query": urlencode({k: v for k, v in request.GET.items() if k != "page"})})
 

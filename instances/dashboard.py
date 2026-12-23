@@ -101,6 +101,7 @@ def dashboard_data(request, charts=True):
         op.action = action_of(op)
     context = {"vms": list(vms.values("pk", "name", "uuid", "is_template", "compute_id")),
                "recent": recent, "attention": attention, "active": ops.filter(state__in=Operation.ACTIVE).count()}
+    context["instance_count"] = sum(not vm["is_template"] for vm in context["vms"])
     context.update(blueprints=[vm for vm in context["vms"] if vm["is_template"]], failed_count=failed.count())
     if user.has_perm("accounts.monitor_hosts"):
         hosts = latest()
@@ -131,6 +132,8 @@ def dashboard_data(request, charts=True):
                         lines.setdefault(key, []).append((host, segments, value))
             context.update(chosen=chosen, charts=lines.items(), chart_start=start.timestamp() * 1000)
         context.update(hosts=hosts, selected=selected, hours=hours, limits=thresholds(),
+                       offline=sum(h.fresh and not h.sample.online for h in hosts),
+                       unknown_hosts=sum(not h.fresh for h in hosts),
                        online=sum(h.fresh and h.sample.online for h in hosts),
                        certificates=certificates(timezone.now()))
     if user.has_perm("accounts.view_events"):

@@ -1,4 +1,16 @@
 (() => {
+    const countsUrl = document.getElementById("instance-counts").dataset.url;
+    function updateCounts() {
+        return panelFetch(countsUrl).then(response => response.json()).then(counts => {
+            document.getElementById("instance-total").textContent = Object.values(counts).reduce((a, b) => a + b, 0);
+            for (const cell of document.querySelectorAll("#instance-counts [data-count]")) {
+                const key = cell.dataset.count;
+                cell.textContent = counts[key];
+                if (key === "paused" || key === "unknown") cell.parentElement.hidden = !counts[key];
+            }
+        }).catch(() => {});
+    }
+    updateCounts();
     const menu = document.getElementById("widget-menu");
     const id = menu.dataset.user;
     const get = key => { try { return localStorage.getItem(key); } catch { return null; } };
@@ -124,5 +136,6 @@
             replacePanel(panel, updated, true);
         }
         favorites();
+        updateCounts();
     });
 })();

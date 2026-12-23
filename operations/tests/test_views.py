@@ -75,6 +75,16 @@ class JobsPageTestCase(TransactionTestCase):
         self.client.force_login(self.user)
         self.assertContains(self.client.get(reverse("operations:jobs")), "No-op")
 
+    def test_search_across_columns(self):
+        self.client.force_login(self.admin)
+        url = reverse("operations:jobs")
+        term = "No-op queued " + self.op.username + django_timezone.localtime(self.op.created_at).strftime(" %Y-%m-%d")
+        self.assertEqual(self.client.get(url, {"q": term}).context["page"].paginator.count, 1)
+        self.assertEqual(self.client.get(url, {"q": term + " failed"}).context["page"].paginator.count, 0)
+        Operation.objects.filter(pk=self.op.pk).update(kind="panel.change", resource_label="Cluster Acme",
+                                                       result={"action": "rename to Test"})
+        self.assertEqual(self.client.get(url, {"q": "rename cluster acme"}).context["page"].paginator.count, 1)
+
     def test_superusers_filter_by_compute_and_state(self):
         self.client.force_login(self.admin)
         link = reverse("operations:job", args=[self.op.pk])
@@ -255,11 +265,12 @@ class JobsPageTestCase(TransactionTestCase):
         self.assertNotContains(response, "Copying")
         self.assertContains(response, "x" * 79 + "\u2026")
 
-    def test_the_filters_offer_states_and_kinds_and_a_reset(self):
+    def test_single_search_and_reset_for_legacy_links(self):
         self.client.force_login(self.admin)
         response = self.client.get(reverse("operations:jobs"), {"state": "queued", "kind": "test.noop"})
-        self.assertContains(response, '<option value="queued" selected>queued</option>')
-        self.assertContains(response, '<option value="test.noop" selected>No-op</option>')
+        self.assertContains(response, 'type="search" name="q"', count=1)
+        self.assertNotContains(response, '<select')
+        self.assertContains(response, 'No-op')
         self.assertContains(response, f'href="{reverse("operations:jobs")}"')
         self.assertNotContains(response, 'class="pagination')
 
@@ -327,7 +338,7 @@ class JobsPageTestCase(TransactionTestCase):
         for response in (listed, detail):
             self.assertContains(response, '<span class="badge job-state bg-primary">T[running]</span>')
             self.assertContains(response, "T[Merging the snapshot]")
-        self.assertContains(listed, '<option value="failed">T[failed]</option>')
+        self.assertContains(listed, 'T[Search all job columns]')
 
     def test_the_detail_shows_progress_in_bytes_for_kinds_that_count_bytes(self):
         Operation.objects.filter(pk=self.op.pk).update(progress_done=3 * 1024 ** 3, progress_total=6 * 1024 ** 3)

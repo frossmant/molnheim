@@ -199,7 +199,17 @@ def states(request):
     computes = fleet_tree.scoped(request, computes)
     fleet = not compute and request.GET.get("fleet") == "1"
     result = {"computes": utils.vm_states(request.user, computes, resources=fleet)}
-    if fleet:
+    if request.GET.get("counts") == "1":
+        guests = Instance.objects.filter(compute__in=computes, is_template=False)
+        if not (request.user.is_superuser or request.user.has_perm("instances.view_instances")):
+            guests = guests.filter(userinstance__user=request.user).distinct()
+        counts = {"online": 0, "offline": 0, "unknown": 0, "paused": 0}
+        status = {1: "online", 2: "online", 3: "paused", 5: "offline", 6: "offline", 7: "paused"}
+        for host_id, uuid in guests.values_list("compute_id", "uuid"):
+            state = result["computes"].get(str(host_id), {}).get("vms", {}).get(uuid, [None, None])[1]
+            counts[status.get(state, "unknown")] += 1
+        result = counts
+    elif fleet:
         from django.template.loader import render_to_string
 
         show = request.user.is_superuser or request.user.has_perm("instances.view_instances")
@@ -212,7 +222,8 @@ def states(request):
                 rows = fleet_tree.group_members(rows, request.GET["group"])
         rows = list(rows)
         utils.read_list_rows(rows, computes, totals=True)
-        if request.user.is_superuser and request.GET.get("site") and request.GET.get("group"):
+        if request.user.is_superuser and request.GET.get("site") and (
+                request.GET.get("group") or request.GET.get("logical") == "1"):
             member_hosts = {vm.compute_id for vm in rows}
             computes = [host for host in computes if host.pk in member_hosts]
         result["fleet"] = render_to_string("instances/overview.html", {

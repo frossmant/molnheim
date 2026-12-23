@@ -40,4 +40,20 @@
     </section>
   </div>
 </div>
+<section class="card mt-3">
+  <h2 class="h5 card-header">{% trans "Available backups" %}</h2>
+  <ul class="list-group list-group-flush">
+    {% for archive in archives %}
+    <li class="list-group-item d-flex gap-2 flex-wrap align-items-center">
+      <span class="me-auto text-break">{{ archive }}</span>
+      <form method="post" class="d-flex gap-2">{% csrf_token %}
+        <input type="hidden" name="archive" value="{{ archive }}">
+        <button class="btn btn-sm btn-outline-primary" name="action" value="verify">{% trans "Verify" %}</button>
+        <button class="btn btn-sm btn-outline-danger" name="action" value="delete"
+                data-confirm="{% blocktrans %}Permanently remove {{ archive }}?{% endblocktrans %}">{% trans "Remove" %}</button>
+      </form>
+    </li>
+    {% empty %}<li class="list-group-item text-body-secondary">{% trans "No backups available." %}</li>{% endfor %}
+  </ul>
+</section>
 {% endblock %}

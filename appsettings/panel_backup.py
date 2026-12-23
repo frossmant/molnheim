@@ -1,4 +1,12 @@
+import fcntl
 import os
+import re
+import shutil
+
+from django.core.management.base import CommandError
+from django.http import Http404
+
+from .integrity import verify
 
 from django import forms
 from django.conf import settings
@@ -17,6 +25,41 @@ from operations.models import Operation
 from .models import PanelBackup
 
 
+def archives():
+    root = settings.BASE_DIR / "backups"
+    return sorted((path.name for path in root.glob("molnheim-backup-*")
+                   if re.fullmatch(r"molnheim-backup-[0-9]{8}-[0-9]{6}", path.name)
+                   and not path.is_symlink() and path.is_dir()), reverse=True)
+
+
+def manage_archive(request):
+    name = request.POST["archive"]
+    action = request.POST.get("action")
+    root = settings.BASE_DIR / "backups"
+    if action not in ("verify", "delete") or name not in archives():
+        raise Http404
+    try:
+        # Share the CLI lock with creation and retention.
+        with open(root / ".lock", "a") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            if name not in archives():
+                raise Http404
+            with audit(request, None, name, f"{action} backup"):
+                if action == "verify":
+                    verify(root / name)
+                    messages.success(request, _("Backup verified · %s") % name)
+                else:
+                    shutil.rmtree(root / name)
+                    messages.success(request, _("Backup removed · %s") % name)
+    except BlockingIOError:
+        messages.error(request, _("Another backup operation is running."))
+    except CommandError as exc:
+        messages.error(request, f"{name} · {exc}")
+    except OSError:
+        messages.error(request, _("Could not access backup · %s") % name)
+    return redirect("vmbackups:panel")
+
+
 class ScheduleForm(forms.ModelForm):
     class Meta:
         model = PanelBackup
@@ -28,6 +71,8 @@ class ScheduleForm(forms.ModelForm):
 @superuser_only
 @require_http_methods(["GET", "POST"])
 def panel_backup(request):
+    if request.method == "POST" and "archive" in request.POST:
+        return manage_archive(request)
     schedule, _created = PanelBackup.objects.get_or_create(pk=1)
     available = schedule.scheduling_allowed()
     if request.method == "POST" and "run" in request.POST:
@@ -51,6 +96,7 @@ def panel_backup(request):
     return render(request, "panel_backup.html", {
         "backup_job": Operation.objects.filter(pk=schedule.job_id, kind="panel.backup").first(),
         "form": form, "schedule": schedule, "available": available, "zone": settings.TIME_ZONE,
+        "archives": archives(),
         "latest": installation(settings.BASE_DIR).get("backup"),
         "keep": os.environ.get("MOLNHEIM_DAILY_BACKUP_KEEP", "7"),
     })

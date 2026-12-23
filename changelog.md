@@ -4,6 +4,13 @@
 
 ### Features
 
+- Set a new default cluster, move a cluster to another site or organization, and remove empty branches with confirmation. Create clusters directly in the inventory dialog.
+- Open Logical for a VM overview, list and backup status across the entire cluster, including ungrouped guests.
+- Start or shut down guests from the tree. VM overviews show OS and kernel details when the guest agent supplies them.
+- See total, online and offline counts on the dashboard. Paused guests and unknown states appear separately.
+- Verify or remove individual Molnheim backups in Administration.
+- Search all Jobs columns in one field. Inventory job titles describe the action and the timeline shows the details.
+
 - Drag a group onto another group or Logical within the same cluster to move its entire subtree.
 
 - Renaming the default organization, site or cluster keeps its hosts and makes the renamed cluster the destination for new unassigned hosts.

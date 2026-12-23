@@ -364,6 +364,47 @@ class WorkspaceTests(TestCase):
         self.assertEqual(Cluster.default().pk, original.pk)
         self.assertEqual(Cluster.default().vm_groups, ["Web"])
 
+    def test_move_default_and_remove_empty_branch(self):
+        from computes.models import Cluster, Organization, Datacenter
+        from operations.jobs import action_of
+        from operations.models import Operation
+
+        old = Cluster.default()
+        cluster = Cluster.objects.get(name="lab")
+        cluster.vm_groups = ["Web / Apps"]
+        cluster.save()
+        Organization.objects.create(name="Acme", site="West")
+        Datacenter.objects.get_or_create(name=old.datacenter)
+        base = reverse("placement")
+        url = base + f"?manage={cluster.pk}&change="
+        remove = base + "?change=delete_organization&customer="
+        self.client.post(remove)
+        self.assertTrue(Cluster.objects.filter(pk=cluster.pk).exists())
+        self.client.post(url + "move_cluster", {"destination": "site=West&customer=Acme"})
+        cluster.refresh_from_db()
+        self.host.refresh_from_db()
+        self.assertEqual(cluster.customer, "Acme")
+        self.assertTrue(cluster.contains(self.host))
+        self.assertEqual(cluster.vm_groups, ["Web / Apps"])
+        self.client.post(remove)
+        self.assertTrue(Cluster.objects.filter(pk=old.pk).exists())
+        self.client.post(remove + "Acme")
+        self.assertTrue(Cluster.objects.filter(pk=cluster.pk).exists())
+        self.client.post(url + "default")
+        self.assertEqual(Cluster.default(), cluster)
+        self.client.post(url + "delete_cluster")
+        self.assertEqual(Cluster.default(), cluster)
+        self.client.post(remove)
+        self.assertFalse(Cluster.objects.filter(pk=old.pk).exists())
+        self.assertFalse(Datacenter.objects.filter(name=old.datacenter).exists())
+        self.assertTrue(Instance.objects.filter(pk=self.vm.pk, compute=self.host).exists())
+        self.client.post(url + "cluster&old=lab", {"name": "KVM Cluster 1"})
+        job = Operation.objects.get(params__action="rename to KVM Cluster 1")
+        self.assertEqual(action_of(job), "Rename cluster")
+        self.assertContains(self.client.get(reverse("operations:job", args=[job.pk])), "rename to KVM Cluster 1")
+        self.assertEqual(Cluster.default().name, "KVM Cluster 1")
+        self.assertEqual(Cluster.objects.count(), 1)
+
     def test_inventory_rename(self):
         from computes.models import Cluster
 
@@ -503,6 +544,14 @@ class WorkspaceTests(TestCase):
             self.assertIn("<strong>1</strong>", poll.json()["fleet"])
             child = Instance.objects.create(compute=self.host, name="nested", uuid="nested", vm_group="Web & API / Child / Leaf")
             Instance.objects.create(compute=self.host, name="sibling", uuid="sibling", vm_group="Web & APIs")
+            root = dict(scope, logical="1")
+            del root["group"]
+            logical = self.client.get(reverse("instances:index"), root)
+            self.assertTrue(logical.context["group_overview"])
+            self.assertEqual(logical.context["scope_title"], "lab / Logical")
+            self.assertEqual(logical.context["fleet"]["running_cpus"], 8)
+            self.assertNotContains(logical, 'aria-label="Cluster"')
+            self.assertTrue(self.client.get(reverse("vmbackups:index"), root).context["logical_root"])
             overview = self.client.get(reverse("instances:index"), scope)
             self.assertContains(overview, 'id="fleet-summary"')
             self.assertNotContains(overview, 'id="state-filter"')

@@ -23,6 +23,12 @@
         <a href="{% url 'networks' branch.pk %}">{% trans "Networks" %}</a>
         <a href="{% url 'compute_diagnostics' branch.pk %}">{% trans "Diagnostics" %}</a>
       {% elif branch.kind == "cluster" and branch.pk %}
+        {% if branch.protected %}<a aria-disabled="true">{% trans "Default cluster" %}</a>
+        {% else %}<a href="{% url 'placement' %}?change=default&amp;manage={{ branch.pk }}">{% trans "Set as default" %}</a>{% endif %}
+        {% if not branch.protected and not branch.has_hosts %}
+        <a class="text-danger" data-question="{% trans 'Delete this cluster and all its empty groups?' %}" href="{% url 'placement' %}?change=delete_cluster&amp;manage={{ branch.pk }}">{% trans "Delete cluster" %}</a>
+        {% endif %}
+        <a href="{% url 'placement' %}?change=move_cluster&amp;manage={{ branch.pk }}">{% trans "Move cluster" %}</a>
         <a data-edit="{{ branch.name }}" href="{% url 'placement' %}?change=cluster&amp;manage={{ branch.pk }}&amp;old={{ branch.name|urlencode }}">{% trans "Edit Cluster" %}</a>
         <a href="{% url 'computes' %}?{{ branch.query }}">{% trans "Cluster overview" %}</a>
         <a href="{% url 'placement' %}?manage={{ branch.pk }}">{% trans "Add or remove hosts" %}</a>
@@ -39,6 +45,10 @@
         <a data-edit="{{ branch.name }}" href="{% url 'placement' %}?change=site&amp;{{ branch.query }}">{% trans "Edit Site" %}</a>
         <a href="{% url 'placement' %}?create=cluster&amp;{{ branch.query }}">{% trans "Create cluster" %}</a>
       {% elif branch.kind == "organization" %}
+        {% if branch.children %}<a href="{% url 'placement' %}?create=cluster&amp;{{ branch.query }}">{% trans "Create cluster" %}</a>{% endif %}
+        {% if not branch.protected and not branch.has_hosts %}
+        <a class="text-danger" data-question="{% trans 'Delete this organization and all its empty sites, clusters and groups?' %}" href="{% url 'placement' %}?change=delete_organization&amp;{{ branch.query }}">{% trans "Delete organization" %}</a>
+        {% endif %}
         <a data-edit="{{ branch.name }}" href="{% url 'placement' %}?change=organization&amp;{{ branch.query }}">{% trans "Edit Organization" %}</a>
         <a href="{% url 'placement' %}?create=site&amp;{{ branch.query }}">{% trans "Create site" %}</a>
       {% elif branch.kind == "group" %}
@@ -54,13 +64,17 @@
   <div class="tree-level">
     {% if branch.children %}{% include "fleet_branch.html" with branches=branch.children %}{% endif %}
     {% for vm in branch.vms %}
-      <a class="tree-link" draggable="true" data-move="{% url 'vm_group' vm.pk %}" data-cluster="{{ branch.cluster_id|default:'' }}" data-group="{{ vm.vm_group }}" data-host="{{ vm.compute_id }}" data-uuid="{{ vm.uuid }}" {% if vm.pk == current_vm.pk %}aria-current="page"{% endif %} href="{% url 'instances:instance' vm.pk %}">
+      <a class="tree-link" draggable="true" data-move="{% url 'vm_group' vm.pk %}" data-cluster="{{ branch.cluster_id|default:'' }}" data-group="{{ vm.vm_group }}" data-host="{{ vm.compute_id }}" data-state="{{ vm.tree_info.0 }}" data-uuid="{{ vm.uuid }}" {% if vm.pk == current_vm.pk %}aria-current="page"{% endif %} href="{% url 'instances:instance' vm.pk %}">
         {% if vm.tree_info %}{% vm_state vm.tree_info.0 as state %}<i class="bi bi-display text-{{ state.1 }}" aria-label="{{ state.0 }}"></i>{% else %}<i class="bi bi-display"></i>{% endif %}
         <span>{{ vm.name }}</span>
       </a>
       <template>
         {% url 'instances:instance' vm.pk as detail %}
         {% url 'console' vm.compute_id vm.uuid as console_url %}
+        {% if not vm.is_template %}
+        <a data-power="5" href="{% url 'instances:poweron' vm.pk %}">{% trans "Start" %}</a>
+        <a data-power="1" href="{% url 'instances:poweroff' vm.pk %}">{% trans "Shutdown" %}</a>
+        {% endif %}
         {% if console_url %}
         <a href="{{ console_url }}" data-window="console-{{ vm.uuid }}"><i class="bi bi-terminal" aria-hidden="true"></i> {% trans "Open Console" %}</a>
         {% endif %}

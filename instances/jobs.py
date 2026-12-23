@@ -1853,6 +1853,8 @@ class _Power(Kind):
         self.check(instance)
         ctx.record_intent(powering=True)  # libvirt is asked from here: recovery reads what it did
         slots = self.power(instance.proxy)
+        if slots is not None:  # a start's
+            instance.runs_as_saved()
         if utils.started("", slots):
             ctx.record_intent(pcie_slots=slots)
         return {}

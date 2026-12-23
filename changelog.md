@@ -26,6 +26,7 @@
 - Remediate every recommendation on the Optimization page with one button, or many of them on many VMs in jobs. New: a disk on LVM, RBD or iSCSI is copied into a file, media leaves USB and floppy drives, and a VM short of CPU or memory gets more.
 - Compare the hosts' QEMU versions and machine types under Optimization, Host Resources.
 - Users with the new permission create virtual machines on the hosts and in the VM groups of their group's inventory. Another new permission lets them add and remove disks and network cards.
+- Show a running VM whose settings differ from its saved ones in amber in the inventory, and list the differences on its overview.
 - Quotas for groups, beside those of users.
 - Roles can require two-factor sign-in. Users set it up themselves, on their profile or when a role asks for it.
 - A last day of access for a user: they are blocked after it.

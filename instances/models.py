@@ -60,6 +60,8 @@ class Instance(models.Model):
     disk_warning = models.TextField(blank=True, default="")
     # "state:reason" of the fault (instances.states.REASONS) last alerted; empty without one (instances.jobs.watch_faults)
     fault = models.CharField(max_length=16, blank=True, default="")
+    # it runs with other settings than its saved ones, as last read (note_drift; instances.monitoring for all of them)
+    config_differs = models.BooleanField(default=False, editable=False)
 
     objects = InstanceManager()
 
@@ -454,6 +456,28 @@ class Instance(models.Model):
         """Whether what snapshot_warning tells of the running VM is gone from its next start."""
         from vrtManager.instance.snapshots import snapshot_warning
         return bool(self.snapshot_warning) and not snapshot_warning(self.inst_xml)
+
+    @cached_property
+    def config_drift(self):
+        """What its next start changes of the running VM (vrtManager.instance.drift), as [{label, now, next}];
+        None when its host does not tell."""
+        from vrtManager.instance.drift import drift, is_running
+        from .drift import told
+        try:
+            running = self.proxy._XMLDesc(0)
+            return told(drift(running, self.inst_xml)) if is_running(running) else []
+        except libvirtError:
+            return None
+
+    def runs_as_saved(self):
+        """It was just started: with its saved settings."""
+        Instance.objects.filter(pk=self.pk, uuid=self.uuid).update(config_differs=False)
+
+    def note_drift(self):
+        """Keeps what config_drift says for the inventory, which does not read each VM."""
+        if self.config_drift is not None and self.config_differs != bool(self.config_drift):
+            self.config_differs = bool(self.config_drift)
+            Instance.objects.filter(pk=self.pk, uuid=self.uuid).update(config_differs=self.config_differs)
 
     @cached_property
     def inst_xml(self):

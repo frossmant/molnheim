@@ -30,7 +30,7 @@
         {% elif request.user.is_superuser and not compute.read_only and not instance.is_template %}<a class="btn btn-sm btn-primary ms-2" href="#optimize">{% trans "Fix Settings" %}</a>{% endif %}</div>
     {% endif %}
     {# the VM at a glance in one card: who and where it is, what it has, and its sections as the card's footer #}
-    <section class="card mb-3" aria-labelledby="vm-name" id="vm-summary" {% if can_snapshot %}data-snapshot-warning="{{ instance.snapshot_warning }}"{% endif %} data-status="{{ instance.status }}" data-reason="{{ instance.state_and_reason.1 }}"
+    <section class="card mb-3" aria-labelledby="vm-name" id="vm-summary" {% if instance.config_drift is not None %}data-differs="{{ instance.config_drift|yesno:'1,' }}"{% endif %} {% if can_snapshot %}data-snapshot-warning="{{ instance.snapshot_warning }}"{% endif %} data-status="{{ instance.status }}" data-reason="{{ instance.state_and_reason.1 }}"
              data-status-url="{% url 'instances:status' instance.id %}" {% if can_see_details %}data-osinfo-url="{% url 'instances:osinfo' instance.id %}"{% endif %}
              data-opens-on="{% if instance.is_template and can_clone %}#clone{% endif %}"
              data-random-mac-url="{% url 'instances:random_mac_address' %}"

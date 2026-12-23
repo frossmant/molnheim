@@ -209,6 +209,8 @@ def states(request):
         result["warnings"] = {f"{host}:{uuid}": warning for host, uuid, warning in
                               Instance.objects.filter(compute__in=computes).exclude(disk_warning="").values_list(
                                   "compute_id", "uuid", "disk_warning")}
+        result["differs"] = [f"{host}:{uuid}" for host, uuid in Instance.objects.filter(
+            compute__in=computes, config_differs=True).values_list("compute_id", "uuid")]
     if request.GET.get("counts") == "1":
         guests = Instance.objects.filter(compute__in=computes, is_template=False)
         guests = visible_vms(request.user, guests)
@@ -389,6 +391,9 @@ def _instance_page(request, pk, instance, compute):
     show_hostdevs = not instance.is_template and (
         request.user.is_superuser or "details" in rights and bool(usb_hostdevs or pci_hostdevs or other_hostdevs))
     show_settings = show_settings or show_hostdevs
+
+    if not instance.is_template:
+        instance.note_drift()
 
     from ..own_vm import vm_pools
     from .migration import migration_refusal

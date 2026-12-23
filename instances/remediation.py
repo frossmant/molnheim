@@ -65,6 +65,7 @@ class FixSettings(Kind):
         if keys:
             ctx.record_intent(fixes=told(keys, amounts))
             vm.proxy.apply_fixes(keys, vm.inst_xml, amounts)
+            _instance(vm.pk).note_drift()
         notes = [m for row in rows if "note" in row for m in say(f"{row['name']}: {row['note']}")]
         return {"warning": notes} if notes else {}
 

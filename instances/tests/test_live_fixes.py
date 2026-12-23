@@ -66,6 +66,7 @@ class LiveFixesTestCase(TestCase):
         refresh_instance_database(compute)
         vm = Instance.objects.get(name=P + "fixes")
         self.assertIn("vda", vm.snapshot_warning)
+        self.assertEqual(vm.config_drift, [])  # just started: what libvirt fills in is no difference
         self.assertFalse(vm.snapshot_fixed_next_start)
         page = etree.HTML(self.client.get(reverse("instances:suggested_fixes", args=[vm.pk])).content.decode())
         fixes = page.xpath("//input[@name='fix']/@value")
@@ -73,6 +74,8 @@ class LiveFixesTestCase(TestCase):
         response = self.client.post(reverse("instances:apply_fixes", args=[vm.pk]), {"fix": fixes, "seen": seen(vm.inst_xml)},
                                     follow=True)
         self.assertContains(response, "settings fixed")
+        self.assertContains(response, "The running VM differs from its saved settings")
+        self.assertTrue(Instance.objects.get(pk=vm.pk).config_differs)
         self.assertContains(response, "This is fixed")  # the running VM keeps its disks until it starts again
         self.assertContains(self.client.get(reverse("instances:suggested_fixes", args=[vm.pk])), "Nothing to fix.")
         dom.destroy()

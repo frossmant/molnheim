@@ -1,0 +1,21 @@
+"""The differences between a running VM and its saved definition (vrtManager.instance.drift), in words."""
+from django.utils.translation import gettext as _
+from django.utils.translation import gettext_noop
+
+LABELS = {
+    "memory": gettext_noop("Memory"), "vcpus": gettext_noop("vCPUs (current / maximum)"), "cpu": gettext_noop("CPU model"),
+    "topology": gettext_noop("CPU topology"), "machine": gettext_noop("Machine type"), "firmware": gettext_noop("Firmware"),
+    "boot": gettext_noop("Boot order"), "hyperv": gettext_noop("Hyper-V features"), "clock": gettext_noop("Clock"),
+    "video": gettext_noop("Display adapter"), "disk": gettext_noop("Disk"), "nic": gettext_noop("Network card"),
+    "hostdev": gettext_noop("Host device"), "graphics": gettext_noop("Console"), "channel": gettext_noop("Channel"),
+    "device": gettext_noop("Device"), "event": gettext_noop("Action"),
+}
+
+
+def told(rows):
+    """[{label, now, next}] of drift()'s rows."""
+    def value(text):
+        return _("Yes") if text == "+" else text or _("None")
+
+    return [{"label": " ".join(filter(None, (_(LABELS[kind]), name))), "now": value(now), "next": value(later)}
+            for kind, name, now, later in rows]

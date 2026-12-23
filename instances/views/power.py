@@ -28,11 +28,13 @@ def poweron(request, pk):
             instance.proxy.check_start_hostdevs(restore=False)
             instance.compute.refuse_start()  # right before the start: maintenance may begin while devices are checked
             entry.action = started(entry.action, instance.proxy.start(VIR_DOMAIN_START_FORCE_BOOT))
+            instance.runs_as_saved()
     else:
         with audit_vm(request, instance, "power on") as entry:
             instance.proxy.check_start_hostdevs()
             instance.compute.refuse_start()
             entry.action = started(entry.action, instance.proxy.start())
+            instance.runs_as_saved()
 
     return get_safe_redirect(
         request, default=reverse("instances:instance", args=[instance.id])
@@ -52,6 +54,7 @@ def powercycle(request, pk):
             instance.proxy.force_shutdown()
             try:
                 entry.action = started(entry.action, instance.proxy.start())
+                instance.runs_as_saved()
             except Exception:
                 entry.action = "power cycle: forced off, the start failed"
                 messages.warning(request, _("The VM was forced off but did not start again: it stays off."))

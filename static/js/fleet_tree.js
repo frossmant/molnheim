@@ -340,7 +340,7 @@
             if (document.hidden) return;
             const response = await fetch(tree.dataset.states);
             if (!response.ok || response.redirected) throw Error();
-            const {computes, warnings = {}, activities = {}} = await response.json();
+            const {computes, warnings = {}, activities = {}, differs = []} = await response.json();
             for (const link of tree.querySelectorAll('[data-host]')) {
                 const host = computes[link.dataset.host];
                 const icon = link.querySelector('i');
@@ -351,11 +351,19 @@
                     const state = host?.vms?.[link.dataset.uuid]?.[1];
                     link.dataset.state = state ?? '';
                     const [glyph, label] = states[state] || ['display', tree.dataset.unknown];
-                    const current = link.getAttribute('aria-current') === 'page'
-                        ? document.getElementById('vm-summary')?.dataset.snapshotWarning : undefined;
+                    // the open VM's page has just read it; the others are as the worker last did
+                    const page = link.getAttribute('aria-current') === 'page'
+                        ? document.getElementById('vm-summary')?.dataset : undefined;
+                    const current = page?.snapshotWarning;
                     const warning = state && (current ?? warnings[link.dataset.host + ':' + link.dataset.uuid]);
                     icon.className = 'bi bi-' + (warning ? 'exclamation-triangle-fill text-warning' : glyph);
                     icon.title = warning ? label + ' · ' + warning : label;
+                    // only a VM that runs or is paused can differ from its saved settings
+                    if ([1, 3].includes(state) && (page?.differs ?? differs.includes(link.dataset.host + ':' + link.dataset.uuid))) {
+                        icon.classList.remove('text-success');
+                        icon.classList.add('text-warning');
+                        icon.title += ' · ' + tree.dataset.differs;
+                    }
                     const activity = activities[link.dataset.uuid];
                     const labelNow = activity?.label || '';
                     if (link === menuSource && labelNow !== link.dataset.activity) menu.hidePopover();

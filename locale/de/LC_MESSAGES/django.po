@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Molnheim 0.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 14:17+0000\n"
+"POT-Creation-Date: 2026-12-23 14:45+0000\n"
 "PO-Revision-Date: 2026-12-22 20:52+0100\n"
 "Last-Translator: Molnheim\n"
 "Language-Team: de\n"
@@ -1574,7 +1574,8 @@ msgstr "vCPUs"
 #: computes/templates/computes/live_sample.html:49
 #: computes/templates/computes/summary.html:14
 #: computes/templates/overview.html:78 computes/templates/overview.html:162
-#: instances/fixes.py:50 instances/templates/allinstances_index_grouped.html:20
+#: instances/drift.py:6 instances/fixes.py:50
+#: instances/templates/allinstances_index_grouped.html:20
 #: instances/templates/allinstances_index_nongrouped.html:17
 #: instances/templates/choose_host.html:36
 #: instances/templates/dashboard.html:84
@@ -1585,8 +1586,8 @@ msgstr "vCPUs"
 msgid "Memory"
 msgstr "Arbeitsspeicher"
 
-#: admin/forms.py:312 instances/forms.py:171 instances/models.py:305
-#: instances/templates/create_instance_w2.html:143
+#: admin/forms.py:312 instances/drift.py:9 instances/forms.py:171
+#: instances/models.py:307 instances/templates/create_instance_w2.html:143
 #: instances/templates/create_instance_w2.html:145
 #: instances/templates/create_steps.html:10
 #: instances/templates/instances/settings_tab.html:40
@@ -1875,7 +1876,7 @@ msgstr "Freier Speicherplatz"
 #: instances/templates/instances/overview.html:33
 #: instances/templates/instances/own_hardware_tab.html:8
 #: instances/templates/instances/vm_list.html:30
-#: instances/views/__init__.py:530 logs/views.py:18
+#: instances/views/__init__.py:535 logs/views.py:18
 #: networks/templates/cluster_networks.html:31 storages/sharing.py:420
 #: templates/fleet_tree.html:46
 msgid "Unknown"
@@ -3200,7 +3201,8 @@ msgid "What users see"
 msgstr "Was Benutzer sehen"
 
 #: appsettings/views.py:63 console/templates/console-base.html:10
-#: console/templates/console-base.html:23 instances/templates/instance.html:99
+#: console/templates/console-base.html:23 instances/drift.py:10
+#: instances/templates/instance.html:99
 #: instances/templates/instance_actions.html:12
 #: instances/templates/instances/access_tab.html:2
 #: instances/templates/instances/settings_tab.html:62
@@ -3524,7 +3526,7 @@ msgstr "Ein Zielhost wurde gelöscht"
 msgid "Balance"
 msgstr "Lastausgleich"
 
-#: computes/jobs.py:262 instances/jobs.py:1903 instances/jobs.py:1986
+#: computes/jobs.py:262 instances/jobs.py:1905 instances/jobs.py:1988
 #: vrtManager/instance/migration.py:169
 msgid "The VM is not running"
 msgstr "Die VM läuft nicht"
@@ -3815,7 +3817,7 @@ msgid "Save automation"
 msgstr "Automatisierung speichern"
 
 #: computes/templates/computes/balance.html:33 computes/views.py:275
-#: computes/views.py:700 instances/templates/instances/overview_tab.html:17
+#: computes/views.py:700 instances/templates/instances/overview_tab.html:33
 #: instances/workspace.py:143 templates/fleet_context.html:11
 #: templates/palette_items.html:10 templates/placement.html:56
 #: templates/placement.html:74 templates/placement_conflict.html:3
@@ -3942,7 +3944,7 @@ msgstr "Die aufgelisteten VMs migrieren?"
 
 #: computes/templates/computes/balance.html:126
 #: computes/templates/computes/bulk_migrate.html:39
-#: instances/remediation.py:114 templates/tuning.html:25
+#: instances/remediation.py:115 templates/tuning.html:25
 msgid ""
 "The worker runs one job at a time: set Worker Concurrency to 2 or more on "
 "the Settings page."
@@ -4194,7 +4196,7 @@ msgstr "Ressourcenverlauf"
 #: computes/templates/computes/list.html:132 computes/templates/overview.html:8
 #: instances/templates/instance.html:94
 #: instances/templates/instances/overview.html:2
-#: instances/templates/instances/overview_tab.html:13
+#: instances/templates/instances/overview_tab.html:29
 #: templates/fleet_context.html:4 templates/fleet_context.html:12
 #: templates/inventory_branch.html:7
 msgid "Overview"
@@ -4551,7 +4553,7 @@ msgstr "von %(memory)s"
 #: computes/templates/computes/list.html:72
 #: computes/templates/computes/summary.html:13
 #: instances/templates/instances/overview_summary.html:22
-#: instances/templates/instances/overview_tab.html:5
+#: instances/templates/instances/overview_tab.html:21
 #: instances/templates/instances/resize_tab.html:11
 #: instances/templates/instances/stats_tab.html:29
 msgid "CPU"
@@ -4710,7 +4712,7 @@ msgstr "Keine Schnittstellen gemeldet"
 msgid "Disk activity"
 msgstr "Datenträgeraktivität"
 
-#: computes/templates/computes/live_sample.html:37
+#: computes/templates/computes/live_sample.html:37 instances/drift.py:11
 #: instances/templates/create_instance_w2.html:227
 #: instances/templates/instances/edit_instance_volume.html:82
 #: interfaces/templates/create_iface_block.html:78
@@ -5012,7 +5014,7 @@ msgstr "Sockel"
 msgid "NUMA nodes"
 msgstr "NUMA-Knoten"
 
-#: computes/templates/overview.html:158
+#: computes/templates/overview.html:158 instances/drift.py:8
 msgid "Clock"
 msgstr "Takt"
 
@@ -5196,7 +5198,7 @@ msgstr "Vollbild"
 
 #: console/templates/console-menu.html:61
 #: console/templates/console-menu.html:65 instances/forms.py:206
-#: instances/models.py:307 instances/templates/create_instance_w2.html:347
+#: instances/models.py:309 instances/templates/create_instance_w2.html:347
 #: instances/templates/instances/settings_tab.html:190
 msgid "CD-ROM"
 msgstr "CD-ROM"
@@ -5260,8 +5262,8 @@ msgstr "Ansicht"
 msgid "Scaling"
 msgstr "Skalierung"
 
-#: console/templates/console-vnc.html:29 instances/fixes.py:90
-#: instances/templates/add_instance_network_block.html:41
+#: console/templates/console-vnc.html:29 instances/drift.py:18
+#: instances/fixes.py:90 instances/templates/add_instance_network_block.html:41
 #: instances/templates/create_instance_w2.html:328
 #: instances/templates/create_instance_w2.html:349
 #: instances/templates/create_instance_w2.html:359
@@ -5466,8 +5468,8 @@ msgid "VM job in progress"
 msgstr "VM-Auftrag läuft"
 
 #: instances/api/viewsets.py:152 instances/api/viewsets.py:170
-#: instances/jobs.py:1882 instances/views/hardware.py:157
-#: instances/views/power.py:25 instances/views/power.py:47
+#: instances/jobs.py:1884 instances/views/hardware.py:157
+#: instances/views/power.py:25 instances/views/power.py:49
 msgid "Templates cannot be started."
 msgstr "Vorlagen können nicht gestartet werden."
 
@@ -5494,6 +5496,64 @@ msgstr "Benachrichtigung für die verbleibenden Kanäle eingereiht."
 msgid "The status has already changed."
 msgstr "Der Status hat sich bereits geändert."
 
+#: instances/drift.py:6
+msgid "vCPUs (current / maximum)"
+msgstr "vCPUs (aktuell / maximal)"
+
+#: instances/drift.py:6
+msgid "CPU model"
+msgstr "CPU-Modell"
+
+#: instances/drift.py:7
+msgid "CPU topology"
+msgstr "CPU-Topologie"
+
+#: instances/drift.py:7 instances/templates/create_instance_w1.html:39
+msgid "Machine type"
+msgstr "Maschinentyp"
+
+#: instances/drift.py:7 instances/forms.py:165
+#: instances/templates/create_instance_w2.html:103
+#: instances/templates/instances/settings_tab.html:31
+#: instances/templates/instances/settings_tab.html:124
+msgid "Firmware"
+msgstr "Firmware"
+
+#: instances/drift.py:8 instances/templates/instances/settings_tab.html:128
+msgid "Boot order"
+msgstr "Startreihenfolge"
+
+#: instances/drift.py:8 instances/fixes.py:72
+msgid "Hyper-V features"
+msgstr "Hyper-V-Funktionen"
+
+#: instances/drift.py:9 instances/fixes.py:79 instances/fixes.py:80
+msgid "Display adapter"
+msgstr "Grafikadapter"
+
+#: instances/drift.py:9
+msgid "Network card"
+msgstr "Netzwerkkarte"
+
+#: instances/drift.py:10 instances/templates/instances/settings_tab.html:397
+msgid "Host device"
+msgstr "Hostgerät"
+
+#: instances/drift.py:10
+msgid "Channel"
+msgstr "Kanal"
+
+#: instances/drift.py:11 instances/templates/instances/manage.html:37
+#: nwfilters/templates/nwfilter.html:97
+msgid "Action"
+msgstr "Aktion"
+
+#: instances/drift.py:18 instances/templates/instances/settings_tab.html:517
+#: instances/templates/instances/settings_tab.html:551
+#: vmbackups/templates/vmbackups/restore_steps.html:9
+msgid "Yes"
+msgstr "Ja"
+
 #: instances/fixes.py:46
 msgid "Look for a process that hangs before this: it takes the new vCPUs too."
 msgstr ""
@@ -5517,10 +5577,6 @@ msgid "The host has no more to give: migrate the VM to a larger one."
 msgstr ""
 "Der Host hat nicht mehr zu bieten: Migrieren Sie die VM auf einen größeren."
 
-#: instances/fixes.py:72
-msgid "Hyper-V features"
-msgstr "Hyper-V-Funktionen"
-
 #: instances/fixes.py:73
 msgid ""
 "Windows reads the clock and waits for busy vCPUs with less CPU use. KVM "
@@ -5534,10 +5590,6 @@ msgstr ""
 #: interfaces/templates/interface.html:76 networks/templates/network.html:105
 msgid "Off"
 msgstr "Aus"
-
-#: instances/fixes.py:79 instances/fixes.py:80
-msgid "Display adapter"
-msgstr "Grafikadapter"
 
 #: instances/fixes.py:79
 msgid "This host has no other display adapter to change to."
@@ -5789,12 +5841,6 @@ msgstr "Der Wert muss mindestens 1 MB betragen."
 #: instances/forms.py:154
 msgid "Choose a size in whole MB up to 99999999 GB."
 msgstr "Wählen Sie eine Größe in ganzen MB bis 99999999 GB."
-
-#: instances/forms.py:165 instances/templates/create_instance_w2.html:103
-#: instances/templates/instances/settings_tab.html:31
-#: instances/templates/instances/settings_tab.html:124
-msgid "Firmware"
-msgstr "Firmware"
 
 #: instances/forms.py:167 instances/templates/create_instance_w2.html:113
 #: instances/templates/instances/settings_tab.html:793
@@ -6553,11 +6599,11 @@ msgstr "VM wird gelöscht"
 msgid "The VM was not deleted; it may have been shut off"
 msgstr "Die VM wurde nicht gelöscht; sie wurde möglicherweise ausgeschaltet"
 
-#: instances/jobs.py:1861
+#: instances/jobs.py:1863
 msgid "The VM was not powered"
 msgstr "Die VM wurde nicht eingeschaltet"
 
-#: instances/jobs.py:1877 instances/templates/instance_actions.html:19
+#: instances/jobs.py:1879 instances/templates/instance_actions.html:19
 #: instances/templates/instance_actions.html:35
 #: instances/templates/instances/manage.html:37
 #: instances/templates/instances/vm_list.html:32
@@ -6567,17 +6613,17 @@ msgstr "Die VM wurde nicht eingeschaltet"
 msgid "Start"
 msgstr "Starten"
 
-#: instances/jobs.py:1884
+#: instances/jobs.py:1886
 msgid "The VM is not shut off"
 msgstr "Die VM ist nicht ausgeschaltet"
 
-#: instances/jobs.py:1898 instances/templates/instance_actions.html:29
+#: instances/jobs.py:1900 instances/templates/instance_actions.html:29
 #: instances/templates/instances/manage.html:37
 #: instances/templates/instances/vm_list.html:34
 msgid "Shut down"
 msgstr "Herunterfahren"
 
-#: instances/jobs.py:1905
+#: instances/jobs.py:1907
 msgid ""
 "The VM was still running when the job was checked: its guest may still shut "
 "it down"
@@ -6585,36 +6631,36 @@ msgstr ""
 "Die VM lief bei der Prüfung des Auftrags noch: Der Gast kann sie noch "
 "herunterfahren"
 
-#: instances/jobs.py:1943 instances/templates/instance_actions.html:53
+#: instances/jobs.py:1945 instances/templates/instance_actions.html:53
 #: instances/templates/instances/power_tab.html:40
 #: instances/templates/instances/vm_list.html:36
 msgid "Force off"
 msgstr "Ausschalten erzwingen"
 
-#: instances/jobs.py:1948
+#: instances/jobs.py:1950
 msgid "The VM is already shut off"
 msgstr "Die VM ist bereits ausgeschaltet"
 
-#: instances/jobs.py:1963 instances/templates/instances/settings_tab.html:333
+#: instances/jobs.py:1965 instances/templates/instances/settings_tab.html:333
 msgid "Free unused space"
 msgstr "Ungenutzten Platz freigeben"
 
-#: instances/jobs.py:1988 instances/templates/instances/settings_tab.html:333
+#: instances/jobs.py:1990 instances/templates/instances/settings_tab.html:333
 msgid "The guest agent is not connected"
 msgstr "Der Gastagent ist nicht verbunden"
 
-#: instances/jobs.py:1992
+#: instances/jobs.py:1994
 #, python-format
 msgid "No file system was trimmed: %(errors)s"
 msgstr "Kein Dateisystem wurde getrimmt: %(errors)s"
 
-#: instances/jobs.py:2001
+#: instances/jobs.py:2003
 msgid "The job stopped before the guest answered; trimming again is harmless"
 msgstr ""
 "Der Auftrag wurde beendet, bevor der Gast antwortete; ein erneutes Trimmen "
 "ist unbedenklich"
 
-#: instances/jobs.py:2007
+#: instances/jobs.py:2009
 msgid ""
 "No disk of the running VM has the discard mode unmap: its image files keep "
 "their size. Set it in a disk's device details; it takes effect at the VM's "
@@ -6624,33 +6670,33 @@ msgstr ""
 "Abbilddateien behalten ihre Größe. Stellen Sie ihn in den Gerätedetails "
 "eines Datenträgers ein; er gilt ab dem nächsten Start der VM."
 
-#: instances/jobs.py:2010
+#: instances/jobs.py:2012
 #, python-format
 msgid "VM fault: %(vm)s"
 msgstr "VM-Fehler: %(vm)s"
 
-#: instances/jobs.py:2011
+#: instances/jobs.py:2013
 #, python-format
 msgid "%(vm)s on %(host)s: %(reason)s"
 msgstr "%(vm)s auf %(host)s: %(reason)s"
 
-#: instances/jobs.py:2056
+#: instances/jobs.py:2058
 msgid "Cluster automation no longer permits this action."
 msgstr "Die Cluster-Automatisierung erlaubt diese Aktion nicht mehr."
 
-#: instances/jobs.py:2062
+#: instances/jobs.py:2064
 msgid "Restart crashed VM"
 msgstr "Abgestürzte VM neu starten"
 
-#: instances/jobs.py:2070
+#: instances/jobs.py:2072
 msgid "The VM is no longer stopped by a crash."
 msgstr "Die VM ist nicht mehr durch einen Absturz gestoppt."
 
-#: instances/jobs.py:2076
+#: instances/jobs.py:2078
 msgid "Automated live migration"
 msgstr "Automatische Live-Migration"
 
-#: instances/jobs.py:2090
+#: instances/jobs.py:2092
 msgid "The destination no longer meets the automatic migration checks."
 msgstr ""
 "Das Ziel erfüllt die Prüfungen für die automatische Migration nicht mehr."
@@ -6691,15 +6737,15 @@ msgstr "erstellt"
 msgid "drbd"
 msgstr "drbd"
 
-#: instances/models.py:309
+#: instances/models.py:311
 msgid "NIC"
 msgstr "NIC"
 
-#: instances/models.py:450
+#: instances/models.py:452
 msgid "Could not verify the VM disks for external snapshots."
 msgstr "Die VM-Datenträger konnten nicht für externe Snapshots geprüft werden."
 
-#: instances/models.py:527
+#: instances/models.py:551
 msgid "Can access console without password"
 msgstr "Kann die Konsole ohne Passwort öffnen"
 
@@ -6720,8 +6766,8 @@ msgstr "Arbeitsspeicher (GiB)"
 #: instances/own_vm.py:87 instances/templates/instances/clone_tab.html:85
 #: instances/templates/instances/manage.html:8
 #: instances/templates/instances/migrate_plan.html:6
-#: instances/templates/instances/overview_tab.html:5
-#: instances/templates/instances/overview_tab.html:20
+#: instances/templates/instances/overview_tab.html:21
+#: instances/templates/instances/overview_tab.html:36
 #: instances/templates/instances/own_hardware_tab.html:33
 #: instances/templates/instances/settings_tab.html:69
 #: instances/templates/instances/stats_tab.html:46
@@ -6753,24 +6799,24 @@ msgstr ""
 msgid "Fix settings"
 msgstr "Einstellungen korrigieren"
 
-#: instances/remediation.py:76
+#: instances/remediation.py:77
 msgid "The settings were not changed"
 msgstr "Die Einstellungen wurden nicht geändert"
 
-#: instances/remediation.py:88 templates/tuning_checks.html:9
+#: instances/remediation.py:89 templates/tuning_checks.html:9
 msgid "Remediate"
 msgstr "Beheben"
 
-#: instances/remediation.py:89
+#: instances/remediation.py:90
 msgid "Fixing the VMs"
 msgstr "VMs werden korrigiert"
 
-#: instances/remediation.py:90
+#: instances/remediation.py:91
 #, python-format
 msgid "These VMs were not all fixed: %(vms)s"
 msgstr "Bei diesen VMs wurde nicht alles behoben: %(vms)s"
 
-#: instances/remediation.py:91
+#: instances/remediation.py:92
 msgid ""
 "The worker now runs one job at a time: the VMs not yet started stay as they "
 "are"
@@ -6778,7 +6824,7 @@ msgstr ""
 "Der Worker führt jetzt nur einen Auftrag gleichzeitig aus: Die noch nicht "
 "begonnenen VMs bleiben, wie sie sind"
 
-#: instances/remediation.py:92
+#: instances/remediation.py:93
 msgid ""
 "The remediation stopped: the jobs it started go on; the other VMs stay as "
 "they are"
@@ -6786,16 +6832,16 @@ msgstr ""
 "Die Behebung wurde angehalten: Die gestarteten Aufträge laufen weiter; die "
 "übrigen VMs bleiben, wie sie sind"
 
-#: instances/remediation.py:112
+#: instances/remediation.py:113
 msgid "Choose at least one recommendation"
 msgstr "Wählen Sie mindestens eine Empfehlung"
 
-#: instances/remediation.py:133
+#: instances/remediation.py:134
 #, python-format
 msgid "no storage pool of disk files has room for %(dev)s"
 msgstr "kein Speicherpool mit Datenträgerdateien hat Platz für %(dev)s"
 
-#: instances/remediation.py:159
+#: instances/remediation.py:160
 msgid ""
 "The chosen recommendations are being fixed, each VM in a job of its own. A "
 "running VM uses its new settings after it is shut down and started again."
@@ -7400,10 +7446,6 @@ msgstr "Neue Instanz auf %(host)s"
 msgid "Create from a template"
 msgstr "Aus einer Vorlage erstellen"
 
-#: instances/templates/create_instance_w1.html:39
-msgid "Machine type"
-msgstr "Maschinentyp"
-
 #: instances/templates/create_instance_w1.html:42
 msgid "The host's machine types for this architecture."
 msgstr "Die Maschinentypen des Hosts für diese Architektur."
@@ -7634,7 +7676,7 @@ msgid "No flavors yet."
 msgstr "Noch keine Größenprofile."
 
 #: instances/templates/create_steps.html:2
-#: instances/templates/instances/overview_tab.html:18
+#: instances/templates/instances/overview_tab.html:34
 #: instances/templates/instances/vm_list.html:55
 #: instances/templates/instances/vm_list.html:57 instances/workspace.py:452
 #: templates/fleet_context.html:3
@@ -8305,7 +8347,7 @@ msgstr ""
 #: instances/templates/instances/destroy_instance_form.html:37
 #: instances/templates/instances/manage.html:7
 #: instances/templates/instances/overview_summary.html:30
-#: instances/templates/instances/overview_tab.html:25
+#: instances/templates/instances/overview_tab.html:41
 #: instances/templates/instances/own_hardware_tab.html:5
 #: instances/templates/instances/resize_tab.html:17
 #: instances/templates/instances/settings_tab.html:231
@@ -8707,11 +8749,6 @@ msgid "Scheduled power"
 msgstr "Geplantes Ein- und Ausschalten"
 
 #: instances/templates/instances/manage.html:37
-#: nwfilters/templates/nwfilter.html:97
-msgid "Action"
-msgstr "Aktion"
-
-#: instances/templates/instances/manage.html:37
 msgid "Reboot guest"
 msgstr "Gast neu starten"
 
@@ -8770,6 +8807,7 @@ msgstr ""
 "gespeicherten Ausgangsstand. Datenträgergrößen in Byte."
 
 #: instances/templates/instances/manage.html:71
+#: instances/templates/instances/overview_tab.html:12
 msgid "Setting"
 msgstr "Einstellung"
 
@@ -9167,10 +9205,39 @@ msgid "Live"
 msgstr "Live"
 
 #: instances/templates/instances/overview_tab.html:5
+msgid "The running VM differs from its saved settings"
+msgstr "Die laufende VM weicht von ihren gespeicherten Einstellungen ab"
+
+#: instances/templates/instances/overview_tab.html:6
+msgid ""
+"Shut it down and start it again to use the saved ones. A restart from inside "
+"the guest is not enough."
+msgstr ""
+"Fahren Sie sie herunter und starten Sie sie wieder, um die gespeicherten zu "
+"verwenden. Ein Neustart aus dem Gast heraus genügt nicht."
+
+#: instances/templates/instances/overview_tab.html:8
+#, python-format
+msgid "%(counter)s difference"
+msgid_plural "%(counter)s differences"
+msgstr[0] "%(counter)s Abweichung"
+msgstr[1] "%(counter)s Abweichungen"
+
+#: instances/templates/instances/overview_tab.html:12
+msgctxt "settings"
+msgid "Running"
+msgstr "Läuft mit"
+
+#: instances/templates/instances/overview_tab.html:12
+msgctxt "settings"
+msgid "Saved"
+msgstr "Gespeichert"
+
+#: instances/templates/instances/overview_tab.html:21
 msgid "RAM (RSS)"
 msgstr "RAM (RSS)"
 
-#: instances/templates/instances/overview_tab.html:5
+#: instances/templates/instances/overview_tab.html:21
 msgid "Disk I/O"
 msgstr "Datenträger-E/A"
 
@@ -9473,10 +9540,6 @@ msgstr ""
 "Während die VM läuft, gelten die meisten Einstellungen hier erst ab dem "
 "nächsten Start."
 
-#: instances/templates/instances/settings_tab.html:128
-msgid "Boot order"
-msgstr "Startreihenfolge"
-
 #: instances/templates/instances/settings_tab.html:129
 msgid ""
 "When the VM starts it tries these devices in turn and boots from the first "
@@ -9744,10 +9807,6 @@ msgstr ""
 "Netzwerkkommunikation zwischen Host und Gast"
 
 #: instances/templates/instances/settings_tab.html:397
-msgid "Host device"
-msgstr "Hostgerät"
-
-#: instances/templates/instances/settings_tab.html:397
 msgid "no target"
 msgstr "kein Ziel"
 
@@ -9828,12 +9887,6 @@ msgstr "Modell: ein beliebiges Gerät davon"
 #, python-format
 msgid "Has %(bus)s/%(device)s"
 msgstr "Hat %(bus)s/%(device)s"
-
-#: instances/templates/instances/settings_tab.html:517
-#: instances/templates/instances/settings_tab.html:551
-#: vmbackups/templates/vmbackups/restore_steps.html:9
-msgid "Yes"
-msgstr "Ja"
 
 #: instances/templates/instances/settings_tab.html:517
 #: instances/templates/instances/settings_tab.html:551
@@ -10720,41 +10773,41 @@ msgstr "Ungültige MAC-Adresse"
 msgid "More MAC addresses than networks"
 msgstr "Mehr MAC-Adressen als Netzwerke"
 
-#: instances/views/__init__.py:284
+#: instances/views/__init__.py:286
 #, python-format
 msgid "The host %(host)s of '%(name)s' cannot be reached: %(error)s"
 msgstr "Der Host %(host)s von '%(name)s' ist nicht erreichbar: %(error)s"
 
-#: instances/views/__init__.py:290
+#: instances/views/__init__.py:292
 #, python-format
 msgid "The host of '%(name)s' cannot be reached right now."
 msgstr "Der Host von '%(name)s' ist derzeit nicht erreichbar."
 
-#: instances/views/__init__.py:291
+#: instances/views/__init__.py:293
 msgid " Jobs on it can be followed under Jobs in the menu."
 msgstr " Aufträge darauf können im Menü unter „Aufträge“ verfolgt werden."
 
-#: instances/views/__init__.py:299
+#: instances/views/__init__.py:301
 #, python-format
 msgid "'%(name)s' is no longer on its host."
 msgstr "'%(name)s' befindet sich nicht mehr auf seinem Host."
 
-#: instances/views/__init__.py:704 instances/views/own_hardware.py:75
+#: instances/views/__init__.py:709 instances/views/own_hardware.py:75
 #, python-format
 msgid "Disk %(dev)s has changed since the page was loaded; reload the page"
 msgstr ""
 "Datenträger %(dev)s hat sich seit dem Laden der Seite geändert; laden Sie "
 "die Seite neu"
 
-#: instances/views/__init__.py:750 instances/views/bulk.py:116
+#: instances/views/__init__.py:755 instances/views/bulk.py:116
 msgid "a chosen VM"
 msgstr "eine gewählte VM"
 
-#: instances/views/__init__.py:770 instances/views/__init__.py:771
+#: instances/views/__init__.py:775 instances/views/__init__.py:776
 msgid "The VM was moved meanwhile; try again."
 msgstr "Die VM wurde inzwischen verschoben; versuchen Sie es erneut."
 
-#: instances/views/__init__.py:887
+#: instances/views/__init__.py:892
 msgid ""
 "The running VM has no free PCI slot for another disk on this bus: choose the "
 "scsi bus if the VM has a SCSI controller, or shut the VM down and start it "
@@ -10767,7 +10820,7 @@ msgstr ""
 "Dann hat sie freie. Ein neues Volumen bleibt in seinem Pool und kann als "
 "vorhandenes Volumen angehängt werden."
 
-#: instances/views/__init__.py:891
+#: instances/views/__init__.py:896
 msgid ""
 "The running VM has no free PCI slot for the SCSI controller the disk needs: "
 "shut the VM down and start it again: it then has free ones. A new volume "
@@ -10778,66 +10831,66 @@ msgstr ""
 "wieder: Dann hat sie freie. Ein neues Volumen bleibt in seinem Pool und kann "
 "als vorhandenes Volumen angehängt werden."
 
-#: instances/views/__init__.py:908
+#: instances/views/__init__.py:913
 #, python-format
 msgid "Invalid disk options: %(options)s"
 msgstr "Ungültige Datenträgeroptionen: %(options)s"
 
-#: instances/views/__init__.py:918 instances/views/power.py:22
+#: instances/views/__init__.py:923 instances/views/power.py:22
 #, python-format
 msgid "Invalid options: %(options)s"
 msgstr "Ungültige Optionen: %(options)s"
 
-#: instances/views/__init__.py:946
+#: instances/views/__init__.py:951
 msgid "Shut the VM down, or start its QEMU guest agent, and try again"
 msgstr ""
 "Fahren Sie die VM herunter, oder starten Sie ihren QEMU-Gastagenten, und "
 "versuchen Sie es erneut"
 
-#: instances/views/__init__.py:954
+#: instances/views/__init__.py:959
 msgid "The change may still be made when the agent answers again."
 msgstr "Die Änderung kann noch erfolgen, wenn der Agent wieder antwortet."
 
-#: instances/views/__init__.py:969
+#: instances/views/__init__.py:974
 msgid "Enter a password"
 msgstr "Geben Sie ein Passwort ein"
 
-#: instances/views/__init__.py:974
+#: instances/views/__init__.py:979
 msgid "Enter a password of at most 4096 characters, without NUL characters"
 msgstr "Geben Sie ein Passwort mit höchstens 4096 Zeichen ohne NUL-Zeichen ein"
 
-#: instances/views/__init__.py:990
+#: instances/views/__init__.py:995
 msgid "Reset root password"
 msgstr "Root-Passwort zurückgesetzt"
 
-#: instances/views/__init__.py:1006
+#: instances/views/__init__.py:1011
 msgid "Select an SSH public key"
 msgstr "Wählen Sie einen öffentlichen SSH-Schlüssel"
 
-#: instances/views/__init__.py:1028
+#: instances/views/__init__.py:1033
 #, python-format
 msgid "Installed new SSH public key %(keyname)s"
 msgstr "Neuer öffentlicher SSH-Schlüssel %(keyname)s installiert"
 
-#: instances/views/__init__.py:1059
+#: instances/views/__init__.py:1064
 #, python-format
 msgid "%(user)s is already an owner"
 msgstr "%(user)s ist bereits Eigentümer"
 
-#: instances/views/__init__.py:1097
+#: instances/views/__init__.py:1102
 msgid "Title and description saved"
 msgstr "Titel und Beschreibung gespeichert"
 
-#: instances/views/__init__.py:1115
+#: instances/views/__init__.py:1120
 msgid "Shut the VM down to change whether it is a template."
 msgstr "Fahren Sie die VM herunter, um zu ändern, ob sie eine Vorlage ist."
 
-#: instances/views/__init__.py:1121
+#: instances/views/__init__.py:1126
 #, python-format
 msgid "%(quota)s: '%(instance_name)s' stays a template."
 msgstr "%(quota)s: '%(instance_name)s' bleibt eine Vorlage."
 
-#: instances/views/__init__.py:1143
+#: instances/views/__init__.py:1148
 msgid "An I/O limit is whole numbers of IOPS and MiB/s, 0 for none"
 msgstr ""
 "Eine E/A-Begrenzung besteht aus ganzen Zahlen für IOPS und MiB/s, 0 für keine"
@@ -11332,7 +11385,7 @@ msgid "%(quota)s: cannot add a disk to '%(instance_name)s'."
 msgstr ""
 "%(quota)s: Zu „%(instance_name)s“ kann kein Datenträger hinzugefügt werden."
 
-#: instances/views/power.py:57
+#: instances/views/power.py:60
 msgid "The VM was forced off but did not start again: it stays off."
 msgstr ""
 "Das Ausschalten der VM wurde erzwungen, aber sie startete nicht wieder: Sie "
@@ -14939,6 +14992,12 @@ msgstr "VM-Gruppe erstellen"
 #: templates/fleet_tree.html:37
 msgid "Organization and site"
 msgstr "Organisation und Standort"
+
+#: templates/fleet_tree.html:46
+msgid "Differs from its saved settings: shut it down and start it to use them"
+msgstr ""
+"Weicht von den gespeicherten Einstellungen ab: herunterfahren und starten, "
+"um sie zu verwenden"
 
 #: templates/fleet_tree.html:49
 msgid "Collapse inventory"

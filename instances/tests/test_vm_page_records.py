@@ -27,6 +27,7 @@ class VmPageRecordsTestCase(TestCase):
             Compute, "status", new_callable=PropertyMock, return_value=True
         ):
             proxy = wvm.return_value
+            proxy._XMLDesc.return_value = "<domain><devices/></domain>"
             proxy.get_memory.return_value = proxy.get_cur_memory.return_value = 1024
             proxy.get_max_memory.return_value = 4096
             proxy.get_hostdevs.return_value = ([], [], [])

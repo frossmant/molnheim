@@ -154,11 +154,12 @@ def sample_guests(host):
     flags = libvirt.VIR_DOMAIN_STATS_CPU_TOTAL | libvirt.VIR_DOMAIN_STATS_VCPU | libvirt.VIR_DOMAIN_STATS_BALLOON
     records = host.connection.getAllDomainStats(flags, libvirt.VIR_CONNECT_GET_ALL_DOMAINS_STATS_NOWAIT)
     from instances.activity import inventory_activity
+    from vrtManager.instance.drift import drift, is_running
     from vrtManager.instance.snapshots import snapshot_warning
 
     busy = inventory_activity()
     guests = {vm.uuid: vm for vm in Instance.objects.select_related(None).filter(
-        compute=host, is_template=False).only("uuid", "tuning_samples", "disk_warning")}
+        compute=host, is_template=False).only("uuid", "tuning_samples", "disk_warning", "config_differs")}
     for domain, values in records:
         uuid = domain.UUIDString()
         vm = guests.get(uuid)
@@ -166,11 +167,15 @@ def sample_guests(host):
             continue
         try:
             # XMLDesc can wait behind a VM job despite NOWAIT on the stats call.
-            warning = vm.disk_warning if uuid in busy else snapshot_warning(domain.XMLDesc(0))
+            warning, differs = vm.disk_warning, vm.config_differs
+            if uuid not in busy:
+                xml = domain.XMLDesc(0)
+                warning = snapshot_warning(xml)
+                differs = is_running(xml) and bool(drift(xml, domain.XMLDesc(libvirt.VIR_DOMAIN_XML_INACTIVE)))
         except libvirtError:
-            warning = vm.disk_warning
-        if warning != vm.disk_warning:
-            Instance.objects.filter(pk=vm.pk, compute=host, uuid=uuid).update(disk_warning=warning)
+            pass
+        if (warning, differs) != (vm.disk_warning, vm.config_differs):
+            Instance.objects.filter(pk=vm.pk, compute=host, uuid=uuid).update(disk_warning=warning, config_differs=differs)
         now = int(time.time())
         cpu, cores = values.get("cpu.time"), values.get("vcpu.current")
         if not cores or not cpu:

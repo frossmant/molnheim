@@ -1,5 +1,21 @@
 {% load i18n common_tags %}
 <div class="tab-pane active" id="overview" role="tabpanel" aria-labelledby="overview-tab">
+  {% if instance.config_drift %}
+  <div class="alert alert-warning" role="status">
+    <strong><i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i> {% trans "The running VM differs from its saved settings" %}</strong>
+    <div>{% trans "Shut it down and start it again to use the saved ones. A restart from inside the guest is not enough." %}</div>
+    <details class="mt-2">
+      <summary>{% blocktrans count counter=instance.config_drift|length %}{{ counter }} difference{% plural %}{{ counter }} differences{% endblocktrans %}</summary>
+      {# the values name files and devices of the host: for its administrators #}
+      {% if request.user.is_superuser %}
+      <div class="table-responsive"><table class="table table-sm mb-0 mt-2 small">
+        <thead><tr><th scope="col">{% trans "Setting" %}</th><th scope="col">{% trans "Running" context "settings" %}</th><th scope="col">{% trans "Saved" context "settings" %}</th></tr></thead>
+        <tbody>{% for row in instance.config_drift %}<tr><th scope="row" class="fw-normal text-break">{{ row.label }}</th><td class="text-break">{{ row.now }}</td><td class="text-break">{{ row.next }}</td></tr>{% endfor %}</tbody>
+      </table></div>
+      {% else %}<ul class="mb-0 mt-1">{% for row in instance.config_drift %}<li class="text-break">{{ row.label }}</li>{% endfor %}</ul>{% endif %}
+    </details>
+  </div>
+  {% endif %}
   {% include "instances/overview_summary.html" %}
   <div id="vm-meters" class="row row-cols-2 row-cols-xl-4 g-2 mb-3">
     {% trans "CPU" as cpu %}{% trans "RAM (RSS)" as ram %}{% trans "Network" as network %}{% trans "Disk I/O" as disk %}

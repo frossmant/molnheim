@@ -64,8 +64,8 @@
   <div class="tree-level">
     {% if branch.children %}{% include "fleet_branch.html" with branches=branch.children %}{% endif %}
     {% for vm in branch.vms %}
-      <a class="tree-link" draggable="true" data-move="{% url 'vm_group' vm.pk %}" data-cluster="{{ branch.cluster_id|default:'' }}" data-group="{{ vm.vm_group }}" data-host="{{ vm.compute_id }}" data-state="{{ vm.tree_info.0 }}" data-uuid="{{ vm.uuid }}" {% if vm.pk == current_vm.pk %}aria-current="page"{% endif %} href="{% url 'instances:instance' vm.pk %}">
-        {% if vm.tree_info %}{% vm_state vm.tree_info.0 as state %}<i class="bi bi-display text-{{ state.1 }}" aria-label="{{ state.0 }}"></i>{% else %}<i class="bi bi-display"></i>{% endif %}
+      <a class="tree-link" draggable="true" data-move="{% url 'vm_group' vm.pk %}" data-cluster="{{ branch.cluster_id|default:'' }}" data-group="{{ vm.vm_group }}" data-host="{{ vm.compute_id }}" data-state="{{ vm.tree_info.0 }}" data-activity="{{ vm.activity.label }}" data-uuid="{{ vm.uuid }}" {% if vm.pk == current_vm.pk %}aria-current="page"{% endif %} href="{% url 'instances:instance' vm.pk %}">
+        {% if vm.activity %}<i class="bi bi-{{ vm.activity.icon }} text-info" role="img" title="{{ vm.activity.label }}" aria-label="{{ vm.activity.label }}"></i>{% elif vm.tree_info %}{% vm_state vm.tree_info.0 as state %}<i class="bi bi-display text-{{ state.1 }}" aria-label="{{ state.0 }}"></i>{% else %}<i class="bi bi-display"></i>{% endif %}
         <span>{{ vm.name }}</span>
       </a>
       <template>

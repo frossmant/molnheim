@@ -1,0 +1,13 @@
+{% load i18n common_tags operations %}
+<section class="card card-body">
+  <h2 class="h5"><i class="bi bi-{{ activity.icon }} text-info"></i> {{ activity.label }}</h2>
+  <p>{% trans "Live details and VM actions are paused until the job ends. This page will refresh automatically." %}</p>
+  {% if op %}
+    <p>{{ op.state|state_label }}{% if phase %} · {{ phase }}{% endif %}</p>
+    {% if op.progress_total %}
+      <progress class="w-100" value="{{ op.progress_done|default:0 }}" max="{{ op.progress_total }}" aria-label="{% trans 'Job progress' %}"></progress>
+      <p>{% if progress_bytes %}{{ op.progress_done|default:0|binary_size }} / {{ op.progress_total|binary_size }}{% else %}{{ op.progress_done|default:0 }} / {{ op.progress_total }}{% endif %}</p>
+    {% endif %}
+    <a href="{% url 'operations:job' op.pk %}">{% trans "View job" %}</a>
+  {% endif %}
+</section>

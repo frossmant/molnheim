@@ -31,6 +31,7 @@ from appsettings.settings import app_settings
 from computes import automation
 from computes.models import Compute
 from instances import addresses, utils
+from instances.activity import require_idle
 from instances.models import Instance
 from instances.monitoring import sample
 from instances.schedules import run_schedules
@@ -370,7 +371,7 @@ class DeleteExternalSnapshot(Kind):
         return {"instance": int(raw["instance"]), "name": str(raw.get("name", ""))}
 
     def validate(self, user, params):
-        instance = _authorized(user, params["instance"])
+        instance = require_idle(_authorized(user, params["instance"]))
         if params["name"] not in _proxy(instance).instance.snapshotListNames(VIR_DOMAIN_SNAPSHOT_LIST_EXTERNAL):
             raise util.OperationError(_("The VM has no external snapshot named %(name)s"), name=params["name"])
 
@@ -438,7 +439,7 @@ class CreateSnapshot(Kind):
 
     def validate(self, user, params):
         check_snapshot_name(params["name"])
-        proxy = _proxy(_authorized(user, params["instance"]))
+        proxy = _proxy(require_idle(_authorized(user, params["instance"])))
         if params["external"]:  # what it reads before taking one, refused before it is queued
             proxy.check_external_snapshot(params["name"])
         # recovery counts a listed snapshot as taken by the job
@@ -539,7 +540,7 @@ class RevertSnapshot(Kind):
                 "external": bool(raw.get("external"))}
 
     def validate(self, user, params):
-        instance = _authorized(user, params["instance"])
+        instance = require_idle(_authorized(user, params["instance"]))
         proxy = _proxy(instance)
         _revert_start(instance, proxy, params)
         _revert_quota(user, instance, proxy, params)
@@ -640,7 +641,7 @@ class CloneInstance(Kind):
         return {"instance": int(raw["instance"]), "fields": fields}
 
     def plan(self, user, params):
-        instance = _clonable(user, params["instance"])
+        instance = require_idle(_clonable(user, params["instance"]))
         instance.compute.refuse_new_vms()  # the clone is made on the VM's host
         # the source once a request: a running VM's NICs read its guest agent, which may take its whole timeout
         with instance.proxy.cached_reads():
@@ -1399,7 +1400,7 @@ class MigrateInstance(Kind):
     def validate(self, user, params):
         if not user.is_superuser:
             raise PermissionDenied
-        instance = _instance(params["instance"])
+        instance = require_idle(_instance(params["instance"]))
         target = migration_target(instance, params["target"])
         if params["live"]:
             instance.compute.require_live_peer(target)
@@ -1512,11 +1513,13 @@ class MigrateInstance(Kind):
 DISK_DEV = re.compile(r"[a-z][a-z0-9]*")
 
 
-def _movable(user, params):
+def _movable(user, params, *, submitting=False):
     """The disk move's VM, for a superuser, and its plan (disk_move_plan)."""
     if user is None or not user.is_active or not user.is_superuser:
         raise PermissionDenied
     instance = _instance(params["instance"])
+    if submitting:
+        require_idle(instance)
     return instance, _proxy(instance).disk_move_plan(params["dev"], params["pool"])
 
 
@@ -1536,10 +1539,10 @@ class MoveDisk(Kind):
         return {"instance": int(raw["instance"]), "dev": dev, "pool": str(raw.get("pool", ""))}
 
     def validate(self, user, params):
-        _movable(user, params)
+        _movable(user, params, submitting=True)
 
     def plan(self, user, params):
-        instance, move = _movable(user, params)
+        instance, move = _movable(user, params, submitting=True)
         plan = _vm_plan(params)
         source_pool = move["volume"].storagePoolLookupByVolume().name()
         name = os.path.basename(move["path"])

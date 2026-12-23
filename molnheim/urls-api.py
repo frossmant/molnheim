@@ -47,6 +47,7 @@ urlpatterns = [
     path("instances/<int:pk>/access/", client.Access.as_view(), name="client-access"),
     path("instances/<int:pk>/statistics/", client.Statistics.as_view(), name="client-statistics"),
     path("instances/<int:pk>/management/", client.Management.as_view(), name="client-management"),
+    path("auth/login/", devices.NativeLogin.as_view(), name="native-login"),
     path("auth/device/", devices.StartPairing.as_view(), name="pair-start"),
     path("auth/device/token/", devices.CompletePairing.as_view(), name="pair-token"),
     path("auth/me/", devices.ClientIdentity.as_view(), name="client-me"),

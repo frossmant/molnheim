@@ -153,8 +153,10 @@ def sample_guests(host):
 
     flags = libvirt.VIR_DOMAIN_STATS_CPU_TOTAL | libvirt.VIR_DOMAIN_STATS_VCPU | libvirt.VIR_DOMAIN_STATS_BALLOON
     records = host.connection.getAllDomainStats(flags, libvirt.VIR_CONNECT_GET_ALL_DOMAINS_STATS_NOWAIT)
+    from instances.activity import inventory_activity
     from vrtManager.instance.snapshots import snapshot_warning
 
+    busy = inventory_activity()
     guests = {vm.uuid: vm for vm in Instance.objects.select_related(None).filter(
         compute=host, is_template=False).only("uuid", "tuning_samples", "disk_warning")}
     for domain, values in records:
@@ -163,7 +165,8 @@ def sample_guests(host):
         if vm is None:
             continue
         try:
-            warning = snapshot_warning(domain.XMLDesc(0))
+            # XMLDesc can wait behind a VM job despite NOWAIT on the stats call.
+            warning = vm.disk_warning if uuid in busy else snapshot_warning(domain.XMLDesc(0))
         except libvirtError:
             warning = vm.disk_warning
         if warning != vm.disk_warning:

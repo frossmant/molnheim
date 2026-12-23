@@ -14,6 +14,8 @@
 
 ### Features
 
+- Sign in from a native client with a password and optional one-time code.
+
 - Scan host and shared pools for disk references, sort by allocated space and preview targeted shared pool repairs.
 
 - Users, groups, roles and permissions: fixed permissions, roles made of them, and groups that link users to roles and to an inventory, which is everything or chosen sites, clusters, VM groups with all they contain, and VMs. Updating keeps everyone's access (doc/permissions.md).

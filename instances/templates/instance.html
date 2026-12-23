@@ -15,6 +15,8 @@
 {% block page_header %}{% endblock page_header %}{# the card below has the heading #}
 
 {% block content %}
+    <div id="vm-job" role="status" hidden></div>
+    <div id="vm-workspace">
     {% if current_vm and not instance.is_template %}
     <div class="d-flex flex-wrap gap-2 justify-content-between align-items-start mb-3">
       <a class="small text-break" href="{% url 'instances:index' %}?{{ scope_query }}"><i class="bi bi-diagram-3"></i> {{ scope_title }}</a>
@@ -156,8 +158,10 @@
         </div>
     </div>
 
+    </div>
 {% endblock %}
 {% block script %}
+<script src="{% static 'js/vm_job_status.js' %}" defer></script>
 {% if request.user.is_superuser %}{# the add-owner user list and the tags #}
 <script src="{% static 'js/tom-select.complete.min.js' %}"></script>
 <script src="{% static 'js/searchable_select.js' %}"></script>

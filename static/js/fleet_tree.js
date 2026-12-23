@@ -75,6 +75,11 @@
     }
     tree.addEventListener('dragstart', event => {
         dragged = event.target.closest('[data-move]');
+        if (dragged?.dataset.activity) {
+            dragged = null;
+            event.preventDefault();
+            return;
+        }
         if (!dragged?.dataset.cluster) return;
         event.dataTransfer.clearData();
         event.dataTransfer.setData('text/plain', dragged.querySelector('span').textContent);
@@ -166,7 +171,15 @@
             heading.className = 'fw-bold border-bottom px-3 py-2';
             heading.href = link.href;
             heading.textContent = link.querySelector('span').textContent;
-            menu.replaceChildren(heading, template.content.cloneNode(true));
+            menu.replaceChildren(heading);
+            if (link.dataset.activity) {
+                const status = document.createElement('span');
+                status.className = 'px-3 py-2 text-info';
+                status.textContent = link.dataset.activity;
+                menu.append(status);
+            } else {
+                menu.append(template.content.cloneNode(true));
+            }
             for (const action of menu.querySelectorAll('[data-power]')) {
                 if (action.dataset.power !== link.dataset.state) action.remove();
             }
@@ -327,7 +340,7 @@
             if (document.hidden) return;
             const response = await fetch(tree.dataset.states);
             if (!response.ok || response.redirected) throw Error();
-            const {computes, warnings = {}} = await response.json();
+            const {computes, warnings = {}, activities = {}} = await response.json();
             for (const link of tree.querySelectorAll('[data-host]')) {
                 const host = computes[link.dataset.host];
                 const icon = link.querySelector('i');
@@ -343,6 +356,14 @@
                     const warning = state && (current ?? warnings[link.dataset.host + ':' + link.dataset.uuid]);
                     icon.className = 'bi bi-' + (warning ? 'exclamation-triangle-fill text-warning' : glyph);
                     icon.title = warning ? label + ' · ' + warning : label;
+                    const activity = activities[link.dataset.uuid];
+                    const labelNow = activity?.label || '';
+                    if (link === menuSource && labelNow !== link.dataset.activity) menu.hidePopover();
+                    link.dataset.activity = labelNow;
+                    if (activity) {
+                        icon.className = 'bi bi-' + activity.icon + ' text-info';
+                        icon.title = labelNow + ' · ' + icon.title;
+                    }
                 }
                 icon.setAttribute('role', 'img');
                 icon.setAttribute('aria-label', icon.title);

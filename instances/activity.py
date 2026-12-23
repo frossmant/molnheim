@@ -1,0 +1,43 @@
+"""VM activity comes from the same exclusive claims that serialize mutations."""
+from django.utils.translation import gettext as _
+
+from operations.claims import Busy, instance_key
+from operations.models import Claim, Operation
+
+
+def reservations():
+    return Claim.objects.filter(mode=Claim.EXCLUSIVE, operation__state__in=Operation.ACTIVE,
+                                resource__startswith=instance_key(""))
+
+
+def current_job(vm):
+    claim = reservations().filter(resource=instance_key(vm.uuid)).select_related("operation").first()
+    return claim.operation if claim else None
+
+
+def require_idle(vm):
+    """Avoid blocking live preflight reads. Admission still locks atomically."""
+    if blocker := current_job(vm):
+        raise Busy(instance_key(vm.uuid), blocker)
+    return vm
+
+
+def activity(kind):
+    if kind == "backup.create":
+        return {"icon": "archive-fill", "label": _("Backup in progress")}
+    if kind in ("instance.migrate", "instance.auto_balance"):
+        return {"icon": "arrow-left-right", "label": _("Migration in progress")}
+    if kind.startswith("snapshot."):
+        return {"icon": "camera-fill", "label": _("Snapshot operation in progress")}
+    if kind.startswith("backup.restore"):
+        return {"icon": "arrow-counterclockwise", "label": _("Restore in progress")}
+    if kind == "disk.move":
+        return {"icon": "device-hdd", "label": _("Disk move in progress")}
+    if kind == "instance.clone":
+        return {"icon": "files", "label": _("Cloning in progress")}
+    return {"icon": "hourglass-split", "label": _("VM job in progress")}
+
+
+def inventory_activity():
+    return {key.removeprefix(instance_key("")): activity(kind)
+            for key, kind in reservations().values_list("resource", "operation__kind")}

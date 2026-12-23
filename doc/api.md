@@ -6,7 +6,13 @@ Use HTTPS and the same server origin for every request. Paths below are relative
 
 Supply an existing `datacenter` name when creating a compute. Use `Default` for the initial datacenter. The optional `customer` and `cluster` fields identify its placement within that datacenter. Live migration requires a matching datacenter, customer and nonempty cluster.
 
-## Pair a mobile or desktop app
+## Native sign-in
+
+Trusted native clients can send an HTTPS JSON POST to `auth/login/` with `username`, `password`, a unique device `name`, and `otp_token` when enrolled. Optional `days` defaults to 90 and accepts 30, 90 or 365. The endpoint applies the web login form and account lockout rules. Complete required password changes in the panel first.
+
+On 200, store only the returned `token` in the OS credential store. The response includes `token_type` and `expiry`. Never log the request or response, follow redirects or save passwords or OTPs. Use `GET auth/me/` to check the token and `DELETE auth/me/` to revoke it. A 409 indicates a duplicate name or device limit. On 429 wait before trying again.
+
+## Browser pairing for mobile and desktop apps
 
 1. Send `POST auth/device/` with JSON `{"name":"My phone","days":90}`. Choose 30, 90 (default) or 365 days. The server returns 201 with `user_code`, `device_code`, `verification_uri`, `expires_in` (300 seconds) and `interval` (5 seconds).
 2. Display only the short user code. Open the same-origin HTTPS verification URL in the system browser. The user signs in to Molnheim, completes any required OTP, enters the code and checks the account, device and expiry before approving. Only approve requests you started yourself.

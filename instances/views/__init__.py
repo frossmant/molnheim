@@ -47,6 +47,7 @@ from vrtManager import util
 from vrtManager.instance import BYTES_MAX, IOPS_MAX, USAGE_MAX_WINDOW, VIR_ERR_AGENT_COMMAND_TIMEOUT
 from vrtManager.nodedevs import device_names
 from instances.models import Instance
+from instances.activity import activity, current_job, inventory_activity
 from vmbackups.utils import backup_problem, vm_tab
 
 from .. import utils
@@ -198,6 +199,7 @@ def states(request):
     fleet = not compute and request.GET.get("fleet") == "1"
     result = {"computes": utils.vm_states(request.user, computes, resources=fleet)}
     if request.user.is_superuser and request.GET.get("inventory") == "1":
+        result["activities"] = inventory_activity()
         result["warnings"] = {f"{host}:{uuid}": warning for host, uuid, warning in
                               Instance.objects.filter(compute__in=computes).exclude(disk_warning="").values_list(
                                   "compute_id", "uuid", "disk_warning")}
@@ -240,11 +242,33 @@ def instance(request, pk):
         instance = get_instance(request.user, pk, perm_type="backup")
         if instance.is_template:
             raise PermissionDenied
-        response = JsonResponse({"problem": backup_problem(instance)})
+        job = current_job(instance)
+        response = JsonResponse({"problem": activity(job.kind)["label"] if job else backup_problem(instance)})
         response["Cache-Control"] = "private, no-store"
         return response
     instance: Instance = get_instance(request.user, pk)
     compute: Compute = instance.compute
+    # Even read-only libvirt calls can wait behind a running domain job.
+    job = current_job(instance)
+    polling = request.GET.get("fragment") == "job-status"
+    if job or polling:
+        from operations.api.serializers import OperationSerializer
+        from operations.jobs import KINDS
+
+        context = {}
+        if job:
+            context["activity"] = activity(job.kind)
+            if request.user.is_superuser or job.user_id == request.user.pk:
+                kind = KINDS.get(job.kind)
+                context.update(op=job, phase=OperationSerializer().get_phase(job),
+                               progress_bytes=kind and kind.progress_bytes)
+        if polling:
+            response = render(request, "vm_job_progress.html", context) if job else HttpResponse(status=204)
+        else:
+            context.update(fleet_tree.detail(request, compute, instance), instance=instance)
+            response = render(request, "vm_busy.html", context)
+        response["Cache-Control"] = "private, no-store"
+        return response
     # the page reads the VM from libvirt throughout; without the host it would
     # be the error page, with a connection error that names the host
     if compute.status is not True:
@@ -425,6 +449,8 @@ def _instance_page(request, pk, instance, compute):
 
 def status(request, pk):
     instance = get_instance(request.user, pk)
+    if current_job(instance):
+        return JsonResponse({"busy": True}, status=409)
     state, reason = instance.proxy.get_state()
     return JsonResponse({"status": state, "reason": reason})
 
@@ -436,6 +462,8 @@ def screen(request, pk):
     instance = get_instance(request.user, pk)
     if not utils.can_open_console(request.user, instance):
         raise PermissionDenied
+    if current_job(instance):
+        return HttpResponse(status=409)
     if instance.status not in (1, 3) or instance.console_type not in ("vnc", "spice"):
         raise Http404
     try:
@@ -537,6 +565,8 @@ def _stats_sample(instance, token):
 @needs_details
 def stats(request, pk):
     instance = get_instance(request.user, pk)
+    if current_job(instance):
+        return JsonResponse({"busy": True}, status=409)
     usage = instance.proxy.usage(_stats_sample(instance, request.GET.get("sample")))
     mem_usage = instance.proxy.mem_usage()
 
@@ -562,6 +592,8 @@ def stats(request, pk):
 @needs_details
 def osinfo(request, pk):
     instance = get_instance(request.user, pk)
+    if current_job(instance):
+        return JsonResponse({"busy": True}, status=409)
     if request.GET.get("icon") == "1":
         from instances.os_icons import guest_icon
         summary = guest_icon(instance)

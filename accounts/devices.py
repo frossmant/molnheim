@@ -159,14 +159,52 @@ class CompletePairing(DeviceEndpoint):
         if not user or not secrets.compare_digest(grant.stamp, digest(user.get_session_auth_hash())) or (
                 UserAttributes.objects.filter(user=user, must_change_password=True).exists()):
             return Response({"detail": "approval_invalid"}, status=403)
-        tokens = ApiToken.objects.filter(user=user)
-        tokens.filter(expiry__lt=now).delete()
-        if tokens.count() >= ApiToken.LIMIT or tokens.filter(name=grant.name).exists():
-            return Response({"detail": "device_name_or_token_limit"}, status=409)
-        request.user = user
-        with audit(request, None, f"Native device {grant.name}", "issue token"):
-            token, raw = ApiToken.objects.create(user, https_only=True, name=grant.name, expiry=timedelta(days=grant.days))
-        return Response({"token": raw, "token_type": "Token", "expiry": token.expiry})
+        return issue_device(request, user, grant.name, grant.days)
+
+
+def issue_device(request, user, name, days):
+    """Caller holds the user row lock."""
+    tokens = ApiToken.objects.filter(user=user)
+    tokens.filter(expiry__lt=timezone.now()).delete()
+    if tokens.count() >= ApiToken.LIMIT or tokens.filter(name=name).exists():
+        return Response({"detail": "device_name_or_token_limit"}, status=409)
+    request.user = user
+    with audit(request, None, f"Native device {name}", "issue token"):
+        token, raw = ApiToken.objects.create(user, https_only=True, name=name, expiry=timedelta(days=days))
+    return Response({"token": raw, "token_type": "Token", "expiry": token.expiry})
+
+
+class NativeCredentials(DeviceName):
+    username = serializers.CharField(max_length=150)
+    password = serializers.CharField(write_only=True, trim_whitespace=False, max_length=4096)
+    otp_token = serializers.CharField(write_only=True, required=False, allow_blank=True, max_length=32)
+
+
+@method_decorator(sensitive_post_parameters(), name="dispatch")
+class NativeLogin(DeviceEndpoint):
+    throttle_classes = [DeviceThrottle]
+
+    @extend_schema(request=NativeCredentials, responses={200: DeviceToken, 400: dict, 401: dict, 403: dict, 409: dict})
+    def post(self, request):
+        from .forms import LoginForm
+        from .otp import SingleDeviceOTPForm
+
+        payload = NativeCredentials(data=request.data)
+        payload.is_valid(raise_exception=True)
+        data = payload.validated_data
+        form_type = SingleDeviceOTPForm if settings.OTP_ENABLED else LoginForm
+        form = form_type(request=request._request, data=data)
+        if not form.is_valid():
+            return Response({"detail": "Invalid username, password or one-time code."}, status=401)
+        authenticated = form.get_user()
+        with transaction.atomic():
+            user = User.objects.select_for_update().filter(pk=authenticated.pk, is_active=True).first()
+            if not user or not secrets.compare_digest(user.get_session_auth_hash(), authenticated.get_session_auth_hash()):
+                return Response({"detail": "Sign in again."}, status=401)
+            if UserAttributes.objects.filter(user=user, must_change_password=True).exists():
+                return Response({"detail": "Change your password in Molnheim before pairing."}, status=403)
+            return issue_device(request, user, data["name"], data["days"])
+
 
 
 @method_decorator(never_cache, name="dispatch")

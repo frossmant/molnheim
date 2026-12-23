@@ -51,6 +51,9 @@ def tree(request, hosts, rows=(), selected=None, current=None, summarize=False):
     from instances.models import Instance
 
     prefetch_related_objects(hosts, "tags")
+    from instances.activity import inventory_activity
+
+    activities = inventory_activity()
     states = {row.pk: getattr(row, "info", None) for row in rows}
     samples = {h.pk: h for h in latest()}
     scope = selected or {k: request.GET[k] for k in ("site", "customer", "cluster", "node", "group", "logical") if k in request.GET}
@@ -140,6 +143,7 @@ def tree(request, hosts, rows=(), selected=None, current=None, summarize=False):
                 if current and (current.compute_id == host.pk or current.compute.shares_cluster(host)):
                     group_names.add(vm.vm_group)
                 node = folder(logical, path, vm.vm_group, 1)
+            vm.activity = activities.get(str(vm.uuid))
             vm.tree_info = states.get(vm.pk)
             node["vms"].append(vm)
 

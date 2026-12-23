@@ -79,6 +79,8 @@ def migrate_targets(request, pk):
     from instances.jobs import migration_target
 
     instance = get_instance(request.user, pk)
+    if instance.held_by_job:
+        return JsonResponse({"detail": _("Wait for the current VM job to finish.")}, status=409)
     refused = {}
     for target in Compute.objects.exclude(pk=instance.compute_id):
         try:
@@ -102,6 +104,8 @@ def migrate_plan(request, pk):
     one is chosen: each with the pools of the destination it can be copied
     into, or the storage both hosts share."""
     instance = get_instance(request.user, pk)
+    if instance.held_by_job:
+        return JsonResponse({"detail": _("Wait for the current VM job to finish.")}, status=409)
     compute_id = request.GET.get("compute_id", "")
     if not compute_id.isdigit():
         raise Http404

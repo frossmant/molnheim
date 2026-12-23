@@ -28,6 +28,7 @@ from computes.models import Compute
 from instances.jobs import (MOVED, PAUSED_FROZEN, THAW_FAILED, _instance, _log, _snapshot_free_space, record_vm, unprotected,
                            vm_claims)
 from instances.utils import QUOTA_UNVERIFIED, paths_used_on_other_computes, QUOTA_UNVERIFIED_TEXT, check_user_quota, get_random_mac_address, quota_message
+from instances.activity import require_idle
 from instances.models import Instance
 from operations import alerts, claims
 from operations.jobs import Cancelled, Kind, Outcome, Plan, register, register_periodic
@@ -328,6 +329,7 @@ class CreateBackup(Kind):
         _may_use(user, instance, target)
         if not user.is_superuser and (params["policy"] or params["deadline"]):
             raise PermissionDenied  # only a schedule asks for those
+        require_idle(instance)
         _require_cluster_target(instance, target)
         _target_row(target, instance.compute)
         proxy = _proxy(instance)
@@ -1244,6 +1246,7 @@ class RestoreOver(Kind):
             _may_use(user)
             raise util.OperationError(_("The backup's VM is no longer in the panel; restore it as a new VM"))
         _may_use(user, instance, backup.target)
+        require_idle(instance)
         unprotected(instance)
         _target_row(backup.target, instance.compute)
         proxy = _proxy(instance)

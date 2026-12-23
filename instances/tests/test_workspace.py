@@ -18,6 +18,74 @@ class WorkspaceTests(TestCase):
         self.host = Compute.objects.create(cluster="lab", name="source", hostname="192.0.2.1", type=4)
         self.vm = Instance.objects.create(compute=self.host, name="example", uuid="00000000-0000-4000-8000-000000000001")
 
+    def test_migration_locks_workspace_and_power(self):
+        from operations import claims
+        from operations.models import Claim, Operation
+
+        job = Operation.objects.create(kind="instance.migrate", state=Operation.RUNNING,
+                                       resource=claims.instance_key(self.vm.uuid), params={"instance": self.vm.pk})
+        Claim.objects.create(operation=job, resource=job.resource, mode=Claim.EXCLUSIVE)
+        url = reverse("instances:instance", args=[self.vm.pk])
+        with patch.object(Compute, "status", PropertyMock(side_effect=AssertionError)), \
+                patch.object(Instance, "proxy", PropertyMock(side_effect=AssertionError)):
+            page = self.client.get(url)
+            self.assertContains(page, "Migration in progress")
+            self.assertContains(page, "bi-arrow-left-right")
+            self.assertNotContains(page, 'id="vm-summary"')
+            self.assertContains(self.client.get(url, {"fragment": "job-status"}), "Migration in progress")
+            response = self.client.post(reverse("instances:poweroff", args=[self.vm.pk]))
+            self.assertEqual(response.status_code, 302)
+            from instances.jobs import MigrateInstance, CreateSnapshot
+
+            with self.assertRaises(claims.Busy):
+                MigrateInstance().validate(self.user, {"instance": self.vm.pk, "target": 999})
+            with self.assertRaises(claims.Busy):
+                CreateSnapshot().validate(self.user, {"instance": self.vm.pk, "name": "snap", "external": True})
+            viewer = get_user_model().objects.create_user("viewer")
+            self.client.force_login(viewer)
+            self.assertEqual(self.client.get(url).status_code, 404)
+            viewer.userinstance_set.create(instance=self.vm)
+            private = self.client.get(url)
+            self.assertContains(private, "Migration in progress")
+            self.assertNotContains(private, str(job.pk))
+
+    def test_backup_navigation(self):
+        from operations import claims
+        from operations.models import Claim, Operation
+
+        job = Operation.objects.create(kind="backup.create", state=Operation.RUNNING,
+                                       resource=claims.instance_key(self.vm.uuid), params={"instance": self.vm.pk},
+                                       phase="Copying", progress_done=123, progress_total=456)
+        Claim.objects.create(operation=job, resource=job.resource, mode=Claim.EXCLUSIVE)
+        url = reverse("instances:instance", args=[self.vm.pk])
+        with patch.object(Compute, "status", PropertyMock(side_effect=AssertionError)), \
+                patch.object(Instance, "proxy", PropertyMock(side_effect=AssertionError)):
+            page = self.client.get(url)
+            self.assertContains(page, "Copying")
+            check = self.client.get(url, {"fragment": "backup-check"})
+            self.assertEqual(check.json()["problem"], "Backup in progress")
+            from instances.monitoring import sample_guests
+
+            domain = Mock()
+            domain.UUIDString.return_value = self.vm.uuid
+            connection = Mock()
+            connection.getAllDomainStats.return_value = [(domain, {})]
+            with patch.object(Compute, "connection", PropertyMock(return_value=connection)):
+                sample_guests(self.host)
+            domain.XMLDesc.assert_not_called()
+            self.assertContains(page, "bi-archive-fill", count=2)
+            self.assertContains(page, reverse("operations:job", args=[job.pk]))
+            with patch("instances.views.utils.vm_states", return_value={}):
+                states = self.client.get(reverse("instances:states"), {"inventory": 1})
+                self.assertEqual(states.json()["activities"][self.vm.uuid]["icon"], "archive-fill")
+            job.progress_done = 222
+            job.save()
+            poll = {"fragment": "job-status"}
+            self.assertContains(self.client.get(url, poll), 'value="222"')
+            job.state = Operation.SUCCEEDED
+            job.save()
+            self.assertEqual(self.client.get(url, poll).status_code, 204)
+
     @patch("instances.views.quick.get_instance", new_callable=Mock)
     def test_inventory_quick_snapshot(self, lookup):
         url = reverse("instances:quick_action", args=[self.vm.pk, "snapshots"])

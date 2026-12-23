@@ -41,6 +41,13 @@
                 </button>
             </li>
         {% endif %}
+        {% if can_fix %}
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#optimize" type="button" role="tab" aria-controls="optimize" aria-selected="false">
+                    {% trans "Optimization" %}
+                </button>
+            </li>
+        {% endif %}
         {% if can_manage_console %}
             <li class="nav-item" role="presentation">
                 <button class="nav-link" data-bs-toggle="tab" data-bs-target="#vncsettings" type="button" role="tab" aria-controls="vncsettings" aria-selected="false">
@@ -338,6 +345,12 @@
                 {% endif %}
             </section>
         </div>
+        {% if can_fix %}
+        <div role="tabpanel" class="tab-pane" id="optimize">
+            <h2 class="h6">{% trans "Suggested changes" %}</h2>
+            <div id="suggested-fixes" data-url="{% url 'instances:suggested_fixes' instance.id %}" data-failed="{% trans "The suggestions could not be read." %}">{% trans "Reading…" %}</div>
+        </div>
+        {% endif %}
         <div role="tabpanel" class="tab-pane" id="network">
             {# a row per NIC in one list, as the disks; its QoS limits fold out like its device details #}
             <section aria-labelledby="nics-heading">

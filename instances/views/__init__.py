@@ -409,6 +409,7 @@ def _instance_page(request, pk, instance, compute):
         "vdi_reachable": vdi_reachable,
         "guest_access_ready": guest_access_ready,
         "show_settings": show_settings,
+        "can_fix": request.user.is_superuser and not instance.is_template and not compute.read_only,
         "show_hostdevs": show_hostdevs,
         "clone_free_names": clone_free_names,
         "default_bus": default_bus,

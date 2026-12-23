@@ -138,7 +138,7 @@ VENDORED_SCRIPTS = {"jquery.js", "socket.io.js"}
 ALLOWED_HTML_SINKS = {
     ("static/js/fleet_tree.js", "content.innerHTML = html;"): "the panel's own fragment, quick_action.html, escaped by Django",
     ("static/js/fleet_tree.js", "storage.innerHTML = plan;"): "the panel's own fragment, migrate_plan.html, escaped by Django",
-    ("static/js/instance_page.js", "hostDevices.innerHTML = html;"): "the panel's own fragment, host_devices_form.html, escaped by Django",
+    ("static/js/instance_page.js", "box.innerHTML = html;"): "the panel's own fragments, host_devices_form.html and fixes_form.html, escaped by Django",
     ("static/js/instance_page.js", "migratePlan.innerHTML = html;"): "the panel's own fragment, migrate_plan.html, escaped by Django",
     ("operations/static/operations/job_panel.js", "element.innerHTML = html;"): "built by the panel, every job value through esc()",
 }

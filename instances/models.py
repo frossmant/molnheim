@@ -456,6 +456,12 @@ class Instance(models.Model):
             return _("Could not verify the VM disks for external snapshots.")
 
     @cached_property
+    def snapshot_fixed_next_start(self):
+        """Whether what snapshot_warning tells of the running VM is gone from its next start."""
+        from vrtManager.instance.snapshots import snapshot_warning
+        return bool(self.snapshot_warning) and not snapshot_warning(self.inst_xml)
+
+    @cached_property
     def inst_xml(self):
         # the definition for the next start, which is the current one while the VM is off
         return self.proxy._XMLDesc(PERSISTENT_XML)

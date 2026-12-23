@@ -348,22 +348,35 @@
         refresh();
     }
 
-    // the Host devices tab's add forms: loaded once, when the tab first opens
-    var hostDevices = document.getElementById("host-devices");
-    if (hostDevices) {
-        document.querySelector('[data-bs-target="#hostdevs"]').addEventListener("shown.bs.tab", function () {
-            if (hostDevices.dataset.loaded) return;
-            hostDevices.dataset.loaded = "true";
-            fetch(hostDevices.dataset.url).then(function (response) {
+    // forms whose choices are read from the host: loaded once, when their tab first opens
+    function loadWithTab(id, pane) {
+        var box = document.getElementById(id);
+        if (!box) return;
+        document.querySelector('[data-bs-target="' + pane + '"]').addEventListener("shown.bs.tab", function () {
+            if (box.dataset.loaded) return;
+            box.dataset.loaded = "true";
+            fetch(box.dataset.url).then(function (response) {
                 if (!response.ok) throw new Error(response.statusText);
                 return response.text();
             }).then(function (html) {
-                hostDevices.innerHTML = html;
+                box.innerHTML = html;
+                box.dispatchEvent(new Event("loaded"));
             }).catch(function () {
-                hostDevices.textContent = hostDevices.dataset.failed;
+                box.textContent = box.dataset.failed;
             });
         });
     }
+    loadWithTab("host-devices", "#hostdevs");
+    loadWithTab("suggested-fixes", "#optimize");
+
+    // Apply waits for a chosen change
+    on("suggested-fixes", "loaded", function () {
+        var form = this.querySelector("[data-fixes]");
+        if (!form) return;
+        var update = function () { form.querySelector("[type=submit]").disabled = !form.querySelector("[name=fix]:checked"); };
+        form.addEventListener("change", update);
+        update();
+    });
 
     // the Migrate tab's disks: loaded for the chosen destination when the tab opens or the choice changes
     // the form is not sent until the disks of the chosen destination are shown

@@ -240,9 +240,10 @@ from .network import NetworkMixin
 from .snapshots import SnapshotsMixin
 from .cloning import CloningMixin
 from .console import ConsoleMixin
+from .fixes import FixesMixin
 
 
-class wvmInstance(PowerMixin, StorageMixin, NetworkMixin, SnapshotsMixin, CloningMixin, ConsoleMixin, wvmConnect):
+class wvmInstance(PowerMixin, StorageMixin, NetworkMixin, SnapshotsMixin, CloningMixin, ConsoleMixin, FixesMixin, wvmConnect):
     # set by cached_reads(): libvirt answers reused within the block
     _read_cache = None
 
@@ -1485,6 +1486,10 @@ class wvmInstance(PowerMixin, StorageMixin, NetworkMixin, SnapshotsMixin, Clonin
         if action not in util.WATCHDOG_ACTIONS:
             raise util.OperationError(gettext_noop("Unknown crash action %(action)s"), action=action)
         tree = etree.fromstring(self._XMLDesc(PERSISTENT_XML))
+        self._crash_action(tree, action)
+        self._defineXML(etree.tostring(tree).decode())
+
+    def _crash_action(self, tree, action):
         on_crash = tree.find("on_crash")
         if on_crash is None:
             on_crash = etree.SubElement(tree, "on_crash")
@@ -1498,7 +1503,6 @@ class wvmInstance(PowerMixin, StorageMixin, NetworkMixin, SnapshotsMixin, Clonin
             watchdogs = [etree.SubElement(devices, "watchdog", model="i6300esb")]
         for watchdog in watchdogs:
             watchdog.set("action", util.WATCHDOG_ACTIONS[action])
-        self._defineXML(etree.tostring(tree).decode())
 
     def set_options(self, options):
         """

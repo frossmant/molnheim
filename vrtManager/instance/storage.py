@@ -1,6 +1,7 @@
 # Modified for Molnheim.
 from django.utils.translation import gettext_noop
 import os.path
+import re
 import string
 import time
 from libvirt import (
@@ -193,6 +194,24 @@ class StorageMixin:
             time.sleep(0.5)
         return True
 
+    @staticmethod
+    def _change_bus(tree, disk, bus):
+        """Puts a disk of tree on another bus, under a free device name of that bus."""
+        target = disk.find("target")
+        dev = target.get("dev")
+        prefix = util.vol_dev_type(bus) or "sd"
+        used = set(tree.xpath("./devices/disk/target/@dev")) - {dev}
+        new_dev = dev if dev.startswith(prefix) else next(
+            (prefix + letter for letter in string.ascii_lowercase if prefix + letter not in used),
+            None,
+        )
+        if new_dev is None:
+            raise ValueError("No available device name for the requested disk bus")
+        target.set("dev", new_dev)
+        target.set("bus", bus)
+        for address in disk.findall("address"):
+            disk.remove(address)
+
     def edit_disk(
         self,
         target_dev,
@@ -218,18 +237,7 @@ class StorageMixin:
         disk = target.getparent()
 
         if target.get("bus") != target_bus:
-            prefix = util.vol_dev_type(target_bus) or "sd"
-            used = set(tree.xpath("./devices/disk/target/@dev")) - {target_dev}
-            new_dev = target_dev if target_dev.startswith(prefix) else next(
-                (prefix + letter for letter in string.ascii_lowercase if prefix + letter not in used),
-                None,
-            )
-            if new_dev is None:
-                raise ValueError("No available device name for the requested disk bus")
-            target.set("dev", new_dev)
-            target.set("bus", target_bus)
-            for address in disk.findall("address"):
-                disk.remove(address)
+            self._change_bus(tree, disk, target_bus)
 
         driver = disk.find("driver")
         if driver is None:
@@ -314,7 +322,7 @@ class StorageMixin:
         host: {dev, path, dest, format, pool, volume, running}. Refused with
         the reason unless the VM is persistent, running, paused or shut off,
         without snapshots, a saved state or a block job; the disk a raw or
-        qcow2 file of a storage pool, without a backing file, not read-only,
+        qcow2 file or block device (an LVM volume) of a storage pool, without a backing file, not read-only,
         shareable or encrypted, the same file in both definitions; the pool
         one of disk files, another directory, without a file of that name."""
         dom = self.instance
@@ -328,15 +336,16 @@ class StorageMixin:
                  for xml in (self._XMLDesc(0), self._XMLDesc(PERSISTENT_XML))]
         sources = [disk.find("source") if disk is not None else None for disk in disks]
         disk, source = disks[0], sources[0]
-        if disk is None or disk.get("type") != "file" or disk.get("device") != "disk" or None in sources \
-                or len({s.get("file") for s in sources}) != 1:
+        at = {"file": "file", "block": "dev"}.get(disk.get("type")) if disk is not None else None
+        if at is None or disk.get("device") != "disk" or None in sources or not source.get(at) \
+                or len({s.get(at) for s in sources}) != 1:
             raise util.OperationError(gettext_noop("%(dev)s is not a disk file of the VM, the same in its running and next start's definition"), dev=dev)
         driver = disk.find("driver")
         fmt = driver.get("type") if driver is not None else None
         if fmt not in ("raw", "qcow2") or disk.find("readonly") is not None or disk.find("shareable") is not None \
                 or disk.find("encryption") is not None or source.find("encryption") is not None:
             raise util.OperationError(gettext_noop("%(dev)s does not move: only writable raw and qcow2 disks do"), dev=dev)
-        path = source.get("file")
+        path = source.get(at)
         try:
             volume = self.wvm.storageVolLookupByPath(path)
         except libvirtError as err:
@@ -353,6 +362,8 @@ class StorageMixin:
             raise util.OperationError(gettext_noop("%(dev)s is in pool %(pool_name)s already"), dev=dev, pool_name=pool_name)
         pool.refresh(0)
         name = os.path.basename(path)
+        if at == "dev":  # a block device becomes a file: named as one, without the marks of a device path
+            name = re.sub(r"[^A-Za-z0-9._-]", "-", name) + "." + fmt
         if self._find_volume(pool, name) is not None:
             raise util.OperationError(gettext_noop("Pool %(pool_name)s already has a file %(name)s"), pool_name=pool_name, name=name)
         return {"dev": dev, "path": path, "dest": f"{directory}/{name}", "format": fmt, "pool": pool,
@@ -391,7 +402,10 @@ class StorageMixin:
                     f"<target><format type='{move['format']}'/></target></volume>", move["volume"], 0)
                 made = True
                 tree = ElementTree.fromstring(self._XMLDesc(PERSISTENT_XML))
-                tree.find(f"devices/disk/target[@dev='{dev}']/../source").set("file", dest)
+                disk = tree.find(f"devices/disk/target[@dev='{dev}']/..")
+                disk.set("type", "file")
+                disk.find("source").attrib.pop("dev", None)
+                disk.find("source").set("file", dest)
                 self._defineXML(ElementTree.tostring(tree, encoding="unicode"))
         except libvirtError as error:
             if made:
@@ -405,7 +419,7 @@ class StorageMixin:
         for flag in flags:
             disk = ElementTree.fromstring(self.instance.XMLDesc(flag)).find(f"devices/disk/target[@dev='{dev}']/..")
             source = disk.find("source") if disk is not None else None
-            files.add(source.get("file") if source is not None else None)
+            files.add((source.get("file") or source.get("dev")) if source is not None else None)
         return files
 
     def remove_disk_copy(self, move, error):

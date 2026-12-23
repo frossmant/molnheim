@@ -74,6 +74,20 @@ class DiskMovePlanTestCase(unittest.TestCase):
         self.assertEqual((move["path"], move["dest"], move["format"], move["running"]),
                          (f"{IMAGES}/vm.qcow2", f"{FAST}/vm.qcow2", "qcow2", True))
 
+    def test_a_block_device_moves_into_a_file(self):
+        xml = domain(fmt="raw").replace("type='file'", "type='block'").replace(f"file='{IMAGES}/vm.qcow2'", "dev='/dev/vg/vm:1'")
+        proxy = vm(state=5, xml=xml)
+        move = proxy.disk_move_plan("vda", "fast")
+        self.assertEqual((move["path"], move["dest"], move["format"]), ("/dev/vg/vm:1", f"{FAST}/vm-1.raw", "raw"))
+        self.assertEqual(proxy.disk_named("vda"), {"/dev/vg/vm:1"})
+        move["pool"] = mock.Mock()
+        proxy._read_cache = None
+        proxy.move_disk(move)
+        defined = proxy.wvm.defineXML.call_args.args[0]
+        self.assertIn('type="file"', defined)
+        self.assertIn(f'<source file="{FAST}/vm-1.raw"', defined)
+        self.assertNotIn("/dev/vg", defined)
+
     def test_refusals(self):
         cases = (
             (vm(state=4), "fast", "defined and running, paused or shut off"),

@@ -1,4 +1,4 @@
-"""Read the persistent definition only. Configuration edits stay in the VM editor."""
+"""Read the persistent definition only. Its fixes (fixes.py) are applied from the VM's settings."""
 from hashlib import sha256
 import time
 
@@ -21,12 +21,25 @@ def findings(xml):
     root = etree.fromstring(xml, parser=etree.XMLParser(resolve_entities=False, no_network=True))
     description = (root.findtext("description") or "").lower()
     if "windows" in description or root.xpath("//*[local-name()='os' and contains(@id, 'microsoft.com/win')]"):
-        if root.find("./features/hyperv") is None:
+        if root.find("./features/hyperv") is None and root.get("type") != "qemu":  # KVM's, not an emulated CPU's
             yield "Windows", "Hyper-V", "xmledit", _("This VM has no Hyper-V features configured. Windows can use them to read the clock with less CPU overhead. Before enabling them in the VM XML, check that every migration host supports the same features.")
         if root.find("./devices/video/model[@type='cirrus']") is not None:
             yield "Video", "Cirrus", "xmledit", _("Cirrus can limit screen resolution. If the console is hard to use, install the guest driver for a newer display adapter before switching.")
         if root.findtext("on_crash") == "destroy":
             yield "on_crash", "destroy", "options", _("After a crash the VM stays off. Its disks are kept. Choose restart if the service should recover automatically.")
+    for disk in root.findall("./devices/disk"):  # as vrtManager.instance.snapshots.check_snapshot_disks
+        target = disk.find("target")
+        if target is None:
+            continue
+        key = "snapshot-" + target.get("dev", "")
+        if disk.get("device") in ("cdrom", "floppy"):
+            if disk.xpath("source/@file|source/@dev|source/@name|source/@volume"):
+                yield key, "media", "disks", _("External snapshots need this drive empty.")
+        elif disk.get("type", "file") == "volume":
+            yield key, "volume", "disks", _(
+                "External snapshots need a disk named by its file. This one names a volume of a storage pool: naming its file instead changes no data.")
+        elif disk.get("type", "file") != "file":
+            yield key, disk.get("type", ""), "disks", _("External snapshots need a disk that is a file. This one is not.")
     for disk in root.findall("./devices/disk[@device='disk']/target"):
         bus = disk.get("bus")
         if bus in ("ide", "sata"):
@@ -58,6 +71,10 @@ def migration_volumes(destination, definitions):
         return []
     return [(target, label) for target, label in destination.missing_disks(volumes.values())
             if isinstance(label, str) and (target, label) in volumes]
+
+
+def signature(vm, key, value):
+    return sha256(f"v1/{vm.uuid}/{key}/{value}".encode()).hexdigest()
 
 
 def pressure(samples):
@@ -99,8 +116,7 @@ def review(request, pk):
         return HttpResponse(status=503)
     suggestions = []
     for key, value, tab, text in checks:
-        signature = sha256(f"v1/{vm.uuid}/{key}/{value}".encode()).hexdigest()
-        suggestions.append((key, value, tab, text, signature))
+        suggestions.append((key, value, tab, text, signature(vm, key, value)))
     if request.method == "POST":
         action = request.POST.get("action")
         if action not in ("ack", "restore"):
@@ -108,15 +124,17 @@ def review(request, pk):
         match = next((row for row in suggestions if row[-1] == request.POST.get("signature")), None)
         if not match:
             return HttpResponse(status=409)
-        key, value, tab, text, signature = match
+        key, sign = match[0], match[-1]
         with audit_vm(request, vm, f"tuning {action} {key}"), transaction.atomic():
             vm = Instance.objects.select_for_update().get(pk=pk, uuid=vm.uuid)
             if action == "ack":
-                vm.tuning_ack[key] = signature
+                vm.tuning_ack[key] = sign
             else:
                 vm.tuning_ack.pop(key, None)
             vm.save(update_fields=["tuning_ack"])
     visible, muted = [], []
     for row in suggestions:
         (muted if vm.tuning_ack.get(row[0]) == row[-1] else visible).append(row)
-    return render(request, "tuning_checks.html", {"vm": vm, "visible": visible, "muted": muted})
+    return render(request, "tuning_checks.html", {
+        "vm": vm, "visible": visible, "muted": muted,
+        "fixable": not vm.compute.read_only and any(row[2] != "graphics" for row in visible)})

@@ -57,7 +57,7 @@
         </li>
         {% if request.user.is_superuser %}
         <li class="nav-item">
-          <a title="{% trans 'Performance' %}" class="nav-link metric-link {% view_active request 'tuning' %}" href="{% url 'tuning' %}"{% if request.resolver_match.url_name == "tuning" %} aria-current="page"{% endif %}><i class="bi bi-speedometer" aria-hidden="true"></i> <span>{% trans "Performance" %}</span></a>
+          <a title="{% trans 'Optimization' %}" class="nav-link metric-link {% view_active request 'tuning' %}" href="{% url 'tuning' %}"{% if request.resolver_match.url_name == "tuning" %} aria-current="page"{% endif %}><i class="bi bi-speedometer" aria-hidden="true"></i> <span>{% trans "Optimization" %}</span></a>
         </li>
         {% endif %}
       </ul>

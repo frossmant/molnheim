@@ -1543,7 +1543,7 @@ class MoveDisk(Kind):
         plan = _vm_plan(params)
         source_pool = move["volume"].storagePoolLookupByVolume().name()
         name = os.path.basename(move["path"])
-        for pool in (source_pool, params["pool"]):
+        for pool, name in ((source_pool, name), (params["pool"], os.path.basename(move["dest"]))):
             plan.claims[claims.volume_key(instance.compute_id, pool, name)] = Claim.EXCLUSIVE
         return plan
 

@@ -13,6 +13,9 @@
 
 ### Features
 
+- Fix Settings on the Optimization page (was Performance) opens the VM's settings with the suggested changes already chosen, to apply in one save. It also makes disks ready for external snapshots.
+- Move a disk on a block device, such as an LVM volume, into a storage pool of files.
+
 - Scan host and shared pools for disk references, sort by allocated space and preview targeted shared pool repairs.
 
 - Resume job updates on new activity, flag stale progress and reconnect automatically after network interruptions.

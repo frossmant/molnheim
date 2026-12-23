@@ -4,6 +4,7 @@ from . import views
 from .views.manage import manage
 from .views.quick import quick_action
 from .views.hardware import rename_vm
+from .fixes import apply_fixes, suggested_fixes
 
 app_name = "instances"
 
@@ -12,6 +13,8 @@ urlpatterns = [
     path("", views.index, name="index"),
     path("<int:pk>/rename/", rename_vm, name="rename_vm"),
     path("<int:pk>/manage/", manage, name="manage"),
+    path("<int:pk>/fixes/", suggested_fixes, name="suggested_fixes"),
+    path("<int:pk>/fixes/apply/", apply_fixes, name="apply_fixes"),
     path("states/", views.states, name="states"),
     path("find_address/", views.find_address, name="find_address"),
     path("report.xlsx", views.vm_report, name="vm_report"),

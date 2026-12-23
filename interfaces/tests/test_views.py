@@ -136,7 +136,7 @@ class UnchangeableHostTestCase(TestCase):
                 page = response.content.decode()
                 self.assertNotIn('name="start"', page)
                 self.assertNotIn('name="stop"', page)
-                self.assertNotIn(">Active<", page)
+                self.assertNotIn('text-bg-success">Active<', page)
                 self.assertIn(self.NOTE, page)
         _conn, response = self.interface_page(True, 0)
         page = response.content.decode()

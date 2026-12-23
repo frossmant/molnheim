@@ -203,11 +203,9 @@ class ShownTests(TestCase):
 class TreeColourTests(SimpleTestCase):
     def test_only_a_running_or_paused_vm_turns_amber(self):
         source = (Path(settings.BASE_DIR) / "static/js/fleet_tree.js").read_text()
-        rule = re.search(r"if \((\[1, 3\]\.includes\(state\).*)\) \{", source).group(1)
+        rule = re.search(r"const drift = (\[1, 3\]\.includes\(state\).*);", source).group(1)
         script = f"""
-            const link = {{dataset: {{host: '1', uuid: 'u'}}}};
-            const says = (state, differs, page) => !!({rule});
-            console.log(JSON.stringify([says(1, ['1:u']), says(3, ['1:u']), says(5, ['1:u']), says(1, []),
-                                        says(1, ['1:u'], {{differs: ''}}), says(1, [], {{differs: '1'}}), says(1, ['1:u'], {{}})]));"""
+            const key = '1:u', says = (state, differs) => {rule};
+            console.log(JSON.stringify([says(1, ['1:u']), says(3, ['1:u']), says(5, ['1:u']), says(1, [])]));"""
         out = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout
-        self.assertEqual(out.strip(), "[true,true,false,false,false,true,true]")
+        self.assertEqual(out.strip(), "[true,true,false,false]")

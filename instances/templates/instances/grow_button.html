@@ -1,0 +1,2 @@
+{% load i18n %}
+<button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="collapse" data-bs-target="#grow-{{ disk.dev }}" aria-expanded="false" aria-controls="grow-{{ disk.dev }}"{% if instance.status != 1 and instance.status != 3 and instance.status != 5 %} disabled{% endif %}>{% trans "Grow" %}</button>

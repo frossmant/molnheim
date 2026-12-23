@@ -1,17 +1,17 @@
 {% load i18n %}
 <div class="card card-body p-3 vm-meter" data-meter="{{ metric }}">
-  <span class="small text-body-secondary">{{ label }}{% if metric == "ram" %} <abbr tabindex="0" title="{% trans 'Resident Set Size is physical host RAM occupied by the VM process, including overhead. It can exceed assigned RAM. Guest memory use may differ.' %}">(RSS)</abbr>{% endif %}</span>
+  <span class="small text-body-secondary">{{ label }}{% if metric == "ram" %} <span data-share></span>{% endif %}</span>
   <strong class="{% if metric == 'ram' %}fs-6{% else %}fs-5{% endif %} my-1">—</strong>
-  {% if metric == "ram" %}
-  <small class="text-body-secondary mb-1">{% trans "Resident / assigned" %}</small>
-  <small data-guest-ram hidden>{% trans "Guest used / total" %} <span></span></small>
-  {% endif %}
   <svg viewBox="0 0 240 52" preserveAspectRatio="none" aria-hidden="true" focusable="false">
     <path class="vm-grid-line" d="M0 2H240 M0 26H240 M0 50H240"/>
     <path class="vm-trend" d=""/>
   </svg>
   <small class="mt-2 text-body-secondary">
-    {% if metric == "cpu" %}{% trans "Scale" %}{% else %}{% trans "Peak" %}{% endif %}
+    {% if metric == "cpu" or metric == "ram" %}{% trans "Scale" %}{% else %}{% trans "Peak" %}{% endif %}
     <span data-reference>—</span>
   </small>
+  {% if metric == "ram" %}
+  <small class="text-body-secondary" data-source="guest" hidden title="{% trans 'Physical host RAM held by the VM process, overhead included. A VM keeps memory it has used once, so this can exceed what the guest uses now.' %}">{% trans "Held on the host" %} <span data-rss></span></small>
+  <small class="text-body-secondary" data-source="host" hidden title="{% trans 'The guest does not report its own memory use.' %}">{% trans "Held on the host" %}</small>
+  {% endif %}
 </div>

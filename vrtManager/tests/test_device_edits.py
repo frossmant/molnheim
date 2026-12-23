@@ -53,8 +53,9 @@ class CpuTypeTests(unittest.TestCase):
         p.get_cpu_custom_types = MagicMock(return_value=["Haswell"])
         with self.assertRaises(util.OperationError):
             p.set_cpu_type("unsupported")
+        self.assertFalse(p.set_cpu_type("host-model"))  # the one it has
         p._defineXML.assert_not_called()
-        p.set_cpu_type("Haswell")
+        self.assertTrue(p.set_cpu_type("Haswell"))
         self.assertEqual(defined(p).findtext("cpu/model"), "Haswell")
         self.assertEqual(defined(p).find("cpu/topology").get("cores"), "4")
         self.assertEqual(defined(p).findtext("title"), "pending")

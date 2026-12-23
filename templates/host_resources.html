@@ -9,7 +9,7 @@
 <table class="table align-middle mb-0">
 <thead><tr>
     <th>{% trans "Host" %}</th><th>{% trans "Status" %}</th>
-    <th>CPU</th><th>{% trans "Memory" %}</th><th>{% trans "Storage" %}</th><th>{% trans "Last sample" %}</th>
+    <th>CPU</th><th>{% trans "Memory" %}</th><th>{% trans "Fullest storage pool" %}</th><th>{% trans "Last sample" %}</th>
 </tr></thead>
 <tbody>
 {% for host in hosts %}
@@ -32,7 +32,7 @@
 </tbody>
 </table>
 </div>
-<p class="form-text">{% trans "Storage shows the fullest active pool." %}</p>
+<p class="form-text">{% trans "Space used in the fullest active storage pool. Hosts that share this pool show the same value." %}</p>
 <h2 class="h5 mt-4">{% trans "QEMU versions" %}</h2>
 <p class="text-body-secondary">{% trans "A running VM moves only to a host whose QEMU has the VM's machine type, at the path the VM's settings name. Keep the hosts of a cluster on one version." %}</p>
 <div class="card" id="host-qemu" data-url="{% url 'tuning_host_qemu' %}" data-failed="{% trans "The hosts could not be read." %}"><p class="m-3">{% trans "Reading…" %}</p></div>

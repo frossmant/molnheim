@@ -36,6 +36,20 @@ def disk_seen(disk):
 
 
 @register.filter
+def next_gib(disk):
+    """{{ disk|next_gib }}: the smallest whole number of GiB above the disk's size."""
+    return (disk["size"] or 0) // 2**30 + 1
+
+
+@register.filter
+def grows(disk, instance):
+    """{{ disk|grows:instance }}: the disk of the next start is the one resize_disk would grow now.
+    One replaced since the VM started is not, nor one outside a pool."""
+    return disk.get("size") is not None and any(
+        now["dev"] == disk["dev"] and now["path"] == disk["path"] for now in instance.disks)
+
+
+@register.filter
 def running_limit(disk, instance):
     """{{ disk|running_limit:instance }}: the running VM's I/O limit of disk, (IOPS, MiB/s, set in the
     XML), when it differs from the next start's the Disks tab shows; else None."""

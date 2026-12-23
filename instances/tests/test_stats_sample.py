@@ -177,7 +177,7 @@ class StatsScriptTestCase(TestDriverVM, TestCase):
         script = STATS_JS.read_text()
         js = """
         const vm = require("vm");
-        const charts = [], requests = [], handlers = {}, resources = {}, polling = [];
+        const charts = [], requests = [], handlers = {}, resources = {}, polling = [], elements = {};
         let poll, fail = false;
         const canvas = {get: () => ({getContext: () => ({})})};
         const $ = () => canvas;
@@ -193,7 +193,7 @@ class StatsScriptTestCase(TestDriverVM, TestCase):
             }
             if (id === "resize-tab") return {addEventListener: (name, handler) => { resources[name] = handler; }};
             if (id === "logs-tab") return null;
-            return {};
+            return elements[id] ||= {};
         }
         const page = {
             $,
@@ -219,7 +219,7 @@ class StatsScriptTestCase(TestDriverVM, TestCase):
         resources["shown.bs.tab"]();
         require("assert").deepStrictEqual(polling, ["stop", "start"]);
         const answer = (cpu, sample) => ({cpudata: cpu, window: 9.9, sample: sample, timeline: "t",
-                                          memdata: {used: 1024, total: 1024},
+                                          memdata: {used: 2048, total: 4096, guest_used: 1024, guest_total: 3072},
                                           // vdb was attached after the page loaded
                                           blkdata: [{dev: "vdb", data: [9, 9]}, {dev: "vda", data: [1.5, null]}],
                                           // a NIC is known by its MAC: one added later has no chart
@@ -227,6 +227,7 @@ class StatsScriptTestCase(TestDriverVM, TestCase):
                                                     {mac: "52:54:00:00:00:31", data: [2, 3]}]});
         poll.request();
         poll.onData(answer(3, "token-1"));
+        const memNow = elements.memNow.textContent;
         poll.request();
         // a VM whose memory could not be read
         poll.onData(Object.assign(answer(4, "token-2"), {memdata: {used: 0, total: 0}}));
@@ -237,7 +238,7 @@ class StatsScriptTestCase(TestDriverVM, TestCase):
         const label = charts[0].options.plugins.tooltip.callbacks.label({dataset: {label: "Usage"}, formattedValue: "3", parsed: {y: 3}, dataIndex: 0});
         console.log(JSON.stringify({requests, label, every: [poll.interval, poll.first], cpu: charts[0].data.datasets[0].data.map((point) => point.y),
                                     disk: charts[2].data.datasets[1].data.map((point) => point.y), net: charts[3].data.datasets[0].data.map((point) => point.y),
-                                    mem: charts[1].data.datasets[0].data.map((point) => point.y), memMax: charts[1].options.scales.y.max}));
+                                    mem: charts[1].data.datasets.map((set) => set.data.map((point) => point.y)), memNow, memMax: charts[1].options.scales.y.max}));
         """.replace("SCRIPT", json.dumps(script)).replace("CHARTS", json.dumps(CHARTS_JS.read_text())).replace(
             "DATASET", json.dumps(dataset)).replace("CANVASES", json.dumps(canvases))
         out = subprocess.run(["node", "-e", js], capture_output=True, text=True, timeout=30)
@@ -250,5 +251,6 @@ class StatsScriptTestCase(TestDriverVM, TestCase):
         # a disk without a chart is skipped, the other charts still update
         self.assertEqual((result["cpu"], result["disk"], result["net"]), ([3, 4], [None, None], [2, 2]))
         # memory that could not be read leaves a gap and keeps the axis
-        self.assertEqual((result["mem"], result["memMax"]), ([1, None], 1))
+        self.assertEqual((result["mem"], result["memMax"]), ([[1, None], [2, None]], 4))
+        self.assertEqual(result["memNow"], "1 / 3 MiB · 33%")
         self.assertTrue(result["label"].endswith(": 3% (average over 9.9 s)"), result["label"])

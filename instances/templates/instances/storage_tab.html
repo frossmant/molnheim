@@ -3,50 +3,27 @@
 {% load bootstrap_icons %}
 {% load vm_states %}
 <div class="tab-pane" id="resizevm_disk" role="tabpanel" aria-labelledby="resizevm_disk-tab">
-    <div class="card">
-        {% if request.user.is_superuser and show_settings %}
-        <div class="card-header bg-transparent pb-0">
-            <div class="nav nav-underline small" role="tablist" aria-label="{% trans 'Storage' %}">
-                <button class="nav-link active" type="button" data-bs-toggle="tab" data-bs-target="#grow" role="tab" aria-controls="grow" aria-selected="true">{% trans "Grow disks" %}</button>
-                <button class="nav-link" type="button" data-bs-toggle="tab" data-bs-target="#disks" role="tab" aria-controls="disks" aria-selected="false">{% trans "Disks and media" %}</button>
+    <div class="card"><div class="card-body">
+        {% if request.user.is_superuser and show_settings %}{% include 'instances/disk_devices.html' with merged=True %}
+        {% else %}
+        <div class="d-flex align-items-center gap-3 mb-2">
+            <h2 class="h6 mb-0">{% trans "Disks" %}</h2>
+            {% if can_own_hardware %}<a href="#own-hardware" class="small">{% trans "Disks and network cards" %}</a>{% endif %}
+        </div>
+        <div class="list-group">
+            {% for disk in instance.disks %}
+            <div class="list-group-item">
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <strong>{{ disk.dev }}</strong>
+                    {% if disk.storage is None %}<span class="small text-danger">{% trans "Error getting disk info" %}</span>
+                    {% else %}<span class="small text-body-secondary me-auto">{{ disk.size|binary_size }}{% if disk.format %} · {{ disk.format }}{% endif %}</span>
+                    {% include 'instances/grow_button.html' %}{% endif %}
+                </div>
+                {% if disk.storage is not None %}{% include 'instances/grow_disk.html' %}{% endif %}
             </div>
+            {% empty %}<p class="small text-body-secondary mb-0">{% trans "The VM has no disk." %}</p>
+            {% endfor %}
         </div>
         {% endif %}
-        <div class="tab-content card-body">
-            <div id="grow" class="tab-pane active" role="tabpanel">
-                <div class="d-flex align-items-center gap-3 mb-2">
-                    <h2 class="h6 mb-0">{% trans "Disks" %}</h2>
-                    {% if can_own_hardware %}<a href="#own-hardware" class="small">{% trans "Disks and network cards" %}</a>{% endif %}
-                </div>
-                <p class="small text-body-secondary mb-3" id="disks-grow-help">{% trans "A new size in GiB, larger than the disk's; empty keeps a disk as it is. Disks grow while the VM runs; the guest then grows its partition and file system." %}</p>
-                <form action="{% url 'instances:resize_disk' instance.id %}" method="post">{% csrf_token %}
-                    {% for disk in instance.disks %}
-                    <div class="row g-2 align-items-center mb-2">
-                        <label class="col-5 col-sm-3 col-form-label" for="disk_size_{{ disk.dev }}"><span class="fw-semibold">{{ disk.dev }}</span>{% if disk.format %} <span class="small text-body-secondary">{{ disk.format }}</span>{% endif %}</label>
-                        {% if disk.storage is None %}
-                        <div class="col"><span class="small text-danger">{% trans "Error getting disk info" %}</span></div>
-                        {% else %}
-                        <div class="col-7 col-sm-2 small">{% blocktrans with size=disk.size|binary_size %}Now {{ size }}{% endblocktrans %}</div>
-                        <div class="col-12 col-sm-4">
-                            <div class="input-group">
-                                <input class="form-control" type="number" id="disk_size_{{ disk.dev }}" name="disk_size_{{ disk.dev }}" min="1" step="1" placeholder="{% trans "New size" %}" aria-describedby="disks-grow-help">
-                                <input type="hidden" name="disk_seen_{{ disk.dev }}" value="{{ disk|disk_seen }}">
-                                <span class="input-group-text">GiB</span>
-                            </div>
-                        </div>
-                        {% endif %}
-                    </div>
-                    {% endfor %}
-                    <div class="d-flex justify-content-end">
-                        {% if instance.status == 1 or instance.status == 3 or instance.status == 5 %}
-                        <button type="submit" class="btn btn-primary resize-act" name="resizevm_disk">{% trans "Grow disks" %}</button>
-                        {% else %}
-                        <button type="button" class="btn btn-primary resize-act" disabled>{% trans "Grow disks" %}</button>
-                        {% endif %}
-                    </div>
-                </form>
-            </div>
-            {% if request.user.is_superuser and show_settings %}{% include 'instances/disk_devices.html' %}{% endif %}
-        </div>
-    </div>
+    </div></div>
 </div>

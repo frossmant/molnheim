@@ -18,6 +18,7 @@ from computes import diagnostics, hardware
 from computes.models import Compute
 from operations.alerts import alert
 from operations.utils import say
+from . import disk_io
 from .models import HostAlarm, HostSample, Instance, MonitorEvent, SavedConfig
 
 METRICS = ("cpu", "memory", "storage")
@@ -57,6 +58,10 @@ def read(host):
                 values[key] = max(0, min(100, round(value)))
         except (libvirtError, KeyError, TypeError, ZeroDivisionError, ValueError):
             logger.debug("Metric %s unavailable for host %s", key, host.pk)
+    try:
+        values["disk_io"] = disk_io.host_rate(host.pk, proxy.wvm)
+    except (libvirtError, TypeError, ValueError):
+        logger.debug("Disk I/O unavailable for host %s", host.pk)
     return values
 
 
@@ -92,7 +97,7 @@ def record(host, values, sensors=None):
     online = values is not None
     values = values or {}
     limits = thresholds()
-    warnings = [k for k, v in values.items() if v >= limits[k]]
+    warnings = [k for k in METRICS if k in values and values[k] >= limits[k]]
     probed = sensors is not None
     sensors = sensors or {}
     readings = sensors.get("readings", [])

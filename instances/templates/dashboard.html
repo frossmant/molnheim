@@ -81,13 +81,13 @@
     <div class="host-charts" data-hours="{{ hours|stringformat:'g' }}" data-start="{{ chart_start|stringformat:'.0f' }}" {% if user.is_superuser %}data-live{% endif %}>
       {% for metric,series in charts %}
       <section class="border rounded-3 p-3" data-metric="{{ metric }}">
-        <button type="button" class="btn btn-sm btn-outline-secondary float-end" data-scale aria-pressed="false">{% trans "Auto scale" %}</button>
-        <h3 class="h6">{% if metric == "memory" %}{% trans "Memory" %}{% elif metric == "storage" %}{% trans "Storage" %}{% else %}{{ metric|upper }}{% endif %}</h3>
+        {% if metric != "disk_io" %}<button type="button" class="btn btn-sm btn-outline-secondary float-end" data-scale aria-pressed="false">{% trans "Auto scale" %}</button>{% endif %}
+        <h3 class="h6">{% if metric == "memory" %}{% trans "Memory" %}{% elif metric == "disk_io" %}{% trans "Disk I/O" %} <span class="small fw-normal text-body-secondary">{% trans "read and written by virtual machines" %}</span>{% else %}{{ metric|upper }}{% endif %}</h3>
         <div class="chart-area"><canvas role="img" aria-label="{{ metric }}"></canvas></div>
         <div class="chart-legend">
         {% for h,segments,value in series %}
         <div data-segments="{{ segments|join:';' }}" data-id="{{ h.pk }}" {% if user.is_superuser %}data-url="{% url 'compute_graph' h.pk %}"{% endif %} class="host-key small" style="--hue:{{ h.hue }}"><a href="?host={{ h.pk }}&amp;hours={% if half_hour %}live{% else %}{{ hours|stringformat:"d" }}{% endif %}&amp;refresh={{ refresh }}">{{ h.name }}</a>
-          <strong>{% if value != None %}{{ value }}{% if metric == "temperature" %}°C{% else %}%{% endif %}{% else %}—{% endif %}</strong>
+          <strong>{% if value != None %}{{ value }}{% if metric == "temperature" %}°C{% elif metric == "disk_io" %} MB/s{% else %}%{% endif %}{% else %}—{% endif %}</strong>
           <small class="text-body-secondary" data-range title="{% trans 'Minimum and maximum displayed readings' %}"></small>
         </div>
         {% endfor %}
@@ -95,7 +95,7 @@
       </section>
       {% endfor %}
     </div>
-    <p class="form-text">{% trans "Storage shows the fullest active pool." %}</p>
+    {% if user.is_superuser %}<p class="form-text">{% url 'tuning' as space_url %}{% blocktrans with limit=limits.storage %}Space used in storage pools is on the <a href="{{ space_url }}?tab=hosts">Health page</a>. An alarm opens at {{ limit }}%.{% endblocktrans %}</p>{% endif %}
     {% for selected in chosen %}
     {% with history=selected.history changes=selected.changes hardware_enabled=selected.hardware_enabled %}
     <div class="border-top py-2">
@@ -105,8 +105,8 @@
 {% if user.is_superuser %}{% if hardware_enabled %}<a class="btn btn-sm btn-outline-primary me-2 mt-2" href="{% url 'compute_live' selected.pk %}"><i class="bi bi-activity"></i> {% trans "Live statistics" %}</a>{% endif %}{% endif %}
 {% if user.is_superuser %}<a class="d-inline-block mt-2" href="{% url 'compute_diagnostics' selected.pk %}">{% trans "Host diagnostics" %} <i class="bi bi-arrow-up-right"></i></a>{% endif %}
     <details class="mt-3"><summary>{% trans "Connection history" %} · {{ selected.name }}</summary>
-      <div class="table-responsive"><table class="table table-sm"><thead><tr><th>{% trans "Time" %}</th><th>{% trans "Status" %}</th><th>CPU %</th><th>{% trans "Memory %" %}</th><th>{% trans "Storage %" %}</th></tr></thead>
-      <tbody>{% for s in history %}<tr><td>{{ s.at|when }}</td><td>{{ s.online|yesno:_("Online,Unreachable") }}</td><td>{{ s.cpu|default_if_none:"—" }}</td><td>{{ s.memory|default_if_none:"—" }}</td><td>{{ s.storage|default_if_none:"—" }}</td></tr>{% endfor %}</tbody></table></div>
+      <div class="table-responsive"><table class="table table-sm"><thead><tr><th>{% trans "Time" %}</th><th>{% trans "Status" %}</th><th>CPU %</th><th>{% trans "Memory %" %}</th><th>{% trans "Disk I/O" %} MB/s</th><th>{% trans "Fullest storage pool" %} %</th></tr></thead>
+      <tbody>{% for s in history %}<tr><td>{{ s.at|when }}</td><td>{{ s.online|yesno:_("Online,Unreachable") }}</td><td>{{ s.cpu|default_if_none:"—" }}</td><td>{{ s.memory|default_if_none:"—" }}</td><td>{{ s.disk_io|floatformat:"-1"|default:"—" }}</td><td>{{ s.storage|default_if_none:"—" }}</td></tr>{% endfor %}</tbody></table></div>
       <h3 class="h6">{% trans "Connection changes in the selected period" %}</h3>
       <ul>{% for s in changes %}<li>{{ s.at|when }} · {{ s.online|yesno:_("Connected,Unreachable") }}</li>{% endfor %}</ul>
       <small>{% blocktrans with cpu=limits.cpu memory=limits.memory storage=limits.storage %}Latest 12 samples · Alerts at CPU {{ cpu }}%, memory {{ memory }}%, storage {{ storage }}%{% endblocktrans %}</small>

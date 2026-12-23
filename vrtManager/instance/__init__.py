@@ -982,13 +982,17 @@ class wvmInstance(PowerMixin, StorageMixin, NetworkMixin, SnapshotsMixin, Clonin
         modes = self.get_cpu_modes(*args)
         models = self.get_cpu_custom_types(*args) if "custom" in modes else []
         choices = cpu_choices({"cpu_modes": modes, "cpu_custom_models": models})
-        return {"current": current, "choices": [value for value in choices if value != current]}
+        return {"current": current, "choices": list(choices)}
 
     def set_cpu_type(self, choice):
         from vrtManager.create import CPU_MODES
 
+        """False when the VM's next start has this type already."""
         tree = etree.fromstring(self._XMLDesc(PERSISTENT_XML))
-        if not choice or choice not in self.cpu_options(tree)["choices"]:
+        options = self.cpu_options(tree)
+        if choice and choice == options["current"]:
+            return False
+        if not choice or choice not in options["choices"]:
             raise util.OperationError(gettext_noop("Choose a different CPU type supported by this host."))
         cpu = tree.find("cpu")
         if cpu is None:
@@ -1007,6 +1011,7 @@ class wvmInstance(PowerMixin, StorageMixin, NetworkMixin, SnapshotsMixin, Clonin
             model.text = choice
             cpu.insert(0, model)
         self._defineXML(etree.tostring(tree).decode())
+        return True
 
     def resize_cpu(self, cur_vcpu, vcpu):
         """The current and maximum vCPUs of the VM's next start. A CPU topology

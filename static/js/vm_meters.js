@@ -27,8 +27,18 @@
         return {path, peak};
     }
 
+    // MiB used of the VM's RAM: what the guest reports, else what the host holds for the VM
+    function ramUse(memory = {}) {
+        const mib = n => Math.round(n / 1024);
+        const rss = memory.used > 0 ? mib(memory.used) : null;
+        if (memory.guest_total > 0 && Number.isFinite(memory.guest_used)) {
+            return {source: 'guest', used: mib(memory.guest_used), total: mib(memory.guest_total), rss};
+        }
+        return {source: rss === null ? null : 'host', used: rss, total: memory.total > 0 ? mib(memory.total) : null, rss};
+    }
+
     if (typeof module !== 'undefined') {
-        module.exports = {trend, totalRate};
+        module.exports = {trend, totalRate, ramUse};
         return;
     }
     const pane = document.getElementById('graphics');
@@ -40,23 +50,23 @@
     const series = {cpu: [], ram: [], network: [], disk: []};
     let sample;
     function draw(readings, message, memory = {}) {
-        const guest = meters.querySelector('[data-guest-ram]');
-        guest.hidden = !(memory.guest_total > 0 && Number.isFinite(memory.guest_used));
-        guest.querySelector('span').textContent = guest.hidden ? '' :
-            formatNumber(Math.round(memory.guest_used / 1024)) + ' / ' +
-            formatNumber(Math.round(memory.guest_total / 1024)) + units.ram;
+        const {source, used, total, rss} = ramUse(memory);
+        const ram = meters.querySelector('[data-meter=ram]');
+        for (const note of ram.querySelectorAll('[data-source]')) note.hidden = note.dataset.source !== source;
+        ram.querySelector('[data-rss]').textContent = rss === null ? '—' : formatNumber(rss) + units.ram;
+        ram.querySelector('[data-share]').textContent = used !== null && total ? '· ' + formatPercent(Math.round(100 * used / total)) : '';
         const now = performance.now();
         for (const [key, unit] of Object.entries(units)) {
             const card = meters.querySelector('[data-meter=' + key + ']');
             const value = readings[key];
-            const cpu = key === 'cpu';
-            const {path, peak} = trend(series[key], now, value, cpu ? 100 : null);
+            const cpu = key === 'cpu', memory = key === 'ram' && total;
+            const {path, peak} = trend(series[key], now, value, cpu ? 100 : memory || null);
             const display = n => Number.isFinite(n) ? (n > 0 && n < 0.1 ? '<' + formatNumber(0.1) : formatNumber(n)) + unit : '—';
-            card.querySelector('strong').textContent = key === 'ram' && readings.assigned > 0
-                ? (Number.isFinite(value) ? formatNumber(value) : '—') + ' / ' + display(readings.assigned)
+            card.querySelector('strong').textContent = memory
+                ? (Number.isFinite(value) ? formatNumber(value) : '—') + ' / ' + display(total)
                 : display(value);
             card.querySelector('.vm-trend').setAttribute('d', path);
-            card.querySelector('[data-reference]').textContent = cpu ? '0–100%' : display(peak);
+            card.querySelector('[data-reference]').textContent = cpu ? '0–100%' : memory ? '0–' + display(total) : display(peak);
         }
         if (status.textContent !== message) status.textContent = message;
     }
@@ -69,8 +79,7 @@
         sample = data.sample;
         const readings = {
             cpu: data.cpudata,
-            assigned: data.memdata.total > 0 ? Math.round(data.memdata.total / 1024) : null,
-            ram: data.memdata.used > 0 ? Math.round(data.memdata.used / 1024) : null,
+            ram: ramUse(data.memdata).used,
             network: totalRate(data.netdata),
             disk: totalRate(data.blkdata)
         };

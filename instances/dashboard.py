@@ -47,7 +47,7 @@ def latest():
 
 def graph(host, hours, start, rows):
     charts = []
-    for key in (*METRICS, "temperature"):
+    for key in ("cpu", "memory", "disk_io", "temperature"):
         if key == "temperature" and not enabled(host):
             continue
         segments = []
@@ -68,7 +68,7 @@ def graph(host, hours, start, rows):
             if bucket == int(x * 2):
                 segments[-1].pop()
             bucket = int(x * 2)
-            segments[-1].append(f"{x},{100-level}")
+            segments[-1].append(f"{x},{round(100 - level, 3)}")
             last = row
         charts.append((key, [" ".join(s) for s in segments],
                        getattr(rows[-1], key) if rows else None))

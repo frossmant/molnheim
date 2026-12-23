@@ -4,7 +4,7 @@
 {% load bootstrap_icons %}
 {% load vm_states %}
 {% load operations %}
-<div role="tabpanel" class="tab-pane" id="disks">
+<div{% if not merged %} role="tabpanel"{% endif %} class="tab-pane{% if merged %} active{% endif %}" id="disks">
     {# its CD-ROM drives, then its disks as list rows; the forms are those of the actions #}
     {% if instance.status != 5 %}
     <p class="small text-body-secondary">{% bs_icon 'lock' %} {% trans "The VM is running: CD-ROM drives added now use the USB or SCSI bus. A SATA or IDE CD-ROM drive you detach goes at the next start. Shut the VM down to detach or delete disks." %}</p>
@@ -104,6 +104,7 @@
                         {% endif %}
                     </div>
                     <div class="col-12 col-md-4 d-flex flex-wrap justify-content-md-end gap-2">
+                        {% if merged and disk|grows:instance %}{% include 'instances/grow_button.html' %}{% endif %}
                         <form class="d-inline" action="{% url 'instances:edit_volume' instance.id %}" method="post" aria-label="{% trans "Edit disk form" %}">
                             {% csrf_token %}
                             <input type="hidden" name="path" value="{{ disk.path|default:'' }}">
@@ -131,6 +132,7 @@
                         </form>
                     </div>
                 </div>
+                {% if merged and disk|grows:instance %}{% include 'instances/grow_disk.html' %}{% endif %}
                 <details class="small mt-2">
                     <summary class="text-body-secondary">{% trans "Device details" %}</summary>
                     <dl class="row mb-0 mt-2" style="max-width: 32rem">

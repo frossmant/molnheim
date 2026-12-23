@@ -1,5 +1,7 @@
 from unittest.mock import Mock, patch, PropertyMock
 
+from lxml import html
+
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
@@ -189,6 +191,12 @@ class WorkspaceTests(TestCase):
         edit = self.client.get(url + "edit")
         self.assertNotContains(edit, 'name="hosts"')
         self.assertContains(edit, 'name="placement_rule"')
+        doc = html.fromstring(edit.content)
+        (form,) = doc.xpath("//form[@id='cluster-editor']")
+        self.assertEqual([e.get("name") for e in form.xpath(".//label//select|.//label//input")], ["customer", "datacenter", "cluster"])
+        self.assertEqual(form.xpath(".//select[@name='customer']/option/text()")[0], "Default")
+        self.assertEqual(form.xpath(".//select[@name='datacenter']/option[@selected]/@value"), ["Default"])
+        self.assertFalse(form.xpath(".//a[contains(., 'Infrastructure')]"))
         result = self.client.post(url + "edit", dict(revision=edit.context["revision"], datacenter="Default",
                                                        customer="", cluster="Renamed", placement_rule="manual"))
         self.assertEqual(result.status_code, 302)

@@ -138,8 +138,8 @@ def resources(request, pk):
 class PlacementForm(forms.Form):
     hosts = forms.ModelMultipleChoiceField(queryset=Compute.objects.all(), label=_("Hosts"),
                                            widget=forms.CheckboxSelectMultiple)
-    datacenter = forms.CharField(max_length=80, label=_("Site"))
     customer = forms.CharField(max_length=80, required=False, label=_("Organization"))
+    datacenter = forms.CharField(max_length=80, label=_("Site"))
     cluster = forms.CharField(max_length=80, required=False, label=_("Cluster"))
 
 
@@ -554,13 +554,22 @@ def placement(request):
                     return redirect(reverse("computes") + "?" + urlencode(path))
                 return redirect("placement")
     fields = []
-    for key in ("datacenter", "customer", "cluster"):
+    for key in ("customer", "datacenter", "cluster"):  # as the inventory tree nests them
         form.fields[key].widget.attrs.update({"list": key, "class": "form-control"})
         names = Datacenter.names(hosts) if key == "datacenter" else sorted({getattr(h, key) for h in hosts} - {""})
         if key == "customer":
             names = sorted(set(names).union(Organization.objects.values_list("name", flat=True)))
         if key == "cluster":
             names = sorted(set(names).union(Cluster.objects.values_list("name", flat=True)))
+        elif mode == "edit":
+            # the existing ones: a new organization or site is made in the tree
+            saved = Organization.objects.values_list("site", flat=True) if key == "datacenter" else ()
+            names = sorted({*names, *saved, form[key].value() or ""} - {""})
+            choices = [(name, name) for name in names]
+            if key == "customer":
+                choices.insert(0, ("", "Default"))
+            form.fields[key].widget = forms.Select(attrs={"class": "form-select"}, choices=choices)
+            names = []
         fields.append((form[key], names))
     return render(request, "placement.html", {**fleet_tree.tree(request, hosts),
         "hosts": hosts, "rename": rename, "form": form, "fields": fields,

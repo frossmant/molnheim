@@ -158,9 +158,13 @@ def processor_form(request, pk):
 def set_cpu_type(request, pk):
     instance = get_instance(request.user, pk, perm_type="change")
     choice = request.POST.get("cpu_type", "")
-    with audit_vm(request, instance, "change CPU type"):
-        instance.proxy.set_cpu_type(choice)
-    messages.success(request, _("CPU type saved for the next start."))
+    with audit_vm(request, instance, "change CPU type") as entry:
+        changed = instance.proxy.set_cpu_type(choice)
+        entry.skip = not changed
+    if changed:
+        messages.success(request, _("CPU type saved for the next start."))
+    else:
+        messages.info(request, _("The CPU type is unchanged."))
     return _back(request, pk, "processor")
 
 

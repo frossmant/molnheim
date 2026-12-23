@@ -28,6 +28,7 @@ from django.utils.translation import gettext_noop
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_POST
 from molnheim.middleware import error_text
+from instances.disk_io import live_reading
 from instances.models import HostSample, Instance
 from instances.monitoring import thresholds
 from instances.utils import read_list_rows, vm_states
@@ -59,6 +60,7 @@ logger = logging.getLogger(__name__)
 # is taken since then when it is this recent, otherwise over one second.
 CPU_SAMPLE_MAX_AGE = 15
 CPU_SAMPLE_SIGNER = signing.TimestampSigner(salt="computes.cpu-sample")
+IO_SAMPLE_SIGNER = signing.TimestampSigner(salt="computes.io_sample")
 
 
 def shown_capacity(compute):
@@ -795,13 +797,14 @@ def compute_graph(request, compute_id):
         with suppress(libvirtError):
             values["topology"] = comp_mgr.compute.proxy.get_cpu_topology()
         return JsonResponse(values)
-    if request.user.is_superuser and request.GET.get("storage"):
-        from instances.monitoring import storage
+    if request.user.is_superuser and request.GET.get("disk_io"):
         values = json.loads(data)
+        previous = comp_mgr.sample(request.GET.get("io_sample"), IO_SAMPLE_SIGNER)
         try:
-            values["storage"] = storage(comp_mgr.compute.proxy)
+            values["disk_io"], reading = live_reading(comp_mgr.compute.proxy.wvm, previous)
+            values["io_sample"] = IO_SAMPLE_SIGNER.sign_object({"compute": comp_mgr.compute.id, **reading})
         except libvirtError:
-            values["storage"] = None
+            values["disk_io"] = None
         return JsonResponse(values)
 
     return HttpResponse(data, content_type="application/json")
@@ -867,18 +870,20 @@ class ComputeManager:
 
         return json.dumps(data)
 
-    def _cpu_sample(self, token):
-        """The (idle, total, time) sample in a token of this compute's graph,
-        or None when there is none, it is altered or too old."""
+    def sample(self, token, signer):
+        """The reading in a token of this compute's graph, or None when there
+        is none, it is altered or too old."""
         if not token:
             return None
         try:
-            data = CPU_SAMPLE_SIGNER.unsign_object(token, max_age=CPU_SAMPLE_MAX_AGE)
+            data = signer.unsign_object(token, max_age=CPU_SAMPLE_MAX_AGE)
         except signing.BadSignature:
             return None
-        if data.get("compute") != self.compute.id:
-            return None
-        return data["idle"], data["total"], data["time"]
+        return data if data.get("compute") == self.compute.id else None
+
+    def _cpu_sample(self, token):
+        data = self.sample(token, CPU_SAMPLE_SIGNER)
+        return data and (data["idle"], data["total"], data["time"])
 
     def compute_graph(self, cpu_sample=None):
         result = {"cpudata": None, "memdata": {"total": None, "usage": None}, "timeline": timezone.localtime().strftime("%H:%M:%S")}

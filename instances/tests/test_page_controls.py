@@ -51,7 +51,7 @@ class PageControls:
             UserInstance.objects.create(instance=self.instance, user=user, **owner)
         return user
 
-    def controls(self, user, status=1, saved=False, persistent=True):
+    def controls(self, user, status=1, saved=False, persistent=True, disks=()):
         self.client.force_login(user)
         with patch("instances.models.wvmInstance") as mock_wvm, patch.object(
             Compute, "status", new_callable=PropertyMock, return_value=True
@@ -73,12 +73,14 @@ class PageControls:
                            "get_media_devices", "get_net_devices", "get_snapshot",
                            "get_snapshot_jobs"):
                 getattr(proxy, getter).return_value = []
+            proxy.get_disk_devices.return_value = list(disks)
             proxy.get_hostdevs.return_value = ([], [], [])
             proxy.get_console_type.return_value = "vnc"
             proxy.get_status.return_value = status
             proxy.get_managed_save_image.return_value = saved
             proxy.get_autostart.return_value = 0
             proxy.instance.isPersistent.return_value = persistent
+            proxy.instance.snapshotNum.return_value = 0
             response = self.client.get(reverse("instances:instance", args=[self.instance.id]))
         self.assertEqual(response.status_code, 200)
         self.last_page = response.content.decode()
@@ -195,12 +197,15 @@ class PageControlsTestCase(PageControls, TestCase):
         changer = self.user("disk_resizer", owner={"is_change": True})
         for status, enabled in ((1, True), (3, True), (5, True), (7, False)):
             with self.subTest(status=status):
-                self.controls(changer, status=status)
-                buttons = lxml_html.fromstring(self.last_page).xpath(
-                    "//form[@action=$a]//button[@type='submit']",
-                    a=reverse("instances:resize_disk", args=[self.instance.id]),
-                )
-                self.assertEqual(bool(buttons), enabled)
+                self.controls(changer, status=status, disks=[{
+                    "dev": "vda", "size": 2 << 30, "used": 1, "path": "/pool/a.qcow2", "storage": "default",
+                    "image": "a.qcow2", "format": "qcow2", "bus": "virtio"}])
+                page = lxml_html.fromstring(self.last_page)
+                (button,) = page.xpath("//button[@data-bs-target='#grow-vda']")
+                self.assertEqual(button.get("disabled") is None, enabled)
+                (form,) = page.xpath("//form[@id='grow-vda' and @action=$a]",
+                                     a=reverse("instances:resize_disk", args=[self.instance.id]))
+                self.assertEqual(form.xpath("string(.//input[@name='disk_size_vda']/@min)"), "3")
 
     def test_a_remote_viewer_only_for_a_console_beyond_the_host_s_loopback(self):
         admin = get_user_model().objects.create_superuser("vdi_admin", "vdi@example.com", "x")

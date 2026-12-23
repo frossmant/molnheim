@@ -72,7 +72,7 @@ class History(ClientView):
         hours = serializers.IntegerField(min_value=1, max_value=168).run_validation(request.GET.get("hours", 24))
         start = timezone.now() - timedelta(hours=hours)
         rows = HostSample.objects.filter(compute=host, at__gte=start).order_by("at")
-        return Response({"samples": list(rows.values(*METRICS))})
+        return Response({"samples": list(rows.values(*METRICS, "disk_io"))})
 
 
 class Hardware(ClientView):
@@ -82,7 +82,7 @@ class Hardware(ClientView):
     def get(self, request, compute_id):
         """Most recent host sample with cached sensor and controller readings."""
         host = get_object_or_404(Compute, pk=compute_id)
-        sample = HostSample.objects.filter(compute=host).order_by("-at").values(*METRICS, "hardware").first()
+        sample = HostSample.objects.filter(compute=host).order_by("-at").values(*METRICS, "disk_io", "hardware").first()
         return Response({"enabled": hardware.enabled(host), "sample": sample})
 
 

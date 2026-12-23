@@ -1,16 +1,17 @@
 {% load i18n %}
 <h2 class="h6">{% trans "CPU type" %}</h2>
-<p class="small">{% trans "Saved CPU" %} · {{ cpu.current|default:_("Hypervisor default") }}</p>
 {% if cpu.choices %}
 <form method="post" action="{% url 'instances:set_cpu_type' instance.pk %}" class="d-flex flex-wrap gap-2">
     {% csrf_token %}
     <select class="form-select w-auto" name="cpu_type" aria-label="{% trans 'CPU type' %}" required>
-        <option value="" selected disabled>{{ cpu.current|default:_("Hypervisor default") }}</option>
-        {% for choice in cpu.choices %}<option value="{{ choice }}">{{ choice }}</option>{% endfor %}
+        {# the saved type, also one this host does not offer #}
+        {% if cpu.current not in cpu.choices %}<option value="{{ cpu.current }}" selected>{{ cpu.current|default:_("Hypervisor default") }}</option>{% endif %}
+        {% for choice in cpu.choices %}<option value="{{ choice }}"{% if choice == cpu.current %} selected{% endif %}>{{ choice }}</option>{% endfor %}
     </select>
     <button class="btn btn-primary">{% trans "Save CPU type" %}</button>
 </form>
 <p class="small text-body-secondary mt-1">{% trans "The new CPU takes effect at the next start. Check compatibility with migration hosts before changing it." %}</p>
+{% else %}<p class="small">{% trans "Saved CPU" %} · {{ cpu.current|default:_("Hypervisor default") }}</p>
 {% endif %}
 <hr><h2 class="h6">{% trans "Virtual CPUs" %}</h2>
 {% include 'instances/resize_cpu.html' with prefix='settings-' %}

@@ -206,6 +206,7 @@ class ConsoleListenerTests(TestCase):
             Compute, "status", new_callable=PropertyMock, return_value=True
         ):
             proxy = wvm.return_value
+            proxy.instance.snapshotNum.return_value = 0
             proxy._XMLDesc.return_value = "<domain><devices/></domain>"
             proxy.get_memory.return_value = 1024
             proxy.get_cur_memory.return_value = 1024
@@ -260,6 +261,7 @@ class ConsoleSettingsAccessTestCase(TestCase):
             Compute, "status", new_callable=PropertyMock, return_value=True
         ):
             proxy = mock_wvm.return_value
+            proxy.instance.snapshotNum.return_value = 0
             proxy._XMLDesc.return_value = "<domain><devices/></domain>"  # read for the external snapshot warning
             proxy.get_memory.return_value = 1024
             proxy.get_cur_memory.return_value = 1024

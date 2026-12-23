@@ -28,6 +28,7 @@ class VmPageRecordsTestCase(TestCase):
         ):
             proxy = wvm.return_value
             proxy._XMLDesc.return_value = "<domain><devices/></domain>"
+            proxy.instance.snapshotNum.return_value = 0
             proxy.get_memory.return_value = proxy.get_cur_memory.return_value = 1024
             proxy.get_max_memory.return_value = 4096
             proxy.get_hostdevs.return_value = ([], [], [])

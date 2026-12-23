@@ -18,6 +18,12 @@
 
 ### Features
 
+- Pick the organization and site of a cluster from the existing ones when editing it.
+- Show the memory a VM uses out of its total, with the share, on its overview and Performance pages. The guest's own figure comes first, else what the host holds for it.
+- Grow each disk with its own button in one list of media and disks on the Storage tab.
+- Preselect the saved CPU type under Settings, Resources.
+- Show the disk I/O of each host's virtual machines on the dashboard in place of the space in its fullest storage pool, which is on the Health page.
+
 - Sign in from a native client with a password and optional one-time code.
 
 - Scan host and shared pools for disk references, sort by allocated space and preview targeted shared pool repairs.

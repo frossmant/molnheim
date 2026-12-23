@@ -280,6 +280,7 @@ class DetailPageQuotaTests(TestCase):
         ), patch.object(Compute, "status", new_callable=PropertyMock, return_value=True):
             proxy = wvm.return_value
             proxy._XMLDesc.return_value = "<domain><devices/></domain>"
+            proxy.instance.snapshotNum.return_value = 0
             proxy.get_memory.return_value = 1024
             proxy.get_cur_memory.return_value = 1024
             proxy.get_max_memory.return_value = 4096

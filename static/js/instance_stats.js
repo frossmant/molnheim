@@ -33,7 +33,7 @@
                 return span ? text + ' (' + pane.dataset.averageOver + ' ' + formatNumber(span) + ' s)' : text;
             },
         });
-        var memChart = lineChart(document.getElementById("memChart"), "MiB", [pane.dataset.usageRss]);
+        var memChart = lineChart(document.getElementById("memChart"), "MiB", [pane.dataset.guestUsed, pane.dataset.hostHeld]);
         var diskChart = {};
         pane.querySelectorAll("canvas[data-disk]").forEach(function (canvas) {
             diskChart[canvas.dataset.disk] = lineChart(canvas, "MB/s", [pane.dataset.read, pane.dataset.write]);
@@ -62,12 +62,17 @@
             // a VM whose memory could not be read gives total 0: a gap, same axis;
             // the RSS may pass the balloon size: then the axis grows to it
             if (data.memdata.total) {
-                var used = Math.round(data.memdata.used / 1024), total = Math.round(data.memdata.total / 1024);
-                memChart.options.scales.y.max = Math.max(total, used);
-                addPoint(memChart, data.timeline, [used]);
-                document.getElementById("memNow").textContent = used + " / " + total + " MiB";
+                var held = Math.round(data.memdata.used / 1024), total = Math.round(data.memdata.total / 1024);
+                // what the guest reports; one without a balloon driver has only the host's figure
+                var guest = data.memdata.guest_total ? Math.round(data.memdata.guest_used / 1024) : null;
+                var used = guest === null ? held : guest;
+                var of = guest === null ? total : Math.round(data.memdata.guest_total / 1024);
+                memChart.options.scales.y.max = Math.max(total, held);
+                addPoint(memChart, data.timeline, [guest, held]);
+                document.getElementById("memNow").textContent =
+                    formatNumber(used) + " / " + formatNumber(of) + " MiB · " + formatPercent(Math.round(100 * used / of));
             } else {
-                addPoint(memChart, data.timeline, [null]);
+                addPoint(memChart, data.timeline, [null, null]);
                 document.getElementById("memNow").textContent = "";
             }
             // a disk or NIC added after the page loaded has no chart until a reload,

@@ -1,0 +1,14 @@
+{% load i18n common_tags vm_states %}
+{# opened by the disk's Grow button; views/storage.py resize_disk #}
+<form class="collapse mt-3" id="grow-{{ disk.dev }}" action="{% url 'instances:resize_disk' instance.id %}" method="post">{% csrf_token %}
+    <input type="hidden" name="disk_seen_{{ disk.dev }}" value="{{ disk|disk_seen }}">
+    <label class="form-label small" for="disk_size_{{ disk.dev }}">{% blocktrans with dev=disk.dev size=disk.size|binary_size %}New size of {{ dev }}, now {{ size }}{% endblocktrans %}</label>
+    <div class="d-flex flex-wrap gap-2">
+        <div class="input-group input-group-sm" style="width: 12rem">
+            <input class="form-control" type="number" id="disk_size_{{ disk.dev }}" name="disk_size_{{ disk.dev }}" min="{{ disk|next_gib }}" step="1" required aria-describedby="grow-help-{{ disk.dev }}">
+            <span class="input-group-text">GiB</span>
+        </div>
+        <button type="submit" class="btn btn-sm btn-primary resize-act">{% trans "Grow disk" %}</button>
+    </div>
+    <p class="form-text mb-0" id="grow-help-{{ disk.dev }}">{% trans "The disk grows at once, also while the VM runs. Then grow the partition and file system in the guest. A disk cannot shrink." %}</p>
+</form>

@@ -12,7 +12,8 @@ function drawHostCharts(temperatureOnly = false) {
         const metric = section.dataset.metric;
         if (temperatureOnly && metric !== 'temperature') continue;
         const live = group.hasAttribute('data-live') && metric !== 'temperature';
-        const unit = metric === 'temperature' ? '°C' : '%';
+        const io = metric === 'disk_io';
+        const unit = metric === 'temperature' ? '°C' : io ? ' MB/s' : '%';
         const rows = [...section.querySelectorAll('.host-key')];
         const datasets = rows.map(row => {
             const color = getComputedStyle(row, '::before').backgroundColor;
@@ -49,7 +50,7 @@ function drawHostCharts(temperatureOnly = false) {
                 scales:{
                     x:{type:'linear', grid, min:start, max:start + duration,
                         ticks:{color:style.color, maxRotation:0, maxTicksLimit:10, callback:x => format.format(x)}},
-                    y:{min:0, max:metric === 'temperature' ? 150 : 100, grid,
+                    y:{min:0, max:io ? undefined : metric === 'temperature' ? 150 : 100, suggestedMax:io ? 1 : undefined, grid,
                         ticks:{color:style.color, maxTicksLimit:6, callback:y => y + unit}}
                 },
                 plugins:{legend:{display:false}, tooltip:{callbacks:{
@@ -85,7 +86,7 @@ function drawHostCharts(temperatureOnly = false) {
                 series.push({x:time, y:value});
                 range(row, series);
                 datasets[i].pointRadius = series.length > 30 ? 0 : 2;
-                hostReading(row, value, values.failed);
+                hostReading(row, value, values.failed, unit);
                 chart.options.scales.x.min = time - duration;
                 chart.options.scales.x.max = time;
                 chart.update('none');
@@ -99,25 +100,26 @@ function drawHostCharts(temperatureOnly = false) {
         for (const [url, writers] of hosts) stops.push(watchHost(url, group, values => {
             const time = Date.now();
             for (const write of writers) write(values, time);
-        }, 'storage', interval));
+        }, 'disk_io', interval));
     };
     group.setRefresh(interval);
 }
 
-function hostReading(row, value, failed) {
+function hostReading(row, value, failed, unit = '%') {
     const label = row.querySelector('strong');
     label.classList.toggle('text-warning-emphasis', failed);
-    label.textContent = failed ? panelFeedback.unavailable : value == null ? '—' : value + '%';
+    label.textContent = failed ? panelFeedback.unavailable : value == null ? '—' : value + unit;
 }
 
 function watchHost(path, element, draw, detail, interval = 5000) {
-    let token, pending = false, stopped = false;
+    let token, ioToken, pending = false, stopped = false;
     async function read() {
         if (pending || document.hidden || !element.getClientRects().length || window.sessionEnded) return;
         pending = true;
         const url = new URL(path, location.href);
         if (token) url.searchParams.set('cpu_sample', token);
-        if (detail && (!token || detail === 'storage')) url.searchParams.set(detail, '1');
+        if (detail && (!token || detail === 'disk_io')) url.searchParams.set(detail, '1');
+        if (ioToken) url.searchParams.set('io_sample', ioToken);
         let data;
         try {
             const response = await panelFetch(url, AbortSignal.timeout(15000));
@@ -126,9 +128,10 @@ function watchHost(path, element, draw, detail, interval = 5000) {
         finally { pending = false; }
         if (stopped || !element.isConnected) return;
         token = data?.cpu_sample;
+        ioToken = data?.io_sample;
         const percent = n => Number.isFinite(n) ? Math.round(n * 10) / 10 : null;
         draw({failed: !data, cpu:percent(data?.cpudata), memory:percent(data?.memdata?.percent),
-            storage:percent(data?.storage)});
+            disk_io:percent(data?.disk_io)});
     }
     read();
     const timer = setInterval(read, interval);

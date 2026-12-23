@@ -85,15 +85,30 @@ class PendingEditsTestCase(TestCase):
         with patch("instances.models.wvmInstance") as wvm:
             vm = wvm.return_value
             vm._XMLDesc.return_value = "<domain/>"
-            vm.cpu_options.return_value = {"current": "host-model", "choices": ["Haswell"]}
+            vm.cpu_options.return_value = {"current": "host-model", "choices": ["host-model", "Haswell"]}
             vm.get_max_cpus.return_value = [1, 2]
             vm.get_vcpu.return_value = vm.get_cur_vcpu.return_value = 2
             vm.get_memory.return_value = vm.get_cur_memory.return_value = 1024
             response = self.client.get(doc.get_element_by_id("processor-form").get("data-url"))
             self.assertContains(response, "Haswell")
-            self.assertContains(response, '<option value="" selected disabled>host-model</option>')
+            self.assertContains(response, '<option value="host-model" selected>host-model</option>', count=1)
+            vm.cpu_options.return_value = {"current": "Skylake", "choices": ["host-model"]}  # not one of this host's
+            response = self.client.get(doc.get_element_by_id("processor-form").get("data-url"))
+            self.assertContains(response, '<option value="Skylake" selected>Skylake</option>', count=1)
             self.assertContains(response, 'id="settings-cur_vcpu"')
             self.assertContains(response, 'id="settings-max_memory"')
+
+    def test_each_disk_grows_from_the_one_storage_list(self):
+        doc = self.page(live=[disk("vda", "default", ""), disk("vdc", "default", "")],
+                        config=[disk("vda", "default", ""), disk("vdb", "default", "")])
+        storage = doc.get_element_by_id("resizevm_disk")
+        self.assertFalse(storage.xpath(".//*[@role='tab']"))
+        self.assertEqual(len(storage.xpath(".//*[@id='media-heading']")), 1)
+        # vdb is there from the next start: nothing to grow yet
+        forms = storage.xpath(".//form[@action=$a]", a=reverse("instances:resize_disk", args=[self.instance.id]))
+        self.assertEqual([f.get("id") for f in forms], ["grow-vda"])
+        self.assertEqual(len(storage.xpath(".//button[@data-bs-target='#grow-vda']")), 1)
+        self.assertTrue(forms[0].xpath(".//input[@name='disk_seen_vda']/@value"))
 
     def test_the_disk_edit_form_shows_the_pending_definition(self):
         # running: cache=none and a new disk vdb pending, vda's serial live only

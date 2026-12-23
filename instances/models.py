@@ -620,7 +620,8 @@ class HostSample(models.Model):
     online = models.BooleanField()
     cpu = models.PositiveSmallIntegerField(null=True)
     memory = models.PositiveSmallIntegerField(null=True)
-    storage = models.PositiveSmallIntegerField(null=True)
+    storage = models.PositiveSmallIntegerField(null=True)  # space used in the fullest active pool, %
+    disk_io = models.FloatField(null=True)  # what its VMs read and write together, MB/s
     warnings = models.JSONField(default=list)
     hardware = models.JSONField(default=dict)
     temperature = models.FloatField(null=True)

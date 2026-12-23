@@ -92,7 +92,7 @@
                 </li>
                 {% endif %}
                 <li class="nav-item" role="presentation">
-                    <button class="nav-link text-nowrap px-2" id="resize-tab" aria-controls="resize" data-bs-toggle="pill" data-bs-target="#resize" type="button" role="tab" aria-selected="false"><i class="bi bi-cpu" aria-hidden="true"></i> {% trans "Compute" %}</button>
+                    <button class="nav-link text-nowrap px-2" id="resize-tab" aria-controls="resize" data-bs-toggle="pill" data-bs-target="#resize" type="button" role="tab" aria-selected="false"><i class="bi bi-cpu" aria-hidden="true"></i> {% trans "Compute" context "VM resources" %}</button>
                 </li>
                 {% if can_snapshot and not instance.is_template %}
                 <li class="nav-item" role="presentation">

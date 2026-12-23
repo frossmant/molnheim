@@ -9,6 +9,7 @@
 - Record changes of the cluster automation settings in Jobs and the audit log.
 - Resolve a host alarm by hand when no reading will clear it, as after replacing a disk.
 - Name the fields of the VM creation form in its error summary in every language.
+- Rewrite the Swedish, German and French translations, which were poor machine output, with one set of terms in each language.
 
 ### Features
 

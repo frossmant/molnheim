@@ -69,8 +69,10 @@ def pressure(samples):
             return
         loads.append((after - before) / (end - start) / count / 1e7)
     if min(loads) >= 90:
+        # xgettext:no-python-format
         yield "CPU", "≥90%", "graphics", _("The VM used at least 90% of its vCPU capacity for three intervals. Check busy processes before adding vCPUs.")
     if all(row[3] is not None and row[3] < 10 for row in samples):
+        # xgettext:no-python-format
         yield "RAM", "<10%", "graphics", _("The guest reported less than 10% usable memory in four samples. Check for swapping before adding RAM.")
 
 

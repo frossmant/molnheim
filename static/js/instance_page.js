@@ -241,12 +241,14 @@
 
     // a memory snapshot freezes the guest by itself: the freeze option waits
     // until memory is unchecked, then is what it was
-    on("snapshot-memory", "change", function () {
+    document.getElementById("snapshots")?.addEventListener("change", function (event) {
+        const memory = event.target;
+        if (memory.id !== "snapshot-memory") return;
         var quiesce = document.getElementById('snapshot-quiesce');
         if (!quiesce.dataset.offered) return;
-        if (this.checked) quiesce.dataset.was = quiesce.checked;
-        quiesce.disabled = this.checked;
-        quiesce.checked = !this.checked && quiesce.dataset.was !== 'false';
+        if (memory.checked) quiesce.dataset.was = quiesce.checked;
+        quiesce.disabled = memory.checked;
+        quiesce.checked = !memory.checked && quiesce.dataset.was !== 'false';
     });
 
     // the Add disk dialog: the form goes where the chosen source is made,
@@ -392,6 +394,8 @@
         let finding;
         async function load(event) {
             if (dialog && event?.type === "show.bs.modal") {
+                // A cancelled confirmation reopens the existing snapshot form.
+                if (id === "snapshots" && !event.relatedTarget && box.dataset.loaded) return;
                 finding = event.relatedTarget?.dataset.finding;
                 delete box.dataset.loaded;
                 box.replaceChildren();
@@ -418,6 +422,7 @@
         }
         trigger.addEventListener(dialog ? "show.bs.modal" : "shown.bs.tab", load);
     }
+    loadWithTab("snapshots", null, document.getElementById("snapshots-dialog"));
     loadWithTab("processor-form", "#processor");
     loadWithTab("host-devices", "#hostdevs");
     const fixes = document.getElementById("fix-dialog");

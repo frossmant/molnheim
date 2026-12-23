@@ -89,6 +89,9 @@ class WorkspaceTests(TestCase):
         from operations import claims
         from operations.models import Claim, Operation
 
+        from instances.models import SavedConfig
+
+        SavedConfig.note(self.vm, "<domain><memory>2097152</memory><vcpu>4</vcpu><description>private</description></domain>")
         job = Operation.objects.create(kind="backup.create", state=Operation.RUNNING,
                                        resource=claims.instance_key(self.vm.uuid), params={"instance": self.vm.pk},
                                        phase="Copying", progress_done=123, progress_total=456)
@@ -98,6 +101,11 @@ class WorkspaceTests(TestCase):
                 patch.object(Instance, "proxy", PropertyMock(side_effect=AssertionError)):
             page = self.client.get(url)
             self.assertContains(page, "Copying")
+            self.assertContains(page, "2048 MiB")
+            self.assertContains(page, "4 vCPU")
+            self.assertNotContains(page, "<description>")
+            self.assertNotContains(page, "instance_status.js")
+            self.assertEqual(self.client.get(url, {"fragment": "snapshots"}).status_code, 409)
             check = self.client.get(url, {"fragment": "backup-check"})
             self.assertEqual(check.json()["problem"], "Backup in progress")
             from instances.monitoring import sample_guests

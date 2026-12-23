@@ -17,13 +17,13 @@ from vrtManager.instance.migration import destination_cpu, qemu_of
 from . import _back, _busy, get_instance, get_safe_redirect
 
 
-def migration_refusal(instance, computes_count, host_devices):
+def migration_refusal(instance, computes_count, host_devices, *, snapshot_count=None):
     # what keeps the Migrate tab from migrating the VM to any destination
     if computes_count == 1:
         return _("There is no other host to migrate to.")
     elif instance.status not in (1, 3, 5):
         return _("A VM migrates when it is running, paused or shut off.")
-    elif instance.snapshots:
+    elif (instance.snapshots if snapshot_count is None else snapshot_count):
         return _("A VM with snapshots cannot be migrated: its snapshots stay on this host. Delete them first.")
     elif any(host_devices):
         return _("A VM with host devices cannot be migrated: the destination may not have them. Remove them first.")

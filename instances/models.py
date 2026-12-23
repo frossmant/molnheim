@@ -417,6 +417,10 @@ class Instance(models.Model):
     def video_models(self):
         return self.proxy.get_video_models(self.arch, self.machine)
 
+    @cached_property
+    def snapshot_count(self):
+        return self.proxy.instance.snapshotNum(0)
+
     def _snapshots(self, flag):
         external = flag == VIR_DOMAIN_SNAPSHOT_LIST_EXTERNAL
         return sorted(({**snap, "external": external} for snap in self.proxy.get_snapshot(flag)),
@@ -482,10 +486,11 @@ class Instance(models.Model):
 
     @cached_property
     def drift_rows(self):
-        from vrtManager.instance.drift import drift, is_running
+        from vrtManager.instance.drift import is_running
+        from .drift import live_drift
         try:
             running = self.proxy._XMLDesc(0)
-            return drift(running, self.inst_xml) if is_running(running) else []
+            return live_drift(running, self.inst_xml) if is_running(running) else []
         except libvirtError:
             return None
 

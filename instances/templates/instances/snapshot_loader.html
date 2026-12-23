@@ -1,0 +1,3 @@
+{% load i18n %}
+<div class="tab-pane" id="snapshots" role="tabpanel" data-url="{% url 'instances:instance' instance.id %}?fragment=snapshots"
+     data-failed="{% trans 'Could not load snapshots. Check for an active job and try again.' %}"></div>

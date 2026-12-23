@@ -10,14 +10,14 @@ from lxml import html
 UUID = "abcdabcd-0000-0000-0000-000000000000"
 
 
-def tab(status=1, superuser=True):
+def tab(status=1, superuser=True, logs=False):
     request = RequestFactory().get("/")
     request.user = SimpleNamespace(is_superuser=superuser)
     instance = SimpleNamespace(
         id=1, uuid=UUID, status=status,
         networks=[{"mac": "52:54:00:00:00:01"}], disks=[{"dev": "vda"}, {"dev": "vdb"}],
     )
-    return html.fromstring(render_to_string("instances/stats_tab.html", {"instance": instance}, request))
+    return html.fromstring(render_to_string("instances/logs_tab.html" if logs else "instances/stats_tab.html", {"instance": instance}, request))
 
 
 class StatsTabTests(SimpleTestCase):
@@ -29,15 +29,15 @@ class StatsTabTests(SimpleTestCase):
                 self.assertTrue(doc.xpath(f"//*[@id='{name}Now']"))
         self.assertIn("52:54:00:00:00:01", doc.text_content())
 
-    def test_only_a_superuser_gets_the_logs(self):
+    def test_performance_has_full_width_charts_and_no_logs(self):
         for superuser in (True, False):
             with self.subTest(superuser=superuser):
                 doc = tab(superuser=superuser)
-                self.assertEqual(bool(doc.xpath("//button[@data-bs-target='#logs']")), superuser)
-                self.assertEqual(bool(doc.xpath("//table[@id='logs_table']")), superuser)
+                self.assertFalse(doc.xpath("//table[@id='logs_table']"))
+                self.assertEqual(len(doc.xpath("//section[@class='col-12']")), 5)
 
     def test_the_logs_link_to_all_of_the_vm_s_rows(self):
-        self.assertEqual(tab().xpath("//a[text()=\"All of this VM's logs\"]/@href"), [f"/admin/logs/?q={UUID}"])
+        self.assertEqual(tab(logs=True).xpath("//a[text()=\"All of this VM's logs\"]/@href"), [f"/admin/logs/?q={UUID}"])
 
     def test_a_vm_that_is_not_running_says_nothing_is_measured(self):
         for status, measured in ((1, True), (3, False), (5, False)):

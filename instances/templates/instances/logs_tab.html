@@ -1,0 +1,21 @@
+{% load i18n %}
+<div class="tab-pane" id="logs" aria-labelledby="logs-tab" role="tabpanel">
+    <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0" id="logs_table" data-url="{% url 'vm_logs' instance.id %}"
+           data-loading="{% trans "Loading logs…" %}" data-empty="{% trans "None" %}" data-failed="{% trans "The logs could not be loaded." %}">
+            <thead>
+                <tr>
+                    <th scope="col">{% trans "Date" %}</th>
+                    <th scope="col">{% trans "User" %}</th>
+                    <th scope="col">{% trans "Message" %}</th>
+                    <th scope="col">{% trans "Result" %}</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+    <p class="small text-body-secondary mt-2 mb-0">
+        {% trans "The latest rows, newest first." %}
+        <a href="{% url 'admin:logs' %}?q={{ instance.uuid|urlencode }}">{% trans "All of this VM's logs" %}</a>
+    </p>
+</div>

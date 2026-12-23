@@ -10,7 +10,7 @@
                 {% else %}
                     <span><span class="text-warning">{% bs_icon 'exclamation-circle' %}</span> {% trans "Guest agent not connected" %}</span>
                 {% endif %}
-                <span>{% bs_icon 'camera' %} {% blocktrans count counter=instance.snapshots|length %}{{ counter }} snapshot{% plural %}{{ counter }} snapshots{% endblocktrans %}</span>
+                <span>{% bs_icon 'camera' %} {% blocktrans count counter=instance.snapshot_count %}{{ counter }} snapshot{% plural %}{{ counter }} snapshots{% endblocktrans %}</span>
             </div>
             {% endif %}
             <div class="small mt-2 text-break" id="guest-system" hidden>

@@ -256,7 +256,40 @@ def states(request):
     return response
 
 
+def _limited_summary(vm):
+    """Only stored data. Never follow a live VM property while a disk job holds it."""
+    from lxml import etree
+
+    saved = vm.saved_configs.only("at", "xml").first()
+    if not saved:
+        return None
+    root = etree.fromstring(saved.xml)
+    cpu = root.find("vcpu")
+    memory = root.find("memory")
+    amount = memory.text if memory is not None else None
+    unit = memory.get("unit", "KiB") if memory is not None else ""
+    if amount and amount.isdecimal() and unit == "KiB" and int(amount) % 1024 == 0:
+        amount, unit = int(amount) // 1024, "MiB"
+    return {
+        "at": saved.at,
+        "cpus": cpu.get("current", cpu.text) if cpu is not None else None,
+        "memory": amount,
+        "unit": unit,
+        "disks": [d.get("dev") for d in root.findall("./devices/disk[@device='disk']/target")],
+    }
+
+
 def instance(request, pk):
+    if request.GET.get("fragment") == "snapshots":
+        vm = get_instance(request.user, pk, perm_type="snapshot")
+        if vm.is_template:
+            raise PermissionDenied
+        if current_job(vm):
+            return HttpResponse(status=409)
+        with vm.proxy.cached_reads():
+            response = render(request, "instances/snapshots_tab.html", {"instance": vm})
+        response["Cache-Control"] = "private, no-store"
+        return response
     if request.GET.get("fragment") == "backup-check":
         instance = get_instance(request.user, pk, perm_type="backup")
         if instance.is_template:
@@ -277,6 +310,7 @@ def instance(request, pk):
         context = {}
         if job:
             context["activity"] = activity(job.kind)
+            context["limited"] = job.kind == "backup.create" or job.kind.startswith("snapshot.")
             if job.kind in ("instance.restart", "instance.shutdown"):
                 from instances.jobs import RestartVM
 
@@ -299,6 +333,8 @@ def instance(request, pk):
                     # The domain may be between shutdown and startup.
                     pass
             context.update(fleet_tree.detail(request, compute, instance), instance=instance)
+            if context.get("limited") and "details" in vm_rights(request.user, instance):
+                context.update(show_details=True, saved=_limited_summary(instance))
             response = render(request, "vm_busy.html", context)
         response["Cache-Control"] = "private, no-store"
         return response
@@ -427,7 +463,10 @@ def _instance_page(request, pk, instance, compute, restart_context=None):
 
     from ..own_vm import vm_pools
     from .migration import migration_refusal
-    migrate_refusal = migration_refusal(instance, computes_count, (usb_hostdevs, pci_hostdevs, other_hostdevs))
+    migrate_refusal = None
+    if request.user.is_superuser and show_settings and not instance.is_template:
+        migrate_refusal = migration_refusal(instance, computes_count, (usb_hostdevs, pci_hostdevs, other_hostdevs),
+                                            snapshot_count=instance.snapshot_count)
 
     # superusers back VMs up; not a template, which is cloned
     # superusers, and those with the backup right

@@ -121,6 +121,11 @@
                     <button class="nav-link text-nowrap px-2" id="backups-tab" aria-controls="backups" data-bs-toggle="pill" data-bs-target="#backups" type="button" role="tab" aria-selected="false">{% bs_icon 'archive' %} {% trans "Backups" %}</button>
                 </li>
                 {% endif %}
+                {% if request.user.is_superuser and not instance.is_template %}
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link px-2" id="logs-tab" data-bs-toggle="pill" data-bs-target="#logs" type="button" role="tab" aria-controls="logs" aria-selected="false"><i class="bi bi-journal-text" aria-hidden="true"></i> {% trans "Logs" %}</button>
+                </li>
+                {% endif %}
                 {% if can_snapshot and not instance.is_template or request.user.is_superuser and show_settings or can_clone %}
                 <li class="dropdown" role="presentation" id="vm-operations">
                     <button data-job-action type="button" class="nav-link dropdown-toggle px-2" data-bs-toggle="dropdown" aria-expanded="false">{% bs_icon 'layers' %} {% trans "Operations" %}</button>
@@ -172,11 +177,12 @@
             {% if request.user.is_superuser and show_settings %}{% include 'instances/network_tab.html' %}{% endif %}
             {% if show_settings %}{% include 'instances/settings_tab.html' %}{% endif %}
             {% if not can_change and can_see_details and not instance.is_template %}{% include 'instances/stats_tab.html' %}{% endif %}
+            {% if request.user.is_superuser and not instance.is_template %}{% include "instances/logs_tab.html" %}{% endif %}
             {% if backups %}{% include 'vmbackups/vm_tab.html' %}{% endif %}
 
         </div>
     </div>
-            {% if can_snapshot and not instance.is_template %}{% include "instances/operation_dialog.html" with operation="snapshots" heading=_("Snapshots") pane="instances/snapshots_tab.html" %}{% endif %}
+            {% if can_snapshot and not instance.is_template %}{% include "instances/operation_dialog.html" with operation="snapshots" heading=_("Snapshots") pane="instances/snapshot_loader.html" %}{% endif %}
             {% if request.user.is_superuser and show_settings %}{% include "instances/operation_dialog.html" with operation="migrate" heading=_("Migrate") pane="instances/migrate_tab.html" %}{% endif %}
             {% if can_clone %}{% include "instances/operation_dialog.html" with operation="clone" heading=_("Clone") pane="instances/clone_tab.html" %}{% endif %}
     {% if request.user.is_superuser and not instance.is_template %}

@@ -1,8 +1,30 @@
 {% extends "base.html" %}
-{% load i18n static %}
+{% load i18n static common_tags %}
 {% block title %}{{ instance.name }}{% endblock %}
 {% block page_heading %}{{ instance.name }}{% endblock %}
 {% block content %}
 <div id="vm-job" data-stale="{% trans 'VM job status unavailable. Retrying automatically.' %}" role="status">{% include "vm_job_progress.html" %}</div>
+{% if limited and show_details %}
+<section class="card card-body" id="vm-limited">
+  <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
+    <h2 class="h5 mb-0">{% trans "Overview" %}</h2>
+    <span class="badge text-bg-secondary">{% trans "Read-only" %}</span>
+    {% if request.user.is_superuser %}<a class="ms-auto" href="{% url 'admin:logs' %}?q={{ instance.uuid|urlencode }}">{% trans "Logs" %}</a>{% endif %}
+  </div>
+  <dl class="mb-0 text-break">
+    <dt>UUID</dt><dd class="font-monospace">{{ instance.uuid }}</dd>
+    {% if request.user.is_superuser %}<dt>{% trans "Host" %}</dt><dd>{{ instance.compute.name }}</dd>
+    {% if instance.vm_group %}<dt>{% trans "VM group" %}</dt><dd>{{ instance.vm_group }}</dd>{% endif %}{% endif %}
+  </dl>
+  {% if saved %}
+  <h3 class="h6 border-top pt-3">{% trans "Last recorded settings" %} · {{ saved.at|when }}</h3>
+  <dl class="row mb-0">
+    {% if saved.cpus %}<div class="col-sm"><dt>CPU</dt><dd>{{ saved.cpus }} vCPU</dd></div>{% endif %}
+    {% if saved.memory %}<div class="col-sm"><dt>{% trans "Memory" %}</dt><dd>{{ saved.memory }} {{ saved.unit }}</dd></div>{% endif %}
+    {% if saved.disks %}<div class="col-sm"><dt>{% trans "Disks" %}</dt><dd>{{ saved.disks|join:", " }}</dd></div>{% endif %}
+  </dl>
+  {% else %}<p class="text-body-secondary mb-0">{% trans "No saved configuration has been recorded yet." %}</p>{% endif %}
+</section>
+{% endif %}
 {% endblock %}
 {% block script %}<script src="{% static 'js/vm_job_status.js' %}" defer></script>{% endblock %}

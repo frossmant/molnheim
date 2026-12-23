@@ -1,7 +1,7 @@
 {% load i18n common_tags %}
 {% load operations %}
 {% load vm_states %}
-<div class="tab-pane" id="snapshots" role="tabpanel">
+<div class="snapshot-content">
     {% with busy=instance.snapshot_jobs held=instance.held_by_job %}
     {% vm_state instance.status as state %}
     <div class="card">
@@ -9,6 +9,9 @@
             {# the VM's history, newest first: now, where a new snapshot is taken, then each snapshot; the VM goes on from the filled one #}
             {% if busy %}
             <div class="alert alert-warning" role="status">{% trans "A disk job is running on this VM; snapshot actions are unavailable until it ends." %}</div>
+            {% endif %}
+            {% if instance.snapshot_warning %}
+            <div class="alert alert-warning" role="status">{% trans "External snapshots unavailable" %} · {{ instance.snapshot_warning }}</div>
             {% endif %}
             <div class="snap-line">
                 <div class="snap-node">

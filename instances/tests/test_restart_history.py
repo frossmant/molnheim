@@ -70,9 +70,29 @@ class HistoryTests(WithTestDriver):
     def test_overview_only_offers_pending_fixes(self, _filters, _caps):
         url = reverse("instances:instance", args=[self.vm.pk])
         with patch("instances.fixes.pending_findings", return_value=[]):
-            self.assertNotContains(self.client.get(url), 'id="fix-dialog"')
+            page = self.client.get(url)
+            self.assertNotContains(page, 'id="fix-dialog"')
+            self.assertContains(page, 'id="logs-tab"', count=1)
+            self.assertContains(page, 'id="logs_table"', count=1)
+        viewer = get_user_model().objects.create_user("viewer")
+        viewer.userinstance_set.create(instance=self.vm)
+        self.client.force_login(viewer)
+        self.assertNotContains(self.client.get(url), 'id="logs_table"')
+        self.client.force_login(self.admin)
         with patch("instances.fixes.pending_findings", return_value=[("agent", None, "signature", "agent")]):
             self.assertContains(self.client.get(url), 'data-bs-target="#fix-dialog"')
+
+    def test_clean_comparison_reused_until_either_xml_changes(self):
+        from instances.drift import live_drift
+
+        xml = f"<domain><uuid>{self.vm.uuid}</uuid></domain>"
+        with patch("vrtManager.instance.drift.drift", return_value=[]) as compare:
+            live_drift(xml, xml)
+            live_drift(xml, xml)
+            compare.assert_called_once()
+            live_drift(xml + " ", xml)
+            live_drift(xml, xml + " ")
+            self.assertEqual(compare.call_count, 3)
 
     def test_each_saved_definition_is_kept_once_with_what_the_panel_did(self):
         page = reverse("instances:history", args=[self.vm.pk])

@@ -16,6 +16,20 @@ LABELS = {
 }
 
 
+def live_drift(running, saved):
+    """Reuse a clean comparison only for this exact pair. Never cache XML or secrets."""
+    from django.core.cache import cache
+    from vrtManager.instance.drift import drift
+
+    key = "vm-clean-v1:" + hashlib.sha256(running.encode()).hexdigest() + ":" + hashlib.sha256(saved.encode()).hexdigest()
+    if cache.get(key):
+        return []
+    rows = drift(running, saved)
+    if not rows:
+        cache.set(key, True, 600)
+    return rows
+
+
 def seen(rows):
     """What a page showed: the running VM's settings are saved only while it is the same."""
     return hashlib.sha256(repr(rows).encode()).hexdigest()

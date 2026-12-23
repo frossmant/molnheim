@@ -40,6 +40,8 @@
                     const content = await response.text();
                     progress.hidden = false;
                     if (progress.innerHTML !== content) progress.innerHTML = content;
+                    // Stop all live pollers and switch to the database-only page once.
+                    if (workspace && progress.querySelector("[data-limited]")) return location.reload();
                     const restart = progress.querySelector("[data-restarting]");
                     if (workspace && !workspace.hidden && !(restart && workspace.hasAttribute("data-restarting"))) {
                         for (const dialog of workspace.querySelectorAll(".modal.show")) {

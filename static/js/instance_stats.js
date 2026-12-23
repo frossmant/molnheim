@@ -97,6 +97,7 @@
         function note(text) {
             tbody.empty().append($("<tr>").append($("<td colspan='4' class='text-body-secondary'>").text(text)));
         }
+        note(table.dataset.loading);
         $.getJSON(table.dataset.url, function (data) {
             if (!data.length) {
                 note(table.dataset.empty);

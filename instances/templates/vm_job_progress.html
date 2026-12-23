@@ -1,9 +1,11 @@
 {% load i18n common_tags operations %}
-<section class="card card-body mb-3" {% if restarting %}data-restarting{% endif %}>
+<section class="card card-body mb-3" {% if restarting %}data-restarting{% elif limited %}data-limited{% endif %}>
   <h2 class="h5"><i class="bi bi-{{ activity.icon }} text-info"></i> {{ activity.label }}</h2>
   {% if restarting %}
   <p>{% blocktrans %}Settings are read-only during restart. The job waits up to {{ wait_minutes }} minutes for a graceful shutdown. It never forces the VM off.{% endblocktrans %}</p>
   {% if can_open_console %}<p>{% trans "If the guest is stuck, shut it down from the console. The job starts the VM with its saved settings once it powers off. Rebooting inside the guest keeps the old settings." %}</p>{% endif %}
+  {% elif limited %}
+  <p>{% trans "Read-only view during disk operations. Live checks and changes resume automatically when the job ends." %}</p>
   {% else %}
   <p>{% trans "Live details and VM actions are paused until the job ends. This page will refresh automatically." %}</p>
   {% endif %}

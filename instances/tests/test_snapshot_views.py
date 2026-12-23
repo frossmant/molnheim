@@ -122,7 +122,15 @@ class SnapshotTabTestCase(TestCase):
             proxy.get_max_cpus.return_value = [1]
             proxy.get_vcpus.return_value = {}
             proxy.get_console_type.return_value = "vnc"
-            response = self.client.get(reverse("instances:instance", args=[self.instance.id]))
+            url = reverse("instances:instance", args=[self.instance.id])
+            proxy.instance.snapshotNum.return_value = len(external) + len(internal)
+            self.overview = self.client.get(url)
+            proxy.get_snapshot.assert_not_called()
+            proxy.get_snapshot_jobs.assert_not_called()
+            response = self.client.get(url, {"fragment": "snapshots"})
+            if response.status_code == 409:
+                self.assertContains(self.overview, "data-limited")
+                return lxml_html.fromstring(self.overview.content)
         self.assertEqual(response.status_code, 200)
         self.proxy = proxy
         return lxml_html.fromstring(response.content)
@@ -155,8 +163,8 @@ class SnapshotTabTestCase(TestCase):
         self.assertEqual(
             flags, sorted([libvirt.VIR_DOMAIN_SNAPSHOT_LIST_INTERNAL, libvirt.VIR_DOMAIN_SNAPSHOT_LIST_EXTERNAL])
         )
-        self.assertEqual(doc.xpath("normalize-space(//span[contains(., ' snapshots')][not(*[contains(., ' snapshots')])])"),
-                         "2 snapshots")
+        self.assertContains(self.overview, "2 snapshots")
+        self.assertTrue(doc.xpath("//ol[@id='snapshot-list']"))
 
     def test_a_failed_job_query_still_renders_the_tab(self):
         # the actions themselves check for jobs again and refuse if that fails
@@ -175,6 +183,7 @@ class SnapshotTabTestCase(TestCase):
             <driver type="qcow2"/><target dev="vda"/></disk></devices></domain>""")
         self.assertIn("Disk vda is not a file", doc.text_content())
         self.assertTrue(doc.xpath("//button[@name='snapshot' and @disabled]"))
+        doc = lxml_html.fromstring(self.overview.content)
         self.assertFalse(doc.xpath("//input[@name='vm_group' and not(@type='hidden')]"))
         self.assertTrue(doc.xpath("//input[@name='vm_group' and @type='hidden']"))
 
@@ -186,7 +195,7 @@ class SnapshotTabTestCase(TestCase):
                 self.assertEqual((box.get("checked") is not None, box.get("disabled") is None), (offered, offered))
 
     def test_memory_checkbox_only_for_a_running_vm(self):
-        checkbox = "//div[@id='snapshots']//input[@name='memory']"  # the Resize tab has a memory field too
+        checkbox = "//div[@class='snapshot-content']//input[@name='memory']"  # the Resize tab has a memory field too
         self.assertFalse(self.page(status=1).xpath(checkbox)[0].get("disabled"))
         self.assertIsNotNone(self.page(status=5).xpath(checkbox)[0].get("disabled"))
 
@@ -198,7 +207,7 @@ class SnapshotTabTestCase(TestCase):
         self.assertNotIn("vda 25%", doc.text_content())
         self.assertNotIn(line, self.page(external=[self.snap("e")]).text_content())
         self.assertTrue(all(b.get("disabled") is not None
-                            for b in doc.xpath("//div[@id='snapshots']//button[@type='submit']")))
+                            for b in doc.xpath("//div[@class='snapshot-content']//button[@type='submit']")))
 
     def hold(self, state):
         key = f"instance:{self.instance.uuid}"
@@ -215,7 +224,7 @@ class SnapshotTabTestCase(TestCase):
                  ("internal only", {"internal": [self.snap("i")]}, ("snapshot", "revert_snapshot", "delete_snapshot")),
                  ("external only", {"external": [self.snap("e")]},
                   ("create_external_snapshot", "revert_external_snapshot", "delete_external_snapshot")))
-        buttons = "//div[@id='snapshots']//button[@type='submit']"
+        buttons = "//div[@class='snapshot-content']//button[@type='submit']"
 
         def enabled(doc, forms):
             return [bool(doc.xpath("//form[@action=$a]//button[@type='submit' and not(@disabled)]", a=form(name)))
@@ -235,8 +244,8 @@ class SnapshotTabTestCase(TestCase):
     def test_an_uncertain_job_keeps_the_buttons_disabled(self):
         self.hold(Operation.UNCERTAIN)
         doc = self.page(internal=[self.snap("i")], status=5)
-        self.assertTrue(doc.xpath("//button[@name='revert_snapshot']"))
-        self.assertFalse(doc.xpath("//div[@id='snapshots']//button[@type='submit'][not(@disabled)]"))
+        self.assertTrue(doc.xpath("//button[@name='revert_snapshot' and @disabled]"))
+        self.assertFalse(doc.xpath("//div[@class='snapshot-content']//button[@type='submit'][not(@disabled)]"))
 
     def test_one_list_newest_first_each_with_its_kind(self):
         doc = self.page(internal=[self.snap("i")], external=[self.snap("e", date=datetime(2026, 2, 1), memory=True)])

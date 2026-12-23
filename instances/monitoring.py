@@ -154,7 +154,8 @@ def sample_guests(host):
     flags = libvirt.VIR_DOMAIN_STATS_CPU_TOTAL | libvirt.VIR_DOMAIN_STATS_VCPU | libvirt.VIR_DOMAIN_STATS_BALLOON
     records = host.connection.getAllDomainStats(flags, libvirt.VIR_CONNECT_GET_ALL_DOMAINS_STATS_NOWAIT)
     from instances.activity import inventory_activity
-    from vrtManager.instance.drift import drift, is_running
+    from vrtManager.instance.drift import is_running
+    from .drift import live_drift
 
     busy = inventory_activity()
     guests = {vm.uuid: vm for vm in Instance.objects.select_related(None).filter(
@@ -173,7 +174,7 @@ def sample_guests(host):
                 xml = domain.XMLDesc(0)
                 vm.note_warnings(xml)
                 saved = domain.XMLDesc(libvirt.VIR_DOMAIN_XML_INACTIVE) if is_running(xml) else xml
-                differs = saved is not xml and bool(drift(xml, saved))
+                differs = saved is not xml and bool(live_drift(xml, saved))
                 SavedConfig.note(vm, saved, last=kept.get(vm.pk))
         except libvirtError:
             pass

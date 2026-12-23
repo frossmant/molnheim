@@ -1,0 +1,10 @@
+{% load i18n static %}{# below the password form: single sign-on, and a passkey where the browser can #}
+{% if single_sign_on or has_passkeys %}
+<div class="d-flex align-items-center gap-2 my-3 text-body-secondary small"><hr class="flex-grow-1 my-0">{% trans "or" %}<hr class="flex-grow-1 my-0"></div>
+{% if single_sign_on %}<a class="btn btn-outline-primary w-100 py-2 mb-2" href="{% url 'accounts:oidc_start' %}{% if next %}?next={{ next|urlencode }}{% endif %}"><i class="bi bi-person-badge me-1" aria-hidden="true"></i> {% blocktrans with name=single_sign_on_name %}Sign in with {{ name }}{% endblocktrans %}</a>{% endif %}
+{% if has_passkeys %}<div data-passkey hidden data-options="{% url 'accounts:passkey_sign_in_options' %}" data-done="{% url 'accounts:passkey_sign_in' %}" data-next="{{ next }}"
+     data-failed="{% trans "The passkey was not accepted. Sign in with your password." %}" data-stopped="{% trans "No passkey was used." %}">{% csrf_token %}
+    <button type="button" class="btn btn-outline-primary w-100 py-2"><i class="bi bi-fingerprint me-1" aria-hidden="true"></i> {% trans "Sign in with a passkey" %}</button>
+    <div class="small text-danger mt-1" role="status"></div></div>
+<script src="{% static 'js/passkeys.js' %}"></script>{% endif %}
+{% endif %}

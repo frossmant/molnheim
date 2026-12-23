@@ -27,9 +27,12 @@ from . import CDROM_BUSES, from_script, get_safe_redirect
 
 
 def folder_params(request):
+    params = {}
     if request.GET.get("group"):
-        return {"vm_group": request.GET["group"], "cluster_id": request.GET.get("cluster_id", "")}
-    return {}
+        params = {"vm_group": request.GET["group"], "cluster_id": request.GET.get("cluster_id", "")}
+    if request.GET.get("apart", "").isdecimal():
+        params["apart"] = request.GET["apart"][:18]
+    return params
 
 
 def in_maintenance(request, compute):
@@ -79,14 +82,15 @@ def create_instance_select_type(request, compute_id):
                     with audit(request, compute, f"VM {name}", "define from XML", instance=name) as entry:
                         compute.refuse_new_vms()  # put in maintenance since the page was opened
                         check_hostdevs(conn, name, [util.xml_tree(xml)])
-                        from instances.jobs import check_vm_folder
+                        from instances.jobs import check_vm_folder, join_rule
                         folder = folder_params(request)
                         check_vm_folder(compute, folder)
                         conn._defineXML(xml)
                         refresh_instance_database(compute)
                         instance = compute.instance_set.get(name=name)
                         entry.uuid = instance.uuid
-                        if folder:
+                        join_rule(instance, folder)
+                        if folder.get("vm_group"):
                             instance.vm_group = folder["vm_group"]
                             instance.save(update_fields=["vm_group"])
                             entry.action += f" in {instance.vm_group}"

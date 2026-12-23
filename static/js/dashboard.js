@@ -20,22 +20,129 @@
     const menu = document.getElementById("widget-menu");
     const id = menu.dataset.user;
     const get = key => { try { return localStorage.getItem(key); } catch { return null; } };
-    document.querySelectorAll("[data-widget]").forEach(panel => {
-        const key = "molnheim.widget." + id + "." + panel.dataset.widget;
-        const label = document.createElement("label");
-        label.className = "d-block text-nowrap py-1";
-        const input = document.createElement("input");
-        input.type = "checkbox";
-        input.className = "form-check-input me-2";
-        input.checked = get(key) !== "off";
-        panel.hidden = !input.checked;
-        input.addEventListener("change", () => {
-            panel.hidden = !input.checked;
-            try { localStorage.setItem(key, input.checked ? "on" : "off"); } catch {}
+    // The sections, in the order the reader gave them: a list of the page's own, and one of the cards in .dash-panels
+    const orderKey = "molnheim.widgets." + id;
+    const nameOf = item => item.dataset.widget || "lists";
+    const lists = [];
+    function saveOrder() {
+        try { localStorage.setItem(orderKey, JSON.stringify(lists.map(list => [...list.box.children].map(row => row.dataset.name)))); } catch {}
+    }
+    function place(list) {
+        const items = [...list.box.children].map(row => list.items.get(row.dataset.name));
+        const mark = document.createComment("");
+        list.items.values().next().value.parentElement.insertBefore(mark, list.first());
+        mark.after(...items);
+        mark.remove();
+        [...list.box.children].forEach((row, i, rows) => {
+            row.querySelector("[data-up]").disabled = i === 0;
+            row.querySelector("[data-down]").disabled = i === rows.length - 1;
         });
-        label.append(input, panel.querySelector("h2")?.textContent || panel.dataset.widget);
-        menu.append(label);
+    }
+    function widgetList(items, saved) {
+        const box = document.createElement("div");
+        const list = {box, items: new Map(items.map(item => [nameOf(item), item]))};
+        list.first = () => [...list.items.values()].reduce((a, b) => a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_PRECEDING ? b : a);
+        list.original = [...list.items.keys()];
+        lists.push(list);
+        const known = (Array.isArray(saved) ? saved : []).filter(name => list.items.has(name));
+        // one new since the order was kept comes after the one it follows on the page
+        list.original.forEach((name, i) => { if (!known.includes(name)) known.splice(i ? known.indexOf(list.original[i - 1]) + 1 : 0, 0, name); });
+        let dragged = null;
+        for (const name of known) {
+            const item = list.items.get(name);
+            const row = document.createElement("div");
+            row.dataset.name = name;
+            row.draggable = true;
+            const head = document.createElement("div");
+            head.className = "widget-row d-flex align-items-center gap-1 text-nowrap py-1";
+            const title = item.dataset.widgetGroup || item.querySelector("h2")?.textContent || name;
+            const grip = document.createElement("i");
+            grip.className = "bi bi-grip-vertical text-body-secondary";
+            grip.title = menu.dataset.help;
+            head.append(grip);
+            const label = document.createElement("label");
+            label.className = "flex-grow-1 me-3";
+            if (item.dataset.widget) {
+                const key = "molnheim.widget." + id + "." + name;
+                const input = document.createElement("input");
+                input.type = "checkbox";
+                input.className = "form-check-input me-2";
+                input.checked = get(key) !== "off";
+                item.hidden = !input.checked;
+                input.addEventListener("change", () => {
+                    item.hidden = !input.checked;
+                    try { localStorage.setItem(key, input.checked ? "on" : "off"); } catch {}
+                });
+                label.append(input);
+            }
+            label.append(title);
+            head.append(label);
+            for (const [way, icon] of [["up", "bi-chevron-up"], ["down", "bi-chevron-down"]]) {
+                const button = document.createElement("button");
+                button.type = "button";
+                button.className = "btn btn-sm btn-link p-0";
+                button.dataset[way] = "";
+                const text = menu.dataset[way].replace("%(name)s", title.trim());
+                button.title = text;
+                button.setAttribute("aria-label", text);
+                button.append(Object.assign(document.createElement("i"), {className: "bi " + icon}));
+                button.addEventListener("click", () => {
+                    if (way === "up") row.previousElementSibling?.before(row);
+                    else row.nextElementSibling?.after(row);
+                    place(list);
+                    saveOrder();
+                    (button.disabled ? row.querySelector("button:not(:disabled)") : button)?.focus();
+                });
+                head.append(button);
+            }
+            row.append(head);
+            row.addEventListener("dragstart", event => {
+                event.stopPropagation();
+                dragged = row;
+                event.dataTransfer.effectAllowed = "move";
+                event.dataTransfer.setData("text/plain", name);
+                row.classList.add("opacity-50");
+            });
+            row.addEventListener("dragover", event => {
+                if (!dragged || dragged === row) return;  // one of another list is not for here
+                event.preventDefault();
+                const middle = row.getBoundingClientRect().top + row.offsetHeight / 2;
+                if (event.clientY < middle) row.before(dragged); else row.after(dragged);
+            });
+            row.addEventListener("dragend", event => {
+                event.stopPropagation();
+                row.classList.remove("opacity-50");
+                dragged = null;
+                place(list);
+                saveOrder();
+            });
+            box.append(row);
+        }
+        box.addEventListener("dragover", event => { if (dragged) event.preventDefault(); });
+        box.addEventListener("drop", event => event.preventDefault());
+        return list;
+    }
+    let savedOrder = [];
+    try { savedOrder = JSON.parse(get(orderKey)) || []; } catch {}
+    const cards = document.querySelector("[data-widget-group]");
+    const outer = widgetList([...document.querySelectorAll("[data-widget], [data-widget-group]")].filter(item => !item.parentElement.closest("[data-widget-group]")), savedOrder[0]);
+    const inner = widgetList([...cards.querySelectorAll("[data-widget]")], savedOrder[1]);
+    inner.box.className = "ms-4";
+    outer.box.querySelector('[data-name="lists"]').append(inner.box);
+    menu.append(outer.box);
+    const again = document.createElement("button");
+    again.type = "button";
+    again.className = "btn btn-sm btn-link px-0";
+    again.textContent = menu.dataset.reset;
+    again.addEventListener("click", () => {
+        for (const list of lists) {
+            list.box.append(...list.original.map(name => [...list.box.children].find(row => row.dataset.name === name)));
+            place(list);
+        }
+        try { localStorage.removeItem(orderKey); } catch {}
     });
+    menu.append(again);
+    lists.forEach(place);
     function favorites() {
         let count = 0;
         document.querySelectorAll("[data-star]").forEach(link => {

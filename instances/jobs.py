@@ -318,6 +318,7 @@ def record_vm(op, owner):
         if op.params.get("vm_group") and not vm.vm_group:
             vm.vm_group = op.params["vm_group"]
             vm.save(update_fields=["vm_group"])
+        join_rule(vm, op.params)
         if owner and op.user_id:
             UserInstance.objects.get_or_create(instance=vm, user_id=op.user_id,
                                                defaults={"is_delete": True, "is_change": True, "is_vnc": True})
@@ -1018,6 +1019,16 @@ def _disk_io(params):
         raise util.OperationError(_("Disk cache %(cache)s does not go with disk I/O native, which Settings set: "
                                     "choose none or directsync"), cache=params["cache_mode"])
     return io_mode
+
+
+def join_rule(vm, params):
+    """The new VM is kept apart from the VMs of the rule chosen with its host, if the rule is still its cluster's."""
+    from computes.models import ApartRule
+
+    if params.get("apart"):
+        rule = ApartRule.objects.select_related("cluster").filter(pk=params["apart"]).first()
+        if rule and rule.cluster.contains(vm.compute):
+            rule.instances.add(vm)
 
 
 def check_vm_folder(compute, params):

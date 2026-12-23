@@ -127,6 +127,7 @@ class ShownTests(TestCase):
 
     def sampled(self, running, saved):
         domain = Mock()
+        domain.snapshotNum.return_value = 0
         domain.UUIDString.return_value = self.vm.uuid
         domain.XMLDesc.side_effect = lambda flags: saved if flags & VIR_DOMAIN_XML_INACTIVE else running
         self.host.connection = Mock()

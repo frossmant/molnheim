@@ -34,7 +34,7 @@ class StatsTabTests(SimpleTestCase):
             with self.subTest(superuser=superuser):
                 doc = tab(superuser=superuser)
                 self.assertFalse(doc.xpath("//table[@id='logs_table']"))
-                self.assertEqual(len(doc.xpath("//section[@class='col-12']")), 5)
+                self.assertEqual(len(doc.xpath("//section[@class='col-12'][not(ancestor::*[@id='usage-past'])]")), 5)
 
     def test_the_logs_link_to_all_of_the_vm_s_rows(self):
         self.assertEqual(tab(logs=True).xpath("//a[text()=\"All of this VM's logs\"]/@href"), [f"/admin/logs/?q={UUID}"])

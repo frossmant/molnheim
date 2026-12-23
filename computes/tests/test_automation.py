@@ -32,6 +32,7 @@ class AutomationTests(TestCase):
         from unittest.mock import Mock
 
         domain = Mock()
+        domain.snapshotNum.return_value = 0
         domain.UUIDString.return_value = self.vm.uuid
         domain.XMLDesc.return_value = '<domain><devices><disk type="block"><target dev="vda"/></disk></devices></domain>'
         self.a.connection = Mock()

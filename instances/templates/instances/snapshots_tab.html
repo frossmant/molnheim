@@ -132,7 +132,7 @@
                 {% endif %}
             </div>
             {% if instance.internal_snapshots and instance.status != 5 %}<p class="small text-body-secondary mt-1 mb-0">{% trans "Shut the VM down to revert to an internal snapshot." %}</p>{% endif %}
-            <p class="small text-body-secondary mt-2 mb-0">{% trans "A VM with snapshots cannot be migrated." %}</p>
+            <p class="small text-body-secondary mt-2 mb-0">{% trans "A VM with snapshots cannot be migrated." %}{% if request.user.is_superuser %} <a href="{% url 'instances:snapshot_schedule_new' %}?vm={{ instance.pk }}">{% trans "Take them by a schedule" %}</a>{% endif %}</p>
         </div>
     </div>
     {% endwith %}

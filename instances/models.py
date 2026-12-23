@@ -68,6 +68,9 @@ class Instance(models.Model):
     agent_acknowledged = models.BooleanField(default=False, editable=False)
     disk_acknowledged = models.BooleanField(default=False, editable=False)
     open_findings = models.JSONField(default=list, editable=False)
+    # when its oldest snapshot was taken, as the monitor last read it, and that time once acknowledged
+    oldest_snapshot = models.DateTimeField(null=True, editable=False)
+    snapshots_acknowledged = models.DateTimeField(null=True, editable=False)
     disk_warning = models.TextField(blank=True, default="")
     # "state:reason" of the fault (instances.states.REASONS) last alerted; empty without one (instances.jobs.watch_faults)
     fault = models.CharField(max_length=16, blank=True, default="")
@@ -663,6 +666,37 @@ class HostSample(models.Model):
         ]
 
 
+class VMSample(models.Model):
+    """What a VM used, averaged since the reading before: one per five minutes for a week, per hour for
+    60 days and per day for a year (usage.retain)."""
+    RAW, HOURLY, DAILY = 0, 1, 2
+
+    instance = models.ForeignKey(Instance, on_delete=models.CASCADE, related_name="usage_samples")
+    at = models.DateTimeField()
+    level = models.PositiveSmallIntegerField(default=RAW)
+    cpu = models.FloatField(null=True)  # % of its vCPUs
+    memory = models.FloatField(null=True)  # % of its RAM used, as the guest reports it
+    disk_io = models.FloatField(null=True)  # MB/s, read and written
+    network = models.FloatField(null=True)  # Mbit/s, in and out
+    disk_bytes = models.BigIntegerField(null=True)  # what its disks take on their storage
+
+    class Meta:
+        indexes = [models.Index(fields=["instance", "at"], name="vm_sample_series"),
+                   models.Index(fields=["level", "at"], name="vm_sample_retention")]
+
+
+class PoolSample(models.Model):
+    """A storage pool's space on a day, as last read that day."""
+    compute = models.ForeignKey(Compute, on_delete=models.CASCADE)
+    name = models.CharField(max_length=255)
+    day = models.DateField()
+    capacity = models.BigIntegerField()
+    used = models.BigIntegerField()
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["compute", "name", "day"], name="one_pool_sample_a_day")]
+
+
 class HostAlarm(models.Model):
     """One incident per condition until a successful reading clears it."""
     compute = models.ForeignKey(Compute, on_delete=models.CASCADE)
@@ -755,3 +789,48 @@ class PowerSchedule(models.Model):
     due = models.DateTimeField(db_index=True)
     daily = models.BooleanField(default=False)
     uuid = models.CharField(max_length=36)
+
+
+class SnapshotPolicy(models.Model):
+    """External snapshots of the chosen VMs, or of those with a tag, on the chosen days; the newest of each VM's
+    are kept (instances.snapshot_schedule). Its jobs run as its owner, a superuser."""
+
+    name = models.CharField(max_length=64, unique=True)
+    instances = models.ManyToManyField(Instance, blank=True, related_name="snapshot_policies")
+    tag = models.ForeignKey("computes.Tag", on_delete=models.PROTECT, null=True, blank=True, related_name="snapshot_policies")
+    time = models.TimeField()  # in the panel's time zone
+    weekdays = models.CharField(max_length=7, default="0123456")  # Monday is 0
+    keep = models.PositiveSmallIntegerField(default=3)
+    enabled = models.BooleanField(default=True)
+    owner = models.ForeignKey("auth.User", on_delete=models.SET_NULL, null=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.name
+
+    def vms(self):
+        chosen = self.tag.instances if self.tag_id else self.instances
+        return chosen.filter(is_template=False).select_related("compute").order_by("name")
+
+
+class SnapshotRun(models.Model):
+    """A schedule's snapshot of one VM on one day."""
+
+    SUBMITTED, TAKEN, FAILED, SKIPPED, DELETED = "submitted", "taken", "failed", "skipped", "deleted"
+    LABELS = {SUBMITTED: _("Running"), TAKEN: _("Kept"), FAILED: _("Failed"), SKIPPED: _("Skipped"), DELETED: _("Deleted")}
+
+    policy = models.ForeignKey(SnapshotPolicy, on_delete=models.CASCADE, related_name="runs")
+    instance = models.ForeignKey(Instance, on_delete=models.CASCADE, related_name="snapshot_runs")
+    day = models.DateField()
+    name = models.CharField(max_length=128)
+    state = models.CharField(max_length=12)
+    note = models.JSONField(default=list)
+    operation = models.ForeignKey("operations.Operation", on_delete=models.SET_NULL, null=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["policy", "instance", "day"], name="one_snapshot_run_per_day")]
+
+    @property
+    def label(self):
+        return self.LABELS[self.state]

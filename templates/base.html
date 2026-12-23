@@ -14,7 +14,7 @@
 
     <!-- Bootstrap Core CSS -->
     {# error pages render without app_settings: they get zephyr #}
-    {% with theme=panel_theme|default:"zephyr" %}<link href="{% static "css/themes/"|add:theme|add:".min.css" %}" rel="stylesheet" id="molnheim_css">{% endwith %}
+    {% include "theme_css.html" %}
 
     <!-- Molnheim CSS -->
     <link href="{% static "css/molnheim.css" %}" rel="stylesheet">

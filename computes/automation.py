@@ -11,6 +11,7 @@ from lxml import etree
 from instances.models import HostSample
 from operations import claims, jobs
 from vrtManager.instance import HOST_DEVICES
+from .apart import Apart
 from .balance import propose
 from .models import Cluster
 from .reach import Reach
@@ -63,7 +64,7 @@ def move_candidate(hosts, guests, loads, room, sizes, now):
                    and safe_destination(vm, host, reach)}
         if targets:
             candidates.append((vm.pk, vm.compute_id, vm.info[2], vm.info[3], targets))
-    moves, _ = propose(loads, candidates, room, sizes)
+    moves, _ = propose(loads, candidates, room, sizes, Apart.read())
     return moves[0] if moves else None
 
 

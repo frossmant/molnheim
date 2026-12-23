@@ -486,6 +486,12 @@ if ldap_env.enabled():
     if "django_auth_ldap.backend.LDAPBackend" not in AUTHENTICATION_BACKENDS:
         AUTHENTICATION_BACKENDS.append("django_auth_ldap.backend.LDAPBackend")
 
+# Single sign-on with OpenID Connect from the environment (MOLNHEIM_OIDC_ENABLED=1 and MOLNHEIM_OIDC_*,
+# molnheim/oidc_env.py, doc/sso.md); {} when off
+from molnheim import oidc_env  # noqa: E402
+
+OIDC = oidc_env.oidc_settings(os.environ)
+
 # This installation's own settings: config/local_settings.py, which updates do not
 # change (Docker keeps it in the config volume). It runs here, after the defaults
 # above and with their names, so it sets or changes any of them, for example

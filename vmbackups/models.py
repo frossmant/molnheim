@@ -15,6 +15,13 @@ from vrtManager.backup import backup_prefix
 JOB_CANCELLED = gettext_noop("The job was cancelled")
 
 
+def test_copies():
+    """The UUIDs of the VMs a restore test made and removes again."""
+    return [intent["uuid"] for intent in Operation.objects.filter(
+        kind="backup.test", state__in=[*Operation.ACTIVE, Operation.UNCERTAIN], resolution="").values_list("intent", flat=True)
+        if intent.get("uuid")]
+
+
 class BackupTarget(models.Model):
     """Storage the backups go to: a pool on each compute that sees it."""
 
@@ -44,6 +51,12 @@ class BackupTargetPool(models.Model):
         constraints = [models.UniqueConstraint(fields=["target", "compute"], name="one_pool_per_target_and_compute")]
 
 
+def both_targets(first, second):
+    """The hosts, not in maintenance first, that have a pool of both targets."""
+    return list(Compute.objects.filter(backuptargetpool__target=first).filter(backuptargetpool__target=second)
+                .order_by(models.F("maintenance_since").asc(nulls_first=True), "name"))
+
+
 class BackupPolicy(models.Model):
     """A schedule: its VMs (those chosen, every VM of a compute, or every VM with a tag) backed
     up into its target once a day at its time, the newest keep of each VM
@@ -63,6 +76,13 @@ class BackupPolicy(models.Model):
     full_every = models.PositiveSmallIntegerField(default=1)  # a full backup every N; the others incremental
     frozen = models.BooleanField(default=False)
     enabled = models.BooleanField(default=True)
+    # its VMs whose newest backup is restored and started in a week, as a test (jobs.TestBackup); 0: none
+    test_weekly = models.PositiveSmallIntegerField(default=0)
+    # each VM's newest backup copied, as a full one, to a second target that keeps them by its own numbers
+    copy_target = models.ForeignKey(BackupTarget, on_delete=models.PROTECT, null=True, blank=True, related_name="copy_policies")
+    copy_keep = models.PositiveSmallIntegerField(default=7)
+    copy_keep_weekly = models.PositiveSmallIntegerField(default=0)
+    copy_keep_monthly = models.PositiveSmallIntegerField(default=0)
     owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -73,9 +93,10 @@ class BackupPolicy(models.Model):
         return self.name
 
     def vms(self):
-        """Its VMs now: a compute's or a tag's are those it has at this moment, templates left out."""
+        """Its VMs now: a compute's or a tag's are those it has at this moment, templates and the copies of a
+        restore test left out."""
         if self.compute_id:
-            return Instance.objects.filter(compute_id=self.compute_id, is_template=False).order_by("name")
+            return Instance.objects.filter(compute_id=self.compute_id, is_template=False).exclude(uuid__in=test_copies()).order_by("name")
         if self.tag_id:
             return Instance.objects.filter(tags=self.tag_id, is_template=False).order_by("name")
         return self.instances.select_related("compute").order_by("name")
@@ -165,6 +186,8 @@ class Backup(models.Model):
     policy = models.ForeignKey(BackupPolicy, on_delete=models.SET_NULL, null=True, related_name="backups")
     # an incremental backup's base; its disk files have the parent's as backing files
     parent = models.ForeignKey("self", on_delete=models.SET_NULL, null=True, related_name="children")
+    copy_of = models.ForeignKey("self", on_delete=models.SET_NULL, null=True, related_name="copies")
+    copy_policy = models.ForeignKey(BackupPolicy, on_delete=models.SET_NULL, null=True, related_name="copies")  # that keeps it
     checkpoint = models.CharField(max_length=64, blank=True)  # the VM's checkpoint made with it
     # whose job made it: a VM owner's own backups count in their backup quota
     taken_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="+")
@@ -218,3 +241,26 @@ class BackupFile(models.Model):
     capacity = models.BigIntegerField(default=0)
     size = models.BigIntegerField(default=0)
     sha256 = models.CharField(max_length=64, blank=True)
+
+
+class RestoreTest(models.Model):
+    """A schedule's backup restored as a VM without a network and started, to see that it does."""
+
+    SUBMITTED, PASSED, FAILED, SKIPPED = "submitted", "passed", "failed", "skipped"
+    LABELS = {SUBMITTED: _("Running"), PASSED: _("Passed"), FAILED: _("Failed"), SKIPPED: _("Skipped")}
+
+    policy = models.ForeignKey(BackupPolicy, on_delete=models.CASCADE, related_name="tests")
+    instance = models.ForeignKey(Instance, on_delete=models.CASCADE, related_name="restore_tests")
+    backup = models.ForeignKey(Backup, on_delete=models.SET_NULL, null=True, related_name="tests")
+    taken_at = models.DateTimeField()  # when the backup was, which may be deleted
+    operation = models.ForeignKey(Operation, on_delete=models.SET_NULL, null=True)
+    at = models.DateTimeField(auto_now_add=True)
+    state = models.CharField(max_length=12)
+    note = models.JSONField(default=list)
+
+    class Meta:
+        ordering = ["-at", "-pk"]
+
+    @property
+    def label(self):
+        return self.LABELS[self.state]

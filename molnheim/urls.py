@@ -16,8 +16,9 @@ from appsettings.views import appsettings
 from computes import cluster
 from storages.views import storage_pools
 from console.views import console
-from instances import remediation, tuning, workspace
-from instances.attention import attention
+from molnheim.metrics import metrics
+from instances import forecast, remediation, tuning, workspace
+from instances.attention import acknowledge_snapshots, attention
 from instances.dashboard import alarms, dashboard, diagnostics
 from operations import views as operations_views
 
@@ -34,6 +35,8 @@ def api_not_found(request):
 urlpatterns = [
     path("storage-pools/", storage_pools, name="storage_pools"),
     path("tuning/", tuning.tuning, name="tuning"),
+    path("tuning/storage/", forecast.storage, name="storage_forecast"),
+    path("attention/snapshots/<int:pk>/", acknowledge_snapshots, name="acknowledge_snapshots"),
     path("tuning/host-qemu/", tuning.host_qemu, name="tuning_host_qemu"),
     path("tuning/remediate/", remediation.remediate, name="tuning_remediate"),
     path("tuning/<int:pk>/", tuning.review, name="tuning_review"),
@@ -57,6 +60,7 @@ urlpatterns = [
     path("i18n/", include("django.conf.urls.i18n")),
     path("logs/", include("logs.urls")),
     path("jobs/", include("operations.urls")),
+    path("metrics", metrics, name="metrics"),
     path("healthz", operations_views.healthz, name="healthz"),
     path("backups/", include("vmbackups.urls")),
     path('api/v1/', include("molnheim.urls-api")),

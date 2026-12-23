@@ -303,7 +303,7 @@ def finish(op, outcome, *, worker=None):
 
 
 # kinds whose failure the operator is told of (operations.alerts); every kind's uncertain end too
-ALERTED_FAILURES = ("backup.create", "backup.verify", "instance.recover_crash", "instance.auto_balance")
+ALERTED_FAILURES = ("backup.create", "backup.verify", "backup.test", "backup.copy", "instance.recover_crash", "instance.auto_balance")
 
 
 def _alert(op, outcome):

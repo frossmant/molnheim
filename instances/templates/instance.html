@@ -208,7 +208,7 @@
 <script src="{% static 'js/chart.umd.min.js' %}"></script>
 <script src="{% static 'js/charts.js' %}"></script>
 <script src="{% static 'js/poll.js' %}"></script>
-{% if can_see_details and not instance.is_template %}<script src="{% static 'js/instance_stats.js' %}"></script><script src="{% static 'js/vm_meters.js' %}"></script>{% endif %}
+{% if can_see_details and not instance.is_template %}<script src="{% static 'js/instance_stats.js' %}"></script><script src="{% static 'js/vm_meters.js' %}"></script><script src="{% static 'js/usage_charts.js' %}"></script>{% endif %}
 <script src="{% static 'js/instance_status.js' %}"></script>
 {% if can_see_details %}<script src="{% static 'js/vm_addresses.js' %}" data-url="{% url 'instances:nic_addresses' instance.id %}"></script>{% endif %}
 {% job_panel_script job_resource %}

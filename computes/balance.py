@@ -19,7 +19,7 @@ def _spread_of(load, size):
     return tuple(Fraction(part ** 2, max(whole, 1)) for part, whole in zip(load, size))
 
 
-def propose(loads, vms, room, sizes):
+def propose(loads, vms, room, sizes, apart=None):
     """The moves [(VM, source, target)] and the loads after them.
 
     loads: {host: (memory KiB, vCPUs)} that each host gives its running VMs,
@@ -34,7 +34,11 @@ def propose(loads, vms, room, sizes):
     their size (_spread_of): once the move that lowers it most, once the move
     that lowers it most for the memory it moves. The one that evens out the
     hosts more is taken, and of two that do it as well, the one that moves
-    less memory: small VMs rather than a large one."""
+    less memory: small VMs rather than a large one.
+
+    apart (computes.apart.Apart): the VMs to keep on different hosts. One
+    that shares a host with such a VM moves first, whatever the loads are,
+    and none moves to one."""
     memory = {vm[0]: vm[2] for vm in vms}
 
     def rank(plan):
@@ -42,21 +46,38 @@ def propose(loads, vms, room, sizes):
         spreads = [_spread_of(load, sizes[host]) for host, load in after.items()]
         return tuple(sum(part[i] for part in spreads) for i in (0, 1)), sum(memory[pk] for pk, _source, _target in moves)
 
-    return min((_steps(loads, vms, room, sizes, per_memory) for per_memory in (False, True)), key=rank)
+    return min((_steps(loads, vms, room, sizes, per_memory, apart.copy() if apart else None) for per_memory in (False, True)), key=rank)
 
 
-def _steps(loads, vms, room, sizes, per_memory):
+def _steps(loads, vms, room, sizes, per_memory, apart=None):
     """The moves and the loads after them, a move at a time while one lowers
     the sums (_spread_of); each VM moves at most once."""
     loads = {host: list(load) for host, load in loads.items()}
     room = dict(room)
     left, moves = sorted(vms), []
+
+    def take(vm, target):
+        pk, source, ram, vcpus, _targets = vm
+        for i, size in enumerate((ram, vcpus)):
+            loads[source][i] -= size
+            loads[target][i] += size
+        room[target] -= ram
+        left.remove(vm)
+        moves.append((pk, source, target))
+        if apart:
+            apart.move(pk, target)
+
+    for vm in list(left) if apart else ():
+        pk, source, ram, vcpus, targets = vm
+        fits = [target for target in sorted(targets) if ram <= room[target] and not apart.clashes(pk, target)]
+        if fits and apart.clashes(pk, source):
+            take(vm, min(fits, key=lambda host: _share((loads[host][0] + ram, loads[host][1] + vcpus), sizes[host])))
     while True:
         best = None
         for vm in left:
             pk, source, ram, vcpus, targets = vm
             for target in sorted(targets):
-                if ram > room[target]:
+                if ram > room[target] or apart and apart.clashes(pk, target):
                     continue
                 # the change of each sum: ((s - x)² - s²) / S + ((t + x)² - t²) / T
                 change = tuple(
@@ -71,16 +92,10 @@ def _steps(loads, vms, room, sizes, per_memory):
         if best is None:
             return moves, loads
         _gain, vm, target = best
-        pk, source, ram, vcpus, _targets = vm
-        for i, size in enumerate((ram, vcpus)):
-            loads[source][i] -= size
-            loads[target][i] += size
-        room[target] -= ram
-        left.remove(vm)
-        moves.append((pk, source, target))
+        take(vm, target)
 
 
-def spread(loads, vms, room, sizes):
+def spread(loads, vms, room, sizes, apart=None):
     """Where each VM of a host being emptied goes: {VM: target}, and the
     loads after. loads, room and sizes as propose's, of the hosts the VMs
     may go to. vms: (VM, memory KiB, vCPUs, whether it holds its memory (not
@@ -89,7 +104,9 @@ def spread(loads, vms, room, sizes):
     The largest VMs first, each to the host it may go to that has the least
     share of its memory, then of its CPUs, with it; one that holds its
     memory only where it fits the room. A shut-off VM counts too: it takes
-    its memory when it starts. A VM no host takes is left out."""
+    its memory when it starts. A VM no host takes is left out. apart
+    (computes.apart.Apart): a VM goes beside one it is to be kept from only
+    where every host that takes it has one, so a host can always be emptied."""
     loads = {host: list(load) for host, load in loads.items()}
     room = dict(room)
     placed = {}
@@ -97,7 +114,10 @@ def spread(loads, vms, room, sizes):
         fits = sorted(target for target in targets if not holds or ram <= room[target])
         if not fits:
             continue
-        target = min(fits, key=lambda host: _share((loads[host][0] + ram, loads[host][1] + vcpus), sizes[host]))
+        target = min(fits, key=lambda host: (apart.clashes(pk, host) if apart else 0,
+                                             _share((loads[host][0] + ram, loads[host][1] + vcpus), sizes[host])))
+        if apart:
+            apart.move(pk, target)
         loads[target][0] += ram
         loads[target][1] += vcpus
         if holds:

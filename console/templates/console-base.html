@@ -9,7 +9,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% if instance %}{{ instance.name }} - {% endif %}{% trans "Console" %}</title>
     {# error pages render without app_settings: they get zephyr #}
-    {% with theme=panel_theme|default:"zephyr" %}<link rel="stylesheet" href="{% static "css/themes/"|add:theme|add:".min.css" %}" id="molnheim_css">{% endwith %}
+    {% include "theme_css.html" %}
     <link href="{% static "css/molnheim.css" %}" rel="stylesheet">
 
 

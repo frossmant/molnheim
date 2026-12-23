@@ -484,6 +484,7 @@ def bulk_migrate(request, compute_id):
     Asked from the host's "Put in maintenance" ("maintenance"), the page
     puts the host in maintenance with the job, in one transaction: with
     the job admitted, or not at all."""
+    from computes.apart import Apart, neighbours
     from computes.balance import spread
     from computes.jobs import parallel_limit
     from computes.reach import Reach
@@ -533,6 +534,8 @@ def bulk_migrate(request, compute_id):
         target = next((t for t in targets if str(t.pk) == request.GET.get("target")), targets[0] if targets else None)
         for instance in instances if target else ():
             instance.refusal = reach.refusal(instance, target)
+            if not instance.refusal and (names := neighbours(instance, target)):
+                instance.note = _("To be kept apart from %(names)s there") % {"names": ", ".join(names)}
         return render(request, "computes/bulk_migrate.html",
                       {"compute": compute, "targets": targets, "target": target, "instances": instances, "tags": tags,
                        "parallel": range(1, parallel_limit() + 1), "entering": entering})
@@ -553,11 +556,14 @@ def bulk_migrate(request, compute_id):
         # at first the VMs that are not shut off, as with one destination; then the ticked ones
         if instance.info and (str(instance.pk) in ticked if shown else not shut_off):
             vms.append((instance.pk, instance.info[2], instance.info[3], not shut_off, can_go))
-    placed, _after = spread({pk: loads[pk] for pk in others}, vms, {pk: room[pk] for pk in others}, sizes)
+    apart = Apart.read()
+    placed, _after = spread({pk: loads[pk] for pk in others}, vms, {pk: room[pk] for pk in others}, sizes, apart)
     for instance in instances:
         instance.target = others.get(placed.get(instance.pk))
         if instance.target is None and any(vm[0] == instance.pk for vm in vms):
             instance.note = _("No other host has room for it")
+        elif instance.target and apart.clashes(instance.pk, instance.target.pk):
+            instance.note = _("Beside a VM it is to be kept apart from: no other host takes it")
     going = [instance for instance in instances if instance.target]
     return render(request, "computes/bulk_migrate.html",
                   {"compute": compute, "targets": targets, "spreading": True, "instances": instances, "entering": entering,
@@ -576,6 +582,7 @@ def balance(request):
     runs the proposal shown in one job. A VM unticked stays where it is and
     the proposal is made again without it: the form sends the VMs it showed
     ("shown") and the ticked ones ("vm")."""
+    from computes.apart import Apart, section
     from computes.balance import propose
     from computes.jobs import parallel_limit
     from computes.reach import Reach
@@ -619,6 +626,7 @@ def balance(request):
     reach = Reach(request)
     by_pk = {instance.pk: instance for instance in running}
     plans, moves, after, stuck = [], [], loads.copy(), []
+    apart = Apart.read()
     for team in teams:
         ids = {host.pk for host in team}
         candidates = []
@@ -635,7 +643,7 @@ def balance(request):
             if targets:
                 candidates.append((vm.pk, vm.compute_id, vm.info[2], vm.info[3], targets))
         plan, projected = propose({pk: loads[pk] for pk in ids}, candidates,
-                                  {pk: room[pk] for pk in ids}, {pk: sizes[pk] for pk in ids})
+                                  {pk: room[pk] for pk in ids}, {pk: sizes[pk] for pk in ids}, apart)
         if not plan:
             continue
         affected = {pk for _, src, dst in plan for pk in (src, dst)}
@@ -656,7 +664,7 @@ def balance(request):
         reserve = None
         if len(members) >= 2 and set(hosts) == {host.pk for host in members}:
             reserve = (sum(room.values()) - max(size[0] for size in sizes.values())) * 1024
-        navigation.update(automation=cluster.automation, reserve=reserve)
+        navigation.update(automation=cluster.automation, reserve=reserve, **section(cluster, members))
     return render(request, "computes/balance.html", {
         **navigation,
         "hosts": hosts.values(), "plans": plans, "stuck": stuck, "scope": scope, "summaries": summaries,

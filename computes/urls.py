@@ -8,6 +8,7 @@ from nodedevs.views import nodedevs
 from nwfilters.views import nwfilter, nwfilters
 from storages.views import download_volume, get_volumes, storage, storages
 
+from .apart import save_rule
 from . import forms, live, rounds, views
 
 
@@ -30,6 +31,7 @@ urlpatterns = [
     path("", views.computes, name="computes"),
     path("networks/", cluster_networks, name="cluster_networks"),
     path("balance/", views.balance, name="balance"),
+    path("keep-apart/<int:pk>/", save_rule, name="keep_apart"),
     path("maintenance/", rounds.cluster_maintenance, name="cluster_maintenance"),
     path(
         "add_tcp_host/",

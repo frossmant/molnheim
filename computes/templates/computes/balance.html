@@ -5,6 +5,7 @@
 {% load operations %}
 {% load bootstrap_icons %}
 {% block title %}{% trans "Cluster Resources" %}{% endblock %}
+{% block style %}<link href="{% static 'css/tom-select.bootstrap5.min.css' %}" rel="stylesheet">{% endblock %}
 {% block page_heading %}{{ scope_title|default:_("Balance") }}{% endblock %}
 {% block content %}
 {% include "fleet_context.html" %}
@@ -13,7 +14,7 @@
 <h2 class="card-header h6 mb-0">{% trans "Availability and automation" %}</h2>
 <form method="post" class="card-body">{% csrf_token %}
 <p>{% trans "Memory reserve after losing the largest host" %} ·
-{% if reserve == None %}<span class="text-warning">{% trans "Requires at least two reporting hosts and no maintenance" %}</span>
+{% if reserve == None %}<span class="text-warning-emphasis">{% trans "Requires at least two reporting hosts and no maintenance" %}</span>
 {% elif reserve < 0 %}<span class="text-danger">{% trans "Insufficient capacity" %}</span>
 {% else %}<span class="text-success">{{ reserve|filesizeformat }}</span>{% endif %}</p>
 <div class="form-check form-switch mb-2"><input class="form-check-input" type="checkbox" name="recover" id="recover" {% if automation.recover %}checked{% endif %}>
@@ -25,6 +26,22 @@
 <button name="save_automation" value="{{ active_cluster }}" class="btn btn-sm btn-primary">{% trans "Save automation" %}</button>
 {% if automation.status %}<span class="ms-2 small">{% trans automation.status %}</span>{% endif %}
 </form></section>
+{% endif %}
+{% if apart_cluster %}
+<section class="card mb-3" id="apart">
+<h2 class="card-header h6 mb-0">{% trans "Kept on different hosts" %}</h2>
+<div class="card-body">
+<p class="text-body-secondary">{% trans "Such as two domain controllers: one host's failure then never stops both. Balancing moves them apart, and a host's maintenance puts them together only when no other host takes them." %}</p>
+{% for rule in apart_rules %}
+<form method="post" action="{% url 'keep_apart' apart_cluster %}" class="d-flex flex-wrap gap-2 align-items-center border-bottom py-2">{% csrf_token %}<input type="hidden" name="rule" value="{{ rule.pk }}">
+  <strong>{{ rule.name }}</strong><span class="small text-body-secondary">{% for vm in rule.instances.all %}{{ vm.name }} ({{ vm.compute.name }}){% if not forloop.last %}, {% endif %}{% endfor %}</span>
+  <button name="delete" value="1" class="btn btn-sm btn-outline-danger ms-auto" data-confirm="{% blocktrans with name=rule.name %}Delete the rule {{ name }}? Its VMs stay where they are.{% endblocktrans %}">{% trans "Delete" %}</button></form>
+{% endfor %}
+<form method="post" action="{% url 'keep_apart' apart_cluster %}" class="row g-2 align-items-end mt-1">{% csrf_token %}
+  <div class="col-md-3"><label class="form-label small" for="apart-name">{% trans "Name" %}</label><input class="form-control" id="apart-name" name="name" maxlength="80" required></div>
+  <div class="col-md-7"><label class="form-label small" for="apart-vms">{% trans "Virtual machines" %}</label><select class="form-select" id="apart-vms" name="vm" multiple data-searchable="1">{% for vm in apart_vms %}<option value="{{ vm.pk }}">{{ vm.name }}</option>{% endfor %}</select></div>
+  <div class="col-md-2"><button class="btn btn-primary w-100">{% trans "Add rule" %}</button></div>
+</form></div></section>
 {% endif %}
 {% if scope.site and not active_cluster %}<a class="d-inline-block mb-3" href="{% url 'computes' %}?{{ scope_query }}">← {{ scope.site }}{% if scope.customer %} / {{ scope.customer }}{% endif %}{% if scope.cluster %} / {{ scope.cluster }}{% endif %}</a>{% endif %}
 {% if summaries %}
@@ -146,5 +163,7 @@
 {% endif %}
 {% endblock %}
 {% block script %}
+<script src="{% static 'js/tom-select.complete.min.js' %}"></script>
+<script src="{% static 'js/searchable_select.js' %}"></script>
 <script src="{% static 'js/balance.js' %}"></script>
 {% endblock %}

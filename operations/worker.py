@@ -444,6 +444,8 @@ def periodic():
             "instances.monitoring.sample": "Collect host metrics and retain history",
             "computes.automation.run": "Check cluster availability and load",
             "instances.jobs.watch_faults": "Check VM faults",
+            "instances.snapshot_schedule.run": "Check snapshot schedules",
+            "vmbackups.extras.run": "Test restores and copy backups",
             "vmbackups.schedule.run_schedules": "Check backup schedules and retention",
         }.get(f"{task.__module__}.{task.__name__}", task.__name__)
         with jobs.system_run(label, routine=True) as op:

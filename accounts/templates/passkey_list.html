@@ -1,0 +1,9 @@
+{% load i18n common_tags %}
+{# the passkeys of the signed-in user, or of owner on a superuser's view of a user: the items of a list-group #}
+{% for key in passkeys %}
+<div class="list-group-item d-flex flex-wrap align-items-center gap-2"><span class="fw-semibold text-break">{{ key.name }}</span>
+    <span class="small text-body-secondary">{% trans "Created" %} {{ key.created_at|when }} · {% trans "Last used" %} {% if key.last_used %}{{ key.last_used|when }}{% else %}{% trans "never" %}{% endif %}</span>
+    <form method="post" class="ms-auto" action="{% if owner %}{% url 'accounts:account_passkey_delete' owner.id key.pk %}{% else %}{% url 'accounts:passkey_delete' key.pk %}{% endif %}">{% csrf_token %}
+        <button class="btn btn-sm btn-outline-danger" data-confirm="{% blocktrans with name=key.name %}Delete the passkey {{ name }}? It no longer signs in.{% endblocktrans %}">{% trans "Delete" %}</button></form></div>
+{% empty %}<div class="list-group-item text-body-secondary">{% trans "No passkeys." %}</div>
+{% endfor %}

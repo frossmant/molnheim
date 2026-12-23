@@ -6,6 +6,7 @@
 {% if error %}
 <div class="alert alert-danger mb-0" data-refused>{% blocktrans %}Migration check failed: {{ error }}{% endblocktrans %}</div>
 {% else %}
+{% if apart %}<div class="alert alert-warning">{% blocktrans with names=apart|join:", " %}A rule keeps this VM on another host than {{ names }}, which this destination runs.{% endblocktrans %}</div>{% endif %}
 <div class="d-flex flex-wrap gap-2 align-items-center">
     <strong class="small">{% trans "Machine" %}</strong>
     {% if machine_checked %}<span class="badge text-bg-success">{% trans "Supported" %}</span>

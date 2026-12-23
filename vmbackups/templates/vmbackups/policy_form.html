@@ -21,6 +21,14 @@
         <div class="col-sm-4">{% bootstrap_field form.keep_weekly %}</div>
         <div class="col-sm-4">{% bootstrap_field form.keep_monthly %}</div>
     </div>
+    <fieldset class="border-top pt-3 mb-3"><legend class="form-label h6">{% trans "Second copy" %}</legend>
+    {% bootstrap_field form.copy_target %}
+    <div class="row g-2">
+        <div class="col-sm-4">{% bootstrap_field form.copy_keep %}</div>
+        <div class="col-sm-4">{% bootstrap_field form.copy_keep_weekly %}</div>
+        <div class="col-sm-4">{% bootstrap_field form.copy_keep_monthly %}</div>
+    </div></fieldset>
+    <div class="border-top pt-3">{% bootstrap_field form.test_weekly %}</div>
     {% bootstrap_field form.frozen %}
     {% bootstrap_field form.enabled %}
     <p class="small text-body-secondary">{% trans "Each VM is backed up once a day, starting at the time; a VM that has not started within 6 hours waits for the next day. Older backups of each VM beyond those kept are deleted, a chain of incremental backups once all of it is beyond; backups taken by hand are not." %}</p>

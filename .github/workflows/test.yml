@@ -141,6 +141,41 @@ jobs:
       - name: Audit Shipped Packages
         run: pip-audit -r conf/requirements.txt -r conf/requirements-ldap.txt
 
+  # molnheim/tests/test_browser.py: the main pages, light, dark and on a phone, with libvirt's test driver as the host
+  browser:
+    name: Pages In A Browser
+    runs-on: ubuntu-latest
+    env:
+      SECRET_KEY: ci-only-not-a-secret
+      MOLNHEIM_BROWSER_TESTS: "1"
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+          cache-dependency-path: |
+            conf/requirements.txt
+            dev/requirements.txt
+
+      - name: Install System Dependencies
+        timeout-minutes: 10
+        run: |
+          APT="-o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30"
+          sudo apt-get $APT update -qq
+          sudo apt-get $APT install -y --no-install-recommends libvirt-dev libldap2-dev libsasl2-dev pkg-config gcc
+
+      - name: Install Python Dependencies
+        run: |
+          python -m pip install --upgrade pip setuptools
+          pip install -r dev/requirements.txt playwright==1.60.0
+
+      - name: Open The Pages In Chrome
+        run: python manage.py test molnheim.tests.test_browser
+
   docker:
     name: Docker Image
     runs-on: ubuntu-latest
@@ -268,7 +303,7 @@ jobs:
           exit-code: '1'
 
   publish:
-    needs: [test, docker]
+    needs: [test, browser, docker]
     if: github.event_name == 'push' && github.ref == 'refs/heads/master'
     permissions:
       contents: read

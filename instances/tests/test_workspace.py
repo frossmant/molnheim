@@ -113,6 +113,7 @@ class WorkspaceTests(TestCase):
             from instances.monitoring import sample_guests
 
             domain = Mock()
+            domain.snapshotNum.return_value = 0
             domain.UUIDString.return_value = self.vm.uuid
             connection = Mock()
             connection.getAllDomainStats.return_value = [(domain, {})]

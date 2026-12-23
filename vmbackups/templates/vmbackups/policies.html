@@ -7,7 +7,7 @@
 
 {% block page_heading %}<a href="{% url 'vmbackups:index' %}">{% trans "Backups" %}</a> / {% trans "Schedules" %}{% endblock page_heading %}
 
-{% block page_heading_extra %}<a class="btn btn-primary btn-sm" href="{% url 'vmbackups:policy_new' %}">{% bs_icon 'plus' %} {% trans "New schedule" %}</a>{% endblock page_heading_extra %}
+{% block page_heading_extra %}<a class="btn btn-outline-secondary btn-sm" href="{% url 'instances:snapshot_schedules' %}">{% trans "Snapshot schedules" %}</a> <a class="btn btn-primary btn-sm" href="{% url 'vmbackups:policy_new' %}">{% bs_icon 'plus' %} {% trans "New schedule" %}</a>{% endblock page_heading_extra %}
 
 {% block content %}
     {% if policies %}
@@ -21,7 +21,7 @@
             {% for policy in policies %}
                 <tr>
                     <td class="text-nowrap"><a href="{% url 'vmbackups:policy' policy.id %}">{{ policy.name }}</a></td>
-                    <td class="text-nowrap"><a class="run-days" href="{% url 'vmbackups:policy' policy.id %}">{% for day in policy.history %}<span class="run-mark run-{{ day.outcome|default:"none" }}" role="img" title="{{ day.day|date:"Y-m-d" }}: {{ day.text|default:_("no run") }}" aria-label="{{ day.day|date:"Y-m-d" }}: {{ day.text|default:_("no run") }}"></span>{% endfor %}</a></td>
+                    <td class="text-nowrap"><a class="run-days" aria-label="{% blocktrans with name=policy.name %}The runs of {{ name }}{% endblocktrans %}" href="{% url 'vmbackups:policy' policy.id %}">{% for day in policy.history %}<span class="run-mark run-{{ day.outcome|default:"none" }}" role="img" title="{{ day.day|date:"Y-m-d" }}: {{ day.text|default:_("no run") }}" aria-label="{{ day.day|date:"Y-m-d" }}: {{ day.text|default:_("no run") }}"></span>{% endfor %}</a></td>
                     <td>{% if policy.compute %}{% blocktrans with compute=policy.compute.name %}Every VM of {{ compute }}{% endblocktrans %}{% elif policy.tag %}{% blocktrans with tag=policy.tag.name %}VMs tagged {{ tag }}{% endblocktrans %}{% else %}{% blocktrans count counter=policy.vm_count %}{{ counter }} VM{% plural %}{{ counter }} VMs{% endblocktrans %}{% endif %}</td>
                     <td>{{ policy.target.name }}</td>
                     <td>{{ policy.time|time:"H:i" }}</td>

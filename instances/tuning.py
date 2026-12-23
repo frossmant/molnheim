@@ -25,6 +25,7 @@ from logs.audit import audit_vm
 from molnheim.middleware import same_origin_referer
 from operations.models import Operation
 from .models import Instance
+from .usage import sizing
 
 
 def advisory_checks(vm):
@@ -196,6 +197,7 @@ KINDS = [
 ADVICE = {
     "i440FX": "i440FX", "Required CPU features": gettext_lazy("Required CPU features"),
     "Host-specific CPU": gettext_lazy("Host-specific CPU"), "agent-offline": gettext_lazy("Guest agent not connected"),
+    "oversized-cpu": gettext_lazy("More vCPUs than it uses"), "oversized-memory": gettext_lazy("More memory than it uses"),
 }
 SHARED_PORT = "Shared Open vSwitch interface ID "
 
@@ -221,7 +223,7 @@ def review(request, pk):
     try:
         resources = request.GET.get("tab") == "resources"
         checks = list(pressure(vm.tuning_samples)) if resources else list(findings(vm.inst_xml))
-        manual = [] if resources else list(advisory_checks(vm))
+        manual = list(sizing(vm)) if resources else list(advisory_checks(vm))
         checks.extend(manual)
     except (libvirtError, etree.XMLSyntaxError):
         return HttpResponse(status=503)
@@ -234,7 +236,7 @@ def review(request, pk):
             if key.startswith(SHARED_PORT):
                 title = _("Shared Open vSwitch interface ID %(id)s") % {"id": value}
             elif key in ADVICE:
-                title = str(ADVICE[key]) if key == "agent-offline" else f"{ADVICE[key]} · {value}"
+                title = str(ADVICE[key]) if key in ("agent-offline", "oversized-cpu", "oversized-memory") else f"{ADVICE[key]} · {value}"
         suggestions.append((title, value, tab, text, kind, signature(vm, key, value)))
     if request.method == "POST":
         action = request.POST.get("action")
@@ -258,7 +260,7 @@ def review(request, pk):
                 vm.tuning_ack.pop(key, None)
             vm.save(update_fields=["tuning_ack"])
             if resources:  # judged by the samples: the VM is not read
-                vm.open_findings = [row for row in vm.open_findings if row[0] != key] + ([[key, value_of[key]]] if action == "restore" else [])
+                vm.open_findings = [row for row in vm.open_findings if row[0] != key] + ([[key, value_of[key]]] if action == "restore" and key in ("CPU", "RAM") else [])
                 vm.save(update_fields=["open_findings"])
             else:
                 with contextlib.suppress(libvirtError, etree.XMLSyntaxError):

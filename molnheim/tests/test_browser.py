@@ -1,0 +1,196 @@
+"""The main pages in a real browser, in a light and a dark theme and on a phone: they open without a script
+error, fit the window, name every control, repeat no id and can be read. Run with MOLNHEIM_BROWSER_TESTS=1 and
+playwright installed (dev/requirements.txt has neither Chrome nor playwright: CI installs them)."""
+import os
+from unittest import SkipTest, skipUnless
+from unittest.mock import patch
+
+import libvirt
+from django.contrib.auth.models import User
+from django.contrib.staticfiles.testing import StaticLiveServerTestCase
+from django.test import Client, override_settings, tag
+from django.urls import reverse
+from django.utils import timezone
+
+from accounts.models import UserAttributes
+from computes.models import Cluster, Compute
+from instances.models import HostSample, Instance, PoolSample, SnapshotPolicy, VMSample
+from vmbackups.models import BackupPolicy, BackupTarget
+from vrtManager.connection import CONN_SOCKET, wvmConnect
+
+VM = """<domain type='test'><name>app01</name><memory>1048576</memory><vcpu>2</vcpu>
+<os><type arch='x86_64' machine='q35'>hvm</type></os><devices>
+<disk type='file' device='disk'><driver name='qemu' type='qcow2'/><source file='/default-pool/app01.qcow2'/><target dev='vda' bus='virtio'/></disk>
+<interface type='network'><mac address='52:54:00:00:00:01'/><source network='default'/><model type='virtio'/></interface>
+<graphics type='vnc'/></devices></domain>"""
+CAPABILITIES = """<domainCapabilities><path>/usr/bin/qemu-system-x86_64</path><domain>kvm</domain><machine>q35</machine>
+<arch>x86_64</arch><vcpu max='255'/><os supported='yes'><loader supported='yes'><enum name='type'><value>rom</value></enum></loader></os>
+<cpu><mode name='host-passthrough' supported='yes'/></cpu><devices><disk supported='yes'>
+<enum name='diskDevice'><value>disk</value><value>cdrom</value></enum><enum name='bus'><value>virtio</value><value>sata</value></enum></disk>
+<graphics supported='yes'><enum name='type'><value>vnc</value></enum></graphics>
+<video supported='yes'><enum name='modelType'><value>virtio</value></enum></video></devices><features/></domainCapabilities>"""
+
+CHECK = """() => {
+  const seen = {}, shown = e => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden';
+  document.querySelectorAll('[id]').forEach(e => seen[e.id] = (seen[e.id] || 0) + 1);
+  const unnamed = [...document.querySelectorAll('input:not([type=hidden]), select, textarea, button, a[href]')].filter(shown).filter(e =>
+    !(e.labels?.length || e.getAttribute('aria-label') || e.getAttribute('aria-labelledby') || e.title || e.textContent.trim()
+      || e.querySelector('img[alt]:not([alt=""])') || e.value && e.type === 'submit')).map(e => e.outerHTML.slice(0, 150));
+  const brush = document.createElement('canvas').getContext('2d', {willReadFrequently: true});
+  brush.canvas.width = brush.canvas.height = 1;
+  const rgba = colour => { brush.clearRect(0, 0, 1, 1); brush.fillStyle = colour; brush.fillRect(0, 0, 1, 1); return brush.getImageData(0, 0, 1, 1).data; };
+  const light = c => [0, 1, 2].map(i => { const v = c[i] / 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; })
+    .reduce((sum, v, i) => sum + v * [.2126, .7152, .0722][i], 0);
+  const faint = {};
+  for (const e of document.querySelectorAll('body *')) {
+    if (!shown(e) || e.closest('[disabled], .disabled, #navbar') || ![...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) continue;
+    let back = null;
+    for (let p = e; p; p = p.parentElement) {
+      const style = getComputedStyle(p), c = rgba(style.backgroundColor);
+      if (style.backgroundImage !== 'none' || c[3] > 0 && c[3] < 253) break;  // not one colour: left to the eye
+      if (c[3]) { back = c; break; }
+    }
+    const front = rgba(getComputedStyle(e).color);
+    if (!back || front[3] < 253) continue;
+    const a = light(front), b = light(back), ratio = (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
+    if (ratio < 3) faint[e.textContent.trim().slice(0, 30)] = ratio.toFixed(1);
+  }
+  return {'wider than the window by': Math.max(0, document.documentElement.scrollWidth - innerWidth),
+    'ids used twice': Object.keys(seen).filter(id => seen[id] > 1), 'controls without a name': unnamed, 'faint text': faint};
+}"""
+
+
+@tag("processes")  # its server and browser are no matter of a pool's worker
+@skipUnless(os.getenv("MOLNHEIM_BROWSER_TESTS") == "1", "MOLNHEIM_BROWSER_TESTS=1 runs them")
+@override_settings(ALLOWED_HOSTS=["*"])
+class BrowserTests(StaticLiveServerTestCase):
+    serialized_rollback = True  # the settings the migrations made
+    LOOKS = {"light": ("zephyr", 1300, 900), "dark": ("darkly", 1300, 900), "phone": ("zephyr", 390, 844)}
+
+    def setUp(self):
+        try:
+            from playwright.sync_api import sync_playwright
+        except ImportError as err:
+            raise SkipTest("playwright is not installed") from err
+        # libvirt's test driver in place of a host: one running VM, one pool and one network
+        real = libvirt.open
+        self.driver = real("test:///default")  # kept open: what is defined stays for the others
+        self.addCleanup(self.driver.close)
+        vm = self.driver.defineXML(VM)
+        vm.create()
+        self.addCleanup(vm.undefine)
+        self.addCleanup(vm.destroy)
+        for patcher in (patch("vrtManager.connection.libvirt.open", side_effect=lambda uri: real("test:///default")),
+                        patch.object(wvmConnect, "get_dom_cap_xml", return_value=CAPABILITIES),  # the test driver has neither
+                        patch.object(wvmConnect, "get_nwfilters", return_value=[])):
+            patcher.start()
+            self.addCleanup(patcher.stop)
+        self.host = Compute.objects.create(name="kvm01", hostname="localhost", type=CONN_SOCKET, login="", password="",
+                                           customer="Example", datacenter="Site", cluster="Main")
+        Cluster.objects.get_or_create(customer="Example", datacenter="Site", name="Main")
+        self.vm = Instance.objects.create(compute=self.host, name="app01", vm_group="Apps",
+                                          uuid=self.driver.lookupByName("app01").UUIDString())
+        now = timezone.now()
+        HostSample.objects.create(compute=self.host, online=True, cpu=20, memory=40, storage=90)
+        VMSample.objects.bulk_create(VMSample(instance=self.vm, at=now - timezone.timedelta(minutes=5 * i), cpu=20 + i, memory=50, disk_io=1,
+                                              network=2) for i in range(10))
+        PoolSample.objects.bulk_create(PoolSample(compute=self.host, name="default-pool", day=(now - timezone.timedelta(days=9 - i)).date(),
+                                                  capacity=100 << 30, used=(80 + i) << 30) for i in range(10))
+        self.user = User.objects.create_superuser("browser", "browser@example.com", "pw")
+        target = BackupTarget.objects.create(name="nas")
+        self.policy = BackupPolicy.objects.create(name="Nightly", target=target, time="02:00", keep=3, compute=self.host, owner=self.user)
+        self.snapshots = SnapshotPolicy.objects.create(name="Daily", time="03:00", owner=self.user)
+        client = Client()
+        client.force_login(self.user)
+        self.session = client.cookies["sessionid"].value
+        self.addCleanup(os.environ.pop, "DJANGO_ALLOW_ASYNC_UNSAFE", None)
+        os.environ["DJANGO_ALLOW_ASYNC_UNSAFE"] = "1"  # playwright's loop runs in this thread; the ORM is used beside it
+        self.playwright = sync_playwright().start()
+        self.addCleanup(self.playwright.stop)
+        self.browser = self.playwright.chromium.launch(channel=os.getenv("PLAYWRIGHT_CHANNEL", "chrome"),
+                                                       args=["--no-sandbox"] if os.geteuid() == 0 else [])
+        self.addCleanup(self.browser.close)
+
+    def pages(self):
+        vm = reverse("instances:instance", args=[self.vm.pk])
+        scope = "?site=Site&customer=Example&cluster=Main"
+        return [reverse("index"), reverse("instances:index"), vm, vm + "#graphics", vm + "#disks", vm + "#processor", vm + "#network",
+                reverse("instances:compare") + f"?vm={self.vm.pk}", reverse("instances:index") + "?new=1",
+                reverse("computes"), reverse("computes") + scope, reverse("overview", args=[self.host.pk]), reverse("storages", args=[self.host.pk]),
+                reverse("networks", args=[self.host.pk]), reverse("instances:create_instance_select_type", args=[self.host.pk]), reverse("balance") + scope,
+                reverse("attention"), reverse("tuning"), reverse("storage_forecast"), reverse("alarms"), reverse("operations:jobs"),
+                reverse("vmbackups:index"), reverse("vmbackups:policies"), reverse("vmbackups:policy", args=[self.policy.pk]),
+                reverse("instances:snapshot_schedules"), reverse("instances:snapshot_schedule", args=[self.snapshots.pk]),
+                reverse("accounts:profile"), reverse("appsettings")]
+
+    def open(self, look, signed_in=True):
+        theme, width, height = self.LOOKS[look]
+        UserAttributes.objects.update_or_create(user=self.user, defaults={"theme": theme})
+        context = self.browser.new_context(viewport={"width": width, "height": height})
+        self.addCleanup(context.close)
+        if signed_in:
+            context.add_cookies([{"name": "sessionid", "value": self.session, "url": self.live_server_url}])
+        page = context.new_page()
+        page.problems = []
+        page.on("pageerror", lambda err: page.problems.append(str(err)))
+        # a refused script or style too; an answer the page itself handles (404, 409, 500) is not one
+        page.on("console", lambda m: page.problems.append(m.text)
+                if m.type == "error" and not m.text.startswith("Failed to load resource") else None)
+        return page
+
+    def test_the_pages(self):
+        for look in self.LOOKS:
+            page = self.open(look)
+            for path in self.pages():
+                with self.subTest(look=look, path=path):
+                    page.problems.clear()
+                    page.goto("about:blank")  # a fragment alone would load nothing
+                    answer = page.goto(self.live_server_url + path)
+                    self.assertEqual(answer.status, 200)
+                    page.wait_for_timeout(700)
+                    found = page.evaluate(CHECK)
+                    self.assertEqual({key: value for key, value in found.items() if value}, {})
+                    self.assertEqual(page.problems, [])
+
+    def test_the_sign_in_page(self):
+        page = self.open("light", signed_in=False)
+        page.goto(self.live_server_url + reverse("accounts:login"))
+        self.assertEqual({key: value for key, value in page.evaluate(CHECK).items() if value}, {})
+        page.fill("#id_username", "browser")
+        page.fill("#id_password", "pw")
+        page.click("#btn-signin")
+        page.wait_for_selector("#widget-menu", state="attached")
+        self.assertEqual(page.problems, [])
+
+    def test_a_view_of_the_vm_list_is_saved_and_applied(self):
+        page = self.open("light")
+        page.goto(self.live_server_url + reverse("instances:index"))
+        page.fill("#filter", "nothing")
+        page.click("#saved-views > button")
+        page.fill("#save-view input[name=name]", "Mine")
+        page.click("#save-view button")
+        page.wait_for_selector("[data-view]", state="attached")
+        page.fill("#filter", "")
+        page.click("#saved-views > button")
+        page.click("[data-view]")
+        self.assertEqual(page.input_value("#filter"), "nothing")
+        self.assertTrue(page.is_visible("#no-match"))
+
+    def test_the_dashboard_keeps_its_order(self):
+        page = self.open("light")
+        page.goto(self.live_server_url + reverse("index"))
+        page.click("text=Widgets")
+        page.click('[data-name="Host health"] [data-up]')
+        page.reload()
+        order = page.eval_on_selector_all("[data-widget]", "all => all.map(one => one.dataset.widget)")
+        self.assertLess(order.index("Host health"), order.index("Overview"))
+
+    def test_a_rule_is_chosen_for_a_new_vm(self):
+        rule = Cluster.objects.get(name="Main").apart_rules.create(name="DCs")
+        rule.instances.add(self.vm)
+        page = self.open("light")
+        page.goto(self.live_server_url + reverse("instances:index") + "?new=1&site=Site&customer=Example&cluster=Main")
+        page.select_option("#apart", str(rule.pk))
+        page.wait_for_url(f"**apart={rule.pk}*")
+        self.assertEqual(page.input_value("#apart"), str(rule.pk))
+        self.assertEqual(page.problems, [])

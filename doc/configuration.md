@@ -63,6 +63,7 @@ Preserve the original panel key when switching an existing installation. Keep th
 | `MOLNHEIM_ADMIN_USERNAME`, `MOLNHEIM_ADMIN_PASSWORD` | the first superuser, read by the first `migrate` only, see [First login](install.md#first-login) |
 | `MOLNHEIM_COMPUTES`, `MOLNHEIM_COMPUTES_LOGIN` | SSH computes added by each `migrate` when the panel does not have them yet (by name or address), e.g. `kvm01=192.0.2.11,kvm02=192.0.2.12`; the login defaults to `root`. Existing computes are not changed |
 | `MOLNHEIM_LDAP_ENABLED=true`, `MOLNHEIM_LDAP_*` | LDAP / Active Directory sign-in, see [LDAP from the environment](ldap.md#from-the-environment) |
+| `MOLNHEIM_OIDC_ENABLED=true`, `MOLNHEIM_OIDC_*` | OpenID Connect single sign-on, see [Single sign-on](sso.md) |
 | `MOLNHEIM_COMPUTES_KEY`, `MOLNHEIM_COMPUTES_KEYS` | [Shared and per-host SSH key filenames](compute-nodes.md#register-hosts-at-startup) in `config/ssh/` |
 | `MOLNHEIM_HOST_INTERFACES=0` | do not read the interfaces of a host whose libvirt has no interface driver over SSH (see [Host interfaces without the interface driver](configuration.md#host-interfaces-without-the-interface-driver)) |
 
@@ -169,6 +170,10 @@ Set `OTP_ENABLED = True` in [`config/local_settings.py`](#local-settings) to ask
 
 The QR code is mailed as a link to a page that shows it, good for one hour: the mail does not hold the code's secret. Email OTP QR code on a user's page (Users) sends it; Lost OTP? on the login page sends it to an enrolled user who gives their address.
 
+## Single sign-on and passkeys
+
+See [Single sign-on and passkeys](sso.md).
+
 ## Alerts
 
 On the Settings page (Alerts), **Alert e-mail addresses** get a mail, through the server's SMTP settings (`EMAIL_HOST` and the others, as for OTP), and **Alert webhook** a JSON POST (`subject`, `text`, `time`; Slack and Mattermost take it) when a backup job fails, a scheduled backup is not taken (not for a host in maintenance), the daily target check finds backups missing, a verification finds a backup damaged, a job ends uncertain, or a fault stops or pauses a VM (a disk error, a crash, a kernel panic: the reasons the VM page shows; once a fault, read every minute from each host, so told within two minutes). The job worker sends them within a minute and tries a failed channel again for ten minutes.
@@ -202,13 +207,15 @@ Totals refresh in place. A changed VM list waits for active dialogs and jobs bef
 
 The Instances page summarizes the machines you can access. CPU and memory figures compare running VMs with all VMs that returned readings. They show allocations, not live CPU load or guest memory use. Search and filters change the list. The overview keeps the full totals.
 
+**Views** in the VM list saves its search, filters, columns and sorting under a name, with your account.
+
 Use the star beside a VM to add it to Favorites. Stars are saved per account in this browser. Select several VMs to see their combined resources in the bulk action bar. Hidden rows are excluded.
 
 On wide screens, use the button beside the Molnheim logo to switch between the sidebar and the top menu. Small screens use the collapsible menu.
 
 ### Host monitoring
 
-The dashboard opens after sign-in. Use **Widgets** to choose sections and star VMs on **Instances** to pin them. The browser remembers those choices per user. While the dashboard is visible it refreshes cached information every minute. It does not open a new libvirt connection on each page visit.
+The dashboard opens after sign-in. Use **Widgets** to choose sections and drag them into order, and star VMs on **Instances** to pin them. The browser remembers those choices per user. While the dashboard is visible it refreshes cached information every minute. It does not open a new libvirt connection on each page visit.
 
 Administrators can select a host and view 24 hours or seven days of samples. The worker samples each host about every five minutes. CPU is a short utilization sample. Memory uses host statistics. Disk I/O is what the host's virtual machines read and write together, in MB/s: the average since the sample before. Space in the fullest active storage pool is on the Health page, where hosts that share a pool show the same value. A gap means no reading. Hosts without a reading in the last 15 minutes appear stale. Connection changes and system events appear alongside jobs and audit records. Samples expire after seven days and monitoring events after 30 days.
 
@@ -229,6 +236,28 @@ Administrators can open **Dashboard → Alarms** to acknowledge host outages, CP
 
 **Diagnostics** downloads a ZIP containing the build, database type, worker status, thresholds, job counts, certificate warning count and anonymous host resource readings. It excludes names, addresses, identifiers, raw logs, hardware inventory, credentials, notes, cloud-init and VM XML.
 
+### VM history and storage forecast
+
+The worker keeps each running VM's CPU, memory, disk and network use: every five minutes for a week, per hour for 60 days and per day for a year. Choose the time on the VM's **Performance** page, or select VMs in the list and choose **Compare**. **Health → Storage forecast** tells from each pool's space per day when it is full at its present pace. It needs a few days of readings first.
+
+### Prometheus
+
+`/metrics` gives the hosts, VMs, storage pools, backups, alarms and jobs in Prometheus' text format, from what the worker has read: a scrape asks no host. Make an API token on the profile of a user with **See host health**; only the VMs that user sees are listed.
+
+```yaml
+scrape_configs:
+  - job_name: molnheim
+    scrape_interval: 1m
+    scheme: https
+    authorization:
+      type: Bearer
+      credentials: mol_...
+    static_configs:
+      - targets: ["panel.example.com"]
+```
+
+The names begin with `molnheim_`: for example `molnheim_host_up`, `molnheim_vm_cpu_percent`, `molnheim_pool_used_bytes`, `molnheim_vm_backup_last_timestamp_seconds` and `molnheim_worker_last_seen_timestamp_seconds`. The worker reads about every five minutes, so a value can be that old.
+
 ### Cluster availability and balancing
 
 On **Infrastructure → Cluster → Balance**, an administrator can enable each policy separately. Both start disabled. The worker checks enabled clusters every five minutes and submits actions as jobs under the administrator who saved the policy. Review the jobs and alarms after enabling either option.
@@ -237,6 +266,7 @@ On **Infrastructure → Cluster → Balance**, an administrator can enable each 
 * Automatic balancing requires two readings in 15 minutes with source memory at least 85%, destination memory at most 65% and destination CPU below 80%. It queues at most one live move per cluster every 30 minutes. The destination must retain at least 10% memory after accommodating the guest’s maximum RAM. Only moves that improve allocation balance qualify.
 * Both policies skip templates and protected guests. An unavailable, read-only or maintenance host pauses the cluster check. Automatic moves also exclude snapshots, host devices, TPM, NVRAM, direct interfaces and disks without confirmed shared file storage.
 * The memory reserve estimate subtracts the largest host from aggregate spare capacity. It does not guarantee that each VM fits or that network and storage paths work. Cross-host recovery after host loss requires external fencing and orchestration. Molnheim does not start a second copy of an unreachable VM.
+* **Kept on different hosts** on the same page names VMs that should not share a host, such as two domain controllers. Balancing moves them apart first and never together. A host's maintenance puts them on one host only when no other host takes them, and a new VM can join a rule when its host is chosen. Needs attention lists VMs of a rule that share a host.
 
 The inventory warning triangle identifies an external snapshot limitation detected during host sampling. Open the VM to check its current disk definitions. A qcow2 format alone does not establish a file-backed disk.
 

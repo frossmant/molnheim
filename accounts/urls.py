@@ -4,7 +4,7 @@ from django.contrib.auth.views import LogoutView
 from .setup import SetupLoginView as LoginView
 from django.urls import path
 
-from . import devices, views
+from . import devices, oidc, passkeys, views
 from .forms import LoginForm
 from .otp import SingleDeviceOTPForm
 
@@ -41,6 +41,16 @@ urlpatterns = [
     path("api_token/create/", views.api_token_create, name="api_token_create"),
     path("api_token/created/", views.api_token_created, name="api_token_created"),
     path("api_token/<str:token_key>/delete/", views.api_token_delete, name="api_token_delete"),
+    path("oidc/", oidc.start, name="oidc_start"),
+    path("oidc/callback/", oidc.callback, name="oidc_callback"),
+    path("oidc/connect/", oidc.link, name="oidc_link"),
+    path("oidc/disconnect/", oidc.unlink, name="oidc_unlink"),
+    path("passkeys/options/", passkeys.register_options, name="passkey_options"),
+    path("passkeys/add/", passkeys.register, name="passkey_add"),
+    path("passkeys/<int:pk>/delete/", passkeys.delete, name="passkey_delete"),
+    path("profile/<int:user_id>/passkey/<int:pk>/delete/", passkeys.delete_of, name="account_passkey_delete"),
+    path("passkeys/sign-in/options/", passkeys.sign_in_options, name="passkey_sign_in_options"),
+    path("passkeys/sign-in/", passkeys.sign_in, name="passkey_sign_in"),
     path("otp_enroll/", views.otp_enroll, name="otp_enroll"),
     path("email_otp/", views.email_otp, name="email_otp"),
     path("otp_qr/", views.otp_qr, name="otp_qr"),

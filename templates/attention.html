@@ -24,6 +24,28 @@
         <button class="btn btn-sm btn-outline-secondary" name="action" value="ack">{% trans "Acknowledge" %}</button>
         <button class="btn btn-sm btn-outline-secondary" name="action" value="resolve" data-confirm="{% trans 'Close this alarm by hand, for example after replacing a disk or turning off its monitoring? If the condition is still there, the next reading opens a new alarm.' %}">{% trans "Resolve" %}</button></form></div>{% endfor %}</div></section>
 {% endif %}
+{% if filling %}
+<section class="card mb-3" data-health-section id="filling"><h2 class="card-header h6">{% trans "Storage pools soon full" %} <span data-total class="badge text-bg-warning">{{ totals.filling }}</span></h2>
+  <div class="list-group list-group-flush">{% for pool in filling %}
+    <div class="list-group-item attention-row" {% include "health_scope.html" with host=pool.host %}><div class="text-break">{% if pool.left <= 7 %}{% include "health_severity.html" with level="critical" %}{% else %}{% include "health_severity.html" with level="warning" %}{% endif %} <strong>{{ pool.name }}</strong> <span class="small text-body-secondary">{% for host in pool.hosts %}{{ host.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</span>
+      <div class="small">{% blocktrans count counter=pool.left with percent=pool.percent %}{{ percent }}% used, full in {{ counter }} day at this pace{% plural %}{{ percent }}% used, full in {{ counter }} days at this pace{% endblocktrans %}</div></div>
+      <div class="attention-actions"><a class="btn btn-sm btn-primary" href="{% url 'storage_forecast' %}">{% trans "Storage forecast" %}</a></div></div>{% endfor %}</div></section>
+{% endif %}
+{% if together %}
+<section class="card mb-3" data-health-section id="together"><h2 class="card-header h6">{% trans "To be kept on different hosts" %} <span data-total class="badge text-bg-warning">{{ totals.together }}</span></h2>
+  <div class="list-group list-group-flush">{% for row in together %}
+    <div class="list-group-item attention-row" {% include "health_scope.html" with host=row.host %}><div class="text-break">{% include "health_severity.html" with level="warning" %} <strong>{{ row.rule.name }}</strong>
+      <div class="small">{% blocktrans with host=row.host.name %}Together on {{ host }}:{% endblocktrans %} {% for vm in row.vms %}<a href="{% url 'instances:instance' vm.pk %}#migrate">{{ vm.name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</div></div>
+      <div class="attention-actions"><a class="btn btn-sm btn-primary" href="{% url 'balance' %}?site={{ row.rule.cluster.datacenter|urlencode }}&amp;customer={{ row.rule.cluster.customer|urlencode }}&amp;cluster={{ row.rule.cluster.name|urlencode }}">{% trans "Balance" %}</a></div></div>{% endfor %}</div></section>
+{% endif %}
+{% if snapshots %}
+<section class="card mb-3" data-health-section id="snapshots"><h2 class="card-header h6">{% trans "Old snapshots" %} <span data-total class="badge text-bg-secondary">{{ totals.snapshots }}</span></h2>
+  <div class="list-group list-group-flush">{% for vm in snapshots %}
+    <div class="list-group-item attention-row" {% include "health_scope.html" with host=vm.compute %}><div class="text-break">{% include "health_severity.html" with level="notice" %} <a class="fw-semibold" href="{% url 'instances:instance' vm.pk %}">{{ vm.name }}</a> <span class="small text-body-secondary">{{ vm.compute.name }}</span>
+      <div class="small">{% trans "Oldest snapshot" %} {{ vm.oldest_snapshot|when }}. {% trans "A snapshot grows with every write and slows the disk." %}</div></div>
+      <div class="attention-actions"><a class="btn btn-sm btn-primary" href="{% url 'instances:instance' vm.pk %}#snapshots">{% trans "Snapshots" %}</a>
+        <form method="post" action="{% url 'acknowledge_snapshots' vm.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-secondary">{% trans "Acknowledge" %}</button></form></div></div>{% endfor %}</div></section>
+{% endif %}
 {% if disks %}
 <details class="card mb-3" data-health-section id="disks"><summary class="card-header fw-semibold">{% trans "Disks to fix" %} <span data-total class="badge text-bg-warning">{{ totals.disks }}</span></summary>
   <div class="card-body py-2"><a href="{% url 'tuning' %}">{% trans "Review disk fixes in VM configuration" %}</a></div>

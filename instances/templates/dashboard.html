@@ -10,14 +10,14 @@
   {% if perms.accounts.download_diagnostics %}<a class="btn btn-outline-secondary" href="{% url 'diagnostics' %}"><i class="bi bi-download"></i> {% trans "Diagnostics" %}</a>{% endif %}
   <div class="dropdown">
     <button class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown" data-bs-auto-close="outside">{% trans "Widgets" %}</button>
-    <div id="widget-menu" class="dropdown-menu dropdown-menu-end p-3" data-user="{{ user.pk }}"></div>
+    <div id="widget-menu" class="dropdown-menu dropdown-menu-end p-3" data-user="{{ user.pk }}" data-up="{% trans 'Move %(name)s up' %}" data-down="{% trans 'Move %(name)s down' %}" data-help="{% trans 'Drag to change the order' %}" data-reset="{% trans 'Restore the order' %}"></div>
   </div>
 </div>
 {% endblock %}
 {% block content %}
 <div id="certificate-warnings">{% for warning in certificates %}<div class="alert alert-warning">{{ warning }}</div>{% endfor %}</div>
 {% if user.is_superuser %}
-<section class="card mb-3" data-widget="{% trans 'Resource balancing' %}" id="balancing">
+<section class="card mb-3" data-widget="Resource balancing" id="balancing">
   <h2 class="card-header h6 mb-0">{% trans "Resource balancing" %}</h2>
   {% for source, target, guests in moves %}
   <details class="p-3"><summary>{{ source.name }} (CPU {{ source.sample.cpu }}% · RAM {{ source.sample.memory }}%) → {{ target.name }} (CPU {{ target.sample.cpu }}% · RAM {{ target.sample.memory }}%)</summary>
@@ -26,7 +26,7 @@
   {% empty %}<div class="small text-body-secondary p-2">{% trans "No migration recommendations" %}</div>{% endfor %}
 </section>
 {% endif %}
-<div id="fleet-summary" data-widget="Overview">
+<div id="fleet-summary" data-widget="Overview"><h2 class="visually-hidden">{% trans "Overview" %}</h2>
   <div class="fleet-grid mb-3">
     <div class="fleet-tile"><span><i class="bi bi-pc-display"></i>{% trans "Virtual machines" %}</span><strong id="instance-total">{{ instance_count }}</strong>
       <small id="instance-counts" data-url="{% url 'instances:states' %}?counts=1">
@@ -118,7 +118,7 @@
   </div>
 </section>
 {% endif %}
-<div class="dash-panels">
+<div class="dash-panels" data-widget-group="{% trans 'Lists' %}">
   <section class="card" data-widget="Favorites"><h2 class="card-header h6">{% trans "Favorite VMs" %}</h2><div class="list-group list-group-flush">
     {% for vm in vms %}<a hidden data-star="{{ vm.uuid }}" class="list-group-item list-group-item-action" href="{% url 'instances:instance' vm.pk %}"><i class="bi bi-star-fill text-warning"></i> {{ vm.name }}</a>{% endfor %}
     <p id="no-stars" class="m-3 text-body-secondary">{% url 'instances:index' as list_url %}{% blocktrans %}Star a VM on the <a href="{{ list_url }}">Virtual machines page</a> to pin it here.{% endblocktrans %}</p>
@@ -131,7 +131,7 @@
   {% include "instances/dashboard_jobs.html" with title="Needs attention" jobs=attention %}
 </div>
 {% if perms.accounts.view_events %}
-<section class="card mt-3" data-widget="{% trans "System events" %}">
+<section class="card mt-3" data-widget="System events">
   <h2 class="card-header h6">{% trans "System events" %}</h2>
   <div class="table-responsive">
     <table class="table table-hover align-middle mb-0" aria-label="{% trans "System events" %}">

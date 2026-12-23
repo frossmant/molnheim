@@ -18,7 +18,7 @@ from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 from django.utils.translation import gettext_noop as _
 from lxml import etree
-from libvirt import (VIR_DOMAIN_PAUSED, VIR_DOMAIN_RUNNING, VIR_DOMAIN_SHUTOFF, VIR_ERR_NO_DOMAIN, VIR_ERR_NO_STORAGE_VOL,
+from libvirt import (VIR_DOMAIN_PAUSED, VIR_DOMAIN_RUNNING, VIR_DOMAIN_SHUTOFF, VIR_DOMAIN_UNDEFINE_KEEP_NVRAM, VIR_DOMAIN_UNDEFINE_TPM, VIR_ERR_NO_DOMAIN, VIR_ERR_NO_STORAGE_VOL,
                      VIR_STORAGE_VOL_GET_PHYSICAL, libvirtError)
 
 from accounts.models import UserAttributes
@@ -43,7 +43,7 @@ from vrtManager.instance import PERSISTENT_XML, wvmInstance
 from vrtManager.storage import wvmStorage
 from vrtManager.instance import LIVE_CLONE_MIN_LIBVIRT
 
-from .models import Backup, BackupFile, BackupPolicy, BackupTarget
+from .models import Backup, BackupFile, BackupPolicy, BackupTarget, both_targets
 
 MANIFEST_FORMAT = 1
 NVRAM_READS = 3  # a running VM's NVRAM read after its backup, until it is the one read before
@@ -616,25 +616,27 @@ def _backup(params):
     return Backup.objects.select_related("target").get(uuid=params["backup"])
 
 
-def beyond_keep(policy, instance_id):
-    """A schedule's backups of a VM beyond what it keeps, newest first: the
+def beyond_keep(policy, instance_id, copies=False):
+    """A schedule's backups of a VM (copies: in its second target) beyond what it keeps, newest first: the
     ready ones that are neither among the newest keep nor the newest of one
     of the newest keep_weekly weeks or keep_monthly months that have one (in
     the panel's time zone), and the missing ones older than the oldest of the
     newest keep (it keeps ready ones only; a missing one would pin its chain)."""
-    rows = list(Backup.objects.filter(policy=policy, instance_id=instance_id, state__in=(Backup.READY, Backup.MISSING))
-                .order_by("-created_at"))
+    keep, weekly, monthly = ((policy.copy_keep, policy.copy_keep_weekly, policy.copy_keep_monthly) if copies
+                             else (policy.keep, policy.keep_weekly, policy.keep_monthly))
+    rows = list(Backup.objects.filter(**{"copy_policy" if copies else "policy": policy}, instance_id=instance_id,
+                                      state__in=(Backup.READY, Backup.MISSING)).order_by("-created_at"))
     ready = [b for b in rows if b.state == Backup.READY]
-    kept = ready[:policy.keep]
-    for count, period in ((policy.keep_weekly, lambda day: day.isocalendar()[:2]),
-                          (policy.keep_monthly, lambda day: (day.year, day.month))):
+    kept = ready[:keep]
+    for count, period in ((weekly, lambda day: day.isocalendar()[:2]),
+                          (monthly, lambda day: (day.year, day.month))):
         newest = {}  # a period's first backup, newest first, is its newest
         for b in ready:
             newest.setdefault(period(timezone.localtime(b.created_at)), b)
         kept += list(newest.values())[:count]
-    if len(ready) <= policy.keep:  # fewer than keep: the missing ones stay too
+    if len(ready) <= keep:  # fewer than keep: the missing ones stay too
         return []
-    oldest = ready[:policy.keep][-1].created_at
+    oldest = ready[:keep][-1].created_at
     return [b for b in rows if b not in kept and (b.state == Backup.READY or b.created_at < oldest)]
 
 
@@ -642,9 +644,11 @@ def _beyond_keep(backup, policy_id):
     """Whether the schedule still exists and the backup is still beyond what
     it keeps (keep raised, or a newer one gone, since the deletion was queued)."""
     policy = BackupPolicy.objects.filter(pk=policy_id).first()
-    if policy is None or backup.policy_id != policy.pk or backup.instance_id is None or backup.depended_on():
+    copies = backup.policy_id is None
+    if (policy is None or (backup.copy_policy_id if copies else backup.policy_id) != policy.pk or backup.instance_id is None
+            or backup.depended_on()):
         return False
-    return backup.pk in {b.pk for b in beyond_keep(policy, backup.instance_id)}
+    return backup.pk in {b.pk for b in beyond_keep(policy, backup.instance_id, copies)}
 
 
 @register
@@ -1176,6 +1180,248 @@ class RestoreBackup(Kind):
         return _log(op, state, f"restored from the backup of {op.intent['from']} taken {op.intent['time']}")
 
 
+AGENT_WAIT = 600  # seconds a tested copy has until its guest agent connects
+RUNS_WAIT = 180  # and one whose VM has no agent stays running
+TEST_LOOK = 5
+
+
+@register
+class TestBackup(RestoreBackup):
+    """A backup restored as a VM of another name, its network cables unplugged, and started: passed once its guest
+    agent connects or, when the VM's own never did, once it has run a while. The copy is removed whatever came of it."""
+
+    name = "backup.test"
+    label = _("Test restore")
+    cancellable = True  # seen once the disks are copied
+
+    def normalize(self, raw):
+        return {**super().normalize({**raw, "connect": "", "start": "1"}), "agent": bool(raw.get("agent"))}
+
+    def plan(self, user, params):
+        _superuser(user)
+        return super().plan(user, params)
+
+    def run(self, op, ctx):
+        _superuser(op.user)
+        compute = Compute.objects.get(pk=op.params["compute"])
+        compute.refuse_start()
+        result = super().run(op, ctx)
+        if "warning" in result:
+            passed, note = False, result["warning"]
+        else:
+            # the target is read: its backups go on while the guest starts
+            Claim.objects.filter(operation=op, resource=claims.backup_target_key(_backup(op.params).target_id)).delete()
+            ctx.set_phase(_("Waiting for the guest"))
+            passed, note = self._watch(op, compute)
+        ctx.record_intent(verdict=[passed, note])
+        ctx.set_phase(_("Removing the copy"))
+        self._remove(op)
+        if passed is None:
+            raise Cancelled
+        if not passed:  # inspected next: its verdict is read again (reconcile)
+            raise util.OperationError(_("The restore test failed"))
+        return {"note": note}
+
+    @staticmethod
+    def _watch(op, compute):
+        """(passed or None when cancelled, why)."""
+        proxy = wvmInstance(compute.hostname, compute.login, compute.password, compute.type, op.intent["name"], uuid=op.intent["uuid"])
+        begun = time.monotonic()
+        while True:
+            op.refresh_from_db(fields=["cancel_requested"])
+            if op.cancel_requested:
+                return None, []
+            status = proxy.get_status()
+            if status != VIR_DOMAIN_RUNNING:
+                return False, say(_("The restored VM did not stay running"))
+            waited = time.monotonic() - begun
+            if proxy.is_agent_ready():
+                return True, say(_("The guest started: its agent answered after %(seconds)d seconds"), seconds=round(waited))
+            if not op.params["agent"] and waited >= RUNS_WAIT:
+                return True, say(_("The VM ran for %(minutes)d minutes; without a guest agent the panel cannot tell more"),
+                                 minutes=RUNS_WAIT // 60)
+            if waited >= AGENT_WAIT:
+                return False, say(_("The guest agent did not answer within %(minutes)d minutes"), minutes=AGENT_WAIT // 60)
+            time.sleep(TEST_LOOK)
+
+    def _remove(self, op):
+        """The copy: the domain of the UUID this job made, then its files, as a restore that defined no VM."""
+        compute = Compute.objects.get(pk=op.intent["compute"])
+        conn = _connect(compute)
+        try:
+            dom = conn.wvm.lookupByUUIDString(op.intent["uuid"])
+        except libvirtError as err:
+            if err.get_error_code() != VIR_ERR_NO_DOMAIN:
+                raise
+        else:
+            if dom.isActive():
+                dom.destroy()
+            # its files go by name below; the TPM's directory is libvirt's to remove
+            dom.undefineFlags(VIR_DOMAIN_UNDEFINE_KEEP_NVRAM | (VIR_DOMAIN_UNDEFINE_TPM if op.intent.get("tpm") else 0))
+        Instance.objects.filter(compute=compute, uuid=op.intent["uuid"]).delete()
+        return super().reconcile(op)
+
+    def reconcile(self, op):
+        outcome = self._remove(op)
+        if outcome.state == Operation.UNCERTAIN:
+            return outcome
+        if not op.intent.get("verdict"):
+            outcome.error = say(_("The restore test stopped before it ended; the copy is removed"))
+            return outcome
+        passed, note = op.intent["verdict"]
+        if passed is None:
+            return Outcome(Operation.CANCELLED)
+        return Outcome(Operation.SUCCEEDED, result={"note": note}) if passed else Outcome(Operation.FAILED, error=note)
+
+    def cancel(self, op):
+        pass  # run sees the request
+
+    def log_entry(self, op, state):
+        return _log(op, state, f"restore test of the backup of {op.intent['from']} taken {op.intent['time']}")
+
+
+@register
+class CopyBackup(Kind):
+    """A ready backup copied from its target to another, by a host that has a pool of both: a full backup of the
+    same moment, whatever the one copied builds on."""
+
+    name = "backup.copy"
+    label = _("Copy backup")
+    cancellable = True  # before its next disk
+    progress_bytes = True
+
+    def normalize(self, raw):
+        return {"backup": str(UUID(str(raw["backup"]))), "target": int(raw["target"]),
+                "policy": int(raw["policy"]) if raw.get("policy") else None}
+
+    def plan(self, user, params):
+        _superuser(user)
+        backup = _backup(params)
+        target = BackupTarget.objects.get(pk=params["target"])
+        if backup.state != Backup.READY:
+            raise util.OperationError(_("Only a ready backup can be copied"))
+        if target.pk == backup.target_id:
+            raise util.OperationError(_("The backup is in this target already"))
+        hosts = both_targets(backup.target, target)
+        if not hosts:
+            raise util.OperationError(_("No host has a storage pool of both %(first)s and %(second)s"),
+                                      first=backup.target.name, second=target.name)
+        keys = {claims.compute_key(host.pk): Claim.SHARED for host in hosts}
+        keys.update({claims.backup_key(b.uuid): Claim.SHARED for b in _chain(backup)})  # not deleted while read
+        keys[claims.backup_target_key(backup.target_id)] = Claim.SHARED
+        keys[claims.backup_target_key(target.pk)] = Claim.EXCLUSIVE
+        return Plan(
+            claims=keys, resource=claims.backup_key(backup.uuid),
+            label=f"{backup.vm_name} {timezone.localtime(backup.created_at):%Y-%m-%d %H:%M}",
+            intent={"vm": backup.vm_name, "uuid": backup.vm_uuid, "host": backup.compute_name, "target": target.name,
+                    "backup": str(uuid4()), "time": timezone.localtime(backup.created_at).strftime("%Y-%m-%d %H:%M")})
+
+    def run(self, op, ctx):
+        _superuser(op.user)
+        source, target = _backup(op.params), BackupTarget.objects.get(pk=op.params["target"])
+        compute, conn, here, there = self._host(source.target, target)
+        files = list(source.files.all())
+        chain = _base_files(source)
+        _check_files(conn, here, [*source.files.values("role", "volume", "capacity", "sha256"), *chain])
+        disks = sorted((f for f in files if f.role == BackupFile.DISK), key=lambda f: f.dev)
+        tpm = _tpm_files(source)
+        # what the files hold, at most: those it builds on are copied into one
+        held = sum(f.size or f.capacity for b in _chain(source) for f in b.files.filter(role=BackupFile.DISK))
+        check_target_space(there, [{"capacity": min(held, sum(d.capacity for d in disks))}], **_free_space())
+        nvram = next((f for f in files if f.role == BackupFile.NVRAM), None)
+        names = backup_file_names(backup_prefix(source.vm_name, op.intent["backup"]),
+                                  [{"dev": d.dev, "format": d.format} for d in disks], nvram)
+        row = _target_row(target, compute)
+        ctx.record_intent(names=names, compute=compute.pk, pool=row.pool, pool_uuid=row.pool_uuid)
+        copy = Backup.objects.create(
+            uuid=op.intent["backup"], target=target, instance=source.instance, vm_uuid=source.vm_uuid, vm_name=source.vm_name,
+            compute_name=source.compute_name, operation=op, consistency=source.consistency, copy_of=source, size=held,
+            copy_policy=BackupPolicy.objects.filter(pk=op.params["policy"]).first() if op.params["policy"] else None)
+        Backup.objects.filter(pk=copy.pk).update(created_at=source.created_at)  # the moment it holds
+        copy.created_at = source.created_at
+        ctx.set_phase(_("Copying disks"))
+        storage = wvmStorage(compute.hostname, compute.login, compute.password, compute.type, row.pool)
+        written = []
+        for disk in disks:
+            op.refresh_from_db(fields=["cancel_requested"])
+            if op.cancel_requested:
+                _discard(op, there)
+                raise Cancelled
+            ctx.record_intent(copying=disk.dev)
+            try:
+                storage.clone_volume(here.storageVolLookupByName(disk.volume), names["disks"][disk.dev], vol_fmt=disk.format,
+                                     disk_owner_uid=_owner()[0], disk_owner_gid=_owner()[1])
+            finally:  # libvirt answered, unless the connection was lost: that raises here too
+                if conn.wvm.isAlive():
+                    ctx.record_intent(copied=[*op.intent.get("copied", []), disk.dev], copying=None)
+        there.refresh(0)
+        for disk in disks:
+            size = there.storageVolLookupByName(names["disks"][disk.dev]).info()[2]
+            written.append({"role": BackupFile.DISK, "dev": disk.dev, "volume": names["disks"][disk.dev], "format": disk.format,
+                            "capacity": disk.capacity, "size": size, "sha256": ""})
+        ctx.set_phase(_("Writing the backup's files"))
+        for f in files:
+            if f.role in (BackupFile.DISK, BackupFile.MANIFEST):
+                continue
+            if f.role == BackupFile.TPM and f.dev not in {t.dev for t in tpm}:
+                continue
+            name = {BackupFile.NVRAM: names["nvram"], BackupFile.DOMAIN: names["domain"], BackupFile.TPM: names["tpm"] + f.dev}[f.role]
+            data = get_file(conn, here, f.volume)
+            secret = {} if f.role == BackupFile.NVRAM else {"mode": "0600"}
+            written.append({"role": f.role, "dev": f.dev, "volume": name, "format": f.format, "capacity": len(data),
+                            "size": len(data), "sha256": put_file(conn, there, name, data, _owner(), **secret)})
+        manifest = {**source.manifest, "backup": str(copy.uuid), "parent": None, "checkpoint": "", "files": written,
+                    "copy_of": str(source.uuid)}
+        data = json.dumps(manifest, indent=2, sort_keys=True).encode()
+        put_file(conn, there, names["manifest"], data, _owner())
+        with transaction.atomic():
+            BackupFile.objects.bulk_create(BackupFile(backup=copy, **f) for f in written)
+            Backup.objects.filter(pk=copy.pk).update(manifest=manifest, state=Backup.READY, finished_at=timezone.now(),
+                                                     size=sum(f["size"] for f in written) + len(data))
+        return {"backup": str(copy.uuid)}
+
+    @staticmethod
+    def _host(first, second):
+        """(compute, connection, first's pool, second's pool) of a host that reaches both."""
+        for compute in both_targets(first, second):
+            try:
+                conn = _connect(compute)
+                here, there = (target_pool(conn, row.pool, row.pool_uuid)
+                               for row in (_target_row(first, compute), _target_row(second, compute)))
+                return compute, conn, here, there
+            except libvirtError:
+                continue
+        raise util.OperationError(_("No host reaches the storage pools of both %(first)s and %(second)s"),
+                                  first=first.name, second=second.name)
+
+    def progress(self, op):
+        sizes = dict(BackupFile.objects.filter(backup__uuid=op.params["backup"], role=BackupFile.DISK).values_list("dev", "capacity"))
+        copied = set(op.intent.get("copied", []))
+        return sum(size for dev, size in sizes.items() if dev in copied), sum(sizes.values())
+
+    def cancel(self, op):
+        pass  # run sees the request
+
+    def reconcile(self, op):
+        copy = Backup.objects.filter(uuid=op.intent["backup"]).first()
+        if copy is None:  # the row comes before any file
+            return Outcome(Operation.FAILED, error=say(_("The job stopped before the copy started")))
+        if copy.state == Backup.READY:
+            return Outcome(Operation.SUCCEEDED, result={"backup": str(copy.uuid)})
+        if op.intent.get("copying"):
+            Backup.objects.filter(pk=copy.pk).update(state=Backup.FAILED, finished_at=timezone.now())
+            return Outcome(Operation.UNCERTAIN, error=say(_(
+                "A disk was being copied when the job stopped; check these volumes of the backup target, then "
+                "resolve this job: %(volumes)s"), volumes=", ".join(_all_names(op.intent["names"]))))
+        _discard(op, target_pool(_connect(Compute.objects.get(pk=op.intent["compute"])), op.intent["pool"], op.intent["pool_uuid"]))
+        return Outcome(Operation.CANCELLED if op.cancel_requested else Operation.FAILED,
+                       error=say(_("The job stopped before the copy ended")))
+
+    def log_entry(self, op, state):
+        message = f"Backup {op.intent['time']} of {op.intent['vm']}: copied to {op.intent['target']}"
+        return op.intent["host"], op.intent["vm"], op.intent["uuid"], message if state == Operation.SUCCEEDED else f"{message} ({state})"
+
+
 def _over_plan(backup, proxy, owner=False):
     """What a restore over the backup's VM replaces: {"disks": {dev: the
     disk's pool}, "old": {dev: the disk's path now}, "nvram": the VM's NVRAM
@@ -1658,3 +1904,8 @@ class CheckTarget(Kind):
 from .schedule import run_schedules  # noqa: E402 (it submits this module's kinds)
 
 register_periodic(run_schedules)
+from .extras import run as run_extras  # noqa: E402
+from instances import snapshot_schedule  # noqa: E402  (it uses the backup schedules' times)
+
+register_periodic(snapshot_schedule.run)
+register_periodic(run_extras)

@@ -23,7 +23,7 @@ def names(namespace, entries):
 # login, account recovery, device approval, token issuance, or arbitrary URLs.
 USER = names("instances", """
     index states find_address instance bulk_power bulk_snapshot poweron powercycle
-    poweroff suspend resume force_off destroy migrate status screen nic_addresses stats osinfo
+    poweroff suspend resume force_off destroy migrate status screen nic_addresses stats usage osinfo
     rootpasswd add_public_key resizevm_cpu resize_memory resize_disk add_new_vol delete_vol
     add_existing_vol edit_volume detach_vol add_cdrom fstrim detach_cdrom unmount_iso
     mount_iso console_media set_console_media refresh_iso snapshot delete_snapshot revert_snapshot create_external_snapshot

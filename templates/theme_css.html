@@ -1,0 +1,4 @@
+{% load static %}{% if theme_pair %}{# the browser takes the one of the computer's light or dark mode; theme_follow.js sets what else asks for it #}
+    <script src="{% static 'js/theme_follow.js' %}" data-light="{{ theme_pair.light }}" data-dark="{{ theme_pair.dark }}"></script>
+    <link href="{% static "css/themes/"|add:theme_pair.light|add:".min.css" %}" rel="stylesheet" id="molnheim_css" media="(prefers-color-scheme: light)">
+    <link href="{% static "css/themes/"|add:theme_pair.dark|add:".min.css" %}" rel="stylesheet" id="molnheim_css_dark" media="(prefers-color-scheme: dark)">{% else %}{% with theme=panel_theme|default:"zephyr" %}<link href="{% static "css/themes/"|add:theme|add:".min.css" %}" rel="stylesheet" id="molnheim_css">{% endwith %}{% endif %}

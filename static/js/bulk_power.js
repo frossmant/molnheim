@@ -86,6 +86,11 @@
             }
         });
     });
+    // their use in the same charts: nothing is changed, so nothing is reviewed
+    document.getElementById("bulk-compare").onclick = event => {
+        const query = new URLSearchParams(onScreen().filter(box => box.checked).map(box => ["vm", box.value]));
+        location.assign(event.currentTarget.dataset.url + "?" + query);
+    };
     // Shift-click selects a range in the current visible sort order.
     let anchor, approved;
     document.addEventListener("click", event => {

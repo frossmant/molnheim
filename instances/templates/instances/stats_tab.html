@@ -4,6 +4,13 @@
      data-average-over="{% trans "average over" %}" data-in="{% trans "In" %}" data-out="{% trans "Out" %}"
      data-read="{% trans "Read" %}" data-write="{% trans "Write" %}"
      data-usage="{% trans "Usage" context "chart" %}" data-guest-used="{% trans "Used in the guest" %}" data-host-held="{% trans "Held on the host" %}">
+    <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
+        <label class="visually-hidden" for="usage-range">{% trans "History" %}</label>
+        <select class="form-select form-select-sm w-auto" id="usage-range" aria-controls="usage-past"><option value="live" selected>{% trans "Live" %}</option>{% include "instances/usage_ranges.html" with hours=0 %}</select>
+        <a class="btn btn-sm btn-outline-secondary" href="{% url 'instances:compare' %}?vm={{ instance.pk }}">{% trans "Compare" %}</a>
+    </div>
+    <div id="usage-past" data-usage="{% url 'instances:usage' instance.id %}" hidden>{% include "instances/usage_charts.html" %}</div>
+    <div id="usage-live">
     <p class="small text-body-secondary mb-3">
         {% if instance.status == 1 %}{% trans "Updates every 5 seconds." %}
         {% else %}{% trans "The VM is not running: nothing is measured." %}{% endif %}
@@ -37,5 +44,6 @@
             <div class="chart position-relative m-3"><canvas id="blk{{ disk.dev }}Chart" data-disk="{{ disk.dev }}" role="img" aria-label="{% blocktrans with dev=disk.dev %}Disk {{ dev }}, recent readings{% endblocktrans %}"></canvas></div>
         </div></section>
         {% endfor %}
+    </div>
     </div>
 </div>

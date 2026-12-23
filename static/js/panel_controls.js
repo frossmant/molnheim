@@ -1,7 +1,8 @@
 // Theme previews use the actual bundled stylesheet and never save until submitted.
 document.querySelectorAll("[data-preview-theme]").forEach(select => {
     const link = document.getElementById("molnheim_css");
-    const initial = link.href;
+    const other = document.getElementById("molnheim_css_dark");  // a theme that follows the computer has two
+    const initial = link.href, media = link.media;
     const reset = document.createElement("button");
     reset.type = "button";
     reset.className = "btn btn-sm btn-link";
@@ -10,14 +11,22 @@ document.querySelectorAll("[data-preview-theme]").forEach(select => {
     select.after(reset);
     select.addEventListener("change", () => {
         const name = select.value || select.selectedOptions[0].dataset.default;
-        if (!/^[a-z0-9_-]+$/i.test(name)) return;
+        const pair = document.getElementById("theme-pair");
+        if (pair) pair.hidden = name !== "auto";
+        if (!/^[a-z0-9_-]+$/i.test(name) || name === "auto") return;
+        link.media = "";
+        if (other) other.disabled = true;
         link.href = new URL(name + ".min.css", initial).href;
         reset.hidden = false;
     });
     reset.onclick = () => {
         link.href = initial;
+        link.media = media;
+        if (other) other.disabled = false;
         select.selectedIndex = Array.from(select.options).findIndex(option => option.defaultSelected);
         if (select.selectedIndex < 0) select.selectedIndex = 0;
+        const pair = document.getElementById("theme-pair");
+        if (pair) pair.hidden = select.value !== "auto";
         reset.hidden = true;
     };
 });

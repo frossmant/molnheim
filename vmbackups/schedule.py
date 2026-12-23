@@ -175,7 +175,7 @@ def retain():
                .order_by().values_list("instance_id", flat=True).distinct())  # no created_at in the distinct
         for instance_id in vms:
             # a chain goes when all of it is beyond keep, newest first: only a backup nothing builds on is deleted
-            beyond = [b for b in beyond_keep(policy, instance_id) if not b.depended_on()]
+            beyond = [b for b in beyond_keep(policy, instance_id) if not b.depended_on() and not b.copies.filter(state=Backup.CREATING).exists()]
             if beyond:
                 tried.add(policy.target_id)
                 if (key := _attempt_key(f"rt-{beyond[-1].uuid.hex}")) is None:

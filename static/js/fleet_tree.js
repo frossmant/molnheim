@@ -61,23 +61,25 @@
             if (!node.hasAttribute('data-open')) save(node.dataset.key, node.open ? '1' : '0');
         });
     }
-    // branches with neither a host nor a VM, hidden while the reader wants it so
+    // branches with neither a host nor a VM: hidden, but for the one open, until the reader shows them
     const empties = tree.querySelector('#inventory-empty');
-    const bare = nodes.filter(node => !node.querySelector('[data-host]') && !node.parentElement.closest('details:has([data-host])'));
+    const bare = nodes.filter(node => !node.querySelector('[data-host], [aria-current]') && !node.parentElement.closest('details:has([data-host])'));
     function hideEmpty(hidden) {
         tree.classList.toggle('hide-empty', hidden);
         empties.setAttribute('aria-pressed', String(hidden));
         empties.title = hidden ? empties.dataset.show : empties.dataset.hide;
         empties.setAttribute('aria-label', empties.title);
         empties.firstElementChild.className = hidden ? 'bi bi-eye-slash' : 'bi bi-eye';
-        try { localStorage.setItem(prefix + 'empty', hidden ? '1' : '0'); } catch {}
     }
     for (const node of bare) node.classList.add('tree-empty');
     empties.hidden = !bare.length;
-    let hideNow = false;
-    try { hideNow = localStorage.getItem(prefix + 'empty') === '1'; } catch {}
+    let hideNow = true;
+    try { hideNow = localStorage.getItem(prefix + 'empties') !== '0'; } catch {}
     hideEmpty(hideNow);
-    empties.onclick = () => hideEmpty(!tree.classList.contains('hide-empty'));
+    empties.onclick = () => {
+        hideEmpty(!tree.classList.contains('hide-empty'));
+        try { localStorage.setItem(prefix + 'empties', tree.classList.contains('hide-empty') ? '1' : '0'); } catch {}
+    };
     scroll.scrollTop = Number(read('scroll'));
     const active = scroll.querySelector('[aria-current]');
     if (active) {

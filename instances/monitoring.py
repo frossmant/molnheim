@@ -18,7 +18,7 @@ from computes import diagnostics, hardware
 from computes.models import Compute
 from operations.alerts import alert
 from operations.utils import say
-from . import disk_io
+from . import disk_io, usage
 from .models import HostAlarm, HostSample, Instance, MonitorEvent, SavedConfig
 
 METRICS = ("cpu", "memory", "storage")
@@ -157,6 +157,7 @@ def sample_guests(host):
     import libvirt
 
     flags = libvirt.VIR_DOMAIN_STATS_CPU_TOTAL | libvirt.VIR_DOMAIN_STATS_VCPU | libvirt.VIR_DOMAIN_STATS_BALLOON
+    flags |= libvirt.VIR_DOMAIN_STATS_BLOCK | libvirt.VIR_DOMAIN_STATS_INTERFACE
     records = host.connection.getAllDomainStats(flags, libvirt.VIR_CONNECT_GET_ALL_DOMAINS_STATS_NOWAIT)
     from instances.activity import inventory_activity
     from vrtManager.instance.drift import is_running
@@ -165,7 +166,7 @@ def sample_guests(host):
     busy = inventory_activity()
     guests = {vm.uuid: vm for vm in Instance.objects.select_related(None).filter(
         compute=host, is_template=False).only("uuid", "tuning_samples", "tuning_ack", "disk_warning", "agent_issue", "compute_id",
-                                                 "config_differs", "open_findings", "disk_acknowledged", "agent_acknowledged")}
+                                                 "config_differs", "open_findings", "disk_acknowledged", "agent_acknowledged", "oldest_snapshot")}
     # the last kept settings of each: only another one is written
     kept = dict(SavedConfig.objects.filter(instance__in=[vm.pk for vm in guests.values()]).order_by("pk").values_list("instance", "digest"))
     for domain, values in records:
@@ -175,7 +176,7 @@ def sample_guests(host):
             continue
         try:
             # XMLDesc can wait behind a VM job despite NOWAIT on the stats call.
-            differs = vm.config_differs
+            differs, oldest = vm.config_differs, vm.oldest_snapshot
             if uuid not in busy:
                 xml = domain.XMLDesc(0)
                 vm.note_warnings(xml)
@@ -183,10 +184,11 @@ def sample_guests(host):
                 differs = saved is not xml and bool(live_drift(xml, saved))
                 vm.note_findings(saved)
                 SavedConfig.note(vm, saved, last=kept.get(vm.pk))
+                oldest = usage.oldest_snapshot(domain)
         except libvirtError:
             pass
-        if differs != vm.config_differs:
-            Instance.objects.filter(pk=vm.pk, compute=host, uuid=uuid).update(config_differs=differs)
+        if (differs, oldest) != (vm.config_differs, vm.oldest_snapshot):
+            Instance.objects.filter(pk=vm.pk, compute=host, uuid=uuid).update(config_differs=differs, oldest_snapshot=oldest)
         now = int(time.time())
         cpu, cores = values.get("cpu.time"), values.get("vcpu.current")
         if not cores or not cpu:
@@ -195,6 +197,7 @@ def sample_guests(host):
         free = None
         if total and usable is not None and 0 <= usable <= total and 0 <= now - values.get("balloon.last-update", 0) < 600:
             free = round(100 * usable / total, 1)
+        usage.note(vm, values, free)
         history = vm.tuning_samples[-3:] + [[now, cpu, cores, free]]
         Instance.objects.filter(pk=vm.pk, compute=host, uuid=vm.uuid).update(tuning_samples=history)
 
@@ -213,6 +216,7 @@ def retain_history(now):
 def sample():
     now = timezone.now()
     retain_history(now)
+    usage.retain(now)
     HostAlarm.objects.filter(resolved_at__lt=now - timedelta(days=30)).delete()
     MonitorEvent.objects.filter(at__lt=now - timedelta(days=30)).delete()
     for detail in certificates(now):
@@ -229,6 +233,7 @@ def sample():
                 probes[host.pk] = hardware.collect(host)
             if answers[host.pk] is not None:
                 sample_guests(host)
+                usage.note_pools(host)
         except Exception as error:
             logger.warning("Host %s monitoring failed (%s)", host.pk, type(error).__name__)
         finally:

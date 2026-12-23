@@ -78,9 +78,15 @@ def index(request):
         if cluster and cluster.placement_rule != "manual":
             read_hosts(computes)
         reachable = [c for c in computes if c.status is True and c.ram_usage is not None]
+        # a rule it joins: a host without a VM of the rule is recommended, if there is one
+        rules = list(cluster.apart_rules.prefetch_related("instances")) if cluster else []
+        rule = next((rule for rule in rules if str(rule.pk) == request.GET.get("apart")), None)
+        taken = {vm.compute_id for vm in rule.instances.all()} if rule else set()
+        free = [c for c in reachable if c.pk not in taken] or reachable
         return render(request, "choose_host.html", {
             "computes": computes, "clusters": clusters, "cluster": cluster,
-            "preferred": fleet_tree.choose_host(reachable, cluster.placement_rule) if cluster else None,
+            "preferred": fleet_tree.choose_host(free, cluster.placement_rule) if cluster else None,
+            "rules": rules, "rule": rule, "taken": taken,
             "reachable_computes": reachable,
         })
     all_hosts = computes
@@ -179,6 +185,7 @@ def vm_list_context(request, instances, states_url, vm_states):
         # a superuser's bulk tag box offers every tag, as the Settings tab's picker
         "tag_names": list(Tag.objects.order_by("name").values_list("name", flat=True)) if request.user.is_superuser else [],
         "bulk_max": BULK_MAX,
+        "saved_views": getattr(getattr(request.user, "userattributes", None), "vm_views", []),
         "bulk_busy": {vm.uuid for vm in instances if claims.instance_key(vm.uuid) in busy},
         # the bulk snapshot box: for one who may snapshot a listed VM
         "snapshotable": request.user.is_superuser or any("snapshot" in rights for rights in vm_rights_listed.values()),

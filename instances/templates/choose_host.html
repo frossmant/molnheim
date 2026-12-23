@@ -7,6 +7,11 @@
 {% for c in clusters %}<a class="btn btn-sm {% if c == cluster %}btn-primary{% else %}btn-outline-secondary{% endif %}" href="?new=1&amp;site={{ c.datacenter|urlencode }}&amp;customer={{ c.customer|urlencode }}&amp;cluster={{ c.name|urlencode }}">{{ c }}</a>{% endfor %}
 {% if cluster %}<a class="btn btn-sm btn-link" href="{% url 'placement' %}?manage={{ cluster.pk }}">{{ cluster.get_placement_rule_display }} · {% trans "Settings" %}</a>{% endif %}
 </nav>{% endif %}
+{% if rules %}<form method="get" data-filter-form class="d-flex flex-wrap gap-2 align-items-center mb-3">
+{% for key, value in request.GET.items %}{% if key != "apart" %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endif %}{% endfor %}
+<label for="apart">{% trans "Keep on another host than the VMs of" %}</label>
+<select class="form-select form-select-sm w-auto" name="apart" id="apart"><option value="">—</option>{% for r in rules %}<option value="{{ r.pk }}"{% if r == rule %} selected{% endif %}>{{ r.name }}</option>{% endfor %}</select>
+<noscript><button class="btn btn-sm btn-primary">{% trans "Apply" %}</button></noscript></form>{% endif %}
 <form id="AddInstance">
 {% include "create_steps.html" with step=1 %}
                 <div class="text-body-secondary mb-3">{% trans "Choose the host the VM runs on." %}</div>
@@ -19,9 +24,9 @@
                         <div class="small text-body-secondary">{% trans "No new VM comes to a host in maintenance." %}</div>
                     </div>
                     {% else %}
-                    <label class="list-group-item list-group-item-action py-3"><input type="radio" class="form-check-input float-start me-3" name="host" {% if preferred == compute.pk %}checked{% endif %} required value="{% url 'instances:create_instance_select_type' compute.id %}{% if request.GET.group %}?group={{ request.GET.group|urlencode }}&amp;cluster_id={{ cluster.pk|urlencode }}{% endif %}">
+                    <label class="list-group-item list-group-item-action py-3"><input type="radio" class="form-check-input float-start me-3" name="host" {% if preferred == compute.pk %}checked{% endif %} required value="{% url 'instances:create_instance_select_type' compute.id %}?{% if request.GET.group %}group={{ request.GET.group|urlencode }}&amp;cluster_id={{ cluster.pk|urlencode }}&amp;{% endif %}{% if rule %}apart={{ rule.pk }}{% endif %}">
                         <div class="row g-2 align-items-center">
-                            <div class="col-12 col-md-3 fw-semibold">{{ compute.name }}{% if preferred == compute.pk %} <span class="badge text-bg-success">{% trans "Recommended" %}</span>{% endif %}</div>
+                            <div class="col-12 col-md-3 fw-semibold">{{ compute.name }}{% if preferred == compute.pk %} <span class="badge text-bg-success">{% trans "Recommended" %}</span>{% endif %}{% if compute.pk in taken %} <span class="badge text-bg-warning">{% trans "Has a VM of the rule" %}</span>{% endif %}</div>
                             <div class="col-6 col-md-4">
                                 <div class="small text-body-secondary">{% trans "Logical CPUs" %} · {{ compute.cpu_count }}</div>
                                 <div class="cpu-usage d-flex align-items-center gap-2" data-url="{% url 'compute_graph' compute.id %}">
@@ -60,4 +65,4 @@
 <button class="btn btn-primary" {% if not preferred %}disabled{% endif %}>{% trans "Next" %} {% bs_icon 'chevron-right' %}</button></div>
 </form>
 {% endblock %}
-{% block script %}<script src="{% static 'js/new_vm_dialog.js' %}"></script>{% endblock %}
+{% block script %}<script src="{% static 'js/filter_form.js' %}"></script><script src="{% static 'js/new_vm_dialog.js' %}"></script>{% endblock %}

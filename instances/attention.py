@@ -1,18 +1,26 @@
 """What needs a look in the whole panel, with what to do about it: the Needs attention page and the dashboard's count."""
-from django.db.models import Q
-from django.shortcuts import render
+from datetime import timedelta
+
+from django.db.models import F, Q
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
+from django.utils import timezone
 from django.views.decorators.cache import never_cache
-from django.views.decorators.http import require_GET
+from django.views.decorators.http import require_GET, require_POST
 
 from admin.decorators import superuser_only
+from computes.apart import broken
 from computes.models import Compute
+from logs.audit import audit_vm
 from operations.jobs import action_of
 from operations.models import Operation
 from operations.utils import shown_label
 
+from .forecast import filling
 from .models import HostAlarm, Instance, PowerSchedule
 
 
+SNAPSHOT_OLD = timedelta(days=30)
 JOBS = 100  # the newest failed ones the page lists
 
 
@@ -40,6 +48,10 @@ def found():
         "agents": _vms(agent_acknowledged=False).exclude(agent_issue="").select_related("compute"),
         "differs": _vms(config_differs=True),
         "disks": _vms(disk_acknowledged=False).exclude(disk_warning=""),
+        "filling": filling(),
+        "together": broken(),
+        "snapshots": _vms(oldest_snapshot__lt=timezone.now() - SNAPSHOT_OLD).filter(
+            Q(snapshots_acknowledged=None) | ~Q(snapshots_acknowledged=F("oldest_snapshot"))).select_related("compute"),
         "unprotected": _unprotected(),
         "jobs": Operation.objects.filter(Q(state=Operation.FAILED) | Q(state=Operation.UNCERTAIN), resolution="").order_by("-created_at"),
         "alarms": HostAlarm.objects.filter(resolved_at=None, acknowledged_at=None).select_related("compute").order_by("-opened_at"),
@@ -79,3 +91,13 @@ def attention(request):
         op.critical = op.state == Operation.UNCERTAIN or op.kind == "backup.create"
         op.action, op.display = action_of(op), shown_label(op, request.user)
     return render(request, "attention.html", {**rows, "outage": outage, "totals": totals, "total": sum(totals.values())})
+
+
+@superuser_only
+@require_POST
+def acknowledge_snapshots(request, pk):
+    """Until its oldest snapshot is another one."""
+    vm = get_object_or_404(Instance, pk=pk, is_template=False)
+    with audit_vm(request, vm, "acknowledge old snapshots"):
+        Instance.objects.filter(pk=pk).update(snapshots_acknowledged=vm.oldest_snapshot)
+    return redirect(reverse("attention") + "#snapshots")

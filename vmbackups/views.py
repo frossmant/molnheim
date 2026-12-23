@@ -29,7 +29,7 @@ from instances.views import get_instance
 from logs.audit import audit
 from operations import claims, jobs
 from operations.models import Claim
-from operations.utils import busy_message
+from operations.utils import busy_message, words
 from molnheim.middleware import error_text, same_origin_referer
 from vrtManager.backup import pool_space, target_pool
 from vrtManager.connection import wvmConnect
@@ -565,6 +565,27 @@ def policy_new(request):
     return render(request, "vmbackups/policy_new.html", {"form": form, "time_zone": settings.TIME_ZONE})
 
 
+def test_now(request, policy):
+    """A restore test of the VM of the schedule whose turn it is, asked for by hand."""
+    from .extras import start_test
+
+    back = redirect("vmbackups:policy", policy.pk)
+    try:
+        row = start_test(policy, request.user)
+    except claims.Busy as busy:
+        messages.error(request, busy_message(busy, request.user))
+    except libvirtError as err:
+        messages.error(request, error_text(request, err))
+    else:
+        if row is None:
+            messages.error(request, _("The schedule has no backup to test yet."))
+        elif row.operation_id:
+            messages.success(request, _("The restore of %(vm)s is being tested.") % {"vm": row.instance.name})
+        else:
+            messages.warning(request, words(row.note))
+    return back
+
+
 @superuser_only
 def policy(request, policy_id):
     policy = get_object_or_404(BackupPolicy.objects.select_related("target", "compute", "owner"), pk=policy_id)
@@ -574,6 +595,8 @@ def policy(request, policy_id):
             policy.delete()
         messages.success(request, _("Backup schedule %(name)s is deleted; its backups stay.") % {"name": policy.name})
         return redirect("vmbackups:policies")
+    if request.method == "POST" and "test" in request.POST:
+        return test_now(request, policy)
     form = PolicyForm(request.POST or None, instance=policy)
     if form.is_valid():
         with audit(request, None, subject, "change"):
@@ -591,5 +614,7 @@ def policy(request, policy_id):
     grid = [(vm, [vm_runs.get(day) for day in days]) for vm, vm_runs in sorted(cells.items(), key=lambda i: i[0].name)]
     problems = sorted((run for run in runs if run.outcome in (BackupRun.FAILED, BackupRun.SKIPPED)),
                       key=lambda run: (run.day, run.instance.name), reverse=True)
-    return render(request, "vmbackups/policy.html", {"policy": policy, "form": form, "days": days, "grid": grid,
+    return render(request, "vmbackups/policy.html", {
+        "tests": policy.tests.select_related("instance", "operation")[:20],
+        "copies": policy.copies.filter(state=Backup.READY).count(), "policy": policy, "form": form, "days": days, "grid": grid,
                                                      "problems": problems, "time_zone": settings.TIME_ZONE})

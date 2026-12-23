@@ -16,10 +16,13 @@ LAST_USED_EVERY = timedelta(minutes=1)
 
 class TokenAuthentication(KnoxTokenAuthentication):
     def authenticate(self, request):
-        result = super().authenticate(request)
+        result = self._bearer(request) or super().authenticate(request)
         if result and result[1].https_only and not request.is_secure():
             raise exceptions.AuthenticationFailed(_("HTTPS required."))
         return result
+
+    def _bearer(self, request):
+        return None  # molnheim.metrics reads Prometheus' header
 
     def validate_user(self, auth_token):
         user, token = super().validate_user(auth_token)

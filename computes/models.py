@@ -9,7 +9,7 @@ from ipaddress import ip_address
 from django.core.exceptions import ValidationError
 from django.core.validators import MaxLengthValidator, RegexValidator
 from django.db import IntegrityError, transaction
-from django.db.models import CASCADE, BooleanField, CharField, CheckConstraint, DateTimeField, IntegerField, JSONField, ManyToManyField, Model, OneToOneField, Q, UniqueConstraint
+from django.db.models import CASCADE, BooleanField, CharField, CheckConstraint, DateTimeField, ForeignKey, IntegerField, JSONField, ManyToManyField, Model, OneToOneField, Q, UniqueConstraint
 from django.db.models.deletion import ProtectedError
 from django.db.models.signals import pre_delete
 from django.dispatch import receiver
@@ -109,6 +109,20 @@ class Cluster(Model):
 
     def __str__(self):
         return " / ".join((self.customer or "Default", self.datacenter, self.name))
+
+
+class ApartRule(Model):
+    """VMs of a cluster that run on different hosts, such as two domain controllers (computes.apart)."""
+
+    cluster = ForeignKey(Cluster, on_delete=CASCADE, related_name="apart_rules")
+    name = CharField(max_length=80)
+    instances = ManyToManyField("instances.Instance", related_name="apart_rules")
+
+    class Meta:
+        ordering = ["name", "pk"]
+
+    def __str__(self):
+        return self.name
 
 
 class MaintenanceRound(Model):

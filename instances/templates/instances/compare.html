@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% load i18n static %}
+{% block title %}{% trans "Compare virtual machines" %}{% endblock %}
+{% block style %}<link href="{% static 'css/tom-select.bootstrap5.min.css' %}" rel="stylesheet">{% endblock %}
+{% block page_heading %}{% trans "Compare virtual machines" %}{% endblock %}
+{% block content %}
+<form method="get" class="card card-body mb-3" id="compare-form">
+  <div class="d-flex flex-wrap gap-3 align-items-end">
+    <div class="flex-grow-1" style="min-width:min(20rem,100%)">
+      <label class="form-label small" for="compare-vms">{% blocktrans %}Virtual machines, up to {{ most }}{% endblocktrans %}</label>
+      <select class="form-select" id="compare-vms" name="vm" multiple data-max="{{ most }}">
+        {% for vm in vms %}<option value="{{ vm.pk }}"{% if vm in chosen %} selected{% endif %}>{{ vm.name }}</option>{% endfor %}
+      </select>
+    </div>
+    <div><label class="form-label small" for="compare-hours">{% trans "History" %}</label>
+      <select class="form-select" id="compare-hours" name="hours">{% include "instances/usage_ranges.html" %}</select></div>
+    <button class="btn btn-primary">{% trans "Compare" %}</button>
+  </div>
+</form>
+{% if chosen %}
+<div id="compare" data-hours="{{ hours }}">
+  <div class="d-flex flex-wrap gap-2 mb-3">{% for vm in chosen %}<a class="badge text-bg-light border text-decoration-none" data-url="{% url 'instances:usage' vm.pk %}" href="{% url 'instances:instance' vm.pk %}#graphics">{{ vm.name }}</a>{% endfor %}</div>
+  {% include "instances/usage_charts.html" %}
+</div>
+{% else %}<p class="text-body-secondary">{% trans "Choose virtual machines to see their use in the same charts." %}</p>{% endif %}
+{% endblock %}
+{% block script %}
+<script src="{% static 'js/tom-select.complete.min.js' %}"></script>
+<script src="{% static 'js/chart.umd.min.js' %}"></script>
+<script src="{% static 'js/charts.js' %}"></script>
+<script src="{% static 'js/usage_charts.js' %}"></script>
+{% endblock %}

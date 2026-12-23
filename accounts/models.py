@@ -67,6 +67,10 @@ class UserAttributes(models.Model):
     health_group = models.CharField(max_length=16, default="", blank=True, editable=False)
     language = models.CharField(max_length=16, default="", blank=True, editable=False)
     theme = models.CharField(max_length=64, blank=True, default="", editable=False)
+    # with theme "auto": the ones for a light and for a dark system
+    theme_light = models.CharField(max_length=64, blank=True, default="", editable=False)
+    theme_dark = models.CharField(max_length=64, blank=True, default="", editable=False)
+    vm_views = models.JSONField(default=list, blank=True, editable=False)  # [{"name", "view"}] of the VM list (saved_views.js)
     user = models.OneToOneField(User, on_delete=models.CASCADE)
     can_clone_instances = models.BooleanField(default=True)
     must_change_password = models.BooleanField(default=False)
@@ -141,6 +145,32 @@ class ApiToken(AbstractAuthToken):
 
     class Meta:
         ordering = ["-created"]
+
+
+class ExternalIdentity(models.Model):
+    """The person of a single sign-on provider an account belongs to (accounts.oidc)."""
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="identities")
+    issuer = models.CharField(max_length=255)
+    subject = models.CharField(max_length=255)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["issuer", "subject"], name="one_user_per_identity"),
+                       models.UniqueConstraint(fields=["user", "issuer"], name="one_identity_per_issuer")]
+
+
+class Passkey(models.Model):
+    """A key of a user's device or security key (accounts.passkeys); credential and public_key base64url."""
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="passkeys")
+    name = models.CharField(max_length=64)
+    credential = models.CharField(max_length=1400, unique=True)
+    public_key = models.TextField()
+    sign_count = models.BigIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+    last_used = models.DateTimeField(null=True)
+
+    class Meta:
+        ordering = ["created_at"]
 
 
 class DeviceGrant(models.Model):

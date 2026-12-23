@@ -10,6 +10,7 @@ from django.views.decorators.http import require_POST
 from lxml import etree
 from libvirt import VIR_DOMAIN_XML_INACTIVE, libvirtError
 from instances.tuning import migration_volumes
+from computes.apart import neighbours
 from operations import claims, jobs
 from molnheim.middleware import error_text
 from vrtManager.instance import wvmInstances
@@ -128,7 +129,7 @@ def migrate_plan(request, pk):
             "devices/interface[@type='bridge']/source/@bridge | devices/interface[@type='direct']/source/@dev")})
         there = _interfaces(dest) if devices else None
         disks, pending = dest.migration_plan(instance.proxy, *definitions)
-        context = {"network_warnings": warnings, "platforms": platforms, "machine_checked": all(checked),
+        context = {"apart": neighbours(instance, target), "network_warnings": warnings, "platforms": platforms, "machine_checked": all(checked),
                    "cpu_checked": cpu_checked, "cpu_model": trees[0].findtext("cpu/model"),
                    "cpu_mode": cpu.get("mode") if cpu is not None else None,
                    "required_features": trees[0].xpath("cpu/feature[@policy='require']/@name"),

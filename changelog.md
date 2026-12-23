@@ -4,6 +4,8 @@
 
 ### Fixes
 
+- Update the image's locked packages, which were behind conf/requirements.txt.
+
 - Read dark themes throughout: the inventory tree, chart legends, alerts and outline buttons kept a light theme's colours.
 - Save a running VM's settings also when no recommendation is open for it.
 - Drop acknowledged findings from Needs attention, the inventory and the VM list, which now counts the same notifications as the VM's page. A guest agent that is not connected can be acknowledged too.
@@ -24,6 +26,21 @@
 - Rewrite the Swedish, German and French translations, which were poor machine output, with one set of terms in each language.
 
 ### Features
+
+- Keep each VM's CPU, memory, disk and network use for a year, and show 24 hours, a week, a month or a year on its Performance page. A month of little use is told under Health, VM resources, with the size that would do.
+- Compare the graphs of several VMs in one view.
+- Forecast when each storage pool is full, and list the VMs that grew most (Health, Storage forecast).
+- Warn under Needs attention of pools that fill within 30 days and of old snapshots.
+- Keep chosen VMs of a cluster on different hosts. Balancing, maintenance and the choice of a new VM's host follow the rule.
+- Take snapshots by a schedule that deletes its own older ones.
+- Test restores: a backup schedule restores a backup without a network, starts it, waits for the guest agent and removes the copy.
+- Copy each VM's newest backup to a second target, which keeps copies by its own numbers.
+- Read hosts, VMs, storage pools, backups and alarms with Prometheus at /metrics (doc/configuration.md).
+- Sign in with OpenID Connect single sign-on or with a passkey (doc/sso.md).
+- Save the VM list's filters, columns and sorting under a name.
+- Follow the computer's light or dark mode, with a theme for each.
+- Drag the dashboard's sections into the order you want.
+- Hide empty inventory branches until they are asked for.
 
 - Leave a new VM off when its guest crashes or hangs, instead of restarting it. The recommendation for VMs that restart now sets the watchdog too. Existing VMs keep their setting until it is changed.
 - Show a VM's notifications as one list, the warnings first.

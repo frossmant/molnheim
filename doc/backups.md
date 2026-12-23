@@ -158,6 +158,13 @@ Users with the **Can back up instances** permission back up the VMs they may cha
 - **Incremental:** with "A full backup every N backups" above 1, a schedule's backups of a running VM with qcow2 disks between two full ones copy only what changed since the previous one. Each is restored like a full one, and a chain of them is deleted once all of it is beyond the number kept. A migration, a restore over the VM or a shut-off VM's backup makes the next one full.
 - **Missing:** each target is checked once a day; a backup whose files are gone is marked missing.
 
+- **Second copy:** with a second target, each VM's newest backup is copied there as a full backup of the same moment, and that target keeps copies by its own numbers. A host with a storage pool of both targets does the copying, for example one that also mounts an NFS share at another site. A copy is restored, verified and deleted like any backup, also when the first target is lost.
+- **Restore tests:** with "Restore tests a week" above 0, the schedule restores one VM's newest backup a day, up to that number a week, the VM tested longest ago first. The copy has another name and its network unplugged. It must start, and its guest agent must answer within 10 minutes; a VM whose own agent does not answer passes after running for 3 minutes. Then the copy is removed. It needs the VM's memory free on a host of the target. A failed test is alerted. **Test a restore now** on the schedule's page runs one at once.
+
+### Scheduled snapshots
+
+**Backups → Schedules → Snapshot schedules** takes an external snapshot of chosen VMs, or of those with a tag, on chosen days and deletes its own older ones beyond the number kept. A snapshot is no backup: it is on the VM's own storage. A VM with snapshots cannot be migrated, so balancing and maintenance skip it, and media in its drives must be ejected first.
+
 ### Verifying
 
 **Verify** (a ready backup's Restore menu, superusers) reads the backup's files whole from the target, with those of the backups it builds on: each must be there at its size and format, an incremental disk on its base's file, and every file with the SHA-256 it had when written or, for a disk, at its first verification (recorded then; a disk changed since is reported). What is wrong marks the backup **Damaged**; the job can be cancelled.

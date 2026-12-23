@@ -1,4 +1,5 @@
 from django import forms
+from django.core.validators import MaxValueValidator
 from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 
@@ -7,7 +8,7 @@ from instances.models import Instance
 
 from vrtManager.backup import TARGET_TYPES
 
-from .models import BackupPolicy
+from .models import BackupPolicy, both_targets
 
 
 def offer_pools(field, types=()):
@@ -91,11 +92,14 @@ class PolicyForm(forms.ModelForm):
     class Meta:
         model = BackupPolicy
         fields = ["name", "target", "scope", "compute", "instances", "tag", "time", "keep", "keep_weekly", "keep_monthly", "full_every",
-                  "frozen", "enabled"]
+                  "test_weekly", "copy_target", "copy_keep", "copy_keep_weekly", "copy_keep_monthly", "frozen", "enabled"]
         labels = {"name": _("Name"), "target": _("Backup target"), "compute": _("Compute"),
                   "instances": _("VMs"), "tag": _("Tag"), "time": _("Daily at"), "keep": _("Backups kept per VM"),
                   "keep_weekly": _("Weekly backups kept"), "keep_monthly": _("Monthly backups kept"),
                   "full_every": _("A full backup every N backups"),
+                  "test_weekly": _("Restore tests a week"), "copy_target": _("Copy to a second target"),
+                  "copy_keep": _("Copies kept per VM"), "copy_keep_weekly": _("Weekly copies kept"),
+                  "copy_keep_monthly": _("Monthly copies kept"),
                   "frozen": _("Require frozen file systems"), "enabled": _("Enabled")}
         widgets = {"time": forms.TimeInput(attrs={"type": "time"}, format="%H:%M"),
                    "instances": forms.SelectMultiple(attrs={"data-searchable": "1"})}
@@ -114,18 +118,32 @@ class PolicyForm(forms.ModelForm):
         self.fields["instances"].queryset = Instance.objects.filter(is_template=False).select_related("compute").order_by(
             "name")
         self.fields["instances"].label_from_instance = lambda vm: f"{vm.name} ({vm.compute.name})"
-        for name in ("keep", "full_every"):
+        for name in ("keep", "full_every", "copy_keep"):
             self.fields[name].validators.append(_min_one)
             self.fields[name].widget.attrs["min"] = 1
-        for name in ("keep_weekly", "keep_monthly"):
+        for name in ("keep_weekly", "keep_monthly", "copy_keep_weekly", "copy_keep_monthly"):
             self.fields[name].widget.attrs["min"] = 0
         self.fields["keep_weekly"].help_text = _("Also the newest backup of each of the N newest weeks that have one; 0: none")
         self.fields["keep_monthly"].help_text = _("Also the newest backup of each of the N newest months that have one; 0: none")
+        for name in ("test_weekly", "copy_keep", "copy_keep_weekly", "copy_keep_monthly"):
+            self.fields[name].required = False  # empty: as it is (clean)
+        self.fields["test_weekly"].validators.append(MaxValueValidator(7))
+        self.fields["test_weekly"].widget.attrs.update(min=0, max=7)
+        self.fields["test_weekly"].help_text = _(
+            "Each restores one VM's newest backup under another name with its network unplugged, starts it, waits for its "
+            "guest agent and removes it. At most one a day; 0: none")
+        self.fields["copy_target"].empty_label = _("No copies")
+        self.fields["copy_target"].help_text = _(
+            "Such as an NFS share at another site. Each VM's newest backup is copied there as a full one, by a host "
+            "that has a pool of both targets.")
         self.fields["full_every"].help_text = _("1: every backup is full. Above 1, the backups between copy only what "
                                                 "changed (running VMs with qcow2 disks).")
 
     def clean(self):
         data = super().clean()
+        for name in ("test_weekly", "copy_keep", "copy_keep_weekly", "copy_keep_monthly"):
+            if data.get(name) is None and name not in self.errors:
+                data[name] = getattr(self.instance, name)
         scope = data.get("scope")
         if scope and not data.get(scope):
             self.add_error(scope, _("Choose the VMs to back up"))
@@ -145,6 +163,12 @@ class PolicyForm(forms.ModelForm):
                 if target.pool_on(host) is None:
                     raise forms.ValidationError(_("Backup target %(target)s has no storage pool on %(compute)s"),
                                                 params={"target": target.name, "compute": host.name})
+        copies = data.get("copy_target")
+        if copies is not None and target is not None:
+            if copies.pk == target.pk:
+                self.add_error("copy_target", _("Choose another target than the backups' own."))
+            elif not both_targets(target, copies):
+                self.add_error("copy_target", _("No host has a storage pool of both targets."))
         return data
 
 

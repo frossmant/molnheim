@@ -8,6 +8,9 @@ from .views.quick import quick_action
 from .views.restart import restart_vm
 from .views.hardware import rename_vm
 from .views.own_hardware import add_card, add_disk, remove_card, remove_disk
+from .views.saved_views import saved_views
+from .views.usage import compare, usage
+from .snapshot_schedule import schedule, schedules
 from .fixes import apply_fixes, suggested_fixes
 
 app_name = "instances"
@@ -27,6 +30,10 @@ urlpatterns = [
     path("<int:pk>/history/", history, name="history"),
     path("<int:pk>/history/<int:kept>/restore/", restore_settings, name="restore_settings"),
     path("<int:pk>/restart/", restart_vm, name="restart_vm"),
+    path("snapshots/schedules/", schedules, name="snapshot_schedules"),
+    path("snapshots/schedules/new/", schedule, name="snapshot_schedule_new"),
+    path("snapshots/schedules/<int:pk>/", schedule, name="snapshot_schedule"),
+    path("saved-views/", saved_views, name="saved_views"),
     path("states/", views.states, name="states"),
     path("find_address/", views.find_address, name="find_address"),
     path("report.xlsx", views.vm_report, name="vm_report"),
@@ -50,6 +57,8 @@ urlpatterns = [
     path("<int:pk>/screen/", views.screen, name="screen"),
     path("<int:pk>/addresses/", views.nic_addresses, name="nic_addresses"),
     path("<int:pk>/stats/", views.stats, name="stats"),
+    path("<int:pk>/usage/", usage, name="usage"),
+    path("compare/", compare, name="compare"),
     path("<int:pk>/osinfo/", views.osinfo, name="osinfo"),
     path("<int:pk>/rootpasswd/", views.set_root_pass, name="rootpasswd"),
     path("<int:pk>/add_public_key/", views.add_public_key, name="add_public_key"),

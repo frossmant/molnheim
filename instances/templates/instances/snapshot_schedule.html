@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% load static %}
+{% load django_bootstrap5 %}
+{% load operations %}
+{% block title %}{{ schedule.name|default:_("New schedule") }} - {% trans "Snapshot schedules" %}{% endblock %}
+{% block style %}<link href="{% static 'css/tom-select.bootstrap5.min.css' %}" rel="stylesheet">{% endblock %}
+{% block page_heading %}<a href="{% url 'instances:snapshot_schedules' %}">{% trans "Snapshot schedules" %}</a> / {{ schedule.name|default:_("New schedule") }}{% endblock page_heading %}
+{% block content %}
+<div class="card mb-4" style="max-width: 48rem;"><div class="card-body">
+<form method="post">{% csrf_token %}
+  {% bootstrap_form_errors form type="non_fields" %}
+  {% bootstrap_field form.name %}{% bootstrap_field form.instances %}{% bootstrap_field form.tag %}
+  <div class="row g-2"><div class="col-sm-6">{% blocktrans asvar zone_help %}Time zone: {{ time_zone }}{% endblocktrans %}{% bootstrap_field form.time help_text=zone_help %}</div>
+  <div class="col-sm-6">{% bootstrap_field form.keep %}</div></div>
+  {% bootstrap_field form.weekdays %}{% bootstrap_field form.enabled %}
+  <p class="small text-body-secondary">{% trans "The snapshots are external and without memory: the VM keeps running. A VM with internal snapshots cannot have them." %}</p>
+  <div class="d-flex justify-content-end gap-2"><a class="btn btn-outline-secondary" href="{% url 'instances:snapshot_schedules' %}">{% trans "Cancel" %}</a><button class="btn btn-primary">{% trans "Save" %}</button></div>
+</form></div></div>
+{% if schedule %}
+<h2 class="h5">{% trans "Latest runs" %}</h2>
+{% if runs %}<div class="table-responsive"><table class="table table-sm align-middle"><thead><tr><th>{% trans "Day" %}</th><th>{% trans "VM" %}</th><th>{% trans "Snapshot" %}</th><th>{% trans "State" %}</th></tr></thead>
+<tbody>{% for run in runs %}<tr><td class="text-nowrap">{{ run.day|date:"Y-m-d" }}</td><td><a href="{% url 'instances:instance' run.instance_id %}#snapshots">{{ run.instance.name }}</a></td><td>{{ run.name }}</td>
+<td>{{ run.label }}{% if run.note %}: {{ run.note|words }}{% endif %}{% if run.operation_id %} <a href="{% url 'operations:job' run.operation_id %}">{% trans "Job" %}</a>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+{% else %}<p class="text-body-secondary">{% trans "No run" %}</p>{% endif %}
+<form method="post">{% csrf_token %}<button name="delete" value="1" class="btn btn-outline-danger" data-confirm="{% trans "Delete this schedule? Its snapshots stay on the VMs." %}">{% trans "Delete schedule" %}</button></form>
+{% endif %}
+{% endblock %}
+{% block script %}
+<script src="{% static 'js/tom-select.complete.min.js' %}"></script>
+<script src="{% static 'js/searchable_select.js' %}"></script>
+{% endblock %}

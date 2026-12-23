@@ -14,7 +14,19 @@
                     {{ state }} <span class="badge text-bg-light ms-1" data-count-state="{{ state }}"></span>
                 </button>
                 {% endfor %}
-                <button hidden type="button" class="btn btn-sm btn-outline-secondary rounded-pill ms-auto" id="noticed" aria-pressed="false"><i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i> {% trans "Needs attention" %} <span class="badge text-bg-light"></span></button>
+                <div class="dropdown ms-auto" id="saved-views" hidden>
+                    <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill dropdown-toggle" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false"><i class="bi bi-bookmark" aria-hidden="true"></i> {% trans "Views" %}</button>
+                    <div class="dropdown-menu p-2" style="width:min(20rem,90vw)">
+                        {% for row in saved_views %}<div class="d-flex align-items-center"><button type="button" class="dropdown-item text-truncate rounded" data-view="{{ forloop.counter0 }}">{{ row.name }}</button>
+                            <form method="post" action="{% url 'instances:saved_views' %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><input type="hidden" name="name" value="{{ row.name }}">
+                                <button class="btn btn-sm btn-link text-danger" name="delete" value="1" aria-label="{% blocktrans with name=row.name %}Delete the view {{ name }}{% endblocktrans %}" title="{% blocktrans with name=row.name %}Delete the view {{ name }}{% endblocktrans %}"><i class="bi bi-x-lg" aria-hidden="true"></i></button></form></div>
+                        {% empty %}<p class="small text-body-secondary px-2 mb-2">{% trans "Save the list as it is now, with its filters, columns and sorting, to come back to it." %}</p>{% endfor %}
+                        <form method="post" action="{% url 'instances:saved_views' %}" id="save-view" class="input-group input-group-sm mt-1">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><input type="hidden" name="view">
+                            <input class="form-control" name="name" maxlength="40" required placeholder="{% trans "Name" %}" aria-label="{% trans "Name of the view" %}"><button class="btn btn-primary">{% trans "Save" %}</button></form>
+                    </div>
+                </div>
+                {{ saved_views|json_script:"saved-views-data" }}
+                <button hidden type="button" class="btn btn-sm btn-outline-secondary rounded-pill" id="noticed" aria-pressed="false"><i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i> {% trans "Needs attention" %} <span class="badge text-bg-light"></span></button>
                 <button hidden type="button" class="btn btn-sm btn-outline-secondary rounded-pill" id="favorites" aria-pressed="false" data-user="{{ request.user.pk }}"><i class="bi bi-star-fill"></i> {% trans "Favorites" %}</button>
             </div>
         </nav>
@@ -39,6 +51,7 @@
                     <button type="submit" class="btn btn-outline-danger" name="action" value="force_off"
                             data-question="{% trans "Force off the chosen VMs? They stop at once, as if unplugged, and may lose unsaved data." %}">{% trans "Force off" %}</button>
                 </div>
+                <button type="button" class="btn btn-sm btn-outline-primary" id="bulk-compare" data-url="{% url 'instances:compare' %}">{% trans "Compare" %}</button>
                 {% if snapshotable %}
                 {# external, without memory and without freezing file systems: the VM's Snapshots tab has those choices #}
                 <div class="dropup">

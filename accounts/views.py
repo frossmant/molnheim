@@ -33,7 +33,7 @@ from operations import claims
 from operations.utils import busy_message
 
 from accounts.forms import ApiTokenForm, EmailOTPForm, ProfileForm, UserSSHKeyForm
-from accounts.models import ApiToken, User, UserAttributes, UserInstance, UserSSHKey
+from accounts.models import ApiToken, ExternalIdentity, Passkey, User, UserAttributes, UserInstance, UserSSHKey
 
 from . import forms
 from .gate import needs_otp
@@ -53,7 +53,7 @@ def logout_others(request):
 
 
 def profile(request):
-    from appsettings.context_processors import THEMES
+    from appsettings.context_processors import DARK, DARK_THEMES, LIGHT, THEMES
     from django.conf import settings
 
     if request.method == "POST" and "personal_workspace" in request.POST:
@@ -81,13 +81,15 @@ def profile(request):
 
     if request.method == "POST" and "personal_theme" in request.POST:
         theme = request.POST["personal_theme"]
-        if theme and theme not in THEMES:
+        pair = {key: request.POST[key] for key in ("theme_light", "theme_dark") if theme == "auto" and key in request.POST}
+        if theme and theme != "auto" and theme not in THEMES or any(value not in THEMES for value in pair.values()):
             messages.error(request, _("Unknown theme"))
         else:
             with audit(request, None, f"User {request.user.username}", f"change theme to {theme}"):
-                UserAttributes.objects.update_or_create(user=request.user, defaults={"theme": theme})
+                UserAttributes.objects.update_or_create(user=request.user, defaults={"theme": theme, **pair})
             messages.success(request, _("Theme saved"))
         return redirect("accounts:profile")
+    own = UserAttributes.objects.filter(user=request.user).first()
     publickeys = UserSSHKey.objects.filter(user_id=request.user.id).order_by("keyname")
     profile_form = ProfileForm(request.POST or None, instance=request.user)
     ssh_key_form = UserSSHKeyForm()
@@ -119,6 +121,11 @@ def profile(request):
             "publickeys": publickeys,
             "profile_form": profile_form,
             "personal_themes": THEMES,
+            "passkeys": Passkey.objects.filter(user=request.user), "single_sign_on": bool(settings.OIDC),
+            "identity": bool(settings.OIDC) and ExternalIdentity.objects.filter(user=request.user, issuer__startswith=settings.OIDC["issuer"].rstrip("/")).exists(),
+            "light_themes": [theme for theme in THEMES if theme not in DARK_THEMES],
+            "dark_themes": [theme for theme in THEMES if theme in DARK_THEMES],
+            "theme_choice": (own and own.theme_light or LIGHT, own and own.theme_dark or DARK),
             "ssh_key_form": ssh_key_form,
             "api_tokens": ApiToken.objects.filter(user=request.user),
             "api_token_form": ApiTokenForm(),
@@ -258,6 +265,7 @@ def account(request, user_id):
             "user_insts": user_insts,
             "publickeys": publickeys,
             "api_tokens": ApiToken.objects.filter(user_id=user_id),
+            "passkeys": Passkey.objects.filter(user_id=user_id),
             "otp_enabled": settings.OTP_ENABLED,
             "has_otp": TOTPDevice.objects.filter(user=user).exists(),
             "locked": user.username.lower() in locked_usernames(),

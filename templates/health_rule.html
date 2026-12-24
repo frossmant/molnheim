@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% load i18n static django_bootstrap5 %}
+{% block title %}{% if rule %}{{ rule.name }}{% else %}{% trans "New rule" %}{% endif %}{% endblock %}
+{% block page_heading %}{% trans "Health" %}{% endblock %}
+{% block content %}
+{% include "tuning_tabs.html" %}
+<h2 class="h5"><a href="{% url 'health_rules' %}">{% trans "Rules" %}</a> / {% if rule %}{{ rule.name }}{% else %}{% trans "New rule" %}{% endif %}</h2>
+<form method="post" id="rule-form" data-test="{% url 'health_rule_test' %}" data-failed="{% trans "The rule could not be tried." %}" class="row g-4">{% csrf_token %}
+{{ form.conditions }}<input type="hidden" name="slug" value="{{ rule.slug }}">
+<div class="col-12 col-xl-8">
+    {% if form.errors %}<div class="alert alert-danger"><ul class="mb-0">{% for field, errors in form.errors.items %}{% for error in errors %}<li>{% if field == "name" %}{{ form.name.label }}: {% endif %}{{ error }}</li>{% endfor %}{% endfor %}</ul></div>{% endif %}
+    <section class="card card-body mb-3" aria-labelledby="rule-when">
+        <h3 class="h6" id="rule-when">{% trans "When" %}</h3>
+        <div class="d-flex flex-wrap align-items-end gap-2 mb-2">
+            {% if each %}<span class="small">{% trans "Looks at" %}: <strong>{{ each }}</strong></span><input type="hidden" name="each" value="{{ rule.each }}" id="id_each">
+            {% else %}<label class="small">{{ form.each.label }}<select class="form-select" name="each" id="id_each">{% for value, label in form.each.field.choices %}<option value="{{ value }}"{% if value == form.each.value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>{% endif %}
+            <label class="small">{% trans "and finds a problem when" %}<select class="form-select" name="match_any">{% for value, label in form.match_any.field.choices %}<option value="{{ value }}"{% if value == form.match_any.value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+        </div>
+        <div id="rule-conditions"></div>
+        <button type="button" class="btn btn-sm btn-outline-secondary mt-2 align-self-start" id="rule-add"><i class="bi bi-plus-lg" aria-hidden="true"></i> {% trans "Add a condition" %}</button>
+    </section>
+    <section class="card card-body mb-3" aria-labelledby="rule-tell">
+        <h3 class="h6" id="rule-tell">{% trans "Tell" %}</h3>
+        <label class="form-label" for="id_name">{{ form.name.label }}</label><input class="form-control mb-3" name="name" id="id_name" maxlength="80" required value="{{ form.name.value|default:'' }}">
+        <label class="form-label" for="id_text">{{ form.text.label }}</label><textarea class="form-control mb-3" name="text" id="id_text" rows="3" maxlength="1000" aria-describedby="text-help">{{ form.text.value|default:'' }}</textarea>
+        <div class="row g-3">
+            <div class="col-sm-6"><label class="form-label" for="id_level">{{ form.level.label }}</label><select class="form-select" name="level" id="id_level">{% for value, label in form.level.field.choices %}<option value="{{ value }}"{% if value == form.level.value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+            {% if not page_name %}<div class="col-sm-6"><label class="form-label" for="id_page">{{ form.page.label }}</label><select class="form-select" name="page" id="id_page">{% for value, label in form.page.field.choices %}<option value="{{ value }}"{% if value == form.page.value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>{% endif %}
+        </div>
+        <div class="form-check mt-3"><input class="form-check-input" type="checkbox" name="on_vm" id="id_on_vm"{% if form.on_vm.value %} checked{% endif %}><label class="form-check-label" for="id_on_vm">{{ form.on_vm.label }}</label></div>
+    </section>
+    <section class="card card-body mb-3" aria-labelledby="rule-fix">
+        <h3 class="h6" id="rule-fix">{% trans "Remediate" %}</h3>
+        <p class="small text-body-secondary">{% trans "What the Remediate button changes. Nothing is changed before you press it, and it shows the change first." %}</p>
+        <div class="row g-3">
+            <div class="col-sm-7"><label class="form-label" for="id_action">{% trans "Change" %}</label><select class="form-select" name="action" id="id_action">{% for value, label in form.action.field.choices %}<option value="{{ value }}"{% if value == form.action.value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+            <div class="col-sm-5" id="rule-wanted" hidden><label class="form-label" for="id_wanted">{% trans "To" %}</label><div></div></div>
+            <input type="hidden" id="wanted-now" value="{{ form.wanted.value|default:'' }}">
+        </div>
+    </section>
+    <div class="d-flex flex-wrap gap-2"><button type="submit" class="btn btn-primary">{% trans "Save" %}</button><a class="btn btn-outline-secondary" href="{% url 'health_rules' %}">{% trans "Cancel" %}</a></div>
+</div>
+<div class="col-12 col-xl-4">
+    <section class="card card-body" aria-labelledby="rule-try">
+        <h3 class="h6" id="rule-try">{% trans "Try it" %}</h3>
+        <p class="small text-body-secondary">{% trans "See which VMs the rule finds before you save it. It reads their settings as last kept; no host is asked." %}</p>
+        <button type="button" class="btn btn-outline-primary align-self-start mb-3" id="rule-test">{% trans "Try the rule" %}</button>
+        <div id="rule-found" aria-live="polite" class="text-break"></div>
+    </section>
+</div>
+</form>
+{{ catalog|json_script:"rule-catalog" }}
+{% endblock %}
+{% block script %}<script defer src="{% static 'js/health_rule.js' %}"></script>{% endblock %}

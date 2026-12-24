@@ -69,7 +69,7 @@
             <li role="presentation" class="settings-label">{% trans "Advanced" %}</li>
             {% if can_change %}
             <li class="nav-item" role="presentation">
-                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#advanced" type="button" role="tab" aria-controls="advanced" aria-selected="false">{% trans "Guest devices and recovery" %}</button>
+                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#advanced" type="button" role="tab" aria-controls="advanced" aria-selected="false">{% trans "Guest agent and recovery" %}</button>
             </li>
             {% endif %}
             <li class="nav-item" role="presentation">
@@ -128,25 +128,59 @@
                     <button type="submit" class="btn btn-sm btn-outline-primary">{% trans "Save order" %}</button>
                 </form>
             </section>
-            <section class="border-top pt-3" aria-labelledby="startup-heading">
-                <h2 class="h6" id="startup-heading">{% trans "Startup settings" %}</h2>
-                <div class="row g-3">
-                    <form class="col-12 col-md-6" action="{% if instance.autostart %}{% url 'instances:unset_autostart' instance.id %}{% else %}{% url 'instances:set_autostart' instance.id %}{% endif %}" method="post">{% csrf_token %}
-                        <div class="form-check form-switch">
-                            <input class="form-check-input" type="checkbox" role="switch" id="autostart" aria-describedby="autostart-help"{% if instance.autostart %} checked{% elif instance.is_template or not instance.persistent %} disabled{% endif %} data-submit-on-change>
-                            <label class="form-check-label" for="autostart">{% trans "Autostart" %}</label>
+            <form class="border-top pt-3" action="{% url 'instances:set_switches' instance.id %}" method="post" data-save-changed>{% csrf_token %}
+                <input type="hidden" name="tab" value="boot_opt">
+                <section aria-labelledby="startup-heading">
+                    <h2 class="h6" id="startup-heading">{% trans "Startup settings" %}</h2>
+                    <div class="row g-3">
+                        <div class="col-12 col-md-6">
+                            <div class="form-check form-switch">
+                                {% if instance.autostart or not instance.is_template and instance.persistent %}<input type="hidden" name="was-autostart" value="{{ instance.autostart|yesno:'1,' }}">{% endif %}
+                                <input class="form-check-input" type="checkbox" role="switch" name="autostart" value="1" id="autostart" aria-describedby="autostart-help"{% if instance.autostart %} checked{% elif instance.is_template or not instance.persistent %} disabled{% endif %}>
+                                <label class="form-check-label" for="autostart">{% trans "Autostart" %}</label>
+                            </div>
+                            <p class="small text-body-secondary mb-0" id="autostart-help">{% if instance.autostart %}{% trans "Start this VM when the host starts." %}{% elif instance.is_template %}{% trans "A template is not started: clone it to make a VM." %}{% elif not instance.persistent %}{% trans "A VM that exists only while it runs does not start with the host." %}{% else %}{% trans "Start this VM when the host starts." %}{% endif %}</p>
                         </div>
-                        <p class="small text-body-secondary mb-0" id="autostart-help">{% if instance.autostart %}{% trans "Start this VM when the host starts." %}{% elif instance.is_template %}{% trans "A template is not started: clone it to make a VM." %}{% elif not instance.persistent %}{% trans "A VM that exists only while it runs does not start with the host." %}{% else %}{% trans "Start this VM when the host starts." %}{% endif %}</p>
-                    </form>
-                    <form class="col-12 col-md-6" action="{% if instance.config_bootmenu %}{% url 'instances:unset_bootmenu' instance.id %}{% else %}{% url 'instances:set_bootmenu' instance.id %}{% endif %}" method="post">{% csrf_token %}
-                        <div class="form-check form-switch">
-                            <input class="form-check-input" type="checkbox" role="switch" id="bootmenu" aria-describedby="bootmenu-help"{% if instance.config_bootmenu %} checked{% endif %} data-submit-on-change>
-                            <label class="form-check-label" for="bootmenu">{% trans "Boot menu" %}</label>
+                        <div class="col-12 col-md-6">
+                            <div class="form-check form-switch">
+                                <input type="hidden" name="was-bootmenu" value="{{ instance.config_bootmenu|yesno:'1,' }}">
+                                <input class="form-check-input" type="checkbox" role="switch" name="bootmenu" value="1" id="bootmenu" aria-describedby="bootmenu-help"{% if instance.config_bootmenu %} checked{% endif %}>
+                                <label class="form-check-label" for="bootmenu">{% trans "Boot menu" %}</label>
+                            </div>
+                            <p class="small text-body-secondary mb-0" id="bootmenu-help">{% trans "Show a device chooser when the VM starts." %}</p>
                         </div>
-                        <p class="small text-body-secondary mb-0" id="bootmenu-help">{% trans "Show a device chooser when the VM starts." %}</p>
-                    </form>
-                </div>
-            </section>
+                    </div>
+                </section>
+                {% if request.user.is_superuser %}
+                <section class="border-top mt-3 pt-3" aria-labelledby="security-devices">
+                    <h2 class="h6 mb-0" id="security-devices">{% trans "Security devices" %}</h2>
+                    <p class="small text-body-secondary mb-2">{% trans "A change applies from the next start." %}</p>
+                    <div class="option-row">
+                        <label class="option-name" for="tpm">{% trans "TPM 2.0" %}</label>
+                        <div class="form-check form-switch mb-0">
+                            {% if instance.config_tpm != "custom" %}<input type="hidden" name="was-tpm" value="{{ instance.config_tpm|yesno:'1,' }}">{% endif %}
+                            <input class="form-check-input" type="checkbox" role="switch" name="tpm" value="1" id="tpm" aria-describedby="tpm-help"
+                                   {% if instance.config_tpm %}checked{% endif %}{% if instance.config_tpm == "custom" or not instance.config_tpm and not tpm_support %} disabled{% endif %}>
+                        </div>
+                        <span class="small text-body-secondary" id="tpm-help">
+                            {% if instance.config_tpm == "custom" %}{% trans "The VM has its own TPM: change it in the XML editor." %}
+                            {% elif not instance.config_tpm and not tpm_support %}{% trans "This host offers no TPM 2.0: install swtpm on it." %}
+                            {% elif instance.config_tpm %}{% trans "Turned off, its state stays on the host until the VM is destroyed; turned on again, it is back." %}
+                            {% else %}{% trans "Windows 11 needs it, with UEFI Secure Boot." %}{% endif %}</span>
+                    </div>
+                    <div class="option-row border-top">
+                        <label class="option-name" for="rng">{% trans "Random numbers (VirtIO RNG)" %}</label>
+                        <div class="form-check form-switch mb-0">
+                            {% if instance.config_rng != "custom" %}<input type="hidden" name="was-rng" value="{{ instance.config_rng|yesno:'1,' }}">{% endif %}
+                            <input class="form-check-input" type="checkbox" role="switch" name="rng" value="1" id="rng" aria-describedby="rng-help"
+                                   {% if instance.config_rng %}checked{% endif %}{% if instance.config_rng == "custom" %} disabled{% endif %}>
+                        </div>
+                        <span class="small text-body-secondary" id="rng-help">{% if instance.config_rng == "custom" %}{% trans "The VM has its own RNG device: change it in the XML editor." %}{% else %}{% trans "Feeds the guest's entropy from the host, so a new VM does not wait for it at boot." %}{% endif %}</span>
+                    </div>
+                </section>
+                {% endif %}
+                <button type="submit" class="btn btn-sm btn-primary mt-3">{% trans "Save" %}</button>
+            </form>
         </div>
         {% if show_hostdevs %}
         <div role="tabpanel" class="tab-pane" id="hostdevs">
@@ -426,25 +460,27 @@
                         </div>
                     </form>
                     {% if edits_templates %}
-                    <form class="border-top mt-3 pt-3" action="{% url 'instances:set_template' instance.id %}" method="post">{% csrf_token %}
+                    <form class="border-top mt-3 pt-3" action="{% url 'instances:set_template' instance.id %}" method="post" data-save-changed>{% csrf_token %}
                         <div class="form-check form-switch mb-1">
                             <input class="form-check-input" type="checkbox" role="switch" name="is_template" value="True" id="is_template" aria-describedby="template-help"
                                    {% if instance.is_template %}checked{% endif %}
-                                   {% if instance.status != 5 %}disabled{% endif %} data-submit-on-change>
+                                   {% if instance.status != 5 %}disabled{% endif %}>
                             <label class="form-check-label" for="is_template">{% trans "Use as a template" %}</label>
                         </div>
                         <p class="small text-body-secondary mb-0" id="template-help">{% trans "A template is a VM to clone: it is not counted in quotas and cannot be started." %}
                             {% if instance.status != 5 %}{% trans "Shut the VM down to change this." %}{% endif %}</p>
+                        <button type="submit" class="btn btn-sm btn-primary mt-2"{% if instance.status != 5 %} disabled{% endif %}>{% trans "Save" %}</button>
                     </form>
                     {% endif %}
                     {% if request.user.is_superuser %}
-                    <form class="border-top mt-3 pt-3" action="{% url 'instances:set_protected' instance.id %}" method="post">{% csrf_token %}
+                    <form class="border-top mt-3 pt-3" action="{% url 'instances:set_protected' instance.id %}" method="post" data-save-changed>{% csrf_token %}
                         <div class="form-check form-switch mb-1">
                             <input class="form-check-input" type="checkbox" role="switch" name="protected" value="True" id="protected" aria-describedby="protected-help"
-                                   {% if instance.protected %}checked{% endif %} data-submit-on-change>
+                                   {% if instance.protected %}checked{% endif %}>
                             <label class="form-check-label" for="protected">{% trans "Protected" %}</label>
                         </div>
                         <p class="small text-body-secondary mb-0" id="protected-help">{% trans "A protected VM is not deleted and no backup is restored over it." %}</p>
+                        <button type="submit" class="btn btn-sm btn-primary mt-2">{% trans "Save" %}</button>
                     </form>
                     {% endif %}
                 </div>
@@ -476,14 +512,15 @@
         </div>
         {% if request.user.is_superuser %}
         <div role="tabpanel" class="tab-pane" id="video">
-            <form action="{% url 'instances:set_video_model' instance.id %}" method="post">{% csrf_token %}
+            <form action="{% url 'instances:set_video_model' instance.id %}" method="post" data-save-changed>{% csrf_token %}
                 <h2 class="h6"><label for="video_model_select">{% trans "Display adapter" %}</label></h2>
                 <p class="small text-body-secondary">{% trans "The graphics device the guest sees. A change applies from the next start." %}</p>
-                <select id="video_model_select" class="form-select w-auto mw-100" name="video_model" data-submit-on-change aria-describedby="video-models">
+                <select id="video_model_select" class="form-select w-auto mw-100" name="video_model" aria-describedby="video-models">
                     {% for vmodel in instance.video_models %}
                     <option value="{{ vmodel }}"{% if vmodel == instance.config_video_model %} selected{% endif %}>{{ vmodel }}</option>
                     {% endfor %}
                 </select>
+                <button type="submit" class="btn btn-sm btn-primary mt-3">{% trans "Save" %}</button>
             </form>
             <dl class="video-models small mt-4 mb-0" id="video-models">
                 {% if "virtio" in instance.video_models %}<dt>virtio</dt><dd>{% trans "Linux desktops, and Windows with the VirtIO display driver: high resolutions." %}</dd>{% endif %}
@@ -494,37 +531,15 @@
             </dl>
         </div>
         <div role="tabpanel" class="tab-pane" id="advanced">
-            <div class="list-group">
-                <div class="list-group-item p-3 p-md-4" role="group" aria-labelledby="options-devices">
-                    <div class="d-flex flex-wrap justify-content-between column-gap-3 mb-2">
-                        <h2 class="h6 mb-0" id="options-devices">{% trans "Devices the guest sees" %}</h2>
-                        <span class="small text-body-secondary">{% trans "Changes apply from the next start; the guest agent's at once." %}</span>
-                    </div>
-                    <form class="option-row" action="{% url 'instances:set_rng' instance.id %}" method="post">{% csrf_token %}
-                        <label class="option-name" for="rng">{% trans "Virtio RNG" %}</label>
+            <form class="card card-body p-3 p-md-4" action="{% url 'instances:set_switches' instance.id %}" method="post" data-save-changed>{% csrf_token %}
+                <input type="hidden" name="tab" value="advanced">
+                <section aria-labelledby="options-devices">
+                    <h2 class="h6 mb-0" id="options-devices">{% trans "Guest agent" %}</h2>
+                    <div class="option-row">
+                        <label class="option-name" for="guest_agent">{% trans "Channel to the agent" %}</label>
                         <div class="form-check form-switch mb-0">
-                            <input class="form-check-input" type="checkbox" role="switch" name="rng" value="True" id="rng" aria-describedby="rng-help"
-                                   {% if instance.config_rng %}checked{% endif %}{% if instance.config_rng == "custom" %} disabled{% endif %} data-submit-on-change>
-                        </div>
-                        <span class="small text-body-secondary" id="rng-help">{% if instance.config_rng == "custom" %}{% trans "The VM has its own RNG device: change it in the XML editor." %}{% else %}{% trans "Feeds the guest's entropy from the host, so a new VM does not wait for it at boot." %}{% endif %}</span>
-                    </form>
-                    <form class="option-row border-top" action="{% url 'instances:set_tpm' instance.id %}" method="post">{% csrf_token %}
-                        <label class="option-name" for="tpm">{% trans "TPM 2.0" %}</label>
-                        <div class="form-check form-switch mb-0">
-                            <input class="form-check-input" type="checkbox" role="switch" name="tpm" value="True" id="tpm" aria-describedby="tpm-help"
-                                   {% if instance.config_tpm %}checked{% endif %}{% if instance.config_tpm == "custom" or not instance.config_tpm and not tpm_support %} disabled{% endif %} data-submit-on-change>
-                        </div>
-                        <span class="small text-body-secondary" id="tpm-help">
-                            {% if instance.config_tpm == "custom" %}{% trans "The VM has its own TPM: change it in the XML editor." %}
-                            {% elif not instance.config_tpm and not tpm_support %}{% trans "This host offers no TPM 2.0: install swtpm on it." %}
-                            {% elif instance.config_tpm %}{% trans "Turned off, its state stays on the host until the VM is destroyed; turned on again, it is back." %}
-                            {% else %}{% trans "Windows 11 needs it, with UEFI Secure Boot." %}{% endif %}</span>
-                    </form>
-                    <form class="option-row border-top" action="{% url 'instances:set_guest_agent' instance.id %}" method="post">{% csrf_token %}
-                        <input type="hidden" name="guest_agent" value="{% if instance.config_guest_agent %}False{% else %}True{% endif %}">
-                        <label class="option-name" for="guest_agent">{% trans "Guest agent" %}</label>
-                        <div class="form-check form-switch mb-0">
-                            <input class="form-check-input" type="checkbox" role="switch" id="guest_agent" aria-describedby="agent-help"{% if instance.config_guest_agent %} checked{% endif %} data-submit-on-change>
+                            <input type="hidden" name="was-guest_agent" value="{{ instance.config_guest_agent|yesno:'1,' }}">
+                            <input class="form-check-input" type="checkbox" role="switch" name="guest_agent" value="1" id="guest_agent" aria-describedby="agent-help"{% if instance.config_guest_agent %} checked{% endif %}>
                         </div>
                         <span class="small d-inline-flex align-items-center gap-2" id="agent-help">
                             {% if not instance.config_guest_agent %}<span class="text-body-secondary">{% trans "The channel to the agent in the guest: a running VM gets it at once." %}</span>
@@ -533,16 +548,17 @@
                             {% elif instance.guest_agent_ready %}<span class="power-dot bg-success" aria-hidden="true"></span>{% trans "Connected" %}
                             {% else %}<span class="power-dot bg-danger" aria-hidden="true"></span>{% trans "Not connected: is the agent installed and running in the guest?" %}{% endif %}
                         </span>
-                    </form>
-                </div>
-                <form class="list-group-item p-3 p-md-4" action="{% url 'instances:set_on_crash' instance.id %}" method="post" aria-labelledby="options-crash">{% csrf_token %}
+                    </div>
+                </section>
+                <section class="border-top mt-3 pt-3" aria-labelledby="options-crash">
                     <h2 class="h6 mb-2" id="options-crash">{% trans "When the guest crashes or hangs" %}</h2>
                     <div class="d-flex flex-wrap align-items-center column-gap-3 row-gap-2">
                         {% if instance.config_on_crash == "restart" or instance.config_on_crash == "destroy" %}
+                        <input type="hidden" name="was-on_crash" value="{% if instance.config_crash_devices %}{{ instance.config_on_crash }}{% endif %}">
                         <div class="btn-group btn-group-sm" role="radiogroup" aria-labelledby="options-crash">
-                            <input type="radio" class="btn-check" name="on_crash" value="restart" id="on_crash_restart"{% if instance.config_crash_devices and instance.config_on_crash == "restart" %} checked{% endif %} data-submit-on-change>
+                            <input type="radio" class="btn-check" name="on_crash" value="restart" id="on_crash_restart"{% if instance.config_crash_devices and instance.config_on_crash == "restart" %} checked{% endif %}>
                             <label class="btn btn-outline-primary" for="on_crash_restart">{% trans "Restart" %}</label>
-                            <input type="radio" class="btn-check" name="on_crash" value="destroy" id="on_crash_destroy"{% if instance.config_crash_devices and instance.config_on_crash == "destroy" %} checked{% endif %} data-submit-on-change>
+                            <input type="radio" class="btn-check" name="on_crash" value="destroy" id="on_crash_destroy"{% if instance.config_crash_devices and instance.config_on_crash == "destroy" %} checked{% endif %}>
                             <label class="btn btn-outline-primary" for="on_crash_destroy">{% trans "Stop" %}</label>
                         </div>
                         {% if instance.config_crash_devices %}
@@ -554,8 +570,9 @@
                         <p class="small mb-0" id="on_crash">{% blocktrans with action=instance.config_on_crash %}{{ action }}: change it in the XML editor.{% endblocktrans %}</p>
                         {% endif %}
                     </div>
-                </form>
-            </div>
+                </section>
+                <button type="submit" class="btn btn-sm btn-primary mt-3 align-self-start">{% trans "Save" %}</button>
+            </form>
         </div>
         {% endif %}
         {% endif %}

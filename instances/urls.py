@@ -106,6 +106,7 @@ urlpatterns = [
     path("<int:pk>/set_rng/", views.set_rng, name="set_rng"),
     path("<int:pk>/set_tpm/", views.set_tpm, name="set_tpm"),
     path("<int:pk>/set_on_crash/", views.set_on_crash, name="set_on_crash"),
+    path("<int:pk>/set_switches/", views.set_switches, name="set_switches"),
     path("<int:pk>/change_network/", views.change_network, name="change_network"),
     path("<int:pk>/add_network/", views.add_network, name="add_network"),
     path("<int:pk>/delete_network/", views.delete_network, name="delete_network"),

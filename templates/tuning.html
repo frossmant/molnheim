@@ -12,18 +12,16 @@
 {% include "health_filters.html" with grouping=True %}
 <label class="mb-3"><input type="checkbox" class="form-check-input" id="show-muted"> {% trans "Acknowledged" %}</label>
 <output id="scan-status" data-label="{% trans 'Checking VMs' %}" class="ms-2 small" aria-live="polite">…</output>
+{# a problem's button shows its findings alone and chooses them all; several can be on #}
+<div id="kinds" class="kind-chips mb-3" role="group" aria-label="{% trans "Problems" %}" data-alone="{% trans "Fixed one VM at a time" %}" hidden></div>
 <form method="post" action="{% url 'tuning_remediate' %}" id="remediate" class="card card-body py-2 mb-3 sticky-top" hidden>{% csrf_token %}{% submission_key %}
     <input type="hidden" name="tab" value="{{ tab }}">
     <div class="d-flex flex-wrap align-items-center gap-2">
-        <label class="small" for="remediate-kind">{% trans "Choose all" %}</label>
-        <select id="remediate-kind" class="form-select form-select-sm w-auto mw-100">
-            <option value="">—</option>
-            {% for kind, name in kinds %}<option value="{{ kind }}" data-name="{{ name }}" hidden>{{ name }}</option>{% endfor %}
-        </select>
-        <button type="button" class="btn btn-sm btn-outline-secondary" id="remediate-none">{% trans "Clear" %}</button>
-        {% if batches %}<button type="submit" class="btn btn-sm btn-primary ms-auto" disabled
+        <span class="small text-body-secondary">{% trans "Choose a problem above to choose all of its findings, or tick them one by one." %}</span>
+        <button type="button" class="btn btn-sm btn-outline-secondary ms-auto" id="remediate-none">{% trans "Clear" %}</button>
+        {% if batches %}<button type="submit" class="btn btn-sm btn-primary" disabled
                 data-confirm="{% trans "Fix the chosen recommendations? Those that say to install a driver first need it in the guest: without it the VM may not start or has no network." %}">{% trans "Remediate chosen" %} <span class="badge text-bg-light" id="remediate-count">0</span></button>
-        {% else %}<span class="small text-warning-emphasis ms-auto">{% trans "The worker runs one job at a time: set Worker Concurrency to 2 or more on the Settings page." %}</span>{% endif %}
+        {% else %}<span class="small text-warning-emphasis">{% trans "The worker runs one job at a time: set Worker Concurrency to 2 or more on the Settings page." %}</span>{% endif %}
     </div>
 </form>
 <div id="tuning-list" data-unconfirmed="{% trans 'Change unconfirmed. Retry to read the current state.' %}" data-every="{% if remediating %}15{% else %}300{% endif %}" data-error="{% trans 'Unavailable' %}">

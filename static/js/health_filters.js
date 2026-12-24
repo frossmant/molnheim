@@ -50,6 +50,7 @@ const healthFilters = (() => {
     bar.addEventListener('change', update);
     bar.querySelector('button').onclick = () => {
         for (const select of selects) select.value = '';
+        for (const button of document.querySelectorAll('#kinds [aria-pressed=true]')) button.click();
         update();
     };
     const qemu = document.getElementById('host-qemu');

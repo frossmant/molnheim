@@ -107,7 +107,7 @@ class PageControls:
             "destroy": bool(doc.xpath("//a[@href=$a]", a=reverse("instances:destroy", args=[pk]))),
             "vcpu hotplug": form("set_vcpu"),
             "video model": form("set_video_model"),
-            "guest agent": form("set_guest_agent"),
+            "guest agent": bool(doc.xpath("//input[@id='guest_agent']")),
             "clone": bool(doc.xpath("//*[@id='clone']")),
             "snapshots": bool(doc.xpath("//*[@id='snapshots']")),
         }

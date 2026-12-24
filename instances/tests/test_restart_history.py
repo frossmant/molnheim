@@ -14,6 +14,7 @@ from django.utils import timezone
 
 from accounts.models import UserInstance
 from computes.models import Compute
+from instances import rules
 from instances import attention
 from instances.jobs import RestartVM
 from instances.models import HostAlarm, Instance, PowerSchedule, SavedConfig
@@ -80,7 +81,8 @@ class HistoryTests(WithTestDriver):
         self.client.force_login(viewer)
         self.assertNotContains(self.client.get(url), 'id="logs_table"')
         self.client.force_login(self.admin)
-        with patch("instances.fixes.pending_findings", return_value=[("agent", None, "signature", "agent")]):
+        finding = rules.Finding(rules.BUILTIN["agent-channel"], "guest-agent", "—", text="agent")
+        with patch("instances.fixes.pending_findings", return_value=[(finding, "signature")]):
             self.assertContains(self.client.get(url), 'data-bs-target="#fix-dialog"')
 
     def test_clean_comparison_reused_until_either_xml_changes(self):

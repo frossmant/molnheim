@@ -15,7 +15,8 @@ from computes.models import Compute
 from instances.fixes import seen
 from instances.models import Instance, SavedConfig
 from instances.remediation import FixSettings, Remediate
-from instances.tuning import findings, pressure, signature
+from instances.tests.findings import advised, findings, pressure
+from instances.tuning import signature
 from operations.models import Operation
 from vrtManager import util
 from vrtManager.instance import wvmInstance
@@ -138,22 +139,20 @@ class FixesTestCase(TestCase):
 
     def advise(self):
         """The VM with everything the Health page only advises about: {key: signature}."""
-        from instances.tuning import advisory_checks
-
         other = Instance.objects.create(compute=self.compute, name="other", uuid=UUID.replace("5", "6"))
         SavedConfig.objects.create(instance=other, xml=OLD, digest="x")
         self.use(OLD)
         self.proxy.get_all_machine_types = lambda arch: ["pc", "pc-i440fx-10.0", "q35", "pc-q35-10.0"]
         self.proxy.cpu_options = lambda tree: {"current": "host-passthrough", "choices": ["host-model", "host-passthrough"]}
-        return {key: signature(self.vm, key, value) for key, value, *_rest in advisory_checks(self.vm)}
+        return {key: signature(self.vm, key, value) for key, value, *_rest in advised(self.vm)}
 
     def test_what_is_advised_has_a_change_too(self):
-        advised = self.advise()
-        self.assertEqual([key.split(" ID ")[0] for key in advised],
+        found = self.advise()
+        self.assertEqual([key.split(" ID ")[0] for key in found],
                          ["i440FX", "Required CPU features", "Host-specific CPU", "Shared Open vSwitch interface"])
         review = self.client.get(reverse("tuning_review", args=[self.vm.pk]))
         changes = []
-        for sign in advised.values():
+        for sign in found.values():
             self.assertContains(review, f"{self.url}?finding={sign}")
             page = etree.HTML(self.client.get(self.url, {"finding": sign}).content.decode())
             changes += page.xpath("//input[@name='fix'][@checked]/@value")

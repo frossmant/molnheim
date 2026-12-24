@@ -357,6 +357,51 @@ def set_on_crash(request, pk):
     return _back(request, pk, "advanced")
 
 
+# the switches of the Settings dialog: what turns one on or off, and the words of the log
+SWITCHES = {
+    "bootmenu": (lambda vm, on: vm.proxy.set_bootmenu(int(on)), "enable boot menu", "disable boot menu"),
+    "tpm": (lambda vm, on: vm.proxy.set_tpm(on), "add TPM", "remove TPM"),
+    "rng": (lambda vm, on: vm.proxy.set_rng(on), "add RNG device", "remove RNG device"),
+    "guest_agent": (lambda vm, on: vm.proxy.add_guest_agent() if on else vm.proxy.remove_guest_agent(),
+                    "add guest agent channel", "remove guest agent channel"),
+    "autostart": (lambda vm, on: _autostart(vm, on), "enable autostart", "disable autostart"),
+}
+
+
+def _autostart(instance, on):
+    if on:
+        if instance.is_template:
+            raise util.OperationError(gettext_noop("Templates cannot be started."))
+        instance.compute.refuse_start()  # it would start there when the host boots
+    instance.proxy.set_autostart(int(on))
+
+
+@require_POST
+@superuser_only
+@serialize_instance_mutation
+def set_switches(request, pk):
+    """Saves the switches of a Settings section, those changed since the page showed them (was-<name>), so that one
+    another user changed meanwhile stays; one refused does not stop the others."""
+    instance = get_instance(request.user, pk)
+    work = [(change, on_text if on else off_text, on) for name, (change, on_text, off_text) in SWITCHES.items()
+            if f"was-{name}" in request.POST and (on := name in request.POST) != bool(request.POST[f"was-{name}"])]
+    action = request.POST.get("on_crash", "")
+    if action and action != request.POST.get("was-on_crash"):
+        work.append((lambda vm, value: vm.proxy.set_on_crash(value), f"set crash action {action}", action))
+    saved = 0
+    for change, text, value in work:
+        try:
+            with audit_vm(request, instance, text):
+                change(instance, value)
+        except libvirtError as err:
+            messages.error(request, error_text(request, err))
+        else:
+            saved += 1
+    if saved:
+        messages.success(request, _("The settings are saved."))
+    return _back(request, pk, "advanced" if request.POST.get("tab") == "advanced" else "boot_opt")
+
+
 @require_POST
 @superuser_only
 @serialize_instance_mutation

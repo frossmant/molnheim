@@ -1375,3 +1375,13 @@ body[data-panel] .page-heading { display:none !important; }
 .level-trend svg { width:100%; height:1.6rem; fill:none; stroke:var(--bs-primary); stroke-width:1.5; stroke-linejoin:round; overflow:visible; }
 .level-trend polyline { vector-effect:non-scaling-stroke; }
 @media (max-width:575.98px) { .level-meter { grid-template-columns:4rem minmax(2rem,1fr) auto; } .level-value small { display:none; } }
+/* Health: a button per problem; pressed, its findings are shown alone and chosen */
+.kind-chips { display:flex; flex-wrap:wrap; gap:.4rem; }
+.kind-chips .btn { border-radius:2rem; }
+.kind-chips .badge { background:var(--bs-secondary-bg); color:var(--bs-body-color); }
+.kind-chips .btn-primary .badge { background:rgba(127,127,127,.35); color:inherit; }
+/* a rule's conditions: one row each */
+.rule-condition { display:grid; grid-template-columns:minmax(11rem,2fr) minmax(7rem,1fr) minmax(9rem,2fr) auto; gap:.5rem; align-items:start; padding:.5rem 0; }
+.rule-condition + .rule-condition { border-top:1px solid var(--bs-border-color-translucent); }
+.rule-condition .rule-path { grid-column:1 / -2; }
+@media (max-width:767.98px) { .rule-condition { grid-template-columns:1fr auto; } .rule-condition > :not(.btn) { grid-column:1; } .rule-condition .btn { grid-column:2; grid-row:1; } }

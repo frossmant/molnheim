@@ -23,7 +23,7 @@ from .jobs import MOVED, _instance, _log, _vm_plan
 from .models import Instance
 
 # the findings that may take a copy of the disk, which is a job of its own
-COPIES = ("volume", "block", "network")
+COPIES = ("volume", "block", "network", "copy")
 MOST = 1000
 
 

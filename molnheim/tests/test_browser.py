@@ -120,7 +120,7 @@ class BrowserTests(StaticLiveServerTestCase):
                 reverse("instances:compare") + f"?vm={self.vm.pk}", reverse("instances:index") + "?new=1",
                 reverse("computes"), reverse("computes") + scope, reverse("overview", args=[self.host.pk]), reverse("storages", args=[self.host.pk]),
                 reverse("networks", args=[self.host.pk]), reverse("instances:create_instance_select_type", args=[self.host.pk]), reverse("balance") + scope,
-                reverse("attention"), reverse("tuning"), reverse("storage_forecast"), reverse("alarms"), reverse("operations:jobs"),
+                reverse("attention"), reverse("tuning"), reverse("storage_forecast"), reverse("health_rules"), reverse("health_rule_new"), reverse("alarms"), reverse("operations:jobs"),
                 reverse("vmbackups:index"), reverse("vmbackups:policies"), reverse("vmbackups:policy", args=[self.policy.pk]),
                 reverse("index") + "?customer=Example", reverse("index") + "?customer=Example&site=Site&cluster=Main",
                 reverse("instances:cloud_templates"), reverse("instances:cloud_template_new") + "?start=web",

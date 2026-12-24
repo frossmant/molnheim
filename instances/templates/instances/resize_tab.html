@@ -50,13 +50,14 @@
                 {% endwith %}
                 {% include 'instances/resize_cpu.html' with prefix='' %}
                 {% if request.user.is_superuser %}
-                <form class="mt-3" action="{% url 'instances:set_vcpu_hotplug' instance.id %}" method="post">{% csrf_token %}
+                <form class="mt-3" action="{% url 'instances:set_vcpu_hotplug' instance.id %}" method="post" data-save-changed>{% csrf_token %}
                     <input type="hidden" name="vcpu_hotplug" value="{% if instance.config_vcpu_hotplug %}False{% else %}True{% endif %}">
                     <div class="form-check form-switch">
-                        <input class="form-check-input" type="checkbox" role="switch" id="vcpu_hotplug" aria-describedby="vcpu-hotplug-help"{% if instance.config_vcpu_hotplug %} checked{% endif %}{% if instance.status != 5 %} disabled{% endif %} data-submit-on-change>
+                        <input class="form-check-input" type="checkbox" role="switch" id="vcpu_hotplug" aria-describedby="vcpu-hotplug-help"{% if instance.config_vcpu_hotplug %} checked{% endif %}{% if instance.status != 5 %} disabled{% endif %}>
                         <label class="form-check-label" for="vcpu_hotplug">{% trans "vCPU hot plug" %}</label>
                     </div>
                     <p class="small text-body-secondary mb-0" id="vcpu-hotplug-help">{% trans "Lets vCPUs up to the maximum be turned on and off while the VM runs." %}{% if instance.status != 5 %} {% trans "Shut the VM down to change this." %}{% endif %}</p>
+                    <button type="submit" class="btn btn-sm btn-primary mt-2"{% if instance.status != 5 %} disabled{% endif %}>{% trans "Save" %}</button>
                 </form>
                 {% endif %}
             </div>

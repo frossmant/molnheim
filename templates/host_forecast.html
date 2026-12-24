@@ -1,33 +1,37 @@
 {% extends "base.html" %}
 {% load i18n static common_tags %}
-{% block title %}{% trans "Host resources" %}{% endblock %}
+{% block title %}{% trans "Host forecast" %}{% endblock %}
 {% block page_heading %}{% trans "Health" %}{% endblock %}
 {% block content %}
 {% include "tuning_tabs.html" %}
+<p class="text-body-secondary">{% blocktrans %}When each host uses {{ full }}% of its CPU or memory if it goes on growing as in the last {{ days }} days, from the mean of each day. A host needs {{ least }} days of readings first.{% endblocktrans %}</p>
 {% include "health_filters.html" with hosts_only=True %}
 <div class="card table-responsive">
 <table class="table align-middle mb-0">
 <thead><tr>
     <th>{% trans "Host" %}</th><th>{% trans "Status" %}</th>
-    <th>CPU</th><th>{% trans "Memory" %}</th><th>{% trans "Fullest storage pool" %}</th><th>{% trans "Last sample" %}</th>
+    <th>CPU</th><th>{% trans "Memory" %}</th><th>{% trans "Full" %}</th><th>{% trans "Fullest storage pool" %}</th><th>{% trans "Last sample" %}</th>
 </tr></thead>
 <tbody>
 {% for host in hosts %}
     {% ifchanged host.site_name host.customer host.cluster %}
-    <tr class="table-active"><th colspan="6"><i class="bi bi-diagram-3"></i> {{ host.placement }}</th></tr>
+    <tr class="table-active"><th colspan="7"><i class="bi bi-diagram-3"></i> {{ host.placement }}</th></tr>
     {% endifchanged %}
     <tr {% include "health_scope.html" %}>
         <th scope="row"><a href="{% url 'compute_diagnostics' host.pk %}">{{ host.name }} ↗</a></th>
         <td>{% if not host.fresh %}{% trans "Unavailable" %}{% elif host.sample.online %}{% trans "Online" %}{% else %}{% trans "Offline" %}{% endif %}</td>
         {% if host.fresh and host.sample.online %}
-        <td>{% if host.sample.cpu != None %}{{ host.sample.cpu }}%{% else %}—{% endif %}</td>
-        <td>{% if host.sample.memory != None %}{{ host.sample.memory }}%{% else %}—{% endif %}</td>
+        <td>{% if host.sample.cpu != None %}{{ host.sample.cpu }}%{% else %}—{% endif %}{% include "host_growth.html" with growth=host.growth.cpu %}</td>
+        <td>{% if host.sample.memory != None %}{{ host.sample.memory }}%{% else %}—{% endif %}{% include "host_growth.html" with growth=host.growth.memory %}</td>
+        <td>{% if not host.known %}<span class="text-body-secondary">{% blocktrans count counter=host.watched %}Collecting: {{ counter }} day{% plural %}Collecting: {{ counter }} days{% endblocktrans %}</span>
+            {% elif not host.full %}{% trans "Not in sight" %}
+            {% else %}<strong{% if host.full.0 <= 30 %} class="text-danger"{% endif %}>{% blocktrans count counter=host.full.0 %}in {{ counter }} day{% plural %}in {{ counter }} days{% endblocktrans %}</strong> <span class="small text-body-secondary text-nowrap">{% if host.full.1 == "cpu" %}CPU{% else %}{% trans "Memory" %}{% endif %} · {{ host.full_on|date:"Y-m-d" }}</span>{% endif %}</td>
         <td>{% if host.sample.storage != None %}{{ host.sample.storage }}%{% else %}—{% endif %}</td>
-        {% else %}<td>—</td><td>—</td><td>—</td>{% endif %}
+        {% else %}<td>—</td><td>—</td><td>—</td><td>—</td>{% endif %}
         <td>{{ host.sample.at|when|default:"—" }}</td>
     </tr>
 {% empty %}
-    <tr><td colspan="6">{% trans "Waiting for first sample" %}</td></tr>
+    <tr><td colspan="7">{% trans "Waiting for first sample" %}</td></tr>
 {% endfor %}
 </tbody>
 </table>

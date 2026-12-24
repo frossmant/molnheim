@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Rules" %}{% endblock %}
+{% block page_heading %}{% trans "Health" %}{% endblock %}
+{% block content %}
+{% include "tuning_tabs.html" %}
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+    <p class="text-body-secondary mb-0 me-auto">{% trans "What the Health page looks for in every VM. Change the built-in rules, turn them off, or make your own." %}</p>
+    <a class="btn btn-primary btn-sm" href="{% url 'health_rule_new' %}"><i class="bi bi-plus-lg" aria-hidden="true"></i> {% trans "New rule" %}</a>
+</div>
+{% for page, found in groups %}
+<section class="card mb-4">
+<h2 class="card-header h6 mb-0">{{ page }}</h2>
+<div class="table-responsive"><table class="table align-middle mb-0">
+<thead><tr><th>{% trans "On" %}</th><th>{% trans "Rule" %}</th><th>{% trans "Severity" %}</th><th>{% trans "Remediate" %}</th><th></th></tr></thead>
+<tbody>{% for rule in found %}
+<tr{% if not rule.enabled %} class="text-body-secondary"{% endif %}>
+    <td><form method="post" action="{% url 'health_rule_change' rule.slug %}">{% csrf_token %}<button class="btn btn-sm p-0 border-0" name="action" value="{{ rule.enabled|yesno:'off,on' }}" role="switch" aria-checked="{{ rule.enabled|yesno:'true,false' }}" aria-label="{{ rule.name }}"><i class="bi fs-4 lh-1 {{ rule.enabled|yesno:'bi-toggle-on text-primary,bi-toggle-off text-body-secondary' }}" aria-hidden="true"></i></button></form></td>
+    <td><a class="fw-semibold" href="{% url 'health_rule' rule.slug %}">{{ rule.name }}</a>
+        {% if not rule.builtin %}<span class="badge text-bg-info">{% trans "Your own" %}</span>{% elif rule.changed %}<span class="badge text-bg-secondary">{% trans "Changed" %}</span>{% endif %}
+        <div class="small text-body-secondary text-break">{{ rule.words }}</div></td>
+    <td>{% include "health_severity.html" with level=rule.level %}</td>
+    <td class="small">{{ rule.fix|default:"—" }}{% if rule.wanted %} → {{ rule.wanted }}{% endif %}</td>
+    <td class="text-end"><div class="dropdown"><button class="btn btn-sm btn-outline-secondary" data-bs-toggle="dropdown" aria-label="{% trans "More" %}"><i class="bi bi-three-dots" aria-hidden="true"></i></button>
+        <div class="dropdown-menu dropdown-menu-end">
+            <a class="dropdown-item" href="{% url 'health_rule' rule.slug %}">{% trans "Edit" %}</a>
+            <a class="dropdown-item" href="{% url 'health_rule_new' %}?from={{ rule.slug }}">{% trans "Copy to a new rule" %}</a>
+            <form method="post" action="{% url 'health_rule_change' rule.slug %}">{% csrf_token %}
+                {% if rule.changed %}<button class="dropdown-item" name="action" value="reset" data-confirm="{% trans "Discard your changes of this rule and use the built-in one again?" %}">{% trans "Back to the built-in rule" %}</button>{% endif %}
+                <button class="dropdown-item text-danger" name="action" value="remove" data-confirm="{% if rule.builtin %}{% trans "Remove this rule? It can be put back from the bottom of this page." %}{% else %}{% trans "Delete this rule? It is one of your own and cannot be brought back." %}{% endif %}">{% if rule.builtin %}{% trans "Remove" %}{% else %}{% trans "Delete" %}{% endif %}</button>
+            </form>
+        </div></div></td>
+</tr>{% empty %}<tr><td colspan="5" class="text-body-secondary">{% trans "No rules here." %}</td></tr>{% endfor %}</tbody></table></div>
+</section>
+{% endfor %}
+{% if removed %}
+<details class="mb-4"><summary>{% trans "Removed built-in rules" %} · {{ removed|length }}</summary>
+<ul class="list-group mt-2">{% for rule in removed %}
+<li class="list-group-item d-flex flex-wrap align-items-center gap-2"><span class="me-auto">{{ rule.name }}</span>
+<form method="post" action="{% url 'health_rule_change' rule.slug %}">{% csrf_token %}<button class="btn btn-sm btn-outline-secondary" name="action" value="reset">{% trans "Put back" %}</button></form></li>{% endfor %}</ul></details>
+{% endif %}
+{% endblock %}

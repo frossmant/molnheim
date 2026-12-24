@@ -305,7 +305,7 @@ class WorkspaceTests(TestCase):
     def test_acknowledgement_is_scoped_and_reversible(self, xml):
         xml.return_value = "<domain><devices><disk device='disk'><target dev='sda' bus='ide'/></disk></devices></domain>"
         url = reverse("tuning_review", args=[self.vm.pk])
-        sig = self.client.get(url).context["visible"][0][-1]
+        sig = self.client.get(url).context["visible"][0].signature
         data = {"action": "ack", "signature": sig}
         self.assertEqual(len(self.client.post(url, data).context["muted"]), 1)
         self.assertEqual(len(self.client.get(url).context["visible"]), 1)
@@ -870,7 +870,7 @@ class WorkspaceTests(TestCase):
         self.assertNotContains(self.client.get(url), "shared-id")
 
     def test_windows_findings_and_sustained_pressure(self):
-        from instances.tuning import findings, pressure
+        from instances.tests.findings import findings, pressure
 
         xml = """<domain><description>Windows Domain Server 2022</description>
         <on_crash>restart</on_crash><devices><video><model type="cirrus"/></video>
@@ -895,21 +895,21 @@ class WorkspaceTests(TestCase):
         self.vm.tuning_samples = [[now - 900 + 300*i, 290_000_000_000*i, 1, 5] for i in range(4)]
         self.vm.save(update_fields=["tuning_samples"])
         result = self.client.get(review, {"tab": "resources"})
-        self.assertEqual([row[4] for row in result.context["visible"]], ["CPU", "RAM"])
+        self.assertEqual([row.kind for row in result.context["visible"]], ["CPU", "RAM"])
         self.assertContains(result, "Short of memory")
         self.assertContains(result, 'data-level="warning"', count=2)
         self.assertContains(self.client.get(url), 'id="health-group"')
         # acknowledged by its signature, whatever its title says
-        sign = result.context["visible"][0][-1]
+        sign = result.context["visible"][0].signature
         self.client.post(review + "?tab=resources", {"action": "ack", "signature": sign})
         self.vm.refresh_from_db()
         self.assertEqual(self.vm.tuning_ack, {"CPU": sign})
         result = self.client.get(review, {"tab": "resources"})
-        self.assertEqual([row[4] for row in result.context["visible"]], ["RAM"])
-        self.assertEqual([row[4] for row in result.context["muted"]], ["CPU"])
+        self.assertEqual([row.kind for row in result.context["visible"]], ["RAM"])
+        self.assertEqual([row.kind for row in result.context["muted"]], ["CPU"])
         xml.assert_not_called()
         xml.return_value = "<domain><devices/></domain>"
-        self.assertFalse(any(row[4] in ("CPU", "RAM") and row[2] == "graphics"
+        self.assertFalse(any(row.kind in ("CPU", "RAM")
                              for row in self.client.get(review).context["visible"]))
 
     def test_coverage_requires_an_intact_chain(self):

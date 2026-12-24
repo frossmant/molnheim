@@ -1,5 +1,6 @@
 """The changes the Optimization page suggests, made to the definition of a VM's next start in one save."""
 import math
+import re
 from uuid import uuid4
 
 from django.utils.translation import gettext_noop
@@ -8,7 +9,7 @@ from lxml import etree
 
 from vrtManager import util
 from vrtManager.create import PCIE_ROOT_PORTS
-from . import PERSISTENT_XML
+from . import PERSISTENT_XML, RNG_DEVICE
 from .keep import keep, restorable
 
 # what Windows takes from every KVM host, and virt-install gives it
@@ -40,6 +41,21 @@ def vcpu_step(tree):
         int(topology.get(name, 1)) for name in ("sockets", "dies", "clusters", "threads"))
 
 
+# the changes of a device to a value, which their _fix_ gets beside it
+VALUED = ("bus", "nic", "cache", "discard", "io", "queues", "xml")
+# where a rule may set a value: elements by name, the last one's text or an attribute of it
+XML_PATH = re.compile(r"[A-Za-z_][\w.-]*(/[A-Za-z_][\w.-]*)*(/@[A-Za-z_][\w.-]*)?|@[A-Za-z_][\w.-]*")
+
+
+def item_of(tree, each, name):
+    """The device a rule looks at (instances.rules.Facts.items), the whole definition of each "vm"."""
+    if each in ("disk", "drive"):
+        return disk_of(tree, name)
+    if each == "nic":
+        return next(iter(tree.xpath("./devices/interface[mac/@address=$mac]", mac=name)), None)
+    return tree.find("devices/video") if each == "video" else tree
+
+
 class FixesMixin:
     def volume_file(self, disk):
         """The file of the pool volume a disk (type volume) names, None when its pool keeps no files."""
@@ -65,16 +81,21 @@ class FixesMixin:
             if kind == "eject":
                 eject.append(name)
                 continue
-            target = (amounts or {}).get(key)
-            if kind in ("file", "bus", "drop"):
+            target = value = (amounts or {}).get(key)
+            if kind in ("file", "bus", "drop", "cache", "discard", "io"):
                 target = disk_of(tree, name)
             elif kind == "port":
                 target = shared_ports(tree, name)
-            elif kind == "nic":
+            elif kind in ("nic", "queues"):
                 target = next(iter(tree.xpath("./devices/interface[mac/@address=$mac]", mac=name)), None)
-            if kind in ("file", "bus", "drop", "nic", "port") and (target is None or target == []):
+            elif kind == "video":
+                target = (name or "cirrus", value)
+            elif kind == "xml":
+                each, item, path = name.split("|")
+                target = (item_of(tree, each, item), path)
+            if kind in ("file", "bus", "drop", "nic", "port", "cache", "discard", "io", "queues") and (target is None or target == []):
                 raise util.OperationError(gettext_noop("The VM's settings changed meanwhile; review them again"))
-            work.append((kind, target))
+            work.append((kind, (target, value) if kind in VALUED else target))
         for kind, target in work:
             getattr(self, f"_fix_{kind}")(tree, target)
         if work:
@@ -120,12 +141,66 @@ class FixesMixin:
     def _fix_drop(_tree, disk):
         disk.getparent().remove(disk)
 
-    def _fix_bus(self, tree, disk):
-        self._change_bus(tree, disk, "virtio")
+    def _fix_bus(self, tree, target):
+        self._change_bus(tree, target[0], target[1] or "virtio")
 
     @staticmethod
-    def _fix_nic(tree, iface):
-        iface.find("model").set("type", "virtio")
+    def _fix_nic(_tree, target):
+        iface, model = target
+        if iface.find("model") is None:
+            etree.SubElement(iface, "model")
+        iface.find("model").set("type", model or "virtio")
+
+    @staticmethod
+    def _driver(device, name, value):
+        """Sets an attribute of the device's driver; default takes it away."""
+        driver = device.find("driver")
+        if value == "default":
+            if driver is not None:
+                driver.attrib.pop(name, None)
+            return
+        if driver is None:
+            driver = etree.Element("driver", **({"name": "qemu", "type": "raw"} if device.tag == "disk" else {}))
+            device.insert(0, driver)
+        driver.set(name, str(value))
+
+    def _fix_cache(self, _tree, target):
+        self._driver(target[0], "cache", target[1])
+
+    def _fix_discard(self, _tree, target):
+        self._driver(target[0], "discard", target[1])
+
+    def _fix_io(self, _tree, target):
+        self._driver(target[0], "io", target[1])
+
+    def _fix_queues(self, _tree, target):
+        self._driver(target[0], "queues", target[1])
+
+    @staticmethod
+    def _fix_rng(tree, _target):
+        if tree.find("devices/rng") is None:
+            tree.find("devices").append(etree.fromstring(RNG_DEVICE))
+
+    @staticmethod
+    def _fix_balloon(tree, model):
+        devices = tree.find("devices")
+        for balloon in devices.findall("memballoon"):
+            devices.remove(balloon)
+        etree.SubElement(devices, "memballoon", model=model)
+
+    @staticmethod
+    def _fix_xml(_tree, target):
+        """Sets the value at a path below a device or the definition; the elements it lacks are made."""
+        (element, path), value = target
+        if element is None or not XML_PATH.fullmatch(path):
+            raise util.OperationError(gettext_noop("The VM's settings changed meanwhile; review them again"))
+        for part in path.split("/"):
+            if part.startswith("@"):
+                element.set(part[1:], value)
+                return
+            child = element.find(part)
+            element = etree.SubElement(element, part) if child is None else child
+        element.text = value
 
     @staticmethod
     def _fix_hyperv(tree, _target):
@@ -142,9 +217,11 @@ class FixesMixin:
 
     @staticmethod
     def _fix_video(tree, wanted):
-        for model in tree.xpath("./devices/video/model[@type='cirrus']"):
-            model.set("type", wanted or "vga")
-            model.attrib.pop("vram", None)
+        now, model_wanted = wanted
+        for model in tree.xpath("./devices/video/model[@type=$now]", now=now):
+            model.set("type", model_wanted or "vga")
+            for name in ("vram", "ram", "vgamem", "vram64"):
+                model.attrib.pop(name, None)
 
     def _fix_vcpu(self, tree, count):
         """All of count vCPUs on at the start. A CPU topology gets the cores that make them."""
@@ -204,8 +281,8 @@ class FixesMixin:
         for _port in range(PCIE_ROOT_PORTS):
             etree.SubElement(devices, "controller", type="pci", model="pcie-root-port")
 
-    def _fix_crash(self, tree, _target):
-        self._crash_action(tree, "destroy")
+    def _fix_crash(self, tree, action):
+        self._crash_action(tree, action or "destroy")
 
     @staticmethod
     def _fix_agent(tree, _target):

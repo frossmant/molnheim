@@ -3,6 +3,7 @@
     <a class="nav-link{% if tab == 'attention' %} active{% endif %}"{% if tab == 'attention' %} aria-current="page"{% endif %} href="{% url 'attention' %}">{% trans "Needs attention" %}</a>
     <a class="nav-link{% if tab == 'configuration' %} active{% endif %}"{% if tab == 'configuration' %} aria-current="page"{% endif %} href="{% url 'tuning' %}">{% trans "VM configuration" %}</a>
     <a class="nav-link{% if tab == 'resources' %} active{% endif %}"{% if tab == 'resources' %} aria-current="page"{% endif %} href="{% url 'tuning' %}?tab=resources">{% trans "VM resources" %}</a>
-    <a class="nav-link{% if tab == 'hosts' %} active{% endif %}"{% if tab == 'hosts' %} aria-current="page"{% endif %} href="{% url 'tuning' %}?tab=hosts">{% trans "Host resources" %}</a>
+    <a class="nav-link{% if tab == 'hosts' %} active{% endif %}"{% if tab == 'hosts' %} aria-current="page"{% endif %} href="{% url 'tuning' %}?tab=hosts">{% trans "Host forecast" %}</a>
     <a class="nav-link{% if tab == 'storage' %} active{% endif %}"{% if tab == 'storage' %} aria-current="page"{% endif %} href="{% url 'storage_forecast' %}">{% trans "Storage forecast" %}</a>
+    <a class="nav-link{% if tab == 'rules' %} active{% endif %}"{% if tab == 'rules' %} aria-current="page"{% endif %} href="{% url 'health_rules' %}">{% trans "Rules" %}</a>
 </nav>

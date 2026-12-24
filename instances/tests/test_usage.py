@@ -10,7 +10,7 @@ from lxml import etree
 
 from accounts.models import UserInstance
 from computes.models import Compute
-from instances import attention, forecast, usage
+from instances import attention, forecast, rules, usage
 from instances.fixes import _smaller
 from instances.models import Instance, PoolSample, VMSample
 
@@ -120,19 +120,21 @@ class VMUsageTests(Base):
         xml = "<domain><vcpu>8</vcpu><memory>8388608</memory></domain>"
         VMSample.objects.bulk_create(VMSample(instance=self.vm, at=now - timedelta(hours=2 * i), level=1, cpu=5 + (i == 9) * 7, memory=20)
                                      for i in range(240))
+        def found():
+            sized = [rules.BUILTIN["cpu-oversized"], rules.BUILTIN["memory-oversized"]]
+            return {row.key: row for row in rules.check(rules.Facts(self.vm), sized)}
         with patch.object(Instance, "inst_xml", xml):
-            found = {key: text for key, _value, _tab, text in usage.sizing(self.vm)}
-            self.assertIn("2 of its 8 vCPUs", found["oversized-cpu"])
-            self.assertIn("3072 MiB of its 8192", found["oversized-memory"])
+            self.assertIn("2 of its 8 vCPUs", found()["oversized-cpu"].text)
+            self.assertIn("3072 MiB of its 8192", found()["oversized-memory"].text)
             page = self.client.get(reverse("tuning_review", args=[self.vm.pk]), {"tab": "resources"})
             self.assertContains(page, "More vCPUs than it uses")
             self.assertContains(page, "data-remediate", count=2)
-            change = _smaller(self.vm, etree.fromstring(xml), "oversized-cpu")
+            change = _smaller(self.vm, etree.fromstring(xml), found()["oversized-cpu"], "")
             self.assertEqual([change[key] for key in ("fix", "amount", "least", "most")], ["vcpu", 2, 1, 7])
             VMSample.objects.create(instance=self.vm, at=now, cpu=80, memory=70)  # one peak is enough to keep it
-            self.assertEqual(list(usage.sizing(self.vm)), [])
+            self.assertEqual(found(), {})
             VMSample.objects.filter(at__lt=now - timedelta(days=10)).delete()
-            self.assertEqual(list(usage.sizing(self.vm)), [])
+            self.assertEqual(found(), {})
 
 
 class ForecastTests(Base):

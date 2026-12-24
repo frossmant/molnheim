@@ -269,6 +269,15 @@
         input.addEventListener("change", function () { input.form.submit(); });
     });
 
+    // a form of switches: Save waits for a change
+    document.querySelectorAll("form[data-save-changed]").forEach(function (form) {
+        const button = form.querySelector("[type=submit]");
+        const state = () => [...form.elements].map(field => field.matches("[type=checkbox],[type=radio]") ? field.checked : field.value).join("|");
+        const was = state();
+        button.disabled = true;
+        form.addEventListener("change", () => { button.disabled = state() === was; });
+    });
+
     // on a phone the tabs are one row to swipe: the open one is brought into it
     on("navbtn", "shown.bs.tab", event => {
         const strip = event.currentTarget;

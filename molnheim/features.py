@@ -29,7 +29,7 @@ USER = names("instances", """
     mount_iso console_media set_console_media refresh_iso snapshot delete_snapshot revert_snapshot create_external_snapshot
     revert_external_snapshot delete_external_snapshot set_vcpu set_cpu_type set_vcpu_hotplug set_autostart
     unset_autostart set_bootmenu unset_bootmenu set_bootorder change_xml set_guest_agent
-    set_video_model set_rng set_tpm set_on_crash change_network add_network delete_network
+    set_video_model set_rng set_tpm set_on_crash set_switches change_network add_network delete_network
     processor_form host_devices migrate_plan migrate_targets move_disk add_usb_hostdev delete_usb_hostdev
     add_pci_hostdev delete_pci_hostdev set_link_state set_qos unset_qos clone update_console
     change_options set_template getvvfile create_instance_select_type create_instance

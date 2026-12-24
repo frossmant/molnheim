@@ -525,7 +525,7 @@ class Instance(models.Model):
                 disk_warning=warning, agent_issue=agent)
             self.disk_warning, self.agent_issue = warning, agent
 
-    # the finding that tells of each agent_issue (tuning.findings and advisory_checks)
+    # the finding that tells of each agent_issue (rules.BUILTIN)
     AGENT_FINDINGS = {"missing": ("guest-agent", "—"), "disconnected": ("agent-offline", "disconnected")}
 
     @property
@@ -536,14 +536,15 @@ class Instance(models.Model):
 
     def note_findings(self, saved):
         """Keeps which findings of the saved settings are open; after note_warnings."""
-        from .tuning import findings, pressure, signature
+        from . import rules
+        from .tuning import signature
 
-        rows = [(key, value) for key, value, *_rest in (*findings(saved), *pressure(self.tuning_samples))]
-        found = [[key, value] for key, value in rows if self.tuning_ack.get(key) != signature(self, key, value)]
-        snapshot = [key for key, _value in rows if key.startswith("snapshot-")]
+        rows = rules.check(rules.Facts(self, saved), [rule for rule in rules.active() if rule.on_vm])
+        found = [rules.kept(row) for row in rows if self.tuning_ack.get(row.key) != signature(self, row.key, row.value)]
+        snapshot = [row.key for row in rows if row.key.startswith("snapshot-")]
         agent = self.AGENT_FINDINGS.get(self.agent_issue)
         now = {"open_findings": found,
-               "disk_acknowledged": bool(snapshot) and not any(key in snapshot for key, _value in found),
+               "disk_acknowledged": bool(snapshot) and not any(row[0] in snapshot for row in found),
                "agent_acknowledged": bool(agent) and self.tuning_ack.get(agent[0]) == self.agent_signature}
         if any(getattr(self, name) != value for name, value in now.items()):
             Instance.objects.filter(pk=self.pk, uuid=self.uuid, compute_id=self.compute_id).update(**now)
@@ -686,6 +687,18 @@ class VMSample(models.Model):
     class Meta:
         indexes = [models.Index(fields=["instance", "at"], name="vm_sample_series"),
                    models.Index(fields=["level", "at"], name="vm_sample_retention")]
+
+
+class HealthRule(models.Model):
+    """A rule of the Health page (instances.rules): what an administrator changed of a built-in one, or their own."""
+    builtin = models.CharField(max_length=40, blank=True, default="", editable=False)  # its slug; empty: their own
+    enabled = models.BooleanField(default=True)
+    removed = models.BooleanField(default=False)  # a built-in one, which can be put back
+    changes = models.JSONField(default=dict)  # rules.KEPT, of an own rule also each and page
+    updated = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["builtin"], condition=~models.Q(builtin=""), name="one_row_a_built_in_rule")]
 
 
 class PoolSample(models.Model):

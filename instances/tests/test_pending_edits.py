@@ -307,9 +307,9 @@ class PendingEditsTestCase(TestCase):
         hotplug = {"0": {"enabled": "yes", "hotpluggable": "no", "order": "1"},
                    "1": {"enabled": "yes", "hotpluggable": "yes", "order": "2"}}
         doc = self.page(get_guest_agent=(None, object()), get_vcpus=({}, hotplug))
-        # the agent switch shows the pending channel on; flipping it posts off
+        # the agent switch shows the pending channel on
         self.assertEqual(doc.xpath("//input[@id='guest_agent']/@checked"), ["checked"])
-        self.assertEqual(doc.xpath("//input[@name='guest_agent']/@value"), ["False"])
+        self.assertEqual(doc.xpath("//input[@name='was-guest_agent']/@value"), ["1"])
         # the switch shows the pending hot plug on; flipping it posts off
         self.assertEqual(doc.xpath("//input[@id='vcpu_hotplug']/@checked"), ["checked"])
         self.assertEqual(doc.xpath("//input[@name='vcpu_hotplug']/@value"), ["False"])
@@ -432,9 +432,9 @@ class PendingEditsTestCase(TestCase):
         # the devices in the order first, in the boot chain; the others below it
         self.assertEqual(boot.xpath(".//li/@data-boot-value"), ["cdrom:sda", "disk:vda", "disk:vdb"])
         self.assertEqual(boot.xpath(".//ol[@id='boot-chain']/li/@data-boot-value"), ["cdrom:sda"])
-        # the pending boot menu is on: its switch turns it off, also while the VM runs
-        self.assertEqual(doc.xpath("//input[@id='bootmenu']/ancestor::form/@action"),
-                         [reverse("instances:unset_bootmenu", args=[self.instance.id])])
+        # the pending boot menu is on: its switch shows it, also while the VM runs
+        self.assertEqual(doc.xpath("//input[@name='was-bootmenu']/@value"), ["1"])
+        self.assertTrue(doc.xpath("//input[@id='bootmenu'][@checked]/ancestor::form[contains(@action, 'set_switches')]"))
         self.assertEqual(doc.xpath("//select[@name='video_model']/option[@selected]/@value"), ["virtio"])
         self.assertEqual(doc.xpath("//select[@name='keymap']/option[@selected]/@value"), ["de"])
         self.assertEqual(doc.xpath("//select[@name='listen_on']/option[@selected]/@value"), ["0.0.0.0"])

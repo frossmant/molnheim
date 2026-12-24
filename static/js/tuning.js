@@ -60,34 +60,58 @@
         preview();
     });
 
-    // Remediate chosen: the findings ticked, each kind's all at once
+    // Remediate chosen: the findings ticked. A problem's button shows its findings alone and ticks them all
     const batch = document.getElementById('remediate');
-    const kinds = document.getElementById('remediate-kind');
+    const kinds = document.getElementById('kinds');
+    const chosen = new Set();
     const boxes = () => Array.from(list.querySelectorAll('[name=finding]:enabled'));
     function count() {
-        const all = boxes(), found = {};
-        for (const box of all) found[box.dataset.kind] = (found[box.dataset.kind] || 0) + 1;
-        for (const option of kinds.options) {
-            if (!option.value) continue;
-            option.hidden = option.disabled = !found[option.value];
-            option.textContent = option.dataset.name + ' (' + (found[option.value] || 0) + ')';
-        }
+        const all = boxes();
         batch.hidden = !all.length;
-        const chosen = all.filter(box => box.checked).length;
+        const ticked = all.filter(box => box.checked).length;
         const submit = batch.querySelector('[type=submit]');
         if (submit) {
-            submit.disabled = !chosen;
-            document.getElementById('remediate-count').textContent = chosen;
+            submit.disabled = !ticked;
+            document.getElementById('remediate-count').textContent = ticked;
         }
     }
-    kinds.onchange = () => {
-        for (const box of boxes()) if (box.dataset.kind === kinds.value) box.checked = true;
-        kinds.value = '';
-        count();
-    };
+    function tick(kind, on) {
+        for (const form of list.querySelectorAll('.finding')) {
+            const box = form.querySelector('[name=finding]');
+            if (box && form.dataset.kind === kind) box.checked = on;
+        }
+    }
+    function drawKinds(found) {
+        for (const kind of chosen) if (!found.has(kind) && !scanning) chosen.delete(kind);
+        const focused = document.activeElement?.closest?.('#kinds button')?.dataset.kind;
+        kinds.replaceChildren(...[...found].sort((a, b) => b[1].count - a[1].count).map(([kind, {name, count, alone}]) => {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'btn btn-sm ' + (chosen.has(kind) ? 'btn-primary' : 'btn-outline-secondary');
+            button.dataset.kind = kind;
+            button.setAttribute('aria-pressed', chosen.has(kind));
+            if (alone) button.title = kinds.dataset.alone;
+            const number = document.createElement('span');
+            number.className = 'badge';
+            number.textContent = count;
+            button.append(name + ' ', number);
+            return button;
+        }));
+        kinds.hidden = !found.size;
+        if (focused) [...kinds.children].find(button => button.dataset.kind === focused)?.focus();
+    }
+    kinds.addEventListener('click', event => {
+        const kind = event.target.closest('button')?.dataset.kind;
+        if (!kind) return;
+        const on = !chosen.has(kind);
+        if (on) chosen.add(kind); else chosen.delete(kind);
+        tick(kind, on);
+        display();
+    });
     document.getElementById('remediate-none').onclick = () => {
+        chosen.clear();
         for (const box of boxes()) box.checked = false;
-        count();
+        display();
     };
     list.addEventListener('change', count);
 
@@ -120,6 +144,7 @@
         groups.replaceChildren();
         const grouped = document.getElementById('health-group').value === 'finding';
         const buckets = new Map();
+        const found = new Map();
         let total = 0, visible = 0;
         for (const panel of panels) {
             const card = panel.parentElement;
@@ -131,8 +156,18 @@
                 const open = form.classList.contains('finding');
                 if (!open && !muted.checked) continue;
                 total++;
-                form.hidden = !eligible || !accepts(form);
+                const accepted = eligible && accepts(form);
                 const box = form.querySelector('[name=finding]');
+                if (open && accepted) {
+                    const entry = found.get(form.dataset.kind) || {name: form.dataset.name, count: 0, alone: !box};
+                    entry.count++;
+                    found.set(form.dataset.kind, entry);
+                }
+                const came = form.hidden || !form.dataset.drawn;
+                form.hidden = !accepted || Boolean(chosen.size && !chosen.has(form.dataset.kind));
+                // read or shown again since its problem was chosen
+                if (box && came && !form.hidden && chosen.has(form.dataset.kind)) box.checked = true;
+                form.dataset.drawn = '1';
                 if (box) {
                     box.disabled = form.hidden;
                     if (form.hidden) box.checked = false;
@@ -144,7 +179,7 @@
                     show = true;
                     continue;
                 }
-                const title = form.dataset.title.split(' · ')[0];
+                const title = form.dataset.name;
                 if (!buckets.has(title)) buckets.set(title, []);
                 buckets.get(title).push(form);
                 form.origin = form.parentElement;
@@ -173,6 +208,7 @@
             section.append(header, body);
             groups.append(section);
         }
+        drawKinds(found);
         report(visible, total);
         if (!scanning) {
             const errors = panels.filter(panel => panel.dataset.failed && matches(panel.parentElement)).length;
@@ -184,7 +220,7 @@
     }
     muted.onchange = display;
     async function refresh() {
-        if (window.sessionEnded || scanning || document.hidden || list.querySelector('details[open], :focus, :checked') || document.querySelector('.modal.show')) return;
+        if (window.sessionEnded || scanning || document.hidden || chosen.size || list.querySelector('details[open], :focus, :checked') || document.querySelector('.modal.show')) return;
         scanning = true;
         let done = 0;
         const progress = () => panelFeedback.loading(status, status.dataset.label + ' ' + done + ' / ' + panels.length);

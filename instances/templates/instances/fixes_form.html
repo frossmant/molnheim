@@ -8,6 +8,7 @@
 {% if changes %}
 <form method="post" action="{% url 'instances:apply_fixes' instance.id %}" data-fixes>{% csrf_token %}
     <input type="hidden" name="seen" value="{{ seen }}">
+    {% for row in changes %}<input type="hidden" name="finding" value="{{ row.signature }}">{% endfor %}
     {% if saved %}<p class="alert alert-warning small">{% trans "The VM has a saved state: it resumes with its old settings, and uses the new ones after it is shut down and started again." %}</p>
     {% elif running %}<p class="small text-body-secondary">{% trans "The VM keeps running. It uses the changes after it is shut down and started again." %}</p>{% endif %}
     <div class="list-group mb-3">

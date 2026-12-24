@@ -141,14 +141,14 @@ def vm_notices(instance, may, admin=False):
         notices.append(gettext("The running configuration of this virtual machine differs from its saved settings."))
     found = instance.open_findings if admin and not instance.compute.read_only else []
     if "snapshot" in may and instance.disk_warning and not (
-            admin and (instance.disk_acknowledged or any(key.startswith("snapshot-") for key, _value in found))):
+            admin and (instance.disk_acknowledged or any(row[0].startswith("snapshot-") for row in found))):
         notices.append(instance.disk_warning)
     if admin and instance.info[0] == 1 and instance.agent_issue and not instance.agent_acknowledged:
         missing = instance.agent_issue == "missing"
         notices.append(gettext("Guest agent channel missing") if missing else gettext("Guest agent not connected"))
         found = [row for row in found if not missing or row[0] != "guest-agent"]
     if found:
-        from instances.tuning import title_of
+        from instances.rules import title_of
 
-        notices.extend(title_of(key, value) for key, value in found)
+        notices.extend(title_of(*row) for row in found)
     return notices

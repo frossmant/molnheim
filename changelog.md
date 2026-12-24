@@ -4,6 +4,11 @@
 
 ### Fixes
 
+- Keep what the Health page looks for as rules (Health, Rules): change the built-in ones, turn them off or remove them, and make new ones from conditions on a VM's settings, its use or its XML, each with the change its Remediate button makes. A rule can be tried on every VM before it is saved.
+- Show a button per problem on the Health page in the place of the list: pressed, it shows that problem's findings alone and chooses them all.
+- Tell on the Host forecast tab (it was Host resources) when a host's CPU or memory is full.
+- Save the switches of a VM's settings with a Save button. They were applied as they were flipped.
+- Move TPM and the random number generator to Firmware and boot.
 - Queue a backup by hand while its target takes another one, and start it by itself when the target is free. It was refused. The VM is not held while it waits.
 - Set how many backups a backup target takes at once on its page (1 by default). The free-space check counts what the other running backups are yet to write.
 - Offer no new VM in the empty VM list of a host in maintenance.

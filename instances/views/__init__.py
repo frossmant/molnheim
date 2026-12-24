@@ -500,14 +500,12 @@ def _instance_page(request, pk, instance, compute, restart_context=None):
     may_back_up = not compute.read_only and "backup" in rights
     backups = vm_tab(instance, request.user) if may_back_up and not instance.is_template else None
 
-    from ..tuning import title_of
-
     agent_issue = instance.agent_issue if (request.user.is_superuser and instance.status == 1 and not instance.is_template
                                            and not instance.agent_acknowledged) else ""
     recommendations = []
     if request.user.is_superuser and not instance.is_template and not compute.read_only and not restart_context and instance.persistent:
-        recommendations = [{"key": key, "title": title_of(key, value), "sign": sign, "text": text, "resources": key in ("CPU", "RAM")}
-                           for key, value, sign, text in pending_findings(instance)]
+        recommendations = [{"key": finding.key, "title": finding.title, "sign": sign, "text": finding.text, "resources": finding.rule.page == "resources"}
+                           for finding, sign in pending_findings(instance)]
     agent_fix = next((r for r in recommendations if r["key"] == "guest-agent"), None)
     snapshot_fixes = [r for r in recommendations if r["key"].startswith("snapshot-")]
     show_snapshot_warning = bool(can_snapshot and instance.snapshot_warning and
@@ -1345,6 +1343,7 @@ from .hardware import (
     set_rng as set_rng,
     set_tpm as set_tpm,
     set_on_crash as set_on_crash,
+    set_switches as set_switches,
     set_video_model as set_video_model,
 )
 from ..guest_access import gstfsd_request as gstfsd_request

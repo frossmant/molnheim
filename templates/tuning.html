@@ -14,6 +14,10 @@
 <output id="scan-status" data-label="{% trans 'Checking VMs' %}" class="ms-2 small" aria-live="polite">…</output>
 {# a problem's button shows its findings alone and chooses them all; several can be on #}
 <div id="kinds" class="kind-chips mb-3" role="group" aria-label="{% trans "Problems" %}" data-alone="{% trans "Fixed one VM at a time" %}" hidden></div>
+{# the VMs that could not be read, in one row by host: most often their host is down #}
+<div id="tuning-failed" class="alert alert-warning py-2" hidden><div class="d-flex align-items-start gap-2">
+    <details class="me-auto text-break"><summary>{% trans "VMs that could not be checked" %} <span class="badge text-bg-warning" data-count></span></summary><ul class="list-unstyled small mt-2 mb-0"></ul></details>
+    <button type="button" class="btn btn-sm btn-outline-secondary">{% trans "Retry" %}</button></div></div>
 <form method="post" action="{% url 'tuning_remediate' %}" id="remediate" class="card card-body py-2 mb-3 sticky-top" hidden>{% csrf_token %}{% submission_key %}
     <input type="hidden" name="tab" value="{{ tab }}">
     <div class="d-flex flex-wrap align-items-center gap-2">

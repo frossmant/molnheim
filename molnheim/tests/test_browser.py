@@ -413,6 +413,24 @@ class BrowserTests(StaticLiveServerTestCase):
         self.assertEqual(page.locator(".attention-row[data-item=snapshots]").count(), 2)
         self.assertEqual(page.problems, [])
 
+    def test_what_could_not_be_checked_is_one_row(self):
+        for n in range(3):
+            Instance.objects.create(compute=self.host, name=f"gone{n}", uuid=f"00000000-0000-4000-8000-00000000000{n}")
+        page = self.open("phone")
+        page.goto(self.live_server_url + reverse("tuning"))
+        row = page.locator("#tuning-failed")
+        row.wait_for()
+        page.wait_for_selector("#tuning-failed button:enabled")
+        self.assertEqual(row.locator("[data-count]").inner_text(), "3")
+        self.assertEqual(page.locator("#tuning-list > section:visible", has_text="gone").count(), 0)
+        row.locator("summary").click()
+        self.assertEqual(" ".join(row.locator("li").all_inner_texts()), "kvm01: gone0, gone1, gone2")
+        self.assertEqual({key: value for key, value in page.evaluate(CHECK).items() if value}, {})
+        Instance.objects.filter(name="gone0").update(uuid=self.driver.lookupByName("test").UUIDString())
+        row.get_by_role("button").click()
+        page.locator("#tuning-failed [data-count]", has_text="2").wait_for()
+        self.assertEqual(page.problems, [])
+
     def test_what_a_filter_hides_is_not_installed(self):
         PatchServer.objects.create(url="https://manager.example.com", username="u", password="p", installs=True, read_at=timezone.now(), tried_at=timezone.now())
         other = Compute.objects.create(name="kvm02", hostname="192.0.2.99", type=1, login="u", password="p", customer="Example", datacenter="Site", cluster="Main")

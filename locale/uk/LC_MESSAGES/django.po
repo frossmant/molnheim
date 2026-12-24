@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Molnheim\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 14:42+0000\n"
+"POT-Creation-Date: 2026-12-24 15:06+0000\n"
 "PO-Revision-Date: 2026-11-25 04:30+0000\n"
 "Last-Translator: \n"
 "Language-Team: Ukrainian\n"
@@ -2214,7 +2214,7 @@ msgstr "Вільний простір"
 #: instances/templates/instances/overview.html:33
 #: instances/templates/instances/own_hardware_tab.html:8
 #: instances/templates/instances/vm_list.html:72
-#: instances/views/__init__.py:674 logs/views.py:18
+#: instances/views/__init__.py:684 logs/views.py:18
 #: networks/templates/cluster_networks.html:31 storages/sharing.py:420
 #: templates/fleet_tree.html:46
 msgid "Unknown"
@@ -3833,20 +3833,20 @@ msgstr "Призупинено · адміністратор недоступн�
 msgid "Check failed or VM busy"
 msgstr "Перевірка не вдалася або ВМ зайнята"
 
-#: computes/cluster.py:47 computes/cluster.py:49 computes/cluster.py:59
-#: computes/cluster.py:61 computes/templates/computes/live_sample.html:6
+#: computes/cluster.py:51 computes/cluster.py:53 computes/cluster.py:63
+#: computes/cluster.py:65 computes/templates/computes/live_sample.html:6
 #: instances/views/hardware.py:151 storages/templates/shared_pools.html:3
 #: storages/templates/storage_pools.html:35 templates/base.html:106
-#: templates/cluster_checks.html:5 templates/host_forecast.html:22
-#: templates/host_qemu.html:14 templates/tuning.html:27
+#: templates/cluster_checks.html:7 templates/host_forecast.html:22
+#: templates/host_qemu.html:14 templates/tuning.html:31
 msgid "Unavailable"
 msgstr "Недоступно"
 
-#: computes/cluster.py:49 templates/cluster_result.html:5
+#: computes/cluster.py:53 templates/cluster_checks.html:4
 msgid "Cluster storage"
 msgstr "Сховище кластера"
 
-#: computes/cluster.py:55 instances/forms.py:196 instances/own_vm.py:86
+#: computes/cluster.py:59 instances/forms.py:196 instances/own_vm.py:86
 #: instances/templates/add_instance_volume.html:31
 #: instances/templates/add_instance_volume.html:70
 #: instances/templates/create_instance_w2.html:164
@@ -4304,15 +4304,25 @@ msgid "Needs attention"
 msgstr "Потребує уваги"
 
 #: computes/templates/computes/attention.html:7
+#: instances/templates/allinstances.html:42
+#, python-format
+msgid "%(counter)s host cannot be reached"
+msgid_plural "%(counter)s hosts cannot be reached"
+msgstr[0] "%(counter)s хост недоступний"
+msgstr[1] "%(counter)s хости недоступні"
+msgstr[2] "%(counter)s хостів недоступні"
+msgstr[3] "%(counter)s хостів недоступні"
+
+#: computes/templates/computes/attention.html:10
 msgid "not answering"
 msgstr "не відповідає"
 
-#: computes/templates/computes/attention.html:10
+#: computes/templates/computes/attention.html:13
 #, python-format
 msgid "%(percent)s%% full"
 msgstr "%(percent)s%% заповнено"
 
-#: computes/templates/computes/attention.html:14
+#: computes/templates/computes/attention.html:17
 #, python-format
 msgid "%(counter)s snapshot older than 30 days"
 msgid_plural "%(counter)s snapshots older than 30 days"
@@ -4321,12 +4331,12 @@ msgstr[1] "%(counter)s знімки старші за 30 днів"
 msgstr[2] "%(counter)s знімків старших за 30 днів"
 msgstr[3] "%(counter)s знімка старшого за 30 днів"
 
-#: computes/templates/computes/attention.html:17
+#: computes/templates/computes/attention.html:20
 #, python-format
 msgid "VMs of %(host)s could not migrate here:"
 msgstr "ВМ з хоста %(host)s не вдалося б мігрувати сюди:"
 
-#: computes/templates/computes/attention.html:20
+#: computes/templates/computes/attention.html:23
 #, python-format
 msgid "%(counter)s backup failed in the last 7 days"
 msgid_plural "%(counter)s backups failed in the last 7 days"
@@ -4335,7 +4345,7 @@ msgstr[1] "%(counter)s резервні копіювання не вдалися
 msgstr[2] "%(counter)s резервних копіювань не вдалося за останні 7 днів"
 msgstr[3] "%(counter)s резервного копіювання не вдалося за останні 7 днів"
 
-#: computes/templates/computes/attention.html:23
+#: computes/templates/computes/attention.html:26
 #, python-format
 msgid "%(counter)s scheduled backup not taken in the last 7 days"
 msgid_plural "%(counter)s scheduled backups not taken in the last 7 days"
@@ -4348,7 +4358,7 @@ msgstr[2] ""
 msgstr[3] ""
 "За останні 7 днів не створено %(counter)s запланованої резервної копії"
 
-#: computes/templates/computes/attention.html:26
+#: computes/templates/computes/attention.html:29
 #, python-format
 msgid "%(counter)s backup missing from its target"
 msgid_plural "%(counter)s backups missing from their targets"
@@ -4357,7 +4367,7 @@ msgstr[1] "%(counter)s резервні копії відсутні у свої�
 msgstr[2] "%(counter)s резервних копій відсутні у своїх сховищах"
 msgstr[3] "%(counter)s резервної копії відсутні у своїх сховищах"
 
-#: computes/templates/computes/attention.html:29
+#: computes/templates/computes/attention.html:32
 #, python-format
 msgid "%(counter)s backup damaged"
 msgid_plural "%(counter)s backups damaged"
@@ -4366,7 +4376,7 @@ msgstr[1] "%(counter)s резервні копії пошкоджені"
 msgstr[2] "%(counter)s резервних копій пошкоджено"
 msgstr[3] "%(counter)s резервної копії пошкоджено"
 
-#: computes/templates/computes/attention.html:32
+#: computes/templates/computes/attention.html:35
 #, python-format
 msgid "%(counter)s job ended uncertain"
 msgid_plural "%(counter)s jobs ended uncertain"
@@ -4375,7 +4385,7 @@ msgstr[1] "%(counter)s завдання завершилися невизнач�
 msgstr[2] "%(counter)s завдань завершилося невизначено"
 msgstr[3] "%(counter)s завдання завершилося невизначено"
 
-#: computes/templates/computes/attention.html:35
+#: computes/templates/computes/attention.html:38
 #, python-format
 msgid "%(counter)s job queued for over an hour"
 msgid_plural "%(counter)s jobs queued for over an hour"
@@ -4606,7 +4616,7 @@ msgstr "Мігрувати перелічені ВМ?"
 
 #: computes/templates/computes/balance.html:143
 #: computes/templates/computes/bulk_migrate.html:39
-#: instances/remediation.py:115 templates/tuning.html:24
+#: instances/remediation.py:115 templates/tuning.html:28
 msgid ""
 "The worker runs one job at a time: set Worker Concurrency to 2 or more on the"
 " Settings page."
@@ -6080,7 +6090,7 @@ msgstr "ВМ не має приводу CD-ROM."
 #: instances/templates/instances/network_tab.html:61
 #: instances/templates/instances/overview_summary.html:36
 #: instances/templates/instances/overview_tab.html:12
-#: templates/host_forecast.html:42 templates/tuning.html:42
+#: templates/host_forecast.html:42 templates/tuning.html:46
 msgid "Reading…"
 msgstr "Читання…"
 
@@ -6211,7 +6221,7 @@ msgstr "Консоль запитує свій пароль"
 #: storages/templates/create_stg_vol_block.html:86
 #: storages/templates/shared_pools.html:66 storages/templates/storage.html:208
 #: templates/base.html:82 templates/dock.html:2 templates/dock.html:4
-#: templates/dock.html:12 templates/tuning.html:41 templates/vm_panel.html:9
+#: templates/dock.html:12 templates/tuning.html:45 templates/vm_panel.html:9
 #: virtsecrets/templates/create_secret_block.html:16
 #: virtsecrets/templates/secrets.html:94
 msgid "Close"
@@ -9235,6 +9245,7 @@ msgid "Open"
 msgstr "Відкрити"
 
 #: instances/templates/alarms.html:43 templates/base.html:105
+#: templates/tuning.html:20
 msgid "Retry"
 msgstr "Повторити"
 
@@ -9267,15 +9278,6 @@ msgstr "Пошук IP / MAC"
 #: instances/templates/instances/vm_list.html:44 templates/fleet_branch.html:56
 msgid "New virtual machine"
 msgstr "Нова віртуальна машина"
-
-#: instances/templates/allinstances.html:42
-#, python-format
-msgid "The panel cannot reach %(counter)s host:"
-msgid_plural "The panel cannot reach %(counter)s hosts:"
-msgstr[0] "Панель не може зв’язатися з %(counter)s хостом:"
-msgstr[1] "Панель не може зв’язатися з %(counter)s хостами:"
-msgstr[2] "Панель не може зв’язатися з %(counter)s хостами:"
-msgstr[3] "Панель не може зв’язатися з %(counter)s хоста:"
 
 #: instances/templates/allinstances.html:53
 msgid "A host of some of your virtual machines cannot be reached right now."
@@ -12049,7 +12051,7 @@ msgstr "Наживо"
 msgid "Suggested changes"
 msgstr "Запропоновані зміни"
 
-#: instances/templates/instances/overview_tab.html:12 templates/tuning.html:42
+#: instances/templates/instances/overview_tab.html:12 templates/tuning.html:46
 msgid "The suggestions could not be read."
 msgstr "Не вдалося прочитати пропозиції."
 
@@ -13658,40 +13660,40 @@ msgstr "Неправильна MAC-адреса"
 msgid "More MAC addresses than networks"
 msgstr "MAC-адрес більше, ніж мереж"
 
-#: instances/views/__init__.py:381
+#: instances/views/__init__.py:391
 #, python-format
 msgid "The host %(host)s of '%(name)s' cannot be reached: %(error)s"
 msgstr "Хост %(host)s віртуальної машини «%(name)s» недоступний: %(error)s"
 
-#: instances/views/__init__.py:387
+#: instances/views/__init__.py:397
 #, python-format
 msgid "The host of '%(name)s' cannot be reached right now."
 msgstr "Хост віртуальної машини «%(name)s» зараз недоступний."
 
-#: instances/views/__init__.py:388
+#: instances/views/__init__.py:398
 msgid " Jobs on it can be followed under Jobs in the menu."
 msgstr " Завдання на ньому можна відстежувати в розділі «Завдання» меню."
 
-#: instances/views/__init__.py:396
+#: instances/views/__init__.py:406
 #, python-format
 msgid "'%(name)s' is no longer on its host."
 msgstr "ВМ «%(name)s» більше немає на її хості."
 
-#: instances/views/__init__.py:848 instances/views/own_hardware.py:75
+#: instances/views/__init__.py:858 instances/views/own_hardware.py:75
 #, python-format
 msgid "Disk %(dev)s has changed since the page was loaded; reload the page"
 msgstr ""
 "Диск %(dev)s змінився після завантаження сторінки; перезавантажте сторінку"
 
-#: instances/views/__init__.py:894 instances/views/bulk.py:116
+#: instances/views/__init__.py:904 instances/views/bulk.py:116
 msgid "a chosen VM"
 msgstr "вибрана ВМ"
 
-#: instances/views/__init__.py:914 instances/views/__init__.py:915
+#: instances/views/__init__.py:924 instances/views/__init__.py:925
 msgid "The VM was moved meanwhile; try again."
 msgstr "Тим часом ВМ було переміщено; спробуйте ще раз."
 
-#: instances/views/__init__.py:1031
+#: instances/views/__init__.py:1041
 msgid ""
 "The running VM has no free PCI slot for another disk on this bus: choose the "
 "scsi bus if the VM has a SCSI controller, or shut the VM down and start it "
@@ -13703,7 +13705,7 @@ msgstr ""
 "її знову: тоді вона матиме вільні. Новий том залишається у своєму пулі, його "
 "можна під’єднати як наявний том."
 
-#: instances/views/__init__.py:1035
+#: instances/views/__init__.py:1045
 msgid ""
 "The running VM has no free PCI slot for the SCSI controller the disk needs: "
 "shut the VM down and start it again: it then has free ones. A new volume "
@@ -13713,64 +13715,64 @@ msgstr ""
 "вимкніть ВМ і запустіть її знову: тоді вона матиме вільні. Новий том "
 "залишається у своєму пулі, його можна під’єднати як наявний том."
 
-#: instances/views/__init__.py:1052
+#: instances/views/__init__.py:1062
 #, python-format
 msgid "Invalid disk options: %(options)s"
 msgstr "Неправильні параметри диска: %(options)s"
 
-#: instances/views/__init__.py:1062 instances/views/power.py:22
+#: instances/views/__init__.py:1072 instances/views/power.py:22
 #, python-format
 msgid "Invalid options: %(options)s"
 msgstr "Неправильні параметри: %(options)s"
 
-#: instances/views/__init__.py:1095
+#: instances/views/__init__.py:1105
 msgid "Shut the VM down, or start its QEMU guest agent, and try again"
 msgstr "Вимкніть ВМ або запустіть її гостьовий агент QEMU і спробуйте ще раз"
 
-#: instances/views/__init__.py:1103
+#: instances/views/__init__.py:1113
 msgid "The change may still be made when the agent answers again."
 msgstr "Зміну все ще може бути внесено, коли агент знову відповість."
 
-#: instances/views/__init__.py:1118
+#: instances/views/__init__.py:1128
 msgid "Enter a password"
 msgstr "Введіть пароль"
 
-#: instances/views/__init__.py:1123
+#: instances/views/__init__.py:1133
 msgid "Enter a password of at most 4096 characters, without NUL characters"
 msgstr "Введіть пароль довжиною не більше 4096 символів, без символів NUL"
 
-#: instances/views/__init__.py:1139
+#: instances/views/__init__.py:1149
 msgid "Reset root password"
 msgstr "Скинути пароль root"
 
-#: instances/views/__init__.py:1155
+#: instances/views/__init__.py:1165
 msgid "Select an SSH public key"
 msgstr "Виберіть відкритий SSH-ключ"
 
-#: instances/views/__init__.py:1177
+#: instances/views/__init__.py:1187
 #, python-format
 msgid "Installed new SSH public key %(keyname)s"
 msgstr "Встановлено новий відкритий SSH-ключ %(keyname)s"
 
-#: instances/views/__init__.py:1208
+#: instances/views/__init__.py:1218
 #, python-format
 msgid "%(user)s is already an owner"
 msgstr "%(user)s вже є власником"
 
-#: instances/views/__init__.py:1246
+#: instances/views/__init__.py:1256
 msgid "Title and description saved"
 msgstr "Заголовок і опис збережено"
 
-#: instances/views/__init__.py:1262
+#: instances/views/__init__.py:1272
 msgid "Shut the VM down to change whether it is a template."
 msgstr "Вимкніть ВМ, щоб змінити, чи є вона шаблоном."
 
-#: instances/views/__init__.py:1268
+#: instances/views/__init__.py:1278
 #, python-format
 msgid "%(quota)s: '%(instance_name)s' stays a template."
 msgstr "%(quota)s: ВМ «%(instance_name)s» залишається шаблоном."
 
-#: instances/views/__init__.py:1290
+#: instances/views/__init__.py:1300
 msgid "An I/O limit is whole numbers of IOPS and MiB/s, 0 for none"
 msgstr ""
 "Обмеження введення-виведення — цілі числа IOPS і MiB/s, 0 — без обмежень"
@@ -17011,7 +17013,7 @@ msgstr "Підтвердити всі"
 msgid "Search all job columns"
 msgstr "Шукати в усіх стовпцях завдань"
 
-#: operations/templates/operations/jobs.html:51 templates/tuning.html:21
+#: operations/templates/operations/jobs.html:51 templates/tuning.html:25
 msgid "Clear"
 msgstr "Очистити"
 
@@ -19589,11 +19591,13 @@ msgstr "Не вдалося завантажити цей розділ."
 msgid "Refresh failed. Showing the last available data."
 msgstr "Не вдалося оновити. Показано останні доступні дані."
 
-#: templates/cluster_result.html:6
-msgid "These hosts cannot access the listed storage or could not be checked."
+#: templates/cluster_checks.html:5
+msgid ""
+"Hosts of these clusters cannot use some of the storage, or it could not be "
+"checked."
 msgstr ""
-"Ці вузли не мають доступу до зазначеного сховища або їх не вдалося "
-"перевірити."
+"Хости цих кластерів не можуть використовувати частину сховища, або його не "
+"вдалося перевірити."
 
 #: templates/common/confirm_delete.html:20
 #, python-format
@@ -20283,7 +20287,11 @@ msgstr "Проблеми"
 msgid "Fixed one VM at a time"
 msgstr "Виправляється по одній ВМ"
 
-#: templates/tuning.html:20
+#: templates/tuning.html:19
+msgid "VMs that could not be checked"
+msgstr "ВМ, які не вдалося перевірити"
+
+#: templates/tuning.html:24
 msgid ""
 "Choose a problem above to choose all of its findings, or tick them one by "
 "one."
@@ -20291,7 +20299,7 @@ msgstr ""
 "Виберіть проблему вгорі, щоб вибрати всі її знахідки, або позначайте їх по "
 "одній."
 
-#: templates/tuning.html:23
+#: templates/tuning.html:27
 msgid ""
 "Fix the chosen recommendations? Those that say to install a driver first need"
 " it in the guest: without it the VM may not start or has no network."
@@ -20300,19 +20308,19 @@ msgstr ""
 "потребують його в гостьовій системі: без нього ВМ може не запуститися або не "
 "мати мережі."
 
-#: templates/tuning.html:23
+#: templates/tuning.html:27
 msgid "Remediate chosen"
 msgstr "Виправити вибране"
 
-#: templates/tuning.html:27
+#: templates/tuning.html:31
 msgid "Change unconfirmed. Retry to read the current state."
 msgstr "Зміну не підтверджено. Повторіть спробу, щоб прочитати поточний стан."
 
-#: templates/tuning.html:32 templates/tuning_checks.html:10
+#: templates/tuning.html:36 templates/tuning_checks.html:10
 msgid "Stats"
 msgstr "Статистика"
 
-#: templates/tuning.html:36 templates/tuning_checks.html:13
+#: templates/tuning.html:40 templates/tuning_checks.html:13
 msgid "No open recommendations"
 msgstr "Немає відкритих рекомендацій"
 

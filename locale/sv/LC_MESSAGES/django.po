@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Molnheim 0.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 14:42+0000\n"
+"POT-Creation-Date: 2026-12-24 15:06+0000\n"
 "PO-Revision-Date: 2026-12-22 20:52+0100\n"
 "Last-Translator: Molnheim\n"
 "Language-Team: sv\n"
@@ -2187,7 +2187,7 @@ msgstr "Ledigt utrymme"
 #: instances/templates/instances/overview.html:33
 #: instances/templates/instances/own_hardware_tab.html:8
 #: instances/templates/instances/vm_list.html:72
-#: instances/views/__init__.py:674 logs/views.py:18
+#: instances/views/__init__.py:684 logs/views.py:18
 #: networks/templates/cluster_networks.html:31 storages/sharing.py:420
 #: templates/fleet_tree.html:46
 msgid "Unknown"
@@ -3789,20 +3789,20 @@ msgstr "Pausad · administratören är inte tillgänglig"
 msgid "Check failed or VM busy"
 msgstr "Kontrollen misslyckades eller VM:en är upptagen"
 
-#: computes/cluster.py:47 computes/cluster.py:49 computes/cluster.py:59
-#: computes/cluster.py:61 computes/templates/computes/live_sample.html:6
+#: computes/cluster.py:51 computes/cluster.py:53 computes/cluster.py:63
+#: computes/cluster.py:65 computes/templates/computes/live_sample.html:6
 #: instances/views/hardware.py:151 storages/templates/shared_pools.html:3
 #: storages/templates/storage_pools.html:35 templates/base.html:106
-#: templates/cluster_checks.html:5 templates/host_forecast.html:22
-#: templates/host_qemu.html:14 templates/tuning.html:27
+#: templates/cluster_checks.html:7 templates/host_forecast.html:22
+#: templates/host_qemu.html:14 templates/tuning.html:31
 msgid "Unavailable"
 msgstr "Inte tillgänglig"
 
-#: computes/cluster.py:49 templates/cluster_result.html:5
+#: computes/cluster.py:53 templates/cluster_checks.html:4
 msgid "Cluster storage"
 msgstr "Klusterlagring"
 
-#: computes/cluster.py:55 instances/forms.py:196 instances/own_vm.py:86
+#: computes/cluster.py:59 instances/forms.py:196 instances/own_vm.py:86
 #: instances/templates/add_instance_volume.html:31
 #: instances/templates/add_instance_volume.html:70
 #: instances/templates/create_instance_w2.html:164
@@ -4261,34 +4261,42 @@ msgid "Needs attention"
 msgstr "Kräver åtgärd"
 
 #: computes/templates/computes/attention.html:7
+#: instances/templates/allinstances.html:42
+#, python-format
+msgid "%(counter)s host cannot be reached"
+msgid_plural "%(counter)s hosts cannot be reached"
+msgstr[0] "%(counter)s värd kan inte nås"
+msgstr[1] "%(counter)s värdar kan inte nås"
+
+#: computes/templates/computes/attention.html:10
 msgid "not answering"
 msgstr "svarar inte"
 
-#: computes/templates/computes/attention.html:10
+#: computes/templates/computes/attention.html:13
 #, python-format
 msgid "%(percent)s%% full"
 msgstr "%(percent)s%% fullt"
 
-#: computes/templates/computes/attention.html:14
+#: computes/templates/computes/attention.html:17
 #, python-format
 msgid "%(counter)s snapshot older than 30 days"
 msgid_plural "%(counter)s snapshots older than 30 days"
 msgstr[0] "%(counter)s ögonblicksbild är äldre än 30 dagar"
 msgstr[1] "%(counter)s ögonblicksbilder är äldre än 30 dagar"
 
-#: computes/templates/computes/attention.html:17
+#: computes/templates/computes/attention.html:20
 #, python-format
 msgid "VMs of %(host)s could not migrate here:"
 msgstr "VM:ar på %(host)s kan inte migreras hit:"
 
-#: computes/templates/computes/attention.html:20
+#: computes/templates/computes/attention.html:23
 #, python-format
 msgid "%(counter)s backup failed in the last 7 days"
 msgid_plural "%(counter)s backups failed in the last 7 days"
 msgstr[0] "%(counter)s säkerhetskopiering misslyckades de senaste 7 dagarna"
 msgstr[1] "%(counter)s säkerhetskopieringar misslyckades de senaste 7 dagarna"
 
-#: computes/templates/computes/attention.html:23
+#: computes/templates/computes/attention.html:26
 #, python-format
 msgid "%(counter)s scheduled backup not taken in the last 7 days"
 msgid_plural "%(counter)s scheduled backups not taken in the last 7 days"
@@ -4297,28 +4305,28 @@ msgstr[0] ""
 msgstr[1] ""
 "%(counter)s schemalagda säkerhetskopior togs inte de senaste 7 dagarna"
 
-#: computes/templates/computes/attention.html:26
+#: computes/templates/computes/attention.html:29
 #, python-format
 msgid "%(counter)s backup missing from its target"
 msgid_plural "%(counter)s backups missing from their targets"
 msgstr[0] "%(counter)s säkerhetskopia saknas på sitt mål"
 msgstr[1] "%(counter)s säkerhetskopior saknas på sina mål"
 
-#: computes/templates/computes/attention.html:29
+#: computes/templates/computes/attention.html:32
 #, python-format
 msgid "%(counter)s backup damaged"
 msgid_plural "%(counter)s backups damaged"
 msgstr[0] "%(counter)s säkerhetskopia är skadad"
 msgstr[1] "%(counter)s säkerhetskopior är skadade"
 
-#: computes/templates/computes/attention.html:32
+#: computes/templates/computes/attention.html:35
 #, python-format
 msgid "%(counter)s job ended uncertain"
 msgid_plural "%(counter)s jobs ended uncertain"
 msgstr[0] "%(counter)s jobb slutade osäkert"
 msgstr[1] "%(counter)s jobb slutade osäkert"
 
-#: computes/templates/computes/attention.html:35
+#: computes/templates/computes/attention.html:38
 #, python-format
 msgid "%(counter)s job queued for over an hour"
 msgid_plural "%(counter)s jobs queued for over an hour"
@@ -4539,7 +4547,7 @@ msgstr "Migrera VM:arna i listan?"
 
 #: computes/templates/computes/balance.html:143
 #: computes/templates/computes/bulk_migrate.html:39
-#: instances/remediation.py:115 templates/tuning.html:24
+#: instances/remediation.py:115 templates/tuning.html:28
 msgid ""
 "The worker runs one job at a time: set Worker Concurrency to 2 or more on the"
 " Settings page."
@@ -5995,7 +6003,7 @@ msgstr "VM:en har ingen CD-ROM-enhet."
 #: instances/templates/instances/network_tab.html:61
 #: instances/templates/instances/overview_summary.html:36
 #: instances/templates/instances/overview_tab.html:12
-#: templates/host_forecast.html:42 templates/tuning.html:42
+#: templates/host_forecast.html:42 templates/tuning.html:46
 msgid "Reading…"
 msgstr "Läser…"
 
@@ -6126,7 +6134,7 @@ msgstr "Konsolen frågar efter sitt lösenord"
 #: storages/templates/create_stg_vol_block.html:86
 #: storages/templates/shared_pools.html:66 storages/templates/storage.html:208
 #: templates/base.html:82 templates/dock.html:2 templates/dock.html:4
-#: templates/dock.html:12 templates/tuning.html:41 templates/vm_panel.html:9
+#: templates/dock.html:12 templates/tuning.html:45 templates/vm_panel.html:9
 #: virtsecrets/templates/create_secret_block.html:16
 #: virtsecrets/templates/secrets.html:94
 msgid "Close"
@@ -9145,6 +9153,7 @@ msgid "Open"
 msgstr "Öppet"
 
 #: instances/templates/alarms.html:43 templates/base.html:105
+#: templates/tuning.html:20
 msgid "Retry"
 msgstr "Försök igen"
 
@@ -9177,13 +9186,6 @@ msgstr "Hitta IP/MAC"
 #: instances/templates/instances/vm_list.html:44 templates/fleet_branch.html:56
 msgid "New virtual machine"
 msgstr "Ny virtuell maskin"
-
-#: instances/templates/allinstances.html:42
-#, python-format
-msgid "The panel cannot reach %(counter)s host:"
-msgid_plural "The panel cannot reach %(counter)s hosts:"
-msgstr[0] "Panelen når inte %(counter)s värd:"
-msgstr[1] "Panelen når inte %(counter)s värdar:"
 
 #: instances/templates/allinstances.html:53
 msgid "A host of some of your virtual machines cannot be reached right now."
@@ -11926,7 +11928,7 @@ msgstr "Live"
 msgid "Suggested changes"
 msgstr "Föreslagna ändringar"
 
-#: instances/templates/instances/overview_tab.html:12 templates/tuning.html:42
+#: instances/templates/instances/overview_tab.html:12 templates/tuning.html:46
 msgid "The suggestions could not be read."
 msgstr "Förslagen kunde inte läsas."
 
@@ -13526,39 +13528,39 @@ msgstr "Ogiltig MAC-adress"
 msgid "More MAC addresses than networks"
 msgstr "Fler MAC-adresser än nätverk"
 
-#: instances/views/__init__.py:381
+#: instances/views/__init__.py:391
 #, python-format
 msgid "The host %(host)s of '%(name)s' cannot be reached: %(error)s"
 msgstr "Värden %(host)s för '%(name)s' kan inte nås: %(error)s"
 
-#: instances/views/__init__.py:387
+#: instances/views/__init__.py:397
 #, python-format
 msgid "The host of '%(name)s' cannot be reached right now."
 msgstr "Värden för '%(name)s' kan inte nås just nu."
 
-#: instances/views/__init__.py:388
+#: instances/views/__init__.py:398
 msgid " Jobs on it can be followed under Jobs in the menu."
 msgstr " Jobb på den kan följas under Jobb i menyn."
 
-#: instances/views/__init__.py:396
+#: instances/views/__init__.py:406
 #, python-format
 msgid "'%(name)s' is no longer on its host."
 msgstr "'%(name)s' finns inte längre på sin värd."
 
-#: instances/views/__init__.py:848 instances/views/own_hardware.py:75
+#: instances/views/__init__.py:858 instances/views/own_hardware.py:75
 #, python-format
 msgid "Disk %(dev)s has changed since the page was loaded; reload the page"
 msgstr "Disken %(dev)s har ändrats sedan sidan lästes in; läs in sidan på nytt"
 
-#: instances/views/__init__.py:894 instances/views/bulk.py:116
+#: instances/views/__init__.py:904 instances/views/bulk.py:116
 msgid "a chosen VM"
 msgstr "en vald VM"
 
-#: instances/views/__init__.py:914 instances/views/__init__.py:915
+#: instances/views/__init__.py:924 instances/views/__init__.py:925
 msgid "The VM was moved meanwhile; try again."
 msgstr "VM:en flyttades under tiden; försök igen."
 
-#: instances/views/__init__.py:1031
+#: instances/views/__init__.py:1041
 msgid ""
 "The running VM has no free PCI slot for another disk on this bus: choose the "
 "scsi bus if the VM has a SCSI controller, or shut the VM down and start it "
@@ -13570,7 +13572,7 @@ msgstr ""
 "VM:en och starta den igen, så har den lediga platser. En ny volym ligger kvar"
 " i sin pool och kan anslutas som en befintlig volym."
 
-#: instances/views/__init__.py:1035
+#: instances/views/__init__.py:1045
 msgid ""
 "The running VM has no free PCI slot for the SCSI controller the disk needs: "
 "shut the VM down and start it again: it then has free ones. A new volume "
@@ -13580,64 +13582,64 @@ msgstr ""
 " behöver: stäng av VM:en och starta den igen, så har den lediga platser. En "
 "ny volym ligger kvar i sin pool och kan anslutas som en befintlig volym."
 
-#: instances/views/__init__.py:1052
+#: instances/views/__init__.py:1062
 #, python-format
 msgid "Invalid disk options: %(options)s"
 msgstr "Ogiltiga diskalternativ: %(options)s"
 
-#: instances/views/__init__.py:1062 instances/views/power.py:22
+#: instances/views/__init__.py:1072 instances/views/power.py:22
 #, python-format
 msgid "Invalid options: %(options)s"
 msgstr "Ogiltiga alternativ: %(options)s"
 
-#: instances/views/__init__.py:1095
+#: instances/views/__init__.py:1105
 msgid "Shut the VM down, or start its QEMU guest agent, and try again"
 msgstr "Stäng av VM:en, eller starta dess QEMU-gästagent, och försök igen"
 
-#: instances/views/__init__.py:1103
+#: instances/views/__init__.py:1113
 msgid "The change may still be made when the agent answers again."
 msgstr "Ändringen kan fortfarande göras när agenten svarar igen."
 
-#: instances/views/__init__.py:1118
+#: instances/views/__init__.py:1128
 msgid "Enter a password"
 msgstr "Ange ett lösenord"
 
-#: instances/views/__init__.py:1123
+#: instances/views/__init__.py:1133
 msgid "Enter a password of at most 4096 characters, without NUL characters"
 msgstr "Ange ett lösenord på högst 4096 tecken, utan NUL-tecken"
 
-#: instances/views/__init__.py:1139
+#: instances/views/__init__.py:1149
 msgid "Reset root password"
 msgstr "Rootlösenordet har återställts"
 
-#: instances/views/__init__.py:1155
+#: instances/views/__init__.py:1165
 msgid "Select an SSH public key"
 msgstr "Välj en publik SSH-nyckel"
 
-#: instances/views/__init__.py:1177
+#: instances/views/__init__.py:1187
 #, python-format
 msgid "Installed new SSH public key %(keyname)s"
 msgstr "Den nya publika SSH-nyckeln %(keyname)s har installerats"
 
-#: instances/views/__init__.py:1208
+#: instances/views/__init__.py:1218
 #, python-format
 msgid "%(user)s is already an owner"
 msgstr "%(user)s är redan ägare"
 
-#: instances/views/__init__.py:1246
+#: instances/views/__init__.py:1256
 msgid "Title and description saved"
 msgstr "Titel och beskrivning har sparats"
 
-#: instances/views/__init__.py:1262
+#: instances/views/__init__.py:1272
 msgid "Shut the VM down to change whether it is a template."
 msgstr "Stäng av VM:en för att ändra om den är en mall."
 
-#: instances/views/__init__.py:1268
+#: instances/views/__init__.py:1278
 #, python-format
 msgid "%(quota)s: '%(instance_name)s' stays a template."
 msgstr "%(quota)s: '%(instance_name)s' förblir en mall."
 
-#: instances/views/__init__.py:1290
+#: instances/views/__init__.py:1300
 msgid "An I/O limit is whole numbers of IOPS and MiB/s, 0 for none"
 msgstr "En I/O-gräns anges som heltal för IOPS och MiB/s, 0 för ingen"
 
@@ -16854,7 +16856,7 @@ msgstr "Kvittera alla"
 msgid "Search all job columns"
 msgstr "Sök i alla jobbkolumner"
 
-#: operations/templates/operations/jobs.html:51 templates/tuning.html:21
+#: operations/templates/operations/jobs.html:51 templates/tuning.html:25
 msgid "Clear"
 msgstr "Rensa"
 
@@ -19394,10 +19396,13 @@ msgstr "Avsnittet kunde inte läsas in."
 msgid "Refresh failed. Showing the last available data."
 msgstr "Uppdateringen misslyckades. Senast tillgängliga data visas."
 
-#: templates/cluster_result.html:6
-msgid "These hosts cannot access the listed storage or could not be checked."
+#: templates/cluster_checks.html:5
+msgid ""
+"Hosts of these clusters cannot use some of the storage, or it could not be "
+"checked."
 msgstr ""
-"Dessa värdar kommer inte åt lagringen i listan eller kunde inte kontrolleras."
+"Värdar i de här klustren kan inte använda en del av lagringen, eller så kunde"
+" den inte kontrolleras."
 
 #: templates/common/confirm_delete.html:20
 #, python-format
@@ -20078,7 +20083,11 @@ msgstr "Problem"
 msgid "Fixed one VM at a time"
 msgstr "Åtgärdas en VM i taget"
 
-#: templates/tuning.html:20
+#: templates/tuning.html:19
+msgid "VMs that could not be checked"
+msgstr "VM:ar som inte kunde kontrolleras"
+
+#: templates/tuning.html:24
 msgid ""
 "Choose a problem above to choose all of its findings, or tick them one by "
 "one."
@@ -20086,7 +20095,7 @@ msgstr ""
 "Välj ett problem ovan för att välja alla dess fynd, eller bocka för dem ett "
 "och ett."
 
-#: templates/tuning.html:23
+#: templates/tuning.html:27
 msgid ""
 "Fix the chosen recommendations? Those that say to install a driver first need"
 " it in the guest: without it the VM may not start or has no network."
@@ -20095,19 +20104,19 @@ msgstr ""
 "installeras först behöver den i gästen: utan den kanske VM:en inte startar "
 "eller saknar nätverk."
 
-#: templates/tuning.html:23
+#: templates/tuning.html:27
 msgid "Remediate chosen"
 msgstr "Åtgärda valda"
 
-#: templates/tuning.html:27
+#: templates/tuning.html:31
 msgid "Change unconfirmed. Retry to read the current state."
 msgstr "Ändringen är obekräftad. Försök igen för att läsa det aktuella läget."
 
-#: templates/tuning.html:32 templates/tuning_checks.html:10
+#: templates/tuning.html:36 templates/tuning_checks.html:10
 msgid "Stats"
 msgstr "Statistik"
 
-#: templates/tuning.html:36 templates/tuning_checks.html:13
+#: templates/tuning.html:40 templates/tuning_checks.html:13
 msgid "No open recommendations"
 msgstr "Inga öppna rekommendationer"
 

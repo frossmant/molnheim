@@ -1,14 +1,13 @@
 {% load i18n %}
 <div data-cluster-result>
 {% if warnings %}
-<section class="alert alert-warning text-break">
-<h2 class="h6">{% trans "Cluster storage" %} · {{ host.placement }}</h2>
-<p class="small">{% trans "These hosts cannot access the listed storage or could not be checked." %}</p>
-<ul class="mb-0">
+<details class="text-break">
+<summary>{{ host.placement }} <span class="badge text-bg-warning">{{ warnings|length }}</span></summary>
+<ul class="mt-1 mb-2">
 {% for member, item, detail in warnings %}
 <li><a class="alert-link" href="{% url 'storages' member.pk %}">{{ member.name }}</a> · {{ item }} · <code>{{ detail }}</code></li>
 {% endfor %}
 </ul>
-</section>
+</details>
 {% endif %}
 </div>

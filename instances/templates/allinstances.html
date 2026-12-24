@@ -36,15 +36,15 @@
             <div class="alert alert-info alert-dismissible fade show" role="status">{% include "computes/slow.html" %}
                 <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{% trans "Close" %}"></button></div>
         {% endfor %}
-        {% if unreachable_computes %}
-            {# one alert for every host the panel cannot reach, each with why #}
+        {% if unreachable %}
+            {# one alert for every host the panel cannot reach, those with the same reason together #}
             <div class="alert alert-warning alert-dismissible fade show" role="alert">
-                <div class="fw-semibold">{% blocktrans count counter=unreachable_computes|length %}The panel cannot reach {{ counter }} host:{% plural %}The panel cannot reach {{ counter }} hosts:{% endblocktrans %}</div>
-                <ul class="mb-0">
-                    {% for compute in unreachable_computes %}
-                        <li><span class="fw-semibold">{{ compute.name }}</span>: {{ compute.connection_error }}</li>
+                <details{% if unreachable_count == 1 %} open{% endif %}><summary class="fw-semibold">{% blocktrans count counter=unreachable_count %}{{ counter }} host cannot be reached{% plural %}{{ counter }} hosts cannot be reached{% endblocktrans %}</summary>
+                <ul class="list-unstyled mt-2 mb-0">
+                    {% for names, error in unreachable %}
+                        <li class="text-break"><span class="fw-semibold">{{ names|join:", " }}</span><div class="small">{{ error }}</div></li>
                     {% endfor %}
-                </ul>
+                </ul></details>
                 <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{% trans "Close" %}"></button>
             </div>
         {% endif %}

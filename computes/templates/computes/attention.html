@@ -3,9 +3,12 @@
 <div class="alert alert-warning" role="status">
     <h2 class="h6">{% bs_icon 'exclamation-triangle' %} {% trans "Needs attention" %}</h2>
     <ul class="mb-0 small">
-        {% for compute in attention.hosts %}
+        {% if attention.hosts|length > 2 %}
+        <li><details><summary>{% blocktrans count counter=attention.hosts|length %}{{ counter }} host cannot be reached{% plural %}{{ counter }} hosts cannot be reached{% endblocktrans %}</summary>
+            {% for compute in attention.hosts %}<a href="{% url 'overview' compute.pk %}">{{ compute.name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</details></li>
+        {% else %}{% for compute in attention.hosts %}
         <li><a href="{% url 'overview' compute.pk %}">{{ compute.name }}</a>: {% trans "not answering" %}</li>
-        {% endfor %}
+        {% endfor %}{% endif %}
         {% for compute, pool in attention.pools %}
         <li><a href="{% url 'storage' compute.pk pool.name %}">{{ compute.name }} / {{ pool.name }}</a>: {% blocktrans with percent=pool.percent %}{{ percent }}% full{% endblocktrans %}</li>
         {% endfor %}

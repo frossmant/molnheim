@@ -4,6 +4,9 @@
 
 ### Fixes
 
+- Tell of hosts that cannot be reached in one line that opens to their names and reasons, above the VM list and on the Infrastructure page. Hosts with the same reason share it.
+- Tell of storage the hosts of a cluster cannot use in one box for all clusters. A host that is down or busy is no longer said to lack storage.
+- Gather the VMs that could not be checked in one row of the Health page, by host, with one Retry button for all.
 - Shut VMs down before a UPS's battery is empty (Administration, Power cuts). The panel reads UPSes from a NUT server, such as a Synology or QNAP NAS, stops the VMs of the hosts they feed, can power the hosts off, and starts the VMs again when the power is back.
 - Give VMs a start order. When their host has restarted, the panel starts those that ran before, one number after the other.
 - Download single files or folders out of a VM's backup (a backup's Restore menu, Single files). A host of the backup's target opens it read-only with guestfish.

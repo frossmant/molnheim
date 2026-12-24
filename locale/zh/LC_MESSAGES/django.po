@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Molnheim\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 14:42+0000\n"
+"POT-Creation-Date: 2026-12-24 15:06+0000\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -2113,7 +2113,7 @@ msgstr "可用空间"
 #: instances/templates/instances/overview.html:33
 #: instances/templates/instances/own_hardware_tab.html:8
 #: instances/templates/instances/vm_list.html:72
-#: instances/views/__init__.py:674 logs/views.py:18
+#: instances/views/__init__.py:684 logs/views.py:18
 #: networks/templates/cluster_networks.html:31 storages/sharing.py:420
 #: templates/fleet_tree.html:46
 msgid "Unknown"
@@ -3635,20 +3635,20 @@ msgstr "已暂停 · 管理员不可用"
 msgid "Check failed or VM busy"
 msgstr "检查失败或虚拟机正忙"
 
-#: computes/cluster.py:47 computes/cluster.py:49 computes/cluster.py:59
-#: computes/cluster.py:61 computes/templates/computes/live_sample.html:6
+#: computes/cluster.py:51 computes/cluster.py:53 computes/cluster.py:63
+#: computes/cluster.py:65 computes/templates/computes/live_sample.html:6
 #: instances/views/hardware.py:151 storages/templates/shared_pools.html:3
 #: storages/templates/storage_pools.html:35 templates/base.html:106
-#: templates/cluster_checks.html:5 templates/host_forecast.html:22
-#: templates/host_qemu.html:14 templates/tuning.html:27
+#: templates/cluster_checks.html:7 templates/host_forecast.html:22
+#: templates/host_qemu.html:14 templates/tuning.html:31
 msgid "Unavailable"
 msgstr "不可用"
 
-#: computes/cluster.py:49 templates/cluster_result.html:5
+#: computes/cluster.py:53 templates/cluster_checks.html:4
 msgid "Cluster storage"
 msgstr "集群存储"
 
-#: computes/cluster.py:55 instances/forms.py:196 instances/own_vm.py:86
+#: computes/cluster.py:59 instances/forms.py:196 instances/own_vm.py:86
 #: instances/templates/add_instance_volume.html:31
 #: instances/templates/add_instance_volume.html:70
 #: instances/templates/create_instance_w2.html:164
@@ -4072,56 +4072,63 @@ msgid "Needs attention"
 msgstr "需要关注"
 
 #: computes/templates/computes/attention.html:7
+#: instances/templates/allinstances.html:42
+#, python-format
+msgid "%(counter)s host cannot be reached"
+msgid_plural "%(counter)s hosts cannot be reached"
+msgstr[0] "无法连接 %(counter)s 台主机"
+
+#: computes/templates/computes/attention.html:10
 msgid "not answering"
 msgstr "无响应"
 
-#: computes/templates/computes/attention.html:10
+#: computes/templates/computes/attention.html:13
 #, python-format
 msgid "%(percent)s%% full"
 msgstr "已用 %(percent)s%%"
 
-#: computes/templates/computes/attention.html:14
+#: computes/templates/computes/attention.html:17
 #, python-format
 msgid "%(counter)s snapshot older than 30 days"
 msgid_plural "%(counter)s snapshots older than 30 days"
 msgstr[0] "%(counter)s 个超过 30 天的快照"
 
-#: computes/templates/computes/attention.html:17
+#: computes/templates/computes/attention.html:20
 #, python-format
 msgid "VMs of %(host)s could not migrate here:"
 msgstr "%(host)s 上的虚拟机无法迁移到此处："
 
-#: computes/templates/computes/attention.html:20
+#: computes/templates/computes/attention.html:23
 #, python-format
 msgid "%(counter)s backup failed in the last 7 days"
 msgid_plural "%(counter)s backups failed in the last 7 days"
 msgstr[0] "最近 7 天有 %(counter)s 个备份失败"
 
-#: computes/templates/computes/attention.html:23
+#: computes/templates/computes/attention.html:26
 #, python-format
 msgid "%(counter)s scheduled backup not taken in the last 7 days"
 msgid_plural "%(counter)s scheduled backups not taken in the last 7 days"
 msgstr[0] "最近 7 天有 %(counter)s 个计划备份未执行"
 
-#: computes/templates/computes/attention.html:26
+#: computes/templates/computes/attention.html:29
 #, python-format
 msgid "%(counter)s backup missing from its target"
 msgid_plural "%(counter)s backups missing from their targets"
 msgstr[0] "%(counter)s 个备份在目标中缺失"
 
-#: computes/templates/computes/attention.html:29
+#: computes/templates/computes/attention.html:32
 #, python-format
 msgid "%(counter)s backup damaged"
 msgid_plural "%(counter)s backups damaged"
 msgstr[0] "%(counter)s 个备份已损坏"
 
-#: computes/templates/computes/attention.html:32
+#: computes/templates/computes/attention.html:35
 #, python-format
 msgid "%(counter)s job ended uncertain"
 msgid_plural "%(counter)s jobs ended uncertain"
 msgstr[0] "%(counter)s 个任务以不确定状态结束"
 
-#: computes/templates/computes/attention.html:35
+#: computes/templates/computes/attention.html:38
 #, python-format
 msgid "%(counter)s job queued for over an hour"
 msgid_plural "%(counter)s jobs queued for over an hour"
@@ -4328,7 +4335,7 @@ msgstr "迁移列出的虚拟机？"
 
 #: computes/templates/computes/balance.html:143
 #: computes/templates/computes/bulk_migrate.html:39
-#: instances/remediation.py:115 templates/tuning.html:24
+#: instances/remediation.py:115 templates/tuning.html:28
 msgid ""
 "The worker runs one job at a time: set Worker Concurrency to 2 or more on the"
 " Settings page."
@@ -5711,7 +5718,7 @@ msgstr "该虚拟机没有 CD-ROM 驱动器。"
 #: instances/templates/instances/network_tab.html:61
 #: instances/templates/instances/overview_summary.html:36
 #: instances/templates/instances/overview_tab.html:12
-#: templates/host_forecast.html:42 templates/tuning.html:42
+#: templates/host_forecast.html:42 templates/tuning.html:46
 msgid "Reading…"
 msgstr "正在读取…"
 
@@ -5842,7 +5849,7 @@ msgstr "控制台需要密码"
 #: storages/templates/create_stg_vol_block.html:86
 #: storages/templates/shared_pools.html:66 storages/templates/storage.html:208
 #: templates/base.html:82 templates/dock.html:2 templates/dock.html:4
-#: templates/dock.html:12 templates/tuning.html:41 templates/vm_panel.html:9
+#: templates/dock.html:12 templates/tuning.html:45 templates/vm_panel.html:9
 #: virtsecrets/templates/create_secret_block.html:16
 #: virtsecrets/templates/secrets.html:94
 msgid "Close"
@@ -8681,6 +8688,7 @@ msgid "Open"
 msgstr "开放"
 
 #: instances/templates/alarms.html:43 templates/base.html:105
+#: templates/tuning.html:20
 msgid "Retry"
 msgstr "重试"
 
@@ -8713,12 +8721,6 @@ msgstr "查找 IP / MAC"
 #: instances/templates/instances/vm_list.html:44 templates/fleet_branch.html:56
 msgid "New virtual machine"
 msgstr "新建虚拟机"
-
-#: instances/templates/allinstances.html:42
-#, python-format
-msgid "The panel cannot reach %(counter)s host:"
-msgid_plural "The panel cannot reach %(counter)s hosts:"
-msgstr[0] "面板无法连接 %(counter)s 台主机："
 
 #: instances/templates/allinstances.html:53
 msgid "A host of some of your virtual machines cannot be reached right now."
@@ -11280,7 +11282,7 @@ msgstr "实时"
 msgid "Suggested changes"
 msgstr "建议的更改"
 
-#: instances/templates/instances/overview_tab.html:12 templates/tuning.html:42
+#: instances/templates/instances/overview_tab.html:12 templates/tuning.html:46
 msgid "The suggestions could not be read."
 msgstr "无法读取建议。"
 
@@ -12771,39 +12773,39 @@ msgstr "无效的 MAC 地址"
 msgid "More MAC addresses than networks"
 msgstr "MAC 地址数量多于网络数量"
 
-#: instances/views/__init__.py:381
+#: instances/views/__init__.py:391
 #, python-format
 msgid "The host %(host)s of '%(name)s' cannot be reached: %(error)s"
 msgstr "无法连接“%(name)s”所在的主机 %(host)s：%(error)s"
 
-#: instances/views/__init__.py:387
+#: instances/views/__init__.py:397
 #, python-format
 msgid "The host of '%(name)s' cannot be reached right now."
 msgstr "目前无法连接“%(name)s”所在的主机。"
 
-#: instances/views/__init__.py:388
+#: instances/views/__init__.py:398
 msgid " Jobs on it can be followed under Jobs in the menu."
 msgstr " 其上的任务可在菜单的“任务”中跟踪。"
 
-#: instances/views/__init__.py:396
+#: instances/views/__init__.py:406
 #, python-format
 msgid "'%(name)s' is no longer on its host."
 msgstr "“%(name)s”已不在其主机上。"
 
-#: instances/views/__init__.py:848 instances/views/own_hardware.py:75
+#: instances/views/__init__.py:858 instances/views/own_hardware.py:75
 #, python-format
 msgid "Disk %(dev)s has changed since the page was loaded; reload the page"
 msgstr "磁盘 %(dev)s 在页面加载后已更改；请刷新页面"
 
-#: instances/views/__init__.py:894 instances/views/bulk.py:116
+#: instances/views/__init__.py:904 instances/views/bulk.py:116
 msgid "a chosen VM"
 msgstr "所选的一台虚拟机"
 
-#: instances/views/__init__.py:914 instances/views/__init__.py:915
+#: instances/views/__init__.py:924 instances/views/__init__.py:925
 msgid "The VM was moved meanwhile; try again."
 msgstr "该虚拟机在此期间已被移动；请重试。"
 
-#: instances/views/__init__.py:1031
+#: instances/views/__init__.py:1041
 msgid ""
 "The running VM has no free PCI slot for another disk on this bus: choose the "
 "scsi bus if the VM has a SCSI controller, or shut the VM down and start it "
@@ -12813,7 +12815,7 @@ msgstr ""
 "正在运行的虚拟机没有空闲的 PCI 插槽可供此总线上的另一块磁盘使用：如果虚拟机有 SCSI 控制器，请选择 scsi "
 "总线；或者关闭虚拟机后重新启动，届时会有空闲插槽。新卷会保留在其存储池中，可作为现有卷附加。"
 
-#: instances/views/__init__.py:1035
+#: instances/views/__init__.py:1045
 msgid ""
 "The running VM has no free PCI slot for the SCSI controller the disk needs: "
 "shut the VM down and start it again: it then has free ones. A new volume "
@@ -12822,64 +12824,64 @@ msgstr ""
 "正在运行的虚拟机没有空闲的 PCI 插槽可供磁盘所需的 SCSI "
 "控制器使用：请关闭虚拟机后重新启动，届时会有空闲插槽。新卷会保留在其存储池中，可作为现有卷附加。"
 
-#: instances/views/__init__.py:1052
+#: instances/views/__init__.py:1062
 #, python-format
 msgid "Invalid disk options: %(options)s"
 msgstr "无效的磁盘选项：%(options)s"
 
-#: instances/views/__init__.py:1062 instances/views/power.py:22
+#: instances/views/__init__.py:1072 instances/views/power.py:22
 #, python-format
 msgid "Invalid options: %(options)s"
 msgstr "无效的选项：%(options)s"
 
-#: instances/views/__init__.py:1095
+#: instances/views/__init__.py:1105
 msgid "Shut the VM down, or start its QEMU guest agent, and try again"
 msgstr "请关闭虚拟机，或启动其 QEMU 客户机代理，然后重试"
 
-#: instances/views/__init__.py:1103
+#: instances/views/__init__.py:1113
 msgid "The change may still be made when the agent answers again."
 msgstr "当代理再次响应时，此更改仍可能生效。"
 
-#: instances/views/__init__.py:1118
+#: instances/views/__init__.py:1128
 msgid "Enter a password"
 msgstr "请输入密码"
 
-#: instances/views/__init__.py:1123
+#: instances/views/__init__.py:1133
 msgid "Enter a password of at most 4096 characters, without NUL characters"
 msgstr "请输入不超过 4096 个字符且不含 NUL 字符的密码"
 
-#: instances/views/__init__.py:1139
+#: instances/views/__init__.py:1149
 msgid "Reset root password"
 msgstr "重置 root 密码"
 
-#: instances/views/__init__.py:1155
+#: instances/views/__init__.py:1165
 msgid "Select an SSH public key"
 msgstr "请选择 SSH 公钥"
 
-#: instances/views/__init__.py:1177
+#: instances/views/__init__.py:1187
 #, python-format
 msgid "Installed new SSH public key %(keyname)s"
 msgstr "已安装新的 SSH 公钥 %(keyname)s"
 
-#: instances/views/__init__.py:1208
+#: instances/views/__init__.py:1218
 #, python-format
 msgid "%(user)s is already an owner"
 msgstr "%(user)s 已是所有者"
 
-#: instances/views/__init__.py:1246
+#: instances/views/__init__.py:1256
 msgid "Title and description saved"
 msgstr "标题和描述已保存"
 
-#: instances/views/__init__.py:1262
+#: instances/views/__init__.py:1272
 msgid "Shut the VM down to change whether it is a template."
 msgstr "请关闭虚拟机以更改其是否为模板。"
 
-#: instances/views/__init__.py:1268
+#: instances/views/__init__.py:1278
 #, python-format
 msgid "%(quota)s: '%(instance_name)s' stays a template."
 msgstr "%(quota)s：“%(instance_name)s”仍为模板。"
 
-#: instances/views/__init__.py:1290
+#: instances/views/__init__.py:1300
 msgid "An I/O limit is whole numbers of IOPS and MiB/s, 0 for none"
 msgstr "I/O 限制须为 IOPS 和 MiB/s 的整数，0 表示不限"
 
@@ -15933,7 +15935,7 @@ msgstr "全部确认"
 msgid "Search all job columns"
 msgstr "搜索所有任务列"
 
-#: operations/templates/operations/jobs.html:51 templates/tuning.html:21
+#: operations/templates/operations/jobs.html:51 templates/tuning.html:25
 msgid "Clear"
 msgstr "清除"
 
@@ -18301,9 +18303,11 @@ msgstr "无法加载此部分。"
 msgid "Refresh failed. Showing the last available data."
 msgstr "刷新失败。显示的是最近可用的数据。"
 
-#: templates/cluster_result.html:6
-msgid "These hosts cannot access the listed storage or could not be checked."
-msgstr "这些主机无法访问所列存储，或无法检查。"
+#: templates/cluster_checks.html:5
+msgid ""
+"Hosts of these clusters cannot use some of the storage, or it could not be "
+"checked."
+msgstr "这些集群的主机无法使用部分存储，或存储无法检查。"
 
 #: templates/common/confirm_delete.html:20
 #, python-format
@@ -18949,31 +18953,35 @@ msgstr "问题"
 msgid "Fixed one VM at a time"
 msgstr "逐台虚拟机修复"
 
-#: templates/tuning.html:20
+#: templates/tuning.html:19
+msgid "VMs that could not be checked"
+msgstr "无法检查的虚拟机"
+
+#: templates/tuning.html:24
 msgid ""
 "Choose a problem above to choose all of its findings, or tick them one by "
 "one."
 msgstr "选择上方的问题可选中其全部结果，也可以逐项勾选。"
 
-#: templates/tuning.html:23
+#: templates/tuning.html:27
 msgid ""
 "Fix the chosen recommendations? Those that say to install a driver first need"
 " it in the guest: without it the VM may not start or has no network."
 msgstr "修复所选建议？提示需先安装驱动程序的项目要求客户机中已有该驱动：否则虚拟机可能无法启动或没有网络。"
 
-#: templates/tuning.html:23
+#: templates/tuning.html:27
 msgid "Remediate chosen"
 msgstr "修复所选"
 
-#: templates/tuning.html:27
+#: templates/tuning.html:31
 msgid "Change unconfirmed. Retry to read the current state."
 msgstr "更改未确认。请重试以读取当前状态。"
 
-#: templates/tuning.html:32 templates/tuning_checks.html:10
+#: templates/tuning.html:36 templates/tuning_checks.html:10
 msgid "Stats"
 msgstr "统计"
 
-#: templates/tuning.html:36 templates/tuning_checks.html:13
+#: templates/tuning.html:40 templates/tuning_checks.html:13
 msgid "No open recommendations"
 msgstr "暂无待处理建议"
 

@@ -136,6 +136,7 @@ def index(request):
     if navigation.get("scope_query"):
         states_url += "?" + navigation["scope_query"]
 
+    down = [c for c in computes if c.status is not True and not c.slow]
     return render(
         request,
         "allinstances.html",
@@ -145,10 +146,19 @@ def index(request):
          "online_count": sum(c.status is True for c in computes),
          "may_create": not request.user.is_superuser and bool(create_places(request.user)),
          # the hosts a new VM can go to: one that stopped answering since status has no numbers
-         "unreachable_computes": [c for c in computes if c.status is not True and not c.slow],
+         "unreachable": why_unreachable(down), "unreachable_count": len(down),
          "slow_computes": [c for c in computes if c.status is not True and c.slow],
          **vm_list_context(request, instances, states_url, vm_states)},
     )
+
+
+def why_unreachable(computes):
+    """[(names, error)]: hosts that differ in their address alone share a line."""
+    found = {}
+    for compute in computes:
+        error = compute.connection_error or ""
+        found.setdefault(error.replace(compute.hostname, "…") if compute.hostname else error, []).append((compute.name, error))
+    return [([name for name, _error in rows], rows[0][1] if len(rows) == 1 else error) for error, rows in found.items()]
 
 
 def fleet_summary(user, instances, computes=()):

@@ -20,7 +20,7 @@
             }
         } catch {
             if (panel.token === token) {
-                panel.dataset.failed = '1';
+                panel.dataset.failed = form ? 'change' : 'read';
                 // Only re-read after a lost POST. Never replay an acknowledgement.
                 panelFeedback.failed(panelFeedback.notice(panel), () => check(panel),
                     form ? list.dataset.unconfirmed : list.dataset.error);
@@ -149,7 +149,7 @@
         for (const panel of panels) {
             const card = panel.parentElement;
             const eligible = matches(card);
-            let show = eligible && Boolean(panel.dataset.failed);
+            let show = eligible && panel.dataset.failed === 'change';  // not read: in the row of them all
             const details = panel.querySelector('details');
             let restored = 0;
             for (const form of panel.querySelectorAll('form')) {
@@ -210,23 +210,45 @@
         }
         drawKinds(found);
         report(visible, total);
-        if (!scanning) {
-            const errors = panels.filter(panel => panel.dataset.failed && matches(panel.parentElement)).length;
-            status.textContent = status.dataset.time || '';
-            if (errors) status.append(' · ' + list.dataset.error + ' (' + errors + ')');
-        }
+        if (!scanning) status.textContent = status.dataset.time || '';
         count();
-        document.getElementById('tuning-empty').hidden = scanning || visible > 0 || panels.some(p => !p.parentElement.hidden);
+        const unread = panels.filter(panel => panel.dataset.failed === 'read' && matches(panel.parentElement));
+        drawUnread(unread);
+        document.getElementById('tuning-empty').hidden = scanning || visible > 0 || unread.length > 0 || panels.some(p => !p.parentElement.hidden);
     }
+    const failed = document.getElementById('tuning-failed');
+    function drawUnread(unread) {
+        failed.hidden = !unread.length;
+        failed.querySelector('[data-count]').textContent = unread.length;
+        const hosts = new Map();
+        for (const panel of unread) {
+            const host = panel.parentElement.dataset.host;
+            if (!hosts.has(host)) hosts.set(host, []);
+            hosts.get(host).push(panel.parentElement.querySelector('h2 a').cloneNode(true));
+        }
+        failed.querySelector('ul').replaceChildren(...[...hosts].map(([host, links]) => {
+            const line = document.createElement('li');
+            const name = document.createElement('strong');
+            name.textContent = host + ': ';
+            line.append(name, ...links.flatMap((link, index) => index ? [', ', link] : [link]));
+            return line;
+        }));
+    }
+    failed.querySelector('button').onclick = () => scanAll(panels.filter(panel => panel.dataset.failed === 'read'));
     muted.onchange = display;
     async function refresh() {
         if (window.sessionEnded || scanning || document.hidden || chosen.size || list.querySelector('details[open], :focus, :checked') || document.querySelector('.modal.show')) return;
+        await scanAll(panels);
+    }
+    async function scanAll(chosenPanels) {
+        if (window.sessionEnded || scanning) return;
         scanning = true;
+        failed.querySelector('button').disabled = true;
         let done = 0;
-        const progress = () => panelFeedback.loading(status, status.dataset.label + ' ' + done + ' / ' + panels.length);
+        const progress = () => panelFeedback.loading(status, status.dataset.label + ' ' + done + ' / ' + chosenPanels.length);
         progress();
 
-        const queue = panels.slice();
+        const queue = chosenPanels.slice();
         async function scan() {
             while (queue.length && !window.sessionEnded) {
                 await check(queue.shift());
@@ -236,6 +258,7 @@
         }
         await Promise.all([scan(), scan()]);
         scanning = false;
+        failed.querySelector('button').disabled = false;
         panelFeedback.clear(status);
 
         status.dataset.time = window.sessionEnded ? list.dataset.error : localTime(new Date(), "t");

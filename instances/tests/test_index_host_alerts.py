@@ -54,8 +54,9 @@ class IndexHostAlertTests(TestCase):
     def test_superuser_sees_each_host_and_its_error(self):
         admin = get_user_model().objects.create_superuser(username="root", password="pwd", email="r@example.com")
         response = self.get(admin, down={"mine-host", "other-host"})
-        self.assertContains(response, "Connection Failed: no route to 198.51.100.1")
-        self.assertContains(response, "Connection Failed: no route to 198.51.100.2")
+        self.assertContains(response, "2 hosts cannot be reached")
+        self.assertContains(response, "mine-host, other-host")
+        self.assertContains(response, "Connection Failed: no route to …", count=1)  # they differ in the address alone
         self.assertNotContains(response, USER_MESSAGE)
 
     def test_global_viewer_sees_each_host_and_its_error(self):

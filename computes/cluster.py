@@ -10,6 +10,7 @@ from xml.etree.ElementTree import ParseError
 
 from admin.decorators import superuser_only
 from vrtManager.instance import wvmInstances
+from vrtManager.util import OperationError
 from .models import Compute
 
 
@@ -30,6 +31,9 @@ def inspect_cluster(members):
     for host in members:
         try:
             conn = wvmInstances(host.hostname, host.login, host.password, host.type)
+        except (libvirtError, OperationError):
+            continue  # it is down or busy, which the lists of hosts tell: its storage is not known to be missing
+        try:
             available = set(conn.get_storages(only_actives=True))
             pools.update(conn.wvm.listDefinedStoragePools())
             pools.update(available)

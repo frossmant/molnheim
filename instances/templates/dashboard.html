@@ -126,8 +126,8 @@
       <strong>{{ selected.name }}</strong> · {% if selected.sample %}{% trans "Last sample" %} {{ selected.sample.at|when }}{% else %}{% trans "Waiting for first sample" %}{% endif %}
       {% if hardware_enabled and selected.sample.hardware.controller.TuneD %} · TuneD {{ selected.sample.hardware.controller.TuneD }}{% endif %}
     {% include "computes/hardware.html" with on_dashboard=True %}
-{% if user.is_superuser %}{% if hardware_enabled %}<a class="btn btn-sm btn-outline-primary me-2 mt-2" href="{% url 'compute_live' selected.pk %}"><i class="bi bi-activity"></i> {% trans "Live statistics" %}</a>{% endif %}{% endif %}
-{% if user.is_superuser %}<a class="d-inline-block mt-2" href="{% url 'compute_diagnostics' selected.pk %}">{% trans "Host diagnostics" %} <i class="bi bi-arrow-up-right"></i></a>{% endif %}
+{% if user.is_superuser %}{% if hardware_enabled %}<a class="btn btn-sm btn-outline-primary me-2 mt-2" href="{% url 'compute_live' selected.pk %}" data-own-panel="{% trans 'Host' %}"><i class="bi bi-activity"></i> {% trans "Live statistics" %}</a>{% endif %}{% endif %}
+{% if user.is_superuser %}<a class="d-inline-block mt-2" href="{% url 'compute_diagnostics' selected.pk %}" data-own-panel="{% trans 'Host' %}">{% trans "Host diagnostics" %} <i class="bi bi-arrow-up-right"></i></a>{% endif %}
     <details class="mt-3"><summary>{% trans "Connection history" %} · {{ selected.name }}</summary>
       <div class="table-responsive"><table class="table table-sm"><thead><tr><th>{% trans "Time" %}</th><th>{% trans "Status" %}</th><th>CPU %</th><th>{% trans "Memory %" %}</th><th>{% trans "Disk I/O" %} MB/s</th><th>{% trans "Fullest storage pool" %} %</th></tr></thead>
       <tbody>{% for s in history %}<tr><td>{{ s.at|when }}</td><td>{{ s.online|yesno:_("Online,Unreachable") }}</td><td>{{ s.cpu|default_if_none:"—" }}</td><td>{{ s.memory|default_if_none:"—" }}</td><td>{{ s.disk_io|floatformat:"-1"|default:"—" }}</td><td>{{ s.storage|default_if_none:"—" }}</td></tr>{% endfor %}</tbody></table></div>

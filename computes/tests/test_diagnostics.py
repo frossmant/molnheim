@@ -44,6 +44,33 @@ class DiagnosticsTests(TestCase):
         self.assertIn("eth0", result["interfaces"])
         self.assertEqual(result["uptime"].seconds, 123)
 
+    def test_the_pages_of_a_host_open_beside_it(self):
+        away = patch("computes.models.connection_manager.get_connection", side_effect=RuntimeError("permission denied"))
+        beside = {"HTTP_REFERER": f"http://testserver{reverse('bulk_migrate', args=[self.host.pk])}?maintenance=on&panel=1"}
+        with away:
+            page = self.client.get(reverse("overview", args=[self.host.pk]))
+            for name in ("compute_diagnostics", "compute_delete"):
+                self.assertContains(page, f'href="{reverse(name, args=[self.host.pk])}" data-own-panel=')
+            page = self.client.get(reverse("compute_diagnostics", args=[self.host.pk]), {"panel": "1"})
+            self.assertContains(page, f'data-panel-title="{self.host.name} · Diagnostics"')
+            self.assertContains(page, '<span class="visually-hidden">')  # the panel shows it
+            page = self.client.get(reverse("compute_delete", args=[self.host.pk]), {"panel": "1"})
+            self.assertContains(page, f"Remove {self.host.name} from the panel?")
+            # the form that only puts it in maintenance has no page of its own: the page beneath opens the host
+            done = self.client.post(reverse("compute_maintenance", args=[self.host.pk]), {"maintenance": "on"}, **beside)
+            self.assertTemplateUsed(done, "panel_done.html")
+            self.assertEqual(done["X-Frame-Options"], "SAMEORIGIN")
+            self.assertRedirects(self.client.post(reverse("compute_maintenance", args=[self.host.pk]), {"maintenance": "off"}),
+                                 reverse("overview", args=[self.host.pk]), fetch_redirect_response=False)
+        self.host.refresh_from_db()
+        self.assertFalse(self.host.maintenance)
+
+    def test_a_reason_several_hosts_have_is_told_once(self):
+        from computes.views import said_once
+        a, b, c = (Compute(pk=pk, name=name) for pk, name in enumerate("abc", 1))
+        self.assertEqual(said_once({a: "Too old.", b: "Too old.", c: "Full"}), "a, b: Too old; c: Full")
+        self.assertEqual(said_once({a: "Too old.", b: "Too old."}), "Too old.")
+
     def test_diagnostics_permissions_and_offline(self):
         url = reverse("compute_diagnostics", args=[self.host.pk])
         with patch("computes.models.connection_manager.get_connection", side_effect=RuntimeError("permission denied")):

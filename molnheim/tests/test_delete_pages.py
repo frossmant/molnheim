@@ -35,7 +35,7 @@ class DeletePageTests(TestCase):
         self.client.force_login(admin)
         for url, consequence in pages.items():
             with self.subTest(url=url):
-                card = html.fromstring(self.client.get(url).content).xpath("//div[contains(@class, 'border-danger')]")
+                card = html.fromstring(self.client.get(url).content).xpath("//form[contains(@class, 'confirm-page')]")
                 self.assertEqual(len(card), 1)
                 self.assertIn(consequence, card[0].text_content())
                 self.assertNotIn("Are you sure", card[0].text_content())

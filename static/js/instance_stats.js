@@ -92,37 +92,4 @@
             });
         }, 0);
     }
-
-    // a click or the arrow keys: the rows of the moment each time Logs is shown
-    var logsTab = document.getElementById("logs-tab");
-    if (!logsTab) return;
-    var table = document.getElementById("logs_table");
-    logsTab.addEventListener("shown.bs.tab", function () {
-        var tbody = $(table).children("tbody");
-        function note(text) {
-            tbody.empty().append($("<tr>").append($("<td colspan='4' class='text-body-secondary'>").text(text)));
-        }
-        note(table.dataset.loading);
-        // grey lines in the rows' place
-        tbody.find("td").empty().attr({role: "status", "aria-label": table.dataset.loading}).append($("<div>").addClass("skeleton"));
-        $.getJSON(table.dataset.url, function (data) {
-            if (!data.length) {
-                note(table.dataset.empty);
-                return;
-            }
-            // Log messages contain user-entered names (snapshots, disks, clones);
-            // insert them as text, never as HTML.
-            tbody.empty();
-            $.each(data, function (id, row) {
-                $("<tr>")
-                    .append($("<td>").addClass("text-nowrap").text(localTime(new Date(row['at']), 's')))
-                    .append($("<td>").text(row['user']))
-                    .append($("<td>").text(row['message']))
-                    .append($("<td>").text(row['result']))
-                    .appendTo(tbody);
-            });
-        }).fail(function () {
-            note(table.dataset.failed);
-        });
-    });
 })();

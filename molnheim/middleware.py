@@ -172,8 +172,8 @@ def _pages_of_a_panel(match):
 
 
 class OwnPanelMiddleware:
-    """The pages of Administration, of the backups' setup and restores, of a job and of the profile open beside the page one is on (vm_panel.js,
-    base.html), with their menu. Each has panel=1 in its address, so that the next, which a link or a sent form leads
+    """The pages of Administration, of the backups' setup and restores, of a job, a host and
+    the profile open beside the page one is on (vm_panel.js, base.html), with their menu. Each has panel=1 in its address, so that the next, which a link or a sent form leads
     to, is known by it too."""
 
     def __init__(self, get_response):
@@ -182,7 +182,8 @@ class OwnPanelMiddleware:
     def __call__(self, request):
         response = self.get_response(request)
         if not getattr(request, "own_panel", False):
-            return response
+            if response.status_code != 302 or not getattr(request, "sent_from_panel", False):
+                return response
         if response.status_code == 302 and not self.leads_to_one(response["Location"]):
             response = render(request, "panel_done.html", {"goto": response["Location"]})  # as to the job a form started
         return allow_panel(response) if response.status_code == 200 else response
@@ -195,7 +196,12 @@ class OwnPanelMiddleware:
             return False
 
     def process_view(self, request, view, args, kwargs):
-        if not _pages_of_a_panel(request.resolver_match) or not self.beside(request):
+        if not _pages_of_a_panel(request.resolver_match):
+            # a form of the panel whose address has no page: what it leads to is known all the same
+            request.sent_from_panel = (request.method == "POST" and request.headers.get("x-requested-with") != "XMLHttpRequest"
+                                       and self.beside(request))
+            return None
+        if not self.beside(request):
             return None
         if request.method == "GET" and "panel" not in request.GET and request.headers.get("x-requested-with") != "XMLHttpRequest":
             query = request.GET.copy()

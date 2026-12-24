@@ -29,7 +29,7 @@
     <li class="nav-item" role="presentation"><button class="nav-link px-2 active" id="overview-tab" data-bs-toggle="pill" data-bs-target="#overview" type="button" role="tab" aria-controls="overview" aria-selected="true"><i class="bi bi-grid" aria-hidden="true"></i> {% trans "Overview" %}</button></li>
     {% if not instance.is_template %}<li class="nav-item" role="presentation"><button class="nav-link px-2" id="graphics-tab" data-bs-toggle="pill" data-bs-target="#graphics" type="button" role="tab" aria-controls="graphics" aria-selected="false"><i class="bi bi-bar-chart-line" aria-hidden="true"></i> {% trans "Resources" %}</button></li>{% endif %}
     {% if backups %}<li class="nav-item" role="presentation"><button class="nav-link px-2" id="backups-tab" data-bs-toggle="pill" data-bs-target="#backups" type="button" role="tab" aria-controls="backups" aria-selected="false"><i class="bi bi-archive" aria-hidden="true"></i> {% trans "Backups" %}</button></li>{% endif %}
-    {% if request.user.is_superuser %}<li class="nav-item"><a class="nav-link px-2" href="{% url 'admin:logs' %}?q={{ instance.uuid|urlencode }}"><i class="bi bi-journal-text" aria-hidden="true"></i> {% trans "Logs" %}</a></li>{% endif %}
+    {% if request.user.is_superuser and not instance.is_template %}<li class="nav-item" role="presentation"><button class="nav-link px-2" id="logs-tab" data-bs-toggle="pill" data-bs-target="#logs" type="button" role="tab" aria-controls="logs" aria-selected="false"><i class="bi bi-journal-text" aria-hidden="true"></i> {% trans "Logs" %}</button></li>{% endif %}
   </ul></div>{% endif %}
 </section>
 {% if show_details %}
@@ -66,8 +66,9 @@
   <div id="usage-past" data-usage="{% url 'instances:usage' instance.id %}">{% include "instances/usage_charts.html" %}</div>
 </div>{% endif %}
 {% if backups %}<div class="tab-pane" id="backups" role="tabpanel" aria-labelledby="backups-tab"><div class="card card-body pt-0">{% include "vmbackups/vm_backups.html" %}</div></div>{% endif %}
+{% if request.user.is_superuser and not instance.is_template %}{% include "instances/logs_tab.html" %}{% endif %}
 </div>
 {% endif %}
 {% endblock %}
 {% block script %}<script src="{% static 'js/vm_job_status.js' %}" defer></script>
-{% if show_details %}{% if not instance.is_template %}<script src="{% static 'js/chart.umd.min.js' %}"></script><script src="{% static 'js/usage_charts.js' %}"></script>{% endif %}<script src="{% static 'js/vm_busy.js' %}"></script>{% endif %}{% endblock %}
+{% if show_details %}{% if not instance.is_template %}<script src="{% static 'js/chart.umd.min.js' %}"></script><script src="{% static 'js/usage_charts.js' %}"></script>{% endif %}<script src="{% static 'js/vm_logs.js' %}"></script><script src="{% static 'js/vm_busy.js' %}"></script>{% endif %}{% endblock %}

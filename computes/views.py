@@ -470,6 +470,16 @@ def read_fleet(request=None, *, cluster=None):
     return computes, hosts, instances, loads, room, sizes
 
 
+def said_once(refusals):
+    """Why none of the hosts takes a VM: a reason several have is told once, and without their names when all have it."""
+    reasons = {}
+    for host, refusal in refusals.items():
+        reasons.setdefault(str(refusal), []).append(host.name)
+    if len(refusals) > 1 and len(reasons) == 1:
+        return next(iter(reasons))
+    return "; ".join(f"{', '.join(names)}: {reason.rstrip('.')}" for reason, names in reasons.items())
+
+
 @superuser_only
 def bulk_migrate(request, compute_id):
     """Migrates the chosen VMs of the host in one job, for the host's
@@ -549,7 +559,7 @@ def bulk_migrate(request, compute_id):
         refusals = {host: reach.refusal(instance, host) for host in others.values()}
         can_go = {host.pk for host, refusal in refusals.items() if refusal is None}
         if not can_go:
-            instance.refusal = "; ".join(f"{host.name}: {refusal}" for host, refusal in refusals.items())
+            instance.refusal = said_once(refusals)
             continue
         instance.refusal = None
         shut_off = bool(instance.info) and instance.info[0] == 5
@@ -791,7 +801,8 @@ def compute_delete(request, compute_id):
     return render(
         request,
         "common/confirm_delete.html",
-        {"object": compute,
+        {"object": compute, "action": _("Remove from panel"),
+         "question": _("Remove %(host)s from the panel?") % {"host": compute.name},
          "consequence": _("Its VMs keep running on the host and leave the panel. Their owners are kept for "
                           "%(days)s days and come back if the host is added again.")
                         % {"days": getattr(settings, "INSTANCE_OWNERSHIP_RETENTION_DAYS", 30)}},

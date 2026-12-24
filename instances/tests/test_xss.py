@@ -110,10 +110,10 @@ class TemplateHtmlConcatenationTestCase(SimpleTestCase):
         return (ROOT / relative).read_text()
 
     def test_logs_table_does_not_concatenate_log_fields_into_html(self):
-        src = self._read("static/js/instance_stats.js")
-        for field in ("date", "user", "message"):
-            self.assertNotIn(f"+row['{field}']+", src)
-        self.assertNotIn(".html(", src)
+        src = self._read("static/js/vm_logs.js")
+        self.assertIn("td.textContent = text", src)
+        for way in ("innerHTML", "insertAdjacentHTML", ".html("):
+            self.assertNotIn(way, src)
 
     def test_volume_dropdown_does_not_concatenate_volume_names_into_html(self):
         src = self._read("static/js/instance_page.js")

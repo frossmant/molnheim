@@ -1,7 +1,8 @@
 {% load i18n %}
 <div class="tab-pane" id="logs" aria-labelledby="logs-tab" role="tabpanel">
-    <div class="table-responsive">
-        <table class="table table-sm align-middle mb-0" id="logs_table" data-url="{% url 'vm_logs' instance.id %}"
+    <div class="card table-responsive">
+        <table class="table table-hover table-stack stack-inset align-middle mb-0" id="logs_table" data-url="{% url 'vm_logs' instance.id %}"
+           data-date="{% trans "Date" %}" data-user="{% trans "User" %}"
            data-loading="{% trans "Loading logs…" %}" data-empty="{% trans "None" %}" data-failed="{% trans "The logs could not be loaded." %}">
             <thead>
                 <tr>
@@ -16,6 +17,6 @@
     </div>
     <p class="small text-body-secondary mt-2 mb-0">
         {% trans "The latest rows, newest first." %}
-        <a href="{% url 'admin:logs' %}?q={{ instance.uuid|urlencode }}">{% trans "All of this VM's logs" %}</a>
+        <a href="{% url 'admin:logs' %}?q={{ instance.uuid|urlencode }}" data-admin-panel>{% trans "All of this VM's logs" %}</a>
     </p>
 </div>

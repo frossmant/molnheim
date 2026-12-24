@@ -6,7 +6,7 @@ window.unsavedForms = (() => {
     const read = form => JSON.stringify([...new FormData(form)].map(([key, value]) => [key, value instanceof File ? value.name : value]));
     const touch = event => {
         const form = event.target.closest?.('form');
-        if (form && form.method === 'post' && !form.hasAttribute('data-autosave') && !before.has(form)) before.set(form, read(form));
+        if (form && form.method === 'post' && !form.matches('[data-autosave], [data-unguarded]') && !before.has(form)) before.set(form, read(form));
     };
     for (const kind of ['pointerdown', 'keydown', 'focusin']) document.addEventListener(kind, touch, true);
     document.addEventListener('submit', event => { before.delete(event.target); }, true);

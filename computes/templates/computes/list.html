@@ -124,7 +124,7 @@
                                 <li><a class="dropdown-item" href="{% url 'overview' compute.id %}">{% bs_icon 'eye' %} {% trans "Overview" %}</a></li>
                                 <li><a class="dropdown-item" href="{% url 'compute_update' compute.id %}" data-vm-panel="{% trans "Edit connection" %}" data-panel-name="{{ compute.name }}">{% bs_icon 'pencil' %} {% trans "Edit connection" %}</a></li>
                                 <li><hr class="dropdown-divider"></li>
-                                <li><a class="dropdown-item text-danger" href="{% url 'compute_delete' compute.id %}">{% bs_icon 'x-circle' %} {% trans "Remove from panel" %}</a></li>
+                                <li><a class="dropdown-item text-danger" href="{% url 'compute_delete' compute.id %}" data-own-panel="{% trans 'Host' %}" data-panel-size="small">{% bs_icon 'x-circle' %} {% trans "Remove from panel" %}</a></li>
                             </ul>
                         </div>
                     </td>

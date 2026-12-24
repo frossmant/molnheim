@@ -8,7 +8,7 @@
     const body = dialog.querySelector('.modal-body');
     const page = document.getElementById('vm-panel-page');
     const alone = document.getElementById('vm-panel-alone');  // the page shown, by itself
-    let opener, loads, leaving;
+    let opener, loads, leaving, trail;
     const shown = () => body.querySelector('iframe:not(.coming)');
     const inside = frame => { try { return frame?.contentDocument?.body; } catch { return null; } };
     const unsaved = () => inside(shown())?.ownerDocument.defaultView.unsavedForms;
@@ -24,6 +24,11 @@
         const frame = document.createElement('iframe');
         frame.title = title;
         frame.addEventListener('panel-close', event => event.detail?.discard ? close() : bootstrap.Modal.getInstance(dialog)?.hide());
+        frame.addEventListener('panel-back', () => {
+            trail.pop();
+            if (trail.length) pages(title, trail.at(-1));
+            else close();
+        });
         frame.addEventListener('panel-changed', () => { loads = 2; });  // saved without a form sent (autosave.js)
         frame.addEventListener('panel-saved', event => {
             loads = 2;
@@ -56,6 +61,7 @@
             const here = new URL(frame.contentWindow.location.href);
             here.searchParams.delete('panel');
             alone.href = next = here.href;
+            if (trail.at(-1) !== here.href) trail.push(here.href);
             const heading = root.querySelector(':scope > .panel-pages').dataset.panelTitle;  // a page may lead to one of another panel
             document.getElementById('vm-panel-title').textContent = frame.title = heading;
             frame.contentWindow.focus();
@@ -87,11 +93,13 @@
         opener = link;
         loads = 0;
         leaving = false;
+        trail = [];
         const administration = 'adminPanel' in link.dataset, own = administration || 'ownPanel' in link.dataset;
         const name = link.dataset.panelName ?? link.textContent.trim();
         const title = administration ? dialog.dataset.administration : own ? link.dataset.ownPanel
             : [name, link.dataset.vmPanel].filter(Boolean).join(' · ');
-        dialog.classList.toggle('pages-panel', own);
+        dialog.classList.toggle('pages-panel', own && link.dataset.panelSize !== 'small');
+        dialog.classList.toggle('small-panel', link.dataset.panelSize === 'small');
         dialog.querySelector('.unsaved-bar')?.remove();
         alone.hidden = !own;
         alone.href = link.href;

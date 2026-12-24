@@ -4,7 +4,7 @@
     {% if op %}<span>{% if phase %}{{ phase }}{% else %}{{ op.state|state_label }}{% endif %}{% if op.progress_total %} · {% if progress_bytes %}{{ op.progress_done|default:0|binary_size }} / {{ op.progress_total|binary_size }}{% else %}{{ op.progress_done|default:0 }} / {{ op.progress_total }}{% endif %}{% endif %}</span>{% endif %}
     {% if percent is not None %}<strong>{{ percent|percent }}</strong>{% endif %}
     {% if op %}{% transfer op as pace %}{% if pace %}<small class="text-body-secondary">{{ pace }}</small>{% endif %}{% endif %}
-    {% if op %}<a href="{% url 'operations:job' op.pk %}">{% trans "View job" %}</a>{% endif %}
+    {% if op %}<a href="{% url 'operations:job' op.pk %}" data-own-panel="{% trans 'Job' %}">{% trans "View job" %}</a>{% endif %}
     {% if can_open_console %}<a class="btn btn-sm btn-primary" href="{% url 'console' instance.compute_id instance.uuid %}" data-window="console-{{ instance.uuid }}"><i class="bi bi-terminal" aria-hidden="true"></i> {% trans "Open console" %}</a>{% endif %}</div>
   {% if percent is not None %}<progress value="{{ percent|stringformat:'d' }}" max="100" aria-label="{% trans 'Job progress' %}"></progress>
   {% else %}<progress aria-label="{% trans 'Job progress' %}"></progress>{% endif %}

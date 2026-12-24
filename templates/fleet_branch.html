@@ -21,7 +21,7 @@
         <a href="{% url 'instances' branch.pk %}">{% trans "Virtual machines" %}</a>
         <a href="{% url 'storages' branch.pk %}">{% trans "Storage" %}</a>
         <a href="{% url 'networks' branch.pk %}">{% trans "Networks" %}</a>
-        <a href="{% url 'compute_diagnostics' branch.pk %}">{% trans "Diagnostics" %}</a>
+        <a href="{% url 'compute_diagnostics' branch.pk %}" data-own-panel="{% trans 'Host' %}">{% trans "Diagnostics" %}</a>
       {% elif branch.kind == "cluster" and branch.pk %}
         {% if branch.protected %}<a aria-disabled="true">{% trans "Default cluster" %}</a>
         {% else %}<a href="{% url 'placement' %}?change=default&amp;manage={{ branch.pk }}">{% trans "Set as default" %}</a>{% endif %}

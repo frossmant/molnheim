@@ -2,7 +2,8 @@
 {% load i18n %}
 {% load static %}
 {% block title %}{% trans "Live statistics" %} · {{ host.name }}{% endblock %}
-{% block page_heading %}{{ host.name }} / {% trans "Live statistics" %}{% endblock %}
+{% block panel_title %}{{ host.name }} · {% trans "Live statistics" %}{% endblock %}
+{% block page_heading %}<span{% if request.in_panel %} class="visually-hidden"{% endif %}>{{ host.name }} · {% trans "Live statistics" %}</span>{% endblock %}
 {% block page_heading_extra %}
 <a class="btn btn-outline-secondary" href="{% url 'compute_diagnostics' host.pk %}">{% trans "Diagnostics" %}</a>
 <a class="btn btn-outline-secondary" href="{% url 'index' %}?host={{ host.pk }}">{% trans "History" %}</a>

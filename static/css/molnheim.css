@@ -1614,3 +1614,24 @@ body[data-panel] .panel-pages .page-heading h1 { font-size:var(--text-lg); }
 /* links among words are told from them by more than their colour */
 :is(footer,.page-foot,#main p,#main h1,#main .form-text,#main .alert) a:not(.btn,.stretched-link) { text-decoration:underline; text-decoration-color:color-mix(in srgb,currentColor 45%,transparent); text-underline-offset:.18em; }
 :is(footer,.page-foot,#main p,#main h1,#main .form-text,#main .alert) a:not(.btn):hover { text-decoration-color:currentColor; }
+
+#vm-panel.small-panel { --bs-modal-width:32rem; }
+#main > form.confirm-page:not(.row):not(.fixed-bottom):not(#remediate):not(#install-form) { max-width:38rem; }
+.confirm-page { max-width:38rem; margin-inline:auto; }
+body[data-panel] .confirm-page { margin:0; }
+
+/* a host: figures and facts as on the dashboard */
+code { color:inherit; }
+.host-page .card-header { padding:1rem var(--bs-card-spacer-x) .5rem; margin:0; font-size:var(--text-sm); font-weight:600; color:var(--bs-secondary-color); }
+.host-page .card-header :is(svg,i) { margin-right:.25rem; color:var(--bs-primary-text-emphasis); }
+.host-page .fs-4 { font-size:var(--text-xl) !important; font-weight:600; font-variant-numeric:tabular-nums; margin-bottom:.15rem; }
+.host-page .progress-stacked { --bs-progress-height:.4rem !important; }
+.host-page .list-group-item { padding:.45rem var(--bs-card-spacer-x); border-color:color-mix(in srgb,var(--bs-border-color) 55%,transparent); font-size:var(--text-sm); }
+.facts { margin:0 0 .5rem; font-size:var(--text-sm); }
+.facts > div { display:flex; justify-content:space-between; gap:1rem; padding:.45rem var(--bs-card-spacer-x); }
+.facts > div + div { border-top:1px solid color-mix(in srgb,var(--bs-border-color) 55%,transparent); }
+.facts dt { flex:none; font-weight:400; color:var(--bs-secondary-color); }
+.facts dd { margin:0; text-align:end; overflow-wrap:anywhere; }
+#vm-panel-alone { white-space:nowrap; }
+.host-page .card > .list-group { padding-bottom:.5rem; }
+#main .host-page .list-group-item { background:none; }

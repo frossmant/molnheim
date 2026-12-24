@@ -41,7 +41,7 @@
     {% endblock navbar %}
 
     {% if request.user.is_authenticated %}{% administration_section request as section %}{% if not request.in_panel %}{% administration_groups request as administration %}{% endif %}{% endif %}
-    <div role="main" id="main" tabindex="-1"{% if request.own_panel %} data-panel-title="{% panel_title request %}"{% endif %} class="container{% if request.own_panel %} panel-pages{% endif %}{% if section %} admin-layout{% endif %}{% if branches and user.is_superuser and not request.in_panel %} fleet-layout{% endif %}">
+    <div role="main" id="main" tabindex="-1"{% if request.own_panel %} data-panel-title="{% block panel_title %}{% panel_title request %}{% endblock %}"{% endif %} class="container{% if request.own_panel %} panel-pages{% endif %}{% if section %} admin-layout{% endif %}{% if branches and user.is_superuser and not request.in_panel %} fleet-layout{% endif %}">
       {% if branches and user.is_superuser and not request.in_panel %}{% include "fleet_tree.html" %}<div class="fleet-results" id="results" tabindex="-1">{% endif %}
       {% if section %}{% include "administration_menu.html" %}<div class="admin-page">{% endif %}
       {% if request.own_panel %}{% backup_tabs request as tabs_of_panel %}{% endif %}{% if tabs_of_panel %}<nav class="nav nav-tabs mb-3" aria-label="{% trans 'Backups' %}">{% for url, title, open in tabs_of_panel %}<a class="nav-link{% if open %} active{% endif %}"{% if open %} aria-current="page"{% endif %} href="{{ url }}">{{ title }}</a>{% endfor %}</nav>{% endif %}

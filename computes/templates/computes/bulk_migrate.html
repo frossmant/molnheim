@@ -5,30 +5,26 @@
 {% load operations %}
 {% load bootstrap_icons %}
 {% block title %}{% trans "Bulk migrate" %} - {{ compute.name }}{% endblock %}
-{% block page_heading %}{{ compute.name }} - {% trans "Bulk migrate" %}{% endblock page_heading %}
+{% block panel_title %}{{ compute.name }} · {% if entering %}{% trans "Put in maintenance" %}{% else %}{% trans "Bulk migrate" %}{% endif %}{% endblock %}
+{% block page_header %}{% if not request.in_panel %}{{ block.super }}{% endif %}{% endblock %}
+{% block page_heading %}{{ compute.name }} · {% if entering %}{% trans "Put in maintenance" %}{% else %}{% trans "Bulk migrate" %}{% endif %}{% endblock page_heading %}
 
 {% block content %}
-<div class="row">
-    <div class="col-lg-12">
-        {% include "computes/host_nav.html" with section="instances" detail=True %}
-    </div>
-</div>
+{% if not request.in_panel %}{% include "computes/host_nav.html" with section="instances" detail=True %}{% endif %}
 {% if entering %}
-{# asked from "Put in maintenance": the host goes in maintenance with its VMs' migration, or without one #}
-<div class="alert alert-warning shadow-sm d-flex flex-wrap align-items-center gap-2">
-    <div class="me-auto">{% blocktrans with host=compute.name %}Put {{ host }} in maintenance: from then on no new VM or migration comes to it, its VMs cannot be started there, and Balance leaves it out. Migrate its VMs below, or put it in maintenance without migrating them.{% endblocktrans %}</div>
-    <form method="post" action="{% url 'compute_maintenance' compute.id %}">{% csrf_token %}
-        <input type="hidden" name="maintenance" value="on">
-        <button type="submit" class="btn btn-sm btn-warning" data-confirm="{% trans "Put the host in maintenance without migrating its VMs?" %}">{% trans "Put in maintenance without migrating" %}</button>
-    </form>
-</div>
+{# asked from "Put in maintenance": the host goes in maintenance with its VMs' migration, or without one (the button in the foot) #}
+<p>{% trans "In maintenance the host gets no new VMs and no migrations, its VMs cannot be started there, and Balance leaves it out." %}</p>
+<form method="post" id="maintenance-only" action="{% url 'compute_maintenance' compute.id %}" data-unguarded>{% csrf_token %}
+    <input type="hidden" name="maintenance" value="on">
+    {% if not targets or not parallel or not instances %}<button type="submit" class="btn btn-primary mb-3">{% trans "Put in maintenance" %}</button>{% endif %}
+</form>
 {% endif %}
 {% if not targets %}
-<div class="alert alert-warning shadow-sm">{% trans "There is no other host to migrate to." %}</div>
+<div class="alert alert-warning">{% trans "There is no other host to migrate to." %}</div>
 {% else %}
 <p class="text-body-secondary">{% trans "Each chosen VM migrates in a job of its own: a running VM live, a shut-off one offline. A VM that fails stays on this host." %}</p>
 {% if unreachable %}
-<div class="alert alert-warning shadow-sm">{% trans "These hosts cannot be read and are left out:" %} {{ unreachable|join:", " }}</div>
+<div class="alert alert-warning">{% trans "These hosts cannot be read and are left out:" %} {{ unreachable|join:", " }}</div>
 {% endif %}
 {# another destination reloads the list: which VMs can go depends on it; spread over the hosts, so does a VM ticked #}
 <form method="get" id="bulk-migrate-choose"{% if spreading %} data-spread{% endif %}>
@@ -36,11 +32,11 @@
     {% if spreading %}{% for instance in instances %}{% if not instance.refusal %}<input type="hidden" name="shown" value="{{ instance.pk }}">{% endif %}{% endfor %}{% endif %}
 </form>
 {% if not parallel %}
-<div class="alert alert-warning shadow-sm">{% trans "The worker runs one job at a time: set “Jobs at the same time” to 2 or more in Settings, Jobs and history." %}</div>
+<div class="alert alert-warning">{% trans "The worker runs one job at a time: set “Jobs at the same time” to 2 or more in Settings, Jobs and history." %}</div>
 {% elif not instances %}
 <p class="text-center text-body-secondary py-4">{% trans "The host has no VMs." %}</p>
 {% else %}
-<form method="post" class="card shadow-sm">{% csrf_token %}{% submission_key %}
+<form method="post" class="card" data-unguarded>{% csrf_token %}{% submission_key %}
     {% if entering %}<input type="hidden" name="maintenance" value="on">{% endif %}
     {% if spreading %}<input type="hidden" name="spread" value="1">{% else %}<input type="hidden" name="target" value="{{ target.pk }}">{% endif %}
     <div class="card-header d-flex flex-wrap align-items-center gap-2">
@@ -65,10 +61,10 @@
         </div>
     </div>
     <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
-            <thead>
+        <table class="table table-hover table-stack stack-inset align-middle mb-0">
+            <thead class="stack-head">
                 <tr>
-                    <th scope="col" class="ps-3"><input class="form-check-input" type="checkbox" id="bulk-migrate-all"{% if all_ticked %} checked{% endif %} aria-label="{% trans "Select all" %}" title="{% trans "Select all" %}"></th>
+                    <th scope="col" class="ps-3"><input class="form-check-input" type="checkbox" id="bulk-migrate-all"{% if all_ticked %} checked{% endif %} aria-label="{% trans "Select all" %}" title="{% trans "Select all" %}"> <label class="d-md-none ms-2 fw-normal" for="bulk-migrate-all">{% trans "Select all" %}</label></th>
                     <th scope="col">{% trans "Name" %}</th>
                     <th scope="col">{% trans "Status" %}</th>
                     <th scope="col" class="text-end">{% trans "Memory" %}</th>
@@ -80,7 +76,7 @@
             <tbody>
                 {% for instance in instances %}
                 <tr>
-                    <td class="ps-3">
+                    <td class="ps-md-3 stack-check">
                         {% if spreading %}
                         <input class="form-check-input bulk-migrate-vm" data-route="{{ instance.name }} → {{ instance.target.name }}" type="checkbox" name="vm" value="{{ instance.pk }}" id="bulk-migrate-{{ instance.pk }}" data-tags="{% for tag in instance.tags.all %}{{ tag }}{% if not forloop.last %} {% endif %}{% endfor %}" form="bulk-migrate-choose"
                             {% if instance.info.0 == 5 %} data-shut-off{% endif %}{% if instance.target %} checked{% endif %}{% if instance.refusal %} disabled{% endif %}>
@@ -90,11 +86,11 @@
                             {% if instance.info.0 == 5 %} data-shut-off{% elif not instance.refusal %} checked{% endif %}{% if instance.refusal %} disabled{% endif %}>
                         {% endif %}
                     </td>
-                    <td><label for="bulk-migrate-{{ instance.pk }}">{{ instance.name }}</label></td>
-                    <td>{% include 'instance_state.html' %}</td>
-                    <td class="text-end text-nowrap">{% if instance.info %}{% widthratio instance.info.2 1 1024 as bytes %}{{ bytes|binary_size }}{% endif %}</td>
-                    <td class="text-end">{{ instance.info.3 }}</td>
-                    {% if spreading %}<td>{{ instance.target.name|default:"" }}</td>{% endif %}
+                    <td class="stack-first text-nowrap"><label for="bulk-migrate-{{ instance.pk }}">{{ instance.name }}</label></td>
+                    <td class="stack-corner">{% include 'instance_state.html' %}</td>
+                    <td class="text-end text-nowrap" data-label="{% trans 'Memory' %}">{% if instance.info %}{% widthratio instance.info.2 1 1024 as bytes %}{{ bytes|binary_size }}{% endif %}</td>
+                    <td class="text-end" data-label="vCPU">{{ instance.info.3 }}</td>
+                    {% if spreading %}<td class="text-nowrap"{% if instance.target %} data-label="{% trans 'Destination' %}"{% endif %}>{{ instance.target.name|default:"" }}</td>{% endif %}
                     <td class="small text-body-secondary">{{ instance.refusal|default:"" }}{{ instance.note|default:"" }}</td>
                 </tr>
                 {% endfor %}
@@ -114,7 +110,9 @@
         {% else %}
         {% blocktrans with source=compute.name dest=target.name asvar question %}Migrate the chosen VMs from {{ source }} to {{ dest }}?{% endblocktrans %}
         {% endif %}
-        <button type="submit" class="btn btn-primary ms-auto" id="bulk-migrate-submit" data-confirm="{{ question }}">
+        <span class="ms-auto d-none d-md-inline"></span>
+        {% if entering %}<button type="submit" form="maintenance-only" class="btn btn-outline-secondary flex-fill flex-md-grow-0" data-confirm="{% trans "Put the host in maintenance without migrating its VMs?" %}">{% trans "Put in maintenance without migrating" %}</button>{% endif %}
+        <button type="submit" class="btn btn-primary flex-fill flex-md-grow-0" id="bulk-migrate-submit" data-confirm="{{ question }}">
             {% if entering %}{% trans "Migrate and put in maintenance" %}{% else %}{% trans "Migrate the chosen VMs" %}{% endif %} <span class="badge text-bg-light" id="bulk-migrate-count"></span>
         </button>
     </div>

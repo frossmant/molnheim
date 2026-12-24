@@ -1,31 +1,20 @@
 {% extends "base.html" %}
 {% load bootstrap_icons %}
 {% load i18n %}
+{# question and action: the words of a page that removes and does not delete #}
+{% block title %}{{ action|default:_("Delete") }} {{ object }}{% endblock %}
+{% block panel_title %}{% if action %}{{ action }}{% else %}{{ block.super }}{% endif %}{% endblock %}
 
-{% block title %}{% trans "Delete" %} {{ object }}{% endblock %}
-
-{% block page_header %}
-<div class="row justify-content-center">
-    <div class="col-lg-8"><h1 class="h3 mb-3 text-break">{% trans "Delete" %} {{ object }}</h1></div>
-</div>
-{% endblock page_header %}
+{% block page_header %}{% endblock page_header %}
 
 {% block content %}
-<div class="row justify-content-center">
-    <div class="col-lg-8">
-        <form method="post">
-            {% csrf_token %}
-            <div class="card mb-3">
-                <div class="card-body border-start border-danger border-4 rounded-start">
-                    <h4 class="h5 text-break">{% bs_icon 'trash' %} {% blocktrans %}Delete <strong>{{ object }}</strong>?{% endblocktrans %}</h4>
-                    {% if consequence %}<p class="mb-0">{{ consequence }}</p>{% endif %}
-                </div>
-            </div>
-            <div class="d-flex flex-wrap justify-content-end gap-2">
-                <a class="btn btn-outline-secondary" href="#" data-history-back>{% trans "Cancel" %}</a>
-                <button type="submit" class="btn btn-danger">{% trans "Delete" %}</button>
-            </div>
-        </form>
+<form method="post" class="confirm-page" data-unguarded>
+    {% csrf_token %}
+    <h1 class="h4 text-break">{% if question %}{{ question }}{% else %}{% blocktrans %}Delete <strong>{{ object }}</strong>?{% endblocktrans %}{% endif %}</h1>
+    {% if consequence %}<p class="text-body-secondary">{{ consequence }}</p>{% endif %}
+    <div class="d-flex flex-wrap justify-content-end gap-2 mt-4">
+        <a class="btn btn-outline-secondary" href="#" data-history-back>{% trans "Cancel" %}</a>
+        <button type="submit" class="btn btn-danger">{% bs_icon 'trash' %} {{ action|default:_("Delete") }}</button>
     </div>
-</div>
+</form>
 {% endblock %}

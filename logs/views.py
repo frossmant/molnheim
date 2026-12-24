@@ -24,6 +24,7 @@ def vm_logs(request, pk):
             "instance": log.instance,
             "message": log.message,
             "result": results[log.success],
+            "failed": log.success is False,
             "at": log.date.isoformat(),
             "date": timezone.localtime(log.date).strftime("%Y-%m-%d %H:%M:%S"),
         })

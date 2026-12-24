@@ -66,6 +66,17 @@ class HistoryTests(WithTestDriver):
             self.assertContains(page, marker)
         self.assertEqual(self.client.get(reverse("instances:status", args=[self.vm.pk])).status_code, 200)
 
+    def test_the_logs_stay_on_the_page_while_a_job_holds_the_vm(self):
+        from operations import claims
+        from operations.models import Claim
+
+        job = Operation.objects.create(kind="snapshot.create", state=Operation.RUNNING,
+                                       resource=claims.instance_key(self.vm.uuid), params={"instance": self.vm.pk})
+        Claim.objects.create(operation=job, resource=job.resource, mode=Claim.EXCLUSIVE)
+        page = self.client.get(reverse("instances:instance", args=[self.vm.pk]))
+        for marker in ('id="vm-limited"', 'data-bs-target="#logs"', 'id="logs_table"', "js/vm_logs.js"):
+            self.assertContains(page, marker, count=1)
+
 
     @patch("vrtManager.connection.wvmConnect.get_dom_cap_xml", return_value="<domainCapabilities/>")
     @patch("vrtManager.connection.wvmConnect.get_nwfilters", return_value=[])

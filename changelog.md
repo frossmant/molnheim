@@ -4,6 +4,10 @@
 
 ### Fixes
 
+- Open a host's diagnostics, its maintenance and bulk migration, and the question before it is removed beside the page one is on.
+- Say "Remove from panel" and not "Delete" when a host is removed.
+- Tell a reason that several hosts have for not taking a VM once.
+- Show a VM's logs on its own page while a job holds the VM too.
 - Show the same event several times after another as one row of Recent activity, with how many there were and since when.
 - Show each host of the list of VMs on one line on a phone.
 - Mark every button that has the keyboard's focus, let "Skip to content" go past the inventory too, tell links in text by an underline, and name all columns and tabs for screen readers.

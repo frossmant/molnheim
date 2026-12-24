@@ -360,6 +360,7 @@ button.vcpu-cell:disabled { opacity: .65; }
 }
 
 /* a log message keeps a readable width when its table scrolls on a phone */
+@media (min-width:768px) { .log-name { white-space:nowrap; } }  /* a name breaks at its hyphens; the message has the room */
 .log-message {
     min-width: 16rem;
 }

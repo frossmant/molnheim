@@ -21,7 +21,9 @@
     <a href="{% url 'instances:create_instance_select_type' compute.id %}" class="btn btn-primary">{% bs_icon 'plus-lg' %} {% trans "New VM" %}</a>
     {% endif %}
 </div>
-{% if compute.status is not True %}
+{% if compute.slow %}
+    <div class="alert alert-info">{% include "computes/slow.html" %}</div>
+{% elif compute.status is not True %}
     <div class="alert alert-danger shadow-sm">
         {% blocktrans with name=compute.name error=compute.connection_error %}Problem occurred with host {{ name }}: {{ error }}{% endblocktrans %}
     </div>

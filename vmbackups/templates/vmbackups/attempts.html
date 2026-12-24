@@ -1,0 +1,1 @@
+{% load i18n common_tags %}{% if run.next_try %} <small class="text-body-secondary">· {% blocktrans with when=run.next_try|when %}tried again {{ when }}{% endblocktrans %}</small>{% elif run.attempts > 1 %} <small class="text-body-secondary">· {% blocktrans with count=run.attempts %}attempt {{ count }}{% endblocktrans %}</small>{% endif %}

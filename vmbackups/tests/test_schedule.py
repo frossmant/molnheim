@@ -17,7 +17,7 @@ from instances.models import Instance
 from operations import jobs
 from operations.jobs import Context
 from operations.models import Operation, acquire
-from operations.utils import words
+from operations.utils import say, words
 from vmbackups import schedule
 from operations.models import Alert, NotifyTarget
 from vmbackups.jobs import CheckTarget, DeleteBackup, _beyond_keep, beyond_keep
@@ -297,6 +297,54 @@ class ScheduleTests(TransactionTestCase):
         self.assertEqual((run.state, words(run.note)), (BackupRun.FAILED, "vm1 has a saved state; start it or remove the saved state first"))
         with translation.override("tr"):  # in the reader's language, its values in place
             self.assertEqual(words(run.note), "vm1 kaydedilmiş bir durum taşıyor; önce başlatın veya kaydedilmiş durumu kaldırın")
+
+    def fail(self, now):
+        with patch("django.utils.timezone.now", return_value=now):
+            jobs.finish(self.creates()[-1], jobs.Outcome(Operation.FAILED, error=say("no space")))
+
+    def test_a_failed_backup_is_tried_again_in_its_window(self):
+        self.pass_at(at(2026, 11, 17, 2, 0))
+        self.fail(at(2026, 11, 17, 2, 10))
+        run = BackupRun.objects.get()
+        self.assertEqual(run.next_try, at(2026, 11, 17, 2, 25))
+        self.pass_at(at(2026, 11, 17, 2, 24))
+        self.assertEqual(len(self.creates()), 1)
+        self.pass_at(at(2026, 11, 17, 2, 25))
+        self.pass_at(at(2026, 11, 17, 2, 26))
+        first, second = self.creates()
+        run.refresh_from_db()
+        self.assertEqual((run.operation, run.attempts, run.outcome, run.next_try), (second, 2, BackupRun.RUNNING, None))
+        self.assertEqual(first.resolution, Operation.RETRIED)  # only the last one is something to look at
+        self.fail(at(2026, 11, 17, 3, 0))
+        self.pass_at(at(2026, 11, 17, 3, 30))
+        self.fail(at(2026, 11, 17, 4, 0))
+        self.pass_at(at(2026, 11, 17, 5, 0))
+        run.refresh_from_db()
+        self.assertEqual((len(self.creates()), run.attempts, run.outcome, run.next_try), (3, 3, BackupRun.FAILED, None))
+        self.assertEqual(self.creates()[-1].resolution, "")
+
+    def test_one_that_ended_late_or_was_cancelled_is_not_tried_again(self):
+        self.pass_at(at(2026, 11, 17, 2, 0))
+        self.fail(at(2026, 11, 17, 7, 50))
+        self.assertIsNone(BackupRun.objects.get().next_try)  # 08:05 is past its window
+        self.pass_at(at(2026, 11, 17, 8, 5))
+        self.assertEqual(len(self.creates()), 1)
+        Operation.objects.update(state=Operation.CANCELLED, finished_at=at(2026, 11, 17, 2, 10))
+        self.assertIsNone(BackupRun.objects.get().next_try)
+
+    def test_a_retry_that_would_be_refused_ends_it(self):
+        self.pass_at(at(2026, 11, 17, 2, 0))
+        self.fail(at(2026, 11, 17, 2, 10))
+        self.proxy.backup_plan.side_effect = OperationError("no")
+        self.pass_at(at(2026, 11, 17, 2, 30))
+        run = BackupRun.objects.get()
+        self.assertEqual((run.outcome, run.next_try, words(run.reason)), (BackupRun.FAILED, None, "no space"))
+
+    def test_the_notice_of_a_failure_tells_when_it_is_tried_again(self):
+        NotifyTarget.objects.create(name="chat", kind="webhook", events=["backup.failed"], config={})
+        self.pass_at(at(2026, 11, 17, 2, 0))
+        self.fail(at(2026, 11, 17, 2, 10))
+        self.assertIn("It is tried again at 02:25.", words(Alert.objects.get().text))
 
     def test_an_unreachable_host_is_tried_again(self):
         from vrtManager.util import ConnectionFailed

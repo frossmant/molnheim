@@ -22,7 +22,7 @@ from operations.utils import safe_text, said, say
 from vrtManager.util import ConnectionFailed
 
 from .jobs import beyond_keep
-from .models import Backup, BackupPolicy, BackupRun, BackupTarget
+from .models import ATTEMPTS, Backup, BackupPolicy, BackupRun, BackupTarget
 
 logger = logging.getLogger(__name__)
 
@@ -51,7 +51,8 @@ def run_schedules(now=None):
             open_ = now < start + WINDOW
             if open_ and policy.compute_id and (policy.compute_id, day) not in _read and not policy.compute.maintenance:
                 read[policy.compute_id] = day
-            done = set(BackupRun.objects.filter(policy=policy, day=day).values_list("instance_id", flat=True))
+            done = {run.instance_id for run in BackupRun.objects.filter(policy=policy, day=day).select_related("operation")
+                    if not (open_ and _again(run, now))}
             for vm in policy.vms():
                 if vm.pk in done:
                     continue
@@ -95,6 +96,11 @@ def _record(policy, vm, day, state, note=(), operation=None, quiet=False):
                          event="backup.failed", vm=vm, path="/backups/")
 
 
+def _again(run, now):
+    """Whether the run's job failed long enough ago, and its window goes on."""
+    return run.next_try is not None and run.next_try <= now
+
+
 def _active_superuser(user):
     return user is not None and user.is_active and user.is_superuser
 
@@ -124,15 +130,18 @@ def _submit(policy_id, vm_id, day, start):
     if policy is None or now >= start + WINDOW or (day, start) not in set(occurrences(policy, now)):
         return  # disabled, deleted or its time moved meanwhile, or its window ended: the next pass decides
     vm = policy.vms().filter(pk=vm_id).first()
-    if vm is None or BackupRun.objects.filter(policy=policy, instance=vm, day=day).exists():
+    if vm is None:
+        return
+    run = BackupRun.objects.filter(policy=policy, instance=vm, day=day).select_related("operation").first()
+    if run is not None and not _again(run, now):
         return
     if Compute.objects.filter(pk=vm.compute_id, maintenance_since__isnull=False).exists():
         return
     if not _active_superuser(policy.owner):
-        _record(policy, vm, day, BackupRun.FAILED, say(NO_OWNER))
+        _refused(run, policy, vm, day, say(NO_OWNER))
         return
     # the same key for the same run: a worker stopped before the row was written gets the same job back
-    key = f"bk-{policy.pk}-{vm.pk}-{day:%Y%m%d}"
+    key = f"bk-{policy.pk}-{vm.pk}-{day:%Y%m%d}" + (f"-{run.attempts}" if run else "")
     raw = {"instance": vm.pk, "target": policy.target_id, "frozen": policy.frozen, "policy": policy.pk,
            "deadline": (start + WINDOW).isoformat()}  # a job that waited past it for a worker slot does not start
     try:
@@ -140,12 +149,26 @@ def _submit(policy_id, vm_id, day, start):
     except (claims.Busy, ConnectionFailed):
         return
     except (libvirtError, PermissionDenied, jobs.SubmissionConflict) as err:  # it would be refused again
-        _record(policy, vm, day, BackupRun.FAILED, said(err) if str(err) else say(type(err).__name__))
+        _refused(run, policy, vm, day, said(err) if str(err) else say(type(err).__name__))
         return
     except Exception as err:
         logger.error("schedule %s: backup of %s not submitted: %s", policy.name, vm.name, safe_text(err))
         return
-    _record(policy, vm, day, BackupRun.SUBMITTED, operation=op)
+    if run is None:
+        _record(policy, vm, day, BackupRun.SUBMITTED, operation=op)
+        return
+    with transaction.atomic():
+        # the failed job is no longer something to look at: the new one tells how the backup went
+        Operation.objects.filter(pk=run.operation_id, resolution="").update(resolution=Operation.RETRIED, resolved_at=now)
+        BackupRun.objects.filter(pk=run.pk, attempts=run.attempts).update(operation=op, attempts=run.attempts + 1)
+
+
+def _refused(run, policy, vm, day, reason):
+    """A backup that would be refused again: the run of the day failed; one that was tried before keeps its job's error."""
+    if run is None:
+        _record(policy, vm, day, BackupRun.FAILED, reason)
+    else:
+        BackupRun.objects.filter(pk=run.pk).update(attempts=ATTEMPTS)
 
 
 def _attempt_key(base):

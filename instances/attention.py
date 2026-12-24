@@ -69,7 +69,7 @@ def _host(kind, row):
 def _working(items):
     """Gives each item of a VM the job that works on it now: what the finding asks for may be on its way."""
     active = {op.resource: op for op in Operation.objects.filter(state__in=Operation.ACTIVE, resource__startswith=instance_key(""))
-              .only("resource", "kind", "result", "phase", "state", "progress_done", "progress_total").order_by("created_at")}
+              .only("resource", "kind", "result", "phase", "state", "progress_done", "progress_total", "progress_at", "progress_speed", "started_at", "heartbeat_at").order_by("created_at")}
     for item in items:
         row = item["row"]
         vm = row.vm if item["kind"] == "unprotected" else row if isinstance(row, Instance) else None

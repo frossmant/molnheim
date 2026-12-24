@@ -4,6 +4,7 @@ every write a worker makes. Same host (the same data directory, which holds
 the worker's flock): the flock proves the previous holder is gone, so the
 lease is taken over at once. Another host: only after a stale heartbeat."""
 
+import math
 import uuid
 from contextlib import contextmanager
 from datetime import timedelta
@@ -14,6 +15,9 @@ from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 TAKEOVER_AFTER = timedelta(minutes=2)
+
+
+SPEED_OVER = 60  # seconds: how far back progress_speed looks, about
 
 
 class Operation(models.Model):
@@ -28,6 +32,7 @@ class Operation(models.Model):
     TERMINAL = (SUCCEEDED, FAILED, CANCELLED, UNCERTAIN)
     STATES = [(s, s) for s in ACTIVE + TERMINAL]
     ACKNOWLEDGED = "acknowledged"  # the resolution of a failed job a user has seen
+    RETRIED = "retried"  # of one that another job was started for by itself
     REQUEST = "request"  # the worker of a job a request runs
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
@@ -49,6 +54,19 @@ class Operation(models.Model):
     phase = models.CharField(max_length=255, blank=True)
     phase_log = models.JSONField(default=list, editable=False)
 
+    def speed_after(self, done, now):
+        """progress_speed once done is read at now, SPEED_OVER seconds weighing most of it; None at the first reading."""
+        if self.progress_at is None or self.progress_done is None or done < self.progress_done:
+            return None
+        passed = (now - self.progress_at).total_seconds()
+        if passed <= 0:
+            return self.progress_speed
+        latest = (done - self.progress_done) / passed
+        if self.progress_speed is None:
+            return latest
+        weight = 1 - math.exp(-passed / SPEED_OVER)
+        return weight * latest + (1 - weight) * self.progress_speed
+
     @staticmethod
     def track_phase(query, fields):
         """Called inside the worker fence. Keep repeated progress samples out of the log."""
@@ -61,6 +79,7 @@ class Operation(models.Model):
     progress_at = models.DateTimeField(null=True, editable=False)
     progress_done = models.BigIntegerField(null=True)
     progress_total = models.BigIntegerField(null=True)
+    progress_speed = models.FloatField(null=True, editable=False)  # a second, over about the last minute (speed_after)
     result = models.JSONField(default=dict)
     error = models.JSONField(default=list)  # messages (operations.utils.say), shown in the reader's language
     created_at = models.DateTimeField(auto_now_add=True, db_index=True)

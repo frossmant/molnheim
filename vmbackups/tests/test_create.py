@@ -20,7 +20,7 @@ from operations import claims, jobs
 from operations.jobs import Cancelled, Context
 from operations.models import Claim, Operation, acquire
 from operations.worker import Worker
-from vmbackups.jobs import CreateBackup, _owner
+from vmbackups.jobs import CreateBackup, Pace, _owner
 from vmbackups.models import Backup, BackupFile, BackupTarget, BackupTargetPool
 from vrtManager.util import OperationError
 
@@ -228,10 +228,49 @@ class CreateBackupTests(TransactionTestCase):
         url = reverse("vmbackups:target", args=[self.target.pk])
         with patch("vmbackups.views.pool_state", side_effect=lambda row: {"row": row, "error": "off"}):
             for value, saved in (("3", 3), ("0", 3), ("17", 3), ("1", 1)):
-                self.client.post(url, {"max_backups": value})
+                self.client.post(url, {"max_backups": value, "max_speed": "0"})
                 self.target.refresh_from_db()
                 self.assertEqual(self.target.max_backups, saved)
             self.assertContains(self.client.get(url), 'name="max_backups"')
+            page = self.client.post(url, {"max_backups": "2", "max_speed": "200"}, follow=True)
+            self.assertContains(page, "200 MiB/s at most")
+            self.target.refresh_from_db()
+            self.assertEqual((self.target.max_backups, self.target.max_speed), (2, 200))
+
+    def paced(self, copying=("vda", "vdb"), others=0):
+        """The speeds set at a look of a backup with these disks still copied, beside so many others."""
+        op = self.submit()
+        Operation.objects.filter(pk=op.pk).update(state=Operation.RUNNING, intent={**op.intent, "live": True, "copy_started": True})
+        for n in range(others):
+            Operation.objects.create(kind="backup.create", resource=f"instance:{n}", state=Operation.RUNNING, submission_key=f"other{n}",
+                                     params={"target": self.target.pk}, intent={"live": True, "copy_started": True, **({} if n else {"copy_result": [True, ""]})})
+        self.proxy.copying_disks.side_effect = lambda devs: [dev for dev in devs if dev in copying]
+        return Pace(op, self.proxy, ["vda", "vdb"])
+
+    def speeds(self, pace):
+        self.proxy.set_copy_speed.reset_mock()
+        pace.looked = None
+        pace.keep()
+        return {call.args[0]: call.args[1] >> 20 for call in self.proxy.set_copy_speed.call_args_list}
+
+    def test_a_targets_speed_is_shared_by_its_backups_and_their_disks(self):
+        pace = self.paced(others=2)  # one of the two has copied its disks
+        self.assertEqual(self.speeds(pace), {})
+        BackupTarget.objects.update(max_speed=80)
+        self.assertEqual(self.speeds(pace), {"vda": 20, "vdb": 20})
+        self.assertEqual(self.speeds(pace), {})  # as they are
+        Operation.objects.filter(submission_key="other1").delete()
+        self.proxy.copying_disks.side_effect = lambda devs: ["vdb"]
+        self.assertEqual(self.speeds(pace), {"vdb": 80})
+        BackupTarget.objects.update(max_speed=0)  # taken away under way
+        self.assertEqual(self.speeds(pace), {"vdb": 0})
+        BackupTarget.objects.update(max_speed=1)
+        self.proxy.copying_disks.side_effect = libvirt_error("timed out")
+        self.assertEqual(self.speeds(pace), {})  # the backup goes on
+
+    def test_a_disk_never_gets_no_speed_at_all(self):
+        BackupTarget.objects.update(max_speed=1)
+        self.assertEqual(self.speeds(self.paced(others=4)), {"vda": 1, "vdb": 1})  # 0 would be no limit
 
     def test_a_vm_waits_for_one_backup_only(self):
         self.back_up(self.vm)

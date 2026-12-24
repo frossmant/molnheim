@@ -1,9 +1,11 @@
+import datetime
 import re
 import uuid
 
 from django.conf import settings
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
+from django.utils.dateparse import parse_datetime
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import gettext_noop
 
@@ -23,6 +25,8 @@ def test_copies():
         if intent.get("uuid")]
 
 
+ATTEMPTS = 3  # of a schedule's backup of a VM on a day, while its window lasts
+TRY_AGAIN_AFTER = datetime.timedelta(minutes=15)
 MAX_BACKUPS = 16  # at once into one target: what the worker runs at most
 
 
@@ -35,6 +39,8 @@ class BackupTarget(models.Model):
     owners = models.BooleanField(default=False)  # VM owners with the backup permission may use it
     # backups that may run into it at once; the others wait
     max_backups = models.PositiveSmallIntegerField(default=1, validators=[MinValueValidator(1), MaxValueValidator(MAX_BACKUPS)])
+    # MiB a second the live backups into it copy at most, together (jobs.Pace); 0: as fast as they can
+    max_speed = models.PositiveIntegerField(default=0, validators=[MaxValueValidator(100_000)])
 
     def __str__(self):
         return self.name
@@ -108,6 +114,14 @@ class BackupPolicy(models.Model):
         return self.instances.select_related("compute").order_by("name")
 
 
+def next_try(job, attempts):
+    """When a schedule's failed backup is tried again: not after its window, nor one somebody cancelled."""
+    if job.state != Operation.FAILED or not job.finished_at or attempts >= ATTEMPTS or not job.params.get("deadline"):
+        return None
+    at = job.finished_at + TRY_AGAIN_AFTER
+    return at if at < parse_datetime(job.params["deadline"]) else None
+
+
 class BackupRun(models.Model):
     """A schedule's backup of one VM on one day: what it submitted, or why not."""
 
@@ -124,9 +138,15 @@ class BackupRun(models.Model):
     operation = models.ForeignKey(Operation, on_delete=models.SET_NULL, null=True)
     note = models.JSONField(default=list)  # messages (operations.utils.say), shown in the reader's language
     created_at = models.DateTimeField(auto_now_add=True)
+    attempts = models.PositiveSmallIntegerField(default=1)  # operation is the last one's
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["policy", "instance", "day"], name="one_run_per_day")]
+
+    @property
+    def next_try(self):
+        """When its failed job is tried again; None when it is not."""
+        return next_try(self.operation, self.attempts) if self.state == self.SUBMITTED and self.operation_id else None
 
     @classmethod
     def outcome_of(cls, state, job_state):

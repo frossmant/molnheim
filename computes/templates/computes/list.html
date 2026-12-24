@@ -77,11 +77,7 @@
                     <td class="py-3">
                         <div class="d-flex flex-wrap align-items-center gap-2">
                             <a class="fw-semibold" href="{% url 'overview' compute.id %}">{{ compute.name }}</a>
-                            {% if compute.status is True %}
-                                <span class="badge bg-success-subtle text-success-emphasis">{% trans "Connected" %}</span>
-                            {% else %}
-                                <span class="badge bg-danger-subtle text-danger-emphasis">{% trans "Not connected" %}</span>
-                            {% endif %}
+                            {% include "computes/state_badge.html" %}
                             {% if compute.maintenance %}{# ready once none of its VMs runs; while that is not known, only asked for #}
                             <span class="badge text-bg-warning">{% if compute.shown_capacity and not compute.shown_capacity.active %}{% trans "In maintenance" %}{% else %}{% trans "Maintenance requested" %}{% endif %}</span>{% endif %}
                             <span class="badge text-bg-light border">{{ compute.connection_name }}</span>
@@ -91,7 +87,7 @@
                         {% if compute.details %}<div class="small text-body-secondary">{{ compute.details }}</div>{% endif %}
                         {% with tags=compute.tags.all %}{% if tags %}<div class="mt-1">{% include 'common/tag_badges.html' with tags=tags|slice:":3" more=tags|slice:"3:" filter=True %}</div>{% endif %}{% endwith %}
                         {% if compute.status is not True %}
-                            <div class="small text-danger">{{ compute.connection_error }}</div>
+                            {% if compute.slow %}<div class="small text-body-secondary">{% include "computes/slow.html" %}</div>{% else %}<div class="small text-danger">{{ compute.connection_error }}</div>{% endif %}
                         {% endif %}
                     </td>
                     {% if given %}

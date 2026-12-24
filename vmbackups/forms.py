@@ -41,10 +41,12 @@ class TargetPoolForm(forms.Form):
 class TargetLimitForm(forms.ModelForm):
     class Meta:
         model = BackupTarget
-        fields = ["max_backups"]
-        labels = {"max_backups": _("Backups at once")}
+        fields = ["max_backups", "max_speed"]
+        labels = {"max_backups": _("Backups at once"), "max_speed": _("Speed limit (MiB/s)")}
         help_texts = {"max_backups": _("More wait in Jobs and start by themselves. Several at once share the storage's "
-                                       "speed.")}
+                                       "speed."),
+                      "max_speed": _("For all backups into this target together. 0: no limit. It holds for running VMs, also "
+                                     "for a backup under way; the disks of a VM that is off are copied at full speed.")}
 
 
 class RestoreForm(forms.Form):

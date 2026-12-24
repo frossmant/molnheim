@@ -5,11 +5,7 @@
 {{ block.super }}
 <div id="host_status" class="d-flex flex-wrap align-items-baseline column-gap-3 text-body-secondary mb-3">
     <span>
-        {% if compute.status %}
-            <span class="d-inline-block rounded-circle p-1 flex-shrink-0 bg-success" aria-hidden="true"></span> <span class="text-body">{% trans "Connected" %}</span>
-        {% else %}
-            <span class="d-inline-block rounded-circle p-1 flex-shrink-0 bg-danger" aria-hidden="true"></span> <span class="text-body">{% trans "Not connected" %}</span>
-        {% endif %}
+        {% include "computes/state_badge.html" %}
     </span>
     <span class="text-break">{{ compute.hostname }}</span>
     {% if compute.details %}<span class="text-break">{{ compute.details }}</span>{% endif %}

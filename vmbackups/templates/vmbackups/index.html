@@ -69,7 +69,7 @@
 <td>{% if row.upcoming %}{{ row.upcoming|when }}{% else %}{% trans "No schedule" %}{% endif %}</td>
 <td>{% if row.checked %}<span class="text-success">{% trans "Verified" %}</span><div class="small">{{ row.checked|when }}</div>{% elif row.point %}{% trans "Needs verification" %}{% else %}—{% endif %}</td>
 <td class="text-nowrap"><div class="d-flex gap-1 align-items-center">
-{% if row.job %}<a class="small text-decoration-none" href="{% url 'operations:job' row.job.pk %}">{% if row.job.state == "queued" %}<i class="bi bi-hourglass-split" aria-hidden="true"></i> {% trans "Backup queued" %}{% else %}<span class="spinner-border spinner-border-sm" aria-hidden="true"></span> {% trans "Backup in progress" %}{% if row.job.percent is not None %} · {{ row.job.percent|percent }}{% endif %}{% endif %}</a>
+{% if row.job %}<a class="small text-decoration-none" href="{% url 'operations:job' row.job.pk %}">{% if row.job.state == "queued" %}<i class="bi bi-hourglass-split" aria-hidden="true"></i> {% trans "Backup queued" %}{% else %}<span class="spinner-border spinner-border-sm" aria-hidden="true"></span> {% trans "Backup in progress" %}{% if row.job.percent is not None %} · {{ row.job.percent|percent }}{% endif %}{% transfer row.job as pace %}{% if pace %}<small class="d-block text-body-secondary text-wrap">{{ pace }}</small>{% endif %}{% endif %}</a>
 {% elif row.targets %}<button type="button" class="btn btn-sm btn-outline-primary" data-back-up="{% url 'vmbackups:create' row.vm.pk %}" data-targets="{{ row.targets }}">{% trans "Back up" %}</button>{% endif %}
 <div class="dropdown"><button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="dropdown" data-bs-popper-config='{"strategy":"fixed"}' aria-label="{% trans "More" %}"><i class="bi bi-three-dots" aria-hidden="true"></i></button>
 <div class="dropdown-menu dropdown-menu-end">
@@ -91,7 +91,7 @@
 <tr><td><a href="{% url 'instances:instance' guest.pk %}#backups">{{ guest.name }}</a></td>
 <td><a href="{% url 'vmbackups:policy' policy.pk %}">{{ policy.name }}</a> · {{ policy.time|time:"H:i" }}</td>
 <td>{{ run.created_at|when|default:"—" }}</td>
-<td class="{% if status == 'failed' %}text-danger{% elif status == 'succeeded' %}text-success{% elif status == 'skipped' %}text-warning{% endif %}">{{ label }}</td></tr>
+<td class="{% if status == 'failed' %}text-danger{% elif status == 'succeeded' %}text-success{% elif status == 'skipped' %}text-warning{% endif %}">{{ label }}{% include "vmbackups/attempts.html" %}</td></tr>
 {% endfor %}</tbody></table></div>{% else %}<p class="px-3 text-body-secondary">{% trans "No scheduled VMs." %}</p>{% endif %}
 </section>
 

@@ -117,8 +117,17 @@ def job_panel_script(context, resource):
 
 
 @register.simple_tag
+def transfer(op):
+    """transfer_estimate of a job that copies bytes, "" of another."""
+    from operations.jobs import KINDS
+
+    kind = KINDS.get(op.kind) if op else None
+    return transfer_estimate(op) if kind and kind.progress_bytes else ""
+
+
+@register.simple_tag
 def transfer_estimate(op):
-    """Average throughput since job start, including preparation time."""
+    """The speed over about the last minute and the time left at it; before two readings, on average since the job started."""
     from django.utils import timezone
     from molnheim.common_tags import binary_size
 
@@ -133,9 +142,13 @@ def transfer_estimate(op):
     elapsed = ((op.progress_at or now) - op.started_at).total_seconds()
     if elapsed < 5 or (op.heartbeat_at and (now - op.heartbeat_at).total_seconds() > 60):
         return ""
-    speed = op.progress_done / elapsed
+    average = op.progress_done / elapsed
+    speed = average if op.progress_speed is None else op.progress_speed
+    if speed < average / 100:
+        return gettext("Hardly any progress over the last minute")
     remaining = (op.progress_total - op.progress_done) / speed
     minutes, seconds = divmod(round(remaining), 60)
     hours, minutes = divmod(minutes, 60)
-    return gettext("%(speed)s/s average · about %(time)s remaining") % {
+    return (gettext("%(speed)s/s average · about %(time)s remaining") if op.progress_speed is None else
+            gettext("%(speed)s/s · about %(time)s left")) % {
         "speed": binary_size(speed), "time": f"{hours:02}:{minutes:02}:{seconds:02}"}

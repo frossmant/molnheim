@@ -4,6 +4,10 @@
 
 ### Fixes
 
+- Set how fast the backups into a target copy at most, together (Backup targets, Load on the storage). It holds for running VMs, also for a backup under way.
+- A schedule's backup that failed is tried again 15 minutes later, up to three times in its six hours. The notice of a failure tells when.
+- A host that is up but answers late, as during a backup, is shown as busy with the job that holds it up, no longer as not connected.
+- Backups under way show their present speed and the time left on the Health and Backups pages and on the VM's page.
 - Pages load faster: the bundled nginx compresses pages, styles and scripts, browsers keep styles and scripts until an update changes them, and the inventory and the Backups page ask the database once for all VMs and hosts instead of once for each.
 - Back up a running VM that has a TPM. Its TPM state is read just before and just after the moment the disks are taken at, and the backup fails when the guest changed it between them.
 - Connect SUSE Multi-Linux Manager (SUSE Manager) or Uyuni under Administration, Patch management, and see which patches the VMs and hosts miss: on Health, Patches, with the CVEs of the security patches, on the pages of the VMs and hosts, in Needs attention and in notifications. The rules can ask for missing patches too. The panel only reads: it installs nothing.

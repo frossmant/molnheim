@@ -230,10 +230,12 @@ def read_hosts(computes, attention=False):
             if compute in needs else None
         if read.result is not None:
             compute.status, compute.connection_error, compute.shown_capacity, compute.read_uuid = read.result
+            compute.slow = read.compute.slow
             if compute.status is not True:  # what it said before it stopped answering is not told
                 compute.attention = compute.needs = None
         else:
             compute.status, compute.shown_capacity, compute.read_uuid, compute.attention = False, None, "", None
+            compute.slow = True
             compute.needs = None
             compute.connection_error = _("The host did not answer within %(seconds)s seconds") % {"seconds": LIST_WAIT}
 

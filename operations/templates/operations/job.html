@@ -113,6 +113,8 @@
                 </form>
             {% elif job.resolution == "acknowledged" %}
                 <p class="mb-3">{% blocktrans with user=op.resolved_by|default:"—" when=op.resolved_at|when:"s" %}Acknowledged by {{ user }}, {{ when }}{% endblocktrans %}</p>
+            {% elif job.resolution == "retried" %}
+                <p class="mb-3">{% trans "It was tried again by a new job." %}</p>
             {% elif job.resolution %}
                 <h2 class="h6">{% trans "Resolution" %}</h2>
                 <p class="mb-3">{{ job.resolution|state_label }}: {{ job.resolution_note }}</p>

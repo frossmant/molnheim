@@ -138,7 +138,8 @@ def index(request):
          "online_count": sum(c.status is True for c in computes),
          "may_create": not request.user.is_superuser and bool(create_places(request.user)),
          # the hosts a new VM can go to: one that stopped answering since status has no numbers
-         "unreachable_computes": [c for c in computes if c.status is not True],
+         "unreachable_computes": [c for c in computes if c.status is not True and not c.slow],
+         "slow_computes": [c for c in computes if c.status is not True and c.slow],
          **vm_list_context(request, instances, states_url, vm_states)},
     )
 

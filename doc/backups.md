@@ -155,6 +155,8 @@ Users with the **Can back up instances** permission back up the VMs they may cha
 **Backups → Schedules** backs VMs up every day: chosen VMs, every VM of a compute or every VM with a chosen tag (not templates), into a target, at a time in the panel's time zone (`TZ`).
 
 - **When:** the job worker starts each VM's backup within 6 hours of the time, as many at once per target as its page allows (Backups at once, 1 by default; a backup by hand beyond that waits its turn in Jobs), and waits for a host in maintenance; a VM not started in that window waits for the next day.
+- **Again after a failure:** a backup that failed is tried again 15 minutes later, up to three times in its 6 hours. One that was cancelled is not. The notice of the failure tells when.
+- **Speed limit:** a target's page sets how many MiB a second the backups into it copy at most, together. Molnheim divides it among the backups that run and their disks, and looks again every 10 seconds, so a change holds for a backup under way. The disks of a VM that is off are copied by libvirt at full speed.
 - **Kept:** the newest backups of each VM up to a number, and optionally the newest backup of each of the last N weeks and of the last N months. Older backups of a schedule are deleted; backups taken by hand are not.
 - **Incremental:** with "A full backup every N backups" above 1, a schedule's backups of a running VM with qcow2 disks between two full ones copy only what changed since the previous one. Each is restored like a full one, and a chain of them is deleted once all of it is beyond the number kept. A migration, a restore over the VM or a shut-off VM's backup makes the next one full.
 - **Missing:** each target is checked once a day; a backup whose files are gone is marked missing.

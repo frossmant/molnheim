@@ -56,16 +56,22 @@
     </div>
 
     <div class="card mb-4" style="max-width: 40rem;">
-        <div class="card-header fw-semibold">{% trans "Backups at once" %}</div>
+        <div class="card-header fw-semibold">{% trans "Load on the storage" %}</div>
         <div class="card-body">
-            <form method="post" class="d-flex flex-wrap align-items-start gap-2">
+            <form method="post" class="d-grid gap-3">
                 {% csrf_token %}
+                <div><label class="form-label" for="id_max_backups">{{ limit.max_backups.label }}</label>
                 <input type="number" name="max_backups" id="id_max_backups" min="1" max="16" required value="{{ limit.max_backups.value }}"
                        class="form-control{% if limit.max_backups.errors %} is-invalid{% endif %}" style="width: 6rem;"
-                       aria-label="{% trans "Backups at once" %}" aria-describedby="max-backups-help">
-                <button type="submit" class="btn btn-primary">{% trans "Save" %}</button>
-                {% if limit.max_backups.errors %}<div class="invalid-feedback d-block w-100">{{ limit.max_backups.errors.0 }}</div>{% endif %}
-                <div class="form-text w-100 mt-0" id="max-backups-help">{{ limit.max_backups.help_text }} {% blocktrans %}The panel runs {{ worker_slots }} jobs at once, at most half of them on one host (Worker Concurrency on the Settings page).{% endblocktrans %}</div>
+                       aria-describedby="max-backups-help">
+                {% if limit.max_backups.errors %}<div class="invalid-feedback d-block">{{ limit.max_backups.errors.0 }}</div>{% endif %}
+                <div class="form-text" id="max-backups-help">{{ limit.max_backups.help_text }} {% blocktrans %}The panel runs {{ worker_slots }} jobs at once, at most half of them on one host (Worker Concurrency on the Settings page).{% endblocktrans %}</div></div>
+                <div><label class="form-label" for="id_max_speed">{{ limit.max_speed.label }}</label>
+                <input type="number" name="max_speed" id="id_max_speed" min="0" max="100000" required value="{{ limit.max_speed.value }}"
+                       class="form-control{% if limit.max_speed.errors %} is-invalid{% endif %}" style="width: 8rem;" aria-describedby="max-speed-help">
+                {% if limit.max_speed.errors %}<div class="invalid-feedback d-block">{{ limit.max_speed.errors.0 }}</div>{% endif %}
+                <div class="form-text" id="max-speed-help">{{ limit.max_speed.help_text }}</div></div>
+                <div><button type="submit" class="btn btn-primary">{% trans "Save" %}</button></div>
             </form>
         </div>
     </div>

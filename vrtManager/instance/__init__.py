@@ -29,6 +29,7 @@ from libvirt import (
     VIR_ERR_OPERATION_INVALID,
     VIR_ERR_OPERATION_TIMEOUT,
     VIR_DOMAIN_BACKUP_BEGIN_REUSE_EXTERNAL,
+    VIR_DOMAIN_BLOCK_JOB_SPEED_BANDWIDTH_BYTES,
     VIR_DOMAIN_JOB_NONE,
     VIR_DOMAIN_JOB_OPERATION_BACKUP,
     VIR_DOMAIN_JOB_STATS_COMPLETED,
@@ -1205,6 +1206,14 @@ class wvmInstance(PowerMixin, StorageMixin, NetworkMixin, SnapshotsMixin, Clonin
             return None
         self._backup_progress = stats.get("disk_processed", 0), stats.get("disk_total", 0)
         return self._backup_progress
+
+    def copying_disks(self, devs):
+        """Those of devs the running backup still copies."""
+        return [dev for dev in devs if self.instance.blockJobInfo(dev, 0)]
+
+    def set_copy_speed(self, dev, bytes_a_second):
+        """At most this for the disk's part of the running backup; 0: no limit."""
+        self.instance.blockJobSetSpeed(dev, bytes_a_second, VIR_DOMAIN_BLOCK_JOB_SPEED_BANDWIDTH_BYTES)
 
     def backup_result(self):
         """(success, libvirt's error) of the completed backup, kept for later

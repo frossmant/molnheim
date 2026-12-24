@@ -1,0 +1,3 @@
+{% load i18n operations %}{# why a host that is there does not answer now #}
+{% if compute.held_up_by %}{% blocktrans with name=compute.name %}{{ name }} is up, but a job on it holds up its answers. Its VMs keep running.{% endblocktrans %} <a href="{% url 'operations:job' compute.held_up_by.pk %}">{{ compute.held_up_by.resource_label }}</a>{% transfer compute.held_up_by as pace %}{% if pace %} · {{ pace }}{% endif %}
+{% else %}{% blocktrans with name=compute.name %}{{ name }} accepts the panel's connection, but answers slowly. Its VMs may well be running.{% endblocktrans %}{% endif %}

@@ -336,10 +336,11 @@ class Worker:
         try:
             value = jobs.get_kind(op.kind).progress(op)
             if value is not None:
+                now = timezone.now()
                 with fenced(self.identity):
                     # A late read must not overwrite recovery or a newer phase.
                     self._mine([op.pk]).filter(phase=op.phase, progress_at=op.progress_at).update(
-                        progress_done=value[0], progress_total=value[1], progress_at=timezone.now())
+                        progress_done=value[0], progress_total=value[1], progress_at=now, progress_speed=op.speed_after(value[0], now))
         except Exception as err:
             logger.debug("progress of job %s: %s", op.pk, utils.safe_text(err))
         finally:

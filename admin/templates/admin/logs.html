@@ -50,10 +50,10 @@
                     {% for log in logs %}
                         <tr>
                             <td class="small text-body-secondary d-none d-md-table-cell">{{ log.id }}</td>
-                            <td class="small">{{ log.date|when:"s" }}</td>
-                            <td>{{ log.user }}</td>
-                            <td class="d-none d-md-table-cell">{{ log.host }}</td>
-                            <td>{% if log.vm_pk %}<a href="{% url 'instances:instance' log.vm_pk %}">{{ log.instance }}</a>{% else %}{{ log.instance }}{% endif %}</td>
+                            <td class="small log-name">{{ log.date|when:"s" }}</td>
+                            <td class="log-name">{{ log.user }}</td>
+                            <td class="d-none d-md-table-cell log-name">{{ log.host }}</td>
+                            <td class="log-name">{% if log.vm_pk %}<a href="{% url 'instances:instance' log.vm_pk %}">{{ log.instance }}</a>{% else %}{{ log.instance }}{% endif %}</td>
                             <td class="log-message">{{ log.message }}<div class="d-md-none">{% include "admin/log_result.html" %}</div></td>
                             <td class="d-none d-md-table-cell">{% include "admin/log_result.html" %}</td>
                             <td class="small font-monospace d-none d-md-table-cell">{{ log.ip|default:"" }}</td>

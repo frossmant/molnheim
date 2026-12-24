@@ -5,6 +5,7 @@ import datetime
 import hashlib
 import itertools
 import json
+import logging
 import os
 import re
 import time
@@ -44,14 +45,16 @@ from vrtManager.instance import PERSISTENT_XML, wvmInstance
 from vrtManager.storage import wvmStorage
 from vrtManager.instance import LIVE_CLONE_MIN_LIBVIRT
 
-from .models import Backup, BackupFile, BackupPolicy, BackupTarget, both_targets
+from .models import Backup, BackupFile, BackupPolicy, BackupTarget, both_targets, next_try
 
 MANIFEST_FORMAT = 1
 TPM_CHANGED = _("The guest changed its TPM as the backup began, so the two would not match; back the VM up again")
 NVRAM_READS = 3  # a running VM's NVRAM read after its backup, until it is the one read before
 NVRAM_WAIT = 5  # seconds between those reads
 CHECK_SETTLE = datetime.timedelta(minutes=10)  # an NFS client lists another's new files within minutes
+logger = logging.getLogger(__name__)
 PROGRESS_EVERY = 2  # seconds between reads of a push backup's progress
+PACE_EVERY = 10  # seconds between looks at how fast it may copy
 
 
 def _superuser(user):
@@ -182,6 +185,38 @@ def _limit(target_id):
     """What a job sharing the target passes as its limits: the target's own, as set now."""
     limit = BackupTarget.objects.filter(pk=target_id).values_list("max_backups", flat=True).first()
     return {claims.backup_target_key(target_id): limit} if limit else {}
+
+
+class Pace:
+    """Keeps the live backups into a target under its max_speed, together: each looks every PACE_EVERY seconds how
+    many copy, and gives each of its disks still copied an equal part of its own. A change of the limit holds for
+    those that run."""
+
+    def __init__(self, op, proxy, devs):
+        self.op, self.proxy, self.devs = op, proxy, devs
+        self.given, self.looked = {}, None
+
+    def keep(self):
+        now = time.monotonic()
+        if self.looked is not None and now - self.looked < PACE_EVERY:
+            return
+        self.looked = now
+        target = self.op.params["target"]
+        limit = (BackupTarget.objects.filter(pk=target).values_list("max_speed", flat=True).first() or 0) << 20
+        if not limit and not any(self.given.values()):
+            return
+        copying = Operation.objects.filter(kind="backup.create", state__in=(Operation.RUNNING, Operation.CANCELLING),
+                                           params__target=target, intent__live=True, intent__copy_started=True)
+        others = sum("copy_result" not in intent for intent in copying.exclude(pk=self.op.pk).values_list("intent", flat=True))
+        try:
+            devs = self.proxy.copying_disks(self.devs)
+            speed = max(limit // (others + 1) // len(devs), 1 << 20) if limit and devs else 0
+            for dev in devs:
+                if self.given.get(dev, 0) != speed:
+                    self.proxy.set_copy_speed(dev, speed)
+                    self.given[dev] = speed
+        except libvirtError as err:  # one that ended meanwhile, or QEMU answers late: at the next look
+            logger.info("backup %s: its speed was not set: %s", self.op.intent["backup"], safe_text(err))
 
 
 def _others_write(op, target):
@@ -525,7 +560,9 @@ class CreateBackup(Kind):
             except libvirtError:
                 pass  # the hook aborted it, or it ended: its result tells
 
+        pace = Pace(op, proxy, [disk["dev"] for disk in plan["disks"]])
         while proxy.backup_progress() is not None:
+            pace.keep()
             if thaw_error:  # the guest must not stay frozen for the copy: tried at each look
                 thaw_error = self._thaw(op, ctx, proxy)
             time.sleep(PROGRESS_EVERY)
@@ -570,6 +607,11 @@ class CreateBackup(Kind):
         disks = op.intent.get("plan", {}).get("disks", [])
         copied = set(op.intent.get("copied", []))
         return sum(d["capacity"] for d in disks if d["dev"] in copied), sum(d["capacity"] for d in disks)
+
+    def tried_again(self, op):
+        run = op.backuprun_set.first() if op.params.get("policy") else None
+        # the first one's row may come after its job ended
+        return next_try(op, run.attempts if run else 1) if op.params.get("policy") else None
 
     def cancel(self, op):
         # an offline copy stops before its next disk (run checks the request)

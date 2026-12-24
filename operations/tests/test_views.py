@@ -129,8 +129,24 @@ class JobsPageTestCase(TransactionTestCase):
             self.assertIn("00:00:10", transfer_estimate(self.op))
             self.op.progress_at = now - timedelta(seconds=90)
             self.assertIn("No new progress", transfer_estimate(self.op))
+            self.op.progress_at, self.op.progress_speed = now, 512.0
+            self.assertIn("00:00:20 left", transfer_estimate(self.op))
+            self.op.progress_speed = 0.5
+            self.assertIn("Hardly any progress", transfer_estimate(self.op))
             self.op.state = Operation.SUCCEEDED
             self.assertFalse(transfer_estimate(self.op))
+
+    def test_the_speed_follows_the_last_minute(self):
+        now = django_timezone.now()
+        op = Operation()
+        self.assertIsNone(op.speed_after(100, now))
+        for second in range(0, 600, 5):  # 10 a second, then 100
+            at, done = now + timedelta(seconds=second), 10 * second if second < 300 else 3000 + 100 * (second - 300)
+            op.progress_speed, op.progress_done, op.progress_at = op.speed_after(done, at), done, at
+            if second == 295:
+                self.assertAlmostEqual(op.progress_speed, 10)
+        self.assertGreater(op.progress_speed, 95)
+        self.assertIsNone(op.speed_after(0, now + timedelta(seconds=700)))  # another copy
 
     def test_search_across_columns(self):
         self.client.force_login(self.admin)

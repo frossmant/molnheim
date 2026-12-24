@@ -173,10 +173,13 @@ def target(request, target_id):
             return redirect("vmbackups:target", target.id)
     limit = TargetLimitForm(request.POST if "max_backups" in request.POST else None, instance=target)
     if limit.is_bound and limit.is_valid():
-        with audit(request, None, subject, f"backups at once: {target.max_backups}"):
-            target.save(update_fields=["max_backups"])
-        messages.success(request, _("%(target)s takes %(count)s backups at once.") % {"target": target.name, "count": target.max_backups}
-                         if target.max_backups > 1 else _("%(target)s takes one backup at a time.") % {"target": target.name})
+        with audit(request, None, subject, f"backups at once: {target.max_backups}, MiB/s at most: {target.max_speed or 'no limit'}"):
+            target.save(update_fields=["max_backups", "max_speed"])
+        said = (_("%(target)s takes %(count)s backups at once.") % {"target": target.name, "count": target.max_backups}
+                if target.max_backups > 1 else _("%(target)s takes one backup at a time.") % {"target": target.name})
+        if target.max_speed:
+            said += " " + _("Backups of running VMs copy at %(speed)s MiB/s at most.") % {"speed": target.max_speed}
+        messages.success(request, said)
         return redirect("vmbackups:target", target.id)
     if request.method == "POST" and "owners" in request.POST:
         target.owners = request.POST["owners"] == "1"

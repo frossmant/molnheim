@@ -334,6 +334,22 @@ class Compute(Model):
 
         return busy_vms()
 
+    @cached_property
+    def slow(self):
+        """Whether the host is there but answers late: a job on it holds its answers up, most often. Not one that is down.
+        As the connection was found: one not tried yet is not tried for this."""
+        return isinstance(vars(self).get("connection"), util.HostBusy)
+
+    @cached_property
+    def held_up_by(self):
+        """The job on one of the host's VMs, a backup first, that may hold its answers up; None without one."""
+        from instances.activity import reservations
+        from operations.claims import instance_key
+
+        keys = [instance_key(uuid) for uuid in self.instance_set.values_list("uuid", flat=True) if uuid in self.busy_vms]
+        jobs = [claim.operation for claim in reservations().filter(resource__in=keys).select_related("operation")]
+        return min(jobs, key=lambda job: (job.kind != "backup.create", job.pk), default=None)
+
     @property
     def works_on_disks(self):
         """Whether a job works on one of the host's VMs, which may be writing to its storage."""

@@ -32,6 +32,10 @@
     {% endif %}
     {% if not group_overview %}
     {% if show_hosts %}
+        {% for compute in slow_computes %}
+            <div class="alert alert-info alert-dismissible fade show" role="status">{% include "computes/slow.html" %}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{% trans "Close" %}"></button></div>
+        {% endfor %}
         {% if unreachable_computes %}
             {# one alert for every host the panel cannot reach, each with why #}
             <div class="alert alert-warning alert-dismissible fade show" role="alert">

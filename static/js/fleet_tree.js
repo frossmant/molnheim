@@ -617,8 +617,8 @@
                 const host = computes[link.dataset.host];
                 const icon = link.querySelector('i');
                 if (!link.dataset.uuid) {
-                    icon.className = 'bi bi-hdd-rack ' + (host?.ok ? 'text-success' : 'text-danger');
-                    badge(icon, host?.ok ? tree.dataset.online : tree.dataset.unknown);
+                    icon.className = 'bi bi-hdd-rack ' + (host?.ok ? 'text-success' : host?.slow ? 'text-warning' : 'text-danger');
+                    badge(icon, host?.ok ? tree.dataset.online : host?.slow ? tree.dataset.slow : tree.dataset.unknown);
                     continue;
                 }
                 const state = host?.vms?.[link.dataset.uuid]?.[1];

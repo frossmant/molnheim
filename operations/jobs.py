@@ -148,6 +148,10 @@ class Kind:
     def cancel(self, op):
         raise NotImplementedError
 
+    def tried_again(self, op):
+        """When what failed is tried again by itself, for the notice of its failure; None when it is not."""
+        return None
+
     def reconcile(self, op):
         raise NotImplementedError
 
@@ -349,6 +353,9 @@ def _alert(op, outcome):
     elif not done:
         subject = utils.say(gettext_noop("Job failed: %(job)s"), job=job)
         text = utils.say(gettext_noop("Job #%(id)s (%(job)s) failed: %(error)s"), id=op.pk, job=job, error=error)
+        op.refresh_from_db(fields=["state", "finished_at"])
+        if at := get_kind(op.kind).tried_again(op):
+            text = [*text, *utils.say(gettext_noop("It is tried again at %(time)s."), time=timezone.localtime(at).strftime("%H:%M"))]
     else:
         subject = utils.say("%(event)s: %(resource)s", event=utils.say(events.EVENTS[event].name), resource=about["vm_name"] or op.resource_label)
         text = utils.say("%(job)s", job=job)

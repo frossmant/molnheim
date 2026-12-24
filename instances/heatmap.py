@@ -1,4 +1,4 @@
-"""The dashboard's heatmap: a cell for each VM, coloured by its CPU or memory of the last hour. With no level chosen
+"""The dashboard's heatmap: a cell for each VM, coloured by its CPU, memory or disks of the last hour. With no level chosen
 it has the busiest VMs of all; an organization, site or cluster has all of its own, by what is below it."""
 from datetime import timedelta
 
@@ -30,18 +30,18 @@ def build(user, names, hosts):
     vms = list(vms)
     use = {row["instance"]: row for row in VMSample.objects.filter(
         level=VMSample.RAW, at__gte=timezone.now() - timedelta(hours=1), instance__in=[vm.pk for vm in vms]).order_by()
-        .values("instance").annotate(cpu=Avg("cpu"), memory=Avg("memory"), held=Avg("held"))}
+        .values("instance").annotate(cpu=Avg("cpu"), memory=Avg("memory"), held=Avg("held"), disk=Avg("disk_io"), wait=Avg("disk_ms"))}
     cells = []
     for vm in vms:
         now = use.get(vm.pk, {})
         cpu = now.get("cpu")
         memory = now.get("memory") if now.get("memory") is not None else now.get("held")
-        cells.append({"pk": vm.pk, "name": vm.name, "host": vm.compute, "group": vm.vm_group, "cpu": cpu, "memory": memory,
+        cells.append({"pk": vm.pk, "name": vm.name, "host": vm.compute, "group": vm.vm_group, "cpu": cpu, "memory": memory, "disk": now.get("disk"), "wait": now.get("wait"),
                       "step": step(cpu), "held": now.get("memory") is None and memory is not None})
     read = [cell for cell in cells if cell["cpu"] is not None or cell["memory"] is not None]
     result = {"total": len(cells), "read": len(read), "counts": COUNTS, "steps": STEPS, "busiest": not names}
     if not names:
-        chosen = {cell["pk"]: cell for key in ("cpu", "memory") for cell in sorted(read, key=lambda one: -(one[key] or 0))[:COUNTS[-1]]}
+        chosen = {cell["pk"]: cell for key in ("cpu", "memory", "disk", "wait") for cell in sorted(read, key=lambda one: -(one[key] or 0))[:COUNTS[-1]]}
         groups = {"": list(chosen.values())}
     else:
         of = KEYS[len(names)][1] if len(names) < len(KEYS) else lambda host: host.name

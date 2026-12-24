@@ -31,9 +31,9 @@ from vrtManager.storage import FILE_POOL_TYPES
 
 from accounts.models import UserInstance, UserSSHKey
 from appsettings.settings import app_settings
-from computes import automation
+from computes import automation, patch_rounds
 from computes.models import Compute
-from instances import addresses, utils
+from instances import addresses, summary, utils
 from instances.activity import require_idle
 from instances.cloudinit import chosen, user_data as cloud_data
 from instances.models import Instance, VMProfile
@@ -2227,6 +2227,8 @@ class AutoBalance(Automated, MigrateInstance):
 
 
 register_periodic(automation.run)
+register_periodic(patch_rounds.run)
+register_periodic(summary.run)
 
 
 from . import remediation  # noqa: E402,F401  its kinds; it uses the names above

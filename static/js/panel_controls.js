@@ -118,3 +118,9 @@ if (document.body.hasAttribute("data-panel")) document.addEventListener("click",
     event.preventDefault();
     window.frameElement?.dispatchEvent(new CustomEvent("panel-close"));
 });
+
+// the page's tab in sight where the tabs are scrolled (a phone)
+for (const tab of document.querySelectorAll("#main .nav-tabs .nav-link.active")) {
+    const row = tab.closest(".nav-tabs");
+    row.scrollLeft = tab.offsetLeft - row.offsetLeft - (row.clientWidth - tab.offsetWidth) / 2;
+}

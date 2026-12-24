@@ -15,13 +15,13 @@
         <button class="btn btn-sm btn-primary ms-auto" id="install-button" data-confirm="{% trans "Install the chosen patches? The server starts at once. Services may restart while it installs." %}">{% trans "Install" %} <span data-count></span></button></div>{% endif %}
 </form>
 {% endif %}
-<div class="card table-responsive"><table class="table align-middle mb-0">
+<div class="card table-responsive"><table class="table align-middle mb-0 patch-table">
 <thead><tr>{% if server.installs %}<th><input class="form-check-input" type="checkbox" id="install-all-shown" aria-label="{% trans "All patches" %}"></th>{% endif %}<th>{% trans "Patch" %}</th><th>{% trans "Kind" %}</th><th>CVE</th><th>{% trans "Date" %}</th></tr></thead>
 <tbody>{% for patch in patches %}<tr>
 {% if server.installs %}<td><input class="form-check-input" type="checkbox" name="patch" form="install-form" value="{{ patch.name }}" aria-label="{{ patch.name }}"{% if patch.kind == "security" %} checked{% endif %}></td>{% endif %}
 <td class="text-break"><div class="fw-semibold">{{ patch.synopsis|default:patch.name }}</div><div class="small text-body-secondary">{{ patch.name }}{% if patch.reboot %} · {% trans "needs a restart" %}{% endif %}</div></td>
 <td>{% if patch.kind == "security" %}<span class="badge text-bg-warning">{% trans "Security" %}</span>{% elif patch.kind == "enhancement" %}<span class="badge text-bg-secondary">{% trans "Enhancement" %}</span>{% else %}<span class="badge text-bg-secondary">{% trans "Bug fix" %}</span>{% endif %}</td>
-<td class="small text-break">{% if patch.cves|length > 6 %}<details><summary>{% blocktrans with count=patch.cves|length %}{{ count }} CVEs{% endblocktrans %}</summary>{{ patch.cves|join:", " }}</details>{% else %}{{ patch.cves|join:", "|default:"—" }}{% endif %}</td>
+<td class="small text-break patch-cves">{% if patch.cves|length > 6 %}<details><summary>{% blocktrans with count=patch.cves|length %}{{ count }} CVEs{% endblocktrans %}</summary>{{ patch.cves|join:", " }}</details>{% else %}{{ patch.cves|join:", "|default:"—" }}{% endif %}</td>
 <td class="text-nowrap small">{{ patch.date }}</td></tr>{% endfor %}</tbody></table></div>
 {% elif state.read_at %}<p>{% trans "No patch is missing." %}</p>{% endif %}
 {% endblock %}

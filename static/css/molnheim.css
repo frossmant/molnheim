@@ -1467,3 +1467,26 @@ body[data-panel] #creation-steps .btn { padding-inline:.45rem; white-space:nowra
 body[data-panel] .steps-foot { position:sticky; bottom:-1px; z-index:5; margin:1rem -1rem -1rem !important; padding:.85rem 1rem; background:var(--bs-body-bg); border-top:1px solid var(--bs-border-color); }
 body[data-panel] .host-form-foot { position:sticky; bottom:-1px; z-index:5; margin:1.25rem -1rem -1rem; padding:.85rem 1rem; background:var(--bs-body-bg); }
 #vm-panel-page[hidden] + .btn-close { margin-left:auto !important; }
+
+/* the dashboard's counts: a line each, the whole of it a link */
+.fleet-slim .fleet-tile { position:relative; display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:baseline; gap:.1rem .75rem; padding:.7rem 1rem; }
+.fleet-slim .fleet-tile > small { grid-column:1/-1; }
+.fleet-slim .fleet-tile:has(> .stretched-link:hover), .fleet-slim .fleet-tile:has(> .stretched-link:focus-visible) { background:var(--bs-tertiary-bg); border-color:var(--bs-primary); }
+.heat-legend b { font-weight:400; }
+
+/* tabs that do not fit are scrolled, not stacked; the filters of a list are folded in */
+.filters-toggle { display:none; }
+@media (max-width:767.98px) {
+    #main .nav-tabs { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; }
+    #main .nav-tabs .nav-link { white-space:nowrap; }
+    .filters-toggle { display:inline-block; }
+    #health-filters:not(.filters-open) > :is(label,[data-filters-clear]) { display:none; }
+    .patch-table thead th:not(:first-child) { display:none; }
+    .patch-table tbody tr { display:grid; grid-template-columns:auto minmax(0,1fr) auto; column-gap:.6rem; padding:.5rem .25rem; border-bottom:1px solid var(--bs-border-color); }
+    .patch-table tbody td { border:0; padding:.15rem .25rem; }
+    .patch-table .patch-cves { grid-column:2/-1; }
+    .patch-table tr:not(:has(input)) td:first-child, .patch-table td:last-child { grid-column:2/-1; }
+}
+
+.order-number { width: 6rem; }
+.power-table { min-width: 42rem; }

@@ -14,7 +14,7 @@ from operations.utils import say
 from vrtManager.util import OperationError
 
 from .client import Client, PatchError, Refused
-from .models import PatchServer, PatchState
+from .models import BeforeSnapshot, PatchServer, PatchState
 from .reader import missing
 
 INSTALL = "patches:install"
@@ -128,6 +128,10 @@ class InstallPatches(Kind):
             with Client(server) as client:
                 rows = [row for row in client.get("system/getRelevantErrata", sid=system) if self._wanted(op, row)][:MOST]
                 if not rows:
+                    if op.params["restart"]:  # installed before, and not restarted since
+                        ctx.record_intent(patches=[], reboot=False, actions=[])
+                        self._restart(op, ctx, server)
+                    self._keep(op)
                     return {"warning": say(_("None of the patches is missing any more: nothing was installed"))}
                 ctx.record_intent(patches=[str(row["advisory_name"]) for row in rows], reboot=any(row.get("reboot_suggested") for row in rows))
                 actions = self._schedule(ctx, client, "system/scheduleApplyErrata", errataIds=[row["id"] for row in rows])
@@ -140,7 +144,15 @@ class InstallPatches(Kind):
         except PatchError as error:
             raise OperationError(_("The patch management: %(error)s"), error=str(error)) from None
         self._read(op, server)
+        self._keep(op)
         return result
+
+    @staticmethod
+    def _keep(op):
+        """From now on the days of the snapshot before it count (plans.clean_up)."""
+        taken = Operation.objects.filter(pk=op.params["snapshot"]).first() if op.params["snapshot"] else None
+        if taken:
+            BeforeSnapshot.objects.filter(instance=taken.params["instance"], name=taken.params["name"]).update(installed_at=timezone.now())
 
     @staticmethod
     def _wanted(op, row):
@@ -240,6 +252,7 @@ class InstallPatches(Kind):
         self._read(op, server)
         if failures:
             return Outcome(Operation.FAILED, error=say(_("The installation failed there: %(error)s"), error=" · ".join(failures)[:1500]))
+        self._keep(op)
         result = {"changes": op.intent["patches"][:100]}
         if op.params["restart"] and op.intent.get("reboot") and not op.intent.get("restarting"):
             result["warning"] = say(_("The patches are installed, but the system was not restarted"))

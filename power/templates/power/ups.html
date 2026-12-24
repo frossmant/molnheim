@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% load i18n static common_tags django_bootstrap5 %}
+{% block title %}{% if ups %}{{ ups.name }}{% else %}{% trans "Add a UPS" %}{% endif %}{% endblock %}
+{% block page_heading %}{% trans "Administration" %}{% endblock %}
+{% block page_heading_extra %}<a class="btn btn-outline-secondary btn-sm" href="{% url 'power:index' %}">{% trans "Power cuts" %}</a>{% endblock %}
+{% block style %}<link href="{% static 'css/tom-select.bootstrap5.min.css' %}" rel="stylesheet">{% endblock %}
+{% block content %}
+<p class="text-body-secondary">{% trans "The panel asks a NUT server (Network UPS Tools) about the UPS. In a power cut it shuts down the VMs of its hosts in reverse start order, and starts them again when the power is back." %}</p>
+<div class="row"><div class="col-12 col-xl-7"><form method="post" class="card card-body">{% csrf_token %}
+{% bootstrap_form form %}
+<div class="d-flex flex-wrap gap-2"><button class="btn btn-primary">{% trans "Save" %}</button><a class="btn btn-outline-secondary" href="{% url 'power:index' %}">{% trans "Cancel" %}</a></div>
+</form></div></div>
+{% endblock %}
+{% block script %}
+<script src="{% static 'js/tom-select.complete.min.js' %}"></script>
+<script src="{% static 'js/searchable_select.js' %}"></script>
+{% endblock %}

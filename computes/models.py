@@ -9,7 +9,7 @@ from ipaddress import ip_address
 from django.core.exceptions import ValidationError
 from django.core.validators import MaxLengthValidator, RegexValidator
 from django.db import IntegrityError, transaction
-from django.db.models import CASCADE, BooleanField, CharField, CheckConstraint, DateTimeField, ForeignKey, IntegerField, JSONField, ManyToManyField, Model, OneToOneField, Q, UniqueConstraint
+from django.db.models import CASCADE, BooleanField, CharField, CheckConstraint, DateTimeField, ForeignKey, IntegerField, JSONField, ManyToManyField, Model, OneToOneField, PositiveIntegerField, Q, SET_NULL, UniqueConstraint
 from django.db.models.deletion import ProtectedError
 from django.db.models.signals import pre_delete
 from django.dispatch import receiver
@@ -131,6 +131,13 @@ class MaintenanceRound(Model):
     cluster = OneToOneField(Cluster, on_delete=CASCADE, related_name="maintenance_round")
     started_at = DateTimeField(auto_now_add=True)
     done = JSONField(default=list, editable=False)
+    # one that goes by itself (computes.patch_rounds): which patches, for whom, where it is and why it stopped
+    automatic = BooleanField(default=False)
+    which = CharField(max_length=10, default="security")
+    owner = ForeignKey("auth.User", null=True, on_delete=SET_NULL, related_name="+")
+    step = JSONField(default=dict, editable=False)
+    stopped = JSONField(default=list, editable=False)
+    tries = PositiveIntegerField(default=0)  # how often it was started or went on: new keys for its jobs
 
 
 @receiver(pre_delete, sender=Cluster)

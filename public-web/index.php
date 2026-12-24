@@ -15,6 +15,7 @@ $work = [
     'Move' => 'Migrate a running VM to another host while it keeps working, with its disks if the hosts share no storage. Empty a host for maintenance, or balance a cluster.',
     'Undo' => 'Take snapshots by hand or by schedule. Every saved setting of a VM is kept, so you can compare versions and roll one back.',
     'Change' => 'Add a disk, more memory or another network card while the VM runs, where the guest can take it. Molnheim says what waits for the next start.',
+    'Survive' => 'Let a UPS tell when the power is gone. Molnheim shuts the VMs down in order before the battery is empty, and starts them again when the power is back.',
     'Plan' => 'See a year of load for each VM, which ones are larger than they need to be, and when each storage pool will be full.',
 ];
 page_start('index.php', 'Molnheim: a web panel for KVM hosts', 'Molnheim is a self-hosted web panel for KVM and libvirt. Create virtual machines, open their consoles, migrate them and back them up from your browser.');
@@ -94,6 +95,7 @@ page_start('index.php', 'Molnheim: a web panel for KVM hosts', 'Molnheim is a se
       <p>Press Back up beside a VM, choose several, or put them on a schedule. Backups are full or incremental, and a running VM keeps running, also one with a TPM such as Windows 11.</p>
       <p>Set how fast they may copy, so the storage has room for everything else. A scheduled backup that fails is tried again by itself.</p>
       <p>Molnheim can copy the newest one to a second place. It can also restore a few every week and start them, so you know that they work.</p>
+      <p>Only one file lost? Open the backup in the browser and download it.</p>
     </div>
     <figure class="screen"><?= screenshot('backups', 'The virtual machines of a cluster with their restore points and a Back up button each', '(min-width: 62rem) 46rem, 94vw') ?></figure>
   </div>
@@ -116,6 +118,7 @@ page_start('index.php', 'Molnheim: a web panel for KVM hosts', 'Molnheim is a se
       <h2>See who misses which patch</h2>
       <p>Connect SUSE Multi-Linux Manager or Uyuni, and Molnheim shows which security patches your Linux VMs and hosts lack, with their CVEs.</p>
       <p>If you allow it, install them from the same list. Molnheim takes a snapshot of each VM first, works through them two at a time, and can restart the ones that need it.</p>
+      <p>Plan it for the night, or let it patch a whole cluster: it empties one host at a time, patches and restarts it, and brings the VMs back.</p>
     </div>
     <figure class="screen"><?= screenshot('patches', 'The Patches page: virtual machines with the number of patches each misses, three of them chosen for installation', '(min-width: 62rem) 46rem, 94vw') ?></figure>
   </div>

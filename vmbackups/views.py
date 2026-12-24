@@ -1,6 +1,8 @@
 # Modified for Molnheim.
 import datetime
+import re
 from collections import Counter
+from contextlib import suppress
 from dataclasses import dataclass
 from urllib.parse import urlencode
 
@@ -11,11 +13,13 @@ from django.db import transaction
 from django.conf import settings
 from django.core.paginator import Paginator
 from django.db.models import Count, F, Q
-from django.http import JsonResponse
+from django.http import JsonResponse, StreamingHttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
-from django.views.decorators.http import require_POST
+from django.utils.http import content_disposition_header
+from django.views.decorators.cache import never_cache
+from django.views.decorators.http import require_GET, require_POST
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import gettext_noop
 from libvirt import libvirtError
@@ -37,6 +41,7 @@ from vrtManager.backup import pool_space, target_pool
 from vrtManager.connection import wvmConnect
 from vrtManager.util import OperationError
 
+from . import files
 from .forms import PolicyForm, RestoreDiskForm, RestoreForm, TargetLimitForm, TargetPoolForm
 from .jobs import _over_names, _over_plan, _proxy, _vm_pool
 from .models import Backup, BackupPolicy, BackupRun, BackupTarget
@@ -558,6 +563,60 @@ def restore_disk(request, uuid):
             return redirect("operations:job", op.pk)
     return render(request, "vmbackups/restore_disk.html", {
         "review": valid and step == "review", "backup": backup, "form": form})
+
+
+def _place(request):
+    """(the file system, or files.OWN for the guest's own layout; the path; the address of both without the path)"""
+    system = request.GET.get("fs", files.OWN)[:200]
+    if system and not re.fullmatch(r"(btrfsvol:)?/dev/[\w./@+:-]+", system):
+        raise OperationError(gettext_noop("This is not a file system"))
+    return system, files.clean(request.GET.get("path", "/")), urlencode({"fs": system}) if system else ""
+
+
+@never_cache
+@superuser_only
+@require_GET
+def browse(request, uuid):
+    """The files in a ready backup."""
+    backup = get_object_or_404(Backup.objects.select_related("target"), uuid=uuid, state=Backup.READY)
+    context = {"backup": backup, "open": "path" in request.GET, "systems": None, "entries": [], "problem": "", "system": "", "path": "/", "base": ""}
+    if context["open"]:
+        reader = files.Reader(backup)
+        try:
+            system, path, context["base"] = _place(request)
+            context.update(system=system, path=path)
+            if request.GET.get("systems"):
+                context["systems"] = reader.systems()
+            else:
+                context["entries"] = [{**vars(entry), "path": f"{path.rstrip('/')}/{entry.name}"} for entry in reader.folder(system, path)]
+        except (OperationError, libvirtError) as err:
+            context["problem"] = error_text(request, err)
+            if not request.GET.get("fs") and context["path"] == "/" and not request.GET.get("systems"):
+                with suppress(OperationError, libvirtError):  # no system of its own: its file systems, one by one
+                    context["systems"] = reader.systems()
+        names = context["path"].strip("/").split("/") if context["path"] != "/" else []
+        context["crumbs"] = [(name, "/" + "/".join(names[:n + 1])) for n, name in enumerate(names)]
+    return render(request, "vmbackups/files.html", context)
+
+
+@never_cache
+@superuser_only
+@require_GET
+def download_file(request, uuid):
+    backup = get_object_or_404(Backup.objects.select_related("target"), uuid=uuid, state=Backup.READY)
+    folder = "folder" in request.GET
+    try:
+        system, path, base = _place(request)
+        with audit(request, None, f"Backup of {backup.vm_name}", f"download {path} of {timezone.localtime(backup.created_at):%Y-%m-%d %H:%M}"):
+            parts = files.Reader(backup).stream(system, path, folder)
+    except (OperationError, libvirtError) as err:
+        messages.error(request, error_text(request, err))
+        return redirect("vmbackups:browse", uuid)
+    name = path.rsplit("/", 1)[-1] or backup.vm_name
+    answer = StreamingHttpResponse(parts, content_type="application/gzip" if folder else "application/octet-stream")
+    answer["Content-Disposition"] = content_disposition_header(True, name + (".tar.gz" if folder else ""))
+    answer["X-Content-Type-Options"] = "nosniff"
+    return answer
 
 
 HISTORY_DAYS = 14  # the days a schedule's runs are shown for

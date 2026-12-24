@@ -1,10 +1,11 @@
 {% load i18n %}{# drawn by static/js/usage_charts.js #}
 <div data-usage-notice></div>
 <p class="text-body-secondary" data-usage-empty hidden>{% trans "Nothing is kept for this time yet. The worker reads the running VMs every five minutes." %}</p>
-{% trans "CPU, % of its vCPUs" as cpu %}{% trans "RAM, % used in the guest" as memory %}{% trans "Disk I/O" as disk %}{% trans "Network" as network %}
+{% trans "CPU, % of its vCPUs" as cpu %}{% trans "RAM, % used in the guest" as memory %}{% trans "Disk I/O" as disk %}{% trans "Network" as network %}{% trans "Disk response time" as wait %}
 <div class="row g-3">
   <section class="col-12"><div class="card"><h2 class="card-header h6">{{ cpu }}</h2><div class="chart position-relative m-3"><canvas data-usage-metric="cpu" role="img" aria-label="{{ cpu }}"></canvas></div></div></section>
   <section class="col-12"><div class="card"><h2 class="card-header h6">{{ memory }}</h2><div class="chart position-relative m-3"><canvas data-usage-metric="memory" role="img" aria-label="{{ memory }}"></canvas></div></div></section>
   <section class="col-12"><div class="card"><h2 class="card-header h6">{{ disk }}</h2><div class="chart position-relative m-3"><canvas data-usage-metric="disk" role="img" aria-label="{{ disk }}"></canvas></div></div></section>
+  <section class="col-12"><div class="card"><h2 class="card-header h6">{{ wait }} <span class="small fw-normal text-body-secondary">{% trans "how long the storage takes for a request" %}</span></h2><div class="chart position-relative m-3"><canvas data-usage-metric="wait" role="img" aria-label="{{ wait }}"></canvas></div></div></section>
   <section class="col-12"><div class="card"><h2 class="card-header h6">{{ network }}</h2><div class="chart position-relative m-3"><canvas data-usage-metric="network" role="img" aria-label="{{ network }}"></canvas></div></div></section>
 </div>

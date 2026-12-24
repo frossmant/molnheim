@@ -2,7 +2,7 @@
 from contextlib import contextmanager
 from datetime import timedelta
 
-from accounts.lockout import locked_usernames
+from accounts.lockout import client_ip, locked_usernames
 from accounts.rights import CATALOG, RIGHT_NAMES, create_places, manages, sees_all, sources, visible_vms, vm_rights
 from accounts.models import ApiToken, GroupQuota, Instance, Role, UserAttributes, UserInstance
 from appsettings.settings import app_settings
@@ -28,6 +28,7 @@ from computes.models import Cluster, Tag
 from instances.models import InstanceTombstone
 from instances.report import workbook
 from logs.audit import audit, changed_fields, snapshot
+from molnheim.proxies import unnamed
 from logs.models import Logs
 from operations import claims
 from operations.utils import busy_message
@@ -754,7 +755,7 @@ def system_health(request):
                 keys[host.hostname] = identity(host.hostname)
             ssh_hosts.append((host, keys[host.hostname]))
         response = render(request, "admin/health.html", {
-            "ssh_hosts": ssh_hosts,
+            "ssh_hosts": ssh_hosts, "address": client_ip(request), "proxy": unnamed(request),
             **report, "installation": installation(settings.BASE_DIR), "recent": jobs.order_by("-created_at")[:6],
             "events": Logs.objects.order_by("-date")[:6],
         })

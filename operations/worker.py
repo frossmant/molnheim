@@ -453,6 +453,10 @@ def periodic():
             "instances.jobs.watch_faults": "Check VM faults",
             "instances.snapshot_schedule.run": "Check snapshot schedules",
             "patches.reader.run": "Check for missing patches",
+            "instances.summary.run": "Send the weekly summary",
+            "power.order.run": "Read the UPSes, and stop or start VMs for a power cut",
+            "patches.plans.run": "Check planned installations of patches",
+            "computes.patch_rounds.run": "Go on with rounds of patching hosts",
             "vmbackups.extras.run": "Test restores and copy backups",
             "vmbackups.schedule.run_schedules": "Check backup schedules and retention",
         }.get(f"{task.__module__}.{task.__name__}", task.__name__)

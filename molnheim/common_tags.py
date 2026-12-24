@@ -48,6 +48,7 @@ ADMINISTRATION = [
     ("users", "manage_users", "admin:user_list", "people", gettext_lazy("Users and access")),
     ("notify", "manage_settings", "notify:targets", "bell", gettext_lazy("Notifications")),
     ("patches", "manage_settings", "patches:settings", "shield-check", gettext_lazy("Patch management")),
+    ("power", None, "power:index", "battery-charging", gettext_lazy("Power cuts")),
     ("logs", "read_logs", "admin:logs", "card-list", gettext_lazy("Logs")),
     ("tags", "manage_tags", "admin:tag_list", "tag", gettext_lazy("Tags")),
     ("cloud", None, "instances:cloud_templates", "cloud", gettext_lazy("Cloud-init")),
@@ -74,6 +75,8 @@ def administration_section(request):
         return "tags"
     if match.view_name.startswith("notify:"):
         return "notify"
+    if match.view_name.startswith("power:"):
+        return "power"
     if match.view_name.startswith("instances:cloud_template"):
         return "cloud"
     return next((section for section, _codename, url, _icon, _title in ADMINISTRATION if url == match.view_name), "")

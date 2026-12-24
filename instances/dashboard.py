@@ -228,7 +228,10 @@ def dashboard_data(request, charts=True):
             start = timezone.now() - timedelta(hours=hours)
             trends(hosts)
             guests = Counter(vm["compute_id"] for vm in context["vms"] if not vm["is_template"])
-            context["level"] = level = levels.overview(names, hosts, guests)
+            shown = levels.fork(names, hosts) if not names and hosts else names
+            context["level"] = level = levels.overview(shown, hosts, guests)
+            if shown != names:  # the first page, but of the only organization, site or cluster there is
+                level.update(depth=0, crumbs=[], query="")
             if names:
                 context["instance_count"] = level["vms"]
                 context["alarms"] = HostAlarm.objects.filter(resolved_at=None, compute__in=hosts).select_related("compute").order_by("-opened_at")
@@ -254,7 +257,7 @@ def dashboard_data(request, charts=True):
                        online=sum(h.fresh and h.sample.online for h in hosts),
                        certificates=certificates(timezone.now()))
     if charts:
-        context["heat"] = heatmap.build(user, names, hosts)
+        context["heat"] = heatmap.build(user, levels.fork(names, hosts) if hosts and not names else names, hosts)
     if user.has_perm("accounts.view_events"):
         events = [(e.at, e.subject, e.detail, e.warning) for e in MonitorEvent.objects.order_by("-at")[:25]]
         events.extend((e.date, e.instance or e.host or e.user, e.message, e.success is False)

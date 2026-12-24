@@ -14,10 +14,10 @@ from lxml import etree
 
 from molnheim.common_tags import binary_size, percent
 
-from .disk_io import rate
+from .disk_io import MAX_WINDOW, REQUESTS, TIMES, rate, wait
 from .models import PoolSample, VMSample
 
-METRICS = ("cpu", "memory", "disk_io", "network")
+METRICS = ("cpu", "memory", "disk_io", "network", "disk_ms")
 KEPT = (*METRICS, "held")
 GUEST_PERIOD = 10  # seconds between a guest's reports of its memory
 HOURS = (24, 168, 720, 8760)
@@ -26,11 +26,11 @@ POINTS = 400  # a series is thinned to about as many
 _last = {}  # the worker's previous counters of each VM: {uuid: (time, cpu ns, {disk: bytes}, {card: bytes})}
 
 
-def _devices(values, kind, first, second):
-    """{device: bytes both ways} of getAllDomainStats' numbered records."""
+def _devices(values, kind, first, second, what="bytes"):
+    """{device: bytes, or another counter, both ways} of getAllDomainStats' numbered records."""
     found = {}
     for i in range(values.get(f"{kind}.count") or 0):
-        one, two = values.get(f"{kind}.{i}.{first}.bytes"), values.get(f"{kind}.{i}.{second}.bytes")
+        one, two = values.get(f"{kind}.{i}.{first}.{what}"), values.get(f"{kind}.{i}.{second}.{what}")
         if one is not None and two is not None:
             found[values.get(f"{kind}.{i}.name", i)] = one + two
     return found
@@ -51,7 +51,8 @@ def note(vm, values, free, now=None):
     now = time.monotonic() if now is None else now
     cpu, cores = values.get("cpu.time"), values.get("vcpu.current")
     disks, cards = _devices(values, "block", "rd", "wr"), _devices(values, "net", "rx", "tx")
-    before, _last[vm.uuid] = _last.get(vm.uuid), (now, cpu, disks, cards)
+    waits = tuple(_devices(values, "block", "rd", "wr", keys[0].partition(".")[2]) for keys in (REQUESTS, TIMES))
+    before, _last[vm.uuid] = _last.get(vm.uuid), (now, cpu, disks, cards, waits)
     sizes = [values[key] for i in range(values.get("block.count") or 0) if (key := f"block.{i}.physical") in values]
     use = {"memory": None if free is None else round(100 - free, 1), "disk_bytes": sum(sizes) if sizes else None}
     size, held = values.get("balloon.current"), values.get("balloon.rss")
@@ -62,6 +63,7 @@ def note(vm, values, free, now=None):
         if cores and cpu is not None and before[1] is not None and cpu >= before[1] and 0 < seconds <= 900:
             use["cpu"] = round(min(100, (cpu - before[1]) / seconds / cores / 1e7), 1)
         use["disk_io"] = rate(before[2], disks, seconds)
+        use["disk_ms"] = wait(before[4], waits) if 0 < seconds <= MAX_WINDOW else None
         moved = rate(before[3], cards, seconds)
         use["network"] = None if moved is None else round(moved * 8, 3)
     if any(value is not None for value in use.values()):
@@ -102,7 +104,7 @@ def retain(now):
 
 
 def series(vm, hours, now=None):
-    """[[ms since 1970, cpu, memory, disk I/O, network]] of the last hours, averaged to about POINTS."""
+    """[[ms since 1970, cpu, memory, disk I/O, network, disk response time]] of the last hours, averaged to about POINTS."""
     now = now or timezone.now()
     start = now - timedelta(hours=hours)
     step = hours * 3600 / POINTS

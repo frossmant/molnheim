@@ -6,6 +6,7 @@
         <li><a class="dropdown-item" href="{% url 'vmbackups:restore' backup.uuid %}">{% trans "As a new VM" %}</a></li>
         {% if backup.instance_id %}<li><a class="dropdown-item" href="{% url 'vmbackups:restore_over' backup.uuid %}">{% trans "Over the VM" %}</a></li>{% endif %}
         {% if user.is_superuser %}<li><a class="dropdown-item" href="{% url 'vmbackups:restore_disk' backup.uuid %}">{% trans "One disk" %}</a></li>
+        <li><a class="dropdown-item" href="{% url 'vmbackups:browse' backup.uuid %}">{% trans "Single files" %}</a></li>
         <li><hr class="dropdown-divider"></li>
         {# reads its files whole: they are there and as written #}
         <li><form method="post" action="{% url 'vmbackups:verify' backup.uuid %}">{% csrf_token %}{% submission_key %}

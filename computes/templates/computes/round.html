@@ -7,12 +7,19 @@
 <div class="d-flex flex-wrap gap-2 align-items-start justify-content-between mb-3">
   <div style="max-width:44rem"><h2 class="h5">{% trans "Rolling maintenance" %}</h2>
   <p class="mb-0 text-body-secondary">{% trans "Patch the hosts one at a time without stopping VMs: move the VMs off a host, patch and restart it, then bring its VMs back before the next host." %}</p></div>
-  <form method="post">{% csrf_token %}
-    {% if round %}<button class="btn btn-outline-secondary" name="action" value="end">{% if finished %}{% trans "Finish the round" %}{% else %}{% trans "End the round" %}{% endif %}</button>
-    {% elif hosts|length > 1 %}<button class="btn btn-primary" name="action" value="start">{% trans "Start a round" %}</button>{% endif %}
+  <form method="post" class="d-flex flex-wrap align-items-center gap-3">{% csrf_token %}
+    {% if round %}{% if round.automatic and not finished %}<button class="btn btn-outline-secondary" name="action" value="by-hand">{% trans "Go on by hand" %}</button>{% endif %}
+    <button class="btn btn-outline-secondary" name="action" value="end">{% if finished %}{% trans "Finish the round" %}{% else %}{% trans "End the round" %}{% endif %}</button>
+    {% elif hosts|length > 1 %}
+    {% if may_patch %}<div class="form-check form-switch mb-0"><input class="form-check-input" type="checkbox" role="switch" id="round-automatic" name="automatic"><label class="form-check-label" for="round-automatic">{% trans "Let the panel do all of it" %}</label></div>
+    <label class="d-flex align-items-center gap-2">{% trans "Install" %} <select class="form-select form-select-sm w-auto" name="which"><option value="security">{% trans "security patches" %}</option><option value="all">{% trans "every patch" %}</option></select></label>{% endif %}
+    <button class="btn btn-primary" name="action" value="start" data-confirm="{% trans "Start the round? With the panel doing all of it, running VMs move live between the hosts, and each host restarts when a patch needs it." %}">{% trans "Start a round" %}</button>{% endif %}
   </form>
 </div>
 {% if round %}<p>{% blocktrans with when=round.started_at|when done=round.done|length all=hosts|length %}Started {{ when }}: {{ done }} of {{ all }} hosts done.{% endblocktrans %}</p>
+{% if round.automatic %}{% if stopped %}<div class="alert alert-warning d-flex flex-wrap align-items-center gap-3" role="alert"><span class="me-auto">{% trans "The round stopped:" %} {{ stopped }}</span>
+  <form method="post">{% csrf_token %}<button class="btn btn-sm btn-primary" name="action" value="go-on">{% trans "Go on" %}</button></form></div>
+{% else %}<div class="alert alert-info" role="status">{% trans "The panel does all of it: it moves the VMs off, has the patches installed, restarts the host if a patch needs it, and brings the VMs back. It takes the next step within a minute of the one before, and stops when something does not go as planned." %}</div>{% endif %}{% endif %}
 {% elif hosts|length < 2 %}<div class="alert alert-info">{% trans "The cluster needs a second host for the VMs to move to." %}</div>{% endif %}
 <ol class="list-group list-group-numbered" id="round">
 {% for host in hosts %}
@@ -26,6 +33,7 @@
       {% elif host.stage == "ready" %}<span class="badge text-bg-warning">{% trans "Ready to patch" %}</span>
       {% elif host.stage == "away" %}<span class="badge text-bg-warning">{% trans "Does not answer" %}</span>
       {% else %}<span class="badge text-bg-warning">{% trans "In maintenance" %}</span>{% endif %}
+      {% if host.patches %}{% include "patches/counts.html" with state=host.patches %}{% endif %}
       <div class="small">
       {% if host.job %}<a href="{% url 'operations:job' host.job.pk %}">{% trans "See the job" %}</a>
       {% elif host.stage == "ready" %}{% trans "No VM runs on it. Patch and restart it now, then bring its VMs back." %}
@@ -35,9 +43,9 @@
       {% if host.away and not host.job %} {% blocktrans count counter=host.away %}{{ counter }} VM moved to another host.{% plural %}{{ counter }} VMs moved to other hosts.{% endblocktrans %}{% endif %}
       </div></div>
       <div class="attention-actions">
-      {% if host.stage == "waiting" and round and not busy %}<a class="btn btn-sm {% if host.pk == next_host.pk %}btn-primary{% else %}btn-outline-primary{% endif %}" href="{% url 'bulk_migrate' host.pk %}?maintenance=on">{% trans "Move its VMs off" %}</a>
+      {% if round.automatic and not stopped %}{% elif host.stage == "waiting" and round and not busy %}<a class="btn btn-sm {% if host.pk == next_host.pk %}btn-primary{% else %}btn-outline-primary{% endif %}" href="{% url 'bulk_migrate' host.pk %}?maintenance=on">{% trans "Move its VMs off" %}</a>
       {% elif host.stage == "occupied" or host.stage == "unknown" %}<a class="btn btn-sm btn-outline-primary" href="{% url 'bulk_migrate' host.pk %}">{% trans "Move its VMs off" %}</a>{% endif %}
-      {% if host.maintenance and not host.job %}
+      {% if host.maintenance and not host.job and not round.automatic %}
       <form method="post" action="{% url 'bring_back' host.pk %}">{% csrf_token %}{% submission_key %}<button class="btn btn-sm {% if host.stage == 'ready' %}btn-primary{% else %}btn-outline-primary{% endif %}"{% if host.stage == "away" %} disabled{% endif %}>{% if host.away %}{% trans "Bring its VMs back" %}{% else %}{% trans "End its maintenance" %}{% endif %}</button></form>
       {% endif %}
       </div></div>
@@ -45,4 +53,4 @@
 {% endfor %}
 </ol>
 {% endblock %}
-{% block script %}{% if busy %}<script src="{% static 'js/round.js' %}"></script>{% endif %}{% endblock %}
+{% block script %}{% if busy or round.automatic %}<script src="{% static 'js/round.js' %}"></script>{% endif %}{% endblock %}

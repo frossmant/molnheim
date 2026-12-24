@@ -1,4 +1,4 @@
-{% load i18n common_tags %}{# drawn for the CPU; heatmap.js draws it for the memory, and how many of the busiest are shown #}
+{% load i18n common_tags %}{# drawn for the CPU; heatmap.js draws it for the memory and the disks, and how many of the busiest are shown #}
 <section class="card mb-3 heatmap" data-widget="Heatmap" id="heatmap" data-many="150"{% if heat.busiest %} data-busiest{% endif %}>
   <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
     <h2 class="h6 mb-0">{% trans "Heatmap of virtual machines" %} <span class="text-body-secondary fw-normal small">{% trans "average of the last hour" %}</span></h2>
@@ -10,6 +10,8 @@
       <div class="btn-group btn-group-sm" role="group" aria-label="{% trans "What the colors show" %}">
         <button type="button" class="btn btn-outline-secondary active" data-heat="cpu" aria-pressed="true">{% trans "CPU" %}</button>
         <button type="button" class="btn btn-outline-secondary" data-heat="memory" aria-pressed="false">{% trans "Memory" %}</button>
+        <button type="button" class="btn btn-outline-secondary" data-heat="disk" aria-pressed="false" title="{% trans "What it reads and writes" %}">{% trans "Disk I/O" %}</button>
+        <button type="button" class="btn btn-outline-secondary" data-heat="wait" aria-pressed="false" title="{% trans "how long the storage takes for a request" %}">{% trans "Disk response" %}</button>
       </div>
     </div>
   </div>
@@ -18,14 +20,14 @@
     <div class="heat-group">
       {% if name %}<h3>{{ name }} <span class="text-body-secondary fw-normal">{{ cells|length }}</span></h3>{% endif %}
       <div class="heat-cells">
-        {% for cell in cells %}<a class="heat-cell" href="{% url 'instances:instance' cell.pk %}" data-step="{{ cell.step }}" data-cpu="{% if cell.cpu is not None %}{{ cell.cpu|stringformat:".2f" }}{% endif %}" data-memory="{% if cell.memory is not None %}{{ cell.memory|stringformat:".2f" }}{% endif %}"
-           title="{{ cell.name }}&#10;{{ cell.host.name }}{% if cell.group %} · {{ cell.group }}{% endif %}&#10;{% trans "CPU" %}: {% if cell.cpu is None %}—{% else %}{{ cell.cpu|floatformat:0 }}%{% endif %}&#10;{% trans "Memory" %}: {% if cell.memory is None %}—{% else %}{{ cell.memory|floatformat:0 }}%{% if cell.held %} ({% trans "held on the host" %}){% endif %}{% endif %}"><span>{{ cell.name }}</span><strong>{% if cell.cpu is None %}—{% else %}{{ cell.cpu|floatformat:0 }}%{% endif %}</strong></a>{% endfor %}
+        {% for cell in cells %}<a class="heat-cell" href="{% url 'instances:instance' cell.pk %}" data-step="{{ cell.step }}" data-cpu="{% if cell.cpu is not None %}{{ cell.cpu|stringformat:".2f" }}{% endif %}" data-memory="{% if cell.memory is not None %}{{ cell.memory|stringformat:".2f" }}{% endif %}" data-disk="{% if cell.disk is not None %}{{ cell.disk|stringformat:".2f" }}{% endif %}" data-wait="{% if cell.wait is not None %}{{ cell.wait|stringformat:".2f" }}{% endif %}"
+           title="{{ cell.name }}&#10;{{ cell.host.name }}{% if cell.group %} · {{ cell.group }}{% endif %}&#10;{% trans "CPU" %}: {% if cell.cpu is None %}—{% else %}{{ cell.cpu|floatformat:0 }}%{% endif %}&#10;{% trans "Memory" %}: {% if cell.memory is None %}—{% else %}{{ cell.memory|floatformat:0 }}%{% if cell.held %} ({% trans "held on the host" %}){% endif %}{% endif %}{% if cell.disk is not None %}&#10;{% trans "Disk I/O" %}: {{ cell.disk|floatformat:1 }} MB/s{% if cell.wait is not None %}, {{ cell.wait|floatformat:1 }} ms{% endif %}{% endif %}"><span>{{ cell.name }}</span><strong>{% if cell.cpu is None %}—{% else %}{{ cell.cpu|floatformat:0 }}%{% endif %}</strong></a>{% endfor %}
       </div>
     </div>
     {% endfor %}
     {% if not heat.read %}<p class="text-body-secondary mb-0{% if not heat.busiest %} mt-3{% endif %}">{% trans "No VM was read in the last hour. The worker reads the running VMs every five minutes." %}</p>{% endif %}
     <div class="heat-legend mt-3" aria-label="{% trans "Legend" %}">
-      <span><i data-step="0"></i>&lt; {{ heat.steps.0 }}%</span>{% for limit in heat.steps %}<span><i data-step="{{ forloop.counter }}"></i>≥ {{ limit }}%</span>{% endfor %}
+      <span><i data-step="0"></i><b>&lt; {{ heat.steps.0 }}%</b></span>{% for limit in heat.steps %}<span><i data-step="{{ forloop.counter }}"></i><b>≥ {{ limit }}%</b></span>{% endfor %}
       <span class="ms-auto">{% if heat.busiest %}{% blocktrans count counter=heat.total with read=heat.read %}{{ read }} of {{ counter }} VM has readings{% plural %}{{ read }} of {{ counter }} VMs have readings{% endblocktrans %}{% else %}{% trans "Outlined: no reading, as when it is shut off" %}{% endif %}</span>
     </div>
   </div>

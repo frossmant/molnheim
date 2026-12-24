@@ -5,6 +5,7 @@ function drawLevelCharts(root = document) {
         if (Chart.getChart(canvas)) continue;
         const points = JSON.parse(canvas.dataset.levelPoints);
         const days = canvas.dataset.metric === 'storage';
+        const span = days ? Number(canvas.dataset.days) : 1;
         const gap = days ? 3 * 86400000 : 45 * 60000;
         const data = [];
         for (const [x, y] of points) {
@@ -20,12 +21,12 @@ function drawLevelCharts(root = document) {
         const line = style.getPropertyValue('--bs-primary').trim();
         const muted = style.getPropertyValue('--bs-secondary-color').trim();
         const now = Date.now(), marks = [];
-        // every sixth hour, or every tenth day, of the reader's own clock
+        // every sixth hour, or every third part of the days, of the reader's own clock
         const mark = new Date(now);
         mark.setHours(days ? 12 : Math.floor(mark.getHours() / 6) * 6, 0, 0, 0);
-        while (mark.getTime() > now - (days ? 30 : 1) * 86400000) {
+        while (mark.getTime() > now - span * 86400000) {
             if (mark.getTime() <= now) marks.unshift(mark.getTime());
-            if (days) mark.setDate(mark.getDate() - 10); else mark.setHours(mark.getHours() - 6);
+            if (days) mark.setDate(mark.getDate() - Math.round(span / 3)); else mark.setHours(mark.getHours() - 6);
         }
         const lang = document.documentElement.lang || undefined;
         const amount = new Intl.NumberFormat(lang, {maximumFractionDigits: 1});
@@ -39,7 +40,7 @@ function drawLevelCharts(root = document) {
                 animation: false, maintainAspectRatio: false,
                 interaction: {mode: 'nearest', axis: 'x', intersect: false},
                 scales: {
-                    x: {type: 'linear', min: now - (days ? 30 : 1) * 86400000, max: now, grid: {display: false},
+                    x: {type: 'linear', min: now - span * 86400000, max: now, grid: {display: false},
                         ticks: {color: muted, maxRotation: 0, callback: x => tick.format(x)},
                         afterBuildTicks: axis => { axis.ticks = marks.map(value => ({value})); }},
                     y: {min: 0, max, border: {display: false}, grid: {color: style.getPropertyValue('--bs-border-color').trim()},

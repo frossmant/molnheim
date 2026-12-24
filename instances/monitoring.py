@@ -20,6 +20,7 @@ from computes import diagnostics, hardware, writeback
 from computes.models import Compute
 from operations.alerts import alert
 from operations.utils import say
+from power import order
 from vrtManager.domstats import domain_stats
 from . import disk_io, usage
 from .activity import busy_vms
@@ -87,7 +88,7 @@ def read(host, busy=(), found=None):
         except (libvirtError, KeyError, TypeError, ZeroDivisionError, ValueError):
             logger.debug("Metric %s unavailable for host %s", key, host.pk)
     try:
-        values["disk_io"], values["disk_iops"] = disk_io.host_rates(host.pk, proxy.wvm, busy)
+        values["disk_io"], values["disk_iops"], values["disk_ms"] = disk_io.host_rates(host.pk, proxy.wvm, busy)
     except (libvirtError, TypeError, ValueError):
         logger.debug("Disk I/O unavailable for host %s", host.pk)
     return values
@@ -272,6 +273,7 @@ def sample():
             if answered:
                 sample_guests(host, busy)
                 usage.note_pools(host)
+                order.note(host)
         except Exception as error:
             logger.warning("Host %s monitoring failed (%s)", host.pk, type(error).__name__)
         finally:

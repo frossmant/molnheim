@@ -34,6 +34,17 @@ def within(hosts, names):
     return [host for host in hosts if all(of(host) == name for (_key, of), name in zip(KEYS, names))]
 
 
+def fork(names, hosts):
+    """The names down to where the hosts first differ, or to their cluster: levels with a single part are passed."""
+    names = list(names)
+    for _key, of in KEYS[len(names):]:
+        parts = {of(host) for host in hosts}
+        if len(parts) != 1:
+            break
+        names.append(parts.pop())
+    return tuple(names)
+
+
 def pool_days():
     """The readings of every pool of the last days, by day."""
     return list(PoolSample.objects.filter(day__gt=timezone.localdate() - timedelta(days=SPACE_DAYS)).order_by("day"))
@@ -67,6 +78,7 @@ def use(hosts, pools):
     cpu = [(sample.cpu, sample.cores or 1) for sample in now if sample.cpu is not None]
     memory = [(sample.memory, sample.ram) for sample in now if sample.memory is not None]
     sized = bool(memory) and all(ram for _percent_used, ram in memory)
+    waits = [(sample.disk_ms, sample.disk_iops or 1) for sample in now if sample.disk_ms is not None]
     disk, requests = ([value for sample in now if (value := getattr(sample, field)) is not None] for field in ("disk_io", "disk_iops"))
     capacity, used = space(hosts, pools)
     ram = sum(ram for _percent_used, ram in memory) if sized else 0
@@ -76,6 +88,7 @@ def use(hosts, pools):
         "memory": round(sum(value * (ram or 1) for value, ram in memory) / sum(ram or 1 for _value, ram in memory)) if memory else None,
         "ram": ram, "ram_used": round(sum(value * ram / 100 for value, ram in memory)) if sized else 0,
         "disk_io": sum(disk) if disk else None, "disk_iops": round(sum(requests)) if requests else None,
+        "disk_ms": round(sum(ms * n for ms, n in waits) / sum(n for _ms, n in waits), 1) if waits else None,
         "storage": _percent(used, capacity), "capacity": capacity, "used": used,
         "online": len(now), "unreachable": sum(host.fresh and not host.sample.online for host in hosts),
         "unknown": sum(not host.fresh for host in hosts), "maintenance": sum(bool(host.maintenance_since) for host in hosts),
@@ -112,9 +125,17 @@ def points(hosts, rows):
     return lines
 
 
+def _span(points):
+    """The days a graph of storage shows: from the first reading, a week at least."""
+    if not points:
+        return SPACE_DAYS
+    return min(SPACE_DAYS, max(7, round((timezone.now().timestamp() * 1000 - points[0][0]) / 86400000) + 1))
+
+
 def charts(use, lines):
     """The boxes of a level's graphs: what each shows now, its lines and the highest of them."""
-    return [{"metric": metric, "now": use[metric], "points": lines[metric], "peak": max(value for _at, value in lines[metric]) if lines[metric] else None}
+    return [{"metric": metric, "now": use[metric], "points": lines[metric], "peak": max(value for _at, value in lines[metric]) if lines[metric] else None,
+             "days": _span(lines[metric]) if metric == "storage" else 1}
             for metric in ("cpu", "memory", "disk_io", "storage")]
 
 

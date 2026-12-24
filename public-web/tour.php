@@ -19,7 +19,7 @@ $parts = [
     'Keep them safe' => [
         'backups' => ['Backups of a cluster', 'Back up one VM or several from the list, or put them on a schedule.', 'The virtual machines of a cluster with their restore points and a Back up button each'],
         'notifications' => ['Where events go', 'As many targets as you need, each with its own events.', 'Four notification targets: e-mail, Rocket.Chat, syslog and SNMP'],
-        'rocketchat' => ['Which events go there', '32 events to choose from, for all hosts or only some clusters or tags.', 'The settings of a Rocket.Chat target beside the list of events'],
+        'rocketchat' => ['Which events go there', '38 events to choose from, for all hosts or only some clusters or tags.', 'The settings of a Rocket.Chat target beside the list of events'],
     ],
     'Run the panel' => [
         'host' => ['Add a host', 'One form for SSH, TCP and TLS. It opens beside the list, and you can test an SSH connection before you save.', 'The form for a new host beside the list of hosts'],

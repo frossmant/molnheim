@@ -72,6 +72,7 @@ urlpatterns = [
     path("jobs/", include("operations.urls")),
     path("notifications/", include("operations.notify_urls")),
     path("patches/", include("patches.urls")),
+    path("power/", include("power.urls")),
     path("metrics", metrics, name="metrics"),
     path("healthz", operations_views.healthz, name="healthz"),
     path("backups/", include("vmbackups.urls")),

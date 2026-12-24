@@ -8,6 +8,7 @@ from vrtManager.domstats import domain_stats
 
 MAX_WINDOW = 15 * 60  # seconds: an older reading is no start for an average
 BYTES, REQUESTS = ("rd.bytes", "wr.bytes"), ("rd.reqs", "wr.reqs")
+TIMES = ("rd.times", "wr.times")  # ns they took
 
 
 def _records(wvm, busy):
@@ -45,18 +46,30 @@ def rate(before, now, seconds, unit=10**6):
     return round(sum(moved) / seconds / unit, 3)
 
 
+def wait(before, now):
+    """The milliseconds a request took on average between two readings, each ({VM and disk: requests}, {.. : ns}); None
+    without a request."""
+    asked = took = 0
+    for key in now[0].keys() & before[0].keys() & now[1].keys() & before[1].keys():
+        requests, time_ = now[0][key] - before[0][key], now[1][key] - before[1][key]
+        if requests > 0 and time_ >= 0:
+            asked, took = asked + requests, took + time_
+    return round(took / asked / 10**6, 2) if asked else None
+
+
 _last = {}  # the worker's previous reading of each host
 
 
 def host_rates(pk, wvm, busy=()):
-    """(MB/s, requests a second) since the worker's previous reading of the host; None for its first."""
+    """(MB/s, requests a second, ms a request took) since the worker's previous reading of the host; None for its first."""
     taken, records = time.monotonic(), _records(wvm, busy)
-    moved, asked = _sums(records, BYTES), _sums(records, REQUESTS)
-    before, _last[pk] = _last.get(pk), (taken, moved, asked)
+    moved, asked, took = (_sums(records, keys) for keys in (BYTES, REQUESTS, TIMES))
+    before, _last[pk] = _last.get(pk), (taken, moved, asked, took)
     if not before:
-        return None, None
+        return None, None, None
     seconds = taken - before[0]
-    return rate(before[1], moved, seconds), rate(before[2], asked, seconds, 1)
+    return rate(before[1], moved, seconds), rate(before[2], asked, seconds, 1), (
+        wait(before[2:], (asked, took)) if 0 < seconds <= MAX_WINDOW else None)
 
 
 def live_reading(wvm, previous=None, busy=()):

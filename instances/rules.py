@@ -4,8 +4,10 @@ panel are BUILTIN; a HealthRule row keeps what an administrator changed of one, 
 import dataclasses
 import re
 import time
+from datetime import timedelta
 from functools import cached_property
 
+from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy, pgettext_lazy
 from lxml import etree
@@ -153,6 +155,18 @@ def _has(path):
     return lambda facts, _item: facts.root.find(path) is not None
 
 
+def _waits(facts, _item):
+    """The shortest mean of the last three readings of a VM that did anything: all of them were as slow at least."""
+    from .models import VMSample
+
+    if not facts.vm:
+        return None
+    since = timezone.now() - timedelta(minutes=18)
+    found = [ms for ms in VMSample.objects.filter(instance=facts.vm, at__gte=since, level=VMSample.RAW).order_by("-at").values_list("disk_ms", flat=True)[:3]
+             if ms is not None]
+    return min(found) if len(found) == 3 else None
+
+
 def _snapshot_age(facts, _item):
     from django.utils import timezone
 
@@ -204,6 +218,7 @@ FIELDS = {
     "hugepages": Field("vm", gettext_lazy("Huge pages"), "bool", _has("memoryBacking/hugepages")),
     "cpu_load": Field("vm", gettext_lazy("CPU use, the last 15 minutes"), "number", lambda f, i: f.loads[0], tab="graphics", unit="%"),
     "memory_free": Field("vm", gettext_lazy("Free memory, the last 15 minutes"), "number", lambda f, i: f.loads[1], tab="graphics", unit="%"),
+    "disk_wait": Field("vm", gettext_lazy("Disk response time, the last 15 minutes"), "number", _waits, tab="graphics", unit="ms"),
     "cpu_peak": Field("vm", gettext_lazy("Highest CPU use of the last month"), "number", lambda f, i: f.peaks[0], tab="processor", unit="%"),
     "memory_peak": Field("vm", gettext_lazy("Highest memory use of the last month"), "number", lambda f, i: f.peaks[1], tab="processor", unit="%"),
     "snapshot_age": Field("vm", gettext_lazy("Age of the oldest snapshot"), "number", _snapshot_age, tab="snapshots", unit=gettext_lazy("days")),
@@ -418,6 +433,10 @@ BUILTIN = {rule.slug: rule for rule in (
         # xgettext:no-python-format
         "The guest reported less than 10% usable memory in four samples. Check for swapping before adding RAM."),
         [when("memory_free", "lt", 10)], "more-memory", page=RESOURCES, level="warning", told=lambda _f, _n, _i, rule: ("RAM", f"<{_limit(rule, 'memory_free') or 0:g}%")),
+    _built_in("slow-storage", "slow-storage", gettext_lazy("Slow storage"), gettext_lazy(
+        "Its disks took this long for a request in three readings in a row. Look at what else uses the storage at that time, such as a backup, "
+        "and at the network to it."),
+        [when("disk_wait", "ge", 50)], "", page=RESOURCES, level="warning", told=lambda _f, _n, _i, rule: ("disk", f"≥{_limit(rule, 'disk_wait') or 0:g} ms")),
     _built_in("cpu-oversized", "oversized-cpu", gettext_lazy("More vCPUs than it uses"), gettext_lazy(
         "The VM never used most of its vCPUs in the last month. Fewer vCPUs are easier for the host to schedule."),
         [when("cpu_peak", "lt", 25), when("vcpus", "gt", 2)], "fewer-vcpus", page=RESOURCES, on_vm=False,

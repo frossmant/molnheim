@@ -5,7 +5,7 @@ import subprocess
 
 from django.core.exceptions import ValidationError
 
-from computes.validators import validate_hostname, validate_login
+from computes.remote import ssh
 from vrtManager.connection import CONN_SSH
 
 TUNED = """if command -v tuned-adm >/dev/null; then
@@ -202,15 +202,8 @@ def parse(text):
 def probe(host, script, timeout):
     if not enabled(host):
         return "", "SSH monitoring disabled"
-    args = ["ssh", "-T", "-o", "BatchMode=yes", "-o", "StrictHostKeyChecking=yes",
-            "-o", "ConnectTimeout=3", "-o", "ForwardAgent=no", "-o", "ClearAllForwardings=yes"]
     try:
-        validate_hostname(host.hostname)
-        validate_login(host.login)
-        if host.login:
-            args += ["-l", host.login]
-        result = subprocess.run([*args, "--", host.hostname, "sh", "-s"], input=script.encode(),
-                                stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=timeout)
+        result = subprocess.run(ssh(host), input=script.encode(), stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=timeout)
     except (OSError, subprocess.SubprocessError, ValidationError):
         return "", "SSH probe unavailable or timed out"
     if result.returncode:

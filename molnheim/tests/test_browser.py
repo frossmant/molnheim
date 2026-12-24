@@ -129,7 +129,7 @@ class BrowserTests(StaticLiveServerTestCase):
                 reverse("instances:cloud_templates"), reverse("instances:cloud_template_new") + "?start=web",
                 reverse("instances:scheduled", args=[self.vm.pk]), reverse("instances:snapshot_schedules"), reverse("instances:snapshot_schedule", args=[self.snapshots.pk]),
                 reverse("add_host"), reverse("compute_update", args=[self.host.pk]), reverse("notify:targets"), reverse("notify:target_new") + "?kind=rocketchat", reverse("notify:target_new") + "?kind=snmp",
-                reverse("accounts:profile"), reverse("appsettings")]
+                reverse("power:index"), reverse("power:add"), reverse("patches:index"), reverse("accounts:profile"), reverse("appsettings")]
 
     def open(self, look, signed_in=True):
         theme, width, height = self.LOOKS[look]

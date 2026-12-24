@@ -1,3 +1,5 @@
 {% load i18n %}{# of an installation: a snapshot first, a restart after #}
 <div class="form-check"><input class="form-check-input" type="checkbox" name="snapshot" id="install-snapshot" value="1" checked><label class="form-check-label" for="install-snapshot">{% trans "Take a snapshot of the VM first" %}</label></div>
 <div class="form-check"><input class="form-check-input" type="checkbox" name="restart" id="install-restart" value="1"><label class="form-check-label" for="install-restart">{% trans "Restart it if a patch needs it" %}</label></div>
+<label class="d-flex align-items-center gap-2">{% trans "Start at" %} <input class="form-control form-control-sm w-auto" type="datetime-local" name="due" title="{% blocktrans %}Empty: now. In the panel's time zone, {{ zone }}.{% endblocktrans %}"></label>
+<div class="form-check"><input class="form-check-input" type="checkbox" name="weekly" id="install-weekly" value="1"><label class="form-check-label" for="install-weekly">{% trans "Repeat every week" %}</label></div>

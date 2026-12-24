@@ -7,6 +7,10 @@
 <a class="btn btn-primary" href="?download=json"><i class="bi bi-download"></i> {% trans "Download diagnostics" %}</a>
 {% endblock %}
 {% block content %}
+{% if proxy %}<div class="alert alert-warning" role="status">
+  <p class="mb-2">{% blocktrans %}A proxy stands in front of the panel, and everyone behind it is seen as {{ proxy }}. Failed sign-ins of all users count together, and the log does not tell where anyone came from.{% endblocktrans %}</p>
+  <p class="mb-1">{% trans "Add this line to .env on the Docker host and recreate the container. Use gateway in the place of the address when it is the one of Docker's own gateway, as for a proxy on the Docker host itself." %}</p>
+  <pre class="mb-0 user-select-all">MOLNHEIM_TRUSTED_PROXIES={{ proxy }}</pre></div>{% endif %}
 <p class="text-body-secondary small">Molnheim {{ version }} · {{ commit|truncatechars:14 }} · Django {{ django }} · {{ database }} · {{ checked_at|when:"s" }}</p>
 <div class="fleet-grid mb-4">
   <div class="fleet-tile">
@@ -56,6 +60,8 @@
 <section class="mt-4">
   <h2 class="h5">{% trans "System" %}</h2>
   <dl class="row text-break">
+    <dt class="col-md-3">{% trans "Your address, as the panel sees it" %}</dt>
+    <dd class="col-md-9"><code>{{ address|default:"—" }}</code></dd>
     <dt class="col-md-3">TLS · {% trans "Expires" %}</dt>
     <dd class="col-md-9">{{ installation.expires|when|default:"—" }}</dd>
     <dt class="col-md-3">TLS · SHA-256</dt>

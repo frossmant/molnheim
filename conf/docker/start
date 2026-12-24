@@ -45,6 +45,7 @@ chmod 600 data/db.sqlite3
 mkdir -p /etc/ssh/ssh_config.d
 runuser -u www-data -- venv/bin/python3 -m computes.from_env > /etc/ssh/ssh_config.d/00-molnheim.conf
 runuser -u www-data -- venv/bin/python3 conf/docker/provision.py
+venv/bin/python3 -m molnheim.proxies > /etc/nginx/molnheim-proxies.inc
 : > /etc/nginx/molnheim-tls.inc
 if [ -s config/tls/molnheim.crt ]; then
     cat > /etc/nginx/molnheim-tls.inc <<'TLS'

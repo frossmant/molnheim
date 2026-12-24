@@ -11,5 +11,5 @@
     <div class="progress"><div class="progress-bar{% if use.storage >= 90 %} bg-danger{% elif use.storage >= 75 %} bg-warning{% endif %}" style="width:{{ use.storage|default_if_none:0 }}%"></div></div>
     <small>{% if use.capacity %}{{ use.used|binary_size }} / {{ use.capacity|binary_size }}{% else %}{% trans "No pool read yet" %}{% endif %}</small></div>
   <div class="fleet-tile"><span><i class="bi bi-speedometer2"></i>{% trans "Disk I/O" %}</span><strong>{% if use.disk_io is None %}—{% else %}{{ use.disk_io|rate }} MB/s{% endif %}</strong>
-    <small>{% if use.disk_iops is not None %}{{ use.disk_iops|floatformat:"0g" }} IOPS · {% endif %}{% trans "read and written by the VMs" %}</small></div>
+    <small>{% if use.disk_iops is not None %}{{ use.disk_iops|floatformat:"0g" }} IOPS · {% endif %}{% if use.disk_ms is not None %}<span title="{% trans "how long the storage takes for a request" %}">{{ use.disk_ms|floatformat:"-1" }} ms</span> · {% endif %}{% trans "read and written by the VMs" %}</small></div>
 </div>

@@ -13,6 +13,9 @@ const healthFilters = (() => {
     const rest = document.getElementById('health-rest');
     if (rest) rest.onclick = () => { whole = true; update(); };
     function update() {
+        const set = selects.filter(select => select.value).length;
+        on.hidden = !set;
+        on.textContent = set;
         for (const [index, select] of location.entries()) {
             const previous = select.value;
             const eligible = scopes().filter(row => matches(row, location.slice(0, index)));
@@ -61,7 +64,10 @@ const healthFilters = (() => {
         }
     }
     bar.addEventListener('change', update);
-    bar.querySelector('button').onclick = () => {
+    // on a phone the choices are folded in (molnheim.css)
+    const toggle = bar.querySelector('[data-filters-toggle]'), on = bar.querySelector('[data-filters-on]');
+    toggle.onclick = () => toggle.setAttribute('aria-expanded', String(bar.classList.toggle('filters-open')));
+    bar.querySelector('[data-filters-clear]').onclick = () => {
         for (const select of selects) select.value = '';
         for (const button of document.querySelectorAll('#kinds [aria-pressed=true]')) button.click();
         update();

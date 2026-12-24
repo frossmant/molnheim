@@ -4,6 +4,16 @@
 
 ### Fixes
 
+- Shut VMs down before a UPS's battery is empty (Administration, Power cuts). The panel reads UPSes from a NUT server, such as a Synology or QNAP NAS, stops the VMs of the hosts they feed, can power the hosts off, and starts the VMs again when the power is back.
+- Give VMs a start order. When their host has restarted, the panel starts those that ran before, one number after the other.
+- Download single files or folders out of a VM's backup (a backup's Restore menu, Single files). A host of the backup's target opens it read-only with guestfish.
+- Install patches at a chosen time, once or every week. Snapshots taken before patches are deleted a week after the installation went well; a setting changes the days, or keeps them.
+- Patch all hosts of a cluster by itself in a round of Rolling maintenance: each host's VMs move off, its patches are installed, it restarts if a patch needs it, and the VMs come back before the next host. Anything unexpected stops the round.
+- Measure how long the disks of hosts and VMs take to answer. It is in the graphs, the heatmap, the Prometheus metrics and the rules, and Health lists VMs whose storage takes 50 ms or more.
+- Send a weekly summary on Monday morning to the notification targets that choose it: backups, storage that fills, missing patches, alarms and what needs attention.
+- Log the address of the client behind a reverse proxy, once the proxy is named in `MOLNHEIM_TRUSTED_PROXIES`. System health shows the address the panel sees, and warns while it is the proxy's.
+- Open the dashboard on the cluster when there is only one organization, with lower count tiles and storage graphs that begin at their first reading.
+- Fold the Health filters on a phone, scroll its tabs, and show patches as cards there.
 - Install patches from Health, Patches (once allowed under Administration, Patch management): the security patches or all of them on the chosen VMs and hosts, or chosen patches of one. SUSE Multi-Linux Manager or Uyuni installs them; the panel takes a snapshot of the VM first and restarts it if a patch needs it, when asked to. A host must be in maintenance.
 - Three or more findings with one cause are one line of the Needs attention list. It opens to each of them, and can be acknowledged as a whole.
 - Choose the hosts whose hardware is read over SSH on the Settings page, under Monitoring, or on the host's form. The ones `MOLNHEIM_HARDWARE_HOSTS` named are taken over by the update; the variable is no longer used.

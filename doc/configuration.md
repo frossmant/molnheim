@@ -131,7 +131,7 @@ A proxy that ends TLS sends `X-Forwarded-Proto: https`.
 Failed logins are counted per client address, so the panel must see the real one, over HTTP too:
 
 - **Only the bundled nginx:** nothing more; it passes the client address in `X-Real-IP`.
-- **A proxy in front of the bundled nginx:** set nginx's `set_real_ip_from` / `real_ip_header` for that proxy, or all clients share its address.
+- **A proxy in front of the bundled nginx:** name it in `MOLNHEIM_TRUSTED_PROXIES` in `.env` and recreate the container, or all clients share its address. It takes addresses and networks, separated by commas. `gateway` stands for the container's gateway: that is what Docker shows for a proxy on the Docker host itself, such as a NAS's own reverse proxy. The proxy must send `X-Forwarded-For`. Only name proxies that every client goes through: with `gateway`, a client that reaches the published port directly could give itself another address, so publish the port on 127.0.0.1 or an address only the proxy uses. **Administration → System health** shows the address the panel sees for you.
 - **A proxy that replaces the bundled nginx:** it sets `X-Real-IP` itself. On another machine (gunicorn bound beyond 127.0.0.1), it must also be in `LOGIN_TRUSTED_PROXIES` in [`config/local_settings.py`](#local-settings).
 
 ## Cloud-init datasource
@@ -193,6 +193,8 @@ For each target choose:
 - **How**: whether the end of a problem is told too, and for how long the same event of the same VM or host is not sent again.
 
 **Save and send a test** tries a target. UDP gives no answer, so look at the receiver for a syslog or SNMP test. Tokens, passwords and webhook addresses are not shown again after they are saved.
+
+**Weekly summary** is an event as the others, chosen for no target at first. On Monday from 07:00, in the panel's time zone, it tells of the past week: backups taken and failed, VMs without a current backup, storage pools that fill, what grew the most, missing security patches, host alarms, and how much needs attention.
 
 The alert addresses and webhook of earlier versions became targets with the update.
 
@@ -327,7 +329,27 @@ Under **Administration → Patch management**, connect a SUSE Multi-Linux Manage
   - **Restart it if a patch needs it** has the server restart the system when a patch asks for it.
   - A host must be in maintenance, and it is restarted only while none of its VMs runs.
   - A system that has not begun within 45 minutes is off or does not report to the server: the installation is withdrawn, and the job fails.
+  - **Start at** plans the installation for a time in the panel's time zone, and **Repeat every week** does it again each week. The page lists what is planned. One that cannot start within six hours of its time, as while another job holds the VM, is left out and told of. It runs for the superuser who planned it, while that user is active.
+  - A snapshot taken before patches is deleted 7 days after an installation that went well. **Keep patch snapshots** on the Settings page changes the days; 0 keeps them. The snapshot of a failed installation stays, and one the VM was taken back to.
+- To patch all hosts of a cluster, open **Infrastructure → Cluster → Rolling maintenance** and let the panel do all of it. For each host in turn it moves the running VMs to the others, installs the patches, restarts the host if a patch needs it, waits until it answers, and brings the VMs back. It stops, with the host left in maintenance, when a VM cannot move, an installation fails or a host has not answered for 45 minutes. The page tells why, and lets you go on or finish by hand.
 - Rules can ask for **Missing security patches**, **Missing patches** and **Restart needed after patches**.
+
+### Power cuts and start order
+
+**Administration → Power cuts** is for superusers. The job worker does the work, apart from the jobs, so a queue of backups does not hold it up. Run the panel on a machine that is not one of the hosts it stops: one that runs there would be stopped itself, and could start nothing.
+
+**Start order.** Give VMs a number. When their host has restarted, the panel starts those that ran at its last reading (every five minutes), number 1 first, and waits the given seconds before the next number. It tries a VM for five minutes, as its storage may come up after the host. VMs that were off stay off, and a host in maintenance is left alone. Turn off autostart of these VMs, or libvirt starts them at once. Without the panel nothing starts them.
+
+**UPS.** The panel reads a UPS every minute from a NUT server (Network UPS Tools, TCP port 3493), without a password.
+
+- On a Synology NAS: **Control Panel → Hardware & Power → UPS → Enable network UPS server**, then add the panel's address under **Permitted DiskStation Devices**. The UPS is called `ups`. On a QNAP NAS it is `qnapups`.
+- On battery, the VMs of the hosts are shut down after the minutes you choose, or once the battery lasts for fewer minutes than you choose, or when the UPS says that its battery is low. Also when the NUT server goes silent for three minutes while on battery. Choose less than the NAS itself waits before it stops, so that storage and panel outlive the VMs.
+- VMs without a number go first, then the highest number, and number 1 last. Each number waits until its VMs are off, for at most the seconds you choose. A VM that does not shut down is left running, not forced off, and is named on the page.
+- **Power off the hosts too** runs `systemctl poweroff` over SSH as root, or with `sudo -n`. Hosts with another connection type are not powered off. For the hosts to come back by themselves, set their BIOS to start when power returns.
+- When mains power has been back for two minutes and the host answers, the VMs that were stopped start again, number 1 first and those without a number last. **Stop here** on the page leaves them off.
+- A host fed by two UPSes is stopped only when both say so.
+
+Try it with a UPS that feeds a test host before you rely on it. Notification targets can choose **UPS runs on battery**, **Shutting down for a power cut**, **UPS does not answer** and **VMs started in order**.
 
 ### Live host statistics
 

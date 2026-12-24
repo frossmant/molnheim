@@ -238,7 +238,8 @@ class IndexTests(TransactionTestCase):
         ready = Backup.objects.get(vm_name="web1")
         self.assertEqual(links, [reverse("vmbackups:restore", args=[ready.uuid]),
                                  reverse("vmbackups:restore_over", args=[ready.uuid]),
-                                 reverse("vmbackups:restore_disk", args=[ready.uuid])])
+                                 reverse("vmbackups:restore_disk", args=[ready.uuid]),
+                                 reverse("vmbackups:browse", args=[ready.uuid])])
         Backup.objects.filter(pk=ready.pk).update(instance=None)
         page = lxml_html.fromstring(self.client.get(reverse("vmbackups:index")).content)
         self.assertNotIn(reverse("vmbackups:restore_over", args=[ready.uuid]),

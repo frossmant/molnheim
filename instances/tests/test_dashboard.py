@@ -288,6 +288,7 @@ class DashboardTests(TestCase):
     def test_the_heatmap_has_the_busiest_then_all_of_a_level(self):
         Compute.objects.filter(pk=self.host.pk).update(customer="Acme", datacenter="North", cluster="A")
         busy = Instance.objects.create(compute=self.host, name="busy", uuid="heat-1")
+        elsewhere = Compute.objects.create(name="far", hostname="192.0.2.3", type=4, login="r", password="x", customer="Other", datacenter="South", cluster="B")
         VMSample.objects.create(instance=busy, at=timezone.now(), cpu=90, memory=None, held=40)
         VMSample.objects.create(instance=busy, at=timezone.now() - timedelta(hours=2), cpu=1)
         heat = self.client.get("/").context["heat"]
@@ -297,6 +298,10 @@ class DashboardTests(TestCase):
         (name, cells), = heat["groups"]
         self.assertEqual((name, [one["name"] for one in cells]), (self.host.name, ["busy", self.vm.name]))
         self.assertFalse(self.client.get("/", {"customer": "Nobody"}).context["heat"]["total"])
+        elsewhere.delete()  # the only cluster there is: the first page is that one's
+        page = self.client.get("/").context
+        self.assertEqual((page["level"]["depth"], [card["name"] for card in page["level"]["cards"]]), (0, ["A"]))
+        self.assertEqual([name for name, _cells in page["heat"]["groups"]], [self.host.name])
         self.client.force_login(get_user_model().objects.create_user("sees-none"))
         self.assertFalse(self.client.get("/").context["heat"]["total"])
 

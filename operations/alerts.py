@@ -68,7 +68,7 @@ def message(target, row):
     """The alert in the target's language, as the senders take it: text by name."""
     with translation.override(target.language or settings.LANGUAGE_CODE):
         found = {
-            "subject": words(row.subject), "text": words(row.text), "event": row.event, "level": row.level, "resolved": row.resolved,
+            "subject": words(row.subject), "text": "\n".join(words([each]) for each in row.text) if row.event == "panel.summary" else words(row.text), "event": row.event, "level": row.level, "resolved": row.resolved,
             "name": _(EVENTS[row.event].name) if row.event in EVENTS else row.event,
             "time": timezone.localtime(row.created_at or timezone.now()).isoformat(timespec="milliseconds"),
             "host": row.host, "vm": row.vm, "uuid": row.uuid, "user": row.username,

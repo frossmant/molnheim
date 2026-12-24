@@ -170,4 +170,6 @@ Users with the **Can back up instances** permission back up the VMs they may cha
 
 ### Verifying
 
+**Single files** (a ready backup's Restore menu, superusers) lists the folders of a backup, and downloads a file, or a folder as `.tar.gz`. A host of the backup's target opens the disks read-only in a small VM of its own, so nothing on the VM or in the backup changes. The host needs `guestfish` (package `guestfs-tools` or `libguestfs-tools`; openSUSE and SLES: `guestfs-tools`), an SSH connection in the panel, and an SSH user that may read the backup files, usually root. Each folder takes some seconds. Encrypted disks cannot be opened. Every download is in the log.
+
 **Verify** (a ready backup's Restore menu, superusers) reads the backup's files whole from the target, with those of the backups it builds on: each must be there at its size and format, an incremental disk on its base's file, and every file with the SHA-256 it had when written or, for a disk, at its first verification (recorded then; a disk changed since is reported). What is wrong marks the backup **Damaged**; the job can be cancelled.

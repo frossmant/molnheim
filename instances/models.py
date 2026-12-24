@@ -685,6 +685,7 @@ class HostSample(models.Model):
     storage = models.PositiveSmallIntegerField(null=True)  # space used in the fullest active pool, %
     disk_io = models.FloatField(null=True)  # what its VMs read and write together, MB/s
     disk_iops = models.FloatField(null=True)  # and in how many requests a second
+    disk_ms = models.FloatField(null=True)  # how long the storage took for one
     # how large the host is: what the levels of the dashboard weigh cpu and memory by
     cores = models.PositiveIntegerField(null=True)
     ram = models.BigIntegerField(null=True)  # bytes
@@ -712,11 +713,17 @@ class VMSample(models.Model):
     held = models.FloatField(null=True)  # % of its RAM the host holds for it: what is shown of a guest that reports none
     disk_io = models.FloatField(null=True)  # MB/s, read and written
     network = models.FloatField(null=True)  # Mbit/s, in and out
+    disk_ms = models.FloatField(null=True)  # how long its storage took for a request
     disk_bytes = models.BigIntegerField(null=True)  # what its disks take on their storage
 
     class Meta:
         indexes = [models.Index(fields=["instance", "at"], name="vm_sample_series"),
                    models.Index(fields=["level", "at"], name="vm_sample_retention")]
+
+
+class SentSummary(models.Model):
+    """The mornings a weekly summary was sent (instances.summary): once each."""
+    day = models.DateField(unique=True)
 
 
 class HealthRule(models.Model):

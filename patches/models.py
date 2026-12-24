@@ -63,3 +63,26 @@ class Advisory(models.Model):
     """The CVEs a security patch closes, asked for once."""
     name = models.CharField(max_length=255, unique=True)
     cves = models.JSONField(default=list)
+
+
+class PatchPlan(models.Model):
+    """An installation at a chosen time, once or every week (patches.plans)."""
+    state = models.ForeignKey(PatchState, on_delete=models.CASCADE, related_name="plans")
+    due = models.DateTimeField(db_index=True)
+    weekly = models.BooleanField(default=False)
+    which = models.CharField(max_length=10)
+    names = models.JSONField(default=list)
+    restart = models.BooleanField(default=False)
+    snapshot = models.BooleanField(default=False)
+    owner = models.ForeignKey("auth.User", null=True, on_delete=models.SET_NULL, related_name="+")
+
+
+class BeforeSnapshot(models.Model):
+    """A snapshot taken before an installation; installed_at: when that went well, from which its days count."""
+    instance = models.ForeignKey(Instance, on_delete=models.CASCADE, related_name="+")
+    name = models.CharField(max_length=255)
+    owner = models.ForeignKey("auth.User", null=True, on_delete=models.SET_NULL, related_name="+")
+    installed_at = models.DateTimeField(null=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["instance", "name"], name="one_snapshot_before_patches")]

@@ -2,8 +2,9 @@ from django.contrib import messages
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
+from django.utils.dateparse import parse_datetime
 from django.utils.translation import gettext as _
-from django.utils.translation import gettext_noop
+from django.utils.translation import ngettext
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 from libvirt import libvirtError
@@ -16,10 +17,10 @@ from operations.claims import Busy
 from operations.utils import busy_message
 from vrtManager.util import OperationError
 
-from . import install, reader
+from . import plans, reader
 from .client import PatchError
 from .forms import ServerForm
-from .models import Advisory, PatchServer, PatchState
+from .models import Advisory, PatchPlan, PatchServer, PatchState
 
 
 @never_cache
@@ -31,6 +32,7 @@ def index(request):
     known = [state for state in states if state.instance_id or state.compute_id]
     return render(request, "patches/index.html", {
         "tab": "patches", "server": PatchServer.current(), "states": known, "strangers": [state for state in states if state.host is None],
+        "plans": PatchPlan.objects.select_related("state__instance").order_by("due", "state__name"), "zone": timezone.get_current_timezone_name(),
         "missing": Instance.objects.filter(is_template=False, patch_state=None).select_related("compute").order_by("name"),
         "totals": {"security": sum(state.security > 0 for state in known), "reboot": sum(state.reboot for state in known),
                    "clean": sum(not state.total and state.read_at is not None for state in known)}})
@@ -43,17 +45,42 @@ def detail(request, pk):
     state = get_object_or_404(PatchState.objects.select_related("instance__compute", "compute"), pk=pk)
     cves = dict(Advisory.objects.filter(name__in=state.security_names).values_list("name", "cves"))
     return render(request, "patches/detail.html", {
-        "tab": "patches", "state": state, "server": PatchServer.current(),
+        "tab": "patches", "state": state, "server": PatchServer.current(), "zone": timezone.get_current_timezone_name(),
         "patches": [{**patch, "cves": cves.get(patch["name"], [])} for patch in state.patches]})
 
 
-def _before(request, state, key):
-    """The job that takes a snapshot of the VM first, or None for a host."""
-    if state.instance is None:
-        return None
-    return jobs.submit("snapshot.create", request.user, {
-        "instance": state.instance_id, "name": f"before-patches-{timezone.localtime():%Y%m%d-%H%M}",
-        "description": gettext_noop("Taken before patches were installed"), "external": True}, f"{key}-s")
+def _plan(request, states, due):
+    """The same installations, at the time given in the panel's time zone."""
+    if due is None or timezone.is_aware(due) or timezone.make_aware(due) <= timezone.now():
+        messages.error(request, _("Choose a time to come."))
+        return redirect("patches:index")
+    due, count = timezone.make_aware(due), 0
+    try:
+        params = jobs.get_kind("patches.install").normalize({"state": 0, "which": request.POST.get("which", ""), "names": request.POST.getlist("patch")})
+    except OperationError as error:
+        messages.error(request, str(error))
+        return redirect("patches:index")
+    for state in states:
+        if state.compute_id:
+            messages.error(request, _("%(host)s is a host: use Rolling maintenance of its cluster, which moves its VMs away first.") % {"host": state.compute.name})
+            continue
+        with audit(request, state.host, f"Patches of {state.name}", f"plan their installation for {timezone.localtime(due):%Y-%m-%d %H:%M}"):
+            PatchPlan.objects.create(state=state, due=due, weekly="weekly" in request.POST, which=params["which"], names=params["names"],
+                                     restart="restart" in request.POST, snapshot="snapshot" in request.POST, owner=request.user)
+        count += 1
+    if count:
+        messages.success(request, ngettext("%(count)s installation is planned for %(when)s.", "%(count)s installations are planned for %(when)s.", count) % {
+            "count": count, "when": f"{timezone.localtime(due):%Y-%m-%d %H:%M}"})
+    return redirect("patches:index")
+
+
+@superuser_only
+@require_POST
+def forget_plan(request, pk):
+    plan = get_object_or_404(PatchPlan.objects.select_related("state__instance__compute"), pk=pk)
+    with audit(request, plan.state.host, f"Patches of {plan.state.name}", "cancel their planned installation"):
+        plan.delete()
+    return redirect("patches:index")
 
 
 @superuser_only
@@ -63,15 +90,15 @@ def install_patches(request):
     base, ids = request.POST.get("submission_key", ""), [pk for pk in request.POST.getlist("state") if pk.isdecimal() and len(pk) <= 18]
     if len(base) < 8 or len(base) > 40:
         return HttpResponse(status=400)
-    queued = []
+    queued, due = [], parse_datetime(request.POST.get("due", ""))
     states = PatchState.objects.select_related("instance__compute", "compute").exclude(instance=None, compute=None).filter(pk__in=ids[:500]).order_by("name")
+    if request.POST.get("due"):
+        return _plan(request, states, due)
     for state in states:
         name, key = (state.instance or state.compute).name, f"{base}-{state.pk}"
-        params = {"state": state.pk, "which": request.POST.get("which", ""), "names": request.POST.getlist("patch"), "restart": "restart" in request.POST}
+        params = {"which": request.POST.get("which", ""), "names": request.POST.getlist("patch"), "restart": "restart" in request.POST}
         try:
-            install.InstallPatches().plan(request.user, jobs.get_kind("patches.install").normalize(params))  # refused before its snapshot is taken
-            before = _before(request, state, key) if "snapshot" in request.POST else None
-            queued.append(jobs.submit("patches.install", request.user, {**params, "snapshot": before.pk if before else ""}, key))
+            queued.append(plans.submit(request.user, state, params, key, "snapshot" in request.POST))
         except Busy as busy:
             messages.error(request, f"{name}: {busy_message(busy, request.user)}")
         except (OperationError, libvirtError, jobs.SubmissionConflict) as error:

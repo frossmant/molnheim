@@ -2,7 +2,7 @@
 panel, and its VMs come back before the next host's turn."""
 from django.contrib import messages
 from django.db import transaction
-from django.db.models import Q
+from django.db.models import F, Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.http import urlencode
@@ -15,7 +15,7 @@ from logs.audit import audit
 from molnheim.middleware import error_text, same_origin_referer
 from operations import claims, jobs
 from operations.models import Operation
-from operations.utils import busy_message
+from operations.utils import busy_message, words
 
 from . import inventory as fleet_tree
 from .jobs import brought_away, parallel_limit
@@ -37,6 +37,32 @@ def stage(compute, done):
     return "done" if compute.pk in done else "waiting", None
 
 
+def _states(cluster):
+    """{host: what the patch management knows of it, or None}"""
+    from patches.models import PatchState
+
+    hosts = [host for host in Compute.objects.order_by("name").prefetch_related("tags") if cluster.contains(host)]
+    known = {state.compute_id: state for state in PatchState.objects.filter(compute__in=hosts)}
+    return {host: known.get(host.pk) for host in hosts}
+
+
+def _may_patch():
+    from patches.models import PatchServer
+
+    server = PatchServer.current()
+    return bool(server and server.enabled and server.installs)
+
+
+def _refusal(cluster):
+    """Why the hosts cannot be patched by the panel, or None."""
+    if not _may_patch():
+        return _("Installing patches is turned off under Administration, Patch management")
+    unknown = [host.name for host, state in _states(cluster).items() if state is None]
+    if unknown:
+        return _("The patch management does not know these hosts: %(names)s") % {"names": ", ".join(unknown)}
+    return None
+
+
 @superuser_only
 @require_http_methods(["GET", "POST"])
 def cluster_maintenance(request):
@@ -47,8 +73,21 @@ def cluster_maintenance(request):
     if request.method == "POST":
         with audit(request, None, f"Cluster {cluster.name}", "maintenance round") as entry:
             if request.POST.get("action") == "start":
-                _round, made = MaintenanceRound.objects.get_or_create(cluster=cluster)
-                entry.action, entry.skip = "start a maintenance round", not made
+                automatic = request.POST.get("automatic") == "on"
+                if automatic and (refused := _refusal(cluster)):
+                    entry.skip = True
+                    messages.error(request, refused)
+                    return redirect(here)
+                row, made = MaintenanceRound.objects.get_or_create(cluster=cluster, defaults={
+                    "automatic": automatic, "which": "all" if request.POST.get("which") == "all" else "security", "owner": request.user, "tries": 1})
+                entry.action, entry.skip = "start a round of patching its hosts" if automatic else "start a maintenance round", not made
+            elif request.POST.get("action") == "go-on":
+                went = MaintenanceRound.objects.filter(cluster=cluster).exclude(stopped=[]).update(
+                    stopped=[], step={}, owner=request.user, tries=F("tries") + 1)
+                entry.action, entry.skip = "go on with the round of patching its hosts", not went
+            elif request.POST.get("action") == "by-hand":
+                went = MaintenanceRound.objects.filter(cluster=cluster, automatic=True).update(automatic=False, stopped=[], step={})
+                entry.action, entry.skip = "go on with the maintenance round by hand", not went
             elif request.POST.get("action") == "end":
                 ended, _rows = MaintenanceRound.objects.filter(cluster=cluster).delete()
                 entry.action, entry.skip = "end the maintenance round", not ended
@@ -63,7 +102,11 @@ def cluster_maintenance(request):
         host.stage, host.job = stage(host, done)
         host.away = len(brought_away(host)) if host.maintenance else 0
     busy = any(host.stage not in ("done", "waiting") for host in hosts)
+    states = {host.pk: state for host, state in _states(cluster).items()}
+    for host in hosts:
+        host.patches = states.get(host.pk)
     return render(request, "computes/round.html", {
+        "may_patch": _may_patch(), "stopped": words(current.stopped) if current and current.stopped else "",
         **navigation, "cluster": cluster, "round": current, "hosts": hosts, "busy": busy,
         "finished": bool(hosts) and all(host.stage == "done" for host in hosts),
         "next_host": None if busy else next((host for host in hosts if host.stage == "waiting"), None)})

@@ -1,7 +1,7 @@
-// The kept use of VMs (instances/usage.py): four charts in a [data-usage] element, a line per VM.
+// The kept use of VMs (instances/usage.py): five charts in a [data-usage] element, a line per VM.
 // drawUsage(box, [url], hours) reads and draws; again for another range or other VMs.
 (() => {
-    const metrics = [['cpu', '%', 100], ['memory', '%', 100], ['disk', 'MB/s'], ['network', 'Mbit/s']];
+    const metrics = [['cpu', '%', 100], ['memory', '%', 100], ['disk', 'MB/s'], ['network', 'Mbit/s'], ['wait', 'ms']];
     const colour = i => 'hsl(' + (i * 137 + 213) % 360 + ' 70% ' +
         (getComputedStyle(document.documentElement).getPropertyValue('--chart-lightness').trim() || '40%') + ')';
     const day = 86400000;

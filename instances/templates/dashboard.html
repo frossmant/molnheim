@@ -29,23 +29,23 @@
 </section>
 {% endif %}
 <div id="fleet-summary" data-widget="Overview"><h2 class="visually-hidden">{% trans "Overview" %}</h2>
-  <div class="fleet-grid mb-3">
+  <div class="fleet-grid fleet-slim mb-3">
     <div class="fleet-tile"><span><i class="bi bi-pc-display"></i>{% trans "Virtual machines" %}</span><strong id="instance-total">{{ instance_count }}</strong>
       <small id="instance-counts" data-url="{% url 'instances:states' %}?counts=1{% if level.depth %}&amp;{{ level.query }}{% endif %}">
         <span data-count="online">—</span> {% trans "online" %} · <span data-count="offline">—</span> {% trans "offline" %}
         <span hidden> · <span data-count="paused"></span> {% trans "paused" %}</span>
         <span hidden> · <span data-count="unknown"></span> {% trans "unknown" %}</span>
-      </small><a href="{% url 'instances:index' %}{% if level.depth %}?{{ level.query }}{% endif %}">{% trans "View all" %}</a></div>
+      </small><a class="stretched-link" href="{% url 'instances:index' %}{% if level.depth %}?{{ level.query }}{% endif %}"><span class="visually-hidden">{% trans "View all" %}</span></a></div>
     {% if perms.accounts.monitor_hosts %}
       <div class="fleet-tile"><span><i class="bi bi-hdd-network"></i>{% trans "Hosts" %}</span><strong>{{ hosts|length }}</strong>
-        <small>{{ online }} {% trans "online" %} · {{ offline }} {% trans "offline" %}{% if unknown_hosts %} · {{ unknown_hosts }} {% trans "unknown" %}{% endif %}</small>{% if user.is_superuser %}<a href="{% url 'computes' %}">{% if hosts %}{% trans "Manage hosts" %}{% else %}{% trans "Add host" %}{% endif %}</a>{% endif %}</div>
+        <small>{{ online }} {% trans "online" %} · {{ offline }} {% trans "offline" %}{% if unknown_hosts %} · {{ unknown_hosts }} {% trans "unknown" %}{% endif %}</small>{% if user.is_superuser %}<a class="stretched-link" href="{% url 'computes' %}"><span class="visually-hidden">{% if hosts %}{% trans "Manage hosts" %}{% else %}{% trans "Add host" %}{% endif %}</span></a>{% endif %}</div>
     {% endif %}
     {% if level.depth %}
-    <div class="fleet-tile"><span><i class="bi bi-bell"></i>{% trans "Alarms" %}</span><strong class="{% if level.alarms %}text-danger{% endif %}">{{ level.alarms }}</strong><small>{% trans "Open on these hosts" %}</small>{% if user.is_superuser %}<a href="{% url 'alarms' %}">{% trans "See them" %}</a>{% endif %}</div>
+    <div class="fleet-tile"><span><i class="bi bi-bell"></i>{% trans "Alarms" %}</span><strong class="{% if level.alarms %}text-danger{% endif %}">{{ level.alarms }}</strong><small>{% trans "Open on these hosts" %}</small>{% if user.is_superuser %}<a class="stretched-link" href="{% url 'alarms' %}"><span class="visually-hidden">{% trans "See them" %}</span></a>{% endif %}</div>
     {% else %}
-    <div class="fleet-tile"><span><i class="bi bi-activity"></i>{% trans "Active jobs" %}</span><strong>{{ active }}</strong><a href="{% url 'operations:jobs' %}">{% trans "All jobs" %}</a></div>
-    <div class="fleet-tile"><span><i class="bi bi-exclamation-circle"></i>{% trans "Needs attention" %}</span>{% if user.is_superuser %}<strong class="{% if attention_count %}text-danger{% endif %}">{{ attention_count }}</strong><small>{% trans "Virtual machines, jobs and hosts" %}</small><a href="{% url 'attention' %}">{% trans "See them" %}</a>
-      {% else %}<strong class="{% if failed_count %}text-danger{% endif %}">{{ failed_count }}</strong><small>{% trans "Failed or uncertain jobs" %}</small><a href="{% url 'operations:jobs' %}?tab=failed">{% trans "See them" %}</a>{% endif %}</div>
+    <div class="fleet-tile"><span><i class="bi bi-activity"></i>{% trans "Active jobs" %}</span><strong>{{ active }}</strong><a class="stretched-link" href="{% url 'operations:jobs' %}"><span class="visually-hidden">{% trans "All jobs" %}</span></a></div>
+    <div class="fleet-tile"><span><i class="bi bi-exclamation-circle"></i>{% trans "Needs attention" %}</span>{% if user.is_superuser %}<strong class="{% if attention_count %}text-danger{% endif %}">{{ attention_count }}</strong><small>{% trans "Virtual machines, jobs and hosts" %}</small><a class="stretched-link" href="{% url 'attention' %}"><span class="visually-hidden">{% trans "See them" %}</span></a>
+      {% else %}<strong class="{% if failed_count %}text-danger{% endif %}">{{ failed_count }}</strong><small>{% trans "Failed or uncertain jobs" %}</small><a class="stretched-link" href="{% url 'operations:jobs' %}?tab=failed"><span class="visually-hidden">{% trans "See them" %}</span></a>{% endif %}</div>
     {% endif %}
   </div>
   {# a single part below has the same numbers in its own row #}

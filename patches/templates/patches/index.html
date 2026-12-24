@@ -31,8 +31,13 @@
         {% include "patches/install_options.html" %}
         <button class="btn btn-sm btn-primary ms-auto" id="install-button" disabled data-confirm="{% trans "Install the patches on what is chosen? The server starts at once, on two systems at a time. Services may restart while it installs." %}">{% trans "Install" %} <span data-count></span></button>
     </div>
-    <p class="small text-body-secondary mb-0 mt-2">{% trans "A host must be in maintenance: patches can restart libvirt under its VMs." %}</p>
+    <p class="small text-body-secondary mb-0 mt-2">{% trans "A host must be in maintenance: patches can restart libvirt under its VMs." %} {% trans "To patch a whole cluster of hosts, use Rolling maintenance on the cluster's page." %}</p>
 </form>
+{% if plans %}<section class="card mb-3" aria-labelledby="plans-title"><h2 class="card-header h6" id="plans-title">{% trans "Planned" %}</h2>
+<ul class="list-group list-group-flush">{% for plan in plans %}<li class="list-group-item d-flex flex-wrap align-items-center gap-2">
+    <strong>{{ plan.state.instance.name }}</strong> <span>{{ plan.due|when }}{% if plan.weekly %} · {% trans "every week" %}{% endif %}</span>
+    <span class="text-body-secondary small me-auto">{% if plan.which == "security" %}{% trans "security patches" %}{% elif plan.which == "all" %}{% trans "every patch" %}{% else %}{% blocktrans count counter=plan.names|length %}{{ counter }} chosen patch{% plural %}{{ counter }} chosen patches{% endblocktrans %}{% endif %}{% if plan.snapshot %} · {% trans "snapshot first" %}{% endif %}{% if plan.restart %} · {% trans "restart if needed" %}{% endif %}</span>
+    <form method="post" action="{% url 'patches:forget_plan' plan.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-secondary">{% trans "Cancel" %}</button></form></li>{% endfor %}</ul></section>{% endif %}
 {% endif %}
 <ul class="health-list list-unstyled" id="health-list" data-first="50">
 {% for state in states %}{% with host=state.host %}

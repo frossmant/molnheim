@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load i18n %}
 {% block title %}{% trans "Site" %}{% endblock %}
-{% block page_heading %}{% if assignment %}{% trans "Add VMs to group" %}{% elif branch_form %}{{ branch_title }}{% elif group_form %}{% trans "Create VM group" %}{% elif selected and request.GET.dialog == "edit" %}{% trans "Edit Cluster" %}{% elif selected %}{% trans "Add or remove hosts" %}{% elif request.GET.create %}{% trans "Create cluster" %}{% else %}{% trans "Inventory" %}{% endif %}{% endblock %}
+{% block page_heading %}{% if assignment %}{% trans "Add VMs to group" %}{% elif branch_form %}{{ branch_title }}{% elif group_form %}{% trans "Create VM group" %}{% elif selected and request.GET.dialog == "edit" %}{% trans "Edit cluster" %}{% elif selected %}{% trans "Add or remove hosts" %}{% elif request.GET.create %}{% trans "Create cluster" %}{% else %}{% trans "Inventory" %}{% endif %}{% endblock %}
 {% block content %}
 
 {% if assignment %}

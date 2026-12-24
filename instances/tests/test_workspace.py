@@ -480,7 +480,7 @@ class WorkspaceTests(TestCase):
         detail = reverse("instances:instance", args=[self.vm.pk])
         console = reverse("console", args=[self.host.pk, self.vm.uuid])
         self.assertContains(response, f'href="{console}" data-window="console-{self.vm.uuid}"')
-        for label in ("Open Console", "Create Snapshot", "Migrate to new host", "Edit settings", "Move to group"):
+        for label in ("Open console", "Create snapshot", "Migrate to new host", "Edit settings", "Move to group"):
             self.assertContains(response, label)
         for tab in ("access", "resize", "graphics", "backups"):
             self.assertNotContains(response, f'href="{detail}#{tab}"')

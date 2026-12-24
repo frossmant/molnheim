@@ -9,7 +9,9 @@
     {% endif %}{% endfor %}
   </div>
   <div hidden>
-    {% for op in finished %}{% include "dock_job.html" with notice=True %}{% endfor %}
+    {% for op in finished %}<a data-notice="job-{{ op.pk }}-{{ op.state }}"{% if op.here %} data-here{% endif %} href="{% url 'operations:job' op.pk %}" data-own-panel="{% trans 'Job' %}">
+      {% if op.state == "succeeded" %}<i class="bi bi-check-circle-fill text-success" aria-hidden="true"></i>{% else %}{% include "operations/state_badge.html" with state=op.state %}{% endif %}
+      <span><strong>{{ op.display }}</strong><span class="d-block text-body-secondary">{{ op.said }}{% if op.by %} · {{ op.by }}{% endif %}</span></span></a>{% endfor %}
   </div>
   {% if active_jobs %}
   <div class="d-flex justify-content-between p-2">

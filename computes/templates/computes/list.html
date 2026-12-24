@@ -7,7 +7,7 @@
 {% block title %}{% trans "Infrastructure" %}{% endblock %}
 {% block page_heading %}{% if scope_title %}{{ scope_title }}{% else %}{% trans "Infrastructure" %}{% endif %}{% endblock page_heading %}
 {% block page_heading_extra %}
-    {% if active_cluster %}<a class="btn btn-outline-secondary" data-cluster-dialog href="{% url 'placement' %}?manage={{ active_cluster }}&amp;dialog=edit">{% trans "Edit Cluster" %}</a>
+    {% if active_cluster %}<a class="btn btn-outline-secondary" data-cluster-dialog href="{% url 'placement' %}?manage={{ active_cluster }}&amp;dialog=edit">{% trans "Edit cluster" %}</a>
     <a class="btn btn-outline-secondary" data-cluster-dialog href="{% url 'placement' %}?manage={{ active_cluster }}&amp;dialog=members">{% trans "Add or remove hosts" %}</a>{% endif %}
     <input id="filter" class="form-control w-auto" type="text" placeholder="{% trans 'Search' %}" aria-label="{% trans 'Search' %}">
 

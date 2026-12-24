@@ -47,20 +47,19 @@
     {% if last.network is not None %}<div class="card card-body p-3"><span class="small text-body-secondary">{% trans "Network" %}</span><strong class="fs-5">{{ last.network|floatformat }} Mbit/s</strong></div>{% endif %}
     {% if last.disk_io is not None %}<div class="card card-body p-3"><span class="small text-body-secondary">{% trans "Disk I/O" %}</span><strong class="fs-5">{{ last.disk_io|floatformat }} MB/s</strong></div>{% endif %}
   </div></section>{% endif %}
-  <div class="row g-3">
-    <div class="col-xl-6"><section class="card card-body h-100"><h2 class="h6">{% trans "Settings" %}{% if saved %} <span class="small fw-normal text-body-secondary">{% trans "Last recorded settings" %} · {{ saved.at|when }}</span>{% endif %}</h2>
-      <dl class="mb-0 text-break vm-facts">
-        {% if saved.cpus %}<dt>{% trans "CPU" %}</dt><dd>{{ saved.cpus }} vCPU</dd>{% endif %}
-        {% if saved.memory %}<dt>{% trans "Memory" %}</dt><dd>{{ saved.memory }} {{ saved.unit }}</dd>{% endif %}
-        {% if saved.nics %}<dt>{% trans "Network" %}</dt>{% for nic in saved.nics %}<dd class="mb-0">{{ nic|join:" · " }}</dd>{% endfor %}{% endif %}
-        <dt{% if saved.nics %} class="mt-2"{% endif %}>UUID</dt><dd class="font-monospace small">{{ instance.uuid }}</dd>
-        {% if request.user.is_superuser and instance.vm_group %}<dt>{% trans "VM group" %}</dt><dd>{{ instance.vm_group }}</dd>{% endif %}
+  <div class="row g-3 host-page">
+    <div class="col-xl-6"><section class="card h-100"><h2 class="card-header">{% trans "Settings" %}{% if saved %} <span class="small fw-normal">{% trans "Last recorded settings" %} · {{ saved.at|when }}</span>{% endif %}</h2>
+      <dl class="facts">
+        {% if saved.cpus %}<div><dt>{% trans "CPU" %}</dt><dd>{{ saved.cpus }} vCPU</dd></div>{% endif %}
+        {% if saved.memory %}<div><dt>{% trans "Memory" %}</dt><dd>{{ saved.memory }} {{ saved.unit }}</dd></div>{% endif %}
+        {% for nic in saved.nics %}<div><dt>{% trans "Network" %}</dt><dd>{{ nic|join:" · " }}</dd></div>{% endfor %}
+        <div><dt>UUID</dt><dd class="font-monospace small">{{ instance.uuid }}</dd></div>
+        {% if request.user.is_superuser and instance.vm_group %}<div><dt>{% trans "VM group" %}</dt><dd>{{ instance.vm_group }}</dd></div>{% endif %}
       </dl>
-      {% if not saved %}<p class="text-body-secondary mb-0">{% trans "No saved configuration has been recorded yet." %}</p>{% endif %}
+      {% if not saved %}<p class="text-body-secondary small px-3">{% trans "No saved configuration has been recorded yet." %}</p>{% endif %}
     </section></div>
-    {% if saved.disks %}<div class="col-xl-6"><section class="card card-body h-100"><h2 class="h6">{% trans "Disks" %}</h2>
-      {% for disk in saved.disks %}<div class="py-2{% if not forloop.first %} border-top{% endif %}"><strong>{{ disk.dev }}</strong><div class="text-body-secondary">{{ disk.kind|join:" · " }}</div>
-        {% if request.user.is_superuser and disk.source %}<div class="text-break">{{ disk.source }}</div>{% endif %}</div>{% endfor %}
+    {% if saved.disks %}<div class="col-xl-6"><section class="card h-100"><h2 class="card-header">{% trans "Disks" %}</h2>
+      <dl class="facts">{% for disk in saved.disks %}<div><dt>{{ disk.dev }}</dt><dd>{{ disk.kind|join:" · " }}{% if request.user.is_superuser and disk.source %}<span class="d-block small text-body-secondary">{{ disk.source }}</span>{% endif %}</dd></div>{% endfor %}</dl>
     </section></div>{% endif %}
   </div>
 </div>

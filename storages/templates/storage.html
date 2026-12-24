@@ -6,28 +6,33 @@
 {% load bootstrap_icons %}
 {% block title %}{{ compute }} - {% trans "Storage" %}: {{ pool }}{% endblock %}
 
-{% block page_heading %}{{ compute }} - {% trans "Storage" %}: {{ pool }}{% endblock page_heading %}
+{% block page_heading %}{{ pool }}{% endblock page_heading %}
+
+{% block page_header %}
+{{ block.super }}
+<div class="object-place"><span class="vm-state vm-state-{{ state|yesno:"success,secondary" }}">{% if state %}{% trans "Active" %}{% else %}{% trans "Stopped" %}{% endif %}</span>{% if state and not autostart %}<span class="text-warning-emphasis">{% trans "Autostart off" %}</span>{% endif %}{% if status == "Running degraded" %}<span class="vm-state vm-state-warning">{% trans "Degraded" %}</span>{% elif status == "Inaccessible" %}<span class="vm-state vm-state-warning">{% trans "Inaccessible" %}</span>{% endif %}<span><a href="{% url 'overview' compute.id %}">{{ compute.name }}</a> / <a href="{% url 'storages' compute.id %}">{% trans "Storage" %}</a></span></div>
+{% endblock page_header %}
 
 {% block page_heading_extra %}
 <div class="d-flex flex-wrap gap-2">
     {% include 'create_stg_vol_block.html' %}
     {% if managed %}<span class="badge text-bg-secondary align-self-center">{% trans "Managed by cluster" %}</span>
-    {% if not state %}<form method="post">{% csrf_token %}<button class="btn btn-outline-secondary" name="start">{% trans "Start" %}</button></form>{% endif %}
+    {% if not state %}<form method="post">{% csrf_token %}<button class="btn btn-sm btn-outline-secondary" name="start">{% trans "Start" %}</button></form>{% endif %}
     {% else %}
     {# the pool's own actions: starting or stopping it, the others in a menu #}
     <div class="btn-group" role="group" aria-label="{% blocktrans %}Actions for pool {{ pool }}{% endblocktrans %}">
         {% if state %}
         <form method="post" class="btn-group">{% csrf_token %}
-            <button type="submit" class="btn btn-outline-secondary" name="stop"
+            <button type="submit" class="btn btn-sm btn-outline-secondary" name="stop"
                     data-confirm="{% blocktrans with name=pool %}Stop pool {{ name }}? Its files stay, but until it is started again its volumes cannot be managed and VMs with disks in it may not start.{% endblocktrans %}">{% bs_icon 'stop-fill' %} {% trans "Stop" %}</button>
         </form>
         {% else %}
         <form method="post" class="btn-group">{% csrf_token %}
-            <button type="submit" class="btn btn-outline-secondary" name="start">{% bs_icon 'play-fill' %} {% trans "Start" %}</button>
+            <button type="submit" class="btn btn-sm btn-outline-secondary" name="start">{% bs_icon 'play-fill' %} {% trans "Start" %}</button>
         </form>
         {% endif %}
         <div class="btn-group">
-            <button type="button" class="btn btn-outline-secondary" data-bs-toggle="dropdown" aria-expanded="false" aria-label="{% trans "More actions" %}">{% bs_icon 'three-dots' %}</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="dropdown" aria-expanded="false" aria-label="{% trans "More actions" %}">{% bs_icon 'three-dots' %}</button>
             <ul class="dropdown-menu dropdown-menu-end shadow">
                 <li><form method="post">{% csrf_token %}
                     {% if autostart %}
@@ -53,12 +58,8 @@
 
 {% block content %}
     <div id="job-panel" aria-live="polite"></div>
-    <div class="row">
-        <div class="col-lg-12">
-            
-            {% include "computes/host_nav.html" with section="storages" detail=True %}
-        </div>
-    </div>
+    {% include "computes/host_nav.html" with section="storages" detail=True %}
+    <div class="host-page">
     <div class="row g-3 mb-4">
         <div class="col-12 col-md-6">
             <div class="card h-100">
@@ -92,18 +93,10 @@
             <div class="card h-100">
                 <div class="card-header">{% trans "Pool" %}</div>
                 <ul class="list-group list-group-flush">
-                    <li class="list-group-item py-1 d-flex justify-content-between gap-3">
-                        <span class="text-body-secondary">{% trans "State" %}</span>
-                        <span class="d-flex flex-wrap justify-content-end gap-1">
-                            {% if state %}<span class="badge text-bg-success">{% trans "Active" %}</span>{% else %}<span class="badge text-bg-secondary">{% trans "Stopped" %}</span>{% endif %}
-                            {% if status == "Running degraded" %}<span class="badge text-bg-warning">{% trans "Degraded" %}</span>{% elif status == "Inaccessible" %}<span class="badge text-bg-warning">{% trans "Inaccessible" %}</span>{% endif %}
-                            {% if autostart %}<span class="badge text-bg-light border">{% trans "Autostart" %}</span>{% endif %}
-                        </span>
+                    <li class="list-group-item d-flex justify-content-between align-items-baseline gap-3">
+                        <span class="text-body-secondary">{% trans "Type" %}</span><span>{{ type|default:"—" }}</span>
                     </li>
-                    <li class="list-group-item py-1 d-flex justify-content-between gap-3">
-                        <span class="text-body-secondary">{% trans "Type" %}</span>{% if type %}<span class="badge text-bg-light border">{{ type }}</span>{% else %}<span>—</span>{% endif %}
-                    </li>
-                    <li class="list-group-item py-1 d-flex justify-content-between gap-3">
+                    <li class="list-group-item d-flex justify-content-between align-items-baseline gap-3">
                         <span class="text-body-secondary">{% trans "Path" %}</span>
                         <span class="font-monospace text-break text-end">{{ path|default:"—" }}</span>
                     </li>
@@ -139,25 +132,25 @@
                 </div>
             </nav>
         {% endif %}
-        <div class="table-responsive">
-            <table class="table table-hover align-middle" data-sortable>
+        <div class="card mb-3"><div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 table-stack stack-inset" data-sortable>
                 <thead>
                 <tr>
                     <th scope="col">{% trans "Name" %}</th>
                     <th scope="col">{% trans "Format" %}</th>
                     {% if users_read or has_backups %}<th scope="col" data-sort-method="text">{% trans "Used by" %}</th>{% endif %}
-                    <th scope="col" class="d-none d-sm-table-cell" data-sort-method="number">{% trans "Capacity" %}</th>
+                    <th scope="col" data-sort-method="number">{% trans "Capacity" %}</th>
                     <th scope="col" data-sort-method="none"><span class="visually-hidden">{% trans "Actions" %}</span></th>
                 </tr>
                 </thead>
                 <tbody class="searchable">
                 {% for volume in volumes %}
                 <tr data-search="{{ volume.name }}{% for vm in volume.users %} {{ vm }}{% endfor %}">
-                    <td class="text-break">{{ volume.name }}</td>
-                    <td><span class="badge text-bg-light border">{{ volume.type }}</span></td>
+                    <td class="text-break stack-first">{{ volume.name }}</td>
+                    <td data-label="{% trans "Format" %}">{{ volume.type }}</td>
                     {% if users_read or has_backups %}
                     {# a delete still asks the other hosts: one sharing this storage may use the volume #}
-                    <td class="text-break small">
+                    <td class="text-break small" data-label="{% trans "Used by" %}">
                         {% if volume.backup %}<span data-state="used">{% blocktrans with vm=volume.backup.vm_name %}Backup of {{ vm }}{% endblocktrans %}</span>
                         {% elif volume.users %}<span data-state="used">{{ volume.users|join:", " }}</span>
                         {% elif volume.users is not None %}<span data-state="used" title="{% trans "Another volume is built on it" %}">{% trans "In use" %}</span>
@@ -165,7 +158,7 @@
                     </td>
                     {% endif %}
                     {# capacity: what the guest sees; allocated: what it takes on the storage now #}
-                    <td class="d-none d-sm-table-cell" data-sort="{{ volume.size }}">
+                    <td data-label="{% trans "Capacity" %}" data-sort="{{ volume.size }}">
                         <div>{{ volume.size|binary_size }}</div>
                         <div class="small text-body-secondary">{% blocktrans with allocated=volume.allocation|binary_size %}{{ allocated }} allocated{% endblocktrans %}</div>
                     </td>
@@ -193,14 +186,14 @@
                 {% endfor %}
                 </tbody>
             </table>
-        </div>
+        </div></div>
         {# a live region from the start: screen readers hear the message when the search empties the table #}
         <div role="status">
             <div id="no-match" class="text-center text-body-secondary py-4" hidden>{% trans "No volume matches the search." %}</div>
         </div>
 
         {# one dialog for every volume: the button that opens it names the volume #}
-        <div class="modal fade" id="CloneVolume" tabindex="-1" aria-labelledby="CloneVolumeLabel" aria-hidden="true">
+        <div class="modal side-dialog side-small" id="CloneVolume" tabindex="-1" aria-labelledby="CloneVolumeLabel" aria-hidden="true">
             <div class="modal-dialog">
                 <div class="modal-content">
                     <div class="modal-header">
@@ -243,6 +236,7 @@
         <div class="text-center text-body-secondary py-4">{% trans "This pool has no volumes." %}</div>
     {% endif %}
 
+    </div>
 {% endblock %}
 {% block script %}
     <script src="{% static 'js/poll.js' %}"></script>

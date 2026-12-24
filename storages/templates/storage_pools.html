@@ -5,19 +5,19 @@
 {% block content %}
 {% include "fleet_context.html" %}
 {% if active_cluster %}
-<section class="card mb-3">
-<div class="card-header d-flex flex-wrap align-items-center gap-2">
+<section class="mb-3 cluster-storage">
+<div class="host-tools d-flex flex-wrap align-items-center gap-2 mb-3">
 <h2 class="h6 me-auto mb-0">{% trans "Shared storage pools" %}</h2>
 {% include "pool_roles.html" %}
 {% if writable %}{% include "create_stg_block.html" %}{% endif %}
 </div>
-<div class="card-body d-flex gap-3 flex-wrap">
+<div class="d-flex gap-3 flex-wrap mb-3 small"><span class="text-body-secondary">{% trans "Hosts" %}</span>
 {% for host in hosts %}<a data-check="?host={{ host.pk }}" href="{% url 'storages' host.pk %}">{{ host.name }}</a>
 {% empty %}<a data-cluster-dialog href="{% url 'placement' %}?manage={{ active_cluster }}&amp;dialog=members">{% trans "Add or remove hosts" %}</a>{% endfor %}
 {% if hosts and not writable %}<span>{% trans "Shared configuration requires at least two writable hosts." %}</span>{% endif %}
 </div>
-<div id="pool-matrix" aria-live="polite" class="px-3 pb-3">{% trans "Checking pools…" %}</div>
-{% if request.GET.media %}{% for host in hosts %}<a class="px-3" href="{% url 'storage' host.pk host.iso_pool %}">{{ host.name }} · {{ host.iso_pool }}</a>{% endfor %}{% endif %}
+<div id="pool-matrix" aria-live="polite">{% trans "Checking pools…" %}</div>
+{% if request.GET.media %}{% for host in hosts %}<a class="me-3" href="{% url 'storage' host.pk host.iso_pool %}">{{ host.name }} · {{ host.iso_pool }}</a>{% endfor %}{% endif %}
 </section>
 {% else %}
 {% if not clusters %}<script src="{% static 'js/cluster_checks.js' %}" defer></script>{% endif %}

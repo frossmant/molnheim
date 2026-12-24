@@ -74,7 +74,7 @@
         </div>
 
         {# one dialog for every filter's clone: its row's Clone fills in the filter #}
-        <div class="modal fade" id="CloneNWFilter" tabindex="-1" aria-labelledby="CloneNWFilterLabel" aria-hidden="true">
+        <div class="modal side-dialog side-small" id="CloneNWFilter" tabindex="-1" aria-labelledby="CloneNWFilterLabel" aria-hidden="true">
             <div class="modal-dialog">
                 <form method="post" class="modal-content">{% csrf_token %}
                     <input type="hidden" name="nwfiltername">

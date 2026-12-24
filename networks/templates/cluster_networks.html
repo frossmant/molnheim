@@ -4,34 +4,34 @@
 {% block page_heading %}{{ scope_title }}{% endblock %}
 {% block content %}
 {% include "fleet_context.html" %}
-<section class="card">
-<div class="card-header d-flex align-items-center justify-content-between">
+<div class="host-tools d-flex align-items-center justify-content-between gap-2 mb-3">
 <h2 class="h6 mb-0">{% trans "Cluster networks" %}</h2>
-<a class="btn btn-sm btn-outline-primary" href="?{{ physical_query }}">{% trans "Refresh" %}</a>
+<a class="btn btn-sm btn-outline-secondary" href="?{{ physical_query }}">{% trans "Refresh" %}</a>
 </div>
-{% for host in offline %}<div class="alert alert-warning m-2">{{ host.name }} · {% trans "Network inventory unavailable" %}</div>{% endfor %}
+{% for host in offline %}<div class="alert alert-warning">{{ host.name }} · {% trans "Network inventory unavailable" %}</div>{% endfor %}
+<section class="card">
 <div class="table-responsive">
-<table class="table mb-0 align-middle">
+<table class="table table-hover mb-0 align-middle table-stack stack-inset object-list">
 <thead><tr><th>{% trans "Network" %}</th>
 {% for host in hosts %}<th><a href="{% url 'networks' host.pk %}">{{ host.name }}</a></th>{% endfor %}</tr></thead>
 <tbody>
 {% for name, cells, ready, differences in rows %}
-<tr><th scope="row">{{ name }}
-<div class="small fw-normal">{{ ready }}/{{ hosts|length }} {% trans "active" %}</div>
-{% if differences %}<div class="small text-warning">{% trans "Different settings" %} · {{ differences|join:", " }}</div>{% endif %}</th>
+<tr><th scope="row" class="stack-first">{{ name }}
+<div class="small fw-normal text-body-secondary">{{ ready }}/{{ hosts|length }} {% trans "active" %}</div>
+{% if differences %}<div class="small fw-normal text-warning-emphasis">{% trans "Different settings" %} · {{ differences|join:", " }}</div>{% endif %}</th>
 {% for host, known, net in cells %}
-<td>{% if net %}
-<a href="{% url 'network' host.pk name %}" class="text-{% if net.status %}success{% else %}danger{% endif %}">{% if net.status %}{% trans "Active" %}{% else %}{% trans "Inactive" %}{% endif %}</a>
-· {{ net.mode }} {% if net.device %}· {{ net.device }}{% endif %}
-{% if not net.autostart %}<div class="small text-warning">{% trans "Autostart off" %}</div>{% endif %}
-{% for ip in net.ips %}<div class="small">{{ ip.address }} · {{ ip.subnet }}</div>{% endfor %}
-{% if net.profile.mtu %}<div class="small">MTU {{ net.profile.mtu }}</div>{% endif %}
-{% for id, native in net.profile.vlan.1 %}<span class="small">VLAN {{ id }} </span>{% endfor %}
-{% elif known %}<a class="text-danger" href="{% url 'networks' host.pk %}">{% trans "Missing" %}</a>
-{% else %}<span class="text-warning">{% trans "Unknown" %}</span>{% endif %}</td>
+<td data-label="{{ host.name }}"><div>{% if net %}
+<a href="{% url 'network' host.pk name %}" class="vm-state vm-state-{% if net.status %}success{% else %}danger{% endif %}">{% if net.status %}{% trans "Active" %}{% else %}{% trans "Inactive" %}{% endif %}</a>
+<div class="small text-body-secondary">{{ net.mode }}{% if net.device %} · <span class="font-monospace">{{ net.device }}</span>{% endif %}</div>
+{% if not net.autostart %}<div class="small text-warning-emphasis">{% trans "Autostart off" %}</div>{% endif %}
+{% for ip in net.ips %}<div class="small text-body-secondary font-monospace">{{ ip.address }} · {{ ip.subnet }}</div>{% endfor %}
+{% if net.profile.mtu %}<div class="small text-body-secondary">MTU {{ net.profile.mtu }}</div>{% endif %}
+{% for id, native in net.profile.vlan.1 %}<span class="small text-body-secondary">VLAN {{ id }} </span>{% endfor %}
+{% elif known %}<a class="vm-state vm-state-danger" href="{% url 'networks' host.pk %}">{% trans "Missing" %}</a>
+{% else %}<span class="vm-state vm-state-warning">{% trans "Unknown" %}</span>{% endif %}</div></td>
 {% endfor %}</tr>
 {% empty %}<tr><td colspan="{{ hosts|length|add:1 }}">{% trans "No networks reported." %}</td></tr>{% endfor %}
 </tbody></table></div>
-<div class="card-footer small text-body-secondary">{% trans "Migration checks the networks used by the VM. Matching settings cannot confirm physical connectivity. Check bridge uplinks and VLANs on the switches." %}</div>
 </section>
+<p class="small text-body-secondary mt-3">{% trans "Migration checks the networks used by the VM. Matching settings cannot confirm physical connectivity. Check bridge uplinks and VLANs on the switches." %}</p>
 {% endblock %}

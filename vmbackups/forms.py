@@ -20,7 +20,7 @@ def offer_pools(field, types=()):
 class TargetPoolForm(forms.Form):
     """A compute's storage pool for a target; computes that have one already are not offered."""
 
-    compute = forms.ModelChoiceField(Compute.objects.all(), label=_("Compute"))
+    compute = forms.ModelChoiceField(Compute.objects.all(), label=_("Host"))
     pool = forms.CharField(label=_("Storage pool"), max_length=128, strip=False,
                            widget=forms.Select(choices=[("", _("Choose…"))]))
 
@@ -53,7 +53,7 @@ class RestoreForm(forms.Form):
     """A backup restored as a new VM, on a compute that has its target's pool."""
 
     name = forms.CharField(label=_("Name"), max_length=64)
-    compute = forms.ModelChoiceField(Compute.objects.none(), label=_("Compute"))
+    compute = forms.ModelChoiceField(Compute.objects.none(), label=_("Host"))
     pool = forms.CharField(label=_("Storage pool for the disks"), max_length=128, initial="default")
     connect = forms.BooleanField(label=_("Connect the network"), required=False,
                                  help_text=_("The restored guest keeps the VM's addresses and host name: "
@@ -75,7 +75,7 @@ class RestoreDiskForm(forms.Form):
     """One disk of a backup restored as a new volume, attached to no VM."""
 
     dev = forms.ChoiceField(label=_("Disk"))
-    compute = forms.ModelChoiceField(Compute.objects.none(), label=_("Compute"))
+    compute = forms.ModelChoiceField(Compute.objects.none(), label=_("Host"))
     pool = forms.CharField(label=_("Storage pool"), max_length=128, initial="default")
     name = forms.CharField(label=_("Volume name"), max_length=255)
 
@@ -104,7 +104,7 @@ class PolicyForm(forms.ModelForm):
         model = BackupPolicy
         fields = ["name", "target", "scope", "compute", "instances", "tag", "time", "keep", "keep_weekly", "keep_monthly", "full_every",
                   "test_weekly", "copy_target", "copy_keep", "copy_keep_weekly", "copy_keep_monthly", "frozen", "enabled"]
-        labels = {"name": _("Name"), "target": _("Backup target"), "compute": _("Compute"),
+        labels = {"name": _("Name"), "target": _("Backup target"), "compute": _("Host"),
                   "instances": _("VMs"), "tag": _("Tag"), "time": _("Daily at"), "keep": _("Backups kept per VM"),
                   "keep_weekly": _("Weekly backups kept"), "keep_monthly": _("Monthly backups kept"),
                   "full_every": _("A full backup every N backups"),

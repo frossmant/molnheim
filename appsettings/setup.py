@@ -44,9 +44,9 @@ def steps(user):
     return [dict(zip(("title", "text", "done", "url", "panel"), row)) for row in rows]
 
 
-def checklist(user):
-    """None when it is hidden or nothing is left."""
-    if AppSettings.objects.filter(key=KEY, value="False").exists():
+def checklist(user, hidden=False):
+    """None when it is hidden (unless that is what is asked) or nothing is left."""
+    if not hidden and AppSettings.objects.filter(key=KEY, value="False").exists():
         return None
     rows = steps(user)
     done = sum(row["done"] for row in rows)

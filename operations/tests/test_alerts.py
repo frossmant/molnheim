@@ -55,7 +55,7 @@ class AlertTests(TestCase):
         self.assertEqual(list(Alert.objects.order_by("pk").values_list("event", "level")),
                          [("backup.failed", "critical"), ("job.failed", "warning"), ("job.uncertain", "critical")])
         alerts.send()
-        self.assertEqual([m.subject for m in mail.outbox][0], "Molnheim: Job failed: Backup Virtual Machine: vm1 2026-11-19 03:00")
+        self.assertEqual([m.subject for m in mail.outbox][0], "Molnheim: Job failed: Back up virtual machine: vm1 2026-11-19 03:00")
         self.assertEqual(mail.outbox[2].subject, "Molnheim: Job ended uncertain: Clone VM: vm1 2026-11-19 03:00")
         self.assertIn("Disk full", mail.outbox[0].body)
         self.assertEqual(mail.outbox[0].to, ["ops@example.com"])

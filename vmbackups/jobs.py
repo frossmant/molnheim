@@ -393,7 +393,7 @@ class CreateBackup(Kind):
     VM's with libvirt's push backup, from one instant (the live clone's)."""
 
     name = "backup.create"
-    label = _("Backup Virtual Machine")
+    label = _("Back up virtual machine")
     cancellable = True  # libvirt aborts a push backup; an offline copy stops before its next disk
     progress_bytes = True
 

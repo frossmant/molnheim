@@ -23,7 +23,27 @@
     // The sections, in the order the reader gave them: a list of the page's own, and one of the cards in .dash-panels
     const orderKey = "molnheim.widgets." + id;
     const nameOf = item => item.dataset.widget || "lists";
-    const lists = [], choices = [];
+    const lists = [], choices = [], hideable = [];
+    // at the page's end, the sections the reader hid: a click brings one back
+    function drawHidden() {
+        const line = document.getElementById("hidden-widgets");
+        const away = hideable.filter(one => one.hidden());
+        line.querySelectorAll("[data-show]").forEach(button => button.remove());
+        for (const one of away) {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "btn btn-sm btn-link";
+            button.dataset.show = "";
+            button.title = button.ariaLabel = line.dataset.show.replace("%(name)s", one.title);
+            button.textContent = one.title;
+            button.addEventListener("click", () => {
+                one.input.click();
+                document.querySelector("#hidden-widgets button")?.focus();
+            });
+            line.append(button);
+        }
+        line.hidden = !line.querySelector("button");
+    }
     function saveOrder() {
         try { localStorage.setItem(orderKey, JSON.stringify(lists.map(list => [...list.box.children].map(row => row.dataset.name)))); } catch {}
     }
@@ -75,7 +95,9 @@
                 input.addEventListener("change", () => {
                     item.hidden = !input.checked;
                     try { localStorage.setItem(key, input.checked ? "on" : "off"); } catch {}
+                    drawHidden();
                 });
+                hideable.push({title: title.trim().replace(/\s+\d+$/, ""), input, hidden: () => get(key) === "off"});
                 label.append(input);
             }
             label.append(title);
@@ -158,6 +180,7 @@
         if (none) none.hidden = count > 0;
         document.querySelector('[data-widget="Favorites"]')?.toggleAttribute("data-empty", !count);
         choices.forEach(draw => draw());
+        drawHidden();
     }
     favorites();
     window.addEventListener("pageshow", favorites);

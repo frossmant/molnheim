@@ -73,7 +73,7 @@ def nwfilter(request, compute_id, nwfltr):
     """A network filter of the host: its rules and references changed one at
     a time, or its XML as a whole."""
     compute = get_object_or_404(Compute, pk=compute_id)
-    context = {"compute": compute}  # a filter not read shows only the host
+    context = {"compute": compute, "name": nwfltr}  # a filter not read shows only its name and the host
 
     try:
         nwfilter = wvmNWFilter(compute.hostname, compute.login, compute.password, compute.type, nwfltr)

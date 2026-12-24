@@ -4,6 +4,13 @@
 
 ### Fixes
 
+- Show a network, storage pool, interface and filter as a host is shown, and shared pools and networks of a cluster as lists.
+- Open the remaining small forms of hosts, networks, pools and VMs at the side.
+- Tell what was done once, in plain words: in the corner only when the page does not say it.
+- Name the hidden sections at the end of the dashboard, each a click from coming back.
+- Show the settings and disks of a VM a job holds as rows.
+- Keep only two of a host's buttons in sight on a phone, the others behind a menu.
+- Say host, storage and virtual machine the same way everywhere.
 - Open the backups of a VM at the side, from Operations, as its snapshots.
 - Open the forms for a new network, storage pool, volume, interface, filter and secret at the side, and ask before what was typed is lost.
 - Show a host's networks and storage pools as lists, with their actions on the row.

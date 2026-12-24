@@ -48,7 +48,7 @@
             const toast = document.createElement('div');
             toast.className = 'toast show bg-body shadow d-flex align-items-center gap-2 p-3';
             const content = item.cloneNode(true);
-            content.className = 'flex-grow-1 text-break d-flex flex-wrap gap-1';
+            content.className = 'flex-grow-1 text-break d-flex align-items-baseline gap-2 text-reset text-decoration-none';
             content.querySelectorAll('progress,time').forEach(element => element.remove());
             const close = document.createElement('button');
             close.className = 'btn-close';
@@ -64,11 +64,17 @@
             setTimeout(dismiss, 9000);
         }
     }
+    // the page, or the panel over it, tells how what was done on it went: not said twice
+    function told() {
+        let panel = null;
+        try { panel = document.querySelector('#vm-panel iframe')?.contentDocument; } catch {}
+        return [document, panel].some(page => page?.querySelector('#messages .alert'));
+    }
     function notify(fragment) {
         const items = [...fragment.querySelectorAll('[data-notice]')];
         const ids = items.map(item => item.dataset.notice);
         if (previous) {
-            const fresh = items.filter(i => !previous.includes(i.dataset.notice));
+            const fresh = items.filter(i => !previous.includes(i.dataset.notice) && !('here' in i.dataset && told()));
             pending.push(...fresh);
             drain();
         }

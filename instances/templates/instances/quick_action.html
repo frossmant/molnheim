@@ -21,7 +21,7 @@
   </label>{% endif %}
   </details>
   {% endif %}
-  <button class="btn btn-primary mt-3 w-100" type="submit">{% trans "Create Snapshot" %}</button>
+  <button class="btn btn-primary mt-3 w-100" type="submit">{% trans "Create snapshot" %}</button>
 </form>
 {% else %}
 <form method="post" action="{% url 'instances:migrate' instance.pk %}" data-plan="{% url 'instances:migrate_plan' instance.pk %}">

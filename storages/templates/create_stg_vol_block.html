@@ -5,7 +5,7 @@
 {% if request.user.is_superuser %}
     {% if state != 0 %}
         {% if pool == compute.iso_pool %}
-            <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#IsoUpload">
+            <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#IsoUpload">
                 <span aria-hidden="true">{% bs_icon 'upload' %}</span> {% trans "Upload ISO" %}
             </button>
 
@@ -42,7 +42,7 @@
                 </div> <!-- /.modal-dialog -->
             </div> <!-- /.modal -->
         {% else %}
-            <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#AddImage">
+            <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#AddImage">
                 <span aria-hidden="true">{% bs_icon 'plus-lg' %}</span> {% trans "New volume" %}
             </button>
 
@@ -75,7 +75,7 @@
         {% endif %}
         {% if type == "dir" or type == "fs" or type == "netfs" %}
             {# the worker downloads it into the pool; the job panel shows its progress #}
-            <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#FetchVolume">
+            <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#FetchVolume">
                 <span aria-hidden="true">{% bs_icon 'download' %}</span> {% trans "Download from a URL" %}
             </button>
             <div class="modal side-dialog" id="FetchVolume" tabindex="-1" aria-labelledby="FetchVolumeLabel" aria-hidden="true">

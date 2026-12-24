@@ -185,5 +185,6 @@
 </section>
 {% endif %}
 {% endif %}
+<div id="hidden-widgets" class="hidden-widgets" data-show="{% trans 'Show %(name)s again' %}" hidden><span>{% trans "Hidden:" %}</span>{% if setup_hidden %}<form method="post" action="{% url 'hide_setup' %}">{% csrf_token %}<button name="show" class="btn btn-sm btn-link">{% trans "Finish setting up" %}</button></form>{% endif %}</div>
 {% endblock %}
 {% block script %}<script src="{% static 'js/chart.umd.min.js' %}"></script><script src="{% static 'js/charts.js' %}"></script><script src="{% static 'js/host_charts.js' %}"></script><script src="{% static 'js/poll.js' %}"></script><script src="{% static 'js/level_charts.js' %}"></script><script src="{% static 'js/heatmap.js' %}"></script><script src="{% static 'js/dashboard.js' %}"></script>{% endblock %}

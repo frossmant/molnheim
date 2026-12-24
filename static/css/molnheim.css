@@ -1639,7 +1639,7 @@ code { color:inherit; }
 /* a new network, pool, volume, interface, filter or secret, at the side of the list it goes into */
 .side-dialog { --bs-modal-width:42rem; }
 @media (min-width:576px) { .side-dialog > .modal-dialog { max-width:min(var(--bs-modal-width),calc(100vw - 3rem)); } }
-.side-dialog .modal-body { overflow-y:auto; }
+.side-dialog .modal-body { overflow-y:auto; align-content:flex-start; }
 
 /* pages that lead to each other: the same tabs as a host's and a VM's */
 #main .nav-tabs { --bs-nav-tabs-border-width:0; gap:.25rem; border-bottom:1px solid var(--bs-border-color); }
@@ -1653,3 +1653,12 @@ code { color:inherit; }
 /* a host's networks and storage pools */
 .object-list td .small { line-height:1.35; }
 .object-list .pool-space { min-width:12rem; }
+.side-dialog.side-small { --bs-modal-width:30rem; }
+.side-dialog .modal-content > form:not(.modal-body) { display:flex; flex-direction:column; flex:1; min-height:0; }
+.side-dialog .modal-content > form > .modal-footer { margin-top:auto; }
+
+/* under the name of a network, pool, interface or filter: how it is and where */
+.object-place { display:flex; flex-wrap:wrap; align-items:baseline; gap:.25rem 1rem; margin:-.5rem 0 1rem; font-size:var(--text-sm); color:var(--bs-secondary-color); }
+.object-list a.vm-state { color:var(--bs-body-color); }
+.hidden-widgets { display:flex; flex-wrap:wrap; align-items:center; gap:.25rem; font-size:var(--text-sm); color:var(--bs-secondary-color); }
+.hidden-widgets[hidden] { display:none; }

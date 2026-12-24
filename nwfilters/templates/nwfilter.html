@@ -5,29 +5,35 @@
 
 {% block title %}{% trans "Network filter" %} - {{ name }}{% endblock %}
 
-{% block page_heading %}{{ compute.name }} - {% trans "Network filter" %}: {{ name }}{% endblock page_heading %}
+{% block page_heading %}{{ name }}{% endblock page_heading %}
+
+{% block page_header %}
+{{ block.super }}
+<div class="object-place"><span><a href="{% url 'overview' compute.id %}">{{ compute.name }}</a> / <a href="{% url 'nwfilters' compute.id %}">{% trans "Filters" %}</a></span></div>
+{% endblock page_header %}
 
 {% block content %}
     {% include "computes/host_nav.html" with section="nwfilters" detail=True %}
+    <div class="host-page">
 
     {% if uuid %}
     <div class="card mb-3">
         <div class="card-header">{% trans "Filter" %}</div>
         <ul class="list-group list-group-flush">
-            <li class="list-group-item py-1 d-flex justify-content-between align-items-baseline gap-3">
+            <li class="list-group-item d-flex justify-content-between align-items-baseline gap-3">
                 <span class="text-body-secondary">{% trans "UUID" %}</span><span class="font-monospace text-break text-end">{{ uuid }}</span>
             </li>
-            <li class="list-group-item py-1 d-flex justify-content-between align-items-baseline gap-3">
+            <li class="list-group-item d-flex justify-content-between align-items-baseline gap-3">
                 <span class="text-body-secondary">{% trans "Chain" %}</span><span class="font-monospace">{{ chain|default:"–" }}</span>
             </li>
-            <li class="list-group-item py-1 d-flex justify-content-between align-items-baseline gap-3">
+            <li class="list-group-item d-flex justify-content-between align-items-baseline gap-3">
                 <span class="text-body-secondary">{% trans "Priority" %}</span><span>{% if priority is not None %}{{ priority }}{% else %}–{% endif %}</span>
             </li>
-            <li class="list-group-item py-1 d-flex justify-content-between align-items-baseline gap-3">
+            <li class="list-group-item d-flex justify-content-between align-items-baseline gap-3">
                 <span class="text-body-secondary">{% trans "Directly used by" %}</span>
                 <span class="text-end">{% for vm in vms %}{% if vm.id %}<a href="{% url 'instances:instance' vm.id %}">{{ vm.name }}</a>{% else %}{{ vm.name }}{% endif %}{% if not forloop.last %}, {% endif %}{% empty %}–{% endfor %}</span>
             </li>
-            <li class="list-group-item py-1 d-flex justify-content-between align-items-baseline gap-3">
+            <li class="list-group-item d-flex justify-content-between align-items-baseline gap-3">
                 <span class="text-body-secondary">{% trans "Referenced by" %}</span>
                 <span class="text-end">{% for other in referenced_by %}<a href="{% url 'nwfilter' compute.id other %}">{{ other }}</a>{% if not forloop.last %}, {% endif %}{% empty %}–{% endfor %}</span>
             </li>
@@ -163,7 +169,7 @@
         </div>
     </section>
 
-    <div class="modal fade" id="AddNWFilterRule" tabindex="-1" aria-labelledby="AddNWFilterRuleLabel" aria-hidden="true">
+    <div class="modal side-dialog side-small" id="AddNWFilterRule" tabindex="-1" aria-labelledby="AddNWFilterRuleLabel" aria-hidden="true">
         <div class="modal-dialog modal-lg modal-fullscreen-sm-down">
             <form method="post" class="modal-content">{% csrf_token %}
                 <div class="modal-header">
@@ -188,6 +194,7 @@
         </div>
     </div>
     {% endif %}
+    </div>
 {% endblock %}
 
 {% block script %}

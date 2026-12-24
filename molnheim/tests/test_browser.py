@@ -455,6 +455,36 @@ class BrowserTests(StaticLiveServerTestCase):
         order = page.eval_on_selector_all("[data-widget]", "all => all.map(one => one.dataset.widget)")
         self.assertLess(order.index("Host health"), order.index("Heatmap"))
 
+    def test_a_hidden_section_is_named_and_comes_back(self):
+        page = self.open("light")
+        page.goto(self.live_server_url + reverse("index"))
+        page.wait_for_timeout(500)
+        line = page.locator("#hidden-widgets")
+        page.click("text=Widgets")
+        page.locator('[data-name="System events"] input').uncheck()
+        page.reload()
+        self.assertFalse(page.locator('[data-widget="System events"]').is_visible())
+        line.get_by_role("button", name="Show Recent activity again").click()
+        self.assertTrue(page.locator('[data-widget="System events"]').is_visible())
+        self.assertEqual(line.locator("[data-show]").count(), 0)
+        self.assertEqual(page.problems, [])
+
+    def test_what_was_done_is_told_once(self):
+        page = self.open("light")
+        address = f"**{reverse('activity')}"
+        with page.expect_response(address):
+            page.goto(self.live_server_url + reverse("index"))
+        page.wait_for_timeout(300)
+        with page.expect_response(address):
+            page.click("#setup-checklist form button")
+        page.wait_for_timeout(300)
+        self.assertTrue(page.locator("#messages .alert").is_visible())
+        self.assertEqual(page.locator("#notifications .toast").count(), 0)  # the page says it
+        page.click("#messages button[name=show]")
+        page.wait_for_selector("#notifications .toast")  # and here it does not
+        self.assertIn("The setup checklist is shown", page.inner_text("#notifications"))
+        self.assertEqual(page.problems, [])
+
     def test_a_rule_is_chosen_for_a_new_vm(self):
         rule = Cluster.objects.get(name="Main").apart_rules.create(name="DCs")
         rule.instances.add(self.vm)

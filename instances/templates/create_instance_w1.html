@@ -9,6 +9,7 @@
 {% blocktrans with host=compute.name %}New virtual machine on {{ host }}{% endblocktrans %}
 {% endblock page_heading %}
 
+{% block body_attrs %} data-steps{% endblock %}
 {% block content %}
     <div>
         {% include "create_steps.html" with step=2 %}
@@ -45,13 +46,6 @@
             </div>
         </section>
 
-        <div class="d-flex flex-wrap gap-2 mb-4">
-            <a class="btn btn-outline-secondary" href="{% url 'instances:index' %}?new=1{% if request.GET.group %}&amp;site={{ compute.site_name|urlencode }}&amp;customer={{ compute.customer|urlencode }}&amp;cluster={{ compute.cluster|urlencode }}&amp;group={{ request.GET.group|urlencode }}{% endif %}">{% trans "Back" %}</a>
-            <button class="btn btn-primary" type="button" id="next" disabled
-                    data-create-url="{% url 'instances:create_instance' compute.id '__arch__' '__machine__' %}{% if request.GET.group %}?group={{ request.GET.group|urlencode }}&amp;cluster_id={{ request.GET.cluster_id|urlencode }}{% endif %}">{% trans "Next" %}</button>
-            <a class="btn btn-link" href="{% url 'instances' compute.id %}">{% trans "Cancel" %}</a>
-        </div>
-
         <section class="accordion mb-3" aria-labelledby="xml-heading">
             <div class="accordion-item">
                 <h2 class="accordion-header" id="xml-heading">
@@ -74,6 +68,13 @@
                 </div>
             </div>
         </section>
+
+        <div class="steps-foot d-flex flex-wrap gap-2 mb-4">
+            <a class="btn btn-outline-secondary" href="{% url 'instances:index' %}?new=1{% if request.GET.group %}&amp;site={{ compute.site_name|urlencode }}&amp;customer={{ compute.customer|urlencode }}&amp;cluster={{ compute.cluster|urlencode }}&amp;group={{ request.GET.group|urlencode }}{% endif %}">{% trans "Back" %}</a>
+            <button class="btn btn-primary" type="button" id="next" disabled
+                    data-create-url="{% url 'instances:create_instance' compute.id '__arch__' '__machine__' %}{% if request.GET.group %}?group={{ request.GET.group|urlencode }}&amp;cluster_id={{ request.GET.cluster_id|urlencode }}{% endif %}">{% trans "Next" %}</button>
+            <a class="btn btn-link" href="{% url 'instances' compute.id %}" data-panel-cancel>{% trans "Cancel" %}</a>
+        </div>
     </div>
 {% endblock %}
 {% block script %}

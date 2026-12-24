@@ -5,7 +5,7 @@
 {% load django_bootstrap5 %}
 {% load form_fields %}
 {% load bootstrap_icons %}
-{% block body_attrs %} data-error-focus="manual"{% if refused %} data-refused="1"{% endif %}{% endblock %}
+{% block body_attrs %} data-error-focus="manual"{% if refused %} data-refused="1"{% endif %} data-steps{% endblock %}
 {% block title %}{% trans "New virtual machine" %}{% endblock %}
 
 {% block style %}
@@ -340,7 +340,7 @@
                 </div>
             </section>
 
-            <section class="card card-body mb-3" data-step="{% trans 'Installation media' %}">
+            <section class="card card-body mb-3" data-step="{% trans 'Media' %}">
                 <h2 class="h5">{% trans "Installation media" %}</h2>
                 <div class="row g-3">
                             <div class="col-md-6">
@@ -428,9 +428,9 @@
                                         <option value="">{% trans "None: the hostname and SSH keys alone" %}</option>
                                         {% for row in cloud_templates %}<option value="{{ row.pk }}"{% if vm_form.cloud_template.value == row.pk|stringformat:"s" %} selected{% endif %}>{{ row.name }}{% if row.description %} · {{ row.description }}{% endif %}</option>{% endfor %}
                                     </select>
-                                    <div id="cloud-template-help" class="form-text mb-2">{% trans "Installs and sets up the VM at its first start." %}{% if request.user.is_superuser %} <a href="{% url 'instances:cloud_templates' %}">{% trans "Edit templates" %}</a>{% endif %}</div>
+                                    <div id="cloud-template-help" class="form-text mb-2">{% trans "Installs and sets up the VM at its first start." %}{% if request.user.is_superuser %} <a href="{% url 'instances:cloud_templates' %}"{% if request.in_panel %} target="_blank"{% endif %}>{% trans "Edit templates" %}</a>{% endif %}</div>
                                     {% elif request.user.is_superuser %}
-                                    <p class="form-text mt-0"><a href="{% url 'instances:cloud_templates' %}">{% trans "Make a cloud-init template" %}</a> {% trans "to install packages and run commands at the first start." %}</p>
+                                    <p class="form-text mt-0"><a href="{% url 'instances:cloud_templates' %}"{% if request.in_panel %} target="_blank"{% endif %}>{% trans "Make a cloud-init template" %}</a> {% trans "to install packages and run commands at the first start." %}</p>
                                     {% endif %}
                                     <label for="cloud_hostname" class="form-label">{% trans "Cloud-init hostname" %}</label>
                                     <input id="cloud_hostname" name="cloud_hostname" class="form-control" maxlength="63" value="{{ vm_form.cloud_hostname.value|default:'' }}" placeholder="{% trans 'Use VM name' %}">
@@ -458,9 +458,6 @@
             </section>
 
             {% include "instances/wizard_controls.html" with creating_vm=True %}
-            <div data-finish class="d-flex flex-wrap gap-2 justify-content-end mb-4">
-                <button type="submit" class="btn btn-primary" name="create" value="1" formnovalidate>{% trans "Create VM" %}</button>
-            </div>
         </form>
         {% endif %}
     </div>

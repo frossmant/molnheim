@@ -18,7 +18,7 @@
         <button type="button" class="btn btn-primary" disabled>{% bs_icon 'plus-lg' %} {% trans "New VM" %}</button>
     </span>
     {% else %}
-    <a href="{% url 'instances:create_instance_select_type' compute.id %}" class="btn btn-primary">{% bs_icon 'plus-lg' %} {% trans "New VM" %}</a>
+    <a href="{% url 'instances:create_instance_select_type' compute.id %}" class="btn btn-primary" data-vm-panel="{% trans "New VM" %}" data-panel-name="">{% bs_icon 'plus-lg' %} {% trans "New VM" %}</a>
     {% endif %}
 </div>
 {% if compute.slow %}

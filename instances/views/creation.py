@@ -17,7 +17,7 @@ from libvirt import libvirtError
 from logs.audit import audit
 from operations import claims, jobs
 from operations.utils import busy_message
-from molnheim.middleware import error_text, same_origin_referer
+from molnheim.middleware import error_text, leave_panel, panel_steps, same_origin_referer
 from vrtManager import util
 from vrtManager.create import cpu_choices, wvmCreate
 from vrtManager.nodedevs import check_hostdevs
@@ -47,6 +47,7 @@ def in_maintenance(request, compute):
 
 
 @superuser_only
+@panel_steps
 def create_instance_select_type(request, compute_id):
     compute = get_object_or_404(Compute, pk=compute_id)
     if refused := in_maintenance(request, compute):
@@ -94,7 +95,7 @@ def create_instance_select_type(request, compute_id):
                             instance.vm_group = folder["vm_group"]
                             instance.save(update_fields=["vm_group"])
                             entry.action += f" in {instance.vm_group}"
-                return redirect(reverse("instances:instance", args=[instance.id]))
+                return leave_panel(request, reverse("instances:instance", args=[instance.id]))
         except util.etree.Error as err:
             xml_error = _("The XML is not well-formed: %(error)s") % {"error": err}
         except util.OperationError as err:
@@ -142,6 +143,7 @@ def refused_lists(post):
 
 
 @superuser_only
+@panel_steps
 def create_instance(request, compute_id, arch, machine):
     compute = get_object_or_404(Compute, pk=compute_id)
     if refused := in_maintenance(request, compute):
@@ -261,7 +263,7 @@ def create_instance(request, compute_id, arch, machine):
                                 messages.warning(request, _("The machine type is q35, not %(machine)s: "
                                                             "UEFI Secure Boot needs it") % {"machine": machine})
                             jobs.remember_job(request, op)
-                            return redirect(reverse("instances", args=[compute.id]))
+                            return leave_panel(request, reverse("instances", args=[compute.id]))
     except libvirtError as lib_err:
         messages.error(request, lib_err)
 

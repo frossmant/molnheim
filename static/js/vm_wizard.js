@@ -82,8 +82,9 @@
         next.hidden = index === steps.length - 1;
         finish.hidden = !next.hidden;
         if (next.hidden) review();
+        rail.scrollLeft = buttons[index].offsetLeft - rail.offsetLeft - rail.clientWidth / 3;  // where the steps do not fit (a phone)
         if (focus) {
-            buttons[index].focus();
+            buttons[index].focus({preventScroll: true});
             rail.scrollIntoView({block: "nearest"});
         }
     }

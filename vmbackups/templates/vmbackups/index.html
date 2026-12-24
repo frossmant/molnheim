@@ -166,7 +166,6 @@
     {% else %}
         {% trans "No backup yet" as title %}{% trans "A schedule backs your VMs up every day. Or back up the VMs above now." as text %}{% url 'vmbackups:policy_new' as url %}{% trans "New schedule" as label %}{% include "common/empty.html" with icon="archive" %}
     {% endif %}
-{% include "vm_panel.html" %}
 {% endblock %}
 
 {% block script %}<script src="{% static 'js/backup_coverage.js' %}"></script><script src="{% static 'js/poll.js' %}"></script><script src="{% static 'js/backup_now.js' %}"></script><script src="{% static 'vmbackups/pending.js' %}"></script><script src="{% static 'js/filter_form.js' %}"></script>{% endblock %}

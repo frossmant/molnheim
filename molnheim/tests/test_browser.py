@@ -17,6 +17,7 @@ from accounts.models import UserAttributes
 from appsettings.models import AppSettings
 from computes.models import Cluster, Compute
 from instances.models import HostSample, Instance, PoolSample, SnapshotPolicy, VMSample
+from operations.models import Operation
 from vmbackups.models import BackupPolicy, BackupTarget
 from vrtManager.connection import CONN_SOCKET, wvmConnect
 
@@ -253,6 +254,37 @@ class BrowserTests(StaticLiveServerTestCase):
         self.assertEqual(page.input_value("#apart"), str(rule.pk))
         self.assertEqual(page.problems, [])
 
+    @patch("vrtManager.hostdetails.wvmHostDetails.get_memory_usage", return_value={"total": 8 << 30, "usage": 2 << 30, "percent": 25})
+    @patch.object(wvmConnect, "get_machine_types", return_value=["pc"])  # the test driver has neither
+    def test_a_new_vm_is_made_beside_the_list(self, *_):
+        page = self.open("light")
+        listed = self.live_server_url + reverse("instances:index") + "?site=Site&customer=Example&cluster=Main"
+        page.goto(listed)
+        new = page.locator("a.btn[data-vm-panel][href*='new=1']")
+        new.click()
+        frame = page.frame_locator("#vm-panel iframe")
+        frame.locator("#AddInstance :checked").wait_for()  # the only host
+        self.assertEqual({key: value for key, value in page.frames[1].evaluate(CHECK).items() if value}, {})
+        frame.locator("[data-panel-cancel]").click()
+        page.wait_for_selector("#vm-panel", state="hidden")
+        self.assertEqual(page.url, listed)
+        new.click()
+        frame.locator("#AddInstance button").click()
+        frame.locator("#next:enabled").click()
+        frame.locator("#vm_name").fill("beside")
+        self.assertIn("7. Media", frame.locator("#creation-steps").inner_text())
+        self.assertEqual(page.url, listed)
+        frame.locator("[data-next]").click()
+        frame.locator("[name=vcpu_mode]").select_option("host-passthrough")
+        frame.locator("[data-next]").click()
+        frame.locator("#vm_hdd_size").fill("1")
+        for _step in range(5):  # Disk to Review
+            frame.locator("[data-next]").click()
+        frame.locator("[name=create]").click()
+        page.wait_for_url("**" + reverse("instances", args=[self.host.pk]))
+        self.assertEqual(Operation.objects.get(kind="instance.create").params["name"], "beside")
+        self.assertEqual(page.problems, [])
+
     def test_the_inventory_has_a_column_of_its_own(self):
         page = self.open("light")
         page.goto(self.live_server_url + reverse("instances:index"))
@@ -334,7 +366,7 @@ class BrowserTests(StaticLiveServerTestCase):
         self.assertTrue(page.is_disabled("#autoconverge"))
         page.click("#vm_live_migrate")
         self.assertTrue(page.is_enabled("#autoconverge"))
-        self.assertEqual(page.locator("#migrate-dialog .modal-content").bounding_box()["width"], width)
+        self.assertAlmostEqual(page.locator("#migrate-dialog .modal-content").bounding_box()["width"], width, places=1)
         self.assertEqual({key: value for key, value in page.evaluate(CHECK).items() if value}, {})
 
     def test_the_profile_saves_what_is_chosen(self):

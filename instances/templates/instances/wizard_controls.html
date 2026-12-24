@@ -5,8 +5,9 @@
     <div class="alert alert-success py-2" role="status" data-checks data-ready="{% trans 'Form checks passed. Host availability is checked when you submit.' %}" data-error="{% trans 'Check the highlighted sections before submitting.' %}"></div>
     <div class="row g-3 text-break" data-sections data-edit="{% trans 'Edit' %}" data-empty="{% trans 'None selected' %}" data-enabled="{% trans 'Enabled' %}"></div>
 </section>
-<div data-navigation hidden class="mb-3">
+<div data-navigation hidden class="{% if creating_vm %}steps-foot d-flex flex-wrap gap-2 mb-4{% else %}mb-3{% endif %}">
     <button class="btn btn-outline-secondary" type="button" data-prev>{% trans "Back" %}</button>
     <button class="btn btn-primary" type="button" data-next>{% trans "Next" %}</button>
-    {% if creating_vm %}<a class="btn btn-link" href="{% url 'instances' compute.id %}">{% trans "Cancel" %}</a>{% endif %}
+    {% if creating_vm %}<a class="btn btn-link" href="{% url 'instances' compute.id %}" data-panel-cancel>{% trans "Cancel" %}</a>
+    <div data-finish class="ms-auto"><button type="submit" class="btn btn-primary" name="create" value="1" formnovalidate>{% trans "Create VM" %}</button></div>{% endif %}
 </div>

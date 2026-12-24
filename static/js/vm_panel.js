@@ -22,15 +22,21 @@
         address.searchParams.set('panel', '1');
         frame.title = title;
         frame.addEventListener('load', () => {
-            loads++;
             body.removeAttribute('aria-busy');
             let inside;
-            try { inside = frame.contentDocument?.body?.hasAttribute('data-panel'); } catch { /* not a page of ours */ }
-            if (!inside) return location.assign(link.href);  // it went on to a page that is not shown here, such as the sign-in
+            try { inside = frame.contentDocument?.body; } catch { /* not a page of ours */ }
+            if (!inside?.hasAttribute('data-panel')) return location.assign(link.href);  // it went on to a page that is not shown here, such as the sign-in
+            if (!inside.hasAttribute('data-steps')) loads++;  // one of a form's steps changed nothing yet
             frame.contentWindow.focus();
         });
         frame.addEventListener('panel-close', close);
-        frame.addEventListener('panel-saved', () => { loads = 2; close(); });
+        frame.addEventListener('panel-saved', event => {
+            loads = 2;
+            if (!event.detail?.goto) return close();
+            body.setAttribute('aria-busy', 'true');
+            frame.remove();
+            location.assign(event.detail.goto);
+        });
         body.setAttribute('aria-busy', 'true');
         frame.src = address.href;
         body.replaceChildren(frame);

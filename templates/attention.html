@@ -93,6 +93,5 @@
 </div>
 {% endif %}
 {% if hosts_read < hosts_all %}<p class="small text-body-secondary mt-2 mb-0">{% blocktrans with read=hosts_read all=hosts_all %}Hardware and the limit for unwritten data are checked on {{ read }} of {{ all }} hosts: those named in MOLNHEIM_HARDWARE_HOSTS.{% endblocktrans %}</p>{% endif %}
-{% include "vm_panel.html" %}
 {% endblock %}
 {% block script %}{% if total %}<script defer src="{% static 'js/poll.js' %}"></script><script defer src="{% static 'js/attention.js' %}"></script>{% endif %}{% endblock %}

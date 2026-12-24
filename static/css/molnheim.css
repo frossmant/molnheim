@@ -1435,5 +1435,10 @@ a.level-card:hover, a.level-card:focus-visible { background:var(--bs-tertiary-bg
 .host-kind:has(:checked) { border-color:var(--bs-primary); box-shadow:inset 0 0 0 1px var(--bs-primary); }
 .host-kind small { display:block; color:var(--bs-secondary-color); }
 .host-form-foot { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:.5rem; margin-top:1.25rem; padding:.85rem 0; border-top:1px solid var(--bs-border-color); }
+/* the steps on one line, scrolled where they do not fit */
+body[data-panel] #creation-steps { flex-wrap:nowrap !important; gap:.25rem !important; overflow-x:auto; scrollbar-width:thin; padding:3px 3px .4rem; margin:0 -3px .75rem; }
+body[data-panel] #creation-steps .btn { padding-inline:.45rem; white-space:nowrap; }
+/* the buttons of a form in steps stay in reach */
+body[data-panel] .steps-foot { position:sticky; bottom:-1px; z-index:5; margin:1rem -1rem -1rem !important; padding:.85rem 1rem; background:var(--bs-body-bg); border-top:1px solid var(--bs-border-color); }
 body[data-panel] .host-form-foot { position:sticky; bottom:-1px; z-index:5; margin:1.25rem -1rem -1rem; padding:.85rem 1rem; background:var(--bs-body-bg); }
 #vm-panel-page[hidden] + .btn-close { margin-left:auto !important; }

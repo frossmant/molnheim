@@ -21,6 +21,7 @@ UUID = "11111111-2222-3333-4444-555555555555"
 
 class VMRowTests(TestCase):
     def setUp(self):
+        libvirt.virResetLastError()  # another test's, which a libvirtError made here would tell instead of its own text
         AppSettings.objects.filter(key__startswith="SHOW_ACCESS_").update(value="True")  # the Access forms are on
         self.client.force_login(get_user_model().objects.create_superuser("vm-admin", "vm@example.com", "pw"))
         self.client.raise_request_exception = False

@@ -1,3 +1,3 @@
 {% load static %}<!DOCTYPE html>
-{# a form of a panel was saved: the panel closes, and the page beneath is read again (vm_panel.js) #}
-<html><head><title>Molnheim</title><script src="{% static 'js/panel_done.js' %}"></script></head><body data-panel></body></html>
+{# a form of a panel was saved: the panel closes, and the page beneath is read again, or goes on to data-goto (vm_panel.js) #}
+<html><head><title>Molnheim</title><script src="{% static 'js/panel_done.js' %}"{% if goto %} data-goto="{{ goto }}"{% endif %}></script></head><body data-panel></body></html>

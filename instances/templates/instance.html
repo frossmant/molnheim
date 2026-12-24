@@ -196,7 +196,6 @@
     {% if notice_count and instance.is_template or notice_count and not can_see_details %}{% include 'instances/notifications.html' %}{% endif %}
 
     </div>
-    {% if request.user.is_superuser and not request.in_panel %}{% include "vm_panel.html" %}{% endif %}
 {% endblock %}
 {% block script %}
 <script src="{% static 'js/vm_job_status.js' %}" defer></script>

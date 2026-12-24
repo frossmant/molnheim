@@ -4,6 +4,7 @@
 
 ### Fixes
 
+- A new VM is made in the panel at the right, beside the page it was asked from, as a host is added. Opened by its address, or in a new tab, it is a page as before.
 - Set how fast the backups into a target copy at most, together (Backup targets, Load on the storage). It holds for running VMs, also for a backup under way.
 - A schedule's backup that failed is tried again 15 minutes later, up to three times in its six hours. The notice of a failure tells when.
 - A host that is up but answers late, as during a backup, is shown as busy with the job that holds it up, no longer as not connected.

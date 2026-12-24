@@ -82,6 +82,26 @@ def panel_form(view):
     return shown
 
 
+def panel_steps(view):
+    """As panel_form, for the pages of a form in steps: each keeps panel=1 in its address, so that the next, which
+    a link or a script leads to, is known by it too (opened_in_panel)."""
+    @functools.wraps(view)
+    def shown(request, *args, **kwargs):
+        if request.method == "GET" and "panel" not in request.GET and opened_in_panel(request):
+            query = request.GET.copy()
+            query["panel"] = "1"
+            return redirect(f"{request.path}?{query.urlencode()}")
+        return panel_form(view)(request, *args, **kwargs)
+    return shown
+
+
+def leave_panel(request, url):
+    """Where a form that is done leads: from a panel, the page beneath it goes there."""
+    if getattr(request, "in_panel", False):
+        return render(request, "panel_done.html", {"goto": url})
+    return redirect(url)
+
+
 class LoginRequiredMiddleware(auth_middleware.LoginRequiredMiddleware):
     """Django's, for a session that ended while a page was open. A page's script asking (an XHR)
     gets 401, which session_end.js tells the user about, not the sign-in page. A form sent (a POST)

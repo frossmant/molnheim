@@ -1,1 +1,1 @@
-window.frameElement?.dispatchEvent(new CustomEvent("panel-saved"));
+window.frameElement?.dispatchEvent(new CustomEvent("panel-saved", {detail: {goto: document.currentScript.dataset.goto}}));

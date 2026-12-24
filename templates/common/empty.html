@@ -1,8 +1,8 @@
-{% load i18n %}{# a page with nothing on it yet: icon, title, text (what it is for), and one button: url or modal (a dialog's id), with label #}
+{% load i18n %}{# a page with nothing on it yet: icon, title, text (what it is for), and one button: url or modal (a dialog's id), with label; panel: opened beside the page (vm_panel.js) #}
 <section class="empty-state">
     <i class="bi bi-{{ icon }}{% if good %} text-success{% endif %}" aria-hidden="true"></i>
     <h2 class="h5">{{ title }}</h2>
     {% if text %}<p>{{ text }}</p>{% endif %}
-    {% if url %}<a class="btn btn-primary" href="{{ url }}">{{ label }}</a>
+    {% if url %}<a class="btn btn-primary" href="{{ url }}"{% if panel %} data-vm-panel="{{ label }}" data-panel-name=""{% endif %}>{{ label }}</a>
     {% elif modal %}<button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#{{ modal }}">{{ label }}</button>{% endif %}
 </section>

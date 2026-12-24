@@ -35,12 +35,12 @@
         <a href="{% url 'placement' %}?manage={{ branch.pk }}&amp;group=1">{% trans "Add Group" %}</a>
         <a href="{% url 'storage_pools' %}?{{ branch.query }}">{% trans "Storage" %}</a>
         <a href="{% url 'balance' %}?{{ branch.query }}">{% trans "Balance" %}</a>
-        <a href="{% url 'instances:index' %}?new=1&amp;{{ branch.query }}">{% trans "Add virtual machine" %}</a>
+        <a href="{% url 'instances:index' %}?new=1&amp;{{ branch.query }}" data-vm-panel="{% trans "New VM" %}" data-panel-name="">{% trans "Add virtual machine" %}</a>
       {% elif branch.kind == "physical" and branch.cluster_id %}
         <a data-cluster-dialog href="{% url 'placement' %}?manage={{ branch.cluster_id }}&amp;dialog=members">{% trans "Add or remove hosts" %}</a>
       {% elif branch.kind == "logical" and branch.cluster_id %}
         <a href="{% url 'placement' %}?manage={{ branch.cluster_id }}&amp;group=1">{% trans "Add Group" %}</a>
-        <a href="{% url 'instances:index' %}?new=1&amp;{{ branch.query }}">{% trans "Add virtual machine" %}</a>
+        <a href="{% url 'instances:index' %}?new=1&amp;{{ branch.query }}" data-vm-panel="{% trans "New VM" %}" data-panel-name="">{% trans "Add virtual machine" %}</a>
       {% elif branch.kind == "site" %}
         <a data-edit="{{ branch.name }}" href="{% url 'placement' %}?change=site&amp;{{ branch.query }}">{% trans "Edit Site" %}</a>
         <a href="{% url 'placement' %}?create=cluster&amp;{{ branch.query }}">{% trans "Create cluster" %}</a>
@@ -53,7 +53,7 @@
         <a href="{% url 'placement' %}?create=site&amp;{{ branch.query }}">{% trans "Create site" %}</a>
       {% elif branch.kind == "group" %}
         {% if branch.cluster_id %}
-        <a href="{% url 'instances:index' %}?new=1&amp;{{ branch.query }}">{% trans "New virtual machine" %}</a>
+        <a href="{% url 'instances:index' %}?new=1&amp;{{ branch.query }}" data-vm-panel="{% trans "New VM" %}" data-panel-name="">{% trans "New virtual machine" %}</a>
         <a href="{% url 'placement' %}?manage={{ branch.cluster_id }}&amp;group=1&amp;parent={{ branch.full|urlencode }}">{% trans "Add Group" %}</a>
         <a data-edit="{{ branch.name }}" href="{% url 'placement' %}?manage={{ branch.cluster_id }}&amp;change=group&amp;old={{ branch.full|urlencode }}">{% trans "Edit Group" %}</a>
         <a class="text-danger" {% if branch.count %}aria-disabled="true" title="{% trans 'Move all VMs out of this group and its subgroups first.' %}"{% else %}href="{% url 'placement' %}?manage={{ branch.cluster_id }}&amp;change=remove&amp;old={{ branch.full|urlencode }}"{% endif %}>{% trans "Remove Group" %}</a>

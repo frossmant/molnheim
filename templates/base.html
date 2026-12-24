@@ -67,6 +67,7 @@
       <div id="messages">{% bootstrap_messages %}</div>
       {% block content %}{% endblock %}
       {% block panels %}{% endblock %}
+      {% if user.is_superuser and not request.in_panel %}{% include "vm_panel.html" %}{% endif %}
       {% if molnheim_version and not request.in_panel %}<footer class="text-center small text-body-secondary mt-4">Molnheim {{ molnheim_version }}{% if website %} · <a href="{{ website }}" target="_blank" rel="noopener">{% trans "Website" %}</a>{% endif %} · <a href="{{ repository }}" target="_blank" rel="noopener">GitHub</a></footer>{% endif %}
       {% if branches and user.is_superuser and not request.in_panel %}</div>{% endif %}
     </div>

@@ -111,3 +111,10 @@ document.querySelectorAll("table[data-grid]").forEach(table => {
     document.addEventListener("panel-filter", first);
     draw();
 });
+
+// Cancel of a form in steps: beside a list (vm_panel.js) it closes the panel, on a page of its own it is a link.
+if (document.body.hasAttribute("data-panel")) document.addEventListener("click", event => {
+    if (!event.target.closest("[data-panel-cancel]")) return;
+    event.preventDefault();
+    window.frameElement?.dispatchEvent(new CustomEvent("panel-close"));
+});

@@ -495,7 +495,7 @@ class WorkspaceTests(TestCase):
         self.assertNotContains(media, "outside-media")
         page = self.client.get(reverse("vmbackups:index"), dict(scope, state=Backup.READY))
         self.assertEqual([row.instance for row in page.context["rows"]], [self.vm])
-        self.assertEqual(page.context["covered"], 1)
+        self.assertEqual([row.vm for row in self.client.get(reverse("vmbackups:index"), scope).context["coverage"]], [self.vm])
         self.assertContains(page, 'aria-label="Cluster"')
         self.assertNotContains(page, 'name="scope"')
         self.assertContains(page, 'name="cluster" value="lab"')
@@ -689,9 +689,9 @@ class WorkspaceTests(TestCase):
         policy = BackupPolicy.objects.create(name="night", time="02:00", keep=3, target=target, compute=self.host)
         BackupRun.objects.create(policy=policy, instance=self.vm, day=timezone.localdate(), state=BackupRun.FAILED)
         scope = Cluster.objects.get(name="lab").pk
-        page = self.client.get(reverse("vmbackups:index"), {"scope": scope})
+        page = self.client.get(reverse("vmbackups:index"), {"scope": scope, "tab": "runs"})
         self.assertEqual(page.context["schedules"][0][-1], "failed")
-        self.assertFalse(self.client.get(reverse("vmbackups:index"), {"scope": "org:other"}).context["schedules"])
+        self.assertFalse(self.client.get(reverse("vmbackups:index"), {"scope": "org:other", "tab": "runs"}).context["schedules"])
         outside = Compute.objects.create(name="outside", hostname="192.0.2.3", type=4)
         form = self.client.get(reverse("vmbackups:target_new"), {"cluster_id": scope}).context["form"]
         self.assertNotIn(outside, form.fields["compute"].queryset)

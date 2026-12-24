@@ -2,11 +2,13 @@
 (() => {
     const button = document.getElementById('install-button'), all = document.getElementById('install-all-shown');
     if (!button) return;
+    const form = document.getElementById('install-form');  // floats over the list of systems while some are chosen
     const boxes = () => [...document.querySelectorAll('input[type=checkbox][form=install-form]:not(:disabled)')];
     const shown = box => !box.closest('.attention-row')?.hidden;
     function count() {
         const found = boxes(), chosen = found.filter(box => box.checked);
         button.disabled = !chosen.length;
+        if (form.classList.contains('chosen-bar')) form.hidden = !chosen.length;
         button.querySelector('[data-count]').textContent = chosen.length || '';
         const seen = found.filter(shown);
         all.checked = seen.length > 0 && seen.every(box => box.checked);
@@ -25,7 +27,7 @@
             count();
         }
     });
-    document.getElementById('install-form').addEventListener('submit', () => {
+    form.addEventListener('submit', () => {
         for (const box of boxes()) if (!shown(box)) box.checked = false;
     });
     count();

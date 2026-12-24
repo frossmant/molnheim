@@ -24,15 +24,8 @@
 </div>
 {% include "health_filters.html" with hosts_only=True %}
 {% if server.installs %}
-<form method="post" action="{% url 'patches:install' %}" id="install-form" class="card card-body mb-3">{% csrf_token %}{% submission_key %}
-    <div class="d-flex flex-wrap align-items-center column-gap-4 row-gap-2">
-        <div class="form-check"><input class="form-check-input" type="checkbox" id="install-all-shown"><label class="form-check-label" for="install-all-shown">{% trans "All that miss patches" %}</label></div>
-        <label class="d-flex align-items-center gap-2">{% trans "Install" %} <select class="form-select form-select-sm w-auto" name="which"><option value="security">{% trans "security patches" %}</option><option value="all">{% trans "every patch" %}</option></select></label>
-        {% include "patches/install_options.html" %}
-        <button class="btn btn-sm btn-primary ms-auto" id="install-button" disabled data-confirm="{% trans "Install the patches on what is chosen? The server starts at once, on two systems at a time. Services may restart while it installs." %}">{% trans "Install" %} <span data-count></span></button>
-    </div>
-    <p class="small text-body-secondary mb-0 mt-2">{% trans "A host must be in maintenance: patches can restart libvirt under its VMs." %} {% trans "To patch a whole cluster of hosts, use Rolling maintenance on the cluster's page." %}</p>
-</form>
+<div class="mb-3"><div class="form-check"><input class="form-check-input" type="checkbox" id="install-all-shown"><label class="form-check-label" for="install-all-shown">{% trans "All that miss patches" %}</label></div>
+<p class="small text-body-secondary mb-0 mt-1">{% trans "Choose what to install patches on." %} {% trans "A host must be in maintenance: patches can restart libvirt under its VMs." %} {% trans "To patch a whole cluster of hosts, use Rolling maintenance on the cluster's page." %}</p></div>
 {% if plans %}<section class="card mb-3" aria-labelledby="plans-title"><h2 class="card-header h6" id="plans-title">{% trans "Planned" %}</h2>
 <ul class="list-group list-group-flush">{% for plan in plans %}<li class="list-group-item d-flex flex-wrap align-items-center gap-2">
     <strong>{{ plan.state.instance.name }}</strong> <span>{{ plan.due|when }}{% if plan.weekly %} · {% trans "every week" %}{% endif %}</span>
@@ -53,6 +46,13 @@
 </li>{% endwith %}{% endfor %}
 </ul>
 <button type="button" class="btn btn-outline-secondary mb-3" id="health-rest" data-text="{% trans 'Show all %(count)s' %}" hidden></button>
+{% if server.installs %}<form method="post" action="{% url 'patches:install' %}" id="install-form" class="chosen-bar" hidden>{% csrf_token %}{% submission_key %}
+    <div class="d-flex flex-wrap align-items-center column-gap-4 row-gap-2">
+        <label class="d-flex align-items-center gap-2">{% trans "Install" %} <select class="form-select form-select-sm w-auto" name="which"><option value="security">{% trans "security patches" %}</option><option value="all">{% trans "every patch" %}</option></select></label>
+        {% include "patches/install_options.html" %}
+        <button class="btn btn-sm btn-primary ms-auto" id="install-button" disabled data-confirm="{% trans "Install the patches on what is chosen? The server starts at once, on two systems at a time. Services may restart while it installs." %}">{% trans "Install" %} <span data-count></span></button>
+    </div>
+</form>{% endif %}
 {% elif server.read_at %}<p>{% trans "None of the systems registered there is a VM or host of this panel." %}</p>{% endif %}
 {% if server.read_at %}
 {% if missing %}<details class="mb-2"><summary>{% blocktrans count counter=missing|length %}{{ counter }} VM is not registered there{% plural %}{{ counter }} VMs are not registered there{% endblocktrans %}</summary>

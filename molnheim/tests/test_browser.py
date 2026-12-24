@@ -125,7 +125,7 @@ class BrowserTests(StaticLiveServerTestCase):
                 reverse("computes"), reverse("computes") + scope, reverse("overview", args=[self.host.pk]), reverse("storages", args=[self.host.pk]),
                 reverse("networks", args=[self.host.pk]), reverse("instances:create_instance_select_type", args=[self.host.pk]), reverse("balance") + scope,
                 reverse("attention"), reverse("tuning"), reverse("storage_forecast"), reverse("health_rules"), reverse("health_rule_new"), reverse("alarms"), reverse("operations:jobs"),
-                reverse("vmbackups:index"), reverse("vmbackups:policies"), reverse("vmbackups:policy", args=[self.policy.pk]),
+                reverse("vmbackups:index"), reverse("vmbackups:index") + "?tab=runs", reverse("vmbackups:index") + "?tab=all", reverse("vmbackups:policies"), reverse("vmbackups:policy", args=[self.policy.pk]),
                 reverse("index") + "?customer=Example", reverse("index") + "?customer=Example&site=Site&cluster=Main",
                 reverse("instances:cloud_templates"), reverse("instances:cloud_template_new") + "?start=web",
                 reverse("instances:scheduled", args=[self.vm.pk]), reverse("instances:snapshot_schedules"), reverse("instances:snapshot_schedule", args=[self.snapshots.pk]),
@@ -170,20 +170,29 @@ class BrowserTests(StaticLiveServerTestCase):
                               policy=self.policy, verified_at=timezone.now())
         BackupTargetPool.objects.create(target=self.policy.target, compute=self.host, pool="default-pool", pool_uuid="u")
         page = self.open("phone")
-        for path in ("notify:targets", "power:index", "vmbackups:index", "vmbackups:policies", "vmbackups:targets", "admin:logs"):
+        backups = reverse("vmbackups:index")
+        for path in (reverse("notify:targets"), reverse("power:index"), backups, backups + "?tab=runs", backups + "?tab=all", reverse("vmbackups:policies"),
+                     reverse("vmbackups:targets"), reverse("admin:logs")):
             with self.subTest(path):
-                page.goto(self.live_server_url + reverse(path))
+                page.goto(self.live_server_url + path)
                 page.wait_for_timeout(400)
                 self.assertEqual(page.evaluate("""() => [...document.querySelectorAll('.table-stack')].map(table => [getComputedStyle(table.rows[1]).display,
                     table.parentElement.scrollWidth - table.parentElement.clientWidth]).filter(([display, over]) => display !== 'flex' || over > 0)"""), [])
                 self.assertEqual({key: value for key, value in page.evaluate(CHECK).items() if value}, {})
-        page.goto(self.live_server_url + reverse("vmbackups:index"))
+        page.goto(self.live_server_url + backups + "?tab=all")
         self.assertNotIn(">", page.locator("#backups tbody").inner_text())
-        page.click("#backup-coverage > summary")  # closed while every VM is covered
+        page.goto(self.live_server_url + backups)
+        bar = page.locator("#chosen-vms")
+        self.assertFalse(bar.is_visible())
         page.check("#backup-all")  # a box of its own above the cards
-        self.assertTrue(page.locator("[data-choose]").first.is_checked())
-        page.fill("#coverage-search", "nothing of that name")
-        self.assertFalse(page.locator("[data-choose]").first.is_visible())
+        self.assertEqual(bar.locator("[data-count]").inner_text(), "1")
+        self.assertTrue(bar.is_visible() and page.is_enabled("#backup-chosen"))
+        page.fill("#coverage-search", "nothing of that name")  # what a filter hides is not chosen
+        self.assertFalse(page.locator("[data-choose]").first.is_visible() or bar.is_visible())
+        page.fill("#coverage-search", "")
+        page.check("[data-choose]")
+        page.click("#choose-none")
+        self.assertFalse(bar.is_visible() or page.is_checked("[data-choose]"))
         self.assertEqual(page.problems, [])
 
     def test_the_sign_in_page(self):
@@ -465,7 +474,7 @@ class BrowserTests(StaticLiveServerTestCase):
             PatchState.objects.create(system=n, name=vm.name, instance=vm, security=1, read_at=timezone.now())
         page = self.open("light")
         page.goto(self.live_server_url + reverse("patches:index"))
-        self.assertTrue(page.is_disabled("#install-button"))
+        self.assertFalse(page.is_visible("#install-form"))
         page.check("#install-all-shown")
         self.assertEqual(page.inner_text("#install-button").strip(), "Install 2")
         page.select_option("[data-filter=host]", "kvm02")

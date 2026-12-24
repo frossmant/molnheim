@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Molnheim\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 15:32+0000\n"
+"POT-Creation-Date: 2026-12-24 15:49+0000\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -112,6 +112,7 @@ msgstr "快照"
 #: vmbackups/templates/vmbackups/files.html:4
 #: vmbackups/templates/vmbackups/index.html:9
 #: vmbackups/templates/vmbackups/index.html:11
+#: vmbackups/templates/vmbackups/index.html:27
 #: vmbackups/templates/vmbackups/policies.html:8
 #: vmbackups/templates/vmbackups/restore.html:10
 #: vmbackups/templates/vmbackups/restore_disk.html:10
@@ -331,9 +332,7 @@ msgstr "您的帐户不能使用此面板。"
 msgid ""
 "The panel has a user named %(name)s already. Sign in with its password once "
 "and connect single sign-on on your profile."
-msgstr ""
-"面板中已有名为 %(name)s 的用户。请先用其密码登录一次，再在个人资料中连接单点"
-"登录。"
+msgstr "面板中已有名为 %(name)s 的用户。请先用其密码登录一次，再在个人资料中连接单点登录。"
 
 #: accounts/oidc.py:179
 #, python-format
@@ -467,11 +466,9 @@ msgstr "查看虚拟机详情和统计"
 
 #: accounts/rights.py:53
 msgid ""
-"The Overview and Stats tabs, addresses and guest system. Without it a "
-"virtual machine's page shows only what the user may do"
-msgstr ""
-"概览和统计选项卡、地址和客户机系统。没有此权限时，虚拟机页面只显示用户可以执"
-"行的操作"
+"The Overview and Stats tabs, addresses and guest system. Without it a virtual"
+" machine's page shows only what the user may do"
+msgstr "概览和统计选项卡、地址和客户机系统。没有此权限时，虚拟机页面只显示用户可以执行的操作"
 
 #: accounts/rights.py:54
 msgid "Start and stop virtual machines"
@@ -499,10 +496,9 @@ msgstr "面板会自动填入虚拟机的控制台密码"
 
 #: accounts/rights.py:60
 msgid ""
-"Insert an ISO image of the host's pools into the VM's CD-ROM drives, or "
-"eject it, from the console"
-msgstr ""
-"在控制台中将主机存储池里的 ISO 镜像放入虚拟机的 CD-ROM 驱动器，或将其弹出"
+"Insert an ISO image of the host's pools into the VM's CD-ROM drives, or eject"
+" it, from the console"
+msgstr "在控制台中将主机存储池里的 ISO 镜像放入虚拟机的 CD-ROM 驱动器，或将其弹出"
 
 #: accounts/rights.py:61
 msgid "Edit virtual machine settings and resources"
@@ -519,11 +515,9 @@ msgstr "添加和移除磁盘与网卡"
 
 #: accounts/rights.py:64
 msgid ""
-"New disks in any VM storage pool of the host within the disk quota, and "
-"cards on any network of the host; also needs editing the VM"
-msgstr ""
-"在磁盘配额内，可在主机的任一虚拟机存储池中新建磁盘，并可在主机的任一网络上添"
-"加网卡；还需要编辑虚拟机的权限"
+"New disks in any VM storage pool of the host within the disk quota, and cards"
+" on any network of the host; also needs editing the VM"
+msgstr "在磁盘配额内，可在主机的任一虚拟机存储池中新建磁盘，并可在主机的任一网络上添加网卡；还需要编辑虚拟机的权限"
 
 #: accounts/rights.py:66
 msgid ""
@@ -547,8 +541,7 @@ msgstr "备份虚拟机"
 msgid ""
 "Back up and restore within the backup quota, on targets open to VM owners; "
 "also needs editing the VM"
-msgstr ""
-"在备份配额内，在对虚拟机所有者开放的目标上备份和恢复；还需要编辑虚拟机的权限"
+msgstr "在备份配额内，在对虚拟机所有者开放的目标上备份和恢复；还需要编辑虚拟机的权限"
 
 #: accounts/rights.py:71
 msgid "Clone virtual machines"
@@ -564,11 +557,9 @@ msgstr "创建虚拟机"
 
 #: accounts/rights.py:74
 msgid ""
-"On the hosts and in the VM groups of the group's inventory, within the "
-"quota. A group without an inventory gives it nowhere"
-msgstr ""
-"在组的资源清单中的主机和虚拟机组内，且不超过配额。没有资源清单的组在任何地方"
-"都不提供此权限"
+"On the hosts and in the VM groups of the group's inventory, within the quota."
+" A group without an inventory gives it nowhere"
+msgstr "在组的资源清单中的主机和虚拟机组内，且不超过配额。没有资源清单的组在任何地方都不提供此权限"
 
 #: accounts/rights.py:75
 msgid "Delete virtual machines"
@@ -639,11 +630,9 @@ msgstr "管理用户"
 #: accounts/rights.py:89
 msgid ""
 "Create, edit, block and delete users and reset their passwords. Never "
-"superusers, or users with more access than their own. Groups and roles stay "
-"a superuser's"
-msgstr ""
-"创建、编辑、封禁和删除用户并重置其密码。不能操作超级用户，也不能操作权限比自"
-"己更多的用户。用户组和角色仍由超级用户管理"
+"superusers, or users with more access than their own. Groups and roles stay a"
+" superuser's"
+msgstr "创建、编辑、封禁和删除用户并重置其密码。不能操作超级用户，也不能操作权限比自己更多的用户。用户组和角色仍由超级用户管理"
 
 #: accounts/rights.py:91
 msgid "Read the audit log"
@@ -791,9 +780,7 @@ msgstr "通过邮件发送 OTP 二维码"
 msgid ""
 "Reset the OTP of %(user)s? Their authenticator app stops working; they sign "
 "in with the password alone until a new QR code is mailed."
-msgstr ""
-"重置 %(user)s 的 OTP？其身份验证器应用将失效；在邮寄新的二维码之前，该用户仅"
-"用密码登录。"
+msgstr "重置 %(user)s 的 OTP？其身份验证器应用将失效；在邮寄新的二维码之前，该用户仅用密码登录。"
 
 #: accounts/templates/account.html:50
 msgid "Reset OTP"
@@ -836,7 +823,7 @@ msgstr "添加虚拟机"
 #: instances/templates/create_steps.html:6
 #: instances/templates/instances/new_vm.html:9
 #: instances/templates/vm_busy.html:16 instances/views/inventory.py:103
-#: operations/notify.py:56 patches/templates/patches/index.html:48
+#: operations/notify.py:56 patches/templates/patches/index.html:41
 #: templates/health_filters.html:20 templates/host_forecast.html:12
 #: templates/host_qemu.html:3 templates/storage_forecast.html:23
 msgid "Host"
@@ -993,7 +980,7 @@ msgstr "退出登录"
 #: nwfilters/templates/create_nwfilter_block.html:33
 #: nwfilters/templates/nwfilter.html:184 nwfilters/templates/nwfilters.html:91
 #: operations/templates/notify/target.html:53
-#: patches/templates/patches/index.html:40 power/templates/power/ups.html:10
+#: patches/templates/patches/index.html:33 power/templates/power/ups.html:10
 #: storages/templates/create_stg_block.html:177
 #: storages/templates/create_stg_vol_block.html:36
 #: storages/templates/create_stg_vol_block.html:69
@@ -1127,9 +1114,7 @@ msgstr "允许此设备以 <strong>%(user)s</strong> 的身份使用 API %(days)
 msgid ""
 "The app will have your account permissions. Approve only a request you "
 "started on your own device. The device name is supplied by the app."
-msgstr ""
-"该应用将拥有您账户的权限。只批准您在自己的设备上发起的请求。设备名称由应用提"
-"供。"
+msgstr "该应用将拥有您账户的权限。只批准您在自己的设备上发起的请求。设备名称由应用提供。"
 
 #: accounts/templates/accounts/pair.html:16
 msgid "Approve device"
@@ -1162,8 +1147,8 @@ msgstr "1. 欢迎"
 
 #: accounts/templates/accounts/setup.html:19
 msgid ""
-"Enter the one-time token shown by the installer. To retrieve it on the "
-"Docker host, run"
+"Enter the one-time token shown by the installer. To retrieve it on the Docker"
+" host, run"
 msgstr "输入安装程序显示的一次性安装码。要在 Docker 主机上获取它，请运行"
 
 #: accounts/templates/accounts/setup.html:24
@@ -1176,8 +1161,8 @@ msgstr "3. 面板设置"
 
 #: accounts/templates/accounts/setup.html:31
 msgid ""
-"Localhost always works. Restart the container after setup to apply changes "
-"to the hostname and time zone."
+"Localhost always works. Restart the container after setup to apply changes to"
+" the hostname and time zone."
 msgstr "Localhost 始终可用。安装后请重启容器，使主机名和时区的更改生效。"
 
 #: accounts/templates/accounts/setup.html:36
@@ -1244,10 +1229,9 @@ msgstr "API 令牌已创建"
 
 #: accounts/templates/api_token_created.html:9
 msgid ""
-"Copy the token now: it is not shown again. Anyone who has it can use the "
-"REST API as you."
-msgstr ""
-"请立即复制令牌：它不会再次显示。任何持有它的人都能以你的身份使用 REST API。"
+"Copy the token now: it is not shown again. Anyone who has it can use the REST"
+" API as you."
+msgstr "请立即复制令牌：它不会再次显示。任何持有它的人都能以你的身份使用 REST API。"
 
 #: accounts/templates/api_token_created.html:11
 msgid "Token"
@@ -1522,9 +1506,7 @@ msgid ""
 "Sign in with this device's fingerprint, face or PIN, or with a security key, "
 "instead of the password and the one-time code. It needs the panel's address "
 "to be a name with HTTPS."
-msgstr ""
-"使用此设备的指纹、面容或 PIN，或使用安全密钥登录，代替密码和一次性验证码。面"
-"板的地址必须是使用 HTTPS 的名称。"
+msgstr "使用此设备的指纹、面容或 PIN，或使用安全密钥登录，代替密码和一次性验证码。面板的地址必须是使用 HTTPS 的名称。"
 
 #: accounts/templates/profile.html:139
 msgid "No passkey was added."
@@ -1580,9 +1562,8 @@ msgid ""
 "A password change does not delete tokens: delete a token you no longer use, "
 "or one that may have leaked."
 msgstr ""
-"令牌可让脚本或工具以你的身份使用 REST API，无需密码或 OTP：以 "
-"<code>Authorization: Token &lt;token&gt;</code> 的形式发送。修改密码不会删除"
-"令牌：请删除不再使用或可能已泄露的令牌。"
+"令牌可让脚本或工具以你的身份使用 REST API，无需密码或 OTP：以 <code>Authorization: Token "
+"&lt;token&gt;</code> 的形式发送。修改密码不会删除令牌：请删除不再使用或可能已泄露的令牌。"
 
 #: accounts/templates/profile.html:168
 #: instances/templates/instances/new_vm.html:29
@@ -1703,8 +1684,8 @@ msgstr "验证码不正确。请等待下一个验证码后重试，并检查手
 
 #: accounts/views.py:426
 msgid ""
-"Two-factor sign-in is on: from now on the panel asks for a code when you "
-"sign in."
+"Two-factor sign-in is on: from now on the panel asks for a code when you sign"
+" in."
 msgstr "双因素登录已启用：今后登录时面板会要求输入验证码。"
 
 #: accounts/views.py:460
@@ -1965,9 +1946,7 @@ msgstr "配额"
 msgid ""
 "The most the group's virtual machines may have together: those of its "
 "inventory, or those given to its members. Each member's own quota counts too."
-msgstr ""
-"该组的虚拟机合计可拥有的上限：资源清单中的虚拟机，或分配给其成员的虚拟机。每"
-"个成员自己的配额也同样有效。"
+msgstr "该组的虚拟机合计可拥有的上限：资源清单中的虚拟机，或分配给其成员的虚拟机。每个成员自己的配额也同样有效。"
 
 #: admin/templates/admin/group_form.html:120
 #: admin/templates/admin/role_form.html:62
@@ -2053,9 +2032,7 @@ msgid ""
 "A proxy stands in front of the panel, and everyone behind it is seen as "
 "%(proxy)s. Failed sign-ins of all users count together, and the log does not "
 "tell where anyone came from."
-msgstr ""
-"面板前面有一个代理，其后的所有人都显示为 %(proxy)s。所有用户的登录失败会合并"
-"计数，日志也无法说明用户来自哪里。"
+msgstr "面板前面有一个代理，其后的所有人都显示为 %(proxy)s。所有用户的登录失败会合并计数，日志也无法说明用户来自哪里。"
 
 #: admin/templates/admin/health.html:12
 msgid ""
@@ -2063,8 +2040,8 @@ msgid ""
 "gateway in the place of the address when it is the one of Docker's own "
 "gateway, as for a proxy on the Docker host itself."
 msgstr ""
-"将此行添加到 Docker 主机上的 .env 并重新创建容器。如果该地址是 Docker 自身的"
-"网关（例如代理就在 Docker 主机上），请用 gateway 代替地址。"
+"将此行添加到 Docker 主机上的 .env 并重新创建容器。如果该地址是 Docker 自身的网关（例如代理就在 Docker 主机上），请用 "
+"gateway 代替地址。"
 
 #: admin/templates/admin/health.html:17
 msgid "Job worker"
@@ -2104,7 +2081,7 @@ msgstr "任务"
 #: logs/views.py:18 operations/templates/operations/job.html:163
 #: operations/views.py:85 templates/panel_backup.html:19
 #: vmbackups/models.py:132 vmbackups/models.py:276
-#: vmbackups/templates/vmbackups/index.html:118
+#: vmbackups/templates/vmbackups/index.html:129
 #: vmbackups/templates/vmbackups/policy.html:39
 #: vmbackups/templates/vmbackups/state.html:1
 msgid "Failed"
@@ -2192,7 +2169,7 @@ msgstr "仅失败"
 #: admin/templates/admin/logs.html:27 computes/templates/computes/list.html:140
 #: instances/templates/instances/vm_list.html:56
 #: operations/templates/operations/jobs.html:57
-#: vmbackups/templates/vmbackups/index.html:126
+#: vmbackups/templates/vmbackups/index.html:137
 msgid "Clear the filters"
 msgstr "清除筛选"
 
@@ -2234,11 +2211,9 @@ msgstr "角色"
 
 #: admin/templates/admin/role_form.html:19
 msgid ""
-"A named set of permissions. Link it to groups to give it to their members, "
-"or choose it when giving a user a VM."
-msgstr ""
-"一组命名的权限。将其关联到用户组即可授予组内成员，也可以在把虚拟机分配给用户"
-"时选择。"
+"A named set of permissions. Link it to groups to give it to their members, or"
+" choose it when giving a user a VM."
+msgstr "一组命名的权限。将其关联到用户组即可授予组内成员，也可以在把虚拟机分配给用户时选择。"
 
 #: admin/templates/admin/role_form.html:24
 #: admin/templates/admin/role_list.html:34
@@ -2253,9 +2228,7 @@ msgstr "无"
 msgid ""
 "What the role lets its users do. Hosts, storage and networks are for "
 "superusers only: who controls a host can read every disk on it."
-msgstr ""
-"该角色允许其用户做什么。主机、存储和网络仅限超级用户：控制主机的人可以读取其"
-"上的每个磁盘。"
+msgstr "该角色允许其用户做什么。主机、存储和网络仅限超级用户：控制主机的人可以读取其上的每个磁盘。"
 
 #: admin/templates/admin/role_form.html:46
 msgid "Sign-in"
@@ -2263,8 +2236,8 @@ msgstr "登录"
 
 #: admin/templates/admin/role_form.html:53
 msgid ""
-"Its users set up a one-time code on their phone before they can use the "
-"panel or the API."
+"Its users set up a one-time code on their phone before they can use the panel"
+" or the API."
 msgstr "其用户须先在手机上设置一次性验证码，才能使用面板或 API。"
 
 #: admin/templates/admin/role_form.html:54
@@ -2305,8 +2278,7 @@ msgstr "标签"
 msgid ""
 "The tags of VMs and hosts. A tag is made when it is first given, on a VM's "
 "Options tab or a host's form."
-msgstr ""
-"虚拟机和主机的标签。标签在首次于虚拟机的“选项”选项卡或主机表单中添加时创建。"
+msgstr "虚拟机和主机的标签。标签在首次于虚拟机的“选项”选项卡或主机表单中添加时创建。"
 
 #: admin/templates/admin/tag_list.html:13
 msgid "No tags yet"
@@ -2349,7 +2321,7 @@ msgstr "主机"
 #: nwfilters/templates/nwfilter.html:101 nwfilters/templates/nwfilters.html:33
 #: storages/templates/shared_pools.html:12 storages/templates/storage.html:150
 #: virtsecrets/templates/secrets.html:30
-#: vmbackups/templates/vmbackups/index.html:61
+#: vmbackups/templates/vmbackups/index.html:64
 msgid "Actions"
 msgstr "操作"
 
@@ -2372,9 +2344,7 @@ msgid ""
 "VMs that vanished from their host. Their owners, tags, protection and "
 "schedules come back if the same UUID shows up again before the record "
 "expires; their backups come back with them."
-msgstr ""
-"已从其主机上消失的虚拟机。如果相同的 UUID 在记录过期前再次出现，其所有者、标"
-"签、保护和计划都会恢复；其备份也会一并恢复。"
+msgstr "已从其主机上消失的虚拟机。如果相同的 UUID 在记录过期前再次出现，其所有者、标签、保护和计划都会恢复；其备份也会一并恢复。"
 
 #: admin/templates/admin/tombstone_list.html:13
 msgid "No removed VMs"
@@ -2598,8 +2568,7 @@ msgstr "查看资料"
 msgid ""
 "Block %(name)s? They are signed out and their API tokens are deleted; "
 "unblocking does not bring the tokens back."
-msgstr ""
-"禁用 %(name)s？其登录将被注销，API 令牌将被删除；解除禁用不会恢复这些令牌。"
+msgstr "禁用 %(name)s？其登录将被注销，API 令牌将被删除；解除禁用不会恢复这些令牌。"
 
 #: admin/templates/admin/user_list.html:76
 msgid "Block"
@@ -2646,8 +2615,7 @@ msgstr "角色 %(role)s 已删除"
 msgid ""
 "The members of its groups lose the permissions it gave them. Rights already "
 "given on single VMs stay."
-msgstr ""
-"其用户组的成员将失去该角色授予的权限。已在单个虚拟机上授予的权限会保留。"
+msgstr "其用户组的成员将失去该角色授予的权限。已在单个虚拟机上授予的权限会保留。"
 
 #: admin/views.py:208
 msgid "Update group"
@@ -2720,9 +2688,7 @@ msgstr "已删除已移除的虚拟机 %(name)s"
 msgid ""
 "Its owners, tags, protection and schedules no longer come back if its UUID "
 "shows up again, nor are its backups linked to it again."
-msgstr ""
-"若其 UUID 再次出现，其所有者、标签、保护和计划将不再恢复，其备份也不会重新关"
-"联到它。"
+msgstr "若其 UUID 再次出现，其所有者、标签、保护和计划将不再恢复，其备份也不会重新关联到它。"
 
 #: admin/views.py:674
 #, python-format
@@ -3067,9 +3033,7 @@ msgstr "快照预留空间百分比"
 msgid ""
 "Free space a storage pool keeps for a snapshot, in percent of the VM's disks "
 "in it (0: none)"
-msgstr ""
-"存储池为快照预留的可用空间，按虚拟机在该存储池中磁盘大小的百分比计（0：不预"
-"留）"
+msgstr "存储池为快照预留的可用空间，按虚拟机在该存储池中磁盘大小的百分比计（0：不预留）"
 
 #: appsettings/migrations/0017_snapshot_free_space_settings.py:9
 msgid "Snapshot Free Min GiB"
@@ -3328,8 +3292,8 @@ msgstr "设置清单"
 
 #: appsettings/migrations/0037_setup_checklist.py:15
 msgid ""
-"What the installation still lacks, on the administrators' dashboard until "
-"all of it is done"
+"What the installation still lacks, on the administrators' dashboard until all"
+" of it is done"
 msgstr "安装仍缺少的内容，在全部完成之前显示在管理员的仪表板上"
 
 #: appsettings/migrations/0038_patch_snapshots.py:14
@@ -3338,10 +3302,9 @@ msgstr "保留补丁快照"
 
 #: appsettings/migrations/0038_patch_snapshots.py:15
 msgid ""
-"Days until a snapshot taken before patches is deleted; not after a failure "
-"or a revert (0: never)"
-msgstr ""
-"删除安装补丁前所建快照之前的天数；安装失败或已恢复到该快照时不删除（0：从不）"
+"Days until a snapshot taken before patches is deleted; not after a failure or"
+" a revert (0: never)"
+msgstr "删除安装补丁前所建快照之前的天数；安装失败或已恢复到该快照时不删除（0：从不）"
 
 #: appsettings/models.py:13
 msgid "key"
@@ -3404,9 +3367,9 @@ msgstr "已保存：%(settings)s"
 #: appsettings/panel_backup.py:94
 #: instances/templates/instances/notifications.html:27
 #: instances/templates/instances/scheduled.html:24
-#: templates/panel_backup.html:32 vmbackups/templates/vmbackups/index.html:89
-#: vmbackups/templates/vmbackups/index.html:92
-#: vmbackups/templates/vmbackups/index.html:148
+#: templates/panel_backup.html:32 vmbackups/templates/vmbackups/index.html:99
+#: vmbackups/templates/vmbackups/index.html:102
+#: vmbackups/templates/vmbackups/index.html:159
 msgid "Schedule"
 msgstr "计划"
 
@@ -3531,12 +3494,12 @@ msgstr "主机硬件"
 msgid ""
 "The panel reads temperatures, fans, disks and power supplies over SSH, and "
 "the host's limit for unwritten data. It opens the live statistics too. It "
-"runs fixed commands that read, and changes nothing. Install sensors, "
-"ipmiutil or ipmitool on the host for the sensors."
+"runs fixed commands that read, and changes nothing. Install sensors, ipmiutil"
+" or ipmitool on the host for the sensors."
 msgstr ""
-"面板通过 SSH 读取温度、风扇、磁盘和电源，以及主机对未写入数据的限制，并由此提"
-"供实时统计。它只运行固定的读取命令，不做任何更改。如需传感器数据，请在主机上"
-"安装 sensors、ipmiutil 或 ipmitool。"
+"面板通过 SSH "
+"读取温度、风扇、磁盘和电源，以及主机对未写入数据的限制，并由此提供实时统计。它只运行固定的读取命令，不做任何更改。如需传感器数据，请在主机上安装 "
+"sensors、ipmiutil 或 ipmitool。"
 
 #: appsettings/views.py:45 instances/templates/instances/settings_tab.html:15
 msgid "General"
@@ -3686,7 +3649,7 @@ msgstr "检查失败或虚拟机正忙"
 #: instances/views/hardware.py:151 storages/templates/shared_pools.html:3
 #: storages/templates/storage_pools.html:35 templates/base.html:105
 #: templates/cluster_checks.html:7 templates/host_forecast.html:22
-#: templates/host_qemu.html:14 templates/tuning.html:31
+#: templates/host_qemu.html:14 templates/tuning.html:22
 msgid "Unavailable"
 msgstr "不可用"
 
@@ -3740,8 +3703,7 @@ msgstr "添加标签：%(tag)s"
 msgid ""
 "A new tag: letters a-z, digits, dots, dashes and underscores, beginning with "
 "a letter or digit; at most 12 characters"
-msgstr ""
-"新标签：字母 a-z、数字、点、短横线和下划线，以字母或数字开头；最多 12 个字符"
+msgstr "新标签：字母 a-z、数字、点、短横线和下划线，以字母或数字开头；最多 12 个字符"
 
 #: computes/forms.py:79
 msgid "libvirt over SSH, with the panel's SSH key"
@@ -3912,8 +3874,8 @@ msgstr "标签最多 %(limit_value)d 个字符"
 
 #: computes/models.py:31
 msgid ""
-"A tag is letters a-z, digits, dots, dashes and underscores, and begins with "
-"a letter or digit"
+"A tag is letters a-z, digits, dots, dashes and underscores, and begins with a"
+" letter or digit"
 msgstr "标签由字母 a-z、数字、点、短横线和下划线组成，并以字母或数字开头"
 
 #: computes/models.py:83
@@ -3960,9 +3922,7 @@ msgstr "迁移地址"
 msgid ""
 "IP address or host name the other hosts send migrating VMs to; empty: the "
 "address the panel reaches the host at"
-msgstr ""
-"其他主机向此主机迁移虚拟机时使用的 IP 地址或主机名；留空：使用面板连接该主机"
-"的地址"
+msgstr "其他主机向此主机迁移虚拟机时使用的 IP 地址或主机名；留空：使用面板连接该主机的地址"
 
 #: computes/models.py:178
 msgid "encrypt migrations (TLS)"
@@ -3972,9 +3932,7 @@ msgstr "加密迁移 (TLS)"
 msgid ""
 "A VM migrating between two hosts that both have this sends its memory and "
 "disks over TLS; each host needs QEMU's certificates in /etc/pki/qemu"
-msgstr ""
-"在两台都启用此项的主机之间迁移的虚拟机通过 TLS 发送其内存和磁盘；每台主机都需"
-"要 /etc/pki/qemu 中的 QEMU 证书"
+msgstr "在两台都启用此项的主机之间迁移的虚拟机通过 TLS 发送其内存和磁盘；每台主机都需要 /etc/pki/qemu 中的 QEMU 证书"
 
 #: computes/models.py:186 computes/templates/computes/form.html:61
 msgid "gstfsd key"
@@ -3983,11 +3941,11 @@ msgstr "gstfsd 密钥"
 #: computes/models.py:192
 msgid ""
 "GSTFSD_KEY in the host's /etc/default/molnheim-gstfsd: the panel sets the "
-"root password and SSH key of a shut-off VM with it; empty: they cannot be "
-"set there"
+"root password and SSH key of a shut-off VM with it; empty: they cannot be set"
+" there"
 msgstr ""
-"主机 /etc/default/molnheim-gstfsd 中的 GSTFSD_KEY：面板用它为已关机的虚拟机设"
-"置 root 密码和 SSH 密钥；留空：无法在此设置"
+"主机 /etc/default/molnheim-gstfsd 中的 GSTFSD_KEY：面板用它为已关机的虚拟机设置 root 密码和 SSH "
+"密钥；留空：无法在此设置"
 
 #: computes/models.py:210
 msgid "read its hardware over SSH"
@@ -3998,9 +3956,7 @@ msgid ""
 "Temperatures, fans, disks and power supplies, its limit for unwritten data, "
 "and the live statistics. Only for SSH hosts. The panel runs fixed commands "
 "that read, and changes nothing"
-msgstr ""
-"温度、风扇、磁盘和电源、对未写入数据的限制以及实时统计。仅适用于 SSH 主机。面"
-"板只运行固定的读取命令，不做任何更改"
+msgstr "温度、风扇、磁盘和电源、对未写入数据的限制以及实时统计。仅适用于 SSH 主机。面板只运行固定的读取命令，不做任何更改"
 
 #: computes/models.py:230 instances/models.py:64
 msgid "tags"
@@ -4021,9 +3977,7 @@ msgstr "%(compute)s 正在维护：不会在其上创建新虚拟机，也不会
 msgid ""
 "%(compute)s is in maintenance: its VMs cannot be started there; migrate the "
 "VM to start it on another host"
-msgstr ""
-"%(compute)s 正在维护：其虚拟机无法在其上启动；请将虚拟机迁移到其他主机后再启"
-"动"
+msgstr "%(compute)s 正在维护：其虚拟机无法在其上启动；请将虚拟机迁移到其他主机后再启动"
 
 #: computes/models.py:431
 #, python-format
@@ -4040,8 +3994,7 @@ msgstr "面板无法连接该主机，因此无法确认其虚拟机在那里：
 msgid ""
 "The host its VMs are on is not known yet: change the connection when the "
 "panel has reached the host at its current one"
-msgstr ""
-"其虚拟机所在的主机尚不明确：请在面板通过当前连接访问到该主机后再更改连接"
+msgstr "其虚拟机所在的主机尚不明确：请在面板通过当前连接访问到该主机后再更改连接"
 
 #: computes/models.py:444
 msgid "This is another host than the one its VMs are on: add it as a new host"
@@ -4219,9 +4172,7 @@ msgid ""
 "At most one restart per cluster every 30 minutes, after observing a running "
 "VM and then a confirmed crash. An unreachable host never triggers a restart "
 "elsewhere."
-msgstr ""
-"每个集群每 30 分钟最多重启一次，且须先观测到虚拟机运行、随后确认崩溃。无法访"
-"问的主机绝不会触发在其他主机上的重启。"
+msgstr "每个集群每 30 分钟最多重启一次，且须先观测到虚拟机运行、随后确认崩溃。无法访问的主机绝不会触发在其他主机上的重启。"
 
 #: computes/templates/computes/balance.html:24
 msgid "Automatically balance running VMs"
@@ -4232,9 +4183,7 @@ msgid ""
 "At most one live move every 30 minutes. Requires sustained memory pressure, "
 "compatible networks and shared file disks. Protected VMs and templates are "
 "excluded from both actions."
-msgstr ""
-"每 30 分钟最多进行一次实时迁移。需要持续的内存压力、兼容的网络和共享文件磁"
-"盘。受保护的虚拟机和模板不参与这两项操作。"
+msgstr "每 30 分钟最多进行一次实时迁移。需要持续的内存压力、兼容的网络和共享文件磁盘。受保护的虚拟机和模板不参与这两项操作。"
 
 #: computes/templates/computes/balance.html:26
 msgid "Save automation"
@@ -4249,9 +4198,7 @@ msgid ""
 "Such as two domain controllers: one host's failure then never stops both. "
 "Balancing moves them apart, and a host's maintenance puts them together only "
 "when no other host takes them."
-msgstr ""
-"例如两台域控制器：这样一台主机发生故障不会同时停掉两台。均衡会把它们分开，主"
-"机维护只有在没有其他主机可接收时才会把它们放在一起。"
+msgstr "例如两台域控制器：这样一台主机发生故障不会同时停掉两台。均衡会把它们分开，主机维护只有在没有其他主机可接收时才会把它们放在一起。"
 
 #: computes/templates/computes/balance.html:38
 #, python-format
@@ -4368,9 +4315,9 @@ msgstr[0] "建议的迁移（%(counter)s）"
 #: instances/templates/instances/snapshot_schedule.html:23
 #: instances/views/inventory.py:103 interfaces/templates/interface.html:154
 #: networks/templates/network.html:202
-#: vmbackups/templates/vmbackups/index.html:60
-#: vmbackups/templates/vmbackups/index.html:102
-#: vmbackups/templates/vmbackups/index.html:136
+#: vmbackups/templates/vmbackups/index.html:63
+#: vmbackups/templates/vmbackups/index.html:113
+#: vmbackups/templates/vmbackups/index.html:147
 #: vmbackups/templates/vmbackups/policy.html:20
 #: vmbackups/templates/vmbackups/policy.html:67
 msgid "VM"
@@ -4397,19 +4344,17 @@ msgstr "迁移列出的虚拟机？"
 
 #: computes/templates/computes/balance.html:143
 #: computes/templates/computes/bulk_migrate.html:39
-#: instances/remediation.py:115 templates/tuning.html:28
+#: instances/remediation.py:115 templates/tuning.html:39
 msgid ""
-"The worker runs one job at a time: set Worker Concurrency to 2 or more on "
-"the Settings page."
-msgstr ""
-"任务执行器一次只运行一个任务：请在设置页面将工作进程并发数设为 2 或更大。"
+"The worker runs one job at a time: set Worker Concurrency to 2 or more on the"
+" Settings page."
+msgstr "任务执行器一次只运行一个任务：请在设置页面将工作进程并发数设为 2 或更大。"
 
 #: computes/templates/computes/balance.html:150
 msgid ""
 "No migration recommendations. Balancing requires two available hosts in the "
 "same datacenter, customer and cluster."
-msgstr ""
-"暂无迁移建议。负载均衡需要同一数据中心、同一客户和同一集群中的两台可用主机。"
+msgstr "暂无迁移建议。负载均衡需要同一数据中心、同一客户和同一集群中的两台可用主机。"
 
 #: computes/templates/computes/balance.html:154
 #, python-format
@@ -4424,13 +4369,12 @@ msgstr "比较各主机的 QEMU 版本"
 #: computes/templates/computes/bulk_migrate.html:19
 #, python-format
 msgid ""
-"Put %(host)s in maintenance: from then on no new VM or migration comes to "
-"it, its VMs cannot be started there, and Balance leaves it out. Migrate its "
-"VMs below, or put it in maintenance without migrating them."
+"Put %(host)s in maintenance: from then on no new VM or migration comes to it,"
+" its VMs cannot be started there, and Balance leaves it out. Migrate its VMs "
+"below, or put it in maintenance without migrating them."
 msgstr ""
-"将 %(host)s 置于维护状态：此后不会在其上创建新虚拟机，也不会迁移虚拟机到它，"
-"其虚拟机无法在其上启动，均衡也不包括它。请在下方迁移其虚拟机，或不迁移直接将"
-"其置于维护状态。"
+"将 %(host)s "
+"置于维护状态：此后不会在其上创建新虚拟机，也不会迁移虚拟机到它，其虚拟机无法在其上启动，均衡也不包括它。请在下方迁移其虚拟机，或不迁移直接将其置于维护状态。"
 
 #: computes/templates/computes/bulk_migrate.html:22
 msgid "Put the host in maintenance without migrating its VMs?"
@@ -4449,9 +4393,7 @@ msgstr "没有其他可迁移到的主机。"
 msgid ""
 "Each chosen VM migrates in a job of its own: a running VM live, a shut-off "
 "one offline. A VM that fails stays on this host."
-msgstr ""
-"每台选中的虚拟机在各自的任务中迁移：运行中的虚拟机在线迁移，已关机的离线迁"
-"移。迁移失败的虚拟机留在此主机上。"
+msgstr "每台选中的虚拟机在各自的任务中迁移：运行中的虚拟机在线迁移，已关机的离线迁移。迁移失败的虚拟机留在此主机上。"
 
 #: computes/templates/computes/bulk_migrate.html:31
 msgid "These hosts cannot be read and are left out:"
@@ -4491,8 +4433,8 @@ msgstr "全选"
 #: instances/templates/dashboard.html:133
 #: operations/templates/operations/job.html:38
 #: storages/templates/shared_pools.html:11 templates/host_forecast.html:12
-#: vmbackups/templates/vmbackups/index.html:89
-#: vmbackups/templates/vmbackups/index.html:94
+#: vmbackups/templates/vmbackups/index.html:99
+#: vmbackups/templates/vmbackups/index.html:104
 msgid "Status"
 msgstr "状态"
 
@@ -4528,8 +4470,7 @@ msgstr "迁移所选虚拟机"
 msgid "Given to VMs: %(counter)s vCPU (%(ratio)s:1), %(assigned)s memory."
 msgid_plural ""
 "Given to VMs: %(counter)s vCPUs (%(ratio)s:1), %(assigned)s memory."
-msgstr[0] ""
-"已分配给虚拟机：%(counter)s 个 vCPU（%(ratio)s:1），%(assigned)s 内存。"
+msgstr[0] "已分配给虚拟机：%(counter)s 个 vCPU（%(ratio)s:1），%(assigned)s 内存。"
 
 #: computes/templates/computes/capacity_line.txt:4
 #: computes/templates/computes/list.html:115
@@ -4849,9 +4790,7 @@ msgstr "进入维护"
 msgid ""
 "Put the host in maintenance? No new VM or migration comes to it, its VMs "
 "cannot be started there, and Balance leaves it out."
-msgstr ""
-"将主机置于维护状态？不会在其上创建新虚拟机，也不会迁移虚拟机到它，其虚拟机无"
-"法在其上启动，均衡也不包括它。"
+msgstr "将主机置于维护状态？不会在其上创建新虚拟机，也不会迁移虚拟机到它，其虚拟机无法在其上启动，均衡也不包括它。"
 
 #: computes/templates/computes/host_base.html:34
 #: computes/templates/computes/list.html:125
@@ -5261,9 +5200,7 @@ msgstr "滚动维护"
 msgid ""
 "Patch the hosts one at a time without stopping VMs: move the VMs off a host, "
 "patch and restart it, then bring its VMs back before the next host."
-msgstr ""
-"逐台修补主机而无需停止虚拟机：将虚拟机迁离一台主机，修补并重启该主机，然后在"
-"处理下一台主机之前迁回其虚拟机。"
+msgstr "逐台修补主机而无需停止虚拟机：将虚拟机迁离一台主机，修补并重启该主机，然后在处理下一台主机之前迁回其虚拟机。"
 
 #: computes/templates/computes/round.html:11
 msgid "Go on by hand"
@@ -5283,20 +5220,20 @@ msgstr "全部由面板完成"
 
 #: computes/templates/computes/round.html:15
 #: patches/templates/patches/detail.html:15
-#: patches/templates/patches/index.html:30
-#: patches/templates/patches/index.html:32
+#: patches/templates/patches/index.html:51
+#: patches/templates/patches/index.html:53
 msgid "Install"
 msgstr "安装"
 
 #: computes/templates/computes/round.html:15
-#: patches/templates/patches/index.html:30
-#: patches/templates/patches/index.html:39
+#: patches/templates/patches/index.html:32
+#: patches/templates/patches/index.html:51
 msgid "security patches"
 msgstr "安全补丁"
 
 #: computes/templates/computes/round.html:15
-#: patches/templates/patches/index.html:30
-#: patches/templates/patches/index.html:39
+#: patches/templates/patches/index.html:32
+#: patches/templates/patches/index.html:51
 msgid "every patch"
 msgstr "所有补丁"
 
@@ -5304,9 +5241,7 @@ msgstr "所有补丁"
 msgid ""
 "Start the round? With the panel doing all of it, running VMs move live "
 "between the hosts, and each host restarts when a patch needs it."
-msgstr ""
-"开始本轮？如果全部由面板完成，运行中的虚拟机会在主机之间实时迁移，每台主机在"
-"补丁需要时重启。"
+msgstr "开始本轮？如果全部由面板完成，运行中的虚拟机会在主机之间实时迁移，每台主机在补丁需要时重启。"
 
 #: computes/templates/computes/round.html:16
 msgid "Start a round"
@@ -5331,15 +5266,13 @@ msgid ""
 "restarts the host if a patch needs it, and brings the VMs back. It takes the "
 "next step within a minute of the one before, and stops when something does "
 "not go as planned."
-msgstr ""
-"全部由面板完成：移走虚拟机，安装补丁，在补丁需要时重启主机，再把虚拟机移回"
-"来。每一步在上一步之后一分钟内进行，出现意外情况时停止。"
+msgstr "全部由面板完成：移走虚拟机，安装补丁，在补丁需要时重启主机，再把虚拟机移回来。每一步在上一步之后一分钟内进行，出现意外情况时停止。"
 
 #: computes/templates/computes/round.html:23
 msgid "The cluster needs a second host for the VMs to move to."
 msgstr "集群需要第二台主机来接收虚拟机。"
 
-#: computes/templates/computes/round.html:30 vmbackups/views.py:434
+#: computes/templates/computes/round.html:30 vmbackups/views.py:449
 msgid "Waiting"
 msgstr "等待中"
 
@@ -5407,8 +5340,8 @@ msgstr "%(name)s 正在运行，但其上的一个作业延迟了它的响应。
 #: computes/templates/computes/slow.html:3
 #, python-format
 msgid ""
-"%(name)s accepts the panel's connection, but answers slowly. Its VMs may "
-"well be running."
+"%(name)s accepts the panel's connection, but answers slowly. Its VMs may well"
+" be running."
 msgstr "%(name)s 接受面板的连接，但响应缓慢。其虚拟机很可能仍在运行。"
 
 #: computes/templates/computes/state_badge.html:3
@@ -5446,10 +5379,9 @@ msgstr "暂无条目"
 
 #: computes/templates/computes/summary.html:41
 msgid ""
-"CPU and memory show VM allocations against reporting capacity. Usage "
-"requires readings from the last 15 minutes."
-msgstr ""
-"CPU 和内存显示虚拟机分配量与已报告容量之比。使用率需要最近 15 分钟内的读数。"
+"CPU and memory show VM allocations against reporting capacity. Usage requires"
+" readings from the last 15 minutes."
+msgstr "CPU 和内存显示虚拟机分配量与已报告容量之比。使用率需要最近 15 分钟内的读数。"
 
 #: computes/templates/computes/usage.html:7
 #: instances/templates/instances/level_use.html:6
@@ -5476,11 +5408,9 @@ msgstr[0] "已请求维护：此主机上仍有 %(counter)s 台虚拟机在运�
 #: computes/templates/overview.html:21
 #, python-format
 msgid ""
-"<a href=\"%(bulk_url)s\">Bulk Migrate</a> moves them to the other hosts; "
-"shut down those that cannot move."
-msgstr ""
-"<a href=\"%(bulk_url)s\">批量迁移</a>可将它们迁移到其他主机；无法迁移的请关"
-"闭。"
+"<a href=\"%(bulk_url)s\">Bulk Migrate</a> moves them to the other hosts; shut"
+" down those that cannot move."
+msgstr "<a href=\"%(bulk_url)s\">批量迁移</a>可将它们迁移到其他主机；无法迁移的请关闭。"
 
 #: computes/templates/overview.html:23
 msgid "In maintenance: no VM runs on this host."
@@ -5490,17 +5420,14 @@ msgstr "维护中：此主机上没有运行中的虚拟机。"
 msgid ""
 "No new VM or migration comes to it, its VMs cannot be started there, and "
 "Balance leaves it out."
-msgstr ""
-"不会在其上创建新虚拟机，也不会迁移虚拟机到它，其虚拟机无法在其上启动，均衡也"
-"不包括它。"
+msgstr "不会在其上创建新虚拟机，也不会迁移虚拟机到它，其虚拟机无法在其上启动，均衡也不包括它。"
 
 #: computes/templates/overview.html:27
 #, python-format
 msgid ""
 "These VMs start by themselves when the host boots: %(vms)s. Turn their "
 "autostart off before restarting the host."
-msgstr ""
-"这些虚拟机会在主机启动时自动启动：%(vms)s。重启主机前请关闭它们的自动启动。"
+msgstr "这些虚拟机会在主机启动时自动启动：%(vms)s。重启主机前请关闭它们的自动启动。"
 
 #: computes/templates/overview.html:31
 #, python-format
@@ -5518,9 +5445,7 @@ msgstr "正在迁移其虚拟机：<a href=\"%(job_url)s\">查看任务</a>。"
 msgid ""
 "Its last bulk migration, of %(when)s: %(state)s. <a href=\"%(job_url)s\">See "
 "the job</a>."
-msgstr ""
-"其最近一次批量迁移（%(when)s）：%(state)s。<a href=\"%(job_url)s\">查看任务</"
-"a>。"
+msgstr "其最近一次批量迁移（%(when)s）：%(state)s。<a href=\"%(job_url)s\">查看任务</a>。"
 
 #: computes/templates/overview.html:51
 msgid ""
@@ -5667,10 +5592,9 @@ msgstr "请输入 IP 地址或主机名，不带协议或端口"
 
 #: computes/validators.py:60
 msgid ""
-"Enter the 64 hexadecimal characters of GSTFSD_KEY in the host's /etc/default/"
-"molnheim-gstfsd"
-msgstr ""
-"请输入主机 /etc/default/molnheim-gstfsd 中 GSTFSD_KEY 的 64 个十六进制字符"
+"Enter the 64 hexadecimal characters of GSTFSD_KEY in the host's "
+"/etc/default/molnheim-gstfsd"
+msgstr "请输入主机 /etc/default/molnheim-gstfsd 中 GSTFSD_KEY 的 64 个十六进制字符"
 
 #: computes/views.py:240
 #, python-format
@@ -5733,9 +5657,7 @@ msgstr "主机 %(host)s 已从面板中移除"
 msgid ""
 "Its VMs keep running on the host and leave the panel. Their owners are kept "
 "for %(days)s days and come back if the host is added again."
-msgstr ""
-"虚拟机将继续在主机上运行并从面板中移除。所有者信息保留 %(days)s 天，重新添加"
-"主机后将恢复。"
+msgstr "虚拟机将继续在主机上运行并从面板中移除。所有者信息保留 %(days)s 天，重新添加主机后将恢复。"
 
 #: console/refusals.py:6
 msgid "The serial console is turned off on this server"
@@ -5806,7 +5728,7 @@ msgstr "该虚拟机没有 CD-ROM 驱动器。"
 #: instances/templates/instances/network_tab.html:61
 #: instances/templates/instances/overview_summary.html:36
 #: instances/templates/instances/overview_tab.html:12
-#: templates/host_forecast.html:42 templates/tuning.html:46
+#: templates/host_forecast.html:42 templates/tuning.html:47
 msgid "Reading…"
 msgstr "正在读取…"
 
@@ -5937,7 +5859,7 @@ msgstr "控制台需要密码"
 #: storages/templates/create_stg_vol_block.html:86
 #: storages/templates/shared_pools.html:66 storages/templates/storage.html:208
 #: templates/base.html:81 templates/dock.html:2 templates/dock.html:4
-#: templates/dock.html:12 templates/tuning.html:45 templates/vm_panel.html:9
+#: templates/dock.html:12 templates/tuning.html:46 templates/vm_panel.html:9
 #: virtsecrets/templates/create_secret_block.html:16
 #: virtsecrets/templates/secrets.html:94
 msgid "Close"
@@ -5953,9 +5875,7 @@ msgid ""
 "in its firmware, an installer or a login prompt. The VM's clipboard takes it "
 "only with clipboard support in the VM; what the VM copies shows here."
 msgstr ""
-"键入：虚拟机按其键盘布局的按键逐键接收文本，在固件、安装程序或登录提示中同样"
-"有效。只有虚拟机内支持剪贴板时，虚拟机的剪贴板才会接收文本；虚拟机复制的内容"
-"会显示在这里。"
+"键入：虚拟机按其键盘布局的按键逐键接收文本，在固件、安装程序或登录提示中同样有效。只有虚拟机内支持剪贴板时，虚拟机的剪贴板才会接收文本；虚拟机复制的内容会显示在这里。"
 
 #: console/templates/console-vnc.html:103
 msgid "The VM's keyboard layout"
@@ -6000,8 +5920,7 @@ msgid ""
 "TLS. Let the console listen on all interfaces in the VM's console settings, "
 "or add the host as an SSH host."
 msgstr ""
-"此控制台只在其主机上监听，而面板通过 TCP 或 TLS 连接该主机。请在虚拟机的控制"
-"台设置中让控制台监听所有接口，或将该主机添加为 SSH 主机。"
+"此控制台只在其主机上监听，而面板通过 TCP 或 TLS 连接该主机。请在虚拟机的控制台设置中让控制台监听所有接口，或将该主机添加为 SSH 主机。"
 
 #: console/views.py:107
 msgid ""
@@ -6025,7 +5944,7 @@ msgid "Shutting down"
 msgstr "正在关机"
 
 #: instances/activity.py:44 templates/attention_row.html:41
-#: vmbackups/templates/vmbackups/index.html:72
+#: vmbackups/templates/vmbackups/index.html:75
 msgid "Backup in progress"
 msgstr "正在备份"
 
@@ -6337,11 +6256,9 @@ msgstr "所需的 CPU 功能"
 
 #: instances/fixes.py:100
 msgid ""
-"The VM still gets these features on every host that has them, and it can "
-"also start on a host that lacks them."
-msgstr ""
-"虚拟机在具备这些功能的每台主机上仍可使用它们，也可以在缺少这些功能的主机上启"
-"动。"
+"The VM still gets these features on every host that has them, and it can also"
+" start on a host that lacks them."
+msgstr "虚拟机在具备这些功能的每台主机上仍可使用它们，也可以在缺少这些功能的主机上启动。"
 
 #: instances/fixes.py:101
 #, python-format
@@ -6373,19 +6290,15 @@ msgstr "此主机没有其他可更换的 CPU 类型。"
 
 #: instances/fixes.py:110
 msgid ""
-"The guest gets the closest CPU model libvirt knows, and a migration to a "
-"host that lacks it is refused before it starts."
-msgstr ""
-"客户机获得 libvirt 所知的最接近的 CPU 型号；迁移到缺少该型号的主机会在开始前"
-"被拒绝。"
+"The guest gets the closest CPU model libvirt knows, and a migration to a host"
+" that lacks it is refused before it starts."
+msgstr "客户机获得 libvirt 所知的最接近的 CPU 型号；迁移到缺少该型号的主机会在开始前被拒绝。"
 
 #: instances/fixes.py:112
 msgid ""
 "The guest sees another CPU: Windows may ask to be activated again, and "
 "programs built for this exact processor may run slower."
-msgstr ""
-"客户机看到的是另一种 CPU：Windows 可能要求重新激活，专为此处理器构建的程序可"
-"能运行较慢。"
+msgstr "客户机看到的是另一种 CPU：Windows 可能要求重新激活，专为此处理器构建的程序可能运行较慢。"
 
 #: instances/fixes.py:119
 msgid "This host has no Q35 machine type."
@@ -6393,18 +6306,16 @@ msgstr "此主机没有 Q35 机器类型。"
 
 #: instances/fixes.py:123
 msgid ""
-"The devices move to PCIe and IDE drives to SATA. The disks and their "
-"contents are not touched."
+"The devices move to PCIe and IDE drives to SATA. The disks and their contents"
+" are not touched."
 msgstr "设备移至 PCIe，IDE 驱动器移至 SATA。磁盘及其内容不受影响。"
 
 #: instances/fixes.py:125
 msgid ""
-"Try it on a clone first and keep a backup. The guest finds its devices in "
-"new places: a network card may get another name in Linux, and Windows may "
-"need its static address again."
-msgstr ""
-"请先在克隆上尝试并保留备份。客户机会在新位置找到其设备：在 Linux 中网卡可能会"
-"更名，在 Windows 中可能需要重新设置静态地址。"
+"Try it on a clone first and keep a backup. The guest finds its devices in new"
+" places: a network card may get another name in Linux, and Windows may need "
+"its static address again."
+msgstr "请先在克隆上尝试并保留备份。客户机会在新位置找到其设备：在 Linux 中网卡可能会更名，在 Windows 中可能需要重新设置静态地址。"
 
 #: instances/fixes.py:132
 msgid "The network card has no Open vSwitch interface ID."
@@ -6425,8 +6336,8 @@ msgstr "在其中一台虚拟机上更改即可。"
 
 #: instances/fixes.py:136
 msgid ""
-"A network controller such as OVN that knows the port by this ID must be "
-"given the new one."
+"A network controller such as OVN that knows the port by this ID must be given"
+" the new one."
 msgstr "通过此 ID 识别端口的网络控制器（如 OVN）必须获得新的 ID。"
 
 #: instances/fixes.py:141
@@ -6436,17 +6347,16 @@ msgid ""
 "RHEL: dnf install qemu-guest-agent. Then: systemctl enable --now qemu-guest-"
 "agent. Windows: run virtio-win-guest-tools.exe from the VirtIO driver ISO."
 msgstr ""
-"在客户机中安装并启动代理。openSUSE 和 SLES：zypper install qemu-guest-agent。"
-"Debian 和 Ubuntu：apt install qemu-guest-agent。RHEL：dnf install qemu-guest-"
-"agent。然后：systemctl enable --now qemu-guest-agent。Windows：运行 VirtIO 驱"
-"动程序 ISO 中的 virtio-win-guest-tools.exe。"
+"在客户机中安装并启动代理。openSUSE 和 SLES：zypper install qemu-guest-agent。Debian 和 "
+"Ubuntu：apt install qemu-guest-agent。RHEL：dnf install qemu-guest-"
+"agent。然后：systemctl enable --now qemu-guest-agent。Windows：运行 VirtIO 驱动程序 ISO "
+"中的 virtio-win-guest-tools.exe。"
 
 #: instances/fixes.py:148
 msgid ""
-"Windows reads the clock and waits for busy vCPUs with less CPU use. KVM "
-"hosts support them."
-msgstr ""
-"Windows 读取时钟和等待繁忙 vCPU 时占用的 CPU 更少。KVM 主机支持这些功能。"
+"Windows reads the clock and waits for busy vCPUs with less CPU use. KVM hosts"
+" support them."
+msgstr "Windows 读取时钟和等待繁忙 vCPU 时占用的 CPU 更少。KVM 主机支持这些功能。"
 
 #: instances/fixes.py:149 instances/states.py:17
 #: interfaces/templates/create_iface_block.html:58
@@ -6460,8 +6370,8 @@ msgstr "此主机没有其他可更换的显卡。"
 
 #: instances/fixes.py:159
 msgid ""
-"Cirrus limits the screen resolution. VGA does not, and needs no driver in "
-"the guest."
+"Cirrus limits the screen resolution. VGA does not, and needs no driver in the"
+" guest."
 msgstr "Cirrus 会限制屏幕分辨率。VGA 不会，并且无需在客户机中安装驱动程序。"
 
 #: instances/fixes.py:160
@@ -6485,8 +6395,7 @@ msgstr "反复崩溃的虚拟机每次都会重新启动。"
 msgid ""
 "Leave the VM off after a reported crash, or a hang its watchdog notices, to "
 "prevent restart loops. Its disks are kept."
-msgstr ""
-"报告崩溃或看门狗发现挂起后，让虚拟机保持关机，以免反复重启。其磁盘会保留。"
+msgstr "报告崩溃或看门狗发现挂起后，让虚拟机保持关机，以免反复重启。其磁盘会保留。"
 
 #: instances/fixes.py:176
 msgid "Confirm that the service can stay offline until you start it manually."
@@ -6503,12 +6412,9 @@ msgstr "磁盘 %(dev)s"
 
 #: instances/fixes.py:195
 msgid ""
-"The guest needs the VirtIO driver before this, or it does not start. The "
-"disk gets another device name: check that nothing in the guest uses the old "
-"one."
-msgstr ""
-"客户机必须先安装 VirtIO 驱动程序，否则无法启动。磁盘的设备名称会改变：请检查"
-"客户机中没有任何内容使用旧名称。"
+"The guest needs the VirtIO driver before this, or it does not start. The disk"
+" gets another device name: check that nothing in the guest uses the old one."
+msgstr "客户机必须先安装 VirtIO 驱动程序，否则无法启动。磁盘的设备名称会改变：请检查客户机中没有任何内容使用旧名称。"
 
 #: instances/fixes.py:197
 msgid ""
@@ -6524,9 +6430,7 @@ msgstr "主机断电可能会丢失客户机最后写入的内容。"
 msgid ""
 "The guest needs the VirtIO driver before this, or it has no network. Windows "
 "sees a new network card: a static address is set again."
-msgstr ""
-"客户机必须先安装 VirtIO 驱动程序，否则没有网络。Windows 会识别到一块新网卡："
-"需要重新设置静态地址。"
+msgstr "客户机必须先安装 VirtIO 驱动程序，否则没有网络。Windows 会识别到一块新网卡：需要重新设置静态地址。"
 
 #: instances/fixes.py:218
 msgid "The guest sees a new network card: a static address is set again."
@@ -6569,10 +6473,9 @@ msgstr "介质会立即弹出。客户机正从该介质安装时，请勿弹出
 
 #: instances/fixes.py:255
 msgid ""
-"No storage pool of the host has this disk, so it can be copied only while "
-"the VM runs: start the VM, then come back."
-msgstr ""
-"主机的存储池中没有此磁盘，因此只能在虚拟机运行时复制：请启动虚拟机后再回来。"
+"No storage pool of the host has this disk, so it can be copied only while the"
+" VM runs: start the VM, then come back."
+msgstr "主机的存储池中没有此磁盘，因此只能在虚拟机运行时复制：请启动虚拟机后再回来。"
 
 #: instances/fixes.py:258
 msgid ""
@@ -6693,11 +6596,9 @@ msgstr "密码不能包含换行或其他控制字符。"
 
 #: instances/forms.py:120 vrtManager/instance/console.py:80
 msgid ""
-"The console listens on no address (on a network, a socket or nowhere); "
-"change it in the XML editor"
-msgstr ""
-"控制台没有在某个地址上监听（而是在网络、套接字上或不监听）；请在 XML 编辑器中"
-"更改"
+"The console listens on no address (on a network, a socket or nowhere); change"
+" it in the XML editor"
+msgstr "控制台没有在某个地址上监听（而是在网络、套接字上或不监听）；请在 XML 编辑器中更改"
 
 #: instances/forms.py:127
 msgid ""
@@ -6797,8 +6698,8 @@ msgstr "磁盘缓存模式"
 #: instances/templates/instances/clone_tab.html:55
 #: instances/templates/instances/new_vm.html:19
 #: vmbackups/templates/vmbackups/files.html:23
-#: vmbackups/templates/vmbackups/index.html:138
-#: vmbackups/templates/vmbackups/index.html:151
+#: vmbackups/templates/vmbackups/index.html:149
+#: vmbackups/templates/vmbackups/index.html:162
 #: vmbackups/templates/vmbackups/vm_tab.html:52
 msgid "Size"
 msgstr "大小"
@@ -6881,8 +6782,8 @@ msgstr "任务排队后虚拟机已迁移到其他主机"
 #: instances/jobs.py:87
 #, python-format
 msgid ""
-"%(vm)s is protected: a superuser turns its protection off on its Settings "
-"tab first"
+"%(vm)s is protected: a superuser turns its protection off on its Settings tab"
+" first"
 msgstr "%(vm)s 受保护：须先由超级用户在其“设置”选项卡中关闭保护"
 
 #: instances/jobs.py:162
@@ -6971,12 +6872,10 @@ msgstr "libvirt 仍在合并快照"
 
 #: instances/jobs.py:430
 msgid ""
-"The snapshot is still listed and no merge runs. It cannot be told whether "
-"the disks changed; check the VM before deleting the snapshot again or "
-"reverting to it."
-msgstr ""
-"快照仍在列表中，且没有正在运行的合并。无法判断磁盘是否已更改；再次删除该快照"
-"或恢复到它之前，请检查虚拟机。"
+"The snapshot is still listed and no merge runs. It cannot be told whether the"
+" disks changed; check the VM before deleting the snapshot again or reverting "
+"to it."
+msgstr "快照仍在列表中，且没有正在运行的合并。无法判断磁盘是否已更改；再次删除该快照或恢复到它之前，请检查虚拟机。"
 
 #: instances/jobs.py:437
 msgid "The VM is no longer on the host the job ran on"
@@ -7007,8 +6906,8 @@ msgstr "未创建快照"
 #: instances/jobs.py:517
 #, python-format
 msgid ""
-"Snapshot %(name)s does not record the VM's vCPUs and memory: the quota "
-"cannot be checked."
+"Snapshot %(name)s does not record the VM's vCPUs and memory: the quota cannot"
+" be checked."
 msgstr "快照“%(name)s”未记录虚拟机的 vCPU 和内存：无法检查配额。"
 
 #: instances/jobs.py:527
@@ -7030,8 +6929,8 @@ msgstr "libvirt 仍在恢复虚拟机"
 
 #: instances/jobs.py:604
 msgid ""
-"It cannot be told whether the VM was reverted; check it, then revert again "
-"or resolve this job."
+"It cannot be told whether the VM was reverted; check it, then revert again or"
+" resolve this job."
 msgstr "无法判断虚拟机是否已恢复；请检查后再次恢复，或处理此任务。"
 
 #: instances/jobs.py:621
@@ -7043,18 +6942,14 @@ msgstr "虚拟机必须处于运行、暂停或关机状态才能克隆"
 msgid ""
 "The guest's file systems could not be thawed (%(error)s); thaw them with: "
 "virsh domfsthaw %(vm)s"
-msgstr ""
-"无法解冻客户机的文件系统（%(error)s）；请用以下命令解冻：virsh domfsthaw "
-"%(vm)s"
+msgstr "无法解冻客户机的文件系统（%(error)s）；请用以下命令解冻：virsh domfsthaw %(vm)s"
 
 #: instances/jobs.py:623
 #, python-format
 msgid ""
 "%(vm)s is paused and its file systems may still be frozen: resume it, then "
 "thaw them with: virsh domfsthaw %(vm)s"
-msgstr ""
-"%(vm)s 已暂停，其文件系统可能仍处于冻结状态：请先恢复它，然后用以下命令解冻："
-"virsh domfsthaw %(vm)s"
+msgstr "%(vm)s 已暂停，其文件系统可能仍处于冻结状态：请先恢复它，然后用以下命令解冻：virsh domfsthaw %(vm)s"
 
 #: instances/jobs.py:646
 msgid "Clone VM"
@@ -7075,9 +6970,7 @@ msgstr "libvirt 没有复制的结果"
 msgid ""
 "The copy failed: %(error)s. The guest's file systems could not be thawed "
 "(%(thaw)s); thaw them with: virsh domfsthaw %(vm)s"
-msgstr ""
-"复制失败：%(error)s。无法解冻客户机的文件系统（%(thaw)s）；请用以下命令解冻："
-"virsh domfsthaw %(vm)s"
+msgstr "复制失败：%(error)s。无法解冻客户机的文件系统（%(thaw)s）；请用以下命令解冻：virsh domfsthaw %(vm)s"
 
 #: instances/jobs.py:762 instances/jobs.py:854 vmbackups/jobs.py:586
 msgid "The copy failed"
@@ -7088,8 +6981,7 @@ msgstr "复制失败"
 msgid ""
 "The VM is no longer on the host the job ran on; check these volumes, then "
 "resolve this job: %(volumes)s"
-msgstr ""
-"虚拟机已不在运行该任务的主机上；请检查这些卷，然后处理此任务：%(volumes)s"
+msgstr "虚拟机已不在运行该任务的主机上；请检查这些卷，然后处理此任务：%(volumes)s"
 
 #: instances/jobs.py:830
 #, python-format
@@ -7125,9 +7017,7 @@ msgstr "libvirt 没有复制的结果；请检查这些卷，然后处理此任�
 msgid ""
 "The disks were copied, but the clone could not be defined: %(error)s; check "
 "these volumes, then resolve this job: %(volumes)s"
-msgstr ""
-"磁盘已复制，但无法定义克隆：%(error)s；请检查这些卷，然后处理此任务："
-"%(volumes)s"
+msgstr "磁盘已复制，但无法定义克隆：%(error)s；请检查这些卷，然后处理此任务：%(volumes)s"
 
 #: instances/jobs.py:874
 msgid "Use a hostname of up to 63 letters, digits or internal hyphens."
@@ -7188,8 +7078,8 @@ msgstr "从活动文件池中选择 ISO。"
 
 #: instances/jobs.py:985
 msgid ""
-"A disk image of that name already exists: check the volumes or choose "
-"another VM name"
+"A disk image of that name already exists: check the volumes or choose another"
+" VM name"
 msgstr "同名磁盘镜像已存在：请检查卷或选择其他虚拟机名称"
 
 #: instances/jobs.py:993 instances/jobs.py:1115
@@ -7218,9 +7108,7 @@ msgstr "MAC 地址 %(mac)s 已属于此主机上另一台虚拟机的网卡"
 msgid ""
 "Disk cache %(cache)s does not go with disk I/O native, which Settings set: "
 "choose none or directsync"
-msgstr ""
-"磁盘缓存 %(cache)s 与设置中的原生 (native) 磁盘 I/O 不兼容：请选择 none 或 "
-"directsync"
+msgstr "磁盘缓存 %(cache)s 与设置中的原生 (native) 磁盘 I/O 不兼容：请选择 none 或 directsync"
 
 #: instances/jobs.py:1053
 msgid "The VM group is no longer available on this host."
@@ -7480,9 +7368,7 @@ msgstr "正在等待客户机关机"
 msgid ""
 "The guest did not shut down within %(minutes)s minutes. Nothing was forced; "
 "if it still does, start the VM."
-msgstr ""
-"客户机未在 %(minutes)s 分钟内关机。未执行任何强制操作；如果它随后关机，请启动"
-"虚拟机。"
+msgstr "客户机未在 %(minutes)s 分钟内关机。未执行任何强制操作；如果它随后关机，请启动虚拟机。"
 
 #: instances/jobs.py:2016
 msgid "Starting the VM"
@@ -7524,9 +7410,7 @@ msgid ""
 "No disk of the running VM has the discard mode unmap: its image files keep "
 "their size. Set it in a disk's device details; it takes effect at the VM's "
 "next start."
-msgstr ""
-"运行中的虚拟机没有任何磁盘的 Discard 模式为 unmap：其镜像文件大小不变。请在磁"
-"盘的设备详情中设置；虚拟机下次启动时生效。"
+msgstr "运行中的虚拟机没有任何磁盘的 Discard 模式为 unmap：其镜像文件大小不变。请在磁盘的设备详情中设置；虚拟机下次启动时生效。"
 
 #: instances/jobs.py:2109
 #, python-format
@@ -7748,9 +7632,7 @@ msgstr "没有任何磁盘文件存储池有足够空间容纳 %(dev)s"
 msgid ""
 "The chosen recommendations are being fixed, each VM in a job of its own. A "
 "running VM uses its new settings after it is shut down and started again."
-msgstr ""
-"正在修复所选建议，每台虚拟机使用单独的任务。运行中的虚拟机在关机并重新启动后"
-"才会使用新设置。"
+msgstr "正在修复所选建议，每台虚拟机使用单独的任务。运行中的虚拟机在关机并重新启动后才会使用新设置。"
 
 #: instances/rule_views.py:31
 msgid "Advice"
@@ -8120,8 +8002,7 @@ msgid ""
 "clock with less CPU overhead. Before enabling them in the VM XML, check that "
 "every migration host supports the same features."
 msgstr ""
-"未配置 Hyper-V 功能。它们可降低 Windows 读取时钟的 CPU 开销。在虚拟机 XML 中"
-"启用前，请检查所有迁移目标主机是否支持相同功能。"
+"未配置 Hyper-V 功能。它们可降低 Windows 读取时钟的 CPU 开销。在虚拟机 XML 中启用前，请检查所有迁移目标主机是否支持相同功能。"
 
 #: instances/rules.py:382
 msgid "Cirrus display"
@@ -8142,9 +8023,7 @@ msgid ""
 "Automatic restart can repeat a crash. Choose destroy to leave the VM off for "
 "investigation. Its disks are kept. Keep restart if automatic recovery is "
 "required."
-msgstr ""
-"自动重启可能会重复崩溃。选择 destroy 可让虚拟机保持关机以便排查，其磁盘会保"
-"留。如需自动恢复，请保留 restart。"
+msgstr "自动重启可能会重复崩溃。选择 destroy 可让虚拟机保持关机以便排查，其磁盘会保留。如需自动恢复，请保留 restart。"
 
 #: instances/rules.py:388
 msgid "Disk named by a volume"
@@ -8154,9 +8033,7 @@ msgstr "以卷名指定的磁盘"
 msgid ""
 "External snapshots need a disk named by its file. This one names a volume of "
 "a storage pool: naming its file instead changes no data."
-msgstr ""
-"外部快照要求磁盘以其文件指定。此磁盘指定的是存储池中的卷：改为指定其文件不会"
-"更改任何数据。"
+msgstr "外部快照要求磁盘以其文件指定。此磁盘指定的是存储池中的卷：改为指定其文件不会更改任何数据。"
 
 #: instances/rules.py:391
 msgid "Disk on a block device"
@@ -8190,9 +8067,7 @@ msgstr "模拟控制器上的磁盘"
 msgid ""
 "This disk uses an emulated controller. VirtIO can reduce CPU use during disk "
 "access. Install the VirtIO driver first or the VM may fail to boot."
-msgstr ""
-"此磁盘使用模拟控制器。VirtIO 可减少磁盘访问的 CPU 开销。请先安装驱动，否则虚"
-"拟机可能无法启动。"
+msgstr "此磁盘使用模拟控制器。VirtIO 可减少磁盘访问的 CPU 开销。请先安装驱动，否则虚拟机可能无法启动。"
 
 #: instances/rules.py:403
 msgid "Emulated network card"
@@ -8202,8 +8077,7 @@ msgstr "模拟网卡"
 msgid ""
 "VirtIO can reduce CPU use during network transfers. Install the driver first "
 "and verify the IP settings after switching adapters."
-msgstr ""
-"VirtIO 可降低网络传输的 CPU 开销。请先安装驱动，更换网卡后检查 IP 设置。"
+msgstr "VirtIO 可降低网络传输的 CPU 开销。请先安装驱动，更换网卡后检查 IP 设置。"
 
 #: instances/rules.py:407
 msgid "No guest agent channel"
@@ -8213,9 +8087,7 @@ msgstr "没有客户机代理通道"
 msgid ""
 "The guest agent channel is missing. Enable it and run the QEMU guest agent "
 "inside the VM so the host can read guest IP addresses."
-msgstr ""
-"缺少客户机代理通道。请启用通道并在虚拟机内启动 QEMU 客户机代理，让主机读取其 "
-"IP 地址。"
+msgstr "缺少客户机代理通道。请启用通道并在虚拟机内启动 QEMU 客户机代理，让主机读取其 IP 地址。"
 
 #: instances/rules.py:411
 msgid ""
@@ -8223,16 +8095,14 @@ msgid ""
 "machine type until you have tested boot, IDE devices, PCI addresses and "
 "migration on a copy."
 msgstr ""
-"新的 PCIe 客户机可考虑使用 Q35。在副本上测试启动、IDE 设备、PCI 地址和迁移之"
-"前，请让正常工作的 i440FX 客户机保留其经过测试的机器类型。"
+"新的 PCIe 客户机可考虑使用 Q35。在副本上测试启动、IDE 设备、PCI 地址和迁移之前，请让正常工作的 i440FX "
+"客户机保留其经过测试的机器类型。"
 
 #: instances/rules.py:414
 msgid ""
 "Check that every migration destination supports these required CPU features "
 "before moving the VM. Keep features the guest needs."
-msgstr ""
-"移动虚拟机之前，请检查每个迁移目标是否支持这些所需的 CPU 功能。请保留客户机需"
-"要的功能。"
+msgstr "移动虚拟机之前，请检查每个迁移目标是否支持这些所需的 CPU 功能。请保留客户机需要的功能。"
 
 #: instances/rules.py:417
 msgid "Host-specific CPU"
@@ -8248,9 +8118,7 @@ msgstr "在不同处理器之间迁移时，请测试所有主机都支持的命
 msgid ""
 "The channel exists, but the host cannot read guest IP addresses or OS "
 "details. If the VM has finished booting, check the service inside the guest."
-msgstr ""
-"通道已存在，但主机无法读取客户机的 IP 地址或操作系统信息。如果虚拟机已启动完"
-"成，请检查客户机内的服务。"
+msgstr "通道已存在，但主机无法读取客户机的 IP 地址或操作系统信息。如果虚拟机已启动完成，请检查客户机内的服务。"
 
 #: instances/rules.py:424
 msgid "Shared Open vSwitch interface ID"
@@ -8258,11 +8126,9 @@ msgstr "共享的 Open vSwitch 接口 ID"
 
 #: instances/rules.py:425
 msgid ""
-"This ID appears more than once in saved configurations. Verify the live "
-"ports and controller bindings before assigning a unique ID to each interface."
-msgstr ""
-"此 ID 在已保存的配置中多次出现。为每个接口分配唯一 ID 之前，请先核实当前端口"
-"和控制器绑定。"
+"This ID appears more than once in saved configurations. Verify the live ports"
+" and controller bindings before assigning a unique ID to each interface."
+msgstr "此 ID 在已保存的配置中多次出现。为每个接口分配唯一 ID 之前，请先核实当前端口和控制器绑定。"
 
 #: instances/rules.py:428
 msgid "Short of CPU"
@@ -8271,8 +8137,8 @@ msgstr "CPU 不足"
 #: instances/rules.py:430
 #, no-python-format
 msgid ""
-"The VM used at least 90% of its vCPU capacity for three intervals. Check "
-"busy processes before adding vCPUs."
+"The VM used at least 90% of its vCPU capacity for three intervals. Check busy"
+" processes before adding vCPUs."
 msgstr "连续三个区间内 vCPU 使用率均至少为 90%。增加 vCPU 前请检查繁忙进程。"
 
 #: instances/rules.py:432
@@ -8293,11 +8159,9 @@ msgstr "存储缓慢"
 #: instances/rules.py:437
 msgid ""
 "Its disks took this long for a request in three readings in a row. Look at "
-"what else uses the storage at that time, such as a backup, and at the "
-"network to it."
-msgstr ""
-"连续三次读数中，其磁盘处理一个请求都用了这么长时间。请检查当时还有什么在使用"
-"存储（例如备份），以及通往存储的网络。"
+"what else uses the storage at that time, such as a backup, and at the network"
+" to it."
+msgstr "连续三次读数中，其磁盘处理一个请求都用了这么长时间。请检查当时还有什么在使用存储（例如备份），以及通往存储的网络。"
 
 #: instances/rules.py:440
 msgid "More vCPUs than it uses"
@@ -8305,8 +8169,8 @@ msgstr "vCPU 多于实际使用"
 
 #: instances/rules.py:441
 msgid ""
-"The VM never used most of its vCPUs in the last month. Fewer vCPUs are "
-"easier for the host to schedule."
+"The VM never used most of its vCPUs in the last month. Fewer vCPUs are easier"
+" for the host to schedule."
 msgstr "上个月该虚拟机从未用到大部分 vCPU。较少的 vCPU 更便于主机调度。"
 
 #: instances/rules.py:444
@@ -8317,27 +8181,21 @@ msgstr "内存多于实际使用"
 msgid ""
 "The guest never used most of its memory in the last month. Leave it if the "
 "guest keeps files in memory, as a database does."
-msgstr ""
-"上个月客户机从未用到大部分内存。如果客户机像数据库那样将文件保存在内存中，请"
-"保持不变。"
+msgstr "上个月客户机从未用到大部分内存。如果客户机像数据库那样将文件保存在内存中，请保持不变。"
 
 #: instances/rules.py:509
 #, python-format
 msgid ""
 "The VM used at least %(limit)s%% of its vCPU capacity for three intervals. "
 "Check busy processes before adding vCPUs."
-msgstr ""
-"该虚拟机在三个时段内至少使用了 vCPU 容量的 %(limit)s%%。添加 vCPU 前请检查繁"
-"忙的进程。"
+msgstr "该虚拟机在三个时段内至少使用了 vCPU 容量的 %(limit)s%%。添加 vCPU 前请检查繁忙的进程。"
 
 #: instances/rules.py:512
 #, python-format
 msgid ""
-"The guest reported less than %(limit)s%% usable memory in four samples. "
-"Check for swapping before adding RAM."
-msgstr ""
-"客户机在四次采样中报告的可用内存低于 %(limit)s%%。添加内存前请检查是否在使用"
-"交换空间。"
+"The guest reported less than %(limit)s%% usable memory in four samples. Check"
+" for swapping before adding RAM."
+msgstr "客户机在四次采样中报告的可用内存低于 %(limit)s%%。添加内存前请检查是否在使用交换空间。"
 
 #: instances/rules.py:576
 msgid "and"
@@ -8567,17 +8425,15 @@ msgstr "ISO 镜像"
 msgid ""
 "Windows sees USB, SATA and IDE drives without a driver; SCSI ones need the "
 "virtio driver."
-msgstr ""
-"Windows 无需驱动即可识别 USB、SATA 和 IDE 驱动器；SCSI 驱动器需要 virtio 驱"
-"动。"
+msgstr "Windows 无需驱动即可识别 USB、SATA 和 IDE 驱动器；SCSI 驱动器需要 virtio 驱动。"
 
 #: instances/templates/add_instance_cdrom.html:33
 msgid ""
 "A running VM takes USB and SCSI drives. A USB drive needs an ISO image, is "
 "detached instead of ejected, and needs a QEMU with usb-bot (not RHEL 9's)."
 msgstr ""
-"运行中的虚拟机可添加 USB 和 SCSI 驱动器。USB 驱动器需要 ISO 镜像，会被分离而"
-"不是弹出，并需要支持 usb-bot 的 QEMU（RHEL 9 自带的不支持）。"
+"运行中的虚拟机可添加 USB 和 SCSI 驱动器。USB 驱动器需要 ISO 镜像，会被分离而不是弹出，并需要支持 usb-bot 的 "
+"QEMU（RHEL 9 自带的不支持）。"
 
 #: instances/templates/add_instance_network_block.html:4
 #: instances/templates/add_instance_network_block.html:10
@@ -8765,11 +8621,9 @@ msgstr "确认"
 #: instances/templates/alarms.html:23 templates/attention_row.html:49
 msgid ""
 "Close this alarm by hand, for example after replacing a disk or turning off "
-"its monitoring? If the condition is still there, the next reading opens a "
-"new alarm."
-msgstr ""
-"要手动关闭此警报吗（例如更换磁盘或关闭其监控之后）？如果该状况仍然存在，下一"
-"次读数将触发新警报。"
+"its monitoring? If the condition is still there, the next reading opens a new"
+" alarm."
+msgstr "要手动关闭此警报吗（例如更换磁盘或关闭其监控之后）？如果该状况仍然存在，下一次读数将触发新警报。"
 
 #: instances/templates/alarms.html:23
 #: operations/templates/operations/job.html:153
@@ -8962,7 +8816,7 @@ msgstr "地址"
 
 #: instances/templates/allinstances_index_grouped.html:9
 #: instances/templates/allinstances_index_nongrouped.html:6
-#: vmbackups/templates/vmbackups/index.html:60
+#: vmbackups/templates/vmbackups/index.html:63
 msgid "Choose the VMs shown"
 msgstr "选择显示的虚拟机"
 
@@ -8999,6 +8853,7 @@ msgid "Host memory in use"
 msgstr "已用主机内存"
 
 #: instances/templates/allinstances_index_nongrouped.html:6
+#: templates/tuning.html:36 vmbackups/templates/vmbackups/index.html:90
 msgid "Chosen"
 msgstr "已选"
 
@@ -9200,9 +9055,7 @@ msgstr "将磁盘复制到"
 msgid ""
 "In place, the VM writes directly to the original disks. Copying leaves the "
 "originals untouched. Choose unused disks in boot order."
-msgstr ""
-"就地挂接时，虚拟机会直接写入原始磁盘；复制则不会改动原始磁盘。请按启动顺序选"
-"择未使用的磁盘。"
+msgstr "就地挂接时，虚拟机会直接写入原始磁盘；复制则不会改动原始磁盘。请按启动顺序选择未使用的磁盘。"
 
 #: instances/templates/create_instance_w2.html:223
 msgid "Chosen volumes"
@@ -9254,9 +9107,7 @@ msgstr "主机设备"
 msgid ""
 "Devices of the host given to the VM. The VM starts only on a host that has "
 "them; it is not migrated while it has them, and its clones get none."
-msgstr ""
-"分配给虚拟机的主机设备。虚拟机只能在拥有这些设备的主机上启动；持有这些设备时"
-"不会被迁移，其克隆也不会获得这些设备。"
+msgstr "分配给虚拟机的主机设备。虚拟机只能在拥有这些设备的主机上启动；持有这些设备时不会被迁移，其克隆也不会获得这些设备。"
 
 #: instances/templates/create_instance_w2.html:371
 msgid "Show PCI and USB devices"
@@ -9522,11 +9373,12 @@ msgstr "所显示读数的最小值和最大值"
 #: instances/templates/dashboard.html:123
 #, python-format
 msgid ""
-"Space used in storage pools is on the <a href=\"%(space_url)s?"
-"tab=hosts\">Health page</a>. An alarm opens at %(limit)s%%."
+"Space used in storage pools is on the <a "
+"href=\"%(space_url)s?tab=hosts\">Health page</a>. An alarm opens at "
+"%(limit)s%%."
 msgstr ""
-"存储池的已用空间显示在<a href=\"%(space_url)s?tab=hosts\">健康状态页面</a>。"
-"达到 %(limit)s%% 时会触发告警。"
+"存储池的已用空间显示在<a href=\"%(space_url)s?tab=hosts\">健康状态页面</a>。达到 %(limit)s%% "
+"时会触发告警。"
 
 #: instances/templates/dashboard.html:131
 msgid "Host diagnostics"
@@ -9538,8 +9390,8 @@ msgstr "连接历史"
 
 #: instances/templates/dashboard.html:133
 #: instances/templates/dashboard.html:165
-#: vmbackups/templates/vmbackups/index.html:136
-#: vmbackups/templates/vmbackups/index.html:143
+#: vmbackups/templates/vmbackups/index.html:147
+#: vmbackups/templates/vmbackups/index.html:154
 #: vmbackups/templates/vmbackups/vm_tab.html:52
 msgid "Time"
 msgstr "时间"
@@ -9570,9 +9422,7 @@ msgstr "已连接,无法连接"
 msgid ""
 "Latest 12 samples · Alerts at CPU %(cpu)s%%, memory %(memory)s%%, storage "
 "%(storage)s%%"
-msgstr ""
-"最近 12 次采样 · 告警阈值：CPU %(cpu)s%%，内存 %(memory)s%%，存储 "
-"%(storage)s%%"
+msgstr "最近 12 次采样 · 告警阈值：CPU %(cpu)s%%，内存 %(memory)s%%，存储 %(storage)s%%"
 
 #: instances/templates/dashboard.html:147
 msgid "Lists"
@@ -9585,10 +9435,9 @@ msgstr "收藏的虚拟机"
 #: instances/templates/dashboard.html:150
 #, python-format
 msgid ""
-"Star a VM on the <a href=\"%(list_url)s\">Virtual machines page</a> to pin "
-"it here."
-msgstr ""
-"在<a href=\"%(list_url)s\">虚拟机页面</a>为虚拟机加星标，即可将其固定在此处。"
+"Star a VM on the <a href=\"%(list_url)s\">Virtual machines page</a> to pin it"
+" here."
+msgstr "在<a href=\"%(list_url)s\">虚拟机页面</a>为虚拟机加星标，即可将其固定在此处。"
 
 #: instances/templates/dashboard.html:154
 #: instances/templates/instances/flavors.html:22
@@ -9604,8 +9453,8 @@ msgstr "系统事件"
 
 #: instances/templates/dashboard.html:166
 #: operations/templates/notify/targets.html:11
-#: vmbackups/templates/vmbackups/index.html:106
-#: vmbackups/templates/vmbackups/index.html:144
+#: vmbackups/templates/vmbackups/index.html:117
+#: vmbackups/templates/vmbackups/index.html:155
 #: vmbackups/templates/vmbackups/policies.html:17
 #: vmbackups/templates/vmbackups/policies.html:26
 #: vmbackups/templates/vmbackups/vm_tab.html:52
@@ -9707,8 +9556,7 @@ msgstr "暂停"
 msgid ""
 "Force off %(name)s? It stops at once, as after a power cut; what the guest "
 "has not written to disk is lost."
-msgstr ""
-"强制关闭 %(name)s？它会像断电一样立即停止；客户机尚未写入磁盘的数据将丢失。"
+msgstr "强制关闭 %(name)s？它会像断电一样立即停止；客户机尚未写入磁盘的数据将丢失。"
 
 #: instances/templates/instance_actions.html:59
 #: instances/templates/instances/power_tab.html:44
@@ -9716,9 +9564,7 @@ msgstr ""
 msgid ""
 "Power cycle %(name)s? It stops at once, as after a power cut, and starts "
 "again; what the guest has not written to disk is lost."
-msgstr ""
-"电源重置 %(name)s？它会像断电一样立即停止并重新启动；客户机尚未写入磁盘的数据"
-"将丢失。"
+msgstr "电源重置 %(name)s？它会像断电一样立即停止并重新启动；客户机尚未写入磁盘的数据将丢失。"
 
 #: instances/templates/instance_actions.html:59
 #: instances/templates/instances/power_tab.html:44
@@ -9765,8 +9611,8 @@ msgstr "用于您计算机上的 virt-viewer 或其他 VNC、SPICE 客户端。"
 
 #: instances/templates/instances/access_tab.html:24
 msgid ""
-"A remote viewer cannot reach this console: it listens on the host only, or "
-"it is a serial one."
+"A remote viewer cannot reach this console: it listens on the host only, or it"
+" is a serial one."
 msgstr "远程查看器无法连接此控制台：它只在主机上监听，或者是串口控制台。"
 
 #: instances/templates/instances/access_tab.html:27
@@ -9833,7 +9679,7 @@ msgid "Read-only host"
 msgstr "只读主机"
 
 #: instances/templates/instances/bulk_power_box.html:8
-#: vmbackups/templates/vmbackups/index.html:63
+#: vmbackups/templates/vmbackups/index.html:66
 #, python-format
 msgid "Choose %(name)s"
 msgstr "选择 %(name)s"
@@ -9851,9 +9697,7 @@ msgstr "源虚拟机：%(name)s"
 msgid ""
 "The clone gets a new, empty TPM: keys in this VM's TPM, such as BitLocker's, "
 "do not come along."
-msgstr ""
-"克隆将获得一个新的空 TPM：此虚拟机 TPM 中的密钥（例如 BitLocker 的密钥）不会"
-"被带过去。"
+msgstr "克隆将获得一个新的空 TPM：此虚拟机 TPM 中的密钥（例如 BitLocker 的密钥）不会被带过去。"
 
 #: instances/templates/instances/clone_tab.html:20
 #: instances/templates/instances/clone_tab.html:41
@@ -9904,8 +9748,8 @@ msgstr "未找到可用的 DHCP 名称。请手动输入克隆名称。"
 
 #: instances/templates/instances/clone_tab.html:39
 msgid ""
-"Enter a name or suggest an unused DHCP reservation. Changing the name "
-"updates the volume names."
+"Enter a name or suggest an unused DHCP reservation. Changing the name updates"
+" the volume names."
 msgstr "输入名称或建议未使用的 DHCP 预留项。更改名称会更新卷名。"
 
 #: instances/templates/instances/clone_tab.html:66
@@ -9921,9 +9765,7 @@ msgid ""
 "Use the console to change static IP addresses and the hostname before "
 "reconnecting. The clone gets new MAC addresses and does not inherit the "
 "source cloud-init seed."
-msgstr ""
-"重新连接前，请通过控制台更改静态 IP 地址和主机名。克隆会获得新的 MAC 地址，且"
-"不会继承源虚拟机的 cloud-init 数据。"
+msgstr "重新连接前，请通过控制台更改静态 IP 地址和主机名。克隆会获得新的 MAC 地址，且不会继承源虚拟机的 cloud-init 数据。"
 
 #: instances/templates/instances/clone_tab.html:74
 msgid "Start the clone when it is made"
@@ -10009,9 +9851,7 @@ msgstr "以下词语会为每台虚拟机填入："
 msgid ""
 "The SSH keys chosen for the VM are added. Keep passwords and tokens out: the "
 "VM's guest and anyone with its seed can read them."
-msgstr ""
-"会添加为虚拟机选择的 SSH 密钥。请勿写入密码和令牌：虚拟机的客户机以及拥有其 "
-"seed 的任何人都能读取。"
+msgstr "会添加为虚拟机选择的 SSH 密钥。请勿写入密码和令牌：虚拟机的客户机以及拥有其 seed 的任何人都能读取。"
 
 #: instances/templates/instances/cloud_template.html:12
 msgid "Delete this template? The VMs made with it stay as they are."
@@ -10021,9 +9861,7 @@ msgstr "删除此模板？用它创建的虚拟机保持不变。"
 msgid ""
 "A template installs packages, writes files and runs commands at a new VM's "
 "first start. Choose it when you create a VM from a cloud image."
-msgstr ""
-"模板在新虚拟机首次启动时安装软件包、写入文件并运行命令。从云镜像创建虚拟机时"
-"选择它。"
+msgstr "模板在新虚拟机首次启动时安装软件包、写入文件并运行命令。从云镜像创建虚拟机时选择它。"
 
 #: instances/templates/instances/cloud_templates.html:18
 msgid "Start from an example"
@@ -10076,9 +9914,7 @@ msgstr "位于 %(host)s"
 msgid ""
 "The VM's definition, saved state and snapshot records are removed. A running "
 "VM is forced off first. Unsaved data will be lost."
-msgstr ""
-"虚拟机的定义、已保存状态和快照记录将被删除。运行中的虚拟机会先被强制关机。未"
-"保存的数据将丢失。"
+msgstr "虚拟机的定义、已保存状态和快照记录将被删除。运行中的虚拟机会先被强制关机。未保存的数据将丢失。"
 
 #: instances/templates/instances/destroy_instance_form.html:14
 #: instances/templates/instances/destroy_tab.html:9
@@ -10100,17 +9936,14 @@ msgstr "取消勾选磁盘可保留其文件。全部取消勾选则保留所有
 msgid ""
 "Selecting all disks also removes private external snapshot files, snapshot "
 "memory and the cloud-init seed."
-msgstr ""
-"勾选所有磁盘时，还会删除私有的外部快照文件、快照内存和 cloud-init 文件。"
+msgstr "勾选所有磁盘时，还会删除私有的外部快照文件、快照内存和 cloud-init 文件。"
 
 #: instances/templates/instances/destroy_instance_form.html:33
 msgid ""
-"A file another VM uses on any of the panel's hosts, directly or under its "
-"own disk, is kept, and so is the template a disk was made from. If a host "
-"cannot be checked, the VM is not destroyed."
-msgstr ""
-"面板任一主机上其他虚拟机直接使用或作为其磁盘底层使用的文件会被保留，磁盘所基"
-"于的模板也会保留。如果某台主机无法检查，则不会销毁该虚拟机。"
+"A file another VM uses on any of the panel's hosts, directly or under its own"
+" disk, is kept, and so is the template a disk was made from. If a host cannot"
+" be checked, the VM is not destroyed."
+msgstr "面板任一主机上其他虚拟机直接使用或作为其磁盘底层使用的文件会被保留，磁盘所基于的模板也会保留。如果某台主机无法检查，则不会销毁该虚拟机。"
 
 #: instances/templates/instances/destroy_instance_form.html:37
 msgid "Delete the NVRAM file (firmware settings). Untick to keep it."
@@ -10140,12 +9973,12 @@ msgstr "只有有权删除此虚拟机的所有者和管理员可以销毁它。
 
 #: instances/templates/instances/disk_devices.html:10
 msgid ""
-"The VM is running: CD-ROM drives added now use the USB or SCSI bus. A SATA "
-"or IDE CD-ROM drive you detach goes at the next start. Shut the VM down to "
+"The VM is running: CD-ROM drives added now use the USB or SCSI bus. A SATA or"
+" IDE CD-ROM drive you detach goes at the next start. Shut the VM down to "
 "detach or delete disks."
 msgstr ""
-"虚拟机正在运行：现在添加的 CD-ROM 驱动器使用 USB 或 SCSI 总线。分离的 SATA "
-"或 IDE CD-ROM 驱动器会在下次启动时移除。要分离或删除磁盘，请先关闭虚拟机。"
+"虚拟机正在运行：现在添加的 CD-ROM 驱动器使用 USB 或 SCSI 总线。分离的 SATA 或 IDE CD-ROM "
+"驱动器会在下次启动时移除。要分离或删除磁盘，请先关闭虚拟机。"
 
 #: instances/templates/instances/disk_devices.html:14
 msgid "Removable media"
@@ -10153,8 +9986,8 @@ msgstr "可移动介质"
 
 #: instances/templates/instances/disk_devices.html:18
 msgid ""
-"Read the storage pools again: an ISO image copied to a pool by hand is "
-"listed then"
+"Read the storage pools again: an ISO image copied to a pool by hand is listed"
+" then"
 msgstr "重新读取存储池：手动复制到存储池的 ISO 镜像随后会列出"
 
 #: instances/templates/instances/disk_devices.html:18
@@ -10304,12 +10137,10 @@ msgstr "释放客户机不再使用的镜像文件空间。"
 
 #: instances/templates/instances/disk_devices.html:178
 msgid ""
-"No disk has the discard mode unmap while the VM runs: trimming frees no "
-"space in its image files. Set it in a disk's device details; it takes effect "
-"at the next start."
-msgstr ""
-"虚拟机运行时没有任何磁盘的 Discard 模式为 unmap：修剪不会释放其镜像文件中的空"
-"间。请在磁盘的设备详情中设置；下次启动时生效。"
+"No disk has the discard mode unmap while the VM runs: trimming frees no space"
+" in its image files. Set it in a disk's device details; it takes effect at "
+"the next start."
+msgstr "虚拟机运行时没有任何磁盘的 Discard 模式为 unmap：修剪不会释放其镜像文件中的空间。请在磁盘的设备详情中设置；下次启动时生效。"
 
 #: instances/templates/instances/edit_instance_volume.html:11
 #, python-format
@@ -10369,8 +10200,7 @@ msgstr "没有需要修复的内容。"
 msgid ""
 "The VM has a saved state: it resumes with its old settings, and uses the new "
 "ones after it is shut down and started again."
-msgstr ""
-"虚拟机有已保存的状态：它会以旧设置恢复运行，关闭并重新启动后才使用新设置。"
+msgstr "虚拟机有已保存的状态：它会以旧设置恢复运行，关闭并重新启动后才使用新设置。"
 
 #: instances/templates/instances/fixes_form.html:13
 msgid ""
@@ -10399,20 +10229,17 @@ msgid ""
 "A running VM stays online while the disk is copied and new writes are "
 "synchronized. When the copy is ready, the VM switches to it without a "
 "restart. A stopped VM uses the copy at its next start. The original file "
-"(%(path)s) is deleted only after the switch and only if no other VM or "
-"volume uses it."
+"(%(path)s) is deleted only after the switch and only if no other VM or volume"
+" uses it."
 msgstr ""
-"复制磁盘并同步新写入期间，运行中的虚拟机保持在线。副本就绪后，虚拟机无需重启"
-"即可切换到副本。已关机的虚拟机在下次启动时使用副本。原始文件（%(path)s）仅在"
-"切换之后，且没有其他虚拟机或卷使用时才会删除。"
+"复制磁盘并同步新写入期间，运行中的虚拟机保持在线。副本就绪后，虚拟机无需重启即可切换到副本。已关机的虚拟机在下次启动时使用副本。原始文件（%(path)s）仅在切换之后，且没有其他虚拟机或卷使用时才会删除。"
 
 #: instances/templates/instances/fixes_form.html:45
 #, python-format
 msgid ""
-"No storage pool of disk files on this host has %(size)s free. Add one or "
-"free space, then come back."
-msgstr ""
-"此主机上没有剩余 %(size)s 空间的磁盘文件池。请添加存储池或释放空间后再回来。"
+"No storage pool of disk files on this host has %(size)s free. Add one or free"
+" space, then come back."
+msgstr "此主机上没有剩余 %(size)s 空间的磁盘文件池。请添加存储池或释放空间后再回来。"
 
 #: instances/templates/instances/fixes_form.html:50
 msgid "To change by hand"
@@ -10481,9 +10308,7 @@ msgstr "扩容磁盘"
 msgid ""
 "The disk grows at once, also while the VM runs. Then grow the partition and "
 "file system in the guest. A disk cannot shrink."
-msgstr ""
-"磁盘会立即扩容，虚拟机运行时也可以。随后请在客户机中扩展分区和文件系统。磁盘"
-"无法缩小。"
+msgstr "磁盘会立即扩容，虚拟机运行时也可以。随后请在客户机中扩展分区和文件系统。磁盘无法缩小。"
 
 #: instances/templates/instances/heatmap.html:4
 msgid "Heatmap of virtual machines"
@@ -10576,9 +10401,7 @@ msgstr "当前已保存"
 msgid ""
 "Disks were added, moved, removed or put on a snapshot since. They stay as "
 "they are: an older file may be gone or a snapshot's base."
-msgstr ""
-"此后磁盘曾被添加、移动、移除或创建快照。它们保持原样：较早的文件可能已不存"
-"在，或是某个快照的基础。"
+msgstr "此后磁盘曾被添加、移动、移除或创建快照。它们保持原样：较早的文件可能已不存在，或是某个快照的基础。"
 
 #: instances/templates/instances/history.html:22
 msgid ""
@@ -10628,9 +10451,7 @@ msgstr "无法读取主机的设备：%(error)s"
 msgid ""
 "The VM does not start until this is fixed: %(problems)s. Remove the device "
 "and add the one the host has."
-msgstr ""
-"在修复此问题之前虚拟机无法启动：%(problems)s。请移除该设备并添加主机上现有的"
-"设备。"
+msgstr "在修复此问题之前虚拟机无法启动：%(problems)s。请移除该设备并添加主机上现有的设备。"
 
 #: instances/templates/instances/host_devices_form.html:11
 msgid "USB device of the host"
@@ -10649,8 +10470,7 @@ msgstr "添加 USB 设备"
 msgid ""
 "A VM with a saved state does not change its USB devices: start it, or start "
 "it without its saved state"
-msgstr ""
-"有保存状态的虚拟机不更改其 USB 设备：请启动它，或不使用保存的状态启动它"
+msgstr "有保存状态的虚拟机不更改其 USB 设备：请启动它，或不使用保存的状态启动它"
 
 #: instances/templates/instances/host_devices_form.html:21
 msgid "PCI device of the host"
@@ -10676,21 +10496,18 @@ msgstr "已暂停或有已保存状态的虚拟机不能更改其 PCI 设备。"
 #: instances/templates/instances/host_devices_form.html:30
 msgid ""
 "The device is plugged into the running VM at once and kept for its next "
-"start; libvirt binds it to vfio-pci. It needs a free slot: on a q35 VM a "
-"free pcie-root-port, added while the VM is shut off."
+"start; libvirt binds it to vfio-pci. It needs a free slot: on a q35 VM a free"
+" pcie-root-port, added while the VM is shut off."
 msgstr ""
-"设备会立即插入运行中的虚拟机，并在下次启动时保留；libvirt 会将其绑定到 vfio-"
-"pci。它需要一个空闲插槽：对于 q35 虚拟机，需要一个在虚拟机关机时添加的空闲 "
-"pcie-root-port。"
+"设备会立即插入运行中的虚拟机，并在下次启动时保留；libvirt 会将其绑定到 vfio-pci。它需要一个空闲插槽：对于 q35 "
+"虚拟机，需要一个在虚拟机关机时添加的空闲 pcie-root-port。"
 
 #: instances/templates/instances/host_devices_form.html:31
 msgid ""
-"libvirt binds the device to vfio-pci when the VM starts, and gives it back "
-"to the host when the VM stops; a device bound to vfio-pci before stays bound "
-"to it."
-msgstr ""
-"虚拟机启动时 libvirt 会将设备绑定到 vfio-pci，虚拟机停止时再归还给主机；此前"
-"已绑定到 vfio-pci 的设备会保持绑定。"
+"libvirt binds the device to vfio-pci when the VM starts, and gives it back to"
+" the host when the VM stops; a device bound to vfio-pci before stays bound to"
+" it."
+msgstr "虚拟机启动时 libvirt 会将设备绑定到 vfio-pci，虚拟机停止时再归还给主机；此前已绑定到 vfio-pci 的设备会保持绑定。"
 
 #: instances/templates/instances/host_link.html:3
 msgid "Location"
@@ -10873,9 +10690,7 @@ msgstr "峰值"
 msgid ""
 "Physical host RAM held by the VM process, overhead included. A VM keeps "
 "memory it has used once, so this can exceed what the guest uses now."
-msgstr ""
-"虚拟机进程占用的主机物理内存，包括额外开销。虚拟机会保留曾经使用过的内存，因"
-"此该值可能高于客户机当前的使用量。"
+msgstr "虚拟机进程占用的主机物理内存，包括额外开销。虚拟机会保留曾经使用过的内存，因此该值可能高于客户机当前的使用量。"
 
 #: instances/templates/instances/meter.html:14
 #: instances/templates/instances/meter.html:15
@@ -10931,34 +10746,27 @@ msgstr "无法验证目标主机的接口。"
 msgid ""
 "Network %(name)s uses %(source)s here and %(target)s on the destination. "
 "Confirm both reach the same network."
-msgstr ""
-"网络 %(name)s 在此处使用 %(source)s，在目标主机上使用 %(target)s。请确认两者"
-"连接到同一网络。"
+msgstr "网络 %(name)s 在此处使用 %(source)s，在目标主机上使用 %(target)s。请确认两者连接到同一网络。"
 
 #: instances/templates/instances/migrate_plan.html:35
 #, python-format
 msgid ""
 "The destination has no interface %(name)s, which the VM's network uses. "
 "Create it there first, or the migration fails."
-msgstr ""
-"目标主机没有虚拟机网络使用的接口 %(name)s。请先在目标主机上创建，否则迁移会失"
-"败。"
+msgstr "目标主机没有虚拟机网络使用的接口 %(name)s。请先在目标主机上创建，否则迁移会失败。"
 
 #: instances/templates/instances/migrate_plan.html:38
 #, python-format
 msgid ""
 "The VM is connected to the host's %(name)s. Check that %(name)s on the "
 "destination reaches the same network."
-msgstr ""
-"虚拟机连接到主机的 %(name)s。请确认目标主机上的 %(name)s 可到达同一网络。"
+msgstr "虚拟机连接到主机的 %(name)s。请确认目标主机上的 %(name)s 可到达同一网络。"
 
 #: instances/templates/instances/migrate_plan.html:47
 msgid ""
 "The destination cannot use this volume. Check shared storage. To copy an "
 "eligible file instead, use its absolute path in the VM definition."
-msgstr ""
-"目标主机无法使用此卷。请检查共享存储。如需复制符合条件的文件，请在虚拟机定义"
-"中使用其绝对路径。"
+msgstr "目标主机无法使用此卷。请检查共享存储。如需复制符合条件的文件，请在虚拟机定义中使用其绝对路径。"
 
 #: instances/templates/instances/migrate_plan.html:52
 msgid ""
@@ -11030,9 +10838,7 @@ msgstr "迁移期间会复制一份，耗时取决于磁盘数据量。网络存
 msgid ""
 "A shut-off VM is started paused for a copy, its CPUs never run, and is shut "
 "off on the destination."
-msgstr ""
-"已关机的虚拟机会以暂停状态启动以进行复制，其 CPU 从不运行，并在目标主机上处于"
-"关机状态。"
+msgstr "已关机的虚拟机会以暂停状态启动以进行复制，其 CPU 从不运行，并在目标主机上处于关机状态。"
 
 #: instances/templates/instances/migrate_tab.html:11
 msgid "Migration route"
@@ -11115,8 +10921,7 @@ msgstr "自动收敛"
 msgid ""
 "Slows the guest's CPUs so that a busy VM's live migration can finish. Only "
 "with Live migration."
-msgstr ""
-"降低客户机 CPU 速度，使繁忙虚拟机的在线迁移能够完成。仅适用于在线迁移。"
+msgstr "降低客户机 CPU 速度，使繁忙虚拟机的在线迁移能够完成。仅适用于在线迁移。"
 
 #: instances/templates/instances/migrate_tab.html:63 operations/views.py:251
 msgid "Compressed"
@@ -11146,8 +10951,8 @@ msgstr "删除已复制磁盘的源文件"
 
 #: instances/templates/instances/migrate_tab.html:81
 msgid ""
-"After a migration that copied disks, their files on the source host go. "
-"Disks on shared storage stay."
+"After a migration that copied disks, their files on the source host go. Disks"
+" on shared storage stay."
 msgstr "迁移复制磁盘后，删除其在源主机上的文件。共享存储上的磁盘保留。"
 
 #: instances/templates/instances/migrate_tab.html:89
@@ -11258,11 +11063,9 @@ msgstr "出站"
 
 #: instances/templates/instances/network_tab.html:69
 msgid ""
-"Average and peak are in KiB/s, burst in KiB. A running VM gets a change "
-"after it is powered off and on."
-msgstr ""
-"平均值和峰值单位为 KiB/s，突发量单位为 KiB。运行中的虚拟机需关机再开机后才会"
-"应用更改。"
+"Average and peak are in KiB/s, burst in KiB. A running VM gets a change after"
+" it is powered off and on."
+msgstr "平均值和峰值单位为 KiB/s，突发量单位为 KiB。运行中的虚拟机需关机再开机后才会应用更改。"
 
 #: instances/templates/instances/network_tab.html:80
 #, python-format
@@ -11284,8 +11087,8 @@ msgstr "该虚拟机没有网络设备。"
 
 #: instances/templates/instances/new_vm.html:28
 msgid ""
-"The virtual machine is yours when it is made, and counts in your quota. It "
-"is shut off: start it from its page."
+"The virtual machine is yours when it is made, and counts in your quota. It is"
+" shut off: start it from its page."
 msgstr "虚拟机创建后归您所有，并计入您的配额。它处于关机状态：请在其页面启动。"
 
 #: instances/templates/instances/nic_qos_form.html:4
@@ -11318,9 +11121,7 @@ msgstr "突发"
 msgid ""
 "Remove the %(direction)s limit of %(mac)s? A running VM keeps it until it is "
 "powered off and on."
-msgstr ""
-"移除 %(mac)s 的%(direction)s限制？运行中的虚拟机会保持该限制，直到关机后再开"
-"机。"
+msgstr "移除 %(mac)s 的%(direction)s限制？运行中的虚拟机会保持该限制，直到关机后再开机。"
 
 #: instances/templates/instances/nic_qos_form.html:25
 msgid "Delete limit"
@@ -11344,9 +11145,7 @@ msgstr "虚拟机关机并启动后才会使用已保存的设置。仅在客户
 msgid ""
 "Restart the VM? Its guest is asked to shut down and the VM starts with its "
 "saved settings. Nothing is forced."
-msgstr ""
-"重启虚拟机？将请求客户机关机，然后虚拟机使用已保存的设置启动。不会执行强制操"
-"作。"
+msgstr "重启虚拟机？将请求客户机关机，然后虚拟机使用已保存的设置启动。不会执行强制操作。"
 
 #: instances/templates/instances/notifications.html:14
 #: templates/attention_row.html:71
@@ -11415,17 +11214,13 @@ msgstr "此问题已修复：请关闭虚拟机并重新启动，以使用新设
 msgid ""
 "Eject mounted media and check that each disk uses a file path. Review the "
 "storage configuration before moving any disk."
-msgstr ""
-"请弹出已挂载的介质，并确认每个磁盘都使用文件路径。移动任何磁盘之前，请先检查"
-"存储配置。"
+msgstr "请弹出已挂载的介质，并确认每个磁盘都使用文件路径。移动任何磁盘之前，请先检查存储配置。"
 
 #: instances/templates/instances/notifications.html:72
 msgid ""
 "The host cannot read guest IP addresses or OS details. Enable the QEMU guest "
 "agent channel, then shut down and start the VM to activate it."
-msgstr ""
-"主机无法读取客户机的 IP 地址或操作系统信息。请启用 QEMU 客户机代理通道，然后"
-"关闭并启动虚拟机使其生效。"
+msgstr "主机无法读取客户机的 IP 地址或操作系统信息。请启用 QEMU 客户机代理通道，然后关闭并启动虚拟机使其生效。"
 
 #: instances/templates/instances/notifications.html:73
 msgid "The channel is already in the saved settings."
@@ -11440,8 +11235,8 @@ msgid ""
 "Windows: install the VirtIO serial driver and QEMU Guest Agent from the "
 "VirtIO package, then start QEMU Guest Agent in Services."
 msgstr ""
-"Windows：从 VirtIO 软件包安装 VirtIO 串行驱动程序和 QEMU Guest Agent，然后"
-"在“服务”中启动 QEMU Guest Agent。"
+"Windows：从 VirtIO 软件包安装 VirtIO 串行驱动程序和 QEMU Guest Agent，然后在“服务”中启动 QEMU Guest "
+"Agent。"
 
 #: instances/templates/instances/notifications.html:77
 msgid ""
@@ -11495,7 +11290,7 @@ msgstr "实时"
 msgid "Suggested changes"
 msgstr "建议的更改"
 
-#: instances/templates/instances/overview_tab.html:12 templates/tuning.html:46
+#: instances/templates/instances/overview_tab.html:12 templates/tuning.html:47
 msgid "The suggestions could not be read."
 msgstr "无法读取建议。"
 
@@ -11570,9 +11365,7 @@ msgstr "虚拟机有保存的状态：开机会让它从保存时的状态继续
 msgid ""
 "Start %(name)s without its saved state? The saved state is discarded and the "
 "VM boots anew; what it had in memory is lost."
-msgstr ""
-"不使用保存的状态启动 %(name)s？保存的状态将被丢弃，虚拟机重新引导；其内存中的"
-"内容会丢失。"
+msgstr "不使用保存的状态启动 %(name)s？保存的状态将被丢弃，虚拟机重新引导；其内存中的内容会丢失。"
 
 #: instances/templates/instances/power_tab.html:33
 msgid "Start without saved state"
@@ -11719,9 +11512,7 @@ msgstr "调整内存"
 msgid ""
 "The current memory changes now, up to the maximum the VM runs with. It gets "
 "another maximum after it is shut down and started again."
-msgstr ""
-"当前内存会立即更改，但不超过虚拟机运行时的最大值。关机并重新启动后才会获得新"
-"的最大值。"
+msgstr "当前内存会立即更改，但不超过虚拟机运行时的最大值。关机并重新启动后才会获得新的最大值。"
 
 #: instances/templates/instances/resize_tab.html:34
 msgid "on, turn off"
@@ -11795,8 +11586,8 @@ msgstr "下次运行（您的时间）"
 
 #: instances/templates/instances/scheduled.html:22
 msgid ""
-"Repeat every day (the time stays the same in UTC: daylight saving moves it "
-"an hour)"
+"Repeat every day (the time stays the same in UTC: daylight saving moves it an"
+" hour)"
 msgstr "每天重复（时间以 UTC 为准：夏令时会使其偏移一小时）"
 
 #: instances/templates/instances/scheduled.html:23
@@ -11810,7 +11601,7 @@ msgstr "延迟超过十分钟的运行将被跳过。重启会向客户机发出
 #: instances/templates/instances/snapshot_schedule.html:8
 #: instances/templates/instances/snapshot_schedules.html:6
 #: instances/templates/instances/snapshot_schedules.html:19
-#: vmbackups/templates/vmbackups/index.html:165
+#: vmbackups/templates/vmbackups/index.html:176
 #: vmbackups/templates/vmbackups/policies.html:10
 #: vmbackups/templates/vmbackups/policies.html:37
 #: vmbackups/templates/vmbackups/policy_new.html:5
@@ -11829,7 +11620,7 @@ msgstr "保留 %(keep)s 个"
 #: instances/templates/instances/snapshot_schedules.html:17
 #: templates/panel_backup.html:38
 #: vmbackups/templates/vmbackups/policies.html:30
-#: vmbackups/templates/vmbackups/vm_tab.html:45 vmbackups/views.py:434
+#: vmbackups/templates/vmbackups/vm_tab.html:45 vmbackups/views.py:449
 msgid "Disabled"
 msgstr "已禁用"
 
@@ -12110,11 +11901,10 @@ msgstr "此虚拟机的 user-data"
 #: instances/templates/instances/settings_tab.html:309
 msgid ""
 "What cloud-init installs and runs at the guest's first start. Saving it here "
-"changes nothing in the guest: attach the ISO to a VM made from a cloud "
-"image, or choose a template when you create one."
+"changes nothing in the guest: attach the ISO to a VM made from a cloud image,"
+" or choose a template when you create one."
 msgstr ""
-"cloud-init 在客户机首次启动时安装和运行的内容。在此保存不会更改客户机：请将 "
-"ISO 连接到由云镜像创建的虚拟机，或在创建时选择模板。"
+"cloud-init 在客户机首次启动时安装和运行的内容。在此保存不会更改客户机：请将 ISO 连接到由云镜像创建的虚拟机，或在创建时选择模板。"
 
 #: instances/templates/instances/settings_tab.html:313
 msgid "Fill in from a template"
@@ -12129,9 +11919,7 @@ msgstr "Cloud-init 用户数据"
 msgid ""
 "Start with <code>#cloud-config</code>. Only administrators can read it here. "
 "Keep passwords and tokens out."
-msgstr ""
-"以 <code>#cloud-config</code> 开头。此处只有管理员可以读取。请勿写入密码和令"
-"牌。"
+msgstr "以 <code>#cloud-config</code> 开头。此处只有管理员可以读取。请勿写入密码和令牌。"
 
 #: instances/templates/instances/settings_tab.html:322
 msgid "Download NoCloud ISO"
@@ -12214,7 +12002,7 @@ msgid "Save console settings"
 msgstr "保存控制台设置"
 
 #: instances/templates/instances/settings_tab.html:438
-#: vmbackups/templates/vmbackups/index.html:103
+#: vmbackups/templates/vmbackups/index.html:114
 msgid "VM name"
 msgstr "虚拟机名称"
 
@@ -12311,21 +12099,18 @@ msgstr "停止"
 
 #: instances/templates/instances/settings_tab.html:565
 msgid ""
-"A hang is noticed once the guest arms its watchdog (Linux: "
-"RuntimeWatchdogSec in systemd's system.conf). Stop keeps a VM that crashes "
-"again and again down for a look. From the next start."
+"A hang is noticed once the guest arms its watchdog (Linux: RuntimeWatchdogSec"
+" in systemd's system.conf). Stop keeps a VM that crashes again and again down"
+" for a look. From the next start."
 msgstr ""
 "客户机启用其看门狗后才能发现挂起（Linux：systemd 的 system.conf 中的 "
-"RuntimeWatchdogSec）。“停止”会让反复崩溃的虚拟机保持停止状态以便排查。下次启"
-"动时生效。"
+"RuntimeWatchdogSec）。“停止”会让反复崩溃的虚拟机保持停止状态以便排查。下次启动时生效。"
 
 #: instances/templates/instances/settings_tab.html:567
 msgid ""
 "This VM cannot report a crash or a hang yet: a choice adds the devices it "
 "reports them through, from the next start."
-msgstr ""
-"此虚拟机尚无法报告崩溃或挂起：做出选择即会添加其报告所用的设备，下次启动时生"
-"效。"
+msgstr "此虚拟机尚无法报告崩溃或挂起：做出选择即会添加其报告所用的设备，下次启动时生效。"
 
 #: instances/templates/instances/settings_tab.html:570
 #, python-format
@@ -12395,9 +12180,9 @@ msgstr "快照"
 #: instances/views/inventory.py:103 interfaces/templates/interface.html:46
 #: networks/templates/network.html:51 operations/views.py:132
 #: storages/templates/storage.html:96
-#: vmbackups/templates/vmbackups/index.html:113
-#: vmbackups/templates/vmbackups/index.html:138
-#: vmbackups/templates/vmbackups/index.html:152
+#: vmbackups/templates/vmbackups/index.html:124
+#: vmbackups/templates/vmbackups/index.html:149
+#: vmbackups/templates/vmbackups/index.html:163
 #: vmbackups/templates/vmbackups/policies.html:18
 #: vmbackups/templates/vmbackups/policies.html:30
 #: vmbackups/templates/vmbackups/vm_tab.html:52
@@ -12427,11 +12212,9 @@ msgstr "删除计划"
 #: instances/templates/instances/snapshot_schedules.html:8
 msgid ""
 "A quick way back after a bad change. A snapshot is on the VM's own storage, "
-"so it is no backup, and a VM with snapshots cannot be migrated: balancing "
-"and a host's maintenance skip it."
-msgstr ""
-"在错误更改后快速恢复的办法。快照位于虚拟机自己的存储上，因此不是备份。有快照"
-"的虚拟机无法迁移：均衡和主机维护会跳过它。"
+"so it is no backup, and a VM with snapshots cannot be migrated: balancing and"
+" a host's maintenance skip it."
+msgstr "在错误更改后快速恢复的办法。快照位于虚拟机自己的存储上，因此不是备份。有快照的虚拟机无法迁移：均衡和主机维护会跳过它。"
 
 #: instances/templates/instances/snapshot_schedules.html:11
 msgid "Kept per VM"
@@ -12521,9 +12304,7 @@ msgstr "创建内部快照"
 msgid ""
 "The disks and memory go into the disk files. The VM does not respond while "
 "its memory is saved, which can take long: avoid it in production."
-msgstr ""
-"磁盘和内存保存到磁盘文件中。保存内存期间虚拟机不响应，可能耗时较长：生产环境"
-"中请避免使用。"
+msgstr "磁盘和内存保存到磁盘文件中。保存内存期间虚拟机不响应，可能耗时较长：生产环境中请避免使用。"
 
 #: instances/templates/instances/snapshots_tab.html:66
 msgid ""
@@ -12605,9 +12386,7 @@ msgstr "删除快照 %(name)s？其文件将合并到磁盘中；虚拟机的数
 msgid ""
 "Revert to snapshot %(name)s? Disk changes made since it are lost; a snapshot "
 "of a running VM starts it again as it was then."
-msgstr ""
-"恢复到快照 %(name)s？此后的磁盘更改将丢失；运行中虚拟机的快照会使其以当时的状"
-"态重新启动。"
+msgstr "恢复到快照 %(name)s？此后的磁盘更改将丢失；运行中虚拟机的快照会使其以当时的状态重新启动。"
 
 #: instances/templates/instances/snapshots_tab.html:115
 #: instances/templates/instances/snapshots_tab.html:134
@@ -12629,10 +12408,9 @@ msgstr "要保留的内部快照数"
 
 #: instances/templates/instances/snapshots_tab.html:140
 msgid ""
-"Older ones without a later snapshot are marked for review. Nothing is "
-"deleted by itself. 0 turns it off."
-msgstr ""
-"没有后续快照的较旧快照会标记为待检查。不会自动删除任何内容。0 表示关闭。"
+"Older ones without a later snapshot are marked for review. Nothing is deleted"
+" by itself. 0 turns it off."
+msgstr "没有后续快照的较旧快照会标记为待检查。不会自动删除任何内容。0 表示关闭。"
 
 #: instances/templates/instances/snapshots_tab.html:143
 msgid "A VM with snapshots cannot be migrated."
@@ -12771,6 +12549,7 @@ msgid "No VM matches the filters."
 msgstr "没有虚拟机匹配这些筛选条件。"
 
 #: instances/templates/instances/vm_list.html:62
+#: vmbackups/templates/vmbackups/index.html:89
 msgid "The chosen VMs"
 msgstr "所选的虚拟机"
 
@@ -12890,18 +12669,14 @@ msgstr "查看任务"
 msgid ""
 "Settings are read-only during restart. The job waits up to %(wait_minutes)s "
 "minutes for a graceful shutdown. It never forces the VM off."
-msgstr ""
-"重启期间设置为只读。任务最多等待 %(wait_minutes)s 分钟以便正常关机，绝不会强"
-"制关闭虚拟机。"
+msgstr "重启期间设置为只读。任务最多等待 %(wait_minutes)s 分钟以便正常关机，绝不会强制关闭虚拟机。"
 
 #: instances/templates/vm_job_progress.html:13
 msgid ""
 "If the guest is stuck, shut it down from the console. The job starts the VM "
 "with its saved settings once it powers off. Rebooting inside the guest keeps "
 "the old settings."
-msgstr ""
-"如果客户机无响应，请从控制台将其关机。关机后，任务会使用已保存的设置启动虚拟"
-"机。在客户机内重启会沿用旧设置。"
+msgstr "如果客户机无响应，请从控制台将其关机。关机后，任务会使用已保存的设置启动虚拟机。在客户机内重启会沿用旧设置。"
 
 #: instances/templates/vm_job_progress.html:15
 msgid ""
@@ -12929,8 +12704,8 @@ msgid ""
 "Its CPU use never passed %(peak)d%% in the last month: %(enough)d of its "
 "%(now)d vCPUs would do. Fewer vCPUs are easier for the host to schedule."
 msgstr ""
-"最近一个月其 CPU 使用率从未超过 %(peak)d%%：%(now)d 个 vCPU 中 %(enough)d 个"
-"就够了。vCPU 越少，主机越容易调度。"
+"最近一个月其 CPU 使用率从未超过 %(peak)d%%：%(now)d 个 vCPU 中 %(enough)d 个就够了。vCPU "
+"越少，主机越容易调度。"
 
 #: instances/usage.py:191
 #, python-format
@@ -12939,8 +12714,8 @@ msgid ""
 "%(enough)d MiB of its %(now)d would do. Leave it if the guest keeps files in "
 "memory, as a database does."
 msgstr ""
-"最近一个月客户机使用的内存从未超过 %(peak)d%%：%(enough)d MiB 就够了，现在是 "
-"%(now)d MiB。如果客户机像数据库那样把文件保留在内存中，请不要更改。"
+"最近一个月客户机使用的内存从未超过 %(peak)d%%：%(enough)d MiB 就够了，现在是 %(now)d "
+"MiB。如果客户机像数据库那样把文件保留在内存中，请不要更改。"
 
 #: instances/utils.py:110 instances/utils.py:142
 #, python-format
@@ -12959,9 +12734,7 @@ msgid ""
 "The quota cannot be checked: a host of your virtual machines cannot be "
 "reached, or the size of one of their disks cannot be read. Nothing was "
 "changed."
-msgstr ""
-"无法检查配额：您的某台虚拟机所在主机无法连接，或其某个磁盘的大小无法读取。未"
-"做任何更改。"
+msgstr "无法检查配额：您的某台虚拟机所在主机无法连接，或其某个磁盘的大小无法读取。未做任何更改。"
 
 #: instances/utils.py:208
 msgid "The quota of virtual machines is reached"
@@ -13047,12 +12820,11 @@ msgstr "该虚拟机在此期间已被移动；请重试。"
 msgid ""
 "The running VM has no free PCI slot for another disk on this bus: choose the "
 "scsi bus if the VM has a SCSI controller, or shut the VM down and start it "
-"again: it then has free ones. A new volume stays in its pool, to attach as "
-"an existing volume."
+"again: it then has free ones. A new volume stays in its pool, to attach as an"
+" existing volume."
 msgstr ""
-"正在运行的虚拟机没有空闲的 PCI 插槽可供此总线上的另一块磁盘使用：如果虚拟机"
-"有 SCSI 控制器，请选择 scsi 总线；或者关闭虚拟机后重新启动，届时会有空闲插"
-"槽。新卷会保留在其存储池中，可作为现有卷附加。"
+"正在运行的虚拟机没有空闲的 PCI 插槽可供此总线上的另一块磁盘使用：如果虚拟机有 SCSI 控制器，请选择 scsi "
+"总线；或者关闭虚拟机后重新启动，届时会有空闲插槽。新卷会保留在其存储池中，可作为现有卷附加。"
 
 #: instances/views/__init__.py:1045
 msgid ""
@@ -13060,8 +12832,8 @@ msgid ""
 "shut the VM down and start it again: it then has free ones. A new volume "
 "stays in its pool, to attach as an existing volume."
 msgstr ""
-"正在运行的虚拟机没有空闲的 PCI 插槽可供磁盘所需的 SCSI 控制器使用：请关闭虚拟"
-"机后重新启动，届时会有空闲插槽。新卷会保留在其存储池中，可作为现有卷附加。"
+"正在运行的虚拟机没有空闲的 PCI 插槽可供磁盘所需的 SCSI "
+"控制器使用：请关闭虚拟机后重新启动，届时会有空闲插槽。新卷会保留在其存储池中，可作为现有卷附加。"
 
 #: instances/views/__init__.py:1062
 #, python-format
@@ -13235,10 +13007,9 @@ msgstr "模板卷的副本"
 
 #: instances/views/creation.py:223
 msgid ""
-"This host has no running storage pool for the VM's disks: add or start one "
-"on its Storage page."
-msgstr ""
-"此主机没有可用于虚拟机磁盘的运行中存储池：请在其“存储”页面添加或启动一个。"
+"This host has no running storage pool for the VM's disks: add or start one on"
+" its Storage page."
+msgstr "此主机没有可用于虚拟机磁盘的运行中存储池：请在其“存储”页面添加或启动一个。"
 
 #: instances/views/creation.py:225
 msgid "This host has no network for the VM: add one on its Networks page."
@@ -13278,11 +13049,9 @@ msgstr "主机上没有 PCI 设备 %(device)s"
 #: instances/views/devices.py:129
 #, python-format
 msgid ""
-"Removal of PCI device %(address)s requested: the guest has not let it go "
-"yet; it stays in the running VM until it does or the VM stops."
-msgstr ""
-"已请求移除 PCI 设备 %(address)s：客户机尚未释放它；在客户机释放或虚拟机停止之"
-"前，它仍保留在运行中的虚拟机中。"
+"Removal of PCI device %(address)s requested: the guest has not let it go yet;"
+" it stays in the running VM until it does or the VM stops."
+msgstr "已请求移除 PCI 设备 %(address)s：客户机尚未释放它；在客户机释放或虚拟机停止之前，它仍保留在运行中的虚拟机中。"
 
 #: instances/views/drift.py:24 instances/views/history.py:69
 msgid "Choose at least one setting"
@@ -13498,8 +13267,8 @@ msgstr "有快照的虚拟机无法迁移：其快照保留在本主机上。请
 
 #: instances/views/migration.py:30
 msgid ""
-"A VM with host devices cannot be migrated: the destination may not have "
-"them. Remove them first."
+"A VM with host devices cannot be migrated: the destination may not have them."
+" Remove them first."
 msgstr "有主机设备的虚拟机无法迁移：目标主机可能没有这些设备。请先移除它们。"
 
 #: instances/views/network.py:27
@@ -13513,8 +13282,8 @@ msgstr "网络接口 %(mac)s 在此期间已更改；请重新加载页面"
 
 #: instances/views/network.py:71
 msgid ""
-"The network card is changed. The VM uses it after it is shut down and "
-"started again."
+"The network card is changed. The VM uses it after it is shut down and started"
+" again."
 msgstr "网卡已更改。虚拟机在关机并重新启动后才会使用。"
 
 #: instances/views/network.py:73
@@ -13535,9 +13304,7 @@ msgstr "虚拟机已有 MAC 地址为 %(mac)s 的网络设备"
 msgid ""
 "The running VM has no free PCI slot for another network device: shut it down "
 "and start it again: it then has free ones."
-msgstr ""
-"正在运行的虚拟机没有空闲的 PCI 插槽可供另一个网络设备使用：请关闭后重新启动，"
-"届时会有空闲插槽。"
+msgstr "正在运行的虚拟机没有空闲的 PCI 插槽可供另一个网络设备使用：请关闭后重新启动，届时会有空闲插槽。"
 
 #: instances/views/network.py:162 instances/views/network.py:192
 msgid "Select a network interface and a QoS direction"
@@ -13684,9 +13451,7 @@ msgstr "卷 %(vol)s 正被另一台虚拟机使用；请改为分离它"
 msgid ""
 "The guest has not released disk %(dev)s yet; volume %(vol)s was kept. Delete "
 "it from the storage pool once the VM is shut down."
-msgstr ""
-"客户机尚未释放磁盘 %(dev)s；卷 %(vol)s 已保留。请在虚拟机关机后从存储池中删除"
-"它。"
+msgstr "客户机尚未释放磁盘 %(dev)s；卷 %(vol)s 已保留。请在虚拟机关机后从存储池中删除它。"
 
 #: instances/views/storage.py:404
 #, python-format
@@ -13936,8 +13701,7 @@ msgstr "开"
 msgid ""
 "The device's own addresses go: the bridge takes the ones below, and "
 "connections through the device drop while it is rebuilt."
-msgstr ""
-"设备自身的地址将被移除：网桥使用下方的地址，重建期间经由该设备的连接会中断。"
+msgstr "设备自身的地址将被移除：网桥使用下方的地址，重建期间经由该设备的连接会中断。"
 
 #: interfaces/templates/create_iface_block.html:87
 msgid "The host has every device defined already; a device's page shows it."
@@ -13988,9 +13752,7 @@ msgstr "接口 %(iface)s 的操作"
 msgid ""
 "Stop interface %(name)s? The host and its VMs lose their connections through "
 "it at once; if you reach the host through it, you lose the host."
-msgstr ""
-"停止接口 %(name)s？主机及其虚拟机经由它的连接会立即断开；如果您通过它访问主"
-"机，将失去与主机的连接。"
+msgstr "停止接口 %(name)s？主机及其虚拟机经由它的连接会立即断开；如果您通过它访问主机，将失去与主机的连接。"
 
 #: interfaces/templates/interface.html:26
 #, python-format
@@ -13998,9 +13760,7 @@ msgid ""
 "Delete interface %(name)s? Its definition is removed from the host; a "
 "bridge's members are defined again on their own, its addresses going to its "
 "only member."
-msgstr ""
-"删除接口 %(name)s？其定义将从主机中移除；网桥的成员会重新单独定义，其地址转给"
-"唯一的成员。"
+msgstr "删除接口 %(name)s？其定义将从主机中移除；网桥的成员会重新单独定义，其地址转给唯一的成员。"
 
 #: interfaces/templates/interface.html:26
 msgid "Delete (stop it first)"
@@ -14095,21 +13855,18 @@ msgstr "没有与搜索匹配的接口。"
 
 #: interfaces/templates/interfaces_from_host.html:5
 msgid ""
-"This host's libvirt has no interface driver: its interfaces are read from "
-"the host itself (kernel, Open vSwitch, NetworkManager) and shown read-only. "
+"This host's libvirt has no interface driver: its interfaces are read from the"
+" host itself (kernel, Open vSwitch, NetworkManager) and shown read-only. "
 "Change them on the host, for example with nmcli."
 msgstr ""
 "此主机的 libvirt 没有网络接口驱动程序。接口信息直接从主机（内核、Open "
-"vSwitch、NetworkManager）读取，并以只读方式显示。请在主机上修改接口设置，例如"
-"使用 nmcli。"
+"vSwitch、NetworkManager）读取，并以只读方式显示。请在主机上修改接口设置，例如使用 nmcli。"
 
 #: interfaces/templates/interfaces_unchangeable.html:4
 msgid ""
 "This host's libvirt only reads network interfaces and does not tell their "
 "addresses: change them on the host, for example with NetworkManager."
-msgstr ""
-"此主机的 libvirt 只能读取网络接口，且不提供其地址：请在主机上更改，例如使用 "
-"NetworkManager。"
+msgstr "此主机的 libvirt 只能读取网络接口，且不提供其地址：请在主机上更改，例如使用 NetworkManager。"
 
 #: interfaces/templates/link_badge.html:1
 #, python-format
@@ -14375,7 +14132,7 @@ msgstr "自动启动已关闭"
 
 #: networks/templates/cluster_networks.html:30
 #: nwfilters/templates/nwfilter.html:64
-#: vmbackups/templates/vmbackups/index.html:120
+#: vmbackups/templates/vmbackups/index.html:131
 #: vmbackups/templates/vmbackups/state.html:1
 msgid "Missing"
 msgstr "缺失"
@@ -14389,9 +14146,7 @@ msgid ""
 "Migration checks the networks used by the VM. Matching settings cannot "
 "confirm physical connectivity. Check bridge uplinks and VLANs on the "
 "switches."
-msgstr ""
-"迁移会检查虚拟机使用的网络。设置一致并不能确认物理连通性。请检查网桥上行链路"
-"和交换机上的 VLAN。"
+msgstr "迁移会检查虚拟机使用的网络。设置一致并不能确认物理连通性。请检查网桥上行链路和交换机上的 VLAN。"
 
 #: networks/templates/create_net_block.html:7
 #: networks/templates/create_net_block.html:17
@@ -14507,9 +14262,7 @@ msgstr "停止网络 %(name)s？其上运行中的虚拟机将立即失去经由
 msgid ""
 "Disable autostart of network %(name)s? After the host restarts it stays "
 "stopped, and VMs that use it do not start."
-msgstr ""
-"禁用网络 %(name)s 的自动启动？主机重启后该网络保持停止，使用它的虚拟机将无法"
-"启动。"
+msgstr "禁用网络 %(name)s 的自动启动？主机重启后该网络保持停止，使用它的虚拟机将无法启动。"
 
 #: networks/templates/network.html:27 storages/templates/storage.html:35
 msgid "Disable autostart"
@@ -14589,8 +14342,8 @@ msgstr "%(address)s 的操作"
 #: networks/templates/network.html:168
 #, python-format
 msgid ""
-"Delete the fixed address %(address)s? The VM may get another address when "
-"its lease ends."
+"Delete the fixed address %(address)s? The VM may get another address when its"
+" lease ends."
 msgstr "删除固定地址 %(address)s？租约到期后虚拟机可能获得其他地址。"
 
 #: networks/templates/network.html:180
@@ -14672,9 +14425,7 @@ msgstr "限制的操作"
 msgid ""
 "Remove the %(direction)s limit of network %(name)s? It stays in force until "
 "the network is stopped and started."
-msgstr ""
-"移除网络 %(name)s 的%(direction)s限制？在网络停止并重新启动前，该限制仍然有"
-"效。"
+msgstr "移除网络 %(name)s 的%(direction)s限制？在网络停止并重新启动前，该限制仍然有效。"
 
 #: networks/templates/network.html:315
 msgid "No limits: the network's VMs share the host's bandwidth freely."
@@ -14694,8 +14445,8 @@ msgstr "修改网络的 XML"
 
 #: networks/templates/network.html:332
 msgid ""
-"The saved definition: a running network takes a change when it is stopped "
-"and started again."
+"The saved definition: a running network takes a change when it is stopped and"
+" started again."
 msgstr "已保存的定义：运行中的网络需停止并重新启动后才应用更改。"
 
 #: networks/templates/network.html:335
@@ -14812,15 +14563,15 @@ msgstr "网络 XML 已更改。"
 #: networks/views.py:259
 #, python-format
 msgid ""
-"%(qos_dir)s QoS is updated. Network XML is changed. Stop and start network "
-"to activate new config"
+"%(qos_dir)s QoS is updated. Network XML is changed. Stop and start network to"
+" activate new config"
 msgstr "%(qos_dir)s QoS 已更新。网络 XML 已更改。请停止并启动网络以应用新配置"
 
 #: networks/views.py:284
 #, python-format
 msgid ""
-"%(qos_dir)s QoS is deleted. Network XML is changed. Stop and start network "
-"to activate new config"
+"%(qos_dir)s QoS is deleted. Network XML is changed. Stop and start network to"
+" activate new config"
 msgstr "%(qos_dir)s QoS 已删除。网络 XML 已更改。请停止并启动网络以应用新配置"
 
 #: nodedevs/templates/nodedevs.html:15
@@ -14829,8 +14580,8 @@ msgid ""
 "needs its IOMMU (Intel VT-d, AMD-Vi) turned on in the firmware and the "
 "kernel; on Intel, boot it with intel_iommu=on."
 msgstr ""
-"未检测到 IOMMU 组：无法将 PCI 设备分配给虚拟机。主机需要在固件和内核中启用 "
-"IOMMU（Intel VT-d、AMD-Vi）；Intel 平台请使用 intel_iommu=on 启动。"
+"未检测到 IOMMU 组：无法将 PCI 设备分配给虚拟机。主机需要在固件和内核中启用 IOMMU（Intel VT-d、AMD-Vi）；Intel "
+"平台请使用 intel_iommu=on 启动。"
 
 #: nodedevs/templates/nodedevs.html:19
 msgid "Search devices"
@@ -14882,8 +14633,8 @@ msgstr "总线 / 设备"
 
 #: nodedevs/templates/nodedevs.html:90
 msgid ""
-"One of several of this model: a VM that names the model alone may take any "
-"of them."
+"One of several of this model: a VM that names the model alone may take any of"
+" them."
 msgstr "此型号有多个设备：仅指定型号的虚拟机可能使用其中任意一个。"
 
 #: nodedevs/templates/nodedevs.html:96
@@ -14910,8 +14661,8 @@ msgid ""
 "UUID. In a rule, in is traffic to the VM, out from it; a lower priority "
 "applies first."
 msgstr ""
-"为其命名，并给出规则及其引用的过滤器；libvirt 会为其分配 UUID。规则中，in 表"
-"示发往虚拟机的流量，out 表示来自虚拟机的流量；优先级数值越低越先应用。"
+"为其命名，并给出规则及其引用的过滤器；libvirt 会为其分配 UUID。规则中，in 表示发往虚拟机的流量，out "
+"表示来自虚拟机的流量；优先级数值越低越先应用。"
 
 #: nwfilters/templates/create_nwfilter_block.html:22
 msgid "libvirt's filter format"
@@ -14927,7 +14678,7 @@ msgid "Create filter"
 msgstr "创建过滤器"
 
 #: nwfilters/templates/nwfilter.html:15 nwfilters/templates/nwfilter.html:54
-#: templates/health_filters.html:3 vmbackups/templates/vmbackups/index.html:99
+#: templates/health_filters.html:3 vmbackups/templates/vmbackups/index.html:110
 msgid "Filter"
 msgstr "过滤器"
 
@@ -15055,17 +14806,13 @@ msgstr "修改过滤器的 XML"
 msgid ""
 "A change applies at once, also to the running VMs that use the filter; it "
 "keeps the filter's name and UUID."
-msgstr ""
-"更改立即生效，也作用于使用该过滤器的运行中虚拟机；过滤器的名称和 UUID 保持不"
-"变。"
+msgstr "更改立即生效，也作用于使用该过滤器的运行中虚拟机；过滤器的名称和 UUID 保持不变。"
 
 #: nwfilters/templates/nwfilter.html:175
 msgid ""
 "One rule: in is traffic to the VM, out from it; a lower priority applies "
 "first (500 if none is given)."
-msgstr ""
-"一条规则：in 表示发往虚拟机的流量，out 表示来自虚拟机的流量；优先级数值越低越"
-"先应用（未指定时为 500）。"
+msgstr "一条规则：in 表示发往虚拟机的流量，out 表示来自虚拟机的流量；优先级数值越低越先应用（未指定时为 500）。"
 
 #: nwfilters/templates/nwfilter.html:176
 msgid "The protocols and their attributes"
@@ -15526,9 +15273,7 @@ msgstr "作业以不确定状态结束：%(job)s"
 msgid ""
 "Job #%(id)s (%(job)s) ended uncertain; it keeps what it holds until a "
 "superuser resolves it on its page. %(error)s"
-msgstr ""
-"作业 #%(id)s（%(job)s）以不确定状态结束；在超级用户于其页面上处理之前，它会保"
-"留所占用的资源。%(error)s"
+msgstr "作业 #%(id)s（%(job)s）以不确定状态结束；在超级用户于其页面上处理之前，它会保留所占用的资源。%(error)s"
 
 #: operations/jobs.py:354
 #, python-format
@@ -15697,8 +15442,7 @@ msgstr "用户 ID"
 msgid ""
 "Of the bot user: its My Account, Personal Access Tokens page shows it with "
 "the token."
-msgstr ""
-"机器人用户的 ID：其 My Account、Personal Access Tokens 页面会与令牌一起显示。"
+msgstr "机器人用户的 ID：其 My Account、Personal Access Tokens 页面会与令牌一起显示。"
 
 #: operations/notify_forms.py:128
 msgid "Personal access token"
@@ -15723,11 +15467,10 @@ msgstr "频道"
 #: operations/notify_forms.py:131
 msgid ""
 "Separated by commas; @name writes to a user. The bot must be in the channel. "
-"A webhook may write to another channel only when it is allowed to in Rocket."
-"Chat; leave it empty for its own."
+"A webhook may write to another channel only when it is allowed to in "
+"Rocket.Chat; leave it empty for its own."
 msgstr ""
-"用逗号分隔；@名称 表示发送给用户。机器人必须在频道中。只有 Rocket.Chat 允许"
-"时，Webhook 才能发送到其他频道；留空则使用其自身频道。"
+"用逗号分隔；@名称 表示发送给用户。机器人必须在频道中。只有 Rocket.Chat 允许时，Webhook 才能发送到其他频道；留空则使用其自身频道。"
 
 #: operations/notify_forms.py:133
 msgid "Mention on critical events"
@@ -15780,9 +15523,7 @@ msgid ""
 "Within quotes: $subject, $text, $event, $name, $level, $time, $host, $vm, "
 "$uuid, $user, $url. Without: $resolved."
 msgstr ""
-"引号内可用："
-"$subject、$text、$event、$name、$level、$time、$host、$vm、$uuid、$user、$url。"
-"不加引号：$resolved。"
+"引号内可用：$subject、$text、$event、$name、$level、$time、$host、$vm、$uuid、$user、$url。不加引号：$resolved。"
 
 #: operations/notify_forms.py:165
 msgid "Method"
@@ -15796,8 +15537,7 @@ msgstr "其他请求头"
 msgid ""
 "One a line, as Authorization: Bearer … They are not shown again; leave it "
 "empty to keep them."
-msgstr ""
-"每行一个，例如 Authorization: Bearer … 保存后不再显示；留空则保持不变。"
+msgstr "每行一个，例如 Authorization: Bearer … 保存后不再显示；留空则保持不变。"
 
 #: operations/notify_forms.py:168
 msgid "Signing secret"
@@ -15807,8 +15547,7 @@ msgstr "签名密钥"
 msgid ""
 "The header X-Molnheim-Signature then has the HMAC-SHA256 of the body, so the "
 "receiver knows it is from here."
-msgstr ""
-"请求头 X-Molnheim-Signature 将包含正文的 HMAC-SHA256，接收方可据此确认来源。"
+msgstr "请求头 X-Molnheim-Signature 将包含正文的 HMAC-SHA256，接收方可据此确认来源。"
 
 #: operations/notify_forms.py:186
 msgid "Write each header as Name: value."
@@ -15905,8 +15644,8 @@ msgstr "陷阱所在的 OID"
 
 #: operations/notify_forms.py:248
 msgid ""
-"Net-SNMP's number for private use. Put your organization's own here if it "
-"has one."
+"Net-SNMP's number for private use. Put your organization's own here if it has"
+" one."
 msgstr "Net-SNMP 的私有用途编号。如果您的组织有自己的编号，请填写在此。"
 
 #: operations/notify_forms.py:256
@@ -15990,9 +15729,7 @@ msgstr "主机界限"
 msgid ""
 "Tell a chat, a log server, a monitoring system or your own service what "
 "happens here. Each target gets the events you choose for it."
-msgstr ""
-"将这里发生的事情告知聊天、日志服务器、监控系统或您自己的服务。每个目标只接收"
-"您为其选择的事件。"
+msgstr "将这里发生的事情告知聊天、日志服务器、监控系统或您自己的服务。每个目标只接收您为其选择的事件。"
 
 #: operations/templates/notify/targets.html:11
 #: operations/templates/notify/targets.html:16
@@ -16051,8 +15788,8 @@ msgstr "任务状态不可用。正在显示最近一次更新并自动重试。
 
 #: operations/templates/operations/job.html:18
 msgid ""
-"The job worker is unavailable. This is the last recorded status. The host "
-"may still be working."
+"The job worker is unavailable. This is the last recorded status. The host may"
+" still be working."
 msgstr "任务工作进程不可用。这是最后记录的状态。主机可能仍在工作。"
 
 #: operations/templates/operations/job.html:28
@@ -16223,7 +15960,8 @@ msgstr "全部确认"
 msgid "Search all job columns"
 msgstr "搜索所有任务列"
 
-#: operations/templates/operations/jobs.html:51 templates/tuning.html:25
+#: operations/templates/operations/jobs.html:51 templates/tuning.html:40
+#: vmbackups/templates/vmbackups/index.html:93
 msgid "Clear"
 msgstr "清除"
 
@@ -16358,9 +16096,7 @@ msgstr "该虚拟机已不在面板中。"
 msgid ""
 "A host device of this virtual machine is not free on its host now; an "
 "administrator can see why on its Host devices tab."
-msgstr ""
-"此虚拟机的某个主机设备目前在其主机上不可用；管理员可以在其“主机设备”选项卡中"
-"查看原因。"
+msgstr "此虚拟机的某个主机设备目前在其主机上不可用；管理员可以在其“主机设备”选项卡中查看原因。"
 
 #: operations/utils.py:134
 msgid "The panel failed unexpectedly; its log has the details."
@@ -16374,11 +16110,9 @@ msgstr "此资源上正在进行一项短时操作，请稍后重试。"
 #: operations/utils.py:202
 #, python-format
 msgid ""
-"%(label)s is %(state)s on this resource (started by %(user)s, %(since)s "
-"ago); see the Jobs page."
-msgstr ""
-"此资源上的%(label)s%(state)s（由 %(user)s 于 %(since)s前发起），请查看任务页"
-"面。"
+"%(label)s is %(state)s on this resource (started by %(user)s, %(since)s ago);"
+" see the Jobs page."
+msgstr "此资源上的%(label)s%(state)s（由 %(user)s 于 %(since)s前发起），请查看任务页面。"
 
 #: operations/utils.py:204
 #, python-format
@@ -16413,16 +16147,13 @@ msgstr "正在检查备份状态"
 msgid ""
 "libvirt's merge finished copying but never completed (for example after a "
 "libvirtd restart); check the VM before resolving"
-msgstr ""
-"libvirt 的合并已完成复制但从未结束（例如 libvirtd 重启后）；处理前请检查虚拟"
-"机"
+msgstr "libvirt 的合并已完成复制但从未结束（例如 libvirtd 重启后）；处理前请检查虚拟机"
 
 #: operations/worker.py:48
 msgid ""
 "The worker that ran this job stopped responding; an administrator must make "
 "sure it is no longer running, then resolve this job"
-msgstr ""
-"运行此任务的工作进程已停止响应；管理员必须确认它已不再运行，然后处理此任务"
+msgstr "运行此任务的工作进程已停止响应；管理员必须确认它已不再运行，然后处理此任务"
 
 #: operations/worker.py:52
 msgid ""
@@ -16495,25 +16226,22 @@ msgstr "例如 https://manager.example.com"
 msgid ""
 "Make an API user for the panel there. It sees the systems that user sees. "
 "Read-only is enough while the panel installs nothing."
-msgstr ""
-"请在那里为面板创建一个 API 用户。面板能看到该用户能看到的系统。只要面板不安装"
-"任何内容，只读权限就足够。"
+msgstr "请在那里为面板创建一个 API 用户。面板能看到该用户能看到的系统。只要面板不安装任何内容，只读权限就足够。"
 
 #: patches/forms.py:23
 msgid ""
-"Administrators can then have the server install patches on VMs and hosts. "
-"Its user there must not be read-only."
-msgstr ""
-"管理员随后可以让服务器在虚拟机和主机上安装补丁。其在那里的用户不能是只读的。"
+"Administrators can then have the server install patches on VMs and hosts. Its"
+" user there must not be read-only."
+msgstr "管理员随后可以让服务器在虚拟机和主机上安装补丁。其在那里的用户不能是只读的。"
 
 #: patches/forms.py:24
 msgid ""
-"PEM. Only when its certificate is signed by a CA the panel does not trust, "
-"as a new server's is. On the server: /srv/www/htdocs/pub/RHN-ORG-TRUSTED-SSL-"
+"PEM. Only when its certificate is signed by a CA the panel does not trust, as"
+" a new server's is. On the server: /srv/www/htdocs/pub/RHN-ORG-TRUSTED-SSL-"
 "CERT"
 msgstr ""
-"PEM 格式。仅当证书由面板不信任的 CA 签发时才需要，新服务器通常如此。在服务器"
-"上：/srv/www/htdocs/pub/RHN-ORG-TRUSTED-SSL-CERT"
+"PEM 格式。仅当证书由面板不信任的 CA 签发时才需要，新服务器通常如此。在服务器上：/srv/www/htdocs/pub/RHN-ORG-"
+"TRUSTED-SSL-CERT"
 
 #: patches/forms.py:43
 msgid "Enter an address that starts with https://"
@@ -16586,8 +16314,7 @@ msgstr "系统已开始：现在无法停止"
 msgid ""
 "The system did not begin within 45 minutes, so the installation was "
 "withdrawn. Is it running, and does it report to the server?"
-msgstr ""
-"系统在 45 分钟内未开始，因此安装已撤回。它是否正在运行，并向服务器报告？"
+msgstr "系统在 45 分钟内未开始，因此安装已撤回。它是否正在运行，并向服务器报告？"
 
 #: patches/install.py:208 patches/install.py:254
 #, python-format
@@ -16642,14 +16369,14 @@ msgstr "%(name)s：不缺少安全补丁"
 
 #: patches/templates/patches/card.html:6
 #: patches/templates/patches/detail.html:8
-#: patches/templates/patches/index.html:49
+#: patches/templates/patches/index.html:42
 #, python-format
 msgid "%(counter)s package has a newer version"
 msgid_plural "%(counter)s packages have a newer version"
 msgstr[0] "%(counter)s 个软件包有更新的版本"
 
 #: patches/templates/patches/card.html:7
-#: patches/templates/patches/index.html:52 templates/attention_row.html:54
+#: patches/templates/patches/index.html:45 templates/attention_row.html:54
 msgid "Show the patches"
 msgstr "显示补丁"
 
@@ -16684,7 +16411,7 @@ msgid "Open it on the server"
 msgstr "在服务器上打开"
 
 #: patches/templates/patches/detail.html:8
-#: patches/templates/patches/index.html:49
+#: patches/templates/patches/index.html:42
 #, python-format
 msgid "Last reported %(when)s"
 msgstr "上次报告 %(when)s"
@@ -16750,12 +16477,12 @@ msgstr "未连接补丁管理"
 #: patches/templates/patches/index.html:8
 #: patches/templates/patches/settings.html:7
 msgid ""
-"Connect SUSE Multi-Linux Manager (SUSE Manager) or Uyuni to see which "
-"patches your Linux VMs and hosts miss. The panel installs nothing unless you "
-"allow it."
+"Connect SUSE Multi-Linux Manager (SUSE Manager) or Uyuni to see which patches"
+" your Linux VMs and hosts miss. The panel installs nothing unless you allow "
+"it."
 msgstr ""
-"连接 SUSE Multi-Linux Manager（SUSE Manager）或 Uyuni，查看您的 Linux 虚拟机"
-"和主机缺少哪些补丁。未经您允许，面板不会安装任何内容。"
+"连接 SUSE Multi-Linux Manager（SUSE Manager）或 Uyuni，查看您的 Linux "
+"虚拟机和主机缺少哪些补丁。未经您允许，面板不会安装任何内容。"
 
 #: patches/templates/patches/index.html:8
 msgid "Connect a server"
@@ -16801,60 +16528,63 @@ msgstr "缺少安全补丁"
 msgid "Miss no patch"
 msgstr "不缺少补丁"
 
-#: patches/templates/patches/index.html:29
+#: patches/templates/patches/index.html:27
 msgid "All that miss patches"
 msgstr "所有缺少补丁的"
 
-#: patches/templates/patches/index.html:32
-msgid ""
-"Install the patches on what is chosen? The server starts at once, on two "
-"systems at a time. Services may restart while it installs."
-msgstr ""
-"要在所选对象上安装补丁吗？服务器会立即开始，每次两个系统。安装期间服务可能会"
-"重启。"
+#: patches/templates/patches/index.html:28
+msgid "Choose what to install patches on."
+msgstr "选择要安装补丁的对象。"
 
-#: patches/templates/patches/index.html:34
+#: patches/templates/patches/index.html:28
 msgid ""
 "A host must be in maintenance: patches can restart libvirt under its VMs."
 msgstr "主机必须处于维护状态：补丁可能会在其虚拟机运行时重启 libvirt。"
 
-#: patches/templates/patches/index.html:34
+#: patches/templates/patches/index.html:28
 msgid ""
 "To patch a whole cluster of hosts, use Rolling maintenance on the cluster's "
 "page."
 msgstr "要为集群的所有主机安装补丁，请使用集群页面上的“滚动维护”。"
 
-#: patches/templates/patches/index.html:36
+#: patches/templates/patches/index.html:29
 msgid "Planned"
 msgstr "已计划"
 
-#: patches/templates/patches/index.html:38
+#: patches/templates/patches/index.html:31
 msgid "every week"
 msgstr "每周"
 
-#: patches/templates/patches/index.html:39
+#: patches/templates/patches/index.html:32
 #, python-format
 msgid "%(counter)s chosen patch"
 msgid_plural "%(counter)s chosen patches"
 msgstr[0] "%(counter)s 个所选补丁"
 
-#: patches/templates/patches/index.html:39
+#: patches/templates/patches/index.html:32
 msgid "snapshot first"
 msgstr "先创建快照"
 
-#: patches/templates/patches/index.html:39
+#: patches/templates/patches/index.html:32
 msgid "restart if needed"
 msgstr "需要时重启"
 
-#: patches/templates/patches/index.html:46
+#: patches/templates/patches/index.html:39
 #, python-format
 msgid "Install patches on %(name)s"
 msgstr "在 %(name)s 上安装补丁"
 
-#: patches/templates/patches/index.html:55 templates/attention.html:22
+#: patches/templates/patches/index.html:48 templates/attention.html:22
+#: vmbackups/templates/vmbackups/index.html:85
 #, python-format
 msgid "Show all %%(count)s"
 msgstr "显示全部 %%(count)s 项"
+
+#: patches/templates/patches/index.html:53
+msgid ""
+"Install the patches on what is chosen? The server starts at once, on two "
+"systems at a time. Services may restart while it installs."
+msgstr "要在所选对象上安装补丁吗？服务器会立即开始，每次两个系统。安装期间服务可能会重启。"
 
 #: patches/templates/patches/index.html:56
 msgid "None of the systems registered there is a VM or host of this panel."
@@ -16868,11 +16598,9 @@ msgstr[0] "%(counter)s 台虚拟机未在那里注册"
 
 #: patches/templates/patches/index.html:59
 msgid ""
-"Nothing is known of the patches of these. Windows and appliances belong "
-"here; a Linux server may have been forgotten."
-msgstr ""
-"这些虚拟机的补丁情况未知。Windows 和专用设备属于此类；某台 Linux 服务器可能被"
-"遗漏了。"
+"Nothing is known of the patches of these. Windows and appliances belong here;"
+" a Linux server may have been forgotten."
+msgstr "这些虚拟机的补丁情况未知。Windows 和专用设备属于此类；某台 Linux 服务器可能被遗漏了。"
 
 #: patches/templates/patches/index.html:61
 #, python-format
@@ -16884,9 +16612,7 @@ msgstr[0] "那里有 %(counter)s 个系统不在此面板中"
 msgid ""
 "A VM is found by its UUID, or by its name when the server does not know the "
 "UUID. An entry of a machine registered twice is here too."
-msgstr ""
-"虚拟机按其 UUID 查找；服务器不知道 UUID 时按名称查找。重复注册的机器的条目也"
-"在这里。"
+msgstr "虚拟机按其 UUID 查找；服务器不知道 UUID 时按名称查找。重复注册的机器的条目也在这里。"
 
 #: patches/templates/patches/install_options.html:2
 msgid "Take a snapshot of the VM first"
@@ -17010,9 +16736,7 @@ msgstr "同时关闭主机电源"
 msgid ""
 "What the UPS's USB cable goes to. A Synology or QNAP NAS is one once its UPS "
 "server is on; allow the panel's address there."
-msgstr ""
-"UPS 的 USB 线所连接的设备。Synology 或 QNAP NAS 开启 UPS 服务器后即可使用；请"
-"在那里允许面板的地址。"
+msgstr "UPS 的 USB 线所连接的设备。Synology 或 QNAP NAS 开启 UPS 服务器后即可使用；请在那里允许面板的地址。"
 
 #: power/forms.py:22
 msgid "Synology calls it ups, QNAP qnapups."
@@ -17022,17 +16746,13 @@ msgstr "Synology 称其为 ups，QNAP 称其为 qnapups。"
 msgid ""
 "Their VMs are shut down. A host with two UPSes stops only when both say so. "
 "None chosen: the panel only tells of power cuts."
-msgstr ""
-"其虚拟机会被关闭。有两台 UPS 的主机只有在两台都要求时才会关闭。未选择时：面板"
-"只通知停电。"
+msgstr "其虚拟机会被关闭。有两台 UPS 的主机只有在两台都要求时才会关闭。未选择时：面板只通知停电。"
 
 #: power/forms.py:24
 msgid ""
-"0: not by the time. Choose less than the NAS itself waits, or the storage "
-"and the panel go before the VMs."
-msgstr ""
-"0：不按时间。请选择比 NAS 自身等待时间更短的值，否则存储和面板会先于虚拟机停"
-"止。"
+"0: not by the time. Choose less than the NAS itself waits, or the storage and"
+" the panel go before the VMs."
+msgstr "0：不按时间。请选择比 NAS 自身等待时间更短的值，否则存储和面板会先于虚拟机停止。"
 
 #: power/forms.py:25
 msgid "As the UPS estimates it. 0: not by it."
@@ -17042,9 +16762,7 @@ msgstr "按 UPS 的估计。0：不按此项。"
 msgid ""
 "Over SSH, after their VMs. Its user must be root, or allowed to by sudo. Set "
 "the hosts' BIOS to start when power comes back."
-msgstr ""
-"在其虚拟机关闭后通过 SSH 执行。用户必须是 root 或有 sudo 权限。请将主机的 "
-"BIOS 设置为来电后自动启动。"
+msgstr "在其虚拟机关闭后通过 SSH 执行。用户必须是 root 或有 sudo 权限。请将主机的 BIOS 设置为来电后自动启动。"
 
 #: power/forms.py:33
 msgid "Enter a host name or an IP address."
@@ -17202,9 +16920,7 @@ msgstr "删除 UPS %(name)s？停电时将不再关闭其主机。"
 msgid ""
 "None yet. With a UPS on a NUT server, such as a Synology NAS, the panel can "
 "shut VMs and hosts down before the battery is empty."
-msgstr ""
-"尚无。如果 UPS 连接到 NUT 服务器（例如 Synology NAS），面板可以在电池耗尽之前"
-"关闭虚拟机和主机。"
+msgstr "尚无。如果 UPS 连接到 NUT 服务器（例如 Synology NAS），面板可以在电池耗尽之前关闭虚拟机和主机。"
 
 #: power/templates/power/index.html:27
 msgid "Start order"
@@ -17217,8 +16933,7 @@ msgid ""
 "maintenance is left alone. The panel must run on another machine than these "
 "hosts."
 msgstr ""
-"主机重启后，面板会启动这些虚拟机中此前正在运行的虚拟机，从 1 号开始；编号相同"
-"的一起启动。处于维护中的主机不受影响。面板必须运行在这些主机以外的机器上。"
+"主机重启后，面板会启动这些虚拟机中此前正在运行的虚拟机，从 1 号开始；编号相同的一起启动。处于维护中的主机不受影响。面板必须运行在这些主机以外的机器上。"
 
 #: power/templates/power/index.html:31 power/templates/power/index.html:33
 msgid "Number"
@@ -17242,12 +16957,11 @@ msgstr "保存顺序"
 
 #: power/templates/power/ups.html:7
 msgid ""
-"The panel asks a NUT server (Network UPS Tools) about the UPS. In a power "
-"cut it shuts down the VMs of its hosts in reverse start order, and starts "
-"them again when the power is back."
+"The panel asks a NUT server (Network UPS Tools) about the UPS. In a power cut"
+" it shuts down the VMs of its hosts in reverse start order, and starts them "
+"again when the power is back."
 msgstr ""
-"面板向 NUT 服务器（Network UPS Tools）查询 UPS。停电时，它按启动顺序的逆序关"
-"闭其主机的虚拟机，并在来电后重新启动它们。"
+"面板向 NUT 服务器（Network UPS Tools）查询 UPS。停电时，它按启动顺序的逆序关闭其主机的虚拟机，并在来电后重新启动它们。"
 
 #: power/views.py:52
 msgid "Saved, but the UPS cannot be read."
@@ -17348,8 +17062,7 @@ msgstr "存储池 %(pool)s 正在使用此路径"
 #: storages/forms.py:96
 #, python-format
 msgid "Pool %(pool)s uses %(path)s: one pool's directory cannot hold another's"
-msgstr ""
-"存储池 %(pool)s 正在使用 %(path)s：一个存储池的目录不能包含另一个存储池的目录"
+msgstr "存储池 %(pool)s 正在使用 %(path)s：一个存储池的目录不能包含另一个存储池的目录"
 
 #: storages/forms.py:104
 msgid "The disk source must not contain any special characters"
@@ -17714,9 +17427,7 @@ msgstr "字母、数字、点、短横线和下划线；最多 128 个字符。"
 msgid ""
 "Mount the shared filesystem (for example GFS2) at the same existing path on "
 "every host. Molnheim verifies it with a temporary file."
-msgstr ""
-"请在每台主机的同一现有路径上挂载共享文件系统（例如 GFS2）。Molnheim 会使用临"
-"时文件进行验证。"
+msgstr "请在每台主机的同一现有路径上挂载共享文件系统（例如 GFS2）。Molnheim 会使用临时文件进行验证。"
 
 #: storages/templates/create_stg_block.html:67
 msgid "Made on the host if it does not exist."
@@ -17745,8 +17456,8 @@ msgid ""
 "key, and this host has none. <a href=\"%(secrets_url)s\">Add one on the "
 "Secrets page</a>, then come back."
 msgstr ""
-"Ceph 存储池需要一个 Ceph 类型的 libvirt 机密来保存 Ceph 用户的密钥，而此主机"
-"上没有。<a href=\"%(secrets_url)s\">在机密页面添加一个</a>，然后返回此处。"
+"Ceph 存储池需要一个 Ceph 类型的 libvirt 机密来保存 Ceph 用户的密钥，而此主机上没有。<a "
+"href=\"%(secrets_url)s\">在机密页面添加一个</a>，然后返回此处。"
 
 #: storages/templates/create_stg_block.html:151
 msgid "Share on the server"
@@ -17855,9 +17566,7 @@ msgstr "从 URL 下载"
 msgid ""
 "An ISO or a disk image (qcow2, raw) at an http or https address that tells "
 "its size. The panel's host downloads it."
-msgstr ""
-"位于 http 或 https 地址、且会告知大小的 ISO 或磁盘镜像（qcow2、raw）。由面板"
-"所在主机下载。"
+msgstr "位于 http 或 https 地址、且会告知大小的 ISO 或磁盘镜像（qcow2、raw）。由面板所在主机下载。"
 
 #: storages/templates/create_stg_vol_block.html:96 vmbackups/forms.py:80
 msgid "Volume name"
@@ -17867,8 +17576,7 @@ msgstr "卷名"
 msgid ""
 "Empty: the file's name in the address. An ISO keeps its .iso ending, or VMs "
 "do not list it as media."
-msgstr ""
-"留空：使用地址中的文件名。ISO 须保留 .iso 后缀，否则虚拟机不会将其列为介质。"
+msgstr "留空：使用地址中的文件名。ISO 须保留 .iso 后缀，否则虚拟机不会将其列为介质。"
 
 #: storages/templates/create_stg_vol_block.html:103
 #: storages/templates/storage.html:182
@@ -17898,9 +17606,7 @@ msgid ""
 "Possible orphans are disk images with no known VM, snapshot or backing file "
 "references. Check external consumers and alternate mount paths before "
 "removing any file."
-msgstr ""
-"可能的孤立文件是指没有已知虚拟机、快照或后备文件引用的磁盘镜像。移除任何文件"
-"前，请检查外部使用者和其他挂载路径。"
+msgstr "可能的孤立文件是指没有已知虚拟机、快照或后备文件引用的磁盘镜像。移除任何文件前，请检查外部使用者和其他挂载路径。"
 
 #: storages/templates/pool_browser.html:17
 msgid "Usage check incomplete. Orphan detection is disabled."
@@ -18016,16 +17722,13 @@ msgstr "共享设置"
 msgid ""
 "Local hides this pool from the shared list. Automatic and Shared test file "
 "access using a temporary file. Shared keeps missing hosts visible."
-msgstr ""
-"“本地”会在共享列表中隐藏此存储池。“自动”和“共享”会使用临时文件测试文件访"
-"问。“共享”会继续显示缺少该存储池的主机。"
+msgstr "“本地”会在共享列表中隐藏此存储池。“自动”和“共享”会使用临时文件测试文件访问。“共享”会继续显示缺少该存储池的主机。"
 
 #: storages/templates/shared_pools.html:57
 msgid ""
 "Active means libvirt started the pool. Verify shared storage to test access "
 "across hosts now."
-msgstr ""
-"“启用”表示 libvirt 已启动该存储池。验证共享存储可立即测试各主机的访问。"
+msgstr "“启用”表示 libvirt 已启动该存储池。验证共享存储可立即测试各主机的访问。"
 
 #: storages/templates/shared_pools.html:58
 msgid "Verify matching directories"
@@ -18033,8 +17736,8 @@ msgstr "验证匹配的目录"
 
 #: storages/templates/shared_pools.html:59
 msgid ""
-"Verification writes a temporary file, checks its contents on every other "
-"host and removes it."
+"Verification writes a temporary file, checks its contents on every other host"
+" and removes it."
 msgstr "验证会写入一个临时文件，在其他每台主机上检查其内容，然后将其移除。"
 
 #: storages/templates/shared_pools.html:65
@@ -18055,16 +17758,15 @@ msgstr "保存时会在所选存储池中使用临时文件验证访问。"
 
 #: storages/templates/shared_pools.html:77
 msgid ""
-"Cluster schedules will use this pool. Existing backups stay in their "
-"original locations."
+"Cluster schedules will use this pool. Existing backups stay in their original"
+" locations."
 msgstr "集群计划将使用此存储池。现有备份保留在原位置。"
 
 #: storages/templates/shared_pools.html:78
 msgid ""
 "No eligible shared file pools. Check host availability or verify a matching "
 "directory in Cluster Storage."
-msgstr ""
-"没有符合条件的共享文件池。请检查主机可用性，或在集群存储中验证匹配的目录。"
+msgstr "没有符合条件的共享文件池。请检查主机可用性，或在集群存储中验证匹配的目录。"
 
 #: storages/templates/storage.html:18
 #, python-format
@@ -18074,11 +17776,9 @@ msgstr "存储池 %(pool)s 的操作"
 #: storages/templates/storage.html:22
 #, python-format
 msgid ""
-"Stop pool %(name)s? Its files stay, but until it is started again its "
-"volumes cannot be managed and VMs with disks in it may not start."
-msgstr ""
-"停止存储池 %(name)s？其文件会保留，但在再次启动之前无法管理其中的卷，且磁盘位"
-"于其中的虚拟机可能无法启动。"
+"Stop pool %(name)s? Its files stay, but until it is started again its volumes"
+" cannot be managed and VMs with disks in it may not start."
+msgstr "停止存储池 %(name)s？其文件会保留，但在再次启动之前无法管理其中的卷，且磁盘位于其中的虚拟机可能无法启动。"
 
 #: storages/templates/storage.html:35
 #, python-format
@@ -18420,11 +18120,9 @@ msgstr "无法提交表单"
 #: templates/403_csrf.html:11
 msgid ""
 "This submission was rejected because its security check failed. It usually "
-"happens when the page was open for a long time, or after signing in or out "
-"in another tab."
-msgstr ""
-"此次提交因安全校验失败而被拒绝。这通常发生在页面打开时间过长，或在其他标签页"
-"中登录或退出之后。"
+"happens when the page was open for a long time, or after signing in or out in"
+" another tab."
+msgstr "此次提交因安全校验失败而被拒绝。这通常发生在页面打开时间过长，或在其他标签页中登录或退出之后。"
 
 #: templates/403_csrf.html:12
 msgid "Go back, reload the page and submit the form again."
@@ -18435,9 +18133,7 @@ msgid ""
 "If it happens on every form, the browser may block cookies, or the panel's "
 "proxy or address settings may be wrong. The reason is written to the panel's "
 "log."
-msgstr ""
-"如果每个表单都出现此问题，可能是浏览器阻止了 Cookie，或面板的代理或地址设置有"
-"误。原因已写入面板日志。"
+msgstr "如果每个表单都出现此问题，可能是浏览器阻止了 Cookie，或面板的代理或地址设置有误。原因已写入面板日志。"
 
 #: templates/404.html:4 templates/404.html:8
 msgid "Page not found"
@@ -18477,8 +18173,7 @@ msgstr "请检查主机是否正在运行且可以连接，然后重新加载页
 msgid ""
 "The panel failed while handling this request. This is a fault in the panel, "
 "not something you did, and it was written to the panel's log."
-msgstr ""
-"面板在处理此请求时出错。这是面板的故障，并非您的操作所致，已写入面板日志。"
+msgstr "面板在处理此请求时出错。这是面板的故障，并非您的操作所致，已写入面板日志。"
 
 #: templates/500.html:16
 #, python-format
@@ -18566,9 +18261,7 @@ msgstr[0] "缺少 %(counter)s 个安全补丁"
 msgid ""
 "Up to %(size)s written to NFS storage can wait in the host's memory. Large "
 "writes, such as a backup, can then keep libvirt from answering for minutes."
-msgstr ""
-"写入 NFS 存储的数据最多可有 %(size)s 在主机内存中等待。备份等大量写入可能使 "
-"libvirt 在数分钟内无法响应。"
+msgstr "写入 NFS 存储的数据最多可有 %(size)s 在主机内存中等待。备份等大量写入可能使 libvirt 在数分钟内无法响应。"
 
 #: templates/attention_row.html:21
 msgid "How to set a limit"
@@ -18578,22 +18271,20 @@ msgstr "如何设置限制"
 msgid ""
 "Run this on the host as root. It works at once, without a restart, and is "
 "kept when the host restarts. This finding goes away at the next reading."
-msgstr ""
-"在主机上以 root 身份运行。无需重启即可立即生效，并在主机重启后保留。此问题会"
-"在下次读取时消失。"
+msgstr "在主机上以 root 身份运行。无需重启即可立即生效，并在主机重启后保留。此问题会在下次读取时消失。"
 
 #: templates/attention_row.html:26
 #, python-format
 msgid "Together on %(host)s:"
 msgstr "同在 %(host)s 上："
 
-#: templates/attention_row.html:29 vmbackups/templates/vmbackups/index.html:60
-#: vmbackups/templates/vmbackups/index.html:67
+#: templates/attention_row.html:29 vmbackups/templates/vmbackups/index.html:63
+#: vmbackups/templates/vmbackups/index.html:70
 msgid "Latest usable backup"
 msgstr "最新可用备份"
 
-#: templates/attention_row.html:29 vmbackups/templates/vmbackups/index.html:38
-#: vmbackups/templates/vmbackups/index.html:69
+#: templates/attention_row.html:29 vmbackups/templates/vmbackups/index.html:43
+#: vmbackups/templates/vmbackups/index.html:72
 msgid "No schedule"
 msgstr "无计划"
 
@@ -18605,8 +18296,8 @@ msgstr "最旧的快照"
 msgid "A snapshot grows with every write and slows the disk."
 msgstr "快照随每次写入而增大，并拖慢磁盘。"
 
-#: templates/attention_row.html:41 vmbackups/templates/vmbackups/index.html:50
-#: vmbackups/templates/vmbackups/index.html:72
+#: templates/attention_row.html:41 vmbackups/templates/vmbackups/index.html:55
+#: vmbackups/templates/vmbackups/index.html:75
 msgid "Backup queued"
 msgstr "备份已排队"
 
@@ -18619,7 +18310,7 @@ msgstr "排队中"
 msgid "Storage forecast"
 msgstr "存储预测"
 
-#: templates/attention_row.html:61 vmbackups/templates/vmbackups/index.html:73
+#: templates/attention_row.html:61 vmbackups/templates/vmbackups/index.html:76
 msgid "Back up"
 msgstr "备份"
 
@@ -18932,7 +18623,7 @@ msgstr "所有集群"
 msgid "Group by"
 msgstr "分组方式"
 
-#: templates/health_filters.html:22 vmbackups/templates/vmbackups/index.html:44
+#: templates/health_filters.html:22 vmbackups/templates/vmbackups/index.html:49
 msgid "Clear filters"
 msgstr "清除筛选"
 
@@ -18975,8 +18666,7 @@ msgstr "试用"
 msgid ""
 "See which VMs the rule finds before you save it. It reads their settings as "
 "last kept; no host is asked."
-msgstr ""
-"保存之前先查看规则会找到哪些虚拟机。它读取最近保存的设置；不会查询任何主机。"
+msgstr "保存之前先查看规则会找到哪些虚拟机。它读取最近保存的设置；不会查询任何主机。"
 
 #: templates/health_rule.html:47
 msgid "Try the rule"
@@ -19002,9 +18692,7 @@ msgstr "共 %(count)s 项，显示前 %(shown)s 项。"
 msgid ""
 "What the Health page looks for in every VM. Change the built-in rules, turn "
 "them off, or make your own."
-msgstr ""
-"健康状态页面在每台虚拟机中检查的内容。您可以更改内置规则、将其关闭或创建自己"
-"的规则。"
+msgstr "健康状态页面在每台虚拟机中检查的内容。您可以更改内置规则、将其关闭或创建自己的规则。"
 
 #: templates/health_rules.html:15
 msgid "Rule"
@@ -19018,7 +18706,7 @@ msgstr "自定义"
 msgid "Changed"
 msgstr "已更改"
 
-#: templates/health_rules.html:24 vmbackups/templates/vmbackups/index.html:74
+#: templates/health_rules.html:24 vmbackups/templates/vmbackups/index.html:77
 msgid "More"
 msgstr "更多"
 
@@ -19065,8 +18753,8 @@ msgid ""
 "in the last %(days)s days, from the mean of each day. A host needs %(least)s "
 "days of readings first."
 msgstr ""
-"如果继续按最近 %(days)s 天的趋势增长，每台主机何时会用到 CPU 或内存的 "
-"%(full)s%%，按每天的平均值计算。主机首先需要 %(least)s 天的读数。"
+"如果继续按最近 %(days)s 天的趋势增长，每台主机何时会用到 CPU 或内存的 %(full)s%%，按每天的平均值计算。主机首先需要 "
+"%(least)s 天的读数。"
 
 #: templates/host_forecast.html:13 templates/storage_forecast.html:9
 msgid "Full"
@@ -19102,9 +18790,7 @@ msgstr "QEMU 版本"
 msgid ""
 "A running VM moves only to a host whose QEMU has the VM's machine type, at "
 "the path the VM's settings name. Keep the hosts of a cluster on one version."
-msgstr ""
-"运行中的虚拟机只能迁移到这样的主机：其 QEMU 支持该虚拟机的机器类型，并位于虚"
-"拟机设置所指定的路径。请让集群内的主机保持同一版本。"
+msgstr "运行中的虚拟机只能迁移到这样的主机：其 QEMU 支持该虚拟机的机器类型，并位于虚拟机设置所指定的路径。请让集群内的主机保持同一版本。"
 
 #: templates/host_forecast.html:42
 msgid "The hosts could not be read."
@@ -19155,7 +18841,7 @@ msgstr "活动"
 msgid "Edit profile"
 msgstr "编辑个人资料"
 
-#: templates/palette_items.html:8
+#: templates/palette_items.html:8 vmbackups/views.py:415
 msgid "All backups"
 msgstr "所有备份"
 
@@ -19222,17 +18908,13 @@ msgid ""
 "Preselect a host when creating a VM in this cluster. Balanced keeps the "
 "larger of CPU and memory allocation as low as possible. You can override the "
 "selection."
-msgstr ""
-"在此集群中创建虚拟机时预选主机。“均衡”会使 CPU 和内存分配中较大的一项尽可能"
-"低。您可以更改所选主机。"
+msgstr "在此集群中创建虚拟机时预选主机。“均衡”会使 CPU 和内存分配中较大的一项尽可能低。您可以更改所选主机。"
 
 #: templates/placement.html:71
 msgid ""
 "Checked hosts join this cluster. Unchecked members return to the default "
 "cluster. Running VMs stay on their hosts."
-msgstr ""
-"勾选的主机将加入此集群。取消勾选的成员将返回默认集群。运行中的虚拟机保留在原"
-"主机上。"
+msgstr "勾选的主机将加入此集群。取消勾选的成员将返回默认集群。运行中的虚拟机保留在原主机上。"
 
 #: templates/placement_conflict.html:6
 msgid ""
@@ -19244,9 +18926,7 @@ msgstr "主机分配已更改。请检查当前成员后再保存。"
 msgid ""
 "When each storage pool is full if it goes on growing as in the last %(days)s "
 "days. A pool needs %(least)s days of readings first."
-msgstr ""
-"如果每个存储池继续像最近 %(days)s 天那样增长，何时会写满。存储池需要先有 "
-"%(least)s 天的读数。"
+msgstr "如果每个存储池继续像最近 %(days)s 天那样增长，何时会写满。存储池需要先有 %(least)s 天的读数。"
 
 #: templates/storage_forecast.html:9
 msgid "Growth a week"
@@ -19298,8 +18978,7 @@ msgstr "近期采样可显示持续的 CPU 高负载或可用内存不足。"
 msgid ""
 "Review settings for the next start. Acknowledging a finding silences it for "
 "this VM for all administrators."
-msgstr ""
-"检查下次启动时的设置。确认建议后，该虚拟机的所有管理员都将不再收到此提醒。"
+msgstr "检查下次启动时的设置。确认建议后，该虚拟机的所有管理员都将不再收到此提醒。"
 
 #: templates/tuning.html:14
 msgid "Checking VMs"
@@ -19317,35 +18996,33 @@ msgstr "逐台虚拟机修复"
 msgid "VMs that could not be checked"
 msgstr "无法检查的虚拟机"
 
-#: templates/tuning.html:24
+#: templates/tuning.html:21
 msgid ""
 "Choose a problem above to choose all of its findings, or tick them one by "
 "one."
 msgstr "选择上方的问题可选中其全部结果，也可以逐项勾选。"
 
-#: templates/tuning.html:27
-msgid ""
-"Fix the chosen recommendations? Those that say to install a driver first "
-"need it in the guest: without it the VM may not start or has no network."
-msgstr ""
-"修复所选建议？提示需先安装驱动程序的项目要求客户机中已有该驱动：否则虚拟机可"
-"能无法启动或没有网络。"
-
-#: templates/tuning.html:27
-msgid "Remediate chosen"
-msgstr "修复所选"
-
-#: templates/tuning.html:31
+#: templates/tuning.html:22
 msgid "Change unconfirmed. Retry to read the current state."
 msgstr "更改未确认。请重试以读取当前状态。"
 
-#: templates/tuning.html:36 templates/tuning_checks.html:10
+#: templates/tuning.html:27 templates/tuning_checks.html:10
 msgid "Stats"
 msgstr "统计"
 
-#: templates/tuning.html:40 templates/tuning_checks.html:13
+#: templates/tuning.html:31 templates/tuning_checks.html:13
 msgid "No open recommendations"
 msgstr "暂无待处理建议"
+
+#: templates/tuning.html:38
+msgid ""
+"Fix the chosen recommendations? Those that say to install a driver first need"
+" it in the guest: without it the VM may not start or has no network."
+msgstr "修复所选建议？提示需先安装驱动程序的项目要求客户机中已有该驱动：否则虚拟机可能无法启动或没有网络。"
+
+#: templates/tuning.html:38
+msgid "Remediate chosen"
+msgstr "修复所选"
 
 #: templates/tuning_checks.html:6
 #, python-format
@@ -19377,11 +19054,9 @@ msgstr "Ceph 机密名称"
 
 #: virtsecrets/forms.py:28
 msgid ""
-"The name a disk or pool names it by, e.g. client.libvirt secret, not the "
-"Ceph user; one secret per name."
-msgstr ""
-"磁盘或存储池引用它时使用的名称，例如 client.libvirt secret，而不是 Ceph 用"
-"户；每个名称一个机密。"
+"The name a disk or pool names it by, e.g. client.libvirt secret, not the Ceph"
+" user; one secret per name."
+msgstr "磁盘或存储池引用它时使用的名称，例如 client.libvirt secret，而不是 Ceph 用户；每个名称一个机密。"
 
 #: virtsecrets/forms.py:29
 msgid "Key"
@@ -19513,8 +19188,8 @@ msgid ""
 "definition of a VM or pool names it; snapshots, LUKS volumes and qemu.conf's "
 "TLS settings are not checked."
 msgstr ""
-"删除机密 %(usage)s？其存储的值将丢失。当前没有任何虚拟机或存储池的现有定义或"
-"已保存定义引用它；快照、LUKS 卷以及 qemu.conf 的 TLS 设置未做检查。"
+"删除机密 %(usage)s？其存储的值将丢失。当前没有任何虚拟机或存储池的现有定义或已保存定义引用它；快照、LUKS 卷以及 qemu.conf 的 "
+"TLS 设置未做检查。"
 
 #: virtsecrets/templates/secrets.html:72
 msgid "Delete secret"
@@ -19543,9 +19218,7 @@ msgstr "机密 %(uuid)s 已删除"
 msgid ""
 "No host of the backup target has the memory free, and a storage pool of the "
 "VM's name, for a copy of it"
-msgstr ""
-"备份目标的主机中，没有一台有足够的空闲内存，并有与虚拟机存储池同名的存储池来"
-"存放副本"
+msgstr "备份目标的主机中，没有一台有足够的空闲内存，并有与虚拟机存储池同名的存储池来存放副本"
 
 #: vmbackups/extras.py:84 vmbackups/models.py:18
 msgid "The job was cancelled"
@@ -19566,8 +19239,8 @@ msgid ""
 "guestfish is not installed on %(hosts)s. Install the package guestfs-tools "
 "there (libguestfs-tools on Debian and Ubuntu)"
 msgstr ""
-"%(hosts)s 上未安装 guestfish。请在那里安装软件包 guestfs-tools（Debian 和 "
-"Ubuntu 上为 libguestfs-tools）"
+"%(hosts)s 上未安装 guestfish。请在那里安装软件包 guestfs-tools（Debian 和 Ubuntu 上为 "
+"libguestfs-tools）"
 
 #: vmbackups/files.py:109
 msgid "No host with the backup's files answers"
@@ -19620,11 +19293,9 @@ msgstr "其余备份在作业中等待并自动开始。多个备份同时进行
 #: vmbackups/forms.py:48
 msgid ""
 "For all backups into this target together. 0: no limit. It holds for running "
-"VMs, also for a backup under way; the disks of a VM that is off are copied "
-"at full speed."
-msgstr ""
-"适用于写入此目标的所有备份的总速度。0：无限制。对运行中的虚拟机有效，也适用于"
-"正在进行的备份；已关闭虚拟机的磁盘以全速复制。"
+"VMs, also for a backup under way; the disks of a VM that is off are copied at"
+" full speed."
+msgstr "适用于写入此目标的所有备份的总速度。0：无限制。对运行中的虚拟机有效，也适用于正在进行的备份；已关闭虚拟机的磁盘以全速复制。"
 
 #: vmbackups/forms.py:57
 msgid "Storage pool for the disks"
@@ -19717,11 +19388,9 @@ msgstr "另外保留有备份的最近 N 个月中每月最新的备份；0：�
 #: vmbackups/forms.py:144
 msgid ""
 "Each restores one VM's newest backup under another name with its network "
-"unplugged, starts it, waits for its guest agent and removes it. At most one "
-"a day; 0: none"
-msgstr ""
-"每次测试以另一个名称恢复一个虚拟机的最新备份并断开网络，启动它，等待其客户机"
-"代理，然后将其删除。每天最多一次；0：不测试"
+"unplugged, starts it, waits for its guest agent and removes it. At most one a"
+" day; 0: none"
+msgstr "每次测试以另一个名称恢复一个虚拟机的最新备份并断开网络，启动它，等待其客户机代理，然后将其删除。每天最多一次；0：不测试"
 
 #: vmbackups/forms.py:146
 msgid "No copies"
@@ -19729,19 +19398,15 @@ msgstr "不复制"
 
 #: vmbackups/forms.py:148
 msgid ""
-"Such as an NFS share at another site. Each VM's newest backup is copied "
-"there as a full one, by a host that has a pool of both targets."
-msgstr ""
-"例如另一地点的 NFS 共享。每个虚拟机的最新备份会由拥有两个目标存储池的主机作为"
-"完整备份复制到那里。"
+"Such as an NFS share at another site. Each VM's newest backup is copied there"
+" as a full one, by a host that has a pool of both targets."
+msgstr "例如另一地点的 NFS 共享。每个虚拟机的最新备份会由拥有两个目标存储池的主机作为完整备份复制到那里。"
 
 #: vmbackups/forms.py:150
 msgid ""
 "1: every backup is full. Above 1, the backups between copy only what changed "
 "(running VMs with qcow2 disks)."
-msgstr ""
-"1：每次备份都是完整备份。大于 1 时，中间的备份只复制变化的部分（适用于使用 "
-"qcow2 磁盘的运行中虚拟机）。"
+msgstr "1：每次备份都是完整备份。大于 1 时，中间的备份只复制变化的部分（适用于使用 qcow2 磁盘的运行中虚拟机）。"
 
 #: vmbackups/forms.py:160
 msgid "Choose the VMs to back up"
@@ -19789,8 +19454,7 @@ msgstr "您没有备份配额；管理员可在您的用户配额中设置"
 msgid ""
 "The backup needs about %(needed)s GiB; %(used)s GiB of your %(limit)d GiB "
 "backup quota is used"
-msgstr ""
-"备份大约需要 %(needed)s GiB；您的 %(limit)d GiB 备份配额已使用 %(used)s GiB"
+msgstr "备份大约需要 %(needed)s GiB；您的 %(limit)d GiB 备份配额已使用 %(used)s GiB"
 
 #: vmbackups/jobs.py:139
 msgid "The VM must be running, paused or shut off to be backed up"
@@ -19850,34 +19514,28 @@ msgstr "无法解冻客户机的文件系统；正在重试"
 msgid ""
 "The VM is no longer on the host the job ran on; check these volumes of the "
 "backup target, then resolve this job: %(volumes)s"
-msgstr ""
-"虚拟机已不在运行该任务的主机上；请检查备份目标的这些卷，然后处理此任务："
-"%(volumes)s"
+msgstr "虚拟机已不在运行该任务的主机上；请检查备份目标的这些卷，然后处理此任务：%(volumes)s"
 
 #: vmbackups/jobs.py:670 vmbackups/jobs.py:1536
 #, python-format
 msgid ""
 "A disk was being copied when the job stopped; check these volumes of the "
 "backup target, then resolve this job: %(volumes)s"
-msgstr ""
-"作业停止时正在复制磁盘；请检查备份目标中的这些卷，然后解决此作业：%(volumes)s"
+msgstr "作业停止时正在复制磁盘；请检查备份目标中的这些卷，然后解决此作业：%(volumes)s"
 
 #: vmbackups/jobs.py:680
 #, python-format
 msgid ""
-"Another backup runs on the VM; check these volumes of the backup target, "
-"then resolve this job: %(volumes)s"
-msgstr ""
-"虚拟机上正在运行另一个备份；请检查备份目标中的这些卷，然后解决此作业："
-"%(volumes)s"
+"Another backup runs on the VM; check these volumes of the backup target, then"
+" resolve this job: %(volumes)s"
+msgstr "虚拟机上正在运行另一个备份；请检查备份目标中的这些卷，然后解决此作业：%(volumes)s"
 
 #: vmbackups/jobs.py:686
 #, python-format
 msgid ""
 "libvirt has no result of the copy; check these volumes of the backup target, "
 "then resolve this job: %(volumes)s"
-msgstr ""
-"libvirt 没有复制的结果；请检查备份目标中的这些卷，然后解决此作业：%(volumes)s"
+msgstr "libvirt 没有复制的结果；请检查备份目标中的这些卷，然后解决此作业：%(volumes)s"
 
 #: vmbackups/jobs.py:694 vmbackups/jobs.py:1540
 msgid "The job stopped before the copy ended"
@@ -20012,8 +19670,8 @@ msgstr "虚拟机已恢复；但未能启动：%(error)s"
 #: vmbackups/jobs.py:1276 vmbackups/jobs.py:1764
 #, python-format
 msgid ""
-"A disk was being copied when the job stopped; check this volume, then "
-"resolve this job: %(volumes)s"
+"A disk was being copied when the job stopped; check this volume, then resolve"
+" this job: %(volumes)s"
 msgstr "作业停止时正在复制磁盘；请检查此卷，然后解决此作业：%(volumes)s"
 
 #: vmbackups/jobs.py:1281 vmbackups/jobs.py:1770
@@ -20101,11 +19759,9 @@ msgstr "虚拟机有快照；请删除它们后再将备份恢复到其上"
 #: vmbackups/jobs.py:1562
 #, python-format
 msgid ""
-"The VM's disks (%(now)s) are not the backup's (%(then)s); restore it as a "
-"new VM or one disk"
-msgstr ""
-"虚拟机的磁盘（%(now)s）与备份的（%(then)s）不同；请恢复为新虚拟机或恢复单个磁"
-"盘"
+"The VM's disks (%(now)s) are not the backup's (%(then)s); restore it as a new"
+" VM or one disk"
+msgstr "虚拟机的磁盘（%(now)s）与备份的（%(then)s）不同；请恢复为新虚拟机或恢复单个磁盘"
 
 #: vmbackups/jobs.py:1566
 #, python-format
@@ -20149,8 +19805,8 @@ msgstr "虚拟机已迁移到其他主机；请检查其磁盘和恢复的副本
 
 #: vmbackups/jobs.py:1757
 msgid ""
-"The VM was started while its disks were being replaced; check its disks, "
-"then resolve this job"
+"The VM was started while its disks were being replaced; check its disks, then"
+" resolve this job"
 msgstr "替换磁盘期间虚拟机被启动；请检查其磁盘，然后处理此任务"
 
 #: vmbackups/jobs.py:1775
@@ -20297,9 +19953,7 @@ msgstr "单个文件"
 msgid ""
 "Delete the backup of %(vm)s taken %(time)s? Its files are removed from "
 "%(target)s; this cannot be undone."
-msgstr ""
-"删除 %(vm)s 于 %(time)s 的备份？其文件将从 %(target)s 中移除；此操作无法撤"
-"销。"
+msgstr "删除 %(vm)s 于 %(time)s 的备份？其文件将从 %(target)s 中移除；此操作无法撤销。"
 
 #: vmbackups/templates/vmbackups/files.html:3
 msgid "Files of the backup"
@@ -20312,8 +19966,7 @@ msgid ""
 "download a file or a whole folder. Nothing in the backup or on the VM "
 "changes."
 msgstr ""
-"%(vm)s 于 %(time)s 创建的备份，位于 %(target)s。打开文件夹，或下载文件或整个"
-"文件夹。备份和虚拟机都不会发生任何更改。"
+"%(vm)s 于 %(time)s 创建的备份，位于 %(target)s。打开文件夹，或下载文件或整个文件夹。备份和虚拟机都不会发生任何更改。"
 
 #: vmbackups/templates/vmbackups/files.html:9
 msgid "The host opens it. This takes some seconds."
@@ -20323,8 +19976,7 @@ msgstr "主机正在打开。这需要几秒钟。"
 msgid ""
 "A host opens the backup's disks read-only, in a small VM of its own. That "
 "takes some seconds for each folder."
-msgstr ""
-"主机在单独的小型虚拟机中以只读方式打开备份的磁盘。每个文件夹需要几秒钟。"
+msgstr "主机在单独的小型虚拟机中以只读方式打开备份的磁盘。每个文件夹需要几秒钟。"
 
 #: vmbackups/templates/vmbackups/files.html:13
 msgid "Open the backup"
@@ -20363,89 +20015,8 @@ msgstr "逐个显示文件系统"
 msgid "Backup scope"
 msgstr "备份范围"
 
-#: vmbackups/templates/vmbackups/index.html:27
-msgid "Backup protection"
-msgstr "备份保护"
-
-#: vmbackups/templates/vmbackups/index.html:28
-#: vmbackups/templates/vmbackups/index.html:41
-#: vmbackups/templates/vmbackups/index.html:70
-msgid "Verified"
-msgstr "已验证"
-
-#: vmbackups/templates/vmbackups/index.html:29
-#: vmbackups/templates/vmbackups/index.html:36
-#: vmbackups/templates/vmbackups/index.html:67
-msgid "Unprotected"
-msgstr "未受保护"
-
-#: vmbackups/templates/vmbackups/index.html:30
-#: vmbackups/templates/vmbackups/index.html:37
-#: vmbackups/templates/vmbackups/index.html:68
-msgid "Overdue"
-msgstr "已逾期"
-
-#: vmbackups/templates/vmbackups/index.html:33
-msgid "Protection"
-msgstr "保护"
-
-#: vmbackups/templates/vmbackups/index.html:35
-msgid "All VMs"
-msgstr "所有虚拟机"
-
-#: vmbackups/templates/vmbackups/index.html:39
-#: vmbackups/templates/vmbackups/index.html:70
-msgid "Needs verification"
-msgstr "需要验证"
-
-#: vmbackups/templates/vmbackups/index.html:40
-msgid "Damaged or incomplete chains"
-msgstr "损坏或不完整的链"
-
-#: vmbackups/templates/vmbackups/index.html:43
-msgid "VM or host"
-msgstr "虚拟机或主机"
-
-#: vmbackups/templates/vmbackups/index.html:47
-msgid ""
-"Coverage counts VMs with a usable restore point. A covered VM can still be "
-"overdue or have no schedule."
-msgstr "覆盖率统计具有可用恢复点的虚拟机。已覆盖的虚拟机仍可能逾期或没有计划。"
-
-#: vmbackups/templates/vmbackups/index.html:50
-#: vmbackups/templates/vmbackups/vm_tab.html:20
-msgid "Submission could not be confirmed. Check Jobs before trying again."
-msgstr "无法确认提交。重试前请查看“任务”。"
-
-#: vmbackups/templates/vmbackups/index.html:50
-msgid "This target has no storage pool on the VM's host."
-msgstr "此目标在虚拟机的主机上没有存储池。"
-
-#: vmbackups/templates/vmbackups/index.html:51
-msgid ""
-"Back up the chosen VMs now? A running VM keeps running. Those beyond what "
-"the target takes at once wait their turn."
-msgstr ""
-"现在备份所选虚拟机？运行中的虚拟机会继续运行。超出目标同时备份数的将排队等"
-"待。"
-
-#: vmbackups/templates/vmbackups/index.html:53
-msgid "Back up to"
-msgstr "备份到"
-
-#: vmbackups/templates/vmbackups/index.html:55
-msgid "Back up chosen"
-msgstr "备份所选"
-
-#: vmbackups/templates/vmbackups/index.html:56
-msgid "Schedule chosen"
-msgstr "为所选制定计划"
-
-#: vmbackups/templates/vmbackups/index.html:57
-msgid "No backup target has a storage pool on these hosts."
-msgstr "没有备份目标在这些主机上有存储池。"
-
-#: vmbackups/templates/vmbackups/index.html:57
+#: vmbackups/templates/vmbackups/index.html:23
+#: vmbackups/templates/vmbackups/index.html:60
 #: vmbackups/templates/vmbackups/target.html:8
 #: vmbackups/templates/vmbackups/target.html:10
 #: vmbackups/templates/vmbackups/target_new.html:7
@@ -20455,124 +20026,204 @@ msgstr "没有备份目标在这些主机上有存储池。"
 msgid "Backup targets"
 msgstr "备份目标"
 
+#: vmbackups/templates/vmbackups/index.html:32
+#: vmbackups/templates/vmbackups/index.html:38 vmbackups/views.py:415
+msgid "Protection"
+msgstr "保护"
+
+#: vmbackups/templates/vmbackups/index.html:33
+#: vmbackups/templates/vmbackups/index.html:46
+#: vmbackups/templates/vmbackups/index.html:73
+msgid "Verified"
+msgstr "已验证"
+
+#: vmbackups/templates/vmbackups/index.html:34
+#: vmbackups/templates/vmbackups/index.html:41
+#: vmbackups/templates/vmbackups/index.html:70
+msgid "Unprotected"
+msgstr "未受保护"
+
+#: vmbackups/templates/vmbackups/index.html:35
+#: vmbackups/templates/vmbackups/index.html:42
+#: vmbackups/templates/vmbackups/index.html:71
+msgid "Overdue"
+msgstr "已逾期"
+
+#: vmbackups/templates/vmbackups/index.html:40
+msgid "All VMs"
+msgstr "所有虚拟机"
+
+#: vmbackups/templates/vmbackups/index.html:44
+#: vmbackups/templates/vmbackups/index.html:73
+msgid "Needs verification"
+msgstr "需要验证"
+
+#: vmbackups/templates/vmbackups/index.html:45
+msgid "Damaged or incomplete chains"
+msgstr "损坏或不完整的链"
+
+#: vmbackups/templates/vmbackups/index.html:48
+msgid "VM or host"
+msgstr "虚拟机或主机"
+
+#: vmbackups/templates/vmbackups/index.html:52
+msgid ""
+"Coverage counts VMs with a usable restore point. A covered VM can still be "
+"overdue or have no schedule."
+msgstr "覆盖率统计具有可用恢复点的虚拟机。已覆盖的虚拟机仍可能逾期或没有计划。"
+
+#: vmbackups/templates/vmbackups/index.html:55
+#: vmbackups/templates/vmbackups/vm_tab.html:20
+msgid "Submission could not be confirmed. Check Jobs before trying again."
+msgstr "无法确认提交。重试前请查看“任务”。"
+
+#: vmbackups/templates/vmbackups/index.html:55
+msgid "This target has no storage pool on the VM's host."
+msgstr "此目标在虚拟机的主机上没有存储池。"
+
+#: vmbackups/templates/vmbackups/index.html:56
+msgid ""
+"Back up the chosen VMs now? A running VM keeps running. Those beyond what the"
+" target takes at once wait their turn."
+msgstr "现在备份所选虚拟机？运行中的虚拟机会继续运行。超出目标同时备份数的将排队等待。"
+
+#: vmbackups/templates/vmbackups/index.html:58
+msgid "Back up to"
+msgstr "备份到"
+
 #: vmbackups/templates/vmbackups/index.html:60
-#: vmbackups/templates/vmbackups/index.html:66
+msgid "No backup target has a storage pool on these hosts."
+msgstr "没有备份目标在这些主机上有存储池。"
+
+#: vmbackups/templates/vmbackups/index.html:63
+#: vmbackups/templates/vmbackups/index.html:69
 msgid "Restore points"
 msgstr "恢复点"
 
-#: vmbackups/templates/vmbackups/index.html:61
-#: vmbackups/templates/vmbackups/index.html:69
+#: vmbackups/templates/vmbackups/index.html:64
+#: vmbackups/templates/vmbackups/index.html:72
 msgid "Next scheduled"
 msgstr "下次计划"
 
-#: vmbackups/templates/vmbackups/index.html:61
-#: vmbackups/templates/vmbackups/index.html:70
+#: vmbackups/templates/vmbackups/index.html:64
+#: vmbackups/templates/vmbackups/index.html:73
 msgid "Chain verification"
 msgstr "备份链验证"
 
-#: vmbackups/templates/vmbackups/index.html:66
+#: vmbackups/templates/vmbackups/index.html:69
 msgid "excluded due to damaged or incomplete chains"
 msgstr "因备份链损坏或不完整而被排除"
 
-#: vmbackups/templates/vmbackups/index.html:67
+#: vmbackups/templates/vmbackups/index.html:70
 msgid "ago"
 msgstr "前"
 
-#: vmbackups/templates/vmbackups/index.html:76
+#: vmbackups/templates/vmbackups/index.html:79
 msgid "Backups and options"
 msgstr "备份和选项"
 
-#: vmbackups/templates/vmbackups/index.html:77
+#: vmbackups/templates/vmbackups/index.html:80
 msgid "Schedule backups"
 msgstr "制定备份计划"
 
-#: vmbackups/templates/vmbackups/index.html:78
+#: vmbackups/templates/vmbackups/index.html:81
 msgid "Verify the latest"
 msgstr "验证最新备份"
 
-#: vmbackups/templates/vmbackups/index.html:79
+#: vmbackups/templates/vmbackups/index.html:82
 msgid "Restore the latest"
 msgstr "恢复最新备份"
 
-#: vmbackups/templates/vmbackups/index.html:82
+#: vmbackups/templates/vmbackups/index.html:86
 msgid "No VMs match these filters."
 msgstr "没有符合这些筛选条件的虚拟机。"
 
-#: vmbackups/templates/vmbackups/index.html:83
+#: vmbackups/templates/vmbackups/index.html:87
 msgid "No VMs in this scope."
 msgstr "此范围内没有虚拟机。"
 
-#: vmbackups/templates/vmbackups/index.html:84
+#: vmbackups/templates/vmbackups/index.html:88
 msgid ""
 "Overdue means no usable backup since the last scheduled time whose six-hour "
 "window has closed. Verification shows the oldest check in the latest usable "
 "chain."
-msgstr ""
-"“已逾期”表示自最近一个六小时窗口已结束的计划时间以来，没有可用备份。验证显示"
-"最新可用备份链中最早的一次检查。"
+msgstr "“已逾期”表示自最近一个六小时窗口已结束的计划时间以来，没有可用备份。验证显示最新可用备份链中最早的一次检查。"
 
-#: vmbackups/templates/vmbackups/index.html:86
+#: vmbackups/templates/vmbackups/index.html:91
+msgid "Back up chosen"
+msgstr "备份所选"
+
+#: vmbackups/templates/vmbackups/index.html:92
+msgid "Schedule chosen"
+msgstr "为所选制定计划"
+
+#: vmbackups/templates/vmbackups/index.html:94
+msgid "The target chosen above has no storage pool on the hosts of these VMs."
+msgstr "上面所选的目标在这些虚拟机的主机上没有存储池。"
+
+#: vmbackups/templates/vmbackups/index.html:96 vmbackups/views.py:415
 msgid "Scheduled backups"
 msgstr "计划备份"
 
-#: vmbackups/templates/vmbackups/index.html:89
-#: vmbackups/templates/vmbackups/index.html:93
+#: vmbackups/templates/vmbackups/index.html:99
+#: vmbackups/templates/vmbackups/index.html:103
 msgid "Last run"
 msgstr "上次运行"
 
-#: vmbackups/templates/vmbackups/index.html:95
+#: vmbackups/templates/vmbackups/index.html:105
 msgid "No scheduled VMs."
 msgstr "没有已计划的虚拟机。"
 
-#: vmbackups/templates/vmbackups/index.html:108
+#: vmbackups/templates/vmbackups/index.html:119
 msgid "All targets"
 msgstr "所有目标"
 
-#: vmbackups/templates/vmbackups/index.html:115
+#: vmbackups/templates/vmbackups/index.html:126
 msgid "All states"
 msgstr "所有状态"
 
-#: vmbackups/templates/vmbackups/index.html:116
+#: vmbackups/templates/vmbackups/index.html:127
 #: vmbackups/templates/vmbackups/state.html:1
 msgid "Ready"
 msgstr "就绪"
 
-#: vmbackups/templates/vmbackups/index.html:117
+#: vmbackups/templates/vmbackups/index.html:128
 #: vmbackups/templates/vmbackups/state.html:1
 msgid "Creating"
 msgstr "正在创建"
 
-#: vmbackups/templates/vmbackups/index.html:119
+#: vmbackups/templates/vmbackups/index.html:130
 #: vmbackups/templates/vmbackups/state.html:1
 msgid "Deleting"
 msgstr "正在删除"
 
-#: vmbackups/templates/vmbackups/index.html:121
+#: vmbackups/templates/vmbackups/index.html:132
 #: vmbackups/templates/vmbackups/state.html:1
 msgid "Damaged"
 msgstr "已损坏"
 
-#: vmbackups/templates/vmbackups/index.html:137
-#: vmbackups/templates/vmbackups/index.html:150
+#: vmbackups/templates/vmbackups/index.html:148
+#: vmbackups/templates/vmbackups/index.html:161
 #: vmbackups/templates/vmbackups/vm_tab.html:52
 msgid "Consistency"
 msgstr "一致性"
 
-#: vmbackups/templates/vmbackups/index.html:147
+#: vmbackups/templates/vmbackups/index.html:158
 msgid "removed"
 msgstr "已移除"
 
-#: vmbackups/templates/vmbackups/index.html:163
+#: vmbackups/templates/vmbackups/index.html:174
 msgid "No backup matches the filter."
 msgstr "没有符合筛选条件的备份。"
 
-#: vmbackups/templates/vmbackups/index.html:165
+#: vmbackups/templates/vmbackups/index.html:176
 msgid "No backup yet"
 msgstr "尚无备份"
 
-#: vmbackups/templates/vmbackups/index.html:165
-msgid "A schedule backs your VMs up every day. Or back up the VMs above now."
-msgstr "计划会每天备份您的虚拟机。或者现在就备份上方的虚拟机。"
+#: vmbackups/templates/vmbackups/index.html:176
+msgid ""
+"A schedule backs your VMs up every day. Or back one up now, under Protection."
+msgstr "计划每天备份您的虚拟机。也可以现在在“保护”下备份一台。"
 
 #: vmbackups/templates/vmbackups/policies.html:17
 #: vmbackups/templates/vmbackups/policy.html:15
@@ -20690,27 +20341,22 @@ msgid ""
 "beyond those kept are deleted, a chain of incremental backups once all of it "
 "is beyond; backups taken by hand are not."
 msgstr ""
-"每台虚拟机每天从指定时间开始备份一次；6 小时内未开始的虚拟机等待第二天。超出"
-"保留范围的较旧备份会被删除，增量备份链在整条链都超出时才删除；手动备份不会被"
-"删除。"
+"每台虚拟机每天从指定时间开始备份一次；6 "
+"小时内未开始的虚拟机等待第二天。超出保留范围的较旧备份会被删除，增量备份链在整条链都超出时才删除；手动备份不会被删除。"
 
 #: vmbackups/templates/vmbackups/restore.html:14
 #, python-format
 msgid ""
 "The backup of %(vm)s taken %(time)s, in %(target)s, is restored as a new VM "
 "with its own UUID and MAC addresses."
-msgstr ""
-"%(vm)s 在 %(time)s 的备份（位于 %(target)s）将恢复为一台拥有自己 UUID 和 MAC "
-"地址的新虚拟机。"
+msgstr "%(vm)s 在 %(time)s 的备份（位于 %(target)s）将恢复为一台拥有自己 UUID 和 MAC 地址的新虚拟机。"
 
 #: vmbackups/templates/vmbackups/restore.html:20
 #, python-format
 msgid ""
 "On %(compute)s, in storage pool %(pool)s: the VM's host and the pool of its "
 "first disk."
-msgstr ""
-"在 %(compute)s 上，存储池 %(pool)s 中：即虚拟机所在主机及其第一个磁盘的存储"
-"池。"
+msgstr "在 %(compute)s 上，存储池 %(pool)s 中：即虚拟机所在主机及其第一个磁盘的存储池。"
 
 #: vmbackups/templates/vmbackups/restore_disk.html:8
 #: vmbackups/templates/vmbackups/restore_disk.html:10
@@ -20722,9 +20368,7 @@ msgstr "恢复单个磁盘"
 msgid ""
 "A disk of the backup of %(vm)s taken %(time)s, in %(target)s, is copied as a "
 "new volume, attached to no VM."
-msgstr ""
-"%(vm)s 于 %(time)s 在 %(target)s 中的备份的一个磁盘将复制为新卷，不挂载到任何"
-"虚拟机。"
+msgstr "%(vm)s 于 %(time)s 在 %(target)s 中的备份的一个磁盘将复制为新卷，不挂载到任何虚拟机。"
 
 #: vmbackups/templates/vmbackups/restore_modes.html:2
 msgid "Restore mode"
@@ -20747,8 +20391,8 @@ msgid ""
 "its disks are copied as new volumes and the VM is switched to them. Its "
 "settings, MAC addresses and UUID stay."
 msgstr ""
-"%(vm)s 于 %(time)s 在 %(target)s 中的备份将恢复到该虚拟机上：其磁盘复制为新"
-"卷，虚拟机切换到这些卷。其设置、MAC 地址和 UUID 保持不变。"
+"%(vm)s 于 %(time)s 在 %(target)s 中的备份将恢复到该虚拟机上：其磁盘复制为新卷，虚拟机切换到这些卷。其设置、MAC 地址和 "
+"UUID 保持不变。"
 
 #: vmbackups/templates/vmbackups/restore_over.html:20
 msgid "After the restore"
@@ -20851,9 +20495,7 @@ msgstr "存储负载"
 msgid ""
 "The panel runs %(worker_slots)s jobs at once, at most half of them on one "
 "host (Worker Concurrency on the Settings page)."
-msgstr ""
-"面板同时运行 %(worker_slots)s 个作业，单台主机最多占一半（“设置”页面上的“工作"
-"进程并发数”）。"
+msgstr "面板同时运行 %(worker_slots)s 个作业，单台主机最多占一半（“设置”页面上的“工作进程并发数”）。"
 
 #: vmbackups/templates/vmbackups/target.html:81
 msgid "Add a host's storage pool"
@@ -20863,8 +20505,7 @@ msgstr "添加主机的存储池"
 msgid ""
 "The pool must be the same directory as the target's other pools, as an NFS "
 "share mounted on each host."
-msgstr ""
-"该存储池必须与目标的其他存储池是同一目录，例如挂载在每台主机上的 NFS 共享。"
+msgstr "该存储池必须与目标的其他存储池是同一目录，例如挂载在每台主机上的 NFS 共享。"
 
 #: vmbackups/templates/vmbackups/target.html:97
 msgid "Delete this backup target? Its storage pools stay on the hosts."
@@ -20880,9 +20521,7 @@ msgid ""
 "A backup target is a directory or NFS storage pool made on the hosts. Use "
 "storage apart from the VMs' disks: a target on the same storage is lost with "
 "it."
-msgstr ""
-"备份目标是在主机上创建的目录或 NFS 存储池。请使用与虚拟机磁盘分开的存储：位于"
-"同一存储上的目标会随之一起丢失。"
+msgstr "备份目标是在主机上创建的目录或 NFS 存储池。请使用与虚拟机磁盘分开的存储：位于同一存储上的目标会随之一起丢失。"
 
 #: vmbackups/templates/vmbackups/targets.html:32
 msgid "No backup target yet"
@@ -20907,9 +20546,7 @@ msgid ""
 "A running VM keeps running: its disks are copied from one instant, its file "
 "systems frozen for that instant when the guest agent answers, otherwise the "
 "backup is crash-consistent. Memory is not kept."
-msgstr ""
-"运行中的虚拟机会继续运行：其磁盘从同一时刻复制；客户机代理响应时，文件系统在"
-"该时刻被冻结，否则备份为崩溃一致。不保存内存。"
+msgstr "运行中的虚拟机会继续运行：其磁盘从同一时刻复制；客户机代理响应时，文件系统在该时刻被冻结，否则备份为崩溃一致。不保存内存。"
 
 #: vmbackups/templates/vmbackups/vm_tab.html:44
 msgid "Schedules:"
@@ -20974,9 +20611,7 @@ msgstr "备份目标 %(target)s 有计划；请先删除它们"
 msgid ""
 "Storage pool %(pool)s of %(compute)s is not the same directory as storage "
 "pool %(other)s of %(other_compute)s"
-msgstr ""
-"%(compute)s 的存储池 %(pool)s 与 %(other_compute)s 的存储池 %(other)s 不是同"
-"一目录"
+msgstr "%(compute)s 的存储池 %(pool)s 与 %(other_compute)s 的存储池 %(other)s 不是同一目录"
 
 #: vmbackups/views.py:183
 #, python-format
@@ -21007,50 +20642,50 @@ msgstr "现在仅超级用户使用 %(target)s。"
 msgid "Choose a backup target"
 msgstr "请选择备份目标"
 
-#: vmbackups/views.py:464
+#: vmbackups/views.py:473
 #, python-format
 msgid "The backup of %(vm)s taken %(time)s is being deleted."
 msgstr "正在删除 %(vm)s 于 %(time)s 的备份。"
 
-#: vmbackups/views.py:572
+#: vmbackups/views.py:581
 msgid "This is not a file system"
 msgstr "这不是文件系统"
 
-#: vmbackups/views.py:625
+#: vmbackups/views.py:634
 #, python-format
 msgid "%(n)s backed up"
 msgstr "%(n)s 台已备份"
 
-#: vmbackups/views.py:625
+#: vmbackups/views.py:634
 #, python-format
 msgid "%(n)s running"
 msgstr "%(n)s 台运行中"
 
-#: vmbackups/views.py:626
+#: vmbackups/views.py:635
 #, python-format
 msgid "%(n)s failed"
 msgstr "%(n)s 台失败"
 
-#: vmbackups/views.py:626
+#: vmbackups/views.py:635
 #, python-format
 msgid "%(n)s skipped"
 msgstr "%(n)s 台已跳过"
 
-#: vmbackups/views.py:667 vmbackups/views.py:711
+#: vmbackups/views.py:676 vmbackups/views.py:720
 #, python-format
 msgid "Backup schedule %(name)s is saved."
 msgstr "备份计划 %(name)s 已保存。"
 
-#: vmbackups/views.py:685
+#: vmbackups/views.py:694
 msgid "The schedule has no backup to test yet."
 msgstr "此计划还没有可测试的备份。"
 
-#: vmbackups/views.py:687
+#: vmbackups/views.py:696
 #, python-format
 msgid "The restore of %(vm)s is being tested."
 msgstr "正在测试 %(vm)s 的恢复。"
 
-#: vmbackups/views.py:700
+#: vmbackups/views.py:709
 #, python-format
 msgid "Backup schedule %(name)s is deleted; its backups stay."
 msgstr "备份计划 %(name)s 已删除；其备份保留。"
@@ -21058,11 +20693,9 @@ msgstr "备份计划 %(name)s 已删除；其备份保留。"
 #: vrtManager/backup.py:37
 #, python-format
 msgid ""
-"Storage pool %(pool)s is not an active directory or NFS pool of this host, "
-"or not the one the backup target registered"
-msgstr ""
-"存储池 %(pool)s 不是此主机上活动的目录或 NFS 存储池，或不是备份目标登记的那个"
-"存储池"
+"Storage pool %(pool)s is not an active directory or NFS pool of this host, or"
+" not the one the backup target registered"
+msgstr "存储池 %(pool)s 不是此主机上活动的目录或 NFS 存储池，或不是备份目标登记的那个存储池"
 
 #: vrtManager/backup.py:65
 #, python-format
@@ -21151,8 +20784,8 @@ msgid ""
 "Storage pool %(pool)s has %(free).1f GiB free; the backup needs %(size).1f "
 "GiB (the copied disks, plus %(percent)g%% of them, at least %(minimum)g GiB)"
 msgstr ""
-"存储池 %(pool)s 有 %(free).1f GiB 可用空间；备份需要 %(size).1f GiB（复制的磁"
-"盘，加上其 %(percent)g%%，至少 %(minimum)g GiB）"
+"存储池 %(pool)s 有 %(free).1f GiB 可用空间；备份需要 %(size).1f GiB（复制的磁盘，加上其 "
+"%(percent)g%%，至少 %(minimum)g GiB）"
 
 #: vrtManager/backup.py:279
 #, python-format
@@ -21166,8 +20799,7 @@ msgstr "从备份目标读回的文件 %(name)s 与写入的不同"
 msgid ""
 "This host cannot run the VM's emulator %(emulator)s with machine type "
 "%(machine)s: %(error)s"
-msgstr ""
-"此主机无法以机器类型 %(machine)s 运行虚拟机的模拟器 %(emulator)s：%(error)s"
+msgstr "此主机无法以机器类型 %(machine)s 运行虚拟机的模拟器 %(emulator)s：%(error)s"
 
 #: vrtManager/backup.py:399
 #, python-format
@@ -21203,8 +20835,8 @@ msgstr "连接已关闭（客户端已关闭）"
 #: vrtManager/connection.py:161
 #, python-format
 msgid ""
-"Connection Failed: %(host)s does not answer: %(requests)s requests still "
-"wait for it"
+"Connection Failed: %(host)s does not answer: %(requests)s requests still wait"
+" for it"
 msgstr "连接失败：%(host)s 无响应：仍有 %(requests)s 个请求在等待它"
 
 #: vrtManager/connection.py:288
@@ -21241,8 +20873,7 @@ msgstr "此主机没有 %(arch)s 架构"
 msgid ""
 "Pool %(pool)s is not active: the files the disks of the VMs in it are made "
 "from cannot be checked; start the pool first"
-msgstr ""
-"存储池 %(pool)s 未激活：无法检查其中虚拟机磁盘所基于的文件；请先启动该存储池"
+msgstr "存储池 %(pool)s 未激活：无法检查其中虚拟机磁盘所基于的文件；请先启动该存储池"
 
 #: vrtManager/instance/__init__.py:114
 msgid ""
@@ -21299,11 +20930,9 @@ msgstr "请选择此主机支持的其他 CPU 类型。"
 #: vrtManager/instance/__init__.py:1031
 #, python-format
 msgid ""
-"The VM's CPU topology has %(count)s vCPUs: change it in the XML editor to "
-"set another maximum"
-msgstr ""
-"该虚拟机的 CPU 拓扑为 %(count)s 个 vCPU：要设置其他最大值，请在 XML 编辑器中"
-"修改拓扑"
+"The VM's CPU topology has %(count)s vCPUs: change it in the XML editor to set"
+" another maximum"
+msgstr "该虚拟机的 CPU 拓扑为 %(count)s 个 vCPU：要设置其他最大值，请在 XML 编辑器中修改拓扑"
 
 #: vrtManager/instance/__init__.py:1342
 msgid ""
@@ -21347,8 +20976,8 @@ msgstr "%(err)s；%(device)s：运行中的虚拟机没有它，下次启动时�
 #: vrtManager/instance/__init__.py:1371
 #, python-format
 msgid ""
-"%(err)s; %(device)s: the running VM does not have it, its next start does "
-"not have it"
+"%(err)s; %(device)s: the running VM does not have it, its next start does not"
+" have it"
 msgstr "%(err)s；%(device)s：运行中的虚拟机没有它，下次启动时没有它"
 
 #: vrtManager/instance/__init__.py:1405
@@ -21433,11 +21062,11 @@ msgstr "虚拟机上有另一个任务正在运行；请在其结束后再克隆
 #: vrtManager/instance/cloning.py:232
 #, python-format
 msgid ""
-"Storage pool %(pool)s has %(free).1f GiB free; the clone needs %(size).1f "
-"GiB (the copied disks, plus %(percent)g%% of them, at least %(minimum)g GiB)"
+"Storage pool %(pool)s has %(free).1f GiB free; the clone needs %(size).1f GiB"
+" (the copied disks, plus %(percent)g%% of them, at least %(minimum)g GiB)"
 msgstr ""
-"存储池 %(pool)s 可用 %(free).1f GiB；克隆需要 %(size).1f GiB（复制的磁盘，再"
-"加其 %(percent)g%%，至少 %(minimum)g GiB）"
+"存储池 %(pool)s 可用 %(free).1f GiB；克隆需要 %(size).1f GiB（复制的磁盘，再加其 %(percent)g%%，至少"
+" %(minimum)g GiB）"
 
 #: vrtManager/instance/cloning.py:249
 #, python-format
@@ -21449,8 +21078,7 @@ msgstr "卷 %(name)s 已存在于存储池 %(pool)s 中"
 msgid ""
 "The serial console is a %(type)s one, the browser opens only a pty one; "
 "change it in the XML editor"
-msgstr ""
-"串行控制台的类型是 %(type)s，浏览器只能打开 pty 类型的；请在 XML 编辑器中更改"
+msgstr "串行控制台的类型是 %(type)s，浏览器只能打开 pty 类型的；请在 XML 编辑器中更改"
 
 #: vrtManager/instance/fixes.py:113
 #, python-format
@@ -21494,9 +21122,7 @@ msgstr "目标主机无法提供虚拟机的 CPU 型号和功能（%(model)s）�
 msgid ""
 "The destination host's QEMU cannot run this VM (emulator %(emulator)s, "
 "machine type %(machine)s): %(error)s"
-msgstr ""
-"目标主机的 QEMU 无法运行此虚拟机（模拟器 %(emulator)s，机器类型 "
-"%(machine)s）：%(error)s"
+msgstr "目标主机的 QEMU 无法运行此虚拟机（模拟器 %(emulator)s，机器类型 %(machine)s）：%(error)s"
 
 #: vrtManager/instance/migration.py:142
 #, python-format
@@ -21652,8 +21278,8 @@ msgstr "迁移期间虚拟机在源主机上被启动"
 #: vrtManager/instance/migration.py:659
 #, python-format
 msgid ""
-"%(error)s; the VM may now be defined only on the destination host: check "
-"both hosts"
+"%(error)s; the VM may now be defined only on the destination host: check both"
+" hosts"
 msgstr "%(error)s；虚拟机现在可能只在目标主机上定义：请检查两台主机"
 
 #: vrtManager/instance/migration.py:665
@@ -21661,8 +21287,7 @@ msgstr "%(error)s；虚拟机现在可能只在目标主机上定义：请检查
 msgid ""
 "%(error)s; the VM is now defined on both hosts, remove it from the "
 "destination: %(undo_error)s"
-msgstr ""
-"%(error)s；虚拟机现在在两台主机上都有定义，请从目标主机删除它：%(undo_error)s"
+msgstr "%(error)s；虚拟机现在在两台主机上都有定义，请从目标主机删除它：%(undo_error)s"
 
 #: vrtManager/instance/network.py:81
 msgid "A network interface that is a host device is removed in the XML editor"
@@ -21751,11 +21376,11 @@ msgstr "%(disk)s 不在存储池中；内存只能保存到存储池中"
 #, python-format
 msgid ""
 "Storage pool %(pool)s has %(free).1f GiB free; the snapshot needs %(size).1f "
-"GiB (%(percent)g%% of the VM's disks in it, at least %(minimum)g GiB, and "
-"the memory if it is saved)"
+"GiB (%(percent)g%% of the VM's disks in it, at least %(minimum)g GiB, and the"
+" memory if it is saved)"
 msgstr ""
-"存储池 %(pool)s 可用 %(free).1f GiB；快照需要 %(size).1f GiB（其中虚拟机磁盘"
-"的 %(percent)g%%，至少 %(minimum)g GiB，若保存内存则另加内存）"
+"存储池 %(pool)s 可用 %(free).1f GiB；快照需要 %(size).1f GiB（其中虚拟机磁盘的 %(percent)g%%，至少 "
+"%(minimum)g GiB，若保存内存则另加内存）"
 
 #: vrtManager/instance/snapshots.py:224
 msgid ""
@@ -21904,25 +21529,21 @@ msgstr "%(err)s；回滚更改也失败了，主机的配置可能已被更改�
 msgid ""
 "Device %(dev)s carries the address this panel reaches the host by: give the "
 "bridge that address or DHCP, or the host is cut off"
-msgstr ""
-"设备 %(dev)s 承载着本面板访问该主机所用的地址：请为网桥设置该地址或 DHCP，否"
-"则会切断与主机的连接"
+msgstr "设备 %(dev)s 承载着本面板访问该主机所用的地址：请为网桥设置该地址或 DHCP，否则会切断与主机的连接"
 
 #: vrtManager/interface.py:312
 #, python-format
 msgid ""
 "Interface %(iface)s carries the address this panel reaches the host by; "
 "stopping it would cut the host off"
-msgstr ""
-"接口 %(iface)s 承载着本面板访问该主机所用的地址；停止它会切断与主机的连接"
+msgstr "接口 %(iface)s 承载着本面板访问该主机所用的地址；停止它会切断与主机的连接"
 
 #: vrtManager/interface.py:314
 #, python-format
 msgid ""
 "Interface %(iface)s is in use by the running VMs %(vms)s; shut them down or "
 "move their network cards first"
-msgstr ""
-"接口 %(iface)s 正被运行中的虚拟机 %(vms)s 使用；请先关闭它们或移走其网卡"
+msgstr "接口 %(iface)s 正被运行中的虚拟机 %(vms)s 使用；请先关闭它们或移走其网卡"
 
 #: vrtManager/interface.py:332 vrtManager/virtsecrets.py:118
 #, python-format
@@ -21947,8 +21568,8 @@ msgstr "删除接口 %(iface)s 前请先停止它"
 #: vrtManager/interface.py:352
 #, python-format
 msgid ""
-"Bridge %(iface)s has addresses and several members: give the addresses to "
-"one of them on the host first"
+"Bridge %(iface)s has addresses and several members: give the addresses to one"
+" of them on the host first"
 msgstr "网桥 %(iface)s 有地址和多个成员：请先在主机上把地址分配给其中一个成员"
 
 #: vrtManager/network.py:340
@@ -22217,8 +21838,7 @@ msgid ""
 "%(device)s shares IOMMU group %(group)s with %(member)s (%(product)s), which "
 "%(vms)s uses"
 msgstr ""
-"%(device)s 与 %(member)s (%(product)s) 共享 IOMMU 组 %(group)s，后者正被 "
-"%(vms)s 使用"
+"%(device)s 与 %(member)s (%(product)s) 共享 IOMMU 组 %(group)s，后者正被 %(vms)s 使用"
 
 #: vrtManager/nodedevs.py:208
 #, python-format
@@ -22233,8 +21853,8 @@ msgid ""
 "%(device)s shares IOMMU group %(group)s with %(member)s (%(product)s), which "
 "the host (driver %(driver)s) uses"
 msgstr ""
-"%(device)s 与 %(member)s (%(product)s) 共享 IOMMU 组 %(group)s，后者正被主机"
-"（驱动 %(driver)s）使用"
+"%(device)s 与 %(member)s (%(product)s) 共享 IOMMU 组 %(group)s，后者正被主机（驱动 "
+"%(driver)s）使用"
 
 #: vrtManager/nodedevs.py:247 vrtManager/nodedevs.py:262
 #, python-format
@@ -22336,11 +21956,11 @@ msgstr "请输入一个 <rule> 元素"
 #, python-format
 msgid ""
 "Device %(device)s already holds data: a partition table, a file system or a "
-"volume group. If it is the right device, erase it on the host with \"wipefs -"
-"a %(device)s\" and try again."
+"volume group. If it is the right device, erase it on the host with \"wipefs "
+"-a %(device)s\" and try again."
 msgstr ""
-"设备 %(device)s 上已有数据：分区表、文件系统或卷组。如果确认是正确的设备，请"
-"在主机上用 \"wipefs -a %(device)s\" 清除后重试。"
+"设备 %(device)s 上已有数据：分区表、文件系统或卷组。如果确认是正确的设备，请在主机上用 \"wipefs -a %(device)s\" "
+"清除后重试。"
 
 #: vrtManager/storage.py:252
 #, python-format
@@ -22353,8 +21973,7 @@ msgstr "存储池 %(name)s 中有运行中的虚拟机 %(vms)s 的磁盘；请�
 msgid ""
 "VMs %(vms)s have disks in pool %(name)s and would no longer start; detach "
 "those disks first"
-msgstr ""
-"虚拟机 %(vms)s 使用存储池 %(name)s 中的磁盘，将无法再启动；请先分离这些磁盘"
+msgstr "虚拟机 %(vms)s 使用存储池 %(name)s 中的磁盘，将无法再启动；请先分离这些磁盘"
 
 #: vrtManager/storage.py:307
 #, python-format

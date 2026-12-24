@@ -67,13 +67,10 @@
     const boxes = () => Array.from(list.querySelectorAll('[name=finding]:enabled'));
     function count() {
         const all = boxes();
-        batch.hidden = !all.length;
         const ticked = all.filter(box => box.checked).length;
-        const submit = batch.querySelector('[type=submit]');
-        if (submit) {
-            submit.disabled = !ticked;
-            document.getElementById('remediate-count').textContent = ticked;
-        }
+        document.getElementById('remediate-hint').hidden = !all.length;
+        batch.hidden = !ticked;
+        document.getElementById('remediate-count').textContent = ticked;
     }
     function tick(kind, on) {
         for (const form of list.querySelectorAll('.finding')) {

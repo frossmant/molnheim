@@ -360,7 +360,11 @@ def protection(hosts=None, members=None, schedules=(), deleting=()):
 
 @superuser_only
 def index(request):
-    """Every backup, newest first; filtered by VM name, target and state."""
+    """The backups in three tabs: how well each VM is protected, how the schedules went, and every backup, newest first,
+    filtered by VM name, target and state. Each reads only what it shows."""
+    tab = request.GET.get("tab")
+    if tab not in ("protection", "runs", "all"):  # a link with a filter is to the list
+        tab = "all" if {"vm", "target", "state", "page"} & request.GET.keys() else "protection"
     rows = Backup.objects.select_related("target", "instance", "policy", "operation")
     navigation, hosts = {}, None
     clusters = Cluster.objects.order_by("customer", "datacenter", "name")
@@ -406,8 +410,19 @@ def index(request):
         rows = rows.filter(state=state)
     elif state == "damaged":  # ready, but a verification found damage
         rows = rows.filter(state=Backup.READY).exclude(damage=[])
-    # schedules add a backup of each VM a night: the list is read a page at a time, as the jobs are
-    page = Paginator(rows, 50).get_page(request.GET.get("page"))
+    fields = navigation.get("cluster_fields", {})
+    context = {
+        "tab": tab, "tabs": [("protection", _("Protection")), ("runs", _("Scheduled backups")), ("all", _("All backups"))],
+        "scopes": clusters, "selected_scope": selected, "scope_fields": urlencode(fields),
+        "orgs": clusters.order_by("customer").values_list("customer", flat=True).distinct(), **navigation}
+    deleting = pending_deletes()
+    if tab == "all":
+        # schedules add a backup of each VM a night: the list is read a page at a time, as the jobs are
+        page = Paginator(rows, 50).get_page(request.GET.get("page"))
+        return render(request, "vmbackups/index.html", {
+            **context, "rows": page.object_list, "page": page, "targets": targets,
+            "vm": vm, "target": target, "state": state, "pending_deletes": deleting,
+            "page_query": urlencode({**fields, **{k: v for k, v in request.GET.items() if k != "page"}, "tab": "all"})})
     from django.db.models import OuterRef, Subquery
 
     recent = BackupRun.objects.filter(policy=OuterRef("policy"), instance=OuterRef("instance")).order_by("-day")
@@ -433,19 +448,13 @@ def index(request):
             counts[status] += 1
             label = BackupRun.OUTCOMES.get(status, _("Disabled") if not policy.enabled else _("Waiting"))
             schedules.append((policy, guest, run, label, status))
-    deleting = pending_deletes()
+    if tab == "runs":
+        grave = ["failed", "skipped", "running"]
+        schedules.sort(key=lambda row: grave.index(row[-1]) if row[-1] in grave else len(grave))  # then by schedule and VM, as read
+        return render(request, "vmbackups/index.html", {
+            **context, "schedules": schedules, "outcomes": [(label, counts[key]) for key, label in BackupRun.OUTCOMES.items()]})
     covered = protection(hosts, members, schedules, deleting)
-    offered = _back_up_from(covered["coverage"])
-    return render(request, "vmbackups/index.html", {
-        "offered": offered, "working": any(row.job for row in covered["coverage"]),
-        "scopes": clusters, "selected_scope": selected, "schedules": schedules,
-        "orgs": clusters.order_by("customer").values_list("customer", flat=True).distinct(),
-        "outcomes": [(label, counts[key]) for key, label in BackupRun.OUTCOMES.items()],
-        **navigation, **covered,
-        "rows": page.object_list, "page": page, "targets": targets,
-        "vm": vm, "target": target, "state": state, "pending_deletes": deleting,
-        "page_query": urlencode({k: v for k, v in request.GET.items() if k != "page"}),
-    })
+    return render(request, "vmbackups/index.html", {**context, "offered": _back_up_from(covered["coverage"]), **covered})
 
 
 @require_POST

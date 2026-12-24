@@ -163,7 +163,7 @@ class DeleteBackupTests(TransactionTestCase):
         # its job ended uncertain and was resolved: the backup stays deleting, and the page offers Delete again
         Backup.objects.filter(pk=self.backup.pk).update(state=Backup.DELETING)
         self.client.force_login(self.admin)
-        page = lxml_html.fromstring(self.client.get(reverse("vmbackups:index")).content)
+        page = lxml_html.fromstring(self.client.get(reverse("vmbackups:index") + "?tab=all").content)
         self.assertTrue(page.xpath("//table[@id='backups']//button[@data-confirm]"))
         self.run_job(self.submit())
         self.assertFalse(Backup.objects.exists())
@@ -192,11 +192,11 @@ class DeleteBackupTests(TransactionTestCase):
     def test_the_page_deletes_and_goes_back(self):
         self.client.force_login(self.admin)
         url = reverse("vmbackups:delete", args=[self.backup.uuid])
-        response = self.client.post(url, {"submission_key": "key-page-del1"}, HTTP_REFERER="http://testserver/backups/",
+        response = self.client.post(url, {"submission_key": "key-page-del1"}, HTTP_REFERER="http://testserver/backups/?tab=all",
                                     follow=True)
         self.assertEqual(Operation.objects.get().kind, "backup.delete")
         # the page it was asked from, saying which backup goes, and the row as being deleted
-        self.assertEqual(response.redirect_chain[0][0], "http://testserver/backups/")
+        self.assertEqual(response.redirect_chain[0][0], "http://testserver/backups/?tab=all")
         self.assertContains(response, f"The backup of vm1 taken {self.backup.created_at:%Y-%m-%d} ")
         page = lxml_html.fromstring(response.content)
         row = page.xpath("//table[@id='backups']/tbody/tr")[0]
@@ -218,7 +218,7 @@ class IndexTests(TransactionTestCase):
 
     def rows(self, query=""):
         self.client.force_login(self.admin)
-        page = lxml_html.fromstring(self.client.get(reverse("vmbackups:index") + query).content)
+        page = lxml_html.fromstring(self.client.get(reverse("vmbackups:index") + (query or "?tab=all")).content)
         return [" ".join(row.text_content().split()) for row in page.xpath("//table[@id='backups']/tbody/tr")]
 
     def test_the_index_filters_and_marks_removed_vms(self):
@@ -233,7 +233,7 @@ class IndexTests(TransactionTestCase):
 
     def test_the_restore_menu_offers_over_the_vm_only_with_its_vm(self):
         self.client.force_login(self.admin)
-        page = lxml_html.fromstring(self.client.get(reverse("vmbackups:index")).content)
+        page = lxml_html.fromstring(self.client.get(reverse("vmbackups:index") + "?tab=all").content)
         links = page.xpath("//table[@id='backups']//a[contains(@class, 'dropdown-item')]/@href")
         ready = Backup.objects.get(vm_name="web1")
         self.assertEqual(links, [reverse("vmbackups:restore", args=[ready.uuid]),
@@ -241,7 +241,7 @@ class IndexTests(TransactionTestCase):
                                  reverse("vmbackups:restore_disk", args=[ready.uuid]),
                                  reverse("vmbackups:browse", args=[ready.uuid])])
         Backup.objects.filter(pk=ready.pk).update(instance=None)
-        page = lxml_html.fromstring(self.client.get(reverse("vmbackups:index")).content)
+        page = lxml_html.fromstring(self.client.get(reverse("vmbackups:index") + "?tab=all").content)
         self.assertNotIn(reverse("vmbackups:restore_over", args=[ready.uuid]),
                          page.xpath("//table[@id='backups']//a/@href"))
 
@@ -250,12 +250,12 @@ class IndexTests(TransactionTestCase):
 
         links = lambda page: set(page.xpath("//table[@id='backups']//td//a[not(contains(@class, 'dropdown-item'))]/@href"))
         self.client.force_login(self.admin)
-        page = lxml_html.fromstring(self.client.get(reverse("vmbackups:index")).content)
+        page = lxml_html.fromstring(self.client.get(reverse("vmbackups:index") + "?tab=all").content)
         self.assertTrue({reverse("vmbackups:target", args=[self.t1.pk]), reverse("vmbackups:target", args=[self.t2.pk])}
                         <= links(page))
         self.assertNotIn(reverse("admin:tombstone_list"), links(page))  # db1 is not on the Removed VMs page
         InstanceTombstone.objects.create(uuid="u2", name="db1", host="h1")
-        page = lxml_html.fromstring(self.client.get(reverse("vmbackups:index")).content)
+        page = lxml_html.fromstring(self.client.get(reverse("vmbackups:index") + "?tab=all").content)
         self.assertNotIn(reverse("admin:tombstone_list"), links(page))
 
     def test_the_list_shows_fifty_a_page_and_keeps_the_filter(self):

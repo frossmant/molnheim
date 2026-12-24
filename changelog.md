@@ -4,6 +4,8 @@
 
 ### Fixes
 
+- Split the Backups page into tabs: Protection, Scheduled backups (failed ones first) and All backups. Each reads only what it shows. Protection lists the 25 least protected VMs first, and the rest when asked.
+- Show the buttons for several VMs in a bar at the bottom, and only while something is chosen: on Backups, on Health for remediations and for patches, as in the list of VMs.
 - Show when a backup was verified under its state. The state of a verified backup began with a piece of the page's code.
 - Show notification targets, UPSes, the start order, backups, their schedules and targets, and the logs as cards on a phone, with every value they have on a wide screen.
 - Put the pages of Administration in a menu beside the page, in four groups, with the parts of Settings and of Users and access under theirs. On a phone it folds behind a button.

@@ -18,16 +18,7 @@
 <div id="tuning-failed" class="alert alert-warning py-2" hidden><div class="d-flex align-items-start gap-2">
     <details class="me-auto text-break"><summary>{% trans "VMs that could not be checked" %} <span class="badge text-bg-warning" data-count></span></summary><ul class="list-unstyled small mt-2 mb-0"></ul></details>
     <button type="button" class="btn btn-sm btn-outline-secondary">{% trans "Retry" %}</button></div></div>
-<form method="post" action="{% url 'tuning_remediate' %}" id="remediate" class="card card-body py-2 mb-3 sticky-top" hidden>{% csrf_token %}{% submission_key %}
-    <input type="hidden" name="tab" value="{{ tab }}">
-    <div class="d-flex flex-wrap align-items-center gap-2">
-        <span class="small text-body-secondary">{% trans "Choose a problem above to choose all of its findings, or tick them one by one." %}</span>
-        <button type="button" class="btn btn-sm btn-outline-secondary ms-auto" id="remediate-none">{% trans "Clear" %}</button>
-        {% if batches %}<button type="submit" class="btn btn-sm btn-primary" disabled
-                data-confirm="{% trans "Fix the chosen recommendations? Those that say to install a driver first need it in the guest: without it the VM may not start or has no network." %}">{% trans "Remediate chosen" %} <span class="badge text-bg-light" id="remediate-count">0</span></button>
-        {% else %}<span class="small text-warning-emphasis">{% trans "The worker runs one job at a time: set Worker Concurrency to 2 or more on the Settings page." %}</span>{% endif %}
-    </div>
-</form>
+<p id="remediate-hint" class="small text-body-secondary" hidden>{% trans "Choose a problem above to choose all of its findings, or tick them one by one." %}</p>
 <div id="tuning-list" data-unconfirmed="{% trans 'Change unconfirmed. Retry to read the current state.' %}" data-every="{% if remediating %}15{% else %}300{% endif %}" data-error="{% trans 'Unavailable' %}">
 {% for vm in guests %}
 <section hidden {% include "health_scope.html" with host=vm.compute %} class="card mb-3">
@@ -39,6 +30,16 @@
 {% endfor %}
 <p id="tuning-empty" hidden>{% trans "No open recommendations" %}</p>
 </div>
+<form method="post" action="{% url 'tuning_remediate' %}" id="remediate" class="chosen-bar" hidden>{% csrf_token %}{% submission_key %}
+    <input type="hidden" name="tab" value="{{ tab }}">
+    <div class="d-flex flex-wrap align-items-center gap-2">
+        <span class="small" aria-live="polite">{% trans "Chosen" %}: <strong id="remediate-count">0</strong></span>
+        {% if batches %}<button type="submit" class="btn btn-sm btn-primary"
+                data-confirm="{% trans "Fix the chosen recommendations? Those that say to install a driver first need it in the guest: without it the VM may not start or has no network." %}">{% trans "Remediate chosen" %}</button>
+        {% else %}<span class="small text-warning-emphasis">{% trans "The worker runs one job at a time: set Worker Concurrency to 2 or more on the Settings page." %}</span>{% endif %}
+        <button type="button" class="btn btn-sm btn-outline-secondary" id="remediate-none">{% trans "Clear" %}</button>
+    </div>
+</form>
 <div class="modal fade" id="remediate-dialog" tabindex="-1" aria-labelledby="remediate-title" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-scrollable modal-fullscreen-sm-down"><div class="modal-content">
         <div class="modal-header"><h2 class="modal-title h5 text-break" id="remediate-title"></h2>

@@ -183,7 +183,7 @@ class PolicyPageTests(TestCase):
                               compute_name="h1", state=Backup.MISSING, policy=policy)
         page = lxml_html.fromstring(self.client.get(reverse("vmbackups:policies")).content)
         self.assertIn("nightly", page.xpath("string(//table)"))
-        index = lxml_html.fromstring(self.client.get(reverse("vmbackups:index")).content)
+        index = lxml_html.fromstring(self.client.get(reverse("vmbackups:index") + "?tab=all").content)
         row = index.xpath("string(//table[@id='backups']/tbody/tr)")
         self.assertIn("nightly", row)
         self.assertIn("Missing", row)
@@ -191,7 +191,7 @@ class PolicyPageTests(TestCase):
         self.assertNotIn("Incremental", row)
         Backup.objects.create(target=self.target, instance=self.vm1, vm_uuid=self.vm1.uuid, vm_name="vm1",
                               compute_name="h1", state=Backup.READY, policy=policy, parent=Backup.objects.get())
-        index = lxml_html.fromstring(self.client.get(reverse("vmbackups:index")).content)
+        index = lxml_html.fromstring(self.client.get(reverse("vmbackups:index") + "?tab=all").content)
         self.assertIn("Incremental", " ".join(index.xpath("//table[@id='backups']/tbody/tr/td//text()")))
 
     def test_a_target_with_a_schedule_is_not_deleted(self):

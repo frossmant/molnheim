@@ -378,16 +378,28 @@ class VerifyBackupTests(TransactionTestCase):
 
     def test_the_page_offers_it_and_shows_what_was_found(self):
         self.client.force_login(self.admin)
-        page = self.client.get(reverse("vmbackups:index"))
+        page = self.client.get(reverse("vmbackups:index") + "?tab=all")
         self.assertContains(page, reverse("vmbackups:verify", args=[self.full.uuid]))
         response = self.client.post(reverse("vmbackups:verify", args=[self.full.uuid]), {"submission_key": "key-verify0003"})
         op = Operation.objects.get(kind="backup.verify")
         self.assertRedirects(response, reverse("operations:job", args=[op.pk]), fetch_redirect_response=False)
         Backup.objects.filter(pk=self.full.pk).update(
             damage=[{"text": "The backup's file %(name)s is missing from the target", "values": {"name": "f"}}])
-        page = self.client.get(reverse("vmbackups:index"))
+        page = self.client.get(reverse("vmbackups:index") + "?tab=all")
         self.assertContains(page, "Damaged")
         self.assertContains(page, "The backup&#x27;s file f is missing from the target")
+
+    def test_the_backups_page_has_tabs_that_keep_the_scope(self):
+        self.client.force_login(self.admin)
+        url = reverse("vmbackups:index")
+        for query, tab in (({}, "protection"), ({"tab": "runs"}, "runs"), ({"tab": "nonsense"}, "protection"), ({"vm": "x"}, "all"), ({"state": "missing"}, "all"),
+                           ({"tab": "all", "scope": "org:"}, "all")):
+            with self.subTest(query):
+                page = self.client.get(url, query)
+                self.assertEqual(page.context["tab"], tab)
+                self.assertContains(page, "?scope=org%3A&amp;tab=runs" if "scope" in query else "?tab=runs")
+                self.assertEqual("coverage" in page.context, tab == "protection")
+                self.assertEqual("rows" in page.context, tab == "all")
 
     def test_the_api_verifies_and_tells_what_was_found(self):
         self.client.force_login(self.admin)
@@ -416,7 +428,7 @@ class VerifyBackupTests(TransactionTestCase):
         page = self.client.get(reverse("vmbackups:restore_disk", args=[self.incremental.uuid]))
         self.assertContains(page, "which a verification found damaged")
         self.assertContains(page, "base-vda.qcow2 is missing from the target")
-        page = self.client.get(reverse("vmbackups:index"))
+        page = self.client.get(reverse("vmbackups:index") + "?tab=all")
         self.assertContains(page, "base-vda.qcow2 is missing from the target")  # under the badge, not only a tooltip
         Backup.objects.filter(pk=self.full.pk).update(damage=[], parent=self.incremental)  # a chain that loops
         self.assertIsNone(Backup.objects.get(pk=self.incremental.pk).damaged_in_chain())

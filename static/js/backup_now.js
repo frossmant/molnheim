@@ -7,7 +7,7 @@
     if (!bar || !target) return;
     const all = document.getElementById('backup-all');
     const many = document.getElementById('backup-chosen');
-    const schedule = document.getElementById('schedule-chosen');
+    const schedule = document.getElementById('schedule-chosen'), floating = document.getElementById('chosen-vms');
     const body = list.querySelector('tbody');
     const boxes = () => [...body.querySelectorAll('[data-choose]')].filter(box => !box.closest('tr').hidden);
     const button = box => box.closest('tr').querySelector('[data-back-up]');
@@ -24,8 +24,9 @@
         const shown = boxes(), chosen = shown.filter(box => box.checked);
         const ready = chosen.filter(box => button(box) && !button(box).disabled).length;
         many.disabled = !ready;
-        many.querySelector('.badge').textContent = ready;
-        schedule.disabled = !chosen.length;
+        floating.hidden = !chosen.length;  // what is done with several, while some are chosen
+        floating.querySelector('[data-count]').textContent = chosen.length;
+        document.getElementById('chosen-why').hidden = Boolean(ready) || !chosen.some(box => button(box));
         all.checked = shown.length > 0 && chosen.length === shown.length;
         all.indeterminate = chosen.length > 0 && !all.checked;
     }
@@ -89,6 +90,11 @@
         for (const box of boxes()) box.checked = all.checked;
         draw();
     };
+    document.getElementById('choose-none').onclick = () => {
+        for (const box of boxes()) box.checked = false;
+        draw();
+        all.focus();
+    };
     body.addEventListener('change', draw);
     list.addEventListener('drawn', draw);
 
@@ -99,11 +105,9 @@
         const fresh = page.querySelector('#backup-coverage tbody');
         if (!fresh) return;
         const ticked = new Set(boxes().filter(box => box.checked).map(box => box.value));
-        // all done: the backups made are in the list below too
-        if (!fresh.querySelector('[data-working]') && !ticked.size && !pageInUse() && !body.querySelector('[data-said].text-danger')) return location.reload();
         const refused = [...body.querySelectorAll('[data-said].text-danger')].map(said => [said.closest('tr').id, said]);
         body.replaceChildren(...fresh.childNodes);
-        list.querySelector('summary').replaceWith(page.querySelector('#backup-coverage summary'));
+        list.querySelector('[data-figures]').replaceWith(page.querySelector('#backup-coverage [data-figures]'));
         for (const [row, said] of refused) document.getElementById(row)?.lastElementChild.append(said);
         for (const box of body.querySelectorAll('[data-choose]')) box.checked = ticked.has(box.value);
         list.dispatchEvent(new Event('read-again'));

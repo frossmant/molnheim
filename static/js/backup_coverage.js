@@ -9,13 +9,15 @@
     if (saved) {
         state.value = saved.state;
         search.value = saved.search;
-        details.open = saved.open;
     }
     function remember() {
         // Keep the scope while pending backup jobs refresh this history entry.
-        const coverage = {state: state.value, search: search.value, open: details.open};
+        const coverage = {state: state.value, search: search.value};
         history.replaceState({...history.state, coverage}, '');
     }
+    const rest = document.getElementById('coverage-rest'), FIRST = 25;  // the least protected are first
+    let whole = false;
+    rest.onclick = () => { whole = true; filter(); };
     function filter() {
         let count = 0;
         const rows = drawn();
@@ -23,11 +25,13 @@
         for (const row of rows) {
             row.hidden = (state.value && !row.dataset.coverage.split(' ').includes(state.value)) ||
                 !row.cells[1].textContent.toLocaleLowerCase().includes(term);
-            if (!row.hidden) count++;
-            else row.querySelector('[data-choose]').checked = false;  // one that is not seen is not backed up
+            if (!row.hidden) row.hidden = ++count > FIRST && !whole;
+            if (row.hidden) row.querySelector('[data-choose]').checked = false;  // one that is not seen is not backed up
         }
         remember();
         filters.querySelector('output').textContent = count + ' / ' + rows.length;
+        rest.hidden = whole || count <= FIRST;
+        rest.textContent = rest.dataset.text.replace('%(count)s', count);
         document.getElementById('coverage-empty').hidden = count > 0;
         details.dispatchEvent(new Event('drawn'));
     }
@@ -37,7 +41,6 @@
     };
     state.onchange = search.oninput = filter;
     details.addEventListener('read-again', filter);
-    details.addEventListener('toggle', remember);
     filters.hidden = false;
     filters.classList.add('d-flex');
     filter();

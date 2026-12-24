@@ -5,7 +5,7 @@
 <a href="{% url 'placement' %}?create=1"><i class="bi bi-diagram-3"></i> {% trans "Create cluster" %}</a>
 <a href="{% url 'add_host' %}"><i class="bi bi-hdd-rack"></i> {% trans "Add host" %}</a>
 <a href="{% url 'balance' %}"><i class="bi bi-speedometer"></i> {% trans "Cluster Resources" %}</a>
-<a href="{% url 'vmbackups:index' %}"><i class="bi bi-archive"></i> {% trans "All backups" %}</a>
+<a href="{% url 'vmbackups:index' %}?tab=all"><i class="bi bi-archive"></i> {% trans "All backups" %}</a>
 {% for cluster in clusters %}
 <a href="{% url 'computes' %}?site={{ cluster.datacenter|urlencode }}&amp;customer={{ cluster.customer|urlencode }}&amp;cluster={{ cluster.name|urlencode }}"><i class="bi bi-diagram-3"></i> {{ cluster }} <small>{% trans "Cluster" %}</small></a>
 {% endfor %}

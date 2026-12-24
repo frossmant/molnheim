@@ -13,13 +13,19 @@ class HostNavTestCase(TestCase):
 
     def items(self, **context):
         nav = html.fromstring(render_to_string("computes/host_nav.html", {"compute": self.compute, **context}))
-        return {item.text_content().strip(): (item.tag, item.get("aria-current")) for item in nav.xpath("//li/*")}
+        return {item.text_content().strip(): (item.tag, item.get("aria-current")) for item in nav.xpath("//ol/li/*[not(self::ul)] | //ul//a")}
 
     def test_the_section_s_own_page_is_the_current_page(self):
         items = self.items(section="storages")
-        self.assertEqual(len(items), 8)
+        self.assertEqual(len(items), 9)  # four, More and the four behind it
+        self.assertEqual(items["More"], ("button", None))
         self.assertEqual(items["Storage"], ("span", "page"))
         self.assertEqual(items["Overview"], ("a", None))
+
+    def test_more_has_the_name_of_its_section_that_is_open(self):
+        nav = html.fromstring(render_to_string("computes/host_nav.html", {"compute": self.compute, "section": "nwfilters"}))
+        self.assertEqual(nav.xpath("normalize-space(//button)"), "Filters")
+        self.assertEqual([link.text_content().strip() for link in nav.xpath("//ul//a[@aria-current='page']")], ["Filters"])
 
     def test_an_item_of_a_section_links_the_section_as_where_it_is(self):
         self.assertEqual(self.items(section="networks", detail=True)["Networks"], ("a", "true"))

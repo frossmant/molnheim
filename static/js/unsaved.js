@@ -34,15 +34,18 @@ window.askUnsaved = (dialog, leave, stay) => {
     bar.querySelector('[data-stay]').focus();
 };
 
-// the settings of a VM, on its page
-document.getElementById('settings-dialog')?.addEventListener('hide.bs.modal', event => {
-    const dialog = event.currentTarget;
+// the settings of a VM on its page, and what is added to a list at its side
+document.querySelectorAll('#settings-dialog, .side-dialog').forEach(dialog => dialog.addEventListener('hide.bs.modal', event => {
     if (event.target !== dialog || dialog.dataset.asking || !unsavedForms.any(dialog)) return;
     event.preventDefault();
     askUnsaved(dialog, () => {
-        dialog.querySelectorAll('form').forEach(form => form.reset());
+        dialog.querySelectorAll('form').forEach(form => {
+            form.reset();
+            // the choice it opened with shows its fields again
+            form.querySelectorAll('input[type=radio]:checked, select').forEach(field => field.dispatchEvent(new Event('change', {bubbles: true})));
+        });
         dialog.querySelectorAll('select').forEach(select => select.tomselect?.sync());
         unsavedForms.forget();
         bootstrap.Modal.getInstance(dialog).hide();
     });
-});
+}));

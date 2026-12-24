@@ -47,7 +47,7 @@ function filterTable(doc) {
     var onlyFavorites = favorites && favorites.getAttribute("aria-pressed") === "true";
     var noticed = doc.getElementById("noticed");
     var onlyNoticed = noticed && noticed.getAttribute("aria-pressed") === "true";
-    var anyShown = false;
+    var anyShown = false, anyRow = false;
     // by tag name: no names of an object's own ("constructor") to start with
     var counts = {"": 0}, tagCounts = Object.create(null), vms = 0, shownVms = 0;
     doc.querySelectorAll(".searchable").forEach(function (group) {
@@ -59,6 +59,7 @@ function filterTable(doc) {
                 header = row;
                 return;
             }
+            anyRow = true;
             var mark = row.querySelector("[data-state]");
             var searched = row.dataset.search !== undefined ? row.dataset.search : row.textContent;
             var rowTags = row.dataset.tags || "";
@@ -90,7 +91,7 @@ function filterTable(doc) {
     if (doc.dispatchEvent && typeof CustomEvent !== "undefined") doc.dispatchEvent(new CustomEvent("panel-filter"));
     var noMatch = doc.getElementById("no-match");
     if (noMatch) {
-        noMatch.hidden = anyShown;
+        noMatch.hidden = anyShown || !anyRow;  // an empty list says so itself
     }
     showCounts(doc, "[data-count-state]", "countState", counts, state);
     showCounts(doc, "[data-count-tag]", "countTag", tagCounts, tag);

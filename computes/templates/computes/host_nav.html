@@ -19,21 +19,15 @@
             {% if section == "networks" and not detail %}<span class="fw-bold" aria-current="page">{% bs_icon 'hdd-network' %} {% trans "Networks" %}</span>
             {% else %}<a href="{% url 'networks' compute.id %}"{% if section == "networks" %} class="fw-bold" aria-current="true"{% endif %}>{% bs_icon 'hdd-network' %} {% trans "Networks" %}</a>{% endif %}
         </li>
-        <li class="breadcrumb-item">
-            {% if section == "interfaces" and not detail %}<span class="fw-bold" aria-current="page">{% bs_icon 'wifi' %} {% trans "Interfaces" %}</span>
-            {% else %}<a href="{% url 'interfaces' compute.id %}"{% if section == "interfaces" %} class="fw-bold" aria-current="true"{% endif %}>{% bs_icon 'wifi' %} {% trans "Interfaces" %}</a>{% endif %}
-        </li>
-        <li class="breadcrumb-item">
-            {% if section == "nwfilters" and not detail %}<span class="fw-bold" aria-current="page">{% bs_icon 'filter' %} {% trans "Filters" %}</span>
-            {% else %}<a href="{% url 'nwfilters' compute.id %}"{% if section == "nwfilters" %} class="fw-bold" aria-current="true"{% endif %}>{% bs_icon 'filter' %} {% trans "Filters" %}</a>{% endif %}
-        </li>
-        <li class="breadcrumb-item">
-            {% if section == "virtsecrets" and not detail %}<span class="fw-bold" aria-current="page">{% bs_icon 'key' %} {% trans "Secrets" %}</span>
-            {% else %}<a href="{% url 'virtsecrets' compute.id %}"{% if section == "virtsecrets" %} class="fw-bold" aria-current="true"{% endif %}>{% bs_icon 'key' %} {% trans "Secrets" %}</a>{% endif %}
-        </li>
-        <li class="breadcrumb-item">
-            {% if section == "nodedevs" and not detail %}<span class="fw-bold" aria-current="page">{% bs_icon 'usb-symbol' %} {% trans "Devices" %}</span>
-            {% else %}<a href="{% url 'nodedevs' compute.id %}"{% if section == "nodedevs" %} class="fw-bold" aria-current="true"{% endif %}>{% bs_icon 'usb-symbol' %} {% trans "Devices" %}</a>{% endif %}
+        {# seldom needed: behind More, which has the name of the one that is open #}
+        <li class="breadcrumb-item dropdown">
+            <button type="button" class="dropdown-toggle{% if section == "interfaces" or section == "nwfilters" or section == "virtsecrets" or section == "nodedevs" %} active fw-bold{% endif %}" data-bs-toggle="dropdown" data-bs-popper-config='{"strategy":"fixed"}' aria-expanded="false">{% if section == "interfaces" %}{% bs_icon 'wifi' %} {% trans "Interfaces" %}{% elif section == "nwfilters" %}{% bs_icon 'filter' %} {% trans "Filters" %}{% elif section == "virtsecrets" %}{% bs_icon 'key' %} {% trans "Secrets" %}{% elif section == "nodedevs" %}{% bs_icon 'usb-symbol' %} {% trans "Devices" %}{% else %}{% trans "More" %}{% endif %}</button>
+            <ul class="dropdown-menu shadow">
+                <li><a class="dropdown-item" href="{% url 'interfaces' compute.id %}"{% if section == "interfaces" %} aria-current="{% if detail %}true{% else %}page{% endif %}"{% endif %}>{% bs_icon 'wifi' %} {% trans "Interfaces" %}</a></li>
+                <li><a class="dropdown-item" href="{% url 'nwfilters' compute.id %}"{% if section == "nwfilters" %} aria-current="{% if detail %}true{% else %}page{% endif %}"{% endif %}>{% bs_icon 'filter' %} {% trans "Filters" %}</a></li>
+                <li><a class="dropdown-item" href="{% url 'virtsecrets' compute.id %}"{% if section == "virtsecrets" %} aria-current="{% if detail %}true{% else %}page{% endif %}"{% endif %}>{% bs_icon 'key' %} {% trans "Secrets" %}</a></li>
+                <li><a class="dropdown-item" href="{% url 'nodedevs' compute.id %}"{% if section == "nodedevs" %} aria-current="{% if detail %}true{% else %}page{% endif %}"{% endif %}>{% bs_icon 'usb-symbol' %} {% trans "Devices" %}</a></li>
+            </ul>
         </li>
     </ol>
 </nav>

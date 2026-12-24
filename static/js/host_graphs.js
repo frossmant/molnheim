@@ -4,12 +4,32 @@ var state = document.getElementById("graph_state");
 var cpuWindows = [];
 var cpuChart = lineChart(document.getElementById("cpuChart"), "%", [state.dataset.usage], {
     max: 100,
+    span: 3600,
     tooltip: function (context, text) {
         var span = cpuWindows[context.dataIndex];
         return span ? text + ' (' + state.dataset.averageOver + ' ' + formatNumber(span) + ' s)' : text;
     },
 });
-var memChart = lineChart(document.getElementById("memChart"), "GiB", [state.dataset.usage]);
+var memChart = lineChart(document.getElementById("memChart"), "GiB", [state.dataset.usage], {span: 3600});
+// the last hour, as the worker recorded it: [time, CPU %, memory %]
+var recorded = JSON.parse(document.getElementById("host-load").textContent || "[]");
+function addRecorded(chart, column, scale) {
+    chart.timeLabels = chart.timeLabels || {};
+    chart.data.datasets[0].data = recorded.map(function (reading) {
+        chart.timeLabels[reading[0]] = localTime(new Date(reading[0] * 1000), "t");
+        return {x: reading[0], y: reading[column] == null ? null : reading[column] * scale};
+    });
+    fitSpan(chart);
+    chart.update();
+}
+addRecorded(cpuChart, 1, 1);
+recorded.forEach(function () { cpuWindows.push(null); });
+// in percent: drawn once the host's size is known
+var memoryRecorded = Number(state.dataset.memory) > 0;
+if (memoryRecorded) {
+    memChart.options.scales.y.max = gb(state.dataset.memory);
+    addRecorded(memChart, 2, gb(state.dataset.memory) / 100);
+}
 var cpuNow = document.getElementById("cpu_now");
 var memNow = document.getElementById("mem_now");
 var lastUpdate = "–";
@@ -34,13 +54,15 @@ pollWhileVisible(5000, function () {
 }, function (data) {
     cpuSample = data.cpu_sample || null;
     cpuWindows.push(data.window);
-    if (cpuWindows.length > CHART_POINTS) {
-        cpuWindows.shift();
-    }
     addPoint(cpuChart, data.timeline, [data.cpudata]);
+    cpuWindows.splice(0, cpuWindows.length - cpuChart.data.datasets[0].data.length);
     // a host that could not be read gives no values: a gap, same axis
     if (data.memdata.total) {
         memChart.options.scales.y.max = gb(data.memdata.total);
+        if (!memoryRecorded) {
+            memoryRecorded = true;
+            addRecorded(memChart, 2, gb(data.memdata.total) / 100);
+        }
         addPoint(memChart, data.timeline, [gb(data.memdata.usage)]);
         memNow.textContent = formatNumber(gb(data.memdata.usage)) + " / " + formatNumber(gb(data.memdata.total)) + " GiB";
     } else {

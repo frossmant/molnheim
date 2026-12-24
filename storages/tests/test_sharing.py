@@ -55,7 +55,7 @@ class ClusterStorageTests(TestCase):
 
     def test_inventory_and_warnings(self):
         page = self.client.get(self.url)
-        for label in ("Add Storage Pool", "Set Backup Pool", "Set Media Pool"):
+        for label in ("New storage pool", "Set Backup Pool", "Set Media Pool"):
             self.assertContains(page, label)
         matrix = self.client.get(self.url + "&matrix=1")
         self.assertIn("90 B used · 10 B free · 100 B total", " ".join(matrix.content.decode().split()))

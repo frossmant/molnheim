@@ -113,8 +113,8 @@ class WorkspaceTests(TestCase):
             running = self.client.get(url)
             self.assertContains(running, "12%")
             self.assertContains(running, f'data-url="{reverse("console", args=[self.host.pk, self.vm.uuid])}"')
-            self.assertContains(running, 'data-bs-target="#backups"')
-            self.assertContains(running, " disabled><i", count=3)  # power, settings, operations
+            self.assertContains(running, 'data-bs-target="#backups-dialog"')
+            self.assertContains(running, " disabled><i", count=2)  # power, settings
             self.assertNotContains(page, "instance_status.js")
             self.assertEqual(self.client.get(url, {"fragment": "snapshots"}).status_code, 409)
             check = self.client.get(url, {"fragment": "backup-check"})

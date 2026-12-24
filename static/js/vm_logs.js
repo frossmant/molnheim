@@ -34,7 +34,8 @@
             const logs = await answer.json();
             if (!logs.length) return void note(words.empty);
             rows.replaceChildren(...logs.map(log => {
-                const message = cell(log.message, 'log-message stack-first');
+                const vm = `VM ${words.name}: `;  // this page's VM: said once is enough
+                const message = cell(log.message.startsWith(vm) ? log.message.slice(vm.length) : log.message, 'log-message stack-first');
                 const result = cell('', 'stack-corner');
                 const badge = document.createElement('span');
                 badge.className = log.failed ? 'badge text-bg-danger' : 'badge text-bg-light border';

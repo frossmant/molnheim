@@ -4,18 +4,18 @@
 {% load form_fields %}
 {% if request.user.is_superuser %}
     <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#AddStgPool">
-        <span aria-hidden="true">{% bs_icon 'plus-lg' %}</span> {% trans "Add Storage Pool" %}
+        <span aria-hidden="true">{% bs_icon 'plus-lg' %}</span> {% trans "New storage pool" %}
     </button>
 
     {# one form: a card per pool type, the fields of the chosen one (the others hidden and disabled, so not sent) #}
-    <div class="modal fade" id="AddStgPool" tabindex="-1" aria-labelledby="AddStgPoolLabel" aria-hidden="true"
+    <div class="modal side-dialog" id="AddStgPool" tabindex="-1" aria-labelledby="AddStgPoolLabel" aria-hidden="true"
          {% if form.errors or request.GET.new %}data-open{% endif %}>
         <div class="modal-dialog modal-lg modal-dialog-scrollable modal-fullscreen-sm-down">
             <form method="post" class="modal-content" id="pool-form"{% if ceph_secrets or cluster_dialog %} data-ceph-secrets{% endif %}>{% csrf_token %}
                 <input type="hidden" name="stg_type" value="{{ form.stg_type.value|default:"dir" }}">
                 <div class="modal-header">
                     <div>
-                        <h5 class="modal-title" id="AddStgPoolLabel">{% trans "Add Storage Pool" %}</h5>
+                        <h5 class="modal-title" id="AddStgPoolLabel">{% trans "New storage pool" %}</h5>
                         <div class="small text-body-secondary">{% if cluster_dialog %}{{ scope_title }} · {% trans "All hosts" %}{% else %}{% blocktrans with host=compute.name %}On {{ host }}{% endblocktrans %}{% endif %}</div>
                     </div>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% trans "Close" %}"></button>

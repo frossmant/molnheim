@@ -23,7 +23,8 @@ function formatPercent(value) {
 })();
 
 // labels: one per line. options: max (the y axis top), tooltip(context, text)
-// to add to a point's tooltip text.
+// to add to a point's tooltip text; span: the seconds shown, instead of the last
+// CHART_POINTS readings, with a tick at round times.
 function lineChart(canvas, unit, labels, options) {
     var style = getComputedStyle(document.body);
     var colours = ["--bs-primary-rgb", "--bs-info-rgb"].map(function (name) {
@@ -34,7 +35,7 @@ function lineChart(canvas, unit, labels, options) {
     function withUnit(value, text) {
         return unit === "%" ? formatPercent(value) : text + " " + unit;
     }
-    return new Chart(canvas, {
+    var chart = new Chart(canvas, {
         type: "line",
         data: {
             labels: [],
@@ -45,7 +46,8 @@ function lineChart(canvas, unit, labels, options) {
                     borderColor: "rgb(" + colours[i] + ")",
                     backgroundColor: "rgba(" + colours[i] + ", 0.3)",
                     fill: true,
-                    pointRadius: 2,
+                    pointRadius: options.span ? 0 : 2,
+                    pointHitRadius: 8,
                 };
             }),
         },
@@ -57,6 +59,12 @@ function lineChart(canvas, unit, labels, options) {
                     type: "linear",
                     // a tick at each reading, named by its label
                     afterBuildTicks: function (axis) {
+                        if (options.span) {
+                            var step = [60, 300, 600].find(function (seconds) { return (axis.max - axis.min) / seconds <= 7; }) || 600;
+                            axis.ticks = [];
+                            for (var at = Math.ceil(axis.min / step) * step; at <= axis.max; at += step) axis.ticks.push({value: at});
+                            return;
+                        }
                         axis.ticks = axis.chart.data.datasets[0].data.map(function (point) { return {value: point.x}; });
                     },
                     // a reading's label, unless the next one stands too close for it to be read (a
@@ -65,6 +73,7 @@ function lineChart(canvas, unit, labels, options) {
                         maxRotation: 0,
                         autoSkip: false,
                         callback: function (value, index, ticks) {
+                            if (options.span) return localTime(new Date(value * 1000), "m").split(" ")[1];
                             var next = ticks[index + 1];
                             var room = next && this.getPixelForValue(next.value) - this.getPixelForValue(value);
                             return next && room < TICK_ROOM ? "" : labelAt(this.chart, value);
@@ -92,6 +101,8 @@ function lineChart(canvas, unit, labels, options) {
             },
         },
     });
+    chart.span = options.span;
+    return chart;
 }
 
 // the label of the reading at x (seconds) of chart: the reader's time of it
@@ -108,7 +119,8 @@ function addPoint(chart, label, values, at) {
     chart.data.datasets.forEach(function (set, i) {
         set.data.push({x: x, y: values[i] == null ? null : values[i]});
     });
-    if (chart.data.datasets[0].data.length > CHART_POINTS) {
+    var span = chart.span, points = chart.data.datasets[0].data;
+    if (span ? points[0].x < x - span : points.length > CHART_POINTS) {
         var gone = chart.data.datasets[0].data[0].x;
         chart.data.datasets.forEach(function (set) {
             set.data.shift();
@@ -118,5 +130,15 @@ function addPoint(chart, label, values, at) {
             delete chart.timeLabels[gone];
         }
     }
+    fitSpan(chart);
     chart.update();
+}
+
+// a chart of a span shows what it has of it, five minutes at least
+function fitSpan(chart) {
+    var points = chart.data.datasets[0].data;
+    if (!chart.span || !points.length) return;
+    var last = points[points.length - 1].x;
+    chart.options.scales.x.min = Math.min(points[0].x, last - 300);
+    chart.options.scales.x.max = last;
 }

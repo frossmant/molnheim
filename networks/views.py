@@ -149,7 +149,8 @@ def network(request, compute_id, pool):
 
     if request.method == "POST":
         subject = f"Network {pool}"
-        here = reverse("network", args=[compute_id, pool])
+        from_list = "from_list" in request.POST
+        here = reverse("networks", args=[compute_id]) if from_list else reverse("network", args=[compute_id, pool])
         if "start" in request.POST:
             try:
                 with audit(request, compute, subject, "start"):
@@ -185,6 +186,8 @@ def network(request, compute_id, pool):
                 return HttpResponseRedirect(here)
             except libvirtError as lib_err:
                 messages.error(request, lib_err)
+        if from_list:  # it could not be done: the list says why
+            return HttpResponseRedirect(here)
         # an address of the network by its index (ip_networks), an entry by the address it had
         try:
             ip_index = int(request.POST.get("ip_index", ""))

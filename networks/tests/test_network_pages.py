@@ -42,12 +42,19 @@ class NetworkPageTests(TestCase):
 
     def test_the_list_tells_each_network_mode_and_addresses(self):
         page = self.page(self.client.get(reverse("networks", args=[self.compute.id])))
-        cards = {card.xpath("string(.//div[contains(@class,'card-header')]//a)"): self.text(card)
-                 for card in page.xpath("//div[@class='card h-100']")}
-        self.assertIn("Type NAT Device virbr9 IPv4 192.0.2.0/24 DHCP 192.0.2.10 – 192.0.2.20 "
-                      "IPv6 2001:db8:1::/64 DHCP: fixed addresses only", cards["lab"])
-        self.assertIn("Type Bridge Device br0 Addresses from the outside network", cards["lan"])
-        self.assertIn("Type Macvtap Device eth0 Addresses from the outside network", cards["direct"])
+        rows = {row.xpath("string(td[1]/a)"): self.text(row) for row in page.xpath("//table[contains(@class,'object-list')]/tbody/tr")}
+        self.assertIn("NAT virbr9 192.0.2.0/24 DHCP 192.0.2.10 – 192.0.2.20 "
+                      "2001:db8:1::/64 DHCP: fixed addresses only", rows["lab"])
+        self.assertIn("Bridge br0 from the outside network", rows["lan"])
+        self.assertIn("Macvtap eth0 from the outside network", rows["direct"])
+
+    def test_an_action_of_the_list_comes_back_to_it(self):
+        there, back = (reverse(name, args=args) for name, args in (("network", [self.compute.id, "lab"]), ("networks", [self.compute.id])))
+        with patch("vrtManager.network.wvmNetwork.set_autostart"):
+            self.assertRedirects(self.client.post(there, {"set_autostart": "", "from_list": "1"}), back, fetch_redirect_response=False)
+            self.assertRedirects(self.client.post(there, {"set_autostart": ""}), there, fetch_redirect_response=False)
+        with patch("vrtManager.network.wvmNetwork.stop", side_effect=libvirt.libvirtError("in use")):
+            self.assertRedirects(self.client.post(there, {"stop": "", "from_list": "1"}), back, fetch_redirect_response=False)
 
     def test_a_network_page(self):
         vm = Instance.objects.create(compute=self.compute, name="web", uuid=self.conn.lookupByName("web").UUIDString())

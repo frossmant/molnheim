@@ -4,6 +4,7 @@
 {% load static %}
 {% load bootstrap_icons %}
 {% load operations %}
+{% load l10n %}
 
 {% block title %}{% trans "Overview" %} - {{ compute.name }}{% endblock %}
 
@@ -127,8 +128,9 @@
     </div>
 </div>
 <div class="small text-body-secondary mt-2 mb-4">
-    {% trans "The last 10 readings, one every 5 seconds. Memory in use leaves out the host's buffers and cache." %}
-    <span id="graph_state" data-url="{% url 'compute_graph' compute.id %}" data-average-over="{% trans "average over" %}" data-usage="{% trans "Usage" context "chart" %}" data-updated="{% trans "Updated at %(time)s." %}"
+    {% trans "The last hour, with a reading every 5 seconds while this page is open. Memory in use leaves out the host's buffers and cache." %}
+    {{ load|json_script:"host-load" }}
+    <span id="graph_state" data-memory="{{ host.memory|default:0|unlocalize }}" data-url="{% url 'compute_graph' compute.id %}" data-average-over="{% trans "average over" %}" data-usage="{% trans "Usage" context "chart" %}" data-updated="{% trans "Updated at %(time)s." %}"
         data-stale="{% trans "Not updated since %(time)s: the host did not answer." %}">{% trans "Waiting for the first reading." %}</span>
 </div>
 

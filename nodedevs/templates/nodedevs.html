@@ -16,7 +16,7 @@
     </div>
     {% endif %}
 
-    <input id="filter" class="form-control w-auto mb-3" type="search" placeholder="{% trans "Search devices" %}" aria-label="{% trans "Search devices" %}">
+    <input id="filter"{% if not pci_count and not usb %} hidden{% endif %} class="form-control w-auto mb-3" type="search" placeholder="{% trans "Search devices" %}" aria-label="{% trans "Search devices" %}">
 
     {# on a phone each table keeps the device, what the host has on it and who uses it #}
     <div class="card mb-3">

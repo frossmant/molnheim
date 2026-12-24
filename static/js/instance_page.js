@@ -259,8 +259,7 @@
             warning.hidden = !problem;
             backupForm.hidden = Boolean(problem);
         }
-        on("backups-tab", "shown.bs.tab", checkBackup);
-        if (document.getElementById("backups-tab")?.classList.contains("active")) checkBackup();
+        on("backups-dialog", "show.bs.modal", event => { if (event.target.id === "backups-dialog") checkBackup(); });
         warning.querySelector("button").addEventListener("click", checkBackup);
     }
 
@@ -632,4 +631,9 @@
         var first = document.querySelector("#navbtn [role=tab]");
         if (first) { show_tab(first.getAttribute("data-bs-target")); }
     }
+    // the address follows the tab, so that the page opens there again when it is read again, also after a job
+    document.querySelectorAll("#navbtn [role=tab]").forEach(tab => {
+        tab.addEventListener("shown.bs.tab", () => history.replaceState(history.state, "", tab.dataset.bsTarget));
+        if (tab.dataset.bsTarget === location.hash) addEventListener("load", () => setTimeout(() => window.scrollTo(0, 0)));  // not to the pane, past the VM's name
+    });
 })();

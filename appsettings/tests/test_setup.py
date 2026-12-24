@@ -42,9 +42,14 @@ class SetupTests(TestCase):
 
     def test_it_is_hidden_for_everyone_and_shown_again_in_settings(self):
         self.assertContains(self.client.get("/"), "setup-checklist")
-        self.client.post(reverse("hide_setup"))
+        page = self.client.post(reverse("hide_setup"), follow=True)
         self.assertIsNone(self.left())
         self.assertEqual(AppSettings.objects.get(key="SETUP_CHECKLIST").value, "False")
+        self.assertContains(page, "Settings, General shows it again.")
+        self.assertContains(page, 'name="show">Undo</button>')
+        self.client.post(reverse("hide_setup"), {"show": ""})
+        self.assertTrue(self.left())
+        self.client.post(reverse("hide_setup"))
         self.client.post(reverse("appsettings"), {"SETUP_CHECKLIST": "True", "was-SETUP_CHECKLIST": "False"})
         self.assertTrue(self.left())
         self.client.force_login(User.objects.create_user("plain"))

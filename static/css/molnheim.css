@@ -882,9 +882,9 @@ body .badge:is([data-state],.job-state,.bg-success,.text-bg-success,.bg-success-
 
 .object-heading h1 { font-size:var(--text-xl); }
 .object-heading :is(.btn,.form-control) { font-size:var(--text-sm); padding:.3rem .6rem; }
-#vm-summary { border:0; background:transparent; }
-#vm-summary > .card-body { padding:0 0 .65rem !important; }
-#vm-summary > .card-footer { background:none; padding:0 !important; border:0; }
+:is(#vm-summary,#vm-limited) { border:0; background:transparent; }
+:is(#vm-summary,#vm-limited) > .card-body { padding:0 0 .65rem !important; }
+:is(#vm-summary,#vm-limited) > .card-footer { background:none; padding:0 !important; border:0; }
 .object-tabs,#navbtn.object-tabs {
     display:flex; flex-wrap:nowrap; align-items:center; overflow-x:auto; white-space:nowrap;
     gap:.25rem; padding:0 !important; margin:0 0 1rem; border-bottom:1px solid var(--bs-border-color);
@@ -1233,20 +1233,20 @@ html[data-density=compact] .molnheim-nav .nav-link { padding-block:.32rem; }
 
 /* The VM page: its name, state, buttons and tabs stay while the page scrolls beneath them. */
 @media (min-width:768px) and (min-height:600px) {
-    #vm-summary { position:sticky; top:var(--navbar-height,0px); z-index:1010; background:var(--bs-body-bg) !important; border-radius:0 !important; padding-top:.75rem; }
-    html:has(#vm-summary) { scroll-padding-top:calc(var(--navbar-height,0px) + 8.5rem); }
-    .fleet-results:has(#vm-summary) { padding-top:.5rem; }
+    :is(#vm-summary,#vm-limited) { position:sticky; top:var(--navbar-height,0px); z-index:1010; background:var(--bs-body-bg) !important; border-radius:0 !important; padding-top:.75rem; }
+    html:has(#vm-summary,#vm-limited) { scroll-padding-top:calc(var(--navbar-height,0px) + 8.5rem); }
+    .fleet-results:has(#vm-summary,#vm-limited) { padding-top:.5rem; }
 }
 /* Its settings and large operations open at the side, so that the page stays in view. */
 @media (min-width:576px) {
-    :is(#settings-dialog,#migrate-dialog,#clone-dialog,#snapshots-dialog,#vm-panel) .modal-dialog { margin:0 0 0 auto; width:100%; height:100dvh; min-height:0; max-height:none; align-items:stretch; }
-    :is(#settings-dialog,#migrate-dialog,#clone-dialog,#snapshots-dialog,#vm-panel) .modal-content { max-height:none; height:100%; border-width:0 0 0 1px; border-radius:var(--radius-lg) 0 0 var(--radius-lg); }
+    :is(#settings-dialog,#migrate-dialog,#clone-dialog,#snapshots-dialog,#backups-dialog,#vm-panel,.side-dialog) .modal-dialog { margin:0 0 0 auto; width:100%; height:100dvh; min-height:0; max-height:none; align-items:stretch; }
+    :is(#settings-dialog,#migrate-dialog,#clone-dialog,#snapshots-dialog,#backups-dialog,#vm-panel,.side-dialog) .modal-content { max-height:none; height:100%; border-width:0 0 0 1px; border-radius:var(--radius-lg) 0 0 var(--radius-lg); }
 }
-#settings-dialog, #vm-panel { --bs-modal-width:54rem; }
+#settings-dialog, #backups-dialog, #vm-panel { --bs-modal-width:54rem; }
 #settings-dialog .modal-body { padding-top:0; }
-body:has(.vm-operation.show) > .modal-backdrop { --bs-backdrop-opacity:.25; }
+body:has(.vm-operation.show,.side-dialog.show) > .modal-backdrop { --bs-backdrop-opacity:.25; }
 @media (prefers-reduced-motion:no-preference) {
-    :is(#settings-dialog,#migrate-dialog,#clone-dialog,#snapshots-dialog,#vm-panel).show .modal-content { animation:panel-side .2s ease-out; }
+    :is(#settings-dialog,#migrate-dialog,#clone-dialog,#snapshots-dialog,#backups-dialog,#vm-panel,.side-dialog).show .modal-content { animation:panel-side .2s ease-out; }
     @keyframes panel-side { from { opacity:0; translate:2.5rem 0; } }
 }
 
@@ -1635,3 +1635,21 @@ code { color:inherit; }
 #vm-panel-alone { white-space:nowrap; }
 .host-page .card > .list-group { padding-bottom:.5rem; }
 #main .host-page .list-group-item { background:none; }
+
+/* a new network, pool, volume, interface, filter or secret, at the side of the list it goes into */
+.side-dialog { --bs-modal-width:42rem; }
+@media (min-width:576px) { .side-dialog > .modal-dialog { max-width:min(var(--bs-modal-width),calc(100vw - 3rem)); } }
+.side-dialog .modal-body { overflow-y:auto; }
+
+/* pages that lead to each other: the same tabs as a host's and a VM's */
+#main .nav-tabs { --bs-nav-tabs-border-width:0; gap:.25rem; border-bottom:1px solid var(--bs-border-color); }
+#main .nav-tabs .nav-link { font-size:var(--text-sm); padding:.55rem .7rem; border:0; border-bottom:3px solid transparent; border-radius:0; margin:0; background:none; color:var(--bs-secondary-color); }
+#main .nav-tabs :is(.nav-link:hover,.nav-link.active) { color:var(--bs-body-color); border-bottom-color:var(--bs-primary); }
+#main .nav-tabs .nav-link.active { font-weight:600; }
+.host-nav .dropdown-toggle { background:none; }
+.object-tabs .dropdown-menu a { display:flex; gap:.5rem; align-items:center; border:0; padding:.45rem 1rem; }
+.object-tabs .dropdown-menu a[aria-current] { font-weight:600; }
+
+/* a host's networks and storage pools */
+.object-list td .small { line-height:1.35; }
+.object-list .pool-space { min-width:12rem; }

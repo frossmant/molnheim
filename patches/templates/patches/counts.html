@@ -1,6 +1,6 @@
 {% load i18n %}{# what a PatchState misses, as badges #}
 {% if state.read_at is None %}<span class="text-body-secondary">{% trans "Not read yet" %}</span>{% else %}
 {% if state.security %}<span class="badge text-bg-warning"><i class="bi bi-shield-exclamation" aria-hidden="true"></i> {% blocktrans count counter=state.security %}{{ counter }} security patch{% plural %}{{ counter }} security patches{% endblocktrans %}</span>{% endif %}
-{% if state.other %}<span class="badge text-bg-secondary">{% blocktrans count counter=state.other %}{{ counter }} other patch{% plural %}{{ counter }} other patches{% endblocktrans %}</span>{% endif %}
+{% if state.other %}<span class="badge text-bg-light border">{% blocktrans count counter=state.other %}{{ counter }} other patch{% plural %}{{ counter }} other patches{% endblocktrans %}</span>{% endif %}
 {% if not state.total %}<span class="badge text-bg-success"><i class="bi bi-shield-check" aria-hidden="true"></i> {% trans "No patch missing" %}</span>{% endif %}
 {% if state.reboot %}<span class="badge text-bg-info"><i class="bi bi-arrow-clockwise" aria-hidden="true"></i> {% trans "Restart needed" %}</span>{% endif %}{% endif %}

@@ -4,6 +4,16 @@
 
 ### Fixes
 
+- Open the backups of a VM at the side, from Operations, as its snapshots.
+- Open the forms for a new network, storage pool, volume, interface, filter and secret at the side, and ask before what was typed is lost.
+- Show a host's networks and storage pools as lists, with their actions on the row.
+- Put a host's interfaces, filters, secrets and devices behind More.
+- Start a host's graphs with its last hour.
+- Keep a VM's name, buttons and tabs in place while a job holds it, and open its page on the tab it was left on.
+- Leave the VM's name out of its own log lines.
+- Use the same tabs on all pages.
+- Say how the setup checklist comes back when it is hidden, with an Undo.
+- Do not say that no device matches the search when the host has none.
 - Open a host's diagnostics, its maintenance and bulk migration, and the question before it is removed beside the page one is on.
 - Say "Remove from panel" and not "Delete" when a host is removed.
 - Tell a reason that several hosts have for not taking a VM once.

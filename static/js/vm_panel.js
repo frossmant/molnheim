@@ -8,7 +8,7 @@
     const body = dialog.querySelector('.modal-body');
     const page = document.getElementById('vm-panel-page');
     const alone = document.getElementById('vm-panel-alone');  // the page shown, by itself
-    let opener, loads, leaving, trail;
+    let opener, loads, leaving, trail, under;
     const shown = () => body.querySelector('iframe:not(.coming)');
     const inside = frame => { try { return frame?.contentDocument?.body; } catch { return null; } };
     const unsaved = () => inside(shown())?.ownerDocument.defaultView.unsavedForms;
@@ -90,6 +90,9 @@
         if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
         event.preventDefault();
         link.closest('dialog')?.close();  // the drawer of what goes on would lie over it
+        // from a dialog of the page: that makes way, and comes back when the panel closes
+        under = link.closest('.modal');
+        bootstrap.Modal.getInstance(under)?.hide();
         opener = link;
         loads = 0;
         leaving = false;
@@ -137,6 +140,8 @@
     });
     dialog.addEventListener('hidden.bs.modal', () => {
         body.replaceChildren();
+        if (under && loads > 1) history.replaceState(history.state, '', '#' + under.id.replace('-dialog', ''));  // the page opens it again
+        else if (under) bootstrap.Modal.getOrCreateInstance(under).show();
         if (opener.isConnected) opener.focus();
         const closed = new CustomEvent('vm-panel-closed', {bubbles: true, cancelable: true, detail: {changed: loads > 1}});
         if (opener.dispatchEvent(closed) && loads > 1) location.reload();  // a form was sent: what it changed may show here

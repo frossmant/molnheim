@@ -8,7 +8,7 @@
     </button>
 
     {# one form: a card per type, the fields of the chosen one (the others hidden and disabled, so not sent) #}
-    <div class="modal fade" id="AddInterface" tabindex="-1" aria-labelledby="AddInterfaceLabel" aria-hidden="true"
+    <div class="modal side-dialog" id="AddInterface" tabindex="-1" aria-labelledby="AddInterfaceLabel" aria-hidden="true"
          {% if form.errors %}data-open{% endif %}>
         <div class="modal-dialog modal-lg modal-dialog-scrollable modal-fullscreen-sm-down">
             <form method="post" class="modal-content" id="interface-form">{% csrf_token %}

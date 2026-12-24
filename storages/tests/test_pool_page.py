@@ -245,9 +245,9 @@ class PoolApiTests(TestCase):
         self.conn.update_volumes.assert_not_called()
 
 class PoolListTests(TestCase):
-    """The pool list: a card per pool with its state, autostart, path and space; a stopped pool's space is not zero."""
+    """The pool list: a row per pool with its state, autostart, path and space; a stopped pool's space is not zero."""
 
-    def test_cards(self):
+    def test_rows(self):
         compute = Compute.objects.create(name="pl", hostname="192.0.2.23", login="root", password="", type=1)
         self.client.force_login(get_user_model().objects.create_superuser("pl-admin", "pl@example.com", "pw"))
         pools = [
@@ -262,11 +262,14 @@ class PoolListTests(TestCase):
             storages.return_value.get_storages_info.return_value = pools
             storages.return_value.get_secrets_info.return_value = []
             page = html.fromstring(self.client.get(reverse("storages", args=[compute.pk])).content)
-        cards = [" ".join(" ".join(card.itertext()).split()) for card in page.xpath("//div[@class='card h-100']")]
-        self.assertEqual(cards, [
-            "default Host pool Active Autostart Type dir Path /var/lib/libvirt/images Volumes 3 40 B used · 60 B free · 100 B total",
-            "ceph-vms Host pool Active Type rbd Path vms Volumes 9 95 B used · 5 B free · 100 B total",
-            "backup Host pool Stopped Type dir Path /srv/backup Volumes – Space unavailable while stopped",
+        rows = page.xpath("//table[contains(@class,'object-list')]/tbody/tr")
+        self.assertEqual([" ".join(" ".join(text for cell in row.xpath("td[position()<6]") for text in cell.itertext()).split()) for row in rows], [
+            "default /var/lib/libvirt/images Active dir Host pool 3 40 B used · 60 B free · 100 B total",
+            "ceph-vms vms Autostart off Active rbd Host pool 9 95 B used · 5 B free · 100 B total",
+            "backup /srv/backup Autostart off Stopped dir Host pool – Space unavailable while stopped",
         ])
+        # what may be done with each, as on its page
+        self.assertEqual([row.xpath(".//td[6]//button/@name") for row in rows],
+                         [["stop", "unset_autostart"], ["stop", "set_autostart"], ["start", "set_autostart", "delete"]])
         self.assertEqual(page.xpath("//div[contains(@class,'progress-bar')]/@class"),
                          ["progress-bar ", "progress-bar bg-danger"])

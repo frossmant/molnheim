@@ -1,6 +1,9 @@
 """What a new installation still lacks, on an administrator's dashboard until all of it is done or the list is hidden."""
+from django.contrib import messages
+from django.middleware.csrf import get_token
 from django.shortcuts import redirect
 from django.urls import reverse
+from django.utils.html import format_html
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 from django_otp import user_has_device
@@ -53,7 +56,13 @@ def checklist(user):
 @superuser_only
 @require_POST
 def hide(request):
-    """For everyone; the Settings page's switch shows it again."""
-    with audit(request, None, "Settings", "hide the setup checklist"):
-        AppSettings.objects.filter(key=KEY).update(value="False")
+    """For everyone; the Settings page's switch shows it again, or at once the message's Undo (show)."""
+    show = "show" in request.POST
+    with audit(request, None, "Settings", "show the setup checklist" if show else "hide the setup checklist"):
+        AppSettings.objects.filter(key=KEY).update(value=str(show))
+    if not show:
+        messages.info(request, format_html(
+            '{} <form method="post" action="{}" class="d-inline"><input type="hidden" name="csrfmiddlewaretoken" value="{}">'
+            '<button class="btn btn-sm btn-link py-0" name="show">{}</button></form>',
+            _("The setup checklist is hidden. Settings, General shows it again."), reverse("hide_setup"), get_token(request), _("Undo")))
     return redirect("index")

@@ -1,7 +1,7 @@
 {% load i18n common_tags operations %}{# the schedules and the backups of a VM (vmbackups.utils.vm_tab), all from the database #}
 {% if backups.schedules %}
 <p class="small mt-3 mb-0">{% trans "Schedules:" %}
-    {% for policy in backups.schedules %}<a href="{% url 'vmbackups:policy' policy.id %}">{{ policy.name }}</a> ({{ policy.time|time:"H:i" }}){% if not policy.enabled %} <span class="badge text-bg-secondary">{% trans "Disabled" %}</span>{% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}
+    {% for policy in backups.schedules %}<a href="{% url 'vmbackups:policy' policy.id %}" data-own-panel="{% trans 'Backups' %}">{{ policy.name }}</a> ({{ policy.time|time:"H:i" }}){% if not policy.enabled %} <span class="badge text-bg-secondary">{% trans "Disabled" %}</span>{% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}
 </p>
 {% endif %}
 {% if backups.rows %}

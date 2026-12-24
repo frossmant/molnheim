@@ -197,6 +197,7 @@ def storages(request, compute_id):
         records = {r.name: r for r in PoolSharing.objects.filter(
             cluster__name=compute.cluster, cluster__customer=compute.customer, cluster__datacenter=compute.site_name)}
         for pool in storages:
+            pool["managed"] = managed_pool(compute, pool["name"])
             record = records.get(pool["name"])
             if record and record.mode == "local":
                 pool["sharing"] = _("Local")
@@ -277,13 +278,14 @@ def storage(request, compute_id, pool):
 
     if request.method == "POST":
         subject = f"Storage pool {pool}"
+        back = reverse("storages", args=[compute_id]) if "from_list" in request.POST else request.get_full_path()
         if {"use_iso", "reset_iso"} & request.POST.keys() or (
                 managed and {"stop", "delete", "set_autostart", "unset_autostart"} & request.POST.keys()):
             return HttpResponseBadRequest(_("Manage backup and media pools in Cluster Storage."))
         if "start" in request.POST:
             with audit(request, compute, subject, "start"):
                 conn.start()
-            return HttpResponseRedirect(request.get_full_path())
+            return HttpResponseRedirect(back)
         # stopped or deleted only while no job (a download, a copy) works in it
         in_pool = pool_stop_claims(compute, pool)
         if "stop" in request.POST:
@@ -292,7 +294,7 @@ def storage(request, compute_id, pool):
                     conn.stop()
             except OperationError as err:  # a running VM's disk is in it
                 messages.error(request, str(err))
-            return HttpResponseRedirect(request.get_full_path())
+            return HttpResponseRedirect(back)
         if "delete" in request.POST:
             try:
                 with claims.hold(in_pool), audit(request, compute, subject, "delete"):
@@ -300,16 +302,16 @@ def storage(request, compute_id, pool):
                     conn.delete()
             except OperationError as err:  # a VM names it for a disk
                 messages.error(request, str(err))
-                return HttpResponseRedirect(request.get_full_path())
+                return HttpResponseRedirect(back)
             return HttpResponseRedirect(reverse("storages", args=[compute_id]))
         if "set_autostart" in request.POST:
             with audit(request, compute, subject, "autostart on"):
                 conn.set_autostart(1)
-            return HttpResponseRedirect(request.get_full_path())
+            return HttpResponseRedirect(back)
         if "unset_autostart" in request.POST:
             with audit(request, compute, subject, "autostart off"):
                 conn.set_autostart(0)
-            return HttpResponseRedirect(request.get_full_path())
+            return HttpResponseRedirect(back)
         if "del_volume" in request.POST:
             volname = request.POST.get("volname", "")
             try:

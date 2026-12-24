@@ -8,7 +8,7 @@
     </button>
 
     {# one form: a card per mode, the fields of the chosen one (the others hidden and disabled, so not sent) #}
-    <div class="modal fade" id="AddNetPool" tabindex="-1" aria-labelledby="AddNetPoolLabel" aria-hidden="true"
+    <div class="modal side-dialog" id="AddNetPool" tabindex="-1" aria-labelledby="AddNetPoolLabel" aria-hidden="true"
          {% if form.errors %}data-open{% endif %}>
         <div class="modal-dialog modal-lg modal-dialog-scrollable modal-fullscreen-sm-down">
             <form method="post" class="modal-content" id="network-form">{% csrf_token %}

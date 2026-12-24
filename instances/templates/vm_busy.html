@@ -4,6 +4,7 @@
 {% block title %}{{ instance.name }}{% endblock %}
 {% block page_header %}{% endblock %}
 {% block content %}
+{% if current_vm and not instance.is_template %}<div class="mb-3"><a class="small text-break" href="{% url 'instances:index' %}?{{ scope_query }}"><i class="bi bi-diagram-3" aria-hidden="true"></i> {{ scope_title }}</a></div>{% endif %}
 <section class="card mb-3" aria-labelledby="vm-name" id="vm-limited">
   <div class="card-body p-3">
     <div class="d-flex flex-wrap flex-sm-nowrap justify-content-between align-items-start gap-2">
@@ -19,19 +20,22 @@
       {% if show_details and not restarting %}<div class="vm-actions d-flex flex-wrap gap-2 justify-content-sm-end">
         {% if console_open %}<button type="button" class="btn btn-sm btn-primary" data-url="{% url 'console' instance.compute_id instance.uuid %}" data-window="console-{{ instance.uuid }}"><i class="bi bi-terminal" aria-hidden="true"></i> {% trans "Console" %}</button>{% endif %}
         {% if locked.power %}<button type="button" class="btn btn-sm btn-outline-secondary" disabled><i class="bi bi-lock" aria-hidden="true"></i> {% trans "Power" %}</button>{% endif %}
-        {% if locked.settings %}<button type="button" class="btn btn-sm btn-outline-secondary" disabled><i class="bi bi-lock" aria-hidden="true"></i> {% trans "Settings" %}</button>
-        <button type="button" class="btn btn-sm btn-outline-secondary" disabled><i class="bi bi-lock" aria-hidden="true"></i> {% trans "Operations" %}</button>{% endif %}
+        {% if locked.settings %}<button type="button" class="btn btn-sm btn-outline-secondary" disabled><i class="bi bi-lock" aria-hidden="true"></i> {% trans "Settings" %}</button>{% endif %}
       </div>{% endif %}
     </div>
-    <div id="vm-job" class="mt-3" data-stale="{% trans 'VM job status unavailable. Retrying automatically.' %}" role="status">{% include "vm_job_progress.html" %}</div>
   </div>
-  {% if show_details %}<div class="card-footer p-1"><ul class="nav object-tabs gap-1 p-1 small" id="navbtn" role="tablist" aria-label="{% trans "Virtual machine" %}">
+  {% if show_details %}<div class="card-footer p-1"><div class="nav object-tabs gap-1 p-1 small" id="navbtn"><ul class="tab-list" role="tablist" aria-label="{% trans "Virtual machine" %}">
     <li class="nav-item" role="presentation"><button class="nav-link px-2 active" id="overview-tab" data-bs-toggle="pill" data-bs-target="#overview" type="button" role="tab" aria-controls="overview" aria-selected="true"><i class="bi bi-grid" aria-hidden="true"></i> {% trans "Overview" %}</button></li>
     {% if not instance.is_template %}<li class="nav-item" role="presentation"><button class="nav-link px-2" id="graphics-tab" data-bs-toggle="pill" data-bs-target="#graphics" type="button" role="tab" aria-controls="graphics" aria-selected="false"><i class="bi bi-bar-chart-line" aria-hidden="true"></i> {% trans "Resources" %}</button></li>{% endif %}
-    {% if backups %}<li class="nav-item" role="presentation"><button class="nav-link px-2" id="backups-tab" data-bs-toggle="pill" data-bs-target="#backups" type="button" role="tab" aria-controls="backups" aria-selected="false"><i class="bi bi-archive" aria-hidden="true"></i> {% trans "Backups" %}</button></li>{% endif %}
     {% if request.user.is_superuser and not instance.is_template %}<li class="nav-item" role="presentation"><button class="nav-link px-2" id="logs-tab" data-bs-toggle="pill" data-bs-target="#logs" type="button" role="tab" aria-controls="logs" aria-selected="false"><i class="bi bi-journal-text" aria-hidden="true"></i> {% trans "Logs" %}</button></li>{% endif %}
-  </ul></div>{% endif %}
+    </ul>
+    {% if backups %}<div class="dropdown" id="vm-operations">
+      <button type="button" class="nav-link dropdown-toggle px-2" data-bs-toggle="dropdown" data-bs-popper-config='{"strategy":"fixed"}' aria-expanded="false"><i class="bi bi-layers" aria-hidden="true"></i> {% trans "Operations" %}</button>
+      <ul class="dropdown-menu dropdown-menu-end shadow-sm"><li><button class="dropdown-item" id="backups-tab" type="button" aria-haspopup="dialog" aria-controls="backups-dialog" data-bs-toggle="modal" data-bs-target="#backups-dialog"><i class="bi bi-archive" aria-hidden="true"></i> {% trans "Backups" %}</button></li></ul>
+    </div>{% endif %}
+  </div></div>{% endif %}
 </section>
+<div id="vm-job" data-stale="{% trans 'VM job status unavailable. Retrying automatically.' %}" role="status">{% include "vm_job_progress.html" %}</div>
 {% if show_details %}
 <div class="tab-content">
 <div class="tab-pane active" id="overview" role="tabpanel" aria-labelledby="overview-tab">
@@ -65,9 +69,9 @@
   <select class="form-select form-select-sm w-auto mb-3" id="usage-range" aria-controls="usage-past">{% include "instances/usage_ranges.html" with hours=24 %}</select>
   <div id="usage-past" data-usage="{% url 'instances:usage' instance.id %}">{% include "instances/usage_charts.html" %}</div>
 </div>{% endif %}
-{% if backups %}<div class="tab-pane" id="backups" role="tabpanel" aria-labelledby="backups-tab"><div class="card card-body pt-0">{% include "vmbackups/vm_backups.html" %}</div></div>{% endif %}
 {% if request.user.is_superuser and not instance.is_template %}{% include "instances/logs_tab.html" %}{% endif %}
 </div>
+{% if backups %}{% include "instances/operation_dialog.html" with operation="backups" heading=_("Backups") pane="vmbackups/vm_pane.html" %}{% endif %}
 {% endif %}
 {% endblock %}
 {% block script %}<script src="{% static 'js/vm_job_status.js' %}" defer></script>

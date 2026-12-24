@@ -420,6 +420,9 @@ def overview(request, compute_id):
         if not context["connected"]:
             context["hint"] = diagnostics.hint(compute.connection_error)
         return render(request, "computes/diagnostics.html", context)
+    # the load of the last hour, before the page's own readings: when, CPU % and memory %
+    context["load"] = [[round(at.timestamp()), cpu, memory] for at, cpu, memory in HostSample.objects.filter(
+        compute=compute, at__gte=timezone.now() - timedelta(hours=1)).order_by("at").values_list("at", "cpu", "memory")]
     context.update(fleet_tree.detail(request, compute))
     return render(request, "overview.html", context)
 

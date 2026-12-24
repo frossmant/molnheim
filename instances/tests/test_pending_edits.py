@@ -78,7 +78,7 @@ class PendingEditsTestCase(TestCase):
         self.assertTrue(doc.xpath("//*[@id='settings']//*[@id='options']//*[@id='rename-vm']"))
         self.assertTrue(doc.xpath("//*[@id='advanced']//*[@id='options-crash']"))
         self.assertEqual(set(doc.xpath("//*[@id='vm-operations']//button[@data-operation]/@aria-controls")),
-                         {"snapshots-dialog", "migrate-dialog", "clone-dialog"})
+                         {"snapshots-dialog", "backups-dialog", "migrate-dialog", "clone-dialog"})
         self.assertTrue(doc.xpath("//*[@id='vm-operations']//a[@data-delete-dialog]"))
         self.assertNotIn("Review destruction", doc.text_content())
         self.assertTrue(doc.xpath("//*[@id='vm-operations']//a[@data-vm-panel][contains(@href,'/schedule/')]"))

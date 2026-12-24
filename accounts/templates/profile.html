@@ -8,6 +8,8 @@
 
 {% block page_heading %}{% trans "Profile" %}{% endblock page_heading %}
 
+{% block page_header %}{% if not request.in_panel %}{{ block.super }}{% endif %}{% endblock %}{# the panel is headed so #}
+
 {% block content %}
 <div class="page-flat">
 <div class="row g-4">
@@ -147,7 +149,7 @@
             <h2 class="h5 mb-0">{% trans "Single sign-on" %}</h2>
             {% if identity %}<span class="badge text-bg-success">{% trans "Connected" %}</span>
             <form method="post" action="{% url 'accounts:oidc_unlink' %}" class="ms-auto">{% csrf_token %}<button class="btn btn-sm btn-outline-secondary">{% trans "Disconnect" %}</button></form>
-            {% else %}<a class="btn btn-sm btn-outline-primary ms-auto" href="{% url 'accounts:oidc_link' %}">{% trans "Connect" %}</a>{% endif %}
+            {% else %}<a class="btn btn-sm btn-outline-primary ms-auto" target="_top" href="{% url 'accounts:oidc_link' %}">{% trans "Connect" %}</a>{% endif %}
         </div></section>
         {% endif %}
 
@@ -159,7 +161,7 @@
                 </button>
             </div>
             <div class="card-body small text-body-secondary">{% blocktrans %}A token lets a script or a tool use the REST API as you, without your password or OTP: send it as <code>Authorization: Token &lt;token&gt;</code>. A password change does not delete tokens: delete a token you no longer use, or one that may have leaked.{% endblocktrans %}</div>
-            {% if request.is_secure %}<a class="mx-3 my-2" href="{% url 'accounts:pair' %}">{% trans "Pair a device" %}</a>{% endif %}
+            {% if request.is_secure %}<a class="mx-3 my-2" target="_top" href="{% url 'accounts:pair' %}">{% trans "Pair a device" %}</a>{% endif %}
             <div class="list-group list-group-flush">{% include "api_token_list.html" %}</div>
             <div class="collapse" id="create-api-token">
                 <form method="post" action="{% url 'accounts:api_token_create' %}" class="card-body border-top" aria-label="{% trans 'Create an API token' %}">

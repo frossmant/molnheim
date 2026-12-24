@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Molnheim\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 18:29+0000\n"
+"POT-Creation-Date: 2026-12-24 19:05+0000\n"
 "PO-Revision-Date: 2026-11-25 04:30+0000\n"
 "Last-Translator: \n"
 "Language-Team: Ukrainian\n"
@@ -52,7 +52,7 @@ msgstr "Запит відхилено."
 msgid "User"
 msgstr "Користувач"
 
-#: accounts/forms.py:24 accounts/templates/profile.html:107
+#: accounts/forms.py:24 accounts/templates/profile.html:109
 #: admin/templates/admin/logs.html:41 admin/templates/admin/logs.html:51
 #: instances/templates/instance.html:9 instances/templates/vm_busy.html:28
 #: operations/notify.py:56 power/templates/power/index.html:31
@@ -109,10 +109,11 @@ msgstr "Знімки"
 #: instances/templates/instances/scheduled.html:34
 #: instances/templates/instances/setup_checklist.html:12
 #: instances/templates/instances/snapshot_schedules.html:5
-#: instances/templates/vm_busy.html:31 templates/attention.html:33
-#: templates/base.html:47 templates/fleet_context.html:7
-#: templates/fleet_context.html:18 templates/navbar.html:35
-#: templates/panel_backup.html:3 vmbackups/templates/vmbackups/files.html:4
+#: instances/templates/vm_busy.html:31 molnheim/common_tags.py:90
+#: templates/attention.html:33 templates/base.html:47
+#: templates/fleet_context.html:7 templates/fleet_context.html:18
+#: templates/navbar.html:35 templates/panel_backup.html:3
+#: vmbackups/templates/vmbackups/files.html:4
 #: vmbackups/templates/vmbackups/index.html:9
 #: vmbackups/templates/vmbackups/index.html:11
 #: vmbackups/templates/vmbackups/index.html:22
@@ -231,7 +232,7 @@ msgstr "через рік"
 #: accounts/forms.py:89 accounts/templates/account.html:31
 #: accounts/templates/api_token_list.html:19
 #: accounts/templates/api_token_list.html:20
-#: accounts/templates/passkey_list.html:5 accounts/templates/profile.html:27
+#: accounts/templates/passkey_list.html:5 accounts/templates/profile.html:29
 #: admin/templates/admin/user_form.html:22
 #: admin/templates/admin/user_list.html:60
 msgid "never"
@@ -436,7 +437,7 @@ msgstr ""
 msgid "Passkey"
 msgstr "Ключ доступу"
 
-#: accounts/passkeys.py:97 accounts/templates/profile.html:139
+#: accounts/passkeys.py:97 accounts/templates/profile.html:141
 msgid "The passkey could not be added. Try again."
 msgstr "Не вдалося додати ключ доступу. Спробуйте ще раз."
 
@@ -722,7 +723,7 @@ msgid "Version, disk space, job worker and SSH host keys"
 msgstr "Версія, місце на диску, обробник завдань і ключі хостів SSH"
 
 #: accounts/rights.py:223 accounts/templates/account.html:18
-#: accounts/templates/profile.html:20 admin/forms.py:215
+#: accounts/templates/profile.html:22 admin/forms.py:215
 #: admin/templates/admin/user_list.html:24
 #: admin/templates/admin/user_list.html:30 admin/views.py:482
 msgid "Superuser"
@@ -737,7 +738,7 @@ msgid "Extra permissions"
 msgstr "Додаткові дозволи"
 
 #: accounts/rights.py:238 accounts/templates/account.html:20
-#: accounts/templates/profile.html:22 admin/forms.py:238
+#: accounts/templates/profile.html:24 admin/forms.py:238
 #: admin/templates/admin/user_list.html:24
 #: admin/templates/admin/user_list.html:32
 msgid "Template editor"
@@ -806,7 +807,7 @@ msgstr "Заблоковано"
 msgid "Sign-in locked"
 msgstr "Вхід заблоковано"
 
-#: accounts/templates/account.html:31 accounts/templates/profile.html:27
+#: accounts/templates/account.html:31 accounts/templates/profile.html:29
 #: admin/templates/admin/user_form.html:22
 #: admin/templates/admin/user_list.html:60
 msgid "Last login"
@@ -862,12 +863,12 @@ msgid "VMs"
 msgstr "ВМ"
 
 #: accounts/templates/account.html:60 accounts/templates/account.html:106
-#: accounts/templates/profile.html:118
+#: accounts/templates/profile.html:120
 msgid "SSH keys"
 msgstr "SSH-ключі"
 
 #: accounts/templates/account.html:61 accounts/templates/account.html:116
-#: accounts/templates/profile.html:156 templates/api_docs.html:23
+#: accounts/templates/profile.html:158 templates/api_docs.html:23
 msgid "API tokens"
 msgstr "API-токени"
 
@@ -912,14 +913,14 @@ msgstr "Вилучити в користувача"
 msgid "No VMs."
 msgstr "Немає ВМ."
 
-#: accounts/templates/account.html:111 accounts/templates/profile.html:135
+#: accounts/templates/account.html:111 accounts/templates/profile.html:137
 msgid "Passkeys"
 msgstr "Ключі доступу"
 
 #: accounts/templates/accounts/change_password_form.html:5
 #: accounts/templates/accounts/change_password_form.html:17
 #: accounts/templates/accounts/change_password_form.html:72
-#: accounts/templates/profile.html:48 admin/templates/admin/user_form.html:35
+#: accounts/templates/profile.html:50 admin/templates/admin/user_form.html:35
 #: admin/templates/admin/user_password_form.html:5
 #: admin/templates/admin/user_password_form.html:7
 #: admin/templates/admin/user_password_form.html:49
@@ -1123,7 +1124,7 @@ msgstr "Увійти з ключем доступу"
 
 #: accounts/templates/accounts/otp_enroll.html:3
 #: accounts/templates/accounts/otp_enroll.html:4
-#: accounts/templates/profile.html:42
+#: accounts/templates/profile.html:44
 msgid "Set up two-factor sign-in"
 msgstr "Налаштувати двофакторний вхід"
 
@@ -1171,7 +1172,7 @@ msgid "Open the link from the mail to see the OTP QR code."
 msgstr "Відкрийте посилання з листа, щоб побачити QR-код OTP."
 
 #: accounts/templates/accounts/pair.html:3
-#: accounts/templates/accounts/pair.html:4 accounts/templates/profile.html:162
+#: accounts/templates/accounts/pair.html:4 accounts/templates/profile.html:164
 msgid "Pair a device"
 msgstr "Під’єднати пристрій"
 
@@ -1437,64 +1438,66 @@ msgid "No passkeys."
 msgstr "Немає ключів доступу."
 
 #: accounts/templates/profile.html:7 accounts/templates/profile.html:9
-#: templates/api_docs.html:16 templates/navbar.html:81
+#: instances/templates/instances/setup_checklist.html:12
+#: molnheim/common_tags.py:80 templates/api_docs.html:16
+#: templates/navbar.html:81 templates/navbar.html:85
 msgid "Profile"
 msgstr "Профіль"
 
-#: accounts/templates/profile.html:29
+#: accounts/templates/profile.html:31
 msgid "Edit user info form"
 msgstr "Форма редагування даних користувача"
 
-#: accounts/templates/profile.html:32
+#: accounts/templates/profile.html:34
 msgid "Save profile"
 msgstr "Зберегти профіль"
 
-#: accounts/templates/profile.html:37
+#: accounts/templates/profile.html:39
 msgid "Sign out other sessions"
 msgstr "Завершити інші сеанси"
 
-#: accounts/templates/profile.html:41
+#: accounts/templates/profile.html:43
 msgid "Two-factor sign-in is on."
 msgstr "Двофакторний вхід увімкнено."
 
-#: accounts/templates/profile.html:56 appsettings/templates/appsettings.html:14
+#: accounts/templates/profile.html:58 appsettings/templates/appsettings.html:14
 msgid "Appearance"
 msgstr "Вигляд"
 
-#: accounts/templates/profile.html:58 accounts/templates/profile.html:75
-#: accounts/templates/profile.html:89
+#: accounts/templates/profile.html:60 accounts/templates/profile.html:77
+#: accounts/templates/profile.html:91
 msgid "Saved"
 msgstr "Збережено"
 
-#: accounts/templates/profile.html:58 accounts/templates/profile.html:75
-#: accounts/templates/profile.html:89
+#: accounts/templates/profile.html:60 accounts/templates/profile.html:77
+#: accounts/templates/profile.html:91
 msgid "Not saved."
 msgstr "Не збережено."
 
-#: accounts/templates/profile.html:59
+#: accounts/templates/profile.html:61
 msgid "My theme"
 msgstr "Моя тема"
 
-#: accounts/templates/profile.html:61 accounts/templates/profile.html:78
-#: accounts/templates/profile.html:100
+#: accounts/templates/profile.html:63 accounts/templates/profile.html:80
+#: accounts/templates/profile.html:102
 #: appsettings/migrations/0031_language.py:5
 msgid "Use panel default"
 msgstr "Використовувати тему панелі"
 
-#: accounts/templates/profile.html:62
+#: accounts/templates/profile.html:64
 msgid "Light or dark, as this computer"
 msgstr "Світла або темна, як на цьому комп’ютері"
 
-#: accounts/templates/profile.html:68
+#: accounts/templates/profile.html:70
 msgid "In light mode"
 msgstr "У світлому режимі"
 
-#: accounts/templates/profile.html:70
+#: accounts/templates/profile.html:72
 msgid "In dark mode"
 msgstr "У темному режимі"
 
-#: accounts/templates/profile.html:73 accounts/templates/profile.html:83
-#: accounts/templates/profile.html:113
+#: accounts/templates/profile.html:75 accounts/templates/profile.html:85
+#: accounts/templates/profile.html:115
 #: appsettings/templates/appsettings.html:92
 #: computes/templates/computes/form.html:74
 #: instances/templates/instances/cloud_template.html:11
@@ -1529,61 +1532,61 @@ msgstr "У темному режимі"
 msgid "Save"
 msgstr "Зберегти"
 
-#: accounts/templates/profile.html:76 appsettings/migrations/0031_language.py:5
+#: accounts/templates/profile.html:78 appsettings/migrations/0031_language.py:5
 #: appsettings/templates/appsettings.html:17 operations/models.py:195
 #: operations/notify_forms.py:27
 msgid "Language"
 msgstr "Мова"
 
-#: accounts/templates/profile.html:88
+#: accounts/templates/profile.html:90
 msgid "Workspace preferences"
 msgstr "Налаштування робочого простору"
 
-#: accounts/templates/profile.html:91
+#: accounts/templates/profile.html:93
 msgid "Display density"
 msgstr "Щільність відображення"
 
-#: accounts/templates/profile.html:93
+#: accounts/templates/profile.html:95
 msgid "Comfortable"
 msgstr "Простора"
 
-#: accounts/templates/profile.html:94
+#: accounts/templates/profile.html:96
 msgid "Compact"
 msgstr "Компактна"
 
-#: accounts/templates/profile.html:98
+#: accounts/templates/profile.html:100
 msgid "VM list"
 msgstr "Список ВМ"
 
-#: accounts/templates/profile.html:101 appsettings/views.py:76
+#: accounts/templates/profile.html:103 appsettings/views.py:78
 msgid "Group by host"
 msgstr "Групувати за хостом"
 
-#: accounts/templates/profile.html:102 appsettings/views.py:76
+#: accounts/templates/profile.html:104 appsettings/views.py:78
 msgid "One list"
 msgstr "Один список"
 
-#: accounts/templates/profile.html:105
+#: accounts/templates/profile.html:107
 msgid "Group Health results by"
 msgstr "Групувати результати стану за"
 
-#: accounts/templates/profile.html:108 templates/health_filters.html:21
+#: accounts/templates/profile.html:110 templates/health_filters.html:21
 msgid "Finding"
 msgstr "Знахідка"
 
-#: accounts/templates/profile.html:120 accounts/views.py:225
+#: accounts/templates/profile.html:122 accounts/views.py:225
 msgid "Add SSH key"
 msgstr "Додати SSH-ключ"
 
-#: accounts/templates/profile.html:123
+#: accounts/templates/profile.html:125
 msgid "Offered when you create a VM and on a VM's Console tab."
 msgstr "Доступні під час створення ВМ та на вкладці консолі."
 
-#: accounts/templates/profile.html:126
+#: accounts/templates/profile.html:128
 msgid "Add key to user form"
 msgstr "Форма додавання ключа користувачеві"
 
-#: accounts/templates/profile.html:129
+#: accounts/templates/profile.html:131
 #: instances/templates/add_instance_cdrom.html:39
 #: instances/templates/add_instance_network_block.html:56
 #: instances/templates/add_instance_owner_block.html:37
@@ -1595,7 +1598,7 @@ msgstr "Форма додавання ключа користувачеві"
 msgid "Add"
 msgstr "Додати"
 
-#: accounts/templates/profile.html:136
+#: accounts/templates/profile.html:138
 msgid ""
 "Sign in with this device's fingerprint, face or PIN, or with a security key, "
 "instead of the password and the one-time code. It needs the panel's address "
@@ -1605,31 +1608,31 @@ msgstr ""
 "ключа безпеки замість пароля й одноразового коду. Адресою панелі має бути "
 "ім’я з HTTPS."
 
-#: accounts/templates/profile.html:139
+#: accounts/templates/profile.html:141
 msgid "No passkey was added."
 msgstr "Ключ доступу не додано."
 
-#: accounts/templates/profile.html:139
+#: accounts/templates/profile.html:141
 msgid "This device or key has a passkey here already."
 msgstr "Цей пристрій або ключ уже має тут ключ доступу."
 
-#: accounts/templates/profile.html:140
+#: accounts/templates/profile.html:142
 msgid "Name, such as Work laptop"
 msgstr "Назва, наприклад «Робочий ноутбук»"
 
-#: accounts/templates/profile.html:140
+#: accounts/templates/profile.html:142
 msgid "Name of the passkey"
 msgstr "Назва ключа доступу"
 
-#: accounts/templates/profile.html:141
+#: accounts/templates/profile.html:143
 msgid "Add a passkey"
 msgstr "Додати ключ доступу"
 
-#: accounts/templates/profile.html:147
+#: accounts/templates/profile.html:149
 msgid "Single sign-on"
 msgstr "Єдиний вхід"
 
-#: accounts/templates/profile.html:148
+#: accounts/templates/profile.html:150
 #: computes/templates/computes/diagnostics.html:12
 #: computes/templates/computes/state_badge.html:2
 #: console/templates/console-vnc.html:13
@@ -1639,20 +1642,20 @@ msgstr "Єдиний вхід"
 msgid "Connected"
 msgstr "Під’єднано"
 
-#: accounts/templates/profile.html:149
+#: accounts/templates/profile.html:151
 msgid "Disconnect"
 msgstr "Від’єднати"
 
-#: accounts/templates/profile.html:150 console/templates/console-vnc.html:84
+#: accounts/templates/profile.html:152 console/templates/console-vnc.html:84
 msgid "Connect"
 msgstr "Під’єднатися"
 
-#: accounts/templates/profile.html:158 accounts/templates/profile.html:165
+#: accounts/templates/profile.html:160 accounts/templates/profile.html:167
 #: accounts/views.py:152 accounts/views.py:167
 msgid "Create an API token"
 msgstr "Створити API-токен"
 
-#: accounts/templates/profile.html:161
+#: accounts/templates/profile.html:163
 msgid ""
 "A token lets a script or a tool use the REST API as you, without your "
 "password or OTP: send it as <code>Authorization: Token &lt;token&gt;</code>. "
@@ -1664,7 +1667,7 @@ msgstr ""
 "token&gt;</code>. Зміна пароля не видаляє токени: видаліть токен, яким ви "
 "більше не користуєтеся або який міг потрапити до сторонніх."
 
-#: accounts/templates/profile.html:168
+#: accounts/templates/profile.html:170
 #: instances/templates/instances/new_vm.html:29
 #: storages/templates/create_stg_vol_block.html:70 templates/fleet_tree.html:33
 #: templates/fleet_tree.html:42 templates/placement.html:27
@@ -2001,7 +2004,7 @@ msgstr ""
 "Вибір охоплює все всередині, зокрема групи та віртуальні машини, додані "
 "пізніше."
 
-#: admin/templates/admin/group_form.html:79
+#: admin/templates/admin/group_form.html:79 appsettings/views.py:76
 #: computes/templates/computes/form.html:38 instances/heatmap.py:50
 #: instances/levels.py:151 instances/levels.py:152 instances/levels.py:166
 msgid "Default"
@@ -2186,7 +2189,8 @@ msgstr "Активні завдання"
 
 #: admin/templates/admin/health.html:21 admin/templates/admin/health.html:23
 #: admin/templates/admin/health.html:27 appsettings/views.py:65
-#: instances/workspace.py:44 operations/templates/operations/job.html:12
+#: instances/templates/dashboard.html:163 instances/workspace.py:44
+#: operations/templates/operations/job.html:12
 #: operations/templates/operations/jobs.html:9
 #: operations/templates/operations/jobs.html:11
 #: operations/templates/operations/jobs.html:36 templates/navbar.html:46
@@ -2201,7 +2205,7 @@ msgstr "Завдання"
 #: operations/templates/operations/job.html:163 operations/views.py:87
 #: templates/panel_backup.html:19 vmbackups/models.py:132
 #: vmbackups/models.py:276 vmbackups/templates/vmbackups/index.html:129
-#: vmbackups/templates/vmbackups/policy.html:39
+#: vmbackups/templates/vmbackups/policy.html:55
 #: vmbackups/templates/vmbackups/state.html:1
 msgid "Failed"
 msgstr "Помилка"
@@ -2311,7 +2315,7 @@ msgstr "Дата"
 msgid "IP"
 msgstr "IP"
 
-#: admin/templates/admin/logs.html:42 instances/templates/dashboard.html:166
+#: admin/templates/admin/logs.html:42 instances/templates/dashboard.html:172
 #: instances/templates/instances/logs_tab.html:10
 #: operations/templates/notify/sent.html:16
 msgid "Message"
@@ -2319,8 +2323,8 @@ msgstr "Повідомлення"
 
 #: admin/templates/admin/logs.html:43
 #: instances/templates/instances/logs_tab.html:11
-#: vmbackups/templates/vmbackups/policy.html:67
-#: vmbackups/templates/vmbackups/policy.html:71
+#: vmbackups/templates/vmbackups/policy.html:83
+#: vmbackups/templates/vmbackups/policy.html:87
 msgid "Result"
 msgstr "Результат"
 
@@ -3543,6 +3547,152 @@ msgstr "Рядків журналу на сторінці"
 msgid "On the Logs page"
 msgstr "На сторінці журналів"
 
+#: appsettings/migrations/0040_plain_names.py:6
+msgid "Automatic clone names"
+msgstr "Автоматичні назви клонів"
+
+#: appsettings/migrations/0040_plain_names.py:7
+msgid "Prefix of clone names"
+msgstr "Префікс назв клонів"
+
+#: appsettings/migrations/0040_plain_names.py:8
+#: console/templates/console-vnc.html:35
+msgid "Clip to the window"
+msgstr "Обрізати по вікну"
+
+#: appsettings/migrations/0040_plain_names.py:9
+msgid "Fit the guest's screen"
+msgstr "Підлаштувати екран гостя"
+
+#: appsettings/migrations/0040_plain_names.py:10
+msgid "Scale to the window"
+msgstr "Масштабувати до вікна"
+
+#: appsettings/migrations/0040_plain_names.py:11
+#: console/templates/console-vnc.html:43
+msgid "View only"
+msgstr "Лише перегляд"
+
+#: appsettings/migrations/0040_plain_names.py:12
+#: computes/templates/overview.html:145
+#: instances/templates/create_instance_w1.html:32
+msgid "Architecture"
+msgstr "Архітектура"
+
+#: appsettings/migrations/0040_plain_names.py:13
+msgid "CD-ROM drive"
+msgstr "Привід CD-ROM"
+
+#: appsettings/migrations/0040_plain_names.py:14 instances/forms.py:170
+#: instances/templates/create_instance_w2.html:121
+msgid "CPU mode"
+msgstr "Режим CPU"
+
+#: appsettings/migrations/0040_plain_names.py:15 instances/drift.py:11
+#: instances/forms.py:165 instances/rules.py:203
+#: instances/templates/create_instance_w2.html:103
+#: instances/templates/instances/settings_tab.html:109
+msgid "Firmware"
+msgstr "Мікропрограма"
+
+#: appsettings/migrations/0040_plain_names.py:16 instances/forms.py:212
+#: instances/templates/create_instance_w2.html:405
+msgid "Input device"
+msgstr "Пристрій введення"
+
+#: appsettings/migrations/0040_plain_names.py:17 instances/drift.py:11
+#: instances/fixes.py:119 instances/fixes.py:121 instances/fixes.py:122
+#: instances/rules.py:202 instances/templates/create_instance_w1.html:40
+msgid "Machine type"
+msgstr "Тип машини"
+
+#: appsettings/migrations/0040_plain_names.py:18 instances/drift.py:13
+msgid "Network card"
+msgstr "Мережева карта"
+
+#: appsettings/migrations/0040_plain_names.py:19
+msgid "Video device"
+msgstr "Відеопристрій"
+
+#: appsettings/migrations/0040_plain_names.py:20 instances/rules.py:228
+#: instances/rules.py:323
+msgid "Disk bus"
+msgstr "Шина диска"
+
+#: appsettings/migrations/0040_plain_names.py:21 instances/rules.py:232
+#: instances/rules.py:324
+msgid "Disk cache"
+msgstr "Кеш диска"
+
+#: appsettings/migrations/0040_plain_names.py:22
+msgid "Blocks of zeros"
+msgstr "Блоки нулів"
+
+#: appsettings/migrations/0040_plain_names.py:23
+msgid "Discard (TRIM)"
+msgstr "Discard (TRIM)"
+
+#: appsettings/migrations/0040_plain_names.py:24 instances/rules.py:231
+msgid "Disk format"
+msgstr "Формат диска"
+
+#: appsettings/migrations/0040_plain_names.py:25 instances/rules.py:236
+#: instances/rules.py:326
+msgid "Disk I/O mode"
+msgstr "Режим введення-виведення диска"
+
+#: appsettings/migrations/0040_plain_names.py:26
+msgid "Group of disk files (GID)"
+msgstr "Група файлів дисків (GID)"
+
+#: appsettings/migrations/0040_plain_names.py:27
+msgid "Owner of disk files (UID)"
+msgstr "Власник файлів дисків (UID)"
+
+#: appsettings/migrations/0040_plain_names.py:28
+msgid "SCSI controller"
+msgstr "Контролер SCSI"
+
+#: appsettings/migrations/0040_plain_names.py:29
+msgid "Keep finished jobs (days)"
+msgstr "Зберігати завершені завдання (днів)"
+
+#: appsettings/migrations/0040_plain_names.py:30
+msgid "Keep logs (days)"
+msgstr "Зберігати журнали (днів)"
+
+#: appsettings/migrations/0040_plain_names.py:31
+msgid "Failed sign-ins allowed"
+msgstr "Дозволено невдалих входів"
+
+#: appsettings/migrations/0040_plain_names.py:32
+msgid "Locked for (minutes)"
+msgstr "Блокування (хвилин)"
+
+#: appsettings/migrations/0040_plain_names.py:33
+msgid "Show quota numbers"
+msgstr "Показувати числа квоти"
+
+#: appsettings/migrations/0040_plain_names.py:34
+msgid "Root password on Access"
+msgstr "Пароль root на вкладці «Доступ»"
+
+#: appsettings/migrations/0040_plain_names.py:35
+msgid "SSH keys on Access"
+msgstr "Ключі SSH на вкладці «Доступ»"
+
+#: appsettings/migrations/0040_plain_names.py:36
+msgid "Free space, at least GiB"
+msgstr "Вільне місце, щонайменше ГіБ"
+
+#: appsettings/migrations/0040_plain_names.py:37
+msgid "Free space (%)"
+msgstr "Вільне місце (%)"
+
+#: appsettings/migrations/0040_plain_names.py:38
+msgid "Jobs at the same time"
+msgstr "Одночасні завдання"
+
 #: appsettings/models.py:13
 msgid "key"
 msgstr "ключ"
@@ -3596,7 +3746,7 @@ msgstr "Щодня о"
 msgid "Backup already requested or running."
 msgstr "Резервне копіювання вже запитано або виконується."
 
-#: appsettings/panel_backup.py:94 appsettings/views.py:155
+#: appsettings/panel_backup.py:94 appsettings/views.py:161
 #, python-format
 msgid "Saved: %(settings)s"
 msgstr "Збережено: %(settings)s"
@@ -3679,7 +3829,7 @@ msgstr "Стежте за обладнанням хостів"
 msgid "Disks, fans, temperatures and power supplies, over SSH."
 msgstr "Диски, вентилятори, температури й блоки живлення, через SSH."
 
-#: appsettings/templates/appsettings.html:4
+#: appsettings/templates/appsettings.html:4 molnheim/common_tags.py:88
 #: templates/administration_menu.html:4 templates/administration_menu.html:5
 #: templates/navbar.html:71 templates/navbar.html:72 templates/vm_panel.html:3
 msgid "Administration"
@@ -3692,7 +3842,7 @@ msgstr "Адміністрування"
 #: instances/templates/vm_busy.html:22 instances/templates/vm_busy.html:47
 #: molnheim/common_tags.py:48 patches/templates/patches/index.html:15
 #: templates/dock.html:29 templates/tuning_checks.html:10
-#: vmbackups/templates/vmbackups/policy.html:76
+#: vmbackups/views.py:731
 msgid "Settings"
 msgstr "Налаштування"
 
@@ -3794,45 +3944,57 @@ msgstr "Моніторинг"
 msgid "A host is short of"
 msgstr "Хосту бракує"
 
-#: appsettings/views.py:86
+#: appsettings/views.py:79
+msgid "No CD-ROM drive"
+msgstr "Без приводу CD-ROM"
+
+#: appsettings/views.py:80
+msgid "No input device"
+msgstr "Без пристрою введення"
+
+#: appsettings/views.py:81
+msgid "No video device"
+msgstr "Без відеопристрою"
+
+#: appsettings/views.py:92
 #, python-format
 msgid "%(setting)s takes at most %(length)s characters"
 msgstr "%(setting)s: не більше %(length)s символів"
 
-#: appsettings/views.py:91
+#: appsettings/views.py:97
 #, python-format
 msgid "Unknown theme: %(theme)s"
 msgstr "Невідома тема: %(theme)s"
 
-#: appsettings/views.py:95
+#: appsettings/views.py:101
 #, python-format
 msgid "%(setting)s must be a whole number between %(low)s and %(high)s"
 msgstr "%(setting)s: має бути ціле число від %(low)s до %(high)s"
 
-#: appsettings/views.py:98
+#: appsettings/views.py:104
 #, python-format
 msgid "%(setting)s must be one of %(choices)s"
 msgstr "%(setting)s: має бути одним із значень %(choices)s"
 
-#: appsettings/views.py:102
+#: appsettings/views.py:108
 #, python-format
 msgid "%(setting)s takes letters, digits and '-' only"
 msgstr "%(setting)s: лише літери, цифри та '-'"
 
-#: appsettings/views.py:111
+#: appsettings/views.py:117
 msgid "Disk I/O native needs disk cache none or directsync"
 msgstr "Для введення-виведення native потрібен кеш диска none або directsync"
 
-#: appsettings/views.py:157 appsettings/views.py:208
+#: appsettings/views.py:163 appsettings/views.py:214
 msgid "Nothing changed"
 msgstr "Нічого не змінено"
 
-#: appsettings/views.py:167 storages/sharing.py:420 vrtManager/nodedevs.py:294
+#: appsettings/views.py:173 storages/sharing.py:420 vrtManager/nodedevs.py:294
 #: vrtManager/nodedevs.py:333
 msgid "Other"
 msgstr "Інше"
 
-#: appsettings/views.py:206
+#: appsettings/views.py:212
 msgid "Saved. The next reading comes within five minutes."
 msgstr "Збережено. Наступне зчитування буде протягом п’яти хвилин."
 
@@ -4632,8 +4794,8 @@ msgstr[3] "Запропоновані міграції (%(counter)s)"
 #: vmbackups/templates/vmbackups/index.html:63
 #: vmbackups/templates/vmbackups/index.html:113
 #: vmbackups/templates/vmbackups/index.html:147
-#: vmbackups/templates/vmbackups/policy.html:20
-#: vmbackups/templates/vmbackups/policy.html:67
+#: vmbackups/templates/vmbackups/policy.html:36
+#: vmbackups/templates/vmbackups/policy.html:83
 msgid "VM"
 msgstr "ВМ"
 
@@ -4663,11 +4825,11 @@ msgstr "Мігрувати перелічені ВМ?"
 #: computes/templates/computes/bulk_migrate.html:39
 #: instances/remediation.py:115 templates/tuning.html:39
 msgid ""
-"The worker runs one job at a time: set Worker Concurrency to 2 or more on "
-"the Settings page."
+"The worker runs one job at a time: set “Jobs at the same time” to 2 or more "
+"in Settings, Jobs and history."
 msgstr ""
-"Обробник виконує одне завдання за раз: задайте «Паралельність обробника» 2 "
-"або більше на сторінці налаштувань."
+"Виконавець виконує одне завдання за раз: установіть «Одночасні завдання» на "
+"2 або більше в розділі «Налаштування», «Завдання та історія»."
 
 #: computes/templates/computes/balance.html:150
 msgid ""
@@ -5937,11 +6099,6 @@ msgstr "Обладнання"
 msgid "Processor"
 msgstr "Процесор"
 
-#: computes/templates/overview.html:145
-#: instances/templates/create_instance_w1.html:32
-msgid "Architecture"
-msgstr "Архітектура"
-
 #: computes/templates/overview.html:153
 msgid "Physical cores"
 msgstr "Фізичні ядра"
@@ -6210,17 +6367,9 @@ msgstr "Вписати у вікно"
 msgid "Resize the VM's screen to the window"
 msgstr "Змінити розмір екрана ВМ під вікно"
 
-#: console/templates/console-vnc.html:35
-msgid "Clip to the window"
-msgstr "Обрізати по вікну"
-
 #: console/templates/console-vnc.html:39
 msgid "Drag to move a clipped screen"
 msgstr "Перетягніть, щоб пересунути обрізаний екран"
-
-#: console/templates/console-vnc.html:43
-msgid "View only"
-msgstr "Лише перегляд"
 
 #: console/templates/console-vnc.html:47
 msgid "Show a dot when the VM hides the cursor"
@@ -6455,7 +6604,7 @@ msgstr "Працюють не зі збереженими налаштуванн
 
 #: instances/attention.py:111
 #: instances/templates/instances/notifications.html:71
-#: molnheim/common_tags.py:197 templates/attention_row.html:32
+#: molnheim/common_tags.py:220 templates/attention_row.html:32
 #: templates/fleet_tree.html:46
 msgid "Guest agent channel missing"
 msgstr "Немає каналу гостьового агента"
@@ -6463,7 +6612,7 @@ msgstr "Немає каналу гостьового агента"
 #: instances/attention.py:111 instances/rules.py:421
 #: instances/templates/instances/notifications.html:71
 #: instances/templates/instances/overview_summary.html:11
-#: molnheim/common_tags.py:197 templates/attention_row.html:32
+#: molnheim/common_tags.py:220 templates/attention_row.html:32
 #: templates/fleet_tree.html:46
 msgid "Guest agent not connected"
 msgstr "Гостьовий агент не під’єднано"
@@ -6584,18 +6733,6 @@ msgstr "Модель процесора"
 msgid "CPU topology"
 msgstr "Топологія процесора"
 
-#: instances/drift.py:11 instances/fixes.py:119 instances/fixes.py:121
-#: instances/fixes.py:122 instances/rules.py:202
-#: instances/templates/create_instance_w1.html:40
-msgid "Machine type"
-msgstr "Тип машини"
-
-#: instances/drift.py:11 instances/forms.py:165 instances/rules.py:203
-#: instances/templates/create_instance_w2.html:103
-#: instances/templates/instances/settings_tab.html:109
-msgid "Firmware"
-msgstr "Мікропрограма"
-
 #: instances/drift.py:12 instances/templates/instances/settings_tab.html:113
 msgid "Boot order"
 msgstr "Порядок завантаження"
@@ -6609,10 +6746,6 @@ msgstr "Функції Hyper-V"
 #: instances/templates/instances/settings_tab.html:516
 msgid "Display adapter"
 msgstr "Відеоадаптер"
-
-#: instances/drift.py:13
-msgid "Network card"
-msgstr "Мережева карта"
 
 #: instances/drift.py:14 instances/templates/instances/network_tab.html:60
 msgid "Host device"
@@ -7109,10 +7242,6 @@ msgstr "Виберіть розмір у цілих MB, до 99999999 GB."
 msgid "TPM 2.0"
 msgstr "TPM 2.0"
 
-#: instances/forms.py:170 instances/templates/create_instance_w2.html:121
-msgid "CPU mode"
-msgstr "Режим CPU"
-
 #: instances/forms.py:173 instances/own_vm.py:82 instances/rules.py:195
 #: instances/templates/create_instance_w2.html:49
 #: instances/templates/instances/overview_summary.html:17
@@ -7217,10 +7346,6 @@ msgstr "Шаблон cloud-init"
 #: instances/forms.py:211 instances/templates/create_instance_w2.html:421
 msgid "Cloud-init seed"
 msgstr "Початкові дані (seed) cloud-init"
-
-#: instances/forms.py:212 instances/templates/create_instance_w2.html:405
-msgid "Input device"
-msgstr "Пристрій введення"
 
 #: instances/forms.py:213 instances/templates/create_instance_w2.html:386
 #: vrtManager/nodedevs.py:30
@@ -8058,7 +8183,7 @@ msgstr "Може відкривати консоль без пароля"
 #: instances/models.py:889 instances/templates/vm_busy.html:12
 #: operations/views.py:87 templates/panel_backup.html:20
 #: vmbackups/models.py:132 vmbackups/models.py:276
-#: vmbackups/templates/vmbackups/policy.html:41
+#: vmbackups/templates/vmbackups/policy.html:57
 msgid "Running"
 msgstr "Виконується"
 
@@ -8068,7 +8193,7 @@ msgstr "Постійний"
 
 #: instances/models.py:889 instances/templates/instances/vm_list.html:64
 #: vmbackups/models.py:132 vmbackups/models.py:276
-#: vmbackups/templates/vmbackups/policy.html:40
+#: vmbackups/templates/vmbackups/policy.html:56
 msgid "Skipped"
 msgstr "Пропущено"
 
@@ -8403,29 +8528,13 @@ msgstr "Відсутні виправлення безпеки"
 msgid "Restart needed after patches"
 msgstr "Потрібен перезапуск після виправлень"
 
-#: instances/rules.py:228 instances/rules.py:323
-msgid "Disk bus"
-msgstr "Шина диска"
-
 #: instances/rules.py:229
 msgid "Disk stored as"
 msgstr "Диск зберігається як"
 
-#: instances/rules.py:231
-msgid "Disk format"
-msgstr "Формат диска"
-
-#: instances/rules.py:232 instances/rules.py:324
-msgid "Disk cache"
-msgstr "Кеш диска"
-
 #: instances/rules.py:234 instances/rules.py:325
 msgid "Disk discard"
 msgstr "Discard диска"
-
-#: instances/rules.py:236 instances/rules.py:326
-msgid "Disk I/O mode"
-msgstr "Режим введення-виведення диска"
 
 #: instances/rules.py:238
 msgid "Media in the drive"
@@ -9727,8 +9836,8 @@ msgstr "Переглянути все"
 msgid "Manage hosts"
 msgstr "Керувати хостами"
 
-#: instances/templates/dashboard.html:43 templates/dock.html:4
-#: templates/navbar.html:56 templates/navbar.html:64
+#: instances/templates/dashboard.html:43 instances/templates/dashboard.html:165
+#: templates/dock.html:4 templates/navbar.html:56 templates/navbar.html:64
 msgid "Alarms"
 msgstr "Сповіщення"
 
@@ -9857,7 +9966,7 @@ msgid "Connection history"
 msgstr "Історія підключень"
 
 #: instances/templates/dashboard.html:132
-#: instances/templates/dashboard.html:164
+#: instances/templates/dashboard.html:170
 #: vmbackups/templates/vmbackups/index.html:147
 #: vmbackups/templates/vmbackups/index.html:154
 #: vmbackups/templates/vmbackups/vm_backups.html:11
@@ -9919,11 +10028,27 @@ msgid ""
 msgstr "Увімкніть перемикач шаблону в налаштуваннях вимкненої ВМ."
 
 #: instances/templates/dashboard.html:160
-#: instances/templates/dashboard.html:162
-msgid "System events"
-msgstr "Системні події"
+#: instances/templates/dashboard.html:168
+msgid "Recent activity"
+msgstr "Останні події"
 
-#: instances/templates/dashboard.html:165
+#: instances/templates/dashboard.html:161
+msgid "Show"
+msgstr "Показати"
+
+#: instances/templates/dashboard.html:162
+#: instances/templates/instances/vm_list.html:10
+#: operations/templates/notify/sent.html:11
+#: operations/templates/notify/target.html:37 operations/views.py:87
+#: storages/templates/storage.html:131 templates/common/grid_controls.html:9
+msgid "All"
+msgstr "Усі"
+
+#: instances/templates/dashboard.html:164
+msgid "Changes"
+msgstr "Зміни"
+
+#: instances/templates/dashboard.html:171
 #: operations/templates/notify/targets.html:11
 #: vmbackups/templates/vmbackups/index.html:117
 #: vmbackups/templates/vmbackups/index.html:155
@@ -9934,7 +10059,17 @@ msgstr "Системні події"
 msgid "Target"
 msgstr "Сховище"
 
-#: instances/templates/dashboard.html:175
+#: instances/templates/dashboard.html:179
+#: instances/templates/instances/dashboard_jobs.html:6
+#: instances/templates/instances/snapshot_schedule.html:25
+#: molnheim/common_tags.py:79 operations/templates/operations/jobs.html:76
+#: operations/views.py:130 templates/dock_job.html:1
+#: vmbackups/templates/vmbackups/policy.html:73
+#: vmbackups/templates/vmbackups/policy.html:87
+msgid "Job"
+msgstr "Завдання"
+
+#: instances/templates/dashboard.html:181
 msgid "No events yet."
 msgstr "Подій ще немає."
 
@@ -11799,7 +11934,7 @@ msgid "Notifications"
 msgstr "Повідомлення"
 
 #: instances/templates/instances/notifications.html:8
-#: molnheim/common_tags.py:190
+#: molnheim/common_tags.py:213
 msgid ""
 "The running configuration of this virtual machine differs from its saved "
 "settings."
@@ -12344,7 +12479,7 @@ msgstr "Вимкнено"
 msgid "No schedule takes snapshots of this VM."
 msgstr "Жоден розклад не робить знімків цієї ВМ."
 
-#: instances/templates/instances/scheduled.html:34 molnheim/common_tags.py:81
+#: instances/templates/instances/scheduled.html:34 molnheim/common_tags.py:104
 #: vmbackups/templates/vmbackups/policies.html:6
 #: vmbackups/templates/vmbackups/policy.html:8
 #: vmbackups/templates/vmbackups/policy_new.html:5
@@ -12902,7 +13037,7 @@ msgstr ""
 #: instances/templates/instances/snapshot_schedule.html:8
 #: instances/templates/instances/snapshot_schedules.html:4
 #: instances/templates/instances/snapshot_schedules.html:5
-#: molnheim/common_tags.py:81 vmbackups/templates/vmbackups/policies.html:10
+#: molnheim/common_tags.py:104 vmbackups/templates/vmbackups/policies.html:10
 msgid "Snapshot schedules"
 msgstr "Розклади знімків"
 
@@ -12948,14 +13083,8 @@ msgstr "Знімок"
 msgid "State"
 msgstr "Стан"
 
-#: instances/templates/instances/snapshot_schedule.html:25
-#: operations/views.py:130 vmbackups/templates/vmbackups/policy.html:57
-#: vmbackups/templates/vmbackups/policy.html:71
-msgid "Job"
-msgstr "Завдання"
-
 #: instances/templates/instances/snapshot_schedule.html:26
-#: vmbackups/templates/vmbackups/policy.html:42
+#: vmbackups/templates/vmbackups/policy.html:58
 msgid "No run"
 msgstr "Не запускався"
 
@@ -12964,7 +13093,7 @@ msgid "Delete this schedule? Its snapshots stay on the VMs."
 msgstr "Видалити цей розклад? Його знімки залишаться на ВМ."
 
 #: instances/templates/instances/snapshot_schedule.html:27
-#: vmbackups/templates/vmbackups/policy.html:84
+#: vmbackups/templates/vmbackups/policy.html:27
 msgid "Delete schedule"
 msgstr "Видалити розклад"
 
@@ -13294,13 +13423,6 @@ msgstr "Час відповіді диска"
 #: instances/templates/instances/vm_list.html:7
 msgid "VM states"
 msgstr "Стани ВМ"
-
-#: instances/templates/instances/vm_list.html:10
-#: operations/templates/notify/sent.html:11
-#: operations/templates/notify/target.html:37 operations/views.py:87
-#: storages/templates/storage.html:131 templates/common/grid_controls.html:9
-msgid "All"
-msgstr "Усі"
 
 #: instances/templates/instances/vm_list.html:21
 msgid "Views"
@@ -14900,7 +15022,19 @@ msgstr "Підключення"
 msgid "Patch management"
 msgstr "Керування виправленнями"
 
-#: molnheim/common_tags.py:82 vmbackups/templates/vmbackups/index.html:23
+#: molnheim/common_tags.py:78 templates/tuning_checks.html:18
+#: vmbackups/templates/vmbackups/delete_form.html:4
+#: vmbackups/templates/vmbackups/delete_form.html:6
+#: vmbackups/templates/vmbackups/delete_form.html:7
+#: vmbackups/templates/vmbackups/delete_form.html:8
+#: vmbackups/templates/vmbackups/delete_form.html:9
+#: vmbackups/templates/vmbackups/index.html:82
+#: vmbackups/templates/vmbackups/restore.html:10
+#: vmbackups/templates/vmbackups/restore_steps.html:17
+msgid "Restore"
+msgstr "Відновити"
+
+#: molnheim/common_tags.py:105 vmbackups/templates/vmbackups/index.html:23
 #: vmbackups/templates/vmbackups/index.html:60
 #: vmbackups/templates/vmbackups/target.html:8
 #: vmbackups/templates/vmbackups/target.html:10
@@ -14911,7 +15045,7 @@ msgstr "Керування виправленнями"
 msgid "Backup targets"
 msgstr "Сховища резервних копій"
 
-#: molnheim/common_tags.py:179
+#: molnheim/common_tags.py:202
 #, python-format
 msgid "%(percent)s%%"
 msgstr "%(percent)s%%"
@@ -18586,8 +18720,8 @@ msgid "Possible orphan"
 msgstr "Можливо, покинутий"
 
 #: storages/sharing.py:419 storages/templates/shared_pools.html:14
-#: vmbackups/templates/vmbackups/policy.html:67
-#: vmbackups/templates/vmbackups/policy.html:70
+#: vmbackups/templates/vmbackups/policy.html:83
+#: vmbackups/templates/vmbackups/policy.html:86
 msgid "Backup"
 msgstr "Резервна копія"
 
@@ -20468,13 +20602,6 @@ msgstr "Вибрати «%(key)s» для %(vm)s"
 msgid "How to fix"
 msgstr "Як виправити"
 
-#: templates/tuning_checks.html:18
-#: vmbackups/templates/vmbackups/delete_form.html:4
-#: vmbackups/templates/vmbackups/restore.html:10
-#: vmbackups/templates/vmbackups/restore_steps.html:17
-msgid "Restore"
-msgstr "Відновити"
-
 #: templates/vm_panel.html:8
 msgid "Open the VM"
 msgstr "Відкрити ВМ"
@@ -21384,7 +21511,7 @@ msgstr "Резервні копії, відсутні в сховищі %(target
 msgid "Files of these backups are missing from the target: %(backups)s"
 msgstr "Файли цих резервних копій відсутні в сховищі: %(backups)s"
 
-#: vmbackups/models.py:132 vmbackups/templates/vmbackups/policy.html:38
+#: vmbackups/models.py:132 vmbackups/templates/vmbackups/policy.html:54
 msgid "Backed up"
 msgstr "Резервну копію створено"
 
@@ -21757,7 +21884,7 @@ msgstr ""
 "зараз у розділі «Захист»."
 
 #: vmbackups/templates/vmbackups/policies.html:17
-#: vmbackups/templates/vmbackups/policy.html:15
+#: vmbackups/templates/vmbackups/policy.html:31
 #, python-format
 msgid "Last day"
 msgid_plural "Last %(days)s days"
@@ -21821,37 +21948,48 @@ msgstr ""
 "Розклад щодня створює резервні копії вибраних ВМ або всіх ВМ хоста і "
 "зберігає найновіші."
 
-#: vmbackups/templates/vmbackups/policy.html:28
+#: vmbackups/templates/vmbackups/policy.html:20
+#, python-format
+msgid "Its jobs run as %(owner)s, who saved it last."
+msgstr ""
+"Його завдання виконуються від імені %(owner)s — користувача, який зберіг "
+"його останнім."
+
+#: vmbackups/templates/vmbackups/policy.html:27
+msgid "Delete this schedule? Its backups are kept."
+msgstr "Видалити цей розклад? Його резервні копії залишаться."
+
+#: vmbackups/templates/vmbackups/policy.html:44
 #, python-format
 msgid "%(day)s, %(vm)s: %(outcome)s"
 msgstr "%(day)s, %(vm)s: %(outcome)s"
 
-#: vmbackups/templates/vmbackups/policy.html:45
+#: vmbackups/templates/vmbackups/policy.html:61
 msgid "The schedule has no VM."
 msgstr "У розкладі немає ВМ."
 
-#: vmbackups/templates/vmbackups/policy.html:49
+#: vmbackups/templates/vmbackups/policy.html:65
 msgid "Not backed up"
 msgstr "Резервної копії немає"
 
-#: vmbackups/templates/vmbackups/policy.html:63
+#: vmbackups/templates/vmbackups/policy.html:79
 msgid "Restore tests"
 msgstr "Тести відновлення"
 
-#: vmbackups/templates/vmbackups/policy.html:64
+#: vmbackups/templates/vmbackups/policy.html:80
 msgid "Test a restore now"
 msgstr "Перевірити відновлення зараз"
 
-#: vmbackups/templates/vmbackups/policy.html:67
-#: vmbackups/templates/vmbackups/policy.html:69
+#: vmbackups/templates/vmbackups/policy.html:83
+#: vmbackups/templates/vmbackups/policy.html:85
 msgid "Tested"
 msgstr "Перевірено"
 
-#: vmbackups/templates/vmbackups/policy.html:73
+#: vmbackups/templates/vmbackups/policy.html:89
 msgid "No restore of this schedule's backups has been tested yet."
 msgstr "Відновлення резервних копій цього розкладу ще не перевіряли."
 
-#: vmbackups/templates/vmbackups/policy.html:74
+#: vmbackups/templates/vmbackups/policy.html:90
 #, python-format
 msgid "%(n)s copy in %(target)s."
 msgid_plural "%(n)s copies in %(target)s."
@@ -21859,17 +21997,6 @@ msgstr[0] "%(n)s копія в %(target)s."
 msgstr[1] "%(n)s копії в %(target)s."
 msgstr[2] "%(n)s копій у %(target)s."
 msgstr[3] "%(n)s копій у %(target)s."
-
-#: vmbackups/templates/vmbackups/policy.html:77
-#, python-format
-msgid "Its jobs run as %(owner)s, who saved it last."
-msgstr ""
-"Його завдання виконуються від імені %(owner)s — користувача, який зберіг "
-"його останнім."
-
-#: vmbackups/templates/vmbackups/policy.html:84
-msgid "Delete this schedule? Its backups are kept."
-msgstr "Видалити цей розклад? Його резервні копії залишаться."
 
 #: vmbackups/templates/vmbackups/policy_form.html:24
 msgid "Second copy"
@@ -21888,7 +22015,7 @@ msgstr ""
 "видаляються, а ланцюжок інкрементних копій — коли весь він виходить за ці "
 "межі; резервні копії, створені вручну, не видаляються."
 
-#: vmbackups/templates/vmbackups/restore.html:14
+#: vmbackups/templates/vmbackups/restore.html:16
 #, python-format
 msgid ""
 "The backup of %(vm)s taken %(time)s, in %(target)s, is restored as a new VM "
@@ -21897,7 +22024,7 @@ msgstr ""
 "Резервну копію ВМ %(vm)s, створену %(time)s, у сховищі %(target)s, буде "
 "відновлено як нову ВМ із власним UUID і MAC-адресами."
 
-#: vmbackups/templates/vmbackups/restore.html:20
+#: vmbackups/templates/vmbackups/restore.html:22
 #, python-format
 msgid ""
 "On %(compute)s, in storage pool %(pool)s: the VM's host and the pool of its "
@@ -22058,10 +22185,11 @@ msgstr "Навантаження на сховище"
 #, python-format
 msgid ""
 "The panel runs %(worker_slots)s jobs at once, at most half of them on one "
-"host (Worker Concurrency on the Settings page)."
+"host (“Jobs at the same time” in Settings, Jobs and history)."
 msgstr ""
 "Панель виконує %(worker_slots)s завдань одночасно, щонайбільше половину з "
-"них на одному хості (Паралельність обробника на сторінці «Налаштування»)."
+"них на одному хості («Одночасні завдання» в розділі «Налаштування», "
+"«Завдання та історія»)."
 
 #: vmbackups/templates/vmbackups/target.html:81
 msgid "Add a host's storage pool"
@@ -22285,6 +22413,10 @@ msgid "Backup schedule %(name)s is deleted; its backups stay."
 msgstr ""
 "Розклад резервного копіювання %(name)s видалено; його резервні копії "
 "залишаються."
+
+#: vmbackups/views.py:731
+msgid "Runs"
+msgstr "Запуски"
 
 #: vrtManager/backup.py:37
 #, python-format

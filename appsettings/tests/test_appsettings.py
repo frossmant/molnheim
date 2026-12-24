@@ -196,9 +196,9 @@ class AppSettingsTestCase(TestCase):
                                   "CONSOLE_RESIZE_SESSION": "False", "CONSOLE_CLIP_VIEWPORT": "True"})
         # one row for the group's save
         self.assertEqual(list(Logs.objects.values_list("message", flat=True)),
-                         ["Settings: change Console Clip Viewport to True, Console Scale to True"])
+                         ["Settings: change Clip to the window to True, Scale to the window to True"])
         self.assertEqual([str(m) for m in get_messages(response.wsgi_request)],
-                         ["Saved: Console Clip Viewport, Console Scale"])
+                         ["Saved: Clip to the window, Scale to the window"])
 
     def test_a_true_or_false_setting_is_a_switch(self):
         AppSettings.objects.filter(key="CONSOLE_SCALE").update(value="True")
@@ -246,5 +246,5 @@ class AppSettingsTestCase(TestCase):
         response = self.client.post(reverse("appsettings"), {"LOGIN_FAILURE_LIMIT": "10", "LOGIN_LOCKOUT_MINUTES": "x"})
         self.assertEqual(AppSettings.objects.get(key="LOGIN_FAILURE_LIMIT").value, "5")
         self.assertEqual([str(m) for m in get_messages(response.wsgi_request)],
-                         ["Login Lockout Minutes must be a whole number between 1 and 10080"])
+                         ["Locked for (minutes) must be a whole number between 1 and 10080"])
 

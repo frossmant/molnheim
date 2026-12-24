@@ -112,7 +112,7 @@ class Remediate(Batch):
         if not params["items"]:
             raise util.OperationError(gettext_noop("Choose at least one recommendation"))
         if parallel_limit() < 1:
-            raise util.OperationError(gettext_noop("The worker runs one job at a time: set Worker Concurrency to 2 or more on the Settings page."))
+            raise util.OperationError(gettext_noop("The worker runs one job at a time: set “Jobs at the same time” to 2 or more in Settings, Jobs and history."))
 
     def plan(self, user, params):
         count = len({vm for vm, _findings in params["items"]})

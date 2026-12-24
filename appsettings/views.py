@@ -73,7 +73,13 @@ GROUPS = [
     ]),
 ]
 # what a choice is called; the others are said as they are
-CHOICES = {"VIEW_INSTANCES_LIST_STYLE": {"grouped": gettext_noop("Group by host"), "nongrouped": gettext_noop("One list")}}
+DEFAULT = {"default": gettext_noop("Default")}
+CHOICES = {
+    "VIEW_INSTANCES_LIST_STYLE": {"grouped": gettext_noop("Group by host"), "nongrouped": gettext_noop("One list")},
+    "INSTANCE_CDROM_ADD": {"None": gettext_noop("No CD-ROM drive")},
+    "INSTANCE_INPUT_DEFAULT_DEVICE": {"None": gettext_noop("No input device")},
+    "INSTANCE_VIDEO_DEFAULT_TYPE": {"None": gettext_noop("No video device")},
+}
 # a tab's former names, in links and bookmarks
 FORMER = {"new-vm-defaults": "virtual-machines", "disks": "virtual-machines", "clones": "virtual-machines",
           "vm-access-and-owners": "virtual-machines", "snapshots-and-jobs": "jobs-and-history",
@@ -175,7 +181,7 @@ def appsettings(request):
     for _heading, items in sections:
         for setting in items:
             setting.bounds = NUMBERS.get(setting.key)
-            named = CHOICES.get(setting.key, {})
+            named = {**DEFAULT, **CHOICES.get(setting.key, {})}
             setting.options = [(choice, named.get(choice, choice)) for choice in setting.choices_as_list()]
     from computes.models import Compute
     from vrtManager.connection import CONN_SSH

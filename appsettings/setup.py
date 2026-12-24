@@ -15,7 +15,7 @@ from vrtManager.connection import CONN_SSH
 from .models import AppSettings, PanelBackup
 
 KEY = "SETUP_CHECKLIST"
-ADMINISTRATION, BACKUPS = "administration", "backups"
+ADMINISTRATION, BACKUPS, PROFILE = "administration", "backups", "profile"
 
 
 def steps(user):
@@ -28,7 +28,7 @@ def steps(user):
         (_("The job worker runs"), _("Backups, migrations and monitoring need it. It is a part of the container."), not worker_gone(last_seen()),
          reverse("admin:health"), ADMINISTRATION),
         (_("Protect your sign-in"), _("A code from your phone, or a passkey: an administrator can reach every VM."),
-         user_has_device(user) or Passkey.objects.filter(user=user).exists(), reverse("accounts:profile"), False),
+         user_has_device(user) or Passkey.objects.filter(user=user).exists(), reverse("accounts:profile"), PROFILE),
         (_("Choose where backups go"), _("A storage pool of the hosts, best on another machine."), BackupTarget.objects.exists(), reverse("vmbackups:target_new"), BACKUPS),
         (_("Back up on a schedule"), _("Every night, for all VMs, a cluster or the ones you choose."), BackupPolicy.objects.filter(enabled=True).exists(),
          reverse("vmbackups:policy_new"), BACKUPS),

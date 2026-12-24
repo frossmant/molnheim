@@ -20,4 +20,4 @@
 <input type="hidden" name="step" value="review">
 <button type="submit" class="btn btn-primary">{% trans "Review restore" %}</button>
 {% endif %}
-<a class="btn btn-link" href="{% if backup.instance_id %}{% url 'instances:instance' backup.instance_id %}#backups{% else %}{% url 'vmbackups:index' %}?tab=all{% endif %}">{% trans "Cancel" %}</a>
+<a class="btn btn-link" data-panel-cancel href="{% if backup.instance_id %}{% url 'instances:instance' backup.instance_id %}#backups{% else %}{% url 'vmbackups:index' %}?tab=all{% endif %}">{% trans "Cancel" %}</a>

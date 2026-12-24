@@ -4,6 +4,12 @@
 
 ### Fixes
 
+- Open a job, a restore, the files of a backup and your profile in a panel over the page you are on. A restore's job follows in the same panel.
+- Give a backup schedule two tabs, Settings and Runs, with the settings first.
+- Show jobs, changes and alarms in one list on the dashboard, Recent activity, with a filter; a job there opens. Those who may not see events keep the list of their jobs.
+- Leave empty boxes out of the dashboard, such as favorites when there are none. The Widgets menu shows them.
+- Name all settings plainly, in place of names such as "Show Access Root Pass" and "Disk IO Type".
+- Put the head of the list of VMs on fewer lines on a phone.
 - Ask before a panel or a VM's settings close with changes that are not saved: keep editing, or discard them.
 - Set up backup schedules, snapshot schedules and backup targets in a panel over the page you are on, with a tab each.
 - Go from page to page in Administration without flicker: the next page is shown when it has come.

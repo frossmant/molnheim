@@ -73,7 +73,7 @@
                     {% for op, row in rows %}
                         <tr>
                             <td class="text-break" style="min-width: 12rem;">
-                                <a href="{% url 'operations:job' row.id %}">{{ row.label }}</a>
+                                <a href="{% url 'operations:job' row.id %}" data-own-panel="{% trans 'Job' %}">{{ row.label }}</a>
                                 {% if op.state in active_states %}
                                     {% if row.phase or op.progress_total %}
                                         <div class="small text-body-secondary">

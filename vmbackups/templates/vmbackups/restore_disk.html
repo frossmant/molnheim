@@ -7,7 +7,7 @@
 
 {% block title %}{% trans "Restore one disk" %}{% endblock %}
 
-{% block page_heading %}<a href="{% url 'vmbackups:index' %}">{% trans "Backups" %}</a> / {% trans "Restore one disk" %}{% endblock page_heading %}
+{% block page_heading %}{% if not request.in_panel %}<a href="{% url 'vmbackups:index' %}">{% trans "Backups" %}</a> / {% endif %}{% trans "Restore one disk" %}{% endblock page_heading %}
 
 {% block content %}
     {% include "vmbackups/restore_modes.html" %}

@@ -23,7 +23,7 @@
     // The sections, in the order the reader gave them: a list of the page's own, and one of the cards in .dash-panels
     const orderKey = "molnheim.widgets." + id;
     const nameOf = item => item.dataset.widget || "lists";
-    const lists = [];
+    const lists = [], choices = [];
     function saveOrder() {
         try { localStorage.setItem(orderKey, JSON.stringify(lists.map(list => [...list.box.children].map(row => row.dataset.name)))); } catch {}
     }
@@ -67,8 +67,11 @@
                 const input = document.createElement("input");
                 input.type = "checkbox";
                 input.className = "form-check-input me-2";
-                input.checked = get(key) !== "off";
-                item.hidden = !input.checked;
+                // one with nothing in it is shown only when chosen
+                choices.push(() => {
+                    input.checked = get(key) ? get(key) !== "off" : !item.hasAttribute("data-empty");
+                    item.hidden = !input.checked;
+                });
                 input.addEventListener("change", () => {
                     item.hidden = !input.checked;
                     try { localStorage.setItem(key, input.checked ? "on" : "off"); } catch {}
@@ -153,10 +156,31 @@
         });
         const none = document.getElementById("no-stars");
         if (none) none.hidden = count > 0;
+        document.querySelector('[data-widget="Favorites"]')?.toggleAttribute("data-empty", !count);
+        choices.forEach(draw => draw());
     }
     favorites();
     window.addEventListener("pageshow", favorites);
     window.addEventListener("storage", favorites);
+    // Recent activity: the ten newest of all, or of one kind
+    let activity = "";
+    function drawActivity() {
+        const box = document.querySelector('[data-widget="System events"]');
+        if (!box) return;
+        let shown = 0;
+        for (const row of box.querySelectorAll("[data-kind]")) row.hidden = Boolean(activity) && row.dataset.kind !== activity || shown++ >= 10;
+        box.querySelector("[data-none]").hidden = shown > 0;
+        for (const button of box.querySelectorAll("[data-activity]")) {
+            button.classList.toggle("active", button.dataset.activity === activity);
+            button.setAttribute("aria-pressed", String(button.dataset.activity === activity));
+        }
+    }
+    document.querySelector('[data-widget="System events"]')?.addEventListener("click", event => {
+        const button = event.target.closest("[data-activity]");
+        if (!button) return;
+        activity = button.dataset.activity;
+        drawActivity();
+    });
     // Refresh cached data only. Preserve widget choices, open details and pending host selections.
     const panels = Array.from(document.querySelectorAll("[data-widget], #certificate-warnings"));
     const health = document.querySelector('[data-widget="Host health"]');
@@ -260,8 +284,10 @@
             const updated = next.querySelector(panel.id ? "#" + panel.id : '[data-widget="' + panel.dataset.widget + '"]');
             if (!updated) continue;
             if (panel === health && (version !== revision || filterNotice.isConnected || panel.hasAttribute('aria-busy'))) continue;
+            panel.toggleAttribute("data-empty", updated.hasAttribute("data-empty"));
             replacePanel(panel, updated, true);
         }
+        drawActivity();
         favorites();
         updateCounts();
     });

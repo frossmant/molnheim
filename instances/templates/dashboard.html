@@ -149,30 +149,36 @@
     <p id="no-stars" class="m-3 text-body-secondary">{% url 'instances:index' as list_url %}{% blocktrans %}Star a VM on the <a href="{{ list_url }}">Virtual machines page</a> to pin it here.{% endblocktrans %}</p>
   </div></section>
   {% if may_clone %}
-  <section class="card" data-widget="Templates"><h2 class="card-header h6">{% trans "Create from a template" %}</h2><div class="list-group list-group-flush">
+  <section class="card" data-widget="Templates"{% if not blueprints %} data-empty{% endif %}><h2 class="card-header h6">{% trans "Create from a template" %}</h2><div class="list-group list-group-flush">
     {% for vm in blueprints %}<a class="list-group-item list-group-item-action" href="{% url 'instances:instance' vm.pk %}#clone">{{ vm.name }} · {% trans "Clone" %}</a>{% empty %}<p class="m-3 text-body-secondary">{% trans "Use the template switch in a powered-off VM’s settings to make it available here." %}</p>{% endfor %}
   </div></section>{% endif %}
-  {% include "instances/dashboard_jobs.html" with title="Recent operations" jobs=recent %}
+  {# those who see the events have the jobs among them #}{% if not perms.accounts.view_events %}{% include "instances/dashboard_jobs.html" with title="Recent operations" jobs=recent %}{% endif %}
   {% include "instances/dashboard_jobs.html" with title="Needs attention" jobs=attention %}
 </div>
 {% if perms.accounts.view_events %}
 <section class="card mt-3" data-widget="System events">
-  <h2 class="card-header h6">{% trans "System events" %}</h2>
+  <div class="card-header d-flex flex-wrap align-items-center gap-2"><h2 class="h6 mb-0 me-auto">{% trans "Recent activity" %}</h2>
+    <div class="btn-group btn-group-sm" role="group" aria-label="{% trans "Show" %}">
+      <button type="button" class="btn btn-outline-secondary active" data-activity="" aria-pressed="true">{% trans "All" %}</button>
+      <button type="button" class="btn btn-outline-secondary" data-activity="job" aria-pressed="false">{% trans "Jobs" %}</button>
+      <button type="button" class="btn btn-outline-secondary" data-activity="change" aria-pressed="false">{% trans "Changes" %}</button>
+      <button type="button" class="btn btn-outline-secondary" data-activity="alarm" aria-pressed="false">{% trans "Alarms" %}</button>
+    </div></div>
   <div class="table-responsive">
-    <table class="table table-hover align-middle mb-0 table-stack stack-inset" aria-label="{% trans "System events" %}">
+    <table class="table table-hover align-middle mb-0 table-stack stack-inset" aria-label="{% trans "Recent activity" %}">
       <thead><tr>
         <th scope="col" class="ps-3">{% trans "Time" %}</th>
         <th scope="col" style="width: 28%">{% trans "Target" %}</th>
         <th scope="col">{% trans "Message" %}</th>
       </tr></thead>
       <tbody>
-      {% for at,subject,detail,warning in events %}
-        <tr>
+      {% for kind,at,subject,detail,warning,job in events %}
+        <tr data-kind="{{ kind }}"{% if forloop.counter > 10 %} hidden{% endif %}>
           <td class="ps-md-3 small text-body-secondary text-nowrap">{{ at|when }}</td>
           <td class="fw-semibold text-break stack-first">{{ subject }}</td>
-          <td class="pe-3 text-break {% if warning %}text-danger-emphasis{% endif %}">{{ detail|truncatechars:240 }}</td>
+          <td class="pe-3 text-break {% if warning %}text-danger-emphasis{% endif %}">{% if job %}<a href="{% url 'operations:job' job %}" data-own-panel="{% trans 'Job' %}">{{ detail|truncatechars:240 }}</a>{% else %}{{ detail|truncatechars:240 }}{% endif %}</td>
         </tr>
-      {% empty %}<tr><td colspan="3" class="p-3">{% trans "No events yet." %}</td></tr>{% endfor %}
+      {% endfor %}<tr data-none{% if events %} hidden{% endif %}><td colspan="3" class="p-3">{% trans "No events yet." %}</td></tr>
       </tbody>
     </table>
   </div>

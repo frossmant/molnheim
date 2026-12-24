@@ -82,7 +82,7 @@
             {% bs_icon 'person-square' %} <span class="nav-username">{{ request.user.username }}</span>
           </a>
           <div class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarUserDropdown">
-            <a title="{% trans 'Edit profile' %}" class="dropdown-item {% view_active request 'accounts:profile' %}" href="{% url 'accounts:profile' %}">{% bs_icon 'person-vcard' %} <span class="profile-label">{% trans "Edit profile" %}</span><span class="profile-user text-break">{{ request.user.username }}</span></a>
+            <a title="{% trans 'Edit profile' %}" class="dropdown-item {% view_active request 'accounts:profile' %}" href="{% url 'accounts:profile' %}"{% if request.resolver_match.view_name != 'accounts:profile' %} data-own-panel="{% trans 'Profile' %}"{% endif %}>{% bs_icon 'person-vcard' %} <span class="profile-label">{% trans "Edit profile" %}</span><span class="profile-user text-break">{{ request.user.username }}</span></a>
             <div class="dropdown-divider"></div>
             <form method="post" action="{% url 'accounts:logout' %}">
               {% csrf_token %}

@@ -136,7 +136,7 @@
             if (/logout/.test(link.href) || link.getAttribute('href').startsWith('#')) continue;
             const label = link.title || link.textContent.trim().replace(/\s+/g, ' ');
             items.push({label, href: link.href, icon: link.querySelector('i')?.className || 'bi bi-arrow-up-right',
-                act: 'adminPanel' in link.dataset ? () => link.click() : undefined,  // beside the page, as from the menu
+                act: 'adminPanel' in link.dataset || 'ownPanel' in link.dataset ? () => link.click() : undefined,  // beside the page, as from the menu
                 search: (label + ' ' + (link.dataset.keywords || '')).toLowerCase()});
             if (link.dataset.vm) guests.push({...link.dataset, pk: link.dataset.vm, href: link.getAttribute('href'),
                 may: link.dataset.may.split(' '), search: items.at(-1).search});

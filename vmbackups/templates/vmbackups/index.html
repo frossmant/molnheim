@@ -79,7 +79,7 @@
 <a class="dropdown-item" data-vm-panel="{{ row.vm.name }}" href="{% url 'instances:instance' row.vm.pk %}#backups">{% trans "Backups and options" %}</a>
 <a class="dropdown-item" href="{% url 'vmbackups:policy_new' %}?vm={{ row.vm.pk }}" data-own-panel="{% trans 'Backups' %}">{% trans "Schedule backups" %}</a>
 {% if row.point %}<form method="post" action="{% url 'vmbackups:verify' row.point.uuid %}">{% csrf_token %}{% submission_key %}<button class="dropdown-item">{% trans "Verify the latest" %}</button></form>
-<a class="dropdown-item" href="{% url 'vmbackups:restore' row.point.uuid %}">{% trans "Restore the latest" %}</a>{% endif %}
+<a class="dropdown-item" href="{% url 'vmbackups:restore' row.point.uuid %}" data-own-panel="{% trans 'Restore' %}">{% trans "Restore the latest" %}</a>{% endif %}
 </div></div></div></td>
 </tr>{% endfor %}</tbody></table></div>
 <div class="px-3 py-2"><button type="button" class="btn btn-sm btn-outline-secondary" id="coverage-rest" data-text="{% trans 'Show all %(count)s' %}" hidden></button></div>

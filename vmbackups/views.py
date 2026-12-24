@@ -682,7 +682,7 @@ def test_now(request, policy):
     """A restore test of the VM of the schedule whose turn it is, asked for by hand."""
     from .extras import start_test
 
-    back = redirect("vmbackups:policy", policy.pk)
+    back = redirect(reverse("vmbackups:policy", args=[policy.pk]) + "?tab=runs")
     try:
         row = start_test(policy, request.user)
     except claims.Busy as busy:
@@ -728,6 +728,7 @@ def policy(request, policy_id):
     problems = sorted((run for run in runs if run.outcome in (BackupRun.FAILED, BackupRun.SKIPPED)),
                       key=lambda run: (run.day, run.instance.name), reverse=True)
     return render(request, "vmbackups/policy.html", {
+        "tabs": (("settings", _("Settings")), ("runs", _("Runs"))), "tab": "runs" if request.GET.get("tab") == "runs" and request.method == "GET" else "settings",
         "tests": policy.tests.select_related("instance", "operation")[:20],
         "copies": policy.copies.filter(state=Backup.READY).count(), "policy": policy, "form": form, "days": days, "grid": grid,
                                                      "problems": problems, "time_zone": settings.TIME_ZONE})

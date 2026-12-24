@@ -25,6 +25,7 @@
                 if (response.status === 401) sessionEnd();
                 const answer = response.redirected ? {} : await response.json();
                 if (!answer.saved) return failed(answer.error);
+                window.frameElement?.dispatchEvent(new CustomEvent('panel-changed'));  // the page beneath looks so too
                 if (form.hasAttribute('data-reloads')) return location.reload();  // the words of the whole page
                 panelFeedback.clear(status);
                 status.textContent = '✓ ' + form.dataset.saved;

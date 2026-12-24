@@ -23,7 +23,7 @@
         <li><a href="{% url 'operations:jobs' %}?kind=backup.create&amp;state=failed">{% blocktrans count counter=attention.failed %}{{ counter }} backup failed in the last 7 days{% plural %}{{ counter }} backups failed in the last 7 days{% endblocktrans %}</a></li>
         {% endif %}
         {% for policy, count in attention.not_taken %}
-        <li><a href="{% url 'vmbackups:policy' policy.pk %}" data-own-panel="{% trans 'Backups' %}">{{ policy.name }}</a>: {% blocktrans count counter=count %}{{ counter }} scheduled backup not taken in the last 7 days{% plural %}{{ counter }} scheduled backups not taken in the last 7 days{% endblocktrans %}</li>
+        <li><a href="{% url 'vmbackups:policy' policy.pk %}?tab=runs" data-own-panel="{% trans 'Backups' %}">{{ policy.name }}</a>: {% blocktrans count counter=count %}{{ counter }} scheduled backup not taken in the last 7 days{% plural %}{{ counter }} scheduled backups not taken in the last 7 days{% endblocktrans %}</li>
         {% endfor %}
         {% if attention.missing %}
         <li><a href="{% url 'vmbackups:index' %}?state=missing">{% blocktrans count counter=attention.missing %}{{ counter }} backup missing from its target{% plural %}{{ counter }} backups missing from their targets{% endblocktrans %}</a></li>

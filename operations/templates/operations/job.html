@@ -9,7 +9,7 @@
 {% block page_heading %}{{ job.label }}{% endblock page_heading %}
 
 {% block page_heading_extra %}
-    <a class="btn btn-outline-secondary" href="{% url 'operations:jobs' %}">{% trans "Jobs" %}</a>
+    {% if not request.in_panel %}<a class="btn btn-outline-secondary" href="{% url 'operations:jobs' %}">{% trans "Jobs" %}</a>{% endif %}
 {% endblock page_heading_extra %}
 
 {% block content %}

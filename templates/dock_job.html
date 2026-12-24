@@ -1,4 +1,4 @@
-{% load common_tags %}<a class="dock-job border-bottom" {% if notice %}data-notice="job-{{ op.pk }}-{{ op.state }}"{% endif %} href="{% url 'operations:job' op.pk %}">
+{% load common_tags i18n %}<a class="dock-job border-bottom" {% if notice %}data-notice="job-{{ op.pk }}-{{ op.state }}"{% endif %} href="{% url 'operations:job' op.pk %}" data-own-panel="{% trans 'Job' %}">
   <span>{% include "operations/state_badge.html" with state=op.state %}</span>
   <strong>{{ op.action }}</strong><span>{{ op.display }}</span>
   <span>{% if op.progress_total %}<progress aria-label="{{ op.action }}" max="{{ op.progress_total }}" value="{{ op.progress_done|default:0 }}"></progress>{% endif %}</span>

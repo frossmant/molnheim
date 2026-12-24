@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% load i18n common_tags static %}
 {% block title %}{% trans "Files of the backup" %}{% endblock %}
-{% block page_heading %}<a href="{% url 'vmbackups:index' %}">{% trans "Backups" %}</a> / {% trans "Single files" %}{% endblock %}
+{% block page_heading %}{% if not request.in_panel %}<a href="{% url 'vmbackups:index' %}">{% trans "Backups" %}</a> / {% endif %}{% trans "Single files" %}{% endblock %}
 {% block content %}
 {% include "vmbackups/restore_modes.html" %}
 <p>{% blocktrans with vm=backup.vm_name time=backup.created_at|when target=backup.target.name %}The backup of {{ vm }} taken {{ time }}, in {{ target }}. Open a folder, or download a file or a whole folder. Nothing in the backup or on the VM changes.{% endblocktrans %}</p>
@@ -15,7 +15,7 @@
 {% else %}
 <div class="d-flex flex-wrap align-items-center gap-3 mb-3">
   <nav aria-label="{% trans "Folder" %}" class="me-auto text-break"><a href="?{{ base }}&amp;path=/"><i class="bi bi-device-hdd" aria-hidden="true"></i> {{ system|default:_("The guest's own layout") }}</a>{% for name, link in crumbs %} / <a href="?{{ base }}&amp;path={{ link|urlencode:"" }}">{{ name }}</a>{% endfor %}</nav>
-  {% if not problem %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'vmbackups:download_file' backup.uuid %}?{{ base }}&amp;folder=1&amp;path={{ path|urlencode:"" }}"><i class="bi bi-download" aria-hidden="true"></i> {% trans "This folder as .tar.gz" %}</a>{% endif %}
+  {% if not problem %}<a class="btn btn-sm btn-outline-secondary" data-direct href="{% url 'vmbackups:download_file' backup.uuid %}?{{ base }}&amp;folder=1&amp;path={{ path|urlencode:"" }}"><i class="bi bi-download" aria-hidden="true"></i> {% trans "This folder as .tar.gz" %}</a>{% endif %}
 </div>
 {% if problem %}<div class="alert alert-warning" role="alert">{{ problem }}</div>{% endif %}
 {% if systems is not None %}<div class="card"><h2 class="card-header h6">{% trans "File systems" %}</h2><div class="list-group list-group-flush">{% for device, kind in systems %}<a class="list-group-item list-group-item-action" href="?fs={{ device|urlencode:"" }}&amp;path=/">{{ device }} <span class="text-body-secondary">{{ kind }}</span></a>{% empty %}<p class="m-3">{% trans "No file system was found." %}</p>{% endfor %}</div></div>
@@ -25,7 +25,7 @@
   <td class="text-break"><i class="bi {% if entry.kind == "d" %}bi-folder2{% elif entry.kind == "l" %}bi-link-45deg{% else %}bi-file-earmark{% endif %}" aria-hidden="true"></i>
     {% if entry.kind == "-" %}{{ entry.name }}{% else %}<a href="?{{ base }}&amp;path={{ entry.path|urlencode:"" }}">{{ entry.name }}</a>{% endif %}{% if entry.target %} <span class="small text-body-secondary">→ {{ entry.target }}</span>{% endif %}</td>
   <td class="text-end text-nowrap">{% if entry.kind == "-" %}{{ entry.size|binary_size }}{% endif %}</td><td class="small text-nowrap">{{ entry.changed }}</td>
-  <td class="text-end">{% if entry.kind != "l" %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'vmbackups:download_file' backup.uuid %}?{{ base }}{% if entry.kind == "d" %}&amp;folder=1{% endif %}&amp;path={{ entry.path|urlencode:"" }}" aria-label="{% blocktrans with name=entry.name %}Download {{ name }}{% endblocktrans %}"><i class="bi bi-download" aria-hidden="true"></i></a>{% endif %}</td></tr>
+  <td class="text-end">{% if entry.kind != "l" %}<a class="btn btn-sm btn-outline-secondary" data-direct href="{% url 'vmbackups:download_file' backup.uuid %}?{{ base }}{% if entry.kind == "d" %}&amp;folder=1{% endif %}&amp;path={{ entry.path|urlencode:"" }}" aria-label="{% blocktrans with name=entry.name %}Download {{ name }}{% endblocktrans %}"><i class="bi bi-download" aria-hidden="true"></i></a>{% endif %}</td></tr>
 {% empty %}<tr><td colspan="4">{% trans "The folder is empty." %}</td></tr>{% endfor %}</tbody></table></div>
 <p class="small mt-2"><a href="?systems=1&amp;path=/">{% trans "Show the file systems one by one" %}</a></p>
 {% endif %}

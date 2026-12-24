@@ -65,7 +65,7 @@
                        class="form-control{% if limit.max_backups.errors %} is-invalid{% endif %}" style="width: 6rem;"
                        aria-describedby="max-backups-help">
                 {% if limit.max_backups.errors %}<div class="invalid-feedback d-block">{{ limit.max_backups.errors.0 }}</div>{% endif %}
-                <div class="form-text" id="max-backups-help">{{ limit.max_backups.help_text }} {% blocktrans %}The panel runs {{ worker_slots }} jobs at once, at most half of them on one host (Worker Concurrency on the Settings page).{% endblocktrans %}</div></div>
+                <div class="form-text" id="max-backups-help">{{ limit.max_backups.help_text }} {% blocktrans %}The panel runs {{ worker_slots }} jobs at once, at most half of them on one host (“Jobs at the same time” in Settings, Jobs and history).{% endblocktrans %}</div></div>
                 <div><label class="form-label" for="id_max_speed">{{ limit.max_speed.label }}</label>
                 <input type="number" name="max_speed" id="id_max_speed" min="0" max="100000" required value="{{ limit.max_speed.value }}"
                        class="form-control{% if limit.max_speed.errors %} is-invalid{% endif %}" style="width: 8rem;" aria-describedby="max-speed-help">

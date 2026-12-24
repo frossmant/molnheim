@@ -140,7 +140,7 @@
         {% blocktrans count counter=moves|length asvar label %}Migrate {{ counter }} VM{% plural %}Migrate {{ counter }} VMs{% endblocktrans %}
         <button type="submit" class="btn btn-primary ms-auto" data-confirm="{% trans "Migrate the VMs listed?" %}">{{ label }}</button>
         {% else %}
-        <span class="small text-warning-emphasis">{% trans "The worker runs one job at a time: set Worker Concurrency to 2 or more on the Settings page." %}</span>
+        <span class="small text-warning-emphasis">{% trans "The worker runs one job at a time: set “Jobs at the same time” to 2 or more in Settings, Jobs and history." %}</span>
         {% endif %}
     </div>
 </form>

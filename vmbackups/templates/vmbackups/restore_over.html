@@ -5,7 +5,7 @@
 
 {% block title %}{% trans "Restore over the VM" %}{% endblock %}
 
-{% block page_heading %}<a href="{% if user.is_superuser %}{% url 'vmbackups:index' %}{% else %}{% url 'instances:instance' backup.instance_id %}#backups{% endif %}">{% trans "Backups" %}</a> / {% trans "Restore over the VM" %}{% endblock page_heading %}
+{% block page_heading %}{% if not request.in_panel %}<a href="{% if user.is_superuser %}{% url 'vmbackups:index' %}{% else %}{% url 'instances:instance' backup.instance_id %}#backups{% endif %}">{% trans "Backups" %}</a> / {% endif %}{% trans "Restore over the VM" %}{% endblock page_heading %}
 
 {% block content %}
     {% include "vmbackups/restore_modes.html" %}

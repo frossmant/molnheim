@@ -157,7 +157,7 @@ class PolicyPageTests(TestCase):
         self.add_run(policy, self.vm3, 0, job_state=Operation.SUCCEEDED)
         page = lxml_html.fromstring(self.client.get(reverse("vmbackups:policies")).content)
         strip = page.xpath("//a[contains(@class, 'run-days')]")  # one link to the schedule, for touch and keyboard
-        self.assertEqual(strip[0].get("href"), reverse("vmbackups:policy", args=[policy.pk]))
+        self.assertEqual(strip[0].get("href"), reverse("vmbackups:policy", args=[policy.pk]) + "?tab=runs")
         marks = strip[0].xpath("./span")
         self.assertEqual(len(marks), 14)
         yesterday = (datetime.date.today() - datetime.timedelta(days=1)).isoformat()

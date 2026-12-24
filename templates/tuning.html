@@ -36,7 +36,7 @@
         <span class="small" aria-live="polite">{% trans "Chosen" %}: <strong id="remediate-count">0</strong></span>
         {% if batches %}<button type="submit" class="btn btn-sm btn-primary"
                 data-confirm="{% trans "Fix the chosen recommendations? Those that say to install a driver first need it in the guest: without it the VM may not start or has no network." %}">{% trans "Remediate chosen" %}</button>
-        {% else %}<span class="small text-warning-emphasis">{% trans "The worker runs one job at a time: set Worker Concurrency to 2 or more on the Settings page." %}</span>{% endif %}
+        {% else %}<span class="small text-warning-emphasis">{% trans "The worker runs one job at a time: set “Jobs at the same time” to 2 or more in Settings, Jobs and history." %}</span>{% endif %}
         <button type="button" class="btn btn-sm btn-outline-secondary" id="remediate-none">{% trans "Clear" %}</button>
     </div>
 </form>

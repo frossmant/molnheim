@@ -36,7 +36,7 @@
     {% if spreading %}{% for instance in instances %}{% if not instance.refusal %}<input type="hidden" name="shown" value="{{ instance.pk }}">{% endif %}{% endfor %}{% endif %}
 </form>
 {% if not parallel %}
-<div class="alert alert-warning shadow-sm">{% trans "The worker runs one job at a time: set Worker Concurrency to 2 or more on the Settings page." %}</div>
+<div class="alert alert-warning shadow-sm">{% trans "The worker runs one job at a time: set “Jobs at the same time” to 2 or more in Settings, Jobs and history." %}</div>
 {% elif not instances %}
 <p class="text-center text-body-secondary py-4">{% trans "The host has no VMs." %}</p>
 {% else %}

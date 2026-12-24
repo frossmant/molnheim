@@ -7,7 +7,9 @@
 
 {% block title %}{% trans "Restore backup" %}{% endblock %}
 
-{% block page_heading %}<a href="{% if user.is_superuser %}{% url 'vmbackups:index' %}{% else %}{% url 'instances:instance' backup.instance_id %}#backups{% endif %}">{% trans "Backups" %}</a> / {% trans "Restore" %}{% endblock page_heading %}
+{% block page_heading %}{% if not request.in_panel %}<a href="{% if user.is_superuser %}{% url 'vmbackups:index' %}{% else %}{% url 'instances:instance' backup.instance_id %}#backups{% endif %}">{% trans "Backups" %}</a> / {% endif %}{% trans "Restore" %}{% endblock page_heading %}
+
+{% block page_header %}{% if not request.in_panel %}{{ block.super }}{% endif %}{% endblock %}{# the panel is headed so #}
 
 {% block content %}
     {% include "vmbackups/restore_modes.html" %}

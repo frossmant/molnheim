@@ -375,6 +375,54 @@ class BrowserTests(StaticLiveServerTestCase):
         page.wait_for_selector("#vm-panel", state="hidden")
         self.assertEqual(page.problems, [])
 
+    def test_jobs_restores_and_the_profile_open_beside_the_page(self):
+        BackupTargetPool.objects.create(target=self.policy.target, compute=self.host, pool="default-pool", pool_uuid="u")
+        backup = Backup.objects.create(target=self.policy.target, vm_uuid=self.vm.uuid, vm_name="app01", instance=self.vm, compute_name="kvm01", state=Backup.READY)
+        job = Operation.objects.create(kind="noop", state=Operation.SUCCEEDED, username="x", resource_label="kvm01/app01", finished_at=timezone.now())
+        page = self.open("light")
+        title, frame = page.locator("#vm-panel-title"), page.frame_locator("#vm-panel iframe:not(.coming)")
+
+        def closed():
+            page.wait_for_selector("#vm-panel", state="hidden")
+        listed = self.live_server_url + reverse("operations:jobs")
+        page.goto(listed)
+        page.locator(f'#job-updates a[href="{reverse("operations:job", args=[job.pk])}"]').click()
+        frame.locator("#job-updates").wait_for()
+        self.assertEqual((title.inner_text(), page.url), ("Job", listed))
+        page.keyboard.press("Escape")
+        closed()
+        listed = self.live_server_url + reverse("vmbackups:index") + "?tab=all"
+        page.goto(listed)
+        page.locator("#backups tbody [data-bs-toggle=dropdown]").first.click()
+        page.locator(f'.dropdown-menu.show a[href="{reverse("vmbackups:restore", args=[backup.uuid])}"]').click()
+        frame.locator("[data-panel-cancel]").wait_for()
+        self.assertEqual(title.inner_text(), "Restore")
+        frame.locator("[data-panel-cancel]").click()
+        closed()
+        self.assertEqual(page.url, listed)
+        page.click('#navbar a[title="Edit profile"]')
+        frame.locator("#personal-theme").select_option("molnheim-dark")
+        frame.locator("#appearance-saved:has-text('✓')").wait_for()
+        with page.expect_navigation():  # the page beneath takes the theme too
+            page.click("#vm-panel .btn-close")
+        self.assertEqual(page.evaluate("document.documentElement.dataset.panelTheme"), "molnheim-dark")
+        self.assertEqual(page.problems, [])
+
+    def test_the_dashboard_leaves_out_what_is_empty(self):
+        page = self.open("light")
+        page.goto(self.live_server_url + reverse("index"))
+        page.wait_for_timeout(500)
+        self.assertFalse(page.locator('[data-widget="Favorites"]').is_visible())
+        page.click("text=Widgets")
+        page.locator('[data-name="Favorites"] input').check()
+        self.assertTrue(page.locator('[data-widget="Favorites"]').is_visible())
+        page.reload()
+        page.wait_for_timeout(500)
+        self.assertTrue(page.locator('[data-widget="Favorites"]').is_visible())
+        page.click('[data-activity="alarm"]')
+        self.assertEqual(page.locator('[data-kind="job"]:visible, [data-kind="change"]:visible').count(), 0)
+        self.assertEqual(page.problems, [])
+
     def test_the_dashboard_keeps_its_order(self):
         page = self.open("light")
         page.goto(self.live_server_url + reverse("index"))

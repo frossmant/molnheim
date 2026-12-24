@@ -53,7 +53,7 @@ class Dashboard(ClientView):
                              for h in data["hosts"]]
         if "events" in data:
             data["events"] = [{"at": at, "subject": subject, "detail": detail, "warning": warning}
-                              for at, subject, detail, warning in data["events"]]
+                              for _kind, at, subject, detail, warning, _job in data["events"][:25]]
         return Response(data)
 
 

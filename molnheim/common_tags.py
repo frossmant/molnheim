@@ -73,6 +73,29 @@ BACKUP_PAGES = {
 }
 
 
+# those of one thing that open in the same panel (vm_panel.js), with what it is headed by
+PANELS = [
+    (gettext_lazy("Restore"), {"vmbackups:restore", "vmbackups:restore_over", "vmbackups:restore_disk", "vmbackups:browse"}),
+    (gettext_lazy("Job"), {"operations:job"}),
+    (gettext_lazy("Profile"), {f"accounts:{name}" for name in (
+        "profile", "change_password", "otp_enroll", "api_token_create", "api_token_created", "api_token_delete", "ssh_key_create", "ssh_key_delete")}),
+]
+
+
+def panel_of(match):
+    """The heading of the panel a view's page opens in, or None for a page that has none."""
+    if section_of(match):
+        return gettext_lazy("Administration")
+    if match.view_name in BACKUP_PAGES:
+        return gettext_lazy("Backups")
+    return next((title for title, pages in PANELS if match.view_name in pages), None)
+
+
+@register.simple_tag
+def panel_title(request):
+    return panel_of(request.resolver_match)
+
+
 @register.simple_tag
 def backup_tabs(request):
     """[(address, title, whether it is the open one)] of a page that sets up the backups; none on another page."""

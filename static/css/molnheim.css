@@ -1582,3 +1582,20 @@ body[data-panel] .panel-pages .page-heading h1 { font-size:var(--text-lg); }
 #vm-panel iframe.coming { position:absolute; inset:0; height:100%; visibility:hidden; }
 .vm-use > span { display:block; white-space:nowrap; }
 #main .page-flat > form > section.card:first-of-type { border-top:0; padding-top:0; }
+
+/* the VM list on a phone: its head on few lines, so that the VMs are in sight */
+@media (max-width:575.98px) {
+    .narrow-hidden { position:absolute !important; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+    .page-heading:has(.list-head) { align-items:center !important; margin-bottom:.6rem !important; }
+    .page-heading:has(.list-head) > h1 { flex:1; }
+    .page-heading:has(.list-head) > div, .list-head { display:contents !important; }
+    .list-head > .input-group { order:1; flex:0 0 100%; }
+    .fleet-line { margin-bottom:.6rem; }
+    .fleet-line > span:first-child { display:none; }  /* the filter All has it */
+    #main > .alert:has(> details), .fleet-results > .alert:has(> details) { padding-block:.5rem; margin-bottom:.6rem; font-size:var(--text-sm); }
+    #main > .alert:has(> details) .btn-close, .fleet-results > .alert:has(> details) .btn-close { padding:.7rem; }
+    :is(#state-pills,#tag-pills) .nav-link { padding-inline:.55rem !important; }
+    #state-pills .list-tools { width:auto; }
+    .vm-table > :not(caption) > * > * { padding-inline:.3rem; }
+    .vm-table .btn-icon { padding-inline:.35rem; }
+}

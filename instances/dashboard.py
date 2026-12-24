@@ -237,12 +237,12 @@ def dashboard_data(request, charts=True):
     if charts:
         context["heat"] = heatmap.build(user, levels.fork(names, hosts) if hosts and not names else names, hosts)
     if user.has_perm("accounts.view_events"):
-        events = [(e.at, e.subject, e.detail, e.warning) for e in MonitorEvent.objects.order_by("-at")[:25]]
-        events.extend((e.date, e.instance or e.host or e.user, e.message, e.success is False)
+        events = [("alarm", e.at, e.subject, e.detail, e.warning, None) for e in MonitorEvent.objects.order_by("-at")[:25]]
+        events.extend(("change", e.date, e.instance or e.host or e.user, e.message, e.success is False, None)
                       for e in Logs.objects.order_by("-date")[:25])
-        events.extend((op.finished_at or op.created_at, op.resource_label, f"{_(action_of(op))} · {state_label(op.state)}",
-                       op.state in (Operation.FAILED, Operation.UNCERTAIN)) for op in ops[:25])
-        context["events"] = sorted(events, key=lambda row: row[0], reverse=True)[:25]
+        events.extend(("job", op.finished_at or op.created_at, op.resource_label, f"{_(action_of(op))} · {state_label(op.state)}",
+                       op.state in (Operation.FAILED, Operation.UNCERTAIN), op.pk) for op in ops[:25])
+        context["events"] = sorted(events, key=lambda row: row[1], reverse=True)
     return context
 
 

@@ -3,10 +3,10 @@
     <button class="btn btn-sm btn-outline-primary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false"
             data-bs-popper-config='{"strategy": "fixed"}' aria-label="{% trans "Restore" %}">{% bs_icon 'arrow-clockwise' %}<span class="d-none d-sm-inline"> {% trans "Restore" %}</span></button>
     <ul class="dropdown-menu dropdown-menu-end shadow">
-        <li><a class="dropdown-item" href="{% url 'vmbackups:restore' backup.uuid %}">{% trans "As a new VM" %}</a></li>
-        {% if backup.instance_id %}<li><a class="dropdown-item" href="{% url 'vmbackups:restore_over' backup.uuid %}">{% trans "Over the VM" %}</a></li>{% endif %}
-        {% if user.is_superuser %}<li><a class="dropdown-item" href="{% url 'vmbackups:restore_disk' backup.uuid %}">{% trans "One disk" %}</a></li>
-        <li><a class="dropdown-item" href="{% url 'vmbackups:browse' backup.uuid %}">{% trans "Single files" %}</a></li>
+        <li><a class="dropdown-item" href="{% url 'vmbackups:restore' backup.uuid %}" data-own-panel="{% trans 'Restore' %}">{% trans "As a new VM" %}</a></li>
+        {% if backup.instance_id %}<li><a class="dropdown-item" href="{% url 'vmbackups:restore_over' backup.uuid %}" data-own-panel="{% trans 'Restore' %}">{% trans "Over the VM" %}</a></li>{% endif %}
+        {% if user.is_superuser %}<li><a class="dropdown-item" href="{% url 'vmbackups:restore_disk' backup.uuid %}" data-own-panel="{% trans 'Restore' %}">{% trans "One disk" %}</a></li>
+        <li><a class="dropdown-item" href="{% url 'vmbackups:browse' backup.uuid %}" data-own-panel="{% trans 'Restore' %}">{% trans "Single files" %}</a></li>
         <li><hr class="dropdown-divider"></li>
         {# reads its files whole: they are there and as written #}
         <li><form method="post" action="{% url 'vmbackups:verify' backup.uuid %}">{% csrf_token %}{% submission_key %}

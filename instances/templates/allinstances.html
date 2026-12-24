@@ -7,13 +7,13 @@
 
 {% block page_heading_extra %}
     {% if active_cluster and not scope_group %}<a class="btn btn-outline-secondary" href="{% url 'placement' %}?manage={{ active_cluster }}">{% trans "Add or remove hosts" %}</a>{% endif %}
-    <div class="d-flex flex-wrap justify-content-end gap-2 mt-1">
+    <div class="d-flex flex-wrap justify-content-end gap-2 mt-1 list-head">
         {% if not group_overview %}
         {# the list's search and the address search, as one control #}
         <div class="input-group w-auto">
             <input id="filter" class="form-control" type="text" placeholder="{% trans 'Search' %}" aria-label="{% trans 'Search' %}">
             {% if not scope_group %}<button type="button" class="btn btn-outline-secondary" id="find-address-open"
-                    data-bs-toggle="modal" data-bs-target="#find-address">{% trans "Find IP / MAC" %}</button>{% endif %}
+                    data-bs-toggle="modal" data-bs-target="#find-address"><i class="bi bi-ethernet d-sm-none" aria-hidden="true"></i><span class="narrow-hidden">{% trans "Find IP / MAC" %}</span></button>{% endif %}
         </div>
         {% endif %}
         {% if request.user.is_superuser %}

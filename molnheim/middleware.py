@@ -166,13 +166,13 @@ def api_status(request, exception):
 
 
 def _pages_of_a_panel(match):
-    from molnheim.common_tags import BACKUP_PAGES, section_of
+    from molnheim.common_tags import panel_of
 
-    return bool(match and (section_of(match) or match.view_name in BACKUP_PAGES))
+    return bool(match and panel_of(match))
 
 
 class OwnPanelMiddleware:
-    """The pages of Administration, and those that set up the backups, open beside the page one is on (vm_panel.js,
+    """The pages of Administration, of the backups' setup and restores, of a job and of the profile open beside the page one is on (vm_panel.js,
     base.html), with their menu. Each has panel=1 in its address, so that the next, which a link or a sent form leads
     to, is known by it too."""
 

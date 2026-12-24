@@ -1,7 +1,7 @@
 // The settings or another section of a VM, opened beside the list that names it (vm_panel.html): the VM's page
 // itself, in a frame, without its menus. Closed, the list is where it was, and reads the VM again.
-// The pages of Administration, and those that set up the backups, open the same way over any page and lead to each
-// other there (.panel-pages): the page beneath is read again only after a form was sent, and a link to a page of
+// The pages of Administration, of the backups' setup and restores, of a job and of the profile open the same way over
+// any page and lead to each other there (.panel-pages): the page beneath is read again only after a form was sent, and a link to a page of
 // another kind opens there. The next page takes the place of the one shown when it has come, so that nothing flickers.
 (() => {
     const dialog = document.getElementById('vm-panel');
@@ -24,6 +24,7 @@
         const frame = document.createElement('iframe');
         frame.title = title;
         frame.addEventListener('panel-close', event => event.detail?.discard ? close() : bootstrap.Modal.getInstance(dialog)?.hide());
+        frame.addEventListener('panel-changed', () => { loads = 2; });  // saved without a form sent (autosave.js)
         frame.addEventListener('panel-saved', event => {
             loads = 2;
             if (!event.detail?.goto) return close();
@@ -55,11 +56,13 @@
             const here = new URL(frame.contentWindow.location.href);
             here.searchParams.delete('panel');
             alone.href = next = here.href;
+            const heading = root.querySelector(':scope > .panel-pages').dataset.panelTitle;  // a page may lead to one of another panel
+            document.getElementById('vm-panel-title').textContent = frame.title = heading;
             frame.contentWindow.focus();
             frame.contentDocument.addEventListener('click', event => {
                 const link = event.target.closest('a[href]');
                 if (!link || event.defaultPrevented || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey
-                    || link.target || link.hasAttribute('download') || link.getAttribute('href').startsWith('#')) return;
+                    || link.target || 'direct' in link.dataset || link.hasAttribute('download') || link.getAttribute('href').startsWith('#')) return;
                 const to = new URL(link.href);
                 to.searchParams.delete('panel');
                 if (to.origin !== location.origin) return;
@@ -80,6 +83,7 @@
         const link = event.target.closest('a[data-vm-panel], a[data-admin-panel], a[data-own-panel]');
         if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
         event.preventDefault();
+        link.closest('dialog')?.close();  // the drawer of what goes on would lie over it
         opener = link;
         loads = 0;
         leaving = false;
@@ -100,11 +104,16 @@
         else {
             const frame = made(title);
             const address = new URL(link.href);
+            let next = link.href;
             address.searchParams.set('panel', '1');
             frame.addEventListener('load', () => {
                 body.removeAttribute('aria-busy');
                 const root = inside(frame);
-                if (!root?.hasAttribute('data-panel')) return location.assign(link.href);  // it went on to a page that is not shown here, such as the sign-in
+                if (!root?.hasAttribute('data-panel')) return location.assign(next);  // it went on to a page that is not shown here, such as the sign-in
+                frame.contentDocument.addEventListener('click', event => {
+                    const to = event.target.closest('a[href]');
+                    if (to && !to.target && !to.getAttribute('href').startsWith('#')) next = to.href;
+                });
                 if (!root.hasAttribute('data-steps')) loads++;  // one of a form's steps changed nothing yet
                 frame.contentWindow.focus();
             });

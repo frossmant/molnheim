@@ -63,12 +63,12 @@
     <div class="d-flex flex-wrap align-items-center gap-2 mt-4 mb-2"><h2 class="h5 mb-0">{% trans "Restore tests" %}</h2>
         <form method="post" class="ms-auto">{% csrf_token %}<button name="test" value="1" class="btn btn-sm btn-outline-primary">{% trans "Test a restore now" %}</button></form></div>
     {% if tests %}
-    <div class="table-responsive"><table class="table table-sm align-middle" id="restore-tests">
+    <div class="table-responsive"><table class="table table-sm align-middle table-stack" id="restore-tests">
         <thead><tr><th>{% trans "Tested" %}</th><th>{% trans "VM" %}</th><th>{% trans "Backup" %}</th><th>{% trans "Result" %}</th></tr></thead>
         <tbody>{% for test in tests %}<tr>
-            <td class="text-nowrap">{{ test.at|when }}</td><td><a href="{% url 'instances:instance' test.instance_id %}">{{ test.instance.name }}</a></td>
-            <td class="text-nowrap">{{ test.taken_at|when }}</td>
-            <td><span class="badge text-bg-{% if test.state == 'passed' %}success{% elif test.state == 'failed' %}danger{% else %}secondary{% endif %}">{{ test.label }}</span> {% if test.note %}{{ test.note|words }}{% endif %}{% if test.operation_id %} <a href="{% url 'operations:job' test.operation_id %}">{% trans "Job" %}</a>{% endif %}</td>
+            <td class="text-nowrap" data-label="{% trans "Tested" %}">{{ test.at|when }}</td><td class="stack-first"><a href="{% url 'instances:instance' test.instance_id %}">{{ test.instance.name }}</a></td>
+            <td class="text-nowrap" data-label="{% trans "Backup" %}">{{ test.taken_at|when }}</td>
+            <td data-label="{% trans "Result" %}"><div><span class="badge text-bg-{% if test.state == 'passed' %}success{% elif test.state == 'failed' %}danger{% else %}secondary{% endif %}">{{ test.label }}</span> {% if test.note %}{{ test.note|words }}{% endif %}{% if test.operation_id %} <a href="{% url 'operations:job' test.operation_id %}">{% trans "Job" %}</a>{% endif %}</div></td>
         </tr>{% endfor %}</tbody></table></div>
     {% else %}<p class="text-body-secondary">{% trans "No restore of this schedule's backups has been tested yet." %}</p>{% endif %}
     {% if policy.copy_target %}<p>{% blocktrans with target=policy.copy_target.name count n=copies %}{{ n }} copy in {{ target }}.{% plural %}{{ n }} copies in {{ target }}.{% endblocktrans %}</p>{% endif %}

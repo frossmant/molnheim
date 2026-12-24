@@ -4,6 +4,8 @@
 
 ### Fixes
 
+- Show when a backup was verified under its state. The state of a verified backup began with a piece of the page's code.
+- Show notification targets, UPSes, the start order, backups, their schedules and targets, and the logs as cards on a phone, with every value they have on a wide screen.
 - Put the pages of Administration in a menu beside the page, in four groups, with the parts of Settings and of Users and access under theirs. On a phone it folds behind a button.
 - Add Backups to the main menu.
 - Show the address under the user and the host under the VM in the logs, so that the message has room.

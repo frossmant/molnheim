@@ -17,9 +17,10 @@ from accounts.models import UserAttributes
 from appsettings.models import AppSettings
 from computes.models import Cluster, Compute
 from instances.models import HostSample, Instance, PoolSample, SnapshotPolicy, VMSample
-from operations.models import Operation
+from operations.models import NotifyTarget, Operation
 from patches.models import PatchServer, PatchState
-from vmbackups.models import BackupPolicy, BackupTarget
+from power.models import StartOrder, Ups
+from vmbackups.models import Backup, BackupPolicy, BackupTarget, BackupTargetPool
 from vrtManager.connection import CONN_SOCKET, wvmConnect
 
 VM = """<domain type='test'><name>app01</name><memory>1048576</memory><vcpu>2</vcpu>
@@ -159,6 +160,31 @@ class BrowserTests(StaticLiveServerTestCase):
                     found = page.evaluate(CHECK)
                     self.assertEqual({key: value for key, value in found.items() if value}, {})
                     self.assertEqual(page.problems, [])
+
+    def test_the_lists_are_cards_on_a_phone(self):
+        ups = Ups.objects.create(name="rack-in-the-basement", server="nas.example.com", power_off=True)
+        ups.hosts.add(self.host)
+        StartOrder.objects.create(instance=self.vm)
+        NotifyTarget.objects.create(name="ops", kind="syslog", config={"host": "a-long-name.of-a-log-server.example.com", "port": 6514, "transport": "tls"}, events=[])
+        Backup.objects.create(target=self.policy.target, vm_uuid=self.vm.uuid, vm_name="app01", instance=self.vm, compute_name="kvm01", state=Backup.READY,
+                              policy=self.policy, verified_at=timezone.now())
+        BackupTargetPool.objects.create(target=self.policy.target, compute=self.host, pool="default-pool", pool_uuid="u")
+        page = self.open("phone")
+        for path in ("notify:targets", "power:index", "vmbackups:index", "vmbackups:policies", "vmbackups:targets", "admin:logs"):
+            with self.subTest(path):
+                page.goto(self.live_server_url + reverse(path))
+                page.wait_for_timeout(400)
+                self.assertEqual(page.evaluate("""() => [...document.querySelectorAll('.table-stack')].map(table => [getComputedStyle(table.rows[1]).display,
+                    table.parentElement.scrollWidth - table.parentElement.clientWidth]).filter(([display, over]) => display !== 'flex' || over > 0)"""), [])
+                self.assertEqual({key: value for key, value in page.evaluate(CHECK).items() if value}, {})
+        page.goto(self.live_server_url + reverse("vmbackups:index"))
+        self.assertNotIn(">", page.locator("#backups tbody").inner_text())
+        page.click("#backup-coverage > summary")  # closed while every VM is covered
+        page.check("#backup-all")  # a box of its own above the cards
+        self.assertTrue(page.locator("[data-choose]").first.is_checked())
+        page.fill("#coverage-search", "nothing of that name")
+        self.assertFalse(page.locator("[data-choose]").first.is_visible())
+        self.assertEqual(page.problems, [])
 
     def test_the_sign_in_page(self):
         page = self.open("light", signed_in=False)

@@ -362,7 +362,7 @@ button.vcpu-cell:disabled { opacity: .65; }
 /* a log message keeps a readable width when its table scrolls on a phone */
 @media (min-width:768px) { .log-name { white-space:nowrap; } }  /* a name breaks at its hyphens; the message has the room */
 .log-message {
-    min-width: 16rem;
+    min-width: 12rem;
 }
 
 /* the VM's new console password: only with "Set a new one" */
@@ -1043,12 +1043,24 @@ html[data-density=compact] .molnheim-nav .nav-link { padding-block:.32rem; }
 /* a table whose rows are cards on a phone: each cell with the name of its column (data-label) */
 @media (max-width: 767px) {
     .table-stack thead { display: none; }
-    .table-stack, .table-stack tbody, .table-stack tr { display: block; width: 100%; }
-    .table-stack tr { padding: .5rem 0; border-bottom: 1px solid var(--bs-border-color); }
+    .table-stack, .table-stack :is(caption, tbody) { display: block; width: 100%; }
+    .table-stack tr { display: flex; flex-direction: column; position: relative; width: 100%; padding: .6rem 0; border-bottom: 1px solid var(--bs-border-color); }
+    .table-stack tr[hidden] { display: none; }
+    .table-stack tbody > tr:last-child { border-bottom: 0; }
+    .table-stack .stack-first { order: -1; }  /* what the card is of */
+    .table-stack .stack-corner { position: absolute; top: .4rem; right: 0; }
+    .table-stack tr:has(> .stack-corner) > .stack-first { padding-right: 4rem; }
+    .table-stack .stack-check { position: absolute; top: .6rem; left: 0; }
+    .table-stack tr:has(> .stack-check) { padding-left: 1.75rem; }
+    .table-stack thead.stack-head, .table-stack .stack-head tr { display: block; }  /* its box that chooses all rows stays */
+    .table-stack .stack-head th:not(:first-child) { display: none; }
+    .table-stack .stack-head th { width: auto !important; }
+    .table-stack :is(td, th) { text-align: start !important; white-space: normal !important; max-width: none !important; }
     .table-stack :is(td, th) { display: block; border: 0; padding-block: .2rem !important; }
     .table-stack td.d-none { display: none; }
-    .table-stack td[data-label] { display: grid; grid-template-columns: minmax(6.5rem, 40%) minmax(0, 1fr); gap: .125rem .5rem; }
+    .table-stack td[data-label] { display: grid; grid-template-columns: minmax(6.5rem, 40%) minmax(0, 1fr); gap: 0 .5rem; }
     .table-stack td[data-label]::before { content: attr(data-label); grid-row: 1 / span 9; color: var(--bs-secondary-color); font-size: .85em; }
+    .table-stack td.small[data-label]::before { font-size: 1em; }
     .table-stack td[data-label] > * { grid-column: 2; }
 }
 
@@ -1489,7 +1501,7 @@ body[data-panel] .host-form-foot { position:sticky; bottom:-1px; z-index:5; marg
 }
 
 .order-number { width: 6rem; }
-.power-table { min-width: 42rem; }
+@media (min-width:768px) { .power-table { min-width: 42rem; } }
 
 /* Administration: its pages in a menu beside the page, behind a button on a narrow screen */
 .admin-page { min-width:0; }
@@ -1514,4 +1526,11 @@ body[data-panel] .host-form-foot { position:sticky; bottom:-1px; z-index:5; marg
 @media (max-width:991.98px) {
     .admin-menu-toggle { width:100%; text-align:start; }
     .admin-menu > div { padding-top:.75rem; }
+}
+/* a table-stack at the edges of its card */
+@media (max-width: 767px) {
+    .card.table-responsive > .table-stack tr, .stack-inset tr { padding-inline: .5rem; }
+    .stack-inset tr:has(> .stack-check) { padding-left: 2rem; }
+    .table-stack.stack-inset .stack-check { left: .25rem; }
+    .card.table-responsive > .table-stack .stack-corner { right: .25rem; }
 }

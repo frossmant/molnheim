@@ -7,13 +7,13 @@
 {% block content %}
 <p class="text-body-secondary">{% trans "Tell a chat, a log server, a monitoring system or your own service what happens here. Each target gets the events you choose for it." %}</p>
 {% if targets %}
-<div class="card table-responsive mb-4"><table class="table align-middle mb-0">
+<div class="card table-responsive mb-4"><table class="table align-middle mb-0 table-stack">
 <thead><tr><th>{% trans "On" %}</th><th>{% trans "Target" %}</th><th>{% trans "Events" %}</th><th>{% trans "Last sent" %}</th><th></th></tr></thead>
 <tbody>{% for target in targets %}<tr{% if not target.enabled %} class="text-body-secondary"{% endif %}>
-<td><form method="post" action="{% url 'notify:change' target.pk %}">{% csrf_token %}<button class="btn btn-sm p-0 border-0" name="action" value="{{ target.enabled|yesno:'off,on' }}" role="switch" aria-checked="{{ target.enabled|yesno:'true,false' }}" aria-label="{{ target.name }}"><i class="bi fs-4 lh-1 {{ target.enabled|yesno:'bi-toggle-on text-primary,bi-toggle-off text-body-secondary' }}" aria-hidden="true"></i></button></form></td>
-<td><a class="fw-semibold" href="{% url 'notify:target' target.pk %}"><i class="bi bi-{{ target.icon }} me-1" aria-hidden="true"></i>{{ target.name }}</a><div class="small text-body-secondary text-break">{{ target.get_kind_display }} · {{ target.where }}</div></td>
-<td class="text-nowrap">{% blocktrans with count=target.count %}{{ count }} of {{ all }}{% endblocktrans %}</td>
-<td>{{ target.last|when|default:"—" }}{% if target.waiting %}<div class="small text-warning-emphasis">{% blocktrans count counter=target.waiting %}{{ counter }} waiting{% plural %}{{ counter }} waiting{% endblocktrans %}</div>{% endif %}
+<td class="stack-corner"><form method="post" action="{% url 'notify:change' target.pk %}">{% csrf_token %}<button class="btn btn-sm p-0 border-0" name="action" value="{{ target.enabled|yesno:'off,on' }}" role="switch" aria-checked="{{ target.enabled|yesno:'true,false' }}" aria-label="{{ target.name }}"><i class="bi fs-4 lh-1 {{ target.enabled|yesno:'bi-toggle-on text-primary,bi-toggle-off text-body-secondary' }}" aria-hidden="true"></i></button></form></td>
+<td class="stack-first"><a class="fw-semibold" href="{% url 'notify:target' target.pk %}"><i class="bi bi-{{ target.icon }} me-1" aria-hidden="true"></i>{{ target.name }}</a><div class="small text-body-secondary text-break">{{ target.get_kind_display }} · {{ target.where }}</div></td>
+<td class="text-nowrap" data-label="{% trans "Events" %}">{% blocktrans with count=target.count %}{{ count }} of {{ all }}{% endblocktrans %}</td>
+<td data-label="{% trans "Last sent" %}">{{ target.last|when|default:"—" }}{% if target.waiting %}<div class="small text-warning-emphasis">{% blocktrans count counter=target.waiting %}{{ counter }} waiting{% plural %}{{ counter }} waiting{% endblocktrans %}</div>{% endif %}
 {% if target.problem %}<div class="small text-danger text-break">{{ target.problem }}</div>{% endif %}</td>
 <td class="text-end"><form method="post" class="d-inline-flex gap-1" action="{% url 'notify:change' target.pk %}">{% csrf_token %}
 <button class="btn btn-sm btn-outline-secondary" formaction="{% url 'notify:test' target.pk %}">{% trans "Send a test" %}</button>

@@ -56,18 +56,18 @@
     <button type="button" class="btn btn-sm btn-outline-secondary" id="schedule-chosen" disabled><i class="bi bi-calendar-plus" aria-hidden="true"></i> {% trans "Schedule chosen" %}</button>
 {% else %}<span class="small text-warning-emphasis">{% trans "No backup target has a storage pool on these hosts." %} <a href="{% url 'vmbackups:targets' %}">{% trans "Backup targets" %}</a></span>{% endif %}
 </div>
-<div class="table-responsive" style="max-height:28rem"><table class="table align-middle mb-0">
-<thead class="sticky-top"><tr><th style="width:1%"><input type="checkbox" class="form-check-input" id="backup-all" aria-label="{% trans 'Choose the VMs shown' %}"></th><th>{% trans "VM" %}</th><th>{% trans "Restore points" %}</th><th>{% trans "Latest usable backup" %}</th>
+<div class="table-responsive" style="max-height:28rem"><table class="table align-middle mb-0 table-stack stack-inset">
+<thead class="sticky-top stack-head"><tr><th style="width:1%"><input type="checkbox" class="form-check-input" id="backup-all" aria-label="{% trans 'Choose the VMs shown' %}"> <label class="d-md-none fw-normal ms-1" for="backup-all">{% trans "Choose the VMs shown" %}</label></th><th>{% trans "VM" %}</th><th>{% trans "Restore points" %}</th><th>{% trans "Latest usable backup" %}</th>
 <th>{% trans "Next scheduled" %}</th><th>{% trans "Chain verification" %}</th><th>{% trans "Actions" %}</th></tr></thead>
 <tbody>{% for row in coverage %}<tr id="cover-{{ row.vm.pk }}"{% if row.job %} data-working{% endif %} data-coverage="{% if not row.point %}missing{% elif row.checked %}verified{% else %}unverified{% endif %}{% if row.overdue %} overdue{% endif %}{% if not row.upcoming %} unscheduled{% endif %}{% if row.excluded %} excluded{% endif %}">
-<td><input type="checkbox" class="form-check-input" data-choose value="{{ row.vm.pk }}" aria-label="{% blocktrans with name=row.vm.name %}Choose {{ name }}{% endblocktrans %}"></td>
-<td><a href="{% url 'instances:instance' row.vm.pk %}#backups">{{ row.vm.name }}</a>
+<td class="stack-check"><input type="checkbox" class="form-check-input" data-choose value="{{ row.vm.pk }}" aria-label="{% blocktrans with name=row.vm.name %}Choose {{ name }}{% endblocktrans %}"></td>
+<td class="stack-first"><a href="{% url 'instances:instance' row.vm.pk %}#backups">{{ row.vm.name }}</a>
 <div class="small text-body-secondary">{{ row.vm.compute.name }}</div></td>
-<td>{{ row.count }}{% if row.excluded %}<div class="small text-danger">{{ row.excluded }} {% trans "excluded due to damaged or incomplete chains" %}</div>{% endif %}</td>
-<td>{% if row.point %}{{ row.point.created_at|when }}<div class="small text-body-secondary">{{ row.point.created_at|timesince }} {% trans "ago" %}</div>{% else %}<span class="badge text-bg-danger">{% trans "Unprotected" %}</span>{% endif %}
+<td data-label="{% trans "Restore points" %}">{{ row.count }}{% if row.excluded %}<div class="small text-danger">{{ row.excluded }} {% trans "excluded due to damaged or incomplete chains" %}</div>{% endif %}</td>
+<td data-label="{% trans "Latest usable backup" %}">{% if row.point %}{{ row.point.created_at|when }}<div class="small text-body-secondary">{{ row.point.created_at|timesince }} {% trans "ago" %}</div>{% else %}<span class="badge text-bg-danger">{% trans "Unprotected" %}</span>{% endif %}
 {% if row.overdue %}<span class="badge text-bg-warning">{% trans "Overdue" %}</span>{% endif %}</td>
-<td>{% if row.upcoming %}{{ row.upcoming|when }}{% else %}{% trans "No schedule" %}{% endif %}</td>
-<td>{% if row.checked %}<span class="text-success">{% trans "Verified" %}</span><div class="small">{{ row.checked|when }}</div>{% elif row.point %}{% trans "Needs verification" %}{% else %}—{% endif %}</td>
+<td data-label="{% trans "Next scheduled" %}">{% if row.upcoming %}{{ row.upcoming|when }}{% else %}{% trans "No schedule" %}{% endif %}</td>
+<td data-label="{% trans "Chain verification" %}">{% if row.checked %}<span class="text-success">{% trans "Verified" %}</span><div class="small">{{ row.checked|when }}</div>{% elif row.point %}{% trans "Needs verification" %}{% else %}—{% endif %}</td>
 <td class="text-nowrap"><div class="d-flex gap-1 align-items-center">
 {% if row.job %}<a class="small text-decoration-none" href="{% url 'operations:job' row.job.pk %}">{% if row.job.state == "queued" %}<i class="bi bi-hourglass-split" aria-hidden="true"></i> {% trans "Backup queued" %}{% else %}<span class="spinner-border spinner-border-sm" aria-hidden="true"></span> {% trans "Backup in progress" %}{% if row.job.percent is not None %} · {{ row.job.percent|percent }}{% endif %}{% transfer row.job as pace %}{% if pace %}<small class="d-block text-body-secondary text-wrap">{{ pace }}</small>{% endif %}{% endif %}</a>
 {% elif row.targets %}<button type="button" class="btn btn-sm btn-outline-primary" data-back-up="{% url 'vmbackups:create' row.vm.pk %}" data-targets="{{ row.targets }}">{% trans "Back up" %}</button>{% endif %}
@@ -85,13 +85,13 @@
 <section class="card mb-3">
 <h2 class="card-header h6">{% trans "Scheduled backups" %}</h2>
 <div class="card-body d-flex flex-wrap gap-4">{% for label,count in outcomes %}<span>{{ label }} <strong>{{ count }}</strong></span>{% endfor %}</div>
-{% if schedules %}<div class="table-responsive" style="max-height:22rem"><table class="table mb-0 align-middle">
+{% if schedules %}<div class="table-responsive" style="max-height:22rem"><table class="table mb-0 align-middle table-stack stack-inset">
 <thead><tr><th>VM</th><th>{% trans "Schedule" %}</th><th>{% trans "Last run" %}</th><th>{% trans "Status" %}</th></tr></thead>
 <tbody>{% for policy,guest,run,label,status in schedules %}
-<tr><td><a href="{% url 'instances:instance' guest.pk %}#backups">{{ guest.name }}</a></td>
-<td><a href="{% url 'vmbackups:policy' policy.pk %}">{{ policy.name }}</a> · {{ policy.time|time:"H:i" }}</td>
-<td>{{ run.created_at|when|default:"—" }}</td>
-<td class="{% if status == 'failed' %}text-danger{% elif status == 'succeeded' %}text-success{% elif status == 'skipped' %}text-warning{% endif %}">{{ label }}{% include "vmbackups/attempts.html" %}</td></tr>
+<tr><td class="stack-first"><a href="{% url 'instances:instance' guest.pk %}#backups">{{ guest.name }}</a></td>
+<td data-label="{% trans "Schedule" %}"><div><a href="{% url 'vmbackups:policy' policy.pk %}">{{ policy.name }}</a> · {{ policy.time|time:"H:i" }}</div></td>
+<td data-label="{% trans "Last run" %}">{{ run.created_at|when|default:"—" }}</td>
+<td class="{% if status == 'failed' %}text-danger{% elif status == 'succeeded' %}text-success{% elif status == 'skipped' %}text-warning{% endif %}" data-label="{% trans "Status" %}">{{ label }}{% include "vmbackups/attempts.html" %}</td></tr>
 {% endfor %}</tbody></table></div>{% else %}<p class="px-3 text-body-secondary">{% trans "No scheduled VMs." %}</p>{% endif %}
 </section>
 
@@ -131,27 +131,25 @@
 
     {% if rows %}
     <div class="table-responsive">
-        <table class="table table-hover align-middle" id="backups">
+        <table class="table table-hover align-middle table-stack" id="backups">
             <thead>
-                {# on a phone: time, VM, state and actions; the rest from wider screens #}
                 <tr><th>{% trans "Time" %}</th><th>{% trans "VM" %}</th>
-                    <th class="d-none d-md-table-cell">{% trans "Consistency" %}</th>
-                    <th class="text-end d-none d-sm-table-cell">{% trans "Size" %}</th><th>{% trans "State" %}</th><th></th></tr>
+                    <th>{% trans "Consistency" %}</th>
+                    <th class="text-end">{% trans "Size" %}</th><th>{% trans "State" %}</th><th></th></tr>
             </thead>
             <tbody>
             {% for backup in rows %}
                 <tr>
-                    {# date and time wrap apart on a phone #}
-                    <td>{{ backup.created_at|when }}
+                    <td data-label="{% trans "Time" %}">{{ backup.created_at|when }}
                         <div class="small text-nowrap" title="{% trans "Target" %}"><a class="link-secondary" href="{% url 'vmbackups:target' backup.target_id %}">{{ backup.target.name }}</a></div></td>
-                    <td style="max-width: min(12rem, 30vw);">{# a long name is cut, whole on hover #}
+                    <td class="stack-first" style="max-width: 12rem;">{# a long name is cut, whole on hover #}
                         {% if backup.instance %}<a class="d-inline-block text-truncate mw-100 align-bottom" title="{{ backup.vm_name }}" href="{% url 'instances:instance' backup.instance.id %}">{{ backup.vm_name }}</a>
                         {% else %}<span class="d-inline-block text-truncate mw-100 align-bottom" title="{{ backup.vm_name }}">{{ backup.vm_name }}</span> <span class="badge text-bg-secondary">{% trans "removed" %}</span>{% endif %}
                         <div class="small text-body-secondary text-truncate">{{ backup.compute_name }}{% if backup.policy %}, <a href="{% url 'vmbackups:policy' backup.policy_id %}" title="{% trans "Schedule" %}">{{ backup.policy.name }}</a>{% endif %}</div>
                     </td>
-                    <td class="d-none d-md-table-cell">{% include "vmbackups/consistency.html" %}</td>
-                    <td class="text-end text-nowrap d-none d-sm-table-cell">{% if backup.size %}{{ backup.size|binary_size }}{% else %}–{% endif %}</td>
-                    <td>{% include "vmbackups/state.html" %}</td>
+                    <td data-label="{% trans "Consistency" %}"><div>{% include "vmbackups/consistency.html" %}</div></td>
+                    <td class="text-end text-nowrap" data-label="{% trans "Size" %}">{% if backup.size %}{{ backup.size|binary_size }}{% else %}–{% endif %}</td>
+                    <td data-label="{% trans "State" %}"><div>{% include "vmbackups/state.html" %}</div></td>
                     <td class="text-end">{% include "vmbackups/delete_form.html" %}</td>
                 </tr>
             {% endfor %}

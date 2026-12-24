@@ -6,13 +6,13 @@
 {% include "tuning_tabs.html" %}
 {% if not server %}
 {% trans "No patch management connected" as title %}{% trans "Connect SUSE Multi-Linux Manager (SUSE Manager) or Uyuni to see which patches your Linux VMs and hosts miss. The panel installs nothing unless you allow it." as text %}{% trans "Connect a server" as label %}{% url 'patches:settings' as url %}
-{% include "common/empty.html" with icon="shield-check" %}
+{% include "common/empty.html" with icon="shield-check" administration=True %}
 {% else %}
 <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
     <span class="small text-body-secondary">{{ server.url }} · {% if server.read_at %}{% blocktrans with when=server.read_at|when %}Read {{ when }}{% endblocktrans %}{% else %}{% trans "Not read yet" %}{% endif %}{% if not server.enabled %} · {% trans "turned off" %}{% endif %}</span>
     <div class="d-flex gap-2 ms-auto">
     {% if server.enabled %}<form method="post" action="{% url 'patches:read' %}">{% csrf_token %}<button class="btn btn-sm btn-outline-secondary"{% if server.asked %} disabled{% endif %}><i class="bi bi-arrow-clockwise" aria-hidden="true"></i> {% if server.asked %}{% trans "Reading starts soon" %}{% else %}{% trans "Read now" %}{% endif %}</button></form>{% endif %}
-    <a class="btn btn-sm btn-outline-secondary" href="{% url 'patches:settings' %}">{% trans "Settings" %}</a></div>
+    <a class="btn btn-sm btn-outline-secondary" href="{% url 'patches:settings' %}" data-admin-panel>{% trans "Settings" %}</a></div>
 </div>
 {% if server.error %}<div class="alert alert-warning" role="alert">{% trans "The last reading failed:" %} {{ server.error }} {% if states %}{% trans "What was read before is shown." %}{% endif %}</div>{% endif %}
 {% if server.unread %}<div class="alert alert-warning" role="status">{% blocktrans count counter=server.unread %}{{ counter }} system could not be read. The user may not see it.{% plural %}{{ counter }} systems could not be read. The user may not see them.{% endblocktrans %}</div>{% endif %}

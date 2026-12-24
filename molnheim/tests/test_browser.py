@@ -295,6 +295,38 @@ class BrowserTests(StaticLiveServerTestCase):
         self.assertTrue(page.locator(".level-chart").first.is_visible())
         self.assertFalse(page.locator(".level-toggle").first.is_visible())
 
+    def test_administration_opens_beside_the_page(self):
+        page = self.open("light")
+        jobs = self.live_server_url + reverse("operations:jobs")
+        page.goto(jobs)
+        page.click("#administration")
+        frame = page.frame_locator("#vm-panel iframe")
+        frame.locator('.admin-menu a[data-section="tags"]').click()
+        frame.locator('.admin-menu a[data-section="tags"].active').wait_for()
+        self.assertEqual(page.url, jobs)
+        self.assertEqual(page.get_attribute("#vm-panel-alone", "href"), self.live_server_url + reverse("admin:tag_list"))
+        page.evaluate("window.kept = true")
+        frame.locator("body").press("Escape")
+        page.wait_for_selector("#vm-panel", state="hidden")
+        self.assertTrue(page.evaluate("window.kept"))  # nothing was saved: the page is not read again
+        page.click("#administration")
+        frame.locator("[name=LOGS_PER_PAGE], #id_LOGS_PER_PAGE").first.fill("50")
+        frame.get_by_role("button", name="Save General").click()
+        frame.locator("#messages .alert").wait_for()
+        self.assertEqual(AppSettings.objects.get(key="LOGS_PER_PAGE").value, "50")
+        with page.expect_navigation():
+            page.click("#vm-panel .btn-close")
+        self.assertEqual(page.url, jobs)
+        page.click("#administration")
+        frame.locator('.admin-menu a[data-section="health"]').click()
+        frame.locator(f'a[href="{reverse("operations:jobs")}"]').first.click()  # leads out of Administration
+        page.wait_for_selector("#vm-panel", state="hidden")
+        self.assertEqual(page.url, jobs)
+        page.goto(self.live_server_url + reverse("admin:logs") + "?panel=1")  # without its frame
+        page.wait_for_url("**" + reverse("admin:logs"))
+        # the page led to is no page of a frame, which is how the panel knows it
+        self.assertEqual([problem for problem in page.problems if "frame-ancestors" not in problem], [])
+
     def test_the_dashboard_keeps_its_order(self):
         page = self.open("light")
         page.goto(self.live_server_url + reverse("index"))

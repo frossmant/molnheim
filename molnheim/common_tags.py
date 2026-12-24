@@ -83,9 +83,11 @@ def in_backups(request):
 
 @register.simple_tag
 def administration_section(request):
-    match = request.resolver_match
-    if not match:
-        return ""
+    return section_of(request.resolver_match) if request.resolver_match else ""
+
+
+def section_of(match):
+    """The page of Administration a view belongs to, or ""."""
     if match.view_name.startswith(("admin:user_", "admin:group_", "admin:role_")):
         return "users"
     if match.view_name.startswith("admin:tag_"):

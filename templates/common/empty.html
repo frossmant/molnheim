@@ -3,6 +3,6 @@
     <i class="bi bi-{{ icon }}{% if good %} text-success{% endif %}" aria-hidden="true"></i>
     <h2 class="h5">{{ title }}</h2>
     {% if text %}<p>{{ text }}</p>{% endif %}
-    {% if url %}<a class="btn btn-primary" href="{{ url }}"{% if panel %} data-vm-panel="{{ label }}" data-panel-name=""{% endif %}>{{ label }}</a>
+    {% if url %}<a class="btn btn-primary" href="{{ url }}"{% if panel %} data-vm-panel="{{ label }}" data-panel-name=""{% elif administration is True %} data-admin-panel{% endif %}>{{ label }}</a>
     {% elif modal %}<button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#{{ modal }}">{{ label }}</button>{% endif %}
 </section>

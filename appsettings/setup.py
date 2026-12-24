@@ -15,28 +15,29 @@ from vrtManager.connection import CONN_SSH
 from .models import AppSettings, PanelBackup
 
 KEY = "SETUP_CHECKLIST"
+ADMINISTRATION = "administration"
 
 
 def steps(user):
-    """[{title, text, done, url, panel}]; panel: the page opens beside the dashboard (vm_panel.js)."""
+    """[{title, text, done, url, panel}]; panel: the page opens beside the dashboard (vm_panel.js), with the menu of Administration if it is one of its pages."""
     from vmbackups.models import BackupPolicy, BackupTarget
 
     ssh = Compute.objects.filter(type=CONN_SSH)
     rows = [
         (_("Connect a KVM host"), _("Its VMs are listed at once, as they are."), Compute.objects.exists(), reverse("add_host"), True),
         (_("The job worker runs"), _("Backups, migrations and monitoring need it. It is a part of the container."), not worker_gone(last_seen()),
-         reverse("admin:health"), False),
+         reverse("admin:health"), ADMINISTRATION),
         (_("Protect your sign-in"), _("A code from your phone, or a passkey: an administrator can reach every VM."),
          user_has_device(user) or Passkey.objects.filter(user=user).exists(), reverse("accounts:profile"), False),
         (_("Choose where backups go"), _("A storage pool of the hosts, best on another machine."), BackupTarget.objects.exists(), reverse("vmbackups:target_new"), False),
         (_("Back up on a schedule"), _("Every night, for all VMs, a cluster or the ones you choose."), BackupPolicy.objects.filter(enabled=True).exists(),
          reverse("vmbackups:policy_new"), False),
-        (_("Get told when something fails"), _("By e-mail, Rocket.Chat, syslog and more."), NotifyTarget.objects.filter(enabled=True).exists(), reverse("notify:targets"), False),
-        (_("Back up Molnheim itself"), _("Its database and keys, every day."), PanelBackup.objects.filter(enabled=True).exists(), reverse("vmbackups:panel"), False),
+        (_("Get told when something fails"), _("By e-mail, Rocket.Chat, syslog and more."), NotifyTarget.objects.filter(enabled=True).exists(), reverse("notify:targets"), ADMINISTRATION),
+        (_("Back up Molnheim itself"), _("Its database and keys, every day."), PanelBackup.objects.filter(enabled=True).exists(), reverse("vmbackups:panel"), ADMINISTRATION),
     ]
     if ssh.exists():
         rows.append((_("Watch the hosts' hardware"), _("Disks, fans, temperatures and power supplies, over SSH."), ssh.filter(watch_hardware=True).exists(),
-                     reverse("appsettings") + "?section=monitoring#hardware", False))
+                     reverse("appsettings") + "?section=monitoring#hardware", ADMINISTRATION))
     return [dict(zip(("title", "text", "done", "url", "panel"), row)) for row in rows]
 
 

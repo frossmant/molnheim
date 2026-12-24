@@ -5,6 +5,13 @@ if (document.body.hasAttribute("data-panel")) document.addEventListener("keydown
     }
 });
 
+// a page of Administration without its frame, such as in a tab of its own: with the menus
+if (window.top === window && document.querySelector("body[data-panel] > .admin-layout")) {
+    const address = new URL(location.href);
+    address.searchParams.delete("panel");
+    location.replace(address.href);
+}
+
 // Draw the page in a bundled theme, without saving it. What else tells dark from light changes once its
 // stylesheet has come, so that the two are never mixed.
 function applyTheme(name, dark) {

@@ -11,6 +11,7 @@ from django.contrib.auth import middleware as auth_middleware
 from django.contrib.auth.views import redirect_to_login
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import redirect, render, resolve_url
+from django.urls import Resolver404, resolve
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import gettext_lazy as _
 from django.views import csrf
@@ -162,6 +163,46 @@ def api_status(request, exception):
     if request.method in ("GET", "HEAD", "DELETE") and exception.get_error_code() in NOT_FOUND_CODES:
         return 404
     return 400
+
+
+def _administration(match):
+    from molnheim.common_tags import section_of
+
+    return bool(match and section_of(match))
+
+
+class AdministrationPanelMiddleware:
+    """The pages of Administration open beside the page one is on (vm_panel.js, base.html), with their menu. Each has
+    panel=1 in its address, so that the next, which a link or a sent form leads to, is known by it too."""
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        response = self.get_response(request)
+        beside = getattr(request, "administration_panel", False) and response.status_code == 200
+        return allow_panel(response) if beside else response
+
+    def process_view(self, request, view, args, kwargs):
+        if not _administration(request.resolver_match) or not self.beside(request):
+            return None
+        if request.method == "GET" and "panel" not in request.GET and request.headers.get("x-requested-with") != "XMLHttpRequest":
+            query = request.GET.copy()
+            query["panel"] = "1"
+            return redirect(f"{request.path}?{query.urlencode()}")
+        request.in_panel = request.administration_panel = True
+        return None
+
+    @staticmethod
+    def beside(request):
+        if request.GET.get("panel") == "1":
+            return True
+        if not opened_in_panel(request):
+            return False
+        try:  # not from the panel of a VM, which leads here in the page beneath or a tab of its own
+            return _administration(resolve(urlsplit(same_origin_referer(request, "")).path))
+        except Resolver404:
+            return False
 
 
 class RequestIdMiddleware:

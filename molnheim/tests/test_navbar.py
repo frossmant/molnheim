@@ -76,6 +76,27 @@ class NavbarTests(TestCase):
             menu = html.fromstring(self.client.get(url).content).xpath('//nav[@class="admin-menu"]')
             self.assertEqual([a.text_content() for a in menu[0].xpath(".//nav/a")] if menu else None, parts)
 
+    def test_administration_opens_beside_the_page(self):
+        self.owner.is_superuser = True
+        self.owner.save()
+        self.assertIn("data-admin-panel", self.menu().get_element_by_id("administration").attrib)
+        users, settings = reverse("admin:user_list"), reverse("appsettings")
+        self.assertNotIn("data-admin-panel", self.menu(users).get_element_by_id("administration").attrib)
+        self.assertEqual(self.client.get(users)["X-Frame-Options"], "DENY")
+        beside = self.client.get(users + "?panel=1")
+        self.assertEqual(beside["X-Frame-Options"], "SAMEORIGIN")
+        self.assertIn("frame-ancestors 'self'", beside["Content-Security-Policy"])
+        self.assertContains(beside, 'class="admin-menu"')
+        self.assertNotContains(beside, "molnheim-nav")
+        framed = {"HTTP_REFERER": f"http://testserver{users}?panel=1", "HTTP_SEC_FETCH_DEST": "iframe"}
+        # the next page, by a link or after a form, is known as one of the panel
+        self.assertRedirects(self.client.get(settings + "?section=login", **framed), settings + "?section=login&panel=1", fetch_redirect_response=False)
+        self.assertNotContains(self.client.post(reverse("admin:user_create"), {}, **framed), "molnheim-nav")  # with its errors
+        # a page of another kind, a tab of its own and what the panel of a VM leads to are whole pages
+        self.assertEqual(self.client.get(reverse("operations:jobs"), **framed)["X-Frame-Options"], "DENY")
+        self.assertContains(self.client.get(settings, **{**framed, "HTTP_SEC_FETCH_DEST": "document"}), "molnheim-nav")
+        self.assertContains(self.client.get(settings, **{**framed, "HTTP_REFERER": "http://testserver/instances/?new=1&panel=1"}), "molnheim-nav")
+
     def test_top_bar_tools(self):
         self.owner.is_superuser = True
         self.owner.save()

@@ -1558,3 +1558,15 @@ body[data-panel] .host-form-foot { position:sticky; bottom:-1px; z-index:5; marg
     .vm-table > tbody > tr:not(.group-row) > td:nth-child(2):not([colspan]) { min-width:10rem; }
     .vm-table .vm-host { min-width:7.5rem; }
 }
+
+/* Administration beside the page one is on (vm_panel.js): its menu, and the pages with their headings and buttons */
+@media (min-width:576px) { #vm-panel.admin-panel { --bs-modal-width:min(60rem,calc(100vw - 3rem)); } }
+body[data-panel] .admin-layout .page-heading { display:flex !important; }
+body[data-panel] .admin-layout .page-heading h1 { font-size:var(--text-lg); }
+@media (min-width:720px) {
+    body[data-panel] #main.admin-layout { display:grid; grid-template-columns:12.5rem minmax(0,1fr); gap:0 1.5rem; align-items:start; }
+    body[data-panel] .admin-menu { position:sticky; top:1rem; max-height:calc(100dvh - 2rem); margin:0; overflow-y:auto; padding-right:.75rem; border-right:1px solid var(--bs-border-color); }
+    body[data-panel] .admin-menu-toggle { display:none; }
+    body[data-panel] .admin-menu > .collapse { display:block; }
+    body[data-panel] .admin-menu > div { padding-top:0; }
+}

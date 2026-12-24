@@ -68,7 +68,7 @@
         {% if administration %}
         {% administration_section request as section %}
         <li class="nav-item">
-          <a class="nav-link{% if section %} active{% endif %}" id="administration" aria-label="{% trans 'Administration' %}" href="{{ administration.0.1.0.url }}" title="{% trans 'Administration' %}"{% if section %} aria-current="page"{% endif %}>
+          <a class="nav-link{% if section %} active{% endif %}" id="administration" aria-label="{% trans 'Administration' %}" href="{{ administration.0.1.0.url }}" title="{% trans 'Administration' %}"{% if section %} aria-current="page"{% else %} data-admin-panel aria-haspopup="dialog"{% endif %}>
             {% bs_icon 'wrench-adjustable' %} <span class="nav-label">{% trans "Administration" %}</span>
           </a>
         </li>

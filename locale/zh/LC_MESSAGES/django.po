@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Molnheim\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 17:43+0000\n"
+"POT-Creation-Date: 2026-12-24 18:08+0000\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -3376,75 +3376,75 @@ msgstr "已保存：%(settings)s"
 msgid "Schedule"
 msgstr "计划"
 
-#: appsettings/setup.py:26
+#: appsettings/setup.py:27
 msgid "Connect a KVM host"
 msgstr "连接一台 KVM 主机"
 
-#: appsettings/setup.py:26
+#: appsettings/setup.py:27
 msgid "Its VMs are listed at once, as they are."
 msgstr "它的虚拟机会立即按现状列出。"
 
-#: appsettings/setup.py:27
+#: appsettings/setup.py:28
 msgid "The job worker runs"
 msgstr "任务工作进程正在运行"
 
-#: appsettings/setup.py:27
+#: appsettings/setup.py:28
 msgid ""
 "Backups, migrations and monitoring need it. It is a part of the container."
 msgstr "备份、迁移和监控都需要它。它是容器的一部分。"
 
-#: appsettings/setup.py:29
+#: appsettings/setup.py:30
 msgid "Protect your sign-in"
 msgstr "保护您的登录"
 
-#: appsettings/setup.py:29
+#: appsettings/setup.py:30
 msgid ""
 "A code from your phone, or a passkey: an administrator can reach every VM."
 msgstr "手机验证码或通行密钥：管理员可以访问每台虚拟机。"
 
-#: appsettings/setup.py:31
+#: appsettings/setup.py:32
 msgid "Choose where backups go"
 msgstr "选择备份的存放位置"
 
-#: appsettings/setup.py:31
+#: appsettings/setup.py:32
 msgid "A storage pool of the hosts, best on another machine."
 msgstr "主机的一个存储池，最好位于另一台机器上。"
 
-#: appsettings/setup.py:32
+#: appsettings/setup.py:33
 msgid "Back up on a schedule"
 msgstr "按计划备份"
 
-#: appsettings/setup.py:32
+#: appsettings/setup.py:33
 msgid "Every night, for all VMs, a cluster or the ones you choose."
 msgstr "每晚备份所有虚拟机、一个集群或您选择的虚拟机。"
 
-#: appsettings/setup.py:34
+#: appsettings/setup.py:35
 msgid "Get told when something fails"
 msgstr "出现故障时收到通知"
 
-#: appsettings/setup.py:34
+#: appsettings/setup.py:35
 msgid "By e-mail, Rocket.Chat, syslog and more."
 msgstr "通过电子邮件、Rocket.Chat、syslog 等。"
 
-#: appsettings/setup.py:35
+#: appsettings/setup.py:36
 msgid "Back up Molnheim itself"
 msgstr "备份 Molnheim 自身"
 
-#: appsettings/setup.py:35
+#: appsettings/setup.py:36
 msgid "Its database and keys, every day."
 msgstr "每天备份其数据库和密钥。"
 
-#: appsettings/setup.py:38
+#: appsettings/setup.py:39
 msgid "Watch the hosts' hardware"
 msgstr "监视主机硬件"
 
-#: appsettings/setup.py:38
+#: appsettings/setup.py:39
 msgid "Disks, fans, temperatures and power supplies, over SSH."
 msgstr "通过 SSH 读取磁盘、风扇、温度和电源。"
 
 #: appsettings/templates/appsettings.html:4
 #: templates/administration_menu.html:4 templates/administration_menu.html:5
-#: templates/navbar.html:71 templates/navbar.html:72
+#: templates/navbar.html:71 templates/navbar.html:72 templates/vm_panel.html:3
 msgid "Administration"
 msgstr "管理"
 
@@ -5870,7 +5870,7 @@ msgstr "控制台需要密码"
 #: storages/templates/create_stg_vol_block.html:86
 #: storages/templates/shared_pools.html:66 storages/templates/storage.html:208
 #: templates/base.html:81 templates/dock.html:2 templates/dock.html:4
-#: templates/dock.html:12 templates/tuning.html:46 templates/vm_panel.html:9
+#: templates/dock.html:12 templates/tuning.html:46 templates/vm_panel.html:10
 #: virtsecrets/templates/create_secret_block.html:16
 #: virtsecrets/templates/secrets.html:94
 msgid "Close"
@@ -6047,7 +6047,7 @@ msgstr "运行时使用的设置与已保存的不同"
 
 #: instances/attention.py:111
 #: instances/templates/instances/notifications.html:71
-#: molnheim/common_tags.py:178 templates/attention_row.html:32
+#: molnheim/common_tags.py:180 templates/attention_row.html:32
 #: templates/fleet_tree.html:46
 msgid "Guest agent channel missing"
 msgstr "缺少客户机代理通道"
@@ -6055,7 +6055,7 @@ msgstr "缺少客户机代理通道"
 #: instances/attention.py:111 instances/rules.py:421
 #: instances/templates/instances/notifications.html:71
 #: instances/templates/instances/overview_summary.html:11
-#: molnheim/common_tags.py:178 templates/attention_row.html:32
+#: molnheim/common_tags.py:180 templates/attention_row.html:32
 #: templates/fleet_tree.html:46
 msgid "Guest agent not connected"
 msgstr "客户机代理未连接"
@@ -11022,7 +11022,7 @@ msgid "Notifications"
 msgstr "通知"
 
 #: instances/templates/instances/notifications.html:8
-#: molnheim/common_tags.py:171
+#: molnheim/common_tags.py:173
 msgid ""
 "The running configuration of this virtual machine differs from its saved "
 "settings."
@@ -12899,7 +12899,7 @@ msgstr "XML 中没有名称"
 msgid "The XML is not well-formed: %(error)s"
 msgstr "XML 格式不正确：%(error)s"
 
-#: instances/views/creation.py:104 molnheim/middleware.py:250
+#: instances/views/creation.py:104 molnheim/middleware.py:291
 #, python-format
 msgid "libvirt Error - %(exception)s"
 msgstr "libvirt 错误 - %(exception)s"
@@ -13891,20 +13891,20 @@ msgstr "连接"
 msgid "Patch management"
 msgstr "补丁管理"
 
-#: molnheim/common_tags.py:160
+#: molnheim/common_tags.py:162
 #, python-format
 msgid "%(percent)s%%"
 msgstr "%(percent)s%%"
 
-#: molnheim/middleware.py:116
+#: molnheim/middleware.py:117
 msgid "You were signed out, so it was not done: sign in and do it again."
 msgstr "您已退出登录，因此操作未执行：请登录后重试。"
 
-#: molnheim/settings.py:373
+#: molnheim/settings.py:374
 msgid "Localhost"
 msgstr "本机"
 
-#: molnheim/settings.py:374
+#: molnheim/settings.py:375
 msgid "All interfaces"
 msgstr "所有接口"
 
@@ -19072,6 +19072,10 @@ msgstr "恢复"
 #: templates/vm_panel.html:8
 msgid "Open the VM"
 msgstr "打开虚拟机"
+
+#: templates/vm_panel.html:9
+msgid "Open as a page"
+msgstr "作为页面打开"
 
 #: virtsecrets/forms.py:19
 msgid "The usage cannot have control characters or line breaks"

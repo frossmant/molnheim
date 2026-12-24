@@ -4,6 +4,7 @@
 
 ### Fixes
 
+- Open Administration in a panel at the right, over the page you are on, as a VM's settings do. Its menu and all its pages are in the panel; closed, you are where you were. "Open as a page" shows the same page by itself, and saved addresses still work.
 - Show what each VM reads and writes, and how long its storage takes for a request, in the list of VMs.
 - Keep the CPU use in the list of VMs when the job worker starts again, such as at an update. It was empty until the second reading.
 - Say times shorter: the time alone today, "yesterday 23:05", else the date. The whole time, also in UTC, is shown on hover. Logs and a job's own page keep whole times.

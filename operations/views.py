@@ -230,6 +230,35 @@ def retry(request, pk):
     return redirect("operations:job", pk=pk)
 
 
+def migration_route(op):
+    """What a migration's page tells besides its state: the host it takes the VM from and the one it takes it
+    to, where the VM is now, and how it moves."""
+    from computes.models import Compute
+    from instances.models import Instance
+
+    source, target = op.intent["compute"], op.params["target"]
+    hosts = Compute.objects.in_bulk([source, target])
+
+    def host(pk, name):
+        return {"pk": pk if pk in hosts else None, "name": name or (hosts[pk].name if pk in hosts else _("Deleted host"))}
+
+    now = Instance.objects.filter(uuid=op.intent["uuid"]).select_related("compute")[:2]
+    options = op.params
+    if op.intent.get("shut_off"):
+        ways = [_("Shut off")]
+    elif options.get("live"):
+        ways = [_("Live migration")] + [text for key, text in (("autoconverge", _("Auto converge")), ("compress", _("Compressed")))
+                                        if options.get(key)]
+    else:
+        ways = [_("Paused for the transfer")]
+    if options.get("unsafe"):
+        ways.append(_("Unsafe migration"))
+    return {"source": host(source, op.intent.get("source_name") or op.resource_label.rpartition("/")[0]),
+            "target": host(target, op.intent.get("target_name")),
+            "now": now[0].compute if len(now) == 1 else None,  # on both or neither: the job says so
+            "ways": ways, "disks": sorted((options.get("disk_pools") or {}).items())}
+
+
 def job(request, pk):
     from datetime import datetime
     from .utils import shown_label
@@ -250,6 +279,7 @@ def job(request, pk):
                   {"job": OperationSerializer(op, context={"request": request}).data, "op": op,
                    "progress_bytes": kind is not None and kind.progress_bytes,
                    "worker_unavailable": op.state in Operation.ACTIVE and not op.in_request and worker_gone(last_seen()),
+                   "route": migration_route(op) if op.kind == "instance.migrate" and request.user.is_superuser else None,
                    "phases": phases, "parent": parent, "children": children, "retry": can_retry(request.user, op),
                    "follow": op.state in Operation.ACTIVE or any(c.state in Operation.ACTIVE for c in children)})
 

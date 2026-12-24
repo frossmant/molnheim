@@ -1,4 +1,4 @@
-"""Read the persistent definition only. Its fixes (fixes.py) are applied from the VM's settings."""
+"""Reads the persistent definition only. Its fixes (fixes.py) are applied from the VM's settings."""
 import contextlib
 from hashlib import sha256
 import re
@@ -31,7 +31,7 @@ WARNINGS = {"volume", "media", "block", "network", "CPU", "RAM"}  # the kinds th
 
 
 def advisory_checks(vm):
-    """Review only. Use inventory history for peers so opening one VM never probes other hosts."""
+    """What to weigh rather than to mend. Uses inventory history for peers so opening one VM never probes other hosts."""
     from django.db.models import Max
     from .models import SavedConfig
 
@@ -71,7 +71,7 @@ def findings(xml):
         if root.find("./features/hyperv") is None and root.get("type") != "qemu":  # KVM's, not an emulated CPU's
             yield "Windows", "Hyper-V", "xmledit", _("This VM has no Hyper-V features configured. Windows can use them to read the clock with less CPU overhead. Before enabling them in the VM XML, check that every migration host supports the same features.")
         if root.find("./devices/video/model[@type='cirrus']") is not None:
-            yield "Video", "Cirrus", "xmledit", _("Cirrus can limit screen resolution. If the console is hard to use, install the guest driver for a newer display adapter before switching.")
+            yield "Video", "Cirrus", "video", _("Cirrus can limit screen resolution. If the console is hard to use, install the guest driver for a newer display adapter before switching.")
     if root.findtext("on_crash") == "restart":
         yield "on_crash", "restart", "advanced", _("Automatic restart can repeat a crash. Choose destroy to leave the VM off for investigation. Its disks are kept. Keep restart if automatic recovery is required.")
     for disk in root.findall("./devices/disk"):  # as vrtManager.instance.snapshots.check_snapshot_disks
@@ -194,8 +194,13 @@ KINDS = [
     ("guest-agent", gettext_lazy("No guest agent channel")), ("Windows", gettext_lazy("Windows without Hyper-V features")),
     ("Video", gettext_lazy("Cirrus display")), ("on_crash", gettext_lazy("Automatic restart after a crash")),
     ("CPU", gettext_lazy("Short of CPU")), ("RAM", gettext_lazy("Short of memory")),
+    ("Required CPU features", gettext_lazy("Required CPU features")), ("Host-specific CPU", gettext_lazy("Host-specific CPU")),
+    ("port", gettext_lazy("Shared Open vSwitch interface ID")), ("oversized-cpu", gettext_lazy("More vCPUs than it uses")),
+    ("oversized-memory", gettext_lazy("More memory than it uses")),
 ]
-# the titles of advisory_checks, which are only read
+# changed one VM at a time, not with Remediate chosen: a guest may need a hand after the first, the other is changed inside the guest
+ONE_BY_ONE = ("i440FX", "agent-offline")
+# the titles of advisory_checks
 ADVICE = {
     "i440FX": "i440FX", "Required CPU features": gettext_lazy("Required CPU features"),
     "Host-specific CPU": gettext_lazy("Host-specific CPU"), "agent-offline": gettext_lazy("Guest agent not connected"),
@@ -213,6 +218,8 @@ def title_of(key, value):
 
 def kind_of(key, value):
     """The kind of a finding (KINDS)."""
+    if key.startswith(SHARED_PORT):
+        return "port"
     head = key.partition("-")[0]
     return value if head == "snapshot" else head if head in ("disk", "nic") else key
 
@@ -234,7 +241,6 @@ def review(request, pk):
         kind = kind_of(key, value)
         title = title_of(key, value)
         if (key, value, tab, text) in manual:
-            kind = "advisory"
             if key.startswith(SHARED_PORT):
                 title = _("Shared Open vSwitch interface ID %(id)s") % {"id": value}
             elif key in ADVICE:
@@ -275,4 +281,4 @@ def review(request, pk):
         (muted if row[-1] in vm.tuning_ack.values() else visible).append(row)
     visible.sort(key=lambda row: row[4] not in WARNINGS)
     return render(request, "tuning_checks.html", {
-        "vm": vm, "visible": visible, "muted": muted, "fixable": not vm.compute.read_only})
+        "vm": vm, "visible": visible, "muted": muted, "fixable": not vm.compute.read_only, "one_by_one": ONE_BY_ONE})

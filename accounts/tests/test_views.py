@@ -49,6 +49,21 @@ class AccountsTestCase(TestCase):
         self.rsa_key = "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAAAgQC6OOdbfv27QVnSC6sKxGaHb6YFc+3gxCkyVR3cTSXE/n5BEGf8aOgBpepULWa1RZfxYHY14PlKULDygdXSdrrR2kNSwoKz/Oo4d+3EE92L7ocl1+djZbptzgWgtw1OseLwbFik+iKlIdqPsH+IUQvX7yV545ZQtAP8Qj1R+uCqkw== test@test"
         self.ecdsa_key = "ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBJc5xpT3R0iFJYNZbmWgAiDlHquX/BcV1kVTsnBfiMsZgU3lGaqz2eb7IBcir/dxGnsVENTTmPQ6sNcxLxT9kkQ= realgecko@archlinux"
 
+    def test_a_choice_saved_as_it_is_made_answers_without_a_page(self):
+        from logs.models import Logs
+
+        url = reverse("accounts:profile")
+        def choose(**fields):
+            return self.client.post(url, fields, headers={"X-Requested-With": "XMLHttpRequest"})
+        before = Logs.objects.count()
+        self.assertEqual(choose(personal_theme="molnheim-dark").json(), {"saved": True})
+        for fields in ({"personal_theme": "../bad"}, {"personal_theme": "auto", "theme_dark": "bad"}, {"personal_language": "xx"},
+                       {"personal_workspace": "1", "density": "bad"}):
+            answer = choose(**fields)
+            self.assertEqual((answer.status_code, list(answer.json())), (400, ["error"]))
+        self.assertContains(self.client.get(url), 'data-panel-theme="molnheim-dark"')
+        self.assertEqual(Logs.objects.count(), before)
+
     def test_workspace_preferences_are_personal_and_validated(self):
         url = reverse("accounts:profile")
         fields = {"personal_workspace": "", "density": "compact", "vm_layout": "nongrouped", "health_group": "finding"}

@@ -1435,7 +1435,8 @@ class MigrateInstance(Kind):
         instance = _instance(params["instance"])
         if params["source"] not in (None, instance.compute_id):
             raise util.OperationError(MOVED)
-        keys = vm_claims(Compute.objects.get(pk=params["target"]), instance.name)
+        target = Compute.objects.get(pk=params["target"])
+        keys = vm_claims(target, instance.name)
         # migrations share the hosts' VM sets, so a host's VMs migrate several at once;
         # creates, clones, deletes and the VM list reconcile still wait for them
         keys.update({claims.reconcile_key(params["target"]): Claim.SHARED,
@@ -1451,7 +1452,9 @@ class MigrateInstance(Kind):
                         keys[claims.volume_key(instance.compute_id, disk["storage"], disk["image"])] = Claim.EXCLUSIVE
         return Plan(claims=keys, resource=claims.instance_key(instance.uuid),
                     label=f"{instance.compute.name}/{instance.name}",
-                    intent={"compute": instance.compute_id, "uuid": instance.uuid})
+                    # the hosts' names as they were: one may be renamed or deleted later (operations.views.migration_route)
+                    intent={"compute": instance.compute_id, "uuid": instance.uuid,
+                            "source_name": instance.compute.name, "target_name": target.name})
 
     def precheck(self, op, ctx):
         if op.user is None or not op.user.is_active or not op.user.is_superuser:

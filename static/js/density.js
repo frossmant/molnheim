@@ -10,7 +10,7 @@
         control.value = root.dataset.density || 'comfortable';
         control.onchange = () => {
             root.dataset.density = control.value;
-            // Preview only. Save preferences persists the selection with the account.
+            // autosave.js keeps it with the account
         };
     });
 })();

@@ -850,7 +850,7 @@ class WorkspaceTests(TestCase):
         self.assertContains(self.client.get(url), 'lang="sv" data-panel-theme')
 
     @patch.object(Instance, "inst_xml", new_callable=PropertyMock)
-    def test_machine_cpu_and_shared_port_are_advice_only(self, xml):
+    def test_machine_cpu_and_shared_port_are_advice_with_a_change(self, xml):
         from instances.models import SavedConfig
 
         xml.return_value = """<domain><os><type machine="pc-i440fx-10.0"/></os>
@@ -865,7 +865,7 @@ class WorkspaceTests(TestCase):
         self.assertContains(response, "shared-id")
         self.assertContains(response, "avx")
         self.assertContains(response, "pc-i440fx-10.0")
-        self.assertNotContains(response, "data-remediate")
+        self.assertContains(response, "data-remediate", count=3)
         SavedConfig.note(peer, xml.return_value.replace("shared-id", "unique-id"))
         self.assertNotContains(self.client.get(url), "shared-id")
 

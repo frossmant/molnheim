@@ -25,10 +25,8 @@
         </li>
         {% if request.user.is_superuser %}
         {% class_active request '^/(instances/|computes|inventory/hosts/)' as here %}
-        {% if active_cluster %}
-        {% if request.resolver_match.view_name == 'vmbackups:index' %}{% view_active request 'vmbackups:index' as here %}{% endif %}
+        {% if active_cluster and request.resolver_match.view_name == 'vmbackups:index' %}{% view_active request 'vmbackups:index' as here %}{% endif %}
         {% view_active request 'storage_pools' as cluster_storage %}
-        {% endif %}
         <li class="nav-item">
           <a class="nav-link {{ here }} {{ cluster_storage }}" href="{% url 'computes' %}?inventory=1"{% if here or cluster_storage %} aria-current="page"{% endif %}>{% bs_icon 'pc-display' %} <span>{% trans "Infrastructure" %}</span></a>
         </li>
@@ -37,14 +35,6 @@
         <li class="nav-item">
           <a class="nav-link {{ here }}" href="{% url 'instances:index' %}"{% if here %} aria-current="page"{% endif %}>{% bs_icon 'pc-display-horizontal' %} <span>{% trans "Virtual machines" %}</span></a>
         </li>
-        {% endif %}
-        {% if request.user.is_superuser %}
-        {% if not active_cluster %}
-        {% view_active request 'storage_pools' as here %}
-        <li class="nav-item top-menu-only">
-          <a class="nav-link metric-link {{ here }}" href="{% url 'storage_pools' %}" title="{% trans 'Storage pools' %}"{% if here %} aria-current="page"{% endif %}><i class="bi bi-device-hdd"></i> <span>{% trans "Storage pools" %}</span></a>
-        </li>
-        {% endif %}
         {% endif %}
         {% class_active request '^/jobs' as here %}
         {% nav_job_counts request.user as counts %}

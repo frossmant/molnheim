@@ -18,8 +18,8 @@
         {% endif %}
         {% if can_see_details and instance.guest_agent_ready %}
             <li class="nav-item" role="presentation">
-                <button class="px-1 nav-link" data-bs-toggle="tab" id="osinfo-tab" data-bs-target="#osinfo" type="button" role="tab" aria-controls="osinfo" aria-selected="false">
-                    <span>{% trans "OS details" %} </span>
+                <button class="nav-link" data-bs-toggle="tab" id="osinfo-tab" data-bs-target="#osinfo" type="button" role="tab" aria-controls="osinfo" aria-selected="false">
+                    {% trans "OS details" %}
                 </button>
             </li>
         {% endif %}
@@ -34,6 +34,11 @@
             <li class="nav-item" role="presentation">
                 <button class="nav-link" data-bs-toggle="tab" data-bs-target="#processor" type="button" role="tab" aria-controls="processor" aria-selected="false">{% trans "Resources" %}</button>
             </li>
+            {% if can_change %}
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#video" type="button" role="tab" aria-controls="video" aria-selected="false">{% trans "Graphics" %}</button>
+            </li>
+            {% endif %}
         {% endif %}
         {% if can_own_hardware %}
             <li role="presentation" class="settings-label">{% trans "Hardware" %}</li>
@@ -46,7 +51,7 @@
         {% if can_manage_console %}
             <li class="nav-item" role="presentation">
                 <button class="nav-link" data-bs-toggle="tab" data-bs-target="#vncsettings" type="button" role="tab" aria-controls="vncsettings" aria-selected="false">
-                    {% trans "Console and graphics" %}
+                    {% trans "Console" %}
                 </button>
             </li>
         {% endif %}
@@ -433,6 +438,24 @@
             </div>
         </div>
         {% if request.user.is_superuser %}
+        <div role="tabpanel" class="tab-pane" id="video">
+            <form action="{% url 'instances:set_video_model' instance.id %}" method="post">{% csrf_token %}
+                <h2 class="h6"><label for="video_model_select">{% trans "Display adapter" %}</label></h2>
+                <p class="small text-body-secondary">{% trans "The graphics device the guest sees. A change applies from the next start." %}</p>
+                <select id="video_model_select" class="form-select w-auto mw-100" name="video_model" data-submit-on-change aria-describedby="video-models">
+                    {% for vmodel in instance.video_models %}
+                    <option value="{{ vmodel }}"{% if vmodel == instance.config_video_model %} selected{% endif %}>{{ vmodel }}</option>
+                    {% endfor %}
+                </select>
+            </form>
+            <dl class="video-models small mt-4 mb-0" id="video-models">
+                {% if "virtio" in instance.video_models %}<dt>virtio</dt><dd>{% trans "Linux desktops, and Windows with the VirtIO display driver: high resolutions." %}</dd>{% endif %}
+                {% if "vga" in instance.video_models %}<dt>vga</dt><dd>{% trans "Works in every guest without a driver. A good choice for servers." %}</dd>{% endif %}
+                {% if "qxl" in instance.video_models %}<dt>qxl</dt><dd>{% trans "For a SPICE console, with the QXL driver in the guest." %}</dd>{% endif %}
+                {% if "bochs" in instance.video_models %}<dt>bochs</dt><dd>{% trans "A plain display without old VGA parts, for UEFI guests." %}</dd>{% endif %}
+                {% if "cirrus" in instance.video_models %}<dt>cirrus</dt><dd>{% trans "For very old guests: low resolutions only." %}</dd>{% endif %}
+            </dl>
+        </div>
         <div role="tabpanel" class="tab-pane" id="advanced">
             <div class="list-group">
                 <div class="list-group-item p-3 p-md-4" role="group" aria-labelledby="options-devices">
@@ -440,16 +463,7 @@
                         <h2 class="h6 mb-0" id="options-devices">{% trans "Devices the guest sees" %}</h2>
                         <span class="small text-body-secondary">{% trans "Changes apply from the next start; the guest agent's at once." %}</span>
                     </div>
-                    <form class="option-row" action="{% url 'instances:set_video_model' instance.id %}" method="post">{% csrf_token %}
-                        <label class="option-name" for="video_model_select">{% trans "Video" %}</label>
-                        <select id="video_model_select" class="form-select form-select-sm w-auto" name="video_model" data-submit-on-change>
-                            {% for vmodel in instance.video_models %}
-                            <option value="{{ vmodel }}"{% if vmodel == instance.config_video_model %} selected{% endif %}>{{ vmodel }}</option>
-                            {% endfor %}
-                        </select>
-                        <span class="small text-body-secondary">{% trans "The graphics device the guest sees." %}</span>
-                    </form>
-                    <form class="option-row border-top" action="{% url 'instances:set_rng' instance.id %}" method="post">{% csrf_token %}
+                    <form class="option-row" action="{% url 'instances:set_rng' instance.id %}" method="post">{% csrf_token %}
                         <label class="option-name" for="rng">{% trans "Virtio RNG" %}</label>
                         <div class="form-check form-switch mb-0">
                             <input class="form-check-input" type="checkbox" role="switch" name="rng" value="True" id="rng" aria-describedby="rng-help"

@@ -1,0 +1,15 @@
+{% load i18n static %}
+{# a page of a VM beside the list it is of: every link with data-vm-panel, the VM's name, opens in it (vm_panel.js) #}
+<div class="modal vm-operation" id="vm-panel" tabindex="-1" aria-labelledby="vm-panel-title" aria-hidden="true">
+  <div class="modal-dialog modal-fullscreen-sm-down">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="h5 modal-title text-break" id="vm-panel-title"></h2>
+        <a class="btn btn-sm btn-link ms-auto" id="vm-panel-page">{% trans "Open the VM" %} ↗</a>
+        <button type="button" class="btn-close ms-0" data-bs-dismiss="modal" aria-label="{% trans 'Close' %}"></button>
+      </div>
+      <div class="modal-body p-0"></div>
+    </div>
+  </div>
+</div>
+<script defer src="{% static 'js/vm_panel.js' %}"></script>

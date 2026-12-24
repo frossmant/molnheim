@@ -31,6 +31,12 @@
             else if (!pending) pending = setTimeout(display, 200);
         }
     }
+    // the VM's settings were open beside the list (vm_panel.js)
+    list.addEventListener('vm-panel-closed', event => {
+        const form = event.target.closest('form');
+        const panel = (form?.origin || form)?.closest('[data-review]');
+        if (event.detail.changed && panel) check(panel);
+    });
     // Remediate: the change of one finding, in a dialog
     const dialog = document.getElementById('remediate-dialog');
     list.addEventListener('click', async event => {
@@ -177,7 +183,7 @@
     }
     muted.onchange = display;
     async function refresh() {
-        if (window.sessionEnded || scanning || document.hidden || list.querySelector('details[open], :focus, :checked') || dialog.classList.contains('show')) return;
+        if (window.sessionEnded || scanning || document.hidden || list.querySelector('details[open], :focus, :checked') || document.querySelector('.modal.show')) return;
         scanning = true;
         let done = 0;
         const progress = () => panelFeedback.loading(status, status.dataset.label + ' ' + done + ' / ' + panels.length);

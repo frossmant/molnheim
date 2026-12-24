@@ -53,15 +53,15 @@
 
     <div class="col-lg-8">
         <section class="card mb-4">
-            <h2 class="card-header h5">{% trans "Appearance" %}</h2>
+            <div class="card-header d-flex flex-wrap align-items-baseline gap-2"><h2 class="h5 mb-0">{% trans "Appearance" %}</h2><span class="autosave-status" id="appearance-saved" role="status"></span></div>
             <div class="row g-0">
-            <form method="post" class="col-md-6 p-3">{% csrf_token %}
+            <form method="post" class="col-md-6 p-3" data-autosave="appearance-saved" data-saved="{% trans 'Saved' %}" data-failed="{% trans 'Not saved.' %}">{% csrf_token %}
                 <label class="form-label" for="personal-theme">{% trans "My theme" %}</label>
-                <select id="personal-theme" class="form-select" name="personal_theme" data-preview-theme="{% trans 'Cancel preview' %}">
+                <select id="personal-theme" class="form-select" name="personal_theme">
                     <option value="" data-default="{{ app_settings.BOOTSTRAP_THEME }}">{% trans "Use panel default" %}</option>
                     <option value="auto"{% if user.userattributes.theme == "auto" %} selected{% endif %}>{% trans "Light or dark, as this computer" %}</option>
                     {% for theme in personal_themes %}
-                    <option value="{{ theme }}"{% if theme == user.userattributes.theme %} selected{% endif %}>{% include "theme_name.html" %}</option>
+                    <option value="{{ theme }}"{% if theme in dark_themes %} data-dark{% endif %}{% if theme == user.userattributes.theme %} selected{% endif %}>{% include "theme_name.html" %}</option>
                     {% endfor %}
                 </select>
                 <div id="theme-pair" class="row g-2 mt-1"{% if user.userattributes.theme != "auto" %} hidden{% endif %}>
@@ -70,9 +70,9 @@
                     <label class="col-sm-6 small">{% trans "In dark mode" %}
                         <select class="form-select form-select-sm" name="theme_dark">{% for theme in dark_themes %}<option value="{{ theme }}"{% if theme == theme_choice.1 %} selected{% endif %}>{% include "theme_name.html" %}</option>{% endfor %}</select></label>
                 </div>
-                <button type="submit" class="btn btn-outline-primary mt-2">{% trans "Save theme" %}</button>
+                <noscript><button class="btn btn-outline-primary mt-2">{% trans "Save" %}</button></noscript>
             </form>
-            <form method="post" class="col-md-6 p-3">{% csrf_token %}
+            <form method="post" class="col-md-6 p-3" data-reloads data-autosave="appearance-saved" data-saved="{% trans 'Saved' %}" data-failed="{% trans 'Not saved.' %}">{% csrf_token %}
                 <label class="form-label" for="personal-language">{% trans "Language" %}</label>
                 <select id="personal-language" class="form-select" name="personal_language">
                 <option value="">{% trans "Use panel default" %} ({{ app_settings.PANEL_LANGUAGE }})</option>
@@ -80,13 +80,13 @@
                 {% get_language_info_list for available as languages %}
                 {% for lang in languages %}<option lang="{{ lang.code }}" value="{{ lang.code }}"{% if lang.code == user.userattributes.language %} selected{% endif %}>{{ lang.name_local }}</option>{% endfor %}
                 </select>
-                <button class="btn btn-outline-primary mt-2">{% trans "Save" %}</button>
+                <noscript><button class="btn btn-outline-primary mt-2">{% trans "Save" %}</button></noscript>
             </form>
             </div>
         </section>
         <section class="card mb-4" id="workspace-preferences">
-            <h2 class="card-header h5">{% trans "Workspace preferences" %}</h2>
-            <form method="post" class="card-body">{% csrf_token %}
+            <div class="card-header d-flex flex-wrap align-items-baseline gap-2"><h2 class="h5 mb-0">{% trans "Workspace preferences" %}</h2><span class="autosave-status" id="workspace-saved" role="status"></span></div>
+            <form method="post" class="card-body" data-autosave="workspace-saved" data-saved="{% trans 'Saved' %}" data-failed="{% trans 'Not saved.' %}">{% csrf_token %}<input type="hidden" name="personal_workspace" value="1">
                 <div class="row g-3">
                     <label class="col-md">{% trans "Display density" %}
                         <select class="form-select mt-1" id="display-density" name="density">
@@ -110,7 +110,7 @@
                     </label>
                     {% endif %}
                 </div>
-                <button class="btn btn-outline-primary mt-3" name="personal_workspace" type="submit">{% trans "Save preferences" %}</button>
+                <noscript><button class="btn btn-outline-primary mt-2">{% trans "Save" %}</button></noscript>
             </form>
         </section>
         <section class="card mb-4" id="sshkeys" aria-labelledby="sshkeys-title">
@@ -173,4 +173,4 @@
 </div>
 </div>
 {% endblock %}
-{% block script %}<script src="{% static 'js/passkeys.js' %}"></script>{% endblock %}
+{% block script %}<script src="{% static 'js/passkeys.js' %}"></script><script src="{% static 'js/autosave.js' %}"></script>{% endblock %}

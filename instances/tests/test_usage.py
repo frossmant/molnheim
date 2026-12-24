@@ -6,10 +6,12 @@ from django.contrib.auth import get_user_model
 from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
 from django.utils import timezone
+from lxml import etree
 
 from accounts.models import UserInstance
 from computes.models import Compute
 from instances import attention, forecast, usage
+from instances.fixes import _smaller
 from instances.models import Instance, PoolSample, VMSample
 
 GIB = 2**30
@@ -124,7 +126,9 @@ class VMUsageTests(Base):
             self.assertIn("3072 MiB of its 8192", found["oversized-memory"])
             page = self.client.get(reverse("tuning_review", args=[self.vm.pk]), {"tab": "resources"})
             self.assertContains(page, "More vCPUs than it uses")
-            self.assertNotContains(page, "data-remediate")
+            self.assertContains(page, "data-remediate", count=2)
+            change = _smaller(self.vm, etree.fromstring(xml), "oversized-cpu")
+            self.assertEqual([change[key] for key in ("fix", "amount", "least", "most")], ["vcpu", 2, 1, 7])
             VMSample.objects.create(instance=self.vm, at=now, cpu=80, memory=70)  # one peak is enough to keep it
             self.assertEqual(list(usage.sizing(self.vm)), [])
             VMSample.objects.filter(at__lt=now - timedelta(days=10)).delete()

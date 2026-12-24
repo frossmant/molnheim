@@ -16,9 +16,10 @@ from molnheim.middleware import error_text
 from vmbackups.models import BackupTargetPool
 from vrtManager.instance.storage import source_name
 from vrtManager.util import OperationError
-from vrtManager.instance.fixes import disk_of, vcpu_step
+from vrtManager.instance.fixes import disk_of, q35_for, shared_ports, vcpu_step
 
-from .tuning import findings, pressure, signature
+from .tuning import SHARED_PORT, advisory_checks, findings, pressure, signature
+from .usage import sizing, smaller
 from .views import _back, get_instance, serialize_instance_mutation
 
 
@@ -61,11 +62,65 @@ def _bigger(vm, tree, key):
             "least": now + (step if fix == "vcpu" else 1), "most": limit, "check": check}
 
 
+def _smaller(vm, tree, key):
+    """The change of a VM with more vCPUs or memory than it uses."""
+    _peak, enough, now = smaller(vm)[key]
+    cpu = key == "oversized-cpu"
+    step = vcpu_step(tree) if cpu else 1
+    name, unit = (_("vCPUs"), "") if cpu else (_("Memory"), "MiB")
+    amount = -(-enough // step) * step
+    if amount >= now:
+        return {"name": name, "note": _("Its CPU topology allows no smaller number: change the topology in the XML.")}
+    return {"fix": "vcpu" if cpu else "memory", "name": name, "before": f"{now} {unit}".strip(), "amount": amount, "unit": unit,
+            "step": step, "least": step if cpu else 256, "most": now - step,
+            "check": _("Leave it if the VM has a busy time of year, or work, that the last month did not show.")}
+
+
+def _advised(vm, tree, key, value):
+    """_change of what tuning.advisory_checks and usage.sizing find, None of another finding."""
+    if key in ("oversized-cpu", "oversized-memory"):
+        return _smaller(vm, tree, key)
+    if key == "Required CPU features":
+        return {"fix": "features", "name": _("Required CPU features"),
+                "text": _("The VM still gets these features on every host that has them, and it can also start on a host that lacks them."),
+                "before": _("%(features)s required") % {"features": value}, "after": _("Used where the host has them"),
+                "check": _("Leave them required if a program in the guest does not run without them.")}
+    if key == "Host-specific CPU":
+        if "host-model" not in vm.proxy.cpu_options(tree)["choices"]:
+            return {"name": _("CPU type"), "note": _("This host has no other CPU type to change to.")}
+        return {"fix": "cpu", "name": _("CPU type"),
+                "text": _("The guest gets the closest CPU model libvirt knows, and a migration to a host that lacks it is refused before it starts."),
+                "before": value, "after": "host-model", "use": "host-model",
+                "check": _("The guest sees another CPU: Windows may ask to be activated again, and programs built for this exact processor may run slower.")}
+    if key == "i440FX":
+        machine = q35_for(value, vm.proxy.get_all_machine_types(vm.arch))
+        if machine is None:
+            return {"name": _("Machine type"), "note": _("This host has no Q35 machine type.")}
+        return {"fix": "q35", "name": _("Machine type"),
+                "text": _("The devices move to PCIe and IDE drives to SATA. The disks and their contents are not touched."),
+                "before": value, "after": machine, "use": machine,
+                "check": _("Try it on a clone first and keep a backup. The guest finds its devices in new places: a network card may "
+                           "get another name in Linux, and Windows may need its static address again.")}
+    if key.startswith(SHARED_PORT):
+        cards = [parameters.getparent().getparent().find("mac").get("address") for parameters in shared_ports(tree, value)]
+        return {"fix": f"port:{value}", "name": _("Network card %(mac)s") % {"mac": ", ".join(cards)}, "before": value, "after": _("A new ID"),
+                "text": _("Changing it on one of the VMs is enough."),
+                "check": _("A network controller such as OVN that knows the port by this ID must be given the new one.")}
+    if key == "agent-offline":
+        return {"name": _("Guest agent"), "note": _(
+            "Inside the guest, install and start the agent. openSUSE and SLES: zypper install qemu-guest-agent. Debian and Ubuntu: apt install "
+            "qemu-guest-agent. RHEL: dnf install qemu-guest-agent. Then: systemctl enable --now qemu-guest-agent. Windows: run "
+            "virtio-win-guest-tools.exe from the VirtIO driver ISO.")}
+    return None
+
+
 def _change(vm, tree, key, value):
     """{fix, before, after} of a finding a setting changes, with check: why to look first, and amount, the
     number to change it to, or use, the choice made for it; {move, pools} of one that copies a disk; {note} of one
     that is changed by hand."""
     kind, _sep, name = key.partition("-")
+    if advised := _advised(vm, tree, key, value):
+        return advised
     if key in ("CPU", "RAM"):
         return _bigger(vm, tree, key)
     if key == "Windows":
@@ -122,20 +177,22 @@ def _change(vm, tree, key, value):
     return {"note": _("A disk on this kind of storage takes no external snapshots. Copy it into a file pool by hand.")}
 
 
-def pending_findings(vm, only=None):
-    """Filter before resolving any host-dependent changes."""
-    for key, value, _tab, text in (*findings(vm.inst_xml), *pressure(vm.tuning_samples)):
+def pending_findings(vm, only=None, advice=False):
+    """Filter before resolving any host-dependent changes. advice: what the Health page alone tells, too."""
+    advised = (*advisory_checks(vm), *sizing(vm)) if advice else ()
+    for key, value, _tab, text in (*findings(vm.inst_xml), *pressure(vm.tuning_samples), *advised):
         sign = signature(vm, key, value)
         if vm.tuning_ack.get(key) == sign or (only is not None and sign not in only):
             continue
         yield key, value, sign, text
 
 
-def suggestions(vm, only=None):
-    """The VM's findings nobody acknowledged, each with its change; only: the signatures of those to read."""
+def suggestions(vm, only=None, advice=None):
+    """The VM's findings nobody acknowledged, each with its change; only: the signatures of those to read, which
+    may be advice."""
     tree = etree.fromstring(vm.inst_xml)
     rows = []
-    for key, value, sign, text in pending_findings(vm, only):
+    for key, value, sign, text in pending_findings(vm, only, only is not None if advice is None else advice):
         rows.append({"key": key, "signature": sign, "text": text, "name": _("Disk %(dev)s") % {"dev": key.partition("-")[2]},
                      **_change(vm, tree, key, value)})
     return rows
@@ -201,7 +258,7 @@ def apply_fixes(request, pk):
         return _back(request, pk, "overview")
     try:
         xml = vm.inst_xml
-        rows = [row for row in suggestions(vm) if "fix" in row]
+        rows = [row for row in suggestions(vm, advice=True) if "fix" in row]
         offered = [row["fix"] for row in rows]
         if request.POST.get("seen") != seen(xml) or not chosen <= set(offered) or not vm.persistent:
             messages.error(request, _("The VM's settings changed meanwhile; review them again"))

@@ -76,6 +76,25 @@ class MigrateJobTestCase(TransactionTestCase):
         self.vm.refresh_from_db()
         self.assertEqual(self.vm.compute, self.dest)
 
+    def test_the_job_shows_where_the_vm_came_from_and_went(self):
+        op = self.queue(live_migrate="true", autoconverge="true")
+        page = reverse("operations:job", args=[op.pk])
+        self.assertEqual(self.client.get(page).context["route"]["now"], self.source)
+        ctx = self.start(op)
+        get_kind(op.kind).run(op, ctx)
+        Compute.objects.filter(pk=self.source.pk).update(name="renamed")
+        response = self.client.get(page)
+        route = response.context["route"]
+        self.assertEqual((route["source"]["name"], route["target"]["name"], route["now"]), ("mig-src", "mig-dst", self.dest))
+        self.assertEqual(route["ways"], ["Live migration", "Auto converge"])
+        self.assertContains(response, "The VM is now on")
+        # a job from before the names were kept, whose destination is gone
+        Operation.objects.filter(pk=op.pk).update(intent={"compute": self.source.pk, "uuid": UUID})
+        Compute.objects.filter(pk=self.dest.pk).delete()
+        route = self.client.get(page).context["route"]
+        self.assertEqual((route["source"]["name"], route["target"], route["now"]),
+                         ("mig-src", {"pk": None, "name": "Deleted host"}, None))
+
     def test_the_worker_refuses_a_migration_whose_user_may_no_longer_migrate(self):
         op = self.queue(live_migrate="true")
         for change in ({"is_superuser": False}, {"is_active": False}):

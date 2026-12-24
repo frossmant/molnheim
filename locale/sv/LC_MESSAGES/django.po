@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Molnheim 0.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 23:38+0000\n"
+"POT-Creation-Date: 2026-12-24 00:32+0000\n"
 "PO-Revision-Date: 2026-12-22 20:52+0100\n"
 "Last-Translator: Molnheim\n"
 "Language-Team: sv\n"
@@ -123,7 +123,7 @@ msgid "Clone"
 msgstr "Klona"
 
 #: accounts/forms.py:26 accounts/models.py:45 accounts/rights.py:41
-#: instances/templates/instances/settings_tab.html:42
+#: instances/templates/instances/settings_tab.html:47
 #: instances/templates/instances/storage_tab.html:11
 msgid "Disks and network cards"
 msgstr "Diskar och nätverkskort"
@@ -440,7 +440,7 @@ msgstr "Ändra mallar"
 #: instances/templates/instances/overview.html:4 instances/workspace.py:435
 #: templates/api_docs.html:18 templates/fleet_branch.html:21
 #: templates/fleet_context.html:5 templates/fleet_context.html:13
-#: templates/inventory_branch.html:8 templates/navbar.html:40
+#: templates/inventory_branch.html:8 templates/navbar.html:36
 msgid "Virtual machines"
 msgstr "Virtuella maskiner"
 
@@ -846,7 +846,7 @@ msgstr "Värd"
 
 #: accounts/templates/account.html:82
 #: instances/templates/add_instance_owner_block.html:26
-#: instances/templates/instances/settings_tab.html:280
+#: instances/templates/instances/settings_tab.html:285
 msgid "Viewer"
 msgstr "Läsare"
 
@@ -962,7 +962,7 @@ msgid "Save and continue"
 msgstr "Spara och fortsätt"
 
 #: accounts/templates/accounts/change_password_form.html:79
-#: templates/navbar.html:96
+#: templates/navbar.html:84
 msgid "Log out"
 msgstr "Logga ut"
 
@@ -988,7 +988,7 @@ msgstr "Logga ut"
 #: instances/templates/instances/network_tab.html:133
 #: instances/templates/instances/new_vm.html:30
 #: instances/templates/instances/notifications.html:40
-#: instances/templates/instances/settings_tab.html:258
+#: instances/templates/instances/settings_tab.html:263
 #: instances/templates/instances/snapshot_schedule.html:19
 #: instances/templates/instances/wizard_controls.html:11
 #: interfaces/templates/create_iface_block.html:147
@@ -1310,7 +1310,7 @@ msgstr "Börjar med"
 
 #: accounts/templates/api_token_list.html:18
 #: accounts/templates/passkey_list.html:5 instances/templates/alarms.html:38
-#: operations/templates/operations/job.html:106 operations/views.py:130
+#: operations/templates/operations/job.html:121 operations/views.py:130
 msgid "Created"
 msgstr "Skapad"
 
@@ -1373,7 +1373,7 @@ msgid "No passkeys."
 msgstr "Inga passnycklar."
 
 #: accounts/templates/profile.html:7 accounts/templates/profile.html:9
-#: templates/api_docs.html:16 templates/navbar.html:88
+#: templates/api_docs.html:16 templates/navbar.html:76
 msgid "Profile"
 msgstr "Profil"
 
@@ -1397,13 +1397,20 @@ msgstr "Tvåfaktorsinloggning är på."
 msgid "Appearance"
 msgstr "Utseende"
 
+#: accounts/templates/profile.html:58 accounts/templates/profile.html:75
+#: accounts/templates/profile.html:89
+#: instances/templates/instances/manage.html:71
+msgid "Saved"
+msgstr "Sparad"
+
+#: accounts/templates/profile.html:58 accounts/templates/profile.html:75
+#: accounts/templates/profile.html:89
+msgid "Not saved."
+msgstr "Inte sparat."
+
 #: accounts/templates/profile.html:59
 msgid "My theme"
 msgstr "Mitt tema"
-
-#: accounts/templates/profile.html:60 appsettings/templates/appsettings.html:35
-msgid "Cancel preview"
-msgstr "Avbryt förhandsgranskning"
 
 #: accounts/templates/profile.html:61 accounts/templates/profile.html:78
 #: accounts/templates/profile.html:100
@@ -1423,22 +1430,14 @@ msgstr "I ljust läge"
 msgid "In dark mode"
 msgstr "I mörkt läge"
 
-#: accounts/templates/profile.html:73
-msgid "Save theme"
-msgstr "Spara tema"
-
-#: accounts/templates/profile.html:76 appsettings/migrations/0031_language.py:5
-#: appsettings/templates/appsettings.html:21
-msgid "Language"
-msgstr "Språk"
-
-#: accounts/templates/profile.html:83 computes/templates/computes/form.html:62
+#: accounts/templates/profile.html:73 accounts/templates/profile.html:83
+#: accounts/templates/profile.html:113 computes/templates/computes/form.html:62
 #: instances/templates/instances/edit_instance_volume.html:113
 #: instances/templates/instances/network_tab.html:134
 #: instances/templates/instances/nic_qos_form.html:23
-#: instances/templates/instances/settings_tab.html:259
-#: instances/templates/instances/settings_tab.html:395
-#: instances/templates/instances/settings_tab.html:428
+#: instances/templates/instances/settings_tab.html:264
+#: instances/templates/instances/settings_tab.html:400
+#: instances/templates/instances/settings_tab.html:433
 #: instances/templates/instances/snapshot_schedule.html:19
 #: instances/templates/instances/vm_list.html:28
 #: networks/templates/add_network_qos.html:36
@@ -1451,6 +1450,11 @@ msgstr "Språk"
 #: vmbackups/templates/vmbackups/policy_form.html:37
 msgid "Save"
 msgstr "Spara"
+
+#: accounts/templates/profile.html:76 appsettings/migrations/0031_language.py:5
+#: appsettings/templates/appsettings.html:21
+msgid "Language"
+msgstr "Språk"
 
 #: accounts/templates/profile.html:88
 msgid "Workspace preferences"
@@ -1488,11 +1492,7 @@ msgstr "Gruppera resultat under Hälsa efter"
 msgid "Finding"
 msgstr "Fynd"
 
-#: accounts/templates/profile.html:113
-msgid "Save preferences"
-msgstr "Spara inställningar"
-
-#: accounts/templates/profile.html:120 accounts/views.py:218
+#: accounts/templates/profile.html:120 accounts/views.py:225
 msgid "Add SSH key"
 msgstr "Lägg till SSH-nyckel"
 
@@ -1557,7 +1557,7 @@ msgstr "Enkel inloggning"
 #: console/templates/console-vnc.html:13
 #: console/templates/console-xterm.html:16
 #: instances/templates/allinstances_index_grouped.html:40
-#: instances/templates/instances/settings_tab.html:482
+#: instances/templates/instances/settings_tab.html:496
 #: networks/templates/network.html:260
 msgid "Connected"
 msgstr "Ansluten"
@@ -1571,7 +1571,7 @@ msgid "Connect"
 msgstr "Anslut"
 
 #: accounts/templates/profile.html:158 accounts/templates/profile.html:165
-#: accounts/views.py:145 accounts/views.py:160
+#: accounts/views.py:152 accounts/views.py:167
 msgid "Create an API token"
 msgstr "Skapa en API-token"
 
@@ -1619,89 +1619,89 @@ msgstr ""
 msgid "Other sessions signed out"
 msgstr "Andra sessioner har loggats ut"
 
-#: accounts/views.py:65
+#: accounts/views.py:70
 msgid "Invalid display preferences."
 msgstr "Ogiltiga visningsinställningar."
 
-#: accounts/views.py:69
-msgid "Display preferences saved."
-msgstr "Visningsinställningarna har sparats."
+#: accounts/views.py:74
+msgid "Unknown language"
+msgstr "Okänt språk"
 
-#: accounts/views.py:77 accounts/views.py:114
-msgid "Profile updated"
-msgstr "Profilen har uppdaterats"
-
-#: accounts/views.py:86
+#: accounts/views.py:79
 msgid "Unknown theme"
 msgstr "Okänt tema"
 
-#: accounts/views.py:90
-msgid "Theme saved"
-msgstr "Temat har sparats"
+#: accounts/views.py:86
+msgid "Display preferences saved."
+msgstr "Visningsinställningarna har sparats."
 
-#: accounts/views.py:152
+#: accounts/views.py:121
+msgid "Profile updated"
+msgstr "Profilen har uppdaterats"
+
+#: accounts/views.py:159
 #, python-format
 msgid "A user has at most %(limit)s API tokens: delete one first."
 msgstr "En användare har högst %(limit)s API-tokens: ta bort en först."
 
-#: accounts/views.py:154
+#: accounts/views.py:161
 #, python-format
 msgid "You have a token named %(name)s: choose another name."
 msgstr "Du har redan en token med namnet %(name)s: välj ett annat namn."
 
-#: accounts/views.py:191
+#: accounts/views.py:198
 msgid "API token deleted"
 msgstr "API-token borttagen"
 
-#: accounts/views.py:199
+#: accounts/views.py:206
 msgid "Delete API token"
 msgstr "Ta bort API-token"
 
-#: accounts/views.py:200
+#: accounts/views.py:207
 msgid "Scripts and tools that use it can no longer reach the API."
 msgstr "Skript och verktyg som använder den når inte längre API:et."
 
-#: accounts/views.py:210
+#: accounts/views.py:217
 msgid "SSH key added"
 msgstr "SSH-nyckel tillagd"
 
-#: accounts/views.py:239
+#: accounts/views.py:246
 msgid "SSH key deleted"
 msgstr "SSH-nyckel borttagen"
 
-#: accounts/views.py:247
+#: accounts/views.py:254
 msgid "Delete SSH key"
 msgstr "Ta bort SSH-nyckel"
 
-#: accounts/views.py:248
+#: accounts/views.py:255
 msgid ""
 "VMs that already have it keep it; VMs created from now on do not get it."
 msgstr ""
 "VM:ar som redan har den behåller den; VM:ar som skapas från och med nu får "
 "den inte."
 
-#: accounts/views.py:301
+#: accounts/views.py:308
 msgid "Password changed"
 msgstr "Lösenordet har ändrats"
 
-#: accounts/views.py:332
+#: accounts/views.py:339
 msgid "Give a VM to the user"
 msgstr "Ge användaren en VM"
 
-#: accounts/views.py:367
+#: accounts/views.py:374
 msgid "Change the rights on a VM"
 msgstr "Ändra behörigheterna på en VM"
 
-#: accounts/views.py:380
+#: accounts/views.py:387
 #, python-format
 msgid "%(user)s is no longer an owner of %(vm)s"
 msgstr "%(user)s är inte längre ägare till %(vm)s"
 
-#: accounts/views.py:387
+#: accounts/views.py:394
 msgid "The user loses access to this VM; the VM itself is not changed."
 msgstr "Användaren förlorar åtkomsten till VM:en; själva VM:en ändras inte."
 
-#: accounts/views.py:416
+#: accounts/views.py:423
 msgid ""
 "That code is not right. Wait for the next one and try again; check the clock "
 "of your phone."
@@ -1709,7 +1709,7 @@ msgstr ""
 "Koden stämmer inte. Vänta på nästa kod och försök igen; kontrollera "
 "telefonens klocka."
 
-#: accounts/views.py:419
+#: accounts/views.py:426
 msgid ""
 "Two-factor sign-in is on: from now on the panel asks for a code when you "
 "sign in."
@@ -1717,41 +1717,41 @@ msgstr ""
 "Tvåfaktorsinloggning är på: från och med nu frågar panelen efter en kod när "
 "du loggar in."
 
-#: accounts/views.py:453
+#: accounts/views.py:460
 #, python-format
 msgid "OTP Sent to %(email)s"
 msgstr "OTP skickad till %(email)s"
 
-#: accounts/views.py:462
+#: accounts/views.py:469
 msgid "Email OTP"
 msgstr "Mejla OTP"
 
-#: accounts/views.py:496
+#: accounts/views.py:503
 #, python-format
 msgid "The OTP QR code could not be mailed to %(user)s: %(error)s"
 msgstr "QR-koden för OTP kunde inte mejlas till %(user)s: %(error)s"
 
-#: accounts/views.py:500
+#: accounts/views.py:507
 #, python-format
 msgid "OTP QR code was emailed to user %(user)s"
 msgstr "QR-koden för OTP har mejlats till användaren %(user)s"
 
-#: accounts/views.py:504
+#: accounts/views.py:511
 msgid "User email not set, failed to send QR code"
 msgstr "Användaren har ingen e-postadress, QR-koden kunde inte skickas"
 
-#: accounts/views.py:515
+#: accounts/views.py:522
 #, python-format
 msgid "The sign-in lock of %(user)s is ended."
 msgstr "Inloggningslåset för %(user)s är upphävt."
 
-#: accounts/views.py:527
+#: accounts/views.py:534
 #, python-format
 msgid "OTP of %(user)s was reset: a new QR code can be mailed."
 msgstr "OTP för %(user)s har återställts: en ny QR-kod kan mejlas."
 
 #: admin/forms.py:32 admin/templates/admin/role_form.html:33
-#: instances/templates/instances/settings_tab.html:77
+#: instances/templates/instances/settings_tab.html:82
 msgid "Permissions"
 msgstr "Behörigheter"
 
@@ -1806,8 +1806,9 @@ msgstr "NEW_USER_DEFAULT_INSTANCES: %(name)s är inte exakt en VM"
 #: admin/forms.py:338 computes/templates/computes/balance.html:51
 #: computes/templates/computes/balance.html:57
 #: computes/templates/computes/summary.html:25
-#: computes/templates/overview.html:76 instances/fixes.py:44
-#: instances/forms.py:15 instances/forms.py:168 instances/own_vm.py:83
+#: computes/templates/overview.html:76 instances/fixes.py:45
+#: instances/fixes.py:70 instances/forms.py:15 instances/forms.py:168
+#: instances/own_vm.py:83
 #: instances/templates/allinstances_index_grouped.html:20
 #: instances/templates/allinstances_index_nongrouped.html:17
 #: instances/templates/create_instance_w2.html:74
@@ -1829,7 +1830,7 @@ msgstr "vCPU:er"
 #: computes/templates/computes/summary.html:14
 #: computes/templates/computes/summary.html:28
 #: computes/templates/overview.html:84 computes/templates/overview.html:168
-#: instances/drift.py:10 instances/fixes.py:50
+#: instances/drift.py:10 instances/fixes.py:51 instances/fixes.py:70
 #: instances/templates/allinstances_index_grouped.html:19
 #: instances/templates/allinstances_index_nongrouped.html:16
 #: instances/templates/choose_host.html:41
@@ -2070,7 +2071,7 @@ msgid "Offline"
 msgstr "Offline"
 
 #: admin/templates/admin/health.html:17 instances/templates/dashboard.html:41
-#: templates/activity.html:16 templates/navbar.html:56
+#: templates/activity.html:16 templates/navbar.html:44
 msgid "Active jobs"
 msgstr "Aktiva jobb"
 
@@ -2079,15 +2080,15 @@ msgstr "Aktiva jobb"
 #: instances/workspace.py:45 operations/templates/operations/job.html:12
 #: operations/templates/operations/jobs.html:9
 #: operations/templates/operations/jobs.html:11
-#: operations/templates/operations/jobs.html:36 templates/navbar.html:54
-#: templates/navbar.html:55
+#: operations/templates/operations/jobs.html:36 templates/navbar.html:42
+#: templates/navbar.html:43
 msgid "Jobs"
 msgstr "Jobb"
 
 #: admin/templates/admin/health.html:18 admin/templates/admin/log_result.html:2
 #: admin/views.py:548 instances/models.py:820
 #: instances/templates/alarms.html:34 instances/templates/alarms.html:43
-#: logs/views.py:18 operations/templates/operations/job.html:143
+#: logs/views.py:18 operations/templates/operations/job.html:158
 #: operations/views.py:84 templates/panel_backup.html:19
 #: vmbackups/models.py:112 vmbackups/models.py:250
 #: vmbackups/templates/vmbackups/index.html:102
@@ -2126,7 +2127,7 @@ msgstr "Ledigt utrymme"
 #: instances/templates/instances/overview.html:33
 #: instances/templates/instances/own_hardware_tab.html:8
 #: instances/templates/instances/vm_list.html:70
-#: instances/views/__init__.py:656 logs/views.py:18
+#: instances/views/__init__.py:660 logs/views.py:18
 #: networks/templates/cluster_networks.html:31 storages/sharing.py:420
 #: templates/fleet_tree.html:46
 msgid "Unknown"
@@ -2281,7 +2282,7 @@ msgstr "Ingen roll matchar sökningen."
 
 #: admin/templates/admin/tag_list.html:6 admin/templates/admin/tag_list.html:8
 #: admin/templates/admin/tag_list.html:17 computes/forms.py:55
-#: instances/templates/instances/settings_tab.html:423
+#: instances/templates/instances/settings_tab.html:428
 #: instances/views/inventory.py:104 molnheim/common_tags.py:50
 #: templates/common/tag_filter.html:6
 msgid "Tags"
@@ -2330,8 +2331,8 @@ msgstr "Värdar"
 #: computes/templates/computes/list.html:70
 #: instances/templates/allinstances_index_grouped.html:22
 #: instances/templates/allinstances_index_nongrouped.html:19
-#: instances/templates/instances/settings_tab.html:161
-#: instances/templates/instances/settings_tab.html:196
+#: instances/templates/instances/settings_tab.html:166
+#: instances/templates/instances/settings_tab.html:201
 #: networks/templates/network.html:146 networks/templates/network.html:204
 #: networks/templates/network.html:286 nwfilters/templates/nwfilter.html:56
 #: nwfilters/templates/nwfilter.html:101 nwfilters/templates/nwfilters.html:33
@@ -2378,7 +2379,7 @@ msgid "Search removed VMs"
 msgstr "Sök borttagna VM:ar"
 
 #: admin/templates/admin/tombstone_list.html:27
-#: instances/templates/instances/settings_tab.html:415
+#: instances/templates/instances/settings_tab.html:420
 msgid "Protected"
 msgstr "Skyddad"
 
@@ -2449,6 +2450,7 @@ msgstr "Får"
 #: admin/templates/admin/user_access.html:21
 #: instances/templates/instances/migrate_tab.html:14
 #: networks/templates/network.html:396
+#: operations/templates/operations/job.html:30
 msgid "From"
 msgstr "Från"
 
@@ -2498,7 +2500,7 @@ msgid "The user is blocked after this day. Empty: no end."
 msgstr "Användaren spärras efter den dagen. Tomt: inget slutdatum."
 
 #: admin/templates/admin/user_form.html:67
-#: instances/templates/instances/settings_tab.html:74
+#: instances/templates/instances/settings_tab.html:79
 msgid "Access"
 msgstr "Åtkomst"
 
@@ -3399,8 +3401,8 @@ msgstr "Schema"
 
 #: appsettings/templates/appsettings.html:4
 #: appsettings/templates/appsettings.html:6
-#: templates/administration_tabs.html:3 templates/navbar.html:78
-#: templates/navbar.html:79 templates/panel_backup.html:4
+#: templates/administration_tabs.html:3 templates/navbar.html:66
+#: templates/navbar.html:67 templates/panel_backup.html:4
 msgid "Administration"
 msgstr "Administration"
 
@@ -3422,6 +3424,10 @@ msgstr "Standard för användare utan eget språkval"
 #: appsettings/templates/appsettings.html:31
 msgid "Change language"
 msgstr "Byt språk"
+
+#: appsettings/templates/appsettings.html:35
+msgid "Cancel preview"
+msgstr "Avbryt förhandsgranskning"
 
 #: appsettings/templates/appsettings.html:40
 msgid "Default for users without a personal theme"
@@ -3473,6 +3479,7 @@ msgstr "Vad användarna ser"
 #: instances/templates/instance.html:52 instances/templates/instance.html:98
 #: instances/templates/instance_actions.html:12
 #: instances/templates/instances/access_tab.html:2
+#: instances/templates/instances/settings_tab.html:54
 msgid "Console"
 msgstr "Konsol"
 
@@ -3676,7 +3683,7 @@ msgstr ""
 "med en bokstav eller siffra först; högst 12 tecken"
 
 #: computes/forms.py:99 instances/templates/instances/clone_tab.html:135
-#: instances/templates/instances/settings_tab.html:391
+#: instances/templates/instances/settings_tab.html:396
 #: instances/templates/instances/snapshots_tab.html:28
 #: instances/templates/instances/snapshots_tab.html:75
 msgid "Description"
@@ -3802,7 +3809,7 @@ msgstr "Flytta tillbaka VM:ar"
 msgid "Balance"
 msgstr "Balans"
 
-#: computes/jobs.py:305 instances/jobs.py:1928 instances/jobs.py:2069
+#: computes/jobs.py:305 instances/jobs.py:1931 instances/jobs.py:2072
 #: vrtManager/instance/migration.py:189
 msgid "The VM is not running"
 msgstr "VM:en körs inte"
@@ -3913,7 +3920,7 @@ msgid "tags"
 msgstr "taggar"
 
 #: computes/models.py:239 computes/reach.py:42
-#: instances/templates/instances/migrate_tab.html:54
+#: instances/templates/instances/migrate_tab.html:51
 msgid "Live migration requires both hosts to be in the same cluster."
 msgstr "Livemigrering kräver att båda värdarna är i samma kluster."
 
@@ -3964,7 +3971,7 @@ msgstr ""
 "En diskfil ligger inte på lagring som båda värdarna delar: migrera den från "
 "dess egen sida"
 
-#: computes/rounds.py:80 instances/dashboard.py:147 instances/tuning.py:252
+#: computes/rounds.py:80 instances/dashboard.py:147 instances/tuning.py:258
 msgid "The status has already changed."
 msgstr "Statusen har redan ändrats."
 
@@ -4166,7 +4173,7 @@ msgstr "Kapacitet"
 
 #: computes/templates/computes/balance.html:52
 #: computes/templates/computes/balance.html:61 templates/attention.html:4
-#: templates/host_resources.html:4 templates/navbar.html:63
+#: templates/host_resources.html:4 templates/navbar.html:51
 #: templates/storage_forecast.html:4 templates/tuning.html:4
 #: templates/tuning_tabs.html:2
 msgid "Health"
@@ -4367,6 +4374,7 @@ msgstr "Välj alla"
 #: instances/templates/allinstances_index_grouped.html:14
 #: instances/templates/allinstances_index_nongrouped.html:11
 #: instances/templates/dashboard.html:117
+#: operations/templates/operations/job.html:35
 #: storages/templates/shared_pools.html:11 templates/host_resources.html:11
 #: vmbackups/templates/vmbackups/index.html:73
 msgid "Status"
@@ -4613,7 +4621,7 @@ msgstr "Datacenter"
 #: instances/templates/create_instance_w2.html:374
 #: instances/templates/create_instance_w2.html:379
 #: instances/templates/create_steps.html:14
-#: instances/templates/instances/settings_tab.html:61
+#: instances/templates/instances/settings_tab.html:66
 msgid "Advanced"
 msgstr "Avancerat"
 
@@ -4792,7 +4800,7 @@ msgstr "Problem med värden %(name)s: %(error)s"
 #: computes/templates/computes/list.html:7
 #: computes/templates/computes/list.html:8
 #: computes/templates/computes/summary.html:3
-#: computes/templates/computes/summary.html:4 templates/navbar.html:33
+#: computes/templates/computes/summary.html:4 templates/navbar.html:31
 msgid "Infrastructure"
 msgstr "Infrastruktur"
 
@@ -5400,7 +5408,7 @@ msgstr "Väntar på den första avläsningen."
 
 #: computes/templates/overview.html:137
 #: instances/templates/instances/settings_tab.html:33
-#: instances/templates/instances/settings_tab.html:39
+#: instances/templates/instances/settings_tab.html:44
 msgid "Hardware"
 msgstr "Hårdvara"
 
@@ -5615,7 +5623,7 @@ msgstr "Helskärm"
 msgid "CD-ROM"
 msgstr "CD-ROM"
 
-#: console/templates/console-menu.html:65 instances/fixes.py:106
+#: console/templates/console-menu.html:65 instances/fixes.py:161
 #: instances/templates/add_instance_cdrom.html:28
 #: instances/templates/instances/disk_devices.html:32
 msgid "No media"
@@ -5675,7 +5683,8 @@ msgid "Scaling"
 msgstr "Skalning"
 
 #: console/templates/console-vnc.html:29 instances/drift.py:41
-#: instances/fixes.py:91 instances/templates/add_instance_network_block.html:41
+#: instances/fixes.py:146
+#: instances/templates/add_instance_network_block.html:41
 #: instances/templates/create_instance_w2.html:328
 #: instances/templates/create_instance_w2.html:349
 #: instances/templates/create_instance_w2.html:359
@@ -5744,7 +5753,7 @@ msgstr "Konsolen frågar efter sitt lösenord"
 #: instances/templates/instances/network_tab.html:83
 #: instances/templates/instances/operation_dialog.html:7
 #: instances/templates/instances/overview_tab.html:10
-#: instances/templates/instances/settings_tab.html:250
+#: instances/templates/instances/settings_tab.html:255
 #: interfaces/templates/create_iface_block.html:20
 #: networks/templates/add_network_qos.html:8
 #: networks/templates/create_net_block.html:20
@@ -5758,7 +5767,7 @@ msgstr "Konsolen frågar efter sitt lösenord"
 #: storages/templates/create_stg_vol_block.html:86
 #: storages/templates/shared_pools.html:66 storages/templates/storage.html:208
 #: templates/base.html:80 templates/dock.html:2 templates/dock.html:4
-#: templates/dock.html:12 templates/tuning.html:43
+#: templates/dock.html:12 templates/tuning.html:43 templates/vm_panel.html:9
 #: virtsecrets/templates/create_secret_block.html:16
 #: virtsecrets/templates/secrets.html:94
 msgid "Close"
@@ -5879,7 +5888,7 @@ msgid "VM job in progress"
 msgstr "VM-jobb pågår"
 
 #: instances/api/viewsets.py:152 instances/api/viewsets.py:170
-#: instances/jobs.py:1907 instances/views/hardware.py:188
+#: instances/jobs.py:1910 instances/views/hardware.py:188
 #: instances/views/power.py:25 instances/views/power.py:49
 msgid "Templates cannot be started."
 msgstr "Mallar kan inte startas."
@@ -5908,9 +5917,9 @@ msgstr "Ska hållas på olika värdar"
 msgid "Missing or overdue backup"
 msgstr "Säkerhetskopia saknas eller är försenad"
 
-#: instances/attention.py:33 instances/fixes.py:91 instances/forms.py:204
-#: instances/templates/create_instance_w2.html:417
-#: instances/templates/instances/settings_tab.html:474
+#: instances/attention.py:33 instances/fixes.py:110 instances/fixes.py:146
+#: instances/forms.py:204 instances/templates/create_instance_w2.html:417
+#: instances/templates/instances/settings_tab.html:488
 msgid "Guest agent"
 msgstr "Gästagent"
 
@@ -5953,25 +5962,27 @@ msgstr "CPU-modell"
 msgid "CPU topology"
 msgstr "CPU-topologi"
 
-#: instances/drift.py:11 instances/templates/create_instance_w1.html:39
+#: instances/drift.py:11 instances/fixes.py:98 instances/fixes.py:99
+#: instances/templates/create_instance_w1.html:39
 msgid "Machine type"
 msgstr "Maskintyp"
 
 #: instances/drift.py:11 instances/forms.py:165
 #: instances/templates/create_instance_w2.html:103
-#: instances/templates/instances/settings_tab.html:101
+#: instances/templates/instances/settings_tab.html:106
 msgid "Firmware"
 msgstr "Firmware"
 
-#: instances/drift.py:12 instances/templates/instances/settings_tab.html:105
+#: instances/drift.py:12 instances/templates/instances/settings_tab.html:110
 msgid "Boot order"
 msgstr "Startordning"
 
-#: instances/drift.py:12 instances/fixes.py:72
+#: instances/drift.py:12 instances/fixes.py:127
 msgid "Hyper-V features"
 msgstr "Hyper-V-funktioner"
 
-#: instances/drift.py:13 instances/fixes.py:79 instances/fixes.py:80
+#: instances/drift.py:13 instances/fixes.py:134 instances/fixes.py:135
+#: instances/templates/instances/settings_tab.html:443
 msgid "Display adapter"
 msgstr "Grafikkort"
 
@@ -5992,32 +6003,153 @@ msgstr "Kanal"
 msgid "Action"
 msgstr "Åtgärd"
 
-#: instances/drift.py:41 instances/templates/instances/settings_tab.html:170
-#: instances/templates/instances/settings_tab.html:204
+#: instances/drift.py:41 instances/templates/instances/settings_tab.html:175
+#: instances/templates/instances/settings_tab.html:209
 #: vmbackups/templates/vmbackups/restore_steps.html:9
 msgid "Yes"
 msgstr "Ja"
 
-#: instances/fixes.py:46
+#: instances/fixes.py:47
 msgid "Look for a process that hangs before this: it takes the new vCPUs too."
 msgstr ""
 "Leta först efter en process som har hängt sig: den tar även de nya vCPU:erna."
 
-#: instances/fixes.py:52
+#: instances/fixes.py:53
 msgid "Look for swapping, and for a process that leaks memory, before this."
 msgstr ""
 "Kontrollera först om gästen växlar minne eller om en process läcker minne."
 
-#: instances/fixes.py:56
+#: instances/fixes.py:57
 msgid ""
 "The VM has more from its next start on: shut it down and start it again."
 msgstr "VM:en får mer från nästa start: stäng av den och starta den igen."
 
-#: instances/fixes.py:59
+#: instances/fixes.py:60
 msgid "The host has no more to give: migrate the VM to a larger one."
 msgstr "Värden har inte mer att ge: migrera VM:en till en större."
 
 #: instances/fixes.py:73
+msgid ""
+"Its CPU topology allows no smaller number: change the topology in the XML."
+msgstr ""
+"Dess CPU-topologi tillåter inget mindre antal: ändra topologin i XML:en."
+
+#: instances/fixes.py:76
+msgid ""
+"Leave it if the VM has a busy time of year, or work, that the last month did "
+"not show."
+msgstr ""
+"Låt det vara om VM:en har en intensiv period på året, eller arbete, som den "
+"senaste månaden inte visade."
+
+#: instances/fixes.py:84 instances/templates/instances/migrate_plan.html:21
+#: instances/tuning.py:197 instances/tuning.py:205
+msgid "Required CPU features"
+msgstr "CPU-funktioner som krävs"
+
+#: instances/fixes.py:85
+msgid ""
+"The VM still gets these features on every host that has them, and it can "
+"also start on a host that lacks them."
+msgstr ""
+"VM:en får fortfarande funktionerna på varje värd som har dem, och den kan "
+"även starta på en värd som saknar dem."
+
+#: instances/fixes.py:86
+#, python-format
+msgid "%(features)s required"
+msgstr "%(features)s krävs"
+
+#: instances/fixes.py:86
+msgid "Used where the host has them"
+msgstr "Används där värden har dem"
+
+#: instances/fixes.py:87
+msgid ""
+"Leave them required if a program in the guest does not run without them."
+msgstr "Låt dem krävas om ett program i gästen inte fungerar utan dem."
+
+#: instances/fixes.py:90 instances/fixes.py:91
+#: instances/templates/instances/processor_form.html:2
+#: instances/templates/instances/processor_form.html:6
+msgid "CPU type"
+msgstr "CPU-typ"
+
+#: instances/fixes.py:90
+msgid "This host has no other CPU type to change to."
+msgstr "Värden har ingen annan CPU-typ att byta till."
+
+#: instances/fixes.py:92
+msgid ""
+"The guest gets the closest CPU model libvirt knows, and a migration to a "
+"host that lacks it is refused before it starts."
+msgstr ""
+"Gästen får den närmaste CPU-modell som libvirt känner till, och en migrering "
+"till en värd som saknar den nekas innan den startar."
+
+#: instances/fixes.py:94
+msgid ""
+"The guest sees another CPU: Windows may ask to be activated again, and "
+"programs built for this exact processor may run slower."
+msgstr ""
+"Gästen ser en annan CPU: Windows kan behöva aktiveras igen, och program "
+"byggda för just den här processorn kan gå långsammare."
+
+#: instances/fixes.py:98
+msgid "This host has no Q35 machine type."
+msgstr "Värden har ingen Q35-maskintyp."
+
+#: instances/fixes.py:100
+msgid ""
+"The devices move to PCIe and IDE drives to SATA. The disks and their "
+"contents are not touched."
+msgstr ""
+"Enheterna flyttas till PCIe och IDE-enheter till SATA. Diskarna och deras "
+"innehåll rörs inte."
+
+#: instances/fixes.py:102
+msgid ""
+"Try it on a clone first and keep a backup. The guest finds its devices in "
+"new places: a network card may get another name in Linux, and Windows may "
+"need its static address again."
+msgstr ""
+"Prova på en klon först och ha en säkerhetskopia. Gästen hittar sina enheter "
+"på nya platser: ett nätverkskort kan få ett annat namn i Linux, och i "
+"Windows kan den statiska adressen behöva anges igen."
+
+#: instances/fixes.py:106 instances/fixes.py:152
+#, python-format
+msgid "Network card %(mac)s"
+msgstr "Nätverkskort %(mac)s"
+
+#: instances/fixes.py:106
+msgid "A new ID"
+msgstr "Ett nytt ID"
+
+#: instances/fixes.py:107
+msgid "Changing it on one of the VMs is enough."
+msgstr "Det räcker att ändra det på en av VM:arna."
+
+#: instances/fixes.py:108
+msgid ""
+"A network controller such as OVN that knows the port by this ID must be "
+"given the new one."
+msgstr ""
+"En nätverkskontroller som OVN som känner porten på detta ID måste få det nya."
+
+#: instances/fixes.py:111
+msgid ""
+"Inside the guest, install and start the agent. openSUSE and SLES: zypper "
+"install qemu-guest-agent. Debian and Ubuntu: apt install qemu-guest-agent. "
+"RHEL: dnf install qemu-guest-agent. Then: systemctl enable --now qemu-guest-"
+"agent. Windows: run virtio-win-guest-tools.exe from the VirtIO driver ISO."
+msgstr ""
+"Installera och starta agenten i gästen. openSUSE och SLES: zypper install "
+"qemu-guest-agent. Debian och Ubuntu: apt install qemu-guest-agent. RHEL: dnf "
+"install qemu-guest-agent. Sedan: systemctl enable --now qemu-guest-agent. "
+"Windows: kör virtio-win-guest-tools.exe från VirtIO-drivrutinernas ISO."
+
+#: instances/fixes.py:128
 msgid ""
 "Windows reads the clock and waits for busy vCPUs with less CPU use. KVM "
 "hosts support them."
@@ -6025,17 +6157,17 @@ msgstr ""
 "Windows läser klockan och väntar på upptagna vCPU:er med mindre CPU-"
 "användning. KVM-värdar stöder dem."
 
-#: instances/fixes.py:74 instances/states.py:17
+#: instances/fixes.py:129 instances/states.py:17
 #: interfaces/templates/create_iface_block.html:58
 #: interfaces/templates/interface.html:76 networks/templates/network.html:105
 msgid "Off"
 msgstr "Av"
 
-#: instances/fixes.py:79
+#: instances/fixes.py:134
 msgid "This host has no other display adapter to change to."
 msgstr "Värden har inget annat grafikkort att byta till."
 
-#: instances/fixes.py:81
+#: instances/fixes.py:136
 msgid ""
 "Cirrus limits the screen resolution. VGA does not, and needs no driver in "
 "the guest."
@@ -6043,19 +6175,19 @@ msgstr ""
 "Cirrus begränsar skärmupplösningen. VGA gör inte det och behöver ingen "
 "drivrutin i gästen."
 
-#: instances/fixes.py:82
+#: instances/fixes.py:137
 msgid "Cirrus limits the screen resolution."
 msgstr "Cirrus begränsar skärmupplösningen."
 
-#: instances/fixes.py:84
+#: instances/fixes.py:139
 msgid "The guest needs the driver of this display adapter."
 msgstr "Gästen behöver drivrutinen för detta grafikkort."
 
-#: instances/fixes.py:86
+#: instances/fixes.py:141
 msgid "After a crash"
 msgstr "Efter en krasch"
 
-#: instances/fixes.py:87
+#: instances/fixes.py:142
 msgid ""
 "Leave the VM off after a reported crash, or a hang its watchdog notices, to "
 "prevent restart loops. Its disks are kept."
@@ -6064,11 +6196,11 @@ msgstr ""
 "dess watchdog märker, så att den inte startar om gång på gång. Diskarna "
 "behålls."
 
-#: instances/fixes.py:89
+#: instances/fixes.py:144
 msgid "Confirm that the service can stay offline until you start it manually."
 msgstr "Bekräfta att tjänsten kan vara nere tills du startar den för hand."
 
-#: instances/fixes.py:94
+#: instances/fixes.py:149
 msgid ""
 "The guest needs the VirtIO driver before this, or it does not start. The "
 "disk gets another device name: check that nothing in the guest uses the old "
@@ -6078,12 +6210,7 @@ msgstr ""
 "Disken får ett annat enhetsnamn: kontrollera att inget i gästen använder det "
 "gamla."
 
-#: instances/fixes.py:97
-#, python-format
-msgid "Network card %(mac)s"
-msgstr "Nätverkskort %(mac)s"
-
-#: instances/fixes.py:98
+#: instances/fixes.py:153
 msgid ""
 "The guest needs the VirtIO driver before this, or it has no network. Windows "
 "sees a new network card: a static address is set again."
@@ -6091,32 +6218,32 @@ msgstr ""
 "Gästen måste ha VirtIO-drivrutinen före bytet, annars får den inget nätverk. "
 "Windows ser ett nytt nätverkskort: en statisk adress måste anges igen."
 
-#: instances/fixes.py:102
+#: instances/fixes.py:157
 #, python-format
 msgid "Drive %(dev)s"
 msgstr "Enhet %(dev)s"
 
-#: instances/fixes.py:104 instances/fixes.py:106
+#: instances/fixes.py:159 instances/fixes.py:161
 #: storages/templates/shared_pools.html:14
 msgid "Media"
 msgstr "Media"
 
-#: instances/fixes.py:105 instances/templates/instances/disk_devices.html:36
+#: instances/fixes.py:160 instances/templates/instances/disk_devices.html:36
 msgid "Removed at the next start"
 msgstr "Tas bort vid nästa start"
 
-#: instances/fixes.py:105
+#: instances/fixes.py:160
 msgid "A USB drive cannot be emptied, so the drive goes."
 msgstr "En USB-enhet kan inte tömmas, så enheten tas bort."
 
-#: instances/fixes.py:107
+#: instances/fixes.py:162
 msgid ""
 "The media is ejected at once. Leave it in while the guest is being installed "
 "from it."
 msgstr ""
 "Mediet matas ut genast. Låt det sitta i så länge gästen installeras från det."
 
-#: instances/fixes.py:121
+#: instances/fixes.py:176
 msgid ""
 "No storage pool of the host has this disk, so it can be copied only while "
 "the VM runs: start the VM, then come back."
@@ -6124,7 +6251,7 @@ msgstr ""
 "Ingen lagringspool på värden har disken, så den kan bara kopieras medan VM:"
 "en körs: starta VM:en och kom sedan tillbaka."
 
-#: instances/fixes.py:122
+#: instances/fixes.py:177
 msgid ""
 "A disk on this kind of storage takes no external snapshots. Copy it into a "
 "file pool by hand."
@@ -6132,45 +6259,45 @@ msgstr ""
 "En disk på den här sortens lagring kan inte få externa ögonblicksbilder. "
 "Kopiera den till en filpool för hand."
 
-#: instances/fixes.py:139
+#: instances/fixes.py:196
 #, python-format
 msgid "Disk %(dev)s"
 msgstr "Disk %(dev)s"
 
-#: instances/fixes.py:153
+#: instances/fixes.py:210
 #, python-format
 msgid "Enter a number from %(least)s to %(most)s"
 msgstr "Ange ett tal från %(least)s till %(most)s"
 
-#: instances/fixes.py:170 instances/views/hardware.py:147
+#: instances/fixes.py:227 instances/views/hardware.py:147
 #: instances/views/migration.py:85 instances/views/migration.py:111
 #: instances/views/quick.py:28
 msgid "Wait for the current VM job to finish."
 msgstr "Vänta tills VM:ens pågående jobb är klart."
 
-#: instances/fixes.py:181 instances/jobs.py:1977 instances/remediation.py:61
+#: instances/fixes.py:238 instances/jobs.py:1980 instances/remediation.py:61
 msgid "A VM that exists only while it runs has no settings to change."
 msgstr "En VM som bara finns medan den körs har inga inställningar att ändra."
 
-#: instances/fixes.py:200
+#: instances/fixes.py:257
 msgid "Choose at least one change"
 msgstr "Välj minst en ändring"
 
-#: instances/fixes.py:207 instances/views/drift.py:29
-#: instances/views/history.py:73 vrtManager/instance/fixes.py:45
-#: vrtManager/instance/fixes.py:61 vrtManager/instance/fixes.py:74
-#: vrtManager/instance/fixes.py:85 vrtManager/instance/fixes.py:97
+#: instances/fixes.py:264 instances/views/drift.py:29
+#: instances/views/history.py:73 vrtManager/instance/fixes.py:58
+#: vrtManager/instance/fixes.py:76 vrtManager/instance/fixes.py:89
+#: vrtManager/instance/fixes.py:100 vrtManager/instance/fixes.py:112
 msgid "The VM's settings changed meanwhile; review them again"
 msgstr "VM:ens inställningar ändrades under tiden; granska dem igen"
 
-#: instances/fixes.py:216
+#: instances/fixes.py:273
 #, python-format
 msgid "%(count)s setting fixed."
 msgid_plural "%(count)s settings fixed."
 msgstr[0] "%(count)s inställning har åtgärdats."
 msgstr[1] "%(count)s inställningar har åtgärdats."
 
-#: instances/fixes.py:218 instances/views/hardware.py:56
+#: instances/fixes.py:275 instances/views/hardware.py:56
 #: instances/views/history.py:87
 msgid "The VM uses it after it is shut down and started again."
 msgstr ""
@@ -6283,7 +6410,7 @@ msgid "Choose a size in whole MB up to 99999999 GB."
 msgstr "Välj en storlek i hela MB, högst 99999999 GB."
 
 #: instances/forms.py:167 instances/templates/create_instance_w2.html:113
-#: instances/templates/instances/settings_tab.html:461
+#: instances/templates/instances/settings_tab.html:475
 msgid "TPM 2.0"
 msgstr "TPM 2.0"
 
@@ -6394,7 +6521,6 @@ msgid "Input device"
 msgstr "Inmatningsenhet"
 
 #: instances/forms.py:212 instances/templates/create_instance_w2.html:386
-#: instances/templates/instances/settings_tab.html:444
 #: vrtManager/nodedevs.py:30
 msgid "Video"
 msgstr "Video"
@@ -6806,7 +6932,7 @@ msgstr "VM-gruppen finns inte längre på denna värd."
 msgid "Create VM"
 msgstr "Skapa VM"
 
-#: instances/jobs.py:1081 instances/jobs.py:1177 instances/jobs.py:1716
+#: instances/jobs.py:1081 instances/jobs.py:1177 instances/jobs.py:1719
 #: instances/views/creation.py:79
 msgid "A virtual machine with this name already exists"
 msgstr "En virtuell maskin med detta namn finns redan"
@@ -6856,7 +6982,7 @@ msgstr "Cloud-init-data kräver att disken ligger i en katalogpool"
 msgid "This host offers no firmware %(firmware)s"
 msgstr "Värden erbjuder inte firmware %(firmware)s"
 
-#: instances/jobs.py:1132 vrtManager/instance/__init__.py:1509
+#: instances/jobs.py:1132 vrtManager/instance/__init__.py:1514
 msgid "This host offers no TPM 2.0: install swtpm on it"
 msgstr "Värden erbjuder inte TPM 2.0: installera swtpm på den"
 
@@ -6914,112 +7040,112 @@ msgstr "VM:en migrerades, men dess NVRAM-fil ligger kvar på källan: %(error)s"
 msgid "Migrate VM"
 msgstr "Migrera VM"
 
-#: instances/jobs.py:1473
+#: instances/jobs.py:1476
 msgid "Migrating the VM"
 msgstr "Migrerar VM:en"
 
-#: instances/jobs.py:1522
+#: instances/jobs.py:1525
 msgid "libvirt is still migrating the VM"
 msgstr "libvirt migrerar fortfarande VM:en"
 
-#: instances/jobs.py:1534
+#: instances/jobs.py:1537
 msgid "The VM stayed on the source host"
 msgstr "VM:en stannade på källvärden"
 
-#: instances/jobs.py:1536
+#: instances/jobs.py:1539
 msgid ""
 "The VM is on both hosts or on neither; check them, then resolve this job."
 msgstr ""
 "VM:en finns på båda värdarna eller på ingen av dem; kontrollera dem och "
 "markera sedan jobbet som löst."
 
-#: instances/jobs.py:1557 instances/templates/instances/fixes_form.html:40
+#: instances/jobs.py:1560 instances/templates/instances/fixes_form.html:40
 msgid "Move disk"
 msgstr "Flytta disk"
 
-#: instances/jobs.py:1564
+#: instances/jobs.py:1567
 msgid "Choose a disk of the VM"
 msgstr "Välj en av VM:ens diskar"
 
-#: instances/jobs.py:1589
+#: instances/jobs.py:1592
 msgid "Copying the disk"
 msgstr "Kopierar disken"
 
-#: instances/jobs.py:1631
+#: instances/jobs.py:1634
 #, python-format
 msgid "Another block job runs on %(dev)s; check the VM"
 msgstr "Ett annat blockjobb körs på %(dev)s; kontrollera VM:en"
 
-#: instances/jobs.py:1637
+#: instances/jobs.py:1640
 #, python-format
 msgid "The disk stayed in %(path)s; remove %(dest)s if it is there"
 msgstr "Disken ligger kvar i %(path)s; ta bort %(dest)s om den finns"
 
-#: instances/jobs.py:1639
+#: instances/jobs.py:1642
 #, python-format
 msgid "The definitions of %(dev)s name %(paths)s; check the VM"
 msgstr "Definitionerna av %(dev)s anger %(paths)s; kontrollera VM:en"
 
-#: instances/jobs.py:1646
+#: instances/jobs.py:1649
 #, python-format
 msgid "Disk %(path)s was kept: a disk file that stays needs it"
 msgstr "Disken %(path)s behölls: en diskfil som finns kvar behöver den"
 
-#: instances/jobs.py:1647
+#: instances/jobs.py:1650
 #, python-format
 msgid "The VM is removed, but disk %(path)s was not deleted: %(err)s"
 msgstr "VM:en är borttagen, men disken %(path)s raderades inte: %(err)s"
 
-#: instances/jobs.py:1648
+#: instances/jobs.py:1651
 #, python-format
 msgid "Disk %(path)s is used by another VM and was kept"
 msgstr "Disken %(path)s används av en annan VM och behölls"
 
-#: instances/jobs.py:1699 instances/templates/instances/settings_tab.html:376
+#: instances/jobs.py:1702 instances/templates/instances/settings_tab.html:381
 msgid "Rename VM"
 msgstr "Byt namn på VM"
 
-#: instances/jobs.py:1704
+#: instances/jobs.py:1707
 msgid "Choose a valid VM name of up to 64 characters."
 msgstr "Välj ett giltigt VM-namn på högst 64 tecken."
 
-#: instances/jobs.py:1730
+#: instances/jobs.py:1733
 msgid "The VM changed after the rename was queued."
 msgstr "VM:en ändrades efter att namnbytet köades."
 
-#: instances/jobs.py:1735
+#: instances/jobs.py:1738
 msgid "Rename requires a powered-off VM without a saved state."
 msgstr "Namnbyte kräver en avstängd VM utan sparat tillstånd."
 
-#: instances/jobs.py:1736
+#: instances/jobs.py:1739
 msgid "Renaming VM"
 msgstr "Byter namn på VM"
 
-#: instances/jobs.py:1749
+#: instances/jobs.py:1752
 msgid "The new VM name could not be confirmed."
 msgstr "VM:ens nya namn kunde inte bekräftas."
 
-#: instances/jobs.py:1761
+#: instances/jobs.py:1764
 msgid "Delete VM"
 msgstr "Ta bort VM"
 
-#: instances/jobs.py:1793
+#: instances/jobs.py:1796
 msgid "The VM disks changed. Review the disk list again."
 msgstr "VM:ens diskar har ändrats. Granska disklistan igen."
 
-#: instances/jobs.py:1803
+#: instances/jobs.py:1806
 msgid "Deleting the VM"
 msgstr "Tar bort VM:en"
 
-#: instances/jobs.py:1816
+#: instances/jobs.py:1819
 msgid "The VM was not deleted; it may have been shut off"
 msgstr "VM:en togs inte bort; den kan ha stängts av"
 
-#: instances/jobs.py:1886
+#: instances/jobs.py:1889
 msgid "The VM was not powered"
 msgstr "VM:en startades inte"
 
-#: instances/jobs.py:1902 instances/templates/instance_actions.html:19
+#: instances/jobs.py:1905 instances/templates/instance_actions.html:19
 #: instances/templates/instance_actions.html:35
 #: instances/templates/instances/manage.html:37
 #: instances/templates/instances/vm_list.html:72
@@ -7029,17 +7155,17 @@ msgstr "VM:en startades inte"
 msgid "Start"
 msgstr "Starta"
 
-#: instances/jobs.py:1909
+#: instances/jobs.py:1912
 msgid "The VM is not shut off"
 msgstr "VM:en är inte avstängd"
 
-#: instances/jobs.py:1923 instances/templates/instance_actions.html:29
+#: instances/jobs.py:1926 instances/templates/instance_actions.html:29
 #: instances/templates/instances/manage.html:37
 #: instances/templates/instances/vm_list.html:74 templates/dock.html:22
 msgid "Shut down"
 msgstr "Stäng av"
 
-#: instances/jobs.py:1930
+#: instances/jobs.py:1933
 msgid ""
 "The VM was still running when the job was checked: its guest may still shut "
 "it down"
@@ -7047,15 +7173,15 @@ msgstr ""
 "VM:en kördes fortfarande när jobbet kontrollerades: gästen kan ändå hinna "
 "stänga av den"
 
-#: instances/jobs.py:1967 instances/templates/instances/manage.html:37
+#: instances/jobs.py:1970 instances/templates/instances/manage.html:37
 msgid "Restart with the saved settings"
 msgstr "Starta om med de sparade inställningarna"
 
-#: instances/jobs.py:1985
+#: instances/jobs.py:1988
 msgid "Waiting for the guest to shut down"
 msgstr "Väntar på att gästen ska stängas av"
 
-#: instances/jobs.py:1995
+#: instances/jobs.py:1998
 #, python-format
 msgid ""
 "The guest did not shut down within %(minutes)s minutes. Nothing was forced; "
@@ -7064,42 +7190,42 @@ msgstr ""
 "Gästen stängdes inte av inom %(minutes)s minuter. Inget tvingades fram; "
 "starta VM:en om den ändå stängs av."
 
-#: instances/jobs.py:2000
+#: instances/jobs.py:2003
 msgid "Starting the VM"
 msgstr "Startar VM:en"
 
-#: instances/jobs.py:2010
+#: instances/jobs.py:2013
 msgid "The restart was not finished: check whether the VM runs"
 msgstr "Omstarten slutfördes inte: kontrollera om VM:en körs"
 
-#: instances/jobs.py:2026 instances/templates/instance_actions.html:53
+#: instances/jobs.py:2029 instances/templates/instance_actions.html:53
 #: instances/templates/instances/power_tab.html:40
 #: instances/templates/instances/vm_list.html:76
 msgid "Force off"
 msgstr "Tvinga av"
 
-#: instances/jobs.py:2031
+#: instances/jobs.py:2034
 msgid "The VM is already shut off"
 msgstr "VM:en är redan avstängd"
 
-#: instances/jobs.py:2046 instances/templates/instances/disk_devices.html:180
+#: instances/jobs.py:2049 instances/templates/instances/disk_devices.html:180
 msgid "Free unused space"
 msgstr "Frigör oanvänt utrymme"
 
-#: instances/jobs.py:2071 instances/templates/instances/disk_devices.html:180
+#: instances/jobs.py:2074 instances/templates/instances/disk_devices.html:180
 msgid "The guest agent is not connected"
 msgstr "Gästagenten är inte ansluten"
 
-#: instances/jobs.py:2075
+#: instances/jobs.py:2078
 #, python-format
 msgid "No file system was trimmed: %(errors)s"
 msgstr "Inget filsystem trimmades: %(errors)s"
 
-#: instances/jobs.py:2084
+#: instances/jobs.py:2087
 msgid "The job stopped before the guest answered; trimming again is harmless"
 msgstr "Jobbet stoppades innan gästen svarade; det är ofarligt att trimma igen"
 
-#: instances/jobs.py:2090
+#: instances/jobs.py:2093
 msgid ""
 "No disk of the running VM has the discard mode unmap: its image files keep "
 "their size. Set it in a disk's device details; it takes effect at the VM's "
@@ -7109,33 +7235,33 @@ msgstr ""
 "avbildningsfiler behåller sin storlek. Ställ in det i diskens "
 "enhetsdetaljer; det gäller från VM:ens nästa start."
 
-#: instances/jobs.py:2093
+#: instances/jobs.py:2096
 #, python-format
 msgid "VM fault: %(vm)s"
 msgstr "Fel på VM: %(vm)s"
 
-#: instances/jobs.py:2094
+#: instances/jobs.py:2097
 #, python-format
 msgid "%(vm)s on %(host)s: %(reason)s"
 msgstr "%(vm)s på %(host)s: %(reason)s"
 
-#: instances/jobs.py:2139
+#: instances/jobs.py:2142
 msgid "Cluster automation no longer permits this action."
 msgstr "Klustrets automatisering tillåter inte längre denna åtgärd."
 
-#: instances/jobs.py:2145
+#: instances/jobs.py:2148
 msgid "Restart crashed VM"
 msgstr "Starta om kraschad VM"
 
-#: instances/jobs.py:2153
+#: instances/jobs.py:2156
 msgid "The VM is no longer stopped by a crash."
 msgstr "VM:en är inte längre stoppad på grund av en krasch."
 
-#: instances/jobs.py:2159
+#: instances/jobs.py:2162
 msgid "Automated live migration"
 msgstr "Automatisk livemigrering"
 
-#: instances/jobs.py:2173
+#: instances/jobs.py:2176
 msgid "The destination no longer meets the automatic migration checks."
 msgstr "Målet uppfyller inte längre kontrollerna för automatisk migrering."
 
@@ -7676,7 +7802,7 @@ msgstr "Kvitterat"
 
 #: instances/templates/alarms.html:22
 #: instances/templates/instances/acknowledge.html:3
-#: operations/templates/operations/job.html:93
+#: operations/templates/operations/job.html:108
 #: operations/templates/operations/jobs.html:109 templates/attention.html:41
 #: templates/attention.html:46 templates/attention.html:60
 #: templates/tuning_checks.html:11
@@ -7694,8 +7820,8 @@ msgstr ""
 "avläsning ett nytt larm."
 
 #: instances/templates/alarms.html:23
-#: operations/templates/operations/job.html:133
-#: operations/templates/operations/job.html:151 templates/attention.html:42
+#: operations/templates/operations/job.html:148
+#: operations/templates/operations/job.html:166 templates/attention.html:42
 #: templates/attention.html:45
 msgid "Resolve"
 msgstr "Åtgärda"
@@ -8095,7 +8221,7 @@ msgstr "Ytterligare disk"
 #: instances/templates/instances/boot_device.html:14
 #: instances/templates/instances/own_hardware_tab.html:12
 #: instances/templates/instances/own_hardware_tab.html:29
-#: instances/templates/instances/settings_tab.html:286
+#: instances/templates/instances/settings_tab.html:291
 #: networks/templates/network.html:304 templates/fleet_tree.html:33
 #: templates/panel_backup.html:53 vmbackups/templates/vmbackups/target.html:39
 msgid "Remove"
@@ -8169,12 +8295,12 @@ msgstr "Ange en mediapool under klustrets Lagring för att använda ISO-filer."
 #: instances/templates/create_instance_w2.html:367
 #: instances/templates/create_instance_w2.html:368
 #: instances/templates/create_steps.html:13
-#: instances/templates/instances/settings_tab.html:56
+#: instances/templates/instances/settings_tab.html:61
 msgid "Host devices"
 msgstr "Värdenheter"
 
 #: instances/templates/create_instance_w2.html:369
-#: instances/templates/instances/settings_tab.html:145
+#: instances/templates/instances/settings_tab.html:150
 msgid ""
 "Devices of the host given to the VM. The VM starts only on a host that has "
 "them; it is not migrated while it has them, and its clones get none."
@@ -8250,7 +8376,7 @@ msgid "Review"
 msgstr "Granska"
 
 #: instances/templates/dashboard.html:8 templates/dock.html:4
-#: templates/navbar.html:71
+#: templates/navbar.html:59
 msgid "Alarms"
 msgstr "Larm"
 
@@ -8528,7 +8654,7 @@ msgstr[0] "%(counter)s avisering"
 msgstr[1] "%(counter)s aviseringar"
 
 #: instances/templates/instance.html:56
-#: instances/templates/instances/settings_tab.html:404
+#: instances/templates/instances/settings_tab.html:409
 msgid "Use as a template"
 msgstr "Använd som mall"
 
@@ -8574,7 +8700,7 @@ msgid "Operations"
 msgstr "Åtgärder"
 
 #: instances/templates/instance.html:146 instances/templates/instance.html:190
-#: instances/templates/instances/migrate_tab.html:102
+#: instances/templates/instances/migrate_tab.html:91
 #: instances/templates/instances/quick_action.html:56 templates/dock.html:27
 msgid "Migrate"
 msgstr "Migrera"
@@ -8651,7 +8777,7 @@ msgid "Remote viewer"
 msgstr "Fjärrvisare"
 
 #: instances/templates/instances/access_tab.html:18
-#: operations/templates/operations/job.html:68
+#: operations/templates/operations/job.html:83
 #: operations/templatetags/operations.py:103
 msgctxt "verb"
 msgid "Open"
@@ -8877,7 +9003,7 @@ msgid "Optional details"
 msgstr "Valfria uppgifter"
 
 #: instances/templates/instances/clone_tab.html:133
-#: instances/templates/instances/settings_tab.html:387
+#: instances/templates/instances/settings_tab.html:392
 msgid "Title"
 msgstr "Titel"
 
@@ -8945,7 +9071,7 @@ msgstr ""
 
 #: instances/templates/instances/destroy_instance_form.html:14
 #: instances/templates/instances/destroy_tab.html:9
-#: instances/templates/instances/settings_tab.html:83
+#: instances/templates/instances/settings_tab.html:88
 msgid ""
 "This VM is protected: an administrator turns its protection off on the "
 "Settings tab first."
@@ -9490,7 +9616,7 @@ msgid "Add USB device"
 msgstr "Lägg till USB-enhet"
 
 #: instances/templates/instances/host_devices_form.html:18
-#: vrtManager/instance/__init__.py:1425
+#: vrtManager/instance/__init__.py:1430
 msgid ""
 "A VM with a saved state does not change its USB devices: start it, or start "
 "it without its saved state"
@@ -9736,10 +9862,6 @@ msgstr ""
 "Jämför konfigurationen för nästa start med ett sparat utgångsläge. "
 "Diskstorlekar anges i byte."
 
-#: instances/templates/instances/manage.html:71
-msgid "Saved"
-msgstr "Sparad"
-
 #: instances/templates/instances/manage.html:72
 msgid "Changed"
 msgstr "Ändrad"
@@ -9811,10 +9933,6 @@ msgstr "Inte bekräftat"
 #: instances/templates/instances/migrate_plan.html:18
 msgid "Compatible"
 msgstr "Kompatibel"
-
-#: instances/templates/instances/migrate_plan.html:21 instances/tuning.py:200
-msgid "Required CPU features"
-msgstr "CPU-funktioner som krävs"
 
 #: instances/templates/instances/migrate_plan.html:23
 msgid ""
@@ -9951,6 +10069,7 @@ msgstr "Migreringsväg"
 
 #: instances/templates/instances/migrate_tab.html:19
 #: networks/templates/network.html:400
+#: operations/templates/operations/job.html:32
 msgid "To"
 msgstr "Till"
 
@@ -10005,16 +10124,16 @@ msgstr "Målvärdens kompatibilitet kunde inte kontrolleras."
 msgid "Advanced options"
 msgstr "Avancerade alternativ"
 
-#: instances/templates/instances/migrate_tab.html:46
+#: instances/templates/instances/migrate_tab.html:48
 msgid "Transfer settings"
 msgstr "Överföringsinställningar"
 
-#: instances/templates/instances/migrate_tab.html:52
-#: instances/templates/instances/quick_action.html:47
+#: instances/templates/instances/migrate_tab.html:50
+#: instances/templates/instances/quick_action.html:47 operations/views.py:250
 msgid "Live migration"
 msgstr "Livemigrering"
 
-#: instances/templates/instances/migrate_tab.html:55
+#: instances/templates/instances/migrate_tab.html:52
 msgid ""
 "The VM keeps running while its memory is copied. Off, it is paused for the "
 "transfer."
@@ -10022,12 +10141,12 @@ msgstr ""
 "VM:en fortsätter att köras medan minnet kopieras. Av: den pausas under "
 "överföringen."
 
-#: instances/templates/instances/migrate_tab.html:61
-#: instances/templates/instances/quick_action.html:50
+#: instances/templates/instances/migrate_tab.html:58
+#: instances/templates/instances/quick_action.html:50 operations/views.py:250
 msgid "Auto converge"
 msgstr "Autokonvergens"
 
-#: instances/templates/instances/migrate_tab.html:63
+#: instances/templates/instances/migrate_tab.html:59
 msgid ""
 "Slows the guest's CPUs so that a busy VM's live migration can finish. Only "
 "with Live migration."
@@ -10035,21 +10154,25 @@ msgstr ""
 "Saktar ned gästens CPU:er så att en hårt belastad VM:s livemigrering kan bli "
 "klar. Bara med Livemigrering."
 
-#: instances/templates/instances/migrate_tab.html:68
+#: instances/templates/instances/migrate_tab.html:63 operations/views.py:250
 msgid "Compressed"
 msgstr "Komprimerad"
 
-#: instances/templates/instances/migrate_tab.html:70
+#: instances/templates/instances/migrate_tab.html:64
 msgid "Compresses the memory sent: less network, more CPU on both hosts."
 msgstr ""
 "Komprimerar minnet som skickas: mindre nätverkstrafik, mer CPU på båda "
 "värdarna."
 
-#: instances/templates/instances/migrate_tab.html:82
+#: instances/templates/instances/migrate_tab.html:71
+msgid "Can lose data"
+msgstr "Kan förlora data"
+
+#: instances/templates/instances/migrate_tab.html:74 operations/views.py:255
 msgid "Unsafe migration"
 msgstr "Osäker migrering"
 
-#: instances/templates/instances/migrate_tab.html:84
+#: instances/templates/instances/migrate_tab.html:75
 msgid ""
 "Skips libvirt's safety checks, such as a disk cache mode that can corrupt "
 "data in a migration."
@@ -10057,11 +10180,11 @@ msgstr ""
 "Hoppar över libvirts säkerhetskontroller, till exempel av ett cacheläge som "
 "kan förstöra data vid en migrering."
 
-#: instances/templates/instances/migrate_tab.html:90
+#: instances/templates/instances/migrate_tab.html:80
 msgid "Delete the source files of copied disks"
 msgstr "Ta bort källfilerna för kopierade diskar"
 
-#: instances/templates/instances/migrate_tab.html:92
+#: instances/templates/instances/migrate_tab.html:81
 msgid ""
 "After a migration that copied disks, their files on the source host go. "
 "Disks on shared storage stay."
@@ -10069,7 +10192,7 @@ msgstr ""
 "Efter en migrering som kopierade diskar tas deras filer på källvärden bort. "
 "Diskar på delad lagring ligger kvar."
 
-#: instances/templates/instances/migrate_tab.html:100
+#: instances/templates/instances/migrate_tab.html:89
 msgid "Migration runs as a background job."
 msgstr "Migreringen körs som ett bakgrundsjobb."
 
@@ -10368,7 +10491,7 @@ msgstr "Kanal för gästagenten saknas"
 
 #: instances/templates/instances/notifications.html:71
 #: instances/templates/instances/overview_summary.html:11
-#: instances/tuning.py:201 molnheim/common_tags.py:145
+#: instances/tuning.py:206 molnheim/common_tags.py:145
 #: templates/attention.html:33 templates/fleet_tree.html:46
 msgid "Guest agent not connected"
 msgstr "Gästagenten är inte ansluten"
@@ -10549,11 +10672,6 @@ msgstr ""
 #: instances/templates/instances/power_tab.html:33
 msgid "Start without saved state"
 msgstr "Starta utan sparat tillstånd"
-
-#: instances/templates/instances/processor_form.html:2
-#: instances/templates/instances/processor_form.html:6
-msgid "CPU type"
-msgstr "CPU-typ"
 
 #: instances/templates/instances/processor_form.html:8
 #: instances/templates/instances/processor_form.html:14
@@ -10748,7 +10866,7 @@ msgstr ""
 "Gör att vCPU:er upp till maxvärdet kan slås på och av medan VM:en körs."
 
 #: instances/templates/instances/resize_tab.html:59
-#: instances/templates/instances/settings_tab.html:407
+#: instances/templates/instances/settings_tab.html:412
 msgid "Shut the VM down to change this."
 msgstr "Stäng av VM:en för att ändra detta."
 
@@ -10770,32 +10888,32 @@ msgstr "VM-inställningar"
 msgid "Firmware and boot"
 msgstr "Fast programvara och uppstart"
 
-#: instances/templates/instances/settings_tab.html:49
-msgid "Console and graphics"
-msgstr "Konsol och grafik"
+#: instances/templates/instances/settings_tab.html:39
+msgid "Graphics"
+msgstr "Grafik"
 
-#: instances/templates/instances/settings_tab.html:64
+#: instances/templates/instances/settings_tab.html:69
 msgid "Guest devices and recovery"
 msgstr "Gästenheter och återställning"
 
-#: instances/templates/instances/settings_tab.html:69
+#: instances/templates/instances/settings_tab.html:74
 msgid "XML"
 msgstr "XML"
 
-#: instances/templates/instances/settings_tab.html:87
+#: instances/templates/instances/settings_tab.html:92
 msgid "While the VM runs, most settings here apply at its next start."
 msgstr "Medan VM:en körs gäller de flesta inställningar här från nästa start."
 
-#: instances/templates/instances/settings_tab.html:97
+#: instances/templates/instances/settings_tab.html:102
 msgid "Could not load CPU and RAM settings."
 msgstr "Inställningarna för CPU och RAM kunde inte läsas in."
 
-#: instances/templates/instances/settings_tab.html:97 templates/base.html:102
+#: instances/templates/instances/settings_tab.html:102 templates/base.html:102
 #: vmbackups/templates/vmbackups/vm_tab.html:12
 msgid "Loading…"
 msgstr "Läser in…"
 
-#: instances/templates/instances/settings_tab.html:106
+#: instances/templates/instances/settings_tab.html:111
 msgid ""
 "When the VM starts it tries these devices in turn and boots from the first "
 "that works."
@@ -10803,7 +10921,7 @@ msgstr ""
 "När VM:en startar provar den enheterna i tur och ordning och startar från "
 "den första som fungerar."
 
-#: instances/templates/instances/settings_tab.html:113
+#: instances/templates/instances/settings_tab.html:118
 #, python-format
 msgid ""
 "The VM boots by device type: %(types)s. Add a device to choose the order "
@@ -10812,165 +10930,165 @@ msgstr ""
 "VM:en startar efter enhetstyp: %(types)s. Lägg till en enhet för att välja "
 "ordningen själv."
 
-#: instances/templates/instances/settings_tab.html:114
+#: instances/templates/instances/settings_tab.html:119
 msgid "No device is in the boot order. Add one."
 msgstr "Ingen enhet finns i startordningen. Lägg till en."
 
-#: instances/templates/instances/settings_tab.html:116
+#: instances/templates/instances/settings_tab.html:121
 msgid "Not in the boot order"
 msgstr "Inte i startordningen"
 
-#: instances/templates/instances/settings_tab.html:120
+#: instances/templates/instances/settings_tab.html:125
 msgid "Save order"
 msgstr "Spara ordning"
 
-#: instances/templates/instances/settings_tab.html:124
+#: instances/templates/instances/settings_tab.html:129
 msgid "Startup settings"
 msgstr "Startinställningar"
 
-#: instances/templates/instances/settings_tab.html:129
+#: instances/templates/instances/settings_tab.html:134
 #: networks/templates/network.html:54 networks/templates/networks.html:28
 #: storages/templates/storage.html:100 storages/templates/storages.html:30
 msgid "Autostart"
 msgstr "Autostart"
 
-#: instances/templates/instances/settings_tab.html:131
+#: instances/templates/instances/settings_tab.html:136
 msgid "Start this VM when the host starts."
 msgstr "Starta VM:en när värden startar."
 
-#: instances/templates/instances/settings_tab.html:131
+#: instances/templates/instances/settings_tab.html:136
 msgid "A template is not started: clone it to make a VM."
 msgstr "En mall startas inte: klona den för att skapa en VM."
 
-#: instances/templates/instances/settings_tab.html:131
+#: instances/templates/instances/settings_tab.html:136
 msgid "A VM that exists only while it runs does not start with the host."
 msgstr "En VM som bara finns medan den körs startar inte med värden."
 
-#: instances/templates/instances/settings_tab.html:136
+#: instances/templates/instances/settings_tab.html:141
 msgid "Boot menu"
 msgstr "Startmeny"
 
-#: instances/templates/instances/settings_tab.html:138
+#: instances/templates/instances/settings_tab.html:143
 msgid "Show a device chooser when the VM starts."
 msgstr "Visa en enhetsväljare när VM:en startar."
 
-#: instances/templates/instances/settings_tab.html:148
+#: instances/templates/instances/settings_tab.html:153
 msgid "The host's devices could not be read."
 msgstr "Värdens enheter kunde inte läsas."
 
-#: instances/templates/instances/settings_tab.html:149
+#: instances/templates/instances/settings_tab.html:154
 msgid "Reading the host's devices…"
 msgstr "Läser värdens enheter…"
 
-#: instances/templates/instances/settings_tab.html:157
+#: instances/templates/instances/settings_tab.html:162
 msgid "USB device"
 msgstr "USB-enhet"
 
-#: instances/templates/instances/settings_tab.html:158
+#: instances/templates/instances/settings_tab.html:163
 msgid "Chosen by"
 msgstr "Vald efter"
 
-#: instances/templates/instances/settings_tab.html:159
-#: instances/templates/instances/settings_tab.html:194
+#: instances/templates/instances/settings_tab.html:164
+#: instances/templates/instances/settings_tab.html:199
 msgid "Running VM"
 msgstr "Körande VM"
 
-#: instances/templates/instances/settings_tab.html:160
-#: instances/templates/instances/settings_tab.html:195
+#: instances/templates/instances/settings_tab.html:165
+#: instances/templates/instances/settings_tab.html:200
 msgid "Next start"
 msgstr "Nästa start"
 
-#: instances/templates/instances/settings_tab.html:168
+#: instances/templates/instances/settings_tab.html:173
 #, python-format
 msgid "Its address %(bus)s/%(device)s"
 msgstr "Dess adress %(bus)s/%(device)s"
 
-#: instances/templates/instances/settings_tab.html:168
+#: instances/templates/instances/settings_tab.html:173
 msgid "Its model: any device of it"
 msgstr "Dess modell: vilken enhet som helst av den"
 
-#: instances/templates/instances/settings_tab.html:169
+#: instances/templates/instances/settings_tab.html:174
 #, python-format
 msgid "Has %(bus)s/%(device)s"
 msgstr "Har %(bus)s/%(device)s"
 
-#: instances/templates/instances/settings_tab.html:170
-#: instances/templates/instances/settings_tab.html:204
+#: instances/templates/instances/settings_tab.html:175
+#: instances/templates/instances/settings_tab.html:209
 #: vmbackups/templates/vmbackups/restore_steps.html:9
 msgid "No"
 msgstr "Nej"
 
-#: instances/templates/instances/settings_tab.html:177
+#: instances/templates/instances/settings_tab.html:182
 msgid "Remove the USB device"
 msgstr "Ta bort USB-enheten"
 
-#: instances/templates/instances/settings_tab.html:178
+#: instances/templates/instances/settings_tab.html:183
 msgid "Remove this USB device from the VM? A running VM loses it at once."
 msgstr "Ta bort USB-enheten från VM:en? En körande VM förlorar den genast."
 
-#: instances/templates/instances/settings_tab.html:193
+#: instances/templates/instances/settings_tab.html:198
 msgid "PCI device"
 msgstr "PCI-enhet"
 
-#: instances/templates/instances/settings_tab.html:203
+#: instances/templates/instances/settings_tab.html:208
 msgid "Has it"
 msgstr "Har den"
 
-#: instances/templates/instances/settings_tab.html:209
+#: instances/templates/instances/settings_tab.html:214
 msgid "Remove the PCI device"
 msgstr "Ta bort PCI-enheten"
 
-#: instances/templates/instances/settings_tab.html:210
+#: instances/templates/instances/settings_tab.html:215
 msgid "A paused VM, or one with a saved state, does not change its PCI devices"
 msgstr ""
 "En pausad VM, eller en med ett sparat tillstånd, kan inte byta PCI-enheter"
 
-#: instances/templates/instances/settings_tab.html:211
+#: instances/templates/instances/settings_tab.html:216
 msgid ""
 "Remove this PCI device from the VM? A running VM's guest has to let it go."
 msgstr ""
 "Ta bort PCI-enheten från VM:en? Gästen i en körande VM måste släppa den."
 
-#: instances/templates/instances/settings_tab.html:223
+#: instances/templates/instances/settings_tab.html:228
 msgid "Network interface"
 msgstr "Nätverksgränssnitt"
 
-#: instances/templates/instances/settings_tab.html:224
+#: instances/templates/instances/settings_tab.html:229
 msgid "running VM and next start"
 msgstr "körande VM och nästa start"
 
-#: instances/templates/instances/settings_tab.html:224
+#: instances/templates/instances/settings_tab.html:229
 msgid "running VM only"
 msgstr "endast körande VM"
 
-#: instances/templates/instances/settings_tab.html:224
+#: instances/templates/instances/settings_tab.html:229
 msgid "next start only"
 msgstr "endast nästa start"
 
-#: instances/templates/instances/settings_tab.html:224
+#: instances/templates/instances/settings_tab.html:229
 msgid "changed in the XML editor"
 msgstr "ändras i XML-redigeraren"
 
-#: instances/templates/instances/settings_tab.html:228
+#: instances/templates/instances/settings_tab.html:233
 msgid "The VM has no host devices."
 msgstr "VM:en har inga värdenheter."
 
-#: instances/templates/instances/settings_tab.html:234
+#: instances/templates/instances/settings_tab.html:239
 msgid ""
 "This is the definition for the VM's next start; a saved change applies then."
 msgstr ""
 "Detta är definitionen för VM:ens nästa start; en sparad ändring gäller från "
 "då."
 
-#: instances/templates/instances/settings_tab.html:236
+#: instances/templates/instances/settings_tab.html:241
 msgid "Edit XML form"
 msgstr "Formulär för att redigera XML"
 
-#: instances/templates/instances/settings_tab.html:241
+#: instances/templates/instances/settings_tab.html:246
 msgid "Review changes"
 msgstr "Granska ändringar"
 
-#: instances/templates/instances/settings_tab.html:245
+#: instances/templates/instances/settings_tab.html:250
 msgid ""
 "The request did not go through; your edit is still in the editor. Try again, "
 "or copy it and reload the page."
@@ -10978,25 +11096,25 @@ msgstr ""
 "Begäran gick inte igenom; din ändring finns kvar i redigeraren. Försök igen, "
 "eller kopiera den och läs in sidan på nytt."
 
-#: instances/templates/instances/settings_tab.html:249
+#: instances/templates/instances/settings_tab.html:254
 msgid "Review the XML change"
 msgstr "Granska XML-ändringen"
 
-#: instances/templates/instances/settings_tab.html:254
+#: instances/templates/instances/settings_tab.html:259
 msgid "The XML is the same as the VM's definition; there is nothing to save."
 msgstr ""
 "XML-koden är densamma som VM:ens definition; det finns inget att spara."
 
-#: instances/templates/instances/settings_tab.html:255
+#: instances/templates/instances/settings_tab.html:260
 #, python-format
 msgid "Line %(line)s"
 msgstr "Rad %(line)s"
 
-#: instances/templates/instances/settings_tab.html:268
+#: instances/templates/instances/settings_tab.html:273
 msgid "VM owners"
 msgstr "VM-ägare"
 
-#: instances/templates/instances/settings_tab.html:271
+#: instances/templates/instances/settings_tab.html:276
 msgid ""
 "Choose a role when adding a user. Edit their access to customize individual "
 "permissions."
@@ -11004,23 +11122,23 @@ msgstr ""
 "Välj en roll när du lägger till en användare. Redigera åtkomsten för att "
 "anpassa enskilda behörigheter."
 
-#: instances/templates/instances/settings_tab.html:285
+#: instances/templates/instances/settings_tab.html:290
 msgid "Edit rights"
 msgstr "Redigera rättigheter"
 
-#: instances/templates/instances/settings_tab.html:294
+#: instances/templates/instances/settings_tab.html:299
 msgid "The VM is given to no user."
 msgstr "Ingen användare har fått VM:en."
 
-#: instances/templates/instances/settings_tab.html:297
+#: instances/templates/instances/settings_tab.html:302
 msgid "Groups with this VM in their inventory"
 msgstr "Grupper som har den här VM:en i sin inventering"
 
-#: instances/templates/instances/settings_tab.html:304
+#: instances/templates/instances/settings_tab.html:309
 msgid "Console settings"
 msgstr "Konsolinställningar"
 
-#: instances/templates/instances/settings_tab.html:306
+#: instances/templates/instances/settings_tab.html:311
 msgid ""
 "The running console keeps its current settings; changes here apply after the "
 "VM is shut down and started."
@@ -11028,98 +11146,121 @@ msgstr ""
 "Den körande konsolen behåller sina nuvarande inställningar; ändringar här "
 "gäller efter att VM:en har stängts av och startats."
 
-#: instances/templates/instances/settings_tab.html:312
+#: instances/templates/instances/settings_tab.html:317
 msgid "The settings below apply to a VNC console."
 msgstr "Inställningarna nedan gäller en VNC-konsol."
 
-#: instances/templates/instances/settings_tab.html:314
+#: instances/templates/instances/settings_tab.html:319
 msgid "The VNC settings appear once the console type VNC is saved."
 msgstr "VNC-inställningarna visas när konsoltypen VNC har sparats."
 
-#: instances/templates/instances/settings_tab.html:322
+#: instances/templates/instances/settings_tab.html:327
 msgid "VNC connection"
 msgstr "VNC-anslutning"
 
-#: instances/templates/instances/settings_tab.html:327
+#: instances/templates/instances/settings_tab.html:332
 msgid "Only administrators can change this."
 msgstr "Bara administratörer kan ändra detta."
 
-#: instances/templates/instances/settings_tab.html:327
+#: instances/templates/instances/settings_tab.html:332
 msgid "Beyond localhost the console is reachable from the network."
 msgstr "Utanför localhost kan konsolen nås från nätverket."
 
-#: instances/templates/instances/settings_tab.html:338
+#: instances/templates/instances/settings_tab.html:343
 msgid "VNC password"
 msgstr "VNC-lösenord"
 
-#: instances/templates/instances/settings_tab.html:341
+#: instances/templates/instances/settings_tab.html:346
 msgid "A password is set."
 msgstr "Ett lösenord är angivet."
 
-#: instances/templates/instances/settings_tab.html:341
+#: instances/templates/instances/settings_tab.html:346
 msgid "No password is set."
 msgstr "Inget lösenord är angivet."
 
-#: instances/templates/instances/settings_tab.html:352
+#: instances/templates/instances/settings_tab.html:357
 msgid "Up to 8 letters, digits or symbols, without accents."
 msgstr "Högst 8 bokstäver, siffror eller symboler, utan accenter."
 
-#: instances/templates/instances/settings_tab.html:363
+#: instances/templates/instances/settings_tab.html:368
 msgid "Save console settings"
 msgstr "Spara konsolinställningar"
 
-#: instances/templates/instances/settings_tab.html:374
+#: instances/templates/instances/settings_tab.html:379
 #: vmbackups/templates/vmbackups/index.html:87
 msgid "VM name"
 msgstr "VM-namn"
 
-#: instances/templates/instances/settings_tab.html:377
+#: instances/templates/instances/settings_tab.html:382
 msgid "Requires a powered-off, unprotected VM without a saved state."
 msgstr "Kräver en avstängd, oskyddad VM utan sparat tillstånd."
 
-#: instances/templates/instances/settings_tab.html:384
+#: instances/templates/instances/settings_tab.html:389
 msgid "VM details"
 msgstr "VM-detaljer"
 
-#: instances/templates/instances/settings_tab.html:406
+#: instances/templates/instances/settings_tab.html:411
 msgid ""
 "A template is a VM to clone: it is not counted in quotas and cannot be "
 "started."
 msgstr ""
 "En mall är en VM att klona: den räknas inte i kvoter och kan inte startas."
 
-#: instances/templates/instances/settings_tab.html:417
+#: instances/templates/instances/settings_tab.html:422
 msgid "A protected VM is not deleted and no backup is restored over it."
 msgstr ""
 "En skyddad VM tas inte bort och ingen säkerhetskopia återställs över den."
 
-#: instances/templates/instances/settings_tab.html:427
+#: instances/templates/instances/settings_tab.html:432
 msgid ""
 "Choose a tag or type a new one. Owners see the tags but cannot change them."
 msgstr ""
 "Välj en tagg eller skriv en ny. Ägare ser taggarna men kan inte ändra dem."
 
-#: instances/templates/instances/settings_tab.html:440
+#: instances/templates/instances/settings_tab.html:444
+msgid ""
+"The graphics device the guest sees. A change applies from the next start."
+msgstr "Grafikenheten som gästen ser. En ändring gäller från nästa start."
+
+#: instances/templates/instances/settings_tab.html:452
+msgid ""
+"Linux desktops, and Windows with the VirtIO display driver: high resolutions."
+msgstr ""
+"Linux-skrivbord, och Windows med VirtIO-skärmdrivrutinen: höga upplösningar."
+
+#: instances/templates/instances/settings_tab.html:453
+msgid "Works in every guest without a driver. A good choice for servers."
+msgstr "Fungerar i alla gäster utan drivrutin. Ett bra val för servrar."
+
+#: instances/templates/instances/settings_tab.html:454
+msgid "For a SPICE console, with the QXL driver in the guest."
+msgstr "För en SPICE-konsol, med QXL-drivrutinen i gästen."
+
+#: instances/templates/instances/settings_tab.html:455
+msgid "A plain display without old VGA parts, for UEFI guests."
+msgstr "En enkel skärm utan gamla VGA-delar, för UEFI-gäster."
+
+#: instances/templates/instances/settings_tab.html:456
+msgid "For very old guests: low resolutions only."
+msgstr "För mycket gamla gäster: endast låga upplösningar."
+
+#: instances/templates/instances/settings_tab.html:463
 msgid "Devices the guest sees"
 msgstr "Enheter som gästen ser"
 
-#: instances/templates/instances/settings_tab.html:441
+#: instances/templates/instances/settings_tab.html:464
 msgid "Changes apply from the next start; the guest agent's at once."
 msgstr "Ändringar gäller från nästa start; gästagentens genast."
 
-#: instances/templates/instances/settings_tab.html:450
-msgid "The graphics device the guest sees."
-msgstr "Den grafikenhet som gästen ser."
-
-#: instances/templates/instances/settings_tab.html:453
+#: instances/templates/instances/settings_tab.html:467
 msgid "Virtio RNG"
 msgstr "Virtio RNG"
 
-#: instances/templates/instances/settings_tab.html:458
+#: instances/templates/instances/settings_tab.html:472
 msgid "The VM has its own RNG device: change it in the XML editor."
 msgstr "VM:en har en egen RNG-enhet: ändra den i XML-redigeraren."
 
-#: instances/templates/instances/settings_tab.html:458
+#: instances/templates/instances/settings_tab.html:472
 msgid ""
 "Feeds the guest's entropy from the host, so a new VM does not wait for it at "
 "boot."
@@ -11127,15 +11268,15 @@ msgstr ""
 "Matar gästens entropi från värden, så att en ny VM slipper vänta på den vid "
 "start."
 
-#: instances/templates/instances/settings_tab.html:467
+#: instances/templates/instances/settings_tab.html:481
 msgid "The VM has its own TPM: change it in the XML editor."
 msgstr "VM:en har en egen TPM: ändra den i XML-redigeraren."
 
-#: instances/templates/instances/settings_tab.html:468
+#: instances/templates/instances/settings_tab.html:482
 msgid "This host offers no TPM 2.0: install swtpm on it."
 msgstr "Värden erbjuder inte TPM 2.0: installera swtpm på den."
 
-#: instances/templates/instances/settings_tab.html:469
+#: instances/templates/instances/settings_tab.html:483
 msgid ""
 "Turned off, its state stays on the host until the VM is destroyed; turned on "
 "again, it is back."
@@ -11143,41 +11284,41 @@ msgstr ""
 "När den stängs av finns dess tillstånd kvar på värden tills VM:en förstörs; "
 "när den slås på igen är det tillbaka."
 
-#: instances/templates/instances/settings_tab.html:470
+#: instances/templates/instances/settings_tab.html:484
 msgid "Windows 11 needs it, with UEFI Secure Boot."
 msgstr "Windows 11 behöver det, tillsammans med UEFI Secure Boot."
 
-#: instances/templates/instances/settings_tab.html:479
+#: instances/templates/instances/settings_tab.html:493
 msgid "The channel to the agent in the guest: a running VM gets it at once."
 msgstr "Kanalen till agenten i gästen: en körande VM får den genast."
 
-#: instances/templates/instances/settings_tab.html:480
+#: instances/templates/instances/settings_tab.html:494
 msgid "VM not running"
 msgstr "VM:en körs inte"
 
-#: instances/templates/instances/settings_tab.html:481
+#: instances/templates/instances/settings_tab.html:495
 msgid "No channel"
 msgstr "Ingen kanal"
 
-#: instances/templates/instances/settings_tab.html:483
+#: instances/templates/instances/settings_tab.html:497
 msgid "Not connected: is the agent installed and running in the guest?"
 msgstr "Inte ansluten: är agenten installerad och igång i gästen?"
 
-#: instances/templates/instances/settings_tab.html:488
+#: instances/templates/instances/settings_tab.html:502
 msgid "When the guest crashes or hangs"
 msgstr "När gästen kraschar eller hänger sig"
 
-#: instances/templates/instances/settings_tab.html:493 templates/dock.html:23
+#: instances/templates/instances/settings_tab.html:507 templates/dock.html:23
 msgid "Restart"
 msgstr "Starta om"
 
-#: instances/templates/instances/settings_tab.html:495
+#: instances/templates/instances/settings_tab.html:509
 #: interfaces/templates/interface.html:16 networks/templates/network.html:16
 #: storages/templates/storage.html:22
 msgid "Stop"
 msgstr "Stoppa"
 
-#: instances/templates/instances/settings_tab.html:498
+#: instances/templates/instances/settings_tab.html:512
 msgid ""
 "A hang is noticed once the guest arms its watchdog (Linux: "
 "RuntimeWatchdogSec in systemd's system.conf). Stop keeps a VM that crashes "
@@ -11187,7 +11328,7 @@ msgstr ""
 "RuntimeWatchdogSec i systemds system.conf). Stoppa håller en VM som kraschar "
 "gång på gång nere så att den kan undersökas. Gäller från nästa start."
 
-#: instances/templates/instances/settings_tab.html:500
+#: instances/templates/instances/settings_tab.html:514
 msgid ""
 "This VM cannot report a crash or a hang yet: a choice adds the devices it "
 "reports them through, from the next start."
@@ -11195,7 +11336,7 @@ msgstr ""
 "VM:en kan ännu inte rapportera en krasch eller hängning: ett val lägger till "
 "de enheter den behöver för det, från nästa start."
 
-#: instances/templates/instances/settings_tab.html:503
+#: instances/templates/instances/settings_tab.html:517
 #, python-format
 msgid "%(action)s: change it in the XML editor."
 msgstr "%(action)s: ändra det i XML-redigeraren."
@@ -11950,24 +12091,28 @@ msgstr "Ont om processorkraft"
 msgid "Short of memory"
 msgstr "Ont om minne"
 
-#: instances/tuning.py:201
+#: instances/tuning.py:197 instances/tuning.py:206
 msgid "Host-specific CPU"
 msgstr "Värdspecifik CPU"
 
-#: instances/tuning.py:202
+#: instances/tuning.py:198
+msgid "Shared Open vSwitch interface ID"
+msgstr "Delat Open vSwitch-gränssnitts-ID"
+
+#: instances/tuning.py:198 instances/tuning.py:207
 msgid "More vCPUs than it uses"
 msgstr "Fler vCPU:er än den använder"
 
-#: instances/tuning.py:202
+#: instances/tuning.py:199 instances/tuning.py:207
 msgid "More memory than it uses"
 msgstr "Mer minne än den använder"
 
-#: instances/tuning.py:239
+#: instances/tuning.py:245
 #, python-format
 msgid "Shared Open vSwitch interface ID %(id)s"
 msgstr "Delat gränssnitts-ID för Open vSwitch %(id)s"
 
-#: instances/tuning.py:271
+#: instances/tuning.py:277
 msgid "Acknowledged. It can be restored under Health, VM configuration."
 msgstr "Kvitterat. Det kan återställas under Hälsa, VM-konfiguration."
 
@@ -11976,7 +12121,7 @@ msgstr "Kvitterat. Det kan återställas under Hälsa, VM-konfiguration."
 msgid "%(used)s of %(size)s"
 msgstr "%(used)s av %(size)s"
 
-#: instances/usage.py:154
+#: instances/usage.py:169
 #, python-format
 msgid ""
 "Its CPU use never passed %(peak)d%% in the last month: %(enough)d of its "
@@ -11986,7 +12131,7 @@ msgstr ""
 "%(enough)d av dess %(now)d vCPU:er skulle räcka. Färre vCPU:er är lättare "
 "för värden att schemalägga."
 
-#: instances/usage.py:160
+#: instances/usage.py:173
 #, python-format
 msgid ""
 "The guest never used more than %(peak)d%% of its memory in the last month: "
@@ -12088,20 +12233,20 @@ msgstr " Jobb på den kan följas under Jobb i menyn."
 msgid "'%(name)s' is no longer on its host."
 msgstr "'%(name)s' finns inte längre på sin värd."
 
-#: instances/views/__init__.py:830 instances/views/own_hardware.py:75
+#: instances/views/__init__.py:834 instances/views/own_hardware.py:75
 #, python-format
 msgid "Disk %(dev)s has changed since the page was loaded; reload the page"
 msgstr "Disken %(dev)s har ändrats sedan sidan lästes in; läs in sidan på nytt"
 
-#: instances/views/__init__.py:876 instances/views/bulk.py:116
+#: instances/views/__init__.py:880 instances/views/bulk.py:116
 msgid "a chosen VM"
 msgstr "en vald VM"
 
-#: instances/views/__init__.py:896 instances/views/__init__.py:897
+#: instances/views/__init__.py:900 instances/views/__init__.py:901
 msgid "The VM was moved meanwhile; try again."
 msgstr "VM:en flyttades under tiden; försök igen."
 
-#: instances/views/__init__.py:1013
+#: instances/views/__init__.py:1017
 msgid ""
 "The running VM has no free PCI slot for another disk on this bus: choose the "
 "scsi bus if the VM has a SCSI controller, or shut the VM down and start it "
@@ -12113,7 +12258,7 @@ msgstr ""
 "VM:en och starta den igen, så har den lediga platser. En ny volym ligger "
 "kvar i sin pool och kan anslutas som en befintlig volym."
 
-#: instances/views/__init__.py:1017
+#: instances/views/__init__.py:1021
 msgid ""
 "The running VM has no free PCI slot for the SCSI controller the disk needs: "
 "shut the VM down and start it again: it then has free ones. A new volume "
@@ -12124,64 +12269,64 @@ msgstr ""
 "platser. En ny volym ligger kvar i sin pool och kan anslutas som en "
 "befintlig volym."
 
-#: instances/views/__init__.py:1034
+#: instances/views/__init__.py:1038
 #, python-format
 msgid "Invalid disk options: %(options)s"
 msgstr "Ogiltiga diskalternativ: %(options)s"
 
-#: instances/views/__init__.py:1044 instances/views/power.py:22
+#: instances/views/__init__.py:1048 instances/views/power.py:22
 #, python-format
 msgid "Invalid options: %(options)s"
 msgstr "Ogiltiga alternativ: %(options)s"
 
-#: instances/views/__init__.py:1077
+#: instances/views/__init__.py:1081
 msgid "Shut the VM down, or start its QEMU guest agent, and try again"
 msgstr "Stäng av VM:en, eller starta dess QEMU-gästagent, och försök igen"
 
-#: instances/views/__init__.py:1085
+#: instances/views/__init__.py:1089
 msgid "The change may still be made when the agent answers again."
 msgstr "Ändringen kan fortfarande göras när agenten svarar igen."
 
-#: instances/views/__init__.py:1100
+#: instances/views/__init__.py:1104
 msgid "Enter a password"
 msgstr "Ange ett lösenord"
 
-#: instances/views/__init__.py:1105
+#: instances/views/__init__.py:1109
 msgid "Enter a password of at most 4096 characters, without NUL characters"
 msgstr "Ange ett lösenord på högst 4096 tecken, utan NUL-tecken"
 
-#: instances/views/__init__.py:1121
+#: instances/views/__init__.py:1125
 msgid "Reset root password"
 msgstr "Rootlösenordet har återställts"
 
-#: instances/views/__init__.py:1137
+#: instances/views/__init__.py:1141
 msgid "Select an SSH public key"
 msgstr "Välj en publik SSH-nyckel"
 
-#: instances/views/__init__.py:1159
+#: instances/views/__init__.py:1163
 #, python-format
 msgid "Installed new SSH public key %(keyname)s"
 msgstr "Den nya publika SSH-nyckeln %(keyname)s har installerats"
 
-#: instances/views/__init__.py:1190
+#: instances/views/__init__.py:1194
 #, python-format
 msgid "%(user)s is already an owner"
 msgstr "%(user)s är redan ägare"
 
-#: instances/views/__init__.py:1228
+#: instances/views/__init__.py:1232
 msgid "Title and description saved"
 msgstr "Titel och beskrivning har sparats"
 
-#: instances/views/__init__.py:1246
+#: instances/views/__init__.py:1248
 msgid "Shut the VM down to change whether it is a template."
 msgstr "Stäng av VM:en för att ändra om den är en mall."
 
-#: instances/views/__init__.py:1252
+#: instances/views/__init__.py:1254
 #, python-format
 msgid "%(quota)s: '%(instance_name)s' stays a template."
 msgstr "%(quota)s: '%(instance_name)s' förblir en mall."
 
-#: instances/views/__init__.py:1274
+#: instances/views/__init__.py:1276
 msgid "An I/O limit is whole numbers of IOPS and MiB/s, 0 for none"
 msgstr "En I/O-gräns anges som heltal för IOPS och MiB/s, 0 för ingen"
 
@@ -12257,12 +12402,12 @@ msgstr "%(vm)s: ögonblicksbilder av en mall tas inte här"
 msgid "%(vm)s: you may not snapshot it"
 msgstr "%(vm)s: du får inte ta ögonblicksbilder av den"
 
-#: instances/views/console.py:28
+#: instances/views/console.py:27
 #, python-format
 msgid "Console settings were not saved: %(errors)s"
 msgstr "Konsolinställningarna sparades inte: %(errors)s"
 
-#: instances/views/console.py:49
+#: instances/views/console.py:48
 msgid ""
 "The console password could not be set. Check that the VM has a graphics "
 "device."
@@ -12278,7 +12423,7 @@ msgstr "XML-koden har inget namn"
 msgid "The XML is not well-formed: %(error)s"
 msgstr "XML-koden är inte välformad: %(error)s"
 
-#: instances/views/creation.py:103 molnheim/middleware.py:193
+#: instances/views/creation.py:103 molnheim/middleware.py:209
 #, python-format
 msgid "libvirt Error - %(exception)s"
 msgstr "libvirt-fel – %(exception)s"
@@ -13302,7 +13447,7 @@ msgstr "Molnheim-säkerhetskopia"
 msgid "%(percent)s%%"
 msgstr "%(percent)s%%"
 
-#: molnheim/middleware.py:59
+#: molnheim/middleware.py:75
 msgid "You were signed out, so it was not done: sign in and do it again."
 msgstr "Du var utloggad, så det gjordes inte: logga in och försök igen."
 
@@ -14396,110 +14541,122 @@ msgstr ""
 "Arbetsprocessen är inte tillgänglig. Detta är den senast registrerade "
 "statusen. Värden kan fortfarande arbeta."
 
-#: operations/templates/operations/job.html:32
+#: operations/templates/operations/job.html:36
+msgid "The VM is now on"
+msgstr "VM:en finns nu på"
+
+#: operations/templates/operations/job.html:37
+msgid "Transfer"
+msgstr "Överföring"
+
+#: operations/templates/operations/job.html:38
+msgid "Disk copies"
+msgstr "Diskkopior"
+
+#: operations/templates/operations/job.html:47
 msgid "Backup verified"
 msgstr "Säkerhetskopian är verifierad"
 
-#: operations/templates/operations/job.html:42
+#: operations/templates/operations/job.html:57
 msgid "Cancel job form"
 msgstr "Formulär för att avbryta jobb"
 
-#: operations/templates/operations/job.html:45
+#: operations/templates/operations/job.html:60
 #: operations/templatetags/operations.py:102
 #, python-format
 msgid "Cancel %(job)s? It stops where it is."
 msgstr "Avbryta %(job)s? Det stoppas där det är."
 
-#: operations/templates/operations/job.html:45
+#: operations/templates/operations/job.html:60
 #: operations/templatetags/operations.py:101
 msgid "Cancel the job"
 msgstr "Avbryt jobbet"
 
-#: operations/templates/operations/job.html:58
+#: operations/templates/operations/job.html:73
 #: operations/templates/operations/jobs.html:89
 #: vmbackups/templates/vmbackups/state.html:1
 msgid "Progress"
 msgstr "Förlopp"
 
-#: operations/templates/operations/job.html:71
+#: operations/templates/operations/job.html:86
 msgid "Results"
 msgstr "Resultat"
 
-#: operations/templates/operations/job.html:80
+#: operations/templates/operations/job.html:95
 msgid "Trimmed"
 msgstr "Trimmat"
 
-#: operations/templates/operations/job.html:82
+#: operations/templates/operations/job.html:97
 msgid "trimmed"
 msgstr "trimmat"
 
-#: operations/templates/operations/job.html:86
+#: operations/templates/operations/job.html:101
 msgid "Left behind"
 msgstr "Kvarlämnat"
 
-#: operations/templates/operations/job.html:94
+#: operations/templates/operations/job.html:109
 msgid "The job stays failed, but is no longer counted in red, for any user."
 msgstr ""
 "Jobbet är fortfarande misslyckat men räknas inte längre i rött, för någon "
 "användare."
 
-#: operations/templates/operations/job.html:97
+#: operations/templates/operations/job.html:112
 #, python-format
 msgid "Acknowledged by %(user)s, %(when)s"
 msgstr "Kvitterat av %(user)s, %(when)s"
 
-#: operations/templates/operations/job.html:99
+#: operations/templates/operations/job.html:114
 msgid "Resolution"
 msgstr "Åtgärd"
 
-#: operations/templates/operations/job.html:111 operations/views.py:130
+#: operations/templates/operations/job.html:126 operations/views.py:130
 msgid "Started"
 msgstr "Startat"
 
-#: operations/templates/operations/job.html:111
+#: operations/templates/operations/job.html:126
 #, python-format
 msgid "queued for %(time)s"
 msgstr "köat i %(time)s"
 
-#: operations/templates/operations/job.html:123 operations/views.py:131
+#: operations/templates/operations/job.html:138 operations/views.py:131
 msgid "Finished"
 msgstr "Avslutat"
 
-#: operations/templates/operations/job.html:123
+#: operations/templates/operations/job.html:138
 #, python-format
 msgid "ran for %(time)s"
 msgstr "kördes i %(time)s"
 
-#: operations/templates/operations/job.html:134
+#: operations/templates/operations/job.html:149
 msgid "Record what you checked; the job is marked succeeded or failed."
 msgstr ""
 "Anteckna vad du kontrollerade; jobbet markeras som lyckat eller misslyckat."
 
-#: operations/templates/operations/job.html:137
+#: operations/templates/operations/job.html:152
 msgid "Resolve job form"
 msgstr "Formulär för att åtgärda jobb"
 
-#: operations/templates/operations/job.html:140
+#: operations/templates/operations/job.html:155
 msgid "Outcome"
 msgstr "Utfall"
 
-#: operations/templates/operations/job.html:142
+#: operations/templates/operations/job.html:157
 msgid "Succeeded"
 msgstr "Lyckades"
 
-#: operations/templates/operations/job.html:147
+#: operations/templates/operations/job.html:162
 msgid "What you checked"
 msgstr "Vad du kontrollerade"
 
-#: operations/templates/operations/job.html:158
+#: operations/templates/operations/job.html:173
 msgid "Retry verification"
 msgstr "Försök verifiera igen"
 
-#: operations/templates/operations/job.html:160
+#: operations/templates/operations/job.html:175
 msgid "Parent job"
 msgstr "Överordnat jobb"
 
-#: operations/templates/operations/job.html:162
+#: operations/templates/operations/job.html:177
 msgid "Related jobs"
 msgstr "Relaterade jobb"
 
@@ -14711,7 +14868,19 @@ msgstr "Schemalagda"
 msgid "Resource"
 msgstr "Resurs"
 
-#: operations/views.py:246
+#: operations/views.py:243
+msgid "Deleted host"
+msgstr "Borttagen värd"
+
+#: operations/views.py:248
+msgid "Shut off"
+msgstr "Avstängd"
+
+#: operations/views.py:253
+msgid "Paused for the transfer"
+msgstr "Pausad under överföringen"
+
+#: operations/views.py:275
 msgid "Checking backup status"
 msgstr "Kontrollerar säkerhetskopians status"
 
@@ -15718,7 +15887,7 @@ msgid "This pool has no volumes."
 msgstr "Poolen har inga volymer."
 
 #: storages/templates/storage_pools.html:3
-#: storages/templates/storage_pools.html:33 templates/navbar.html:47
+#: storages/templates/storage_pools.html:33
 #: vmbackups/templates/vmbackups/targets.html:18
 msgid "Storage pools"
 msgstr "Lagringspooler"
@@ -16495,19 +16664,19 @@ msgstr "Sidofält"
 msgid "Icons only"
 msgstr "Endast ikoner"
 
-#: templates/navbar.html:57
+#: templates/navbar.html:45
 msgid "Failed jobs"
 msgstr "Misslyckade jobb"
 
-#: templates/navbar.html:70
+#: templates/navbar.html:58
 msgid "Active jobs and alarms"
 msgstr "Aktiva jobb och larm"
 
-#: templates/navbar.html:70
+#: templates/navbar.html:58
 msgid "Activity"
 msgstr "Aktivitet"
 
-#: templates/navbar.html:92
+#: templates/navbar.html:80
 msgid "Edit profile"
 msgstr "Redigera profil"
 
@@ -16731,6 +16900,10 @@ msgstr "Inga öppna rekommendationer"
 msgid "Choose %(key)s of %(vm)s"
 msgstr "Välj %(key)s på %(vm)s"
 
+#: templates/tuning_checks.html:9
+msgid "How to fix"
+msgstr "Så åtgärdas det"
+
 #: templates/tuning_checks.html:18
 #: vmbackups/templates/vmbackups/delete_form.html:4
 #: vmbackups/templates/vmbackups/index.html:63
@@ -16746,6 +16919,10 @@ msgstr "VM-konfiguration"
 #: templates/tuning_tabs.html:5
 msgid "VM resources"
 msgstr "VM-resurser"
+
+#: templates/vm_panel.html:8
+msgid "Open the VM"
+msgstr "Öppna VM:en"
 
 #: virtsecrets/forms.py:19
 msgid "The usage cannot have control characters or line breaks"
@@ -18605,11 +18782,11 @@ msgstr "Stäng av VM:en och slå sedan på hot-plug av vCPU:er"
 msgid "The VM has no video card"
 msgstr "VM:en har inget grafikkort"
 
-#: vrtManager/instance/__init__.py:996
+#: vrtManager/instance/__init__.py:994
 msgid "Choose a different CPU type supported by this host."
 msgstr "Välj en annan CPU-typ som värden stöder."
 
-#: vrtManager/instance/__init__.py:1024
+#: vrtManager/instance/__init__.py:1029
 #, python-format
 msgid ""
 "The VM's CPU topology has %(count)s vCPUs: change it in the XML editor to "
@@ -18618,7 +18795,7 @@ msgstr ""
 "VM:ens CPU-topologi har %(count)s vCPU:er: ändra den i XML-redigeraren för "
 "att ange ett annat maxvärde"
 
-#: vrtManager/instance/__init__.py:1324
+#: vrtManager/instance/__init__.py:1329
 msgid ""
 "A VM changes its PCI devices while it runs, or is shut off without a saved "
 "state"
@@ -18626,42 +18803,42 @@ msgstr ""
 "En VM kan byta PCI-enheter när den körs, eller när den är avstängd utan ett "
 "sparat tillstånd"
 
-#: vrtManager/instance/__init__.py:1345
+#: vrtManager/instance/__init__.py:1350
 #, python-format
 msgid "%(err)s; whether the VM has %(device)s now is not known"
 msgstr "%(err)s; det är okänt om VM:en har %(device)s nu"
 
-#: vrtManager/instance/__init__.py:1347
+#: vrtManager/instance/__init__.py:1352
 #, python-format
 msgid "%(err)s; %(device)s: the VM is not running, its next start has it"
 msgstr "%(err)s; %(device)s: VM:en körs inte, nästa start har den"
 
-#: vrtManager/instance/__init__.py:1348
+#: vrtManager/instance/__init__.py:1353
 #, python-format
 msgid ""
 "%(err)s; %(device)s: the VM is not running, its next start does not have it"
 msgstr "%(err)s; %(device)s: VM:en körs inte, nästa start har den inte"
 
-#: vrtManager/instance/__init__.py:1349
+#: vrtManager/instance/__init__.py:1354
 #, python-format
 msgid "%(err)s; %(device)s: the running VM has it, its next start has it"
 msgstr "%(err)s; %(device)s: den körande VM:en har den, nästa start har den"
 
-#: vrtManager/instance/__init__.py:1350
+#: vrtManager/instance/__init__.py:1355
 #, python-format
 msgid ""
 "%(err)s; %(device)s: the running VM has it, its next start does not have it"
 msgstr ""
 "%(err)s; %(device)s: den körande VM:en har den, nästa start har den inte"
 
-#: vrtManager/instance/__init__.py:1351
+#: vrtManager/instance/__init__.py:1356
 #, python-format
 msgid ""
 "%(err)s; %(device)s: the running VM does not have it, its next start has it"
 msgstr ""
 "%(err)s; %(device)s: den körande VM:en har den inte, nästa start har den"
 
-#: vrtManager/instance/__init__.py:1353
+#: vrtManager/instance/__init__.py:1358
 #, python-format
 msgid ""
 "%(err)s; %(device)s: the running VM does not have it, its next start does "
@@ -18669,37 +18846,37 @@ msgid ""
 msgstr ""
 "%(err)s; %(device)s: den körande VM:en har den inte, nästa start har den inte"
 
-#: vrtManager/instance/__init__.py:1387
+#: vrtManager/instance/__init__.py:1392
 #, python-format
 msgid "The VM has no PCI device %(address)s"
 msgstr "VM:en har ingen PCI-enhet %(address)s"
 
-#: vrtManager/instance/__init__.py:1408
+#: vrtManager/instance/__init__.py:1413
 msgid "The VM has no USB controller"
 msgstr "VM:en har ingen USB-styrenhet"
 
-#: vrtManager/instance/__init__.py:1442
+#: vrtManager/instance/__init__.py:1447
 msgid "The VM has no such USB device"
 msgstr "VM:en har ingen sådan USB-enhet"
 
-#: vrtManager/instance/__init__.py:1475
+#: vrtManager/instance/__init__.py:1480
 msgid "The VM has its own RNG device: change it in the XML editor"
 msgstr "VM:en har en egen RNG-enhet: ändra den i XML-redigeraren"
 
-#: vrtManager/instance/__init__.py:1502
+#: vrtManager/instance/__init__.py:1507
 msgid "The VM has its own TPM: change it in the XML editor"
 msgstr "VM:en har en egen TPM: ändra den i XML-redigeraren"
 
-#: vrtManager/instance/__init__.py:1534
+#: vrtManager/instance/__init__.py:1539
 #, python-format
 msgid "Unknown crash action %(action)s"
 msgstr "Okänd kraschåtgärd %(action)s"
 
-#: vrtManager/instance/__init__.py:1610
+#: vrtManager/instance/__init__.py:1615
 msgid "The guest agent did not answer in time; nothing was changed"
 msgstr "Gästagenten svarade inte i tid; inget ändrades"
 
-#: vrtManager/instance/__init__.py:1613
+#: vrtManager/instance/__init__.py:1618
 msgid "The VM runs Windows: its guest agent sets no root password or SSH key"
 msgstr ""
 "VM:en kör Windows: dess gästagent ställer inte in något rootlösenord eller "
@@ -18779,21 +18956,21 @@ msgstr ""
 "Seriekonsolen är av typen %(type)s, men webbläsaren kan bara öppna pty; "
 "ändra den i XML-redigeraren"
 
-#: vrtManager/instance/fixes.py:77
+#: vrtManager/instance/fixes.py:92
 #, python-format
 msgid "These running settings cannot be saved: %(names)s"
 msgstr "Dessa inställningar som körs kan inte sparas: %(names)s"
 
-#: vrtManager/instance/fixes.py:87
+#: vrtManager/instance/fixes.py:102
 msgid "The VM's disks have changed since: they are not rolled back"
 msgstr "VM:ens diskar har ändrats sedan dess: de återställs inte"
 
-#: vrtManager/instance/fixes.py:90
+#: vrtManager/instance/fixes.py:105
 #, python-format
 msgid "These settings cannot be rolled back: %(names)s"
 msgstr "Dessa inställningar kan inte återställas: %(names)s"
 
-#: vrtManager/instance/fixes.py:140
+#: vrtManager/instance/fixes.py:155
 #, python-format
 msgid "The VM's CPU topology takes a multiple of %(count)s vCPUs"
 msgstr "VM:ens CPU-topologi kräver en multipel av %(count)s vCPU:er"

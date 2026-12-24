@@ -137,25 +137,38 @@ def oldest_snapshot(domain):
 SIZING_DAYS, SEEN_DAYS = 30, 14
 
 
-def sizing(vm, now=None):
-    """What a month of readings says of the VM's size, as tuning's checks: (key, value, tab, text). Of the last
-    SIZING_DAYS days, when they reach SEEN_DAYS back; the highest reading decides, not the mean."""
+def smaller(vm, now=None):
+    """What a month of readings says would do for the VM: {key: (its highest use in percent, what would do, what
+    it has)}, of its vCPUs and its memory in MiB. Of the last SIZING_DAYS days, when they reach SEEN_DAYS back;
+    the highest reading decides, not the mean."""
     now = now or timezone.now()
     rows = VMSample.objects.filter(instance=vm, at__gte=now - timedelta(days=SIZING_DAYS), level__lt=VMSample.DAILY)
     seen = rows.aggregate(first=Min("at"), n=Count("pk"), cpu=Max("cpu"), memory=Max("memory"))
     if not seen["n"] or seen["n"] < 200 or now - seen["first"] < timedelta(days=SEEN_DAYS):
-        return
+        return {}
+    found = {}
     root = etree.fromstring(vm.inst_xml)
     vcpus, memory = int(root.findtext("vcpu")), int(root.findtext("memory")) // 1024
     if seen["cpu"] is not None and vcpus > 2 and seen["cpu"] < 25:
         enough = max(2, ceil(vcpus * seen["cpu"] / 50))  # its peak at half of what it would have
         if enough < vcpus:
-            yield "oversized-cpu", str(vcpus), "processor", _(
-                "Its CPU use never passed %(peak)d%% in the last month: %(enough)d of its %(now)d vCPUs would do. Fewer vCPUs are "
-                "easier for the host to schedule.") % {"peak": ceil(seen["cpu"]), "enough": enough, "now": vcpus}
+            found["oversized-cpu"] = ceil(seen["cpu"]), enough, vcpus
     if seen["memory"] is not None and memory >= 2048 and seen["memory"] < 40:
         enough = max(1024, ceil(memory * seen["memory"] / 60 / 512) * 512)
         if enough < memory:
-            yield "oversized-memory", str(memory), "processor", _(
+            found["oversized-memory"] = ceil(seen["memory"]), enough, memory
+    return found
+
+
+def sizing(vm, now=None):
+    """smaller() as tuning's checks: (key, value, tab, text)."""
+    for key, (peak, enough, has) in smaller(vm, now).items():
+        values = {"peak": peak, "enough": enough, "now": has}
+        if key == "oversized-cpu":
+            yield key, str(has), "processor", _(
+                "Its CPU use never passed %(peak)d%% in the last month: %(enough)d of its %(now)d vCPUs would do. Fewer vCPUs are "
+                "easier for the host to schedule.") % values
+        else:
+            yield key, str(has), "processor", _(
                 "The guest never used more than %(peak)d%% of its memory in the last month: %(enough)d MiB of its %(now)d would do. Leave it "
-                "if the guest keeps files in memory, as a database does.") % {"peak": ceil(seen["memory"]), "enough": enough, "now": memory}
+                "if the guest keeps files in memory, as a database does.") % values

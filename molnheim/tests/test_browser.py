@@ -265,3 +265,70 @@ class BrowserTests(StaticLiveServerTestCase):
             page.click("#btn-signin")
             page.wait_for_selector("#code-error")
             self.assertEqual(page.problems, [])
+
+    def test_the_migration_panel_keeps_its_width(self):
+        Compute.objects.create(name="kvm02", hostname="192.0.2.99", type=1, login="u", password="p", customer="Example", datacenter="Site", cluster="Main")
+        page = self.open("light")
+        page.goto(self.live_server_url + reverse("instances:instance", args=[self.vm.pk]) + "#migrate")
+        page.wait_for_selector("#migrate-dialog.show #migrate-options")
+        width = page.locator("#migrate-dialog .modal-content").bounding_box()["width"]
+        page.click("#migrate-options > summary")
+        page.wait_for_selector("#delete_source")
+        page.click("#vm_live_migrate")
+        self.assertTrue(page.is_disabled("#autoconverge"))
+        page.click("#vm_live_migrate")
+        self.assertTrue(page.is_enabled("#autoconverge"))
+        self.assertEqual(page.locator("#migrate-dialog .modal-content").bounding_box()["width"], width)
+        self.assertEqual({key: value for key, value in page.evaluate(CHECK).items() if value}, {})
+
+    def test_the_profile_saves_what_is_chosen(self):
+        page = self.open("light")
+        profile = self.live_server_url + reverse("accounts:profile")
+        page.goto(profile)
+        page.select_option("#personal-theme", "molnheim-dark")
+        page.locator("#appearance-saved", has_text="Saved").wait_for()
+        page.wait_for_selector("html[data-bs-theme=dark]")
+        self.assertEqual({key: value for key, value in page.evaluate(CHECK).items() if value}, {})
+        page.select_option("[name=density]", "compact")
+        page.locator("#workspace-saved", has_text="Saved").wait_for()
+        page.select_option("#personal-theme", "auto")
+        page.wait_for_selector("html:not([data-bs-theme])")
+        self.assertTrue(page.is_visible("[name=theme_dark]"))
+        page.locator("#appearance-saved", has_text="Saved").wait_for()
+        with page.expect_navigation():
+            page.select_option("#personal-language", "sv")
+        page.wait_for_selector("html[lang=sv]")
+        own = UserAttributes.objects.get(user=self.user)
+        self.assertEqual((own.theme, own.density, own.language), ("auto", "compact", "sv"))
+        # a choice that is not kept is told, and can be sent again
+        page.route("**/accounts/profile/", lambda route: route.abort() if route.request.method == "POST" else route.continue_())
+        page.select_option("[name=density]", "comfortable")
+        page.wait_for_selector("#workspace-saved button")
+        page.unroute("**/accounts/profile/")
+        page.click("#workspace-saved button")
+        page.locator("#workspace-saved", has_text="✓").wait_for()
+        self.assertEqual(UserAttributes.objects.get(user=self.user).density, "comfortable")
+
+    def test_a_vms_settings_open_beside_the_health_page(self):
+        page = self.open("dark")
+        health = self.live_server_url + reverse("tuning")
+        page.goto(health)
+        page.locator("[data-vm-panel]").first.click()
+        frame = page.frame_locator("#vm-panel iframe")
+        frame.locator("#vm-workspace").wait_for(state="attached")
+        self.assertEqual(page.frames[1].evaluate("[...document.querySelectorAll('nav.molnheim-nav, .fleet-tree')].map(e => e.outerHTML.slice(0, 200))"), [])
+        self.assertEqual({key: value for key, value in page.evaluate(CHECK).items() if value}, {})
+        page.frames[1].evaluate("location.hash = '#options'")
+        frame.locator("#options-title").fill("Shown beside the list")
+        frame.locator("[name=change_options]").click()
+        frame.locator("#settings-dialog #messages .alert").wait_for()  # saved, and said in the panel
+        self.assertEqual(page.url, health)
+        page.keyboard.press("Escape")
+        page.wait_for_selector("#vm-panel", state="hidden")
+        self.assertEqual((page.url, page.locator("#vm-panel iframe").count()), (health, 0))
+        self.assertEqual(page.problems, [])
+        # only the page asked for as a panel may be shown in a frame, and only by the panel itself
+        vm = reverse("instances:instance", args=[self.vm.pk])
+        for address, frames in ((vm, "'none'"), (vm + "?panel=1", "'self'")):
+            headers = page.request.get(self.live_server_url + address).headers
+            self.assertIn("frame-ancestors " + frames, headers["content-security-policy"])

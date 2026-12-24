@@ -2,7 +2,7 @@
 import re
 import uuid
 
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 
 from django.conf import settings
 from django.contrib import messages
@@ -43,6 +43,22 @@ def same_origin_referer(request, default):
     ):
         return referer.split("#")[0]
     return default
+
+
+def opened_in_panel(request):
+    """Whether a page is asked for as the panel beside another one (vm_panel.js), or is where a form sent from
+    that panel leads."""
+    if request.GET.get("panel") == "1":
+        return True
+    came_from = parse_qs(urlsplit(same_origin_referer(request, "")).query)
+    return came_from.get("panel") == ["1"] and request.headers.get("Sec-Fetch-Dest", "iframe") == "iframe"
+
+
+def allow_panel(response):
+    """Lets this site, and no other, show the page in a frame."""
+    response["X-Frame-Options"] = "SAMEORIGIN"
+    response["Content-Security-Policy"] = CONTENT_SECURITY_POLICY.replace("frame-ancestors 'none'", "frame-ancestors 'self'")
+    return response
 
 
 class LoginRequiredMiddleware(auth_middleware.LoginRequiredMiddleware):

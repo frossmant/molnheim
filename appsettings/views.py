@@ -122,7 +122,7 @@ def appsettings(request):
     """The settings, in tabs; a tab's form saves its changed settings,
     or none of them when one is refused."""
     bootstrap_theme = AppSettings.objects.get(key="BOOTSTRAP_THEME")
-    from .context_processors import THEMES as themes_list
+    from .context_processors import DARK_THEMES, THEMES as themes_list
     # the theme has its own form
     settings_by_key = {s.key: s for s in AppSettings.objects.exclude(key="BOOTSTRAP_THEME")}
 
@@ -205,7 +205,7 @@ def appsettings(request):
         for setting in items:
             setting.bounds = NUMBERS.get(setting.key)
     return render(request, "appsettings.html", {
-        "bootstrap_theme": bootstrap_theme, "themes_list": themes_list,
+        "bootstrap_theme": bootstrap_theme, "themes_list": themes_list, "dark_themes": DARK_THEMES,
         "tabs": [(key, tab[0]) for key, tab in tabs.items()],
         "selected": selected, "title": title, "sections": sections,
     })

@@ -16,7 +16,7 @@ from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.core.cache import cache
-from django.http import Http404
+from django.http import Http404, JsonResponse
 from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import gettext_lazy as _
@@ -52,43 +52,50 @@ def logout_others(request):
     return redirect("accounts:profile")
 
 
+PREFERENCES = ("personal_workspace", "personal_language", "personal_theme")
+
+
+def _save_preference(request, kind):
+    """How the panel looks to the user, saved as it is chosen (autosave.js). It concerns no one else: the
+    audit log and Jobs do not tell of it."""
+    from appsettings.context_processors import THEMES
+
+    values, error = {}, None
+    if kind == "personal_workspace":
+        choices = {"density": ("comfortable", "compact")}
+        if request.user.is_superuser:
+            choices.update(vm_layout=("", "grouped", "nongrouped"), health_group=("vm", "finding"))
+        values = {key: request.POST.get(key) for key in choices}
+        if any(values[key] not in allowed for key, allowed in choices.items()):
+            error = _("Invalid display preferences.")
+    elif kind == "personal_language":
+        values = {"language": request.POST[kind]}
+        if values["language"] and values["language"] not in dict(settings.LANGUAGES):
+            error = _("Unknown language")
+    else:
+        theme = request.POST[kind]
+        values = {key: request.POST[key] for key in ("theme_light", "theme_dark") if theme == "auto" and key in request.POST}
+        if theme not in ("", "auto", *THEMES) or any(value not in THEMES for value in values.values()):
+            error = _("Unknown theme")
+        values["theme"] = theme
+    if not error:
+        UserAttributes.objects.update_or_create(user=request.user, defaults=values)
+    if request.headers.get("X-Requested-With") == "XMLHttpRequest":
+        response = JsonResponse({"error": error}, status=400) if error else JsonResponse({"saved": True})
+    else:
+        messages.error(request, error) if error else messages.success(request, _("Display preferences saved."))
+        response = redirect("accounts:profile")
+    if kind == "personal_language" and not error:
+        response.delete_cookie(settings.LANGUAGE_COOKIE_NAME, path=settings.LANGUAGE_COOKIE_PATH)
+    return response
+
+
 def profile(request):
     from appsettings.context_processors import DARK, DARK_THEMES, LIGHT, THEMES
     from django.conf import settings
 
-    if request.method == "POST" and "personal_workspace" in request.POST:
-        choices = {"density": ("comfortable", "compact")}
-        if request.user.is_superuser:
-            choices.update(vm_layout=("", "grouped", "nongrouped"), health_group=("vm", "finding"))
-        preferences = {key: request.POST.get(key) for key in choices}
-        if any(preferences[key] not in allowed for key, allowed in choices.items()):
-            messages.error(request, _("Invalid display preferences."))
-        else:
-            with audit(request, None, f"User {request.user.username}", "change display preferences"):
-                UserAttributes.objects.update_or_create(user=request.user, defaults=preferences)
-            messages.success(request, _("Display preferences saved."))
-        return redirect("accounts:profile")
-
-    if request.method == "POST" and "personal_language" in request.POST:
-        language = request.POST["personal_language"]
-        if not language or language in dict(settings.LANGUAGES):
-            with audit(request, None, f"User {request.user.username}", f"change language to {language}"):
-                UserAttributes.objects.update_or_create(user=request.user, defaults={"language": language})
-            messages.success(request, _("Profile updated"))
-        response = redirect("accounts:profile")
-        response.delete_cookie(settings.LANGUAGE_COOKIE_NAME, path=settings.LANGUAGE_COOKIE_PATH)
-        return response
-
-    if request.method == "POST" and "personal_theme" in request.POST:
-        theme = request.POST["personal_theme"]
-        pair = {key: request.POST[key] for key in ("theme_light", "theme_dark") if theme == "auto" and key in request.POST}
-        if theme and theme != "auto" and theme not in THEMES or any(value not in THEMES for value in pair.values()):
-            messages.error(request, _("Unknown theme"))
-        else:
-            with audit(request, None, f"User {request.user.username}", f"change theme to {theme}"):
-                UserAttributes.objects.update_or_create(user=request.user, defaults={"theme": theme, **pair})
-            messages.success(request, _("Theme saved"))
-        return redirect("accounts:profile")
+    if request.method == "POST" and (kind := next((k for k in PREFERENCES if k in request.POST), None)):
+        return _save_preference(request, kind)
     own = UserAttributes.objects.filter(user=request.user).first()
     publickeys = UserSSHKey.objects.filter(user_id=request.user.id).order_by("keyname")
     profile_form = ProfileForm(request.POST or None, instance=request.user)

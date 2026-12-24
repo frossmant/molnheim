@@ -985,8 +985,6 @@ class wvmInstance(PowerMixin, StorageMixin, NetworkMixin, SnapshotsMixin, Clonin
         return {"current": current, "choices": list(choices)}
 
     def set_cpu_type(self, choice):
-        from vrtManager.create import CPU_MODES
-
         """False when the VM's next start has this type already."""
         tree = etree.fromstring(self._XMLDesc(PERSISTENT_XML))
         options = self.cpu_options(tree)
@@ -994,14 +992,23 @@ class wvmInstance(PowerMixin, StorageMixin, NetworkMixin, SnapshotsMixin, Clonin
             return False
         if not choice or choice not in options["choices"]:
             raise util.OperationError(gettext_noop("Choose a different CPU type supported by this host."))
+        self._put_cpu(tree, choice)
+        self._defineXML(etree.tostring(tree).decode())
+        return True
+
+    @staticmethod
+    def _put_cpu(tree, choice):
+        """Gives the VM of tree a CPU mode of libvirt's or a CPU model."""
+        from vrtManager.create import CPU_MODES
+
         cpu = tree.find("cpu")
         if cpu is None:
             cpu = etree.SubElement(tree, "cpu")
         for key in ("match", "check", "migratable"):
             cpu.attrib.pop(key, None)
         for child in list(cpu):
-            if child.tag in ("model", "vendor"):
-                cpu.remove(child)
+            if child.tag in ("model", "vendor") or (child.get("mode") == "passthrough" and choice not in ("host-passthrough", "maximum")):
+                cpu.remove(child)  # the host's caches and address width go with its own CPU only
         if choice in CPU_MODES:
             cpu.set("mode", choice)
         else:
@@ -1010,8 +1017,6 @@ class wvmInstance(PowerMixin, StorageMixin, NetworkMixin, SnapshotsMixin, Clonin
             model = etree.Element("model", fallback="forbid")
             model.text = choice
             cpu.insert(0, model)
-        self._defineXML(etree.tostring(tree).decode())
-        return True
 
     def resize_cpu(self, cur_vcpu, vcpu):
         """The current and maximum vCPUs of the VM's next start. A CPU topology

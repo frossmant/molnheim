@@ -47,7 +47,7 @@ class NavbarTests(TestCase):
         self.owner.save()
         nav = self.menu()
         self.assertEqual(nav.get_element_by_id("administration").get("href"), reverse("appsettings"))
-        self.assertTrue(nav.xpath('.//a[@href="/storage-pools/"]'))
+        self.assertFalse(nav.xpath('.//a[@href="/storage-pools/"]'))  # under Infrastructure, in the top bar too
         for name in ("admin:user_list", "admin:group_list", "admin:role_list", "admin:logs", "admin:tag_list"):
             self.assertNotIn(reverse(name), nav.xpath(".//a/@href"))
             page = html.fromstring(self.client.get(reverse(name)).content)

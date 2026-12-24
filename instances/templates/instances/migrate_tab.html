@@ -40,62 +40,51 @@
                          data-disks-failed="{% trans "Destination compatibility could not be checked." %}"></div>
                 </div>
             </section>
-            <details class="card mb-4" data-advanced>
-                <summary class="card-header">{% trans "Advanced options" %}</summary>
+            <details class="card mb-4" data-advanced id="migrate-options">
+                <summary class="card-header">{% trans "Advanced options" %} <span class="option-summary" data-chosen></span></summary>
                 <div class="card-body">
-                    <h2 class="h6 mb-3" id="migrate-transfer">{% bs_icon 'arrow-left-right' %} {% trans "Transfer settings" %}</h2>
                     {% if instance.status == 1 or instance.status == 3 %}
-                    <div class="row g-3">
-                        <div class="col-12 col-md-6">
-                            <div class="form-check form-switch">
-                                <input class="form-check-input" type="checkbox" role="switch" name="live_migrate" value="true" id="vm_live_migrate" aria-describedby="live-help" checked>
-                                <label class="form-check-label fw-semibold" for="vm_live_migrate">{% trans "Live migration" %}</label>
-                            </div>
-                            <p id="cluster-help" class="small text-warning mt-1 mb-0" hidden>{% trans "Live migration requires both hosts to be in the same cluster." %}</p>
-                            <p class="small text-body-secondary mt-1 mb-0" id="live-help">{% trans "The VM keeps running while its memory is copied. Off, it is paused for the transfer." %}</p>
+                    <fieldset class="option-group">
+                        <legend>{% trans "Transfer settings" %}</legend>
+                        <div class="option-row">
+                            <div><label class="fw-semibold" for="vm_live_migrate">{% trans "Live migration" %}</label>
+                                <p id="cluster-help" class="text-warning-emphasis" hidden>{% trans "Live migration requires both hosts to be in the same cluster." %}</p>
+                                <p id="live-help">{% trans "The VM keeps running while its memory is copied. Off, it is paused for the transfer." %}</p></div>
+                            <div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" name="live_migrate" value="true" id="vm_live_migrate" aria-describedby="live-help" checked></div>
                         </div>
                         {% if instance.status == 1 %}
-                        <div class="col-12 col-md-6">
-                            <div class="form-check form-switch">
-                                <input class="form-check-input" type="checkbox" role="switch" name="autoconverge" value="true" id="autoconverge" aria-describedby="autoconverge-help" checked>
-                                <label class="form-check-label fw-semibold" for="autoconverge">{% trans "Auto converge" %}</label>
-                            </div>
-                            <p class="small text-body-secondary mt-1 mb-0" id="autoconverge-help">{% trans "Slows the guest's CPUs so that a busy VM's live migration can finish. Only with Live migration." %}</p>
+                        {# of a live migration: off, and dimmed, without it (instance_page.js) #}
+                        <div class="option-row option-sub">
+                            <div><label class="fw-semibold" for="autoconverge">{% trans "Auto converge" %}</label>
+                                <p id="autoconverge-help">{% trans "Slows the guest's CPUs so that a busy VM's live migration can finish. Only with Live migration." %}</p></div>
+                            <div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" name="autoconverge" value="true" id="autoconverge" aria-describedby="autoconverge-help" checked></div>
                         </div>
-                        <div class="col-12 col-md-6">
-                            <div class="form-check form-switch">
-                                <input class="form-check-input" type="checkbox" role="switch" name="compress" value="true" id="compress" aria-describedby="compress-help">
-                                <label class="form-check-label fw-semibold" for="compress">{% trans "Compressed" %}</label>
-                            </div>
-                            <p class="small text-body-secondary mt-1 mb-0" id="compress-help">{% trans "Compresses the memory sent: less network, more CPU on both hosts." %}</p>
+                        <div class="option-row option-sub">
+                            <div><label class="fw-semibold" for="compress">{% trans "Compressed" %}</label>
+                                <p id="compress-help">{% trans "Compresses the memory sent: less network, more CPU on both hosts." %}</p></div>
+                            <div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" name="compress" value="true" id="compress" aria-describedby="compress-help"></div>
                         </div>
                         {% endif %}
-                    </div>
+                    </fieldset>
                     {% endif %}
-                    {# the switches that can lose data, set apart from how the memory moves #}
-                    <div{% if instance.status == 1 or instance.status == 3 %} class="border-top pt-3 mt-3"{% endif %}>
-                    <div class="row g-3">
+                    <fieldset class="option-group">
+                        <legend class="text-danger-emphasis"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> {% trans "Can lose data" %}</legend>
                         {% if instance.status == 1 %}
-                        <div class="col-12 col-md-6">
-                            <div class="form-check form-switch">
-                                <input class="form-check-input" type="checkbox" role="switch" name="unsafe_migrate" value="true" id="vm_unsafe_migrate" aria-describedby="unsafe-help">
-                                <label class="form-check-label fw-semibold" for="vm_unsafe_migrate">{% trans "Unsafe migration" %}</label>
-                            </div>
-                            <p class="small text-danger mt-1 mb-0" id="unsafe-help">{% trans "Skips libvirt's safety checks, such as a disk cache mode that can corrupt data in a migration." %}</p>
+                        <div class="option-row">
+                            <div><label class="fw-semibold" for="vm_unsafe_migrate">{% trans "Unsafe migration" %}</label>
+                                <p id="unsafe-help">{% trans "Skips libvirt's safety checks, such as a disk cache mode that can corrupt data in a migration." %}</p></div>
+                            <div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" name="unsafe_migrate" value="true" id="vm_unsafe_migrate" aria-describedby="unsafe-help"></div>
                         </div>
                         {% endif %}
-                        <div class="col-12 col-md-6">
-                            <div class="form-check form-switch">
-                                <input class="form-check-input" type="checkbox" role="switch" name="delete_source" value="true" id="delete_source" aria-describedby="delete-source-help">
-                                <label class="form-check-label fw-semibold" for="delete_source">{% trans "Delete the source files of copied disks" %}</label>
-                            </div>
-                            <p class="small text-danger mt-1 mb-0" id="delete-source-help">{% trans "After a migration that copied disks, their files on the source host go. Disks on shared storage stay." %}</p>
+                        <div class="option-row">
+                            <div><label class="fw-semibold" for="delete_source">{% trans "Delete the source files of copied disks" %}</label>
+                                <p id="delete-source-help">{% trans "After a migration that copied disks, their files on the source host go. Disks on shared storage stay." %}</p></div>
+                            <div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" name="delete_source" value="true" id="delete_source" aria-describedby="delete-source-help"></div>
                         </div>
-                    </div>
-                    </div>
+                    </fieldset>
                 </div>
             </details>
-            <footer class="border-top pt-3">
+            <footer class="panel-foot border-top pt-3">
                 <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
                     <p class="small text-body-secondary mb-0">{% trans "Migration runs as a background job." %}</p>
                     {# enabled once the disks of the chosen destination are shown #}

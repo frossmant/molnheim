@@ -365,4 +365,4 @@ def set_video_model(request, pk):
     video_model = request.POST.get("video_model", "vga")
     with audit_vm(request, instance, f"set video model {video_model}"):
         instance.proxy.set_video_model(video_model)
-    return _back(request, pk, "advanced")
+    return _back(request, pk, "video")

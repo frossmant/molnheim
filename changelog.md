@@ -47,6 +47,13 @@
 - Ask for the one-time code on a page of its own after the password, and only a user who has set it up.
 - Show grey lines where something is being read, and say on an empty page what it is for, with one button to begin.
 - Keep a VM's name, state, buttons and tabs in view while its page scrolls. The Console button is among them, Suspend is under Power, and Settings opens at the side with the page behind it, as Snapshots, Migrate and Clone do.
+- Keep the migration panel's width when its options open. They are a list with a switch at the end of each row, those that can lose data last; what is on shows beside the closed heading, and the Migrate button stays in reach.
+- Line up the menu's icons, also when it shows icons only, and give the top bar the same entries as the sidebar.
+- Give the display adapter a Graphics section of its own in a VM's settings, name the console's Console, and align the menu and the sections.
+- Open a VM's settings beside the Health page rather than leave it, and read the VM again when they are closed.
+- Offer a change for every recommendation on the Health page: i440FX to Q35, required CPU features, a host-specific CPU, a shared Open vSwitch interface ID, more vCPUs or memory than the VM uses, and how to connect the guest agent.
+- Show on a migration job the host the VM came from, the one it went to, where it is now and how it was moved.
+- Save the theme, language and workspace preferences on the profile as they are chosen, and show a theme at once. They are left out of Jobs and the audit log.
 - Show each host on the dashboard as a card with trend lines of its last 24 hours. Its full graphs open when it is chosen; none is at first.
 - Fade menus, dialogs and changes of page, except for people who ask for less motion.
 - Follow the computer's light or dark mode, with a theme for each.

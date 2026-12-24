@@ -1,8 +1,33 @@
-// Theme previews use the actual bundled stylesheet and never save until submitted.
-document.querySelectorAll("[data-preview-theme]").forEach(select => {
-    const link = document.getElementById("molnheim_css");
+// This page is the panel of another one (vm_panel.js): Escape closes that, but for a dialog on top of the section.
+if (document.body.hasAttribute("data-panel")) document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && document.querySelectorAll(".modal.show, dialog[open]").length < 2) {
+        window.frameElement?.dispatchEvent(new CustomEvent("panel-close"));
+    }
+});
+
+// Draw the page in a bundled theme, without saving it. What else tells dark from light changes once its
+// stylesheet has come, so that the two are never mixed.
+function applyTheme(name, dark) {
+    if (!/^[a-z0-9_-]+$/i.test(name)) return;
+    const link = document.getElementById("molnheim_css"), root = document.documentElement;
     const other = document.getElementById("molnheim_css_dark");  // a theme that follows the computer has two
-    const initial = link.href, media = link.media;
+    const href = new URL(name + ".min.css", link.href).href;
+    const settle = () => {
+        if (link.href !== href) return;  // another was chosen meanwhile
+        root.dataset.panelTheme = name;
+        if (dark) root.dataset.bsTheme = "dark"; else delete root.dataset.bsTheme;
+        if (other) other.disabled = true;
+    };
+    if (link.href === href && !link.media) return settle();
+    link.addEventListener("load", settle, {once: true});
+    link.media = "";
+    link.href = href;
+}
+
+// The panel's default theme (Settings) is shown as it is chosen, and saved by its button.
+document.querySelectorAll("[data-preview-theme]").forEach(select => {
+    const root = document.documentElement;
+    const before = [root.dataset.panelTheme, root.dataset.bsTheme === "dark"];
     const reset = document.createElement("button");
     reset.type = "button";
     reset.className = "btn btn-sm btn-link";
@@ -10,23 +35,12 @@ document.querySelectorAll("[data-preview-theme]").forEach(select => {
     reset.hidden = true;
     select.after(reset);
     select.addEventListener("change", () => {
-        const name = select.value || select.selectedOptions[0].dataset.default;
-        const pair = document.getElementById("theme-pair");
-        if (pair) pair.hidden = name !== "auto";
-        if (!/^[a-z0-9_-]+$/i.test(name) || name === "auto") return;
-        link.media = "";
-        if (other) other.disabled = true;
-        link.href = new URL(name + ".min.css", initial).href;
+        applyTheme(select.value, select.selectedOptions[0].hasAttribute("data-dark"));
         reset.hidden = false;
     });
     reset.onclick = () => {
-        link.href = initial;
-        link.media = media;
-        if (other) other.disabled = false;
-        select.selectedIndex = Array.from(select.options).findIndex(option => option.defaultSelected);
-        if (select.selectedIndex < 0) select.selectedIndex = 0;
-        const pair = document.getElementById("theme-pair");
-        if (pair) pair.hidden = select.value !== "auto";
+        applyTheme(...before);
+        select.selectedIndex = Math.max(0, Array.from(select.options).findIndex(option => option.defaultSelected));
         reset.hidden = true;
     };
 });

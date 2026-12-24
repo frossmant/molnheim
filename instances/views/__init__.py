@@ -43,7 +43,7 @@ from libvirt import VIR_DOMAIN_PAUSED, VIR_ERR_NO_DOMAIN, libvirtError
 from logs.audit import audit_vm
 from operations import claims, jobs
 from operations.utils import HOST_BUSY, busy_message, summary
-from molnheim.middleware import error_text, same_origin_referer
+from molnheim.middleware import allow_panel, error_text, opened_in_panel, same_origin_referer
 from vrtManager import util
 from vrtManager.instance import BYTES_MAX, IOPS_MAX, USAGE_MAX_WINDOW, VIR_ERR_AGENT_COMMAND_TIMEOUT
 from vrtManager.nodedevs import device_names
@@ -512,7 +512,10 @@ def _instance_page(request, pk, instance, compute, restart_context=None):
     recommendations.sort(key=lambda row: not row["key"].startswith("snapshot-"))
     if agent_issue == "missing" and agent_fix:
         recommendations.remove(agent_fix)
-    return render(request, "instance.html", {
+    # beside a list, in a frame of its page (vm_panel.js)
+    in_panel = opened_in_panel(request)
+    response = render(request, "instance.html", {
+        "in_panel": in_panel,
         "show_snapshot_warning": show_snapshot_warning,
         "agent_issue": agent_issue,
         "agent_fix": agent_fix,
@@ -578,6 +581,7 @@ def _instance_page(request, pk, instance, compute, restart_context=None):
         "migrate_refusal": migrate_refusal,
         "job_resource": claims.instance_key(instance.uuid),
     })
+    return allow_panel(response) if in_panel else response
 
 
 def status(request, pk):
@@ -1226,9 +1230,7 @@ def change_options(request, pk):
     with audit_vm(request, instance, "edit options"):
         instance.proxy.set_options(options)
     messages.success(request, _("Title and description saved"))
-    return get_safe_redirect(
-        request, default=reverse("instances:instance", args=[instance.id]) + "#options"
-    )
+    return _back(request, pk, "options")
 
 
 @require_POST

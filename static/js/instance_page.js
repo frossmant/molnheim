@@ -35,6 +35,8 @@
     document.querySelectorAll(".vm-operation").forEach(dialog => {
         dialog.addEventListener("shown.bs.modal", event => {
             if (event.target !== dialog) return;  // one opened from within it
+            // in the panel of a list the dialog covers the page: what a save says is told in it
+            if (document.body.hasAttribute("data-panel")) dialog.querySelector(".modal-body").prepend(document.getElementById("messages"));
             dialog.returnFocus = event.relatedTarget?.closest(".dropdown")?.querySelector("[data-bs-toggle=dropdown]") || event.relatedTarget || dialog.returnFocus;
         });
         dialog.addEventListener("hidden.bs.modal", event => {
@@ -43,6 +45,8 @@
             const pane = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
             if (pane && dialog.contains(pane)) history.replaceState(null, "", location.pathname + location.search);
             dialog.returnFocus?.focus();
+            // the page is the panel of a list (vm_panel.js): that closes with it
+            if (document.body.hasAttribute("data-panel")) window.frameElement?.dispatchEvent(new CustomEvent("panel-close"));
         });
         dialog.querySelectorAll(".modal").forEach(inner => inner.addEventListener("keydown", event => {
             if (event.key === "Escape") event.stopPropagation();  // closes the inner one alone
@@ -497,6 +501,17 @@
     var migratePlan = document.getElementById("migrate-plan");
     var migrateCompute = document.getElementById("migrate_compute");
     var migrateLoading = null;
+    // what is chosen, beside the closed options' heading
+    const migrateOptions = document.getElementById("migrate-options");
+    function showMigrateOptions() {
+        for (const id of ["autoconverge", "compress"]) {  // how a live migration moves the memory
+            const option = document.getElementById(id);
+            if (option) option.disabled = !document.getElementById("vm_live_migrate").checked;
+        }
+        const chosen = [...migrateOptions.querySelectorAll("input:checked:enabled")].map(input => input.labels[0].textContent);
+        migrateOptions.querySelector("[data-chosen]").textContent = chosen.join(" · ");
+    }
+    migrateOptions?.addEventListener("change", showMigrateOptions);
     function loadMigratePlan() {
         if (!migrateCompute.value) return;
         var live = document.getElementById("vm_live_migrate");
@@ -565,6 +580,7 @@
     if (migratePlan && migrateCompute) {
         document.getElementById("migrate-dialog").addEventListener("shown.bs.modal", function () {
             migratePlan.closest("form").reset();
+            showMigrateOptions();
             for (const option of migrateCompute.options) {
                 option.disabled = false;
                 option.textContent = option.dataset.original ||= option.textContent;
@@ -606,6 +622,10 @@
         const target = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
         if (!target) return;
         const isPane = target.classList.contains("tab-pane");
+        if (isPane && target.closest(".vm-operation")) {  // its dialog opens at the top, with its menu
+            target.closest(".modal-body").scrollTop = 0;
+            return;
+        }
         // the notifications are a part of the Overview tab
         const holder = isPane ? null : target.closest(".tab-pane");
         if (holder) restoreInstanceTab(document, "#" + holder.id, show_tab, load_osinfo);

@@ -3,7 +3,6 @@ from accounts.rights import vm_rights
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied
 from django.http import HttpResponse
-from django.urls import reverse
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 from django.views.decorators.debug import sensitive_post_parameters
@@ -12,7 +11,7 @@ from vrtManager import util
 from vrtManager.util import randomPasswd
 from .. import utils
 from ..forms import ConsoleForm
-from . import get_instance, get_safe_redirect, serialize_instance_mutation
+from . import get_instance, _back, serialize_instance_mutation
 
 
 @sensitive_post_parameters()
@@ -26,7 +25,7 @@ def update_console(request, pk):
     form = ConsoleForm(request.POST, instance=instance, is_superuser=request.user.is_superuser)
     if not form.is_valid():
         messages.error(request, _("Console settings were not saved: %(errors)s") % {"errors": " ".join(e for errors in form.errors.values() for e in errors)})
-        return get_safe_redirect(request, default=reverse("instances:instance", args=[instance.id]) + "#vncsettings")
+        return _back(request, instance.id, "vncsettings")
     console_type = form.cleaned_data["console_type"]
     if console_type not in ("", instance.config_console_type):
         with audit_vm(request, instance, f"set console type {console_type}"):
@@ -60,9 +59,7 @@ def update_console(request, pk):
             with audit_vm(request, instance, f"set console listen address {form.cleaned_data['listen_on']}") as entry:
                 entry.skip = instance.proxy.set_console_listener_addr(form.cleaned_data["listen_on"]) is False
 
-    return get_safe_redirect(
-        request, default=reverse("instances:instance", args=[instance.id]) + "#vncsettings"
-    )
+    return _back(request, instance.id, "vncsettings")
 
 
 def keyfile_value(value):

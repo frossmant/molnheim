@@ -846,14 +846,14 @@ body .badge:is([data-state],.job-state,.bg-success,.text-bg-success,.bg-success-
 .ace_print-margin { display:none !important; }
 .settings-menu { background:var(--bs-tertiary-bg); border-radius:inherit; }
 .settings-label { width:100%; font-weight:600; padding:.75rem .75rem .25rem; color:var(--bs-secondary-color); }
-@media (min-width:992px) {
+@media (min-width:768px) {
     .settings-layout { display:grid; grid-template-columns:12rem minmax(0,1fr); grid-template-rows:auto 1fr; }
     .settings-menu { grid-row:1/3; border-right:1px solid var(--bs-border-color); }
     .settings-menu .nav { flex-direction:column; }
     .settings-menu .nav-link { width:100%; text-align:left; padding:.45rem .75rem; }
     .settings-layout > .tab-content { grid-column:2; grid-row:2; }
 }
-@media (max-width:991px) {
+@media (max-width:767.98px) {
     .settings-label { display:none; }
     .settings-menu .nav-link { padding:.45rem .6rem; }
 }
@@ -985,13 +985,13 @@ html[data-density=compact] .molnheim-nav .nav-link { padding-block:.32rem; }
 .with-sidebar .molnheim-nav > .container { padding-inline:.35rem; }
 .with-sidebar .navbar-brand .molnheim-nav-logo { width:7.6rem; height:auto; }
 .with-sidebar.icons-only { --rail:4rem; }
-.nav-ship, .with-sidebar #navbar .top-menu-only, .icons-only .molnheim-nav-logo { display:none; }
+.nav-ship, .icons-only .molnheim-nav-logo { display:none; }
 .icons-only .navbar-brand { margin:0; width:100%; }
 .icons-only .nav-ship { display:block; margin:auto; }
 .icons-only #navbar { margin-top:.4rem; }
 .icons-only #navbar .nav-link, .icons-only #navbar .dropdown-item { min-height:2.2rem; }
 .icons-only .molnheim-nav > .container { justify-content:center; }
-.icons-only #navbar :is(.nav-link,.dropdown-item) { justify-content:center; padding:.42rem 0; gap:0; }
+.icons-only #navbar :is(.nav-link:not(.dropdown-toggle),.dropdown-item) { display:flex; align-items:center; justify-content:center; width:100%; padding:.42rem 0; gap:0; }
 .icons-only #navbar :is(.nav-link,.dropdown-item) > span { position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden; }
 .icons-only #navbar :is(i,svg) { margin:0; flex-shrink:0; }
 .icons-only #navbar .nav-item.dropdown { margin-top:.3rem; padding-top:.3rem; }
@@ -1147,10 +1147,9 @@ html[data-density=compact] .molnheim-nav .nav-link { padding-block:.32rem; }
 #bulk-power .dropdown-menu { max-width:90vw; }
 
 #quick-vm { width:min(32rem,95vw); max-height:90dvh; overflow:auto; }
-#quick-vm:has([data-advanced][open]) { width:min(52rem,95vw); }
 #quick-vm::backdrop { background:rgba(0,0,0,.5); }
-.vm-operation { --bs-modal-width:42rem; }
-.vm-operation:has([data-advanced][open]), #clone-dialog { --bs-modal-width:58rem; }
+.vm-operation { --bs-modal-width:46rem; }  /* the same with its options open */
+#clone-dialog { --bs-modal-width:58rem; }
 .vm-operation .modal-dialog { max-width:min(var(--bs-modal-width),100vw); }
 .vm-operation .modal-body > .tab-pane { display:block; }
 .vm-operation .modal-body > .tab-pane > .card { border:0; }
@@ -1225,14 +1224,14 @@ html[data-density=compact] .molnheim-nav .nav-link { padding-block:.32rem; }
 }
 /* Its settings and large operations open at the side, so that the page stays in view. */
 @media (min-width:576px) {
-    :is(#settings-dialog,#migrate-dialog,#clone-dialog,#snapshots-dialog) .modal-dialog { margin:0 0 0 auto; width:100%; height:100dvh; min-height:0; max-height:none; align-items:stretch; }
-    :is(#settings-dialog,#migrate-dialog,#clone-dialog,#snapshots-dialog) .modal-content { max-height:none; height:100%; border-width:0 0 0 1px; border-radius:var(--radius-lg) 0 0 var(--radius-lg); }
+    :is(#settings-dialog,#migrate-dialog,#clone-dialog,#snapshots-dialog,#vm-panel) .modal-dialog { margin:0 0 0 auto; width:100%; height:100dvh; min-height:0; max-height:none; align-items:stretch; }
+    :is(#settings-dialog,#migrate-dialog,#clone-dialog,#snapshots-dialog,#vm-panel) .modal-content { max-height:none; height:100%; border-width:0 0 0 1px; border-radius:var(--radius-lg) 0 0 var(--radius-lg); }
 }
-#settings-dialog { --bs-modal-width:54rem; }
+#settings-dialog, #vm-panel { --bs-modal-width:54rem; }
 #settings-dialog .modal-body { padding-top:0; }
 body:has(.vm-operation.show) > .modal-backdrop { --bs-backdrop-opacity:.25; }
 @media (prefers-reduced-motion:no-preference) {
-    :is(#settings-dialog,#migrate-dialog,#clone-dialog,#snapshots-dialog).show .modal-content { animation:panel-side .2s ease-out; }
+    :is(#settings-dialog,#migrate-dialog,#clone-dialog,#snapshots-dialog,#vm-panel).show .modal-content { animation:panel-side .2s ease-out; }
     @keyframes panel-side { from { opacity:0; translate:2.5rem 0; } }
 }
 
@@ -1302,3 +1301,50 @@ body:has(.vm-operation.show) > .modal-backdrop { --bs-backdrop-opacity:.25; }
 .empty-state > p { max-width:32rem; color:var(--bs-secondary-color); }
 #main:has(.empty-state .btn-primary) :is(.page-heading,.host-tools) .btn-primary:not(.dropdown-toggle, .modal *) { display:none; }
 .card:not(.card-body) > div > .skeleton { margin:1rem; }
+
+/* Options one below the other: what each does, and its switch at the end of the row. */
+.option-group + .option-group { margin-top:1.25rem; }
+.option-group > legend { font-size:var(--text-sm); font-weight:600; color:var(--bs-secondary-color); margin-bottom:0; }
+.option-group .option-row { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:1rem; align-items:center; padding:.65rem 0; }
+.option-group .option-row + .option-row { border-top:1px solid var(--bs-border-color); }
+.option-group .option-row p { margin:.1rem 0 0; font-size:var(--text-sm); color:var(--bs-secondary-color); }
+.option-group .option-row label { cursor:pointer; }
+.option-group .option-row .form-check { margin:0; min-height:0; padding-left:2.5em; }
+.option-sub { margin-left:1.25rem; }
+.option-group .option-row:has(input:disabled) { opacity:.55; }
+.option-summary { margin-left:.5rem; font-size:var(--text-sm); font-weight:400; color:var(--bs-secondary-color); }
+[data-advanced][open] > summary .option-summary { display:none; }
+/* the panel's own button stays in reach while its body scrolls */
+.vm-operation .modal-body .panel-foot { position:sticky; bottom:-1rem; z-index:2; background:var(--bs-modal-bg,var(--bs-body-bg)); padding-bottom:1rem; }
+
+.autosave-status { font-size:var(--text-sm); color:var(--bs-success-text-emphasis); }
+.autosave-status .btn { padding-block:.1rem; }
+
+/* a migration's job: from which host to which, and how */
+.job-route-hosts { display:flex; flex-wrap:wrap; align-items:end; gap:.5rem 1.25rem; font-weight:600; overflow-wrap:anywhere; }
+.job-route-name, .job-route dt { display:block; font-size:var(--text-sm); font-weight:400; color:var(--bs-secondary-color); }
+.job-route dl { display:flex; flex-wrap:wrap; gap:.75rem 2.5rem; margin:1rem 0 0; }
+.job-route dd { margin:0; }
+
+/* a VM's page in the panel of a list (vm_panel.html): the section asked for, without what leads elsewhere */
+#vm-panel .modal-body { overflow:hidden; display:flex; }
+#vm-panel iframe { flex:1; width:100%; border:0; }
+#vm-panel [aria-busy] iframe { opacity:0; }
+body[data-panel] { padding:0 !important; }
+body[data-panel] #vm-summary, body[data-panel] .vm-operation .modal-header { display:none !important; }
+body[data-panel] #main { width:100%; max-width:none; padding:1rem; }
+body[data-panel] .vm-operation { --bs-modal-width:100vw; }
+body[data-panel] .vm-operation .modal-content { border:0; border-radius:0; box-shadow:none; }
+body[data-panel] > .modal-backdrop { display:none; }
+
+/* the VM's settings: the note, the sections and their headings on one line, as the menu's are */
+#settings-dialog .settings-layout > .card-body { padding:1rem; }
+#settings-dialog #next-start-note { grid-column:2; }
+.video-models { display:grid; grid-template-columns:max-content minmax(0,1fr); gap:.4rem 1.25rem; }
+.video-models dt { font-weight:600; }
+.video-models dd { margin:0; color:var(--bs-secondary-color); }
+
+/* the menu's icons stand in one column, whatever their own width */
+.with-sidebar #navbar :is(.nav-link,.dropdown-item) > :is(i,svg) { flex:none; width:1.25rem; margin:0; text-align:center; font-size:1rem; line-height:1; }
+.with-sidebar #navbar :is(.nav-link,.dropdown-item) > svg { height:1.1rem; }
+.icons-only #navbar .dropdown-toggle { display:none !important; }

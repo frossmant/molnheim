@@ -49,18 +49,18 @@
     {% elif item.kind == "together" %}
         <a class="btn btn-sm btn-outline-primary" href="{% url 'balance' %}?site={{ row.rule.cluster.datacenter|urlencode }}&amp;customer={{ row.rule.cluster.customer|urlencode }}&amp;cluster={{ row.rule.cluster.name|urlencode }}">{% trans "Balance" %}</a>
     {% elif item.kind == "unprotected" %}
-        <a class="btn btn-sm btn-outline-primary" href="{% url 'instances:instance' row.vm.pk %}#backups">{% trans "Back up" %}</a>
+        <a class="btn btn-sm btn-outline-primary" data-vm-panel="{{ row.vm.name }}" href="{% url 'instances:instance' row.vm.pk %}#backups">{% trans "Back up" %}</a>
     {% elif item.kind == "agents" %}
-        <a class="btn btn-sm btn-outline-primary" href="{% url 'instances:instance' row.pk %}#vm-notifications">{% trans "Review" %}</a>
+        <a class="btn btn-sm btn-outline-primary" data-vm-panel="{{ row.name }}" href="{% url 'instances:instance' row.pk %}#vm-notifications">{% trans "Review" %}</a>
         {% include "instances/acknowledge.html" with vm=row sign=row.agent_signature %}
     {% elif item.kind == "disks" %}
-        {% if not row.compute.read_only %}<a class="btn btn-sm btn-outline-primary" href="{% url 'instances:instance' row.pk %}#optimize">{% trans "Remediate" %}</a>{% endif %}
+        {% if not row.compute.read_only %}<a class="btn btn-sm btn-outline-primary" data-vm-panel="{{ row.name }}" href="{% url 'instances:instance' row.pk %}#optimize">{% trans "Remediate" %}</a>{% endif %}
     {% elif item.kind == "snapshots" %}
-        <a class="btn btn-sm btn-outline-primary" href="{% url 'instances:instance' row.pk %}#snapshots">{% trans "Snapshots" %}</a>
+        <a class="btn btn-sm btn-outline-primary" data-vm-panel="{{ row.name }}" href="{% url 'instances:instance' row.pk %}#snapshots">{% trans "Snapshots" %}</a>
         <form method="post" action="{% url 'acknowledge_snapshots' row.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-secondary">{% trans "Acknowledge" %}</button></form>
     {% else %}
         <form method="post" action="{% url 'instances:restart_vm' row.pk %}">{% csrf_token %}{% submission_key %}<button type="submit" class="btn btn-sm btn-outline-primary" data-confirm="{% trans 'Restart the VM? Its guest is asked to shut down and the VM starts with its saved settings. Nothing is forced.' %}">{% trans "Restart to use saved settings" %}</button></form>
-        <a class="btn btn-sm btn-outline-secondary" href="{% url 'instances:instance' row.pk %}#vm-notifications">{% trans "See the differences" %}</a>
+        <a class="btn btn-sm btn-outline-secondary" data-vm-panel="{{ row.name }}" href="{% url 'instances:instance' row.pk %}#vm-notifications">{% trans "See the differences" %}</a>
     {% endif %}
     </div>
 </li>{% endwith %}{% endfor %}
@@ -73,4 +73,5 @@
     <span class="ms-md-auto">{% trans "VMs are read every five minutes." %}</span>
 </div>
 {% endif %}
+{% include "vm_panel.html" %}
 {% endblock %}

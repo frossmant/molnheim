@@ -24,6 +24,21 @@
         </div>
         <div class="small text-body-secondary mt-1">{% trans "User" %}: {{ job.username }}</div>
     </div>
+    {% if route %}
+    <div class="card-body job-route">
+        <div class="job-route-hosts">
+            <div><span class="job-route-name">{% trans "From" %}</span>{% if route.source.pk %}<a href="{% url 'overview' route.source.pk %}">{{ route.source.name }}</a>{% else %}{{ route.source.name }}{% endif %}</div>
+            <span class="text-body-secondary" aria-hidden="true">{% bs_icon 'arrow-right' %}</span>
+            <div><span class="job-route-name">{% trans "To" %}</span>{% if route.target.pk %}<a href="{% url 'overview' route.target.pk %}">{{ route.target.name }}</a>{% else %}{{ route.target.name }}{% endif %}</div>
+        </div>
+        <dl>
+            <div><dt>{% trans "Status" %}</dt><dd>{{ op.get_state_display|capfirst }}</dd></div>
+            {% if route.now %}<div><dt>{% trans "The VM is now on" %}</dt><dd><a href="{% url 'overview' route.now.pk %}">{{ route.now.name }}</a></dd></div>{% endif %}
+            <div><dt>{% trans "Transfer" %}</dt><dd>{{ route.ways|join:" · " }}</dd></div>
+            {% if route.disks %}<div><dt>{% trans "Disk copies" %}</dt><dd>{% for disk, pool in route.disks %}<span class="d-block text-break">{{ disk }} → {{ pool }}</span>{% endfor %}</dd></div>{% endif %}
+        </dl>
+    </div>
+    {% endif %}
     {% if job.result.changes and request.user.is_superuser %}
       <ul class="list-group list-group-flush">
         {% for change in job.result.changes %}<li class="list-group-item text-break">{{ change }}</li>{% endfor %}

@@ -13,7 +13,7 @@ from lxml import etree
 from appsettings.models import AppSettings
 from computes.models import Compute
 from instances.fixes import seen
-from instances.models import Instance
+from instances.models import Instance, SavedConfig
 from instances.remediation import FixSettings, Remediate
 from instances.tuning import findings, pressure, signature
 from operations.models import Operation
@@ -60,6 +60,23 @@ def proxy_of(xml, active=False):
     proxy.get_panic_model = lambda arch, machine: "isa"
     proxy.umount_iso = mock.Mock()
     return proxy
+
+
+PORT = "7ce09dd9-aed7-4024-8b35-38e974e51b9c"
+OLD = f"""<domain type='kvm'><name>win</name><vcpu>2</vcpu><memory>2097152</memory>
+<os><type arch='x86_64' machine='pc-i440fx-10.0'>hvm</type></os>
+<cpu mode='host-passthrough' check='none' migratable='on'><cache mode='passthrough'/><feature policy='require' name='avx'/></cpu><devices>
+<disk type='file' device='disk'><source file='/pool/a.qcow2'/><target dev='vda' bus='virtio'/>
+<address type='pci' domain='0x0000' bus='0x00' slot='0x07' function='0x0'/></disk>
+<disk type='file' device='cdrom'><target dev='hda' bus='ide'/><readonly/>
+<address type='drive' controller='0' bus='0' target='0' unit='0'/></disk>
+<controller type='usb' index='0' model='piix3-uhci'><address type='pci' slot='0x01' function='0x2'/></controller>
+<controller type='pci' index='0' model='pci-root'/><controller type='ide' index='0'><address type='pci' slot='0x01' function='0x1'/></controller>
+<hostdev mode='subsystem' type='pci'><source><address domain='0x0000' bus='0x03' slot='0x00' function='0x0'/></source>
+<address type='pci' slot='0x09' function='0x0'/></hostdev>
+<interface type='bridge'><mac address='52:54:00:00:00:51'/><virtualport type='openvswitch'><parameters interfaceid='{PORT}'/></virtualport>
+<model type='virtio'/></interface>
+<channel type='unix'><target type='virtio' name='org.qemu.guest_agent.0'/></channel></devices></domain>"""
 
 
 class FixesTestCase(TestCase):
@@ -118,6 +135,62 @@ class FixesTestCase(TestCase):
         self.use(XML, active=True)
         self.assertEqual(self.apply("crash"), "1 setting fixed. The VM uses it after it is shut down and started again.")
         self.assertEqual({row[0] for row in findings(XML)} - {row[0] for row in findings(self.definition())}, {"on_crash"})
+
+    def advise(self):
+        """The VM with everything the Health page only advises about: {key: signature}."""
+        from instances.tuning import advisory_checks
+
+        other = Instance.objects.create(compute=self.compute, name="other", uuid=UUID.replace("5", "6"))
+        SavedConfig.objects.create(instance=other, xml=OLD, digest="x")
+        self.use(OLD)
+        self.proxy.get_all_machine_types = lambda arch: ["pc", "pc-i440fx-10.0", "q35", "pc-q35-10.0"]
+        self.proxy.cpu_options = lambda tree: {"current": "host-passthrough", "choices": ["host-model", "host-passthrough"]}
+        return {key: signature(self.vm, key, value) for key, value, *_rest in advisory_checks(self.vm)}
+
+    def test_what_is_advised_has_a_change_too(self):
+        advised = self.advise()
+        self.assertEqual([key.split(" ID ")[0] for key in advised],
+                         ["i440FX", "Required CPU features", "Host-specific CPU", "Shared Open vSwitch interface"])
+        review = self.client.get(reverse("tuning_review", args=[self.vm.pk]))
+        changes = []
+        for sign in advised.values():
+            self.assertContains(review, f"{self.url}?finding={sign}")
+            page = etree.HTML(self.client.get(self.url, {"finding": sign}).content.decode())
+            changes += page.xpath("//input[@name='fix'][@checked]/@value")
+        self.assertEqual(changes, ["q35", "features", "cpu", f"port:{PORT}"])
+        # the machine type is changed one VM at a time
+        self.assertEqual(len(etree.HTML(review.content.decode()).xpath("//input[@name='finding']")), 3)
+        # it is advice: the VM's own page does not count it
+        self.assertNotContains(self.client.get(self.url), 'name="fix"')
+        self.assertEqual(self.apply(*changes), "4 settings fixed.")
+        tree = etree.fromstring(self.definition())
+        self.assertEqual(tree.find("os/type").get("machine"), "pc-q35-10.0")
+        self.assertEqual(dict(tree.find("cpu").attrib), {"mode": "host-model"})
+        self.assertIsNone(tree.find("cpu/cache"))
+        self.assertEqual(tree.find("cpu/feature").get("policy"), "optional")
+        self.assertNotIn(PORT, self.definition())
+        self.assertFalse(tree.xpath("devices/*/address"))
+        self.assertEqual(tree.find("devices/hostdev/source/address").get("bus"), "0x03")  # the host's place of it stays
+        self.assertEqual(tree.xpath("devices/disk[@device='cdrom']/target/@bus"), ["sata"])
+        self.assertEqual(tree.xpath("devices/controller[@type='usb']/@model"), ["qemu-xhci"])
+        self.assertFalse(tree.xpath("devices/controller[@type='ide']|devices/controller[@model='pci-root']"))
+        self.assertEqual(tree.xpath("devices/controller/@model")[1], "pcie-root")
+
+    def test_advice_chosen_for_many_vms_is_a_job_of_each(self):
+        sign = self.advise()["Required CPU features"]
+        op = Operation(params={"instance": self.vm.pk, "findings": [sign]}, intent={"compute": self.compute.pk, "uuid": UUID})
+        FixSettings().run(op, mock.Mock())
+        self.assertIn("policy=\"optional\"", self.definition())
+        self.assertIn("pc-i440fx-10.0", self.definition())
+
+    def test_an_agent_that_does_not_answer_says_how_to_start_it(self):
+        self.advise()
+        self.vm.agent_issue = "disconnected"
+        self.vm.save(update_fields=["agent_issue"])
+        with mock.patch.object(Instance, "note_warnings"):
+            self.assertContains(self.client.get(reverse("tuning_review", args=[self.vm.pk])), "How to fix")
+        page = self.client.get(self.url, {"finding": signature(self.vm, "agent-offline", "disconnected")})
+        self.assertContains(page, "zypper install qemu-guest-agent")
 
     def test_a_stale_or_unknown_change_is_refused(self):
         for fixes, data in ((["crash"], {"seen": "old"}), (["crash", "bus:vda"], {}), (["delete"], {})):

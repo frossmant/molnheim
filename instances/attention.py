@@ -70,13 +70,20 @@ def _host(kind, row):
     return row.vm.compute if kind == "unprotected" else row.compute
 
 
+def _vm(item):
+    """The VM the finding is of, if it is of one."""
+    kind, row = item["kind"], item["row"]
+    if kind == "jobs":
+        return getattr(row, "vm", None)
+    return row.vm if kind == "unprotected" else row.instance if kind == "patches" else row if isinstance(row, Instance) else None
+
+
 def _working(items):
     """Gives each item of a VM the job that works on it now: what the finding asks for may be on its way."""
     active = {op.resource: op for op in Operation.objects.filter(state__in=Operation.ACTIVE, resource__startswith=instance_key(""))
               .only("resource", "kind", "result", "phase", "state", "progress_done", "progress_total", "progress_at", "progress_speed", "started_at", "heartbeat_at").order_by("created_at")}
     for item in items:
-        row = item["row"]
-        vm = row.vm if item["kind"] == "unprotected" else row if isinstance(row, Instance) else None
+        vm = _vm(item) if item["kind"] != "jobs" else None  # a failed one is told of, whatever works on its VM now
         item["job"] = job = active.get(instance_key(vm.uuid)) if vm else None
         if job:
             job.action, job.percent = action_of(job), percent_done(job.progress_done, job.progress_total)
@@ -135,7 +142,8 @@ def _acknowledgeable(item):
 
 
 def grouped(items):
-    """The list's entries: {"item"}, or a group, {"found", ...}, where the first of three or more with one cause would be."""
+    """The list's entries: {"item"}; a group, {"found", ...}, where the first of three or more with one cause would be; or
+    {"vm", "items", "job"}, where the first of several left of one VM would be."""
     causes = {}
     for item in items:
         cause, title = _cause(item)
@@ -149,7 +157,20 @@ def grouped(items):
         else:
             entries.append({"found": same, "level": level, "kind": kind, "title": title, "names": ", ".join(item["about"] for item in same),
                             "key": hashlib.sha256(f"{level}:{kind}:{cause}".encode()).hexdigest()[:12], "acknowledge": all(map(_acknowledgeable, same))})
-    return entries
+    of_vm = {}
+    for entry in entries:
+        if "item" in entry and (vm := _vm(entry["item"])):
+            of_vm.setdefault(vm.pk, []).append(entry["item"])
+    told, result = set(), []
+    for entry in entries:
+        vm = _vm(entry["item"]) if "item" in entry else None
+        if not vm or len(of_vm[vm.pk]) == 1:
+            result.append(entry)
+        elif vm.pk not in told:
+            told.add(vm.pk)
+            items = of_vm[vm.pk]
+            result.append({"vm": vm, "items": items, "level": entry["level"], "job": next((item["job"] for item in items if item.get("job")), None)})
+    return result
 
 
 def _vms(**found):
@@ -216,16 +237,17 @@ def attention(request):
     offline = {a.compute_id for a in rows["alarms"] if a.category == "offline"}
     outage = len(hosts) > 1 and all(host.pk in offline for host in hosts.values())
     uuids = [op.resource.partition(":")[2] for op in rows["jobs"] if op.resource.startswith("instance:")]
-    owners = {vm.uuid: vm.compute for vm in Instance.objects.filter(uuid__in=uuids).select_related("compute")}
+    owners = {vm.uuid: vm for vm in Instance.objects.filter(uuid__in=uuids).select_related("compute")}
     due = dict(PowerSchedule.objects.filter(action="restart", daily=False, instance__in=rows["differs"]).values_list("instance", "due"))
     for vm in rows["differs"]:
         vm.restart_due = due.get(vm.pk)
     for op in rows["jobs"]:
         kind, _, key = op.resource.partition(":")
+        op.vm = owners.get(key) if kind == "instance" else None
         op.host = hosts.get(op.resource_label.rpartition("/")[0] or op.resource_label)
         if not op.host:
-            if kind == "instance":
-                op.host = owners.get(key)
+            if op.vm:
+                op.host = op.vm.compute
             elif kind == "compute":
                 op.host = next((h for h in hosts.values() if str(h.pk) == key), None)
         op.critical = op.state == Operation.UNCERTAIN or op.kind == "backup.create"

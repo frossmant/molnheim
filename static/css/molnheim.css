@@ -1277,6 +1277,12 @@ body:has(.vm-operation.show) > .modal-backdrop { --bs-backdrop-opacity:.25; }
 .health-group .health-list { margin:.75rem 0 0 1rem; }
 .health-group .health-list > :last-child { border-bottom:0; }
 @media (max-width:767.98px) { .health-group { grid-template-columns:minmax(0,1fr); } .health-group summary { grid-template-columns:minmax(0,1fr) auto; } .health-group summary .health-level { grid-column:1/-1; } .health-group .health-list { margin-left:0; } }
+/* several findings of one VM: its name and its job once, above them */
+.health-vm { padding:.75rem .25rem .35rem; border-bottom:1px solid var(--bs-border-color); }
+.health-vm[hidden] { display:none; }
+.health-vm-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.25rem 1rem; }
+.health-vm > .health-list { margin:.25rem 0 0; border:0; }
+.health-vm > .health-list > .attention-row { padding:.35rem 0; border:0; }
 /* the setup checklist */
 .setup-steps { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(20rem,100%),1fr)); gap:.75rem 2rem; }
 .setup-steps li { display:flex; gap:.65rem; }

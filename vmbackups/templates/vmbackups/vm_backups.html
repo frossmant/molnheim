@@ -1,0 +1,29 @@
+{% load i18n common_tags operations %}{# the schedules and the backups of a VM (vmbackups.utils.vm_tab), all from the database #}
+{% if backups.schedules %}
+<p class="small mt-3 mb-0">{% trans "Schedules:" %}
+    {% for policy in backups.schedules %}<a href="{% url 'vmbackups:policy' policy.id %}">{{ policy.name }}</a> ({{ policy.time|time:"H:i" }}){% if not policy.enabled %} <span class="badge text-bg-secondary">{% trans "Disabled" %}</span>{% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}
+</p>
+{% endif %}
+{% if backups.rows %}
+<div class="table-responsive mt-3">
+    <table class="table table-sm align-middle mb-0 table-stack">
+        <thead>
+            <tr><th>{% trans "Time" %}</th><th>{% trans "Target" %}</th><th>{% trans "Consistency" %}</th><th class="text-end">{% trans "Size" %}</th><th>{% trans "State" %}</th><th></th></tr>
+        </thead>
+        <tbody>
+        {% for backup in backups.rows %}
+            <tr>
+                <td class="text-nowrap stack-first ">{{ backup.created_at|when }}</td>
+                <td data-label="{% trans "Target" %}">{{ backup.target.name }}</td>
+                <td data-label="{% trans "Consistency" %}"><div>{% include "vmbackups/consistency.html" %}</div></td>
+                <td class="text-end text-nowrap" data-label="{% trans "Size" %}">{% if backup.size %}{{ backup.size|binary_size }}{% else %}–{% endif %}</td>
+                <td data-label="{% trans "State" %}"><div>{% include "vmbackups/state.html" with pending_deletes=backups.pending_deletes %}</div></td>
+                <td class="text-end">{% include "vmbackups/delete_form.html" with pending_deletes=backups.pending_deletes %}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+    <p class="text-body-secondary mt-3 mb-0">{% trans "No backup of this VM yet." %}</p>
+{% endif %}

@@ -1,0 +1,5 @@
+{% load i18n common_tags operations %}{# the job that works on a finding's VM now #}
+<a class="attention-job" data-working href="{% url 'operations:job' job.pk %}">{% if job.state == "queued" %}<i class="bi bi-hourglass-split" aria-hidden="true"></i>{% else %}<span class="spinner-border spinner-border-sm" aria-hidden="true"></span>{% endif %}
+            <span>{% if job.kind == "backup.create" and job.state == "queued" %}{% trans "Backup queued" %}{% elif job.kind == "backup.create" %}{% trans "Backup in progress" %}{% else %}{% trans job.action %}{% if job.state == "queued" %} · {% trans "queued" %}{% endif %}{% endif %}{% if job.state == "queued" %}{% elif job.percent is not None %} · {{ job.percent|percent }}{% endif %}</span>
+            {% if job.percent is not None %}<span class="progress" aria-hidden="true"><span class="progress-bar" style="width:{{ job.percent }}%"></span></span>{% endif %}
+            {% transfer job as pace %}{% if pace %}<small class="text-body-secondary">{{ pace }}</small>{% endif %}</a>

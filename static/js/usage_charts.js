@@ -76,7 +76,7 @@
         range.onchange = () => {
             const past = range.value !== 'live';
             box.hidden = !past;
-            live.hidden = past;
+            if (live) live.hidden = past;  // none while a job holds the VM
             if (past) drawUsage(box, [box.dataset.usage], Number(range.value));
         };
         range.onchange();

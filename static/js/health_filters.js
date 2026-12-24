@@ -39,9 +39,12 @@ const healthFilters = (() => {
             const first = whole ? Infinity : Number(document.getElementById('health-list').dataset.first);
             const tops = [];  // single rows, and groups with a row that is shown
             for (const top of document.getElementById('health-list').children) {
-                if (top.matches('.health-group')) {
+                if (top.matches('.health-group, .health-vm')) {
                     const shown = [...top.querySelectorAll('.attention-row')].filter(row => !row.hidden);
                     top.hidden = !shown.length;
+                }
+                if (top.matches('.health-group')) {
+                    const shown = [...top.querySelectorAll('.attention-row')].filter(row => !row.hidden);
                     top.querySelector('[data-count]').textContent = shown.length;
                     top.querySelector('[data-names]').textContent = shown.map(row => row.dataset.name).join(', ');
                 }

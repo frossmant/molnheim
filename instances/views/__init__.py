@@ -4,6 +4,7 @@ import functools
 import os
 import re
 import subprocess
+from datetime import timedelta
 from concurrent.futures import ThreadPoolExecutor
 
 from accounts.models import UserInstance, UserSSHKey
@@ -47,7 +48,7 @@ from molnheim.middleware import error_text, panel_page, panel_steps, same_origin
 from vrtManager import util
 from vrtManager.instance import BYTES_MAX, IOPS_MAX, USAGE_MAX_WINDOW, VIR_ERR_AGENT_COMMAND_TIMEOUT
 from vrtManager.nodedevs import device_names
-from instances.models import CloudTemplate, Instance, PowerSchedule, VMProfile
+from instances.models import CloudTemplate, Instance, PowerSchedule, VMProfile, VMSample
 from instances.activity import activity, blocks_reads, current_job, inventory_activity, percent_done, reservations
 from vmbackups.utils import backup_problem, vm_tab
 
@@ -312,11 +313,45 @@ def _limited_summary(vm):
         amount, unit = int(amount) // 1024, "MiB"
     return {
         "at": saved.at,
+        "title": root.findtext("title"),
         "cpus": cpu.get("current", cpu.text) if cpu is not None else None,
         "memory": amount,
         "unit": unit,
-        "disks": [d.get("dev") for d in root.findall("./devices/disk[@device='disk']/target")],
+        "disks": [_saved_disk(disk) for disk in root.xpath("./devices/disk[not(@device) or @device='disk']")],
+        "nics": [_words(nic.find("mac"), "address", nic.find("source"), "network", "bridge", "dev", nic.find("model"), "type")
+                 for nic in root.findall("./devices/interface")],
     }
+
+
+def _words(*parts):
+    """The attributes, named after the element they are of, that it has."""
+    found, element = [], None
+    for part in parts:
+        if not isinstance(part, str):
+            element = part
+        elif element is not None and element.get(part):
+            found.append(element.get(part))
+    return found
+
+
+def _saved_disk(disk):
+    source = disk.find("source")
+    return {"dev": disk.find("target").get("dev") if disk.find("target") is not None else "", "kind": _words(disk.find("target"), "bus", disk.find("driver"), "type"),
+            "source": " / ".join(_words(source, "pool", "volume")) or next(iter(_words(source, "file", "dev", "name")), "")}
+
+
+def _busy_page(request, vm, job):
+    """What the page has of a VM that a job holds: the database's alone."""
+    rights = vm_rights(request.user, vm)
+    if "details" not in rights:
+        return {}
+    last = vm.usage_samples.filter(level=VMSample.RAW).order_by("-at").first()
+    # only a running VM is read, and what holds it here neither starts nor stops it
+    ran = bool(last and job.kind == "backup.create" and last.at > job.created_at - timedelta(minutes=15))
+    return {"show_details": True, "saved": _limited_summary(vm), "last": last if ran else None, "ran": ran,
+            "console_open": ran and utils.can_open_console(request.user, vm),
+            "locked": {"power": "power" in rights, "settings": bool(rights & {"change", "console_settings", "delete"})},
+            "backups": vm_tab(vm, request.user) if "backup" in rights and not vm.is_template else None}
 
 
 @panel_page
@@ -377,8 +412,8 @@ def instance(request, pk):
                     # The domain may be between shutdown and startup.
                     pass
             context.update(fleet_tree.detail(request, compute, instance), instance=instance)
-            if not context.get("restarting") and "details" in vm_rights(request.user, instance):
-                context.update(show_details=True, saved=_limited_summary(instance))
+            if not context.get("restarting"):
+                context.update(_busy_page(request, instance, job))
             response = render(request, "vm_busy.html", context)
         response["Cache-Control"] = "private, no-store"
         return response

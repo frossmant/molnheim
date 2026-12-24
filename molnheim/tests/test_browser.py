@@ -16,8 +16,9 @@ from django_otp.plugins.otp_totp.models import TOTPDevice
 from accounts.models import UserAttributes
 from appsettings.models import AppSettings
 from computes.models import Cluster, Compute
-from instances.models import HostSample, Instance, PoolSample, SnapshotPolicy, VMSample
-from operations.models import NotifyTarget, Operation
+from instances.models import HostSample, Instance, PoolSample, SavedConfig, SnapshotPolicy, VMSample
+from operations import claims
+from operations.models import Claim, NotifyTarget, Operation
 from patches.models import PatchServer, PatchState
 from power.models import StartOrder, Ups
 from vmbackups.models import Backup, BackupPolicy, BackupTarget, BackupTargetPool
@@ -465,6 +466,31 @@ class BrowserTests(StaticLiveServerTestCase):
         row.get_by_role("button").click()
         page.locator("#tuning-failed [data-count]", has_text="2").wait_for()
         self.assertEqual(page.problems, [])
+
+    def test_the_page_of_a_vm_that_is_backed_up(self):
+        SavedConfig.note(self.vm, VM.replace("type='test'", "type='kvm'"))
+        Instance.objects.filter(pk=self.vm.pk).update(agent_issue="missing", disk_warning="Raw image")
+        job = Operation.objects.create(kind="backup.create", state=Operation.RUNNING, resource=claims.instance_key(self.vm.uuid), params={"instance": self.vm.pk},
+                                       submission_key="run", progress_done=1, progress_total=4)
+        Claim.objects.create(operation=job, resource=job.resource, mode=Claim.EXCLUSIVE)
+        for look in ("dark", "phone"):
+            page = self.open(look)
+            page.goto(self.live_server_url + reverse("instances:instance", args=[self.vm.pk]) + "#graphics")  # as a link to a tab does
+            page.wait_for_selector("#usage-past canvas")
+            page.wait_for_timeout(500)
+            self.assertEqual(page.evaluate("[scrollY, Chart.getChart(document.querySelector('[data-usage-metric=cpu]')).data.datasets[0].data.length]"), [0, 10])
+            self.assertEqual({key: value for key, value in page.evaluate(CHECK).items() if value}, {})
+            page.click("#overview-tab")
+            self.assertIn("app01.qcow2", page.inner_text("#overview"))
+            self.assertTrue(page.is_visible("[data-window]") and page.is_disabled(".vm-actions button:has-text('Settings')"))
+            page.click("#backups-tab")
+            self.assertTrue(page.url.endswith("#backups") and page.is_visible("#backups"))
+            page.goto(self.live_server_url + reverse("attention"))
+            self.assertEqual((page.locator(".health-vm .attention-row").count(), page.locator("[data-working]").count()), (3, 1))  # no backup of it either
+            page.evaluate("document.querySelector('[data-filter=kind]').value = 'Guest agent'; document.getElementById('health-filters').dispatchEvent(new Event('change'))")
+            self.assertEqual(page.locator(".health-vm .attention-row:visible").count(), 1)
+            self.assertEqual({key: value for key, value in page.evaluate(CHECK).items() if value}, {})
+            self.assertEqual(page.problems, [])
 
     def test_what_a_filter_hides_is_not_installed(self):
         PatchServer.objects.create(url="https://manager.example.com", username="u", password="p", installs=True, read_at=timezone.now(), tried_at=timezone.now())

@@ -17,7 +17,12 @@
             <span class="small text-truncate" data-names>{{ group.names }}</span></span></summary>
         <ul class="health-list list-unstyled">{% for item in group.found %}{% include "attention_row.html" %}{% endfor %}</ul></details>
     {% if group.acknowledge %}<form method="post" class="attention-actions" id="acknowledge-{{ group.key }}" action="{% url 'acknowledge_many' group.kind %}">{% csrf_token %}<button class="btn btn-sm btn-outline-secondary" data-confirm="{% trans "Acknowledge every finding of this group that is shown?" %}">{% trans "Acknowledge all" %}</button></form>{% endif %}
-</li>{% endwith %}{% else %}{% include "attention_row.html" with item=entry.item %}{% endif %}{% endfor %}
+</li>{% endwith %}{% elif entry.vm %}
+<li class="health-vm">
+    <div class="health-vm-head"><span class="health-what text-break"><a class="fw-semibold" href="{% url 'instances:instance' entry.vm.pk %}">{{ entry.vm.name }}</a> <span class="health-place">{{ entry.vm.compute.name }}</span></span>
+        {% if entry.job %}{% include "attention_job.html" with job=entry.job %}{% endif %}</div>
+    <ul class="health-list list-unstyled">{% for item in entry.items %}{% include "attention_row.html" with of_vm=True %}{% endfor %}</ul>
+</li>{% else %}{% include "attention_row.html" with item=entry.item %}{% endif %}{% endfor %}
 </ul>
 <button type="button" class="btn btn-outline-secondary mb-3" id="health-rest" data-text="{% trans 'Show all %(count)s' %}" hidden></button>
 <div class="d-flex flex-wrap align-items-center gap-2 small text-body-secondary">

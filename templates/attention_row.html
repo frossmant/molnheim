@@ -1,10 +1,10 @@
-{% load i18n static common_tags operations %}{# a finding of the Needs attention list; group: the one it is in, if any #}
+{% load i18n static common_tags operations %}{# a finding of the Needs attention list; group: the one it is in, if any; of_vm: under its VM, which has the name and the job #}
 {% with row=item.row %}
 <li class="attention-row" data-kind="{{ item.name }}" data-item="{{ item.kind }}" data-name="{{ item.about }}" {% if item.host %}{% include "health_scope.html" with host=item.host %}{% else %}data-scope{% endif %}>
     <div class="health-level">{% include "health_severity.html" with level=item.level %}</div>
     <div class="health-what text-break">
     {% if item.kind == "jobs" %}
-        <a class="fw-semibold" href="{% url 'operations:job' row.pk %}">{% trans row.action %}</a> <span class="health-place">{{ row.display }}</span>
+        <a class="fw-semibold" href="{% url 'operations:job' row.pk %}">{% trans row.action %}</a>{% if not of_vm %} <span class="health-place">{{ row.display }}</span>{% endif %}
         <div class="small">{{ item.name }} · {{ row.created_at|when }}</div>
     {% elif item.kind == "alarms" %}
         <a class="fw-semibold" href="{% url 'overview' row.compute_id %}">{{ row.compute.name }}</a>
@@ -13,7 +13,7 @@
         <strong>{{ row.name }}</strong> <span class="health-place">{% for host in row.hosts %}{{ host.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</span>
         <div class="small">{{ item.name }} · {% blocktrans count counter=row.left with percent=row.percent %}{{ percent }}% used, full in {{ counter }} day at this pace{% plural %}{{ percent }}% used, full in {{ counter }} days at this pace{% endblocktrans %}</div>
     {% elif item.kind == "patches" %}
-        <a class="fw-semibold" href="{% if row.instance %}{% url 'instances:instance' row.instance.pk %}{% else %}{% url 'overview' row.compute.pk %}{% endif %}">{% firstof row.instance.name row.compute.name %}</a>{% if row.instance %} <span class="health-place">{{ row.host.name }}</span>{% endif %}
+        {% if not of_vm %}<a class="fw-semibold" href="{% if row.instance %}{% url 'instances:instance' row.instance.pk %}{% else %}{% url 'overview' row.compute.pk %}{% endif %}">{% firstof row.instance.name row.compute.name %}</a>{% if row.instance %} <span class="health-place">{{ row.host.name }}</span>{% endif %}{% endif %}
         <div class="small">{% if row.security %}{% blocktrans count counter=row.security %}{{ counter }} security patch missing{% plural %}{{ counter }} security patches missing{% endblocktrans %}{% if row.reboot %} · {% endif %}{% endif %}{% if row.reboot %}{% trans "Waits for a restart to use installed patches" %}{% endif %}</div>
     {% elif item.kind == "unwritten" %}
         <a class="fw-semibold" href="{% url 'overview' row.host.pk %}">{{ row.host.name }}</a>
@@ -25,10 +25,10 @@
         <strong>{{ row.rule.name }}</strong> <span class="health-place">{{ row.host.name }}</span>
         <div class="small">{% blocktrans with host=row.host.name %}Together on {{ host }}:{% endblocktrans %} {% for vm in row.vms %}<a href="{% url 'instances:instance' vm.pk %}#migrate">{{ vm.name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</div>
     {% elif item.kind == "unprotected" %}
-        <a class="fw-semibold" href="{% url 'instances:instance' row.vm.pk %}">{{ row.vm.name }}</a> <span class="health-place">{{ row.vm.compute.name }}</span>
+        {% if not of_vm %}<a class="fw-semibold" href="{% url 'instances:instance' row.vm.pk %}">{{ row.vm.name }}</a> <span class="health-place">{{ row.vm.compute.name }}</span>{% endif %}
         <div class="small">{% if row.overdue %}{% trans "Backup overdue" %} · {% endif %}{% if row.point %}{% trans "Latest usable backup" %} {{ row.point.created_at|when }}{% else %}{% trans "No usable backup" %}{% endif %}{% if not row.upcoming %} · {% trans "No schedule" %}{% endif %}</div>
     {% else %}
-        <a class="fw-semibold" href="{% url 'instances:instance' row.pk %}">{{ row.name }}</a> <span class="health-place">{{ row.compute.name }}</span>
+        {% if not of_vm %}<a class="fw-semibold" href="{% url 'instances:instance' row.pk %}">{{ row.name }}</a> <span class="health-place">{{ row.compute.name }}</span>{% endif %}
         <div class="small">{% if item.kind == "agents" %}{% if row.agent_issue == "missing" %}{% trans "Guest agent channel missing" %}{% else %}{% trans "Guest agent not connected" %}{% endif %}
         {% elif item.kind == "disks" %}{{ row.disk_warning }}
         {% elif item.kind == "snapshots" %}{% trans "Oldest snapshot" %} {{ row.oldest_snapshot|when }}. {% trans "A snapshot grows with every write and slows the disk." %}
@@ -37,10 +37,7 @@
     </div>
     <div class="attention-actions">
     {% if item.job %}
-        <a class="attention-job" data-working href="{% url 'operations:job' item.job.pk %}">{% if item.job.state == "queued" %}<i class="bi bi-hourglass-split" aria-hidden="true"></i>{% else %}<span class="spinner-border spinner-border-sm" aria-hidden="true"></span>{% endif %}
-            <span>{% if item.job.kind == "backup.create" and item.job.state == "queued" %}{% trans "Backup queued" %}{% elif item.job.kind == "backup.create" %}{% trans "Backup in progress" %}{% else %}{% trans item.job.action %}{% if item.job.state == "queued" %} · {% trans "queued" %}{% endif %}{% endif %}{% if item.job.state == "queued" %}{% elif item.job.percent is not None %} · {{ item.job.percent|percent }}{% endif %}</span>
-            {% if item.job.percent is not None %}<span class="progress" aria-hidden="true"><span class="progress-bar" style="width:{{ item.job.percent }}%"></span></span>{% endif %}
-            {% transfer item.job as pace %}{% if pace %}<small class="text-body-secondary">{{ pace }}</small>{% endif %}</a>
+        {% if not of_vm %}{% include "attention_job.html" with job=item.job %}{% endif %}
     {% elif item.kind == "jobs" %}
         {% if row.state == "failed" %}<form method="post" action="{% url 'operations:acknowledge' row.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-secondary">{% trans "Acknowledge" %}</button></form>
         {% else %}<a class="btn btn-sm btn-outline-primary" href="{% url 'operations:job' row.pk %}">{% trans "Resolve" %}</a>{% endif %}

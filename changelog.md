@@ -4,6 +4,8 @@
 
 ### Fixes
 
+- Keep the VM's page as it is while a backup or another job works on the VM: its last use, settings, disks, history and backups stay in view, the console opens during a backup, and only what cannot be used now is locked.
+- Show several findings of one VM under its name on the Needs attention page, with the job that works on it once.
 - Split the Backups page into tabs: Protection, Scheduled backups (failed ones first) and All backups. Each reads only what it shows. Protection lists the 25 least protected VMs first, and the rest when asked.
 - Show the buttons for several VMs in a bar at the bottom, and only while something is chosen: on Backups, on Health for remediations and for patches, as in the list of VMs.
 - Show when a backup was verified under its state. The state of a verified backup began with a piece of the page's code.

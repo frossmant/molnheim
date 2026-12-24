@@ -40,19 +40,14 @@
                     const content = await response.text();
                     progress.hidden = false;
                     if (progress.innerHTML !== content) progress.innerHTML = content;
-                    // Stop all live pollers and switch to the database-only page once.
-                    if (workspace && progress.querySelector("[data-limited]")) return location.reload();
                     const restart = progress.querySelector("[data-restarting]");
+                    // Stop all live pollers and switch to the database-only page once.
+                    if (workspace && !restart) return location.reload();
                     if (workspace && !workspace.hidden && !(restart && workspace.hasAttribute("data-restarting"))) {
                         for (const dialog of workspace.querySelectorAll(".modal.show")) {
                             bootstrap.Modal.getInstance(dialog)?.hide();
                         }
-                        if (restart) lockChanges();
-                        else {
-                            workspace.hidden = true;
-                            workspace.inert = true;
-                            window.scrollTo(0, 0);
-                        }
+                        lockChanges();
                     }
                 }
                 panelFeedback.clear(warning);

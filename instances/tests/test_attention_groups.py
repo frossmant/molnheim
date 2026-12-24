@@ -53,3 +53,21 @@ class GroupTests(TestCase):
         self.assertEqual(self.client.post(reverse("acknowledge_many", args=["disks"])).status_code, 404)
         self.client.force_login(User.objects.create_user("plain"))
         self.assertEqual(self.client.post(reverse("acknowledge_many", args=["jobs"])).status_code, 403)
+
+    def test_several_findings_of_one_vm_are_under_its_name(self):
+        from operations.claims import instance_key
+
+        vm, other = self.vms(2, oldest_snapshot=self.old)
+        Instance.objects.filter(pk=vm.pk).update(agent_issue="missing", disk_warning="Raw image")
+        op = Operation.objects.create(kind="backup.create", resource=instance_key(vm.uuid), resource_label="x", submission_key="run", state=Operation.RUNNING,
+                                      progress_done=1, progress_total=4)
+        Operation.objects.create(kind="test.noop", resource=instance_key(vm.uuid), resource_label="kvm1/vm0", submission_key="bad", state=Operation.FAILED)
+        first, second = self.entries()
+        self.assertEqual((first["vm"], first["level"], first["job"], [item["kind"] for item in first["items"]]),
+                         (vm, "warning", op, ["jobs", "agents", "disks", "snapshots"]))
+        self.assertEqual(second["item"]["row"], other)
+        page = self.client.get(reverse("attention"))
+        self.assertContains(page, "data-working", count=1)
+        self.assertContains(page, "data-item=", count=5)  # each is still a finding of its own, for the filters
+        self.assertContains(page, reverse("acknowledge_snapshots", args=[other.pk]))
+        self.assertNotContains(page, reverse("acknowledge_snapshots", args=[vm.pk]))  # while the job works

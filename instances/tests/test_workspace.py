@@ -93,7 +93,7 @@ class WorkspaceTests(TestCase):
         from operations import claims
         from operations.models import Claim, Operation
 
-        from instances.models import SavedConfig
+        from instances.models import SavedConfig, VMSample
 
         SavedConfig.note(self.vm, "<domain><memory>2097152</memory><vcpu>4</vcpu><description>private</description></domain>")
         job = Operation.objects.create(kind="backup.create", state=Operation.RUNNING,
@@ -108,6 +108,13 @@ class WorkspaceTests(TestCase):
             self.assertContains(page, "2048 MiB")
             self.assertContains(page, "4 vCPU")
             self.assertNotContains(page, "<description>")
+            self.assertIsNone(page.context["last"])  # it was off
+            VMSample.objects.create(instance=self.vm, at=timezone.now(), cpu=12, memory=40, disk_io=3)
+            running = self.client.get(url)
+            self.assertContains(running, "12%")
+            self.assertContains(running, f'data-url="{reverse("console", args=[self.host.pk, self.vm.uuid])}"')
+            self.assertContains(running, 'data-bs-target="#backups"')
+            self.assertContains(running, " disabled><i", count=3)  # power, settings, operations
             self.assertNotContains(page, "instance_status.js")
             self.assertEqual(self.client.get(url, {"fragment": "snapshots"}).status_code, 409)
             check = self.client.get(url, {"fragment": "backup-check"})

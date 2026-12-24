@@ -1,0 +1,107 @@
+/* Sky above, sea below, and the ship on the horizon between them. The three warm colours are the sail's. */
+@font-face { font-family:"Familjen Grotesk"; src:url("fonts/familjen-grotesk-latin-wght-normal.woff2") format("woff2"); font-weight:400 700; font-display:swap; }
+@font-face { font-family:"Familjen Grotesk"; src:url("fonts/familjen-grotesk-latin-ext-wght-normal.woff2") format("woff2"); font-weight:400 700; font-display:swap; unicode-range:U+0100-02FF,U+1E00-1EFF,U+2C60-2C7F; }
+:root {
+    --sky:#d9ebf7; --sky-far:#f3f9fd; --sea:#002e58; --deep:#00203f; --land:#fff; --ink:#0a2238; --quiet:#48637c;
+    --line:#c5d8e6; --link:#0a5a9c; --yellow:#ffb800; --orange:#ff530b; --red:#ff404b;
+    color-scheme:light dark;
+}
+@media (prefers-color-scheme:dark) {
+    :root { --sky:#12304d; --sky-far:#081a2c; --sea:#001a33; --deep:#00101f; --land:#081a2c; --ink:#e9f2f9; --quiet:#a3bbcf; --line:#23415c; --link:#7cc0f4; }
+}
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { margin:0; background:var(--land); color:var(--ink); font:400 1.125rem/1.6 "Familjen Grotesk",system-ui,sans-serif; }
+img { display:block; max-width:100%; height:auto; }
+a { color:var(--link); text-underline-offset:.18em; text-decoration-thickness:.08em; }
+a:hover { text-decoration-thickness:.16em; }
+:focus-visible { outline:3px solid var(--orange); outline-offset:3px; border-radius:2px; }
+h1, h2, h3 { line-height:1.08; letter-spacing:-.022em; font-weight:700; text-wrap:balance; margin:0; }
+h1 { font-size:clamp(2.6rem,1.4rem + 4.6vw,5rem); max-width:13ch; }
+h2 { font-size:clamp(1.9rem,1.3rem + 2.2vw,3.1rem); max-width:18ch; }
+p { margin:0; max-width:62ch; }
+.lead { font-size:clamp(1.2rem,1.1rem + .4vw,1.4rem); line-height:1.5; color:var(--quiet); max-width:46ch; }
+.wide { width:min(76rem,100% - 2.5rem); margin-inline:auto; }
+.hidden { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+.skip { position:absolute; left:1rem; top:-4rem; padding:.5rem 1rem; background:var(--sea); color:#fff; z-index:9; }
+.skip:focus { top:1rem; }
+.button { display:inline-block; padding:.7rem 1.35rem; border-radius:.35rem; background:var(--sea); color:#fff; font-weight:600; text-decoration:none; }
+.button:hover { background:#014787; }
+@media (prefers-color-scheme:dark) { .button { background:var(--yellow); color:#1f1500; } .button:hover { background:#ffca45; } }
+
+.top { background:var(--sky-far); }
+.top .wide { display:flex; flex-wrap:wrap; align-items:center; gap:.75rem 2rem; padding-block:1.25rem; }
+.home { margin-right:auto; }
+.top nav { display:flex; flex-wrap:wrap; gap:.25rem 1.6rem; }
+.top nav a { color:var(--ink); text-decoration:none; padding-block:.25rem; }
+.top nav a:hover { text-decoration:underline; }
+.top nav [aria-current] { box-shadow:0 .18rem 0 var(--yellow); }
+
+.sky { background:linear-gradient(var(--sky-far),var(--sky)); }
+.sky .wide { position:relative; padding-block:clamp(2.5rem,6vw,5.5rem) clamp(9rem,15vw,8.5rem); }
+.sky .lead { margin-top:1.6rem; }
+.actions { display:flex; flex-wrap:wrap; align-items:center; gap:1rem 1.75rem; margin-top:2.1rem; }
+.ship { position:absolute; right:1%; bottom:-.9rem; width:clamp(9rem,31vw,25rem); transform-origin:50% 90%; animation:swell 7s ease-in-out infinite; }
+@media (prefers-color-scheme:dark) { .ship { filter:drop-shadow(0 0 1px #bcd9ef); } }
+@keyframes swell { 0%,100% { transform:rotate(-1.6deg) translateY(0); } 50% { transform:rotate(1.4deg) translateY(.35rem); } }
+.sea { position:relative; background:linear-gradient(var(--sea),var(--deep)); padding-block:clamp(2rem,4vw,3.5rem) clamp(3rem,7vw,6rem); }
+.screen { margin:0; border-radius:.6rem; overflow:hidden; border:1px solid var(--line); background:#fff; }
+.sea .screen { border-color:#ffffff2e; }
+
+.levels, .work, .fixes, .access, .start { padding-block:clamp(4rem,9vw,8rem); }
+.levels .lead { margin-top:1.1rem; }
+.drill { display:grid; gap:2rem; margin-top:clamp(2rem,4vw,3.5rem); }
+.drill fieldset { border:0; margin:0; padding:0; min-width:0; }
+.drill label { position:relative; display:block; cursor:pointer; padding:.7rem 0 .7rem 1rem; border-left:3px solid var(--line); color:var(--quiet); line-height:1.4; }
+.drill label strong { display:block; color:var(--ink); font-size:1.2rem; font-weight:600; }
+.drill input { position:absolute; opacity:0; pointer-events:none; }
+.drill label:hover { border-color:var(--quiet); }
+.drill label:has(:checked) { border-color:var(--orange); }
+.drill label:has(:focus-visible) { outline:3px solid var(--orange); outline-offset:3px; }
+.depth-1 { margin-left:1.1rem; } .depth-2 { margin-left:2.2rem; } .depth-3 { margin-left:3.3rem; } .depth-4 { margin-left:4.4rem; }
+.views { min-width:0; }
+.views .screen { display:none; }
+.drill:has([value=dashboard]:checked) [data-level=dashboard], .drill:has([value=organization]:checked) [data-level=organization],
+.drill:has([value=site]:checked) [data-level=site], .drill:has([value=cluster]:checked) [data-level=cluster],
+.drill:has([value=vm]:checked) [data-level=vm] { display:block; }
+@media (min-width:62rem) { .drill { grid-template-columns:22rem minmax(0,1fr); gap:3rem; align-items:start; } }
+
+.work { background:var(--sky-far); }
+.work dl { margin:clamp(2rem,4vw,3.5rem) 0 0; }
+.work dl > div { display:grid; gap:.25rem 3rem; padding-block:1.5rem; border-top:1px solid var(--line); }
+.work dt { font-size:clamp(1.6rem,1.2rem + 1.4vw,2.4rem); font-weight:700; letter-spacing:-.02em; line-height:1.15; }
+.work dd { margin:0; max-width:58ch; }
+@media (min-width:48rem) { .work dl > div { grid-template-columns:minmax(11rem,22rem) 1fr; align-items:baseline; } }
+
+.fixes .wide { display:grid; gap:2.5rem 4rem; align-items:center; }
+.fixes p { margin-top:1.2rem; max-width:44ch; }
+@media (min-width:62rem) { .fixes .wide { grid-template-columns:minmax(0,24rem) minmax(0,1fr); } }
+
+.access { background:var(--sea); color:#dcebf7; }
+.access h2 { color:#fff; max-width:20ch; }
+.columns { display:grid; gap:1.5rem 3.5rem; margin-top:clamp(2rem,4vw,3rem); }
+@media (min-width:56rem) { .columns { grid-template-columns:repeat(3,1fr); } }
+
+.start p { margin-top:1.1rem; }
+.start .command, .text .command { margin-top:1.4rem; }
+.command { position:relative; max-width:46rem; background:var(--deep); color:#e9f2f9; border-radius:.35rem; border-left:.35rem solid var(--yellow); }
+.command pre { margin:0; padding:1.15rem 5.5rem 1.15rem 1.35rem; overflow-x:auto; }
+code { font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace; font-size:.88em; }
+.command button { position:absolute; top:.7rem; right:.7rem; padding:.3rem .7rem; border:1px solid #ffffff52; border-radius:.25rem; background:var(--deep); color:#fff; font:600 .9rem "Familjen Grotesk",system-ui,sans-serif; cursor:pointer; }
+.command button:hover { background:#ffffff24; }
+
+.text { width:min(46rem,100% - 2.5rem); margin-inline:auto; padding-block:clamp(2.5rem,6vw,5rem) clamp(4rem,8vw,7rem); }
+.text h1 { font-size:clamp(2.4rem,1.6rem + 3vw,4rem); }
+.text h2 { font-size:1.75rem; margin-top:3rem; }
+.text h3 { font-size:1.3rem; margin-top:2.2rem; }
+.text p, .text ul { margin-top:1rem; }
+.text .lead { margin-top:1.4rem; }
+.text ul { padding-left:1.2rem; }
+.text li { margin-top:.5rem; padding-left:.2rem; }
+.text li::marker { color:var(--orange); }
+.text :not(pre) > code { background:var(--sky-far); border:1px solid var(--line); border-radius:.2rem; padding:.05em .3em; }
+
+.bottom { border-top:1px solid var(--line); color:var(--quiet); font-size:1rem; }
+.bottom .wide { padding-block:2.5rem; display:grid; gap:.6rem; }
+@media (max-width:40rem) { .top nav { gap:.25rem 1.1rem; } .sky .wide { padding-bottom:10rem; } .ship { width:11rem; } .depth-1,.depth-2,.depth-3,.depth-4 { margin-left:calc(var(--d,1)*.5rem); } .depth-2 { --d:2; } .depth-3 { --d:3; } .depth-4 { --d:4; } }
+@media (prefers-reduced-motion:reduce) { .ship { animation:none; } html { scroll-behavior:auto; } }

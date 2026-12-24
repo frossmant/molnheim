@@ -1,0 +1,12 @@
+# The website on its own, apart from the panel. Put a reverse proxy with HTTPS in front of it.
+services:
+  website:
+    image: php:8.4-apache
+    restart: unless-stopped
+    command: sh -c "a2enmod -q rewrite expires && exec apache2-foreground"
+    ports:
+      - "${MOLNHEIM_WEBSITE_PORT:-127.0.0.1:8090}:80"
+    volumes:
+      - .:/var/www/html:ro
+      - ../changelog.md:/var/www/changelog.md:ro
+      - ../VERSION:/var/www/VERSION:ro

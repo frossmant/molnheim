@@ -48,6 +48,7 @@
 - Show grey lines where something is being read, and say on an empty page what it is for, with one button to begin.
 - Keep a VM's name, state, buttons and tabs in view while its page scrolls. The Console button is among them, Suspend is under Power, and Settings opens at the side with the page behind it, as Snapshots, Migrate and Clone do.
 - Keep the migration panel's width when its options open. They are a list with a switch at the end of each row, those that can lose data last; what is on shows beside the closed heading, and the Migrate button stays in reach.
+- Add the project's website, plain PHP, under public-web.
 - Give the dashboard levels: every organization, its sites, their clusters and a cluster's hosts, each with the CPU, memory and storage in use below it, its alarms and the last day.
 - Show a backup or another job that runs on a VM on its row under Needs attention, and drop the row once the finding no longer holds.
 - Break up a VM's Manage page: notes and cloud-init are in its settings, Scheduled tasks and Settings history open from Operations, and snapshots to review are marked in Snapshots. The comparison with a saved baseline is gone; Settings history and the notifications tell of changes.

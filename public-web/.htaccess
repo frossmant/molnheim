@@ -1,0 +1,15 @@
+Options -Indexes
+DirectoryIndex index.php
+ErrorDocument 404 /404.php
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteRule ^(inc/|README\.md|compose\.yaml|nginx\.conf) - [R=404,L]
+</IfModule>
+<IfModule mod_expires.c>
+ExpiresActive On
+ExpiresByType image/webp "access plus 1 year"
+ExpiresByType image/svg+xml "access plus 1 year"
+ExpiresByType font/woff2 "access plus 1 year"
+ExpiresByType text/css "access plus 1 year"
+ExpiresByType text/javascript "access plus 1 year"
+</IfModule>

@@ -14,6 +14,7 @@
         loads = 0;
         document.getElementById('vm-panel-title').textContent = link.textContent.trim() + ' · ' + link.dataset.vmPanel;
         page.href = link.href;
+        page.hidden = Boolean(document.getElementById('vm-summary'));  // the VM's page is the one beneath
         const frame = document.createElement('iframe');
         const address = new URL(link.href);
         address.searchParams.set('panel', '1');
@@ -35,6 +36,7 @@
     dialog.addEventListener('hidden.bs.modal', () => {
         body.replaceChildren();
         if (opener.isConnected) opener.focus();
-        opener.dispatchEvent(new CustomEvent('vm-panel-closed', {bubbles: true, detail: {changed: loads > 1}}));
+        const closed = new CustomEvent('vm-panel-closed', {bubbles: true, cancelable: true, detail: {changed: loads > 1}});
+        if (opener.dispatchEvent(closed) && loads > 1) location.reload();  // a form was sent: what it changed may show here
     });
 })();

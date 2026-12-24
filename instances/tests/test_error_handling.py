@@ -47,6 +47,7 @@ class ErrorHandlingTestCase(TestCase):
 
     # Required fields for the views that 404 without them
     DATA = {
+        "manage": lambda self: {"action": "notes", "notes": "x"},
         "add_owner": lambda self: {"user_id": get_user_model().objects.get(username="err_admin").id},
         "add_network": lambda self: {"add-net-network": "net:default"},
         "set_qos": lambda self: {"qos_direction": "inbound", "net-mac-0": "52:54:00:00:00:01"},

@@ -13,7 +13,7 @@ from admin.decorators import superuser_only
 from instances.drift import seen, told
 from instances.models import SavedConfig
 from logs.audit import audit_vm
-from molnheim.middleware import error_text
+from molnheim.middleware import error_text, panel_page
 from vrtManager.instance.drift import drift
 from vrtManager.instance.keep import key_of, restorable
 
@@ -25,6 +25,7 @@ def _rows(older, saved):
     return drift(older, saved, exact=True), restorable(older, saved)
 
 
+@panel_page
 @never_cache
 @superuser_only
 @require_GET

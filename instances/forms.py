@@ -207,6 +207,7 @@ class NewVMForm(forms.Form):
     import_pool = forms.CharField(label=_("Import method"), max_length=128, required=False)
     cloud_hostname = forms.CharField(label=_("Cloud-init hostname"), max_length=63, required=False)
     cloud_identity_id = forms.CharField(label=_("SSH public key"), max_length=20, required=False)
+    cloud_template = forms.CharField(label=_("Cloud-init template"), max_length=20, required=False)
     cloud_init = forms.BooleanField(label=_("Cloud-init seed"), required=False)
     add_input = forms.CharField(label=_("Input device"), max_length=16)
     video = forms.CharField(label=_("Video"), max_length=16)

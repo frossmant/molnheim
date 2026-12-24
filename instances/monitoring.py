@@ -59,6 +59,10 @@ def read(host):
         except (libvirtError, KeyError, TypeError, ZeroDivisionError, ValueError):
             logger.debug("Metric %s unavailable for host %s", key, host.pk)
     try:
+        values["ram"], values["cores"] = int(proxy.host_info[1]) * 1048576, int(proxy.host_info[2])
+    except (libvirtError, AttributeError, TypeError, ValueError, IndexError):
+        logger.debug("Size unavailable for host %s", host.pk)
+    try:
         values["disk_io"] = disk_io.host_rate(host.pk, proxy.wvm)
     except (libvirtError, TypeError, ValueError):
         logger.debug("Disk I/O unavailable for host %s", host.pk)

@@ -24,7 +24,7 @@
           <a class="nav-link {{ dash }}" href="{% url 'index' %}" aria-label="{% trans 'Dashboard' %}" title="{% trans 'Dashboard' %}"{% if dash %} aria-current="page"{% endif %}><i class="bi bi-speedometer2"></i><span class="dashboard-label">{% trans "Dashboard" %}</span></a>
         </li>
         {% if request.user.is_superuser %}
-        {% class_active request '^/(instances/|computes|inventory/hosts/)' as here %}
+        {% class_active request '^/(instances/(?!cloud-init)|computes|inventory/hosts/)' as here %}
         {% if active_cluster and request.resolver_match.view_name == 'vmbackups:index' %}{% view_active request 'vmbackups:index' as here %}{% endif %}
         {% view_active request 'storage_pools' as cluster_storage %}
         <li class="nav-item">

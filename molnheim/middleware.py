@@ -1,4 +1,5 @@
 # Modified for Molnheim.
+import functools
 import re
 import uuid
 
@@ -59,6 +60,16 @@ def allow_panel(response):
     response["X-Frame-Options"] = "SAMEORIGIN"
     response["Content-Security-Policy"] = CONTENT_SECURITY_POLICY.replace("frame-ancestors 'none'", "frame-ancestors 'self'")
     return response
+
+
+def panel_page(view):
+    """A page that also opens beside another one: request.in_panel leaves its menus out (base.html)."""
+    @functools.wraps(view)
+    def shown(request, *args, **kwargs):
+        request.in_panel = request.method == "GET" and opened_in_panel(request)
+        response = view(request, *args, **kwargs)
+        return allow_panel(response) if request.in_panel and response.status_code == 200 else response
+    return shown
 
 
 class LoginRequiredMiddleware(auth_middleware.LoginRequiredMiddleware):

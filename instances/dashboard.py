@@ -2,6 +2,7 @@ import io
 import json
 import re
 import zipfile
+from collections import Counter
 from datetime import timedelta
 
 from accounts.rights import may_somewhere, visible_vms
@@ -29,7 +30,7 @@ from molnheim.middleware import same_origin_referer
 from operations import alerts
 from operations.models import Alert, Operation, last_seen, worker_gone
 from operations.utils import shown_label
-from . import attention
+from . import attention, levels
 from .models import HostAlarm, HostSample, Instance, MonitorEvent
 from .monitoring import METRICS, certificates, thresholds
 
@@ -89,22 +90,27 @@ def trends(hosts):
             .values_list("compute_id", "at", "cpu", "memory", "disk_io").iterator():
         readings[pk].append(((at - now + span) / span, values))
     for host in hosts:
-        host.trends = []
+        host.trends, host.slots = [], {}
         for i, metric in enumerate(("cpu", "memory", "disk_io")):
             slots = {}  # the average of each part of the day
             for x, values in readings[host.pk]:
                 if values[i] is not None:
                     slots.setdefault(min(TREND - 1, int(x * TREND)), []).append(values[i])
-            slots = {slot: sum(values) / len(values) for slot, values in slots.items()}
+            host.slots[metric] = slots = {slot: sum(values) / len(values) for slot, values in slots.items()}
             top = 100 if metric != "disk_io" else max([1, *slots.values()])
-            lines, last = [], None
-            for slot, value in sorted(slots.items()):
-                if last is None or slot - last > 2:
-                    lines.append([])
-                lines[-1].append(f"{round(slot * 600 / (TREND - 1))},{round(100 - 100 * min(value, top) / top)}")
-                last = slot
             latest_value = getattr(host.sample, metric) if host.fresh and host.sample.online else None
-            host.trends.append((metric, latest_value, [" ".join(line if len(line) > 1 else line * 2) for line in lines]))
+            host.trends.append((metric, latest_value, drawn(slots, top)))
+
+
+def drawn(slots, top):
+    """The lines of {part of the day: value}, for an SVG 600 wide and 100 high; top is its full height."""
+    lines, last = [], None
+    for slot, value in sorted(slots.items()):
+        if last is None or slot - last > 2:
+            lines.append([])
+        lines[-1].append(f"{round(slot * 600 / (TREND - 1))},{round(100 - 100 * min(value, top) / top)}")
+        last = slot
+    return [" ".join(line if len(line) > 1 else line * 2) for line in lines]
 
 
 @never_cache
@@ -195,7 +201,8 @@ def dashboard_data(request, charts=True):
     if user.is_superuser:
         context["attention_count"] = attention.count()
     if user.has_perm("accounts.monitor_hosts"):
-        hosts = latest()
+        names = levels.scope(request)
+        hosts = levels.within(latest(), names)
         if user.is_superuser:
             context["alarm_count"] = HostAlarm.objects.filter(resolved_at=None, acknowledged_at=None).count()
             context["moves"] = list(balance(hosts, context["vms"]))
@@ -210,6 +217,13 @@ def dashboard_data(request, charts=True):
             chosen = [host for host in hosts if str(host.pk) in ids] or (hosts if ids == {"all"} else [])
             start = timezone.now() - timedelta(hours=hours)
             trends(hosts)
+            guests = Counter(vm["compute_id"] for vm in context["vms"] if not vm["is_template"])
+            context["level"] = level = levels.overview(names, hosts, guests)
+            if names:
+                context["instance_count"] = level["vms"]
+                context["alarms"] = HostAlarm.objects.filter(resolved_at=None, compute__in=hosts).select_related("compute").order_by("-opened_at")
+            # the hosts of a cluster have its page; above it, those of a small level only
+            context["hosts_shown"] = len(names) == len(levels.KEYS) or len(hosts) <= levels.SHOWN or bool(ids)
             samples = {host.pk: [] for host in chosen}
             query = HostSample.objects.filter(compute_id__in=list(samples), at__gte=start)
             for row in query.defer("hardware", "warnings").order_by("at").iterator():

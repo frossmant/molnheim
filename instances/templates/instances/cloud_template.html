@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% load i18n django_bootstrap5 %}
+{% block title %}{{ template.name|default:_("New template") }} · {% trans "Cloud-init" %}{% endblock %}
+{% block page_heading %}<a href="{% url 'instances:cloud_templates' %}">{% trans "Cloud-init" %}</a> / {{ template.name|default:_("New template") }}{% endblock %}
+{% block content %}
+<form method="post" style="max-width:56rem">{% csrf_token %}
+  {% bootstrap_form_errors form type="non_fields" %}
+  <div class="row g-3"><div class="col-md-5">{% bootstrap_field form.name %}</div><div class="col-md-7">{% bootstrap_field form.description %}</div></div>
+  {% bootstrap_field form.data %}
+  <p class="form-text">{% blocktrans %}Start with <code>#cloud-config</code>.{% endblocktrans %} {% trans "These words are filled in for each VM:" %} <code>{% templatetag openvariable %} vm_name {% templatetag closevariable %}</code> <code>{% templatetag openvariable %} hostname {% templatetag closevariable %}</code>. {% trans "The SSH keys chosen for the VM are added. Keep passwords and tokens out: the VM's guest and anyone with its seed can read them." %}</p>
+  <div class="d-flex gap-2"><button class="btn btn-primary">{% trans "Save" %}</button><a class="btn btn-outline-secondary" href="{% url 'instances:cloud_templates' %}">{% trans "Cancel" %}</a>
+  {% if template %}<button class="btn btn-outline-danger ms-auto" name="delete" value="1" formnovalidate data-confirm="{% trans 'Delete this template? The VMs made with it stay as they are.' %}">{% trans "Delete" %}</button>{% endif %}</div>
+</form>
+{% endblock %}

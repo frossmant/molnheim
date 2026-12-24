@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load i18n common_tags %}
+{% block title %}{% trans "Scheduled tasks" %} · {{ vm.name }}{% endblock %}
+{% block page_heading %}<a href="{% url 'instances:instance' vm.pk %}">{{ vm.name }}</a> / {% trans "Scheduled tasks" %}{% endblock %}
+{% block content %}
+{% if vm.compute.read_only %}<p class="alert alert-info">{% trans "Read-only host" %}</p>{% endif %}
+<section class="mb-4" aria-labelledby="scheduled-power">
+  <h2 class="h6" id="scheduled-power">{% trans "Power" %}</h2>
+  {% if schedules %}<ul class="list-group mb-3">
+  {% for item in schedules %}
+    <li class="list-group-item d-flex flex-wrap align-items-center gap-2">
+      <span class="me-auto"><strong>{% if item.action == "start" %}{% trans "Start" %}{% elif item.action == "shutdown" %}{% trans "Shut down" %}{% elif item.action == "reboot" %}{% trans "Reboot guest" %}{% else %}{% trans "Restart with the saved settings" %}{% endif %}</strong> · {{ item.due|when }}{% if item.daily %} · {% trans "daily" %}{% endif %}</span>
+      <form method="post" action="{% url 'instances:manage' vm.pk %}">{% csrf_token %}<input type="hidden" name="schedule" value="{{ item.pk }}"><button class="btn btn-sm btn-outline-danger" name="action" value="cancel" {% if vm.compute.read_only %}disabled{% endif %}>{% trans "Remove" %}</button></form>
+    </li>
+  {% endfor %}</ul>{% endif %}
+  <form method="post" action="{% url 'instances:manage' vm.pk %}" class="card card-body">{% csrf_token %}
+    <fieldset {% if vm.compute.read_only %}disabled{% endif %}>
+      <div class="d-flex flex-wrap gap-3 mb-3">
+        <label>{% trans "Action" %}<select class="form-select" name="power"><option value="start">{% trans "Start" %}</option><option value="shutdown">{% trans "Shut down" %}</option><option value="reboot">{% trans "Reboot guest" %}</option><option value="restart">{% trans "Restart with the saved settings" %}</option></select></label>
+        <label>{% trans "Next run (your time)" %}<input class="form-control" required type="datetime-local" data-utc="due"></label><input type="hidden" name="due">
+      </div>
+      <label class="mb-2"><input class="form-check-input" type="checkbox" name="daily"> {% trans "Repeat every day (the time stays the same in UTC: daylight saving moves it an hour)" %}</label>
+      <p class="form-text">{% trans "Runs more than ten minutes late are skipped. Reboot requests a guest restart without forcing power off." %}</p>
+      <button class="btn btn-primary" name="action" value="schedule">{% trans "Schedule" %}</button>
+    </fieldset>
+  </form>
+</section>
+<section class="mb-4" aria-labelledby="scheduled-snapshots">
+  <div class="d-flex flex-wrap align-items-center gap-2 mb-2"><h2 class="h6 mb-0 me-auto" id="scheduled-snapshots">{% trans "Snapshots" %}</h2><a class="btn btn-sm btn-outline-secondary" target="_top" href="{% url 'instances:snapshot_schedule_new' %}?vm={{ vm.pk }}">{% trans "New schedule" %}</a></div>
+  {% if snapshots %}<div class="list-group">{% for row in snapshots %}<a class="list-group-item list-group-item-action" target="_top" href="{% url 'instances:snapshot_schedule' row.pk %}"><strong>{{ row.name }}</strong> · {{ row.time|time:"H:i" }} · {% blocktrans with keep=row.keep %}{{ keep }} kept{% endblocktrans %}{% if not row.enabled %} · {% trans "Disabled" %}{% endif %}</a>{% endfor %}</div>
+  {% else %}<p class="small text-body-secondary mb-0">{% trans "No schedule takes snapshots of this VM." %}</p>{% endif %}
+</section>
+<section aria-labelledby="scheduled-backups">
+  <div class="d-flex flex-wrap align-items-center gap-2 mb-2"><h2 class="h6 mb-0 me-auto" id="scheduled-backups">{% trans "Backups" %}</h2><a class="btn btn-sm btn-outline-secondary" target="_top" href="{% url 'vmbackups:policies' %}">{% trans "Backup schedules" %}</a></div>
+  {% if backups %}<div class="list-group">{% for row in backups %}<a class="list-group-item list-group-item-action" target="_top" href="{% url 'vmbackups:policy' row.pk %}"><strong>{{ row.name }}</strong> · {{ row.time|time:"H:i" }} · {% blocktrans with keep=row.keep %}{{ keep }} kept{% endblocktrans %}{% if not row.enabled %} · {% trans "Disabled" %}{% endif %}</a>{% endfor %}</div>
+  {% else %}<p class="small text-body-secondary mb-0">{% trans "No schedule backs this VM up." %}</p>{% endif %}
+</section>
+{% endblock %}

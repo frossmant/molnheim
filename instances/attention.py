@@ -12,10 +12,12 @@ from admin.decorators import superuser_only
 from computes.apart import broken
 from computes.models import Compute
 from logs.audit import audit_vm
+from operations.claims import instance_key
 from operations.jobs import action_of
 from operations.models import Operation
 from operations.utils import shown_label
 
+from .activity import percent_done
 from .forecast import filling
 from .models import HostAlarm, Instance, PowerSchedule
 
@@ -53,6 +55,19 @@ def _host(kind, row):
     if kind in ("filling", "together"):
         return row["host"]
     return row.vm.compute if kind == "unprotected" else row.compute
+
+
+def _working(items):
+    """Gives each item of a VM the job that works on it now: what the finding asks for may be on its way."""
+    active = {op.resource: op for op in Operation.objects.filter(state__in=Operation.ACTIVE, resource__startswith=instance_key(""))
+              .only("resource", "kind", "result", "phase", "state", "progress_done", "progress_total").order_by("created_at")}
+    for item in items:
+        row = item["row"]
+        vm = row.vm if item["kind"] == "unprotected" else row if isinstance(row, Instance) else None
+        item["job"] = job = active.get(instance_key(vm.uuid)) if vm else None
+        if job:
+            job.action, job.percent = action_of(job), percent_done(job.progress_done, job.progress_total)
+    return items
 
 
 def listed(rows, outage):
@@ -129,7 +144,7 @@ def attention(request):
         op.critical = op.state == Operation.UNCERTAIN or op.kind == "backup.create"
         op.action, op.display = action_of(op), shown_label(op, request.user)
     return render(request, "attention.html", {
-        "items": listed(rows, outage), "totals": totals, "total": sum(totals.values()), "jobs": len(rows["jobs"])})
+        "items": _working(listed(rows, outage)), "totals": totals, "total": sum(totals.values()), "jobs": len(rows["jobs"])})
 
 
 @superuser_only

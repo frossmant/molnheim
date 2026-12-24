@@ -5,12 +5,16 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 import libvirt
+import yaml
 from accounts.models import UserSSHKey
 from appsettings.settings import get_settings
 from computes.models import Compute
 from django.contrib.auth import get_user_model
 from django.test import TransactionTestCase
+from django.urls import reverse
+from instances import cloudinit
 from instances.jobs import CreateInstance
+from instances.models import CloudTemplate, VMProfile
 from operations.utils import words
 from operations.jobs import Context
 from operations.models import Operation, acquire
@@ -67,6 +71,38 @@ class CloudInitCreateTestCase(TransactionTestCase):
         self.assertEqual(user_data.split(), ["#cloud-config", "ssh_authorized_keys:", "-", "ssh-ed25519", "AAAA", "laptop"])
         cdrom = self.conn.create_instance.call_args.kwargs["volumes"][-1]
         self.assertEqual((cdrom["path"], cdrom["device"], cdrom["bus"]), (SEED, "cdrom", "sata"))
+
+    def test_a_template_sets_the_vm_up(self):
+        template = CloudTemplate.objects.create(name="web", data=(
+            "#cloud-config\nhostname: {{ hostname }}\npackages: [nginx]\nssh_authorized_keys: [ssh-ed25519 CCCC team]\n"
+            "write_files:\n  - path: /etc/motd\n    content: This is {{ vm_name }}\n"))
+        self.assertEqual(self.post(cloud_init=True, cloud_hostname="guest-01", cloud_template=str(template.pk)).status_code, 202)
+        self.run_job()
+        text = self.conn.create_seed.call_args.args[3]
+        self.assertEqual(text.splitlines()[0], "#cloud-config")
+        self.assertEqual(yaml.safe_load(text), {
+            "hostname": "guest-01", "packages": ["nginx"], "ssh_authorized_keys": ["ssh-ed25519 AAAA laptop", "ssh-ed25519 CCCC team"],
+            "write_files": [{"path": "/etc/motd", "content": "This is api-vm"}]})
+        self.assertEqual(VMProfile.objects.get().cloud, text)  # in the VM's settings
+
+    def test_a_template_that_is_gone_is_refused(self):
+        for key in ("999", "x"):
+            self.assertEqual(self.post(cloud_init=True, cloud_template=key).status_code, 400)
+        self.assertFalse(Operation.objects.exists())
+
+    def test_templates_are_kept_by_administrators(self):
+        page, new = reverse("instances:cloud_templates"), reverse("instances:cloud_template_new")
+        for key, (_name, _text, data) in cloudinit.STARTERS.items():
+            self.assertEqual(cloudinit.clean(data), data)
+            self.assertContains(self.client.get(new, {"start": key}), "#cloud-config")
+        self.assertContains(self.client.post(new, {"name": "bad", "data": "packages: ["}), "YAML mapping")
+        self.assertRedirects(self.client.post(new, {"name": "web", "data": "#cloud-config\r\npackages: [nginx]"}), page)
+        row = CloudTemplate.objects.get()
+        self.assertEqual((row.data, row.updated_by), ("#cloud-config\npackages: [nginx]", self.admin.username))
+        self.client.post(reverse("instances:cloud_template", args=[row.pk]), {"delete": "1"})
+        self.assertFalse(CloudTemplate.objects.exists())
+        self.client.force_login(get_user_model().objects.create_user("plain"))
+        self.assertEqual(self.client.get(page).status_code, 403)
 
     def test_selected_identity_and_hostname(self):
         identity = UserSSHKey.objects.create(user=self.admin, keyname="work", keypublic="ssh-ed25519 BBBB work")

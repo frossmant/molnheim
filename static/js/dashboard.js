@@ -126,9 +126,11 @@
     try { savedOrder = JSON.parse(get(orderKey)) || []; } catch {}
     const cards = document.querySelector("[data-widget-group]");
     const outer = widgetList([...document.querySelectorAll("[data-widget], [data-widget-group]")].filter(item => !item.parentElement.closest("[data-widget-group]")), savedOrder[0]);
-    const inner = widgetList([...cards.querySelectorAll("[data-widget]")], savedOrder[1]);
-    inner.box.className = "ms-4";
-    outer.box.querySelector('[data-name="lists"]').append(inner.box);
+    if (cards) {  // the first level's alone
+        const inner = widgetList([...cards.querySelectorAll("[data-widget]")], savedOrder[1]);
+        inner.box.className = "ms-4";
+        outer.box.querySelector('[data-name="lists"]').append(inner.box);
+    }
     menu.append(outer.box);
     const again = document.createElement("button");
     again.type = "button";
@@ -149,7 +151,8 @@
             link.hidden = get("molnheim.favorite." + id + "." + link.dataset.star) !== "1";
             if (!link.hidden) count++;
         });
-        document.getElementById("no-stars").hidden = count > 0;
+        const none = document.getElementById("no-stars");
+        if (none) none.hidden = count > 0;
     }
     favorites();
     window.addEventListener("pageshow", favorites);

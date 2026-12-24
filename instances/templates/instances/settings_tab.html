@@ -30,6 +30,9 @@
                     {% trans "Firmware and boot" %}
                 </button>
             </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#cloud-init" type="button" role="tab" aria-controls="cloud-init" aria-selected="false">{% trans "Cloud-init" %}</button>
+            </li>
             <li role="presentation" class="settings-label">{% trans "Hardware" %}</li>
             <li class="nav-item" role="presentation">
                 <button class="nav-link" data-bs-toggle="tab" data-bs-target="#processor" type="button" role="tab" aria-controls="processor" aria-selected="false">{% trans "Resources" %}</button>
@@ -267,6 +270,28 @@
                 </div>
             </div>
         </div>
+        <div role="tabpanel" class="tab-pane" id="cloud-init">
+            <h2 class="h6">{% trans "User-data of this VM" %}</h2>
+            <p class="small text-body-secondary">{% trans "What cloud-init installs and runs at the guest's first start. Saving it here changes nothing in the guest: attach the ISO to a VM made from a cloud image, or choose a template when you create one." %}</p>
+            <form method="post" action="{% url 'instances:manage' instance.pk %}">{% csrf_token %}
+                <fieldset {% if compute.read_only %}disabled{% endif %}>
+                {% if cloud_templates %}
+                <label class="form-label small" for="cloud-template-fill">{% trans "Fill in from a template" %}</label>
+                <select class="form-select form-select-sm mb-3 w-auto mw-100" id="cloud-template-fill"><option value="">—</option>{% for row in cloud_templates %}<option value="{{ row.pk }}">{{ row.name }}</option>{% endfor %}</select>
+                {{ cloud_texts|json_script:"cloud-template-texts" }}
+                {% endif %}
+                <label class="visually-hidden" for="cloud-user-data">{% trans "Cloud-init user-data" %}</label>
+                <textarea class="form-control font-monospace" id="cloud-user-data" name="cloud" rows="16" maxlength="65536" spellcheck="false" placeholder="#cloud-config">{{ cloud_text }}</textarea>
+                <p class="form-text">{% blocktrans %}Start with <code>#cloud-config</code>. Only administrators can read it here. Keep passwords and tokens out.{% endblocktrans %}</p>
+                <div class="d-flex flex-wrap gap-2">
+                    <button class="btn btn-primary" name="action" value="cloud">{% trans "Save" %}</button>
+                    {% if profile.cloud %}<a class="btn btn-outline-secondary" href="{% url 'instances:manage' instance.pk %}?download=seed">{% trans "Download NoCloud ISO" %}</a>
+                    <a class="btn btn-outline-secondary" href="{% url 'instances:manage' instance.pk %}?download=user-data">{% trans "Download saved user-data" %}</a>{% endif %}
+                    <a class="btn btn-link ms-auto" target="_top" href="{% url 'instances:cloud_templates' %}">{% trans "Edit templates" %}</a>
+                </div>
+                </fieldset>
+            </form>
+        </div>
         <div role="tabpanel" class="tab-pane" id="users">
             <section aria-labelledby="owners-heading">
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
@@ -423,6 +448,18 @@
                     </form>
                     {% endif %}
                 </div>
+                {% if profile %}
+                <div class="list-group-item p-3 p-md-4">
+                    <h2 class="h6 mb-2"><label for="vm-notes">{% trans "Administrators' notes" %}</label></h2>
+                    <form action="{% url 'instances:manage' instance.pk %}" method="post">{% csrf_token %}
+                        <textarea class="form-control" id="vm-notes" name="notes" rows="3" maxlength="8192"{% if compute.read_only %} disabled{% endif %}>{{ profile.notes }}</textarea>
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-2">
+                            <span class="small text-body-secondary">{% trans "Owners of the VM do not see them." %}</span>
+                            <button class="btn btn-primary" name="action" value="notes"{% if compute.read_only %} disabled{% endif %}>{% trans "Save" %}</button>
+                        </div>
+                    </form>
+                </div>
+                {% endif %}
                 {% if tags_form %}
                 <div class="list-group-item p-3 p-md-4">
                     <h2 class="h6 mb-2" id="options-tags"><label for="{{ tags_form.tags.id_for_label }}">{% trans "Tags" %}</label></h2>

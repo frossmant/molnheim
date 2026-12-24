@@ -43,18 +43,20 @@ from libvirt import VIR_DOMAIN_PAUSED, VIR_ERR_NO_DOMAIN, libvirtError
 from logs.audit import audit_vm
 from operations import claims, jobs
 from operations.utils import HOST_BUSY, busy_message, summary
-from molnheim.middleware import allow_panel, error_text, opened_in_panel, same_origin_referer
+from molnheim.middleware import error_text, panel_page, same_origin_referer
 from vrtManager import util
 from vrtManager.instance import BYTES_MAX, IOPS_MAX, USAGE_MAX_WINDOW, VIR_ERR_AGENT_COMMAND_TIMEOUT
 from vrtManager.nodedevs import device_names
-from instances.models import Instance, PowerSchedule
+from instances.models import CloudTemplate, Instance, PowerSchedule, VMProfile
 from instances.activity import activity, blocks_reads, current_job, inventory_activity, percent_done, reservations
 from vmbackups.utils import backup_problem, vm_tab
 
+from .. import cloudinit
 from .. import usage as vm_usage
 from .. import utils
 from ..api.serializers import DestroyOptionsSerializer
 from ..forms import ConsoleForm
+from ..snapshot_review import note_review
 from ..states import STATES, UNKNOWN, allowed_actions
 
 # the VM page waits this long (seconds) for the compute's drbdadm status
@@ -299,6 +301,7 @@ def _limited_summary(vm):
     }
 
 
+@panel_page
 def instance(request, pk):
     if request.GET.get("fragment") == "snapshots":
         vm = get_instance(request.user, pk, perm_type="snapshot")
@@ -307,7 +310,9 @@ def instance(request, pk):
         if current_job(vm):
             return HttpResponse(status=409)
         with vm.proxy.cached_reads():
-            response = render(request, "instances/snapshots_tab.html", {"instance": vm})
+            profile = VMProfile.objects.filter(instance=vm).only("keep").first() if request.user.is_superuser else None
+            note_review(vm.snapshots, profile.keep if profile else 0)
+            response = render(request, "instances/snapshots_tab.html", {"instance": vm, "keep": profile.keep if profile else 0})
         response["Cache-Control"] = "private, no-store"
         return response
     if request.GET.get("fragment") == "backup-check":
@@ -512,10 +517,14 @@ def _instance_page(request, pk, instance, compute, restart_context=None):
     recommendations.sort(key=lambda row: not row["key"].startswith("snapshot-"))
     if agent_issue == "missing" and agent_fix:
         recommendations.remove(agent_fix)
-    # beside a list, in a frame of its page (vm_panel.js)
-    in_panel = opened_in_panel(request)
-    response = render(request, "instance.html", {
-        "in_panel": in_panel,
+    profile, cloud_text, templates = None, None, []
+    if request.user.is_superuser:
+        profile = VMProfile.objects.filter(instance=instance).first() or VMProfile(instance=instance)
+        templates = list(CloudTemplate.objects.all())
+        cloud_text = request.session.pop(f"cloud-init-{instance.pk}", profile.cloud)  # one that was refused is not lost
+    return render(request, "instance.html", {
+        "profile": profile, "cloud_text": cloud_text,
+        "cloud_templates": templates, "cloud_texts": {row.pk: cloudinit.fill(row.data, instance.name, instance.name) for row in templates},
         "show_snapshot_warning": show_snapshot_warning,
         "agent_issue": agent_issue,
         "agent_fix": agent_fix,
@@ -581,7 +590,6 @@ def _instance_page(request, pk, instance, compute, restart_context=None):
         "migrate_refusal": migrate_refusal,
         "job_resource": claims.instance_key(instance.uuid),
     })
-    return allow_panel(response) if in_panel else response
 
 
 def status(request, pk):

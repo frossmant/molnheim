@@ -81,7 +81,9 @@ class PendingEditsTestCase(TestCase):
                          {"snapshots-dialog", "migrate-dialog", "clone-dialog"})
         self.assertTrue(doc.xpath("//*[@id='vm-operations']//a[@data-delete-dialog]"))
         self.assertNotIn("Review destruction", doc.text_content())
-        self.assertTrue(doc.xpath("//*[@id='vm-operations']//a[contains(@href,'#scheduled-power')]"))
+        self.assertTrue(doc.xpath("//*[@id='vm-operations']//a[@data-vm-panel][contains(@href,'/schedule/')]"))
+        self.assertTrue(doc.xpath("//*[@id='vm-operations']//a[@data-vm-panel][contains(@href,'/history/')]"))
+        self.assertTrue(doc.xpath("//*[@id='vm-panel']"))
         with patch("instances.models.wvmInstance") as wvm:
             vm = wvm.return_value
             vm._XMLDesc.return_value = "<domain/>"

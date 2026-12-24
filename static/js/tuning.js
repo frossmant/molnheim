@@ -35,6 +35,7 @@
     list.addEventListener('vm-panel-closed', event => {
         const form = event.target.closest('form');
         const panel = (form?.origin || form)?.closest('[data-review]');
+        event.preventDefault();
         if (event.detail.changed && panel) check(panel);
     });
     // Remediate: the change of one finding, in a dialog

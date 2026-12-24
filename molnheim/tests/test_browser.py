@@ -122,7 +122,9 @@ class BrowserTests(StaticLiveServerTestCase):
                 reverse("networks", args=[self.host.pk]), reverse("instances:create_instance_select_type", args=[self.host.pk]), reverse("balance") + scope,
                 reverse("attention"), reverse("tuning"), reverse("storage_forecast"), reverse("alarms"), reverse("operations:jobs"),
                 reverse("vmbackups:index"), reverse("vmbackups:policies"), reverse("vmbackups:policy", args=[self.policy.pk]),
-                reverse("instances:snapshot_schedules"), reverse("instances:snapshot_schedule", args=[self.snapshots.pk]),
+                reverse("index") + "?customer=Example", reverse("index") + "?customer=Example&site=Site&cluster=Main",
+                reverse("instances:cloud_templates"), reverse("instances:cloud_template_new") + "?start=web",
+                reverse("instances:scheduled", args=[self.vm.pk]), reverse("instances:snapshot_schedules"), reverse("instances:snapshot_schedule", args=[self.snapshots.pk]),
                 reverse("accounts:profile"), reverse("appsettings")]
 
     def open(self, look, signed_in=True):
@@ -185,7 +187,7 @@ class BrowserTests(StaticLiveServerTestCase):
         page.click('[data-name="Host health"] [data-up]')
         page.reload()
         order = page.eval_on_selector_all("[data-widget]", "all => all.map(one => one.dataset.widget)")
-        self.assertLess(order.index("Host health"), order.index("Overview"))
+        self.assertLess(order.index("Host health"), order.index("Levels"))
 
     def test_a_rule_is_chosen_for_a_new_vm(self):
         rule = Cluster.objects.get(name="Main").apart_rules.create(name="DCs")

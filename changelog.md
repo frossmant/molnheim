@@ -48,6 +48,10 @@
 - Show grey lines where something is being read, and say on an empty page what it is for, with one button to begin.
 - Keep a VM's name, state, buttons and tabs in view while its page scrolls. The Console button is among them, Suspend is under Power, and Settings opens at the side with the page behind it, as Snapshots, Migrate and Clone do.
 - Keep the migration panel's width when its options open. They are a list with a switch at the end of each row, those that can lose data last; what is on shows beside the closed heading, and the Migrate button stays in reach.
+- Give the dashboard levels: every organization, its sites, their clusters and a cluster's hosts, each with the CPU, memory and storage in use below it, its alarms and the last day.
+- Show a backup or another job that runs on a VM on its row under Needs attention, and drop the row once the finding no longer holds.
+- Break up a VM's Manage page: notes and cloud-init are in its settings, Scheduled tasks and Settings history open from Operations, and snapshots to review are marked in Snapshots. The comparison with a saved baseline is gone; Settings history and the notifications tell of changes.
+- Keep cloud-init templates under Administration, and choose one to set a new VM up at its first start.
 - Line up the menu's icons, also when it shows icons only, and give the top bar the same entries as the sidebar.
 - Give the display adapter a Graphics section of its own in a VM's settings, name the console's Console, and align the menu and the sections.
 - Open a VM's settings beside the Health page rather than leave it, and read the VM again when they are closed.

@@ -2,8 +2,10 @@ from django.urls import path
 
 from . import own_vm, views
 from .views.drift import keep_running
+from .cloudinit import template as cloud_template
+from .cloudinit import templates as cloud_templates
 from .views.history import history, restore_settings
-from .views.manage import manage
+from .views.manage import manage, scheduled
 from .views.quick import quick_action
 from .views.restart import restart_vm
 from .views.hardware import rename_vm
@@ -20,6 +22,10 @@ urlpatterns = [
     path("", views.index, name="index"),
     path("<int:pk>/rename/", rename_vm, name="rename_vm"),
     path("<int:pk>/manage/", manage, name="manage"),
+    path("<int:pk>/schedule/", scheduled, name="scheduled"),
+    path("cloud-init/", cloud_templates, name="cloud_templates"),
+    path("cloud-init/new/", cloud_template, name="cloud_template_new"),
+    path("cloud-init/<int:pk>/", cloud_template, name="cloud_template"),
     path("<int:pk>/hardware/disk/add/", add_disk, name="add_own_disk"),
     path("<int:pk>/hardware/disk/remove/", remove_disk, name="remove_own_disk"),
     path("<int:pk>/hardware/card/add/", add_card, name="add_own_card"),

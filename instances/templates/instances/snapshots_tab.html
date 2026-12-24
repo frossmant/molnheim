@@ -91,7 +91,7 @@
                         <div class="me-auto text-break">
                             <strong>{{ snap.name }}</strong> <span class="small text-body-secondary text-nowrap ms-1">{{ snap.date|when }}</span>
                             {% if snap.description %}<div>{{ snap.description }}</div>{% endif %}
-                            <div class="small text-body-secondary">{% if snap.external %}{% trans "external" %}{% if snap.memory %}, {% trans "with memory" %}{% endif %}{% else %}{% trans "internal" %}{% endif %}{% if snap.current %}; <span class="text-body">{% trans "the VM goes on from this one" %}</span>{% endif %}</div>
+                            <div class="small text-body-secondary">{% if snap.external %}{% trans "external" %}{% if snap.memory %}, {% trans "with memory" %}{% endif %}{% else %}{% trans "internal" %}{% endif %}{% if snap.current %}; <span class="text-body">{% trans "the VM goes on from this one" %}</span>{% endif %}{% if snap.branch %}; {% blocktrans with name=snap.branch %}taken after {{ name }}{% endblocktrans %}{% endif %}{% if snap.review %} <span class="badge text-bg-warning">{% trans "Review for removal" %}</span>{% endif %}</div>
                         </div>
                         {% if snap.external %}
                         <form action="{% url 'instances:revert_external_snapshot' instance.id %}" method="post">{% csrf_token %}{% submission_key %}
@@ -132,6 +132,14 @@
                 {% endif %}
             </div>
             {% if instance.internal_snapshots and instance.status != 5 %}<p class="small text-body-secondary mt-1 mb-0">{% trans "Shut the VM down to revert to an internal snapshot." %}</p>{% endif %}
+            {% if request.user.is_superuser and instance.internal_snapshots or keep %}
+            <form method="post" action="{% url 'instances:manage' instance.pk %}" class="d-flex flex-wrap align-items-center gap-2 border-top mt-3 pt-3">{% csrf_token %}
+                <label for="snapshot-keep">{% trans "Internal snapshots to keep" %}</label>
+                <input class="form-control form-control-sm w-auto" type="number" id="snapshot-keep" name="keep" min="0" max="1000" value="{{ keep }}" aria-describedby="snapshot-keep-help">
+                <button class="btn btn-sm btn-outline-primary" name="action" value="keep">{% trans "Save" %}</button>
+                <span class="small text-body-secondary w-100" id="snapshot-keep-help">{% trans "Older ones without a later snapshot are marked for review. Nothing is deleted by itself. 0 turns it off." %}</span>
+            </form>
+            {% endif %}
             <p class="small text-body-secondary mt-2 mb-0">{% trans "A VM with snapshots cannot be migrated." %}{% if request.user.is_superuser %} <a href="{% url 'instances:snapshot_schedule_new' %}?vm={{ instance.pk }}">{% trans "Take them by a schedule" %}</a>{% endif %}</p>
         </div>
     </div>

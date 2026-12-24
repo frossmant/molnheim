@@ -32,7 +32,8 @@ from computes import automation
 from computes.models import Compute
 from instances import addresses, utils
 from instances.activity import require_idle
-from instances.models import Instance
+from instances.cloudinit import chosen, user_data as cloud_data
+from instances.models import Instance, VMProfile
 from instances.monitoring import sample
 from instances.schedules import run_schedules
 from instances.states import state_reason
@@ -322,6 +323,7 @@ def record_vm(op, owner):
         if owner and op.user_id:
             UserInstance.objects.get_or_create(instance=vm, user_id=op.user_id,
                                                defaults={"is_delete": True, "is_change": True, "is_vnc": True})
+        return vm
 
 
 def vm_outcome(op, owner, volumes, pools=None):
@@ -1119,6 +1121,7 @@ class CreateInstance(Kind):
             raise util.OperationError(_("A CD-ROM cannot use the %(bus)s bus"), bus=data["add_cdrom"])
         if data["cloud_init"]:
             _cloud_keys(user, data)
+            chosen(data)
             if data["add_cdrom"] == "None":
                 raise util.OperationError(_("The cloud-init seed is read from a CD-ROM: choose its bus"))
             pool = conn.get_storage(_seed_pool(data))
@@ -1249,8 +1252,12 @@ class CreateInstance(Kind):
             if data["cloud_init"]:
                 ctx.set_phase(gettext_noop("Writing the cloud-init seed"))
                 keys = _cloud_keys(op.user, data)
-                user_data = render_to_string("user_data", {"instance_keys": keys})
                 hostname = data.get("cloud_hostname") or data["name"]
+                if recipe := chosen(data):
+                    user_data = cloud_data(recipe, keys, data["name"], hostname)
+                    ctx.record_intent(cloud_template=recipe.name)
+                else:
+                    user_data = render_to_string("user_data", {"instance_keys": keys})
                 seed = conn.create_seed(_seed_pool(data), op.intent["uuid"], hostname, user_data)
                 created.append(seed)
                 volume_list.append(volume(seed, "cdrom", data["add_cdrom"]))
@@ -1308,7 +1315,9 @@ class CreateInstance(Kind):
                 raise util.OperationError(_("%(error)s. Remove these volumes by hand: %(volumes)s"),
                                           error=err, volumes=", ".join(leftovers)) from err
             raise
-        record_vm(op, owner="quota" in op.intent)
+        vm = record_vm(op, owner="quota" in op.intent)
+        if op.intent.get("cloud_template"):  # what it was set up with, in its settings
+            VMProfile.objects.update_or_create(instance=vm, defaults={"cloud": user_data})
         return {}
 
     def reconcile(self, op):

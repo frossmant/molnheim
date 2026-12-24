@@ -422,6 +422,16 @@
                                     <div id="vm_cloud_init_help" class="form-text">{% trans "The hostname and your SSH keys on the CD-ROM, for cloud images" %}</div>
                                 </div>
                                 <div id="cloud-options" class="mt-2">
+                                    {% if cloud_templates %}
+                                    <label for="cloud_template" class="form-label">{% trans "Cloud-init template" %}</label>
+                                    <select class="form-select" id="cloud_template" name="cloud_template" aria-describedby="cloud-template-help">
+                                        <option value="">{% trans "None: the hostname and SSH keys alone" %}</option>
+                                        {% for row in cloud_templates %}<option value="{{ row.pk }}"{% if vm_form.cloud_template.value == row.pk|stringformat:"s" %} selected{% endif %}>{{ row.name }}{% if row.description %} · {{ row.description }}{% endif %}</option>{% endfor %}
+                                    </select>
+                                    <div id="cloud-template-help" class="form-text mb-2">{% trans "Installs and sets up the VM at its first start." %}{% if request.user.is_superuser %} <a href="{% url 'instances:cloud_templates' %}">{% trans "Edit templates" %}</a>{% endif %}</div>
+                                    {% elif request.user.is_superuser %}
+                                    <p class="form-text mt-0"><a href="{% url 'instances:cloud_templates' %}">{% trans "Make a cloud-init template" %}</a> {% trans "to install packages and run commands at the first start." %}</p>
+                                    {% endif %}
                                     <label for="cloud_hostname" class="form-label">{% trans "Cloud-init hostname" %}</label>
                                     <input id="cloud_hostname" name="cloud_hostname" class="form-control" maxlength="63" value="{{ vm_form.cloud_hostname.value|default:'' }}" placeholder="{% trans 'Use VM name' %}">
                                     {% field_error vm_form.cloud_hostname "cloud_hostname" %}

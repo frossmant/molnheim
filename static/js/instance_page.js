@@ -81,29 +81,6 @@
         read();
     });
 
-    const schedule = document.querySelector("[data-schedule-dialog]");
-    schedule?.addEventListener("click", event => {
-        if (event.ctrlKey || event.metaKey || event.shiftKey) return;
-        event.preventDefault();
-        const dialog = document.getElementById("schedule-dialog");
-        const body = dialog.querySelector(".modal-body");
-        async function read() {
-            const notice = panelFeedback.notice(body);
-            panelFeedback.loading(notice);
-            try {
-                const heading = await panelFeedback.fragment(schedule.href, "#scheduled-power");
-                const fields = heading.nextElementSibling;
-                if (!fields?.querySelector("form")) throw Error();
-                for (const form of fields.querySelectorAll("form")) form.action = schedule.href;
-                if (notice.isConnected) body.replaceChildren(fields);
-            } catch {
-                panelFeedback.failed(notice, read);
-            }
-        }
-        bootstrap.Modal.getOrCreateInstance(dialog).show(schedule);
-        read();
-    });
-
     // Open the tab whose control targets "#<pane id>"
     function show_tab(target) {
         var controls = document.querySelectorAll('[data-bs-target], a[data-bs-toggle][href]');
@@ -198,6 +175,12 @@
     on("os-details-button", "click", get_osinfo);
     on("osinfo-tab", "click", get_osinfo);
     on("clone-button", "click", () => show_tab('#clone'));
+
+    // Cloud-init: a template is a start for the VM's own user-data
+    on("cloud-template-fill", "change", event => {
+        const text = JSON.parse(document.getElementById("cloud-template-texts").textContent)[event.target.value];
+        if (text) document.getElementById("cloud-user-data").value = text;
+    });
 
     if (summary.dataset.vdiUrl) {
         on("access-tab", "shown.bs.tab", async function () {

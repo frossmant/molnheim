@@ -1,7 +1,7 @@
 const healthFilters = (() => {
     const bar = document.getElementById('health-filters');
     const selects = [...bar.querySelectorAll('[data-filter]')];
-    const scopes = [...document.querySelectorAll('[data-scope]')];
+    const scopes = () => [...document.querySelectorAll('[data-scope]')];  // a list may be read again (attention.js)
     const severity = bar.querySelector('[data-filter=severity]');
     const location = selects.filter(s => s !== severity);
     const matches = (row, fields = location) => fields.every(s => !s.value || row.dataset[s.dataset.filter] === s.value);
@@ -15,7 +15,7 @@ const healthFilters = (() => {
     function update() {
         for (const [index, select] of location.entries()) {
             const previous = select.value;
-            const eligible = scopes.filter(row => matches(row, location.slice(0, index)));
+            const eligible = scopes().filter(row => matches(row, location.slice(0, index)));
             const names = new Set(eligible.map(row => row.dataset[select.dataset.filter]).filter(Boolean));
             select.length = 1;
             for (const name of [...names].sort((a,b) => a.localeCompare(b))) select.add(new Option(name, name));
@@ -44,7 +44,7 @@ const healthFilters = (() => {
                 while (next?.hidden && next.hasAttribute('data-scope')) next = next.nextElementSibling;
                 heading.hidden = !next?.hasAttribute('data-scope');
             }
-            report(scopes.filter(row => !row.hidden).length, scopes.length);
+            report(scopes().filter(row => !row.hidden).length, scopes().length);
         }
     }
     bar.addEventListener('change', update);
@@ -56,5 +56,5 @@ const healthFilters = (() => {
     if (qemu) new MutationObserver(update).observe(qemu, {childList:true});
     bar.hidden = false;
     update();
-    return {bar, matches, accepts, report};
+    return {bar, matches, accepts, report, update};
 })();

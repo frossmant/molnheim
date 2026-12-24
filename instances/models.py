@@ -655,6 +655,9 @@ class HostSample(models.Model):
     memory = models.PositiveSmallIntegerField(null=True)
     storage = models.PositiveSmallIntegerField(null=True)  # space used in the fullest active pool, %
     disk_io = models.FloatField(null=True)  # what its VMs read and write together, MB/s
+    # how large the host is: what the levels of the dashboard weigh cpu and memory by
+    cores = models.PositiveIntegerField(null=True)
+    ram = models.BigIntegerField(null=True)  # bytes
     warnings = models.JSONField(default=list)
     hardware = models.JSONField(default=dict)
     temperature = models.FloatField(null=True)
@@ -731,6 +734,22 @@ class VMProfile(models.Model):
     cloud = models.TextField(blank=True)
     keep = models.PositiveSmallIntegerField(default=0)
     baseline = models.JSONField(default=dict)
+
+
+class CloudTemplate(models.Model):
+    """Cloud-init user-data to set new VMs up with, kept under Administration (instances.cloudinit)."""
+
+    name = models.CharField(_("name"), max_length=64, unique=True)
+    description = models.CharField(_("description"), max_length=200, blank=True)
+    data = models.TextField()
+    updated_at = models.DateTimeField(auto_now=True)
+    updated_by = models.CharField(max_length=150, blank=True, default="", editable=False)
+
+    class Meta:
+        ordering = ["name"]
+
+    def __str__(self):
+        return self.name
 
 
 class SavedConfig(models.Model):

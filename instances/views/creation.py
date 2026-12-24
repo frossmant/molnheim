@@ -22,7 +22,7 @@ from vrtManager import util
 from vrtManager.create import cpu_choices, wvmCreate
 from vrtManager.nodedevs import check_hostdevs
 from ..forms import FlavorForm, NewVMForm
-from ..models import Flavor, Instance
+from ..models import CloudTemplate, Flavor, Instance
 from . import CDROM_BUSES, from_script, get_safe_redirect
 
 
@@ -209,6 +209,7 @@ def create_instance(request, compute_id, arch, machine):
             "net_models_host": conn.get_network_models(arch),
             "storages": storages,
             "cloud_keys": UserSSHKey.objects.filter(user=request.user).only("keyname").order_by("keyname"),
+            "cloud_templates": CloudTemplate.objects.only("name", "description"),
             "input_device_buses": ["default", "virtio", "usb"],
             "dom_caps": dom_caps,
             "virtio_support": virtio_support,

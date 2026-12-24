@@ -64,7 +64,6 @@
                     {% if show_settings %}
                     <button type="button" class="btn btn-sm btn-outline-secondary" id="settings-tab" aria-controls="settings-dialog" data-operation data-bs-target="#settings" aria-haspopup="dialog">{% bs_icon 'gear-wide-connected' %} {% trans "Settings" %}</button>
                     {% endif %}
-                    {% if request.user.is_superuser %}<a data-job-action class="btn btn-sm btn-outline-secondary" href="{% url 'instances:manage' instance.pk %}" title="{% trans "Manage" %}" aria-label="{% trans "Manage" %}"><i class="bi bi-sliders" aria-hidden="true"></i></a>{% endif %}
                     <a class="btn btn-sm btn-outline-secondary" href="{% url 'instances:instance' instance.id %}" title="{% trans "Refresh" %}" aria-label="{% trans "Refresh" %}">{% bs_icon 'arrow-clockwise' %}</a>
                 </div>
             </div>
@@ -152,7 +151,8 @@
                         </li>
                         {% endif %}
                         {% if request.user.is_superuser and not instance.is_template %}
-                        <li><a class="dropdown-item" data-schedule-dialog aria-haspopup="dialog" href="{% url 'instances:manage' instance.pk %}#scheduled-power"><i class="bi bi-clock" aria-hidden="true"></i> {% trans "Scheduled power" %}</a></li>
+                        <li><a class="dropdown-item" data-vm-panel="{{ instance.name }}" aria-haspopup="dialog" href="{% url 'instances:scheduled' instance.pk %}"><i class="bi bi-clock" aria-hidden="true"></i> {% trans "Scheduled tasks" %}</a></li>
+                        <li><a class="dropdown-item" data-vm-panel="{{ instance.name }}" aria-haspopup="dialog" href="{% url 'instances:history' instance.pk %}"><i class="bi bi-clock-history" aria-hidden="true"></i> {% trans "Settings history" %}</a></li>
                         {% endif %}
                         {% if can_delete and not instance.protected %}
                         <li><a class="dropdown-item text-danger" data-delete-dialog aria-haspopup="dialog" href="{% url 'instances:destroy' instance.pk %}"><i class="bi bi-trash" aria-hidden="true"></i> {% trans "Delete Virtual Machine" %}</a></li>
@@ -191,12 +191,12 @@
             {% if can_clone %}{% include "instances/operation_dialog.html" with operation="clone" heading=_("Clone") pane="instances/clone_tab.html" %}{% endif %}
     {% if request.user.is_superuser and not instance.is_template %}
     {% if can_delete and not instance.protected %}{% include "instances/operation_dialog.html" with operation="delete" heading=_("Delete Virtual Machine") %}{% endif %}
-    {% include "instances/operation_dialog.html" with operation="schedule" heading=_("Scheduled power") %}
     {% endif %}
     {# below the tabs for one who has no Overview tab, which shows them #}
     {% if notice_count and instance.is_template or notice_count and not can_see_details %}{% include 'instances/notifications.html' %}{% endif %}
 
     </div>
+    {% if request.user.is_superuser and not request.in_panel %}{% include "vm_panel.html" %}{% endif %}
 {% endblock %}
 {% block script %}
 <script src="{% static 'js/vm_job_status.js' %}" defer></script>

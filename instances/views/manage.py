@@ -1,22 +1,26 @@
-"""Administrator tools for persistent VM configuration and scheduled actions."""
-import yaml
+"""What an administrator keeps for a VM beside its libvirt settings: notes, cloud-init user-data, how many snapshots
+to keep, and its scheduled tasks. The forms are in the VM's settings, its Snapshots and its Scheduled tasks."""
 from django import forms
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied
-from django.http import HttpResponse, HttpResponseBadRequest, JsonResponse
+from django.db.models import Q
+from django.http import Http404, HttpResponse, HttpResponseBadRequest, JsonResponse
 from django.shortcuts import redirect, render
 from django.views.decorators.cache import never_cache
 from django.views.decorators.debug import sensitive_post_parameters
-from django.views.decorators.http import require_http_methods
-from libvirt import libvirtError
-
+from django.urls import reverse
+from django.views.decorators.http import require_GET, require_http_methods
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 from admin.decorators import superuser_only
-from instances.models import PowerSchedule, VMProfile
+from instances import cloudinit
+from instances.models import PowerSchedule, SnapshotPolicy, VMProfile
+from instances.snapshot_review import snapshot_tree
 from logs.audit import audit_vm
+from molnheim.middleware import panel_page, same_origin_referer
+from vmbackups.models import BackupPolicy
 from vrtManager.create import nocloud_seed
-from . import get_instance
+from . import _back, get_instance
 from .restart import due_time
 
 
@@ -37,40 +41,7 @@ class ProfileForm(forms.ModelForm):
         return value
 
     def clean_cloud(self):
-        text = self.cleaned_data["cloud"].replace("\r\n", "\n")
-        if not text.strip():
-            return ""
-        try:
-            if text.splitlines()[0] == "#cloud-config" and isinstance(yaml.safe_load(text), dict):
-                return text
-        except (yaml.YAMLError, ValueError, RecursionError):
-            pass
-        raise forms.ValidationError(_("Start with #cloud-config and provide a YAML mapping."))
-
-
-def snapshot_tree(snapshots, keep):
-    """Render a forest including missing parents and cycles, without recursion."""
-    names = {s["name"] for s in snapshots}
-    children = {}
-    for snap in snapshots:
-        parent = snap.get("parent")
-        children.setdefault(parent if parent in names else "", []).append(snap)
-    internal = [s for s in snapshots if not s.get("external")]
-    protected = {s["name"] for s in internal[:keep]}
-    seen, rows = set(), []
-    for root in children.get("", []) + snapshots:
-        stack = [(root, 0)]
-        while stack:
-            snap, depth = stack.pop()
-            name = snap["name"]
-            if name in seen:
-                continue
-            seen.add(name)
-            review = (keep > 0 and name not in protected and not snap.get("current")
-                      and not snap.get("children") and not snap.get("external"))
-            rows.append((snap, "│  " * min(10, depth) + ("└─ " if depth else ""), review))
-            stack.extend((child, depth + 1) for child in reversed(children.get(name, [])))
-    return rows
+        return cloudinit.clean(self.cleaned_data["cloud"])
 
 
 def configuration(vm):
@@ -83,13 +54,18 @@ def configuration(vm):
     return result
 
 
+TABS = {"notes": "options", "cloud": "cloud-init", "keep": "snapshots"}
+
+
 @superuser_only
 @sensitive_post_parameters("cloud", "notes")
 @never_cache
 @require_http_methods(["GET", "POST"])
 def manage(request, pk, *, native=False):
     def saved():
-        return JsonResponse({"saved": True}) if native else redirect("instances:manage", pk)
+        if native:
+            return JsonResponse({"saved": True})
+        return redirect(same_origin_referer(request, reverse("instances:scheduled", args=[pk])))
 
     vm = get_instance(request.user, pk, perm_type="change" if request.method == "POST" else "view")
     profile = VMProfile.objects.filter(instance=vm).first() or VMProfile(instance=vm)
@@ -104,6 +80,18 @@ def manage(request, pk, *, native=False):
     form = ProfileForm(instance=profile)
     if request.method == "POST":
         action = request.POST.get("action")
+        if action in TABS and not native:  # one of the three alone, from its own form
+            form = ProfileForm({"notes": profile.notes, "cloud": profile.cloud, "keep": profile.keep, action: request.POST.get(action, "")},
+                               instance=profile)
+            if form.is_valid():
+                with audit_vm(request, vm, {"notes": "save notes", "cloud": "save cloud-init user-data", "keep": "save snapshots to keep"}[action]):
+                    VMProfile.objects.update_or_create(instance=vm, defaults={action: form.cleaned_data[action]})
+                messages.success(request, _("VM settings saved."))
+            else:
+                messages.error(request, " ".join(error for errors in form.errors.values() for error in errors))
+                if action == "cloud":
+                    request.session[f"cloud-init-{vm.pk}"] = request.POST.get("cloud", "")[:cloudinit.LONGEST]
+            return _back(request, pk, TABS[action])
         if action == "save":
             form = ProfileForm(request.POST, instance=profile)
             if form.is_valid():
@@ -150,15 +138,20 @@ def manage(request, pk, *, native=False):
             data["snapshots"] = [dict(snap, review=review)
                                  for snap, _branch, review in snapshot_tree(vm.snapshots, profile.keep)]
         return JsonResponse(data)
-    rows, tree = [], []
-    try:
-        current = configuration(vm)
-        before = profile.baseline
-        rows = [(k, before.get(k, "—"), current.get(k, "—"), bool(before) and before.get(k) != current.get(k))
-                for k in sorted(before.keys() | current.keys())]
-        tree = snapshot_tree(vm.snapshots, profile.keep)
-    except libvirtError:
-        messages.warning(request, _("Some host data is unavailable. Saved settings are still accessible."))
-    return render(request, "instances/manage.html", {
-        "vm": vm, "profile": profile, "form": form, "rows": rows, "tree": tree,
-        "schedules": PowerSchedule.objects.filter(instance=vm).order_by("due")})
+    return redirect(reverse("instances:instance", args=[pk]) + "#options")  # its parts are on the VM's page
+
+
+@panel_page
+@superuser_only
+@never_cache
+@require_GET
+def scheduled(request, pk):
+    """Scheduled tasks: when the VM is started, shut down or restarted, and the schedules that snapshot or back it up."""
+    vm = get_instance(request.user, pk, perm_type="view")
+    if vm.is_template:
+        raise Http404
+    tags = vm.tags.all()
+    return render(request, "instances/scheduled.html", {
+        "vm": vm, "schedules": PowerSchedule.objects.filter(instance=vm).order_by("due"),
+        "snapshots": SnapshotPolicy.objects.filter(Q(instances=vm) | Q(tag__in=tags)).distinct().order_by("name"),
+        "backups": BackupPolicy.objects.filter(Q(instances=vm) | Q(tag__in=tags) | Q(compute=vm.compute)).distinct().order_by("name")})

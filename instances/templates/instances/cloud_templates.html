@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% load i18n common_tags %}
+{% block title %}{% trans "Cloud-init" %}{% endblock %}
+{% block page_heading %}{% trans "Administration" %}{% endblock %}
+{% block page_heading_extra %}<a class="btn btn-primary" href="{% url 'instances:cloud_template_new' %}"><i class="bi bi-plus-lg" aria-hidden="true"></i> {% trans "New template" %}</a>{% endblock %}
+{% block content %}
+<p class="text-body-secondary">{% trans "A template installs packages, writes files and runs commands at a new VM's first start. Choose it when you create a VM from a cloud image." %}</p>
+{% if templates %}
+<div class="list-group mb-4">
+  {% for template in templates %}
+  <a class="list-group-item list-group-item-action d-flex flex-wrap gap-2 align-items-center" href="{% url 'instances:cloud_template' template.pk %}">
+    <span class="me-auto text-break"><strong>{{ template.name }}</strong>{% if template.description %}<span class="d-block small text-body-secondary">{{ template.description }}</span>{% endif %}</span>
+    <span class="small text-body-secondary">{{ template.updated_at|when }}{% if template.updated_by %} · {{ template.updated_by }}{% endif %}</span>
+  </a>
+  {% endfor %}
+</div>
+{% endif %}
+<h2 class="h6">{% trans "Start from an example" %}</h2>
+<div class="fleet-grid">
+  {% for starter in starters %}
+  <a class="fleet-tile text-decoration-none" href="{% url 'instances:cloud_template_new' %}?start={{ starter.key }}"><span class="text-body">{{ starter.name }}</span><small>{{ starter.text }}</small></a>
+  {% endfor %}
+</div>
+{% endblock %}

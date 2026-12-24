@@ -8,6 +8,7 @@ from unittest.mock import PropertyMock, patch
 
 from lxml import html
 from django.contrib.auth import get_user_model
+from django.contrib.messages import get_messages
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
@@ -219,14 +220,17 @@ class DashboardTests(TestCase):
     @patch.object(Instance, "snapshots", new_callable=PropertyMock, return_value=[])
     @patch("instances.views.manage.configuration", return_value={"CPU": 2})
     def test_admin_tools(self, config, snaps):
-        self.client.post(self.url, {"action": "baseline"})
-        config.return_value = {"CPU": 4}
-        self.assertContains(self.client.get(self.url), "Changed")
-        form = {"action": "save", "notes": "private text", "keep": 3, "cloud": "bad"}
-        self.assertContains(self.client.post(self.url, form), "YAML mapping")
-        form["cloud"] = "#cloud-config\npackages: [curl]"
-        self.assertEqual(self.client.post(self.url, form).status_code, 302)
-        self.assertEqual(VMProfile.objects.get().keep, 3)
+        page = reverse("instances:instance", args=[self.vm.pk])
+        self.assertRedirects(self.client.get(self.url), page + "#options", fetch_redirect_response=False)
+        refused = self.client.post(self.url, {"action": "cloud", "cloud": "bad"})
+        self.assertRedirects(refused, page + "#cloud-init", fetch_redirect_response=False)
+        self.assertIn("YAML mapping", str(list(get_messages(refused.wsgi_request))[0]))
+        self.assertEqual(self.client.session[f"cloud-init-{self.vm.pk}"], "bad")  # shown again, to correct it
+        form = {"cloud": "#cloud-config\npackages: [curl]"}
+        for action, data in (("cloud", form), ("notes", {"notes": "private text"}), ("keep", {"keep": 3})):
+            self.assertEqual(self.client.post(self.url, {"action": action, **data}).status_code, 302)
+        profile = VMProfile.objects.get()  # each form saves its own part
+        self.assertEqual((profile.keep, profile.notes, profile.cloud), (3, "private text", form["cloud"]))
         response = self.client.get(self.url + "?download=user-data")
         self.assertEqual(response.content.decode(), form["cloud"])
         self.assertIn("attachment", response["Content-Disposition"])
@@ -235,6 +239,62 @@ class DashboardTests(TestCase):
         self.assertEqual(label, "cidata")
         self.assertEqual(files["user-data"], form["cloud"])
         self.assertEqual(json.loads(files["meta-data"])["instance-id"], self.vm.uuid)
+
+    def test_scheduled_tasks_shows_the_schedules_of_the_vm(self):
+        from instances.models import SnapshotPolicy
+
+        page = reverse("instances:scheduled", args=[self.vm.pk])
+        for name, chosen in (("nightly", True), ("other", False)):
+            policy = SnapshotPolicy.objects.create(name=name, time="02:00", owner=self.admin)
+            if chosen:
+                policy.instances.add(self.vm)
+        self.client.post(self.url, {"action": "schedule", "power": "start", "due": "2099-01-01T03:00"}, HTTP_REFERER="http://testserver" + page)
+        response = self.client.get(page)
+        self.assertContains(response, "nightly")
+        self.assertNotContains(response, "other")
+        self.assertContains(response, 'value="cancel"')
+        self.assertEqual(response["X-Frame-Options"], "DENY")
+        self.assertEqual(self.client.get(page + "?panel=1")["X-Frame-Options"], "SAMEORIGIN")
+        self.assertNotContains(self.client.get(page + "?panel=1"), "molnheim-nav")
+        self.client.force_login(get_user_model().objects.create_user("plain"))
+        self.assertEqual(self.client.get(page).status_code, 403)
+
+    def test_the_levels_go_from_the_organizations_to_the_hosts(self):
+        from instances.models import PoolSample
+
+        Compute.objects.filter(pk=self.host.pk).update(customer="Acme", datacenter="North", cluster="A")
+        near = Compute.objects.create(name="near", hostname="192.0.2.2", type=4, login="r", password="x", customer="Acme", datacenter="North", cluster="A")
+        far = Compute.objects.create(name="far", hostname="192.0.2.3", type=4, login="r", password="x", customer="Other", datacenter="South", cluster="B")
+        for host, cpu, cores in ((self.host, 10, 30), (near, 90, 10), (far, 50, 8)):
+            HostSample.objects.create(compute=host, online=True, cpu=cpu, memory=50, cores=cores, ram=100)
+            PoolSample.objects.create(compute=host, name="nas", day=timezone.localdate(), capacity=1000, used=400)
+        level = self.client.get("/").context["level"]
+        self.assertEqual([(card["name"], card["hosts"], card["vms"]) for card in level["cards"]], [("Acme", 2, 1), ("Other", 1, 0)])
+        acme = level["cards"][0]["use"]
+        self.assertEqual((acme["cpu"], acme["cores"], acme["memory"], acme["ram"]), (30, 40, 50, 200))  # each host by its size
+        self.assertEqual((acme["capacity"], acme["used"]), (1000, 400))  # one share, on both hosts
+        site = self.client.get("/", {"customer": "Acme"})
+        self.assertEqual([card["name"] for card in site.context["level"]["cards"]], ["North"])
+        self.assertContains(site, "customer=Acme&amp;site=North")
+        last = self.client.get("/", {"customer": "Acme", "site": "North", "cluster": "A"})
+        self.assertEqual({host.name for host in last.context["hosts"]}, {"private-host", "near"})
+        self.assertFalse(last.context["level"]["cards"])
+        self.assertContains(last, 'data-widget="Host health"')
+        self.assertEqual(self.client.get("/", {"customer": "Nobody"}).status_code, 200)
+
+    def test_a_finding_shows_the_job_that_works_on_its_vm(self):
+        from operations.claims import instance_key
+
+        Instance.objects.filter(pk=self.vm.pk).update(agent_issue="missing")
+        page = reverse("attention")
+        self.assertNotContains(self.client.get(page), "data-working")
+        op = Operation.objects.create(kind="backup.create", resource=instance_key(self.vm.uuid), resource_label="private-host/private-vm",
+                                      state=Operation.RUNNING, progress_done=1, progress_total=4)
+        response = self.client.get(page)
+        self.assertContains(response, "Backup in progress")
+        self.assertContains(response, reverse("operations:job", args=[op.pk]))
+        Operation.objects.update(state=Operation.SUCCEEDED)
+        self.assertNotContains(self.client.get(page), "data-working")
 
     def test_review_only_old_internal_leaves(self):
         snaps = [{"name": "new", "current": True}, {"name": "remote", "external": True},

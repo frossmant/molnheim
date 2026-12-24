@@ -1,0 +1,13 @@
+{% load i18n common_tags %}
+{# what the hosts of the level use together, each by its size #}
+<div class="level-use mb-3">
+  <div class="fleet-tile"><span><i class="bi bi-cpu"></i>{% trans "CPU" %}</span><strong>{% if use.cpu is None %}—{% else %}{{ use.cpu|percent }}{% endif %}</strong>
+    <div class="progress"><div class="progress-bar{% if use.cpu >= 90 %} bg-danger{% elif use.cpu >= 75 %} bg-warning{% endif %}" style="width:{{ use.cpu|default_if_none:0 }}%"></div></div>
+    <small>{% if use.cores %}{% blocktrans with cores=use.cores %}of {{ cores }} logical CPUs{% endblocktrans %}{% else %}{% trans "in use" %}{% endif %}</small></div>
+  <div class="fleet-tile"><span><i class="bi bi-memory"></i>{% trans "Memory" %}</span><strong>{% if use.memory is None %}—{% else %}{{ use.memory|percent }}{% endif %}</strong>
+    <div class="progress"><div class="progress-bar{% if use.memory >= 90 %} bg-danger{% elif use.memory >= 75 %} bg-warning{% endif %}" style="width:{{ use.memory|default_if_none:0 }}%"></div></div>
+    <small>{% if use.ram %}{{ use.ram_used|binary_size }} / {{ use.ram|binary_size }}{% else %}{% trans "in use" %}{% endif %}</small></div>
+  <div class="fleet-tile"><span><i class="bi bi-device-hdd"></i>{% trans "Storage" %}</span><strong>{% if use.storage is None %}—{% else %}{{ use.storage|percent }}{% endif %}</strong>
+    <div class="progress"><div class="progress-bar{% if use.storage >= 90 %} bg-danger{% elif use.storage >= 75 %} bg-warning{% endif %}" style="width:{{ use.storage|default_if_none:0 }}%"></div></div>
+    <small>{% if use.capacity %}{{ use.used|binary_size }} / {{ use.capacity|binary_size }}{% else %}{% trans "No pool read yet" %}{% endif %}</small></div>
+</div>

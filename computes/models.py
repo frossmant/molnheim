@@ -325,6 +325,13 @@ class Compute(Model):
             return None
 
     @cached_property
+    def busy_vms(self):
+        """The VMs, of every host, that a job works on: what is not asked of them (activity.busy_vms)."""
+        from instances.activity import busy_vms
+
+        return busy_vms()
+
+    @cached_property
     def capacity(self):
         """What the host has given its VMs (wvmHostDetails.get_capacity) and
         its vCPUs per CPU; or None when the host cannot be read. Not its
@@ -333,7 +340,7 @@ class Compute(Model):
         if self.status is not True:
             return None
         try:
-            given = self.proxy.get_capacity()
+            given = self.proxy.get_capacity(self.busy_vms)
         except libvirtError:
             return None
         given["ratio"] = given["vcpus"]["all"] / given["cpus"] if given["cpus"] else 0

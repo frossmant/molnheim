@@ -4,6 +4,8 @@
 
 ### Fixes
 
+- Do not show a host as unreachable while one of its VMs is slow to answer. A backup to slow storage can keep QEMU from answering for minutes; the panel no longer asks a VM for its statistics while a job works on it, and keeps what the host itself told.
+- Go on with a backup whose progress libvirt cannot tell for a while.
 - Show each part of a dashboard level in a row of its own: its summary, then graphs of its CPU and memory over 24 hours and its storage over 30 days. The hosts have meters, with their CPUs and memory.
 - Show a heatmap of the virtual machines' CPU or memory on the dashboard: the busiest of all, or those of the organization, site or cluster chosen.
 - Show the memory in use of every VM in the lists. Most guests were never asked for it; the worker now has QEMU ask the running ones, and for a guest that does not answer the memory held on the host is shown.

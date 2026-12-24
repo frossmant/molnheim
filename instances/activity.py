@@ -10,6 +10,13 @@ def reservations():
                                 resource__startswith=instance_key(""))
 
 
+def busy_vms():
+    """The UUIDs of the VMs whose QEMU is not asked for anything while a job works on them (vrtManager.domstats)."""
+    prefix = instance_key("")
+    return frozenset(resource.removeprefix(prefix) for resource in
+                     reservations().exclude(operation__kind="instance.restart").values_list("resource", flat=True))
+
+
 def current_job(vm):
     claim = reservations().filter(resource=instance_key(vm.uuid)).select_related("operation").first()
     return claim.operation if claim else None

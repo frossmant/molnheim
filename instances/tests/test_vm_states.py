@@ -52,7 +52,7 @@ class VmStatesTestCase(TestCase):
         domain.name.return_value = self.web.name
         snapshot = DomainStates([(domain, {"state.state": 1, "state.reason": 0,
                                            "vcpu.current": 2, "balloon.current": 1048576})])
-        response = self.get(self.admin, "?inventory=1", read=lambda resources=False: snapshot if resources else {})
+        response = self.get(self.admin, "?inventory=1", read=lambda resources=False, busy=(): snapshot if resources else {})
         self.assertEqual(response.json()["computes"][str(self.up.pk)]["sizes"], {self.web.uuid: [2, 1048576]})
         domain.XMLDesc.assert_not_called()
 

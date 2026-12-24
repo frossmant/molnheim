@@ -4,14 +4,16 @@ import time
 
 import libvirt
 
+from vrtManager.domstats import domain_stats
+
 MAX_WINDOW = 15 * 60  # seconds: an older reading is no start for an average
 
 
-def counters(wvm):
+def counters(wvm, busy=()):
     """{VM and disk: bytes read and written since the VM started} of the running VMs.
-    One busy with another job is left out: its answer could take as long as the job."""
-    records = wvm.getAllDomainStats(
-        libvirt.VIR_DOMAIN_STATS_BLOCK,
+    One busy with a job, of the panel's (busy: their UUIDs) or another, is left out: its answer could take as long as the job."""
+    records = domain_stats(
+        wvm, libvirt.VIR_DOMAIN_STATS_BLOCK, busy,
         libvirt.VIR_CONNECT_GET_ALL_DOMAINS_STATS_RUNNING | libvirt.VIR_CONNECT_GET_ALL_DOMAINS_STATS_NOWAIT)
     found = {}
     for domain, values in records:
@@ -36,17 +38,17 @@ def rate(before, now, seconds):
 _last = {}  # the worker's previous reading of each host
 
 
-def host_rate(pk, wvm):
+def host_rate(pk, wvm, busy=()):
     """MB/s since the worker's previous reading of the host; None for its first."""
-    taken, found = time.monotonic(), counters(wvm)
+    taken, found = time.monotonic(), counters(wvm, busy)
     before, _last[pk] = _last.get(pk), (taken, found)
     return rate(before[1], found, taken - before[0]) if before else None
 
 
-def live_reading(wvm, previous=None):
+def live_reading(wvm, previous=None, busy=()):
     """(MB/s since previous, the reading to pass next time). It travels in a URL, so it has the sum
     and a digest of the disks: a VM that started or stopped in between gives no value."""
-    found = counters(wvm)
+    found = counters(wvm, busy)
     now = {"time": time.time(), "bytes": sum(found.values()),
            "disks": hashlib.sha256("\n".join(sorted(found)).encode()).hexdigest()[:16]}
     value = None

@@ -20,11 +20,14 @@ from computes import diagnostics, hardware
 from computes.models import Compute
 from operations.alerts import alert
 from operations.utils import say
+from vrtManager.domstats import domain_stats
 from . import disk_io, usage
+from .activity import busy_vms
 from .models import HostAlarm, HostSample, Instance, MonitorEvent, SavedConfig
 
 METRICS = ("cpu", "memory", "storage")
 _pending = {}
+_late = set()  # hosts that answered, but not yet to everything asked
 logger = logging.getLogger(__name__)
 
 
@@ -61,13 +64,22 @@ def storage(proxy):
     return max(values, default=None)
 
 
-def read(host):
+def read(host, busy=(), found=None):
+    """What the host tells of itself, or None when it cannot be reached. found: given that dict as soon as the host is
+    known to answer, so that what was read by then counts when the rest takes too long."""
     if not host.status:
         return None
     proxy = host.proxy
     values = {}
+    if found is not None:
+        found[host.pk] = values
+    try:
+        ram, cores = int(proxy.host_info[1]) * 1048576, int(proxy.host_info[2])
+        values.update(ram=ram, cores=cores)
+    except (libvirtError, AttributeError, TypeError, ValueError, IndexError):
+        logger.debug("Size unavailable for host %s", host.pk)
     for key, getter in (("memory", lambda: proxy.get_memory_usage()["percent"]),
-                        ("storage", lambda: storage(proxy)), ("cpu", lambda: proxy.get_cpu_usage()["usage"])):
+                        ("cpu", lambda: proxy.get_cpu_usage()["usage"]), ("storage", lambda: storage(proxy))):
         try:
             value = getter()
             if value is not None:
@@ -75,11 +87,7 @@ def read(host):
         except (libvirtError, KeyError, TypeError, ZeroDivisionError, ValueError):
             logger.debug("Metric %s unavailable for host %s", key, host.pk)
     try:
-        values["ram"], values["cores"] = int(proxy.host_info[1]) * 1048576, int(proxy.host_info[2])
-    except (libvirtError, AttributeError, TypeError, ValueError, IndexError):
-        logger.debug("Size unavailable for host %s", host.pk)
-    try:
-        values["disk_io"] = disk_io.host_rate(host.pk, proxy.wvm)
+        values["disk_io"] = disk_io.host_rate(host.pk, proxy.wvm, busy)
     except (libvirtError, TypeError, ValueError):
         logger.debug("Disk I/O unavailable for host %s", host.pk)
     return values
@@ -175,12 +183,12 @@ def certificates(now):
     return warnings
 
 
-def sample_guests(host):
+def sample_guests(host, working=()):
     import libvirt
 
     flags = libvirt.VIR_DOMAIN_STATS_CPU_TOTAL | libvirt.VIR_DOMAIN_STATS_VCPU | libvirt.VIR_DOMAIN_STATS_BALLOON
     flags |= libvirt.VIR_DOMAIN_STATS_BLOCK | libvirt.VIR_DOMAIN_STATS_INTERFACE
-    records = host.connection.getAllDomainStats(flags, libvirt.VIR_CONNECT_GET_ALL_DOMAINS_STATS_NOWAIT)
+    records = domain_stats(host.connection, flags, working, libvirt.VIR_CONNECT_GET_ALL_DOMAINS_STATS_NOWAIT)
     from instances.activity import inventory_activity
     from vrtManager.instance.drift import is_running
     from .drift import live_drift
@@ -249,15 +257,18 @@ def sample():
             event("Certificate", detail, True, notify="panel.certificate")
     recent = HostSample.objects.filter(at__gt=now - timedelta(minutes=5)).values("compute_id")
     hosts = list(Compute.objects.exclude(pk__in=recent).order_by("pk"))
-    answers, probes = {}, {}
+    answers, probes, busy = {}, {}, busy_vms()
 
     def fetch(host):
         try:
-            answers[host.pk] = read(host)
-            if answers[host.pk] is not None and hardware.enabled(host):
+            values = read(host, busy, answers)
+            answered = values is not None
+            if answered:
+                answers[host.pk] = values
+            if answered and hardware.enabled(host):
                 probes[host.pk] = hardware.collect(host)
-            if answers[host.pk] is not None:
-                sample_guests(host)
+            if answered:
+                sample_guests(host, busy)
                 usage.note_pools(host)
         except Exception as error:
             logger.warning("Host %s monitoring failed (%s)", host.pk, type(error).__name__)
@@ -275,6 +286,7 @@ def sample():
                 continue
             thread = threading.Thread(target=fetch, args=(host,), daemon=True)
             _pending[host.pk] = thread
+            _late.discard(host.pk)
             thread.start()
             started.append(thread)
     for thread in started:
@@ -282,7 +294,12 @@ def sample():
     current = set(Compute.objects.filter(pk__in=_pending).values_list("pk", flat=True))
     for host in hosts:
         if host.pk in current:
-            values = answers.get(host.pk)
+            # copied: its thread may still add to it
+            values = dict(answers[host.pk]) if host.pk in answers else None
+            if values is not None and _pending[host.pk].is_alive():
+                _late.add(host.pk)
+            elif values is None and host.pk in _late:
+                continue  # it answered, and one of its VMs still does not: no reading is not an outage
             sensors = probes.get(host.pk)
             if values is not None and hardware.enabled(host) and sensors is None:
                 sensors = {"error": "Hardware sampling deadline exceeded"}

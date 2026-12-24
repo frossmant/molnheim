@@ -508,9 +508,9 @@ def read_list_rows(instances, computes, *, totals=False):
         try:
             snapshot = vars(compute).pop("_domain_snapshot", None)
             if snapshot is not None:
-                rows[compute.pk] = compute.proxy.get_domain_rows(shown[compute.pk], snapshot=snapshot, totals=totals)
+                rows[compute.pk] = compute.proxy.get_domain_rows(shown[compute.pk], snapshot=snapshot, totals=totals, busy=compute.busy_vms)
             else:
-                rows[compute.pk] = compute.proxy.get_domain_rows(shown[compute.pk]) if compute.status is True else {}
+                rows[compute.pk] = compute.proxy.get_domain_rows(shown[compute.pk], busy=compute.busy_vms) if compute.status is True else {}
         except libvirtError:
             rows[compute.pk] = {}
     for inst in instances:
@@ -541,13 +541,17 @@ def host_domain_states(computes, *, resources=False):
                 if compute.status is not True:
                     raise compute.connection  # the error it connected with
                 proxy = compute.proxy
-                answers[pk] = proxy.get_domain_states(resources=True) if resources else proxy.get_domain_states()
+                answers[pk] = proxy.get_domain_states(resources=True, busy=compute.busy_vms) if resources else proxy.get_domain_states()
             except Exception as error:
                 answers[pk] = error
 
     # each thread a copy of its compute: one that answers late sets nothing on the request's;
     # daemon threads: one stuck on its host does not hold the process when it exits
     threads = {}
+    if resources and computes:
+        busy = computes[0].busy_vms  # read here, not in each thread
+        for compute in computes:
+            compute.busy_vms = busy
     for compute in computes:
         key = (compute.pk, compute.hostname)
         with _poll_lock:

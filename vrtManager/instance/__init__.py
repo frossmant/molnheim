@@ -27,6 +27,7 @@ from libvirt import (
     VIR_DOMAIN_CHECKPOINT_DELETE_METADATA_ONLY,
     VIR_CONNECT_LIST_STORAGE_POOLS_ACTIVE,
     VIR_ERR_OPERATION_INVALID,
+    VIR_ERR_OPERATION_TIMEOUT,
     VIR_DOMAIN_BACKUP_BEGIN_REUSE_EXTERNAL,
     VIR_DOMAIN_JOB_NONE,
     VIR_DOMAIN_JOB_OPERATION_BACKUP,
@@ -1194,13 +1195,16 @@ class wvmInstance(PowerMixin, StorageMixin, NetworkMixin, SnapshotsMixin, Clonin
         except libvirtError as err:
             if err.get_error_code() == VIR_ERR_OPERATION_INVALID:  # stopped since: its backup ended
                 return None
+            if err.get_error_code() == VIR_ERR_OPERATION_TIMEOUT:  # its QEMU is slow to answer: the backup goes on
+                return getattr(self, "_backup_progress", (0, 0))
             raise
         if (
             stats.get("type", VIR_DOMAIN_JOB_NONE) == VIR_DOMAIN_JOB_NONE
             or stats.get("operation") != VIR_DOMAIN_JOB_OPERATION_BACKUP
         ):
             return None
-        return stats.get("disk_processed", 0), stats.get("disk_total", 0)
+        self._backup_progress = stats.get("disk_processed", 0), stats.get("disk_total", 0)
+        return self._backup_progress
 
     def backup_result(self):
         """(success, libvirt's error) of the completed backup, kept for later

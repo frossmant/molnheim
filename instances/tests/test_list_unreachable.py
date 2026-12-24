@@ -33,7 +33,7 @@ class UnreachableListTests(TestCase):
         or up with the error its listing raises."""
         up = rows is not None
 
-        def domain_rows(uuids=None):
+        def domain_rows(uuids=None, busy=()):
             if isinstance(rows, Exception):
                 raise rows
             return rows
@@ -88,7 +88,7 @@ class UnreachableListTests(TestCase):
                 patch.object(Compute, "connection_error", new_callable=PropertyMock, return_value=None), \
                 patch("instances.views.refresh_instance_database"), \
                 patch.object(Compute, "proxy", new_callable=PropertyMock, return_value=type("P", (), {
-                    "get_domain_rows": lambda self, uuids=None: {}, "get_domain_states": lambda self: {}, "get_memory_usage": lambda self: gone(),
+                    "get_domain_rows": lambda self, uuids=None, busy=(): {}, "get_domain_states": lambda self: {}, "get_memory_usage": lambda self: gone(),
                     "host_info": property(lambda self: gone())})()):
             response = self.client.get(reverse("instances:index"))
         self.assertEqual(response.status_code, 200)

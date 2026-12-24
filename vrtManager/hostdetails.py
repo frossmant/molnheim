@@ -21,6 +21,7 @@ from libvirt import (
 from lxml import etree
 
 from vrtManager.connection import wvmConnect
+from vrtManager.domstats import domain_stats
 from vrtManager.nwfilters import filter_rules
 from vrtManager.virtsecrets import REF_USAGE_TYPES
 from vrtManager.util import get_xml_path
@@ -193,7 +194,7 @@ class wvmHostDetails(wvmConnect):
         info.append(self.wvm.getURI())  # uri
         return info
 
-    def get_capacity(self):
+    def get_capacity(self, busy=()):
         """
         What the host has given its VMs: vCPUs and memory (bytes) of all VMs
         and of the running ones (paused ones too: they keep theirs), against
@@ -204,7 +205,7 @@ class wvmHostDetails(wvmConnect):
         vcpus = {"all": 0, "running": 0}
         assigned = {"all": 0, "running": 0}
         vms = {"running": 0, "paused": 0, "shutoff": 0, "other": 0}
-        for state, memory, vcpu in self._domain_sizes():
+        for state, memory, vcpu in self._domain_sizes(busy):
             for share in ("all",) if state == VIR_DOMAIN_SHUTOFF else ("all", "running"):
                 vcpus[share] += vcpu
                 assigned[share] += memory * 1024
@@ -212,12 +213,12 @@ class wvmHostDetails(wvmConnect):
         return {"cpus": self.host_info[2], "memory": self.host_info[1] * 1048576,
                 "vcpus": vcpus, "assigned": assigned, "vms": vms}
 
-    def _domain_sizes(self):
+    def _domain_sizes(self, busy=()):
         """Each VM's state, memory (KiB) and vCPUs, in one call: not its XML,
         one round trip a VM. A running VM busy with a job (a migration, a
         hung QEMU) is not waited for: its sizes come from its XML."""
         flags = VIR_DOMAIN_STATS_STATE | VIR_DOMAIN_STATS_BALLOON | VIR_DOMAIN_STATS_VCPU
-        for dom, stats in self.wvm.getAllDomainStats(flags, VIR_CONNECT_GET_ALL_DOMAINS_STATS_NOWAIT):
+        for dom, stats in domain_stats(self.wvm, flags, busy, VIR_CONNECT_GET_ALL_DOMAINS_STATS_NOWAIT):
             memory, vcpu = stats.get("balloon.current"), stats.get("vcpu.current")
             if memory is None or vcpu is None:
                 try:

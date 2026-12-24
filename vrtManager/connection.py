@@ -18,6 +18,7 @@ from django.utils.functional import cached_property
 from libvirt import libvirtError
 from lxml import etree
 from vrtManager import hostifaces, util
+from vrtManager.domstats import domain_stats
 
 CONN_SOCKET = 4
 CONN_TLS = 3
@@ -1205,19 +1206,20 @@ class wvmConnect(object):
             instances.append(name)
         return instances
 
-    def get_domain_states(self, resources=False):
+    def get_domain_states(self, resources=False, busy=()):
         """{uuid: [name, state, reason]} of every domain, in one call."""
         kinds = libvirt.VIR_DOMAIN_STATS_STATE
         if resources:
             kinds |= libvirt.VIR_DOMAIN_STATS_BALLOON | libvirt.VIR_DOMAIN_STATS_VCPU
-        return DomainStates(self.wvm.getAllDomainStats(kinds))
+        return DomainStates(domain_stats(self.wvm, kinds, busy))
 
-    def get_domain_rows(self, uuids=None, *, snapshot=None, totals=False):
+    def get_domain_rows(self, uuids=None, *, snapshot=None, totals=False, busy=()):
         """{uuid: (info, title, reason)} of every domain, or of those in uuids,
         as the VM lists show them: info in virDomainGetInfo's shape (state, max
         memory KiB, memory KiB, vCPUs), reason the state's (virDomainGetState),
         the states in one call and the rest
-        from each domain's live XML, which the title needs anyway. A domain
+        from each domain's live XML, which the title needs anyway; of one in
+        busy, its saved XML, which waits for no job. A domain
         gone meanwhile is left out."""
         rows = {}
         records = snapshot.records if snapshot is not None else self.wvm.getAllDomainStats(libvirt.VIR_DOMAIN_STATS_STATE)
@@ -1229,7 +1231,8 @@ class wvmConnect(object):
                 rows[dom.UUIDString()] = (info, "", stats["state.reason"])
                 continue
             try:
-                doc = etree.fromstring(dom.XMLDesc(0))
+                working = dom.UUIDString() in busy and dom.isPersistent()
+                doc = etree.fromstring(dom.XMLDesc(libvirt.VIR_DOMAIN_XML_INACTIVE if working else 0))
             except libvirtError:
                 continue
             vcpu = doc.find("vcpu")

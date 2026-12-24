@@ -199,6 +199,10 @@ def read_hosts(computes, attention=False):
     running later does not change what the page shows. With attention, each
     one's full pools and old snapshots too (_read_attention, compute.attention),
     waited for up to ATTENTION_WAIT: None for one that comes later."""
+    if computes:
+        busy = computes[0].busy_vms  # read here, not in each thread
+        for compute in computes:
+            compute.busy_vms = busy
     with _reading_lock:
         keys = {(kind, *_read_key(compute)) for compute in computes for kind in READ_KINDS}
         # reads ended of computes deleted or changed since: their copies (and credentials) go
@@ -808,7 +812,7 @@ def compute_graph(request, compute_id):
         values = json.loads(data)
         previous = comp_mgr.sample(request.GET.get("io_sample"), IO_SAMPLE_SIGNER)
         try:
-            values["disk_io"], reading = live_reading(comp_mgr.compute.proxy.wvm, previous)
+            values["disk_io"], reading = live_reading(comp_mgr.compute.proxy.wvm, previous, comp_mgr.compute.busy_vms)
             values["io_sample"] = IO_SAMPLE_SIGNER.sign_object({"compute": comp_mgr.compute.id, **reading})
         except libvirtError:
             values["disk_io"] = None

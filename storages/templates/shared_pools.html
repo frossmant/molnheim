@@ -1,8 +1,6 @@
 {% load i18n common_tags %}
 <div id="matrix-result">
 {% if offline %}<p class="vm-state vm-state-warning">{% trans "Unavailable" %} · {{ offline|join:", " }}</p>{% endif %}
-{% if warnings %}<div class="alert alert-warning" role="status"><strong>{% trans "Shared storage needs attention" %}</strong>
-<ul class="mb-0">{% for pool,host,issue in warnings %}<li>{{ pool }} · {{ host }} · {{ issue }}</li>{% endfor %}</ul></div>{% endif %}
 <div class="d-flex flex-wrap gap-4 mb-3 small">
 <span><span class="text-body-secondary">{% trans "Backup pool" %}</span> {% if settings.backup %}<a href="{% url 'vmbackups:target' settings.backup.pk %}">{{ backup_names|join:", "|default:"—" }}</a>{% else %}{{ backup_names|join:", "|default:"—" }}{% endif %}</span>
 <span><span class="text-body-secondary">{% trans "Media pool" %}</span> {{ media_names|join:", "|default:"—" }}</span>
@@ -13,7 +11,7 @@
 <tbody>{% for row in rows %}<tr>
 <td class="fw-semibold stack-first">{{ row.name }}{% if row.is_backup %} <span class="badge text-bg-light border">{% trans "Backup" %}</span>{% endif %}{% if row.is_media %} <span class="badge text-bg-light border">{% trans "Media" %}</span>{% endif %}</td><td data-label="{% trans "Type" %}">{{ row.pool.type|default:"—" }}</td>
 <td class="pool-space" data-label="{% trans "Capacity" %}"><div>{% if row.shared %}{% include "computes/pool_bar.html" with pool=row.pool hide_name=True %}{% else %}<span class="small text-body-secondary">{% trans "Capacity unavailable" %}</span>{% endif %}</div></td>
-<td data-label="{% trans "Status" %}"><div>{% if not row.healthy %}<span class="vm-state vm-state-warning">{% trans "Needs attention" %}</span>{% elif row.verified %}<span class="vm-state vm-state-success">{% trans "Last verified" %}</span><small class="d-block text-body-secondary">{{ row.checked|when }}</small>{% elif row.shared %}<span class="vm-state vm-state-success">{% trans "Shared" %}</span>{% else %}<span class="vm-state vm-state-warning">{% trans "Needs attention" %}</span>{% endif %}</div></td>
+<td data-label="{% trans "Status" %}"><div>{% if not row.healthy %}<span class="vm-state vm-state-warning">{% trans "Needs attention" %}</span>{% elif row.verified %}<span class="vm-state vm-state-success">{% trans "Last verified" %}</span><small class="d-block text-body-secondary">{{ row.checked|when }}</small>{% elif row.shared %}<span class="vm-state vm-state-success">{% trans "Shared" %}</span>{% else %}<span class="vm-state vm-state-warning">{% trans "Needs attention" %}</span>{% endif %}{% if row.note %}<small class="d-block text-body-secondary">{{ row.note }}</small>{% endif %}</div></td>
 {% for host,pool,issue in row.cells %}<td data-label="{{ host.name }}"><div>
 {% if pool %}<a href="{% url 'storage' host.pk row.name %}">{% endif %}
 {% if issue %}<span class="vm-state vm-state-warning">{{ issue }}</span>{% else %}<span class="vm-state vm-state-success">{% trans "Active" %}</span>{% if pool.type == "dir" and not row.verified %}<small class="d-block text-body-secondary">{% trans "Mount unverified" %}</small>{% endif %}{% endif %}

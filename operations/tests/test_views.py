@@ -342,7 +342,7 @@ class JobsPageTestCase(TransactionTestCase):
         self.client.force_login(self.admin)
         for response in (self.client.get(reverse("operations:jobs")),
                          self.client.get(reverse("operations:job", args=[self.op.pk]))):
-            self.assertContains(response, '<span class="badge job-state bg-danger">failed</span>')
+            self.assertContains(response, '<span class="vm-state vm-state-danger"><span class="job-state">failed</span></span>')
         detail = self.client.get(reverse("operations:job", args=[self.op.pk]))
         self.assertContains(detail, 'class="alert alert-danger"')
 
@@ -389,12 +389,11 @@ class JobsPageTestCase(TransactionTestCase):
         self.client.force_login(other)
         self.assertNotContains(self.client.get(reverse("operations:jobs")), "Worker unavailable")
 
-    def test_an_uncertain_badge_has_dark_text(self):
+    def test_an_uncertain_state_has_the_warning_s_dot(self):
         Operation.objects.filter(pk=self.op.pk).update(state=Operation.UNCERTAIN)
         self.client.force_login(self.admin)
-        # the app's theme draws white text on bg-warning
         self.assertContains(self.client.get(reverse("operations:jobs")),
-                            '<span class="badge job-state bg-warning text-dark">uncertain</span>')
+                            '<span class="vm-state vm-state-warning"><span class="job-state">uncertain</span></span>')
 
     def test_a_narrow_list_shows_resource_and_user_under_the_job(self):
         Operation.objects.filter(pk=self.op.pk).update(resource_label="molnheim-test-host/molnheim-test-vm")
@@ -428,7 +427,7 @@ class JobsPageTestCase(TransactionTestCase):
             listed = self.client.get(reverse("operations:jobs"))
             detail = self.client.get(reverse("operations:job", args=[self.op.pk]))
         for response in (listed, detail):
-            self.assertContains(response, '<span class="badge job-state bg-primary">T[running]</span>')
+            self.assertContains(response, '<span class="vm-state vm-state-primary"><span class="job-state">T[running]</span></span>')
             self.assertContains(response, "T[Merging the snapshot]")
         self.assertContains(listed, 'T[Search all job columns]')
 

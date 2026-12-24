@@ -3,7 +3,7 @@
 {% load bootstrap_icons %}
 {% load form_fields %}
 {% if request.user.is_superuser %}
-    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#AddInterface">
+    <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#AddInterface">
         <span aria-hidden="true">{% bs_icon 'plus-lg' %}</span> {% trans "New interface" %}
     </button>
 

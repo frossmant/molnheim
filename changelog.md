@@ -4,6 +4,12 @@
 
 ### Fixes
 
+- Show each action once in Recent activity, in plain words.
+- Show the state of hosts, jobs, backups and VMs with the same dot everywhere, and a page's buttons in one size.
+- List the hosts as the VMs are listed.
+- Put all of a VM's power actions behind one button.
+- Put a cluster's templates, balance and maintenance behind More, and tell what is wrong with a shared pool in its row only.
+- Open the fix of a finding at the side.
 - Show a network, storage pool, interface and filter as a host is shown, and shared pools and networks of a cluster as lists.
 - Open the remaining small forms of hosts, networks, pools and VMs at the side.
 - Tell what was done once, in plain words: in the corner only when the page does not say it.

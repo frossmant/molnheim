@@ -56,18 +56,17 @@ class ComputesPageTests(TestCase):
             page = html.fromstring(self.client.get(reverse("computes")).content)
         headers = [" ".join(th.text_content().split()) for th in page.xpath("//thead//th")]
         # no pools: measuring their space scans each pool of each host (views.host_pools)
-        self.assertEqual(headers, ["Host", "VMs", "CPU", "Memory", "Actions"])
+        self.assertEqual(headers, ["Host", "Status", "VMs", "CPU", "Memory given", "Actions"])
         one, two = page.xpath("//tbody/tr")
         cells = [" ".join(td.text_content().split()) for td in one.xpath("td")]
-        self.assertIn("host-one Connected TCP 192.0.2.1", cells[0])
-        self.assertEqual(cells[1], "6 3 running")
-        self.assertNotIn("2.5:1", cells[2])
-        self.assertIn("CPU overcommit · 150%", cells[2])
-        self.assertIn("CPU in use", cells[2])
-        self.assertNotIn("vCPUs 40 · Logical CPUs 16", cells[2])
-        self.assertNotIn("vCPUs of running VMs 24", cells[2])
-        self.assertIn("75% 48 GiB / 64 GiB", cells[3])
-        self.assertNotIn("32 GiB in running VMs", cells[3])
+        self.assertIn("host-one 192.0.2.1 · TCP", cells[0])
+        self.assertEqual(cells[1:3], ["Connected", "6 3 running"])
+        self.assertNotIn("2.5:1", cells[3])
+        self.assertIn("CPU overcommit · 150%", cells[3])
+        self.assertNotIn("vCPUs 40 · Logical CPUs 16", cells[3])
+        self.assertNotIn("vCPUs of running VMs 24", cells[3])
+        self.assertIn("75%48 GiB / 64 GiB", cells[4].replace("% ", "%"))
+        self.assertNotIn("32 GiB in running VMs", cells[4])
         # the totals of the hosts read: host-two's capacity could not be
         totals = [" ".join(card.text_content().split()) for card in page.xpath("//div[@class='card-body']")]
         self.assertEqual(totals, ["Hosts 2 / 2 connected", "VMs 3 / 6 running", "vCPUs given 40 Logical CPUs 16",

@@ -147,7 +147,7 @@
         {% if single_sign_on %}
         <section class="card mb-4" id="single-sign-on"><div class="card-body d-flex flex-wrap align-items-center gap-2">
             <h2 class="h5 mb-0">{% trans "Single sign-on" %}</h2>
-            {% if identity %}<span class="badge text-bg-success">{% trans "Connected" %}</span>
+            {% if identity %}<span class="vm-state vm-state-success">{% trans "Connected" %}</span>
             <form method="post" action="{% url 'accounts:oidc_unlink' %}" class="ms-auto">{% csrf_token %}<button class="btn btn-sm btn-outline-secondary">{% trans "Disconnect" %}</button></form>
             {% else %}<a class="btn btn-sm btn-outline-primary ms-auto" target="_top" href="{% url 'accounts:oidc_link' %}">{% trans "Connect" %}</a>{% endif %}
         </div></section>

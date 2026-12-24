@@ -14,7 +14,7 @@
     <td>{% if row.tag %}{% blocktrans with tag=row.tag.name %}VMs tagged {{ tag }}{% endblocktrans %}{% else %}{% blocktrans count counter=row.vm_count %}{{ counter }} VM{% plural %}{{ counter }} VMs{% endblocktrans %}{% endif %}</td>
     <td>{{ row.time|time:"H:i" }} <span class="small text-body-secondary">{{ row.days|default:_("Every day") }}</span></td>
     <td class="text-end">{{ row.keep }}</td><td class="text-end">{{ row.kept }}</td>
-    <td>{% if row.enabled %}<span class="badge text-bg-success">{% trans "Enabled" %}</span>{% else %}<span class="badge text-bg-secondary">{% trans "Disabled" %}</span>{% endif %}</td></tr>{% endfor %}</tbody>
+    <td>{% if row.enabled %}<span class="vm-state vm-state-success">{% trans "Enabled" %}</span>{% else %}<span class="vm-state vm-state-secondary">{% trans "Disabled" %}</span>{% endif %}</td></tr>{% endfor %}</tbody>
 </table></div>
 {% else %}{% trans "No snapshot schedule yet" as title %}{% trans "A schedule takes a snapshot of chosen VMs at a set time and deletes its own older ones." as text %}{% url 'instances:snapshot_schedule_new' as url %}{% trans "New schedule" as label %}{% include "common/empty.html" with icon="camera" %}{% endif %}
 {% endblock %}

@@ -14,6 +14,7 @@ from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.formats import number_format
+from django.utils.text import capfirst
 from django.utils.translation import gettext as _, ngettext
 from django.views.decorators.http import require_http_methods
 from django.utils import timezone
@@ -29,6 +30,7 @@ from molnheim.build_info import REVISION, VERSION
 from molnheim.common_tags import binary_size
 from molnheim.middleware import same_origin_referer
 from operations.models import Operation, last_seen, worker_gone
+from operations.said import in_words
 from operations.templatetags.operations import state_label
 from operations.utils import shown_label
 from . import attention, heatmap, levels
@@ -170,6 +172,28 @@ def balance(hosts, vms):
                 yield host, target, guests
 
 
+def told(logs, jobs):
+    """The rows of the log and of the jobs, each action once: a job writes its row of the log as it ends, and is
+    shown itself, as it leads to the details."""
+    rows, left = [], list(logs)
+    for op in jobs:
+        done = op.kind == "panel.change" and op.state == Operation.SUCCEEDED
+        failed = op.state in (Operation.FAILED, Operation.UNCERTAIN)
+        rows.append(("change" if op.kind == "panel.change" else "job", op.finished_at or op.created_at, op.resource_label,
+                     in_words(op) if done else f"{in_words(op)} · {state_label(op.state)}", failed, op.pk))
+        if op.finished_at is None:
+            continue
+        names = {op.resource_label, op.resource_label.rsplit("/", 1)[-1]} - {""}
+        own = next((row for row in left if row.user == op.username and abs((row.date - op.finished_at).total_seconds()) < 3
+                    and (row.instance in names or any(row.message.startswith(name + ":") for name in names))), None)
+        if own:
+            left.remove(own)
+    for row in left:
+        subject = row.instance or row.host or row.user
+        rows.append(("change", row.date, subject, capfirst(row.message.removeprefix(f"VM {subject}: ")), row.success is False, None))
+    return rows
+
+
 def folded(events):
     """The rows of Recent activity: events (the newest first) that say the same one after another, each among those of
     its kind, are one row, at the newest's time, with how many they are and since when."""
@@ -188,7 +212,7 @@ def dashboard_data(request, charts=True):
     user = request.user
     vms = Instance.objects.order_by("name")
     vms = visible_vms(user, vms)
-    ops = Operation.visible_to(user).only("resource_label", "kind", "result", "phase", "created_at", "finished_at", "state").order_by("-created_at")
+    ops = Operation.visible_to(user).only("resource_label", "username", "params", "kind", "result", "phase", "created_at", "finished_at", "state").order_by("-created_at")
     recent = list(ops.exclude(kind="panel.maintenance", state=Operation.SUCCEEDED)[:6])
     failed = ops.filter(state__in=[Operation.FAILED, Operation.UNCERTAIN], resolution="")
     unsolved = list(failed[:8])
@@ -254,12 +278,13 @@ def dashboard_data(request, charts=True):
         context["heat"] = heatmap.build(user, levels.fork(names, hosts) if hosts and not names else names, hosts)
     if user.has_perm("accounts.view_events"):
         events = [("alarm", e.at, e.subject, e.detail, e.warning, None) for e in MonitorEvent.objects.order_by("-at")[:25]]
-        events.extend(("change", e.date, e.instance or e.host or e.user, e.message, e.success is False, None)
-                      for e in Logs.objects.order_by("-date")[:25])
+        logs, jobs = list(Logs.objects.order_by("-date")[:25]), list(ops[:25])
+        alarms = list(events)
+        events.extend(("change", e.date, e.instance or e.host or e.user, e.message, e.success is False, None) for e in logs)
         events.extend(("job", op.finished_at or op.created_at, op.resource_label, f"{_(action_of(op))} · {state_label(op.state)}",
-                       op.state in (Operation.FAILED, Operation.UNCERTAIN), op.pk) for op in ops[:25])
+                       op.state in (Operation.FAILED, Operation.UNCERTAIN), op.pk) for op in jobs)
         context["events"] = sorted(events, key=lambda row: row[1], reverse=True)
-        context["activity"] = folded(context["events"])
+        context["activity"] = folded(sorted(alarms + told(logs, jobs), key=lambda row: row[1], reverse=True))
     return context
 
 

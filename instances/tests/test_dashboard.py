@@ -115,6 +115,21 @@ class DashboardTests(TestCase):
         (row,) = page.xpath("//tr[@data-kind='alarm']")
         self.assertIn("×3 · since", row.text_content())
 
+    def test_an_action_is_one_row_in_plain_words(self):
+        from django.test import RequestFactory
+        from logs.audit import audit, write
+
+        request = RequestFactory().post("/")
+        request.user = get_user_model().objects.filter(is_superuser=True).first()
+        with audit(request, None, "Network lan", "autostart on"):
+            pass
+        write("cron", "host-a", "web", "VM web: power off", True)
+        page = html.fromstring(self.client.get("/").content)
+        rows = [" ".join(row.text_content().split()) for row in page.xpath("//tr[@data-kind='change']")]
+        self.assertTrue(any(row.endswith("web Power off") for row in rows))
+        self.assertEqual(sum("Network lan" in row for row in rows), 1)
+        self.assertTrue(any("Network lan Autostart turned on" in row for row in rows))
+
     def test_refresh_across_ranges(self):
         for key, hours in [("live", 0.5), ("1", 1), ("24", 24), ("168", 168), ("720", 720), ("8760", 8760)]:
             with self.subTest(key=key):

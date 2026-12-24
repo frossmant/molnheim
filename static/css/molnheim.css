@@ -1662,3 +1662,10 @@ code { color:inherit; }
 .object-list a.vm-state { color:var(--bs-body-color); }
 .hidden-widgets { display:flex; flex-wrap:wrap; align-items:center; gap:.25rem; font-size:var(--text-sm); color:var(--bs-secondary-color); }
 .hidden-widgets[hidden] { display:none; }
+
+/* one size for a page's own buttons, wherever they stand */
+:is(.page-heading,.host-tools,.list-tools) .btn:not(.btn-link, .modal *) { --bs-btn-padding-y:.3rem; --bs-btn-padding-x:.65rem; --bs-btn-font-size:var(--text-sm); }
+:is(.page-heading,.host-tools,.list-tools) :is(.form-control,.form-select):not(.modal *) { padding-block:.3rem; font-size:var(--text-sm); min-height:0; }
+.object-tabs > .dropdown .dropdown-toggle { background:none; }
+.vm-state-primary { --tone:var(--bs-primary); }
+.vm-state .job-state { display:inline-block; }

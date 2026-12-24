@@ -52,7 +52,7 @@
                 <span class="text-body-secondary">{% trans "State" %}</span>
                 <span class="d-flex flex-wrap justify-content-end gap-1">
                     {# libvirt's own state where it manages the interface; the link as the kernel reports it everywhere #}
-                    {% if changeable %}{% if state %}<span class="badge text-bg-success">{% trans "Active" %}</span>{% else %}<span class="badge text-bg-secondary">{% trans "Inactive" %}</span>{% endif %}{% endif %}
+                    {% if changeable %}{% if state %}<span class="vm-state vm-state-success">{% trans "Active" %}</span>{% else %}<span class="vm-state vm-state-secondary">{% trans "Inactive" %}</span>{% endif %}{% endif %}
                     {% include "link_badge.html" with link=info.link %}
                 </span>
             </li>

@@ -50,7 +50,7 @@ def discover(cluster, hosts):
         except libvirtError:
             offline.append(host)
             inventories.append({})
-    rows, candidates, warnings = [], [], []
+    rows, candidates = [], []
     names = set(records).union(backup_names, media_names, *inventories)
     for name in sorted(names):
         record = records.get(name)
@@ -104,15 +104,11 @@ def discover(cluster, hosts):
                 issue = _("Backup pool replaced")
             elif name in media_names and host.iso_pool != name:
                 issue = _("Media mapping missing")
-            if issue:
-                warnings.append((name, host.name, issue))
             cells.append((host, pool, issue))
         healthy = ready and not any(issue for host, pool, issue in cells)
         shared = bool(healthy and (verified or network))
-        if len(hosts) == 1:
-            warnings.append((name, hosts[0].name, _("Another host is needed to verify sharing")))
-        if healthy and not shared:
-            warnings.append((name, _("All hosts"), _("Verify the shared mount")))
+        # what is wrong with the pool as a whole; what is with one host is told in its column
+        row["note"] = _("Another host is needed to verify sharing") if len(hosts) == 1 else _("Verify the shared mount") if healthy and not shared else ""
         changed = any(key in expected and expected[key] != value for key, value in current.items())
         row.update(cells=cells, shared=shared, healthy=healthy,
                    eligible=bool(ready and not changed and not expected.get("failed") and (network or verified) and len(views) <= 1 and
@@ -121,7 +117,7 @@ def discover(cluster, hosts):
             row["repair"] = repair_plan(hosts, pools, expected)
         rows.append(row)
     local = [r.name for r in records.values() if r.mode == "local" and r.name in names]
-    return dict(rows=rows, candidates=candidates, offline=offline, warnings=warnings, local=local,
+    return dict(rows=rows, candidates=candidates, offline=offline, local=local,
                 backup_names=sorted(backup_names), media_names=sorted(media_names))
 
 

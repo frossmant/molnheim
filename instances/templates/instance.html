@@ -38,7 +38,7 @@
                         <img id="guest-os-icon" hidden width="24" height="24" alt="">
                         <h1 class="h4 mb-0 text-break" id="vm-name">{{ instance.name }}</h1>
                         {% vm_state instance.status as state %}
-                        <span class="badge text-bg-{{ state.1 }}">{{ state.0 }}</span>
+                        <span class="vm-state vm-state-{{ state.1 }}">{{ state.0 }}</span>
                         {% if instance.is_template %}<span class="badge text-bg-light border">{% trans "Template" %}</span>{% endif %}
                         {% if notice_count %}<a class="badge text-bg-warning text-decoration-none" href="#vm-notifications"><i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i> {% blocktrans count counter=notice_count %}{{ counter }} notification{% plural %}{{ counter }} notifications{% endblocktrans %}</a>{% endif %}
                         {% include 'common/tag_badges.html' with tags=instance.tags.all %}

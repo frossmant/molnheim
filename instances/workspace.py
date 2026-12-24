@@ -8,7 +8,6 @@ from django.db.models.functions import Concat
 from django.http import Http404
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
-from django.utils.text import capfirst
 from django.utils.translation import gettext_lazy as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods
@@ -21,28 +20,11 @@ from computes.models import Cluster, Compute, Datacenter, Organization
 from logs.audit import audit, audit_vm
 from operations.jobs import action_of
 from operations.models import Operation, last_seen, worker_gone
+from operations.said import in_words
 from operations.utils import shown_label
 from vrtManager.connection import wvmConnect
 from .dashboard import latest
 from .models import HostAlarm, Instance
-
-
-# how a change made in Molnheim is told in the corner once it is done; the log keeps the action's own words
-DONE = {
-    "add": _("Added"), "create": _("Created"), "change": _("Saved"), "delete": _("Deleted"), "start": _("Started"), "stop": _("Stopped"),
-    "change XML": _("Saved"), "autostart on": _("Autostart turned on"), "autostart off": _("Autostart turned off"),
-    "maintenance on": _("Put in maintenance"), "maintenance off": _("Taken out of maintenance"), "turn on": _("Turned on"), "turn off": _("Turned off"),
-    "block": _("Blocked"), "unblock": _("Unblocked"), "acknowledge": _("Acknowledged"), "resolve": _("Resolved"),
-    "set password": _("Password changed"), "change password": _("Password changed"),
-    "hide the setup checklist": _("The setup checklist is hidden"), "show the setup checklist": _("The setup checklist is shown"),
-}
-
-
-def said(op):
-    action = op.action
-    if op.kind == "panel.change" and op.state == Operation.SUCCEEDED:
-        return DONE.get(op.result.get("action", ""), capfirst(action))
-    return capfirst(action)
 
 
 @login_required
@@ -82,7 +64,7 @@ def activity(request):
         op.display = shown_label(op, user)
         op.action = _(action_of(op))
     for op in finished:
-        op.said = said(op)
+        op.said = in_words(op)
         op.by = "" if op.user_id == user.pk else op.username
         op.here = op.kind == "panel.change" and op.user_id == user.pk  # the page it was done on says it too
     return render(request, "activity.html", {"finished": finished, "shared": shared, "active_jobs": running, "failures": failures, "running": active.count(),

@@ -60,7 +60,7 @@
 {% else %}<td class="d-none d-md-table-cell">—</td><td class="d-none d-md-table-cell">—</td><td class="d-none d-md-table-cell">—</td>{% endif %}
 <td data-label="{% trans "Health" %}">{% if not total.hosts %}—{% elif total.online < total.hosts %}<span class="badge text-bg-danger">{% trans "Degraded" %}</span>
 {% elif total.maintenance %}<span class="badge text-bg-warning">{% trans "Maintenance" %} · {{ total.maintenance }}</span>
-{% elif total.incomplete %}{% trans "Unknown" %}{% else %}<span class="badge text-bg-success">{% trans "Online" %}</span>{% endif %}</td>
+{% elif total.incomplete %}{% trans "Unknown" %}{% else %}<span class="vm-state vm-state-success">{% trans "Online" %}</span>{% endif %}</td>
 </tr>
 {% endfor %}</tbody></table>
 

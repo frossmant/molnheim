@@ -1,52 +1,54 @@
 {% load i18n %}
 {% if can_power %}
+{# one button: Power on while the VM is off, else a menu, the harmless ways first #}
 <div id="power" class="d-flex flex-wrap gap-2 justify-content-end">
     {% if "poweron" in power_actions %}
     <form method="post" action="{% url 'instances:poweron' instance.id %}">{% csrf_token %}
-        <button type="submit" class="btn btn-sm btn-primary" name="poweron">{% trans "Power on" %}</button>
+        <button type="submit" class="btn btn-sm btn-primary" name="poweron"><i class="bi bi-play-fill" aria-hidden="true"></i> {% trans "Power on" %}</button>
     </form>
     {% endif %}
     {% if instance.status == 3 and not power_actions %}<span class="small">{% trans "An administrator can resume it." %}</span>{% endif %}
     {% if "resume" in power_actions %}
     <form method="post" action="{% url 'instances:resume' instance.id %}">{% csrf_token %}
-        <button type="submit" class="btn btn-sm btn-outline-secondary" name="resume">{% trans "Resume" %}</button>
+        <button type="submit" class="btn btn-sm btn-primary" name="resume"><i class="bi bi-play-fill" aria-hidden="true"></i> {% trans "Resume" %}</button>
     </form>
     {% endif %}
-    {% if "poweroff" in power_actions %}
-    <form method="post" action="{% url 'instances:poweroff' instance.id %}">{% csrf_token %}
-        <button type="submit" class="btn btn-sm btn-outline-secondary" name="poweroff">{% trans "Power off" %}</button>
-    </form>
-    {% endif %}
+    {% if "poweroff" in power_actions or "suspend" in power_actions or "force_off" in power_actions or "powercycle" in power_actions or "poweron" in power_actions and instance.has_managed_save_image %}
     <div class="dropdown">
-        {% if "suspend" in power_actions or "force_off" in power_actions or "powercycle" in power_actions or "poweron" in power_actions and instance.has_managed_save_image %}
-        <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">{% trans "Power" %}</button>
-        <div class="dropdown-menu dropdown-menu-end p-2">
+        <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi bi-power" aria-hidden="true"></i> {% trans "Power" %}</button>
+        <div class="dropdown-menu dropdown-menu-end shadow">
+            {% if "poweroff" in power_actions %}
+            <form method="post" action="{% url 'instances:poweroff' instance.id %}">{% csrf_token %}
+                <button type="submit" class="dropdown-item" name="poweroff"><i class="bi bi-power" aria-hidden="true"></i> {% trans "Shut down" %}</button>
+            </form>
+            {% endif %}
             {% if "suspend" in power_actions %}
-            <form method="post" action="{% url 'instances:suspend' instance.id %}" class="d-flex flex-column mb-2">{% csrf_token %}
-                <button type="submit" class="btn btn-sm btn-outline-secondary" name="suspend">{% trans "Suspend" %}</button>
+            <form method="post" action="{% url 'instances:suspend' instance.id %}">{% csrf_token %}
+                <button type="submit" class="dropdown-item" name="suspend"><i class="bi bi-pause-fill" aria-hidden="true"></i> {% trans "Suspend" %}</button>
             </form>
             {% endif %}
             {% if "poweron" in power_actions and instance.has_managed_save_image %}
-            <form method="post" action="{% url 'instances:poweron' instance.id %}" class="d-flex flex-column gap-2">{% csrf_token %}
-                <span class="small me-auto">{% trans "The VM has a saved state: Power On resumes it as it was when saved." %}</span>
-                <button type="submit" class="btn btn-sm btn-outline-danger" name="fresh" value="1"
+            <form method="post" action="{% url 'instances:poweron' instance.id %}">{% csrf_token %}
+                <p class="small px-3 mb-1" style="max-width: 18rem">{% trans "The VM has a saved state: Power On resumes it as it was when saved." %}</p>
+                <button type="submit" class="dropdown-item text-danger" name="fresh" value="1"
                         data-confirm="{% blocktrans with name=instance.name %}Start {{ name }} without its saved state? The saved state is discarded and the VM boots anew; what it had in memory is lost.{% endblocktrans %}">{% trans "Start without saved state" %}</button>
             </form>
             {% endif %}
             {% if "force_off" in power_actions or "powercycle" in power_actions %}
-            <form method="post" class="d-flex flex-column gap-2">{% csrf_token %}
+            {% if "poweroff" in power_actions or "suspend" in power_actions %}<hr class="dropdown-divider">{% endif %}
+            <form method="post">{% csrf_token %}
                 {% if "force_off" in power_actions %}
-                <button type="submit" class="btn btn-sm btn-outline-danger" name="powerforce" formaction="{% url 'instances:force_off' instance.id %}"
-                        data-confirm="{% blocktrans with name=instance.name %}Force off {{ name }}? It stops at once, as after a power cut; what the guest has not written to disk is lost.{% endblocktrans %}">{% trans "Force off" %}</button>
+                <button type="submit" class="dropdown-item text-danger" name="powerforce" formaction="{% url 'instances:force_off' instance.id %}"
+                        data-confirm="{% blocktrans with name=instance.name %}Force off {{ name }}? It stops at once, as after a power cut; what the guest has not written to disk is lost.{% endblocktrans %}"><i class="bi bi-x-octagon" aria-hidden="true"></i> {% trans "Force off" %}</button>
                 {% endif %}
                 {% if "powercycle" in power_actions %}
-                <button type="submit" class="btn btn-sm btn-outline-danger" name="powercycle" formaction="{% url 'instances:powercycle' instance.id %}"
-                        data-confirm="{% blocktrans with name=instance.name %}Power cycle {{ name }}? It stops at once, as after a power cut, and starts again; what the guest has not written to disk is lost.{% endblocktrans %}">{% trans "Power cycle" %}</button>
+                <button type="submit" class="dropdown-item text-danger" name="powercycle" formaction="{% url 'instances:powercycle' instance.id %}"
+                        data-confirm="{% blocktrans with name=instance.name %}Power cycle {{ name }}? It stops at once, as after a power cut, and starts again; what the guest has not written to disk is lost.{% endblocktrans %}"><i class="bi bi-arrow-repeat" aria-hidden="true"></i> {% trans "Power cycle" %}</button>
                 {% endif %}
             </form>
             {% endif %}
         </div>
-        {% endif %}
     </div>
+    {% endif %}
 </div>
 {% endif %}

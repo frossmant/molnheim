@@ -53,6 +53,12 @@ class ClusterStorageTests(TestCase):
         self.assertContains(page, "Usage check incomplete")
         self.assertFalse(page.context["page"].object_list)
 
+    def issue(self, pool, host):
+        """What the table says of the pool on the host."""
+        row, = (row for row in self.client.get(self.url + "&matrix=1").context["rows"] if row["name"] == pool)
+        issue, = (issue for member, _pool, issue in row["cells"] if member.name == host)
+        return str(issue)
+
     def test_inventory_and_warnings(self):
         page = self.client.get(self.url)
         for label in ("New storage pool", "Set backup pool", "Set media pool"):
@@ -65,11 +71,11 @@ class ClusterStorageTests(TestCase):
         self.assertNotContains(matrix, "/mnt/one")
         self.b.get_storages_info.return_value = []
         self.assertContains(self.client.get(self.url + "&matrix=1"), "Create missing definitions")
-        self.assertContains(self.client.get(self.url + "&matrix=1"), "images · kvm2 · Missing pool")
+        self.assertEqual(self.issue("images", "kvm2"), "Missing pool")
         self.b.get_storages_info.return_value = [dict(pool(), status=0)]
-        self.assertContains(self.client.get(self.url + "&matrix=1"), "images · kvm2 · Stopped")
+        self.assertEqual(self.issue("images", "kvm2"), "Stopped")
         self.b.get_storages_info.side_effect = libvirtError("offline")
-        self.assertContains(self.client.get(self.url + "&matrix=1"), "images · kvm2 · Host unreachable")
+        self.assertEqual(self.issue("images", "kvm2"), "Host unreachable")
 
     def submit(self, **params):
         from operations.jobs import Outcome, finish
@@ -138,7 +144,7 @@ class ClusterStorageTests(TestCase):
         self.assertEqual(Compute.objects.filter(iso_pool="images").count(), 2)
         self.assertEqual(ClusterStorage.objects.get().media, "images")
         self.b.get_storages_info.return_value = [dict(pool(), refresh_failed=True)]
-        self.assertContains(self.client.get(self.url + "&matrix=1"), "images · kvm2 · Refresh failed")
+        self.assertEqual(self.issue("images", "kvm2"), "Refresh failed · check mount")
 
     @patch("vrtManager.backup.target_pool")
     @patch("storages.sharing.verify_marker")

@@ -27,7 +27,7 @@
                     <td data-label="{% trans "Daily at" %}">{{ policy.time|time:"H:i" }}</td>
                     <td data-label="{% trans "Backups kept" %}" class="text-end">{{ policy.keep }}{% if policy.keep_weekly %} {% blocktrans with n=policy.keep_weekly %}+ {{ n }} weekly{% endblocktrans %}{% endif %}{% if policy.keep_monthly %} {% blocktrans with n=policy.keep_monthly %}+ {{ n }} monthly{% endblocktrans %}{% endif %}</td>
                     <td data-label="{% trans "Full backup" %}">{% if policy.full_every == 1 %}{% trans "Every backup" %}{% else %}{% blocktrans with n=policy.full_every %}Every {{ n }} backups{% endblocktrans %}{% endif %}</td>
-                    <td data-label="{% trans "State" %}">{% if policy.enabled %}<span class="badge text-bg-success">{% trans "Enabled" %}</span>{% else %}<span class="badge text-bg-secondary">{% trans "Disabled" %}</span>{% endif %}</td>
+                    <td data-label="{% trans "State" %}">{% if policy.enabled %}<span class="vm-state vm-state-success">{% trans "Enabled" %}</span>{% else %}<span class="vm-state vm-state-secondary">{% trans "Disabled" %}</span>{% endif %}</td>
                 </tr>
             {% endfor %}
             </tbody>

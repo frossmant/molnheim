@@ -25,7 +25,7 @@
     {% trans "There are no hosts yet" as title %}{% trans "Connect a KVM host to see its resources and manage virtual machines." as text %}{% url 'add_host' as url %}{% trans "Add host" as label %}{% include "common/empty.html" with icon="hdd-rack" %}
 {% else %}
     {# the totals of the hosts the panel reaches #}
-    <div class="row row-cols-2 row-cols-lg-4 g-3 mb-4">
+    <div class="row row-cols-2 row-cols-lg-4 g-3 mb-4 host-page">
         <div class="col">
             <div class="card h-100"><div class="card-body">
                 <div class="small text-body-secondary">{% bs_icon 'hdd-rack' %} {% trans "Hosts" %}</div>
@@ -60,13 +60,14 @@
     {# position-relative: the hidden status texts are positioned within it, not the page #}
     {% include "common/grid_controls.html" %}
 <div class="table-responsive position-relative">
-        <table class="table table-hover align-middle" data-sortable data-grid>
+        <table class="table table-hover align-middle table-stack object-list" data-sortable data-grid>
             <thead>
                 <tr>
                     <th scope="col">{% trans "Host" %}</th>
-                    <th scope="col" class="d-none d-md-table-cell" data-sort-method="number">{% trans "VMs" %}</th>
-                    <th scope="col" class="d-none d-md-table-cell" data-sort-method="none">{% trans "CPU" %}</th>
-                    <th scope="col" data-sort-method="number">{% trans "Memory" %}</th>
+                    <th scope="col">{% trans "Status" %}</th>
+                    <th scope="col" data-sort-method="number">{% trans "VMs" %}</th>
+                    <th scope="col" data-sort-method="none">{% trans "CPU" %}</th>
+                    <th scope="col" data-sort-method="number">{% trans "Memory given" %}</th>
                     <th scope="col" data-sort-method="none"><span class="visually-hidden">{% trans "Actions" %}</span></th>
                 </tr>
             </thead>
@@ -74,47 +75,44 @@
             {% for compute in computes %}
                 {% with given=compute.shown_capacity %}
                 <tr data-tags="{% for tag in compute.tags.all %}{{ tag }}{% if not forloop.last %} {% endif %}{% endfor %}"{% if compute.status is not True %} class="table-warning"{% endif %}>
-                    <td class="py-3">
-                        <div class="d-flex flex-wrap align-items-center gap-2">
-                            <a class="fw-semibold" href="{% url 'overview' compute.id %}">{{ compute.name }}</a>
-                            {% include "computes/state_badge.html" %}
-                            {% if compute.maintenance %}{# ready once none of its VMs runs; while that is not known, only asked for #}
-                            <span class="badge text-bg-warning">{% if compute.shown_capacity and not compute.shown_capacity.active %}{% trans "In maintenance" %}{% else %}{% trans "Maintenance requested" %}{% endif %}</span>{% endif %}
-                            <span class="badge text-bg-light border">{{ compute.connection_name }}</span>
-                        </div>
-                        <div class="small text-body-secondary font-monospace mt-1">{{ compute.hostname }}</div>
-                        {% if not active_cluster %}<div class="small text-body-secondary text-break">{{ compute.placement }}</div>{% endif %}
-                        {% if compute.details %}<div class="small text-body-secondary">{{ compute.details }}</div>{% endif %}
+                    <td class="stack-first">
+                        <a class="fw-semibold" href="{% url 'overview' compute.id %}">{{ compute.name }}</a>
+                        <div class="small text-body-secondary text-break">{{ compute.hostname }} · {{ compute.connection_name }}{% if not active_cluster %}<br>{{ compute.placement }}{% endif %}{% if compute.details %}<br>{{ compute.details }}{% endif %}</div>
                         {% with tags=compute.tags.all %}{% if tags %}<div class="mt-1">{% include 'common/tag_badges.html' with tags=tags|slice:":3" more=tags|slice:"3:" filter=True %}</div>{% endif %}{% endwith %}
                         {% if compute.status is not True %}
                             {% if compute.slow %}<div class="small text-body-secondary">{% include "computes/slow.html" %}</div>{% else %}<div class="small text-danger">{{ compute.connection_error }}</div>{% endif %}
                         {% endif %}
                     </td>
+                    <td data-label="{% trans "Status" %}"><div>{% include "computes/state_badge.html" %}
+                        {% if compute.maintenance %}{# ready once none of its VMs runs; while that is not known, only asked for #}
+                        <div class="small text-warning-emphasis">{% if compute.shown_capacity and not compute.shown_capacity.active %}{% trans "In maintenance" %}{% else %}{% trans "Maintenance requested" %}{% endif %}</div>{% endif %}</div></td>
                     {% if given %}
-                    <td class="py-3 d-none d-md-table-cell" data-sort="{{ given.vm_count }}">
-                        <a class="fs-4 lh-sm text-decoration-none" href="{% url 'instances' compute.id %}">{{ given.vm_count }}</a>
-                        <div class="small text-body-secondary">{% blocktrans with running=given.vms.running %}{{ running }} running{% endblocktrans %}</div>
+                    <td data-label="{% trans "VMs" %}" data-sort="{{ given.vm_count }}"><div>
+                        <a href="{% url 'instances' compute.id %}">{{ given.vm_count }}</a>
+                        <div class="small text-body-secondary">{% blocktrans with running=given.vms.running %}{{ running }} running{% endblocktrans %}</div></div>
                     </td>
-                    <td class="py-3 d-none d-md-table-cell">
-                        {% if given.cpus and given.vcpus.running > given.cpus %}
-                        <span class="badge text-bg-warning">{% trans "CPU overcommit" %} · {% widthratio given.vcpus.running given.cpus 100 %}%</span>
-                        {% elif given.cpus and given.vcpus.all > given.cpus %}
-                        <span class="small text-warning-emphasis">{% trans "CPU overcommit if all VMs start" %}</span>
-                        {% endif %}
-                        <div class="small mt-1" data-meter="{% url 'compute_graph' compute.pk %}">
-                          {% trans "CPU in use" %} <strong>—</strong>{% if given.cpus %} <span class="text-body-secondary">{% blocktrans count counter=given.cpus %}{{ counter }} CPU{% plural %}{{ counter }} CPUs{% endblocktrans %}</span>{% endif %}
-                          <div class="progress mt-1" style="height:.5rem"><div class="progress-bar"></div></div>
+                    <td data-label="{% trans "CPU" %}">
+                        <div class="vm-meter" data-meter="{% url 'compute_graph' compute.pk %}">
+                          <div class="vm-meter-text"><strong class="fw-normal">—</strong>{% if given.cpus %}<small>{% blocktrans count counter=given.cpus %}{{ counter }} CPU{% plural %}{{ counter }} CPUs{% endblocktrans %}</small>{% endif %}</div>
+                          <div class="vm-meter-bar"><span class="progress-bar" style="width:0"></span></div>
+                          {% if given.cpus and given.vcpus.running > given.cpus %}
+                          <div class="small text-warning-emphasis">{% trans "CPU overcommit" %} · {% widthratio given.vcpus.running given.cpus 100 %}%</div>
+                          {% elif given.cpus and given.vcpus.all > given.cpus %}
+                          <div class="small text-warning-emphasis">{% trans "CPU overcommit if all VMs start" %}</div>
+                          {% endif %}
                         </div>
                     </td>
-                    <td class="py-3" data-sort="{{ given.memory_percent }}">
-                        {% include "computes/capacity_memory.html" with compact=True %}
+                    <td data-label="{% trans "Memory given" %}" data-sort="{{ given.memory_percent }}">
+                        <div class="vm-meter{% if given.memory_percent > 90 %} vm-meter-high{% endif %}">
+                          <div class="vm-meter-text"><span data-text>{{ given.memory_percent|percent }}</span><small>{{ given.assigned.all|binary_size }} / {{ given.memory|binary_size }}</small></div>
+                          <div class="vm-meter-bar"><span style="width:{% if given.memory_percent > 100 %}100{% else %}{{ given.memory_percent|stringformat:".1f" }}{% endif %}%"></span></div>
+                        </div>
                     </td>
                     {% else %}
-                    {# on a phone the VM and vCPU columns are hidden: the totals above have them #}
-                    <td class="d-none d-md-table-cell"></td><td class="d-none d-md-table-cell"></td>
-                    <td class="py-3 small text-body-secondary">{% if compute.status is True %}{% trans "The capacity could not be read." %}{% else %}{% trans "No capacity while the host cannot be reached." %}{% endif %}</td>
+                    <td></td><td></td>
+                    <td class="small text-body-secondary">{% if compute.status is True %}{% trans "The capacity could not be read." %}{% else %}{% trans "No capacity while the host cannot be reached." %}{% endif %}</td>
                     {% endif %}
-                    <td class="py-3 text-end">
+                    <td class="text-end stack-corner">
                         {# fixed: the menu would be cut off by the table's scrolling box #}
                         <div class="dropdown">
                             <button class="btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="dropdown" aria-expanded="false"

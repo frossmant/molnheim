@@ -170,6 +170,20 @@ def balance(hosts, vms):
                 yield host, target, guests
 
 
+def folded(events):
+    """The rows of Recent activity: events (the newest first) that say the same one after another, each among those of
+    its kind, are one row, at the newest's time, with how many they are and since when."""
+    rows, last = [], {}
+    for kind, at, *said, job in events:
+        row = last.get(kind)
+        if row and row["said"] == said:
+            row.update(count=row["count"] + 1, since=at)
+        else:
+            row = last[kind] = {"kind": kind, "at": at, "said": said, "job": job, "count": 1, "since": at}
+            rows.append(row)
+    return [{**row, "subject": row["said"][0], "detail": row["said"][1], "warning": row["said"][2]} for row in rows]
+
+
 def dashboard_data(request, charts=True):
     user = request.user
     vms = Instance.objects.order_by("name")
@@ -243,6 +257,7 @@ def dashboard_data(request, charts=True):
         events.extend(("job", op.finished_at or op.created_at, op.resource_label, f"{_(action_of(op))} · {state_label(op.state)}",
                        op.state in (Operation.FAILED, Operation.UNCERTAIN), op.pk) for op in ops[:25])
         context["events"] = sorted(events, key=lambda row: row[1], reverse=True)
+        context["activity"] = folded(context["events"])
     return context
 
 

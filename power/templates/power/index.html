@@ -13,7 +13,7 @@
 <button class="btn btn-sm btn-outline-secondary" name="action" value="forget" data-confirm="{% trans "Stop here? VMs that are off stay off until you start them." %}">{% trans "Stop here" %}</button></form></div>{% endfor %}
 <section class="mb-4" aria-labelledby="upses"><h2 class="h6" id="upses">{% trans "UPSes" %}</h2>
 {% if upses %}<div class="card table-responsive"><table class="table align-middle mb-0 power-table table-stack">
-<thead><tr><th>{% trans "Name" %}</th><th>{% trans "Power" %}</th><th>{% trans "Battery" %}</th><th>{% trans "Hosts" %}</th><th>{% trans "Shuts down" %}</th><th></th></tr></thead>
+<thead><tr><th>{% trans "Name" %}</th><th>{% trans "Power" %}</th><th>{% trans "Battery" %}</th><th>{% trans "Hosts" %}</th><th>{% trans "Shuts down" %}</th><th><span class="visually-hidden">{% trans "Actions" %}</span></th></tr></thead>
 <tbody>{% for ups in upses %}<tr{% if not ups.enabled %} class="text-body-secondary"{% endif %}>
 <td class="stack-first"><a class="fw-semibold" href="{% url 'power:ups' ups.pk %}">{{ ups.name }}</a><div class="small text-body-secondary text-break">{{ ups.unit }}@{{ ups.server }}</div></td>
 <td data-label="{% trans "Power" %}">{% if not ups.enabled %}{% trans "Not read" %}{% elif ups.battery_since %}<span class="badge text-bg-danger">{% trans "On battery" %}</span> <span class="small">{{ ups.battery_since|when }}</span>{% elif ups.read_at %}<span class="badge text-bg-success">{% trans "Mains" %}</span>{% else %}—{% endif %}

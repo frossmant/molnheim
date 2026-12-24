@@ -71,7 +71,7 @@
 {% if selected %}<p>{% trans "Checked hosts join this cluster. Unchecked members return to the default cluster. Running VMs stay on their hosts." %}</p>
 {% endif %}
 {{ form.hosts.errors }}
-<div class="table-responsive"><table class="table align-middle"><thead><tr><th>{% trans "Hosts" %}</th><th>{% trans "Organization" %}</th><th>{% trans "Site" %}</th><th>{% trans "Cluster" %}</th><th></th></tr></thead>
+<div class="table-responsive"><table class="table align-middle"><thead><tr><th>{% trans "Hosts" %}</th><th>{% trans "Organization" %}</th><th>{% trans "Site" %}</th><th>{% trans "Cluster" %}</th><th><span class="visually-hidden">{% trans "Actions" %}</span></th></tr></thead>
 <tbody>{% for host in hosts %}<tr>
 <td><label><input class="form-check-input me-2" type="checkbox" name="hosts" value="{{ host.pk }}"{% if host.pk|stringformat:"s" in form.hosts.value or host.pk in form.hosts.value %} checked{% endif %}>{{ host.name }}</label></td>
 <td>{{ host.customer|default:"Default" }}</td><td>{{ host.site_name }}</td><td>{{ host.cluster }}</td>

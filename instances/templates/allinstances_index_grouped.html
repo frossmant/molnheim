@@ -33,7 +33,7 @@
                             </button>
                         </td>
                         <td colspan="{% if app_settings.VM_DRBD_STATUS == 'True' %}3{% else %}2{% endif %}">
-                            <div class="d-flex flex-wrap align-items-center gap-2">
+                            <div class="d-flex flex-wrap align-items-center gap-2 host-line">
                                 <a class="fw-semibold" href="{% url 'overview' compute.id %}">{{ compute.name }}</a> {% if request.user.is_superuser and not active_cluster %}<small class="text-body-secondary text-break">{{ compute.placement }}</small>{% endif %}
                                 {% include "computes/state_badge.html" %}
                                 <span class="small text-body-secondary">{% blocktrans count counter=compute.instance_set.count %}{{ counter }} VM{% plural %}{{ counter }} VMs{% endblocktrans %}</span>

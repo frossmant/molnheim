@@ -4,6 +4,11 @@
 
 ### Fixes
 
+- Show the same event several times after another as one row of Recent activity, with how many there were and since when.
+- Show each host of the list of VMs on one line on a phone.
+- Mark every button that has the keyboard's focus, let "Skip to content" go past the inventory too, tell links in text by an underline, and name all columns and tabs for screen readers.
+- Put the button that closes the panels for a new VM and a host back at the right.
+- Bring the website and its pictures up to date.
 - Open a job, a restore, the files of a backup and your profile in a panel over the page you are on. A restore's job follows in the same panel.
 - Give a backup schedule two tabs, Settings and Runs, with the settings first.
 - Show jobs, changes and alarms in one list on the dashboard, Recent activity, with a filter; a job there opens. Those who may not see events keep the list of their jobs.

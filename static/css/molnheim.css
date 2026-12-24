@@ -1116,7 +1116,7 @@ html[data-density=compact] .molnheim-nav .nav-link { padding-block:.32rem; }
     /* one row to swipe; the operations menu is placed outside it (its popper's strategy is fixed) */
     #navbtn.object-tabs { flex-wrap:nowrap; overflow-x:auto; overflow-y:hidden; scrollbar-width:none; }
     #navbtn.object-tabs::-webkit-scrollbar { display:none; }
-    #navbtn.object-tabs > li { flex:none; }
+    #navbtn.object-tabs :is(.tab-list > li,#vm-operations) { flex:none; }
 }
 .vm-notices > li { display:flex; gap:.75rem; align-items:flex-start; padding-block:.6rem; }
 .vm-notices > li > div:not(.vm-notice-actions) { flex:1 1 0; min-width:0; overflow-wrap:anywhere; }
@@ -1485,7 +1485,7 @@ body[data-panel] #creation-steps .btn { padding-inline:.45rem; white-space:nowra
 /* the buttons of a form in steps stay in reach */
 body[data-panel] .steps-foot { position:sticky; bottom:-1px; z-index:5; margin:1rem -1rem -1rem !important; padding:.85rem 1rem; background:var(--bs-body-bg); border-top:1px solid var(--bs-border-color); }
 body[data-panel] .host-form-foot { position:sticky; bottom:-1px; z-index:5; margin:1.25rem -1rem -1rem; padding:.85rem 1rem; background:var(--bs-body-bg); }
-#vm-panel-page[hidden] + .btn-close { margin-left:auto !important; }
+#vm-panel .modal-title { margin-right:auto; }  /* the buttons at the right, whichever are shown */
 
 /* the dashboard's counts: a line each, the whole of it a link */
 .fleet-slim .fleet-tile { position:relative; display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:baseline; gap:.1rem .75rem; padding:.7rem 1rem; }
@@ -1598,4 +1598,19 @@ body[data-panel] .panel-pages .page-heading h1 { font-size:var(--text-lg); }
     #state-pills .list-tools { width:auto; }
     .vm-table > :not(caption) > * > * { padding-inline:.3rem; }
     .vm-table .btn-icon { padding-inline:.35rem; }
+    /* a host on one line, over the cells after it, which are empty */
+    .vm-table tr[data-group-header] > td { padding-block:.55rem; }
+    .vm-table .host-line { flex-wrap:nowrap !important; width:0; min-width:calc(100vw - 6rem); white-space:nowrap; }
+    .host-line > a { overflow:hidden; text-overflow:ellipsis; }
+    .host-line > small { display:none; }
 }
+#navbtn .tab-list { display:contents; list-style:none; }
+
+/* for the keyboard: what has the focus is always marked (a button without a border had no mark) */
+.btn:focus-visible { outline:2px solid var(--bs-link-color); outline-offset:1px; }
+.molnheim-nav .btn:focus-visible { outline-color:#fff; }
+.btn-primary:focus-visible, .btn-danger:focus-visible { outline-color:var(--bs-body-color); }
+.fleet-results:focus, #main:focus { outline:0; }
+/* links among words are told from them by more than their colour */
+:is(footer,.page-foot,#main p,#main h1,#main .form-text,#main .alert) a:not(.btn,.stretched-link) { text-decoration:underline; text-decoration-color:color-mix(in srgb,currentColor 45%,transparent); text-underline-offset:.18em; }
+:is(footer,.page-foot,#main p,#main h1,#main .form-text,#main .alert) a:not(.btn):hover { text-decoration-color:currentColor; }

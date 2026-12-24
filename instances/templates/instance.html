@@ -83,7 +83,7 @@
             {% if instance.is_template %}{% include "instances/overview_summary.html" %}{% endif %}
         </div>
         <div class="card-footer p-1">
-            <ul class="nav object-tabs gap-1 p-1 small" id="navbtn" role="tablist" aria-label="{% trans "VM actions" %}">
+            <div class="nav object-tabs gap-1 p-1 small" id="navbtn"><ul class="tab-list" role="tablist" aria-label="{% trans "VM actions" %}">
                 {# a template is cloned, not run: no power, access, snapshots or stats #}
                 {# and each user has the tabs of what they may do here #}
                 {% if not instance.is_template %}
@@ -131,22 +131,23 @@
                     <button class="nav-link px-2" id="logs-tab" data-bs-toggle="pill" data-bs-target="#logs" type="button" role="tab" aria-controls="logs" aria-selected="false"><i class="bi bi-journal-text" aria-hidden="true"></i> {% trans "Logs" %}</button>
                 </li>
                 {% endif %}
+                </ul>
                 {% if can_snapshot and not instance.is_template or request.user.is_superuser and show_settings or can_clone or can_delete and not instance.protected %}
-                <li class="dropdown" role="presentation" id="vm-operations">
+                <div class="dropdown" id="vm-operations">
                     <button data-job-action type="button" class="nav-link dropdown-toggle px-2" data-bs-toggle="dropdown" data-bs-popper-config='{"strategy":"fixed"}' aria-expanded="false">{% bs_icon 'layers' %} {% trans "Operations" %}</button>
                     <ul class="dropdown-menu dropdown-menu-end shadow-sm">
                         {% if can_snapshot and not instance.is_template %}
-                        <li class="nav-item" role="presentation">
+                        <li>
                             <button class="dropdown-item" id="snapshots-tab" aria-controls="snapshots-dialog" data-operation data-bs-target="#snapshots" type="button" aria-haspopup="dialog">{% bs_icon 'camera' %} {% trans "Snapshots" %}</button>
                         </li>
                         {% endif %}
                         {% if request.user.is_superuser and show_settings %}
-                        <li class="nav-item" role="presentation">
+                        <li>
                             <button class="dropdown-item" id="migrate-tab" aria-controls="migrate-dialog" data-operation data-bs-target="#migrate" type="button" aria-haspopup="dialog">{% bs_icon 'arrow-left-right' %} {% trans "Migrate" %}</button>
                         </li>
                         {% endif %}
                         {% if can_clone %}
-                        <li class="nav-item" role="presentation">
+                        <li>
                             <button class="dropdown-item" id="clone-tab" aria-controls="clone-dialog" data-operation data-bs-target="#clone" type="button" aria-haspopup="dialog">{% bs_icon 'copy' %} {% trans "Clone" %}</button>
                         </li>
                         {% endif %}
@@ -158,9 +159,9 @@
                         <li><a class="dropdown-item text-danger" data-delete-dialog aria-haspopup="dialog" href="{% url 'instances:destroy' instance.pk %}"><i class="bi bi-trash" aria-hidden="true"></i> {% trans "Delete Virtual Machine" %}</a></li>
                         {% endif %}
                     </ul>
-                </li>
+                </div>
                 {% endif %}
-            </ul>
+            </div>
         </div>
     </section>
 

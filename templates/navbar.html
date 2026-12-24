@@ -17,7 +17,7 @@
     <div class="collapse navbar-collapse" id="navbar">
       <ul class="navbar-nav">
         <li class="nav-item">
-          <button type="button" class="nav-link" id="command-open" title="{% trans 'Search' %}" aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k"><i class="bi bi-search"></i><span>{% trans "Search" %} <kbd>Ctrl K</kbd></span></button>
+          <button type="button" class="nav-link" id="command-open" title="{% trans 'Search' %}" aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k"><i class="bi bi-search"></i><span>{% trans "Search" %} <kbd aria-hidden="true">Ctrl K</kbd></span></button>
         </li>
         {% view_active request 'index' as dash %}
         <li class="nav-item">
@@ -60,7 +60,7 @@
       </ul>
       <ul class="navbar-nav ms-auto nav-tools">
         <li class="nav-item">
-          <button type="button" class="nav-link" aria-label="{% trans 'Active jobs and alarms' %}" title="{% trans 'Active jobs and alarms' %}" aria-controls="work-jobs" aria-haspopup="dialog"><i class="bi bi-bell"></i><span class="nav-label">{% trans "Activity" %}</span>
+          <button type="button" class="nav-link" aria-label="{% trans 'Activity' %}" title="{% trans 'Active jobs and alarms' %}" aria-controls="work-jobs" aria-haspopup="dialog"><i class="bi bi-bell"></i><span class="nav-label">{% trans "Activity" %}</span>
             {% if not request.user.is_superuser %}<span class="badge rounded-pill nav-count" data-count="alarms" title="{% trans 'Alarms' %}" hidden><span aria-hidden="true"></span><span class="visually-hidden"></span></span>{% endif %}
           </button>
         </li>
@@ -82,7 +82,7 @@
             {% bs_icon 'person-square' %} <span class="nav-username">{{ request.user.username }}</span>
           </a>
           <div class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarUserDropdown">
-            <a title="{% trans 'Edit profile' %}" class="dropdown-item {% view_active request 'accounts:profile' %}" href="{% url 'accounts:profile' %}"{% if request.resolver_match.view_name != 'accounts:profile' %} data-own-panel="{% trans 'Profile' %}"{% endif %}>{% bs_icon 'person-vcard' %} <span class="profile-label">{% trans "Edit profile" %}</span><span class="profile-user text-break">{{ request.user.username }}</span></a>
+            <a title="{% trans 'Edit profile' %}" class="dropdown-item {% view_active request 'accounts:profile' %}" href="{% url 'accounts:profile' %}"{% if request.resolver_match.view_name != 'accounts:profile' %} data-own-panel="{% trans 'Profile' %}"{% endif %}>{% bs_icon 'person-vcard' %} <span class="profile-label">{% trans "Edit profile" %}</span><span class="profile-user text-break" aria-hidden="true">{{ request.user.username }}</span></a>
             <div class="dropdown-divider"></div>
             <form method="post" action="{% url 'accounts:logout' %}">
               {% csrf_token %}

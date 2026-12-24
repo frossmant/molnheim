@@ -12,7 +12,7 @@
 <section class="card mb-4">
 <h2 class="card-header h6 mb-0">{{ page }}</h2>
 <div class="table-responsive"><table class="table align-middle mb-0">
-<thead><tr><th>{% trans "On" %}</th><th>{% trans "Rule" %}</th><th>{% trans "Severity" %}</th><th>{% trans "Remediate" %}</th><th></th></tr></thead>
+<thead><tr><th>{% trans "On" %}</th><th>{% trans "Rule" %}</th><th>{% trans "Severity" %}</th><th>{% trans "Remediate" %}</th><th><span class="visually-hidden">{% trans "Actions" %}</span></th></tr></thead>
 <tbody>{% for rule in found %}
 <tr{% if not rule.enabled %} class="text-body-secondary"{% endif %}>
     <td><form method="post" action="{% url 'health_rule_change' rule.slug %}">{% csrf_token %}<button class="btn btn-sm p-0 border-0" name="action" value="{{ rule.enabled|yesno:'off,on' }}" role="switch" aria-checked="{{ rule.enabled|yesno:'true,false' }}" aria-label="{{ rule.name }}"><i class="bi fs-4 lh-1 {{ rule.enabled|yesno:'bi-toggle-on text-primary,bi-toggle-off text-body-secondary' }}" aria-hidden="true"></i></button></form></td>

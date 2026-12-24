@@ -20,7 +20,7 @@
 {% if problem %}<div class="alert alert-warning" role="alert">{{ problem }}</div>{% endif %}
 {% if systems is not None %}<div class="card"><h2 class="card-header h6">{% trans "File systems" %}</h2><div class="list-group list-group-flush">{% for device, kind in systems %}<a class="list-group-item list-group-item-action" href="?fs={{ device|urlencode:"" }}&amp;path=/">{{ device }} <span class="text-body-secondary">{{ kind }}</span></a>{% empty %}<p class="m-3">{% trans "No file system was found." %}</p>{% endfor %}</div></div>
 {% elif not problem %}
-<div class="card table-responsive"><table class="table table-hover align-middle mb-0"><thead><tr><th>{% trans "Name" %}</th><th class="text-end">{% trans "Size" %}</th><th>{% trans "Changed" %}</th><th></th></tr></thead>
+<div class="card table-responsive"><table class="table table-hover align-middle mb-0"><thead><tr><th>{% trans "Name" %}</th><th class="text-end">{% trans "Size" %}</th><th>{% trans "Changed" %}</th><th><span class="visually-hidden">{% trans "Actions" %}</span></th></tr></thead>
 <tbody>{% for entry in entries %}<tr>
   <td class="text-break"><i class="bi {% if entry.kind == "d" %}bi-folder2{% elif entry.kind == "l" %}bi-link-45deg{% else %}bi-file-earmark{% endif %}" aria-hidden="true"></i>
     {% if entry.kind == "-" %}{{ entry.name }}{% else %}<a href="?{{ base }}&amp;path={{ entry.path|urlencode:"" }}">{{ entry.name }}</a>{% endif %}{% if entry.target %} <span class="small text-body-secondary">→ {{ entry.target }}</span>{% endif %}</td>

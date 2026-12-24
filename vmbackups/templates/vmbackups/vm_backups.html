@@ -8,7 +8,7 @@
 <div class="table-responsive mt-3">
     <table class="table table-sm align-middle mb-0 table-stack">
         <thead>
-            <tr><th>{% trans "Time" %}</th><th>{% trans "Target" %}</th><th>{% trans "Consistency" %}</th><th class="text-end">{% trans "Size" %}</th><th>{% trans "State" %}</th><th></th></tr>
+            <tr><th>{% trans "Time" %}</th><th>{% trans "Target" %}</th><th>{% trans "Consistency" %}</th><th class="text-end">{% trans "Size" %}</th><th>{% trans "State" %}</th><th><span class="visually-hidden">{% trans "Actions" %}</span></th></tr>
         </thead>
         <tbody>
         {% for backup in backups.rows %}

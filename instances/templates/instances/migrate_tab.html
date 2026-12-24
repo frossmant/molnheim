@@ -7,7 +7,7 @@
         <p class="text-body-secondary mb-0">{{ migrate_refusal }}</p>
         {% else %}
         <form action="{% url 'instances:migrate' instance.id %}" method="post" aria-labelledby="migrate-route">{% csrf_token %}{% submission_key %}
-            <header class="border-bottom pb-3 mb-4">
+            <div class="border-bottom pb-3 mb-4">
                 <h2 class="h6" id="migrate-route">{% trans "Migration route" %}</h2>
                 <div class="row g-2 align-items-end">
                     <div class="col">
@@ -30,7 +30,7 @@
                     {% elif instance.status == 5 %}{% trans "The VM is shut off: it moves offline." %}{% endif %}
                     {% trans "Both hosts need the same emulator; the VM's definition leaves the source host." %}
                 </p>
-            </header>
+            </div>
             {# its network and storage sections: migrate_plan.html #}
             <section class="card mb-3">
                 <div class="card-body">
@@ -84,13 +84,13 @@
                     </fieldset>
                 </div>
             </details>
-            <footer class="panel-foot border-top pt-3">
+            <div class="panel-foot border-top pt-3">
                 <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
                     <p class="small text-body-secondary mb-0">{% trans "Migration runs as a background job." %}</p>
                     {# enabled once the disks of the chosen destination are shown #}
                     <button type="submit" class="btn btn-primary ms-auto" name="migrate" disabled>{% trans "Migrate" %}</button>
                 </div>
-            </footer>
+            </div>
         </form>
         {% endif %}
     </div>

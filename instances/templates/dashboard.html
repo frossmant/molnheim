@@ -172,13 +172,13 @@
         <th scope="col">{% trans "Message" %}</th>
       </tr></thead>
       <tbody>
-      {% for kind,at,subject,detail,warning,job in events %}
-        <tr data-kind="{{ kind }}"{% if forloop.counter > 10 %} hidden{% endif %}>
-          <td class="ps-md-3 small text-body-secondary text-nowrap">{{ at|when }}</td>
-          <td class="fw-semibold text-break stack-first">{{ subject }}</td>
-          <td class="pe-3 text-break {% if warning %}text-danger-emphasis{% endif %}">{% if job %}<a href="{% url 'operations:job' job %}" data-own-panel="{% trans 'Job' %}">{{ detail|truncatechars:240 }}</a>{% else %}{{ detail|truncatechars:240 }}{% endif %}</td>
+      {% for row in activity %}
+        <tr data-kind="{{ row.kind }}"{% if forloop.counter > 10 %} hidden{% endif %}>
+          <td class="ps-md-3 small text-body-secondary text-nowrap">{{ row.at|when }}</td>
+          <td class="fw-semibold text-break stack-first">{{ row.subject }}</td>
+          <td class="pe-3 text-break {% if row.warning %}text-danger-emphasis{% endif %}">{% if row.job %}<a href="{% url 'operations:job' row.job %}" data-own-panel="{% trans 'Job' %}">{{ row.detail|truncatechars:240 }}</a>{% else %}{{ row.detail|truncatechars:240 }}{% endif %}{% if row.count > 1 %} <span class="small text-body-secondary text-nowrap">×{{ row.count }} · {% blocktrans with when=row.since|when %}since {{ when }}{% endblocktrans %}</span>{% endif %}</td>
         </tr>
-      {% endfor %}<tr data-none{% if events %} hidden{% endif %}><td colspan="3" class="p-3">{% trans "No events yet." %}</td></tr>
+      {% endfor %}<tr data-none{% if activity %} hidden{% endif %}><td colspan="3" class="p-3">{% trans "No events yet." %}</td></tr>
       </tbody>
     </table>
   </div>

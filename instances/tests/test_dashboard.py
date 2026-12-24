@@ -99,6 +99,22 @@ class DashboardTests(TestCase):
         self.assertEqual([cell.text_content() for cell in cells[1:]], ["host-a / guest-a", "Storage unavailable"])
         self.assertIn("text-danger-emphasis", cells[2].get("class"))
 
+    def test_events_that_repeat_are_one_row(self):
+        from instances.dashboard import folded
+
+        def row(kind, at, detail, job=None):
+            return kind, at, "vm", detail, False, job
+        rows = folded([row("change", 9, "backed up"), row("job", 8, "Backup", 2), row("change", 7, "backed up"), row("change", 6, "edited"),
+                       row("change", 5, "backed up"), row("job", 4, "Backup", 1)])
+        self.assertEqual([(one["kind"], one["at"], one["detail"], one["count"], one["since"], one["job"]) for one in rows],
+                         [("change", 9, "backed up", 2, 7, None), ("job", 8, "Backup", 2, 4, 2), ("change", 6, "edited", 1, 6, None),
+                          ("change", 5, "backed up", 1, 5, None)])
+        for _ in range(3):
+            MonitorEvent.objects.create(subject="host-a", detail="Storage unavailable", warning=True)
+        page = html.fromstring(self.client.get("/").content)
+        (row,) = page.xpath("//tr[@data-kind='alarm']")
+        self.assertIn("×3 · since", row.text_content())
+
     def test_refresh_across_ranges(self):
         for key, hours in [("live", 0.5), ("1", 1), ("24", 24), ("168", 168), ("720", 720), ("8760", 8760)]:
             with self.subTest(key=key):

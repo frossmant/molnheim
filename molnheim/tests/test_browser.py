@@ -423,6 +423,29 @@ class BrowserTests(StaticLiveServerTestCase):
         self.assertEqual(page.locator('[data-kind="job"]:visible, [data-kind="change"]:visible').count(), 0)
         self.assertEqual(page.problems, [])
 
+    def test_the_keyboard_reaches_the_page_and_shows_where_it_is(self):
+        page = self.open("light")
+        page.goto(self.live_server_url + reverse("instances:index"))
+        page.keyboard.press("Tab")
+        self.assertEqual(page.evaluate("document.activeElement.hash"), "#results")
+        page.keyboard.press("Enter")
+        self.assertEqual(page.evaluate("document.activeElement.id"), "results")  # past the menu and the inventory
+        for _stop in range(12):
+            page.keyboard.press("Tab")
+            marked = """() => { const style = getComputedStyle(document.activeElement);
+                return document.activeElement.closest('#results') && (style.outlineStyle !== 'none' || style.boxShadow !== 'none') || document.activeElement.outerHTML }"""
+            self.assertIs(page.evaluate(marked), True)
+        page.goto(self.live_server_url + reverse("instances:instance", args=[self.vm.pk]))
+        self.assertEqual(page.evaluate("[...document.querySelectorAll('[role=tablist]')].flatMap(list => [...list.querySelectorAll('button:not([role=tab])')]).length"), 0)
+        self.assertEqual(page.problems, [])
+
+    def test_a_host_is_one_line_of_the_list_on_a_phone(self):
+        page = self.open("phone")
+        page.goto(self.live_server_url + reverse("instances:index"))
+        head = page.locator("tr[data-group-header]").first
+        self.assertLess(head.bounding_box()["height"], 60)
+        self.assertEqual({key: value for key, value in page.evaluate(CHECK).items() if value}, {})
+
     def test_the_dashboard_keeps_its_order(self):
         page = self.open("light")
         page.goto(self.live_server_url + reverse("index"))

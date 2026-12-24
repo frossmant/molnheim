@@ -8,13 +8,13 @@
 <div class="card"><div class="card-body">
     <form action="{% url 'instances:clone' instance.id %}" method="post" aria-labelledby="clone-heading">{% csrf_token %}{% submission_key %}
         <section data-step="{% trans 'Name' %}">
-        <header class="mb-4">
+        <div class="mb-4">
             <h2 class="h6 mb-1" id="clone-heading">{% trans "Create a clone" %}</h2>
             <p class="small text-body-secondary mb-0">{% blocktrans with name=instance.name %}Source VM: {{ name }}{% endblocktrans %}</p>
             {% if instance.config_tpm == "emulator" %}
             <p class="small text-body-secondary mb-0" id="clone-tpm">{% trans "The clone gets a new, empty TPM: keys in this VM's TPM, such as BitLocker's, do not come along." %}</p>
             {% endif %}
-        </header>
+        </div>
         <div class="mb-4">
             {% if request.user.is_superuser %}
             <label class="form-label" for="clone_name">{% trans "Clone name" %}</label>
@@ -137,7 +137,7 @@
         </fieldset>
         </section>
         {% if instance.is_template %}{% include "instances/wizard_controls.html" %}{% endif %}
-        <footer data-finish class="border-top pt-3">
+        <div data-finish class="border-top pt-3">
             {% if usb_hostdevs or pci_hostdevs or other_hostdevs %}
             <p class="small text-body-secondary mb-2">{% trans "The clone gets none of the VM's host devices: one VM holds a device of the host." %}</p>
             {% endif %}
@@ -149,7 +149,7 @@
                 <button type="button" class="btn btn-primary ms-auto" disabled name="clone">{% trans "Clone" %}</button>
                 {% endif %}
             </div>
-        </footer>
+        </div>
     </form>
 </div></div>
 </div>

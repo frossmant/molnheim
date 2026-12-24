@@ -58,7 +58,7 @@ page_start('index.php', 'Molnheim: a web panel for KVM hosts', 'Molnheim is a se
   <div class="wide">
     <div>
       <h2>Find the busy machine at a glance</h2>
-      <p>The heatmap has a tile for each VM, darker the more CPU or memory it uses. Amber and red mean it is close to its limit.</p>
+      <p>The heatmap has a tile for each VM, darker the busier it is. Color it by CPU, memory, disk traffic or how fast its storage answers. Amber and red mean it is close to its limit.</p>
       <p>At the top you get the busiest VMs of all. Open an organization, a site or a cluster, and you get that one's.</p>
     </div>
     <figure class="screen"><?= screenshot('heatmap', 'A heatmap of 66 virtual machines, a few of them red and amber', '(min-width: 62rem) 46rem, 94vw') ?></figure>
@@ -104,6 +104,17 @@ page_start('index.php', 'Molnheim: a web panel for KVM hosts', 'Molnheim is a se
 <section class="feature">
   <div class="wide">
     <div>
+      <h2>Settings open beside your work</h2>
+      <p>A VM's settings, a new host, a restore, a job or the panel's own administration: each opens at the side of the page you are on. Close it, and you are where you were.</p>
+      <p>It asks before you lose something you typed. You can move around with the keyboard, and it fits a phone.</p>
+    </div>
+    <figure class="screen"><?= screenshot('administration', 'The settings of the panel, open at the side of the dashboard', '(min-width: 62rem) 46rem, 94vw') ?></figure>
+  </div>
+</section>
+
+<section class="feature turned tinted">
+  <div class="wide">
+    <div>
       <h2>Hear about it where you already look</h2>
       <p>Send events to Rocket.Chat, a webhook, e-mail, syslog or as SNMP traps. The webhook has a ready format for Slack and Mattermost.</p>
       <p>Each target gets its own choice of events: a crashed VM, a full host, a failed backup, a migration, a sign-in. Limit it to some clusters or tags if you like.</p>
@@ -112,7 +123,7 @@ page_start('index.php', 'Molnheim: a web panel for KVM hosts', 'Molnheim is a se
   </div>
 </section>
 
-<section class="feature turned tinted">
+<section class="feature">
   <div class="wide">
     <div>
       <h2>See who misses which patch</h2>

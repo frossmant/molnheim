@@ -283,7 +283,7 @@ class BrowserTests(StaticLiveServerTestCase):
         self.assertFalse(chart.is_visible())
         toggle.click()
         self.assertTrue(chart.is_visible())
-        self.assertGreater(page.evaluate("document.querySelector('.level-chart canvas').offsetHeight"), 50)
+        page.wait_for_function("document.querySelector('.level-chart canvas').offsetHeight > 50")  # drawn once it has a size
         page.evaluate("foldLevels(document)")  # as when the dashboard is read again
         self.assertEqual(toggle.get_attribute("aria-expanded"), "true")
         toggle.click()

@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Molnheim 0.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 17:23+0000\n"
+"POT-Creation-Date: 2026-12-24 17:43+0000\n"
 "PO-Revision-Date: 2026-12-22 20:52+0100\n"
 "Last-Translator: Molnheim\n"
 "Language-Team: de\n"
@@ -2453,8 +2453,8 @@ msgstr "Hosts"
 
 #: admin/templates/admin/tag_list.html:27
 #: computes/templates/computes/list.html:70
-#: instances/templates/allinstances_index_grouped.html:20
-#: instances/templates/allinstances_index_nongrouped.html:17
+#: instances/templates/allinstances_index_grouped.html:21
+#: instances/templates/allinstances_index_nongrouped.html:18
 #: instances/templates/instances/settings_tab.html:203
 #: instances/templates/instances/settings_tab.html:238
 #: networks/templates/network.html:146 networks/templates/network.html:204
@@ -5286,7 +5286,7 @@ msgid "CPU in use"
 msgstr "CPU-Auslastung"
 
 #: computes/templates/computes/list.html:105
-#: instances/templates/allinstances_index_grouped.html:43
+#: instances/templates/allinstances_index_grouped.html:44
 #: instances/templates/instances/level_row.html:11
 #, python-format
 msgid "%(counter)s CPU"
@@ -6522,7 +6522,10 @@ msgid_plural "%(count)d CPUs"
 msgstr[0] "%(count)d CPU"
 msgstr[1] "%(count)d CPUs"
 
-#: instances/dashboard.py:113 instances/templates/dashboard.html:109
+#: instances/dashboard.py:113
+#: instances/templates/allinstances_index_grouped.html:20
+#: instances/templates/allinstances_index_nongrouped.html:17
+#: instances/templates/dashboard.html:109
 #: instances/templates/dashboard.html:132
 #: instances/templates/instances/heatmap.html:13
 #: instances/templates/instances/heatmap.html:24
@@ -9312,12 +9315,12 @@ msgstr "Alle Hosts ein- oder ausklappen"
 msgid "Role/Disk"
 msgstr "Rolle/Datenträger"
 
-#: instances/templates/allinstances_index_grouped.html:30
+#: instances/templates/allinstances_index_grouped.html:31
 #, python-format
 msgid "Collapse or expand %(name)s"
 msgstr "%(name)s ein- oder ausklappen"
 
-#: instances/templates/allinstances_index_grouped.html:38
+#: instances/templates/allinstances_index_grouped.html:39
 #: instances/templates/instances/level_row.html:10
 #: instances/templates/instances/snapshot_schedules.html:14
 #: nwfilters/templates/nwfilters.html:46
@@ -9328,11 +9331,11 @@ msgid_plural "%(counter)s VMs"
 msgstr[0] "%(counter)s VM"
 msgstr[1] "%(counter)s VMs"
 
-#: instances/templates/allinstances_index_grouped.html:39
+#: instances/templates/allinstances_index_grouped.html:40
 msgid "collapsed"
 msgstr "eingeklappt"
 
-#: instances/templates/allinstances_index_grouped.html:46
+#: instances/templates/allinstances_index_grouped.html:47
 msgid "Host memory in use"
 msgstr "Belegter Arbeitsspeicher des Hosts"
 
@@ -10967,6 +10970,7 @@ msgstr "Was sie liest und schreibt"
 #: instances/templates/instances/heatmap.html:14
 #: instances/templates/instances/level_row.html:25
 #: instances/templates/instances/level_use.html:14
+#: instances/templates/instances/usage_cells.html:11
 #: instances/templates/instances/usage_charts.html:9
 msgid "how long the storage takes for a request"
 msgstr "wie lange der Speicher für eine Anfrage braucht"
@@ -13340,6 +13344,14 @@ msgstr "Datenträger %(dev)s, letzte Messwerte"
 msgid "The VM has no disk."
 msgstr "Die VM hat keinen Datenträger."
 
+#: instances/templates/instances/usage_cells.html:2
+msgid ""
+"Measured between two readings, five minutes apart: shown after the second "
+"one."
+msgstr ""
+"Wird zwischen zwei Messungen im Abstand von fünf Minuten ermittelt: nach der "
+"zweiten sichtbar."
+
 #: instances/templates/instances/usage_charts.html:3
 msgid ""
 "Nothing is kept for this time yet. The worker reads the running VMs every "
@@ -13599,11 +13611,11 @@ msgid "Acknowledged. It can be restored under Health, VM configuration."
 msgstr ""
 "Bestätigt. Unter Zustand, VM-Konfiguration lässt es sich wiederherstellen."
 
-#: instances/usage.py:83
+#: instances/usage.py:92
 msgid "Held on the host: the guest does not report its own memory use."
 msgstr "Auf dem Host belegt: Der Gast meldet seinen Speicherverbrauch nicht."
 
-#: instances/usage.py:189
+#: instances/usage.py:201
 #, python-format
 msgid ""
 "Its CPU use never passed %(peak)d%% in the last month: %(enough)d of its "
@@ -13613,7 +13625,7 @@ msgstr ""
 "ihrer %(now)d vCPUs würden genügen. Weniger vCPUs kann der Host leichter "
 "einplanen."
 
-#: instances/usage.py:191
+#: instances/usage.py:203
 #, python-format
 msgid ""
 "The guest never used more than %(peak)d%% of its memory in the last month: "

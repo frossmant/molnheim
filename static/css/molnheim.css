@@ -1550,3 +1550,11 @@ body[data-panel] .host-form-foot { position:sticky; bottom:-1px; z-index:5; marg
     .level-use { gap:.5rem; }
     .level-use .fleet-tile { padding:.75rem; }
 }
+/* the list of VMs with all its columns beside the inventory: narrower cells before broken names */
+@media (min-width:1200px) and (max-width:1499.98px) {
+    .vm-table .vm-meter { min-width:5rem; }
+    .vm-table .vm-meter-text small { display:block; margin-left:0; }
+    .vm-table > :not(caption) > * > * { padding-inline:.4rem; }
+    .vm-table > tbody > tr:not(.group-row) > td:nth-child(2):not([colspan]) { min-width:10rem; }
+    .vm-table .vm-host { min-width:7.5rem; }
+}

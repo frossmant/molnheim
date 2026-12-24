@@ -13,14 +13,16 @@ function vmStatesKey(states) {
     }).join(";");
 }
 
-// the CPU and memory columns: each VM's last reading (instances/usage_cells.html)
+// the CPU, memory and disk columns: each VM's last reading (instances/usage_cells.html)
 function showUsage(usage) {
     document.querySelectorAll("[data-usage]").forEach(function (cell) {
-        const bar = cell.querySelector(".vm-meter-bar"), now = usage[cell.dataset.vm], kind = cell.dataset.usage;
-        if (!bar || !now || now[kind] === null) return;
+        const text = cell.querySelector("[data-text]"), bar = cell.querySelector(".vm-meter-bar"), more = cell.querySelector("[data-more]"), now = usage[cell.dataset.vm], kind = cell.dataset.usage;
+        if (!text || !now || now[kind] === null) return;
         cell.dataset.sort = now[kind];
-        cell.querySelector("[data-text]").textContent = now[kind + "_text"];
-        cell.querySelector("[data-text]").title = now[kind + "_note"] || "";
+        text.textContent = now[kind + "_text"];
+        text.title = now[kind + "_note"] || "";
+        if (more) more.textContent = now[kind + "_more"] || "";
+        if (!bar) return;  // a rate has no whole to be a share of
         bar.hidden = false;
         bar.firstElementChild.style.width = now[kind] + "%";
         cell.classList.toggle("vm-meter-high", now[kind] >= 90);

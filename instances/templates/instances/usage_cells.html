@@ -1,9 +1,12 @@
-{% load i18n common_tags %}{# a VM's use of its CPU and memory, of the last reading (usage.current); vm_states.js draws the later ones #}
-{% with now=instance.usage_now %}
+{% load i18n common_tags %}{# a VM's use of its CPU, memory and disks, of the last reading (usage.current); vm_states.js draws the later ones #}
+{% with now=instance.usage_now %}{% trans "Measured between two readings, five minutes apart: shown after the second one." as later %}
 <td class="d-none d-sm-table-cell vm-meter{% if now.cpu >= 90 %} vm-meter-high{% endif %}" data-usage="cpu" data-vm="{{ instance.pk|stringformat:'d' }}" data-sort="{% if now.cpu is not None and now %}{{ now.cpu|stringformat:'.1f' }}{% else %}-1{% endif %}">
-    {% if "details" in may and instance.info %}<div class="vm-meter-text"><span data-text>{% if now.cpu_text %}{{ now.cpu_text }}{% else %}—{% endif %}</span> <small>{% blocktrans count counter=instance.info.3 %}{{ counter }} vCPU{% plural %}{{ counter }} vCPUs{% endblocktrans %}</small></div>
+    {% if "details" in may and instance.info %}<div class="vm-meter-text"><span data-text{% if not now.cpu_text and instance.info.0 == 1 %} title="{{ later }}"{% endif %}>{% if now.cpu_text %}{{ now.cpu_text }}{% else %}—{% endif %}</span> <small>{% blocktrans count counter=instance.info.3 %}{{ counter }} vCPU{% plural %}{{ counter }} vCPUs{% endblocktrans %}</small></div>
     <div class="vm-meter-bar"{% if not now or now.cpu is None %} hidden{% endif %}><span style="width:{{ now.cpu|default:0|stringformat:'.1f' }}%"></span></div>{% endif %}</td>
 <td class="d-none d-sm-table-cell vm-meter{% if now.memory >= 90 %} vm-meter-high{% endif %}" data-usage="memory" data-vm="{{ instance.pk|stringformat:'d' }}" data-sort="{% if now.memory is not None and now %}{{ now.memory|stringformat:'.1f' }}{% else %}-1{% endif %}">
     {% if "details" in may and instance.info %}<div class="vm-meter-text"><span data-text{% if now.memory_note %} title="{{ now.memory_note }}"{% endif %}>{% if now.memory_text %}{{ now.memory_text }}{% else %}—{% endif %}</span> <small>{% kib_size instance.info.2 %}</small></div>
     <div class="vm-meter-bar"{% if not now or now.memory is None %} hidden{% endif %}><span style="width:{{ now.memory|default:0|stringformat:'.1f' }}%"></span></div>{% endif %}</td>
+<td class="d-none d-xl-table-cell text-nowrap vm-disk" data-usage="disk" data-vm="{{ instance.pk|stringformat:'d' }}" data-sort="{% if now and now.disk is not None %}{{ now.disk|stringformat:'.3f' }}{% else %}-1{% endif %}">
+    {% if "details" in may and instance.info %}<div class="vm-meter-text"><span data-text{% if not now.disk_text and instance.info.0 == 1 %} title="{{ later }}"{% endif %}>{% if now.disk_text %}{{ now.disk_text }}{% else %}—{% endif %}</span></div>
+    <small class="text-body-secondary" data-more title="{% trans "how long the storage takes for a request" %}">{{ now.disk_more }}</small>{% endif %}</td>
 {% endwith %}

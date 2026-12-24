@@ -12,7 +12,7 @@ from django.utils.translation import gettext as _
 from libvirt import VIR_CONNECT_LIST_STORAGE_POOLS_ACTIVE, VIR_DOMAIN_AFFECT_LIVE, libvirtError
 from lxml import etree
 
-from molnheim.common_tags import binary_size, percent
+from molnheim.common_tags import binary_size, percent, rate as rate_text
 
 from .disk_io import MAX_WINDOW, REQUESTS, TIMES, rate, wait
 from .models import PoolSample, VMSample
@@ -70,17 +70,29 @@ def note(vm, values, free, now=None):
         VMSample.objects.create(instance=vm, at=timezone.now(), **use)
 
 
+def speed(value):
+    """What disks read and write, in the unit that says it with a figure or more."""
+    return f"{rate_text(value)} MB/s" if value >= 1 else f"{round(1000 * value)} kB/s"
+
+
 def current(vms):
-    """{VM's id: what the VM list shows of its use}: its last reading, of the last 15 minutes, for those that run."""
+    """{VM's id: what the VM list shows of its use}: its last readings, of the last 15 minutes, for those that run.
+    Of each value its own last one: what is counted between two readings is missing in the first after the worker started."""
     running = {vm.pk: vm for vm in vms if vm.info and len(vm.info) >= 4 and vm.info[0] in (1, 2)}
     found = {}
     for sample in VMSample.objects.filter(instance__in=running, level=VMSample.RAW, at__gte=timezone.now() - timedelta(minutes=15)).order_by("at"):
-        size = running[sample.instance_id].info[2] * 1024
+        use = found.setdefault(sample.instance_id, {"cpu": None, "cpu_text": None, "memory": None, "memory_text": None, "memory_note": "",
+                                                    "disk": None, "disk_text": None, "disk_more": ""})
+        if sample.cpu is not None:
+            use.update(cpu=sample.cpu, cpu_text=percent(round(sample.cpu)))
         memory = sample.held if sample.memory is None else sample.memory
-        found[sample.instance_id] = {
-            "cpu": sample.cpu, "cpu_text": None if sample.cpu is None else percent(round(sample.cpu)),
-            "memory": memory, "memory_text": None if memory is None else binary_size(size * memory / 100),
-            "memory_note": _("Held on the host: the guest does not report its own memory use.") if sample.memory is None and memory is not None else ""}
+        if memory is not None:
+            size = running[sample.instance_id].info[2] * 1024
+            use.update(memory=memory, memory_text=binary_size(size * memory / 100),
+                       memory_note=_("Held on the host: the guest does not report its own memory use.") if sample.memory is None else "")
+        if sample.disk_io is not None:
+            use.update(disk=sample.disk_io, disk_text=speed(sample.disk_io),
+                       disk_more="" if sample.disk_ms is None else f"{rate_text(sample.disk_ms)} ms")
     return found
 
 

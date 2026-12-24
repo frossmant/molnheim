@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Molnheim\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 17:23+0000\n"
+"POT-Creation-Date: 2026-12-24 17:43+0000\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -2315,8 +2315,8 @@ msgstr "主机"
 
 #: admin/templates/admin/tag_list.html:27
 #: computes/templates/computes/list.html:70
-#: instances/templates/allinstances_index_grouped.html:20
-#: instances/templates/allinstances_index_nongrouped.html:17
+#: instances/templates/allinstances_index_grouped.html:21
+#: instances/templates/allinstances_index_nongrouped.html:18
 #: instances/templates/instances/settings_tab.html:203
 #: instances/templates/instances/settings_tab.html:238
 #: networks/templates/network.html:146 networks/templates/network.html:204
@@ -4967,7 +4967,7 @@ msgid "CPU in use"
 msgstr "CPU 使用量"
 
 #: computes/templates/computes/list.html:105
-#: instances/templates/allinstances_index_grouped.html:43
+#: instances/templates/allinstances_index_grouped.html:44
 #: instances/templates/instances/level_row.html:11
 #, python-format
 msgid "%(counter)s CPU"
@@ -6126,7 +6126,10 @@ msgid "%(count)d CPU"
 msgid_plural "%(count)d CPUs"
 msgstr[0] "%(count)d 个 CPU"
 
-#: instances/dashboard.py:113 instances/templates/dashboard.html:109
+#: instances/dashboard.py:113
+#: instances/templates/allinstances_index_grouped.html:20
+#: instances/templates/allinstances_index_nongrouped.html:17
+#: instances/templates/dashboard.html:109
 #: instances/templates/dashboard.html:132
 #: instances/templates/instances/heatmap.html:13
 #: instances/templates/instances/heatmap.html:24
@@ -8679,12 +8682,12 @@ msgstr "折叠或展开所有主机"
 msgid "Role/Disk"
 msgstr "角色/磁盘"
 
-#: instances/templates/allinstances_index_grouped.html:30
+#: instances/templates/allinstances_index_grouped.html:31
 #, python-format
 msgid "Collapse or expand %(name)s"
 msgstr "折叠或展开 %(name)s"
 
-#: instances/templates/allinstances_index_grouped.html:38
+#: instances/templates/allinstances_index_grouped.html:39
 #: instances/templates/instances/level_row.html:10
 #: instances/templates/instances/snapshot_schedules.html:14
 #: nwfilters/templates/nwfilters.html:46
@@ -8694,11 +8697,11 @@ msgid "%(counter)s VM"
 msgid_plural "%(counter)s VMs"
 msgstr[0] "%(counter)s 台虚拟机"
 
-#: instances/templates/allinstances_index_grouped.html:39
+#: instances/templates/allinstances_index_grouped.html:40
 msgid "collapsed"
 msgstr "已折叠"
 
-#: instances/templates/allinstances_index_grouped.html:46
+#: instances/templates/allinstances_index_grouped.html:47
 msgid "Host memory in use"
 msgstr "已用主机内存"
 
@@ -10213,6 +10216,7 @@ msgstr "其读取和写入的数据"
 #: instances/templates/instances/heatmap.html:14
 #: instances/templates/instances/level_row.html:25
 #: instances/templates/instances/level_use.html:14
+#: instances/templates/instances/usage_cells.html:11
 #: instances/templates/instances/usage_charts.html:9
 msgid "how long the storage takes for a request"
 msgstr "存储处理一个请求所需的时间"
@@ -12367,6 +12371,12 @@ msgstr "磁盘 %(dev)s，最近读数"
 msgid "The VM has no disk."
 msgstr "虚拟机没有磁盘。"
 
+#: instances/templates/instances/usage_cells.html:2
+msgid ""
+"Measured between two readings, five minutes apart: shown after the second "
+"one."
+msgstr "在间隔五分钟的两次读数之间测得：第二次读数后显示。"
+
 #: instances/templates/instances/usage_charts.html:3
 msgid ""
 "Nothing is kept for this time yet. The worker reads the running VMs every "
@@ -12599,11 +12609,11 @@ msgstr "在任务结束之前，实时详情和虚拟机操作已暂停。此页
 msgid "Acknowledged. It can be restored under Health, VM configuration."
 msgstr "已确认。可在“健康状态”的虚拟机配置中恢复。"
 
-#: instances/usage.py:83
+#: instances/usage.py:92
 msgid "Held on the host: the guest does not report its own memory use."
 msgstr "主机上占用：客户机未报告自身的内存使用情况。"
 
-#: instances/usage.py:189
+#: instances/usage.py:201
 #, python-format
 msgid ""
 "Its CPU use never passed %(peak)d%% in the last month: %(enough)d of its "
@@ -12612,7 +12622,7 @@ msgstr ""
 "最近一个月其 CPU 使用率从未超过 %(peak)d%%：%(now)d 个 vCPU 中 %(enough)d 个就够了。vCPU "
 "越少，主机越容易调度。"
 
-#: instances/usage.py:191
+#: instances/usage.py:203
 #, python-format
 msgid ""
 "The guest never used more than %(peak)d%% of its memory in the last month: "

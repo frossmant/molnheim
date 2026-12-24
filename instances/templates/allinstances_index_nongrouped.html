@@ -14,6 +14,7 @@
                 {% endif %}
                 <th scope="col" class="d-none d-sm-table-cell" data-sort-method="number">{% trans "CPU" %}</th>
                 <th scope="col" class="d-none d-sm-table-cell" data-sort-method="number">{% trans "Memory" %}</th>
+                <th scope="col" class="d-none d-xl-table-cell text-nowrap" data-sort-method="number">{% trans "Disk I/O" %}</th>
                 <th scope="col" data-sort-method="none"><span class="visually-hidden">{% trans 'Actions' %}</span></th>
             </tr>
         </thead>
@@ -24,7 +25,7 @@
                         <td>{% include 'instances/bulk_power_box.html' %}</td>
                         <td>{% include 'instance_name_cell.html' with owners=show_hosts with_host=show_hosts %}</td>
                         {% if show_hosts and not one_host %}
-                            <td>
+                            <td class="vm-host">
                                 {# the host pages are a superuser's #}
                                 {% if request.user.is_superuser %}<a href="{% url 'overview' instance.compute.id %}">{{ instance.compute.name }}</a> {% if request.user.is_superuser and not active_cluster %}<small class="text-body-secondary text-break">{{ instance.compute.placement }}</small>{% endif %}{% else %}{{ instance.compute.name }}{% endif %}
                             </td>

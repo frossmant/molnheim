@@ -90,7 +90,13 @@ class VMUsageTests(Base):
         VMSample.objects.create(instance=self.vm, at=now - timedelta(minutes=5), cpu=10, memory=10)
         VMSample.objects.create(instance=self.vm, at=now, cpu=12.4, memory=50)
         self.assertEqual(usage.current([self.vm]), {self.vm.pk: {
-            "cpu": 12.4, "cpu_text": "12%", "memory": 50, "memory_text": "1\xa0GiB", "memory_note": ""}})
+            "cpu": 12.4, "cpu_text": "12%", "memory": 50, "memory_text": "1\xa0GiB", "memory_note": "",
+            "disk": None, "disk_text": None, "disk_more": ""}})
+        VMSample.objects.create(instance=self.vm, at=now, cpu=12.4, memory=50, disk_io=0.02, disk_ms=3.42)
+        VMSample.objects.create(instance=self.vm, at=now, memory=25)  # the first after the worker started again
+        kept = usage.current([self.vm])[self.vm.pk]
+        self.assertEqual([kept[key] for key in ("cpu", "memory", "disk", "disk_text", "disk_more")], [12.4, 25, 0.02, "20 kB/s", "3.4 ms"])
+        self.assertEqual([usage.speed(value) for value in (0, 1.25, 438.4)], ["0 kB/s", "1.2 MB/s", "438 MB/s"])
         VMSample.objects.create(instance=self.vm, at=now, cpu=12.4, held=25)  # its guest reports none
         held = usage.current([self.vm])[self.vm.pk]
         self.assertEqual((held["memory"], held["memory_text"]), (25, "512\xa0MiB"))

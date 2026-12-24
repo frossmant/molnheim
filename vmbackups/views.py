@@ -40,7 +40,7 @@ from vrtManager.util import OperationError
 from .forms import PolicyForm, RestoreDiskForm, RestoreForm, TargetLimitForm, TargetPoolForm
 from .jobs import _over_names, _over_plan, _proxy, _vm_pool
 from .models import Backup, BackupPolicy, BackupRun, BackupTarget
-from .utils import host_targets, inside_vm_pool, pending_deletes
+from .utils import inside_vm_pool, pending_deletes, targets_by_host
 
 
 def _may_restore(user, backup):
@@ -270,16 +270,13 @@ class CoverageRow:
 def _back_up_from(coverage):
     """Gives each row its backup under way and the targets of its VM's host; the targets of any of them."""
     active = {op.resource: op for op in Operation.objects.filter(kind="backup.create", state__in=Operation.ACTIVE).order_by("-created_at")}
-    by_host, offered = {}, {}
+    by_host = targets_by_host({row.vm.compute for row in coverage if not row.vm.compute.read_only})
+    offered = {target.pk: target for targets in by_host.values() for target in targets}
     for row in coverage:
-        host = row.vm.compute
-        if host.pk not in by_host:
-            by_host[host.pk] = [] if host.read_only else list(host_targets(host))
-            offered.update({target.pk: target for target in by_host[host.pk]})
         row.job = active.get(claims.instance_key(row.vm.uuid))
         if row.job:
             row.job.percent = percent_done(row.job.progress_done, row.job.progress_total)
-        row.targets = " ".join(str(target.pk) for target in by_host[host.pk])
+        row.targets = " ".join(str(target.pk) for target in by_host.get(row.vm.compute_id, ()))
     return sorted(offered.values(), key=lambda target: target.name)
 
 

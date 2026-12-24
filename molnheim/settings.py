@@ -277,6 +277,10 @@ STATIC_URL = "/static/"
 # assets into staticfiles/ (gitignored), which nginx serves.
 STATICFILES_DIRS = [BASE_DIR / "static"]
 STATIC_ROOT = BASE_DIR / "staticfiles"
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {"BACKEND": "molnheim.static.VersionedStaticFiles"},
+}
 
 
 # Default primary key field type

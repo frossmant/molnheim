@@ -4,6 +4,7 @@
 
 ### Fixes
 
+- Pages load faster: the bundled nginx compresses pages, styles and scripts, browsers keep styles and scripts until an update changes them, and the inventory and the Backups page ask the database once for all VMs and hosts instead of once for each.
 - Back up a running VM that has a TPM. Its TPM state is read just before and just after the moment the disks are taken at, and the backup fails when the guest changed it between them.
 - Connect SUSE Multi-Linux Manager (SUSE Manager) or Uyuni under Administration, Patch management, and see which patches the VMs and hosts miss: on Health, Patches, with the CVEs of the security patches, on the pages of the VMs and hosts, in Needs attention and in notifications. The rules can ask for missing patches too. The panel only reads: it installs nothing.
 - Tell on the Health page which hosts with NFS storage have no low limit for unwritten data (`vm.dirty_bytes`), with the commands that set one. A backup could fill many GiB of a host's memory, and libvirt then waited until the NAS had it all. It is read over SSH from the hosts in `MOLNHEIM_HARDWARE_HOSTS`.

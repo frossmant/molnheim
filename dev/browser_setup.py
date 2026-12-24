@@ -1,5 +1,6 @@
 """Exercise the setup wizard and first login against an isolated Compose project."""
 import os
+import re
 import secrets
 import sys
 
@@ -92,7 +93,7 @@ with sync_playwright() as playwright:
         theme = "catppuccin-" + flavor
         page.select_option("#theme", theme)
         page.locator("form:has(#theme) button[type=submit]").click()
-        expect(page.locator("#molnheim_css")).to_have_attribute("href", "/static/css/themes/" + theme + ".min.css")
+        expect(page.locator("#molnheim_css")).to_have_attribute("href", re.compile("^/static/css/themes/" + theme + r"\.min\.css(\?v=\w+)?$"))
         expect(page.locator("#theme")).to_have_value(theme)
         assert page.locator("#navbar .nav-link").evaluate_all(
             "links => new Set(links.map(link => link.getBoundingClientRect().top)).size === 1")
@@ -100,7 +101,7 @@ with sync_playwright() as playwright:
     page.select_option("#personal-theme", "catppuccin-latte")
     page.locator("form:has(#personal-theme) button[type=submit]").click()
     expect(page.locator("#personal-theme")).to_have_value("catppuccin-latte")
-    expect(page.locator("#molnheim_css")).to_have_attribute("href", "/static/css/themes/catppuccin-latte.min.css")
+    expect(page.locator("#molnheim_css")).to_have_attribute("href", re.compile(r"^/static/css/themes/catppuccin-latte\.min\.css(\?v=\w+)?$"))
     page.click('a[href="/admin/health/"]')
     expect(page.locator('a[href="?download=json"]')).to_be_visible()
     page.set_viewport_size({"width": 375, "height": 800})

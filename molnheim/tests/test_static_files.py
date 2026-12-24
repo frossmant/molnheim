@@ -10,6 +10,8 @@ from django.contrib.staticfiles import finders
 from django.core.management import call_command
 from django.test import SimpleTestCase, override_settings
 
+from molnheim.static import VersionedStaticFiles
+
 SOURCE = Path(settings.BASE_DIR) / "static"
 
 
@@ -29,3 +31,17 @@ class StaticFilesTestCase(SimpleTestCase):
             for name in ("css/molnheim.css", "rest_framework/css/bootstrap.min.css"):
                 self.assertTrue((Path(root) / name).exists(), name)
         self.assertIsNotNone(finders.find("css/molnheim.css"))
+
+    def test_an_address_changes_with_the_file(self):
+        with tempfile.TemporaryDirectory() as root:
+            path = Path(root) / "a.css"
+            path.write_text("one")
+            first = VersionedStaticFiles(location=root, base_url="/static/").url("a.css")
+            self.assertRegex(first, r"^/static/a\.css\?v=[0-9a-f]{12}$")
+            self.assertEqual(VersionedStaticFiles(location=root, base_url="/static/").url("a.css"), first)
+            path.write_text("two")
+            storage = VersionedStaticFiles(location=root, base_url="/static/")
+            self.assertNotEqual(storage.url("a.css"), first)
+            # what is not collected is asked for again each time; a directory is a part of an address
+            for name in ("b.css", "", "../a.css", "a.css?x"):
+                self.assertNotIn("?v=", storage.url(name), name)

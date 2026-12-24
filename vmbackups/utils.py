@@ -1,4 +1,4 @@
-from django.db.models import Q
+from django.db.models import Q, prefetch_related_objects
 from django.utils.translation import gettext, gettext_noop
 from libvirt import libvirtError
 from lxml import etree
@@ -76,6 +76,22 @@ def host_targets(compute):
     targets = BackupTarget.objects.filter(pools__compute=compute)
     settings = storage_for(compute)
     return targets.filter(pk=settings.backup_id) if settings and settings.backup_id else targets
+
+
+def targets_by_host(hosts):
+    """{pk of the host: host_targets} of many, asked for together."""
+    from storages.models import ClusterStorage
+
+    hosts = list(hosts)
+    prefetch_related_objects(hosts, "tags")  # a host's site is one of them
+    named = {(one.cluster.customer, one.cluster.datacenter, one.cluster.name): one.backup_id
+             for one in ClusterStorage.objects.exclude(backup=None).select_related("cluster")}
+    found = {host.pk: {} for host in hosts}
+    only = {host.pk: named.get((host.customer, host.site_name, host.cluster)) if host.cluster else None for host in hosts}
+    for pool in BackupTargetPool.objects.filter(compute__in=found).select_related("target").order_by("target__name", "target_id"):
+        if only[pool.compute_id] in (None, pool.target_id):
+            found[pool.compute_id][pool.target_id] = pool.target
+    return {pk: list(targets.values()) for pk, targets in found.items()}
 
 
 def vm_tab(instance, user):

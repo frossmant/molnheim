@@ -17,7 +17,7 @@ Molnheim is a web panel for libvirt hosts. libvirt is the source of truth; VMs k
 | API | Django REST Framework, `drf-nested-routers`, `drf-spectacular` (OpenAPI 3.0), API tokens (`django-rest-knox`) |
 | Frontend | Django templates, Bootstrap 5, Bootstrap Icons, vendored jQuery, Chart.js, noVNC, xterm.js |
 | Security | `django-otp` (TOTP), `django-axes` (lockout), optional `django-auth-ldap`; CSP `script-src 'self'` |
-| Serving | nginx in front of gunicorn (gthread workers); nginx serves the static files |
+| Serving | nginx in front of gunicorn (gthread workers); nginx compresses the pages and serves the static files, which browsers keep until an update (`?v=`) |
 | Processes | systemd units on hosts, supervisord in the Docker image |
 
 The embedded console permits same-origin framing only. Other pages are sent with `X-Frame-Options: DENY` and `Content-Security-Policy: script-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'`: the panel runs only scripts it serves itself, cannot be shown in a frame, and its forms post only to its own origin.

@@ -38,8 +38,8 @@
     </div>
     <div class="attention-actions">
     {% if item.job %}
-        <a class="attention-job" data-working href="{% url 'operations:job' item.job.pk %}"><span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
-            <span>{% if item.job.kind == "backup.create" %}{% trans "Backup in progress" %}{% else %}{% trans item.job.action %}{% endif %}{% if item.job.state == "queued" %} · {% trans "queued" %}{% elif item.job.percent is not None %} · {{ item.job.percent|percent }}{% endif %}</span>
+        <a class="attention-job" data-working href="{% url 'operations:job' item.job.pk %}">{% if item.job.state == "queued" %}<i class="bi bi-hourglass-split" aria-hidden="true"></i>{% else %}<span class="spinner-border spinner-border-sm" aria-hidden="true"></span>{% endif %}
+            <span>{% if item.job.kind == "backup.create" and item.job.state == "queued" %}{% trans "Backup queued" %}{% elif item.job.kind == "backup.create" %}{% trans "Backup in progress" %}{% else %}{% trans item.job.action %}{% if item.job.state == "queued" %} · {% trans "queued" %}{% endif %}{% endif %}{% if item.job.state == "queued" %}{% elif item.job.percent is not None %} · {{ item.job.percent|percent }}{% endif %}</span>
             {% if item.job.percent is not None %}<span class="progress" aria-hidden="true"><span class="progress-bar" style="width:{{ item.job.percent }}%"></span></span>{% endif %}</a>
     {% elif item.kind == "jobs" %}
         {% if row.state == "failed" %}<form method="post" action="{% url 'operations:acknowledge' row.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-secondary">{% trans "Acknowledge" %}</button></form>

@@ -35,7 +35,7 @@ from operations.jobs import Cancelled, Kind, Outcome, Plan, register, register_p
 from operations.models import Claim, Operation
 from operations.utils import safe_text, say
 from vrtManager import util
-from vrtManager.backup import (backup_file_names, backup_prefix, check_restore_host, check_target_space, get_file, manifest_names, put_file, read_sha256,
+from vrtManager.backup import (backup_file_names, backup_prefix, check_restore_host, check_target_space, get_file, manifest_names, put_file, read_sha256, refresh_target,
                                remove_files, restore_definition, restore_over_definition, target_pool, volume_exists,
                                wvmBackup)
 from vrtManager.connection import NVRAM_DIR, wvmConnect
@@ -146,7 +146,9 @@ def _checked(op):
     """In the worker, before anything is made: the VM and its target pool
     (the one registered)."""
     instance = _instance(op.params["instance"])
-    target = BackupTarget.objects.get(pk=op.params["target"])
+    target = BackupTarget.objects.filter(pk=op.params["target"]).first()
+    if target is None:
+        raise util.OperationError(_("The backup target was removed after the job was queued"))
     _may_use(op.user, instance, target)  # again: rights may have changed since the job was queued
     if instance.compute_id != op.intent["compute"]:
         raise util.OperationError(_("The VM moved to another host after the job was queued"))
@@ -155,7 +157,7 @@ def _checked(op):
     pool = target_pool(proxy, row.pool, row.pool_uuid)
     plan = proxy.backup_plan()
     _check_state(proxy, op.params["frozen"])
-    # the target claim admits one backup at a time: this check counts every other one of the user's
+    # a VM owner's backups run one at a time: this check counts every other one of theirs
     _backup_quota(op.user, _estimate(plan))
     return instance, target, row, proxy, pool, plan
 
@@ -172,6 +174,21 @@ def _free_space():
 
 def _owner():
     return int(app_settings.INSTANCE_VOLUME_DEFAULT_OWNER_UID), int(app_settings.INSTANCE_VOLUME_DEFAULT_OWNER_GID)
+
+
+def _limit(target_id):
+    """What a job sharing the target passes as its limits: the target's own, as set now."""
+    limit = BackupTarget.objects.filter(pk=target_id).values_list("max_backups", flat=True).first()
+    return {claims.backup_target_key(target_id): limit} if limit else {}
+
+
+def _others_write(op, target):
+    """The files the other backups running into target write, with their sizes at most."""
+    files = {}
+    for intent in Operation.objects.filter(kind="backup.create", claims__resource=claims.backup_target_key(target.pk)
+                                           ).exclude(pk=op.pk).exclude(state=Operation.QUEUED).values_list("intent", flat=True):
+        files.update(intent.get("writes", {}))
+    return files
 
 
 def _all_names(names):
@@ -218,7 +235,7 @@ def _chain_parent(policy, instance, target, plan, proxy, pool):
     devs = sorted(d["dev"] for d in plan["disks"])
     if sorted(last.files.filter(role=BackupFile.DISK).values_list("dev", flat=True)) != devs:
         return None, None
-    pool.refresh(0)
+    refresh_target(pool)
     files = set(BackupFile.objects.filter(backup__in=chain, role=BackupFile.DISK).values_list("volume", flat=True))
     if not files <= set(pool.listVolumes()):
         return None, None
@@ -248,7 +265,7 @@ def _publish(op, proxy, pool):
         # its NVRAM and TPM state would be newer than the disks copied
         raise util.OperationError(_("The VM started while its disks were copied; back it up again"))
     backup = Backup.objects.get(uuid=op.intent["backup"])
-    pool.refresh(0)
+    refresh_target(pool)
     files = []
     for disk in plan["disks"]:
         size = pool.storageVolLookupByName(names["disks"][disk["dev"]]).info()[2]
@@ -300,7 +317,7 @@ def _publish(op, proxy, pool):
 
 def _discard(op, pool):
     """The job's files removed, its row failed."""
-    pool.refresh(0)  # the TPM state files are named by what the VM had
+    refresh_target(pool)  # the TPM state files are named by what the VM had
     names = op.intent["names"]
     remove_files(pool, [*_all_names(names), *(n for n in pool.listVolumes() if n.startswith(names["tpm"]))])
     Backup.objects.filter(uuid=op.intent["backup"]).update(state=Backup.FAILED, finished_at=timezone.now())
@@ -323,6 +340,9 @@ class CreateBackup(Kind):
                 "policy": int(raw["policy"]) if raw.get("policy") else None,
                 "deadline": parse_datetime(raw["deadline"]).isoformat() if raw.get("deadline") else None}
 
+    def limits(self, params):
+        return _limit(params["target"])
+
     def plan(self, user, params):
         instance = _instance(params["instance"])
         target = BackupTarget.objects.get(pk=params["target"])
@@ -330,15 +350,23 @@ class CreateBackup(Kind):
         if not user.is_superuser and (params["policy"] or params["deadline"]):
             raise PermissionDenied  # only a schedule asks for those
         require_idle(instance)
+        waiting = Operation.objects.filter(kind=self.name, resource=claims.instance_key(instance.uuid), state=Operation.QUEUED).first()
+        if waiting:  # for its target: it holds the VM only once it starts
+            raise claims.Busy(waiting.resource, waiting)
         _require_cluster_target(instance, target)
         _target_row(target, instance.compute)
         proxy = _proxy(instance)
         _backup_quota(user, _estimate(proxy.backup_plan()))
         _check_state(proxy, params["frozen"])
+        # one asked for by hand waits for the target's and the user's other backups; a schedule asks again itself
+        queue_on = [] if params["policy"] else [claims.backup_target_key(target.pk)]
+        if not params["policy"] and not user.is_superuser:
+            queue_on.append(f"backup_quota:{user.pk}")
         return Plan(
+            queue_on=frozenset(queue_on),
             claims={claims.compute_key(instance.compute_id): Claim.SHARED,
                     claims.instance_key(instance.uuid): Claim.EXCLUSIVE,
-                    claims.backup_target_key(target.pk): Claim.EXCLUSIVE,
+                    claims.backup_target_key(target.pk): Claim.SHARED,  # beside as many others as it allows (limits)
                     # a VM owner's backups one at a time: each run's quota check sees the others' rows
                     **({} if user.is_superuser else {f"backup_quota:{user.pk}": Claim.EXCLUSIVE})},
             resource=claims.instance_key(instance.uuid),
@@ -368,8 +396,11 @@ class CreateBackup(Kind):
                       and all(d["format"] == "qcow2" for d in plan["disks"]) else "")
         parent, changed = _chain_parent(policy, instance, target, plan, proxy, pool) if checkpoint else (None, None)
         # an incremental backup copies the blocks changed since its parent only
-        check_target_space(pool, [{"capacity": size} for size in changed.values()] if parent else plan["disks"],
-                           **_free_space())
+        sizes = changed if parent else {d["dev"]: d["capacity"] for d in plan["disks"]}
+        # noted before the space is read: of two backups starting at once, one at least counts the other
+        ctx.note(writes={names["disks"][dev]: size for dev, size in sizes.items()})
+        check_target_space(pool, [{"capacity": size} for size in sizes.values()], **_free_space(),
+                           others=_others_write(op, target))
         backing = {f.dev: f.volume for f in parent.files.filter(role=BackupFile.DISK)} if parent else {}
         ctx.record_intent(live=live, plan=plan, names=names, pool=row.pool, pool_uuid=row.pool_uuid,
                           consistency=Backup.OFFLINE if not live else Backup.CRASH, checkpoint=checkpoint,
@@ -931,7 +962,7 @@ def _check_name(name):
 def _check_files(conn, pool, files):
     """Each file of a backup ({role, volume, capacity, sha256}) is in the
     target: disks at their size, the small files with their SHA-256."""
-    pool.refresh(0)
+    refresh_target(pool)
     for f in files:
         try:
             vol = pool.storageVolLookupByName(f["volume"])
@@ -1293,6 +1324,10 @@ class CopyBackup(Kind):
     def normalize(self, raw):
         return {"backup": str(UUID(str(raw["backup"]))), "target": int(raw["target"]),
                 "policy": int(raw["policy"]) if raw.get("policy") else None}
+
+    def limits(self, params):
+        backup = Backup.objects.filter(uuid=params["backup"]).first()
+        return _limit(backup.target_id) if backup else {}  # it reads this one beside the backups into it
 
     def plan(self, user, params):
         _superuser(user)

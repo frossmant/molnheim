@@ -24,6 +24,9 @@
         </div>
         <div class="small text-body-secondary mt-1">{% trans "User" %}: {{ job.username }}</div>
     </div>
+    {% if waits %}
+    <p class="card-body mb-0">{% trans "Starts by itself after another job:" %} {% if waits_for %}<a href="{% url 'operations:job' waits_for.pk %}">{{ waits_for.title }} · {{ waits_for.display }}</a>{% else %}{% trans "one of another user" %}{% endif %}</p>
+    {% endif %}
     {% if route %}
     <div class="card-body job-route">
         <div class="job-route-hosts">

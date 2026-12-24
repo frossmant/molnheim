@@ -4,6 +4,7 @@ claim conflicts; otherwise it is refused at once (Busy)."""
 
 import os
 import threading
+from collections import Counter
 from contextlib import contextmanager
 from datetime import timedelta
 from functools import cache
@@ -12,7 +13,7 @@ from django.db import connection, transaction
 from django.db.models import Q
 from django.utils import timezone
 
-from .models import Claim
+from .models import Claim, Operation
 
 # gunicorn ends a request after its timeout (gunicorn.conf.py: 600 s); a
 # short operation's claim is certainly orphaned after that.
@@ -93,7 +94,8 @@ def quota_keys(user):
 
 
 def backup_target_key(target_id):
-    """A backup target: one copy into or out of it at a time."""
+    """A backup target: backups share it, as many as it allows at once (BackupTarget.max_backups); every other
+    copy into it, and what changes or reads its files as a whole, holds it alone."""
     return f"backup_target:{target_id}"
 
 
@@ -145,19 +147,24 @@ def serialize(keys):
                 cursor.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))", [key])
 
 
-def _check(wanted, now):
+def _check(wanted, now, limits=None):
+    """Busy if a claim of wanted conflicts, or as many share a key as limits ({key: n}) allows."""
     Claim.objects.filter(operation__isnull=True, expires_at__lte=now, resource__in=list(wanted)).delete()
     active = (
         Claim.objects.filter(resource__in=list(wanted))
         .filter(Q(operation__isnull=False) | Q(expires_at__gt=now))
         .select_related("operation")
-        .order_by("resource")
+        .order_by("resource", "pk")
     )
+    shared = Counter()
     for claim in active:
         if wanted[claim.resource] == Claim.EXCLUSIVE or claim.mode == Claim.EXCLUSIVE:
             if claim.operation is None and _gone(claim.holder):
                 claim.delete()
                 continue
+            raise Busy(claim.resource, claim.operation)
+        shared[claim.resource] += 1
+        if limits and shared[claim.resource] >= limits.get(claim.resource, float("inf")):
             raise Busy(claim.resource, claim.operation)
 
 
@@ -172,20 +179,46 @@ def admit(wanted, *, holder, ttl=None):
         return [c.pk for c in Claim.objects.bulk_create(rows)]
 
 
-def admit_job(op, wanted, existing, extra_locks=()):
+def admit_job(op, wanted, existing, extra_locks=(), queue_on=(), limits=None):
     """Save the unsaved job op with its claims. existing() runs first, under
     the same locks (extra_locks: e.g. the submission key), and its job is
-    returned unchanged when it finds one."""
+    returned unchanged when it finds one. With one of queue_on held, op waits
+    for it in the queue (Plan.queue_on)."""
     with transaction.atomic():
         serialize([*wanted, *extra_locks])
         now = timezone.now()
         found = existing()
         if found is not None:
             return found
-        _check(wanted, now)
+        _check({key: mode for key, mode in wanted.items() if key not in queue_on}, now, limits)
+        try:
+            _check({key: wanted[key] for key in queue_on}, now, limits)
+        except Busy:
+            waits = {key: mode for key, mode in wanted.items() if mode == Claim.EXCLUSIVE or key in (limits or {})}
+            op.intent = {**op.intent, "waits": waits}
+            wanted = {key: mode for key, mode in wanted.items() if key not in waits}
         op.save()
         Claim.objects.bulk_create([Claim(operation=op, resource=k, mode=m) for k, m in sorted(wanted.items())])
         return op
+
+
+def take_waited(op, limits):
+    """Inside the transaction that starts the queued job op: the claims it waited for; Busy while one is held.
+    limits: its kind's, as they are now."""
+    wanted = op.intent.get("waits")
+    if wanted:
+        serialize(wanted)
+        _check(wanted, timezone.now(), limits)
+        Claim.objects.bulk_create([Claim(operation=op, resource=k, mode=m) for k, m in sorted(wanted.items())])
+
+
+def waited_for(op):
+    """The job that holds what the queued job op waits for, None when none does."""
+    if op.state != Operation.QUEUED or not op.intent.get("waits"):
+        return None
+    claim = Claim.objects.filter(resource__in=list(op.intent["waits"]), operation__isnull=False).exclude(
+        operation=op).select_related("operation").order_by("pk").first()
+    return claim.operation if claim else None
 
 
 _local = threading.local()

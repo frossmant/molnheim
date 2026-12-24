@@ -234,18 +234,38 @@ def backup_file_names(prefix, disks, nvram):
     }
 
 
-def check_target_space(pool, disks, free_percent, free_min_gib):
+def refresh_target(pool):
+    """The target pool refreshed, but while another backup is copied into it by this host: libvirt refuses that, and
+    lists the files it makes itself."""
+    try:
+        pool.refresh(0)
+    except libvirt.libvirtError as err:
+        if err.get_error_code() != libvirt.VIR_ERR_INTERNAL_ERROR or "asynchronous jobs" not in str(err):
+            raise
+
+
+def still_to_write(pool, files):
+    """The bytes other backups are yet to write into pool, of files ({name: bytes at most})."""
+    left = 0
+    for name, size in files.items():
+        vol = wvmConnect._find_volume(pool, name)
+        left += max(0, size - (vol.info()[2] if vol is not None else 0))
+    return left
+
+
+def check_target_space(pool, disks, free_percent, free_min_gib, others=None):
     """The target keeps the disks' virtual capacity plus free_percent of
-    it, at least free_min_gib GiB, free (the snapshots' and clones' rule)."""
+    it, at least free_min_gib GiB, free (the snapshots' and clones' rule),
+    beside what the backups running into it are yet to write (others: still_to_write's files)."""
     size = sum(d["capacity"] for d in disks)
     needed = size + max(size * free_percent / 100, free_min_gib * 1024**3)
-    pool.refresh(0)
-    free = pool.info()[3]
+    refresh_target(pool)
+    free = pool.info()[3] - still_to_write(pool, others or {})
     if free < needed:
         raise OperationError(gettext_noop(
             "Storage pool %(pool)s has %(free).1f GiB free; the backup needs %(size).1f GiB (the copied disks, "
             "plus %(percent)g%% of them, at least %(minimum)g GiB)"),
-            pool=pool.name(), free=free / 1024**3, size=needed / 1024**3, percent=free_percent, minimum=free_min_gib)
+            pool=pool.name(), free=max(0, free) / 1024**3, size=needed / 1024**3, percent=free_percent, minimum=free_min_gib)
 
 
 def put_file(conn, pool, name, data, owner, mode="0644"):

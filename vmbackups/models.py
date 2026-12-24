@@ -2,6 +2,7 @@ import re
 import uuid
 
 from django.conf import settings
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import gettext_noop
@@ -22,6 +23,9 @@ def test_copies():
         if intent.get("uuid")]
 
 
+MAX_BACKUPS = 16  # at once into one target: what the worker runs at most
+
+
 class BackupTarget(models.Model):
     """Storage the backups go to: a pool on each compute that sees it."""
 
@@ -29,6 +33,8 @@ class BackupTarget(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     checked_at = models.DateTimeField(null=True)  # its last target check that ended
     owners = models.BooleanField(default=False)  # VM owners with the backup permission may use it
+    # backups that may run into it at once; the others wait
+    max_backups = models.PositiveSmallIntegerField(default=1, validators=[MinValueValidator(1), MaxValueValidator(MAX_BACKUPS)])
 
     def __str__(self):
         return self.name

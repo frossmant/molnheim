@@ -39,6 +39,9 @@ class Plan:
     resource: str
     label: str
     intent: dict = field(default_factory=dict)
+    # claims, exclusive or limited (Kind.limits), whose holder the job waits for in the queue rather than be refused.
+    # While it waits it holds neither kind; the worker takes them as it starts the job (claims.take_waited)
+    queue_on: frozenset = frozenset()
 
 
 @dataclass
@@ -129,6 +132,10 @@ class Kind:
     def plan(self, user, params):
         raise NotImplementedError
 
+    def limits(self, params):
+        """{key: n}: a shared claim of the job on key is admitted beside at most n - 1 others."""
+        return {}
+
     def precheck(self, op, ctx):
         """In the worker, before any effect: permission and state again."""
 
@@ -176,6 +183,10 @@ class Context:
         follow only after this returns."""
         self._write(intent={**self.op.intent, **values}, effects_started=True)
         self.effects_started = True
+
+    def note(self, **values):
+        """Commit what other jobs read of this one, before any effect."""
+        self._write(intent={**self.op.intent, **values})
 
     def set_phase(self, text):
         self._write(phase=utils.safe_text(text)[:255])
@@ -228,6 +239,7 @@ def submit(kind_name, user, raw_params, submission_key, parent=None):
         op, plan.claims,
         existing=lambda: _existing(user, submission_key, kind.name, params),
         extra_locks=[lock],
+        queue_on=plan.queue_on, limits=kind.limits(params),
     )
 
 

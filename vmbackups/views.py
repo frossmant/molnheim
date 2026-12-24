@@ -29,13 +29,13 @@ from instances.views import get_instance
 from logs.audit import audit
 from operations import claims, jobs
 from operations.models import Claim
-from operations.utils import busy_message, words
+from operations.utils import busy_message, concurrency, words
 from molnheim.middleware import error_text, same_origin_referer
 from vrtManager.backup import pool_space, target_pool
 from vrtManager.connection import wvmConnect
 from vrtManager.util import OperationError
 
-from .forms import PolicyForm, RestoreDiskForm, RestoreForm, TargetPoolForm
+from .forms import PolicyForm, RestoreDiskForm, RestoreForm, TargetLimitForm, TargetPoolForm
 from .jobs import _over_names, _over_plan, _proxy, _vm_pool
 from .models import Backup, BackupPolicy, BackupRun, BackupTarget
 from .utils import inside_vm_pool, pending_deletes
@@ -169,6 +169,13 @@ def target(request, target_id):
         except claims.Busy as busy:
             messages.error(request, busy_message(busy, request.user))
             return redirect("vmbackups:target", target.id)
+    limit = TargetLimitForm(request.POST if "max_backups" in request.POST else None, instance=target)
+    if limit.is_bound and limit.is_valid():
+        with audit(request, None, subject, f"backups at once: {target.max_backups}"):
+            target.save(update_fields=["max_backups"])
+        messages.success(request, _("%(target)s takes %(count)s backups at once.") % {"target": target.name, "count": target.max_backups}
+                         if target.max_backups > 1 else _("%(target)s takes one backup at a time.") % {"target": target.name})
+        return redirect("vmbackups:target", target.id)
     if request.method == "POST" and "owners" in request.POST:
         target.owners = request.POST["owners"] == "1"
         with audit(request, None, subject, "open to VM owners" if target.owners else "closed to VM owners"):
@@ -187,7 +194,8 @@ def target(request, target_id):
             return redirect("operations:job", op.pk)
         return redirect("vmbackups:target", target.id)
     pools = [pool_state(row) for row in target.pools.select_related("compute").order_by("compute__name")]
-    return render(request, "vmbackups/target.html", {"target": target, "pools": pools, "form": form,
+    return render(request, "vmbackups/target.html", {"target": target, "pools": pools, "form": form, "limit": limit,
+                                                     "worker_slots": concurrency(),
                                                      "managed": target.clusterstorage_set.exists(),
                                                      "backup_count": target.backups.count()})
 

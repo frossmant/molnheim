@@ -21,10 +21,11 @@ from computes.models import Compute
 from molnheim.build_info import REVISION, VERSION
 from vmbackups.models import BackupTarget
 
+from . import claims
 from . import jobs as jobs_module
 from .api.serializers import OperationSerializer
 from .models import Operation, last_seen, worker_gone
-from .utils import said, words
+from .utils import may_see, said, words
 
 
 def _get(user, pk):
@@ -272,6 +273,9 @@ def job(request, pk):
     for child in children:
         child.display = shown_label(child, request.user)
         child.title = _(jobs_module.action_of(child))
+    blocker = claims.waited_for(op)
+    if blocker is not None:
+        blocker.title, blocker.display = _(jobs_module.action_of(blocker)), shown_label(blocker, request.user)
     phases = [(datetime.fromisoformat(stamp), _("Checking backup status") if
                op.kind == "backup.create" and text == jobs_module.WAITING_FOR_RECOVERY else _(text))
               for stamp, text in op.phase_log]
@@ -279,6 +283,8 @@ def job(request, pk):
                   {"job": OperationSerializer(op, context={"request": request}).data, "op": op,
                    "progress_bytes": kind is not None and kind.progress_bytes,
                    "worker_unavailable": op.state in Operation.ACTIVE and not op.in_request and worker_gone(last_seen()),
+                   "waits_for": blocker if blocker is not None and may_see(blocker, request.user) else None,
+                   "waits": blocker is not None,
                    "route": migration_route(op) if op.kind == "instance.migrate" and request.user.is_superuser else None,
                    "phases": phases, "parent": parent, "children": children, "retry": can_retry(request.user, op),
                    "follow": op.state in Operation.ACTIVE or any(c.state in Operation.ACTIVE for c in children)})

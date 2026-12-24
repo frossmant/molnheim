@@ -267,6 +267,12 @@ class Worker:
                     now = timezone.now()
                     taken = Operation.objects.filter(pk=candidate, state=Operation.QUEUED).update(
                         state=Operation.RUNNING, started_at=now, heartbeat_at=now, worker=self.identity)
+                    if taken:
+                        op = Operation.objects.get(pk=candidate)
+                        if op.intent.get("waits"):
+                            claims.take_waited(op, jobs.get_kind(op.kind).limits(op.params))
+            except claims.Busy:
+                continue  # it stays queued
             except LeaseLost:
                 self._lose_lease()
                 return

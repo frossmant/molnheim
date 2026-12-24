@@ -16,9 +16,10 @@ from appsettings.settings import get_settings
 from computes.models import Compute
 from instances.models import Instance
 from instances.tests.test_page_controls import PageControls
-from operations import jobs
+from operations import claims, jobs
 from operations.jobs import Cancelled, Context
-from operations.models import Operation, acquire
+from operations.models import Claim, Operation, acquire
+from operations.worker import Worker
 from vmbackups.jobs import CreateBackup, _owner
 from vmbackups.models import Backup, BackupFile, BackupTarget, BackupTargetPool
 from vrtManager.util import OperationError
@@ -138,10 +139,110 @@ class CreateBackupTests(TransactionTestCase):
     def submit(self, frozen=False):
         op = jobs.submit("backup.create", self.admin, {"instance": self.vm.pk, "target": self.target.pk, "frozen": frozen},
                          f"key-{uuid4().hex[:12]}")
+        return self.started(op)
+
+    def started(self, op):
         acquire(WORKER, "molnheim-test")
         Operation.objects.filter(pk=op.pk).update(state=Operation.RUNNING, worker=WORKER)
         op.refresh_from_db()
         return op
+
+    def second_vm(self, n=2):
+        return Instance.objects.create(compute=self.compute, name=f"vm{n}", uuid=f"21212121-0000-4000-8000-00000000000{n}")
+
+    def back_up(self, vm, **params):
+        return jobs.submit("backup.create", self.admin, {"instance": vm.pk, "target": self.target.pk, **params},
+                           f"key-{uuid4().hex[:12]}")
+
+    def claim_next(self):
+        """One pass of the worker's queue; the jobs it started."""
+        acquire(WORKER, "molnheim-test")
+        worker = Worker(concurrency=8, exit_on_lost_lease=False)
+        worker.identity, worker.pool = WORKER, MagicMock()
+        worker._claim()
+        return set(worker.jobs)
+
+    def test_a_second_backup_waits_for_the_target(self):
+        first, second = self.back_up(self.vm), self.back_up(self.second_vm())
+        self.assertEqual(second.state, Operation.QUEUED)
+        self.assertFalse(second.claims.filter(mode=Claim.EXCLUSIVE).exists())  # its VM is free while it waits
+        self.assertEqual(claims.waited_for(second), first)
+        self.assertEqual(self.claim_next(), {first.pk})
+        self.assertEqual(self.claim_next(), set())
+        second.refresh_from_db()
+        self.assertEqual((second.state, second.started_at), (Operation.QUEUED, None))
+        self.client.force_login(self.admin)
+        self.assertContains(self.client.get(reverse("operations:job", args=[second.pk])), reverse("operations:job", args=[first.pk]))
+        Operation.objects.filter(pk=first.pk).update(state=Operation.SUCCEEDED)
+        first.claims.all().delete()
+        self.assertEqual(self.claim_next(), {second.pk})
+        self.assertEqual(dict(second.claims.values_list("resource", "mode")), {
+            claims.compute_key(self.compute.pk): Claim.SHARED, second.resource: Claim.EXCLUSIVE,
+            claims.backup_target_key(self.target.pk): Claim.SHARED})
+        self.assertEqual(self.run_job(second), {"backup": second.intent["backup"]})
+
+    def test_a_target_takes_as_many_at_once_as_it_allows(self):
+        BackupTarget.objects.update(max_backups=2)
+        first, second, third = self.back_up(self.vm), self.back_up(self.second_vm(2)), self.back_up(self.second_vm(3))
+        self.assertEqual(self.claim_next(), {first.pk, second.pk})
+        with self.assertRaises(claims.Busy):  # what changes the target waits for them all
+            with claims.hold({claims.backup_target_key(self.target.pk): Claim.EXCLUSIVE}):
+                pass
+        BackupTarget.objects.update(max_backups=3)  # read as the job starts
+        self.assertEqual(self.claim_next(), {third.pk})
+
+    def test_the_space_check_counts_what_running_backups_still_write(self):
+        BackupTarget.objects.update(max_backups=2)
+        other, op = self.submit(), self.back_up(self.second_vm())
+        Operation.objects.filter(pk=other.pk).update(intent={**other.intent, "writes": {"other.qcow2": 99 * GIB}})
+        self.pool.storageVolLookupByName.return_value.info.return_value = [0, 0, 0]
+        with self.assertRaisesRegex(OperationError, "has 1.0 GiB free"):
+            self.run_job(self.started(op))
+
+    def test_a_pool_being_copied_into_is_not_refreshed(self):
+        busy = libvirt_error("internal error: pool 'b1' has asynchronous jobs running.")
+        busy.get_error_code = lambda: libvirt.VIR_ERR_INTERNAL_ERROR
+        self.pool.refresh.side_effect = busy
+        op = self.submit()
+        self.assertEqual(self.run_job(op), {"backup": op.intent["backup"]})
+
+    def test_the_target_page_sets_how_many_run_at_once(self):
+        self.client.force_login(self.admin)
+        url = reverse("vmbackups:target", args=[self.target.pk])
+        with patch("vmbackups.views.pool_state", side_effect=lambda row: {"row": row, "error": "off"}):
+            for value, saved in (("3", 3), ("0", 3), ("17", 3), ("1", 1)):
+                self.client.post(url, {"max_backups": value})
+                self.target.refresh_from_db()
+                self.assertEqual(self.target.max_backups, saved)
+            self.assertContains(self.client.get(url), 'name="max_backups"')
+
+    def test_a_vm_waits_for_one_backup_only(self):
+        self.back_up(self.vm)
+        other = self.second_vm()
+        self.back_up(other)
+        with self.assertRaises(claims.Busy):
+            self.back_up(other)
+        with self.assertRaises(claims.Busy):
+            self.back_up(self.vm)
+
+    def test_a_waiting_backup_can_be_cancelled(self):
+        self.back_up(self.vm)
+        waiting = self.back_up(self.second_vm())
+        self.assertEqual(jobs.cancel(waiting.pk, self.admin).state, Operation.CANCELLED)
+
+    def test_a_target_removed_while_a_backup_waits_fails_it(self):
+        op = self.submit()
+        self.target.delete()
+        with self.assertRaisesRegex(OperationError, "removed after the job was queued"):
+            self.run_job(op)
+
+    def test_frozen_file_systems_are_the_default_when_the_agent_answers(self):
+        from django.template.loader import render_to_string
+        for ready, box in ((True, "checked"), (False, "disabled")):
+            html = render_to_string("vmbackups/vm_tab.html", {
+                "instance": SimpleNamespace(id=1, status=1, guest_agent_ready=ready),
+                "backups": {"targets": [self.target], "rows": []}})
+            self.assertIn(f'id="backup-frozen" {box}>', html)
 
     def run_job(self, op):
         return CreateBackup().run(op, Context(op, SimpleNamespace(identity=WORKER)))

@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Molnheim 0.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 00:46+0000\n"
+"POT-Creation-Date: 2026-12-24 01:26+0000\n"
 "PO-Revision-Date: 2026-12-22 20:52+0100\n"
 "Last-Translator: Molnheim\n"
 "Language-Team: sv\n"
@@ -42,7 +42,7 @@ msgstr "Begäran avvisades."
 #: admin/templates/admin/user_list.html:34
 #: instances/templates/add_instance_owner_block.html:17
 #: instances/templates/instances/logs_tab.html:9
-#: operations/templates/operations/job.html:25 operations/views.py:129
+#: operations/templates/operations/job.html:25 operations/views.py:130
 msgid "User"
 msgstr "Användare"
 
@@ -174,7 +174,7 @@ msgstr "Ogiltig nyckel"
 #: nwfilters/templates/nwfilters.html:27 storages/forms.py:119
 #: storages/templates/pool_browser.html:24 storages/templates/storage.html:146
 #: templates/fleet_tree.html:38 virtsecrets/forms.py:34 virtsecrets/forms.py:36
-#: vmbackups/forms.py:44 vmbackups/forms.py:96
+#: vmbackups/forms.py:53 vmbackups/forms.py:105
 #: vmbackups/templates/vmbackups/policies.html:17
 #: vmbackups/templates/vmbackups/targets.html:18
 msgid "Name"
@@ -818,7 +818,7 @@ msgstr "Användarens avsnitt"
 #: computes/templates/computes/list.html:67 computes/templates/overview.html:64
 #: instances/snapshot_schedule.py:149
 #: instances/templates/instances/snapshot_schedules.html:11
-#: instances/views/inventory.py:127 vmbackups/forms.py:97
+#: instances/views/inventory.py:127 vmbackups/forms.py:106
 #: vmbackups/templates/vmbackups/policies.html:17
 msgid "VMs"
 msgstr "VM:ar"
@@ -1316,7 +1316,7 @@ msgstr "Börjar med"
 
 #: accounts/templates/api_token_list.html:18
 #: accounts/templates/passkey_list.html:5 instances/templates/alarms.html:38
-#: operations/templates/operations/job.html:121 operations/views.py:130
+#: operations/templates/operations/job.html:124 operations/views.py:131
 msgid "Created"
 msgstr "Skapad"
 
@@ -1457,6 +1457,7 @@ msgstr "I mörkt läge"
 #: templates/fleet_tree.html:33 templates/panel_backup.html:35
 #: templates/placement.html:80
 #: vmbackups/templates/vmbackups/policy_form.html:37
+#: vmbackups/templates/vmbackups/target.html:66
 msgid "Save"
 msgstr "Spara"
 
@@ -1520,7 +1521,7 @@ msgstr "Formulär för att lägga till nyckel"
 #: instances/templates/create_flavors.html:20
 #: instances/templates/instances/boot_device.html:17
 #: networks/templates/network.html:134 nwfilters/templates/nwfilter.html:45
-#: vmbackups/templates/vmbackups/target.html:66
+#: vmbackups/templates/vmbackups/target.html:81
 #: vmbackups/templates/vmbackups/target_new.html:20
 msgid "Add"
 msgstr "Lägg till"
@@ -1856,7 +1857,7 @@ msgstr "Minne"
 #: instances/models.py:325 instances/templates/create_instance_w2.html:143
 #: instances/templates/create_instance_w2.html:145
 #: instances/templates/create_steps.html:10
-#: instances/templates/instances/stats_tab.html:42 vmbackups/forms.py:66
+#: instances/templates/instances/stats_tab.html:42 vmbackups/forms.py:75
 #: vmbackups/templates/vmbackups/restore_over.html:20
 msgid "Disk"
 msgstr "Disk"
@@ -2099,9 +2100,9 @@ msgstr "Jobb"
 #: admin/templates/admin/health.html:18 admin/templates/admin/log_result.html:2
 #: admin/views.py:548 instances/models.py:839
 #: instances/templates/alarms.html:34 instances/templates/alarms.html:43
-#: logs/views.py:18 operations/templates/operations/job.html:158
-#: operations/views.py:84 templates/panel_backup.html:19
-#: vmbackups/models.py:112 vmbackups/models.py:250
+#: logs/views.py:18 operations/templates/operations/job.html:161
+#: operations/views.py:85 templates/panel_backup.html:19
+#: vmbackups/models.py:118 vmbackups/models.py:256
 #: vmbackups/templates/vmbackups/index.html:102
 #: vmbackups/templates/vmbackups/policy.html:39
 #: vmbackups/templates/vmbackups/state.html:1
@@ -2145,7 +2146,7 @@ msgid "Unknown"
 msgstr "Okänd"
 
 #: admin/templates/admin/health.html:57 console/templates/console-menu.html:10
-#: instances/templates/instances/settings_tab.html:27 operations/views.py:85
+#: instances/templates/instances/settings_tab.html:27 operations/views.py:86
 msgid "System"
 msgstr "System"
 
@@ -2325,7 +2326,7 @@ msgstr "Sök taggar"
 
 #: admin/templates/admin/tag_list.html:24
 #: instances/templates/instances/vm_list.html:107
-#: instances/templates/instances/vm_list.html:109 vmbackups/forms.py:97
+#: instances/templates/instances/vm_list.html:109 vmbackups/forms.py:106
 msgid "Tag"
 msgstr "Tagg"
 
@@ -2461,7 +2462,7 @@ msgstr "Får"
 #: admin/templates/admin/user_access.html:21
 #: instances/templates/instances/migrate_tab.html:14
 #: networks/templates/network.html:396
-#: operations/templates/operations/job.html:30
+#: operations/templates/operations/job.html:33
 msgid "From"
 msgstr "Från"
 
@@ -3384,12 +3385,12 @@ msgstr "Säkerhetskopian kunde inte nås · %s"
 
 #: appsettings/panel_backup.py:67 instances/snapshot_schedule.py:150
 #: instances/templates/instances/snapshot_schedules.html:17
-#: instances/templates/instances/wizard_controls.html:6 vmbackups/forms.py:103
+#: instances/templates/instances/wizard_controls.html:6 vmbackups/forms.py:112
 #: vmbackups/templates/vmbackups/policies.html:30
 msgid "Enabled"
 msgstr "Aktiverad"
 
-#: appsettings/panel_backup.py:67 vmbackups/forms.py:97
+#: appsettings/panel_backup.py:67 vmbackups/forms.py:106
 #: vmbackups/templates/vmbackups/policies.html:17
 msgid "Daily at"
 msgstr "Dagligen kl."
@@ -3648,7 +3649,7 @@ msgstr "Klusterlagring"
 #: instances/templates/instances/move_disk.html:16
 #: instances/templates/instances/own_hardware_tab.html:19
 #: templates/storage_forecast.html:9 vmbackups/forms.py:24
-#: vmbackups/forms.py:68
+#: vmbackups/forms.py:77
 msgid "Storage pool"
 msgstr "Lagringspool"
 
@@ -4199,7 +4200,7 @@ msgstr "Nedsatt"
 
 #: computes/templates/computes/balance.html:62
 #: instances/templates/choose_host.html:23
-#: instances/templates/dashboard.html:62 operations/jobs.py:407
+#: instances/templates/dashboard.html:62 operations/jobs.py:419
 #: templates/fleet_context.html:19
 msgid "Maintenance"
 msgstr "Underhåll"
@@ -4388,7 +4389,7 @@ msgstr "Välj alla"
 #: instances/templates/allinstances_index_grouped.html:14
 #: instances/templates/allinstances_index_nongrouped.html:11
 #: instances/templates/dashboard.html:150
-#: operations/templates/operations/job.html:35
+#: operations/templates/operations/job.html:38
 #: storages/templates/shared_pools.html:11 templates/host_resources.html:11
 #: vmbackups/templates/vmbackups/index.html:73
 msgid "Status"
@@ -5174,7 +5175,7 @@ msgstr "Startad %(when)s: %(done)s av %(all)s värdar klara."
 msgid "The cluster needs a second host for the VMs to move to."
 msgstr "Klustret behöver en andra värd som VM:arna kan flytta till."
 
-#: computes/templates/computes/round.html:23 vmbackups/views.py:388
+#: computes/templates/computes/round.html:23 vmbackups/views.py:396
 msgid "Waiting"
 msgstr "Väntar"
 
@@ -6618,7 +6619,7 @@ msgstr "gstfsd-fel: %(err)s"
 msgid "the reply is not signed with the key"
 msgstr "svaret är inte signerat med nyckeln"
 
-#: instances/jobs.py:77 vmbackups/jobs.py:152
+#: instances/jobs.py:77 vmbackups/jobs.py:154
 msgid "The VM moved to another host after the job was queued"
 msgstr "VM:en flyttades till en annan värd efter att jobbet köades"
 
@@ -6648,17 +6649,17 @@ msgstr "Välj klonens namn i listan över lediga namn"
 msgid "%(quota)s: cannot create '%(clone_name)s'."
 msgstr "%(quota)s: kan inte skapa '%(clone_name)s'."
 
-#: instances/jobs.py:221 instances/jobs.py:675 vmbackups/jobs.py:924
+#: instances/jobs.py:221 instances/jobs.py:675 vmbackups/jobs.py:955
 #, python-format
 msgid "A VM named '%(clone_name)s' already exists"
 msgstr "Det finns redan en VM med namnet '%(clone_name)s'"
 
-#: instances/jobs.py:223 vmbackups/jobs.py:926
+#: instances/jobs.py:223 vmbackups/jobs.py:957
 #, python-format
 msgid "The VM name '%(clone_name)s' is longer than 64 characters"
 msgstr "VM-namnet '%(clone_name)s' är längre än 64 tecken"
 
-#: instances/jobs.py:226 vmbackups/jobs.py:928
+#: instances/jobs.py:226 vmbackups/jobs.py:959
 #, python-format
 msgid "The VM name '%(clone_name)s' contains invalid characters"
 msgstr "VM-namnet '%(clone_name)s' innehåller ogiltiga tecken"
@@ -6815,12 +6816,12 @@ msgid "Clone VM"
 msgstr "Klona VM"
 
 #: instances/jobs.py:685 instances/jobs.py:692 instances/jobs.py:1215
-#: vmbackups/jobs.py:381 vmbackups/jobs.py:1092 vmbackups/jobs.py:1342
-#: vmbackups/jobs.py:1542 vmbackups/jobs.py:1718
+#: vmbackups/jobs.py:412 vmbackups/jobs.py:1123 vmbackups/jobs.py:1377
+#: vmbackups/jobs.py:1577 vmbackups/jobs.py:1753
 msgid "Copying disks"
 msgstr "Kopierar diskar"
 
-#: instances/jobs.py:744 vmbackups/jobs.py:465
+#: instances/jobs.py:744 vmbackups/jobs.py:496
 msgid "libvirt has no result of the copy"
 msgstr "libvirt har inget resultat av kopieringen"
 
@@ -6833,7 +6834,7 @@ msgstr ""
 "Kopieringen misslyckades: %(error)s. Gästens filsystem kunde inte tinas upp "
 "(%(thaw)s); tina upp dem med: virsh domfsthaw %(vm)s"
 
-#: instances/jobs.py:758 instances/jobs.py:850 vmbackups/jobs.py:473
+#: instances/jobs.py:758 instances/jobs.py:850 vmbackups/jobs.py:504
 msgid "The copy failed"
 msgstr "Kopieringen misslyckades"
 
@@ -6855,11 +6856,11 @@ msgstr ""
 "En av klonens volymer höll på att skapas; kontrollera dessa volymer och "
 "åtgärda sedan jobbet: %(volumes)s"
 
-#: instances/jobs.py:830 vmbackups/jobs.py:510 vmbackups/jobs.py:1408
+#: instances/jobs.py:830 vmbackups/jobs.py:541 vmbackups/jobs.py:1443
 msgid "The job stopped before the copy started"
 msgstr "Jobbet stoppades innan kopieringen började"
 
-#: instances/jobs.py:837 vmbackups/jobs.py:558
+#: instances/jobs.py:837 vmbackups/jobs.py:589
 msgid "libvirt is still copying the disks"
 msgstr "libvirt kopierar fortfarande diskarna"
 
@@ -6963,13 +6964,13 @@ msgstr ""
 msgid "Each network card needs a network"
 msgstr "Varje nätverkskort behöver ett nätverk"
 
-#: instances/jobs.py:991 vrtManager/backup.py:388
+#: instances/jobs.py:991 vrtManager/backup.py:408
 #: vrtManager/instance/network.py:42
 #, python-format
 msgid "This host has no network %(name)s"
 msgstr "Värden har inget nätverk %(name)s"
 
-#: instances/jobs.py:994 instances/jobs.py:996 vrtManager/backup.py:392
+#: instances/jobs.py:994 instances/jobs.py:996 vrtManager/backup.py:412
 #: vrtManager/instance/network.py:44
 #, python-format
 msgid "This host has no network filter %(name)s"
@@ -7395,9 +7396,9 @@ msgstr "VM:ens diskar kunde inte kontrolleras för externa ögonblicksbilder."
 msgid "Can access console without password"
 msgstr "Kan öppna konsolen utan lösenord"
 
-#: instances/models.py:839 operations/views.py:84
-#: templates/panel_backup.html:20 vmbackups/models.py:112
-#: vmbackups/models.py:250 vmbackups/templates/vmbackups/policy.html:41
+#: instances/models.py:839 operations/views.py:85
+#: templates/panel_backup.html:20 vmbackups/models.py:118
+#: vmbackups/models.py:256 vmbackups/templates/vmbackups/policy.html:41
 msgid "Running"
 msgstr "Körs"
 
@@ -7406,7 +7407,7 @@ msgid "Kept"
 msgstr "Sparas"
 
 #: instances/models.py:839 instances/templates/instances/vm_list.html:64
-#: vmbackups/models.py:112 vmbackups/models.py:250
+#: vmbackups/models.py:118 vmbackups/models.py:256
 #: vmbackups/templates/vmbackups/policy.html:40
 msgid "Skipped"
 msgstr "Överhoppad"
@@ -7883,7 +7884,7 @@ msgstr "Kvitterat"
 
 #: instances/templates/alarms.html:22
 #: instances/templates/instances/acknowledge.html:3
-#: operations/templates/operations/job.html:108
+#: operations/templates/operations/job.html:111
 #: operations/templates/operations/jobs.html:109 templates/attention.html:45
 #: templates/attention.html:50 templates/attention.html:64
 #: templates/tuning_checks.html:11
@@ -7901,8 +7902,8 @@ msgstr ""
 "avläsning ett nytt larm."
 
 #: instances/templates/alarms.html:23
-#: operations/templates/operations/job.html:148
-#: operations/templates/operations/job.html:166 templates/attention.html:46
+#: operations/templates/operations/job.html:151
+#: operations/templates/operations/job.html:169 templates/attention.html:46
 #: templates/attention.html:49
 msgid "Resolve"
 msgstr "Åtgärda"
@@ -7925,7 +7926,7 @@ msgid "Notifications"
 msgstr "Aviseringar"
 
 #: instances/templates/alarms.html:32
-#: instances/templates/instances/vm_list.html:10 operations/views.py:84
+#: instances/templates/instances/vm_list.html:10 operations/views.py:85
 #: storages/templates/storage.html:131 templates/common/grid_controls.html:9
 msgid "All"
 msgstr "Alla"
@@ -8937,7 +8938,7 @@ msgid "Remote viewer"
 msgstr "Fjärrvisare"
 
 #: instances/templates/instances/access_tab.html:18
-#: operations/templates/operations/job.html:83
+#: operations/templates/operations/job.html:86
 #: operations/templatetags/operations.py:103
 msgctxt "verb"
 msgid "Open"
@@ -10151,7 +10152,7 @@ msgstr "Migreringsväg"
 
 #: instances/templates/instances/migrate_tab.html:19
 #: networks/templates/network.html:400
-#: operations/templates/operations/job.html:32
+#: operations/templates/operations/job.html:35
 msgid "To"
 msgstr "Till"
 
@@ -10211,7 +10212,7 @@ msgid "Transfer settings"
 msgstr "Överföringsinställningar"
 
 #: instances/templates/instances/migrate_tab.html:50
-#: instances/templates/instances/quick_action.html:47 operations/views.py:250
+#: instances/templates/instances/quick_action.html:47 operations/views.py:251
 msgid "Live migration"
 msgstr "Livemigrering"
 
@@ -10224,7 +10225,7 @@ msgstr ""
 "överföringen."
 
 #: instances/templates/instances/migrate_tab.html:58
-#: instances/templates/instances/quick_action.html:50 operations/views.py:250
+#: instances/templates/instances/quick_action.html:50 operations/views.py:251
 msgid "Auto converge"
 msgstr "Autokonvergens"
 
@@ -10236,7 +10237,7 @@ msgstr ""
 "Saktar ned gästens CPU:er så att en hårt belastad VM:s livemigrering kan bli "
 "klar. Bara med Livemigrering."
 
-#: instances/templates/instances/migrate_tab.html:63 operations/views.py:250
+#: instances/templates/instances/migrate_tab.html:63 operations/views.py:251
 msgid "Compressed"
 msgstr "Komprimerad"
 
@@ -10250,7 +10251,7 @@ msgstr ""
 msgid "Can lose data"
 msgstr "Kan förlora data"
 
-#: instances/templates/instances/migrate_tab.html:74 operations/views.py:255
+#: instances/templates/instances/migrate_tab.html:74 operations/views.py:256
 msgid "Unsafe migration"
 msgstr "Osäker migrering"
 
@@ -11019,7 +11020,7 @@ msgstr "%(keep)s behålls"
 #: instances/templates/instances/snapshot_schedules.html:17
 #: templates/panel_backup.html:38
 #: vmbackups/templates/vmbackups/policies.html:30
-#: vmbackups/templates/vmbackups/vm_tab.html:45 vmbackups/views.py:388
+#: vmbackups/templates/vmbackups/vm_tab.html:45 vmbackups/views.py:396
 msgid "Disabled"
 msgstr "Inaktiverad"
 
@@ -11590,7 +11591,7 @@ msgstr "Ögonblicksbild"
 #: instances/templates/instances/snapshot_schedule.html:23
 #: instances/templates/instances/snapshot_schedules.html:11
 #: instances/views/inventory.py:103 interfaces/templates/interface.html:46
-#: networks/templates/network.html:51 operations/views.py:131
+#: networks/templates/network.html:51 operations/views.py:132
 #: storages/templates/storage.html:96
 #: vmbackups/templates/vmbackups/index.html:97
 #: vmbackups/templates/vmbackups/index.html:123
@@ -11600,7 +11601,7 @@ msgid "State"
 msgstr "Tillstånd"
 
 #: instances/templates/instances/snapshot_schedule.html:25
-#: operations/views.py:127 vmbackups/templates/vmbackups/policy.html:57
+#: operations/views.py:128 vmbackups/templates/vmbackups/policy.html:57
 #: vmbackups/templates/vmbackups/policy.html:71
 msgid "Job"
 msgstr "Jobb"
@@ -14628,42 +14629,42 @@ msgstr ""
 msgid "%(phase)s (over its time limit)"
 msgstr "%(phase)s (över sin tidsgräns)"
 
-#: operations/jobs.py:66
+#: operations/jobs.py:69
 msgid "Waiting for recovery"
 msgstr "Väntar på återhämtning"
 
-#: operations/jobs.py:196
+#: operations/jobs.py:207
 msgid "This form was already submitted for another request; reload the page"
 msgstr ""
 "Formuläret har redan skickats för en annan begäran; läs in sidan på nytt"
 
-#: operations/jobs.py:202
+#: operations/jobs.py:213
 msgid "The form has no valid submission key; reload the page"
 msgstr "Formuläret saknar en giltig sändningsnyckel; läs in sidan på nytt"
 
-#: operations/jobs.py:248
+#: operations/jobs.py:260
 msgid "This job cannot be cancelled once it has started"
 msgstr "Jobbet kan inte avbrytas när det väl har startat"
 
-#: operations/jobs.py:254
+#: operations/jobs.py:266
 msgid "The job has already ended"
 msgstr "Jobbet är redan avslutat"
 
-#: operations/jobs.py:311
+#: operations/jobs.py:323
 #, python-format
 msgid "%(kind)s: %(resource)s"
 msgstr "%(kind)s: %(resource)s"
 
-#: operations/jobs.py:316
+#: operations/jobs.py:328
 msgid "No reason was given"
 msgstr "Ingen orsak angavs"
 
-#: operations/jobs.py:318
+#: operations/jobs.py:330
 #, python-format
 msgid "Job ended uncertain: %(job)s"
 msgstr "Jobbet slutade osäkert: %(job)s"
 
-#: operations/jobs.py:319
+#: operations/jobs.py:331
 #, python-format
 msgid ""
 "Job #%(id)s (%(job)s) ended uncertain; it keeps what it holds until a "
@@ -14672,50 +14673,50 @@ msgstr ""
 "Jobb #%(id)s (%(job)s) slutade osäkert; det behåller det som det håller låst "
 "tills en superanvändare åtgärdar det på dess sida. %(error)s"
 
-#: operations/jobs.py:322
+#: operations/jobs.py:334
 #, python-format
 msgid "Job failed: %(job)s"
 msgstr "Jobbet misslyckades: %(job)s"
 
-#: operations/jobs.py:323
+#: operations/jobs.py:335
 #, python-format
 msgid "Job #%(id)s (%(job)s) failed: %(error)s"
 msgstr "Jobb #%(id)s (%(job)s) misslyckades: %(error)s"
 
-#: operations/jobs.py:339
+#: operations/jobs.py:351
 msgid "Choose succeeded or failed"
 msgstr "Välj lyckades eller misslyckades"
 
-#: operations/jobs.py:342
+#: operations/jobs.py:354
 msgid "Write a note on what was checked"
 msgstr "Skriv en anteckning om vad som kontrollerades"
 
-#: operations/jobs.py:346
+#: operations/jobs.py:358
 msgid "Only an uncertain job can be resolved"
 msgstr "Bara ett osäkert jobb kan åtgärdas"
 
-#: operations/jobs.py:382
+#: operations/jobs.py:394
 msgid "Change"
 msgstr "Ändra"
 
-#: operations/jobs.py:394
+#: operations/jobs.py:406
 msgid "No completion was recorded. Verify the resource before retrying."
 msgstr ""
 "Inget avslut registrerades. Kontrollera resursen innan du försöker igen."
 
-#: operations/jobs.py:401
+#: operations/jobs.py:413
 msgid "Reconcile VM inventory"
 msgstr "Stäm av VM-inventeringen"
 
-#: operations/jobs.py:418 templates/panel_backup.html:7
+#: operations/jobs.py:430 templates/panel_backup.html:7
 msgid "Panel backup"
 msgstr "Säkerhetskopia av panelen"
 
-#: operations/jobs.py:429
+#: operations/jobs.py:441
 msgid "Backup timer did not start."
 msgstr "Säkerhetskopieringens timer startade inte."
 
-#: operations/jobs.py:445
+#: operations/jobs.py:457
 #, python-format
 msgid "Task failed (%(error)s). Check the application logs."
 msgstr "Uppgiften misslyckades (%(error)s). Kontrollera programloggarna."
@@ -14736,122 +14737,130 @@ msgstr ""
 "Arbetsprocessen är inte tillgänglig. Detta är den senast registrerade "
 "statusen. Värden kan fortfarande arbeta."
 
-#: operations/templates/operations/job.html:36
+#: operations/templates/operations/job.html:28
+msgid "Starts by itself after another job:"
+msgstr "Startar av sig självt efter ett annat jobb:"
+
+#: operations/templates/operations/job.html:28
+msgid "one of another user"
+msgstr "ett jobb från en annan användare"
+
+#: operations/templates/operations/job.html:39
 msgid "The VM is now on"
 msgstr "VM:en finns nu på"
 
-#: operations/templates/operations/job.html:37
+#: operations/templates/operations/job.html:40
 msgid "Transfer"
 msgstr "Överföring"
 
-#: operations/templates/operations/job.html:38
+#: operations/templates/operations/job.html:41
 msgid "Disk copies"
 msgstr "Diskkopior"
 
-#: operations/templates/operations/job.html:47
+#: operations/templates/operations/job.html:50
 msgid "Backup verified"
 msgstr "Säkerhetskopian är verifierad"
 
-#: operations/templates/operations/job.html:57
+#: operations/templates/operations/job.html:60
 msgid "Cancel job form"
 msgstr "Formulär för att avbryta jobb"
 
-#: operations/templates/operations/job.html:60
+#: operations/templates/operations/job.html:63
 #: operations/templatetags/operations.py:102
 #, python-format
 msgid "Cancel %(job)s? It stops where it is."
 msgstr "Avbryta %(job)s? Det stoppas där det är."
 
-#: operations/templates/operations/job.html:60
+#: operations/templates/operations/job.html:63
 #: operations/templatetags/operations.py:101
 msgid "Cancel the job"
 msgstr "Avbryt jobbet"
 
-#: operations/templates/operations/job.html:73
+#: operations/templates/operations/job.html:76
 #: operations/templates/operations/jobs.html:89
 #: vmbackups/templates/vmbackups/state.html:1
 msgid "Progress"
 msgstr "Förlopp"
 
-#: operations/templates/operations/job.html:86
+#: operations/templates/operations/job.html:89
 msgid "Results"
 msgstr "Resultat"
 
-#: operations/templates/operations/job.html:95
+#: operations/templates/operations/job.html:98
 msgid "Trimmed"
 msgstr "Trimmat"
 
-#: operations/templates/operations/job.html:97
+#: operations/templates/operations/job.html:100
 msgid "trimmed"
 msgstr "trimmat"
 
-#: operations/templates/operations/job.html:101
+#: operations/templates/operations/job.html:104
 msgid "Left behind"
 msgstr "Kvarlämnat"
 
-#: operations/templates/operations/job.html:109
+#: operations/templates/operations/job.html:112
 msgid "The job stays failed, but is no longer counted in red, for any user."
 msgstr ""
 "Jobbet är fortfarande misslyckat men räknas inte längre i rött, för någon "
 "användare."
 
-#: operations/templates/operations/job.html:112
+#: operations/templates/operations/job.html:115
 #, python-format
 msgid "Acknowledged by %(user)s, %(when)s"
 msgstr "Kvitterat av %(user)s, %(when)s"
 
-#: operations/templates/operations/job.html:114
+#: operations/templates/operations/job.html:117
 msgid "Resolution"
 msgstr "Åtgärd"
 
-#: operations/templates/operations/job.html:126 operations/views.py:130
+#: operations/templates/operations/job.html:129 operations/views.py:131
 msgid "Started"
 msgstr "Startat"
 
-#: operations/templates/operations/job.html:126
+#: operations/templates/operations/job.html:129
 #, python-format
 msgid "queued for %(time)s"
 msgstr "köat i %(time)s"
 
-#: operations/templates/operations/job.html:138 operations/views.py:131
+#: operations/templates/operations/job.html:141 operations/views.py:132
 msgid "Finished"
 msgstr "Avslutat"
 
-#: operations/templates/operations/job.html:138
+#: operations/templates/operations/job.html:141
 #, python-format
 msgid "ran for %(time)s"
 msgstr "kördes i %(time)s"
 
-#: operations/templates/operations/job.html:149
+#: operations/templates/operations/job.html:152
 msgid "Record what you checked; the job is marked succeeded or failed."
 msgstr ""
 "Anteckna vad du kontrollerade; jobbet markeras som lyckat eller misslyckat."
 
-#: operations/templates/operations/job.html:152
+#: operations/templates/operations/job.html:155
 msgid "Resolve job form"
 msgstr "Formulär för att åtgärda jobb"
 
-#: operations/templates/operations/job.html:155
+#: operations/templates/operations/job.html:158
 msgid "Outcome"
 msgstr "Utfall"
 
-#: operations/templates/operations/job.html:157
+#: operations/templates/operations/job.html:160
 msgid "Succeeded"
 msgstr "Lyckades"
 
-#: operations/templates/operations/job.html:162
+#: operations/templates/operations/job.html:165
 msgid "What you checked"
 msgstr "Vad du kontrollerade"
 
-#: operations/templates/operations/job.html:173
+#: operations/templates/operations/job.html:176
 msgid "Retry verification"
 msgstr "Försök verifiera igen"
 
-#: operations/templates/operations/job.html:175
+#: operations/templates/operations/job.html:178
 msgid "Parent job"
 msgstr "Överordnat jobb"
 
-#: operations/templates/operations/job.html:177
+#: operations/templates/operations/job.html:180
 msgid "Related jobs"
 msgstr "Relaterade jobb"
 
@@ -15055,27 +15064,27 @@ msgstr ""
 msgid "%(label)s is %(state)s on this resource (since %(since)s)."
 msgstr "%(label)s är %(state)s på resursen (sedan %(since)s)."
 
-#: operations/views.py:85
+#: operations/views.py:86
 msgid "Scheduled"
 msgstr "Schemalagda"
 
-#: operations/views.py:127
+#: operations/views.py:128
 msgid "Resource"
 msgstr "Resurs"
 
-#: operations/views.py:243
+#: operations/views.py:244
 msgid "Deleted host"
 msgstr "Borttagen värd"
 
-#: operations/views.py:248
+#: operations/views.py:249
 msgid "Shut off"
 msgstr "Avstängd"
 
-#: operations/views.py:253
+#: operations/views.py:254
 msgid "Paused for the transfer"
 msgstr "Pausad under överföringen"
 
-#: operations/views.py:275
+#: operations/views.py:279
 msgid "Checking backup status"
 msgstr "Kontrollerar säkerhetskopians status"
 
@@ -15103,16 +15112,16 @@ msgstr ""
 "Återhämtningen kunde inte läsa jobbets tillstånd på en timme; kontrollera "
 "VM:en och åtgärda sedan jobbet"
 
-#: operations/worker.py:455
+#: operations/worker.py:461
 #, python-format
 msgid "Alert delivery failed via %(channels)s."
 msgstr "Varningen kunde inte levereras via %(channels)s."
 
-#: operations/worker.py:545
+#: operations/worker.py:551
 msgid "The worker stopped before the job changed anything"
 msgstr "Arbetsprocessen stoppades innan jobbet ändrade något"
 
-#: operations/worker.py:581
+#: operations/worker.py:587
 msgid "Monitoring job on host"
 msgstr "Övervakar jobbet på värden"
 
@@ -15715,7 +15724,7 @@ msgstr ""
 "En ISO eller diskavbildning (qcow2, raw) på en http- eller https-adress som "
 "uppger dess storlek. Panelens värd hämtar den."
 
-#: storages/templates/create_stg_vol_block.html:96 vmbackups/forms.py:69
+#: storages/templates/create_stg_vol_block.html:96 vmbackups/forms.py:78
 msgid "Volume name"
 msgstr "Volymnamn"
 
@@ -16444,6 +16453,10 @@ msgstr "Äldsta ögonblicksbild"
 msgid "A snapshot grows with every write and slows the disk."
 msgstr ""
 "En ögonblicksbild växer med varje skrivning och gör disken långsammare."
+
+#: templates/attention.html:42
+msgid "Backup queued"
+msgstr "Säkerhetskopiering köad"
 
 #: templates/attention.html:42
 msgid "queued"
@@ -17308,12 +17321,12 @@ msgstr ""
 "Ingen värd i säkerhetskopieringsmålet har minnet ledigt, och en lagringspool "
 "med VM:ens namn på poolen, för en kopia av den"
 
-#: vmbackups/extras.py:84 vmbackups/models.py:15
+#: vmbackups/extras.py:84 vmbackups/models.py:16
 msgid "The job was cancelled"
 msgstr "Jobbet avbröts"
 
-#: vmbackups/forms.py:23 vmbackups/forms.py:45 vmbackups/forms.py:67
-#: vmbackups/forms.py:96
+#: vmbackups/forms.py:23 vmbackups/forms.py:54 vmbackups/forms.py:76
+#: vmbackups/forms.py:105
 msgid "Compute"
 msgstr "Värd"
 
@@ -17329,15 +17342,28 @@ msgstr "Inga aktiva katalog- eller NFS-pooler är tillgängliga"
 msgid "Unable to load pools"
 msgstr "Poolerna kunde inte läsas in"
 
+#: vmbackups/forms.py:45 vmbackups/templates/vmbackups/target.html:59
+#: vmbackups/templates/vmbackups/target.html:65
+msgid "Backups at once"
+msgstr "Säkerhetskopieringar samtidigt"
+
 #: vmbackups/forms.py:46
+msgid ""
+"More wait in Jobs and start by themselves. Several at once share the "
+"storage's speed."
+msgstr ""
+"Fler väntar i Jobb och startar av sig själva. Flera samtidigt delar på "
+"lagringens hastighet."
+
+#: vmbackups/forms.py:55
 msgid "Storage pool for the disks"
 msgstr "Lagringspool för diskarna"
 
-#: vmbackups/forms.py:47
+#: vmbackups/forms.py:56
 msgid "Connect the network"
 msgstr "Anslut nätverket"
 
-#: vmbackups/forms.py:48
+#: vmbackups/forms.py:57
 msgid ""
 "The restored guest keeps the VM's addresses and host name: connected beside "
 "the VM, they clash."
@@ -17345,85 +17371,85 @@ msgstr ""
 "Den återställda gästen behåller VM:ens adresser och värdnamn: om båda är "
 "anslutna krockar de."
 
-#: vmbackups/forms.py:50
+#: vmbackups/forms.py:59
 msgid "Start after restore"
 msgstr "Starta efter återställning"
 
-#: vmbackups/forms.py:89
+#: vmbackups/forms.py:98
 msgid "Every VM of a host"
 msgstr "Alla VM:ar på en värd"
 
-#: vmbackups/forms.py:89
+#: vmbackups/forms.py:98
 msgid "These VMs"
 msgstr "Dessa VM:ar"
 
-#: vmbackups/forms.py:89
+#: vmbackups/forms.py:98
 msgid "Every VM with a tag"
 msgstr "Alla VM:ar med en tagg"
 
-#: vmbackups/forms.py:90
+#: vmbackups/forms.py:99
 msgid "Which VMs"
 msgstr "Vilka VM:ar"
 
-#: vmbackups/forms.py:96 vmbackups/templates/vmbackups/vm_tab.html:24
+#: vmbackups/forms.py:105 vmbackups/templates/vmbackups/vm_tab.html:24
 msgid "Backup target"
 msgstr "Mål för säkerhetskopior"
 
-#: vmbackups/forms.py:97
+#: vmbackups/forms.py:106
 msgid "Backups kept per VM"
 msgstr "Kopior att behålla per VM"
 
-#: vmbackups/forms.py:98
+#: vmbackups/forms.py:107
 msgid "Weekly backups kept"
 msgstr "Veckokopior att behålla"
 
-#: vmbackups/forms.py:98
+#: vmbackups/forms.py:107
 msgid "Monthly backups kept"
 msgstr "Månadskopior att behålla"
 
-#: vmbackups/forms.py:99
+#: vmbackups/forms.py:108
 msgid "A full backup every N backups"
 msgstr "En fullständig kopia var N:e gång"
 
-#: vmbackups/forms.py:100
+#: vmbackups/forms.py:109
 msgid "Restore tests a week"
 msgstr "Återställningstester per vecka"
 
-#: vmbackups/forms.py:100
+#: vmbackups/forms.py:109
 msgid "Copy to a second target"
 msgstr "Kopiera till ett andra mål"
 
-#: vmbackups/forms.py:101
+#: vmbackups/forms.py:110
 msgid "Copies kept per VM"
 msgstr "Kopior som sparas per VM"
 
-#: vmbackups/forms.py:101
+#: vmbackups/forms.py:110
 msgid "Weekly copies kept"
 msgstr "Veckokopior som sparas"
 
-#: vmbackups/forms.py:102
+#: vmbackups/forms.py:111
 msgid "Monthly copies kept"
 msgstr "Månadskopior som sparas"
 
-#: vmbackups/forms.py:103 vmbackups/templates/vmbackups/vm_tab.html:32
+#: vmbackups/forms.py:112 vmbackups/templates/vmbackups/vm_tab.html:32
 msgid "Require frozen file systems"
 msgstr "Kräv frysta filsystem"
 
-#: vmbackups/forms.py:126
+#: vmbackups/forms.py:135
 msgid ""
 "Also the newest backup of each of the N newest weeks that have one; 0: none"
 msgstr ""
 "Även den nyaste kopian från var och en av de N senaste veckorna som har en; "
 "0: ingen"
 
-#: vmbackups/forms.py:127
+#: vmbackups/forms.py:136
 msgid ""
 "Also the newest backup of each of the N newest months that have one; 0: none"
 msgstr ""
 "Även den nyaste kopian från var och en av de N senaste månaderna som har en; "
 "0: ingen"
 
-#: vmbackups/forms.py:133
+#: vmbackups/forms.py:142
 msgid ""
 "Each restores one VM's newest backup under another name with its network "
 "unplugged, starts it, waits for its guest agent and removes it. At most one a"
@@ -17433,11 +17459,11 @@ msgstr ""
 " nätverket urkopplat, startar den, väntar på dess gästagent och tar bort den."
 " Högst ett om dagen; 0: inga"
 
-#: vmbackups/forms.py:135
+#: vmbackups/forms.py:144
 msgid "No copies"
 msgstr "Inga kopior"
 
-#: vmbackups/forms.py:137
+#: vmbackups/forms.py:146
 msgid ""
 "Such as an NFS share at another site. Each VM's newest backup is copied there"
 " as a full one, by a host that has a pool of both targets."
@@ -17446,7 +17472,7 @@ msgstr ""
 "säkerhetskopia kopieras dit som en fullständig, av en värd som har en pool "
 "för båda målen."
 
-#: vmbackups/forms.py:139
+#: vmbackups/forms.py:148
 msgid ""
 "1: every backup is full. Above 1, the backups between copy only what changed "
 "(running VMs with qcow2 disks)."
@@ -17454,29 +17480,29 @@ msgstr ""
 "1: varje kopia är fullständig. Över 1 kopierar de mellanliggande bara det som"
 " har ändrats (körande VM:ar med qcow2-diskar)."
 
-#: vmbackups/forms.py:149
+#: vmbackups/forms.py:158
 msgid "Choose the VMs to back up"
 msgstr "Välj de VM:ar som ska säkerhetskopieras"
 
-#: vmbackups/forms.py:162 vmbackups/jobs.py:118
+#: vmbackups/forms.py:171 vmbackups/jobs.py:118
 msgid "Choose the cluster backup pool."
 msgstr "Välj klustrets säkerhetskopieringspool."
 
-#: vmbackups/forms.py:164 vmbackups/jobs.py:124
+#: vmbackups/forms.py:173 vmbackups/jobs.py:124
 #, python-format
 msgid "Backup target %(target)s has no storage pool on %(compute)s"
 msgstr ""
 "Säkerhetskopieringsmålet %(target)s har ingen lagringspool på %(compute)s"
 
-#: vmbackups/forms.py:169
+#: vmbackups/forms.py:178
 msgid "Choose another target than the backups' own."
 msgstr "Välj ett annat mål än säkerhetskopiornas eget."
 
-#: vmbackups/forms.py:171
+#: vmbackups/forms.py:180
 msgid "No host has a storage pool of both targets."
 msgstr "Ingen värd har en lagringspool för båda målen."
 
-#: vmbackups/forms.py:177
+#: vmbackups/forms.py:186
 msgid "Keep one backup at least"
 msgstr "Behåll minst en säkerhetskopia"
 
@@ -17522,26 +17548,30 @@ msgstr "En pausad VM:s filsystem kan inte frysas"
 msgid "The guest agent does not answer: the file systems cannot be frozen"
 msgstr "Gästagenten svarar inte: filsystemen kan inte frysas"
 
-#: vmbackups/jobs.py:198
+#: vmbackups/jobs.py:151
+msgid "The backup target was removed after the job was queued"
+msgstr "Säkerhetskopieringsmålet togs bort efter att jobbet köades"
+
+#: vmbackups/jobs.py:215
 msgid ""
 "The VM's NVRAM file changed while it was backed up; back the VM up again"
 msgstr ""
 "VM:ens NVRAM-fil ändrades under säkerhetskopieringen; säkerhetskopiera VM:en "
 "igen"
 
-#: vmbackups/jobs.py:249
+#: vmbackups/jobs.py:266
 msgid "The VM started while its disks were copied; back it up again"
 msgstr "VM:en startade medan dess diskar kopierades; säkerhetskopiera den igen"
 
-#: vmbackups/jobs.py:315
+#: vmbackups/jobs.py:332
 msgid "Backup Virtual Machine"
 msgstr "Säkerhetskopiera virtuell maskin"
 
-#: vmbackups/jobs.py:357
+#: vmbackups/jobs.py:385
 msgid "The schedule's window ended before the backup could start"
 msgstr "Schemats tidsfönster tog slut innan säkerhetskopieringen kunde starta"
 
-#: vmbackups/jobs.py:359
+#: vmbackups/jobs.py:387
 #, python-format
 msgid ""
 "%(compute)s went into maintenance before the scheduled backup could start"
@@ -17549,15 +17579,15 @@ msgstr ""
 "%(compute)s sattes i underhåll innan den schemalagda säkerhetskopieringen "
 "kunde starta"
 
-#: vmbackups/jobs.py:401 vmbackups/jobs.py:474 vmbackups/jobs.py:1362
+#: vmbackups/jobs.py:432 vmbackups/jobs.py:505 vmbackups/jobs.py:1397
 msgid "Writing the backup's files"
 msgstr "Skriver säkerhetskopians filer"
 
-#: vmbackups/jobs.py:486
+#: vmbackups/jobs.py:517
 msgid "The guest's file systems could not be thawed; trying again"
 msgstr "Gästens filsystem kunde inte tinas upp; försöker igen"
 
-#: vmbackups/jobs.py:535
+#: vmbackups/jobs.py:566
 #, python-format
 msgid ""
 "The VM is no longer on the host the job ran on; check these volumes of the "
@@ -17567,7 +17597,7 @@ msgstr ""
 "volymer på säkerhetskopieringsmålet och markera sedan jobbet som löst: "
 "%(volumes)s"
 
-#: vmbackups/jobs.py:552 vmbackups/jobs.py:1414
+#: vmbackups/jobs.py:583 vmbackups/jobs.py:1449
 #, python-format
 msgid ""
 "A disk was being copied when the job stopped; check these volumes of the "
@@ -17576,7 +17606,7 @@ msgstr ""
 "En disk kopierades när jobbet stoppades; kontrollera dessa volymer på "
 "säkerhetskopieringsmålet och åtgärda sedan jobbet: %(volumes)s"
 
-#: vmbackups/jobs.py:562
+#: vmbackups/jobs.py:593
 #, python-format
 msgid ""
 "Another backup runs on the VM; check these volumes of the backup target, then"
@@ -17585,7 +17615,7 @@ msgstr ""
 "En annan säkerhetskopiering körs på VM:en; kontrollera dessa volymer på "
 "säkerhetskopieringsmålet och åtgärda sedan jobbet: %(volumes)s"
 
-#: vmbackups/jobs.py:568
+#: vmbackups/jobs.py:599
 #, python-format
 msgid ""
 "libvirt has no result of the copy; check these volumes of the backup target, "
@@ -17594,142 +17624,142 @@ msgstr ""
 "libvirt har inget resultat av kopieringen; kontrollera dessa volymer på "
 "säkerhetskopieringsmålet och åtgärda sedan jobbet: %(volumes)s"
 
-#: vmbackups/jobs.py:576 vmbackups/jobs.py:1418
+#: vmbackups/jobs.py:607 vmbackups/jobs.py:1453
 msgid "The job stopped before the copy ended"
 msgstr "Jobbet stoppades innan kopieringen var klar"
 
-#: vmbackups/jobs.py:583
+#: vmbackups/jobs.py:614
 #, python-format
 msgid "The backup's files could not be written: %(error)s"
 msgstr "Säkerhetskopians filer kunde inte skrivas: %(error)s"
 
-#: vmbackups/jobs.py:603
+#: vmbackups/jobs.py:634
 #, python-format
 msgid "No host of backup target %(target)s reaches its storage pool"
 msgstr ""
 "Ingen värd för säkerhetskopieringsmålet %(target)s når dess lagringspool"
 
-#: vmbackups/jobs.py:660 vmbackups/templates/vmbackups/delete_form.html:15
+#: vmbackups/jobs.py:691 vmbackups/templates/vmbackups/delete_form.html:15
 msgid "Delete backup"
 msgstr "Ta bort säkerhetskopia"
 
-#: vmbackups/jobs.py:680
+#: vmbackups/jobs.py:711
 msgid "This backup is being made; cancel its job to stop it"
 msgstr ""
 "Säkerhetskopian håller på att skapas; avbryt dess jobb för att stoppa den"
 
-#: vmbackups/jobs.py:682 vmbackups/jobs.py:699
+#: vmbackups/jobs.py:713 vmbackups/jobs.py:730
 msgid "Later backups depend on this one; delete them first"
 msgstr "Senare säkerhetskopior bygger på den här; ta bort dem först"
 
-#: vmbackups/jobs.py:697
+#: vmbackups/jobs.py:728
 msgid "The backup is no longer beyond what its schedule keeps; it is kept"
 msgstr ""
 "Säkerhetskopian ryms åter inom det som dess schema behåller; den finns kvar"
 
-#: vmbackups/jobs.py:716
+#: vmbackups/jobs.py:747
 msgid "The job stopped before the deletion began"
 msgstr "Jobbet stoppades innan borttagningen började"
 
-#: vmbackups/jobs.py:739 vmbackups/jobs.py:957
+#: vmbackups/jobs.py:770 vmbackups/jobs.py:988
 #, python-format
 msgid "The backup taken %(time)s builds on a backup that is gone"
 msgstr "Säkerhetskopian från %(time)s bygger på en kopia som är borta"
 
-#: vmbackups/jobs.py:757
+#: vmbackups/jobs.py:788
 msgid "Verify backup"
 msgstr "Verifiera säkerhetskopia"
 
-#: vmbackups/jobs.py:768
+#: vmbackups/jobs.py:799
 msgid "Only a ready backup can be verified"
 msgstr "Bara en färdig säkerhetskopia kan verifieras"
 
-#: vmbackups/jobs.py:803
+#: vmbackups/jobs.py:834
 msgid "Reading the backup's files"
 msgstr "Läser säkerhetskopians filer"
 
-#: vmbackups/jobs.py:833 vmbackups/jobs.py:896
+#: vmbackups/jobs.py:864 vmbackups/jobs.py:927
 #, python-format
 msgid "The backup is damaged: %(damage)s"
 msgstr "Säkerhetskopian är skadad: %(damage)s"
 
-#: vmbackups/jobs.py:840 vmbackups/jobs.py:875 vmbackups/jobs.py:941
+#: vmbackups/jobs.py:871 vmbackups/jobs.py:906 vmbackups/jobs.py:972
 #, python-format
 msgid "The backup's file %(name)s is missing from the target"
 msgstr "Säkerhetskopians fil %(name)s saknas på målet"
 
-#: vmbackups/jobs.py:844 vmbackups/jobs.py:846 vmbackups/jobs.py:850
-#: vmbackups/jobs.py:877 vmbackups/jobs.py:882 vmbackups/jobs.py:944
-#: vmbackups/jobs.py:946
+#: vmbackups/jobs.py:875 vmbackups/jobs.py:877 vmbackups/jobs.py:881
+#: vmbackups/jobs.py:908 vmbackups/jobs.py:913 vmbackups/jobs.py:975
+#: vmbackups/jobs.py:977
 #, python-format
 msgid "The backup's file %(name)s differs from the one written"
 msgstr "Säkerhetskopians fil %(name)s skiljer sig från den som skrevs"
 
-#: vmbackups/jobs.py:853
+#: vmbackups/jobs.py:884
 #, python-format
 msgid "The backup's file %(name)s is not a %(format)s file"
 msgstr "Säkerhetskopians fil %(name)s är inte en %(format)s-fil"
 
-#: vmbackups/jobs.py:860
+#: vmbackups/jobs.py:891
 #, python-format
 msgid "The backup's file %(name)s builds on another file"
 msgstr "Säkerhetskopians fil %(name)s bygger på en annan fil"
 
-#: vmbackups/jobs.py:861
+#: vmbackups/jobs.py:892
 #, python-format
 msgid "The backup's file %(name)s does not build on %(base)s"
 msgstr "Säkerhetskopians fil %(name)s bygger inte på %(base)s"
 
-#: vmbackups/jobs.py:866
+#: vmbackups/jobs.py:897
 #, python-format
 msgid "The backup's file %(name)s changed since its first verification"
 msgstr "Säkerhetskopians fil %(name)s har ändrats sedan den först verifierades"
 
-#: vmbackups/jobs.py:900
+#: vmbackups/jobs.py:931
 msgid "The verification stopped before it ended; verify the backup again"
 msgstr ""
 "Verifieringen stoppades innan den var klar; verifiera säkerhetskopian igen"
 
-#: vmbackups/jobs.py:971
+#: vmbackups/jobs.py:1002
 #, python-format
 msgid "The backup's TPM state file %(name)s is not a plain file name"
 msgstr ""
 "Säkerhetskopians fil för TPM-tillstånd %(name)s är inte ett rent filnamn"
 
-#: vmbackups/jobs.py:983 vmbackups/templates/vmbackups/restore.html:8
+#: vmbackups/jobs.py:1014 vmbackups/templates/vmbackups/restore.html:8
 msgid "Restore backup"
 msgstr "Återställ säkerhetskopia"
 
-#: vmbackups/jobs.py:1017
+#: vmbackups/jobs.py:1048
 #, python-format
 msgid "%(quota)s: cannot restore %(name)s"
 msgstr "%(quota)s: kan inte återställa %(name)s"
 
-#: vmbackups/jobs.py:1024 vmbackups/jobs.py:1489 vmbackups/jobs.py:1683
+#: vmbackups/jobs.py:1055 vmbackups/jobs.py:1524 vmbackups/jobs.py:1718
 msgid "Only a ready backup is restored"
 msgstr "Bara en färdig säkerhetskopia kan återställas"
 
-#: vmbackups/jobs.py:1062
+#: vmbackups/jobs.py:1093
 #, python-format
 msgid "A VM named %(name)s exists on %(compute)s"
 msgstr "En VM med namnet %(name)s finns på %(compute)s"
 
-#: vmbackups/jobs.py:1070 vmbackups/jobs.py:1535 vmbackups/jobs.py:1714
+#: vmbackups/jobs.py:1101 vmbackups/jobs.py:1570 vmbackups/jobs.py:1749
 #, python-format
 msgid "This host has no active directory storage pool %(pool)s"
 msgstr "Värden har ingen aktiv katalogpool %(pool)s"
 
-#: vmbackups/jobs.py:1088
+#: vmbackups/jobs.py:1119
 #, python-format
 msgid "The NVRAM file %(path)s exists already"
 msgstr "NVRAM-filen %(path)s finns redan"
 
-#: vmbackups/jobs.py:1128 vmbackups/jobs.py:1154
+#: vmbackups/jobs.py:1159 vmbackups/jobs.py:1185
 #, python-format
 msgid "The VM was restored; it did not start: %(error)s"
 msgstr "VM:en återställdes; den startade inte: %(error)s"
 
-#: vmbackups/jobs.py:1158 vmbackups/jobs.py:1642
+#: vmbackups/jobs.py:1189 vmbackups/jobs.py:1677
 #, python-format
 msgid ""
 "A disk was being copied when the job stopped; check this volume, then resolve"
@@ -17738,7 +17768,7 @@ msgstr ""
 "En disk kopierades när jobbet stoppades; kontrollera volymen och åtgärda "
 "sedan jobbet: %(volumes)s"
 
-#: vmbackups/jobs.py:1163 vmbackups/jobs.py:1648
+#: vmbackups/jobs.py:1194 vmbackups/jobs.py:1683
 #, python-format
 msgid ""
 "Storage pool %(pool)s is not active; the restore's copies in it are removed "
@@ -17747,36 +17777,36 @@ msgstr ""
 "Lagringspoolen %(pool)s är inte aktiv; återställningens kopior i den tas bort"
 " när den blir det"
 
-#: vmbackups/jobs.py:1177
+#: vmbackups/jobs.py:1208
 msgid "The VM was not defined; its copies were removed"
 msgstr "VM:en definierades inte; dess kopior togs bort"
 
-#: vmbackups/jobs.py:1194
+#: vmbackups/jobs.py:1225
 msgid "Test restore"
 msgstr "Testa återställning"
 
-#: vmbackups/jobs.py:1214
+#: vmbackups/jobs.py:1245
 msgid "Waiting for the guest"
 msgstr "Väntar på gästen"
 
-#: vmbackups/jobs.py:1217
+#: vmbackups/jobs.py:1248
 msgid "Removing the copy"
 msgstr "Tar bort kopian"
 
-#: vmbackups/jobs.py:1222
+#: vmbackups/jobs.py:1253
 msgid "The restore test failed"
 msgstr "Återställningstestet misslyckades"
 
-#: vmbackups/jobs.py:1236
+#: vmbackups/jobs.py:1267
 msgid "The restored VM did not stay running"
 msgstr "Den återställda VM:en fortsatte inte att köra"
 
-#: vmbackups/jobs.py:1239
+#: vmbackups/jobs.py:1270
 #, python-format
 msgid "The guest started: its agent answered after %(seconds)d seconds"
 msgstr "Gästen startade: dess agent svarade efter %(seconds)d sekunder"
 
-#: vmbackups/jobs.py:1241
+#: vmbackups/jobs.py:1272
 #, python-format
 msgid ""
 "The VM ran for %(minutes)d minutes; without a guest agent the panel cannot "
@@ -17784,49 +17814,49 @@ msgid ""
 msgstr ""
 "VM:en körde i %(minutes)d minuter; utan gästagent kan panelen inte säga mer"
 
-#: vmbackups/jobs.py:1244
+#: vmbackups/jobs.py:1275
 #, python-format
 msgid "The guest agent did not answer within %(minutes)d minutes"
 msgstr "Gästagenten svarade inte inom %(minutes)d minuter"
 
-#: vmbackups/jobs.py:1269
+#: vmbackups/jobs.py:1300
 msgid "The restore test stopped before it ended; the copy is removed"
 msgstr ""
 "Återställningstestet stoppades innan det var klart; kopian är borttagen"
 
-#: vmbackups/jobs.py:1289
+#: vmbackups/jobs.py:1320
 msgid "Copy backup"
 msgstr "Kopiera säkerhetskopia"
 
-#: vmbackups/jobs.py:1302
+#: vmbackups/jobs.py:1337
 msgid "Only a ready backup can be copied"
 msgstr "Bara en färdig säkerhetskopia kan kopieras"
 
-#: vmbackups/jobs.py:1304
+#: vmbackups/jobs.py:1339
 msgid "The backup is in this target already"
 msgstr "Säkerhetskopian finns redan i det här målet"
 
-#: vmbackups/jobs.py:1307
+#: vmbackups/jobs.py:1342
 #, python-format
 msgid "No host has a storage pool of both %(first)s and %(second)s"
 msgstr "Ingen värd har en lagringspool för både %(first)s och %(second)s"
 
-#: vmbackups/jobs.py:1394
+#: vmbackups/jobs.py:1429
 #, python-format
 msgid "No host reaches the storage pools of both %(first)s and %(second)s"
 msgstr "Ingen värd når lagringspoolerna för både %(first)s och %(second)s"
 
-#: vmbackups/jobs.py:1432
+#: vmbackups/jobs.py:1467
 msgid "Shut the VM down to restore a backup over it"
 msgstr "Stäng av VM:en för att återställa en säkerhetskopia över den"
 
-#: vmbackups/jobs.py:1435
+#: vmbackups/jobs.py:1470
 msgid "The VM has snapshots; delete them to restore a backup over it"
 msgstr ""
 "VM:en har ögonblicksbilder; ta bort dem för att återställa en säkerhetskopia "
 "över den"
 
-#: vmbackups/jobs.py:1440
+#: vmbackups/jobs.py:1475
 #, python-format
 msgid ""
 "The VM's disks (%(now)s) are not the backup's (%(then)s); restore it as a new"
@@ -17835,7 +17865,7 @@ msgstr ""
 "VM:ens diskar (%(now)s) är inte säkerhetskopians (%(then)s); återställ den "
 "som en ny VM eller en enda disk"
 
-#: vmbackups/jobs.py:1444
+#: vmbackups/jobs.py:1479
 #, python-format
 msgid ""
 "The backup's disk %(dev)s is larger than the VM's now; restore it as a new VM"
@@ -17843,40 +17873,40 @@ msgstr ""
 "Säkerhetskopians disk %(dev)s är större än VM:ens nuvarande; återställ den "
 "som en ny VM"
 
-#: vmbackups/jobs.py:1447
+#: vmbackups/jobs.py:1482
 msgid "The VM's UEFI firmware changed since the backup; restore it as a new VM"
 msgstr ""
 "VM:ens UEFI-firmware har ändrats sedan säkerhetskopian togs; återställ den "
 "som en ny VM"
 
-#: vmbackups/jobs.py:1449
+#: vmbackups/jobs.py:1484
 msgid "The VM's TPM changed since the backup; restore it as a new VM"
 msgstr ""
 "VM:ens TPM har ändrats sedan säkerhetskopian togs; återställ den som en ny VM"
 
-#: vmbackups/jobs.py:1480
+#: vmbackups/jobs.py:1515
 msgid "Restore backup over the VM"
 msgstr "Återställ säkerhetskopia över VM:en"
 
-#: vmbackups/jobs.py:1493
+#: vmbackups/jobs.py:1528
 msgid "The backup's VM is no longer in the panel; restore it as a new VM"
 msgstr ""
 "Säkerhetskopians VM finns inte längre i panelen; återställ den som en ny VM"
 
-#: vmbackups/jobs.py:1525
+#: vmbackups/jobs.py:1560
 msgid "The VM's disks changed after the job was queued"
 msgstr "VM:ens diskar ändrades efter att jobbet köades"
 
-#: vmbackups/jobs.py:1559
+#: vmbackups/jobs.py:1594
 msgid "The VM changed while its backup was copied; it keeps its disks"
 msgstr ""
 "VM:en ändrades medan dess säkerhetskopia kopierades; den behåller sina diskar"
 
-#: vmbackups/jobs.py:1562
+#: vmbackups/jobs.py:1597
 msgid "Replacing the VM's disks"
 msgstr "Ersätter VM:ens diskar"
 
-#: vmbackups/jobs.py:1622
+#: vmbackups/jobs.py:1657
 msgid ""
 "The VM moved to another host; check its disks and the restore's copies, then "
 "resolve this job"
@@ -17884,7 +17914,7 @@ msgstr ""
 "VM:en flyttades till en annan värd; kontrollera dess diskar och "
 "återställningens kopior och markera sedan jobbet som löst"
 
-#: vmbackups/jobs.py:1635
+#: vmbackups/jobs.py:1670
 msgid ""
 "The VM was started while its disks were being replaced; check its disks, then"
 " resolve this job"
@@ -17892,25 +17922,25 @@ msgstr ""
 "VM:en startades medan dess diskar ersattes; kontrollera diskarna och åtgärda "
 "sedan jobbet"
 
-#: vmbackups/jobs.py:1653
+#: vmbackups/jobs.py:1688
 msgid "The VM keeps its disks; the restore's copies were removed"
 msgstr "VM:en behåller sina diskar; återställningens kopior togs bort"
 
-#: vmbackups/jobs.py:1665
+#: vmbackups/jobs.py:1700
 msgid "Restore a disk of a backup"
 msgstr "Återställ en disk från en säkerhetskopia"
 
-#: vmbackups/jobs.py:1676
+#: vmbackups/jobs.py:1711
 #, python-format
 msgid "The backup has no disk %(dev)s"
 msgstr "Säkerhetskopian har ingen disk %(dev)s"
 
-#: vmbackups/jobs.py:1686
+#: vmbackups/jobs.py:1721
 #, python-format
 msgid "%(name)s is not a volume name"
 msgstr "%(name)s är inte ett volymnamn"
 
-#: vmbackups/jobs.py:1746
+#: vmbackups/jobs.py:1781
 #, python-format
 msgid ""
 "The disk was being copied when the job stopped; check this volume, then "
@@ -17919,15 +17949,15 @@ msgstr ""
 "Disken kopierades när jobbet stoppades; kontrollera volymen och åtgärda sedan"
 " jobbet: %(volume)s"
 
-#: vmbackups/jobs.py:1749
+#: vmbackups/jobs.py:1784
 msgid "The disk was not restored"
 msgstr "Disken återställdes inte"
 
-#: vmbackups/jobs.py:1770 vmbackups/templates/vmbackups/target.html:24
+#: vmbackups/jobs.py:1805 vmbackups/templates/vmbackups/target.html:24
 msgid "Read backups from target"
 msgstr "Läs säkerhetskopior från målet"
 
-#: vmbackups/jobs.py:1839
+#: vmbackups/jobs.py:1874
 #, python-format
 msgid ""
 "Not read, as a file of the backup is missing, changed or unreadable: "
@@ -17936,25 +17966,25 @@ msgstr ""
 "Lästes inte, eftersom en av säkerhetskopians filer saknas, har ändrats eller "
 "är oläslig: %(names)s"
 
-#: vmbackups/jobs.py:1855
+#: vmbackups/jobs.py:1890
 msgid "Check backup target"
 msgstr "Kontrollera säkerhetskopieringsmålet"
 
-#: vmbackups/jobs.py:1892
+#: vmbackups/jobs.py:1927
 #, python-format
 msgid "Backups missing from %(target)s"
 msgstr "Säkerhetskopior saknas på %(target)s"
 
-#: vmbackups/jobs.py:1893 vmbackups/jobs.py:1895
+#: vmbackups/jobs.py:1928 vmbackups/jobs.py:1930
 #, python-format
 msgid "Files of these backups are missing from the target: %(backups)s"
 msgstr "Filer i dessa säkerhetskopior saknas på målet: %(backups)s"
 
-#: vmbackups/models.py:112 vmbackups/templates/vmbackups/policy.html:38
+#: vmbackups/models.py:118 vmbackups/templates/vmbackups/policy.html:38
 msgid "Backed up"
 msgstr "Säkerhetskopierad"
 
-#: vmbackups/models.py:250
+#: vmbackups/models.py:256
 msgid "Passed"
 msgstr "Godkänt"
 
@@ -18489,11 +18519,20 @@ msgstr ""
 "Målet ligger i lagringspoolen %(pool)s: dess säkerhetskopior går förlorade "
 "med den lagringen."
 
-#: vmbackups/templates/vmbackups/target.html:60
+#: vmbackups/templates/vmbackups/target.html:68
+#, python-format
+msgid ""
+"The panel runs %(worker_slots)s jobs at once, at most half of them on one "
+"host (Worker Concurrency on the Settings page)."
+msgstr ""
+"Panelen kör %(worker_slots)s jobb samtidigt, högst hälften av dem på en värd "
+"(Samtidiga jobb på sidan Inställningar)."
+
+#: vmbackups/templates/vmbackups/target.html:75
 msgid "Add a host's storage pool"
 msgstr "Lägg till en värds lagringspool"
 
-#: vmbackups/templates/vmbackups/target.html:62
+#: vmbackups/templates/vmbackups/target.html:77
 msgid ""
 "The pool must be the same directory as the target's other pools, as an NFS "
 "share mounted on each host."
@@ -18501,12 +18540,12 @@ msgstr ""
 "Poolen måste vara samma katalog som målets övriga pooler, till exempel en "
 "NFS-utdelning som är monterad på varje värd."
 
-#: vmbackups/templates/vmbackups/target.html:76
+#: vmbackups/templates/vmbackups/target.html:91
 msgid "Delete this backup target? Its storage pools stay on the hosts."
 msgstr ""
 "Ta bort säkerhetskopieringsmålet? Dess lagringspooler finns kvar på värdarna."
 
-#: vmbackups/templates/vmbackups/target.html:76
+#: vmbackups/templates/vmbackups/target.html:91
 msgid "Delete target"
 msgstr "Ta bort mål"
 
@@ -18641,59 +18680,69 @@ msgstr ""
 
 #: vmbackups/views.py:176
 #, python-format
+msgid "%(target)s takes %(count)s backups at once."
+msgstr "%(target)s tar emot %(count)s säkerhetskopieringar samtidigt."
+
+#: vmbackups/views.py:177
+#, python-format
+msgid "%(target)s takes one backup at a time."
+msgstr "%(target)s tar emot en säkerhetskopiering i taget."
+
+#: vmbackups/views.py:183
+#, python-format
 msgid "VM owners with the backup permission may now use %(target)s."
 msgstr ""
 "VM-ägare med behörighet för säkerhetskopiering får nu använda %(target)s."
 
-#: vmbackups/views.py:177
+#: vmbackups/views.py:184
 #, python-format
 msgid "Only superusers use %(target)s now."
 msgstr "Nu får bara superanvändare använda %(target)s."
 
-#: vmbackups/views.py:212
+#: vmbackups/views.py:220
 msgid "Choose a backup target"
 msgstr "Välj ett säkerhetskopieringsmål"
 
-#: vmbackups/views.py:415
+#: vmbackups/views.py:423
 #, python-format
 msgid "The backup of %(vm)s taken %(time)s is being deleted."
 msgstr "Säkerhetskopian av %(vm)s från %(time)s tas bort."
 
-#: vmbackups/views.py:522
+#: vmbackups/views.py:530
 #, python-format
 msgid "%(n)s backed up"
 msgstr "%(n)s säkerhetskopierade"
 
-#: vmbackups/views.py:522
+#: vmbackups/views.py:530
 #, python-format
 msgid "%(n)s running"
 msgstr "%(n)s körs"
 
-#: vmbackups/views.py:523
+#: vmbackups/views.py:531
 #, python-format
 msgid "%(n)s failed"
 msgstr "%(n)s misslyckades"
 
-#: vmbackups/views.py:523
+#: vmbackups/views.py:531
 #, python-format
 msgid "%(n)s skipped"
 msgstr "%(n)s hoppades över"
 
-#: vmbackups/views.py:563 vmbackups/views.py:607
+#: vmbackups/views.py:571 vmbackups/views.py:615
 #, python-format
 msgid "Backup schedule %(name)s is saved."
 msgstr "Säkerhetskopieringsschemat %(name)s har sparats."
 
-#: vmbackups/views.py:581
+#: vmbackups/views.py:589
 msgid "The schedule has no backup to test yet."
 msgstr "Schemat har ingen säkerhetskopia att testa än."
 
-#: vmbackups/views.py:583
+#: vmbackups/views.py:591
 #, python-format
 msgid "The restore of %(vm)s is being tested."
 msgstr "Återställningen av %(vm)s testas."
 
-#: vmbackups/views.py:596
+#: vmbackups/views.py:604
 #, python-format
 msgid "Backup schedule %(name)s is deleted; its backups stay."
 msgstr ""
@@ -18811,7 +18860,7 @@ msgstr ""
 "NVRAM-filen %(path)s ligger inte i libvirts NVRAM-katalog %(dir)s och kan "
 "inte kopieras"
 
-#: vrtManager/backup.py:246
+#: vrtManager/backup.py:266
 #, python-format
 msgid ""
 "Storage pool %(pool)s has %(free).1f GiB free; the backup needs %(size).1f "
@@ -18821,7 +18870,7 @@ msgstr ""
 "%(size).1f GiB (de kopierade diskarna plus %(percent)g%% av dem, minst "
 "%(minimum)g GiB)"
 
-#: vrtManager/backup.py:259
+#: vrtManager/backup.py:279
 #, python-format
 msgid ""
 "The file %(name)s read back from the backup target differs from the one "
@@ -18830,7 +18879,7 @@ msgstr ""
 "Filen %(name)s som lästes tillbaka från säkerhetskopieringsmålet skiljer sig "
 "från den som skrevs"
 
-#: vrtManager/backup.py:375
+#: vrtManager/backup.py:395
 #, python-format
 msgid ""
 "This host cannot run the VM's emulator %(emulator)s with machine type "
@@ -18839,17 +18888,17 @@ msgstr ""
 "Värden kan inte köra VM:ens emulator %(emulator)s med maskintypen "
 "%(machine)s: %(error)s"
 
-#: vrtManager/backup.py:379
+#: vrtManager/backup.py:399
 #, python-format
 msgid "This host has no firmware %(loader)s"
 msgstr "Värden har ingen firmware %(loader)s"
 
-#: vrtManager/backup.py:385
+#: vrtManager/backup.py:405
 #, python-format
 msgid "This host offers no TPM 2.0 %(model)s: install swtpm on it"
 msgstr "Värden erbjuder ingen TPM 2.0 %(model)s: installera swtpm på den"
 
-#: vrtManager/backup.py:390
+#: vrtManager/backup.py:410
 #, python-format
 msgid "This host has no bridge %(name)s"
 msgstr "Värden har ingen brygga %(name)s"

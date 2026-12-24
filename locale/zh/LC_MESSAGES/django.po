@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Molnheim\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 00:46+0000\n"
+"POT-Creation-Date: 2026-12-24 01:26+0000\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -48,7 +48,7 @@ msgstr "已拒绝该请求。"
 #: admin/templates/admin/user_list.html:34
 #: instances/templates/add_instance_owner_block.html:17
 #: instances/templates/instances/logs_tab.html:9
-#: operations/templates/operations/job.html:25 operations/views.py:129
+#: operations/templates/operations/job.html:25 operations/views.py:130
 msgid "User"
 msgstr "用户"
 
@@ -180,7 +180,7 @@ msgstr "无效的密钥"
 #: nwfilters/templates/nwfilters.html:27 storages/forms.py:119
 #: storages/templates/pool_browser.html:24 storages/templates/storage.html:146
 #: templates/fleet_tree.html:38 virtsecrets/forms.py:34 virtsecrets/forms.py:36
-#: vmbackups/forms.py:44 vmbackups/forms.py:96
+#: vmbackups/forms.py:53 vmbackups/forms.py:105
 #: vmbackups/templates/vmbackups/policies.html:17
 #: vmbackups/templates/vmbackups/targets.html:18
 msgid "Name"
@@ -787,7 +787,7 @@ msgstr "用户页面导航"
 #: computes/templates/computes/list.html:67 computes/templates/overview.html:64
 #: instances/snapshot_schedule.py:149
 #: instances/templates/instances/snapshot_schedules.html:11
-#: instances/views/inventory.py:127 vmbackups/forms.py:97
+#: instances/views/inventory.py:127 vmbackups/forms.py:106
 #: vmbackups/templates/vmbackups/policies.html:17
 msgid "VMs"
 msgstr "虚拟机"
@@ -1265,7 +1265,7 @@ msgstr "开头"
 
 #: accounts/templates/api_token_list.html:18
 #: accounts/templates/passkey_list.html:5 instances/templates/alarms.html:38
-#: operations/templates/operations/job.html:121 operations/views.py:130
+#: operations/templates/operations/job.html:124 operations/views.py:131
 msgid "Created"
 msgstr "创建时间"
 
@@ -1405,6 +1405,7 @@ msgstr "深色模式下"
 #: templates/fleet_tree.html:33 templates/panel_backup.html:35
 #: templates/placement.html:80
 #: vmbackups/templates/vmbackups/policy_form.html:37
+#: vmbackups/templates/vmbackups/target.html:66
 msgid "Save"
 msgstr "保存"
 
@@ -1468,7 +1469,7 @@ msgstr "为用户添加密钥表单"
 #: instances/templates/create_flavors.html:20
 #: instances/templates/instances/boot_device.html:17
 #: networks/templates/network.html:134 nwfilters/templates/nwfilter.html:45
-#: vmbackups/templates/vmbackups/target.html:66
+#: vmbackups/templates/vmbackups/target.html:81
 #: vmbackups/templates/vmbackups/target_new.html:20
 msgid "Add"
 msgstr "添加"
@@ -1793,7 +1794,7 @@ msgstr "内存"
 #: instances/models.py:325 instances/templates/create_instance_w2.html:143
 #: instances/templates/create_instance_w2.html:145
 #: instances/templates/create_steps.html:10
-#: instances/templates/instances/stats_tab.html:42 vmbackups/forms.py:66
+#: instances/templates/instances/stats_tab.html:42 vmbackups/forms.py:75
 #: vmbackups/templates/vmbackups/restore_over.html:20
 msgid "Disk"
 msgstr "磁盘"
@@ -2029,9 +2030,9 @@ msgstr "任务"
 #: admin/templates/admin/health.html:18 admin/templates/admin/log_result.html:2
 #: admin/views.py:548 instances/models.py:839
 #: instances/templates/alarms.html:34 instances/templates/alarms.html:43
-#: logs/views.py:18 operations/templates/operations/job.html:158
-#: operations/views.py:84 templates/panel_backup.html:19
-#: vmbackups/models.py:112 vmbackups/models.py:250
+#: logs/views.py:18 operations/templates/operations/job.html:161
+#: operations/views.py:85 templates/panel_backup.html:19
+#: vmbackups/models.py:118 vmbackups/models.py:256
 #: vmbackups/templates/vmbackups/index.html:102
 #: vmbackups/templates/vmbackups/policy.html:39
 #: vmbackups/templates/vmbackups/state.html:1
@@ -2075,7 +2076,7 @@ msgid "Unknown"
 msgstr "未知"
 
 #: admin/templates/admin/health.html:57 console/templates/console-menu.html:10
-#: instances/templates/instances/settings_tab.html:27 operations/views.py:85
+#: instances/templates/instances/settings_tab.html:27 operations/views.py:86
 msgid "System"
 msgstr "系统"
 
@@ -2241,7 +2242,7 @@ msgstr "搜索标签"
 
 #: admin/templates/admin/tag_list.html:24
 #: instances/templates/instances/vm_list.html:107
-#: instances/templates/instances/vm_list.html:109 vmbackups/forms.py:97
+#: instances/templates/instances/vm_list.html:109 vmbackups/forms.py:106
 msgid "Tag"
 msgstr "标签"
 
@@ -2373,7 +2374,7 @@ msgstr "可以"
 #: admin/templates/admin/user_access.html:21
 #: instances/templates/instances/migrate_tab.html:14
 #: networks/templates/network.html:396
-#: operations/templates/operations/job.html:30
+#: operations/templates/operations/job.html:33
 msgid "From"
 msgstr "源"
 
@@ -3242,12 +3243,12 @@ msgstr "无法访问备份 · %s"
 
 #: appsettings/panel_backup.py:67 instances/snapshot_schedule.py:150
 #: instances/templates/instances/snapshot_schedules.html:17
-#: instances/templates/instances/wizard_controls.html:6 vmbackups/forms.py:103
+#: instances/templates/instances/wizard_controls.html:6 vmbackups/forms.py:112
 #: vmbackups/templates/vmbackups/policies.html:30
 msgid "Enabled"
 msgstr "已启用"
 
-#: appsettings/panel_backup.py:67 vmbackups/forms.py:97
+#: appsettings/panel_backup.py:67 vmbackups/forms.py:106
 #: vmbackups/templates/vmbackups/policies.html:17
 msgid "Daily at"
 msgstr "每天时间"
@@ -3506,7 +3507,7 @@ msgstr "集群存储"
 #: instances/templates/instances/move_disk.html:16
 #: instances/templates/instances/own_hardware_tab.html:19
 #: templates/storage_forecast.html:9 vmbackups/forms.py:24
-#: vmbackups/forms.py:68
+#: vmbackups/forms.py:77
 msgid "Storage pool"
 msgstr "存储池"
 
@@ -4012,7 +4013,7 @@ msgstr "降级"
 
 #: computes/templates/computes/balance.html:62
 #: instances/templates/choose_host.html:23
-#: instances/templates/dashboard.html:62 operations/jobs.py:407
+#: instances/templates/dashboard.html:62 operations/jobs.py:419
 #: templates/fleet_context.html:19
 msgid "Maintenance"
 msgstr "维护"
@@ -4189,7 +4190,7 @@ msgstr "全选"
 #: instances/templates/allinstances_index_grouped.html:14
 #: instances/templates/allinstances_index_nongrouped.html:11
 #: instances/templates/dashboard.html:150
-#: operations/templates/operations/job.html:35
+#: operations/templates/operations/job.html:38
 #: storages/templates/shared_pools.html:11 templates/host_resources.html:11
 #: vmbackups/templates/vmbackups/index.html:73
 msgid "Status"
@@ -4953,7 +4954,7 @@ msgstr "开始于 %(when)s：已完成 %(done)s / %(all)s 台主机。"
 msgid "The cluster needs a second host for the VMs to move to."
 msgstr "集群需要第二台主机来接收虚拟机。"
 
-#: computes/templates/computes/round.html:23 vmbackups/views.py:388
+#: computes/templates/computes/round.html:23 vmbackups/views.py:396
 msgid "Waiting"
 msgstr "等待中"
 
@@ -6311,7 +6312,7 @@ msgstr "gstfsd 错误：%(err)s"
 msgid "the reply is not signed with the key"
 msgstr "回复未使用该密钥签名"
 
-#: instances/jobs.py:77 vmbackups/jobs.py:152
+#: instances/jobs.py:77 vmbackups/jobs.py:154
 msgid "The VM moved to another host after the job was queued"
 msgstr "任务排队后虚拟机已迁移到其他主机"
 
@@ -6339,17 +6340,17 @@ msgstr "请从可用名称列表中选择克隆的名称"
 msgid "%(quota)s: cannot create '%(clone_name)s'."
 msgstr "%(quota)s：无法创建“%(clone_name)s”。"
 
-#: instances/jobs.py:221 instances/jobs.py:675 vmbackups/jobs.py:924
+#: instances/jobs.py:221 instances/jobs.py:675 vmbackups/jobs.py:955
 #, python-format
 msgid "A VM named '%(clone_name)s' already exists"
 msgstr "名为 '%(clone_name)s' 的虚拟机已存在"
 
-#: instances/jobs.py:223 vmbackups/jobs.py:926
+#: instances/jobs.py:223 vmbackups/jobs.py:957
 #, python-format
 msgid "The VM name '%(clone_name)s' is longer than 64 characters"
 msgstr "虚拟机名称 '%(clone_name)s' 超过 64 个字符"
 
-#: instances/jobs.py:226 vmbackups/jobs.py:928
+#: instances/jobs.py:226 vmbackups/jobs.py:959
 #, python-format
 msgid "The VM name '%(clone_name)s' contains invalid characters"
 msgstr "虚拟机名称 '%(clone_name)s' 包含无效字符"
@@ -6492,12 +6493,12 @@ msgid "Clone VM"
 msgstr "克隆虚拟机"
 
 #: instances/jobs.py:685 instances/jobs.py:692 instances/jobs.py:1215
-#: vmbackups/jobs.py:381 vmbackups/jobs.py:1092 vmbackups/jobs.py:1342
-#: vmbackups/jobs.py:1542 vmbackups/jobs.py:1718
+#: vmbackups/jobs.py:412 vmbackups/jobs.py:1123 vmbackups/jobs.py:1377
+#: vmbackups/jobs.py:1577 vmbackups/jobs.py:1753
 msgid "Copying disks"
 msgstr "正在复制磁盘"
 
-#: instances/jobs.py:744 vmbackups/jobs.py:465
+#: instances/jobs.py:744 vmbackups/jobs.py:496
 msgid "libvirt has no result of the copy"
 msgstr "libvirt 没有复制的结果"
 
@@ -6508,7 +6509,7 @@ msgid ""
 "(%(thaw)s); thaw them with: virsh domfsthaw %(vm)s"
 msgstr "复制失败：%(error)s。无法解冻客户机的文件系统（%(thaw)s）；请用以下命令解冻：virsh domfsthaw %(vm)s"
 
-#: instances/jobs.py:758 instances/jobs.py:850 vmbackups/jobs.py:473
+#: instances/jobs.py:758 instances/jobs.py:850 vmbackups/jobs.py:504
 msgid "The copy failed"
 msgstr "复制失败"
 
@@ -6526,11 +6527,11 @@ msgid ""
 "this job: %(volumes)s"
 msgstr "克隆的一个卷正在创建中；请检查这些卷，然后处理此任务：%(volumes)s"
 
-#: instances/jobs.py:830 vmbackups/jobs.py:510 vmbackups/jobs.py:1408
+#: instances/jobs.py:830 vmbackups/jobs.py:541 vmbackups/jobs.py:1443
 msgid "The job stopped before the copy started"
 msgstr "任务在复制开始前停止"
 
-#: instances/jobs.py:837 vmbackups/jobs.py:558
+#: instances/jobs.py:837 vmbackups/jobs.py:589
 msgid "libvirt is still copying the disks"
 msgstr "libvirt 仍在复制磁盘"
 
@@ -6622,13 +6623,13 @@ msgstr "同名磁盘镜像已存在：请检查卷或选择其他虚拟机名称
 msgid "Each network card needs a network"
 msgstr "每个网卡都需要一个网络"
 
-#: instances/jobs.py:991 vrtManager/backup.py:388
+#: instances/jobs.py:991 vrtManager/backup.py:408
 #: vrtManager/instance/network.py:42
 #, python-format
 msgid "This host has no network %(name)s"
 msgstr "此主机没有网络 %(name)s"
 
-#: instances/jobs.py:994 instances/jobs.py:996 vrtManager/backup.py:392
+#: instances/jobs.py:994 instances/jobs.py:996 vrtManager/backup.py:412
 #: vrtManager/instance/network.py:44
 #, python-format
 msgid "This host has no network filter %(name)s"
@@ -7039,9 +7040,9 @@ msgstr "无法检查虚拟机磁盘是否支持外部快照。"
 msgid "Can access console without password"
 msgstr "可无密码访问控制台"
 
-#: instances/models.py:839 operations/views.py:84
-#: templates/panel_backup.html:20 vmbackups/models.py:112
-#: vmbackups/models.py:250 vmbackups/templates/vmbackups/policy.html:41
+#: instances/models.py:839 operations/views.py:85
+#: templates/panel_backup.html:20 vmbackups/models.py:118
+#: vmbackups/models.py:256 vmbackups/templates/vmbackups/policy.html:41
 msgid "Running"
 msgstr "运行中"
 
@@ -7050,7 +7051,7 @@ msgid "Kept"
 msgstr "保存位置"
 
 #: instances/models.py:839 instances/templates/instances/vm_list.html:64
-#: vmbackups/models.py:112 vmbackups/models.py:250
+#: vmbackups/models.py:118 vmbackups/models.py:256
 #: vmbackups/templates/vmbackups/policy.html:40
 msgid "Skipped"
 msgstr "已跳过"
@@ -7510,7 +7511,7 @@ msgstr "已确认"
 
 #: instances/templates/alarms.html:22
 #: instances/templates/instances/acknowledge.html:3
-#: operations/templates/operations/job.html:108
+#: operations/templates/operations/job.html:111
 #: operations/templates/operations/jobs.html:109 templates/attention.html:45
 #: templates/attention.html:50 templates/attention.html:64
 #: templates/tuning_checks.html:11
@@ -7525,8 +7526,8 @@ msgid ""
 msgstr "要手动关闭此警报吗（例如更换磁盘或关闭其监控之后）？如果该状况仍然存在，下一次读数将触发新警报。"
 
 #: instances/templates/alarms.html:23
-#: operations/templates/operations/job.html:148
-#: operations/templates/operations/job.html:166 templates/attention.html:46
+#: operations/templates/operations/job.html:151
+#: operations/templates/operations/job.html:169 templates/attention.html:46
 #: templates/attention.html:49
 msgid "Resolve"
 msgstr "处理"
@@ -7549,7 +7550,7 @@ msgid "Notifications"
 msgstr "通知"
 
 #: instances/templates/alarms.html:32
-#: instances/templates/instances/vm_list.html:10 operations/views.py:84
+#: instances/templates/instances/vm_list.html:10 operations/views.py:85
 #: storages/templates/storage.html:131 templates/common/grid_controls.html:9
 msgid "All"
 msgstr "全部"
@@ -8523,7 +8524,7 @@ msgid "Remote viewer"
 msgstr "远程查看器"
 
 #: instances/templates/instances/access_tab.html:18
-#: operations/templates/operations/job.html:83
+#: operations/templates/operations/job.html:86
 #: operations/templatetags/operations.py:103
 msgctxt "verb"
 msgid "Open"
@@ -9637,7 +9638,7 @@ msgstr "迁移路径"
 
 #: instances/templates/instances/migrate_tab.html:19
 #: networks/templates/network.html:400
-#: operations/templates/operations/job.html:32
+#: operations/templates/operations/job.html:35
 msgid "To"
 msgstr "目标"
 
@@ -9693,7 +9694,7 @@ msgid "Transfer settings"
 msgstr "传输设置"
 
 #: instances/templates/instances/migrate_tab.html:50
-#: instances/templates/instances/quick_action.html:47 operations/views.py:250
+#: instances/templates/instances/quick_action.html:47 operations/views.py:251
 msgid "Live migration"
 msgstr "在线迁移"
 
@@ -9704,7 +9705,7 @@ msgid ""
 msgstr "复制内存期间虚拟机保持运行。关闭此项时，虚拟机在传输期间暂停。"
 
 #: instances/templates/instances/migrate_tab.html:58
-#: instances/templates/instances/quick_action.html:50 operations/views.py:250
+#: instances/templates/instances/quick_action.html:50 operations/views.py:251
 msgid "Auto converge"
 msgstr "自动收敛"
 
@@ -9714,7 +9715,7 @@ msgid ""
 "with Live migration."
 msgstr "降低客户机 CPU 速度，使繁忙虚拟机的在线迁移能够完成。仅适用于在线迁移。"
 
-#: instances/templates/instances/migrate_tab.html:63 operations/views.py:250
+#: instances/templates/instances/migrate_tab.html:63 operations/views.py:251
 msgid "Compressed"
 msgstr "压缩"
 
@@ -9726,7 +9727,7 @@ msgstr "压缩发送的内存：占用更少网络，但两台主机的 CPU 占�
 msgid "Can lose data"
 msgstr "可能丢失数据"
 
-#: instances/templates/instances/migrate_tab.html:74 operations/views.py:255
+#: instances/templates/instances/migrate_tab.html:74 operations/views.py:256
 msgid "Unsafe migration"
 msgstr "不安全迁移"
 
@@ -10441,7 +10442,7 @@ msgstr "保留 %(keep)s 个"
 #: instances/templates/instances/snapshot_schedules.html:17
 #: templates/panel_backup.html:38
 #: vmbackups/templates/vmbackups/policies.html:30
-#: vmbackups/templates/vmbackups/vm_tab.html:45 vmbackups/views.py:388
+#: vmbackups/templates/vmbackups/vm_tab.html:45 vmbackups/views.py:396
 msgid "Disabled"
 msgstr "已禁用"
 
@@ -10978,7 +10979,7 @@ msgstr "快照"
 #: instances/templates/instances/snapshot_schedule.html:23
 #: instances/templates/instances/snapshot_schedules.html:11
 #: instances/views/inventory.py:103 interfaces/templates/interface.html:46
-#: networks/templates/network.html:51 operations/views.py:131
+#: networks/templates/network.html:51 operations/views.py:132
 #: storages/templates/storage.html:96
 #: vmbackups/templates/vmbackups/index.html:97
 #: vmbackups/templates/vmbackups/index.html:123
@@ -10988,7 +10989,7 @@ msgid "State"
 msgstr "状态"
 
 #: instances/templates/instances/snapshot_schedule.html:25
-#: operations/views.py:127 vmbackups/templates/vmbackups/policy.html:57
+#: operations/views.py:128 vmbackups/templates/vmbackups/policy.html:57
 #: vmbackups/templates/vmbackups/policy.html:71
 msgid "Job"
 msgstr "任务"
@@ -13818,90 +13819,90 @@ msgstr "客户机文件系统可能仍处于冻结状态。正在自动重试备
 msgid "%(phase)s (over its time limit)"
 msgstr "%(phase)s（已超出时间限制）"
 
-#: operations/jobs.py:66
+#: operations/jobs.py:69
 msgid "Waiting for recovery"
 msgstr "等待恢复"
 
-#: operations/jobs.py:196
+#: operations/jobs.py:207
 msgid "This form was already submitted for another request; reload the page"
 msgstr "此表单已为另一个请求提交过；请重新加载页面"
 
-#: operations/jobs.py:202
+#: operations/jobs.py:213
 msgid "The form has no valid submission key; reload the page"
 msgstr "表单没有有效的提交密钥；请重新加载页面"
 
-#: operations/jobs.py:248
+#: operations/jobs.py:260
 msgid "This job cannot be cancelled once it has started"
 msgstr "此任务开始后无法取消"
 
-#: operations/jobs.py:254
+#: operations/jobs.py:266
 msgid "The job has already ended"
 msgstr "任务已经结束"
 
-#: operations/jobs.py:311
+#: operations/jobs.py:323
 #, python-format
 msgid "%(kind)s: %(resource)s"
 msgstr "%(kind)s：%(resource)s"
 
-#: operations/jobs.py:316
+#: operations/jobs.py:328
 msgid "No reason was given"
 msgstr "未给出原因"
 
-#: operations/jobs.py:318
+#: operations/jobs.py:330
 #, python-format
 msgid "Job ended uncertain: %(job)s"
 msgstr "作业以不确定状态结束：%(job)s"
 
-#: operations/jobs.py:319
+#: operations/jobs.py:331
 #, python-format
 msgid ""
 "Job #%(id)s (%(job)s) ended uncertain; it keeps what it holds until a "
 "superuser resolves it on its page. %(error)s"
 msgstr "作业 #%(id)s（%(job)s）以不确定状态结束；在超级用户于其页面上处理之前，它会保留所占用的资源。%(error)s"
 
-#: operations/jobs.py:322
+#: operations/jobs.py:334
 #, python-format
 msgid "Job failed: %(job)s"
 msgstr "作业失败：%(job)s"
 
-#: operations/jobs.py:323
+#: operations/jobs.py:335
 #, python-format
 msgid "Job #%(id)s (%(job)s) failed: %(error)s"
 msgstr "作业 #%(id)s（%(job)s）失败：%(error)s"
 
-#: operations/jobs.py:339
+#: operations/jobs.py:351
 msgid "Choose succeeded or failed"
 msgstr "请选择成功或失败"
 
-#: operations/jobs.py:342
+#: operations/jobs.py:354
 msgid "Write a note on what was checked"
 msgstr "请写下检查了哪些内容"
 
-#: operations/jobs.py:346
+#: operations/jobs.py:358
 msgid "Only an uncertain job can be resolved"
 msgstr "只能处理状态不确定的任务"
 
-#: operations/jobs.py:382
+#: operations/jobs.py:394
 msgid "Change"
 msgstr "修改"
 
-#: operations/jobs.py:394
+#: operations/jobs.py:406
 msgid "No completion was recorded. Verify the resource before retrying."
 msgstr "未记录到完成状态。重试前请核实该资源。"
 
-#: operations/jobs.py:401
+#: operations/jobs.py:413
 msgid "Reconcile VM inventory"
 msgstr "核对虚拟机清单"
 
-#: operations/jobs.py:418 templates/panel_backup.html:7
+#: operations/jobs.py:430 templates/panel_backup.html:7
 msgid "Panel backup"
 msgstr "面板备份"
 
-#: operations/jobs.py:429
+#: operations/jobs.py:441
 msgid "Backup timer did not start."
 msgstr "备份定时器未启动。"
 
-#: operations/jobs.py:445
+#: operations/jobs.py:457
 #, python-format
 msgid "Task failed (%(error)s). Check the application logs."
 msgstr "任务失败 (%(error)s)。请查看应用日志。"
@@ -13918,119 +13919,127 @@ msgid ""
 " still be working."
 msgstr "任务工作进程不可用。这是最后记录的状态。主机可能仍在工作。"
 
-#: operations/templates/operations/job.html:36
+#: operations/templates/operations/job.html:28
+msgid "Starts by itself after another job:"
+msgstr "将在另一个作业之后自动开始:"
+
+#: operations/templates/operations/job.html:28
+msgid "one of another user"
+msgstr "其他用户的作业"
+
+#: operations/templates/operations/job.html:39
 msgid "The VM is now on"
 msgstr "虚拟机当前位于"
 
-#: operations/templates/operations/job.html:37
+#: operations/templates/operations/job.html:40
 msgid "Transfer"
 msgstr "传输"
 
-#: operations/templates/operations/job.html:38
+#: operations/templates/operations/job.html:41
 msgid "Disk copies"
 msgstr "磁盘副本"
 
-#: operations/templates/operations/job.html:47
+#: operations/templates/operations/job.html:50
 msgid "Backup verified"
 msgstr "备份已验证"
 
-#: operations/templates/operations/job.html:57
+#: operations/templates/operations/job.html:60
 msgid "Cancel job form"
 msgstr "取消任务表单"
 
-#: operations/templates/operations/job.html:60
+#: operations/templates/operations/job.html:63
 #: operations/templatetags/operations.py:102
 #, python-format
 msgid "Cancel %(job)s? It stops where it is."
 msgstr "取消 %(job)s？它将停在当前进度。"
 
-#: operations/templates/operations/job.html:60
+#: operations/templates/operations/job.html:63
 #: operations/templatetags/operations.py:101
 msgid "Cancel the job"
 msgstr "取消任务"
 
-#: operations/templates/operations/job.html:73
+#: operations/templates/operations/job.html:76
 #: operations/templates/operations/jobs.html:89
 #: vmbackups/templates/vmbackups/state.html:1
 msgid "Progress"
 msgstr "进度"
 
-#: operations/templates/operations/job.html:86
+#: operations/templates/operations/job.html:89
 msgid "Results"
 msgstr "结果"
 
-#: operations/templates/operations/job.html:95
+#: operations/templates/operations/job.html:98
 msgid "Trimmed"
 msgstr "已修剪"
 
-#: operations/templates/operations/job.html:97
+#: operations/templates/operations/job.html:100
 msgid "trimmed"
 msgstr "已修剪"
 
-#: operations/templates/operations/job.html:101
+#: operations/templates/operations/job.html:104
 msgid "Left behind"
 msgstr "遗留项"
 
-#: operations/templates/operations/job.html:109
+#: operations/templates/operations/job.html:112
 msgid "The job stays failed, but is no longer counted in red, for any user."
 msgstr "任务仍为失败状态，但不再对任何用户以红色计数。"
 
-#: operations/templates/operations/job.html:112
+#: operations/templates/operations/job.html:115
 #, python-format
 msgid "Acknowledged by %(user)s, %(when)s"
 msgstr "由 %(user)s 于 %(when)s 确认"
 
-#: operations/templates/operations/job.html:114
+#: operations/templates/operations/job.html:117
 msgid "Resolution"
 msgstr "处理结论"
 
-#: operations/templates/operations/job.html:126 operations/views.py:130
+#: operations/templates/operations/job.html:129 operations/views.py:131
 msgid "Started"
 msgstr "开始时间"
 
-#: operations/templates/operations/job.html:126
+#: operations/templates/operations/job.html:129
 #, python-format
 msgid "queued for %(time)s"
 msgstr "排队 %(time)s"
 
-#: operations/templates/operations/job.html:138 operations/views.py:131
+#: operations/templates/operations/job.html:141 operations/views.py:132
 msgid "Finished"
 msgstr "完成时间"
 
-#: operations/templates/operations/job.html:138
+#: operations/templates/operations/job.html:141
 #, python-format
 msgid "ran for %(time)s"
 msgstr "运行 %(time)s"
 
-#: operations/templates/operations/job.html:149
+#: operations/templates/operations/job.html:152
 msgid "Record what you checked; the job is marked succeeded or failed."
 msgstr "记录你检查的内容；任务将被标记为成功或失败。"
 
-#: operations/templates/operations/job.html:152
+#: operations/templates/operations/job.html:155
 msgid "Resolve job form"
 msgstr "处理任务表单"
 
-#: operations/templates/operations/job.html:155
+#: operations/templates/operations/job.html:158
 msgid "Outcome"
 msgstr "处理结果"
 
-#: operations/templates/operations/job.html:157
+#: operations/templates/operations/job.html:160
 msgid "Succeeded"
 msgstr "成功"
 
-#: operations/templates/operations/job.html:162
+#: operations/templates/operations/job.html:165
 msgid "What you checked"
 msgstr "检查内容"
 
-#: operations/templates/operations/job.html:173
+#: operations/templates/operations/job.html:176
 msgid "Retry verification"
 msgstr "重试验证"
 
-#: operations/templates/operations/job.html:175
+#: operations/templates/operations/job.html:178
 msgid "Parent job"
 msgstr "父任务"
 
-#: operations/templates/operations/job.html:177
+#: operations/templates/operations/job.html:180
 msgid "Related jobs"
 msgstr "相关任务"
 
@@ -14223,27 +14232,27 @@ msgstr "此资源上的%(label)s%(state)s（由 %(user)s 于 %(since)s前发起�
 msgid "%(label)s is %(state)s on this resource (since %(since)s)."
 msgstr "此资源上的%(label)s%(state)s（自 %(since)s起）。"
 
-#: operations/views.py:85
+#: operations/views.py:86
 msgid "Scheduled"
 msgstr "已计划"
 
-#: operations/views.py:127
+#: operations/views.py:128
 msgid "Resource"
 msgstr "资源"
 
-#: operations/views.py:243
+#: operations/views.py:244
 msgid "Deleted host"
 msgstr "已删除的主机"
 
-#: operations/views.py:248
+#: operations/views.py:249
 msgid "Shut off"
 msgstr "已关机"
 
-#: operations/views.py:253
+#: operations/views.py:254
 msgid "Paused for the transfer"
 msgstr "传输期间暂停"
 
-#: operations/views.py:275
+#: operations/views.py:279
 msgid "Checking backup status"
 msgstr "正在检查备份状态"
 
@@ -14265,16 +14274,16 @@ msgid ""
 "resolve this job"
 msgstr "恢复在一小时内无法读取任务状态；请检查虚拟机，然后处理此任务"
 
-#: operations/worker.py:455
+#: operations/worker.py:461
 #, python-format
 msgid "Alert delivery failed via %(channels)s."
 msgstr "通过 %(channels)s 发送警报失败。"
 
-#: operations/worker.py:545
+#: operations/worker.py:551
 msgid "The worker stopped before the job changed anything"
 msgstr "工作进程在任务做出任何更改之前停止"
 
-#: operations/worker.py:581
+#: operations/worker.py:587
 msgid "Monitoring job on host"
 msgstr "正在监控主机上的任务"
 
@@ -14858,7 +14867,7 @@ msgid ""
 "its size. The panel's host downloads it."
 msgstr "位于 http 或 https 地址、且会告知大小的 ISO 或磁盘镜像（qcow2、raw）。由面板所在主机下载。"
 
-#: storages/templates/create_stg_vol_block.html:96 vmbackups/forms.py:69
+#: storages/templates/create_stg_vol_block.html:96 vmbackups/forms.py:78
 msgid "Volume name"
 msgstr "卷名"
 
@@ -15528,6 +15537,10 @@ msgstr "最旧的快照"
 #: templates/attention.html:35
 msgid "A snapshot grows with every write and slows the disk."
 msgstr "快照随每次写入而增大，并拖慢磁盘。"
+
+#: templates/attention.html:42
+msgid "Backup queued"
+msgstr "备份已排队"
 
 #: templates/attention.html:42
 msgid "queued"
@@ -16351,12 +16364,12 @@ msgid ""
 "VM's name, for a copy of it"
 msgstr "备份目标的主机中，没有一台有足够的空闲内存，并有与虚拟机存储池同名的存储池来存放副本"
 
-#: vmbackups/extras.py:84 vmbackups/models.py:15
+#: vmbackups/extras.py:84 vmbackups/models.py:16
 msgid "The job was cancelled"
 msgstr "作业已取消"
 
-#: vmbackups/forms.py:23 vmbackups/forms.py:45 vmbackups/forms.py:67
-#: vmbackups/forms.py:96
+#: vmbackups/forms.py:23 vmbackups/forms.py:54 vmbackups/forms.py:76
+#: vmbackups/forms.py:105
 msgid "Compute"
 msgstr "计算节点"
 
@@ -16372,139 +16385,150 @@ msgstr "没有可用的活动目录池或 NFS 池"
 msgid "Unable to load pools"
 msgstr "无法加载存储池"
 
+#: vmbackups/forms.py:45 vmbackups/templates/vmbackups/target.html:59
+#: vmbackups/templates/vmbackups/target.html:65
+msgid "Backups at once"
+msgstr "同时备份数"
+
 #: vmbackups/forms.py:46
+msgid ""
+"More wait in Jobs and start by themselves. Several at once share the "
+"storage's speed."
+msgstr "其余备份在作业中等待并自动开始。多个备份同时进行时共享存储速度。"
+
+#: vmbackups/forms.py:55
 msgid "Storage pool for the disks"
 msgstr "磁盘的存储池"
 
-#: vmbackups/forms.py:47
+#: vmbackups/forms.py:56
 msgid "Connect the network"
 msgstr "连接网络"
 
-#: vmbackups/forms.py:48
+#: vmbackups/forms.py:57
 msgid ""
 "The restored guest keeps the VM's addresses and host name: connected beside "
 "the VM, they clash."
 msgstr "恢复的客户机保留虚拟机的地址和主机名：与原虚拟机同时联网会发生冲突。"
 
-#: vmbackups/forms.py:50
+#: vmbackups/forms.py:59
 msgid "Start after restore"
 msgstr "恢复后启动"
 
-#: vmbackups/forms.py:89
+#: vmbackups/forms.py:98
 msgid "Every VM of a host"
 msgstr "主机的所有虚拟机"
 
-#: vmbackups/forms.py:89
+#: vmbackups/forms.py:98
 msgid "These VMs"
 msgstr "这些虚拟机"
 
-#: vmbackups/forms.py:89
+#: vmbackups/forms.py:98
 msgid "Every VM with a tag"
 msgstr "带有某标签的所有虚拟机"
 
-#: vmbackups/forms.py:90
+#: vmbackups/forms.py:99
 msgid "Which VMs"
 msgstr "哪些虚拟机"
 
-#: vmbackups/forms.py:96 vmbackups/templates/vmbackups/vm_tab.html:24
+#: vmbackups/forms.py:105 vmbackups/templates/vmbackups/vm_tab.html:24
 msgid "Backup target"
 msgstr "备份目标"
 
-#: vmbackups/forms.py:97
+#: vmbackups/forms.py:106
 msgid "Backups kept per VM"
 msgstr "每台虚拟机保留的备份数"
 
-#: vmbackups/forms.py:98
+#: vmbackups/forms.py:107
 msgid "Weekly backups kept"
 msgstr "保留的每周备份数"
 
-#: vmbackups/forms.py:98
+#: vmbackups/forms.py:107
 msgid "Monthly backups kept"
 msgstr "保留的每月备份数"
 
-#: vmbackups/forms.py:99
+#: vmbackups/forms.py:108
 msgid "A full backup every N backups"
 msgstr "每 N 次备份进行一次完整备份"
 
-#: vmbackups/forms.py:100
+#: vmbackups/forms.py:109
 msgid "Restore tests a week"
 msgstr "每周恢复测试次数"
 
-#: vmbackups/forms.py:100
+#: vmbackups/forms.py:109
 msgid "Copy to a second target"
 msgstr "复制到第二个目标"
 
-#: vmbackups/forms.py:101
+#: vmbackups/forms.py:110
 msgid "Copies kept per VM"
 msgstr "每个虚拟机保留的副本数"
 
-#: vmbackups/forms.py:101
+#: vmbackups/forms.py:110
 msgid "Weekly copies kept"
 msgstr "保留的每周副本数"
 
-#: vmbackups/forms.py:102
+#: vmbackups/forms.py:111
 msgid "Monthly copies kept"
 msgstr "保留的每月副本数"
 
-#: vmbackups/forms.py:103 vmbackups/templates/vmbackups/vm_tab.html:32
+#: vmbackups/forms.py:112 vmbackups/templates/vmbackups/vm_tab.html:32
 msgid "Require frozen file systems"
 msgstr "要求冻结文件系统"
 
-#: vmbackups/forms.py:126
+#: vmbackups/forms.py:135
 msgid ""
 "Also the newest backup of each of the N newest weeks that have one; 0: none"
 msgstr "另外保留有备份的最近 N 周中每周最新的备份；0：不保留"
 
-#: vmbackups/forms.py:127
+#: vmbackups/forms.py:136
 msgid ""
 "Also the newest backup of each of the N newest months that have one; 0: none"
 msgstr "另外保留有备份的最近 N 个月中每月最新的备份；0：不保留"
 
-#: vmbackups/forms.py:133
+#: vmbackups/forms.py:142
 msgid ""
 "Each restores one VM's newest backup under another name with its network "
 "unplugged, starts it, waits for its guest agent and removes it. At most one a"
 " day; 0: none"
 msgstr "每次测试以另一个名称恢复一个虚拟机的最新备份并断开网络，启动它，等待其客户机代理，然后将其删除。每天最多一次；0：不测试"
 
-#: vmbackups/forms.py:135
+#: vmbackups/forms.py:144
 msgid "No copies"
 msgstr "不复制"
 
-#: vmbackups/forms.py:137
+#: vmbackups/forms.py:146
 msgid ""
 "Such as an NFS share at another site. Each VM's newest backup is copied there"
 " as a full one, by a host that has a pool of both targets."
 msgstr "例如另一地点的 NFS 共享。每个虚拟机的最新备份会由拥有两个目标存储池的主机作为完整备份复制到那里。"
 
-#: vmbackups/forms.py:139
+#: vmbackups/forms.py:148
 msgid ""
 "1: every backup is full. Above 1, the backups between copy only what changed "
 "(running VMs with qcow2 disks)."
 msgstr "1：每次备份都是完整备份。大于 1 时，中间的备份只复制变化的部分（适用于使用 qcow2 磁盘的运行中虚拟机）。"
 
-#: vmbackups/forms.py:149
+#: vmbackups/forms.py:158
 msgid "Choose the VMs to back up"
 msgstr "请选择要备份的虚拟机"
 
-#: vmbackups/forms.py:162 vmbackups/jobs.py:118
+#: vmbackups/forms.py:171 vmbackups/jobs.py:118
 msgid "Choose the cluster backup pool."
 msgstr "请选择集群备份池。"
 
-#: vmbackups/forms.py:164 vmbackups/jobs.py:124
+#: vmbackups/forms.py:173 vmbackups/jobs.py:124
 #, python-format
 msgid "Backup target %(target)s has no storage pool on %(compute)s"
 msgstr "备份目标 %(target)s 在 %(compute)s 上没有存储池"
 
-#: vmbackups/forms.py:169
+#: vmbackups/forms.py:178
 msgid "Choose another target than the backups' own."
 msgstr "请选择与备份自身不同的目标。"
 
-#: vmbackups/forms.py:171
+#: vmbackups/forms.py:180
 msgid "No host has a storage pool of both targets."
 msgstr "没有主机同时拥有两个目标的存储池。"
 
-#: vmbackups/forms.py:177
+#: vmbackups/forms.py:186
 msgid "Keep one backup at least"
 msgstr "至少保留一个备份"
 
@@ -16543,396 +16567,400 @@ msgstr "无法冻结已暂停虚拟机的文件系统"
 msgid "The guest agent does not answer: the file systems cannot be frozen"
 msgstr "客户机代理没有响应：无法冻结文件系统"
 
-#: vmbackups/jobs.py:198
+#: vmbackups/jobs.py:151
+msgid "The backup target was removed after the job was queued"
+msgstr "作业排队后，备份目标已被移除"
+
+#: vmbackups/jobs.py:215
 msgid ""
 "The VM's NVRAM file changed while it was backed up; back the VM up again"
 msgstr "虚拟机的 NVRAM 文件在备份期间发生了变化；请重新备份该虚拟机"
 
-#: vmbackups/jobs.py:249
+#: vmbackups/jobs.py:266
 msgid "The VM started while its disks were copied; back it up again"
 msgstr "虚拟机在复制磁盘期间被启动；请重新备份"
 
-#: vmbackups/jobs.py:315
+#: vmbackups/jobs.py:332
 msgid "Backup Virtual Machine"
 msgstr "备份虚拟机"
 
-#: vmbackups/jobs.py:357
+#: vmbackups/jobs.py:385
 msgid "The schedule's window ended before the backup could start"
 msgstr "备份开始前计划的时间窗口已结束"
 
-#: vmbackups/jobs.py:359
+#: vmbackups/jobs.py:387
 #, python-format
 msgid ""
 "%(compute)s went into maintenance before the scheduled backup could start"
 msgstr "计划的备份开始前 %(compute)s 已进入维护"
 
-#: vmbackups/jobs.py:401 vmbackups/jobs.py:474 vmbackups/jobs.py:1362
+#: vmbackups/jobs.py:432 vmbackups/jobs.py:505 vmbackups/jobs.py:1397
 msgid "Writing the backup's files"
 msgstr "正在写入备份文件"
 
-#: vmbackups/jobs.py:486
+#: vmbackups/jobs.py:517
 msgid "The guest's file systems could not be thawed; trying again"
 msgstr "无法解冻客户机的文件系统；正在重试"
 
-#: vmbackups/jobs.py:535
+#: vmbackups/jobs.py:566
 #, python-format
 msgid ""
 "The VM is no longer on the host the job ran on; check these volumes of the "
 "backup target, then resolve this job: %(volumes)s"
 msgstr "虚拟机已不在运行该任务的主机上；请检查备份目标的这些卷，然后处理此任务：%(volumes)s"
 
-#: vmbackups/jobs.py:552 vmbackups/jobs.py:1414
+#: vmbackups/jobs.py:583 vmbackups/jobs.py:1449
 #, python-format
 msgid ""
 "A disk was being copied when the job stopped; check these volumes of the "
 "backup target, then resolve this job: %(volumes)s"
 msgstr "作业停止时正在复制磁盘；请检查备份目标中的这些卷，然后解决此作业：%(volumes)s"
 
-#: vmbackups/jobs.py:562
+#: vmbackups/jobs.py:593
 #, python-format
 msgid ""
 "Another backup runs on the VM; check these volumes of the backup target, then"
 " resolve this job: %(volumes)s"
 msgstr "虚拟机上正在运行另一个备份；请检查备份目标中的这些卷，然后解决此作业：%(volumes)s"
 
-#: vmbackups/jobs.py:568
+#: vmbackups/jobs.py:599
 #, python-format
 msgid ""
 "libvirt has no result of the copy; check these volumes of the backup target, "
 "then resolve this job: %(volumes)s"
 msgstr "libvirt 没有复制的结果；请检查备份目标中的这些卷，然后解决此作业：%(volumes)s"
 
-#: vmbackups/jobs.py:576 vmbackups/jobs.py:1418
+#: vmbackups/jobs.py:607 vmbackups/jobs.py:1453
 msgid "The job stopped before the copy ended"
 msgstr "作业在复制结束前停止"
 
-#: vmbackups/jobs.py:583
+#: vmbackups/jobs.py:614
 #, python-format
 msgid "The backup's files could not be written: %(error)s"
 msgstr "无法写入备份文件：%(error)s"
 
-#: vmbackups/jobs.py:603
+#: vmbackups/jobs.py:634
 #, python-format
 msgid "No host of backup target %(target)s reaches its storage pool"
 msgstr "备份目标 %(target)s 的主机均无法访问其存储池"
 
-#: vmbackups/jobs.py:660 vmbackups/templates/vmbackups/delete_form.html:15
+#: vmbackups/jobs.py:691 vmbackups/templates/vmbackups/delete_form.html:15
 msgid "Delete backup"
 msgstr "删除备份"
 
-#: vmbackups/jobs.py:680
+#: vmbackups/jobs.py:711
 msgid "This backup is being made; cancel its job to stop it"
 msgstr "此备份正在创建；要停止它，请取消其作业"
 
-#: vmbackups/jobs.py:682 vmbackups/jobs.py:699
+#: vmbackups/jobs.py:713 vmbackups/jobs.py:730
 msgid "Later backups depend on this one; delete them first"
 msgstr "后续备份依赖于此备份；请先删除它们"
 
-#: vmbackups/jobs.py:697
+#: vmbackups/jobs.py:728
 msgid "The backup is no longer beyond what its schedule keeps; it is kept"
 msgstr "该备份已不再超出其计划保留的数量；予以保留"
 
-#: vmbackups/jobs.py:716
+#: vmbackups/jobs.py:747
 msgid "The job stopped before the deletion began"
 msgstr "任务在删除开始前已停止"
 
-#: vmbackups/jobs.py:739 vmbackups/jobs.py:957
+#: vmbackups/jobs.py:770 vmbackups/jobs.py:988
 #, python-format
 msgid "The backup taken %(time)s builds on a backup that is gone"
 msgstr "%(time)s 的备份所依赖的备份已不存在"
 
-#: vmbackups/jobs.py:757
+#: vmbackups/jobs.py:788
 msgid "Verify backup"
 msgstr "验证备份"
 
-#: vmbackups/jobs.py:768
+#: vmbackups/jobs.py:799
 msgid "Only a ready backup can be verified"
 msgstr "只能验证就绪的备份"
 
-#: vmbackups/jobs.py:803
+#: vmbackups/jobs.py:834
 msgid "Reading the backup's files"
 msgstr "正在读取备份文件"
 
-#: vmbackups/jobs.py:833 vmbackups/jobs.py:896
+#: vmbackups/jobs.py:864 vmbackups/jobs.py:927
 #, python-format
 msgid "The backup is damaged: %(damage)s"
 msgstr "备份已损坏：%(damage)s"
 
-#: vmbackups/jobs.py:840 vmbackups/jobs.py:875 vmbackups/jobs.py:941
+#: vmbackups/jobs.py:871 vmbackups/jobs.py:906 vmbackups/jobs.py:972
 #, python-format
 msgid "The backup's file %(name)s is missing from the target"
 msgstr "目标中缺少备份文件 %(name)s"
 
-#: vmbackups/jobs.py:844 vmbackups/jobs.py:846 vmbackups/jobs.py:850
-#: vmbackups/jobs.py:877 vmbackups/jobs.py:882 vmbackups/jobs.py:944
-#: vmbackups/jobs.py:946
+#: vmbackups/jobs.py:875 vmbackups/jobs.py:877 vmbackups/jobs.py:881
+#: vmbackups/jobs.py:908 vmbackups/jobs.py:913 vmbackups/jobs.py:975
+#: vmbackups/jobs.py:977
 #, python-format
 msgid "The backup's file %(name)s differs from the one written"
 msgstr "备份文件 %(name)s 与写入的不同"
 
-#: vmbackups/jobs.py:853
+#: vmbackups/jobs.py:884
 #, python-format
 msgid "The backup's file %(name)s is not a %(format)s file"
 msgstr "备份文件 %(name)s 不是 %(format)s 文件"
 
-#: vmbackups/jobs.py:860
+#: vmbackups/jobs.py:891
 #, python-format
 msgid "The backup's file %(name)s builds on another file"
 msgstr "备份文件 %(name)s 基于另一个文件"
 
-#: vmbackups/jobs.py:861
+#: vmbackups/jobs.py:892
 #, python-format
 msgid "The backup's file %(name)s does not build on %(base)s"
 msgstr "备份文件 %(name)s 不是基于 %(base)s"
 
-#: vmbackups/jobs.py:866
+#: vmbackups/jobs.py:897
 #, python-format
 msgid "The backup's file %(name)s changed since its first verification"
 msgstr "备份文件 %(name)s 自首次验证以来已更改"
 
-#: vmbackups/jobs.py:900
+#: vmbackups/jobs.py:931
 msgid "The verification stopped before it ended; verify the backup again"
 msgstr "验证在完成前停止；请重新验证备份"
 
-#: vmbackups/jobs.py:971
+#: vmbackups/jobs.py:1002
 #, python-format
 msgid "The backup's TPM state file %(name)s is not a plain file name"
 msgstr "备份的 TPM 状态文件 %(name)s 不是普通文件名"
 
-#: vmbackups/jobs.py:983 vmbackups/templates/vmbackups/restore.html:8
+#: vmbackups/jobs.py:1014 vmbackups/templates/vmbackups/restore.html:8
 msgid "Restore backup"
 msgstr "恢复备份"
 
-#: vmbackups/jobs.py:1017
+#: vmbackups/jobs.py:1048
 #, python-format
 msgid "%(quota)s: cannot restore %(name)s"
 msgstr "%(quota)s：无法恢复 %(name)s"
 
-#: vmbackups/jobs.py:1024 vmbackups/jobs.py:1489 vmbackups/jobs.py:1683
+#: vmbackups/jobs.py:1055 vmbackups/jobs.py:1524 vmbackups/jobs.py:1718
 msgid "Only a ready backup is restored"
 msgstr "只能恢复就绪的备份"
 
-#: vmbackups/jobs.py:1062
+#: vmbackups/jobs.py:1093
 #, python-format
 msgid "A VM named %(name)s exists on %(compute)s"
 msgstr "%(compute)s 上已存在名为 %(name)s 的虚拟机"
 
-#: vmbackups/jobs.py:1070 vmbackups/jobs.py:1535 vmbackups/jobs.py:1714
+#: vmbackups/jobs.py:1101 vmbackups/jobs.py:1570 vmbackups/jobs.py:1749
 #, python-format
 msgid "This host has no active directory storage pool %(pool)s"
 msgstr "此主机没有名为 %(pool)s 的活动目录存储池"
 
-#: vmbackups/jobs.py:1088
+#: vmbackups/jobs.py:1119
 #, python-format
 msgid "The NVRAM file %(path)s exists already"
 msgstr "NVRAM 文件 %(path)s 已存在"
 
-#: vmbackups/jobs.py:1128 vmbackups/jobs.py:1154
+#: vmbackups/jobs.py:1159 vmbackups/jobs.py:1185
 #, python-format
 msgid "The VM was restored; it did not start: %(error)s"
 msgstr "虚拟机已恢复；但未能启动：%(error)s"
 
-#: vmbackups/jobs.py:1158 vmbackups/jobs.py:1642
+#: vmbackups/jobs.py:1189 vmbackups/jobs.py:1677
 #, python-format
 msgid ""
 "A disk was being copied when the job stopped; check this volume, then resolve"
 " this job: %(volumes)s"
 msgstr "作业停止时正在复制磁盘；请检查此卷，然后解决此作业：%(volumes)s"
 
-#: vmbackups/jobs.py:1163 vmbackups/jobs.py:1648
+#: vmbackups/jobs.py:1194 vmbackups/jobs.py:1683
 #, python-format
 msgid ""
 "Storage pool %(pool)s is not active; the restore's copies in it are removed "
 "when it is"
 msgstr "存储池 %(pool)s 未激活；其中恢复的副本将在其激活后删除"
 
-#: vmbackups/jobs.py:1177
+#: vmbackups/jobs.py:1208
 msgid "The VM was not defined; its copies were removed"
 msgstr "虚拟机未定义；其副本已删除"
 
-#: vmbackups/jobs.py:1194
+#: vmbackups/jobs.py:1225
 msgid "Test restore"
 msgstr "测试恢复"
 
-#: vmbackups/jobs.py:1214
+#: vmbackups/jobs.py:1245
 msgid "Waiting for the guest"
 msgstr "正在等待客户机"
 
-#: vmbackups/jobs.py:1217
+#: vmbackups/jobs.py:1248
 msgid "Removing the copy"
 msgstr "正在删除副本"
 
-#: vmbackups/jobs.py:1222
+#: vmbackups/jobs.py:1253
 msgid "The restore test failed"
 msgstr "恢复测试失败"
 
-#: vmbackups/jobs.py:1236
+#: vmbackups/jobs.py:1267
 msgid "The restored VM did not stay running"
 msgstr "恢复的虚拟机没有保持运行"
 
-#: vmbackups/jobs.py:1239
+#: vmbackups/jobs.py:1270
 #, python-format
 msgid "The guest started: its agent answered after %(seconds)d seconds"
 msgstr "客户机已启动：其代理在 %(seconds)d 秒后应答"
 
-#: vmbackups/jobs.py:1241
+#: vmbackups/jobs.py:1272
 #, python-format
 msgid ""
 "The VM ran for %(minutes)d minutes; without a guest agent the panel cannot "
 "tell more"
 msgstr "虚拟机运行了 %(minutes)d 分钟；没有客户机代理，面板无法得知更多"
 
-#: vmbackups/jobs.py:1244
+#: vmbackups/jobs.py:1275
 #, python-format
 msgid "The guest agent did not answer within %(minutes)d minutes"
 msgstr "客户机代理在 %(minutes)d 分钟内没有应答"
 
-#: vmbackups/jobs.py:1269
+#: vmbackups/jobs.py:1300
 msgid "The restore test stopped before it ended; the copy is removed"
 msgstr "恢复测试在结束前停止；副本已删除"
 
-#: vmbackups/jobs.py:1289
+#: vmbackups/jobs.py:1320
 msgid "Copy backup"
 msgstr "复制备份"
 
-#: vmbackups/jobs.py:1302
+#: vmbackups/jobs.py:1337
 msgid "Only a ready backup can be copied"
 msgstr "只能复制就绪的备份"
 
-#: vmbackups/jobs.py:1304
+#: vmbackups/jobs.py:1339
 msgid "The backup is in this target already"
 msgstr "备份已在此目标中"
 
-#: vmbackups/jobs.py:1307
+#: vmbackups/jobs.py:1342
 #, python-format
 msgid "No host has a storage pool of both %(first)s and %(second)s"
 msgstr "没有主机同时拥有 %(first)s 和 %(second)s 的存储池"
 
-#: vmbackups/jobs.py:1394
+#: vmbackups/jobs.py:1429
 #, python-format
 msgid "No host reaches the storage pools of both %(first)s and %(second)s"
 msgstr "没有主机能同时访问 %(first)s 和 %(second)s 的存储池"
 
-#: vmbackups/jobs.py:1432
+#: vmbackups/jobs.py:1467
 msgid "Shut the VM down to restore a backup over it"
 msgstr "请先将虚拟机关机，再将备份恢复到其上"
 
-#: vmbackups/jobs.py:1435
+#: vmbackups/jobs.py:1470
 msgid "The VM has snapshots; delete them to restore a backup over it"
 msgstr "虚拟机有快照；请删除它们后再将备份恢复到其上"
 
-#: vmbackups/jobs.py:1440
+#: vmbackups/jobs.py:1475
 #, python-format
 msgid ""
 "The VM's disks (%(now)s) are not the backup's (%(then)s); restore it as a new"
 " VM or one disk"
 msgstr "虚拟机的磁盘（%(now)s）与备份的（%(then)s）不同；请恢复为新虚拟机或恢复单个磁盘"
 
-#: vmbackups/jobs.py:1444
+#: vmbackups/jobs.py:1479
 #, python-format
 msgid ""
 "The backup's disk %(dev)s is larger than the VM's now; restore it as a new VM"
 msgstr "备份的磁盘 %(dev)s 比虚拟机当前的磁盘大；请恢复为新虚拟机"
 
-#: vmbackups/jobs.py:1447
+#: vmbackups/jobs.py:1482
 msgid "The VM's UEFI firmware changed since the backup; restore it as a new VM"
 msgstr "备份之后虚拟机的 UEFI 固件已更改；请恢复为新虚拟机"
 
-#: vmbackups/jobs.py:1449
+#: vmbackups/jobs.py:1484
 msgid "The VM's TPM changed since the backup; restore it as a new VM"
 msgstr "备份之后虚拟机的 TPM 已更改；请恢复为新虚拟机"
 
-#: vmbackups/jobs.py:1480
+#: vmbackups/jobs.py:1515
 msgid "Restore backup over the VM"
 msgstr "将备份恢复到虚拟机上"
 
-#: vmbackups/jobs.py:1493
+#: vmbackups/jobs.py:1528
 msgid "The backup's VM is no longer in the panel; restore it as a new VM"
 msgstr "备份的虚拟机已不在面板中；请恢复为新虚拟机"
 
-#: vmbackups/jobs.py:1525
+#: vmbackups/jobs.py:1560
 msgid "The VM's disks changed after the job was queued"
 msgstr "任务排队后虚拟机的磁盘已更改"
 
-#: vmbackups/jobs.py:1559
+#: vmbackups/jobs.py:1594
 msgid "The VM changed while its backup was copied; it keeps its disks"
 msgstr "复制备份期间虚拟机发生了变化；虚拟机保留其磁盘"
 
-#: vmbackups/jobs.py:1562
+#: vmbackups/jobs.py:1597
 msgid "Replacing the VM's disks"
 msgstr "正在替换虚拟机的磁盘"
 
-#: vmbackups/jobs.py:1622
+#: vmbackups/jobs.py:1657
 msgid ""
 "The VM moved to another host; check its disks and the restore's copies, then "
 "resolve this job"
 msgstr "虚拟机已迁移到其他主机；请检查其磁盘和恢复的副本，然后处理此任务"
 
-#: vmbackups/jobs.py:1635
+#: vmbackups/jobs.py:1670
 msgid ""
 "The VM was started while its disks were being replaced; check its disks, then"
 " resolve this job"
 msgstr "替换磁盘期间虚拟机被启动；请检查其磁盘，然后处理此任务"
 
-#: vmbackups/jobs.py:1653
+#: vmbackups/jobs.py:1688
 msgid "The VM keeps its disks; the restore's copies were removed"
 msgstr "虚拟机保留其磁盘；恢复的副本已删除"
 
-#: vmbackups/jobs.py:1665
+#: vmbackups/jobs.py:1700
 msgid "Restore a disk of a backup"
 msgstr "恢复备份的一个磁盘"
 
-#: vmbackups/jobs.py:1676
+#: vmbackups/jobs.py:1711
 #, python-format
 msgid "The backup has no disk %(dev)s"
 msgstr "备份中没有磁盘 %(dev)s"
 
-#: vmbackups/jobs.py:1686
+#: vmbackups/jobs.py:1721
 #, python-format
 msgid "%(name)s is not a volume name"
 msgstr "%(name)s 不是有效的卷名"
 
-#: vmbackups/jobs.py:1746
+#: vmbackups/jobs.py:1781
 #, python-format
 msgid ""
 "The disk was being copied when the job stopped; check this volume, then "
 "resolve this job: %(volume)s"
 msgstr "任务停止时磁盘正在复制；请检查此卷，然后处理此任务：%(volume)s"
 
-#: vmbackups/jobs.py:1749
+#: vmbackups/jobs.py:1784
 msgid "The disk was not restored"
 msgstr "磁盘未恢复"
 
-#: vmbackups/jobs.py:1770 vmbackups/templates/vmbackups/target.html:24
+#: vmbackups/jobs.py:1805 vmbackups/templates/vmbackups/target.html:24
 msgid "Read backups from target"
 msgstr "从目标读取备份"
 
-#: vmbackups/jobs.py:1839
+#: vmbackups/jobs.py:1874
 #, python-format
 msgid ""
 "Not read, as a file of the backup is missing, changed or unreadable: "
 "%(names)s"
 msgstr "由于备份的某个文件缺失、已更改或无法读取，未读取：%(names)s"
 
-#: vmbackups/jobs.py:1855
+#: vmbackups/jobs.py:1890
 msgid "Check backup target"
 msgstr "检查备份目标"
 
-#: vmbackups/jobs.py:1892
+#: vmbackups/jobs.py:1927
 #, python-format
 msgid "Backups missing from %(target)s"
 msgstr "%(target)s 中缺少备份"
 
-#: vmbackups/jobs.py:1893 vmbackups/jobs.py:1895
+#: vmbackups/jobs.py:1928 vmbackups/jobs.py:1930
 #, python-format
 msgid "Files of these backups are missing from the target: %(backups)s"
 msgstr "以下备份的文件在目标中缺失：%(backups)s"
 
-#: vmbackups/models.py:112 vmbackups/templates/vmbackups/policy.html:38
+#: vmbackups/models.py:118 vmbackups/templates/vmbackups/policy.html:38
 msgid "Backed up"
 msgstr "已备份"
 
-#: vmbackups/models.py:250
+#: vmbackups/models.py:256
 msgid "Passed"
 msgstr "通过"
 
@@ -17430,21 +17458,28 @@ msgid ""
 "storage."
 msgstr "目标位于存储池 %(pool)s 内：该存储丢失时其备份也会丢失。"
 
-#: vmbackups/templates/vmbackups/target.html:60
+#: vmbackups/templates/vmbackups/target.html:68
+#, python-format
+msgid ""
+"The panel runs %(worker_slots)s jobs at once, at most half of them on one "
+"host (Worker Concurrency on the Settings page)."
+msgstr "面板同时运行 %(worker_slots)s 个作业，单台主机最多占一半（“设置”页面上的“工作进程并发数”）。"
+
+#: vmbackups/templates/vmbackups/target.html:75
 msgid "Add a host's storage pool"
 msgstr "添加主机的存储池"
 
-#: vmbackups/templates/vmbackups/target.html:62
+#: vmbackups/templates/vmbackups/target.html:77
 msgid ""
 "The pool must be the same directory as the target's other pools, as an NFS "
 "share mounted on each host."
 msgstr "该存储池必须与目标的其他存储池是同一目录，例如挂载在每台主机上的 NFS 共享。"
 
-#: vmbackups/templates/vmbackups/target.html:76
+#: vmbackups/templates/vmbackups/target.html:91
 msgid "Delete this backup target? Its storage pools stay on the hosts."
 msgstr "要删除此备份目标吗？其存储池仍保留在主机上。"
 
-#: vmbackups/templates/vmbackups/target.html:76
+#: vmbackups/templates/vmbackups/target.html:91
 msgid "Delete target"
 msgstr "删除目标"
 
@@ -17559,58 +17594,68 @@ msgstr "%(compute)s 的存储池 %(pool)s 与 %(other_compute)s 的存储池 %(o
 
 #: vmbackups/views.py:176
 #, python-format
+msgid "%(target)s takes %(count)s backups at once."
+msgstr "%(target)s 可同时进行 %(count)s 个备份。"
+
+#: vmbackups/views.py:177
+#, python-format
+msgid "%(target)s takes one backup at a time."
+msgstr "%(target)s 一次进行一个备份。"
+
+#: vmbackups/views.py:183
+#, python-format
 msgid "VM owners with the backup permission may now use %(target)s."
 msgstr "拥有备份权限的虚拟机所有者现在可以使用 %(target)s。"
 
-#: vmbackups/views.py:177
+#: vmbackups/views.py:184
 #, python-format
 msgid "Only superusers use %(target)s now."
 msgstr "现在仅超级用户使用 %(target)s。"
 
-#: vmbackups/views.py:212
+#: vmbackups/views.py:220
 msgid "Choose a backup target"
 msgstr "请选择备份目标"
 
-#: vmbackups/views.py:415
+#: vmbackups/views.py:423
 #, python-format
 msgid "The backup of %(vm)s taken %(time)s is being deleted."
 msgstr "正在删除 %(vm)s 于 %(time)s 的备份。"
 
-#: vmbackups/views.py:522
+#: vmbackups/views.py:530
 #, python-format
 msgid "%(n)s backed up"
 msgstr "%(n)s 台已备份"
 
-#: vmbackups/views.py:522
+#: vmbackups/views.py:530
 #, python-format
 msgid "%(n)s running"
 msgstr "%(n)s 台运行中"
 
-#: vmbackups/views.py:523
+#: vmbackups/views.py:531
 #, python-format
 msgid "%(n)s failed"
 msgstr "%(n)s 台失败"
 
-#: vmbackups/views.py:523
+#: vmbackups/views.py:531
 #, python-format
 msgid "%(n)s skipped"
 msgstr "%(n)s 台已跳过"
 
-#: vmbackups/views.py:563 vmbackups/views.py:607
+#: vmbackups/views.py:571 vmbackups/views.py:615
 #, python-format
 msgid "Backup schedule %(name)s is saved."
 msgstr "备份计划 %(name)s 已保存。"
 
-#: vmbackups/views.py:581
+#: vmbackups/views.py:589
 msgid "The schedule has no backup to test yet."
 msgstr "此计划还没有可测试的备份。"
 
-#: vmbackups/views.py:583
+#: vmbackups/views.py:591
 #, python-format
 msgid "The restore of %(vm)s is being tested."
 msgstr "正在测试 %(vm)s 的恢复。"
 
-#: vmbackups/views.py:596
+#: vmbackups/views.py:604
 #, python-format
 msgid "Backup schedule %(name)s is deleted; its backups stay."
 msgstr "备份计划 %(name)s 已删除；其备份保留。"
@@ -17708,7 +17753,7 @@ msgid ""
 "cannot be copied"
 msgstr "NVRAM 文件 %(path)s 不在 libvirt 的 NVRAM 目录 %(dir)s 中，无法复制"
 
-#: vrtManager/backup.py:246
+#: vrtManager/backup.py:266
 #, python-format
 msgid ""
 "Storage pool %(pool)s has %(free).1f GiB free; the backup needs %(size).1f "
@@ -17717,31 +17762,31 @@ msgstr ""
 "存储池 %(pool)s 有 %(free).1f GiB 可用空间；备份需要 %(size).1f GiB（复制的磁盘，加上其 "
 "%(percent)g%%，至少 %(minimum)g GiB）"
 
-#: vrtManager/backup.py:259
+#: vrtManager/backup.py:279
 #, python-format
 msgid ""
 "The file %(name)s read back from the backup target differs from the one "
 "written"
 msgstr "从备份目标读回的文件 %(name)s 与写入的不同"
 
-#: vrtManager/backup.py:375
+#: vrtManager/backup.py:395
 #, python-format
 msgid ""
 "This host cannot run the VM's emulator %(emulator)s with machine type "
 "%(machine)s: %(error)s"
 msgstr "此主机无法以机器类型 %(machine)s 运行虚拟机的模拟器 %(emulator)s：%(error)s"
 
-#: vrtManager/backup.py:379
+#: vrtManager/backup.py:399
 #, python-format
 msgid "This host has no firmware %(loader)s"
 msgstr "此主机没有固件 %(loader)s"
 
-#: vrtManager/backup.py:385
+#: vrtManager/backup.py:405
 #, python-format
 msgid "This host offers no TPM 2.0 %(model)s: install swtpm on it"
 msgstr "此主机不提供 TPM 2.0 %(model)s：请在其上安装 swtpm"
 
-#: vrtManager/backup.py:390
+#: vrtManager/backup.py:410
 #, python-format
 msgid "This host has no bridge %(name)s"
 msgstr "此主机没有网桥 %(name)s"

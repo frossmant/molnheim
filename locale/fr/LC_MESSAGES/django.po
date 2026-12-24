@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Molnheim 0.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 00:46+0000\n"
+"POT-Creation-Date: 2026-12-24 01:26+0000\n"
 "PO-Revision-Date: 2026-12-22 20:52+0100\n"
 "Last-Translator: Molnheim\n"
 "Language-Team: fr\n"
@@ -42,7 +42,7 @@ msgstr "Demande refusée."
 #: admin/templates/admin/user_list.html:34
 #: instances/templates/add_instance_owner_block.html:17
 #: instances/templates/instances/logs_tab.html:9
-#: operations/templates/operations/job.html:25 operations/views.py:129
+#: operations/templates/operations/job.html:25 operations/views.py:130
 msgid "User"
 msgstr "Utilisateur"
 
@@ -174,7 +174,7 @@ msgstr "Clé non valide"
 #: nwfilters/templates/nwfilters.html:27 storages/forms.py:119
 #: storages/templates/pool_browser.html:24 storages/templates/storage.html:146
 #: templates/fleet_tree.html:38 virtsecrets/forms.py:34 virtsecrets/forms.py:36
-#: vmbackups/forms.py:44 vmbackups/forms.py:96
+#: vmbackups/forms.py:53 vmbackups/forms.py:105
 #: vmbackups/templates/vmbackups/policies.html:17
 #: vmbackups/templates/vmbackups/targets.html:18
 msgid "Name"
@@ -841,7 +841,7 @@ msgstr "Sections de l’utilisateur"
 #: computes/templates/computes/list.html:67 computes/templates/overview.html:64
 #: instances/snapshot_schedule.py:149
 #: instances/templates/instances/snapshot_schedules.html:11
-#: instances/views/inventory.py:127 vmbackups/forms.py:97
+#: instances/views/inventory.py:127 vmbackups/forms.py:106
 #: vmbackups/templates/vmbackups/policies.html:17
 msgid "VMs"
 msgstr "VM"
@@ -1349,7 +1349,7 @@ msgstr "Commence par"
 
 #: accounts/templates/api_token_list.html:18
 #: accounts/templates/passkey_list.html:5 instances/templates/alarms.html:38
-#: operations/templates/operations/job.html:121 operations/views.py:130
+#: operations/templates/operations/job.html:124 operations/views.py:131
 msgid "Created"
 msgstr "Créé"
 
@@ -1490,6 +1490,7 @@ msgstr "En mode sombre"
 #: templates/fleet_tree.html:33 templates/panel_backup.html:35
 #: templates/placement.html:80
 #: vmbackups/templates/vmbackups/policy_form.html:37
+#: vmbackups/templates/vmbackups/target.html:66
 msgid "Save"
 msgstr "Enregistrer"
 
@@ -1554,7 +1555,7 @@ msgstr "Formulaire d’ajout de clé"
 #: instances/templates/create_flavors.html:20
 #: instances/templates/instances/boot_device.html:17
 #: networks/templates/network.html:134 nwfilters/templates/nwfilter.html:45
-#: vmbackups/templates/vmbackups/target.html:66
+#: vmbackups/templates/vmbackups/target.html:81
 #: vmbackups/templates/vmbackups/target_new.html:20
 msgid "Add"
 msgstr "Ajouter"
@@ -1899,7 +1900,7 @@ msgstr "Mémoire"
 #: instances/models.py:325 instances/templates/create_instance_w2.html:143
 #: instances/templates/create_instance_w2.html:145
 #: instances/templates/create_steps.html:10
-#: instances/templates/instances/stats_tab.html:42 vmbackups/forms.py:66
+#: instances/templates/instances/stats_tab.html:42 vmbackups/forms.py:75
 #: vmbackups/templates/vmbackups/restore_over.html:20
 msgid "Disk"
 msgstr "Disque"
@@ -2144,9 +2145,9 @@ msgstr "Tâches"
 #: admin/templates/admin/health.html:18 admin/templates/admin/log_result.html:2
 #: admin/views.py:548 instances/models.py:839
 #: instances/templates/alarms.html:34 instances/templates/alarms.html:43
-#: logs/views.py:18 operations/templates/operations/job.html:158
-#: operations/views.py:84 templates/panel_backup.html:19
-#: vmbackups/models.py:112 vmbackups/models.py:250
+#: logs/views.py:18 operations/templates/operations/job.html:161
+#: operations/views.py:85 templates/panel_backup.html:19
+#: vmbackups/models.py:118 vmbackups/models.py:256
 #: vmbackups/templates/vmbackups/index.html:102
 #: vmbackups/templates/vmbackups/policy.html:39
 #: vmbackups/templates/vmbackups/state.html:1
@@ -2190,7 +2191,7 @@ msgid "Unknown"
 msgstr "Inconnu"
 
 #: admin/templates/admin/health.html:57 console/templates/console-menu.html:10
-#: instances/templates/instances/settings_tab.html:27 operations/views.py:85
+#: instances/templates/instances/settings_tab.html:27 operations/views.py:86
 msgid "System"
 msgstr "Système"
 
@@ -2372,7 +2373,7 @@ msgstr "Rechercher des étiquettes"
 
 #: admin/templates/admin/tag_list.html:24
 #: instances/templates/instances/vm_list.html:107
-#: instances/templates/instances/vm_list.html:109 vmbackups/forms.py:97
+#: instances/templates/instances/vm_list.html:109 vmbackups/forms.py:106
 msgid "Tag"
 msgstr "Étiquette"
 
@@ -2509,7 +2510,7 @@ msgstr "Peut"
 #: admin/templates/admin/user_access.html:21
 #: instances/templates/instances/migrate_tab.html:14
 #: networks/templates/network.html:396
-#: operations/templates/operations/job.html:30
+#: operations/templates/operations/job.html:33
 msgid "From"
 msgstr "De"
 
@@ -3454,12 +3455,12 @@ msgstr "Sauvegarde inaccessible · %s"
 
 #: appsettings/panel_backup.py:67 instances/snapshot_schedule.py:150
 #: instances/templates/instances/snapshot_schedules.html:17
-#: instances/templates/instances/wizard_controls.html:6 vmbackups/forms.py:103
+#: instances/templates/instances/wizard_controls.html:6 vmbackups/forms.py:112
 #: vmbackups/templates/vmbackups/policies.html:30
 msgid "Enabled"
 msgstr "Activé"
 
-#: appsettings/panel_backup.py:67 vmbackups/forms.py:97
+#: appsettings/panel_backup.py:67 vmbackups/forms.py:106
 #: vmbackups/templates/vmbackups/policies.html:17
 msgid "Daily at"
 msgstr "Chaque jour à"
@@ -3720,7 +3721,7 @@ msgstr "Stockage du cluster"
 #: instances/templates/instances/move_disk.html:16
 #: instances/templates/instances/own_hardware_tab.html:19
 #: templates/storage_forecast.html:9 vmbackups/forms.py:24
-#: vmbackups/forms.py:68
+#: vmbackups/forms.py:77
 msgid "Storage pool"
 msgstr "Pool de stockage"
 
@@ -4276,7 +4277,7 @@ msgstr "Dégradé"
 
 #: computes/templates/computes/balance.html:62
 #: instances/templates/choose_host.html:23
-#: instances/templates/dashboard.html:62 operations/jobs.py:407
+#: instances/templates/dashboard.html:62 operations/jobs.py:419
 #: templates/fleet_context.html:19
 msgid "Maintenance"
 msgstr "Maintenance"
@@ -4471,7 +4472,7 @@ msgstr "Tout sélectionner"
 #: instances/templates/allinstances_index_grouped.html:14
 #: instances/templates/allinstances_index_nongrouped.html:11
 #: instances/templates/dashboard.html:150
-#: operations/templates/operations/job.html:35
+#: operations/templates/operations/job.html:38
 #: storages/templates/shared_pools.html:11 templates/host_resources.html:11
 #: vmbackups/templates/vmbackups/index.html:73
 msgid "Status"
@@ -5259,7 +5260,7 @@ msgstr "Commencé %(when)s : %(done)s hôtes sur %(all)s terminés."
 msgid "The cluster needs a second host for the VMs to move to."
 msgstr "Le cluster a besoin d’un second hôte pour accueillir les VM."
 
-#: computes/templates/computes/round.html:23 vmbackups/views.py:388
+#: computes/templates/computes/round.html:23 vmbackups/views.py:396
 msgid "Waiting"
 msgstr "En attente"
 
@@ -6739,7 +6740,7 @@ msgstr "erreur gstfsd : %(err)s"
 msgid "the reply is not signed with the key"
 msgstr "la réponse n’est pas signée avec la clé"
 
-#: instances/jobs.py:77 vmbackups/jobs.py:152
+#: instances/jobs.py:77 vmbackups/jobs.py:154
 msgid "The VM moved to another host after the job was queued"
 msgstr "La VM a changé d’hôte après la mise en file de la tâche"
 
@@ -6769,17 +6770,17 @@ msgstr "Choisissez le nom du clone dans la liste des noms libres"
 msgid "%(quota)s: cannot create '%(clone_name)s'."
 msgstr "%(quota)s : impossible de créer '%(clone_name)s'."
 
-#: instances/jobs.py:221 instances/jobs.py:675 vmbackups/jobs.py:924
+#: instances/jobs.py:221 instances/jobs.py:675 vmbackups/jobs.py:955
 #, python-format
 msgid "A VM named '%(clone_name)s' already exists"
 msgstr "Une VM nommée '%(clone_name)s' existe déjà"
 
-#: instances/jobs.py:223 vmbackups/jobs.py:926
+#: instances/jobs.py:223 vmbackups/jobs.py:957
 #, python-format
 msgid "The VM name '%(clone_name)s' is longer than 64 characters"
 msgstr "Le nom de VM '%(clone_name)s' dépasse 64 caractères"
 
-#: instances/jobs.py:226 vmbackups/jobs.py:928
+#: instances/jobs.py:226 vmbackups/jobs.py:959
 #, python-format
 msgid "The VM name '%(clone_name)s' contains invalid characters"
 msgstr "Le nom de VM '%(clone_name)s' contient des caractères non valides"
@@ -6937,12 +6938,12 @@ msgid "Clone VM"
 msgstr "Cloner la VM"
 
 #: instances/jobs.py:685 instances/jobs.py:692 instances/jobs.py:1215
-#: vmbackups/jobs.py:381 vmbackups/jobs.py:1092 vmbackups/jobs.py:1342
-#: vmbackups/jobs.py:1542 vmbackups/jobs.py:1718
+#: vmbackups/jobs.py:412 vmbackups/jobs.py:1123 vmbackups/jobs.py:1377
+#: vmbackups/jobs.py:1577 vmbackups/jobs.py:1753
 msgid "Copying disks"
 msgstr "Copie des disques"
 
-#: instances/jobs.py:744 vmbackups/jobs.py:465
+#: instances/jobs.py:744 vmbackups/jobs.py:496
 msgid "libvirt has no result of the copy"
 msgstr "libvirt n’a aucun résultat de la copie"
 
@@ -6955,7 +6956,7 @@ msgstr ""
 "La copie a échoué : %(error)s. Les systèmes de fichiers de l’invité n’ont pas"
 " pu être dégelés (%(thaw)s) ; dégelez-les avec : virsh domfsthaw %(vm)s"
 
-#: instances/jobs.py:758 instances/jobs.py:850 vmbackups/jobs.py:473
+#: instances/jobs.py:758 instances/jobs.py:850 vmbackups/jobs.py:504
 msgid "The copy failed"
 msgstr "La copie a échoué"
 
@@ -6977,11 +6978,11 @@ msgstr ""
 "Un volume du clone était en cours de création ; vérifiez ces volumes, puis "
 "résolvez cette tâche : %(volumes)s"
 
-#: instances/jobs.py:830 vmbackups/jobs.py:510 vmbackups/jobs.py:1408
+#: instances/jobs.py:830 vmbackups/jobs.py:541 vmbackups/jobs.py:1443
 msgid "The job stopped before the copy started"
 msgstr "La tâche s’est arrêtée avant le début de la copie"
 
-#: instances/jobs.py:837 vmbackups/jobs.py:558
+#: instances/jobs.py:837 vmbackups/jobs.py:589
 msgid "libvirt is still copying the disks"
 msgstr "libvirt copie encore les disques"
 
@@ -7088,13 +7089,13 @@ msgstr ""
 msgid "Each network card needs a network"
 msgstr "Chaque carte réseau a besoin d’un réseau"
 
-#: instances/jobs.py:991 vrtManager/backup.py:388
+#: instances/jobs.py:991 vrtManager/backup.py:408
 #: vrtManager/instance/network.py:42
 #, python-format
 msgid "This host has no network %(name)s"
 msgstr "Cet hôte n’a pas de réseau %(name)s"
 
-#: instances/jobs.py:994 instances/jobs.py:996 vrtManager/backup.py:392
+#: instances/jobs.py:994 instances/jobs.py:996 vrtManager/backup.py:412
 #: vrtManager/instance/network.py:44
 #, python-format
 msgid "This host has no network filter %(name)s"
@@ -7532,9 +7533,9 @@ msgstr ""
 msgid "Can access console without password"
 msgstr "Peut ouvrir la console sans mot de passe"
 
-#: instances/models.py:839 operations/views.py:84
-#: templates/panel_backup.html:20 vmbackups/models.py:112
-#: vmbackups/models.py:250 vmbackups/templates/vmbackups/policy.html:41
+#: instances/models.py:839 operations/views.py:85
+#: templates/panel_backup.html:20 vmbackups/models.py:118
+#: vmbackups/models.py:256 vmbackups/templates/vmbackups/policy.html:41
 msgid "Running"
 msgstr "En cours"
 
@@ -7543,7 +7544,7 @@ msgid "Kept"
 msgstr "Conservation"
 
 #: instances/models.py:839 instances/templates/instances/vm_list.html:64
-#: vmbackups/models.py:112 vmbackups/models.py:250
+#: vmbackups/models.py:118 vmbackups/models.py:256
 #: vmbackups/templates/vmbackups/policy.html:40
 msgid "Skipped"
 msgstr "Ignorée"
@@ -8026,7 +8027,7 @@ msgstr "Acquittée"
 
 #: instances/templates/alarms.html:22
 #: instances/templates/instances/acknowledge.html:3
-#: operations/templates/operations/job.html:108
+#: operations/templates/operations/job.html:111
 #: operations/templates/operations/jobs.html:109 templates/attention.html:45
 #: templates/attention.html:50 templates/attention.html:64
 #: templates/tuning_checks.html:11
@@ -8044,8 +8045,8 @@ msgstr ""
 "ouvrira une nouvelle alarme."
 
 #: instances/templates/alarms.html:23
-#: operations/templates/operations/job.html:148
-#: operations/templates/operations/job.html:166 templates/attention.html:46
+#: operations/templates/operations/job.html:151
+#: operations/templates/operations/job.html:169 templates/attention.html:46
 #: templates/attention.html:49
 msgid "Resolve"
 msgstr "Résoudre"
@@ -8068,7 +8069,7 @@ msgid "Notifications"
 msgstr "Notifications"
 
 #: instances/templates/alarms.html:32
-#: instances/templates/instances/vm_list.html:10 operations/views.py:84
+#: instances/templates/instances/vm_list.html:10 operations/views.py:85
 #: storages/templates/storage.html:131 templates/common/grid_controls.html:9
 msgid "All"
 msgstr "Tout"
@@ -9101,7 +9102,7 @@ msgid "Remote viewer"
 msgstr "Visionneuse distante"
 
 #: instances/templates/instances/access_tab.html:18
-#: operations/templates/operations/job.html:83
+#: operations/templates/operations/job.html:86
 #: operations/templatetags/operations.py:103
 msgctxt "verb"
 msgid "Open"
@@ -10341,7 +10342,7 @@ msgstr "Itinéraire de migration"
 
 #: instances/templates/instances/migrate_tab.html:19
 #: networks/templates/network.html:400
-#: operations/templates/operations/job.html:32
+#: operations/templates/operations/job.html:35
 msgid "To"
 msgstr "Vers"
 
@@ -10401,7 +10402,7 @@ msgid "Transfer settings"
 msgstr "Paramètres de transfert"
 
 #: instances/templates/instances/migrate_tab.html:50
-#: instances/templates/instances/quick_action.html:47 operations/views.py:250
+#: instances/templates/instances/quick_action.html:47 operations/views.py:251
 msgid "Live migration"
 msgstr "Migration à chaud"
 
@@ -10414,7 +10415,7 @@ msgstr ""
 "elle est en pause pendant le transfert."
 
 #: instances/templates/instances/migrate_tab.html:58
-#: instances/templates/instances/quick_action.html:50 operations/views.py:250
+#: instances/templates/instances/quick_action.html:50 operations/views.py:251
 msgid "Auto converge"
 msgstr "Convergence automatique"
 
@@ -10426,7 +10427,7 @@ msgstr ""
 "Ralentit les CPU de l’invité pour que la migration à chaud d’une VM très "
 "sollicitée puisse aboutir. Uniquement avec « Migration à chaud »."
 
-#: instances/templates/instances/migrate_tab.html:63 operations/views.py:250
+#: instances/templates/instances/migrate_tab.html:63 operations/views.py:251
 msgid "Compressed"
 msgstr "Compressée"
 
@@ -10440,7 +10441,7 @@ msgstr ""
 msgid "Can lose data"
 msgstr "Risque de perte de données"
 
-#: instances/templates/instances/migrate_tab.html:74 operations/views.py:255
+#: instances/templates/instances/migrate_tab.html:74 operations/views.py:256
 msgid "Unsafe migration"
 msgstr "Migration non sécurisée"
 
@@ -11217,7 +11218,7 @@ msgstr "%(keep)s conservés"
 #: instances/templates/instances/snapshot_schedules.html:17
 #: templates/panel_backup.html:38
 #: vmbackups/templates/vmbackups/policies.html:30
-#: vmbackups/templates/vmbackups/vm_tab.html:45 vmbackups/views.py:388
+#: vmbackups/templates/vmbackups/vm_tab.html:45 vmbackups/views.py:396
 msgid "Disabled"
 msgstr "Désactivé"
 
@@ -11808,7 +11809,7 @@ msgstr "Instantané"
 #: instances/templates/instances/snapshot_schedule.html:23
 #: instances/templates/instances/snapshot_schedules.html:11
 #: instances/views/inventory.py:103 interfaces/templates/interface.html:46
-#: networks/templates/network.html:51 operations/views.py:131
+#: networks/templates/network.html:51 operations/views.py:132
 #: storages/templates/storage.html:96
 #: vmbackups/templates/vmbackups/index.html:97
 #: vmbackups/templates/vmbackups/index.html:123
@@ -11818,7 +11819,7 @@ msgid "State"
 msgstr "État"
 
 #: instances/templates/instances/snapshot_schedule.html:25
-#: operations/views.py:127 vmbackups/templates/vmbackups/policy.html:57
+#: operations/views.py:128 vmbackups/templates/vmbackups/policy.html:57
 #: vmbackups/templates/vmbackups/policy.html:71
 msgid "Job"
 msgstr "Tâche"
@@ -14913,42 +14914,42 @@ msgstr ""
 msgid "%(phase)s (over its time limit)"
 msgstr "%(phase)s (délai dépassé)"
 
-#: operations/jobs.py:66
+#: operations/jobs.py:69
 msgid "Waiting for recovery"
 msgstr "En attente de récupération"
 
-#: operations/jobs.py:196
+#: operations/jobs.py:207
 msgid "This form was already submitted for another request; reload the page"
 msgstr ""
 "Ce formulaire a déjà été envoyé pour une autre requête ; rechargez la page"
 
-#: operations/jobs.py:202
+#: operations/jobs.py:213
 msgid "The form has no valid submission key; reload the page"
 msgstr "Le formulaire n’a pas de clé d’envoi valide ; rechargez la page"
 
-#: operations/jobs.py:248
+#: operations/jobs.py:260
 msgid "This job cannot be cancelled once it has started"
 msgstr "Cette tâche ne peut plus être annulée une fois démarrée"
 
-#: operations/jobs.py:254
+#: operations/jobs.py:266
 msgid "The job has already ended"
 msgstr "La tâche est déjà terminée"
 
-#: operations/jobs.py:311
+#: operations/jobs.py:323
 #, python-format
 msgid "%(kind)s: %(resource)s"
 msgstr "%(kind)s : %(resource)s"
 
-#: operations/jobs.py:316
+#: operations/jobs.py:328
 msgid "No reason was given"
 msgstr "Aucune raison n’a été donnée"
 
-#: operations/jobs.py:318
+#: operations/jobs.py:330
 #, python-format
 msgid "Job ended uncertain: %(job)s"
 msgstr "Issue de la tâche incertaine : %(job)s"
 
-#: operations/jobs.py:319
+#: operations/jobs.py:331
 #, python-format
 msgid ""
 "Job #%(id)s (%(job)s) ended uncertain; it keeps what it holds until a "
@@ -14957,50 +14958,50 @@ msgstr ""
 "L’issue de la tâche #%(id)s (%(job)s) est incertaine ; elle garde ce qu’elle "
 "occupe jusqu’à ce qu’un superutilisateur la résolve sur sa page. %(error)s"
 
-#: operations/jobs.py:322
+#: operations/jobs.py:334
 #, python-format
 msgid "Job failed: %(job)s"
 msgstr "Échec de la tâche : %(job)s"
 
-#: operations/jobs.py:323
+#: operations/jobs.py:335
 #, python-format
 msgid "Job #%(id)s (%(job)s) failed: %(error)s"
 msgstr "La tâche #%(id)s (%(job)s) a échoué : %(error)s"
 
-#: operations/jobs.py:339
+#: operations/jobs.py:351
 msgid "Choose succeeded or failed"
 msgstr "Choisissez « réussie » ou « échouée »"
 
-#: operations/jobs.py:342
+#: operations/jobs.py:354
 msgid "Write a note on what was checked"
 msgstr "Notez ce qui a été vérifié"
 
-#: operations/jobs.py:346
+#: operations/jobs.py:358
 msgid "Only an uncertain job can be resolved"
 msgstr "Seule une tâche incertaine peut être résolue"
 
-#: operations/jobs.py:382
+#: operations/jobs.py:394
 msgid "Change"
 msgstr "Modifier"
 
-#: operations/jobs.py:394
+#: operations/jobs.py:406
 msgid "No completion was recorded. Verify the resource before retrying."
 msgstr ""
 "Aucune fin n’a été enregistrée. Vérifiez la ressource avant de réessayer."
 
-#: operations/jobs.py:401
+#: operations/jobs.py:413
 msgid "Reconcile VM inventory"
 msgstr "Synchroniser l’inventaire des VM"
 
-#: operations/jobs.py:418 templates/panel_backup.html:7
+#: operations/jobs.py:430 templates/panel_backup.html:7
 msgid "Panel backup"
 msgstr "Sauvegarde du panneau"
 
-#: operations/jobs.py:429
+#: operations/jobs.py:441
 msgid "Backup timer did not start."
 msgstr "Le minuteur de sauvegarde n’a pas démarré."
 
-#: operations/jobs.py:445
+#: operations/jobs.py:457
 #, python-format
 msgid "Task failed (%(error)s). Check the application logs."
 msgstr ""
@@ -15022,122 +15023,130 @@ msgstr ""
 "Le processus de travail est indisponible. Voici le dernier état enregistré. "
 "L’hôte travaille peut-être encore."
 
-#: operations/templates/operations/job.html:36
+#: operations/templates/operations/job.html:28
+msgid "Starts by itself after another job:"
+msgstr "Démarre automatiquement après une autre tâche :"
+
+#: operations/templates/operations/job.html:28
+msgid "one of another user"
+msgstr "celle d’un autre utilisateur"
+
+#: operations/templates/operations/job.html:39
 msgid "The VM is now on"
 msgstr "La VM est maintenant sur"
 
-#: operations/templates/operations/job.html:37
+#: operations/templates/operations/job.html:40
 msgid "Transfer"
 msgstr "Transfert"
 
-#: operations/templates/operations/job.html:38
+#: operations/templates/operations/job.html:41
 msgid "Disk copies"
 msgstr "Copies de disques"
 
-#: operations/templates/operations/job.html:47
+#: operations/templates/operations/job.html:50
 msgid "Backup verified"
 msgstr "Sauvegarde vérifiée"
 
-#: operations/templates/operations/job.html:57
+#: operations/templates/operations/job.html:60
 msgid "Cancel job form"
 msgstr "Formulaire d’annulation de la tâche"
 
-#: operations/templates/operations/job.html:60
+#: operations/templates/operations/job.html:63
 #: operations/templatetags/operations.py:102
 #, python-format
 msgid "Cancel %(job)s? It stops where it is."
 msgstr "Annuler %(job)s ? La tâche s’arrête là où elle en est."
 
-#: operations/templates/operations/job.html:60
+#: operations/templates/operations/job.html:63
 #: operations/templatetags/operations.py:101
 msgid "Cancel the job"
 msgstr "Annuler la tâche"
 
-#: operations/templates/operations/job.html:73
+#: operations/templates/operations/job.html:76
 #: operations/templates/operations/jobs.html:89
 #: vmbackups/templates/vmbackups/state.html:1
 msgid "Progress"
 msgstr "Progression"
 
-#: operations/templates/operations/job.html:86
+#: operations/templates/operations/job.html:89
 msgid "Results"
 msgstr "Résultats"
 
-#: operations/templates/operations/job.html:95
+#: operations/templates/operations/job.html:98
 msgid "Trimmed"
 msgstr "Nettoyé (trim)"
 
-#: operations/templates/operations/job.html:97
+#: operations/templates/operations/job.html:100
 msgid "trimmed"
 msgstr "nettoyé (trim)"
 
-#: operations/templates/operations/job.html:101
+#: operations/templates/operations/job.html:104
 msgid "Left behind"
 msgstr "Laissé en place"
 
-#: operations/templates/operations/job.html:109
+#: operations/templates/operations/job.html:112
 msgid "The job stays failed, but is no longer counted in red, for any user."
 msgstr ""
 "La tâche reste en échec, mais n’est plus comptée en rouge, pour aucun "
 "utilisateur."
 
-#: operations/templates/operations/job.html:112
+#: operations/templates/operations/job.html:115
 #, python-format
 msgid "Acknowledged by %(user)s, %(when)s"
 msgstr "Acquittée par %(user)s, %(when)s"
 
-#: operations/templates/operations/job.html:114
+#: operations/templates/operations/job.html:117
 msgid "Resolution"
 msgstr "Résolution"
 
-#: operations/templates/operations/job.html:126 operations/views.py:130
+#: operations/templates/operations/job.html:129 operations/views.py:131
 msgid "Started"
 msgstr "Démarrée"
 
-#: operations/templates/operations/job.html:126
+#: operations/templates/operations/job.html:129
 #, python-format
 msgid "queued for %(time)s"
 msgstr "en file d’attente pendant %(time)s"
 
-#: operations/templates/operations/job.html:138 operations/views.py:131
+#: operations/templates/operations/job.html:141 operations/views.py:132
 msgid "Finished"
 msgstr "Terminée"
 
-#: operations/templates/operations/job.html:138
+#: operations/templates/operations/job.html:141
 #, python-format
 msgid "ran for %(time)s"
 msgstr "exécutée en %(time)s"
 
-#: operations/templates/operations/job.html:149
+#: operations/templates/operations/job.html:152
 msgid "Record what you checked; the job is marked succeeded or failed."
 msgstr ""
 "Notez ce que vous avez vérifié ; la tâche est marquée réussie ou échouée."
 
-#: operations/templates/operations/job.html:152
+#: operations/templates/operations/job.html:155
 msgid "Resolve job form"
 msgstr "Formulaire de résolution de la tâche"
 
-#: operations/templates/operations/job.html:155
+#: operations/templates/operations/job.html:158
 msgid "Outcome"
 msgstr "Issue"
 
-#: operations/templates/operations/job.html:157
+#: operations/templates/operations/job.html:160
 msgid "Succeeded"
 msgstr "Réussie"
 
-#: operations/templates/operations/job.html:162
+#: operations/templates/operations/job.html:165
 msgid "What you checked"
 msgstr "Ce que vous avez vérifié"
 
-#: operations/templates/operations/job.html:173
+#: operations/templates/operations/job.html:176
 msgid "Retry verification"
 msgstr "Relancer la vérification"
 
-#: operations/templates/operations/job.html:175
+#: operations/templates/operations/job.html:178
 msgid "Parent job"
 msgstr "Tâche parente"
 
-#: operations/templates/operations/job.html:177
+#: operations/templates/operations/job.html:180
 msgid "Related jobs"
 msgstr "Tâches liées"
 
@@ -15352,27 +15361,27 @@ msgstr ""
 msgid "%(label)s is %(state)s on this resource (since %(since)s)."
 msgstr "%(label)s est %(state)s sur cette ressource (depuis %(since)s)."
 
-#: operations/views.py:85
+#: operations/views.py:86
 msgid "Scheduled"
 msgstr "Planifiées"
 
-#: operations/views.py:127
+#: operations/views.py:128
 msgid "Resource"
 msgstr "Ressource"
 
-#: operations/views.py:243
+#: operations/views.py:244
 msgid "Deleted host"
 msgstr "Hôte supprimé"
 
-#: operations/views.py:248
+#: operations/views.py:249
 msgid "Shut off"
 msgstr "Éteinte"
 
-#: operations/views.py:253
+#: operations/views.py:254
 msgid "Paused for the transfer"
 msgstr "En pause pendant le transfert"
 
-#: operations/views.py:275
+#: operations/views.py:279
 msgid "Checking backup status"
 msgstr "Vérification de l’état de la sauvegarde"
 
@@ -15400,18 +15409,18 @@ msgstr ""
 "La récupération n’a pas pu lire l’état de la tâche pendant une heure ; "
 "vérifiez la VM, puis résolvez cette tâche"
 
-#: operations/worker.py:455
+#: operations/worker.py:461
 #, python-format
 msgid "Alert delivery failed via %(channels)s."
 msgstr "Échec de l’envoi de l’alerte via %(channels)s."
 
-#: operations/worker.py:545
+#: operations/worker.py:551
 msgid "The worker stopped before the job changed anything"
 msgstr ""
 "Le processus de travail s’est arrêté avant que la tâche ne modifie quoi que "
 "ce soit"
 
-#: operations/worker.py:581
+#: operations/worker.py:587
 msgid "Monitoring job on host"
 msgstr "Suivi de la tâche sur l’hôte"
 
@@ -16026,7 +16035,7 @@ msgstr ""
 "Une ISO ou une image disque (qcow2, raw) à une adresse http ou https qui "
 "indique sa taille. L’hôte du panneau la télécharge."
 
-#: storages/templates/create_stg_vol_block.html:96 vmbackups/forms.py:69
+#: storages/templates/create_stg_vol_block.html:96 vmbackups/forms.py:78
 msgid "Volume name"
 msgstr "Nom du volume"
 
@@ -16767,6 +16776,10 @@ msgstr "Instantané le plus ancien"
 #: templates/attention.html:35
 msgid "A snapshot grows with every write and slows the disk."
 msgstr "Un instantané grossit à chaque écriture et ralentit le disque."
+
+#: templates/attention.html:42
+msgid "Backup queued"
+msgstr "Sauvegarde en file d’attente"
 
 #: templates/attention.html:42
 msgid "queued"
@@ -17638,12 +17651,12 @@ msgstr ""
 "Aucun hôte de la cible de sauvegarde n’a la mémoire libre, et un pool de "
 "stockage du même nom que celui de la VM, pour une copie"
 
-#: vmbackups/extras.py:84 vmbackups/models.py:15
+#: vmbackups/extras.py:84 vmbackups/models.py:16
 msgid "The job was cancelled"
 msgstr "La tâche a été annulée"
 
-#: vmbackups/forms.py:23 vmbackups/forms.py:45 vmbackups/forms.py:67
-#: vmbackups/forms.py:96
+#: vmbackups/forms.py:23 vmbackups/forms.py:54 vmbackups/forms.py:76
+#: vmbackups/forms.py:105
 msgid "Compute"
 msgstr "Hôte"
 
@@ -17659,15 +17672,28 @@ msgstr "Aucun pool actif de type répertoire ou NFS disponible"
 msgid "Unable to load pools"
 msgstr "Impossible de charger les pools"
 
+#: vmbackups/forms.py:45 vmbackups/templates/vmbackups/target.html:59
+#: vmbackups/templates/vmbackups/target.html:65
+msgid "Backups at once"
+msgstr "Sauvegardes simultanées"
+
 #: vmbackups/forms.py:46
+msgid ""
+"More wait in Jobs and start by themselves. Several at once share the "
+"storage's speed."
+msgstr ""
+"Les autres attendent dans les tâches et démarrent d’elles-mêmes. Plusieurs à "
+"la fois se partagent la vitesse du stockage."
+
+#: vmbackups/forms.py:55
 msgid "Storage pool for the disks"
 msgstr "Pool de stockage des disques"
 
-#: vmbackups/forms.py:47
+#: vmbackups/forms.py:56
 msgid "Connect the network"
 msgstr "Connecter le réseau"
 
-#: vmbackups/forms.py:48
+#: vmbackups/forms.py:57
 msgid ""
 "The restored guest keeps the VM's addresses and host name: connected beside "
 "the VM, they clash."
@@ -17675,85 +17701,85 @@ msgstr ""
 "L’invité restauré garde les adresses et le nom d’hôte de la VM : connecté en "
 "même temps qu’elle, il entre en conflit."
 
-#: vmbackups/forms.py:50
+#: vmbackups/forms.py:59
 msgid "Start after restore"
 msgstr "Démarrer après la restauration"
 
-#: vmbackups/forms.py:89
+#: vmbackups/forms.py:98
 msgid "Every VM of a host"
 msgstr "Toutes les VM d’un hôte"
 
-#: vmbackups/forms.py:89
+#: vmbackups/forms.py:98
 msgid "These VMs"
 msgstr "Ces VM"
 
-#: vmbackups/forms.py:89
+#: vmbackups/forms.py:98
 msgid "Every VM with a tag"
 msgstr "Toutes les VM portant une étiquette"
 
-#: vmbackups/forms.py:90
+#: vmbackups/forms.py:99
 msgid "Which VMs"
 msgstr "Quelles VM"
 
-#: vmbackups/forms.py:96 vmbackups/templates/vmbackups/vm_tab.html:24
+#: vmbackups/forms.py:105 vmbackups/templates/vmbackups/vm_tab.html:24
 msgid "Backup target"
 msgstr "Cible de sauvegarde"
 
-#: vmbackups/forms.py:97
+#: vmbackups/forms.py:106
 msgid "Backups kept per VM"
 msgstr "Sauvegardes conservées par VM"
 
-#: vmbackups/forms.py:98
+#: vmbackups/forms.py:107
 msgid "Weekly backups kept"
 msgstr "Sauvegardes hebdomadaires conservées"
 
-#: vmbackups/forms.py:98
+#: vmbackups/forms.py:107
 msgid "Monthly backups kept"
 msgstr "Sauvegardes mensuelles conservées"
 
-#: vmbackups/forms.py:99
+#: vmbackups/forms.py:108
 msgid "A full backup every N backups"
 msgstr "Une sauvegarde complète toutes les N sauvegardes"
 
-#: vmbackups/forms.py:100
+#: vmbackups/forms.py:109
 msgid "Restore tests a week"
 msgstr "Tests de restauration par semaine"
 
-#: vmbackups/forms.py:100
+#: vmbackups/forms.py:109
 msgid "Copy to a second target"
 msgstr "Copier vers une seconde cible"
 
-#: vmbackups/forms.py:101
+#: vmbackups/forms.py:110
 msgid "Copies kept per VM"
 msgstr "Copies conservées par VM"
 
-#: vmbackups/forms.py:101
+#: vmbackups/forms.py:110
 msgid "Weekly copies kept"
 msgstr "Copies hebdomadaires conservées"
 
-#: vmbackups/forms.py:102
+#: vmbackups/forms.py:111
 msgid "Monthly copies kept"
 msgstr "Copies mensuelles conservées"
 
-#: vmbackups/forms.py:103 vmbackups/templates/vmbackups/vm_tab.html:32
+#: vmbackups/forms.py:112 vmbackups/templates/vmbackups/vm_tab.html:32
 msgid "Require frozen file systems"
 msgstr "Exiger des systèmes de fichiers figés"
 
-#: vmbackups/forms.py:126
+#: vmbackups/forms.py:135
 msgid ""
 "Also the newest backup of each of the N newest weeks that have one; 0: none"
 msgstr ""
 "Également la dernière sauvegarde de chacune des N dernières semaines qui en "
 "ont une ; 0 : aucune"
 
-#: vmbackups/forms.py:127
+#: vmbackups/forms.py:136
 msgid ""
 "Also the newest backup of each of the N newest months that have one; 0: none"
 msgstr ""
 "Également la dernière sauvegarde de chacun des N derniers mois qui en ont une"
 " ; 0 : aucune"
 
-#: vmbackups/forms.py:133
+#: vmbackups/forms.py:142
 msgid ""
 "Each restores one VM's newest backup under another name with its network "
 "unplugged, starts it, waits for its guest agent and removes it. At most one a"
@@ -17763,11 +17789,11 @@ msgstr ""
 "débranché, la démarre, attend son agent invité et la supprime. Un par jour au"
 " plus ; 0 : aucun"
 
-#: vmbackups/forms.py:135
+#: vmbackups/forms.py:144
 msgid "No copies"
 msgstr "Aucune copie"
 
-#: vmbackups/forms.py:137
+#: vmbackups/forms.py:146
 msgid ""
 "Such as an NFS share at another site. Each VM's newest backup is copied there"
 " as a full one, by a host that has a pool of both targets."
@@ -17776,7 +17802,7 @@ msgstr ""
 "chaque VM y est copiée en version complète, par un hôte qui a un pool des "
 "deux cibles."
 
-#: vmbackups/forms.py:139
+#: vmbackups/forms.py:148
 msgid ""
 "1: every backup is full. Above 1, the backups between copy only what changed "
 "(running VMs with qcow2 disks)."
@@ -17785,29 +17811,29 @@ msgstr ""
 "intermédiaires ne copient que ce qui a changé (VM en cours d’exécution avec "
 "disques qcow2)."
 
-#: vmbackups/forms.py:149
+#: vmbackups/forms.py:158
 msgid "Choose the VMs to back up"
 msgstr "Choisissez les VM à sauvegarder"
 
-#: vmbackups/forms.py:162 vmbackups/jobs.py:118
+#: vmbackups/forms.py:171 vmbackups/jobs.py:118
 msgid "Choose the cluster backup pool."
 msgstr "Choisissez le pool de sauvegarde du cluster."
 
-#: vmbackups/forms.py:164 vmbackups/jobs.py:124
+#: vmbackups/forms.py:173 vmbackups/jobs.py:124
 #, python-format
 msgid "Backup target %(target)s has no storage pool on %(compute)s"
 msgstr ""
 "La cible de sauvegarde %(target)s n’a pas de pool de stockage sur %(compute)s"
 
-#: vmbackups/forms.py:169
+#: vmbackups/forms.py:178
 msgid "Choose another target than the backups' own."
 msgstr "Choisissez une autre cible que celle des sauvegardes."
 
-#: vmbackups/forms.py:171
+#: vmbackups/forms.py:180
 msgid "No host has a storage pool of both targets."
 msgstr "Aucun hôte n’a de pool de stockage des deux cibles."
 
-#: vmbackups/forms.py:177
+#: vmbackups/forms.py:186
 msgid "Keep one backup at least"
 msgstr "Conservez au moins une sauvegarde"
 
@@ -17857,29 +17883,35 @@ msgstr ""
 "L’agent invité ne répond pas : les systèmes de fichiers ne peuvent pas être "
 "figés"
 
-#: vmbackups/jobs.py:198
+#: vmbackups/jobs.py:151
+msgid "The backup target was removed after the job was queued"
+msgstr ""
+"La cible de sauvegarde a été supprimée après la mise en file d’attente de la "
+"tâche"
+
+#: vmbackups/jobs.py:215
 msgid ""
 "The VM's NVRAM file changed while it was backed up; back the VM up again"
 msgstr ""
 "Le fichier NVRAM de la VM a changé pendant sa sauvegarde ; sauvegardez de "
 "nouveau la VM"
 
-#: vmbackups/jobs.py:249
+#: vmbackups/jobs.py:266
 msgid "The VM started while its disks were copied; back it up again"
 msgstr ""
 "La VM a démarré pendant la copie de ses disques ; sauvegardez-la de nouveau"
 
-#: vmbackups/jobs.py:315
+#: vmbackups/jobs.py:332
 msgid "Backup Virtual Machine"
 msgstr "Sauvegarder la machine virtuelle"
 
-#: vmbackups/jobs.py:357
+#: vmbackups/jobs.py:385
 msgid "The schedule's window ended before the backup could start"
 msgstr ""
 "La fenêtre de la planification s’est terminée avant que la sauvegarde ne "
 "puisse démarrer"
 
-#: vmbackups/jobs.py:359
+#: vmbackups/jobs.py:387
 #, python-format
 msgid ""
 "%(compute)s went into maintenance before the scheduled backup could start"
@@ -17887,17 +17919,17 @@ msgstr ""
 "%(compute)s est passé en maintenance avant que la sauvegarde planifiée ne "
 "puisse démarrer"
 
-#: vmbackups/jobs.py:401 vmbackups/jobs.py:474 vmbackups/jobs.py:1362
+#: vmbackups/jobs.py:432 vmbackups/jobs.py:505 vmbackups/jobs.py:1397
 msgid "Writing the backup's files"
 msgstr "Écriture des fichiers de la sauvegarde"
 
-#: vmbackups/jobs.py:486
+#: vmbackups/jobs.py:517
 msgid "The guest's file systems could not be thawed; trying again"
 msgstr ""
 "Les systèmes de fichiers de l’invité n’ont pas pu être dégelés ; nouvelle "
 "tentative"
 
-#: vmbackups/jobs.py:535
+#: vmbackups/jobs.py:566
 #, python-format
 msgid ""
 "The VM is no longer on the host the job ran on; check these volumes of the "
@@ -17906,7 +17938,7 @@ msgstr ""
 "La VM n’est plus sur l’hôte où la tâche s’est exécutée ; vérifiez ces volumes"
 " de la cible de sauvegarde, puis résolvez cette tâche : %(volumes)s"
 
-#: vmbackups/jobs.py:552 vmbackups/jobs.py:1414
+#: vmbackups/jobs.py:583 vmbackups/jobs.py:1449
 #, python-format
 msgid ""
 "A disk was being copied when the job stopped; check these volumes of the "
@@ -17915,7 +17947,7 @@ msgstr ""
 "Un disque était en cours de copie quand la tâche s’est arrêtée ; vérifiez ces"
 " volumes de la cible de sauvegarde, puis résolvez cette tâche : %(volumes)s"
 
-#: vmbackups/jobs.py:562
+#: vmbackups/jobs.py:593
 #, python-format
 msgid ""
 "Another backup runs on the VM; check these volumes of the backup target, then"
@@ -17924,7 +17956,7 @@ msgstr ""
 "Une autre sauvegarde est en cours sur la VM ; vérifiez ces volumes de la "
 "cible de sauvegarde, puis résolvez cette tâche : %(volumes)s"
 
-#: vmbackups/jobs.py:568
+#: vmbackups/jobs.py:599
 #, python-format
 msgid ""
 "libvirt has no result of the copy; check these volumes of the backup target, "
@@ -17933,148 +17965,148 @@ msgstr ""
 "libvirt n’a aucun résultat de la copie ; vérifiez ces volumes de la cible de "
 "sauvegarde, puis résolvez cette tâche : %(volumes)s"
 
-#: vmbackups/jobs.py:576 vmbackups/jobs.py:1418
+#: vmbackups/jobs.py:607 vmbackups/jobs.py:1453
 msgid "The job stopped before the copy ended"
 msgstr "La tâche s’est arrêtée avant la fin de la copie"
 
-#: vmbackups/jobs.py:583
+#: vmbackups/jobs.py:614
 #, python-format
 msgid "The backup's files could not be written: %(error)s"
 msgstr "Les fichiers de la sauvegarde n’ont pas pu être écrits : %(error)s"
 
-#: vmbackups/jobs.py:603
+#: vmbackups/jobs.py:634
 #, python-format
 msgid "No host of backup target %(target)s reaches its storage pool"
 msgstr ""
 "Aucun hôte de la cible de sauvegarde %(target)s n’atteint son pool de "
 "stockage"
 
-#: vmbackups/jobs.py:660 vmbackups/templates/vmbackups/delete_form.html:15
+#: vmbackups/jobs.py:691 vmbackups/templates/vmbackups/delete_form.html:15
 msgid "Delete backup"
 msgstr "Supprimer la sauvegarde"
 
-#: vmbackups/jobs.py:680
+#: vmbackups/jobs.py:711
 msgid "This backup is being made; cancel its job to stop it"
 msgstr ""
 "Cette sauvegarde est en cours de création ; annulez sa tâche pour l’arrêter"
 
-#: vmbackups/jobs.py:682 vmbackups/jobs.py:699
+#: vmbackups/jobs.py:713 vmbackups/jobs.py:730
 msgid "Later backups depend on this one; delete them first"
 msgstr ""
 "Des sauvegardes ultérieures dépendent de celle-ci ; supprimez-les d’abord"
 
-#: vmbackups/jobs.py:697
+#: vmbackups/jobs.py:728
 msgid "The backup is no longer beyond what its schedule keeps; it is kept"
 msgstr ""
 "La sauvegarde ne dépasse plus ce que sa planification conserve ; elle est "
 "gardée"
 
-#: vmbackups/jobs.py:716
+#: vmbackups/jobs.py:747
 msgid "The job stopped before the deletion began"
 msgstr "La tâche s’est arrêtée avant le début de la suppression"
 
-#: vmbackups/jobs.py:739 vmbackups/jobs.py:957
+#: vmbackups/jobs.py:770 vmbackups/jobs.py:988
 #, python-format
 msgid "The backup taken %(time)s builds on a backup that is gone"
 msgstr "La sauvegarde du %(time)s repose sur une sauvegarde qui n’existe plus"
 
-#: vmbackups/jobs.py:757
+#: vmbackups/jobs.py:788
 msgid "Verify backup"
 msgstr "Vérifier la sauvegarde"
 
-#: vmbackups/jobs.py:768
+#: vmbackups/jobs.py:799
 msgid "Only a ready backup can be verified"
 msgstr "Seule une sauvegarde prête peut être vérifiée"
 
-#: vmbackups/jobs.py:803
+#: vmbackups/jobs.py:834
 msgid "Reading the backup's files"
 msgstr "Lecture des fichiers de la sauvegarde"
 
-#: vmbackups/jobs.py:833 vmbackups/jobs.py:896
+#: vmbackups/jobs.py:864 vmbackups/jobs.py:927
 #, python-format
 msgid "The backup is damaged: %(damage)s"
 msgstr "La sauvegarde est endommagée : %(damage)s"
 
-#: vmbackups/jobs.py:840 vmbackups/jobs.py:875 vmbackups/jobs.py:941
+#: vmbackups/jobs.py:871 vmbackups/jobs.py:906 vmbackups/jobs.py:972
 #, python-format
 msgid "The backup's file %(name)s is missing from the target"
 msgstr "Le fichier %(name)s de la sauvegarde manque dans la cible"
 
-#: vmbackups/jobs.py:844 vmbackups/jobs.py:846 vmbackups/jobs.py:850
-#: vmbackups/jobs.py:877 vmbackups/jobs.py:882 vmbackups/jobs.py:944
-#: vmbackups/jobs.py:946
+#: vmbackups/jobs.py:875 vmbackups/jobs.py:877 vmbackups/jobs.py:881
+#: vmbackups/jobs.py:908 vmbackups/jobs.py:913 vmbackups/jobs.py:975
+#: vmbackups/jobs.py:977
 #, python-format
 msgid "The backup's file %(name)s differs from the one written"
 msgstr "Le fichier %(name)s de la sauvegarde diffère de celui qui a été écrit"
 
-#: vmbackups/jobs.py:853
+#: vmbackups/jobs.py:884
 #, python-format
 msgid "The backup's file %(name)s is not a %(format)s file"
 msgstr "Le fichier %(name)s de la sauvegarde n’est pas un fichier %(format)s"
 
-#: vmbackups/jobs.py:860
+#: vmbackups/jobs.py:891
 #, python-format
 msgid "The backup's file %(name)s builds on another file"
 msgstr "Le fichier %(name)s de la sauvegarde repose sur un autre fichier"
 
-#: vmbackups/jobs.py:861
+#: vmbackups/jobs.py:892
 #, python-format
 msgid "The backup's file %(name)s does not build on %(base)s"
 msgstr "Le fichier %(name)s de la sauvegarde ne repose pas sur %(base)s"
 
-#: vmbackups/jobs.py:866
+#: vmbackups/jobs.py:897
 #, python-format
 msgid "The backup's file %(name)s changed since its first verification"
 msgstr ""
 "Le fichier %(name)s de la sauvegarde a changé depuis sa première vérification"
 
-#: vmbackups/jobs.py:900
+#: vmbackups/jobs.py:931
 msgid "The verification stopped before it ended; verify the backup again"
 msgstr ""
 "La vérification s’est arrêtée avant la fin ; vérifiez de nouveau la "
 "sauvegarde"
 
-#: vmbackups/jobs.py:971
+#: vmbackups/jobs.py:1002
 #, python-format
 msgid "The backup's TPM state file %(name)s is not a plain file name"
 msgstr ""
 "Le fichier d’état TPM %(name)s de la sauvegarde n’est pas un simple nom de "
 "fichier"
 
-#: vmbackups/jobs.py:983 vmbackups/templates/vmbackups/restore.html:8
+#: vmbackups/jobs.py:1014 vmbackups/templates/vmbackups/restore.html:8
 msgid "Restore backup"
 msgstr "Restaurer la sauvegarde"
 
-#: vmbackups/jobs.py:1017
+#: vmbackups/jobs.py:1048
 #, python-format
 msgid "%(quota)s: cannot restore %(name)s"
 msgstr "%(quota)s : impossible de restaurer %(name)s"
 
-#: vmbackups/jobs.py:1024 vmbackups/jobs.py:1489 vmbackups/jobs.py:1683
+#: vmbackups/jobs.py:1055 vmbackups/jobs.py:1524 vmbackups/jobs.py:1718
 msgid "Only a ready backup is restored"
 msgstr "Seule une sauvegarde prête peut être restaurée"
 
-#: vmbackups/jobs.py:1062
+#: vmbackups/jobs.py:1093
 #, python-format
 msgid "A VM named %(name)s exists on %(compute)s"
 msgstr "Une VM nommée %(name)s existe sur %(compute)s"
 
-#: vmbackups/jobs.py:1070 vmbackups/jobs.py:1535 vmbackups/jobs.py:1714
+#: vmbackups/jobs.py:1101 vmbackups/jobs.py:1570 vmbackups/jobs.py:1749
 #, python-format
 msgid "This host has no active directory storage pool %(pool)s"
 msgstr "Cet hôte n’a pas de pool de stockage actif de type répertoire %(pool)s"
 
-#: vmbackups/jobs.py:1088
+#: vmbackups/jobs.py:1119
 #, python-format
 msgid "The NVRAM file %(path)s exists already"
 msgstr "Le fichier NVRAM %(path)s existe déjà"
 
-#: vmbackups/jobs.py:1128 vmbackups/jobs.py:1154
+#: vmbackups/jobs.py:1159 vmbackups/jobs.py:1185
 #, python-format
 msgid "The VM was restored; it did not start: %(error)s"
 msgstr "La VM a été restaurée ; elle n’a pas démarré : %(error)s"
 
-#: vmbackups/jobs.py:1158 vmbackups/jobs.py:1642
+#: vmbackups/jobs.py:1189 vmbackups/jobs.py:1677
 #, python-format
 msgid ""
 "A disk was being copied when the job stopped; check this volume, then resolve"
@@ -18083,7 +18115,7 @@ msgstr ""
 "Un disque était en cours de copie quand la tâche s’est arrêtée ; vérifiez ce "
 "volume, puis résolvez cette tâche : %(volumes)s"
 
-#: vmbackups/jobs.py:1163 vmbackups/jobs.py:1648
+#: vmbackups/jobs.py:1194 vmbackups/jobs.py:1683
 #, python-format
 msgid ""
 "Storage pool %(pool)s is not active; the restore's copies in it are removed "
@@ -18092,36 +18124,36 @@ msgstr ""
 "Le pool de stockage %(pool)s n’est pas actif ; les copies de la restauration "
 "qu’il contient seront supprimées quand il le sera"
 
-#: vmbackups/jobs.py:1177
+#: vmbackups/jobs.py:1208
 msgid "The VM was not defined; its copies were removed"
 msgstr "La VM n’a pas été définie ; ses copies ont été supprimées"
 
-#: vmbackups/jobs.py:1194
+#: vmbackups/jobs.py:1225
 msgid "Test restore"
 msgstr "Tester la restauration"
 
-#: vmbackups/jobs.py:1214
+#: vmbackups/jobs.py:1245
 msgid "Waiting for the guest"
 msgstr "Attente de l’invité"
 
-#: vmbackups/jobs.py:1217
+#: vmbackups/jobs.py:1248
 msgid "Removing the copy"
 msgstr "Suppression de la copie"
 
-#: vmbackups/jobs.py:1222
+#: vmbackups/jobs.py:1253
 msgid "The restore test failed"
 msgstr "Le test de restauration a échoué"
 
-#: vmbackups/jobs.py:1236
+#: vmbackups/jobs.py:1267
 msgid "The restored VM did not stay running"
 msgstr "La VM restaurée n’est pas restée en marche"
 
-#: vmbackups/jobs.py:1239
+#: vmbackups/jobs.py:1270
 #, python-format
 msgid "The guest started: its agent answered after %(seconds)d seconds"
 msgstr "L’invité a démarré : son agent a répondu après %(seconds)d secondes"
 
-#: vmbackups/jobs.py:1241
+#: vmbackups/jobs.py:1272
 #, python-format
 msgid ""
 "The VM ran for %(minutes)d minutes; without a guest agent the panel cannot "
@@ -18130,51 +18162,51 @@ msgstr ""
 "La VM a tourné %(minutes)d minutes ; sans agent invité, le panneau ne peut "
 "pas en dire plus"
 
-#: vmbackups/jobs.py:1244
+#: vmbackups/jobs.py:1275
 #, python-format
 msgid "The guest agent did not answer within %(minutes)d minutes"
 msgstr "L’agent invité n’a pas répondu en %(minutes)d minutes"
 
-#: vmbackups/jobs.py:1269
+#: vmbackups/jobs.py:1300
 msgid "The restore test stopped before it ended; the copy is removed"
 msgstr ""
 "Le test de restauration s’est arrêté avant la fin ; la copie est supprimée"
 
-#: vmbackups/jobs.py:1289
+#: vmbackups/jobs.py:1320
 msgid "Copy backup"
 msgstr "Copier la sauvegarde"
 
-#: vmbackups/jobs.py:1302
+#: vmbackups/jobs.py:1337
 msgid "Only a ready backup can be copied"
 msgstr "Seule une sauvegarde prête peut être copiée"
 
-#: vmbackups/jobs.py:1304
+#: vmbackups/jobs.py:1339
 msgid "The backup is in this target already"
 msgstr "La sauvegarde est déjà dans cette cible"
 
-#: vmbackups/jobs.py:1307
+#: vmbackups/jobs.py:1342
 #, python-format
 msgid "No host has a storage pool of both %(first)s and %(second)s"
 msgstr ""
 "Aucun hôte n’a de pool de stockage à la fois de %(first)s et de %(second)s"
 
-#: vmbackups/jobs.py:1394
+#: vmbackups/jobs.py:1429
 #, python-format
 msgid "No host reaches the storage pools of both %(first)s and %(second)s"
 msgstr ""
 "Aucun hôte n’atteint les pools de stockage de %(first)s et de %(second)s"
 
-#: vmbackups/jobs.py:1432
+#: vmbackups/jobs.py:1467
 msgid "Shut the VM down to restore a backup over it"
 msgstr "Arrêtez la VM pour restaurer une sauvegarde par-dessus"
 
-#: vmbackups/jobs.py:1435
+#: vmbackups/jobs.py:1470
 msgid "The VM has snapshots; delete them to restore a backup over it"
 msgstr ""
 "La VM a des instantanés ; supprimez-les pour restaurer une sauvegarde par-"
 "dessus"
 
-#: vmbackups/jobs.py:1440
+#: vmbackups/jobs.py:1475
 #, python-format
 msgid ""
 "The VM's disks (%(now)s) are not the backup's (%(then)s); restore it as a new"
@@ -18183,7 +18215,7 @@ msgstr ""
 "Les disques de la VM (%(now)s) ne sont pas ceux de la sauvegarde (%(then)s) ;"
 " restaurez-la en nouvelle VM ou un seul disque"
 
-#: vmbackups/jobs.py:1444
+#: vmbackups/jobs.py:1479
 #, python-format
 msgid ""
 "The backup's disk %(dev)s is larger than the VM's now; restore it as a new VM"
@@ -18191,41 +18223,41 @@ msgstr ""
 "Le disque %(dev)s de la sauvegarde est plus grand que celui de la VM ; "
 "restaurez-la en nouvelle VM"
 
-#: vmbackups/jobs.py:1447
+#: vmbackups/jobs.py:1482
 msgid "The VM's UEFI firmware changed since the backup; restore it as a new VM"
 msgstr ""
 "Le firmware UEFI de la VM a changé depuis la sauvegarde ; restaurez-la en "
 "nouvelle VM"
 
-#: vmbackups/jobs.py:1449
+#: vmbackups/jobs.py:1484
 msgid "The VM's TPM changed since the backup; restore it as a new VM"
 msgstr ""
 "Le TPM de la VM a changé depuis la sauvegarde ; restaurez-la en nouvelle VM"
 
-#: vmbackups/jobs.py:1480
+#: vmbackups/jobs.py:1515
 msgid "Restore backup over the VM"
 msgstr "Restaurer la sauvegarde sur la VM"
 
-#: vmbackups/jobs.py:1493
+#: vmbackups/jobs.py:1528
 msgid "The backup's VM is no longer in the panel; restore it as a new VM"
 msgstr ""
 "La VM de la sauvegarde n’est plus dans le panneau ; restaurez-la en nouvelle "
 "VM"
 
-#: vmbackups/jobs.py:1525
+#: vmbackups/jobs.py:1560
 msgid "The VM's disks changed after the job was queued"
 msgstr "Les disques de la VM ont changé après la mise en file de la tâche"
 
-#: vmbackups/jobs.py:1559
+#: vmbackups/jobs.py:1594
 msgid "The VM changed while its backup was copied; it keeps its disks"
 msgstr ""
 "La VM a changé pendant la copie de sa sauvegarde ; elle garde ses disques"
 
-#: vmbackups/jobs.py:1562
+#: vmbackups/jobs.py:1597
 msgid "Replacing the VM's disks"
 msgstr "Remplacement des disques de la VM"
 
-#: vmbackups/jobs.py:1622
+#: vmbackups/jobs.py:1657
 msgid ""
 "The VM moved to another host; check its disks and the restore's copies, then "
 "resolve this job"
@@ -18233,7 +18265,7 @@ msgstr ""
 "La VM a changé d’hôte ; vérifiez ses disques et les copies de la "
 "restauration, puis résolvez cette tâche"
 
-#: vmbackups/jobs.py:1635
+#: vmbackups/jobs.py:1670
 msgid ""
 "The VM was started while its disks were being replaced; check its disks, then"
 " resolve this job"
@@ -18241,26 +18273,26 @@ msgstr ""
 "La VM a été démarrée pendant le remplacement de ses disques ; vérifiez-les, "
 "puis résolvez cette tâche"
 
-#: vmbackups/jobs.py:1653
+#: vmbackups/jobs.py:1688
 msgid "The VM keeps its disks; the restore's copies were removed"
 msgstr ""
 "La VM garde ses disques ; les copies de la restauration ont été supprimées"
 
-#: vmbackups/jobs.py:1665
+#: vmbackups/jobs.py:1700
 msgid "Restore a disk of a backup"
 msgstr "Restaurer un disque d’une sauvegarde"
 
-#: vmbackups/jobs.py:1676
+#: vmbackups/jobs.py:1711
 #, python-format
 msgid "The backup has no disk %(dev)s"
 msgstr "La sauvegarde n’a pas de disque %(dev)s"
 
-#: vmbackups/jobs.py:1686
+#: vmbackups/jobs.py:1721
 #, python-format
 msgid "%(name)s is not a volume name"
 msgstr "%(name)s n’est pas un nom de volume"
 
-#: vmbackups/jobs.py:1746
+#: vmbackups/jobs.py:1781
 #, python-format
 msgid ""
 "The disk was being copied when the job stopped; check this volume, then "
@@ -18269,15 +18301,15 @@ msgstr ""
 "Le disque était en cours de copie quand la tâche s’est arrêtée ; vérifiez ce "
 "volume, puis résolvez cette tâche : %(volume)s"
 
-#: vmbackups/jobs.py:1749
+#: vmbackups/jobs.py:1784
 msgid "The disk was not restored"
 msgstr "Le disque n’a pas été restauré"
 
-#: vmbackups/jobs.py:1770 vmbackups/templates/vmbackups/target.html:24
+#: vmbackups/jobs.py:1805 vmbackups/templates/vmbackups/target.html:24
 msgid "Read backups from target"
 msgstr "Lire les sauvegardes de la cible"
 
-#: vmbackups/jobs.py:1839
+#: vmbackups/jobs.py:1874
 #, python-format
 msgid ""
 "Not read, as a file of the backup is missing, changed or unreadable: "
@@ -18286,25 +18318,25 @@ msgstr ""
 "Non lues, car un fichier de la sauvegarde est manquant, modifié ou illisible "
 ": %(names)s"
 
-#: vmbackups/jobs.py:1855
+#: vmbackups/jobs.py:1890
 msgid "Check backup target"
 msgstr "Vérifier la cible de sauvegarde"
 
-#: vmbackups/jobs.py:1892
+#: vmbackups/jobs.py:1927
 #, python-format
 msgid "Backups missing from %(target)s"
 msgstr "Sauvegardes absentes de %(target)s"
 
-#: vmbackups/jobs.py:1893 vmbackups/jobs.py:1895
+#: vmbackups/jobs.py:1928 vmbackups/jobs.py:1930
 #, python-format
 msgid "Files of these backups are missing from the target: %(backups)s"
 msgstr "Des fichiers de ces sauvegardes manquent dans la cible : %(backups)s"
 
-#: vmbackups/models.py:112 vmbackups/templates/vmbackups/policy.html:38
+#: vmbackups/models.py:118 vmbackups/templates/vmbackups/policy.html:38
 msgid "Backed up"
 msgstr "Sauvegardée"
 
-#: vmbackups/models.py:250
+#: vmbackups/models.py:256
 msgid "Passed"
 msgstr "Réussi"
 
@@ -18849,11 +18881,20 @@ msgstr ""
 "La cible est dans le pool de stockage %(pool)s : ses sauvegardes seront "
 "perdues avec ce stockage."
 
-#: vmbackups/templates/vmbackups/target.html:60
+#: vmbackups/templates/vmbackups/target.html:68
+#, python-format
+msgid ""
+"The panel runs %(worker_slots)s jobs at once, at most half of them on one "
+"host (Worker Concurrency on the Settings page)."
+msgstr ""
+"Le panneau exécute %(worker_slots)s tâches à la fois, au plus la moitié sur "
+"un même hôte (Tâches simultanées sur la page Paramètres)."
+
+#: vmbackups/templates/vmbackups/target.html:75
 msgid "Add a host's storage pool"
 msgstr "Ajouter le pool de stockage d’un hôte"
 
-#: vmbackups/templates/vmbackups/target.html:62
+#: vmbackups/templates/vmbackups/target.html:77
 msgid ""
 "The pool must be the same directory as the target's other pools, as an NFS "
 "share mounted on each host."
@@ -18861,13 +18902,13 @@ msgstr ""
 "Le pool doit être le même répertoire que les autres pools de la cible, par "
 "exemple un partage NFS monté sur chaque hôte."
 
-#: vmbackups/templates/vmbackups/target.html:76
+#: vmbackups/templates/vmbackups/target.html:91
 msgid "Delete this backup target? Its storage pools stay on the hosts."
 msgstr ""
 "Supprimer cette cible de sauvegarde ? Ses pools de stockage restent sur les "
 "hôtes."
 
-#: vmbackups/templates/vmbackups/target.html:76
+#: vmbackups/templates/vmbackups/target.html:91
 msgid "Delete target"
 msgstr "Supprimer la cible"
 
@@ -19005,60 +19046,70 @@ msgstr ""
 
 #: vmbackups/views.py:176
 #, python-format
+msgid "%(target)s takes %(count)s backups at once."
+msgstr "%(target)s accepte %(count)s sauvegardes à la fois."
+
+#: vmbackups/views.py:177
+#, python-format
+msgid "%(target)s takes one backup at a time."
+msgstr "%(target)s accepte une sauvegarde à la fois."
+
+#: vmbackups/views.py:183
+#, python-format
 msgid "VM owners with the backup permission may now use %(target)s."
 msgstr ""
 "Les propriétaires de VM ayant l’autorisation de sauvegarde peuvent maintenant"
 " utiliser %(target)s."
 
-#: vmbackups/views.py:177
+#: vmbackups/views.py:184
 #, python-format
 msgid "Only superusers use %(target)s now."
 msgstr "Seuls les superutilisateurs utilisent maintenant %(target)s."
 
-#: vmbackups/views.py:212
+#: vmbackups/views.py:220
 msgid "Choose a backup target"
 msgstr "Choisissez une cible de sauvegarde"
 
-#: vmbackups/views.py:415
+#: vmbackups/views.py:423
 #, python-format
 msgid "The backup of %(vm)s taken %(time)s is being deleted."
 msgstr "La sauvegarde de %(vm)s du %(time)s est en cours de suppression."
 
-#: vmbackups/views.py:522
+#: vmbackups/views.py:530
 #, python-format
 msgid "%(n)s backed up"
 msgstr "%(n)s sauvegardées"
 
-#: vmbackups/views.py:522
+#: vmbackups/views.py:530
 #, python-format
 msgid "%(n)s running"
 msgstr "%(n)s en cours"
 
-#: vmbackups/views.py:523
+#: vmbackups/views.py:531
 #, python-format
 msgid "%(n)s failed"
 msgstr "%(n)s en échec"
 
-#: vmbackups/views.py:523
+#: vmbackups/views.py:531
 #, python-format
 msgid "%(n)s skipped"
 msgstr "%(n)s ignorées"
 
-#: vmbackups/views.py:563 vmbackups/views.py:607
+#: vmbackups/views.py:571 vmbackups/views.py:615
 #, python-format
 msgid "Backup schedule %(name)s is saved."
 msgstr "La planification de sauvegarde %(name)s est enregistrée."
 
-#: vmbackups/views.py:581
+#: vmbackups/views.py:589
 msgid "The schedule has no backup to test yet."
 msgstr "La planification n’a pas encore de sauvegarde à tester."
 
-#: vmbackups/views.py:583
+#: vmbackups/views.py:591
 #, python-format
 msgid "The restore of %(vm)s is being tested."
 msgstr "La restauration de %(vm)s est en cours de test."
 
-#: vmbackups/views.py:596
+#: vmbackups/views.py:604
 #, python-format
 msgid "Backup schedule %(name)s is deleted; its backups stay."
 msgstr ""
@@ -19180,7 +19231,7 @@ msgstr ""
 "Le fichier NVRAM %(path)s n’est pas dans le répertoire NVRAM %(dir)s de "
 "libvirt et ne peut pas être copié"
 
-#: vrtManager/backup.py:246
+#: vrtManager/backup.py:266
 #, python-format
 msgid ""
 "Storage pool %(pool)s has %(free).1f GiB free; the backup needs %(size).1f "
@@ -19190,7 +19241,7 @@ msgstr ""
 "nécessite %(size).1f GiB (les disques copiés, plus %(percent)g%% de ceux-ci, "
 "au moins %(minimum)g GiB)"
 
-#: vrtManager/backup.py:259
+#: vrtManager/backup.py:279
 #, python-format
 msgid ""
 "The file %(name)s read back from the backup target differs from the one "
@@ -19199,7 +19250,7 @@ msgstr ""
 "Le fichier %(name)s relu depuis la cible de sauvegarde diffère de celui qui a"
 " été écrit"
 
-#: vrtManager/backup.py:375
+#: vrtManager/backup.py:395
 #, python-format
 msgid ""
 "This host cannot run the VM's emulator %(emulator)s with machine type "
@@ -19208,17 +19259,17 @@ msgstr ""
 "Cet hôte ne peut pas exécuter l’émulateur %(emulator)s de la VM avec le type "
 "de machine %(machine)s : %(error)s"
 
-#: vrtManager/backup.py:379
+#: vrtManager/backup.py:399
 #, python-format
 msgid "This host has no firmware %(loader)s"
 msgstr "Cet hôte n’a pas de firmware %(loader)s"
 
-#: vrtManager/backup.py:385
+#: vrtManager/backup.py:405
 #, python-format
 msgid "This host offers no TPM 2.0 %(model)s: install swtpm on it"
 msgstr "Cet hôte ne propose pas de TPM 2.0 %(model)s : installez-y swtpm"
 
-#: vrtManager/backup.py:390
+#: vrtManager/backup.py:410
 #, python-format
 msgid "This host has no bridge %(name)s"
 msgstr "Cet hôte n’a pas de pont %(name)s"

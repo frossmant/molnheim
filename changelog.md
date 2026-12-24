@@ -4,6 +4,10 @@
 
 ### Fixes
 
+- Queue a backup by hand while its target takes another one, and start it by itself when the target is free. It was refused. The VM is not held while it waits.
+- Set how many backups a backup target takes at once on its page (1 by default). The free-space check counts what the other running backups are yet to write.
+- Offer no new VM in the empty VM list of a host in maintenance.
+- Tick "Require frozen file systems" by default for a backup by hand when the guest agent answers.
 - Update the image's locked packages, which were behind conf/requirements.txt.
 
 - Read dark themes throughout: the inventory tree, chart legends, alerts and outline buttons kept a light theme's colours.

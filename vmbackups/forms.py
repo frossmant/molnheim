@@ -8,7 +8,7 @@ from instances.models import Instance
 
 from vrtManager.backup import TARGET_TYPES
 
-from .models import BackupPolicy, both_targets
+from .models import BackupPolicy, BackupTarget, both_targets
 
 
 def offer_pools(field, types=()):
@@ -36,6 +36,15 @@ class TargetPoolForm(forms.Form):
         })
         if target is not None:
             self.fields["compute"].queryset = Compute.objects.exclude(backuptargetpool__target=target)
+
+
+class TargetLimitForm(forms.ModelForm):
+    class Meta:
+        model = BackupTarget
+        fields = ["max_backups"]
+        labels = {"max_backups": _("Backups at once")}
+        help_texts = {"max_backups": _("More wait in Jobs and start by themselves. Several at once share the storage's "
+                                       "speed.")}
 
 
 class RestoreForm(forms.Form):

@@ -4,6 +4,11 @@
 
 ### Fixes
 
+- Install patches from Health, Patches (once allowed under Administration, Patch management): the security patches or all of them on the chosen VMs and hosts, or chosen patches of one. SUSE Multi-Linux Manager or Uyuni installs them; the panel takes a snapshot of the VM first and restarts it if a patch needs it, when asked to. A host must be in maintenance.
+- Three or more findings with one cause are one line of the Needs attention list. It opens to each of them, and can be acknowledged as a whole.
+- Choose the hosts whose hardware is read over SSH on the Settings page, under Monitoring, or on the host's form. The ones `MOLNHEIM_HARDWARE_HOSTS` named are taken over by the update; the variable is no longer used.
+- Show administrators what a new installation still lacks, on the dashboard, until all of it is done or the list is hidden.
+- Tell storage space from disk I/O on the dashboard: what is used in the storage pools, and what the VMs read and write in MB/s and IOPS, each with its graph.
 - A new VM is made in the panel at the right, beside the page it was asked from, as a host is added. Opened by its address, or in a new tab, it is a page as before.
 - Set how fast the backups into a target copy at most, together (Backup targets, Load on the storage). It holds for running VMs, also for a backup under way.
 - A schedule's backup that failed is tried again 15 minutes later, up to three times in its six hours. The notice of a failure tells when.
@@ -11,7 +16,7 @@
 - Backups under way show their present speed and the time left on the Health and Backups pages and on the VM's page.
 - Pages load faster: the bundled nginx compresses pages, styles and scripts, browsers keep styles and scripts until an update changes them, and the inventory and the Backups page ask the database once for all VMs and hosts instead of once for each.
 - Back up a running VM that has a TPM. Its TPM state is read just before and just after the moment the disks are taken at, and the backup fails when the guest changed it between them.
-- Connect SUSE Multi-Linux Manager (SUSE Manager) or Uyuni under Administration, Patch management, and see which patches the VMs and hosts miss: on Health, Patches, with the CVEs of the security patches, on the pages of the VMs and hosts, in Needs attention and in notifications. The rules can ask for missing patches too. The panel only reads: it installs nothing.
+- Connect SUSE Multi-Linux Manager (SUSE Manager) or Uyuni under Administration, Patch management, and see which patches the VMs and hosts miss: on Health, Patches, with the CVEs of the security patches, on the pages of the VMs and hosts, in Needs attention and in notifications. The rules can ask for missing patches too.
 - Tell on the Health page which hosts with NFS storage have no low limit for unwritten data (`vm.dirty_bytes`), with the commands that set one. A backup could fill many GiB of a host's memory, and libvirt then waited until the NAS had it all. It is read over SSH from the hosts in `MOLNHEIM_HARDWARE_HOSTS`.
 - Leave the vCPUs and Memory size columns out of the VM lists: the CPU and Memory columns show both. The host is not repeated under the name while its column is shown.
 - Do not show a host as unreachable while one of its VMs is slow to answer. A backup to slow storage can keep QEMU from answering for minutes; the panel no longer asks a VM for anything its QEMU must answer while a job works on it, does not measure the host's storage meanwhile, and keeps what the host itself told. The host's pages open at once, also those of its pools, devices and network filters.

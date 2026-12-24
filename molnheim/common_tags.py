@@ -104,6 +104,12 @@ BINARY_UNITS = ("B", "KiB", "MiB", "GiB", "TiB", "PiB")
 
 
 @register.filter
+def rate(value):
+    """MB/s, with a decimal while it is small."""
+    return formats.number_format(round(value) if value >= 100 else value, 0 if value >= 100 else 1)
+
+
+@register.filter
 def pool_usage(pool):
     size, free = pool.get("size"), pool.get("free")
     if not isinstance(size, (int, float)) or not isinstance(free, (int, float)) or not size or not 0 <= free <= size:

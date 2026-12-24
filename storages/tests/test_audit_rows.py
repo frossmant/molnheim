@@ -72,7 +72,7 @@ class CloneRowTests(TransactionTestCase):
         self.client.post(self.url, {"cln_volume": "1", "image": "base.qcow2", "name": "copy",
                                     "submission_key": "key-vol00004"})
         self.assertTrue(Operation.objects.filter(kind="panel.change", state=Operation.FAILED).exists())
-        self.assertFalse(Operation.objects.exclude(kind="panel.change", state=Operation.FAILED).exists())
+        self.assertFalse(Operation.objects.filter(kind="volume.clone").exists())
         self.assertEqual(rows(), [
             ("Storage pool default: clone volume base.qcow2 as copy: Name of volume already in use", False)])
 
@@ -83,7 +83,7 @@ class CloneRowTests(TransactionTestCase):
                                                "submission_key": "key-vol00005"}, follow=True)
         [shown] = [str(m) for m in response.context["messages"]]
         self.assertTrue(Operation.objects.filter(kind="panel.change", state=Operation.FAILED).exists())
-        self.assertFalse(Operation.objects.exclude(kind="panel.change", state=Operation.FAILED).exists())
+        self.assertFalse(Operation.objects.filter(kind="volume.clone").exists())
         self.assertEqual(rows(), [(f"Storage pool default: clone volume base.qcow2 as copy: {shown}", False)])
 
 

@@ -51,8 +51,7 @@ UNITS = {"c": "°C", "°c": "°C", "degrees c": "°C", "rpm": "RPM", "volts": "V
 
 
 def enabled(host):
-    names = os.getenv("MOLNHEIM_HARDWARE_HOSTS", "").split(",")
-    return host.type == CONN_SSH and any(n.strip() in ("*", host.name) for n in names if n.strip())
+    return host.type == CONN_SSH and host.watch_hardware
 
 
 def controller(text):

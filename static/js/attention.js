@@ -8,7 +8,9 @@
         const list = document.getElementById('health-list'), fresh = page.getElementById('health-list');
         if (!fresh) return location.reload();  // nothing is left
         if (list.contains(document.activeElement) && document.activeElement !== document.body) return;  // about to be pressed
+        const open = [...list.querySelectorAll('.health-group:has(> details[open])')].map(group => group.dataset.group);
         list.replaceChildren(...fresh.childNodes);
+        for (const group of list.querySelectorAll('.health-group')) group.querySelector('details').open = open.includes(group.dataset.group);
         healthFilters.update();
     }
     pollWhileVisible(EVERY, () => {

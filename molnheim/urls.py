@@ -12,13 +12,14 @@ from drf_spectacular.utils import extend_schema
 from rest_framework.decorators import api_view
 from rest_framework.exceptions import NotFound
 
-from appsettings.views import appsettings
+from appsettings.setup import hide as hide_setup
+from appsettings.views import appsettings, watch_hardware
 from computes import cluster
 from storages.views import storage_pools
 from console.views import console
 from molnheim.metrics import metrics
 from instances import forecast, remediation, rule_views, tuning, workspace
-from instances.attention import acknowledge_snapshots, acknowledge_unwritten, attention
+from instances.attention import acknowledge_many, acknowledge_snapshots, acknowledge_unwritten, attention
 from instances.dashboard import alarms, dashboard, diagnostics
 from operations import views as operations_views
 
@@ -36,6 +37,7 @@ urlpatterns = [
     path("storage-pools/", storage_pools, name="storage_pools"),
     path("tuning/", tuning.tuning, name="tuning"),
     path("tuning/storage/", forecast.storage, name="storage_forecast"),
+    path("attention/acknowledge/<slug:kind>/", acknowledge_many, name="acknowledge_many"),
     path("attention/snapshots/<int:pk>/", acknowledge_snapshots, name="acknowledge_snapshots"),
     path("attention/unwritten/<int:pk>/", acknowledge_unwritten, name="acknowledge_unwritten"),
     path("tuning/host-qemu/", tuning.host_qemu, name="tuning_host_qemu"),
@@ -59,6 +61,8 @@ urlpatterns = [
     path("admin/", include(("admin.urls", "admin"), namespace="admin")),
     path("accounts/", include("accounts.urls")),
     path("appsettings/", appsettings, name="appsettings"),
+    path("appsettings/hardware/", watch_hardware, name="watch_hardware"),
+    path("appsettings/setup/hide/", hide_setup, name="hide_setup"),
     path("computes/", include("computes.urls")),
     path("console/<int:compute_id>/<str:uuid>/", console, name="console"),
     path("datasource/", include("datasource.urls")),

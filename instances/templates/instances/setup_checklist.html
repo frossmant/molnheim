@@ -1,0 +1,15 @@
+{% load i18n %}{# what the installation still lacks (appsettings.setup) #}
+<section class="card mb-3" id="setup-checklist" aria-labelledby="setup-title">
+  <div class="card-header d-flex flex-wrap align-items-center gap-2">
+    <h2 class="h6 mb-0" id="setup-title">{% trans "Finish setting up" %}</h2>
+    <span class="small text-body-secondary">{% blocktrans with done=setup.done all=setup.all %}{{ done }} of {{ all }} done{% endblocktrans %}</span>
+    <form method="post" action="{% url 'hide_setup' %}" class="ms-auto">{% csrf_token %}<button class="btn btn-sm btn-link" title="{% trans "Settings, General shows it again." %}">{% trans "Hide" %}</button></form>
+  </div>
+  <div class="card-body">
+    <div class="progress mb-3" role="progressbar" aria-labelledby="setup-title" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ setup.percent }}" style="height:.4rem"><div class="progress-bar" style="width:{{ setup.percent }}%"></div></div>
+    <ul class="setup-steps list-unstyled mb-0">{% for step in setup.steps %}
+      <li{% if step.done %} class="done"{% endif %}><i class="bi {% if step.done %}bi-check-circle-fill text-success{% else %}bi-circle{% endif %}" aria-hidden="true"></i>
+        <span>{% if step.done %}{{ step.title }}<span class="visually-hidden"> · {% trans "done" %}</span>{% else %}<a href="{{ step.url }}"{% if step.panel %} data-vm-panel="{{ step.title }}" data-panel-name=""{% endif %}>{{ step.title }}</a><small>{{ step.text }}</small>{% endif %}</span></li>{% endfor %}
+    </ul>
+  </div>
+</section>

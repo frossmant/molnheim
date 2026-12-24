@@ -30,10 +30,9 @@ Current active profile: virtual-host
 """
 
 
-@patch.dict("os.environ", MOLNHEIM_HARDWARE_HOSTS="lab")
 class LiveTests(TestCase):
     def setUp(self):
-        self.host = Compute.objects.create(type=2, hostname="192.0.2.1", name="lab", login="root")
+        self.host = Compute.objects.create(type=2, hostname="192.0.2.1", name="lab", login="root", watch_hardware=True)
         self.url = reverse("compute_live", args=[self.host.pk])
 
     def test_usage(self):
@@ -54,8 +53,9 @@ class LiveTests(TestCase):
         self.client.force_login(User.objects.create_user("viewer"))
         self.assertEqual(self.client.get(self.url, {"sample": 1}).status_code, 403)
         self.client.force_login(User.objects.create_superuser("operator", password="x"))
-        with patch.dict("os.environ", MOLNHEIM_HARDWARE_HOSTS=""):
-            self.assertEqual(self.client.get(self.url, {"sample": 1}).status_code, 404)
+        Compute.objects.update(watch_hardware=False)
+        self.assertEqual(self.client.get(self.url, {"sample": 1}).status_code, 404)
+        Compute.objects.update(watch_hardware=True)
         self.assertContains(self.client.get(self.url), "pause-live")
         probe.assert_not_called()
         response = self.client.get(self.url, {"sample": 1})

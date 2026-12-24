@@ -684,6 +684,7 @@ class HostSample(models.Model):
     memory = models.PositiveSmallIntegerField(null=True)
     storage = models.PositiveSmallIntegerField(null=True)  # space used in the fullest active pool, %
     disk_io = models.FloatField(null=True)  # what its VMs read and write together, MB/s
+    disk_iops = models.FloatField(null=True)  # and in how many requests a second
     # how large the host is: what the levels of the dashboard weigh cpu and memory by
     cores = models.PositiveIntegerField(null=True)
     ram = models.BigIntegerField(null=True)  # bytes

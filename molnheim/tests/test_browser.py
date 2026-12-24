@@ -18,6 +18,7 @@ from appsettings.models import AppSettings
 from computes.models import Cluster, Compute
 from instances.models import HostSample, Instance, PoolSample, SnapshotPolicy, VMSample
 from operations.models import Operation
+from patches.models import PatchServer, PatchState
 from vmbackups.models import BackupPolicy, BackupTarget
 from vrtManager.connection import CONN_SOCKET, wvmConnect
 
@@ -396,6 +397,37 @@ class BrowserTests(StaticLiveServerTestCase):
         page.click("#workspace-saved button")
         page.locator("#workspace-saved", has_text="✓").wait_for()
         self.assertEqual(UserAttributes.objects.get(user=self.user).density, "comfortable")
+
+    def test_findings_of_one_cause_are_a_line_that_opens(self):
+        for n in range(3):
+            Instance.objects.create(compute=self.host, name=f"old{n}", uuid=f"old-{n}", oldest_snapshot=timezone.now() - timezone.timedelta(days=60))
+        page = self.open("phone")
+        page.goto(self.live_server_url + reverse("attention"))
+        group = page.locator(".health-group", has_text="Old snapshots")
+        self.assertEqual(group.locator("[data-count]").inner_text(), "3")
+        self.assertFalse(group.locator(".attention-row").first.is_visible())
+        group.locator("summary").click()
+        self.assertEqual({key: value for key, value in page.evaluate(CHECK).items() if value}, {})
+        group.locator(".attention-row").first.get_by_role("button", name="Acknowledge").click()  # two are left, no group any more
+        group.wait_for(state="detached")
+        self.assertEqual(page.locator(".attention-row[data-item=snapshots]").count(), 2)
+        self.assertEqual(page.problems, [])
+
+    def test_what_a_filter_hides_is_not_installed(self):
+        PatchServer.objects.create(url="https://manager.example.com", username="u", password="p", installs=True, read_at=timezone.now(), tried_at=timezone.now())
+        other = Compute.objects.create(name="kvm02", hostname="192.0.2.99", type=1, login="u", password="p", customer="Example", datacenter="Site", cluster="Main")
+        moved = Instance.objects.create(compute=other, name="far01", uuid="far-1")
+        for n, vm in enumerate((self.vm, moved)):
+            PatchState.objects.create(system=n, name=vm.name, instance=vm, security=1, read_at=timezone.now())
+        page = self.open("light")
+        page.goto(self.live_server_url + reverse("patches:index"))
+        self.assertTrue(page.is_disabled("#install-button"))
+        page.check("#install-all-shown")
+        self.assertEqual(page.inner_text("#install-button").strip(), "Install 2")
+        page.select_option("[data-filter=host]", "kvm02")
+        self.assertEqual(page.inner_text("#install-button").strip(), "Install 1")
+        self.assertEqual({key: value for key, value in page.evaluate(CHECK).items() if value}, {})
+        self.assertEqual(page.problems, [])
 
     def test_a_vms_settings_open_beside_the_health_page(self):
         page = self.open("dark")

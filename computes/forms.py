@@ -105,7 +105,7 @@ class HostForm(ComputeTagsMixin, forms.ModelForm):
 
     class Meta:
         model = Compute
-        fields = ["type", "name", "hostname", "login", "password", "details", "migration_address", "migration_tls", "gstfsd_key"]
+        fields = ["type", "name", "hostname", "login", "password", "details", "migration_address", "migration_tls", "gstfsd_key", "watch_hardware"]
         widgets = {"password": forms.PasswordInput(), "gstfsd_key": forms.PasswordInput()}
         labels = {"login": _("Login"), "password": _("SASL password"), "details": _("Description")}
         help_texts = {"details": _("Shown on the hosts list")}

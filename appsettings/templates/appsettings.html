@@ -88,5 +88,19 @@
     </div>
 </form>
 {% endif %}
+{% if ssh_hosts %}
+<section class="card mb-3" id="hardware" aria-labelledby="hardware-heading">
+    <div class="card-header"><h2 class="h5 mb-0" id="hardware-heading">{% trans "Hardware of the hosts" %}</h2></div>
+    <form method="post" action="{% url 'watch_hardware' %}" class="card-body">{% csrf_token %}
+        <p class="small text-body-secondary">{% trans "The panel reads temperatures, fans, disks and power supplies over SSH, and the host's limit for unwritten data. It opens the live statistics too. It runs fixed commands that read, and changes nothing. Install sensors, ipmiutil or ipmitool on the host for the sensors." %}</p>
+        <div class="d-flex flex-wrap column-gap-4 row-gap-2 mb-3">
+        {% for host in ssh_hosts %}<div class="form-check form-switch"><input type="hidden" name="shown" value="{{ host.pk }}">
+            <input class="form-check-input" type="checkbox" role="switch" name="host" value="{{ host.pk }}" id="watch-{{ host.pk }}"{% if host.watch_hardware %} checked{% endif %}>
+            <label class="form-check-label" for="watch-{{ host.pk }}">{{ host.name }}</label></div>{% endfor %}
+        </div>
+        <div class="d-flex justify-content-end"><button class="btn btn-primary">{% trans "Save" %}</button></div>
+    </form>
+</section>
+{% endif %}
 </div>
 {% endblock %}

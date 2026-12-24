@@ -257,7 +257,6 @@ The CPU, memory and storage limits are on **Settings → Monitoring**. Their env
 | `MOLNHEIM_MEMORY_THRESHOLD` | 90 | Host memory usage (%) |
 | `MOLNHEIM_STORAGE_THRESHOLD` | 85 | Active storage pool usage (%) |
 | `MOLNHEIM_CERT_WARNING_DAYS` | 30 | Days before certificate expiration |
-| `MOLNHEIM_HARDWARE_HOSTS` | empty | Comma-separated compute names or `*` for all SSH hosts |
 | `MOLNHEIM_TEMPERATURE_THRESHOLD` | 85 | Upper bound in °C for each temperature sensor |
 
 **Diagnostics** downloads a ZIP containing the build, database type, worker status, thresholds, job counts, certificate warning count and anonymous host resource readings. It excludes names, addresses, identifiers, raw logs, hardware inventory, credentials, notes, cloud-init and VM XML.
@@ -300,12 +299,7 @@ The inventory warning triangle identifies an external snapshot limitation detect
 
 Install the tools on the KVM hosts. The configured SSH user needs permission to read the sensors and local BMC. Molnheim uses the host's configured SSH identity and requires a trusted host key. It never prompts for sudo or uses remote BMC passwords.
 
-For example, to enable two registered hosts, set the following in `.env` and recreate the panel container.
-
-```ini
-MOLNHEIM_HARDWARE_HOSTS=kvm01,kvm02
-MOLNHEIM_TEMPERATURE_THRESHOLD=85
-```
+Turn it on for each host under **Administration → Settings → Monitoring → Hardware of the hosts**, or on the host's form. An update from a version that used `MOLNHEIM_HARDWARE_HOSTS` turns it on for the hosts named there; the variable is not read after that. `MOLNHEIM_TEMPERATURE_THRESHOLD` in `.env` sets the limit of the temperatures.
 
 Use **Dashboard → Host health → Hardware sensors** or the host’s **Diagnostics** page. Alternatively, run `docker compose exec molnheim molnheim hosts hardware kvm01` to see the last sample. Allow one sampling interval. A missing tool or insufficient permissions can leave readings unavailable.
 
@@ -320,18 +314,24 @@ On the dashboard, select one or more hosts and choose **Apply** to compare their
 
 ### Patches from SUSE Multi-Linux Manager or Uyuni
 
-Under **Administration → Patch management**, connect a SUSE Multi-Linux Manager (SUSE Manager) or Uyuni server. The panel then tells which patches the VMs and hosts registered there miss: on **Health → Patches**, in **Needs attention**, on the pages of the VMs and hosts, and to the notification targets. It only reads, and installs nothing.
+Under **Administration → Patch management**, connect a SUSE Multi-Linux Manager (SUSE Manager) or Uyuni server. The panel then tells which patches the VMs and hosts registered there miss: on **Health → Patches**, in **Needs attention**, on the pages of the VMs and hosts, and to the notification targets.
 
-- Make a user for the panel there, with the API-only and read-only options. The panel sees the systems that user sees. The password is kept in the panel's database, as the hosts' passwords are, and is not shown again.
+- Make a user for the panel there, with the API-only option, and the read-only one too while the panel is to install nothing. The panel sees the systems that user sees. The password is kept in the panel's database, as the hosts' passwords are, and is not shown again.
 - When the server's certificate is signed by its own CA, paste that CA certificate. On the server it is `/srv/www/htdocs/pub/RHN-ORG-TRUSTED-SSL-CERT`. An untrusted certificate is refused.
 - The worker reads every six hours, half an hour after a failed reading, and when **Read now** is pressed. It needs HTTPS from the panel to the server.
 - A VM is found by its UUID, or by its name (`web` or `web.example.com`) when the server does not know it as a guest. A host is found by its name or address in the panel.
 - **Needs attention** lists what misses security patches (a warning) or waits for a restart (a notice). An acknowledged one comes back when another security patch is missing.
+- To install patches from the panel, turn on **Install patches from the panel** and give the user there the right to schedule actions on the systems (it must not be read-only). Then choose VMs and hosts on **Health → Patches**, or single patches on a system's page. Only superusers can.
+  - Each system is a job. Two run at a time and the others wait. The job asks the server to install, follows it there, and reads anew what is missing. It can be cancelled until the system has begun.
+  - **Take a snapshot of the VM first** makes an external snapshot named `before-patches-…`; when that fails, nothing is installed. Delete it when all is well: it grows with every write.
+  - **Restart it if a patch needs it** has the server restart the system when a patch asks for it.
+  - A host must be in maintenance, and it is restarted only while none of its VMs runs.
+  - A system that has not begun within 45 minutes is off or does not report to the server: the installation is withdrawn, and the job fails.
 - Rules can ask for **Missing security patches**, **Missing patches** and **Restart needed after patches**.
 
 ### Live host statistics
 
-Open **Dashboard → Host health → Live statistics** as an administrator. The same SSH host opt-in enables this page. For example, set `MOLNHEIM_HARDWARE_HOSTS=kvm01,kvm02` in the deployment environment and recreate the container. Enable only trusted hosts with verified SSH host keys.
+Open **Dashboard → Host health → Live statistics** as an administrator. It is there for the hosts whose hardware is read (**Settings → Monitoring**). Enable only trusted hosts with verified SSH host keys.
 
 The visible page requests a one-second Linux sample every five seconds. Pause to stop refreshing. Each sample uses one SSH connection. Live per-core, load, memory, swap, filesystem, disk I/O, network and process readings stay out of the database. The process panel shows executable names and lifetime average CPU usage. It omits command arguments. The host needs readable `/proc`, `awk`, `ps`, `df`, `timeout`, `sed` and `head` for full coverage.
 

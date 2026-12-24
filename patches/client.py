@@ -1,4 +1,4 @@
-"""The JSON API of SUSE Multi-Linux Manager and Uyuni (/rhn/manager/api), as far as the panel reads it."""
+"""The JSON API of SUSE Multi-Linux Manager and Uyuni (/rhn/manager/api), as far as the panel uses it."""
 import http.client
 import http.cookiejar
 import json
@@ -19,7 +19,11 @@ class PatchError(Exception):
 
 
 class Refused(PatchError):
-    """The server answered and said no to this question; the others may do."""
+    """The server answered and said no to this question; the others may do. status: of HTTP, 200 when it told why."""
+
+    def __init__(self, message, status=200):
+        super().__init__(message)
+        self.status = status
 
 
 class _NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -28,7 +32,7 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
 
 
 class Client:
-    """A session: with Client(server) as client. Nothing but the sign-in and sign-out is posted."""
+    """A session: with Client(server) as client. Only patches.install posts anything but the sign-in and sign-out."""
 
     def __init__(self, server, timeout=TIMEOUT):
         self.server, self.timeout = server, timeout
@@ -55,6 +59,9 @@ class Client:
     def get(self, method, **params):
         return self._ask(method + ("?" + urllib.parse.urlencode(params) if params else ""))
 
+    def post(self, method, **params):
+        return self._ask(method, body=params)
+
     def _ask(self, path, body=None):
         request = urllib.request.Request(self.server.url + API + path, None if body is None else json.dumps(body).encode(),
                                          {"Content-Type": "application/json", "Accept": "application/json", "User-Agent": "Molnheim"})
@@ -63,7 +70,7 @@ class Client:
                 raw = answer.read(MOST + 1)
         except urllib.error.HTTPError as error:
             if error.code in (400, 401, 403, 404):
-                raise Refused(f"HTTP {error.code} · {path.partition('?')[0]}") from None
+                raise Refused(f"HTTP {error.code} · {path.partition('?')[0]}", error.code) from None
             raise PatchError(f"HTTP {error.code} · {path.partition('?')[0]}") from None
         except urllib.error.URLError as error:
             if isinstance(error.reason, ssl.SSLCertVerificationError):

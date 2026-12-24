@@ -1,0 +1,76 @@
+{% load i18n static common_tags operations %}{# a finding of the Needs attention list; group: the one it is in, if any #}
+{% with row=item.row %}
+<li class="attention-row" data-kind="{{ item.name }}" data-item="{{ item.kind }}" data-name="{{ item.about }}" {% if item.host %}{% include "health_scope.html" with host=item.host %}{% else %}data-scope{% endif %}>
+    <div class="health-level">{% include "health_severity.html" with level=item.level %}</div>
+    <div class="health-what text-break">
+    {% if item.kind == "jobs" %}
+        <a class="fw-semibold" href="{% url 'operations:job' row.pk %}">{% trans row.action %}</a> <span class="health-place">{{ row.display }}</span>
+        <div class="small">{{ item.name }} · {{ row.created_at|when }}</div>
+    {% elif item.kind == "alarms" %}
+        <a class="fw-semibold" href="{% url 'overview' row.compute_id %}">{{ row.compute.name }}</a>
+        <div class="small">{{ item.name }} · {{ row.detail }} · {{ row.opened_at|when }}</div>
+    {% elif item.kind == "filling" %}
+        <strong>{{ row.name }}</strong> <span class="health-place">{% for host in row.hosts %}{{ host.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</span>
+        <div class="small">{{ item.name }} · {% blocktrans count counter=row.left with percent=row.percent %}{{ percent }}% used, full in {{ counter }} day at this pace{% plural %}{{ percent }}% used, full in {{ counter }} days at this pace{% endblocktrans %}</div>
+    {% elif item.kind == "patches" %}
+        <a class="fw-semibold" href="{% if row.instance %}{% url 'instances:instance' row.instance.pk %}{% else %}{% url 'overview' row.compute.pk %}{% endif %}">{% firstof row.instance.name row.compute.name %}</a>{% if row.instance %} <span class="health-place">{{ row.host.name }}</span>{% endif %}
+        <div class="small">{% if row.security %}{% blocktrans count counter=row.security %}{{ counter }} security patch missing{% plural %}{{ counter }} security patches missing{% endblocktrans %}{% if row.reboot %} · {% endif %}{% endif %}{% if row.reboot %}{% trans "Waits for a restart to use installed patches" %}{% endif %}</div>
+    {% elif item.kind == "unwritten" %}
+        <a class="fw-semibold" href="{% url 'overview' row.host.pk %}">{{ row.host.name }}</a>
+        <div class="small">{{ item.name }} · {% blocktrans with size=row.most|binary_size %}Up to {{ size }} written to NFS storage can wait in the host's memory. Large writes, such as a backup, can then keep libvirt from answering for minutes.{% endblocktrans %}</div>
+        <details class="small"><summary>{% trans "How to set a limit" %}</summary>
+            <p class="my-1">{% trans "Run this on the host as root. It works at once, without a restart, and is kept when the host restarts. This finding goes away at the next reading." %}</p>
+            <pre class="border rounded p-2 mb-0 user-select-all">{{ writeback_commands }}</pre></details>
+    {% elif item.kind == "together" %}
+        <strong>{{ row.rule.name }}</strong> <span class="health-place">{{ row.host.name }}</span>
+        <div class="small">{% blocktrans with host=row.host.name %}Together on {{ host }}:{% endblocktrans %} {% for vm in row.vms %}<a href="{% url 'instances:instance' vm.pk %}#migrate">{{ vm.name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</div>
+    {% elif item.kind == "unprotected" %}
+        <a class="fw-semibold" href="{% url 'instances:instance' row.vm.pk %}">{{ row.vm.name }}</a> <span class="health-place">{{ row.vm.compute.name }}</span>
+        <div class="small">{% if row.overdue %}{% trans "Backup overdue" %} · {% endif %}{% if row.point %}{% trans "Latest usable backup" %} {{ row.point.created_at|when }}{% else %}{% trans "No usable backup" %}{% endif %}{% if not row.upcoming %} · {% trans "No schedule" %}{% endif %}</div>
+    {% else %}
+        <a class="fw-semibold" href="{% url 'instances:instance' row.pk %}">{{ row.name }}</a> <span class="health-place">{{ row.compute.name }}</span>
+        <div class="small">{% if item.kind == "agents" %}{% if row.agent_issue == "missing" %}{% trans "Guest agent channel missing" %}{% else %}{% trans "Guest agent not connected" %}{% endif %}
+        {% elif item.kind == "disks" %}{{ row.disk_warning }}
+        {% elif item.kind == "snapshots" %}{% trans "Oldest snapshot" %} {{ row.oldest_snapshot|when }}. {% trans "A snapshot grows with every write and slows the disk." %}
+        {% else %}{{ item.name }}{% if row.restart_due %} · <i class="bi bi-clock" aria-hidden="true"></i> {% blocktrans with when=row.restart_due|when %}Restarts {{ when }}.{% endblocktrans %}{% endif %}{% endif %}</div>
+    {% endif %}
+    </div>
+    <div class="attention-actions">
+    {% if item.job %}
+        <a class="attention-job" data-working href="{% url 'operations:job' item.job.pk %}">{% if item.job.state == "queued" %}<i class="bi bi-hourglass-split" aria-hidden="true"></i>{% else %}<span class="spinner-border spinner-border-sm" aria-hidden="true"></span>{% endif %}
+            <span>{% if item.job.kind == "backup.create" and item.job.state == "queued" %}{% trans "Backup queued" %}{% elif item.job.kind == "backup.create" %}{% trans "Backup in progress" %}{% else %}{% trans item.job.action %}{% if item.job.state == "queued" %} · {% trans "queued" %}{% endif %}{% endif %}{% if item.job.state == "queued" %}{% elif item.job.percent is not None %} · {{ item.job.percent|percent }}{% endif %}</span>
+            {% if item.job.percent is not None %}<span class="progress" aria-hidden="true"><span class="progress-bar" style="width:{{ item.job.percent }}%"></span></span>{% endif %}
+            {% transfer item.job as pace %}{% if pace %}<small class="text-body-secondary">{{ pace }}</small>{% endif %}</a>
+    {% elif item.kind == "jobs" %}
+        {% if row.state == "failed" %}<form method="post" action="{% url 'operations:acknowledge' row.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-secondary">{% trans "Acknowledge" %}</button></form>
+        {% else %}<a class="btn btn-sm btn-outline-primary" href="{% url 'operations:job' row.pk %}">{% trans "Resolve" %}</a>{% endif %}
+    {% elif item.kind == "alarms" %}
+        <form class="attention-actions" method="post" action="{% url 'alarms' %}">{% csrf_token %}<input type="hidden" name="id" value="{{ row.pk }}">
+            <button class="btn btn-sm btn-outline-secondary" name="action" value="resolve" data-confirm="{% trans 'Close this alarm by hand, for example after replacing a disk or turning off its monitoring? If the condition is still there, the next reading opens a new alarm.' %}">{% trans "Resolve" %}</button>
+            <button class="btn btn-sm btn-outline-secondary" name="action" value="ack">{% trans "Acknowledge" %}</button></form>
+    {% elif item.kind == "filling" %}
+        <a class="btn btn-sm btn-outline-primary" href="{% url 'storage_forecast' %}">{% trans "Storage forecast" %}</a>
+    {% elif item.kind == "patches" %}
+        <a class="btn btn-sm btn-outline-primary" href="{% url 'patches:detail' row.pk %}">{% trans "Show the patches" %}</a>
+        <form method="post" action="{% url 'patches:acknowledge' row.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-secondary">{% trans "Acknowledge" %}</button></form>
+    {% elif item.kind == "unwritten" %}
+        <form method="post" action="{% url 'acknowledge_unwritten' row.host.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-secondary">{% trans "Acknowledge" %}</button></form>
+    {% elif item.kind == "together" %}
+        <a class="btn btn-sm btn-outline-primary" href="{% url 'balance' %}?site={{ row.rule.cluster.datacenter|urlencode }}&amp;customer={{ row.rule.cluster.customer|urlencode }}&amp;cluster={{ row.rule.cluster.name|urlencode }}">{% trans "Balance" %}</a>
+    {% elif item.kind == "unprotected" %}
+        <a class="btn btn-sm btn-outline-primary" data-vm-panel="{{ row.vm.name }}" href="{% url 'instances:instance' row.vm.pk %}#backups">{% trans "Back up" %}</a>
+    {% elif item.kind == "agents" %}
+        <a class="btn btn-sm btn-outline-primary" data-vm-panel="{{ row.name }}" href="{% url 'instances:instance' row.pk %}#vm-notifications">{% trans "Review" %}</a>
+        {% include "instances/acknowledge.html" with vm=row sign=row.agent_signature %}
+    {% elif item.kind == "disks" %}
+        {% if not row.compute.read_only %}<a class="btn btn-sm btn-outline-primary" data-vm-panel="{{ row.name }}" href="{% url 'instances:instance' row.pk %}#optimize">{% trans "Remediate" %}</a>{% endif %}
+    {% elif item.kind == "snapshots" %}
+        <a class="btn btn-sm btn-outline-primary" data-vm-panel="{{ row.name }}" href="{% url 'instances:instance' row.pk %}#snapshots">{% trans "Snapshots" %}</a>
+        <form method="post" action="{% url 'acknowledge_snapshots' row.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-secondary">{% trans "Acknowledge" %}</button></form>
+    {% else %}
+        <form method="post" action="{% url 'instances:restart_vm' row.pk %}">{% csrf_token %}{% submission_key %}<button type="submit" class="btn btn-sm btn-outline-primary" data-confirm="{% trans 'Restart the VM? Its guest is asked to shut down and the VM starts with its saved settings. Nothing is forced.' %}">{% trans "Restart to use saved settings" %}</button></form>
+        <a class="btn btn-sm btn-outline-secondary" data-vm-panel="{{ row.name }}" href="{% url 'instances:instance' row.pk %}#vm-notifications">{% trans "See the differences" %}</a>
+    {% endif %}
+    </div>
+{% if group.acknowledge %}<input type="hidden" name="id" value="{{ item.id }}" form="acknowledge-{{ group.key }}">{% endif %}
+</li>{% endwith %}

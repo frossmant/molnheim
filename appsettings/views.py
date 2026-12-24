@@ -1,15 +1,17 @@
 import re
 from pathlib import Path
 
-from admin.decorators import needs
+from admin.decorators import needs, superuser_only
 from django.conf import settings
 from django.contrib import messages
 from django.db import DatabaseError, transaction
 from django.http import HttpResponseRedirect
 from django.shortcuts import redirect, render
+from django.urls import reverse
 from django.utils.text import slugify
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_noop
+from django.views.decorators.http import require_POST
 from logs.audit import audit
 from operations.utils import BOUNDS
 from vrtManager.util import OperationError
@@ -40,7 +42,7 @@ NUMBERS = {
 # The titles stay English here: the page links the tabs by slug and translates them
 GROUPS = [
     (gettext_noop("General"), [
-        (gettext_noop("Lists and pages"), ["VIEW_INSTANCES_LIST_STYLE", "VM_DRBD_STATUS", "LOGS_PER_PAGE"]),
+        (gettext_noop("Lists and pages"), ["VIEW_INSTANCES_LIST_STYLE", "VM_DRBD_STATUS", "LOGS_PER_PAGE", "SETUP_CHECKLIST"]),
     ]),
     (gettext_noop("Virtual machines"), [
         (gettext_noop("New VM defaults"), ["INSTANCE_ARCH_DEFAULT_TYPE", "INSTANCE_MACHINE_DEFAULT_TYPE",
@@ -179,8 +181,33 @@ def appsettings(request):
     for _heading, items in sections:
         for setting in items:
             setting.bounds = NUMBERS.get(setting.key)
+    from computes.models import Compute
+    from vrtManager.connection import CONN_SSH
+
+    watched = Compute.objects.filter(type=CONN_SSH).order_by("name") if selected == "monitoring" and request.user.is_superuser else ()
     return render(request, "appsettings.html", {
+        "ssh_hosts": watched,
         "bootstrap_theme": bootstrap_theme, "themes_list": themes_list, "dark_themes": DARK_THEMES,
         "tabs": [(key, tab[0]) for key, tab in tabs.items()],
         "selected": selected, "title": title, "sections": sections,
     })
+
+
+@superuser_only
+@require_POST
+def watch_hardware(request):
+    """The hosts whose hardware the worker reads over SSH; one the page did not show stays as it is."""
+    from computes.models import Compute
+    from vrtManager.connection import CONN_SSH
+
+    shown, chosen = (set(filter(str.isdecimal, request.POST.getlist(name))) for name in ("shown", "host"))
+    changed = [host for host in Compute.objects.filter(type=CONN_SSH, pk__in=shown).order_by("name") if host.watch_hardware != (str(host.pk) in chosen)]
+    for host in changed:
+        turned = not host.watch_hardware
+        with audit(request, host, f"Compute {host.name}", f"turn {'on' if turned else 'off'} hardware monitoring"):
+            Compute.objects.filter(pk=host.pk).update(watch_hardware=turned)
+    if changed:
+        messages.success(request, _("Saved. The next reading comes within five minutes."))
+    else:
+        messages.info(request, _("Nothing changed"))
+    return redirect(reverse("appsettings") + "?section=monitoring#hardware")

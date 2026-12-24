@@ -70,6 +70,7 @@ def collect(user):
             page.add("host_cpu_percent", "CPU use", sample.cpu, **labels)
             page.add("host_memory_percent", "Memory use", sample.memory, **labels)
             page.add("host_disk_io_megabytes_per_second", "What its VMs read and write", sample.disk_io, **labels)
+            page.add("host_disk_iops", "Requests a second in which its VMs read and write", sample.disk_iops, **labels)
             page.add("host_temperature_celsius", "Highest temperature", sample.temperature, **labels)
     today = timezone.localdate()
     seen = set()

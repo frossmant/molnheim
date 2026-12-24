@@ -11,12 +11,11 @@ from vmbackups.models import BackupTarget, BackupTargetPool
 from vrtManager.connection import CONN_SSH
 
 
-@patch.dict("os.environ", MOLNHEIM_HARDWARE_HOSTS="kvm1")
 class WritebackTests(TestCase):
     """The hosts that may keep many GiB of a backup in memory (computes/writeback.py)."""
 
     def setUp(self):
-        self.host = Compute.objects.create(name="kvm1", hostname="kvm1", login="root", type=CONN_SSH)
+        self.host = Compute.objects.create(name="kvm1", hostname="kvm1", login="root", type=CONN_SSH, watch_hardware=True)
         self.client.force_login(User.objects.create_superuser("boss"))
 
     def read(self, limit=0, percent=40, nfs=True):
@@ -47,8 +46,8 @@ class WritebackTests(TestCase):
         self.assertEqual(self.read(percent=1), [])
         writeback.note(self.host, None)  # not read this time: as last read
         self.assertEqual(self.read(percent=1), [])
-        with patch.dict("os.environ", MOLNHEIM_HARDWARE_HOSTS=""):
-            self.assertEqual(self.read(), [])
+        Compute.objects.update(watch_hardware=False)
+        self.assertEqual(self.read(), [])
 
     def test_the_page_tells_and_acknowledges(self):
         self.read()
@@ -64,6 +63,6 @@ class WritebackTests(TestCase):
         self.assertEqual(len(self.read(percent=50)), 1)  # another setting is another finding
 
     def test_hosts_that_are_not_read_are_counted(self):
-        self.assertNotContains(self.client.get(reverse("attention")), "MOLNHEIM_HARDWARE_HOSTS")
+        self.assertNotContains(self.client.get(reverse("attention")), "checked on")
         Compute.objects.create(name="kvm2", hostname="kvm2", login="root", type=CONN_SSH)
         self.assertContains(self.client.get(reverse("attention")), "checked on 1 of 2 hosts")

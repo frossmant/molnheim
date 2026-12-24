@@ -27,12 +27,25 @@ const healthFilters = (() => {
         }
         const rows = document.querySelectorAll('.attention-row');
         if (rows.length) {
-            for (const row of rows) row.hidden = !matches(row) || !accepts(row);
+            for (const row of rows) {
+                row.hidden = !matches(row) || !accepts(row);
+                for (const id of row.querySelectorAll('input[name=id][form]')) id.disabled = row.hidden;  // of its group's button
+            }
             const found = [...rows].filter(row => !row.hidden);
             // a long list shows its first, the gravest, until asked for the rest
             const first = whole ? Infinity : Number(document.getElementById('health-list').dataset.first);
-            for (const row of found.slice(first)) row.hidden = true;
-            rest.hidden = found.length <= first;
+            const tops = [];  // single rows, and groups with a row that is shown
+            for (const top of document.getElementById('health-list').children) {
+                if (top.matches('.health-group')) {
+                    const shown = [...top.querySelectorAll('.attention-row')].filter(row => !row.hidden);
+                    top.hidden = !shown.length;
+                    top.querySelector('[data-count]').textContent = shown.length;
+                    top.querySelector('[data-names]').textContent = shown.map(row => row.dataset.name).join(', ');
+                }
+                if (!top.hidden) tops.push(top);
+            }
+            for (const top of tops.slice(first)) top.hidden = true;
+            rest.hidden = tops.length <= first;
             rest.textContent = rest.dataset.text.replace('%(count)s', found.length);
             const global = document.querySelector('[data-global]');
             if (global) global.hidden = selects.some(s => s.value);

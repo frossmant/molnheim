@@ -47,6 +47,7 @@
     <div class="border-top pt-3">
         {% bootstrap_field form.details %}
         {% bootstrap_field form.tags %}
+        <div data-kinds="2">{% bootstrap_field form.watch_hardware %}</div>
         {# the tags shown, sent back to tell them from a change (TagsField); bootstrap_field leaves them out #}
         {% for name in form.tags.initial %}<input type="hidden" name="{{ form.tags.html_initial_name }}" value="{{ name }}">{% endfor %}
     </div>

@@ -87,7 +87,7 @@ def read(host, busy=(), found=None):
         except (libvirtError, KeyError, TypeError, ZeroDivisionError, ValueError):
             logger.debug("Metric %s unavailable for host %s", key, host.pk)
     try:
-        values["disk_io"] = disk_io.host_rate(host.pk, proxy.wvm, busy)
+        values["disk_io"], values["disk_iops"] = disk_io.host_rates(host.pk, proxy.wvm, busy)
     except (libvirtError, TypeError, ValueError):
         logger.debug("Disk I/O unavailable for host %s", host.pk)
     return values

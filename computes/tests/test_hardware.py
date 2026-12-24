@@ -33,7 +33,7 @@ PSU | na | Volts | na
 
 class HardwareTests(TestCase):
     def setUp(self):
-        self.host = Compute.objects.create(name="lab", hostname="192.0.2.1", type=2, login="root", password="forbidden")
+        self.host = Compute.objects.create(name="lab", hostname="192.0.2.1", type=2, login="root", password="forbidden", watch_hardware=True)
 
     @patch.dict("os.environ", MOLNHEIM_TEMPERATURE_THRESHOLD="75")
     def test_numeric_only(self):
@@ -46,15 +46,15 @@ class HardwareTests(TestCase):
 
     @patch("computes.hardware.subprocess.run")
     def test_opt_in_and_verified_ssh(self, run):
-        with patch.dict("os.environ", MOLNHEIM_HARDWARE_HOSTS="other"):
-            self.assertEqual(collect(self.host), {})
+        self.host.watch_hardware = False
+        self.assertEqual(collect(self.host), {})
+        self.host.watch_hardware = True
         run.assert_not_called()
         run.return_value.returncode = 0
         run.return_value.stdout = SAMPLE.encode()
-        with patch.dict("os.environ", MOLNHEIM_HARDWARE_HOSTS="lab"):
-            self.assertEqual(len(collect(self.host)["readings"]), 8)
-            self.host.type = 1
-            self.assertEqual(collect(self.host), {})
+        self.assertEqual(len(collect(self.host)["readings"]), 8)
+        self.host.type = 1
+        self.assertEqual(collect(self.host), {})
         run.assert_called_once()
         self.assertIn("StrictHostKeyChecking=yes", run.call_args.args[0])
         self.assertNotIn("forbidden", str(run.call_args))
@@ -69,7 +69,6 @@ class HardwareTests(TestCase):
         self.assertTrue(HostSample.objects.last().online)
         self.assertEqual(alert.call_count, 2)
 
-    @patch.dict("os.environ", MOLNHEIM_HARDWARE_HOSTS="lab")
     def test_ipmiutil_319(self):
         from django.contrib.auth import get_user_model
         from django.core.management import call_command

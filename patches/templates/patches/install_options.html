@@ -1,0 +1,3 @@
+{% load i18n %}{# of an installation: a snapshot first, a restart after #}
+<div class="form-check"><input class="form-check-input" type="checkbox" name="snapshot" id="install-snapshot" value="1" checked><label class="form-check-label" for="install-snapshot">{% trans "Take a snapshot of the VM first" %}</label></div>
+<div class="form-check"><input class="form-check-input" type="checkbox" name="restart" id="install-restart" value="1"><label class="form-check-label" for="install-restart">{% trans "Restart it if a patch needs it" %}</label></div>

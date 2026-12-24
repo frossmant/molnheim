@@ -9,16 +9,20 @@
       {% else %}<span class="vm-state vm-state-success">{% trans "Online" %}</span>{% endif %}</span>
     <span class="level-counts">{% if card.sites %}<span>{% blocktrans count counter=card.sites %}{{ counter }} site{% plural %}{{ counter }} sites{% endblocktrans %}</span>{% endif %}{% if card.clusters %}<span>{% blocktrans count counter=card.clusters %}{{ counter }} cluster{% plural %}{{ counter }} clusters{% endblocktrans %}</span>{% endif %}<span>{% blocktrans count counter=card.hosts %}{{ counter }} host{% plural %}{{ counter }} hosts{% endblocktrans %}</span><span>{% blocktrans count counter=card.vms %}{{ counter }} VM{% plural %}{{ counter }} VMs{% endblocktrans %}</span></span>
     {% if card.use.cores %}{% blocktrans asvar cpus count counter=card.use.cores %}{{ counter }} CPU{% plural %}{{ counter }} CPUs{% endblocktrans %}{% endif %}
+    <span class="level-meters">
     {% include "instances/level_meter.html" with title=_("CPU") value=card.use.cpu note=cpus %}
     {% include "instances/level_meter.html" with title=_("Memory") value=card.use.memory used=card.use.ram_used whole=card.use.ram %}
-    {% include "instances/level_meter.html" with title=_("Storage") value=card.use.storage used=card.use.used whole=card.use.capacity %}
+    {% include "instances/level_meter.html" with title=_("Storage space") value=card.use.storage used=card.use.used whole=card.use.capacity %}
+    </span>
   {% if card.url %}</a>{% else %}</div>{% endif %}
   {% for chart in card.charts %}
+  {% if chart.metric == "cpu" %}{% trans "CPU" as title %}{% trans "used by the hosts" as about %}{% elif chart.metric == "memory" %}{% trans "Memory" as title %}{% trans "used on the hosts" as about %}{% elif chart.metric == "disk_io" %}{% trans "Disk I/O" as title %}{% trans "read and written by the VMs" as about %}{% else %}{% trans "Storage space" as title %}{% trans "used in the storage pools" as about %}{% endif %}
   <section class="level-chart">
-    <header><h3>{% if chart.metric == "cpu" %}{% trans "CPU" %}{% elif chart.metric == "memory" %}{% trans "Memory" %}{% else %}{% trans "Storage" %}{% endif %}</h3><small>{% if chart.metric == "storage" %}{% trans "30 days" %}{% else %}{% trans "24 hours" %}{% endif %}</small>
-      <strong>{% if chart.now is None %}—{% else %}{{ chart.now|percent }}{% endif %}</strong></header>
-    <small>{% if chart.peak is None %}{% trans "No readings yet" %}{% else %}{% blocktrans with peak=chart.peak|percent %}Peak {{ peak }}{% endblocktrans %}{% endif %}</small>
-    <div class="level-canvas"><canvas role="img" data-level-points="{{ chart.points }}" data-metric="{{ chart.metric }}" aria-label="{{ card.name }}: {% if chart.metric == "cpu" %}{% trans "CPU" %}{% elif chart.metric == "memory" %}{% trans "Memory" %}{% else %}{% trans "Storage" %}{% endif %}"></canvas></div>
+    <header><h3>{{ title }}</h3><small>{% if chart.metric == "storage" %}{% trans "30 days" %}{% else %}{% trans "24 hours" %}{% endif %}</small>
+      <strong>{% if chart.now is None %}—{% elif chart.metric == "disk_io" %}{{ chart.now|rate }} <small>MB/s</small>{% else %}{{ chart.now|percent }}{% endif %}</strong></header>
+    <small>{{ about|capfirst }}</small>
+    <small>{% if chart.peak is None %}{% trans "No readings yet" %}{% elif chart.metric == "disk_io" %}{% if card.use.disk_iops is not None %}{{ card.use.disk_iops|floatformat:"0g" }} IOPS · {% endif %}{% blocktrans with peak=chart.peak|rate %}Peak {{ peak }} MB/s{% endblocktrans %}{% else %}{% blocktrans with peak=chart.peak|floatformat:0|percent %}Peak {{ peak }}{% endblocktrans %}{% endif %}</small>
+    <div class="level-canvas"><canvas role="img" data-level-points="{{ chart.points }}" data-metric="{{ chart.metric }}" aria-label="{{ card.name }}: {{ title }}"></canvas></div>
   </section>
   {% endfor %}
 </article>

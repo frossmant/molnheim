@@ -17,6 +17,7 @@
 {% endblock %}
 {% block content %}
 <div id="certificate-warnings">{% for warning in certificates %}<div class="alert alert-warning">{{ warning }}</div>{% endfor %}</div>
+{% if setup %}{% include "instances/setup_checklist.html" %}{% endif %}
 {% if user.is_superuser and moves or user.is_superuser and not level.depth %}
 <section class="card mb-3" data-widget="Resource balancing" id="balancing">
   <h2 class="card-header h6 mb-0">{% trans "Resource balancing" %}</h2>

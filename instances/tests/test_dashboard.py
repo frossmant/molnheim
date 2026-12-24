@@ -264,7 +264,7 @@ class DashboardTests(TestCase):
         near = Compute.objects.create(name="near", hostname="192.0.2.2", type=4, login="r", password="x", customer="Acme", datacenter="North", cluster="A")
         far = Compute.objects.create(name="far", hostname="192.0.2.3", type=4, login="r", password="x", customer="Other", datacenter="South", cluster="B")
         for host, cpu, cores in ((self.host, 10, 30), (near, 90, 10), (far, 50, 8)):
-            HostSample.objects.create(compute=host, online=True, cpu=cpu, memory=50, cores=cores, ram=100)
+            HostSample.objects.create(compute=host, online=True, cpu=cpu, memory=50, cores=cores, ram=100, disk_io=6.25, disk_iops=100)
             PoolSample.objects.create(compute=host, name="nas", day=timezone.localdate(), capacity=1000, used=400)
         level = self.client.get("/").context["level"]
         self.assertEqual([(card["name"], card["hosts"], card["vms"]) for card in level["cards"]], [("Acme", 2, 1), ("Other", 1, 0)])
@@ -278,8 +278,9 @@ class DashboardTests(TestCase):
         self.assertEqual({host.name for host in last.context["hosts"]}, {"private-host", "near"})
         row, = last.context["level"]["cards"]  # the cluster itself
         self.assertEqual(row["url"], "")
-        self.assertEqual({chart["metric"]: chart["now"] for chart in row["charts"]}, {"cpu": 30, "memory": 50, "storage": 40})
-        self.assertEqual([len(chart["points"]) for chart in row["charts"]], [1, 1, 1])
+        self.assertEqual({chart["metric"]: chart["now"] for chart in row["charts"]}, {"cpu": 30, "memory": 50, "disk_io": 12.5, "storage": 40})
+        self.assertEqual([len(chart["points"]) for chart in row["charts"]], [1, 1, 1, 1])
+        self.assertContains(last, "200 IOPS · Peak 12.5 MB/s")  # of both hosts
         self.assertContains(last, "30 CPUs")
         self.assertContains(last, 'data-widget="Host health"')
         self.assertEqual(self.client.get("/", {"customer": "Nobody"}).status_code, 200)

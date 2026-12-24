@@ -5,7 +5,7 @@ require __DIR__ . '/inc/site.php';
 // each picture of assets/img: what it shows, a few words about it, and the text for those who cannot see it
 $parts = [
     'See the load' => [
-        'cluster' => ['A cluster', 'Its hosts\' CPU and memory over the last 24 hours, and its storage over the last 30 days.', 'A cluster with graphs of its CPU, memory and storage, and a heatmap of its virtual machines by host'],
+        'cluster' => ['A cluster', 'The CPU, memory and disk I/O of its hosts over the last 24 hours, and the space used over the last 30 days.', 'A cluster with graphs of its CPU, memory, disk I/O and storage space, and a heatmap of its virtual machines by host'],
         'heatmap' => ['The busiest machines', 'Every VM as a tile, darker the busier it is. Switch between CPU and memory.', 'A heatmap of 66 virtual machines, a few of them red and amber'],
         'forecast' => ['Storage forecast', 'When each pool will be full if it goes on growing like this, and which VMs grew the most.', 'A table of storage pools with the date each is expected to be full'],
     ],
@@ -13,12 +13,13 @@ $parts = [
         'vm' => ['A virtual machine', 'Its screen, its load and what needs a look, on one page.', 'A virtual machine with its live screen, its load and its notifications'],
         'settings' => ['Its settings', 'They open beside the page you were on. Each says whether it applies now or at the next start.', 'The settings of a virtual machine open in a panel beside its page'],
         'remediate' => ['A fix before it is made', 'You see the old and the new value, and what to know about the guest first.', 'A dialog that changes a display adapter from Cirrus to VGA'],
+        'patches' => ['Missing patches', 'What SUSE Multi-Linux Manager or Uyuni knows of your machines. Choose some and install, with a snapshot taken first.', 'The Patches page with three virtual machines chosen for installation'],
         'rules' => ['Rules of your own', 'Change what the Health page looks for, turn a rule off, or write one for your own setup.', 'The list of health rules, each with a switch, a severity and its fix'],
     ],
     'Keep them safe' => [
         'backups' => ['Backups of a cluster', 'Back up one VM or several from the list, or put them on a schedule.', 'The virtual machines of a cluster with their restore points and a Back up button each'],
         'notifications' => ['Where events go', 'As many targets as you need, each with its own events.', 'Four notification targets: e-mail, Rocket.Chat, syslog and SNMP'],
-        'rocketchat' => ['Which events go there', '29 events to choose from, for all hosts or only some clusters or tags.', 'The settings of a Rocket.Chat target beside the list of events'],
+        'rocketchat' => ['Which events go there', '32 events to choose from, for all hosts or only some clusters or tags.', 'The settings of a Rocket.Chat target beside the list of events'],
     ],
     'Run the panel' => [
         'host' => ['Add a host', 'One form for SSH, TCP and TLS. It opens beside the list, and you can test an SSH connection before you save.', 'The form for a new host beside the list of hosts'],

@@ -7,42 +7,56 @@ import libvirt
 from vrtManager.domstats import domain_stats
 
 MAX_WINDOW = 15 * 60  # seconds: an older reading is no start for an average
+BYTES, REQUESTS = ("rd.bytes", "wr.bytes"), ("rd.reqs", "wr.reqs")
 
 
-def counters(wvm, busy=()):
-    """{VM and disk: bytes read and written since the VM started} of the running VMs.
+def _records(wvm, busy):
+    """libvirt's block counters of the running VMs.
     One busy with a job, of the panel's (busy: their UUIDs) or another, is left out: its answer could take as long as the job."""
-    records = domain_stats(
+    return domain_stats(
         wvm, libvirt.VIR_DOMAIN_STATS_BLOCK, busy,
         libvirt.VIR_CONNECT_GET_ALL_DOMAINS_STATS_RUNNING | libvirt.VIR_CONNECT_GET_ALL_DOMAINS_STATS_NOWAIT)
+
+
+def _sums(records, keys):
+    """{VM and disk: both counters together, since the VM started}"""
     found = {}
     for domain, values in records:
         for i in range(values.get("block.count", 0)):
-            name, read, written = (values.get(f"block.{i}.{key}") for key in ("name", "rd.bytes", "wr.bytes"))
+            name, read, written = (values.get(f"block.{i}.{key}") for key in ("name", *keys))
             if name is not None and read is not None and written is not None:
                 found[f"{domain.UUIDString()} {name}"] = read + written
     return found
 
 
-def rate(before, now, seconds):
-    """MB/s between two readings, or None without two to compare. A disk counts when both have it
+def counters(wvm, busy=()):
+    """{VM and disk: bytes read and written since the VM started}"""
+    return _sums(_records(wvm, busy), BYTES)
+
+
+def rate(before, now, seconds, unit=10**6):
+    """MB/s, or how many a second with unit 1, between two readings, or None without two to compare. A disk counts when both have it
     and its counter did not start over."""
     if not 0 < seconds <= MAX_WINDOW:
         return None
     moved = [now[key] - before[key] for key in now.keys() & before.keys() if now[key] >= before[key]]
     if not moved and now:
         return None
-    return round(sum(moved) / seconds / 10**6, 3)
+    return round(sum(moved) / seconds / unit, 3)
 
 
 _last = {}  # the worker's previous reading of each host
 
 
-def host_rate(pk, wvm, busy=()):
-    """MB/s since the worker's previous reading of the host; None for its first."""
-    taken, found = time.monotonic(), counters(wvm, busy)
-    before, _last[pk] = _last.get(pk), (taken, found)
-    return rate(before[1], found, taken - before[0]) if before else None
+def host_rates(pk, wvm, busy=()):
+    """(MB/s, requests a second) since the worker's previous reading of the host; None for its first."""
+    taken, records = time.monotonic(), _records(wvm, busy)
+    moved, asked = _sums(records, BYTES), _sums(records, REQUESTS)
+    before, _last[pk] = _last.get(pk), (taken, moved, asked)
+    if not before:
+        return None, None
+    seconds = taken - before[0]
+    return rate(before[1], moved, seconds), rate(before[2], asked, seconds, 1)
 
 
 def live_reading(wvm, previous=None, busy=()):

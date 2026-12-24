@@ -67,6 +67,7 @@ def use(hosts, pools):
     cpu = [(sample.cpu, sample.cores or 1) for sample in now if sample.cpu is not None]
     memory = [(sample.memory, sample.ram) for sample in now if sample.memory is not None]
     sized = bool(memory) and all(ram for _percent_used, ram in memory)
+    disk, requests = ([value for sample in now if (value := getattr(sample, field)) is not None] for field in ("disk_io", "disk_iops"))
     capacity, used = space(hosts, pools)
     ram = sum(ram for _percent_used, ram in memory) if sized else 0
     return {
@@ -74,6 +75,7 @@ def use(hosts, pools):
         "cores": sum(sample.cores for sample in now) if now and all(sample.cores for sample in now) else None,
         "memory": round(sum(value * (ram or 1) for value, ram in memory) / sum(ram or 1 for _value, ram in memory)) if memory else None,
         "ram": ram, "ram_used": round(sum(value * ram / 100 for value, ram in memory)) if sized else 0,
+        "disk_io": sum(disk) if disk else None, "disk_iops": round(sum(requests)) if requests else None,
         "storage": _percent(used, capacity), "capacity": capacity, "used": used,
         "online": len(now), "unreachable": sum(host.fresh and not host.sample.online for host in hosts),
         "unknown": sum(not host.fresh for host in hosts), "maintenance": sum(bool(host.maintenance_since) for host in hosts),
@@ -81,7 +83,8 @@ def use(hosts, pools):
 
 
 def points(hosts, rows):
-    """A level's graphs: {metric: [[ms since 1970, %]]}. CPU and memory of the last day, each host by its size;
+    """A level's graphs: {metric: [[ms since 1970, value]]}. CPU and memory of the last day in %, each host by its size,
+    and what the VMs of all read and write in MB/s;
     storage of the last days, a pool not read on a day as it was before."""
     lines = {}
     for metric, size in (("cpu", "cores"), ("memory", "ram")):
@@ -93,6 +96,11 @@ def points(hosts, rows):
                 total[0] += value * weight
                 total[1] += weight
         lines[metric] = [[at, round(total / weight, 1)] for at, (total, weight) in sorted(slots.items())]
+    moved = {}
+    for host in hosts:
+        for at, value in host.slots.get("disk_io", {}).items():
+            moved[at] = moved.get(at, 0) + value
+    lines["disk_io"] = [[at, round(value, 2)] for at, value in sorted(moved.items())]
     own, pools, days = {host.pk for host in hosts}, {}, {}
     for day, read in groupby((row for row in rows if row.compute_id in own), key=lambda row: row.day):
         for row in read:
@@ -106,8 +114,8 @@ def points(hosts, rows):
 
 def charts(use, lines):
     """The boxes of a level's graphs: what each shows now, its lines and the highest of them."""
-    return [{"metric": metric, "now": use[metric], "points": lines[metric], "peak": round(max(value for _at, value in lines[metric])) if lines[metric] else None}
-            for metric in ("cpu", "memory", "storage")]
+    return [{"metric": metric, "now": use[metric], "points": lines[metric], "peak": max(value for _at, value in lines[metric]) if lines[metric] else None}
+            for metric in ("cpu", "memory", "disk_io", "storage")]
 
 
 def overview(names, hosts, guests):

@@ -50,7 +50,7 @@ class Command(BaseCommand):
             from instances.dashboard import latest
             chosen = [host for host in latest() if enabled(host) and (not name or host.name == name)]
             if not chosen:
-                raise CommandError("No matching SSH hosts enabled in MOLNHEIM_HARDWARE_HOSTS")
+                raise CommandError("No matching SSH host has its hardware read: turn it on under Settings, Monitoring")
             for host in chosen:
                 data = host.sample.hardware if host.sample else {}
                 self.stdout.write(f"{host.name}  {host.sample.at if host.sample else 'No sample'}")

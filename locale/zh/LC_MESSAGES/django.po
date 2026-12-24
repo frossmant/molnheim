@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Molnheim\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 12:46+0000\n"
+"POT-Creation-Date: 2026-12-24 13:40+0000\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -94,10 +94,10 @@ msgid "Mount ISO images"
 msgstr "挂载 ISO 镜像"
 
 #: accounts/forms.py:26 accounts/models.py:44 accounts/rights.py:42
-#: appsettings/views.py:61 instances/templates/instance.html:140
+#: appsettings/views.py:63 instances/templates/instance.html:140
 #: instances/templates/instance.html:189
-#: instances/templates/instances/scheduled.html:29 templates/attention.html:78
-#: templates/dock.html:26
+#: instances/templates/instances/scheduled.html:29
+#: templates/attention_row.html:68 templates/dock.html:26
 msgid "Snapshots"
 msgstr "快照"
 
@@ -119,7 +119,7 @@ msgid "Backups"
 msgstr "备份"
 
 #: accounts/forms.py:26 accounts/models.py:45 accounts/rights.py:42
-#: instances/templates/dashboard.html:153 instances/templates/instance.html:59
+#: instances/templates/dashboard.html:154 instances/templates/instance.html:59
 #: instances/templates/instance.html:150 instances/templates/instance.html:191
 #: instances/templates/instance_actions.html:15
 #: instances/templates/instances/clone_tab.html:147
@@ -290,7 +290,7 @@ msgstr "可修改密码"
 
 #: accounts/models.py:142 accounts/models.py:245 appsettings/models.py:12
 #: computes/models.py:37 computes/models.py:153 instances/models.py:54
-#: instances/models.py:784
+#: instances/models.py:785
 msgid "name"
 msgstr "名称"
 
@@ -428,14 +428,14 @@ msgid "Edit templates"
 msgstr "编辑模板"
 
 #: accounts/rights.py:49 admin/templates/admin/tag_list.html:13
-#: admin/templates/admin/user_access.html:18 appsettings/views.py:45
+#: admin/templates/admin/user_access.html:18 appsettings/views.py:47
 #: computes/templates/computes/balance.html:42
 #: computes/templates/computes/host_nav.html:11
 #: computes/templates/computes/host_nav.html:12
 #: computes/templates/computes/instances.html:6
 #: computes/templates/overview.html:71 instances/templates/allinstances.html:5
 #: instances/templates/allinstances.html:6
-#: instances/templates/dashboard.html:10 instances/templates/dashboard.html:32
+#: instances/templates/dashboard.html:10 instances/templates/dashboard.html:33
 #: instances/templates/instances/flavors.html:22
 #: instances/templates/instances/host_link.html:7
 #: instances/templates/instances/host_link.html:9
@@ -829,7 +829,7 @@ msgstr "添加虚拟机"
 #: instances/templates/create_steps.html:6
 #: instances/templates/instances/new_vm.html:9
 #: instances/templates/vm_busy.html:16 instances/views/inventory.py:103
-#: operations/notify.py:56 patches/templates/patches/index.html:31
+#: operations/notify.py:56 patches/templates/patches/index.html:43
 #: templates/health_filters.html:19 templates/host_forecast.html:12
 #: templates/host_qemu.html:3 templates/storage_forecast.html:23
 msgid "Host"
@@ -959,7 +959,7 @@ msgstr "退出登录"
 #: admin/templates/admin/role_form.html:61
 #: admin/templates/admin/user_form.html:137
 #: admin/templates/admin/user_password_form.html:48
-#: computes/templates/computes/form.html:72
+#: computes/templates/computes/form.html:73
 #: console/templates/console-vnc.html:83
 #: instances/templates/add_instance_cdrom.html:38
 #: instances/templates/add_instance_network_block.html:55
@@ -1407,7 +1407,9 @@ msgid "In dark mode"
 msgstr "深色模式下"
 
 #: accounts/templates/profile.html:73 accounts/templates/profile.html:83
-#: accounts/templates/profile.html:113 computes/templates/computes/form.html:73
+#: accounts/templates/profile.html:113
+#: appsettings/templates/appsettings.html:101
+#: computes/templates/computes/form.html:74
 #: instances/templates/instances/cloud_template.html:11
 #: instances/templates/instances/edit_instance_volume.html:113
 #: instances/templates/instances/network_tab.html:134
@@ -1807,17 +1809,16 @@ msgstr "vCPU"
 #: computes/templates/computes/summary.html:14
 #: computes/templates/computes/summary.html:28
 #: computes/templates/overview.html:85 computes/templates/overview.html:169
-#: instances/dashboard.py:112 instances/drift.py:10 instances/fixes.py:52
+#: instances/dashboard.py:114 instances/drift.py:10 instances/fixes.py:52
 #: instances/fixes.py:69 instances/fixes.py:87 instances/rules.py:192
 #: instances/templates/allinstances_index_grouped.html:19
 #: instances/templates/allinstances_index_nongrouped.html:16
 #: instances/templates/choose_host.html:42
-#: instances/templates/dashboard.html:109
+#: instances/templates/dashboard.html:110
 #: instances/templates/instances/heatmap.html:12
 #: instances/templates/instances/heatmap.html:22
-#: instances/templates/instances/level_row.html:13
-#: instances/templates/instances/level_row.html:18
-#: instances/templates/instances/level_row.html:21
+#: instances/templates/instances/level_row.html:14
+#: instances/templates/instances/level_row.html:19
 #: instances/templates/instances/level_use.html:7
 #: instances/templates/instances/overview_summary.html:26
 #: instances/templates/instances/processor_form.html:18
@@ -1901,7 +1902,7 @@ msgstr "所选项包括其中的所有内容，也包括以后添加的组和虚
 
 #: admin/templates/admin/group_form.html:79
 #: computes/templates/computes/form.html:38 instances/heatmap.py:50
-#: instances/levels.py:122 instances/levels.py:123 instances/levels.py:137
+#: instances/levels.py:130 instances/levels.py:131 instances/levels.py:145
 msgid "Default"
 msgstr "Default"
 
@@ -2028,7 +2029,7 @@ msgstr "没有与搜索匹配的用户组。"
 msgid "System health"
 msgstr "系统健康状况"
 
-#: admin/templates/admin/health.html:6 instances/templates/dashboard.html:80
+#: admin/templates/admin/health.html:6 instances/templates/dashboard.html:81
 #: instances/templates/instance.html:67
 #: networks/templates/cluster_networks.html:10
 #: operations/templatetags/operations.py:104
@@ -2043,7 +2044,7 @@ msgstr "任务处理进程"
 
 #: admin/templates/admin/health.html:14
 #: computes/templates/computes/balance.html:63
-#: instances/templates/dashboard.html:92
+#: instances/templates/dashboard.html:93
 #: instances/templates/instances/level_row.html:9
 #: instances/templates/instances/overview.html:16 templates/fleet_tree.html:46
 #: templates/host_forecast.html:22
@@ -2054,13 +2055,13 @@ msgstr "在线"
 msgid "Offline"
 msgstr "离线"
 
-#: admin/templates/admin/health.html:17 instances/templates/dashboard.html:45
+#: admin/templates/admin/health.html:17 instances/templates/dashboard.html:46
 #: templates/activity.html:16 templates/navbar.html:44
 msgid "Active jobs"
 msgstr "活动任务"
 
 #: admin/templates/admin/health.html:17 admin/templates/admin/health.html:19
-#: admin/templates/admin/health.html:23 appsettings/views.py:62
+#: admin/templates/admin/health.html:23 appsettings/views.py:64
 #: instances/workspace.py:45 operations/templates/operations/job.html:12
 #: operations/templates/operations/jobs.html:9
 #: operations/templates/operations/jobs.html:11
@@ -2070,7 +2071,7 @@ msgid "Jobs"
 msgstr "任务"
 
 #: admin/templates/admin/health.html:18 admin/templates/admin/log_result.html:2
-#: admin/views.py:548 instances/models.py:881
+#: admin/views.py:548 instances/models.py:882
 #: instances/templates/alarms.html:34 instances/templates/alarms.html:42
 #: logs/views.py:18 operations/templates/operations/job.html:163
 #: operations/views.py:85 templates/panel_backup.html:19
@@ -2173,12 +2174,12 @@ msgstr "还没有日志行。"
 
 #: admin/templates/admin/logs.html:40
 #: instances/templates/instances/logs_tab.html:8
-#: patches/templates/patches/detail.html:11
+#: patches/templates/patches/detail.html:19
 msgid "Date"
 msgstr "日期"
 
 #: admin/templates/admin/logs.html:44 instances/templates/alarms.html:38
-#: instances/templates/dashboard.html:166
+#: instances/templates/dashboard.html:167
 #: instances/templates/instances/logs_tab.html:10
 msgid "Message"
 msgstr "消息"
@@ -2208,7 +2209,7 @@ msgstr ""
 
 #: admin/templates/admin/role_form.html:24
 #: admin/templates/admin/role_list.html:34
-#: computes/templates/computes/form.html:60
+#: computes/templates/computes/form.html:61
 #: instances/templates/instances/edit_instance_volume.html:83
 #: instances/templates/instances/network_tab.html:96
 #: networks/templates/networks.html:60
@@ -2296,7 +2297,7 @@ msgstr "标签"
 
 #: admin/templates/admin/tag_list.html:26
 #: computes/templates/computes/list.html:31
-#: instances/templates/dashboard.html:39
+#: instances/templates/dashboard.html:40
 #: instances/templates/instances/overview.html:15 instances/workspace.py:139
 #: storages/templates/storage_pools.html:40 templates/placement.html:74
 #: templates/storage_forecast.html:9
@@ -3286,6 +3287,16 @@ msgstr "存储池（%）"
 msgid "Used of the fullest pool above this"
 msgstr "最满的存储池已用空间高于此值"
 
+#: appsettings/migrations/0037_setup_checklist.py:14
+msgid "Setup checklist"
+msgstr "设置清单"
+
+#: appsettings/migrations/0037_setup_checklist.py:15
+msgid ""
+"What the installation still lacks, on the administrators' dashboard until "
+"all of it is done"
+msgstr "安装仍缺少的内容，在全部完成之前显示在管理员的仪表板上"
+
 #: appsettings/models.py:13
 msgid "key"
 msgstr "键"
@@ -3298,7 +3309,7 @@ msgstr "值"
 msgid "choices"
 msgstr "选项"
 
-#: appsettings/models.py:16 instances/models.py:785
+#: appsettings/models.py:16 instances/models.py:786
 msgid "description"
 msgstr "描述"
 
@@ -3338,7 +3349,7 @@ msgstr "每天时间"
 msgid "Backup already requested or running."
 msgstr "备份已请求或正在运行。"
 
-#: appsettings/panel_backup.py:94 appsettings/views.py:160
+#: appsettings/panel_backup.py:94 appsettings/views.py:162
 #, python-format
 msgid "Saved: %(settings)s"
 msgstr "已保存：%(settings)s"
@@ -3350,6 +3361,72 @@ msgstr "已保存：%(settings)s"
 #: vmbackups/templates/vmbackups/index.html:150
 msgid "Schedule"
 msgstr "计划"
+
+#: appsettings/setup.py:26
+msgid "Connect a KVM host"
+msgstr "连接一台 KVM 主机"
+
+#: appsettings/setup.py:26
+msgid "Its VMs are listed at once, as they are."
+msgstr "它的虚拟机会立即按现状列出。"
+
+#: appsettings/setup.py:27
+msgid "The job worker runs"
+msgstr "任务工作进程正在运行"
+
+#: appsettings/setup.py:27
+msgid ""
+"Backups, migrations and monitoring need it. It is a part of the container."
+msgstr "备份、迁移和监控都需要它。它是容器的一部分。"
+
+#: appsettings/setup.py:29
+msgid "Protect your sign-in"
+msgstr "保护您的登录"
+
+#: appsettings/setup.py:29
+msgid ""
+"A code from your phone, or a passkey: an administrator can reach every VM."
+msgstr "手机验证码或通行密钥：管理员可以访问每台虚拟机。"
+
+#: appsettings/setup.py:31
+msgid "Choose where backups go"
+msgstr "选择备份的存放位置"
+
+#: appsettings/setup.py:31
+msgid "A storage pool of the hosts, best on another machine."
+msgstr "主机的一个存储池，最好位于另一台机器上。"
+
+#: appsettings/setup.py:32
+msgid "Back up on a schedule"
+msgstr "按计划备份"
+
+#: appsettings/setup.py:32
+msgid "Every night, for all VMs, a cluster or the ones you choose."
+msgstr "每晚备份所有虚拟机、一个集群或您选择的虚拟机。"
+
+#: appsettings/setup.py:34
+msgid "Get told when something fails"
+msgstr "出现故障时收到通知"
+
+#: appsettings/setup.py:34
+msgid "By e-mail, Rocket.Chat, syslog and more."
+msgstr "通过电子邮件、Rocket.Chat、syslog 等。"
+
+#: appsettings/setup.py:35
+msgid "Back up Molnheim itself"
+msgstr "备份 Molnheim 自身"
+
+#: appsettings/setup.py:35
+msgid "Its database and keys, every day."
+msgstr "每天备份其数据库和密钥。"
+
+#: appsettings/setup.py:38
+msgid "Watch the hosts' hardware"
+msgstr "监视主机硬件"
+
+#: appsettings/setup.py:38
+msgid "Disks, fans, temperatures and power supplies, over SSH."
+msgstr "通过 SSH 读取磁盘、风扇、温度和电源。"
 
 #: appsettings/templates/appsettings.html:4
 #: appsettings/templates/appsettings.html:6
@@ -3397,31 +3474,46 @@ msgstr "更改主题"
 msgid "Save %(group_title)s"
 msgstr "保存%(group_title)s"
 
-#: appsettings/views.py:42 instances/templates/instances/settings_tab.html:15
+#: appsettings/templates/appsettings.html:93
+msgid "Hardware of the hosts"
+msgstr "主机硬件"
+
+#: appsettings/templates/appsettings.html:95
+msgid ""
+"The panel reads temperatures, fans, disks and power supplies over SSH, and "
+"the host's limit for unwritten data. It opens the live statistics too. It "
+"runs fixed commands that read, and changes nothing. Install sensors, "
+"ipmiutil or ipmitool on the host for the sensors."
+msgstr ""
+"面板通过 SSH 读取温度、风扇、磁盘和电源，以及主机对未写入数据的限制，并由此提"
+"供实时统计。它只运行固定的读取命令，不做任何更改。如需传感器数据，请在主机上"
+"安装 sensors、ipmiutil 或 ipmitool。"
+
+#: appsettings/views.py:44 instances/templates/instances/settings_tab.html:15
 msgid "General"
 msgstr "常规"
 
-#: appsettings/views.py:43
+#: appsettings/views.py:45
 msgid "Lists and pages"
 msgstr "列表与页面"
 
-#: appsettings/views.py:46
+#: appsettings/views.py:48
 msgid "New VM defaults"
 msgstr "新建虚拟机默认值"
 
-#: appsettings/views.py:49
+#: appsettings/views.py:51
 msgid "New disk defaults"
 msgstr "新磁盘默认值"
 
-#: appsettings/views.py:54
+#: appsettings/views.py:56
 msgid "Clones"
 msgstr "克隆"
 
-#: appsettings/views.py:55
+#: appsettings/views.py:57
 msgid "What users see"
 msgstr "用户看到的内容"
 
-#: appsettings/views.py:57 console/templates/console-base.html:10
+#: appsettings/views.py:59 console/templates/console-base.html:10
 #: console/templates/console-base.html:23 instances/drift.py:14
 #: instances/templates/instance.html:52 instances/templates/instance.html:97
 #: instances/templates/instance_actions.html:12
@@ -3430,71 +3522,75 @@ msgstr "用户看到的内容"
 msgid "Console"
 msgstr "控制台"
 
-#: appsettings/views.py:60
+#: appsettings/views.py:62
 msgid "Jobs and history"
 msgstr "任务和历史"
 
-#: appsettings/views.py:63 computes/templates/computes/live.html:8
-#: instances/templates/dashboard.html:71
+#: appsettings/views.py:65 computes/templates/computes/live.html:8
+#: instances/templates/dashboard.html:72
 #: instances/templates/instances/compare.html:15
 #: instances/templates/instances/stats_tab.html:8
 msgid "History"
 msgstr "历史"
 
-#: appsettings/views.py:65 computes/forms.py:110
+#: appsettings/views.py:67 computes/forms.py:110
 msgid "Login"
 msgstr "登录"
 
-#: appsettings/views.py:68
+#: appsettings/views.py:70
 msgid "Monitoring"
 msgstr "监控"
 
-#: appsettings/views.py:69
+#: appsettings/views.py:71
 msgid "A host is short of"
 msgstr "主机资源不足的界限"
 
-#: appsettings/views.py:81
+#: appsettings/views.py:83
 #, python-format
 msgid "%(setting)s takes at most %(length)s characters"
 msgstr "%(setting)s 最多 %(length)s 个字符"
 
-#: appsettings/views.py:86
+#: appsettings/views.py:88
 #, python-format
 msgid "%(setting)s must be a whole number between %(low)s and %(high)s"
 msgstr "%(setting)s 必须是 %(low)s 到 %(high)s 之间的整数"
 
-#: appsettings/views.py:89
+#: appsettings/views.py:91
 #, python-format
 msgid "%(setting)s must be one of %(choices)s"
 msgstr "%(setting)s 必须是以下之一：%(choices)s"
 
-#: appsettings/views.py:93
+#: appsettings/views.py:95
 #, python-format
 msgid "%(setting)s takes letters, digits and '-' only"
 msgstr "%(setting)s 只能包含字母、数字和 '-'"
 
-#: appsettings/views.py:102
+#: appsettings/views.py:104
 msgid "Disk I/O native needs disk cache none or directsync"
 msgstr "磁盘 I/O native 需要磁盘缓存为 none 或 directsync"
 
-#: appsettings/views.py:119
+#: appsettings/views.py:121
 #, python-format
 msgid "Unknown theme: %(theme)s"
 msgstr "未知主题：%(theme)s"
 
-#: appsettings/views.py:125
+#: appsettings/views.py:127
 #, python-format
 msgid "Theme is changed. Now: %(theme)s"
 msgstr "主题已更改。当前：%(theme)s"
 
-#: appsettings/views.py:162
+#: appsettings/views.py:164 appsettings/views.py:212
 msgid "Nothing changed"
 msgstr "没有任何更改"
 
-#: appsettings/views.py:171 storages/sharing.py:420 vrtManager/nodedevs.py:294
+#: appsettings/views.py:173 storages/sharing.py:420 vrtManager/nodedevs.py:294
 #: vrtManager/nodedevs.py:333
 msgid "Other"
 msgstr "其他"
+
+#: appsettings/views.py:210
+msgid "Saved. The next reading comes within five minutes."
+msgstr "已保存。下一次读取将在五分钟内进行。"
 
 #: computes/apart.py:83
 msgid "Name the rule and choose at least two VMs of the cluster."
@@ -3562,11 +3658,11 @@ msgstr "集群存储"
 msgid "Storage pool"
 msgstr "存储池"
 
-#: computes/diagnostics.py:24 computes/models.py:408
+#: computes/diagnostics.py:24 computes/models.py:414
 msgid "Check the SSH login, authorized key and libvirt permissions."
 msgstr "请检查 SSH 登录名、授权密钥和 libvirt 权限。"
 
-#: computes/diagnostics.py:26 computes/models.py:409
+#: computes/diagnostics.py:26 computes/models.py:415
 msgid "Verify the host fingerprint and review known_hosts."
 msgstr "请验证主机指纹并检查 known_hosts。"
 
@@ -3737,7 +3833,7 @@ msgid "Bring VMs back"
 msgstr "迁回虚拟机"
 
 #: computes/jobs.py:298 computes/templates/computes/balance.html:9
-#: templates/attention.html:69 templates/fleet_branch.html:37
+#: templates/attention_row.html:59 templates/fleet_branch.html:37
 #: templates/fleet_context.html:17
 msgid "Balance"
 msgstr "均衡"
@@ -3831,7 +3927,7 @@ msgstr ""
 "在两台都启用此项的主机之间迁移的虚拟机通过 TLS 发送其内存和磁盘；每台主机都需"
 "要 /etc/pki/qemu 中的 QEMU 证书"
 
-#: computes/models.py:179 computes/templates/computes/form.html:60
+#: computes/models.py:179 computes/templates/computes/form.html:61
 msgid "gstfsd key"
 msgstr "gstfsd 密钥"
 
@@ -3844,21 +3940,34 @@ msgstr ""
 "主机 /etc/default/molnheim-gstfsd 中的 GSTFSD_KEY：面板用它为已关机的虚拟机设"
 "置 root 密码和 SSH 密钥；留空：无法在此设置"
 
-#: computes/models.py:217 instances/models.py:64
+#: computes/models.py:203
+msgid "read its hardware over SSH"
+msgstr "通过 SSH 读取其硬件"
+
+#: computes/models.py:205
+msgid ""
+"Temperatures, fans, disks and power supplies, its limit for unwritten data, "
+"and the live statistics. Only for SSH hosts. The panel runs fixed commands "
+"that read, and changes nothing"
+msgstr ""
+"温度、风扇、磁盘和电源、对未写入数据的限制以及实时统计。仅适用于 SSH 主机。面"
+"板只运行固定的读取命令，不做任何更改"
+
+#: computes/models.py:223 instances/models.py:64
 msgid "tags"
 msgstr "标签"
 
-#: computes/models.py:242 computes/reach.py:43
+#: computes/models.py:248 computes/reach.py:43
 #: instances/templates/instances/migrate_tab.html:51
 msgid "Live migration requires both hosts to be in the same cluster."
 msgstr "实时迁移要求两台主机位于同一集群中。"
 
-#: computes/models.py:249 computes/templates/computes/instances.html:17
+#: computes/models.py:255 computes/templates/computes/instances.html:17
 #, python-format
 msgid "%(compute)s is in maintenance: no new VM or migration comes to it"
 msgstr "%(compute)s 正在维护：不会在其上创建新虚拟机，也不会迁移虚拟机到它"
 
-#: computes/models.py:257
+#: computes/models.py:263
 #, python-format
 msgid ""
 "%(compute)s is in maintenance: its VMs cannot be started there; migrate the "
@@ -3867,25 +3976,25 @@ msgstr ""
 "%(compute)s 正在维护：其虚拟机无法在其上启动；请将虚拟机迁移到其他主机后再启"
 "动"
 
-#: computes/models.py:418
+#: computes/models.py:424
 #, python-format
 msgid "This host is already added as %(name)s"
 msgstr "此主机已作为 %(name)s 添加"
 
-#: computes/models.py:421
+#: computes/models.py:427
 #, python-format
 msgid ""
 "The panel cannot reach the host to tell that its VMs are there: %(error)s"
 msgstr "面板无法连接该主机，因此无法确认其虚拟机在那里：%(error)s"
 
-#: computes/models.py:428
+#: computes/models.py:434
 msgid ""
 "The host its VMs are on is not known yet: change the connection when the "
 "panel has reached the host at its current one"
 msgstr ""
 "其虚拟机所在的主机尚不明确：请在面板通过当前连接访问到该主机后再更改连接"
 
-#: computes/models.py:431
+#: computes/models.py:437
 msgid "This is another host than the one its VMs are on: add it as a new host"
 msgstr "这不是其虚拟机所在的主机：请将其添加为新主机"
 
@@ -3894,7 +4003,7 @@ msgid ""
 "A disk file is not on storage both hosts share: migrate it from its page"
 msgstr "有磁盘文件不在两台主机共享的存储上：请在该虚拟机的页面上迁移它"
 
-#: computes/rounds.py:80 instances/dashboard.py:157 instances/tuning.py:118
+#: computes/rounds.py:80 instances/dashboard.py:159 instances/tuning.py:118
 msgid "The status has already changed."
 msgstr "状态已发生变化。"
 
@@ -3908,7 +4017,7 @@ msgid "%(host)s is out of maintenance."
 msgstr "%(host)s 已结束维护。"
 
 #: computes/templates/computes/attention.html:4
-#: instances/templates/dashboard.html:46
+#: instances/templates/dashboard.html:47
 #: instances/templates/instances/dashboard_jobs.html:3
 #: instances/templates/instances/vm_list.html:17
 #: storages/templates/shared_pools.html:16 templates/attention.html:3
@@ -4270,7 +4379,7 @@ msgstr "全选"
 #: computes/templates/computes/hardware.html:12
 #: instances/templates/allinstances_index_grouped.html:14
 #: instances/templates/allinstances_index_nongrouped.html:11
-#: instances/templates/dashboard.html:132
+#: instances/templates/dashboard.html:133
 #: operations/templates/operations/job.html:38
 #: storages/templates/shared_pools.html:11 templates/host_forecast.html:12
 #: vmbackups/templates/vmbackups/index.html:89
@@ -4402,7 +4511,7 @@ msgstr "诊断"
 #: computes/templates/computes/diagnostics.html:5
 #: computes/templates/computes/live.html:4
 #: computes/templates/computes/live.html:5
-#: instances/templates/dashboard.html:129
+#: instances/templates/dashboard.html:130
 msgid "Live statistics"
 msgstr "实时统计"
 
@@ -4414,7 +4523,7 @@ msgstr "资源历史"
 #: computes/templates/computes/host_nav.html:7
 #: computes/templates/computes/host_nav.html:8
 #: computes/templates/computes/list.html:124 computes/templates/overview.html:8
-#: instances/templates/dashboard.html:30 instances/templates/instance.html:92
+#: instances/templates/dashboard.html:31 instances/templates/instance.html:92
 #: instances/templates/instances/overview.html:2
 #: instances/templates/instances/overview_tab.html:40
 #: instances/templates/vm_busy.html:10 templates/fleet_context.html:4
@@ -4460,10 +4569,6 @@ msgstr "线程"
 #: computes/templates/overview.html:93 instances/templates/alarms.html:25
 #: instances/templates/instance.html:106 instances/templates/instance.html:117
 #: instances/templates/instances/clone_tab.html:107
-#: instances/templates/instances/level_row.html:14
-#: instances/templates/instances/level_row.html:18
-#: instances/templates/instances/level_row.html:21
-#: instances/templates/instances/level_use.html:10
 #: instances/templates/instances/migrate_plan.html:43
 #: storages/templates/pool_browser.html:7 storages/templates/storage.html:7
 #: storages/templates/storage.html:9 templates/fleet_branch.html:22
@@ -4486,7 +4591,7 @@ msgstr "编辑主机"
 #: computes/templates/computes/form.html:8
 #: computes/templates/computes/list.html:25
 #: computes/templates/create_comp_block.html:2
-#: instances/templates/dashboard.html:40
+#: instances/templates/dashboard.html:41
 #: instances/templates/instances/fleet_line.html:8
 #: instances/templates/instances/overview.html:15
 #: templates/palette_items.html:6
@@ -4528,7 +4633,7 @@ msgstr "此站点还没有集群。"
 msgid "New organization, site or cluster"
 msgstr "新建组织、站点或集群"
 
-#: computes/templates/computes/form.html:56
+#: computes/templates/computes/form.html:57
 #: instances/templates/create_instance_w2.html:235
 #: instances/templates/create_instance_w2.html:279
 #: instances/templates/create_instance_w2.html:314
@@ -4539,23 +4644,23 @@ msgstr "新建组织、站点或集群"
 msgid "Advanced"
 msgstr "高级"
 
-#: computes/templates/computes/form.html:58
+#: computes/templates/computes/form.html:59
 msgid "Migration address"
 msgstr "迁移地址"
 
-#: computes/templates/computes/form.html:58
+#: computes/templates/computes/form.html:59
 msgid "the host name"
 msgstr "主机名"
 
-#: computes/templates/computes/form.html:59
+#: computes/templates/computes/form.html:60
 msgid "migrations over TLS"
 msgstr "迁移使用 TLS"
 
-#: computes/templates/computes/form.html:60
+#: computes/templates/computes/form.html:61
 msgid "stored"
 msgstr "已保存"
 
-#: computes/templates/computes/form.html:71
+#: computes/templates/computes/form.html:72
 msgid "Test SSH connection"
 msgstr "测试 SSH 连接"
 
@@ -4574,12 +4679,12 @@ msgid "The temperature graph shows the hottest sensor on a 0–150 °C scale."
 msgstr "温度图以 0–150 °C 的刻度显示最热的传感器。"
 
 #: computes/templates/computes/hardware.html:4
-#: instances/templates/dashboard.html:126 templates/host_forecast.html:13
+#: instances/templates/dashboard.html:127 templates/host_forecast.html:13
 msgid "Last sample"
 msgstr "最新采样"
 
 #: computes/templates/computes/hardware.html:4
-#: instances/templates/dashboard.html:126 templates/host_forecast.html:34
+#: instances/templates/dashboard.html:127 templates/host_forecast.html:34
 msgid "Waiting for first sample"
 msgstr "等待首次采样"
 
@@ -4765,14 +4870,13 @@ msgstr "共 %(memory)s"
 
 #: computes/templates/computes/list.html:68
 #: computes/templates/computes/summary.html:13
-#: computes/templates/computes/summary.html:25 instances/dashboard.py:110
+#: computes/templates/computes/summary.html:25 instances/dashboard.py:112
 #: instances/templates/allinstances_index_grouped.html:18
 #: instances/templates/allinstances_index_nongrouped.html:15
 #: instances/templates/instances/heatmap.html:11
 #: instances/templates/instances/heatmap.html:22
-#: instances/templates/instances/level_row.html:12
-#: instances/templates/instances/level_row.html:18
-#: instances/templates/instances/level_row.html:21
+#: instances/templates/instances/level_row.html:13
+#: instances/templates/instances/level_row.html:19
 #: instances/templates/instances/level_use.html:4
 #: instances/templates/instances/overview_summary.html:22
 #: instances/templates/instances/overview_tab.html:27
@@ -5757,7 +5861,7 @@ msgstr "使用已保存的设置重启"
 msgid "Shutting down"
 msgstr "正在关机"
 
-#: instances/activity.py:44 templates/attention.html:51
+#: instances/activity.py:44 templates/attention_row.html:41
 #: vmbackups/templates/vmbackups/index.html:72
 msgid "Backup in progress"
 msgstr "正在备份"
@@ -5771,18 +5875,22 @@ msgid "Snapshot operation in progress"
 msgstr "正在执行快照操作"
 
 #: instances/activity.py:50
+msgid "Installing patches"
+msgstr "正在安装补丁"
+
+#: instances/activity.py:52
 msgid "Restore in progress"
 msgstr "正在恢复"
 
-#: instances/activity.py:52
+#: instances/activity.py:54
 msgid "Disk move in progress"
 msgstr "正在移动磁盘"
 
-#: instances/activity.py:54
+#: instances/activity.py:56
 msgid "Cloning in progress"
 msgstr "正在克隆"
 
-#: instances/activity.py:55
+#: instances/activity.py:57
 msgid "VM job in progress"
 msgstr "虚拟机任务进行中"
 
@@ -5797,52 +5905,83 @@ msgstr "模板无法启动。"
 msgid "This flavor already exists."
 msgstr "该规格已存在。"
 
-#: instances/attention.py:31
+#: instances/attention.py:35
 msgid "Host alarm"
 msgstr "主机告警"
 
-#: instances/attention.py:32
+#: instances/attention.py:36
 msgid "Failed job"
 msgstr "失败的任务"
 
-#: instances/attention.py:33
+#: instances/attention.py:37
 msgid "Storage pool soon full"
 msgstr "存储池即将用满"
 
-#: instances/attention.py:34
+#: instances/attention.py:38
 msgid "No limit for unwritten data"
 msgstr "未写入数据没有限制"
 
-#: instances/attention.py:35
+#: instances/attention.py:39
 msgid "To be kept on different hosts"
 msgstr "应保持在不同主机上"
 
-#: instances/attention.py:36
+#: instances/attention.py:40
 msgid "Missing or overdue backup"
 msgstr "备份缺失或逾期"
 
-#: instances/attention.py:37 instances/fixes.py:140 instances/fixes.py:180
+#: instances/attention.py:41 instances/fixes.py:140 instances/fixes.py:180
 #: instances/forms.py:204 instances/rules.py:201
 #: instances/templates/create_instance_w2.html:417
 #: instances/templates/instances/settings_tab.html:537
 msgid "Guest agent"
 msgstr "客户机代理"
 
-#: instances/attention.py:38
+#: instances/attention.py:42
 msgid "Disk to fix"
 msgstr "待修复的磁盘"
 
-#: instances/attention.py:39 instances/rules.py:211
+#: instances/attention.py:43 instances/rules.py:211
 msgid "Missing patches"
 msgstr "缺少的补丁"
 
-#: instances/attention.py:40
+#: instances/attention.py:44
 msgid "Old snapshots"
 msgstr "旧快照"
 
-#: instances/attention.py:41
+#: instances/attention.py:45
 msgid "Running with other settings than saved"
 msgstr "运行时使用的设置与已保存的不同"
+
+#: instances/attention.py:104
+#: instances/templates/instances/notifications.html:71
+#: molnheim/common_tags.py:158 templates/attention_row.html:32
+#: templates/fleet_tree.html:46
+msgid "Guest agent channel missing"
+msgstr "缺少客户机代理通道"
+
+#: instances/attention.py:104 instances/rules.py:406
+#: instances/templates/instances/notifications.html:71
+#: instances/templates/instances/overview_summary.html:11
+#: molnheim/common_tags.py:158 templates/attention_row.html:32
+#: templates/fleet_tree.html:46
+msgid "Guest agent not connected"
+msgstr "客户机代理未连接"
+
+#: instances/attention.py:108
+msgid "Security patches missing"
+msgstr "缺少安全补丁"
+
+#: instances/attention.py:108 templates/attention_row.html:17
+msgid "Waits for a restart to use installed patches"
+msgstr "等待重启以使用已安装的补丁"
+
+#: instances/attention.py:110 templates/attention_row.html:29
+msgid "Backup overdue"
+msgstr "备份逾期"
+
+#: instances/attention.py:110 templates/attention_row.html:29
+msgid "No usable backup"
+msgstr "没有可用的备份"
 
 #: instances/cloudinit.py:25
 msgid "Base server"
@@ -5888,38 +6027,40 @@ msgstr "模板已删除。用它创建的虚拟机保持不变。"
 msgid "Template saved."
 msgstr "模板已保存。"
 
-#: instances/dashboard.py:111
+#: instances/dashboard.py:113
 #, python-format
 msgid "%(count)d CPU"
 msgid_plural "%(count)d CPUs"
 msgstr[0] "%(count)d 个 CPU"
 
-#: instances/dashboard.py:114 instances/templates/dashboard.html:109
-#: instances/templates/dashboard.html:132
+#: instances/dashboard.py:116 instances/templates/dashboard.html:110
+#: instances/templates/dashboard.html:133
+#: instances/templates/instances/level_row.html:19
+#: instances/templates/instances/level_use.html:13
 #: instances/templates/instances/overview_tab.html:27
 #: instances/templates/instances/usage_charts.html:4
 msgid "Disk I/O"
 msgstr "磁盘 I/O"
 
-#: instances/dashboard.py:115
+#: instances/dashboard.py:117
 #, python-format
 msgid "peak %(rate)s MB/s"
 msgstr "峰值 %(rate)s MB/s"
 
-#: instances/dashboard.py:116
+#: instances/dashboard.py:118
 msgid "The meter is full at the highest of the last 24 hours."
 msgstr "仪表满格表示过去 24 小时的最高值。"
 
-#: instances/dashboard.py:141
+#: instances/dashboard.py:143
 msgid "Alarm acknowledged. Monitoring continues."
 msgstr "警报已确认。监控将继续。"
 
-#: instances/dashboard.py:149
+#: instances/dashboard.py:151
 msgid ""
 "Alarm resolved. A reading that still shows the condition opens a new one."
 msgstr "警报已解除。如果读数仍显示该状况，将触发新警报。"
 
-#: instances/dashboard.py:153
+#: instances/dashboard.py:155
 msgid "The notification is sent again."
 msgstr "通知将重新发送。"
 
@@ -7267,15 +7408,15 @@ msgstr "自动实时迁移"
 msgid "The destination no longer meets the automatic migration checks."
 msgstr "目标主机不再满足自动迁移检查。"
 
-#: instances/levels.py:125
+#: instances/levels.py:133
 msgid "Organizations"
 msgstr "组织"
 
-#: instances/levels.py:125
+#: instances/levels.py:133
 msgid "Sites"
 msgstr "站点"
 
-#: instances/levels.py:125 templates/placement.html:39
+#: instances/levels.py:133 templates/placement.html:39
 #: vmbackups/templates/vmbackups/index.html:19
 msgid "Clusters"
 msgstr "集群"
@@ -7328,23 +7469,23 @@ msgstr "无法检查虚拟机磁盘是否支持外部快照。"
 msgid "Can access console without password"
 msgstr "可无密码访问控制台"
 
-#: instances/models.py:881 operations/views.py:85
+#: instances/models.py:882 operations/views.py:85
 #: templates/panel_backup.html:20 vmbackups/models.py:132
 #: vmbackups/models.py:276 vmbackups/templates/vmbackups/policy.html:41
 msgid "Running"
 msgstr "运行中"
 
-#: instances/models.py:881 virtsecrets/templates/secrets.html:28
+#: instances/models.py:882 virtsecrets/templates/secrets.html:28
 msgid "Kept"
 msgstr "保存位置"
 
-#: instances/models.py:881 instances/templates/instances/vm_list.html:64
+#: instances/models.py:882 instances/templates/instances/vm_list.html:64
 #: vmbackups/models.py:132 vmbackups/models.py:276
 #: vmbackups/templates/vmbackups/policy.html:40
 msgid "Skipped"
 msgstr "已跳过"
 
-#: instances/models.py:881
+#: instances/models.py:882
 msgid "Deleted"
 msgstr "已删除"
 
@@ -7401,7 +7542,7 @@ msgstr "设置未更改"
 #: instances/remediation.py:89 instances/rule_views.py:37
 #: instances/templates/instances/notifications.html:82
 #: instances/templates/instances/notifications.html:93
-#: templates/attention.html:76 templates/health_rule.html:33
+#: templates/attention_row.html:66 templates/health_rule.html:33
 #: templates/health_rules.html:15 templates/tuning_checks.html:9
 msgid "Remediate"
 msgstr "修复"
@@ -7932,13 +8073,6 @@ msgid ""
 "by all hosts."
 msgstr "在不同处理器之间迁移时，请测试所有主机都支持的命名 CPU 型号。"
 
-#: instances/rules.py:406 instances/templates/instances/notifications.html:71
-#: instances/templates/instances/overview_summary.html:11
-#: molnheim/common_tags.py:152 templates/attention.html:42
-#: templates/fleet_tree.html:46
-msgid "Guest agent not connected"
-msgstr "客户机代理未连接"
-
 #: instances/rules.py:407 instances/templates/instances/notifications.html:74
 msgid ""
 "The channel exists, but the host cannot read guest IP addresses or OS "
@@ -8387,14 +8521,14 @@ msgstr "已确认"
 #: instances/templates/alarms.html:22
 #: instances/templates/instances/acknowledge.html:3
 #: operations/templates/operations/job.html:111
-#: operations/templates/operations/jobs.html:109 templates/attention.html:55
-#: templates/attention.html:60 templates/attention.html:65
-#: templates/attention.html:67 templates/attention.html:79
-#: templates/tuning_checks.html:11
+#: operations/templates/operations/jobs.html:109
+#: templates/attention_row.html:45 templates/attention_row.html:50
+#: templates/attention_row.html:55 templates/attention_row.html:57
+#: templates/attention_row.html:69 templates/tuning_checks.html:11
 msgid "Acknowledge"
 msgstr "确认"
 
-#: instances/templates/alarms.html:23 templates/attention.html:59
+#: instances/templates/alarms.html:23 templates/attention_row.html:49
 msgid ""
 "Close this alarm by hand, for example after replacing a disk or turning off "
 "its monitoring? If the condition is still there, the next reading opens a "
@@ -8405,8 +8539,8 @@ msgstr ""
 
 #: instances/templates/alarms.html:23
 #: operations/templates/operations/job.html:153
-#: operations/templates/operations/job.html:171 templates/attention.html:56
-#: templates/attention.html:59
+#: operations/templates/operations/job.html:171 templates/attention_row.html:46
+#: templates/attention_row.html:49
 msgid "Resolve"
 msgstr "处理"
 
@@ -8651,7 +8785,7 @@ msgid "Keep on another host than the VMs of"
 msgstr "与以下规则的虚拟机放在不同主机上"
 
 #: instances/templates/choose_host.html:16
-#: instances/templates/dashboard.html:102
+#: instances/templates/dashboard.html:103
 #: instances/templates/instances/fixes_form.html:27
 #: instances/templates/instances/vm_list.html:102
 #: storages/templates/shared_pools.html:54
@@ -8723,7 +8857,7 @@ msgid "New virtual machine on %(host)s"
 msgstr "在 %(host)s 上新建虚拟机"
 
 #: instances/templates/create_instance_w1.html:19
-#: instances/templates/dashboard.html:152
+#: instances/templates/dashboard.html:153
 msgid "Create from a template"
 msgstr "从模板创建"
 
@@ -8978,7 +9112,7 @@ msgstr "创建虚拟机"
 #: instances/templates/create_steps.html:16
 #: instances/templates/instances/wizard_controls.html:2
 #: instances/templates/instances/wizard_controls.html:3
-#: templates/attention.html:73
+#: templates/attention_row.html:63
 msgid "Review"
 msgstr "检查"
 
@@ -8986,7 +9120,7 @@ msgstr "检查"
 msgid "Level"
 msgstr "级别"
 
-#: instances/templates/dashboard.html:8 instances/templates/dashboard.html:43
+#: instances/templates/dashboard.html:8 instances/templates/dashboard.html:44
 #: templates/dock.html:4 templates/navbar.html:59
 msgid "Alarms"
 msgstr "警报"
@@ -9017,151 +9151,152 @@ msgstr "拖动以更改顺序"
 msgid "Restore the order"
 msgstr "恢复顺序"
 
-#: instances/templates/dashboard.html:22
+#: instances/templates/dashboard.html:23
 msgid "Resource balancing"
 msgstr "资源平衡"
 
-#: instances/templates/dashboard.html:25
+#: instances/templates/dashboard.html:26
 msgid "Review destination capacity and compatibility before migrating."
 msgstr "迁移前请检查目标主机的容量和兼容性。"
 
-#: instances/templates/dashboard.html:27
+#: instances/templates/dashboard.html:28
 msgid "No migration recommendations"
 msgstr "暂无迁移建议"
 
-#: instances/templates/dashboard.html:34 instances/templates/dashboard.html:40
+#: instances/templates/dashboard.html:35 instances/templates/dashboard.html:41
 msgid "online"
 msgstr "在线"
 
-#: instances/templates/dashboard.html:34 instances/templates/dashboard.html:40
+#: instances/templates/dashboard.html:35 instances/templates/dashboard.html:41
 msgid "offline"
 msgstr "离线"
 
-#: instances/templates/dashboard.html:35
+#: instances/templates/dashboard.html:36
 msgid "paused"
 msgstr "已暂停"
 
-#: instances/templates/dashboard.html:36 instances/templates/dashboard.html:40
+#: instances/templates/dashboard.html:37 instances/templates/dashboard.html:41
 #: instances/templates/instances/network_tab.html:61
 msgid "unknown"
 msgstr "未知"
 
-#: instances/templates/dashboard.html:37 templates/activity.html:16
+#: instances/templates/dashboard.html:38 templates/activity.html:16
 #: templates/resources.html:5 templates/resources.html:8
 msgid "View all"
 msgstr "查看全部"
 
-#: instances/templates/dashboard.html:40
+#: instances/templates/dashboard.html:41
 msgid "Manage hosts"
 msgstr "管理主机"
 
-#: instances/templates/dashboard.html:43
+#: instances/templates/dashboard.html:44
 msgid "Open on these hosts"
 msgstr "这些主机上未关闭的"
 
-#: instances/templates/dashboard.html:43 instances/templates/dashboard.html:46
-#: instances/templates/dashboard.html:47
+#: instances/templates/dashboard.html:44 instances/templates/dashboard.html:47
+#: instances/templates/dashboard.html:48
 msgid "See them"
 msgstr "查看"
 
-#: instances/templates/dashboard.html:45
+#: instances/templates/dashboard.html:46
 msgid "All jobs"
 msgstr "所有任务"
 
-#: instances/templates/dashboard.html:46
+#: instances/templates/dashboard.html:47
 msgid "Virtual machines, jobs and hosts"
 msgstr "虚拟机、任务和主机"
 
-#: instances/templates/dashboard.html:47
+#: instances/templates/dashboard.html:48
 msgid "Failed or uncertain jobs"
 msgstr "失败或状态不明的任务"
 
-#: instances/templates/dashboard.html:61
+#: instances/templates/dashboard.html:62
 msgid "Open alarms"
 msgstr "未关闭的警报"
 
-#: instances/templates/dashboard.html:68
+#: instances/templates/dashboard.html:69
 msgid "Host health"
 msgstr "主机健康状况"
 
-#: instances/templates/dashboard.html:72
+#: instances/templates/dashboard.html:73
 msgid "30 minutes"
 msgstr "30 分钟"
 
-#: instances/templates/dashboard.html:73
+#: instances/templates/dashboard.html:74
 msgid "1 hour"
 msgstr "1 小时"
 
-#: instances/templates/dashboard.html:74
-#: instances/templates/instances/level_row.html:18
+#: instances/templates/dashboard.html:75
+#: instances/templates/instances/level_row.html:21
 #: instances/templates/instances/usage_ranges.html:1
 msgid "24 hours"
 msgstr "24 小时"
 
-#: instances/templates/dashboard.html:75
+#: instances/templates/dashboard.html:76
 #: instances/templates/instances/usage_ranges.html:1
 msgid "7 days"
 msgstr "7 天"
 
-#: instances/templates/dashboard.html:76
+#: instances/templates/dashboard.html:77
 #: instances/templates/instances/usage_ranges.html:1
 msgid "1 month"
 msgstr "1 个月"
 
-#: instances/templates/dashboard.html:77
+#: instances/templates/dashboard.html:78
 #: instances/templates/instances/usage_ranges.html:1
 msgid "1 year"
 msgstr "1 年"
 
-#: instances/templates/dashboard.html:89
+#: instances/templates/dashboard.html:90
 msgid "Show its graphs"
 msgstr "显示其图表"
 
-#: instances/templates/dashboard.html:90
+#: instances/templates/dashboard.html:91
 #, python-format
 msgid "Graphs of %(name)s"
 msgstr "%(name)s 的图表"
 
-#: instances/templates/dashboard.html:92
+#: instances/templates/dashboard.html:93
 #: instances/templates/instances/level_row.html:7 instances/workspace.py:41
 msgid "No recent data"
 msgstr "无近期数据"
 
-#: instances/templates/dashboard.html:92 instances/workspace.py:41
+#: instances/templates/dashboard.html:93 instances/workspace.py:41
 #: templates/resources.html:3
 msgid "Unreachable"
 msgstr "无法访问"
 
-#: instances/templates/dashboard.html:93
+#: instances/templates/dashboard.html:94
+#: patches/templates/patches/detail.html:12
 msgid "Open host"
 msgstr "打开主机"
 
-#: instances/templates/dashboard.html:97
+#: instances/templates/dashboard.html:98
 msgid "Add a host to begin collecting resource history."
 msgstr "添加主机以开始收集资源历史。"
 
-#: instances/templates/dashboard.html:100
+#: instances/templates/dashboard.html:101
 msgid "Choose a host for its graphs."
 msgstr "选择主机以查看其图表。"
 
-#: instances/templates/dashboard.html:101 storages/sharing.py:115
+#: instances/templates/dashboard.html:102 storages/sharing.py:115
 #: storages/templates/create_stg_block.html:19 templates/health_filters.html:19
 msgid "All hosts"
 msgstr "所有主机"
 
-#: instances/templates/dashboard.html:108
+#: instances/templates/dashboard.html:109
 msgid "Auto scale"
 msgstr "自动缩放"
 
-#: instances/templates/dashboard.html:109
+#: instances/templates/dashboard.html:110
 msgid "read and written by virtual machines"
 msgstr "虚拟机的读取和写入"
 
-#: instances/templates/dashboard.html:115
+#: instances/templates/dashboard.html:116
 msgid "Minimum and maximum displayed readings"
 msgstr "所显示读数的最小值和最大值"
 
-#: instances/templates/dashboard.html:122
+#: instances/templates/dashboard.html:123
 #, python-format
 msgid ""
 "Space used in storage pools is on the <a href=\"%(space_url)s?"
@@ -9170,43 +9305,43 @@ msgstr ""
 "存储池的已用空间显示在<a href=\"%(space_url)s?tab=hosts\">健康状态页面</a>。"
 "达到 %(limit)s%% 时会触发告警。"
 
-#: instances/templates/dashboard.html:130
+#: instances/templates/dashboard.html:131
 msgid "Host diagnostics"
 msgstr "主机诊断"
 
-#: instances/templates/dashboard.html:131
+#: instances/templates/dashboard.html:132
 msgid "Connection history"
 msgstr "连接历史"
 
-#: instances/templates/dashboard.html:132
-#: instances/templates/dashboard.html:164
+#: instances/templates/dashboard.html:133
+#: instances/templates/dashboard.html:165
 #: vmbackups/templates/vmbackups/index.html:137
 #: vmbackups/templates/vmbackups/vm_tab.html:52
 msgid "Time"
 msgstr "时间"
 
-#: instances/templates/dashboard.html:132
+#: instances/templates/dashboard.html:133
 #, python-format
 msgid "Memory %%"
 msgstr "内存 %%"
 
-#: instances/templates/dashboard.html:132 templates/host_forecast.html:13
+#: instances/templates/dashboard.html:133 templates/host_forecast.html:13
 msgid "Fullest storage pool"
 msgstr "最满的存储池"
 
-#: instances/templates/dashboard.html:133
+#: instances/templates/dashboard.html:134
 msgid "Online,Unreachable"
 msgstr "在线,无法连接"
 
-#: instances/templates/dashboard.html:134
+#: instances/templates/dashboard.html:135
 msgid "Connection changes in the selected period"
 msgstr "所选时段内的连接变化"
 
-#: instances/templates/dashboard.html:135
+#: instances/templates/dashboard.html:136
 msgid "Connected,Unreachable"
 msgstr "已连接,无法连接"
 
-#: instances/templates/dashboard.html:136
+#: instances/templates/dashboard.html:137
 #, python-format
 msgid ""
 "Latest 12 samples · Alerts at CPU %(cpu)s%%, memory %(memory)s%%, storage "
@@ -9215,15 +9350,15 @@ msgstr ""
 "最近 12 次采样 · 告警阈值：CPU %(cpu)s%%，内存 %(memory)s%%，存储 "
 "%(storage)s%%"
 
-#: instances/templates/dashboard.html:146
+#: instances/templates/dashboard.html:147
 msgid "Lists"
 msgstr "列表"
 
-#: instances/templates/dashboard.html:147
+#: instances/templates/dashboard.html:148
 msgid "Favorite VMs"
 msgstr "收藏的虚拟机"
 
-#: instances/templates/dashboard.html:149
+#: instances/templates/dashboard.html:150
 #, python-format
 msgid ""
 "Star a VM on the <a href=\"%(list_url)s\">Virtual machines page</a> to pin "
@@ -9231,19 +9366,19 @@ msgid ""
 msgstr ""
 "在<a href=\"%(list_url)s\">虚拟机页面</a>为虚拟机加星标，即可将其固定在此处。"
 
-#: instances/templates/dashboard.html:153
+#: instances/templates/dashboard.html:154
 #: instances/templates/instances/flavors.html:22
 msgid ""
 "Use the template switch in a powered-off VM’s settings to make it available "
 "here."
 msgstr "在已关机虚拟机的设置中启用模板开关即可在此显示。"
 
-#: instances/templates/dashboard.html:160
-#: instances/templates/dashboard.html:162
+#: instances/templates/dashboard.html:161
+#: instances/templates/dashboard.html:163
 msgid "System events"
 msgstr "系统事件"
 
-#: instances/templates/dashboard.html:165
+#: instances/templates/dashboard.html:166
 #: operations/templates/notify/targets.html:11
 #: vmbackups/templates/vmbackups/index.html:106
 #: vmbackups/templates/vmbackups/index.html:146
@@ -9252,7 +9387,7 @@ msgstr "系统事件"
 msgid "Target"
 msgstr "目标"
 
-#: instances/templates/dashboard.html:175
+#: instances/templates/dashboard.html:176
 msgid "No events yet."
 msgstr "暂无事件。"
 
@@ -10414,15 +10549,43 @@ msgid "%(counter)s host"
 msgid_plural "%(counter)s hosts"
 msgstr[0] "%(counter)s 台主机"
 
-#: instances/templates/instances/level_row.html:18
+#: instances/templates/instances/level_row.html:15
+#: instances/templates/instances/level_row.html:19
+#: instances/templates/instances/level_use.html:10
+msgid "Storage space"
+msgstr "存储空间"
+
+#: instances/templates/instances/level_row.html:19
+msgid "used by the hosts"
+msgstr "主机使用"
+
+#: instances/templates/instances/level_row.html:19
+msgid "used on the hosts"
+msgstr "主机上已使用"
+
+#: instances/templates/instances/level_row.html:19
+#: instances/templates/instances/level_use.html:14
+msgid "read and written by the VMs"
+msgstr "虚拟机的读取和写入"
+
+#: instances/templates/instances/level_row.html:19
+msgid "used in the storage pools"
+msgstr "存储池中已使用"
+
+#: instances/templates/instances/level_row.html:21
 msgid "30 days"
 msgstr "30 天"
 
-#: instances/templates/instances/level_row.html:20
+#: instances/templates/instances/level_row.html:24
 msgid "No readings yet"
 msgstr "暂无读数"
 
-#: instances/templates/instances/level_row.html:20
+#: instances/templates/instances/level_row.html:24
+#, python-format
+msgid "Peak %(peak)s MB/s"
+msgstr "峰值 %(peak)s MB/s"
+
+#: instances/templates/instances/level_row.html:24
 #, python-format
 msgid "Peak %(peak)s"
 msgstr "峰值 %(peak)s"
@@ -10920,7 +11083,7 @@ msgid "Delete limit"
 msgstr "删除限制"
 
 #: instances/templates/instances/notifications.html:8
-#: molnheim/common_tags.py:145
+#: molnheim/common_tags.py:151
 msgid ""
 "The running configuration of this virtual machine differs from its saved "
 "settings."
@@ -10933,7 +11096,7 @@ msgid ""
 msgstr "虚拟机关机并启动后才会使用已保存的设置。仅在客户机内重启是不够的。"
 
 #: instances/templates/instances/notifications.html:14
-#: templates/attention.html:81
+#: templates/attention_row.html:71
 msgid ""
 "Restart the VM? Its guest is asked to shut down and the VM starts with its "
 "saved settings. Nothing is forced."
@@ -10942,7 +11105,7 @@ msgstr ""
 "作。"
 
 #: instances/templates/instances/notifications.html:14
-#: templates/attention.html:81
+#: templates/attention_row.html:71
 msgid "Restart to use saved settings"
 msgstr "重启以使用已保存的设置"
 
@@ -10969,7 +11132,7 @@ msgid "Keep running settings"
 msgstr "保留运行中的设置"
 
 #: instances/templates/instances/notifications.html:39
-#: templates/attention.html:45
+#: templates/attention_row.html:35
 #, python-format
 msgid "Restarts %(when)s."
 msgstr "将于 %(when)s 重启。"
@@ -11011,12 +11174,6 @@ msgid ""
 msgstr ""
 "请弹出已挂载的介质，并确认每个磁盘都使用文件路径。移动任何磁盘之前，请先检查"
 "存储配置。"
-
-#: instances/templates/instances/notifications.html:71
-#: molnheim/common_tags.py:152 templates/attention.html:42
-#: templates/fleet_tree.html:46
-msgid "Guest agent channel missing"
-msgstr "缺少客户机代理通道"
 
 #: instances/templates/instances/notifications.html:72
 msgid ""
@@ -11929,6 +12086,27 @@ msgstr ""
 #, python-format
 msgid "%(action)s: change it in the XML editor."
 msgstr "%(action)s：请在 XML 编辑器中更改。"
+
+#: instances/templates/instances/setup_checklist.html:4
+msgid "Finish setting up"
+msgstr "完成设置"
+
+#: instances/templates/instances/setup_checklist.html:5
+#, python-format
+msgid "%(done)s of %(all)s done"
+msgstr "已完成 %(done)s / %(all)s"
+
+#: instances/templates/instances/setup_checklist.html:6
+msgid "Settings, General shows it again."
+msgstr "可在“设置”的“常规”中重新显示。"
+
+#: instances/templates/instances/setup_checklist.html:6
+msgid "Hide"
+msgstr "隐藏"
+
+#: instances/templates/instances/setup_checklist.html:12
+msgid "done"
+msgstr "已完成"
 
 #: instances/templates/instances/snapshot_loader.html:3
 msgid "Could not load snapshots. Check for an active job and try again."
@@ -13772,7 +13950,7 @@ msgstr "补丁管理"
 msgid "Molnheim backup"
 msgstr "Molnheim 备份"
 
-#: molnheim/common_tags.py:134
+#: molnheim/common_tags.py:140
 #, python-format
 msgid "%(percent)s%%"
 msgstr "%(percent)s%%"
@@ -14830,155 +15008,163 @@ msgstr "健康状态页面的虚拟机配置规则发现的内容。"
 msgid "VM misses new security patches"
 msgstr "虚拟机缺少新的安全补丁"
 
-#: operations/events.py:34 operations/events.py:40
+#: operations/events.py:34 operations/events.py:41
 msgid "As SUSE Multi-Linux Manager or Uyuni tells, when one is connected."
 msgstr "连接后，由 SUSE Multi-Linux Manager 或 Uyuni 提供。"
 
-#: operations/events.py:36
+#: operations/events.py:35
+msgid "Patches installed"
+msgstr "补丁已安装"
+
+#: operations/events.py:35
+msgid "From the panel, on a VM or a host."
+msgstr "从面板在虚拟机或主机上安装。"
+
+#: operations/events.py:37
 msgid "Hosts and clusters"
 msgstr "主机和集群"
 
-#: operations/events.py:37 storages/sharing.py:84
+#: operations/events.py:38 storages/sharing.py:84
 msgid "Host unreachable"
 msgstr "主机无法访问"
 
-#: operations/events.py:37
+#: operations/events.py:38
 msgid "The panel cannot connect to the host."
 msgstr "面板无法连接到主机。"
 
-#: operations/events.py:38
+#: operations/events.py:39
 msgid "Host short of CPU, memory or storage"
 msgstr "主机 CPU、内存或存储不足"
 
-#: operations/events.py:38
+#: operations/events.py:39
 msgid "Above the limits of the Settings page's Monitoring tab."
 msgstr "高于“设置”页面“监控”选项卡中的界限。"
 
-#: operations/events.py:39
+#: operations/events.py:40
 msgid "Host hardware fault"
 msgstr "主机硬件故障"
 
-#: operations/events.py:39
+#: operations/events.py:40
 msgid "A disk, a fan, a power supply, a temperature or its sensors."
 msgstr "磁盘、风扇、电源、温度或其传感器。"
 
-#: operations/events.py:40
+#: operations/events.py:41
 msgid "Host misses new security patches"
 msgstr "主机缺少新的安全补丁"
 
-#: operations/events.py:41
+#: operations/events.py:42
 msgid "Host, storage or network changed"
 msgstr "主机、存储或网络已更改"
 
-#: operations/events.py:41
+#: operations/events.py:42
 msgid "Added, removed, put in maintenance or changed in the panel."
 msgstr "在面板中添加、移除、进入维护或更改。"
 
-#: operations/events.py:43
+#: operations/events.py:44
 msgid "Backups and snapshots"
 msgstr "备份和快照"
 
-#: operations/events.py:44
+#: operations/events.py:45
 msgid "Backup taken"
 msgstr "备份已完成"
 
-#: operations/events.py:44 operations/events.py:48
+#: operations/events.py:45 operations/events.py:49
 msgid "By hand or by a schedule."
 msgstr "手动或按计划。"
 
-#: operations/events.py:45
+#: operations/events.py:46
 msgid "Backup failed or not taken"
 msgstr "备份失败或未执行"
 
-#: operations/events.py:45
+#: operations/events.py:46
 msgid "Also a failed verification, copy, restore or restore test."
 msgstr "也包括验证、复制、恢复或恢复测试失败。"
 
-#: operations/events.py:46
+#: operations/events.py:47
 msgid "Backups missing from their target"
 msgstr "备份在其目标中缺失"
 
-#: operations/events.py:46
+#: operations/events.py:47
 msgid "Files of backups are no longer there."
 msgstr "备份文件已不存在。"
 
-#: operations/events.py:47
+#: operations/events.py:48
 msgid "Backup restored over a VM"
 msgstr "备份已覆盖恢复到虚拟机"
 
-#: operations/events.py:47
+#: operations/events.py:48
 msgid "With the user who restored it."
 msgstr "包含执行恢复的用户。"
 
-#: operations/events.py:48
+#: operations/events.py:49
 msgid "Snapshot taken or deleted"
 msgstr "快照已创建或删除"
 
-#: operations/events.py:49
+#: operations/events.py:50
 msgid "Snapshot failed or not taken"
 msgstr "快照失败或未创建"
 
-#: operations/events.py:49
+#: operations/events.py:50
 msgid "Also one that could not be deleted or gone back to."
 msgstr "也包括无法删除或无法回退的快照。"
 
-#: operations/events.py:50
+#: operations/events.py:51
 msgid "VM went back to a snapshot"
 msgstr "虚拟机已回退到快照"
 
-#: operations/events.py:50
+#: operations/events.py:51
 msgid "With the user who did it."
 msgstr "包含执行操作的用户。"
 
-#: operations/events.py:52
+#: operations/events.py:53
 msgid "Panel"
 msgstr "面板"
 
-#: operations/events.py:53
+#: operations/events.py:54
 msgid "Other job failed"
 msgstr "其他作业失败"
 
-#: operations/events.py:53
+#: operations/events.py:54
 msgid "Any job no event above is for."
 msgstr "上述事件未涵盖的任何作业。"
 
-#: operations/events.py:54
+#: operations/events.py:55
 msgid "Job ended uncertain"
 msgstr "作业结果不确定"
 
-#: operations/events.py:54
+#: operations/events.py:55
 msgid "It holds what it works on until an administrator resolves it."
 msgstr "在管理员处理之前，它会一直占用其操作对象。"
 
-#: operations/events.py:55
+#: operations/events.py:56
 msgid "Certificate expires soon"
 msgstr "证书即将过期"
 
-#: operations/events.py:55
+#: operations/events.py:56
 msgid "Told once a day."
 msgstr "每天提示一次。"
 
-#: operations/events.py:56
+#: operations/events.py:57
 msgid "Users, access or settings changed"
 msgstr "用户、访问权限或设置已更改"
 
-#: operations/events.py:56
+#: operations/events.py:57
 msgid "What administrators change in the panel."
 msgstr "管理员在面板中所做的更改。"
 
-#: operations/events.py:57
+#: operations/events.py:58
 msgid "User signed in"
 msgstr "用户已登录"
 
-#: operations/events.py:57
+#: operations/events.py:58
 msgid "With the address the user came from."
 msgstr "包含用户的来源地址。"
 
-#: operations/events.py:58
+#: operations/events.py:59
 msgid "Sign-in failed or locked out"
 msgstr "登录失败或被锁定"
 
-#: operations/events.py:58
+#: operations/events.py:59
 msgid "A wrong password, or an address or user locked out."
 msgstr "密码错误，或地址、用户被锁定。"
 
@@ -15141,7 +15327,7 @@ msgid "At most 10080 minutes, a week."
 msgstr "最多 10080 分钟（一周）。"
 
 #: operations/notify_forms.py:78 operations/notify_forms.py:177
-#: patches/forms.py:31
+#: patches/forms.py:33
 msgid "Saved. Leave empty to keep it."
 msgstr "已保存。留空则保持不变。"
 
@@ -15707,7 +15893,7 @@ msgstr "工作进程尚未运行过。任务将等待它运行。"
 msgid "Failed jobs are then no longer counted in red, for any user"
 msgstr "失败的任务将不再对任何用户以红色计数"
 
-#: operations/templates/operations/jobs.html:39
+#: operations/templates/operations/jobs.html:39 templates/attention.html:19
 msgid "Acknowledge all"
 msgstr "全部确认"
 
@@ -15943,27 +16129,27 @@ msgstr "正在监控主机上的任务"
 msgid "Patches"
 msgstr "补丁"
 
-#: patches/client.py:38
+#: patches/client.py:42
 msgid "The CA certificate cannot be read."
 msgstr "无法读取 CA 证书。"
 
-#: patches/client.py:46
+#: patches/client.py:50
 #, python-format
 msgid "The server refused the user name or password: %(error)s"
 msgstr "服务器拒绝了用户名或密码：%(error)s"
 
-#: patches/client.py:70
+#: patches/client.py:77
 #, python-format
 msgid ""
 "The server's certificate is not trusted: %(error)s. Paste the CA certificate "
 "that signed it."
 msgstr "服务器的证书不受信任：%(error)s。请粘贴签发它的 CA 证书。"
 
-#: patches/client.py:76
+#: patches/client.py:83
 msgid "The server's answer is too large."
 msgstr "服务器的响应过大。"
 
-#: patches/client.py:81
+#: patches/client.py:88
 msgid "This is not the API of SUSE Multi-Linux Manager or Uyuni."
 msgstr "这不是 SUSE Multi-Linux Manager 或 Uyuni 的 API。"
 
@@ -15976,17 +16162,29 @@ msgid "Read the patches every six hours"
 msgstr "每六小时读取一次补丁"
 
 #: patches/forms.py:20
+msgid "Install patches from the panel"
+msgstr "从面板安装补丁"
+
+#: patches/forms.py:21
 msgid "Such as https://manager.example.com"
 msgstr "例如 https://manager.example.com"
 
-#: patches/forms.py:21
-msgid ""
-"Make a read-only API user for the panel there. It sees the systems that user "
-"sees."
-msgstr ""
-"请在该服务器上为面板创建一个只读 API 用户。面板能看到该用户可见的系统。"
-
 #: patches/forms.py:22
+msgid ""
+"Make an API user for the panel there. It sees the systems that user sees. "
+"Read-only is enough while the panel installs nothing."
+msgstr ""
+"请在那里为面板创建一个 API 用户。面板能看到该用户能看到的系统。只要面板不安装"
+"任何内容，只读权限就足够。"
+
+#: patches/forms.py:23
+msgid ""
+"Administrators can then have the server install patches on VMs and hosts. "
+"Its user there must not be read-only."
+msgstr ""
+"管理员随后可以让服务器在虚拟机和主机上安装补丁。其在那里的用户不能是只读的。"
+
+#: patches/forms.py:24
 msgid ""
 "PEM. Only when its certificate is signed by a CA the panel does not trust, "
 "as a new server's is. On the server: /srv/www/htdocs/pub/RHN-ORG-TRUSTED-SSL-"
@@ -15995,38 +16193,132 @@ msgstr ""
 "PEM 格式。仅当证书由面板不信任的 CA 签发时才需要，新服务器通常如此。在服务器"
 "上：/srv/www/htdocs/pub/RHN-ORG-TRUSTED-SSL-CERT"
 
-#: patches/forms.py:41
+#: patches/forms.py:43
 msgid "Enter an address that starts with https://"
 msgstr "请输入以 https:// 开头的地址"
 
-#: patches/forms.py:51
+#: patches/forms.py:53
 msgid "This is not a certificate in PEM format."
 msgstr "这不是 PEM 格式的证书。"
 
-#: patches/forms.py:59
+#: patches/forms.py:61
 msgid "Enter the password again: the address is another one."
 msgstr "请重新输入密码：地址已更改。"
 
-#: patches/reader.py:90
+#: patches/install.py:32
+msgid "Installing patches is turned off under Administration, Patch management"
+msgstr "补丁安装已在“管理”的“补丁管理”中关闭"
+
+#: patches/install.py:39
+msgid "The system is no longer known to the patch management"
+msgstr "补丁管理中已不再有该系统"
+
+#: patches/install.py:51
+#, python-format
+msgid ""
+"Put %(host)s in maintenance first: patches of a host can restart libvirt "
+"under its VMs"
+msgstr "请先让 %(host)s 进入维护：主机的补丁可能会在其虚拟机运行时重启 libvirt"
+
+#: patches/install.py:80
+msgid "Install patches"
+msgstr "安装补丁"
+
+#: patches/install.py:88
+msgid "Choose which patches to install"
+msgstr "请选择要安装的补丁"
+
+#: patches/install.py:90
+#, python-format
+msgid "At most %(count)s patches can be chosen: install all of them instead"
+msgstr "最多可选择 %(count)s 个补丁：请改为安装全部"
+
+#: patches/install.py:122
+msgid "The snapshot before it was not taken, so nothing was installed"
+msgstr "事先的快照未创建，因此未安装任何内容"
+
+#: patches/install.py:126
+msgid "Asking which patches are missing"
+msgstr "正在查询缺少哪些补丁"
+
+#: patches/install.py:131
+msgid "None of the patches is missing any more: nothing was installed"
+msgstr "这些补丁均已不再缺少：未安装任何内容"
+
+#: patches/install.py:135 patches/install.py:239
+msgid "Installing the patches"
+msgstr "正在安装补丁"
+
+#: patches/install.py:141
+#, python-format
+msgid "The patch management: %(error)s"
+msgstr "补丁管理：%(error)s"
+
+#: patches/install.py:160
+msgid ""
+"The panel's user on the server may only read. Give it the right to schedule "
+"there"
+msgstr "面板在服务器上的用户只能读取。请授予其在那里安排计划的权限"
+
+#: patches/install.py:185
+msgid "The system has begun: it cannot be stopped now"
+msgstr "系统已开始：现在无法停止"
+
+#: patches/install.py:190
+msgid ""
+"The system did not begin within 45 minutes, so the installation was "
+"withdrawn. Is it running, and does it report to the server?"
+msgstr ""
+"系统在 45 分钟内未开始，因此安装已撤回。它是否正在运行，并向服务器报告？"
+
+#: patches/install.py:196 patches/install.py:242
+#, python-format
+msgid "The installation failed there: %(error)s"
+msgstr "在那里安装失败：%(error)s"
+
+#: patches/install.py:204
+msgid ""
+"The patches are installed, but the host was not restarted: VMs run on it"
+msgstr "补丁已安装，但主机未重启：其上有虚拟机在运行"
+
+#: patches/install.py:205
+msgid "Restarting the system"
+msgstr "正在重启系统"
+
+#: patches/install.py:232
+msgid ""
+"It is not known whether the server took the installation: see the system's "
+"events there"
+msgstr "不清楚服务器是否接受了安装：请在那里查看系统的事件"
+
+#: patches/install.py:235
+msgid "The patch management is no longer connected"
+msgstr "补丁管理已不再连接"
+
+#: patches/install.py:245
+msgid "The patches are installed, but the system was not restarted"
+msgstr "补丁已安装，但系统未重启"
+
+#: patches/reader.py:98
 #, python-format
 msgid "%(name)s: new security patches missing (%(count)s)"
 msgstr "%(name)s：缺少新的安全补丁（%(count)s）"
 
-#: patches/reader.py:93
+#: patches/reader.py:101
 #, python-format
 msgid "%(name)s: no security patch missing"
 msgstr "%(name)s：不缺少安全补丁"
 
 #: patches/templates/patches/card.html:6
 #: patches/templates/patches/detail.html:8
-#: patches/templates/patches/index.html:32
+#: patches/templates/patches/index.html:44
 #, python-format
 msgid "%(counter)s package has a newer version"
 msgid_plural "%(counter)s packages have a newer version"
 msgstr[0] "%(counter)s 个软件包有更新的版本"
 
 #: patches/templates/patches/card.html:7
-#: patches/templates/patches/index.html:35 templates/attention.html:64
+#: patches/templates/patches/index.html:47 templates/attention_row.html:54
 msgid "Show the patches"
 msgstr "显示补丁"
 
@@ -16061,41 +16353,68 @@ msgid "Open it on the server"
 msgstr "在服务器上打开"
 
 #: patches/templates/patches/detail.html:8
-#: patches/templates/patches/index.html:32
+#: patches/templates/patches/index.html:44
 #, python-format
 msgid "Last reported %(when)s"
 msgstr "上次报告 %(when)s"
 
-#: patches/templates/patches/detail.html:11
+#: patches/templates/patches/detail.html:12
+msgid ""
+"Put the host in maintenance to install its patches: they can restart libvirt "
+"under its VMs."
+msgstr "请让主机进入维护以安装其补丁：补丁可能会在其虚拟机运行时重启 libvirt。"
+
+#: patches/templates/patches/detail.html:14
+#: patches/templates/patches/install_options.html:3
+msgid "Restart it if a patch needs it"
+msgstr "如果补丁需要则重启"
+
+#: patches/templates/patches/detail.html:15
+msgid ""
+"Install the chosen patches? The server starts at once. Services may restart "
+"while it installs."
+msgstr "要安装所选补丁吗？服务器会立即开始。安装期间服务可能会重启。"
+
+#: patches/templates/patches/detail.html:15
+#: patches/templates/patches/index.html:30
+#: patches/templates/patches/index.html:32
+msgid "Install"
+msgstr "安装"
+
+#: patches/templates/patches/detail.html:19
+msgid "All patches"
+msgstr "所有补丁"
+
+#: patches/templates/patches/detail.html:19
 msgid "Patch"
 msgstr "补丁"
 
-#: patches/templates/patches/detail.html:11 templates/health_filters.html:16
+#: patches/templates/patches/detail.html:19 templates/health_filters.html:16
 msgid "Kind"
 msgstr "类型"
 
-#: patches/templates/patches/detail.html:13
+#: patches/templates/patches/detail.html:22
 msgid "needs a restart"
 msgstr "需要重启"
 
-#: patches/templates/patches/detail.html:14
+#: patches/templates/patches/detail.html:23
 msgid "Security"
 msgstr "安全"
 
-#: patches/templates/patches/detail.html:14
+#: patches/templates/patches/detail.html:23
 msgid "Enhancement"
 msgstr "增强"
 
-#: patches/templates/patches/detail.html:14
+#: patches/templates/patches/detail.html:23
 msgid "Bug fix"
 msgstr "错误修复"
 
-#: patches/templates/patches/detail.html:15
+#: patches/templates/patches/detail.html:24
 #, python-format
 msgid "%(count)s CVEs"
 msgstr "%(count)s 个 CVE"
 
-#: patches/templates/patches/detail.html:17
+#: patches/templates/patches/detail.html:26
 msgid "No patch is missing."
 msgstr "不缺少补丁。"
 
@@ -16107,11 +16426,11 @@ msgstr "未连接补丁管理"
 #: patches/templates/patches/settings.html:7
 msgid ""
 "Connect SUSE Multi-Linux Manager (SUSE Manager) or Uyuni to see which "
-"patches your Linux VMs and hosts miss. The panel only reads: it installs "
-"nothing."
+"patches your Linux VMs and hosts miss. The panel installs nothing unless you "
+"allow it."
 msgstr ""
-"连接 SUSE Multi-Linux Manager (SUSE Manager) 或 Uyuni，查看您的 Linux 虚拟机"
-"和主机缺少哪些补丁。面板只读取，不安装任何内容。"
+"连接 SUSE Multi-Linux Manager（SUSE Manager）或 Uyuni，查看您的 Linux 虚拟机"
+"和主机缺少哪些补丁。未经您允许，面板不会安装任何内容。"
 
 #: patches/templates/patches/index.html:8
 msgid "Connect a server"
@@ -16157,22 +16476,52 @@ msgstr "缺少安全补丁"
 msgid "Miss no patch"
 msgstr "不缺少补丁"
 
-#: patches/templates/patches/index.html:38 templates/attention.html:87
+#: patches/templates/patches/index.html:29
+msgid "All that miss patches"
+msgstr "所有缺少补丁的"
+
+#: patches/templates/patches/index.html:30
+msgid "security patches"
+msgstr "安全补丁"
+
+#: patches/templates/patches/index.html:30
+msgid "every patch"
+msgstr "所有补丁"
+
+#: patches/templates/patches/index.html:32
+msgid ""
+"Install the patches on what is chosen? The server starts at once, on two "
+"systems at a time. Services may restart while it installs."
+msgstr ""
+"要在所选对象上安装补丁吗？服务器会立即开始，每次两个系统。安装期间服务可能会"
+"重启。"
+
+#: patches/templates/patches/index.html:34
+msgid ""
+"A host must be in maintenance: patches can restart libvirt under its VMs."
+msgstr "主机必须处于维护状态：补丁可能会在其虚拟机运行时重启 libvirt。"
+
+#: patches/templates/patches/index.html:41
+#, python-format
+msgid "Install patches on %(name)s"
+msgstr "在 %(name)s 上安装补丁"
+
+#: patches/templates/patches/index.html:50 templates/attention.html:22
 #, python-format
 msgid "Show all %%(count)s"
 msgstr "显示全部 %%(count)s 项"
 
-#: patches/templates/patches/index.html:39
+#: patches/templates/patches/index.html:51
 msgid "None of the systems registered there is a VM or host of this panel."
 msgstr "在那里注册的系统都不是此面板的虚拟机或主机。"
 
-#: patches/templates/patches/index.html:41
+#: patches/templates/patches/index.html:53
 #, python-format
 msgid "%(counter)s VM is not registered there"
 msgid_plural "%(counter)s VMs are not registered there"
 msgstr[0] "%(counter)s 台虚拟机未在那里注册"
 
-#: patches/templates/patches/index.html:42
+#: patches/templates/patches/index.html:54
 msgid ""
 "Nothing is known of the patches of these. Windows and appliances belong "
 "here; a Linux server may have been forgotten."
@@ -16180,19 +16529,23 @@ msgstr ""
 "这些虚拟机的补丁情况未知。Windows 和专用设备属于此类；某台 Linux 服务器可能被"
 "遗漏了。"
 
-#: patches/templates/patches/index.html:44
+#: patches/templates/patches/index.html:56
 #, python-format
 msgid "%(counter)s system there is not in this panel"
 msgid_plural "%(counter)s systems there are not in this panel"
 msgstr[0] "那里有 %(counter)s 个系统不在此面板中"
 
-#: patches/templates/patches/index.html:45
+#: patches/templates/patches/index.html:57
 msgid ""
 "A VM is found by its UUID, or by its name when the server does not know the "
 "UUID. An entry of a machine registered twice is here too."
 msgstr ""
 "虚拟机按其 UUID 查找；服务器不知道 UUID 时按名称查找。重复注册的机器的条目也"
 "在这里。"
+
+#: patches/templates/patches/install_options.html:2
+msgid "Take a snapshot of the VM first"
+msgstr "先为虚拟机创建快照"
 
 #: patches/templates/patches/settings.html:11
 msgid "Save and test"
@@ -16217,25 +16570,40 @@ msgid ""
 "it? Nothing changes on the server itself."
 msgstr "从面板中移除该服务器及其密码和已读取的内容？服务器本身不会有任何更改。"
 
-#: patches/views.py:64
+#: patches/views.py:56
+msgid "Taken before patches were installed"
+msgstr "在安装补丁之前创建"
+
+#: patches/views.py:82
+#, python-format
+msgid ""
+"%(count)s installations are queued. Two run at a time; the Jobs page follows "
+"them."
+msgstr "%(count)s 个安装已排队。同时运行两个；可在“任务”页面跟踪。"
+
+#: patches/views.py:84
+msgid "Choose at least one VM or host."
+msgstr "请至少选择一台虚拟机或主机。"
+
+#: patches/views.py:110
 msgid "Saved."
 msgstr "已保存。"
 
-#: patches/views.py:69
+#: patches/views.py:115
 #, python-format
 msgid "Saved, but the server cannot be read: %(error)s"
 msgstr "已保存，但无法读取服务器：%(error)s"
 
-#: patches/views.py:71
+#: patches/views.py:117
 #, python-format
 msgid "Saved. The server answered: the user sees %(count)s systems there."
 msgstr "已保存。服务器已响应：该用户在那里可见 %(count)s 个系统。"
 
-#: patches/views.py:81
+#: patches/views.py:127
 msgid "The patches are read within a minute or two."
 msgstr "补丁将在一两分钟内读取。"
 
-#: patches/views.py:92
+#: patches/views.py:138
 msgid "The server and what was read from it are removed from the panel."
 msgstr "该服务器及从中读取的内容已从面板中移除。"
 
@@ -17465,23 +17833,55 @@ msgid ""
 "listed here."
 msgstr "面板会监视虚拟机、主机、存储、备份和任务，发现的问题会列在这里。"
 
+#: templates/attention.html:19
+msgid "Acknowledge every finding of this group that is shown?"
+msgstr "要确认此组中显示的每一项吗？"
+
 #: templates/attention.html:24
+msgid "Acknowledge all failed jobs"
+msgstr "确认所有失败的任务"
+
+#: templates/attention.html:25
+#, python-format
+msgid "The newest %(shown)s of %(total)s."
+msgstr "最新的 %(shown)s 个，共 %(total)s 个。"
+
+#: templates/attention.html:25
+msgid "All failed jobs"
+msgstr "所有失败的任务"
+
+#: templates/attention.html:26
+msgid "Back up VMs by a schedule"
+msgstr "按计划备份虚拟机"
+
+#: templates/attention.html:27
+msgid "VMs are read every five minutes."
+msgstr "每五分钟读取一次虚拟机。"
+
+#: templates/attention.html:30
+#, python-format
+msgid ""
+"Hardware and the limit for unwritten data are checked on %(read)s of %(all)s "
+"hosts."
+msgstr "正在 %(all)s 台主机中的 %(read)s 台上检查硬件和未写入数据的限制。"
+
+#: templates/attention.html:30
+msgid "Choose hosts"
+msgstr "选择主机"
+
+#: templates/attention_row.html:14
 #, python-format
 msgid "%(percent)s%% used, full in %(counter)s day at this pace"
 msgid_plural "%(percent)s%% used, full in %(counter)s days at this pace"
 msgstr[0] "已用 %(percent)s%%，按此速度 %(counter)s 天后写满"
 
-#: templates/attention.html:27
+#: templates/attention_row.html:17
 #, python-format
 msgid "%(counter)s security patch missing"
 msgid_plural "%(counter)s security patches missing"
 msgstr[0] "缺少 %(counter)s 个安全补丁"
 
-#: templates/attention.html:27
-msgid "Waits for a restart to use installed patches"
-msgstr "等待重启以使用已安装的补丁"
-
-#: templates/attention.html:30
+#: templates/attention_row.html:20
 #, python-format
 msgid ""
 "Up to %(size)s written to NFS storage can wait in the host's memory. Large "
@@ -17490,11 +17890,11 @@ msgstr ""
 "写入 NFS 存储的数据最多可有 %(size)s 在主机内存中等待。备份等大量写入可能使 "
 "libvirt 在数分钟内无法响应。"
 
-#: templates/attention.html:31
+#: templates/attention_row.html:21
 msgid "How to set a limit"
 msgstr "如何设置限制"
 
-#: templates/attention.html:32
+#: templates/attention_row.html:22
 msgid ""
 "Run this on the host as root. It works at once, without a restart, and is "
 "kept when the host restarts. This finding goes away at the next reading."
@@ -17502,87 +17902,49 @@ msgstr ""
 "在主机上以 root 身份运行。无需重启即可立即生效，并在主机重启后保留。此问题会"
 "在下次读取时消失。"
 
-#: templates/attention.html:36
+#: templates/attention_row.html:26
 #, python-format
 msgid "Together on %(host)s:"
 msgstr "同在 %(host)s 上："
 
-#: templates/attention.html:39
-msgid "Backup overdue"
-msgstr "备份逾期"
-
-#: templates/attention.html:39 vmbackups/templates/vmbackups/index.html:60
+#: templates/attention_row.html:29 vmbackups/templates/vmbackups/index.html:60
 msgid "Latest usable backup"
 msgstr "最新可用备份"
 
-#: templates/attention.html:39
-msgid "No usable backup"
-msgstr "没有可用的备份"
-
-#: templates/attention.html:39 vmbackups/templates/vmbackups/index.html:38
+#: templates/attention_row.html:29 vmbackups/templates/vmbackups/index.html:38
 #: vmbackups/templates/vmbackups/index.html:69
 msgid "No schedule"
 msgstr "无计划"
 
-#: templates/attention.html:44
+#: templates/attention_row.html:34
 msgid "Oldest snapshot"
 msgstr "最旧的快照"
 
-#: templates/attention.html:44
+#: templates/attention_row.html:34
 msgid "A snapshot grows with every write and slows the disk."
 msgstr "快照随每次写入而增大，并拖慢磁盘。"
 
-#: templates/attention.html:51 vmbackups/templates/vmbackups/index.html:50
+#: templates/attention_row.html:41 vmbackups/templates/vmbackups/index.html:50
 #: vmbackups/templates/vmbackups/index.html:72
 msgid "Backup queued"
 msgstr "备份已排队"
 
-#: templates/attention.html:51
+#: templates/attention_row.html:41
 msgid "queued"
 msgstr "排队中"
 
-#: templates/attention.html:62 templates/storage_forecast.html:3
+#: templates/attention_row.html:52 templates/storage_forecast.html:3
 #: templates/tuning_tabs.html:7
 msgid "Storage forecast"
 msgstr "存储预测"
 
-#: templates/attention.html:71 vmbackups/templates/vmbackups/index.html:73
+#: templates/attention_row.html:61 vmbackups/templates/vmbackups/index.html:73
 msgid "Back up"
 msgstr "备份"
 
-#: templates/attention.html:82
+#: templates/attention_row.html:72
 msgid "See the differences"
 msgstr "查看差异"
-
-#: templates/attention.html:89
-msgid "Acknowledge all failed jobs"
-msgstr "确认所有失败的任务"
-
-#: templates/attention.html:90
-#, python-format
-msgid "The newest %(shown)s of %(total)s."
-msgstr "最新的 %(shown)s 个，共 %(total)s 个。"
-
-#: templates/attention.html:90
-msgid "All failed jobs"
-msgstr "所有失败的任务"
-
-#: templates/attention.html:91
-msgid "Back up VMs by a schedule"
-msgstr "按计划备份虚拟机"
-
-#: templates/attention.html:92
-msgid "VMs are read every five minutes."
-msgstr "每五分钟读取一次虚拟机。"
-
-#: templates/attention.html:95
-#, python-format
-msgid ""
-"Hardware and the limit for unwritten data are checked on %(read)s of %(all)s "
-"hosts: those named in MOLNHEIM_HARDWARE_HOSTS."
-msgstr ""
-"已在 %(all)s 台主机中的 %(read)s 台上检查硬件和未写入数据的限制：即 "
-"MOLNHEIM_HARDWARE_HOSTS 中列出的主机。"
 
 #: templates/base.html:37
 msgid "Skip to content"

@@ -20,7 +20,7 @@
 /* Keep short forms readable while giving resource tables more room. */
 @media (min-width: 1200px) {
     body:not(.with-sidebar) #main { max-width: 1320px; }
-    #main > form:not(.row):not(.fixed-bottom):not(#remediate) { max-width: 60rem; }
+    #main > form:not(.row):not(.fixed-bottom):not(#remediate):not(#install-form) { max-width: 60rem; }
 }
 .table .grid-hidden { display: none !important; }
 .badge[data-state], .badge.job-state, .searchable .badge {
@@ -1253,6 +1253,23 @@ body:has(.vm-operation.show) > .modal-backdrop { --bs-backdrop-opacity:.25; }
 .health-list { border-top:1px solid var(--bs-border-color); margin-bottom:1rem; }
 .health-list > .attention-row { display:grid; grid-template-columns:7.5rem minmax(0,1fr) auto; align-items:center; gap:.5rem 1rem; padding:.75rem .25rem; border-bottom:1px solid var(--bs-border-color); }
 .health-list > .attention-row:hover { background:var(--bs-tertiary-bg); }
+/* findings of one cause: a line that opens to them */
+.health-group { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:.5rem 1rem; padding:.75rem .25rem; border-bottom:1px solid var(--bs-border-color); }
+.health-group[hidden] { display:none; }
+.health-group > .attention-actions { align-self:start; }
+.health-group summary { display:grid; grid-template-columns:7.5rem minmax(0,1fr) auto; gap:.5rem 1rem; align-items:center; cursor:pointer; list-style:none; }
+.health-group summary::-webkit-details-marker { display:none; }
+.health-group summary::after { content:"\f282"; font-family:"bootstrap-icons"; color:var(--bs-secondary-color); transition:transform var(--quick); }
+.health-group details[open] > summary::after { transform:rotate(180deg); }
+.health-group .health-what .text-truncate { display:block; }
+.health-group .health-list { margin:.75rem 0 0 1rem; }
+.health-group .health-list > :last-child { border-bottom:0; }
+@media (max-width:767.98px) { .health-group { grid-template-columns:minmax(0,1fr); } .health-group summary { grid-template-columns:minmax(0,1fr) auto; } .health-group summary .health-level { grid-column:1/-1; } .health-group .health-list { margin-left:0; } }
+/* the setup checklist */
+.setup-steps { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(20rem,100%),1fr)); gap:.75rem 2rem; }
+.setup-steps li { display:flex; gap:.65rem; }
+.setup-steps li.done { color:var(--bs-secondary-color); }
+.setup-steps small { display:block; color:var(--bs-secondary-color); }
 .health-place, .health-what .small { color:var(--bs-secondary-color); }
 .health-place { margin-left:.35rem; font-size:var(--text-sm); }
 .health-what > a.fw-semibold { color:var(--bs-body-color); }
@@ -1390,15 +1407,23 @@ a.level-card:hover, a.level-card:focus-visible { background:var(--bs-tertiary-bg
 .event-row { display:grid; grid-template-columns:auto 1fr auto; gap:.25rem .75rem; align-items:start; padding:.5rem 0; border-top:1px solid var(--bs-border-color-translucent); cursor:pointer; }
 
 /* a level's part in a row of its own: what it is, then its graphs */
-.level-row { display:grid; grid-template-columns:minmax(23rem,1.35fr) repeat(3,minmax(0,1fr)); gap:1rem; }
+.level-row { display:grid; grid-template-columns:minmax(23rem,1.35fr) repeat(4,minmax(0,1fr)); gap:1rem; }
+.level-meters { display:flex; flex-direction:column; gap:.65rem; }
+.level-meters .level-meter { grid-template-columns:6.5rem minmax(3rem,1fr) 10.5rem; }
 .level-row + .level-row { margin-top:1rem; }
 .level-chart { display:flex; flex-direction:column; gap:.15rem; min-width:0; padding:1rem 1.15rem .75rem; border:1px solid var(--bs-border-color); border-radius:var(--radius-lg); }
-.level-chart header { display:flex; align-items:baseline; gap:.5rem; }
+.level-chart header { display:flex; align-items:baseline; gap:.5rem; white-space:nowrap; }
 .level-chart h3 { margin:0; font-size:var(--text-base,1rem); font-weight:600; }
 .level-chart header strong { margin-left:auto; font-size:var(--text-lg); font-variant-numeric:tabular-nums; }
 .level-chart small { color:var(--bs-secondary-color); font-size:var(--text-sm); }
 .level-chart .level-canvas { position:relative; flex:1; min-height:8.5rem; margin-top:.5rem; }
-@media (max-width:1399.98px) { .level-row { grid-template-columns:repeat(3,minmax(0,1fr)); } .level-row > .level-card { grid-column:1/-1; } }
+@media (max-width:1899.98px) {
+    .level-row { grid-template-columns:repeat(4,minmax(0,1fr)); }
+    .level-row > .level-card { grid-column:1/-1; }
+    .level-meters { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(20rem,100%),1fr)); gap:.65rem 2rem; }
+    .level-meters .level-meter { grid-template-columns:auto minmax(3rem,1fr) auto; }
+}
+@media (max-width:1399.98px) { .level-row { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media (max-width:767.98px) { .level-row { grid-template-columns:minmax(0,1fr); gap:.6rem; } }
 
 /* the heatmap: one hue, the darker the busier; amber and red from where the panel's meters have them */

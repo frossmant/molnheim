@@ -4,7 +4,7 @@
 {% block page_heading %}{% trans "Administration" %}{% endblock %}
 {% block page_heading_extra %}{% if server and request.user.is_superuser %}<a class="btn btn-outline-secondary btn-sm" href="{% url 'patches:index' %}">{% trans "Patches" %}</a>{% endif %}{% endblock %}
 {% block content %}
-<p class="text-body-secondary">{% trans "Connect SUSE Multi-Linux Manager (SUSE Manager) or Uyuni to see which patches your Linux VMs and hosts miss. The panel only reads: it installs nothing." %}</p>
+<p class="text-body-secondary">{% trans "Connect SUSE Multi-Linux Manager (SUSE Manager) or Uyuni to see which patches your Linux VMs and hosts miss. The panel installs nothing unless you allow it." %}</p>
 <div class="row g-4"><div class="col-12 col-xl-7">
 <form method="post" class="card card-body" autocomplete="off">{% csrf_token %}
     {% bootstrap_form form %}

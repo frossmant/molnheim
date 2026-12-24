@@ -77,6 +77,14 @@ def _patches(rows):
     return sorted(found, key=lambda row: row["kind"] != "security")
 
 
+def missing(client, system):
+    """What a system misses now, as the fields of its PatchState."""
+    patches = _patches(client.get("system/getRelevantErrata", sid=system))
+    packages = len(client.get("system/listLatestUpgradablePackages", sid=system))
+    security = sum(patch["kind"] == "security" for patch in patches)
+    return {"security": security, "other": len(patches) - security, "packages": packages, "patches": patches[:KEPT], "read_at": timezone.now()}
+
+
 def _tell(old, state):
     """The targets, of security patches that were not missing at the reading before; the first one tells of none."""
     if old is None or old.read_at is None or not (state.instance_id or state.compute_id):
@@ -125,11 +133,7 @@ def read(server):
                         _keep(row, None, None, {"security": 0, "other": 0, "packages": 0, "patches": [], "reboot": False, "read_at": None})
                         continue
                     taken.add((type(one), one.pk))
-                    patches = _patches(client.get("system/getRelevantErrata", sid=row["id"]))
-                    packages = len(client.get("system/listLatestUpgradablePackages", sid=row["id"]))
-                    security = sum(patch["kind"] == "security" for patch in patches)
-                    _keep(row, vm, host, {"security": security, "other": len(patches) - security, "packages": packages,
-                                          "patches": patches[:KEPT], "reboot": row["id"] in waiting, "read_at": now})
+                    _keep(row, vm, host, {**missing(client, row["id"]), "reboot": row["id"] in waiting, "read_at": now})
                 except Refused as error:  # deleted there meanwhile, or not for this user
                     logger.warning("patches of system %s were not read: %s", row["id"], error)
                     unread += 1

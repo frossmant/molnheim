@@ -1,4 +1,4 @@
-// The graphs of an organization, site or cluster on the dashboard: CPU and memory of the last day, storage of the
+// The graphs of an organization, site or cluster on the dashboard: CPU, memory and disk I/O of the last day, storage of the
 // last days (instances/levels.py). The axis ends at a round number above the peak, so that little use has a shape too.
 function drawLevelCharts(root = document) {
     for (const canvas of root.querySelectorAll('canvas[data-level-points]')) {
@@ -12,7 +12,10 @@ function drawLevelCharts(root = document) {
             data.push({x, y});
         }
         const peak = Math.max(0, ...points.map(point => point[1]));
-        const max = [10, 20, 50, 100].find(limit => peak <= limit * .9) || 100;
+        const io = canvas.dataset.metric === 'disk_io';  // MB/s, without a known limit
+        const step = 10 ** Math.floor(Math.log10(peak || 1));
+        const max = io ? [1, 2, 5, 10, 20].map(n => n * step).find(limit => peak <= limit * .9)
+            : [10, 20, 50, 100].find(limit => peak <= limit * .9) || 100;
         const style = getComputedStyle(canvas.parentElement);
         const line = style.getPropertyValue('--bs-primary').trim();
         const muted = style.getPropertyValue('--bs-secondary-color').trim();
@@ -25,6 +28,8 @@ function drawLevelCharts(root = document) {
             if (days) mark.setDate(mark.getDate() - 10); else mark.setHours(mark.getHours() - 6);
         }
         const lang = document.documentElement.lang || undefined;
+        const amount = new Intl.NumberFormat(lang, {maximumFractionDigits: 1});
+        const shown = io ? y => amount.format(y) + ' MB/s' : formatPercent;
         const tick = new Intl.DateTimeFormat(lang, days ? {day: 'numeric', month: 'short'} : {hour: '2-digit', minute: '2-digit', hourCycle: 'h23'});
         new Chart(canvas, {
             type: 'line',
@@ -38,11 +43,11 @@ function drawLevelCharts(root = document) {
                         ticks: {color: muted, maxRotation: 0, callback: x => tick.format(x)},
                         afterBuildTicks: axis => { axis.ticks = marks.map(value => ({value})); }},
                     y: {min: 0, max, border: {display: false}, grid: {color: style.getPropertyValue('--bs-border-color').trim()},
-                        ticks: {color: muted, stepSize: max / 2, callback: y => formatPercent(y)}}
+                        ticks: {color: muted, stepSize: max / 2, callback: y => io ? amount.format(y) : formatPercent(y)}}  // the unit of MB/s is beside the title
                 },
                 plugins: {legend: {display: false}, tooltip: {displayColors: false, callbacks: {
                     title: items => items.length ? (days ? tick.format(items[0].parsed.x) : localTime(new Date(items[0].parsed.x), 'm')) : '',
-                    label: item => formatPercent(item.parsed.y)
+                    label: item => shown(item.parsed.y)
                 }}}
             }
         });

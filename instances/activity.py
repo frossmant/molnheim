@@ -46,6 +46,8 @@ def activity(kind):
         return {"icon": "arrow-left-right", "label": _("Migration in progress")}
     if kind.startswith("snapshot."):
         return {"icon": "camera-fill", "label": _("Snapshot operation in progress")}
+    if kind == "patches.install":
+        return {"icon": "shield-check", "label": _("Installing patches")}
     if kind.startswith("backup.restore"):
         return {"icon": "arrow-counterclockwise", "label": _("Restore in progress")}
     if kind == "disk.move":

@@ -26,7 +26,7 @@ class RateTests(SimpleTestCase):
 
     def worker(self, at, **disks):
         with patch("instances.disk_io.time.monotonic", return_value=at):
-            return disk_io.host_rate(1, wvm(**disks))
+            return disk_io.host_rates(1, wvm(**disks))[0]
 
     def test_worker_averages_since_its_previous_reading(self):
         self.assertIsNone(self.worker(0, a=0, b=0))

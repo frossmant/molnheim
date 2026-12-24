@@ -34,6 +34,8 @@ from operations.events import EVENTS
 from operations.models import Alert, Delivery, NotifyTarget, Operation, last_seen, worker_gone
 from operations.utils import shown_label
 from . import attention, heatmap, levels
+from appsettings.setup import checklist
+
 from .models import HostAlarm, HostSample, Instance, MonitorEvent
 from .monitoring import METRICS, certificates, thresholds
 
@@ -88,9 +90,9 @@ def trends(hosts):
     slots, {metric: {ms since 1970: value}}."""
     now = timezone.now()
     step = 86400 // TREND
-    readings = {host.pk: {"cpu": {}, "memory": {}, "disk_io": {}} for host in hosts}
+    readings = {host.pk: {"cpu": {}, "memory": {}, "disk_io": {}, "disk_iops": {}} for host in hosts}
     for pk, at, *values in HostSample.objects.filter(compute_id__in=list(readings), at__gte=now - timedelta(days=1)).order_by("at") \
-            .values_list("compute_id", "at", "cpu", "memory", "disk_io").iterator():
+            .values_list("compute_id", "at", "cpu", "memory", "disk_io", "disk_iops").iterator():
         slot = int(at.timestamp() // step * step + step / 2) * 1000
         for metric, value in zip(readings[pk], values):
             if value is not None:
@@ -206,6 +208,7 @@ def dashboard_data(request, charts=True):
     context.update(may_clone=may_somewhere(user, "clone"), blueprints=[vm for vm in context["vms"] if vm["is_template"]], failed_count=failed.count())
     if user.is_superuser:
         context["attention_count"] = attention.count()
+        context["setup"] = checklist(user) if charts and not levels.scope(request) else None
     names, hosts = (), None
     if user.has_perm("accounts.monitor_hosts"):
         names = levels.scope(request)

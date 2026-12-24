@@ -1,14 +1,22 @@
 from django.contrib import messages
+from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 from django.utils.translation import gettext as _
+from django.utils.translation import gettext_noop
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
+from libvirt import libvirtError
 
 from admin.decorators import needs, superuser_only
 from instances.models import Instance
 from logs.audit import audit
+from operations import jobs
+from operations.claims import Busy
+from operations.utils import busy_message
+from vrtManager.util import OperationError
 
-from . import reader
+from . import install, reader
 from .client import PatchError
 from .forms import ServerForm
 from .models import Advisory, PatchServer, PatchState
@@ -37,6 +45,44 @@ def detail(request, pk):
     return render(request, "patches/detail.html", {
         "tab": "patches", "state": state, "server": PatchServer.current(),
         "patches": [{**patch, "cves": cves.get(patch["name"], [])} for patch in state.patches]})
+
+
+def _before(request, state, key):
+    """The job that takes a snapshot of the VM first, or None for a host."""
+    if state.instance is None:
+        return None
+    return jobs.submit("snapshot.create", request.user, {
+        "instance": state.instance_id, "name": f"before-patches-{timezone.localtime():%Y%m%d-%H%M}",
+        "description": gettext_noop("Taken before patches were installed"), "external": True}, f"{key}-s")
+
+
+@superuser_only
+@require_POST
+def install_patches(request):
+    """Queues a job for each chosen system; those that cannot be patched now are told."""
+    base, ids = request.POST.get("submission_key", ""), [pk for pk in request.POST.getlist("state") if pk.isdecimal() and len(pk) <= 18]
+    if len(base) < 8 or len(base) > 40:
+        return HttpResponse(status=400)
+    queued = []
+    states = PatchState.objects.select_related("instance__compute", "compute").exclude(instance=None, compute=None).filter(pk__in=ids[:500]).order_by("name")
+    for state in states:
+        name, key = (state.instance or state.compute).name, f"{base}-{state.pk}"
+        params = {"state": state.pk, "which": request.POST.get("which", ""), "names": request.POST.getlist("patch"), "restart": "restart" in request.POST}
+        try:
+            install.InstallPatches().plan(request.user, jobs.get_kind("patches.install").normalize(params))  # refused before its snapshot is taken
+            before = _before(request, state, key) if "snapshot" in request.POST else None
+            queued.append(jobs.submit("patches.install", request.user, {**params, "snapshot": before.pk if before else ""}, key))
+        except Busy as busy:
+            messages.error(request, f"{name}: {busy_message(busy, request.user)}")
+        except (OperationError, libvirtError, jobs.SubmissionConflict) as error:
+            messages.error(request, f"{name}: {error}")
+    if len(queued) == 1:
+        return redirect("operations:job", queued[0].pk)
+    if queued:
+        messages.success(request, _("%(count)s installations are queued. Two run at a time; the Jobs page follows them.") % {"count": len(queued)})
+    elif not ids:
+        messages.info(request, _("Choose at least one VM or host."))
+    return redirect("patches:index")
 
 
 @superuser_only

@@ -111,7 +111,7 @@ class SlowHostTests(TestCase):
         proxy.host_info = [None, 1024, 8]
         real = threading.Thread.join
         with patch.object(Compute, "status", True), patch.object(Compute, "proxy", proxy), patch.object(Compute, "connection", MagicMock()), \
-                patch("instances.monitoring.storage", return_value=30), patch("instances.monitoring.disk_io.host_rate", side_effect=lambda *a: stuck.wait(20)), \
+                patch("instances.monitoring.storage", return_value=30), patch("instances.monitoring.disk_io.host_rates", side_effect=lambda *a: stuck.wait(20)), \
                 patch("instances.monitoring.close_old_connections"), \
                 patch.object(threading.Thread, "join", lambda thread, timeout=None: real(thread, min(timeout or 1, 1))):
             monitoring.sample()

@@ -1,9 +1,13 @@
 """What needs a look in the whole panel, with what to do about it: the Needs attention page and the dashboard's count."""
+import hashlib
 from datetime import timedelta
+from uuid import UUID
 
 from django.db.models import F, Q
+from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
+from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST
@@ -86,6 +90,68 @@ def listed(rows, outage):
     return sorted(items, key=lambda item: LEVELS.index(item["level"]))
 
 
+GROUPED = 3  # findings of one cause that make a group
+
+
+def _cause(item):
+    """(what tells it from others of its kind and level, how a group of it is called)"""
+    kind, row = item["kind"], item["row"]
+    if kind == "jobs":
+        return f"{row.kind}:{row.state}", gettext(row.action)
+    if kind == "alarms":
+        return row.category, item["name"]
+    if kind == "agents":
+        return row.agent_issue, gettext("Guest agent channel missing") if row.agent_issue == "missing" else gettext("Guest agent not connected")
+    if kind == "disks":
+        return row.disk_warning, row.disk_warning
+    if kind == "patches":
+        return str(bool(row.security)), gettext("Security patches missing") if row.security else gettext("Waits for a restart to use installed patches")
+    if kind == "unprotected":
+        return f"{bool(row.point)}", gettext("Backup overdue") if row.point else gettext("No usable backup")
+    return "", item["name"]
+
+
+def _about(item):
+    """What the finding is of, for a group's line."""
+    kind, row = item["kind"], item["row"]
+    if kind == "jobs":
+        return row.display
+    if kind == "filling":
+        return row["name"]
+    if kind == "together":
+        return row["rule"].name
+    if kind == "unwritten":
+        return row["host"].name
+    if kind == "alarms":
+        return row.compute.name
+    if kind == "patches":
+        return (row.instance or row.compute).name
+    return row.vm.name if kind == "unprotected" else row.name
+
+
+def _acknowledgeable(item):
+    kind, row = item["kind"], item["row"]
+    return row.state == Operation.FAILED if kind == "jobs" else kind in ("alarms", "patches", "snapshots", "unwritten")
+
+
+def grouped(items):
+    """The list's entries: {"item"}, or a group, {"found", ...}, where the first of three or more with one cause would be."""
+    causes = {}
+    for item in items:
+        cause, title = _cause(item)
+        item["about"] = _about(item)
+        item["id"] = item["row"]["host"].pk if item["kind"] == "unwritten" else getattr(item["row"], "pk", "")
+        causes.setdefault((item["level"], item["kind"], cause), (title, []))[1].append(item)
+    entries = []
+    for (level, kind, cause), (title, same) in causes.items():  # in the order of each one's first
+        if len(same) < GROUPED:
+            entries += [{"item": item, "level": level} for item in same]
+        else:
+            entries.append({"found": same, "level": level, "kind": kind, "title": title, "names": ", ".join(item["about"] for item in same),
+                            "key": hashlib.sha256(f"{level}:{kind}:{cause}".encode()).hexdigest()[:12], "acknowledge": all(map(_acknowledgeable, same))})
+    return entries
+
+
 def _vms(**found):
     return Instance.objects.filter(is_template=False, **found).order_by("name")
 
@@ -164,8 +230,9 @@ def attention(request):
                 op.host = next((h for h in hosts.values() if str(h.pk) == key), None)
         op.critical = op.state == Operation.UNCERTAIN or op.kind == "backup.create"
         op.action, op.display = action_of(op), shown_label(op, request.user)
+    items = _working(listed(rows, outage))
     return render(request, "attention.html", {
-        "items": _working(listed(rows, outage)), "totals": totals, "total": sum(totals.values()), "jobs": len(rows["jobs"]),
+        "items": items, "entries": grouped(items), "totals": totals, "total": sum(totals.values()), "jobs": len(rows["jobs"]),
         "writeback_commands": writeback.commands(), "hosts_read": sum(map(hardware.enabled, hosts.values())), "hosts_all": len(hosts)})
 
 
@@ -186,4 +253,39 @@ def acknowledge_unwritten(request, pk):
     host = get_object_or_404(Compute, pk=pk, writeback__isnull=False)
     with audit(request, host, f"Compute {host.name}", "acknowledge unwritten data limit"):
         Compute.objects.filter(pk=pk).update(writeback_accepted=writeback.sign(host.writeback))
+    return redirect("attention")
+
+
+@superuser_only
+@require_POST
+def acknowledge_many(request, kind):
+    """The findings of a group, each as its own button would."""
+    from operations.jobs import acknowledge
+    from patches.models import PatchState
+
+    numbers = [int(pk) for pk in request.POST.getlist("id") if pk.isdecimal() and len(pk) <= 18]
+    if kind == "jobs":
+        try:
+            uuids = [UUID(pk) for pk in request.POST.getlist("id")]
+        except ValueError:
+            return HttpResponse(status=400)
+        for op in Operation.visible_to(request.user).filter(state=Operation.FAILED, resolution="", pk__in=uuids):
+            with audit(request, None, f"Job {op.pk}", "acknowledge"):
+                acknowledge(request.user, op)
+    elif kind == "alarms":
+        HostAlarm.objects.filter(pk__in=numbers, resolved_at=None, acknowledged_at=None).update(acknowledged_at=timezone.now(), acknowledged_by=request.user)
+    elif kind == "patches":
+        for state in PatchState.objects.filter(pk__in=numbers).select_related("instance", "compute"):
+            with audit(request, state.host, f"Patches of {state.name}", "acknowledge missing patches"):
+                PatchState.objects.filter(pk=state.pk).update(accepted=state.sign)
+    elif kind == "snapshots":
+        for vm in _vms(pk__in=numbers):
+            with audit_vm(request, vm, "acknowledge old snapshots"):
+                Instance.objects.filter(pk=vm.pk).update(snapshots_acknowledged=vm.oldest_snapshot)
+    elif kind == "unwritten":
+        for host in Compute.objects.filter(pk__in=numbers, writeback__isnull=False):
+            with audit(request, host, f"Compute {host.name}", "acknowledge unwritten data limit"):
+                Compute.objects.filter(pk=host.pk).update(writeback_accepted=writeback.sign(host.writeback))
+    else:
+        raise Http404
     return redirect("attention")

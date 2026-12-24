@@ -91,7 +91,8 @@ page_start('index.php', 'Molnheim: a web panel for KVM hosts', 'Molnheim is a se
   <div class="wide">
     <div>
       <h2>Backups you can trust</h2>
-      <p>Press Back up beside a VM, choose several, or put them on a schedule. Backups are full or incremental, and a running VM keeps running.</p>
+      <p>Press Back up beside a VM, choose several, or put them on a schedule. Backups are full or incremental, and a running VM keeps running, also one with a TPM such as Windows 11.</p>
+      <p>Set how fast they may copy, so the storage has room for everything else. A scheduled backup that fails is tried again by itself.</p>
       <p>Molnheim can copy the newest one to a second place. It can also restore a few every week and start them, so you know that they work.</p>
     </div>
     <figure class="screen"><?= screenshot('backups', 'The virtual machines of a cluster with their restore points and a Back up button each', '(min-width: 62rem) 46rem, 94vw') ?></figure>
@@ -106,6 +107,17 @@ page_start('index.php', 'Molnheim: a web panel for KVM hosts', 'Molnheim is a se
       <p>Each target gets its own choice of events: a crashed VM, a full host, a failed backup, a migration, a sign-in. Limit it to some clusters or tags if you like.</p>
     </div>
     <figure class="screen"><?= screenshot('notifications', 'Four notification targets: e-mail, Rocket.Chat, syslog and SNMP', '(min-width: 62rem) 46rem, 94vw') ?></figure>
+  </div>
+</section>
+
+<section class="feature turned tinted">
+  <div class="wide">
+    <div>
+      <h2>See who misses which patch</h2>
+      <p>Connect SUSE Multi-Linux Manager or Uyuni, and Molnheim shows which security patches your Linux VMs and hosts lack, with their CVEs.</p>
+      <p>If you allow it, install them from the same list. Molnheim takes a snapshot of each VM first, works through them two at a time, and can restart the ones that need it.</p>
+    </div>
+    <figure class="screen"><?= screenshot('patches', 'The Patches page: virtual machines with the number of patches each misses, three of them chosen for installation', '(min-width: 62rem) 46rem, 94vw') ?></figure>
   </div>
 </section>
 

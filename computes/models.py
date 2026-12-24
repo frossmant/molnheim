@@ -199,6 +199,12 @@ class Compute(Model):
     datacenter = CharField(max_length=80, blank=True, null=True, editable=False)
     customer = CharField(max_length=80, blank=True, default="", editable=False)
     iso_pool = CharField(max_length=255, default="iso", editable=False)
+    watch_hardware = BooleanField(
+        _("read its hardware over SSH"),
+        default=False,
+        help_text=_("Temperatures, fans, disks and power supplies, its limit for unwritten data, and the live statistics. "
+                    "Only for SSH hosts. The panel runs fixed commands that read, and changes nothing"),
+    )
     # how much written data it may keep in memory, as last read over SSH, and the setting an administrator keeps (computes.writeback)
     writeback = JSONField(null=True, editable=False)
     writeback_accepted = CharField(max_length=40, blank=True, default="", editable=False)

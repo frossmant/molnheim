@@ -32,6 +32,7 @@ GROUPS = [
         "vm.usage": Event(11, _("VM short of CPU or memory"), _("What the VM resources rules of the Health page find."), WARNING, True),
         "vm.finding": Event(12, _("VM configuration problem found"), _("What the VM configuration rules of the Health page find."), INFO),
         "vm.patches": Event(13, _("VM misses new security patches"), _("As SUSE Multi-Linux Manager or Uyuni tells, when one is connected."), WARNING, True),
+        "vm.patched": Event(14, _("Patches installed"), _("From the panel, on a VM or a host."), INFO),
     }),
     (_("Hosts and clusters"), {
         "host.offline": Event(20, _("Host unreachable"), _("The panel cannot connect to the host."), CRITICAL, True),
@@ -72,7 +73,7 @@ DONE = {
     "instance.start": "vm.started", "instance.shutdown": "vm.stopped", "instance.force_off": "vm.stopped",
     "instance.reboot": "vm.restarted", "instance.restart": "vm.restarted", "instance.rename": "vm.changed",
     "instance.fix_settings": "vm.changed", "disk.move": "vm.changed", "backup.create": "backup.done", "backup.restore_over": "backup.restored",
-    "snapshot.create": "snapshot.taken", "snapshot.delete": "snapshot.taken", "snapshot.revert": "snapshot.reverted",
+    "patches.install": "vm.patched", "snapshot.create": "snapshot.taken", "snapshot.delete": "snapshot.taken", "snapshot.revert": "snapshot.reverted",
 }
 FAILED = {
     "instance.migrate": "vm.migration_failed", "instance.auto_balance": "vm.migration_failed", "instance.recover_crash": "vm.fault",

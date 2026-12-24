@@ -301,11 +301,12 @@ class AttentionTests(TestCase):
         Operation.objects.create(kind="backup.create", username="x", submission_key="backup", state=Operation.FAILED,
                                  resource="instance:u0", finished_at=timezone.now())
         response = self.client.get(reverse("attention"))
-        self.assertContains(response, "Repeated disk issue", count=101)
+        self.assertContains(response, "Repeated disk issue", count=102)  # and the title of their group
         rows = html.fromstring(response.content).xpath("//ul[@id='health-list']/li")
-        self.assertEqual([row.get("data-item") for row in rows[:3]], ["alarms", "jobs", "disks"])
+        self.assertEqual([row.get("data-item") for row in rows[:3]], ["alarms", "jobs", None])
+        self.assertEqual(len(rows[2].xpath(".//li[@data-item='disks']")), 101)  # one line for all of them
         self.assertContains(response, 'data-level="critical"', count=2)
-        self.assertContains(response, 'data-level="warning"', count=101)
+        self.assertContains(response, 'data-level="warning"', count=102)
         self.assertContains(response, f'data-host="{self.host.name}"', count=103)
 
     def test_a_user_has_the_failed_jobs_instead(self):

@@ -4,6 +4,8 @@
 
 ### Fixes
 
+- Back up a running VM that has a TPM. Its TPM state is read just before and just after the moment the disks are taken at, and the backup fails when the guest changed it between them.
+- Connect SUSE Multi-Linux Manager (SUSE Manager) or Uyuni under Administration, Patch management, and see which patches the VMs and hosts miss: on Health, Patches, with the CVEs of the security patches, on the pages of the VMs and hosts, in Needs attention and in notifications. The rules can ask for missing patches too. The panel only reads: it installs nothing.
 - Tell on the Health page which hosts with NFS storage have no low limit for unwritten data (`vm.dirty_bytes`), with the commands that set one. A backup could fill many GiB of a host's memory, and libvirt then waited until the NAS had it all. It is read over SSH from the hosts in `MOLNHEIM_HARDWARE_HOSTS`.
 - Leave the vCPUs and Memory size columns out of the VM lists: the CPU and Memory columns show both. The host is not repeated under the name while its column is shown.
 - Do not show a host as unreachable while one of its VMs is slow to answer. A backup to slow storage can keep QEMU from answering for minutes; the panel no longer asks a VM for anything its QEMU must answer while a job works on it, does not measure the host's storage meanwhile, and keeps what the host itself told. The host's pages open at once, also those of its pools, devices and network filters.

@@ -112,6 +112,7 @@ INSTALLED_APPS = [
     "logs",
     "operations",
     "vmbackups",
+    "patches",
     "rest_framework",
     "knox",
     "axes",

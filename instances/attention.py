@@ -36,6 +36,7 @@ KINDS = {
     "unprotected": (_("Missing or overdue backup"), None),
     "agents": (_("Guest agent"), "warning"),
     "disks": (_("Disk to fix"), "warning"),
+    "patches": (_("Missing patches"), None),
     "snapshots": (_("Old snapshots"), "notice"),
     "differs": (_("Running with other settings than saved"), "information"),
 }
@@ -48,6 +49,8 @@ def _level(kind, row, outage):
         return "critical" if row.critical else "warning"
     if kind == "filling":
         return "critical" if row["left"] <= 7 else "warning"
+    if kind == "patches":
+        return "warning" if row.security else "notice"
     if kind == "unwritten":
         return "warning" if row["backs_up"] else "notice"
     return "warning" if row.overdue else "notice"  # unprotected
@@ -58,6 +61,8 @@ def _host(kind, row):
         return row.host
     if kind in ("filling", "together", "unwritten"):
         return row["host"]
+    if kind == "patches":
+        return row.host
     return row.vm.compute if kind == "unprotected" else row.compute
 
 
@@ -99,6 +104,16 @@ def _unprotected():
     return [row for row in coverage if not row.point or row.overdue]
 
 
+def _unpatched():
+    """The VMs and hosts that miss security patches or wait for a restart, as the patch management tells."""
+    from patches.models import PatchServer, PatchState
+
+    if not PatchServer.objects.filter(enabled=True).exists():
+        return []
+    rows = PatchState.objects.filter(Q(security__gt=0) | Q(reboot=True)).exclude(instance=None, compute=None)
+    return [row for row in rows.select_related("instance__compute", "compute").order_by("-security", "name") if row.accepted != row.sign]
+
+
 def found():
     """The findings: of the VMs as the monitor last read them, a few minutes ago at most."""
     return {
@@ -107,6 +122,7 @@ def found():
         "disks": _vms(disk_acknowledged=False).exclude(disk_warning=""),
         "filling": filling(),
         "together": broken(),
+        "patches": _unpatched(),
         "unwritten": writeback.unlimited(),
         "snapshots": _vms(oldest_snapshot__lt=timezone.now() - SNAPSHOT_OLD).filter(
             Q(snapshots_acknowledged=None) | ~Q(snapshots_acknowledged=F("oldest_snapshot"))).select_related("compute"),

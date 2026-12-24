@@ -137,7 +137,7 @@ After the panel's database is lost, add the target again and use **Read backups 
 
 - From the **Backups** page of a group, a host or a cluster: **Back up** on a VM's row takes one at once to the target chosen above the list. Tick several VMs for **Back up chosen**, or **Schedule chosen** to start a schedule with them. The row's menu opens the VM's backups with every option.
 - A running VM keeps running: its disks are copied from one instant, with its file systems frozen for it when the guest agent answers. A shut-off VM's disks are copied as they are.
-- A backup holds the disks, the VM's definition, its UEFI variables, its TPM state and a manifest; a VM with a TPM is backed up shut off.
+- A backup holds the disks, the VM's definition, its UEFI variables, its TPM state and a manifest. A running VM's TPM state is read just before and just after the moment the disks are taken at; when the guest changed it between them, the backup fails and can be taken again. Keep the recovery key of a guest that uses BitLocker outside the VM.
 - Not backed up: VMs with a TPM of their own settings (encryption, a state path), host devices, shared host directories, or encrypted or non-file disks. CD-ROMs are left out.
 
 ### Restoring

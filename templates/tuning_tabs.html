@@ -5,5 +5,6 @@
     <a class="nav-link{% if tab == 'resources' %} active{% endif %}"{% if tab == 'resources' %} aria-current="page"{% endif %} href="{% url 'tuning' %}?tab=resources">{% trans "VM resources" %}</a>
     <a class="nav-link{% if tab == 'hosts' %} active{% endif %}"{% if tab == 'hosts' %} aria-current="page"{% endif %} href="{% url 'tuning' %}?tab=hosts">{% trans "Host forecast" %}</a>
     <a class="nav-link{% if tab == 'storage' %} active{% endif %}"{% if tab == 'storage' %} aria-current="page"{% endif %} href="{% url 'storage_forecast' %}">{% trans "Storage forecast" %}</a>
+    <a class="nav-link{% if tab == 'patches' %} active{% endif %}"{% if tab == 'patches' %} aria-current="page"{% endif %} href="{% url 'patches:index' %}">{% trans "Patches" %}</a>
     <a class="nav-link{% if tab == 'rules' %} active{% endif %}"{% if tab == 'rules' %} aria-current="page"{% endif %} href="{% url 'health_rules' %}">{% trans "Rules" %}</a>
 </nav>

@@ -31,11 +31,13 @@ GROUPS = [
         "vm.changed": Event(10, _("VM settings changed"), _("Hardware, options, disks, network, tags and the like."), INFO),
         "vm.usage": Event(11, _("VM short of CPU or memory"), _("What the VM resources rules of the Health page find."), WARNING, True),
         "vm.finding": Event(12, _("VM configuration problem found"), _("What the VM configuration rules of the Health page find."), INFO),
+        "vm.patches": Event(13, _("VM misses new security patches"), _("As SUSE Multi-Linux Manager or Uyuni tells, when one is connected."), WARNING, True),
     }),
     (_("Hosts and clusters"), {
         "host.offline": Event(20, _("Host unreachable"), _("The panel cannot connect to the host."), CRITICAL, True),
         "host.usage": Event(21, _("Host short of CPU, memory or storage"), _("Above the limits of the Settings page's Monitoring tab."), WARNING, True),
         "host.hardware": Event(22, _("Host hardware fault"), _("A disk, a fan, a power supply, a temperature or its sensors."), CRITICAL, True),
+        "host.patches": Event(24, _("Host misses new security patches"), _("As SUSE Multi-Linux Manager or Uyuni tells, when one is connected."), WARNING, True),
         "host.changed": Event(23, _("Host, storage or network changed"), _("Added, removed, put in maintenance or changed in the panel."), INFO),
     }),
     (_("Backups and snapshots"), {

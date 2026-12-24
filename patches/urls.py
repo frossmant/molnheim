@@ -1,0 +1,13 @@
+from django.urls import path
+
+from . import views
+
+app_name = "patches"
+urlpatterns = [
+    path("", views.index, name="index"),
+    path("settings/", views.settings, name="settings"),
+    path("settings/remove/", views.remove, name="remove"),
+    path("read/", views.read_now, name="read"),
+    path("<int:pk>/", views.detail, name="detail"),
+    path("<int:pk>/acknowledge/", views.acknowledge, name="acknowledge"),
+]

@@ -302,6 +302,49 @@ class CreateBackupTests(TransactionTestCase):
         self.assertEqual((tpm.dev, tpm.volume, tpm.size, tpm.sha256), ("tpm2-00.permall", f"{prefix}-tpm-tpm2-00.permall", 5, "sha"))
         self.assertEqual(self.backup(op).manifest["tpm"], "copied")
 
+    def test_a_running_vms_tpm_state_is_kept_as_the_backup_begins(self):
+        self.proxy.get_status.return_value = libvirt.VIR_DOMAIN_RUNNING
+        self.proxy.backup_plan.return_value = plan(tpm=True)
+        self.proxy.backup_progress.side_effect = [(1, 2), None]
+        order = []
+        self.proxy.read_tpm.side_effect = lambda: order.append("read") or {"tpm2-00.permall": b"state"}
+        self.proxy.begin_clone_backup.side_effect = lambda *args, **kwargs: order.append("begin")
+        op = self.submit()
+        self.run_job(op)
+        op.refresh_from_db()
+        self.assertEqual(order, ["read", "begin", "read"])  # not again after the copy, when the guest may have changed it
+        volume = f"vm1-{op.intent['backup']}-tpm-tpm2-00.permall"
+        self.assertEqual((self.written[0], self.modes[volume]), (volume, "0600"))
+        self.assertEqual(self.backup(op).files.get(role=BackupFile.TPM).volume, volume)
+        self.assertEqual(self.backup(op).manifest["tpm"], "copied")
+        self.assertNotIn("state", str(op.intent["tpm_files"][0]["sha256"]))
+
+    def test_a_tpm_the_guest_changed_as_the_backup_began_fails_it(self):
+        self.proxy.get_status.return_value = libvirt.VIR_DOMAIN_RUNNING
+        self.proxy.backup_plan.return_value = plan(tpm=True)
+        for second in ({"tpm2-00.permall": b"other"}, libvirt_error("no storage vol")):
+            self.proxy.read_tpm.side_effect = [{"tpm2-00.permall": b"state"}, second]
+            self.proxy.abort_backup.reset_mock()
+            self.proxy.backup_result.return_value = (False, "aborted")
+            op = self.submit()
+            with self.assertRaisesMessage(OperationError, "changed its TPM"):
+                self.run_job(op)
+            self.proxy.abort_backup.assert_called_once_with()
+            self.assertIn(f"vm1-{op.intent['backup']}-vda.qcow2", self.removed)
+            self.assertEqual(self.backup(op).state, Backup.FAILED)
+            Operation.objects.all().delete()
+
+    def test_a_worker_stopped_before_the_tpm_was_kept_makes_no_backup_of_it(self):
+        self.proxy.get_status.return_value = libvirt.VIR_DOMAIN_RUNNING
+        self.proxy.backup_plan.return_value = plan(tpm=True)
+        op = self.submit()
+        self.run_job(op)
+        op.refresh_from_db()
+        op.intent = {key: value for key, value in op.intent.items() if key != "tpm_files"}
+        Backup.objects.filter(uuid=op.intent["backup"]).update(state=Backup.CREATING)
+        outcome = CreateBackup().reconcile(op)
+        self.assertEqual((outcome.state, self.backup(op).state), (Operation.FAILED, Backup.FAILED))
+
     def test_a_tpm_that_never_started_is_said_so(self):
         self.proxy.backup_plan.return_value = plan(tpm=True)
         self.proxy.read_tpm.return_value = {}

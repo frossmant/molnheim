@@ -192,10 +192,10 @@ class BackupPlanTestCase(unittest.TestCase):
         p._tpm_pool = MagicMock(return_value=nullcontext(None))
         self.assertEqual(p.read_tpm(), {})
 
-    def test_a_running_or_paused_vm_with_a_tpm_is_refused(self):
+    def test_a_running_or_paused_vms_tpm_is_backed_up(self):
         for state in (libvirt.VIR_DOMAIN_RUNNING, libvirt.VIR_DOMAIN_PAUSED):
             with self.subTest(state):
-                self.refused(proxy(domain(QCOW + TPM), state=state), "vm1", "TPM", "shut it down")
+                self.assertTrue(proxy(domain(QCOW + TPM), state=state).backup_plan()["tpm"])
 
     def test_a_saved_state_is_refused(self):
         self.refused(proxy(managed_save=True), "saved state")

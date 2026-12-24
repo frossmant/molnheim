@@ -33,6 +33,7 @@
   </section>
   {% endif %}
   {% if notice_count %}{% include "instances/notifications.html" %}{% endif %}
+  {% if instance.patch_state %}{% include "patches/card.html" with state=instance.patch_state %}{% endif %}
   <div class="row g-3">
     <div class="col-xl-6"><section class="card card-body h-100">
       <div class="d-flex align-items-center justify-content-between mb-2">

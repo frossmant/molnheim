@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% load i18n static common_tags operations %}
+{% block title %}{% trans "Patches" %}{% endblock %}
+{% block page_heading %}{% trans "Health" %}{% endblock %}
+{% block content %}
+{% include "tuning_tabs.html" %}
+{% if not server %}
+{% trans "No patch management connected" as title %}{% trans "Connect SUSE Multi-Linux Manager (SUSE Manager) or Uyuni to see which patches your Linux VMs and hosts miss. The panel only reads: it installs nothing." as text %}{% trans "Connect a server" as label %}{% url 'patches:settings' as url %}
+{% include "common/empty.html" with icon="shield-check" %}
+{% else %}
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+    <span class="small text-body-secondary">{{ server.url }} · {% if server.read_at %}{% blocktrans with when=server.read_at|when %}Read {{ when }}{% endblocktrans %}{% else %}{% trans "Not read yet" %}{% endif %}{% if not server.enabled %} · {% trans "turned off" %}{% endif %}</span>
+    <div class="d-flex gap-2 ms-auto">
+    {% if server.enabled %}<form method="post" action="{% url 'patches:read' %}">{% csrf_token %}<button class="btn btn-sm btn-outline-secondary"{% if server.asked %} disabled{% endif %}><i class="bi bi-arrow-clockwise" aria-hidden="true"></i> {% if server.asked %}{% trans "Reading starts soon" %}{% else %}{% trans "Read now" %}{% endif %}</button></form>{% endif %}
+    <a class="btn btn-sm btn-outline-secondary" href="{% url 'patches:settings' %}">{% trans "Settings" %}</a></div>
+</div>
+{% if server.error %}<div class="alert alert-warning" role="alert">{% trans "The last reading failed:" %} {{ server.error }} {% if states %}{% trans "What was read before is shown." %}{% endif %}</div>{% endif %}
+{% if server.unread %}<div class="alert alert-warning" role="status">{% blocktrans count counter=server.unread %}{{ counter }} system could not be read. The user may not see it.{% plural %}{{ counter }} systems could not be read. The user may not see them.{% endblocktrans %}</div>{% endif %}
+{% if states %}
+<div class="fleet-grid mb-3">
+    <div class="fleet-tile"><span><i class="bi bi-shield-exclamation" aria-hidden="true"></i>{% trans "Miss security patches" %}</span><strong{% if totals.security %} class="text-danger"{% endif %}>{{ totals.security }}</strong></div>
+    <div class="fleet-tile"><span><i class="bi bi-arrow-clockwise" aria-hidden="true"></i>{% trans "Restart needed" %}</span><strong>{{ totals.reboot }}</strong></div>
+    <div class="fleet-tile"><span><i class="bi bi-shield-check" aria-hidden="true"></i>{% trans "Miss no patch" %}</span><strong>{{ totals.clean }}</strong></div>
+</div>
+{% include "health_filters.html" with hosts_only=True %}
+<ul class="health-list list-unstyled" id="health-list" data-first="50">
+{% for state in states %}{% with host=state.host %}
+<li class="attention-row patch-row" {% include "health_scope.html" with host=host %}>
+    <div class="health-what text-break">
+        {% if state.instance %}<a class="fw-semibold" href="{% url 'instances:instance' state.instance.pk %}">{{ state.instance.name }}</a> <span class="health-place">{{ host.name }}</span>
+        {% else %}<a class="fw-semibold" href="{% url 'overview' host.pk %}">{{ host.name }}</a> <span class="health-place">{% trans "Host" %}</span>{% endif %}
+        <div class="small">{% if state.checked_in %}{% blocktrans with when=state.checked_in|when %}Last reported {{ when }}{% endblocktrans %}{% endif %}{% if state.packages %} · {% blocktrans count counter=state.packages %}{{ counter }} package has a newer version{% plural %}{{ counter }} packages have a newer version{% endblocktrans %}{% endif %}</div>
+    </div>
+    <div class="d-flex flex-wrap gap-1">{% include "patches/counts.html" %}</div>
+    <div class="attention-actions"><a class="btn btn-sm btn-outline-secondary" href="{% url 'patches:detail' state.pk %}">{% trans "Show the patches" %}</a></div>
+</li>{% endwith %}{% endfor %}
+</ul>
+<button type="button" class="btn btn-outline-secondary mb-3" id="health-rest" data-text="{% trans 'Show all %(count)s' %}" hidden></button>
+{% elif server.read_at %}<p>{% trans "None of the systems registered there is a VM or host of this panel." %}</p>{% endif %}
+{% if server.read_at %}
+{% if missing %}<details class="mb-2"><summary>{% blocktrans count counter=missing|length %}{{ counter }} VM is not registered there{% plural %}{{ counter }} VMs are not registered there{% endblocktrans %}</summary>
+    <p class="small text-body-secondary mt-2 mb-1">{% trans "Nothing is known of the patches of these. Windows and appliances belong here; a Linux server may have been forgotten." %}</p>
+    <ul class="small mb-0">{% for vm in missing %}<li><a href="{% url 'instances:instance' vm.pk %}">{{ vm.name }}</a> <span class="text-body-secondary">{{ vm.compute.name }}</span></li>{% endfor %}</ul></details>{% endif %}
+{% if strangers %}<details><summary>{% blocktrans count counter=strangers|length %}{{ counter }} system there is not in this panel{% plural %}{{ counter }} systems there are not in this panel{% endblocktrans %}</summary>
+    <p class="small text-body-secondary mt-2 mb-1">{% trans "A VM is found by its UUID, or by its name when the server does not know the UUID. An entry of a machine registered twice is here too." %}</p>
+    <ul class="small mb-0">{% for state in strangers %}<li>{{ state.name }}</li>{% endfor %}</ul></details>{% endif %}
+{% endif %}
+{% endif %}
+{% endblock %}

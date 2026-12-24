@@ -45,6 +45,7 @@
 </div>
 {% endif %}
 
+{% if compute.patch_state %}{% include "patches/card.html" with state=compute.patch_state %}{% endif %}
 {% if not connected %}
 <div class="alert alert-warning" role="alert">
     <div class="mb-2">{% trans "The panel cannot reach this host, so its VMs, capacity and load are not shown:" %} {{ compute.connection_error }}</div>

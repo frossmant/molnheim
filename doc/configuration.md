@@ -318,6 +318,17 @@ The same probe reads how much written data the host may keep in memory (`vm.dirt
 
 On the dashboard, select one or more hosts and choose **Apply** to compare their resource history. **All hosts** resets the selection.
 
+### Patches from SUSE Multi-Linux Manager or Uyuni
+
+Under **Administration → Patch management**, connect a SUSE Multi-Linux Manager (SUSE Manager) or Uyuni server. The panel then tells which patches the VMs and hosts registered there miss: on **Health → Patches**, in **Needs attention**, on the pages of the VMs and hosts, and to the notification targets. It only reads, and installs nothing.
+
+- Make a user for the panel there, with the API-only and read-only options. The panel sees the systems that user sees. The password is kept in the panel's database, as the hosts' passwords are, and is not shown again.
+- When the server's certificate is signed by its own CA, paste that CA certificate. On the server it is `/srv/www/htdocs/pub/RHN-ORG-TRUSTED-SSL-CERT`. An untrusted certificate is refused.
+- The worker reads every six hours, half an hour after a failed reading, and when **Read now** is pressed. It needs HTTPS from the panel to the server.
+- A VM is found by its UUID, or by its name (`web` or `web.example.com`) when the server does not know it as a guest. A host is found by its name or address in the panel.
+- **Needs attention** lists what misses security patches (a warning) or waits for a restart (a notice). An acknowledged one comes back when another security patch is missing.
+- Rules can ask for **Missing security patches**, **Missing patches** and **Restart needed after patches**.
+
 ### Live host statistics
 
 Open **Dashboard → Host health → Live statistics** as an administrator. The same SSH host opt-in enables this page. For example, set `MOLNHEIM_HARDWARE_HOSTS=kvm01,kvm02` in the deployment environment and recreate the container. Enable only trusted hosts with verified SSH host keys.

@@ -1,0 +1,9 @@
+{% load i18n common_tags %}
+<section class="card card-body mb-3" id="patches" aria-labelledby="patches-title">
+  <div class="d-flex flex-wrap align-items-center gap-2">
+    <h2 class="h6 mb-0" id="patches-title">{% trans "Patches" %}</h2>
+    {% include "patches/counts.html" %}
+    {% if state.packages %}<span class="small text-body-secondary">{% blocktrans count counter=state.packages %}{{ counter }} package has a newer version{% plural %}{{ counter }} packages have a newer version{% endblocktrans %}</span>{% endif %}
+    {% if request.user.is_superuser %}<a class="btn btn-sm btn-outline-secondary ms-auto" href="{% url 'patches:detail' state.pk %}">{% trans "Show the patches" %}</a>{% endif %}
+  </div>
+</section>

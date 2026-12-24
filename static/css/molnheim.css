@@ -1256,6 +1256,8 @@ body:has(.vm-operation.show) > .modal-backdrop { --bs-backdrop-opacity:.25; }
 .health-place { margin-left:.35rem; font-size:var(--text-sm); }
 .health-what > a.fw-semibold { color:var(--bs-body-color); }
 .health-what > a.fw-semibold:hover { color:var(--bs-link-color); }
+.health-list > .patch-row { grid-template-columns:minmax(0,1fr) minmax(0,20rem) auto; }
+@media (max-width:767.98px) { .health-list > .patch-row { grid-template-columns:minmax(0,1fr); } }
 @media (max-width:767.98px) { .health-list > .attention-row { grid-template-columns:minmax(0,1fr); } }
 #main #tuning-list .card { border:0; border-top:1px solid var(--bs-border-color); border-radius:0; margin-bottom:0 !important; padding-bottom:.5rem; --bs-card-spacer-x:.25rem; --bs-card-cap-padding-x:.25rem; }
 

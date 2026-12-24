@@ -56,8 +56,8 @@ class wvmBackup(wvmInstance):
     def backup_plan(self):
         """What a backup of the VM copies, from its persistent definition:
         {"definition", "disks": [{dev, path, pool, format, capacity, allocation}],
-        "nvram": path or None, "tpm": whether it has a TPM (shut off: its
-        state is read by the job), "left_out": [{dev, why}]}. Refuses, naming
+        "nvram": path or None, "tpm": whether it has a TPM (its state is
+        read by the job), "left_out": [{dev, why}]}. Refuses, naming
         why, a VM whose backup could not be restored as it is."""
         tree = etree.fromstring(self._XMLDesc(PERSISTENT_XML))
         name = self.instance.name()
@@ -67,8 +67,6 @@ class wvmBackup(wvmInstance):
         if tpm == "custom":
             raise OperationError(gettext_noop("%(vm)s has a TPM of its own settings (encryption, a state path or "
                                               "another backend); it cannot be backed up"), vm=name)
-        if tpm and self.instance.state()[0] != libvirt.VIR_DOMAIN_SHUTOFF:
-            raise OperationError(gettext_noop("%(vm)s has TPM state; shut it down to back it up"), vm=name)
         if tree.find("devices/filesystem") is not None:
             raise OperationError(gettext_noop("%(vm)s shares a host directory (filesystem); it cannot be backed up"), vm=name)
         if tree.xpath("devices/memory[@model='nvdimm' or @model='virtio-pmem']"):
@@ -207,13 +205,15 @@ class wvmBackup(wvmInstance):
                 checkpoint.delete(libvirt.VIR_DOMAIN_CHECKPOINT_DELETE_METADATA_ONLY)
 
     def read_tpm(self):
-        """The shut-off VM's TPM state files: {name: bytes}, {} when it never
-        started. swtpm's .lock is not state."""
+        """The VM's TPM state files: {name: bytes}, {} when it never started.
+        swtpm's .lock is not state, nor the TMP file it writes before it takes
+        the place of the state. A running VM's may change as they are read:
+        two readings that are the same are whole."""
         with self._tpm_pool(self.instance.UUIDString()) as pool:
             if pool is None:
                 return {}
             return {name: self.download_volume(pool.storageVolLookupByName(name))
-                    for name in sorted(pool.listVolumes()) if not name.startswith(".")}
+                    for name in sorted(pool.listVolumes()) if not name.startswith((".", "TMP"))}
 
 
 def backup_prefix(vm_name, uuid):

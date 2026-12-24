@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% load i18n common_tags operations %}
+{% block title %}{% trans "Patches" %} - {% firstof state.instance.name state.compute.name state.name %}{% endblock %}
+{% block page_heading %}<a href="{% url 'patches:index' %}">{% trans "Patches" %}</a> / {% firstof state.instance.name state.compute.name state.name %}{% endblock %}
+{% block page_heading_extra %}{% if server %}<a class="btn btn-sm btn-outline-secondary" href="{{ server.url }}/rhn/systems/details/Overview.do?sid={{ state.system }}" target="_blank" rel="noopener noreferrer">{% trans "Open it on the server" %} <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i></a>{% endif %}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">{% include "patches/counts.html" %}
+    <span class="small text-body-secondary">{{ state.name }}{% if state.checked_in %} · {% blocktrans with when=state.checked_in|when %}Last reported {{ when }}{% endblocktrans %}{% endif %}{% if state.packages %} · {% blocktrans count counter=state.packages %}{{ counter }} package has a newer version{% plural %}{{ counter }} packages have a newer version{% endblocktrans %}{% endif %}</span></div>
+{% if patches %}
+<div class="card table-responsive"><table class="table align-middle mb-0">
+<thead><tr><th>{% trans "Patch" %}</th><th>{% trans "Kind" %}</th><th>CVE</th><th>{% trans "Date" %}</th></tr></thead>
+<tbody>{% for patch in patches %}<tr>
+<td class="text-break"><div class="fw-semibold">{{ patch.synopsis|default:patch.name }}</div><div class="small text-body-secondary">{{ patch.name }}{% if patch.reboot %} · {% trans "needs a restart" %}{% endif %}</div></td>
+<td>{% if patch.kind == "security" %}<span class="badge text-bg-warning">{% trans "Security" %}</span>{% elif patch.kind == "enhancement" %}<span class="badge text-bg-secondary">{% trans "Enhancement" %}</span>{% else %}<span class="badge text-bg-secondary">{% trans "Bug fix" %}</span>{% endif %}</td>
+<td class="small text-break">{% if patch.cves|length > 6 %}<details><summary>{% blocktrans with count=patch.cves|length %}{{ count }} CVEs{% endblocktrans %}</summary>{{ patch.cves|join:", " }}</details>{% else %}{{ patch.cves|join:", "|default:"—" }}{% endif %}</td>
+<td class="text-nowrap small">{{ patch.date }}</td></tr>{% endfor %}</tbody></table></div>
+{% elif state.read_at %}<p>{% trans "No patch is missing." %}</p>{% endif %}
+{% endblock %}

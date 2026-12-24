@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% load i18n common_tags django_bootstrap5 %}
+{% block title %}{% trans "Patch management" %}{% endblock %}
+{% block page_heading %}{% trans "Administration" %}{% endblock %}
+{% block page_heading_extra %}{% if server and request.user.is_superuser %}<a class="btn btn-outline-secondary btn-sm" href="{% url 'patches:index' %}">{% trans "Patches" %}</a>{% endif %}{% endblock %}
+{% block content %}
+<p class="text-body-secondary">{% trans "Connect SUSE Multi-Linux Manager (SUSE Manager) or Uyuni to see which patches your Linux VMs and hosts miss. The panel only reads: it installs nothing." %}</p>
+<div class="row g-4"><div class="col-12 col-xl-7">
+<form method="post" class="card card-body" autocomplete="off">{% csrf_token %}
+    {% bootstrap_form form %}
+    <div class="d-flex flex-wrap gap-2"><button class="btn btn-primary" name="test" value="1">{% trans "Save and test" %}</button>
+    <button class="btn btn-outline-secondary">{% trans "Save" %}</button></div>
+</form></div>
+{% if server %}<div class="col-12 col-xl-5"><section class="card card-body" aria-labelledby="server-state">
+    <h2 class="h6" id="server-state">{% trans "Last reading" %}</h2>
+    {% if server.error %}<div class="alert alert-warning small text-break" role="alert">{{ server.error }}</div>{% endif %}
+    <p class="mb-3">{% if server.read_at %}{{ server.read_at|when }} · {% blocktrans %}{{ known }} of {{ systems }} systems are VMs or hosts of this panel{% endblocktrans %}{% elif server.enabled %}{% trans "The first one starts within a minute or two." %}{% else %}—{% endif %}</p>
+    <form method="post" action="{% url 'patches:remove' %}">{% csrf_token %}<button class="btn btn-sm btn-outline-danger" data-confirm="{% trans "Remove the server from the panel, with its password and what was read from it? Nothing changes on the server itself." %}">{% trans "Remove" %}</button></form>
+</section></div>{% endif %}
+</div>
+{% endblock %}

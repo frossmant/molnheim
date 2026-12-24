@@ -91,6 +91,12 @@ class Facts:
         peers = SavedConfig.objects.filter(pk__in=latest)
         return lambda port: peers.filter(xml__icontains=port).exists()
 
+    @cached_property
+    def patches(self):
+        """What the patch management knows of the VM (patches.models), None when it is not registered or read there."""
+        state = getattr(self.vm, "patch_state", None) if self.vm else None
+        return state if state and state.read_at else None
+
     def number(self, path):
         try:
             return int(self.root.findtext(path))
@@ -154,6 +160,10 @@ def _snapshot_age(facts, _item):
     return (timezone.now() - oldest).days if oldest else None
 
 
+def _patched(name):
+    return lambda facts, _item: getattr(facts.patches, name) if facts.patches else None
+
+
 @dataclasses.dataclass(frozen=True)
 class Field:
     """What a condition asks. kind: number, bool, choice (one of choices) or text. tab: where the Settings have it."""
@@ -197,6 +207,9 @@ FIELDS = {
     "cpu_peak": Field("vm", gettext_lazy("Highest CPU use of the last month"), "number", lambda f, i: f.peaks[0], tab="processor", unit="%"),
     "memory_peak": Field("vm", gettext_lazy("Highest memory use of the last month"), "number", lambda f, i: f.peaks[1], tab="processor", unit="%"),
     "snapshot_age": Field("vm", gettext_lazy("Age of the oldest snapshot"), "number", _snapshot_age, tab="snapshots", unit=gettext_lazy("days")),
+    "security_patches": Field("vm", gettext_lazy("Missing security patches"), "number", _patched("security"), tab="patches"),
+    "patches": Field("vm", gettext_lazy("Missing patches"), "number", _patched("total"), tab="patches"),
+    "restart_due": Field("vm", gettext_lazy("Restart needed after patches"), "bool", _patched("reboot"), tab="patches"),
     "disk_bus": Field("disk", gettext_lazy("Disk bus"), "choice", _attribute("target", "bus"), ("virtio", "scsi", "sata", "ide", "usb"), "disks"),
     "disk_source": Field("disk", gettext_lazy("Disk stored as"), "choice", lambda f, i: i.get("type", "file"),
                          ("file", "volume", "block", "network", "dir", "nvme", "vhostuser", "vhostvdpa"), "disks"),

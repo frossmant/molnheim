@@ -47,6 +47,7 @@ ADMINISTRATION = [
     ("settings", "manage_settings", "appsettings", "gear", gettext_lazy("Settings")),
     ("users", "manage_users", "admin:user_list", "people", gettext_lazy("Users and access")),
     ("notify", "manage_settings", "notify:targets", "bell", gettext_lazy("Notifications")),
+    ("patches", "manage_settings", "patches:settings", "shield-check", gettext_lazy("Patch management")),
     ("logs", "read_logs", "admin:logs", "card-list", gettext_lazy("Logs")),
     ("tags", "manage_tags", "admin:tag_list", "tag", gettext_lazy("Tags")),
     ("cloud", None, "instances:cloud_templates", "cloud", gettext_lazy("Cloud-init")),

@@ -290,13 +290,13 @@ class ScheduleTests(TransactionTestCase):
         self.assertIn("owner", words(run.note))
 
     def test_a_vm_that_cannot_be_backed_up_fails_once_with_the_reason(self):
-        self.proxy.backup_plan.side_effect = OperationError("%(vm)s has TPM state; shut it down to back it up", vm="vm1")
+        self.proxy.backup_plan.side_effect = OperationError("%(vm)s has a saved state; start it or remove the saved state first", vm="vm1")
         self.pass_at(at(2026, 11, 17, 2, 0))
         self.pass_at(at(2026, 11, 17, 2, 1))
         run = BackupRun.objects.get()
-        self.assertEqual((run.state, words(run.note)), (BackupRun.FAILED, "vm1 has TPM state; shut it down to back it up"))
+        self.assertEqual((run.state, words(run.note)), (BackupRun.FAILED, "vm1 has a saved state; start it or remove the saved state first"))
         with translation.override("tr"):  # in the reader's language, its values in place
-            self.assertEqual(words(run.note), "vm1 TPM durumu taşıyor; yedeklemek için kapatın")
+            self.assertEqual(words(run.note), "vm1 kaydedilmiş bir durum taşıyor; önce başlatın veya kaydedilmiş durumu kaldırın")
 
     def test_an_unreachable_host_is_tried_again(self):
         from vrtManager.util import ConnectionFailed

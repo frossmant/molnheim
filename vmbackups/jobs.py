@@ -1,5 +1,6 @@
 """Jobs of the vmbackups app (operations framework)."""
 
+import contextlib
 import datetime
 import hashlib
 import itertools
@@ -46,6 +47,7 @@ from vrtManager.instance import LIVE_CLONE_MIN_LIBVIRT
 from .models import Backup, BackupFile, BackupPolicy, BackupTarget, both_targets
 
 MANIFEST_FORMAT = 1
+TPM_CHANGED = _("The guest changed its TPM as the backup began, so the two would not match; back the VM up again")
 NVRAM_READS = 3  # a running VM's NVRAM read after its backup, until it is the one read before
 NVRAM_WAIT = 5  # seconds between those reads
 CHECK_SETTLE = datetime.timedelta(minutes=10)  # an NFS client lists another's new files within minutes
@@ -215,6 +217,26 @@ def _nvram(op, proxy):
     raise util.OperationError(_("The VM's NVRAM file changed while it was backed up; back the VM up again"))
 
 
+def _tpm_signs(state):
+    return {name: hashlib.sha256(data).hexdigest() for name, data in state.items()}
+
+
+def _keep_tpm(op, ctx, proxy, pool, before):
+    """Writes a running VM's TPM state into the target once its backup has begun: its files as they were read just
+    before, when the guest has not changed them since. False when it has: they would not be of the disks' instant."""
+    try:
+        if _tpm_signs(proxy.read_tpm()) != _tpm_signs(before):
+            return False
+    except libvirtError:  # replaced as it was read
+        return False
+    prefix = op.intent["names"]["tpm"]
+    # a secret: no other user reads it; written now, as the guest may change it while the disks are copied
+    ctx.record_intent(tpm_files=[
+        {"role": BackupFile.TPM, "dev": name, "volume": prefix + name, "format": "raw", "capacity": len(data), "size": len(data),
+         "sha256": put_file(proxy, pool, prefix + name, data, _owner(), mode="0600")} for name, data in before.items()])
+    return True
+
+
 def _chain_parent(policy, instance, target, plan, proxy, pool):
     """The backup a scheduled backup of the VM builds on and the bytes each
     disk changed since, or (None, None) for a full one: the schedule's
@@ -275,12 +297,19 @@ def _publish(op, proxy, pool):
     if nvram is not None:
         files.append({"role": BackupFile.NVRAM, "dev": "", "volume": names["nvram"], "format": "raw",
                       "capacity": len(nvram), "size": len(nvram), "sha256": put_file(proxy, pool, names["nvram"], nvram, _owner())})
-    # a shut-off VM's (a running one with a TPM is refused); a secret: no other user reads it
-    tpm = proxy.read_tpm() if plan["tpm"] else None
-    for name, data in (tpm or {}).items():
-        files.append({"role": BackupFile.TPM, "dev": name, "volume": names["tpm"] + name, "format": "raw",
+    live_tpm = plan["tpm"] and op.intent["live"]
+    if live_tpm and op.intent.get("tpm_files") is None:  # the worker stopped before they were kept
+        raise util.OperationError(TPM_CHANGED)
+    # a shut-off VM's; a secret: no other user reads it
+    tpm = proxy.read_tpm() if plan["tpm"] and not live_tpm else None
+    if live_tpm:
+        tpm = op.intent["tpm_files"]
+        files.extend(tpm)
+    else:
+        files.extend({"role": BackupFile.TPM, "dev": name, "volume": names["tpm"] + name, "format": "raw",
                       "capacity": len(data), "size": len(data),
-                      "sha256": put_file(proxy, pool, names["tpm"] + name, data, _owner(), mode="0600")})
+                      "sha256": put_file(proxy, pool, names["tpm"] + name, data, _owner(), mode="0600")}
+                     for name, data in (tpm or {}).items())
     definition = plan["definition"].encode()
     files.append({"role": BackupFile.DOMAIN, "dev": "", "volume": names["domain"], "format": "", "capacity": len(definition),
                   "size": len(definition), "sha256": put_file(proxy, pool, names["domain"], definition, _owner(),
@@ -295,7 +324,7 @@ def _publish(op, proxy, pool):
         "nvram": "copied" if nvram is not None else ("never written" if plan["nvram"] else "none"),
         "parent": str(backup.parent.uuid) if backup.parent else None,
         "checkpoint": backup.checkpoint,
-        "tpm": "copied" if tpm else ("never written" if tpm == {} else "none"),
+        "tpm": "copied" if tpm else ("never written" if tpm is not None else "none"),
         "files": files,
         "left_out": plan["left_out"],
         "libvirt": proxy.wvm.getLibVersion(),
@@ -452,6 +481,8 @@ class CreateBackup(Kind):
             raise Cancelled
 
         # a required freeze is tried even when the agent seems gone: its failure then fails the backup
+        tpm = proxy.read_tpm() if plan["tpm"] else None
+        begun, tpm_error = False, None
         freeze = status == VIR_DOMAIN_RUNNING and (op.params["frozen"] or proxy.is_agent_ready())
         thaw_error = None
         try:
@@ -469,6 +500,7 @@ class CreateBackup(Kind):
                         ctx.record_intent(consistency=Backup.FROZEN)
                 proxy.begin_clone_backup(targets, incremental=op.intent["parent"],
                                          checkpoint=op.intent["checkpoint"] or None)
+                begun = True
             finally:
                 if op.intent.get("frozen"):
                     thaw_error = self._thaw(op, ctx, proxy)
@@ -477,6 +509,15 @@ class CreateBackup(Kind):
             if proxy.backup_targets() != set(op.intent["paths"]):
                 ctx.record_intent(copy_result=[False, safe_text(err)])
             raise
+        if begun and tpm is not None:
+            try:
+                if not _keep_tpm(op, ctx, proxy, pool, tpm):
+                    tpm_error = util.OperationError(TPM_CHANGED)
+            except (libvirtError, util.OperationError) as err:
+                tpm_error = err
+            if tpm_error:  # a backup without it could not be restored as it is
+                with contextlib.suppress(libvirtError):  # it ended meanwhile: discarded below
+                    proxy.abort_backup()
         op.refresh_from_db(fields=["cancel_requested"])
         if op.cancel_requested:  # the cancel hook may have run before the backup began
             try:
@@ -494,13 +535,17 @@ class CreateBackup(Kind):
         ctx.record_intent(copy_result=[result[0], safe_text(result[1] or "")] if result else None)
         if result is None:
             raise util.OperationError(_("libvirt has no result of the copy"))  # recovery decides
-        if not result[0]:
+        if not result[0] or tpm_error:
+            if tpm_error:
+                ctx.record_intent(copy_result=[False, safe_text(tpm_error)])
             _discard(op, pool)
             if thaw_error:  # the guest is still frozen: recovery thaws it first, a cancelled job would not
                 raise util.OperationError(THAW_FAILED, error=thaw_error, vm=op.resource_label.rpartition("/")[2])
             op.refresh_from_db(fields=["cancel_requested"])
             if op.cancel_requested:
                 raise Cancelled
+            if tpm_error:
+                raise tpm_error
             raise util.OperationError(result[1] or _("The copy failed"))
         ctx.set_phase(_("Writing the backup's files"))
         done = _publish(op, proxy, pool)

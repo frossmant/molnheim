@@ -77,7 +77,7 @@ def storage_pools(request):
             return HttpResponseBadRequest()
         host = get_object_or_404(Compute, pk=pk)
         try:
-            pools = wvmStorages(host.hostname, host.login, host.password, host.type).get_storages_info()
+            pools = wvmStorages(host.hostname, host.login, host.password, host.type).get_storages_info(measure=not host.works_on_disks)
         except libvirtError:
             return HttpResponseBadRequest()
         return render(request, "pool_links.html", {"host": host, "pools": pools})
@@ -192,7 +192,7 @@ def storages(request, compute_id):
         conn = wvmStorages(
             compute.hostname, compute.login, compute.password, compute.type
         )
-        storages = conn.get_storages_info()
+        storages = conn.get_storages_info(measure=not compute.works_on_disks)
         from .models import PoolSharing
         records = {r.name: r for r in PoolSharing.objects.filter(
             cluster__name=compute.cluster, cluster__customer=compute.customer, cluster__datacenter=compute.site_name)}

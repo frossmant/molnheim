@@ -142,7 +142,7 @@ class AttentionBoxTests(TestCase):
             page = self.page(pools=[{"name": "default", "percent": 91}], read_needs=lambda compute: late.wait(5) and None)
         late.set()
         self.assertContains(page, "91% full")
-        compute = SimpleNamespace(status=True, proxy=MagicMock(**{"migration_needs.return_value": {"uses": {}}}))
+        compute = SimpleNamespace(status=True, busy_vms=frozenset(), proxy=MagicMock(**{"migration_needs.return_value": {"uses": {}}}))
         self.assertEqual(views._read_needs(compute), {"uses": {}})
         compute.proxy.migration_needs.side_effect = libvirtError("refused")
         self.assertIsNone(views._read_needs(compute))

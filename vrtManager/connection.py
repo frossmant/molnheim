@@ -1241,14 +1241,19 @@ class wvmConnect(object):
             rows[dom.UUIDString()] = (info, doc.findtext("title") or "", stats["state.reason"])
         return rows
 
-    def domain_trees(self, running_only=False):
+    def domain_trees(self, running_only=False, busy=()):
         """Each domain's name with its definitions, parsed: the live one, and
         for a persistent domain the one saved for its next boot too, read
         whether it runs or not (it may stop meanwhile); with running_only the
-        live one of each running domain. A domain gone meanwhile is left out."""
+        live one of each running domain. Of a domain in busy (UUIDs a job works
+        on) the saved one alone: the live one could wait as long as the job.
+        A domain gone meanwhile is left out."""
         listing = libvirt.VIR_CONNECT_LIST_DOMAINS_ACTIVE if running_only else 0
         for dom in self.wvm.listAllDomains(listing):
             try:
+                if busy and dom.UUIDString() in busy and dom.isPersistent():
+                    yield dom.name(), [etree.fromstring(dom.XMLDesc(libvirt.VIR_DOMAIN_XML_INACTIVE))]
+                    continue
                 xmls = [dom.XMLDesc(0)]
                 if not running_only and dom.isPersistent():
                     xmls.append(dom.XMLDesc(libvirt.VIR_DOMAIN_XML_INACTIVE))

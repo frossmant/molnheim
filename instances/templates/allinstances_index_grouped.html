@@ -17,8 +17,6 @@
                 {% endif %}
                 <th scope="col" class="d-none d-sm-table-cell" data-sort-method="number">{% trans "CPU" %}</th>
                 <th scope="col" class="d-none d-sm-table-cell" data-sort-method="number">{% trans "Memory" %}</th>
-                <th scope="col" class="d-none d-sm-table-cell" data-sort-method="number" data-off>{% trans "vCPUs" %}</th>
-                <th scope="col" class="d-none d-sm-table-cell" data-sort-method="number" data-off>{% trans "Memory size" %}</th>
                 <th scope="col" data-sort-method="none"><span class="visually-hidden">{% trans "Actions" %}</span></th>
             </tr>
         </thead>
@@ -51,12 +49,8 @@
                             <div class="vm-meter-text">{{ compute.ram_usage|percent }} <small>{{ compute.ram_size|binary_size }}</small></div>
                             <div class="vm-meter-bar" role="progressbar" aria-label="{% trans "Host memory in use" %}" aria-valuenow="{{ compute.ram_usage }}" aria-valuemin="0" aria-valuemax="100"><span style="width:{{ compute.ram_usage|stringformat:"d" }}%"></span></div>
                         </td>
-                        <td class="d-none d-sm-table-cell"></td>
-                        <td class="d-none d-sm-table-cell"></td>
                         <td></td>
                         {% else %}
-                        <td class="d-none d-sm-table-cell"></td>
-                        <td class="d-none d-sm-table-cell"></td>
                         <td class="d-none d-sm-table-cell"></td>
                         <td class="d-none d-sm-table-cell"></td>
                         <td></td>

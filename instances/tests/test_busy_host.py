@@ -12,8 +12,10 @@ from instances.activity import busy_vms
 from instances.models import HostAlarm, HostSample, Instance
 from operations.claims import instance_key
 from operations.models import Claim, Operation
+from vrtManager.connection import wvmConnect
 from vrtManager.domstats import domain_stats
 from vrtManager.instance import wvmInstance
+from vrtManager.storage import wvmStorages
 
 KINDS = libvirt.VIR_DOMAIN_STATS_BALLOON | libvirt.VIR_DOMAIN_STATS_BLOCK
 NOWAIT = libvirt.VIR_CONNECT_GET_ALL_DOMAINS_STATS_NOWAIT
@@ -59,6 +61,23 @@ class SlowHostTests(TestCase):
             op = Operation.objects.create(kind=kind, resource=instance_key(uuid), state=Operation.RUNNING)
             Claim.objects.create(operation=op, resource=instance_key(uuid), mode=Claim.EXCLUSIVE)
         self.assertEqual(busy_vms(), {"vm-1"})
+
+    def test_its_live_definition_and_its_storage_are_not_waited_for(self):
+        conn = wvmConnect.__new__(wvmConnect)
+        one = MagicMock(**{"UUIDString.return_value": "vm-1", "name.return_value": "vm", "XMLDesc.return_value": "<domain/>"})
+        conn.wvm = MagicMock(**{"listAllDomains.return_value": [one]})
+        self.assertEqual([len(trees) for _name, trees in conn.domain_trees(busy={"vm-1"})], [1])
+        one.XMLDesc.assert_called_once_with(libvirt.VIR_DOMAIN_XML_INACTIVE)
+        self.assertFalse(self.host.works_on_disks)
+        op = Operation.objects.create(kind="backup.create", resource=instance_key("vm-1"), state=Operation.RUNNING)
+        Claim.objects.create(operation=op, resource=instance_key("vm-1"), mode=Claim.EXCLUSIVE)
+        self.assertTrue(Compute.objects.get(pk=self.host.pk).works_on_disks)
+        pool = MagicMock(**{"isActive.return_value": 1, "XMLDesc.return_value": "<pool type='dir'/>", "listVolumes.return_value": [], "info.return_value": [2, 10, 4, 6]})
+        storages = wvmStorages.__new__(wvmStorages)
+        storages.wvm = MagicMock()
+        with patch.object(wvmStorages, "get_storages", return_value=["p"]), patch.object(wvmStorages, "get_storage", return_value=pool):
+            self.assertEqual(storages.get_storages_info(measure=False)[0]["free"], 6)
+            pool.refresh.assert_not_called()
 
     def test_a_host_that_answered_in_part_is_not_offline(self):
         stuck = threading.Event()

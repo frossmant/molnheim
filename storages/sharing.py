@@ -46,7 +46,7 @@ def discover(cluster, hosts):
     inventories, offline = [], []
     for host in hosts:
         try:
-            inventories.append({p["name"]: p for p in connect(host).get_storages_info(tolerate_errors=True)})
+            inventories.append({p["name"]: p for p in connect(host).get_storages_info(tolerate_errors=True, measure=not host.works_on_disks)})
         except libvirtError:
             offline.append(host)
             inventories.append({})

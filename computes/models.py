@@ -331,6 +331,11 @@ class Compute(Model):
 
         return busy_vms()
 
+    @property
+    def works_on_disks(self):
+        """Whether a job works on one of the host's VMs, which may be writing to its storage."""
+        return bool(self.busy_vms) and self.instance_set.filter(uuid__in=self.busy_vms).exists()
+
     @cached_property
     def capacity(self):
         """What the host has given its VMs (wvmHostDetails.get_capacity) and

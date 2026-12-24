@@ -84,10 +84,11 @@ def shown_capacity(compute):
 def host_pools(compute):
     """The compute's active storage pools, measured now: the default one (else
     the first) to show, the others (a host may have dozens) to open on a
-    click; or None when they cannot be read."""
+    click; or None when they cannot be read. As last measured while a job works
+    on a VM of the host: a backup's files are not waited for."""
     try:
         storages = wvmStorages(compute.hostname, compute.login, compute.password, compute.type)
-        pools = [pool for pool in storages.get_storages_info() if pool["status"]]
+        pools = [pool for pool in storages.get_storages_info(measure=not compute.works_on_disks) if pool["status"]]
     except libvirtError:
         return None
     pools.sort(key=lambda pool: (pool["name"] != "default", pool["name"]))
@@ -131,7 +132,7 @@ def _read_needs(compute):
     they cannot be read. Read apart from _read_attention: a slow or failed read hides no pool."""
     if compute.status is True:
         with suppress(libvirtError):
-            return compute.proxy.migration_needs()
+            return compute.proxy.migration_needs(compute.busy_vms)
     return None
 
 

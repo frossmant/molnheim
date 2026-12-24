@@ -119,6 +119,8 @@ def series(vm, hours, now=None):
 
 def note_pools(host):
     """The space of the host's active pools today. libvirt measures a pool when it is refreshed: once a day here."""
+    if host.works_on_disks:
+        return  # a refresh would wait for what is being written: at a later pass
     today = timezone.localdate()
     seen = set(PoolSample.objects.filter(compute=host, day=today).values_list("name", flat=True))
     for pool in host.connection.listAllStoragePools(VIR_CONNECT_LIST_STORAGE_POOLS_ACTIVE):

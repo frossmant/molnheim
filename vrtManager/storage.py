@@ -56,27 +56,28 @@ def volume_details(vol):
 
 
 class wvmStorages(wvmConnect):
-    def get_storages_info(self, *, tolerate_errors=False):
+    def get_storages_info(self, *, tolerate_errors=False, measure=True):
         """Each pool's state, autostart, type, path (an RBD pool's Ceph pool),
         volume count, size, free space and the percent used. An active pool
         is refreshed first: libvirt measures its space only when it is
         refreshed, so two hosts sharing a pool's storage told different free
-        space, each as of its own last refresh."""
+        space, each as of its own last refresh. Not with measure=False: a
+        refresh waits for files that are being written on network storage."""
         storages = []
         for pool in self.get_storages():
             try:
-                storages.append(self._pool_info(pool))
+                storages.append(self._pool_info(pool, measure))
             except libvirt.libvirtError:
                 if not tolerate_errors:
                     raise
                 storages.append(dict(name=pool, status=False, unreadable=True, type="", path=""))
         return storages
 
-    def _pool_info(self, pool):
+    def _pool_info(self, pool, measure=True):
         stg = self.get_storage(pool)
         stg_status = stg.isActive()
         refresh_failed = False
-        if stg_status:
+        if stg_status and measure:
             try:
                 stg.refresh(0)
             except libvirt.libvirtError:

@@ -6,6 +6,4 @@
 <td class="d-none d-sm-table-cell vm-meter{% if now.memory >= 90 %} vm-meter-high{% endif %}" data-usage="memory" data-vm="{{ instance.pk|stringformat:'d' }}" data-sort="{% if now.memory is not None and now %}{{ now.memory|stringformat:'.1f' }}{% else %}-1{% endif %}">
     {% if "details" in may and instance.info %}<div class="vm-meter-text"><span data-text{% if now.memory_note %} title="{{ now.memory_note }}"{% endif %}>{% if now.memory_text %}{{ now.memory_text }}{% else %}—{% endif %}</span> <small>{% kib_size instance.info.2 %}</small></div>
     <div class="vm-meter-bar"{% if not now or now.memory is None %} hidden{% endif %}><span style="width:{{ now.memory|default:0|stringformat:'.1f' }}%"></span></div>{% endif %}</td>
-<td class="d-none d-sm-table-cell" data-sort="{% if "details" in may %}{{ instance.info.3|stringformat:'d' }}{% endif %}">{% if "details" in may %}{{ instance.info.3 }}{% endif %}</td>
-<td class="d-none d-sm-table-cell" data-sort="{% if "details" in may %}{{ instance.info.2|stringformat:'d' }}{% endif %}">{% if instance.info and "details" in may %}{% kib_size instance.info.2 %}{% endif %}</td>
 {% endwith %}

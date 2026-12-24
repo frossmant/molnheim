@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Molnheim 0.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 02:47+0000\n"
+"POT-Creation-Date: 2026-12-24 03:36+0000\n"
 "PO-Revision-Date: 2026-12-22 20:52+0100\n"
 "Last-Translator: Molnheim\n"
 "Language-Team: sv\n"
@@ -1580,7 +1580,7 @@ msgstr "Enkel inloggning"
 #: computes/templates/computes/list.html:81
 #: console/templates/console-vnc.html:13
 #: console/templates/console-xterm.html:16
-#: instances/templates/allinstances_index_grouped.html:40
+#: instances/templates/allinstances_index_grouped.html:38
 #: instances/templates/instances/settings_tab.html:548
 #: networks/templates/network.html:260
 msgid "Connected"
@@ -1833,10 +1833,7 @@ msgstr "NEW_USER_DEFAULT_INSTANCES: %(name)s är inte exakt en VM"
 #: computes/templates/overview.html:76 instances/fixes.py:46
 #: instances/fixes.py:69 instances/fixes.py:87 instances/forms.py:15
 #: instances/forms.py:168 instances/own_vm.py:83 instances/rules.py:181
-#: instances/rules.py:287
-#: instances/templates/allinstances_index_grouped.html:20
-#: instances/templates/allinstances_index_nongrouped.html:17
-#: instances/templates/create_instance_w2.html:74
+#: instances/rules.py:287 instances/templates/create_instance_w2.html:74
 #: instances/templates/instances/clone_tab.html:58
 #: instances/templates/instances/resize_tab.html:28
 #: instances/templates/instances/vm_list.html:72
@@ -2366,8 +2363,8 @@ msgstr "Värdar"
 
 #: admin/templates/admin/tag_list.html:27
 #: computes/templates/computes/list.html:70
-#: instances/templates/allinstances_index_grouped.html:22
-#: instances/templates/allinstances_index_nongrouped.html:19
+#: instances/templates/allinstances_index_grouped.html:20
+#: instances/templates/allinstances_index_nongrouped.html:17
 #: instances/templates/instances/settings_tab.html:203
 #: instances/templates/instances/settings_tab.html:238
 #: networks/templates/network.html:146 networks/templates/network.html:204
@@ -3672,13 +3669,13 @@ msgstr "Klusterlagring"
 msgid "Storage pool"
 msgstr "Lagringspool"
 
-#: computes/diagnostics.py:24 computes/models.py:377
+#: computes/diagnostics.py:24 computes/models.py:384
 msgid "Check the SSH login, authorized key and libvirt permissions."
 msgstr ""
 "Kontrollera SSH-inloggningen, den auktoriserade nyckeln och libvirt-"
 "behörigheterna."
 
-#: computes/diagnostics.py:26 computes/models.py:378
+#: computes/diagnostics.py:26 computes/models.py:385
 msgid "Verify the host fingerprint and review known_hosts."
 msgstr "Verifiera värdens fingeravtryck och granska known_hosts."
 
@@ -3741,7 +3738,7 @@ msgid "FQDN/IP"
 msgstr "FQDN/IP"
 
 #: computes/forms.py:104 computes/templates/computes/balance.html:50
-#: computes/views.py:270 instances/rules.py:175
+#: computes/views.py:274 instances/rules.py:175
 #: instances/templates/instances/overview_tab.html:44
 #: instances/workspace.py:143 templates/fleet_context.html:11
 #: templates/health_filters.html:18 templates/palette_items.html:10
@@ -3990,12 +3987,12 @@ msgstr ""
 "%(compute)s är i underhåll: dess VM:ar kan inte startas där; migrera VM:en "
 "för att starta den på en annan värd"
 
-#: computes/models.py:387
+#: computes/models.py:394
 #, python-format
 msgid "This host is already added as %(name)s"
 msgstr "Värden är redan tillagd som %(name)s"
 
-#: computes/models.py:390
+#: computes/models.py:397
 #, python-format
 msgid ""
 "The panel cannot reach the host to tell that its VMs are there: %(error)s"
@@ -4003,7 +4000,7 @@ msgstr ""
 "Panelen når inte värden och kan inte avgöra om dess VM:ar finns där: "
 "%(error)s"
 
-#: computes/models.py:397
+#: computes/models.py:404
 msgid ""
 "The host its VMs are on is not known yet: change the connection when the "
 "panel has reached the host at its current one"
@@ -4011,7 +4008,7 @@ msgstr ""
 "Det är ännu inte känt vilken värd dess VM:ar finns på: ändra anslutningen "
 "när panelen har nått värden på den nuvarande"
 
-#: computes/models.py:400
+#: computes/models.py:407
 msgid "This is another host than the one its VMs are on: add it as a new host"
 msgstr ""
 "Detta är en annan värd än den VM:arna finns på: lägg till den som en ny värd"
@@ -4579,7 +4576,7 @@ msgstr "Översikt"
 #: computes/templates/computes/diagnostics.html:12
 #: computes/templates/computes/host_base.html:11
 #: computes/templates/computes/list.html:83
-#: instances/templates/allinstances_index_grouped.html:42
+#: instances/templates/allinstances_index_grouped.html:40
 msgid "Not connected"
 msgstr "Inte ansluten"
 
@@ -4662,14 +4659,14 @@ msgstr "SASL-inloggning"
 msgid "Place in the inventory"
 msgstr "Plats i inventeringen"
 
-#: computes/templates/computes/form.html:36 computes/views.py:270
+#: computes/templates/computes/form.html:36 computes/views.py:274
 #: instances/rules.py:176 instances/workspace.py:141 instances/workspace.py:475
 #: templates/health_filters.html:17 templates/placement.html:57
 #: templates/placement.html:74
 msgid "Organization"
 msgstr "Organisation"
 
-#: computes/templates/computes/form.html:39 computes/views.py:270
+#: computes/templates/computes/form.html:39 computes/views.py:274
 #: instances/workspace.py:142 instances/workspace.py:475
 #: templates/placement.html:3 templates/placement.html:58
 #: templates/placement.html:74
@@ -4964,7 +4961,7 @@ msgid "CPU in use"
 msgstr "CPU som används"
 
 #: computes/templates/computes/list.html:109
-#: instances/templates/allinstances_index_grouped.html:49
+#: instances/templates/allinstances_index_grouped.html:47
 #: instances/templates/instances/level_row.html:11
 #, python-format
 msgid "%(counter)s CPU"
@@ -5564,63 +5561,63 @@ msgstr ""
 "Ange de 64 hexadecimala tecknen i GSTFSD_KEY i värdens /etc/default/molnheim-"
 "gstfsd"
 
-#: computes/views.py:233
+#: computes/views.py:237
 #, python-format
 msgid "The host did not answer within %(seconds)s seconds"
 msgstr "Värden svarade inte inom %(seconds)s sekunder"
 
-#: computes/views.py:339
+#: computes/views.py:343
 #, python-format
 msgid "no active network %(names)s"
 msgstr "inget aktivt nätverk %(names)s"
 
-#: computes/views.py:341
+#: computes/views.py:345
 #, python-format
 msgid "no network filter %(names)s"
 msgstr "inget nätverksfilter %(names)s"
 
-#: computes/views.py:343
+#: computes/views.py:347
 #, python-format
 msgid "network filter %(names)s with other rules"
 msgstr "nätverksfiltret %(names)s med andra regler"
 
-#: computes/views.py:347
+#: computes/views.py:351
 #, python-format
 msgid "no secret %(names)s"
 msgstr "ingen hemlighet %(names)s"
 
-#: computes/views.py:531
+#: computes/views.py:535
 #, python-format
 msgid "To be kept apart from %(names)s there"
 msgstr "Ska hållas isär från %(names)s där"
 
-#: computes/views.py:557
+#: computes/views.py:561
 msgid "No other host has room for it"
 msgstr "Ingen annan värd har plats för den"
 
-#: computes/views.py:559
+#: computes/views.py:563
 msgid "Beside a VM it is to be kept apart from: no other host takes it"
 msgstr "Bredvid en VM den ska hållas isär från: ingen annan värd tar emot den"
 
-#: computes/views.py:592
+#: computes/views.py:596
 msgid "Cluster automation settings saved."
 msgstr "Klustrets automatiseringsinställningar har sparats."
 
-#: computes/views.py:687
+#: computes/views.py:691
 msgid "SSH and libvirt connected. No changes were saved."
 msgstr "SSH och libvirt är anslutna. Inga ändringar sparades."
 
-#: computes/views.py:695
+#: computes/views.py:699
 #, python-format
 msgid "The host was saved, but the panel cannot connect to it: %(error)s"
 msgstr "Värden sparades, men panelen kan inte ansluta till den: %(error)s"
 
-#: computes/views.py:781
+#: computes/views.py:785
 #, python-format
 msgid "Host %(host)s removed from the panel"
 msgstr "Värden %(host)s har tagits bort från panelen"
 
-#: computes/views.py:788
+#: computes/views.py:792
 #, python-format
 msgid ""
 "Its VMs keep running on the host and leave the panel. Their owners are kept "
@@ -5914,40 +5911,40 @@ msgid ""
 "VNC."
 msgstr "Konsoltypen '%(type)s' stöds inte. Byt VM:ens grafik till VNC."
 
-#: instances/activity.py:33
+#: instances/activity.py:40
 msgid "Restart with saved settings"
 msgstr "Starta om med sparade inställningar"
 
-#: instances/activity.py:35 instances/states.py:16
+#: instances/activity.py:42 instances/states.py:16
 msgid "Shutting down"
 msgstr "Stänger av"
 
-#: instances/activity.py:37 templates/attention.html:42
+#: instances/activity.py:44 templates/attention.html:42
 #: vmbackups/templates/vmbackups/index.html:72
 msgid "Backup in progress"
 msgstr "Säkerhetskopiering pågår"
 
-#: instances/activity.py:39
+#: instances/activity.py:46
 msgid "Migration in progress"
 msgstr "Migrering pågår"
 
-#: instances/activity.py:41
+#: instances/activity.py:48
 msgid "Snapshot operation in progress"
 msgstr "Åtgärd med ögonblicksbild pågår"
 
-#: instances/activity.py:43
+#: instances/activity.py:50
 msgid "Restore in progress"
 msgstr "Återställning pågår"
 
-#: instances/activity.py:45
+#: instances/activity.py:52
 msgid "Disk move in progress"
 msgstr "Diskflytt pågår"
 
-#: instances/activity.py:47
+#: instances/activity.py:54
 msgid "Cloning in progress"
 msgstr "Kloning pågår"
 
-#: instances/activity.py:48
+#: instances/activity.py:55
 msgid "VM job in progress"
 msgstr "VM-jobb pågår"
 
@@ -7187,7 +7184,7 @@ msgstr "Cloud-init-data kräver att disken ligger i en katalogpool"
 msgid "This host offers no firmware %(firmware)s"
 msgstr "Värden erbjuder inte firmware %(firmware)s"
 
-#: instances/jobs.py:1139 vrtManager/instance/__init__.py:1514
+#: instances/jobs.py:1139 vrtManager/instance/__init__.py:1518
 msgid "This host offers no TPM 2.0: install swtpm on it"
 msgstr "Värden erbjuder inte TPM 2.0: installera swtpm på den"
 
@@ -8865,17 +8862,12 @@ msgstr "Fäll ihop eller ut alla värdar"
 msgid "Role/Disk"
 msgstr "Roll/disk"
 
-#: instances/templates/allinstances_index_grouped.html:21
-#: instances/templates/allinstances_index_nongrouped.html:18
-msgid "Memory size"
-msgstr "Minnesstorlek"
-
-#: instances/templates/allinstances_index_grouped.html:32
+#: instances/templates/allinstances_index_grouped.html:30
 #, python-format
 msgid "Collapse or expand %(name)s"
 msgstr "Fäll ihop eller ut %(name)s"
 
-#: instances/templates/allinstances_index_grouped.html:44
+#: instances/templates/allinstances_index_grouped.html:42
 #: instances/templates/instances/level_row.html:10
 #: instances/templates/instances/snapshot_schedules.html:14
 #: nwfilters/templates/nwfilters.html:46
@@ -8886,11 +8878,11 @@ msgid_plural "%(counter)s VMs"
 msgstr[0] "%(counter)s VM"
 msgstr[1] "%(counter)s VM:ar"
 
-#: instances/templates/allinstances_index_grouped.html:45
+#: instances/templates/allinstances_index_grouped.html:43
 msgid "collapsed"
 msgstr "hopfälld"
 
-#: instances/templates/allinstances_index_grouped.html:52
+#: instances/templates/allinstances_index_grouped.html:50
 msgid "Host memory in use"
 msgstr "Använt värdminne"
 
@@ -10590,7 +10582,7 @@ msgid "Add USB device"
 msgstr "Lägg till USB-enhet"
 
 #: instances/templates/instances/host_devices_form.html:18
-#: vrtManager/instance/__init__.py:1430
+#: vrtManager/instance/__init__.py:1434
 msgid ""
 "A VM with a saved state does not change its USB devices: start it, or start "
 "it without its saved state"
@@ -13025,22 +13017,22 @@ msgstr "%(quota)s (%(total)s > %(limit)s)"
 msgid "None available device name"
 msgstr "Inget ledigt enhetsnamn"
 
-#: instances/utils.py:576
+#: instances/utils.py:580
 #, python-format
 msgid "Connection Failed: %(host)s did not answer within %(seconds)s seconds"
 msgstr ""
 "Anslutningen misslyckades: %(host)s svarade inte inom %(seconds)s sekunder"
 
-#: instances/utils.py:609
+#: instances/utils.py:613
 #, python-format
 msgid "%(hostname)s via %(address)s"
 msgstr "%(hostname)s via %(address)s"
 
-#: instances/utils.py:642
+#: instances/utils.py:646
 msgid "Invalid MAC address"
 msgstr "Ogiltig MAC-adress"
 
-#: instances/utils.py:644
+#: instances/utils.py:648
 msgid "More MAC addresses than networks"
 msgstr "Fler MAC-adresser än nätverk"
 
@@ -13394,7 +13386,7 @@ msgstr "CPU-typen är oförändrad."
 msgid "Add at least one device to the boot order."
 msgstr "Lägg till minst en enhet i startordningen."
 
-#: instances/views/hardware.py:239 vrtManager/instance/__init__.py:783
+#: instances/views/hardware.py:239 vrtManager/instance/__init__.py:784
 msgid "Invalid Device Type for boot order"
 msgstr "Ogiltig enhetstyp för startordningen"
 
@@ -20434,23 +20426,23 @@ msgstr "Värden erbjuder ingen TPM 2.0 %(model)s: installera swtpm på den"
 msgid "This host has no bridge %(name)s"
 msgstr "Värden har ingen brygga %(name)s"
 
-#: vrtManager/connection.py:48
+#: vrtManager/connection.py:49
 msgid "Connection closed (error)"
 msgstr "Anslutningen stängdes (fel)"
 
-#: vrtManager/connection.py:49
+#: vrtManager/connection.py:50
 msgid "Connection closed (end of file)"
 msgstr "Anslutningen stängdes (filslut)"
 
-#: vrtManager/connection.py:50
+#: vrtManager/connection.py:51
 msgid "Connection closed (keepalive timeout)"
 msgstr "Anslutningen stängdes (tidsgräns för keepalive)"
 
-#: vrtManager/connection.py:51
+#: vrtManager/connection.py:52
 msgid "Connection closed (client closed)"
 msgstr "Anslutningen stängdes (av klienten)"
 
-#: vrtManager/connection.py:158
+#: vrtManager/connection.py:159
 #, python-format
 msgid ""
 "Connection Failed: %(host)s does not answer: %(requests)s requests still "
@@ -20459,36 +20451,36 @@ msgstr ""
 "Anslutningen misslyckades: %(host)s svarar inte: %(requests)s förfrågningar "
 "väntar fortfarande på den"
 
-#: vrtManager/connection.py:255
+#: vrtManager/connection.py:256
 #, python-format
 msgid "Connection Failed: %(host)s did not answer within %(seconds)s s"
 msgstr "Anslutningen misslyckades: %(host)s svarade inte inom %(seconds)s s"
 
-#: vrtManager/connection.py:266
+#: vrtManager/connection.py:267
 msgid "the connection closed right after opening"
 msgstr "anslutningen stängdes direkt efter att den öppnades"
 
-#: vrtManager/connection.py:279
+#: vrtManager/connection.py:280
 #, python-format
 msgid "Connection Failed: %(error)s"
 msgstr "Anslutningen misslyckades: %(error)s"
 
-#: vrtManager/connection.py:348
+#: vrtManager/connection.py:349
 #, python-format
 msgid "Connection closed (%(reason)s)"
 msgstr "Anslutningen stängdes (%(reason)s)"
 
-#: vrtManager/connection.py:502
+#: vrtManager/connection.py:503
 #, python-format
 msgid "Connection Failed: %(host)s is not connected"
 msgstr "Anslutningen misslyckades: %(host)s är inte ansluten"
 
-#: vrtManager/connection.py:577
+#: vrtManager/connection.py:578
 #, python-format
 msgid "This host has no architecture %(arch)s"
 msgstr "Värden har inte arkitekturen %(arch)s"
 
-#: vrtManager/connection.py:1318
+#: vrtManager/connection.py:1321
 #, python-format
 msgid ""
 "Pool %(pool)s is not active: the files the disks of the VMs in it are made "
@@ -20497,7 +20489,7 @@ msgstr ""
 "Poolen %(pool)s är inte aktiv: de filer som diskarna för VM:arna i den "
 "bygger på kan inte kontrolleras; starta poolen först"
 
-#: vrtManager/instance/__init__.py:112
+#: vrtManager/instance/__init__.py:113
 msgid ""
 "Snapshot names are 1-64 letters, digits, '.', '_' or '-' and do not start "
 "with '.'"
@@ -20505,30 +20497,30 @@ msgstr ""
 "Namn på ögonblicksbilder är 1-64 bokstäver, siffror, '.', '_' eller '-' och "
 "börjar inte med '.'"
 
-#: vrtManager/instance/__init__.py:202
+#: vrtManager/instance/__init__.py:203
 msgid "A VM with a host's or an external TPM is not cloned; remove it first"
 msgstr "En VM med en värd-TPM eller extern TPM klonas inte; ta bort den först"
 
-#: vrtManager/instance/__init__.py:632
+#: vrtManager/instance/__init__.py:633
 msgid "The VM has a saved state: start it, then set the limit"
 msgstr "VM:en har ett sparat tillstånd: starta den och ange sedan gränsen"
 
-#: vrtManager/instance/__init__.py:641
+#: vrtManager/instance/__init__.py:642
 #, python-format
 msgid "The I/O tuning of %(dev)s is set in the VM's XML: change it there"
 msgstr "I/O-gränserna för %(dev)s anges i VM:ens XML: ändra dem där"
 
-#: vrtManager/instance/__init__.py:646
+#: vrtManager/instance/__init__.py:647
 #, python-format
 msgid "The VM has no disk %(dev)s"
 msgstr "VM:en har ingen disk %(dev)s"
 
-#: vrtManager/instance/__init__.py:648
+#: vrtManager/instance/__init__.py:649
 #, python-format
 msgid "%(dev)s is another disk from the next start: set its limit then"
 msgstr "%(dev)s är en annan disk från nästa start: ange dess gräns då"
 
-#: vrtManager/instance/__init__.py:771
+#: vrtManager/instance/__init__.py:772
 msgid ""
 "A device other than a disk or NIC is in the boot order: change it in the XML "
 "editor"
@@ -20536,24 +20528,24 @@ msgstr ""
 "En annan enhet än en disk eller ett nätverkskort finns i startordningen: "
 "ändra den i XML-redigeraren"
 
-#: vrtManager/instance/__init__.py:786
+#: vrtManager/instance/__init__.py:787
 #, python-format
 msgid "Boot device %(dev)s is not in the definition"
 msgstr "Startenheten %(dev)s finns inte i definitionen"
 
-#: vrtManager/instance/__init__.py:826
+#: vrtManager/instance/__init__.py:827
 msgid "Shut the VM down, then turn vCPU hot plug on"
 msgstr "Stäng av VM:en och slå sedan på hot-plug av vCPU:er"
 
-#: vrtManager/instance/__init__.py:967
+#: vrtManager/instance/__init__.py:968
 msgid "The VM has no video card"
 msgstr "VM:en har inget grafikkort"
 
-#: vrtManager/instance/__init__.py:994
+#: vrtManager/instance/__init__.py:995
 msgid "Choose a different CPU type supported by this host."
 msgstr "Välj en annan CPU-typ som värden stöder."
 
-#: vrtManager/instance/__init__.py:1029
+#: vrtManager/instance/__init__.py:1030
 #, python-format
 msgid ""
 "The VM's CPU topology has %(count)s vCPUs: change it in the XML editor to "
@@ -20562,7 +20554,7 @@ msgstr ""
 "VM:ens CPU-topologi har %(count)s vCPU:er: ändra den i XML-redigeraren för "
 "att ange ett annat maxvärde"
 
-#: vrtManager/instance/__init__.py:1329
+#: vrtManager/instance/__init__.py:1333
 msgid ""
 "A VM changes its PCI devices while it runs, or is shut off without a saved "
 "state"
@@ -20570,42 +20562,42 @@ msgstr ""
 "En VM kan byta PCI-enheter när den körs, eller när den är avstängd utan ett "
 "sparat tillstånd"
 
-#: vrtManager/instance/__init__.py:1350
+#: vrtManager/instance/__init__.py:1354
 #, python-format
 msgid "%(err)s; whether the VM has %(device)s now is not known"
 msgstr "%(err)s; det är okänt om VM:en har %(device)s nu"
 
-#: vrtManager/instance/__init__.py:1352
+#: vrtManager/instance/__init__.py:1356
 #, python-format
 msgid "%(err)s; %(device)s: the VM is not running, its next start has it"
 msgstr "%(err)s; %(device)s: VM:en körs inte, nästa start har den"
 
-#: vrtManager/instance/__init__.py:1353
+#: vrtManager/instance/__init__.py:1357
 #, python-format
 msgid ""
 "%(err)s; %(device)s: the VM is not running, its next start does not have it"
 msgstr "%(err)s; %(device)s: VM:en körs inte, nästa start har den inte"
 
-#: vrtManager/instance/__init__.py:1354
+#: vrtManager/instance/__init__.py:1358
 #, python-format
 msgid "%(err)s; %(device)s: the running VM has it, its next start has it"
 msgstr "%(err)s; %(device)s: den körande VM:en har den, nästa start har den"
 
-#: vrtManager/instance/__init__.py:1355
+#: vrtManager/instance/__init__.py:1359
 #, python-format
 msgid ""
 "%(err)s; %(device)s: the running VM has it, its next start does not have it"
 msgstr ""
 "%(err)s; %(device)s: den körande VM:en har den, nästa start har den inte"
 
-#: vrtManager/instance/__init__.py:1356
+#: vrtManager/instance/__init__.py:1360
 #, python-format
 msgid ""
 "%(err)s; %(device)s: the running VM does not have it, its next start has it"
 msgstr ""
 "%(err)s; %(device)s: den körande VM:en har den inte, nästa start har den"
 
-#: vrtManager/instance/__init__.py:1358
+#: vrtManager/instance/__init__.py:1362
 #, python-format
 msgid ""
 "%(err)s; %(device)s: the running VM does not have it, its next start does "
@@ -20613,37 +20605,37 @@ msgid ""
 msgstr ""
 "%(err)s; %(device)s: den körande VM:en har den inte, nästa start har den inte"
 
-#: vrtManager/instance/__init__.py:1392
+#: vrtManager/instance/__init__.py:1396
 #, python-format
 msgid "The VM has no PCI device %(address)s"
 msgstr "VM:en har ingen PCI-enhet %(address)s"
 
-#: vrtManager/instance/__init__.py:1413
+#: vrtManager/instance/__init__.py:1417
 msgid "The VM has no USB controller"
 msgstr "VM:en har ingen USB-styrenhet"
 
-#: vrtManager/instance/__init__.py:1447
+#: vrtManager/instance/__init__.py:1451
 msgid "The VM has no such USB device"
 msgstr "VM:en har ingen sådan USB-enhet"
 
-#: vrtManager/instance/__init__.py:1480
+#: vrtManager/instance/__init__.py:1484
 msgid "The VM has its own RNG device: change it in the XML editor"
 msgstr "VM:en har en egen RNG-enhet: ändra den i XML-redigeraren"
 
-#: vrtManager/instance/__init__.py:1507
+#: vrtManager/instance/__init__.py:1511
 msgid "The VM has its own TPM: change it in the XML editor"
 msgstr "VM:en har en egen TPM: ändra den i XML-redigeraren"
 
-#: vrtManager/instance/__init__.py:1539
+#: vrtManager/instance/__init__.py:1543
 #, python-format
 msgid "Unknown crash action %(action)s"
 msgstr "Okänd kraschåtgärd %(action)s"
 
-#: vrtManager/instance/__init__.py:1615
+#: vrtManager/instance/__init__.py:1619
 msgid "The guest agent did not answer in time; nothing was changed"
 msgstr "Gästagenten svarade inte i tid; inget ändrades"
 
-#: vrtManager/instance/__init__.py:1618
+#: vrtManager/instance/__init__.py:1622
 msgid "The VM runs Windows: its guest agent sets no root password or SSH key"
 msgstr ""
 "VM:en kör Windows: dess gästagent ställer inte in något rootlösenord eller "

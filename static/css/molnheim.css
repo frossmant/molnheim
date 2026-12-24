@@ -1192,6 +1192,8 @@ html[data-density=compact] .molnheim-nav .nav-link { padding-block:.32rem; }
 .vm-table :is(tr:hover .vm-star, .vm-star:focus-visible, .vm-star[aria-pressed=true]) { opacity:1; }
 .vm-place, .vm-place a { font-size:var(--text-sm); color:var(--bs-secondary-color); }
 .vm-table .vm-place { padding-left:1.95rem; }
+/* the host has a column of its own while that is shown */
+.vm-table:has(th[data-host-column]:not(.grid-hidden)) .vm-place { display:none; }
 .vm-notice, .vm-notice:hover { color:var(--bs-warning-text-emphasis); margin-left:.25rem; }
 .vm-state { display:inline-flex; align-items:center; gap:.5rem; white-space:nowrap; }
 .vm-state::before { content:""; flex:none; width:.5rem; height:.5rem; border-radius:50%; background:var(--tone,var(--bs-secondary-color)); }

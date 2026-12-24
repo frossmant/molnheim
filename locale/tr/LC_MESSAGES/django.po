@@ -12,7 +12,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Molnheim\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 02:47+0000\n"
+"POT-Creation-Date: 2026-12-24 03:36+0000\n"
 "PO-Revision-Date: 2020-11-04 12:00+0000\n"
 "Last-Translator: catborise <muhammetalisag@gmail.com>, 2020\n"
 "Language-Team: Turkish (https://www.transifex.com/catborise/teams/110663/"
@@ -1601,7 +1601,7 @@ msgstr "Tek oturum açma"
 #: computes/templates/computes/list.html:81
 #: console/templates/console-vnc.html:13
 #: console/templates/console-xterm.html:16
-#: instances/templates/allinstances_index_grouped.html:40
+#: instances/templates/allinstances_index_grouped.html:38
 #: instances/templates/instances/settings_tab.html:548
 #: networks/templates/network.html:260
 msgid "Connected"
@@ -1858,10 +1858,7 @@ msgstr ""
 #: computes/templates/overview.html:76 instances/fixes.py:46
 #: instances/fixes.py:69 instances/fixes.py:87 instances/forms.py:15
 #: instances/forms.py:168 instances/own_vm.py:83 instances/rules.py:181
-#: instances/rules.py:287
-#: instances/templates/allinstances_index_grouped.html:20
-#: instances/templates/allinstances_index_nongrouped.html:17
-#: instances/templates/create_instance_w2.html:74
+#: instances/rules.py:287 instances/templates/create_instance_w2.html:74
 #: instances/templates/instances/clone_tab.html:58
 #: instances/templates/instances/resize_tab.html:28
 #: instances/templates/instances/vm_list.html:72
@@ -2391,8 +2388,8 @@ msgstr "Sunucular"
 
 #: admin/templates/admin/tag_list.html:27
 #: computes/templates/computes/list.html:70
-#: instances/templates/allinstances_index_grouped.html:22
-#: instances/templates/allinstances_index_nongrouped.html:19
+#: instances/templates/allinstances_index_grouped.html:20
+#: instances/templates/allinstances_index_nongrouped.html:17
 #: instances/templates/instances/settings_tab.html:203
 #: instances/templates/instances/settings_tab.html:238
 #: networks/templates/network.html:146 networks/templates/network.html:204
@@ -3701,12 +3698,12 @@ msgstr "Küme depolaması"
 msgid "Storage pool"
 msgstr "Depolama havuzu"
 
-#: computes/diagnostics.py:24 computes/models.py:377
+#: computes/diagnostics.py:24 computes/models.py:384
 msgid "Check the SSH login, authorized key and libvirt permissions."
 msgstr ""
 "SSH kullanıcı adını, yetkili anahtarı ve libvirt izinlerini kontrol edin."
 
-#: computes/diagnostics.py:26 computes/models.py:378
+#: computes/diagnostics.py:26 computes/models.py:385
 msgid "Verify the host fingerprint and review known_hosts."
 msgstr "Sunucu parmak izini doğrulayın ve known_hosts dosyasını inceleyin."
 
@@ -3769,7 +3766,7 @@ msgid "FQDN/IP"
 msgstr "FQDN/IP"
 
 #: computes/forms.py:104 computes/templates/computes/balance.html:50
-#: computes/views.py:270 instances/rules.py:175
+#: computes/views.py:274 instances/rules.py:175
 #: instances/templates/instances/overview_tab.html:44
 #: instances/workspace.py:143 templates/fleet_context.html:11
 #: templates/health_filters.html:18 templates/palette_items.html:10
@@ -4019,12 +4016,12 @@ msgstr ""
 "%(compute)s bakımda: sanal makineleri orada başlatılamaz; başka bir sunucuda "
 "başlatmak için sanal makineyi taşıyın"
 
-#: computes/models.py:387
+#: computes/models.py:394
 #, python-format
 msgid "This host is already added as %(name)s"
 msgstr "Bu sunucu zaten %(name)s olarak ekli"
 
-#: computes/models.py:390
+#: computes/models.py:397
 #, python-format
 msgid ""
 "The panel cannot reach the host to tell that its VMs are there: %(error)s"
@@ -4032,7 +4029,7 @@ msgstr ""
 "Panel sunucuya ulaşamadığı için sanal makinelerinin orada olduğunu "
 "doğrulayamıyor: %(error)s"
 
-#: computes/models.py:397
+#: computes/models.py:404
 msgid ""
 "The host its VMs are on is not known yet: change the connection when the "
 "panel has reached the host at its current one"
@@ -4040,7 +4037,7 @@ msgstr ""
 "Sanal makinelerinin bulunduğu sunucu henüz bilinmiyor: bağlantıyı, panel "
 "sunucuya mevcut bağlantısından ulaştıktan sonra değiştirin"
 
-#: computes/models.py:400
+#: computes/models.py:407
 msgid "This is another host than the one its VMs are on: add it as a new host"
 msgstr ""
 "Bu, sanal makinelerinin bulunduğu sunucudan başka bir sunucu: yeni bir "
@@ -4616,7 +4613,7 @@ msgstr "Genel bakış"
 #: computes/templates/computes/diagnostics.html:12
 #: computes/templates/computes/host_base.html:11
 #: computes/templates/computes/list.html:83
-#: instances/templates/allinstances_index_grouped.html:42
+#: instances/templates/allinstances_index_grouped.html:40
 msgid "Not connected"
 msgstr "Bağlı değil"
 
@@ -4699,14 +4696,14 @@ msgstr "SASL kullanıcı adı"
 msgid "Place in the inventory"
 msgstr "Envanterdeki yeri"
 
-#: computes/templates/computes/form.html:36 computes/views.py:270
+#: computes/templates/computes/form.html:36 computes/views.py:274
 #: instances/rules.py:176 instances/workspace.py:141 instances/workspace.py:475
 #: templates/health_filters.html:17 templates/placement.html:57
 #: templates/placement.html:74
 msgid "Organization"
 msgstr "Kuruluş"
 
-#: computes/templates/computes/form.html:39 computes/views.py:270
+#: computes/templates/computes/form.html:39 computes/views.py:274
 #: instances/workspace.py:142 instances/workspace.py:475
 #: templates/placement.html:3 templates/placement.html:58
 #: templates/placement.html:74
@@ -5000,7 +4997,7 @@ msgid "CPU in use"
 msgstr "Kullanılan CPU"
 
 #: computes/templates/computes/list.html:109
-#: instances/templates/allinstances_index_grouped.html:49
+#: instances/templates/allinstances_index_grouped.html:47
 #: instances/templates/instances/level_row.html:11
 #, python-format
 msgid "%(counter)s CPU"
@@ -5601,64 +5598,64 @@ msgstr ""
 "Sunucudaki /etc/default/molnheim-gstfsd içindeki GSTFSD_KEY değerinin 64 "
 "onaltılık karakterini girin"
 
-#: computes/views.py:233
+#: computes/views.py:237
 #, python-format
 msgid "The host did not answer within %(seconds)s seconds"
 msgstr "Sunucu %(seconds)s saniye içinde yanıt vermedi"
 
-#: computes/views.py:339
+#: computes/views.py:343
 #, python-format
 msgid "no active network %(names)s"
 msgstr "etkin %(names)s ağı yok"
 
-#: computes/views.py:341
+#: computes/views.py:345
 #, python-format
 msgid "no network filter %(names)s"
 msgstr "%(names)s ağ filtresi yok"
 
-#: computes/views.py:343
+#: computes/views.py:347
 #, python-format
 msgid "network filter %(names)s with other rules"
 msgstr "%(names)s ağ filtresinin kuralları farklı"
 
-#: computes/views.py:347
+#: computes/views.py:351
 #, python-format
 msgid "no secret %(names)s"
 msgstr "%(names)s secret'ı yok"
 
-#: computes/views.py:531
+#: computes/views.py:535
 #, python-format
 msgid "To be kept apart from %(names)s there"
 msgstr "Orada %(names)s ile ayrı tutulmalı"
 
-#: computes/views.py:557
+#: computes/views.py:561
 msgid "No other host has room for it"
 msgstr "Başka hiçbir sunucuda ona yer yok"
 
-#: computes/views.py:559
+#: computes/views.py:563
 msgid "Beside a VM it is to be kept apart from: no other host takes it"
 msgstr ""
 "Ayrı tutulması gereken bir sanal makinenin yanında: başka sunucu almıyor"
 
-#: computes/views.py:592
+#: computes/views.py:596
 msgid "Cluster automation settings saved."
 msgstr "Küme otomasyon ayarları kaydedildi."
 
-#: computes/views.py:687
+#: computes/views.py:691
 msgid "SSH and libvirt connected. No changes were saved."
 msgstr "SSH ve libvirt bağlantısı kuruldu. Değişiklik kaydedilmedi."
 
-#: computes/views.py:695
+#: computes/views.py:699
 #, python-format
 msgid "The host was saved, but the panel cannot connect to it: %(error)s"
 msgstr "Sunucu kaydedildi, ancak panel ona bağlanamıyor: %(error)s"
 
-#: computes/views.py:781
+#: computes/views.py:785
 #, python-format
 msgid "Host %(host)s removed from the panel"
 msgstr "%(host)s sunucusu panelden kaldırıldı"
 
-#: computes/views.py:788
+#: computes/views.py:792
 #, python-format
 msgid ""
 "Its VMs keep running on the host and leave the panel. Their owners are kept "
@@ -5956,40 +5953,40 @@ msgstr ""
 "'%(type)s' konsol tipi desteklenmiyor. Lütfen sanal makinenin grafik tipini "
 "VNC olarak değiştirin."
 
-#: instances/activity.py:33
+#: instances/activity.py:40
 msgid "Restart with saved settings"
 msgstr "Kayıtlı ayarlarla yeniden başlat"
 
-#: instances/activity.py:35 instances/states.py:16
+#: instances/activity.py:42 instances/states.py:16
 msgid "Shutting down"
 msgstr "Kapanıyor"
 
-#: instances/activity.py:37 templates/attention.html:42
+#: instances/activity.py:44 templates/attention.html:42
 #: vmbackups/templates/vmbackups/index.html:72
 msgid "Backup in progress"
 msgstr "Yedekleme sürüyor"
 
-#: instances/activity.py:39
+#: instances/activity.py:46
 msgid "Migration in progress"
 msgstr "Taşıma sürüyor"
 
-#: instances/activity.py:41
+#: instances/activity.py:48
 msgid "Snapshot operation in progress"
 msgstr "Anlık görüntü işlemi sürüyor"
 
-#: instances/activity.py:43
+#: instances/activity.py:50
 msgid "Restore in progress"
 msgstr "Geri yükleme sürüyor"
 
-#: instances/activity.py:45
+#: instances/activity.py:52
 msgid "Disk move in progress"
 msgstr "Disk taşınıyor"
 
-#: instances/activity.py:47
+#: instances/activity.py:54
 msgid "Cloning in progress"
 msgstr "Klonlama sürüyor"
 
-#: instances/activity.py:48
+#: instances/activity.py:55
 msgid "VM job in progress"
 msgstr "Sanal makine işi sürüyor"
 
@@ -7234,7 +7231,7 @@ msgstr "cloud-init tohumu, disk için bir dizin depolama havuzu gerektirir"
 msgid "This host offers no firmware %(firmware)s"
 msgstr "Bu sunucu %(firmware)s firmware'ini sunmuyor"
 
-#: instances/jobs.py:1139 vrtManager/instance/__init__.py:1514
+#: instances/jobs.py:1139 vrtManager/instance/__init__.py:1518
 msgid "This host offers no TPM 2.0: install swtpm on it"
 msgstr "Bu sunucu TPM 2.0 sunmuyor: üzerine swtpm kurun"
 
@@ -8920,17 +8917,12 @@ msgstr "Tüm sunucuları daralt veya genişlet"
 msgid "Role/Disk"
 msgstr "Rol/Disk"
 
-#: instances/templates/allinstances_index_grouped.html:21
-#: instances/templates/allinstances_index_nongrouped.html:18
-msgid "Memory size"
-msgstr "Bellek boyutu"
-
-#: instances/templates/allinstances_index_grouped.html:32
+#: instances/templates/allinstances_index_grouped.html:30
 #, python-format
 msgid "Collapse or expand %(name)s"
 msgstr "%(name)s öğesini daralt veya genişlet"
 
-#: instances/templates/allinstances_index_grouped.html:44
+#: instances/templates/allinstances_index_grouped.html:42
 #: instances/templates/instances/level_row.html:10
 #: instances/templates/instances/snapshot_schedules.html:14
 #: nwfilters/templates/nwfilters.html:46
@@ -8941,11 +8933,11 @@ msgid_plural "%(counter)s VMs"
 msgstr[0] "%(counter)s sanal makine"
 msgstr[1] "%(counter)s sanal makine"
 
-#: instances/templates/allinstances_index_grouped.html:45
+#: instances/templates/allinstances_index_grouped.html:43
 msgid "collapsed"
 msgstr "daraltıldı"
 
-#: instances/templates/allinstances_index_grouped.html:52
+#: instances/templates/allinstances_index_grouped.html:50
 msgid "Host memory in use"
 msgstr "Kullanımdaki sunucu belleği"
 
@@ -10655,7 +10647,7 @@ msgid "Add USB device"
 msgstr "USB aygıtı ekle"
 
 #: instances/templates/instances/host_devices_form.html:18
-#: vrtManager/instance/__init__.py:1430
+#: vrtManager/instance/__init__.py:1434
 msgid ""
 "A VM with a saved state does not change its USB devices: start it, or start "
 "it without its saved state"
@@ -13110,21 +13102,21 @@ msgstr "%(quota)s (%(total)s > %(limit)s)"
 msgid "None available device name"
 msgstr "Hiçbiri uygun aygıt adı değil"
 
-#: instances/utils.py:576
+#: instances/utils.py:580
 #, python-format
 msgid "Connection Failed: %(host)s did not answer within %(seconds)s seconds"
 msgstr "Bağlantı başarısız: %(host)s %(seconds)s saniye içinde yanıt vermedi"
 
-#: instances/utils.py:609
+#: instances/utils.py:613
 #, python-format
 msgid "%(hostname)s via %(address)s"
 msgstr "%(address)s üzerinden %(hostname)s"
 
-#: instances/utils.py:642
+#: instances/utils.py:646
 msgid "Invalid MAC address"
 msgstr "Geçersiz MAC adresi"
 
-#: instances/utils.py:644
+#: instances/utils.py:648
 msgid "More MAC addresses than networks"
 msgstr "Ağlardan daha fazla MAC adresi"
 
@@ -13481,7 +13473,7 @@ msgstr "CPU türü değişmedi."
 msgid "Add at least one device to the boot order."
 msgstr "Ön yükleme sırasına en az bir aygıt ekleyin."
 
-#: instances/views/hardware.py:239 vrtManager/instance/__init__.py:783
+#: instances/views/hardware.py:239 vrtManager/instance/__init__.py:784
 msgid "Invalid Device Type for boot order"
 msgstr "Ön yükleme sırası için geçersiz aygıt türü"
 
@@ -20490,23 +20482,23 @@ msgstr "Bu ana makine TPM 2.0 %(model)s sunmuyor: üzerine swtpm kurun"
 msgid "This host has no bridge %(name)s"
 msgstr "Bu sunucuda %(name)s köprüsü yok"
 
-#: vrtManager/connection.py:48
+#: vrtManager/connection.py:49
 msgid "Connection closed (error)"
 msgstr "Bağlantı kapandı (hata)"
 
-#: vrtManager/connection.py:49
+#: vrtManager/connection.py:50
 msgid "Connection closed (end of file)"
 msgstr "Bağlantı kapandı (dosya sonu)"
 
-#: vrtManager/connection.py:50
+#: vrtManager/connection.py:51
 msgid "Connection closed (keepalive timeout)"
 msgstr "Bağlantı kapandı (canlı tutma zaman aşımı)"
 
-#: vrtManager/connection.py:51
+#: vrtManager/connection.py:52
 msgid "Connection closed (client closed)"
 msgstr "Bağlantı kapandı (istemci kapattı)"
 
-#: vrtManager/connection.py:158
+#: vrtManager/connection.py:159
 #, python-format
 msgid ""
 "Connection Failed: %(host)s does not answer: %(requests)s requests still "
@@ -20515,36 +20507,36 @@ msgstr ""
 "Bağlantı başarısız: %(host)s yanıt vermiyor: %(requests)s istek hâlâ onu "
 "bekliyor"
 
-#: vrtManager/connection.py:255
+#: vrtManager/connection.py:256
 #, python-format
 msgid "Connection Failed: %(host)s did not answer within %(seconds)s s"
 msgstr "Bağlantı başarısız: %(host)s %(seconds)s sn içinde yanıt vermedi"
 
-#: vrtManager/connection.py:266
+#: vrtManager/connection.py:267
 msgid "the connection closed right after opening"
 msgstr "bağlantı açıldıktan hemen sonra kapandı"
 
-#: vrtManager/connection.py:279
+#: vrtManager/connection.py:280
 #, python-format
 msgid "Connection Failed: %(error)s"
 msgstr "Bağlantı başarısız: %(error)s"
 
-#: vrtManager/connection.py:348
+#: vrtManager/connection.py:349
 #, python-format
 msgid "Connection closed (%(reason)s)"
 msgstr "Bağlantı kapandı (%(reason)s)"
 
-#: vrtManager/connection.py:502
+#: vrtManager/connection.py:503
 #, python-format
 msgid "Connection Failed: %(host)s is not connected"
 msgstr "Bağlantı başarısız: %(host)s bağlı değil"
 
-#: vrtManager/connection.py:577
+#: vrtManager/connection.py:578
 #, python-format
 msgid "This host has no architecture %(arch)s"
 msgstr "Bu sunucuda %(arch)s mimarisi yok"
 
-#: vrtManager/connection.py:1318
+#: vrtManager/connection.py:1321
 #, python-format
 msgid ""
 "Pool %(pool)s is not active: the files the disks of the VMs in it are made "
@@ -20553,7 +20545,7 @@ msgstr ""
 "%(pool)s havuzu etkin değil: içindeki sanal makine disklerinin oluşturulduğu "
 "dosyalar denetlenemiyor; önce havuzu başlatın"
 
-#: vrtManager/instance/__init__.py:112
+#: vrtManager/instance/__init__.py:113
 msgid ""
 "Snapshot names are 1-64 letters, digits, '.', '_' or '-' and do not start "
 "with '.'"
@@ -20561,35 +20553,35 @@ msgstr ""
 "Anlık görüntü adları 1-64 harf, rakam, '.', '_' veya '-' karakterinden "
 "oluşur ve '.' ile başlamaz"
 
-#: vrtManager/instance/__init__.py:202
+#: vrtManager/instance/__init__.py:203
 msgid "A VM with a host's or an external TPM is not cloned; remove it first"
 msgstr ""
 "Ana makinenin ya da harici bir TPM'i olan sanal makine klonlanmaz; önce onu "
 "kaldırın"
 
-#: vrtManager/instance/__init__.py:632
+#: vrtManager/instance/__init__.py:633
 msgid "The VM has a saved state: start it, then set the limit"
 msgstr ""
 "Sanal makinenin kaydedilmiş bir durumu var: önce başlatın, sonra sınırı verin"
 
-#: vrtManager/instance/__init__.py:641
+#: vrtManager/instance/__init__.py:642
 #, python-format
 msgid "The I/O tuning of %(dev)s is set in the VM's XML: change it there"
 msgstr ""
 "%(dev)s diskinin G/Ç ayarları sanal makinenin XML'inde yapılmış: orada "
 "değiştirin"
 
-#: vrtManager/instance/__init__.py:646
+#: vrtManager/instance/__init__.py:647
 #, python-format
 msgid "The VM has no disk %(dev)s"
 msgstr "Sanal makinenin %(dev)s diski yok"
 
-#: vrtManager/instance/__init__.py:648
+#: vrtManager/instance/__init__.py:649
 #, python-format
 msgid "%(dev)s is another disk from the next start: set its limit then"
 msgstr "%(dev)s sonraki başlatmada başka bir disk: sınırını o zaman verin"
 
-#: vrtManager/instance/__init__.py:771
+#: vrtManager/instance/__init__.py:772
 msgid ""
 "A device other than a disk or NIC is in the boot order: change it in the XML "
 "editor"
@@ -20597,26 +20589,26 @@ msgstr ""
 "Önyükleme sırasında disk veya NIC dışında bir aygıt var: bunu XML "
 "düzenleyicide değiştirin"
 
-#: vrtManager/instance/__init__.py:786
+#: vrtManager/instance/__init__.py:787
 #, python-format
 msgid "Boot device %(dev)s is not in the definition"
 msgstr "Ön yükleme aygıtı %(dev)s tanımda yok"
 
-#: vrtManager/instance/__init__.py:826
+#: vrtManager/instance/__init__.py:827
 msgid "Shut the VM down, then turn vCPU hot plug on"
 msgstr ""
 "Sanal makineyi kapatın, ardından sanal işlemcilerin çalışırken eklenmesini "
 "açın"
 
-#: vrtManager/instance/__init__.py:967
+#: vrtManager/instance/__init__.py:968
 msgid "The VM has no video card"
 msgstr "Sanal makinede ekran kartı yok"
 
-#: vrtManager/instance/__init__.py:994
+#: vrtManager/instance/__init__.py:995
 msgid "Choose a different CPU type supported by this host."
 msgstr "Bu sunucunun desteklediği başka bir CPU türü seçin."
 
-#: vrtManager/instance/__init__.py:1029
+#: vrtManager/instance/__init__.py:1030
 #, python-format
 msgid ""
 "The VM's CPU topology has %(count)s vCPUs: change it in the XML editor to "
@@ -20625,7 +20617,7 @@ msgstr ""
 "Sanal makinenin CPU topolojisi %(count)s vCPU içeriyor: başka bir en fazla "
 "değer için onu XML düzenleyicide değiştirin"
 
-#: vrtManager/instance/__init__.py:1329
+#: vrtManager/instance/__init__.py:1333
 msgid ""
 "A VM changes its PCI devices while it runs, or is shut off without a saved "
 "state"
@@ -20633,43 +20625,43 @@ msgstr ""
 "Sanal makine PCI aygıtlarını çalışırken veya kaydedilmiş durumu olmadan "
 "kapalıyken değiştirir"
 
-#: vrtManager/instance/__init__.py:1350
+#: vrtManager/instance/__init__.py:1354
 #, python-format
 msgid "%(err)s; whether the VM has %(device)s now is not known"
 msgstr "%(err)s; sanal makinede şu anda %(device)s olup olmadığı bilinmiyor"
 
-#: vrtManager/instance/__init__.py:1352
+#: vrtManager/instance/__init__.py:1356
 #, python-format
 msgid "%(err)s; %(device)s: the VM is not running, its next start has it"
 msgstr "%(err)s; %(device)s: sanal makine çalışmıyor, sonraki başlatmada var"
 
-#: vrtManager/instance/__init__.py:1353
+#: vrtManager/instance/__init__.py:1357
 #, python-format
 msgid ""
 "%(err)s; %(device)s: the VM is not running, its next start does not have it"
 msgstr "%(err)s; %(device)s: sanal makine çalışmıyor, sonraki başlatmada yok"
 
-#: vrtManager/instance/__init__.py:1354
+#: vrtManager/instance/__init__.py:1358
 #, python-format
 msgid "%(err)s; %(device)s: the running VM has it, its next start has it"
 msgstr ""
 "%(err)s; %(device)s: çalışan sanal makinede var, sonraki başlatmada var"
 
-#: vrtManager/instance/__init__.py:1355
+#: vrtManager/instance/__init__.py:1359
 #, python-format
 msgid ""
 "%(err)s; %(device)s: the running VM has it, its next start does not have it"
 msgstr ""
 "%(err)s; %(device)s: çalışan sanal makinede var, sonraki başlatmada yok"
 
-#: vrtManager/instance/__init__.py:1356
+#: vrtManager/instance/__init__.py:1360
 #, python-format
 msgid ""
 "%(err)s; %(device)s: the running VM does not have it, its next start has it"
 msgstr ""
 "%(err)s; %(device)s: çalışan sanal makinede yok, sonraki başlatmada var"
 
-#: vrtManager/instance/__init__.py:1358
+#: vrtManager/instance/__init__.py:1362
 #, python-format
 msgid ""
 "%(err)s; %(device)s: the running VM does not have it, its next start does "
@@ -20677,38 +20669,38 @@ msgid ""
 msgstr ""
 "%(err)s; %(device)s: çalışan sanal makinede yok, sonraki başlatmada yok"
 
-#: vrtManager/instance/__init__.py:1392
+#: vrtManager/instance/__init__.py:1396
 #, python-format
 msgid "The VM has no PCI device %(address)s"
 msgstr "Sanal makinede %(address)s PCI aygıtı yok"
 
-#: vrtManager/instance/__init__.py:1413
+#: vrtManager/instance/__init__.py:1417
 msgid "The VM has no USB controller"
 msgstr "Sanal makinede USB denetleyicisi yok"
 
-#: vrtManager/instance/__init__.py:1447
+#: vrtManager/instance/__init__.py:1451
 msgid "The VM has no such USB device"
 msgstr "Sanal makinede böyle bir USB aygıtı yok"
 
-#: vrtManager/instance/__init__.py:1480
+#: vrtManager/instance/__init__.py:1484
 msgid "The VM has its own RNG device: change it in the XML editor"
 msgstr ""
 "Sanal makinenin kendi RNG aygıtı var: bunu XML düzenleyicide değiştirin"
 
-#: vrtManager/instance/__init__.py:1507
+#: vrtManager/instance/__init__.py:1511
 msgid "The VM has its own TPM: change it in the XML editor"
 msgstr "Sanal makinenin kendi TPM'i var: bunu XML düzenleyicide değiştirin"
 
-#: vrtManager/instance/__init__.py:1539
+#: vrtManager/instance/__init__.py:1543
 #, python-format
 msgid "Unknown crash action %(action)s"
 msgstr "Bilinmeyen çökme eylemi %(action)s"
 
-#: vrtManager/instance/__init__.py:1615
+#: vrtManager/instance/__init__.py:1619
 msgid "The guest agent did not answer in time; nothing was changed"
 msgstr "Konuk ajanı zamanında yanıt vermedi; hiçbir şey değiştirilmedi"
 
-#: vrtManager/instance/__init__.py:1618
+#: vrtManager/instance/__init__.py:1622
 msgid "The VM runs Windows: its guest agent sets no root password or SSH key"
 msgstr ""
 "Sanal makinede Windows çalışıyor: konuk ajanı root parolası ya da SSH "

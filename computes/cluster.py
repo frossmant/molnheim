@@ -38,8 +38,9 @@ def inspect_cluster(members):
             for domain in conn.wvm.listAllDomains(0):
                 name = domain.name()
                 try:
-                    xml = [domain.XMLDesc(0)]
-                    if domain.isActive() and domain.isPersistent():
+                    working = domain.UUIDString() in host.busy_vms and domain.isPersistent()  # its live one could wait as long as its job
+                    xml = [domain.XMLDesc(VIR_DOMAIN_XML_INACTIVE if working else 0)]
+                    if not working and domain.isActive() and domain.isPersistent():
                         xml.append(domain.XMLDesc(VIR_DOMAIN_XML_INACTIVE))
                     definitions.append((host, name, xml))
                 except libvirtError:

@@ -84,7 +84,7 @@ class wvmHostDetails(wvmConnect):
                 snapshots.append({"vm": domain.name(), "count": count})
         return {"pools": pools, "snapshots": snapshots}
 
-    def migration_needs(self):
+    def migration_needs(self, busy=()):
         """What the host's VMs need of a host they migrate to, as the migration check reads
         it, and what this host has: {"uses": {"networks", "filters", "secrets", "usages"},
         "has": {"networks" (active), "filters" {name: rules}, "secrets", "usages"}}. A VM's
@@ -100,7 +100,7 @@ class wvmHostDetails(wvmConnect):
 
         networks, filters_used, secrets, usages = set(), set(), set(), set()
         def uses():  # one VM's definitions at a time
-            for _name, trees in self.domain_trees():
+            for _name, trees in self.domain_trees(busy=busy):
                 for tree in trees:  # plain strings: none keeps its definition's tree alive
                     networks.update(tree.xpath("devices/interface[@type='network']/source/@network", smart_strings=False))
                     filters_used.update(tree.xpath("devices/interface/filterref/@filter", smart_strings=False))

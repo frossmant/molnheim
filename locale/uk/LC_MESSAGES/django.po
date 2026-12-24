@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Molnheim\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 02:47+0000\n"
+"POT-Creation-Date: 2026-12-24 03:36+0000\n"
 "PO-Revision-Date: 2026-11-25 04:30+0000\n"
 "Last-Translator: \n"
 "Language-Team: Ukrainian\n"
@@ -1608,7 +1608,7 @@ msgstr "Єдиний вхід"
 #: computes/templates/computes/list.html:81
 #: console/templates/console-vnc.html:13
 #: console/templates/console-xterm.html:16
-#: instances/templates/allinstances_index_grouped.html:40
+#: instances/templates/allinstances_index_grouped.html:38
 #: instances/templates/instances/settings_tab.html:548
 #: networks/templates/network.html:260
 msgid "Connected"
@@ -1864,10 +1864,7 @@ msgstr "NEW_USER_DEFAULT_INSTANCES: %(name)s не відповідає рівн�
 #: computes/templates/overview.html:76 instances/fixes.py:46
 #: instances/fixes.py:69 instances/fixes.py:87 instances/forms.py:15
 #: instances/forms.py:168 instances/own_vm.py:83 instances/rules.py:181
-#: instances/rules.py:287
-#: instances/templates/allinstances_index_grouped.html:20
-#: instances/templates/allinstances_index_nongrouped.html:17
-#: instances/templates/create_instance_w2.html:74
+#: instances/rules.py:287 instances/templates/create_instance_w2.html:74
 #: instances/templates/instances/clone_tab.html:58
 #: instances/templates/instances/resize_tab.html:28
 #: instances/templates/instances/vm_list.html:72
@@ -2393,8 +2390,8 @@ msgstr "Хости"
 
 #: admin/templates/admin/tag_list.html:27
 #: computes/templates/computes/list.html:70
-#: instances/templates/allinstances_index_grouped.html:22
-#: instances/templates/allinstances_index_nongrouped.html:19
+#: instances/templates/allinstances_index_grouped.html:20
+#: instances/templates/allinstances_index_nongrouped.html:17
 #: instances/templates/instances/settings_tab.html:203
 #: instances/templates/instances/settings_tab.html:238
 #: networks/templates/network.html:146 networks/templates/network.html:204
@@ -3720,11 +3717,11 @@ msgstr "Сховище кластера"
 msgid "Storage pool"
 msgstr "Пул сховища"
 
-#: computes/diagnostics.py:24 computes/models.py:377
+#: computes/diagnostics.py:24 computes/models.py:384
 msgid "Check the SSH login, authorized key and libvirt permissions."
 msgstr "Перевірте ім’я користувача SSH, авторизований ключ і дозволи libvirt."
 
-#: computes/diagnostics.py:26 computes/models.py:378
+#: computes/diagnostics.py:26 computes/models.py:385
 msgid "Verify the host fingerprint and review known_hosts."
 msgstr "Звірте відбиток ключа вузла й перевірте known_hosts."
 
@@ -3789,7 +3786,7 @@ msgid "FQDN/IP"
 msgstr "FQDN/IP"
 
 #: computes/forms.py:104 computes/templates/computes/balance.html:50
-#: computes/views.py:270 instances/rules.py:175
+#: computes/views.py:274 instances/rules.py:175
 #: instances/templates/instances/overview_tab.html:44
 #: instances/workspace.py:143 templates/fleet_context.html:11
 #: templates/health_filters.html:18 templates/palette_items.html:10
@@ -4037,12 +4034,12 @@ msgstr ""
 "%(compute)s на обслуговуванні: його ВМ не можна там запустити; мігруйте ВМ, "
 "щоб запустити її на іншому хості"
 
-#: computes/models.py:387
+#: computes/models.py:394
 #, python-format
 msgid "This host is already added as %(name)s"
 msgstr "Цей хост уже додано як %(name)s"
 
-#: computes/models.py:390
+#: computes/models.py:397
 #, python-format
 msgid ""
 "The panel cannot reach the host to tell that its VMs are there: %(error)s"
@@ -4050,7 +4047,7 @@ msgstr ""
 "Панель не може з’єднатися з хостом, щоб підтвердити, що його ВМ там: "
 "%(error)s"
 
-#: computes/models.py:397
+#: computes/models.py:404
 msgid ""
 "The host its VMs are on is not known yet: change the connection when the "
 "panel has reached the host at its current one"
@@ -4058,7 +4055,7 @@ msgstr ""
 "Хост, на якому розташовані його ВМ, ще невідомий: змініть з’єднання, коли "
 "панель з’єднається з хостом через поточне"
 
-#: computes/models.py:400
+#: computes/models.py:407
 msgid "This is another host than the one its VMs are on: add it as a new host"
 msgstr ""
 "Це інший хост, ніж той, на якому розташовані його ВМ: додайте його як новий "
@@ -4657,7 +4654,7 @@ msgstr "Огляд"
 #: computes/templates/computes/diagnostics.html:12
 #: computes/templates/computes/host_base.html:11
 #: computes/templates/computes/list.html:83
-#: instances/templates/allinstances_index_grouped.html:42
+#: instances/templates/allinstances_index_grouped.html:40
 msgid "Not connected"
 msgstr "Не під’єднано"
 
@@ -4740,14 +4737,14 @@ msgstr "Логін SASL"
 msgid "Place in the inventory"
 msgstr "Місце в інвентарі"
 
-#: computes/templates/computes/form.html:36 computes/views.py:270
+#: computes/templates/computes/form.html:36 computes/views.py:274
 #: instances/rules.py:176 instances/workspace.py:141 instances/workspace.py:475
 #: templates/health_filters.html:17 templates/placement.html:57
 #: templates/placement.html:74
 msgid "Organization"
 msgstr "Організація"
 
-#: computes/templates/computes/form.html:39 computes/views.py:270
+#: computes/templates/computes/form.html:39 computes/views.py:274
 #: instances/workspace.py:142 instances/workspace.py:475
 #: templates/placement.html:3 templates/placement.html:58
 #: templates/placement.html:74
@@ -5043,7 +5040,7 @@ msgid "CPU in use"
 msgstr "Використання CPU"
 
 #: computes/templates/computes/list.html:109
-#: instances/templates/allinstances_index_grouped.html:49
+#: instances/templates/allinstances_index_grouped.html:47
 #: instances/templates/instances/level_row.html:11
 #, python-format
 msgid "%(counter)s CPU"
@@ -5653,63 +5650,63 @@ msgstr ""
 "Введіть 64 шістнадцяткові символи GSTFSD_KEY з файлу /etc/default/molnheim-"
 "gstfsd на хості"
 
-#: computes/views.py:233
+#: computes/views.py:237
 #, python-format
 msgid "The host did not answer within %(seconds)s seconds"
 msgstr "Хост не відповів протягом %(seconds)s с"
 
-#: computes/views.py:339
+#: computes/views.py:343
 #, python-format
 msgid "no active network %(names)s"
 msgstr "немає активної мережі %(names)s"
 
-#: computes/views.py:341
+#: computes/views.py:345
 #, python-format
 msgid "no network filter %(names)s"
 msgstr "немає мережевого фільтра %(names)s"
 
-#: computes/views.py:343
+#: computes/views.py:347
 #, python-format
 msgid "network filter %(names)s with other rules"
 msgstr "мережевий фільтр %(names)s з іншими правилами"
 
-#: computes/views.py:347
+#: computes/views.py:351
 #, python-format
 msgid "no secret %(names)s"
 msgstr "немає секрету %(names)s"
 
-#: computes/views.py:531
+#: computes/views.py:535
 #, python-format
 msgid "To be kept apart from %(names)s there"
 msgstr "Там слід тримати окремо від %(names)s"
 
-#: computes/views.py:557
+#: computes/views.py:561
 msgid "No other host has room for it"
 msgstr "Жоден інший хост не має для неї місця"
 
-#: computes/views.py:559
+#: computes/views.py:563
 msgid "Beside a VM it is to be kept apart from: no other host takes it"
 msgstr "Поруч із ВМ, від якої її слід тримати окремо: інший хост її не приймає"
 
-#: computes/views.py:592
+#: computes/views.py:596
 msgid "Cluster automation settings saved."
 msgstr "Налаштування автоматизації кластера збережено."
 
-#: computes/views.py:687
+#: computes/views.py:691
 msgid "SSH and libvirt connected. No changes were saved."
 msgstr "З’єднання SSH і libvirt встановлено. Зміни не збережено."
 
-#: computes/views.py:695
+#: computes/views.py:699
 #, python-format
 msgid "The host was saved, but the panel cannot connect to it: %(error)s"
 msgstr "Хост збережено, але панель не може до нього під’єднатися: %(error)s"
 
-#: computes/views.py:781
+#: computes/views.py:785
 #, python-format
 msgid "Host %(host)s removed from the panel"
 msgstr "Хост %(host)s вилучено з панелі"
 
-#: computes/views.py:788
+#: computes/views.py:792
 #, python-format
 msgid ""
 "Its VMs keep running on the host and leave the panel. Their owners are kept "
@@ -6003,40 +6000,40 @@ msgid ""
 "VNC."
 msgstr "Тип консолі «%(type)s» не підтримується. Перемкніть графіку ВМ на VNC."
 
-#: instances/activity.py:33
+#: instances/activity.py:40
 msgid "Restart with saved settings"
 msgstr "Перезапустити зі збереженими налаштуваннями"
 
-#: instances/activity.py:35 instances/states.py:16
+#: instances/activity.py:42 instances/states.py:16
 msgid "Shutting down"
 msgstr "Вимикається"
 
-#: instances/activity.py:37 templates/attention.html:42
+#: instances/activity.py:44 templates/attention.html:42
 #: vmbackups/templates/vmbackups/index.html:72
 msgid "Backup in progress"
 msgstr "Триває резервне копіювання"
 
-#: instances/activity.py:39
+#: instances/activity.py:46
 msgid "Migration in progress"
 msgstr "Триває міграція"
 
-#: instances/activity.py:41
+#: instances/activity.py:48
 msgid "Snapshot operation in progress"
 msgstr "Триває операція зі знімком"
 
-#: instances/activity.py:43
+#: instances/activity.py:50
 msgid "Restore in progress"
 msgstr "Триває відновлення"
 
-#: instances/activity.py:45
+#: instances/activity.py:52
 msgid "Disk move in progress"
 msgstr "Триває переміщення диска"
 
-#: instances/activity.py:47
+#: instances/activity.py:54
 msgid "Cloning in progress"
 msgstr "Триває клонування"
 
-#: instances/activity.py:48
+#: instances/activity.py:55
 msgid "VM job in progress"
 msgstr "Триває завдання ВМ"
 
@@ -7282,7 +7279,7 @@ msgstr ""
 msgid "This host offers no firmware %(firmware)s"
 msgstr "Цей хост не пропонує мікропрограми %(firmware)s"
 
-#: instances/jobs.py:1139 vrtManager/instance/__init__.py:1514
+#: instances/jobs.py:1139 vrtManager/instance/__init__.py:1518
 msgid "This host offers no TPM 2.0: install swtpm on it"
 msgstr "Цей хост не пропонує TPM 2.0: установіть на нього swtpm"
 
@@ -8962,17 +8959,12 @@ msgstr "Згорнути або розгорнути всі хости"
 msgid "Role/Disk"
 msgstr "Роль/диск"
 
-#: instances/templates/allinstances_index_grouped.html:21
-#: instances/templates/allinstances_index_nongrouped.html:18
-msgid "Memory size"
-msgstr "Обсяг пам’яті"
-
-#: instances/templates/allinstances_index_grouped.html:32
+#: instances/templates/allinstances_index_grouped.html:30
 #, python-format
 msgid "Collapse or expand %(name)s"
 msgstr "Згорнути або розгорнути %(name)s"
 
-#: instances/templates/allinstances_index_grouped.html:44
+#: instances/templates/allinstances_index_grouped.html:42
 #: instances/templates/instances/level_row.html:10
 #: instances/templates/instances/snapshot_schedules.html:14
 #: nwfilters/templates/nwfilters.html:46
@@ -8985,11 +8977,11 @@ msgstr[1] "%(counter)s ВМ"
 msgstr[2] "%(counter)s ВМ"
 msgstr[3] "%(counter)s ВМ"
 
-#: instances/templates/allinstances_index_grouped.html:45
+#: instances/templates/allinstances_index_grouped.html:43
 msgid "collapsed"
 msgstr "згорнуто"
 
-#: instances/templates/allinstances_index_grouped.html:52
+#: instances/templates/allinstances_index_grouped.html:50
 msgid "Host memory in use"
 msgstr "Використання пам’яті хоста"
 
@@ -10704,7 +10696,7 @@ msgid "Add USB device"
 msgstr "Додати USB-пристрій"
 
 #: instances/templates/instances/host_devices_form.html:18
-#: vrtManager/instance/__init__.py:1430
+#: vrtManager/instance/__init__.py:1434
 msgid ""
 "A VM with a saved state does not change its USB devices: start it, or start "
 "it without its saved state"
@@ -13159,22 +13151,22 @@ msgstr "%(quota)s (%(total)s > %(limit)s)"
 msgid "None available device name"
 msgstr "Немає доступної назви пристрою"
 
-#: instances/utils.py:576
+#: instances/utils.py:580
 #, python-format
 msgid "Connection Failed: %(host)s did not answer within %(seconds)s seconds"
 msgstr ""
 "Не вдалося під’єднатися: хост %(host)s не відповів протягом %(seconds)s с"
 
-#: instances/utils.py:609
+#: instances/utils.py:613
 #, python-format
 msgid "%(hostname)s via %(address)s"
 msgstr "%(hostname)s через %(address)s"
 
-#: instances/utils.py:642
+#: instances/utils.py:646
 msgid "Invalid MAC address"
 msgstr "Неправильна MAC-адреса"
 
-#: instances/utils.py:644
+#: instances/utils.py:648
 msgid "More MAC addresses than networks"
 msgstr "MAC-адрес більше, ніж мереж"
 
@@ -13546,7 +13538,7 @@ msgstr "Тип процесора не змінився."
 msgid "Add at least one device to the boot order."
 msgstr "Додайте до порядку завантаження хоча б один пристрій."
 
-#: instances/views/hardware.py:239 vrtManager/instance/__init__.py:783
+#: instances/views/hardware.py:239 vrtManager/instance/__init__.py:784
 msgid "Invalid Device Type for boot order"
 msgstr "Неправильний тип пристрою для порядку завантаження"
 
@@ -20628,23 +20620,23 @@ msgstr "Цей хост не надає TPM 2.0 %(model)s: установіть 
 msgid "This host has no bridge %(name)s"
 msgstr "На цьому хості немає моста %(name)s"
 
-#: vrtManager/connection.py:48
+#: vrtManager/connection.py:49
 msgid "Connection closed (error)"
 msgstr "З’єднання закрито (помилка)"
 
-#: vrtManager/connection.py:49
+#: vrtManager/connection.py:50
 msgid "Connection closed (end of file)"
 msgstr "З’єднання закрито (кінець файлу)"
 
-#: vrtManager/connection.py:50
+#: vrtManager/connection.py:51
 msgid "Connection closed (keepalive timeout)"
 msgstr "З’єднання закрито (тайм-аут keepalive)"
 
-#: vrtManager/connection.py:51
+#: vrtManager/connection.py:52
 msgid "Connection closed (client closed)"
 msgstr "З’єднання закрито (клієнтом)"
 
-#: vrtManager/connection.py:158
+#: vrtManager/connection.py:159
 #, python-format
 msgid ""
 "Connection Failed: %(host)s does not answer: %(requests)s requests still "
@@ -20653,37 +20645,37 @@ msgstr ""
 "Не вдалося під’єднатися: %(host)s не відповідає; запитів, що все ще чекають "
 "на нього: %(requests)s"
 
-#: vrtManager/connection.py:255
+#: vrtManager/connection.py:256
 #, python-format
 msgid "Connection Failed: %(host)s did not answer within %(seconds)s s"
 msgstr ""
 "Не вдалося під’єднатися: хост %(host)s не відповів протягом %(seconds)s с"
 
-#: vrtManager/connection.py:266
+#: vrtManager/connection.py:267
 msgid "the connection closed right after opening"
 msgstr "з’єднання закрилося одразу після відкриття"
 
-#: vrtManager/connection.py:279
+#: vrtManager/connection.py:280
 #, python-format
 msgid "Connection Failed: %(error)s"
 msgstr "Не вдалося під’єднатися: %(error)s"
 
-#: vrtManager/connection.py:348
+#: vrtManager/connection.py:349
 #, python-format
 msgid "Connection closed (%(reason)s)"
 msgstr "З’єднання закрито (%(reason)s)"
 
-#: vrtManager/connection.py:502
+#: vrtManager/connection.py:503
 #, python-format
 msgid "Connection Failed: %(host)s is not connected"
 msgstr "Не вдалося під’єднатися: %(host)s не під’єднано"
 
-#: vrtManager/connection.py:577
+#: vrtManager/connection.py:578
 #, python-format
 msgid "This host has no architecture %(arch)s"
 msgstr "На цьому хості немає архітектури %(arch)s"
 
-#: vrtManager/connection.py:1318
+#: vrtManager/connection.py:1321
 #, python-format
 msgid ""
 "Pool %(pool)s is not active: the files the disks of the VMs in it are made "
@@ -20692,7 +20684,7 @@ msgstr ""
 "Пул %(pool)s неактивний: неможливо перевірити файли, з яких створено диски "
 "ВМ у ньому; спершу запустіть пул"
 
-#: vrtManager/instance/__init__.py:112
+#: vrtManager/instance/__init__.py:113
 msgid ""
 "Snapshot names are 1-64 letters, digits, '.', '_' or '-' and do not start "
 "with '.'"
@@ -20700,34 +20692,34 @@ msgstr ""
 "Назви знімків мають містити 1–64 літери, цифри, '.', '_' або '-' і не "
 "починатися з '.'"
 
-#: vrtManager/instance/__init__.py:202
+#: vrtManager/instance/__init__.py:203
 msgid "A VM with a host's or an external TPM is not cloned; remove it first"
 msgstr "ВМ із TPM хоста або зовнішнім TPM не клонується; спершу приберіть його"
 
-#: vrtManager/instance/__init__.py:632
+#: vrtManager/instance/__init__.py:633
 msgid "The VM has a saved state: start it, then set the limit"
 msgstr ""
 "ВМ має збережений стан: спершу запустіть її, потім установіть обмеження"
 
-#: vrtManager/instance/__init__.py:641
+#: vrtManager/instance/__init__.py:642
 #, python-format
 msgid "The I/O tuning of %(dev)s is set in the VM's XML: change it there"
 msgstr ""
 "Налаштування введення-виведення для %(dev)s задано в XML ВМ: змініть їх там"
 
-#: vrtManager/instance/__init__.py:646
+#: vrtManager/instance/__init__.py:647
 #, python-format
 msgid "The VM has no disk %(dev)s"
 msgstr "ВМ не має диска %(dev)s"
 
-#: vrtManager/instance/__init__.py:648
+#: vrtManager/instance/__init__.py:649
 #, python-format
 msgid "%(dev)s is another disk from the next start: set its limit then"
 msgstr ""
 "%(dev)s під час наступного запуску буде іншим диском: тоді й установіть його "
 "обмеження"
 
-#: vrtManager/instance/__init__.py:771
+#: vrtManager/instance/__init__.py:772
 msgid ""
 "A device other than a disk or NIC is in the boot order: change it in the XML "
 "editor"
@@ -20735,24 +20727,24 @@ msgstr ""
 "У порядку завантаження є пристрій, що не є диском чи мережевою картою: "
 "змініть його в редакторі XML"
 
-#: vrtManager/instance/__init__.py:786
+#: vrtManager/instance/__init__.py:787
 #, python-format
 msgid "Boot device %(dev)s is not in the definition"
 msgstr "Завантажувального пристрою %(dev)s немає у визначенні"
 
-#: vrtManager/instance/__init__.py:826
+#: vrtManager/instance/__init__.py:827
 msgid "Shut the VM down, then turn vCPU hot plug on"
 msgstr "Вимкніть ВМ, а потім увімкніть гаряче додавання vCPU"
 
-#: vrtManager/instance/__init__.py:967
+#: vrtManager/instance/__init__.py:968
 msgid "The VM has no video card"
 msgstr "ВМ не має відеокарти"
 
-#: vrtManager/instance/__init__.py:994
+#: vrtManager/instance/__init__.py:995
 msgid "Choose a different CPU type supported by this host."
 msgstr "Виберіть інший тип процесора, який підтримує цей хост."
 
-#: vrtManager/instance/__init__.py:1029
+#: vrtManager/instance/__init__.py:1030
 #, python-format
 msgid ""
 "The VM's CPU topology has %(count)s vCPUs: change it in the XML editor to "
@@ -20761,49 +20753,49 @@ msgstr ""
 "Топологія CPU ВМ задає %(count)s vCPU: змініть її в редакторі XML, щоб "
 "установити інший максимум"
 
-#: vrtManager/instance/__init__.py:1329
+#: vrtManager/instance/__init__.py:1333
 msgid ""
 "A VM changes its PCI devices while it runs, or is shut off without a saved "
 "state"
 msgstr ""
 "ВМ змінює свої PCI-пристрої, коли працює або вимкнена без збереженого стану"
 
-#: vrtManager/instance/__init__.py:1350
+#: vrtManager/instance/__init__.py:1354
 #, python-format
 msgid "%(err)s; whether the VM has %(device)s now is not known"
 msgstr "%(err)s; невідомо, чи має ВМ зараз %(device)s"
 
-#: vrtManager/instance/__init__.py:1352
+#: vrtManager/instance/__init__.py:1356
 #, python-format
 msgid "%(err)s; %(device)s: the VM is not running, its next start has it"
 msgstr "%(err)s; %(device)s: ВМ не працює, у наступному запуску пристрій є"
 
-#: vrtManager/instance/__init__.py:1353
+#: vrtManager/instance/__init__.py:1357
 #, python-format
 msgid ""
 "%(err)s; %(device)s: the VM is not running, its next start does not have it"
 msgstr "%(err)s; %(device)s: ВМ не працює, у наступному запуску пристрою немає"
 
-#: vrtManager/instance/__init__.py:1354
+#: vrtManager/instance/__init__.py:1358
 #, python-format
 msgid "%(err)s; %(device)s: the running VM has it, its next start has it"
 msgstr "%(err)s; %(device)s: у запущеній ВМ пристрій є, у наступному запуску є"
 
-#: vrtManager/instance/__init__.py:1355
+#: vrtManager/instance/__init__.py:1359
 #, python-format
 msgid ""
 "%(err)s; %(device)s: the running VM has it, its next start does not have it"
 msgstr ""
 "%(err)s; %(device)s: у запущеній ВМ пристрій є, у наступному запуску немає"
 
-#: vrtManager/instance/__init__.py:1356
+#: vrtManager/instance/__init__.py:1360
 #, python-format
 msgid ""
 "%(err)s; %(device)s: the running VM does not have it, its next start has it"
 msgstr ""
 "%(err)s; %(device)s: у запущеній ВМ пристрою немає, у наступному запуску є"
 
-#: vrtManager/instance/__init__.py:1358
+#: vrtManager/instance/__init__.py:1362
 #, python-format
 msgid ""
 "%(err)s; %(device)s: the running VM does not have it, its next start does "
@@ -20812,37 +20804,37 @@ msgstr ""
 "%(err)s; %(device)s: у запущеній ВМ пристрою немає, у наступному запуску "
 "немає"
 
-#: vrtManager/instance/__init__.py:1392
+#: vrtManager/instance/__init__.py:1396
 #, python-format
 msgid "The VM has no PCI device %(address)s"
 msgstr "ВМ не має PCI-пристрою %(address)s"
 
-#: vrtManager/instance/__init__.py:1413
+#: vrtManager/instance/__init__.py:1417
 msgid "The VM has no USB controller"
 msgstr "ВМ не має USB-контролера"
 
-#: vrtManager/instance/__init__.py:1447
+#: vrtManager/instance/__init__.py:1451
 msgid "The VM has no such USB device"
 msgstr "ВМ не має такого USB-пристрою"
 
-#: vrtManager/instance/__init__.py:1480
+#: vrtManager/instance/__init__.py:1484
 msgid "The VM has its own RNG device: change it in the XML editor"
 msgstr "ВМ має власний пристрій RNG: змініть його в редакторі XML"
 
-#: vrtManager/instance/__init__.py:1507
+#: vrtManager/instance/__init__.py:1511
 msgid "The VM has its own TPM: change it in the XML editor"
 msgstr "ВМ має власний TPM: змініть його в редакторі XML"
 
-#: vrtManager/instance/__init__.py:1539
+#: vrtManager/instance/__init__.py:1543
 #, python-format
 msgid "Unknown crash action %(action)s"
 msgstr "Невідома дія у разі збою: %(action)s"
 
-#: vrtManager/instance/__init__.py:1615
+#: vrtManager/instance/__init__.py:1619
 msgid "The guest agent did not answer in time; nothing was changed"
 msgstr "Гостьовий агент не відповів вчасно; нічого не змінено"
 
-#: vrtManager/instance/__init__.py:1618
+#: vrtManager/instance/__init__.py:1622
 msgid "The VM runs Windows: its guest agent sets no root password or SSH key"
 msgstr ""
 "На ВМ працює Windows: її гостьовий агент не встановлює пароль root або SSH-"

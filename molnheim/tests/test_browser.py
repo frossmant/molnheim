@@ -14,6 +14,7 @@ from django.utils import timezone
 from django_otp.plugins.otp_totp.models import TOTPDevice
 
 from accounts.models import UserAttributes
+from appsettings.models import AppSettings
 from computes.models import Cluster, Compute
 from instances.models import HostSample, Instance, PoolSample, SnapshotPolicy, VMSample
 from vmbackups.models import BackupPolicy, BackupTarget
@@ -217,6 +218,20 @@ class BrowserTests(StaticLiveServerTestCase):
         page.click("[data-heat=memory]")
         self.assertEqual(page.inner_text(".heat-cell strong"), "50%")
         self.assertEqual(page.get_attribute(".heat-cell", "data-step"), "4")
+        self.assertEqual(page.problems, [])
+
+    def test_the_host_is_shown_once(self):
+        AppSettings.objects.filter(key="VIEW_INSTANCES_LIST_STYLE").update(value="nongrouped")
+        page = self.open("light")
+        page.goto(self.live_server_url + reverse("instances:index"))
+        head = page.locator(".vm-table thead th")
+        self.assertTrue(page.is_visible(".vm-place"))
+        page.click("[data-grid-tools] summary")
+        page.locator(".grid-menu label", has_text="Host").locator("input").check()
+        self.assertFalse(page.is_visible(".vm-place"))
+        self.assertTrue(page.is_visible("th[data-host-column]"))
+        cells = page.locator(".vm-table tbody tr:not([data-group-header])").first.locator("td")
+        self.assertEqual(cells.count(), head.count())
         self.assertEqual(page.problems, [])
 
     def test_the_dashboard_keeps_its_order(self):

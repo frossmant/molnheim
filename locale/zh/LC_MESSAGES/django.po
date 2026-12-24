@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Molnheim\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 02:47+0000\n"
+"POT-Creation-Date: 2026-12-24 03:36+0000\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -1544,7 +1544,7 @@ msgstr "单点登录"
 #: computes/templates/computes/list.html:81
 #: console/templates/console-vnc.html:13
 #: console/templates/console-xterm.html:16
-#: instances/templates/allinstances_index_grouped.html:40
+#: instances/templates/allinstances_index_grouped.html:38
 #: instances/templates/instances/settings_tab.html:548
 #: networks/templates/network.html:260
 msgid "Connected"
@@ -1789,10 +1789,7 @@ msgstr "NEW_USER_DEFAULT_INSTANCES：%(name)s 不是唯一的一台虚拟机"
 #: computes/templates/overview.html:76 instances/fixes.py:46
 #: instances/fixes.py:69 instances/fixes.py:87 instances/forms.py:15
 #: instances/forms.py:168 instances/own_vm.py:83 instances/rules.py:181
-#: instances/rules.py:287
-#: instances/templates/allinstances_index_grouped.html:20
-#: instances/templates/allinstances_index_nongrouped.html:17
-#: instances/templates/create_instance_w2.html:74
+#: instances/rules.py:287 instances/templates/create_instance_w2.html:74
 #: instances/templates/instances/clone_tab.html:58
 #: instances/templates/instances/resize_tab.html:28
 #: instances/templates/instances/vm_list.html:72
@@ -2308,8 +2305,8 @@ msgstr "主机"
 
 #: admin/templates/admin/tag_list.html:27
 #: computes/templates/computes/list.html:70
-#: instances/templates/allinstances_index_grouped.html:22
-#: instances/templates/allinstances_index_nongrouped.html:19
+#: instances/templates/allinstances_index_grouped.html:20
+#: instances/templates/allinstances_index_nongrouped.html:17
 #: instances/templates/instances/settings_tab.html:203
 #: instances/templates/instances/settings_tab.html:238
 #: networks/templates/network.html:146 networks/templates/network.html:204
@@ -3564,11 +3561,11 @@ msgstr "集群存储"
 msgid "Storage pool"
 msgstr "存储池"
 
-#: computes/diagnostics.py:24 computes/models.py:377
+#: computes/diagnostics.py:24 computes/models.py:384
 msgid "Check the SSH login, authorized key and libvirt permissions."
 msgstr "请检查 SSH 登录名、授权密钥和 libvirt 权限。"
 
-#: computes/diagnostics.py:26 computes/models.py:378
+#: computes/diagnostics.py:26 computes/models.py:385
 msgid "Verify the host fingerprint and review known_hosts."
 msgstr "请验证主机指纹并检查 known_hosts。"
 
@@ -3630,7 +3627,7 @@ msgid "FQDN/IP"
 msgstr "FQDN/IP"
 
 #: computes/forms.py:104 computes/templates/computes/balance.html:50
-#: computes/views.py:270 instances/rules.py:175
+#: computes/views.py:274 instances/rules.py:175
 #: instances/templates/instances/overview_tab.html:44
 #: instances/workspace.py:143 templates/fleet_context.html:11
 #: templates/health_filters.html:18 templates/palette_items.html:10
@@ -3869,25 +3866,25 @@ msgstr ""
 "%(compute)s 正在维护：其虚拟机无法在其上启动；请将虚拟机迁移到其他主机后再启"
 "动"
 
-#: computes/models.py:387
+#: computes/models.py:394
 #, python-format
 msgid "This host is already added as %(name)s"
 msgstr "此主机已作为 %(name)s 添加"
 
-#: computes/models.py:390
+#: computes/models.py:397
 #, python-format
 msgid ""
 "The panel cannot reach the host to tell that its VMs are there: %(error)s"
 msgstr "面板无法连接该主机，因此无法确认其虚拟机在那里：%(error)s"
 
-#: computes/models.py:397
+#: computes/models.py:404
 msgid ""
 "The host its VMs are on is not known yet: change the connection when the "
 "panel has reached the host at its current one"
 msgstr ""
 "其虚拟机所在的主机尚不明确：请在面板通过当前连接访问到该主机后再更改连接"
 
-#: computes/models.py:400
+#: computes/models.py:407
 msgid "This is another host than the one its VMs are on: add it as a new host"
 msgstr "这不是其虚拟机所在的主机：请将其添加为新主机"
 
@@ -4426,7 +4423,7 @@ msgstr "概览"
 #: computes/templates/computes/diagnostics.html:12
 #: computes/templates/computes/host_base.html:11
 #: computes/templates/computes/list.html:83
-#: instances/templates/allinstances_index_grouped.html:42
+#: instances/templates/allinstances_index_grouped.html:40
 msgid "Not connected"
 msgstr "未连接"
 
@@ -4509,14 +4506,14 @@ msgstr "SASL 登录名"
 msgid "Place in the inventory"
 msgstr "清单中的位置"
 
-#: computes/templates/computes/form.html:36 computes/views.py:270
+#: computes/templates/computes/form.html:36 computes/views.py:274
 #: instances/rules.py:176 instances/workspace.py:141 instances/workspace.py:475
 #: templates/health_filters.html:17 templates/placement.html:57
 #: templates/placement.html:74
 msgid "Organization"
 msgstr "组织"
 
-#: computes/templates/computes/form.html:39 computes/views.py:270
+#: computes/templates/computes/form.html:39 computes/views.py:274
 #: instances/workspace.py:142 instances/workspace.py:475
 #: templates/placement.html:3 templates/placement.html:58
 #: templates/placement.html:74
@@ -4805,7 +4802,7 @@ msgid "CPU in use"
 msgstr "CPU 使用量"
 
 #: computes/templates/computes/list.html:109
-#: instances/templates/allinstances_index_grouped.html:49
+#: instances/templates/allinstances_index_grouped.html:47
 #: instances/templates/instances/level_row.html:11
 #, python-format
 msgid "%(counter)s CPU"
@@ -5381,63 +5378,63 @@ msgid ""
 msgstr ""
 "请输入主机 /etc/default/molnheim-gstfsd 中 GSTFSD_KEY 的 64 个十六进制字符"
 
-#: computes/views.py:233
+#: computes/views.py:237
 #, python-format
 msgid "The host did not answer within %(seconds)s seconds"
 msgstr "主机未在 %(seconds)s 秒内响应"
 
-#: computes/views.py:339
+#: computes/views.py:343
 #, python-format
 msgid "no active network %(names)s"
 msgstr "没有活动网络 %(names)s"
 
-#: computes/views.py:341
+#: computes/views.py:345
 #, python-format
 msgid "no network filter %(names)s"
 msgstr "没有网络过滤器 %(names)s"
 
-#: computes/views.py:343
+#: computes/views.py:347
 #, python-format
 msgid "network filter %(names)s with other rules"
 msgstr "网络过滤器 %(names)s 的规则不同"
 
-#: computes/views.py:347
+#: computes/views.py:351
 #, python-format
 msgid "no secret %(names)s"
 msgstr "没有密钥 %(names)s"
 
-#: computes/views.py:531
+#: computes/views.py:535
 #, python-format
 msgid "To be kept apart from %(names)s there"
 msgstr "在那里应与 %(names)s 分开"
 
-#: computes/views.py:557
+#: computes/views.py:561
 msgid "No other host has room for it"
 msgstr "没有其他主机能容纳它"
 
-#: computes/views.py:559
+#: computes/views.py:563
 msgid "Beside a VM it is to be kept apart from: no other host takes it"
 msgstr "与应分开的虚拟机在一起：没有其他主机可接收"
 
-#: computes/views.py:592
+#: computes/views.py:596
 msgid "Cluster automation settings saved."
 msgstr "集群自动化设置已保存。"
 
-#: computes/views.py:687
+#: computes/views.py:691
 msgid "SSH and libvirt connected. No changes were saved."
 msgstr "SSH 和 libvirt 连接成功。未保存任何更改。"
 
-#: computes/views.py:695
+#: computes/views.py:699
 #, python-format
 msgid "The host was saved, but the panel cannot connect to it: %(error)s"
 msgstr "主机已保存，但面板无法连接到它：%(error)s"
 
-#: computes/views.py:781
+#: computes/views.py:785
 #, python-format
 msgid "Host %(host)s removed from the panel"
 msgstr "主机 %(host)s 已从面板中移除"
 
-#: computes/views.py:788
+#: computes/views.py:792
 #, python-format
 msgid ""
 "Its VMs keep running on the host and leave the panel. Their owners are kept "
@@ -5724,40 +5721,40 @@ msgid ""
 "VNC."
 msgstr "不支持控制台类型 '%(type)s'。请将虚拟机图形切换为 VNC。"
 
-#: instances/activity.py:33
+#: instances/activity.py:40
 msgid "Restart with saved settings"
 msgstr "使用已保存的设置重启"
 
-#: instances/activity.py:35 instances/states.py:16
+#: instances/activity.py:42 instances/states.py:16
 msgid "Shutting down"
 msgstr "正在关机"
 
-#: instances/activity.py:37 templates/attention.html:42
+#: instances/activity.py:44 templates/attention.html:42
 #: vmbackups/templates/vmbackups/index.html:72
 msgid "Backup in progress"
 msgstr "正在备份"
 
-#: instances/activity.py:39
+#: instances/activity.py:46
 msgid "Migration in progress"
 msgstr "正在迁移"
 
-#: instances/activity.py:41
+#: instances/activity.py:48
 msgid "Snapshot operation in progress"
 msgstr "正在执行快照操作"
 
-#: instances/activity.py:43
+#: instances/activity.py:50
 msgid "Restore in progress"
 msgstr "正在恢复"
 
-#: instances/activity.py:45
+#: instances/activity.py:52
 msgid "Disk move in progress"
 msgstr "正在移动磁盘"
 
-#: instances/activity.py:47
+#: instances/activity.py:54
 msgid "Cloning in progress"
 msgstr "正在克隆"
 
-#: instances/activity.py:48
+#: instances/activity.py:55
 msgid "VM job in progress"
 msgstr "虚拟机任务进行中"
 
@@ -6938,7 +6935,7 @@ msgstr "cloud-init 种子需要为磁盘使用目录类型的存储池"
 msgid "This host offers no firmware %(firmware)s"
 msgstr "此主机不提供固件 %(firmware)s"
 
-#: instances/jobs.py:1139 vrtManager/instance/__init__.py:1514
+#: instances/jobs.py:1139 vrtManager/instance/__init__.py:1518
 msgid "This host offers no TPM 2.0: install swtpm on it"
 msgstr "此主机不提供 TPM 2.0：请在主机上安装 swtpm"
 
@@ -8567,17 +8564,12 @@ msgstr "折叠或展开所有主机"
 msgid "Role/Disk"
 msgstr "角色/磁盘"
 
-#: instances/templates/allinstances_index_grouped.html:21
-#: instances/templates/allinstances_index_nongrouped.html:18
-msgid "Memory size"
-msgstr "内存大小"
-
-#: instances/templates/allinstances_index_grouped.html:32
+#: instances/templates/allinstances_index_grouped.html:30
 #, python-format
 msgid "Collapse or expand %(name)s"
 msgstr "折叠或展开 %(name)s"
 
-#: instances/templates/allinstances_index_grouped.html:44
+#: instances/templates/allinstances_index_grouped.html:42
 #: instances/templates/instances/level_row.html:10
 #: instances/templates/instances/snapshot_schedules.html:14
 #: nwfilters/templates/nwfilters.html:46
@@ -8587,11 +8579,11 @@ msgid "%(counter)s VM"
 msgid_plural "%(counter)s VMs"
 msgstr[0] "%(counter)s 台虚拟机"
 
-#: instances/templates/allinstances_index_grouped.html:45
+#: instances/templates/allinstances_index_grouped.html:43
 msgid "collapsed"
 msgstr "已折叠"
 
-#: instances/templates/allinstances_index_grouped.html:52
+#: instances/templates/allinstances_index_grouped.html:50
 msgid "Host memory in use"
 msgstr "已用主机内存"
 
@@ -10230,7 +10222,7 @@ msgid "Add USB device"
 msgstr "添加 USB 设备"
 
 #: instances/templates/instances/host_devices_form.html:18
-#: vrtManager/instance/__init__.py:1430
+#: vrtManager/instance/__init__.py:1434
 msgid ""
 "A VM with a saved state does not change its USB devices: start it, or start "
 "it without its saved state"
@@ -12525,21 +12517,21 @@ msgstr "%(quota)s（%(total)s > %(limit)s）"
 msgid "None available device name"
 msgstr "没有可用的设备名称"
 
-#: instances/utils.py:576
+#: instances/utils.py:580
 #, python-format
 msgid "Connection Failed: %(host)s did not answer within %(seconds)s seconds"
 msgstr "连接失败：%(host)s 在 %(seconds)s 秒内无响应"
 
-#: instances/utils.py:609
+#: instances/utils.py:613
 #, python-format
 msgid "%(hostname)s via %(address)s"
 msgstr "%(hostname)s，经由 %(address)s"
 
-#: instances/utils.py:642
+#: instances/utils.py:646
 msgid "Invalid MAC address"
 msgstr "无效的 MAC 地址"
 
-#: instances/utils.py:644
+#: instances/utils.py:648
 msgid "More MAC addresses than networks"
 msgstr "MAC 地址数量多于网络数量"
 
@@ -12878,7 +12870,7 @@ msgstr "CPU 类型未更改。"
 msgid "Add at least one device to the boot order."
 msgstr "请至少向启动顺序中添加一个设备。"
 
-#: instances/views/hardware.py:239 vrtManager/instance/__init__.py:783
+#: instances/views/hardware.py:239 vrtManager/instance/__init__.py:784
 msgid "Invalid Device Type for boot order"
 msgstr "启动顺序的设备类型无效"
 
@@ -19587,59 +19579,59 @@ msgstr "此主机不提供 TPM 2.0 %(model)s：请在其上安装 swtpm"
 msgid "This host has no bridge %(name)s"
 msgstr "此主机没有网桥 %(name)s"
 
-#: vrtManager/connection.py:48
+#: vrtManager/connection.py:49
 msgid "Connection closed (error)"
 msgstr "连接已关闭（错误）"
 
-#: vrtManager/connection.py:49
+#: vrtManager/connection.py:50
 msgid "Connection closed (end of file)"
 msgstr "连接已关闭（文件结束）"
 
-#: vrtManager/connection.py:50
+#: vrtManager/connection.py:51
 msgid "Connection closed (keepalive timeout)"
 msgstr "连接已关闭（保活超时）"
 
-#: vrtManager/connection.py:51
+#: vrtManager/connection.py:52
 msgid "Connection closed (client closed)"
 msgstr "连接已关闭（客户端已关闭）"
 
-#: vrtManager/connection.py:158
+#: vrtManager/connection.py:159
 #, python-format
 msgid ""
 "Connection Failed: %(host)s does not answer: %(requests)s requests still "
 "wait for it"
 msgstr "连接失败：%(host)s 无响应：仍有 %(requests)s 个请求在等待它"
 
-#: vrtManager/connection.py:255
+#: vrtManager/connection.py:256
 #, python-format
 msgid "Connection Failed: %(host)s did not answer within %(seconds)s s"
 msgstr "连接失败：%(host)s 在 %(seconds)s 秒内未响应"
 
-#: vrtManager/connection.py:266
+#: vrtManager/connection.py:267
 msgid "the connection closed right after opening"
 msgstr "连接在打开后立即关闭"
 
-#: vrtManager/connection.py:279
+#: vrtManager/connection.py:280
 #, python-format
 msgid "Connection Failed: %(error)s"
 msgstr "连接失败：%(error)s"
 
-#: vrtManager/connection.py:348
+#: vrtManager/connection.py:349
 #, python-format
 msgid "Connection closed (%(reason)s)"
 msgstr "连接已关闭（%(reason)s）"
 
-#: vrtManager/connection.py:502
+#: vrtManager/connection.py:503
 #, python-format
 msgid "Connection Failed: %(host)s is not connected"
 msgstr "连接失败：%(host)s 未连接"
 
-#: vrtManager/connection.py:577
+#: vrtManager/connection.py:578
 #, python-format
 msgid "This host has no architecture %(arch)s"
 msgstr "此主机没有 %(arch)s 架构"
 
-#: vrtManager/connection.py:1318
+#: vrtManager/connection.py:1321
 #, python-format
 msgid ""
 "Pool %(pool)s is not active: the files the disks of the VMs in it are made "
@@ -19647,59 +19639,59 @@ msgid ""
 msgstr ""
 "存储池 %(pool)s 未激活：无法检查其中虚拟机磁盘所基于的文件；请先启动该存储池"
 
-#: vrtManager/instance/__init__.py:112
+#: vrtManager/instance/__init__.py:113
 msgid ""
 "Snapshot names are 1-64 letters, digits, '.', '_' or '-' and do not start "
 "with '.'"
 msgstr "快照名称为 1-64 个字母、数字、'.'、'_' 或 '-'，且不能以 '.' 开头"
 
-#: vrtManager/instance/__init__.py:202
+#: vrtManager/instance/__init__.py:203
 msgid "A VM with a host's or an external TPM is not cloned; remove it first"
 msgstr "带有主机 TPM 或外部 TPM 的虚拟机无法克隆；请先将其移除"
 
-#: vrtManager/instance/__init__.py:632
+#: vrtManager/instance/__init__.py:633
 msgid "The VM has a saved state: start it, then set the limit"
 msgstr "该虚拟机有已保存的状态：请先启动它，再设置限制"
 
-#: vrtManager/instance/__init__.py:641
+#: vrtManager/instance/__init__.py:642
 #, python-format
 msgid "The I/O tuning of %(dev)s is set in the VM's XML: change it there"
 msgstr "%(dev)s 的 I/O 调优在虚拟机的 XML 中设置：请在那里修改"
 
-#: vrtManager/instance/__init__.py:646
+#: vrtManager/instance/__init__.py:647
 #, python-format
 msgid "The VM has no disk %(dev)s"
 msgstr "该虚拟机没有磁盘 %(dev)s"
 
-#: vrtManager/instance/__init__.py:648
+#: vrtManager/instance/__init__.py:649
 #, python-format
 msgid "%(dev)s is another disk from the next start: set its limit then"
 msgstr "%(dev)s 在下次启动时是另一个磁盘：届时再设置其限制"
 
-#: vrtManager/instance/__init__.py:771
+#: vrtManager/instance/__init__.py:772
 msgid ""
 "A device other than a disk or NIC is in the boot order: change it in the XML "
 "editor"
 msgstr "启动顺序中有磁盘或网卡以外的设备：请在 XML 编辑器中修改"
 
-#: vrtManager/instance/__init__.py:786
+#: vrtManager/instance/__init__.py:787
 #, python-format
 msgid "Boot device %(dev)s is not in the definition"
 msgstr "启动设备 %(dev)s 不在定义中"
 
-#: vrtManager/instance/__init__.py:826
+#: vrtManager/instance/__init__.py:827
 msgid "Shut the VM down, then turn vCPU hot plug on"
 msgstr "请先关闭虚拟机，再启用 vCPU 热插拔"
 
-#: vrtManager/instance/__init__.py:967
+#: vrtManager/instance/__init__.py:968
 msgid "The VM has no video card"
 msgstr "虚拟机没有显卡"
 
-#: vrtManager/instance/__init__.py:994
+#: vrtManager/instance/__init__.py:995
 msgid "Choose a different CPU type supported by this host."
 msgstr "请选择此主机支持的其他 CPU 类型。"
 
-#: vrtManager/instance/__init__.py:1029
+#: vrtManager/instance/__init__.py:1030
 #, python-format
 msgid ""
 "The VM's CPU topology has %(count)s vCPUs: change it in the XML editor to "
@@ -19708,83 +19700,83 @@ msgstr ""
 "该虚拟机的 CPU 拓扑为 %(count)s 个 vCPU：要设置其他最大值，请在 XML 编辑器中"
 "修改拓扑"
 
-#: vrtManager/instance/__init__.py:1329
+#: vrtManager/instance/__init__.py:1333
 msgid ""
 "A VM changes its PCI devices while it runs, or is shut off without a saved "
 "state"
 msgstr "虚拟机只能在运行时或无保存的状态的关机时更改其 PCI 设备"
 
-#: vrtManager/instance/__init__.py:1350
+#: vrtManager/instance/__init__.py:1354
 #, python-format
 msgid "%(err)s; whether the VM has %(device)s now is not known"
 msgstr "%(err)s；虚拟机现在是否有 %(device)s 未知"
 
-#: vrtManager/instance/__init__.py:1352
+#: vrtManager/instance/__init__.py:1356
 #, python-format
 msgid "%(err)s; %(device)s: the VM is not running, its next start has it"
 msgstr "%(err)s；%(device)s：虚拟机未运行，下次启动时有它"
 
-#: vrtManager/instance/__init__.py:1353
+#: vrtManager/instance/__init__.py:1357
 #, python-format
 msgid ""
 "%(err)s; %(device)s: the VM is not running, its next start does not have it"
 msgstr "%(err)s；%(device)s：虚拟机未运行，下次启动时没有它"
 
-#: vrtManager/instance/__init__.py:1354
+#: vrtManager/instance/__init__.py:1358
 #, python-format
 msgid "%(err)s; %(device)s: the running VM has it, its next start has it"
 msgstr "%(err)s；%(device)s：运行中的虚拟机有它，下次启动时有它"
 
-#: vrtManager/instance/__init__.py:1355
+#: vrtManager/instance/__init__.py:1359
 #, python-format
 msgid ""
 "%(err)s; %(device)s: the running VM has it, its next start does not have it"
 msgstr "%(err)s；%(device)s：运行中的虚拟机有它，下次启动时没有它"
 
-#: vrtManager/instance/__init__.py:1356
+#: vrtManager/instance/__init__.py:1360
 #, python-format
 msgid ""
 "%(err)s; %(device)s: the running VM does not have it, its next start has it"
 msgstr "%(err)s；%(device)s：运行中的虚拟机没有它，下次启动时有它"
 
-#: vrtManager/instance/__init__.py:1358
+#: vrtManager/instance/__init__.py:1362
 #, python-format
 msgid ""
 "%(err)s; %(device)s: the running VM does not have it, its next start does "
 "not have it"
 msgstr "%(err)s；%(device)s：运行中的虚拟机没有它，下次启动时没有它"
 
-#: vrtManager/instance/__init__.py:1392
+#: vrtManager/instance/__init__.py:1396
 #, python-format
 msgid "The VM has no PCI device %(address)s"
 msgstr "虚拟机没有 PCI 设备 %(address)s"
 
-#: vrtManager/instance/__init__.py:1413
+#: vrtManager/instance/__init__.py:1417
 msgid "The VM has no USB controller"
 msgstr "虚拟机没有 USB 控制器"
 
-#: vrtManager/instance/__init__.py:1447
+#: vrtManager/instance/__init__.py:1451
 msgid "The VM has no such USB device"
 msgstr "虚拟机没有此 USB 设备"
 
-#: vrtManager/instance/__init__.py:1480
+#: vrtManager/instance/__init__.py:1484
 msgid "The VM has its own RNG device: change it in the XML editor"
 msgstr "虚拟机有自己的 RNG 设备：请在 XML 编辑器中修改"
 
-#: vrtManager/instance/__init__.py:1507
+#: vrtManager/instance/__init__.py:1511
 msgid "The VM has its own TPM: change it in the XML editor"
 msgstr "虚拟机有自己的 TPM：请在 XML 编辑器中修改"
 
-#: vrtManager/instance/__init__.py:1539
+#: vrtManager/instance/__init__.py:1543
 #, python-format
 msgid "Unknown crash action %(action)s"
 msgstr "未知的崩溃操作 %(action)s"
 
-#: vrtManager/instance/__init__.py:1615
+#: vrtManager/instance/__init__.py:1619
 msgid "The guest agent did not answer in time; nothing was changed"
 msgstr "客户机代理未及时响应；未做任何更改"
 
-#: vrtManager/instance/__init__.py:1618
+#: vrtManager/instance/__init__.py:1622
 msgid "The VM runs Windows: its guest agent sets no root password or SSH key"
 msgstr "该虚拟机运行 Windows：其客户机代理不能设置 root 密码或 SSH 密钥"
 

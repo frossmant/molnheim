@@ -134,7 +134,7 @@ MIDDLEWARE = [
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "molnheim.middleware.ContentSecurityPolicyMiddleware",
-    "molnheim.middleware.AdministrationPanelMiddleware",
+    "molnheim.middleware.OwnPanelMiddleware",
     "appsettings.middleware.AppSettingsMiddleware",
     "molnheim.middleware.ExceptionMiddleware",
     # last, as django-axes requires

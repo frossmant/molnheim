@@ -5,9 +5,9 @@
 
 {% block title %}{% trans "Backup schedules" %}{% endblock %}
 
-{% block page_heading %}<a href="{% url 'vmbackups:index' %}">{% trans "Backups" %}</a> / {% trans "Schedules" %}{% endblock page_heading %}
+{% block page_heading %}{% if not request.in_panel %}<a href="{% url 'vmbackups:index' %}">{% trans "Backups" %}</a> / {% endif %}{% trans "Schedules" %}{% endblock page_heading %}
 
-{% block page_heading_extra %}<a class="btn btn-outline-secondary btn-sm" href="{% url 'instances:snapshot_schedules' %}">{% trans "Snapshot schedules" %}</a> <a class="btn btn-primary btn-sm" href="{% url 'vmbackups:policy_new' %}">{% bs_icon 'plus' %} {% trans "New schedule" %}</a>{% endblock page_heading_extra %}
+{% block page_heading_extra %}{% if not request.in_panel %}<a class="btn btn-outline-secondary btn-sm" href="{% url 'instances:snapshot_schedules' %}">{% trans "Snapshot schedules" %}</a> {% endif %}<a class="btn btn-primary btn-sm" href="{% url 'vmbackups:policy_new' %}">{% bs_icon 'plus' %} {% trans "New schedule" %}</a>{% endblock page_heading_extra %}
 
 {% block content %}
     {% if policies %}

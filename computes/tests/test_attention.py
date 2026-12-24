@@ -205,7 +205,7 @@ class AttentionBoxTests(TestCase):
                      "1 job queued for over an hour"):
             self.assertContains(page, text)
         self.assertContains(page, reverse("operations:jobs") + "?kind=backup.create&amp;state=failed")
-        self.assertContains(page, f'<a href="{reverse("vmbackups:policy", args=[policy.pk])}">n</a>: 1 scheduled')
+        self.assertContains(page, f'<a href="{reverse("vmbackups:policy", args=[policy.pk])}" data-own-panel="Backups">n</a>: 1 scheduled')
         self.assertContains(page, reverse("vmbackups:index") + "?state=damaged")
         self.assertContains(page, reverse("operations:jobs") + "?state=uncertain")
         listed = self.client.get(reverse("vmbackups:index") + "?state=damaged")

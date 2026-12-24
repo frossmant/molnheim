@@ -33,7 +33,8 @@ function confirmAction(action, question, danger, act, opener, review) {
     }, {once: true});
     var ask = function () { bootstrap.Modal.getOrCreateInstance(dialog).show(); };
     if (parent) {
-        parent.addEventListener("hidden.bs.modal", ask, {once: true});
+        parent.dataset.asking = "1";  // it comes back: nothing in it is lost (unsaved.js)
+        parent.addEventListener("hidden.bs.modal", function () { delete parent.dataset.asking; ask(); }, {once: true});
         bootstrap.Modal.getInstance(parent).hide();
     } else {
         ask();

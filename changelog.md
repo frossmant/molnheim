@@ -4,6 +4,13 @@
 
 ### Fixes
 
+- Ask before a panel or a VM's settings close with changes that are not saved: keep editing, or discard them.
+- Set up backup schedules, snapshot schedules and backup targets in a panel over the page you are on, with a tab each.
+- Go from page to page in Administration without flicker: the next page is shown when it has come.
+- Save the language, the theme and the lists under Settings, General, with one button, and give three settings plainer names.
+- Show jobs by their names and in the reader's language on System health, the dashboard and in the activity list.
+- Show the CPU and memory in use under each VM's name on a phone, and the ten busiest VMs of the heatmap with a button for the rest.
+- Keep the figures of a group's overview and of System health in even boxes, and the user of a job on the line with its time on a phone.
 - Open Administration in a panel at the right, over the page you are on, as a VM's settings do. Its menu and all its pages are in the panel; closed, you are where you were. "Open as a page" shows the same page by itself, and saved addresses still work.
 - Show what each VM reads and writes, and how long its storage takes for a request, in the list of VMs.
 - Keep the CPU use in the list of VMs when the job worker starts again, such as at an update. It was empty until the second reading.

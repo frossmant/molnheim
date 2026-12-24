@@ -15,11 +15,11 @@ from vrtManager.connection import CONN_SSH
 from .models import AppSettings, PanelBackup
 
 KEY = "SETUP_CHECKLIST"
-ADMINISTRATION = "administration"
+ADMINISTRATION, BACKUPS = "administration", "backups"
 
 
 def steps(user):
-    """[{title, text, done, url, panel}]; panel: the page opens beside the dashboard (vm_panel.js), with the menu of Administration if it is one of its pages."""
+    """[{title, text, done, url, panel}]; panel: the page opens beside the dashboard (vm_panel.js), with the menu of Administration or the tabs of the backups if it is one of theirs."""
     from vmbackups.models import BackupPolicy, BackupTarget
 
     ssh = Compute.objects.filter(type=CONN_SSH)
@@ -29,9 +29,9 @@ def steps(user):
          reverse("admin:health"), ADMINISTRATION),
         (_("Protect your sign-in"), _("A code from your phone, or a passkey: an administrator can reach every VM."),
          user_has_device(user) or Passkey.objects.filter(user=user).exists(), reverse("accounts:profile"), False),
-        (_("Choose where backups go"), _("A storage pool of the hosts, best on another machine."), BackupTarget.objects.exists(), reverse("vmbackups:target_new"), False),
+        (_("Choose where backups go"), _("A storage pool of the hosts, best on another machine."), BackupTarget.objects.exists(), reverse("vmbackups:target_new"), BACKUPS),
         (_("Back up on a schedule"), _("Every night, for all VMs, a cluster or the ones you choose."), BackupPolicy.objects.filter(enabled=True).exists(),
-         reverse("vmbackups:policy_new"), False),
+         reverse("vmbackups:policy_new"), BACKUPS),
         (_("Get told when something fails"), _("By e-mail, Rocket.Chat, syslog and more."), NotifyTarget.objects.filter(enabled=True).exists(), reverse("notify:targets"), ADMINISTRATION),
         (_("Back up Molnheim itself"), _("Its database and keys, every day."), PanelBackup.objects.filter(enabled=True).exists(), reverse("vmbackups:panel"), ADMINISTRATION),
     ]

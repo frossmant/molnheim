@@ -61,7 +61,7 @@ def activity(request):
     running = list(active.order_by("created_at")[:10])
     for op in finished + failures + running:
         op.display = shown_label(op, user)
-        op.action = action_of(op)
+        op.action = _(action_of(op))
     return render(request, "activity.html", {"finished": finished, "shared": shared, "active_jobs": running, "failures": failures, "running": active.count(),
                   "failed": ops.filter(state=Operation.FAILED, resolution="").count(),
                   "alarms": alarms, "count": len(alarms) + errors.count()})

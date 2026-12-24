@@ -30,7 +30,7 @@
 <div class="d-flex flex-wrap align-items-center gap-2 small text-body-secondary">
     {% if jobs %}<form data-global method="post" action="{% url 'operations:acknowledge_all' %}">{% csrf_token %}<button class="btn btn-sm btn-outline-secondary">{% trans "Acknowledge all failed jobs" %}</button></form>{% endif %}
     {% if totals.jobs > jobs %}<span>{% blocktrans with shown=jobs total=totals.jobs %}The newest {{ shown }} of {{ total }}.{% endblocktrans %} <a href="{% url 'operations:jobs' %}?tab=failed">{% trans "All failed jobs" %}</a></span>{% endif %}
-    {% if totals.unprotected %}<a href="{% url 'vmbackups:policies' %}">{% trans "Back up VMs by a schedule" %}</a>{% endif %}
+    {% if totals.unprotected %}<a href="{% url 'vmbackups:policies' %}" data-own-panel="{% trans 'Backups' %}">{% trans "Back up VMs by a schedule" %}</a>{% endif %}
     <span class="ms-md-auto">{% trans "VMs are read every five minutes." %}</span>
 </div>
 {% endif %}

@@ -5,8 +5,8 @@ if (document.body.hasAttribute("data-panel")) document.addEventListener("keydown
     }
 });
 
-// a page of Administration without its frame, such as in a tab of its own: with the menus
-if (window.top === window && document.querySelector("body[data-panel] > .admin-layout")) {
+// a page of a panel (vm_panel.js) without its frame, such as in a tab of its own: with the menus
+if (window.top === window && document.querySelector("body[data-panel] > .panel-pages")) {
     const address = new URL(location.href);
     address.searchParams.delete("panel");
     location.replace(address.href);
@@ -123,7 +123,7 @@ document.querySelectorAll("table[data-grid]").forEach(table => {
 if (document.body.hasAttribute("data-panel")) document.addEventListener("click", event => {
     if (!event.target.closest("[data-panel-cancel]")) return;
     event.preventDefault();
-    window.frameElement?.dispatchEvent(new CustomEvent("panel-close"));
+    window.frameElement?.dispatchEvent(new CustomEvent("panel-close", {detail: {discard: true}}));
 });
 
 // the page's tab in sight where the tabs are scrolled (a phone)

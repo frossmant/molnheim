@@ -2,7 +2,7 @@
 {% load i18n %}
 {% load bootstrap_icons %}
 {% block title %}{% trans "Snapshot schedules" %}{% endblock %}
-{% block page_heading %}<a href="{% url 'vmbackups:index' %}">{% trans "Backups" %}</a> / {% trans "Snapshot schedules" %}{% endblock page_heading %}
+{% block page_heading %}{% if not request.in_panel %}<a href="{% url 'vmbackups:index' %}">{% trans "Backups" %}</a> / {% endif %}{% trans "Snapshot schedules" %}{% endblock page_heading %}
 {% block page_heading_extra %}<a class="btn btn-primary btn-sm" href="{% url 'instances:snapshot_schedule_new' %}">{% bs_icon 'plus' %} {% trans "New schedule" %}</a>{% endblock page_heading_extra %}
 {% block content %}
 <p class="text-body-secondary">{% trans "A quick way back after a bad change. A snapshot is on the VM's own storage, so it is no backup, and a VM with snapshots cannot be migrated: balancing and a host's maintenance skip it." %}</p>

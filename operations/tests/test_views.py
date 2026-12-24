@@ -403,12 +403,12 @@ class JobsPageTestCase(TransactionTestCase):
         # below md only Job and State are columns
         for header in ("Resource", "User"):
             self.assertRegex(html, rf'<th scope="col" class="text-nowrap d-none d-md-table-cell">\s*<a [^>]+>{header} ')
-        self.assertIn('<span class="d-md-none"> &middot; page_user</span>', html)
+        self.assertRegex(html, r'<div class="d-md-none small text-body-secondary">.* · page_user</div>')
         narrow = re.search(r'<div class="d-md-none small">(.*?)</div>', html, re.S).group(1)
         self.assertIn('<span class="text-nowrap">molnheim-test-vm</span>', narrow)
         # a plain user's list has no user
         self.client.force_login(self.user)
-        self.assertNotContains(self.client.get(reverse("operations:jobs")), "&middot; page_user")
+        self.assertNotContains(self.client.get(reverse("operations:jobs")), "· page_user</div>")
 
     def test_the_list_shows_an_active_jobs_progress(self):
         Operation.objects.filter(pk=self.op.pk).update(state=Operation.RUNNING, progress_done=3, progress_total=10)

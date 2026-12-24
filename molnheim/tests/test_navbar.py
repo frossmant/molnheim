@@ -2,11 +2,13 @@
 """The menu on every page: the page's own section marked, the count of unfinished jobs, the languages."""
 
 from django.contrib.auth import get_user_model
-from django.test import TestCase
+from django.shortcuts import redirect
+from django.test import RequestFactory, TestCase
 from django.urls import reverse
 from lxml import html
 
 from computes.models import Compute
+from molnheim.middleware import OwnPanelMiddleware
 from operations.models import Operation
 
 
@@ -96,6 +98,26 @@ class NavbarTests(TestCase):
         self.assertEqual(self.client.get(reverse("operations:jobs"), **framed)["X-Frame-Options"], "DENY")
         self.assertContains(self.client.get(settings, **{**framed, "HTTP_SEC_FETCH_DEST": "document"}), "molnheim-nav")
         self.assertContains(self.client.get(settings, **{**framed, "HTTP_REFERER": "http://testserver/instances/?new=1&panel=1"}), "molnheim-nav")
+
+    def test_what_sets_up_the_backups_opens_beside_the_page(self):
+        self.owner.is_superuser = True
+        self.owner.save()
+        policies, target = reverse("vmbackups:policies"), reverse("vmbackups:target_new")
+        self.assertContains(self.client.get(reverse("vmbackups:index")), f'href="{policies}" data-own-panel="Backups"')
+        page = html.fromstring(self.client.get(policies + "?panel=1").content)
+        self.assertEqual(page.xpath('//nav[@aria-label="Backups"]/a/@href'), [policies, reverse("instances:snapshot_schedules"), reverse("vmbackups:targets")])
+        self.assertEqual(self.client.get(policies)["X-Frame-Options"], "DENY")
+        framed = {"HTTP_REFERER": f"http://testserver{policies}?panel=1", "HTTP_SEC_FETCH_DEST": "iframe"}
+        self.assertRedirects(self.client.get(target, **framed), target + "?panel=1", fetch_redirect_response=False)
+        # a sent form that leads to a page of another kind: the page beneath goes there
+        job = OwnPanelMiddleware(lambda request: redirect("/jobs/1/"))
+        request = RequestFactory().post(policies)
+        self.assertEqual(job(request).status_code, 302)
+        request.own_panel = request.in_panel = True
+        done = job(request)
+        self.assertContains(done, 'data-goto="/jobs/1/"')
+        self.assertEqual(done["X-Frame-Options"], "SAMEORIGIN")
+        self.assertEqual(OwnPanelMiddleware(lambda request: redirect(policies))(request).status_code, 302)
 
     def test_top_bar_tools(self):
         self.owner.is_superuser = True

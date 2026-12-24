@@ -65,6 +65,23 @@ ADMINISTRATION = [
 ]
 
 
+# those that set up the backups, by the tab they are under in their panel
+BACKUP_PAGES = {
+    **dict.fromkeys(("vmbackups:policies", "vmbackups:policy", "vmbackups:policy_new"), "vmbackups:policies"),
+    **dict.fromkeys(("vmbackups:targets", "vmbackups:target", "vmbackups:target_new"), "vmbackups:targets"),
+    **dict.fromkeys(("instances:snapshot_schedules", "instances:snapshot_schedule", "instances:snapshot_schedule_new"), "instances:snapshot_schedules"),
+}
+
+
+@register.simple_tag
+def backup_tabs(request):
+    """[(address, title, whether it is the open one)] of a page that sets up the backups; none on another page."""
+    here = BACKUP_PAGES.get(request.resolver_match.view_name) if request.resolver_match else None
+    return [(reverse(name), title, name == here) for name, title in (
+        ("vmbackups:policies", gettext_lazy("Backup schedules")), ("instances:snapshot_schedules", gettext_lazy("Snapshot schedules")),
+        ("vmbackups:targets", gettext_lazy("Backup targets")))] if here else []
+
+
 @register.simple_tag
 def administration_groups(request):
     """[(title, the Administration pages the user may open)], without the groups that have none."""

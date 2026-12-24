@@ -12,7 +12,7 @@
   <p class="mb-1">{% trans "Add this line to .env on the Docker host and recreate the container. Use gateway in the place of the address when it is the one of Docker's own gateway, as for a proxy on the Docker host itself." %}</p>
   <pre class="mb-0 user-select-all">MOLNHEIM_TRUSTED_PROXIES={{ proxy }}</pre></div>{% endif %}
 <p class="text-body-secondary small">Molnheim {{ version }} · {{ commit|truncatechars:14 }} · Django {{ django }} · {{ database }} · {{ checked_at|when:"s" }}</p>
-<div class="fleet-grid mb-4">
+<div class="fleet-grid fleet-four mb-4">
   <div class="fleet-tile">
     <span><i class="bi bi-activity"></i> {% trans "Job worker" %}</span>
     {% if worker_online %}<strong class="text-success-emphasis">{% trans "Online" %}</strong>{% else %}<strong class="text-danger-emphasis">{% trans "Offline" %}</strong>{% endif %}
@@ -29,7 +29,7 @@
     {% for job in recent %}
       <a href="{% url 'operations:job' job.pk %}" class="list-group-item list-group-item-action text-break">
         <small class="float-end ms-2">{{ job.created_at|when }}</small>
-        <b>{{ job.resource_label }}</b><div class="small">{{ job.kind }} {% include "operations/state_badge.html" with state=job.state %}</div>
+        <b>{{ job.resource_label }}</b><div class="small">{{ job.action }} {% include "operations/state_badge.html" with state=job.state %}</div>
       </a>
     {% empty %}<div class="list-group-item">{% trans "No recent activity" %}</div>{% endfor %}
     </div>

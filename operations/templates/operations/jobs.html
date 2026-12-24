@@ -93,9 +93,8 @@
                                 {% elif op.state == "failed" or op.state == "uncertain" %}
                                     <div class="small text-body-secondary text-break">{{ row.error }}</div>
                                 {% endif %}
-                                {% if request.user.is_superuser %}<span class="d-md-none"> &middot; {{ row.username }}</span>{% endif %}
                                 <div class="d-md-none small">{% include "operations/resource_link.html" with url=op.resource_url label=row.resource_label %}</div>
-                                <div class="d-md-none small text-body-secondary">{{ op.created_at|when }}{% if op.started_at %} · {{ op.started_at|duration:op.until }}{% endif %}</div>
+                                <div class="d-md-none small text-body-secondary">{{ op.created_at|when }}{% if op.started_at %} · {{ op.started_at|duration:op.until }}{% endif %}{% if request.user.is_superuser %} · {{ row.username }}{% endif %}</div>
                             </td>
                             <td class="d-none d-md-table-cell">{% include "operations/resource_link.html" with url=op.resource_url label=row.resource_label %}</td>
                             {% if request.user.is_superuser %}<td class="d-none d-md-table-cell">{{ row.username }}</td>{% endif %}

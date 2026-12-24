@@ -2,6 +2,7 @@
 
 from unittest.mock import patch
 
+from lxml import html
 from django.contrib.auth import get_user_model
 from django.db import DatabaseError
 from django.test import TestCase
@@ -33,8 +34,17 @@ class SettingRowTests(TestCase):
         self.client.post(self.url, {"BOOTSTRAP_THEME": theme})  # no change
         self.assertEqual(rows(), [
             (f"Settings: change {name} to 50", True, "-"),
-            (f"Setting Theme: change to {theme}", True, "-"),
+            (f"Settings: change Theme to {theme}", True, "-"),
         ])
+
+    def test_general_is_saved_with_one_button(self):
+        page = html.fromstring(self.client.get(self.url).content)
+        (form,) = page.xpath("//div[@id='main']//form[@method='post']")
+        sent = {key: value for key, value in form.form_values() if key != "csrfmiddlewaretoken"}
+        self.client.post(self.url, {**sent, "PANEL_LANGUAGE": "sv", "BOOTSTRAP_THEME": "flatly", "LOGS_PER_PAGE": "50"})
+        self.assertEqual([AppSettings.objects.get(key=key).value for key in ("PANEL_LANGUAGE", "BOOTSTRAP_THEME", "LOGS_PER_PAGE")], ["sv", "flatly", "50"])
+        self.client.post(self.url, {**sent, "BOOTSTRAP_THEME": "nope", "LOGS_PER_PAGE": "60"})  # none, when one is refused
+        self.assertEqual(AppSettings.objects.get(key="LOGS_PER_PAGE").value, "50")
 
     def test_a_failing_save_is_a_failed_row(self):
         name = AppSettings.objects.get(key="LOGS_PER_PAGE").name

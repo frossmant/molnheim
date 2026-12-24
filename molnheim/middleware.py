@@ -165,32 +165,43 @@ def api_status(request, exception):
     return 400
 
 
-def _administration(match):
-    from molnheim.common_tags import section_of
+def _pages_of_a_panel(match):
+    from molnheim.common_tags import BACKUP_PAGES, section_of
 
-    return bool(match and section_of(match))
+    return bool(match and (section_of(match) or match.view_name in BACKUP_PAGES))
 
 
-class AdministrationPanelMiddleware:
-    """The pages of Administration open beside the page one is on (vm_panel.js, base.html), with their menu. Each has
-    panel=1 in its address, so that the next, which a link or a sent form leads to, is known by it too."""
+class OwnPanelMiddleware:
+    """The pages of Administration, and those that set up the backups, open beside the page one is on (vm_panel.js,
+    base.html), with their menu. Each has panel=1 in its address, so that the next, which a link or a sent form leads
+    to, is known by it too."""
 
     def __init__(self, get_response):
         self.get_response = get_response
 
     def __call__(self, request):
         response = self.get_response(request)
-        beside = getattr(request, "administration_panel", False) and response.status_code == 200
-        return allow_panel(response) if beside else response
+        if not getattr(request, "own_panel", False):
+            return response
+        if response.status_code == 302 and not self.leads_to_one(response["Location"]):
+            response = render(request, "panel_done.html", {"goto": response["Location"]})  # as to the job a form started
+        return allow_panel(response) if response.status_code == 200 else response
+
+    @staticmethod
+    def leads_to_one(address):
+        try:
+            return _pages_of_a_panel(resolve(urlsplit(address).path))
+        except Resolver404:
+            return False
 
     def process_view(self, request, view, args, kwargs):
-        if not _administration(request.resolver_match) or not self.beside(request):
+        if not _pages_of_a_panel(request.resolver_match) or not self.beside(request):
             return None
         if request.method == "GET" and "panel" not in request.GET and request.headers.get("x-requested-with") != "XMLHttpRequest":
             query = request.GET.copy()
             query["panel"] = "1"
             return redirect(f"{request.path}?{query.urlencode()}")
-        request.in_panel = request.administration_panel = True
+        request.in_panel = request.own_panel = True
         return None
 
     @staticmethod
@@ -199,10 +210,8 @@ class AdministrationPanelMiddleware:
             return True
         if not opened_in_panel(request):
             return False
-        try:  # not from the panel of a VM, which leads here in the page beneath or a tab of its own
-            return _administration(resolve(urlsplit(same_origin_referer(request, "")).path))
-        except Resolver404:
-            return False
+        # not from the panel of a VM, which leads here in the page beneath or a tab of its own
+        return OwnPanelMiddleware.leads_to_one(same_origin_referer(request, ""))
 
 
 class RequestIdMiddleware:

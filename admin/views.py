@@ -718,6 +718,7 @@ def system_health(request):
     from shutil import disk_usage
     from django.db import connection
     from django.http import JsonResponse
+    from operations.jobs import action_of
     from operations.models import Operation, last_seen, worker_gone
 
     now = timezone.now()
@@ -754,9 +755,12 @@ def system_health(request):
             if host.hostname not in keys:
                 keys[host.hostname] = identity(host.hostname)
             ssh_hosts.append((host, keys[host.hostname]))
+        recent = list(jobs.order_by("-created_at")[:6])
+        for job in recent:
+            job.action = _(action_of(job))
         response = render(request, "admin/health.html", {
             "ssh_hosts": ssh_hosts, "address": client_ip(request), "proxy": unnamed(request),
-            **report, "installation": installation(settings.BASE_DIR), "recent": jobs.order_by("-created_at")[:6],
+            **report, "installation": installation(settings.BASE_DIR), "recent": recent,
             "events": Logs.objects.order_by("-date")[:6],
         })
     response["Cache-Control"] = "private, no-store"

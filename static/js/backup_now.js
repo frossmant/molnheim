@@ -80,7 +80,12 @@
         }, many, review);
     };
     schedule.onclick = () => {
-        location.assign(bar.dataset.schedule + '?' + new URLSearchParams(boxes().filter(box => box.checked).map(box => ['vm', box.value])));
+        const link = document.createElement('a');  // beside the list (vm_panel.js)
+        link.href = bar.dataset.schedule + '?' + new URLSearchParams(boxes().filter(box => box.checked).map(box => ['vm', box.value]));
+        link.dataset.ownPanel = bar.dataset.title;
+        schedule.after(link);
+        link.click();
+        link.remove();
     };
     target.onchange = () => {
         try { localStorage.setItem('molnheim-backup-target', target.value); } catch { /* for this visit only */ }

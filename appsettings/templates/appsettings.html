@@ -8,11 +8,12 @@
 {% block content %}
 <div class="page-flat">
 {% trans title as group_title %}
+<form method="post">{% csrf_token %}
 {% if selected == "general" %}
 <section class="card mb-3" id="appearance" aria-labelledby="appearance-heading">
     <div class="card-header"><h2 class="h5 mb-0" id="appearance-heading">{% trans "Appearance" %}</h2></div>
         <div class="card-body row g-3">
-            <form method="post" class="col-md-6">{% csrf_token %}
+            <div class="col-md-6"><input type="hidden" name="was-PANEL_LANGUAGE" value="{{ app_settings.PANEL_LANGUAGE }}">
                 <label class="form-label" for="language">{% trans "Language" %}</label>
                 <select id="language" name="PANEL_LANGUAGE" class="form-select" aria-describedby="language-help">
                     <option value="auto"{% if app_settings.PANEL_LANGUAGE == "auto" %} selected{% endif %}>{% trans "Automatic" %}</option>
@@ -23,9 +24,8 @@
                     {% endfor %}
                 </select>
                 <div id="language-help" class="form-text">{% trans "Default for users without a personal language" %}</div>
-                <button type="submit" class="btn btn-sm btn-outline-primary mt-2">{% trans "Change language" %}</button>
-            </form>
-            <form method="post" class="col-md-6">{% csrf_token %}
+            </div>
+            <div class="col-md-6"><input type="hidden" name="was-{{ bootstrap_theme.key }}" value="{{ bootstrap_theme.value }}">
                 <label class="form-label" for="theme">{% trans bootstrap_theme.name %}</label>
                 <select id="theme" data-preview-theme="{% trans 'Cancel preview' %}" class="form-select" name="{{ bootstrap_theme.key }}" aria-describedby="theme-help">
                 {% for theme in themes_list %}
@@ -33,13 +33,10 @@
                 {% endfor %}
                 </select>
                 <div id="theme-help" class="form-text">{% trans "Default for users without a personal theme" %}</div>
-                <button type="submit" class="btn btn-sm btn-outline-primary mt-2">{% trans "Change theme" %}</button>
-            </form>
+            </div>
         </div>
 </section>
 {% endif %}
-{% if sections %}
-<form method="post">{% csrf_token %}
     {% for heading, settings in sections %}
     <section class="card mb-3" aria-labelledby="settings-heading-{{ forloop.counter }}">
         <div class="card-header"><h2 class="h5 mb-0" id="settings-heading-{{ forloop.counter }}">{% if heading %}{% trans heading %}{% else %}{{ group_title }}{% endif %}</h2></div>
@@ -58,8 +55,8 @@
                     <label class="form-label" for="setting-{{ setting.key }}">{% trans setting.name %}</label>
                     {% if setting.choices %}
                         <select id="setting-{{ setting.key }}" class="form-select" name="{{ setting.key }}" aria-describedby="help-{{ setting.key }}">
-                            {% for choice in setting.choices_as_list %}
-                                <option value="{{ choice }}"{% if setting.value == choice %} selected{% endif %}>{% trans choice %}</option>
+                            {% for choice, label in setting.options %}
+                                <option value="{{ choice }}"{% if setting.value == choice %} selected{% endif %}>{% trans label %}</option>
                             {% endfor %}
                         </select>
                     {% elif setting.bounds %}
@@ -82,7 +79,6 @@
         <button type="submit" class="btn btn-primary">{% blocktrans %}Save {{ group_title }}{% endblocktrans %}</button>
     </div>
 </form>
-{% endif %}
 {% if ssh_hosts %}
 <section class="card mb-3" id="hardware" aria-labelledby="hardware-heading">
     <div class="card-header"><h2 class="h5 mb-0" id="hardware-heading">{% trans "Hardware of the hosts" %}</h2></div>

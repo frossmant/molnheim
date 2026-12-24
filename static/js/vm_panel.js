@@ -1,54 +1,29 @@
 // The settings or another section of a VM, opened beside the list that names it (vm_panel.html): the VM's page
 // itself, in a frame, without its menus. Closed, the list is where it was, and reads the VM again.
-// The pages of Administration open the same way, over any page, with their menu: that page is read again only after a
-// form was sent, and a link to a page of another kind opens there.
+// The pages of Administration, and those that set up the backups, open the same way over any page and lead to each
+// other there (.panel-pages): the page beneath is read again only after a form was sent, and a link to a page of
+// another kind opens there. The next page takes the place of the one shown when it has come, so that nothing flickers.
 (() => {
     const dialog = document.getElementById('vm-panel');
     const body = dialog.querySelector('.modal-body');
     const page = document.getElementById('vm-panel-page');
-    const alone = document.getElementById('vm-panel-alone');  // the page of Administration, by itself
-    let opener, loads;
-    const close = () => bootstrap.Modal.getInstance(dialog)?.hide();
-    document.addEventListener('click', event => {
-        const link = event.target.closest('a[data-vm-panel], a[data-admin-panel]');
-        if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-        event.preventDefault();
-        opener = link;
-        loads = 0;
-        const administration = 'adminPanel' in link.dataset;
-        let next = link.href;  // where the frame was sent last
-        const name = link.dataset.panelName ?? link.textContent.trim();
-        const title = administration ? dialog.dataset.administration : [name, link.dataset.vmPanel].filter(Boolean).join(' · ');
-        dialog.classList.toggle('admin-panel', administration);
-        alone.hidden = !administration;
-        alone.href = link.href;
-        document.getElementById('vm-panel-title').textContent = title;
-        page.href = link.href;
-        page.hidden = administration || 'panelName' in link.dataset || Boolean(document.getElementById('vm-summary'));  // the VM's page is the one beneath
+    const alone = document.getElementById('vm-panel-alone');  // the page shown, by itself
+    let opener, loads, leaving;
+    const shown = () => body.querySelector('iframe:not(.coming)');
+    const inside = frame => { try { return frame?.contentDocument?.body; } catch { return null; } };
+    const unsaved = () => inside(shown())?.ownerDocument.defaultView.unsavedForms;
+    function close() {
+        leaving = true;
+        bootstrap.Modal.getInstance(dialog)?.hide();
+    }
+    function guarded(then) {
+        if (!unsaved()?.any()) return then();
+        askUnsaved(dialog, () => { unsaved()?.forget(); then(); }, () => shown().contentWindow.focus());
+    }
+    function made(title) {
         const frame = document.createElement('iframe');
-        const address = new URL(link.href);
-        address.searchParams.set('panel', '1');
         frame.title = title;
-        frame.addEventListener('load', () => {
-            body.removeAttribute('aria-busy');
-            let inside;
-            try { inside = frame.contentDocument?.body; } catch { /* not a page of ours */ }
-            if (!inside?.hasAttribute('data-panel')) return location.assign(next);  // it went on to a page that is not shown here, such as the sign-in
-            if (administration) {
-                const address = new URL(frame.contentWindow.location.href);
-                address.searchParams.delete('panel');
-                alone.href = next = address.href;
-                frame.contentDocument.addEventListener('click', event => {
-                    const link = event.target.closest('a[href]');
-                    if (link && !link.target && !link.hasAttribute('download')) next = link.href;
-                });
-                frame.contentDocument.addEventListener('submit', event => {
-                    if (event.target.method === 'post' && !event.defaultPrevented) loads = 2;
-                });
-            } else if (!inside.hasAttribute('data-steps')) loads++;  // one of a form's steps changed nothing yet
-            frame.contentWindow.focus();
-        });
-        frame.addEventListener('panel-close', close);
+        frame.addEventListener('panel-close', event => event.detail?.discard ? close() : bootstrap.Modal.getInstance(dialog)?.hide());
         frame.addEventListener('panel-saved', event => {
             loads = 2;
             if (!event.detail?.goto) return close();
@@ -56,10 +31,92 @@
             frame.remove();
             location.assign(event.detail.goto);
         });
+        return frame;
+    }
+    // a frame of pages that lead to each other; address: the one it is sent to
+    function pages(title, address) {
+        const frame = made(title);
+        const old = shown();
+        let next = address;
+        const place = new URL(address);
+        place.searchParams.set('panel', '1');
+        frame.classList.toggle('coming', Boolean(old));
+        body.querySelector('iframe.coming')?.remove();  // another was asked for before it came
+        frame.addEventListener('load', () => {
+            const root = inside(frame);
+            if (!root?.querySelector(':scope > .panel-pages')) return location.assign(next);  // it is not shown here, such as the sign-in
+            if (old?.isConnected) {
+                const menu = root.querySelector('.admin-menu'), was = inside(old)?.querySelector('.admin-menu');
+                frame.classList.remove('coming');
+                if (menu && was) menu.scrollTop = was.scrollTop;
+                old.remove();
+            }
+            body.removeAttribute('aria-busy');
+            const here = new URL(frame.contentWindow.location.href);
+            here.searchParams.delete('panel');
+            alone.href = next = here.href;
+            frame.contentWindow.focus();
+            frame.contentDocument.addEventListener('click', event => {
+                const link = event.target.closest('a[href]');
+                if (!link || event.defaultPrevented || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey
+                    || link.target || link.hasAttribute('download') || link.getAttribute('href').startsWith('#')) return;
+                const to = new URL(link.href);
+                to.searchParams.delete('panel');
+                if (to.origin !== location.origin) return;
+                event.preventDefault();
+                if (to.hash && to.href.split('#')[0] === here.href.split('#')[0]) return void (frame.contentWindow.location.hash = to.hash);
+                const go = () => pages(title, to.href);
+                if (link.closest('form') && link.classList.contains('btn')) go();  // Cancel
+                else guarded(go);
+            });
+            frame.contentDocument.addEventListener('submit', event => {
+                if (event.target.method === 'post' && !event.defaultPrevented) loads = 2;
+            });
+        });
+        frame.src = place.href;
+        body.append(frame);
+    }
+    document.addEventListener('click', event => {
+        const link = event.target.closest('a[data-vm-panel], a[data-admin-panel], a[data-own-panel]');
+        if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        opener = link;
+        loads = 0;
+        leaving = false;
+        const administration = 'adminPanel' in link.dataset, own = administration || 'ownPanel' in link.dataset;
+        const name = link.dataset.panelName ?? link.textContent.trim();
+        const title = administration ? dialog.dataset.administration : own ? link.dataset.ownPanel
+            : [name, link.dataset.vmPanel].filter(Boolean).join(' · ');
+        dialog.classList.toggle('pages-panel', own);
+        dialog.querySelector('.unsaved-bar')?.remove();
+        alone.hidden = !own;
+        alone.href = link.href;
+        document.getElementById('vm-panel-title').textContent = title;
+        page.href = link.href;
+        page.hidden = own || 'panelName' in link.dataset || Boolean(document.getElementById('vm-summary'));  // the VM's page is the one beneath
         body.setAttribute('aria-busy', 'true');
-        frame.src = address.href;
-        body.replaceChildren(frame);
+        body.replaceChildren();
+        if (own) pages(title, link.href);
+        else {
+            const frame = made(title);
+            const address = new URL(link.href);
+            address.searchParams.set('panel', '1');
+            frame.addEventListener('load', () => {
+                body.removeAttribute('aria-busy');
+                const root = inside(frame);
+                if (!root?.hasAttribute('data-panel')) return location.assign(link.href);  // it went on to a page that is not shown here, such as the sign-in
+                if (!root.hasAttribute('data-steps')) loads++;  // one of a form's steps changed nothing yet
+                frame.contentWindow.focus();
+            });
+            frame.src = address.href;
+            body.replaceChildren(frame);
+        }
         bootstrap.Modal.getOrCreateInstance(dialog).show(link);
+    });
+    dialog.addEventListener('hide.bs.modal', event => {
+        if (event.target !== dialog || leaving || !unsaved()?.any()) return;
+        event.preventDefault();
+        guarded(close);
     });
     dialog.addEventListener('hidden.bs.modal', () => {
         body.replaceChildren();

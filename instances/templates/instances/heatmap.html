@@ -25,6 +25,7 @@
       </div>
     </div>
     {% endfor %}
+    <button type="button" class="btn btn-sm btn-outline-secondary mt-3" id="heat-more" data-less="{% trans "Show fewer" %}" hidden>{% trans "Show all" %}</button>
     {% if not heat.read %}<p class="text-body-secondary mb-0{% if not heat.busiest %} mt-3{% endif %}">{% trans "No VM was read in the last hour. The worker reads the running VMs every five minutes." %}</p>{% endif %}
     <div class="heat-legend mt-3" aria-label="{% trans "Legend" %}">
       <span><i data-step="0"></i><b>&lt; {{ heat.steps.0 }}%</b></span>{% for limit in heat.steps %}<span><i data-step="{{ forloop.counter }}"></i><b>≥ {{ limit }}%</b></span>{% endfor %}

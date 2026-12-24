@@ -4,7 +4,7 @@
 
 {% block title %}{% trans "Backup targets" %}{% endblock %}
 
-{% block page_heading %}<a href="{% url 'vmbackups:index' %}">{% trans "Backups" %}</a> / {% trans "Backup targets" %}{% endblock page_heading %}
+{% block page_heading %}{% if not request.in_panel %}<a href="{% url 'vmbackups:index' %}">{% trans "Backups" %}</a> / {% endif %}{% trans "Backup targets" %}{% endblock page_heading %}
 
 {% block page_heading_extra %}<a class="btn btn-primary btn-sm" href="{% url 'vmbackups:target_new' %}">{% bs_icon 'plus' %} {% trans "New target" %}</a>{% endblock page_heading_extra %}
 

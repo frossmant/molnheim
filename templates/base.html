@@ -41,9 +41,10 @@
     {% endblock navbar %}
 
     {% if request.user.is_authenticated %}{% administration_section request as section %}{% if not request.in_panel %}{% administration_groups request as administration %}{% endif %}{% endif %}
-    <div role="main" id="main" class="container{% if section %} admin-layout{% endif %}{% if branches and user.is_superuser and not request.in_panel %} fleet-layout{% endif %}">
+    <div role="main" id="main" class="container{% if request.own_panel %} panel-pages{% endif %}{% if section %} admin-layout{% endif %}{% if branches and user.is_superuser and not request.in_panel %} fleet-layout{% endif %}">
       {% if branches and user.is_superuser and not request.in_panel %}{% include "fleet_tree.html" %}<div class="fleet-results">{% endif %}
       {% if section %}{% include "administration_menu.html" %}<div class="admin-page">{% endif %}
+      {% if request.own_panel and not section %}{% backup_tabs request as tabs_of_panel %}<nav class="nav nav-tabs mb-3" aria-label="{% trans 'Backups' %}">{% for url, title, open in tabs_of_panel %}<a class="nav-link{% if open %} active{% endif %}"{% if open %} aria-current="page"{% endif %} href="{{ url }}">{{ title }}</a>{% endfor %}</nav>{% endif %}
       {% block page_header %}{# a page with a heading of its own leaves it out #}
       {# the heading first, the page's buttons beside it, or under it on a narrow screen #}
       <div class="page-heading {% if branches %}object-heading {% endif %}d-flex flex-wrap align-items-start justify-content-between column-gap-3 row-gap-2 mb-3">
@@ -103,6 +104,11 @@
     <script src="{% static 'js/panel_feedback.js' %}" data-loading="{% trans 'Loading…' %}"
             data-retry="{% trans 'Retry' %}" data-failed="{% trans 'Could not load this section.' %}"
             data-unavailable="{% trans 'Unavailable' %}" data-stale="{% trans 'Refresh failed. Showing the last available data.' %}"></script>
+    <template id="unsaved-bar"><div class="unsaved-bar" role="alertdialog" aria-label="{% trans 'Unsaved changes' %}">
+      <span>{% trans "You have changes that are not saved." %}</span>
+      <button type="button" class="btn btn-sm btn-primary" data-stay>{% trans "Keep editing" %}</button>
+      <button type="button" class="btn btn-sm btn-outline-danger" data-discard>{% trans "Discard them" %}</button></div></template>
+    <script src="{% static 'js/unsaved.js' %}"></script>
     <!-- Table sorting -->
     <script src="{% static 'js/tablesort.min.js' %}"></script>
     <script src="{% static 'js/tablesort.number.min.js' %}"></script>

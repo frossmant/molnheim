@@ -72,6 +72,8 @@ GROUPS = [
         (gettext_noop("A host is short of"), ["HOST_CPU_LIMIT", "HOST_MEMORY_LIMIT", "HOST_STORAGE_LIMIT"]),
     ]),
 ]
+# what a choice is called; the others are said as they are
+CHOICES = {"VIEW_INSTANCES_LIST_STYLE": {"grouped": gettext_noop("Group by host"), "nongrouped": gettext_noop("One list")}}
 # a tab's former names, in links and bookmarks
 FORMER = {"new-vm-defaults": "virtual-machines", "disks": "virtual-machines", "clones": "virtual-machines",
           "vm-access-and-owners": "virtual-machines", "snapshots-and-jobs": "jobs-and-history",
@@ -83,6 +85,10 @@ def refusal(setting, value):
     if len(value) > AppSettings._meta.get_field("value").max_length:
         return _("%(setting)s takes at most %(length)s characters") % {
             "setting": _(setting.name), "length": AppSettings._meta.get_field("value").max_length}
+    if setting.key == "BOOTSTRAP_THEME":
+        from .context_processors import THEMES
+
+        return None if value in THEMES else _("Unknown theme: %(theme)s") % {"theme": value}
     if setting.key in NUMBERS:
         low, high = NUMBERS[setting.key]
         if not (value.isascii() and value.isdigit() and len(value) <= 10 and low <= int(value) <= high):
@@ -110,25 +116,11 @@ def combined_refusal(values):
 def appsettings(request):
     """The settings, in tabs; a tab's form saves its changed settings,
     or none of them when one is refused."""
-    bootstrap_theme = AppSettings.objects.get(key="BOOTSTRAP_THEME")
     from .context_processors import DARK_THEMES, THEMES as themes_list
-    # the theme has its own form
-    settings_by_key = {s.key: s for s in AppSettings.objects.exclude(key="BOOTSTRAP_THEME")}
+    settings_by_key = {s.key: s for s in AppSettings.objects.all()}
+    bootstrap_theme = settings_by_key["BOOTSTRAP_THEME"]
 
     if request.method == "POST":
-        if "BOOTSTRAP_THEME" in request.POST:
-            theme = request.POST.get("BOOTSTRAP_THEME", "")
-            if theme not in themes_list:
-                messages.error(request, _("Unknown theme: %(theme)s") % {"theme": theme})
-                return HttpResponseRedirect(request.get_full_path())
-            if theme != bootstrap_theme.value:
-                with audit(request, None, "Setting Theme", f"change to {theme}"):
-                    bootstrap_theme.value = theme
-                    bootstrap_theme.save()
-            msg = _("Theme is changed. Now: %(theme)s") % {"theme": theme}
-            messages.success(request, msg)
-            return HttpResponseRedirect(request.get_full_path())
-
         # a field counts as changed against the value the page showed (was-KEY): one left
         # as it was does not undo what another administrator saved meanwhile
         posted = sorted(((s, request.POST[s.key]) for s in settings_by_key.values() if s.key in request.POST),
@@ -160,12 +152,13 @@ def appsettings(request):
             except (DatabaseError, OperationError) as err:  # the audit row records it as failed
                 messages.error(request, err)
             else:
-                messages.success(request, _("Saved: %(settings)s") % {"settings": ", ".join(s.name for s, _v in changed)})
+                messages.success(request, _("Saved: %(settings)s") % {"settings": ", ".join(_(s.name) for s, _v in changed)})
         elif not refusals:
             messages.info(request, _("Nothing changed"))
         return HttpResponseRedirect(request.get_full_path())
 
-    settings_by_key.pop("PANEL_LANGUAGE", None)
+    for key in ("BOOTSTRAP_THEME", "PANEL_LANGUAGE"):  # General has them under Appearance
+        settings_by_key.pop(key, None)
     tabs = {}
     for title, sections in GROUPS:
         shown = [(heading, [settings_by_key.pop(key) for key in keys if key in settings_by_key]) for heading, keys in sections]
@@ -182,6 +175,8 @@ def appsettings(request):
     for _heading, items in sections:
         for setting in items:
             setting.bounds = NUMBERS.get(setting.key)
+            named = CHOICES.get(setting.key, {})
+            setting.options = [(choice, named.get(choice, choice)) for choice in setting.choices_as_list()]
     from computes.models import Compute
     from vrtManager.connection import CONN_SSH
 

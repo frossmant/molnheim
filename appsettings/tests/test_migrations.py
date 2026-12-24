@@ -72,6 +72,7 @@ class ChoicesFixTestCase(TestCase):
 
 descriptions = importlib.import_module("appsettings.migrations.0021_setting_descriptions")
 vnc_and_nic = importlib.import_module("appsettings.migrations.0025_vnc_console_and_nic_descriptions")
+plainer_names = importlib.import_module("appsettings.migrations.0039_plainer_names")
 repair_numbers = importlib.import_module("appsettings.migrations.0026_repair_number_settings")
 
 
@@ -80,7 +81,8 @@ class DescriptionsTestCase(TestCase):
         limit = AppSettings._meta.get_field("description").max_length
         removed = {"VIEW_INSTANCE_DETAIL_BOTTOM_BAR", "ALLOW_INSTANCE_MULTIPLE_OWNER"}  # by 0023 and 0034
         # as the last migration that describes a setting says
-        for key, text in {**descriptions.DESCRIPTIONS, **vnc_and_nic.DESCRIPTIONS}.items():
+        renamed = {key: new[1] for key, (new, _old) in plainer_names.NAMES.items()}
+        for key, text in {**descriptions.DESCRIPTIONS, **vnc_and_nic.DESCRIPTIONS, **renamed}.items():
             with self.subTest(key=key):
                 self.assertLessEqual(len(text), limit)
                 if key not in removed:

@@ -86,7 +86,7 @@ def _working(items):
         vm = _vm(item) if item["kind"] != "jobs" else None  # a failed one is told of, whatever works on its VM now
         item["job"] = job = active.get(instance_key(vm.uuid)) if vm else None
         if job:
-            job.action, job.percent = action_of(job), percent_done(job.progress_done, job.progress_total)
+            job.action, job.percent = gettext(action_of(job)), percent_done(job.progress_done, job.progress_total)
     return items
 
 
@@ -254,7 +254,7 @@ def attention(request):
             elif kind == "compute":
                 op.host = next((h for h in hosts.values() if str(h.pk) == key), None)
         op.critical = op.state == Operation.UNCERTAIN or op.kind == "backup.create"
-        op.action, op.display = action_of(op), shown_label(op, request.user)
+        op.action, op.display = gettext(action_of(op)), shown_label(op, request.user)
     items = _working(listed(rows, outage))
     known = HostAlarm.objects.select_related("compute", "acknowledged_by")
     return render(request, "attention.html", {

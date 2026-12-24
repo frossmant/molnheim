@@ -9,9 +9,10 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST
 
 from admin.decorators import superuser_only
+from computes import hardware, writeback
 from computes.apart import broken
 from computes.models import Compute
-from logs.audit import audit_vm
+from logs.audit import audit, audit_vm
 from operations.claims import instance_key
 from operations.jobs import action_of
 from operations.models import Operation
@@ -30,6 +31,7 @@ KINDS = {
     "alarms": (_("Host alarm"), None),
     "jobs": (_("Failed job"), None),
     "filling": (_("Storage pool soon full"), None),
+    "unwritten": (_("No limit for unwritten data"), None),
     "together": (_("To be kept on different hosts"), "warning"),
     "unprotected": (_("Missing or overdue backup"), None),
     "agents": (_("Guest agent"), "warning"),
@@ -46,13 +48,15 @@ def _level(kind, row, outage):
         return "critical" if row.critical else "warning"
     if kind == "filling":
         return "critical" if row["left"] <= 7 else "warning"
+    if kind == "unwritten":
+        return "warning" if row["backs_up"] else "notice"
     return "warning" if row.overdue else "notice"  # unprotected
 
 
 def _host(kind, row):
     if kind == "jobs":
         return row.host
-    if kind in ("filling", "together"):
+    if kind in ("filling", "together", "unwritten"):
         return row["host"]
     return row.vm.compute if kind == "unprotected" else row.compute
 
@@ -103,6 +107,7 @@ def found():
         "disks": _vms(disk_acknowledged=False).exclude(disk_warning=""),
         "filling": filling(),
         "together": broken(),
+        "unwritten": writeback.unlimited(),
         "snapshots": _vms(oldest_snapshot__lt=timezone.now() - SNAPSHOT_OLD).filter(
             Q(snapshots_acknowledged=None) | ~Q(snapshots_acknowledged=F("oldest_snapshot"))).select_related("compute"),
         "unprotected": _unprotected(),
@@ -144,7 +149,8 @@ def attention(request):
         op.critical = op.state == Operation.UNCERTAIN or op.kind == "backup.create"
         op.action, op.display = action_of(op), shown_label(op, request.user)
     return render(request, "attention.html", {
-        "items": _working(listed(rows, outage)), "totals": totals, "total": sum(totals.values()), "jobs": len(rows["jobs"])})
+        "items": _working(listed(rows, outage)), "totals": totals, "total": sum(totals.values()), "jobs": len(rows["jobs"]),
+        "writeback_commands": writeback.commands(), "hosts_read": sum(map(hardware.enabled, hosts.values())), "hosts_all": len(hosts)})
 
 
 @superuser_only
@@ -154,4 +160,14 @@ def acknowledge_snapshots(request, pk):
     vm = get_object_or_404(Instance, pk=pk, is_template=False)
     with audit_vm(request, vm, "acknowledge old snapshots"):
         Instance.objects.filter(pk=pk).update(snapshots_acknowledged=vm.oldest_snapshot)
+    return redirect("attention")
+
+
+@superuser_only
+@require_POST
+def acknowledge_unwritten(request, pk):
+    """Until the host has another setting."""
+    host = get_object_or_404(Compute, pk=pk, writeback__isnull=False)
+    with audit(request, host, f"Compute {host.name}", "acknowledge unwritten data limit"):
+        Compute.objects.filter(pk=pk).update(writeback_accepted=writeback.sign(host.writeback))
     return redirect("attention")

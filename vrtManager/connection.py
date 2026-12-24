@@ -135,11 +135,13 @@ _request = threading.local()  # in a web request: the connection it counts on (H
 def _request_started(**kwargs):
     _leave_host()  # a request that ended without request_finished (an error outside Django's handling)
     _request.active = True
+    _request.reads = (kwargs.get("environ") or {}).get("REQUEST_METHOD") in ("GET", "HEAD")
+    _request.working = None
 
 
 def _request_finished(**kwargs):
     _leave_host()
-    _request.active = False
+    _request.active = _request.reads = False
 
 
 def _leave_host():
@@ -184,6 +186,36 @@ def other_hosts():
     finally:
         if held is not None:
             _count_on(held)
+
+
+def working_vms():
+    """The UUIDs of the VMs a job works on; the application sets its own (instances.apps)."""
+    return frozenset()
+
+
+def _not_waited_for():
+    """While a page is read: working_vms, asked once a request. A change and a job read what is, however long it takes."""
+    if not getattr(_request, "reads", False):
+        return frozenset()
+    if _request.working is None:
+        _request.working = working_vms()
+    return _request.working
+
+
+def definition(dom, flags=0):
+    """The XML of a domain as it runs. For a page, of a VM a job works on the saved one: QEMU has a part in the
+    running one and may not answer for as long as the job writes to slow storage."""
+    working = _not_waited_for()
+    return dom.XMLDesc(flags | libvirt.VIR_DOMAIN_XML_INACTIVE if working and dom.UUIDString() in working else flags)
+
+
+def refresh_pool(pool):
+    """Reads the pool's files anew. Not for a page while a job works on a VM of its host: on NFS that waits until
+    what the job wrote is sent."""
+    working = _not_waited_for()
+    if working and any(dom.UUIDString() in working for dom in pool.connect().listAllDomains(libvirt.VIR_CONNECT_LIST_DOMAINS_ACTIVE)):
+        return 0
+    return pool.refresh(0)
 
 
 request_started.connect(_request_started, dispatch_uid="vrtManager.connection.request_started")
@@ -1254,7 +1286,7 @@ class wvmConnect(object):
                 if busy and dom.UUIDString() in busy and dom.isPersistent():
                     yield dom.name(), [etree.fromstring(dom.XMLDesc(libvirt.VIR_DOMAIN_XML_INACTIVE))]
                     continue
-                xmls = [dom.XMLDesc(0)]
+                xmls = [definition(dom)]
                 if not running_only and dom.isPersistent():
                     xmls.append(dom.XMLDesc(libvirt.VIR_DOMAIN_XML_INACTIVE))
             except libvirtError as err:
@@ -1291,7 +1323,7 @@ class wvmConnect(object):
                 for path in paths:
                     users.setdefault(path, set()).add(name)
 
-            live, config = (etree.fromstring(dom.XMLDesc(flags)) for flags in (0, libvirt.VIR_DOMAIN_XML_INACTIVE))
+            live, config = etree.fromstring(definition(dom)), etree.fromstring(dom.XMLDesc(libvirt.VIR_DOMAIN_XML_INACTIVE))
             use(self._source_paths(live) + self._source_paths(config))
             # a running disk's definition has its backing chain; the others' volumes have it
             unread.update(set(UNREAD_DISKS(config)) - (set(UNREAD_DISKS(live)) if dom.isActive() else set()))
@@ -1327,7 +1359,7 @@ class wvmConnect(object):
                         "checked; start the pool first"), pool=pool.name())
                 continue
             with contextlib.suppress(libvirtError):
-                pool.refresh(0)
+                refresh_pool(pool)
             for vol in pool.listAllVolumes():
                 # only a volume removed meanwhile is skipped: one that cannot
                 # be read may still keep a backing file

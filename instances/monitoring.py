@@ -16,7 +16,7 @@ from django.utils import timezone
 from libvirt import VIR_CONNECT_LIST_STORAGE_POOLS_ACTIVE, libvirtError
 
 from appsettings.models import AppSettings
-from computes import diagnostics, hardware
+from computes import diagnostics, hardware, writeback
 from computes.models import Compute
 from operations.alerts import alert
 from operations.utils import say
@@ -266,7 +266,9 @@ def sample():
             if answered:
                 answers[host.pk] = values
             if answered and hardware.enabled(host):
-                probes[host.pk] = hardware.collect(host)
+                probe = hardware.collect(host)
+                writeback.note(host, probe.pop("writeback", None))
+                probes[host.pk] = probe
             if answered:
                 sample_guests(host, busy)
                 usage.note_pools(host)

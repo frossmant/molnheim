@@ -45,7 +45,7 @@ from xml.etree import ElementTree
 from lxml import etree
 
 from vrtManager import util
-from vrtManager.connection import wvmConnect
+from vrtManager.connection import definition, wvmConnect
 from vrtManager.nodedevs import pci_address, pci_label, usb_selector, usb_selector_label
 
 from vrtManager.storage import wvmStorage, wvmStorages
@@ -325,7 +325,7 @@ class wvmInstance(PowerMixin, StorageMixin, NetworkMixin, SnapshotsMixin, Clonin
         return cache[key]
 
     def _XMLDesc(self, flag):
-        return self._cached(("xml", flag), lambda: self.instance.XMLDesc(flag))
+        return self._cached(("xml", flag), lambda: definition(self.instance, flag))
 
     def _defineXML(self, xml):
         if self._read_cache is not None:

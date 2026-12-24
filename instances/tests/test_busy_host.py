@@ -12,6 +12,7 @@ from instances.activity import busy_vms
 from instances.models import HostAlarm, HostSample, Instance
 from operations.claims import instance_key
 from operations.models import Claim, Operation
+from vrtManager import connection
 from vrtManager.connection import wvmConnect
 from vrtManager.domstats import domain_stats
 from vrtManager.instance import wvmInstance
@@ -78,6 +79,30 @@ class SlowHostTests(TestCase):
         with patch.object(wvmStorages, "get_storages", return_value=["p"]), patch.object(wvmStorages, "get_storage", return_value=pool):
             self.assertEqual(storages.get_storages_info(measure=False)[0]["free"], 6)
             pool.refresh.assert_not_called()
+
+    def test_a_page_reads_the_saved_definition_and_a_change_the_running_one(self):
+        one = MagicMock(**{"UUIDString.return_value": "vm-1"})
+        pool = MagicMock(**{"connect.return_value.listAllDomains.return_value": [one], "refresh.return_value": 0})
+        op = Operation.objects.create(kind="backup.create", resource=instance_key("vm-1"), state=Operation.RUNNING)
+        Claim.objects.create(operation=op, resource=instance_key("vm-1"), mode=Claim.EXCLUSIVE)
+        for method, flags, refreshed in (("GET", libvirt.VIR_DOMAIN_XML_INACTIVE, False), ("POST", 0, True), (None, 0, True)):
+            one.XMLDesc.reset_mock()
+            pool.refresh.reset_mock()
+            if method:
+                connection._request_started(environ={"REQUEST_METHOD": method})
+            try:
+                connection.definition(one)
+                connection.refresh_pool(pool)
+            finally:
+                connection._request_finished()
+            one.XMLDesc.assert_called_once_with(flags)
+            self.assertEqual(pool.refresh.called, refreshed, method)
+        Claim.objects.all().delete()
+        connection._request_started(environ={"REQUEST_METHOD": "GET"})
+        self.addCleanup(connection._request_finished)
+        one.XMLDesc.reset_mock()
+        connection.definition(one)
+        one.XMLDesc.assert_called_once_with(0)
 
     def test_a_host_that_answered_in_part_is_not_offline(self):
         stuck = threading.Event()

@@ -18,7 +18,7 @@ from storages.views import storage_pools
 from console.views import console
 from molnheim.metrics import metrics
 from instances import forecast, remediation, rule_views, tuning, workspace
-from instances.attention import acknowledge_snapshots, attention
+from instances.attention import acknowledge_snapshots, acknowledge_unwritten, attention
 from instances.dashboard import alarms, dashboard, diagnostics
 from operations import views as operations_views
 
@@ -37,6 +37,7 @@ urlpatterns = [
     path("tuning/", tuning.tuning, name="tuning"),
     path("tuning/storage/", forecast.storage, name="storage_forecast"),
     path("attention/snapshots/<int:pk>/", acknowledge_snapshots, name="acknowledge_snapshots"),
+    path("attention/unwritten/<int:pk>/", acknowledge_unwritten, name="acknowledge_unwritten"),
     path("tuning/host-qemu/", tuning.host_qemu, name="tuning_host_qemu"),
     path("tuning/rules/", rule_views.rules_list, name="health_rules"),
     path("tuning/rules/new/", rule_views.edit, name="health_rule_new"),

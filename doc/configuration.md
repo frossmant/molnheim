@@ -314,6 +314,8 @@ Use **Dashboard → Host health → Hardware sensors** or the host’s **Diagnos
 - `ipmiutil lan` supplies only interface mode, address assignment mode and serial-over-LAN status. `ipmitool` also provides manufacturer, model, FRU checksum, chassis faults, BMC firmware, controller availability, supported capabilities and system event log (SEL) usage where available. SEL overflow or use at 90% or more raises a warning.
 - Probes use fixed read commands with Linux `timeout` and `head`. The dashboard keeps up to 128 numeric readings per sample. No controller accounts, addresses, serial numbers or raw command output are saved. Molnheim never changes BMC settings, clears logs or issues IPMI power commands.
 
+The same probe reads how much written data the host may keep in memory (`vm.dirty_bytes` or `vm.dirty_ratio`). **Health** lists a host with NFS storage where that is more than 1 GiB, and shows the commands that set a limit. While a backup is written to NFS, asking for the size of its file waits until all of that data is sent, and libvirt waits with it. Molnheim does not change the setting itself.
+
 On the dashboard, select one or more hosts and choose **Apply** to compare their resource history. **All hosts** resets the selection.
 
 ### Live host statistics

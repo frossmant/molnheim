@@ -15,7 +15,7 @@ from libvirt import (
 )
 
 from vrtManager import hostifaces, util
-from vrtManager.connection import wvmConnect
+from vrtManager.connection import definition, wvmConnect
 
 # a link speed the kernel gives when it does not know one
 UNKNOWN_SPEEDS = ("0", "4294967295", "-1")
@@ -293,7 +293,7 @@ class wvmInterface(wvmConnect):
         cards = []
         for dom in self.wvm.listAllDomains(VIR_CONNECT_LIST_DOMAINS_ACTIVE):
             try:
-                tree = ElementTree.fromstring(dom.XMLDesc(0))
+                tree = ElementTree.fromstring(definition(dom))
             except libvirtError as err:  # a VM stopped or undefined meanwhile is not on it
                 if err.get_error_code() != VIR_ERR_NO_DOMAIN:
                     raise

@@ -19,7 +19,7 @@ from libvirt import (
 from lxml import etree
 from vrtManager import util
 
-from vrtManager.connection import wvmConnect
+from vrtManager.connection import definition, wvmConnect
 
 
 def network_size(subnet, dhcp=None):
@@ -295,7 +295,7 @@ class wvmNetwork(wvmConnect):
         vms = []
         for dom in self.wvm.listAllDomains():
             try:
-                on_it = cards(dom.XMLDesc(0)) if dom.isActive() else []
+                on_it = cards(definition(dom)) if dom.isActive() else []
                 connected = bool(on_it)
                 if not connected:
                     on_it = cards(dom.XMLDesc(VIR_DOMAIN_XML_INACTIVE))

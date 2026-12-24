@@ -199,6 +199,9 @@ class Compute(Model):
     datacenter = CharField(max_length=80, blank=True, null=True, editable=False)
     customer = CharField(max_length=80, blank=True, default="", editable=False)
     iso_pool = CharField(max_length=255, default="iso", editable=False)
+    # how much written data it may keep in memory, as last read over SSH, and the setting an administrator keeps (computes.writeback)
+    writeback = JSONField(null=True, editable=False)
+    writeback_accepted = CharField(max_length=40, blank=True, default="", editable=False)
     cluster = CharField(max_length=80, blank=True, default="", editable=False)
 
     @property

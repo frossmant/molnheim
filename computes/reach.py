@@ -8,6 +8,7 @@ import os
 from django.utils.translation import gettext_lazy as _
 from lxml import etree
 from libvirt import VIR_DOMAIN_XML_INACTIVE, libvirtError
+from vrtManager.connection import definition
 from vrtManager.network import migration_requirements
 from vrtManager.instance import file_disks, wvmInstances
 from vrtManager.instance.migration import qemu_of, refuse_unmovable
@@ -51,7 +52,7 @@ class Reach:
         if instance.pk not in self.directories:
             try:
                 domain = instance.proxy.instance
-                xmls = (domain.XMLDesc(0), domain.XMLDesc(VIR_DOMAIN_XML_INACTIVE))
+                xmls = (definition(domain), domain.XMLDesc(VIR_DOMAIN_XML_INACTIVE))
                 refuse_unmovable(domain, instance.info[0] if instance.info else None, xmls)
                 self.qemus[instance.pk] = list(dict.fromkeys(map(qemu_of, xmls)))
                 self.cards[instance.pk] = [card for xml in xmls for card in etree.fromstring(xml).findall("devices/interface")]

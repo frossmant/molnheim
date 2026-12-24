@@ -46,5 +46,10 @@ class InstancesConfig(AppConfig):
     verbose_name = "Instances"
 
     def ready(self):
+        from vrtManager import connection
+
+        from .activity import busy_vms
+
+        connection.working_vms = busy_vms
         post_migrate.connect(migrate_can_clone_instances, sender=self)
         post_migrate.connect(apply_passwordless_console, sender=self)

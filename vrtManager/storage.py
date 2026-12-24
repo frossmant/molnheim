@@ -5,7 +5,7 @@ import hashlib
 import libvirt
 from lxml import etree
 from vrtManager import util
-from vrtManager.connection import wvmConnect
+from vrtManager.connection import refresh_pool, wvmConnect
 
 # pools whose volumes are files: they take any image format
 FILE_POOL_TYPES = ("dir", "fs", "netfs")
@@ -79,7 +79,7 @@ class wvmStorages(wvmConnect):
         refresh_failed = False
         if stg_status and measure:
             try:
-                stg.refresh(0)
+                refresh_pool(stg)
             except libvirt.libvirtError:
                 refresh_failed = True
         doc = etree.fromstring(stg.XMLDesc(0))
@@ -327,7 +327,7 @@ class wvmStorage(wvmConnect):
         return util.get_xml_path(vol_xml, "/volume/@type")
 
     def refresh(self):
-        return self.pool.refresh(0)
+        return refresh_pool(self.pool)
 
     def get_volume_details(self, volname):
         """The volume's details (volume_details), the pool refreshed first."""

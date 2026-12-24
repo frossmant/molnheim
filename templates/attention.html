@@ -22,6 +22,12 @@
     {% elif item.kind == "filling" %}
         <strong>{{ row.name }}</strong> <span class="health-place">{% for host in row.hosts %}{{ host.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</span>
         <div class="small">{{ item.name }} · {% blocktrans count counter=row.left with percent=row.percent %}{{ percent }}% used, full in {{ counter }} day at this pace{% plural %}{{ percent }}% used, full in {{ counter }} days at this pace{% endblocktrans %}</div>
+    {% elif item.kind == "unwritten" %}
+        <a class="fw-semibold" href="{% url 'overview' row.host.pk %}">{{ row.host.name }}</a>
+        <div class="small">{{ item.name }} · {% blocktrans with size=row.most|binary_size %}Up to {{ size }} written to NFS storage can wait in the host's memory. Large writes, such as a backup, can then keep libvirt from answering for minutes.{% endblocktrans %}</div>
+        <details class="small"><summary>{% trans "How to set a limit" %}</summary>
+            <p class="my-1">{% trans "Run this on the host as root. It works at once, without a restart, and is kept when the host restarts. This finding goes away at the next reading." %}</p>
+            <pre class="border rounded p-2 mb-0 user-select-all">{{ writeback_commands }}</pre></details>
     {% elif item.kind == "together" %}
         <strong>{{ row.rule.name }}</strong> <span class="health-place">{{ row.host.name }}</span>
         <div class="small">{% blocktrans with host=row.host.name %}Together on {{ host }}:{% endblocktrans %} {% for vm in row.vms %}<a href="{% url 'instances:instance' vm.pk %}#migrate">{{ vm.name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</div>
@@ -50,6 +56,8 @@
             <button class="btn btn-sm btn-outline-secondary" name="action" value="ack">{% trans "Acknowledge" %}</button></form>
     {% elif item.kind == "filling" %}
         <a class="btn btn-sm btn-outline-primary" href="{% url 'storage_forecast' %}">{% trans "Storage forecast" %}</a>
+    {% elif item.kind == "unwritten" %}
+        <form method="post" action="{% url 'acknowledge_unwritten' row.host.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-secondary">{% trans "Acknowledge" %}</button></form>
     {% elif item.kind == "together" %}
         <a class="btn btn-sm btn-outline-primary" href="{% url 'balance' %}?site={{ row.rule.cluster.datacenter|urlencode }}&amp;customer={{ row.rule.cluster.customer|urlencode }}&amp;cluster={{ row.rule.cluster.name|urlencode }}">{% trans "Balance" %}</a>
     {% elif item.kind == "unprotected" %}
@@ -77,6 +85,7 @@
     <span class="ms-md-auto">{% trans "VMs are read every five minutes." %}</span>
 </div>
 {% endif %}
+{% if hosts_read < hosts_all %}<p class="small text-body-secondary mt-2 mb-0">{% blocktrans with read=hosts_read all=hosts_all %}Hardware and the limit for unwritten data are checked on {{ read }} of {{ all }} hosts: those named in MOLNHEIM_HARDWARE_HOSTS.{% endblocktrans %}</p>{% endif %}
 {% include "vm_panel.html" %}
 {% endblock %}
 {% block script %}{% if total %}<script defer src="{% static 'js/poll.js' %}"></script><script defer src="{% static 'js/attention.js' %}"></script>{% endif %}{% endblock %}

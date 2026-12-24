@@ -4,8 +4,9 @@
 
 ### Fixes
 
+- Tell on the Health page which hosts with NFS storage have no low limit for unwritten data (`vm.dirty_bytes`), with the commands that set one. A backup could fill many GiB of a host's memory, and libvirt then waited until the NAS had it all. It is read over SSH from the hosts in `MOLNHEIM_HARDWARE_HOSTS`.
 - Leave the vCPUs and Memory size columns out of the VM lists: the CPU and Memory columns show both. The host is not repeated under the name while its column is shown.
-- Do not show a host as unreachable while one of its VMs is slow to answer. A backup to slow storage can keep QEMU from answering for minutes; the panel no longer asks a VM for anything its QEMU must answer while a job works on it, does not measure the host's storage meanwhile, and keeps what the host itself told. The host's pages open at once.
+- Do not show a host as unreachable while one of its VMs is slow to answer. A backup to slow storage can keep QEMU from answering for minutes; the panel no longer asks a VM for anything its QEMU must answer while a job works on it, does not measure the host's storage meanwhile, and keeps what the host itself told. The host's pages open at once, also those of its pools, devices and network filters.
 - Go on with a backup whose progress libvirt cannot tell for a while.
 - Show each part of a dashboard level in a row of its own: its summary, then graphs of its CPU and memory over 24 hours and its storage over 30 days. The hosts have meters, with their CPUs and memory.
 - Show a heatmap of the virtual machines' CPU or memory on the dashboard: the busiest of all, or those of the organization, site or cluster chosen.

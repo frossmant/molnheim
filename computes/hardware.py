@@ -222,12 +222,14 @@ def probe(host, script, timeout):
 def collect(host):
     if not enabled(host):
         return {}
-    text, error = probe(host, REMOTE, timeout=24)
+    from computes import writeback
+
+    text, error = probe(host, writeback.READ + REMOTE, timeout=24)
     if error:
         return {"error": error}
     rows = parse(text)
     info = controller(text)
-    data = {"readings": rows, "controller": info, "faults": faults(info)}
+    data = {"readings": rows, "controller": info, "faults": faults(info), "writeback": writeback.parse(text)}
     if not rows:
         data["error"] = "No numeric readings. Check tools, timeout and sensor permissions."
     return data

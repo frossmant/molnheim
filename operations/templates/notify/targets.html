@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% load i18n common_tags %}
 {% block title %}{% trans "Notifications" %}{% endblock %}
-{% block page_heading %}{% trans "Administration" %}{% endblock %}
+{% block page_heading %}{% trans "Notifications" %}{% endblock %}
 {% block page_heading_extra %}{% if request.user.is_superuser %}<a class="btn btn-outline-secondary btn-sm" href="{% url 'alarms' %}">{% trans "Notification history" %}</a>{% endif %}
 <a class="btn btn-outline-secondary btn-sm" href="{% url 'appsettings' %}?section=monitoring">{% trans "Host limits" %}</a>{% endblock %}
 {% block content %}

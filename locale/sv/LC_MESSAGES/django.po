@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Molnheim 0.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 15:06+0000\n"
+"POT-Creation-Date: 2026-12-24 15:19+0000\n"
 "PO-Revision-Date: 2026-12-22 20:52+0100\n"
 "Last-Translator: Molnheim\n"
 "Language-Team: sv\n"
@@ -37,7 +37,7 @@ msgstr "Godkänd. Gå tillbaka till appen."
 msgid "Request declined."
 msgstr "Begäran avvisades."
 
-#: accounts/forms.py:24 admin/templates/admin/logs.html:41
+#: accounts/forms.py:24 admin/templates/admin/logs.html:40
 #: admin/templates/admin/user_list.html:24
 #: admin/templates/admin/user_list.html:34
 #: instances/templates/add_instance_owner_block.html:17
@@ -48,7 +48,7 @@ msgid "User"
 msgstr "Användare"
 
 #: accounts/forms.py:24 accounts/templates/profile.html:107
-#: admin/templates/admin/logs.html:43 instances/templates/instance.html:9
+#: admin/templates/admin/logs.html:41 instances/templates/instance.html:9
 #: operations/notify.py:56 power/templates/power/index.html:31
 #: templates/fleet_tree.html:6 templates/health_filters.html:21
 #: templates/storage_forecast.html:23
@@ -102,7 +102,8 @@ msgstr "Ögonblicksbilder"
 #: instances/templates/instances/scheduled.html:34
 #: instances/templates/instances/snapshot_schedules.html:5
 #: templates/fleet_context.html:7 templates/fleet_context.html:18
-#: templates/panel_backup.html:3 vmbackups/templates/vmbackups/files.html:4
+#: templates/navbar.html:35 templates/panel_backup.html:3
+#: vmbackups/templates/vmbackups/files.html:4
 #: vmbackups/templates/vmbackups/index.html:9
 #: vmbackups/templates/vmbackups/index.html:11
 #: vmbackups/templates/vmbackups/policies.html:8
@@ -448,10 +449,10 @@ msgstr "Ändra mallar"
 #: instances/templates/instances/host_link.html:7
 #: instances/templates/instances/host_link.html:9
 #: instances/templates/instances/overview.html:4 instances/workspace.py:435
-#: operations/events.py:21 templates/api_docs.html:18
-#: templates/fleet_branch.html:21 templates/fleet_context.html:5
-#: templates/fleet_context.html:13 templates/inventory_branch.html:8
-#: templates/navbar.html:36
+#: molnheim/common_tags.py:61 operations/events.py:21
+#: templates/api_docs.html:18 templates/fleet_branch.html:21
+#: templates/fleet_context.html:5 templates/fleet_context.html:13
+#: templates/inventory_branch.html:8 templates/navbar.html:40
 msgid "Virtual machines"
 msgstr "Virtuella maskiner"
 
@@ -843,7 +844,7 @@ msgstr "API-tokens"
 msgid "Add VM"
 msgstr "Lägg till VM"
 
-#: accounts/templates/account.html:78 admin/templates/admin/logs.html:42
+#: accounts/templates/account.html:78 admin/templates/admin/logs.html:41
 #: computes/templates/computes/list.html:66 instances/rules.py:198
 #: instances/templates/alarms.html:15 instances/templates/allinstances.html:96
 #: instances/templates/allinstances_index_nongrouped.html:9
@@ -974,7 +975,7 @@ msgid "Save and continue"
 msgstr "Spara och fortsätt"
 
 #: accounts/templates/accounts/change_password_form.html:79
-#: templates/navbar.html:84
+#: templates/navbar.html:88
 msgid "Log out"
 msgstr "Logga ut"
 
@@ -1011,13 +1012,13 @@ msgstr "Logga ut"
 #: nwfilters/templates/create_nwfilter_block.html:33
 #: nwfilters/templates/nwfilter.html:184 nwfilters/templates/nwfilters.html:91
 #: operations/templates/notify/target.html:53
-#: patches/templates/patches/index.html:40 power/templates/power/ups.html:11
+#: patches/templates/patches/index.html:40 power/templates/power/ups.html:10
 #: storages/templates/create_stg_block.html:177
 #: storages/templates/create_stg_vol_block.html:36
 #: storages/templates/create_stg_vol_block.html:69
 #: storages/templates/create_stg_vol_block.html:102
 #: storages/templates/shared_pools.html:79 storages/templates/storage.html:235
-#: templates/base.html:86 templates/common/confirm_delete.html:25
+#: templates/base.html:85 templates/common/confirm_delete.html:25
 #: templates/common/form.html:27 templates/fleet_tree.html:11
 #: templates/fleet_tree.html:28 templates/fleet_tree.html:41
 #: templates/health_rule.html:41 templates/placement.html:21
@@ -1391,7 +1392,7 @@ msgid "No passkeys."
 msgstr "Inga passnycklar."
 
 #: accounts/templates/profile.html:7 accounts/templates/profile.html:9
-#: templates/api_docs.html:16 templates/navbar.html:76
+#: templates/api_docs.html:16 templates/navbar.html:80
 msgid "Profile"
 msgstr "Profil"
 
@@ -1411,7 +1412,7 @@ msgstr "Logga ut andra sessioner"
 msgid "Two-factor sign-in is on."
 msgstr "Tvåfaktorsinloggning är på."
 
-#: accounts/templates/profile.html:56 appsettings/templates/appsettings.html:18
+#: accounts/templates/profile.html:56 appsettings/templates/appsettings.html:13
 msgid "Appearance"
 msgstr "Utseende"
 
@@ -1449,7 +1450,7 @@ msgstr "I mörkt läge"
 
 #: accounts/templates/profile.html:73 accounts/templates/profile.html:83
 #: accounts/templates/profile.html:113
-#: appsettings/templates/appsettings.html:101
+#: appsettings/templates/appsettings.html:96
 #: computes/templates/computes/form.html:74
 #: instances/templates/instances/cloud_template.html:11
 #: instances/templates/instances/edit_instance_volume.html:113
@@ -1474,7 +1475,7 @@ msgstr "I mörkt läge"
 #: networks/templates/network.html:406 networks/templates/network.html:445
 #: nwfilters/templates/nwfilter.html:159
 #: operations/templates/notify/target.html:51
-#: patches/templates/patches/settings.html:12 power/templates/power/ups.html:11
+#: patches/templates/patches/settings.html:12 power/templates/power/ups.html:10
 #: storages/templates/shared_pools.html:80 templates/common/form.html:28
 #: templates/fleet_tree.html:33 templates/health_rule.html:41
 #: templates/panel_backup.html:35 templates/placement.html:80
@@ -1484,7 +1485,7 @@ msgid "Save"
 msgstr "Spara"
 
 #: accounts/templates/profile.html:76 appsettings/migrations/0031_language.py:5
-#: appsettings/templates/appsettings.html:21 operations/models.py:195
+#: appsettings/templates/appsettings.html:16 operations/models.py:195
 #: operations/notify_forms.py:27
 msgid "Language"
 msgstr "Språk"
@@ -1798,7 +1799,7 @@ msgstr "Kräv tvåfaktorsinloggning"
 #: admin/templates/admin/role_list.html:6
 #: admin/templates/admin/role_list.html:8
 #: admin/templates/admin/role_list.html:22
-#: templates/administration_tabs.html:13
+#: templates/administration_menu.html:16
 msgid "Roles"
 msgstr "Roller"
 
@@ -1824,7 +1825,7 @@ msgstr "Välj minst en plats, ett kluster, en VM-grupp eller en virtuell maskin"
 #: admin/templates/admin/role_form.html:24
 #: admin/templates/admin/role_list.html:34
 #: admin/templates/admin/user_form.html:89
-#: templates/administration_tabs.html:12
+#: templates/administration_menu.html:15
 msgid "Groups"
 msgstr "Grupper"
 
@@ -2079,7 +2080,7 @@ msgid "No group matches the search."
 msgstr "Ingen grupp matchar sökningen."
 
 #: admin/templates/admin/health.html:3 admin/templates/admin/health.html:4
-#: molnheim/common_tags.py:56
+#: molnheim/common_tags.py:51
 msgid "System health"
 msgstr "Systemstatus"
 
@@ -2131,7 +2132,7 @@ msgid "Offline"
 msgstr "Offline"
 
 #: admin/templates/admin/health.html:21 instances/templates/dashboard.html:46
-#: templates/activity.html:16 templates/navbar.html:44
+#: templates/activity.html:16 templates/navbar.html:48
 msgid "Active jobs"
 msgstr "Aktiva jobb"
 
@@ -2140,8 +2141,8 @@ msgstr "Aktiva jobb"
 #: instances/workspace.py:45 operations/templates/operations/job.html:12
 #: operations/templates/operations/jobs.html:9
 #: operations/templates/operations/jobs.html:11
-#: operations/templates/operations/jobs.html:36 templates/navbar.html:42
-#: templates/navbar.html:43
+#: operations/templates/operations/jobs.html:36 templates/navbar.html:46
+#: templates/navbar.html:47
 msgid "Jobs"
 msgstr "Jobb"
 
@@ -2172,7 +2173,7 @@ msgstr "Ingen aktivitet på sistone"
 #: admin/templates/admin/health.html:38 admin/templates/admin/logs.html:7
 #: admin/templates/admin/logs.html:9 admin/templates/admin/logs.html:20
 #: instances/templates/instance.html:131 instances/templates/vm_busy.html:12
-#: molnheim/common_tags.py:52
+#: molnheim/common_tags.py:55
 msgid "Logs"
 msgstr "Loggar"
 
@@ -2251,27 +2252,27 @@ msgstr "Inga loggrader matchar."
 msgid "There are no log rows yet."
 msgstr "Det finns inga loggrader ännu."
 
-#: admin/templates/admin/logs.html:40
+#: admin/templates/admin/logs.html:39
 #: instances/templates/instances/logs_tab.html:8
 #: patches/templates/patches/detail.html:19
 msgid "Date"
 msgstr "Datum"
 
-#: admin/templates/admin/logs.html:44 instances/templates/alarms.html:38
+#: admin/templates/admin/logs.html:40
+msgid "IP"
+msgstr "IP"
+
+#: admin/templates/admin/logs.html:42 instances/templates/alarms.html:38
 #: instances/templates/dashboard.html:167
 #: instances/templates/instances/logs_tab.html:10
 msgid "Message"
 msgstr "Meddelande"
 
-#: admin/templates/admin/logs.html:45
+#: admin/templates/admin/logs.html:43
 #: instances/templates/instances/logs_tab.html:11
 #: vmbackups/templates/vmbackups/policy.html:67
 msgid "Result"
 msgstr "Resultat"
-
-#: admin/templates/admin/logs.html:46
-msgid "IP"
-msgstr "IP"
 
 #: admin/templates/admin/role_form.html:18
 #: instances/templates/add_instance_owner_block.html:23
@@ -2348,7 +2349,7 @@ msgstr "Ingen roll matchar sökningen."
 #: admin/templates/admin/tag_list.html:6 admin/templates/admin/tag_list.html:8
 #: admin/templates/admin/tag_list.html:17 computes/forms.py:35
 #: instances/templates/instances/settings_tab.html:501
-#: instances/views/inventory.py:104 molnheim/common_tags.py:53
+#: instances/views/inventory.py:104 molnheim/common_tags.py:62
 #: templates/common/tag_filter.html:6
 msgid "Tags"
 msgstr "Taggar"
@@ -2566,6 +2567,7 @@ msgstr "Användaren spärras efter den dagen. Tomt: inget slutdatum."
 
 #: admin/templates/admin/user_form.html:67
 #: instances/templates/instances/settings_tab.html:82
+#: molnheim/common_tags.py:53
 msgid "Access"
 msgstr "Åtkomst"
 
@@ -2614,7 +2616,7 @@ msgid "New user"
 msgstr "Ny användare"
 
 #: admin/templates/admin/user_list.html:19 admin/views.py:284
-#: templates/administration_tabs.html:11
+#: templates/administration_menu.html:14
 msgid "Users"
 msgstr "Användare"
 
@@ -3584,57 +3586,57 @@ msgid "Disks, fans, temperatures and power supplies, over SSH."
 msgstr "Diskar, fläktar, temperaturer och nätaggregat, över SSH."
 
 #: appsettings/templates/appsettings.html:4
-#: appsettings/templates/appsettings.html:6
-#: instances/templates/instances/cloud_templates.html:4
-#: operations/templates/notify/targets.html:4
-#: patches/templates/patches/settings.html:4 power/templates/power/index.html:4
-#: power/templates/power/ups.html:4 templates/administration_tabs.html:3
-#: templates/navbar.html:66 templates/navbar.html:67
-#: templates/panel_backup.html:4
+#: templates/administration_menu.html:4 templates/administration_menu.html:5
+#: templates/navbar.html:70 templates/navbar.html:71
 msgid "Administration"
 msgstr "Administration"
 
-#: appsettings/templates/appsettings.html:10
-msgid "Settings groups"
-msgstr "Inställningsgrupper"
+#: appsettings/templates/appsettings.html:6
+#: instances/templates/choose_host.html:10 instances/templates/instance.html:65
+#: instances/templates/instance.html:188
+#: instances/templates/instances/flavors.html:18 molnheim/common_tags.py:48
+#: patches/templates/patches/index.html:15 templates/dock.html:29
+#: templates/tuning_checks.html:10 vmbackups/templates/vmbackups/policy.html:76
+msgid "Settings"
+msgstr "Inställningar"
 
-#: appsettings/templates/appsettings.html:23
+#: appsettings/templates/appsettings.html:18
 #: instances/templates/instances/clone_tab.html:42
 #: storages/templates/create_stg_block.html:169
 #: storages/templates/shared_pools.html:53
 msgid "Automatic"
 msgstr "Automatisk"
 
-#: appsettings/templates/appsettings.html:30
+#: appsettings/templates/appsettings.html:25
 msgid "Default for users without a personal language"
 msgstr "Standard för användare utan eget språkval"
 
-#: appsettings/templates/appsettings.html:31
+#: appsettings/templates/appsettings.html:26
 msgid "Change language"
 msgstr "Byt språk"
 
-#: appsettings/templates/appsettings.html:35
+#: appsettings/templates/appsettings.html:30
 msgid "Cancel preview"
 msgstr "Avbryt förhandsgranskning"
 
-#: appsettings/templates/appsettings.html:40
+#: appsettings/templates/appsettings.html:35
 msgid "Default for users without a personal theme"
 msgstr "Standard för användare utan eget tema"
 
-#: appsettings/templates/appsettings.html:41
+#: appsettings/templates/appsettings.html:36
 msgid "Change theme"
 msgstr "Byt tema"
 
-#: appsettings/templates/appsettings.html:87
+#: appsettings/templates/appsettings.html:82
 #, python-format
 msgid "Save %(group_title)s"
 msgstr "Spara %(group_title)s"
 
-#: appsettings/templates/appsettings.html:93
+#: appsettings/templates/appsettings.html:88
 msgid "Hardware of the hosts"
 msgstr "Värdarnas hårdvara"
 
-#: appsettings/templates/appsettings.html:95
+#: appsettings/templates/appsettings.html:90
 msgid ""
 "The panel reads temperatures, fans, disks and power supplies over SSH, and "
 "the host's limit for unwritten data. It opens the live statistics too. It "
@@ -3792,7 +3794,7 @@ msgstr "Kontrollen misslyckades eller VM:en är upptagen"
 #: computes/cluster.py:51 computes/cluster.py:53 computes/cluster.py:63
 #: computes/cluster.py:65 computes/templates/computes/live_sample.html:6
 #: instances/views/hardware.py:151 storages/templates/shared_pools.html:3
-#: storages/templates/storage_pools.html:35 templates/base.html:106
+#: storages/templates/storage_pools.html:35 templates/base.html:105
 #: templates/cluster_checks.html:7 templates/host_forecast.html:22
 #: templates/host_qemu.html:14 templates/tuning.html:31
 msgid "Unavailable"
@@ -4441,7 +4443,7 @@ msgstr "Kapacitet"
 #: computes/templates/computes/balance.html:61
 #: patches/templates/patches/index.html:4 templates/attention.html:4
 #: templates/health_rule.html:4 templates/health_rules.html:4
-#: templates/host_forecast.html:4 templates/navbar.html:51
+#: templates/host_forecast.html:4 templates/navbar.html:55
 #: templates/storage_forecast.html:4 templates/tuning.html:4
 #: templates/tuning_tabs.html:2
 msgid "Health"
@@ -5090,7 +5092,7 @@ msgstr "Problem med värden %(name)s: %(error)s"
 #: computes/templates/computes/list.html:7
 #: computes/templates/computes/list.html:8
 #: computes/templates/computes/summary.html:3
-#: computes/templates/computes/summary.html:4 templates/navbar.html:31
+#: computes/templates/computes/summary.html:4 templates/navbar.html:32
 msgid "Infrastructure"
 msgstr "Infrastruktur"
 
@@ -6133,7 +6135,7 @@ msgstr "Konsolen frågar efter sitt lösenord"
 #: storages/templates/create_stg_vol_block.html:55
 #: storages/templates/create_stg_vol_block.html:86
 #: storages/templates/shared_pools.html:66 storages/templates/storage.html:208
-#: templates/base.html:82 templates/dock.html:2 templates/dock.html:4
+#: templates/base.html:81 templates/dock.html:2 templates/dock.html:4
 #: templates/dock.html:12 templates/tuning.html:45 templates/vm_panel.html:9
 #: virtsecrets/templates/create_secret_block.html:16
 #: virtsecrets/templates/secrets.html:94
@@ -6319,7 +6321,7 @@ msgstr "Körs med andra inställningar än de sparade"
 
 #: instances/attention.py:104
 #: instances/templates/instances/notifications.html:71
-#: molnheim/common_tags.py:161 templates/attention_row.html:32
+#: molnheim/common_tags.py:178 templates/attention_row.html:32
 #: templates/fleet_tree.html:46
 msgid "Guest agent channel missing"
 msgstr "Kanal för gästagenten saknas"
@@ -6327,7 +6329,7 @@ msgstr "Kanal för gästagenten saknas"
 #: instances/attention.py:104 instances/rules.py:421
 #: instances/templates/instances/notifications.html:71
 #: instances/templates/instances/overview_summary.html:11
-#: molnheim/common_tags.py:161 templates/attention_row.html:32
+#: molnheim/common_tags.py:178 templates/attention_row.html:32
 #: templates/fleet_tree.html:46
 msgid "Guest agent not connected"
 msgstr "Gästagenten är inte ansluten"
@@ -9105,9 +9107,10 @@ msgstr "Nyligen åtgärdade"
 
 #: instances/templates/alarms.html:31
 #: instances/templates/instances/notifications.html:4
-#: molnheim/common_tags.py:49 operations/templates/notify/target.html:3
+#: molnheim/common_tags.py:58 operations/templates/notify/target.html:3
 #: operations/templates/notify/target.html:5
 #: operations/templates/notify/targets.html:3
+#: operations/templates/notify/targets.html:4
 msgid "Notifications"
 msgstr "Aviseringar"
 
@@ -9152,7 +9155,7 @@ msgstr "Information"
 msgid "Open"
 msgstr "Öppet"
 
-#: instances/templates/alarms.html:43 templates/base.html:105
+#: instances/templates/alarms.html:43 templates/base.html:104
 #: templates/tuning.html:20
 msgid "Retry"
 msgstr "Försök igen"
@@ -9311,14 +9314,6 @@ msgstr "Använt värdminne"
 #: instances/templates/allinstances_index_nongrouped.html:6
 msgid "Chosen"
 msgstr "Valda"
-
-#: instances/templates/choose_host.html:10 instances/templates/instance.html:65
-#: instances/templates/instance.html:188
-#: instances/templates/instances/flavors.html:18 molnheim/common_tags.py:47
-#: patches/templates/patches/index.html:15 templates/dock.html:29
-#: templates/tuning_checks.html:10 vmbackups/templates/vmbackups/policy.html:76
-msgid "Settings"
-msgstr "Inställningar"
 
 #: instances/templates/choose_host.html:14
 msgid "Keep on another host than the VMs of"
@@ -9670,7 +9665,7 @@ msgid "Level"
 msgstr "Nivå"
 
 #: instances/templates/dashboard.html:8 instances/templates/dashboard.html:44
-#: templates/dock.html:4 templates/navbar.html:59
+#: templates/dock.html:4 templates/navbar.html:63
 msgid "Alarms"
 msgstr "Larm"
 
@@ -10333,8 +10328,9 @@ msgstr "Ny mall"
 #: instances/templates/instances/cloud_template.html:3
 #: instances/templates/instances/cloud_template.html:4
 #: instances/templates/instances/cloud_templates.html:3
+#: instances/templates/instances/cloud_templates.html:4
 #: instances/templates/instances/settings_tab.html:34
-#: molnheim/common_tags.py:54
+#: molnheim/common_tags.py:63
 msgid "Cloud-init"
 msgstr "Cloud-init"
 
@@ -11747,7 +11743,7 @@ msgid "Delete limit"
 msgstr "Ta bort gräns"
 
 #: instances/templates/instances/notifications.html:8
-#: molnheim/common_tags.py:154
+#: molnheim/common_tags.py:171
 msgid ""
 "The running configuration of this virtual machine differs from its saved "
 "settings."
@@ -12323,7 +12319,7 @@ msgstr "Medan VM:en körs gäller de flesta inställningar här från nästa sta
 msgid "Could not load CPU and RAM settings."
 msgstr "Inställningarna för CPU och RAM kunde inte läsas in."
 
-#: instances/templates/instances/settings_tab.html:105 templates/base.html:104
+#: instances/templates/instances/settings_tab.html:105 templates/base.html:103
 #: vmbackups/templates/vmbackups/vm_tab.html:12
 msgid "Loading…"
 msgstr "Läser in…"
@@ -14753,24 +14749,36 @@ msgstr "lyckades"
 msgid "IP address"
 msgstr "IP-adress"
 
-#: molnheim/common_tags.py:48 templates/administration_tabs.html:10
-msgid "Users and access"
-msgstr "Användare och åtkomst"
+#: molnheim/common_tags.py:47
+msgctxt "a group of the Administration pages"
+msgid "System"
+msgstr "System"
 
-#: molnheim/common_tags.py:50 patches/templates/patches/settings.html:3
-msgid "Patch management"
-msgstr "Patchhantering"
-
-#: molnheim/common_tags.py:51 power/apps.py:7
-#: power/templates/power/index.html:3 power/templates/power/ups.html:5
+#: molnheim/common_tags.py:49 power/apps.py:7
+#: power/templates/power/index.html:3 power/templates/power/index.html:4
+#: power/templates/power/ups.html:4
 msgid "Power cuts"
 msgstr "Strömavbrott"
 
-#: molnheim/common_tags.py:55
+#: molnheim/common_tags.py:50 templates/panel_backup.html:4
 msgid "Molnheim backup"
 msgstr "Molnheim-säkerhetskopia"
 
-#: molnheim/common_tags.py:143
+#: molnheim/common_tags.py:54 templates/administration_menu.html:13
+msgid "Users and access"
+msgstr "Användare och åtkomst"
+
+#: molnheim/common_tags.py:57
+msgctxt "a group of the Administration pages"
+msgid "Connections"
+msgstr "Anslutningar"
+
+#: molnheim/common_tags.py:59 patches/templates/patches/settings.html:3
+#: patches/templates/patches/settings.html:4
+msgid "Patch management"
+msgstr "Patchhantering"
+
+#: molnheim/common_tags.py:160
 #, python-format
 msgid "%(percent)s%%"
 msgstr "%(percent)s%%"
@@ -17795,6 +17803,7 @@ msgid "Started: %(names)s"
 msgstr "Startade: %(names)s"
 
 #: power/templates/power/index.html:5 power/templates/power/ups.html:3
+#: power/templates/power/ups.html:4
 msgid "Add a UPS"
 msgstr "Lägg till en UPS"
 
@@ -17928,7 +17937,7 @@ msgstr "Lägg till VM:ar"
 msgid "Save the order"
 msgstr "Spara ordningen"
 
-#: power/templates/power/ups.html:8
+#: power/templates/power/ups.html:7
 msgid ""
 "The panel asks a NUT server (Network UPS Tools) about the UPS. In a power cut"
 " it shuts down the VMs of its hosts in reverse start order, and starts them "
@@ -19237,6 +19246,10 @@ msgstr "VM-jobb"
 msgid "No alarms"
 msgstr "Inga larm"
 
+#: templates/administration_menu.html:19
+msgid "Settings groups"
+msgstr "Inställningsgrupper"
+
 #: templates/api_docs.html:3 templates/api_docs.html:4
 msgid "API"
 msgstr "API"
@@ -19376,23 +19389,23 @@ msgstr "Se skillnaderna"
 msgid "Skip to content"
 msgstr "Hoppa till innehållet"
 
-#: templates/base.html:64
+#: templates/base.html:62
 msgid "You were signed out: this page is no longer updated."
 msgstr "Du har loggats ut: sidan uppdateras inte längre."
 
-#: templates/base.html:65
+#: templates/base.html:63
 msgid "Sign in again"
 msgstr "Logga in igen"
 
-#: templates/base.html:71
+#: templates/base.html:69
 msgid "Website"
 msgstr "Webbplats"
 
-#: templates/base.html:105
+#: templates/base.html:104
 msgid "Could not load this section."
 msgstr "Avsnittet kunde inte läsas in."
 
-#: templates/base.html:106
+#: templates/base.html:105
 msgid "Refresh failed. Showing the last available data."
 msgstr "Uppdateringen misslyckades. Senast tillgängliga data visas."
 
@@ -19900,19 +19913,19 @@ msgstr "Sidofält"
 msgid "Icons only"
 msgstr "Endast ikoner"
 
-#: templates/navbar.html:45
+#: templates/navbar.html:49
 msgid "Failed jobs"
 msgstr "Misslyckade jobb"
 
-#: templates/navbar.html:58
+#: templates/navbar.html:62
 msgid "Active jobs and alarms"
 msgstr "Aktiva jobb och larm"
 
-#: templates/navbar.html:58
+#: templates/navbar.html:62
 msgid "Activity"
 msgstr "Aktivitet"
 
-#: templates/navbar.html:80
+#: templates/navbar.html:84
 msgid "Edit profile"
 msgstr "Redigera profil"
 

@@ -35,21 +35,22 @@ class LogsPageTests(TestCase):
         return html.fromstring(self.client.get(reverse("admin:logs"), query).content)
 
     def rows(self, page):
-        return [[" ".join(td.text_content().split()) for td in tr.xpath("td")] for tr in page.xpath("//tbody/tr")]
+        """The words of each cell: the user's with the address, the VM's with its host."""
+        return [[" ".join(" ".join(td.itertext()).split()) for td in tr.xpath("td")] for tr in page.xpath("//tbody/tr")]
 
     def test_a_search_finds_a_row_on_any_page(self):
         for query in ("alice", "WEB: DELETE", "192.0.2.7", "host1"):
             with self.subTest(query=query):
                 rows = self.rows(self.page(q=query))
-                self.assertEqual([row[2] for row in rows], ["alice"])
+                self.assertEqual([row[1:3] for row in rows], [["alice 192.0.2.7", "web host1"]])
 
     def test_a_search_is_text_not_a_pattern(self):
         Logs.objects.create(user="carol", instance="", message="disk (vda) [full]", success=True)
-        self.assertEqual([row[2] for row in self.rows(self.page(q="(vda) ["))], ["carol"])
+        self.assertEqual([row[1] for row in self.rows(self.page(q="(vda) ["))], ["carol"])
 
     def test_the_failed_rows_only_and_marked(self):
         page = self.page(failed="1")
-        self.assertEqual([row[2] for row in self.rows(page)], ["alice"])
+        self.assertEqual([row[1] for row in self.rows(page)], ["alice 192.0.2.7"])
         self.assertTrue(page.xpath("//tbody/tr[1]//span[contains(@class, 'text-bg-danger')]"))
 
     def test_the_pages_keep_the_search(self):
@@ -60,7 +61,7 @@ class LogsPageTests(TestCase):
         page = self.page(q="alice")
         self.assertIn("Date", [" ".join(th.text_content().split()) for th in page.xpath("//thead//th")])
         log = Logs.objects.get(user="alice")
-        self.assertEqual(self.rows(page)[0][1], log.date.strftime("%Y-%m-%d %H:%M:%S UTC"))
+        self.assertEqual(self.rows(page)[0][0], log.date.strftime("%Y-%m-%d %H:%M:%S UTC"))
 
     def test_a_vm_row_links_the_vm_while_it_is_there(self):
         # not its user or host: the row keeps their names, which another may take later

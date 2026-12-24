@@ -6,6 +6,7 @@ from django.test import TestCase
 from django.urls import reverse
 from lxml import html
 
+from computes.models import Compute
 from operations.models import Operation
 
 
@@ -55,6 +56,24 @@ class NavbarTests(TestCase):
         for name in ("admin:tombstone_list", "instances:vm_report"):
             self.assertEqual(self.client.get(reverse(name)).status_code, 404)
         self.assertEqual(self.client.post(reverse("admin:tombstone_delete", args=[1])).status_code, 404)
+
+    def test_backups_are_in_the_main_menu(self):
+        self.assertFalse(self.menu().xpath('.//a[@href="/backups/"]'))  # only a superuser's
+        self.owner.is_superuser = True
+        self.owner.save()
+        host = Compute.objects.create(name="h", hostname="192.0.2.1", login="u", type=2, customer="C", datacenter="S", cluster="K")
+        backups = reverse("vmbackups:index")
+        for url, marked in ((backups, backups), (reverse("vmbackups:policies"), backups), (reverse("instances:snapshot_schedules"), backups),
+                            (reverse("vmbackups:panel"), reverse("appsettings")), (backups + f"?customer={host.customer}&site=S&cluster=K", reverse("computes") + "?inventory=1")):
+            with self.subTest(url):
+                self.assertEqual(self.menu(url).xpath('.//a[@aria-current="page"]/@href'), [marked])
+
+    def test_administration_shows_the_parts_of_the_open_page(self):
+        self.owner.is_superuser = True
+        self.owner.save()
+        for url, parts in ((reverse("admin:role_list"), ["Users", "Groups", "Roles"]), (reverse("admin:logs"), []), (reverse("index"), None)):
+            menu = html.fromstring(self.client.get(url).content).xpath('//nav[@class="admin-menu"]')
+            self.assertEqual([a.text_content() for a in menu[0].xpath(".//nav/a")] if menu else None, parts)
 
     def test_top_bar_tools(self):
         self.owner.is_superuser = True

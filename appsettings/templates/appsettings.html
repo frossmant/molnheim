@@ -3,15 +3,10 @@
 
 {% block title %}{% trans "Administration" %}{% endblock title %}
 
-{% block page_heading %}{% trans "Administration" %}{% endblock page_heading %}
+{% block page_heading %}{% trans "Settings" %}{% endblock page_heading %}
 
 {% block content %}
 <div class="page-flat">
-<nav class="nav nav-pills gap-1 small mb-3" aria-label="{% trans 'Settings groups' %}">
-    {% for key, label in tabs %}
-        <a href="?section={{ key }}" class="nav-link px-2 py-1{% if selected == key %} active{% endif %}"{% if selected == key %} aria-current="page"{% endif %}>{% trans label %}</a>
-    {% endfor %}
-</nav>
 {% trans title as group_title %}
 {% if selected == "general" %}
 <section class="card mb-3" id="appearance" aria-labelledby="appearance-heading">

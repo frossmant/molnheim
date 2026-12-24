@@ -40,8 +40,10 @@
     {% endif %}
     {% endblock navbar %}
 
-    <div role="main" id="main" class="container{% if branches and user.is_superuser and not request.in_panel %} fleet-layout{% endif %}">
+    {% if request.user.is_authenticated and not request.in_panel %}{% administration_section request as section %}{% endif %}
+    <div role="main" id="main" class="container{% if section %} admin-layout{% endif %}{% if branches and user.is_superuser and not request.in_panel %} fleet-layout{% endif %}">
       {% if branches and user.is_superuser and not request.in_panel %}{% include "fleet_tree.html" %}<div class="fleet-results">{% endif %}
+      {% if section %}{% include "administration_menu.html" %}<div class="admin-page">{% endif %}
       {% block page_header %}{# a page with a heading of its own leaves it out #}
       {# the heading first, the page's buttons beside it, or under it on a narrow screen #}
       <div class="page-heading {% if branches %}object-heading {% endif %}d-flex flex-wrap align-items-start justify-content-between column-gap-3 row-gap-2 mb-3">
@@ -56,10 +58,6 @@
       </div>
       {% endblock page_header %}
       {% if request.user.is_authenticated %}
-        {% administration_section request as section %}
-        {% if section %}{% include "administration_tabs.html" %}{% endif %}
-      {% endif %}
-      {% if request.user.is_authenticated %}
       {# the words session_end.js shows when the session ends while the page is open #}
       <div id="session-ended" hidden data-text="{% trans "You were signed out: this page is no longer updated." %}"
            data-link="{% trans "Sign in again" %}" data-href="{% url 'accounts:login' %}?next={{ request.get_full_path|urlencode }}"></div>
@@ -69,6 +67,7 @@
       {% block panels %}{% endblock %}
       {% if user.is_superuser and not request.in_panel %}{% include "vm_panel.html" %}{% endif %}
       {% if molnheim_version and not request.in_panel %}<footer class="text-center small text-body-secondary mt-4">Molnheim {{ molnheim_version }}{% if website %} · <a href="{{ website }}" target="_blank" rel="noopener">{% trans "Website" %}</a>{% endif %} · <a href="{{ repository }}" target="_blank" rel="noopener">GitHub</a></footer>{% endif %}
+      {% if section %}</div>{% endif %}
       {% if branches and user.is_superuser and not request.in_panel %}</div>{% endif %}
     </div>
 

@@ -33,30 +33,24 @@
     {% else %}
         <div class="table-responsive position-relative">
             <table class="table table-hover align-middle mb-0">
-                {# on a phone: the date, who, which VM, and what, with how it ended under it #}
+                {# on a phone: the date, who, which VM, and what, with how it ended under it; on a wide screen with the address and the host #}
                 <thead>
                     <tr>
-                        <th scope="col" class="d-none d-md-table-cell">#</th>
                         <th scope="col">{% trans "Date" %}</th>
-                        <th scope="col">{% trans "User" %}</th>
-                        <th scope="col" class="d-none d-md-table-cell">{% trans "Host" %}</th>
-                        <th scope="col">{% trans "Virtual machine" %}</th>
+                        <th scope="col">{% trans "User" %}<span class="d-none d-md-inline">, {% trans "IP" %}</span></th>
+                        <th scope="col">{% trans "Virtual machine" %}<span class="d-none d-md-inline">, {% trans "Host" %}</span></th>
                         <th scope="col">{% trans "Message" %}</th>
                         <th scope="col" class="d-none d-md-table-cell">{% trans "Result" %}</th>
-                        <th scope="col" class="d-none d-md-table-cell">{% trans "IP" %}</th>
                     </tr>
                 </thead>
                 <tbody>
                     {% for log in logs %}
                         <tr>
-                            <td class="small text-body-secondary d-none d-md-table-cell">{{ log.id }}</td>
-                            <td class="small log-name">{{ log.date|when:"s" }}</td>
-                            <td class="log-name">{{ log.user }}</td>
-                            <td class="d-none d-md-table-cell log-name">{{ log.host }}</td>
-                            <td class="log-name">{% if log.vm_pk %}<a href="{% url 'instances:instance' log.vm_pk %}">{{ log.instance }}</a>{% else %}{{ log.instance }}{% endif %}</td>
+                            <td class="small log-name" title="#{{ log.id }}">{{ log.date|when:"s" }}</td>
+                            <td class="log-name">{{ log.user }}{% if log.ip %}<div class="small font-monospace text-body-secondary d-none d-md-block">{{ log.ip }}</div>{% endif %}</td>
+                            <td class="log-name">{% if log.vm_pk %}<a href="{% url 'instances:instance' log.vm_pk %}">{{ log.instance }}</a>{% else %}{{ log.instance }}{% endif %}<div class="small text-body-secondary d-none d-md-block">{{ log.host }}</div></td>
                             <td class="log-message">{{ log.message }}<div class="d-md-none">{% include "admin/log_result.html" %}</div></td>
                             <td class="d-none d-md-table-cell">{% include "admin/log_result.html" %}</td>
-                            <td class="small font-monospace d-none d-md-table-cell">{{ log.ip|default:"" }}</td>
                         </tr>
                     {% endfor %}
                 </tbody>

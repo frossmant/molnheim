@@ -1,0 +1,29 @@
+{# The pages of Administration beside the page, folded behind a button on a narrow screen. section: the one that is open #}
+{% load i18n common_tags %}{% administration_groups request as groups %}
+{% with name=request.resolver_match.url_name %}
+<nav class="admin-menu" aria-label="{% trans 'Administration' %}">
+  <button type="button" class="btn btn-outline-secondary admin-menu-toggle" data-bs-toggle="collapse" data-bs-target="#admin-menu" aria-expanded="false" aria-controls="admin-menu"><i class="bi bi-list" aria-hidden="true"></i> {% trans "Administration" %}: {% for _title, pages in groups %}{% for page in pages %}{% if page.section == section %}{{ page.title }}{% endif %}{% endfor %}{% endfor %}</button>
+  <div class="collapse" id="admin-menu">
+  {% for title, pages in groups %}
+  <div class="admin-group"><span>{{ title }}</span>
+    {% for page in pages %}
+    <a data-section="{{ page.section }}" class="{% if section == page.section %}active{% endif %}" href="{{ page.url }}"{% if section == page.section %} aria-current="{% if request.path == page.url %}page{% else %}true{% endif %}"{% endif %}><i aria-hidden="true" class="bi bi-{{ page.icon }}"></i>{{ page.title }}</a>
+    {% if section == page.section %}
+    {% if section == 'users' and request.user.is_superuser %}
+    <nav aria-label="{% trans 'Users and access' %}">
+      <a class="{% if name|slice:':5' == 'user_' %}active{% endif %}" href="{% url 'admin:user_list' %}">{% trans "Users" %}</a>
+      <a class="{% if name|slice:':6' == 'group_' %}active{% endif %}" href="{% url 'admin:group_list' %}">{% trans "Groups" %}</a>
+      <a class="{% if name|slice:':5' == 'role_' %}active{% endif %}" href="{% url 'admin:role_list' %}">{% trans "Roles" %}</a>
+    </nav>
+    {% elif section == 'settings' and tabs %}
+    <nav aria-label="{% trans 'Settings groups' %}">
+      {% for key, label in tabs %}<a href="?section={{ key }}" class="{% if selected == key %}active{% endif %}"{% if selected == key %} aria-current="page"{% endif %}>{% trans label %}</a>
+      {% endfor %}
+    </nav>
+    {% endif %}{% endif %}
+    {% endfor %}
+  </div>
+  {% endfor %}
+  </div>
+</nav>
+{% endwith %}

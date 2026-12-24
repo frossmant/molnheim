@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% load i18n common_tags django_bootstrap5 %}
 {% block title %}{% trans "Patch management" %}{% endblock %}
-{% block page_heading %}{% trans "Administration" %}{% endblock %}
+{% block page_heading %}{% trans "Patch management" %}{% endblock %}
 {% block page_heading_extra %}{% if server and request.user.is_superuser %}<a class="btn btn-outline-secondary btn-sm" href="{% url 'patches:index' %}">{% trans "Patches" %}</a>{% endif %}{% endblock %}
 {% block content %}
 <p class="text-body-secondary">{% trans "Connect SUSE Multi-Linux Manager (SUSE Manager) or Uyuni to see which patches your Linux VMs and hosts miss. The panel installs nothing unless you allow it." %}</p>

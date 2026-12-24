@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Molnheim\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 15:06+0000\n"
+"POT-Creation-Date: 2026-12-24 15:19+0000\n"
 "PO-Revision-Date: 2026-11-25 04:30+0000\n"
 "Last-Translator: \n"
 "Language-Team: Ukrainian\n"
@@ -39,7 +39,7 @@ msgstr "Схвалено. Поверніться до застосунку."
 msgid "Request declined."
 msgstr "Запит відхилено."
 
-#: accounts/forms.py:24 admin/templates/admin/logs.html:41
+#: accounts/forms.py:24 admin/templates/admin/logs.html:40
 #: admin/templates/admin/user_list.html:24
 #: admin/templates/admin/user_list.html:34
 #: instances/templates/add_instance_owner_block.html:17
@@ -50,7 +50,7 @@ msgid "User"
 msgstr "Користувач"
 
 #: accounts/forms.py:24 accounts/templates/profile.html:107
-#: admin/templates/admin/logs.html:43 instances/templates/instance.html:9
+#: admin/templates/admin/logs.html:41 instances/templates/instance.html:9
 #: operations/notify.py:56 power/templates/power/index.html:31
 #: templates/fleet_tree.html:6 templates/health_filters.html:21
 #: templates/storage_forecast.html:23
@@ -104,7 +104,8 @@ msgstr "Знімки"
 #: instances/templates/instances/scheduled.html:34
 #: instances/templates/instances/snapshot_schedules.html:5
 #: templates/fleet_context.html:7 templates/fleet_context.html:18
-#: templates/panel_backup.html:3 vmbackups/templates/vmbackups/files.html:4
+#: templates/navbar.html:35 templates/panel_backup.html:3
+#: vmbackups/templates/vmbackups/files.html:4
 #: vmbackups/templates/vmbackups/index.html:9
 #: vmbackups/templates/vmbackups/index.html:11
 #: vmbackups/templates/vmbackups/policies.html:8
@@ -458,10 +459,10 @@ msgstr "Редагувати шаблони"
 #: instances/templates/instances/host_link.html:7
 #: instances/templates/instances/host_link.html:9
 #: instances/templates/instances/overview.html:4 instances/workspace.py:435
-#: operations/events.py:21 templates/api_docs.html:18
-#: templates/fleet_branch.html:21 templates/fleet_context.html:5
-#: templates/fleet_context.html:13 templates/inventory_branch.html:8
-#: templates/navbar.html:36
+#: molnheim/common_tags.py:61 operations/events.py:21
+#: templates/api_docs.html:18 templates/fleet_branch.html:21
+#: templates/fleet_context.html:5 templates/fleet_context.html:13
+#: templates/inventory_branch.html:8 templates/navbar.html:40
 msgid "Virtual machines"
 msgstr "Віртуальні машини"
 
@@ -855,7 +856,7 @@ msgstr "API-токени"
 msgid "Add VM"
 msgstr "Додати ВМ"
 
-#: accounts/templates/account.html:78 admin/templates/admin/logs.html:42
+#: accounts/templates/account.html:78 admin/templates/admin/logs.html:41
 #: computes/templates/computes/list.html:66 instances/rules.py:198
 #: instances/templates/alarms.html:15 instances/templates/allinstances.html:96
 #: instances/templates/allinstances_index_nongrouped.html:9
@@ -986,7 +987,7 @@ msgid "Save and continue"
 msgstr "Зберегти й продовжити"
 
 #: accounts/templates/accounts/change_password_form.html:79
-#: templates/navbar.html:84
+#: templates/navbar.html:88
 msgid "Log out"
 msgstr "Вийти"
 
@@ -1023,13 +1024,13 @@ msgstr "Вийти"
 #: nwfilters/templates/create_nwfilter_block.html:33
 #: nwfilters/templates/nwfilter.html:184 nwfilters/templates/nwfilters.html:91
 #: operations/templates/notify/target.html:53
-#: patches/templates/patches/index.html:40 power/templates/power/ups.html:11
+#: patches/templates/patches/index.html:40 power/templates/power/ups.html:10
 #: storages/templates/create_stg_block.html:177
 #: storages/templates/create_stg_vol_block.html:36
 #: storages/templates/create_stg_vol_block.html:69
 #: storages/templates/create_stg_vol_block.html:102
 #: storages/templates/shared_pools.html:79 storages/templates/storage.html:235
-#: templates/base.html:86 templates/common/confirm_delete.html:25
+#: templates/base.html:85 templates/common/confirm_delete.html:25
 #: templates/common/form.html:27 templates/fleet_tree.html:11
 #: templates/fleet_tree.html:28 templates/fleet_tree.html:41
 #: templates/health_rule.html:41 templates/placement.html:21
@@ -1416,7 +1417,7 @@ msgid "No passkeys."
 msgstr "Немає ключів доступу."
 
 #: accounts/templates/profile.html:7 accounts/templates/profile.html:9
-#: templates/api_docs.html:16 templates/navbar.html:76
+#: templates/api_docs.html:16 templates/navbar.html:80
 msgid "Profile"
 msgstr "Профіль"
 
@@ -1436,7 +1437,7 @@ msgstr "Завершити інші сеанси"
 msgid "Two-factor sign-in is on."
 msgstr "Двофакторний вхід увімкнено."
 
-#: accounts/templates/profile.html:56 appsettings/templates/appsettings.html:18
+#: accounts/templates/profile.html:56 appsettings/templates/appsettings.html:13
 msgid "Appearance"
 msgstr "Вигляд"
 
@@ -1474,7 +1475,7 @@ msgstr "У темному режимі"
 
 #: accounts/templates/profile.html:73 accounts/templates/profile.html:83
 #: accounts/templates/profile.html:113
-#: appsettings/templates/appsettings.html:101
+#: appsettings/templates/appsettings.html:96
 #: computes/templates/computes/form.html:74
 #: instances/templates/instances/cloud_template.html:11
 #: instances/templates/instances/edit_instance_volume.html:113
@@ -1499,7 +1500,7 @@ msgstr "У темному режимі"
 #: networks/templates/network.html:406 networks/templates/network.html:445
 #: nwfilters/templates/nwfilter.html:159
 #: operations/templates/notify/target.html:51
-#: patches/templates/patches/settings.html:12 power/templates/power/ups.html:11
+#: patches/templates/patches/settings.html:12 power/templates/power/ups.html:10
 #: storages/templates/shared_pools.html:80 templates/common/form.html:28
 #: templates/fleet_tree.html:33 templates/health_rule.html:41
 #: templates/panel_backup.html:35 templates/placement.html:80
@@ -1509,7 +1510,7 @@ msgid "Save"
 msgstr "Зберегти"
 
 #: accounts/templates/profile.html:76 appsettings/migrations/0031_language.py:5
-#: appsettings/templates/appsettings.html:21 operations/models.py:195
+#: appsettings/templates/appsettings.html:16 operations/models.py:195
 #: operations/notify_forms.py:27
 msgid "Language"
 msgstr "Мова"
@@ -1825,7 +1826,7 @@ msgstr "Вимагати двофакторного входу"
 #: admin/templates/admin/role_list.html:6
 #: admin/templates/admin/role_list.html:8
 #: admin/templates/admin/role_list.html:22
-#: templates/administration_tabs.html:13
+#: templates/administration_menu.html:16
 msgid "Roles"
 msgstr "Ролі"
 
@@ -1852,7 +1853,7 @@ msgstr ""
 #: admin/templates/admin/role_form.html:24
 #: admin/templates/admin/role_list.html:34
 #: admin/templates/admin/user_form.html:89
-#: templates/administration_tabs.html:12
+#: templates/administration_menu.html:15
 msgid "Groups"
 msgstr "Групи"
 
@@ -2107,7 +2108,7 @@ msgid "No group matches the search."
 msgstr "Жодна група не відповідає пошуку."
 
 #: admin/templates/admin/health.html:3 admin/templates/admin/health.html:4
-#: molnheim/common_tags.py:56
+#: molnheim/common_tags.py:51
 msgid "System health"
 msgstr "Стан системи"
 
@@ -2158,7 +2159,7 @@ msgid "Offline"
 msgstr "Поза мережею"
 
 #: admin/templates/admin/health.html:21 instances/templates/dashboard.html:46
-#: templates/activity.html:16 templates/navbar.html:44
+#: templates/activity.html:16 templates/navbar.html:48
 msgid "Active jobs"
 msgstr "Активні завдання"
 
@@ -2167,8 +2168,8 @@ msgstr "Активні завдання"
 #: instances/workspace.py:45 operations/templates/operations/job.html:12
 #: operations/templates/operations/jobs.html:9
 #: operations/templates/operations/jobs.html:11
-#: operations/templates/operations/jobs.html:36 templates/navbar.html:42
-#: templates/navbar.html:43
+#: operations/templates/operations/jobs.html:36 templates/navbar.html:46
+#: templates/navbar.html:47
 msgid "Jobs"
 msgstr "Завдання"
 
@@ -2199,7 +2200,7 @@ msgstr "Немає недавніх дій"
 #: admin/templates/admin/health.html:38 admin/templates/admin/logs.html:7
 #: admin/templates/admin/logs.html:9 admin/templates/admin/logs.html:20
 #: instances/templates/instance.html:131 instances/templates/vm_busy.html:12
-#: molnheim/common_tags.py:52
+#: molnheim/common_tags.py:55
 msgid "Logs"
 msgstr "Журнали"
 
@@ -2278,27 +2279,27 @@ msgstr "Жоден рядок журналу не відповідає."
 msgid "There are no log rows yet."
 msgstr "У журналі ще немає рядків."
 
-#: admin/templates/admin/logs.html:40
+#: admin/templates/admin/logs.html:39
 #: instances/templates/instances/logs_tab.html:8
 #: patches/templates/patches/detail.html:19
 msgid "Date"
 msgstr "Дата"
 
-#: admin/templates/admin/logs.html:44 instances/templates/alarms.html:38
+#: admin/templates/admin/logs.html:40
+msgid "IP"
+msgstr "IP"
+
+#: admin/templates/admin/logs.html:42 instances/templates/alarms.html:38
 #: instances/templates/dashboard.html:167
 #: instances/templates/instances/logs_tab.html:10
 msgid "Message"
 msgstr "Повідомлення"
 
-#: admin/templates/admin/logs.html:45
+#: admin/templates/admin/logs.html:43
 #: instances/templates/instances/logs_tab.html:11
 #: vmbackups/templates/vmbackups/policy.html:67
 msgid "Result"
 msgstr "Результат"
-
-#: admin/templates/admin/logs.html:46
-msgid "IP"
-msgstr "IP"
 
 #: admin/templates/admin/role_form.html:18
 #: instances/templates/add_instance_owner_block.html:23
@@ -2371,7 +2372,7 @@ msgstr "Жодна роль не відповідає пошуку."
 #: admin/templates/admin/tag_list.html:6 admin/templates/admin/tag_list.html:8
 #: admin/templates/admin/tag_list.html:17 computes/forms.py:35
 #: instances/templates/instances/settings_tab.html:501
-#: instances/views/inventory.py:104 molnheim/common_tags.py:53
+#: instances/views/inventory.py:104 molnheim/common_tags.py:62
 #: templates/common/tag_filter.html:6
 msgid "Tags"
 msgstr "Теги"
@@ -2591,6 +2592,7 @@ msgstr "Після цього дня користувача буде забло�
 
 #: admin/templates/admin/user_form.html:67
 #: instances/templates/instances/settings_tab.html:82
+#: molnheim/common_tags.py:53
 msgid "Access"
 msgstr "Доступ"
 
@@ -2640,7 +2642,7 @@ msgid "New user"
 msgstr "Новий користувач"
 
 #: admin/templates/admin/user_list.html:19 admin/views.py:284
-#: templates/administration_tabs.html:11
+#: templates/administration_menu.html:14
 msgid "Users"
 msgstr "Користувачі"
 
@@ -3628,57 +3630,57 @@ msgid "Disks, fans, temperatures and power supplies, over SSH."
 msgstr "Диски, вентилятори, температури й блоки живлення, через SSH."
 
 #: appsettings/templates/appsettings.html:4
-#: appsettings/templates/appsettings.html:6
-#: instances/templates/instances/cloud_templates.html:4
-#: operations/templates/notify/targets.html:4
-#: patches/templates/patches/settings.html:4 power/templates/power/index.html:4
-#: power/templates/power/ups.html:4 templates/administration_tabs.html:3
-#: templates/navbar.html:66 templates/navbar.html:67
-#: templates/panel_backup.html:4
+#: templates/administration_menu.html:4 templates/administration_menu.html:5
+#: templates/navbar.html:70 templates/navbar.html:71
 msgid "Administration"
 msgstr "Адміністрування"
 
-#: appsettings/templates/appsettings.html:10
-msgid "Settings groups"
-msgstr "Групи налаштувань"
+#: appsettings/templates/appsettings.html:6
+#: instances/templates/choose_host.html:10 instances/templates/instance.html:65
+#: instances/templates/instance.html:188
+#: instances/templates/instances/flavors.html:18 molnheim/common_tags.py:48
+#: patches/templates/patches/index.html:15 templates/dock.html:29
+#: templates/tuning_checks.html:10 vmbackups/templates/vmbackups/policy.html:76
+msgid "Settings"
+msgstr "Налаштування"
 
-#: appsettings/templates/appsettings.html:23
+#: appsettings/templates/appsettings.html:18
 #: instances/templates/instances/clone_tab.html:42
 #: storages/templates/create_stg_block.html:169
 #: storages/templates/shared_pools.html:53
 msgid "Automatic"
 msgstr "Автоматично"
 
-#: appsettings/templates/appsettings.html:30
+#: appsettings/templates/appsettings.html:25
 msgid "Default for users without a personal language"
 msgstr "Типова мова без особистих налаштувань"
 
-#: appsettings/templates/appsettings.html:31
+#: appsettings/templates/appsettings.html:26
 msgid "Change language"
 msgstr "Змінити мову"
 
-#: appsettings/templates/appsettings.html:35
+#: appsettings/templates/appsettings.html:30
 msgid "Cancel preview"
 msgstr "Скасувати попередній перегляд"
 
-#: appsettings/templates/appsettings.html:40
+#: appsettings/templates/appsettings.html:35
 msgid "Default for users without a personal theme"
 msgstr "Типова тема для користувачів без власної теми"
 
-#: appsettings/templates/appsettings.html:41
+#: appsettings/templates/appsettings.html:36
 msgid "Change theme"
 msgstr "Змінити тему"
 
-#: appsettings/templates/appsettings.html:87
+#: appsettings/templates/appsettings.html:82
 #, python-format
 msgid "Save %(group_title)s"
 msgstr "Зберегти: %(group_title)s"
 
-#: appsettings/templates/appsettings.html:93
+#: appsettings/templates/appsettings.html:88
 msgid "Hardware of the hosts"
 msgstr "Обладнання хостів"
 
-#: appsettings/templates/appsettings.html:95
+#: appsettings/templates/appsettings.html:90
 msgid ""
 "The panel reads temperatures, fans, disks and power supplies over SSH, and "
 "the host's limit for unwritten data. It opens the live statistics too. It "
@@ -3836,7 +3838,7 @@ msgstr "Перевірка не вдалася або ВМ зайнята"
 #: computes/cluster.py:51 computes/cluster.py:53 computes/cluster.py:63
 #: computes/cluster.py:65 computes/templates/computes/live_sample.html:6
 #: instances/views/hardware.py:151 storages/templates/shared_pools.html:3
-#: storages/templates/storage_pools.html:35 templates/base.html:106
+#: storages/templates/storage_pools.html:35 templates/base.html:105
 #: templates/cluster_checks.html:7 templates/host_forecast.html:22
 #: templates/host_qemu.html:14 templates/tuning.html:31
 msgid "Unavailable"
@@ -4502,7 +4504,7 @@ msgstr "Місткість"
 #: computes/templates/computes/balance.html:61
 #: patches/templates/patches/index.html:4 templates/attention.html:4
 #: templates/health_rule.html:4 templates/health_rules.html:4
-#: templates/host_forecast.html:4 templates/navbar.html:51
+#: templates/host_forecast.html:4 templates/navbar.html:55
 #: templates/storage_forecast.html:4 templates/tuning.html:4
 #: templates/tuning_tabs.html:2
 msgid "Health"
@@ -5165,7 +5167,7 @@ msgstr "Проблема з хостом %(name)s: %(error)s"
 #: computes/templates/computes/list.html:7
 #: computes/templates/computes/list.html:8
 #: computes/templates/computes/summary.html:3
-#: computes/templates/computes/summary.html:4 templates/navbar.html:31
+#: computes/templates/computes/summary.html:4 templates/navbar.html:32
 msgid "Infrastructure"
 msgstr "Інфраструктура"
 
@@ -6220,7 +6222,7 @@ msgstr "Консоль запитує свій пароль"
 #: storages/templates/create_stg_vol_block.html:55
 #: storages/templates/create_stg_vol_block.html:86
 #: storages/templates/shared_pools.html:66 storages/templates/storage.html:208
-#: templates/base.html:82 templates/dock.html:2 templates/dock.html:4
+#: templates/base.html:81 templates/dock.html:2 templates/dock.html:4
 #: templates/dock.html:12 templates/tuning.html:45 templates/vm_panel.html:9
 #: virtsecrets/templates/create_secret_block.html:16
 #: virtsecrets/templates/secrets.html:94
@@ -6406,7 +6408,7 @@ msgstr "Працюють не зі збереженими налаштуванн
 
 #: instances/attention.py:104
 #: instances/templates/instances/notifications.html:71
-#: molnheim/common_tags.py:161 templates/attention_row.html:32
+#: molnheim/common_tags.py:178 templates/attention_row.html:32
 #: templates/fleet_tree.html:46
 msgid "Guest agent channel missing"
 msgstr "Немає каналу гостьового агента"
@@ -6414,7 +6416,7 @@ msgstr "Немає каналу гостьового агента"
 #: instances/attention.py:104 instances/rules.py:421
 #: instances/templates/instances/notifications.html:71
 #: instances/templates/instances/overview_summary.html:11
-#: molnheim/common_tags.py:161 templates/attention_row.html:32
+#: molnheim/common_tags.py:178 templates/attention_row.html:32
 #: templates/fleet_tree.html:46
 msgid "Guest agent not connected"
 msgstr "Гостьовий агент не під’єднано"
@@ -9197,9 +9199,10 @@ msgstr "Нещодавно усунені"
 
 #: instances/templates/alarms.html:31
 #: instances/templates/instances/notifications.html:4
-#: molnheim/common_tags.py:49 operations/templates/notify/target.html:3
+#: molnheim/common_tags.py:58 operations/templates/notify/target.html:3
 #: operations/templates/notify/target.html:5
 #: operations/templates/notify/targets.html:3
+#: operations/templates/notify/targets.html:4
 msgid "Notifications"
 msgstr "Повідомлення"
 
@@ -9244,7 +9247,7 @@ msgstr "Інформація"
 msgid "Open"
 msgstr "Відкрити"
 
-#: instances/templates/alarms.html:43 templates/base.html:105
+#: instances/templates/alarms.html:43 templates/base.html:104
 #: templates/tuning.html:20
 msgid "Retry"
 msgstr "Повторити"
@@ -9406,14 +9409,6 @@ msgstr "Використання пам’яті хоста"
 #: instances/templates/allinstances_index_nongrouped.html:6
 msgid "Chosen"
 msgstr "Вибрано"
-
-#: instances/templates/choose_host.html:10 instances/templates/instance.html:65
-#: instances/templates/instance.html:188
-#: instances/templates/instances/flavors.html:18 molnheim/common_tags.py:47
-#: patches/templates/patches/index.html:15 templates/dock.html:29
-#: templates/tuning_checks.html:10 vmbackups/templates/vmbackups/policy.html:76
-msgid "Settings"
-msgstr "Налаштування"
 
 #: instances/templates/choose_host.html:14
 msgid "Keep on another host than the VMs of"
@@ -9768,7 +9763,7 @@ msgid "Level"
 msgstr "Рівень"
 
 #: instances/templates/dashboard.html:8 instances/templates/dashboard.html:44
-#: templates/dock.html:4 templates/navbar.html:59
+#: templates/dock.html:4 templates/navbar.html:63
 msgid "Alarms"
 msgstr "Сповіщення"
 
@@ -10432,8 +10427,9 @@ msgstr "Новий шаблон"
 #: instances/templates/instances/cloud_template.html:3
 #: instances/templates/instances/cloud_template.html:4
 #: instances/templates/instances/cloud_templates.html:3
+#: instances/templates/instances/cloud_templates.html:4
 #: instances/templates/instances/settings_tab.html:34
-#: molnheim/common_tags.py:54
+#: molnheim/common_tags.py:63
 msgid "Cloud-init"
 msgstr "Cloud-init"
 
@@ -11866,7 +11862,7 @@ msgid "Delete limit"
 msgstr "Видалити обмеження"
 
 #: instances/templates/instances/notifications.html:8
-#: molnheim/common_tags.py:154
+#: molnheim/common_tags.py:171
 msgid ""
 "The running configuration of this virtual machine differs from its saved "
 "settings."
@@ -12450,7 +12446,7 @@ msgstr ""
 msgid "Could not load CPU and RAM settings."
 msgstr "Не вдалося завантажити налаштування процесора й RAM."
 
-#: instances/templates/instances/settings_tab.html:105 templates/base.html:104
+#: instances/templates/instances/settings_tab.html:105 templates/base.html:103
 #: vmbackups/templates/vmbackups/vm_tab.html:12
 msgid "Loading…"
 msgstr "Завантаження…"
@@ -14912,24 +14908,36 @@ msgstr "успішно"
 msgid "IP address"
 msgstr "IP-адреса"
 
-#: molnheim/common_tags.py:48 templates/administration_tabs.html:10
-msgid "Users and access"
-msgstr "Користувачі та доступ"
+#: molnheim/common_tags.py:47
+msgctxt "a group of the Administration pages"
+msgid "System"
+msgstr "Система"
 
-#: molnheim/common_tags.py:50 patches/templates/patches/settings.html:3
-msgid "Patch management"
-msgstr "Керування виправленнями"
-
-#: molnheim/common_tags.py:51 power/apps.py:7
-#: power/templates/power/index.html:3 power/templates/power/ups.html:5
+#: molnheim/common_tags.py:49 power/apps.py:7
+#: power/templates/power/index.html:3 power/templates/power/index.html:4
+#: power/templates/power/ups.html:4
 msgid "Power cuts"
 msgstr "Перебої живлення"
 
-#: molnheim/common_tags.py:55
+#: molnheim/common_tags.py:50 templates/panel_backup.html:4
 msgid "Molnheim backup"
 msgstr "Резервна копія Molnheim"
 
-#: molnheim/common_tags.py:143
+#: molnheim/common_tags.py:54 templates/administration_menu.html:13
+msgid "Users and access"
+msgstr "Користувачі та доступ"
+
+#: molnheim/common_tags.py:57
+msgctxt "a group of the Administration pages"
+msgid "Connections"
+msgstr "Підключення"
+
+#: molnheim/common_tags.py:59 patches/templates/patches/settings.html:3
+#: patches/templates/patches/settings.html:4
+msgid "Patch management"
+msgstr "Керування виправленнями"
+
+#: molnheim/common_tags.py:160
 #, python-format
 msgid "%(percent)s%%"
 msgstr "%(percent)s%%"
@@ -17977,6 +17985,7 @@ msgid "Started: %(names)s"
 msgstr "Запущено: %(names)s"
 
 #: power/templates/power/index.html:5 power/templates/power/ups.html:3
+#: power/templates/power/ups.html:4
 msgid "Add a UPS"
 msgstr "Додати ДБЖ"
 
@@ -18109,7 +18118,7 @@ msgstr "Додати ВМ"
 msgid "Save the order"
 msgstr "Зберегти порядок"
 
-#: power/templates/power/ups.html:8
+#: power/templates/power/ups.html:7
 msgid ""
 "The panel asks a NUT server (Network UPS Tools) about the UPS. In a power cut"
 " it shuts down the VMs of its hosts in reverse start order, and starts them "
@@ -19424,6 +19433,10 @@ msgstr "Завдання ВМ"
 msgid "No alarms"
 msgstr "Немає сповіщень"
 
+#: templates/administration_menu.html:19
+msgid "Settings groups"
+msgstr "Групи налаштувань"
+
 #: templates/api_docs.html:3 templates/api_docs.html:4
 msgid "API"
 msgstr "API"
@@ -19571,23 +19584,23 @@ msgstr "Переглянути відмінності"
 msgid "Skip to content"
 msgstr "Перейти до вмісту"
 
-#: templates/base.html:64
+#: templates/base.html:62
 msgid "You were signed out: this page is no longer updated."
 msgstr "Ви вийшли з системи: ця сторінка більше не оновлюється."
 
-#: templates/base.html:65
+#: templates/base.html:63
 msgid "Sign in again"
 msgstr "Увійти знову"
 
-#: templates/base.html:71
+#: templates/base.html:69
 msgid "Website"
 msgstr "Вебсайт"
 
-#: templates/base.html:105
+#: templates/base.html:104
 msgid "Could not load this section."
 msgstr "Не вдалося завантажити цей розділ."
 
-#: templates/base.html:106
+#: templates/base.html:105
 msgid "Refresh failed. Showing the last available data."
 msgstr "Не вдалося оновити. Показано останні доступні дані."
 
@@ -20102,19 +20115,19 @@ msgstr "Бічна панель"
 msgid "Icons only"
 msgstr "Лише значки"
 
-#: templates/navbar.html:45
+#: templates/navbar.html:49
 msgid "Failed jobs"
 msgstr "Невдалі завдання"
 
-#: templates/navbar.html:58
+#: templates/navbar.html:62
 msgid "Active jobs and alarms"
 msgstr "Активні завдання та сповіщення"
 
-#: templates/navbar.html:58
+#: templates/navbar.html:62
 msgid "Activity"
 msgstr "Активність"
 
-#: templates/navbar.html:80
+#: templates/navbar.html:84
 msgid "Edit profile"
 msgstr "Редагувати профіль"
 

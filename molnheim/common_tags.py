@@ -5,7 +5,7 @@ from django import template
 from django.utils import formats
 from django.urls import reverse
 from django.utils.html import format_html
-from django.utils.translation import gettext, gettext_lazy
+from django.utils.translation import gettext, gettext_lazy, pgettext_lazy
 
 register = template.Library()
 
@@ -42,26 +42,43 @@ def inventory_branches(context):
     return branches
 
 
-# the Administration pages: section, permission (None: a superuser's), first page, icon, title
+# the Administration pages by group: section, permission (None: a superuser's), first page, icon, title
 ADMINISTRATION = [
-    ("settings", "manage_settings", "appsettings", "gear", gettext_lazy("Settings")),
-    ("users", "manage_users", "admin:user_list", "people", gettext_lazy("Users and access")),
-    ("notify", "manage_settings", "notify:targets", "bell", gettext_lazy("Notifications")),
-    ("patches", "manage_settings", "patches:settings", "shield-check", gettext_lazy("Patch management")),
-    ("power", None, "power:index", "battery-charging", gettext_lazy("Power cuts")),
-    ("logs", "read_logs", "admin:logs", "card-list", gettext_lazy("Logs")),
-    ("tags", "manage_tags", "admin:tag_list", "tag", gettext_lazy("Tags")),
-    ("cloud", None, "instances:cloud_templates", "cloud", gettext_lazy("Cloud-init")),
-    ("panel", "manage_panel_backup", "vmbackups:panel", "archive", gettext_lazy("Molnheim backup")),
-    ("health", "view_health", "admin:health", "activity", gettext_lazy("System health")),
+    (pgettext_lazy("a group of the Administration pages", "System"), [
+        ("settings", "manage_settings", "appsettings", "gear", gettext_lazy("Settings")),
+        ("power", None, "power:index", "battery-charging", gettext_lazy("Power cuts")),
+        ("panel", "manage_panel_backup", "vmbackups:panel", "archive", gettext_lazy("Molnheim backup")),
+        ("health", "view_health", "admin:health", "activity", gettext_lazy("System health")),
+    ]),
+    (gettext_lazy("Access"), [
+        ("users", "manage_users", "admin:user_list", "people", gettext_lazy("Users and access")),
+        ("logs", "read_logs", "admin:logs", "card-list", gettext_lazy("Logs")),
+    ]),
+    (pgettext_lazy("a group of the Administration pages", "Connections"), [
+        ("notify", "manage_settings", "notify:targets", "bell", gettext_lazy("Notifications")),
+        ("patches", "manage_settings", "patches:settings", "shield-check", gettext_lazy("Patch management")),
+    ]),
+    (gettext_lazy("Virtual machines"), [
+        ("tags", "manage_tags", "admin:tag_list", "tag", gettext_lazy("Tags")),
+        ("cloud", None, "instances:cloud_templates", "cloud", gettext_lazy("Cloud-init")),
+    ]),
 ]
 
 
 @register.simple_tag
-def administration_tabs(request):
-    """The Administration pages the user may open."""
-    return [{"section": section, "url": reverse(url), "icon": icon, "title": title}
-            for section, codename, url, icon, title in ADMINISTRATION if request.user.has_perm(f"accounts.{codename}")]
+def administration_groups(request):
+    """[(title, the Administration pages the user may open)], without the groups that have none."""
+    groups = [(title, [{"section": section, "url": reverse(url), "icon": icon, "title": name}
+                       for section, codename, url, icon, name in pages if request.user.has_perm(f"accounts.{codename}")])
+              for title, pages in ADMINISTRATION]
+    return [(title, pages) for title, pages in groups if pages]
+
+
+@register.simple_tag
+def in_backups(request):
+    """Whether the page is of the main menu's Backups: not a cluster's own, which is under Infrastructure, nor the panel's backup."""
+    name = request.resolver_match.view_name if request.resolver_match else ""
+    return name != "vmbackups:panel" and name.startswith(("vmbackups:", "instances:snapshot_schedule"))
 
 
 @register.simple_tag
@@ -79,7 +96,7 @@ def administration_section(request):
         return "power"
     if match.view_name.startswith("instances:cloud_template"):
         return "cloud"
-    return next((section for section, _codename, url, _icon, _title in ADMINISTRATION if url == match.view_name), "")
+    return next((section for _group, pages in ADMINISTRATION for section, _codename, url, _icon, _title in pages if url == match.view_name), "")
 
 
 @register.simple_tag

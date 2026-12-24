@@ -405,7 +405,7 @@ class UserManagerTests(TestCase):
                     response = self.client.get(reverse(other))
                     self.assertEqual(response.status_code, 200 if other == page else 403)
                     if other == page:
-                        tabs = html.fromstring(response.content).xpath("//nav[@aria-label='Administration']/a/@href")
+                        tabs = html.fromstring(response.content).xpath("//nav[@aria-label='Administration']//a[@data-section]/@href")
                         self.assertEqual(tabs, [reverse(page), reverse("notify:targets"), reverse("patches:settings")] if page == "appsettings" else [reverse(page)])
         for page in ("admin:group_list", "admin:role_list", "admin:group_create"):
             self.client.force_login(self.manager)

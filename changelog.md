@@ -4,6 +4,9 @@
 
 ### Fixes
 
+- Put the pages of Administration in a menu beside the page, in four groups, with the parts of Settings and of Users and access under theirs. On a phone it folds behind a button.
+- Add Backups to the main menu.
+- Show the address under the user and the host under the VM in the logs, so that the message has room.
 - Tell of hosts that cannot be reached in one line that opens to their names and reasons, above the VM list and on the Infrastructure page. Hosts with the same reason share it.
 - Tell of storage the hosts of a cluster cannot use in one box for all clusters. A host that is down or busy is no longer said to lack storage.
 - Gather the VMs that could not be checked in one row of the Health page, by host, with one Retry button for all.

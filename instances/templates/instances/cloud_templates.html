@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% load i18n common_tags %}
 {% block title %}{% trans "Cloud-init" %}{% endblock %}
-{% block page_heading %}{% trans "Administration" %}{% endblock %}
+{% block page_heading %}{% trans "Cloud-init" %}{% endblock %}
 {% block page_heading_extra %}<a class="btn btn-primary" href="{% url 'instances:cloud_template_new' %}"><i class="bi bi-plus-lg" aria-hidden="true"></i> {% trans "New template" %}</a>{% endblock %}
 {% block content %}
 <p class="text-body-secondary">{% trans "A template installs packages, writes files and runs commands at a new VM's first start. Choose it when you create a VM from a cloud image." %}</p>

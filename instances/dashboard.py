@@ -14,7 +14,8 @@ from django.db.models import Count, OuterRef, Subquery
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
-from django.utils.translation import gettext as _
+from django.utils.formats import number_format
+from django.utils.translation import gettext as _, ngettext
 from django.views.decorators.http import require_http_methods
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
@@ -26,12 +27,13 @@ from logs.audit import audit
 from logs.models import Logs
 from operations.jobs import action_of
 from molnheim.build_info import REVISION, VERSION
+from molnheim.common_tags import binary_size
 from molnheim.middleware import same_origin_referer
 from operations import alerts
 from operations.events import EVENTS
 from operations.models import Alert, Delivery, NotifyTarget, Operation, last_seen, worker_gone
 from operations.utils import shown_label
-from . import attention, levels
+from . import attention, heatmap, levels
 from .models import HostAlarm, HostSample, Instance, MonitorEvent
 from .monitoring import METRICS, certificates, thresholds
 
@@ -78,40 +80,41 @@ def graph(host, hours, start, rows):
     return charts, rows[-12:][::-1], changes[::-1]
 
 
-TREND = 60  # points of a trend line
+TREND = 96  # parts of the day a level's graph has a point for
 
 
 def trends(hosts):
-    """Give each host its card's lines: (metric, latest reading, lines) of the last day, each line the points of an
-    SVG 600 wide and 100 high. A line breaks where readings are missing; disk I/O is drawn to its own largest."""
+    """Give each host what its card shows (meters) and its readings of the last day, averaged for each part of it:
+    slots, {metric: {ms since 1970: value}}."""
     now = timezone.now()
-    span = timedelta(days=1)
-    readings = {host.pk: [] for host in hosts}
-    for pk, at, *values in HostSample.objects.filter(compute_id__in=list(readings), at__gte=now - span).order_by("at") \
+    step = 86400 // TREND
+    readings = {host.pk: {"cpu": {}, "memory": {}, "disk_io": {}} for host in hosts}
+    for pk, at, *values in HostSample.objects.filter(compute_id__in=list(readings), at__gte=now - timedelta(days=1)).order_by("at") \
             .values_list("compute_id", "at", "cpu", "memory", "disk_io").iterator():
-        readings[pk].append(((at - now + span) / span, values))
+        slot = int(at.timestamp() // step * step + step / 2) * 1000
+        for metric, value in zip(readings[pk], values):
+            if value is not None:
+                readings[pk][metric].setdefault(slot, []).append(value)
     for host in hosts:
-        host.trends, host.slots = [], {}
-        for i, metric in enumerate(("cpu", "memory", "disk_io")):
-            slots = {}  # the average of each part of the day
-            for x, values in readings[host.pk]:
-                if values[i] is not None:
-                    slots.setdefault(min(TREND - 1, int(x * TREND)), []).append(values[i])
-            host.slots[metric] = slots = {slot: sum(values) / len(values) for slot, values in slots.items()}
-            top = 100 if metric != "disk_io" else max([1, *slots.values()])
-            latest_value = getattr(host.sample, metric) if host.fresh and host.sample.online else None
-            host.trends.append((metric, latest_value, drawn(slots, top)))
+        host.slots = {metric: {slot: sum(values) / len(values) for slot, values in slots.items()} for metric, slots in readings[host.pk].items()}
+        host.meters = meters(host)
 
 
-def drawn(slots, top):
-    """The lines of {part of the day: value}, for an SVG 600 wide and 100 high; top is its full height."""
-    lines, last = [], None
-    for slot, value in sorted(slots.items()):
-        if last is None or slot - last > 2:
-            lines.append([])
-        lines[-1].append(f"{round(slot * 600 / (TREND - 1))},{round(100 - 100 * min(value, top) / top)}")
-        last = slot
-    return [" ".join(line if len(line) > 1 else line * 2) for line in lines]
+def meters(host):
+    """What the host uses of what it has. Its disk I/O has no known limit: it is drawn to the highest of the day."""
+    now = host.sample if host.fresh and host.sample.online else None
+    cpu, memory, disk = (getattr(now, metric, None) for metric in ("cpu", "memory", "disk_io"))
+    cores, ram = (getattr(host.sample, size, None) for size in ("cores", "ram"))
+    peak = max([value for value in (*host.slots["disk_io"].values(), disk) if value is not None], default=None)
+    return [
+        {"metric": "cpu", "title": _("CPU"), "value": cpu, "width": cpu,
+         "note": ngettext("%(count)d CPU", "%(count)d CPUs", cores) % {"count": cores} if cores else ""},
+        {"metric": "memory", "title": _("Memory"), "value": memory, "width": memory, "ram": ram,
+         "note": "" if not ram else binary_size(ram) if memory is None else f"{binary_size(ram * memory / 100)} / {binary_size(ram)}"},
+        {"metric": "disk_io", "title": _("Disk I/O"), "value": disk, "width": round(100 * disk / peak) if disk and peak else 0, "peak": peak,
+         "note": _("peak %(rate)s MB/s") % {"rate": number_format(peak, 1)} if peak else "",
+         "about": _("The meter is full at the highest of the last 24 hours.")},
+    ]
 
 
 @never_cache
@@ -203,6 +206,7 @@ def dashboard_data(request, charts=True):
     context.update(may_clone=may_somewhere(user, "clone"), blueprints=[vm for vm in context["vms"] if vm["is_template"]], failed_count=failed.count())
     if user.is_superuser:
         context["attention_count"] = attention.count()
+    names, hosts = (), None
     if user.has_perm("accounts.monitor_hosts"):
         names = levels.scope(request)
         hosts = levels.within(latest(), names)
@@ -246,6 +250,8 @@ def dashboard_data(request, charts=True):
                        unknown_hosts=sum(not h.fresh for h in hosts),
                        online=sum(h.fresh and h.sample.online for h in hosts),
                        certificates=certificates(timezone.now()))
+    if charts:
+        context["heat"] = heatmap.build(user, names, hosts)
     if user.has_perm("accounts.view_events"):
         events = [(e.at, e.subject, e.detail, e.warning) for e in MonitorEvent.objects.order_by("-at")[:25]]
         events.extend((e.date, e.instance or e.host or e.user, e.message, e.success is False)

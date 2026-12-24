@@ -49,7 +49,7 @@
 <div class="alert alert-warning" role="alert">
     <div class="mb-2">{% trans "The panel cannot reach this host, so its VMs, capacity and load are not shown:" %} {{ compute.connection_error }}</div>
     <a class="btn btn-sm btn-warning" href="{% url 'overview' compute.id %}">{% bs_icon 'arrow-clockwise' %} {% trans "Try again" %}</a>
-    <a class="btn btn-sm btn-outline-secondary" href="{% url 'compute_update' compute.id %}">{% trans "Edit connection" %}</a>
+    <a class="btn btn-sm btn-outline-secondary" href="{% url 'compute_update' compute.id %}" data-vm-panel="{% trans "Edit connection" %}" data-panel-name="{{ compute.name }}">{% trans "Edit connection" %}</a>
 </div>
 {% else %}
 

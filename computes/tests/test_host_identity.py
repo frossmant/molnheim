@@ -12,6 +12,7 @@ from operations import claims
 from operations.models import Claim
 
 from computes.models import Compute
+from computes.tests.fakes import placed
 
 # the host each address reaches, by its UUID; an address not here does not answer
 HOSTS = {"192.0.2.1": "11111111-1111-1111-1111-111111111111", "kvm1.example.org": "11111111-1111-1111-1111-111111111111",
@@ -32,8 +33,7 @@ class HostIdentityTests(TestCase):
         self.addCleanup(patcher.stop)
 
     def add(self, name, hostname):
-        return self.client.post(reverse("add_tcp_host"), {"datacenter": "Default", "name": name, "hostname": hostname, "login": "molnheim",
-                                                          "password": "pw", "details": "", "type": 1})
+        return self.client.post(reverse("add_host"), placed(name=name, hostname=hostname))
 
     def edit(self, compute, hostname):
         return self.client.post(reverse("compute_update", args=[compute.id]),

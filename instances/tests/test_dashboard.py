@@ -15,7 +15,7 @@ from django.utils import timezone
 
 from appsettings.models import AppSettings
 from computes.models import Compute
-from instances.models import HostSample, Instance, MonitorEvent, PowerSchedule, VMProfile
+from instances.models import HostSample, Instance, MonitorEvent, PowerSchedule, VMProfile, VMSample
 from instances.monitoring import certificates, record, sample
 from instances.schedules import run_schedules
 from instances.views.manage import snapshot_tree
@@ -131,13 +131,12 @@ class DashboardTests(TestCase):
         response = self.client.get("/")
         host, = response.context["hosts"]
         self.assertEqual(response.context["chosen"], [])
-        cpu, memory, disk = host.trends
-        self.assertEqual(cpu, ("cpu", 62, ["20,80 20,80", "549,50 549,50", "600,38 600,38"]))
-        self.assertEqual(memory[:2], ("memory", 50))
-        self.assertEqual(disk[1], 80)
-        self.assertTrue(disk[2][-1].endswith(",0"))  # to its own largest, without the older 999
+        cpu, memory, disk = host.meters
+        self.assertEqual((cpu["value"], memory["value"], disk["value"]), (62, 50, 80))
+        self.assertEqual((disk["peak"], disk["width"]), (80, 100))  # to its own largest, without the older 999
+        self.assertEqual([round(value) for value in host.slots["cpu"].values()][-1], 62)
         page = html.fromstring(response.content)
-        self.assertEqual(len(page.xpath("//label[contains(@class, 'host-card')]//*[name()='svg']")), 3)
+        self.assertEqual(len(page.xpath("//label[contains(@class, 'host-card')]//span[@class='level-meter']")), 3)
         self.assertFalse(page.xpath("//div[@data-live]"))
 
     def test_graph_host_selection(self):
@@ -277,9 +276,28 @@ class DashboardTests(TestCase):
         self.assertContains(site, "customer=Acme&amp;site=North")
         last = self.client.get("/", {"customer": "Acme", "site": "North", "cluster": "A"})
         self.assertEqual({host.name for host in last.context["hosts"]}, {"private-host", "near"})
-        self.assertFalse(last.context["level"]["cards"])
+        row, = last.context["level"]["cards"]  # the cluster itself
+        self.assertEqual(row["url"], "")
+        self.assertEqual({chart["metric"]: chart["now"] for chart in row["charts"]}, {"cpu": 30, "memory": 50, "storage": 40})
+        self.assertEqual([len(chart["points"]) for chart in row["charts"]], [1, 1, 1])
+        self.assertContains(last, "30 CPUs")
         self.assertContains(last, 'data-widget="Host health"')
         self.assertEqual(self.client.get("/", {"customer": "Nobody"}).status_code, 200)
+
+    def test_the_heatmap_has_the_busiest_then_all_of_a_level(self):
+        Compute.objects.filter(pk=self.host.pk).update(customer="Acme", datacenter="North", cluster="A")
+        busy = Instance.objects.create(compute=self.host, name="busy", uuid="heat-1")
+        VMSample.objects.create(instance=busy, at=timezone.now(), cpu=90, memory=None, held=40)
+        VMSample.objects.create(instance=busy, at=timezone.now() - timedelta(hours=2), cpu=1)
+        heat = self.client.get("/").context["heat"]
+        (name, (cell,)), = heat["groups"]  # the one with a reading
+        self.assertEqual((name, cell["name"], cell["cpu"], cell["memory"], cell["held"], cell["step"]), ("", "busy", 90, 40, True, 6))
+        heat = self.client.get("/", {"customer": "Acme", "site": "North", "cluster": "A"}).context["heat"]
+        (name, cells), = heat["groups"]
+        self.assertEqual((name, [one["name"] for one in cells]), (self.host.name, ["busy", self.vm.name]))
+        self.assertFalse(self.client.get("/", {"customer": "Nobody"}).context["heat"]["total"])
+        self.client.force_login(get_user_model().objects.create_user("sees-none"))
+        self.assertFalse(self.client.get("/").context["heat"]["total"])
 
     def test_a_finding_shows_the_job_that_works_on_its_vm(self):
         from operations.claims import instance_key

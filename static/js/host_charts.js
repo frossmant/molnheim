@@ -90,7 +90,16 @@ function drawHostCharts(temperatureOnly = false) {
                 datasets[i].pointRadius = series.length > 30 ? 0 : 2;
                 hostReading(row, value, values.failed, unit);
                 const now = card?.querySelector('[data-now="' + metric + '"]');
-                if (now && !values.failed) now.textContent = value == null ? '—' : number.format(value) + unit;
+                if (now && !values.failed) {
+                    now.textContent = value == null ? '—' : number.format(value) + unit;
+                    // disk I/O has no known limit: its meter is full at the highest of the day
+                    const peak = io ? Math.max(Number(now.dataset.peak) || 0, value || 0) : 100;
+                    if (io) now.dataset.peak = peak;
+                    const size = now.dataset.ram / 2 ** 30;
+                    if (size && value != null) now.nextElementSibling.textContent = [size * value / 100, size].map(n => number.format(n) + '\u00a0GiB').join(' / ');
+                    const bar = now.closest('.level-meter').querySelector('.progress-bar');
+                    bar.style.width = (peak ? Math.min(100, 100 * (value || 0) / peak) : 0) + '%';
+                }
                 chart.options.scales.x.min = time - duration;
                 chart.options.scales.x.max = time;
                 chart.update('none');

@@ -72,6 +72,16 @@ def panel_page(view):
     return shown
 
 
+def panel_form(view):
+    """As panel_page, for a page whose form is sent from the panel and shown there again with its errors."""
+    @functools.wraps(view)
+    def shown(request, *args, **kwargs):
+        request.in_panel = opened_in_panel(request)
+        response = view(request, *args, **kwargs)
+        return allow_panel(response) if request.in_panel and response.status_code == 200 else response
+    return shown
+
+
 class LoginRequiredMiddleware(auth_middleware.LoginRequiredMiddleware):
     """Django's, for a session that ended while a page was open. A page's script asking (an XHR)
     gets 401, which session_end.js tells the user about, not the sign-in page. A form sent (a POST)

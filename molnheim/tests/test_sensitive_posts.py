@@ -20,7 +20,7 @@ class SensitivePostTestCase(TestCase):
         self.client.raise_request_exception = False
         urls = [reverse("admin:user_create"), reverse("admin:user_update", args=[admin.pk]),
                 reverse("admin:user_update_password", args=[admin.pk]), reverse("accounts:change_password"),
-                reverse("add_tcp_host"), reverse("compute_update", args=[compute.pk]),
+                reverse("add_host"), reverse("compute_update", args=[compute.pk]),
                 reverse("virtsecrets", args=[compute.pk]),
                 reverse("instances:rootpasswd", args=[vm.pk]), reverse("instances:update_console", args=[vm.pk])]
         with patch("instances.models.wvmInstance"), patch("virtsecrets.views.wvmSecrets"):

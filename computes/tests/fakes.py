@@ -14,6 +14,13 @@ def no_host_answers(test):
     test.addCleanup(patcher.stop)
 
 
+def placed(**data):
+    """What the host form sends with data: a TCP host in the default cluster, unless data says otherwise."""
+    from computes.models import Cluster
+
+    return {"type": 1, "placement": Cluster.default().pk, "login": "molnheim", "password": "pw", "details": "", **data}
+
+
 class Domain:
     """A libvirt domain as the VM list reads it: its name and UUID."""
 

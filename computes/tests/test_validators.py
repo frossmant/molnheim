@@ -59,9 +59,9 @@ class ComputeInputValidationTestCase(TestCase):
     the API reject values that would inject a URI parameter or an ssh option."""
 
     def test_form_rejects_injecting_hostname(self):
-        from computes.forms import SshComputeForm
+        from computes.forms import HostForm
 
-        form = SshComputeForm(
+        form = HostForm(
             data={"name": "c", "hostname": "192.0.2.1/system?command=/evil", "login": "root", "type": 2}
         )
         self.assertFalse(form.is_valid())

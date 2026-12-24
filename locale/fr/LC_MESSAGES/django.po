@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Molnheim 0.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 02:21+0000\n"
+"POT-Creation-Date: 2026-12-24 02:47+0000\n"
 "PO-Revision-Date: 2026-12-22 20:52+0100\n"
 "Last-Translator: Molnheim\n"
 "Language-Team: fr\n"
@@ -113,7 +113,7 @@ msgid "Backups"
 msgstr "Sauvegardes"
 
 #: accounts/forms.py:26 accounts/models.py:45 accounts/rights.py:42
-#: instances/templates/dashboard.html:171 instances/templates/instance.html:59
+#: instances/templates/dashboard.html:153 instances/templates/instance.html:59
 #: instances/templates/instance.html:150 instances/templates/instance.html:191
 #: instances/templates/instance_actions.html:15
 #: instances/templates/instances/clone_tab.html:147
@@ -286,7 +286,7 @@ msgstr "Peut changer le mot de passe"
 
 #: accounts/models.py:142 accounts/models.py:245 appsettings/models.py:12
 #: computes/models.py:37 computes/models.py:153 instances/models.py:54
-#: instances/models.py:783
+#: instances/models.py:784
 msgid "name"
 msgstr "nom"
 
@@ -747,7 +747,7 @@ msgstr "Fuseau horaire"
 msgid "KVM hostname or IPv4 address"
 msgstr "Nom ou adresse IPv4 de l’hôte KVM"
 
-#: accounts/setup.py:37 computes/forms.py:127
+#: accounts/setup.py:37 computes/templates/computes/form.html:30
 msgid "SSH user"
 msgstr "Utilisateur SSH"
 
@@ -1005,7 +1005,7 @@ msgstr "Se déconnecter"
 #: admin/templates/admin/role_form.html:61
 #: admin/templates/admin/user_form.html:137
 #: admin/templates/admin/user_password_form.html:48
-#: computes/templates/computes/form.html:61
+#: computes/templates/computes/form.html:72
 #: console/templates/console-vnc.html:83
 #: instances/templates/add_instance_cdrom.html:38
 #: instances/templates/add_instance_network_block.html:55
@@ -1037,7 +1037,7 @@ msgstr "Se déconnecter"
 #: storages/templates/create_stg_vol_block.html:69
 #: storages/templates/create_stg_vol_block.html:102
 #: storages/templates/shared_pools.html:79 storages/templates/storage.html:235
-#: templates/base.html:84 templates/common/confirm_delete.html:25
+#: templates/base.html:85 templates/common/confirm_delete.html:25
 #: templates/common/form.html:27 templates/fleet_tree.html:11
 #: templates/fleet_tree.html:28 templates/fleet_tree.html:41
 #: templates/health_rule.html:41 templates/placement.html:21
@@ -1476,7 +1476,7 @@ msgid "In dark mode"
 msgstr "En mode sombre"
 
 #: accounts/templates/profile.html:73 accounts/templates/profile.html:83
-#: accounts/templates/profile.html:113 computes/templates/computes/form.html:62
+#: accounts/templates/profile.html:113 computes/templates/computes/form.html:73
 #: instances/templates/instances/cloud_template.html:11
 #: instances/templates/instances/edit_instance_volume.html:113
 #: instances/templates/instances/network_tab.html:134
@@ -1898,13 +1898,17 @@ msgstr "vCPU"
 #: computes/templates/computes/summary.html:14
 #: computes/templates/computes/summary.html:28
 #: computes/templates/overview.html:84 computes/templates/overview.html:168
-#: instances/drift.py:10 instances/fixes.py:52 instances/fixes.py:69
-#: instances/fixes.py:87 instances/rules.py:182
+#: instances/dashboard.py:112 instances/drift.py:10 instances/fixes.py:52
+#: instances/fixes.py:69 instances/fixes.py:87 instances/rules.py:182
 #: instances/templates/allinstances_index_grouped.html:19
 #: instances/templates/allinstances_index_nongrouped.html:16
 #: instances/templates/choose_host.html:41
-#: instances/templates/dashboard.html:66 instances/templates/dashboard.html:109
-#: instances/templates/dashboard.html:127
+#: instances/templates/dashboard.html:109
+#: instances/templates/instances/heatmap.html:12
+#: instances/templates/instances/heatmap.html:22
+#: instances/templates/instances/level_row.html:13
+#: instances/templates/instances/level_row.html:18
+#: instances/templates/instances/level_row.html:21
 #: instances/templates/instances/level_use.html:7
 #: instances/templates/instances/overview_summary.html:26
 #: instances/templates/instances/processor_form.html:18
@@ -1989,8 +1993,9 @@ msgstr ""
 "Un choix comprend tout ce qu’il contient, y compris les groupes et machines "
 "virtuelles ajoutés plus tard."
 
-#: admin/templates/admin/group_form.html:79 instances/levels.py:92
-#: instances/levels.py:93 instances/levels.py:105
+#: admin/templates/admin/group_form.html:79
+#: computes/templates/computes/form.html:38 instances/heatmap.py:50
+#: instances/levels.py:122 instances/levels.py:123 instances/levels.py:137
 msgid "Default"
 msgstr "Default"
 
@@ -2121,7 +2126,7 @@ msgstr "Aucun groupe ne correspond à la recherche."
 msgid "System health"
 msgstr "État du système"
 
-#: admin/templates/admin/health.html:6 instances/templates/dashboard.html:94
+#: admin/templates/admin/health.html:6 instances/templates/dashboard.html:80
 #: instances/templates/instance.html:67
 #: networks/templates/cluster_networks.html:10
 #: operations/templatetags/operations.py:104
@@ -2136,7 +2141,8 @@ msgstr "Processus de travail"
 
 #: admin/templates/admin/health.html:14
 #: computes/templates/computes/balance.html:63
-#: instances/templates/dashboard.html:63 instances/templates/dashboard.html:106
+#: instances/templates/dashboard.html:92
+#: instances/templates/instances/level_row.html:9
 #: instances/templates/instances/overview.html:16 templates/fleet_tree.html:46
 #: templates/host_forecast.html:22
 msgid "Online"
@@ -2162,7 +2168,7 @@ msgid "Jobs"
 msgstr "Tâches"
 
 #: admin/templates/admin/health.html:18 admin/templates/admin/log_result.html:2
-#: admin/views.py:548 instances/models.py:880
+#: admin/views.py:548 instances/models.py:881
 #: instances/templates/alarms.html:34 instances/templates/alarms.html:42
 #: logs/views.py:18 operations/templates/operations/job.html:161
 #: operations/views.py:85 templates/panel_backup.html:19
@@ -2269,7 +2275,7 @@ msgid "Date"
 msgstr "Date"
 
 #: admin/templates/admin/logs.html:44 instances/templates/alarms.html:38
-#: instances/templates/dashboard.html:184
+#: instances/templates/dashboard.html:166
 #: instances/templates/instances/logs_tab.html:10
 msgid "Message"
 msgstr "Message"
@@ -2299,7 +2305,7 @@ msgstr ""
 
 #: admin/templates/admin/role_form.html:24
 #: admin/templates/admin/role_list.html:34
-#: computes/templates/computes/form.html:47
+#: computes/templates/computes/form.html:60
 #: instances/templates/instances/edit_instance_volume.html:83
 #: instances/templates/instances/network_tab.html:96
 #: networks/templates/networks.html:60
@@ -2358,7 +2364,7 @@ msgid "No role matches the search."
 msgstr "Aucun rôle ne correspond à la recherche."
 
 #: admin/templates/admin/tag_list.html:6 admin/templates/admin/tag_list.html:8
-#: admin/templates/admin/tag_list.html:17 computes/forms.py:55
+#: admin/templates/admin/tag_list.html:17 computes/forms.py:35
 #: instances/templates/instances/settings_tab.html:501
 #: instances/views/inventory.py:104 molnheim/common_tags.py:51
 #: templates/common/tag_filter.html:6
@@ -3473,7 +3479,7 @@ msgstr "valeur"
 msgid "choices"
 msgstr "choix"
 
-#: appsettings/models.py:16 instances/models.py:784
+#: appsettings/models.py:16 instances/models.py:785
 msgid "description"
 msgstr "description"
 
@@ -3609,13 +3615,13 @@ msgid "Jobs and history"
 msgstr "Tâches et historique"
 
 #: appsettings/views.py:63 computes/templates/computes/live.html:8
-#: instances/templates/dashboard.html:85
+#: instances/templates/dashboard.html:71
 #: instances/templates/instances/compare.html:15
 #: instances/templates/instances/stats_tab.html:8
 msgid "History"
 msgstr "Historique"
 
-#: appsettings/views.py:65
+#: appsettings/views.py:65 computes/forms.py:110
 msgid "Login"
 msgstr "Connexion"
 
@@ -3713,7 +3719,7 @@ msgstr "Échec de la vérification ou VM occupée"
 #: computes/cluster.py:46 computes/cluster.py:48 computes/cluster.py:58
 #: computes/cluster.py:60 computes/templates/computes/live_sample.html:6
 #: instances/views/hardware.py:151 storages/templates/shared_pools.html:3
-#: storages/templates/storage_pools.html:35 templates/base.html:104
+#: storages/templates/storage_pools.html:35 templates/base.html:105
 #: templates/cluster_checks.html:5 templates/host_forecast.html:22
 #: templates/host_qemu.html:14 templates/tuning.html:27
 msgid "Unavailable"
@@ -3764,16 +3770,12 @@ msgstr ""
 "Impossible de lire le noyau, la durée de fonctionnement ou les interfaces "
 "réseau par SSH."
 
-#: computes/forms.py:23
-msgid "Stored, leave empty to keep"
-msgstr "Enregistré, laissez vide pour conserver"
-
-#: computes/forms.py:37
+#: computes/forms.py:17
 #, python-format
 msgid "Add tag %(tag)s"
 msgstr "Ajouter l’étiquette %(tag)s"
 
-#: computes/forms.py:38
+#: computes/forms.py:18
 msgid ""
 "A new tag: letters a-z, digits, dots, dashes and underscores, beginning with "
 "a letter or digit; at most 12 characters"
@@ -3781,49 +3783,72 @@ msgstr ""
 "Une nouvelle étiquette : lettres a-z, chiffres, points, tirets et traits de "
 "soulignement, commençant par une lettre ou un chiffre ; 12 caractères au plus"
 
-#: computes/forms.py:99 instances/templates/instances/clone_tab.html:135
+#: computes/forms.py:79
+msgid "libvirt over SSH, with the panel's SSH key"
+msgstr "libvirt sur SSH, avec la clé SSH du panneau"
+
+#: computes/forms.py:80
+msgid "libvirt over TCP, with a SASL login"
+msgstr "libvirt sur TCP, avec un identifiant SASL"
+
+#: computes/forms.py:81
+msgid "libvirt over TLS, with certificates"
+msgstr "libvirt sur TLS, avec des certificats"
+
+#: computes/forms.py:84 storages/templates/shared_pools.html:53
+#: storages/views.py:202
+msgid "Local"
+msgstr "Local"
+
+#: computes/forms.py:84
+msgid "the libvirt of the host the panel runs on, by its socket"
+msgstr "libvirt de l’hôte sur lequel tourne le panneau, par son socket"
+
+#: computes/forms.py:102
+msgid "Connection type"
+msgstr "Type de connexion"
+
+#: computes/forms.py:103
+msgid "FQDN/IP"
+msgstr "FQDN/IP"
+
+#: computes/forms.py:104 computes/templates/computes/balance.html:50
+#: computes/views.py:270 instances/rules.py:175
+#: instances/templates/instances/overview_tab.html:44
+#: instances/workspace.py:143 templates/fleet_context.html:11
+#: templates/health_filters.html:18 templates/palette_items.html:10
+#: templates/placement.html:56 templates/placement.html:74
+#: templates/placement_conflict.html:3 templates/placement_conflict.html:4
+msgid "Cluster"
+msgstr "Cluster"
+
+#: computes/forms.py:104 computes/templates/computes/form.html:37
+#: computes/templates/computes/form.html:40
+#: instances/templates/create_instance_w2.html:123 molnheim/bootstrap.py:21
+#: molnheim/bootstrap.py:23 storages/templates/create_stg_block.html:116
+#: storages/templates/shared_pools.html:47
+#: storages/templates/shared_pools.html:73 vmbackups/forms.py:25
+msgid "Choose…"
+msgstr "Choisir…"
+
+#: computes/forms.py:110
+msgid "SASL password"
+msgstr "Mot de passe SASL"
+
+#: computes/forms.py:110 instances/templates/instances/clone_tab.html:135
 #: instances/templates/instances/settings_tab.html:455
 #: instances/templates/instances/snapshots_tab.html:28
 #: instances/templates/instances/snapshots_tab.html:75
 msgid "Description"
 msgstr "Description"
 
-#: computes/forms.py:100
+#: computes/forms.py:111
 msgid "Shown on the hosts list"
 msgstr "Affichée dans la liste des hôtes"
 
-#: computes/forms.py:101
-msgid "SASL login"
-msgstr "Identifiant SASL"
-
-#: computes/forms.py:101
-msgid "SASL password"
-msgstr "Mot de passe SASL"
-
-#: computes/forms.py:107 computes/templates/create_comp_block.html:10
-msgid "libvirt over TCP, with a SASL login"
-msgstr "libvirt sur TCP, avec un identifiant SASL"
-
-#: computes/forms.py:108 computes/forms.py:122 computes/forms.py:136
-msgid "FQDN/IP"
-msgstr "FQDN/IP"
-
-#: computes/forms.py:121 computes/templates/create_comp_block.html:14
-msgid "libvirt over SSH, with the panel's SSH key"
-msgstr "libvirt sur SSH, avec la clé SSH du panneau"
-
-#: computes/forms.py:135 computes/templates/create_comp_block.html:18
-msgid "libvirt over TLS, with certificates"
-msgstr "libvirt sur TLS, avec des certificats"
-
-#: computes/forms.py:148 computes/templates/create_comp_block.html:21
-#: storages/templates/shared_pools.html:53 storages/views.py:202
-msgid "Local"
-msgstr "Local"
-
-#: computes/forms.py:149 computes/templates/create_comp_block.html:22
-msgid "the libvirt of the host the panel runs on, by its socket"
-msgstr "libvirt de l’hôte sur lequel tourne le panneau, par son socket"
+#: computes/forms.py:128
+msgid "Stored, leave empty to keep"
+msgstr "Enregistré, laissez vide pour conserver"
 
 #: computes/inventory.py:80
 msgid "Physical"
@@ -4001,7 +4026,7 @@ msgstr ""
 "ses disques sur TLS ; chaque hôte a besoin des certificats de QEMU dans /etc/"
 "pki/qemu"
 
-#: computes/models.py:179 computes/templates/computes/form.html:47
+#: computes/models.py:179 computes/templates/computes/form.html:60
 msgid "gstfsd key"
 msgstr "clé gstfsd"
 
@@ -4074,7 +4099,7 @@ msgstr ""
 "Un fichier de disque n’est pas sur un stockage partagé par les deux hôtes : "
 "migrez la VM depuis sa page"
 
-#: computes/rounds.py:80 instances/dashboard.py:154 instances/tuning.py:118
+#: computes/rounds.py:80 instances/dashboard.py:157 instances/tuning.py:118
 msgid "The status has already changed."
 msgstr "L’état a déjà changé."
 
@@ -4237,16 +4262,6 @@ msgstr "Supprimer la règle %(name)s ? Ses VM restent où elles sont."
 msgid "Add rule"
 msgstr "Ajouter une règle"
 
-#: computes/templates/computes/balance.html:50 computes/views.py:276
-#: computes/views.py:714 instances/rules.py:175
-#: instances/templates/instances/overview_tab.html:44
-#: instances/workspace.py:143 templates/fleet_context.html:11
-#: templates/health_filters.html:18 templates/palette_items.html:10
-#: templates/placement.html:56 templates/placement.html:74
-#: templates/placement_conflict.html:3 templates/placement_conflict.html:4
-msgid "Cluster"
-msgstr "Cluster"
-
 #: computes/templates/computes/balance.html:50
 #: computes/templates/computes/balance.html:55
 #: instances/templates/instances/overview.html:13
@@ -4290,7 +4305,7 @@ msgstr "Dégradé"
 
 #: computes/templates/computes/balance.html:62
 #: instances/templates/choose_host.html:23
-#: instances/templates/dashboard.html:62 operations/jobs.py:466
+#: instances/templates/instances/level_row.html:8 operations/jobs.py:466
 #: templates/fleet_context.html:19
 msgid "Maintenance"
 msgstr "Maintenance"
@@ -4484,7 +4499,7 @@ msgstr "Tout sélectionner"
 #: computes/templates/computes/hardware.html:12
 #: instances/templates/allinstances_index_grouped.html:14
 #: instances/templates/allinstances_index_nongrouped.html:11
-#: instances/templates/dashboard.html:150
+#: instances/templates/dashboard.html:132
 #: operations/templates/operations/job.html:38
 #: storages/templates/shared_pools.html:11 templates/host_forecast.html:12
 #: vmbackups/templates/vmbackups/index.html:89
@@ -4623,7 +4638,7 @@ msgstr "Diagnostic"
 #: computes/templates/computes/diagnostics.html:5
 #: computes/templates/computes/live.html:4
 #: computes/templates/computes/live.html:5
-#: instances/templates/dashboard.html:147
+#: instances/templates/dashboard.html:129
 msgid "Live statistics"
 msgstr "Statistiques en direct"
 
@@ -4681,9 +4696,11 @@ msgstr "threads"
 #: computes/templates/computes/host_nav.html:15
 #: computes/templates/computes/host_nav.html:16
 #: computes/templates/overview.html:92 instances/templates/alarms.html:25
-#: instances/templates/dashboard.html:67 instances/templates/instance.html:106
-#: instances/templates/instance.html:117
+#: instances/templates/instance.html:106 instances/templates/instance.html:117
 #: instances/templates/instances/clone_tab.html:107
+#: instances/templates/instances/level_row.html:14
+#: instances/templates/instances/level_row.html:18
+#: instances/templates/instances/level_row.html:21
 #: instances/templates/instances/level_use.html:10
 #: instances/templates/instances/migrate_plan.html:43
 #: storages/templates/pool_browser.html:7 storages/templates/storage.html:7
@@ -4704,8 +4721,9 @@ msgid "Edit host"
 msgstr "Modifier l’hôte"
 
 #: computes/templates/computes/form.html:6
-#: computes/templates/computes/form.html:9
-#: computes/templates/create_comp_block.html:5
+#: computes/templates/computes/form.html:8
+#: computes/templates/computes/list.html:25
+#: computes/templates/create_comp_block.html:2
 #: instances/templates/dashboard.html:40
 #: instances/templates/instances/fleet_line.html:8
 #: instances/templates/instances/overview.html:15
@@ -4713,21 +4731,42 @@ msgstr "Modifier l’hôte"
 msgid "Add host"
 msgstr "Ajouter un hôte"
 
-#: computes/templates/computes/form.html:9
+#: computes/templates/computes/form.html:8
 #, python-format
 msgid "Edit host: %(name)s"
 msgstr "Modifier l’hôte : %(name)s"
 
-#: computes/templates/computes/form.html:22
-#: computes/templates/overview.html:199
-msgid "Connection"
-msgstr "Connexion"
-
 #: computes/templates/computes/form.html:30
-msgid "Datacenter"
-msgstr "Centre de données"
+msgid "SASL login"
+msgstr "Identifiant SASL"
 
-#: computes/templates/computes/form.html:43
+#: computes/templates/computes/form.html:34
+msgid "Place in the inventory"
+msgstr "Place dans l’inventaire"
+
+#: computes/templates/computes/form.html:36 computes/views.py:270
+#: instances/rules.py:176 instances/workspace.py:141 instances/workspace.py:475
+#: templates/health_filters.html:17 templates/placement.html:57
+#: templates/placement.html:74
+msgid "Organization"
+msgstr "Organisation"
+
+#: computes/templates/computes/form.html:39 computes/views.py:270
+#: instances/workspace.py:142 instances/workspace.py:475
+#: templates/placement.html:3 templates/placement.html:58
+#: templates/placement.html:74
+msgid "Site"
+msgstr "Site"
+
+#: computes/templates/computes/form.html:44
+msgid "This site has no cluster yet."
+msgstr "Ce site n’a pas encore de cluster."
+
+#: computes/templates/computes/form.html:45
+msgid "New organization, site or cluster"
+msgstr "Nouvelle organisation, nouveau site ou cluster"
+
+#: computes/templates/computes/form.html:56
 #: instances/templates/create_instance_w2.html:235
 #: instances/templates/create_instance_w2.html:279
 #: instances/templates/create_instance_w2.html:314
@@ -4738,23 +4777,23 @@ msgstr "Centre de données"
 msgid "Advanced"
 msgstr "Avancé"
 
-#: computes/templates/computes/form.html:45
+#: computes/templates/computes/form.html:58
 msgid "Migration address"
 msgstr "Adresse de migration"
 
-#: computes/templates/computes/form.html:45
+#: computes/templates/computes/form.html:58
 msgid "the host name"
 msgstr "le nom d’hôte"
 
-#: computes/templates/computes/form.html:46
+#: computes/templates/computes/form.html:59
 msgid "migrations over TLS"
 msgstr "migrations sur TLS"
 
-#: computes/templates/computes/form.html:47
+#: computes/templates/computes/form.html:60
 msgid "stored"
 msgstr "enregistré"
 
-#: computes/templates/computes/form.html:60
+#: computes/templates/computes/form.html:71
 msgid "Test SSH connection"
 msgstr "Tester la connexion SSH"
 
@@ -4776,12 +4815,12 @@ msgstr ""
 "de 0 à 150 °C."
 
 #: computes/templates/computes/hardware.html:4
-#: instances/templates/dashboard.html:144 templates/host_forecast.html:13
+#: instances/templates/dashboard.html:126 templates/host_forecast.html:13
 msgid "Last sample"
 msgstr "Dernier relevé"
 
 #: computes/templates/computes/hardware.html:4
-#: instances/templates/dashboard.html:144 templates/host_forecast.html:34
+#: instances/templates/dashboard.html:126 templates/host_forecast.html:34
 msgid "Waiting for first sample"
 msgstr "En attente du premier relevé"
 
@@ -4940,10 +4979,6 @@ msgstr ""
 "Connectez un hôte KVM pour voir ses ressources et gérer des machines "
 "virtuelles."
 
-#: computes/templates/computes/list.html:25
-msgid "Add SSH host"
-msgstr "Ajouter un hôte SSH"
-
 #: computes/templates/computes/list.html:33
 msgid "connected"
 msgstr "connecté"
@@ -4974,10 +5009,14 @@ msgstr "sur %(memory)s"
 
 #: computes/templates/computes/list.html:68
 #: computes/templates/computes/summary.html:13
-#: computes/templates/computes/summary.html:25
+#: computes/templates/computes/summary.html:25 instances/dashboard.py:110
 #: instances/templates/allinstances_index_grouped.html:18
 #: instances/templates/allinstances_index_nongrouped.html:15
-#: instances/templates/dashboard.html:65 instances/templates/dashboard.html:109
+#: instances/templates/instances/heatmap.html:11
+#: instances/templates/instances/heatmap.html:22
+#: instances/templates/instances/level_row.html:12
+#: instances/templates/instances/level_row.html:18
+#: instances/templates/instances/level_row.html:21
 #: instances/templates/instances/level_use.html:4
 #: instances/templates/instances/overview_summary.html:22
 #: instances/templates/instances/overview_tab.html:27
@@ -5007,6 +5046,15 @@ msgstr "Surallocation CPU si toutes les VM démarrent"
 #: computes/templates/overview.html:109
 msgid "CPU in use"
 msgstr "CPU utilisé"
+
+#: computes/templates/computes/list.html:109
+#: instances/templates/allinstances_index_grouped.html:49
+#: instances/templates/instances/level_row.html:11
+#, python-format
+msgid "%(counter)s CPU"
+msgid_plural "%(counter)s CPUs"
+msgstr[0] "%(counter)s CPU"
+msgstr[1] "%(counter)s CPU"
 
 #: computes/templates/computes/list.html:119
 msgid "No capacity while the host cannot be reached."
@@ -5578,6 +5626,10 @@ msgstr "Architectures des invités"
 msgid "Emulator"
 msgstr "Émulateur"
 
+#: computes/templates/overview.html:199
+msgid "Connection"
+msgstr "Connexion"
+
 #: computes/validators.py:30
 msgid "Enter an IPv4 address or a host name, without a scheme, port or path"
 msgstr ""
@@ -5603,85 +5655,59 @@ msgstr ""
 "Saisissez les 64 caractères hexadécimaux de GSTFSD_KEY dans /etc/default/"
 "molnheim-gstfsd sur l’hôte"
 
-#: computes/views.py:239
+#: computes/views.py:233
 #, python-format
 msgid "The host did not answer within %(seconds)s seconds"
 msgstr "L’hôte n’a pas répondu en %(seconds)s secondes"
 
-#: computes/views.py:276 computes/views.py:712 instances/workspace.py:142
-#: instances/workspace.py:475 templates/placement.html:3
-#: templates/placement.html:58 templates/placement.html:74
-msgid "Site"
-msgstr "Site"
-
-#: computes/views.py:276 computes/views.py:713 instances/rules.py:176
-#: instances/workspace.py:141 instances/workspace.py:475
-#: templates/health_filters.html:17 templates/placement.html:57
-#: templates/placement.html:74
-msgid "Organization"
-msgstr "Organisation"
-
-#: computes/views.py:345
+#: computes/views.py:339
 #, python-format
 msgid "no active network %(names)s"
 msgstr "aucun réseau actif %(names)s"
 
-#: computes/views.py:347
+#: computes/views.py:341
 #, python-format
 msgid "no network filter %(names)s"
 msgstr "aucun filtre réseau %(names)s"
 
-#: computes/views.py:349
+#: computes/views.py:343
 #, python-format
 msgid "network filter %(names)s with other rules"
 msgstr "filtre réseau %(names)s avec d’autres règles"
 
-#: computes/views.py:353
+#: computes/views.py:347
 #, python-format
 msgid "no secret %(names)s"
 msgstr "aucun secret %(names)s"
 
-#: computes/views.py:537
+#: computes/views.py:531
 #, python-format
 msgid "To be kept apart from %(names)s there"
 msgstr "À garder séparée de %(names)s sur cet hôte"
 
-#: computes/views.py:563
+#: computes/views.py:557
 msgid "No other host has room for it"
 msgstr "Aucun autre hôte n’a la place de l’accueillir"
 
-#: computes/views.py:565
+#: computes/views.py:559
 msgid "Beside a VM it is to be kept apart from: no other host takes it"
 msgstr ""
 "À côté d’une VM dont elle doit être séparée : aucun autre hôte ne l’accepte"
 
-#: computes/views.py:598
+#: computes/views.py:592
 msgid "Cluster automation settings saved."
 msgstr "Paramètres d’automatisation du cluster enregistrés."
 
-#: computes/views.py:693
+#: computes/views.py:687
 msgid "SSH and libvirt connected. No changes were saved."
 msgstr "SSH et libvirt connectés. Aucune modification n’a été enregistrée."
 
-#: computes/views.py:700
+#: computes/views.py:695
 #, python-format
 msgid "The host was saved, but the panel cannot connect to it: %(error)s"
 msgstr ""
 "L’hôte a été enregistré, mais le panneau ne peut pas s’y connecter : "
 "%(error)s"
-
-#: computes/views.py:712 instances/templates/create_instance_w2.html:123
-#: molnheim/bootstrap.py:21 molnheim/bootstrap.py:23
-#: storages/templates/create_stg_block.html:116
-#: storages/templates/shared_pools.html:47
-#: storages/templates/shared_pools.html:73 vmbackups/forms.py:25
-msgid "Choose…"
-msgstr "Choisir…"
-
-#: computes/views.py:715
-#, python-format
-msgid "Leave blank to join %(cluster)s."
-msgstr "Laissez vide pour rejoindre %(cluster)s."
 
 #: computes/views.py:781
 #, python-format
@@ -5898,7 +5924,7 @@ msgstr "La console demande son mot de passe"
 #: storages/templates/create_stg_vol_block.html:55
 #: storages/templates/create_stg_vol_block.html:86
 #: storages/templates/shared_pools.html:66 storages/templates/storage.html:208
-#: templates/base.html:80 templates/dock.html:2 templates/dock.html:4
+#: templates/base.html:81 templates/dock.html:2 templates/dock.html:4
 #: templates/dock.html:12 templates/tuning.html:41 templates/vm_panel.html:9
 #: virtsecrets/templates/create_secret_block.html:16
 #: virtsecrets/templates/secrets.html:94
@@ -6121,18 +6147,41 @@ msgstr "Modèle supprimé. Les VM créées avec lui restent telles quelles."
 msgid "Template saved."
 msgstr "Modèle enregistré."
 
-#: instances/dashboard.py:138
+#: instances/dashboard.py:111
+#, python-format
+msgid "%(count)d CPU"
+msgid_plural "%(count)d CPUs"
+msgstr[0] "%(count)d CPU"
+msgstr[1] "%(count)d CPU"
+
+#: instances/dashboard.py:114 instances/templates/dashboard.html:109
+#: instances/templates/dashboard.html:132
+#: instances/templates/instances/overview_tab.html:27
+#: instances/templates/instances/usage_charts.html:4
+msgid "Disk I/O"
+msgstr "E/S disque"
+
+#: instances/dashboard.py:115
+#, python-format
+msgid "peak %(rate)s MB/s"
+msgstr "pic %(rate)s MB/s"
+
+#: instances/dashboard.py:116
+msgid "The meter is full at the highest of the last 24 hours."
+msgstr "La jauge est pleine au plus haut des dernières 24 heures."
+
+#: instances/dashboard.py:141
 msgid "Alarm acknowledged. Monitoring continues."
 msgstr "Alarme acquittée. La surveillance continue."
 
-#: instances/dashboard.py:146
+#: instances/dashboard.py:149
 msgid ""
 "Alarm resolved. A reading that still shows the condition opens a new one."
 msgstr ""
 "Alarme résolue. Un relevé montrant encore cette condition en ouvrira une "
 "nouvelle."
 
-#: instances/dashboard.py:150
+#: instances/dashboard.py:153
 msgid "The notification is sent again."
 msgstr "La notification est renvoyée."
 
@@ -7584,15 +7633,15 @@ msgid "The destination no longer meets the automatic migration checks."
 msgstr ""
 "La destination ne satisfait plus aux vérifications de migration automatique."
 
-#: instances/levels.py:95
+#: instances/levels.py:125
 msgid "Organizations"
 msgstr "Organisations"
 
-#: instances/levels.py:95
+#: instances/levels.py:125
 msgid "Sites"
 msgstr "Sites"
 
-#: instances/levels.py:95 templates/placement.html:39
+#: instances/levels.py:125 templates/placement.html:39
 #: vmbackups/templates/vmbackups/index.html:19
 msgid "Clusters"
 msgstr "Clusters"
@@ -7646,23 +7695,23 @@ msgstr ""
 msgid "Can access console without password"
 msgstr "Peut ouvrir la console sans mot de passe"
 
-#: instances/models.py:880 operations/views.py:85
+#: instances/models.py:881 operations/views.py:85
 #: templates/panel_backup.html:20 vmbackups/models.py:118
 #: vmbackups/models.py:256 vmbackups/templates/vmbackups/policy.html:41
 msgid "Running"
 msgstr "En cours"
 
-#: instances/models.py:880 virtsecrets/templates/secrets.html:28
+#: instances/models.py:881 virtsecrets/templates/secrets.html:28
 msgid "Kept"
 msgstr "Conservation"
 
-#: instances/models.py:880 instances/templates/instances/vm_list.html:64
+#: instances/models.py:881 instances/templates/instances/vm_list.html:64
 #: vmbackups/models.py:118 vmbackups/models.py:256
 #: vmbackups/templates/vmbackups/policy.html:40
 msgid "Skipped"
 msgstr "Ignorée"
 
-#: instances/models.py:880
+#: instances/models.py:881
 msgid "Deleted"
 msgstr "Supprimé"
 
@@ -8832,7 +8881,7 @@ msgstr "Information"
 msgid "Open"
 msgstr "Ouvert"
 
-#: instances/templates/alarms.html:43 templates/base.html:103
+#: instances/templates/alarms.html:43 templates/base.html:104
 msgid "Retry"
 msgstr "Réessayer"
 
@@ -8984,7 +9033,7 @@ msgid "Collapse or expand %(name)s"
 msgstr "Replier ou déplier %(name)s"
 
 #: instances/templates/allinstances_index_grouped.html:44
-#: instances/templates/dashboard.html:64
+#: instances/templates/instances/level_row.html:10
 #: instances/templates/instances/snapshot_schedules.html:14
 #: nwfilters/templates/nwfilters.html:46
 #: vmbackups/templates/vmbackups/policies.html:25
@@ -8997,13 +9046,6 @@ msgstr[1] "%(counter)s VM"
 #: instances/templates/allinstances_index_grouped.html:45
 msgid "collapsed"
 msgstr "replié"
-
-#: instances/templates/allinstances_index_grouped.html:49
-#, python-format
-msgid "%(counter)s CPU"
-msgid_plural "%(counter)s CPUs"
-msgstr[0] "%(counter)s CPU"
-msgstr[1] "%(counter)s CPU"
 
 #: instances/templates/allinstances_index_grouped.html:52
 msgid "Host memory in use"
@@ -9026,7 +9068,7 @@ msgid "Keep on another host than the VMs of"
 msgstr "Garder sur un autre hôte que les VM de"
 
 #: instances/templates/choose_host.html:14
-#: instances/templates/dashboard.html:120
+#: instances/templates/dashboard.html:102
 #: instances/templates/instances/fixes_form.html:27
 #: instances/templates/instances/vm_list.html:102
 #: storages/templates/shared_pools.html:54
@@ -9103,7 +9145,7 @@ msgid "New virtual machine on %(host)s"
 msgstr "Nouvelle machine virtuelle sur %(host)s"
 
 #: instances/templates/create_instance_w1.html:18
-#: instances/templates/dashboard.html:170
+#: instances/templates/dashboard.html:152
 msgid "Create from a template"
 msgstr "Créer à partir d’un modèle"
 
@@ -9472,141 +9514,93 @@ msgstr "Machines virtuelles, tâches et hôtes"
 msgid "Failed or uncertain jobs"
 msgstr "Tâches échouées ou incertaines"
 
-#: instances/templates/dashboard.html:59
-#, python-format
-msgid "%(counter)s host unreachable"
-msgid_plural "%(counter)s hosts unreachable"
-msgstr[0] "%(counter)s hôte injoignable"
-msgstr[1] "%(counter)s hôtes injoignables"
-
-#: instances/templates/dashboard.html:60
-#, python-format
-msgid "%(counter)s alarm"
-msgid_plural "%(counter)s alarms"
-msgstr[0] "%(counter)s alarme"
-msgstr[1] "%(counter)s alarmes"
-
-#: instances/templates/dashboard.html:61 instances/templates/dashboard.html:106
-#: instances/workspace.py:41
-msgid "No recent data"
-msgstr "Aucune donnée récente"
-
-#: instances/templates/dashboard.html:64
-#, python-format
-msgid "%(counter)s site"
-msgid_plural "%(counter)s sites"
-msgstr[0] "%(counter)s site"
-msgstr[1] "%(counter)s sites"
-
-#: instances/templates/dashboard.html:64
-#, python-format
-msgid "%(counter)s cluster"
-msgid_plural "%(counter)s clusters"
-msgstr[0] "%(counter)s cluster"
-msgstr[1] "%(counter)s clusters"
-
-#: instances/templates/dashboard.html:64
-#, python-format
-msgid "%(counter)s host"
-msgid_plural "%(counter)s hosts"
-msgstr[0] "%(counter)s hôte"
-msgstr[1] "%(counter)s hôtes"
-
-#: instances/templates/dashboard.html:68
-msgid "CPU, last 24 hours"
-msgstr "CPU, dernières 24 heures"
-
-#: instances/templates/dashboard.html:75
+#: instances/templates/dashboard.html:61
 msgid "Open alarms"
 msgstr "Alarmes ouvertes"
 
-#: instances/templates/dashboard.html:82
+#: instances/templates/dashboard.html:68
 msgid "Host health"
 msgstr "Santé des hôtes"
 
-#: instances/templates/dashboard.html:86
+#: instances/templates/dashboard.html:72
 msgid "30 minutes"
 msgstr "30 minutes"
 
-#: instances/templates/dashboard.html:87
+#: instances/templates/dashboard.html:73
 msgid "1 hour"
 msgstr "1 heure"
 
-#: instances/templates/dashboard.html:88
+#: instances/templates/dashboard.html:74
+#: instances/templates/instances/level_row.html:18
 #: instances/templates/instances/usage_ranges.html:1
 msgid "24 hours"
 msgstr "24 heures"
 
-#: instances/templates/dashboard.html:89
+#: instances/templates/dashboard.html:75
 #: instances/templates/instances/usage_ranges.html:1
 msgid "7 days"
 msgstr "7 jours"
 
-#: instances/templates/dashboard.html:90
+#: instances/templates/dashboard.html:76
 #: instances/templates/instances/usage_ranges.html:1
 msgid "1 month"
 msgstr "1 mois"
 
-#: instances/templates/dashboard.html:91
+#: instances/templates/dashboard.html:77
 #: instances/templates/instances/usage_ranges.html:1
 msgid "1 year"
 msgstr "1 an"
 
-#: instances/templates/dashboard.html:103
+#: instances/templates/dashboard.html:89
 msgid "Show its graphs"
 msgstr "Afficher ses graphiques"
 
-#: instances/templates/dashboard.html:104
+#: instances/templates/dashboard.html:90
 #, python-format
 msgid "Graphs of %(name)s"
 msgstr "Graphiques de %(name)s"
 
-#: instances/templates/dashboard.html:106 instances/workspace.py:41
+#: instances/templates/dashboard.html:92
+#: instances/templates/instances/level_row.html:7 instances/workspace.py:41
+msgid "No recent data"
+msgstr "Aucune donnée récente"
+
+#: instances/templates/dashboard.html:92 instances/workspace.py:41
 #: templates/resources.html:3
 msgid "Unreachable"
 msgstr "Injoignable"
 
-#: instances/templates/dashboard.html:107
+#: instances/templates/dashboard.html:93
 msgid "Open host"
 msgstr "Ouvrir l’hôte"
 
-#: instances/templates/dashboard.html:109
-#: instances/templates/dashboard.html:127
-#: instances/templates/dashboard.html:150
-#: instances/templates/instances/overview_tab.html:27
-#: instances/templates/instances/usage_charts.html:4
-msgid "Disk I/O"
-msgstr "E/S disque"
-
-#: instances/templates/dashboard.html:115
+#: instances/templates/dashboard.html:97
 msgid "Add a host to begin collecting resource history."
 msgstr ""
 "Ajoutez un hôte pour commencer à collecter l’historique des ressources."
 
-#: instances/templates/dashboard.html:118
-msgid "Lines show the last 24 hours. Choose a host for its full graphs."
-msgstr ""
-"Les courbes montrent les dernières 24 heures. Choisissez un hôte pour voir "
-"ses graphiques complets."
+#: instances/templates/dashboard.html:100
+msgid "Choose a host for its graphs."
+msgstr "Choisissez un hôte pour voir ses graphiques."
 
-#: instances/templates/dashboard.html:119 storages/sharing.py:115
+#: instances/templates/dashboard.html:101 storages/sharing.py:115
 #: storages/templates/create_stg_block.html:19 templates/health_filters.html:19
 msgid "All hosts"
 msgstr "Tous les hôtes"
 
-#: instances/templates/dashboard.html:126
+#: instances/templates/dashboard.html:108
 msgid "Auto scale"
 msgstr "Échelle automatique"
 
-#: instances/templates/dashboard.html:127
+#: instances/templates/dashboard.html:109
 msgid "read and written by virtual machines"
 msgstr "lus et écrits par les machines virtuelles"
 
-#: instances/templates/dashboard.html:133
+#: instances/templates/dashboard.html:115
 msgid "Minimum and maximum displayed readings"
 msgstr "Relevés minimal et maximal affichés"
 
-#: instances/templates/dashboard.html:140
+#: instances/templates/dashboard.html:122
 #, python-format
 msgid ""
 "Space used in storage pools is on the <a href=\"%(space_url)s?"
@@ -9615,43 +9609,43 @@ msgstr ""
 "L’espace utilisé des pools de stockage figure sur la <a href=\"%(space_url)s?"
 "tab=hosts\">page État</a>. Une alarme s’ouvre à %(limit)s %%."
 
-#: instances/templates/dashboard.html:148
+#: instances/templates/dashboard.html:130
 msgid "Host diagnostics"
 msgstr "Diagnostic de l’hôte"
 
-#: instances/templates/dashboard.html:149
+#: instances/templates/dashboard.html:131
 msgid "Connection history"
 msgstr "Historique de connexion"
 
-#: instances/templates/dashboard.html:150
-#: instances/templates/dashboard.html:182
+#: instances/templates/dashboard.html:132
+#: instances/templates/dashboard.html:164
 #: vmbackups/templates/vmbackups/index.html:137
 #: vmbackups/templates/vmbackups/vm_tab.html:52
 msgid "Time"
 msgstr "Heure"
 
-#: instances/templates/dashboard.html:150
+#: instances/templates/dashboard.html:132
 #, python-format
 msgid "Memory %%"
 msgstr "Mémoire %%"
 
-#: instances/templates/dashboard.html:150 templates/host_forecast.html:13
+#: instances/templates/dashboard.html:132 templates/host_forecast.html:13
 msgid "Fullest storage pool"
 msgstr "Pool de stockage le plus rempli"
 
-#: instances/templates/dashboard.html:151
+#: instances/templates/dashboard.html:133
 msgid "Online,Unreachable"
 msgstr "En ligne,Injoignable"
 
-#: instances/templates/dashboard.html:152
+#: instances/templates/dashboard.html:134
 msgid "Connection changes in the selected period"
 msgstr "Changements de connexion pendant la période choisie"
 
-#: instances/templates/dashboard.html:153
+#: instances/templates/dashboard.html:135
 msgid "Connected,Unreachable"
 msgstr "Connecté,Injoignable"
 
-#: instances/templates/dashboard.html:154
+#: instances/templates/dashboard.html:136
 #, python-format
 msgid ""
 "Latest 12 samples · Alerts at CPU %(cpu)s%%, memory %(memory)s%%, storage "
@@ -9660,15 +9654,15 @@ msgstr ""
 "12 derniers relevés · Alertes à processeur %(cpu)s%%, mémoire %(memory)s%%, "
 "stockage %(storage)s%%"
 
-#: instances/templates/dashboard.html:164
+#: instances/templates/dashboard.html:146
 msgid "Lists"
 msgstr "Listes"
 
-#: instances/templates/dashboard.html:165
+#: instances/templates/dashboard.html:147
 msgid "Favorite VMs"
 msgstr "VM favorites"
 
-#: instances/templates/dashboard.html:167
+#: instances/templates/dashboard.html:149
 #, python-format
 msgid ""
 "Star a VM on the <a href=\"%(list_url)s\">Virtual machines page</a> to pin "
@@ -9677,7 +9671,7 @@ msgstr ""
 "Marquez une VM d’une étoile sur la page <a href=\"%(list_url)s\">Machines "
 "virtuelles</a> pour l’épingler ici."
 
-#: instances/templates/dashboard.html:171
+#: instances/templates/dashboard.html:153
 #: instances/templates/instances/flavors.html:22
 msgid ""
 "Use the template switch in a powered-off VM’s settings to make it available "
@@ -9686,12 +9680,12 @@ msgstr ""
 "Activez l’option de modèle dans les paramètres d’une VM éteinte pour la "
 "rendre disponible ici."
 
-#: instances/templates/dashboard.html:178
-#: instances/templates/dashboard.html:180
+#: instances/templates/dashboard.html:160
+#: instances/templates/dashboard.html:162
 msgid "System events"
 msgstr "Événements système"
 
-#: instances/templates/dashboard.html:183
+#: instances/templates/dashboard.html:165
 #: operations/templates/notify/targets.html:11
 #: vmbackups/templates/vmbackups/index.html:106
 #: vmbackups/templates/vmbackups/index.html:146
@@ -9700,7 +9694,7 @@ msgstr "Événements système"
 msgid "Target"
 msgstr "Cible"
 
-#: instances/templates/dashboard.html:193
+#: instances/templates/dashboard.html:175
 msgid "No events yet."
 msgstr "Aucun événement pour l’instant."
 
@@ -10638,6 +10632,54 @@ msgstr ""
 "ensuite la partition et le système de fichiers dans l’invité. Un disque ne "
 "peut pas être réduit."
 
+#: instances/templates/instances/heatmap.html:4
+msgid "Heatmap of virtual machines"
+msgstr "Carte de chaleur des machines virtuelles"
+
+#: instances/templates/instances/heatmap.html:4
+msgid "average of the last hour"
+msgstr "moyenne de la dernière heure"
+
+#: instances/templates/instances/heatmap.html:7
+msgid "How many VMs"
+msgstr "Nombre de VM"
+
+#: instances/templates/instances/heatmap.html:8
+#, python-format
+msgid "%(count)s busiest"
+msgstr "Les %(count)s plus actives"
+
+#: instances/templates/instances/heatmap.html:10
+msgid "What the colors show"
+msgstr "Ce que montrent les couleurs"
+
+#: instances/templates/instances/heatmap.html:22
+msgid "held on the host"
+msgstr "occupée sur l’hôte"
+
+#: instances/templates/instances/heatmap.html:26
+msgid ""
+"No VM was read in the last hour. The worker reads the running VMs every five "
+"minutes."
+msgstr ""
+"Aucune VM n’a été lue pendant la dernière heure. Le worker lit les VM en "
+"marche toutes les cinq minutes."
+
+#: instances/templates/instances/heatmap.html:27
+msgid "Legend"
+msgstr "Légende"
+
+#: instances/templates/instances/heatmap.html:29
+#, python-format
+msgid "%(read)s of %(counter)s VM has readings"
+msgid_plural "%(read)s of %(counter)s VMs have readings"
+msgstr[0] "%(read)s VM sur %(counter)s a des mesures"
+msgstr[1] "%(read)s VM sur %(counter)s ont des mesures"
+
+#: instances/templates/instances/heatmap.html:29
+msgid "Outlined: no reading, as when it is shut off"
+msgstr "Avec contour : aucune mesure, par exemple quand elle est éteinte"
+
 #: instances/templates/instances/history.html:6
 msgid ""
 "The VM's saved settings after each change, made in the panel or outside it. "
@@ -10864,6 +10906,54 @@ msgstr "Type"
 #: templates/storage_forecast.html:9
 msgid "Used"
 msgstr "Utilisé"
+
+#: instances/templates/instances/level_row.html:5
+#, python-format
+msgid "%(counter)s host unreachable"
+msgid_plural "%(counter)s hosts unreachable"
+msgstr[0] "%(counter)s hôte injoignable"
+msgstr[1] "%(counter)s hôtes injoignables"
+
+#: instances/templates/instances/level_row.html:6
+#, python-format
+msgid "%(counter)s alarm"
+msgid_plural "%(counter)s alarms"
+msgstr[0] "%(counter)s alarme"
+msgstr[1] "%(counter)s alarmes"
+
+#: instances/templates/instances/level_row.html:10
+#, python-format
+msgid "%(counter)s site"
+msgid_plural "%(counter)s sites"
+msgstr[0] "%(counter)s site"
+msgstr[1] "%(counter)s sites"
+
+#: instances/templates/instances/level_row.html:10
+#, python-format
+msgid "%(counter)s cluster"
+msgid_plural "%(counter)s clusters"
+msgstr[0] "%(counter)s cluster"
+msgstr[1] "%(counter)s clusters"
+
+#: instances/templates/instances/level_row.html:10
+#, python-format
+msgid "%(counter)s host"
+msgid_plural "%(counter)s hosts"
+msgstr[0] "%(counter)s hôte"
+msgstr[1] "%(counter)s hôtes"
+
+#: instances/templates/instances/level_row.html:18
+msgid "30 days"
+msgstr "30 jours"
+
+#: instances/templates/instances/level_row.html:20
+msgid "No readings yet"
+msgstr "Pas encore de mesures"
+
+#: instances/templates/instances/level_row.html:20
+#, python-format
+msgid "Peak %(peak)s"
+msgstr "Pic %(peak)s"
 
 #: instances/templates/instances/level_use.html:6
 #, python-format
@@ -11985,7 +12075,7 @@ msgstr ""
 msgid "Could not load CPU and RAM settings."
 msgstr "Impossible de charger les paramètres du processeur et de la RAM."
 
-#: instances/templates/instances/settings_tab.html:105 templates/base.html:102
+#: instances/templates/instances/settings_tab.html:105 templates/base.html:103
 #: vmbackups/templates/vmbackups/vm_tab.html:12
 msgid "Loading…"
 msgstr "Chargement…"
@@ -13096,12 +13186,13 @@ msgstr ""
 msgid "Acknowledged. It can be restored under Health, VM configuration."
 msgstr "Acquitté. Il peut être rétabli sous État, Configuration des VM."
 
-#: instances/usage.py:64
-#, python-format
-msgid "%(used)s of %(size)s"
-msgstr "%(used)s sur %(size)s"
+#: instances/usage.py:81
+msgid "Held on the host: the guest does not report its own memory use."
+msgstr ""
+"Occupée sur l’hôte : l’invité ne signale pas sa propre utilisation de la "
+"mémoire."
 
-#: instances/usage.py:169
+#: instances/usage.py:185
 #, python-format
 msgid ""
 "Its CPU use never passed %(peak)d%% in the last month: %(enough)d of its "
@@ -13111,7 +13202,7 @@ msgstr ""
 "%(enough)d de ses %(now)d vCPU suffiraient. L’hôte ordonnance plus "
 "facilement moins de vCPU."
 
-#: instances/usage.py:171
+#: instances/usage.py:187
 #, python-format
 msgid ""
 "The guest never used more than %(peak)d%% of its memory in the last month: "
@@ -13414,7 +13505,7 @@ msgstr "Le XML n’a pas de nom"
 msgid "The XML is not well-formed: %(error)s"
 msgstr "Le XML est mal formé : %(error)s"
 
-#: instances/views/creation.py:103 molnheim/middleware.py:220
+#: instances/views/creation.py:103 molnheim/middleware.py:230
 #, python-format
 msgid "libvirt Error - %(exception)s"
 msgstr "Erreur libvirt – %(exception)s"
@@ -14465,7 +14556,7 @@ msgstr "Sauvegarde de Molnheim"
 msgid "%(percent)s%%"
 msgstr "%(percent)s%%"
 
-#: molnheim/middleware.py:86
+#: molnheim/middleware.py:96
 msgid "You were signed out, so it was not done: sign in and do it again."
 msgstr ""
 "Vous étiez déconnecté, l’action n’a donc pas été faite : connectez-vous et "
@@ -18124,11 +18215,15 @@ msgstr "Vous avez été déconnecté : cette page n’est plus mise à jour."
 msgid "Sign in again"
 msgstr "Se reconnecter"
 
-#: templates/base.html:103
+#: templates/base.html:70
+msgid "Website"
+msgstr "Site web"
+
+#: templates/base.html:104
 msgid "Could not load this section."
 msgstr "Impossible de charger cette section."
 
-#: templates/base.html:104
+#: templates/base.html:105
 msgid "Refresh failed. Showing the last available data."
 msgstr ""
 "Échec de l’actualisation. Les dernières données disponibles sont affichées."

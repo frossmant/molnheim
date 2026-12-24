@@ -9,7 +9,7 @@ from nwfilters.views import nwfilter, nwfilters
 from storages.views import download_volume, get_volumes, storage, storages
 
 from .apart import save_rule
-from . import forms, live, rounds, views
+from . import live, rounds, views
 
 
 def superuser_only_patterns(patterns):
@@ -33,30 +33,7 @@ urlpatterns = [
     path("balance/", views.balance, name="balance"),
     path("keep-apart/<int:pk>/", save_rule, name="keep_apart"),
     path("maintenance/", rounds.cluster_maintenance, name="cluster_maintenance"),
-    path(
-        "add_tcp_host/",
-        views.compute_create,
-        {"FormClass": forms.TcpComputeForm},
-        name="add_tcp_host",
-    ),
-    path(
-        "add_ssh_host/",
-        views.compute_create,
-        {"FormClass": forms.SshComputeForm},
-        name="add_ssh_host",
-    ),
-    path(
-        "add_tls_host/",
-        views.compute_create,
-        {"FormClass": forms.TlsComputeForm},
-        name="add_tls_host",
-    ),
-    path(
-        "add_socket_host/",
-        views.compute_create,
-        {"FormClass": forms.SocketComputeForm},
-        name="add_socket_host",
-    ),
+    path("add/", views.compute_create, name="add_host"),
     path(
         "<int:compute_id>/",
         include(

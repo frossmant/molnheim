@@ -41,7 +41,7 @@ class ComputePasswordTests(TestCase):
         self.assertContains(response, 'placeholder="Stored, leave empty to keep"', count=1)  # the password only
         self.assertContains(response, "libvirt over TCP, with a SASL login")
         self.assertContains(response, "SASL password")
-        self.assertNotContains(self.client.get(reverse("add_tcp_host")), "Stored, leave empty to keep")
+        self.assertNotContains(self.client.get(reverse("add_host")), "Stored, leave empty to keep")
         # the advanced fields fold away unless one is set
         self.assertNotContains(response, "<details class=\"border-top pt-3\" open>")
         Compute.objects.filter(pk=compute.pk).update(migration_address="192.0.2.19")

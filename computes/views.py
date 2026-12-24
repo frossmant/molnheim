@@ -13,8 +13,7 @@ from urllib.parse import urlencode
 from computes import inventory as fleet_tree
 from computes.cluster import groups as cluster_groups
 from django.conf import settings
-from django import forms
-from computes.models import Cluster, Datacenter
+from computes.models import Cluster
 from django.contrib import messages
 from django.core import signing
 from django.db import IntegrityError, transaction
@@ -27,7 +26,7 @@ from django.utils.translation import gettext_lazy as _
 from django.utils.translation import gettext_noop
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_POST
-from molnheim.middleware import error_text
+from molnheim.middleware import error_text, panel_form
 from instances.disk_io import live_reading
 from instances.models import HostSample, Instance
 from instances.monitoring import thresholds
@@ -44,12 +43,7 @@ from vrtManager.connection import CONN_SOCKET, CONN_SSH, CONN_TCP, CONN_TLS
 from vrtManager.hostdetails import wvmHostDetails
 from vrtManager.storage import wvmStorages
 
-from computes.forms import (
-    SocketComputeForm,
-    SshComputeForm,
-    TcpComputeForm,
-    TlsComputeForm,
-)
+from computes.forms import HostForm
 from computes.models import ENDPOINT, Compute, Tag
 
 from . import diagnostics, hardware, utils
@@ -673,15 +667,15 @@ def balance(request):
         "parallel": range(1, parallel_limit() + 1)})
 
 
-# the form of each kind of compute, by Compute.type
-FORMS = {form.conn_type: form for form in (TcpComputeForm, SshComputeForm, TlsComputeForm, SocketComputeForm)}
+def show_form(request, form, **context):
+    return render(request, "computes/form.html", {"form": form, "form_kinds": form.kinds, **form.placements(), **context})
 
 
 def test_connection(request, form):
     host = form.instance
     with utils.hosts_lock(host if host.pk else None):
         if form.is_valid():
-            if host.pk and not {"hostname", "login"}.intersection(form.changed_data) and not host.unreachable:
+            if host.pk and not {"hostname", "login", "type"}.intersection(form.changed_data) and not host.unreachable:
                 host.retire_connection()
                 try:
                     host.host_uuid = host.proxy.host_uuid()
@@ -691,54 +685,57 @@ def test_connection(request, form):
                 messages.error(request, diagnostics.hint(host.unreachable))
             else:
                 messages.success(request, _("SSH and libvirt connected. No changes were saved."))
-    return render(request, "computes/form.html", {"form": form, "checked": diagnostics.identity(host.hostname or "")})
+    return show_form(request, form, checked=diagnostics.identity(host.hostname or ""))
 
 
 def saved(request, form):
-    """Tells that the panel cannot connect to the compute the form saved, and why (Compute.clean)."""
+    """Tells that the panel cannot connect to the compute the form saved, and why (Compute.clean). Beside a list
+    (vm_panel.js) the form closes, and the list, read again, tells it."""
     if form.instance.unreachable:
         messages.warning(request, _("The host was saved, but the panel cannot connect to it: %(error)s")
                          % {"error": form.instance.unreachable})
+    if request.in_panel:
+        return render(request, "panel_done.html")
     return redirect(reverse("computes"))
+
+
+def in_scope(request):
+    """The cluster of the inventory's branch the page was opened from, or None."""
+    names = {field: request.GET[key] for key, field in (("customer", "customer"), ("site", "datacenter"), ("cluster", "name")) if key in request.GET}
+    found = Cluster.objects.filter(**names)[:2] if names else ()
+    return found[0] if len(found) == 1 else None
 
 
 @sensitive_post_parameters()
 @superuser_only
-def compute_create(request, FormClass):
-    form = FormClass(request.POST or None)
-    testing = FormClass == SshComputeForm and "test_ssh" in request.POST
-    default = Cluster.default()
-    form.fields["datacenter"] = forms.ChoiceField(
-        label=_("Site"), initial=default.datacenter, required=not testing, choices=[("", _("Choose…"))] + [(n, n) for n in Datacenter.names()])
-    form.fields["customer"] = forms.CharField(max_length=80, initial=default.customer, required=False, label=_("Organization"))
-    form.fields["cluster"] = forms.CharField(max_length=80, required=False, label=_("Cluster"),
-        help_text=_("Leave blank to join %(cluster)s.") % {"cluster": default})
+@panel_form
+def compute_create(request):
+    testing = "test_ssh" in request.POST
+    form = HostForm(request.POST or None, testing=testing, initial={"placement": in_scope(request)})
     if testing:
         return test_connection(request, form)
     if request.method == "POST":
         with utils.hosts_lock():
             if form.is_valid():
                 compute = form.instance
-                for key in ("datacenter", "customer", "cluster"):
-                    setattr(compute, key, form.cleaned_data[key])
                 with audit(request, compute, f"Compute {compute.name} ({compute.hostname})", "add"):
                     form.save()
                 return saved(request, form)
 
-    return render(request, "computes/form.html", {"form": form})
+    return show_form(request, form)
 
 
 @sensitive_post_parameters()
 @superuser_only
+@panel_form
 def compute_update(request, compute_id):
     compute = get_object_or_404(Compute, pk=compute_id)
 
-    FormClass = FORMS[compute.type]
     subject = f"Compute {compute.name} ({compute.hostname})"
-    before = snapshot(compute)
-    form = FormClass(request.POST or None, instance=compute)
-    if FormClass == SshComputeForm and "test_ssh" in request.POST:
-        return test_connection(request, form)
+    before, place = snapshot(compute), compute.placement
+    if "test_ssh" in request.POST:
+        return test_connection(request, HostForm(request.POST, instance=compute, testing=True))
+    form = HostForm(request.POST or None, instance=compute)
     if request.method == "POST":
         # held as a delete holds it: a job on the compute keeps the host it was admitted for
         with audit(request, compute, subject, "change") as entry, utils.hosts_lock(compute):
@@ -746,12 +743,15 @@ def compute_update(request, compute_id):
             if form.is_valid():
                 form.save()
                 fields = changed_fields(before, snapshot(compute))
+                if compute.placement != place:
+                    fields = [field for field in fields if field not in ("datacenter", "customer", "cluster")]
+                    fields.append(f"placement {place} → {compute.placement}")
                 entry.action = "change " + ", ".join(fields)
                 entry.skip = not fields
         if form.is_valid():
             return saved(request, form)
 
-    return render(request, "computes/form.html", {"form": form})
+    return show_form(request, form)
 
 
 @require_POST

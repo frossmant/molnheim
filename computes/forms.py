@@ -3,30 +3,10 @@ from django.db import transaction
 from django.utils.translation import gettext_lazy as _
 from vrtManager.connection import CONN_SOCKET, CONN_SSH, CONN_TCP, CONN_TLS
 
-from computes.models import TAG_LENGTH, TAG_NAME, Compute, Tag
+from computes.models import TAG_LENGTH, TAG_NAME, Cluster, Compute, Organization, Tag
 from computes.utils import lock_ownership
 
 from .validators import validate_hostname
-
-
-class KeepSecretsMixin:
-    """The form never shows the stored password or gstfsd key: left empty on
-    an edit, they stay as they are."""
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self.instance.type = self.conn_type  # the form's own kind, never a posted one
-        if "password" in self.fields:
-            self.fields["password"].strip = False  # a SASL password may begin or end with a space
-        for name in ("password", "gstfsd_key"):
-            if name in self.fields and getattr(self.instance, name):
-                self.fields[name].widget.attrs["placeholder"] = _("Stored, leave empty to keep")
-
-    def clean_password(self):
-        return self.cleaned_data["password"] or self.instance.password
-
-    def clean_gstfsd_key(self):
-        return self.cleaned_data["gstfsd_key"] or self.instance.gstfsd_key
 
 
 class TagsWidget(forms.SelectMultiple):
@@ -95,63 +75,78 @@ class ComputeTagsMixin:
         return compute
 
 
-SECRET_WIDGETS = {"password": forms.PasswordInput(), "gstfsd_key": forms.PasswordInput()}
-DETAILS = {"details": _("Description")}
-DETAILS_HELP = {"details": _("Shown on the hosts list")}
-SASL_LABELS = {"login": _("SASL login"), "password": _("SASL password")} | DETAILS
+KINDS = (
+    (CONN_SSH, "SSH", _("libvirt over SSH, with the panel's SSH key")),
+    (CONN_TCP, "TCP", _("libvirt over TCP, with a SASL login")),
+    (CONN_TLS, "TLS", _("libvirt over TLS, with certificates")),
+)
+# of a host added before that is the panel's own machine: it can be changed, and none is added
+LOCAL = (CONN_SOCKET, _("Local"), _("the libvirt of the host the panel runs on, by its socket"))
 
 
-class TcpComputeForm(ComputeTagsMixin, KeepSecretsMixin, forms.ModelForm):
-    conn_type = CONN_TCP
-    kind = "TCP"
-    about = _("libvirt over TCP, with a SASL login")
+class PlacementWidget(forms.Select):
+    """The clusters; host_form.js offers those of the organization and site chosen before."""
+
+    def create_option(self, name, value, *args, **kwargs):
+        option = super().create_option(name, value, *args, **kwargs)
+        cluster = getattr(value, "instance", None)
+        if cluster:
+            option["attrs"].update({"data-name": cluster.name, "data-organization": "o:" + cluster.customer, "data-site": "s:" + cluster.datacenter})
+        return option
+
+
+class HostForm(ComputeTagsMixin, forms.ModelForm):
+    """A host, however the panel reaches it: the page shows the fields of the connection type chosen (host_form.js).
+    The stored password and gstfsd key are never shown: left empty on an edit, they stay as they are."""
+
+    type = forms.TypedChoiceField(coerce=int, label=_("Connection type"), widget=forms.RadioSelect)
     hostname = forms.CharField(validators=[validate_hostname], label=_("FQDN/IP"))
+    placement = forms.ModelChoiceField(Cluster.objects.all(), label=_("Cluster"), widget=PlacementWidget, empty_label=_("Choose…"))
 
     class Meta:
         model = Compute
-        widgets = SECRET_WIDGETS
-        labels = SASL_LABELS
-        help_texts = DETAILS_HELP
-        exclude = ["type", "tags"]
+        fields = ["type", "name", "hostname", "login", "password", "details", "migration_address", "migration_tls", "gstfsd_key"]
+        widgets = {"password": forms.PasswordInput(), "gstfsd_key": forms.PasswordInput()}
+        labels = {"login": _("Login"), "password": _("SASL password"), "details": _("Description")}
+        help_texts = {"details": _("Shown on the hosts list")}
 
+    def __init__(self, *args, testing=False, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.was = self.instance.type if self.instance.pk else None
+        self.kinds = (*KINDS, LOCAL) if self.was == CONN_SOCKET else KINDS
+        self.fields["type"].choices = [(value, name) for value, name, _about in self.kinds]
+        if self.was is None:
+            self.initial.setdefault("type", CONN_SSH)
+        else:
+            self.current = Cluster.objects.filter(datacenter=self.instance.site_name, customer=self.instance.customer, name=self.instance.cluster).first()
+            self.initial.setdefault("placement", self.current)
+        # a test saves nothing, and an edit that names no cluster leaves the host where it is
+        self.fields["placement"].required = self.was is None and not testing
+        self.fields["password"].strip = False  # a SASL password may begin or end with a space
+        for name in ("password", "gstfsd_key"):
+            if getattr(self.instance, name):
+                self.fields[name].widget.attrs["placeholder"] = _("Stored, leave empty to keep")
 
-class SshComputeForm(ComputeTagsMixin, KeepSecretsMixin, forms.ModelForm):
-    conn_type = CONN_SSH
-    kind = "SSH"
-    about = _("libvirt over SSH, with the panel's SSH key")
-    hostname = forms.CharField(validators=[validate_hostname], label=_("FQDN/IP"))
+    def placements(self):
+        """(organization, site) of the inventory, also those without a cluster yet; and those of the one chosen."""
+        chosen = self["placement"].value()
+        chosen = chosen if isinstance(chosen, Cluster) else Cluster.objects.filter(pk=chosen).first() if str(chosen or "").isdecimal() else None
+        pairs = {(cluster.customer, cluster.datacenter) for cluster in Cluster.objects.all()}
+        pairs.update(Organization.objects.values_list("name", "site"))
+        return {"organizations": sorted({organization for organization, _site in pairs}, key=str.casefold),
+                "sites": sorted(pairs, key=lambda pair: pair[1].casefold()),
+                "organization": chosen.customer if chosen else None, "site": chosen.datacenter if chosen else None}
 
-    class Meta:
-        model = Compute
-        widgets = SECRET_WIDGETS
-        labels = {"login": _("SSH user")} | DETAILS
-        help_texts = DETAILS_HELP
-        exclude = ["password", "type", "tags"]
+    def clean_password(self):
+        return self.cleaned_data["password"] or self.instance.password
 
+    def clean_gstfsd_key(self):
+        return self.cleaned_data["gstfsd_key"] or self.instance.gstfsd_key
 
-class TlsComputeForm(ComputeTagsMixin, KeepSecretsMixin, forms.ModelForm):
-    conn_type = CONN_TLS
-    kind = "TLS"
-    about = _("libvirt over TLS, with certificates")
-    hostname = forms.CharField(validators=[validate_hostname], label=_("FQDN/IP"))
-
-    class Meta:
-        model = Compute
-        widgets = SECRET_WIDGETS
-        labels = SASL_LABELS
-        help_texts = DETAILS_HELP
-        exclude = ["type", "tags"]
-
-
-class SocketComputeForm(ComputeTagsMixin, KeepSecretsMixin, forms.ModelForm):
-    conn_type = CONN_SOCKET
-    kind = _("Local")
-    about = _("the libvirt of the host the panel runs on, by its socket")
-    hostname = forms.CharField(widget=forms.HiddenInput, initial="localhost")
-
-    class Meta:
-        model = Compute
-        widgets = SECRET_WIDGETS
-        labels = DETAILS
-        help_texts = DETAILS_HELP
-        fields = ["name", "details", "hostname", "migration_address", "migration_tls", "gstfsd_key"]
+    def clean(self):
+        cleaned = super().clean()
+        if cleaned.get("type") == CONN_SSH:  # it has none; one kept from before stays, so that it is no change
+            cleaned["password"] = self.instance.password if self.was == CONN_SSH else ""
+        if cluster := cleaned.get("placement"):
+            self.instance.datacenter, self.instance.customer, self.instance.cluster = cluster.datacenter, cluster.customer, cluster.name
+        return cleaned

@@ -35,9 +35,11 @@
     <button type="submit" class="btn btn-sm btn-outline-secondary" data-confirm="{% trans "Put the host in maintenance? No new VM or migration comes to it, its VMs cannot be started there, and Balance leaves it out." %}">{% bs_icon 'wrench-adjustable' %} {% trans "Put in maintenance" %}</button>
 </form>
 {% endif %}
-<a class="btn btn-sm btn-outline-primary" href="{% url 'compute_update' compute.id %}">{% bs_icon 'pencil' %} {% trans "Edit connection" %}</a>
+<a class="btn btn-sm btn-outline-primary" href="{% url 'compute_update' compute.id %}" data-vm-panel="{% trans "Edit connection" %}" data-panel-name="{{ compute.name }}">{% bs_icon 'pencil' %} {% trans "Edit connection" %}</a>
 <a class="btn btn-sm btn-outline-danger" href="{% url 'compute_delete' compute.id %}">{% bs_icon 'x-circle' %} {% trans "Remove from panel" %}</a>
 {% endif %}
 {% endblock page_heading_extra %}
+
+{% block panels %}{% include "vm_panel.html" %}{% endblock %}
 
 {% block page_heading %}{{ compute.name }}{% endblock page_heading %}

@@ -9,7 +9,7 @@ from operations.models import Claim
 from operations.utils import busy_message
 
 from computes.models import Compute
-from computes.tests.fakes import no_host_answers
+from computes.tests.fakes import no_host_answers, placed
 
 
 class ComputeAuditRowTests(TestCase):
@@ -26,7 +26,7 @@ class ComputeAuditRowTests(TestCase):
         return {"name": "c1", "hostname": hostname, "login": "admin", "password": "", "details": "", "type": 1}
 
     def test_add_change_delete_write_rows(self):
-        self.client.post(reverse("add_tcp_host"), {"datacenter": "Default", **self.form_data("192.0.2.5"), "password": "secret"})
+        self.client.post(reverse("add_host"), placed(**{**self.form_data("192.0.2.5"), "password": "secret"}))
         row = Logs.objects.get()
         self.assertEqual(
             (row.message, row.success, row.host, row.ip, row.user),

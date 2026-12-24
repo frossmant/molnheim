@@ -12,13 +12,15 @@
         event.preventDefault();
         opener = link;
         loads = 0;
-        document.getElementById('vm-panel-title').textContent = link.textContent.trim() + ' · ' + link.dataset.vmPanel;
+        const name = link.dataset.panelName ?? link.textContent.trim();
+        const title = [name, link.dataset.vmPanel].filter(Boolean).join(' · ');
+        document.getElementById('vm-panel-title').textContent = title;
         page.href = link.href;
-        page.hidden = Boolean(document.getElementById('vm-summary'));  // the VM's page is the one beneath
+        page.hidden = 'panelName' in link.dataset || Boolean(document.getElementById('vm-summary'));  // the VM's page is the one beneath
         const frame = document.createElement('iframe');
         const address = new URL(link.href);
         address.searchParams.set('panel', '1');
-        frame.title = link.textContent.trim() + ' · ' + link.dataset.vmPanel;
+        frame.title = title;
         frame.addEventListener('load', () => {
             loads++;
             body.removeAttribute('aria-busy');
@@ -28,6 +30,7 @@
             frame.contentWindow.focus();
         });
         frame.addEventListener('panel-close', close);
+        frame.addEventListener('panel-saved', () => { loads = 2; close(); });
         body.setAttribute('aria-busy', 'true');
         frame.src = address.href;
         body.replaceChildren(frame);

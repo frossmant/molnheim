@@ -234,7 +234,10 @@
             old.stopPolling?.();
             old.querySelectorAll('canvas').forEach(c => Chart.getChart(c)?.destroy());
         }
+        panel.querySelectorAll('[data-level-points]').forEach(c => Chart.getChart(c)?.destroy());
         panel.replaceChildren(...updated.childNodes);
+        drawLevelCharts(panel);
+        drawHeatmap();
         if (panel === health) drawHostCharts(Boolean(keep));
     }
     document.getElementById("fleet-summary").before(refreshNotice);

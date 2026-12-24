@@ -19,7 +19,7 @@ class DiagnosticsTests(TestCase):
     @patch("computes.models.wvmHostDetails")
     def test_test_does_not_save(self, details):
         details.return_value.host_uuid.return_value = "new"
-        response = self.client.post(reverse("add_ssh_host"), {"name": "new", "hostname": "192.0.2.2",
+        response = self.client.post(reverse("add_host"), {"type": 2, "name": "new", "hostname": "192.0.2.2",
                                                               "login": "root", "test_ssh": "1"})
         self.assertContains(response, "No changes were saved")
         self.assertEqual(Compute.objects.count(), 1)

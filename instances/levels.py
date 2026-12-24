@@ -1,6 +1,7 @@
 """The dashboard's levels: every organization, the sites of one, the clusters of a site and the hosts of a cluster,
 each with the use of what is below it. All of it is what the monitor last read; no host is asked."""
-from datetime import timedelta
+from datetime import datetime, time, timedelta
+from itertools import groupby
 from urllib.parse import urlencode
 
 from django.urls import reverse
@@ -11,6 +12,7 @@ from .models import HostAlarm, PoolSample
 
 # a level's key in the address, and how a host tells its name there
 KEYS = (("customer", lambda host: host.customer or ""), ("site", lambda host: host.site_name), ("cluster", lambda host: host.cluster))
+SPACE_DAYS = 30  # of a level's graph of its storage: pools are measured once a day
 SHOWN = 6  # hosts whose graphs a level above the cluster shows, too
 
 
@@ -32,16 +34,31 @@ def within(hosts, names):
     return [host for host in hosts if all(of(host) == name for (_key, of), name in zip(KEYS, names))]
 
 
-def newest_pools():
+def pool_days():
+    """The readings of every pool of the last days, by day."""
+    return list(PoolSample.objects.filter(day__gt=timezone.localdate() - timedelta(days=SPACE_DAYS)).order_by("day"))
+
+
+def newest_pools(rows):
     """{host: its pools as last read this week}."""
-    pools = {}
-    for row in PoolSample.objects.filter(day__gt=timezone.localdate() - timedelta(days=7)).order_by("day"):
-        pools.setdefault(row.compute_id, {})[row.name] = row
+    pools, week = {}, timezone.localdate() - timedelta(days=7)
+    for row in rows:
+        if row.day > week:
+            pools.setdefault(row.compute_id, {})[row.name] = row
     return pools
 
 
 def _percent(part, whole):
     return round(100 * part / whole) if whole else None
+
+
+def space(hosts, pools):
+    """(size, used) of the hosts' pools together: one that hosts of a cluster share counts once."""
+    each = {}
+    for host in hosts:
+        for name, row in pools.get(host.pk, {}).items():
+            each[(*(of(host) for _key, of in KEYS), name, row.capacity)] = row
+    return tuple(sum(getattr(row, field) for row in each.values()) for field in ("capacity", "used"))
 
 
 def use(hosts, pools):
@@ -50,11 +67,7 @@ def use(hosts, pools):
     cpu = [(sample.cpu, sample.cores or 1) for sample in now if sample.cpu is not None]
     memory = [(sample.memory, sample.ram) for sample in now if sample.memory is not None]
     sized = bool(memory) and all(ram for _percent_used, ram in memory)
-    space = {}
-    for host in hosts:
-        for name, row in pools.get(host.pk, {}).items():
-            space[(*(of(host) for _key, of in KEYS), name, row.capacity)] = row
-    capacity, used = (sum(getattr(row, field) for row in space.values()) for field in ("capacity", "used"))
+    capacity, used = space(hosts, pools)
     ram = sum(ram for _percent_used, ram in memory) if sized else 0
     return {
         "cpu": round(sum(value * cores for value, cores in cpu) / sum(cores for _value, cores in cpu)) if cpu else None,
@@ -67,24 +80,41 @@ def use(hosts, pools):
     }
 
 
-def cpu_line(hosts):
-    """The hosts' CPU of the last day as the points of an SVG 600 wide and 100 high (dashboard.trends)."""
-    from .dashboard import drawn
+def points(hosts, rows):
+    """A level's graphs: {metric: [[ms since 1970, %]]}. CPU and memory of the last day, each host by its size;
+    storage of the last days, a pool not read on a day as it was before."""
+    lines = {}
+    for metric, size in (("cpu", "cores"), ("memory", "ram")):
+        slots = {}
+        for host in hosts:
+            weight = getattr(host.sample, size, None) or 1
+            for at, value in host.slots.get(metric, {}).items():
+                total = slots.setdefault(at, [0, 0])
+                total[0] += value * weight
+                total[1] += weight
+        lines[metric] = [[at, round(total / weight, 1)] for at, (total, weight) in sorted(slots.items())]
+    own, pools, days = {host.pk for host in hosts}, {}, {}
+    for day, read in groupby((row for row in rows if row.compute_id in own), key=lambda row: row.day):
+        for row in read:
+            pools.setdefault(row.compute_id, {})[row.name] = row
+        size, used = space(hosts, pools)
+        midday = timezone.make_aware(datetime.combine(day, time(12)))
+        days[round(midday.timestamp() * 1000)] = round(100 * used / size, 1) if size else 0
+    lines["storage"] = [list(day) for day in sorted(days.items())]
+    return lines
 
-    slots = {}
-    for host in hosts:
-        weight = host.sample.cores if host.sample and host.sample.cores else 1
-        for slot, value in host.slots.get("cpu", {}).items():
-            total = slots.setdefault(slot, [0, 0])
-            total[0] += value * weight
-            total[1] += weight
-    return drawn({slot: total / weight for slot, (total, weight) in slots.items()}, 100)
+
+def charts(use, lines):
+    """The boxes of a level's graphs: what each shows now, its lines and the highest of them."""
+    return [{"metric": metric, "now": use[metric], "points": lines[metric], "peak": round(max(value for _at, value in lines[metric])) if lines[metric] else None}
+            for metric in ("cpu", "memory", "storage")]
 
 
 def overview(names, hosts, guests):
     """The level of the names: its crumbs, the use of its hosts and a card for each part below it, with the number of
     VMs on each host in guests. hosts: the level's own (within), with their trends."""
-    depth, pools = len(names), newest_pools()
+    depth, rows = len(names), pool_days()
+    pools = newest_pools(rows)
     alarms = {}
     for pk in HostAlarm.objects.filter(resolved_at=None, compute__in=[host.pk for host in hosts]).values_list("compute_id", flat=True):
         alarms[pk] = alarms.get(pk, 0) + 1
@@ -95,7 +125,9 @@ def overview(names, hosts, guests):
         "alarms": sum(alarms.values()), "title": [_("Organizations"), _("Sites"), _("Clusters"), ""][depth],
         "icon": ["people", "buildings", "diagram-3", ""][depth], "cards": [],
         "page": reverse("computes") + "?" + _query(names)}
-    if depth == len(KEYS):
+    if depth == len(KEYS):  # a cluster: its own row, above its hosts
+        level["cards"] = [{**level, "url": "", "charts": charts(level["use"], points(hosts, rows))}] if hosts else []
+        level["icon"] = "diagram-3"
         return level
     of = KEYS[depth][1]
     for name in sorted({of(host) for host in hosts}, key=str.casefold):
@@ -104,5 +136,6 @@ def overview(names, hosts, guests):
         level["cards"].append({
             "name": name or _("Default"), "url": "?" + _query((*names, name)), "use": use(own, pools), "hosts": len(own),
             "vms": sum(guests.get(host.pk, 0) for host in own), "alarms": sum(alarms.get(host.pk, 0) for host in own),
-            "line": cpu_line(own), **{what: len({tuple(key(host) for _key, key in KEYS[:index + 1]) for host in own}) for what, index in below}})
+            "charts": charts(use(own, pools), points(own, rows)),
+            **{what: len({tuple(key(host) for _key, key in KEYS[:index + 1]) for host in own}) for what, index in below}})
     return level

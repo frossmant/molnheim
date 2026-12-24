@@ -82,7 +82,7 @@ class InterfaceListTestCase(TestCase):
             conn_cls.return_value.can_change_interfaces.return_value = False
             page = etree.HTML(self.client.get(reverse("interfaces", args=[compute.id])).content.decode())
         # no heading for a type the host has none of
-        self.assertEqual([" ".join(h.itertext()).split() for h in page.xpath("//h2[not(ancestor::dialog)]")], [["Bridges", "1"], ["Ethernet", "2"]])
+        self.assertEqual([" ".join(h.itertext()).split() for h in page.xpath("//h2[not(ancestor::dialog or @id='vm-panel-title')]")], [["Bridges", "1"], ["Ethernet", "2"]])
 
 
 class UnchangeableHostTestCase(TestCase):

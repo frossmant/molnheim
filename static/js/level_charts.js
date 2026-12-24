@@ -1,0 +1,51 @@
+// The graphs of an organization, site or cluster on the dashboard: CPU and memory of the last day, storage of the
+// last days (instances/levels.py). The axis ends at a round number above the peak, so that little use has a shape too.
+function drawLevelCharts(root = document) {
+    for (const canvas of root.querySelectorAll('canvas[data-level-points]')) {
+        if (Chart.getChart(canvas)) continue;
+        const points = JSON.parse(canvas.dataset.levelPoints);
+        const days = canvas.dataset.metric === 'storage';
+        const gap = days ? 3 * 86400000 : 45 * 60000;
+        const data = [];
+        for (const [x, y] of points) {
+            if (data.length && x - data.at(-1).x > gap) data.push({x: data.at(-1).x + 1, y: null});
+            data.push({x, y});
+        }
+        const peak = Math.max(0, ...points.map(point => point[1]));
+        const max = [10, 20, 50, 100].find(limit => peak <= limit * .9) || 100;
+        const style = getComputedStyle(canvas.parentElement);
+        const line = style.getPropertyValue('--bs-primary').trim();
+        const muted = style.getPropertyValue('--bs-secondary-color').trim();
+        const now = Date.now(), marks = [];
+        // every sixth hour, or every tenth day, of the reader's own clock
+        const mark = new Date(now);
+        mark.setHours(days ? 12 : Math.floor(mark.getHours() / 6) * 6, 0, 0, 0);
+        while (mark.getTime() > now - (days ? 30 : 1) * 86400000) {
+            if (mark.getTime() <= now) marks.unshift(mark.getTime());
+            if (days) mark.setDate(mark.getDate() - 10); else mark.setHours(mark.getHours() - 6);
+        }
+        const lang = document.documentElement.lang || undefined;
+        const tick = new Intl.DateTimeFormat(lang, days ? {day: 'numeric', month: 'short'} : {hour: '2-digit', minute: '2-digit', hourCycle: 'h23'});
+        new Chart(canvas, {
+            type: 'line',
+            data: {datasets: [{data, borderColor: line, backgroundColor: 'color-mix(in srgb, ' + line + ' 14%, transparent)', fill: true,
+                borderWidth: 2, tension: .25, pointRadius: points.length < 3 ? 4 : 0, pointHoverRadius: 4, pointBackgroundColor: line}]},
+            options: {
+                animation: false, maintainAspectRatio: false,
+                interaction: {mode: 'nearest', axis: 'x', intersect: false},
+                scales: {
+                    x: {type: 'linear', min: now - (days ? 30 : 1) * 86400000, max: now, grid: {display: false},
+                        ticks: {color: muted, maxRotation: 0, callback: x => tick.format(x)},
+                        afterBuildTicks: axis => { axis.ticks = marks.map(value => ({value})); }},
+                    y: {min: 0, max, border: {display: false}, grid: {color: style.getPropertyValue('--bs-border-color').trim()},
+                        ticks: {color: muted, stepSize: max / 2, callback: y => formatPercent(y)}}
+                },
+                plugins: {legend: {display: false}, tooltip: {displayColors: false, callbacks: {
+                    title: items => items.length ? (days ? tick.format(items[0].parsed.x) : localTime(new Date(items[0].parsed.x), 'm')) : '',
+                    label: item => formatPercent(item.parsed.y)
+                }}}
+            }
+        });
+    }
+}
+drawLevelCharts();

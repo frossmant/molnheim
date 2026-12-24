@@ -20,6 +20,7 @@ function showUsage(usage) {
         if (!bar || !now || now[kind] === null) return;
         cell.dataset.sort = now[kind];
         cell.querySelector("[data-text]").textContent = now[kind + "_text"];
+        cell.querySelector("[data-text]").title = now[kind + "_note"] || "";
         bar.hidden = false;
         bar.firstElementChild.style.width = now[kind] + "%";
         cell.classList.toggle("vm-meter-high", now[kind] >= 90);

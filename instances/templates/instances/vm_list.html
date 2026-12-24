@@ -38,7 +38,7 @@
     {% endif %}
     {% if not instances %}
         {% trans "There are no VMs here yet." as title %}
-        {% if request.user.is_superuser and not one_host and not computes %}{% trans "VMs run on KVM hosts: connect one, and the VMs it has are listed here." as text %}{% url 'add_ssh_host' as url %}{% trans "Connect your first KVM host" as label %}
+        {% if request.user.is_superuser and not one_host and not computes %}{% trans "VMs run on KVM hosts: connect one, and the VMs it has are listed here." as text %}{% url 'add_host' as url %}{% trans "Connect your first KVM host" as label %}
         {% elif request.user.is_superuser and one_host and not compute.maintenance_since %}{% trans "Create one from an installation image, a disk image or a template." as text %}{% url 'instances:create_instance_select_type' compute.pk as url %}{% trans "New VM" as label %}
         {% elif request.user.is_superuser %}{% trans "Create one from an installation image, a disk image or a template." as text %}{% url 'instances:index' as list %}{% trans "New VM" as label %}{% include "common/empty.html" with icon="display" url=list|add:"?new=1" %}
         {% elif may_create %}{% trans "Create one from an installation image, a disk image or a template." as text %}{% url 'instances:new_vm' as url %}{% trans "New virtual machine" as label %}

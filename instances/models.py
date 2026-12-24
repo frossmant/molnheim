@@ -708,6 +708,7 @@ class VMSample(models.Model):
     level = models.PositiveSmallIntegerField(default=RAW)
     cpu = models.FloatField(null=True)  # % of its vCPUs
     memory = models.FloatField(null=True)  # % of its RAM used, as the guest reports it
+    held = models.FloatField(null=True)  # % of its RAM the host holds for it: what is shown of a guest that reports none
     disk_io = models.FloatField(null=True)  # MB/s, read and written
     network = models.FloatField(null=True)  # Mbit/s, in and out
     disk_bytes = models.BigIntegerField(null=True)  # what its disks take on their storage

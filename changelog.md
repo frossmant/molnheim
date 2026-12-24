@@ -4,6 +4,11 @@
 
 ### Fixes
 
+- Show each part of a dashboard level in a row of its own: its summary, then graphs of its CPU and memory over 24 hours and its storage over 30 days. The hosts have meters, with their CPUs and memory.
+- Show a heatmap of the virtual machines' CPU or memory on the dashboard: the busiest of all, or those of the organization, site or cluster chosen.
+- Show the memory in use of every VM in the lists. Most guests were never asked for it; the worker now has QEMU ask the running ones, and for a guest that does not answer the memory held on the host is shown.
+- Add and change hosts in a panel beside the list, in one form for every connection type, with the organization, site and cluster chosen from those there are. A host's connection type and cluster can be changed there. The local connection is no longer offered.
+- Link the website and the repository in the foot of each page.
 - Send notifications to as many targets as needed (Administration, Notifications): Rocket.Chat, webhooks, e-mail, syslog and SNMP traps, each with its own events, clusters and VM tag. The former alert addresses and webhook become targets.
 - Set the CPU, memory and storage limits of the hosts on the Settings page, under Monitoring.
 - Back up a VM, or the chosen ones, from the Backups pages of a group, a host and a cluster, and schedule them from there.

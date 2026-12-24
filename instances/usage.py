@@ -9,7 +9,7 @@ from django.db.models import Avg, Count, Max, Min
 from django.db.models.functions import TruncDay, TruncHour
 from django.utils import timezone
 from django.utils.translation import gettext as _
-from libvirt import VIR_CONNECT_LIST_STORAGE_POOLS_ACTIVE, libvirtError
+from libvirt import VIR_CONNECT_LIST_STORAGE_POOLS_ACTIVE, VIR_DOMAIN_AFFECT_LIVE, libvirtError
 from lxml import etree
 
 from molnheim.common_tags import binary_size, percent
@@ -18,6 +18,8 @@ from .disk_io import rate
 from .models import PoolSample, VMSample
 
 METRICS = ("cpu", "memory", "disk_io", "network")
+KEPT = (*METRICS, "held")
+GUEST_PERIOD = 10  # seconds between a guest's reports of its memory
 HOURS = (24, 168, 720, 8760)
 POINTS = 400  # a series is thinned to about as many
 
@@ -34,6 +36,16 @@ def _devices(values, kind, first, second):
     return found
 
 
+def ask_for_memory(domain, xml):
+    """Has QEMU ask the running guest for the memory it uses. Without a period it never does, and only few tools
+    give a VM one. For this run of the VM alone: its settings stay as they are."""
+    balloon = etree.fromstring(xml).find("devices/memballoon")
+    if balloon is None or not balloon.get("model", "").startswith("virtio") or balloon.find("stats") is not None:
+        return False
+    domain.setMemoryStatsPeriod(GUEST_PERIOD, VIR_DOMAIN_AFFECT_LIVE)
+    return True
+
+
 def note(vm, values, free, now=None):
     """Keeps a reading of the running VM; free: the share of its memory the guest reports free, or None."""
     now = time.monotonic() if now is None else now
@@ -42,6 +54,9 @@ def note(vm, values, free, now=None):
     before, _last[vm.uuid] = _last.get(vm.uuid), (now, cpu, disks, cards)
     sizes = [values[key] for i in range(values.get("block.count") or 0) if (key := f"block.{i}.physical") in values]
     use = {"memory": None if free is None else round(100 - free, 1), "disk_bytes": sum(sizes) if sizes else None}
+    size, held = values.get("balloon.current"), values.get("balloon.rss")
+    if size and held:
+        use["held"] = round(min(100, 100 * held / size), 1)  # QEMU's own memory comes on top of the guest's
     if before:
         seconds = now - before[0]
         if cores and cpu is not None and before[1] is not None and cpu >= before[1] and 0 < seconds <= 900:
@@ -59,10 +74,11 @@ def current(vms):
     found = {}
     for sample in VMSample.objects.filter(instance__in=running, level=VMSample.RAW, at__gte=timezone.now() - timedelta(minutes=15)).order_by("at"):
         size = running[sample.instance_id].info[2] * 1024
+        memory = sample.held if sample.memory is None else sample.memory
         found[sample.instance_id] = {
             "cpu": sample.cpu, "cpu_text": None if sample.cpu is None else percent(round(sample.cpu)),
-            "memory": sample.memory, "memory_text": None if sample.memory is None else _("%(used)s of %(size)s") % {
-                "used": binary_size(size * sample.memory / 100), "size": binary_size(size)}}
+            "memory": memory, "memory_text": None if memory is None else binary_size(size * memory / 100),
+            "memory_note": _("Held on the host: the guest does not report its own memory use.") if sample.memory is None and memory is not None else ""}
     return found
 
 
@@ -77,11 +93,11 @@ def retain(now):
             cutoff = cutoff.replace(hour=0)
         old = VMSample.objects.filter(level=level, at__lt=cutoff)
         means = list(old.order_by().values("instance", bucket=bucket("at")).annotate(
-            **{f"mean_{key}": Avg(key) for key in METRICS}, size=Max("disk_bytes")))
+            **{f"mean_{key}": Avg(key) for key in KEPT}, size=Max("disk_bytes")))
         if means:
             VMSample.objects.bulk_create([
                 VMSample(instance_id=row["instance"], at=row["bucket"], level=level + 1, disk_bytes=row["size"],
-                         **{key: row[f"mean_{key}"] for key in METRICS}) for row in means], batch_size=500)
+                         **{key: row[f"mean_{key}"] for key in KEPT}) for row in means], batch_size=500)
             old.delete()
 
 

@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Molnheim 0.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 02:21+0000\n"
+"POT-Creation-Date: 2026-12-24 02:47+0000\n"
 "PO-Revision-Date: 2026-12-22 20:52+0100\n"
 "Last-Translator: Molnheim\n"
 "Language-Team: sv\n"
@@ -113,7 +113,7 @@ msgid "Backups"
 msgstr "Säkerhetskopior"
 
 #: accounts/forms.py:26 accounts/models.py:45 accounts/rights.py:42
-#: instances/templates/dashboard.html:171 instances/templates/instance.html:59
+#: instances/templates/dashboard.html:153 instances/templates/instance.html:59
 #: instances/templates/instance.html:150 instances/templates/instance.html:191
 #: instances/templates/instance_actions.html:15
 #: instances/templates/instances/clone_tab.html:147
@@ -284,7 +284,7 @@ msgstr "Kan ändra lösenord"
 
 #: accounts/models.py:142 accounts/models.py:245 appsettings/models.py:12
 #: computes/models.py:37 computes/models.py:153 instances/models.py:54
-#: instances/models.py:783
+#: instances/models.py:784
 msgid "name"
 msgstr "namn"
 
@@ -725,7 +725,7 @@ msgstr "Tidszon"
 msgid "KVM hostname or IPv4 address"
 msgstr "KVM-värdens namn eller IPv4-adress"
 
-#: accounts/setup.py:37 computes/forms.py:127
+#: accounts/setup.py:37 computes/templates/computes/form.html:30
 msgid "SSH user"
 msgstr "SSH-användare"
 
@@ -980,7 +980,7 @@ msgstr "Logga ut"
 #: admin/templates/admin/role_form.html:61
 #: admin/templates/admin/user_form.html:137
 #: admin/templates/admin/user_password_form.html:48
-#: computes/templates/computes/form.html:61
+#: computes/templates/computes/form.html:72
 #: console/templates/console-vnc.html:83
 #: instances/templates/add_instance_cdrom.html:38
 #: instances/templates/add_instance_network_block.html:55
@@ -1012,7 +1012,7 @@ msgstr "Logga ut"
 #: storages/templates/create_stg_vol_block.html:69
 #: storages/templates/create_stg_vol_block.html:102
 #: storages/templates/shared_pools.html:79 storages/templates/storage.html:235
-#: templates/base.html:84 templates/common/confirm_delete.html:25
+#: templates/base.html:85 templates/common/confirm_delete.html:25
 #: templates/common/form.html:27 templates/fleet_tree.html:11
 #: templates/fleet_tree.html:28 templates/fleet_tree.html:41
 #: templates/health_rule.html:41 templates/placement.html:21
@@ -1442,7 +1442,7 @@ msgid "In dark mode"
 msgstr "I mörkt läge"
 
 #: accounts/templates/profile.html:73 accounts/templates/profile.html:83
-#: accounts/templates/profile.html:113 computes/templates/computes/form.html:62
+#: accounts/templates/profile.html:113 computes/templates/computes/form.html:73
 #: instances/templates/instances/cloud_template.html:11
 #: instances/templates/instances/edit_instance_volume.html:113
 #: instances/templates/instances/network_tab.html:134
@@ -1855,13 +1855,17 @@ msgstr "vCPU:er"
 #: computes/templates/computes/summary.html:14
 #: computes/templates/computes/summary.html:28
 #: computes/templates/overview.html:84 computes/templates/overview.html:168
-#: instances/drift.py:10 instances/fixes.py:52 instances/fixes.py:69
-#: instances/fixes.py:87 instances/rules.py:182
+#: instances/dashboard.py:112 instances/drift.py:10 instances/fixes.py:52
+#: instances/fixes.py:69 instances/fixes.py:87 instances/rules.py:182
 #: instances/templates/allinstances_index_grouped.html:19
 #: instances/templates/allinstances_index_nongrouped.html:16
 #: instances/templates/choose_host.html:41
-#: instances/templates/dashboard.html:66 instances/templates/dashboard.html:109
-#: instances/templates/dashboard.html:127
+#: instances/templates/dashboard.html:109
+#: instances/templates/instances/heatmap.html:12
+#: instances/templates/instances/heatmap.html:22
+#: instances/templates/instances/level_row.html:13
+#: instances/templates/instances/level_row.html:18
+#: instances/templates/instances/level_row.html:21
 #: instances/templates/instances/level_use.html:7
 #: instances/templates/instances/overview_summary.html:26
 #: instances/templates/instances/processor_form.html:18
@@ -1945,8 +1949,9 @@ msgstr ""
 "Ett val omfattar allt inuti, även grupper och virtuella maskiner som läggs "
 "till senare."
 
-#: admin/templates/admin/group_form.html:79 instances/levels.py:92
-#: instances/levels.py:93 instances/levels.py:105
+#: admin/templates/admin/group_form.html:79
+#: computes/templates/computes/form.html:38 instances/heatmap.py:50
+#: instances/levels.py:122 instances/levels.py:123 instances/levels.py:137
 msgid "Default"
 msgstr "Default"
 
@@ -2076,7 +2081,7 @@ msgstr "Ingen grupp matchar sökningen."
 msgid "System health"
 msgstr "Systemstatus"
 
-#: admin/templates/admin/health.html:6 instances/templates/dashboard.html:94
+#: admin/templates/admin/health.html:6 instances/templates/dashboard.html:80
 #: instances/templates/instance.html:67
 #: networks/templates/cluster_networks.html:10
 #: operations/templatetags/operations.py:104
@@ -2091,7 +2096,8 @@ msgstr "Jobbarbetsprocess"
 
 #: admin/templates/admin/health.html:14
 #: computes/templates/computes/balance.html:63
-#: instances/templates/dashboard.html:63 instances/templates/dashboard.html:106
+#: instances/templates/dashboard.html:92
+#: instances/templates/instances/level_row.html:9
 #: instances/templates/instances/overview.html:16 templates/fleet_tree.html:46
 #: templates/host_forecast.html:22
 msgid "Online"
@@ -2117,7 +2123,7 @@ msgid "Jobs"
 msgstr "Jobb"
 
 #: admin/templates/admin/health.html:18 admin/templates/admin/log_result.html:2
-#: admin/views.py:548 instances/models.py:880
+#: admin/views.py:548 instances/models.py:881
 #: instances/templates/alarms.html:34 instances/templates/alarms.html:42
 #: logs/views.py:18 operations/templates/operations/job.html:161
 #: operations/views.py:85 templates/panel_backup.html:19
@@ -2224,7 +2230,7 @@ msgid "Date"
 msgstr "Datum"
 
 #: admin/templates/admin/logs.html:44 instances/templates/alarms.html:38
-#: instances/templates/dashboard.html:184
+#: instances/templates/dashboard.html:166
 #: instances/templates/instances/logs_tab.html:10
 msgid "Message"
 msgstr "Meddelande"
@@ -2254,7 +2260,7 @@ msgstr ""
 
 #: admin/templates/admin/role_form.html:24
 #: admin/templates/admin/role_list.html:34
-#: computes/templates/computes/form.html:47
+#: computes/templates/computes/form.html:60
 #: instances/templates/instances/edit_instance_volume.html:83
 #: instances/templates/instances/network_tab.html:96
 #: networks/templates/networks.html:60
@@ -2312,7 +2318,7 @@ msgid "No role matches the search."
 msgstr "Ingen roll matchar sökningen."
 
 #: admin/templates/admin/tag_list.html:6 admin/templates/admin/tag_list.html:8
-#: admin/templates/admin/tag_list.html:17 computes/forms.py:55
+#: admin/templates/admin/tag_list.html:17 computes/forms.py:35
 #: instances/templates/instances/settings_tab.html:501
 #: instances/views/inventory.py:104 molnheim/common_tags.py:51
 #: templates/common/tag_filter.html:6
@@ -3403,7 +3409,7 @@ msgstr "värde"
 msgid "choices"
 msgstr "alternativ"
 
-#: appsettings/models.py:16 instances/models.py:784
+#: appsettings/models.py:16 instances/models.py:785
 msgid "description"
 msgstr "beskrivning"
 
@@ -3539,13 +3545,13 @@ msgid "Jobs and history"
 msgstr "Jobb och historik"
 
 #: appsettings/views.py:63 computes/templates/computes/live.html:8
-#: instances/templates/dashboard.html:85
+#: instances/templates/dashboard.html:71
 #: instances/templates/instances/compare.html:15
 #: instances/templates/instances/stats_tab.html:8
 msgid "History"
 msgstr "Historik"
 
-#: appsettings/views.py:65
+#: appsettings/views.py:65 computes/forms.py:110
 msgid "Login"
 msgstr "Inloggning"
 
@@ -3643,7 +3649,7 @@ msgstr "Kontrollen misslyckades eller VM:en är upptagen"
 #: computes/cluster.py:46 computes/cluster.py:48 computes/cluster.py:58
 #: computes/cluster.py:60 computes/templates/computes/live_sample.html:6
 #: instances/views/hardware.py:151 storages/templates/shared_pools.html:3
-#: storages/templates/storage_pools.html:35 templates/base.html:104
+#: storages/templates/storage_pools.html:35 templates/base.html:105
 #: templates/cluster_checks.html:5 templates/host_forecast.html:22
 #: templates/host_qemu.html:14 templates/tuning.html:27
 msgid "Unavailable"
@@ -3692,16 +3698,12 @@ msgstr "Kontrollera att värden kan nås och att libvirt-tjänsten kör."
 msgid "Could not read the kernel, uptime or network interfaces over SSH."
 msgstr "Kärna, drifttid och nätverksgränssnitt kunde inte läsas över SSH."
 
-#: computes/forms.py:23
-msgid "Stored, leave empty to keep"
-msgstr "Sparat, lämna tomt för att behålla"
-
-#: computes/forms.py:37
+#: computes/forms.py:17
 #, python-format
 msgid "Add tag %(tag)s"
 msgstr "Lägg till taggen %(tag)s"
 
-#: computes/forms.py:38
+#: computes/forms.py:18
 msgid ""
 "A new tag: letters a-z, digits, dots, dashes and underscores, beginning with "
 "a letter or digit; at most 12 characters"
@@ -3709,49 +3711,72 @@ msgstr ""
 "En ny tagg: bokstäverna a-z, siffror, punkter, bindestreck och understreck, "
 "med en bokstav eller siffra först; högst 12 tecken"
 
-#: computes/forms.py:99 instances/templates/instances/clone_tab.html:135
+#: computes/forms.py:79
+msgid "libvirt over SSH, with the panel's SSH key"
+msgstr "libvirt över SSH, med panelens SSH-nyckel"
+
+#: computes/forms.py:80
+msgid "libvirt over TCP, with a SASL login"
+msgstr "libvirt över TCP, med SASL-inloggning"
+
+#: computes/forms.py:81
+msgid "libvirt over TLS, with certificates"
+msgstr "libvirt över TLS, med certifikat"
+
+#: computes/forms.py:84 storages/templates/shared_pools.html:53
+#: storages/views.py:202
+msgid "Local"
+msgstr "Lokalt"
+
+#: computes/forms.py:84
+msgid "the libvirt of the host the panel runs on, by its socket"
+msgstr "libvirt på värden som panelen kör på, via dess socket"
+
+#: computes/forms.py:102
+msgid "Connection type"
+msgstr "Anslutningstyp"
+
+#: computes/forms.py:103
+msgid "FQDN/IP"
+msgstr "FQDN/IP"
+
+#: computes/forms.py:104 computes/templates/computes/balance.html:50
+#: computes/views.py:270 instances/rules.py:175
+#: instances/templates/instances/overview_tab.html:44
+#: instances/workspace.py:143 templates/fleet_context.html:11
+#: templates/health_filters.html:18 templates/palette_items.html:10
+#: templates/placement.html:56 templates/placement.html:74
+#: templates/placement_conflict.html:3 templates/placement_conflict.html:4
+msgid "Cluster"
+msgstr "Kluster"
+
+#: computes/forms.py:104 computes/templates/computes/form.html:37
+#: computes/templates/computes/form.html:40
+#: instances/templates/create_instance_w2.html:123 molnheim/bootstrap.py:21
+#: molnheim/bootstrap.py:23 storages/templates/create_stg_block.html:116
+#: storages/templates/shared_pools.html:47
+#: storages/templates/shared_pools.html:73 vmbackups/forms.py:25
+msgid "Choose…"
+msgstr "Välj…"
+
+#: computes/forms.py:110
+msgid "SASL password"
+msgstr "SASL-lösenord"
+
+#: computes/forms.py:110 instances/templates/instances/clone_tab.html:135
 #: instances/templates/instances/settings_tab.html:455
 #: instances/templates/instances/snapshots_tab.html:28
 #: instances/templates/instances/snapshots_tab.html:75
 msgid "Description"
 msgstr "Beskrivning"
 
-#: computes/forms.py:100
+#: computes/forms.py:111
 msgid "Shown on the hosts list"
 msgstr "Visas på värdlistan"
 
-#: computes/forms.py:101
-msgid "SASL login"
-msgstr "SASL-inloggning"
-
-#: computes/forms.py:101
-msgid "SASL password"
-msgstr "SASL-lösenord"
-
-#: computes/forms.py:107 computes/templates/create_comp_block.html:10
-msgid "libvirt over TCP, with a SASL login"
-msgstr "libvirt över TCP, med SASL-inloggning"
-
-#: computes/forms.py:108 computes/forms.py:122 computes/forms.py:136
-msgid "FQDN/IP"
-msgstr "FQDN/IP"
-
-#: computes/forms.py:121 computes/templates/create_comp_block.html:14
-msgid "libvirt over SSH, with the panel's SSH key"
-msgstr "libvirt över SSH, med panelens SSH-nyckel"
-
-#: computes/forms.py:135 computes/templates/create_comp_block.html:18
-msgid "libvirt over TLS, with certificates"
-msgstr "libvirt över TLS, med certifikat"
-
-#: computes/forms.py:148 computes/templates/create_comp_block.html:21
-#: storages/templates/shared_pools.html:53 storages/views.py:202
-msgid "Local"
-msgstr "Lokalt"
-
-#: computes/forms.py:149 computes/templates/create_comp_block.html:22
-msgid "the libvirt of the host the panel runs on, by its socket"
-msgstr "libvirt på värden som panelen kör på, via dess socket"
+#: computes/forms.py:128
+msgid "Stored, leave empty to keep"
+msgstr "Sparat, lämna tomt för att behålla"
 
 #: computes/inventory.py:80
 msgid "Physical"
@@ -3929,7 +3954,7 @@ msgstr ""
 "En VM som migreras mellan två värdar som båda har detta skickar minne och "
 "diskar över TLS; varje värd behöver QEMU:s certifikat i /etc/pki/qemu"
 
-#: computes/models.py:179 computes/templates/computes/form.html:47
+#: computes/models.py:179 computes/templates/computes/form.html:60
 msgid "gstfsd key"
 msgstr "gstfsd-nyckel"
 
@@ -3998,7 +4023,7 @@ msgstr ""
 "En diskfil ligger inte på lagring som båda värdarna delar: migrera den från "
 "dess egen sida"
 
-#: computes/rounds.py:80 instances/dashboard.py:154 instances/tuning.py:118
+#: computes/rounds.py:80 instances/dashboard.py:157 instances/tuning.py:118
 msgid "The status has already changed."
 msgstr "Statusen har redan ändrats."
 
@@ -4162,16 +4187,6 @@ msgstr "Ta bort regeln %(name)s? Dess VM:ar stannar där de är."
 msgid "Add rule"
 msgstr "Lägg till regel"
 
-#: computes/templates/computes/balance.html:50 computes/views.py:276
-#: computes/views.py:714 instances/rules.py:175
-#: instances/templates/instances/overview_tab.html:44
-#: instances/workspace.py:143 templates/fleet_context.html:11
-#: templates/health_filters.html:18 templates/palette_items.html:10
-#: templates/placement.html:56 templates/placement.html:74
-#: templates/placement_conflict.html:3 templates/placement_conflict.html:4
-msgid "Cluster"
-msgstr "Kluster"
-
 #: computes/templates/computes/balance.html:50
 #: computes/templates/computes/balance.html:55
 #: instances/templates/instances/overview.html:13
@@ -4215,7 +4230,7 @@ msgstr "Nedsatt"
 
 #: computes/templates/computes/balance.html:62
 #: instances/templates/choose_host.html:23
-#: instances/templates/dashboard.html:62 operations/jobs.py:466
+#: instances/templates/instances/level_row.html:8 operations/jobs.py:466
 #: templates/fleet_context.html:19
 msgid "Maintenance"
 msgstr "Underhåll"
@@ -4402,7 +4417,7 @@ msgstr "Välj alla"
 #: computes/templates/computes/hardware.html:12
 #: instances/templates/allinstances_index_grouped.html:14
 #: instances/templates/allinstances_index_nongrouped.html:11
-#: instances/templates/dashboard.html:150
+#: instances/templates/dashboard.html:132
 #: operations/templates/operations/job.html:38
 #: storages/templates/shared_pools.html:11 templates/host_forecast.html:12
 #: vmbackups/templates/vmbackups/index.html:89
@@ -4541,7 +4556,7 @@ msgstr "Diagnostik"
 #: computes/templates/computes/diagnostics.html:5
 #: computes/templates/computes/live.html:4
 #: computes/templates/computes/live.html:5
-#: instances/templates/dashboard.html:147
+#: instances/templates/dashboard.html:129
 msgid "Live statistics"
 msgstr "Realtidsstatistik"
 
@@ -4599,9 +4614,11 @@ msgstr "trådar"
 #: computes/templates/computes/host_nav.html:15
 #: computes/templates/computes/host_nav.html:16
 #: computes/templates/overview.html:92 instances/templates/alarms.html:25
-#: instances/templates/dashboard.html:67 instances/templates/instance.html:106
-#: instances/templates/instance.html:117
+#: instances/templates/instance.html:106 instances/templates/instance.html:117
 #: instances/templates/instances/clone_tab.html:107
+#: instances/templates/instances/level_row.html:14
+#: instances/templates/instances/level_row.html:18
+#: instances/templates/instances/level_row.html:21
 #: instances/templates/instances/level_use.html:10
 #: instances/templates/instances/migrate_plan.html:43
 #: storages/templates/pool_browser.html:7 storages/templates/storage.html:7
@@ -4622,8 +4639,9 @@ msgid "Edit host"
 msgstr "Redigera värd"
 
 #: computes/templates/computes/form.html:6
-#: computes/templates/computes/form.html:9
-#: computes/templates/create_comp_block.html:5
+#: computes/templates/computes/form.html:8
+#: computes/templates/computes/list.html:25
+#: computes/templates/create_comp_block.html:2
 #: instances/templates/dashboard.html:40
 #: instances/templates/instances/fleet_line.html:8
 #: instances/templates/instances/overview.html:15
@@ -4631,21 +4649,42 @@ msgstr "Redigera värd"
 msgid "Add host"
 msgstr "Lägg till värd"
 
-#: computes/templates/computes/form.html:9
+#: computes/templates/computes/form.html:8
 #, python-format
 msgid "Edit host: %(name)s"
 msgstr "Redigera värd: %(name)s"
 
-#: computes/templates/computes/form.html:22
-#: computes/templates/overview.html:199
-msgid "Connection"
-msgstr "Anslutning"
-
 #: computes/templates/computes/form.html:30
-msgid "Datacenter"
-msgstr "Datacenter"
+msgid "SASL login"
+msgstr "SASL-inloggning"
 
-#: computes/templates/computes/form.html:43
+#: computes/templates/computes/form.html:34
+msgid "Place in the inventory"
+msgstr "Plats i inventeringen"
+
+#: computes/templates/computes/form.html:36 computes/views.py:270
+#: instances/rules.py:176 instances/workspace.py:141 instances/workspace.py:475
+#: templates/health_filters.html:17 templates/placement.html:57
+#: templates/placement.html:74
+msgid "Organization"
+msgstr "Organisation"
+
+#: computes/templates/computes/form.html:39 computes/views.py:270
+#: instances/workspace.py:142 instances/workspace.py:475
+#: templates/placement.html:3 templates/placement.html:58
+#: templates/placement.html:74
+msgid "Site"
+msgstr "Plats"
+
+#: computes/templates/computes/form.html:44
+msgid "This site has no cluster yet."
+msgstr "Platsen har inget kluster än."
+
+#: computes/templates/computes/form.html:45
+msgid "New organization, site or cluster"
+msgstr "Ny organisation, plats eller nytt kluster"
+
+#: computes/templates/computes/form.html:56
 #: instances/templates/create_instance_w2.html:235
 #: instances/templates/create_instance_w2.html:279
 #: instances/templates/create_instance_w2.html:314
@@ -4656,23 +4695,23 @@ msgstr "Datacenter"
 msgid "Advanced"
 msgstr "Avancerat"
 
-#: computes/templates/computes/form.html:45
+#: computes/templates/computes/form.html:58
 msgid "Migration address"
 msgstr "Migreringsadress"
 
-#: computes/templates/computes/form.html:45
+#: computes/templates/computes/form.html:58
 msgid "the host name"
 msgstr "värdnamnet"
 
-#: computes/templates/computes/form.html:46
+#: computes/templates/computes/form.html:59
 msgid "migrations over TLS"
 msgstr "migreringar över TLS"
 
-#: computes/templates/computes/form.html:47
+#: computes/templates/computes/form.html:60
 msgid "stored"
 msgstr "sparat"
 
-#: computes/templates/computes/form.html:60
+#: computes/templates/computes/form.html:71
 msgid "Test SSH connection"
 msgstr "Testa SSH-anslutning"
 
@@ -4694,12 +4733,12 @@ msgstr ""
 "°C."
 
 #: computes/templates/computes/hardware.html:4
-#: instances/templates/dashboard.html:144 templates/host_forecast.html:13
+#: instances/templates/dashboard.html:126 templates/host_forecast.html:13
 msgid "Last sample"
 msgstr "Senaste avläsning"
 
 #: computes/templates/computes/hardware.html:4
-#: instances/templates/dashboard.html:144 templates/host_forecast.html:34
+#: instances/templates/dashboard.html:126 templates/host_forecast.html:34
 msgid "Waiting for first sample"
 msgstr "Väntar på första avläsningen"
 
@@ -4856,10 +4895,6 @@ msgid "Connect a KVM host to see its resources and manage virtual machines."
 msgstr ""
 "Anslut en KVM-värd för att se dess resurser och hantera virtuella maskiner."
 
-#: computes/templates/computes/list.html:25
-msgid "Add SSH host"
-msgstr "Lägg till SSH-värd"
-
 #: computes/templates/computes/list.html:33
 msgid "connected"
 msgstr "ansluten"
@@ -4890,10 +4925,14 @@ msgstr "av %(memory)s"
 
 #: computes/templates/computes/list.html:68
 #: computes/templates/computes/summary.html:13
-#: computes/templates/computes/summary.html:25
+#: computes/templates/computes/summary.html:25 instances/dashboard.py:110
 #: instances/templates/allinstances_index_grouped.html:18
 #: instances/templates/allinstances_index_nongrouped.html:15
-#: instances/templates/dashboard.html:65 instances/templates/dashboard.html:109
+#: instances/templates/instances/heatmap.html:11
+#: instances/templates/instances/heatmap.html:22
+#: instances/templates/instances/level_row.html:12
+#: instances/templates/instances/level_row.html:18
+#: instances/templates/instances/level_row.html:21
 #: instances/templates/instances/level_use.html:4
 #: instances/templates/instances/overview_summary.html:22
 #: instances/templates/instances/overview_tab.html:27
@@ -4923,6 +4962,15 @@ msgstr "Överallokering av CPU om alla VM:ar startar"
 #: computes/templates/overview.html:109
 msgid "CPU in use"
 msgstr "CPU som används"
+
+#: computes/templates/computes/list.html:109
+#: instances/templates/allinstances_index_grouped.html:49
+#: instances/templates/instances/level_row.html:11
+#, python-format
+msgid "%(counter)s CPU"
+msgid_plural "%(counter)s CPUs"
+msgstr[0] "%(counter)s CPU"
+msgstr[1] "%(counter)s CPU:er"
 
 #: computes/templates/computes/list.html:119
 msgid "No capacity while the host cannot be reached."
@@ -5488,6 +5536,10 @@ msgstr "Gästarkitekturer"
 msgid "Emulator"
 msgstr "Emulator"
 
+#: computes/templates/overview.html:199
+msgid "Connection"
+msgstr "Anslutning"
+
 #: computes/validators.py:30
 msgid "Enter an IPv4 address or a host name, without a scheme, port or path"
 msgstr "Ange en IPv4-adress eller ett värdnamn, utan schema, port eller sökväg"
@@ -5512,82 +5564,56 @@ msgstr ""
 "Ange de 64 hexadecimala tecknen i GSTFSD_KEY i värdens /etc/default/molnheim-"
 "gstfsd"
 
-#: computes/views.py:239
+#: computes/views.py:233
 #, python-format
 msgid "The host did not answer within %(seconds)s seconds"
 msgstr "Värden svarade inte inom %(seconds)s sekunder"
 
-#: computes/views.py:276 computes/views.py:712 instances/workspace.py:142
-#: instances/workspace.py:475 templates/placement.html:3
-#: templates/placement.html:58 templates/placement.html:74
-msgid "Site"
-msgstr "Plats"
-
-#: computes/views.py:276 computes/views.py:713 instances/rules.py:176
-#: instances/workspace.py:141 instances/workspace.py:475
-#: templates/health_filters.html:17 templates/placement.html:57
-#: templates/placement.html:74
-msgid "Organization"
-msgstr "Organisation"
-
-#: computes/views.py:345
+#: computes/views.py:339
 #, python-format
 msgid "no active network %(names)s"
 msgstr "inget aktivt nätverk %(names)s"
 
-#: computes/views.py:347
+#: computes/views.py:341
 #, python-format
 msgid "no network filter %(names)s"
 msgstr "inget nätverksfilter %(names)s"
 
-#: computes/views.py:349
+#: computes/views.py:343
 #, python-format
 msgid "network filter %(names)s with other rules"
 msgstr "nätverksfiltret %(names)s med andra regler"
 
-#: computes/views.py:353
+#: computes/views.py:347
 #, python-format
 msgid "no secret %(names)s"
 msgstr "ingen hemlighet %(names)s"
 
-#: computes/views.py:537
+#: computes/views.py:531
 #, python-format
 msgid "To be kept apart from %(names)s there"
 msgstr "Ska hållas isär från %(names)s där"
 
-#: computes/views.py:563
+#: computes/views.py:557
 msgid "No other host has room for it"
 msgstr "Ingen annan värd har plats för den"
 
-#: computes/views.py:565
+#: computes/views.py:559
 msgid "Beside a VM it is to be kept apart from: no other host takes it"
 msgstr "Bredvid en VM den ska hållas isär från: ingen annan värd tar emot den"
 
-#: computes/views.py:598
+#: computes/views.py:592
 msgid "Cluster automation settings saved."
 msgstr "Klustrets automatiseringsinställningar har sparats."
 
-#: computes/views.py:693
+#: computes/views.py:687
 msgid "SSH and libvirt connected. No changes were saved."
 msgstr "SSH och libvirt är anslutna. Inga ändringar sparades."
 
-#: computes/views.py:700
+#: computes/views.py:695
 #, python-format
 msgid "The host was saved, but the panel cannot connect to it: %(error)s"
 msgstr "Värden sparades, men panelen kan inte ansluta till den: %(error)s"
-
-#: computes/views.py:712 instances/templates/create_instance_w2.html:123
-#: molnheim/bootstrap.py:21 molnheim/bootstrap.py:23
-#: storages/templates/create_stg_block.html:116
-#: storages/templates/shared_pools.html:47
-#: storages/templates/shared_pools.html:73 vmbackups/forms.py:25
-msgid "Choose…"
-msgstr "Välj…"
-
-#: computes/views.py:715
-#, python-format
-msgid "Leave blank to join %(cluster)s."
-msgstr "Lämna tomt för att ansluta till %(cluster)s."
 
 #: computes/views.py:781
 #, python-format
@@ -5803,7 +5829,7 @@ msgstr "Konsolen frågar efter sitt lösenord"
 #: storages/templates/create_stg_vol_block.html:55
 #: storages/templates/create_stg_vol_block.html:86
 #: storages/templates/shared_pools.html:66 storages/templates/storage.html:208
-#: templates/base.html:80 templates/dock.html:2 templates/dock.html:4
+#: templates/base.html:81 templates/dock.html:2 templates/dock.html:4
 #: templates/dock.html:12 templates/tuning.html:41 templates/vm_panel.html:9
 #: virtsecrets/templates/create_secret_block.html:16
 #: virtsecrets/templates/secrets.html:94
@@ -6019,18 +6045,41 @@ msgstr "Mallen är borttagen. VM:arna som skapades med den förblir som de är."
 msgid "Template saved."
 msgstr "Mallen är sparad."
 
-#: instances/dashboard.py:138
+#: instances/dashboard.py:111
+#, python-format
+msgid "%(count)d CPU"
+msgid_plural "%(count)d CPUs"
+msgstr[0] "%(count)d CPU"
+msgstr[1] "%(count)d CPU:er"
+
+#: instances/dashboard.py:114 instances/templates/dashboard.html:109
+#: instances/templates/dashboard.html:132
+#: instances/templates/instances/overview_tab.html:27
+#: instances/templates/instances/usage_charts.html:4
+msgid "Disk I/O"
+msgstr "Disk-I/O"
+
+#: instances/dashboard.py:115
+#, python-format
+msgid "peak %(rate)s MB/s"
+msgstr "topp %(rate)s MB/s"
+
+#: instances/dashboard.py:116
+msgid "The meter is full at the highest of the last 24 hours."
+msgstr "Mätaren är full vid det högsta under de senaste 24 timmarna."
+
+#: instances/dashboard.py:141
 msgid "Alarm acknowledged. Monitoring continues."
 msgstr "Larmet är kvitterat. Övervakningen fortsätter."
 
-#: instances/dashboard.py:146
+#: instances/dashboard.py:149
 msgid ""
 "Alarm resolved. A reading that still shows the condition opens a new one."
 msgstr ""
 "Larmet är åtgärdat. En avläsning som fortfarande visar tillståndet öppnar "
 "ett nytt."
 
-#: instances/dashboard.py:150
+#: instances/dashboard.py:153
 msgid "The notification is sent again."
 msgstr "Aviseringen skickas igen."
 
@@ -7443,15 +7492,15 @@ msgstr "Automatisk livemigrering"
 msgid "The destination no longer meets the automatic migration checks."
 msgstr "Målet uppfyller inte längre kontrollerna för automatisk migrering."
 
-#: instances/levels.py:95
+#: instances/levels.py:125
 msgid "Organizations"
 msgstr "Organisationer"
 
-#: instances/levels.py:95
+#: instances/levels.py:125
 msgid "Sites"
 msgstr "Platser"
 
-#: instances/levels.py:95 templates/placement.html:39
+#: instances/levels.py:125 templates/placement.html:39
 #: vmbackups/templates/vmbackups/index.html:19
 msgid "Clusters"
 msgstr "Kluster"
@@ -7504,23 +7553,23 @@ msgstr "VM:ens diskar kunde inte kontrolleras för externa ögonblicksbilder."
 msgid "Can access console without password"
 msgstr "Kan öppna konsolen utan lösenord"
 
-#: instances/models.py:880 operations/views.py:85
+#: instances/models.py:881 operations/views.py:85
 #: templates/panel_backup.html:20 vmbackups/models.py:118
 #: vmbackups/models.py:256 vmbackups/templates/vmbackups/policy.html:41
 msgid "Running"
 msgstr "Körs"
 
-#: instances/models.py:880 virtsecrets/templates/secrets.html:28
+#: instances/models.py:881 virtsecrets/templates/secrets.html:28
 msgid "Kept"
 msgstr "Sparas"
 
-#: instances/models.py:880 instances/templates/instances/vm_list.html:64
+#: instances/models.py:881 instances/templates/instances/vm_list.html:64
 #: vmbackups/models.py:118 vmbackups/models.py:256
 #: vmbackups/templates/vmbackups/policy.html:40
 msgid "Skipped"
 msgstr "Överhoppad"
 
-#: instances/models.py:880
+#: instances/models.py:881
 msgid "Deleted"
 msgstr "Borttagen"
 
@@ -8678,7 +8727,7 @@ msgstr "Information"
 msgid "Open"
 msgstr "Öppet"
 
-#: instances/templates/alarms.html:43 templates/base.html:103
+#: instances/templates/alarms.html:43 templates/base.html:104
 msgid "Retry"
 msgstr "Försök igen"
 
@@ -8827,7 +8876,7 @@ msgid "Collapse or expand %(name)s"
 msgstr "Fäll ihop eller ut %(name)s"
 
 #: instances/templates/allinstances_index_grouped.html:44
-#: instances/templates/dashboard.html:64
+#: instances/templates/instances/level_row.html:10
 #: instances/templates/instances/snapshot_schedules.html:14
 #: nwfilters/templates/nwfilters.html:46
 #: vmbackups/templates/vmbackups/policies.html:25
@@ -8840,13 +8889,6 @@ msgstr[1] "%(counter)s VM:ar"
 #: instances/templates/allinstances_index_grouped.html:45
 msgid "collapsed"
 msgstr "hopfälld"
-
-#: instances/templates/allinstances_index_grouped.html:49
-#, python-format
-msgid "%(counter)s CPU"
-msgid_plural "%(counter)s CPUs"
-msgstr[0] "%(counter)s CPU"
-msgstr[1] "%(counter)s CPU:er"
 
 #: instances/templates/allinstances_index_grouped.html:52
 msgid "Host memory in use"
@@ -8869,7 +8911,7 @@ msgid "Keep on another host than the VMs of"
 msgstr "Håll på en annan värd än VM:arna i"
 
 #: instances/templates/choose_host.html:14
-#: instances/templates/dashboard.html:120
+#: instances/templates/dashboard.html:102
 #: instances/templates/instances/fixes_form.html:27
 #: instances/templates/instances/vm_list.html:102
 #: storages/templates/shared_pools.html:54
@@ -8944,7 +8986,7 @@ msgid "New virtual machine on %(host)s"
 msgstr "Ny virtuell maskin på %(host)s"
 
 #: instances/templates/create_instance_w1.html:18
-#: instances/templates/dashboard.html:170
+#: instances/templates/dashboard.html:152
 msgid "Create from a template"
 msgstr "Skapa från en mall"
 
@@ -9302,140 +9344,92 @@ msgstr "Virtuella maskiner, jobb och värdar"
 msgid "Failed or uncertain jobs"
 msgstr "Misslyckade eller osäkra jobb"
 
-#: instances/templates/dashboard.html:59
-#, python-format
-msgid "%(counter)s host unreachable"
-msgid_plural "%(counter)s hosts unreachable"
-msgstr[0] "%(counter)s värd går inte att nå"
-msgstr[1] "%(counter)s värdar går inte att nå"
-
-#: instances/templates/dashboard.html:60
-#, python-format
-msgid "%(counter)s alarm"
-msgid_plural "%(counter)s alarms"
-msgstr[0] "%(counter)s larm"
-msgstr[1] "%(counter)s larm"
-
-#: instances/templates/dashboard.html:61 instances/templates/dashboard.html:106
-#: instances/workspace.py:41
-msgid "No recent data"
-msgstr "Inga aktuella data"
-
-#: instances/templates/dashboard.html:64
-#, python-format
-msgid "%(counter)s site"
-msgid_plural "%(counter)s sites"
-msgstr[0] "%(counter)s plats"
-msgstr[1] "%(counter)s platser"
-
-#: instances/templates/dashboard.html:64
-#, python-format
-msgid "%(counter)s cluster"
-msgid_plural "%(counter)s clusters"
-msgstr[0] "%(counter)s kluster"
-msgstr[1] "%(counter)s kluster"
-
-#: instances/templates/dashboard.html:64
-#, python-format
-msgid "%(counter)s host"
-msgid_plural "%(counter)s hosts"
-msgstr[0] "%(counter)s värd"
-msgstr[1] "%(counter)s värdar"
-
-#: instances/templates/dashboard.html:68
-msgid "CPU, last 24 hours"
-msgstr "CPU, senaste 24 timmarna"
-
-#: instances/templates/dashboard.html:75
+#: instances/templates/dashboard.html:61
 msgid "Open alarms"
 msgstr "Öppna larm"
 
-#: instances/templates/dashboard.html:82
+#: instances/templates/dashboard.html:68
 msgid "Host health"
 msgstr "Värdhälsa"
 
-#: instances/templates/dashboard.html:86
+#: instances/templates/dashboard.html:72
 msgid "30 minutes"
 msgstr "30 minuter"
 
-#: instances/templates/dashboard.html:87
+#: instances/templates/dashboard.html:73
 msgid "1 hour"
 msgstr "1 timme"
 
-#: instances/templates/dashboard.html:88
+#: instances/templates/dashboard.html:74
+#: instances/templates/instances/level_row.html:18
 #: instances/templates/instances/usage_ranges.html:1
 msgid "24 hours"
 msgstr "24 timmar"
 
-#: instances/templates/dashboard.html:89
+#: instances/templates/dashboard.html:75
 #: instances/templates/instances/usage_ranges.html:1
 msgid "7 days"
 msgstr "7 dagar"
 
-#: instances/templates/dashboard.html:90
+#: instances/templates/dashboard.html:76
 #: instances/templates/instances/usage_ranges.html:1
 msgid "1 month"
 msgstr "1 månad"
 
-#: instances/templates/dashboard.html:91
+#: instances/templates/dashboard.html:77
 #: instances/templates/instances/usage_ranges.html:1
 msgid "1 year"
 msgstr "1 år"
 
-#: instances/templates/dashboard.html:103
+#: instances/templates/dashboard.html:89
 msgid "Show its graphs"
 msgstr "Visa grafer"
 
-#: instances/templates/dashboard.html:104
+#: instances/templates/dashboard.html:90
 #, python-format
 msgid "Graphs of %(name)s"
 msgstr "Grafer för %(name)s"
 
-#: instances/templates/dashboard.html:106 instances/workspace.py:41
+#: instances/templates/dashboard.html:92
+#: instances/templates/instances/level_row.html:7 instances/workspace.py:41
+msgid "No recent data"
+msgstr "Inga aktuella data"
+
+#: instances/templates/dashboard.html:92 instances/workspace.py:41
 #: templates/resources.html:3
 msgid "Unreachable"
 msgstr "Kan inte nås"
 
-#: instances/templates/dashboard.html:107
+#: instances/templates/dashboard.html:93
 msgid "Open host"
 msgstr "Öppna värden"
 
-#: instances/templates/dashboard.html:109
-#: instances/templates/dashboard.html:127
-#: instances/templates/dashboard.html:150
-#: instances/templates/instances/overview_tab.html:27
-#: instances/templates/instances/usage_charts.html:4
-msgid "Disk I/O"
-msgstr "Disk-I/O"
-
-#: instances/templates/dashboard.html:115
+#: instances/templates/dashboard.html:97
 msgid "Add a host to begin collecting resource history."
 msgstr "Lägg till en värd för att börja samla in resurshistorik."
 
-#: instances/templates/dashboard.html:118
-msgid "Lines show the last 24 hours. Choose a host for its full graphs."
-msgstr ""
-"Linjerna visar de senaste 24 timmarna. Välj en värd för att se dess "
-"fullständiga grafer."
+#: instances/templates/dashboard.html:100
+msgid "Choose a host for its graphs."
+msgstr "Välj en värd för att se dess grafer."
 
-#: instances/templates/dashboard.html:119 storages/sharing.py:115
+#: instances/templates/dashboard.html:101 storages/sharing.py:115
 #: storages/templates/create_stg_block.html:19 templates/health_filters.html:19
 msgid "All hosts"
 msgstr "Alla värdar"
 
-#: instances/templates/dashboard.html:126
+#: instances/templates/dashboard.html:108
 msgid "Auto scale"
 msgstr "Automatisk skala"
 
-#: instances/templates/dashboard.html:127
+#: instances/templates/dashboard.html:109
 msgid "read and written by virtual machines"
 msgstr "läst och skrivet av virtuella maskiner"
 
-#: instances/templates/dashboard.html:133
+#: instances/templates/dashboard.html:115
 msgid "Minimum and maximum displayed readings"
 msgstr "Lägsta och högsta visade avläsning"
 
-#: instances/templates/dashboard.html:140
+#: instances/templates/dashboard.html:122
 #, python-format
 msgid ""
 "Space used in storage pools is on the <a href=\"%(space_url)s?"
@@ -9444,43 +9438,43 @@ msgstr ""
 "Använt utrymme i lagringspooler visas på <a href=\"%(space_url)s?"
 "tab=hosts\">sidan Hälsa</a>. Ett larm öppnas vid %(limit)s %%."
 
-#: instances/templates/dashboard.html:148
+#: instances/templates/dashboard.html:130
 msgid "Host diagnostics"
 msgstr "Värddiagnostik"
 
-#: instances/templates/dashboard.html:149
+#: instances/templates/dashboard.html:131
 msgid "Connection history"
 msgstr "Anslutningshistorik"
 
-#: instances/templates/dashboard.html:150
-#: instances/templates/dashboard.html:182
+#: instances/templates/dashboard.html:132
+#: instances/templates/dashboard.html:164
 #: vmbackups/templates/vmbackups/index.html:137
 #: vmbackups/templates/vmbackups/vm_tab.html:52
 msgid "Time"
 msgstr "Tid"
 
-#: instances/templates/dashboard.html:150
+#: instances/templates/dashboard.html:132
 #, python-format
 msgid "Memory %%"
 msgstr "Minne %%"
 
-#: instances/templates/dashboard.html:150 templates/host_forecast.html:13
+#: instances/templates/dashboard.html:132 templates/host_forecast.html:13
 msgid "Fullest storage pool"
 msgstr "Fullaste lagringspoolen"
 
-#: instances/templates/dashboard.html:151
+#: instances/templates/dashboard.html:133
 msgid "Online,Unreachable"
 msgstr "Online,Kan inte nås"
 
-#: instances/templates/dashboard.html:152
+#: instances/templates/dashboard.html:134
 msgid "Connection changes in the selected period"
 msgstr "Anslutningsändringar under den valda perioden"
 
-#: instances/templates/dashboard.html:153
+#: instances/templates/dashboard.html:135
 msgid "Connected,Unreachable"
 msgstr "Ansluten,Kan inte nås"
 
-#: instances/templates/dashboard.html:154
+#: instances/templates/dashboard.html:136
 #, python-format
 msgid ""
 "Latest 12 samples · Alerts at CPU %(cpu)s%%, memory %(memory)s%%, storage "
@@ -9489,15 +9483,15 @@ msgstr ""
 "De 12 senaste avläsningarna · Varning vid processor %(cpu)s%%, minne "
 "%(memory)s%%, lagring %(storage)s%%"
 
-#: instances/templates/dashboard.html:164
+#: instances/templates/dashboard.html:146
 msgid "Lists"
 msgstr "Listor"
 
-#: instances/templates/dashboard.html:165
+#: instances/templates/dashboard.html:147
 msgid "Favorite VMs"
 msgstr "VM-favoriter"
 
-#: instances/templates/dashboard.html:167
+#: instances/templates/dashboard.html:149
 #, python-format
 msgid ""
 "Star a VM on the <a href=\"%(list_url)s\">Virtual machines page</a> to pin "
@@ -9506,7 +9500,7 @@ msgstr ""
 "Stjärnmärk en VM på sidan <a href=\"%(list_url)s\">Virtuella maskiner</a> "
 "för att fästa den här."
 
-#: instances/templates/dashboard.html:171
+#: instances/templates/dashboard.html:153
 #: instances/templates/instances/flavors.html:22
 msgid ""
 "Use the template switch in a powered-off VM’s settings to make it available "
@@ -9515,12 +9509,12 @@ msgstr ""
 "Använd mallreglaget i en avstängd VM:s inställningar för att göra den "
 "tillgänglig här."
 
-#: instances/templates/dashboard.html:178
-#: instances/templates/dashboard.html:180
+#: instances/templates/dashboard.html:160
+#: instances/templates/dashboard.html:162
 msgid "System events"
 msgstr "Systemhändelser"
 
-#: instances/templates/dashboard.html:183
+#: instances/templates/dashboard.html:165
 #: operations/templates/notify/targets.html:11
 #: vmbackups/templates/vmbackups/index.html:106
 #: vmbackups/templates/vmbackups/index.html:146
@@ -9529,7 +9523,7 @@ msgstr "Systemhändelser"
 msgid "Target"
 msgstr "Mål"
 
-#: instances/templates/dashboard.html:193
+#: instances/templates/dashboard.html:175
 msgid "No events yet."
 msgstr "Inga händelser ännu."
 
@@ -10443,6 +10437,54 @@ msgstr ""
 "Disken utökas direkt, även medan VM:en är igång. Utöka sedan partitionen och "
 "filsystemet i gästen. En disk kan inte krympa."
 
+#: instances/templates/instances/heatmap.html:4
+msgid "Heatmap of virtual machines"
+msgstr "Värmekarta över virtuella maskiner"
+
+#: instances/templates/instances/heatmap.html:4
+msgid "average of the last hour"
+msgstr "genomsnitt för den senaste timmen"
+
+#: instances/templates/instances/heatmap.html:7
+msgid "How many VMs"
+msgstr "Hur många VM:er"
+
+#: instances/templates/instances/heatmap.html:8
+#, python-format
+msgid "%(count)s busiest"
+msgstr "De %(count)s mest belastade"
+
+#: instances/templates/instances/heatmap.html:10
+msgid "What the colors show"
+msgstr "Vad färgerna visar"
+
+#: instances/templates/instances/heatmap.html:22
+msgid "held on the host"
+msgstr "hålls på värden"
+
+#: instances/templates/instances/heatmap.html:26
+msgid ""
+"No VM was read in the last hour. The worker reads the running VMs every five "
+"minutes."
+msgstr ""
+"Ingen VM har lästs av den senaste timmen. Arbetsprocessen läser av VM:er som "
+"körs var femte minut."
+
+#: instances/templates/instances/heatmap.html:27
+msgid "Legend"
+msgstr "Teckenförklaring"
+
+#: instances/templates/instances/heatmap.html:29
+#, python-format
+msgid "%(read)s of %(counter)s VM has readings"
+msgid_plural "%(read)s of %(counter)s VMs have readings"
+msgstr[0] "%(read)s av %(counter)s VM har avläsningar"
+msgstr[1] "%(read)s av %(counter)s VM:er har avläsningar"
+
+#: instances/templates/instances/heatmap.html:29
+msgid "Outlined: no reading, as when it is shut off"
+msgstr "Med kontur: ingen avläsning, till exempel när den är avstängd"
+
 #: instances/templates/instances/history.html:6
 msgid ""
 "The VM's saved settings after each change, made in the panel or outside it. "
@@ -10665,6 +10707,54 @@ msgstr "Typ"
 #: templates/storage_forecast.html:9
 msgid "Used"
 msgstr "Använt"
+
+#: instances/templates/instances/level_row.html:5
+#, python-format
+msgid "%(counter)s host unreachable"
+msgid_plural "%(counter)s hosts unreachable"
+msgstr[0] "%(counter)s värd går inte att nå"
+msgstr[1] "%(counter)s värdar går inte att nå"
+
+#: instances/templates/instances/level_row.html:6
+#, python-format
+msgid "%(counter)s alarm"
+msgid_plural "%(counter)s alarms"
+msgstr[0] "%(counter)s larm"
+msgstr[1] "%(counter)s larm"
+
+#: instances/templates/instances/level_row.html:10
+#, python-format
+msgid "%(counter)s site"
+msgid_plural "%(counter)s sites"
+msgstr[0] "%(counter)s plats"
+msgstr[1] "%(counter)s platser"
+
+#: instances/templates/instances/level_row.html:10
+#, python-format
+msgid "%(counter)s cluster"
+msgid_plural "%(counter)s clusters"
+msgstr[0] "%(counter)s kluster"
+msgstr[1] "%(counter)s kluster"
+
+#: instances/templates/instances/level_row.html:10
+#, python-format
+msgid "%(counter)s host"
+msgid_plural "%(counter)s hosts"
+msgstr[0] "%(counter)s värd"
+msgstr[1] "%(counter)s värdar"
+
+#: instances/templates/instances/level_row.html:18
+msgid "30 days"
+msgstr "30 dagar"
+
+#: instances/templates/instances/level_row.html:20
+msgid "No readings yet"
+msgstr "Inga avläsningar än"
+
+#: instances/templates/instances/level_row.html:20
+#, python-format
+msgid "Peak %(peak)s"
+msgstr "Topp %(peak)s"
 
 #: instances/templates/instances/level_use.html:6
 #, python-format
@@ -11773,7 +11863,7 @@ msgstr "Medan VM:en körs gäller de flesta inställningar här från nästa sta
 msgid "Could not load CPU and RAM settings."
 msgstr "Inställningarna för CPU och RAM kunde inte läsas in."
 
-#: instances/templates/instances/settings_tab.html:105 templates/base.html:102
+#: instances/templates/instances/settings_tab.html:105 templates/base.html:103
 #: vmbackups/templates/vmbackups/vm_tab.html:12
 msgid "Loading…"
 msgstr "Läser in…"
@@ -12857,12 +12947,11 @@ msgstr ""
 msgid "Acknowledged. It can be restored under Health, VM configuration."
 msgstr "Kvitterat. Det kan återställas under Hälsa, VM-konfiguration."
 
-#: instances/usage.py:64
-#, python-format
-msgid "%(used)s of %(size)s"
-msgstr "%(used)s av %(size)s"
+#: instances/usage.py:81
+msgid "Held on the host: the guest does not report its own memory use."
+msgstr "Hålls på värden: gästen rapporterar inte sin egen minnesanvändning."
 
-#: instances/usage.py:169
+#: instances/usage.py:185
 #, python-format
 msgid ""
 "Its CPU use never passed %(peak)d%% in the last month: %(enough)d of its "
@@ -12872,7 +12961,7 @@ msgstr ""
 "%(enough)d av dess %(now)d vCPU:er skulle räcka. Färre vCPU:er är lättare "
 "för värden att schemalägga."
 
-#: instances/usage.py:171
+#: instances/usage.py:187
 #, python-format
 msgid ""
 "The guest never used more than %(peak)d%% of its memory in the last month: "
@@ -13164,7 +13253,7 @@ msgstr "XML-koden har inget namn"
 msgid "The XML is not well-formed: %(error)s"
 msgstr "XML-koden är inte välformad: %(error)s"
 
-#: instances/views/creation.py:103 molnheim/middleware.py:220
+#: instances/views/creation.py:103 molnheim/middleware.py:230
 #, python-format
 msgid "libvirt Error - %(exception)s"
 msgstr "libvirt-fel – %(exception)s"
@@ -14193,7 +14282,7 @@ msgstr "Molnheim-säkerhetskopia"
 msgid "%(percent)s%%"
 msgstr "%(percent)s%%"
 
-#: molnheim/middleware.py:86
+#: molnheim/middleware.py:96
 msgid "You were signed out, so it was not done: sign in and do it again."
 msgstr "Du var utloggad, så det gjordes inte: logga in och försök igen."
 
@@ -17791,11 +17880,15 @@ msgstr "Du har loggats ut: sidan uppdateras inte längre."
 msgid "Sign in again"
 msgstr "Logga in igen"
 
-#: templates/base.html:103
+#: templates/base.html:70
+msgid "Website"
+msgstr "Webbplats"
+
+#: templates/base.html:104
 msgid "Could not load this section."
 msgstr "Avsnittet kunde inte läsas in."
 
-#: templates/base.html:104
+#: templates/base.html:105
 msgid "Refresh failed. Showing the last available data."
 msgstr "Uppdateringen misslyckades. Senast tillgängliga data visas."
 

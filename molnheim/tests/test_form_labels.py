@@ -5,7 +5,7 @@ an English one from the field's name."""
 
 from accounts.forms import UserInstanceForm
 from admin.forms import UserCreateForm
-from computes.forms import SocketComputeForm, SshComputeForm, TcpComputeForm, TlsComputeForm
+from computes.forms import HostForm
 from django import forms
 from django.test import SimpleTestCase
 from django.utils import translation
@@ -17,7 +17,7 @@ from storages.forms import AddStgPool, CreateVolumeForm
 
 class FormLabelTests(SimpleTestCase):
     def test_shown_fields_have_a_translated_label(self):
-        for form in (NewVMForm, TcpComputeForm, TlsComputeForm, SshComputeForm, SocketComputeForm, UserCreateForm,
+        for form in (NewVMForm, HostForm, UserCreateForm,
                      CreateVolumeForm, UserInstanceForm, AddInterface, AddNetPool, AddStgPool):
             for name, field in form.base_fields.items():
                 if isinstance(field.widget, forms.HiddenInput):
@@ -27,6 +27,6 @@ class FormLabelTests(SimpleTestCase):
 
     def test_a_label_is_in_turkish(self):
         with translation.override("tr"):
-            self.assertEqual(str(TcpComputeForm.base_fields["hostname"].label), "FQDN/IP")
+            self.assertEqual(str(HostForm.base_fields["hostname"].label), "FQDN/IP")
             self.assertEqual(str(CreateVolumeForm.base_fields["name"].label), "Ad")
             self.assertEqual(str(NewVMForm.base_fields["hdd_size"].label), "Boyut")  # its unit is chosen beside it

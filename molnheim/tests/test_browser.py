@@ -125,7 +125,7 @@ class BrowserTests(StaticLiveServerTestCase):
                 reverse("index") + "?customer=Example", reverse("index") + "?customer=Example&site=Site&cluster=Main",
                 reverse("instances:cloud_templates"), reverse("instances:cloud_template_new") + "?start=web",
                 reverse("instances:scheduled", args=[self.vm.pk]), reverse("instances:snapshot_schedules"), reverse("instances:snapshot_schedule", args=[self.snapshots.pk]),
-                reverse("notify:targets"), reverse("notify:target_new") + "?kind=rocketchat", reverse("notify:target_new") + "?kind=snmp",
+                reverse("add_host"), reverse("compute_update", args=[self.host.pk]), reverse("notify:targets"), reverse("notify:target_new") + "?kind=rocketchat", reverse("notify:target_new") + "?kind=snmp",
                 reverse("accounts:profile"), reverse("appsettings")]
 
     def open(self, look, signed_in=True):
@@ -190,6 +190,35 @@ class BrowserTests(StaticLiveServerTestCase):
         self.assertIn("Already running (1)", page.inner_text(".bulk-review"))
         self.assertEqual(page.problems, [])
 
+    def test_a_host_is_changed_beside_the_list(self):
+        page = self.open("light")
+        page.goto(self.live_server_url + reverse("computes"))
+        page.click("td .dropdown button")
+        page.click(".dropdown-menu.show a[data-vm-panel]")
+        form = page.frame_locator("#vm-panel iframe")
+        self.assertEqual(form.locator("#host-site").input_value(), "s:Site")
+        form.locator("#host-organization").select_option("o:")
+        self.assertEqual(form.locator("#host-site option").count(), 2)  # that organization's alone, beside the empty one
+        form.locator("#host-organization").select_option("o:Example")
+        self.assertEqual(form.locator("#id_placement option:checked").inner_text(), "Main")
+        self.assertFalse(form.locator("#id_password").is_visible())  # of a local one
+        form.locator("input[name=type][value='1']").check()
+        self.assertTrue(form.locator("#id_password").is_visible())
+        form.locator("input[name=type][value='4']").check()
+        form.locator("#id_details").fill("Rack 7")
+        form.locator("#host-form button.btn-primary").click()
+        page.wait_for_selector("text=Rack 7")
+        self.assertFalse(page.is_visible("#vm-panel"))
+        self.assertEqual(page.problems, [])
+
+    def test_the_heatmap_is_drawn_for_memory(self):
+        page = self.open("dark")
+        page.goto(self.live_server_url + reverse("index"))
+        page.click("[data-heat=memory]")
+        self.assertEqual(page.inner_text(".heat-cell strong"), "50%")
+        self.assertEqual(page.get_attribute(".heat-cell", "data-step"), "4")
+        self.assertEqual(page.problems, [])
+
     def test_the_dashboard_keeps_its_order(self):
         page = self.open("light")
         page.goto(self.live_server_url + reverse("index"))
@@ -197,7 +226,7 @@ class BrowserTests(StaticLiveServerTestCase):
         page.click('[data-name="Host health"] [data-up]')
         page.reload()
         order = page.eval_on_selector_all("[data-widget]", "all => all.map(one => one.dataset.widget)")
-        self.assertLess(order.index("Host health"), order.index("Levels"))
+        self.assertLess(order.index("Host health"), order.index("Heatmap"))
 
     def test_a_rule_is_chosen_for_a_new_vm(self):
         rule = Cluster.objects.get(name="Main").apart_rules.create(name="DCs")

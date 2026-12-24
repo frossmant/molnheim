@@ -4,6 +4,7 @@ import logging
 import os
 import threading
 import time
+from contextlib import suppress
 from datetime import timedelta
 
 from cryptography import x509
@@ -202,6 +203,9 @@ def sample_guests(host):
                 xml = domain.XMLDesc(0)
                 vm.note_warnings(xml)
                 saved = domain.XMLDesc(libvirt.VIR_DOMAIN_XML_INACTIVE) if is_running(xml) else xml
+                if is_running(xml) and not host.read_only:
+                    with suppress(libvirtError):  # its other readings do not wait for this one
+                        usage.ask_for_memory(domain, xml)
                 differs = saved is not xml and bool(live_drift(xml, saved))
                 vm.note_findings(saved)
                 SavedConfig.note(vm, saved, last=kept.get(vm.pk))

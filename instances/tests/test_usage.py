@@ -1,7 +1,8 @@
 from datetime import timedelta
 from types import SimpleNamespace
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
+import libvirt
 from django.contrib.auth import get_user_model
 from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
@@ -42,6 +43,14 @@ class VMUsageTests(Base):
         self.assertEqual((second.cpu, second.memory, second.disk_io, second.network), (50, None, 2, 8))
         self.assertEqual((third.cpu, third.memory, third.disk_io), (None, 0, None))
 
+    def test_the_running_guest_is_asked_for_its_memory_once(self):
+        domain = MagicMock()
+        xml = "<domain id='1'><devices><memballoon model='{}'>{}</memballoon></devices></domain>"
+        self.assertTrue(usage.ask_for_memory(domain, xml.format("virtio", "")))
+        domain.setMemoryStatsPeriod.assert_called_once_with(usage.GUEST_PERIOD, libvirt.VIR_DOMAIN_AFFECT_LIVE)
+        for other in (xml.format("virtio", "<stats period='5'/>"), xml.format("none", ""), "<domain><devices/></domain>"):
+            self.assertFalse(usage.ask_for_memory(domain, other))
+
     def test_older_readings_become_hourly_then_daily_averages(self):
         now = timezone.now()
         hour = (timezone.localtime(now) - timedelta(days=8)).replace(minute=0, second=0, microsecond=0)
@@ -81,7 +90,11 @@ class VMUsageTests(Base):
         VMSample.objects.create(instance=self.vm, at=now - timedelta(minutes=5), cpu=10, memory=10)
         VMSample.objects.create(instance=self.vm, at=now, cpu=12.4, memory=50)
         self.assertEqual(usage.current([self.vm]), {self.vm.pk: {
-            "cpu": 12.4, "cpu_text": "12%", "memory": 50, "memory_text": "1\xa0GiB of 2\xa0GiB"}})
+            "cpu": 12.4, "cpu_text": "12%", "memory": 50, "memory_text": "1\xa0GiB", "memory_note": ""}})
+        VMSample.objects.create(instance=self.vm, at=now, cpu=12.4, held=25)  # its guest reports none
+        held = usage.current([self.vm])[self.vm.pk]
+        self.assertEqual((held["memory"], held["memory_text"]), (25, "512\xa0MiB"))
+        self.assertIn("Held on the host", held["memory_note"])
 
         def read(rows, *args, **kwargs):
             for row in rows:

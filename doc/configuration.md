@@ -237,6 +237,10 @@ On wide screens, use the button beside the Molnheim logo to switch between the s
 
 The dashboard opens after sign-in. Use **Widgets** to choose sections and drag them into order, and star VMs on **Instances** to pin them. The browser remembers those choices per user. While the dashboard is visible it refreshes cached information every minute. It does not open a new libvirt connection on each page visit.
 
+The dashboard goes from the organizations to the sites, the clusters and their hosts. Each part has its CPU and memory of the last 24 hours, and its storage of the last 30 days: pools are measured once a day. The heatmap shows each VM's CPU or memory, averaged over the last hour. The first level has the 25, 50 or 100 busiest VMs, the levels below all of theirs.
+
+A VM's memory in use is what its guest reports through the virtio balloon driver. The worker has QEMU ask each running guest every ten seconds, for that run of the VM alone; its saved settings do not change. For a guest that reports nothing, the memory held on the host is shown, which is often close to all of it. Hosts in read-only mode are left alone.
+
 Administrators can select a host and view 24 hours or seven days of samples. The worker samples each host about every five minutes. CPU is a short utilization sample. Memory uses host statistics. Disk I/O is what the host's virtual machines read and write together, in MB/s: the average since the sample before. Space in the fullest active storage pool is on the Health page, where hosts that share a pool show the same value. A gap means no reading. Hosts without a reading in the last 15 minutes appear stale. Connection changes and system events appear alongside jobs and audit records. Samples expire after seven days and monitoring events after 30 days.
 
 Choose who is told, and of what, under **Administration → Notifications** (see [Notifications](#notifications)). The worker checks local PEM certificates in `config/tls`, `config/ca` and `config/pki`. Certificate reminders repeat at most daily per warning. Use external monitoring for a stopped worker or database outage.

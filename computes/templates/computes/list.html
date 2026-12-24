@@ -22,7 +22,7 @@
 {% if not computes and active_cluster %}
     <a class="btn btn-outline-primary" data-cluster-dialog href="{% url 'placement' %}?manage={{ active_cluster }}&amp;dialog=members">{% trans "Edit" %} · {% trans "Members" %}</a>
 {% elif not computes %}
-    {% trans "There are no hosts yet" as title %}{% trans "Connect a KVM host to see its resources and manage virtual machines." as text %}{% url 'add_ssh_host' as url %}{% trans "Add SSH host" as label %}{% include "common/empty.html" with icon="hdd-rack" %}
+    {% trans "There are no hosts yet" as title %}{% trans "Connect a KVM host to see its resources and manage virtual machines." as text %}{% url 'add_host' as url %}{% trans "Add host" as label %}{% include "common/empty.html" with icon="hdd-rack" %}
 {% else %}
     {# the totals of the hosts the panel reaches #}
     <div class="row row-cols-2 row-cols-lg-4 g-3 mb-4">
@@ -106,7 +106,7 @@
                         <span class="small text-warning-emphasis">{% trans "CPU overcommit if all VMs start" %}</span>
                         {% endif %}
                         <div class="small mt-1" data-meter="{% url 'compute_graph' compute.pk %}">
-                          {% trans "CPU in use" %} <strong>—</strong>
+                          {% trans "CPU in use" %} <strong>—</strong>{% if given.cpus %} <span class="text-body-secondary">{% blocktrans count counter=given.cpus %}{{ counter }} CPU{% plural %}{{ counter }} CPUs{% endblocktrans %}</span>{% endif %}
                           <div class="progress mt-1" style="height:.5rem"><div class="progress-bar"></div></div>
                         </div>
                     </td>
@@ -126,7 +126,7 @@
                                     aria-label="{% blocktrans with name=compute.name %}Actions for {{ name }}{% endblocktrans %}">{% bs_icon 'three-dots' %}</button>
                             <ul class="dropdown-menu dropdown-menu-end shadow">
                                 <li><a class="dropdown-item" href="{% url 'overview' compute.id %}">{% bs_icon 'eye' %} {% trans "Overview" %}</a></li>
-                                <li><a class="dropdown-item" href="{% url 'compute_update' compute.id %}">{% bs_icon 'pencil' %} {% trans "Edit connection" %}</a></li>
+                                <li><a class="dropdown-item" href="{% url 'compute_update' compute.id %}" data-vm-panel="{% trans "Edit connection" %}" data-panel-name="{{ compute.name }}">{% bs_icon 'pencil' %} {% trans "Edit connection" %}</a></li>
                                 <li><hr class="dropdown-divider"></li>
                                 <li><a class="dropdown-item text-danger" href="{% url 'compute_delete' compute.id %}">{% bs_icon 'x-circle' %} {% trans "Remove from panel" %}</a></li>
                             </ul>
@@ -145,6 +145,7 @@
     </div>
 {% endif %}
 
+{% include "vm_panel.html" %}
 {% endblock content %}
 
 {% block script %}

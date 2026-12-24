@@ -174,9 +174,29 @@ The QR code is mailed as a link to a page that shows it, good for one hour: the 
 
 See [Single sign-on and passkeys](sso.md).
 
-## Alerts
+## Notifications
 
-On the Settings page (Alerts), **Alert e-mail addresses** get a mail, through the server's SMTP settings (`EMAIL_HOST` and the others, as for OTP), and **Alert webhook** a JSON POST (`subject`, `text`, `time`; Slack and Mattermost take it) when a backup job fails, a scheduled backup is not taken (not for a host in maintenance), the daily target check finds backups missing, a verification finds a backup damaged, a job ends uncertain, or a fault stops or pauses a VM (a disk error, a crash, a kernel panic: the reasons the VM page shows; once a fault, read every minute from each host, so told within two minutes). The job worker sends them within a minute and tries a failed channel again for ten minutes.
+**Administration → Notifications** holds the targets Molnheim tells what happens. Add as many as you need, also several of a kind. Each has its own events, its own hosts and VMs, and its own way of sending. The job worker sends within a minute and tries a failed target again, ten times. A target that fails does not hold up the others.
+
+| Target | How |
+| --- | --- |
+| Rocket.Chat | A bot user over the REST API (user ID and personal access token), to several channels or users, or an incoming webhook |
+| Webhook | JSON with every field, a Slack or Mattermost message, or JSON of your own; more headers; the body signed with HMAC-SHA256 in `X-Molnheim-Signature` |
+| E-mail | Through the server's SMTP settings (`EMAIL_HOST` and the others, as for OTP) |
+| Syslog | RFC 5424 or RFC 3164, over UDP, TCP or TLS |
+| SNMP traps | v2c, or v3 with SHA, SHA-256 or SHA-512 and AES-128; the target's page has the MIB and the engine ID for the receiver |
+
+For each target choose:
+
+- **Events**: VMs (crashed, restarted after a crash, started, stopped, restarted, created, deleted, migrated, changed, short of CPU or memory), hosts and clusters (unreachable, short of CPU, memory or storage, hardware faults, changes), backups and snapshots, and the panel (failed and uncertain jobs, certificates, users and settings, sign-ins). **The usual** and **Problems only** choose a set.
+- **Which VMs and hosts**: only the hosts of some clusters, or only VMs with a tag.
+- **How**: whether the end of a problem is told too, and for how long the same event of the same VM or host is not sent again.
+
+**Save and send a test** tries a target. UDP gives no answer, so look at the receiver for a syslog or SNMP test. Tokens, passwords and webhook addresses are not shown again after they are saved.
+
+The alert addresses and webhook of earlier versions became targets with the update.
+
+For a Rocket.Chat bot: make a user with the role `bot`, add it to the channels, and make a token on its **My Account → Personal Access Tokens** page with **Ignore Two Factor Authentication**.
 
 ## Health check
 
@@ -219,11 +239,13 @@ The dashboard opens after sign-in. Use **Widgets** to choose sections and drag t
 
 Administrators can select a host and view 24 hours or seven days of samples. The worker samples each host about every five minutes. CPU is a short utilization sample. Memory uses host statistics. Disk I/O is what the host's virtual machines read and write together, in MB/s: the average since the sample before. Space in the fullest active storage pool is on the Health page, where hosts that share a pool show the same value. A gap means no reading. Hosts without a reading in the last 15 minutes appear stale. Connection changes and system events appear alongside jobs and audit records. Samples expire after seven days and monitoring events after 30 days.
 
-Configure email or a webhook under **Settings → Alerts**. Molnheim reports connectivity changes, new threshold warnings, failed backups and certificate warnings. The worker checks local PEM certificates in `config/tls`, `config/ca` and `config/pki`. Certificate reminders repeat at most daily per warning. Use external monitoring for a stopped worker or database outage.
+Choose who is told, and of what, under **Administration → Notifications** (see [Notifications](#notifications)). The worker checks local PEM certificates in `config/tls`, `config/ca` and `config/pki`. Certificate reminders repeat at most daily per warning. Use external monitoring for a stopped worker or database outage.
 
 Administrators can open **Dashboard → Alarms** to acknowledge host outages, CPU, memory, storage and hardware alarms. The dashboard badge counts unacknowledged incidents. Acknowledging an alarm leaves monitoring active. A subsequent healthy reading clears it and queues a recovery notice. Missing readings leave the alarm open. Use **Resolve** to close one that no reading will clear, such as the alarm of a replaced disk or of a host whose hardware monitoring was turned off. If the condition is still there, the next reading opens a new alarm. The page flags hosts without samples for 15 minutes. Resolved incidents and notification records expire after 30 days.
 
-**Administration → Alerts → Notification history** shows delivery by channel. After ten attempts, **Retry** queues the notice for outstanding channels using the current settings. Previously successful channels are skipped. With no channels configured, host alarms are still recorded locally.
+**Administration → Notifications → Notification history** shows delivery by target. After ten attempts, **Retry** queues the notice for the targets that did not get it. With no targets, host alarms are still recorded locally.
+
+The CPU, memory and storage limits are on **Settings → Monitoring**. Their environment variables below give the first values only.
 
 | Variable | Default | Meaning |
 | --- | --- | --- |

@@ -125,6 +125,7 @@ class BrowserTests(StaticLiveServerTestCase):
                 reverse("index") + "?customer=Example", reverse("index") + "?customer=Example&site=Site&cluster=Main",
                 reverse("instances:cloud_templates"), reverse("instances:cloud_template_new") + "?start=web",
                 reverse("instances:scheduled", args=[self.vm.pk]), reverse("instances:snapshot_schedules"), reverse("instances:snapshot_schedule", args=[self.snapshots.pk]),
+                reverse("notify:targets"), reverse("notify:target_new") + "?kind=rocketchat", reverse("notify:target_new") + "?kind=snmp",
                 reverse("accounts:profile"), reverse("appsettings")]
 
     def open(self, look, signed_in=True):
@@ -179,6 +180,15 @@ class BrowserTests(StaticLiveServerTestCase):
         page.click("[data-view]")
         self.assertEqual(page.input_value("#filter"), "nothing")
         self.assertTrue(page.is_visible("#no-match"))
+
+    def test_the_review_says_why_a_vm_is_skipped(self):
+        page = self.open("light")
+        page.goto(self.live_server_url + reverse("instances:index"))
+        page.check("input[name=vm]")
+        page.click("#bulk-power button[value=start]")
+        page.wait_for_selector(".bulk-review")
+        self.assertIn("Already running (1)", page.inner_text(".bulk-review"))
+        self.assertEqual(page.problems, [])
 
     def test_the_dashboard_keeps_its_order(self):
         page = self.open("light")

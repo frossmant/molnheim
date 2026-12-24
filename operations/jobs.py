@@ -22,7 +22,7 @@ from logs.audit import write
 from vrtManager.util import OperationError
 from molnheim.log_context import request_ip
 
-from . import alerts, claims, utils
+from . import alerts, claims, events, utils
 from .models import Claim, LeaseLost, Operation, fenced
 
 logger = logging.getLogger(__name__)
@@ -314,25 +314,72 @@ def finish(op, outcome, *, worker=None):
     return True
 
 
-# kinds whose failure the operator is told of (operations.alerts); every kind's uncertain end too
-ALERTED_FAILURES = ("backup.create", "backup.verify", "backup.test", "backup.copy", "instance.recover_crash", "instance.auto_balance")
-
-
 def _alert(op, outcome):
-    # the kind's label a message: translated when the notice is sent
-    job = utils.say(gettext_noop("%(kind)s: %(resource)s"), kind=utils.say(label_of(op.kind)), resource=op.resource_label) \
-        if op.resource_label else utils.say(label_of(op.kind))
+    """Tells the notification targets of a job's end, as the event its kind is (operations.events)."""
+    if outcome.state == Operation.CANCELLED:
+        return
+    request, done = op.kind in events.REQUESTS, outcome.state == Operation.SUCCEEDED
+    if outcome.state == Operation.UNCERTAIN:
+        event = "job.uncertain"
+    elif op.kind == "panel.change":
+        event = events.of_change(op.resource, op.params.get("action", "")) if done else None
+    elif done:
+        event = events.DONE.get(op.kind)
+    else:
+        event = None if request else events.FAILED.get(op.kind, "job.failed")
+    if event is None or not alerts.wanted(event):
+        return
     # stored messages, each kept, or text as it is
     error = [m if isinstance(m, dict) and "text" in m else utils.say(utils.safe_text(m))[0]
              for m in (outcome.error if isinstance(outcome.error, list) else [outcome.error] if outcome.error else [])] \
         or utils.say(gettext_noop("No reason was given"))
+    about = _about(op)
+    if op.kind == "panel.change":
+        # what was changed is in the log's English, as there
+        alerts.alert(utils.say("%(event)s: %(resource)s", event=utils.say(events.EVENTS[event].name), resource=op.resource_label),
+                     utils.say("%(action)s", action=outcome.result.get("action") or op.params.get("action", "")), event=event, **about)
+        return
+    # the kind's label a message: translated when the notice is sent
+    job = utils.say(gettext_noop("%(kind)s: %(resource)s"), kind=utils.say(label_of(op.kind)), resource=op.resource_label) \
+        if op.resource_label else utils.say(label_of(op.kind))
     if outcome.state == Operation.UNCERTAIN:
-        alerts.alert(utils.say(gettext_noop("Job ended uncertain: %(job)s"), job=job),
-                     utils.say(gettext_noop("Job #%(id)s (%(job)s) ended uncertain; it keeps what it holds until a "
-                                            "superuser resolves it on its page. %(error)s"), id=op.pk, job=job, error=error))
-    elif outcome.state == Operation.FAILED and op.kind in ALERTED_FAILURES:
-        alerts.alert(utils.say(gettext_noop("Job failed: %(job)s"), job=job),
-                     utils.say(gettext_noop("Job #%(id)s (%(job)s) failed: %(error)s"), id=op.pk, job=job, error=error))
+        subject = utils.say(gettext_noop("Job ended uncertain: %(job)s"), job=job)
+        text = utils.say(gettext_noop("Job #%(id)s (%(job)s) ended uncertain; it keeps what it holds until a "
+                                      "superuser resolves it on its page. %(error)s"), id=op.pk, job=job, error=error)
+    elif not done:
+        subject = utils.say(gettext_noop("Job failed: %(job)s"), job=job)
+        text = utils.say(gettext_noop("Job #%(id)s (%(job)s) failed: %(error)s"), id=op.pk, job=job, error=error)
+    else:
+        subject = utils.say("%(event)s: %(resource)s", event=utils.say(events.EVENTS[event].name), resource=about["vm_name"] or op.resource_label)
+        text = utils.say("%(job)s", job=job)
+        if event == "vm.migrated":
+            text = utils.say(gettext_noop("%(vm)s moved from %(source)s to %(target)s."), vm=about["vm_name"], **_hosts_of(op))
+        if warning := outcome.result.get("warning"):
+            text = [*text, *(warning if isinstance(warning, list) else utils.say(warning))]
+    alerts.alert(subject, text, event=event, **about)
+
+
+def _hosts_of(op):
+    from computes.models import Compute
+
+    names = Compute.objects.in_bulk([pk for pk in (op.intent.get("compute"), op.params.get("target")) if isinstance(pk, int)])
+    return {"source": op.intent.get("source_name") or getattr(names.get(op.intent.get("compute")), "name", "?"),
+            "target": op.intent.get("target_name") or getattr(names.get(op.params.get("target")), "name", "?")}
+
+
+def _about(op):
+    """What a job is of, as alerts.alert takes it: its VM or host while the panel has it, their names else."""
+    from computes.models import Compute
+    from instances.models import Instance
+
+    kind, _sep, key = op.resource.partition(":")
+    uuid = str(op.intent.get("uuid") or (key if kind == "instance" else ""))
+    vm = Instance.objects.filter(uuid=uuid).select_related("compute").first() if uuid else None
+    pk = key if kind == "compute" else op.intent.get("compute")
+    compute = Compute.objects.filter(pk=pk).first() if str(pk).isdecimal() else None
+    host, _sep, name = op.resource_label.rpartition("/")
+    return {"vm": vm, "compute": compute if vm is None else None, "user": op.username, "path": f"/jobs/{op.pk}/",
+            "host": host, "uuid": uuid, "vm_name": vm.name if vm else name.removeprefix("VM ") if uuid else ""}
 
 
 def acknowledge(user, op=None):

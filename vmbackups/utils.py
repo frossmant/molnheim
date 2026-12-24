@@ -69,16 +69,21 @@ def pending_deletes():
     return {params["backup"] for params in ops}
 
 
+def host_targets(compute):
+    """The backup targets with a storage pool on the host; the one its cluster names, when it names one."""
+    from storages.models import storage_for
+
+    targets = BackupTarget.objects.filter(pools__compute=compute)
+    settings = storage_for(compute)
+    return targets.filter(pk=settings.backup_id) if settings and settings.backup_id else targets
+
+
 def vm_tab(instance, user):
     """The VM page's Backups tab: the VM's backups, the targets of its host,
     and why it cannot be backed up, if it cannot. A VM owner sees only
     targets open to VM owners, and no schedule."""
     owner = not user.is_superuser
-    targets = BackupTarget.objects.filter(pools__compute=instance.compute)
-    from storages.models import storage_for
-    settings = storage_for(instance.compute)
-    if settings and settings.backup_id:
-        targets = targets.filter(pk=settings.backup_id)
+    targets = host_targets(instance.compute)
     rows = instance.backups.select_related("target", "operation")
     if owner:
         targets, rows = targets.filter(owners=True), rows.filter(target__owners=True)

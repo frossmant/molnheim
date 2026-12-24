@@ -4,14 +4,17 @@ import math
 import os
 import re
 import time
+from datetime import timedelta
 from uuid import uuid4
 
 from django.db import transaction
+from django.db.models import Q
 from django.core.exceptions import PermissionDenied
 from django.http import Http404
 from django.shortcuts import get_object_or_404
 from django.urls import reverse
 from django.template.loader import render_to_string
+from django.utils import timezone
 from django.utils.translation import gettext_noop
 from django.utils.translation import gettext_noop as _
 from libvirt import (VIR_CONNECT_LIST_STORAGE_POOLS_ACTIVE, VIR_DOMAIN_JOB_NONE, VIR_DOMAIN_SNAPSHOT_LIST_EXTERNAL,
@@ -39,6 +42,7 @@ from instances.schedules import run_schedules
 from instances.states import state_reason
 from logs.audit import write
 from operations import alerts, claims
+from operations.events import EVENTS
 from operations.utils import REPORTED, safe_text, say
 from operations.jobs import Cancelled, Kind, Outcome, Plan, register, register_periodic
 from operations.models import Claim, Operation
@@ -2106,12 +2110,20 @@ VM_FAULT = _("VM fault: %(vm)s")
 VM_FAULT_TEXT = _("%(vm)s on %(host)s: %(reason)s")
 
 
+RUNS = (1, 2, 3, 4, 7)  # the states of a VM that is on
+
+
 def watch_faults():
-    """Alerts once when a fault stops or pauses a VM (instances.states.REASONS), while an alert channel is set:
-    each host's VMs read in one call, all hosts at once (utils.host_domain_states); a host that does not answer
-    is read again at the next pass. Without a channel nothing is told, nor kept as told."""
-    if not any(alerts.channels()):
+    """Tells once when a fault stops or pauses a VM (instances.states.REASONS) and when it is over, and when a VM was
+    started or stopped outside the panel, while a target wants to know: each host's VMs read in one call, all hosts at
+    once (utils.host_domain_states); a host that does not answer is read again at the next pass. With nobody to tell
+    nothing is read, nor kept as told."""
+    faults, power = alerts.wanted("vm.fault"), alerts.wanted("vm.started", "vm.stopped")
+    if not faults:
         Instance.objects.exclude(fault="").update(fault="")
+    if not power:
+        Instance.objects.exclude(seen_on=None).update(seen_on=None)
+    if not (faults or power):
         return
     computes = list(Compute.objects.all())
     states = utils.host_domain_states(computes)
@@ -2121,13 +2133,42 @@ def watch_faults():
             continue
         for vm in Instance.objects.filter(compute=compute):
             _name, state, reason = domains.get(vm.uuid, (None, None, None))
-            why = state_reason(state, reason)
-            fault = f"{state}:{reason}" if why else ""
-            if fault == vm.fault:
-                continue
-            if why:
-                alerts.alert(say(VM_FAULT, vm=vm.name), say(VM_FAULT_TEXT, vm=vm.name, host=compute.name, reason=str(why)))
-            Instance.objects.filter(pk=vm.pk).update(fault=fault)
+            if faults:
+                _tell_fault(vm, compute, state, reason)
+            if power and state is not None:
+                _tell_power(vm, compute, state in RUNS, state_reason(state, reason))
+
+
+def _tell_fault(vm, compute, state, reason):
+    why = state_reason(state, reason)
+    fault = f"{state}:{reason}" if why else ""
+    if fault == vm.fault:
+        return
+    vm.compute = compute
+    if why:
+        alerts.alert(say(VM_FAULT, vm=vm.name), say(VM_FAULT_TEXT, vm=vm.name, host=compute.name, reason=str(why)), event="vm.fault", vm=vm,
+                     path=f"/instances/{vm.pk}/")
+    elif state in (1, 2):
+        alerts.alert(say(VM_FAULT, vm=vm.name), say(gettext_noop("%(vm)s runs again on %(host)s."), vm=vm.name, host=compute.name), event="vm.fault",
+                     resolved=True, vm=vm, path=f"/instances/{vm.pk}/")
+    Instance.objects.filter(pk=vm.pk).update(fault=fault)
+
+
+def _tell_power(vm, compute, on, fault):
+    """A VM found on or off since the last pass that no job of the panel worked on: what starts or stops it there is
+    an event of its own."""
+    if vm.seen_on is on:
+        return
+    if vm.seen_on is not None and not fault and not Operation.objects.filter(
+            Q(resource=claims.instance_key(vm.uuid)) | Q(claims__resource=claims.instance_key(vm.uuid))).filter(
+            Q(finished_at=None) | Q(finished_at__gt=timezone.now() - timedelta(minutes=3))).exists():
+        event = "vm.started" if on else "vm.stopped"
+        vm.compute = compute
+        alerts.alert(say("%(event)s: %(resource)s", event=say(EVENTS[event].name), resource=vm.name),
+                     say(gettext_noop("%(vm)s was started on %(host)s outside the panel.") if on else
+                         gettext_noop("%(vm)s stopped on %(host)s: its guest shut down, or it was stopped outside the panel."), vm=vm.name, host=compute.name),
+                     event=event, vm=vm, path=f"/instances/{vm.pk}/")
+    Instance.objects.filter(pk=vm.pk).update(seen_on=on)
 
 
 register_periodic(watch_faults)

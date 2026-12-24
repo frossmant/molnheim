@@ -13,6 +13,7 @@ from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
 
+from appsettings.models import AppSettings
 from computes.models import Compute
 from instances.models import HostSample, Instance, MonitorEvent, PowerSchedule, VMProfile
 from instances.monitoring import certificates, record, sample
@@ -149,13 +150,11 @@ class DashboardTests(TestCase):
 
     @patch("instances.monitoring.alert")
     def test_transitions_and_private_diagnostics(self, alert):
-        with patch.dict("os.environ", MOLNHEIM_CPU_THRESHOLD="75"):
-            record(self.host, {"cpu": 76})
-            record(self.host, {"cpu": 78})
-            record(self.host, None)
-            record(self.host, None)
-            record(self.host, {"cpu": 40})
-        self.assertEqual(alert.call_count, 3)
+        AppSettings.objects.filter(key="HOST_CPU_LIMIT").update(value="75")
+        for values in ({"cpu": 76}, {"cpu": 78}, None, None, {"cpu": 40}):
+            record(self.host, values)
+        self.assertEqual([(call.kwargs["event"], call.kwargs["resolved"]) for call in alert.call_args_list],
+                         [("host.usage", False), ("host.offline", False), ("host.usage", True), ("host.offline", True)])
         page = self.client.get("/", {"host": "all"})
         self.assertContains(page, "CPU at 76%")
         self.assertContains(page, "Host unreachable")

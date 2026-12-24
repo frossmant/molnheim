@@ -76,6 +76,8 @@ class Instance(models.Model):
     fault = models.CharField(max_length=16, blank=True, default="")
     # it runs with other settings than its saved ones, as last read (note_drift; instances.monitoring for all of them)
     config_differs = models.BooleanField(default=False, editable=False)
+    # it was on or off when last read, to tell of what is not the panel's doing (instances.jobs.watch_faults); None: nobody asks
+    seen_on = models.BooleanField(null=True, editable=False)
 
     objects = InstanceManager()
 
@@ -547,9 +549,35 @@ class Instance(models.Model):
                "disk_acknowledged": bool(snapshot) and not any(row[0] in snapshot for row in found),
                "agent_acknowledged": bool(agent) and self.tuning_ack.get(agent[0]) == self.agent_signature}
         if any(getattr(self, name) != value for name, value in now.items()):
+            known = {row[0] for row in self.open_findings}
+            changed = Instance.objects.filter(pk=self.pk, uuid=self.uuid, compute_id=self.compute_id).exclude(open_findings=found).update(**now)
+            if changed:  # by this reading, not by another at the same time
+                self._tell_findings([row for row in rows if row.key not in known and [row.key, row.value] in [kept[:2] for kept in found]],
+                                    known - {row.key for row in rows})
             Instance.objects.filter(pk=self.pk, uuid=self.uuid, compute_id=self.compute_id).update(**now)
             for name, value in now.items():
                 setattr(self, name, value)
+
+    def _tell_findings(self, new, gone):
+        """Tells the notification targets of what the Health page's rules found since the last reading, and of a shortage
+        that is over."""
+        from operations.alerts import alert, wanted
+        from operations.events import EVENTS
+        from operations.utils import say
+
+        from . import rules
+
+        if not (new or gone) or not wanted("vm.usage", "vm.finding"):
+            return
+        vm = Instance.objects.select_related("compute").get(pk=self.pk)
+        about = {"vm": vm, "path": f"/instances/{vm.pk}/"}
+        for row in new:
+            event = "vm.usage" if row.rule.page == rules.RESOURCES else "vm.finding"
+            alert(say("%(vm)s: %(title)s", vm=vm.name, title=row.title), say("%(message)s", message=row.text), event=event,
+                  level="warning" if row.rule.level == "warning" else EVENTS["vm.finding"].level, **about)
+        for rule in rules.active():
+            if rule.page == rules.RESOURCES and rule.kind in gone:
+                alert(say("%(vm)s: %(title)s", vm=vm.name, title=str(rule.name)), say("%(vm)s", vm=vm.name), event="vm.usage", resolved=True, **about)
 
     def note_drift(self):
         """Keeps what config_drift says for the inventory, which does not read each VM, and the saved settings if new."""

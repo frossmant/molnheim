@@ -14,6 +14,7 @@ from django.db.models.functions import TruncHour
 from django.utils import timezone
 from libvirt import VIR_CONNECT_LIST_STORAGE_POOLS_ACTIVE, libvirtError
 
+from appsettings.models import AppSettings
 from computes import diagnostics, hardware
 from computes.models import Compute
 from operations.alerts import alert
@@ -27,13 +28,27 @@ logger = logging.getLogger(__name__)
 
 
 def thresholds():
-    return {key: int(os.getenv(f"MOLNHEIM_{key.upper()}_THRESHOLD", 85 if key == "storage" else 90)) for key in METRICS}
+    """The percent of each above which a host is short of it (the Settings page's Monitoring tab)."""
+    saved = dict(AppSettings.objects.filter(key__in=[f"HOST_{key.upper()}_LIMIT" for key in METRICS]).values_list("key", "value"))
+    limits = {}
+    for key in METRICS:
+        value = saved.get(f"HOST_{key.upper()}_LIMIT", "")
+        limits[key] = int(value) if value.isdecimal() else int(os.getenv(f"MOLNHEIM_{key.upper()}_THRESHOLD", 85 if key == "storage" else 90))
+    return limits
 
 
-def event(subject, detail, warning=False, notify=True):
-    MonitorEvent.objects.create(subject=subject, detail=detail, warning=warning)
+def event(subject, detail, warning=False, notify="", resolved=False, compute=None):
+    """An entry of the monitor's history; notify: the event of operations.events the targets are told of."""
+    if not resolved or not notify:  # recoveries are one entry, however many events they end
+        MonitorEvent.objects.create(subject=subject, detail=detail, warning=warning)
     if notify:
-        alert(say("%(name)s", name=subject), say("%(message)s", message=detail))
+        alert(say("%(name)s: %(message)s", name=subject, message=detail), say("%(message)s", message=detail), event=notify, resolved=resolved, compute=compute,
+              path="/alarms/")
+
+
+def event_of(condition):
+    """The event of a host's alarm."""
+    return "host.offline" if condition == "offline" else "host.usage" if condition in METRICS else "host.hardware"
 
 
 def storage(proxy):
@@ -83,16 +98,18 @@ def update_alarms(host, sample, conditions, observed):
         if measured and key not in conditions:
             alarm.resolved_at = sample.at
             alarm.save(update_fields=["resolved_at"])
-            recovered.append("Connected" if key == "offline" else f"Recovered from {alarm.detail}")
+            recovered.append((event_of(key), "Connected" if key == "offline" else f"Recovered from {alarm.detail}"))
     if recovered:
-        event(host.name, " · ".join(recovered)[:255])
+        event(host.name, " · ".join(detail for _event, detail in recovered)[:255])
+    for name in dict.fromkeys(name for name, _detail in recovered):
+        event(host.name, " · ".join(detail for event_name, detail in recovered if event_name == name)[:255], notify=name, resolved=True, compute=host)
     for key, detail in conditions.items():
         alarm = active.get(key)
         if alarm:
             HostAlarm.objects.filter(pk=alarm.pk).update(detail=detail[:255], observed_at=sample.at)
         else:
             HostAlarm.objects.create(compute=host, condition=key, detail=detail[:255], observed_at=sample.at)
-            event(host.name, detail[:255], True)
+            event(host.name, detail[:255], True, notify=event_of(key), compute=host)
 
 
 @transaction.atomic
@@ -113,7 +130,7 @@ def record(host, values, sensors=None):
     if online:
         diagnostics.record_success(host)
         if first_sample:
-            event(host.name, "Connected", notify=False)
+            event(host.name, "Connected")
     observed = {"offline", *values}
     conditions = {} if online else {"offline": "Host unreachable"}
     for key in warnings:
@@ -225,7 +242,7 @@ def sample():
     MonitorEvent.objects.filter(at__lt=now - timedelta(days=30)).delete()
     for detail in certificates(now):
         if not MonitorEvent.objects.filter(subject="Certificate", detail=detail, at__gt=now-timedelta(days=1)).exists():
-            event("Certificate", detail, True)
+            event("Certificate", detail, True, notify="panel.certificate")
     recent = HostSample.objects.filter(at__gt=now - timedelta(minutes=5)).values("compute_id")
     hosts = list(Compute.objects.exclude(pk__in=recent).order_by("pk"))
     answers, probes = {}, {}

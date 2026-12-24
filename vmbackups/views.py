@@ -1,6 +1,7 @@
 # Modified for Molnheim.
 import datetime
-from collections import Counter, namedtuple
+from collections import Counter
+from dataclasses import dataclass
 from urllib.parse import urlencode
 
 from django.contrib import messages
@@ -23,12 +24,13 @@ from lxml import etree
 from admin.decorators import superuser_only
 from computes import inventory as fleet_tree
 from computes.models import Cluster, Compute
+from instances.activity import percent_done
 from instances.jobs import unprotected
 from instances.models import Instance
 from instances.views import get_instance
 from logs.audit import audit
 from operations import claims, jobs
-from operations.models import Claim
+from operations.models import Claim, Operation
 from operations.utils import busy_message, concurrency, words
 from molnheim.middleware import error_text, same_origin_referer
 from vrtManager.backup import pool_space, target_pool
@@ -38,7 +40,7 @@ from vrtManager.util import OperationError
 from .forms import PolicyForm, RestoreDiskForm, RestoreForm, TargetLimitForm, TargetPoolForm
 from .jobs import _over_names, _over_plan, _proxy, _vm_pool
 from .models import Backup, BackupPolicy, BackupRun, BackupTarget
-from .utils import inside_vm_pool, pending_deletes
+from .utils import host_targets, inside_vm_pool, pending_deletes
 
 
 def _may_restore(user, backup):
@@ -209,6 +211,11 @@ def create(request, instance_id):
         get_instance(request.user, instance.pk, perm_type="backup")
     page = reverse("instances:instance", args=[instance.pk]) + "#backups"
     raw = {"instance": instance.pk, "target": request.POST.get("target", ""), "frozen": request.POST.get("frozen", "")}
+    if raw["frozen"] == "auto":  # from the list of VMs: as the VM's own page has it ticked, when the guest agent answers
+        try:
+            raw["frozen"] = "1" if instance.proxy.get_status() == 1 and instance.proxy.is_agent_ready() else ""
+        except libvirtError:
+            raw["frozen"] = ""  # the job says what is wrong with the host
     asynchronous = request.headers.get("Accept") == "application/json"
     try:
         op = jobs.submit("backup.create", request.user, raw, request.POST.get("submission_key", ""))
@@ -247,7 +254,33 @@ def pools(request, compute_id):
     return JsonResponse([p for p in sorted(found, key=lambda p: p["name"]) if not types[0] or p["type"] in types], safe=False)
 
 
-CoverageRow = namedtuple("CoverageRow", "vm point checked count excluded upcoming overdue")
+@dataclass
+class CoverageRow:
+    vm: Instance
+    point: Backup | None
+    checked: datetime.datetime | None
+    count: int
+    excluded: int
+    upcoming: datetime.datetime | None
+    overdue: bool
+    job: object = None  # the backup of it that waits or runs
+    targets: str = ""  # those it can be backed up to from the list, by id
+
+
+def _back_up_from(coverage):
+    """Gives each row its backup under way and the targets of its VM's host; the targets of any of them."""
+    active = {op.resource: op for op in Operation.objects.filter(kind="backup.create", state__in=Operation.ACTIVE).order_by("-created_at")}
+    by_host, offered = {}, {}
+    for row in coverage:
+        host = row.vm.compute
+        if host.pk not in by_host:
+            by_host[host.pk] = [] if host.read_only else list(host_targets(host))
+            offered.update({target.pk: target for target in by_host[host.pk]})
+        row.job = active.get(claims.instance_key(row.vm.uuid))
+        if row.job:
+            row.job.percent = percent_done(row.job.progress_done, row.job.progress_total)
+        row.targets = " ".join(str(target.pk) for target in by_host[host.pk])
+    return sorted(offered.values(), key=lambda target: target.name)
 
 
 def protection(hosts=None, members=None, schedules=(), deleting=()):
@@ -396,11 +429,14 @@ def index(request):
             label = BackupRun.OUTCOMES.get(status, _("Disabled") if not policy.enabled else _("Waiting"))
             schedules.append((policy, guest, run, label, status))
     deleting = pending_deletes()
+    covered = protection(hosts, members, schedules, deleting)
+    offered = _back_up_from(covered["coverage"])
     return render(request, "vmbackups/index.html", {
+        "offered": offered, "working": any(row.job for row in covered["coverage"]),
         "scopes": clusters, "selected_scope": selected, "schedules": schedules,
         "orgs": clusters.order_by("customer").values_list("customer", flat=True).distinct(),
         "outcomes": [(label, counts[key]) for key, label in BackupRun.OUTCOMES.items()],
-        **navigation, **protection(hosts, members, schedules, deleting),
+        **navigation, **covered,
         "rows": page.object_list, "page": page, "targets": targets,
         "vm": vm, "target": target, "state": state, "pending_deletes": deleting,
         "page_query": urlencode({k: v for k, v in request.GET.items() if k != "page"}),
@@ -561,7 +597,8 @@ def policies(request):
 @superuser_only
 def policy_new(request):
     """A new backup schedule; the superuser who saves one is its owner, whom its jobs run as."""
-    form = PolicyForm(request.POST or None)
+    chosen = [pk for pk in request.GET.getlist("vm") if pk.isdecimal() and len(pk) < 11]  # from the list of VMs
+    form = PolicyForm(request.POST or None, initial={"scope": "instances", "instances": chosen} if chosen else None)
     if form.is_valid():
         with audit(request, None, f"Backup schedule {form.cleaned_data['name']}", "add"):
             policy = form.save(commit=False)

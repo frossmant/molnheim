@@ -1925,7 +1925,8 @@ class CheckTarget(Kind):
             BackupTarget.objects.filter(pk=target.pk).update(checked_at=timezone.now())
             if lost:
                 alerts.alert(say(_("Backups missing from %(target)s"), target=target.name),
-                             say(_("Files of these backups are missing from the target: %(backups)s"), backups=", ".join(lost)))
+                             say(_("Files of these backups are missing from the target: %(backups)s"), backups=", ".join(lost)), event="backup.missing",
+                             path="/backups/?state=missing")
         if missing:
             return {"warning": say(_("Files of these backups are missing from the target: %(backups)s"),
                                    backups=", ".join(missing))}

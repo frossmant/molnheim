@@ -46,6 +46,7 @@ def inventory_branches(context):
 ADMINISTRATION = [
     ("settings", "manage_settings", "appsettings", "gear", gettext_lazy("Settings")),
     ("users", "manage_users", "admin:user_list", "people", gettext_lazy("Users and access")),
+    ("notify", "manage_settings", "notify:targets", "bell", gettext_lazy("Notifications")),
     ("logs", "read_logs", "admin:logs", "card-list", gettext_lazy("Logs")),
     ("tags", "manage_tags", "admin:tag_list", "tag", gettext_lazy("Tags")),
     ("cloud", None, "instances:cloud_templates", "cloud", gettext_lazy("Cloud-init")),
@@ -70,6 +71,8 @@ def administration_section(request):
         return "users"
     if match.view_name.startswith("admin:tag_"):
         return "tags"
+    if match.view_name.startswith("notify:"):
+        return "notify"
     if match.view_name.startswith("instances:cloud_template"):
         return "cloud"
     return next((section for section, _codename, url, _icon, _title in ADMINISTRATION if url == match.view_name), "")

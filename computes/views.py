@@ -109,7 +109,6 @@ LIST_WAIT = 10
 
 
 # what the box above the hosts tells of: a pool this full (percent), a snapshot this old
-POOL_FULL = thresholds()["storage"]
 SNAPSHOT_OLD = timedelta(days=30)
 
 
@@ -129,7 +128,7 @@ def _read_attention(compute):
     they cannot be read."""
     if compute.status is True:
         with suppress(libvirtError):
-            return compute.proxy.get_attention(POOL_FULL, timezone.now() - SNAPSHOT_OLD)
+            return compute.proxy.get_attention(thresholds()["storage"], timezone.now() - SNAPSHOT_OLD)
     return None
 
 

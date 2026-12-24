@@ -65,6 +65,7 @@ urlpatterns = [
     path("i18n/", include("django.conf.urls.i18n")),
     path("logs/", include("logs.urls")),
     path("jobs/", include("operations.urls")),
+    path("notifications/", include("operations.notify_urls")),
     path("metrics", metrics, name="metrics"),
     path("healthz", operations_views.healthz, name="healthz"),
     path("backups/", include("vmbackups.urls")),

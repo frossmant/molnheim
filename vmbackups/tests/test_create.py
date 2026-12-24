@@ -127,6 +127,23 @@ class CreateBackupTests(TransactionTestCase):
         self.assertContains(self.client.get(reverse("operations:jobs")), "Retrying automatically")
         self.assertEqual(self.client.post(url, data).status_code, 302)
 
+    def test_the_list_of_vms_backs_one_up_and_freezes_it_when_its_agent_answers(self):
+        self.client.force_login(self.admin)
+        page = self.client.get(reverse("vmbackups:index"))
+        self.assertContains(page, f'data-back-up="{reverse("vmbackups:create", args=[self.vm.pk])}" data-targets="{self.target.pk}"')
+        for ready in (True, False):
+            Operation.objects.all().delete()
+            with patch.object(Instance, "proxy", MagicMock(**{"get_status.return_value": 1, "is_agent_ready.return_value": ready})):
+                answer = self.client.post(reverse("vmbackups:create", args=[self.vm.pk]), {
+                    "target": self.target.pk, "frozen": "auto", "submission_key": f"list-key-000{ready}"}, HTTP_ACCEPT="application/json")
+            self.assertEqual(answer.status_code, 202)
+            self.assertEqual(Operation.objects.get().params["frozen"], ready)
+        page = self.client.get(reverse("vmbackups:index"))
+        self.assertContains(page, "Backup queued</a>")
+        self.assertNotContains(page, "data-back-up=")
+        form = self.client.get(reverse("vmbackups:policy_new"), {"vm": [self.vm.pk, "x"]}).context["form"]
+        self.assertEqual((form["scope"].value(), form["instances"].value()), ("instances", [str(self.vm.pk)]))
+
     def test_async_invalid_target(self):
         self.client.force_login(self.admin)
         response = self.client.post(reverse("vmbackups:create", args=[self.vm.pk]),

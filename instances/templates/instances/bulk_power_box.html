@@ -3,5 +3,6 @@
 {% vm_actions instance as actions %}
 <input data-vm-name="{{ instance.name }}"{% if show_hosts %} data-vm-host="{{ instance.compute.name }}"{% endif %}
        data-actions="{% if 'poweron' in actions %}start {% endif %}{% if 'poweroff' in actions %}shutdown {% endif %}{% if 'force_off' in actions %}force_off {% endif %}{% if 'snapshot' in may and not instance.is_template %}snapshot{% endif %}"
+       data-power-state="{{ instance.info.0|stringformat:'d' }}"
        {% if instance.uuid in bulk_busy %}data-blocked="{% trans 'Job in progress' %}"{% elif instance.compute.read_only %}data-blocked="{% trans 'Read-only host' %}"{% endif %}
         class="form-check-input" type="checkbox" name="vm" value="{{ instance.pk }}" form="bulk-power" {% if "details" in may %}data-cpu="{{ instance.info.3|stringformat:'d' }}" data-kib="{{ instance.info.2|stringformat:'d' }}"{% endif %} aria-label="{% blocktrans with name=instance.name %}Choose {{ name }}{% endblocktrans %}">{% endif %}

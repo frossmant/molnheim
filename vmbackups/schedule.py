@@ -91,7 +91,8 @@ def _record(policy, vm, day, state, note=(), operation=None, quiet=False):
         if made and state != BackupRun.SUBMITTED and not quiet:
             alerts.alert(say(_("Scheduled backup not taken: %(vm)s"), vm=vm.name),
                          say(_("The schedule %(schedule)s did not back up %(vm)s on %(day)s: %(reason)s"),
-                             schedule=policy.name, vm=vm.name, day=day.isoformat(), reason=list(note)))
+                             schedule=policy.name, vm=vm.name, day=day.isoformat(), reason=list(note)),
+                         event="backup.failed", vm=vm, path="/backups/")
 
 
 def _active_superuser(user):

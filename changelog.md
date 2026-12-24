@@ -4,6 +4,10 @@
 
 ### Fixes
 
+- Send notifications to as many targets as needed (Administration, Notifications): Rocket.Chat, webhooks, e-mail, syslog and SNMP traps, each with its own events, clusters and VM tag. The former alert addresses and webhook become targets.
+- Set the CPU, memory and storage limits of the hosts on the Settings page, under Monitoring.
+- Back up a VM, or the chosen ones, from the Backups pages of a group, a host and a cluster, and schedule them from there.
+- Tell why a VM is skipped when several are started or shut down: already running, already shut off, suspended.
 - Keep what the Health page looks for as rules (Health, Rules): change the built-in ones, turn them off or remove them, and make new ones from conditions on a VM's settings, its use or its XML, each with the change its Remediate button makes. A rule can be tried on every VM before it is saved.
 - Show a button per problem on the Health page in the place of the list: pressed, it shows that problem's findings alone and chooses them all.
 - Tell on the Host forecast tab (it was Host resources) when a host's CPU or memory is full.

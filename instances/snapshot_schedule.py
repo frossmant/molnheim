@@ -88,7 +88,8 @@ def _record(policy, vm, day, state, note=(), operation=None):
         if made and state != SnapshotRun.SUBMITTED:
             alerts.alert(say(gettext_noop("Scheduled snapshot not taken: %(vm)s"), vm=vm.name),
                          say(gettext_noop("The schedule %(schedule)s took no snapshot of %(vm)s on %(day)s: %(reason)s"),
-                             schedule=policy.name, vm=vm.name, day=day.isoformat(), reason=list(note)))
+                             schedule=policy.name, vm=vm.name, day=day.isoformat(), reason=list(note)),
+                         event="snapshot.failed", vm=vm, path=f"/instances/{vm.pk}/")
 
 
 def _work(items):

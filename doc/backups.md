@@ -135,6 +135,7 @@ After the panel's database is lost, add the target again and use **Read backups 
 
 ### Taking a backup
 
+- From the **Backups** page of a group, a host or a cluster: **Back up** on a VM's row takes one at once to the target chosen above the list. Tick several VMs for **Back up chosen**, or **Schedule chosen** to start a schedule with them. The row's menu opens the VM's backups with every option.
 - A running VM keeps running: its disks are copied from one instant, with its file systems frozen for it when the guest agent answers. A shut-off VM's disks are copied as they are.
 - A backup holds the disks, the VM's definition, its UEFI variables, its TPM state and a manifest; a VM with a TPM is backed up shut off.
 - Not backed up: VMs with a TPM of their own settings (encryption, a state path), host devices, shared host directories, or encrypted or non-file disks. CD-ROMs are left out.

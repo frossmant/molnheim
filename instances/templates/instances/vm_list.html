@@ -62,6 +62,8 @@
               aria-label="{% trans "The chosen VMs" %}" hidden
               data-review="{% trans 'Review the VMs for this action.' %}" data-included="{% trans 'Included' %}"
               data-skipped="{% trans 'Skipped' %}" data-unavailable="{% trans 'Unavailable for this state or permission' %}"
+              data-running="{% trans 'Already running' %}" data-off="{% trans 'Already shut off' %}" data-suspended="{% trans 'Suspended: resume it instead' %}"
+              data-stopping="{% trans 'Shutting down already' %}" data-nothing="{% trans 'Nothing to do: every chosen VM is skipped.' %}"
               data-changed="{% trans 'Selection changed. Review the VMs again.' %}">{% csrf_token %}{% submission_key %}
             <input type="hidden" name="next" value="{{ request.path }}">
             <div class="d-flex flex-wrap align-items-center gap-1">

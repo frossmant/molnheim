@@ -98,6 +98,19 @@
         }
         anchor = event.target;
     });
+    // why the action is not for a VM in its state (libvirt's numbers)
+    function reason(action, data) {
+        const words = form.dataset, state = Number(data.powerState || NaN);
+        if (action === "start") {
+            if (state === 1 || state === 2) return words.running;
+            if (state === 3 || state === 7) return words.suspended;
+            if (state === 4) return words.stopping;
+        } else if (action === "shutdown" || action === "force_off") {
+            if (state === 5) return words.off;
+            if (state === 4 && action === "shutdown") return words.stopping;
+        }
+        return words.unavailable;
+    }
     function selection(button) {
         const action = button.value;
         const field = {snapshot: "snapshot_name", group_set: "vm_group", tag_add: "tag", tag_remove: "tag"}[action];
@@ -110,7 +123,7 @@
             // Tags and groups only change panel metadata.
             const metadata = action.startsWith("tag_") || action.startsWith("group_");
             if (!metadata && (data.blocked || !data.actions.split(" ").includes(action))) {
-                skipped.push(label + " · " + (data.blocked || form.dataset.unavailable));
+                skipped.push({label, why: data.blocked || reason(action, data)});
             } else {
                 included.push({box, label});
             }
@@ -136,7 +149,11 @@
         event.preventDefault();
         const review = document.createElement("div");
         review.className = "bulk-review";
-        for (const [title, rows] of [[form.dataset.included, included.map(row => row.label)], [form.dataset.skipped, skipped]]) {
+        const groups = [[form.dataset.included, included.map(row => row.label)]];
+        for (const why of new Set(skipped.map(row => row.why))) {
+            groups.push([form.dataset.skipped + " · " + why, skipped.filter(row => row.why === why).map(row => row.label)]);
+        }
+        for (const [title, rows] of groups) {
             if (!rows.length) continue;
             const heading = document.createElement("h6");
             heading.textContent = title + " (" + rows.length + ")";
@@ -158,7 +175,7 @@
             try { form.requestSubmit(button); } finally { approved = null; }
         }
         const title = button.textContent.trim() + (value ? " · " + value : "");
-        confirmAction(title, button.dataset.question || form.dataset.review,
+        confirmAction(title, included.length ? button.dataset.question || form.dataset.review : form.dataset.nothing,
             button.value === "force_off", included.length ? send : null, button, review);
     });
     update();

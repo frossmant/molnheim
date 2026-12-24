@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% load i18n static django_bootstrap5 %}
+{% block title %}{% if target.pk %}{{ target.name }}{% else %}{% trans "New target" %}{% endif %} - {% trans "Notifications" %}{% endblock %}
+{% block style %}<link href="{% static 'css/tom-select.bootstrap5.min.css' %}" rel="stylesheet">{% endblock %}
+{% block page_heading %}<a href="{% url 'notify:targets' %}">{% trans "Notifications" %}</a> / {% if target.pk %}{{ target.name }}{% else %}{% trans "New target" %}{% endif %}{% endblock %}
+{% block content %}
+<form method="post" class="row g-4" id="target-form" autocomplete="off">{% csrf_token %}
+<div class="col-12 col-xl-5">
+    <section class="card card-body mb-3" aria-labelledby="target-where">
+        <h2 class="h6" id="target-where"><i class="bi bi-{{ icon }} me-1" aria-hidden="true"></i> {{ kind }}</h2>
+        {% bootstrap_field form.name %}
+        {% for field in config %}<div data-field>{% bootstrap_field field %}</div>{% endfor %}
+        {% if engine %}<div class="small text-body-secondary border-top pt-3">
+            <p class="mb-2"><a href="{% url 'notify:mib' %}{% if target.pk %}?target={{ target.pk }}{% endif %}"><i class="bi bi-download" aria-hidden="true"></i> MOLNHEIM-MIB.txt</a> · {% trans "names the traps on the receiver." %}</p>
+            <p class="mb-0">{% trans "v3 receivers need the panel's engine ID:" %} <code class="text-break">0x{{ engine }}</code></p></div>{% endif %}
+    </section>
+    <section class="card card-body mb-3" aria-labelledby="target-limits">
+        <h2 class="h6" id="target-limits">{% trans "Which VMs and hosts" %}</h2>
+        {% bootstrap_field form.clusters %}
+        {% bootstrap_field form.tags %}
+    </section>
+    <section class="card card-body" aria-labelledby="target-how">
+        <h2 class="h6" id="target-how">{% trans "How" %}</h2>
+        {% bootstrap_field form.repeat %}
+        {% bootstrap_field form.recoveries %}
+        {% bootstrap_field form.language %}
+        {% bootstrap_field form.address %}
+        {% bootstrap_field form.enabled %}
+    </section>
+</div>
+<div class="col-12 col-xl-7">
+    <section class="card card-body" aria-labelledby="target-events">
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+            <h2 class="h6 mb-0 me-auto" id="target-events">{% trans "Events" %} <span class="badge text-bg-secondary" id="event-count"></span></h2>
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-events="{{ usual|join:' ' }}">{% trans "The usual" %}</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-events="{{ problems|join:' ' }}">{% trans "Problems only" %}</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-events="*">{% trans "All" %}</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-events="">{% trans "None" %}</button>
+        </div>
+        {% for title, events in groups %}
+        <fieldset class="event-group"><legend><label><input type="checkbox" class="form-check-input me-2" data-group>{% trans title %}</label></legend>
+        {% for slug, event, level, on in events %}
+        <label class="event-row"><input type="checkbox" class="form-check-input" name="events" value="{{ slug }}"{% if on %} checked{% endif %}>
+            <span><span class="fw-medium">{% trans event.name %}</span><span class="d-block small text-body-secondary">{% trans event.help %}</span></span>
+            <span class="badge {% if event.level == "critical" %}text-bg-danger{% elif event.level == "warning" %}text-bg-warning{% else %}text-bg-secondary{% endif %}">{% trans level %}</span></label>
+        {% endfor %}</fieldset>
+        {% endfor %}
+    </section>
+</div>
+<div class="col-12 d-flex flex-wrap gap-2">
+    <button type="submit" class="btn btn-primary">{% trans "Save" %}</button>
+    <button type="submit" class="btn btn-outline-primary" name="test" value="1">{% trans "Save and send a test" %}</button>
+    <a class="btn btn-outline-secondary" href="{% url 'notify:targets' %}">{% trans "Cancel" %}</a>
+</div>
+</form>
+{% endblock %}
+{% block script %}
+<script src="{% static 'js/tom-select.complete.min.js' %}"></script>
+<script src="{% static 'js/searchable_select.js' %}"></script>
+<script src="{% static 'js/notify_target.js' %}"></script>
+{% endblock %}

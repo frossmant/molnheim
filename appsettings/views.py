@@ -1,20 +1,16 @@
 import re
-from urllib.parse import urlsplit
 from pathlib import Path
 
 from admin.decorators import needs
 from django.conf import settings
-from django.core.exceptions import ValidationError
-from django.core.validators import URLValidator, validate_email
 from django.contrib import messages
 from django.db import DatabaseError, transaction
 from django.http import HttpResponseRedirect
-from django.shortcuts import render
+from django.shortcuts import redirect, render
 from django.utils.text import slugify
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_noop
 from logs.audit import audit
-from operations import alerts
 from operations.utils import BOUNDS
 from vrtManager.util import OperationError
 
@@ -29,6 +25,7 @@ THEMES_DIR = Path(settings.BASE_DIR, "static", "css", "themes")
 NUMBERS = {
     **{key: bounds[:2] for key, bounds in BOUNDS.items()},
     "LOGS_PER_PAGE": (1, 1000),
+    **dict.fromkeys(("HOST_CPU_LIMIT", "HOST_MEMORY_LIMIT", "HOST_STORAGE_LIMIT"), (1, 100)),
     "LOGIN_FAILURE_LIMIT": (1, 1000),
     "LOGIN_LOCKOUT_MINUTES": (1, 10080),
     "LOGIN_SESSION_HOURS": (1, 8760),
@@ -38,9 +35,6 @@ NUMBERS = {
     "INSTANCE_VOLUME_DEFAULT_OWNER_GID": (0, 4294967294),
 }
 
-
-# settings whose values the audit log does not show
-SECRET_SETTINGS = {"ALERT_WEBHOOK"}
 
 # the Settings page's tabs, in order, each with its sections; a setting in none shows under Other.
 # The titles stay English here: the page links the tabs by slug and translates them
@@ -71,7 +65,9 @@ GROUPS = [
     (gettext_noop("Login"), [
         (None, ["LOGIN_FAILURE_LIMIT", "LOGIN_LOCKOUT_MINUTES", "LOGIN_SESSION_HOURS", "LOGIN_NOTICE"]),
     ]),
-    (gettext_noop("Alerts"), [(None, ["ALERT_EMAILS", "ALERT_WEBHOOK"])]),
+    (gettext_noop("Monitoring"), [
+        (gettext_noop("A host is short of"), ["HOST_CPU_LIMIT", "HOST_MEMORY_LIMIT", "HOST_STORAGE_LIMIT"]),
+    ]),
 ]
 # a tab's former names, in links and bookmarks
 FORMER = {"new-vm-defaults": "virtual-machines", "disks": "virtual-machines", "clones": "virtual-machines",
@@ -95,16 +91,6 @@ def refusal(setting, value):
     elif setting.key == "CLONE_INSTANCE_DEFAULT_PREFIX" and not re.fullmatch(r"[a-zA-Z0-9-]+", value):
         # a clone's name is the prefix and a number, and takes only these
         return _("%(setting)s takes letters, digits and '-' only") % {"setting": _(setting.name)}
-    try:
-        if setting.key == "ALERT_EMAILS":
-            for address in filter(None, (a.strip() for a in value.split(","))):
-                validate_email(address)
-        elif setting.key == "ALERT_WEBHOOK" and value.strip():
-            URLValidator(schemes=["http", "https"])(value.strip())
-            if "@" in urlsplit(value.strip()).netloc:  # urllib would take user:password@ for the host
-                raise ValidationError("credentials in the URL")
-    except ValidationError:
-        return _("%(setting)s: %(value)s is not an e-mail address or an http(s) URL") % {"setting": _(setting.name), "value": value}
     return None
 
 
@@ -127,17 +113,6 @@ def appsettings(request):
     settings_by_key = {s.key: s for s in AppSettings.objects.exclude(key="BOOTSTRAP_THEME")}
 
     if request.method == "POST":
-        if "test_alert" in request.POST:  # with the settings saved
-            results = alerts.test()
-            if not results:
-                messages.error(request, _("Set an alert e-mail address or webhook and save it first"))
-            for channel, error in results.items():
-                name = _("E-mail") if channel == "mail" else _("Webhook")
-                if error is None:
-                    messages.success(request, _("%(channel)s: the test alert was sent") % {"channel": name})
-                else:
-                    messages.error(request, _("%(channel)s: the test alert failed: %(error)s") % {"channel": name, "error": error})
-            return HttpResponseRedirect(request.get_full_path())  # the results are at the top
         if "BOOTSTRAP_THEME" in request.POST:
             theme = request.POST.get("BOOTSTRAP_THEME", "")
             if theme not in themes_list:
@@ -166,9 +141,7 @@ def appsettings(request):
         for refused in refusals:
             messages.error(request, refused)
         if changed and not refusals:
-            # a webhook URL is a secret of its own (Slack's): not in the log
-            action = "change " + ", ".join(f"{s.name} to {'(not shown)' if s.key in SECRET_SETTINGS else value}"
-                                           for s, value in changed)
+            action = "change " + ", ".join(f"{s.name} to {value}" for s, value in changed)
             try:
                 # one row, and all of the group or none of it
                 with audit(request, None, "Settings", action), transaction.atomic():
@@ -197,6 +170,8 @@ def appsettings(request):
     if settings_by_key:
         tabs["other"] = (gettext_noop("Other"), [(None, sorted(settings_by_key.values(), key=lambda s: s.name))])
     selected = request.GET.get("section", "general")
+    if selected == "alerts":  # links and bookmarks from before the notification targets
+        return redirect("notify:targets")
     selected = FORMER.get(selected, selected)
     if selected not in tabs:
         selected = "general"

@@ -19,9 +19,7 @@
 <optgroup label="{% trans 'Clusters' %}">{% for c in scopes %}<option value="{{ c.pk }}" {% if selected_scope == c.pk|stringformat:"s" or active_cluster == c.pk %}selected{% endif %}>{{ c }}</option>{% endfor %}</optgroup>
 </select></form>
 {% endif %}
-{% if not scope_group %}
 <a class="btn btn-outline-secondary btn-sm" href="{% url 'vmbackups:policies' %}">{% trans "Schedules" %}</a>
-{% endif %}
 {% endblock %}
 {% block content %}
 {% if active_cluster %}{% include "fleet_context.html" %}{% endif %}
@@ -47,10 +45,22 @@
     <output class="small" aria-live="polite"></output>
 </div>
 <p class="px-3 small text-body-secondary">{% trans "Coverage counts VMs with a usable restore point. A covered VM can still be overdue or have no schedule." %}</p>
+{# where the Back up buttons below send a VM's backup: at once, to the target chosen here #}
+<div class="d-flex flex-wrap align-items-center gap-2 px-3 pb-3" id="backup-now" data-token="{{ csrf_token }}" data-schedule="{% url 'vmbackups:policy_new' %}"
+     data-queued="{% trans 'Backup queued' %}" data-failed="{% trans 'Submission could not be confirmed. Check Jobs before trying again.' %}" data-elsewhere="{% trans "This target has no storage pool on the VM's host." %}"
+     data-question="{% trans 'Back up the chosen VMs now? A running VM keeps running. Those beyond what the target takes at once wait their turn.' %}">
+{% if offered %}
+    <label class="small" for="backup-to">{% trans "Back up to" %}</label>
+    <select id="backup-to" class="form-select form-select-sm w-auto mw-100">{% for target in offered %}<option value="{{ target.pk }}">{{ target.name }}</option>{% endfor %}</select>
+    <button type="button" class="btn btn-sm btn-primary" id="backup-chosen" data-title="{% trans 'Back up chosen' %}" disabled>{% bs_icon 'archive' %} {% trans "Back up chosen" %} <span class="badge text-bg-light">0</span></button>
+    <button type="button" class="btn btn-sm btn-outline-secondary" id="schedule-chosen" disabled><i class="bi bi-calendar-plus" aria-hidden="true"></i> {% trans "Schedule chosen" %}</button>
+{% else %}<span class="small text-warning-emphasis">{% trans "No backup target has a storage pool on these hosts." %} <a href="{% url 'vmbackups:targets' %}">{% trans "Backup targets" %}</a></span>{% endif %}
+</div>
 <div class="table-responsive" style="max-height:28rem"><table class="table align-middle mb-0">
-<thead class="sticky-top"><tr><th>{% trans "VM" %}</th><th>{% trans "Restore points" %}</th><th>{% trans "Latest usable backup" %}</th>
+<thead class="sticky-top"><tr><th style="width:1%"><input type="checkbox" class="form-check-input" id="backup-all" aria-label="{% trans 'Choose the VMs shown' %}"></th><th>{% trans "VM" %}</th><th>{% trans "Restore points" %}</th><th>{% trans "Latest usable backup" %}</th>
 <th>{% trans "Next scheduled" %}</th><th>{% trans "Chain verification" %}</th><th>{% trans "Actions" %}</th></tr></thead>
-<tbody>{% for row in coverage %}<tr data-coverage="{% if not row.point %}missing{% elif row.checked %}verified{% else %}unverified{% endif %}{% if row.overdue %} overdue{% endif %}{% if not row.upcoming %} unscheduled{% endif %}{% if row.excluded %} excluded{% endif %}">
+<tbody>{% for row in coverage %}<tr id="cover-{{ row.vm.pk }}"{% if row.job %} data-working{% endif %} data-coverage="{% if not row.point %}missing{% elif row.checked %}verified{% else %}unverified{% endif %}{% if row.overdue %} overdue{% endif %}{% if not row.upcoming %} unscheduled{% endif %}{% if row.excluded %} excluded{% endif %}">
+<td><input type="checkbox" class="form-check-input" data-choose value="{{ row.vm.pk }}" aria-label="{% blocktrans with name=row.vm.name %}Choose {{ name }}{% endblocktrans %}"></td>
 <td><a href="{% url 'instances:instance' row.vm.pk %}#backups">{{ row.vm.name }}</a>
 <div class="small text-body-secondary">{{ row.vm.compute.name }}</div></td>
 <td>{{ row.count }}{% if row.excluded %}<div class="small text-danger">{{ row.excluded }} {% trans "excluded due to damaged or incomplete chains" %}</div>{% endif %}</td>
@@ -58,10 +68,16 @@
 {% if row.overdue %}<span class="badge text-bg-warning">{% trans "Overdue" %}</span>{% endif %}</td>
 <td>{% if row.upcoming %}{{ row.upcoming|when }}{% else %}{% trans "No schedule" %}{% endif %}</td>
 <td>{% if row.checked %}<span class="text-success">{% trans "Verified" %}</span><div class="small">{{ row.checked|when }}</div>{% elif row.point %}{% trans "Needs verification" %}{% else %}—{% endif %}</td>
-<td>{% if row.point %}<form method="post" class="d-flex gap-1" action="{% url 'vmbackups:verify' row.point.uuid %}">{% csrf_token %}{% submission_key %}
-<button class="btn btn-sm btn-outline-secondary">{% trans "Verify" %}</button>
-<a class="btn btn-sm btn-outline-primary" href="{% url 'vmbackups:restore' row.point.uuid %}">{% trans "Restore" %}</a></form>
-{% else %}<a href="{% url 'instances:instance' row.vm.pk %}#backups">{% trans "Manage backups" %}</a>{% endif %}</td>
+<td class="text-nowrap"><div class="d-flex gap-1 align-items-center">
+{% if row.job %}<a class="small text-decoration-none" href="{% url 'operations:job' row.job.pk %}">{% if row.job.state == "queued" %}<i class="bi bi-hourglass-split" aria-hidden="true"></i> {% trans "Backup queued" %}{% else %}<span class="spinner-border spinner-border-sm" aria-hidden="true"></span> {% trans "Backup in progress" %}{% if row.job.percent is not None %} · {{ row.job.percent|percent }}{% endif %}{% endif %}</a>
+{% elif row.targets %}<button type="button" class="btn btn-sm btn-outline-primary" data-back-up="{% url 'vmbackups:create' row.vm.pk %}" data-targets="{{ row.targets }}">{% trans "Back up" %}</button>{% endif %}
+<div class="dropdown"><button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="dropdown" data-bs-popper-config='{"strategy":"fixed"}' aria-label="{% trans "More" %}"><i class="bi bi-three-dots" aria-hidden="true"></i></button>
+<div class="dropdown-menu dropdown-menu-end">
+<a class="dropdown-item" data-vm-panel="{{ row.vm.name }}" href="{% url 'instances:instance' row.vm.pk %}#backups">{% trans "Backups and options" %}</a>
+<a class="dropdown-item" href="{% url 'vmbackups:policy_new' %}?vm={{ row.vm.pk }}">{% trans "Schedule backups" %}</a>
+{% if row.point %}<form method="post" action="{% url 'vmbackups:verify' row.point.uuid %}">{% csrf_token %}{% submission_key %}<button class="dropdown-item">{% trans "Verify the latest" %}</button></form>
+<a class="dropdown-item" href="{% url 'vmbackups:restore' row.point.uuid %}">{% trans "Restore the latest" %}</a>{% endif %}
+</div></div></div></td>
 </tr>{% endfor %}</tbody></table></div>
 <p id="coverage-empty" hidden class="card-body mb-0">{% trans "No VMs match these filters." %}</p>
 {% else %}<p class="card-body mb-0">{% trans "No VMs in this scope." %}</p>{% endif %}
@@ -148,8 +164,9 @@
     {% elif vm or target or state %}
         <p class="text-center text-body-secondary py-4">{% trans "No backup matches the filter." %}</p>
     {% else %}
-        {% trans "No backup yet" as title %}{% trans "A schedule backs your VMs up every day. A single VM is backed up from its Backups tab." as text %}{% url 'vmbackups:policy_new' as url %}{% trans "New schedule" as label %}{% include "common/empty.html" with icon="archive" %}
+        {% trans "No backup yet" as title %}{% trans "A schedule backs your VMs up every day. Or back up the VMs above now." as text %}{% url 'vmbackups:policy_new' as url %}{% trans "New schedule" as label %}{% include "common/empty.html" with icon="archive" %}
     {% endif %}
+{% include "vm_panel.html" %}
 {% endblock %}
 
-{% block script %}<script src="{% static 'js/backup_coverage.js' %}"></script><script src="{% static 'vmbackups/pending.js' %}"></script><script src="{% static 'js/filter_form.js' %}"></script>{% endblock %}
+{% block script %}<script src="{% static 'js/backup_coverage.js' %}"></script><script src="{% static 'js/poll.js' %}"></script><script src="{% static 'js/backup_now.js' %}"></script><script src="{% static 'vmbackups/pending.js' %}"></script><script src="{% static 'js/filter_form.js' %}"></script>{% endblock %}

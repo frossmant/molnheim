@@ -28,7 +28,8 @@ from operations.jobs import action_of
 from molnheim.build_info import REVISION, VERSION
 from molnheim.middleware import same_origin_referer
 from operations import alerts
-from operations.models import Alert, Operation, last_seen, worker_gone
+from operations.events import EVENTS
+from operations.models import Alert, Delivery, NotifyTarget, Operation, last_seen, worker_gone
 from operations.utils import shown_label
 from . import attention, levels
 from .models import HostAlarm, HostSample, Instance, MonitorEvent
@@ -123,7 +124,7 @@ def dashboard(request):
 @require_http_methods(["GET", "POST"])
 def alarms(request):
     active = HostAlarm.objects.filter(resolved_at=None)
-    pending = Alert.objects.filter(sent_at=None)
+    pending = Delivery.objects.filter(sent_at=None)
     failed = pending.filter(tries__gte=alerts.TRIES)
     if request.method == "POST":
         key = request.POST.get("id", "")
@@ -146,21 +147,23 @@ def alarms(request):
         elif action == "retry":
             changed = failed.filter(pk=int(key)).update(tries=0, error="")
             if changed:
-                messages.success(request, _("Notification queued for the remaining channels."))
+                messages.success(request, _("The notification is sent again."))
         else:
             return HttpResponse(status=400)
         if not changed:
             messages.info(request, _("The status has already changed."))
         return redirect(same_origin_referer(request, reverse("alarms")))
-    emails, webhook = alerts.channels()
     mode = request.GET.get("delivery", "all")
-    notices = {"pending": pending.filter(tries__lt=alerts.TRIES), "failed": failed}.get(mode, Alert.objects.all())
+    notices = Alert.objects.prefetch_related("deliveries__target")
+    if mode in ("pending", "failed"):
+        of = failed if mode == "failed" else pending.filter(tries__lt=alerts.TRIES)
+        notices = notices.filter(pk__in=of.values("alert"))
     return render(request, "alarms.html", {
         "alarms": active.select_related("compute", "acknowledged_by").order_by("acknowledged_at", "-opened_at"),
         "recovered": HostAlarm.objects.exclude(resolved_at=None).select_related("compute").order_by("-resolved_at")[:20],
         "stale": [host for host in latest() if not host.fresh],
         "worker_offline": worker_gone(last_seen()), "limits": thresholds(),
-        "mail_enabled": bool(emails), "webhook_enabled": bool(webhook),
+        "targets": NotifyTarget.objects.filter(enabled=True), "events": EVENTS,
         "delivery": mode, "failed": failed.count(), "waiting": pending.filter(tries__lt=alerts.TRIES).count(),
         "tries": alerts.TRIES, "notices": Paginator(notices.order_by("-pk"), 25).get_page(request.GET.get("page")),
     })

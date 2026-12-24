@@ -1,131 +1,132 @@
 # Modified for Molnheim.
-"""Notices for the operator: a backup that failed, was not taken, is missing or damaged, a job that ended
-uncertain, and a VM a fault stopped or paused (instances.jobs.watch_faults). alert() queues one in the
-caller's transaction, so a failed send never holds up the change it tells of; send(), a periodic task of the
-worker, mails it to the Settings page's alert addresses and POSTs it as JSON to its alert webhook, trying again
-at the next passes."""
+"""Tells the notification targets (NotifyTarget) of the panel's events (operations.events). alert() queues one for
+each target that wants it in the caller's transaction, so a failed send never holds up the change it tells of;
+send(), a periodic task of the worker, sends them (operations.notify) and tries again at the next passes."""
 
-import json
 import logging
-import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
 
 from django.conf import settings
-from django.core.mail import send_mail
 from django.db import transaction
+from django.db.models import F
 from django.utils import timezone, translation
-from django.utils.translation import gettext
+from django.utils.translation import gettext as _
+from django.utils.translation import gettext_noop
 
-from appsettings.models import AppSettings
-
-from .models import Alert
-from .utils import safe_text, words
+from . import notify
+from .events import EVENTS, INFO
+from .models import Alert, Delivery, NotifyTarget
+from .utils import safe_text, say, words
 
 logger = logging.getLogger(__name__)
 
 TRIES = 10  # passes, about a minute apart, before a notice is given up
-ROWS = 20  # notices a pass
+ROWS = 20  # notices a target gets a pass
 KEPT = timedelta(days=30)
 
 
-def channels():
-    """(the alert addresses, the webhook URL) of the Settings page."""
-    values = dict(AppSettings.objects.filter(key__in=("ALERT_EMAILS", "ALERT_WEBHOOK")).values_list("key", "value"))
-    return [a.strip() for a in values.get("ALERT_EMAILS", "").split(",") if a.strip()], values.get("ALERT_WEBHOOK", "").strip()
+def wanted(*events):
+    """Whether a target that is on wants one of the events: what is only read to tell of it can be left."""
+    return any(set(events) & set(chosen) for chosen in NotifyTarget.objects.filter(enabled=True).values_list("events", flat=True))
 
 
-def alert(subject, text):
-    """Queue a notice (subject, text: messages, operations.utils.say); none while no channel is set. It never
-    stops the change it tells of: a failure is logged, in a savepoint of the caller's transaction."""
+def _reaches(target, compute, vm):
+    clusters = target.clusters.all()
+    if clusters and not (compute and any(cluster.contains(compute) for cluster in clusters)):
+        return False
+    # a VM that is gone has no tags any more: it is told of
+    return not (target.tags and vm is not None and vm.pk and not vm.tags.filter(name__in=target.tags).exists())
+
+
+def alert(subject, text, *, event="job.failed", level=None, resolved=False, compute=None, vm=None, host="", vm_name="", uuid="", user="", path=""):
+    """Queues the event (subject, text: messages, operations.utils.say) for the targets that want it; none while
+    there is none. vm and compute, or their names when they are gone, say what it is of. It never stops the change it
+    tells of: a failure is logged, in a savepoint of the caller's transaction."""
     try:
         with transaction.atomic():
-            if any(channels()):
-                Alert.objects.create(subject=subject, text=text)
+            targets = [target for target in NotifyTarget.objects.filter(enabled=True) if event in target.events and (target.recoveries or not resolved)]
+            if not targets:
+                return
+            compute = compute or (vm.compute if vm is not None else None)
+            uuid = vm.uuid if vm is not None else uuid
+            row = Alert(subject=subject, text=text, event=event, level=level or EVENTS[event].level, resolved=resolved, username=user,
+                        host=(compute.name if compute else host)[:255], vm=(vm.name if vm is not None else vm_name)[:255], uuid=uuid, path=path)
+            same = Alert.objects.filter(event=event, resolved=resolved, host=row.host, vm=row.vm, uuid=uuid)
+            if not (row.host or row.vm):  # of neither: the same only when it says the same
+                same = same.filter(subject=subject)
+            targets = [target for target in targets if _reaches(target, compute, vm) and not (target.repeat and same.filter(
+                deliveries__target=target, created_at__gt=timezone.now() - timedelta(minutes=target.repeat)).exists())]
+            if targets:
+                row.save()
+                Delivery.objects.bulk_create(Delivery(alert=row, target=target) for target in targets)
     except Exception:
         logger.exception("queueing an alert failed")
 
 
-def test():
-    """A test notice sent at once to the channels saved: {channel: None when it took it, else the error}."""
-    emails, url = channels()
-    subject, text = gettext("Test alert"), gettext("Molnheim sends its alerts here.")
-    results = {}
-    if emails:
-        results["mail"] = _attempt(lambda: send_mail(f"Molnheim: {subject}", text, None, emails))
-    if url:
-        results["webhook"] = _attempt(lambda: _post(url, json.dumps(
-            {"subject": subject, "text": f"{subject}\n{text}", "time": timezone.now().isoformat()}).encode()))
+def message(target, row):
+    """The alert in the target's language, as the senders take it: text by name."""
+    with translation.override(target.language or settings.LANGUAGE_CODE):
+        found = {
+            "subject": words(row.subject), "text": words(row.text), "event": row.event, "level": row.level, "resolved": row.resolved,
+            "name": _(EVENTS[row.event].name) if row.event in EVENTS else row.event,
+            "time": timezone.localtime(row.created_at or timezone.now()).isoformat(timespec="milliseconds"),
+            "host": row.host, "vm": row.vm, "uuid": row.uuid, "user": row.username,
+            "url": target.address.rstrip("/") + row.path if target.address and row.path else target.address}
+        if row.resolved:
+            found["subject"] = _("Over: %(subject)s") % {"subject": found["subject"]}
+        found["facts"] = notify._facts(found)
+    return found
+
+
+def test(target):
+    """A test event sent to the target at once; its error, None when it took it."""
+    row = Alert(subject=say(gettext_noop("Test notification")), text=say(gettext_noop("Molnheim sends its events to %(target)s."), target=target.name),
+                event="panel.test", level=INFO, path="/")
+    return _attempt(target.kind, target.config, [message(target, row)])[0]
+
+
+def _attempt(kind, config, messages):
+    """Sends the messages in turn until one fails: [None for each sent, then the error]."""
+    results = []
+    for each in messages:
+        try:
+            notify.send(kind, config, each)
+        except Exception as err:
+            return [*results, safe_text(str(err) or type(err).__name__)[:500]]
+        results.append(None)
     return results
 
 
-def _attempt(deliver):
-    try:
-        deliver()
-    except Exception as err:
-        return safe_text(err)
-    return None
-
-
 def send():
-    """The notices not sent yet, oldest first, ROWS a pass. A channel that fails is not tried again in the
-    pass, so a server that does not answer holds the worker's periodic pass (and the backup schedules) for
-    one timeout at most. Each try is claimed first: a worker that took over meanwhile does not send it
-    again. Without a channel set the notices wait (or expire)."""
-    emails, url = channels()
+    """The deliveries not made yet, the least tried first, ROWS of a target a pass, all targets at once: one that
+    does not answer holds up none of the others, and takes one timeout a pass. Each is claimed first: a worker that
+    took over meanwhile does not send it again. Returns the names of the targets that failed."""
     Alert.objects.filter(created_at__lt=timezone.now() - KEPT).delete()
-    if not (emails or url):
-        return
-    down = set()
-    with translation.override(settings.LANGUAGE_CODE):
-        # the least tried first: notices a channel keeps refusing do not hold the new ones back
-        for notice in Alert.objects.filter(sent_at__isnull=True, tries__lt=TRIES).order_by("tries", "pk")[:ROWS]:
-            wanted = {"mail"} if emails and not notice.mailed else set()
-            wanted |= {"webhook"} if url and not notice.posted else set()
-            if not wanted:
-                # A previously failing channel was removed after the other succeeded.
-                Alert.objects.filter(pk=notice.pk, sent_at=None).update(sent_at=timezone.now(), error="")
+    work = []
+    for target in NotifyTarget.objects.filter(enabled=True, deliveries__sent_at=None, deliveries__tries__lt=TRIES).distinct():
+        rows = []
+        waiting = Delivery.objects.filter(target=target, sent_at=None, tries__lt=TRIES).select_related("alert").order_by("tries", "pk")
+        for row in waiting[:ROWS]:
+            if Delivery.objects.filter(pk=row.pk, tries=row.tries, sent_at=None).update(tries=F("tries") + 1):
+                rows.append(row)
+        if rows:
+            work.append((target, rows, [message(target, row.alert) for row in rows]))
+    failed = set()
+    if not work:
+        return failed
+    with ThreadPoolExecutor(min(8, len(work))) as pool:
+        answers = [pool.submit(_attempt, target.kind, target.config, messages) for target, _rows, messages in work]
+    for (target, rows, _messages), answer in zip(work, answers):
+        results = answer.result()
+        for row, error in zip(rows, results):
+            if error is None:  # never undone: a worker that took over may have sent it meanwhile
+                Delivery.objects.filter(pk=row.pk).update(sent_at=timezone.now(), error="")
                 continue
-            if wanted <= down:
-                continue  # its channels failed in this pass: not a try of its own
-            if not Alert.objects.filter(pk=notice.pk, tries=notice.tries).update(tries=notice.tries + 1):
-                continue
-            subject, text, errors = words(notice.subject), words(notice.text), []
-            if emails and not notice.mailed:
-                errors += _try("mail", down, notice, lambda: send_mail(f"Molnheim: {subject}", text, None, emails))
-            if url and not notice.posted:
-                body = json.dumps({"subject": subject, "text": f"{subject}\n{text}",
-                                   "time": notice.created_at.isoformat()}).encode()
-                errors += _try("webhook", down, notice, lambda: _post(url, body))
-            done = (not emails or notice.mailed) and (not url or notice.posted)
-            Alert.objects.filter(pk=notice.pk).update(error="; ".join(errors))
-            if done:  # never undone: a worker that took over may have sent it meanwhile
-                Alert.objects.filter(pk=notice.pk).update(sent_at=timezone.now())
-            if not done and notice.tries + 1 >= TRIES:
-                logger.error("alert %s given up: %s", notice.pk, "; ".join(errors))
-    return down
-
-
-def _try(channel, down, notice, deliver):
-    """Deliver notice by channel (mail, webhook) and record it: [] when done, [the error] otherwise."""
-    if channel in down:
-        return [f"{channel}: failed earlier in this pass"]
-    try:
-        deliver()
-    except Exception as err:
-        down.add(channel)
-        return [f"{channel}: {safe_text(err)}"]
-    field = "mailed" if channel == "mail" else "posted"
-    setattr(notice, field, True)
-    Alert.objects.filter(pk=notice.pk).update(**{field: True})
-    return []
-
-
-class _NoRedirect(urllib.request.HTTPRedirectHandler):
-    def redirect_request(self, *args, **kwargs):
-        return None  # urllib would follow with a GET without the body: a redirect is an error
-
-
-def _post(url, body):
-    request = urllib.request.Request(url, body, {"Content-Type": "application/json"})
-    with urllib.request.build_opener(_NoRedirect).open(request, timeout=10):
-        pass
+            failed.add(target.name)
+            Delivery.objects.filter(pk=row.pk).update(error=error)
+            if row.tries + 1 >= TRIES:
+                logger.error("alert %s to %s given up: %s", row.alert_id, target.name, error)
+        # those after a failure were not tried: not a try of theirs
+        Delivery.objects.filter(pk__in=[row.pk for row in rows[len(results):]]).update(tries=F("tries") - 1)
+    return failed

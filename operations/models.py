@@ -11,6 +11,7 @@ from datetime import timedelta
 from django.conf import settings
 from django.db import models, transaction
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 
 TAKEOVER_AFTER = timedelta(minutes=2)
 
@@ -159,15 +160,54 @@ def fenced(holder):
         yield
 
 
-class Alert(models.Model):
-    """A notice for the operator (operations.alerts), sent by the worker's periodic pass: by mail to the alert
-    addresses and as a POST to the alert webhook of the Settings page."""
+class NotifyTarget(models.Model):
+    """Where the panel sends its events (operations.notify), and which of them (operations.events)."""
+    KINDS = [("rocketchat", _("Rocket.Chat")), ("webhook", _("Webhook")), ("email", _("E-mail")), ("syslog", _("Syslog")), ("snmp", _("SNMP traps"))]
 
+    name = models.CharField(_("Name"), max_length=64, unique=True)
+    kind = models.CharField(max_length=16, choices=KINDS, editable=False)
+    enabled = models.BooleanField(_("Enabled"), default=True)
+    config = models.JSONField(default=dict)  # of its kind (notify_forms); has secrets: never shown again, nor logged
+    events = models.JSONField(default=list)
+    recoveries = models.BooleanField(_("Also tell when a problem is over"), default=True)
+    repeat = models.PositiveIntegerField(_("Not the same again within (minutes)"), default=15)
+    clusters = models.ManyToManyField("computes.Cluster", blank=True, related_name="+")  # none: every host and what is of no host
+    tags = models.JSONField(default=list)  # of the VMs; none: every VM
+    language = models.CharField(_("Language"), max_length=12, blank=True, default="")
+    address = models.CharField(_("Address of the panel in links"), max_length=300, blank=True, default="")
     created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["name"]
+
+    def __str__(self):
+        return self.name
+
+
+class Alert(models.Model):
+    """An event the panel told of (operations.alerts), kept while it is sent and for its history."""
+
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
     subject = models.JSONField()  # messages (operations.utils.say)
     text = models.JSONField()
-    mailed = models.BooleanField(default=False)
-    posted = models.BooleanField(default=False)
-    sent_at = models.DateTimeField(null=True)  # every channel set took it
+    event = models.CharField(max_length=32, default="job.failed", db_index=True)  # of operations.events
+    level = models.CharField(max_length=10, default="warning")
+    resolved = models.BooleanField(default=False)  # it is over
+    host = models.CharField(max_length=255, blank=True, default="")
+    vm = models.CharField(max_length=255, blank=True, default="")
+    uuid = models.CharField(max_length=36, blank=True, default="")
+    username = models.CharField(max_length=150, blank=True, default="")
+    path = models.CharField(max_length=255, blank=True, default="")  # of the page that tells more
+
+
+class Delivery(models.Model):
+    """An alert on its way to a target, or there."""
+
+    alert = models.ForeignKey(Alert, on_delete=models.CASCADE, related_name="deliveries")
+    target = models.ForeignKey(NotifyTarget, on_delete=models.CASCADE, related_name="deliveries")
+    sent_at = models.DateTimeField(null=True)
     tries = models.PositiveSmallIntegerField(default=0)
     error = models.TextField(blank=True)  # the last try's
+
+    class Meta:
+        indexes = [models.Index(fields=["sent_at", "tries"], name="delivery_waiting")]

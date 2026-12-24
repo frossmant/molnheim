@@ -5,7 +5,7 @@ worker runs."""
 
 import json
 from datetime import timedelta
-from unittest.mock import MagicMock, patch
+from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
 from django.core import mail
@@ -13,15 +13,15 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
-from appsettings.models import AppSettings
-from operations import alerts, jobs
-from operations.models import Alert, Operation, WorkerLease
-from operations.utils import say
+from operations import alerts, events, jobs
+from operations.models import Alert, Delivery, NotifyTarget, Operation, WorkerLease
+from operations.utils import say, words
 
 
-def channels(emails="ops@example.com", webhook=""):
-    AppSettings.objects.filter(key="ALERT_EMAILS").update(value=emails)
-    AppSettings.objects.filter(key="ALERT_WEBHOOK").update(value=webhook)
+def target(kind="email", name="", **values):
+    config = {"email": {"to": "ops@example.com", "prefix": "Molnheim:"}, "webhook": {"url": "https://hooks.example.com/x"},
+              "syslog": {"host": "127.0.0.1", "port": 514}}[kind]
+    return NotifyTarget.objects.create(**{"name": name or kind, "kind": kind, "config": config, "events": list(events.EVENTS), "repeat": 0, **values})
 
 
 @override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
@@ -29,41 +29,85 @@ class AlertTests(TestCase):
     def setUp(self):
         self.user = get_user_model().objects.create_superuser("al_admin", "al@example.com", "pw")
 
-    def op(self, kind):
-        return Operation.objects.create(kind=kind, user=self.user, username="al_admin", state=Operation.RUNNING,
-                                        submission_key=f"key-{Operation.objects.count():012d}",
-                                        resource="backup:x", resource_label="vm1 2026-11-19 03:00", params={}, intent={})
+    def op(self, kind, **values):
+        return Operation.objects.create(**{**dict(
+            kind=kind, user=self.user, username="al_admin", state=Operation.RUNNING, submission_key=f"key-{Operation.objects.count():012d}",
+            resource="backup:x", resource_label="vm1 2026-11-19 03:00", params={}, intent={}), **values})
 
-    def test_none_queued_while_no_channel_is_set(self):
-        channels("", "")
+    def subjects(self):
+        return [words(row.subject) for row in Alert.objects.order_by("pk")]
+
+    def test_none_queued_while_no_target_wants_it(self):
         alerts.alert(say("Subject"), say("Text"))
+        target(enabled=False)
+        target(name="other", events=["vm.created"])
+        alerts.alert(say("Subject"), say("Text"), event="vm.deleted")
         self.assertFalse(Alert.objects.exists())
 
-    def test_a_failed_backup_and_an_uncertain_job_are_alerts_a_failed_other_job_is_not(self):
-        channels()
+    def test_the_ends_of_jobs_are_events(self):
+        target()
         jobs.finish(self.op("backup.create"), jobs.Outcome(Operation.FAILED, error=say("Disk full")))
-        jobs.finish(self.op("instance.migrate"), jobs.Outcome(Operation.FAILED, error=say("Refused")))
+        jobs.finish(self.op("volume.clone"), jobs.Outcome(Operation.FAILED, error=say("Refused")))
         jobs.finish(self.op("instance.clone"), jobs.Outcome(Operation.UNCERTAIN, error=say("Host gone")))
-        jobs.finish(self.op("backup.create"), jobs.Outcome(Operation.SUCCEEDED))
+        jobs.finish(self.op("backup.create"), jobs.Outcome(Operation.CANCELLED))
+        jobs.finish(self.op("volume.clone"), jobs.Outcome(Operation.SUCCEEDED))  # of no event
+        jobs.finish(self.op("panel.maintenance"), jobs.Outcome(Operation.FAILED, error=say("mail down")))  # it would feed itself
+        self.assertEqual(list(Alert.objects.order_by("pk").values_list("event", "level")),
+                         [("backup.failed", "critical"), ("job.failed", "warning"), ("job.uncertain", "critical")])
         alerts.send()
-        subjects = [m.subject for m in mail.outbox]
-        self.assertEqual(subjects, ["Molnheim: Job failed: Backup Virtual Machine: vm1 2026-11-19 03:00",
-                                    "Molnheim: Job ended uncertain: Clone VM: vm1 2026-11-19 03:00"])
-        Alert.objects.all().delete()
-        mail.outbox.clear()
-        with override_settings(LANGUAGE_CODE="tr"):  # in the panel's language, the kind's label too
-            jobs.finish(self.op("backup.create"), jobs.Outcome(Operation.FAILED, error=say("Disk full")))
-            alerts.send()
-        self.assertEqual(mail.outbox[0].subject, "Molnheim: İş başarısız: Sanal makineyi yedekle: vm1 2026-11-19 03:00")
+        self.assertEqual([m.subject for m in mail.outbox][0], "Molnheim: Job failed: Backup Virtual Machine: vm1 2026-11-19 03:00")
+        self.assertEqual(mail.outbox[2].subject, "Molnheim: Job ended uncertain: Clone VM: vm1 2026-11-19 03:00")
         self.assertIn("Disk full", mail.outbox[0].body)
         self.assertEqual(mail.outbox[0].to, ["ops@example.com"])
-        self.assertTrue(all(a.sent_at for a in Alert.objects.all()))
+        self.assertFalse(Delivery.objects.filter(sent_at=None).exists())
+
+    def test_a_target_is_told_in_its_language(self):
+        target(language="tr")
+        jobs.finish(self.op("backup.create"), jobs.Outcome(Operation.FAILED, error=say("Disk full")))
+        alerts.send()
+        self.assertEqual(mail.outbox[0].subject, "Molnheim: İş başarısız: Sanal makineyi yedekle: vm1 2026-11-19 03:00")
+
+    def test_vms_made_moved_and_deleted_are_told_with_who_did_it(self):
+        from computes.models import Compute
+        from instances.models import Instance
+
+        one, two = (Compute.objects.create(name=name, hostname=f"192.0.2.{n}", type=1) for n, name in enumerate(("srv1", "srv2"), 1))
+        vm = Instance.objects.create(compute=two, name="web1", uuid="77777777-0000-4000-8000-000000000001")
+        target(address="https://panel.example.com")
+        about = {"resource": f"instance:{vm.uuid}", "resource_label": "srv1/web1"}
+        jobs.finish(self.op("instance.migrate", **about, params={"target": two.pk}, intent={"compute": one.pk, "uuid": vm.uuid}), jobs.Outcome(Operation.SUCCEEDED))
+        self.assertEqual(words(Alert.objects.get().text), "web1 moved from srv1 to srv2.")
+        vm.delete()
+        op = self.op("instance.delete", **about, intent={"compute": one.pk, "uuid": vm.uuid})
+        jobs.finish(op, jobs.Outcome(Operation.SUCCEEDED))
+        row = Alert.objects.get(event="vm.deleted")
+        self.assertEqual((row.vm, row.host, row.username, row.path), ("web1", "srv1", "al_admin", f"/jobs/{op.pk}/"))
+        alerts.send()
+        self.assertEqual(mail.outbox[1].subject, "Molnheim: VM deleted: web1")
+        self.assertIn(f"https://panel.example.com/jobs/{op.pk}/", mail.outbox[1].body)
+
+    def test_changes_in_the_panel_are_events_of_what_they_change(self):
+        for resource, action, event in (("instance:u", "power on", "vm.started"), ("instance:u", "force off", "vm.stopped"), ("instance:u", "edit options", "vm.changed"),
+                                        ("instance:u", "download console file", None), ("instance:u", "tuning ack CPU", None), ("compute:1", "add", "host.changed"),
+                                        ("panel:settings", "change", "panel.changed")):
+            with self.subTest(action=action):
+                self.assertEqual(events.of_change(resource, action), event)
+        target()
+        jobs.finish(self.op("panel.change", resource="panel:settings", resource_label="Settings", params={"action": "change x"}),
+                    jobs.Outcome(Operation.FAILED, error=say("no")))
+        self.assertFalse(Alert.objects.exists())  # the user was shown it
+
+    def test_every_event_is_whole(self):
+        numbers = [event.number for event in events.EVENTS.values()]
+        self.assertEqual(len(numbers), len(set(numbers)))
+        for chosen in (*events.DONE.values(), *events.FAILED.values(), *events.FORMER, *events.USUAL):
+            self.assertIn(chosen, events.EVENTS)
 
     def test_a_plain_text_error_or_a_failing_queue_never_stops_a_job_ending(self):
-        channels()
+        target()
         jobs.finish(self.op("instance.clone"), jobs.Outcome(Operation.UNCERTAIN, error=["plain words"]))
         op = self.op("backup.create")
-        with patch("operations.alerts.Alert.objects.create", side_effect=RuntimeError("queue broke")):
+        with patch("operations.alerts.Alert.save", side_effect=RuntimeError("queue broke")), self.assertLogs("operations.alerts"):
             jobs.finish(op, jobs.Outcome(Operation.FAILED, error=say("Disk full")))
         op.refresh_from_db()
         self.assertEqual(op.state, Operation.FAILED)
@@ -71,136 +115,97 @@ class AlertTests(TestCase):
         self.assertEqual(len(mail.outbox), 1)
         self.assertIn("plain words", mail.outbox[0].body)
 
-    def test_the_webhook_gets_json_and_a_failing_channel_is_tried_again_alone(self):
-        channels("ops@example.com", "https://hooks.example.com/x")
-        alerts.alert(say("Subject"), say("Text"))
-        with patch("operations.alerts._post", side_effect=OSError("refused")):
-            self.assertEqual(alerts.send(), {"webhook"})
-        notice = Alert.objects.get()
-        self.assertEqual((notice.mailed, notice.posted, notice.sent_at, notice.tries), (True, False, None, 1))
-        self.assertIn("webhook: refused", notice.error)
-        with patch("operations.alerts._post", MagicMock()) as urlopen:
-            alerts.send()
-        self.assertEqual(len(mail.outbox), 1)  # not mailed twice
-        url, body = urlopen.call_args.args
-        self.assertEqual(url, "https://hooks.example.com/x")
-        self.assertEqual(json.loads(body)["subject"], "Subject")
-        self.assertTrue(Alert.objects.get().sent_at)
-
-    def test_operator_retry_keeps_successful_channels(self):
-        channels("ops@example.com", "https://hooks.example.com/x")
-        notice = Alert.objects.create(subject=say("Storage warning"), text=say("Host"),
-                                      mailed=True, tries=alerts.TRIES, error="webhook refused")
-        self.client.force_login(self.user)
-        url = reverse("alarms")
-        self.assertContains(self.client.get(url, {"delivery": "failed"}), "webhook refused")
-        self.client.post(url, {"id": notice.pk, "action": "retry"})
-        with patch("operations.alerts._post") as post:
-            alerts.send()
-            post.assert_called_once()
-        self.assertFalse(mail.outbox)
-        notice.refresh_from_db()
-        self.assertIsNotNone(notice.sent_at)
-
-    def test_a_channel_down_is_tried_once_a_pass_and_notices_wait_without_channels(self):
-        channels("", "https://hooks.example.com/x")
+    def test_one_target_down_holds_up_none_of_the_others(self):
+        target()
+        target("webhook")
         for _ in range(3):
             alerts.alert(say("Subject"), say("Text"))
-        with patch("operations.alerts._post", side_effect=OSError("timed out")) as urlopen:
-            alerts.send()
-        self.assertEqual(urlopen.call_count, 1)  # one timeout a pass, not one a notice
-        self.assertEqual(sorted(Alert.objects.values_list("tries", flat=True)), [0, 0, 1])  # the others not tried
-        alerts.alert(say("Newer"), say("Text"))
-        with patch("operations.alerts._post") as urlopen:
-            alerts.send()
-        self.assertEqual(json.loads(urlopen.call_args_list[0].args[1])["subject"], "Subject")  # the least tried first
-        self.assertEqual(Alert.objects.filter(sent_at__isnull=True).count(), 0)
-        Alert.objects.update(sent_at=None, posted=False)
-        channels("", "")
-        alerts.send()
-        self.assertFalse(Alert.objects.filter(sent_at__isnull=False).exists())
+        with patch("operations.notify.post", side_effect=OSError("refused")) as post:
+            self.assertEqual(alerts.send(), {"webhook"})
+        self.assertEqual((post.call_count, len(mail.outbox)), (1, 3))  # one timeout a pass, not one a notice
+        waiting = Delivery.objects.filter(target__name="webhook")
+        self.assertEqual(sorted(waiting.values_list("tries", "error")), [(0, ""), (0, ""), (1, "refused")])
+        with patch("operations.notify.post") as post:
+            self.assertEqual(alerts.send(), set())
+        self.assertEqual((post.call_count, len(mail.outbox)), (3, 3))  # not mailed twice
+        self.assertEqual(json.loads(post.call_args.args[1])["subject"], "Subject")
 
     def test_a_try_another_worker_claimed_is_not_sent_again(self):
-        channels()
+        target()
         alerts.alert(say("Subject"), say("Text"))
-        real = Alert.objects.filter
+        real = Delivery.objects.filter
 
         def taken_meanwhile(*args, **kwargs):
             if "tries" in kwargs:  # the claim: another worker's came first
-                Alert.objects.update(tries=1)
+                real().update(tries=1)
             return real(*args, **kwargs)
 
-        with patch.object(Alert.objects, "filter", side_effect=taken_meanwhile):
+        with patch.object(Delivery.objects, "filter", side_effect=taken_meanwhile):
             alerts.send()
         self.assertEqual(mail.outbox, [])
 
-    def test_a_redirect_is_no_delivery(self):
-        from http.server import BaseHTTPRequestHandler, HTTPServer
-        import threading
+    def test_the_same_is_not_told_again_within_the_time_a_target_names(self):
+        from computes.models import Compute
 
-        class Redirect(BaseHTTPRequestHandler):
-            def do_POST(self):
-                self.send_response(302)
-                self.send_header("Location", "/elsewhere")
-                self.end_headers()
+        host, other = (Compute.objects.create(name=name, hostname=name, type=1) for name in ("a", "b"))
+        target(repeat=15)
+        target(name="each", repeat=0)
+        for compute in (host, host, other):
+            alerts.alert(say("Full"), say("Text"), event="host.usage", compute=compute)
+        alerts.alert(say("Full"), say("Text"), event="host.usage", compute=host, resolved=True)
+        self.assertEqual([Delivery.objects.filter(target__name=name).count() for name in ("email", "each")], [3, 4])
+        Alert.objects.update(created_at=timezone.now() - timedelta(minutes=16))
+        alerts.alert(say("Full"), say("Text"), event="host.usage", compute=host)
+        self.assertEqual(Delivery.objects.filter(target__name="email").count(), 4)
+        alerts.alert(say("One"), say("Text"), event="panel.certificate")  # of no host: by what it says
+        alerts.alert(say("Two"), say("Text"), event="panel.certificate")
+        self.assertEqual(Delivery.objects.filter(target__name="email").count(), 6)
 
-            def do_GET(self):
-                self.send_response(200)
-                self.end_headers()
+    def test_a_target_hears_of_its_clusters_and_tags_only(self):
+        from computes.models import Cluster, Compute, Tag
+        from instances.models import Instance
 
-            def log_message(self, *args):
-                pass
+        host = Compute.objects.create(name="a", hostname="a", type=1, customer="acme", cluster="one")
+        far = Compute.objects.create(name="b", hostname="b", type=1, customer="acme", cluster="two")
+        cluster = Cluster.objects.filter(customer="acme", name="one").first() or Cluster.objects.create(customer="acme", datacenter=host.site_name, name="one")
+        target(name="cluster").clusters.add(cluster)
+        target(name="tag", tags=["prod"])
+        target(name="over", recoveries=False)
+        vm = Instance.objects.create(compute=host, name="v", uuid="77777777-0000-4000-8000-000000000002")
 
-        server = HTTPServer(("127.0.0.1", 0), Redirect)
-        threading.Thread(target=server.handle_request, daemon=True).start()
-        self.addCleanup(server.server_close)
-        with self.assertRaises(Exception):
-            alerts._post(f"http://127.0.0.1:{server.server_port}/notify", b"{}")
+        def told(**about):
+            Alert.objects.all().delete()
+            alerts.alert(say("Subject"), say("Text"), event="vm.fault", **about)
+            return sorted(Delivery.objects.values_list("target__name", flat=True))
+        self.assertEqual(told(vm=vm), ["cluster", "over"])
+        vm.tags.add(Tag.objects.create(name="prod"))
+        self.assertEqual(told(vm=vm), ["cluster", "over", "tag"])
+        self.assertEqual(told(compute=far), ["over", "tag"])
+        self.assertEqual(told(vm_name="gone"), ["over", "tag"])
+        self.assertEqual(told(vm=vm, resolved=True), ["cluster", "tag"])
 
-    def test_a_notice_is_given_up_after_its_tries_and_old_ones_go(self):
-        channels("", "https://hooks.example.com/x")
+    def test_a_notice_is_given_up_after_its_tries_and_sent_again_when_asked(self):
+        target("webhook", events=["job.failed"])
         alerts.alert(say("Subject"), say("Text"))
-        with patch("operations.alerts._post", side_effect=OSError("refused")) as urlopen:
+        with patch("operations.notify.post", side_effect=OSError("refused")) as post, self.assertLogs("operations.alerts", "ERROR"):
             for _ in range(alerts.TRIES + 2):
                 alerts.send()
-        self.assertEqual(urlopen.call_count, alerts.TRIES)
+        self.assertEqual(post.call_count, alerts.TRIES)
+        self.client.force_login(self.user)
+        self.assertContains(self.client.get(reverse("alarms"), {"delivery": "failed"}), "refused")
+        self.client.post(reverse("alarms"), {"id": Delivery.objects.get().pk, "action": "retry"})
+        with patch("operations.notify.post") as post:
+            alerts.send()
+        post.assert_called_once()
+        self.assertContains(self.client.get(reverse("alarms")), "Subject")
         Alert.objects.update(created_at=timezone.now() - alerts.KEPT - timedelta(minutes=1))
         alerts.send()
         self.assertFalse(Alert.objects.exists())
 
-    def test_the_settings_page_refuses_a_bad_address_or_url(self):
+    def test_signing_in_is_an_event(self):
+        target()
         self.client.force_login(self.user)
-        for key, value in (("ALERT_EMAILS", "ops@example.com, not-an-address"), ("ALERT_WEBHOOK", "ftp://x.example.com/")):
-            with self.subTest(key=key):
-                setting = AppSettings.objects.get(key=key)
-                self.client.post(reverse("appsettings"), {key: value, f"was-{key}": setting.value})
-                self.assertEqual(AppSettings.objects.get(key=key).value, "")
-        self.client.post(reverse("appsettings"), {"ALERT_WEBHOOK": "https://u:secret@hooks.example.com/x", "was-ALERT_WEBHOOK": ""})
-        self.assertEqual(AppSettings.objects.get(key="ALERT_WEBHOOK").value, "")
-        self.client.post(reverse("appsettings"), {"ALERT_EMAILS": "a@example.com, b@example.com", "was-ALERT_EMAILS": ""})
-        self.assertEqual(AppSettings.objects.get(key="ALERT_EMAILS").value, "a@example.com, b@example.com")
-        url = "https://hooks.slack.example.com/services/T0000000/B0000000/" + "x" * 40
-        self.client.post(reverse("appsettings"), {"ALERT_WEBHOOK": url, "was-ALERT_WEBHOOK": ""})
-        self.assertEqual(AppSettings.objects.get(key="ALERT_WEBHOOK").value, url)
-        from logs.models import Logs
-        self.assertFalse(Logs.objects.filter(message__contains="x" * 40).exists())  # a secret of its own
-        self.assertContains(self.client.get(reverse("appsettings"), {"section": "alerts"}), 'maxlength="255"')
-
-
-    def test_a_test_alert_goes_at_once_to_each_channel_saved(self):
-        self.client.force_login(self.user)
-        channels("", "")
-        response = self.client.post(reverse("appsettings"), {"test_alert": "1"}, follow=True)
-        self.assertContains(response, "Set an alert e-mail address or webhook and save it first")
-        channels("ops@example.com", "https://hooks.example.com/x")
-        with patch("operations.alerts._post", side_effect=OSError("refused")):
-            response = self.client.post(reverse("appsettings"), {"test_alert": "1"}, follow=True)
-        self.assertContains(response, "E-mail: the test alert was sent")
-        self.assertContains(response, "Webhook: the test alert failed: refused")
-        self.assertEqual(mail.outbox[0].subject, "Molnheim: Test alert")
-        self.assertFalse(Alert.objects.exists())  # not queued
-        page = self.client.get(reverse("appsettings"), {"section": "alerts"}).content.decode()
-        self.assertLess(page.index("Save Alerts"), page.index('name="test_alert"'))  # Enter saves
+        self.assertEqual(self.subjects(), ["User signed in: al_admin"])
 
 
 class HealthzTests(TestCase):

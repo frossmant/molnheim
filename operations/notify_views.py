@@ -1,5 +1,6 @@
 """Administration, Notifications: the targets the panel tells of its events, and what each is told."""
 from django.contrib import messages
+from django.core.paginator import Paginator
 from django.http import Http404, HttpResponse
 from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect, render
@@ -7,12 +8,12 @@ from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
-from admin.decorators import needs
+from admin.decorators import needs, superuser_only
 from logs.audit import audit
 
 from . import alerts, notify, snmp
 from .events import EVENTS, GROUPS, LEVELS, PROBLEMS, USUAL
-from .models import NotifyTarget
+from .models import Alert, Delivery, NotifyTarget
 from .notify_forms import FORMS, SnmpForm, TargetForm
 
 ICONS = {"rocketchat": "chat-dots", "webhook": "braces", "email": "envelope", "syslog": "journal-text", "snmp": "broadcast"}
@@ -41,6 +42,32 @@ def targets(request):
         target.last, target.problem = last and last.sent_at, problem.error if problem else ""
         target.icon, target.where, target.count = ICONS[target.kind], _where(target), len(set(target.events) & set(EVENTS))
     return render(request, "notify/targets.html", {"targets": found, "all": len(EVENTS), "kinds": [(kind, name, ICONS[kind]) for kind, name in NotifyTarget.KINDS]})
+
+
+@never_cache
+@superuser_only
+@require_http_methods(["GET", "POST"])
+def sent(request):
+    """What was told, to whom, and what could not be; a target that gave up is tried again when asked."""
+    pending = Delivery.objects.filter(sent_at=None)
+    failed, waiting = pending.filter(tries__gte=alerts.TRIES), pending.filter(tries__lt=alerts.TRIES)
+    if request.method == "POST":
+        key = request.POST.get("id", "")
+        if not key.isdecimal() or len(key) > 18 or request.POST.get("action") != "retry":
+            return HttpResponse(status=400)
+        if failed.filter(pk=int(key)).update(tries=0, error=""):
+            messages.success(request, _("The notification is sent again."))
+        else:
+            messages.info(request, _("The status has already changed."))
+        return redirect("notify:sent")
+    mode = request.GET.get("delivery")
+    mode = mode if mode in ("pending", "failed") else "all"
+    notices = Alert.objects.prefetch_related("deliveries__target")
+    if mode != "all":
+        notices = notices.filter(pk__in=(failed if mode == "failed" else waiting).values("alert"))
+    return render(request, "notify/sent.html", {
+        "delivery": mode, "failed": failed.count(), "waiting": waiting.count(), "tries": alerts.TRIES,
+        "targets": NotifyTarget.objects.filter(enabled=True).exists(), "notices": Paginator(notices.order_by("-pk"), 25).get_page(request.GET.get("page"))})
 
 
 @never_cache

@@ -52,7 +52,8 @@
         {% if request.user.is_superuser %}
         <li class="nav-item">
           {% with page=request.resolver_match.url_name %}
-          <a title="{% trans 'Health' %}" class="nav-link{% if page == 'attention' or page == 'tuning' or page == 'storage_forecast' or page|slice:':11' == 'health_rule' %} active{% endif %}" href="{% url 'attention' %}"{% if page == 'attention' or page == 'tuning' or page == 'storage_forecast' or page|slice:':11' == 'health_rule' %} aria-current="page"{% endif %}><i class="bi bi-heart-pulse" aria-hidden="true"></i> <span class="nav-label">{% trans "Health" %}</span></a>
+          <a title="{% trans 'Health' %}" class="nav-link{% if page == 'attention' or page == 'tuning' or page == 'storage_forecast' or page|slice:':11' == 'health_rule' %} active{% endif %}" href="{% url 'attention' %}"{% if page == 'attention' or page == 'tuning' or page == 'storage_forecast' or page|slice:':11' == 'health_rule' %} aria-current="page"{% endif %}><i class="bi bi-heart-pulse" aria-hidden="true"></i> <span class="nav-label">{% trans "Health" %}</span>
+            <span class="badge rounded-pill nav-count" data-count="alarms" title="{% trans 'Alarms' %}" hidden><span aria-hidden="true"></span><span class="visually-hidden"></span></span></a>
           {% endwith %}
         </li>
         {% endif %}
@@ -60,7 +61,7 @@
       <ul class="navbar-nav ms-auto nav-tools">
         <li class="nav-item">
           <button type="button" class="nav-link" aria-label="{% trans 'Active jobs and alarms' %}" title="{% trans 'Active jobs and alarms' %}" aria-controls="work-jobs" aria-haspopup="dialog"><i class="bi bi-bell"></i><span class="nav-label">{% trans "Activity" %}</span>
-            <span class="badge rounded-pill nav-count" data-count="alarms" title="{% trans 'Alarms' %}" hidden><span aria-hidden="true"></span><span class="visually-hidden"></span></span>
+            {% if not request.user.is_superuser %}<span class="badge rounded-pill nav-count" data-count="alarms" title="{% trans 'Alarms' %}" hidden><span aria-hidden="true"></span><span class="visually-hidden"></span></span>{% endif %}
           </button>
         </li>
         {% administration_groups request as administration %}

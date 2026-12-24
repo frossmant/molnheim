@@ -94,7 +94,7 @@
                 badge.hidden = value === '0';
                 badge.firstElementChild.textContent = value;
                 badge.lastElementChild.textContent = badge.title + ' ' + value;
-                if (badge.dataset.count === 'alarms') {
+                if (badge.dataset.count === 'alarms' && badge.parentElement.hasAttribute('aria-label')) {
                     badge.parentElement.setAttribute('aria-label', badge.hidden ? badge.title : badge.lastElementChild.textContent);
                 }
                 changed = true;

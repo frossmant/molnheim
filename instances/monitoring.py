@@ -48,7 +48,7 @@ def event(subject, detail, warning=False, notify="", resolved=False, compute=Non
         MonitorEvent.objects.create(subject=subject, detail=detail, warning=warning)
     if notify:
         alert(say("%(name)s: %(message)s", name=subject, message=detail), say("%(message)s", message=detail), event=notify, resolved=resolved, compute=compute,
-              path="/alarms/")
+              path="/attention/")
 
 
 def event_of(condition):

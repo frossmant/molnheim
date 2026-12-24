@@ -5,7 +5,6 @@
 {% block page_heading %}{% if level.depth %}<nav class="level-path" aria-label="{% trans "Level" %}"><a href="{% url 'index' %}">{% trans "Dashboard" %}</a>{% for crumb in level.crumbs %}{% if not forloop.last %} <span aria-hidden="true">/</span> <a href="{{ crumb.url }}">{{ crumb.name }}</a>{% endif %}{% endfor %}</nav>{{ level.name }}{% else %}{% trans "Dashboard" %}{% endif %}{% endblock %}
 {% block page_heading_extra %}
 <div class="d-flex flex-wrap gap-2">
-  {% if user.is_superuser %}<a class="btn btn-outline-secondary" href="{% url 'alarms' %}"><i class="bi bi-bell"></i> {% trans "Alarms" %} {% if alarm_count %}<span class="badge text-bg-danger">{{ alarm_count }}</span>{% endif %}</a>{% endif %}
   {% if level.depth and user.is_superuser %}<a class="btn btn-outline-primary" href="{{ level.page }}">{% trans "Open in Infrastructure" %} <i class="bi bi-arrow-up-right"></i></a>
   {% else %}<a class="btn btn-outline-primary" href="{% url 'instances:index' %}">{% trans "Virtual machines" %} <i class="bi bi-arrow-up-right"></i></a>{% endif %}
   {% if perms.accounts.download_diagnostics and not level.depth %}<a class="btn btn-outline-secondary" href="{% url 'diagnostics' %}"><i class="bi bi-download"></i> {% trans "Diagnostics" %}</a>{% endif %}
@@ -41,7 +40,7 @@
         <small>{{ online }} {% trans "online" %} · {{ offline }} {% trans "offline" %}{% if unknown_hosts %} · {{ unknown_hosts }} {% trans "unknown" %}{% endif %}</small>{% if user.is_superuser %}<a class="stretched-link" href="{% url 'computes' %}"><span class="visually-hidden">{% if hosts %}{% trans "Manage hosts" %}{% else %}{% trans "Add host" %}{% endif %}</span></a>{% endif %}</div>
     {% endif %}
     {% if level.depth %}
-    <div class="fleet-tile"><span><i class="bi bi-bell"></i>{% trans "Alarms" %}</span><strong class="{% if level.alarms %}text-danger{% endif %}">{{ level.alarms }}</strong><small>{% trans "Open on these hosts" %}</small>{% if user.is_superuser %}<a class="stretched-link" href="{% url 'alarms' %}"><span class="visually-hidden">{% trans "See them" %}</span></a>{% endif %}</div>
+    <div class="fleet-tile"><span><i class="bi bi-bell"></i>{% trans "Alarms" %}</span><strong class="{% if level.alarms %}text-danger{% endif %}">{{ level.alarms }}</strong><small>{% trans "Open on these hosts" %}</small>{% if user.is_superuser %}<a class="stretched-link" href="{% url 'attention' %}"><span class="visually-hidden">{% trans "See them" %}</span></a>{% endif %}</div>
     {% else %}
     <div class="fleet-tile"><span><i class="bi bi-activity"></i>{% trans "Active jobs" %}</span><strong>{{ active }}</strong><a class="stretched-link" href="{% url 'operations:jobs' %}"><span class="visually-hidden">{% trans "All jobs" %}</span></a></div>
     <div class="fleet-tile"><span><i class="bi bi-exclamation-circle"></i>{% trans "Needs attention" %}</span>{% if user.is_superuser %}<strong class="{% if attention_count %}text-danger{% endif %}">{{ attention_count }}</strong><small>{% trans "Virtual machines, jobs and hosts" %}</small><a class="stretched-link" href="{% url 'attention' %}"><span class="visually-hidden">{% trans "See them" %}</span></a>

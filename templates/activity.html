@@ -18,7 +18,8 @@
   {% for op in active_jobs %}{% include "dock_job.html" %}{% endfor %}
   {% endif %}
   <div class="dock-alarms">
-    {% for subject, alarm in alarms %}<div data-notice="alarm-{{ subject }}-{{ alarm }}" class="p-2 border-bottom"><i class="bi bi-exclamation-triangle text-warning"></i> {{ subject }} · {{ alarm }}</div>{% endfor %}
+    {% if request.user.is_superuser and alarms or request.user.is_superuser and failures %}<div class="d-flex justify-content-between p-2"><strong>{% trans "Needs attention" %}</strong><a href="{% url 'attention' %}">{% trans "View all" %}</a></div>{% endif %}
+    {% for key, subject, alarm in alarms %}<div data-notice="{{ key }}" class="p-2 border-bottom"><i class="bi bi-exclamation-triangle text-warning"></i> {{ subject }} · {{ alarm }}</div>{% endfor %}
     {% for op in failures %}{% include "dock_job.html" %}{% endfor %}
     {% if not alarms and not failures %}<p class="p-3"><i class="bi bi-check-circle text-success"></i> {% trans "No alarms" %}</p>{% endif %}
   </div>

@@ -2,9 +2,9 @@
 {% load i18n common_tags %}
 {% block title %}{% trans "Notifications" %}{% endblock %}
 {% block page_heading %}{% trans "Notifications" %}{% endblock %}
-{% block page_heading_extra %}{% if request.user.is_superuser %}<a class="btn btn-outline-secondary btn-sm" href="{% url 'alarms' %}">{% trans "Notification history" %}</a>{% endif %}
-<a class="btn btn-outline-secondary btn-sm" href="{% url 'appsettings' %}?section=monitoring">{% trans "Host limits" %}</a>{% endblock %}
+{% block page_heading_extra %}<a class="btn btn-outline-secondary btn-sm" href="{% url 'appsettings' %}?section=monitoring">{% trans "Host limits" %}</a>{% endblock %}
 {% block content %}
+{% include "notify/tabs.html" with tab="targets" %}
 <p class="text-body-secondary">{% trans "Tell a chat, a log server, a monitoring system or your own service what happens here. Each target gets the events you choose for it." %}</p>
 {% if targets %}
 <div class="card table-responsive mb-4"><table class="table align-middle mb-0 table-stack">

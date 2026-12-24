@@ -8,7 +8,6 @@ from datetime import timedelta
 from accounts.rights import may_somewhere, visible_vms
 from admin.decorators import superuser_only
 from django.contrib import messages
-from django.core.paginator import Paginator
 from django.db import connection
 from django.db.models import Count, OuterRef, Subquery
 from django.http import HttpResponse
@@ -29,9 +28,7 @@ from operations.jobs import action_of
 from molnheim.build_info import REVISION, VERSION
 from molnheim.common_tags import binary_size
 from molnheim.middleware import same_origin_referer
-from operations import alerts
-from operations.events import EVENTS
-from operations.models import Alert, Delivery, NotifyTarget, Operation, last_seen, worker_gone
+from operations.models import Operation, last_seen, worker_gone
 from operations.utils import shown_label
 from . import attention, heatmap, levels
 from appsettings.setup import checklist
@@ -128,50 +125,31 @@ def dashboard(request):
 @superuser_only
 @require_http_methods(["GET", "POST"])
 def alarms(request):
-    active = HostAlarm.objects.filter(resolved_at=None)
-    pending = Delivery.objects.filter(sent_at=None)
-    failed = pending.filter(tries__gte=alerts.TRIES)
-    if request.method == "POST":
-        key = request.POST.get("id", "")
-        if not key.isdecimal() or len(key) > 18:
-            return HttpResponse(status=400)
-        action = request.POST.get("action")
-        if action == "ack":
-            changed = active.filter(pk=int(key), acknowledged_at=None).update(
-                acknowledged_at=timezone.now(), acknowledged_by=request.user)
-            if changed:
-                messages.success(request, _("Alarm acknowledged. Monitoring continues."))
-        elif action == "resolve":
-            # for one no reading will clear, as a replaced disk's; a condition still there opens a new one
-            alarm = get_object_or_404(HostAlarm.objects.select_related("compute"), pk=int(key))
-            with audit(request, alarm.compute, f"Alarm {alarm.detail}", "resolve") as entry:
-                changed = active.filter(pk=alarm.pk).update(resolved_at=timezone.now())
-                entry.skip = not changed
-            if changed:
-                messages.success(request, _("Alarm resolved. A reading that still shows the condition opens a new one."))
-        elif action == "retry":
-            changed = failed.filter(pk=int(key)).update(tries=0, error="")
-            if changed:
-                messages.success(request, _("The notification is sent again."))
-        else:
-            return HttpResponse(status=400)
-        if not changed:
-            messages.info(request, _("The status has already changed."))
-        return redirect(same_origin_referer(request, reverse("alarms")))
-    mode = request.GET.get("delivery", "all")
-    notices = Alert.objects.prefetch_related("deliveries__target")
-    if mode in ("pending", "failed"):
-        of = failed if mode == "failed" else pending.filter(tries__lt=alerts.TRIES)
-        notices = notices.filter(pk__in=of.values("alert"))
-    return render(request, "alarms.html", {
-        "alarms": active.select_related("compute", "acknowledged_by").order_by("acknowledged_at", "-opened_at"),
-        "recovered": HostAlarm.objects.exclude(resolved_at=None).select_related("compute").order_by("-resolved_at")[:20],
-        "stale": [host for host in latest() if not host.fresh],
-        "worker_offline": worker_gone(last_seen()), "limits": thresholds(),
-        "targets": NotifyTarget.objects.filter(enabled=True), "events": EVENTS,
-        "delivery": mode, "failed": failed.count(), "waiting": pending.filter(tries__lt=alerts.TRIES).count(),
-        "tries": alerts.TRIES, "notices": Paginator(notices.order_by("-pk"), 25).get_page(request.GET.get("page")),
-    })
+    """Acknowledges or closes a host alarm. What is wrong is on the Needs attention page, the former address of the alarms."""
+    if request.method != "POST":
+        return redirect("notify:sent" if "delivery" in request.GET else "attention")
+    active, key = HostAlarm.objects.filter(resolved_at=None), request.POST.get("id", "")
+    if not key.isdecimal() or len(key) > 18:
+        return HttpResponse(status=400)
+    action = request.POST.get("action")
+    if action == "ack":
+        changed = active.filter(pk=int(key), acknowledged_at=None).update(
+            acknowledged_at=timezone.now(), acknowledged_by=request.user)
+        if changed:
+            messages.success(request, _("Alarm acknowledged. Monitoring continues."))
+    elif action == "resolve":
+        # for one no reading will clear, as a replaced disk's; a condition still there opens a new one
+        alarm = get_object_or_404(HostAlarm.objects.select_related("compute"), pk=int(key))
+        with audit(request, alarm.compute, f"Alarm {alarm.detail}", "resolve") as entry:
+            changed = active.filter(pk=alarm.pk).update(resolved_at=timezone.now())
+            entry.skip = not changed
+        if changed:
+            messages.success(request, _("Alarm resolved. A reading that still shows the condition opens a new one."))
+    else:
+        return HttpResponse(status=400)
+    if not changed:
+        messages.info(request, _("The status has already changed."))
+    return redirect(same_origin_referer(request, reverse("attention")))
 
 
 def balance(hosts, vms):
@@ -214,7 +192,6 @@ def dashboard_data(request, charts=True):
         names = levels.scope(request)
         hosts = levels.within(latest(), names)
         if user.is_superuser:
-            context["alarm_count"] = HostAlarm.objects.filter(resolved_at=None, acknowledged_at=None).count()
             context["moves"] = list(balance(hosts, context["vms"]))
         ranges = {"live": 0.5, "1": 1, "24": 24, "168": 168, "720": 720, "8760": 8760}
         hours = ranges.get(request.GET.get("hours"), 0.5 if user.is_superuser else 24)

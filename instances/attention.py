@@ -19,7 +19,7 @@ from computes.models import Compute
 from logs.audit import audit, audit_vm
 from operations.claims import instance_key
 from operations.jobs import action_of
-from operations.models import Operation
+from operations.models import Operation, last_seen, worker_gone
 from operations.utils import shown_label
 
 from .activity import percent_done
@@ -227,6 +227,9 @@ def count():
 @superuser_only
 @require_GET
 def attention(request):
+    from .dashboard import latest
+    from .monitoring import thresholds
+
     rows = found()
     rows["disks"] = rows["disks"].select_related("compute").order_by("disk_warning", "name")
     rows["differs"] = rows["differs"].select_related("compute")
@@ -253,9 +256,13 @@ def attention(request):
         op.critical = op.state == Operation.UNCERTAIN or op.kind == "backup.create"
         op.action, op.display = action_of(op), shown_label(op, request.user)
     items = _working(listed(rows, outage))
+    known = HostAlarm.objects.select_related("compute", "acknowledged_by")
     return render(request, "attention.html", {
         "items": items, "entries": grouped(items), "totals": totals, "total": sum(totals.values()), "jobs": len(rows["jobs"]),
-        "writeback_commands": writeback.commands(), "hosts_read": sum(map(hardware.enabled, hosts.values())), "hosts_all": len(hosts)})
+        "writeback_commands": writeback.commands(), "hosts_read": sum(map(hardware.enabled, hosts.values())), "hosts_all": len(hosts),
+        "worker_offline": worker_gone(last_seen()), "stale": [host for host in latest() if not host.fresh], "limits": thresholds(),
+        "acknowledged": known.filter(resolved_at=None).exclude(acknowledged_at=None).order_by("-opened_at"),
+        "recovered": known.exclude(resolved_at=None).order_by("-resolved_at")[:20]})
 
 
 @superuser_only

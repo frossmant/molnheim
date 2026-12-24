@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% load i18n operations common_tags %}
+{% block title %}{% trans "Sent notifications" %}{% endblock %}
+{% block page_heading %}{% trans "Notifications" %}{% endblock %}
+{% block content %}
+{% include "notify/tabs.html" with tab="sent" %}
+<p class="text-body-secondary">{% trans "What was told to the targets in the last 30 days. What is wrong now is under Health." %} <a href="{% url 'attention' %}">{% trans "Needs attention" %}</a></p>
+<section class="card">
+<div class="card-header d-flex flex-wrap gap-2 align-items-center">
+<nav class="d-flex flex-wrap gap-2" aria-label="{% trans "Filter" %}">
+<a class="btn btn-sm {% if delivery == "all" %}btn-secondary{% else %}btn-outline-secondary{% endif %}"{% if delivery == "all" %} aria-current="true"{% endif %} href="?delivery=all">{% trans "All" %}</a>
+<a class="btn btn-sm {% if delivery == "pending" %}btn-secondary{% else %}btn-outline-secondary{% endif %}"{% if delivery == "pending" %} aria-current="true"{% endif %} href="?delivery=pending">{% trans "Pending" %} · {{ waiting }}</a>
+<a class="btn btn-sm {% if delivery == "failed" %}btn-secondary{% else %}btn-outline-secondary{% endif %}"{% if delivery == "failed" %} aria-current="true"{% endif %} href="?delivery=failed">{% trans "Failed" %} · {{ failed }}</a></nav>
+</div>
+<div class="table-responsive"><table class="table align-middle mb-0 table-stack stack-inset">
+<thead><tr><th>{% trans "Created" %}</th><th>{% trans "Message" %}</th><th>{% trans "Sent to" %}</th></tr></thead>
+<tbody>{% for notice in notices %}<tr><td data-label="{% trans "Created" %}">{{ notice.created_at|when }}</td>
+<td class="text-break stack-first"><details><summary><span class="badge {% if notice.resolved %}text-bg-success{% elif notice.level == "critical" %}text-bg-danger{% elif notice.level == "warning" %}text-bg-warning{% else %}text-bg-secondary{% endif %}">{% if notice.resolved %}{% trans "Over" %}{% elif notice.level == "critical" %}{% trans "Critical" %}{% elif notice.level == "warning" %}{% trans "Warning" %}{% else %}{% trans "Information" %}{% endif %}</span> {{ notice.subject|words }}</summary>{{ notice.text|words }}{% if notice.path %} <a href="{{ notice.path }}">{% trans "Open" %}</a>{% endif %}</details></td>
+<td data-label="{% trans "Sent to" %}"><div>{% for delivery in notice.deliveries.all %}<div class="small">{{ delivery.target.name }} · {% if delivery.sent_at %}<span class="text-success">{% trans "Sent" %}</span> {{ delivery.sent_at|when }}
+{% elif delivery.tries >= tries %}<form method="post" class="d-inline">{% csrf_token %}<input type="hidden" name="id" value="{{ delivery.pk }}"><span class="text-danger">{% trans "Failed" %}</span>
+<button class="btn btn-sm btn-outline-primary" name="action" value="retry">{% trans "Retry" %}</button></form>
+{% else %}{% trans "Pending" %} · {{ delivery.tries }}/{{ tries }}{% endif %}
+{% if delivery.error %}<div class="text-danger text-break">{{ delivery.error }}</div>{% endif %}</div>{% endfor %}</div></td></tr>
+{% empty %}<tr><td colspan="3">{% if targets %}{% trans "No notifications in this view." %}{% else %}{% trans "Nothing is sent while there is no target." %}{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+{% if notices.has_other_pages %}<div class="card-footer d-flex gap-3">
+{% if notices.has_previous %}<a href="?delivery={{ delivery|urlencode }}&amp;page={{ notices.previous_page_number }}">{% trans "Previous" %}</a>{% endif %}
+{{ notices.number }} / {{ notices.paginator.num_pages }}
+{% if notices.has_next %}<a href="?delivery={{ delivery|urlencode }}&amp;page={{ notices.next_page_number }}">{% trans "Next" %}</a>{% endif %}
+</div>{% endif %}</section>
+{% endblock %}

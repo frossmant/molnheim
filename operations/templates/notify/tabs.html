@@ -1,0 +1,3 @@
+{% load i18n %}{# Notifications: where they go, and what was sent; the latter names hosts and VMs, so it is a superuser's #}
+{% if request.user.is_superuser %}<nav class="nav nav-tabs mb-3" aria-label="{% trans "Notifications" %}"><a class="nav-link{% if tab == "targets" %} active{% endif %}"{% if tab == "targets" %} aria-current="page"{% endif %} href="{% url 'notify:targets' %}">{% trans "Targets" %}</a><a class="nav-link{% if tab == "sent" %} active{% endif %}"{% if tab == "sent" %} aria-current="page"{% endif %} href="{% url 'notify:sent' %}">{% trans "Sent" %}</a></nav>
+{% endif %}

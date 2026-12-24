@@ -23,7 +23,7 @@ from operations.models import Operation, last_seen, worker_gone
 from operations.utils import shown_label
 from vrtManager.connection import wvmConnect
 from .dashboard import latest
-from .models import Instance
+from .models import HostAlarm, Instance
 
 
 @login_required
@@ -36,13 +36,12 @@ def activity(request):
     errors = ops.filter(state=Operation.UNCERTAIN, resolution="")
     alarms = []
     if user.has_perm("accounts.monitor_hosts"):
-        for host in latest():
-            if not host.fresh or not host.sample.online:
-                alarms.append((host.name, _("No recent data") if not host.fresh else _("Unreachable")))
-            else:
-                alarms.extend((host.name, warning) for warning in host.sample.warnings)
+        # what the Needs attention page has of the hosts: one that is acknowledged is no longer told of
+        alarms = [(f"alarm-{alarm.pk}", alarm.compute.name, _("Unreachable") if alarm.category == "offline" else alarm.detail)
+                  for alarm in HostAlarm.objects.filter(resolved_at=None, acknowledged_at=None).select_related("compute").order_by("-opened_at")]
+        alarms += [(f"alarm-stale-{host.pk}", host.name, _("No recent data")) for host in latest() if not host.fresh]
     if active.exclude(worker=Operation.REQUEST).exists() and worker_gone(last_seen()):
-        alarms.append((_("Jobs"), _("Worker unavailable")))
+        alarms.append(("alarm-worker", _("Jobs"), _("Worker unavailable")))
     failures = list(errors.order_by("-created_at")[:20])
     recent = Operation.objects.filter(state__in=Operation.TERMINAL, finished_at__isnull=False).order_by("-finished_at", "-pk")
     shared = []

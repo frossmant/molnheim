@@ -47,6 +47,7 @@ class NavbarTests(TestCase):
         self.owner.is_superuser = True
         self.owner.save()
         nav = self.menu()
+        self.assertEqual(nav.xpath('.//*[@data-count="alarms"]/ancestor::a/@href'), [reverse("attention")])  # where they are
         self.assertEqual(nav.get_element_by_id("administration").get("href"), reverse("appsettings"))
         self.assertFalse(nav.xpath('.//a[@href="/storage-pools/"]'))  # under Infrastructure, in the top bar too
         for name in ("admin:user_list", "admin:group_list", "admin:role_list", "admin:logs", "admin:tag_list"):
@@ -95,6 +96,7 @@ class NavbarTests(TestCase):
         nav = self.menu()
         self.assertEqual(nav.xpath('.//*[@data-count and not(@hidden)]/@data-count'), ["failed"])
         self.assertTrue(nav.xpath('.//button[@aria-controls="work-jobs"]'))
+        self.assertEqual(nav.xpath('.//*[@data-count="alarms"]/ancestor::button/@aria-controls'), ["work-jobs"])
         data = html.fromstring(self.client.get(reverse("activity")).content)
         self.assertEqual([data.get("data-" + key) for key in ("running", "failed", "alarms")], ["0", "1", "0"])
 

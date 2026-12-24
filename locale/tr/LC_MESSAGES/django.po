@@ -12,7 +12,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Molnheim\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 16:50+0000\n"
+"POT-Creation-Date: 2026-12-24 17:23+0000\n"
 "PO-Revision-Date: 2020-11-04 12:00+0000\n"
 "Last-Translator: catborise <muhammetalisag@gmail.com>, 2020\n"
 "Language-Team: Turkish (https://www.transifex.com/catborise/teams/110663/tr/)\n"
@@ -52,7 +52,7 @@ msgstr "İstek reddedildi."
 #: instances/templates/add_instance_owner_block.html:17
 #: instances/templates/instances/logs_tab.html:9 operations/notify.py:56
 #: operations/notify_forms.py:242 operations/templates/operations/job.html:25
-#: operations/views.py:130 patches/forms.py:19
+#: operations/views.py:132 patches/forms.py:19
 msgid "User"
 msgstr "Kullanıcı"
 
@@ -1355,7 +1355,7 @@ msgstr "Başlangıcı"
 #: accounts/templates/passkey_list.html:5
 #: operations/templates/notify/sent.html:16
 #: operations/templates/notify/sent.html:17
-#: operations/templates/operations/job.html:126 operations/views.py:131
+#: operations/templates/operations/job.html:126 operations/views.py:133
 msgid "Created"
 msgstr "Oluşturulma"
 
@@ -1897,7 +1897,7 @@ msgstr "vCPU"
 #: instances/templates/instances/heatmap.html:12
 #: instances/templates/instances/heatmap.html:24
 #: instances/templates/instances/level_row.html:14
-#: instances/templates/instances/level_row.html:19
+#: instances/templates/instances/level_row.html:20
 #: instances/templates/instances/level_use.html:7
 #: instances/templates/instances/overview_summary.html:26
 #: instances/templates/instances/processor_form.html:18
@@ -2179,7 +2179,7 @@ msgstr "İşler"
 #: admin/views.py:549 instances/models.py:889 logs/views.py:18
 #: operations/templates/notify/sent.html:13
 #: operations/templates/notify/sent.html:20
-#: operations/templates/operations/job.html:163 operations/views.py:85
+#: operations/templates/operations/job.html:163 operations/views.py:87
 #: templates/panel_backup.html:19 vmbackups/models.py:132
 #: vmbackups/models.py:276 vmbackups/templates/vmbackups/index.html:129
 #: vmbackups/templates/vmbackups/policy.html:39
@@ -2224,7 +2224,7 @@ msgid "Unknown"
 msgstr "Bilinmeyen"
 
 #: admin/templates/admin/health.html:61 console/templates/console-menu.html:10
-#: instances/templates/instances/settings_tab.html:27 operations/views.py:86
+#: instances/templates/instances/settings_tab.html:27 operations/views.py:88
 msgid "System"
 msgstr "Sistem"
 
@@ -5203,7 +5203,7 @@ msgstr "/ %(memory)s"
 #: instances/templates/instances/heatmap.html:11
 #: instances/templates/instances/heatmap.html:24
 #: instances/templates/instances/level_row.html:13
-#: instances/templates/instances/level_row.html:19
+#: instances/templates/instances/level_row.html:20
 #: instances/templates/instances/level_use.html:4
 #: instances/templates/instances/overview_summary.html:22
 #: instances/templates/instances/overview_tab.html:27
@@ -6463,7 +6463,7 @@ msgstr[1] "%(count)d CPU"
 #: instances/templates/dashboard.html:132
 #: instances/templates/instances/heatmap.html:13
 #: instances/templates/instances/heatmap.html:24
-#: instances/templates/instances/level_row.html:19
+#: instances/templates/instances/level_row.html:20
 #: instances/templates/instances/level_use.html:13
 #: instances/templates/instances/overview_tab.html:27
 #: instances/templates/instances/usage_charts.html:4
@@ -7976,7 +7976,7 @@ msgid "Can access console without password"
 msgstr "Parolasız konsol erişimi yapabilir"
 
 #: instances/models.py:889 instances/templates/vm_busy.html:12
-#: operations/views.py:85 templates/panel_backup.html:20
+#: operations/views.py:87 templates/panel_backup.html:20
 #: vmbackups/models.py:132 vmbackups/models.py:276
 #: vmbackups/templates/vmbackups/policy.html:41
 msgid "Running"
@@ -9699,7 +9699,7 @@ msgid "1 hour"
 msgstr "1 saat"
 
 #: instances/templates/dashboard.html:74
-#: instances/templates/instances/level_row.html:21
+#: instances/templates/instances/level_row.html:22
 #: instances/templates/instances/usage_ranges.html:1
 msgid "24 hours"
 msgstr "24 saat"
@@ -10074,7 +10074,7 @@ msgstr "Profilinizden bir tane ekleyin."
 
 #: instances/templates/instances/acknowledge.html:3
 #: operations/templates/operations/job.html:111
-#: operations/templates/operations/jobs.html:109
+#: operations/templates/operations/jobs.html:108
 #: templates/attention_row.html:42 templates/attention_row.html:47
 #: templates/attention_row.html:52 templates/attention_row.html:54
 #: templates/attention_row.html:66 templates/tuning_checks.html:11
@@ -10822,7 +10822,7 @@ msgid "What it reads and writes"
 msgstr "Okudukları ve yazdıkları"
 
 #: instances/templates/instances/heatmap.html:14
-#: instances/templates/instances/level_row.html:24
+#: instances/templates/instances/level_row.html:25
 #: instances/templates/instances/level_use.html:14
 #: instances/templates/instances/usage_charts.html:9
 msgid "how long the storage takes for a request"
@@ -11120,45 +11120,49 @@ msgstr[0] "%(counter)s ana makine"
 msgstr[1] "%(counter)s ana makine"
 
 #: instances/templates/instances/level_row.html:15
-#: instances/templates/instances/level_row.html:19
+#: instances/templates/instances/level_row.html:20
 #: instances/templates/instances/level_use.html:10
 msgid "Storage space"
 msgstr "Depolama alanı"
 
-#: instances/templates/instances/level_row.html:19
+#: instances/templates/instances/level_row.html:18
+msgid "Graphs"
+msgstr "Grafikler"
+
+#: instances/templates/instances/level_row.html:20
 msgid "used by the hosts"
 msgstr "sunucuların kullandığı"
 
-#: instances/templates/instances/level_row.html:19
+#: instances/templates/instances/level_row.html:20
 msgid "used on the hosts"
 msgstr "sunucularda kullanılan"
 
-#: instances/templates/instances/level_row.html:19
+#: instances/templates/instances/level_row.html:20
 #: instances/templates/instances/level_use.html:14
 msgid "read and written by the VMs"
 msgstr "sanal makinelerin okuduğu ve yazdığı"
 
-#: instances/templates/instances/level_row.html:19
+#: instances/templates/instances/level_row.html:20
 msgid "used in the storage pools"
 msgstr "depolama havuzlarında kullanılan"
 
-#: instances/templates/instances/level_row.html:21
+#: instances/templates/instances/level_row.html:22
 #, python-format
 msgid "%(counter)s day"
 msgid_plural "%(counter)s days"
 msgstr[0] "%(counter)s gün"
 msgstr[1] "%(counter)s gün"
 
-#: instances/templates/instances/level_row.html:24
+#: instances/templates/instances/level_row.html:25
 msgid "No readings yet"
 msgstr "Henüz ölçüm yok"
 
-#: instances/templates/instances/level_row.html:24
+#: instances/templates/instances/level_row.html:25
 #, python-format
 msgid "Peak %(peak)s MB/s"
 msgstr "En yüksek %(peak)s MB/s"
 
-#: instances/templates/instances/level_row.html:24
+#: instances/templates/instances/level_row.html:25
 #, python-format
 msgid "Peak %(peak)s"
 msgstr "En yüksek %(peak)s"
@@ -11445,7 +11449,7 @@ msgid "Transfer settings"
 msgstr "Aktarım ayarları"
 
 #: instances/templates/instances/migrate_tab.html:50
-#: instances/templates/instances/quick_action.html:47 operations/views.py:251
+#: instances/templates/instances/quick_action.html:47 operations/views.py:257
 msgid "Live migration"
 msgstr "Canlı olarak taşı"
 
@@ -11458,7 +11462,7 @@ msgstr ""
 "süresince duraklatılır."
 
 #: instances/templates/instances/migrate_tab.html:58
-#: instances/templates/instances/quick_action.html:50 operations/views.py:251
+#: instances/templates/instances/quick_action.html:50 operations/views.py:257
 msgid "Auto converge"
 msgstr "Otomatik yavaşlat"
 
@@ -11470,7 +11474,7 @@ msgstr ""
 "Yoğun bir sanal makinenin canlı taşımasının bitebilmesi için konuk sistemin "
 "CPU'larını yavaşlatır. Yalnızca canlı taşımada."
 
-#: instances/templates/instances/migrate_tab.html:63 operations/views.py:251
+#: instances/templates/instances/migrate_tab.html:63 operations/views.py:257
 msgid "Compressed"
 msgstr "Sıkıştırılmış"
 
@@ -11484,7 +11488,7 @@ msgstr ""
 msgid "Can lose data"
 msgstr "Veri kaybına yol açabilir"
 
-#: instances/templates/instances/migrate_tab.html:74 operations/views.py:256
+#: instances/templates/instances/migrate_tab.html:74 operations/views.py:262
 msgid "Unsafe migration"
 msgstr "Güvensiz şekilde taşı"
 
@@ -12833,7 +12837,7 @@ msgstr "Anlık görüntü"
 #: instances/templates/instances/snapshot_schedule.html:23
 #: instances/templates/instances/snapshot_schedules.html:11
 #: instances/views/inventory.py:103 interfaces/templates/interface.html:46
-#: networks/templates/network.html:51 operations/views.py:132
+#: networks/templates/network.html:51 operations/views.py:133
 #: storages/templates/storage.html:96
 #: vmbackups/templates/vmbackups/index.html:124
 #: vmbackups/templates/vmbackups/index.html:149
@@ -12846,7 +12850,7 @@ msgid "State"
 msgstr "Durum"
 
 #: instances/templates/instances/snapshot_schedule.html:25
-#: operations/views.py:128 vmbackups/templates/vmbackups/policy.html:57
+#: operations/views.py:130 vmbackups/templates/vmbackups/policy.html:57
 #: vmbackups/templates/vmbackups/policy.html:71
 msgid "Job"
 msgstr "İş"
@@ -13197,7 +13201,7 @@ msgstr "Sanal makine durumları"
 
 #: instances/templates/instances/vm_list.html:10
 #: operations/templates/notify/sent.html:11
-#: operations/templates/notify/target.html:37 operations/views.py:85
+#: operations/templates/notify/target.html:37 operations/views.py:87
 #: storages/templates/storage.html:131 templates/common/grid_controls.html:9
 msgid "All"
 msgstr "Tümü"
@@ -16843,7 +16847,7 @@ msgstr "Yeni bir iş tarafından yeniden denendi."
 msgid "Resolution"
 msgstr "Çözüm"
 
-#: operations/templates/operations/job.html:131 operations/views.py:131
+#: operations/templates/operations/job.html:131
 msgid "Started"
 msgstr "Başlangıç"
 
@@ -16852,7 +16856,7 @@ msgstr "Başlangıç"
 msgid "queued for %(time)s"
 msgstr "%(time)s kuyrukta"
 
-#: operations/templates/operations/job.html:143 operations/views.py:132
+#: operations/templates/operations/job.html:143
 msgid "Finished"
 msgstr "Bitti"
 
@@ -16966,7 +16970,7 @@ msgstr "Sanal makine işlemleri ve yedekleme ilerlemesi burada görünecek."
 msgid "View virtual machines"
 msgstr "Sanal makineleri görüntüle"
 
-#: operations/templates/operations/jobs.html:107 templates/attention.html:39
+#: operations/templates/operations/jobs.html:106 templates/attention.html:39
 #: templates/tuning.html:13 templates/tuning_checks.html:14
 msgid "Acknowledged"
 msgstr "Onaylananlar"
@@ -17117,27 +17121,31 @@ msgstr ""
 msgid "%(label)s is %(state)s on this resource (since %(since)s)."
 msgstr "%(label)s bu kaynakta %(state)s (%(since)s beri)."
 
-#: operations/views.py:86
+#: operations/views.py:88
 msgid "Scheduled"
 msgstr "Zamanlanmış"
 
-#: operations/views.py:128
+#: operations/views.py:130
 msgid "Resource"
 msgstr "Kaynak"
 
-#: operations/views.py:244
+#: operations/views.py:133
+msgid "Duration"
+msgstr "Süre"
+
+#: operations/views.py:250
 msgid "Deleted host"
 msgstr "Silinmiş ana makine"
 
-#: operations/views.py:249
+#: operations/views.py:255
 msgid "Shut off"
 msgstr "Kapalı"
 
-#: operations/views.py:254
+#: operations/views.py:260
 msgid "Paused for the transfer"
 msgstr "Aktarım sırasında duraklatıldı"
 
-#: operations/views.py:279
+#: operations/views.py:285
 msgid "Checking backup status"
 msgstr "Yedek durumu denetleniyor"
 
@@ -19522,6 +19530,14 @@ msgstr "Yeniden giriş yapın"
 #: templates/base.html:69
 msgid "Website"
 msgstr "Web sitesi"
+
+#: templates/base.html:100
+msgid "yesterday"
+msgstr "dün"
+
+#: templates/base.html:100
+msgid "tomorrow"
+msgstr "yarın"
 
 #: templates/base.html:104
 msgid "Could not load this section."

@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Molnheim 0.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 16:50+0000\n"
+"POT-Creation-Date: 2026-12-24 17:23+0000\n"
 "PO-Revision-Date: 2026-12-22 20:52+0100\n"
 "Last-Translator: Molnheim\n"
 "Language-Team: de\n"
@@ -43,7 +43,7 @@ msgstr "Anfrage abgelehnt."
 #: instances/templates/add_instance_owner_block.html:17
 #: instances/templates/instances/logs_tab.html:9 operations/notify.py:56
 #: operations/notify_forms.py:242 operations/templates/operations/job.html:25
-#: operations/views.py:130 patches/forms.py:19
+#: operations/views.py:132 patches/forms.py:19
 msgid "User"
 msgstr "Benutzer"
 
@@ -1368,7 +1368,7 @@ msgstr "Beginnt mit"
 #: accounts/templates/passkey_list.html:5
 #: operations/templates/notify/sent.html:16
 #: operations/templates/notify/sent.html:17
-#: operations/templates/operations/job.html:126 operations/views.py:131
+#: operations/templates/operations/job.html:126 operations/views.py:133
 msgid "Created"
 msgstr "Erstellt"
 
@@ -1917,7 +1917,7 @@ msgstr "vCPUs"
 #: instances/templates/instances/heatmap.html:12
 #: instances/templates/instances/heatmap.html:24
 #: instances/templates/instances/level_row.html:14
-#: instances/templates/instances/level_row.html:19
+#: instances/templates/instances/level_row.html:20
 #: instances/templates/instances/level_use.html:7
 #: instances/templates/instances/overview_summary.html:26
 #: instances/templates/instances/processor_form.html:18
@@ -2203,7 +2203,7 @@ msgstr "Aufträge"
 #: admin/views.py:549 instances/models.py:889 logs/views.py:18
 #: operations/templates/notify/sent.html:13
 #: operations/templates/notify/sent.html:20
-#: operations/templates/operations/job.html:163 operations/views.py:85
+#: operations/templates/operations/job.html:163 operations/views.py:87
 #: templates/panel_backup.html:19 vmbackups/models.py:132
 #: vmbackups/models.py:276 vmbackups/templates/vmbackups/index.html:129
 #: vmbackups/templates/vmbackups/policy.html:39
@@ -2248,7 +2248,7 @@ msgid "Unknown"
 msgstr "Unbekannt"
 
 #: admin/templates/admin/health.html:61 console/templates/console-menu.html:10
-#: instances/templates/instances/settings_tab.html:27 operations/views.py:86
+#: instances/templates/instances/settings_tab.html:27 operations/views.py:88
 msgid "System"
 msgstr "System"
 
@@ -5253,7 +5253,7 @@ msgstr "von %(memory)s"
 #: instances/templates/instances/heatmap.html:11
 #: instances/templates/instances/heatmap.html:24
 #: instances/templates/instances/level_row.html:13
-#: instances/templates/instances/level_row.html:19
+#: instances/templates/instances/level_row.html:20
 #: instances/templates/instances/level_use.html:4
 #: instances/templates/instances/overview_summary.html:22
 #: instances/templates/instances/overview_tab.html:27
@@ -6526,7 +6526,7 @@ msgstr[1] "%(count)d CPUs"
 #: instances/templates/dashboard.html:132
 #: instances/templates/instances/heatmap.html:13
 #: instances/templates/instances/heatmap.html:24
-#: instances/templates/instances/level_row.html:19
+#: instances/templates/instances/level_row.html:20
 #: instances/templates/instances/level_use.html:13
 #: instances/templates/instances/overview_tab.html:27
 #: instances/templates/instances/usage_charts.html:4
@@ -8085,7 +8085,7 @@ msgid "Can access console without password"
 msgstr "Kann die Konsole ohne Passwort öffnen"
 
 #: instances/models.py:889 instances/templates/vm_busy.html:12
-#: operations/views.py:85 templates/panel_backup.html:20
+#: operations/views.py:87 templates/panel_backup.html:20
 #: vmbackups/models.py:132 vmbackups/models.py:276
 #: vmbackups/templates/vmbackups/policy.html:41
 msgid "Running"
@@ -9819,7 +9819,7 @@ msgid "1 hour"
 msgstr "1 Stunde"
 
 #: instances/templates/dashboard.html:74
-#: instances/templates/instances/level_row.html:21
+#: instances/templates/instances/level_row.html:22
 #: instances/templates/instances/usage_ranges.html:1
 msgid "24 hours"
 msgstr "24 Stunden"
@@ -10202,7 +10202,7 @@ msgstr "Fügen Sie in Ihrem Profil einen hinzu."
 
 #: instances/templates/instances/acknowledge.html:3
 #: operations/templates/operations/job.html:111
-#: operations/templates/operations/jobs.html:109
+#: operations/templates/operations/jobs.html:108
 #: templates/attention_row.html:42 templates/attention_row.html:47
 #: templates/attention_row.html:52 templates/attention_row.html:54
 #: templates/attention_row.html:66 templates/tuning_checks.html:11
@@ -10965,7 +10965,7 @@ msgid "What it reads and writes"
 msgstr "Was sie liest und schreibt"
 
 #: instances/templates/instances/heatmap.html:14
-#: instances/templates/instances/level_row.html:24
+#: instances/templates/instances/level_row.html:25
 #: instances/templates/instances/level_use.html:14
 #: instances/templates/instances/usage_charts.html:9
 msgid "how long the storage takes for a request"
@@ -11265,45 +11265,49 @@ msgstr[0] "%(counter)s Host"
 msgstr[1] "%(counter)s Hosts"
 
 #: instances/templates/instances/level_row.html:15
-#: instances/templates/instances/level_row.html:19
+#: instances/templates/instances/level_row.html:20
 #: instances/templates/instances/level_use.html:10
 msgid "Storage space"
 msgstr "Speicherplatz"
 
-#: instances/templates/instances/level_row.html:19
+#: instances/templates/instances/level_row.html:18
+msgid "Graphs"
+msgstr "Diagramme"
+
+#: instances/templates/instances/level_row.html:20
 msgid "used by the hosts"
 msgstr "von den Hosts genutzt"
 
-#: instances/templates/instances/level_row.html:19
+#: instances/templates/instances/level_row.html:20
 msgid "used on the hosts"
 msgstr "auf den Hosts genutzt"
 
-#: instances/templates/instances/level_row.html:19
+#: instances/templates/instances/level_row.html:20
 #: instances/templates/instances/level_use.html:14
 msgid "read and written by the VMs"
 msgstr "von den VMs gelesen und geschrieben"
 
-#: instances/templates/instances/level_row.html:19
+#: instances/templates/instances/level_row.html:20
 msgid "used in the storage pools"
 msgstr "in den Speicherpools belegt"
 
-#: instances/templates/instances/level_row.html:21
+#: instances/templates/instances/level_row.html:22
 #, python-format
 msgid "%(counter)s day"
 msgid_plural "%(counter)s days"
 msgstr[0] "%(counter)s Tag"
 msgstr[1] "%(counter)s Tage"
 
-#: instances/templates/instances/level_row.html:24
+#: instances/templates/instances/level_row.html:25
 msgid "No readings yet"
 msgstr "Noch keine Messwerte"
 
-#: instances/templates/instances/level_row.html:24
+#: instances/templates/instances/level_row.html:25
 #, python-format
 msgid "Peak %(peak)s MB/s"
 msgstr "Spitze %(peak)s MB/s"
 
-#: instances/templates/instances/level_row.html:24
+#: instances/templates/instances/level_row.html:25
 #, python-format
 msgid "Peak %(peak)s"
 msgstr "Spitze %(peak)s"
@@ -11592,7 +11596,7 @@ msgid "Transfer settings"
 msgstr "Übertragungseinstellungen"
 
 #: instances/templates/instances/migrate_tab.html:50
-#: instances/templates/instances/quick_action.html:47 operations/views.py:251
+#: instances/templates/instances/quick_action.html:47 operations/views.py:257
 msgid "Live migration"
 msgstr "Live-Migration"
 
@@ -11605,7 +11609,7 @@ msgstr ""
 "für die Übertragung pausiert."
 
 #: instances/templates/instances/migrate_tab.html:58
-#: instances/templates/instances/quick_action.html:50 operations/views.py:251
+#: instances/templates/instances/quick_action.html:50 operations/views.py:257
 msgid "Auto converge"
 msgstr "Auto-Converge"
 
@@ -11617,7 +11621,7 @@ msgstr ""
 "Verlangsamt die CPUs des Gasts, damit die Live-Migration einer stark "
 "ausgelasteten VM fertig werden kann. Nur mit „Live-Migration“."
 
-#: instances/templates/instances/migrate_tab.html:63 operations/views.py:251
+#: instances/templates/instances/migrate_tab.html:63 operations/views.py:257
 msgid "Compressed"
 msgstr "Komprimiert"
 
@@ -11631,7 +11635,7 @@ msgstr ""
 msgid "Can lose data"
 msgstr "Kann Daten verlieren"
 
-#: instances/templates/instances/migrate_tab.html:74 operations/views.py:256
+#: instances/templates/instances/migrate_tab.html:74 operations/views.py:262
 msgid "Unsafe migration"
 msgstr "Unsichere Migration"
 
@@ -12997,7 +13001,7 @@ msgstr "Snapshot"
 #: instances/templates/instances/snapshot_schedule.html:23
 #: instances/templates/instances/snapshot_schedules.html:11
 #: instances/views/inventory.py:103 interfaces/templates/interface.html:46
-#: networks/templates/network.html:51 operations/views.py:132
+#: networks/templates/network.html:51 operations/views.py:133
 #: storages/templates/storage.html:96
 #: vmbackups/templates/vmbackups/index.html:124
 #: vmbackups/templates/vmbackups/index.html:149
@@ -13010,7 +13014,7 @@ msgid "State"
 msgstr "Zustand"
 
 #: instances/templates/instances/snapshot_schedule.html:25
-#: operations/views.py:128 vmbackups/templates/vmbackups/policy.html:57
+#: operations/views.py:130 vmbackups/templates/vmbackups/policy.html:57
 #: vmbackups/templates/vmbackups/policy.html:71
 msgid "Job"
 msgstr "Auftrag"
@@ -13364,7 +13368,7 @@ msgstr "VM-Zustände"
 
 #: instances/templates/instances/vm_list.html:10
 #: operations/templates/notify/sent.html:11
-#: operations/templates/notify/target.html:37 operations/views.py:85
+#: operations/templates/notify/target.html:37 operations/views.py:87
 #: storages/templates/storage.html:131 templates/common/grid_controls.html:9
 msgid "All"
 msgstr "Alle"
@@ -17108,7 +17112,7 @@ msgstr "Ein neuer Job hat es erneut versucht."
 msgid "Resolution"
 msgstr "Abschluss"
 
-#: operations/templates/operations/job.html:131 operations/views.py:131
+#: operations/templates/operations/job.html:131
 msgid "Started"
 msgstr "Gestartet"
 
@@ -17117,7 +17121,7 @@ msgstr "Gestartet"
 msgid "queued for %(time)s"
 msgstr "%(time)s in der Warteschlange"
 
-#: operations/templates/operations/job.html:143 operations/views.py:132
+#: operations/templates/operations/job.html:143
 msgid "Finished"
 msgstr "Beendet"
 
@@ -17234,7 +17238,7 @@ msgstr "VM-Vorgänge und der Fortschritt von Sicherungen erscheinen hier."
 msgid "View virtual machines"
 msgstr "Virtuelle Maschinen ansehen"
 
-#: operations/templates/operations/jobs.html:107 templates/attention.html:39
+#: operations/templates/operations/jobs.html:106 templates/attention.html:39
 #: templates/tuning.html:13 templates/tuning_checks.html:14
 msgid "Acknowledged"
 msgstr "Bestätigt"
@@ -17388,27 +17392,31 @@ msgstr ""
 msgid "%(label)s is %(state)s on this resource (since %(since)s)."
 msgstr "%(label)s ist auf dieser Ressource: %(state)s (seit %(since)s)."
 
-#: operations/views.py:86
+#: operations/views.py:88
 msgid "Scheduled"
 msgstr "Geplant"
 
-#: operations/views.py:128
+#: operations/views.py:130
 msgid "Resource"
 msgstr "Ressource"
 
-#: operations/views.py:244
+#: operations/views.py:133
+msgid "Duration"
+msgstr "Dauer"
+
+#: operations/views.py:250
 msgid "Deleted host"
 msgstr "Gelöschter Host"
 
-#: operations/views.py:249
+#: operations/views.py:255
 msgid "Shut off"
 msgstr "Ausgeschaltet"
 
-#: operations/views.py:254
+#: operations/views.py:260
 msgid "Paused for the transfer"
 msgstr "Während der Übertragung pausiert"
 
-#: operations/views.py:279
+#: operations/views.py:285
 msgid "Checking backup status"
 msgstr "Sicherungsstatus wird geprüft"
 
@@ -19850,6 +19858,14 @@ msgstr "Erneut anmelden"
 #: templates/base.html:69
 msgid "Website"
 msgstr "Website"
+
+#: templates/base.html:100
+msgid "yesterday"
+msgstr "gestern"
+
+#: templates/base.html:100
+msgid "tomorrow"
+msgstr "morgen"
 
 #: templates/base.html:104
 msgid "Could not load this section."

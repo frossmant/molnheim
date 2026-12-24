@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Molnheim 0.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 16:50+0000\n"
+"POT-Creation-Date: 2026-12-24 17:23+0000\n"
 "PO-Revision-Date: 2026-12-22 20:52+0100\n"
 "Last-Translator: Molnheim\n"
 "Language-Team: sv\n"
@@ -43,7 +43,7 @@ msgstr "Begäran avvisades."
 #: instances/templates/add_instance_owner_block.html:17
 #: instances/templates/instances/logs_tab.html:9 operations/notify.py:56
 #: operations/notify_forms.py:242 operations/templates/operations/job.html:25
-#: operations/views.py:130 patches/forms.py:19
+#: operations/views.py:132 patches/forms.py:19
 msgid "User"
 msgstr "Användare"
 
@@ -1334,7 +1334,7 @@ msgstr "Börjar med"
 #: accounts/templates/passkey_list.html:5
 #: operations/templates/notify/sent.html:16
 #: operations/templates/notify/sent.html:17
-#: operations/templates/operations/job.html:126 operations/views.py:131
+#: operations/templates/operations/job.html:126 operations/views.py:133
 msgid "Created"
 msgstr "Skapad"
 
@@ -1873,7 +1873,7 @@ msgstr "vCPU:er"
 #: instances/templates/instances/heatmap.html:12
 #: instances/templates/instances/heatmap.html:24
 #: instances/templates/instances/level_row.html:14
-#: instances/templates/instances/level_row.html:19
+#: instances/templates/instances/level_row.html:20
 #: instances/templates/instances/level_use.html:7
 #: instances/templates/instances/overview_summary.html:26
 #: instances/templates/instances/processor_form.html:18
@@ -2155,7 +2155,7 @@ msgstr "Jobb"
 #: admin/views.py:549 instances/models.py:889 logs/views.py:18
 #: operations/templates/notify/sent.html:13
 #: operations/templates/notify/sent.html:20
-#: operations/templates/operations/job.html:163 operations/views.py:85
+#: operations/templates/operations/job.html:163 operations/views.py:87
 #: templates/panel_backup.html:19 vmbackups/models.py:132
 #: vmbackups/models.py:276 vmbackups/templates/vmbackups/index.html:129
 #: vmbackups/templates/vmbackups/policy.html:39
@@ -2200,7 +2200,7 @@ msgid "Unknown"
 msgstr "Okänd"
 
 #: admin/templates/admin/health.html:61 console/templates/console-menu.html:10
-#: instances/templates/instances/settings_tab.html:27 operations/views.py:86
+#: instances/templates/instances/settings_tab.html:27 operations/views.py:88
 msgid "System"
 msgstr "System"
 
@@ -5170,7 +5170,7 @@ msgstr "av %(memory)s"
 #: instances/templates/instances/heatmap.html:11
 #: instances/templates/instances/heatmap.html:24
 #: instances/templates/instances/level_row.html:13
-#: instances/templates/instances/level_row.html:19
+#: instances/templates/instances/level_row.html:20
 #: instances/templates/instances/level_use.html:4
 #: instances/templates/instances/overview_summary.html:22
 #: instances/templates/instances/overview_tab.html:27
@@ -6424,7 +6424,7 @@ msgstr[1] "%(count)d CPU:er"
 #: instances/templates/dashboard.html:132
 #: instances/templates/instances/heatmap.html:13
 #: instances/templates/instances/heatmap.html:24
-#: instances/templates/instances/level_row.html:19
+#: instances/templates/instances/level_row.html:20
 #: instances/templates/instances/level_use.html:13
 #: instances/templates/instances/overview_tab.html:27
 #: instances/templates/instances/usage_charts.html:4
@@ -7927,7 +7927,7 @@ msgid "Can access console without password"
 msgstr "Kan öppna konsolen utan lösenord"
 
 #: instances/models.py:889 instances/templates/vm_busy.html:12
-#: operations/views.py:85 templates/panel_backup.html:20
+#: operations/views.py:87 templates/panel_backup.html:20
 #: vmbackups/models.py:132 vmbackups/models.py:276
 #: vmbackups/templates/vmbackups/policy.html:41
 msgid "Running"
@@ -9640,7 +9640,7 @@ msgid "1 hour"
 msgstr "1 timme"
 
 #: instances/templates/dashboard.html:74
-#: instances/templates/instances/level_row.html:21
+#: instances/templates/instances/level_row.html:22
 #: instances/templates/instances/usage_ranges.html:1
 msgid "24 hours"
 msgstr "24 timmar"
@@ -10014,7 +10014,7 @@ msgstr "Lägg till en i din profil."
 
 #: instances/templates/instances/acknowledge.html:3
 #: operations/templates/operations/job.html:111
-#: operations/templates/operations/jobs.html:109
+#: operations/templates/operations/jobs.html:108
 #: templates/attention_row.html:42 templates/attention_row.html:47
 #: templates/attention_row.html:52 templates/attention_row.html:54
 #: templates/attention_row.html:66 templates/tuning_checks.html:11
@@ -10759,7 +10759,7 @@ msgid "What it reads and writes"
 msgstr "Vad den läser och skriver"
 
 #: instances/templates/instances/heatmap.html:14
-#: instances/templates/instances/level_row.html:24
+#: instances/templates/instances/level_row.html:25
 #: instances/templates/instances/level_use.html:14
 #: instances/templates/instances/usage_charts.html:9
 msgid "how long the storage takes for a request"
@@ -11056,45 +11056,49 @@ msgstr[0] "%(counter)s värd"
 msgstr[1] "%(counter)s värdar"
 
 #: instances/templates/instances/level_row.html:15
-#: instances/templates/instances/level_row.html:19
+#: instances/templates/instances/level_row.html:20
 #: instances/templates/instances/level_use.html:10
 msgid "Storage space"
 msgstr "Lagringsutrymme"
 
-#: instances/templates/instances/level_row.html:19
+#: instances/templates/instances/level_row.html:18
+msgid "Graphs"
+msgstr "Diagram"
+
+#: instances/templates/instances/level_row.html:20
 msgid "used by the hosts"
 msgstr "används av värdarna"
 
-#: instances/templates/instances/level_row.html:19
+#: instances/templates/instances/level_row.html:20
 msgid "used on the hosts"
 msgstr "används på värdarna"
 
-#: instances/templates/instances/level_row.html:19
+#: instances/templates/instances/level_row.html:20
 #: instances/templates/instances/level_use.html:14
 msgid "read and written by the VMs"
 msgstr "läst och skrivet av VM:arna"
 
-#: instances/templates/instances/level_row.html:19
+#: instances/templates/instances/level_row.html:20
 msgid "used in the storage pools"
 msgstr "används i lagringspoolerna"
 
-#: instances/templates/instances/level_row.html:21
+#: instances/templates/instances/level_row.html:22
 #, python-format
 msgid "%(counter)s day"
 msgid_plural "%(counter)s days"
 msgstr[0] "%(counter)s dag"
 msgstr[1] "%(counter)s dagar"
 
-#: instances/templates/instances/level_row.html:24
+#: instances/templates/instances/level_row.html:25
 msgid "No readings yet"
 msgstr "Inga avläsningar än"
 
-#: instances/templates/instances/level_row.html:24
+#: instances/templates/instances/level_row.html:25
 #, python-format
 msgid "Peak %(peak)s MB/s"
 msgstr "Högst %(peak)s MB/s"
 
-#: instances/templates/instances/level_row.html:24
+#: instances/templates/instances/level_row.html:25
 #, python-format
 msgid "Peak %(peak)s"
 msgstr "Topp %(peak)s"
@@ -11380,7 +11384,7 @@ msgid "Transfer settings"
 msgstr "Överföringsinställningar"
 
 #: instances/templates/instances/migrate_tab.html:50
-#: instances/templates/instances/quick_action.html:47 operations/views.py:251
+#: instances/templates/instances/quick_action.html:47 operations/views.py:257
 msgid "Live migration"
 msgstr "Livemigrering"
 
@@ -11393,7 +11397,7 @@ msgstr ""
 "överföringen."
 
 #: instances/templates/instances/migrate_tab.html:58
-#: instances/templates/instances/quick_action.html:50 operations/views.py:251
+#: instances/templates/instances/quick_action.html:50 operations/views.py:257
 msgid "Auto converge"
 msgstr "Autokonvergens"
 
@@ -11405,7 +11409,7 @@ msgstr ""
 "Saktar ned gästens CPU:er så att en hårt belastad VM:s livemigrering kan bli "
 "klar. Bara med Livemigrering."
 
-#: instances/templates/instances/migrate_tab.html:63 operations/views.py:251
+#: instances/templates/instances/migrate_tab.html:63 operations/views.py:257
 msgid "Compressed"
 msgstr "Komprimerad"
 
@@ -11419,7 +11423,7 @@ msgstr ""
 msgid "Can lose data"
 msgstr "Kan förlora data"
 
-#: instances/templates/instances/migrate_tab.html:74 operations/views.py:256
+#: instances/templates/instances/migrate_tab.html:74 operations/views.py:262
 msgid "Unsafe migration"
 msgstr "Osäker migrering"
 
@@ -12759,7 +12763,7 @@ msgstr "Ögonblicksbild"
 #: instances/templates/instances/snapshot_schedule.html:23
 #: instances/templates/instances/snapshot_schedules.html:11
 #: instances/views/inventory.py:103 interfaces/templates/interface.html:46
-#: networks/templates/network.html:51 operations/views.py:132
+#: networks/templates/network.html:51 operations/views.py:133
 #: storages/templates/storage.html:96
 #: vmbackups/templates/vmbackups/index.html:124
 #: vmbackups/templates/vmbackups/index.html:149
@@ -12772,7 +12776,7 @@ msgid "State"
 msgstr "Tillstånd"
 
 #: instances/templates/instances/snapshot_schedule.html:25
-#: operations/views.py:128 vmbackups/templates/vmbackups/policy.html:57
+#: operations/views.py:130 vmbackups/templates/vmbackups/policy.html:57
 #: vmbackups/templates/vmbackups/policy.html:71
 msgid "Job"
 msgstr "Jobb"
@@ -13115,7 +13119,7 @@ msgstr "VM-tillstånd"
 
 #: instances/templates/instances/vm_list.html:10
 #: operations/templates/notify/sent.html:11
-#: operations/templates/notify/target.html:37 operations/views.py:85
+#: operations/templates/notify/target.html:37 operations/views.py:87
 #: storages/templates/storage.html:131 templates/common/grid_controls.html:9
 msgid "All"
 msgstr "Alla"
@@ -16750,7 +16754,7 @@ msgstr "Ett nytt jobb har gjort ett nytt försök."
 msgid "Resolution"
 msgstr "Åtgärd"
 
-#: operations/templates/operations/job.html:131 operations/views.py:131
+#: operations/templates/operations/job.html:131
 msgid "Started"
 msgstr "Startat"
 
@@ -16759,7 +16763,7 @@ msgstr "Startat"
 msgid "queued for %(time)s"
 msgstr "köat i %(time)s"
 
-#: operations/templates/operations/job.html:143 operations/views.py:132
+#: operations/templates/operations/job.html:143
 msgid "Finished"
 msgstr "Avslutat"
 
@@ -16872,7 +16876,7 @@ msgstr "VM-åtgärder och förloppet för säkerhetskopior visas här."
 msgid "View virtual machines"
 msgstr "Visa virtuella maskiner"
 
-#: operations/templates/operations/jobs.html:107 templates/attention.html:39
+#: operations/templates/operations/jobs.html:106 templates/attention.html:39
 #: templates/tuning.html:13 templates/tuning_checks.html:14
 msgid "Acknowledged"
 msgstr "Kvitterat"
@@ -17022,27 +17026,31 @@ msgstr ""
 msgid "%(label)s is %(state)s on this resource (since %(since)s)."
 msgstr "%(label)s är %(state)s på resursen (sedan %(since)s)."
 
-#: operations/views.py:86
+#: operations/views.py:88
 msgid "Scheduled"
 msgstr "Schemalagda"
 
-#: operations/views.py:128
+#: operations/views.py:130
 msgid "Resource"
 msgstr "Resurs"
 
-#: operations/views.py:244
+#: operations/views.py:133
+msgid "Duration"
+msgstr "Varaktighet"
+
+#: operations/views.py:250
 msgid "Deleted host"
 msgstr "Borttagen värd"
 
-#: operations/views.py:249
+#: operations/views.py:255
 msgid "Shut off"
 msgstr "Avstängd"
 
-#: operations/views.py:254
+#: operations/views.py:260
 msgid "Paused for the transfer"
 msgstr "Pausad under överföringen"
 
-#: operations/views.py:279
+#: operations/views.py:285
 msgid "Checking backup status"
 msgstr "Kontrollerar säkerhetskopians status"
 
@@ -19431,6 +19439,14 @@ msgstr "Logga in igen"
 #: templates/base.html:69
 msgid "Website"
 msgstr "Webbplats"
+
+#: templates/base.html:100
+msgid "yesterday"
+msgstr "igår"
+
+#: templates/base.html:100
+msgid "tomorrow"
+msgstr "i morgon"
 
 #: templates/base.html:104
 msgid "Could not load this section."

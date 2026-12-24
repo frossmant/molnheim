@@ -288,9 +288,29 @@ class JobsPageTestCase(TransactionTestCase):
         Operation.objects.filter(pk=self.op.pk).update(created_at=at, started_at=at, finished_at=at,
                                                        state=Operation.SUCCEEDED)
         self.client.force_login(self.admin)
-        for response in (self.client.get(reverse("operations:jobs")),
-                         self.client.get(reverse("operations:job", args=[self.op.pk]))):
-            self.assertContains(response, '<time datetime="2026-10-13T20:04:00+00:00" data-local="s" title="2026-10-13 20:04:00 UTC">')
+        for page, precision, title in ((reverse("operations:jobs"), "m", "2026-10-13 20:04 UTC"),
+                                       (reverse("operations:job", args=[self.op.pk]), "s", "2026-10-13 20:04:00 UTC")):
+            self.assertContains(self.client.get(page), f'<time datetime="2026-10-13T20:04:00+00:00" data-local="{precision}" title="{title}">')
+
+    def test_the_list_shows_and_sorts_by_how_long_a_job_ran(self):
+        at = datetime(2026, 10, 13, 20, 4, 0, tzinfo=timezone.utc)
+        Operation.objects.filter(pk=self.op.pk).update(created_at=at, started_at=at, finished_at=at + timedelta(minutes=4), state=Operation.SUCCEEDED)
+        short = Operation.objects.create(kind=self.op.kind, user=self.user, username=self.user.username, state=Operation.SUCCEEDED,
+                                         started_at=at, finished_at=at + timedelta(seconds=7))
+        self.client.force_login(self.admin)
+        response = self.client.get(reverse("operations:jobs") + "?sort=ran")
+        self.assertContains(response, "<td class=\"small d-none d-md-table-cell\">7 seconds</td>", html=True)
+        self.assertContains(response, "4\xa0minutes")
+        self.assertEqual([op.pk for op, row in response.context["rows"]], [short.pk, self.op.pk])
+        response = self.client.get(reverse("operations:jobs") + "?sort=-ran")
+        self.assertEqual([op.pk for op, row in response.context["rows"]], [self.op.pk, short.pk])
+        # one that runs: so far; one that waits: none
+        now = datetime.now(timezone.utc)
+        Operation.objects.filter(pk=self.op.pk).update(started_at=now - timedelta(minutes=2, seconds=5), finished_at=None, state=Operation.RUNNING)
+        Operation.objects.filter(pk=short.pk).update(started_at=None, finished_at=None, state=Operation.QUEUED)
+        response = self.client.get(reverse("operations:jobs"))
+        self.assertContains(response, "2\xa0minutes")
+        self.assertContains(response, '<td class="small d-none d-md-table-cell">—</td>', html=True)
 
     def test_the_job_page_shows_how_long_it_waited_and_ran(self):
         at = datetime(2026, 10, 13, 20, 4, 0, tzinfo=timezone.utc)

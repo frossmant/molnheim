@@ -1,6 +1,24 @@
 // The graphs of an organization, site or cluster on the dashboard: CPU, memory and disk I/O of the last day, storage of the
 // last days (instances/levels.py). The axis ends at a round number above the peak, so that little use has a shape too.
+// On a phone a part's graphs are folded behind its button (molnheim.css); those opened stay so when the dashboard is read again.
+const openLevels = new Set();
+function foldLevels(root) {
+    for (const row of root.querySelectorAll('[data-level]')) {
+        const button = row.querySelector('.level-toggle');
+        if (!button) continue;
+        row.classList.toggle('graphs-open', openLevels.has(row.dataset.level));
+        button.setAttribute('aria-expanded', String(openLevels.has(row.dataset.level)));
+    }
+}
+document.addEventListener('click', event => {
+    const name = event.target.closest('.level-toggle')?.closest('[data-level]').dataset.level;
+    if (name === undefined) return;
+    if (!openLevels.delete(name)) openLevels.add(name);
+    foldLevels(document);
+});
+
 function drawLevelCharts(root = document) {
+    foldLevels(root);
     for (const canvas of root.querySelectorAll('canvas[data-level-points]')) {
         if (Chart.getChart(canvas)) continue;
         const points = JSON.parse(canvas.dataset.levelPoints);

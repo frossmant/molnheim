@@ -4,6 +4,12 @@
 
 ### Fixes
 
+- Say times shorter: the time alone today, "yesterday 23:05", else the date. The whole time, also in UTC, is shown on hover. Logs and a job's own page keep whole times.
+- Show when a job was made and how long it ran in the list of jobs, instead of three times. The list sorts by duration too.
+- Shorten the dashboard on a phone: use is shown two by two, the graphs of each organization, site or cluster open with a button, and events are cards.
+- Show the four boxes of use on one line, or two by two, never three and one.
+- Sort a network's DHCP leases by when they end.
+
 - Bring the alarms together: what is wrong now is on Health, Needs attention, with acknowledged alarms and recent recoveries at its end and a badge on Health in the menu; what was sent is under Administration, Notifications, Sent. The Alarms page is gone; its address leads to Needs attention. An acknowledged alarm no longer counts in the menu.
 - Keep the VM's page as it is while a backup or another job works on the VM: its last use, settings, disks, history and backups stay in view, the console opens during a backup, and only what cannot be used now is locked.
 - Show several findings of one VM under its name on the Needs attention page, with the job that works on it once.

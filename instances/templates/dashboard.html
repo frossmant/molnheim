@@ -53,7 +53,7 @@
 {% if level.cards %}
 <section class="mb-3" data-widget="Levels" aria-labelledby="levels-title">
   <h2 class="h6 mb-2{% if not level.title %} visually-hidden{% endif %}" id="levels-title">{% if level.title %}{{ level.title }} <span class="text-body-secondary fw-normal">{{ level.cards|length }}</span>{% else %}{{ level.name }}{% endif %}</h2>
-  {% for card in level.cards %}{% include "instances/level_row.html" with icon=level.icon %}{% endfor %}
+  {% if level.cards|length == 1 %}{% include "instances/level_row.html" with icon=level.icon card=level.cards.0 open=True %}{% else %}{% for card in level.cards %}{% include "instances/level_row.html" with icon=level.icon %}{% endfor %}{% endif %}
 </section>
 {% endif %}
 {% if heat.total %}{% include "instances/heatmap.html" %}{% endif %}
@@ -159,7 +159,7 @@
 <section class="card mt-3" data-widget="System events">
   <h2 class="card-header h6">{% trans "System events" %}</h2>
   <div class="table-responsive">
-    <table class="table table-hover align-middle mb-0" aria-label="{% trans "System events" %}">
+    <table class="table table-hover align-middle mb-0 table-stack stack-inset" aria-label="{% trans "System events" %}">
       <thead><tr>
         <th scope="col" class="ps-3">{% trans "Time" %}</th>
         <th scope="col" style="width: 28%">{% trans "Target" %}</th>
@@ -168,8 +168,8 @@
       <tbody>
       {% for at,subject,detail,warning in events %}
         <tr>
-          <td class="ps-3 small text-body-secondary text-nowrap">{{ at|when }}</td>
-          <td class="fw-semibold text-break">{{ subject }}</td>
+          <td class="ps-md-3 small text-body-secondary text-nowrap">{{ at|when }}</td>
+          <td class="fw-semibold text-break stack-first">{{ subject }}</td>
           <td class="pe-3 text-break {% if warning %}text-danger-emphasis{% endif %}">{{ detail|truncatechars:240 }}</td>
         </tr>
       {% empty %}<tr><td colspan="3" class="p-3">{% trans "No events yet." %}</td></tr>{% endfor %}

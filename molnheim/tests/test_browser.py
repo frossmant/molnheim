@@ -272,6 +272,29 @@ class BrowserTests(StaticLiveServerTestCase):
         self.assertEqual(cells.count(), head.count())
         self.assertEqual(page.problems, [])
 
+    def test_graphs_of_the_dashboard_are_folded_on_a_phone(self):
+        for name in ("kvm02", "kvm03"):  # more than one part
+            host = Compute.objects.create(name=name, hostname="localhost", type=CONN_SOCKET, login="", password="",
+                                          customer="Of " + name, datacenter="Site", cluster="Main")
+            HostSample.objects.create(compute=host, online=True, cpu=20, memory=40, storage=90)
+        page = self.open("phone")
+        page.goto(self.live_server_url + reverse("index"))
+        toggle, chart = page.locator(".level-toggle").first, page.locator(".level-chart").first
+        self.assertFalse(chart.is_visible())
+        toggle.click()
+        self.assertTrue(chart.is_visible())
+        self.assertGreater(page.evaluate("document.querySelector('.level-chart canvas').offsetHeight"), 50)
+        page.evaluate("foldLevels(document)")  # as when the dashboard is read again
+        self.assertEqual(toggle.get_attribute("aria-expanded"), "true")
+        toggle.click()
+        self.assertFalse(chart.is_visible())
+        self.assertEqual({key: value for key, value in page.evaluate(CHECK).items() if value}, {})
+        self.assertEqual(page.problems, [])
+        page = self.open("light")
+        page.goto(self.live_server_url + reverse("index"))
+        self.assertTrue(page.locator(".level-chart").first.is_visible())
+        self.assertFalse(page.locator(".level-toggle").first.is_visible())
+
     def test_the_dashboard_keeps_its_order(self):
         page = self.open("light")
         page.goto(self.live_server_url + reverse("index"))

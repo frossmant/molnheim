@@ -7,9 +7,11 @@ from django.contrib.auth.decorators import login_not_required
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.db import Error as DatabaseError
+from django.db.models import DurationField, ExpressionWrapper, F
 from django.http import Http404, JsonResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
+from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
@@ -128,12 +130,13 @@ def jobs(request):
     columns = [("kind", _("Job")), ("resource_label", _("Resource"))]
     if request.user.is_superuser:
         columns.append(("username", _("User")))
-    columns.extend([("created_at", _("Created")), ("started_at", _("Started")),
-                    ("finished_at", _("Finished")), ("state", _("State"))])
+    columns.extend([("created_at", _("Created")), ("ran", _("Duration")), ("state", _("State"))])
     sort = request.GET.get("sort", "-created_at")
     if sort not in {prefix + key for key, label in columns for prefix in ("", "-")}:
         sort = "-created_at"
     priority = Case(When(state__in=Operation.ACTIVE, then=0), default=1)
+    if sort.endswith("ran"):
+        qs = qs.annotate(ran=ExpressionWrapper(F("finished_at") - F("started_at"), DurationField()))
     qs = qs.order_by(priority, sort, "-pk")
     headers = []
     for key, label in columns:
@@ -157,6 +160,9 @@ def jobs(request):
         page = Paginator(qs, 50).get_page(request.GET.get("page"))
     link_resources(request.user, page.object_list)
     # the model for its datetimes, the serialized job for its labels
+    now = timezone.now()
+    for op in page.object_list:
+        op.until = op.finished_at or now  # one that runs: so far
     rows = [(op, OperationSerializer(op, context={"request": request}).data) for op in page.object_list]
     seen = last_seen()
     # a job the worker has to start, run or stop, not one a request runs (job_panel.js uses the same rule)

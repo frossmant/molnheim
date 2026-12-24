@@ -1,5 +1,5 @@
 {% load i18n common_tags %}{# a part of the level: its summary, a link to it but for the cluster shown itself, and its graphs (level_charts.js) #}
-<article class="level-row">
+<article class="level-row{% if open %} graphs-open{% endif %}" data-level="{{ card.name }}">
   {% if card.url %}<a class="level-card" href="{{ card.url }}">{% else %}<div class="level-card">{% endif %}
     <span class="level-head"><i class="bi bi-{{ icon }}" aria-hidden="true"></i><strong class="text-break">{{ card.name }}</strong>
       {% if card.use.unreachable %}<span class="vm-state vm-state-danger">{% blocktrans count counter=card.use.unreachable %}{{ counter }} host unreachable{% plural %}{{ counter }} hosts unreachable{% endblocktrans %}</span>
@@ -15,6 +15,7 @@
     {% include "instances/level_meter.html" with title=_("Storage space") value=card.use.storage used=card.use.used whole=card.use.capacity %}
     </span>
   {% if card.url %}</a>{% else %}</div>{% endif %}
+  {% if card.charts and not open %}<button type="button" class="btn btn-sm btn-outline-secondary level-toggle" aria-expanded="false"><i class="bi bi-graph-up" aria-hidden="true"></i> {% trans "Graphs" %}<span class="visually-hidden"> {{ card.name }}</span></button>{% endif %}
   {% for chart in card.charts %}
   {% if chart.metric == "cpu" %}{% trans "CPU" as title %}{% trans "used by the hosts" as about %}{% elif chart.metric == "memory" %}{% trans "Memory" as title %}{% trans "used on the hosts" as about %}{% elif chart.metric == "disk_io" %}{% trans "Disk I/O" as title %}{% trans "read and written by the VMs" as about %}{% else %}{% trans "Storage space" as title %}{% trans "used in the storage pools" as about %}{% endif %}
   <section class="level-chart">

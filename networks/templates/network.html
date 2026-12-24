@@ -220,7 +220,7 @@
                                     {{ lease.vm.name|default:"–" }}
                                 {% endif %}
                             </td>
-                            <td class="text-nowrap">
+                            <td class="text-nowrap" data-sort="{{ lease.expires|date:'U' }}">
                                 {% if lease.expires %}
                                     <div>{% blocktrans with time=lease.expires|timeuntil %}in {{ time }}{% endblocktrans %}</div>
                                     <div class="small text-body-secondary">{{ lease.expires|when }}</div>

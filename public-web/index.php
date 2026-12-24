@@ -3,18 +3,18 @@ declare(strict_types=1);
 require __DIR__ . '/inc/site.php';
 
 $levels = [
-    'dashboard' => ['All organizations', 'What every customer or department uses, side by side.', 'The dashboard with three organizations and the CPU, memory and storage each uses'],
+    'dashboard' => ['All organizations', 'What every customer or department uses, side by side.', 'The dashboard with three organizations and graphs of the CPU, memory and storage each uses'],
     'organization' => ['One organization', 'Its sites, and which of them is filling up.', 'An organization with its two sites'],
-    'site' => ['One site', 'The clusters in that data center.', 'A site with a production and a staging cluster'],
-    'cluster' => ['One cluster', 'Each host and its last 24 hours.', 'A cluster with the load of its three hosts'],
-    'vm' => ['One virtual machine', 'Its screen, load, disks and anything that needs a look.', 'A virtual machine with its screen, load and notifications'],
+    'site' => ['One site', 'The clusters in that data center, each with its load over the last day.', 'A site with a production and a staging cluster'],
+    'cluster' => ['One cluster', 'Its hosts, and which of their VMs are busy.', 'A cluster with graphs of its load and a heatmap of the virtual machines on its three hosts'],
+    'vm' => ['One virtual machine', 'Its screen, its load and anything that needs a look.', 'A virtual machine with its screen, load and notifications'],
 ];
 $work = [
     'Create' => 'Install from an ISO, clone a template, or start from a cloud image with a cloud-init template that installs packages and runs your commands at the first start.',
     'Reach' => 'Open the VNC, SPICE or serial console in the browser. Mount an ISO from the same window.',
     'Move' => 'Migrate a running VM to another host while it keeps working, with its disks if the hosts share no storage. Empty a host for maintenance, or balance a cluster.',
-    'Protect' => 'Back up on a schedule, full or incremental, and copy the newest backup to a second place. Molnheim can restore one every week and start it, so you know it works.',
     'Undo' => 'Take snapshots by hand or by schedule. Every saved setting of a VM is kept, so you can compare versions and roll one back.',
+    'Change' => 'Add a disk, more memory or another network card while the VM runs, where the guest can take it. Molnheim says what waits for the next start.',
     'Plan' => 'See a year of load for each VM, which ones are larger than they need to be, and when each storage pool will be full.',
 ];
 page_start('index.php', 'Molnheim: a web panel for KVM hosts', 'Molnheim is a self-hosted web panel for KVM and libvirt. Create virtual machines, open their consoles, migrate them and back them up from your browser.');
@@ -23,7 +23,7 @@ page_start('index.php', 'Molnheim: a web panel for KVM hosts', 'Molnheim is a se
   <div class="wide">
     <h1>Run all your KVM hosts from one browser tab</h1>
     <p class="lead">Molnheim is a self-hosted panel for libvirt. Create virtual machines, open their consoles, move them between hosts and back them up. It runs in one container and connects to the hosts you already have.</p>
-    <p class="actions"><a class="button" href="install.php">Install Molnheim</a> <a href="#levels">See how it works</a></p>
+    <p class="actions"><a class="button" href="install.php">Install Molnheim</a> <a href="tour.php">Take the tour</a></p>
     <img class="ship" src="<?= e(asset('img/ship.svg')) ?>" width="400" height="264" alt="">
   </div>
 </section>
@@ -53,6 +53,17 @@ page_start('index.php', 'Molnheim: a web panel for KVM hosts', 'Molnheim is a se
   </div>
 </section>
 
+<section class="feature">
+  <div class="wide">
+    <div>
+      <h2>Find the busy machine at a glance</h2>
+      <p>The heatmap has a tile for each VM, darker the more CPU or memory it uses. Amber and red mean it is close to its limit.</p>
+      <p>At the top you get the busiest VMs of all. Open an organization, a site or a cluster, and you get that one's.</p>
+    </div>
+    <figure class="screen"><?= screenshot('heatmap', 'A heatmap of 66 virtual machines, a few of them red and amber', '(min-width: 62rem) 46rem, 94vw') ?></figure>
+  </div>
+</section>
+
 <section class="work">
   <div class="wide">
     <h2>What you do with it</h2>
@@ -64,14 +75,37 @@ page_start('index.php', 'Molnheim: a web panel for KVM hosts', 'Molnheim is a se
   </div>
 </section>
 
-<section class="fixes">
+<section class="feature">
   <div class="wide">
     <div>
       <h2>It finds the problem and offers the fix</h2>
       <p>Molnheim reads the settings of every VM and looks for what slows it down or gets in the way later: an emulated network card, a disk that blocks snapshots, a missing guest agent.</p>
-      <p>Each finding comes with the change that solves it. You see the setting before and after, and what to check in the guest first. Then you apply it to one VM, or to all that have the same problem.</p>
+      <p>Most findings come with the change that solves them. You see the setting before and after, and what to check in the guest first. Then you apply it to one VM, or to all that have the same problem.</p>
+      <p>The rules are yours to change. Turn one off, or write one for your own setup.</p>
     </div>
     <figure class="screen"><?= screenshot('health', 'The Health page listing findings for two virtual machines, each with a Remediate button', '(min-width: 62rem) 46rem, 94vw') ?></figure>
+  </div>
+</section>
+
+<section class="feature turned tinted">
+  <div class="wide">
+    <div>
+      <h2>Backups you can trust</h2>
+      <p>Press Back up beside a VM, choose several, or put them on a schedule. Backups are full or incremental, and a running VM keeps running.</p>
+      <p>Molnheim can copy the newest one to a second place. It can also restore a few every week and start them, so you know that they work.</p>
+    </div>
+    <figure class="screen"><?= screenshot('backups', 'The virtual machines of a cluster with their restore points and a Back up button each', '(min-width: 62rem) 46rem, 94vw') ?></figure>
+  </div>
+</section>
+
+<section class="feature">
+  <div class="wide">
+    <div>
+      <h2>Hear about it where you already look</h2>
+      <p>Send events to Rocket.Chat, a webhook, e-mail, syslog or as SNMP traps. The webhook has a ready format for Slack and Mattermost.</p>
+      <p>Each target gets its own choice of events: a crashed VM, a full host, a failed backup, a migration, a sign-in. Limit it to some clusters or tags if you like.</p>
+    </div>
+    <figure class="screen"><?= screenshot('notifications', 'Four notification targets: e-mail, Rocket.Chat, syslog and SNMP', '(min-width: 62rem) 46rem, 94vw') ?></figure>
   </div>
 </section>
 

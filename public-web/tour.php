@@ -1,0 +1,50 @@
+<?php
+declare(strict_types=1);
+require __DIR__ . '/inc/site.php';
+
+// each picture of assets/img: what it shows, a few words about it, and the text for those who cannot see it
+$parts = [
+    'See the load' => [
+        'cluster' => ['A cluster', 'Its hosts\' CPU and memory over the last 24 hours, and its storage over the last 30 days.', 'A cluster with graphs of its CPU, memory and storage, and a heatmap of its virtual machines by host'],
+        'heatmap' => ['The busiest machines', 'Every VM as a tile, darker the busier it is. Switch between CPU and memory.', 'A heatmap of 66 virtual machines, a few of them red and amber'],
+        'forecast' => ['Storage forecast', 'When each pool will be full if it goes on growing like this, and which VMs grew the most.', 'A table of storage pools with the date each is expected to be full'],
+    ],
+    'Look after the machines' => [
+        'vm' => ['A virtual machine', 'Its screen, its load and what needs a look, on one page.', 'A virtual machine with its live screen, its load and its notifications'],
+        'settings' => ['Its settings', 'They open beside the page you were on. Each says whether it applies now or at the next start.', 'The settings of a virtual machine open in a panel beside its page'],
+        'remediate' => ['A fix before it is made', 'You see the old and the new value, and what to know about the guest first.', 'A dialog that changes a display adapter from Cirrus to VGA'],
+        'rules' => ['Rules of your own', 'Change what the Health page looks for, turn a rule off, or write one for your own setup.', 'The list of health rules, each with a switch, a severity and its fix'],
+    ],
+    'Keep them safe' => [
+        'backups' => ['Backups of a cluster', 'Back up one VM or several from the list, or put them on a schedule.', 'The virtual machines of a cluster with their restore points and a Back up button each'],
+        'notifications' => ['Where events go', 'As many targets as you need, each with its own events.', 'Four notification targets: e-mail, Rocket.Chat, syslog and SNMP'],
+        'rocketchat' => ['Which events go there', '29 events to choose from, for all hosts or only some clusters or tags.', 'The settings of a Rocket.Chat target beside the list of events'],
+    ],
+    'Run the panel' => [
+        'host' => ['Add a host', 'One form for SSH, TCP and TLS. It opens beside the list, and you can test an SSH connection before you save.', 'The form for a new host beside the list of hosts'],
+        'roles' => ['Roles', 'Use the ones that come with Molnheim, or make your own.', 'The list of roles and what each may do'],
+    ],
+];
+page_start('tour.php', 'A tour of Molnheim', 'Pictures of Molnheim: the dashboard and its heatmap, a virtual machine, health rules, backups, notifications and roles.');
+?>
+<article class="tour">
+  <div class="wide">
+    <h1>A tour of the panel</h1>
+    <p class="lead">Select a picture to see it in full size. The organizations and machines in them are invented.</p>
+    <?php foreach ($parts as $part => $pictures) { ?>
+    <section>
+      <h2><?= e($part) ?></h2>
+      <div class="gallery">
+        <?php foreach ($pictures as $name => [$title, $text, $alt]) {
+            $wide = count($pictures) % 2 === 1 && $name === array_key_first($pictures); ?>
+        <figure>
+          <a class="screen" href="<?= e(asset("img/$name-2000.webp")) ?>"><?= screenshot($name, $alt, $wide ? '(min-width: 80rem) 76rem, 94vw' : '(min-width: 62rem) 37rem, 94vw') ?></a>
+          <figcaption><strong><?= e($title) ?></strong> <?= e($text) ?></figcaption>
+        </figure>
+        <?php } ?>
+      </div>
+    </section>
+    <?php } ?>
+  </div>
+</article>
+<?php page_end();

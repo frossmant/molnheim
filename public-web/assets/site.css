@@ -48,7 +48,7 @@ p { margin:0; max-width:62ch; }
 .screen { margin:0; border-radius:.6rem; overflow:hidden; border:1px solid var(--line); background:#fff; }
 .sea .screen { border-color:#ffffff2e; }
 
-.levels, .work, .fixes, .access, .start { padding-block:clamp(4rem,9vw,8rem); }
+.levels, .work, .feature, .access, .start { padding-block:clamp(4rem,9vw,8rem); }
 .levels .lead { margin-top:1.1rem; }
 .drill { display:grid; gap:2rem; margin-top:clamp(2rem,4vw,3.5rem); }
 .drill fieldset { border:0; margin:0; padding:0; min-width:0; }
@@ -73,9 +73,16 @@ p { margin:0; max-width:62ch; }
 .work dd { margin:0; max-width:58ch; }
 @media (min-width:48rem) { .work dl > div { grid-template-columns:minmax(11rem,22rem) 1fr; align-items:baseline; } }
 
-.fixes .wide { display:grid; gap:2.5rem 4rem; align-items:center; }
-.fixes p { margin-top:1.2rem; max-width:44ch; }
-@media (min-width:62rem) { .fixes .wide { grid-template-columns:minmax(0,24rem) minmax(0,1fr); } }
+.feature .wide { display:grid; gap:2.5rem 4rem; align-items:center; }
+.feature p { margin-top:1.2rem; max-width:44ch; }
+.feature + .feature { padding-top:0; }
+.feature.tinted, .feature.tinted + .feature { padding-top:clamp(4rem,9vw,8rem); }
+.tinted { background:var(--sky-far); }
+@media (min-width:62rem) {
+    .feature .wide { grid-template-columns:minmax(0,24rem) minmax(0,1fr); }
+    .turned .wide { grid-template-columns:minmax(0,1fr) minmax(0,24rem); }
+    .turned .screen { order:-1; }
+}
 
 .access { background:var(--sea); color:#dcebf7; }
 .access h2 { color:#fff; max-width:20ch; }
@@ -101,7 +108,21 @@ code { font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace; font-size:.8
 .text li::marker { color:var(--orange); }
 .text :not(pre) > code { background:var(--sky-far); border:1px solid var(--line); border-radius:.2rem; padding:.05em .3em; }
 
+.tour { padding-block:clamp(2.5rem,6vw,5rem) clamp(4rem,8vw,7rem); }
+.tour h1 { font-size:clamp(2.4rem,1.6rem + 3vw,4rem); max-width:none; }
+.tour .lead { margin-top:1.4rem; }
+.tour section { margin-top:clamp(3rem,6vw,5rem); }
+.gallery { display:grid; gap:2.5rem 2rem; margin-top:1.75rem; }
+.gallery figure { margin:0; }
+.gallery .screen { display:block; }
+.gallery .screen:hover { border-color:var(--link); }
+.gallery figcaption { margin-top:.9rem; color:var(--quiet); line-height:1.45; max-width:58ch; }
+.gallery strong { display:block; color:var(--ink); font-size:1.2rem; font-weight:600; }
+/* the first of an odd number takes the whole width, so that none is left alone */
+@media (min-width:62rem) { .gallery { grid-template-columns:repeat(2,minmax(0,1fr)); } .gallery figure:first-child:nth-last-child(odd) { grid-column:1/-1; } }
+
 .bottom { border-top:1px solid var(--line); color:var(--quiet); font-size:1rem; }
 .bottom .wide { padding-block:2.5rem; display:grid; gap:.6rem; }
-@media (max-width:40rem) { .top nav { gap:.25rem 1.1rem; } .sky .wide { padding-bottom:10rem; } .ship { width:11rem; } .depth-1,.depth-2,.depth-3,.depth-4 { margin-left:calc(var(--d,1)*.5rem); } .depth-2 { --d:2; } .depth-3 { --d:3; } .depth-4 { --d:4; } }
+/* the button stands above the command there, not on it */
+@media (max-width:40rem) { .command pre { padding:3.4rem 1.35rem 1.15rem; } .top nav { gap:.25rem 1.1rem; } .sky .wide { padding-bottom:10rem; } .ship { width:11rem; } .depth-1,.depth-2,.depth-3,.depth-4 { margin-left:calc(var(--d,1)*.5rem); } .depth-2 { --d:2; } .depth-3 { --d:3; } .depth-4 { --d:4; } }
 @media (prefers-reduced-motion:reduce) { .ship { animation:none; } html { scroll-behavior:auto; } }

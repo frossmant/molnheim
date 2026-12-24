@@ -4,7 +4,7 @@ Plain PHP 8.1 or newer: no framework, no build step, no database. It sets no coo
 
 | | |
 |---|---|
-| `index.php`, `install.php`, `changelog.php`, `404.php` | The pages |
+| `index.php`, `tour.php`, `install.php`, `changelog.php`, `404.php` | The pages |
 | `inc/site.php` | The site's address, the link to the source, and the frame around every page |
 | `assets/` | Styles, script, font and pictures |
 

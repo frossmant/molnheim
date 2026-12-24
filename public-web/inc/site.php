@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 const SITE_URL = 'https://molnheim.kladhest.se/';
 const REPOSITORY = 'https://github.com/frossmant/molnheim';
-const PAGES = ['index.php' => 'Overview', 'install.php' => 'Install', 'changelog.php' => 'Changelog'];
+const PAGES = ['index.php' => 'Overview', 'tour.php' => 'Tour', 'install.php' => 'Install', 'changelog.php' => 'Changelog'];
 
 function e(string $text): string
 {

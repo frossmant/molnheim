@@ -42,6 +42,7 @@ GROUPS = [
         "host.usage": Event(21, _("Host short of CPU, memory or storage"), _("Above the limits of the Settings page's Monitoring tab."), WARNING, True),
         "host.hardware": Event(22, _("Host hardware fault"), _("A disk, a fan, a power supply, a temperature or its sensors."), CRITICAL, True),
         "host.patches": Event(24, _("Host misses new security patches"), _("As SUSE Multi-Linux Manager or Uyuni tells, when one is connected."), WARNING, True),
+        "vm.no_restart": Event(51, _("VM could not start on another host"), _("It is to, but no other host has its disks and networks. Asked every 15 minutes."), WARNING, True),
         "host.rescue": Event(50, _("VMs of a lost host started elsewhere, or not"), _("What the panel did when a host was lost, and why it did nothing."), CRITICAL, True),
         "host.saving": Event(47, _("Power saving needs a look"), _("A host did not shut down, did not start again, or its VMs did not come back."), WARNING, True),
         "cluster.patched": Event(25, _("Patching a cluster's hosts ended or stopped"), _("A round of Rolling maintenance that goes by itself."), WARNING, True),

@@ -4,7 +4,7 @@ A host that is lost: only after the panel and another host of the cluster have b
 its BMC says that its power is off, which the panel switches off for this. Whatever is missing for that, the panel does nothing and tells why: a VM that
 runs on two hosts destroys its disks. The checks of each VM (computes.lost.ready) come after it.
 
-A VM that crashes while its host runs on: it moves to another host and starts there, or starts where it was when it cannot move."""
+A VM that crashes while its host runs on: it starts where it was, or moves to another host and starts there, as its cluster or the VM says (Cluster.CRASHES)."""
 import logging
 import subprocess
 import threading
@@ -28,12 +28,12 @@ from operations.utils import said, say
 from vrtManager.connection import CONN_SSH
 from vrtManager.util import OperationError
 
-from . import bmc, focus, lost
+from . import bmc, elsewhere, failover, focus, lost
 from .models import Cluster, Compute
 from .remote import ssh, words
 
 logger = logging.getLogger(__name__)
-UNTIL = timedelta(hours=1)  # after a host was lost: later, whether its VMs are still wanted is for an administrator to say
+UNTIL = timedelta(hours=1)  # after a host is taken for lost: later, whether its VMs are still wanted is for an administrator to say
 TRIES, APART = 3, timedelta(minutes=5)  # starts of a VM of a lost host, and the time between two
 CRASHES, WITHIN = 3, 3600  # a VM that crashes more often than this in so many seconds is left off
 SEEN = 600  # seconds a reading of the running VMs holds for
@@ -127,7 +127,16 @@ def cut(host):
 def _placed(host, vms, tries, first):
     """{VM: host} and the names of those that go nowhere. first: those that get their room before the others."""
     peers, room = lost._others(None, host)
-    rows = lost.outlook(vms, {vm.uuid for vm in vms}, peers, room, None, alive=False, first={vm.pk for vm in first})
+    where = failover.Where([*peers, host], (Cluster.of(host) or Cluster()).failover)
+    fits = {}  # {host: the VMs whose disks and networks it has}, asked now
+    for peer in peers:
+        there = [vm for vm in vms if peer.pk in where.of(vm)]
+        try:
+            fits[peer.pk] = {pk for pk, why in elsewhere.ask(there, peer).items() if not why} if there else set()
+        except libvirtError as error:
+            logger.warning("%s could not be asked for disks: %s", peer.name, error)
+    rows = lost.outlook(vms, {vm.uuid for vm in vms}, peers, room, None, alive=False, first={vm.pk for vm in first},
+                        where=lambda vm: {pk for pk in where.of(vm) if vm.pk in fits.get(pk, ())})
     goes, nowhere = {}, []
     for vm in rows:
         target = next((pk for pk, _name, chosen in vm.choices if chosen), None)
@@ -136,7 +145,7 @@ def _placed(host, vms, tries, first):
             continue
         been = {pk for _at, pk in tries.get(vm.uuid, [])}
         if target in been:  # it did not start there: another host may take it
-            target = next((pk for pk, _name, _chosen in vm.choices if pk not in been and room[pk] >= vm.memory), target)
+            target = next((pk for pk, _name, _chosen in vm.choices if pk not in been and room[pk] >= vm.memory and vm.pk in fits.get(pk, ())), target)
         goes[vm.pk] = target
     return goes, nowhere
 
@@ -202,8 +211,9 @@ def follow(cluster, host, hosts, gone, vms, now):
         return False
     if not host.rescue.get("off"):
         others = [other for other in hosts if other.pk != host.pk and not other.maintenance and not other.read_only]
-        # a whole rack may be lost at once, where VMs start again in another one
-        same = {other.pk for other in others if cluster.other_rack and other.rack == host.rack}
+        # a whole group may be lost at once, when its VMs start again in others
+        near = failover.near(cluster.failover, host, hosts)
+        same = {other.pk for other in others if host.host_group and other.host_group == host.host_group and other.pk not in near}
         # with high availability for two hosts, two may be
         if sum(other.pk in gone and other.pk not in same and not other.off_since for other in others) >= (cluster.tolerate if cluster.goal == Cluster.ALL else 1):
             raise No(gettext_noop("More hosts of the cluster do not answer than it is to bear. The fault may be in the network, so nothing was started elsewhere."))
@@ -230,7 +240,7 @@ def hosts_of(cluster, hosts, followers, now):
     soon = False
     for host in hosts:
         since = gone.get(host.pk)
-        if since is None or now - since < lost.GONE_FOR or now - since > UNTIL or host.off_since or host.read_only or host.maintenance and not host.rescue.get("off"):
+        if since is None or now - since < timedelta(minutes=cluster.lost_after) or now - since > timedelta(minutes=cluster.lost_after) + UNTIL or host.off_since or host.read_only or host.maintenance and not host.rescue.get("off"):
             continue
         ran = set(lost._ran(host))
         if vms := [vm for vm in followers if vm.compute_id == host.pk and vm.uuid in ran]:
@@ -251,7 +261,7 @@ def stopped(state, reason):
 
 def failed_start(vm, state, reason):
     """Whether it is off since the panel moved it to start it again, and it did not start: the new host knows of no crash."""
-    row = Operation.objects.filter(kind__in=KINDS, resource=claims.instance_key(vm.uuid)).exclude(state__in=Operation.ACTIVE).order_by("-pk").first()
+    row = Operation.objects.filter(kind__in=KINDS, resource=claims.instance_key(vm.uuid)).exclude(state__in=Operation.ACTIVE).order_by("-created_at").first()
     return state == VIR_DOMAIN_SHUTOFF and reason != VIR_DOMAIN_SHUTOFF_SHUTDOWN and row is not None and row.state == Operation.FAILED and bool(row.intent.get("starting"))
 
 
@@ -261,12 +271,14 @@ def _target(vm):
     from .reach import Reach
 
     peers, room = lost._others(None, vm.compute)
+    where = failover.Where([*peers, vm.compute], (Cluster.of(vm.compute) or Cluster()).failover).of(vm)
+    peers = [peer for peer in peers if peer.pk in where]
     reach, apart = Reach(None), Apart.read()
     fits = [peer.pk for peer in peers if room[peer.pk] >= vm.info[1] and reach.refusal(vm, peer) is None] if vm.info else []
     return min(fits, key=lambda pk: (apart.clashes(vm.pk, pk), -room[pk], pk), default=None)
 
 
-def vms_of(cluster, hosts, followers, now):
+def vms_of(cluster, hosts, crashing, now):
     from instances.utils import host_domain_states
 
     tick, before = int(now.timestamp()), cluster.restarts
@@ -275,7 +287,7 @@ def vms_of(cluster, hosts, followers, now):
     asked = [host for host in hosts if not host.maintenance and not host.read_only]
     open_, down = set(before.get("down", [])), []  # those the panel is starting again
     states, running, user = host_domain_states(asked), [], None
-    for vm in followers:
+    for vm, answer in crashing:
         host = next((host for host in asked if host.pk == vm.compute_id), None)
         if host is None:
             continue
@@ -303,7 +315,10 @@ def vms_of(cluster, hosts, followers, now):
                     event="vm.fault", vm=vm, path=f"/instances/{vm.pk}/")
             continue
         try:
-            target = _target(vm) if len(times) % 2 == 0 else None
+            last = Operation.objects.filter(kind__in=KINDS, resource=claims.instance_key(vm.uuid)).order_by("-created_at").first() if times else None
+            away = answer == Cluster.AWAY or answer == Cluster.HERE_FIRST and times
+            # one that could not move, or not start there, starts where it is
+            target = _target(vm) if away and not (last and last.kind == "instance.restart_elsewhere" and last.state == Operation.FAILED) else None
             kind, raw = ("instance.restart_elsewhere", {"instance": vm.pk, "source": host.pk, "target": target}) if target else ("instance.restart_here", {"instance": vm.pk})
             jobs.submit(kind, user, raw, f"crash-{vm.pk}-{tick}")
         except claims.Busy:
@@ -316,7 +331,8 @@ def vms_of(cluster, hosts, followers, now):
 
 def refuse_stale(vm):
     """The job's own look, as it runs: whether the VM is still down by a crash, and still to be started again."""
-    if not focus.restarted([vm.compute]).filter(pk=vm.pk).exists():
+    cluster = Cluster.of(vm.compute)
+    if cluster is None or vm.pk not in {one.pk for one, _answer in focus.crashing(cluster, [vm.compute])}:
         raise OperationError(gettext_noop("The VM is no longer one to start again after a crash."))
     state, reason = vm.proxy.instance.state()[:2]
     if not stopped(state, reason) and not failed_start(vm, state, reason):
@@ -335,8 +351,8 @@ def step_all():
                 continue
             followers = list(focus.restarted(hosts))
             soon |= hosts_of(cluster, hosts, followers, now)
-            if followers:
-                vms_of(cluster, hosts, followers, now)
+            if crashing := focus.crashing(cluster, hosts):
+                vms_of(cluster, hosts, crashing, now)
             elif cluster.restarts:
                 Cluster.objects.filter(pk=cluster.pk).update(restarts={})
         except Exception:  # one cluster's does not keep another's VMs off

@@ -30,6 +30,20 @@ def chosen(data):
     return goal
 
 
+def options(data):
+    """{field: value} of what a form sent of when a host is lost and what is done with a VM that crashes; raises ValidationError."""
+    found = {}
+    if "on_crash" in data:
+        if data["on_crash"] not in dict(Cluster.CRASHES):
+            raise ValidationError(_("Choose what is done when a VM crashes."))
+        found["on_crash"] = data["on_crash"]
+    if "lost_after" in data:
+        if not data["lost_after"].isdecimal() or not 3 <= int(data["lost_after"][:9]) <= 240:
+            raise ValidationError(_("A host is lost after 3 to 240 minutes."))
+        found["lost_after"] = int(data["lost_after"])
+    return found
+
+
 def measured(hosts):
     """{host: (its memory in bytes, its CPUs)} as the monitor read them last."""
     from instances.models import HostSample
@@ -61,7 +75,7 @@ def alone(hosts, found):
         other.pk != host.pk and other.pk in found and equal(found[host.pk], found[other.pk]) for other in hosts)]
 
 
-def check(goal, hosts, other_rack=False, tolerate=1):
+def check(goal, hosts, failover=None, tolerate=1):
     """Refuses hosts that high availability cannot be promised with. None at all are no fault: they may come later."""
     if goal != Cluster.ALL or not hosts:
         return
@@ -71,7 +85,7 @@ def check(goal, hosts, other_rack=False, tolerate=1):
     if single := alone(hosts, found):
         raise ValidationError(_("High availability needs another host with the same memory and CPUs for each host. These have none: %(hosts)s") % {
             "hosts": ", ".join(f"{host.name} ({size(found[host.pk])})" for host in single)})
-    lacking = spare.lacking(hosts, other_rack=other_rack, tolerate=tolerate)
+    lacking = spare.lacking(hosts, failover=failover or {}, tolerate=tolerate)
     if lacking is None:
         raise ValidationError(_("High availability needs all hosts of the cluster to answer, so that the room for their VMs can be checked."))
     if lacking:
@@ -101,6 +115,9 @@ def unequal():
 def ask_again(cluster):
     """What was found of its hosts was of other VMs: they are asked again at the worker's next pass."""
     Compute.objects.filter(pk__in=[host.pk for host in members(cluster)]).update(loss={}, loss_accepted="")
+    from instances.models import Instance
+
+    Instance.objects.filter(compute__in=members(cluster)).exclude(elsewhere={}).update(elsewhere={})
 
 
 def give(cluster, goal):
@@ -134,6 +151,14 @@ def restarted(hosts):
     return Instance.objects.filter(wanted, compute__in=hosts, is_template=False).order_by("name")
 
 
+def crashing(cluster, hosts):
+    """[(VM, Cluster.CRASHES)]: the VMs of the cluster that are started again when they crash, and how. One that is to stay on its host starts there."""
+    from instances.models import Instance
+
+    vms = Instance.objects.filter(compute__in=hosts, is_template=False) if cluster.goal == Cluster.ALL else restarted(hosts)
+    return [(vm, Cluster.HERE if vm.remote_restart is False else vm.on_crash or cluster.on_crash) for vm in vms.order_by("name")]
+
+
 def staying(hosts):
     from instances.models import Instance
 
@@ -144,10 +169,30 @@ CHOICES = {"policy": None, "on": True, "stay": False}  # what a VM's form sends
 AUDITED = {None: "as the cluster policy", True: "on", False: "stay on its host"}
 
 
-def set_restart(request, vms, wanted):
-    """Whether these VMs are started on another host, a value of CHOICES; how many it changed. Raises ValidationError when high availability would
-    not have room for them."""
-    changed = [vm for vm in vms if vm.remote_restart != wanted]
+def own_answers(data, vm):
+    """{field: value} of the host a form chose for the VM alone and what is done when it crashes; raises ValidationError."""
+    from .apart import forbidden
+
+    found = {}
+    if "on_crash" in data:
+        if data["on_crash"] not in ("", *dict(Cluster.CRASHES)):
+            raise ValidationError(_("Choose what is done when a VM crashes."))
+        found["on_crash"] = data["on_crash"]
+    if "failover_host" in data:
+        host = next((host for host in [vm.compute, *beside(vm.compute)] if str(host.pk) == data["failover_host"]), None)
+        if data["failover_host"] and host is None:
+            raise ValidationError(_("Choose a host of the cluster."))
+        if host and (rule := forbidden(vm.pk, host)):
+            raise ValidationError(_("The rule %(rule)s does not let the VM run on %(host)s") % {"rule": rule.name, "host": host.name})
+        found["failover_host_id"] = host.pk if host else None
+    return found
+
+
+def set_restart(request, vms, wanted, **more):
+    """Whether these VMs are started on another host, a value of CHOICES; more: their failover_host_id and on_crash. How many it changed. Raises
+    ValidationError when high availability would not have room for them."""
+    values = {"remote_restart": wanted, **more}
+    changed = [vm for vm in vms if any(getattr(vm, name) != value for name, value in values.items())]
     clusters = {Cluster.of(host) for host in {vm.compute for vm in changed}} - {None}
     if wanted is not False:
         for cluster in clusters:
@@ -158,12 +203,19 @@ def set_restart(request, vms, wanted):
             if spare.short(*found, rules):
                 continue  # it is not kept now either
             rules.stay -= {vm.uuid for vm in changed}
+            if "failover_host_id" in more:
+                rules.own |= {vm.uuid: more["failover_host_id"] or vm.compute_id for vm in changed}
             if spare.short(*found, rules):
                 raise ValidationError(_("The cluster is for high availability, and has no room on the other hosts for what is to follow the policy now: %(vms)s") % {
-                    "vms": ", ".join(sorted(vm.name for vm in changed if vm.remote_restart is False and cluster.contains(vm.compute)))})
+                    "vms": ", ".join(sorted(vm.name for vm in changed if cluster.contains(vm.compute)))})
     for vm in changed:
-        with audit_vm(request, vm, f"remote restart: {AUDITED[wanted]}"):
-            type(vm).objects.filter(pk=vm.pk).update(remote_restart=wanted)
+        said = AUDITED[wanted]
+        if more.get("failover_host_id"):
+            said += f", on {Compute.objects.get(pk=more['failover_host_id']).name}"
+        if more.get("on_crash"):
+            said += f", after a crash: {more['on_crash']}"
+        with audit_vm(request, vm, f"remote restart: {said}"):
+            type(vm).objects.filter(pk=vm.pk).update(**values)
     for cluster in clusters:
         ask_again(cluster)
     return len(changed)
@@ -177,11 +229,16 @@ def save(request, cluster_id):
         goal, hosts, tolerate = chosen(request.POST), members(cluster), request.POST.get("tolerate", str(cluster.tolerate))
         if tolerate not in [str(count) for count in range(1, max(2, min(len(hosts), 4)))]:
             raise ValidationError(_("Choose how many hosts may be lost at once: fewer than the cluster has."))
-        check(goal, hosts, cluster.other_rack, int(tolerate))
+        check(goal, hosts, cluster.failover, int(tolerate))
+        more = options(request.POST)
     except ValidationError as error:
         messages.error(request, " ".join(error.messages))
     else:
-        with audit(request, None, f"Cluster {cluster}", words(goal) + (f", {tolerate} hosts may be lost" if goal == Cluster.ALL and tolerate != "1" else "")), transaction.atomic():
+        said = [words(goal), *([f"{tolerate} hosts may be lost"] if goal == Cluster.ALL and tolerate != "1" else []),
+                *([f"lost after {more['lost_after']} minutes"] if more.get("lost_after", cluster.lost_after) != cluster.lost_after else []),
+                *([f"after a crash: {more['on_crash']}"] if more.get("on_crash", cluster.on_crash) != cluster.on_crash else [])]
+        with audit(request, None, f"Cluster {cluster}", ", ".join(said)), transaction.atomic():
+            Cluster.objects.filter(pk=cluster.pk).update(**more)
             if cluster.tolerate != int(tolerate):
                 Cluster.objects.filter(pk=cluster.pk).update(tolerate=int(tolerate))
                 ask_again(cluster)

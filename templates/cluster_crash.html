@@ -1,0 +1,9 @@
+{# what is done when a VM of the cluster crashes, and how long a host is waited for (computes.rescue) #}
+{% load i18n %}<div class="row g-3 my-1">
+<div class="col-md-7"><label class="form-label" for="{{ at }}-on-crash">{% trans "A VM that crashes starts again" %}</label>
+<select class="form-select" id="{{ at }}-on-crash" name="on_crash">{% for value, name in crashes %}<option value="{{ value }}"{% if value == on_crash %} selected{% endif %}>{{ name }}</option>{% endfor %}</select>
+<div class="form-text">{% trans "Of the VMs that the policy starts again. A VM can have its own answer in its settings." %}</div></div>
+<div class="col-md-5"><label class="form-label" for="{{ at }}-lost-after">{% trans "A host is lost after" %}</label>
+<div class="input-group"><input class="form-control" type="number" id="{{ at }}-lost-after" name="lost_after" value="{{ lost_after }}" min="3" max="240" required><span class="input-group-text">{% trans "minutes" %}</span></div>
+<div class="form-text">{% trans "Longer than your hosts take to restart. Then it is switched off and its VMs start elsewhere." %}</div></div>
+</div>

@@ -88,7 +88,12 @@ class Cluster(Model):
     goal = CharField(max_length=5, choices=GOALS, default=FULL, editable=False)
     automation = JSONField(default=dict, editable=False)
     tolerate = PositiveIntegerField(default=1, editable=False)  # hosts that may be lost at once with high availability (computes.spare)
-    other_rack = BooleanField(default=False, editable=False)  # VMs start again only in another rack than the host's that was lost
+    failover = JSONField(default=dict, editable=False)  # {group of hosts: [the groups its VMs start again in]}; one without an entry: any host (computes.failover)
+    lost_after = PositiveIntegerField(default=15, editable=False)  # minutes without an answer until a host's VMs are started elsewhere (computes.rescue)
+    HERE_FIRST, HERE, AWAY = "first", "here", "away"  # what is done with a VM that crashes
+    CRASHES = ((HERE_FIRST, _("On its host first, then on another")), (HERE, _("On its host only")),
+               (AWAY, _("On another host at once")))
+    on_crash = CharField(max_length=5, choices=CRASHES, default=HERE_FIRST, editable=False)
     # {at, running: [uuid], down: [uuid, of those being started again], crashes: {uuid: [when it was started again]}} (computes.rescue)
     restarts = JSONField(default=dict, editable=False)
     placement_rule = CharField(max_length=12, choices=POLICIES, default="balanced", editable=False)
@@ -125,22 +130,22 @@ class Cluster(Model):
 
 
 class ApartRule(Model):
-    """Where VMs of a cluster run (computes.apart): on different hosts, as two domain controllers, or in different racks; on the same host, as an
-    application and its database; or only on some hosts or racks."""
+    """Where VMs of a cluster run (computes.apart): on different hosts, as two domain controllers, or in different groups; on the same host, as an
+    application and its database; or only on some hosts or groups."""
 
-    HOSTS, RACKS, TOGETHER, PREFER, ONLY, NEVER = "hosts", "racks", "together", "prefer", "only", "never"
-    KINDS = ((HOSTS, _("On different hosts")), (RACKS, _("In different racks")), (TOGETHER, _("Together on one host")),
-             (PREFER, _("Preferably on some hosts or racks")), (ONLY, _("Only on some hosts or racks")), (NEVER, _("Never on some hosts or racks")))
-    MUST, NAMED = (ONLY, NEVER), (PREFER, ONLY, NEVER)  # those refused elsewhere, and those that name hosts or racks
+    HOSTS, GROUPS, TOGETHER, PREFER, ONLY, NEVER = "hosts", "groups", "together", "prefer", "only", "never"
+    KINDS = ((HOSTS, _("On different hosts")), (GROUPS, _("In different groups")), (TOGETHER, _("Together on one host")),
+             (PREFER, _("Preferably on some hosts or groups")), (ONLY, _("Only on some hosts or groups")), (NEVER, _("Never on some hosts or groups")))
+    MUST, NAMED = (ONLY, NEVER), (PREFER, ONLY, NEVER)  # those refused elsewhere, and those that name hosts or groups
     cluster = ForeignKey(Cluster, on_delete=CASCADE, related_name="apart_rules")
     name = CharField(max_length=80)
     instances = ManyToManyField("instances.Instance", related_name="apart_rules")
     kind = CharField(max_length=8, choices=KINDS, default=HOSTS, editable=False)
     hosts = ManyToManyField("computes.Compute", related_name="+")  # of the kinds NAMED
-    racks = JSONField(default=list, editable=False)  # also of these
+    groups = JSONField(default=list, editable=False)  # also of these
 
     def names(self, host):
-        return bool(host.rack) and host.rack in self.racks or any(host.pk == other.pk for other in self.hosts.all())
+        return bool(host.host_group) and host.host_group in self.groups or any(host.pk == other.pk for other in self.hosts.all())
 
     def allows(self, host):
         return self.kind not in self.MUST or self.names(host) == (self.kind == self.ONLY)
@@ -265,8 +270,8 @@ class Compute(Model):
     bmc_password = SealedField(_("BMC password"), max_length=64, blank=True, default="")
     # since when it is off because the panel was asked to switch it off (computes.hostpower): that is no fault to tell of
     off_since = DateTimeField(null=True, blank=True, editable=False)
-    # the rack, or any other name for hosts that may fail together (computes.apart)
-    rack = CharField(max_length=40, blank=True, default="", editable=False)
+    # hosts of a cluster with the same name here are a group (computes.failover, computes.apart)
+    host_group = CharField(max_length=40, blank=True, default="", editable=False)
     # what the panel does since the host was lost: {since, off: when its power was off, tries: {uuid: [[at, target]]}, message} (computes.rescue)
     rescue = JSONField(default=dict, editable=False)
     # the VMs that fitted on no other host when that was last asked, and those an administrator accepted (computes.lost)

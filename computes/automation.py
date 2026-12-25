@@ -85,7 +85,7 @@ def evaluate(cluster, owner, now):
         config["status"] = gettext_noop("Paused · incomplete VM inventory")
         return config
     if config.get("recover"):
-        elsewhere = set(focus.restarted(members).values_list("pk", flat=True)) if len(members) > 1 else set()  # computes.rescue starts those again
+        elsewhere = {vm.pk for vm, _answer in focus.crashing(cluster, members)} if len(members) > 1 else set()  # computes.rescue starts those again
         for vm in guests:
             if not eligible(vm) or not vm.info or vm.pk in elsewhere:
                 continue

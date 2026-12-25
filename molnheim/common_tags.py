@@ -276,4 +276,6 @@ def cluster_focus(at, cluster=None, data=None):
     from computes.models import Cluster
 
     goal = data["goal"] if data and "goal" in data else cluster.goal if cluster else Cluster.FULL
-    return {"at": at, "goals": Cluster.GOALS, "goal": goal}
+    kept = cluster or Cluster()
+    return {"at": at, "goals": Cluster.GOALS, "goal": goal, "crashes": Cluster.CRASHES, "on_crash": (data or {}).get("on_crash", kept.on_crash),
+            "lost_after": (data or {}).get("lost_after", kept.lost_after)}

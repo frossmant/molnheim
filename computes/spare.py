@@ -9,6 +9,7 @@ from lxml import etree
 
 from vrtManager import util
 
+from .failover import Where
 from .models import Cluster, Compute
 
 OWN = 1 << 20  # KiB of memory left to a host
@@ -58,19 +59,18 @@ def fit(needs, rooms):
 
 
 class Rules:
-    """What says where the VMs of these hosts may start again: which stay, the cluster's racks and the placement rules."""
+    """What says where the VMs of these hosts may start again: which stay, the hosts chosen for single ones, the cluster's groups and the placement rules."""
 
-    def __init__(self, hosts, other_rack=None, tolerate=None):
+    def __init__(self, hosts, failover=None, tolerate=None):
         from instances.models import Instance
 
         from .models import ApartRule
 
         self.stay = staying(hosts)
         cluster = Cluster.of(hosts[0]) if hosts else None
-        if other_rack is None:
-            other_rack = bool(cluster) and cluster.other_rack
         self.tolerate = tolerate or (cluster.tolerate if cluster else 1)
-        self.near = {host.pk: {other.pk for other in hosts if other.pk != host.pk and not (other_rack and other.rack == host.rack)} for host in hosts}
+        self.where = Where(hosts, failover)
+        self.own = {uuid: pk for uuid, pk in Instance.objects.filter(compute__in=hosts, failover_host__in=hosts).values_list("uuid", "failover_host")}
         self.only, self.together = {}, []
         known = set(Instance.objects.filter(compute__in=hosts).values_list("uuid", flat=True))
         for rule in ApartRule.objects.filter(kind__in=(*ApartRule.MUST, ApartRule.TOGETHER), instances__compute__in=hosts).distinct().prefetch_related("instances", "hosts"):
@@ -82,14 +82,19 @@ class Rules:
             for uuid in uuids:
                 self.only[uuid] = self.only.get(uuid, allowed) & allowed
 
+    def hosts(self, uuid, pk):
+        """Those it may start on, of those its rules allow."""
+        near = {self.own[uuid]} if self.own.get(uuid, pk) != pk else self.where.near[pk]
+        return near & self.only.get(uuid, near)
+
     def bound(self, uuid, pk, lost=()):
-        return uuid in self.only and not (self.only[uuid] - {pk, *lost})
+        chosen = self.own.get(uuid, pk)
+        return uuid in self.only and not (self.only[uuid] - {pk, *lost}) or chosen != pk and (chosen in lost or not self.hosts(uuid, pk))
 
     def needs(self, pk, guests, lost=()):
         """[(memory, the hosts it may go to)] of a host's VMs; those that belong together are one. One that a rule keeps on this host, or on those lost
         with it, is as one that stays."""
-        near = self.near[pk] - set(lost)
-        rows = {uuid: (need, near & self.only.get(uuid, near)) for uuid, need in guests.items() if uuid not in self.stay and not self.bound(uuid, pk, lost)}
+        rows = {uuid: (need, self.hosts(uuid, pk) - set(lost)) for uuid, need in guests.items() if uuid not in self.stay and not self.bound(uuid, pk, lost)}
         for team in self.together:
             here = sorted(team & rows.keys())
             for uuid in here[1:]:

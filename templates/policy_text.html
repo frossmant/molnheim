@@ -1,8 +1,8 @@
 {# what a cluster's policy (computes.focus) means: in planned work, when a VM or a host crashes, and what it asks of the hosts #}
 {% load i18n %}{% if policy == "full" %}<span class="d-block">{% trans "The hosts may be filled. They may differ." %}</span>
 <span class="d-block"><strong>{% trans "Planned work:" %}</strong> {% trans "VMs move live to other hosts as far as there is room." %}</span>
-<span class="d-block"><strong>{% trans "A VM or a host crashes:" %}</strong> {% trans "Only VMs with remote restart turned on are started again on another host, if there is room. The others wait." %}</span>
+<span class="d-block"><strong>{% trans "A VM or a host crashes:" %}</strong> {% trans "Only VMs with remote restart turned on are started again, if there is room. The others wait." %}</span>
 {% elif policy == "all" %}<span class="d-block">{% trans "The VMs of any one host always have room on the others: what would take that room is refused. Each host needs an equal: another with the same memory and CPUs." %}</span>
 <span class="d-block"><strong>{% trans "Planned work:" %}</strong> {% trans "A host can be emptied: its VMs move live to other hosts without a stop." %}</span>
-<span class="d-block"><strong>{% trans "A VM or a host crashes:" %}</strong> {% trans "The VMs stop, and the panel starts them again on another host within some minutes. A VM can be set to stay on its host instead." %}</span>
+<span class="d-block"><strong>{% trans "A VM or a host crashes:" %}</strong> {% trans "The VMs stop, and the panel starts them again: on another host when theirs is lost. A VM can be set to stay on its host instead." %}</span>
 {% endif %}

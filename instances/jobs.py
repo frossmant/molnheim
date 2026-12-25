@@ -32,7 +32,7 @@ from vrtManager.storage import FILE_POOL_TYPES
 
 from accounts.models import UserInstance, UserSSHKey
 from appsettings.settings import app_settings
-from computes import automation, lost, patch_rounds, powersave, rescue, spare
+from computes import automation, elsewhere, lost, patch_rounds, powersave, rescue, spare
 from computes.models import Compute
 from instances import addresses, snooze, summary, utils
 from instances.activity import require_idle
@@ -2310,6 +2310,7 @@ class RestartElsewhere(MigrateInstance):
 
 register_periodic(automation.run)
 register_periodic(rescue.run)
+register_periodic(elsewhere.run)
 register_periodic(patch_rounds.run)
 register_periodic(powersave.run)
 register_periodic(lost.run)

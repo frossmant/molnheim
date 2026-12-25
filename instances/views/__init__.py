@@ -15,7 +15,7 @@ from appsettings.settings import app_settings
 from computes import focus
 from computes import inventory as fleet_tree
 from computes.forms import TagsForm
-from computes.models import Compute, Tag
+from computes.models import Cluster, Compute, Tag
 from computes.validators import validate_hostname, validate_login
 from computes.utils import (
     libvirt_compute_lock,
@@ -73,7 +73,6 @@ def new_vm(request):
     """The first step of a new VM: its host."""
     computes = list(_listed_computes(request.user, Compute.objects.order_by("name")))
     from computes.apart import unwanted
-    from computes.models import Cluster
     from computes.views import read_hosts
 
     computes = fleet_tree.scoped(request, computes)
@@ -619,8 +618,8 @@ def _instance_page(request, pk, instance, compute, restart_context=None):
         "userinstances": userinstances,
         "can_see_details": "details" in rights,
         # the notifications under the overview's meters (instances/notifications.html)
-        "beside": focus.beside(compute) if request.user.is_superuser else [], "available": focus.available(compute),
-        "restart_state": restart_state, "restart_gaps": [text for good, text in restart_state if not good],
+        "beside": focus.beside(compute) if request.user.is_superuser else [], "crashes": Cluster.CRASHES, "available": focus.available(compute),
+        "restart_state": restart_state, "restart_gaps": [text for good, text in restart_state if good is False],
         "service_checks": instance.service_checks.all(),
         "notice_count": len(recommendations) + bool(agent_issue) + show_snapshot_warning
         + bool("details" in rights and not instance.is_template and instance.config_drift),
@@ -1392,7 +1391,7 @@ def set_remote_restart(request, pk):
         messages.error(request, _("Remote restart needs a second host in the cluster."))
     else:
         try:
-            focus.set_restart(request, [instance], focus.CHOICES[choice])
+            focus.set_restart(request, [instance], focus.CHOICES[choice], **focus.own_answers(request.POST, instance))
         except ValidationError as error:
             messages.error(request, " ".join(error.messages))
     return _back(request, pk, "options")

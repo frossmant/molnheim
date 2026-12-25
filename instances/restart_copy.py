@@ -272,7 +272,15 @@ def state(vm):
         rows.append((False, told(copy.error)))
     if why := stays(saved.xml, vm.uuid):
         rows.append((False, why))
-    if not focus.beside(vm.compute):
+    beside = {str(host.pk): host.name for host in focus.beside(vm.compute)}
+    answers = {pk: why for pk, why in vm.elsewhere.get("hosts", {}).items() if pk in beside}
+    if fine := [beside[pk] for pk, why in answers.items() if not why]:
+        rows.append((True, _("Its disks and networks are there on: %(hosts)s") % {"hosts": ", ".join(sorted(fine))}))
+    # while one host has all, another that does not is worth knowing and no more
+    rows += [(None if fine else False, told(why)) for why in answers.values() if why]
+    if vm.elsewhere and not answers:
+        rows.append((False, _("No host of the cluster is chosen for it")))
+    if not beside:
         rows.append((False, _("Remote restart needs a second host in the cluster.")))
     if not bmc.known(vm.compute):
         rows.append((False, _("Its host has no BMC address: if the host is lost, you start the VM on another one yourself")))

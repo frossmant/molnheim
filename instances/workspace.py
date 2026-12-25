@@ -523,10 +523,10 @@ def placement(request):
         after = {host.pk: host for host in ([] if selected and mode != "edit" else focus.members(there) if there else [])} | {host.pk: host for host in members}
         try:
             if mode == "edit" and "goal" in data:
-                wanted = focus.chosen(data)
+                wanted, options = focus.chosen(data), focus.options(data)
             goal = wanted if wanted else there.goal if there else Cluster.FULL
             if mode != "edit" or goal != selected.goal:  # an old fault, which Health tells of, does not stop another change
-                focus.check(goal, list(after.values()), bool(there) and there.other_rack, there.tolerate if there else 1)
+                focus.check(goal, list(after.values()), there.failover if there else {}, there.tolerate if there else 1)
         except forms.ValidationError as error:
             form.add_error("cluster" if mode == "edit" else "hosts", error)
         if form.is_valid():
@@ -543,6 +543,7 @@ def placement(request):
                     Cluster.objects.filter(pk=selected.pk).update(**changes)
                     if wanted:
                         focus.give(selected, wanted)
+                        Cluster.objects.filter(pk=selected.pk).update(**options)
                     for host in hosts:
                         if selected.contains(host) and host.pk not in member_ids:
                             with audit(request, host, f"Host {host.name}", f"remove from {selected}") as entry:

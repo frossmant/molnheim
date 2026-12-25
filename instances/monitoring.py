@@ -16,7 +16,7 @@ from django.utils import timezone
 from libvirt import VIR_CONNECT_LIST_STORAGE_POOLS_ACTIVE, libvirtError
 
 from appsettings.models import AppSettings
-from computes import diagnostics, hardware, writeback
+from computes import diagnostics, hardware, lost, writeback
 from computes.models import Compute
 from operations.alerts import alert
 from operations.utils import say
@@ -104,7 +104,8 @@ def update_alarms(host, sample, conditions, observed):
     active = {a.condition: a for a in HostAlarm.objects.filter(compute=host, resolved_at=None)}
     recovered = []
     for key, alarm in active.items():
-        measured = key in observed or (key.startswith("fault:") and "faults" in observed)
+        kind = key.partition(":")[0]
+        measured = key in observed or (kind == "fault" and "faults" in observed) or (kind == "found" and "found" in observed)
         if measured and key not in conditions:
             alarm.resolved_at = sample.at
             alarm.save(update_fields=["resolved_at"])
@@ -134,7 +135,7 @@ def record(host, values, sensors=None):
     readings = sensors.get("readings", [])
     hottest = max((r["value"] for r in readings if r["unit"] == "°C" and r["value"] is not None), default=None)
     alarms = [r for r in readings if r["alarm"]]
-    if alarms or sensors.get("error") or sensors.get("faults"):
+    if alarms or sensors.get("error") or sensors.get("faults") or sensors.get("problems"):
         warnings.append("hardware")
     sample = HostSample.objects.create(compute=host, online=online, warnings=warnings, hardware=sensors, temperature=hottest, **values)
     if online:
@@ -154,6 +155,10 @@ def record(host, values, sensors=None):
             observed.add("faults")
         for fault in sensors.get("faults", []):
             conditions[hardware_key("fault", fault)] = fault
+        if "problems" in sensors:
+            observed.add("found")
+        for what, text in sensors.get("problems", []):
+            conditions[hardware_key("found", what)] = text
         for reading in readings:
             key = hardware_key("sensor", reading["source"], reading["name"])
             observed.add(key)
@@ -273,13 +278,14 @@ def sample():
             if answered:
                 sample_guests(host, busy)
                 usage.note_pools(host)
+                lost.note(host)
                 order.note(host)
         except Exception as error:
             logger.warning("Host %s monitoring failed (%s)", host.pk, type(error).__name__)
         finally:
             close_old_connections()
 
-    deadline = time.monotonic() + (28 if any(hardware.enabled(h) for h in hosts) else 10)
+    deadline = time.monotonic() + (38 if any(hardware.enabled(h) for h in hosts) else 10)
     for pk, thread in list(_pending.items()):
         if not thread.is_alive():
             del _pending[pk]

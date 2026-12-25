@@ -15,7 +15,7 @@ from django.utils.translation import gettext as _
 from django.utils.translation import gettext_noop
 
 from . import notify
-from .events import EVENTS, INFO
+from .events import CRITICAL, EVENTS, INFO, WARNING
 from .models import Alert, Delivery, NotifyTarget
 from .utils import safe_text, say, words
 
@@ -23,6 +23,7 @@ logger = logging.getLogger(__name__)
 
 TRIES = 10  # passes, about a minute apart, before a notice is given up
 ROWS = 20  # notices a target gets a pass
+TOGETHER = 200  # of its quiet hours, in one message
 KEPT = timedelta(days=30)
 
 
@@ -86,6 +87,29 @@ def test(target):
     return _attempt(target.kind, target.config, [message(target, row)])[0]
 
 
+def urgent(row):
+    return row.alert.level == CRITICAL and not row.alert.resolved
+
+
+def _joins(target):
+    """Whether the target's messages are read by people, for whom those of its quiet hours are one."""
+    return target.kind in ("rocketchat", "email") or target.kind == "webhook" and target.config.get("format") == "slack"
+
+
+def together(target, rows):
+    """What came in the quiet hours as one message: a line each, the oldest first."""
+    rows = sorted(rows, key=lambda row: row.alert_id)
+    level = WARNING if any(row.alert.level == WARNING and not row.alert.resolved for row in rows) else INFO
+    found = message(target, Alert(subject=say(gettext_noop("%(count)s notifications of the quiet hours"), count=len(rows)), text=[], event="panel.quiet", level=level, path="/activity/"))
+    lines = []
+    for row in rows:
+        with translation.override(target.language or settings.LANGUAGE_CODE):
+            subject = words(row.alert.subject)
+            lines.append(f"{timezone.localtime(row.alert.created_at):%H:%M} " + (_("Over: %(subject)s") % {"subject": subject} if row.alert.resolved else subject))
+    found["text"] = "\n".join(lines)
+    return found
+
+
 def _attempt(kind, config, messages):
     """Sends the messages in turn until one fails: [None for each sent, then the error]."""
     results = []
@@ -98,17 +122,32 @@ def _attempt(kind, config, messages):
     return results
 
 
+def _claim(row):
+    return Delivery.objects.filter(pk=row.pk, tries=row.tries, sent_at=None).update(tries=F("tries") + 1)
+
+
 def send():
-    """The deliveries not made yet, the least tried first, ROWS of a target a pass, all targets at once: one that
+    """The deliveries not made yet, the least tried first, ROWS of a target a pass, only the critical in its quiet hours, all targets at once: one that
     does not answer holds up none of the others, and takes one timeout a pass. Each is claimed first: a worker that
     took over meanwhile does not send it again. Returns the names of the targets that failed."""
     Alert.objects.filter(created_at__lt=timezone.now() - KEPT).delete()
-    work = []
+    work, now = [], timezone.now()
     for target in NotifyTarget.objects.filter(enabled=True, deliveries__sent_at=None, deliveries__tries__lt=TRIES).distinct():
-        rows = []
+        rows, quiet = [], target.quiet_at(now)
         waiting = Delivery.objects.filter(target=target, sent_at=None, tries__lt=TRIES).select_related("alert").order_by("tries", "pk")
-        for row in waiting[:ROWS]:
-            if Delivery.objects.filter(pk=row.pk, tries=row.tries, sent_at=None).update(tries=F("tries") + 1):
+        if quiet:
+            waiting = waiting.filter(alert__level=CRITICAL, alert__resolved=False)
+        chosen = list(waiting[:ROWS])
+        one = []
+        if not quiet and target.quiet_from and _joins(target):
+            one = [row for row in waiting.exclude(alert__event="panel.summary")[:TOGETHER] if target.quiet_at(row.alert.created_at) and not urgent(row)]
+        if len(one) > 1:
+            if one := [row for row in one if _claim(row)]:
+                work.append((target, one, [together(target, one)]))
+            taken = {row.pk for row in one}
+            chosen = [row for row in chosen if row.pk not in taken]
+        for row in chosen:
+            if _claim(row):
                 rows.append(row)
         if rows:
             work.append((target, rows, [message(target, row.alert) for row in rows]))
@@ -117,8 +156,10 @@ def send():
         return failed
     with ThreadPoolExecutor(min(8, len(work))) as pool:
         answers = [pool.submit(_attempt, target.kind, target.config, messages) for target, _rows, messages in work]
-    for (target, rows, _messages), answer in zip(work, answers):
+    for (target, rows, sent), answer in zip(work, answers):
         results = answer.result()
+        if len(sent) < len(rows):  # several in one message: all sent, or none
+            results = results * len(rows)
         for row, error in zip(rows, results):
             if error is None:  # never undone: a worker that took over may have sent it meanwhile
                 Delivery.objects.filter(pk=row.pk).update(sent_at=timezone.now(), error="")

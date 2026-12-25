@@ -7,6 +7,7 @@
     const search = document.getElementById('filter');
     const tools = document.getElementById(table.dataset.tools);
     const headings = [...table.tHead.rows[0].cells];
+    const extra = headings.filter(cell => cell.hasAttribute('data-extra')).map(cell => cell.textContent.trim());
     const columns = () => [...tools.querySelectorAll('details label')].map(label => [label.textContent.trim(), label.querySelector('input')]);
     const pressed = id => document.getElementById(id)?.getAttribute('aria-pressed') === 'true';
     function read() {
@@ -14,6 +15,8 @@
         return {
             search: search.value, state: document.getElementById('state-filter')?.value || '', tag: document.getElementById('tag-filter')?.value || '',
             favorites: pressed('favorites'), noticed: pressed('noticed'), rows: tools.querySelector('select').value,
+            // those of the columns that are off until asked for
+            shown: columns().filter(([name, input]) => input.checked && extra.includes(name)).map(([name]) => name),
             hidden: columns().filter(([, input]) => !input.checked).map(([name]) => name),
             sort: sorted ? [sorted.textContent.trim(), sorted.getAttribute('aria-sort')] : null,
         };
@@ -25,7 +28,7 @@
     }
     function apply(view) {
         for (const [name, input] of columns()) {
-            const shown = !(view.hidden || []).includes(name);
+            const shown = extra.includes(name) ? (view.shown || []).includes(name) : !(view.hidden || []).includes(name);
             if (input.checked !== shown) { input.checked = shown; input.dispatchEvent(new Event('change')); }
         }
         const rows = tools.querySelector('select');

@@ -22,10 +22,10 @@ def cleaned(raw):
         raise ValueError
     view = {key: str(data.get(key) or "")[:size] for key, size in TEXTS.items()}
     view.update({key: data.get(key) is True for key in ("favorites", "noticed")})
-    hidden, sort = data.get("hidden") or [], data.get("sort")
-    if not isinstance(hidden, list) or not (sort is None or isinstance(sort, list) and len(sort) == 2):
+    hidden, shown, sort = data.get("hidden") or [], data.get("shown") or [], data.get("sort")
+    if not isinstance(hidden, list) or not isinstance(shown, list) or not (sort is None or isinstance(sort, list) and len(sort) == 2):
         raise ValueError
-    return {**view, "hidden": [str(name)[:80] for name in hidden[:20]], "sort": sort and [str(value)[:80] for value in sort]}
+    return {**view, "hidden": [str(name)[:80] for name in hidden[:20]], "shown": [str(name)[:80] for name in shown[:20]], "sort": sort and [str(value)[:80] for value in sort]}
 
 
 @require_POST

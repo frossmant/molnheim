@@ -9,7 +9,7 @@ from nwfilters.views import nwfilter, nwfilters
 from storages.views import download_volume, get_volumes, storage, storages
 
 from .apart import save_rule
-from . import live, rounds, views
+from . import live, lost, rounds, sensors, views
 
 
 def superuser_only_patterns(patterns):
@@ -41,11 +41,13 @@ urlpatterns = [
                 path("", views.overview, name="overview"),
                 path("live/", live.live, name="compute_live"),
                 path("diagnostics/", views.overview, name="compute_diagnostics"),
+                path("sensor/", sensors.sensor, name="compute_sensor"),
                 path("update/", views.compute_update, name="compute_update"),
                 path("delete/", views.compute_delete, name="compute_delete"),
                 path("bring-back/", rounds.bring_back, name="bring_back"),
                 path("maintenance/", views.maintenance, name="compute_maintenance"),
                 path("statistics", views.compute_graph, name="compute_graph"),
+                path("failure/", lost.failure, name="host_failure"),
                 path("capacity/", views.capacity, name="compute_capacity"),
                 path("instances/", views.instances, name="instances"),
                 path("bulk-migrate/", views.bulk_migrate, name="bulk_migrate"),

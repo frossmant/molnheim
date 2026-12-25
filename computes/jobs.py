@@ -6,14 +6,19 @@ from types import SimpleNamespace
 
 from django.core.exceptions import PermissionDenied
 from django.utils.translation import gettext_noop
+from libvirt import VIR_DOMAIN_UNDEFINE_KEEP_NVRAM, VIR_ERR_NO_DOMAIN, libvirtError
 from instances.models import Instance
 from vrtManager import util
+from vrtManager.connection import wvmConnect
+from vrtManager.util import OperationError
 
+from computes import lost
 from computes.models import Compute
 from computes.reach import Reach
 from operations import claims, jobs, utils
 from operations.jobs import Cancelled, Kind, Outcome, Plan, register
 from operations.models import Claim, Operation
+from operations.utils import say
 
 
 # where a host is: a bulk migration stops if a host's record points elsewhere since it was asked
@@ -337,3 +342,91 @@ class Balance(Migrations):
     def log_entry(self, op, state):
         message = f"Balance {op.resource_label}: {len(op.params['moves'])} VMs"
         return "", "", "", message if state == Operation.SUCCEEDED else f"{message} ({state})"
+
+
+@register
+class StartElsewhere(Kind):
+    """Starts a VM of a lost host on another one, with its settings as last read (computes.lost)."""
+
+    name = "instance.start_elsewhere"
+    label = gettext_noop("Start on another host")
+
+    def normalize(self, raw):
+        return {key: int(raw[key]) for key in ("instance", "source", "target")}
+
+    def validate(self, user, params):
+        if not user.is_superuser:
+            raise PermissionDenied
+        Compute.objects.get(pk=params["target"]).refuse_new_vms()
+
+    def plan(self, user, params):
+        vm = Instance.objects.select_related("compute").get(pk=params["instance"])
+        target = Compute.objects.get(pk=params["target"])
+        if vm.compute_id != params["source"] or target.pk == vm.compute_id:
+            raise OperationError(gettext_noop("The VM is no longer on the host that was lost"))
+        return Plan(claims={claims.compute_key(target.pk): Claim.SHARED, claims.reconcile_key(target.pk): Claim.SHARED, claims.name_key(vm.name): Claim.EXCLUSIVE,
+                            claims.instance_key(vm.uuid): Claim.EXCLUSIVE},
+                    resource=claims.instance_key(vm.uuid), label=f"{vm.compute.name}/{vm.name}", intent={"uuid": vm.uuid, "target_name": target.name})
+
+    def precheck(self, op, ctx):
+        if op.user is None or not op.user.is_active or not op.user.is_superuser:
+            raise PermissionDenied
+        if Instance.objects.get(pk=op.params["instance"]).compute_id != op.params["source"]:
+            raise OperationError(gettext_noop("The VM is no longer on the host that was lost"))
+
+    def run(self, op, ctx):
+        vm = Instance.objects.select_related("compute").get(pk=op.params["instance"])
+        target = Compute.objects.get(pk=op.params["target"])
+        ctx.set_phase(gettext_noop("Checking that it runs nowhere"))
+        since = lost.refuse_alive(vm.compute)
+        xml = lost.ready(vm, lost.latest_xml(vm), target, since)
+        power = getattr(vm.compute, "power", None)
+        autostart = power is not None and vm.uuid in power.autostart
+        ctx.record_intent(starting=True)
+        ctx.set_phase(gettext_noop("Starting the VM"))
+        dom = target.proxy.wvm.defineXML(xml)
+        try:
+            dom.create()
+            if not lost.wait_started(dom):
+                raise OperationError(gettext_noop("The VM stopped as soon as it had started"))
+        except libvirtError:
+            self.take_back(dom)
+            raise
+        notes = []
+        if autostart:
+            try:
+                dom.setAutostart(1)
+            except libvirtError as err:
+                notes = say(gettext_noop("The VM runs, but autostart could not be set: %(error)s"), error=err)
+        lost.record(op, vm, target)
+        return {"warning": notes} if notes else {}
+
+    @staticmethod
+    def take_back(dom):
+        """The definition of a VM that did not start; its disks stay."""
+        with suppress(libvirtError):
+            if not dom.isActive():
+                dom.undefineFlags(VIR_DOMAIN_UNDEFINE_KEEP_NVRAM)
+
+    def reconcile(self, op):
+        failed = Outcome(Operation.FAILED, error=say(gettext_noop("The VM was not started")))
+        if not op.intent.get("starting"):
+            return failed
+        target = Compute.objects.get(pk=op.params["target"])
+        try:
+            dom = wvmConnect(target.hostname, target.login, target.password, target.type).wvm.lookupByUUIDString(op.intent["uuid"])
+        except libvirtError as err:
+            if err.get_error_code() != VIR_ERR_NO_DOMAIN:
+                raise
+            return failed
+        if not dom.isActive():
+            self.take_back(dom)
+            return failed
+        if vm := Instance.objects.filter(uuid=op.intent["uuid"]).order_by("pk").first():
+            lost.record(op, vm, target)
+        return Outcome(Operation.SUCCEEDED)
+
+    def log_entry(self, op, state):
+        source, _sep, name = op.resource_label.rpartition("/")
+        message = f"VM {name}: start on {op.intent['target_name']} after its host was lost"
+        return source, name, op.intent["uuid"], message if state == Operation.SUCCEEDED else f"{message} ({state})"

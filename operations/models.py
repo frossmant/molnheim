@@ -194,6 +194,9 @@ class NotifyTarget(models.Model):
     tags = models.JSONField(default=list)  # of the VMs; none: every VM
     language = models.CharField(_("Language"), max_length=12, blank=True, default="")
     address = models.CharField(_("Address of the panel in links"), max_length=300, blank=True, default="")
+    # between the two, in the panel's time zone, only what is critical is sent; the rest at the end of it
+    quiet_from = models.TimeField(_("Quiet from"), null=True, blank=True)
+    quiet_to = models.TimeField(_("Quiet until"), null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -201,6 +204,15 @@ class NotifyTarget(models.Model):
 
     def __str__(self):
         return self.name
+
+    def quiet_at(self, moment):
+        """Whether the moment is in the target's quiet hours, which may go past midnight."""
+        if not (self.quiet_from and self.quiet_to):
+            return False
+        clock = timezone.localtime(moment).time()
+        if self.quiet_from < self.quiet_to:
+            return self.quiet_from <= clock < self.quiet_to
+        return clock >= self.quiet_from or clock < self.quiet_to
 
 
 class Alert(models.Model):

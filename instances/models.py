@@ -750,6 +750,18 @@ class PoolSample(models.Model):
         constraints = [models.UniqueConstraint(fields=["compute", "name", "day"], name="one_pool_sample_a_day")]
 
 
+class LostStart(models.Model):
+    """A VM started on another host after its own was lost (computes.lost): its old copy there is to go."""
+    uuid = models.CharField(max_length=36)
+    name = models.CharField(max_length=255)
+    source = models.ForeignKey(Compute, on_delete=models.CASCADE, related_name="+")
+    target = models.ForeignKey(Compute, on_delete=models.SET_NULL, null=True, related_name="+")
+    at = models.DateTimeField(auto_now_add=True)
+    username = models.CharField(max_length=150, blank=True, default="")
+    twice = models.BooleanField(default=False)  # it was seen running on both
+    cleared_at = models.DateTimeField(null=True)
+
+
 class HostAlarm(models.Model):
     """One incident per condition until a successful reading clears it."""
     compute = models.ForeignKey(Compute, on_delete=models.CASCADE)

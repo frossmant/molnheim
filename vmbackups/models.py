@@ -290,3 +290,9 @@ class RestoreTest(models.Model):
     @property
     def label(self):
         return self.LABELS[self.state]
+
+
+def last_backups(uuids):
+    """{VM's UUID: when its newest ready backup was taken}, a copy elsewhere not counted."""
+    ready = Backup.objects.filter(vm_uuid__in=uuids, state=Backup.READY, copy_of=None).order_by()
+    return dict(ready.values("vm_uuid").annotate(last=models.Max("created_at")).values_list("vm_uuid", "last"))

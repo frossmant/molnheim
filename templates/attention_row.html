@@ -43,6 +43,7 @@
         {% else %}<a class="btn btn-sm btn-outline-primary" href="{% url 'operations:job' row.pk %}">{% trans "Resolve" %}</a>{% endif %}
     {% elif item.kind == "alarms" %}
         <form class="attention-actions" method="post" action="{% url 'alarms' %}">{% csrf_token %}<input type="hidden" name="id" value="{{ row.pk }}">
+            {% if row.category == "offline" %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'host_failure' row.compute_id %}" data-own-panel="{% trans 'Host' %}">{% trans "Its VMs" %}</a>{% endif %}
             <button class="btn btn-sm btn-outline-secondary" name="action" value="resolve" data-confirm="{% trans 'Close this alarm by hand, for example after replacing a disk or turning off its monitoring? If the condition is still there, the next reading opens a new alarm.' %}">{% trans "Resolve" %}</button>
             <button class="btn btn-sm btn-outline-secondary" name="action" value="ack">{% trans "Acknowledge" %}</button></form>
     {% elif item.kind == "filling" %}

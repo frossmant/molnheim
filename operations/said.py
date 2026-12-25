@@ -3,6 +3,8 @@ from django.utils.text import capfirst
 from django.utils.translation import gettext as _now
 from django.utils.translation import gettext_lazy as _
 
+from logs.words import told
+
 from .jobs import action_of
 from .models import Operation
 
@@ -21,4 +23,6 @@ def in_words(op):
     action = _now(action_of(op))
     if op.kind == "panel.change" and op.state == Operation.SUCCEEDED:
         return DONE.get(op.result.get("action", ""), capfirst(action))
+    if op.kind == "panel.change" and op.resource.startswith("instance:"):
+        return told(op.result.get("action") or op.params.get("action") or action)[0]
     return capfirst(action)

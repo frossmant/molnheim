@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% load i18n static common_tags %}
+{% block title %}{{ host.name }} · {{ name }}{% endblock %}
+{% block panel_title %}{{ host.name }} · {% trans "Sensor" %}{% endblock %}
+{% block page_heading %}{{ name }}{% endblock %}
+{% block page_heading_extra %}<a class="btn btn-outline-secondary" href="{% url 'compute_diagnostics' host.pk %}">{% trans "All sensors" %}</a>{% endblock %}
+{% block content %}
+<p class="fs-4 mb-0"><strong>{% if row.low is not None %}{{ row.low|floatformat }}–{% endif %}{{ row.value|floatformat:"-2" }} {{ row.unit }}</strong>{% if row.alarm %} <span class="vm-state vm-state-warning fs-6">{% trans "Warning" %}</span>{% endif %}</p>
+<p class="small text-body-secondary">{% trans "Last sample" %} · {{ at|when }}</p>
+<section class="card mb-3" id="sensor-history" data-unit="{{ row.unit }}" data-name="{{ name }}"{% if row.high is not None %} data-limit="{{ row.high|stringformat:'g' }}"{% endif %} data-limit-text="{% trans "Limit" %}">
+  <h2 class="card-header h6">{% trans "Last 7 days" %}</h2>
+  <div data-notice class="px-3"></div>
+  <div class="chart position-relative m-3"><canvas role="img" aria-label="{{ name }} · {% trans "Last 7 days" %}"></canvas></div>
+</section>
+{% if row.unit == "°C" %}
+<form method="post" class="card card-body">{% csrf_token %}
+  <label class="form-label" for="sensor-limit">{% trans "Warn from" %}</label>
+  <div class="input-group mb-2" style="max-width:12rem"><input class="form-control{% if form.errors %} is-invalid{% endif %}" type="number" min="1" max="150" step="1" id="sensor-limit" name="limit" value="{{ form.limit.value|default_if_none:'' }}" placeholder="{{ row.high|floatformat }}" aria-describedby="sensor-limit-help"><span class="input-group-text">°C</span></div>
+  <p class="form-text" id="sensor-limit-help">{% trans "Empty: the lower of the sensor's own limit and the panel's. What the sensor itself reports as a fault always warns." %}{% if row.cores %} {% trans "The cores share one limit." %}{% endif %}</p>
+  <div class="text-end"><button class="btn btn-primary">{% trans "Save" %}</button></div>
+</form>
+{% endif %}
+{% endblock %}
+{% block script %}<script src="{% static 'js/chart.umd.min.js' %}"></script><script src="{% static 'js/charts.js' %}"></script><script src="{% static 'js/sensor_history.js' %}"></script>{% endblock %}

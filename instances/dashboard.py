@@ -14,7 +14,6 @@ from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.formats import number_format
-from django.utils.text import capfirst
 from django.utils.translation import gettext as _, ngettext
 from django.views.decorators.http import require_http_methods
 from django.utils import timezone
@@ -22,9 +21,11 @@ from django.views.decorators.cache import never_cache
 
 from django.contrib.auth.decorators import permission_required
 from computes.hardware import enabled
+from computes.sensors import arranged
 from computes.models import Compute
 from logs.audit import audit
 from logs.models import Logs
+from logs.words import told as said_of
 from operations.jobs import action_of
 from molnheim.build_info import REVISION, VERSION
 from molnheim.common_tags import binary_size
@@ -190,7 +191,7 @@ def told(logs, jobs):
             left.remove(own)
     for row in left:
         subject = row.instance or row.host or row.user
-        rows.append(("change", row.date, subject, capfirst(row.message.removeprefix(f"VM {subject}: ")), row.success is False, None))
+        rows.append(("change", row.date, subject, said_of(row.message, f"VM {subject}")[0], row.success is False, None))
     return rows
 
 
@@ -265,6 +266,7 @@ def dashboard_data(request, charts=True):
                 host.hue = (i * 137 + 213) % 360
                 if host.chosen:
                     host.hardware_enabled = enabled(host)
+                    host.sensors = arranged(host, host.sample)
                     series, host.history, host.changes = graph(host, hours, start, samples[host.pk])
                     for key, segments, value in series:
                         lines.setdefault(key, []).append((host, segments, value))

@@ -2,7 +2,7 @@
 (() => {
     const tab = document.getElementById('logs-tab'), table = document.getElementById('logs_table');
     if (!tab || !table) return;
-    const rows = table.tBodies[0];
+    const rows = table.tBodies[0], filters = document.getElementById('logs-filter');
     const words = table.dataset;
     function cell(text, classes = '') {
         const td = document.createElement('td');
@@ -21,7 +21,9 @@
         rows.replaceChildren(put(td));
         return td;
     }
+    let asked = 0;
     async function load() {
+        const mine = ++asked;
         const waiting = note('');
         waiting.setAttribute('role', 'status');
         waiting.setAttribute('aria-label', words.loading);
@@ -29,14 +31,15 @@
         grey.className = 'skeleton';
         waiting.append(grey);
         try {
-            const answer = await fetch(words.url, {headers: {'X-Requested-With': 'XMLHttpRequest'}});
+            const address = new URL(words.url, location.href);
+            for (const [name, value] of new FormData(filters)) if (value) address.searchParams.set(name, value);
+            const answer = await fetch(address, {headers: {'X-Requested-With': 'XMLHttpRequest'}});
             if (!answer.ok) throw new Error(answer.status);
             const logs = await answer.json();
+            if (mine !== asked) return;  // another choice was made meanwhile
             if (!logs.length) return void note(words.empty);
             rows.replaceChildren(...logs.map(log => {
-                const vm = `VM ${words.name}: `;  // this page's VM: said once is enough
-                const said = log.message.startsWith(vm) ? log.message.slice(vm.length) : log.message;
-                const message = cell(said.charAt(0).toUpperCase() + said.slice(1), 'log-message stack-first');
+                const message = cell(log.said, 'log-message stack-first');
                 const result = cell('', 'stack-corner');
                 const badge = document.createElement('span');
                 badge.className = log.failed ? 'badge text-bg-danger' : 'badge text-bg-light border';
@@ -48,9 +51,11 @@
                 return put(date, user, message, result);
             }));
         } catch {
-            note(words.failed);
+            if (mine === asked) note(words.failed);
         }
     }
     tab.addEventListener('shown.bs.tab', load);
+    filters.addEventListener('change', load);
+    filters.addEventListener('submit', event => event.preventDefault());
     if (tab.classList.contains('active')) load();  // opened by the page's address
 })();

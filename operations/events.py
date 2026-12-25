@@ -76,13 +76,13 @@ FORMER = ["vm.fault", "host.offline", "host.usage", "host.hardware", "backup.fai
 DONE = {
     "instance.create": "vm.created", "instance.clone": "vm.created", "backup.restore": "vm.created", "instance.delete": "vm.deleted",
     "instance.migrate": "vm.migrated", "instance.auto_balance": "vm.migrated", "instance.recover_crash": "vm.recovered",
-    "instance.start": "vm.started", "instance.shutdown": "vm.stopped", "instance.force_off": "vm.stopped",
+    "instance.start": "vm.started", "instance.start_elsewhere": "vm.recovered", "instance.shutdown": "vm.stopped", "instance.force_off": "vm.stopped",
     "instance.reboot": "vm.restarted", "instance.restart": "vm.restarted", "instance.rename": "vm.changed",
     "instance.fix_settings": "vm.changed", "disk.move": "vm.changed", "backup.create": "backup.done", "backup.restore_over": "backup.restored",
     "patches.install": "vm.patched", "snapshot.create": "snapshot.taken", "snapshot.delete": "snapshot.taken", "snapshot.revert": "snapshot.reverted",
 }
 FAILED = {
-    "instance.migrate": "vm.migration_failed", "instance.auto_balance": "vm.migration_failed", "instance.recover_crash": "vm.fault",
+    "instance.migrate": "vm.migration_failed", "instance.auto_balance": "vm.migration_failed", "instance.recover_crash": "vm.fault", "instance.start_elsewhere": "vm.fault",
     **dict.fromkeys(("backup.create", "backup.verify", "backup.test", "backup.copy", "backup.restore", "backup.restore_over"), "backup.failed"),
     **dict.fromkeys(("snapshot.create", "snapshot.delete", "snapshot.revert"), "snapshot.failed"),
 }

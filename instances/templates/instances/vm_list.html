@@ -103,6 +103,19 @@
                         <button class="btn btn-sm btn-outline-secondary" type="submit" name="action" value="group_clear" formaction="{% url 'instances:bulk_group' %}">{% trans "Remove from group" %}</button>
                     </div>
                 </div>
+                <div class="dropup">
+                    <button type="button" class="btn btn-sm btn-outline-secondary btn-icon dropdown-toggle" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">{% trans "Owner" %}</button>
+                    <div class="dropdown-menu p-3" style="width:min(20rem,90vw)">
+                        {% if bulk_users %}
+                        <label class="form-label" for="bulk-owner">{% trans "User" %}</label>
+                        <select class="form-select form-select-sm mb-2" name="user_id" id="bulk-owner">{% for user in bulk_users %}<option value="{{ user.pk }}">{{ user.username }}</option>{% endfor %}</select>
+                        <label class="form-label" for="bulk-role">{% trans "Role" %}</label>
+                        <select class="form-select form-select-sm mb-2" name="role" id="bulk-role"><option value="operator">{% trans "Power and console" %}</option><option value="viewer">{% trans "Viewer" %}</option>{% for role in bulk_roles %}<option value="role-{{ role.pk }}">{{ role.name }}</option>{% endfor %}</select>
+                        <button class="btn btn-sm btn-primary" type="submit" name="action" value="owner_add" formaction="{% url 'instances:bulk_owner' %}">{% trans "Add owner" %}</button>
+                        <button class="btn btn-sm btn-outline-secondary" type="submit" name="action" value="owner_remove" formaction="{% url 'instances:bulk_owner' %}">{% trans "Remove owner" %}</button>
+                        {% else %}<p class="small mb-0">{% trans "There are only administrators: they can use every VM." %}</p>{% endif %}
+                    </div>
+                </div>
                 {# tags are a superuser's, as on the VM's Settings tab #}
                 <div class="dropup">
                     <button type="button" class="btn btn-sm btn-outline-secondary btn-icon dropdown-toggle" data-bs-toggle="dropdown" data-bs-auto-close="outside"

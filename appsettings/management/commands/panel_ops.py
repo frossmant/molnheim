@@ -61,6 +61,8 @@ class Command(BaseCommand):
                     self.stdout.write(data["error"])
                 for fault in data.get("faults", []):
                     self.stdout.write(f"  Warning: {fault}")
+                for _what, text in data.get("problems", []):
+                    self.stdout.write(f"  Warning: {text}")
                 for key, value in data.get("controller", {}).items():
                     self.stdout.write(f"  {key}  {value}")
                 for r in data.get("readings", []):

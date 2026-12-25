@@ -1,7 +1,11 @@
 {% load i18n %}
 <div class="tab-pane" id="logs" aria-labelledby="logs-tab" role="tabpanel">
+    <form id="logs-filter" class="d-flex flex-wrap align-items-center gap-3 mb-3">
+        <select class="form-select form-select-sm w-auto" name="kind" aria-label="{% trans "Kind" %}"><option value="">{% trans "All" %}</option><option value="power">{% trans "Power" %}</option><option value="settings">{% trans "Settings" %}</option><option value="backup">{% trans "Backups and snapshots" %}</option><option value="other">{% trans "Other" %}</option></select>
+        <div class="form-check mb-0"><input class="form-check-input" type="checkbox" name="failed" value="1" id="logs-failed"><label class="form-check-label" for="logs-failed">{% trans "Failed only" %}</label></div>
+    </form>
     <div class="card table-responsive">
-        <table class="table table-hover table-stack stack-inset align-middle mb-0" id="logs_table" data-name="{{ instance.name }}" data-url="{% url 'vm_logs' instance.id %}"
+        <table class="table table-hover table-stack stack-inset align-middle mb-0" id="logs_table" data-url="{% url 'vm_logs' instance.id %}"
            data-date="{% trans "Date" %}" data-user="{% trans "User" %}"
            data-loading="{% trans "Loading logs…" %}" data-empty="{% trans "None" %}" data-failed="{% trans "The logs could not be loaded." %}">
             <thead>

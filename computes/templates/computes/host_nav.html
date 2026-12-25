@@ -27,6 +27,8 @@
                 <li><a class="dropdown-item" href="{% url 'nwfilters' compute.id %}"{% if section == "nwfilters" %} aria-current="{% if detail %}true{% else %}page{% endif %}"{% endif %}>{% bs_icon 'filter' %} {% trans "Filters" %}</a></li>
                 <li><a class="dropdown-item" href="{% url 'virtsecrets' compute.id %}"{% if section == "virtsecrets" %} aria-current="{% if detail %}true{% else %}page{% endif %}"{% endif %}>{% bs_icon 'key' %} {% trans "Secrets" %}</a></li>
                 <li><a class="dropdown-item" href="{% url 'nodedevs' compute.id %}"{% if section == "nodedevs" %} aria-current="{% if detail %}true{% else %}page{% endif %}"{% endif %}>{% bs_icon 'usb-symbol' %} {% trans "Devices" %}</a></li>
+                {% if request.user.is_superuser and not compute.read_only %}<li><hr class="dropdown-divider"></li>
+                <li><a class="dropdown-item" href="{% url 'host_failure' compute.id %}" data-own-panel="{% trans 'Host' %}"><i class="bi bi-life-preserver" aria-hidden="true"></i> {% trans "If this host fails" %}</a></li>{% endif %}
             </ul>
         </li>
     </ol>

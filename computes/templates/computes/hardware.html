@@ -1,19 +1,47 @@
-{% load i18n common_tags %}    {% if hardware_enabled %}
-    <details class="mt-3" {% if "hardware" in selected.sample.warnings %}open{% endif %}>
-      <summary>{% trans "Hardware sensors" %} · {{ selected.name }} · {% blocktrans count count=selected.sample.hardware.readings|length %}{{ count }} reading{% plural %}{{ count }} readings{% endblocktrans %}</summary>
+{% load i18n common_tags %}    {% if hardware_enabled %}{% with sensors=selected.sensors told=selected.sample.hardware %}
+    <details class="mt-3 host-sensors" {% if not on_dashboard or "hardware" in selected.sample.warnings %}open{% endif %}>
+      <summary>{% trans "Hardware sensors" %} · {{ selected.name }} · {% blocktrans count count=sensors.count|default:0 %}{{ count }} reading{% plural %}{{ count }} readings{% endblocktrans %}</summary>
       <p class="form-text">{% if on_dashboard %}{% trans "The temperature graph shows the hottest sensor on a 0–150 °C scale." %}{% else %}{% trans "Last sample" %} · {% if selected.sample.at %}{{ selected.sample.at|when }}{% else %}{% trans "Waiting for first sample" %}{% endif %}{% endif %}</p>
-      {% for fault in selected.sample.hardware.faults %}<p class="alert alert-warning">{{ fault }}</p>{% endfor %}
-      {% if selected.sample.hardware.error %}<p class="alert alert-warning">{{ selected.sample.hardware.error }}</p>{% endif %}
-      <div class="d-flex flex-wrap gap-3 mb-2 text-break">
-        {% for key,value in selected.sample.hardware.controller.items %}<span><strong>{{ key }}</strong> {{ value }}</span>{% endfor %}
-      </div>
-      {% if selected.sample.hardware.readings %}
+      {% for fault in told.faults %}<p class="alert alert-warning">{{ fault }}</p>{% endfor %}
+      {% for text in sensors.problems %}<p class="alert alert-warning">{{ text }}</p>{% endfor %}
+      {% if told.error %}<p class="alert alert-warning">{{ told.error }}</p>{% endif %}
+      {% if sensors.groups %}
       <div class="table-responsive"><table class="table table-sm">
-        <thead><tr><th>{% trans "Sensor" %}</th><th>{% trans "Source" %}</th><th>{% trans "Reading" %}</th><th>{% trans "Upper limit" %}</th><th>{% trans "Status" %}</th></tr></thead>
-        <tbody>{% for s in selected.sample.hardware.readings %}
-        <tr {% if s.alarm %}class="table-warning"{% endif %}><th>{{ s.name }}</th><td>{{ s.source }}</td><td>{% if s.value is None %}—{% else %}{{ s.value }} {{ s.unit }}{% endif %}</td><td>{{ s.high|default_if_none:"—" }}</td><td{% if s.value is None %} class="text-body-secondary" title="{% trans "The host's BMC lists this sensor and measures nothing with it. The board often does not have it." %}"{% endif %}>{% if s.value is None %}{% trans "No reading" %}{% else %}{{ s.status }}{% endif %}</td></tr>
-        {% endfor %}</tbody>
+        <thead><tr><th scope="col">{% trans "Sensor" %}</th><th scope="col">{% trans "Reading" %}</th><th scope="col">{% trans "Upper limit" %}</th><th scope="col">{% trans "Status" %}</th></tr></thead>
+        {% for title, rows in sensors.groups %}<tbody>
+        <tr class="table-light"><th colspan="4" scope="rowgroup" class="small">{{ title }}</th></tr>
+        {% for s in rows %}
+        <tr {% if s.alarm %}class="table-warning"{% endif %}><td title="{{ s.source }}">{% if user.is_superuser and s.value is not None %}<a href="{{ s.url }}"{% if on_dashboard %} data-own-panel="{% trans 'Host' %}"{% endif %}>{% endif %}{% if s.cores %}{{ s.chip }} · {% blocktrans with cores=s.cores %}Cores {{ cores }}{% endblocktrans %}{% else %}{{ s.name }}{% endif %}{% if user.is_superuser and s.value is not None %}</a>{% endif %}</td>
+          <td class="text-nowrap">{% if s.value is None %}—{% else %}{% if s.low is not None %}{{ s.low|floatformat }}–{% endif %}{{ s.value|floatformat:"-2" }} {{ s.unit }}{% endif %}</td>
+          <td class="text-nowrap">{% if s.high is None %}—{% else %}{{ s.high|floatformat }} {{ s.unit }}{% if s.own %} <span class="text-body-secondary">{% trans "set here" %}</span>{% endif %}{% endif %}</td>
+          <td{% if s.value is None %} class="text-body-secondary" title="{% trans "The host's BMC lists this sensor and measures nothing with it. The board often does not have it." %}"{% endif %}>{% if s.value is None %}{% trans "No reading" %}{% elif s.status == "Normal" %}{% trans "Normal" %}{% elif s.status == "Warning" %}{% trans "Warning" %}{% else %}{{ s.status }}{% endif %}</td></tr>
+        {% endfor %}</tbody>{% endfor %}
       </table></div>
       {% endif %}
+      {% if sensors.disks %}
+      <h3 class="h6 mt-3">{% trans "Disks of the host" %}</h3>
+      <div class="table-responsive"><table class="table table-sm">
+        <thead><tr><th scope="col">{% trans "Disk" %}</th><th scope="col">{% trans "Health" %}</th><th scope="col">{% trans "Life used" %}</th><th scope="col">{% trans "Temperature" %}</th><th scope="col">{% trans "Power-on time" %}</th></tr></thead>
+        <tbody>{% for d in sensors.disks %}<tr {% if d.bad %}class="table-warning"{% endif %}><td class="text-break">{{ d.name }}{% if d.model %} <span class="text-body-secondary">{{ d.model }}</span>{% endif %}</td>
+          <td>{% if d.passed is False or d.warning %}{% trans "Failing" %}{% elif d.bad %}{% trans "Warning" %}{% elif d.passed %}{% trans "Good" %}{% else %}—{% endif %}</td>
+          <td>{% if d.wear is None %}—{% else %}{{ d.wear }}%{% endif %}</td><td>{% if d.temperature is None %}—{% else %}{{ d.temperature }} °C{% endif %}</td>
+          <td>{% if d.hours is None %}—{% else %}{% blocktrans with hours=d.hours %}{{ hours }} h{% endblocktrans %}{% endif %}</td></tr>{% endfor %}</tbody>
+      </table></div>
+      {% endif %}
+      {% if sensors.ports %}
+      <h3 class="h6 mt-3">{% trans "Network ports" %}</h3>
+      <div class="table-responsive"><table class="table table-sm">
+        <thead><tr><th scope="col">{% trans "Port" %}</th><th scope="col">{% trans "Link" %}</th><th scope="col">{% trans "Errors" %}</th><th scope="col">{% trans "Dropped packets" %}</th></tr></thead>
+        <tbody>{% for p in sensors.ports %}<tr {% if p.bad %}class="table-warning"{% endif %}><td>{{ p.name }}</td><td>{% include "link_badge.html" with link=p.state %}</td><td>{{ p.errors }}{% if p.new %} <span class="text-body-secondary">{% blocktrans with count=p.new %}{{ count }} new{% endblocktrans %}</span>{% endif %}</td><td>{{ p.dropped }}</td></tr>{% endfor %}</tbody>
+      </table></div>
+      <p class="form-text">{% trans "Counted since the host started. Some dropped packets are normal, such as those of a protocol the host does not use." %}</p>
+      {% endif %}
+      {% if sensors.clock or told.controller %}
+      <h3 class="h6 mt-3">{% trans "Clock and controller" %}</h3>
+      <div class="d-flex flex-wrap gap-3 mb-2 text-break small">
+        {% if sensors.clock %}<span><strong>{% trans "Clock" %}</strong> {% if sensors.clock.off %}{% blocktrans with seconds=sensors.clock.offset %}{{ seconds }} s from the panel's{% endblocktrans %}{% elif sensors.clock.synced is False %}{% trans "Not kept in time (NTP)" %}{% elif sensors.clock.synced %}{% trans "Kept in time (NTP)" %}{% else %}{% trans "The same as the panel's" %}{% endif %}</span>{% endif %}
+        {% for key,value in told.controller.items %}<span><strong>{{ key }}</strong> {{ value }}</span>{% endfor %}
+      </div>
+      {% endif %}
     </details>
-    {% endif %}
+    {% endwith %}{% endif %}

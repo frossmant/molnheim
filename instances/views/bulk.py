@@ -1,9 +1,11 @@
 # Modified for Molnheim.
+from accounts.models import UserInstance
 from admin.decorators import superuser_only
 from computes.forms import TagsForm
 from computes.models import Tag
 from computes.utils import lock_ownership
 from django.contrib import messages
+from django.contrib.auth.models import User
 from django.core.exceptions import PermissionDenied
 from django.http import Http404, HttpResponseRedirect
 from django.db import transaction
@@ -22,7 +24,7 @@ from molnheim.middleware import error_text
 from vrtManager import util
 from vrtManager.instance import check_snapshot_name
 from instances.models import Instance
-from . import BULK_MAX, _visible_name, _visible_vms
+from . import BULK_MAX, _visible_name, _visible_vms, owner_flags
 
 
 def _back_to_list(request):
@@ -101,6 +103,37 @@ def bulk_tag(request):
     text = (ngettext("Tag %(tag)s removed from %(count)s VM", "Tag %(tag)s removed from %(count)s VMs", changed) if remove
             else ngettext("Tag %(tag)s added to %(count)s VM", "Tag %(tag)s added to %(count)s VMs", changed))
     messages.success(request, text % {"tag": name, "count": changed})
+    return _back_to_list(request)
+
+
+@require_POST
+@superuser_only
+@transaction.atomic
+def bulk_owner(request):
+    """Gives the chosen VMs to a user with a role's rights, or takes them from the user, as each VM's Access tab does. One who
+    has a VM already keeps the rights there."""
+    action, ids, key = request.POST.get("action"), _chosen_vms(request), request.POST.get("user_id", "")
+    user = User.objects.filter(pk=key if key.isdecimal() and len(key) <= 10 else 0, is_superuser=False).first()
+    if action not in ("owner_add", "owner_remove") or user is None or not ids:
+        messages.error(request, _("Choose the VMs and a user"))
+        return _back_to_list(request)
+    if len(ids) > BULK_MAX:
+        messages.error(request, _("Choose at most %(count)s VMs at once") % {"count": BULK_MAX})
+        return _back_to_list(request)
+    flags, changed = owner_flags(request) if action == "owner_add" else {}, 0
+    lock_ownership()
+    vms = Instance.objects.filter(pk__in=ids, is_template=False).select_related("compute")
+    own = UserInstance.objects.filter(user=user).values("instance")
+    for vm in vms.filter(pk__in=own) if action == "owner_remove" else vms.exclude(pk__in=own):
+        with audit_vm(request, vm, f"{'remove' if action == 'owner_remove' else 'add'} owner {user.username}"):
+            if action == "owner_remove":
+                UserInstance.objects.filter(instance=vm, user=user).delete()
+            else:
+                UserInstance.objects.create(instance=vm, user=user, **flags)
+        changed += 1
+    text = (ngettext("%(count)s VM taken from %(user)s", "%(count)s VMs taken from %(user)s", changed) if action == "owner_remove"
+            else ngettext("%(count)s VM given to %(user)s", "%(count)s VMs given to %(user)s", changed))
+    messages.success(request, text % {"user": user.username, "count": changed})
     return _back_to_list(request)
 
 

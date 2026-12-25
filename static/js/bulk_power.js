@@ -46,7 +46,7 @@
     });
     // a menu of the bar opens on its text box
     form.addEventListener("shown.bs.dropdown", function (event) {
-        event.target.parentElement.querySelector("input[type='text']").focus();
+        event.target.parentElement.querySelector("input[type='text'], .dropdown-menu select").focus();
     });
     shown.addEventListener("change", function () {
         var choose = shown.checked;

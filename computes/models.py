@@ -215,6 +215,8 @@ class Compute(Model):
     # how much written data it may keep in memory, as last read over SSH, and the setting an administrator keeps (computes.writeback)
     writeback = JSONField(null=True, editable=False)
     writeback_accepted = CharField(max_length=40, blank=True, default="", editable=False)
+    # {sensor: °C} where an administrator set another limit than the sensor's own (computes.hardware.limited)
+    sensor_limits = JSONField(default=dict, blank=True, editable=False)
     cluster = CharField(max_length=80, blank=True, default="", editable=False)
 
     @property

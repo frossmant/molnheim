@@ -23,6 +23,9 @@
         <h2 class="h6" id="target-how">{% trans "How" %}</h2>
         {% bootstrap_field form.repeat %}
         {% bootstrap_field form.recoveries %}
+        <fieldset class="mb-3"><legend class="form-label fs-6 mb-2">{% trans "Quiet hours" %}</legend>
+            <div class="row g-2"><div class="col-6">{% bootstrap_field form.quiet_from wrapper_class="" %}</div><div class="col-6">{% bootstrap_field form.quiet_to wrapper_class="" %}</div></div>
+            <p class="form-text mb-0">{% blocktrans with zone=zone %}Only what is critical is sent between them. The rest comes at the end: as one message in Rocket.Chat, Slack, Mattermost and by e-mail. The times are of the panel's time zone, {{ zone }}.{% endblocktrans %}</p></fieldset>
         {% bootstrap_field form.language %}
         {% bootstrap_field form.address %}
         {% bootstrap_field form.enabled %}

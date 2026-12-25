@@ -2,11 +2,13 @@
 import os
 import re
 import subprocess
+import time
 from datetime import timedelta
 
 from django.core.exceptions import ValidationError
 from django.utils import timezone
 
+from computes import health
 from computes.remote import ssh
 from vrtManager.connection import CONN_SSH
 
@@ -152,14 +154,16 @@ def modules(text):
     return found
 
 
-def module_temperatures(host):
-    """{interface: the reading of its network module} of the host's last sample, when that is recent."""
+def network_ports(host):
+    """({interface: the reading of its network module}, {interface: its errors}) of the host's last sample, when that is recent."""
     from instances.models import HostSample
 
     if not enabled(host):
-        return {}
+        return {}, {}
     sample = HostSample.objects.filter(compute=host, at__gte=timezone.now() - timedelta(minutes=15)).order_by("-at").first()
-    return {r["interface"]: r for r in (sample.hardware.get("readings", []) if sample else []) if r.get("interface") and r["value"] is not None}
+    told = sample.hardware if sample else {}
+    return ({r["interface"]: r for r in told.get("readings", []) if r.get("interface") and r["value"] is not None},
+            {row["name"]: row for row in told.get("ports", [])})
 
 
 def parse(text):
@@ -178,7 +182,7 @@ def parse(text):
         if line in ("@sensors", "@ipmitool", "@ipmiutil"):
             source = line[1:]
             continue
-        if line in ("@summary", "@modules"):
+        if line.startswith("@"):
             source = ""
             continue
         if line.startswith("ipmiutil sensor version"):
@@ -224,6 +228,7 @@ def parse(text):
             match = READING.match(raw)
         if not match:
             continue
+        told = alarm  # by the tool itself, whatever limit is set here
         value = float(match[1])
         unit = UNITS[match[2].lower()]
         # a BMC lists a sensor its board does not have, and tells 0 °C of it: nothing measured, and no alarm
@@ -238,8 +243,38 @@ def parse(text):
             status = state if state.lower() not in ("", "ok", "normal") and re.fullmatch(r"[a-zA-Z_-]{1,24}", state) else "Warning"
         if dead:
             value, high, alarm, status = None, None, False, "No reading"
-        rows.append({"status": status, "source": source, "name": name, "value": value, "unit": unit, "high": high, "alarm": alarm})
+        rows.append({"status": status, "source": source, "name": name, "value": value, "unit": unit, "high": high, "alarm": alarm,
+                     **({"told": True} if told and not dead else {})})
     return rows
+
+
+DISKS = 3300  # seconds between two readings of the disks
+
+
+def key_of(row):
+    """What a sensor's own limit is kept under: the cores of a processor share one."""
+    return row["source"] + "|" + CORE.sub(r"\1 · Cores", row["name"])
+
+
+CORE = re.compile(r"^(.*) · Core (\d+)$")
+
+
+def limited(rows, limits):
+    """The readings with the limits an administrator set, in place of the sensors' own and the panel's."""
+    for row in rows:
+        high = (limits or {}).get(key_of(row)) if row["unit"] == "°C" and row["value"] is not None else None
+        if high is not None:
+            alarm = row.get("told", False) or row["value"] >= high
+            row.update(high=high, alarm=alarm, own=True, status=(row["status"] if row["alarm"] else "Warning") if alarm else "Normal")
+    return rows
+
+
+def kept(host):
+    """What the last answer of the host told, to compare with; {} without one of the last week."""
+    from instances.models import HostSample
+
+    rows = HostSample.objects.filter(compute=host, at__gte=timezone.now() - timedelta(days=7), hardware__has_key="ports")
+    return rows.order_by("-at").values_list("hardware", flat=True).first() or {}
 
 
 def probe(host, script, timeout):
@@ -259,12 +294,27 @@ def collect(host):
         return {}
     from computes import writeback
 
-    text, error = probe(host, writeback.READ + REMOTE, timeout=26)
+    before, now = kept(host), time.time()
+    # the disks once an hour: what they tell changes slowly
+    ask = now - before.get("disks_at", 0) > DISKS
+    script = health.STARTED + writeback.READ + REMOTE + health.PORTS + health.CLOCK + health.ENDED + (health.SMART if ask else "")
+    text, error = probe(host, script, timeout=36 if ask else 29)
+    ended = time.time()
     if error:
         return {"error": error}
-    rows = parse(text)
+    text, _, smart = text.partition("\n@smart\n")
+    rows = limited(parse(text), host.sensor_limits)
     info = controller(text)
     data = {"readings": rows, "controller": info, "faults": faults(info), "writeback": writeback.parse(text)}
+    if smart:
+        data.update(disks=health.disks(smart, before.get("disks", ())), disks_at=int(now))
+    elif "disks" in before and now - before["disks_at"] < 86400:
+        data.update(disks=before["disks"], disks_at=before["disks_at"])
+    if "\n@ports\n" in text:
+        data["ports"] = health.ports(text, before.get("ports", ()), now)
+    if clock := health.clock(text, now, ended, before.get("clock")):
+        data["clock"] = clock
+    data["problems"] = health.problems(data, now)
     if not rows:
         data["error"] = "No numeric readings. Check tools, timeout and sensor permissions."
     return data

@@ -126,7 +126,7 @@ class DashboardTests(TestCase):
         write("cron", "host-a", "web", "VM web: power off", True)
         page = html.fromstring(self.client.get("/").content)
         rows = [" ".join(row.text_content().split()) for row in page.xpath("//tr[@data-kind='change']")]
-        self.assertTrue(any(row.endswith("web Power off") for row in rows))
+        self.assertTrue(any(row.endswith("web Shut down") for row in rows))
         self.assertEqual(sum("Network lan" in row for row in rows), 1)
         self.assertTrue(any("Network lan Autostart turned on" in row for row in rows))
 

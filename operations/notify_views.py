@@ -1,9 +1,11 @@
 """Administration, Notifications: the targets the panel tells of its events, and what each is told."""
+from django.conf import settings
 from django.contrib import messages
 from django.core.paginator import Paginator
 from django.http import Http404, HttpResponse
 from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
@@ -36,10 +38,12 @@ def targets(request):
     found = list(NotifyTarget.objects.annotate(
         waiting=Count("deliveries", filter=Q(deliveries__sent_at=None, deliveries__tries__lt=alerts.TRIES)),
         failed=Count("deliveries", filter=Q(deliveries__sent_at=None, deliveries__tries__gte=alerts.TRIES))))
+    now = timezone.now()
     for target in found:
         last = target.deliveries.exclude(sent_at=None).order_by("-sent_at").first()
         problem = target.deliveries.filter(sent_at=None).exclude(error="").order_by("-pk").first()
         target.last, target.problem = last and last.sent_at, problem.error if problem else ""
+        target.quiet = target.quiet_at(now)
         target.icon, target.where, target.count = ICONS[target.kind], _where(target), len(set(target.events) & set(EVENTS))
     return render(request, "notify/targets.html", {"targets": found, "all": len(EVENTS), "kinds": [(kind, name, ICONS[kind]) for kind, name in NotifyTarget.KINDS]})
 
@@ -96,6 +100,7 @@ def edit(request, pk=None):
     return render(request, "notify/target.html", {
         "target": target, "form": form, "config": config, "kind": target.get_kind_display(), "icon": ICONS[target.kind],
         "engine": notify.engine().hex() if target.kind == "snmp" else "", "usual": USUAL, "problems": PROBLEMS,
+        "zone": settings.TIME_ZONE,
         "groups": [(title, [(slug, event, LEVELS[event.level], slug in chosen) for slug, event in events.items()]) for title, events in GROUPS]})
 
 

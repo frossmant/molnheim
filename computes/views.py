@@ -11,6 +11,7 @@ from copy import copy
 from admin.decorators import superuser_only
 from urllib.parse import urlencode
 from computes import inventory as fleet_tree
+from computes import lost, sensors
 from computes.cluster import groups as cluster_groups
 from django.conf import settings
 from computes.models import Cluster
@@ -28,7 +29,7 @@ from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_POST
 from molnheim.middleware import error_text, panel_form
 from instances.disk_io import live_reading
-from instances.models import HostSample, Instance
+from instances.models import HostSample, Instance, LostStart
 from instances.monitoring import thresholds
 from instances.utils import read_list_rows, vm_states
 from instances.views import vm_list_context
@@ -387,6 +388,7 @@ def overview(request, compute_id):
         from .rounds import round_url
 
         context.update(away=len(brought_away(compute)), round_url=round_url(compute))
+    context.update(lost_copies=LostStart.objects.filter(source=compute, cleared_at=None).count(), lost_since=None if context["connected"] else lost.lost_since(compute))
     context["bulk_running"] = context["bulk"] is not None and context["bulk"].state in Operation.ACTIVE
     if context["connected"]:
         diagnostics.record_success(compute)
@@ -415,6 +417,7 @@ def overview(request, compute_id):
             if hardware.enabled(compute):
                 compute.sample = HostSample.objects.filter(compute=compute).order_by("-at").first()
                 context["hardware_enabled"] = True
+                compute.sensors = sensors.arranged(compute, compute.sample)
             if request.method == "POST":
                 context["system"] = diagnostics.system_info(compute)
         if not context["connected"]:

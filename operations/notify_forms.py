@@ -28,9 +28,10 @@ class TargetForm(forms.ModelForm):
 
     class Meta:
         model = NotifyTarget
-        fields = ["name", "enabled", "recoveries", "repeat", "clusters", "language", "address"]
+        fields = ["name", "enabled", "recoveries", "repeat", "quiet_from", "quiet_to", "clusters", "language", "address"]
         labels = {"clusters": _("Only hosts of these clusters")}
-        widgets = {"clusters": forms.SelectMultiple(attrs={"data-searchable": "1"})}
+        widgets = {"clusters": forms.SelectMultiple(attrs={"data-searchable": "1"}),
+                   **{name: forms.TimeInput(format="%H:%M", attrs={"type": "time"}) for name in ("quiet_from", "quiet_to")}}
         help_texts = {"repeat": _("The same event of the same VM or host is not sent again for this long. 0 sends each."),
                       "clusters": _("None chosen: every cluster, and what is of no host, such as sign-ins.")}
 
@@ -42,6 +43,13 @@ class TargetForm(forms.ModelForm):
         self.fields["tags"].initial, self.fields["events"].initial = self.instance.tags, self.instance.events
         self.fields["language"].choices = [("", _("The panel's")), *settings.LANGUAGES]
         self.fields["repeat"].validators.append(_at_most_a_week)
+
+    def clean(self):
+        data = super().clean()
+        start, end = data.get("quiet_from"), data.get("quiet_to")
+        if "quiet_from" in data and "quiet_to" in data and ((start is None) != (end is None) or start is not None and start == end):
+            self.add_error("quiet_to", _("Give two different times, or leave both empty."))
+        return data
 
     def clean_address(self):
         return _url(self.cleaned_data["address"]).rstrip("/")

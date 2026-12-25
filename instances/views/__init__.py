@@ -50,6 +50,7 @@ from vrtManager.instance import BYTES_MAX, IOPS_MAX, USAGE_MAX_WINDOW, VIR_ERR_A
 from vrtManager.nodedevs import device_names
 from instances.models import CloudTemplate, Instance, PowerSchedule, VMProfile, VMSample
 from instances.activity import activity, blocks_reads, current_job, inventory_activity, percent_done, reservations
+from vmbackups.models import last_backups
 from vmbackups.utils import backup_problem, vm_tab
 
 from .. import cloudinit
@@ -184,6 +185,21 @@ def fleet_summary(user, instances, computes=()):
     }
 
 
+def vm_roles():
+    """The roles that give rights on a VM."""
+    return [role for role in Role.objects.order_by("name").prefetch_related("permissions") if any(role.vm_flags().values())]
+
+
+def owner_flags(request):
+    """The rights a new owner gets: of a role of the Roles page, whose VM permissions are copied, or of a preset."""
+    role = request.POST.get("role", "operator")
+    if role.startswith("role-") and role[5:].isdigit():
+        return get_object_or_404(Role, pk=role[5:]).vm_flags()
+    if role in ("viewer", "power", "console", "operator"):
+        return {"is_power": role in ("power", "operator"), "is_console": role in ("console", "operator"), "is_details": True}
+    raise PermissionDenied
+
+
 def vm_list_context(request, instances, states_url, vm_states):
     """What the VM list (instances/vm_list.html) shows of instances, read with their info, on the
     VM list and on a host's Instances page: its filters, its states' poll and its bulk bar; their DRBD
@@ -204,9 +220,11 @@ def vm_list_context(request, instances, states_url, vm_states):
     vm_rights_listed = {i.pk: vm_rights(request.user, i) or () for i in instances}
     now = vm_usage.current([vm for vm in instances if "details" in vm_rights_listed[vm.pk]])
     activities = inventory_activity()
+    backed_up = last_backups([vm.uuid for vm in instances if "details" in vm_rights_listed[vm.pk]])
     for vm in instances:
         vm.usage_now = now.get(vm.pk)
         vm.activity = activities.get(str(vm.uuid))
+        vm.last_backup = backed_up.get(vm.uuid)
     return {
         "instances": instances,
         "states": [label for label, _color in STATES.values()] + [UNKNOWN[0]],
@@ -215,6 +233,8 @@ def vm_list_context(request, instances, states_url, vm_states):
         # a superuser's bulk tag box offers every tag, as the Settings tab's picker
         "tag_names": list(Tag.objects.order_by("name").values_list("name", flat=True)) if request.user.is_superuser else [],
         "bulk_max": BULK_MAX,
+        "bulk_users": User.objects.filter(is_active=True, is_superuser=False).order_by("username") if request.user.is_superuser else [],
+        "bulk_roles": vm_roles() if request.user.is_superuser else [],
         "saved_views": getattr(getattr(request.user, "userattributes", None), "vm_views", []),
         "bulk_busy": {vm.uuid for vm in instances if claims.instance_key(vm.uuid) in busy},
         # the bulk snapshot box: for one who may snapshot a listed VM
@@ -587,7 +607,7 @@ def _instance_page(request, pk, instance, compute, restart_context=None):
         "compute": compute,
         "computes": computes,
         "users": users,
-        "vm_roles": [role for role in Role.objects.order_by("name").prefetch_related("permissions") if any(role.vm_flags().values())]
+        "vm_roles": vm_roles()
         if request.user.is_superuser else (),
         "edits_templates": "edit_templates" in rights,
         "groups_with": groups_with(instance) if request.user.is_superuser else (),
@@ -1238,14 +1258,7 @@ def add_owner(request, pk):
         raise Http404
     user = get_object_or_404(User, pk=user_id)
 
-    # a role of the Roles page, whose VM permissions are copied to the owner's rights on this VM; or a preset
-    role = request.POST.get("role", "operator")
-    if role.startswith("role-") and role[5:].isdigit():
-        flags = get_object_or_404(Role, pk=role[5:]).vm_flags()
-    elif role in ("viewer", "power", "console", "operator"):
-        flags = {"is_power": role in ("power", "operator"), "is_console": role in ("console", "operator"), "is_details": True}
-    else:
-        raise PermissionDenied
+    flags = owner_flags(request)
     with audit_vm(request, instance, f"add owner {user.username}") as entry, transaction.atomic():
         lock_ownership()  # not while the VM's owners move to another record of it (computes.utils)
         entry.skip = not UserInstance.objects.get_or_create(instance=instance, user=user, defaults=flags)[1]
@@ -1402,6 +1415,7 @@ from .hardware import (
 from ..guest_access import gstfsd_request as gstfsd_request
 from .bulk import (
     bulk_group as bulk_group,
+    bulk_owner as bulk_owner,
     bulk_tag as bulk_tag,
     bulk_power as bulk_power,
     bulk_snapshot as bulk_snapshot,

@@ -4,6 +4,12 @@
 
 ### Fixes
 
+- Show a host's sensors in groups with what warns first and the cores as one row, each with its last week and a limit of its own.
+- Watch the health of a host's disks (SMART), the errors and links of its network ports, and its clock.
+- Show which VMs fit on the other hosts if one fails, and start a lost host's VMs there after its power is off.
+- Hold what is not critical in a notification target's quiet hours, and send it as one message when they end.
+- Show a VM's log in plain words and in the reader's language, by kind and failed only.
+- Give several VMs to a user, or take them away, from the VM list; show their size, group and last backup there when asked for.
 - Raise no alarm for a BMC temperature sensor that measures nothing: show "No reading".
 - Read the temperature of network modules (SFP+, QSFP), warn at the module's own limit, and show it on the host's interfaces.
 - Show a row that warns so that it can be read in the dark themes.

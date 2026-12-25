@@ -67,7 +67,7 @@ class ListReadTests(TestCase):
         response, calls = self.get(url)
         # each VM the list shows once; the host's other domains (the test driver's own) not at all
         self.assertEqual(calls, {"getAllDomainStats": 1, "XMLDesc": len(VMS)})
-        self.assertContains(response, "2\xa0GiB", count=len(VMS))  # its size, once
+        self.assertContains(response, "2\xa0GiB", count=2 * len(VMS))  # its size: at its use, and in the column shown when asked for
         self.assertContains(response, "Active")
         self.assertContains(response, "vm-a title")
 

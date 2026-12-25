@@ -1,0 +1,4 @@
+{% load i18n common_tags %}
+<td class="d-none d-md-table-cell text-nowrap small" data-sort="{{ instance.info.2|default:-1|stringformat:'d' }}">{% if "details" in may and instance.info %}{% blocktrans count counter=instance.info.3 %}{{ counter }} vCPU{% plural %}{{ counter }} vCPUs{% endblocktrans %} · {% widthratio instance.info.2 1 1024 as size %}{{ size|binary_size }}{% else %}—{% endif %}</td>
+{% if request.user.is_superuser %}<td class="d-none d-md-table-cell small text-break">{{ instance.vm_group|default:"—" }}</td>{% endif %}
+<td class="d-none d-md-table-cell text-nowrap small" data-sort="{{ instance.last_backup|date:'c'|default:'0' }}">{% if instance.last_backup %}{{ instance.last_backup|when }}{% else %}—{% endif %}</td>

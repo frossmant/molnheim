@@ -47,6 +47,8 @@
 {% endif %}
 
 {% if compute.patch_state %}{% include "patches/card.html" with state=compute.patch_state %}{% endif %}
+{% if lost_copies %}<div class="alert alert-warning">{% blocktrans count counter=lost_copies %}{{ counter }} VM was started on another host while this one was away. Its old copy is still here.{% plural %}{{ counter }} VMs were started on another host while this one was away. Their old copies are still here.{% endblocktrans %} <a class="btn btn-sm btn-warning ms-2" href="{% url 'host_failure' compute.id %}" data-own-panel="{% trans 'Host' %}">{% trans "Remove the old copies" %}</a></div>{% endif %}
+{% if not connected and lost_since and request.user.is_superuser %}<div class="mb-3"><a class="btn btn-outline-danger" href="{% url 'host_failure' compute.id %}" data-own-panel="{% trans 'Host' %}">{% trans "Start its VMs on another host" %}</a></div>{% endif %}
 {% if not connected %}
 <div class="alert alert-{% if compute.slow %}info{% else %}warning{% endif %}" role="alert">
     <div class="mb-2">{% if compute.slow %}{% include "computes/slow.html" %}{% else %}{% trans "The panel cannot reach this host, so its VMs, capacity and load are not shown:" %} {{ compute.connection_error }}{% endif %}</div>

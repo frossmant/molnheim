@@ -17,6 +17,7 @@
 {% if reserve == None %}<span class="text-warning-emphasis">{% trans "Requires at least two reporting hosts and no maintenance" %}</span>
 {% elif reserve < 0 %}<span class="text-danger">{% trans "Insufficient capacity" %}</span>
 {% else %}<span class="text-success">{{ reserve|filesizeformat }}</span>{% endif %}</p>
+<p>{% trans "Which VMs fit elsewhere if a host fails:" %} {% for host in hosts %}<a href="{% url 'host_failure' host.pk %}" data-own-panel="{% trans 'Host' %}">{{ host.name }}</a>{% if not forloop.last %} · {% endif %}{% endfor %}</p>
 <div class="form-check form-switch mb-2"><input class="form-check-input" type="checkbox" name="recover" id="recover" {% if automation.recover %}checked{% endif %}>
 <label for="recover">{% trans "Restart crashed VMs on their original host" %}</label>
 <div class="form-text">{% trans "At most one restart per cluster every 30 minutes, after observing a running VM and then a confirmed crash. An unreachable host never triggers a restart elsewhere." %}</div></div>

@@ -192,6 +192,8 @@ For each target choose:
 - **Which VMs and hosts**: only the hosts of some clusters, or only VMs with a tag.
 - **How**: whether the end of a problem is told too, and for how long the same event of the same VM or host is not sent again.
 
+- **Quiet hours**: between two times of the panel's time zone only what is critical is sent. The rest waits until they end, and then comes as one message in Rocket.Chat, Slack, Mattermost and by e-mail; other targets get each. The end of a problem waits too.
+
 **Save and send a test** tries a target. UDP gives no answer, so look at the receiver for a syslog or SNMP test. Tokens, passwords and webhook addresses are not shown again after they are saved.
 
 **Weekly summary** is an event as the others, chosen for no target at first. On Monday from 07:00, in the panel's time zone, it tells of the past week: backups taken and failed, VMs without a current backup, storage pools that fill, what grew the most, missing security patches, host alarms, and how much needs attention.
@@ -292,8 +294,23 @@ On **Infrastructure → Cluster → Balance**, an administrator can enable each 
 * Crash recovery requires a recent running observation and a subsequent confirmed crash on the same host. An intentional shutdown, a paused guest or lost contact with a host never triggers a restart. The limit is one restart per cluster in 30 minutes.
 * Automatic balancing requires two readings in 15 minutes with source memory at least 85%, destination memory at most 65% and destination CPU below 80%. It queues at most one live move per cluster every 30 minutes. The destination must retain at least 10% memory after accommodating the guest’s maximum RAM. Only moves that improve allocation balance qualify.
 * Both policies skip templates and protected guests. An unavailable, read-only or maintenance host pauses the cluster check. Automatic moves also exclude snapshots, host devices, TPM, NVRAM, direct interfaces and disks without confirmed shared file storage.
-* The memory reserve estimate subtracts the largest host from aggregate spare capacity. It does not guarantee that each VM fits or that network and storage paths work. Cross-host recovery after host loss requires external fencing and orchestration. Molnheim does not start a second copy of an unreachable VM.
+* The memory reserve estimate subtracts the largest host from aggregate spare capacity. It does not guarantee that each VM fits or that network and storage paths work. Molnheim does not start a VM of an unreachable host by itself; see [If a host fails](#if-a-host-fails).
 * **Kept on different hosts** on the same page names VMs that should not share a host, such as two domain controllers. Balancing moves them apart first and never together. A host's maintenance puts them on one host only when no other host takes them, and a new VM can join a rule when its host is chosen. Needs attention lists VMs of a rule that share a host.
+
+#### If a host fails
+
+A host's **More → If this host fails** shows, for each VM that runs there, which other host of the cluster could take it now, by memory, disks, networks and devices. Nothing is moved. The links are on the **Balance** page too.
+
+When a host has been silent for three minutes, the same page starts its VMs on the other hosts, after an administrator confirms that its power is off. Molnheim never does this by itself: a VM that runs on two hosts destroys its disks. Before each VM starts, the panel checks that
+
+* nothing of the host answers, neither libvirt nor its SSH port;
+* the VM is on no other host the panel knows, and the new host has its networks and can run it;
+* every disk is a file on network storage (NFS, CephFS, GFS2, OCFS2, Lustre or CIFS), read over SSH on the new host;
+* no disk was written to more than a minute after the host was lost.
+
+These checks do not replace switching the power off: an idle VM may not write for a long time. A VM with an emulated TPM, a host device, an encrypted disk or a disk that is no file cannot be started elsewhere, and one with UEFI starts with new UEFI settings unless they are on the shared storage. It starts with its settings as last read, a new console password, and without media the new host does not have.
+
+The lost host is put in maintenance. **Keep it away from the shared storage when you start it again**, until the panel reaches it: libvirt starts VMs with autostart as soon as the host boots. Once it answers, the panel turns off the autostart of the VMs that moved, tells at once if one runs on both hosts, and offers to remove the old copies. Their disks stay.
 
 The inventory warning triangle identifies an external snapshot limitation detected during host sampling. Open the VM to check its current disk definitions. A qcow2 format alone does not establish a file-backed disk.
 
@@ -309,7 +326,12 @@ Use **Dashboard → Host health → Hardware sensors** or the host’s **Diagnos
 - `ethtool -m` supplies the temperature of each network module (SFP+, QSFP) that measures itself, and the limit the module gives. It needs root. The host's **Interfaces** page shows it too. Copper cables usually have no reading.
 - `ipmiutil sensor` supplies numeric BMC readings. When unavailable, Molnheim tries `ipmitool sdr`. Empty slots are skipped. A BMC temperature of exactly 0 °C is shown as **No reading** and raises no alarm: a board often lists a sensor it does not have. A sensor that fails and tells 0 is therefore not reported either. The collector keeps reported alarms, including low readings, and applies the lower of the configured ceiling and a reported high limit.
 - `ipmiutil lan` supplies only interface mode, address assignment mode and serial-over-LAN status. `ipmitool` also provides manufacturer, model, FRU checksum, chassis faults, BMC firmware, controller availability, supported capabilities and system event log (SEL) usage where available. SEL overflow or use at 90% or more raises a warning.
+- `smartctl` (package `smartmontools`, version 7 or later, as root) supplies the health of the host's own disks once an hour: SMART's verdict, the life an SSD or NVMe disk has used, its spare space and data it could not read. A sleeping disk is left asleep. An alarm opens when a disk says that it fails, at 90% of its life, at its own limit of spare space, and for data it could not read.
+- The kernel's counters supply each physical network port's link, errors and dropped packets. An alarm opens when a port that had a link loses it, when it lost it between two readings, and after ten or more new errors; the last two stay for an hour. Dropped packets are shown and raise no alarm: some are normal.
+- The host's clock is compared with the panel's. An alarm opens when it differs by more than 3 seconds, or when the host says that nothing keeps it in time (`timedatectl`), for ten minutes.
 - Probes use fixed read commands with Linux `timeout` and `head`. The dashboard keeps up to 128 numeric readings per sample. No controller accounts, addresses, serial numbers or raw command output are saved. Molnheim never changes BMC settings, clears logs or issues IPMI power commands.
+
+Choose a sensor's name on the **Diagnostics** page for its last week and for a limit of its own, which takes the place of the sensor's and of `MOLNHEIM_TEMPERATURE_THRESHOLD`. The cores of a processor are one row and share a limit. What a sensor itself reports as a fault still warns.
 
 The same probe reads how much written data the host may keep in memory (`vm.dirty_bytes` or `vm.dirty_ratio`). **Health** lists a host with NFS storage where that is more than 1 GiB, and shows the commands that set a limit. While a backup is written to NFS, asking for the size of its file waits until all of that data is sent, and libvirt waits with it. Molnheim does not change the setting itself.
 

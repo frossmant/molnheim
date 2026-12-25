@@ -1,0 +1,4 @@
+{% load i18n %}{# columns of the VM list shown only when asked for, under Display (panel_controls.js); their cells: more_cells.html #}
+<th scope="col" class="d-none d-md-table-cell" data-off data-extra data-sort-method="number">{% trans "Size" %}</th>
+{% if request.user.is_superuser %}<th scope="col" class="d-none d-md-table-cell" data-off data-extra>{% trans "VM group" %}</th>{% endif %}
+<th scope="col" class="d-none d-md-table-cell" data-off data-extra>{% trans "Last backup" %}</th>

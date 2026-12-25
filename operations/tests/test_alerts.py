@@ -4,7 +4,7 @@ queued with the change they tell of and sent by mail and webhook; /healthz tells
 worker runs."""
 
 import json
-from datetime import timedelta
+from datetime import time, timedelta
 from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
@@ -202,6 +202,43 @@ class AlertTests(TestCase):
         Alert.objects.update(created_at=timezone.now() - alerts.KEPT - timedelta(minutes=1))
         alerts.send()
         self.assertFalse(Alert.objects.exists())
+
+    @override_settings(TIME_ZONE="UTC")
+    def test_quiet_hours_hold_all_but_the_critical_and_end_in_one_message(self):
+        night = timezone.now().replace(hour=23, minute=0, second=0, microsecond=0)
+        people, machine = target(quiet_from=time(22), quiet_to=time(7)), target("webhook", quiet_from=time(22), quiet_to=time(7))
+        with patch("django.utils.timezone.now", return_value=night), patch("operations.notify.post") as post:
+            alerts.alert(say("Created"), say("One"), event="vm.created")
+            alerts.alert(say("Usage"), say("Two"), event="host.usage")
+            alerts.alert(say("Down"), say("Three"), event="host.offline")
+            alerts.alert(say("Down"), say("Up again"), event="host.offline", resolved=True)
+            alerts.send()
+            self.assertEqual([m.subject for m in mail.outbox], ["Molnheim: Down"])
+            self.assertEqual(post.call_count, 1)
+        with patch("django.utils.timezone.now", return_value=night + timedelta(hours=9)), patch("operations.notify.post") as post:
+            alerts.alert(say("Morning"), say("Four"), event="vm.created")
+            self.assertEqual(alerts.send(), set())
+            self.assertEqual([m.subject for m in mail.outbox[1:]], ["Molnheim: 3 notifications of the quiet hours", "Molnheim: Morning"])
+            self.assertIn("23:00 Created\n23:00 Usage\n23:00 Over: Down", mail.outbox[1].body)
+            self.assertEqual(post.call_count, 4)  # a program gets each
+            alerts.send()
+            self.assertEqual(post.call_count, 4)
+        self.assertFalse(Delivery.objects.filter(sent_at=None).exists())
+        self.assertFalse(people.quiet_at(night.replace(hour=12)) or machine.quiet_at(night.replace(hour=7)))
+
+    @override_settings(TIME_ZONE="UTC")
+    def test_a_refused_message_of_the_quiet_hours_is_tried_again_whole(self):
+        night = timezone.now().replace(hour=23, minute=0, second=0, microsecond=0)
+        target(quiet_from=time(22), quiet_to=time(7))
+        with patch("django.utils.timezone.now", return_value=night):
+            alerts.alert(say("Created"), say("One"), event="vm.created")
+            alerts.alert(say("Usage"), say("Two"), event="host.usage")
+        with patch("django.utils.timezone.now", return_value=night + timedelta(hours=9)):
+            with patch("operations.notify.send", side_effect=OSError("down")):
+                self.assertEqual(alerts.send(), {"email"})
+            self.assertEqual(set(Delivery.objects.values_list("tries", "error")), {(1, "down")})
+            alerts.send()
+        self.assertEqual([m.subject for m in mail.outbox], ["Molnheim: 2 notifications of the quiet hours"])
 
     def test_signing_in_is_an_event(self):
         target()

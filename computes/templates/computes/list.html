@@ -7,8 +7,8 @@
 {% block title %}{% trans "Infrastructure" %}{% endblock %}
 {% block page_heading %}{% if scope_title %}{{ scope_title }}{% else %}{% trans "Infrastructure" %}{% endif %}{% endblock page_heading %}
 {% block page_heading_extra %}
-    {% if active_cluster %}<a class="btn btn-outline-secondary" data-cluster-dialog href="{% url 'placement' %}?manage={{ active_cluster }}&amp;dialog=edit">{% trans "Edit cluster" %}</a>
-    <a class="btn btn-outline-secondary" data-cluster-dialog href="{% url 'placement' %}?manage={{ active_cluster }}&amp;dialog=members">{% trans "Add or remove hosts" %}</a>{% endif %}
+    {% if active_cluster %}<a class="btn btn-outline-secondary" data-own-panel="{% trans 'Cluster' %}" href="{% url 'placement' %}?manage={{ active_cluster }}&amp;dialog=edit">{% trans "Edit cluster" %}</a>
+    <a class="btn btn-outline-secondary" data-own-panel="{% trans 'Cluster' %}" href="{% url 'placement' %}?manage={{ active_cluster }}&amp;dialog=members">{% trans "Add or remove hosts" %}</a>{% endif %}
     <input id="filter" class="form-control w-auto" type="text" placeholder="{% trans 'Search' %}" aria-label="{% trans 'Search' %}">
 
     {% include 'create_comp_block.html' %}
@@ -20,7 +20,7 @@
 <div id="job-panel" aria-live="polite"></div>
 {% include "computes/attention.html" %}
 {% if not computes and active_cluster %}
-    <a class="btn btn-outline-primary" data-cluster-dialog href="{% url 'placement' %}?manage={{ active_cluster }}&amp;dialog=members">{% trans "Edit" %} · {% trans "Members" %}</a>
+    <a class="btn btn-outline-primary" data-own-panel="{% trans 'Cluster' %}" href="{% url 'placement' %}?manage={{ active_cluster }}&amp;dialog=members">{% trans "Edit" %} · {% trans "Members" %}</a>
 {% elif not computes %}
     {% trans "There are no hosts yet" as title %}{% trans "Connect a KVM host to see its resources and manage virtual machines." as text %}{% url 'add_host' as url %}{% trans "Add host" as label %}{% include "common/empty.html" with icon="hdd-rack" %}
 {% else %}

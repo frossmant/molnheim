@@ -336,10 +336,8 @@ class WorkspaceTests(TestCase):
         from computes.models import Cluster
         url = reverse("placement")
         data = {"datacenter": "East", "customer": "Test", "cluster": "Web"}
-        self.assertRedirects(self.client.post(url, dict(data, new_cluster="")), url)
-        cluster = Cluster.objects.get(name="Web")
+        cluster = Cluster.objects.create(datacenter="East", customer="Test", name="Web")
         self.assertContains(self.client.get(url), "Test / East / Web")
-        self.assertContains(self.client.post(url, dict(data, new_cluster="")), "This cluster already exists.")
         manage = f"{url}?manage={cluster.pk}"
         data["revision"] = self.client.get(manage).context["revision"]
         self.assertRedirects(self.client.post(manage, dict(data, hosts=[self.host.pk])), url)
@@ -424,8 +422,7 @@ class WorkspaceTests(TestCase):
         for org in ("A", "B"):
             self.client.post(url + "?create=organization", {"name": org})
             self.client.post(url + "?create=site&customer=" + org, {"name": "North"})
-            self.assertEqual(self.client.post(url + "?create=cluster&site=North&customer=" + org,
-                                              {"name": "Web"}).status_code, 302)
+            self.assertEqual(self.client.post(reverse("cluster_new"), {"place": f"customer={org}&site=North", "name": "Web"}).status_code, 302)
         hosts = [Compute.objects.create(name=org, hostname=org, datacenter="North",
                                         customer=org, cluster="Web", type=4) for org in ("A", "B")]
         request = RequestFactory().get("/", {"customer": "B"})
@@ -468,14 +465,15 @@ class WorkspaceTests(TestCase):
         from computes.models import Cluster
 
         url = reverse("placement")
-        for query, name in [("organization", "Acme"), ("site&customer=Acme", "West"),
-                            ("cluster&customer=Acme&site=West", "Web")]:
+        for query, name in [("organization", "Acme"), ("site&customer=Acme", "West")]:
             path = url + "?create=" + query
             self.assertContains(self.client.get(path), 'name="name"')
             self.assertEqual(self.client.post(path, {"name": name}).status_code, 302)
             self.assertContains(self.client.post(path, {"name": name}), "already in use")
+        self.client.post(reverse("cluster_new"), {"place": "customer=Acme&site=West", "name": "Web"})
         self.assertTrue(Cluster.objects.filter(datacenter="West", customer="Acme", name="Web").exists())
         response = self.client.get(url)
+        self.assertContains(response, reverse("cluster_new"))
         self.assertNotContains(response, "tree-add")
         detail = reverse("instances:instance", args=[self.vm.pk])
         console = reverse("console", args=[self.host.pk, self.vm.uuid])
@@ -488,7 +486,7 @@ class WorkspaceTests(TestCase):
             self.assertContains(response, f'href="{detail}#{tab}"')
         self.assertContains(response, "Create organization")
         self.assertContains(response, "Add virtual machine")
-        self.assertEqual(self.client.get(url + "?create=cluster&customer=Acme&site=Fake").status_code, 404)
+        self.assertNotIn(("Acme / Fake"), [name for _value, name, _chosen in self.client.get(reverse("cluster_new") + "?customer=Acme&site=Fake").context["places"]])
 
     def test_cluster_media_and_backups(self):
         scope = {"customer": "", "site": "Default", "cluster": "lab"}

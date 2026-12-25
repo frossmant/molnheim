@@ -1,29 +1,4 @@
 (() => {
-    document.addEventListener('click', async event => {
-        const link = event.target.closest('a[data-cluster-dialog]');
-        if (!link || event.ctrlKey || event.metaKey || event.shiftKey || !window.HTMLDialogElement) return;
-        event.preventDefault();
-        try {
-            const response = await fetch(link.href);
-            const page = new DOMParser().parseFromString(await response.text(), 'text/html');
-            const form = page.querySelector('#cluster-editor');
-            if (!form) return location.assign(link.href);
-            const editor = document.createElement('dialog');
-            editor.className = 'bg-body text-body rounded border p-0';
-            editor.style.width = 'min(52rem, 95vw)';
-            editor.setAttribute('aria-label', link.textContent.trim());
-            form.querySelector('[data-dismiss-editor]').onclick = e => {
-                e.preventDefault();
-                editor.close();
-            };
-            editor.append(form);
-            editor.onclose = () => editor.remove();
-            document.body.append(editor);
-            editor.showModal();
-        } catch {
-            location.assign(link.href);
-        }
-    }, true);
     const tree = document.querySelector('.fleet-tree');
     if (!tree) return;
     const prefix = 'fleet.' + tree.dataset.user + '.';
@@ -323,24 +298,17 @@
         const noName = remove || move || change === 'default' || !!power;
         const select = dialog.querySelector('select');
         select.replaceChildren();
-        select.hidden = select.disabled = !(move || (create === 'cluster' && !params.has('site')));
+        select.hidden = select.disabled = !move;
         if (!select.disabled) {
             const current = new URL(menuSource.href).searchParams;
             for (const site of tree.querySelectorAll('details[data-key^="site:"]')) {
                 const value = site.dataset.key.slice(5);
                 const dest = new URLSearchParams(value);
                 const sameOrg = dest.get('customer') === current.get('customer');
-                if (move ? sameOrg && dest.get('site') === current.get('site') : !sameOrg) continue;
+                if (sameOrg && dest.get('site') === current.get('site')) continue;
                 select.add(new Option((dest.get('customer') || 'Default') + ' / ' + dest.get('site'), value));
             }
         }
-        dialog.querySelector('form').onsubmit = event => {
-            if (create === 'cluster' && !select.disabled) {
-                const url = new URL(link.href);
-                url.searchParams.set('site', new URLSearchParams(select.value).get('site'));
-                event.target.action = url.href;
-            }
-        };
         const parent = params.get('parent') || '';
         dialog.querySelector('form').action = link.href;
         dialog.querySelector('h2').textContent = link.textContent;

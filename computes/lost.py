@@ -7,7 +7,6 @@ import socket
 import subprocess
 import time
 from datetime import datetime, timedelta
-from urllib.parse import urlencode
 
 from django.contrib import messages
 from django.core.exceptions import ValidationError
@@ -17,7 +16,6 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_noop, ngettext
-from django.views.decorators.http import require_POST
 from libvirt import (
     VIR_CONNECT_LIST_DOMAINS_ACTIVE,
     VIR_DOMAIN_UNDEFINE_CHECKPOINTS_METADATA,
@@ -41,7 +39,7 @@ from vrtManager.instance.migration import qemu_of
 
 from . import bmc
 from .apart import Apart
-from .models import Cluster, Compute, Tag
+from .models import Cluster, Compute
 from .reach import Reach
 from .remote import ssh, words
 
@@ -405,28 +403,6 @@ def failure(request, compute_id):
     return render(request, "computes/failure.html", {
         "compute": host, "alive": alive, "vms": rows, "fit": fit, "all": len(asked), "cluster": cluster, "peers": [(peer.name, max(room[peer.pk], 0) * 1024) for peer in peers],
         "since": since, "power": power_of(host), "bmc": bmc.known(host), "ready": not alive and since is not None and timezone.now() - since >= GONE_FOR, "old": old})
-
-
-@superuser_only
-@require_POST
-def set_goal(request, cluster_id):
-    """What a cluster is for: whether its VMs are to fit on the others when a host fails."""
-    cluster = get_object_or_404(Cluster, pk=cluster_id)
-    here = redirect(reverse("balance") + "?" + urlencode({"site": cluster.datacenter, "customer": cluster.customer, "cluster": cluster.name}))
-    goal, tags = request.POST.get("goal"), Tag.objects.filter(name__in=request.POST.getlist("tag")) if request.POST.get("goal") == Cluster.VITAL else []
-    if goal not in dict(Cluster._meta.get_field("goal").choices):
-        messages.error(request, _("Choose what the cluster is for."))
-    elif goal == Cluster.VITAL and not tags:
-        messages.error(request, _("Choose the tag of the important VMs."))
-    else:
-        with audit(request, None, f"Cluster {cluster}", f"when a host fails: {goal}" + "".join(f" #{tag.name}" for tag in tags)), transaction.atomic():
-            Cluster.objects.filter(pk=cluster.pk).update(goal=goal)
-            cluster.vital_tags.set(tags)
-            for host in Compute.objects.filter(cluster=cluster.name):
-                if cluster.contains(host):  # what was found is of the earlier goal: asked again at the worker's next pass
-                    Compute.objects.filter(pk=host.pk).update(loss={}, loss_accepted="")
-        messages.success(request, _("Saved."))
-    return here
 
 
 def _ran(host):

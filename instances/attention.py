@@ -13,7 +13,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST
 
 from admin.decorators import superuser_only
-from computes import hardware, lost, tools, writeback
+from computes import focus, hardware, lost, tools, writeback
 from computes.apart import broken
 from computes.models import Compute
 from logs.audit import audit, audit_vm
@@ -42,6 +42,7 @@ KINDS = {
     "unwritten": (_("No limit for unwritten data"), None),
     "tools": (_("No tool to read the BMC"), "notice"),
     "loss": (_("VMs that fit on no other host"), "warning"),
+    "unequal": (_("Host without an equal"), "warning"),
     "together": (_("To be kept on different hosts"), "warning"),
     "unprotected": (_("Missing or overdue backup"), None),
     "expired": (_("End day reached"), "notice"),
@@ -72,7 +73,7 @@ def _level(kind, row, outage):
 def _host(kind, row):
     if kind == "jobs":
         return row.host
-    if kind in ("filling", "together", "unwritten", "loss", "tools"):
+    if kind in ("filling", "together", "unwritten", "loss", "tools", "unequal"):
         return row["host"]
     if kind == "patches":
         return row.host
@@ -140,7 +141,7 @@ def _about(item):
         return row["name"]
     if kind == "together":
         return row["rule"].name
-    if kind in ("unwritten", "loss", "tools"):
+    if kind in ("unwritten", "loss", "tools", "unequal"):
         return row["host"].name
     if kind == "alarms":
         return row.compute.name
@@ -162,7 +163,7 @@ def key_of(kind, row):
         return f"{row['host'].pk}:{row['name']}"[:255]
     if kind == "together":
         return f"{row['rule'].pk}:{row['host'].pk}"
-    if kind in ("unwritten", "loss", "tools"):
+    if kind in ("unwritten", "loss", "tools", "unequal"):
         return str(row["host"].pk)
     return str(row.vm.pk if kind == "unprotected" else row.pk)
 
@@ -174,7 +175,7 @@ def grouped(items):
     for item in items:
         cause, title = _cause(item)
         item["about"], item["key"] = _about(item), key_of(item["kind"], item["row"])
-        item["id"] = item["row"]["host"].pk if item["kind"] in ("unwritten", "loss", "tools") else getattr(item["row"], "pk", "")
+        item["id"] = item["row"]["host"].pk if item["kind"] in ("unwritten", "loss", "tools", "unequal") else getattr(item["row"], "pk", "")
         causes.setdefault((item["level"], item["kind"], cause), (title, []))[1].append(item)
     entries = []
     for (level, kind, cause), (title, same) in causes.items():  # in the order of each one's first
@@ -241,6 +242,7 @@ def found():
         "tools": tools.unread(),
         "services": services.failing(),
         "loss": lost.unsafe(),
+        "unequal": focus.unequal(),
         "snapshots": _vms(oldest_snapshot__lt=timezone.now() - SNAPSHOT_OLD).filter(
             Q(snapshots_acknowledged=None) | ~Q(snapshots_acknowledged=F("oldest_snapshot"))).select_related("compute"),
         "unprotected": _unprotected(),

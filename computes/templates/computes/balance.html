@@ -11,18 +11,20 @@
 {% include "fleet_context.html" %}
 {% if active_cluster %}
 <section class="card mb-3" id="goal">
-<h2 class="card-header h6 mb-0">{% trans "When a host fails" %}</h2>
-<form method="post" action="{% url 'cluster_goal' active_cluster %}" class="card-body">{% csrf_token %}
+<h2 class="card-header h6 mb-0">{% trans "Focus" %}</h2>
+<form method="post" action="{% url 'cluster_focus' active_cluster %}" class="card-body">{% csrf_token %}
+<p class="text-body-secondary">{% trans "What is to go on when a host of the cluster fails." %}</p>
+<div class="form-check mb-2"><input class="form-check-input" type="radio" name="goal" value="full" id="goal-full"{% if cluster.goal == "full" %} checked{% endif %}>
+<label class="form-check-label" for="goal-full">{% trans "Capacity" %}</label>
+<div class="form-text">{% trans "The hosts may be filled. When one fails, its VMs wait until it is back." %}</div></div>
 <div class="form-check mb-2"><input class="form-check-input" type="radio" name="goal" value="all" id="goal-all"{% if cluster.goal == "all" %} checked{% endif %}>
-<label class="form-check-label" for="goal-all">{% trans "High availability: every running VM is to fit on the other hosts" %}</label>
-<div class="form-text">{% trans "Health warns when some do not. Leave room for a whole host." %}</div></div>
-<div class="form-check mb-2"><input class="form-check-input" type="radio" name="goal" value="vital" id="goal-vital"{% if cluster.goal == "vital" %} checked{% endif %}{% if not all_tags %} disabled{% endif %}>
-<label class="form-check-label" for="goal-vital">{% trans "Important VMs only: those with a tag are to fit on the other hosts" %}</label>
-<div class="form-text">{% trans "They get their room first. The others may wait until the host is back." %}{% if cluster.goal == "vital" and not vital_tags %} <span class="text-warning-emphasis">{% trans "Their tag was deleted: choose another." %}</span>{% endif %}{% if not all_tags %} {% trans "Give the VMs a tag first." %}{% endif %}</div>
-{% if all_tags %}<div class="mt-2" id="goal-tags"><label class="form-label small" for="goal-tag">{% trans "Tags of the important VMs" %}</label><select class="form-select" id="goal-tag" name="tag" multiple data-searchable="1">{% for tag in all_tags %}<option{% if tag in vital_tags %} selected{% endif %}>{{ tag }}</option>{% endfor %}</select></div>{% endif %}</div>
-<div class="form-check mb-3"><input class="form-check-input" type="radio" name="goal" value="full" id="goal-full"{% if cluster.goal == "full" %} checked{% endif %}>
-<label class="form-check-label" for="goal-full">{% trans "Capacity: the hosts may be filled" %}</label>
-<div class="form-text">{% trans "No warning about VMs that fit nowhere else. When a host fails, its VMs wait until it is back or you make room for them." %}</div></div>
+<label class="form-check-label" for="goal-all">{% trans "High availability" %}</label>
+<div class="form-text">{% trans "Every running VM is to fit on the other hosts. Health warns when some do not." %} {% trans "Each host needs an equal: another with the same memory and CPUs." %}</div></div>
+<div class="form-check mb-3"><input class="form-check-input" type="radio" name="goal" value="vital" id="goal-vital"{% if cluster.goal == "vital" %} checked{% endif %}>
+<label class="form-check-label" for="goal-vital">{% trans "Redundancy" %}</label>
+<div class="form-text">{% trans "The important VMs are to fit on the other hosts. Health warns when some do not." %} {% trans "They get their room first, the others wait." %}</div>
+<div class="mt-2" id="goal-tags"><label class="form-label small" for="goal-tag">{% trans "Tags of the important VMs" %}</label>{{ vital_field }}
+{% if cluster.goal == "vital" %}<div class="form-text{% if not vital_vms %} text-warning-emphasis{% endif %}">{% if not vital_tags %}{% trans "Their tag was deleted: choose another." %}{% elif vital_vms %}{% blocktrans count counter=vital_vms %}{{ counter }} VM of the cluster has it.{% plural %}{{ counter }} VMs of the cluster have it.{% endblocktrans %}{% else %}{% trans "No VM of the cluster has it yet: give it to them in their settings." %}{% endif %}</div>{% endif %}</div></div>
 <button class="btn btn-sm btn-primary">{% trans "Save" %}</button>
 <p class="mt-3 mb-0">{% trans "Which VMs fit elsewhere if a host fails:" %} {% for host in hosts %}<a href="{% url 'host_failure' host.pk %}" data-own-panel="{% trans 'Host' %}">{{ host.name }}</a>{% if not forloop.last %} · {% endif %}{% endfor %}</p>
 {% if cluster.goal == "all" %}<p class="mt-2 mb-0">{% trans "Memory reserve after losing the largest host" %} ·

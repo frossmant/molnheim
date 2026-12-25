@@ -31,6 +31,9 @@
         <a class="fw-semibold" href="{% url 'overview' row.host.pk %}">{{ row.host.name }}</a>
         <div class="small">{% blocktrans count counter=row.stuck|length with all=row.all %}If it fails, {{ counter }} of its {{ all }} running VMs fits on no other host:{% plural %}If it fails, {{ counter }} of its {{ all }} running VMs fit on no other host:{% endblocktrans %} {{ row.stuck|join:", "|truncatechars:200 }}
             · <a href="{% url 'balance' %}?site={{ row.host.site_name|urlencode }}&amp;customer={{ row.host.customer|urlencode }}&amp;cluster={{ row.host.cluster|urlencode }}#goal">{% trans "Change this for the cluster" %}</a></div>
+    {% elif item.kind == "unequal" %}
+        <a class="fw-semibold" href="{% url 'overview' row.host.pk %}">{{ row.host.name }}</a>
+        <div class="small">{% blocktrans with size=row.size cluster=row.host.cluster %}{{ cluster }} is for high availability, but has no other host like this one ({{ size }}).{% endblocktrans %}</div>
     {% elif item.kind == "together" %}
         <strong>{{ row.rule.name }}</strong> <span class="health-place">{{ row.host.name }}</span>
         <div class="small">{% blocktrans with host=row.host.name %}Together on {{ host }}:{% endblocktrans %} {% for vm in row.vms %}<a href="{% url 'instances:instance' vm.pk %}#migrate">{{ vm.name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</div>
@@ -68,6 +71,8 @@
         <a class="btn btn-sm btn-outline-primary" href="{% url 'host_failure' row.host.pk %}" data-own-panel="{% trans 'Host' %}">{% trans "See why" %}</a>
         <form method="post" action="{% url 'acknowledge_many' 'loss' %}">{% csrf_token %}<input type="hidden" name="id" value="{{ row.host.pk }}"><button class="btn btn-sm btn-outline-secondary">{% trans "Acknowledge" %}</button></form>
     {% elif item.kind == "tools" %}
+    {% elif item.kind == "unequal" %}
+        <a class="btn btn-sm btn-outline-primary" href="{% url 'balance' %}?site={{ row.host.site_name|urlencode }}&amp;customer={{ row.host.customer|urlencode }}&amp;cluster={{ row.host.cluster|urlencode }}#goal">{% trans "Change the focus" %}</a>
     {% elif item.kind == "together" %}
         <a class="btn btn-sm btn-outline-primary" href="{% url 'balance' %}?site={{ row.rule.cluster.datacenter|urlencode }}&amp;customer={{ row.rule.cluster.customer|urlencode }}&amp;cluster={{ row.rule.cluster.name|urlencode }}">{% trans "Balance" %}</a>
     {% elif item.kind == "unprotected" %}

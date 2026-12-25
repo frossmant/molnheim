@@ -45,7 +45,7 @@ from vrtManager.connection import CONN_SOCKET, CONN_SSH
 from vrtManager.hostdetails import wvmHostDetails
 from vrtManager.storage import wvmStorages
 
-from computes.forms import HostForm
+from computes.forms import HostForm, TagsWidget
 from computes.models import ENDPOINT, Compute, Tag
 
 from . import diagnostics, hardware, hostkeys, powersave, tools, utils
@@ -681,8 +681,10 @@ def balance(request):
         reserve = None
         if len(members) >= 2 and set(hosts) == {host.pk for host in members}:
             reserve = (sum(room.values()) - max(size[0] for size in sizes.values())) * 1024
-        navigation.update(automation=cluster.automation, reserve=reserve, cluster=cluster, vital_tags=set(cluster.vital_tags.values_list("name", flat=True)),
-                          all_tags=Tag.objects.values_list("name", flat=True), **section(cluster, members), **powersave.section(cluster))
+        names = list(cluster.vital_tags.values_list("name", flat=True))
+        vital = Instance.objects.filter(tags__name__in=names, compute__in=members, is_template=False).distinct() if names else ()
+        navigation.update(automation=cluster.automation, reserve=reserve, cluster=cluster, vital_tags=names, vital_vms=len(vital), goals=Cluster.GOALS,
+                          vital_field=TagsWidget().render("tag", names, {"id": "goal-tag"}), **section(cluster, members), **powersave.section(cluster))
     return render(request, "computes/balance.html", {
         **navigation,
         "hosts": hosts.values(), "plans": plans, "stuck": stuck, "scope": scope, "summaries": summaries,

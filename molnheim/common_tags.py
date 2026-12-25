@@ -77,6 +77,7 @@ BACKUP_PAGES = {
 PANELS = [
     (gettext_lazy("Restore"), {"vmbackups:restore", "vmbackups:restore_over", "vmbackups:restore_disk", "vmbackups:browse"}),
     (gettext_lazy("Job"), {"operations:job"}),
+    (gettext_lazy("Cluster"), {"cluster_new", "placement"}),
     (gettext_lazy("Service checks"), {"instances:services"}),
     (gettext_lazy("Host"), {"compute_diagnostics", "compute_live", "compute_sensor", "host_failure", "host_power", "bulk_migrate", "compute_delete"}),
     (gettext_lazy("Profile"), {f"accounts:{name}" for name in (
@@ -267,3 +268,14 @@ def log_words(log):
     from logs.words import told
 
     return told(log.message, f"VM {log.instance}")[0] if log.instance and log.message.startswith(f"VM {log.instance}: ") else log.message
+
+
+@register.inclusion_tag("cluster_focus.html")
+def cluster_focus(at, cluster=None, data=None):
+    """The fields of a cluster's focus (computes.focus) in a form that makes or changes one; data: what the form sent."""
+    from computes.models import Cluster, Tag
+
+    goal, tags = (cluster.goal, cluster.vital_tags.values_list("name", flat=True)) if cluster else (Cluster.FULL, ())
+    if data and "goal" in data:
+        goal, tags = data["goal"], data.getlist("tag")
+    return {"at": at, "goals": Cluster.GOALS, "goal": goal, "tags": tags, "all_tags": Tag.objects.values_list("name", flat=True)}

@@ -1729,6 +1729,10 @@ code { color:inherit; }
 .week-power { --week-color: var(--bs-pink, #d63384); }
 .week-test { --week-color: var(--bs-indigo, #6610f2); }
 .week-panel { --week-color: var(--bs-secondary); }
+/* a cluster's focus: what is said of the one chosen, and the tag that only redundancy has */
+.cluster-focus:not(:has(option[value="full"]:checked)) > [data-focus="full"],
+.cluster-focus:not(:has(option[value="all"]:checked)) > [data-focus="all"],
+.cluster-focus:not(:has(option[value="vital"]:checked)) > [data-focus="vital"] { display: none; }
 .week-saving { --week-color: var(--bs-success); }
 .week-expiry { --week-color: var(--bs-danger); }
 .week-key { display: inline-block; width: .7rem; height: .7rem; border-radius: .2rem; background: var(--week-color); }

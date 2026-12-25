@@ -368,13 +368,15 @@ The names begin with `molnheim_`: for example `molnheim_host_up`, `molnheim_vm_c
 
 ### Cluster availability and balancing
 
-Not every cluster is there to survive a host. Under **When a host fails** on **Infrastructure → Cluster → Balance** you say what it is for:
+Each cluster has a **Focus**: what is to go on when one of its hosts fails. **Create cluster** in the inventory's menu asks for it, after the name and before the hosts. Later you change it under **Edit cluster** or on **Infrastructure → Cluster → Balance**.
 
-| Choice | What the panel does |
+| Focus | What the panel does |
 | --- | --- |
-| **High availability** (as before) | Every running VM is to fit on the other hosts. Health warns when some do not, and Balance and the forecast show the room without the largest host |
-| **Important VMs only** | Only the VMs with the tags you choose are to fit, and Health warns only of those. When a host has failed, they get their room first |
-| **Capacity** | The hosts may be filled. Health does not tell of VMs that fit nowhere else. The VMs of a failed host wait until it is back, or until you make room |
+| **Capacity** (default) | The hosts may be filled. Health does not tell of VMs that fit nowhere else. The VMs of a failed host wait until it is back, or until you make room |
+| **High availability** | Every running VM is to fit on the other hosts. Health warns when some do not, and Balance and the forecast show the room without the largest host |
+| **Redundancy** | The important VMs, those with the tags you choose, are to fit on the other hosts. Health warns only of those. When a host has failed, they get their room first |
+
+For high availability every host needs an equal: another of the cluster with as many CPUs and the same memory, which can take all that it carried. Two hosts of 2 TiB and two of 4 TiB will do; two of 2 TiB and one of 4 TiB will not. A difference of up to 2% of the memory counts as equal, as the firmware keeps a part. The panel refuses the focus, or a change of the cluster's hosts, where one would be left without. If it happens in another way, such as a new host added in its own form, **Health → Needs attention** tells you. The hosts of the other two may differ.
 
 **If this host fails** on a host's page works for all three. Alarms of a host that is short of memory or does not answer stay too.
 

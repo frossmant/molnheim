@@ -29,23 +29,23 @@
         <a class="text-danger" data-question="{% trans 'Delete this cluster and all its empty groups?' %}" href="{% url 'placement' %}?change=delete_cluster&amp;manage={{ branch.pk }}">{% trans "Delete cluster" %}</a>
         {% endif %}
         <a href="{% url 'placement' %}?change=move_cluster&amp;manage={{ branch.pk }}">{% trans "Move cluster" %}</a>
-        <a data-cluster-dialog href="{% url 'placement' %}?manage={{ branch.pk }}&amp;dialog=edit">{% trans "Edit cluster" %}</a>
+        <a data-own-panel="{% trans 'Cluster' %}" href="{% url 'placement' %}?manage={{ branch.pk }}&amp;dialog=edit">{% trans "Edit cluster" %}</a>
         <a href="{% url 'computes' %}?{{ branch.query }}">{% trans "Cluster overview" %}</a>
-        <a data-cluster-dialog href="{% url 'placement' %}?manage={{ branch.pk }}&amp;dialog=members">{% trans "Add or remove hosts" %}</a>
+        <a data-own-panel="{% trans 'Cluster' %}" href="{% url 'placement' %}?manage={{ branch.pk }}&amp;dialog=members">{% trans "Add or remove hosts" %}</a>
         <a href="{% url 'placement' %}?manage={{ branch.pk }}&amp;group=1">{% trans "Add group" %}</a>
         <a href="{% url 'storage_pools' %}?{{ branch.query }}">{% trans "Storage" %}</a>
         <a href="{% url 'balance' %}?{{ branch.query }}">{% trans "Balance" %}</a>
         <a href="{% url 'instances:index' %}?new=1&amp;{{ branch.query }}" data-vm-panel="{% trans "New VM" %}" data-panel-name="">{% trans "Add virtual machine" %}</a>
       {% elif branch.kind == "physical" and branch.cluster_id %}
-        <a data-cluster-dialog href="{% url 'placement' %}?manage={{ branch.cluster_id }}&amp;dialog=members">{% trans "Add or remove hosts" %}</a>
+        <a data-own-panel="{% trans 'Cluster' %}" href="{% url 'placement' %}?manage={{ branch.cluster_id }}&amp;dialog=members">{% trans "Add or remove hosts" %}</a>
       {% elif branch.kind == "logical" and branch.cluster_id %}
         <a href="{% url 'placement' %}?manage={{ branch.cluster_id }}&amp;group=1">{% trans "Add group" %}</a>
         <a href="{% url 'instances:index' %}?new=1&amp;{{ branch.query }}" data-vm-panel="{% trans "New VM" %}" data-panel-name="">{% trans "Add virtual machine" %}</a>
       {% elif branch.kind == "site" %}
         <a data-edit="{{ branch.name }}" href="{% url 'placement' %}?change=site&amp;{{ branch.query }}">{% trans "Edit site" %}</a>
-        <a href="{% url 'placement' %}?create=cluster&amp;{{ branch.query }}">{% trans "Create cluster" %}</a>
+        <a href="{% url 'cluster_new' %}?{{ branch.query }}" data-own-panel="{% trans 'New cluster' %}">{% trans "Create cluster" %}</a>
       {% elif branch.kind == "organization" %}
-        {% if branch.children %}<a href="{% url 'placement' %}?create=cluster&amp;{{ branch.query }}">{% trans "Create cluster" %}</a>{% endif %}
+        {% if branch.children %}<a href="{% url 'cluster_new' %}?{{ branch.query }}" data-own-panel="{% trans 'New cluster' %}">{% trans "Create cluster" %}</a>{% endif %}
         {% if not branch.protected and not branch.has_hosts %}
         <a class="text-danger" data-question="{% trans 'Delete this organization and all its empty sites, clusters and groups?' %}" href="{% url 'placement' %}?change=delete_organization&amp;{{ branch.query }}">{% trans "Delete organization" %}</a>
         {% endif %}

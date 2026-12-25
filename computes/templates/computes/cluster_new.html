@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% load i18n static common_tags %}
+{% block body_attrs %} data-steps{% endblock %}
+{% block title %}{% trans "New cluster" %}{% endblock %}
+{% block panel_title %}{% trans "New cluster" %}{% endblock %}
+{% block page_heading %}<span{% if request.in_panel %} class="visually-hidden"{% endif %}>{% trans "New cluster" %}</span>{% endblock %}
+{% block content %}
+<form method="post" id="cluster-wizard" class="host-form" aria-label="{% trans 'New cluster' %}">{% csrf_token %}
+<section class="card card-body mb-3" data-step="{% trans 'Name' %}">
+  <h2 class="h5">{% trans "Name and place" %}</h2>
+  <div class="mb-3"><label class="form-label" for="cluster-name">{% trans "Name" %}</label>
+    <input class="form-control{% if wrong.name %} is-invalid{% endif %}" id="cluster-name" name="name" maxlength="80" required pattern=".*\S.*" autocomplete="off" value="{{ sent.name }}">
+    {% if wrong.name %}<div class="invalid-feedback">{{ wrong.name }}</div>{% endif %}</div>
+  <div><label class="form-label" for="cluster-place">{% trans "Organization and site" %}</label>
+    <select class="form-select{% if wrong.place %} is-invalid{% endif %}" id="cluster-place" name="place" required>
+      <option value="">{% trans "Choose" %}</option>{% for value, name, chosen in places %}<option value="{{ value }}"{% if chosen %} selected{% endif %}>{{ name }}</option>{% endfor %}</select>
+    {% if wrong.place %}<div class="invalid-feedback">{{ wrong.place }}</div>{% endif %}
+    <div class="form-text">{% trans "Create a new organization or site from the inventory's menu first." %}</div></div>
+</section>
+<section class="card card-body mb-3" data-step="{% trans 'Focus' %}">
+  <h2 class="h5">{% trans "Focus" %}</h2>
+  <p class="text-body-secondary">{% trans "What is to go on when a host of the cluster fails." %}</p>
+  <div class="row row-cols-1 g-2">
+    {% trans "Capacity" as title %}{% trans "The hosts may be filled. When one fails, its VMs wait until it is back." as help %}{% include "radio_card.html" with name="goal" value="full" chosen=goal %}
+    {% trans "High availability" as title %}{% trans "Every running VM is to fit on the other hosts. Each host needs an equal: another with the same memory and CPUs." as help %}{% include "radio_card.html" with name="goal" value="all" chosen=goal %}
+    {% trans "Redundancy" as title %}{% trans "The important VMs are to fit on the other hosts. The hosts may differ." as help %}{% include "radio_card.html" with name="goal" value="vital" chosen=goal %}
+  </div>
+  <div class="mt-3" id="cluster-tags"><label class="form-label" for="cluster-tag">{% trans "Tag of the important VMs" %}</label>
+    <input class="form-control{% if wrong.focus %} is-invalid{% endif %}" id="cluster-tag" name="tag" value="{{ sent.tag }}" list="cluster-tag-names" autocomplete="off" placeholder="critical">
+    <datalist id="cluster-tag-names">{% for tag in all_tags %}<option value="{{ tag }}">{% endfor %}</datalist>
+    {% if wrong.focus %}<div class="invalid-feedback">{{ wrong.focus }}</div>{% endif %}
+    <div class="form-text">{% trans "An existing tag or a new one. Several are separated by commas." %}</div></div>
+</section>
+<section class="card card-body mb-3" data-step="{% trans 'Hosts' %}">
+  <h2 class="h5">{% trans "Hosts" %}</h2>
+  <p class="text-body-secondary mb-2">{% trans "The chosen hosts join the cluster and leave the one they are in. Their VMs run on. You can add hosts later too." %}</p>
+  <p id="hosts-equal" data-goal="all" class="mb-2">{% trans "High availability: each host needs another with the same memory and CPUs, such as two of 2 TiB and two of 4 TiB." %}</p>
+  {% if wrong.hosts %}<div class="alert alert-danger py-2 is-invalid">{{ wrong.hosts }}</div>{% endif %}
+  <div class="alert alert-warning py-2" id="hosts-alone" role="status" hidden data-text="{% trans 'Without an equal: %(hosts)s' %}" data-unknown="{% trans 'Memory and CPUs not known: %(hosts)s' %}"></div>
+  {% if hosts %}<div class="table-responsive"><table class="table align-middle mb-0 table-stack">
+    <thead><tr><th scope="col">{% trans "Host" %}</th><th scope="col">{% trans "Memory and CPUs" %}</th><th scope="col">{% trans "Now in" %}</th></tr></thead>
+    <tbody>{% for host in hosts %}<tr>
+      <td><div class="form-check mb-0"><input class="form-check-input" type="checkbox" name="hosts" value="{{ host.pk }}" id="cluster-host-{{ host.pk }}"{% if host.chosen %} checked{% endif %}{% if host.measure %} data-memory="{{ host.measure.0|stringformat:'d' }}" data-cpus="{{ host.measure.1|stringformat:'d' }}" data-told="{{ host.size }}"{% endif %}>
+        <label class="form-check-label" for="cluster-host-{{ host.pk }}">{{ host.name }}</label></div></td>
+      <td data-label="{% trans 'Memory and CPUs' %}">{{ host.size|default:"—" }}</td>
+      <td data-label="{% trans 'Now in' %}" class="small text-body-secondary">{{ host.placement }}</td></tr>{% endfor %}</tbody></table></div>
+  {% else %}<p class="mb-0">{% trans "There are no hosts yet." %}</p>{% endif %}
+</section>
+<section class="card card-body mb-3" data-step="{% trans 'Automation' %}">
+  <h2 class="h5">{% trans "Automation" %}</h2>
+  <div class="mb-3"><label class="form-label" for="cluster-rule">{% trans "New VM placement" %}</label>
+    <select class="form-select" id="cluster-rule" name="placement_rule">{% for value, name in policies %}<option value="{{ value }}"{% if value == sent.placement_rule %} selected{% endif %}>{{ name }}</option>{% endfor %}</select>
+    <div class="form-text">{% trans "Which host is suggested for a new VM. You can choose another each time." %}</div></div>
+  <div class="form-check form-switch mb-2"><input class="form-check-input" type="checkbox" role="switch" name="recover" id="cluster-recover"{% if sent.recover %} checked{% endif %}>
+    <label class="form-check-label" for="cluster-recover">{% trans "Restart crashed VMs on their original host" %}</label></div>
+  <div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" name="balance" id="cluster-balance"{% if sent.balance %} checked{% endif %}>
+    <label class="form-check-label" for="cluster-balance">{% trans "Automatically balance running VMs" %}</label></div>
+  <p class="form-text mb-0">{% trans "All of this can be changed later on the cluster's Balance page." %}</p>
+</section>
+<section class="card card-body mb-3" data-step="{% trans 'Review' %}" data-review>
+  <h2 class="h5">{% trans "Review" %}</h2>
+  <div class="alert alert-success py-2" role="status" data-checks data-ready="{% trans 'Ready to create.' %}" data-error="{% trans 'Check the highlighted sections before submitting.' %}"></div>
+  <div class="row g-3 text-break" data-sections data-edit="{% trans 'Edit' %}" data-empty="{% trans 'None selected' %}" data-enabled="{% trans 'Enabled' %}"></div>
+</section>
+<div data-navigation class="steps-foot d-flex flex-wrap gap-2 mb-4">
+  <button class="btn btn-outline-secondary" type="button" data-prev>{% trans "Back" %}</button>
+  <button class="btn btn-primary" type="button" data-next>{% trans "Next" %}</button>
+  <a class="btn btn-link" href="{% url 'computes' %}" data-panel-cancel>{% trans "Cancel" %}</a>
+  <div data-finish class="ms-auto"><button type="submit" class="btn btn-primary">{% trans "Create cluster" %}</button></div>
+</div>
+</form>
+{% endblock %}
+{% block script %}<script src="{% static 'js/cluster_wizard.js' %}"></script><script src="{% static 'js/vm_wizard.js' %}"></script>{% endblock %}

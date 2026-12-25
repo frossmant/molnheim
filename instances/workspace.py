@@ -15,6 +15,7 @@ from django.views.decorators.http import require_GET, require_http_methods
 from accounts.models import GroupInventory
 from accounts.rights import visible_vms
 from admin.decorators import superuser_only
+from computes import focus
 from computes import inventory as fleet_tree
 from computes.models import Cluster, Compute, Datacenter, Organization
 from logs.audit import audit, audit_vm
@@ -185,8 +186,8 @@ def create_branch(request, hosts, kind):
     from django.urls import reverse
     from urllib.parse import urlencode
 
-    org, site = request.GET.get("customer", ""), request.GET.get("site", "")
-    titles = {"organization": _("Create organization"), "site": _("Create site"), "cluster": _("Create cluster")}
+    org = request.GET.get("customer", "")
+    titles = {"organization": _("Create organization"), "site": _("Create site")}
     form = forms.Form(request.POST if request.method == "POST" else None)
     form.fields["name"] = forms.CharField(max_length=80, label=_("Name"),
         widget=forms.TextInput(attrs={"class": "form-control", "autofocus": True}))
@@ -199,32 +200,23 @@ def create_branch(request, hosts, kind):
         if org not in names:
             raise Http404
         parents.append(org or "Default")
-    if kind == "cluster":
-        if not site or (org, site) not in pairs:
-            raise Http404
-        parents.append(site)
     if form.is_valid():
         name = form.cleaned_data["name"]
         if kind == "organization":
             duplicate = name == "Default" or name in names
             path = dict(customer=name)
-        elif kind == "site":
+        else:
             duplicate = (org, name) in pairs
             path = dict(site=name, customer=org)
-        else:
-            duplicate = clusters.filter(customer=org, datacenter=site, name=name).exists()
-            path = dict(site=site, customer=org, cluster=name)
         if duplicate:
             form.add_error("name", _("This name is already in use."))
         else:
             with audit(request, None, "Inventory", f"create {kind} {' / '.join([*parents, name])}"):
                 if kind == "organization":
                     orgs.get_or_create(name=name, site="")
-                elif kind == "site":
+                else:
                     Datacenter.objects.get_or_create(name=name)
                     orgs.get_or_create(name=org, site=name)
-                else:
-                    clusters.get_or_create(customer=org, datacenter=site, name=name)
             return redirect(reverse("computes") + "?" + urlencode(path))
     return render(request, "placement.html", {**fleet_tree.tree(request, hosts), "branch_form": form,
                   "branch_title": titles[kind], "parent_path": " / ".join(parents)})
@@ -415,7 +407,7 @@ def placement(request):
         except ValueError as err:
             messages.error(request, str(err))
             return redirect("placement")
-    if request.GET.get("create") in ("organization", "site", "cluster"):
+    if request.GET.get("create") in ("organization", "site"):
         return create_branch(request, hosts, request.GET["create"])
     mode = request.GET.get("dialog") if selected else None
     if selected and not mode and "placement_rule" in request.POST:
@@ -507,11 +499,10 @@ def placement(request):
             from django.http import HttpResponseBadRequest
             return HttpResponseBadRequest()
     form = PlacementForm(data, initial=initial)
-    creating = "new_cluster" in request.POST
     new_org = "new_org" in request.POST
     if new_org:
         form.fields["customer"].required = True
-    if selected or creating or new_org or "new_site" in request.POST:
+    if selected or new_org or "new_site" in request.POST:
         form.fields["hosts"].required = False
     if not new_org and "new_site" not in request.POST:
         form.fields["cluster"].required = True
@@ -524,9 +515,21 @@ def placement(request):
         duplicates = Cluster.objects.filter(**key)
         if selected:
             duplicates = duplicates.exclude(pk=selected.pk)
-        if (selected or creating) and duplicates.exists():
+        if selected and duplicates.exists():
             form.add_error("cluster", _("This cluster already exists."))
-        else:
+        wanted = None
+        # the hosts it will have, in a cluster for high availability
+        there = selected or duplicates.first()
+        after = {host.pk: host for host in ([] if selected and mode != "edit" else focus.members(there) if there else [])} | {host.pk: host for host in members}
+        try:
+            if mode == "edit" and "goal" in data:
+                wanted = focus.chosen(data)
+            goal = wanted[0] if wanted else there.goal if there else Cluster.FULL
+            if mode != "edit" or goal != selected.goal:  # an old fault, which Health tells of, does not stop another change
+                focus.check(goal, list(after.values()))
+        except forms.ValidationError as error:
+            form.add_error("cluster" if mode == "edit" else "hosts", error)
+        if form.is_valid():
             destination = " / ".join(filter(None, (key["customer"] or "Default", key["datacenter"], key["name"])))
             with audit(request, None, f"Inventory {selected or destination}", f"save placement {destination}"):
                 Datacenter.objects.get_or_create(name=values["datacenter"])
@@ -538,6 +541,8 @@ def placement(request):
                     if mode == "edit":
                         changes["placement_rule"] = data["placement_rule"]
                     Cluster.objects.filter(pk=selected.pk).update(**changes)
+                    if wanted:
+                        focus.give(selected, *wanted)
                     for host in hosts:
                         if selected.contains(host) and host.pk not in member_ids:
                             with audit(request, host, f"Host {host.name}", f"remove from {selected}") as entry:

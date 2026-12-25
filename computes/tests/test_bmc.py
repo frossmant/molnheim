@@ -133,6 +133,7 @@ class LossTests(TestCase):
         for vm in self.vms:
             vm.info = (1, 4 << 20, 4 << 20, 2)
             SavedConfig.objects.create(instance=vm, digest="x", xml="<domain><memory>4194304</memory><devices/></domain>")
+        Cluster.objects.update(goal="all")
 
     def ask(self, free, hosts=None):
         hosts = {self.a.pk: self.a, self.b.pk: self.b} if hosts is None else hosts
@@ -154,7 +155,7 @@ class LossTests(TestCase):
 
     def test_each_cluster_says_what_it_is_for(self):
         cluster = Cluster.of(self.a)
-        url, balance = reverse("cluster_goal", args=[cluster.pk]), reverse("balance") + f"?site={cluster.datacenter}&customer=&cluster=lab"
+        url, balance = reverse("cluster_focus", args=[cluster.pk]), reverse("balance") + f"?site={cluster.datacenter}&customer=&cluster=lab"
         self.ask(0)
         self.assertEqual(len(self.a.loss["stuck"]), 3)
         self.assertContains(self.client.get(reverse("attention")), "Change this for the cluster")
@@ -165,15 +166,17 @@ class LossTests(TestCase):
         with patch("computes.views.read_fleet") as read:
             lost.run()
             read.assert_not_called()
-        self.vms[2].tags.add(Tag.objects.create(name="critical"))
-        self.client.post(url, {"goal": "vital", "tag": "critical"})
+        self.client.post(url, {"goal": "vital", "tag": ["Critical", "not a tag"]})
+        self.assertEqual(Cluster.of(self.a).goal, "full")
+        self.client.post(url, {"goal": "vital", "tag": "Critical"})
+        self.vms[2].tags.add(Tag.objects.get(name="critical"))
         self.ask((5 << 20) + 1)  # room for one: the important one gets it
         self.assertEqual((self.a.loss["all"], self.a.loss["stuck"]), (1, []))
         Compute.objects.update(loss={})
         self.ask(0)
         self.assertEqual(self.a.loss["stuck"], ["vm2"])
         with patch("computes.views.read_fleet", return_value=([], {}, [], {}, {}, {})):
-            self.assertContains(self.client.get(balance), "<option selected>critical</option>", html=True)
+            self.assertContains(self.client.get(balance), '<option value="critical" selected>critical</option>', html=True)
         self.client.force_login(get_user_model().objects.create_user("plain"))
         self.client.post(url, {"goal": "full"})
         self.assertEqual(Cluster.of(self.a).goal, "vital")

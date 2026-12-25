@@ -83,8 +83,9 @@ class Cluster(Model):
     """Named placement. Existing host and job records use the full placement tuple."""
     POLICIES = (("balanced", _("Balanced")), ("memory", _("Most free memory")),
                 ("cpu", _("Most free CPUs")), ("manual", _("Manual")))
-    ALL, VITAL, FULL = "all", "vital", "full"  # what is to go on when a host fails: every VM, those with a tag, or nothing
-    goal = CharField(max_length=5, choices=((ALL, _("High availability")), (VITAL, _("Important VMs only")), (FULL, _("Capacity"))), default=ALL, editable=False)
+    FULL, ALL, VITAL = "full", "all", "vital"  # what is to go on when a host fails: nothing, every VM, or those with a tag (computes.focus)
+    GOALS = ((FULL, _("Capacity")), (ALL, _("High availability")), (VITAL, _("Redundancy")))
+    goal = CharField(max_length=5, choices=GOALS, default=FULL, editable=False)
     vital_tags = ManyToManyField(Tag, blank=True, related_name="+", editable=False)
     automation = JSONField(default=dict, editable=False)
     placement_rule = CharField(max_length=12, choices=POLICIES, default="balanced", editable=False)

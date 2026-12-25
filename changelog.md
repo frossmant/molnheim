@@ -4,7 +4,8 @@
 
 ### Fixes
 
-- Choose for each cluster what it is for when a host fails: high availability, only its important VMs, or capacity without the warning.
+- Give each cluster a focus: capacity (the default), high availability or redundancy for its important VMs. Only the last two warn of VMs that fit on no other host, and high availability wants an equal for each host.
+- Create a cluster in steps at the side of the page: name, focus, hosts, automation. Editing it and its hosts opens there too.
 - Set the mail server in the panel or in `.env`, without encryption, with STARTTLS or with TLS, and send a test.
 - Check a web page, a port or a certificate in a VM, and tell when it fails and when it is back.
 - Mail last month's usage report on the first of each month, and read it through the API.

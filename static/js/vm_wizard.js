@@ -55,7 +55,7 @@
                     !field.value || field.id === "storage-control") continue;
                 let label = field.getAttribute("aria-label") || field.labels?.[0]?.textContent.trim() || field.name;
                 let value = field.options ? [...field.selectedOptions].map(o => o.text.trim()).filter(Boolean).join(", ") : field.value;
-                if (field.type === "checkbox") value = list.dataset.enabled;
+                if (field.type === "checkbox") value = field.dataset.told || list.dataset.enabled;
                 if (field.type === "radio") {
                     label = step.dataset.step;
                     value = field.labels[0]?.querySelector(".fw-semibold")?.textContent || field.value;

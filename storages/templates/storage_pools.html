@@ -13,7 +13,7 @@
 </div>
 <div class="d-flex gap-3 flex-wrap mb-3 small"><span class="text-body-secondary">{% trans "Hosts" %}</span>
 {% for host in hosts %}<a data-check="?host={{ host.pk }}" href="{% url 'storages' host.pk %}">{{ host.name }}</a>
-{% empty %}<a data-cluster-dialog href="{% url 'placement' %}?manage={{ active_cluster }}&amp;dialog=members">{% trans "Add or remove hosts" %}</a>{% endfor %}
+{% empty %}<a data-own-panel="{% trans 'Cluster' %}" href="{% url 'placement' %}?manage={{ active_cluster }}&amp;dialog=members">{% trans "Add or remove hosts" %}</a>{% endfor %}
 {% if hosts and not writable %}<span>{% trans "Shared configuration requires at least two writable hosts." %}</span>{% endif %}
 </div>
 <div id="pool-matrix" aria-live="polite">{% trans "Checking pools…" %}</div>

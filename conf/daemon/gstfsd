@@ -20,6 +20,11 @@
 # one connection is refused on any other, and only the panel's own
 # connection can get a reply it accepts. The traffic is not encrypted.
 #
+# A host the panel reaches over SSH needs none of that and no service: the
+# panel runs this file there for the one change ("--ssh", instances/
+# guest_access.py), with the request on its input, which it holds open for as
+# long as it waits.
+#
 
 import hashlib
 import hmac
@@ -133,7 +138,10 @@ def mount_guest(gfs, paths):
 
 
 def change_guest(data):
-    import guestfs
+    try:
+        import guestfs
+    except ImportError:
+        raise RuntimeError("the host has no Python bindings of libguestfs: install python3-libguestfs (python3-guestfs on Debian and Ubuntu)")
 
     action, paths, creates = ACTIONS[data['action']]
     gfs = guestfs.GuestFS(python_return_dict=True)
@@ -179,6 +187,30 @@ def worker():
     except Exception as err:
         reply = {'return': 'error', 'message': str(err)}
     sys.stdout.write(json.dumps(reply))
+    return 0
+
+
+# --- over SSH: one request on the input, one reply ---------------------------
+
+# this file's text when it is run as an argument, not as a file
+SOURCE = sys.argv[1] if sys.argv[0] == '-c' and len(sys.argv) > 2 else None
+RUN = 'import sys; exec(sys.argv[1])'
+
+
+def once():
+    end = time.monotonic() + DEADLINE
+    line = b""
+    # unbuffered: what follows is only watched for its end
+    while not line.endswith(b"\n") and len(line) <= MAX_REQUEST:
+        chunk = os.read(0, 4096)
+        if not chunk:
+            return 1
+        line += chunk
+    try:
+        reply = run_worker(json.loads(line), end, sys.stdin.buffer)
+    except Exception as err:
+        reply = {'return': 'error', 'message': str(err)}
+    print("@reply " + json.dumps(reply), flush=True)
     return 0
 
 
@@ -259,12 +291,12 @@ def stop_worker(proc):
     raise RuntimeError("the change was stopped, but its appliance is still running")
 
 
-def watch_client(sock, proc, done):
+def watch_client(client, proc, done):
     """Kill the worker when the client leaves: the panel then no longer keeps
     the VM from being started. The client sends nothing more until the reply."""
     while not done.is_set():
         try:
-            if select.select([sock], [], [], 0.2)[0] and not sock.recv(4096):
+            if select.select([client], [], [], 0.2)[0] and not os.read(client.fileno(), 4096):
                 break
         except OSError:
             break
@@ -276,19 +308,19 @@ def watch_client(sock, proc, done):
         pass
 
 
-def run_worker(data, end, sock):
+def run_worker(data, end, client):
     if data.get('action') not in ACTIONS:
         raise ValueError("unknown action %r" % data.get('action'))
     # Its own session, and the appliance started directly by it (not by
     # libvirtd): killing the worker's process group also kills the appliance.
     proc = subprocess.Popen(
-        [sys.executable, os.path.abspath(__file__), '--worker'],
+        [sys.executable, *([os.path.abspath(__file__)] if SOURCE is None else ['-c', RUN, SOURCE]), '--worker'],
         stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
         start_new_session=True,
         env=dict(os.environ, LIBGUESTFS_BACKEND='direct'),
     )
     done = threading.Event()
-    watcher = threading.Thread(target=watch_client, args=(sock, proc, done), daemon=True)
+    watcher = threading.Thread(target=watch_client, args=(client, proc, done), daemon=True)
     watcher.start()
     try:
         out, err = proc.communicate(json.dumps(data).encode(), timeout=max(0, end - time.monotonic()))
@@ -371,4 +403,4 @@ def serve():
 
 
 if __name__ == '__main__':
-    sys.exit(worker() if sys.argv[1:] == ['--worker'] else serve())
+    sys.exit({'--worker': worker, '--ssh': once}.get(sys.argv[-1], serve)())

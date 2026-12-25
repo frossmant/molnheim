@@ -105,9 +105,9 @@ class VMRowTests(TestCase):
 
     def test_a_gstfsd_error_reply_is_a_failed_row_without_the_password(self):
         self.proxy.get_status.return_value = 5
-        with patch("instances.views.gstfsd_request", side_effect=OperationError("gstfsd error: timed out")):
+        with patch("instances.views.change_guest", side_effect=OperationError("gstfsd error: timed out")):
             self.post("rootpasswd", {"passwd": "S3cret-pass"})
-        with patch("instances.views.gstfsd_request", return_value={"return": "success"}):
+        with patch("instances.views.change_guest", return_value={"return": "success"}):
             self.post("rootpasswd", {"passwd": "S3cret-pass"})
         self.assertEqual(self.rows(), [("VM vm: reset root password: gstfsd error: timed out", False),
                                        ("VM vm: reset root password", True)])

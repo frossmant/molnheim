@@ -18,7 +18,7 @@ curl -fsSL https://raw.githubusercontent.com/frossmant/molnheim/master/dev/libvi
 # or, from a cloned repository: sudo sh ./dev/libvirt-bootstrap.sh
 ```
 
-- **RHEL** needs EPEL from its release RPM, so do not run the script there: install the `qemu-kvm`, `libvirt` and `python3-libguestfs` (for [gstfsd](#3-install-gstfsd)) packages yourself and enable the sockets of the daemons the panel talks to, `virt{qemu,network,storage,nodedev,nwfilter,secret,interface}d.socket` (for TCP also `virtproxyd-tcp.socket` and SASL, set up as `dev/libvirt-bootstrap.sh` does on EL10).
+- **RHEL** needs EPEL from its release RPM, so do not run the script there: install the `qemu-kvm`, `libvirt` and `python3-libguestfs` (for [the passwords of shut-off VMs](#3-root-password-and-ssh-keys-of-shut-off-vms)) packages yourself and enable the sockets of the daemons the panel talks to, `virt{qemu,network,storage,nodedev,nwfilter,secret,interface}d.socket` (for TCP also `virtproxyd-tcp.socket` and SASL, set up as `dev/libvirt-bootstrap.sh` does on EL10).
 - **UEFI, Secure Boot and TPM:** the new VM form offers UEFI, UEFI Secure Boot (with Microsoft's keys, for Windows 11) and a TPM 2.0 only when the host's libvirt finds the UEFI firmware and swtpm: install `ovmf swtpm-tools` (Debian / Ubuntu) or `edk2-ovmf swtpm swtpm-tools` (RHEL family, openEuler) if they are missing.
 
 ## 2. Let the panel connect
@@ -80,9 +80,23 @@ sudo systemctl stop virtproxyd.service; sudo systemctl enable --now virtproxyd-t
 sudo systemctl stop libvirtd.service; sudo systemctl enable --now libvirtd-tls.socket && sudo systemctl start libvirtd.service
 ```
 
-## 3. Install gstfsd
+## 3. Root password and SSH keys of shut-off VMs
 
-gstfsd sets the root password and SSH key of a shut-off VM. The bootstrap script already installed it and made its key; read the key for step 4 with `sudo cat /etc/default/molnheim-gstfsd`. Without the script, or to update gstfsd:
+The panel can set root's password, or add an SSH key, in the disk of a Linux VM that is shut off. The host does that with libguestfs.
+
+**A host the panel reaches over SSH** needs only the Python bindings of libguestfs: `python3-libguestfs`, or `python3-guestfs` on Debian and Ubuntu. The panel's SSH user must be root, or allowed to run `python3` by sudo without a password. No service runs on the host and no port is open. If an earlier version had you install gstfsd there, remove it:
+
+```bash
+sudo systemctl disable --now molnheim-gstfsd
+sudo rm -f /usr/local/bin/gstfsd /etc/systemd/system/molnheim-gstfsd.service /etc/default/molnheim-gstfsd
+sudo systemctl daemon-reload
+```
+
+Close TCP 16510 in the firewall if you opened it.
+
+**A host reached over TCP, TLS or the local socket** needs gstfsd, a small service of Molnheim, because the panel has no other way to run something there.
+
+The bootstrap script already installed it and made its key; read the key for step 4 with `sudo cat /etc/default/molnheim-gstfsd`. Without the script, or to update gstfsd:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/frossmant/molnheim/master/conf/daemon/gstfsd | sudo tee /usr/local/bin/gstfsd > /dev/null
@@ -105,11 +119,11 @@ printf 'GSTFSD_BIND_HOST=0.0.0.0\nGSTFSD_ALLOW_REMOTE=1\n' | sudo tee -a /etc/de
 sudo systemctl restart molnheim-gstfsd
 ```
 
-A running VM gets its password and keys through its QEMU guest agent instead, without gstfsd. On RHEL-family guests, SELinux lets the agent add SSH keys only after `sudo setsebool -P virt_qemu_ga_manage_ssh on` inside the guest.
+A running VM gets its password and keys through its QEMU guest agent instead. On RHEL-family guests, SELinux lets the agent add SSH keys only after `sudo setsebool -P virt_qemu_ga_manage_ssh on` inside the guest.
 
 ## 4. Add the compute
 
-Add it on the panel's Computes page, with the `GSTFSD_KEY` value from step 3 as its gstfsd key.
+Add it on the panel's Computes page, for a TCP, TLS or local host with the `GSTFSD_KEY` value from step 3 as its gstfsd key.
 
 You can test the connection before saving the compute. After saving, administrators can open **Diagnostics** from the host overview. For SSH hosts, select **Check Linux host over SSH** to retrieve the kernel version, uptime and interface addresses.
 

@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Molnheim 0.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 13:27+0000\n"
+"POT-Creation-Date: 2026-12-25 13:44+0000\n"
 "PO-Revision-Date: 2026-12-22 20:52+0100\n"
 "Last-Translator: Molnheim\n"
 "Language-Team: de\n"
@@ -1072,7 +1072,7 @@ msgstr "Abmelden"
 #: admin/templates/admin/role_form.html:61
 #: admin/templates/admin/user_form.html:137
 #: admin/templates/admin/user_password_form.html:48
-#: computes/templates/computes/form.html:78
+#: computes/templates/computes/form.html:79
 #: console/templates/console-vnc.html:83
 #: instances/templates/add_instance_cdrom.html:38
 #: instances/templates/add_instance_network_block.html:55
@@ -1589,7 +1589,7 @@ msgstr "Im dunklen Modus"
 #: accounts/templates/profile.html:69 accounts/templates/profile.html:79
 #: accounts/templates/profile.html:109
 #: appsettings/templates/appsettings.html:92
-#: computes/templates/computes/form.html:79
+#: computes/templates/computes/form.html:80
 #: computes/templates/computes/sensor.html:20
 #: instances/templates/instances/cloud_template.html:11
 #: instances/templates/instances/edit_instance_volume.html:113
@@ -4442,7 +4442,7 @@ msgstr ""
 "Der Host lässt das Panel nicht über SSH hinein. Verwenden Sie zuerst SSH-"
 "Verbindung testen."
 
-#: computes/bmc.py:116 computes/templates/computes/form.html:71
+#: computes/bmc.py:116 computes/templates/computes/form.html:72
 msgid ""
 "The host has neither ipmitool nor ipmiutil. Install one of them, or write the"
 " address yourself."
@@ -6293,23 +6293,23 @@ msgstr "Migrationen über TLS"
 msgid "stored"
 msgstr "gespeichert"
 
-#: computes/templates/computes/form.html:70
+#: computes/templates/computes/form.html:71
 msgid "Asks the host over SSH, with ipmitool or ipmiutil"
 msgstr "Fragt den Host über SSH mit ipmitool oder ipmiutil"
 
-#: computes/templates/computes/form.html:70
+#: computes/templates/computes/form.html:71
 msgid "Find it through the host"
 msgstr "Über den Host finden"
 
-#: computes/templates/computes/form.html:70
+#: computes/templates/computes/form.html:71
 msgid "The panel does not answer. Try again."
 msgstr "Das Panel antwortet nicht. Versuchen Sie es erneut."
 
-#: computes/templates/computes/form.html:70
+#: computes/templates/computes/form.html:71
 msgid "Test the BMC"
 msgstr "BMC testen"
 
-#: computes/templates/computes/form.html:72
+#: computes/templates/computes/form.html:73
 msgid ""
 "The panel itself has no ipmitool, so it can neither test a BMC nor switch a "
 "host's power. Its container image has it."
@@ -6317,7 +6317,7 @@ msgstr ""
 "Das Panel selbst hat kein ipmitool und kann daher weder einen BMC testen noch"
 " einen Host ein- oder ausschalten. Sein Container-Image enthält es."
 
-#: computes/templates/computes/form.html:77
+#: computes/templates/computes/form.html:78
 msgid "Test SSH connection"
 msgstr "SSH-Verbindung testen"
 
@@ -9402,20 +9402,41 @@ msgstr ""
 "Der Worker hielt an, während der Gast das Dateisystem vergrößerte. Prüfen Sie"
 " dessen Größe und versuchen Sie es erneut, wenn sie gleich geblieben ist."
 
-#: instances/guest_access.py:32
+#: instances/guest_access.py:44
+msgid "The host's address or login is not valid"
+msgstr "Adresse oder Anmeldung des Hosts ist ungültig"
+
+#: instances/guest_access.py:49 instances/guest_access.py:78
+#, python-format
+msgid "The host could not be asked over SSH: %(err)s"
+msgstr "Der Host konnte nicht über SSH gefragt werden: %(err)s"
+
+#: instances/guest_access.py:56
+msgid "The host did not finish in time"
+msgstr "Der Host wurde nicht rechtzeitig fertig"
+
+#: instances/guest_access.py:77
+msgid ""
+"The panel's SSH user on the host must be root, or allowed to run python3 by "
+"sudo without a password"
+msgstr ""
+"Der SSH-Benutzer des Panels auf dem Host muss root sein oder python3 per sudo"
+" ohne Passwort ausführen dürfen"
+
+#: instances/guest_access.py:94
 #, python-format
 msgid "Set the gstfsd key of %(compute)s first (Hosts, edit the host)"
 msgstr ""
 "Legen Sie zuerst den gstfsd-Schlüssel von %(compute)s fest (Hosts, Host "
 "bearbeiten)"
 
-#: instances/guest_access.py:39 instances/guest_access.py:57
-#: instances/guest_access.py:66
+#: instances/guest_access.py:101 instances/guest_access.py:119
+#: instances/guest_access.py:128
 #, python-format
 msgid "gstfsd error: %(err)s"
 msgstr "gstfsd-Fehler: %(err)s"
 
-#: instances/guest_access.py:67
+#: instances/guest_access.py:129
 msgid "the reply is not signed with the key"
 msgstr "die Antwort ist nicht mit dem Schlüssel signiert"
 

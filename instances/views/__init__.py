@@ -488,7 +488,7 @@ def _instance_page(request, pk, instance, compute, restart_context=None):
     power_actions = allowed_actions(request.user, instance, instance.status)
     # a remote viewer on the user's computer reaches a VNC or SPICE console that listens beyond the host's loopback
     vdi_reachable = instance.console_type in ("vnc", "spice") and not util.is_loopback(instance.console_listener_address)
-    # root's password and keys change in a shut-off VM's disk (gstfsd on the host), or through a running VM's agent
+    # root's password and keys change in a shut-off VM's disk (guest_access, on the host), or through a running VM's agent
     guest_access_ready = instance.status == 5 or (instance.status == 1 and instance.guest_agent_ready)
     # its screen beside the summary: what the console shows, so for those who may open it
     show_screen = can_open_console and not instance.is_template and instance.status in (1, 3) \
@@ -1157,7 +1157,7 @@ def destroy(request, pk):
     )
 
 
-# root password and SSH key: gstfsd changes a shut-off VM's disk, the QEMU
+# root password and SSH key: the host changes a shut-off VM's disk, the QEMU
 # guest agent a running VM
 AGENT_OR_SHUT_OFF = gettext_lazy("Shut the VM down, or start its QEMU guest agent, and try again")
 
@@ -1189,7 +1189,7 @@ def set_root_pass(request, pk):
     except PasswordValueError:
         messages.error(request, _("Enter a password of at most 4096 characters, without NUL characters"))
         return back
-    # gstfsd opens the domain by name: send the host's current one.
+    # the host opens the domain by name: send the host's current one.
     data = {"action": "password", "passwd": passwd_hash, "vname": instance.proxy.instance.name()}
 
     status = instance.proxy.get_status()
@@ -1197,7 +1197,7 @@ def set_root_pass(request, pk):
         try:
             with audit_vm(request, instance, "reset root password"):
                 if status == 5:
-                    gstfsd_request(instance.compute, data)
+                    change_guest(instance.compute, data)
                 else:
                     instance.proxy.set_user_password("root", passwd_hash)
         except (util.OperationError, libvirtError) as err:
@@ -1235,7 +1235,7 @@ def add_public_key(request, pk):
             try:
                 with audit_vm(request, instance, f"install SSH key {publickey.keyname}"):
                     if status == 5:
-                        gstfsd_request(instance.compute, data)
+                        change_guest(instance.compute, data)
                     else:
                         instance.proxy.add_authorized_key("root", publickey.keypublic)
             except (util.OperationError, libvirtError) as err:
@@ -1414,7 +1414,7 @@ from .hardware import (
     set_switches as set_switches,
     set_video_model as set_video_model,
 )
-from ..guest_access import gstfsd_request as gstfsd_request
+from ..guest_access import change_guest
 from .bulk import (
     bulk_group as bulk_group,
     bulk_owner as bulk_owner,

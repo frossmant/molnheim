@@ -6,14 +6,76 @@ import os
 import re
 import secrets
 import socket
+import subprocess
+import tempfile
+from pathlib import Path
+from shlex import quote
+
+from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.utils.translation import gettext as _
+from computes.remote import ssh
 from vrtManager import util
-from vrtManager.connection import CONNECT_TIMEOUT
+from vrtManager.connection import CONN_SSH, CONNECT_TIMEOUT
 
 
 GSTFSD_PORT = 16510
 GSTFSD_TIMEOUT = 120  # gstfsd answers within its 100 s limit for a request (GSTFSD_DEADLINE)
 GSTFSD_MAX_FRAME = 64 * 1024  # a challenge or a reply of gstfsd is far shorter
+
+
+def change_guest(compute, data):
+    """Sets root's password or adds an SSH key in the disk of a shut-off VM: over SSH where the panel reaches the host so,
+    else through the host's gstfsd."""
+    return over_ssh(compute, data) if compute.type == CONN_SSH else gstfsd_request(compute, data)
+
+
+def over_ssh(compute, data):
+    """Runs conf/daemon/gstfsd on the host for this one change: nothing is installed there and no port is open. The request goes to its
+    input, so no other user of the host sees it, and the input stays open meanwhile: when it ends, the change is stopped."""
+    if os.getenv("MOLNHEIM_READ_ONLY_HOSTS") and compute.read_only:
+        raise util.OperationError("Read-only compute")
+    source = quote(Path(settings.BASE_DIR, "conf", "daemon", "gstfsd").read_text(encoding="utf-8"))
+    run = f"python3 -c 'import sys; exec(sys.argv[1])' {source} --ssh"
+    script = f'export LC_ALL=C PATH="$PATH:/usr/sbin:/sbin"; if [ "$(id -u)" = 0 ]; then exec {run}; else exec sudo -n {run}; fi'
+    try:
+        command = [*ssh(compute)[:-2], f"exec sh -c {quote(script)}"]  # in place of the shell that reads its script from the input
+    except ValidationError as err:
+        raise util.OperationError(_("The host's address or login is not valid")) from err
+    with tempfile.TemporaryFile() as errors:
+        try:
+            process = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=errors)
+        except OSError as err:
+            raise util.OperationError(_("The host could not be asked over SSH: %(err)s") % {"err": err}) from err
+        try:
+            process.stdin.write(json.dumps(data).encode() + b"\n")
+            process.stdin.flush()
+            process.wait(timeout=GSTFSD_TIMEOUT)
+            answer = process.stdout.read(GSTFSD_MAX_FRAME)
+        except subprocess.TimeoutExpired as err:
+            raise util.OperationError(_("The host did not finish in time")) from err
+        except OSError:  # it left before it read the request: its error says why
+            process.wait(timeout=5)
+            answer = b""
+        finally:
+            process.kill()
+            process.wait()
+            process.stdout.close()
+            try:
+                process.stdin.close()
+            except OSError:
+                pass  # what was not taken
+        errors.seek(0)
+        said = errors.read(4096).decode("utf-8", "replace").strip().splitlines()
+    for line in answer.decode("utf-8", "replace").splitlines():
+        if line.startswith("@reply "):
+            reply = json.loads(line[7:])
+            if reply["return"] != "success":
+                raise util.OperationError(reply["message"])
+            return reply
+    if any("sudo" in line for line in said):
+        raise util.OperationError(_("The panel's SSH user on the host must be root, or allowed to run python3 by sudo without a password"))
+    raise util.OperationError(_("The host could not be asked over SSH: %(err)s") % {"err": said[-1] if said else process.returncode})
 
 
 def gstfsd_mac(key, kind, challenge, nonce, payload):

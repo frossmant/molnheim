@@ -35,7 +35,7 @@ worker (manage.py run_worker)  long operations, one per installation
 backup (manage.py backup)      daily, from cron in Docker
 
 Django, worker, novncd, socketiod ── libvirt (TCP, SSH, TLS or local socket) ── compute hosts
-panel ── gstfsd on a compute, optional (root password and SSH key of a shut-off VM), port 16510 (HMAC-signed requests; loopback only unless set up for a remote panel)
+panel ── gstfsd on a compute reached over TCP or TLS, optional; over SSH the panel needs no service (root password and SSH key of a shut-off VM), port 16510 (HMAC-signed requests; loopback only unless set up for a remote panel)
 ```
 
 Supervisor runs nginx, Gunicorn, both console services, the worker and cron in the panel container. The optional guest filesystem service runs on the compute host.

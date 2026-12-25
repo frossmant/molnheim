@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Molnheim 0.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 13:27+0000\n"
+"POT-Creation-Date: 2026-12-25 13:44+0000\n"
 "PO-Revision-Date: 2026-12-22 20:52+0100\n"
 "Last-Translator: Molnheim\n"
 "Language-Team: sv\n"
@@ -1049,7 +1049,7 @@ msgstr "Logga ut"
 #: admin/templates/admin/role_form.html:61
 #: admin/templates/admin/user_form.html:137
 #: admin/templates/admin/user_password_form.html:48
-#: computes/templates/computes/form.html:78
+#: computes/templates/computes/form.html:79
 #: console/templates/console-vnc.html:83
 #: instances/templates/add_instance_cdrom.html:38
 #: instances/templates/add_instance_network_block.html:55
@@ -1558,7 +1558,7 @@ msgstr "I mörkt läge"
 #: accounts/templates/profile.html:69 accounts/templates/profile.html:79
 #: accounts/templates/profile.html:109
 #: appsettings/templates/appsettings.html:92
-#: computes/templates/computes/form.html:79
+#: computes/templates/computes/form.html:80
 #: computes/templates/computes/sensor.html:20
 #: instances/templates/instances/cloud_template.html:11
 #: instances/templates/instances/edit_instance_volume.html:113
@@ -4367,7 +4367,7 @@ msgid ""
 msgstr ""
 "Värden släpper inte in panelen över SSH. Använd Testa SSH-anslutning först."
 
-#: computes/bmc.py:116 computes/templates/computes/form.html:71
+#: computes/bmc.py:116 computes/templates/computes/form.html:72
 msgid ""
 "The host has neither ipmitool nor ipmiutil. Install one of them, or write the"
 " address yourself."
@@ -6189,23 +6189,23 @@ msgstr "migreringar över TLS"
 msgid "stored"
 msgstr "sparat"
 
-#: computes/templates/computes/form.html:70
+#: computes/templates/computes/form.html:71
 msgid "Asks the host over SSH, with ipmitool or ipmiutil"
 msgstr "Frågar värden över SSH, med ipmitool eller ipmiutil"
 
-#: computes/templates/computes/form.html:70
+#: computes/templates/computes/form.html:71
 msgid "Find it through the host"
 msgstr "Hitta den genom värden"
 
-#: computes/templates/computes/form.html:70
+#: computes/templates/computes/form.html:71
 msgid "The panel does not answer. Try again."
 msgstr "Panelen svarar inte. Försök igen."
 
-#: computes/templates/computes/form.html:70
+#: computes/templates/computes/form.html:71
 msgid "Test the BMC"
 msgstr "Testa BMC:n"
 
-#: computes/templates/computes/form.html:72
+#: computes/templates/computes/form.html:73
 msgid ""
 "The panel itself has no ipmitool, so it can neither test a BMC nor switch a "
 "host's power. Its container image has it."
@@ -6213,7 +6213,7 @@ msgstr ""
 "Panelen själv saknar ipmitool och kan därför varken testa en BMC eller slå av"
 " och på en värd. Dess containeravbildning har det."
 
-#: computes/templates/computes/form.html:77
+#: computes/templates/computes/form.html:78
 msgid "Test SSH connection"
 msgstr "Testa SSH-anslutning"
 
@@ -9234,18 +9234,39 @@ msgstr ""
 "Arbetsprocessen stoppades medan gästen förstorade filsystemet. Se efter hur "
 "stort det är och försök igen om storleken är densamma."
 
-#: instances/guest_access.py:32
+#: instances/guest_access.py:44
+msgid "The host's address or login is not valid"
+msgstr "Värdens adress eller inloggning är inte giltig"
+
+#: instances/guest_access.py:49 instances/guest_access.py:78
+#, python-format
+msgid "The host could not be asked over SSH: %(err)s"
+msgstr "Värden kunde inte tillfrågas över SSH: %(err)s"
+
+#: instances/guest_access.py:56
+msgid "The host did not finish in time"
+msgstr "Värden blev inte klar i tid"
+
+#: instances/guest_access.py:77
+msgid ""
+"The panel's SSH user on the host must be root, or allowed to run python3 by "
+"sudo without a password"
+msgstr ""
+"Panelens SSH-användare på värden måste vara root, eller få köra python3 genom"
+" sudo utan lösenord"
+
+#: instances/guest_access.py:94
 #, python-format
 msgid "Set the gstfsd key of %(compute)s first (Hosts, edit the host)"
 msgstr "Ange först gstfsd-nyckeln för %(compute)s (Värdar, redigera värden)"
 
-#: instances/guest_access.py:39 instances/guest_access.py:57
-#: instances/guest_access.py:66
+#: instances/guest_access.py:101 instances/guest_access.py:119
+#: instances/guest_access.py:128
 #, python-format
 msgid "gstfsd error: %(err)s"
 msgstr "gstfsd-fel: %(err)s"
 
-#: instances/guest_access.py:67
+#: instances/guest_access.py:129
 msgid "the reply is not signed with the key"
 msgstr "svaret är inte signerat med nyckeln"
 

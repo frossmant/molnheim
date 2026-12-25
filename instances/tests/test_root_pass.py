@@ -29,7 +29,7 @@ class SetRootPassTestCase(TestCase):
             uuid="87654321-4321-4321-4321-210987654321",
         )
 
-    @patch("instances.views.gstfsd_request")
+    @patch("instances.views.change_guest")
     @patch.object(Instance, "proxy")
     def test_set_root_pass_post(self, mock_proxy, gstfsd):
         # Renamed on the host: gstfsd must get the name of this UUID's domain
@@ -53,7 +53,7 @@ class SetRootPassTestCase(TestCase):
         self.assertFalse(data["passwd"].startswith("$6$kgPoiREy$"))
         self.assertTrue(sha512_crypt.verify("newSecretPassword123", data["passwd"]))
 
-    @patch("instances.views.gstfsd_request")
+    @patch("instances.views.change_guest")
     @patch.object(Instance, "proxy")
     def test_an_access_turned_off_in_settings_is_refused(self, mock_proxy, gstfsd):
         # the setting hides the form: a POST does not reach the VM either
@@ -68,7 +68,7 @@ class SetRootPassTestCase(TestCase):
                 self.assertEqual(response.status_code, 403)
         gstfsd.assert_not_called()
 
-    @patch("instances.views.gstfsd_request")
+    @patch("instances.views.change_guest")
     @patch.object(Instance, "proxy")
     def test_a_password_that_cannot_be_hashed_is_refused_in_words(self, mock_proxy, gstfsd):
         mock_proxy.get_status.return_value = 5
@@ -89,7 +89,7 @@ class SetRootPassTestCase(TestCase):
         response = self.client.post(reverse("instances:rootpasswd", args=[99999]), {"passwd": "secret"})
         self.assertEqual(response.status_code, 404)
 
-    @patch("instances.views.gstfsd_request")
+    @patch("instances.views.change_guest")
     @patch.object(Instance, "proxy")
     def test_same_password_gets_a_different_salt_each_time(self, mock_proxy, gstfsd):
         mock_proxy.instance.name.return_value = "root-pass-vm"
@@ -103,7 +103,7 @@ class SetRootPassTestCase(TestCase):
         self.assertEqual(len(hashes), 2)
         self.assertNotEqual(hashes[0], hashes[1])
 
-    @patch("instances.views.gstfsd_request", side_effect=OperationError("gstfsd error: timed out"))
+    @patch("instances.views.change_guest", side_effect=OperationError("gstfsd error: timed out"))
     @patch.object(Instance, "proxy")
     def test_unreachable_gstfsd_is_an_error_message_not_a_crash(self, mock_proxy, gstfsd):
         from accounts.models import UserSSHKey
@@ -142,7 +142,7 @@ class GuestAgentAccessTestCase(TestCase):
         self.proxy.is_agent_ready.return_value = True
 
     def post(self, name, data):
-        with patch("instances.views.gstfsd_request") as gstfsd:
+        with patch("instances.views.change_guest") as gstfsd:
             response = self.client.post(reverse(f"instances:{name}", args=[self.instance.id]), data)
         gstfsd.assert_not_called()
         return [str(m) for m in get_messages(response.wsgi_request)]

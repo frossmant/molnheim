@@ -12,7 +12,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Molnheim\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 13:27+0000\n"
+"POT-Creation-Date: 2026-12-25 13:44+0000\n"
 "PO-Revision-Date: 2020-11-04 12:00+0000\n"
 "Last-Translator: catborise <muhammetalisag@gmail.com>, 2020\n"
 "Language-Team: Turkish (https://www.transifex.com/catborise/teams/110663/tr/)\n"
@@ -1064,7 +1064,7 @@ msgstr "Oturumu kapat"
 #: admin/templates/admin/role_form.html:61
 #: admin/templates/admin/user_form.html:137
 #: admin/templates/admin/user_password_form.html:48
-#: computes/templates/computes/form.html:78
+#: computes/templates/computes/form.html:79
 #: console/templates/console-vnc.html:83
 #: instances/templates/add_instance_cdrom.html:38
 #: instances/templates/add_instance_network_block.html:55
@@ -1577,7 +1577,7 @@ msgstr "Koyu modda"
 #: accounts/templates/profile.html:69 accounts/templates/profile.html:79
 #: accounts/templates/profile.html:109
 #: appsettings/templates/appsettings.html:92
-#: computes/templates/computes/form.html:79
+#: computes/templates/computes/form.html:80
 #: computes/templates/computes/sensor.html:20
 #: instances/templates/instances/cloud_template.html:11
 #: instances/templates/instances/edit_instance_volume.html:113
@@ -4395,7 +4395,7 @@ msgstr ""
 "Sunucu paneli SSH ile içeri almıyor. Önce SSH bağlantısını sına düğmesini "
 "kullanın."
 
-#: computes/bmc.py:116 computes/templates/computes/form.html:71
+#: computes/bmc.py:116 computes/templates/computes/form.html:72
 msgid ""
 "The host has neither ipmitool nor ipmiutil. Install one of them, or write the"
 " address yourself."
@@ -6225,23 +6225,23 @@ msgstr "taşımalar TLS ile"
 msgid "stored"
 msgstr "kayıtlı"
 
-#: computes/templates/computes/form.html:70
+#: computes/templates/computes/form.html:71
 msgid "Asks the host over SSH, with ipmitool or ipmiutil"
 msgstr "ipmitool veya ipmiutil ile sunucuya SSH üzerinden sorar"
 
-#: computes/templates/computes/form.html:70
+#: computes/templates/computes/form.html:71
 msgid "Find it through the host"
 msgstr "Sunucu üzerinden bul"
 
-#: computes/templates/computes/form.html:70
+#: computes/templates/computes/form.html:71
 msgid "The panel does not answer. Try again."
 msgstr "Panel yanıt vermiyor. Yeniden deneyin."
 
-#: computes/templates/computes/form.html:70
+#: computes/templates/computes/form.html:71
 msgid "Test the BMC"
 msgstr "BMC'yi sına"
 
-#: computes/templates/computes/form.html:72
+#: computes/templates/computes/form.html:73
 msgid ""
 "The panel itself has no ipmitool, so it can neither test a BMC nor switch a "
 "host's power. Its container image has it."
@@ -6249,7 +6249,7 @@ msgstr ""
 "Panelin kendisinde ipmitool yok; bu yüzden ne bir BMC'yi sınayabilir ne de "
 "bir sunucuyu açıp kapatabilir. Konteyner imajında bulunur."
 
-#: computes/templates/computes/form.html:77
+#: computes/templates/computes/form.html:78
 msgid "Test SSH connection"
 msgstr "SSH bağlantısını sına"
 
@@ -9277,20 +9277,41 @@ msgstr ""
 "Konuk dosya sistemini büyütürken işçi durdu. Boyutuna bakın ve aynıysa "
 "yeniden deneyin."
 
-#: instances/guest_access.py:32
+#: instances/guest_access.py:44
+msgid "The host's address or login is not valid"
+msgstr "Sunucunun adresi veya oturum adı geçerli değil"
+
+#: instances/guest_access.py:49 instances/guest_access.py:78
+#, python-format
+msgid "The host could not be asked over SSH: %(err)s"
+msgstr "Sunucuya SSH üzerinden sorulamadı: %(err)s"
+
+#: instances/guest_access.py:56
+msgid "The host did not finish in time"
+msgstr "Sunucu zamanında bitirmedi"
+
+#: instances/guest_access.py:77
+msgid ""
+"The panel's SSH user on the host must be root, or allowed to run python3 by "
+"sudo without a password"
+msgstr ""
+"Panelin sunucudaki SSH kullanıcısı root olmalı veya python3'ü sudo ile "
+"parolasız çalıştırabilmeli"
+
+#: instances/guest_access.py:94
 #, python-format
 msgid "Set the gstfsd key of %(compute)s first (Hosts, edit the host)"
 msgstr ""
 "Önce %(compute)s için gstfsd anahtarını ayarlayın (Sunucular, sunucuyu "
 "düzenleyin)"
 
-#: instances/guest_access.py:39 instances/guest_access.py:57
-#: instances/guest_access.py:66
+#: instances/guest_access.py:101 instances/guest_access.py:119
+#: instances/guest_access.py:128
 #, python-format
 msgid "gstfsd error: %(err)s"
 msgstr "gstfsd hatası: %(err)s"
 
-#: instances/guest_access.py:67
+#: instances/guest_access.py:129
 msgid "the reply is not signed with the key"
 msgstr "yanıt anahtarla imzalanmamış"
 

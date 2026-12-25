@@ -11,6 +11,7 @@ import time
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import patch
 
 GSTFSD = Path(__file__).resolve().parent.parent.parent / "conf" / "daemon" / "gstfsd"
 # the host's key (GSTFSD_KEY) and the panel's copy of it
@@ -129,8 +130,8 @@ def free_port(family=socket.AF_INET, host="127.0.0.1"):
         return s.getsockname()[1]
 
 
-class GstfsdTestCase(unittest.TestCase):
-    """gstfsd hardening."""
+class FakeGuest(unittest.TestCase):
+    """A guest behind the stand-in for libguestfs."""
 
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -154,6 +155,10 @@ class GstfsdTestCase(unittest.TestCase):
             FAKE_GUESTFS_STATE=str(self.state),
             **{"GSTFSD_KEY": KEY, **extra},
         )
+
+
+class GstfsdTestCase(FakeGuest):
+    """gstfsd hardening."""
 
     def _start(self, host, port, family=socket.AF_INET, **env):
         proc = subprocess.Popen(
@@ -588,6 +593,65 @@ class GstfsdTestCase(unittest.TestCase):
         except FileNotFoundError:
             state = "gone"
         self.assertIn(state, ("gone", "Z"))
+
+
+class OverSshTestCase(FakeGuest):
+    """The same change without the service: the panel runs the file on the host over SSH."""
+
+    def setUp(self):
+        super().setUp()
+        from computes.models import Compute
+
+        # what sshd does: the user's shell runs the command, and may say something first; it goes on when the panel's side is killed
+        shell = Path(self.tmp.name, "ssh")
+        shell.write_text('#!/bin/sh\necho welcome\nsh -c "$1"\n')
+        shell.chmod(0o755)
+        Path(self.tmp.name, "id").write_text("#!/bin/sh\necho 0\n")
+        Path(self.tmp.name, "id").chmod(0o755)
+        os.symlink(sys.executable, Path(self.tmp.name, "python3"))
+        env = self._env()
+        env["PATH"] = f"{self.tmp.name}:{env['PATH']}"
+        for one in (patch.dict(os.environ, env), patch("instances.guest_access.ssh", return_value=[str(shell), "sh", "-s"])):
+            one.start()
+            self.addCleanup(one.stop)
+        self.host = Compute(name="kvm01", hostname="192.0.2.1", login="root", type=2)
+
+    def ask(self, **data):
+        from instances.guest_access import change_guest
+
+        return change_guest(self.host, {"vname": "it's; a vm", **data})
+
+    def test_it_sets_the_password_and_adds_a_key(self):
+        self.ask(action="password", passwd="$6$new'hash")
+        self.ask(action="publickey", key="ssh-ed25519 NEW tommy's")
+        files = json.loads(self.state.read_text())["files"]
+        self.assertEqual(files["/etc/shadow"], "root:$6$new'hash:1::::::\n")
+        self.assertEqual(files["/root/.ssh/authorized_keys"], "ssh-rsa OLD old@host\nssh-ed25519 NEW tommy's\n")
+
+    def test_what_went_wrong_is_told(self):
+        from vrtManager.util import OperationError
+
+        state = json.loads(self.state.read_text())
+        self.state.write_text(json.dumps({**state, "fail_add": True}))
+        with self.assertRaisesRegex(OperationError, "no domain named it's; a vm"):
+            self.ask(action="password", passwd="x")
+        Path(self.tmp.name, "guestfs.py").write_text("raise ImportError")
+        with self.assertRaisesRegex(OperationError, "python3-libguestfs"):
+            self.ask(action="password", passwd="x")
+        Path(self.tmp.name, "id").write_text("#!/bin/sh\necho 1000\n")
+        Path(self.tmp.name, "sudo").write_text("#!/bin/sh\necho 'sudo: a password is required' >&2; exit 1\n")
+        Path(self.tmp.name, "sudo").chmod(0o755)
+        with self.assertRaisesRegex(OperationError, "must be root"):
+            self.ask(action="password", passwd="x")
+
+    def test_it_stops_when_the_panel_no_longer_waits(self):
+        from vrtManager.util import OperationError
+
+        self.state.write_text(json.dumps({**json.loads(self.state.read_text()), "write_seconds": 3}))
+        with patch("instances.guest_access.GSTFSD_TIMEOUT", 1.5), self.assertRaisesRegex(OperationError, "in time"):
+            self.ask(action="password", passwd="LATE")
+        time.sleep(3)
+        self.assertEqual(json.loads(self.state.read_text())["writes"], 0)
 
 
 class GstfsdClientTestCase(unittest.TestCase):

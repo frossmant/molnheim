@@ -7,6 +7,7 @@
 - Encrypt the stored passwords of hosts, BMCs, patch servers and notification targets.
 - Find the address and login of a host's BMC through the host itself, and test it, in the host's form.
 - Shut down, restart or switch on a host in maintenance.
+- Set root's password and SSH keys of shut-off VMs over SSH, without the gstfsd service. Hosts reached over TCP or TLS still use it.
 - Tell which tools a host lacks for its hardware to be read, and how to install them.
 - Enlarge the partition and file system in a Linux guest after its disk.
 - Keep a deleted VM in a wastebasket for some days, from which it can be put back.

@@ -176,6 +176,14 @@ def _crash(_vm, tree, _finding, wanted):
             "check": _("Confirm that the service can stay offline until you start it manually.")}
 
 
+def _listen(_vm, tree, _finding, _wanted):
+    addresses = {graphics.get("listen", "") for graphics in tree.findall("devices/graphics") if rules.open_listener(graphics)}
+    if not addresses:
+        return {"name": _("Console"), "note": _("It has that already.")}
+    return {"fix": "listen", "name": _("Console"), "before": ", ".join(sorted(filter(None, addresses))) or _("All interfaces"), "after": "127.0.0.1",
+            "check": _("A viewer such as virt-viewer on another computer can no longer connect to it. The console in the browser works as before.")}
+
+
 def _agent(_vm, _tree, _finding, _wanted):
     return {"fix": "agent", "name": _("Guest agent"), "before": _("None"), "after": "org.qemu.guest_agent.0"}
 
@@ -272,7 +280,7 @@ CHANGES = {
     "hyperv": _hyperv, "agent": _agent, "agent-service": _agent_service, "rng": _rng, "crash": _crash, "cpu": _cpu, "features": _features,
     "q35": _q35, "vcpus": _amount, "memory": _amount, "more-vcpus": _bigger, "more-memory": _bigger, "fewer-vcpus": _smaller,
     "less-memory": _smaller, "balloon": _balloon, "file": _file, "bus": _bus, "cache": _driver("cache"), "discard": _driver("discard"),
-    "io": _driver("io"), "eject": _eject, "nic": _nic, "queues": _queues, "port": _port, "video": _video, "xml": _xml,
+    "io": _driver("io"), "eject": _eject, "nic": _nic, "queues": _queues, "port": _port, "listen": _listen, "video": _video, "xml": _xml,
 }
 
 

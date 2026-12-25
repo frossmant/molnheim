@@ -1,0 +1,207 @@
+"""What each organization's VMs were given in a month: processors, memory, storage and backups, a day at a time, and what it costs at the prices an
+administrator set. The worker writes the days; one stays as it was when its VM is changed, moved or deleted later."""
+import logging
+import time
+from calendar import monthrange
+from datetime import date, datetime, timedelta
+from decimal import Decimal
+
+from django import forms
+from django.contrib import messages
+from django.db.models import Count, OuterRef, Subquery
+from django.db.models.functions import TruncHour
+from django.shortcuts import redirect, render
+from django.urls import reverse
+from django.utils import timezone
+from django.utils.http import urlencode
+from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
+from django.views.decorators.cache import never_cache
+from django.views.decorators.http import require_GET, require_http_methods
+
+from admin.decorators import superuser_only
+from computes.models import Compute
+from logs.audit import audit
+
+from .export import answer
+from .forecast import sizes
+from .models import Instance, UsageDay, UsagePrice, VMSample
+
+logger = logging.getLogger(__name__)
+GIB = 2**30
+KINDS = ("vcpus", "memory", "disk", "backup")
+KEPT = 1100  # days: three years
+EVERY = 1800  # seconds between two writings of today
+_next = 0
+
+
+# -- the days ----------------------------------------------------------------
+
+def record(day):
+    """Writes what the VMs have on the day; again on the same day replaces it."""
+    from vmbackups.models import Backup
+
+    begin = timezone.make_aware(datetime.combine(day, datetime.min.time()))
+    end = timezone.make_aware(datetime.combine(day + timedelta(days=1), datetime.min.time()))
+    ran = {row["instance"]: row["hours"] for row in VMSample.objects.filter(at__gte=begin, at__lt=end, cpu__isnull=False).order_by().annotate(
+        hour=TruncHour("at")).values("instance").annotate(hours=Count("hour", distinct=True))}
+    saved = {}
+    for uuid, name, host, size in Backup.objects.filter(state__in=Backup.LIVING, created_at__lt=end).order_by("created_at").values_list("vm_uuid", "vm_name", "compute_name", "size"):
+        saved[uuid] = (name, host, saved.get(uuid, ("", "", 0))[2] + size)
+    hosts = {host.pk: host for host in Compute.objects.all()}
+    known = sizes(list(hosts))
+    newest = VMSample.objects.filter(instance=OuterRef("pk"), at__lt=end, disk_bytes__isnull=False).order_by("-at").values("disk_bytes")[:1]
+    rows = []
+    for vm in Instance.objects.filter(is_template=False).annotate(space=Subquery(newest)):
+        cores, memory = known.get(vm.pk, (0, 0))
+        backup = saved.pop(vm.uuid, ("", "", 0))[2]
+        rows.append((vm.uuid, vm.name, hosts[vm.compute_id], {"vcpus": cores, "memory": memory // 1024, "disk": vm.space or 0, "backup": backup, "hours": min(24, ran.get(vm.pk, 0))}))
+    names = {host.name: host for host in hosts.values()}
+    rows += [(uuid, name, names[host], {"backup": size}) for uuid, (name, host, size) in saved.items() if size and host in names]  # of a VM that is gone
+    UsageDay.objects.bulk_create(
+        [UsageDay(day=day, uuid=uuid, name=name, customer=host.customer, site=host.site_name, cluster=host.cluster, **values) for uuid, name, host, values in rows],
+        update_conflicts=True, unique_fields=["day", "uuid"], update_fields=["name", "customer", "site", "cluster", *KINDS, "hours"])
+
+
+def run():
+    """The worker's periodic task. The first time it writes the last days too, with what the VMs have now."""
+    global _next
+    if time.monotonic() < _next:
+        return
+    _next = time.monotonic() + EVERY
+    today = timezone.localdate()
+    last = UsageDay.objects.order_by("-day").values_list("day", flat=True).first()
+    missing = min(30, (today - last).days) if last else 30
+    for back in range(missing, -1, -1):  # the day it last wrote was not over then
+        record(today - timedelta(days=back))
+    UsageDay.objects.filter(day__lt=today - timedelta(days=KEPT)).delete()
+
+
+# -- the month ---------------------------------------------------------------
+
+def month_of(text):
+    """The first day of a month written as 2026-12; this month for anything else."""
+    today = timezone.localdate()
+    try:
+        first = date(int(text[:4]), int(text[5:7]), 1) if len(text) == 7 and text[4] == "-" else today.replace(day=1)
+    except ValueError:
+        first = today.replace(day=1)
+    return min(first, today.replace(day=1))
+
+
+def month(first, **chosen):
+    """[{customer, site, cluster, uuid, name, the sums of its days}] of the month's VMs, and the days counted so far."""
+    whole = monthrange(first.year, first.month)[1]
+    found = UsageDay.objects.filter(day__gte=first, day__lt=first + timedelta(days=whole), **chosen)
+    rows = {}
+    for row in found.order_by("day").values("uuid", "customer", "site", "cluster", "name", "hours", *KINDS):
+        key = (row["customer"], row["uuid"])
+        total = rows.setdefault(key, {"days": 0, "hours": 0, "vcpus_ran": 0, "memory_ran": 0, **dict.fromkeys(KINDS, 0)})
+        total.update({name: row[name] for name in ("customer", "site", "cluster", "uuid", "name")})
+        total["days"] += 1
+        total["hours"] += row["hours"]
+        for kind in KINDS:
+            total[kind] += row[kind]
+        for kind in ("vcpus", "memory"):
+            total[kind + "_ran"] += row[kind] * row["hours"] / 24
+    return list(rows.values()), found.values("day").distinct().count(), whole
+
+
+def price(row, prices, whole):
+    """What the row's days cost, each a part of the month; {kind: amount, "sum"}."""
+    ran = "_ran" if prices.running_only else ""
+    units = {"vcpus": Decimal(row["vcpus" + ran]), "memory": Decimal(row["memory" + ran]) / 1024, "disk": Decimal(row["disk"]) / GIB, "backup": Decimal(row["backup"]) / GIB}
+    costs = {kind: units[kind] * getattr(prices, kind) / whole for kind in KINDS}
+    return {**costs, "sum": sum(costs.values())}
+
+
+def shown(rows, days, whole, prices):
+    """The rows with what they had on the mean of the days counted, and their costs."""
+    for row in rows:
+        row["mean"] = {"vcpus": row["vcpus"] / days, "memory": row["memory"] / days / 1024, "disk": row["disk"] / days / GIB, "backup": row["backup"] / days / GIB}
+        row["cost"] = price(row, prices, whole)
+    return rows
+
+
+def together(rows):
+    keys = ("days", "hours", "vcpus_ran", "memory_ran", *KINDS)
+    return {key: sum(row[key] for row in rows) for key in keys}
+
+
+class PriceForm(forms.ModelForm):
+    class Meta:
+        model = UsagePrice
+        fields = ["currency", *KINDS, "running_only"]
+        labels = {"currency": gettext_lazy("Currency"), "vcpus": gettext_lazy("A vCPU"), "memory": gettext_lazy("A GiB of memory"), "disk": gettext_lazy("A GiB of storage"),
+                  "backup": gettext_lazy("A GiB of backups"), "running_only": gettext_lazy("Count processors and memory only for the hours in which a VM ran")}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for kind in KINDS:
+            self.initial[kind] = f"{Decimal(getattr(self.instance, kind)).normalize():f}"
+            self.fields[kind].widget.attrs.update(min="0", step="any")
+
+    def clean(self):
+        data = super().clean()
+        for kind in KINDS:
+            if data.get(kind) is not None and data[kind] < 0:
+                self.add_error(kind, _("A price is not negative"))
+        return data
+
+
+def _prices():
+    return UsagePrice.objects.filter(pk=1).first() or UsagePrice(pk=1)
+
+
+def _address(first, organization=None):
+    query = {"month": f"{first:%Y-%m}", **({} if organization is None else {"organization": organization})}
+    return reverse("usage_report") + "?" + urlencode(query)
+
+
+@never_cache
+@superuser_only
+@require_http_methods(["GET", "POST"])
+def report(request):
+    """The organizations of a month, or the VMs of one of them."""
+    first, organization, prices = month_of(request.GET.get("month", "")), request.GET.get("organization"), _prices()
+    form = PriceForm(request.POST or None, instance=prices)
+    if request.method == "POST" and form.is_valid():
+        with audit(request, None, "Usage report", "prices: " + ", ".join(f"{name} {form.cleaned_data[name]}" for name in form.fields)):
+            form.save()
+        messages.success(request, _("Prices saved."))
+        return redirect(_address(first, organization))
+    if request.method == "POST":
+        prices = _prices()
+    rows, days, whole = month(first, **({} if organization is None else {"customer": organization}))
+    parts = rows
+    if organization is None:
+        groups = {}
+        for row in rows:
+            groups.setdefault(row["customer"], []).append(row)
+        parts = [{**together(group), "customer": name, "vms": len(group), "url": _address(first, name)} for name, group in groups.items()]
+    earliest = UsageDay.objects.order_by("day").values_list("day", flat=True).first()
+    before, after = (first - timedelta(days=1)).replace(day=1), (first + timedelta(days=32)).replace(day=1)
+    today = timezone.localdate()
+    priced = any(getattr(prices, kind) for kind in KINDS)
+    return render(request, "instances/usage_report.html", {
+        "tab": "usage", "first": first, "last": min(first + timedelta(days=whole - 1), today), "running": first == today.replace(day=1), "organization": organization,
+        "rows": sorted(shown(parts, days, whole, prices), key=lambda row: (-row["cost"]["sum"], (row.get("name") or row["customer"]).casefold())) if days else [],
+        "total": shown([together(rows)], days, whole, prices)[0] if days else None, "vms": len(rows), "days": days, "whole": whole, "prices": prices, "priced": priced, "form": form,
+        "open": form.is_bound, "before": _address(before, organization) if earliest and before >= earliest.replace(day=1) else None,
+        "after": _address(after, organization) if after <= today else None, "all": _address(first), "csv": reverse("usage_csv") + "?" + _address(first, organization).partition("?")[2]})
+
+
+@never_cache
+@superuser_only
+@require_GET
+def as_csv(request):
+    """Each VM of the month."""
+    first, organization, prices = month_of(request.GET.get("month", "")), request.GET.get("organization"), _prices()
+    rows, days, whole = month(first, **({} if organization is None else {"customer": organization}))
+    rows = sorted(shown(rows, days, whole, prices), key=lambda row: (row["customer"], row["name"])) if days else []
+    currency = f" ({prices.currency})" if prices.currency else ""
+    return answer(f"usage-{first:%Y-%m}", [
+        _("Organization"), _("Site"), _("Cluster"), _("VM"), "UUID", _("Days"), _("Hours running"), _("vCPUs, mean"), _("Memory, mean (GiB)"), _("Storage, mean (GiB)"),
+        _("Backups, mean (GiB)"), *(name + currency for name in (_("Processors"), _("Memory"), _("Storage"), _("Backups"), _("Total")))],
+        [[row["customer"], row["site"], row["cluster"], row["name"], row["uuid"], row["days"], row["hours"], *(round(row["mean"][kind], 2) for kind in KINDS),
+          *(round(row["cost"][kind], 2) for kind in (*KINDS, "sum"))] for row in rows])

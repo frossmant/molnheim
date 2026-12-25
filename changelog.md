@@ -7,6 +7,12 @@
 - Encrypt the stored passwords of hosts, BMCs, patch servers and notification targets.
 - Find the address and login of a host's BMC through the host itself, and test it, in the host's form.
 - Shut down, restart or switch on a host in maintenance.
+- Let the consoles of new VMs listen on their host alone, and close those of older VMs from Health.
+- Add a host without a terminal: its form has the command that lets the panel in, and shows the host's key to approve.
+- Check a file downloaded from an address against its checksum.
+- Import a VM from VMware: an OVA, an OVF or a VMDK.
+- Save power: shut hosts down at quiet times that the other hosts can do without, and switch them on again through their BMC.
+- Report what each organization's VMs had in a month, with prices of your own, as a table, on paper and as CSV.
 - Reach hosts over SSH only. Hosts added over TCP or TLS become SSH hosts, and libvirt passwords are no longer stored.
 - Set root's password and SSH keys of shut-off VMs over SSH. The gstfsd service is gone.
 - Tell which tools a host lacks for its hardware to be read, and how to install them.

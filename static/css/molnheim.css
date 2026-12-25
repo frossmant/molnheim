@@ -1475,6 +1475,7 @@ a.level-card:hover, a.level-card:focus-visible { background:var(--bs-tertiary-bg
 .host-kind { display:flex; gap:.6rem; padding:.7rem .8rem; border:1px solid var(--bs-border-color); border-radius:var(--radius-lg); cursor:pointer; }
 .host-kind:has(:checked) { border-color:var(--bs-primary); box-shadow:inset 0 0 0 1px var(--bs-primary); }
 .host-kind small { display:block; color:var(--bs-secondary-color); }
+.host-command { flex:1; min-width:0; padding:.5rem .65rem; border:1px solid var(--bs-border-color); border-radius:.375rem; overflow-wrap:anywhere; max-height:7rem; overflow-y:auto; }
 .host-form-foot { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:.5rem; margin-top:1.25rem; padding:.85rem 0; border-top:1px solid var(--bs-border-color); }
 /* the steps on one line, scrolled where they do not fit */
 body[data-panel] #creation-steps { flex-wrap:nowrap !important; gap:.25rem !important; overflow-x:auto; scrollbar-width:thin; padding:3px 3px .4rem; margin:0 -3px .75rem; }
@@ -1735,4 +1736,14 @@ code { color:inherit; }
     .week-hours, .week-now, .week-line { display: none; }
     .week-day { height: auto !important; border-left: 0; padding: .4rem 0; }
     .week-item { position: static; display: block; height: auto !important; width: auto !important; margin-bottom: .35rem; padding: .35rem .5rem; font-size: var(--text-sm); }
+}
+
+/* on paper: what the page is about, without what leads elsewhere */
+@media print {
+  .molnheim-nav, .no-print, .nav-tabs, #job-panel, .fleet-layout > :not(.fleet-results), footer, .dock, #dock, .unsaved-bar { display:none !important; }
+  body, #main, .fleet-results, .admin-page { margin:0 !important; padding:0 !important; max-width:none !important; width:auto !important; background:none !important; }
+  #main { display:block !important; }
+  tfoot { display:table-row-group; }
+  .card { border:0; box-shadow:none; }
+  a { color:inherit; text-decoration:none; }
 }

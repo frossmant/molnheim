@@ -49,7 +49,7 @@ $(document).ready(function() {
 
         var file = fileInput.files[0];
         var fileName = file.name;
-        if (!/\.iso$/i.test(fileName) || fileName.length <= 4) {
+        if (!/.\.(iso|ova|vmdk)$/i.test(fileName)) {
             errorMessage.text(texts.notIso).removeClass("d-none");
             return;
         }

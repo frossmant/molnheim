@@ -1,6 +1,7 @@
 """Jobs of the storages app (operations framework)."""
 
 import contextlib
+import hashlib
 import logging
 import os
 import posixpath
@@ -115,7 +116,7 @@ class UploadVolume(Kind):
     """An ISO upload: its chunk requests run it (storages.upload)."""
 
     name = "volume.upload"
-    label = gettext_noop("Upload ISO image")
+    label = gettext_noop("Upload image")
     cancellable = True
     progress_bytes = True
     runs_in_request = True
@@ -131,8 +132,8 @@ class UploadVolume(Kind):
         name = params["name"]
         if not name or name in (".", "..") or "\x00" in name:
             raise ValueError(gettext("Invalid file name"))
-        if len(name) <= 4 or not is_iso(name):
-            raise ValueError(gettext("Only .iso files can be uploaded"))
+        if not re.fullmatch(r".+\.(iso|ova|vmdk)", name, re.I | re.S):
+            raise ValueError(gettext("Only .iso, .ova and .vmdk files can be uploaded"))
         if params["size"] <= 0:
             raise ValueError(gettext("Invalid file size"))
         if params["chunks"] < 1:
@@ -167,6 +168,18 @@ VOLUME_NAME = re.compile(r"[A-Za-z0-9._-]{1,120}")
 FETCH_REDIRECTS = 5
 FETCH_TIMEOUT = urllib3.Timeout(connect=10, read=60)
 BAD_ADDRESS = gettext_noop("Give an http or https address")
+
+
+CHECKSUMS = {64: "sha256", 128: "sha512"}
+
+
+def checksum_of(text):
+    """The checksum in what was pasted, also a line of a checksum file: "" for none, None when it is not one the panel knows."""
+    text = str(text or "").strip().lower()
+    if not text:
+        return ""
+    found = [word for word in re.split(r"[\s=:*]+", text) if len(word) in CHECKSUMS and re.fullmatch("[0-9a-f]+", word)]
+    return found[0] if len(found) == 1 else None
 
 
 def url_file_name(url):
@@ -235,11 +248,13 @@ class FetchVolume(Kind):
     def normalize(self, raw):
         url = str(raw["url"]).strip()
         return {"compute": int(raw["compute"]), "pool": str(raw["pool"]), "url": url,
-                "name": str(raw.get("name") or "").strip() or url_file_name(url)}
+                "name": str(raw.get("name") or "").strip() or url_file_name(url), "checksum": checksum_of(raw.get("checksum"))}
 
     def validate(self, user, params):
         if not user.is_superuser:
             raise PermissionDenied
+        if params.get("checksum") is None and "checksum" in params:
+            raise util.OperationError(gettext_noop("The checksum is not a SHA-256 or SHA-512 one: 64 or 128 digits and letters a to f"))
         if url_scheme(params["url"]) not in ("http", "https"):
             raise util.OperationError(BAD_ADDRESS)
         if not VOLUME_NAME.fullmatch(params["name"]) or params["name"] in (".", ".."):
@@ -294,6 +309,9 @@ class FetchVolume(Kind):
                 ctx.record_intent(created=False)
                 raise
 
+            wanted = op.params.get("checksum") or ""
+            seen = hashlib.new(CHECKSUMS[len(wanted)]) if wanted else None
+
             def chunks():
                 done, checked = 0, time.monotonic()
                 try:
@@ -306,6 +324,8 @@ class FetchVolume(Kind):
                             self._stop_if_cancelled(op)
                             ctx.record_intent(done=done)
                             checked = time.monotonic()
+                        if seen:
+                            seen.update(data)
                         yield data
                 except urllib3.exceptions.HTTPError as err:  # the connection lost, a read timeout
                     raise _download_error(err) from None
@@ -313,6 +333,8 @@ class FetchVolume(Kind):
             try:
                 if stg.write_volume(name, size, chunks()) != size:
                     raise util.OperationError(gettext_noop("The download ended early"))
+                if seen and seen.hexdigest() != wanted:
+                    raise util.OperationError(gettext_noop("The file is not the one its checksum tells: it was deleted"))
                 self._stop_if_cancelled(op)  # asked during its last second
             except BaseException as err:
                 try:

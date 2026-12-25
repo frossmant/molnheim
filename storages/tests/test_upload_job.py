@@ -532,7 +532,7 @@ class UploadViewTests(LocalPool, UploadTestCase):
 
     def test_field_errors(self):
         for fields, status, error in (
-            ({"name": "notes.txt"}, 400, "Only .iso files"),
+            ({"name": "notes.txt"}, 400, "Only .iso, .ova and .vmdk"),
             ({"file": None}, 400, "No file chunk was submitted"),
             ({"file_name": "..\x00.."}, 400, "Invalid file name"),
             ({"key": None}, 400, "no valid submission key"),
@@ -573,7 +573,7 @@ class UploadViewTests(LocalPool, UploadTestCase):
         self.post(0, total=2, size="6")
         response = self.post(0, total=2, size="6", key="upload-key-0002")
         self.assertEqual(response.status_code, 400)
-        self.assertRegex(response.json()["error"], r"^Upload ISO image \(.+\) is running on this resource")
+        self.assertRegex(response.json()["error"], r"^Upload image \(.+\) is running on this resource")
 
     def test_submission_keys_are_per_user(self):
         self.post(0, total=2, size="6")

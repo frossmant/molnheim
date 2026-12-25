@@ -353,7 +353,7 @@ def storage(request, compute_id, pool):
                     messages.error(request, msg_err.as_text())
         if "fetch_volume" in request.POST:
             raw = {"compute": compute.id, "pool": pool, "url": request.POST.get("url", ""),
-                   "name": request.POST.get("name", "")}
+                   "name": request.POST.get("name", ""), "checksum": request.POST.get("checksum", "")}
             try:  # the job writes its row when it ends
                 op = jobs.submit("volume.fetch", request.user, raw, request.POST.get("submission_key", ""))
             except claims.Busy as busy:

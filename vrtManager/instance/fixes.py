@@ -285,5 +285,17 @@ class FixesMixin:
         self._crash_action(tree, action or "destroy")
 
     @staticmethod
+    def _fix_listen(tree, _target):
+        """Every console on the host itself alone; one on a libvirt network gets an address too."""
+        for graphics in tree.findall("devices/graphics"):
+            listens = graphics.findall("listen")
+            if any(listen.get("type") in ("socket", "none") for listen in listens):
+                continue
+            for listen in listens:
+                graphics.remove(listen)
+            graphics.set("listen", "127.0.0.1")
+            etree.SubElement(graphics, "listen", type="address", address="127.0.0.1")
+
+    @staticmethod
     def _fix_agent(tree, _target):
         tree.find("devices").append(etree.fromstring(AGENT))

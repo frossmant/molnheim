@@ -126,6 +126,24 @@ class ApartRule(Model):
         return self.name
 
 
+class PowerSaving(Model):
+    """The hosts of a cluster that are switched off at quiet times (computes.powersave), and where it is."""
+
+    cluster = OneToOneField(Cluster, on_delete=CASCADE, related_name="power_saving")
+    enabled = BooleanField(default=False)
+    owner = ForeignKey("auth.User", null=True, on_delete=SET_NULL, related_name="+")
+    starts = CharField(max_length=5, default="22:00")
+    ends = CharField(max_length=5, default="06:00")
+    weekdays = CharField(max_length=7, default="0123456")  # Monday is 0; the day it begins on
+    keep = PositiveIntegerField(default=1)  # hosts that stay on
+    asleep = JSONField(default=list, editable=False)  # the hosts switched off
+    step = JSONField(default=dict, editable=False)  # the host in hand, what is done to it, and the job
+    status = JSONField(default=list, editable=False)
+    rest_until = DateTimeField(null=True, editable=False)  # no host is switched off before
+    retry_at = DateTimeField(null=True, editable=False)
+    checked_at = DateTimeField(null=True, editable=False)
+
+
 class MaintenanceRound(Model):
     """The hosts of a cluster in maintenance one after another (computes.rounds): those done so far."""
 
@@ -198,7 +216,7 @@ class Compute(Model):
         _("read its hardware over SSH"),
         default=False,
         help_text=_("Temperatures, fans, disks and power supplies, its limit for unwritten data, and the live statistics. "
-                    "Only for SSH hosts. The panel runs fixed commands that read, and changes nothing"),
+                    "The panel runs fixed commands that read, and changes nothing"),
     )
     # how much written data it may keep in memory, as last read over SSH, and the setting an administrator keeps (computes.writeback)
     writeback = JSONField(null=True, editable=False)

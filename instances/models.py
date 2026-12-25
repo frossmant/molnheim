@@ -1035,3 +1035,31 @@ class HostTraffic(models.Model):
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["compute", "port", "day"], name="one_port_traffic_a_day")]
+
+
+class UsageDay(models.Model):
+    """What a VM was given on a day (instances.usage_report), kept after the VM is deleted."""
+    day = models.DateField(db_index=True)
+    uuid = models.CharField(max_length=36)
+    name = models.CharField(max_length=255)
+    customer = models.CharField(max_length=80, blank=True, default="")
+    site = models.CharField(max_length=80, blank=True, default="")
+    cluster = models.CharField(max_length=80, blank=True, default="")
+    vcpus = models.PositiveIntegerField(default=0)
+    memory = models.BigIntegerField(default=0)  # MiB
+    disk = models.BigIntegerField(default=0)  # bytes its disks take on their storage
+    backup = models.BigIntegerField(default=0)  # and its backups in their targets
+    hours = models.PositiveSmallIntegerField(default=0)  # of the day in which it ran
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["day", "uuid"], name="one_usage_a_vm_and_day")]
+
+
+class UsagePrice(models.Model):
+    """What a month of each costs; one row (pk 1)."""
+    currency = models.CharField(max_length=8, blank=True, default="")
+    vcpus = models.DecimalField(max_digits=12, decimal_places=4, default=0)
+    memory = models.DecimalField(max_digits=12, decimal_places=4, default=0)  # a GiB
+    disk = models.DecimalField(max_digits=12, decimal_places=4, default=0)
+    backup = models.DecimalField(max_digits=12, decimal_places=4, default=0)
+    running_only = models.BooleanField(default=False)  # processors and memory count only in the hours the VM ran

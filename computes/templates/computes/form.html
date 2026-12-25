@@ -19,6 +19,23 @@
         {% else %}<div class="col-sm-6">{% bootstrap_field form.hostname %}</div>
         <div class="col-sm-6">{% bootstrap_field form.login %}</div>{% endif %}
     </div>
+    {% if not form.local %}
+    <details class="border-top py-3" id="host-access"{% if not form.instance.pk %} open{% endif %}>
+        <summary class="fw-semibold">{% trans "Let the panel in" %}</summary>
+        <ol class="small ps-3 mt-2 mb-0">
+            <li class="mb-2">{% if panel_key %}{% trans "Run this on the host, as the SSH user:" %}
+                <span class="d-flex gap-2 align-items-start mt-1"><code class="host-command" id="host-command">{{ panel_key }}</code>
+                <button type="button" class="btn btn-sm btn-outline-secondary flex-shrink-0" data-copy="host-command" data-copied="{% trans 'Copied' %}">{% trans "Copy" %}</button></span>
+                {% else %}{% trans "The panel has no public key of its own: put its key in config/ssh." %}{% endif %}</li>
+            <li>{% trans "Check that it is the right host: the panel trusts only a host whose key you approved." %}
+                <span class="d-flex flex-wrap gap-2 align-items-center mt-1"><button type="button" class="btn btn-sm btn-outline-secondary" id="read-key" data-url="{% url 'host_key' %}" data-lost="{% trans 'The panel does not answer. Try again.' %}" data-first="{% trans 'Write the address of the host first.' %}">{% trans "Read the host's key" %}</button>
+                <span id="key-answer" role="status"></span></span>
+                <div id="key-shown" class="mt-2" hidden><code id="key-mark" class="text-break"></code>
+                    <span class="d-block text-body-secondary mt-1">{% trans "The host itself tells it with:" %} <code id="key-compare" class="text-break"></code></span>
+                    <button type="button" class="btn btn-sm btn-primary mt-2" id="trust-key" hidden>{% trans "It is the same: trust it" %}</button></div></li>
+        </ol>
+    </details>
+    {% endif %}
     <fieldset class="border-top pt-3 mb-3">
         <legend class="h6">{% trans "Place in the inventory" %}</legend>
         <div class="row g-3">

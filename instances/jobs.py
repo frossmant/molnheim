@@ -31,7 +31,7 @@ from vrtManager.storage import FILE_POOL_TYPES
 
 from accounts.models import UserInstance, UserSSHKey
 from appsettings.settings import app_settings
-from computes import automation, lost, patch_rounds
+from computes import automation, lost, patch_rounds, powersave
 from computes.models import Compute
 from instances import addresses, snooze, summary, utils
 from instances.activity import require_idle
@@ -2237,14 +2237,16 @@ class AutoBalance(Automated, MigrateInstance):
 
 register_periodic(automation.run)
 register_periodic(patch_rounds.run)
+register_periodic(powersave.run)
 register_periodic(lost.run)
 register_periodic(summary.run)
 register_periodic(sealed.reseal)
 register_periodic(snooze.run)
 
 
-from . import expiry, grow, wastebasket  # noqa: E402,F401
+from . import expiry, grow, usage_report, wastebasket  # noqa: E402,F401
 from . import remediation  # noqa: E402,F401  its kinds; it uses the names above
 
 register_periodic(wastebasket.run)
 register_periodic(expiry.run)
+register_periodic(usage_report.run)

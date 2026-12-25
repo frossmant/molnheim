@@ -10,13 +10,13 @@ $levels = [
     'vm' => ['One virtual machine', 'Its screen, its load and anything that needs a look.', 'A virtual machine with its screen, load and notifications'],
 ];
 $work = [
-    'Create' => 'Install from an ISO, clone a template, or start from a cloud image with a cloud-init template that installs packages and runs your commands at the first start.',
+    'Create' => 'Install from an ISO, clone a template, or start from a cloud image with a cloud-init template that installs packages and runs your commands at the first start. Bring a VM over from VMware as an OVA.',
     'Reach' => 'Open the VNC, SPICE or serial console in the browser. Mount an ISO from the same window.',
     'Move' => 'Migrate a running VM to another host while it keeps working, with its disks if the hosts share no storage. Empty a host for maintenance, or balance a cluster.',
     'Undo' => 'Take snapshots by hand or by schedule. Every saved setting of a VM is kept, so you can compare versions and roll one back.',
     'Change' => 'Add a disk, more memory or another network card while the VM runs, where the guest can take it. Molnheim says what waits for the next start.',
     'Survive' => 'Let a UPS tell when the power is gone, and Molnheim shuts the VMs down in order. When a host dies, start its VMs on the others. Molnheim tells you beforehand which ones would not fit.',
-    'Plan' => 'See a year of load for each VM, which ones are larger than they need to be, and when each storage pool will be full.',
+    'Plan' => 'See a year of load for each VM, which ones are larger than they need to be, and when each storage pool will be full. Report what each organization used in a month, with your own prices.',
 ];
 page_start('index.php', 'Molnheim: a web panel for KVM hosts', 'Molnheim is a self-hosted web panel for KVM and libvirt. Create virtual machines, open their consoles, migrate them and back them up from your browser.');
 ?>

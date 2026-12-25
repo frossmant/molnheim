@@ -453,6 +453,7 @@ def periodic():
             "computes.lost.run": "Check which VMs fit elsewhere if a host fails",
             "instances.wastebasket.run": "Empty the wastebasket",
             "instances.expiry.run": "Check VMs whose time is up",
+            "instances.usage_report.run": "Count what the VMs have, for the usage report",
             "instances.snooze.run": "Show hidden findings again",
             "molnheim.sealed.reseal": "Encrypt stored passwords",
             "instances.jobs.watch_faults": "Check VM faults",
@@ -462,6 +463,7 @@ def periodic():
             "power.order.run": "Read the UPSes, and stop or start VMs for a power cut",
             "patches.plans.run": "Check planned installations of patches",
             "computes.patch_rounds.run": "Go on with rounds of patching hosts",
+            "computes.powersave.run": "Switch spare hosts off and on",
             "vmbackups.extras.run": "Test restores and copy backups",
             "vmbackups.schedule.run_schedules": "Check backup schedules and retention",
         }.get(f"{task.__module__}.{task.__name__}", task.__name__)

@@ -67,6 +67,57 @@
         findAlone();
     }
 
+    const readKey = document.getElementById('read-key');
+    if (readKey) {
+        const part = id => document.getElementById(id), said = part('key-answer'), shown = part('key-shown'), trustKey = part('trust-key');
+        let approved = '';
+        function tell(ok, text) {
+            said.textContent = text;
+            said.className = ok ? 'text-success-emphasis' : 'text-danger-emphasis';
+        }
+        async function key(button, more) {
+            if (!form.elements.hostname.value.trim()) return tell(false, readKey.dataset.first);
+            const body = new FormData();
+            for (const name of ['csrfmiddlewaretoken', 'hostname']) body.append(name, form.elements[name].value);
+            if (more) body.append('trust', more);
+            button.disabled = true;
+            tell(true, '…');
+            let told = {ok: false, text: readKey.dataset.lost};
+            try {
+                const response = await fetch(readKey.dataset.url, {method: 'POST', body});
+                if (response.ok) told = await response.json();
+            } catch { /* told as not answering */ }
+            button.disabled = false;
+            tell(told.ok, told.text);
+            approved = told.trust || '';
+            trustKey.hidden = !approved;
+            if (told.fingerprint) {
+                part('key-mark').textContent = `${told.kind} ${told.fingerprint}`;
+                part('key-compare').textContent = told.compare;
+                shown.hidden = false;
+            }
+            const line = part('host-command');
+            if (told.command && line) line.textContent = told.command;  // another key may be set for this address
+        }
+        readKey.addEventListener('click', () => key(readKey, ''));
+        trustKey.addEventListener('click', () => key(trustKey, approved));
+        form.elements.hostname.addEventListener('input', () => {  // what was shown is of another host
+            approved = '';
+            shown.hidden = trustKey.hidden = true;
+            said.textContent = '';
+        });
+    }
+    form.querySelector('[data-copy]')?.addEventListener('click', async event => {
+        const button = event.currentTarget, line = document.getElementById(button.dataset.copy), before = button.textContent;
+        try {
+            await navigator.clipboard.writeText(line.textContent);
+            button.textContent = button.dataset.copied;
+            setTimeout(() => { button.textContent = before; }, 2000);
+        } catch {  // no secure context: marked, to copy by hand
+            getSelection().selectAllChildren(line);
+        }
+    });
+
     if (document.body.hasAttribute('data-panel')) document.getElementById('host-cancel').addEventListener('click', event => {
         event.preventDefault();
         window.frameElement?.dispatchEvent(new CustomEvent('panel-close'));

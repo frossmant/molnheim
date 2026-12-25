@@ -24,6 +24,15 @@ curl -fsSL https://raw.githubusercontent.com/frossmant/molnheim/master/dev/libvi
 
 The panel logs in with its SSH key. It runs in a container, so use the host address even if Docker and KVM run on the same machine.
 
+**In the host's form** (Add host), **Let the panel in** has both steps:
+
+1. Copy the command and run it on the host as the SSH user. It adds the panel's public key to `~/.ssh/authorized_keys`.
+2. Press **Read the host's key**. Compare the fingerprint with what the command beside it prints on the host itself, then trust it. The panel writes the key to `config/ssh/known_hosts`. A host whose key has changed is refused until you remove the old key there.
+
+Then press **Test SSH connection**.
+
+**Or on the command line:**
+
 Run these commands in the directory containing `docker-compose.yml`. Replace `<compute-node-ip>` with the host address. The container creates a key if needed. Verify the host key independently before connecting. On the KVM host console, run `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub`. Copy the public key from that host through a trusted channel. Confirm its fingerprint matches and put a line such as `192.0.2.11 ssh-ed25519 BASE64_PUBLIC_KEY` in the panel’s `config/ssh/known_hosts`. Use the same address you register. Existing installations should review previously accepted host keys.
 
 New SSH registrations use strict host key checking and run `true` over SSH. If verification or login fails, the wizard, web form and API refuse registration. Startup skips the unverified entry and logs a warning. Fix the trust file or login and restart to retry. The private key used by the panel for authentication is separate from the remote server’s host key.
@@ -76,6 +85,12 @@ Press **Add host** on the panel's Hosts page and enter the host's address and SS
 You can test the connection before saving the compute. After saving, administrators can open **Diagnostics** from the host overview. Select **Check Linux host over SSH** to retrieve the kernel version, uptime and interface addresses.
 
 If libvirt warns `Host SMBIOS information is not available`, install `dmidecode` (`apt-get`, `dnf` or `zypper install -y dmidecode`) and restart `libvirtd` (`virtqemud` on the RHEL family 10).
+
+## Import a VM from VMware
+
+Export the VM in vSphere as an OVF or OVA template, after it is shut down there. Put the OVA, the OVF with its disks, or a single VMDK in a storage pool of the host: upload an OVA or VMDK to the media pool, download it from an address, or copy the files into the pool's folder. Then choose **New virtual machine**, the host, and **Import a VM from VMware**.
+
+The panel reads the name, processors, memory, disks, network cards and firmware from the export, and you can change them. The host converts the disks to qcow2 with `qemu-img`; the export stays as it is. The disks and network cards start as SATA and e1000e, which guests know without another driver. Once the guest has VirtIO drivers, Health tells how to change to them. Snapshots, encrypted disks and disks packed with gzip are not imported. A disk that names other files of the host is refused.
 
 ## Read-only hosts
 

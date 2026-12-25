@@ -2,6 +2,7 @@
 queues it, the worker streams the file into a new volume of the pool through
 libvirt, telling its progress; a cancel or a failure deletes what it wrote."""
 
+import hashlib
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
@@ -260,3 +261,28 @@ class WriteVolumeTestCase(TestCase):
             stg.write_volume("a.iso", 4, chunks())
         stream.abort.assert_called_once_with()
         stream.finish.assert_not_called()
+
+
+class ChecksumTests(FetchJobTestCase):
+    """A download is kept only when it is the file its checksum tells."""
+
+    def queue_with(self, checksum):
+        self.client.post(reverse("storage", args=[self.compute.pk, "images"]),
+                         {"fetch_volume": "1", "url": URL, "checksum": checksum, "submission_key": "key-fetch002"})
+        return Operation.objects.filter(kind="volume.fetch").first()
+
+    def test_a_line_of_a_checksum_file_is_understood(self):
+        good = hashlib.sha256(b"abcd").hexdigest()
+        op = self.queue_with(f"SHA256 (rocky-10.qcow2) = {good.upper()}")
+        self.assertEqual(op.params["checksum"], good)
+        self.run_job(op, [b"ab", b"cd"])
+        self.stg.delete_volume_if_present.assert_not_called()
+
+    def test_another_file_is_deleted(self):
+        op = self.queue_with(hashlib.sha512(b"other").hexdigest())
+        with self.assertRaisesRegex(util.OperationError, "checksum"):
+            self.run_job(op, [b"ab", b"cd"])
+        self.stg.delete_volume_if_present.assert_called_once_with("rocky-10.qcow2")
+
+    def test_a_checksum_that_is_none_is_refused(self):
+        self.assertIsNone(self.queue_with("md5 0cc175b9c0f1b6a831c399e269772661"))

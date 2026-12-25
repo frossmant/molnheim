@@ -24,6 +24,9 @@
             </div>
         </section>
         {% endif %}
+        {% if not request.GET.group %}
+        <p class="mb-3"><a href="{% url 'instances:import_vm' compute.id %}{% if request.in_panel %}?panel=1{% endif %}">{% bs_icon 'download' %} {% trans "Import a VM from VMware (OVA, OVF or VMDK)" %}</a></p>
+        {% endif %}
         <section class="card mb-3" aria-labelledby="machine-heading">
             <div class="card-body">
                 <h2 class="h5 card-title" id="machine-heading">{% trans "Machine" %}</h2>

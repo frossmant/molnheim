@@ -299,6 +299,10 @@ The worker keeps each running VM's CPU, memory, disk and network use: every five
 
 ### The week ahead
 
+**Health → Usage** shows what the VMs of each organization were given in a month: vCPUs, memory, storage and backups, on the mean of its days, and the hours in which each VM ran. The worker counts several times a day and keeps the days for three years, also those of a VM that is deleted or moves to another organization. An organization is that of the VM's host. The first time, the last 30 days are filled in with what the VMs have now.
+
+Under **Prices** you write what a month of each costs. Every day costs its part of the month. Changed prices apply to the months before too. Processors and memory can count only in the hours in which the VM ran. **CSV** has a row for each VM.
+
 **Jobs → The week ahead** shows the backups, restore tests, snapshots, planned patches, power actions and end days of the next seven days. It marks those that meet on one VM or one backup target.
 
 ### Network map
@@ -334,6 +338,15 @@ On **Infrastructure → Cluster → Balance**, an administrator can enable each 
 * **Kept on different hosts** on the same page names VMs that should not share a host, such as two domain controllers. Balancing moves them apart first and never together. A host's maintenance puts them on one host only when no other host takes them, and a new VM can join a rule when its host is chosen. Needs attention lists VMs of a rule that share a host.
 
 #### Switching a host off and on
+
+**Power saving** on a cluster's Balance page shuts down hosts at quiet times, one after another, and switches them on when the time is over. It is off at first. A host goes only when:
+
+- it has a BMC address, and the BMC answers, so that the panel can switch it on again;
+- every VM that runs on it can move live to another host, and those stay under 80% of their memory;
+- no VM that is shut off on it is to be started meanwhile, by a schedule or because it starts with the host;
+- at least 90 minutes of the quiet time are left, and no host of the cluster is in maintenance or silent.
+
+The host is in maintenance while it is off. It is switched on earlier, and stays on that night, when another host of the cluster gets almost full or does not answer, or when you press **Switch the hosts on now**. If a host does not start, the panel tries again every 15 minutes and sends the event **Power saving needs a look**. While a single host is on, nothing takes its VMs if it fails. VMs that are shut off on a sleeping host are not backed up that night.
 
 **Power** on a host's page shuts a host down or restarts it, once it is in maintenance and no VM runs on it. It goes over SSH, and the SSH user must be allowed to. A host with a BMC can be switched on there too, and asked to shut down if SSH does not do it. A host switched off this way opens no alarm. There is no schedule for it.
 

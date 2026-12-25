@@ -3,7 +3,6 @@ hosts and in the VM groups of its inventory (accounts.rights.create_places), wit
 has one new disk, one network card and at most an ISO image of the cluster's media pool: nothing that
 reaches another VM's disks or the host. own_params() makes the job's parameters; check() is the job's."""
 from django import forms
-from django.conf import settings
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied
 from django.shortcuts import redirect, render
@@ -106,14 +105,17 @@ def media(compute, conn):
             if name.lower().endswith(".iso") and not name.lower().startswith("cidata-")]
 
 
+def default_machine(conn, arch):
+    machine, offered = app_settings.INSTANCE_MACHINE_DEFAULT_TYPE, conn.get_machine_types(arch)
+    return machine if machine in offered else "q35" if "q35" in offered else offered[0]
+
+
 def own_params(compute, vm_group, conn, data):
     """The create job's parameters: the form's fields, and the settings the new VM page starts with."""
     from .views import CDROM_BUSES
 
     arch = app_settings.INSTANCE_ARCH_DEFAULT_TYPE
-    machine = app_settings.INSTANCE_MACHINE_DEFAULT_TYPE
-    if machine not in conn.get_machine_types(arch):
-        machine = "q35" if "q35" in conn.get_machine_types(arch) else conn.get_machine_types(arch)[0]
+    machine = default_machine(conn, arch)
     buses = [bus for bus in conn.get_disk_bus_types(arch, machine) if bus in CDROM_BUSES]
     cdrom = app_settings.INSTANCE_CDROM_ADD
     modes = cpu_choices(conn.get_dom_capabilities(arch, machine))
@@ -127,7 +129,7 @@ def own_params(compute, vm_group, conn, data):
         "vcpu": data["vcpu"], "memory": memory, "max_memory": memory, "hdd_size": data["hdd_size"], "storage": data["storage"],
         "networks": data["networks"], "iso": data["iso"], "vcpu_mode": mode if mode in modes else next(iter(modes)),
         "cache_mode": app_settings.INSTANCE_VOLUME_DEFAULT_CACHE, "net_model": model if model in models else "virtio",
-        "listener_addr": "0.0.0.0" if "0.0.0.0" in dict(settings.QEMU_CONSOLE_LISTENER_ADDRESSES) else "127.0.0.1",
+        "listener_addr": "127.0.0.1",
         "add_cdrom": cdrom if cdrom in buses else (buses[0] if buses else "None"),
         "add_input": app_settings.INSTANCE_INPUT_DEFAULT_DEVICE, "video": video if video in videos else videos[0],
         "firmware": firmware if firmware in firmwares else "", "qemu_ga": True, "virtio": bool(conn.is_supports_virtio(arch, machine))}

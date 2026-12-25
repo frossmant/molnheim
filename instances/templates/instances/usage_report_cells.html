@@ -1,0 +1,5 @@
+{% load i18n %}<td class="text-end" data-label="vCPU">{{ row.mean.vcpus|floatformat:"-1g" }}</td>
+<td class="text-end" data-label="{% trans 'Memory' %}">{{ row.mean.memory|floatformat:"-1g" }} GiB</td>
+<td class="text-end" data-label="{% trans 'Storage' %}">{{ row.mean.disk|floatformat:"-1g" }} GiB</td>
+<td class="text-end" data-label="{% trans 'Backups' %}">{{ row.mean.backup|floatformat:"-1g" }} GiB</td>
+{% if priced %}<td class="text-end" data-label="{% trans 'Amount' %}">{{ row.cost.sum|floatformat:"2g" }}</td>{% endif %}

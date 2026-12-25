@@ -18,7 +18,7 @@ from computes import cluster
 from storages.views import storage_pools
 from console.views import console
 from molnheim.metrics import metrics
-from instances import export, forecast, remediation, rule_views, tuning, workspace
+from instances import export, forecast, remediation, rule_views, tuning, usage_report, workspace
 from instances.attention import acknowledge_many, acknowledge_snapshots, acknowledge_unwritten, attention
 from instances.snooze import show_again, snooze
 from instances.dashboard import alarms, dashboard, diagnostics
@@ -39,6 +39,8 @@ urlpatterns = [
     path("storage-pools/", storage_pools, name="storage_pools"),
     path("tuning/", tuning.tuning, name="tuning"),
     path("tuning/usage.csv", export.usage, name="export_usage"),
+    path("tuning/usage/", usage_report.report, name="usage_report"),
+    path("tuning/usage/month.csv", usage_report.as_csv, name="usage_csv"),
     path("tuning/forecast/", forecast.forecast, name="forecast"),
     path("tuning/forecast/<slug:resource>/", forecast.forecast, name="forecast"),
     path("tuning/storage/", forecast.storage, name="storage_forecast"),

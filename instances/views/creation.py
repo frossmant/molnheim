@@ -227,7 +227,7 @@ def create_instance(request, compute_id, arch, machine):
             # a default this host does not offer is no choice: the select asks for one
             "vcpu": 1, "memory": 512, "max_memory": 512, "firmware": default_firmware,
             "vcpu_mode": default_cpu_mode if default_cpu_mode in cpu_choices(dom_caps) else "",
-            "cache_mode": default_cache, "net_model": default_nic_type, "listener_addr": "0.0.0.0",
+            "cache_mode": default_cache, "net_model": default_nic_type, "listener_addr": "127.0.0.1",
             "add_cdrom": default_cdrom, "add_input": default_input_device_bus, "video": default_video,
             "qemu_ga": True, "virtio": bool(virtio_support),
         })

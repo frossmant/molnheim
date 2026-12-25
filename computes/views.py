@@ -48,7 +48,7 @@ from vrtManager.storage import wvmStorages
 from computes.forms import HostForm
 from computes.models import ENDPOINT, Compute, Tag
 
-from . import diagnostics, hardware, tools, utils
+from . import diagnostics, hardware, hostkeys, powersave, tools, utils
 
 logger = logging.getLogger(__name__)
 
@@ -681,7 +681,7 @@ def balance(request):
         reserve = None
         if len(members) >= 2 and set(hosts) == {host.pk for host in members}:
             reserve = (sum(room.values()) - max(size[0] for size in sizes.values())) * 1024
-        navigation.update(automation=cluster.automation, reserve=reserve, **section(cluster, members))
+        navigation.update(automation=cluster.automation, reserve=reserve, **section(cluster, members), **powersave.section(cluster))
     return render(request, "computes/balance.html", {
         **navigation,
         "hosts": hosts.values(), "plans": plans, "stuck": stuck, "scope": scope, "summaries": summaries,
@@ -692,7 +692,7 @@ def balance(request):
 
 
 def show_form(request, form, **context):
-    return render(request, "computes/form.html", {"form": form, "no_ipmi": tools.no_ipmi(form.instance), "panel_ipmi": shutil.which("ipmitool"), **form.placements(), **context})
+    return render(request, "computes/form.html", {"form": form, "panel_key": hostkeys.command(form.instance.hostname or ""), "no_ipmi": tools.no_ipmi(form.instance), "panel_ipmi": shutil.which("ipmitool"), **form.placements(), **context})
 
 
 def test_connection(request, form):

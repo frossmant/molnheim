@@ -12,6 +12,8 @@ from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy, pgettext_lazy
 from lxml import etree
 
+from vrtManager.util import is_loopback
+
 CONFIGURATION, RESOURCES = "configuration", "resources"
 LEVELS = {"warning": gettext_lazy("Warning"), "recommendation": gettext_lazy("Recommendation")}
 PAGES = {CONFIGURATION: gettext_lazy("VM configuration"), RESOURCES: gettext_lazy("VM resources")}
@@ -216,6 +218,7 @@ FIELDS = {
                            _has("devices/channel/target[@name='org.qemu.guest_agent.0']"), tab="advanced"),
     "agent": Field("vm", gettext_lazy("Guest agent"), "choice", _agent, ("connected", "disconnected", "missing"), "advanced"),
     "on_crash": Field("vm", gettext_lazy("After a crash"), "text", lambda f, i: f.root.findtext("on_crash") or "destroy", tab="advanced"),
+    "console_open": Field("vm", gettext_lazy("Console open to the network"), "bool", lambda f, i: any(map(open_listener, f.root.findall("devices/graphics"))), tab="vncsettings"),
     "balloon": Field("vm", gettext_lazy("Memory balloon"), "text", lambda f, i: (f.root.xpath("devices/memballoon/@model") or ["none"])[0]),
     "hugepages": Field("vm", gettext_lazy("Huge pages"), "bool", _has("memoryBacking/hugepages")),
     "cpu_load": Field("vm", gettext_lazy("CPU use, the last 15 minutes"), "number", lambda f, i: f.loads[0], tab="graphics", unit="%"),
@@ -252,6 +255,15 @@ FIELDS = {
     # its path is in the condition
     "xml": Field("any", gettext_lazy("XML of the settings"), "text", None),
 }
+
+
+def open_listener(graphics):
+    """Whether a console listens beyond the host itself."""
+    listen = graphics.find("listen")
+    if listen is not None and listen.get("type") in ("socket", "none"):
+        return False
+    address = graphics.get("listen") or (listen.get("address") if listen is not None else None) or "127.0.0.1"
+    return listen is not None and listen.get("type") == "network" or address != "localhost" and not is_loopback(address)
 
 
 def _cpu(facts):
@@ -334,6 +346,7 @@ ACTIONS = {
     "queues": Action("nic", gettext_lazy("Network card queues"), "number"),
     "port": Action("nic", gettext_lazy("A new Open vSwitch interface ID")),
     "video": Action("video", gettext_lazy("Display adapter"), ("", "virtio", "vga", "bochs", "qxl")),
+    "listen": Action("vm", gettext_lazy("Console on localhost only")),
     "xml": Action("any", gettext_lazy("Set a value in the XML"), "xml"),
 }
 ONE_BY_ONE = ("", "q35", "agent-service")  # not with Remediate chosen: a guest may need a hand after it, or nothing is changed here
@@ -426,6 +439,10 @@ BUILTIN = {rule.slug: rule for rule in (
     _built_in("agent-offline", "agent-offline", gettext_lazy("Guest agent not connected"), gettext_lazy(
         "The channel exists, but the host cannot read guest IP addresses or OS details. If the VM has finished booting, check the service inside the guest."),
         [when("agent", "is", ["disconnected"])], "agent-service", on_vm=False, told=lambda *_: ("agent-offline", "disconnected")),
+    _built_in("console-open", "console-open", gettext_lazy("Console open to the network"), gettext_lazy(
+        "The console listens on all of the host's addresses. The panel opens it through SSH, so it can listen on the host alone. "
+        "Leave it if you open the console with a viewer on your computer."),
+        [when("console_open", "is", True)], "listen", on_vm=False, told=lambda *_: ("console-open", "open")),
     _built_in("shared-port", "port", gettext_lazy("Shared Open vSwitch interface ID"), gettext_lazy(
         "This ID appears more than once in saved configurations. Verify the live ports and controller bindings before assigning a unique ID to each interface."),
         [when("nic_shared_port", "is", True)], "port", each="nic", on_vm=False, shown=True,

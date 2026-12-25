@@ -15,6 +15,7 @@ from computes.models import Compute
 from instances.fixes import seen
 from instances.models import Instance, SavedConfig
 from instances.remediation import FixSettings, Remediate
+from instances.rules import open_listener
 from instances.tests.findings import advised, findings, pressure
 from instances.tuning import signature
 from operations.models import Operation
@@ -190,6 +191,19 @@ class FixesTestCase(TestCase):
             self.assertContains(self.client.get(reverse("tuning_review", args=[self.vm.pk])), "How to fix")
         page = self.client.get(self.url, {"finding": signature(self.vm, "agent-offline", "disconnected")})
         self.assertContains(page, "zypper install qemu-guest-agent")
+
+    def test_a_console_open_to_the_network_is_closed(self):
+        found = "<graphics type='vnc' port='-1' autoport='yes' listen='0.0.0.0' passwd='x'><listen type='address' address='0.0.0.0'/></graphics>"
+        self.use(OLD.replace("</devices>", found + "</devices>"))
+        sign = signature(self.vm, "console-open", "open")
+        self.assertContains(self.client.get(self.url, {"finding": sign}), 'value="listen"')
+        self.assertIn("1 setting fixed", self.apply("listen", finding=[sign]))
+        graphics = etree.fromstring(self.definition()).find("devices/graphics")
+        self.assertEqual((graphics.get("listen"), graphics.get("passwd"), [listen.get("address") for listen in graphics]), ("127.0.0.1", "x", ["127.0.0.1"]))
+        self.assertNotIn("console-open", [row[0] for row in advised(self.vm)])
+        for xml, is_open in (("<graphics type='vnc'/>", False), ("<graphics><listen type='socket' socket='/x'/></graphics>", False), ("<graphics listen='192.0.2.1'/>", True),
+                             ("<graphics><listen type='network' network='n'/></graphics>", True), ("<graphics listen='::1'/>", False)):
+            self.assertEqual(open_listener(etree.fromstring(xml)), is_open, xml)
 
     def test_a_stale_or_unknown_change_is_refused(self):
         for fixes, data in ((["crash"], {"seen": "old"}), (["crash", "bus:vda"], {}), (["delete"], {})):

@@ -10,7 +10,7 @@ from nwfilters.views import nwfilter, nwfilters
 from storages.views import download_volume, get_volumes, storage, storages
 
 from .apart import save_rule
-from . import hostpower, live, lost, rounds, sensors, views
+from . import hostkeys, hostpower, live, lost, powersave, rounds, sensors, views
 
 
 def superuser_only_patterns(patterns):
@@ -33,9 +33,11 @@ urlpatterns = [
     path("networks/", cluster_networks, name="cluster_networks"),
     path("network-map/", network_map, name="network_map"),
     path("balance/", views.balance, name="balance"),
+    path("power-saving/<int:cluster_id>/", powersave.save, name="power_saving"),
     path("keep-apart/<int:pk>/", save_rule, name="keep_apart"),
     path("maintenance/", rounds.cluster_maintenance, name="cluster_maintenance"),
     path("add/", views.compute_create, name="add_host"),
+    path("key/", hostkeys.host_key, name="host_key"),
     path("bmc/", hostpower.try_bmc, name="try_bmc"),
     path("bmc/find/", hostpower.find_bmc, name="find_bmc"),
     path(

@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% load i18n static operations common_tags django_bootstrap5 %}
+{% block title %}{% trans "Import from VMware" %}{% endblock %}
+{% block page_heading %}{% trans "Import from VMware" %}{% endblock %}
+{% block body_attrs %} data-steps{% endblock %}
+{% block content %}
+<div class="host-form">
+<p class="text-body-secondary">{% blocktrans with host=compute.name %}The VM is made on {{ host }} from an export: an OVA, an OVF with its disks, or a VMDK. The export stays as it is.{% endblocktrans %}</p>
+{% if exports %}
+<form method="get" class="mb-4" data-filter-form>
+    {% if request.in_panel %}<input type="hidden" name="panel" value="1">{% endif %}
+    <label class="form-label" for="export-file">{% trans "Export" %}</label>
+    <select class="form-select" name="source" id="export-file"><option value="">{% trans "Choose…" %}</option>{% for name in exports %}<option{% if name == source %} selected{% endif %}>{{ name }}</option>{% endfor %}</select>
+    <noscript><button class="btn btn-sm btn-primary mt-2">{% trans "Read it" %}</button></noscript>
+</form>
+{% elif exports is not None %}
+<section class="empty-state"><p class="mb-1 fw-semibold">{% trans "No export in the host's storage pools" %}</p>
+<p class="text-body-secondary mb-3">{% trans "Export the VM in vSphere as an OVF or OVA template. Then upload the OVA to the media pool, download it there from an address, or copy the files into a pool's folder." %}</p>
+<a class="btn btn-sm btn-outline-primary" href="{% url 'storages' compute.pk %}"{% if request.in_panel %} target="_top"{% endif %}>{% trans "Storage pools" %}</a></section>
+{% endif %}
+{% if form %}
+<form method="post">{% csrf_token %}{% submission_key %}
+    <input type="hidden" name="source" value="{{ source }}">
+    {% bootstrap_form_errors form type="non_fields" %}
+    <h2 class="h6 border-top pt-3">{% blocktrans count counter=found.disks|length with size=total|binary_size %}{{ counter }} disk, {{ size }}{% plural %}{{ counter }} disks, {{ size }} together{% endblocktrans %}</h2>
+    <ul class="small text-body-secondary ps-3">{% for disk in found.disks %}<li class="text-break">{{ disk.name }} · {{ disk.size|binary_size }}</li>{% endfor %}</ul>
+    {% if lacks %}<div class="alert alert-warning">{% blocktrans with name=lacks %}The VM had {{ name }}, which this host does not offer: it may not start.{% endblocktrans %}</div>{% endif %}
+    <div class="row">
+        <div class="col-sm-6">{% bootstrap_field form.name %}</div>
+        <div class="col-sm-6">{% bootstrap_field form.guest_profile %}</div>
+        <div class="col-sm-4">{% bootstrap_field form.vcpu %}</div>
+        <div class="col-sm-4">{% bootstrap_field form.memory %}</div>
+        <div class="col-sm-4">{% bootstrap_field form.firmware %}</div>
+        <div class="col-sm-6">{% bootstrap_field form.storage %}</div>
+        <div class="col-sm-6">{% bootstrap_field form.drivers %}</div>
+        {% for field in form.card_fields %}<div class="col-sm-6">{% bootstrap_field field %}</div>{% endfor %}
+    </div>
+    <p class="small text-body-secondary">{% trans "The new VM is shut off. Look at its settings, start it, and remove VMware Tools in the guest. Shut the VM down in VMware first: two with the same address disturb each other." %}</p>
+    <div class="host-form-foot">
+        <a class="btn btn-outline-secondary" href="{% url 'instances:index' %}?new=1">{% trans "Cancel" %}</a>
+        <button type="submit" class="btn btn-primary" name="import" value="1">{% trans "Import" %}</button>
+    </div>
+</form>
+{% endif %}
+</div>
+{% endblock %}
+{% block script %}<script src="{% static 'js/filter_form.js' %}"></script>{% endblock %}

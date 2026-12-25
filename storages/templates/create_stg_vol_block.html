@@ -6,24 +6,24 @@
     {% if state != 0 %}
         {% if pool == compute.iso_pool %}
             <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#IsoUpload">
-                <span aria-hidden="true">{% bs_icon 'upload' %}</span> {% trans "Upload ISO" %}
+                <span aria-hidden="true">{% bs_icon 'upload' %}</span> {% trans "Upload" %}
             </button>
 
             <div class="modal side-dialog" id="IsoUpload" tabindex="-1" role="dialog" aria-labelledby="IsoUploadLabel" aria-hidden="true">
                 <div class="modal-dialog">
                     <div class="modal-content">
                         <div class="modal-header">
-                            <h5 class="modal-title" id="IsoUploadLabel">{% trans "Upload ISO image" %}</h5>
+                            <h5 class="modal-title" id="IsoUploadLabel">{% trans "Upload image" %}</h5>
                             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% trans "Close" %}"></button>
                         </div>
                         <form id="isoUploadForm" action="{% url 'storage' compute.id pool %}" enctype="multipart/form-data" method="post" aria-label="{% trans "Upload iso form" %}"
-                              data-no-file="{% trans 'Please select a file to upload.' %}" data-not-iso="{% trans 'Only .iso files can be uploaded.' %}"
+                              data-no-file="{% trans 'Please select a file to upload.' %}" data-not-iso="{% trans 'Only .iso, .ova and .vmdk files can be uploaded' %}"
                               data-empty="{% trans 'The selected file is empty.' %}" data-starting="{% trans 'Starting upload...' %}"
                               data-uploading="{% trans 'Uploading; the job panel shows its progress. Stay on this page until it ends.' %}"
                               data-retrying="{% trans 'Retrying upload...' %}" data-failed="{% trans 'An error occurred during upload.' %}">{% csrf_token %}
                             <div class="modal-body">
-                                <label for="id_file" class="form-label">{% trans "ISO file" %}</label>
-                                <input type="file" name="file" id="id_file" class="form-control" accept=".iso" required aria-describedby="id_file_help">
+                                <label for="id_file" class="form-label">{% trans "ISO image, or an OVA or VMDK of a VM to import" %}</label>
+                                <input type="file" name="file" id="id_file" class="form-control" accept=".iso,.ova,.vmdk" required aria-describedby="id_file_help">
                                 <div class="form-text" id="id_file_help">{% trans "The browser sends it: keep the page open until the upload ends." %}</div>
                                 <div id="upload-status" class="d-none align-items-center gap-2 text-primary mt-3" role="status" aria-live="polite">
                                     <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
@@ -96,6 +96,11 @@
                                     <label class="form-label" for="fetch-name">{% trans "Volume name" %}</label>
                                     <input type="text" class="form-control" name="name" id="fetch-name" pattern="[a-zA-Z0-9\.\-_]+" aria-describedby="fetch-name-help">
                                     <div class="form-text" id="fetch-name-help">{% trans "Empty: the file's name in the address. An ISO keeps its .iso ending, or VMs do not list it as media." %}</div>
+                                </div>
+                                <div class="mt-3">
+                                    <label class="form-label" for="fetch-checksum">{% trans "Checksum" %}</label>
+                                    <input type="text" class="form-control font-monospace" name="checksum" id="fetch-checksum" maxlength="600" autocomplete="off" spellcheck="false" aria-describedby="fetch-checksum-help">
+                                    <div class="form-text" id="fetch-checksum-help">{% trans "SHA-256 or SHA-512, or the file's line from the publisher's checksum file. A file that does not match is deleted." %}</div>
                                 </div>
                             </div>
                             <div class="modal-footer">

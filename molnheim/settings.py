@@ -373,7 +373,8 @@ SOCKETIO_PORT = 6081
 # nginx /socket.io/ location.
 SOCKETIO_HOST = "127.0.0.1"
 
-# List of console listen addresses
+# List of console listen addresses: the panel opens a console through SSH, so localhost is enough for it.
+# Beyond it, a console viewer on another machine (the .vv file) can connect
 QEMU_CONSOLE_LISTENER_ADDRESSES = (
     ("127.0.0.1", _("Localhost")),
     ("0.0.0.0", _("All interfaces")),

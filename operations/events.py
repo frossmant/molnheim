@@ -40,6 +40,7 @@ GROUPS = [
         "host.usage": Event(21, _("Host short of CPU, memory or storage"), _("Above the limits of the Settings page's Monitoring tab."), WARNING, True),
         "host.hardware": Event(22, _("Host hardware fault"), _("A disk, a fan, a power supply, a temperature or its sensors."), CRITICAL, True),
         "host.patches": Event(24, _("Host misses new security patches"), _("As SUSE Multi-Linux Manager or Uyuni tells, when one is connected."), WARNING, True),
+        "host.saving": Event(47, _("Power saving needs a look"), _("A host did not shut down, did not start again, or its VMs did not come back."), WARNING, True),
         "cluster.patched": Event(25, _("Patching a cluster's hosts ended or stopped"), _("A round of Rolling maintenance that goes by itself."), WARNING, True),
         "ups.battery": Event(26, _("UPS runs on battery"), _("And when mains power is back."), CRITICAL, True),
         "ups.shutdown": Event(27, _("Shutting down for a power cut"), _("The battery is running out: the VMs of a host are shut down."), CRITICAL, True),
@@ -75,7 +76,7 @@ FORMER = ["vm.fault", "host.offline", "host.usage", "host.hardware", "backup.fai
 
 # the event of a job's end, by the job's kind
 DONE = {
-    "instance.create": "vm.created", "instance.clone": "vm.created", "backup.restore": "vm.created", "instance.delete": "vm.deleted", "instance.undelete": "vm.created", "instance.purge": "vm.deleted",
+    "instance.create": "vm.created", "instance.import": "vm.created", "instance.clone": "vm.created", "backup.restore": "vm.created", "instance.delete": "vm.deleted", "instance.undelete": "vm.created", "instance.purge": "vm.deleted",
     "instance.migrate": "vm.migrated", "instance.auto_balance": "vm.migrated", "instance.recover_crash": "vm.recovered",
     "instance.start": "vm.started", "instance.start_elsewhere": "vm.recovered", "instance.shutdown": "vm.stopped", "instance.force_off": "vm.stopped",
     "instance.reboot": "vm.restarted", "instance.restart": "vm.restarted", "instance.rename": "vm.changed",

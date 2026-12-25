@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% load i18n common_tags static operations bootstrap_icons %}
+{% block title %}{% trans "Availability" %}{% endblock %}
+{% block style %}<link href="{% static 'css/tom-select.bootstrap5.min.css' %}" rel="stylesheet">{% endblock %}
+{% block page_heading %}{{ scope_title|default:_("Availability") }}{% endblock %}
+{% block content %}
+{% include "fleet_context.html" %}
+{% include "computes/availability_line.html" with here=True %}
+<section class="card mb-3" id="goal">
+<h2 class="card-header h6 mb-0">{% trans "Cluster policy" %}</h2>
+<form method="post" action="{% url 'cluster_focus' active_cluster %}" class="card-body">{% csrf_token %}
+<p class="text-body-secondary">{% trans "Which VMs the panel starts again when they crash, and on another host when theirs is lost." %}</p>
+{% for value, name in goals %}<div class="form-check mb-3"><input class="form-check-input" type="radio" name="goal" value="{{ value }}" id="goal-{{ value }}"{% if cluster.goal == value %} checked{% endif %}>
+<label class="form-check-label fw-semibold" for="goal-{{ value }}">{{ name }}</label>
+<div class="form-text">{% include "policy_text.html" with policy=value %}</div>
+{% if value == "full" %}<p class="form-text mb-0">{% if alone %}{% trans "Remote restart needs a second host in the cluster." %}{% elif restarted %}<strong>{% trans "Remote restart:" %}</strong> {% for vm in restarted %}<a href="{% url 'instances:instance' vm.pk %}#options">{{ vm.name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}{% else %}{% trans "No VM of the cluster has remote restart. Turn it on in the settings of a VM, or for several in the VM list." %}{% endif %}</p>{% elif staying %}<p class="form-text mb-0"><strong>{% trans "Stay on their host:" %}</strong> {% for vm in staying %}<a href="{% url 'instances:instance' vm.pk %}#options">{{ vm.name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}{% if value == "all" and tolerable|length > 1 %}<div class="d-flex flex-wrap align-items-center gap-2 mt-2"><label class="form-text mt-0" for="tolerate">{% trans "Hosts that may be lost at once, with room for all their VMs" %}</label><select class="form-select form-select-sm w-auto" id="tolerate" name="tolerate">{% for count in tolerable %}<option{% if count == cluster.tolerate %} selected{% endif %}>{{ count }}</option>{% endfor %}</select></div>{% endif %}</div>
+{% endfor %}{% include "cluster_crash.html" with at="policy" crashes=cluster.CRASHES hangs=cluster.HANGS of=cluster %}{% if bmc_trouble and not alone %}<div class="text-warning-emphasis mb-3">{% bs_icon 'exclamation-triangle' %} {% trans "If one of these hosts is lost, the panel cannot make sure that it is off, and you start its VMs elsewhere yourself:" %}<ul class="mb-0">{% for host, why in bmc_trouble %}<li><a href="{% url 'compute_update' host.pk %}" data-own-panel="{% trans 'Host' %}">{{ host.name }}</a>: {{ why }}</li>{% endfor %}</ul></div>{% endif %}<button class="btn btn-sm btn-primary">{% trans "Save" %}</button>
+<p class="mt-3 mb-0">{% trans "Try it: what happens if a host is lost?" %} {% for host in members %}<a href="{% url 'host_failure' host.pk %}" data-own-panel="{% trans 'Host' %}">{{ host.name }}</a>{% if not forloop.last %} · {% endif %}{% endfor %}</p>
+</form></section>
+
+{% include "computes/redundancy.html" %}
+<section class="card mb-3" id="tag-rules">
+<h2 class="card-header h6 mb-0">{% trans "Rules by tag" %}</h2>
+<div class="card-body">
+<p class="text-body-secondary">{% trans "What the VMs with a tag do, unless a VM says otherwise in its settings. The first rule for a VM decides." %}</p>
+{% for rule in restart_rules %}<form method="post" action="{% url 'restart_rule' cluster.pk %}" class="d-flex flex-wrap gap-2 align-items-center border-bottom py-2">{% csrf_token %}
+  <span class="badge text-bg-light border">{{ rule.tag.name }}</span><span class="small">{% if rule.restart == True %}{% trans "Remote restart: on" %}{% elif rule.restart == False %}{% trans "Stay on their host" %}{% endif %}{% if rule.restart != None and rule.on_crash %} · {% endif %}{% if rule.on_crash %}{% trans "After a crash" %}: {% for value, name in crashes %}{% if value == rule.on_crash %}{{ name }}{% endif %}{% endfor %}{% endif %}</span>
+  <button name="delete" value="{{ rule.pk }}" class="btn btn-sm btn-outline-danger ms-auto" data-confirm="{% blocktrans with name=rule.tag.name %}Delete the rule for {{ name }}?{% endblocktrans %}">{% trans "Delete" %}</button></form>{% endfor %}
+{% if tags %}<form method="post" action="{% url 'restart_rule' cluster.pk %}" class="row g-2 align-items-end mt-1">{% csrf_token %}
+  <div class="col-md-3"><label class="form-label small" for="rule-tag">{% trans "Tag" %}</label><select class="form-select" id="rule-tag" name="tag" required><option value="">{% trans "Choose" %}</option>{% for tag in tags %}<option>{{ tag.name }}</option>{% endfor %}</select></div>
+  <div class="col-md-3"><label class="form-label small" for="rule-restart">{% trans "Remote restart" %}</label><select class="form-select" id="rule-restart" name="restart"><option value="policy">{% trans "As the cluster policy" %}</option><option value="on">{% trans "On" %}</option><option value="stay">{% trans "Off: they stay on their host" %}</option></select></div>
+  <div class="col-md-4"><label class="form-label small" for="rule-crash">{% trans "After a crash" %}</label><select class="form-select" id="rule-crash" name="on_crash"><option value="">{% trans "As the cluster" %}</option>{% for value, name in crashes %}<option value="{{ value }}">{{ name }}</option>{% endfor %}</select></div>
+  <div class="col-md-2"><button class="btn btn-primary w-100">{% trans "Save rule" %}</button></div></form>{% else %}<p class="mb-0">{% trans "There are no tags yet." %}</p>{% endif %}
+</div></section>
+<section class="card mb-3" id="apart">
+<h2 class="card-header h6 mb-0">{% trans "Placement rules" %}</h2>
+<div class="card-body">
+<p class="text-body-secondary">{% trans "Where VMs run: two domain controllers on different hosts, an application and its database together, or VMs with a license only on some hosts. Balancing, maintenance and the start after a failure follow the rules." %}</p>
+{% for rule in apart_rules %}
+<form method="post" action="{% url 'keep_apart' apart_cluster %}" class="d-flex flex-wrap gap-2 align-items-center border-bottom py-2">{% csrf_token %}<input type="hidden" name="rule" value="{{ rule.pk }}">
+  <strong>{{ rule.name }}</strong><span class="badge text-bg-secondary">{{ rule.get_kind_display }}</span><span class="small text-body-secondary">{% if rule.hosts.all or rule.groups %}{% for group in rule.groups %}{{ group }}, {% endfor %}{% for host in rule.hosts.all %}{{ host.name }} {% endfor %}← {% endif %}{% for vm in rule.instances.all %}{{ vm.name }} ({{ vm.compute.name }}){% if not forloop.last %}, {% endif %}{% endfor %}</span>
+  <button name="delete" value="1" class="btn btn-sm btn-outline-danger ms-auto" data-confirm="{% blocktrans with name=rule.name %}Delete the rule {{ name }}? Its VMs stay where they are.{% endblocktrans %}">{% trans "Delete" %}</button></form>
+{% endfor %}
+<form method="post" action="{% url 'keep_apart' apart_cluster %}" class="row g-2 align-items-end mt-1" id="rule-form">{% csrf_token %}
+  <div class="col-md-3"><label class="form-label small" for="apart-name">{% trans "Name" %}</label><input class="form-control" id="apart-name" name="name" maxlength="80" required></div>
+  <div class="col-md-3"><label class="form-label small" for="rule-kind">{% trans "Rule" %}</label><select class="form-select" id="rule-kind" name="kind">{% for value, name in apart_kinds %}<option value="{{ value }}">{{ name }}</option>{% endfor %}</select></div>
+  <div class="col-md-6"><label class="form-label small" for="apart-vms">{% trans "Virtual machines" %}</label><select class="form-select" id="apart-vms" name="vm" multiple data-searchable="1">{% for vm in apart_vms %}<option value="{{ vm.pk }}">{{ vm.name }}</option>{% endfor %}</select></div>
+  <div class="col-12" data-rule-only><label class="form-label small" for="rule-where">{% trans "Hosts or sides" %}</label><select class="form-select" id="rule-where" name="where" multiple data-searchable="1">{% for group in groups %}<option value="group-{{ group }}">{{ group }} ({% trans "Side" %})</option>{% endfor %}{% for host in group_hosts %}<option value="host-{{ host.pk }}">{{ host.name }}</option>{% endfor %}</select></div>
+  <div class="col-12"><button class="btn btn-primary">{% trans "Add rule" %}</button></div>
+</form></div></section>
+
+<section class="card mb-3" id="losses">
+<h2 class="card-header h6 mb-0">{% trans "Hosts that were lost" %}</h2>
+<div class="card-body">{% for loss in losses %}<details class="border-bottom py-2"{% if not loss.ended or forloop.first %} open{% endif %}><summary><strong>{{ loss.compute.name }}</strong> · {{ loss.began|when }}{% if loss.ended %} – {{ loss.ended|when }}{% else %} · <span class="text-danger-emphasis">{% trans "still away" %}</span>{% endif %}</summary>
+{% include "computes/loss.html" with rows=loss.rows %}</details>{% empty %}<p class="mb-0 text-body-secondary">{% trans "None yet. What the panel does when a host is lost is listed here, step by step." %}</p>{% endfor %}</div></section>
+{% endblock %}
+{% block script %}
+<script src="{% static 'js/tom-select.complete.min.js' %}"></script>
+<script src="{% static 'js/searchable_select.js' %}"></script>
+<script src="{% static 'js/placement_rules.js' %}"></script>
+<script src="{% static 'js/redundancy.js' %}"></script>
+{% endblock %}

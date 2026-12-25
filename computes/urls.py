@@ -9,8 +9,8 @@ from nodedevs.views import nodedevs
 from nwfilters.views import nwfilter, nwfilters
 from storages.views import download_volume, get_volumes, storage, storages
 
-from .apart import save_groups, save_rule
-from . import focus, hostkeys, hostpower, live, lost, new_cluster, powersave, rounds, sensors, views
+from .apart import save_rule
+from . import availability, focus, hostkeys, hostpower, live, lost, new_cluster, powersave, redundancy, rounds, sensors, views
 
 
 def superuser_only_patterns(patterns):
@@ -33,11 +33,13 @@ urlpatterns = [
     path("networks/", cluster_networks, name="cluster_networks"),
     path("network-map/", network_map, name="network_map"),
     path("balance/", views.balance, name="balance"),
+    path("availability/", availability.page, name="availability"),
+    path("restart-rule/<int:pk>/", availability.save_tag_rule, name="restart_rule"),
     path("cluster/new/", new_cluster.create, name="cluster_new"),
     path("cluster-focus/<int:cluster_id>/", focus.save, name="cluster_focus"),
     path("power-saving/<int:cluster_id>/", powersave.save, name="power_saving"),
     path("keep-apart/<int:pk>/", save_rule, name="keep_apart"),
-    path("groups/<int:pk>/", save_groups, name="cluster_groups"),
+    path("redundancy/<int:pk>/", redundancy.save, name="cluster_redundancy"),
     path("maintenance/", rounds.cluster_maintenance, name="cluster_maintenance"),
     path("add/", views.compute_create, name="add_host"),
     path("key/", hostkeys.host_key, name="host_key"),
@@ -57,6 +59,7 @@ urlpatterns = [
                 path("maintenance/", views.maintenance, name="compute_maintenance"),
                 path("statistics", views.compute_graph, name="compute_graph"),
                 path("failure/", lost.failure, name="host_failure"),
+                path("try-failover/", availability.try_failover, name="try_failover"),
                 path("power/", hostpower.power, name="host_power"),
                 path("capacity/", views.capacity, name="compute_capacity"),
                 path("instances/", views.instances, name="instances"),

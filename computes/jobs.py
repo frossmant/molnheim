@@ -251,14 +251,19 @@ class BulkMigrate(Migrations):
 
 
 def brought_away(compute):
-    """[(VM, host)]: the VMs that bulk migrations moved off the host since it went in maintenance, and that are
-    still where they went."""
+    """[(VM, host)]: the VMs that bulk migrations moved off the host since it went in maintenance, or that were started
+    elsewhere when it was lost, and that are still where they went."""
+    from instances.models import LostStart
+
     jobs_of = Operation.objects.filter(kind="host.bulk_migrate", resource=claims.compute_key(compute.pk),
                                        created_at__gte=compute.maintenance_since)
     went = {}
     for params in Operation.objects.filter(parent__in=jobs_of, kind="instance.migrate", state=Operation.SUCCEEDED).order_by(
             "created_at").values_list("params", flat=True):
         went[params["instance"]] = params["target"]
+    # a lost host is put in maintenance before its VMs start elsewhere
+    away = dict(LostStart.objects.filter(source=compute, at__gte=compute.maintenance_since).values_list("uuid", "target"))
+    went |= {pk: away[uuid] for pk, uuid in Instance.objects.filter(uuid__in=away).values_list("pk", "uuid")}
     return [(pk, host) for pk, host in Instance.objects.filter(pk__in=went).order_by("pk").values_list("pk", "compute_id")
             if went[pk] == host != compute.pk]
 

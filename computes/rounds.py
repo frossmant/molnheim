@@ -11,6 +11,7 @@ from django.views.decorators.http import require_http_methods, require_POST
 from libvirt import libvirtError
 
 from admin.decorators import superuser_only
+from instances.models import LostStart
 from logs.audit import audit
 from molnheim.middleware import error_text, same_origin_referer
 from operations import claims, jobs
@@ -18,6 +19,7 @@ from operations.models import Operation
 from operations.utils import busy_message, words
 
 from . import inventory as fleet_tree
+from . import lost
 from .jobs import brought_away, parallel_limit
 from .models import Cluster, Compute, MaintenanceRound
 from computes.views import read_hosts
@@ -126,6 +128,10 @@ def bring_back(request, compute_id):
         messages.error(request, _("The host does not answer yet: its VMs come back once it does."))
         return back
     try:
+        # a host that was lost still has the definitions of its VMs: they stand in the way of the VMs
+        for row in LostStart.objects.filter(source=compute, cleared_at=None).select_related("target"):
+            with audit(request, compute, f"VM {row.name}", "remove its old copy", instance=row.name, uuid=row.uuid):
+                lost.clear_copy(compute, row)
         with transaction.atomic():
             Compute.objects.select_for_update().filter(pk=compute.pk).first()  # one maintenance change at a time
             moves = brought_away(compute)

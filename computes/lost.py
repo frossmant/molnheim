@@ -220,12 +220,12 @@ def _needs(tree):
 
 
 def look(target, disks, media, links):
-    """What the target sees of the paths and network devices, read over SSH: ({path: (last written, file system)}, {media there}, {links there})."""
+    """What the target sees of the paths and network devices, read over SSH: ({path: (last written, file system, its number there)}, {media there}, {links there})."""
     if target.type != CONN_SSH:
         raise util.OperationError(gettext_noop("%(host)s is not reached over SSH, so its disks cannot be checked"), host=target.name)
     paths = [*disks, *media]
     script = "export LC_ALL=C PATH=/usr/sbin:/usr/bin:/sbin:/bin\nn=0\nfor p in " + words(*paths) + "\ndo\n" + """\
-  if [ -f "$p" ]; then echo "file $n $(stat -L -c %Y -- "$p") $(stat -f -c %T -- "$p")"; fi
+  if [ -f "$p" ]; then echo "file $n $(stat -L -c '%Y %i' -- "$p") $(stat -f -c %T -- "$p")"; fi
   n=$((n+1))
 done
 n=0
@@ -243,7 +243,7 @@ echo whole
         text = ""
     if not text.endswith("whole\n"):
         raise util.OperationError(gettext_noop("%(host)s could not be asked over SSH"), host=target.name)
-    found = {int(n): (int(at), kind) for n, at, kind in re.findall(r"^file (\d+) (\d+) (\S+)$", text, re.M)}
+    found = {int(n): (int(at), kind, int(number)) for n, at, number, kind in re.findall(r"^file (\d+) (\d+) (\d+) (\S+)$", text, re.M)}
     there = {int(n) for n in re.findall(r"^link (\d+)$", text, re.M)}
     return ({path: found[n] for n, path in enumerate(disks) if n in found}, {path for n, path in enumerate(media, len(disks)) if n in found},
             {name for n, name in enumerate(links) if n in there})
@@ -286,7 +286,7 @@ def ready(vm, xml, target, since):
     for path in disks:
         if path not in files:
             raise util.OperationError(gettext_noop("%(host)s does not have the disk %(path)s"), host=target.name, path=path)
-        written, kind = files[path]
+        written, kind = files[path][:2]
         if kind not in SHARED:
             raise util.OperationError(gettext_noop("On %(host)s the disk %(path)s is not on storage that hosts share: it may be another file"), host=target.name, path=path)
         if written > since.timestamp() + LATE:
@@ -330,10 +330,11 @@ def _others(request, host):
     return peers, {other.pk: (other.shown_capacity["memory"] - other.shown_capacity["assigned"]["running"]) // 1024 - OWN for other in peers}
 
 
-def outlook(vms, running, peers, room, reach, alive=True, first=(), where=None):
+def outlook(vms, running, peers, room, reach, alive=True, first=(), where=None, near=None):
     """Of a host's VMs those to tell of (while it is alive, those that run), each with ran, memory (KiB), why it goes nowhere or goes, the name
     of the host it fits on, and choices. first: the keys of those that get their room before the others.
-    where(VM): the keys of the hosts it is to start on; choices has the others too, for an administrator. A host that does not answer is not asked: each of its VMs is checked as it starts."""
+    where(VM): the keys of the hosts it is to start on; choices has the others too, for an administrator.
+    near(VM): of those the ones to take first, as failover.Where.of_first gives them. A host that does not answer is not asked: each of its VMs is checked as it starts."""
     from instances.restart_copy import blank, nvram_of, tpm_of
 
     names, rows, allowed, choices, sizes, by_pk = {peer.pk: peer.name for peer in peers}, [], {}, {}, [], {peer.pk: peer for peer in peers}
@@ -364,7 +365,7 @@ def outlook(vms, running, peers, room, reach, alive=True, first=(), where=None):
         if vm.why is None and where:
             allowed[vm.pk] = [pk for pk in choices[vm.pk] if pk in where(vm)]
             if not allowed[vm.pk]:
-                vm.why, vm.full = _("The hosts it is to start again on cannot take it: see its failover host and the host groups"), True
+                vm.why, vm.full = _("The hosts it is to start again on cannot take it: see its own host and the redundancy group"), True
         if vm.why is None:
             nvram, tpm = nvram_of(vm.uuid), tpm_of(vm.uuid)
             if "<nvram" in xml and not nvram and not blank(vm.uuid, "nvram"):
@@ -380,6 +381,9 @@ def outlook(vms, running, peers, room, reach, alive=True, first=(), where=None):
             if vm.ran:
                 sizes.append((vm.pk, vm.memory))
     apart, ahead = Apart.read(), [row for row in sizes if row[0] in first]
+    for vm in rows if near else ():
+        if pks := near(vm):
+            apart.prefer[vm.pk] = [*apart.prefer.get(vm.pk, []), *pks]
     plan = place(ahead, room, allowed, apart)
     left, needs = dict(room), dict(sizes)
     for vm, pk in plan.items():
@@ -423,7 +427,7 @@ def run():
             continue
         peers = [other for other in members if other.pk != host.pk and not other.read_only]
         vms = [vm for vm in instances if vm.compute_id == host.pk and not vm.is_template]
-        rows = outlook(vms, {vm.uuid for vm in vms if vm.info and vm.info[0] in (1, 2, 3)}, peers, {pk: left - OWN for pk, left in room.items()}, reach, first=first, where=Where(members).of)
+        rows = outlook(vms, {vm.uuid for vm in vms if vm.info and vm.info[0] in (1, 2, 3)}, peers, {pk: left - OWN for pk, left in room.items()}, reach, first=first, where=(there := Where(members)).of, near=there.of_first)
         rows = [vm for vm in rows if vm.pk in first]
         Compute.objects.filter(pk=host.pk).update(loss={"at": now, "all": len(rows), "stuck": sorted(vm.name for vm in rows if vm.goes is None)[:200]})
 
@@ -461,7 +465,8 @@ def failure(request, compute_id):
     cluster = Cluster.of(host)
     policy = bool(cluster) and cluster.goal == Cluster.ALL
     first = set(focus.restarted([host]).values_list("pk", flat=True))
-    rows = sorted(outlook(vms, running, peers, room, Reach(request), alive, first, Where(focus.members(cluster)).of if cluster else None), key=lambda vm: vm.pk not in first)
+    there = Where(focus.members(cluster)) if cluster else None
+    rows = sorted(outlook(vms, running, peers, room, Reach(request), alive, first, there.of if there else None, there.of_first if there else None), key=lambda vm: vm.pk not in first)
     # under capacity scaling only those with remote restart are to go on, where there are any; with high availability all but those that stay
     only = bool(first) and not policy
     for vm in rows:
@@ -470,10 +475,23 @@ def failure(request, compute_id):
     since = lost_since(host)
     asked = [vm for vm in rows if vm.ran and (vm.pk in first or not only and not policy)]
     fit = sum(vm.goes is not None for vm in asked)
+    from power.models import StartOrder
+
+    from .availability import drill
+    from .models import Loss
+    from .rescue import history
+
+    order = {row.instance_id: row for row in StartOrder.objects.filter(instance__in=[vm.pk for vm in rows])}
+    for vm in rows:
+        vm.turn = order.get(vm.pk)
+    if alive:  # as they would start
+        rows.sort(key=lambda vm: (vm.pk not in first, vm.turn.place if vm.turn else 10**6, vm.name))
+    loss = Loss.objects.filter(compute=host).first()
     old = list(LostStart.objects.filter(source=host, cleared_at=None).select_related("target").order_by("name"))
     return render(request, "computes/failure.html", {
         "compute": host, "alive": alive, "vms": rows, "fit": fit, "all": len(asked), "only": only, "wanted": only or policy, "auto": bool(first) and bool(cluster), "lost_after": cluster.lost_after if cluster else 0, "told": words_of(host.rescue["message"]) if host.rescue.get("message") else "", "peers": [(peer.name, max(room[peer.pk], 0) * 1024) for peer in peers],
-        "since": since, "power": power_of(host), "bmc": bmc.known(host), "ready": not alive and since is not None and timezone.now() - since >= GONE_FOR, "old": old})
+        "since": since, "power": power_of(host), "bmc": bmc.known(host), "bmc_why": words_of(bmc.trouble(host)) if bmc.known(host) else "", "ready": not alive and since is not None and timezone.now() - since >= GONE_FOR, "old": old, "peer_hosts": peers, "loss": loss, "loss_rows": history(loss) if loss else [],
+        "drill": drill(host, cluster, peers) if alive and "drill" in request.GET else None})
 
 
 def _ran(host):
@@ -570,6 +588,25 @@ def note(host):
             LostStart.objects.filter(pk=row.pk).update(twice=False)
 
 
+def clear_copy(host, row):
+    """Removes the definition that a host which was lost still has of a VM (LostStart) that runs elsewhere."""
+    from instances.models import LostStart
+
+    if row.target is None or row.target.status is not True:
+        raise util.OperationError(gettext_noop("The host it runs on cannot be asked"))
+    row.target.proxy.wvm.lookupByUUIDString(row.uuid)  # it is there: raises otherwise
+    try:
+        dom = host.proxy.wvm.lookupByUUIDString(row.uuid)
+    except libvirtError as err:
+        if err.get_error_code() != VIR_ERR_NO_DOMAIN:
+            raise
+    else:
+        if dom.isActive():
+            raise util.OperationError(gettext_noop("It runs on this host: force it off here first"))
+        dom.undefineFlags(OLD_COPY)
+    LostStart.objects.filter(pk=row.pk).update(cleared_at=timezone.now())
+
+
 def _clean(request, host):
     """Removes the definitions the lost host still has of VMs that run elsewhere; their disks are the VMs', and stay."""
     from instances.models import LostStart
@@ -582,14 +619,7 @@ def _clean(request, host):
     for row in LostStart.objects.filter(source=host, cleared_at=None).select_related("target"):
         try:
             with audit(request, host, f"VM {row.name}", "remove its old copy", instance=row.name, uuid=row.uuid):
-                if row.target is None or row.target.status is not True:
-                    raise util.OperationError(gettext_noop("The host it runs on cannot be asked"))
-                row.target.proxy.wvm.lookupByUUIDString(row.uuid)  # it is there: raises otherwise
-                dom = host.proxy.wvm.lookupByUUIDString(row.uuid)
-                if dom.isActive():
-                    raise util.OperationError(gettext_noop("It runs on this host: force it off here first"))
-                dom.undefineFlags(OLD_COPY)
-                LostStart.objects.filter(pk=row.pk).update(cleared_at=timezone.now())
+                clear_copy(host, row)
             removed += 1
         except libvirtError as err:
             messages.error(request, f"{row.name}: {error_text(request, err)}")

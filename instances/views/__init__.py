@@ -88,11 +88,17 @@ def new_vm(request):
     rules = list(cluster.apart_rules.prefetch_related("instances__compute", "hosts")) if cluster else []
     rule = next((rule for rule in rules if str(rule.pk) == request.GET.get("apart")), None)
     taken = unwanted(rule, computes) if rule else set()
+    if cluster:
+        from computes import redundancy
+
+        waiting, recovery = redundancy.standing_by(cluster), redundancy.recovery(cluster)
     free = [c for c in reachable if c.pk not in taken] or reachable
+    if cluster:
+        free = redundancy.suggest(cluster, free)
     return render(request, "choose_host.html", {
         "computes": computes, "clusters": clusters, "cluster": cluster,
         "preferred": fleet_tree.choose_host(free, cluster.placement_rule) if cluster else None,
-        "rules": rules, "rule": rule, "taken": taken,
+        "rules": rules, "rule": rule, "taken": taken, "waiting": waiting if cluster else (), "recovery": recovery if cluster else (),
         "reachable_computes": reachable,
     })
 
@@ -226,7 +232,18 @@ def vm_list_context(request, instances, states_url, vm_states):
         vm.usage_now = now.get(vm.pk)
         vm.activity = activities.get(str(vm.uuid))
         vm.last_backup = backed_up.get(vm.uuid)
+    restart_states = []
+    if request.user.is_superuser:
+        from computes import availability
+
+        stands = availability.standing(instances)
+        for vm in instances:
+            vm.restart = stands.get(vm.pk, "")
+            vm.restart_said = availability.called(vm.restart) if vm.restart else ""
+        restart_states = [(state, availability.called(state)) for state in (availability.READY, availability.LOOK, availability.STAYS, availability.OFF)
+                          if state in stands.values()]
     return {
+        "restart_states": restart_states if len(restart_states) > 1 else [],
         "instances": instances,
         "states": [label for label, _color in STATES.values()] + [UNKNOWN[0]],
         "tags": Tag.counts(instances),
@@ -593,7 +610,8 @@ def _instance_page(request, pk, instance, compute, restart_context=None):
         profile = VMProfile.objects.filter(instance=instance).first() or VMProfile(instance=instance)
         templates = list(CloudTemplate.objects.all())
         cloud_text = request.session.pop(f"cloud-init-{instance.pk}", profile.cloud)  # one that was refused is not lost
-    follows = instance.remote_restart or instance.remote_restart is None and focus.available(compute)
+    answer = focus.answers([compute]).get(instance.pk) if request.user.is_superuser else None
+    follows = bool(answer) and answer.on
     restart_state = restart_copy.state(instance) if request.user.is_superuser and not instance.is_template and follows else []
     return render(request, "instance.html", {
         "profile": profile, "cloud_text": cloud_text,
@@ -619,7 +637,7 @@ def _instance_page(request, pk, instance, compute, restart_context=None):
         "can_see_details": "details" in rights,
         # the notifications under the overview's meters (instances/notifications.html)
         "beside": focus.beside(compute) if request.user.is_superuser else [], "crashes": Cluster.CRASHES, "available": focus.available(compute),
-        "restart_state": restart_state, "restart_gaps": [text for good, text in restart_state if good is False],
+        "restart_answer": answer, "restart_state": restart_state, "restart_gaps": [text for good, text in restart_state if good is False],
         "service_checks": instance.service_checks.all(),
         "notice_count": len(recommendations) + bool(agent_issue) + show_snapshot_warning
         + bool("details" in rights and not instance.is_template and instance.config_drift),

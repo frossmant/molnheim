@@ -18,14 +18,16 @@ from vrtManager.util import OperationError
 
 from . import focus, spare
 from .models import ApartRule, Cluster, Compute
+from .redundancy import everywhere, recovery, standing_by
 
 
 class Apart:
     """Where the VMs of the rules are, as a plan moves them."""
 
-    def __init__(self, rules, places, groups=(), together=(), only=(), group_of=(), prefer=()):
+    def __init__(self, rules, places, groups=(), together=(), only=(), group_of=(), prefer=(), idle=(), closed=()):
         """rules, groups, together: [the VMs of each], to be on different hosts, in different groups, on one host; only and prefer: [(VMs, the hosts they may
-        be on, or had better be)]; places: {VM: its host}; group_of: {host: its group}."""
+        be on, or had better be)]; places: {VM: its host}; group_of: {host: its group}; idle: the hosts that stand by; closed: of these the ones
+        at a DR site, where no plan but a rescue moves a VM."""
         self.others, self.far, self.near, self.only, self.prefer = self._peers(rules), self._peers(groups), self._peers(together), {}, {}
         for members, hosts in prefer:
             for vm in members:
@@ -33,7 +35,7 @@ class Apart:
         for members, hosts in only:
             for vm in members:
                 self.only[vm] = self.only[vm] & set(hosts) if vm in self.only else set(hosts)
-        self.places, self.group_of = dict(places), dict(group_of)
+        self.places, self.group_of, self.idle, self.closed = dict(places), dict(group_of), set(idle), set(closed)
 
     @staticmethod
     def _peers(rules):
@@ -52,10 +54,10 @@ class Apart:
             kinds[rule.kind].append((members, [host.pk for host in hosts if fine(host)]) if rule.kind in named else members)
         members = {pk for kind, rules in kinds.items() for rule in rules for pk in (rule[0] if kind in named else rule)}
         return cls(kinds["hosts"], Instance.objects.filter(pk__in=members).values_list("pk", "compute_id"), kinds["groups"], kinds["together"], kinds["only"] + kinds["never"],
-                   {host.pk: host.host_group for host in hosts}, kinds["prefer"])
+                   {host.pk: host.host_group for host in hosts}, kinds["prefer"], everywhere(standing_by), everywhere(recovery))
 
     def copy(self):
-        other = Apart((), self.places, group_of=self.group_of)
+        other = Apart((), self.places, group_of=self.group_of, idle=self.idle, closed=self.closed)
         other.others, other.far, other.near, other.only, other.prefer = self.others, self.far, self.near, self.only, self.prefer
         return other
 
@@ -64,12 +66,12 @@ class Apart:
 
     def clashes(self, vm, host):
         """How many VMs stand against it on the host: those it is to be kept from there or in its group, those it belongs with elsewhere, and
-        whether it had better be on another host."""
+        whether it had better be on another host, as when this one stands by for others."""
         group = self.group_of.get(host)
         return (sum(self.places.get(peer) == host for peer in self.others.get(vm, ()))
                 + sum(self.places.get(peer) == host or bool(group) and self.group_of.get(self.places.get(peer)) == group for peer in self.far.get(vm, ()))
                 + sum(self.places.get(peer) != host for peer in self.near.get(vm, ())) + (not self.allows(vm, host))
-                + sum(host not in hosts for hosts in self.prefer.get(vm, ())))
+                + sum(host not in hosts for hosts in self.prefer.get(vm, ())) + (host in self.idle))
 
     def crowds(self, vm, room, needs):
         """Whether what belongs with the VM and is still to be placed, needs: {VM: memory}, does not fit with it in the room."""
@@ -128,42 +130,14 @@ def section(cluster, members):
     """What the cluster's Balance page shows of its rules."""
     vms = Instance.objects.filter(compute__in=members, is_template=False).order_by("name")
     return {"apart_rules": cluster.apart_rules.prefetch_related("instances__compute", "hosts"), "apart_vms": vms, "apart_cluster": cluster.pk, "apart_kinds": ApartRule.KINDS,
-            "group_hosts": members, "groups": (names := sorted({host.host_group for host in members} - {""})),
-            "group_targets": [(name, [(to, to in cluster.failover.get(name, [])) for to in names]) for name in names] if len(names) > 1 else []}
-
-
-@require_POST
-@superuser_only
-def save_groups(request, pk):
-    """The group of each host of the cluster, and the groups that each fails over to."""
-    cluster = get_object_or_404(Cluster, pk=pk)
-    back = redirect(same_origin_referer(request, reverse("balance")) + "#groups")
-    hosts = [host for host in Compute.objects.order_by("name") if cluster.contains(host)]
-    before = {host.pk: host.host_group for host in hosts}
-    for host in hosts:
-        host.host_group = request.POST.get(f"group-{host.pk}", host.host_group).strip()[:40]
-    names = sorted({host.host_group for host in hosts} - {""})
-    failover = {name: chosen for name in names if (chosen := [to for to in names if to in request.POST.getlist(f"to-{name}")])}
-    if cluster.goal == Cluster.ALL and (failover, {host.pk: host.host_group for host in hosts}) != (cluster.failover, before) and (
-            lacking := spare.lacking(hosts, failover=failover)):
-        messages.error(request, _("The cluster is for high availability, and with these groups the VMs of these hosts would not all fit elsewhere: %(hosts)s") % {
-            "hosts": ", ".join(host.name for host in lacking)})
-        return back
-    told = "; ".join(f"{name}: {', '.join(host.name for host in hosts if host.host_group == name)} → {', '.join(failover.get(name, ['any host']))}" for name in names)
-    with audit(request, None, f"Cluster {cluster}", f"host groups: {told or 'none'}"), transaction.atomic():
-        for host in hosts:
-            Compute.objects.filter(pk=host.pk).update(host_group=host.host_group)
-        Cluster.objects.filter(pk=cluster.pk).update(failover=failover)
-        focus.ask_again(cluster)
-    messages.success(request, _("Saved."))
-    return back
+            "group_hosts": members, "groups": sorted({host.host_group for host in members} - {""})}
 
 
 @require_POST
 @superuser_only
 def save_rule(request, pk):
     cluster = get_object_or_404(Cluster, pk=pk)
-    back = redirect(same_origin_referer(request, reverse("balance")) + "#apart")
+    back = redirect(same_origin_referer(request, reverse("computes")) + "#apart")
     chosen = [value for value in request.POST.getlist("rule") if value.isdecimal() and len(value) <= 18]
     if "delete" in request.POST:
         rule = get_object_or_404(cluster.apart_rules, pk=chosen[0] if chosen else 0)
@@ -185,10 +159,10 @@ def save_rule(request, pk):
     on = [host for host in Compute.objects.filter(pk__in=hosts) if f"host-{host.pk}" in where]
     groups = sorted({host.host_group for host in Compute.objects.filter(pk__in=hosts).exclude(host_group="")} & {value.removeprefix("group-") for value in where if value.startswith("group-")})
     if kind in ApartRule.NAMED and not on and not groups:
-        messages.error(request, _("Choose the hosts or groups of the rule."))
+        messages.error(request, _("Choose the hosts or sides of the rule."))
         return back
     if kind == ApartRule.GROUPS and not Compute.objects.filter(pk__in=hosts).exclude(host_group="").exists():
-        messages.error(request, _("The hosts of the cluster have no groups yet."))
+        messages.error(request, _("The cluster has no redundancy group yet."))
         return back
     places = f" on {', '.join([*(host.name for host in on), *groups])}" if kind in ApartRule.NAMED else ""
     with audit(request, None, f"Cluster {cluster}", f"placement rule {name} ({kind}{places}): {', '.join(sorted(vm.name for vm in vms))}"), transaction.atomic():

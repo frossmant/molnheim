@@ -30,16 +30,19 @@
     {% elif item.kind == "loss" %}
         <a class="fw-semibold" href="{% url 'overview' row.host.pk %}">{{ row.host.name }}</a>
         <div class="small">{% blocktrans count counter=row.stuck|length with all=row.all %}If it fails, {{ counter }} of its {{ all }} running VMs fits on no other host:{% plural %}If it fails, {{ counter }} of its {{ all }} running VMs fit on no other host:{% endblocktrans %} {{ row.stuck|join:", "|truncatechars:200 }}
-            · <a href="{% url 'balance' %}?site={{ row.host.site_name|urlencode }}&amp;customer={{ row.host.customer|urlencode }}&amp;cluster={{ row.host.cluster|urlencode }}#goal">{% trans "Change the cluster policy" %}</a></div>
+            · <a href="{% url 'availability' %}?site={{ row.host.site_name|urlencode }}&amp;customer={{ row.host.customer|urlencode }}&amp;cluster={{ row.host.cluster|urlencode }}#goal">{% trans "Change the cluster policy" %}</a></div>
     {% elif item.kind == "norestart" %}
         {% if not of_vm %}<a class="fw-semibold" href="{% url 'instances:instance' row.pk %}">{{ row.name }}</a> <span class="health-place">{{ row.compute.name }}</span>{% endif %}
         <div class="small">{% trans "It is to start again on another host, but could not:" %} {{ row.restart_why|words }}</div>
+    {% elif item.kind == "bmc" %}
+        <a class="fw-semibold" href="{% url 'overview' row.pk %}">{{ row.name }}</a>
+        <div class="small">{{ row.bmc_why|words }} · {% trans "If the host is lost, the panel cannot switch it off and starts none of its VMs elsewhere." %}</div>
     {% elif item.kind == "unequal" %}
         <a class="fw-semibold" href="{% url 'overview' row.host.pk %}">{{ row.host.name }}</a>
         <div class="small">{% blocktrans with size=row.size cluster=row.host.cluster %}{{ cluster }} is for high availability, but has no other host like this one ({{ size }}).{% endblocktrans %}</div>
     {% elif item.kind == "together" %}
         <strong>{{ row.rule.name }}</strong> <span class="health-place">{{ row.host.name }}</span>
-        <div class="small">{% if row.rule.kind == "together" %}{% blocktrans with host=row.host.name %}Not with the others of its rule, on {{ host }}:{% endblocktrans %}{% elif row.rule.kind == "only" or row.rule.kind == "never" %}{% blocktrans with host=row.host.name %}Not to run on {{ host }}:{% endblocktrans %}{% elif row.rule.kind == "groups" and row.host.host_group %}{% blocktrans with group=row.host.host_group %}Together in group {{ group }}:{% endblocktrans %}{% else %}{% blocktrans with host=row.host.name %}Together on {{ host }}:{% endblocktrans %}{% endif %} {% for vm in row.vms %}<a href="{% url 'instances:instance' vm.pk %}#migrate">{{ vm.name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</div>
+        <div class="small">{% if row.rule.kind == "together" %}{% blocktrans with host=row.host.name %}Not with the others of its rule, on {{ host }}:{% endblocktrans %}{% elif row.rule.kind == "only" or row.rule.kind == "never" %}{% blocktrans with host=row.host.name %}Not to run on {{ host }}:{% endblocktrans %}{% elif row.rule.kind == "groups" and row.host.host_group %}{% blocktrans with group=row.host.host_group %}Together on one side, {{ group }}:{% endblocktrans %}{% else %}{% blocktrans with host=row.host.name %}Together on {{ host }}:{% endblocktrans %}{% endif %} {% for vm in row.vms %}<a href="{% url 'instances:instance' vm.pk %}#migrate">{{ vm.name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</div>
     {% elif item.kind == "unprotected" %}
         {% if not of_vm %}<a class="fw-semibold" href="{% url 'instances:instance' row.vm.pk %}">{{ row.vm.name }}</a> <span class="health-place">{{ row.vm.compute.name }}</span>{% endif %}
         <div class="small">{% if row.overdue %}{% trans "Backup overdue" %} · {% endif %}{% if row.point %}{% trans "Latest usable backup" %} {{ row.point.created_at|when }}{% else %}{% trans "No usable backup" %}{% endif %}{% if not row.upcoming %} · {% trans "No schedule" %}{% endif %}</div>
@@ -76,10 +79,12 @@
     {% elif item.kind == "tools" %}
     {% elif item.kind == "norestart" %}
         <a class="btn btn-sm btn-outline-primary" data-vm-panel="{{ row.name }}" href="{% url 'instances:instance' row.pk %}#options">{% trans "Settings" %}</a>
+    {% elif item.kind == "bmc" %}
+        <a class="btn btn-sm btn-outline-primary" data-own-panel="{% trans 'Host' %}" href="{% url 'compute_update' row.pk %}">{% trans "Edit connection" %}</a>
     {% elif item.kind == "unequal" %}
-        <a class="btn btn-sm btn-outline-primary" href="{% url 'balance' %}?site={{ row.host.site_name|urlencode }}&amp;customer={{ row.host.customer|urlencode }}&amp;cluster={{ row.host.cluster|urlencode }}#goal">{% trans "Change the cluster policy" %}</a>
+        <a class="btn btn-sm btn-outline-primary" href="{% url 'availability' %}?site={{ row.host.site_name|urlencode }}&amp;customer={{ row.host.customer|urlencode }}&amp;cluster={{ row.host.cluster|urlencode }}#goal">{% trans "Change the cluster policy" %}</a>
     {% elif item.kind == "together" %}
-        <a class="btn btn-sm btn-outline-primary" href="{% url 'balance' %}?site={{ row.rule.cluster.datacenter|urlencode }}&amp;customer={{ row.rule.cluster.customer|urlencode }}&amp;cluster={{ row.rule.cluster.name|urlencode }}">{% trans "Balance" %}</a>
+        <a class="btn btn-sm btn-outline-primary" href="{% url 'availability' %}?site={{ row.rule.cluster.datacenter|urlencode }}&amp;customer={{ row.rule.cluster.customer|urlencode }}&amp;cluster={{ row.rule.cluster.name|urlencode }}#apart">{% trans "Placement rules" %}</a>
     {% elif item.kind == "unprotected" %}
         <a class="btn btn-sm btn-outline-primary" data-vm-panel="{{ row.vm.name }}" href="{% url 'instances:instance' row.vm.pk %}#backups">{% trans "Back up" %}</a>
     {% elif item.kind == "expired" %}

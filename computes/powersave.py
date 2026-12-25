@@ -29,7 +29,7 @@ from operations.models import Operation
 from operations.utils import said, say, words
 from vrtManager.util import ConnectionFailed, OperationError
 
-from . import bmc, spare
+from . import bmc, redundancy, spare
 from .models import Cluster, Compute, HostRest, MaintenanceRound, PowerSaving
 
 logger = logging.getLogger(__name__)
@@ -159,10 +159,11 @@ def choose(row, end):
     awake = [host for host in members if host.pk not in row.asleep]
     if any(host.maintenance or host.read_only or host.pk not in hosts for host in awake) or MaintenanceRound.objects.filter(cluster=row.cluster).exists():
         raise No(gettext_noop("Paused: a host is in maintenance, read-only or does not answer"))
-    if len(awake) <= max(1, row.keep):
+    ready = redundancy.recovery(row.cluster)  # a DR site is there for when the others are lost: its hosts stay on, and are not counted
+    if sum(host.pk not in ready for host in awake) <= max(1, row.keep):
         return say(gettext_noop("As many hosts are on as shall stay on")) if row.asleep else say(gettext_noop("The cluster has no host to spare"))
     refused = None
-    for host in sorted(awake, key=lambda host: (loads[host.pk][0], host.name)):
+    for host in sorted((host for host in awake if host.pk not in ready), key=lambda host: (loads[host.pk][0], host.name)):
         try:
             moves = sleeper(row, host, [other for other in awake if other is not host], fleet, end)
         except (No, OperationError) as error:

@@ -15,7 +15,7 @@ from django.views.decorators.http import require_GET, require_http_methods
 from accounts.models import GroupInventory
 from accounts.rights import visible_vms
 from admin.decorators import superuser_only
-from computes import focus
+from computes import focus, redundancy
 from computes import inventory as fleet_tree
 from computes.models import Cluster, Compute, Datacenter, Organization
 from logs.audit import audit, audit_vm
@@ -558,6 +558,7 @@ def placement(request):
                     if (host.site_name, host.customer, host.cluster) != (key["datacenter"], key["customer"], key["name"]):
                         with audit(request, host, f"Host {host.name}", f"move {host.placement} → {destination}"):
                             Compute.objects.filter(pk=host.pk).update(**values)
+                redundancy.tidy()
                 if mode in ("members", "edit"):
                     from django.urls import reverse
                     from urllib.parse import urlencode

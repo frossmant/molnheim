@@ -10,30 +10,12 @@
 {% block content %}
 {% include "fleet_context.html" %}
 {% if active_cluster %}
-<section class="card mb-3" id="goal">
-<h2 class="card-header h6 mb-0">{% trans "Cluster policy" %}</h2>
-<form method="post" action="{% url 'cluster_focus' active_cluster %}" class="card-body">{% csrf_token %}
-<p class="text-body-secondary">{% trans "Which VMs the panel starts again when they crash, and on another host when theirs is lost." %}</p>
-{% for value, name in goals %}<div class="form-check mb-3"><input class="form-check-input" type="radio" name="goal" value="{{ value }}" id="goal-{{ value }}"{% if cluster.goal == value %} checked{% endif %}>
-<label class="form-check-label fw-semibold" for="goal-{{ value }}">{{ name }}</label>
-<div class="form-text">{% include "policy_text.html" with policy=value %}</div>
-{% if value == "full" %}<p class="form-text mb-0">{% if alone %}{% trans "Remote restart needs a second host in the cluster." %}{% elif restarted %}<strong>{% trans "Remote restart:" %}</strong> {% for vm in restarted %}<a href="{% url 'instances:instance' vm.pk %}#options">{{ vm.name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}{% else %}{% trans "No VM of the cluster has remote restart. Turn it on in the settings of a VM, or for several in the VM list." %}{% endif %}</p>{% elif staying %}<p class="form-text mb-0"><strong>{% trans "Stay on their host:" %}</strong> {% for vm in staying %}<a href="{% url 'instances:instance' vm.pk %}#options">{{ vm.name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}{% if value == "all" and tolerable|length > 1 %}<div class="d-flex flex-wrap align-items-center gap-2 mt-2"><label class="form-text mt-0" for="tolerate">{% trans "Hosts that may be lost at once, with room for all their VMs" %}</label><select class="form-select form-select-sm w-auto" id="tolerate" name="tolerate">{% for count in tolerable %}<option{% if count == cluster.tolerate %} selected{% endif %}>{{ count }}</option>{% endfor %}</select></div>{% endif %}</div>
-{% endfor %}{% include "cluster_crash.html" with at="policy" crashes=cluster.CRASHES on_crash=cluster.on_crash lost_after=cluster.lost_after %}{% if without_bmc and not alone %}<p class="text-warning-emphasis">{% bs_icon 'exclamation-triangle' %} {% blocktrans with hosts=without_bmc|join:", " %}No BMC address: {{ hosts }}. The panel cannot make sure that such a host is off, so if it is lost you start its VMs elsewhere yourself.{% endblocktrans %}</p>{% endif %}<button class="btn btn-sm btn-primary">{% trans "Save" %}</button>
-<p class="mt-3 mb-0">{% trans "Which VMs fit elsewhere if a host fails:" %} {% for host in hosts %}<a href="{% url 'host_failure' host.pk %}" data-own-panel="{% trans 'Host' %}">{{ host.name }}</a>{% if not forloop.last %} · {% endif %}{% endfor %}</p>
-{% if cluster.goal == "all" %}<p class="mt-2 mb-0">{% trans "Memory reserve after losing the largest host" %} ·
-{% if reserve == None %}<span class="text-warning-emphasis">{% trans "Requires at least two reporting hosts and no maintenance" %}</span>
-{% elif reserve < 0 %}<span class="text-danger">{% trans "Insufficient capacity" %}</span>
-{% else %}<span class="text-success">{{ reserve|filesizeformat }}</span>{% endif %}</p>{% endif %}
-</form></section>
 <section class="card mb-3">
 <h2 class="card-header h6 mb-0">{% trans "Automation" %}</h2>
 <form method="post" class="card-body">{% csrf_token %}
-<div class="form-check form-switch mb-2"><input class="form-check-input" type="checkbox" name="recover" id="recover" {% if automation.recover %}checked{% endif %}>
-<label for="recover">{% trans "Restart crashed VMs on their original host" %}</label>
-<div class="form-text">{% trans "At most one restart per cluster every 30 minutes, after observing a running VM and then a confirmed crash. VMs that the cluster policy starts on another host are left to it." %}</div></div>
 <div class="form-check form-switch mb-3"><input class="form-check-input" type="checkbox" name="balance" id="auto-balance" {% if automation.balance %}checked{% endif %}>
 <label for="auto-balance">{% trans "Automatically balance running VMs" %}</label>
-<div class="form-text">{% trans "At most one live move every 30 minutes. Requires sustained memory pressure, compatible networks and shared file disks. Protected VMs and templates are excluded from both actions." %}</div></div>
+<div class="form-text">{% trans "At most one live move every 30 minutes. Requires sustained memory pressure, compatible networks and shared file disks. Protected VMs, those that stay on their host and templates are left out." %}</div></div>
 <button name="save_automation" value="{{ active_cluster }}" class="btn btn-sm btn-primary">{% trans "Save automation" %}</button>
 {% if automation.status %}<span class="ms-2 small">{% trans automation.status %}</span>{% endif %}
 </form></section>
@@ -66,36 +48,6 @@
 {% if saving_status %}<span class="small text-body-secondary">{{ saving_status }}</span>{% endif %}</div>
 {% endif %}
 </form></section>
-{% endif %}
-{% if apart_cluster %}
-<section class="card mb-3" id="groups">
-<h2 class="card-header h6 mb-0">{% trans "Host groups" %}</h2>
-<form method="post" action="{% url 'cluster_groups' apart_cluster %}" class="card-body">{% csrf_token %}
-<p class="text-body-secondary">{% trans "Hosts with the same name are a group. For each group you choose which groups its VMs start again in. A single VM can have a host of its own instead, in its settings." %}</p>
-<datalist id="group-names">{% for group in groups %}<option value="{{ group }}">{% endfor %}</datalist>
-<div class="row g-2 mb-3">{% for host in group_hosts %}<div class="col-sm-6 col-lg-3"><label class="form-label small" for="group-{{ host.pk }}">{{ host.name }}</label><input class="form-control" id="group-{{ host.pk }}" name="group-{{ host.pk }}" value="{{ host.host_group }}" maxlength="40" list="group-names" placeholder="{% trans "No group" %}"></div>{% endfor %}</div>
-{% if group_targets %}<div class="table-responsive"><table class="table table-sm align-middle table-stack"><thead><tr><th scope="col">{% trans "Group" %}</th><th scope="col">{% trans "Its VMs start again in" %}</th></tr></thead>
-<tbody>{% for name, targets in group_targets %}<tr><th scope="row" data-label="{% trans "Group" %}">{{ name }}</th><td data-label="{% trans "Its VMs start again in" %}">{% for to, on in targets %}<div class="form-check form-check-inline mb-0"><input class="form-check-input" type="checkbox" name="to-{{ name }}" value="{{ to }}" id="to-{{ forloop.parentloop.counter }}-{{ forloop.counter }}"{% if on %} checked{% endif %}><label class="form-check-label" for="to-{{ forloop.parentloop.counter }}-{{ forloop.counter }}">{% if to == name %}{% trans "the same group" %}{% else %}{{ to }}{% endif %}</label></div>{% endfor %}</td></tr>{% endfor %}</tbody></table></div>
-<p class="form-text">{% trans "None ticked: on any host of the cluster. With high availability the room is kept in the ticked groups. Live migration still goes to any host." %}</p>
-{% else %}<p class="form-text">{% trans "Give two or more groups a name and save, then choose where each fails over to." %}</p>{% endif %}
-<button class="btn btn-sm btn-primary">{% trans "Save" %}</button>
-</form></section>
-<section class="card mb-3" id="apart">
-<h2 class="card-header h6 mb-0">{% trans "Placement rules" %}</h2>
-<div class="card-body">
-<p class="text-body-secondary">{% trans "Where VMs run: two domain controllers on different hosts, an application and its database together, or VMs with a license only on some hosts. Balancing, maintenance and the start after a failure follow the rules." %}</p>
-{% for rule in apart_rules %}
-<form method="post" action="{% url 'keep_apart' apart_cluster %}" class="d-flex flex-wrap gap-2 align-items-center border-bottom py-2">{% csrf_token %}<input type="hidden" name="rule" value="{{ rule.pk }}">
-  <strong>{{ rule.name }}</strong><span class="badge text-bg-secondary">{{ rule.get_kind_display }}</span><span class="small text-body-secondary">{% if rule.hosts.all or rule.groups %}{% for group in rule.groups %}{{ group }}, {% endfor %}{% for host in rule.hosts.all %}{{ host.name }} {% endfor %}← {% endif %}{% for vm in rule.instances.all %}{{ vm.name }} ({{ vm.compute.name }}){% if not forloop.last %}, {% endif %}{% endfor %}</span>
-  <button name="delete" value="1" class="btn btn-sm btn-outline-danger ms-auto" data-confirm="{% blocktrans with name=rule.name %}Delete the rule {{ name }}? Its VMs stay where they are.{% endblocktrans %}">{% trans "Delete" %}</button></form>
-{% endfor %}
-<form method="post" action="{% url 'keep_apart' apart_cluster %}" class="row g-2 align-items-end mt-1" id="rule-form">{% csrf_token %}
-  <div class="col-md-3"><label class="form-label small" for="apart-name">{% trans "Name" %}</label><input class="form-control" id="apart-name" name="name" maxlength="80" required></div>
-  <div class="col-md-3"><label class="form-label small" for="rule-kind">{% trans "Rule" %}</label><select class="form-select" id="rule-kind" name="kind">{% for value, name in apart_kinds %}<option value="{{ value }}">{{ name }}</option>{% endfor %}</select></div>
-  <div class="col-md-6"><label class="form-label small" for="apart-vms">{% trans "Virtual machines" %}</label><select class="form-select" id="apart-vms" name="vm" multiple data-searchable="1">{% for vm in apart_vms %}<option value="{{ vm.pk }}">{{ vm.name }}</option>{% endfor %}</select></div>
-  <div class="col-12" data-rule-only><label class="form-label small" for="rule-where">{% trans "Hosts or groups" %}</label><select class="form-select" id="rule-where" name="where" multiple data-searchable="1">{% for group in groups %}<option value="group-{{ group }}">{{ group }} ({% trans "Group" %})</option>{% endfor %}{% for host in group_hosts %}<option value="host-{{ host.pk }}">{{ host.name }}</option>{% endfor %}</select></div>
-  <div class="col-12"><button class="btn btn-primary">{% trans "Add rule" %}</button></div>
-</form></div></section>
 {% endif %}
 {% if scope.site and not active_cluster %}<a class="d-inline-block mb-3" href="{% url 'computes' %}?{{ scope_query }}">← {{ scope.site }}{% if scope.customer %} / {{ scope.customer }}{% endif %}{% if scope.cluster %} / {{ scope.cluster }}{% endif %}</a>{% endif %}
 {% if summaries %}
@@ -220,5 +172,4 @@
 <script src="{% static 'js/tom-select.complete.min.js' %}"></script>
 <script src="{% static 'js/searchable_select.js' %}"></script>
 <script src="{% static 'js/balance.js' %}"></script>
-<script src="{% static 'js/placement_rules.js' %}"></script>
 {% endblock %}

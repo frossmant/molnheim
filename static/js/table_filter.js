@@ -46,6 +46,7 @@ function filterTable(doc) {
     var favorites = doc.getElementById("favorites");
     var onlyFavorites = favorites && favorites.getAttribute("aria-pressed") === "true";
     var noticed = doc.getElementById("noticed");
+    var restart = doc.getElementById("restart-filter")?.value || "";
     var onlyNoticed = noticed && noticed.getAttribute("aria-pressed") === "true";
     var anyShown = false, anyRow = false;
     // by tag name: no names of an object's own ("constructor") to start with
@@ -64,7 +65,7 @@ function filterTable(doc) {
             var searched = row.dataset.search !== undefined ? row.dataset.search : row.textContent;
             var rowTags = row.dataset.tags || "";
             var tagged = !tag || (tag === "-" ? rowTags === "" : rowTags.split(" ").indexOf(tag) >= 0);
-            var searchFound = (!onlyFavorites || row.dataset.starred === "true") && (!onlyNoticed || row.querySelector("[data-noticed]")) && (hostMatches || fold(searched).includes(text));
+            var searchFound = (!onlyFavorites || row.dataset.starred === "true") && (!onlyNoticed || row.querySelector("[data-noticed]")) && (!restart || row.querySelector('[data-restart="' + restart + '"]')) && (hostMatches || fold(searched).includes(text));
             var found = searchFound && tagged;
             var inState = !state || (mark && mark.dataset.state === state);
             row.hidden = !(inState && found);
@@ -244,6 +245,12 @@ if (typeof module !== "undefined") {
             toggleNoticed(true);
         }
     }
+    const restart = document.getElementById("restart-filter");
+    if (restart) {
+        // the cluster's Availability asks for those that are not ready
+        if ([...restart.options].some(option => option.value === query.get("restart"))) restart.value = query.get("restart");
+        restart.addEventListener("change", () => filterTable(document));
+    }
     const favorites = document.getElementById("favorites");
     function toggleFavorites(active) {
         favorites.setAttribute("aria-pressed", String(active));
@@ -281,6 +288,7 @@ if (typeof module !== "undefined") {
             search.value = "";
             if (favorites) toggleFavorites(false);
             if (noticed) toggleNoticed(false);
+            if (restart) restart.value = "";
             keep("");
             if (chooseTag) {
                 chooseTag("");

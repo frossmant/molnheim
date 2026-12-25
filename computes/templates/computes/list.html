@@ -16,6 +16,7 @@
 {% block content %}
     {% include "fleet_context.html" %}
 
+{% if summary %}{% include "computes/availability_line.html" %}{% endif %}
 {% include "cluster_checks.html" %}
 <div id="job-panel" aria-live="polite"></div>
 {% include "computes/attention.html" %}

@@ -282,8 +282,8 @@ def state(vm):
         rows.append((False, _("No host of the cluster is chosen for it")))
     if not beside:
         rows.append((False, _("Remote restart needs a second host in the cluster.")))
-    if not bmc.known(vm.compute):
-        rows.append((False, _("Its host has no BMC address: if the host is lost, you start the VM on another one yourself")))
+    if why := bmc.trouble(vm.compute):
+        rows.append((False, _("If its host is lost, you start the VM on another one yourself: %(reason)s") % {"reason": told(why)}))
     loss = vm.compute.loss
     if loss.get("at"):
         fits = vm.name not in loss.get("stuck", [])

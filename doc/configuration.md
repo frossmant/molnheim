@@ -308,6 +308,10 @@ The CPU, memory and storage limits are on **Settings → Monitoring**. Their env
 
 **Diagnostics** downloads a ZIP containing the build, database type, worker status, thresholds, job counts, certificate warning count and anonymous host resource readings. It excludes names, addresses, identifiers, raw logs, hardware inventory, credentials, notes, cloud-init and VM XML.
 
+#### When the panel itself is down
+
+A panel that is down cannot tell you, and starts no VM of a lost host. Write an address under **Administration → Settings → Monitoring → Tell when the panel itself is down**, and the worker calls it about every five minutes. Give it one of a service such as [healthchecks.io](https://healthchecks.io), or of a monitor of your own on another machine, that alarms when the calls stop.
+
 ### VM history and resource forecast
 
 The worker keeps each running VM's CPU, memory, disk and network use: every five minutes for a week, per hour for 60 days and per day for a year. Choose the time on the VM's **Performance** page, or select VMs in the list and choose **Compare**.
@@ -368,7 +372,7 @@ The names begin with `molnheim_`: for example `molnheim_host_up`, `molnheim_vm_c
 
 ### Cluster availability and balancing
 
-Each cluster has a **policy**: which VMs the panel starts again on another host when they crash or their host is lost. **Create cluster** in the inventory's menu asks for it, after the name and before the hosts. Later you change it under **Edit cluster** or on **Infrastructure → Cluster → Balance**.
+Each cluster has a **policy**: which VMs the panel starts again on another host when they crash or their host is lost. **Create cluster** in the inventory's menu asks for it, after the name and before the hosts. Later you change it under **Edit cluster** or on **Infrastructure → Cluster → Availability**, which also holds the redundancy groups, the rules and what happened when a host was lost. The cluster's overview says how many of its VMs are protected and links there. **Balance** keeps automatic balancing, power saving and the recommended moves.
 
 | Cluster policy | Room and hosts | Planned work | A VM or a host crashes |
 | --- | --- | --- | --- |
@@ -381,7 +385,9 @@ Each cluster has a **policy**: which VMs the panel starts again on another host 
 * **On**: also with capacity scaling. It needs a second host in the cluster.
 * **Off: it stays on this host**: the panel neither starts it elsewhere nor moves it, for balancing, power saving or a round of patches. You can still migrate it. It needs no room on the other hosts.
 
-A badge by the VM's name shows administrators where it stands: **Remote restart protected**, **Remote restart not ready** with what is missing when you point at it, or **Stays on its host**. It opens the setting.
+A badge by the VM's name shows administrators where it stands: **Remote restart protected**, **Remote restart not ready** with what is missing when you point at it, or **Stays on its host**. It opens the setting. The VM list can show the same in a column, under **Display**, and filter by it.
+
+**Rules by tag** on the Availability page set remote restart, what is done after a crash, or both for all VMs with a tag, such as `production`. A VM's own setting goes before a rule, and a rule before the policy. The first rule for one of a VM's tags decides.
 
 No policy keeps a VM running when its host crashes: it stops, and starts again, as after a power cut. After a crash that takes a minute or two, after the loss of a host the time you set and some minutes more. What the guest had only in memory is gone. How the panel makes sure that no VM runs twice is under [If a host fails](#if-a-host-fails).
 
@@ -391,44 +397,67 @@ No policy keeps a VM running when its host crashes: it stops, and starts again, 
 * **On its host only**. This also goes for every VM that is to stay on its host in a cluster for high availability.
 * **On another host at once**.
 
-A VM that cannot move, as with a TPM or snapshots, starts on its own host. After three times within an hour the panel leaves it off and tells you. A VM that is shut down, from inside or outside, or forced off is not started again. A guest that hangs or shows a blue screen has not crashed for libvirt.
+A VM that cannot move, as one with snapshots, a saved state or a host device, starts on its own host. One with a TPM moves too, and its TPM with it. After three times within an hour the panel leaves it off and tells you. A VM that is shut down, from inside or outside, or forced off is not started again. **Start the other VMs again too, on their own host** does the same for the VMs without remote restart, but never on another host.
 
-**Its disks elsewhere.** Every 15 minutes, and soon after a change here, the panel looks on each host that a VM may start again on for the VM's disks and networks. Each disk must be there and on storage that hosts share. The VM's settings list the answers. When no host has everything, the VM's badge says **Remote restart not ready**, **Health → Needs attention** lists it with the reason, and the event **VM could not start on another host** is sent. The panel looks again right before it starts the VMs of a lost host, and uses only hosts that have everything.
+**A VM that is frozen**, such as one that shows a blue screen, has not crashed for libvirt. The panel counts a VM with remote restart as frozen when its guest agent, which answered before, no longer does, and the VM has used neither its disks nor sent anything on the network for five minutes. **Only tell** (default) sends an event. **Restart it** forces it off and starts it on its host, at most once an hour, after the agent was asked once more. A VM without a guest agent, or one that hangs but still sends or writes, is not found this way.
 
-**Room.** Balance sets how many hosts may be lost at once, one at first. Only memory is counted, the most each running VM may take, not CPU load. With high availability the panel refuses what would leave a host's running VMs without room on the others: starting a VM, making, importing or cloning one, and migrating one into the cluster. A VM that is off takes no room, so it is checked again when it starts. A backup can always be restored: you may need it most when hosts are missing, and only starting the restored VM is checked. The policy itself is refused as long as there is no room for it. While a host of the cluster is away, in maintenance or asleep, its room is in use and nothing is refused. Power saving leaves enough hosts on. A VM started outside the panel is not stopped: **Health** tells when the room is gone.
+**Its disks elsewhere.** Every 15 minutes, and soon after a change here, the panel looks on each host that a VM may start again on for the VM's disks and networks. Each disk must be there, on storage that hosts share, and be the same file: the panel compares the file's number (inode), so an old copy at the same path is not taken for the disk. File systems without lasting numbers, such as CIFS, are compared by path alone. The VM's settings list the answers. When no host has everything, the VM's badge says **Remote restart not ready**, **Health → Needs attention** lists it with the reason, and the event **VM could not start on another host** is sent. The panel looks again right before it starts the VMs of a lost host, and uses only hosts that have everything.
+
+**Room.** The policy sets how many hosts may be lost at once, one at first. Only memory is counted, the most each running VM may take, not CPU load. With high availability the panel refuses what would leave a host's running VMs without room on the others: starting a VM, making, importing or cloning one, and migrating one into the cluster. A VM that is off takes no room, so it is checked again when it starts. A backup can always be restored: you may need it most when hosts are missing, and only starting the restored VM is checked. A start that was allowed keeps its room for two minutes, so two that come at the same time cannot both take the last of it. The policy itself is refused as long as there is no room for it. While a host of the cluster is away, in maintenance or asleep, its room is in use and nothing is refused. Power saving leaves enough hosts on. A VM started outside the panel is not stopped: **Health** tells when the room is gone.
 
 For high availability every host needs an equal: another of the cluster with as many CPUs and the same memory, which can take all that it carried. Two hosts of 2 TiB and two of 4 TiB will do; two of 2 TiB and one of 4 TiB will not. A difference of up to 2% of the memory counts as equal, as the firmware keeps a part. The panel refuses the policy, or a change of the cluster's hosts, where one would be left without. If it happens in another way, such as a new host added in its own form, **Health → Needs attention** tells you.
 
-#### Host groups and placement rules
+#### Redundancy groups and placement rules
+
+A **redundancy group** is hosts that stand in for each other, on the sides **A** and **B**, and on **C** if you add a DR site (disaster recovery). You make one on **Infrastructure → Cluster → Availability**: add a group, drag the hosts to the sides, or choose the side in the list on each host, and save. There are two kinds:
+
+| Kind | Where VMs run | When a host or a whole side is lost |
+| --- | --- | --- |
+| **VMs run on A** | On A. New VMs are offered its hosts first, and balancing keeps to it. B stands by | The VMs start on B, and move home when A is back |
+| **VMs run on A and B** | On both. New VMs are offered the side with the most memory left first, and balancing goes across | The VMs start on the other of the two |
+
+An example with four hosts: `kvm1` and `kvm2` are A, `kvm3` and `kvm4` are B. Both hosts of A may then be lost at once, and their VMs start on `kvm3` and `kvm4`.
+
+**The DR site, C**, only takes VMs that were lost, or crashed, and that neither A nor B can start:
+
+* No VM is balanced to it, moved there when a host is emptied for maintenance or patches, or offered it when it is new. If A and B have no room for planned work, the VM stays where it is and the panel says so. A VM that runs on C is balanced back to A or B. You can still migrate one there by hand.
+* Power saving never shuts its hosts down.
+* **It needs the same shared storage.** The panel copies no disks to it. If the storage is lost with A and B, C has nothing to start: for that you need storage that replicates itself, or [copies of your backups](backups.md).
+* When A and B are **both** lost, the panel tells you, and you start the VMs from the page of each lost host. **Start VMs here by itself when A and B are both lost** leaves that to the panel. It then still makes sure through their BMCs that the hosts are off, and switches off those that are on. Turn it on only if a cut network between the sites cannot look like a loss of both, or if that is what you want then too.
+
+Each side shows its hosts, how full they are, and whether the others have room for its VMs if the whole side is lost. This is worked out again while you drag. With high availability a group is refused when the VMs of A or of B would not fit elsewhere, C included, and so is what would take that room later. With capacity scaling it is only shown. Whether C has room for A and B together is shown too, but nothing is refused for it.
+
+* **If only one host is lost, try the other hosts of its own side first**: the VMs cross to another side only when their own has no room.
+* A cluster can have several groups. A host is on one side of one group. Hosts in no group fail over to any host of the cluster.
+* Standing by is no lock: you can still start or move a VM to B by hand. The page then says how many VMs are there, and **Balance** offers to move them home.
+* A host that leaves the cluster leaves its group. A group whose A or B has no host left is removed, and its hosts fail over to any host again.
+* The wizard for a new cluster can make one group.
 
 **Which host a VM starts again on** is decided in this order:
 
 1. The host under **It starts again on** in the VM's settings. The VM then starts on no other, and waits when that host cannot take it. While the VM runs on that host itself, the next point holds.
-2. The groups that its host's group fails over to.
-3. Any other host of the cluster.
-
-**Host groups** are on **Infrastructure → Cluster → Balance**. Give hosts the same name to make them a group, and save. Then tick for each group where its VMs start again. An example with four hosts: `kvm1` and `kvm2` are **A**, `kvm3` and `kvm4` are **B**. A fails over to B, and B to A. Both hosts of a group may then be lost at once. Tick the group itself too if its own hosts may take the VMs. With high availability the room is kept where the VMs are to start. Live migration still goes to any host.
+2. The sides of its host's redundancy group: A or B, and C last.
+3. Any other host of the cluster, for a host in no group.
 
 **Placement rules** on the same page say where VMs run:
 
 | Rule | Such as | When it cannot be kept |
 | --- | --- | --- |
 | **On different hosts** | Two domain controllers | Rather two on one host than one off |
-| **In different groups** | The nodes of a database cluster | The same |
+| **On different sides** | The nodes of a database cluster | The same |
 | **Together on one host** | An application and its database. They also start on the same host after a failure | Rather apart than off |
-| **Preferably on some hosts or groups** | A VM near its data | It runs on another host rather than not at all |
-| **Only on some hosts or groups** | Software licensed for certain hosts | Refused on any other: the VM neither starts nor moves there. If it has no other host, it waits for its own |
-| **Never on some hosts or groups** | A test VM kept off two large hosts | Refused there |
+| **Preferably on some hosts or sides** | A VM near its data | It runs on another host rather than not at all |
+| **Only on some hosts or sides** | Software licensed for certain hosts | Refused on any other: the VM neither starts nor moves there. If it has no other host, it waits for its own |
+| **Never on some hosts or sides** | A test VM kept off two large hosts | Refused there |
 
 Use **Preferably** where you can: **Only** and **Never** can leave a VM off when hosts are lost. Balancing moves VMs to where the rules want them. Maintenance, power saving and the start after a failure follow them, and a new VM can join a rule when its host is chosen. **Health → Needs attention** lists what is not where it should be. A rule moves no VM by itself.
 
 **If this host fails** on a host's page works for both policies. Alarms of a host that is short of memory or does not answer stay too.
 
-On the same page, an administrator can enable each policy separately. Both start disabled. The worker checks enabled clusters every five minutes and submits actions as jobs under the administrator who saved the policy. Review the jobs and alarms after enabling either option.
+**Automatic balancing** is on the cluster's Balance page, and off at first. The worker checks every five minutes and submits its moves as jobs under the administrator who turned it on.
 
-* Crash recovery requires a recent running observation and a subsequent confirmed crash on the same host. An intentional shutdown, a paused guest or lost contact with a host never triggers a restart. The limit is one restart per cluster in 30 minutes. VMs that the cluster policy starts on another host are left to it.
 * Automatic balancing requires two readings in 15 minutes with source memory at least 85%, destination memory at most 65% and destination CPU below 80%. It queues at most one live move per cluster every 30 minutes. The destination must retain at least 10% memory after accommodating the guest’s maximum RAM. Only moves that improve allocation balance qualify.
-* Both policies skip templates and protected guests. An unavailable, read-only or maintenance host pauses the cluster check. Automatic moves also exclude snapshots, host devices, TPM, NVRAM, direct interfaces and disks without confirmed shared file storage.
+* It skips templates and protected guests. An unavailable, read-only or maintenance host pauses the cluster check. Automatic moves also exclude snapshots, host devices, TPM, NVRAM, direct interfaces and disks without confirmed shared file storage.
 * The memory reserve estimate subtracts the largest host from aggregate spare capacity. It does not guarantee that each VM fits or that network and storage paths work.
 
 #### Switching a host off and on
@@ -452,11 +481,13 @@ Lists and the inventory show such a host as off to save power, not as a fault. T
 
 #### If a host fails
 
-A host's **More → If this host fails** shows, for each VM that runs there, which other host of the cluster could take it now, by memory, disks, networks and devices. Nothing is moved. The links are on the **Balance** page too.
+A host's **More → If this host fails** shows, for each VM that runs there, which other host of the cluster could take it now, by memory, disks, networks and devices. Nothing is moved. The links are on the **Availability** page too.
+
+**Failover drill** on the same page asks now, without stopping anything, all that the panel needs when the host is lost: whether its BMC answers, whether another host can tell that it is gone, and where each VM would start and in which order. **Try it for real with one VM** forces off one VM that you choose, as in a crash, and starts it on the other host. Use one that nobody needs at the time.
 
 **By itself** the panel starts the VMs that the [cluster policy](#cluster-availability-and-balancing) says when a host has been silent for 15 minutes, or what you set under **A host is lost after** (3 to 240 minutes) in the cluster's policy. Set it longer than your hosts take to restart. A VM that runs on two hosts destroys its disks, so all of this must be true first:
 
-* no more hosts of the cluster are silent than may be lost at once, or only hosts of one group that fails over to others;
+* no more hosts of the cluster are silent than may be lost at once, or only hosts of one side of a redundancy group, or of A and B where you turned that on for C;
 * another host of the cluster, asked over SSH, does not reach it either;
 * none of its VMs' disks was written to since;
 * its BMC says that it is switched off. When it is on, the panel switches it off, at once, as if its cable were pulled.
@@ -467,7 +498,12 @@ The host is then put in maintenance, and its VMs start on the others:
 * **In which order**: that of [the start order](#power-cuts-and-start-order), such as DNS and domain controllers first. The next place waits until the VMs of the one before run and its seconds are over. VMs without a place come last. The first also get their room first. A VM that does not start keeps none waiting.
 
 If the panel itself runs as a VM in such a cluster, it cannot start itself: run it elsewhere.
- A VM that did not start is tried again, up to three times. When something is missing, the panel does nothing and sends the event **VMs of a lost host started elsewhere, or not** with the reason. **Without a BMC, or with one that does not answer, you do it yourself.** That is so too when the whole host has no power. An hour after that time the panel no longer starts by itself.
+
+**When the host is back** it stays in maintenance. **End maintenance** on its page removes the old copies of the VMs and moves them back live. With **Move the VMs back by itself** in the cluster's policy the panel does that once the host has answered for ten minutes.
+
+**What happened** is kept, step by step with the times, on the Availability page and on the host's page.
+
+A VM that did not start is tried again, up to three times. When something is missing, the panel does nothing and sends the event **VMs of a lost host started elsewhere, or not** with the reason. **Without a BMC, or with one that does not answer, you do it yourself.** That is so too when the whole host has no power. An hour after that time the panel no longer starts by itself.
 
 **Put a host in maintenance before you restart it by hand.** The panel cannot tell a slow restart from a failure, and would switch the host off when the time is over. A host that is in maintenance, or that you shut down or restart from the panel, is left alone.
 
@@ -480,7 +516,7 @@ By hand, the same page starts the VMs you choose, once its BMC says that it is o
 
 These checks do not replace switching the power off: an idle VM may not write for a long time.
 
-**With a BMC** (IPMI over the network), the panel switches the power itself. Write the BMC's address, login and password under **Advanced** in the host's form. The page then shows whether the BMC answers, and once the host is lost it offers **Switch the host off**, at once, as if its cable were pulled. No VM starts elsewhere while the BMC says that the host is on. When it says that the host is off, you no longer have to confirm it. A BMC that does not answer, as when the whole host has no power, leaves that to you. The BMC's user needs the operator or administrator role, and IPMI over LAN turned on. IPMI's own protection is weak: keep the BMC on a management network the panel reaches. Its password is kept in the panel's database, as the hosts' passwords are, and is not shown again.
+**With a BMC** (IPMI over the network), the panel switches the power itself. It asks every BMC every 30 minutes, and **Health → Needs attention** and the event **BMC does not answer** tell when one no longer does, or its password no longer works: that is better known before the host is lost. Write the BMC's address, login and password under **Advanced** in the host's form. The page then shows whether the BMC answers, and once the host is lost it offers **Switch the host off**, at once, as if its cable were pulled. No VM starts elsewhere while the BMC says that the host is on. When it says that the host is off, you no longer have to confirm it. A BMC that does not answer, as when the whole host has no power, leaves that to you. The BMC's user needs the operator or administrator role, and IPMI over LAN turned on. IPMI's own protection is weak: keep the BMC on a management network the panel reaches. Its password is kept in the panel's database, as the hosts' passwords are, and is not shown again.
 
 **What a VM starts with.** When its host is gone, so are the files that define the VM there. The panel keeps them itself:
 
@@ -551,7 +587,7 @@ Under **Administration → Patch management**, connect a SUSE Multi-Linux Manage
 
 **Administration → Power cuts** is for superusers. The job worker does the work, apart from the jobs, so a queue of backups does not hold it up. Run the panel on a machine that is not one of the hosts it stops: one that runs there would be stopped itself, and could start nothing.
 
-**Start order.** Give VMs a number. When their host has restarted, the panel starts those that ran at its last reading (every five minutes), number 1 first, and waits the given seconds before the next number. It tries a VM for five minutes, as its storage may come up after the host. VMs that were off stay off, and a host in maintenance is left alone. Turn off autostart of these VMs, or libvirt starts them at once. Without the panel nothing starts them.
+**Start order.** Give VMs a number. When their host has restarted, the panel starts those that ran at its last reading (every five minutes), number 1 first, and waits the given seconds before the next number. With **Wait for its guest agent** it also waits until the guest has started and its agent answers, for at most ten minutes. The same order holds for the VMs of a lost host. It tries a VM for five minutes, as its storage may come up after the host. VMs that were off stay off, and a host in maintenance is left alone. Turn off autostart of these VMs, or libvirt starts them at once. Without the panel nothing starts them.
 
 **UPS.** The panel reads a UPS every minute from a NUT server (Network UPS Tools, TCP port 3493), without a password.
 

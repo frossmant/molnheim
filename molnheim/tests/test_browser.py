@@ -124,7 +124,8 @@ class BrowserTests(StaticLiveServerTestCase):
         return [reverse("index"), reverse("index") + "?host=all", reverse("instances:index"), vm, vm + "#graphics", vm + "#disks", vm + "#processor", vm + "#network",
                 reverse("instances:compare") + f"?vm={self.vm.pk}", reverse("instances:index") + "?new=1",
                 reverse("computes"), reverse("computes") + scope, reverse("overview", args=[self.host.pk]), reverse("storages", args=[self.host.pk]),
-                reverse("networks", args=[self.host.pk]), reverse("instances:create_instance_select_type", args=[self.host.pk]), reverse("balance") + scope,
+                reverse("networks", args=[self.host.pk]), reverse("instances:create_instance_select_type", args=[self.host.pk]), reverse("balance") + scope, reverse("availability") + scope,
+                reverse("cluster_new"), reverse("host_failure", args=[self.host.pk]),
                 reverse("attention"), reverse("tuning"), *(reverse("forecast", args=[kind]) for kind in ("processors", "memory", "storage", "network", "vms", "vm-processors", "vm-memory", "vm-storage", "vm-network")), reverse("forecast", args=["vm-storage"]) + f"?vm={self.vm.pk}", reverse("operations:week"), reverse("instances:wastebasket"),
                 reverse("network_map") + scope, reverse("health_rules"), reverse("health_rule_new"), reverse("notify:sent"), reverse("operations:jobs"),
                 reverse("vmbackups:index"), reverse("vmbackups:index") + "?tab=runs", reverse("vmbackups:index") + "?tab=all", reverse("vmbackups:policies"), reverse("vmbackups:policy", args=[self.policy.pk]),
@@ -728,6 +729,27 @@ class BrowserTests(StaticLiveServerTestCase):
         self.assertEqual(page.inner_text("#install-button").strip(), "Install 1")
         self.assertEqual({key: value for key, value in page.evaluate(CHECK).items() if value}, {})
         self.assertEqual(page.problems, [])
+
+    def test_hosts_are_dragged_to_the_sides_of_a_redundancy_group(self):
+        other = Compute.objects.create(name="kvm02", hostname="localhost", type=CONN_SOCKET, login="", customer="Example", datacenter="Site", cluster="Main")
+        for look in ("dark", "phone"):
+            page = self.open(look)
+            page.goto(self.live_server_url + reverse("availability") + "?customer=Example&site=Site&cluster=Main")
+            page.click("[data-add]")
+            if look == "dark":
+                page.drag_and_drop(f"[data-host='{self.host.pk}'] .bi-grip-vertical", "[data-at='0-a']")
+                page.click("[data-third-on]")
+            else:
+                page.select_option(f"[name=at-{self.host.pk}]", "0-a")
+            page.select_option(f"[name=at-{other.pk}]", "0-b")
+            self.assertEqual(page.input_value(f"[name=at-{self.host.pk}]"), "0-a")
+            self.assertEqual({key: value for key, value in page.evaluate(CHECK).items() if value}, {})
+            with page.expect_navigation():
+                page.click("#redundancy button[data-save]")
+            sides = Cluster.objects.get(name="Main").redundancy[0]["sides"]
+            self.assertEqual([side["hosts"] for side in sides], [[self.host.pk], [other.pk]])
+            self.assertEqual(page.problems, [])
+            Cluster.objects.update(redundancy=[], failover={})
 
     def test_a_vms_settings_open_beside_the_health_page(self):
         page = self.open("dark")

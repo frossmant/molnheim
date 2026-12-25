@@ -1,0 +1,17 @@
+{# the cluster's redundancy groups as boxes that hosts are dragged into; redundancy.js, computes.redundancy #}
+{% load i18n common_tags %}
+<section class="card mb-3" id="redundancy">
+<h2 class="card-header h6 mb-0">{% trans "Redundancy groups" %}</h2>
+<div class="card-body">
+<p class="text-body-secondary">{% trans "Hosts in A and B stand in for each other, and a DR site can wait for a disaster. Drag a host to a side, or use the list on it. Hosts in no group fail over to any host of the cluster." %}</p>
+<form method="post" action="{% url 'cluster_redundancy' cluster.pk %}" id="redundancy-form" data-side="{% trans 'Not in a group' %}" data-most="20"
+  data-fits="{% trans 'If %(side)s is lost: its VMs need %(need)s, and %(other)s has %(free)s free.' %}" data-short="{% trans 'If %(side)s is lost: its VMs need %(need)s, but %(other)s has only %(free)s free.' %}" data-unknown="{% trans 'If %(side)s is lost: not known, as a host does not answer.' %}" data-both-fits="{% trans 'If A and B are both lost: their VMs need %(need)s, and C has %(free)s free.' %}" data-both-short="{% trans 'If A and B are both lost: their VMs need %(need)s, but C has only %(free)s free.' %}" data-none="{% trans 'If %(side)s is lost: no VM of it is to start again elsewhere.' %}">{% csrf_token %}
+<div data-groups>{% for group in redundancy %}{% include "computes/redundancy_group.html" with index=forloop.counter0 %}{% endfor %}</div>
+<div class="redundancy-side redundancy-loose mb-3" data-at=""><div class="small fw-semibold mb-2">{% trans "Not in a group" %}</div>
+<div class="d-flex flex-wrap gap-2" data-hosts>{% for host in loose %}{% include "computes/redundancy_host.html" %}{% endfor %}</div></div>
+<div class="d-flex flex-wrap gap-2 align-items-center">
+<button class="btn btn-sm btn-primary"{% if not redundancy %} hidden{% endif %} data-save>{% trans "Save redundancy groups" %}</button>
+<button type="button" class="btn btn-sm btn-outline-primary" data-add><i class="bi bi-plus-lg" aria-hidden="true"></i> {% trans "Add redundancy group" %}</button></div>
+</form>
+<template id="redundancy-blank">{% include "computes/redundancy_group.html" with index="@" group=blank %}</template>
+</div></section>

@@ -13,7 +13,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST
 
 from admin.decorators import superuser_only
-from computes import elsewhere, focus, hardware, lost, tools, writeback
+from computes import bmc, elsewhere, focus, hardware, lost, tools, writeback
 from computes.apart import broken
 from computes.models import Compute
 from logs.audit import audit, audit_vm
@@ -43,6 +43,7 @@ KINDS = {
     "tools": (_("No tool to read the BMC"), "notice"),
     "loss": (_("VMs that fit on no other host"), "warning"),
     "norestart": (_("VMs that could not start on another host"), "warning"),
+    "bmc": (_("BMC that does not answer"), "warning"),
     "unequal": (_("Host without an equal"), "warning"),
     "together": (_("Placement rule not kept"), "warning"),
     "unprotected": (_("Missing or overdue backup"), None),
@@ -78,6 +79,8 @@ def _host(kind, row):
         return row["host"]
     if kind == "patches":
         return row.host
+    if kind == "bmc":
+        return row
     if kind == "services":
         return row.instance.compute
     return row.vm.compute if kind == "unprotected" else row.compute
@@ -244,6 +247,7 @@ def found():
         "services": services.failing(),
         "loss": lost.unsafe(),
         "norestart": elsewhere.failing(),
+        "bmc": bmc.failing(),
         "unequal": focus.unequal(),
         "snapshots": _vms(oldest_snapshot__lt=timezone.now() - SNAPSHOT_OLD).filter(
             Q(snapshots_acknowledged=None) | ~Q(snapshots_acknowledged=F("oldest_snapshot"))).select_related("compute"),

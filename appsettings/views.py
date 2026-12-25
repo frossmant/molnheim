@@ -76,6 +76,7 @@ GROUPS = [
     ]),
     (gettext_noop("Monitoring"), [
         (gettext_noop("A host is short of"), ["HOST_CPU_LIMIT", "HOST_MEMORY_LIMIT", "HOST_STORAGE_LIMIT"]),
+        (gettext_noop("Tell when the panel itself is down"), ["HEARTBEAT_URL"]),
     ]),
 ]
 # what a choice is called; the others are said as they are
@@ -102,6 +103,10 @@ def refusal(setting, value):
         from .context_processors import THEMES
 
         return None if value in THEMES else _("Unknown theme: %(theme)s") % {"theme": value}
+    if setting.key == "HEARTBEAT_URL":
+        from operations.heartbeat import valid
+
+        return None if not value or valid(value) else _("Write a whole address, beginning with https:// or http://, or none.")
     if setting.key in NUMBERS:
         low, high = NUMBERS[setting.key]
         if not (value.isascii() and value.isdigit() and len(value) <= 10 and low <= int(value) <= high):
@@ -149,7 +154,7 @@ def appsettings(request, mail_form=None):
         for refused in refusals:
             messages.error(request, refused)
         if changed and not refusals:
-            action = "change " + ", ".join(f"{s.name} to {value}" for s, value in changed)
+            action = "change " + ", ".join(f"{s.name} to {value}" if s.key != "HEARTBEAT_URL" or not value else f"{s.name} to an address" for s, value in changed)
             try:
                 # one row, and all of the group or none of it
                 with audit(request, None, "Settings", action), transaction.atomic():

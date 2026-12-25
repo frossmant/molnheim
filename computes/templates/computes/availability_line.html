@@ -1,0 +1,7 @@
+{# how a cluster's availability stands, in one line (computes.availability.summary) #}
+{% load i18n %}{% if summary.all %}<p class="d-flex flex-wrap column-gap-3 row-gap-1 mb-3" id="availability-line">
+{% if summary.high %}<span class="vm-state vm-state-{% if summary.short or not summary.bears %}warning{% else %}success{% endif %}">{% if summary.short %}{% trans "No room for the VMs of every host if it is lost" %}{% elif not summary.bears %}{% trans "One host: nothing can take its VMs" %}{% else %}{% blocktrans count counter=summary.bears %}Can lose {{ counter }} host{% plural %}Can lose {{ counter }} hosts at once{% endblocktrans %}{% endif %}</span>{% endif %}
+{% if summary.on %}<span>{% blocktrans with ready=summary.ready all=summary.all %}{{ ready }} of {{ all }} VMs protected by remote restart{% endblocktrans %}</span>{% elif not summary.high %}<span class="text-body-secondary">{% trans "No VM is protected by remote restart" %}</span>{% endif %}
+{% if summary.look %}<a class="text-warning-emphasis" href="{% url 'instances:index' %}?{{ physical_query }}&amp;restart=look">{% blocktrans count counter=summary.look %}{{ counter }} not ready{% plural %}{{ counter }} not ready{% endblocktrans %}</a>{% endif %}
+{% if not here %}<a href="{% url 'availability' %}?{{ physical_query }}">{% trans "Availability" %}</a>{% endif %}
+</p>{% endif %}

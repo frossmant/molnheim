@@ -1,19 +1,26 @@
 """The power of a host through its management controller (BMC), over IPMI on the network. The password goes to ipmitool in its environment,
 never on its command line."""
 import ipaddress
+import logging
 import os
 import re
 import subprocess
+import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 
 from django.core.exceptions import ValidationError
+from django.db import connections
 from django.utils.translation import gettext_noop
 
+from operations.alerts import alert
+from operations.utils import said, say
 from vrtManager.util import OperationError
 
 from .remote import ssh
 from .validators import validate_login, validate_migration_address
 
+logger = logging.getLogger(__name__)
 ON, OFF = "on", "off"
 # asks the BMC from its own host, which takes no login; both tools only read here
 FIND = b"""PATH=$PATH:/usr/sbin:/sbin
@@ -118,3 +125,75 @@ def find(host):
     if address is None:
         raise OperationError(gettext_noop("The host's BMC told no address: the host has none, the BMC has no network address yet, or the SSH user may not ask it (root, or sudo)."))
     return address, dhcp, names
+
+
+# -- whether it would work when it is needed ---------------------------------
+
+EVERY = 1800  # seconds between two looks
+_running = None
+
+
+def trouble(host):
+    """Why the panel could not switch the host off when it is lost, as a message, or [] when it could. As last asked."""
+    if not known(host):
+        return say(gettext_noop("%(host)s has no BMC address"), host=host.name)
+    if type(host).objects.filter(bmc_address=host.bmc_address).exclude(pk=host.pk).exists():
+        return say(gettext_noop("%(host)s has the BMC address of another host"), host=host.name)
+    seen = host.bmc_seen
+    return seen.get("error", []) if seen.get("address") == host.bmc_address else []
+
+
+def failing():
+    """The hosts whose BMC is written down but would not do, each with why (bmc_why)."""
+    from .models import Compute
+
+    rows = []
+    for host in Compute.objects.exclude(bmc_address="").order_by("name"):
+        if why := trouble(host):
+            host.bmc_why = why
+            rows.append(host)
+    return rows
+
+
+def look(host):
+    """Asks the BMC for the power, and keeps and tells what is wrong with that."""
+    try:
+        state(host)
+    except OperationError as error:
+        why = said(error)
+    else:
+        why = []
+    before = host.bmc_seen if host.bmc_seen.get("address") == host.bmc_address else {}
+    host.bmc_seen = {"at": time.time(), "address": host.bmc_address, "error": why}
+    type(host).objects.filter(pk=host.pk).update(bmc_seen=host.bmc_seen)
+    if bool(why) != bool(before.get("error")):
+        alert(say(gettext_noop("BMC of %(host)s"), host=host.name), why or say(gettext_noop("The BMC answers again.")), event="host.bmc", resolved=not why,
+              compute=host, path=f"/computes/{host.pk}/")
+
+
+def run():
+    """The worker's periodic task, in a thread of its own: a BMC that does not answer takes its time."""
+    global _running
+    from .models import Compute
+
+    if _running and _running.is_alive():
+        return
+    now = time.time()
+    due = [host for host in Compute.objects.exclude(bmc_address="") if host.bmc_seen.get("address") != host.bmc_address or now - host.bmc_seen.get("at", 0) > EVERY]
+    if not due:
+        return
+
+    def one(host):
+        try:
+            look(host)
+        except Exception:
+            logger.exception("the BMC of %s could not be looked at", host.name)
+        finally:
+            connections.close_all()
+
+    def work():
+        with ThreadPoolExecutor(4, "bmc") as pool:
+            list(pool.map(one, due))
+
+    _running = threading.Thread(target=work, name="bmc", daemon=True)
+    _running.start()

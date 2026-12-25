@@ -1,9 +1,15 @@
-{# what is done when a VM of the cluster crashes, and how long a host is waited for (computes.rescue) #}
+{# what is done when a VM of the cluster crashes or freezes, and when a host is lost (computes.rescue); at: of the ids, of: the cluster or what a form sent #}
 {% load i18n %}<div class="row g-3 my-1">
-<div class="col-md-7"><label class="form-label" for="{{ at }}-on-crash">{% trans "A VM that crashes starts again" %}</label>
-<select class="form-select" id="{{ at }}-on-crash" name="on_crash">{% for value, name in crashes %}<option value="{{ value }}"{% if value == on_crash %} selected{% endif %}>{{ name }}</option>{% endfor %}</select>
-<div class="form-text">{% trans "Of the VMs that the policy starts again. A VM can have its own answer in its settings." %}</div></div>
-<div class="col-md-5"><label class="form-label" for="{{ at }}-lost-after">{% trans "A host is lost after" %}</label>
-<div class="input-group"><input class="form-control" type="number" id="{{ at }}-lost-after" name="lost_after" value="{{ lost_after }}" min="3" max="240" required><span class="input-group-text">{% trans "minutes" %}</span></div>
+<div class="col-md-6"><label class="form-label" for="{{ at }}-on-crash">{% trans "A VM that crashes starts again" %}</label>
+<select class="form-select" id="{{ at }}-on-crash" name="on_crash">{% for value, name in crashes %}<option value="{{ value }}"{% if value == of.on_crash %} selected{% endif %}>{{ name }}</option>{% endfor %}</select>
+<div class="form-text">{% trans "Of the VMs that the policy starts again. A VM can have its own answer in its settings." %}</div>
+<div class="form-check form-switch mt-2"><input class="form-check-input" type="checkbox" role="switch" name="crash_others" id="{{ at }}-others"{% if of.crash_others %} checked{% endif %}><label class="form-check-label" for="{{ at }}-others">{% trans "Start the other VMs again too, on their own host" %}</label></div></div>
+<div class="col-md-6"><label class="form-label" for="{{ at }}-on-hang">{% trans "A VM that is frozen" %}</label>
+<select class="form-select" id="{{ at }}-on-hang" name="on_hang">{% for value, name in hangs %}<option value="{{ value }}"{% if value == of.on_hang %} selected{% endif %}>{{ name }}</option>{% endfor %}</select>
+<div class="form-text">{% trans "Its guest agent has stopped answering, and for five minutes it has used neither its disks nor the network." %}</div></div>
+<div class="col-md-6"><label class="form-label" for="{{ at }}-lost-after">{% trans "A host is lost after" %}</label>
+<div class="input-group"><input class="form-control" type="number" id="{{ at }}-lost-after" name="lost_after" value="{{ of.lost_after }}" min="3" max="240" required><span class="input-group-text">{% trans "minutes" %}</span></div>
 <div class="form-text">{% trans "Longer than your hosts take to restart. Then it is switched off and its VMs start elsewhere." %}</div></div>
+<div class="col-md-6"><div class="form-label">{% trans "When the host is back" %}</div><div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" name="failback" id="{{ at }}-failback" aria-describedby="{{ at }}-failback-help"{% if of.failback %} checked{% endif %}><label class="form-check-label" for="{{ at }}-failback">{% trans "Move the VMs back by itself" %}</label></div>
+<div class="form-text" id="{{ at }}-failback-help">{% trans "Live, once it has answered for ten minutes. Otherwise you do it with one button on the host's page." %}</div></div>
 </div>

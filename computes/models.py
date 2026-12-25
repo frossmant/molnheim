@@ -88,12 +88,20 @@ class Cluster(Model):
     goal = CharField(max_length=5, choices=GOALS, default=FULL, editable=False)
     automation = JSONField(default=dict, editable=False)
     tolerate = PositiveIntegerField(default=1, editable=False)  # hosts that may be lost at once with high availability (computes.spare)
+    # [{name, mode, same: whether a host's VMs may go to its own side too, sides: [{name, hosts: [key]}, {…}]}] (computes.redundancy)
+    redundancy = JSONField(default=list, editable=False)
     failover = JSONField(default=dict, editable=False)  # {group of hosts: [the groups its VMs start again in]}; one without an entry: any host (computes.failover)
     lost_after = PositiveIntegerField(default=15, editable=False)  # minutes without an answer until a host's VMs are started elsewhere (computes.rescue)
     HERE_FIRST, HERE, AWAY = "first", "here", "away"  # what is done with a VM that crashes
     CRASHES = ((HERE_FIRST, _("On its host first, then on another")), (HERE, _("On its host only")),
                (AWAY, _("On another host at once")))
     on_crash = CharField(max_length=5, choices=CRASHES, default=HERE_FIRST, editable=False)
+    crash_others = BooleanField(default=False, editable=False)  # the VMs without remote restart are started again too, on their own host
+    TELL, RESTART = "tell", "restart"  # what is done with a VM whose guest is frozen
+    HANGS = ((TELL, _("Only tell")), (RESTART, _("Force it off and start it again")))
+    on_hang = CharField(max_length=7, choices=HANGS, default=TELL, editable=False)
+    failback = BooleanField(default=False, editable=False)  # the VMs of a lost host move back to it by themselves
+    reserved = JSONField(default=dict, editable=False)  # {uuid: {host, need, until}}: room promised to VMs about to start (computes.spare)
     # {at, running: [uuid], down: [uuid, of those being started again], crashes: {uuid: [when it was started again]}} (computes.rescue)
     restarts = JSONField(default=dict, editable=False)
     placement_rule = CharField(max_length=12, choices=POLICIES, default="balanced", editable=False)
@@ -134,8 +142,8 @@ class ApartRule(Model):
     application and its database; or only on some hosts or groups."""
 
     HOSTS, GROUPS, TOGETHER, PREFER, ONLY, NEVER = "hosts", "groups", "together", "prefer", "only", "never"
-    KINDS = ((HOSTS, _("On different hosts")), (GROUPS, _("In different groups")), (TOGETHER, _("Together on one host")),
-             (PREFER, _("Preferably on some hosts or groups")), (ONLY, _("Only on some hosts or groups")), (NEVER, _("Never on some hosts or groups")))
+    KINDS = ((HOSTS, _("On different hosts")), (GROUPS, _("On different sides")), (TOGETHER, _("Together on one host")),
+             (PREFER, _("Preferably on some hosts or sides")), (ONLY, _("Only on some hosts or sides")), (NEVER, _("Never on some hosts or sides")))
     MUST, NAMED = (ONLY, NEVER), (PREFER, ONLY, NEVER)  # those refused elsewhere, and those that name hosts or groups
     cluster = ForeignKey(Cluster, on_delete=CASCADE, related_name="apart_rules")
     name = CharField(max_length=80)
@@ -155,6 +163,32 @@ class ApartRule(Model):
 
     def __str__(self):
         return self.name
+
+
+class RestartRule(Model):
+    """What the VMs of a cluster with a tag do when they crash or their host is lost, where they have no answer of their own (computes.focus)."""
+
+    cluster = ForeignKey(Cluster, on_delete=CASCADE, related_name="restart_rules")
+    tag = ForeignKey("computes.Tag", on_delete=CASCADE, related_name="+")
+    restart = BooleanField(null=True)  # as Instance.remote_restart; None: as the cluster's policy
+    on_crash = CharField(max_length=5, blank=True, default="")
+
+    class Meta:
+        ordering = ["pk"]
+        constraints = [UniqueConstraint(fields=["cluster", "tag"], name="one_restart_rule_per_tag")]
+
+
+class Loss(Model):
+    """A host that was lost, and what the panel did (computes.rescue). The jobs that started its VMs are found by their time."""
+
+    compute = ForeignKey("computes.Compute", on_delete=CASCADE, related_name="losses")
+    cluster = ForeignKey(Cluster, null=True, on_delete=SET_NULL, related_name="losses")
+    began = DateTimeField()
+    ended = DateTimeField(null=True)
+    steps = JSONField(default=list)  # [[when, message]]
+
+    class Meta:
+        ordering = ["-began"]
 
 
 class PowerSaving(Model):
@@ -270,8 +304,9 @@ class Compute(Model):
     bmc_password = SealedField(_("BMC password"), max_length=64, blank=True, default="")
     # since when it is off because the panel was asked to switch it off (computes.hostpower): that is no fault to tell of
     off_since = DateTimeField(null=True, blank=True, editable=False)
-    # hosts of a cluster with the same name here are a group (computes.failover, computes.apart)
-    host_group = CharField(max_length=40, blank=True, default="", editable=False)
+    bmc_seen = JSONField(default=dict, editable=False)  # {at, address, error: why it did not answer, a message, or []} (computes.bmc.look)
+    # its side of a redundancy group, as computes.redundancy names it
+    host_group = CharField(max_length=100, blank=True, default="", editable=False)
     # what the panel does since the host was lost: {since, off: when its power was off, tries: {uuid: [[at, target]]}, message} (computes.rescue)
     rescue = JSONField(default=dict, editable=False)
     # the VMs that fitted on no other host when that was last asked, and those an administrator accepted (computes.lost)

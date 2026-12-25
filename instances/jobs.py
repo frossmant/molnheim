@@ -32,8 +32,9 @@ from vrtManager.storage import FILE_POOL_TYPES
 
 from accounts.models import UserInstance, UserSSHKey
 from appsettings.settings import app_settings
-from computes import automation, elsewhere, lost, patch_rounds, powersave, rescue, spare
+from computes import automation, bmc, elsewhere, frozen, lost, patch_rounds, powersave, rescue, spare
 from computes.models import Compute
+from computes.reach import Reach
 from instances import addresses, snooze, summary, utils
 from instances.activity import require_idle
 from instances.cloudinit import chosen, user_data as cloud_data
@@ -43,7 +44,7 @@ from instances.schedules import run_schedules
 from instances.states import state_reason
 from logs.audit import write
 from molnheim import sealed
-from operations import alerts, claims
+from operations import alerts, claims, heartbeat
 from operations.events import EVENTS
 from operations.utils import REPORTED, safe_text, say
 from operations.jobs import Cancelled, Kind, Outcome, Plan, register, register_periodic
@@ -2285,9 +2286,12 @@ class RestartElsewhere(MigrateInstance):
     label = gettext_noop("Restart on another host after a crash")
     cancellable = False
 
+    def refuse(self, instance):
+        rescue.refuse_stale(instance)
+
     def precheck(self, op, ctx):
         super().precheck(op, ctx)
-        rescue.refuse_stale(_instance(op.params["instance"]))
+        self.refuse(_instance(op.params["instance"]))
 
     def run(self, op, ctx):
         super().run(op, ctx)
@@ -2308,9 +2312,68 @@ class RestartElsewhere(MigrateInstance):
         return _log(op, state, f"start again on {op.intent['target_name']} after a crash")
 
 
+@register
+class RestartFrozen(StartVM):
+    """A VM whose guest is frozen, which its cluster forces off and starts again (computes.frozen)."""
+
+    name = "instance.restart_frozen"
+    label = gettext_noop("Restart a frozen VM")
+    action = "force off and start again, as its guest was frozen"
+    counted = False
+
+    def check(self, instance):
+        if instance.proxy.get_status() != 1:
+            raise util.OperationError(gettext_noop("The VM is not running"))
+        frozen.refuse_alive(instance)
+        instance.proxy.check_start_hostdevs(restore=False)
+        instance.compute.refuse_start()
+
+    def power(self, proxy):
+        proxy.force_shutdown()
+        return proxy.start()
+
+
+@register
+class TryElsewhere(RestartElsewhere):
+    """A failover tried with one VM, as an administrator asked: it is forced off, as a crash would, and starts on another host."""
+
+    name = "instance.try_elsewhere"
+    label = gettext_noop("Try a failover")
+
+    def refuse(self, instance):
+        if instance.proxy.get_status() != 1:
+            raise util.OperationError(gettext_noop("The VM is not running"))
+
+    def validate(self, user, params):
+        super().validate(user, params)
+        self.refuse(_instance(params["instance"]))
+
+    def run(self, op, ctx):
+        instance = _instance(op.params["instance"])
+        # all that a move of a shut-off VM is refused for, before it stops
+        target = Compute.objects.get(pk=op.params["target"])
+        if why := Reach(None).refusal(instance, target) or elsewhere.ask([instance], target)[instance.pk]:
+            raise util.OperationError(gettext_noop("It could not start there, so it was left running: %(reason)s"), reason=why if isinstance(why, list) else str(why))
+        ctx.set_phase(gettext_noop("Forcing the VM off"))
+        instance.proxy.force_shutdown()
+        try:
+            return super().run(op, ctx)
+        except Exception:
+            # it stays where it was, and running
+            there = _instance(op.params["instance"])
+            if there.compute_id == op.intent["compute"] and there.proxy.get_status() == 5:
+                there.proxy.start()
+            raise
+
+    def log_entry(self, op, state):
+        return _log(op, state, f"try a failover to {op.intent['target_name']}")
+
+
 register_periodic(automation.run)
 register_periodic(rescue.run)
 register_periodic(elsewhere.run)
+register_periodic(bmc.run)
+register_periodic(heartbeat.run)
 register_periodic(patch_rounds.run)
 register_periodic(powersave.run)
 register_periodic(lost.run)

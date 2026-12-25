@@ -2,12 +2,13 @@
 on (capacity scaling, as a new cluster is), or every one but those that are to stay on their host (high availability). Whichever it is, a crash stops the
 VMs of the host: they are started again, not kept running. High availability wants an equal for every host, another of the cluster with as many CPUs and as
 much memory, and keeps room on the others for the VMs of any one host (computes.spare)."""
+from typing import NamedTuple
 from urllib.parse import urlencode
 
 from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.db import transaction
-from django.db.models import Max, Q
+from django.db.models import Max
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
 from django.utils.translation import gettext as _
@@ -41,6 +42,12 @@ def options(data):
         if not data["lost_after"].isdecimal() or not 3 <= int(data["lost_after"][:9]) <= 240:
             raise ValidationError(_("A host is lost after 3 to 240 minutes."))
         found["lost_after"] = int(data["lost_after"])
+        # a form that has the number has these too, and a switch that is off is not sent
+        found.update({name: data.get(name) == "on" for name in ("crash_others", "failback")})
+    if "on_hang" in data:
+        if data["on_hang"] not in dict(Cluster.HANGS):
+            raise ValidationError(_("Choose what is done with a frozen VM."))
+        found["on_hang"] = data["on_hang"]
     return found
 
 
@@ -126,6 +133,9 @@ def give(cluster, goal):
         ask_again(cluster)
 
 
+SAID = {"on_crash": "after a crash", "crash_others": "start other crashed VMs on their host", "on_hang": "a frozen VM", "failback": "move VMs back to a lost host"}
+
+
 def words(goal):
     """As the audit log has it."""
     return f"policy: {'high availability' if goal == Cluster.ALL else 'capacity scaling'}"
@@ -143,26 +153,60 @@ def available(host):
     return bool(cluster) and cluster.goal == Cluster.ALL
 
 
-def restarted(hosts):
-    """The VMs of these hosts, all of one cluster, that are started on another host when they crash or their host is lost."""
+class Answer(NamedTuple):
+    on: bool  # started on another host when its own is lost, and when it crashes as crash says
+    stays: bool
+    crash: str  # Cluster.CRASHES; empty: it is left off
+    tag: str = ""  # of the rule that says whether it is on
+
+
+def answers(hosts, cluster=None):
+    """{VM: Answer} for the VMs of these hosts, all of one cluster: what the VM itself says, else the first rule for one of its tags, else the policy."""
     from instances.models import Instance
 
-    wanted = Q(remote_restart=True) | Q(remote_restart=None) if hosts and available(hosts[0]) else Q(remote_restart=True)
-    return Instance.objects.filter(wanted, compute__in=hosts, is_template=False).order_by("name")
+    cluster = cluster or (Cluster.of(hosts[0]) if hosts else None)
+    if cluster is None:
+        return {}
+    rules, found = list(cluster.restart_rules.select_related("tag")), {}
+    tags = {}
+    if rules:
+        for vm, tag in Instance.tags.through.objects.filter(instance__compute__in=hosts, tag__in=[rule.tag_id for rule in rules]).values_list("instance", "tag"):
+            tags.setdefault(vm, set()).add(tag)
+    for pk, own, crash in Instance.objects.filter(compute__in=hosts, is_template=False).values_list("pk", "remote_restart", "on_crash"):
+        mine = [rule for rule in rules if rule.tag_id in tags.get(pk, ())]
+        said = next((rule for rule in mine if rule.restart is not None), None) if own is None else None
+        wanted = own if own is not None else said.restart if said else None
+        on = cluster.goal == Cluster.ALL if wanted is None else wanted
+        stays = wanted is False
+        crash = crash or next((rule.on_crash for rule in mine if rule.on_crash), "") or cluster.on_crash
+        if not on:  # it is not to go anywhere
+            crash = Cluster.HERE if cluster.crash_others or stays and cluster.goal == Cluster.ALL else ""
+        found[pk] = Answer(on, stays, crash, said.tag.name if said else "")
+    return found
+
+
+def _of(hosts, test):
+    from instances.models import Instance
+
+    return Instance.objects.filter(pk__in=[pk for pk, answer in answers(hosts).items() if test(answer)]).order_by("name")
+
+
+def restarted(hosts):
+    """The VMs of these hosts, all of one cluster, that are started on another host when their host is lost."""
+    return _of(hosts, lambda answer: answer.on)
 
 
 def crashing(cluster, hosts):
-    """[(VM, Cluster.CRASHES)]: the VMs of the cluster that are started again when they crash, and how. One that is to stay on its host starts there."""
+    """[(VM, Cluster.CRASHES)]: the VMs of the cluster that are started again when they crash, and how."""
     from instances.models import Instance
 
-    vms = Instance.objects.filter(compute__in=hosts, is_template=False) if cluster.goal == Cluster.ALL else restarted(hosts)
-    return [(vm, Cluster.HERE if vm.remote_restart is False else vm.on_crash or cluster.on_crash) for vm in vms.order_by("name")]
+    found = {pk: answer.crash for pk, answer in answers(hosts, cluster).items() if answer.crash}
+    return [(vm, found[vm.pk]) for vm in Instance.objects.filter(pk__in=found).order_by("name")]
 
 
 def staying(hosts):
-    from instances.models import Instance
-
-    return Instance.objects.filter(compute__in=hosts, is_template=False, remote_restart=False).order_by("name")
+    """Those that the panel moves to no other host."""
+    return _of(hosts, lambda answer: answer.stays)
 
 
 CHOICES = {"policy": None, "on": True, "stay": False}  # what a VM's form sends
@@ -236,7 +280,8 @@ def save(request, cluster_id):
     else:
         said = [words(goal), *([f"{tolerate} hosts may be lost"] if goal == Cluster.ALL and tolerate != "1" else []),
                 *([f"lost after {more['lost_after']} minutes"] if more.get("lost_after", cluster.lost_after) != cluster.lost_after else []),
-                *([f"after a crash: {more['on_crash']}"] if more.get("on_crash", cluster.on_crash) != cluster.on_crash else [])]
+                *(f"{label}: {value if isinstance(value, str) else 'on' if value else 'off'}" for name, label in SAID.items()
+                  if (value := more.get(name, getattr(cluster, name))) != getattr(cluster, name))]
         with audit(request, None, f"Cluster {cluster}", ", ".join(said)), transaction.atomic():
             Cluster.objects.filter(pk=cluster.pk).update(**more)
             if cluster.tolerate != int(tolerate):
@@ -244,4 +289,4 @@ def save(request, cluster_id):
                 ask_again(cluster)
             give(cluster, goal)
         messages.success(request, _("Saved."))
-    return redirect(reverse("balance") + "?" + urlencode({"site": cluster.datacenter, "customer": cluster.customer, "cluster": cluster.name}))
+    return redirect(reverse("availability") + "?" + urlencode({"site": cluster.datacenter, "customer": cluster.customer, "cluster": cluster.name}))

@@ -12,7 +12,7 @@ from copy import copy
 from admin.decorators import superuser_only
 from urllib.parse import urlencode
 from computes import inventory as fleet_tree
-from computes import focus, lost, sensors
+from computes import focus, lost, redundancy, sensors
 from computes.cluster import groups as cluster_groups
 from django.conf import settings
 from computes.models import Cluster
@@ -48,7 +48,7 @@ from vrtManager.storage import wvmStorages
 from computes.forms import HostForm
 from computes.models import ENDPOINT, Compute, Tag
 
-from . import bmc, diagnostics, hardware, hostkeys, powersave, tools, utils
+from . import availability, diagnostics, hardware, hostkeys, powersave, tools, utils
 
 logger = logging.getLogger(__name__)
 
@@ -300,6 +300,9 @@ def computes(request):
             totals["memory"] += given["memory"]
     if navigation.get("active_cluster"):
         totals.update(fleet_tree.reserve_capacity([h for h in computes if h.status is True], len(computes)))
+        if request.user.is_superuser:
+            cluster = Cluster.objects.get(pk=navigation["active_cluster"])
+            navigation["summary"] = availability.summary(cluster, focus.members(cluster))
     return render(request, "computes/list.html",
                   {**navigation, "computes": computes, "clusters": cluster_groups(computes), "totals": totals, "job_resource": claims.bulk_migrate_key(),
                    "tags": Tag.counts(computes), "attention": attention(computes)})
@@ -599,7 +602,7 @@ def balance(request):
     runs the proposal shown in one job. A VM unticked stays where it is and
     the proposal is made again without it: the form sends the VMs it showed
     ("shown") and the ticked ones ("vm")."""
-    from computes.apart import Apart, section
+    from computes.apart import Apart
     from computes.balance import propose
     from computes.jobs import parallel_limit
     from computes.reach import Reach
@@ -607,12 +610,12 @@ def balance(request):
     if request.method == "POST" and "save_automation" in request.POST:
         key = request.POST["save_automation"]
         cluster = get_object_or_404(Cluster, pk=key if key.isdecimal() and len(key) <= 18 else 0)
-        modes = {key: request.POST.get(key) == "on" for key in ("recover", "balance")}
+        modes = {key: request.POST.get(key) == "on" for key in ("balance",)}
         action = "automation: " + ", ".join(f"{mode} {'on' if on else 'off'}" for mode, on in modes.items())
         with audit(request, None, f"Cluster {cluster}", action):
             Cluster.objects.filter(pk=cluster.pk).update(automation={
                 **modes, "owner": request.user.pk, "changed": timezone.now().timestamp(),
-                "last_move": cluster.automation.get("last_move", 0), "last_restart": cluster.automation.get("last_restart", 0)})
+                "last_move": cluster.automation.get("last_move", 0)})
         messages.success(request, _("Cluster automation settings saved."))
         return redirect(reverse("balance") + "?" + urlencode({
             "site": cluster.datacenter, "customer": cluster.customer, "cluster": cluster.name}))
@@ -645,12 +648,12 @@ def balance(request):
     plans, moves, after, stuck = [], [], loads.copy(), []
     apart = Apart.read()
     for team in teams:
-        ids = {host.pk for host in team}
+        ids, stays = {host.pk for host in team}, set(focus.staying(list(team)).values_list("pk", flat=True))
         candidates = []
         for vm in running:
             if vm.compute_id not in ids or str(vm.pk) in pinned:
                 continue
-            if vm.remote_restart is False:
+            if vm.pk in stays:
                 stuck.append((vm, [(_("It is set to stay on its host"), [])]))
                 continue
             refusals = {h.name: reach.refusal(vm, h) for h in team if h.pk != vm.compute_id}
@@ -680,12 +683,7 @@ def balance(request):
     navigation = fleet_tree.tree(request, list(Compute.objects.all())) if scope else {}
     if navigation.get("active_cluster"):
         cluster = Cluster.objects.get(pk=navigation["active_cluster"])
-        members = [host for host in Compute.objects.all() if cluster.contains(host)]
-        reserve = None
-        if len(members) >= 2 and set(hosts) == {host.pk for host in members}:
-            reserve = (sum(room.values()) - max(size[0] for size in sizes.values())) * 1024
-        navigation.update(automation=cluster.automation, reserve=reserve, cluster=cluster, goals=Cluster.GOALS, restarted=focus.restarted(members), staying=focus.staying(members), tolerable=range(1, min(len(members), 4)), without_bmc=[host.name for host in members if not bmc.known(host)], alone=len(members) < 2,
-                          **section(cluster, members), **powersave.section(cluster))
+        navigation.update(automation=cluster.automation, cluster=cluster, **powersave.section(cluster))
     return render(request, "computes/balance.html", {
         **navigation,
         "hosts": hosts.values(), "plans": plans, "stuck": stuck, "scope": scope, "summaries": summaries,
@@ -748,6 +746,7 @@ def compute_create(request):
                 compute = form.instance
                 with audit(request, compute, f"Compute {compute.name} ({compute.hostname})", "add"):
                     form.save()
+                    redundancy.tidy()
                 return saved(request, form)
 
     return show_form(request, form)
@@ -770,6 +769,7 @@ def compute_update(request, compute_id):
             entry.skip = True  # a refused form changes nothing
             if form.is_valid():
                 form.save()
+                redundancy.tidy()
                 fields = changed_fields(before, snapshot(compute))
                 if compute.placement != place:
                     fields = [field for field in fields if field not in ("datacenter", "customer", "cluster")]

@@ -450,6 +450,8 @@ def periodic():
             "instances.schedules.run_schedules": "Check VM power schedules",
             "instances.monitoring.sample": "Collect host metrics and retain history",
             "computes.automation.run": "Check cluster availability and load",
+            "operations.heartbeat.run": "Call the outside monitor",
+            "computes.bmc.run": "Ask the BMCs of the hosts whether they answer",
             "computes.elsewhere.run": "Look for the disks and networks of VMs on their other hosts",
             "computes.rescue.run": "Start VMs again after a crash or the loss of their host",
             "computes.lost.run": "Check which VMs fit elsewhere if a host fails",

@@ -29,9 +29,10 @@ $parts = [
         'restore' => ['Restore', 'As a new VM, over the original, one disk, or single files.', 'The form to restore a backup as a new virtual machine, at the side of the list of backups'],
         'week' => ['The week ahead', 'Backups, snapshots, patches and the rest on one page, so that they do not get in each other\'s way.', 'Seven days side by side with the backups and snapshots planned on each'],
         'power' => ['Power cuts', 'What a UPS shuts down and when, and the order in which the VMs start again.', 'Two UPSes with their batteries and hosts, and the start order of the virtual machines'],
+        'availability' => ['Redundancy groups', 'Drag hosts to A and B, and to a DR site for the worst case. Each side says whether the others have room for its VMs.', 'The sides A and B of a redundancy group with their hosts, and the DR site below them'],
         'failure' => ['A host that failed', 'Where each of its VMs can start instead, once its power is off.', 'The page of a failed host with another host chosen for each of its virtual machines'],
         'notifications' => ['Where events go', 'As many targets as you need, each with its own events.', 'Four notification targets: e-mail, Rocket.Chat, syslog and SNMP'],
-        'rocketchat' => ['Which events go there', 'A name and a channel, then your choice of 42 events, for all hosts or only some clusters or tags.', 'The settings of a Rocket.Chat target'],
+        'rocketchat' => ['Which events go there', 'A name and a channel, then your choice of 45 events, for all hosts or only some clusters or tags.', 'The settings of a Rocket.Chat target'],
     ],
     'Run the panel' => [
         'administration' => ['Administration', 'All of it in one place, at the side of the page you are on.', 'The settings of the panel, open at the side of the dashboard'],

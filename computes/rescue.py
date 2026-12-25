@@ -13,7 +13,7 @@ from datetime import datetime, timedelta
 
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
-from django.db import close_old_connections
+from django.db import close_old_connections, transaction
 from django.db.models import Max
 from django.urls import reverse
 from django.utils import timezone
@@ -28,12 +28,13 @@ from operations.utils import said, say
 from vrtManager.connection import CONN_SSH
 from vrtManager.util import OperationError
 
-from . import bmc, elsewhere, failover, focus, lost
-from .models import Cluster, Compute
+from . import bmc, elsewhere, failover, focus, frozen, lost, redundancy
+from .models import Cluster, Compute, Loss
 from .remote import ssh, words
 
 logger = logging.getLogger(__name__)
 UNTIL = timedelta(hours=1)  # after a host is taken for lost: later, whether its VMs are still wanted is for an administrator to say
+STEADY = timedelta(minutes=10)  # that a host answers again before its VMs move back to it
 TRIES, APART = 3, timedelta(minutes=5)  # starts of a VM of a lost host, and the time between two
 CRASHES, WITHIN = 3, 3600  # a VM that crashes more often than this in so many seconds is left off
 SEEN = 600  # seconds a reading of the running VMs holds for
@@ -62,11 +63,20 @@ def _save(host, **values):
     Compute.objects.filter(pk=host.pk).update(rescue=host.rescue)
 
 
+def _step(host, message, **values):
+    """A line of the history of this loss."""
+    row = Loss.objects.filter(compute=host, ended=None).first()
+    if row:
+        row.steps = [*row.steps, [timezone.now().timestamp(), message]]
+        Loss.objects.filter(pk=row.pk).update(steps=row.steps, **values)
+
+
 def _tell(host, message):
     """Once for each message."""
     if host.rescue.get("message") == message:
         return
     _save(host, message=message)
+    _step(host, message)
     alert(say(gettext_noop("%(host)s is lost"), host=host.name), message, event="host.rescue", compute=host, path=reverse("host_failure", args=[host.pk]))
 
 
@@ -118,6 +128,7 @@ def cut(host):
             if lost.answers(host):  # back in the last moment
                 raise No(gettext_noop("%(host)s answers again"), host=host.name)
             bmc.switch(host, bmc.OFF)
+            _step(host, say(gettext_noop("Switched off through its BMC")))
             log.write("system", host.name, "-", f"Compute {host.name}: switched off through its BMC, as it was lost", True)
     except OperationError as error:
         raise No(gettext_noop("%(host)s is lost, but its BMC could not make sure that it is off: %(error)s Switch it off and start its VMs elsewhere yourself."),
@@ -136,7 +147,7 @@ def _placed(host, vms, tries, first):
         except libvirtError as error:
             logger.warning("%s could not be asked for disks: %s", peer.name, error)
     rows = lost.outlook(vms, {vm.uuid for vm in vms}, peers, room, None, alive=False, first={vm.pk for vm in first},
-                        where=lambda vm: {pk for pk in where.of(vm) if vm.pk in fits.get(pk, ())})
+                        where=lambda vm: {pk for pk in where.of(vm) if vm.pk in fits.get(pk, ())}, near=where.of_first)
     goes, nowhere = {}, []
     for vm in rows:
         target = next((pk for pk, _name, chosen in vm.choices if chosen), None)
@@ -151,12 +162,20 @@ def _placed(host, vms, tries, first):
 
 
 def ready_for_next(host, now):
-    """Whether the VMs of the place before are started, and the time to wait after them is over."""
+    """Whether the VMs of the place before are started, the time to wait after them is over, and the guest agents it waits for answer."""
+    from instances.models import Instance
+    from power.models import StartOrder
+
     begun = Operation.objects.filter(kind="instance.start_elsewhere", params__source=host.pk, created_at__gte=datetime.fromtimestamp(host.rescue["off"], timezone.get_current_timezone()))
     if begun.filter(state__in=Operation.ACTIVE).exists():
         return False
     last = begun.filter(state=Operation.SUCCEEDED).aggregate(last=Max("finished_at"))["last"]
-    return last is None or now >= last + timedelta(seconds=host.rescue.get("wait", 0))
+    if last is None:
+        return True
+    if now < last + timedelta(seconds=host.rescue.get("wait", 0)):
+        return False
+    asked = Instance.objects.filter(pk__in=host.rescue.get("agents", [])).exclude(compute=host).select_related("compute")
+    return now >= last + timedelta(seconds=StartOrder.AGENT_WAIT) or all(frozen.answers(vm) for vm in asked)
 
 
 def start(host, vms, now, user):
@@ -174,6 +193,7 @@ def start(host, vms, now, user):
         place = min(places.get(vm.pk, LAST)[0] for vm in fresh)
         turn = [vm for vm in fresh if places.get(vm.pk, LAST)[0] == place]
         values["wait"] = max(places.get(vm.pk, LAST)[1] for vm in turn)
+        values["agents"] = list(StartOrder.objects.filter(instance__in=turn, agent=True).values_list("instance", flat=True))
         due += turn
     if not due:
         return bool(fresh)
@@ -206,16 +226,23 @@ def follow(cluster, host, hosts, gone, vms, now):
     since = gone[host.pk]
     if host.rescue.get("since") != since.isoformat():
         host.rescue = {"since": since.isoformat()}  # another loss
+        Loss.objects.filter(compute=host, ended=None).update(ended=now)
+        Loss.objects.create(compute=host, cluster=cluster, began=since, steps=[[now.timestamp(), say(gettext_noop("Taken for lost: no answer for %(minutes)s minutes"),
+                                                                                                    minutes=cluster.lost_after)]])
+        _save(host)
     user = _user()
     if user is None:
         return False
     if not host.rescue.get("off"):
         others = [other for other in hosts if other.pk != host.pk and not other.maintenance and not other.read_only]
-        # a whole group may be lost at once, when its VMs start again in others
-        near = failover.near(cluster.failover, host, hosts)
-        same = {other.pk for other in others if host.host_group and other.host_group == host.host_group and other.pk not in near}
+        # a whole side of a redundancy group may be lost at once, and where that is wanted A and B, for C to take over
+        side, sites, wanted = redundancy.lost_with(cluster, host)
+        disaster = bool(sites) and not any(other.pk in sites and other.status is True for other in hosts)
+        same = {other.pk for other in others if other.pk in (sites if disaster and wanted else side) and other.pk in gone}
         # with high availability for two hosts, two may be
         if sum(other.pk in gone and other.pk not in same and not other.off_since for other in others) >= (cluster.tolerate if cluster.goal == Cluster.ALL else 1):
+            if disaster:
+                raise No(gettext_noop("A and B of its redundancy group are both lost. Make sure that their hosts are off, then start the VMs on C from the page of each host."))
             raise No(gettext_noop("More hosts of the cluster do not answer than it is to bear. The fault may be in the network, so nothing was started elsewhere."))
         peers = [other for other in others if other.pk not in same and other.status is True]
         if not peers:
@@ -228,13 +255,68 @@ def follow(cluster, host, hosts, gone, vms, now):
     return start(host, vms, now, user)
 
 
+def back(cluster, host, now):
+    """A lost host answers again. Where the cluster wants it, its VMs move back once it has answered for a while."""
+    if "back" not in host.rescue:
+        _save(host, back=now.timestamp())
+        _step(host, say(gettext_noop("It answers again")))
+    if cluster.failback and host.rescue.get("off") and host.maintenance:
+        if now.timestamp() - host.rescue["back"] < STEADY.total_seconds():
+            return
+        _move_back(host)
+    Loss.objects.filter(compute=host, ended=None).update(ended=now)
+    Compute.objects.filter(pk=host.pk).update(rescue={})
+
+
+def _move_back(host):
+    """Removes the old copies, ends the maintenance and brings the VMs home. What stands against it is left to an administrator."""
+    from instances.models import LostStart
+
+    from .jobs import brought_away, parallel_limit
+
+    failed, user = [], _user()
+    for row in LostStart.objects.filter(source=host, cleared_at=None).select_related("target"):
+        try:
+            lost.clear_copy(host, row)
+        except libvirtError as error:
+            failed.append(f"{row.name}: {error}")
+        else:
+            log.write("system", host.name, row.name, f"VM {row.name}: remove its old copy", True, uuid=row.uuid)
+    if failed or user is None:
+        logger.warning("The VMs of %s do not move back: %s", host.name, "; ".join(failed))
+        message = say(gettext_noop("It answers again, but its old copies of VMs could not be removed. Remove them, then end its maintenance."))
+        _step(host, message)
+        return alert(say(gettext_noop("%(host)s is lost"), host=host.name), message, event="host.rescue", compute=host, path=reverse("host_failure", args=[host.pk]))
+    moves = brought_away(host)
+    try:
+        with transaction.atomic():  # out of maintenance, or no VM comes to it: both or neither
+            Compute.objects.filter(pk=host.pk).update(maintenance_since=None)
+            if moves:
+                jobs.submit("host.bring_back", user, {"compute": host.pk, "moves": moves, "parallel": min(2, parallel_limit())}, f"home-{host.pk}-{int(host.rescue['back'])}")
+    except (claims.Busy, OperationError, jobs.SubmissionConflict) as error:
+        logger.warning("The VMs of %s could not be moved back: %s", host.name, error)
+        return _step(host, say(gettext_noop("Its VMs could not be moved back by themselves. End its maintenance to bring them back.")))
+    log.write("system", host.name, "-", f"Compute {host.name}: maintenance off, as it answers again", True)
+    return _step(host, say(gettext_noop("Out of maintenance, and %(count)s VMs move back"), count=len(moves)))
+
+
+def history(row):
+    """[(when, a message or None, a job or None)] of a loss: what the panel did, and the jobs that started its VMs."""
+    begun = Operation.objects.filter(kind="instance.start_elsewhere", params__source=row.compute_id, created_at__gte=row.began)
+    if row.ended:
+        begun = begun.filter(created_at__lte=row.ended)
+    rows = [(datetime.fromtimestamp(at, timezone.get_current_timezone()), message, None) for at, message in row.steps]
+    rows += [(op.finished_at or op.created_at, None, op) for op in begun]
+    return sorted(rows, key=lambda one: one[0])
+
+
 def hosts_of(cluster, hosts, followers, now):
     from power.models import HostPower
 
     gone = {host.pk: since for host in hosts if (since := lost.lost_since(host)) is not None}
     for host in hosts:
         if host.rescue and host.pk not in gone:
-            Compute.objects.filter(pk=host.pk).update(rescue={})
+            back(cluster, host, now)
     if not gone or HostPower.objects.filter(compute__in=hosts).exclude(phase="").exists():  # a power cut has its own order (power.order)
         return False
     soon = False
@@ -271,11 +353,12 @@ def _target(vm):
     from .reach import Reach
 
     peers, room = lost._others(None, vm.compute)
-    where = failover.Where([*peers, vm.compute], (Cluster.of(vm.compute) or Cluster()).failover).of(vm)
-    peers = [peer for peer in peers if peer.pk in where]
+    where = failover.Where([*peers, vm.compute], (Cluster.of(vm.compute) or Cluster()).failover)
+    peers = [peer for peer in peers if peer.pk in where.of(vm)]
+    near = where.of_first(vm)
     reach, apart = Reach(None), Apart.read()
     fits = [peer.pk for peer in peers if room[peer.pk] >= vm.info[1] and reach.refusal(vm, peer) is None] if vm.info else []
-    return min(fits, key=lambda pk: (apart.clashes(vm.pk, pk), -room[pk], pk), default=None)
+    return min(fits, key=lambda pk: (apart.clashes(vm.pk, pk), sum(pk not in pks for pks in near), -room[pk], pk), default=None)
 
 
 def vms_of(cluster, hosts, crashing, now):
@@ -326,7 +409,7 @@ def vms_of(cluster, hosts, crashing, now):
         except (libvirtError, jobs.SubmissionConflict) as error:
             logger.warning("%s was not started again after a crash: %s", vm.name, error)
         times.append(tick)
-    Cluster.objects.filter(pk=cluster.pk).update(restarts={"at": tick, "running": sorted(running), "down": sorted(down), "crashes": crashes})
+    Cluster.objects.filter(pk=cluster.pk).update(restarts={"at": tick, "running": sorted(running), "down": sorted(down), "crashes": crashes, "pulse": before.get("pulse", {})})
 
 
 def refuse_stale(vm):
@@ -344,15 +427,15 @@ def refuse_stale(vm):
 def step_all():
     """Whether VMs wait for others to start before them."""
     now, soon = timezone.now(), False
+    redundancy.tidy()
     for cluster in Cluster.objects.all():
         try:
             hosts = focus.members(cluster)
-            if len(hosts) < 2:
-                continue
-            followers = list(focus.restarted(hosts))
-            soon |= hosts_of(cluster, hosts, followers, now)
+            if len(hosts) > 1:
+                soon |= hosts_of(cluster, hosts, list(focus.restarted(hosts)), now)
             if crashing := focus.crashing(cluster, hosts):
                 vms_of(cluster, hosts, crashing, now)
+                frozen.look(cluster, hosts, crashing, now)
             elif cluster.restarts:
                 Cluster.objects.filter(pk=cluster.pk).update(restarts={})
         except Exception:  # one cluster's does not keep another's VMs off

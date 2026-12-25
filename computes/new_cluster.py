@@ -14,11 +14,11 @@ from django.views.decorators.http import require_http_methods
 from admin.decorators import superuser_only
 from logs.audit import audit
 
-from . import focus
+from . import focus, redundancy
 from . import inventory as fleet_tree
 from .models import Cluster, Compute, Organization
 
-AUTOMATION = ("recover", "balance")
+AUTOMATION = ("balance",)
 
 
 def _place(text, places):
@@ -40,12 +40,22 @@ def _read(data, hosts, places):
     if wanted["rule"] not in dict(Cluster.POLICIES):
         raise Http404
     try:
-        wanted["focus"] = focus.chosen(data)
+        wanted["focus"], wanted["options"] = focus.chosen(data), focus.options(data)
     except ValidationError as error:
         wrong["focus"] = " ".join(error.messages)
     else:
+        wanted["groups"], names, failover = [], {}, {}
+        group, lone = redundancy.made(data, wanted["hosts"])
+        if lone:
+            wrong["hosts"] = lone
+            return wanted, wrong
+        if group:
+            wanted["groups"] = [group]
+            names, failover = redundancy.derive(wanted["groups"])
+        for host in wanted["hosts"]:
+            host.host_group = names.get(host.pk, "")
         try:
-            focus.check(wanted["focus"], wanted["hosts"])
+            focus.check(wanted["focus"], wanted["hosts"], failover)
         except ValidationError as error:
             wrong["hosts"] = " ".join(error.messages)
     return wanted, wrong
@@ -57,11 +67,14 @@ def _make(request, wanted):
     with transaction.atomic(), audit(request, None, f"Cluster {place}", f"create cluster, {focus.words(wanted['focus'])}"):
         Organization.objects.get_or_create(name=customer, site=site)
         cluster = Cluster.objects.create(customer=customer, datacenter=site, name=wanted["name"], placement_rule=wanted["rule"], automation={
-            **modes, "owner": request.user.pk, "changed": timezone.now().timestamp(), "last_move": 0, "last_restart": 0} if any(modes.values()) else {})
+            **modes, "owner": request.user.pk, "changed": timezone.now().timestamp(), "last_move": 0} if any(modes.values()) else {})
+        names, failover = redundancy.derive(wanted["groups"])
         for host in Compute.objects.select_for_update().filter(pk__in=[host.pk for host in wanted["hosts"]]):
             with audit(request, host, f"Host {host.name}", f"move {host.placement} → {place}"):
-                Compute.objects.filter(pk=host.pk).update(customer=customer, datacenter=site, cluster=cluster.name)
+                Compute.objects.filter(pk=host.pk).update(customer=customer, datacenter=site, cluster=cluster.name, host_group=names.get(host.pk, ""))
         focus.give(cluster, wanted["focus"])
+        Cluster.objects.filter(pk=cluster.pk).update(**wanted["options"], redundancy=wanted["groups"], failover=failover)
+        redundancy.tidy()  # the hosts have left the groups of their old cluster
     return redirect(reverse("computes") + "?" + urlencode({"site": site, "customer": customer, "cluster": cluster.name}))
 
 
@@ -82,7 +95,8 @@ def create(request):
     for host in hosts:
         host.measure = found.get(host.pk)
         host.size = focus.size(host.measure) if host.measure else ""
+        host.side = data.get(f"at-{host.pk}", "")
         host.chosen = str(host.pk) in data.getlist("hosts")
     return render(request, "computes/cluster_new.html", {
         "places": [(urlencode({"customer": customer, "site": site}), f"{customer or 'Default'} / {site}", (customer, site) == at) for customer, site in places],
-        "hosts": hosts, "wrong": wrong, "sent": data, "goal": data.get("goal", Cluster.FULL), "goals": Cluster.GOALS, "policies": Cluster.POLICIES})
+        "hosts": hosts, "wrong": wrong, "sent": data, "goal": data.get("goal", Cluster.FULL), "goals": Cluster.GOALS, "crashes": Cluster.CRASHES, "hangs": Cluster.HANGS, "of": data if "lost_after" in data else Cluster(), "policies": Cluster.POLICIES})

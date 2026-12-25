@@ -157,6 +157,16 @@ def back(row):
     return bool(HostPower.objects.filter(pk=row.pk, phase=HostPower.WAITING).update(phase=HostPower.STARTING, since=timezone.now(), off=False))
 
 
+def _await_agents(vms):
+    """Until the guest agents answer of those that the next place waits for, but not for ever."""
+    from computes.frozen import answers
+
+    left = list(Instance.objects.filter(pk__in=[vm.pk for vm in vms], start_order__agent=True).select_related("compute"))
+    until = time.monotonic() + StartOrder.AGENT_WAIT
+    while (left := [vm for vm in left if not answers(vm)]) and time.monotonic() < until:
+        time.sleep(LOOK)
+
+
 def start(row):
     host = Compute.objects.get(pk=row.compute_id)
     if not host.status:
@@ -189,6 +199,8 @@ def start(row):
         until = time.monotonic() + (max(wait for _vm, wait in group) if fresh and row.vms else 0)
         while time.monotonic() < until:
             time.sleep(min(LOOK, max(0, until - time.monotonic())))
+        if fresh and row.vms:
+            _await_agents([vm for vm, _wait in group])
     if HostPower.objects.filter(pk=row.pk, phase=HostPower.STARTING).update(phase="", vms=[], uptime=None, since=timezone.now()):
         problems = row.problems[failed:]
         alert(say(gettext_noop("The VMs of %(host)s were started in order"), host=host.name),

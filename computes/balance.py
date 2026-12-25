@@ -40,6 +40,8 @@ def propose(loads, vms, room, sizes, apart=None):
     that shares a host with such a VM moves first, whatever the loads are,
     and none moves to one."""
     memory = {vm[0]: vm[2] for vm in vms}
+    if apart and apart.closed:  # none to a DR site
+        vms = [(*vm[:4], set(vm[4]) - apart.closed) for vm in vms]
 
     def rank(plan):
         moves, after = plan
@@ -108,12 +110,12 @@ def spread(loads, vms, room, sizes, apart=None):
     memory only where it fits the room. A shut-off VM counts too: it takes
     its memory when it starts. A VM no host takes is left out. apart
     (computes.apart.Apart): a VM goes beside one it is to be kept from only
-    where every host that takes it has one, so a host can always be emptied."""
+    where every host that takes it has one, so a host can always be emptied, though never to a DR site."""
     loads = {host: list(load) for host, load in loads.items()}
     room, waiting = dict(room), {vm[0]: vm[1] for vm in vms if vm[3]}
     placed = {}
     for pk, ram, vcpus, holds, targets in sorted(vms, key=lambda vm: (-vm[1], -vm[2], vm[0])):
-        fits = sorted(target for target in targets if (not holds or ram <= room[target]) and (not apart or apart.allows(pk, target)))
+        fits = sorted(target for target in targets if (not holds or ram <= room[target]) and (not apart or target not in apart.closed and apart.allows(pk, target)))
         if not fits:
             continue
         target = min(fits, key=lambda host: (apart.clashes(pk, host) if apart else 0, bool(apart) and apart.crowds(pk, room[host], waiting),

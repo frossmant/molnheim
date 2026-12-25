@@ -179,6 +179,13 @@ class SavingTests(TestCase):
         self.up.discard(self.b.pk)
         self.assertIn("Paused", self.refused())
 
+    def test_a_dr_site_stays_on(self):
+        self.loads = {self.a.pk: [0, 0], self.b.pk: [GIB, 2]}
+        self.cluster.redundancy = [{"name": "Main", "mode": "standby", "same": False, "both": False, "sides": [{"hosts": [self.b.pk]}, {"hosts": [0]}, {"hosts": [self.a.pk]}]}]
+        self.cluster.save()
+        self.go()
+        self.assertFalse(Operation.objects.exists())  # neither it nor the only one besides it
+
     def test_a_vm_to_be_started_meanwhile(self):
         PowerSchedule.objects.create(instance=self.vm, owner=self.boss, action="start", due=at(1, 3), uuid="u1")
         fleet = self.fleet(None)

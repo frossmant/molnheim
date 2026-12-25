@@ -78,14 +78,16 @@ def save_order(request):
             return HttpResponseBadRequest()
         if not (1 <= place <= 999 and 0 <= wait <= 3600):
             return HttpResponseBadRequest()
-        if (place, wait) != (row.place, row.wait):
-            row.place, row.wait = place, wait
+        # a switch that is off is not sent: known by the number beside it
+        agent = f"agent-{row.pk}" in request.POST if f"wait-{row.pk}" in request.POST else row.agent
+        if (place, wait, agent) != (row.place, row.wait, row.agent):
+            row.place, row.wait, row.agent = place, wait, agent
             changed.append(row)
     gone = [row for row in rows if f"remove-{row.pk}" in request.POST]
     added = Instance.objects.filter(pk__in=[pk for pk in request.POST.getlist("vm") if pk.isdecimal()], is_template=False, start_order=None).select_related("compute")
     names = [*(f"{row.instance.name} {row.place}" for row in changed if row not in gone), *(f"+{vm.name}" for vm in added), *(f"-{row.instance.name}" for row in gone)]
     with audit(request, None, "Start order", "change " + ", ".join(names)[:800]), transaction.atomic():
-        StartOrder.objects.bulk_update(changed, ["place", "wait"])
+        StartOrder.objects.bulk_update(changed, ["place", "wait", "agent"])
         StartOrder.objects.filter(pk__in=[row.pk for row in gone]).delete()
         last = {}
         for vm in added:  # after those its host has

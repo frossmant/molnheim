@@ -1,11 +1,11 @@
-"""Opt-in cluster policies. Never infer a stopped VM from a missing host."""
+"""Balancing a cluster by itself, where an administrator turned it on. What starts VMs again is computes.rescue."""
 import logging
 from datetime import timedelta
 
 from django.contrib.auth import get_user_model
 from django.utils import timezone
 from django.utils.translation import gettext_noop
-from libvirt import VIR_DOMAIN_SHUTOFF_CRASHED, VIR_DOMAIN_XML_INACTIVE, libvirtError
+from libvirt import VIR_DOMAIN_XML_INACTIVE, libvirtError
 from lxml import etree
 
 from instances.models import HostSample
@@ -54,11 +54,12 @@ def pressure(host, now):
 
 
 def move_candidate(hosts, guests, loads, room, sizes, now):
+    stays = set(focus.staying(list(hosts.values())).values_list("pk", flat=True))
     levels = {pk: pressure(host, now) for pk, host in hosts.items()}
     reach = Reach(None)
     candidates = []
     for vm in guests:
-        if levels.get(vm.compute_id) != "high" or not eligible(vm) or vm.remote_restart is False or not vm.info or vm.info[0] != 1:
+        if levels.get(vm.compute_id) != "high" or not eligible(vm) or vm.pk in stays or not vm.info or vm.info[0] != 1:
             continue
         targets = {pk for pk, host in hosts.items() if levels[pk] == "low"
                    and room[pk] - vm.info[1] >= sizes[pk][0] // 10
@@ -75,32 +76,14 @@ def evaluate(cluster, owner, now):
     config = cluster.automation.copy()
     members, hosts, guests, loads, room, sizes = read_fleet(cluster=cluster)
     tick = int(now.timestamp())
-    recent = tick - config.get("checked", 0) <= 600
-    previous = set(config.get("running", [])) if recent else set()
-    config.update(checked=tick, running=[], status=gettext_noop("No action needed"))
+    config.update(checked=tick, status=gettext_noop("No action needed"))
     if not members or len(hosts) != len(members) or any(h.maintenance or h.read_only for h in members):
         config["status"] = gettext_noop("Paused · unavailable, read-only or maintenance host")
         return config
     if any(not guest.info for guest in guests):
         config["status"] = gettext_noop("Paused · incomplete VM inventory")
         return config
-    if config.get("recover"):
-        elsewhere = {vm.pk for vm, _answer in focus.crashing(cluster, members)} if len(members) > 1 else set()  # computes.rescue starts those again
-        for vm in guests:
-            if not eligible(vm) or not vm.info or vm.pk in elsewhere:
-                continue
-            identity = f"{vm.compute_id}/{vm.pk}/{vm.uuid}"
-            if vm.info[0] == 1:
-                config["running"].append(identity)
-            elif vm.info[0] == 5 and identity in previous and vm.state_and_reason == (5, VIR_DOMAIN_SHUTOFF_CRASHED):
-                if tick - config.get("last_restart", 0) < 1800:
-                    config["status"] = gettext_noop("Crash restart limit reached · review VM")
-                    continue
-                jobs.submit("instance.recover_crash", owner, {"instance": vm.pk, "policy": cluster.pk},
-                            f"recover-{cluster.pk}-{vm.pk}-{tick // 300}")
-                config.update(last_restart=tick, status=gettext_noop("Crash recovery queued"))
-    if (config.get("balance") and len(hosts) > 1 and tick - config.get("last_move", 0) >= 1800
-            and config.get("last_restart") != tick):
+    if (config.get("balance") and len(hosts) > 1 and tick - config.get("last_move", 0) >= 1800):
         move = move_candidate(hosts, guests, loads, room, sizes, now)
         if move:
             vm, source, target = move
@@ -122,14 +105,14 @@ def run():
 
 def check_policy(cluster, now):
     policy = cluster.automation
-    if not (policy.get("recover") or policy.get("balance")) or now.timestamp() - policy.get("checked", 0) < 300:
+    if not policy.get("balance") or now.timestamp() - policy.get("checked", 0) < 300:
         return
     owner = get_user_model().objects.filter(pk=policy["owner"], is_superuser=True, is_active=True).first()
     try:
         if owner:
             updated = evaluate(cluster, owner, now)
         else:
-            updated = dict(policy, status=gettext_noop("Paused · administrator unavailable"), running=[])
+            updated = dict(policy, status=gettext_noop("Paused · administrator unavailable"))
     except (libvirtError, claims.Busy, jobs.SubmissionConflict):
         logger.warning("Cluster %s automation check failed", cluster.pk, exc_info=True)
         updated = dict(policy, status=gettext_noop("Check failed or VM busy"), checked=int(now.timestamp()))

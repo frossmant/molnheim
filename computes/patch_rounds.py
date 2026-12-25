@@ -19,6 +19,7 @@ from operations.models import Operation
 from operations.utils import said, say
 from vrtManager.util import ConnectionFailed, OperationError
 
+from . import focus
 from .models import Compute, MaintenanceRound
 
 logger = logging.getLogger(__name__)
@@ -48,12 +49,12 @@ def leave(compute, user):
         raise Stop(gettext_noop("%(host)s does not answer"), host=compute.name)
     others = {pk: host for pk, host in hosts.items() if pk != compute.pk and not host.maintenance and not host.read_only}
     reach, vms, stuck = Reach(SimpleNamespace(user=user)), [], []
-    names = {}
+    names, stays = {}, set(focus.staying(list(hosts.values())).values_list("pk", flat=True))
     for vm in instances:
         if vm.compute_id != compute.pk or not vm.info or vm.info[0] == 5:
             continue  # one that is shut off stays: the host's restart does it no harm
         names[vm.pk] = vm.name
-        if vm.remote_restart is False:
+        if vm.pk in stays:
             stuck.append((vm.name, gettext("It is set to stay on its host")))
             continue
         refusals = {host.pk: reach.refusal(vm, host) for host in others.values()}

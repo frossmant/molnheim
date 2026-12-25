@@ -1,8 +1,10 @@
 """The room that high availability keeps: whichever host of the cluster is lost, the VMs that run on it fit on the others. What would end that is
 refused, a VM's start or its move, and so is the policy where it cannot be kept. A VM that is to stay on its host needs no room elsewhere, but takes its
 own. While a host is away or in maintenance the room is in use, and nothing is refused."""
+import time
 from itertools import combinations
 
+from django.db import transaction
 from django.utils.translation import gettext_noop
 from libvirt import VIR_CONNECT_LIST_DOMAINS_ACTIVE, VIR_DOMAIN_XML_INACTIVE, libvirtError
 from lxml import etree
@@ -37,9 +39,9 @@ def read(hosts):
 
 def staying(hosts):
     """The uuids of their VMs that are not started elsewhere."""
-    from instances.models import Instance
+    from . import focus
 
-    return set(Instance.objects.filter(compute__in=hosts, remote_restart=False).values_list("uuid", flat=True))
+    return set(focus.staying(hosts).values_list("uuid", flat=True))
 
 
 def fit(needs, rooms):
@@ -104,9 +106,10 @@ class Rules:
 
 
 def short(sizes, guests, rules):
-    """The hosts whose VMs do not all fit on the others, when as many are lost at once as the cluster is to bear."""
+    """The hosts whose VMs do not all fit on the others, when as many are lost at once as the cluster is to
+    bear, or a whole side of a redundancy group."""
     left, found = {pk: size - OWN - sum(guests[pk].values()) for pk, size in sizes.items()}, set()
-    for lost in combinations(sizes, min(rules.tolerate, max(len(sizes) - 1, 1))):
+    for lost in [*combinations(sizes, min(rules.tolerate, max(len(sizes) - 1, 1))), *(side for side in rules.where.sides if set(side) <= sizes.keys())]:
         if not set(lost) <= found and not fit([need for pk in lost for need in rules.needs(pk, guests[pk], lost)], left):
             found |= set(lost)
     return [pk for pk in sizes if pk in found]
@@ -130,25 +133,52 @@ def kept(host):
     return [] if len(hosts) < 2 or any(other.maintenance or other.read_only or other.off_since for other in hosts) else hosts
 
 
+PROMISED = 120  # seconds that the room of a VM about to start counts before it runs
+
+
+def promised(guests, reserved, uuid, now):
+    """Adds the VMs that were let through a moment ago, and are not there yet, to the guests; the promises that still hold."""
+    held = {}
+    for other, row in reserved.items():
+        if row["until"] < now or row["host"] not in guests or guests[row["host"]].get(other, 0) >= row["need"]:
+            continue
+        held[other] = row
+        if other != uuid:
+            for there in guests.values():
+                there.pop(other, None)
+            guests[row["host"]][other] = row["need"]
+    return held
+
+
+@transaction.atomic
 def refuse(host, uuid, need):
-    """Refuses the VM on the host with that memory (KiB) when a host's VMs would then not fit on the others."""
+    """Refuses the VM on the host with that memory (KiB) when a host's VMs would then not fit on the others. One at a time in a cluster: what is let
+    through counts for the next, though it does not run yet."""
+    if not kept(host):
+        return
+    cluster = Cluster.objects.select_for_update().get(pk=Cluster.of(host).pk)
     hosts = kept(host)
     found = read(hosts) if hosts else None
     if found is None or found[1][host.pk].get(uuid, 0) >= need:
         return
     sizes, guests = found
+    now = time.time()
+    held = promised(guests, cluster.reserved, uuid, now)
     rules = Rules(hosts)
     comes_from = next((pk for pk, there in guests.items() if uuid in there and pk != host.pk), None)
+    kept_before = comes_from is None or not short(sizes, guests, rules)
     if comes_from is not None:
-        if short(sizes, guests, rules):
-            return  # it was not kept before: a move within the cluster may be the way out
         guests[comes_from].pop(uuid)
     guests[host.pk][uuid] = need
-    if pks := short(sizes, guests, rules):
+    # a move within a cluster that did not keep the room before may be the way out
+    if kept_before and (pks := short(sizes, guests, rules)):
         raise util.OperationError(gettext_noop(
             "The cluster is for high availability. With this VM on %(host)s, the VMs of %(names)s would not all fit on the other hosts if it was lost. "
             "Shut other VMs down, add memory or a host, or choose for less important VMs that they stay on their host."),
             host=host.name, names=", ".join(other.name for other in hosts if other.pk in pks))
+    if uuid:
+        held[uuid] = {"host": host.pk, "need": need, "until": now + PROMISED}
+        Cluster.objects.filter(pk=cluster.pk).update(reserved=held)
 
 
 def refuse_start(host, dom):

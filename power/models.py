@@ -40,6 +40,9 @@ class StartOrder(models.Model):
     instance = models.OneToOneField(Instance, on_delete=models.CASCADE, related_name="start_order")
     place = models.PositiveIntegerField(default=1, validators=[MinValueValidator(1), MaxValueValidator(999)])
     wait = models.PositiveIntegerField(default=30, validators=[MaxValueValidator(3600)])  # seconds before the next number
+    agent = models.BooleanField(default=False)  # and not before its guest agent answers, at most AGENT_WAIT
+
+    AGENT_WAIT = 600  # seconds
 
 
 class HostPower(models.Model):

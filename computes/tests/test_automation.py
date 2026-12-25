@@ -1,4 +1,3 @@
-from datetime import timedelta
 from types import SimpleNamespace
 from unittest.mock import patch
 
@@ -6,7 +5,6 @@ from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
-from libvirt import VIR_DOMAIN_SHUTOFF_CRASHED
 
 from computes import automation
 from computes.models import Cluster, Compute
@@ -46,26 +44,14 @@ class AutomationTests(TestCase):
         self.vm.refresh_from_db()
         self.assertEqual(self.vm.disk_warning, "")
 
-    def test_opt_in_and_confirmed_crash_only(self):
+    def test_opt_in(self):
         with patch("computes.views.read_fleet", return_value=self.fleet) as read:
             automation.run()
             read.assert_not_called()
-            self.client.post(reverse("balance"), {"save_automation": self.cluster.pk, "recover": "on"})
-            self.assertEqual(Operation.objects.get().result, {"action": "automation: recover on, balance off"})
+            self.client.post(reverse("balance"), {"save_automation": self.cluster.pk, "balance": "on"})
+            self.assertEqual(Operation.objects.get().result, {"action": "automation: balance on"})
             automation.run()
-            self.cluster.refresh_from_db()
-            self.vm.info = (5, 200, 0, 2)
-            self.vm.state_and_reason = (5, 1)
-            now = timezone.now() + timedelta(minutes=5)
-            automation.evaluate(self.cluster, self.owner, now)
-            self.assertFalse(Operation.objects.exclude(kind="panel.change").exists())
-            self.vm.state_and_reason = (5, VIR_DOMAIN_SHUTOFF_CRASHED)
-            self.hosts.pop(self.a.pk)
-            automation.evaluate(self.cluster, self.owner, now)
-            self.assertFalse(Operation.objects.exclude(kind="panel.change").exists())
-            self.hosts[self.a.pk] = self.a
-            automation.evaluate(self.cluster, self.owner, now)
-            self.assertEqual(Operation.objects.exclude(kind="panel.change").get().kind, "instance.recover_crash")
+            read.assert_called_once()
 
     @patch("computes.automation.safe_destination", return_value=True)
     def test_balance_requires_two_samples_and_capacity(self, safe):

@@ -43,6 +43,7 @@ GROUPS = [
         "host.hardware": Event(22, _("Host hardware fault"), _("A disk, a fan, a power supply, a temperature or its sensors."), CRITICAL, True),
         "host.patches": Event(24, _("Host misses new security patches"), _("As SUSE Multi-Linux Manager or Uyuni tells, when one is connected."), WARNING, True),
         "vm.no_restart": Event(51, _("VM could not start on another host"), _("It is to, but no other host has its disks and networks. Asked every 15 minutes."), WARNING, True),
+        "host.bmc": Event(52, _("BMC does not answer"), _("Or refuses the login. Without it the panel cannot make sure that a lost host is off. Asked every half hour."), WARNING, True),
         "host.rescue": Event(50, _("VMs of a lost host started elsewhere, or not"), _("What the panel did when a host was lost, and why it did nothing."), CRITICAL, True),
         "host.saving": Event(47, _("Power saving needs a look"), _("A host did not shut down, did not start again, or its VMs did not come back."), WARNING, True),
         "cluster.patched": Event(25, _("Patching a cluster's hosts ended or stopped"), _("A round of Rolling maintenance that goes by itself."), WARNING, True),
@@ -81,14 +82,14 @@ FORMER = ["vm.fault", "host.offline", "host.usage", "host.hardware", "backup.fai
 # the event of a job's end, by the job's kind
 DONE = {
     "instance.create": "vm.created", "instance.import": "vm.created", "instance.clone": "vm.created", "backup.restore": "vm.created", "instance.delete": "vm.deleted", "instance.undelete": "vm.created", "instance.purge": "vm.deleted",
-    "instance.migrate": "vm.migrated", "instance.auto_balance": "vm.migrated", "instance.recover_crash": "vm.recovered", "instance.restart_here": "vm.recovered", "instance.restart_elsewhere": "vm.recovered",
+    "instance.migrate": "vm.migrated", "instance.auto_balance": "vm.migrated", "instance.recover_crash": "vm.recovered", "instance.restart_here": "vm.recovered", "instance.restart_elsewhere": "vm.recovered", "instance.restart_frozen": "vm.recovered", "instance.try_elsewhere": "vm.migrated",
     "instance.start": "vm.started", "instance.start_elsewhere": "vm.recovered", "instance.shutdown": "vm.stopped", "instance.force_off": "vm.stopped",
     "instance.reboot": "vm.restarted", "instance.restart": "vm.restarted", "instance.rename": "vm.changed",
     "instance.fix_settings": "vm.changed", "disk.move": "vm.changed", "backup.create": "backup.done", "backup.restore_over": "backup.restored",
     "patches.install": "vm.patched", "snapshot.create": "snapshot.taken", "snapshot.delete": "snapshot.taken", "snapshot.revert": "snapshot.reverted",
 }
 FAILED = {
-    "instance.migrate": "vm.migration_failed", "instance.auto_balance": "vm.migration_failed", "instance.recover_crash": "vm.fault", "instance.restart_here": "vm.fault", "instance.restart_elsewhere": "vm.fault", "instance.start_elsewhere": "vm.fault",
+    "instance.migrate": "vm.migration_failed", "instance.auto_balance": "vm.migration_failed", "instance.recover_crash": "vm.fault", "instance.restart_here": "vm.fault", "instance.restart_elsewhere": "vm.fault", "instance.restart_frozen": "vm.fault", "instance.try_elsewhere": "vm.migration_failed", "instance.start_elsewhere": "vm.fault",
     **dict.fromkeys(("backup.create", "backup.verify", "backup.test", "backup.copy", "backup.restore", "backup.restore_over"), "backup.failed"),
     **dict.fromkeys(("snapshot.create", "snapshot.delete", "snapshot.revert"), "snapshot.failed"),
 }

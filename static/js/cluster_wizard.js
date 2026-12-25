@@ -22,6 +22,13 @@
         for (const box of hosts) box.setCustomValidity('');
         (alone[0] || unknown[0])?.setCustomValidity(text);
     }
+    // a side is chosen for each host only in a redundancy group
+    const kind = form.elements.redundancy;
+    function sides() {
+        for (const cell of form.querySelectorAll('[data-side-of]')) cell.hidden = !kind.value;
+    }
+    kind.addEventListener('change', sides);
+    sides();
     form.addEventListener('change', look);
     look();
 })();

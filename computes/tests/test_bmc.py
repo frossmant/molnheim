@@ -155,7 +155,7 @@ class LossTests(TestCase):
 
     def test_the_policy_and_remote_restart_of_single_vms(self):
         cluster = Cluster.of(self.a)
-        url, balance = reverse("cluster_focus", args=[cluster.pk]), reverse("balance") + f"?site={cluster.datacenter}&customer=&cluster=lab"
+        url, balance = reverse("cluster_focus", args=[cluster.pk]), reverse("availability") + f"?site={cluster.datacenter}&customer=&cluster=lab"
         self.ask(0)
         self.assertEqual(len(self.a.loss["stuck"]), 3)
         self.assertContains(self.client.get(reverse("attention")), "Change the cluster policy")

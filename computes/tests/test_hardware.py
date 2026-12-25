@@ -86,7 +86,7 @@ User Access: private-account
 """
         data = {"readings": parse(text), "controller": controller(text)}
         self.assertEqual(len(data["readings"]), 2)
-        self.assertEqual(data["readings"][0]["status"], "BelowCrit")
+        self.assertEqual((data["readings"][0]["status"], data["readings"][0]["value"], data["readings"][0]["alarm"]), ("No reading", None, False))
         self.assertNotIn("private-account", str(data))
         self.assertEqual(data["controller"]["Power-on hours"], "2786")
         record(self.host, {}, data)
@@ -95,7 +95,8 @@ User Access: private-account
         self.assertIn("4600.0 RPM", out.getvalue())
         self.client.force_login(get_user_model().objects.create_superuser("operator", "ops@example.org", "test"))
         page = self.client.get("/", {"host": "all"})
-        self.assertContains(page, "BelowCrit")
+        self.assertContains(page, "No reading")
+        self.assertNotContains(page, "BelowCrit")
         self.assertContains(page, "Failover")
         from django.urls import reverse
         from unittest.mock import PropertyMock
@@ -103,7 +104,7 @@ User Access: private-account
             Compute, "connection_error", new_callable=PropertyMock, return_value="offline"
         ):
             page = self.client.get(reverse("compute_diagnostics", args=[self.host.pk]))
-            self.assertContains(page, "BelowCrit")
+            self.assertContains(page, "No reading")
 
     def test_sdr_fru_and_sel(self):
         text = """@ipmitool
@@ -121,7 +122,8 @@ Overflow : false
 Cooling/Fan Fault : true
 """
         self.assertEqual(len(parse(text)), 4)
-        self.assertEqual([r["name"] for r in parse(text) if r["alarm"]], ["MB_10G Temp"])
+        self.assertEqual([r["name"] for r in parse(text) if r["value"] is None], ["MB_10G Temp"])
+        self.assertFalse([r["name"] for r in parse(text) if r["alarm"]])
         info = controller(text)
         self.assertEqual(info["SEL entries"], "11")
         self.assertEqual(info["Board manufacturer"], "Supermicro")
@@ -173,3 +175,79 @@ END
         self.assertEqual(len(info["Capabilities"].split(", ")), 7)
         self.assertFalse(faults(info))
         self.assertTrue(faults({"BMC available": "no"}))
+
+    def test_only_a_temperature_of_nothing_is_no_reading(self):
+        text = """ipmiutil sensor version 3.19
+00cd SDR Full 01 01 20 a 01 snum 0d Inlet Temp = 02 BelowCrit 2.00 degrees C
+02a2 SDR Full 01 01 20 a 04 snum 43 FAN3 = 00 BelowCrit 0.00 RPM
+"""
+        self.assertEqual([r["name"] for r in parse(text) if r["alarm"]], ["Inlet Temp", "FAN3"])
+
+    def test_the_alarm_of_a_sensor_that_is_not_there_ends(self):
+        from instances.models import HostAlarm
+
+        reading = {"status": "BelowCrit", "source": "ipmiutil", "name": "MB_10G Temp", "value": 0.0, "unit": "°C", "high": 85, "alarm": True}
+        record(self.host, {}, {"readings": [reading]})
+        self.assertTrue(HostAlarm.objects.filter(resolved_at=None).exists())
+        record(self.host, {}, {"readings": parse("@ipmiutil\n00cd SDR Full 01 snum 0d MB_10G Temp = 00 BelowCrit 0.00 degrees C\n")})
+        self.assertFalse(HostAlarm.objects.filter(resolved_at=None).exists())
+        self.assertIsNone(HostSample.objects.last().temperature)
+
+    MODULES = """@modules
+== eth0
+        Module temperature                        : 55.11 degrees C / 131.20 degrees F
+        Module temperature high warning threshold : 73.00 degrees C / 163.40 degrees F
+== eth1
+        Module temperature                        : 74.50 degrees C / 166.10 degrees F
+        Module temperature high warning threshold : 73.00 degrees C / 163.40 degrees F
+== eth2
+        Module temperature                        : 52.00 degrees C / 125.60 degrees F
+"""
+
+    def test_network_modules(self):
+        rows = parse(SAMPLE + self.MODULES + "@ipmiutil\n000e SDR Full 01 39 20 sensnum 30 Board Temp = 1d OK 29.00 degrees C\n")
+        found = [(r["interface"], r["value"], r["high"], r["alarm"]) for r in rows if r["source"] == "ethtool"]
+        self.assertEqual(found, [("eth0", 55.11, 73, False), ("eth1", 74.5, 73, True), ("eth2", 52, 85, False)])
+        self.assertEqual(len(rows), 12)  # the other tools' readings are all there
+
+    def test_the_interfaces_page_shows_the_modules(self):
+        from django.contrib.auth import get_user_model
+        from django.urls import reverse
+
+        self.client.force_login(get_user_model().objects.create_superuser("operator", "ops@example.org", "test"))
+        record(self.host, {}, {"readings": parse(self.MODULES)})
+        nic = {"type": "ethernet", "mac": "00:00:00:00:00:01", "mtu": 1500, "speed": 10000, "link": "up", "members": []}
+        with patch("interfaces.views.wvmInterfaces") as conn, patch("interfaces.views.networks_by_device", return_value={}):
+            conn.return_value.can_change_interfaces.return_value = False
+            conn.return_value.get_ifaces_info.return_value = [{**nic, "name": "eth0"}, {**nic, "name": "eth9"}]
+            page = self.client.get(reverse("interfaces", args=[self.host.pk]))
+        self.assertContains(page, "55.1 °C")
+        self.assertContains(page, "max 73 °C")
+        self.assertContains(page, "Module temperature", count=2)
+
+    def test_the_remote_script_reads_modules(self):
+        import os
+        import subprocess
+        import tempfile
+        from pathlib import Path
+        from computes.hardware import REMOTE
+
+        with tempfile.TemporaryDirectory() as folder:
+            net = Path(folder, "net")
+            for name in ("eth0", "eth1", "vf0"):
+                (net / name / "device").mkdir(parents=True)
+            (net / "vf0" / "device" / "physfn").mkdir()
+            tool = Path(folder, "ethtool")
+            tool.write_text("""#!/bin/sh
+[ "$2" = eth1 ] && exit 1
+echo "        Identifier : 0x03 (SFP)"
+echo "        Vendor SN : hidden"
+echo "        Module temperature                        : 55.11 degrees C / 131.20 degrees F"
+echo "        Module temperature high alarm threshold   : 78.00 degrees C / 172.40 degrees F"
+echo "        Module temperature high warning threshold : 73.00 degrees C / 163.40 degrees F"
+""")
+            os.chmod(tool, 0o755)
+            script = REMOTE.replace("/sys/class/net", str(net)).replace("PATH=", f"PATH={folder}:")
+            out = subprocess.run(["sh", "-s"], input=script, text=True, capture_output=True, check=True).stdout
+        self.assertEqual([(r["interface"], r["value"], r["high"]) for r in parse(out) if r["source"] == "ethtool"], [("eth0", 55.11, 73)])
+        self.assertNotIn("hidden", out)

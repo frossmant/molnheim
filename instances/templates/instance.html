@@ -35,7 +35,7 @@
             <div class="d-flex flex-wrap flex-sm-nowrap justify-content-between align-items-start gap-2">
                 <div class="flex-grow-1" style="min-width: 0;">
                     <div class="d-flex flex-wrap align-items-center gap-2">
-                        <img id="guest-os-icon" hidden width="24" height="24" alt="">
+                        <img id="guest-os-icon" data-kept="{{ instance.uuid }}" hidden width="24" height="24" alt="">
                         <h1 class="h4 mb-0 text-break" id="vm-name">{{ instance.name }}</h1>
                         {% vm_state instance.status as state %}
                         <span class="vm-state vm-state-{{ state.1 }}">{{ state.0 }}</span>

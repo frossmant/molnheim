@@ -4,6 +4,7 @@ from django.http import HttpResponseRedirect
 from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 from libvirt import libvirtError
+from computes.hardware import module_temperatures
 from computes.models import Compute
 from instances.models import Instance
 from interfaces.forms import AddInterface
@@ -24,8 +25,10 @@ def interfaces(request, compute_id):
         defined_names = [iface["name"] for iface in ifaces_all]
         changeable = conn.can_change_interfaces()
         used_by = networks_by_device(conn.wvm)
+        temperatures = module_temperatures(compute)
         for iface in ifaces_all:
             iface["networks"] = used_by.get(iface["name"], [])
+            iface["module"] = temperatures.get(iface["name"])
         # the list by type, in libvirt's four, a type the host has none of left out
         iface_groups = [(title, [iface for iface in ifaces_all if iface["type"] == kind])
                         for kind, title in (("bridge", _("Bridges")), ("bond", _("Bonds")),
@@ -69,6 +72,7 @@ def interfaces(request, compute_id):
             # read from the host itself (no interface driver in its libvirt): hostifaces
             "ifaces_from_host": any(iface.get("from_host") is True for iface in ifaces_all),
             "iface_groups": iface_groups,
+            "temperatures": temperatures,
             "changeable": changeable,
             "form": form,
             "if_kind": if_kind,
@@ -128,6 +132,7 @@ def interface(request, compute_id, iface):
             "info": info,
             "state": state,
             "networks": networks,
+            "module": module_temperatures(compute).get(iface),
             "vms": vms,
         })
     except libvirtError as lib_err:

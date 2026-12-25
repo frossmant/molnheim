@@ -15,3 +15,14 @@
     });
     if (backups && location.hash === '#backups') bootstrap.Modal.getOrCreateInstance(backups).show();
 })();
+
+// The guest's logo, as the page last showed it: the guest is not asked while a job holds the VM.
+(() => {
+    const icon = document.getElementById('guest-os-icon');
+    try {
+        const [src, label] = JSON.parse(sessionStorage.getItem('os-icon:' + icon.dataset.kept));
+        icon.alt = icon.title = label;
+        icon.onload = () => { icon.hidden = false; };
+        icon.src = src;
+    } catch { /* not seen before */ }
+})();

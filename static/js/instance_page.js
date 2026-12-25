@@ -17,6 +17,8 @@
             guestIcon.alt = guestIcon.title = data.label;
             guestIcon.onload = function () { guestIcon.hidden = false; };
             guestIcon.src = data.src;
+            // the page shows it while a job holds the VM too, when the guest is not asked
+            try { sessionStorage.setItem("os-icon:" + guestIcon.dataset.kept, JSON.stringify([data.src, data.label])); } catch { /* no storage */ }
         });
     }
 

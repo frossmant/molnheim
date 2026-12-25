@@ -75,6 +75,11 @@
                 <span class="text-body-secondary">{% trans "Speed" %}</span><span>{{ info.speed }} Mb/s</span>
             </li>
             {% endif %}
+            {% if module %}
+            <li class="list-group-item d-flex justify-content-between align-items-baseline gap-3">
+                <span class="text-body-secondary">{% trans "Module temperature" %}</span><span{% if module.alarm %} class="text-danger-emphasis fw-semibold text-end"{% else %} class="text-end"{% endif %}>{{ module.value|floatformat }} °C <span class="text-body-secondary fw-normal text-nowrap">{% blocktrans with limit=module.high|floatformat %}max {{ limit }} °C{% endblocktrans %}</span></span>
+            </li>
+            {% endif %}
             {% if info.stp %}
             <li class="list-group-item d-flex justify-content-between align-items-baseline gap-3">
                 <span class="text-body-secondary">{% trans "Spanning tree" %}</span>

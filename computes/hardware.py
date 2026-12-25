@@ -2,8 +2,10 @@
 import os
 import re
 import subprocess
+from datetime import timedelta
 
 from django.core.exceptions import ValidationError
+from django.utils import timezone
 
 from computes.remote import ssh
 from vrtManager.connection import CONN_SSH
@@ -23,6 +25,15 @@ REMOTE = "export LC_ALL=C PATH=/usr/sbin:/usr/bin:/sbin:/bin\n" + TUNED + r"""
 if command -v sensors >/dev/null; then
     echo @sensors
     timeout 2 sensors 2>/dev/null | head -c 32768
+fi
+if command -v ethtool >/dev/null; then
+    echo @modules
+    timeout 3 sh -c 'for d in /sys/class/net/*/device; do
+        [ -e "$d/physfn" ] && continue
+        n=${d%/device}; n=${n##*/}
+        t=$(ethtool -m "$n" 2>/dev/null | grep -E "^[[:space:]]*Module temperature( high warning threshold)? *:") || continue
+        printf "%s\n" "== $n" "$t"
+    done' 2>/dev/null | head -c 8192
 fi
 ipmi=""
 if command -v ipmiutil >/dev/null; then
@@ -129,17 +140,45 @@ def faults(info):
     return result
 
 
+def modules(text):
+    """[(interface, °C, the module's own limit or None)] of the network modules (SFP+, QSFP) that measure themselves."""
+    found = []
+    for part in text.split("\n== ")[1:]:
+        name = part.partition("\n")[0].strip()
+        now = re.search(rf"^\s*Module temperature\s*:\s*({NUMBER}) degrees C", part, re.M)
+        high = re.search(rf"^\s*Module temperature high warning threshold\s*:\s*({NUMBER}) degrees C", part, re.M)
+        if now and re.fullmatch(r"[\w.@:-]{1,15}", name):
+            found.append((name, float(now[1]), float(high[1]) if high and float(high[1]) > 0 else None))
+    return found
+
+
+def module_temperatures(host):
+    """{interface: the reading of its network module} of the host's last sample, when that is recent."""
+    from instances.models import HostSample
+
+    if not enabled(host):
+        return {}
+    sample = HostSample.objects.filter(compute=host, at__gte=timezone.now() - timedelta(minutes=15)).order_by("-at").first()
+    return {r["interface"]: r for r in (sample.hardware.get("readings", []) if sample else []) if r.get("interface") and r["value"] is not None}
+
+
 def parse(text):
     rows = []
     source = chip = ""
     limit = int(os.getenv("MOLNHEIM_TEMPERATURE_THRESHOLD", "85"))
+    section = re.search(r"^@modules$(.*?)(?=^@|\Z)", text, re.M | re.S)
+    for name, value, high in modules(section[1]) if section else []:
+        high = min(limit, high) if high is not None else limit
+        alarm = value >= high
+        rows.append({"status": "Warning" if alarm else "Normal", "source": "ethtool", "name": f"{name} · Network module", "interface": name,
+                     "value": value, "unit": "°C", "high": high, "alarm": alarm})
     for line in text.splitlines():
         if len(rows) >= 128:
             break
         if line in ("@sensors", "@ipmitool", "@ipmiutil"):
             source = line[1:]
             continue
-        if line == "@summary":
+        if line in ("@summary", "@modules"):
             source = ""
             continue
         if line.startswith("ipmiutil sensor version"):
@@ -147,7 +186,7 @@ def parse(text):
             continue
         if not source or not line.strip() or len(line) > 512:
             continue
-        state = ""
+        state = raw_hex = ""
         alarm = False
         high = None
         if source == "sensors":
@@ -175,10 +214,10 @@ def parse(text):
             state = status if alarm else ""
             high = min((float(v) for v in parts[7:10] if re.fullmatch(NUMBER, v)), default=None)
         else:
-            header = re.search(r"(?:sensnum|snum)\s+\w+\s+(.+?)\s*=\s*\w+\s+(\S+)\s+(.+)", line, re.I)
+            header = re.search(r"(?:sensnum|snum)\s+\w+\s+(.+?)\s*=\s*(\w+)\s+(\S+)\s+(.+)", line, re.I)
             if not header:
                 continue
-            label, state, raw = header.groups()
+            label, raw_hex, state, raw = header.groups()
             if state.lower() in ("absent", "notavailable", "disabled"):
                 continue
             alarm = state.lower() not in ("ok", "normal")
@@ -187,6 +226,8 @@ def parse(text):
             continue
         value = float(match[1])
         unit = UNITS[match[2].lower()]
+        # a BMC lists a sensor its board does not have, and tells 0 °C of it: nothing measured, and no alarm
+        dead = source != "sensors" and unit == "°C" and value == 0 and not raw_hex.strip("0")
         if unit == "°C":
             high = min(limit, high) if high is not None else limit
         if high is not None and value >= high:
@@ -195,6 +236,8 @@ def parse(text):
         status = "Normal"
         if alarm:
             status = state if state.lower() not in ("", "ok", "normal") and re.fullmatch(r"[a-zA-Z_-]{1,24}", state) else "Warning"
+        if dead:
+            value, high, alarm, status = None, None, False, "No reading"
         rows.append({"status": status, "source": source, "name": name, "value": value, "unit": unit, "high": high, "alarm": alarm})
     return rows
 
@@ -216,7 +259,7 @@ def collect(host):
         return {}
     from computes import writeback
 
-    text, error = probe(host, writeback.READ + REMOTE, timeout=24)
+    text, error = probe(host, writeback.READ + REMOTE, timeout=26)
     if error:
         return {"error": error}
     rows = parse(text)

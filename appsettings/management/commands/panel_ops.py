@@ -64,7 +64,8 @@ class Command(BaseCommand):
                 for key, value in data.get("controller", {}).items():
                     self.stdout.write(f"  {key}  {value}")
                 for r in data.get("readings", []):
-                    self.stdout.write(f"  {r['name']}  {r['value']} {r['unit']}  {r['status']}")
+                    value = "" if r["value"] is None else f"  {r['value']} {r['unit']}"
+                    self.stdout.write(f"  {r['name']}{value}  {r['status']}")
             return
         failed = 0
         for host in hosts:

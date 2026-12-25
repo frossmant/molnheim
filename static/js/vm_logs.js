@@ -35,7 +35,8 @@
             if (!logs.length) return void note(words.empty);
             rows.replaceChildren(...logs.map(log => {
                 const vm = `VM ${words.name}: `;  // this page's VM: said once is enough
-                const message = cell(log.message.startsWith(vm) ? log.message.slice(vm.length) : log.message, 'log-message stack-first');
+                const said = log.message.startsWith(vm) ? log.message.slice(vm.length) : log.message;
+                const message = cell(said.charAt(0).toUpperCase() + said.slice(1), 'log-message stack-first');
                 const result = cell('', 'stack-corner');
                 const badge = document.createElement('span');
                 badge.className = log.failed ? 'badge text-bg-danger' : 'badge text-bg-light border';

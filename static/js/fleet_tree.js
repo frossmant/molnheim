@@ -543,6 +543,11 @@
         paint(link, vm.state, vm.warning, vm.differs && ['1','3'].includes(vm.state), {label: vm.activity,
             percent: parseInt(link.querySelector('[data-percent]').textContent, 10)});
     }
+    document.addEventListener('vm:progress', ({detail: {uuid, percent}}) => {
+        for (const link of guests) {
+            if (uuid && link.dataset.uuid === uuid && link.dataset.activity) link.querySelector('[data-percent]').textContent = Number.isFinite(percent) ? percent + '%' : '';
+        }
+    });
     // Delay guest-agent work until the pointer or keyboard focus settles.
     const preview = tree.querySelector('.tree-preview');
     const addressCache = new WeakMap();

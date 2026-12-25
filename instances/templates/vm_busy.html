@@ -9,8 +9,9 @@
   <div class="card-body p-3">
     <div class="d-flex flex-wrap flex-sm-nowrap justify-content-between align-items-start gap-2">
       <div style="min-width:0">
-        <div class="d-flex flex-wrap align-items-center gap-2"><h1 class="h4 mb-0 text-break" id="vm-name">{{ instance.name }}</h1>
-          {% if ran %}<span class="vm-state vm-state-success">{% trans "Running" %}</span>{% endif %}
+        <div class="d-flex flex-wrap align-items-center gap-2"><img id="guest-os-icon" data-kept="{{ instance.uuid }}" hidden width="24" height="24" alt="">
+          <h1 class="h4 mb-0 text-break" id="vm-name">{{ instance.name }}</h1>
+          {% if ran %}<span class="vm-state vm-state-success">{% trans "Active" %}</span>{% endif %}
           {% if instance.is_template %}<span class="badge text-bg-light border">{% trans "Template" %}</span>{% endif %}
           <span class="badge text-bg-secondary">{% trans "Read-only" %}</span>
           {% include 'common/tag_badges.html' with tags=instance.tags.all %}</div>
@@ -35,7 +36,7 @@
     </div>{% endif %}
   </div></div>{% endif %}
 </section>
-<div id="vm-job" data-stale="{% trans 'VM job status unavailable. Retrying automatically.' %}" role="status">{% include "vm_job_progress.html" %}</div>
+<div id="vm-job" data-uuid="{{ instance.uuid }}" data-stale="{% trans 'VM job status unavailable. Retrying automatically.' %}" role="status">{% include "vm_job_progress.html" %}</div>
 {% if show_details %}
 <div class="tab-content">
 <div class="tab-pane active" id="overview" role="tabpanel" aria-labelledby="overview-tab">

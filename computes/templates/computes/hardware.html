@@ -11,7 +11,7 @@
       <div class="table-responsive"><table class="table table-sm">
         <thead><tr><th>{% trans "Sensor" %}</th><th>{% trans "Source" %}</th><th>{% trans "Reading" %}</th><th>{% trans "Upper limit" %}</th><th>{% trans "Status" %}</th></tr></thead>
         <tbody>{% for s in selected.sample.hardware.readings %}
-        <tr {% if s.alarm %}class="table-warning"{% endif %}><th>{{ s.name }}</th><td>{{ s.source }}</td><td>{{ s.value }} {{ s.unit }}</td><td>{{ s.high|default_if_none:"—" }}</td><td>{{ s.status }}</td></tr>
+        <tr {% if s.alarm %}class="table-warning"{% endif %}><th>{{ s.name }}</th><td>{{ s.source }}</td><td>{% if s.value is None %}—{% else %}{{ s.value }} {{ s.unit }}{% endif %}</td><td>{{ s.high|default_if_none:"—" }}</td><td{% if s.value is None %} class="text-body-secondary" title="{% trans "The host's BMC lists this sensor and measures nothing with it. The board often does not have it." %}"{% endif %}>{% if s.value is None %}{% trans "No reading" %}{% else %}{{ s.status }}{% endif %}</td></tr>
         {% endfor %}</tbody>
       </table></div>
       {% endif %}

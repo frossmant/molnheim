@@ -132,7 +132,7 @@ def record(host, values, sensors=None):
     probed = sensors is not None
     sensors = sensors or {}
     readings = sensors.get("readings", [])
-    hottest = max((r["value"] for r in readings if r["unit"] == "°C"), default=None)
+    hottest = max((r["value"] for r in readings if r["unit"] == "°C" and r["value"] is not None), default=None)
     alarms = [r for r in readings if r["alarm"]]
     if alarms or sensors.get("error") or sensors.get("faults"):
         warnings.append("hardware")

@@ -40,6 +40,9 @@
                     const content = await response.text();
                     progress.hidden = false;
                     if (progress.innerHTML !== content) progress.innerHTML = content;
+                    // the inventory shows the same percentage, and would be up to half a minute behind
+                    document.dispatchEvent(new CustomEvent('vm:progress', {detail: {
+                        uuid: progress.dataset.uuid, percent: progress.querySelector('progress[value]')?.value}}));
                     const restart = progress.querySelector("[data-restarting]");
                     // Stop all live pollers and switch to the database-only page once.
                     if (workspace && !restart) return location.reload();

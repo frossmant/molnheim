@@ -726,10 +726,6 @@ html[data-panel-theme^="catppuccin-"] {
     --bs-info-text-emphasis: var(--bs-info);
     accent-color: var(--bs-primary);
 }
-html[data-panel-theme^="catppuccin-"] .table-warning {
-    --bs-table-color: var(--bs-body-color);
-    --bs-table-bg: color-mix(in srgb, var(--bs-warning) 16%, var(--bs-body-bg));
-}
 html[data-panel-theme^="catppuccin-"] progress { accent-color: var(--molnheim-progress); }
 html[data-panel-theme^="catppuccin-"] .ts-control,
 html[data-panel-theme^="catppuccin-"] .ts-dropdown {
@@ -1165,7 +1161,8 @@ html[data-density=compact] .molnheim-nav .nav-link { padding-block:.32rem; }
 #clone-dialog { --bs-modal-width:58rem; }
 .vm-operation .modal-dialog { max-width:min(var(--bs-modal-width),100vw); }
 .vm-operation .modal-body > .tab-pane { display:block; }
-.vm-operation .modal-body > .tab-pane > .card { border:0; }
+.vm-operation .modal-body > .tab-pane > .card { border:0; background:none; }  /* the dialog is its frame */
+.vm-operation .modal-body > .tab-pane > .card.card-body { padding:.25rem; }
 .vm-operation .modal-body > .tab-pane > .card > .card-body { padding:.25rem; }
 [data-advanced] > summary { color:var(--bs-link-color); font-weight:500; }
 
@@ -1669,3 +1666,13 @@ code { color:inherit; }
 .object-tabs > .dropdown .dropdown-toggle { background:none; }
 .vm-state-primary { --tone:var(--bs-primary); }
 .vm-state .job-state { display:inline-block; }
+
+/* a row that warns: readable in every theme. Bootstrap's is black on pale yellow, which the panel's own dark tables turned into black on black. */
+.table tr.table-warning, .table .table-warning {
+    --bs-table-color:var(--bs-body-color);
+    --bs-table-bg:color-mix(in srgb,var(--bs-warning) 16%,var(--bs-body-bg));
+    --bs-table-hover-color:var(--bs-body-color);
+    --bs-table-hover-bg:color-mix(in srgb,var(--bs-warning) 24%,var(--bs-body-bg));
+    --bs-table-border-color:var(--bs-border-color);
+    color:var(--bs-body-color);
+}

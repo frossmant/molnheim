@@ -4,6 +4,10 @@
 
 ### Fixes
 
+- Raise no alarm for a BMC temperature sensor that measures nothing: show "No reading".
+- Read the temperature of network modules (SFP+, QSFP), warn at the module's own limit, and show it on the host's interfaces.
+- Show a row that warns so that it can be read in the dark themes.
+- Keep a VM's state, logo and progress the same on its page and in the inventory during a job.
 - Show each action once in Recent activity, in plain words.
 - Show the state of hosts, jobs, backups and VMs with the same dot everywhere, and a page's buttons in one size.
 - List the hosts as the VMs are listed.

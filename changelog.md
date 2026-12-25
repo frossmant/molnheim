@@ -4,8 +4,10 @@
 
 ### Fixes
 
-- Give each cluster a focus: capacity (the default), remote restart or redundancy for its important VMs. Only the last two warn of VMs that fit on no other host, and remote restart wants an equal for each host.
-- Create a cluster in steps at the side of the page: name, focus, hosts, automation. Editing it and its hosts opens there too.
+- Give each cluster a policy: capacity scaling (the default) or high availability with an equal for each host. Each tells what happens in planned work and when a host crashes.
+- Turn on remote restart for single VMs: they are to have room on another host when theirs crashes, and get it first.
+- Save the UEFI settings and the TPM of these VMs in the panel, encrypted, so that they start on another host with them. Their settings show what is saved.
+- Create a cluster in steps at the side of the page: name, policy, hosts, automation. Editing it and its hosts opens there too.
 - Set the mail server in the panel or in `.env`, without encryption, with STARTTLS or with TLS, and send a test.
 - Check a web page, a port or a certificate in a VM, and tell when it fails and when it is back.
 - Mail last month's usage report on the first of each month, and read it through the API.

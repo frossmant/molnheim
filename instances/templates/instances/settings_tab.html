@@ -479,6 +479,15 @@
                             <button type="submit" class="btn btn-sm btn-primary">{% trans "Save" %}</button></div>
                         <p class="small text-body-secondary mb-0 mt-1" id="expires-help">{% trans "Its owners are told a week and a day before. On that day the VM is shut down. Nothing is deleted. Empty: no end." %}</p>
                     </form>{% endif %}
+                    {% if not instance.is_template %}<form class="border-top mt-3 pt-3" action="{% url 'instances:set_remote_restart' instance.id %}" method="post" data-save-changed>{% csrf_token %}
+                        <div class="form-check form-switch mb-1">
+                            <input class="form-check-input" type="checkbox" role="switch" name="remote_restart" value="1" id="remote-restart" aria-describedby="remote-restart-help"{% if instance.remote_restart %} checked{% elif not beside %} disabled{% endif %}>
+                            <label class="form-check-label" for="remote-restart">{% trans "Remote restart" %}</label>
+                        </div>
+                        <p class="small text-body-secondary mb-0" id="remote-restart-help">{% if not beside %}<span class="text-warning-emphasis">{% trans "Remote restart needs a second host in the cluster." %}</span> {% endif %}{% trans "When its host crashes, the VM stops, and you start it again on another host of the cluster. Health warns when it would not fit there." %}{% if available %} {% trans "The cluster policy is high availability: that goes for all its VMs, and those with remote restart get their room first." %}{% endif %}</p>
+                        {% if restart_state %}<ul class="list-unstyled small mt-2 mb-0" id="restart-state">{% for good, text in restart_state %}<li class="{% if not good %}text-warning-emphasis{% endif %}">{% if good %}{% bs_icon 'check-circle' %}{% else %}{% bs_icon 'exclamation-triangle' %}{% endif %} {{ text }}</li>{% endfor %}</ul>{% endif %}
+                        <button type="submit" class="btn btn-sm btn-primary mt-2">{% trans "Save" %}</button>
+                    </form>{% endif %}
                     <form class="border-top mt-3 pt-3" action="{% url 'instances:set_protected' instance.id %}" method="post" data-save-changed>{% csrf_token %}
                         <div class="form-check form-switch mb-1">
                             <input class="form-check-input" type="checkbox" role="switch" name="protected" value="True" id="protected" aria-describedby="protected-help"

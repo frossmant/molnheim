@@ -46,7 +46,7 @@
     });
     // a menu of the bar opens on its text box
     form.addEventListener("shown.bs.dropdown", function (event) {
-        event.target.parentElement.querySelector("input[type='text'], .dropdown-menu select").focus();
+        event.target.parentElement.querySelector("input[type='text'], .dropdown-menu select, .dropdown-menu button")?.focus();
     });
     shown.addEventListener("change", function () {
         var choose = shown.checked;
@@ -120,8 +120,8 @@
             if (!box.checked) continue;
             const data = box.dataset;
             const label = [data.vmName, data.vmHost].filter(Boolean).join(" · ");
-            // Tags and groups only change panel metadata.
-            const metadata = action.startsWith("tag_") || action.startsWith("group_");
+            // these only change what the panel keeps of a VM
+            const metadata = /^(tag|group|restart)_/.test(action);
             if (!metadata && (data.blocked || !data.actions.split(" ").includes(action))) {
                 skipped.push({label, why: data.blocked || reason(action, data)});
             } else {

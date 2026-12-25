@@ -314,7 +314,7 @@ The worker keeps each running VM's CPU, memory, disk and network use: every five
 
 **Health → Resource forecast** draws a straight line through the mean of each day and tells where it leads in 30, 90 and 180 days, for processors, memory, storage and network. **Physical** is about the hosts: start with everything and go down to an organization, a site, a cluster, a host and a storage pool. **Logical** is about the VMs: down to a VM group and a VM, whose pages show what it was given, its mean, its busiest hour and its highest reading. It needs seven days of readings first, and it does not know of what you plan.
 
-- Hosts count by their size. A cluster for remote restart also shows how full the others would be without its largest host.
+- Hosts count by their size. A cluster for high availability also shows how full the others would be without its largest host.
 - Each storage pool has a page of its own. Where there are eight or fewer, their graphs are on the Storage page too.
 - A volume that several hosts or several pools share counts once.
 - Network shows what the VMs move, and for hosts with [hardware monitoring](#hardware-monitoring-over-ssh) the use of each physical port.
@@ -368,17 +368,22 @@ The names begin with `molnheim_`: for example `molnheim_host_up`, `molnheim_vm_c
 
 ### Cluster availability and balancing
 
-Each cluster has a **Focus**: what is to go on when one of its hosts fails. **Create cluster** in the inventory's menu asks for it, after the name and before the hosts. Later you change it under **Edit cluster** or on **Infrastructure → Cluster → Balance**.
+Each cluster has a **policy**: which VMs are to have room on the other hosts. **Create cluster** in the inventory's menu asks for it, after the name and before the hosts. Later you change it under **Edit cluster** or on **Infrastructure → Cluster → Balance**.
 
-| Focus | What the panel does |
-| --- | --- |
-| **Capacity** (default) | The hosts may be filled. Health does not tell of VMs that fit nowhere else. The VMs of a failed host wait until it is back, or until you make room |
-| **Remote restart** | When a host fails, you start its VMs again on the others (**Start its VMs on another host** on its page). They are down until then, so this is not high availability. Health warns when some do not fit, and Balance and the forecast show the room without the largest host |
-| **Redundancy** | The important VMs, those with the tags you choose, are to fit on the other hosts. Health warns only of those. When a host has failed, they get their room first |
+| Cluster policy | Room and hosts | Planned work | A host crashes |
+| --- | --- | --- | --- |
+| **Capacity scaling** (default) | The hosts may be filled, and may differ | VMs move live as far as there is room | Its VMs stop and wait until it is back. Those with **Remote restart** are to have room on another host, where you start them again |
+| **High availability** | Every VM is to have room on the other hosts. Each host needs an equal | A host can be emptied: its VMs move live to the others without a stop | Its VMs stop all the same. You start them again on the other hosts |
 
-For remote restart every host needs an equal: another of the cluster with as many CPUs and the same memory, which can take all that it carried. Two hosts of 2 TiB and two of 4 TiB will do; two of 2 TiB and one of 4 TiB will not. A difference of up to 2% of the memory counts as equal, as the firmware keeps a part. The panel refuses the focus, or a change of the cluster's hosts, where one would be left without. If it happens in another way, such as a new host added in its own form, **Health → Needs attention** tells you. The hosts of the other two may differ.
+**Remote restart** is turned on for single VMs: in the VM's **Settings → General**, or for several at once in the VM list. It needs a second host in the cluster. Under capacity scaling only these VMs are checked, and they are chosen already when you start the VMs of a lost host elsewhere. When room is short they get it first, under both policies.
 
-**If this host fails** on a host's page works for all three. Alarms of a host that is short of memory or does not answer stay too.
+No policy keeps a VM running when its host crashes: high availability here means that planned work, such as patching a host, does not stop the VMs. After a crash you use **Start its VMs on another host** on the page of the host; see [If a host fails](#if-a-host-fails). A VM that cannot move live, as one with a device of the host passed through, stops for planned work too.
+
+The panel does not hold memory back: Health warns when VMs that are to have room on the other hosts would not fit there. With high availability, Balance and the forecast also show the room without the largest host.
+
+For high availability every host needs an equal: another of the cluster with as many CPUs and the same memory, which can take all that it carried. Two hosts of 2 TiB and two of 4 TiB will do; two of 2 TiB and one of 4 TiB will not. A difference of up to 2% of the memory counts as equal, as the firmware keeps a part. The panel refuses the policy, or a change of the cluster's hosts, where one would be left without. If it happens in another way, such as a new host added in its own form, **Health → Needs attention** tells you.
+
+**If this host fails** on a host's page works for both. Alarms of a host that is short of memory or does not answer stay too.
 
 On the same page, an administrator can enable each policy separately. Both start disabled. The worker checks enabled clusters every five minutes and submits actions as jobs under the administrator who saved the policy. Review the jobs and alarms after enabling either option.
 
@@ -422,13 +427,24 @@ These checks do not replace switching the power off: an idle VM may not write fo
 
 **With a BMC** (IPMI over the network), the panel switches the power itself. Write the BMC's address, login and password under **Advanced** in the host's form. The page then shows whether the BMC answers, and once the host is lost it offers **Switch the host off**, at once, as if its cable were pulled. No VM starts elsewhere while the BMC says that the host is on. When it says that the host is off, you no longer have to confirm it. A BMC that does not answer, as when the whole host has no power, leaves that to you. The BMC's user needs the operator or administrator role, and IPMI over LAN turned on. IPMI's own protection is weak: keep the BMC on a management network the panel reaches. Its password is kept in the panel's database, as the hosts' passwords are, and is not shown again.
 
-A VM with an emulated TPM starts with the TPM of its newest backup, which the new host must be able to read. What the guest put in its TPM since that backup is gone. Windows may ask for its BitLocker recovery key, so have it at hand. A VM with such a TPM and no backup of it, a host device, an encrypted disk or a disk that is no file cannot be started elsewhere, and one with UEFI starts with new UEFI settings unless they are on the shared storage. It starts with its settings as last read, a new console password, and without media the new host does not have.
+**What a VM starts with.** When its host is gone, so are the files that define the VM there. The panel keeps them itself:
+
+| What | Of which VMs | When it is read |
+| --- | --- | --- |
+| Its settings (the libvirt XML), without the console's password | All | When a host is added, about every five minutes, and after a change in the panel. The last 50 versions are kept |
+| Its UEFI settings (NVRAM) and what its TPM holds | Those with **Remote restart**, and all in a cluster for high availability | Within about a minute after you turn it on, then every 15 minutes |
+
+The second row is read over SSH from `/var/lib/libvirt/qemu/nvram` and `/var/lib/libvirt/swtpm`, so the SSH user must be root or may use `sudo` without a password. It is kept in the panel's database, encrypted as the [stored passwords](#stored-passwords) are, and deleted when the VM no longer needs it. A TPM can hold the keys of an encrypted disk: guard the panel and its backups accordingly. The switch **Remote restart** in the VM's settings shows what is saved and what is missing.
+
+You do nothing for this but turn the switch on. A VM that never started has no such files yet: nothing is missing, and it starts elsewhere as a new one would.
+
+A VM without such a copy takes the TPM of its newest backup, as does one whose backup is newer than the copy. What the guest put in its TPM since is gone, so have the BitLocker recovery key of a Windows VM at hand. A VM with a TPM and neither copy nor backup, a host device, an encrypted disk or a disk that is no file cannot be started elsewhere. Without a copy of its UEFI settings it starts with new ones. It gets a new console password, and no media that the new host does not have. The disks are never copied: they must be on storage that both hosts reach.
 
 The lost host is put in maintenance. **Keep it away from the shared storage when you start it again**, until the panel reaches it: libvirt starts VMs with autostart as soon as the host boots. Once it answers, the panel turns off the autostart of the VMs that moved, tells at once if one runs on both hosts, and offers to remove the old copies. Their disks stay.
 
 The inventory warning triangle identifies an external snapshot limitation detected during host sampling. Open the VM to check its current disk definitions. A qcow2 format alone does not establish a file-backed disk.
 
-Once a day the panel asks this of every host whose cluster has at least two and is not [for capacity](#cluster-availability-and-balancing), while all of them answer and none is in maintenance. **Health → Needs attention** then lists a host with running VMs that fit on no other, and why is behind **See why**. It asks again each hour while there are some. **Acknowledge** hides a host until other VMs of it no longer fit.
+Once a day the panel asks this of every host whose cluster has at least two and is for [high availability](#cluster-availability-and-balancing) or has VMs with remote restart, while all of them answer and none is in maintenance. **Health → Needs attention** then lists a host with running VMs that fit on no other, and why is behind **See why**. It asks again each hour while there are some. **Acknowledge** hides a host until other VMs of it no longer fit.
 
 ### Hardware monitoring over SSH
 

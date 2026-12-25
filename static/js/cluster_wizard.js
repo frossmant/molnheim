@@ -1,8 +1,7 @@
-// A new cluster's steps (vm_wizard.js moves between them): the tag that only redundancy has, and the equal that each host needs for remote restart
+// A new cluster's steps (vm_wizard.js moves between them): the equal that each host needs for high availability
 // (computes.focus.equal; the server checks it again).
 (() => {
     const form = document.getElementById('cluster-wizard');
-    const tags = document.getElementById('cluster-tags'), tag = document.getElementById('cluster-tag');
     const hint = document.getElementById('hosts-equal'), told = document.getElementById('hosts-alone');
     const hosts = [...form.querySelectorAll('[name=hosts]')];
     const name = box => box.labels[0].textContent.trim();
@@ -11,9 +10,7 @@
         return one.dataset.cpus === other.dataset.cpus && Math.abs(a - b) <= Math.max(a, b) * 0.02;
     }
     function look() {
-        const goal = form.elements.goal.value, high = goal === 'all';
-        tags.hidden = tag.disabled = goal !== 'vital';
-        tag.required = goal === 'vital';
+        const high = form.elements.goal.value === 'all';
         hint.hidden = !high;
         const chosen = hosts.filter(box => box.checked), known = chosen.filter(box => box.dataset.memory);
         const unknown = high ? chosen.filter(box => !box.dataset.memory) : [];

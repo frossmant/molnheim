@@ -12,6 +12,7 @@ from accounts.models import Role
 from accounts.rights import VM_RIGHTS, create_places, groups_with, sees_all, visible_vms, vm_rights
 from admin.decorators import superuser_only
 from appsettings.settings import app_settings
+from computes import focus
 from computes import inventory as fleet_tree
 from computes.forms import TagsForm
 from computes.models import Compute, Tag
@@ -55,7 +56,7 @@ from vmbackups.utils import backup_problem, vm_tab
 
 from .. import cloudinit
 from .. import usage as vm_usage
-from .. import utils, wastebasket
+from .. import restart_copy, utils, wastebasket
 from ..api.serializers import DestroyOptionsSerializer
 from ..forms import ConsoleForm
 from ..snapshot_review import note_review
@@ -615,6 +616,8 @@ def _instance_page(request, pk, instance, compute, restart_context=None):
         "userinstances": userinstances,
         "can_see_details": "details" in rights,
         # the notifications under the overview's meters (instances/notifications.html)
+        "beside": focus.beside(compute) if request.user.is_superuser else [], "available": focus.available(compute),
+        "restart_state": restart_copy.state(instance) if request.user.is_superuser and not instance.is_template and (instance.remote_restart or focus.available(compute)) else [],
         "service_checks": instance.service_checks.all(),
         "notice_count": len(recommendations) + bool(agent_issue) + show_snapshot_warning
         + bool("details" in rights and not instance.is_template and instance.config_drift),
@@ -1374,6 +1377,20 @@ def set_protected(request, pk):
     return _moved(request, pk) if moved else _back(request, pk, "options")
 
 
+@require_POST
+@superuser_only
+@serialize_instance_mutation
+def set_remote_restart(request, pk):
+    """Whether the VM is one to start again on another host when its own crashes."""
+    instance = get_instance(request.user, pk)
+    on = bool(request.POST.get("remote_restart"))
+    if on and (instance.is_template or len(focus.beside(instance.compute)) < 1):
+        messages.error(request, _("Remote restart needs a second host in the cluster."))
+    else:
+        focus.set_restart(request, [instance], on)
+    return _back(request, pk, "options")
+
+
 # Public view names used by the URL router and REST API.
 from .creation import (
     in_maintenance as in_maintenance,
@@ -1419,6 +1436,7 @@ from .bulk import (
     bulk_group as bulk_group,
     bulk_owner as bulk_owner,
     bulk_tag as bulk_tag,
+    bulk_restart as bulk_restart,
     bulk_power as bulk_power,
     bulk_snapshot as bulk_snapshot,
 )

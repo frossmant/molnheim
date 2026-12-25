@@ -9,9 +9,9 @@ from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
 
-from computes import bmc, lost
+from computes import bmc, focus, lost
 from computes.forms import HostForm
-from computes.models import Cluster, Compute, Tag
+from computes.models import Cluster, Compute
 from instances.models import HostSample, Instance, SavedConfig
 from logs.models import Logs
 from vrtManager.util import OperationError
@@ -153,33 +153,39 @@ class LossTests(TestCase):
         self.ask((5 << 20) + 1)
         self.assertEqual([row["stuck"] for row in lost.unsafe()], [["vm1", "vm2"]])
 
-    def test_each_cluster_says_what_it_is_for(self):
+    def test_the_policy_and_remote_restart_of_single_vms(self):
         cluster = Cluster.of(self.a)
         url, balance = reverse("cluster_focus", args=[cluster.pk]), reverse("balance") + f"?site={cluster.datacenter}&customer=&cluster=lab"
         self.ask(0)
         self.assertEqual(len(self.a.loss["stuck"]), 3)
-        self.assertContains(self.client.get(reverse("attention")), "Change this for the cluster")
-        self.client.post(url, {"goal": "vital"})  # which ones?
+        self.assertContains(self.client.get(reverse("attention")), "Change the cluster policy")
+        self.client.post(url, {"goal": "vital"})  # no such one any more
         self.assertEqual(Cluster.of(self.a).goal, "all")
         self.client.post(url, {"goal": "full"})
         self.assertEqual(lost.unsafe(), [])
         with patch("computes.views.read_fleet") as read:
             lost.run()
             read.assert_not_called()
-        self.client.post(url, {"goal": "vital", "tag": ["Critical", "not a tag"]})
-        self.assertEqual(Cluster.of(self.a).goal, "full")
-        self.client.post(url, {"goal": "vital", "tag": "Critical"})
-        self.vms[2].tags.add(Tag.objects.get(name="critical"))
-        self.ask((5 << 20) + 1)  # room for one: the important one gets it
+        # one VM is to start elsewhere: only it is asked of, and it gets the room there is
+        self.client.post(reverse("instances:bulk_restart"), {"action": "restart_on", "vm": self.vms[2].pk})
+        self.ask((5 << 20) + 1)
         self.assertEqual((self.a.loss["all"], self.a.loss["stuck"]), (1, []))
         Compute.objects.update(loss={})
         self.ask(0)
         self.assertEqual(self.a.loss["stuck"], ["vm2"])
         with patch("computes.views.read_fleet", return_value=([], {}, [], {}, {}, {})):
-            self.assertContains(self.client.get(balance), '<option value="critical" selected>critical</option>', html=True)
+            self.assertContains(self.client.get(balance), reverse("instances:instance", args=[self.vms[2].pk]) + "#options")
+        self.client.post(reverse("instances:bulk_restart"), {"action": "restart_off", "vm": self.vms[2].pk})
+        self.assertEqual(lost.unsafe(), [])
+        self.assertEqual(list(focus.restarted([self.a])), [])
+        # it needs another host to start on
+        Compute.objects.filter(pk=self.b.pk).update(cluster="elsewhere")
+        page = self.client.post(reverse("instances:bulk_restart"), {"action": "restart_on", "vm": self.vms[2].pk}, follow=True)
+        self.assertContains(page, "Remote restart needs a second host in the cluster: vm2")
+        self.assertEqual(list(focus.restarted([self.a])), [])
         self.client.force_login(get_user_model().objects.create_user("plain"))
-        self.client.post(url, {"goal": "full"})
-        self.assertEqual(Cluster.of(self.a).goal, "vital")
+        self.client.post(url, {"goal": "all"})
+        self.assertEqual(Cluster.of(self.a).goal, "full")
 
     def test_a_host_that_is_away_changes_nothing(self):
         self.ask((5 << 20) + 1)

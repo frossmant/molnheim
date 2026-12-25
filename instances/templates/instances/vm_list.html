@@ -65,7 +65,7 @@
               data-running="{% trans 'Already running' %}" data-off="{% trans 'Already shut off' %}" data-suspended="{% trans 'Suspended: resume it instead' %}"
               data-stopping="{% trans 'Shutting down already' %}" data-nothing="{% trans 'Nothing to do: every chosen VM is skipped.' %}"
               data-changed="{% trans 'Selection changed. Review the VMs again.' %}">{% csrf_token %}{% submission_key %}
-            <input type="hidden" name="next" value="{{ request.path }}">
+            <input type="hidden" name="next" value="{{ request.get_full_path }}">
             <div class="d-flex flex-wrap align-items-center gap-1">
                 <span class="fw-semibold me-2" id="bulk-power-count" data-text="{% trans "%(count)s chosen" %}"
                       data-too-many="{% blocktrans with max=bulk_max %}%(count)s chosen: at most {{ max }} at once{% endblocktrans %}" data-max="{{ bulk_max }}" aria-live="polite"></span>
@@ -126,6 +126,14 @@
                         <datalist id="bulk-tag-names">{% for tag in tag_names %}<option value="{{ tag }}">{% endfor %}</datalist>
                         <button type="submit" class="btn btn-sm btn-primary" name="action" value="tag_add" formaction="{% url 'instances:bulk_tag' %}">{% trans "Add tag" %}</button>
                         <button type="submit" class="btn btn-sm btn-outline-secondary" name="action" value="tag_remove" formaction="{% url 'instances:bulk_tag' %}">{% trans "Remove tag" %}</button>
+                    </div>
+                </div>
+                <div class="dropup">
+                    <button type="button" class="btn btn-sm btn-outline-secondary btn-icon dropdown-toggle" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">{% trans "Remote restart" %}</button>
+                    <div class="dropdown-menu p-3" style="width:min(20rem,90vw)">
+                        <p class="small">{% trans "When a host crashes, these VMs are the ones to start again on another host." %}</p>
+                        <button type="submit" class="btn btn-sm btn-primary" name="action" value="restart_on" formaction="{% url 'instances:bulk_restart' %}">{% trans "Turn remote restart on" %}</button>
+                        <button type="submit" class="btn btn-sm btn-outline-secondary mt-1" name="action" value="restart_off" formaction="{% url 'instances:bulk_restart' %}">{% trans "Turn remote restart off" %}</button>
                     </div>
                 </div>
                 {% endif %}

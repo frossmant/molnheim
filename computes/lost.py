@@ -37,7 +37,7 @@ from vrtManager.connection import CONN_SSH
 from vrtManager.instance import HOST_DEVICES, wvmInstances
 from vrtManager.instance.migration import qemu_of
 
-from . import bmc
+from . import bmc, focus
 from .apart import Apart
 from .models import Cluster, Compute
 from .reach import Reach
@@ -106,6 +106,58 @@ def tpm_backup(uuid):
     return Backup.objects.filter(vm_uuid=uuid, state=Backup.READY, damage=[], files__role=BackupFile.TPM).order_by("-created_at").first()
 
 
+def tpm_for(conn, target, uuid):
+    """{name: contents} for the VM's TPM: as the panel copied it, or from a backup when that is newer or there is no copy."""
+    from instances.restart_copy import blank, tpm_of
+
+    if blank(uuid, "tpm"):
+        return {}
+    copy, backup = tpm_of(uuid), tpm_backup(uuid)
+    return copy[0] if copy and not (backup and backup.created_at > copy[1]) else tpm_of_backup(conn, target, uuid)
+
+
+def put_nvram(conn, target, uuid, xml):
+    """(the definition, the file made or None): writes the UEFI settings that the panel copied where libvirt looks for them. On storage that the
+    hosts share they are there already. A file of that name may be another VM's: then it gets one of its own."""
+    from instances.restart_copy import nvram_of, parts
+    from vmbackups.jobs import _owner
+    from vrtManager.backup import remove_files
+    from vrtManager.connection import NVRAM_DIR
+
+    path, copy = parts(xml)[0], nvram_of(uuid)
+    if not path or not copy:
+        return xml, None
+    try:
+        done = subprocess.run(ssh(target), input=f"stat -f -c %T {NVRAM_DIR}\n".encode(), stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=30)
+    except (OSError, subprocess.SubprocessError, ValidationError):
+        done = None
+    if done is None or not (kind := done.stdout.decode("ascii", "replace").strip()):
+        raise util.OperationError(gettext_noop("%(host)s could not be asked over SSH"), host=target.name)
+    if kind in SHARED:
+        return xml, None
+    name = path.rpartition("/")[2]
+    with conn._nvram_pool() as pool:
+        if name in pool.listVolumes():
+            stem, dot, end = name.rpartition(".")
+            name = f"{stem or end}-{uuid[:8]}{dot}{end if stem else ''}"
+            if name in pool.listVolumes():  # from an earlier stay of this VM
+                remove_files(pool, [name])
+        conn.upload_volume(pool, name, copy[0], owner=_owner(), mode="0600")
+    tree = etree.fromstring(xml)
+    node = tree.find("os/nvram")
+    if (source := node.find("source")) is not None:
+        source.set("file", f"{NVRAM_DIR}/{name}")
+    else:
+        node.text = f"{NVRAM_DIR}/{name}"
+    return etree.tostring(tree, encoding="unicode"), f"{NVRAM_DIR}/{name}"
+
+
+def tpm_kept(uuid):
+    from instances.restart_copy import blank, tpm_of
+
+    return blank(uuid, "tpm") or bool(tpm_of(uuid)) or tpm_backup(uuid)
+
+
 def tpm_of_backup(conn, target, uuid):
     """{name: contents} of the TPM's state in that backup, read on the host the VM is to start on."""
     from vmbackups.models import BackupFile
@@ -146,8 +198,8 @@ def stays(xml, uuid=""):
     tree = etree.fromstring(xml)
     if tree.xpath(HOST_DEVICES):
         return _("It uses a device of its host")
-    if tree.xpath("devices/tpm[backend/@type='emulator']") and not (uuid and tpm_backup(uuid)):
-        return _("What its TPM holds is on its host, and no backup has it")
+    if tree.xpath("devices/tpm[backend/@type='emulator']") and not (uuid and tpm_kept(uuid)):
+        return _("What its TPM holds is on its host, and neither the panel nor a backup has it")
     if tree.xpath("devices/disk/encryption | devices/disk/source/encryption | devices/disk/auth | devices/disk/source/auth"):
         return _("A disk needs a secret that is kept on its host")
     if any(disk.get("type") != "file" for disk in tree.findall("devices/disk") if disk.get("device", "disk") in ("disk", "lun")):
@@ -280,9 +332,11 @@ def _memory(xml):
     return 0 if node is None else int(node.text) // {"b": 1024, "bytes": 1024}.get(node.get("unit", "KiB"), 1) * {"MiB": 1024, "GiB": 1048576}.get(node.get("unit"), 1)
 
 
-def outlook(vms, running, peers, room, reach, alive=True, vital=None):
+def outlook(vms, running, peers, room, reach, alive=True, first=()):
     """Of a host's VMs those to tell of (while it is alive, those that run), each with ran, memory (KiB), why it goes nowhere or goes, the name
-    of the host it fits on, and choices. vital: the keys of those that get their room first. A host that does not answer is not asked: each of its VMs is checked as it starts."""
+    of the host it fits on, and choices. first: the keys of those that get their room before the others. A host that does not answer is not asked: each of its VMs is checked as it starts."""
+    from instances.restart_copy import blank, nvram_of, tpm_of
+
     names, rows, allowed, sizes, by_pk = {peer.pk: peer.name for peer in peers}, [], {}, [], {peer.pk: peer for peer in peers}
     for vm in vms:
         xml = latest_xml(vm)
@@ -306,19 +360,25 @@ def outlook(vms, running, peers, room, reach, alive=True, vital=None):
         else:
             allowed[vm.pk] = list(names)
         if vm.why is None:
-            if "<nvram" in xml:
+            nvram, tpm = nvram_of(vm.uuid), tpm_of(vm.uuid)
+            if "<nvram" in xml and not nvram and not blank(vm.uuid, "nvram"):
                 vm.notes.append(_("Starts with new UEFI settings: the old ones are on its host"))
-            if "<tpm" in xml and (backup := tpm_backup(vm.uuid)):
+            elif "<nvram" in xml and nvram:
+                vm.notes.append(_("Starts with its UEFI settings of %(time)s") % {"time": f"{timezone.localtime(nvram[1]):%Y-%m-%d %H:%M}"})
+            backup = tpm_backup(vm.uuid) if "<tpm" in xml else None
+            if "<tpm" in xml and tpm and not (backup and backup.created_at > tpm[1]):
+                vm.notes.append(_("Starts with its TPM of %(time)s") % {"time": f"{timezone.localtime(tpm[1]):%Y-%m-%d %H:%M}"})
+            elif backup:
                 vm.notes.append(_("Starts with the TPM of its backup of %(time)s. BitLocker may ask for its recovery key.") % {
                     "time": f"{timezone.localtime(backup.created_at):%Y-%m-%d %H:%M}"})
             if vm.ran:
                 sizes.append((vm.pk, vm.memory))
-    apart, first = Apart.read(), [row for row in sizes if vital and row[0] in vital]
-    plan = place(first, room, allowed, apart)
+    apart, ahead = Apart.read(), [row for row in sizes if row[0] in first]
+    plan = place(ahead, room, allowed, apart)
     left, memory = dict(room), dict(sizes)
     for vm, pk in plan.items():
         left[pk] -= memory[vm]
-    plan |= place([row for row in sizes if row not in first], left, allowed, apart)
+    plan |= place([row for row in sizes if row not in ahead], left, allowed, apart)
     for vm in rows:
         vm.goes, vm.choices = names.get(plan.get(vm.pk)), [(pk, names[pk], pk == plan.get(vm.pk)) for pk in allowed.get(vm.pk, ())]
         if vm.why is None and vm.ran and vm.goes is None:
@@ -337,7 +397,7 @@ def run():
     now, due = time.time(), []
     for cluster in Cluster.objects.all():
         members = [host for host in Compute.objects.filter(cluster=cluster.name) if cluster.contains(host)]
-        if len(members) < 2 or cluster.goal == Cluster.FULL:
+        if len(members) < 2 or cluster.goal == Cluster.FULL and not focus.restarted(members).exists():
             for host in members:
                 if host.loss:
                     Compute.objects.filter(pk=host.pk).update(loss={})
@@ -350,16 +410,16 @@ def run():
     cluster = min(due)[2]
     members, hosts, instances, _loads, room, _sizes = read_fleet(cluster=cluster)
     whole = len(hosts) == len(members) and not any(host.maintenance for host in members)
-    reach, vital = Reach(None), cluster.vital()
+    reach, first = Reach(None), set(focus.restarted(members).values_list("pk", flat=True))
     for host in members:
         if not whole:  # asked again in an hour, and what was found stays
             Compute.objects.filter(pk=host.pk).update(loss={**host.loss, "at": now if any(other.loss.get("stuck") for other in members) else now - ASKED + AGAIN})
             continue
         peers = [other for other in members if other.pk != host.pk and not other.read_only]
         vms = [vm for vm in instances if vm.compute_id == host.pk and not vm.is_template]
-        rows = outlook(vms, {vm.uuid for vm in vms if vm.info and vm.info[0] in (1, 2, 3)}, peers, {pk: left - OWN for pk, left in room.items()}, reach, vital=vital)
-        if vital is not None:
-            rows = [vm for vm in rows if vm.pk in vital]
+        rows = outlook(vms, {vm.uuid for vm in vms if vm.info and vm.info[0] in (1, 2, 3)}, peers, {pk: left - OWN for pk, left in room.items()}, reach, first=first)
+        if cluster.goal == Cluster.FULL:
+            rows = [vm for vm in rows if vm.pk in first]
         Compute.objects.filter(pk=host.pk).update(loss={"at": now, "all": len(rows), "stuck": sorted(vm.name for vm in rows if vm.goes is None)[:200]})
 
 
@@ -390,18 +450,18 @@ def failure(request, compute_id):
     if alive:
         read_list_rows(vms, [host])
     cluster = Cluster.of(host)
-    vital = cluster.vital() if cluster else None
-    rows = outlook(vms, running, peers, room, Reach(request), alive, vital)
+    first = {vm.pk for vm in vms if vm.remote_restart}
+    rows = sorted(outlook(vms, running, peers, room, Reach(request), alive, first), key=lambda vm: not vm.remote_restart)
+    # under capacity scaling only those with remote restart are to go on, where there are any
+    only = bool(first) and not (cluster and cluster.goal == Cluster.ALL)
     for vm in rows:
-        vm.vital = vital is not None and vm.pk in vital
-    if cluster and cluster.goal == Cluster.VITAL:
-        rows.sort(key=lambda vm: not vm.vital)
+        vm.chosen = vm.goes is not None and (vm.remote_restart or not only)
     since = lost_since(host)
-    asked = [vm for vm in rows if vm.ran and (vm.vital or not cluster or cluster.goal != Cluster.VITAL)]
+    asked = [vm for vm in rows if vm.ran and (vm.remote_restart or not only)]
     fit = sum(vm.goes is not None for vm in asked)
     old = list(LostStart.objects.filter(source=host, cleared_at=None).select_related("target").order_by("name"))
     return render(request, "computes/failure.html", {
-        "compute": host, "alive": alive, "vms": rows, "fit": fit, "all": len(asked), "cluster": cluster, "peers": [(peer.name, max(room[peer.pk], 0) * 1024) for peer in peers],
+        "compute": host, "alive": alive, "vms": rows, "fit": fit, "all": len(asked), "only": only, "wanted": only or cluster and cluster.goal == Cluster.ALL, "peers": [(peer.name, max(room[peer.pk], 0) * 1024) for peer in peers],
         "since": since, "power": power_of(host), "bmc": bmc.known(host), "ready": not alive and since is not None and timezone.now() - since >= GONE_FOR, "old": old})
 
 

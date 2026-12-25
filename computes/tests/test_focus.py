@@ -1,4 +1,4 @@
-"""What a cluster is for: the wizard that makes one, and the equal each host needs for remote restart."""
+"""What a cluster is for: the wizard that makes one, and the equal each host needs for high availability."""
 from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
@@ -38,11 +38,9 @@ class FocusTests(TestCase):
         one = Cluster.objects.get(name="one")
         self.assertEqual((one.goal, one.placement_rule, one.automation["recover"], one.automation["balance"]), ("full", "cpu", True, False))
         self.assertEqual(focus.members(one), [self.small])
-        self.make("two", "vital", self.large, tag="critical, db")
-        two = Cluster.objects.get(name="two")
-        self.assertEqual((two.goal, [tag.name for tag in two.vital_tags.all()], two.automation), ("vital", ["critical", "db"], {}))
-        for name, goal, more, text in (("one", "full", {}, "This cluster already exists."), ("x", "vital", {"tag": ""}, "Choose the tag"),
-                                       ("x", "other", {}, "Choose what the cluster is for."), (" ", "full", {}, "Write a name"), ("x", "full", {"place": "site=Fake"}, "Choose where")):
+        self.make("two", "full", self.large)
+        self.assertEqual(Cluster.objects.get(name="two").automation, {})
+        for name, goal, more, text in (("one", "full", {}, "This cluster already exists."), ("x", "other", {}, "Choose the policy of the cluster."), (" ", "full", {}, "Write a name"), ("x", "full", {"place": "site=Fake"}, "Choose where")):
             with self.subTest(text=text):
                 self.assertContains(self.make(name, goal, **more), text)
         self.assertFalse(Cluster.objects.filter(name="x").exists())
@@ -50,12 +48,12 @@ class FocusTests(TestCase):
         self.make("mine", "full")
         self.assertFalse(Cluster.objects.filter(name="mine").exists())
 
-    def test_remote_restart_needs_an_equal_for_each_host(self):
+    def test_high_availability_needs_an_equal_for_each_host(self):
         self.assertContains(self.make("ha", "all", self.small), "These have none: kvm00 (2048 GiB, 64 CPUs)")
         self.assertContains(self.make("ha", "all", self.small, self.twin, self.large), "These have none: kvm02 (4096 GiB, 64 CPUs)")
         slower = self.host("slower", 4096, cpus=32)
         self.assertContains(self.make("ha", "all", self.large, slower), "kvm02 (4096 GiB, 64 CPUs), slower (4096 GiB, 32 CPUs)")
-        self.assertContains(self.make("ha", "all", self.small, self.twin, self.host("unread", None)), "remote restart cannot be checked: unread")
+        self.assertContains(self.make("ha", "all", self.small, self.twin, self.host("unread", None)), "high availability cannot be checked: unread")
         self.assertFalse(Cluster.objects.filter(name="ha").exists())
         self.make("mixed", "full", slower)  # the others may differ
         self.make("ha", "all", self.small, self.twin, self.large, self.larger)

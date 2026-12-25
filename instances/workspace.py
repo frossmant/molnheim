@@ -518,13 +518,13 @@ def placement(request):
         if selected and duplicates.exists():
             form.add_error("cluster", _("This cluster already exists."))
         wanted = None
-        # the hosts it will have, in a cluster for remote restart
+        # the hosts it will have, in a cluster for high availability
         there = selected or duplicates.first()
         after = {host.pk: host for host in ([] if selected and mode != "edit" else focus.members(there) if there else [])} | {host.pk: host for host in members}
         try:
             if mode == "edit" and "goal" in data:
                 wanted = focus.chosen(data)
-            goal = wanted[0] if wanted else there.goal if there else Cluster.FULL
+            goal = wanted if wanted else there.goal if there else Cluster.FULL
             if mode != "edit" or goal != selected.goal:  # an old fault, which Health tells of, does not stop another change
                 focus.check(goal, list(after.values()))
         except forms.ValidationError as error:
@@ -542,7 +542,7 @@ def placement(request):
                         changes["placement_rule"] = data["placement_rule"]
                     Cluster.objects.filter(pk=selected.pk).update(**changes)
                     if wanted:
-                        focus.give(selected, *wanted)
+                        focus.give(selected, wanted)
                     for host in hosts:
                         if selected.contains(host) and host.pk not in member_ids:
                             with audit(request, host, f"Host {host.name}", f"remove from {selected}") as entry:

@@ -83,10 +83,9 @@ class Cluster(Model):
     """Named placement. Existing host and job records use the full placement tuple."""
     POLICIES = (("balanced", _("Balanced")), ("memory", _("Most free memory")),
                 ("cpu", _("Most free CPUs")), ("manual", _("Manual")))
-    FULL, ALL, VITAL = "full", "all", "vital"  # what is to go on when a host fails: nothing, every VM, or those with a tag (computes.focus)
-    GOALS = ((FULL, _("Capacity")), (ALL, _("Remote restart")), (VITAL, _("Redundancy")))
+    FULL, ALL = "full", "all"  # its policy: the VMs that are to have room on the other hosts are those with remote restart, or all (computes.focus)
+    GOALS = ((FULL, _("Capacity scaling")), (ALL, _("High availability")))
     goal = CharField(max_length=5, choices=GOALS, default=FULL, editable=False)
-    vital_tags = ManyToManyField(Tag, blank=True, related_name="+", editable=False)
     automation = JSONField(default=dict, editable=False)
     placement_rule = CharField(max_length=12, choices=POLICIES, default="balanced", editable=False)
     is_default = BooleanField(null=True, unique=True, editable=False)
@@ -113,12 +112,6 @@ class Cluster(Model):
     def of(cls, host):
         """The host's own, or None."""
         return cls.objects.filter(datacenter=host.site_name, customer=host.customer, name=host.cluster).first()
-
-    def vital(self):
-        """The keys of the VMs that are to go on, or None: all of them."""
-        from instances.models import Instance
-
-        return None if self.goal == self.ALL else set(Instance.objects.filter(tags__in=self.vital_tags.all()).values_list("pk", flat=True)) if self.goal == self.VITAL else set()
 
     def contains(self, host):
         return (self.datacenter, self.customer, self.name) == (host.site_name, host.customer, host.cluster)

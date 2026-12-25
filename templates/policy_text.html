@@ -1,0 +1,8 @@
+{# what a cluster's policy (computes.focus) means: in planned work, when a host crashes, and what it asks of the hosts #}
+{% load i18n %}{% if policy == "full" %}<span class="d-block">{% trans "The hosts may be filled. They may differ." %}</span>
+<span class="d-block"><strong>{% trans "Planned work:" %}</strong> {% trans "VMs move live to other hosts as far as there is room." %}</span>
+<span class="d-block"><strong>{% trans "A host crashes:" %}</strong> {% trans "Its VMs stop and wait until it is back. Only those with remote restart turned on are to have room on another host, where you start them again." %}</span>
+{% elif policy == "all" %}<span class="d-block">{% trans "Every VM is to have room on the other hosts. Each host needs an equal: another with the same memory and CPUs." %}</span>
+<span class="d-block"><strong>{% trans "Planned work:" %}</strong> {% trans "A host can be emptied: its VMs move live to other hosts without a stop." %}</span>
+<span class="d-block"><strong>{% trans "A host crashes:" %}</strong> {% trans "Its VMs stop all the same. You start them again on the other hosts." %}</span>
+{% endif %}

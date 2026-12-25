@@ -42,7 +42,7 @@ ADMIN = names("accounts", "user_instance_create user_instance_update user_instan
 """) | names("vmbackups", """
     index panel verify restore_disk policies policy_new policy targets target_new pools target
 """) | names("instances", """
-    flavors flavor_create flavor_delete bulk_tag bulk_owner add_owner set_protected set_expiry set_disk_limit set_tags
+    flavors flavor_create flavor_delete bulk_tag bulk_restart bulk_owner add_owner set_remote_restart set_protected set_expiry set_disk_limit set_tags
 """) | set("""
     appsettings computes balance add_host overview
     compute_diagnostics compute_sensor host_failure host_power compute_update compute_delete compute_maintenance compute_graph compute_capacity

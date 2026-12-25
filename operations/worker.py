@@ -453,6 +453,7 @@ def periodic():
             "computes.lost.run": "Check which VMs fit elsewhere if a host fails",
             "instances.wastebasket.run": "Empty the wastebasket",
             "instances.expiry.run": "Check VMs whose time is up",
+            "instances.restart_copy.run": "Save what VMs need to start on another host",
             "instances.services.run": "Check services in the VMs",
             "instances.usage_report.run": "Count what the VMs have, for the usage report",
             "instances.snooze.run": "Show hidden findings again",

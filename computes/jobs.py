@@ -6,7 +6,7 @@ from types import SimpleNamespace
 
 from django.core.exceptions import PermissionDenied
 from django.utils.translation import gettext_noop
-from libvirt import VIR_DOMAIN_UNDEFINE_KEEP_NVRAM, VIR_DOMAIN_UNDEFINE_TPM, VIR_ERR_NO_DOMAIN, libvirtError
+from libvirt import VIR_DOMAIN_UNDEFINE_KEEP_NVRAM, VIR_DOMAIN_UNDEFINE_NVRAM, VIR_DOMAIN_UNDEFINE_TPM, VIR_ERR_NO_DOMAIN, libvirtError
 from instances.models import Instance
 from vrtManager import util
 from vrtManager.connection import wvmConnect
@@ -380,21 +380,23 @@ class StartElsewhere(Kind):
         ctx.set_phase(gettext_noop("Checking that it runs nowhere"))
         since = lost.refuse_alive(vm.compute)
         xml = lost.ready(vm, lost.latest_xml(vm), target, since)
-        tpm = lost.tpm_of_backup(wvmConnect(target.hostname, target.login, target.type), target, vm.uuid) if "<tpm" in xml else {}
+        tpm = lost.tpm_for(wvmConnect(target.hostname, target.login, target.type), target, vm.uuid) if "<tpm" in xml else {}
         power = getattr(vm.compute, "power", None)
         autostart = power is not None and vm.uuid in power.autostart
         ctx.record_intent(starting=True)
         ctx.set_phase(gettext_noop("Starting the VM"))
         conn = wvmConnect(target.hostname, target.login, target.type)
-        if "<tpm" in xml:
+        if tpm:
             lost.put_tpm(conn, vm.uuid, tpm)
+        xml, nvram = lost.put_nvram(conn, target, vm.uuid, xml)
+        ctx.record_intent(nvram=bool(nvram))
         dom = conn.wvm.defineXML(xml)
         try:
             dom.create()
             if not lost.wait_started(dom):
                 raise OperationError(gettext_noop("The VM stopped as soon as it had started"))
         except libvirtError:
-            self.take_back(dom)
+            self.take_back(dom, bool(nvram))
             raise
         notes = []
         if autostart:
@@ -406,11 +408,11 @@ class StartElsewhere(Kind):
         return {"warning": notes} if notes else {}
 
     @staticmethod
-    def take_back(dom):
-        """The definition of a VM that did not start; its disks stay."""
+    def take_back(dom, nvram=False):
+        """The definition of a VM that did not start; its disks stay. nvram: its UEFI settings were put there for it."""
         with suppress(libvirtError):
             if not dom.isActive():
-                dom.undefineFlags(VIR_DOMAIN_UNDEFINE_KEEP_NVRAM | (VIR_DOMAIN_UNDEFINE_TPM if "<tpm" in dom.XMLDesc(0) else 0))
+                dom.undefineFlags((VIR_DOMAIN_UNDEFINE_NVRAM if nvram else VIR_DOMAIN_UNDEFINE_KEEP_NVRAM) | (VIR_DOMAIN_UNDEFINE_TPM if "<tpm" in dom.XMLDesc(0) else 0))
 
     def reconcile(self, op):
         failed = Outcome(Operation.FAILED, error=say(gettext_noop("The VM was not started")))
@@ -424,7 +426,7 @@ class StartElsewhere(Kind):
                 raise
             return failed
         if not dom.isActive():
-            self.take_back(dom)
+            self.take_back(dom, bool(op.intent.get("nvram")))
             return failed
         if vm := Instance.objects.filter(uuid=op.intent["uuid"]).order_by("pk").first():
             lost.record(op, vm, target)

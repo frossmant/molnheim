@@ -16,7 +16,7 @@ from logs.audit import audit
 
 from . import focus
 from . import inventory as fleet_tree
-from .models import Cluster, Compute, Organization, Tag
+from .models import Cluster, Compute, Organization
 
 AUTOMATION = ("recover", "balance")
 
@@ -45,7 +45,7 @@ def _read(data, hosts, places):
         wrong["focus"] = " ".join(error.messages)
     else:
         try:
-            focus.check(wanted["focus"][0], wanted["hosts"])
+            focus.check(wanted["focus"], wanted["hosts"])
         except ValidationError as error:
             wrong["hosts"] = " ".join(error.messages)
     return wanted, wrong
@@ -54,14 +54,14 @@ def _read(data, hosts, places):
 def _make(request, wanted):
     (customer, site), modes = wanted["place"], {mode: request.POST.get(mode) == "on" for mode in AUTOMATION}
     place = " / ".join((customer or "Default", site, wanted["name"]))
-    with transaction.atomic(), audit(request, None, f"Cluster {place}", f"create cluster, {focus.words(*wanted['focus'])}"):
+    with transaction.atomic(), audit(request, None, f"Cluster {place}", f"create cluster, {focus.words(wanted['focus'])}"):
         Organization.objects.get_or_create(name=customer, site=site)
         cluster = Cluster.objects.create(customer=customer, datacenter=site, name=wanted["name"], placement_rule=wanted["rule"], automation={
             **modes, "owner": request.user.pk, "changed": timezone.now().timestamp(), "last_move": 0, "last_restart": 0} if any(modes.values()) else {})
         for host in Compute.objects.select_for_update().filter(pk__in=[host.pk for host in wanted["hosts"]]):
             with audit(request, host, f"Host {host.name}", f"move {host.placement} → {place}"):
                 Compute.objects.filter(pk=host.pk).update(customer=customer, datacenter=site, cluster=cluster.name)
-        focus.give(cluster, *wanted["focus"])
+        focus.give(cluster, wanted["focus"])
     return redirect(reverse("computes") + "?" + urlencode({"site": site, "customer": customer, "cluster": cluster.name}))
 
 
@@ -85,5 +85,4 @@ def create(request):
         host.chosen = str(host.pk) in data.getlist("hosts")
     return render(request, "computes/cluster_new.html", {
         "places": [(urlencode({"customer": customer, "site": site}), f"{customer or 'Default'} / {site}", (customer, site) == at) for customer, site in places],
-        "hosts": hosts, "wrong": wrong, "sent": data, "goal": data.get("goal", Cluster.FULL), "policies": Cluster.POLICIES,
-        "all_tags": Tag.objects.values_list("name", flat=True)})
+        "hosts": hosts, "wrong": wrong, "sent": data, "goal": data.get("goal", Cluster.FULL), "goals": Cluster.GOALS, "policies": Cluster.POLICIES})

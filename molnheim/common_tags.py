@@ -272,10 +272,8 @@ def log_words(log):
 
 @register.inclusion_tag("cluster_focus.html")
 def cluster_focus(at, cluster=None, data=None):
-    """The fields of a cluster's focus (computes.focus) in a form that makes or changes one; data: what the form sent."""
-    from computes.models import Cluster, Tag
+    """The fields of a cluster's policy (computes.focus) in a form that makes or changes one; data: what the form sent."""
+    from computes.models import Cluster
 
-    goal, tags = (cluster.goal, cluster.vital_tags.values_list("name", flat=True)) if cluster else (Cluster.FULL, ())
-    if data and "goal" in data:
-        goal, tags = data["goal"], data.getlist("tag")
-    return {"at": at, "goals": Cluster.GOALS, "goal": goal, "tags": tags, "all_tags": Tag.objects.values_list("name", flat=True)}
+    goal = data["goal"] if data and "goal" in data else cluster.goal if cluster else Cluster.FULL
+    return {"at": at, "goals": Cluster.GOALS, "goal": goal}

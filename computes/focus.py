@@ -1,6 +1,6 @@
-"""What a cluster is for, which decides what is to go on when a host of it fails: nothing (capacity, as a new cluster is), every running VM (remote
-restart) or the important ones, which have a tag (redundancy). Remote restart wants an equal for every host: another of the cluster with as
-many CPUs and as much memory, which can take all that it carried."""
+"""A cluster's policy: which VMs are to have room on the other hosts when one is emptied or crashes. Those with remote restart turned on (capacity
+scaling, as a new cluster is), or every one (high availability). Whichever it is, a crash stops the VMs of the host: they are started again, not kept
+running. High availability wants an equal for every host: another of the cluster with as many CPUs and as much memory, which can take all that it carried."""
 from urllib.parse import urlencode
 
 from django.contrib import messages
@@ -13,25 +13,19 @@ from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
 from admin.decorators import superuser_only
-from logs.audit import audit
+from logs.audit import audit, audit_vm
 
-from .forms import TagsField
-from .models import Cluster, Compute, Tag
+from .models import Cluster, Compute
 
 SPREAD = 0.02  # of the memory, that two equal hosts may differ by
 
 
 def chosen(data):
-    """(the focus, the names of the tags) a form sent; raises ValidationError. A form without it: capacity."""
+    """The policy a form sent; raises ValidationError. A form without it: capacity scaling."""
     goal = data.get("goal", Cluster.FULL)
     if goal not in dict(Cluster.GOALS):
-        raise ValidationError(_("Choose what the cluster is for."))
-    if goal != Cluster.VITAL:
-        return goal, []
-    names = TagsField().clean([name for text in data.getlist("tag") for name in text.split(",")])
-    if not names:
-        raise ValidationError(_("Choose the tag of the important VMs."))
-    return goal, names
+        raise ValidationError(_("Choose the policy of the cluster."))
+    return goal
 
 
 def measured(hosts):
@@ -66,14 +60,14 @@ def alone(hosts, found):
 
 
 def check(goal, hosts):
-    """Refuses hosts that remote restart cannot be promised with. None at all are no fault: they may come later."""
+    """Refuses hosts that high availability cannot be promised with. None at all are no fault: they may come later."""
     if goal != Cluster.ALL or not hosts:
         return
     found = sizes(hosts)
     if unknown := [host.name for host in hosts if host.pk not in found]:
-        raise ValidationError(_("The memory and CPUs of these hosts are not known, so remote restart cannot be checked: %(hosts)s") % {"hosts": ", ".join(unknown)})
+        raise ValidationError(_("The memory and CPUs of these hosts are not known, so high availability cannot be checked: %(hosts)s") % {"hosts": ", ".join(unknown)})
     if single := alone(hosts, found):
-        raise ValidationError(_("Remote restart needs another host with the same memory and CPUs for each host. These have none: %(hosts)s") % {
+        raise ValidationError(_("High availability needs another host with the same memory and CPUs for each host. These have none: %(hosts)s") % {
             "hosts": ", ".join(f"{host.name} ({size(found[host.pk])})" for host in single)})
 
 
@@ -86,7 +80,7 @@ def members(cluster):
 
 
 def unequal():
-    """[{host, size}] for the Health page: hosts of a cluster for remote restart that no other of it equals, as when one was added or changed."""
+    """[{host, size}] for the Health page: hosts of a cluster for high availability that no other of it equals, as when one was added or changed."""
     rows = []
     for cluster in Cluster.objects.filter(goal=Cluster.ALL):
         hosts = members(cluster)
@@ -96,18 +90,51 @@ def unequal():
     return rows
 
 
-def give(cluster, goal, names):
-    """Sets it. What was found of its hosts was of the earlier focus: they are asked again at the worker's next pass."""
-    if (cluster.goal, set(cluster.vital_tags.values_list("name", flat=True))) == (goal, set(names)):
-        return
-    Cluster.objects.filter(pk=cluster.pk).update(goal=goal)
-    cluster.vital_tags.set(Tag.named(names))
+def ask_again(cluster):
+    """What was found of its hosts was of other VMs: they are asked again at the worker's next pass."""
     Compute.objects.filter(pk__in=[host.pk for host in members(cluster)]).update(loss={}, loss_accepted="")
 
 
-def words(goal, names):
+def give(cluster, goal):
+    if cluster.goal != goal:
+        Cluster.objects.filter(pk=cluster.pk).update(goal=goal)
+        ask_again(cluster)
+
+
+def words(goal):
     """As the audit log has it."""
-    return f"focus: {dict(zip((Cluster.FULL, Cluster.ALL, Cluster.VITAL), ('capacity', 'remote restart', 'redundancy')))[goal]}" + "".join(f" #{name}" for name in names)
+    return f"policy: {'high availability' if goal == Cluster.ALL else 'capacity scaling'}"
+
+
+def beside(host):
+    """The other hosts of its cluster."""
+    cluster = Cluster.of(host)
+    return [other for other in members(cluster) if other.pk != host.pk] if cluster else []
+
+
+def available(host):
+    """Whether its cluster is for high availability."""
+    cluster = Cluster.of(host)
+    return bool(cluster) and cluster.goal == Cluster.ALL
+
+
+def restarted(hosts):
+    """The VMs of these hosts that have remote restart."""
+    from instances.models import Instance
+
+    return Instance.objects.filter(compute__in=hosts, remote_restart=True, is_template=False).order_by("name")
+
+
+def set_restart(request, vms, on):
+    """Turns remote restart of these VMs on or off; how many it changed."""
+    changed = [vm for vm in vms if vm.remote_restart != on]
+    for vm in changed:
+        with audit_vm(request, vm, f"{'enable' if on else 'disable'} remote restart"):
+            type(vm).objects.filter(pk=vm.pk).update(remote_restart=on)
+    for cluster in {Cluster.of(host) for host in {vm.compute for vm in changed}} - {None}:
+        if cluster.goal == Cluster.FULL:
+            ask_again(cluster)
+    return len(changed)
 
 
 @superuser_only
@@ -115,12 +142,12 @@ def words(goal, names):
 def save(request, cluster_id):
     cluster = get_object_or_404(Cluster, pk=cluster_id)
     try:
-        goal, names = chosen(request.POST)
+        goal = chosen(request.POST)
         check(goal, members(cluster))
     except ValidationError as error:
         messages.error(request, " ".join(error.messages))
     else:
-        with audit(request, None, f"Cluster {cluster}", words(goal, names)), transaction.atomic():
-            give(cluster, goal, names)
+        with audit(request, None, f"Cluster {cluster}", words(goal)), transaction.atomic():
+            give(cluster, goal)
         messages.success(request, _("Saved."))
     return redirect(reverse("balance") + "?" + urlencode({"site": cluster.datacenter, "customer": cluster.customer, "cluster": cluster.name}))

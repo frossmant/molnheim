@@ -7,7 +7,9 @@ from django.test import TestCase
 from django.urls import reverse
 
 from accounts.models import UserInstance
-from instances.models import Instance
+from computes.models import Compute
+from computes.utils import forget
+from instances.models import Instance, InstanceTombstone
 from operations import claims
 from operations.models import Claim
 from instances.tests import test_pending_edits
@@ -69,3 +71,23 @@ class ProtectedTestCase(TestCase):
         page = self.client.get(reverse("instances:destroy", args=[self.instance.id]))
         self.assertContains(page, "This VM is protected")
         self.assertNotContains(page, 'id="delete_form"')
+
+    def test_remote_restart(self):
+        url = reverse("instances:set_remote_restart", args=[self.instance.id])
+        (switch,) = self.page().xpath("//input[@id='remote-restart']")
+        self.assertIsNotNone(switch.get("disabled"))  # its cluster has no other host
+        self.client.post(url, {"remote_restart": "1"})
+        self.assertFalse(Instance.objects.get(pk=self.instance.pk).remote_restart)
+        host = self.instance.compute
+        Compute.objects.create(name="beside", hostname="beside", type=2, datacenter=host.site_name, customer=host.customer, cluster=host.cluster)
+        self.client.post(url, {"remote_restart": "1"})
+        (switch,) = self.page().xpath("//input[@id='remote-restart']")
+        self.assertIsNotNone(switch.get("checked"))
+        self.assertEqual(Logs.objects.filter(instance="pe-vm").latest("pk").message.split(": ")[-1], "enable remote restart")
+        # kept while the VM is away from its host's list
+        uuid = self.instance.uuid
+        forget(Instance.objects.get(pk=self.instance.pk))
+        self.assertTrue(InstanceTombstone.objects.get(uuid=uuid).remote_restart)
+        owner = get_user_model().objects.create_user("rr_owner")
+        self.client.force_login(owner)
+        self.assertEqual(self.client.post(url, {"remote_restart": "1"}).status_code, 403)

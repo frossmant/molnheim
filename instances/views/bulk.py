@@ -1,6 +1,7 @@
 # Modified for Molnheim.
 from accounts.models import UserInstance
 from admin.decorators import superuser_only
+from computes import focus
 from computes.forms import TagsForm
 from computes.models import Tag
 from computes.utils import lock_ownership
@@ -103,6 +104,25 @@ def bulk_tag(request):
     text = (ngettext("Tag %(tag)s removed from %(count)s VM", "Tag %(tag)s removed from %(count)s VMs", changed) if remove
             else ngettext("Tag %(tag)s added to %(count)s VM", "Tag %(tag)s added to %(count)s VMs", changed))
     messages.success(request, text % {"tag": name, "count": changed})
+    return _back_to_list(request)
+
+
+@require_POST
+@superuser_only
+def bulk_restart(request):
+    """Turns remote restart of the VMs chosen on the VM list on or off, as each VM's Settings tab does."""
+    action, ids = request.POST.get("action"), _chosen_vms(request)
+    if action not in ("restart_on", "restart_off") or not 0 < len(ids) <= BULK_MAX:
+        messages.error(request, _("Choose at most %(count)s VMs at once") % {"count": BULK_MAX})
+        return _back_to_list(request)
+    on, vms = action == "restart_on", list(Instance.objects.filter(pk__in=ids, is_template=False).select_related("compute"))
+    alone = {host.pk for host in {vm.compute for vm in vms} if on and not focus.beside(host)}
+    if names := [vm.name for vm in vms if vm.compute_id in alone]:
+        messages.error(request, _("Remote restart needs a second host in the cluster: %(vms)s") % {"vms": ", ".join(sorted(names))})
+    changed = focus.set_restart(request, [vm for vm in vms if vm.compute_id not in alone], on)
+    text = (ngettext("Remote restart is on for %(count)s more VM", "Remote restart is on for %(count)s more VMs", changed) if on
+            else ngettext("Remote restart is off for %(count)s VM", "Remote restart is off for %(count)s VMs", changed))
+    messages.success(request, text % {"count": changed})
     return _back_to_list(request)
 
 

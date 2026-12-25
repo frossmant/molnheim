@@ -112,7 +112,7 @@ def move_ownership(source, target):
         existing.save()
     for inventory in source.group_inventories.all():
         inventory.instances.add(target)
-    flags = [flag for flag in ("is_template", "protected") if getattr(source, flag) and not getattr(target, flag)]
+    flags = [flag for flag in ("is_template", "protected", "remote_restart") if getattr(source, flag) and not getattr(target, flag)]
     for flag in flags:
         setattr(target, flag, True)
     if flags:
@@ -140,7 +140,7 @@ def _bury(inst):
         for ui in UserInstance.objects.filter(instance=inst)
     ]
     tombstone = InstanceTombstone(uuid=inst.uuid, name=inst.name, host=inst.compute.name, is_template=inst.is_template,
-                                  protected=inst.protected, owners=owners,
+                                  protected=inst.protected, remote_restart=inst.remote_restart, owners=owners,
                                   groups=list(inst.group_inventories.values_list("group_id", flat=True)),
                                   tags=list(inst.tags.values_list("name", flat=True)),
                                   policies=list(inst.backup_policies.values_list("pk", flat=True)),
@@ -170,8 +170,8 @@ def _restore(inst):
     # not a schedule that chooses its VMs by compute or tag since: it chooses this one, or not, by itself
     inst.backup_policies.set(BackupPolicy.objects.filter(pk__in=tombstone.policies, compute=None, tag=None))
     Backup.objects.filter(pk__in=tombstone.backups, instance__isnull=True).update(instance=inst)
-    inst.is_template, inst.protected = tombstone.is_template, tombstone.protected
-    inst.save(update_fields=["is_template", "protected"])
+    inst.is_template, inst.protected, inst.remote_restart = tombstone.is_template, tombstone.protected, tombstone.remote_restart
+    inst.save(update_fields=["is_template", "protected", "remote_restart"])
     InstanceTombstone.objects.filter(uuid=inst.uuid).delete()
     _log(inst, "ownership restored")
 

@@ -1,10 +1,6 @@
 {% load i18n %}<div class="cluster-focus">
-<label class="form-label" for="{{ at }}-goal">{% trans "Focus" %}</label>
+<label class="form-label" for="{{ at }}-goal">{% trans "Cluster policy" %}</label>
 <select class="form-select" id="{{ at }}-goal" name="goal">{% for value, name in goals %}<option value="{{ value }}"{% if value == goal %} selected{% endif %}>{{ name }}</option>{% endfor %}</select>
-<div class="form-text" data-focus="full">{% trans "The hosts may be filled. When one fails, its VMs wait until it is back." %}</div>
-<div class="form-text" data-focus="all">{% trans "When a host fails, you can start its VMs again on the others. They are down until then. Health warns when some do not fit." %} {% trans "Each host needs an equal: another with the same memory and CPUs." %}</div>
-<div class="form-text" data-focus="vital">{% trans "The important VMs are to fit on the other hosts. Health warns when some do not." %}</div>
-<div class="mt-2" data-focus="vital"><label class="form-label" for="{{ at }}-tag">{% trans "Tag of the important VMs" %}</label>
-<input class="form-control" id="{{ at }}-tag" name="tag" value="{{ tags|join:', ' }}" list="{{ at }}-tags" autocomplete="off" placeholder="critical">
-<datalist id="{{ at }}-tags">{% for tag in all_tags %}<option value="{{ tag }}">{% endfor %}</datalist></div>
+<div class="form-text" data-focus="full">{% include "policy_text.html" with policy="full" %}</div>
+<div class="form-text" data-focus="all">{% include "policy_text.html" with policy="all" %}</div>
 </div>

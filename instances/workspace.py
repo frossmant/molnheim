@@ -518,7 +518,7 @@ def placement(request):
         if selected and duplicates.exists():
             form.add_error("cluster", _("This cluster already exists."))
         wanted = None
-        # the hosts it will have, in a cluster for high availability
+        # the hosts it will have, in a cluster for remote restart
         there = selected or duplicates.first()
         after = {host.pk: host for host in ([] if selected and mode != "edit" else focus.members(there) if there else [])} | {host.pk: host for host in members}
         try:

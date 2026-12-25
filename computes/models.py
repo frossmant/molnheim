@@ -84,7 +84,7 @@ class Cluster(Model):
     POLICIES = (("balanced", _("Balanced")), ("memory", _("Most free memory")),
                 ("cpu", _("Most free CPUs")), ("manual", _("Manual")))
     FULL, ALL, VITAL = "full", "all", "vital"  # what is to go on when a host fails: nothing, every VM, or those with a tag (computes.focus)
-    GOALS = ((FULL, _("Capacity")), (ALL, _("High availability")), (VITAL, _("Redundancy")))
+    GOALS = ((FULL, _("Capacity")), (ALL, _("Remote restart")), (VITAL, _("Redundancy")))
     goal = CharField(max_length=5, choices=GOALS, default=FULL, editable=False)
     vital_tags = ManyToManyField(Tag, blank=True, related_name="+", editable=False)
     automation = JSONField(default=dict, editable=False)

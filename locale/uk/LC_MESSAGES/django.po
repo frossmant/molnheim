@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Molnheim\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 18:32+0000\n"
+"POT-Creation-Date: 2026-12-25 20:22+0000\n"
 "PO-Revision-Date: 2026-11-25 04:30+0000\n"
 "Last-Translator: \n"
 "Language-Team: Ukrainian\n"
@@ -4777,20 +4777,20 @@ msgstr "Виберіть тег важливих ВМ."
 #: computes/focus.py:74
 #, python-format
 msgid ""
-"The memory and CPUs of these hosts are not known, so high availability cannot"
-" be checked: %(hosts)s"
+"The memory and CPUs of these hosts are not known, so remote restart cannot be"
+" checked: %(hosts)s"
 msgstr ""
-"Пам’ять і процесори цих хостів невідомі, тому високу доступність не можна "
-"перевірити: %(hosts)s"
+"Пам’ять і процесори цих хостів невідомі, тому перезапуск на іншому хості не "
+"можна перевірити: %(hosts)s"
 
 #: computes/focus.py:76
 #, python-format
 msgid ""
-"High availability needs another host with the same memory and CPUs for each "
+"Remote restart needs another host with the same memory and CPUs for each "
 "host. These have none: %(hosts)s"
 msgstr ""
-"Висока доступність потребує для кожного хоста іншого з такою самою пам’яттю "
-"та процесорами. Ці його не мають: %(hosts)s"
+"Перезапуск на іншому хості потребує для кожного хоста іншого з такою самою "
+"пам’яттю та процесорами. Ці його не мають: %(hosts)s"
 
 #: computes/focus.py:81
 #, python-format
@@ -5392,8 +5392,8 @@ msgstr "Місткість"
 
 #: computes/models.py:87 computes/templates/computes/balance.html:21
 #: computes/templates/computes/cluster_new.html:25
-msgid "High availability"
-msgstr "Висока доступність"
+msgid "Remote restart"
+msgstr "Перезапуск на іншому хості"
 
 #: computes/models.py:87 computes/templates/computes/balance.html:24
 #: computes/templates/computes/cluster_new.html:26
@@ -5900,10 +5900,11 @@ msgstr ""
 
 #: computes/templates/computes/balance.html:22 templates/cluster_focus.html:5
 msgid ""
-"Every running VM is to fit on the other hosts. Health warns when some do not."
+"When a host fails, you can start its VMs again on the others. They are down "
+"until then. Health warns when some do not fit."
 msgstr ""
-"Кожна запущена ВМ має вміститися на інших хостах. Розділ «Стан» попереджає, "
-"коли деякі не вміщуються."
+"Коли хост виходить з ладу, ви можете знову запустити його ВМ на інших. Доти "
+"вони не працюють. Розділ «Стан» попереджає, коли деякі не вміщуються."
 
 #: computes/templates/computes/balance.html:22 templates/cluster_focus.html:5
 msgid "Each host needs an equal: another with the same memory and CPUs."
@@ -6534,11 +6535,12 @@ msgstr "Нову організацію або майданчик спершу �
 
 #: computes/templates/computes/cluster_new.html:25
 msgid ""
-"Every running VM is to fit on the other hosts. Each host needs an equal: "
-"another with the same memory and CPUs."
+"When a host fails, you can start its VMs again on the others. They are down "
+"until then. Each host needs an equal: another with the same memory and CPUs."
 msgstr ""
-"Кожна запущена ВМ має вміститися на інших хостах. Кожному хосту потрібен "
-"рівний: інший із такою самою пам’яттю та процесорами."
+"Коли хост виходить з ладу, ви можете знову запустити його ВМ на інших. Доти "
+"вони не працюють. Кожному хосту потрібен рівний: інший із такою самою "
+"пам’яттю та процесорами."
 
 #: computes/templates/computes/cluster_new.html:26
 msgid "The important VMs are to fit on the other hosts. The hosts may differ."
@@ -6564,11 +6566,11 @@ msgstr ""
 
 #: computes/templates/computes/cluster_new.html:37
 msgid ""
-"High availability: each host needs another with the same memory and CPUs, "
-"such as two of 2 TiB and two of 4 TiB."
+"Remote restart: each host needs another with the same memory and CPUs, such "
+"as two of 2 TiB and two of 4 TiB."
 msgstr ""
-"Висока доступність: кожному хосту потрібен інший із такою самою пам’яттю та "
-"процесорами, наприклад два по 2 ТіБ і два по 4 ТіБ."
+"Перезапуск на іншому хості: кожному хосту потрібен інший із такою самою "
+"пам’яттю та процесорами, наприклад два по 2 ТіБ і два по 4 ТіБ."
 
 #: computes/templates/computes/cluster_new.html:39
 #, python-format
@@ -24218,11 +24220,11 @@ msgstr "Змінити це для кластера"
 #: templates/attention_row.html:36
 #, python-format
 msgid ""
-"%(cluster)s is for high availability, but has no other host like this one "
+"%(cluster)s is for remote restart, but has no other host like this one "
 "(%(size)s)."
 msgstr ""
-"%(cluster)s призначено для високої доступності, але в ньому немає іншого "
-"такого хоста (%(size)s)."
+"%(cluster)s призначено для перезапуску на іншому хості, але в ньому немає "
+"іншого такого хоста (%(size)s)."
 
 #: templates/attention_row.html:39
 #, python-format

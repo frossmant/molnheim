@@ -1,5 +1,5 @@
-"""What a cluster is for, which decides what is to go on when a host of it fails: nothing (capacity, as a new cluster is), every running VM (high
-availability) or the important ones, which have a tag (redundancy). High availability wants an equal for every host: another of the cluster with as
+"""What a cluster is for, which decides what is to go on when a host of it fails: nothing (capacity, as a new cluster is), every running VM (remote
+restart) or the important ones, which have a tag (redundancy). Remote restart wants an equal for every host: another of the cluster with as
 many CPUs and as much memory, which can take all that it carried."""
 from urllib.parse import urlencode
 
@@ -66,14 +66,14 @@ def alone(hosts, found):
 
 
 def check(goal, hosts):
-    """Refuses hosts that high availability cannot be promised with. None at all are no fault: they may come later."""
+    """Refuses hosts that remote restart cannot be promised with. None at all are no fault: they may come later."""
     if goal != Cluster.ALL or not hosts:
         return
     found = sizes(hosts)
     if unknown := [host.name for host in hosts if host.pk not in found]:
-        raise ValidationError(_("The memory and CPUs of these hosts are not known, so high availability cannot be checked: %(hosts)s") % {"hosts": ", ".join(unknown)})
+        raise ValidationError(_("The memory and CPUs of these hosts are not known, so remote restart cannot be checked: %(hosts)s") % {"hosts": ", ".join(unknown)})
     if single := alone(hosts, found):
-        raise ValidationError(_("High availability needs another host with the same memory and CPUs for each host. These have none: %(hosts)s") % {
+        raise ValidationError(_("Remote restart needs another host with the same memory and CPUs for each host. These have none: %(hosts)s") % {
             "hosts": ", ".join(f"{host.name} ({size(found[host.pk])})" for host in single)})
 
 
@@ -86,7 +86,7 @@ def members(cluster):
 
 
 def unequal():
-    """[{host, size}] for the Health page: hosts of a cluster for high availability that no other of it equals, as when one was added or changed."""
+    """[{host, size}] for the Health page: hosts of a cluster for remote restart that no other of it equals, as when one was added or changed."""
     rows = []
     for cluster in Cluster.objects.filter(goal=Cluster.ALL):
         hosts = members(cluster)
@@ -107,7 +107,7 @@ def give(cluster, goal, names):
 
 def words(goal, names):
     """As the audit log has it."""
-    return f"focus: {dict(zip((Cluster.FULL, Cluster.ALL, Cluster.VITAL), ('capacity', 'high availability', 'redundancy')))[goal]}" + "".join(f" #{name}" for name in names)
+    return f"focus: {dict(zip((Cluster.FULL, Cluster.ALL, Cluster.VITAL), ('capacity', 'remote restart', 'redundancy')))[goal]}" + "".join(f" #{name}" for name in names)
 
 
 @superuser_only

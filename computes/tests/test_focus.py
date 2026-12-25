@@ -1,4 +1,4 @@
-"""What a cluster is for: the wizard that makes one, and the equal each host needs for high availability."""
+"""What a cluster is for: the wizard that makes one, and the equal each host needs for remote restart."""
 from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
@@ -50,12 +50,12 @@ class FocusTests(TestCase):
         self.make("mine", "full")
         self.assertFalse(Cluster.objects.filter(name="mine").exists())
 
-    def test_high_availability_needs_an_equal_for_each_host(self):
+    def test_remote_restart_needs_an_equal_for_each_host(self):
         self.assertContains(self.make("ha", "all", self.small), "These have none: kvm00 (2048 GiB, 64 CPUs)")
         self.assertContains(self.make("ha", "all", self.small, self.twin, self.large), "These have none: kvm02 (4096 GiB, 64 CPUs)")
         slower = self.host("slower", 4096, cpus=32)
         self.assertContains(self.make("ha", "all", self.large, slower), "kvm02 (4096 GiB, 64 CPUs), slower (4096 GiB, 32 CPUs)")
-        self.assertContains(self.make("ha", "all", self.small, self.twin, self.host("unread", None)), "high availability cannot be checked: unread")
+        self.assertContains(self.make("ha", "all", self.small, self.twin, self.host("unread", None)), "remote restart cannot be checked: unread")
         self.assertFalse(Cluster.objects.filter(name="ha").exists())
         self.make("mixed", "full", slower)  # the others may differ
         self.make("ha", "all", self.small, self.twin, self.large, self.larger)

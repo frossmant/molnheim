@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Molnheim 0.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 18:32+0000\n"
+"POT-Creation-Date: 2026-12-25 20:22+0000\n"
 "PO-Revision-Date: 2026-12-22 20:52+0100\n"
 "Last-Translator: Molnheim\n"
 "Language-Team: de\n"
@@ -4808,20 +4808,20 @@ msgstr "Wählen Sie das Tag der wichtigen VMs."
 #: computes/focus.py:74
 #, python-format
 msgid ""
-"The memory and CPUs of these hosts are not known, so high availability cannot"
-" be checked: %(hosts)s"
+"The memory and CPUs of these hosts are not known, so remote restart cannot be"
+" checked: %(hosts)s"
 msgstr ""
 "Arbeitsspeicher und CPUs dieser Hosts sind nicht bekannt, daher lässt sich "
-"die Hochverfügbarkeit nicht prüfen: %(hosts)s"
+"der Neustart auf anderem Host nicht prüfen: %(hosts)s"
 
 #: computes/focus.py:76
 #, python-format
 msgid ""
-"High availability needs another host with the same memory and CPUs for each "
+"Remote restart needs another host with the same memory and CPUs for each "
 "host. These have none: %(hosts)s"
 msgstr ""
-"Hochverfügbarkeit braucht für jeden Host einen anderen mit gleichem "
-"Arbeitsspeicher und gleichen CPUs. Diese haben keinen: %(hosts)s"
+"Der Neustart auf anderem Host braucht für jeden Host einen anderen mit "
+"gleichem Arbeitsspeicher und gleichen CPUs. Diese haben keinen: %(hosts)s"
 
 #: computes/focus.py:81
 #, python-format
@@ -5435,8 +5435,8 @@ msgstr "Kapazität"
 
 #: computes/models.py:87 computes/templates/computes/balance.html:21
 #: computes/templates/computes/cluster_new.html:25
-msgid "High availability"
-msgstr "Hochverfügbarkeit"
+msgid "Remote restart"
+msgstr "Neustart auf anderem Host"
 
 #: computes/models.py:87 computes/templates/computes/balance.html:24
 #: computes/templates/computes/cluster_new.html:26
@@ -5937,10 +5937,11 @@ msgstr ""
 
 #: computes/templates/computes/balance.html:22 templates/cluster_focus.html:5
 msgid ""
-"Every running VM is to fit on the other hosts. Health warns when some do not."
+"When a host fails, you can start its VMs again on the others. They are down "
+"until then. Health warns when some do not fit."
 msgstr ""
-"Jede laufende VM soll auf die anderen Hosts passen. Der Zustand warnt, wenn "
-"einige nicht passen."
+"Fällt ein Host aus, können Sie seine VMs auf den anderen neu starten. Bis "
+"dahin stehen sie still. Der Zustand warnt, wenn einige nicht passen."
 
 #: computes/templates/computes/balance.html:22 templates/cluster_focus.html:5
 msgid "Each host needs an equal: another with the same memory and CPUs."
@@ -6567,11 +6568,12 @@ msgstr ""
 
 #: computes/templates/computes/cluster_new.html:25
 msgid ""
-"Every running VM is to fit on the other hosts. Each host needs an equal: "
-"another with the same memory and CPUs."
+"When a host fails, you can start its VMs again on the others. They are down "
+"until then. Each host needs an equal: another with the same memory and CPUs."
 msgstr ""
-"Jede laufende VM soll auf die anderen Hosts passen. Jeder Host braucht einen "
-"gleichen: einen anderen mit gleichem Arbeitsspeicher und gleichen CPUs."
+"Fällt ein Host aus, können Sie seine VMs auf den anderen neu starten. Bis "
+"dahin stehen sie still. Jeder Host braucht einen gleichen: einen anderen mit "
+"gleichem Arbeitsspeicher und gleichen CPUs."
 
 #: computes/templates/computes/cluster_new.html:26
 msgid "The important VMs are to fit on the other hosts. The hosts may differ."
@@ -6599,10 +6601,10 @@ msgstr ""
 
 #: computes/templates/computes/cluster_new.html:37
 msgid ""
-"High availability: each host needs another with the same memory and CPUs, "
-"such as two of 2 TiB and two of 4 TiB."
+"Remote restart: each host needs another with the same memory and CPUs, such "
+"as two of 2 TiB and two of 4 TiB."
 msgstr ""
-"Hochverfügbarkeit: Jeder Host braucht einen anderen mit gleichem "
+"Neustart auf anderem Host: Jeder Host braucht einen anderen mit gleichem "
 "Arbeitsspeicher und gleichen CPUs, etwa zwei mit 2 TiB und zwei mit 4 TiB."
 
 #: computes/templates/computes/cluster_new.html:39
@@ -24450,11 +24452,11 @@ msgstr "Für den Cluster ändern"
 #: templates/attention_row.html:36
 #, python-format
 msgid ""
-"%(cluster)s is for high availability, but has no other host like this one "
+"%(cluster)s is for remote restart, but has no other host like this one "
 "(%(size)s)."
 msgstr ""
-"%(cluster)s ist für Hochverfügbarkeit da, hat aber keinen anderen Host wie "
-"diesen (%(size)s)."
+"%(cluster)s ist für den Neustart auf anderem Host da, hat aber keinen anderen"
+" Host wie diesen (%(size)s)."
 
 #: templates/attention_row.html:39
 #, python-format

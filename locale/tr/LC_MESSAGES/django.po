@@ -12,7 +12,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Molnheim\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 18:32+0000\n"
+"POT-Creation-Date: 2026-12-25 20:22+0000\n"
 "PO-Revision-Date: 2020-11-04 12:00+0000\n"
 "Last-Translator: catborise <muhammetalisag@gmail.com>, 2020\n"
 "Language-Team: Turkish (https://www.transifex.com/catborise/teams/110663/tr/)\n"
@@ -4756,20 +4756,20 @@ msgstr "Önemli VM'lerin etiketini seçin."
 #: computes/focus.py:74
 #, python-format
 msgid ""
-"The memory and CPUs of these hosts are not known, so high availability cannot"
-" be checked: %(hosts)s"
+"The memory and CPUs of these hosts are not known, so remote restart cannot be"
+" checked: %(hosts)s"
 msgstr ""
-"Bu sunucuların belleği ve işlemcileri bilinmiyor, bu yüzden yüksek "
-"erişilebilirlik denetlenemiyor: %(hosts)s"
+"Bu sunucuların belleği ve işlemcileri bilinmiyor, bu yüzden başka sunucuda "
+"yeniden başlatma denetlenemiyor: %(hosts)s"
 
 #: computes/focus.py:76
 #, python-format
 msgid ""
-"High availability needs another host with the same memory and CPUs for each "
+"Remote restart needs another host with the same memory and CPUs for each "
 "host. These have none: %(hosts)s"
 msgstr ""
-"Yüksek erişilebilirlik, her sunucu için aynı bellek ve işlemcilere sahip "
-"başka bir sunucu ister. Şunların yok: %(hosts)s"
+"Başka sunucuda yeniden başlatma, her sunucu için aynı bellek ve işlemcilere "
+"sahip bir başkasını ister. Şunların yok: %(hosts)s"
 
 #: computes/focus.py:81
 #, python-format
@@ -5366,8 +5366,8 @@ msgstr "Kapasite"
 
 #: computes/models.py:87 computes/templates/computes/balance.html:21
 #: computes/templates/computes/cluster_new.html:25
-msgid "High availability"
-msgstr "Yüksek erişilebilirlik"
+msgid "Remote restart"
+msgstr "Başka sunucuda yeniden başlatma"
 
 #: computes/models.py:87 computes/templates/computes/balance.html:24
 #: computes/templates/computes/cluster_new.html:26
@@ -5853,10 +5853,11 @@ msgstr ""
 
 #: computes/templates/computes/balance.html:22 templates/cluster_focus.html:5
 msgid ""
-"Every running VM is to fit on the other hosts. Health warns when some do not."
+"When a host fails, you can start its VMs again on the others. They are down "
+"until then. Health warns when some do not fit."
 msgstr ""
-"Çalışan her VM diğer sunuculara sığmalı. Sığmayanlar olduğunda Durum sayfası "
-"uyarır."
+"Bir sunucu arızalandığında VM'lerini diğerlerinde yeniden başlatabilirsiniz. "
+"O zamana kadar kapalıdırlar. Sığmayanlar olduğunda Durum sayfası uyarır."
 
 #: computes/templates/computes/balance.html:22 templates/cluster_focus.html:5
 msgid "Each host needs an equal: another with the same memory and CPUs."
@@ -6481,11 +6482,12 @@ msgstr "Yeni bir kuruluşu veya konumu önce envanter menüsünden oluşturun."
 
 #: computes/templates/computes/cluster_new.html:25
 msgid ""
-"Every running VM is to fit on the other hosts. Each host needs an equal: "
-"another with the same memory and CPUs."
+"When a host fails, you can start its VMs again on the others. They are down "
+"until then. Each host needs an equal: another with the same memory and CPUs."
 msgstr ""
-"Çalışan her VM diğer sunuculara sığmalı. Her sunucunun bir eşi olmalı: aynı "
-"bellek ve işlemcilere sahip başka bir sunucu."
+"Bir sunucu arızalandığında VM'lerini diğerlerinde yeniden başlatabilirsiniz. "
+"O zamana kadar kapalıdırlar. Her sunucunun bir eşi olmalı: aynı bellek ve "
+"işlemcilere sahip başka bir sunucu."
 
 #: computes/templates/computes/cluster_new.html:26
 msgid "The important VMs are to fit on the other hosts. The hosts may differ."
@@ -6510,11 +6512,11 @@ msgstr ""
 
 #: computes/templates/computes/cluster_new.html:37
 msgid ""
-"High availability: each host needs another with the same memory and CPUs, "
-"such as two of 2 TiB and two of 4 TiB."
+"Remote restart: each host needs another with the same memory and CPUs, such "
+"as two of 2 TiB and two of 4 TiB."
 msgstr ""
-"Yüksek erişilebilirlik: her sunucu için aynı bellek ve işlemcilere sahip bir "
-"başkası gerekir, örneğin iki tane 2 TiB ve iki tane 4 TiB."
+"Başka sunucuda yeniden başlatma: her sunucu için aynı bellek ve işlemcilere "
+"sahip bir başkası gerekir, örneğin iki tane 2 TiB ve iki tane 4 TiB."
 
 #: computes/templates/computes/cluster_new.html:39
 #, python-format
@@ -24045,11 +24047,11 @@ msgstr "Bunu küme için değiştir"
 #: templates/attention_row.html:36
 #, python-format
 msgid ""
-"%(cluster)s is for high availability, but has no other host like this one "
+"%(cluster)s is for remote restart, but has no other host like this one "
 "(%(size)s)."
 msgstr ""
-"%(cluster)s yüksek erişilebilirlik içindir, ama bunun gibi başka sunucusu yok"
-" (%(size)s)."
+"%(cluster)s başka sunucuda yeniden başlatma içindir, ama bunun gibi başka "
+"sunucusu yok (%(size)s)."
 
 #: templates/attention_row.html:39
 #, python-format

@@ -15,7 +15,7 @@ class Migration(migrations.Migration):
             name="goal",
             field=models.CharField(
                 choices=[
-                    ("all", "High availability"),
+                    ("all", "Remote restart"),
                     ("vital", "Important VMs only"),
                     ("full", "Capacity"),
                 ],

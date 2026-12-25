@@ -1,4 +1,4 @@
-// A new cluster's steps (vm_wizard.js moves between them): the tag that only redundancy has, and the equal that each host needs for high availability
+// A new cluster's steps (vm_wizard.js moves between them): the tag that only redundancy has, and the equal that each host needs for remote restart
 // (computes.focus.equal; the server checks it again).
 (() => {
     const form = document.getElementById('cluster-wizard');

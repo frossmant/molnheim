@@ -33,7 +33,7 @@
             · <a href="{% url 'balance' %}?site={{ row.host.site_name|urlencode }}&amp;customer={{ row.host.customer|urlencode }}&amp;cluster={{ row.host.cluster|urlencode }}#goal">{% trans "Change this for the cluster" %}</a></div>
     {% elif item.kind == "unequal" %}
         <a class="fw-semibold" href="{% url 'overview' row.host.pk %}">{{ row.host.name }}</a>
-        <div class="small">{% blocktrans with size=row.size cluster=row.host.cluster %}{{ cluster }} is for high availability, but has no other host like this one ({{ size }}).{% endblocktrans %}</div>
+        <div class="small">{% blocktrans with size=row.size cluster=row.host.cluster %}{{ cluster }} is for remote restart, but has no other host like this one ({{ size }}).{% endblocktrans %}</div>
     {% elif item.kind == "together" %}
         <strong>{{ row.rule.name }}</strong> <span class="health-place">{{ row.host.name }}</span>
         <div class="small">{% blocktrans with host=row.host.name %}Together on {{ host }}:{% endblocktrans %} {% for vm in row.vms %}<a href="{% url 'instances:instance' vm.pk %}#migrate">{{ vm.name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</div>

@@ -18,8 +18,8 @@
 <label class="form-check-label" for="goal-full">{% trans "Capacity" %}</label>
 <div class="form-text">{% trans "The hosts may be filled. When one fails, its VMs wait until it is back." %}</div></div>
 <div class="form-check mb-2"><input class="form-check-input" type="radio" name="goal" value="all" id="goal-all"{% if cluster.goal == "all" %} checked{% endif %}>
-<label class="form-check-label" for="goal-all">{% trans "High availability" %}</label>
-<div class="form-text">{% trans "Every running VM is to fit on the other hosts. Health warns when some do not." %} {% trans "Each host needs an equal: another with the same memory and CPUs." %}</div></div>
+<label class="form-check-label" for="goal-all">{% trans "Remote restart" %}</label>
+<div class="form-text">{% trans "When a host fails, you can start its VMs again on the others. They are down until then. Health warns when some do not fit." %} {% trans "Each host needs an equal: another with the same memory and CPUs." %}</div></div>
 <div class="form-check mb-3"><input class="form-check-input" type="radio" name="goal" value="vital" id="goal-vital"{% if cluster.goal == "vital" %} checked{% endif %}>
 <label class="form-check-label" for="goal-vital">{% trans "Redundancy" %}</label>
 <div class="form-text">{% trans "The important VMs are to fit on the other hosts. Health warns when some do not." %} {% trans "They get their room first, the others wait." %}</div>

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Molnheim\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 18:32+0000\n"
+"POT-Creation-Date: 2026-12-25 20:22+0000\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -4524,16 +4524,16 @@ msgstr "请选择重要虚拟机的标签。"
 #: computes/focus.py:74
 #, python-format
 msgid ""
-"The memory and CPUs of these hosts are not known, so high availability cannot"
-" be checked: %(hosts)s"
-msgstr "这些主机的内存和 CPU 未知,因此无法检查高可用性:%(hosts)s"
+"The memory and CPUs of these hosts are not known, so remote restart cannot be"
+" checked: %(hosts)s"
+msgstr "这些主机的内存和 CPU 未知,因此无法检查异机重启:%(hosts)s"
 
 #: computes/focus.py:76
 #, python-format
 msgid ""
-"High availability needs another host with the same memory and CPUs for each "
+"Remote restart needs another host with the same memory and CPUs for each "
 "host. These have none: %(hosts)s"
-msgstr "高可用性要求每台主机都有另一台内存和 CPU 相同的主机。以下主机没有:%(hosts)s"
+msgstr "异机重启要求每台主机都有另一台内存和 CPU 相同的主机。以下主机没有:%(hosts)s"
 
 #: computes/focus.py:81
 #, python-format
@@ -5092,8 +5092,8 @@ msgstr "容量"
 
 #: computes/models.py:87 computes/templates/computes/balance.html:21
 #: computes/templates/computes/cluster_new.html:25
-msgid "High availability"
-msgstr "高可用性"
+msgid "Remote restart"
+msgstr "异机重启"
 
 #: computes/models.py:87 computes/templates/computes/balance.html:24
 #: computes/templates/computes/cluster_new.html:26
@@ -5538,8 +5538,9 @@ msgstr "主机可以用满。某台主机发生故障时,其虚拟机会等到�
 
 #: computes/templates/computes/balance.html:22 templates/cluster_focus.html:5
 msgid ""
-"Every running VM is to fit on the other hosts. Health warns when some do not."
-msgstr "每台运行中的虚拟机都应能放到其他主机上。有虚拟机放不下时,“健康状态”会发出警告。"
+"When a host fails, you can start its VMs again on the others. They are down "
+"until then. Health warns when some do not fit."
+msgstr "主机发生故障时,您可以在其他主机上重新启动其虚拟机。在此之前它们处于停机状态。有虚拟机放不下时,“健康状态”会发出警告。"
 
 #: computes/templates/computes/balance.html:22 templates/cluster_focus.html:5
 msgid "Each host needs an equal: another with the same memory and CPUs."
@@ -6114,9 +6115,9 @@ msgstr "请先从资源清单菜单中创建新的组织或站点。"
 
 #: computes/templates/computes/cluster_new.html:25
 msgid ""
-"Every running VM is to fit on the other hosts. Each host needs an equal: "
-"another with the same memory and CPUs."
-msgstr "每台运行中的虚拟机都应能放到其他主机上。每台主机都需要一台对等主机:另一台内存和 CPU 相同的主机。"
+"When a host fails, you can start its VMs again on the others. They are down "
+"until then. Each host needs an equal: another with the same memory and CPUs."
+msgstr "主机发生故障时,您可以在其他主机上重新启动其虚拟机。在此之前它们处于停机状态。每台主机都需要一台对等主机:另一台内存和 CPU 相同的主机。"
 
 #: computes/templates/computes/cluster_new.html:26
 msgid "The important VMs are to fit on the other hosts. The hosts may differ."
@@ -6139,9 +6140,9 @@ msgstr "所选主机将加入该集群并离开原来的集群。其虚拟机继
 
 #: computes/templates/computes/cluster_new.html:37
 msgid ""
-"High availability: each host needs another with the same memory and CPUs, "
-"such as two of 2 TiB and two of 4 TiB."
-msgstr "高可用性:每台主机都需要另一台内存和 CPU 相同的主机,例如两台 2 TiB 和两台 4 TiB。"
+"Remote restart: each host needs another with the same memory and CPUs, such "
+"as two of 2 TiB and two of 4 TiB."
+msgstr "异机重启:每台主机都需要另一台内存和 CPU 相同的主机,例如两台 2 TiB 和两台 4 TiB。"
 
 #: computes/templates/computes/cluster_new.html:39
 #, python-format
@@ -22569,9 +22570,9 @@ msgstr "为该集群更改此设置"
 #: templates/attention_row.html:36
 #, python-format
 msgid ""
-"%(cluster)s is for high availability, but has no other host like this one "
+"%(cluster)s is for remote restart, but has no other host like this one "
 "(%(size)s)."
-msgstr "%(cluster)s 用于高可用性,但没有其他与此相同的主机(%(size)s)。"
+msgstr "%(cluster)s 用于异机重启,但没有其他与此相同的主机(%(size)s)。"
 
 #: templates/attention_row.html:39
 #, python-format

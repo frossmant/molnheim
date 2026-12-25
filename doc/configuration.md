@@ -314,7 +314,7 @@ The worker keeps each running VM's CPU, memory, disk and network use: every five
 
 **Health → Resource forecast** draws a straight line through the mean of each day and tells where it leads in 30, 90 and 180 days, for processors, memory, storage and network. **Physical** is about the hosts: start with everything and go down to an organization, a site, a cluster, a host and a storage pool. **Logical** is about the VMs: down to a VM group and a VM, whose pages show what it was given, its mean, its busiest hour and its highest reading. It needs seven days of readings first, and it does not know of what you plan.
 
-- Hosts count by their size. A cluster for high availability also shows how full the others would be without its largest host.
+- Hosts count by their size. A cluster for remote restart also shows how full the others would be without its largest host.
 - Each storage pool has a page of its own. Where there are eight or fewer, their graphs are on the Storage page too.
 - A volume that several hosts or several pools share counts once.
 - Network shows what the VMs move, and for hosts with [hardware monitoring](#hardware-monitoring-over-ssh) the use of each physical port.
@@ -373,10 +373,10 @@ Each cluster has a **Focus**: what is to go on when one of its hosts fails. **Cr
 | Focus | What the panel does |
 | --- | --- |
 | **Capacity** (default) | The hosts may be filled. Health does not tell of VMs that fit nowhere else. The VMs of a failed host wait until it is back, or until you make room |
-| **High availability** | Every running VM is to fit on the other hosts. Health warns when some do not, and Balance and the forecast show the room without the largest host |
+| **Remote restart** | When a host fails, you start its VMs again on the others (**Start its VMs on another host** on its page). They are down until then, so this is not high availability. Health warns when some do not fit, and Balance and the forecast show the room without the largest host |
 | **Redundancy** | The important VMs, those with the tags you choose, are to fit on the other hosts. Health warns only of those. When a host has failed, they get their room first |
 
-For high availability every host needs an equal: another of the cluster with as many CPUs and the same memory, which can take all that it carried. Two hosts of 2 TiB and two of 4 TiB will do; two of 2 TiB and one of 4 TiB will not. A difference of up to 2% of the memory counts as equal, as the firmware keeps a part. The panel refuses the focus, or a change of the cluster's hosts, where one would be left without. If it happens in another way, such as a new host added in its own form, **Health → Needs attention** tells you. The hosts of the other two may differ.
+For remote restart every host needs an equal: another of the cluster with as many CPUs and the same memory, which can take all that it carried. Two hosts of 2 TiB and two of 4 TiB will do; two of 2 TiB and one of 4 TiB will not. A difference of up to 2% of the memory counts as equal, as the firmware keeps a part. The panel refuses the focus, or a change of the cluster's hosts, where one would be left without. If it happens in another way, such as a new host added in its own form, **Health → Needs attention** tells you. The hosts of the other two may differ.
 
 **If this host fails** on a host's page works for all three. Alarms of a host that is short of memory or does not answer stay too.
 

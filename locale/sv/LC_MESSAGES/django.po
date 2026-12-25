@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Molnheim 0.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 18:32+0000\n"
+"POT-Creation-Date: 2026-12-25 20:22+0000\n"
 "PO-Revision-Date: 2026-12-22 20:52+0100\n"
 "Last-Translator: Molnheim\n"
 "Language-Team: sv\n"
@@ -4729,19 +4729,19 @@ msgstr "Välj taggen för de viktiga VM:arna."
 #: computes/focus.py:74
 #, python-format
 msgid ""
-"The memory and CPUs of these hosts are not known, so high availability cannot"
-" be checked: %(hosts)s"
+"The memory and CPUs of these hosts are not known, so remote restart cannot be"
+" checked: %(hosts)s"
 msgstr ""
-"Dessa värdars minne och processorer är okända, så hög tillgänglighet kan inte"
-" kontrolleras: %(hosts)s"
+"Dessa värdars minne och processorer är okända, så omstart på annan värd kan "
+"inte kontrolleras: %(hosts)s"
 
 #: computes/focus.py:76
 #, python-format
 msgid ""
-"High availability needs another host with the same memory and CPUs for each "
+"Remote restart needs another host with the same memory and CPUs for each "
 "host. These have none: %(hosts)s"
 msgstr ""
-"Hög tillgänglighet kräver för varje värd en annan värd med samma minne och "
+"Omstart på annan värd kräver för varje värd en annan med samma minne och "
 "processorer. Dessa har ingen: %(hosts)s"
 
 #: computes/focus.py:81
@@ -5342,8 +5342,8 @@ msgstr "Kapacitet"
 
 #: computes/models.py:87 computes/templates/computes/balance.html:21
 #: computes/templates/computes/cluster_new.html:25
-msgid "High availability"
-msgstr "Hög tillgänglighet"
+msgid "Remote restart"
+msgstr "Omstart på annan värd"
 
 #: computes/models.py:87 computes/templates/computes/balance.html:24
 #: computes/templates/computes/cluster_new.html:26
@@ -5830,10 +5830,11 @@ msgstr ""
 
 #: computes/templates/computes/balance.html:22 templates/cluster_focus.html:5
 msgid ""
-"Every running VM is to fit on the other hosts. Health warns when some do not."
+"When a host fails, you can start its VMs again on the others. They are down "
+"until then. Health warns when some do not fit."
 msgstr ""
-"Varje VM som körs ska få plats på de andra värdarna. Hälsa varnar när några "
-"inte får plats."
+"När en värd slutar fungera kan du starta dess VM:ar igen på de andra. De är "
+"nere tills dess. Hälsa varnar när några inte får plats."
 
 #: computes/templates/computes/balance.html:22 templates/cluster_focus.html:5
 msgid "Each host needs an equal: another with the same memory and CPUs."
@@ -6450,11 +6451,12 @@ msgstr "Skapa först en ny organisation eller plats från inventariets meny."
 
 #: computes/templates/computes/cluster_new.html:25
 msgid ""
-"Every running VM is to fit on the other hosts. Each host needs an equal: "
-"another with the same memory and CPUs."
+"When a host fails, you can start its VMs again on the others. They are down "
+"until then. Each host needs an equal: another with the same memory and CPUs."
 msgstr ""
-"Varje VM som körs ska få plats på de andra värdarna. Varje värd behöver en "
-"likadan: en annan med samma minne och processorer."
+"När en värd slutar fungera kan du starta dess VM:ar igen på de andra. De är "
+"nere tills dess. Varje värd behöver en likadan: en annan med samma minne och "
+"processorer."
 
 #: computes/templates/computes/cluster_new.html:26
 msgid "The important VMs are to fit on the other hosts. The hosts may differ."
@@ -6481,10 +6483,10 @@ msgstr ""
 
 #: computes/templates/computes/cluster_new.html:37
 msgid ""
-"High availability: each host needs another with the same memory and CPUs, "
-"such as two of 2 TiB and two of 4 TiB."
+"Remote restart: each host needs another with the same memory and CPUs, such "
+"as two of 2 TiB and two of 4 TiB."
 msgstr ""
-"Hög tillgänglighet: varje värd behöver en annan med samma minne och "
+"Omstart på annan värd: varje värd behöver en annan med samma minne och "
 "processorer, till exempel två med 2 TiB och två med 4 TiB."
 
 #: computes/templates/computes/cluster_new.html:39
@@ -23960,11 +23962,11 @@ msgstr "Ändra detta för klustret"
 #: templates/attention_row.html:36
 #, python-format
 msgid ""
-"%(cluster)s is for high availability, but has no other host like this one "
+"%(cluster)s is for remote restart, but has no other host like this one "
 "(%(size)s)."
 msgstr ""
-"%(cluster)s är till för hög tillgänglighet men har ingen annan värd som den "
-"här (%(size)s)."
+"%(cluster)s är till för omstart på annan värd men har ingen annan värd som "
+"den här (%(size)s)."
 
 #: templates/attention_row.html:39
 #, python-format

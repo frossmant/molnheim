@@ -11,6 +11,6 @@ class Migration(migrations.Migration):
 
     operations = [
         migrations.AlterField(model_name="cluster", name="goal", field=models.CharField(
-            choices=[("full", "Capacity"), ("all", "High availability"), ("vital", "Redundancy")], default="full", editable=False, max_length=5)),
+            choices=[("full", "Capacity"), ("all", "Remote restart"), ("vital", "Redundancy")], default="full", editable=False, max_length=5)),
         migrations.RunPython(to_capacity, migrations.RunPython.noop),
     ]

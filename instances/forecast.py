@@ -390,7 +390,7 @@ def _loaded(resource, hosts, days, found, field, size):
 
 
 def _spare(host):
-    """Whether its cluster is to do without a host: one for high availability."""
+    """Whether its cluster is to do without a host: one for remote restart."""
     cluster = Cluster.of(host)
     return bool(cluster) and cluster.goal == Cluster.ALL
 

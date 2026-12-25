@@ -33,6 +33,7 @@ urlpatterns = [
     path("networks/", cluster_networks, name="cluster_networks"),
     path("network-map/", network_map, name="network_map"),
     path("balance/", views.balance, name="balance"),
+    path("cluster-goal/<int:cluster_id>/", lost.set_goal, name="cluster_goal"),
     path("power-saving/<int:cluster_id>/", powersave.save, name="power_saving"),
     path("keep-apart/<int:pk>/", save_rule, name="keep_apart"),
     path("maintenance/", rounds.cluster_maintenance, name="cluster_maintenance"),

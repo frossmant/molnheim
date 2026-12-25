@@ -314,7 +314,7 @@ The worker keeps each running VM's CPU, memory, disk and network use: every five
 
 **Health → Resource forecast** draws a straight line through the mean of each day and tells where it leads in 30, 90 and 180 days, for processors, memory, storage and network. **Physical** is about the hosts: start with everything and go down to an organization, a site, a cluster, a host and a storage pool. **Logical** is about the VMs: down to a VM group and a VM, whose pages show what it was given, its mean, its busiest hour and its highest reading. It needs seven days of readings first, and it does not know of what you plan.
 
-- Hosts count by their size. A cluster also shows how full the others would be without its largest host.
+- Hosts count by their size. A cluster for high availability also shows how full the others would be without its largest host.
 - Each storage pool has a page of its own. Where there are eight or fewer, their graphs are on the Storage page too.
 - A volume that several hosts or several pools share counts once.
 - Network shows what the VMs move, and for hosts with [hardware monitoring](#hardware-monitoring-over-ssh) the use of each physical port.
@@ -368,7 +368,17 @@ The names begin with `molnheim_`: for example `molnheim_host_up`, `molnheim_vm_c
 
 ### Cluster availability and balancing
 
-On **Infrastructure → Cluster → Balance**, an administrator can enable each policy separately. Both start disabled. The worker checks enabled clusters every five minutes and submits actions as jobs under the administrator who saved the policy. Review the jobs and alarms after enabling either option.
+Not every cluster is there to survive a host. Under **When a host fails** on **Infrastructure → Cluster → Balance** you say what it is for:
+
+| Choice | What the panel does |
+| --- | --- |
+| **High availability** (as before) | Every running VM is to fit on the other hosts. Health warns when some do not, and Balance and the forecast show the room without the largest host |
+| **Important VMs only** | Only the VMs with the tags you choose are to fit, and Health warns only of those. When a host has failed, they get their room first |
+| **Capacity** | The hosts may be filled. Health does not tell of VMs that fit nowhere else. The VMs of a failed host wait until it is back, or until you make room |
+
+**If this host fails** on a host's page works for all three. Alarms of a host that is short of memory or does not answer stay too.
+
+On the same page, an administrator can enable each policy separately. Both start disabled. The worker checks enabled clusters every five minutes and submits actions as jobs under the administrator who saved the policy. Review the jobs and alarms after enabling either option.
 
 * Crash recovery requires a recent running observation and a subsequent confirmed crash on the same host. An intentional shutdown, a paused guest or lost contact with a host never triggers a restart. The limit is one restart per cluster in 30 minutes.
 * Automatic balancing requires two readings in 15 minutes with source memory at least 85%, destination memory at most 65% and destination CPU below 80%. It queues at most one live move per cluster every 30 minutes. The destination must retain at least 10% memory after accommodating the guest’s maximum RAM. Only moves that improve allocation balance qualify.
@@ -416,7 +426,7 @@ The lost host is put in maintenance. **Keep it away from the shared storage when
 
 The inventory warning triangle identifies an external snapshot limitation detected during host sampling. Open the VM to check its current disk definitions. A qcow2 format alone does not establish a file-backed disk.
 
-Once a day the panel asks this of every host whose cluster has at least two, while all of them answer and none is in maintenance. **Health → Needs attention** then lists a host with running VMs that fit on no other, and why is behind **See why**. It asks again each hour while there are some. **Acknowledge** hides a host until other VMs of it no longer fit.
+Once a day the panel asks this of every host whose cluster has at least two and is not [for capacity](#cluster-availability-and-balancing), while all of them answer and none is in maintenance. **Health → Needs attention** then lists a host with running VMs that fit on no other, and why is behind **See why**. It asks again each hour while there are some. **Acknowledge** hides a host until other VMs of it no longer fit.
 
 ### Hardware monitoring over SSH
 

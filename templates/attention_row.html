@@ -29,7 +29,8 @@
         <div class="small">{{ row.text }}{% if row.command %} {% trans "Run on the host as root:" %} <code class="user-select-all">{{ row.command }}</code>{% endif %}</div>
     {% elif item.kind == "loss" %}
         <a class="fw-semibold" href="{% url 'overview' row.host.pk %}">{{ row.host.name }}</a>
-        <div class="small">{% blocktrans count counter=row.stuck|length with all=row.all %}If it fails, {{ counter }} of its {{ all }} running VMs fits on no other host:{% plural %}If it fails, {{ counter }} of its {{ all }} running VMs fit on no other host:{% endblocktrans %} {{ row.stuck|join:", "|truncatechars:200 }}</div>
+        <div class="small">{% blocktrans count counter=row.stuck|length with all=row.all %}If it fails, {{ counter }} of its {{ all }} running VMs fits on no other host:{% plural %}If it fails, {{ counter }} of its {{ all }} running VMs fit on no other host:{% endblocktrans %} {{ row.stuck|join:", "|truncatechars:200 }}
+            · <a href="{% url 'balance' %}?site={{ row.host.site_name|urlencode }}&amp;customer={{ row.host.customer|urlencode }}&amp;cluster={{ row.host.cluster|urlencode }}#goal">{% trans "Change this for the cluster" %}</a></div>
     {% elif item.kind == "together" %}
         <strong>{{ row.rule.name }}</strong> <span class="health-place">{{ row.host.name }}</span>
         <div class="small">{% blocktrans with host=row.host.name %}Together on {{ host }}:{% endblocktrans %} {% for vm in row.vms %}<a href="{% url 'instances:instance' vm.pk %}#migrate">{{ vm.name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</div>

@@ -7,6 +7,7 @@ import socket
 import subprocess
 import time
 from datetime import datetime, timedelta
+from urllib.parse import urlencode
 
 from django.contrib import messages
 from django.core.exceptions import ValidationError
@@ -16,6 +17,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_noop, ngettext
+from django.views.decorators.http import require_POST
 from libvirt import (
     VIR_CONNECT_LIST_DOMAINS_ACTIVE,
     VIR_DOMAIN_UNDEFINE_CHECKPOINTS_METADATA,
@@ -39,7 +41,7 @@ from vrtManager.instance.migration import qemu_of
 
 from . import bmc
 from .apart import Apart
-from .models import Compute
+from .models import Cluster, Compute, Tag
 from .reach import Reach
 from .remote import ssh, words
 
@@ -280,9 +282,9 @@ def _memory(xml):
     return 0 if node is None else int(node.text) // {"b": 1024, "bytes": 1024}.get(node.get("unit", "KiB"), 1) * {"MiB": 1024, "GiB": 1048576}.get(node.get("unit"), 1)
 
 
-def outlook(vms, running, peers, room, reach, alive=True):
+def outlook(vms, running, peers, room, reach, alive=True, vital=None):
     """Of a host's VMs those to tell of (while it is alive, those that run), each with ran, memory (KiB), why it goes nowhere or goes, the name
-    of the host it fits on, and choices. A host that does not answer is not asked: each of its VMs is checked as it starts."""
+    of the host it fits on, and choices. vital: the keys of those that get their room first. A host that does not answer is not asked: each of its VMs is checked as it starts."""
     names, rows, allowed, sizes, by_pk = {peer.pk: peer.name for peer in peers}, [], {}, [], {peer.pk: peer for peer in peers}
     for vm in vms:
         xml = latest_xml(vm)
@@ -313,7 +315,12 @@ def outlook(vms, running, peers, room, reach, alive=True):
                     "time": f"{timezone.localtime(backup.created_at):%Y-%m-%d %H:%M}"})
             if vm.ran:
                 sizes.append((vm.pk, vm.memory))
-    plan = place(sizes, room, allowed, Apart.read())
+    apart, first = Apart.read(), [row for row in sizes if vital and row[0] in vital]
+    plan = place(first, room, allowed, apart)
+    left, memory = dict(room), dict(sizes)
+    for vm, pk in plan.items():
+        left[pk] -= memory[vm]
+    plan |= place([row for row in sizes if row not in first], left, allowed, apart)
     for vm in rows:
         vm.goes, vm.choices = names.get(plan.get(vm.pk)), [(pk, names[pk], pk == plan.get(vm.pk)) for pk in allowed.get(vm.pk, ())]
         if vm.why is None and vm.ran and vm.goes is None:
@@ -327,13 +334,12 @@ ASKED, AGAIN = 86400, 3600  # seconds until a cluster is asked again: one whose 
 def run():
     """Asks of the hosts of one cluster, the one asked longest ago, which of their VMs would fit elsewhere; the Health page tells of those that
     would not. Only while all of its hosts answer: one that is away for a while is no finding."""
-    from .models import Cluster
     from .views import read_fleet
 
     now, due = time.time(), []
     for cluster in Cluster.objects.all():
         members = [host for host in Compute.objects.filter(cluster=cluster.name) if cluster.contains(host)]
-        if len(members) < 2:
+        if len(members) < 2 or cluster.goal == Cluster.FULL:
             for host in members:
                 if host.loss:
                     Compute.objects.filter(pk=host.pk).update(loss={})
@@ -346,14 +352,16 @@ def run():
     cluster = min(due)[2]
     members, hosts, instances, _loads, room, _sizes = read_fleet(cluster=cluster)
     whole = len(hosts) == len(members) and not any(host.maintenance for host in members)
-    reach = Reach(None)
+    reach, vital = Reach(None), cluster.vital()
     for host in members:
         if not whole:  # asked again in an hour, and what was found stays
             Compute.objects.filter(pk=host.pk).update(loss={**host.loss, "at": now if any(other.loss.get("stuck") for other in members) else now - ASKED + AGAIN})
             continue
         peers = [other for other in members if other.pk != host.pk and not other.read_only]
         vms = [vm for vm in instances if vm.compute_id == host.pk and not vm.is_template]
-        rows = outlook(vms, {vm.uuid for vm in vms if vm.info and vm.info[0] in (1, 2, 3)}, peers, {pk: left - OWN for pk, left in room.items()}, reach)
+        rows = outlook(vms, {vm.uuid for vm in vms if vm.info and vm.info[0] in (1, 2, 3)}, peers, {pk: left - OWN for pk, left in room.items()}, reach, vital=vital)
+        if vital is not None:
+            rows = [vm for vm in rows if vm.pk in vital]
         Compute.objects.filter(pk=host.pk).update(loss={"at": now, "all": len(rows), "stuck": sorted(vm.name for vm in rows if vm.goes is None)[:200]})
 
 
@@ -383,13 +391,42 @@ def failure(request, compute_id):
     running = {dom.UUIDString() for dom in host.proxy.wvm.listAllDomains(VIR_CONNECT_LIST_DOMAINS_ACTIVE)} if alive else set(_ran(host))
     if alive:
         read_list_rows(vms, [host])
-    rows = outlook(vms, running, peers, room, Reach(request), alive)
+    cluster = Cluster.of(host)
+    vital = cluster.vital() if cluster else None
+    rows = outlook(vms, running, peers, room, Reach(request), alive, vital)
+    for vm in rows:
+        vm.vital = vital is not None and vm.pk in vital
+    if cluster and cluster.goal == Cluster.VITAL:
+        rows.sort(key=lambda vm: not vm.vital)
     since = lost_since(host)
-    fit = sum(vm.goes is not None for vm in rows if vm.ran)
+    asked = [vm for vm in rows if vm.ran and (vm.vital or not cluster or cluster.goal != Cluster.VITAL)]
+    fit = sum(vm.goes is not None for vm in asked)
     old = list(LostStart.objects.filter(source=host, cleared_at=None).select_related("target").order_by("name"))
     return render(request, "computes/failure.html", {
-        "compute": host, "alive": alive, "vms": rows, "fit": fit, "all": sum(vm.ran for vm in rows), "peers": [(peer.name, max(room[peer.pk], 0) * 1024) for peer in peers],
+        "compute": host, "alive": alive, "vms": rows, "fit": fit, "all": len(asked), "cluster": cluster, "peers": [(peer.name, max(room[peer.pk], 0) * 1024) for peer in peers],
         "since": since, "power": power_of(host), "bmc": bmc.known(host), "ready": not alive and since is not None and timezone.now() - since >= GONE_FOR, "old": old})
+
+
+@superuser_only
+@require_POST
+def set_goal(request, cluster_id):
+    """What a cluster is for: whether its VMs are to fit on the others when a host fails."""
+    cluster = get_object_or_404(Cluster, pk=cluster_id)
+    here = redirect(reverse("balance") + "?" + urlencode({"site": cluster.datacenter, "customer": cluster.customer, "cluster": cluster.name}))
+    goal, tags = request.POST.get("goal"), Tag.objects.filter(name__in=request.POST.getlist("tag")) if request.POST.get("goal") == Cluster.VITAL else []
+    if goal not in dict(Cluster._meta.get_field("goal").choices):
+        messages.error(request, _("Choose what the cluster is for."))
+    elif goal == Cluster.VITAL and not tags:
+        messages.error(request, _("Choose the tag of the important VMs."))
+    else:
+        with audit(request, None, f"Cluster {cluster}", f"when a host fails: {goal}" + "".join(f" #{tag.name}" for tag in tags)), transaction.atomic():
+            Cluster.objects.filter(pk=cluster.pk).update(goal=goal)
+            cluster.vital_tags.set(tags)
+            for host in Compute.objects.filter(cluster=cluster.name):
+                if cluster.contains(host):  # what was found is of the earlier goal: asked again at the worker's next pass
+                    Compute.objects.filter(pk=host.pk).update(loss={}, loss_accepted="")
+        messages.success(request, _("Saved."))
+    return here
 
 
 def _ran(host):

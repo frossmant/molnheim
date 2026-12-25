@@ -681,7 +681,8 @@ def balance(request):
         reserve = None
         if len(members) >= 2 and set(hosts) == {host.pk for host in members}:
             reserve = (sum(room.values()) - max(size[0] for size in sizes.values())) * 1024
-        navigation.update(automation=cluster.automation, reserve=reserve, **section(cluster, members), **powersave.section(cluster))
+        navigation.update(automation=cluster.automation, reserve=reserve, cluster=cluster, vital_tags=set(cluster.vital_tags.values_list("name", flat=True)),
+                          all_tags=Tag.objects.values_list("name", flat=True), **section(cluster, members), **powersave.section(cluster))
     return render(request, "computes/balance.html", {
         **navigation,
         "hosts": hosts.values(), "plans": plans, "stuck": stuck, "scope": scope, "summaries": summaries,

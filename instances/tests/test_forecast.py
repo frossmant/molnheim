@@ -7,7 +7,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from computes import health
-from computes.models import Compute
+from computes.models import Cluster, Compute
 from instances import forecast, traffic
 from instances.models import HostSample, HostTraffic, Instance, PoolSample, SavedConfig, VMSample
 
@@ -57,6 +57,8 @@ class LevelTests(TestCase):
         page, level = self.level("processors", customer="Org", site="S", cluster="C")
         self.assertEqual([part["name"] for part in level["parts"]], ["kvm01", "kvm02"])
         self.assertEqual(round(level["without"]), 200)  # 20 of 40 cores in use, 10 left
+        Cluster.objects.update(goal="full")
+        self.assertNotIn("without", self.level("processors", customer="Org", site="S", cluster="C")[1])
         page, level = self.level("processors", host=self.hosts[0].pk)
         self.assertEqual((level["seen"]["left"], level["parts"]), (30, []))
         self.assertContains(page, "in 30 days")

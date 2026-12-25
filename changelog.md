@@ -4,6 +4,7 @@
 
 ### Fixes
 
+- Choose for each cluster what it is for when a host fails: high availability, only its important VMs, or capacity without the warning.
 - Set the mail server in the panel or in `.env`, without encryption, with STARTTLS or with TLS, and send a test.
 - Check a web page, a port or a certificate in a VM, and tell when it fails and when it is back.
 - Mail last month's usage report on the first of each month, and read it through the API.

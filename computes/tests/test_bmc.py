@@ -11,7 +11,7 @@ from django.utils import timezone
 
 from computes import bmc, lost
 from computes.forms import HostForm
-from computes.models import Cluster, Compute
+from computes.models import Cluster, Compute, Tag
 from instances.models import HostSample, Instance, SavedConfig
 from logs.models import Logs
 from vrtManager.util import OperationError
@@ -151,6 +151,32 @@ class LossTests(TestCase):
         Compute.objects.update(loss={**self.a.loss, "at": 0})
         self.ask((5 << 20) + 1)
         self.assertEqual([row["stuck"] for row in lost.unsafe()], [["vm1", "vm2"]])
+
+    def test_each_cluster_says_what_it_is_for(self):
+        cluster = Cluster.of(self.a)
+        url, balance = reverse("cluster_goal", args=[cluster.pk]), reverse("balance") + f"?site={cluster.datacenter}&customer=&cluster=lab"
+        self.ask(0)
+        self.assertEqual(len(self.a.loss["stuck"]), 3)
+        self.assertContains(self.client.get(reverse("attention")), "Change this for the cluster")
+        self.client.post(url, {"goal": "vital"})  # which ones?
+        self.assertEqual(Cluster.of(self.a).goal, "all")
+        self.client.post(url, {"goal": "full"})
+        self.assertEqual(lost.unsafe(), [])
+        with patch("computes.views.read_fleet") as read:
+            lost.run()
+            read.assert_not_called()
+        self.vms[2].tags.add(Tag.objects.create(name="critical"))
+        self.client.post(url, {"goal": "vital", "tag": "critical"})
+        self.ask((5 << 20) + 1)  # room for one: the important one gets it
+        self.assertEqual((self.a.loss["all"], self.a.loss["stuck"]), (1, []))
+        Compute.objects.update(loss={})
+        self.ask(0)
+        self.assertEqual(self.a.loss["stuck"], ["vm2"])
+        with patch("computes.views.read_fleet", return_value=([], {}, [], {}, {}, {})):
+            self.assertContains(self.client.get(balance), "<option selected>critical</option>", html=True)
+        self.client.force_login(get_user_model().objects.create_user("plain"))
+        self.client.post(url, {"goal": "full"})
+        self.assertEqual(Cluster.of(self.a).goal, "vital")
 
     def test_a_host_that_is_away_changes_nothing(self):
         self.ask((5 << 20) + 1)

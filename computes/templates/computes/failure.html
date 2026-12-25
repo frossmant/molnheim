@@ -9,12 +9,19 @@
   <ul class="mb-3">{% for row in old %}<li>{{ row.name }} <span class="text-body-secondary">→ {{ row.target.name|default:"—" }} · {{ row.at|when }}</span>{% if row.twice %} <strong class="text-danger-emphasis">{% trans "Runs on both hosts: force it off here at once" %}</strong>{% endif %}</li>{% endfor %}</ul>
   <form method="post">{% csrf_token %}<button class="btn btn-primary" name="clean" value="1"{% if not alive %} disabled{% endif %}>{% trans "Remove the old copies" %}</button> <span class="small text-body-secondary">{% trans "The disks stay." %}</span></form>
 </div></section>{% endif %}
+{% if bmc and alive %}<p class="small text-body-secondary">{% if power == "on" %}{% trans "Its BMC answers: the panel can switch the host off when it is lost." %}{% else %}<span class="text-warning-emphasis">{% trans "Its BMC does not answer as it should: check its address, login and password under Edit connection." %}</span>{% endif %}</p>{% endif %}
 {% if alive %}
 <p class="fs-5 mb-1">{% if all == 0 %}{% trans "No VM runs on this host." %}{% elif fit == all %}<span class="vm-state vm-state-success">{% blocktrans count counter=all %}The {{ counter }} running VM fits on the other hosts{% plural %}All {{ counter }} running VMs fit on the other hosts{% endblocktrans %}</span>{% else %}<span class="vm-state vm-state-warning">{% blocktrans with all=all %}{{ fit }} of {{ all }} running VMs fit on the other hosts{% endblocktrans %}</span>{% endif %}</p>
 <p class="text-body-secondary">{% trans "What the other hosts of the cluster could take now, each VM checked for its memory, disks, networks and devices. Nothing is moved." %}</p>
 {% else %}
 {% if not ready %}<div class="alert alert-warning">{% trans "The panel has not lost this host for three minutes yet. Its VMs may still run." %}</div>{% endif %}
-<div class="alert alert-danger"><strong>{% trans "Switch the host's power off first." %}</strong> {% trans "The panel only knows that it does not answer. If the host still runs, so do its VMs, and a VM that runs on two hosts destroys its disks." %}</div>
+{% if power == "off" %}<div class="alert alert-success">{% trans "The host's BMC says that it is switched off." %}</div>
+{% else %}<div class="alert alert-danger"><strong>{% trans "Switch the host's power off first." %}</strong> {% trans "The panel only knows that it does not answer. If the host still runs, so do its VMs, and a VM that runs on two hosts destroys its disks." %}{% if power == "on" %} <strong>{% trans "Its BMC says that it is switched on." %}</strong>{% elif bmc %} {% trans "Its BMC does not answer, as when the host has no power at all: look at the host itself." %}{% endif %}</div>{% endif %}
+{% if ready and power == "on" %}<form method="post" class="card card-body mb-3">{% csrf_token %}
+  <label class="form-label" for="power-name">{% blocktrans with name=compute.name %}Write {{ name }} to go on{% endblocktrans %}</label>
+  <div class="d-flex flex-wrap gap-2"><input class="form-control w-auto flex-grow-1" id="power-name" name="name" autocomplete="off" required><button class="btn btn-danger" name="power" value="off">{% trans "Switch the host off" %}</button></div>
+  <p class="form-text mb-0">{% trans "At once, as if its cable were pulled." %}</p>
+</form>{% endif %}
 <p class="text-body-secondary">{% if since %}{% blocktrans with time=since|when %}Not answering since {{ time }}.{% endblocktrans %} {% endif %}{% trans "Each VM starts with its settings as last read. Before it starts, the panel checks that the host is still silent, that the disks are on shared storage and that nobody has written to them since the host was lost." %}</p>
 {% endif %}
 {% if peers %}<p class="small text-body-secondary">{% trans "Memory left:" %} {% for name, left in peers %}{{ name }} {{ left|binary_size }}{% if not forloop.last %} · {% endif %}{% endfor %}</p>{% endif %}
@@ -24,13 +31,13 @@
   <thead><tr>{% if not alive %}<th scope="col"><span class="visually-hidden">{% trans "Choose" %}</span></th>{% endif %}<th scope="col">{% trans "Virtual machine" %}</th><th scope="col">{% trans "Memory" %}</th><th scope="col">{% if alive %}{% trans "Fits on" %}{% else %}{% trans "Start on" %}{% endif %}</th></tr></thead>
   <tbody>{% for vm in vms %}<tr>
     {% if not alive %}<td>{% if not vm.why or vm.full %}<input class="form-check-input" type="checkbox" name="vm" value="{{ vm.pk }}" aria-label="{{ vm.name }}"{% if vm.goes %} checked{% endif %}>{% endif %}</td>{% endif %}
-    <td data-label="{% trans "Virtual machine" %}"><span class="fw-semibold text-break">{{ vm.name }}</span>{% if not alive and not vm.ran %} <span class="small text-body-secondary">{% trans "was not running" %}</span>{% endif %}{% if vm.note %}<div class="small text-body-secondary">{{ vm.note }}</div>{% endif %}</td>
+    <td data-label="{% trans "Virtual machine" %}"><span class="fw-semibold text-break">{{ vm.name }}</span>{% if not alive and not vm.ran %} <span class="small text-body-secondary">{% trans "was not running" %}</span>{% endif %}{% for note in vm.notes %}<div class="small text-body-secondary">{{ note }}</div>{% endfor %}</td>
     <td data-label="{% trans "Memory" %}" class="text-nowrap">{% if vm.memory %}{% widthratio vm.memory 1 1024 as size %}{{ size|binary_size }}{% else %}—{% endif %}</td>
     <td data-label="{% if alive %}{% trans "Fits on" %}{% else %}{% trans "Start on" %}{% endif %}">{% if vm.why %}<span class="text-warning-emphasis">{{ vm.why }}</span>{% endif %}{% if alive %}{{ vm.goes|default:"" }}{% elif vm.choices %}<select class="form-select form-select-sm w-auto" name="target-{{ vm.pk }}" aria-label="{% trans "Start on" %} · {{ vm.name }}">{% for pk, name, chosen in vm.choices %}<option value="{{ pk }}"{% if chosen %} selected{% endif %}>{{ name }}</option>{% endfor %}</select>{% endif %}</td>
   </tr>{% endfor %}</tbody></table></div>
-{% if not alive and ready %}
+{% if not alive and ready and power != "on" %}
 <div class="card card-body">
-  <div class="form-check mb-3"><input class="form-check-input" type="checkbox" name="off" value="yes" id="host-off" required><label class="form-check-label" for="host-off">{% blocktrans with name=compute.name %}I have switched off the power of {{ name }}, and it stays off until its old copies can be removed.{% endblocktrans %}</label></div>
+  {% if power != "off" %}<div class="form-check mb-3"><input class="form-check-input" type="checkbox" name="off" value="yes" id="host-off" required><label class="form-check-label" for="host-off">{% blocktrans with name=compute.name %}I have switched off the power of {{ name }}, and it stays off until its old copies can be removed.{% endblocktrans %}</label></div>{% endif %}
   <label class="form-label" for="host-name">{% blocktrans with name=compute.name %}Write {{ name }} to go on{% endblocktrans %}</label>
   <input class="form-control mb-3" id="host-name" name="name" autocomplete="off" required>
   <p class="small text-body-secondary">{% trans "The host is put in maintenance. When you start it again, keep it away from the shared storage until the panel reaches it: libvirt starts VMs with autostart as soon as the host boots, before the panel can stop it." %}</p>
@@ -39,4 +46,10 @@
 {% endif %}
 </form>
 {% elif not alive %}<p>{% trans "The panel knows no VMs of this host." %}</p>{% endif %}
+{% if ready and power == "off" %}<details class="mt-3"><summary>{% trans "Switch the host on" %}</summary>
+  <form method="post" class="card card-body mt-2">{% csrf_token %}
+  <p>{% trans "When VMs of it run elsewhere, keep it away from the shared storage first: libvirt starts VMs with autostart as soon as the host boots." %}</p>
+  <label class="form-label" for="power-name">{% blocktrans with name=compute.name %}Write {{ name }} to go on{% endblocktrans %}</label>
+  <div class="d-flex flex-wrap gap-2"><input class="form-control w-auto flex-grow-1" id="power-name" name="name" autocomplete="off" required><button class="btn btn-outline-secondary" name="power" value="on">{% trans "Switch the host on" %}</button></div>
+</form></details>{% endif %}
 {% endblock %}

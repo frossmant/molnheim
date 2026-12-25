@@ -7,6 +7,7 @@ $parts = [
     'See the load' => [
         'cluster' => ['A cluster', 'The CPU, memory and disk I/O of its hosts over the last 24 hours, and the space used over the last 30 days.', 'A cluster with graphs of its CPU, memory, disk I/O and storage space, and a heatmap of its virtual machines by host'],
         'heatmap' => ['The busiest machines', 'Every VM as a tile, darker the busier it is. Switch between CPU, memory, disk I/O and disk response.', 'A heatmap of 66 virtual machines, a few of them red and amber'],
+        'hardware' => ['The hardware', 'Temperatures, fans, disks, arrays and network ports of a host, with what warns first.', 'The Diagnostics page of a host with its sensors, disks and disk arrays'],
         'forecast' => ['Storage forecast', 'When each pool will be full if it goes on growing like this, and which VMs grew the most.', 'A table of storage pools with the date each is expected to be full'],
     ],
     'Look after the machines' => [
@@ -22,6 +23,7 @@ $parts = [
         'vmbackups' => ['Backups of one machine', 'Its restore points and a button to make a new one, at the side of its page.', 'The backups of a virtual machine, each with a Restore button, beside its page'],
         'restore' => ['Restore', 'As a new VM, over the original, one disk, or single files.', 'The form to restore a backup as a new virtual machine, at the side of the list of backups'],
         'power' => ['Power cuts', 'What a UPS shuts down and when, and the order in which the VMs start again.', 'Two UPSes with their batteries and hosts, and the start order of the virtual machines'],
+        'failure' => ['A host that failed', 'Where each of its VMs can start instead, once its power is off.', 'The page of a failed host with another host chosen for each of its virtual machines'],
         'notifications' => ['Where events go', 'As many targets as you need, each with its own events.', 'Four notification targets: e-mail, Rocket.Chat, syslog and SNMP'],
         'rocketchat' => ['Which events go there', 'A name and a channel, then your choice of 38 events, for all hosts or only some clusters or tags.', 'The settings of a Rocket.Chat target'],
     ],

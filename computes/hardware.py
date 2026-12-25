@@ -248,6 +248,14 @@ def parse(text):
     return rows
 
 
+# when the QEMU of each VM started: its file with the process number is written then
+VMS = r"""
+echo @vms
+for p in /run/libvirt/qemu/*.pid; do
+    [ -f "$p" ] || continue
+    n=${p##*/}; echo "vm $(stat -c %Y "$p") ${n%.pid}"
+done 2>/dev/null | head -c 65536
+"""
 DISKS = 3300  # seconds between two readings of the disks
 
 
@@ -260,8 +268,12 @@ CORE = re.compile(r"^(.*) · Core (\d+)$")
 
 
 def limited(rows, limits):
-    """The readings with the limits an administrator set, in place of the sensors' own and the panel's."""
+    """The readings with the limits an administrator set, in place of the sensors' own and the panel's; a fan's is the least it may turn."""
     for row in rows:
+        if row["unit"] == "RPM" and (least := (limits or {}).get(key_of(row))) is not None:
+            slow = row["value"] < least
+            row.update(least=least, own=True, alarm=row["alarm"] or slow, status="Warning" if slow and not row["alarm"] else row["status"])
+            continue
         high = (limits or {}).get(key_of(row)) if row["unit"] == "°C" and row["value"] is not None else None
         if high is not None:
             alarm = row.get("told", False) or row["value"] >= high
@@ -297,7 +309,7 @@ def collect(host):
     before, now = kept(host), time.time()
     # the disks once an hour: what they tell changes slowly
     ask = now - before.get("disks_at", 0) > DISKS
-    script = health.STARTED + writeback.READ + REMOTE + health.PORTS + health.CLOCK + health.ENDED + (health.SMART if ask else "")
+    script = health.STARTED + writeback.READ + REMOTE + health.PORTS + health.ARRAYS + VMS + health.CLOCK + health.ENDED + (health.SMART if ask else "")
     text, error = probe(host, script, timeout=36 if ask else 29)
     ended = time.time()
     if error:
@@ -312,6 +324,9 @@ def collect(host):
         data.update(disks=before["disks"], disks_at=before["disks_at"])
     if "\n@ports\n" in text:
         data["ports"] = health.ports(text, before.get("ports", ()), now)
+    if "\n@arrays\n" in text:
+        data["arrays"] = health.arrays(text)
+    data["started"] = {name: int(at) for at, name in re.findall(r"^vm (\d{9,12}) (.{1,255})$", text, re.M)[:1000]}
     if clock := health.clock(text, now, ended, before.get("clock")):
         data["clock"] = clock
     data["problems"] = health.problems(data, now)

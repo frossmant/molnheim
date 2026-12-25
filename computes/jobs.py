@@ -6,7 +6,7 @@ from types import SimpleNamespace
 
 from django.core.exceptions import PermissionDenied
 from django.utils.translation import gettext_noop
-from libvirt import VIR_DOMAIN_UNDEFINE_KEEP_NVRAM, VIR_ERR_NO_DOMAIN, libvirtError
+from libvirt import VIR_DOMAIN_UNDEFINE_KEEP_NVRAM, VIR_DOMAIN_UNDEFINE_TPM, VIR_ERR_NO_DOMAIN, libvirtError
 from instances.models import Instance
 from vrtManager import util
 from vrtManager.connection import wvmConnect
@@ -380,11 +380,15 @@ class StartElsewhere(Kind):
         ctx.set_phase(gettext_noop("Checking that it runs nowhere"))
         since = lost.refuse_alive(vm.compute)
         xml = lost.ready(vm, lost.latest_xml(vm), target, since)
+        tpm = lost.tpm_of_backup(wvmConnect(target.hostname, target.login, target.password, target.type), target, vm.uuid) if "<tpm" in xml else {}
         power = getattr(vm.compute, "power", None)
         autostart = power is not None and vm.uuid in power.autostart
         ctx.record_intent(starting=True)
         ctx.set_phase(gettext_noop("Starting the VM"))
-        dom = target.proxy.wvm.defineXML(xml)
+        conn = wvmConnect(target.hostname, target.login, target.password, target.type)
+        if "<tpm" in xml:
+            lost.put_tpm(conn, vm.uuid, tpm)
+        dom = conn.wvm.defineXML(xml)
         try:
             dom.create()
             if not lost.wait_started(dom):
@@ -406,7 +410,7 @@ class StartElsewhere(Kind):
         """The definition of a VM that did not start; its disks stay."""
         with suppress(libvirtError):
             if not dom.isActive():
-                dom.undefineFlags(VIR_DOMAIN_UNDEFINE_KEEP_NVRAM)
+                dom.undefineFlags(VIR_DOMAIN_UNDEFINE_KEEP_NVRAM | (VIR_DOMAIN_UNDEFINE_TPM if "<tpm" in dom.XMLDesc(0) else 0))
 
     def reconcile(self, op):
         failed = Outcome(Operation.FAILED, error=say(gettext_noop("The VM was not started")))

@@ -1,5 +1,7 @@
 import hashlib
 from contextlib import suppress
+from datetime import datetime
+from datetime import timezone as dt_timezone
 
 from computes.models import Compute
 from django.db import models
@@ -63,6 +65,11 @@ class Instance(models.Model):
     drbd = models.CharField(_("drbd"), max_length=24, default="None")
     tags = models.ManyToManyField("computes.Tag", blank=True, related_name="instances", verbose_name=_("tags"))
     agent_issue = models.CharField(max_length=16, default="", editable=False)
+    # how full the guest's file systems are, {"asked", "read", "rows"} (note_file_systems)
+    file_systems = models.JSONField(default=dict, editable=False)
+    # since when it runs, and which run that is: "host:libvirt's number"; "" while it is off, "?" before it was read (note_running)
+    running_since = models.DateTimeField(null=True, editable=False)
+    running_id = models.CharField(max_length=40, default="?", editable=False)
     # what an administrator acknowledged of the two (tuning.review), and the [key, value] of the findings
     # nobody did: kept for the lists, which do not read each VM (note_findings)
     agent_acknowledged = models.BooleanField(default=False, editable=False)
@@ -576,8 +583,58 @@ class Instance(models.Model):
             alert(say("%(vm)s: %(title)s", vm=vm.name, title=row.title), say("%(message)s", message=row.text), event=event,
                   level="warning" if row.rule.level == "warning" else EVENTS["vm.finding"].level, **about)
         for rule in rules.active():
-            if rule.page == rules.RESOURCES and rule.kind in gone:
+            if rule.page == rules.RESOURCES and (rule.kind in gone or rule.each != "vm" and any(key.startswith(f"{rule.kind}-") for key in gone)):
                 alert(say("%(vm)s: %(title)s", vm=vm.name, title=str(rule.name)), say("%(vm)s", vm=vm.name), event="vm.usage", resolved=True, **about)
+
+    # file systems that are full as they are, or hold nothing of their own
+    READ_ONLY = {"iso9660", "squashfs", "udf", "erofs", "cdfs", "overlay", "tmpfs", "devtmpfs"}
+
+    def note_file_systems(self, domain, now):
+        """Keeps how full the guest's file systems are, as its agent tells; once an hour. Returns whether the agent was asked."""
+        from vrtManager.instance import filesystems_of
+
+        before = self.file_systems
+        if self.agent_issue or now - before.get("asked", 0) < 3300:
+            return False
+        found = {**before, "asked": now}
+        try:
+            rows = {}
+            for row in filesystems_of(domain, timeout=3):
+                name, same = row["mountpoint"], (row["type"], row["used"], row["total"])
+                # the subvolumes of one file system are one; Windows' hidden partitions have no place in the guest
+                if row["type"].lower() in self.READ_ONLY or "/" not in name and ":" not in name:
+                    continue
+                if same not in rows or len(name) < len(rows[same]["mountpoint"]):
+                    rows[same] = row
+            found.update(read=now, rows=sorted(rows.values(), key=lambda row: row["mountpoint"])[:64])
+        except (libvirtError, KeyError, TypeError, ValueError):
+            if now - before.get("read", 0) > 86400:
+                found["rows"] = []
+        self.file_systems = found
+        Instance.objects.filter(pk=self.pk, uuid=self.uuid).update(file_systems=found)
+        return True
+
+    def note_running(self, host, number, started, now):
+        """Keeps since when the VM runs. number: libvirt's of it there, another at each start and below 1 while it is off; started: when its
+        QEMU started, where the host tells. A migration goes on with the time; one first seen running, with none told, has none."""
+        place = f"{host.pk}:{number}" if number > 0 else ""
+        if place == self.running_id and (not place or self.running_since or not started):
+            return
+        since = None
+        if place:
+            told = started and datetime.fromtimestamp(started, tz=dt_timezone.utc)
+            moved = self.running_id not in ("", "?") and not self.running_id.startswith(f"{host.pk}:")
+            since = self.running_since if moved and self.running_since else told or (None if self.running_id == "?" else now)
+        self.running_id, self.running_since = place, since
+        Instance.objects.filter(pk=self.pk, uuid=self.uuid).update(running_id=place, running_since=since)
+
+    @cached_property
+    def runs_since(self):
+        """Since when it runs, unless it was started or moved after the monitor's last reading."""
+        try:
+            return self.running_since if self.running_since and self.running_id == f"{self.compute_id}:{self.proxy.instance.ID()}" else None
+        except libvirtError:
+            return None
 
     def note_drift(self):
         """Keeps what config_drift says for the inventory, which does not read each VM, and the saved settings if new."""

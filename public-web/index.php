@@ -15,7 +15,7 @@ $work = [
     'Move' => 'Migrate a running VM to another host while it keeps working, with its disks if the hosts share no storage. Empty a host for maintenance, or balance a cluster.',
     'Undo' => 'Take snapshots by hand or by schedule. Every saved setting of a VM is kept, so you can compare versions and roll one back.',
     'Change' => 'Add a disk, more memory or another network card while the VM runs, where the guest can take it. Molnheim says what waits for the next start.',
-    'Survive' => 'Let a UPS tell when the power is gone. Molnheim shuts the VMs down in order before the battery is empty, and starts them again when the power is back.',
+    'Survive' => 'Let a UPS tell when the power is gone, and Molnheim shuts the VMs down in order. When a host dies, start its VMs on the others. Molnheim tells you beforehand which ones would not fit.',
     'Plan' => 'See a year of load for each VM, which ones are larger than they need to be, and when each storage pool will be full.',
 ];
 page_start('index.php', 'Molnheim: a web panel for KVM hosts', 'Molnheim is a self-hosted web panel for KVM and libvirt. Create virtual machines, open their consoles, migrate them and back them up from your browser.');
@@ -82,6 +82,7 @@ page_start('index.php', 'Molnheim: a web panel for KVM hosts', 'Molnheim is a se
       <h2>It finds the problem and offers the fix</h2>
       <p>Molnheim reads the settings of every VM and looks for what slows it down or gets in the way later: an emulated network card, a disk that blocks snapshots, a missing guest agent.</p>
       <p>Most findings come with the change that solves them. You see the setting before and after, and what to check in the guest first. Then you apply it to one VM, or to all that have the same problem.</p>
+      <p>It looks inside the guests too, and says when one of their disks is about to be full.</p>
       <p>The rules are yours to change. Turn one off, or write one for your own setup.</p>
     </div>
     <figure class="screen"><?= screenshot('health', 'The Health page listing findings for two virtual machines, each with a Remediate button', '(min-width: 62rem) 46rem, 94vw') ?></figure>
@@ -118,6 +119,7 @@ page_start('index.php', 'Molnheim: a web panel for KVM hosts', 'Molnheim is a se
       <h2>Hear about it where you already look</h2>
       <p>Send events to Rocket.Chat, a webhook, e-mail, syslog or as SNMP traps. The webhook has a ready format for Slack and Mattermost.</p>
       <p>Each target gets its own choice of events: a crashed VM, a full host, a failed backup, a migration, a sign-in. Limit it to some clusters or tags if you like.</p>
+      <p>Set quiet hours, and only what is critical wakes you. The rest comes as one message in the morning.</p>
     </div>
     <figure class="screen"><?= screenshot('notifications', 'Four notification targets: e-mail, Rocket.Chat, syslog and SNMP', '(min-width: 62rem) 46rem, 94vw') ?></figure>
   </div>
@@ -132,6 +134,18 @@ page_start('index.php', 'Molnheim: a web panel for KVM hosts', 'Molnheim is a se
       <p>Plan it for the night, or let it patch a whole cluster: it empties one host at a time, patches and restarts it, and brings the VMs back.</p>
     </div>
     <figure class="screen"><?= screenshot('patches', 'The Patches page: virtual machines with the number of patches each misses, three of them chosen for installation', '(min-width: 62rem) 46rem, 94vw') ?></figure>
+  </div>
+</section>
+
+<section class="feature turned tinted">
+  <div class="wide">
+    <div>
+      <h2>Know before the hardware gives up</h2>
+      <p>Molnheim reads the sensors, disks, RAID arrays and network ports of your hosts. You hear of a worn SSD, a disk that dropped out of its array or a fan that slows down, while there is time to replace it.</p>
+      <p>If a host fails anyway, open its page and see where each of its VMs fits. Molnheim switches the dead host off through its BMC, checks that nothing of it still runs, and starts the VMs on the others.</p>
+      <p>That takes shared storage, and it is always your decision. Molnheim never does it by itself.</p>
+    </div>
+    <figure class="screen"><?= screenshot('failure', 'The page of a failed host: its power is off, and each of its virtual machines has another host to start on', '(min-width: 62rem) 46rem, 94vw') ?></figure>
   </div>
 </section>
 

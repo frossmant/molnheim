@@ -308,15 +308,21 @@ When a host has been silent for three minutes, the same page starts its VMs on t
 * every disk is a file on network storage (NFS, CephFS, GFS2, OCFS2, Lustre or CIFS), read over SSH on the new host;
 * no disk was written to more than a minute after the host was lost.
 
-These checks do not replace switching the power off: an idle VM may not write for a long time. A VM with an emulated TPM, a host device, an encrypted disk or a disk that is no file cannot be started elsewhere, and one with UEFI starts with new UEFI settings unless they are on the shared storage. It starts with its settings as last read, a new console password, and without media the new host does not have.
+These checks do not replace switching the power off: an idle VM may not write for a long time.
+
+**With a BMC** (IPMI over the network), the panel switches the power itself. Write the BMC's address, login and password under **Advanced** in the host's form. The page then shows whether the BMC answers, and once the host is lost it offers **Switch the host off**, at once, as if its cable were pulled. No VM starts elsewhere while the BMC says that the host is on. When it says that the host is off, you no longer have to confirm it. A BMC that does not answer, as when the whole host has no power, leaves that to you. The BMC's user needs the operator or administrator role, and IPMI over LAN turned on. IPMI's own protection is weak: keep the BMC on a management network the panel reaches. Its password is kept in the panel's database, as the hosts' passwords are, and is not shown again.
+
+A VM with an emulated TPM starts with the TPM of its newest backup, which the new host must be able to read. What the guest put in its TPM since that backup is gone. Windows may ask for its BitLocker recovery key, so have it at hand. A VM with such a TPM and no backup of it, a host device, an encrypted disk or a disk that is no file cannot be started elsewhere, and one with UEFI starts with new UEFI settings unless they are on the shared storage. It starts with its settings as last read, a new console password, and without media the new host does not have.
 
 The lost host is put in maintenance. **Keep it away from the shared storage when you start it again**, until the panel reaches it: libvirt starts VMs with autostart as soon as the host boots. Once it answers, the panel turns off the autostart of the VMs that moved, tells at once if one runs on both hosts, and offers to remove the old copies. Their disks stay.
 
 The inventory warning triangle identifies an external snapshot limitation detected during host sampling. Open the VM to check its current disk definitions. A qcow2 format alone does not establish a file-backed disk.
 
+Once a day the panel asks this of every host whose cluster has at least two, while all of them answer and none is in maintenance. **Health → Needs attention** then lists a host with running VMs that fit on no other, and why is behind **See why**. It asks again each hour while there are some. **Acknowledge** hides a host until other VMs of it no longer fit.
+
 ### Hardware monitoring over SSH
 
-Install the tools on the KVM hosts. The configured SSH user needs permission to read the sensors and local BMC. Molnheim uses the host's configured SSH identity and requires a trusted host key. It never prompts for sudo or uses remote BMC passwords.
+Install the tools on the KVM hosts. The configured SSH user needs permission to read the sensors and local BMC. Molnheim uses the host's configured SSH identity and requires a trusted host key. It never prompts for sudo, and does not use the BMC login of [If a host fails](#if-a-host-fails).
 
 Turn it on for each host under **Administration → Settings → Monitoring → Hardware of the hosts**, or on the host's form. An update from a version that used `MOLNHEIM_HARDWARE_HOSTS` turns it on for the hosts named there; the variable is not read after that. `MOLNHEIM_TEMPERATURE_THRESHOLD` in `.env` sets the limit of the temperatures.
 
@@ -327,11 +333,14 @@ Use **Dashboard → Host health → Hardware sensors** or the host’s **Diagnos
 - `ipmiutil sensor` supplies numeric BMC readings. When unavailable, Molnheim tries `ipmitool sdr`. Empty slots are skipped. A BMC temperature of exactly 0 °C is shown as **No reading** and raises no alarm: a board often lists a sensor it does not have. A sensor that fails and tells 0 is therefore not reported either. The collector keeps reported alarms, including low readings, and applies the lower of the configured ceiling and a reported high limit.
 - `ipmiutil lan` supplies only interface mode, address assignment mode and serial-over-LAN status. `ipmitool` also provides manufacturer, model, FRU checksum, chassis faults, BMC firmware, controller availability, supported capabilities and system event log (SEL) usage where available. SEL overflow or use at 90% or more raises a warning.
 - `smartctl` (package `smartmontools`, version 7 or later, as root) supplies the health of the host's own disks once an hour: SMART's verdict, the life an SSD or NVMe disk has used, its spare space and data it could not read. A sleeping disk is left asleep. An alarm opens when a disk says that it fails, at 90% of its life, at its own limit of spare space, and for data it could not read.
+- `/proc/mdstat` and `zpool list` supply the state of the host's disk arrays (Linux RAID and ZFS). An alarm opens when an array works without one of its disks, or is not in order.
 - The kernel's counters supply each physical network port's link, errors and dropped packets. An alarm opens when a port that had a link loses it, when it lost it between two readings, and after ten or more new errors; the last two stay for an hour. Dropped packets are shown and raise no alarm: some are normal.
 - The host's clock is compared with the panel's. An alarm opens when it differs by more than 3 seconds, or when the host says that nothing keeps it in time (`timedatectl`), for ten minutes.
-- Probes use fixed read commands with Linux `timeout` and `head`. The dashboard keeps up to 128 numeric readings per sample. No controller accounts, addresses, serial numbers or raw command output are saved. Molnheim never changes BMC settings, clears logs or issues IPMI power commands.
+- Probes use fixed read commands with Linux `timeout` and `head`. The dashboard keeps up to 128 numeric readings per sample. No controller accounts, addresses, serial numbers or raw command output are saved. The monitoring never changes BMC settings, clears logs or issues IPMI power commands.
 
-Choose a sensor's name on the **Diagnostics** page for its last week and for a limit of its own, which takes the place of the sensor's and of `MOLNHEIM_TEMPERATURE_THRESHOLD`. The cores of a processor are one row and share a limit. What a sensor itself reports as a fault still warns.
+Choose a sensor's name on the **Diagnostics** page for its last week and for a limit of its own, which takes the place of the sensor's and of `MOLNHEIM_TEMPERATURE_THRESHOLD`. A fan's limit is the lowest speed it may have. The cores of a processor are one row and share a limit. What a sensor itself reports as a fault still warns.
+
+A sensor, a disk and a disk array are **critical** alarms. A network port, the clock and a probe that did not work are **warnings**, which wait for a notification target's quiet hours to end.
 
 The same probe reads how much written data the host may keep in memory (`vm.dirty_bytes` or `vm.dirty_ratio`). **Health** lists a host with NFS storage where that is more than 1 GiB, and shows the commands that set a limit. While a backup is written to NFS, asking for the size of its file waits until all of that data is sent, and libvirt waits with it. Molnheim does not change the setting itself.
 

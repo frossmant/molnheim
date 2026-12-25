@@ -38,6 +38,7 @@ from . import attention, heatmap, levels
 from appsettings.setup import checklist
 
 from .models import HostAlarm, HostSample, Instance, MonitorEvent
+from .alarm_words import told as alarm_words
 from .monitoring import METRICS, certificates, thresholds
 
 
@@ -279,7 +280,7 @@ def dashboard_data(request, charts=True):
     if charts:
         context["heat"] = heatmap.build(user, levels.fork(names, hosts) if hosts and not names else names, hosts)
     if user.has_perm("accounts.view_events"):
-        events = [("alarm", e.at, e.subject, e.detail, e.warning, None) for e in MonitorEvent.objects.order_by("-at")[:25]]
+        events = [("alarm", e.at, e.subject, alarm_words(e.detail), e.warning, None) for e in MonitorEvent.objects.order_by("-at")[:25]]
         logs, jobs = list(Logs.objects.order_by("-date")[:25]), list(ops[:25])
         alarms = list(events)
         events.extend(("change", e.date, e.instance or e.host or e.user, e.message, e.success is False, None) for e in logs)

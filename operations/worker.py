@@ -450,6 +450,7 @@ def periodic():
             "instances.schedules.run_schedules": "Check VM power schedules",
             "instances.monitoring.sample": "Collect host metrics and retain history",
             "computes.automation.run": "Check cluster availability and load",
+            "computes.lost.run": "Check which VMs fit elsewhere if a host fails",
             "instances.jobs.watch_faults": "Check VM faults",
             "instances.snapshot_schedule.run": "Check snapshot schedules",
             "patches.reader.run": "Check for missing patches",

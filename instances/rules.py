@@ -16,7 +16,7 @@ CONFIGURATION, RESOURCES = "configuration", "resources"
 LEVELS = {"warning": gettext_lazy("Warning"), "recommendation": gettext_lazy("Recommendation")}
 PAGES = {CONFIGURATION: gettext_lazy("VM configuration"), RESOURCES: gettext_lazy("VM resources")}
 EACH = {"vm": gettext_lazy("The virtual machine"), "disk": gettext_lazy("Each disk"), "drive": gettext_lazy("Each CD-ROM and floppy drive"),
-        "nic": gettext_lazy("Each network card"), "video": gettext_lazy("Each display adapter")}
+        "filesystem": gettext_lazy("Each file system in the guest"), "nic": gettext_lazy("Each network card"), "video": gettext_lazy("Each display adapter")}
 SHARED_PORT = "Shared Open vSwitch interface ID "
 EMULATED_CARDS = ["e1000", "e1000e", "rtl8139", "ne2k_pci"]
 LINUX = re.compile(r"//(?!.*(bsd|microsoft|apple|haiku|solaris|omnios|illumos|novell))", re.I)
@@ -42,6 +42,8 @@ class Facts:
         """[(name, element)] of what a rule looks at: a disk by its device, a card by its MAC address."""
         if each == "vm":
             return [("", None)]
+        if each == "filesystem":
+            return [(row["mountpoint"], row) for row in self.vm.file_systems.get("rows", [])] if self.vm else []
         if each == "nic":
             return [(nic.find("mac").get("address") if nic.find("mac") is not None else "", nic) for nic in self.root.findall("devices/interface")]
         if each == "video":
@@ -225,6 +227,9 @@ FIELDS = {
     "security_patches": Field("vm", gettext_lazy("Missing security patches"), "number", _patched("security"), tab="patches"),
     "patches": Field("vm", gettext_lazy("Missing patches"), "number", _patched("total"), tab="patches"),
     "restart_due": Field("vm", gettext_lazy("Restart needed after patches"), "bool", _patched("reboot"), tab="patches"),
+    "fs_used": Field("filesystem", gettext_lazy("File system in use"), "number", lambda f, i: 100 * i["used"] / i["total"], tab="overview", unit="%"),
+    "fs_free": Field("filesystem", gettext_lazy("Free space of the file system"), "number", lambda f, i: (i["total"] - i["used"]) / 2**30, tab="overview", unit="GiB"),
+    "fs_name": Field("filesystem", gettext_lazy("Mounted at"), "text", lambda f, i: i["mountpoint"], tab="overview"),
     "disk_bus": Field("disk", gettext_lazy("Disk bus"), "choice", _attribute("target", "bus"), ("virtio", "scsi", "sata", "ide", "usb"), "disks"),
     "disk_source": Field("disk", gettext_lazy("Disk stored as"), "choice", lambda f, i: i.get("type", "file"),
                          ("file", "volume", "block", "network", "dir", "nvme", "vhostuser", "vhostvdpa"), "disks"),
@@ -437,6 +442,10 @@ BUILTIN = {rule.slug: rule for rule in (
         "Its disks took this long for a request in three readings in a row. Look at what else uses the storage at that time, such as a backup, "
         "and at the network to it."),
         [when("disk_wait", "ge", 50)], "", page=RESOURCES, level="warning", told=lambda _f, _n, _i, rule: ("disk", f"≥{_limit(rule, 'disk_wait') or 0:g} ms")),
+    _built_in("filesystem-full", "fs", gettext_lazy("File system in the guest almost full"), gettext_lazy(
+        "Programs in the guest fail when it is full. Clean up in the guest, or enlarge the disk and then the file system. The guest agent tells the numbers, about once an hour."),
+        [when("fs_used", "ge", 90), when("fs_free", "lt", 50)], "", each="filesystem", page=RESOURCES, level="warning",
+        told=lambda _f, name, _i, rule: ("fs-" + name, f"≥{_limit(rule, 'fs_used') or 0:g}%")),
     _built_in("cpu-oversized", "oversized-cpu", gettext_lazy("More vCPUs than it uses"), gettext_lazy(
         "The VM never used most of its vCPUs in the last month. Fewer vCPUs are easier for the host to schedule."),
         [when("cpu_peak", "lt", 25), when("vcpus", "gt", 2)], "fewer-vcpus", page=RESOURCES, on_vm=False,
@@ -501,10 +510,14 @@ class Finding:
         return f"{self.rule.name} · {extra}" if extra else str(self.rule.name)
 
 
-def _text(rule, facts):
+def _text(rule, facts, item=None):
     """The rule's advice; the panel's own of the VM's use says the numbers it is of."""
     if not rule.builtin or rule.text is not BUILTIN[rule.slug].text:
         return str(rule.text)
+    if rule.slug == "filesystem-full" and item is not None:
+        return _("%(used)s%% used, %(free)s GiB free, as the guest agent told within the last hours. Programs in the guest fail when it is full. "
+                 "Clean up in the guest, or enlarge the disk and then the file system.") % {
+            "used": round(100 * item["used"] / item["total"]), "free": f"{(item['total'] - item['used']) / 2**30:.1f}"}
     if rule.slug == "cpu-pressure" and rule.conditions != BUILTIN[rule.slug].conditions:
         return _("The VM used at least %(limit)s%% of its vCPU capacity for three intervals. Check busy processes before adding vCPUs.") % {
             "limit": f"{_limit(rule, 'cpu_load') or 0:g}"}
@@ -523,7 +536,7 @@ def title_of(key, value, title=""):
     if title:
         return title
     kind = "port" if key.startswith(SHARED_PORT) else value if key.startswith("snapshot-") else key.partition("-")[0] if key.startswith(
-        ("disk-", "nic-")) else key
+        ("disk-", "nic-", "fs-")) else key
     rule = next((rule for rule in BUILTIN.values() if rule.kind == kind), None) or BUILTIN["disk-other"]
     return Finding(rule, key, value, key.partition("-")[2]).title
 
@@ -560,7 +573,7 @@ def check(facts, rules):
                         "" if FIELDS[first["field"]].kind == "number" else _shown_value(first, facts, item))
             if told[0] not in seen:
                 seen.add(told[0])
-                found.append(Finding(rule, *told, item=name, text=_text(rule, facts)))
+                found.append(Finding(rule, *told, item=name, text=_text(rule, facts, item)))
     return found
 
 

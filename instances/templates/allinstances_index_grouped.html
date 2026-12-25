@@ -48,13 +48,13 @@
                             <div class="vm-meter-bar" role="progressbar" aria-label="{% trans "Host memory in use" %}" aria-valuenow="{{ compute.ram_usage }}" aria-valuemin="0" aria-valuemax="100"><span style="width:{{ compute.ram_usage|stringformat:"d" }}%"></span></div>
                         </td>
                         <td class="d-none d-xl-table-cell"></td>
-                        <td class="d-none d-md-table-cell"></td>{% if request.user.is_superuser %}<td class="d-none d-md-table-cell"></td>{% endif %}<td class="d-none d-md-table-cell"></td>
+                        <td class="d-none d-md-table-cell"></td>{% if request.user.is_superuser %}<td class="d-none d-md-table-cell"></td>{% endif %}<td class="d-none d-md-table-cell"></td><td class="d-none d-md-table-cell"></td>
                         <td></td>
                         {% else %}
                         <td class="d-none d-sm-table-cell"></td>
                         <td class="d-none d-sm-table-cell"></td>
                         <td class="d-none d-xl-table-cell"></td>
-                        <td class="d-none d-md-table-cell"></td>{% if request.user.is_superuser %}<td class="d-none d-md-table-cell"></td>{% endif %}<td class="d-none d-md-table-cell"></td>
+                        <td class="d-none d-md-table-cell"></td>{% if request.user.is_superuser %}<td class="d-none d-md-table-cell"></td>{% endif %}<td class="d-none d-md-table-cell"></td><td class="d-none d-md-table-cell"></td>
                         <td></td>
                         {% endif %}
                     </tr>

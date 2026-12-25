@@ -170,6 +170,24 @@ def agent_interfaces(dom):
     return interfaces
 
 
+def filesystems_of(dom, timeout=AGENT_TIMEOUT):
+    """guest_filesystems of a domain."""
+    def size(value):  # a uint64 of the agent's, not a bool
+        return value if type(value) is int and 0 <= value < 2**64 else None
+
+    answer = agent_command(dom, "guest-get-fsinfo", timeout=timeout)
+    filesystems = []
+    for fs in answer if isinstance(answer, list) else []:
+        if not isinstance(fs, dict):
+            continue
+        used, total = size(fs.get("used-bytes")), size(fs.get("total-bytes-privileged")) or size(fs.get("total-bytes"))
+        mountpoint = fs.get("mountpoint")
+        if used is not None and total and isinstance(mountpoint, str) and mountpoint:
+            filesystems.append({"mountpoint": mountpoint, "type": str(fs.get("type") or ""), "used": used,
+                                "total": total})
+    return sorted(filesystems, key=lambda fs: fs["mountpoint"])
+
+
 def rewrite_for_new_vm(tree, clone_data, uuid):
     """A VM's persistent definition (tree) made another VM's, in place: its
     name, UUID, title and description, each NIC's MAC (clone-net-mac-<n>)
@@ -274,26 +292,12 @@ class wvmInstance(PowerMixin, StorageMixin, NetworkMixin, SnapshotsMixin, Clonin
             info["filesystems"] = self.guest_filesystems()
         return info
 
-    def guest_filesystems(self):
+    def guest_filesystems(self, timeout=AGENT_TIMEOUT):
         """The guest's mounted file systems the agent gives both sizes of (not
         pseudo ones), by mount point: [{"mountpoint", "type", "used", "total"}], bytes.
         The total is the whole file system's when the agent tells it (total-bytes-privileged),
         root's reserved space included; an entry the agent garbles is left out."""
-        def size(value):  # a uint64 of the agent's, not a bool
-            return value if type(value) is int and 0 <= value < 2**64 else None
-
-        answer = agent_command(self.instance, "guest-get-fsinfo")
-        filesystems = []
-        for fs in answer if isinstance(answer, list) else []:
-            if not isinstance(fs, dict):
-                continue
-            used, total = size(fs.get("used-bytes")), size(fs.get("total-bytes-privileged")) or size(fs.get("total-bytes"))
-            mountpoint = fs.get("mountpoint")
-            if used is not None and total and isinstance(mountpoint, str) and mountpoint:
-                filesystems.append({"mountpoint": mountpoint, "type": str(fs.get("type") or ""), "used": used,
-                                    "total": total})
-        return sorted(filesystems, key=lambda fs: fs["mountpoint"])
-
+        return filesystems_of(self.instance, timeout)
 
     def delete(self, flags=0):
         self.instance.undefineFlags(flags)

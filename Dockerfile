@@ -7,6 +7,7 @@ RUN apt-get update -qq \
     && DEBIAN_FRONTEND=noninteractive apt-get install -qqy --no-install-recommends \
         ca-certificates \
         cron \
+        ipmitool \
         libldap2 \
         libsasl2-modules \
         libvirt0 \

@@ -105,8 +105,8 @@ class HostForm(ComputeTagsMixin, forms.ModelForm):
 
     class Meta:
         model = Compute
-        fields = ["type", "name", "hostname", "login", "password", "details", "migration_address", "migration_tls", "gstfsd_key", "watch_hardware"]
-        widgets = {"password": forms.PasswordInput(), "gstfsd_key": forms.PasswordInput()}
+        fields = ["type", "name", "hostname", "login", "password", "details", "migration_address", "migration_tls", "gstfsd_key", "watch_hardware", "bmc_address", "bmc_login", "bmc_password"]
+        widgets = {"password": forms.PasswordInput(), "gstfsd_key": forms.PasswordInput(), "bmc_password": forms.PasswordInput(attrs={"autocomplete": "new-password"})}
         labels = {"login": _("Login"), "password": _("SASL password"), "details": _("Description")}
         help_texts = {"details": _("Shown on the hosts list")}
 
@@ -122,8 +122,9 @@ class HostForm(ComputeTagsMixin, forms.ModelForm):
             self.initial.setdefault("placement", self.current)
         # a test saves nothing, and an edit that names no cluster leaves the host where it is
         self.fields["placement"].required = self.was is None and not testing
+        self.fields["bmc_password"].strip = False
         self.fields["password"].strip = False  # a SASL password may begin or end with a space
-        for name in ("password", "gstfsd_key"):
+        for name in ("password", "gstfsd_key", "bmc_password"):
             if getattr(self.instance, name):
                 self.fields[name].widget.attrs["placeholder"] = _("Stored, leave empty to keep")
 
@@ -140,11 +141,19 @@ class HostForm(ComputeTagsMixin, forms.ModelForm):
     def clean_password(self):
         return self.cleaned_data["password"] or self.instance.password
 
+    def clean_bmc_password(self):
+        return self.cleaned_data["bmc_password"] or self.instance.bmc_password
+
     def clean_gstfsd_key(self):
         return self.cleaned_data["gstfsd_key"] or self.instance.gstfsd_key
 
     def clean(self):
         cleaned = super().clean()
+        if "bmc_address" in cleaned and not cleaned["bmc_address"]:  # without one nothing of it is kept
+            cleaned["bmc_login"] = cleaned["bmc_password"] = ""
+        elif "bmc_address" in cleaned and cleaned["bmc_address"] != self.instance.__class__.objects.filter(pk=self.instance.pk).values_list(
+                "bmc_address", flat=True).first() and self.instance.pk and not self.data.get("bmc_password"):
+            self.add_error("bmc_password", _("Write the password again for another BMC."))  # the kept one is not sent to a new address
         if cleaned.get("type") == CONN_SSH:  # it has none; one kept from before stays, so that it is no change
             cleaned["password"] = self.instance.password if self.was == CONN_SSH else ""
         if cluster := cleaned.get("placement"):

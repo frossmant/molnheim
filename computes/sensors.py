@@ -14,7 +14,7 @@ from admin.decorators import superuser_only
 from logs.audit import audit
 
 from .hardware import CORE, enabled, key_of, limited
-from .health import DRIFT
+from .health import DRIFT, broken
 from .models import Compute
 
 KINDS = [(_("Temperatures"), {"°C"}), (_("Fans"), {"RPM"}), (_("Voltage and power"), {"V", "W", "A"})]
@@ -65,12 +65,26 @@ def arranged(host, sample):
         "problems": [text for _what, text in data.get("problems", [])],
         "disks": [{**row, "bad": f"disk {row['name'].split(' ')[0]}" in bad} for row in data.get("disks", [])],
         "ports": [{**row, "bad": f"port {row['name']}" in bad} for row in data.get("ports", [])],
+        "arrays": [{**row, "bad": broken(row)} for row in data.get("arrays", [])],
         "clock": clock and {**clock, "off": abs(clock["offset"]) > DRIFT},
     }
 
 
+LIMITS = {"°C": 150, "RPM": 50000}  # the most a sensor's own limit may be; the other kinds have none
+
+
 class LimitForm(forms.Form):
-    limit = forms.IntegerField(min_value=1, max_value=150, required=False)
+    limit = forms.IntegerField(min_value=1, required=False)
+
+    def __init__(self, *args, unit, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.most = LIMITS.get(unit, 0)
+
+    def clean_limit(self):
+        limit = self.cleaned_data["limit"]
+        if limit and limit > self.most:
+            raise forms.ValidationError(_("At most %(limit)s."), params={"limit": self.most})
+        return limit
 
 
 @superuser_only
@@ -93,10 +107,11 @@ def sensor(request, compute_id):
             if values:
                 points.append([round(at.timestamp() * 1000), max(values)])
         return JsonResponse({"points": points})
-    form = LimitForm(request.POST or None, initial={"limit": host.sensor_limits.get(key)})
-    if request.method == "POST" and row["unit"] == "°C" and form.is_valid():
+    form = LimitForm(request.POST or None, unit=row["unit"], initial={"limit": host.sensor_limits.get(key)})
+    if request.method == "POST" and row["unit"] in LIMITS and form.is_valid():
         limit = form.cleaned_data["limit"]
-        with audit(request, host, f"Compute {host.name}", f"limit of {name_of(row)}: {f'{limit} °C' if limit else 'its own'}"):
+        said = f"{limit} {row['unit']}" if limit else "its own"
+        with audit(request, host, f"Compute {host.name}", f"limit of {name_of(row)}: {said}"):
             limits = {k: v for k, v in host.sensor_limits.items() if k != key}
             if limit:
                 limits[key] = limit

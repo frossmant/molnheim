@@ -4,6 +4,14 @@
 
 ### Fixes
 
+- Switch a lost host off through its BMC before its VMs start elsewhere, and start none while the BMC says that it is on.
+- Start a VM with a TPM of a lost host elsewhere, with the TPM of its newest backup.
+- Tell once a day which hosts have running VMs that would fit on no other host.
+- Tell of file systems that are almost full inside the guests, read through the guest agent.
+- Watch the disk arrays (Linux RAID, ZFS) of a host, and let a fan have a lowest speed.
+- Let an alarm of a network port or a clock be a warning, which waits for quiet hours, and show alarms in the reader's language.
+- Show since when a VM runs, on its page and as a column of the VM list.
+- Show the actions on VMs in plain words on the Logs page too.
 - Show a host's sensors in groups with what warns first and the cores as one row, each with its last week and a limit of its own.
 - Watch the health of a host's disks (SMART), the errors and links of its network ports, and its clock.
 - Show which VMs fit on the other hosts if one fails, and start a lost host's VMs there after its power is off.

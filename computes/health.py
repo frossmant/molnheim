@@ -18,6 +18,12 @@ for d in /sys/class/net/*/device; do
 done 2>/dev/null | head -c 8192
 """
 STARTED = "echo started $(date +%s.%N)\n"
+# software RAID and ZFS
+ARRAYS = r"""
+echo @arrays
+head -c 8192 /proc/mdstat 2>/dev/null
+command -v zpool >/dev/null && timeout 3 zpool list -H -o name,health 2>/dev/null | head -n 32 | sed 's/^/zpool /'
+"""
 # the last of all but the disks
 CLOCK = r"""
 echo @clock
@@ -114,6 +120,28 @@ def ports(text, before=(), now=None):
     return found
 
 
+def arrays(text):
+    """The host's disk arrays: {name, kind, state, all, missing} of each md array and ZFS pool."""
+    section = re.search(r"^@arrays$(.*?)(?=^@|\Z)", text, re.M | re.S)
+    found = []
+    for name, state, rest in re.findall(r"^(md[\w-]{1,32}) : (active|inactive)(.*?)(?=^md|^zpool|^unused|\Z)", section[1] if section else "", re.M | re.S):
+        if "external:" in rest and not re.search(r"\[\d+/\d+\]", rest):  # the container of a firmware RAID holds arrays and is none
+            continue
+        count = re.search(r"\[(\d+)/(\d+)\]", rest)
+        disks, working = (int(count[1]), int(count[2])) if count else (None, None)
+        kind = re.search(r"\b(raid\d+|linear)\b", rest)
+        going = re.search(r"(recovery|resync|reshape|check)\s*=\s*([\d.]+)%", rest)
+        found.append({"name": name, "kind": kind[1] if kind else "md", "state": state, "all": disks, "missing": max(disks - working, 0) if count else 0,
+                      "going": f"{going[1]} {going[2]}%" if going else ""})
+    for name, health in re.findall(r"^zpool ([\w.:-]{1,64})\t([A-Z]{1,16})$", section[1] if section else "", re.M):
+        found.append({"name": name, "kind": "ZFS", "state": health, "all": None, "missing": 0, "going": ""})
+    return found[:64]
+
+
+def broken(array):
+    return bool(array["missing"]) or array["state"] not in ("active", "ONLINE")
+
+
 def clock(text, began, ended, before=None):
     """How far the host's clock is from the panel's, as the two moments its script told bound it, and whether it is kept in time."""
     first = re.search(r"^started (\d{9,12}(?:\.\d{1,9})?)$", text, re.M)
@@ -144,6 +172,11 @@ def problems(data, now=None):
         ):
             if wrong:
                 found.append((f"disk {row['name']} {key}", f"{name} {text}"))
+    for row in data.get("arrays", []):
+        if row["missing"]:
+            found.append((f"array {row['name']}", f"Array {row['name']} works without {row['missing']} of its {row['all']} disks"))
+        elif broken(row):
+            found.append((f"array {row['name']}", f"Array {row['name']} is {row['state']}"))
     for row in data.get("ports", []):
         if row["used"] and row["state"] != "up":
             found.append((f"port {row['name']} link", f"Network port {row['name']} has lost its link"))

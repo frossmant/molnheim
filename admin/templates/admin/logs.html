@@ -49,7 +49,7 @@
                             <td class="small log-name" data-label="{% trans "Date" %}" title="#{{ log.id }}">{{ log.date|when:"s" }}</td>
                             <td class="log-name" data-label="{% trans "User" %}">{{ log.user }}{% if log.ip %}<div class="small font-monospace text-body-secondary d-none d-md-block">{{ log.ip }}</div>{% endif %}</td>
                             <td class="log-name" data-label="{% trans "Virtual machine" %}">{% if log.vm_pk %}<a href="{% url 'instances:instance' log.vm_pk %}">{{ log.instance }}</a>{% else %}{{ log.instance }}{% endif %}<div class="small text-body-secondary d-none d-md-block">{{ log.host }}</div></td>
-                            <td class="log-message stack-first">{{ log.message }}<div class="d-md-none">{% include "admin/log_result.html" %}</div></td>
+                            {% with words=log|log_words %}<td class="log-message stack-first"{% if words != log.message %} title="{{ log.message }}"{% endif %}>{{ words }}{% endwith %}<div class="d-md-none">{% include "admin/log_result.html" %}</div></td>
                             <td class="d-none d-md-table-cell">{% include "admin/log_result.html" %}</td>
                         </tr>
                     {% endfor %}

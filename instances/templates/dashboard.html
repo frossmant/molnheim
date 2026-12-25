@@ -59,7 +59,7 @@
 {% if heat.total %}{% include "instances/heatmap.html" %}{% endif %}
 {% if level.depth and alarms %}
 <section class="card mb-3"><h2 class="card-header h6">{% trans "Open alarms" %}</h2><ul class="list-group list-group-flush">
-  {% for alarm in alarms %}<li class="list-group-item d-flex flex-wrap gap-2"><strong>{{ alarm.compute.name }}</strong> <span class="me-auto">{{ alarm.detail }}</span> <span class="small text-body-secondary">{{ alarm.opened_at|when }}</span></li>{% endfor %}
+  {% for alarm in alarms %}<li class="list-group-item d-flex flex-wrap gap-2"><strong>{{ alarm.compute.name }}</strong> <span class="me-auto">{{ alarm.detail|alarm_words }}</span> <span class="small text-body-secondary">{{ alarm.opened_at|when }}</span></li>{% endfor %}
 </ul></section>
 {% endif %}
 {% if perms.accounts.monitor_hosts and hosts_shown or perms.accounts.monitor_hosts and not level %}

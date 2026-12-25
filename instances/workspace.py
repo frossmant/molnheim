@@ -21,6 +21,7 @@ from logs.audit import audit, audit_vm
 from operations.jobs import action_of
 from operations.models import Operation, last_seen, worker_gone
 from operations.said import in_words
+from .alarm_words import told as alarm_words
 from operations.utils import shown_label
 from vrtManager.connection import wvmConnect
 from .dashboard import latest
@@ -38,7 +39,7 @@ def activity(request):
     alarms = []
     if user.has_perm("accounts.monitor_hosts"):
         # what the Needs attention page has of the hosts: one that is acknowledged is no longer told of
-        alarms = [(f"alarm-{alarm.pk}", alarm.compute.name, _("Unreachable") if alarm.category == "offline" else alarm.detail)
+        alarms = [(f"alarm-{alarm.pk}", alarm.compute.name, _("Unreachable") if alarm.category == "offline" else alarm_words(alarm.detail))
                   for alarm in HostAlarm.objects.filter(resolved_at=None, acknowledged_at=None).select_related("compute").order_by("-opened_at")]
         alarms += [(f"alarm-stale-{host.pk}", host.name, _("No recent data")) for host in latest() if not host.fresh]
     if active.exclude(worker=Operation.REQUEST).exists() and worker_gone(last_seen()):

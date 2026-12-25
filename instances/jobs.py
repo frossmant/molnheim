@@ -31,7 +31,7 @@ from vrtManager.storage import FILE_POOL_TYPES
 
 from accounts.models import UserInstance, UserSSHKey
 from appsettings.settings import app_settings
-from computes import automation, patch_rounds
+from computes import automation, lost, patch_rounds
 from computes.models import Compute
 from instances import addresses, summary, utils
 from instances.activity import require_idle
@@ -2228,6 +2228,7 @@ class AutoBalance(Automated, MigrateInstance):
 
 register_periodic(automation.run)
 register_periodic(patch_rounds.run)
+register_periodic(lost.run)
 register_periodic(summary.run)
 
 

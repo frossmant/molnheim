@@ -19,11 +19,13 @@ from appsettings.models import AppSettings
 from computes import diagnostics, hardware, lost, writeback
 from computes.models import Compute
 from operations.alerts import alert
+from operations.events import WARNING
 from operations.utils import say
 from power import order
 from vrtManager.domstats import domain_stats
 from . import disk_io, usage
 from .activity import busy_vms
+from .alarm_words import messages
 from .models import HostAlarm, HostSample, Instance, MonitorEvent, SavedConfig
 
 METRICS = ("cpu", "memory", "storage")
@@ -42,18 +44,23 @@ def thresholds():
     return limits
 
 
-def event(subject, detail, warning=False, notify="", resolved=False, compute=None):
+def event(subject, detail, warning=False, notify="", resolved=False, compute=None, level=None):
     """An entry of the monitor's history; notify: the event of operations.events the targets are told of."""
     if not resolved or not notify:  # recoveries are one entry, however many events they end
         MonitorEvent.objects.create(subject=subject, detail=detail, warning=warning)
     if notify:
-        alert(say("%(name)s: %(message)s", name=subject, message=detail), say("%(message)s", message=detail), event=notify, resolved=resolved, compute=compute,
-              path="/attention/")
+        said = messages(detail)
+        alert(say("%(name)s: %(message)s", name=subject, message=said), said, event=notify, level=level, resolved=resolved, compute=compute, path="/attention/")
 
 
 def event_of(condition):
     """The event of a host's alarm."""
     return "host.offline" if condition == "offline" else "host.usage" if condition in METRICS else "host.hardware"
+
+
+def level_of(condition):
+    """What is no hurry waits for the end of a target's quiet hours; None: as the event is."""
+    return WARNING if condition.startswith("found:slight:") or condition == "probe" else None
 
 
 def storage(proxy):
@@ -120,7 +127,7 @@ def update_alarms(host, sample, conditions, observed):
             HostAlarm.objects.filter(pk=alarm.pk).update(detail=detail[:255], observed_at=sample.at)
         else:
             HostAlarm.objects.create(compute=host, condition=key, detail=detail[:255], observed_at=sample.at)
-            event(host.name, detail[:255], True, notify=event_of(key), compute=host)
+            event(host.name, detail[:255], True, notify=event_of(key), compute=host, level=level_of(key))
 
 
 @transaction.atomic
@@ -158,7 +165,7 @@ def record(host, values, sensors=None):
         if "problems" in sensors:
             observed.add("found")
         for what, text in sensors.get("problems", []):
-            conditions[hardware_key("found", what)] = text
+            conditions[hardware_key("found:slight" if what.startswith(("port ", "clock")) else "found", what)] = text
         for reading in readings:
             key = hardware_key("sensor", reading["source"], reading["name"])
             observed.add(key)
@@ -189,7 +196,8 @@ def certificates(now):
     return warnings
 
 
-def sample_guests(host, working=()):
+def sample_guests(host, working=(), started=None):
+    """started: {VM's name: when its QEMU started}, as the host tells over SSH."""
     import libvirt
 
     flags = libvirt.VIR_DOMAIN_STATS_CPU_TOTAL | libvirt.VIR_DOMAIN_STATS_VCPU | libvirt.VIR_DOMAIN_STATS_BALLOON
@@ -202,14 +210,18 @@ def sample_guests(host, working=()):
     busy = inventory_activity()
     guests = {vm.uuid: vm for vm in Instance.objects.select_related(None).filter(
         compute=host, is_template=False).only("uuid", "tuning_samples", "tuning_ack", "disk_warning", "agent_issue", "compute_id",
-                                                 "config_differs", "open_findings", "disk_acknowledged", "agent_acknowledged", "oldest_snapshot")}
+                                                 "config_differs", "open_findings", "disk_acknowledged", "agent_acknowledged", "oldest_snapshot", "file_systems", "running_id",
+                                                 "running_since")}
     # the last kept settings of each: only another one is written
     kept = dict(SavedConfig.objects.filter(instance__in=[vm.pk for vm in guests.values()]).order_by("pk").values_list("instance", "digest"))
+    asked = 0  # guest agents: one that hangs takes seconds
     for domain, values in records:
         uuid = domain.UUIDString()
         vm = guests.get(uuid)
         if vm is None:
             continue
+        if type(number := domain.ID()) is int:
+            vm.note_running(host, number, (started or {}).get(domain.name()), timezone.now())
         try:
             # XMLDesc can wait behind a VM job despite NOWAIT on the stats call.
             differs, oldest = vm.config_differs, vm.oldest_snapshot
@@ -220,6 +232,8 @@ def sample_guests(host, working=()):
                 if is_running(xml) and not host.read_only:
                     with suppress(libvirtError):  # its other readings do not wait for this one
                         usage.ask_for_memory(domain, xml)
+                if is_running(xml) and asked < 5:
+                    asked += vm.note_file_systems(domain, int(time.time()))
                 differs = saved is not xml and bool(live_drift(xml, saved))
                 vm.note_findings(saved)
                 SavedConfig.note(vm, saved, last=kept.get(vm.pk))
@@ -267,16 +281,17 @@ def sample():
 
     def fetch(host):
         try:
-            values = read(host, busy, answers)
+            started, values = None, read(host, busy, answers)
             answered = values is not None
             if answered:
                 answers[host.pk] = values
             if answered and hardware.enabled(host):
                 probe = hardware.collect(host)
                 writeback.note(host, probe.pop("writeback", None))
+                started = probe.pop("started", None)
                 probes[host.pk] = probe
             if answered:
-                sample_guests(host, busy)
+                sample_guests(host, busy, started)
                 usage.note_pools(host)
                 lost.note(host)
                 order.note(host)

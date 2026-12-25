@@ -225,3 +225,19 @@ def vm_notices(instance, may, admin=False):
 
         notices.extend(title_of(*row) for row in found)
     return notices
+
+
+@register.filter
+def alarm_words(detail):
+    """What the monitor found, in the reader's language."""
+    from instances.alarm_words import told
+
+    return told(detail)
+
+
+@register.filter
+def log_words(log):
+    """What a row of the log says, in words; of a VM without its name, which stands beside it."""
+    from logs.words import told
+
+    return told(log.message, f"VM {log.instance}")[0] if log.instance and log.message.startswith(f"VM {log.instance}: ") else log.message

@@ -112,7 +112,7 @@ class LostTests(TestCase):
     def test_the_job_starts_it_and_moves_the_record(self):
         HostPower.objects.create(compute=self.a, running=[self.vm.uuid, "other"], autostart=[self.vm.uuid])
         proxy = MagicMock()
-        with patch.object(Compute, "proxy", proxy), patch("computes.lost.time.sleep"):
+        with patch("computes.jobs.wvmConnect", return_value=proxy), patch("computes.lost.time.sleep"):
             StartElsewhere().run(self.job(), MagicMock())
         dom = proxy.wvm.defineXML.return_value
         dom.create.assert_called_once()
@@ -126,13 +126,25 @@ class LostTests(TestCase):
         proxy = MagicMock()
         dom = proxy.wvm.defineXML.return_value
         dom.create.side_effect = libvirt.libvirtError("Failed to get write lock")
-        dom.isActive.return_value = False
-        with patch.object(Compute, "proxy", proxy), self.assertRaises(libvirt.libvirtError):
+        dom.isActive.return_value, dom.XMLDesc.return_value = False, "<domain/>"
+        with patch("computes.jobs.wvmConnect", return_value=proxy), self.assertRaises(libvirt.libvirtError):
             StartElsewhere().run(self.job(), MagicMock())
         dom.undefineFlags.assert_called_once()
         self.vm.refresh_from_db()
         self.assertEqual(self.vm.compute, self.a)
         self.assertFalse(LostStart.objects.exists())
+
+    def test_its_tpm_comes_from_the_backup_and_goes_if_it_does_not_start(self):
+        self.save("<tpm model='tpm-crb'><backend type='emulator' version='2.0'/></tpm>")
+        proxy = MagicMock()
+        dom = proxy.wvm.defineXML.return_value
+        dom.create.side_effect = libvirt.libvirtError("no")
+        dom.isActive.return_value, dom.XMLDesc.return_value = False, "<domain><tpm/></domain>"
+        with patch("computes.jobs.wvmConnect", return_value=proxy), patch("computes.lost.tpm_backup", return_value=object()), \
+                patch("computes.lost.tpm_of_backup", return_value={"tpm2-00.permall": b"x"}), patch("computes.lost.put_tpm") as put, self.assertRaises(libvirt.libvirtError):
+            StartElsewhere().run(self.job(), MagicMock())
+        put.assert_called_once_with(proxy, self.vm.uuid, {"tpm2-00.permall": b"x"})
+        self.assertTrue(dom.undefineFlags.call_args.args[0] & libvirt.VIR_DOMAIN_UNDEFINE_TPM)
 
     def send(self, **data):
         return self.client.post(reverse("host_failure", args=[self.a.pk]), {"vm": self.vm.pk, f"target-{self.vm.pk}": self.b.pk, "submission_key": "a" * 32, **data})

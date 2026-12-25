@@ -13,7 +13,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST
 
 from admin.decorators import superuser_only
-from computes import hardware, writeback
+from computes import hardware, lost, writeback
 from computes.apart import broken
 from computes.models import Compute
 from logs.audit import audit, audit_vm
@@ -36,6 +36,7 @@ KINDS = {
     "jobs": (_("Failed job"), None),
     "filling": (_("Storage pool soon full"), None),
     "unwritten": (_("No limit for unwritten data"), None),
+    "loss": (_("VMs that fit on no other host"), "warning"),
     "together": (_("To be kept on different hosts"), "warning"),
     "unprotected": (_("Missing or overdue backup"), None),
     "agents": (_("Guest agent"), "warning"),
@@ -63,7 +64,7 @@ def _level(kind, row, outage):
 def _host(kind, row):
     if kind == "jobs":
         return row.host
-    if kind in ("filling", "together", "unwritten"):
+    if kind in ("filling", "together", "unwritten", "loss"):
         return row["host"]
     if kind == "patches":
         return row.host
@@ -127,7 +128,7 @@ def _about(item):
         return row["name"]
     if kind == "together":
         return row["rule"].name
-    if kind == "unwritten":
+    if kind in ("unwritten", "loss"):
         return row["host"].name
     if kind == "alarms":
         return row.compute.name
@@ -138,7 +139,7 @@ def _about(item):
 
 def _acknowledgeable(item):
     kind, row = item["kind"], item["row"]
-    return row.state == Operation.FAILED if kind == "jobs" else kind in ("alarms", "patches", "snapshots", "unwritten")
+    return row.state == Operation.FAILED if kind == "jobs" else kind in ("alarms", "patches", "snapshots", "unwritten", "loss")
 
 
 def grouped(items):
@@ -148,7 +149,7 @@ def grouped(items):
     for item in items:
         cause, title = _cause(item)
         item["about"] = _about(item)
-        item["id"] = item["row"]["host"].pk if item["kind"] == "unwritten" else getattr(item["row"], "pk", "")
+        item["id"] = item["row"]["host"].pk if item["kind"] in ("unwritten", "loss") else getattr(item["row"], "pk", "")
         causes.setdefault((item["level"], item["kind"], cause), (title, []))[1].append(item)
     entries = []
     for (level, kind, cause), (title, same) in causes.items():  # in the order of each one's first
@@ -211,6 +212,7 @@ def found():
         "together": broken(),
         "patches": _unpatched(),
         "unwritten": writeback.unlimited(),
+        "loss": lost.unsafe(),
         "snapshots": _vms(oldest_snapshot__lt=timezone.now() - SNAPSHOT_OLD).filter(
             Q(snapshots_acknowledged=None) | ~Q(snapshots_acknowledged=F("oldest_snapshot"))).select_related("compute"),
         "unprotected": _unprotected(),
@@ -315,6 +317,10 @@ def acknowledge_many(request, kind):
         for host in Compute.objects.filter(pk__in=numbers, writeback__isnull=False):
             with audit(request, host, f"Compute {host.name}", "acknowledge unwritten data limit"):
                 Compute.objects.filter(pk=host.pk).update(writeback_accepted=writeback.sign(host.writeback))
+    elif kind == "loss":
+        for host in Compute.objects.filter(pk__in=numbers).exclude(loss={}):
+            with audit(request, host, f"Compute {host.name}", "acknowledge VMs that fit on no other host"):
+                Compute.objects.filter(pk=host.pk).update(loss_accepted=lost.sign(host))
     else:
         raise Http404
     return redirect("attention")

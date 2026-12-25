@@ -52,7 +52,7 @@
         {% for name in form.tags.initial %}<input type="hidden" name="{{ form.tags.html_initial_name }}" value="{{ name }}">{% endfor %}
     </div>
     {# open when one of them is set or refused #}
-    <details class="border-top pt-3"{% if form.migration_address.value or form.migration_address.errors or form.migration_tls.value or form.gstfsd_key.errors %} open{% endif %}>
+    <details class="border-top pt-3"{% if form.migration_address.value or form.migration_address.errors or form.migration_tls.value or form.gstfsd_key.errors or form.bmc_address.value or form.bmc_address.errors or form.bmc_login.errors or form.bmc_password.errors %} open{% endif %}>
         <summary>
             <span class="fw-semibold">{% trans "Advanced" %}</span>
             <span class="d-block small text-body-secondary text-break ms-3">
@@ -65,6 +65,8 @@
             {% bootstrap_field form.migration_address %}
             {% bootstrap_field form.migration_tls %}
             {% bootstrap_field form.gstfsd_key %}
+            {% bootstrap_field form.bmc_address %}
+            <div class="row g-2"><div class="col-sm-6">{% bootstrap_field form.bmc_login %}</div><div class="col-sm-6">{% bootstrap_field form.bmc_password %}</div></div>
         </div>
     </details>
     {% if checked %}<p class="text-break mt-3 mb-0">{{ checked.name }} · <code>{{ checked.fingerprint|default:"—" }}</code></p>{% endif %}

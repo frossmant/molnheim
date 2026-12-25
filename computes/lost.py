@@ -1,6 +1,7 @@
 """What becomes of a host's VMs when it fails: which of them another host could take, asked while it runs, and starting
 them there once it is lost. A VM that runs twice on one disk destroys it, so nothing here is done by itself: an
 administrator says that the host is off, and each VM is checked again before it starts (computes.jobs.StartElsewhere)."""
+import hashlib
 import re
 import socket
 import subprocess
@@ -36,6 +37,7 @@ from vrtManager.connection import CONN_SSH
 from vrtManager.instance import HOST_DEVICES, wvmInstances
 from vrtManager.instance.migration import qemu_of
 
+from . import bmc
 from .apart import Apart
 from .models import Compute
 from .reach import Reach
@@ -82,7 +84,56 @@ def refuse_alive(host):
         raise util.OperationError(gettext_noop("%(host)s has not been away for three minutes: its VMs may still run"), host=host.name)
     if answers(host):
         raise util.OperationError(gettext_noop("%(host)s still answers on the network, so its VMs may still run. Switch its power off first."), host=host.name)
+    if power_of(host) == bmc.ON:
+        raise util.OperationError(gettext_noop("The BMC of %(host)s says that it is switched on, so its VMs may still run. Switch its power off first."), host=host.name)
     return since
+
+
+def power_of(host):
+    """What the host's BMC says of its power: bmc.ON or OFF; None without a BMC, or when it does not answer, as one without power."""
+    if not bmc.known(host):
+        return None
+    try:
+        return bmc.state(host)
+    except util.OperationError:
+        return None
+
+
+def tpm_backup(uuid):
+    """The newest ready backup of the VM that has its TPM, or None."""
+    from vmbackups.models import Backup, BackupFile
+
+    return Backup.objects.filter(vm_uuid=uuid, state=Backup.READY, damage=[], files__role=BackupFile.TPM).order_by("-created_at").first()
+
+
+def tpm_of_backup(conn, target, uuid):
+    """{name: contents} of the TPM's state in that backup, read on the host the VM is to start on."""
+    from vmbackups.models import BackupFile
+    from vrtManager.backup import get_file, target_pool
+
+    backup = tpm_backup(uuid)
+    row = backup and backup.target.pool_on(target)
+    if not row:
+        raise util.OperationError(gettext_noop("%(host)s cannot read a backup with the TPM of the VM"), host=target.name)
+    pool, found = target_pool(conn, row.pool, row.pool_uuid), {}
+    for file in backup.files.filter(role=BackupFile.TPM):
+        if not file.dev or "/" in file.dev or file.dev.startswith("."):
+            raise util.OperationError(gettext_noop("The backup's TPM state file %(name)s is not a plain file name"), name=file.dev)
+        data = get_file(conn, pool, file.volume)
+        if file.sha256 and hashlib.sha256(data).hexdigest() != file.sha256:
+            raise util.OperationError(gettext_noop("The TPM in the backup is damaged"))
+        found[file.dev] = data
+    return found
+
+
+def put_tpm(conn, uuid, files):
+    """Writes the TPM's state where libvirt looks for it, in place of what an earlier stay of the VM left there."""
+    from vrtManager.backup import remove_files
+
+    with conn._tpm_pool(uuid, build=True) as pool:
+        remove_files(pool, [name for name in pool.listVolumes() if not name.startswith(".")])
+        for name, data in files.items():
+            conn.upload_volume(pool, name, data, owner=(0, 0), mode="0600")  # root's: libvirt gives it to swtpm as the VM starts
 
 
 def latest_xml(vm):
@@ -90,13 +141,13 @@ def latest_xml(vm):
     return row.xml if row else None
 
 
-def stays(xml):
-    """Why a VM of that definition starts on no other host, or None."""
+def stays(xml, uuid=""):
+    """Why a VM of that definition starts on no other host, or None. uuid: the VM's, whose TPM a backup may have."""
     tree = etree.fromstring(xml)
     if tree.xpath(HOST_DEVICES):
         return _("It uses a device of its host")
-    if tree.xpath("devices/tpm[backend/@type='emulator']"):
-        return _("What its TPM holds is on its host")
+    if tree.xpath("devices/tpm[backend/@type='emulator']") and not (uuid and tpm_backup(uuid)):
+        return _("What its TPM holds is on its host, and no backup has it")
     if tree.xpath("devices/disk/encryption | devices/disk/source/encryption | devices/disk/auth | devices/disk/source/auth"):
         return _("A disk needs a secret that is kept on its host")
     if any(disk.get("type") != "file" for disk in tree.findall("devices/disk") if disk.get("device", "disk") in ("disk", "lun")):
@@ -151,7 +202,7 @@ def ready(vm, xml, target, since):
 
     if xml is None:
         raise util.OperationError(gettext_noop("Its settings were never read"))
-    if why := stays(xml):
+    if why := stays(xml, vm.uuid):
         raise util.OperationError(why)
     target.refuse_new_vms()
     if not target.status:
@@ -168,6 +219,8 @@ def ready(vm, xml, target, since):
     else:
         raise util.OperationError(gettext_noop("%(host)s has this VM already"), host=target.name)
     conn.check_emulator(*qemu_of(xml))
+    if tree.find("devices/tpm") is not None and not conn.get_tpm_model(*qemu_of(xml)[1:3]):
+        raise util.OperationError(gettext_noop("This host offers no TPM 2.0: install swtpm on it"))
     networks = set(tree.xpath("devices/interface[@type='network']/source/@network"))
     if missing := sorted(networks - {net.name() for net in conn.wvm.listAllNetworks() if net.isActive()}):
         raise util.OperationError(gettext_noop("The destination host does not have these networks of the VM: %(names)s"), names=", ".join(missing))
@@ -227,27 +280,13 @@ def _memory(xml):
     return 0 if node is None else int(node.text) // {"b": 1024, "bytes": 1024}.get(node.get("unit", "KiB"), 1) * {"MiB": 1024, "GiB": 1048576}.get(node.get("unit"), 1)
 
 
-@superuser_only
-def failure(request, compute_id):
-    """If the host fails: where its VMs could go; when it has: starting them there; when it is back: its old copies."""
-    from instances.models import Instance, LostStart
-    from instances.utils import read_list_rows
-
-    host = get_object_or_404(Compute, pk=compute_id)
-    if request.method == "POST":
-        return _clean(request, host) if "clean" in request.POST else _start(request, host)
-    alive = host.status is True
-    peers, room = _others(request, host)
-    vms = list(Instance.objects.filter(compute=host, is_template=False).order_by("name"))
-    running = {dom.UUIDString() for dom in host.proxy.wvm.listAllDomains(VIR_CONNECT_LIST_DOMAINS_ACTIVE)} if alive else set(_ran(host))
-    if alive:
-        read_list_rows(vms, [host])
-    names, rows, allowed, sizes = {peer.pk: peer.name for peer in peers}, [], {}, []
-    reach, by_pk = Reach(request), {peer.pk: peer for peer in peers}
-    since = lost_since(host)
+def outlook(vms, running, peers, room, reach, alive=True):
+    """Of a host's VMs those to tell of (while it is alive, those that run), each with ran, memory (KiB), why it goes nowhere or goes, the name
+    of the host it fits on, and choices. A host that does not answer is not asked: each of its VMs is checked as it starts."""
+    names, rows, allowed, sizes, by_pk = {peer.pk: peer.name for peer in peers}, [], {}, [], {peer.pk: peer for peer in peers}
     for vm in vms:
         xml = latest_xml(vm)
-        vm.ran, vm.why, vm.memory = vm.uuid in running, None, _memory(xml) if xml else 0
+        vm.ran, vm.why, vm.memory, vm.notes = vm.uuid in running, None, _memory(xml) if xml else 0, []
         if alive and not vm.ran:
             continue
         if alive and vm.info:
@@ -255,7 +294,7 @@ def failure(request, compute_id):
         rows.append(vm)
         if xml is None:
             vm.why = _("Its settings were never read")
-        elif why := stays(xml):
+        elif why := stays(xml, vm.uuid):
             vm.why = why
         elif not peers:
             vm.why = _("There is no other host in its cluster that can take it")
@@ -265,26 +304,119 @@ def failure(request, compute_id):
             if not allowed[vm.pk]:
                 vm.why = " · ".join(dict.fromkeys(str(why) for why in refusals.values()))
         else:
-            allowed[vm.pk] = list(names)  # each is checked as it starts
-        if vm.why is None and "<nvram" in xml:
-            vm.note = _("Starts with new UEFI settings: the old ones are on its host")
-        if vm.why is None and vm.ran:
-            sizes.append((vm.pk, vm.memory))
+            allowed[vm.pk] = list(names)
+        if vm.why is None:
+            if "<nvram" in xml:
+                vm.notes.append(_("Starts with new UEFI settings: the old ones are on its host"))
+            if "<tpm" in xml and (backup := tpm_backup(vm.uuid)):
+                vm.notes.append(_("Starts with the TPM of its backup of %(time)s. BitLocker may ask for its recovery key.") % {
+                    "time": f"{timezone.localtime(backup.created_at):%Y-%m-%d %H:%M}"})
+            if vm.ran:
+                sizes.append((vm.pk, vm.memory))
     plan = place(sizes, room, allowed, Apart.read())
     for vm in rows:
         vm.goes, vm.choices = names.get(plan.get(vm.pk)), [(pk, names[pk], pk == plan.get(vm.pk)) for pk in allowed.get(vm.pk, ())]
         if vm.why is None and vm.ran and vm.goes is None:
             vm.why, vm.full = _("No other host has enough memory left"), True
+    return rows
+
+
+ASKED, AGAIN = 86400, 3600  # seconds until a cluster is asked again: one whose VMs all fitted, and one with some that did not
+
+
+def run():
+    """Asks of the hosts of one cluster, the one asked longest ago, which of their VMs would fit elsewhere; the Health page tells of those that
+    would not. Only while all of its hosts answer: one that is away for a while is no finding."""
+    from .models import Cluster
+    from .views import read_fleet
+
+    now, due = time.time(), []
+    for cluster in Cluster.objects.all():
+        members = [host for host in Compute.objects.filter(cluster=cluster.name) if cluster.contains(host)]
+        if len(members) < 2:
+            for host in members:
+                if host.loss:
+                    Compute.objects.filter(pk=host.pk).update(loss={})
+            continue
+        asked = min(host.loss.get("at", 0) for host in members)
+        if now - asked > (AGAIN if any(host.loss.get("stuck") for host in members) else ASKED):
+            due.append((asked, cluster.pk, cluster))
+    if not due:
+        return
+    cluster = min(due)[2]
+    members, hosts, instances, _loads, room, _sizes = read_fleet(cluster=cluster)
+    whole = len(hosts) == len(members) and not any(host.maintenance for host in members)
+    reach = Reach(None)
+    for host in members:
+        if not whole:  # asked again in an hour, and what was found stays
+            Compute.objects.filter(pk=host.pk).update(loss={**host.loss, "at": now if any(other.loss.get("stuck") for other in members) else now - ASKED + AGAIN})
+            continue
+        peers = [other for other in members if other.pk != host.pk and not other.read_only]
+        vms = [vm for vm in instances if vm.compute_id == host.pk and not vm.is_template]
+        rows = outlook(vms, {vm.uuid for vm in vms if vm.info and vm.info[0] in (1, 2, 3)}, peers, {pk: left - OWN for pk, left in room.items()}, reach)
+        Compute.objects.filter(pk=host.pk).update(loss={"at": now, "all": len(rows), "stuck": sorted(vm.name for vm in rows if vm.goes is None)[:200]})
+
+
+def sign(host):
+    """What an acknowledgement holds for: other VMs are another finding."""
+    return hashlib.sha256("\0".join(host.loss.get("stuck", [])).encode()).hexdigest()
+
+
+def unsafe():
+    """The hosts with VMs that fit on no other, which nobody acknowledged."""
+    return [{"host": host, "stuck": host.loss["stuck"], "all": host.loss["all"]} for host in Compute.objects.exclude(loss={}).order_by("name")
+            if host.loss.get("stuck") and sign(host) != host.loss_accepted]
+
+
+@superuser_only
+def failure(request, compute_id):
+    """If the host fails: where its VMs could go; when it has: starting them there; when it is back: its old copies."""
+    from instances.models import Instance, LostStart
+    from instances.utils import read_list_rows
+
+    host = get_object_or_404(Compute, pk=compute_id)
+    if request.method == "POST":
+        return (_clean if "clean" in request.POST else _switch if "power" in request.POST else _start)(request, host)
+    alive = host.status is True
+    peers, room = _others(request, host)
+    vms = list(Instance.objects.filter(compute=host, is_template=False).order_by("name"))
+    running = {dom.UUIDString() for dom in host.proxy.wvm.listAllDomains(VIR_CONNECT_LIST_DOMAINS_ACTIVE)} if alive else set(_ran(host))
+    if alive:
+        read_list_rows(vms, [host])
+    rows = outlook(vms, running, peers, room, Reach(request), alive)
+    since = lost_since(host)
     fit = sum(vm.goes is not None for vm in rows if vm.ran)
     old = list(LostStart.objects.filter(source=host, cleared_at=None).select_related("target").order_by("name"))
     return render(request, "computes/failure.html", {
         "compute": host, "alive": alive, "vms": rows, "fit": fit, "all": sum(vm.ran for vm in rows), "peers": [(peer.name, max(room[peer.pk], 0) * 1024) for peer in peers],
-        "since": since, "ready": not alive and since is not None and timezone.now() - since >= GONE_FOR, "old": old})
+        "since": since, "power": power_of(host), "bmc": bmc.known(host), "ready": not alive and since is not None and timezone.now() - since >= GONE_FOR, "old": old})
 
 
 def _ran(host):
     power = getattr(host, "power", None)
     return power.running if power else []
+
+
+def _switch(request, host):
+    """Switches the power of a lost host off through its BMC, or on again."""
+    here, wanted = redirect(reverse("host_failure", args=[host.pk])), request.POST["power"]
+    if wanted not in (bmc.ON, bmc.OFF) or not bmc.known(host):
+        return here
+    if request.POST.get("name", "").strip() != host.name:
+        messages.error(request, _("Write the host's name to switch its power."))
+        return here
+    since = lost_since(host)
+    if host.status is True or since is None or timezone.now() - since < GONE_FOR:
+        messages.error(request, _("The panel switches the power only of a host it has not reached for three minutes."))
+        return here
+    try:
+        with audit(request, host, f"Compute {host.name}", f"switch its power {wanted} through its BMC"):
+            bmc.switch(host, wanted)
+    except libvirtError as err:
+        messages.error(request, error_text(request, err))
+    else:
+        messages.success(request, _("The host is switched off.") if wanted == bmc.OFF else _("The host is switched on. It is reached once it has started."))
+    return here
 
 
 def _start(request, host):
@@ -293,8 +425,11 @@ def _start(request, host):
     from power.models import StartOrder
 
     here = redirect(reverse("host_failure", args=[host.pk]))
-    if request.POST.get("off") != "yes" or request.POST.get("name", "").strip() != host.name:
+    if request.POST.get("off") != "yes" and power_of(host) != bmc.OFF or request.POST.get("name", "").strip() != host.name:
         messages.error(request, _("Say that the host is off, and write its name."))
+        return here
+    if power_of(host) == bmc.ON:
+        messages.error(request, _("The host's BMC says that it is switched on. Switch its power off first."))
         return here
     chosen = Instance.objects.filter(compute=host, is_template=False, pk__in=[pk for pk in request.POST.getlist("vm") if pk.isdecimal() and len(pk) < 11])
     places = dict(StartOrder.objects.filter(instance__in=chosen).values_list("instance", "place"))

@@ -22,7 +22,7 @@ XML = """<domain type='kvm'><name>win</name><uuid>{uuid}</uuid><memory unit='KiB
 class CopyTests(TestCase):
     def setUp(self):
         self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
-        self.a, self.b = (Compute.objects.create(name=name, hostname=name, type=2, cluster="lab") for name in ("kvm01", "kvm02"))
+        self.a, self.b = (Compute.objects.create(name=name, hostname=name, type=2, bmc_address="192.0.2.9", cluster="lab") for name in ("kvm01", "kvm02"))
         self.vm = Instance.objects.create(name="win", compute=self.a, uuid="00000000-0000-4000-8000-000000000007", remote_restart=True)
         (self.root / "nvram").mkdir()
         self.nvram, self.tpm = self.root / "nvram" / "win's VARS.fd", self.root / "swtpm" / self.vm.uuid / "tpm2"
@@ -84,9 +84,12 @@ class CopyTests(TestCase):
 
     def test_only_of_those_that_are_to_start_elsewhere(self):
         self.look()
-        Instance.objects.update(remote_restart=False)
+        Instance.objects.update(remote_restart=None)
         self.assertEqual(restart_copy.wanted(), {})
         Cluster.objects.filter(name="lab").update(goal="all")
+        Instance.objects.update(remote_restart=False)
+        self.assertEqual(restart_copy.wanted(), {})  # it stays on its host
+        Instance.objects.update(remote_restart=None)
         self.assertEqual([vm.name for vms in restart_copy.wanted().values() for vm in vms], ["win"])
         Compute.objects.filter(pk=self.b.pk).update(cluster="elsewhere")
         restart_copy.run()  # no other host: the secrets go

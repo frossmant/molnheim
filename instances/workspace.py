@@ -526,7 +526,7 @@ def placement(request):
                 wanted = focus.chosen(data)
             goal = wanted if wanted else there.goal if there else Cluster.FULL
             if mode != "edit" or goal != selected.goal:  # an old fault, which Health tells of, does not stop another change
-                focus.check(goal, list(after.values()))
+                focus.check(goal, list(after.values()), bool(there) and there.other_rack, there.tolerate if there else 1)
         except forms.ValidationError as error:
             form.add_error("cluster" if mode == "edit" else "hosts", error)
         if form.is_valid():

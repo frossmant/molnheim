@@ -175,7 +175,7 @@ class LossTests(TestCase):
         self.assertEqual(self.a.loss["stuck"], ["vm2"])
         with patch("computes.views.read_fleet", return_value=([], {}, [], {}, {}, {})):
             self.assertContains(self.client.get(balance), reverse("instances:instance", args=[self.vms[2].pk]) + "#options")
-        self.client.post(reverse("instances:bulk_restart"), {"action": "restart_off", "vm": self.vms[2].pk})
+        self.client.post(reverse("instances:bulk_restart"), {"action": "restart_policy", "vm": self.vms[2].pk})
         self.assertEqual(lost.unsafe(), [])
         self.assertEqual(list(focus.restarted([self.a])), [])
         # it needs another host to start on

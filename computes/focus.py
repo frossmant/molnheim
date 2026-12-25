@@ -1,12 +1,13 @@
-"""A cluster's policy: which VMs are to have room on the other hosts when one is emptied or crashes. Those with remote restart turned on (capacity
-scaling, as a new cluster is), or every one (high availability). Whichever it is, a crash stops the VMs of the host: they are started again, not kept
-running. High availability wants an equal for every host: another of the cluster with as many CPUs and as much memory, which can take all that it carried."""
+"""A cluster's policy: which VMs are started on another host when they crash or their host is lost (computes.rescue). Those with remote restart turned
+on (capacity scaling, as a new cluster is), or every one but those that are to stay on their host (high availability). Whichever it is, a crash stops the
+VMs of the host: they are started again, not kept running. High availability wants an equal for every host, another of the cluster with as many CPUs and as
+much memory, and keeps room on the others for the VMs of any one host (computes.spare)."""
 from urllib.parse import urlencode
 
 from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.db import transaction
-from django.db.models import Max
+from django.db.models import Max, Q
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
 from django.utils.translation import gettext as _
@@ -15,6 +16,7 @@ from django.views.decorators.http import require_POST
 from admin.decorators import superuser_only
 from logs.audit import audit, audit_vm
 
+from . import spare
 from .models import Cluster, Compute
 
 SPREAD = 0.02  # of the memory, that two equal hosts may differ by
@@ -59,7 +61,7 @@ def alone(hosts, found):
         other.pk != host.pk and other.pk in found and equal(found[host.pk], found[other.pk]) for other in hosts)]
 
 
-def check(goal, hosts):
+def check(goal, hosts, other_rack=False, tolerate=1):
     """Refuses hosts that high availability cannot be promised with. None at all are no fault: they may come later."""
     if goal != Cluster.ALL or not hosts:
         return
@@ -69,6 +71,12 @@ def check(goal, hosts):
     if single := alone(hosts, found):
         raise ValidationError(_("High availability needs another host with the same memory and CPUs for each host. These have none: %(hosts)s") % {
             "hosts": ", ".join(f"{host.name} ({size(found[host.pk])})" for host in single)})
+    lacking = spare.lacking(hosts, other_rack=other_rack, tolerate=tolerate)
+    if lacking is None:
+        raise ValidationError(_("High availability needs all hosts of the cluster to answer, so that the room for their VMs can be checked."))
+    if lacking:
+        raise ValidationError(_("High availability needs room for the running VMs of each host on the others. Those of these hosts would not all fit: %(hosts)s") % {
+            "hosts": ", ".join(host.name for host in lacking)})
 
 
 def size(measure):
@@ -119,21 +127,45 @@ def available(host):
 
 
 def restarted(hosts):
-    """The VMs of these hosts that have remote restart."""
+    """The VMs of these hosts, all of one cluster, that are started on another host when they crash or their host is lost."""
     from instances.models import Instance
 
-    return Instance.objects.filter(compute__in=hosts, remote_restart=True, is_template=False).order_by("name")
+    wanted = Q(remote_restart=True) | Q(remote_restart=None) if hosts and available(hosts[0]) else Q(remote_restart=True)
+    return Instance.objects.filter(wanted, compute__in=hosts, is_template=False).order_by("name")
 
 
-def set_restart(request, vms, on):
-    """Turns remote restart of these VMs on or off; how many it changed."""
-    changed = [vm for vm in vms if vm.remote_restart != on]
+def staying(hosts):
+    from instances.models import Instance
+
+    return Instance.objects.filter(compute__in=hosts, is_template=False, remote_restart=False).order_by("name")
+
+
+CHOICES = {"policy": None, "on": True, "stay": False}  # what a VM's form sends
+AUDITED = {None: "as the cluster policy", True: "on", False: "stay on its host"}
+
+
+def set_restart(request, vms, wanted):
+    """Whether these VMs are started on another host, a value of CHOICES; how many it changed. Raises ValidationError when high availability would
+    not have room for them."""
+    changed = [vm for vm in vms if vm.remote_restart != wanted]
+    clusters = {Cluster.of(host) for host in {vm.compute for vm in changed}} - {None}
+    if wanted is not False:
+        for cluster in clusters:
+            hosts = spare.kept(next(vm.compute for vm in changed if cluster.contains(vm.compute)))
+            if (found := spare.read(hosts) if hosts else None) is None:
+                continue
+            rules = spare.Rules(hosts)
+            if spare.short(*found, rules):
+                continue  # it is not kept now either
+            rules.stay -= {vm.uuid for vm in changed}
+            if spare.short(*found, rules):
+                raise ValidationError(_("The cluster is for high availability, and has no room on the other hosts for what is to follow the policy now: %(vms)s") % {
+                    "vms": ", ".join(sorted(vm.name for vm in changed if vm.remote_restart is False and cluster.contains(vm.compute)))})
     for vm in changed:
-        with audit_vm(request, vm, f"{'enable' if on else 'disable'} remote restart"):
-            type(vm).objects.filter(pk=vm.pk).update(remote_restart=on)
-    for cluster in {Cluster.of(host) for host in {vm.compute for vm in changed}} - {None}:
-        if cluster.goal == Cluster.FULL:
-            ask_again(cluster)
+        with audit_vm(request, vm, f"remote restart: {AUDITED[wanted]}"):
+            type(vm).objects.filter(pk=vm.pk).update(remote_restart=wanted)
+    for cluster in clusters:
+        ask_again(cluster)
     return len(changed)
 
 
@@ -142,12 +174,17 @@ def set_restart(request, vms, on):
 def save(request, cluster_id):
     cluster = get_object_or_404(Cluster, pk=cluster_id)
     try:
-        goal = chosen(request.POST)
-        check(goal, members(cluster))
+        goal, hosts, tolerate = chosen(request.POST), members(cluster), request.POST.get("tolerate", str(cluster.tolerate))
+        if tolerate not in [str(count) for count in range(1, max(2, min(len(hosts), 4)))]:
+            raise ValidationError(_("Choose how many hosts may be lost at once: fewer than the cluster has."))
+        check(goal, hosts, cluster.other_rack, int(tolerate))
     except ValidationError as error:
         messages.error(request, " ".join(error.messages))
     else:
-        with audit(request, None, f"Cluster {cluster}", words(goal)), transaction.atomic():
+        with audit(request, None, f"Cluster {cluster}", words(goal) + (f", {tolerate} hosts may be lost" if goal == Cluster.ALL and tolerate != "1" else "")), transaction.atomic():
+            if cluster.tolerate != int(tolerate):
+                Cluster.objects.filter(pk=cluster.pk).update(tolerate=int(tolerate))
+                ask_again(cluster)
             give(cluster, goal)
         messages.success(request, _("Saved."))
     return redirect(reverse("balance") + "?" + urlencode({"site": cluster.datacenter, "customer": cluster.customer, "cluster": cluster.name}))

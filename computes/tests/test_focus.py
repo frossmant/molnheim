@@ -16,6 +16,7 @@ class FocusTests(TestCase):
     def setUp(self):
         self.client.force_login(get_user_model().objects.create_superuser("focus_admin", "a@example.com", "x"))
         self.enterContext(patch("computes.views.read_hosts"))
+        self.enterContext(patch("computes.spare.lacking", return_value=[]))
         self.new, self.place = reverse("cluster_new"), "customer=&site=Default"
         # two of 2 TiB, of which one shows a little less, and two of 4 TiB
         self.small, self.twin, self.large, self.larger = (self.host(f"kvm0{n}", ram) for n, ram in enumerate((2048, 2044, 4096, 4096)))

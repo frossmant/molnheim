@@ -11,6 +11,7 @@ from lxml import etree
 from instances.models import HostSample
 from operations import claims, jobs
 from vrtManager.instance import HOST_DEVICES
+from . import focus
 from .apart import Apart
 from .balance import propose
 from .models import Cluster
@@ -57,7 +58,7 @@ def move_candidate(hosts, guests, loads, room, sizes, now):
     reach = Reach(None)
     candidates = []
     for vm in guests:
-        if levels.get(vm.compute_id) != "high" or not eligible(vm) or not vm.info or vm.info[0] != 1:
+        if levels.get(vm.compute_id) != "high" or not eligible(vm) or vm.remote_restart is False or not vm.info or vm.info[0] != 1:
             continue
         targets = {pk for pk, host in hosts.items() if levels[pk] == "low"
                    and room[pk] - vm.info[1] >= sizes[pk][0] // 10
@@ -84,8 +85,9 @@ def evaluate(cluster, owner, now):
         config["status"] = gettext_noop("Paused · incomplete VM inventory")
         return config
     if config.get("recover"):
+        elsewhere = set(focus.restarted(members).values_list("pk", flat=True)) if len(members) > 1 else set()  # computes.rescue starts those again
         for vm in guests:
-            if not eligible(vm) or not vm.info:
+            if not eligible(vm) or not vm.info or vm.pk in elsewhere:
                 continue
             identity = f"{vm.compute_id}/{vm.pk}/{vm.uuid}"
             if vm.info[0] == 1:

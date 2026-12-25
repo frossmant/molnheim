@@ -34,7 +34,7 @@ class BulkPowerTestCase(TransactionTestCase):
                     for n in (1, 2)]
         self.proxies = {vm.name: MagicMock(**{"get_status.return_value": 5, "instance.info.return_value": [5, 2048, 2048, 1, 0]}) for vm in self.vms}
         patch.object(Instance, "proxy", property(lambda vm: self.proxies[vm.name])).start()
-        patch.object(Compute, "refuse_start", lambda compute: None).start()
+        patch.object(Compute, "refuse_start", lambda compute, dom=None: None).start()
         self.addCleanup(patch.stopall)
 
     def submit(self, action, vms, user=None):

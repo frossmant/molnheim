@@ -4,8 +4,14 @@
 
 ### Fixes
 
-- Give each cluster a policy: capacity scaling (the default) or high availability with an equal for each host. Each tells what happens in planned work and when a host crashes.
-- Turn on remote restart for single VMs: they are to have room on another host when theirs crashes, and get it first.
+- Give each cluster a policy: capacity scaling (the default) or high availability with an equal for each host. Each tells what happens in planned work and when a VM or a host crashes.
+- Start VMs again on another host by itself when they crash or their host is lost: all of them with high availability, single ones with capacity scaling. The panel first makes sure, through the host's BMC, that it is off.
+- Show by a VM's name whether it is protected by remote restart, or what is missing for it.
+- Let a VM stay on its host, whatever the cluster's policy is.
+- Keep the room for this with high availability: refuse to start, make, import, clone or move in a VM that would take it.
+- Name the racks of hosts, and start VMs again only in another rack.
+- Placement rules: VMs on different hosts, in different racks, together on one host, or preferably, only or never on some hosts or racks.
+- Start the VMs of a lost host in the start order, and choose how many hosts high availability is to bear losing at once.
 - Save the UEFI settings and the TPM of these VMs in the panel, encrypted, so that they start on another host with them. Their settings show what is saved.
 - Create a cluster in steps at the side of the page: name, policy, hosts, automation. Editing it and its hosts opens there too.
 - Set the mail server in the panel or in `.env`, without encryption, with STARTTLS or with TLS, and send a test.

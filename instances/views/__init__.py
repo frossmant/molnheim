@@ -72,6 +72,7 @@ STATS_SAMPLE_SIGNER = signing.TimestampSigner(salt="instances.stats-sample")
 def new_vm(request):
     """The first step of a new VM: its host."""
     computes = list(_listed_computes(request.user, Compute.objects.order_by("name")))
+    from computes.apart import unwanted
     from computes.models import Cluster
     from computes.views import read_hosts
 
@@ -84,10 +85,10 @@ def new_vm(request):
     if cluster and cluster.placement_rule != "manual":
         read_hosts(computes)
     reachable = [c for c in computes if c.status is True and c.ram_usage is not None]
-    # a rule it joins: a host without a VM of the rule is recommended, if there is one
-    rules = list(cluster.apart_rules.prefetch_related("instances")) if cluster else []
+    # a rule it joins: a host that the rule wants is recommended, if there is one
+    rules = list(cluster.apart_rules.prefetch_related("instances__compute", "hosts")) if cluster else []
     rule = next((rule for rule in rules if str(rule.pk) == request.GET.get("apart")), None)
-    taken = {vm.compute_id for vm in rule.instances.all()} if rule else set()
+    taken = unwanted(rule, computes) if rule else set()
     free = [c for c in reachable if c.pk not in taken] or reachable
     return render(request, "choose_host.html", {
         "computes": computes, "clusters": clusters, "cluster": cluster,
@@ -593,6 +594,8 @@ def _instance_page(request, pk, instance, compute, restart_context=None):
         profile = VMProfile.objects.filter(instance=instance).first() or VMProfile(instance=instance)
         templates = list(CloudTemplate.objects.all())
         cloud_text = request.session.pop(f"cloud-init-{instance.pk}", profile.cloud)  # one that was refused is not lost
+    follows = instance.remote_restart or instance.remote_restart is None and focus.available(compute)
+    restart_state = restart_copy.state(instance) if request.user.is_superuser and not instance.is_template and follows else []
     return render(request, "instance.html", {
         "profile": profile, "cloud_text": cloud_text,
         "cloud_templates": templates, "cloud_texts": {row.pk: cloudinit.fill(row.data, instance.name, instance.name) for row in templates},
@@ -617,7 +620,7 @@ def _instance_page(request, pk, instance, compute, restart_context=None):
         "can_see_details": "details" in rights,
         # the notifications under the overview's meters (instances/notifications.html)
         "beside": focus.beside(compute) if request.user.is_superuser else [], "available": focus.available(compute),
-        "restart_state": restart_copy.state(instance) if request.user.is_superuser and not instance.is_template and (instance.remote_restart or focus.available(compute)) else [],
+        "restart_state": restart_state, "restart_gaps": [text for good, text in restart_state if not good],
         "service_checks": instance.service_checks.all(),
         "notice_count": len(recommendations) + bool(agent_issue) + show_snapshot_warning
         + bool("details" in rights and not instance.is_template and instance.config_drift),
@@ -1381,13 +1384,17 @@ def set_protected(request, pk):
 @superuser_only
 @serialize_instance_mutation
 def set_remote_restart(request, pk):
-    """Whether the VM is one to start again on another host when its own crashes."""
-    instance = get_instance(request.user, pk)
-    on = bool(request.POST.get("remote_restart"))
-    if on and (instance.is_template or len(focus.beside(instance.compute)) < 1):
+    """Whether the VM is started again on another host when it crashes or its host is lost."""
+    instance, choice = get_instance(request.user, pk), request.POST.get("remote_restart")
+    if choice not in focus.CHOICES or instance.is_template:
+        messages.error(request, _("Choose what happens to the VM when it crashes or its host is lost."))
+    elif choice == "on" and not focus.beside(instance.compute):
         messages.error(request, _("Remote restart needs a second host in the cluster."))
     else:
-        focus.set_restart(request, [instance], on)
+        try:
+            focus.set_restart(request, [instance], focus.CHOICES[choice])
+        except ValidationError as error:
+            messages.error(request, " ".join(error.messages))
     return _back(request, pk, "options")
 
 

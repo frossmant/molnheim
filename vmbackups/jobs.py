@@ -1099,6 +1099,7 @@ class RestoreBackup(Kind):
 
     name = "backup.restore"
     label = _("Restore backup")
+    counted = True  # not started where high availability would lose its room; a test's copy is, for the minutes it runs
     progress_bytes = True
 
     def normalize(self, raw):
@@ -1240,8 +1241,9 @@ class RestoreBackup(Kind):
         result = {"open": _vm_page(op)}
         if p["start"]:
             try:
-                compute.refuse_start()
-                conn.wvm.lookupByUUIDString(op.intent["uuid"]).create()
+                dom = conn.wvm.lookupByUUIDString(op.intent["uuid"])
+                compute.refuse_start(dom if self.counted else None)
+                dom.create()
             except libvirtError as err:
                 result["warning"] = say(_("The VM was restored; it did not start: %(error)s"), error=err)
         return result
@@ -1266,7 +1268,7 @@ class RestoreBackup(Kind):
             dom = conn.wvm.lookupByUUIDString(op.intent["uuid"])
             if op.params["start"] and not dom.isActive():
                 try:
-                    compute.refuse_start()
+                    compute.refuse_start(dom if self.counted else None)
                     dom.create()
                 except (libvirtError, util.OperationError) as err:
                     result["warning"] = say(_("The VM was restored; it did not start: %(error)s"), error=err)
@@ -1310,6 +1312,7 @@ class TestBackup(RestoreBackup):
 
     name = "backup.test"
     label = _("Test restore")
+    counted = False
     cancellable = True  # seen once the disks are copied
 
     def normalize(self, raw):

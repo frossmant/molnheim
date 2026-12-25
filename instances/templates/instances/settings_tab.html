@@ -480,11 +480,13 @@
                         <p class="small text-body-secondary mb-0 mt-1" id="expires-help">{% trans "Its owners are told a week and a day before. On that day the VM is shut down. Nothing is deleted. Empty: no end." %}</p>
                     </form>{% endif %}
                     {% if not instance.is_template %}<form class="border-top mt-3 pt-3" action="{% url 'instances:set_remote_restart' instance.id %}" method="post" data-save-changed>{% csrf_token %}
-                        <div class="form-check form-switch mb-1">
-                            <input class="form-check-input" type="checkbox" role="switch" name="remote_restart" value="1" id="remote-restart" aria-describedby="remote-restart-help"{% if instance.remote_restart %} checked{% elif not beside %} disabled{% endif %}>
-                            <label class="form-check-label" for="remote-restart">{% trans "Remote restart" %}</label>
-                        </div>
-                        <p class="small text-body-secondary mb-0" id="remote-restart-help">{% if not beside %}<span class="text-warning-emphasis">{% trans "Remote restart needs a second host in the cluster." %}</span> {% endif %}{% trans "When its host crashes, the VM stops, and you start it again on another host of the cluster. Health warns when it would not fit there." %}{% if available %} {% trans "The cluster policy is high availability: that goes for all its VMs, and those with remote restart get their room first." %}{% endif %}</p>
+                        <label class="form-label" for="remote-restart">{% trans "Remote restart" %}</label>
+                        <select class="form-select" name="remote_restart" id="remote-restart" aria-describedby="remote-restart-help">
+                            <option value="policy"{% if instance.remote_restart == None %} selected{% endif %}>{% if available %}{% trans "As the cluster policy: on" %}{% else %}{% trans "As the cluster policy: off" %}{% endif %}</option>
+                            <option value="on"{% if instance.remote_restart == True %} selected{% elif not beside %} disabled{% endif %}>{% trans "On" %}</option>
+                            <option value="stay"{% if instance.remote_restart == False %} selected{% endif %}>{% trans "Off: it stays on this host" %}</option>
+                        </select>
+                        <p class="small text-body-secondary mb-0 mt-1" id="remote-restart-help">{% if not beside %}<span class="text-warning-emphasis">{% trans "Remote restart needs a second host in the cluster." %}</span> {% endif %}{% trans "On: when the VM crashes or its host is lost, the panel starts it again on another host of the cluster. A VM that stays on its host is not moved by the panel either, but you can still migrate it." %}</p>
                         {% if restart_state %}<ul class="list-unstyled small mt-2 mb-0" id="restart-state">{% for good, text in restart_state %}<li class="{% if not good %}text-warning-emphasis{% endif %}">{% if good %}{% bs_icon 'check-circle' %}{% else %}{% bs_icon 'exclamation-triangle' %}{% endif %} {{ text }}</li>{% endfor %}</ul>{% endif %}
                         <button type="submit" class="btn btn-sm btn-primary mt-2">{% trans "Save" %}</button>
                     </form>{% endif %}

@@ -191,7 +191,7 @@ class NewVMTests(Base):
             self.assertEqual(self.client.get(reverse("instances:index"), ask).context["preferred"], self.hosts[0].pk)
             page = self.client.get(reverse("instances:index"), {**ask, "apart": rule.pk})
             self.assertEqual((page.context["rule"], page.context["preferred"]), (rule, self.hosts[1].pk))
-            self.assertContains(page, "Has a VM of the rule")
+            self.assertContains(page, "Not what the rule wants")
             self.assertContains(page, f"apart={rule.pk}")
             rule.instances.add(Instance.objects.create(compute=self.hosts[1], name="dc3", uuid="dc3"))
             page = self.client.get(reverse("instances:index"), {**ask, "apart": rule.pk})

@@ -87,6 +87,10 @@ class Cluster(Model):
     GOALS = ((FULL, _("Capacity scaling")), (ALL, _("High availability")))
     goal = CharField(max_length=5, choices=GOALS, default=FULL, editable=False)
     automation = JSONField(default=dict, editable=False)
+    tolerate = PositiveIntegerField(default=1, editable=False)  # hosts that may be lost at once with high availability (computes.spare)
+    other_rack = BooleanField(default=False, editable=False)  # VMs start again only in another rack than the host's that was lost
+    # {at, running: [uuid], down: [uuid, of those being started again], crashes: {uuid: [when it was started again]}} (computes.rescue)
+    restarts = JSONField(default=dict, editable=False)
     placement_rule = CharField(max_length=12, choices=POLICIES, default="balanced", editable=False)
     is_default = BooleanField(null=True, unique=True, editable=False)
     vm_groups = JSONField(default=list, editable=False)
@@ -121,11 +125,25 @@ class Cluster(Model):
 
 
 class ApartRule(Model):
-    """VMs of a cluster that run on different hosts, such as two domain controllers (computes.apart)."""
+    """Where VMs of a cluster run (computes.apart): on different hosts, as two domain controllers, or in different racks; on the same host, as an
+    application and its database; or only on some hosts or racks."""
 
+    HOSTS, RACKS, TOGETHER, PREFER, ONLY, NEVER = "hosts", "racks", "together", "prefer", "only", "never"
+    KINDS = ((HOSTS, _("On different hosts")), (RACKS, _("In different racks")), (TOGETHER, _("Together on one host")),
+             (PREFER, _("Preferably on some hosts or racks")), (ONLY, _("Only on some hosts or racks")), (NEVER, _("Never on some hosts or racks")))
+    MUST, NAMED = (ONLY, NEVER), (PREFER, ONLY, NEVER)  # those refused elsewhere, and those that name hosts or racks
     cluster = ForeignKey(Cluster, on_delete=CASCADE, related_name="apart_rules")
     name = CharField(max_length=80)
     instances = ManyToManyField("instances.Instance", related_name="apart_rules")
+    kind = CharField(max_length=8, choices=KINDS, default=HOSTS, editable=False)
+    hosts = ManyToManyField("computes.Compute", related_name="+")  # of the kinds NAMED
+    racks = JSONField(default=list, editable=False)  # also of these
+
+    def names(self, host):
+        return bool(host.rack) and host.rack in self.racks or any(host.pk == other.pk for other in self.hosts.all())
+
+    def allows(self, host):
+        return self.kind not in self.MUST or self.names(host) == (self.kind == self.ONLY)
 
     class Meta:
         ordering = ["name", "pk"]
@@ -247,6 +265,10 @@ class Compute(Model):
     bmc_password = SealedField(_("BMC password"), max_length=64, blank=True, default="")
     # since when it is off because the panel was asked to switch it off (computes.hostpower): that is no fault to tell of
     off_since = DateTimeField(null=True, blank=True, editable=False)
+    # the rack, or any other name for hosts that may fail together (computes.apart)
+    rack = CharField(max_length=40, blank=True, default="", editable=False)
+    # what the panel does since the host was lost: {since, off: when its power was off, tries: {uuid: [[at, target]]}, message} (computes.rescue)
+    rescue = JSONField(default=dict, editable=False)
     # the VMs that fitted on no other host when that was last asked, and those an administrator accepted (computes.lost)
     loss = JSONField(default=dict, editable=False)
     loss_accepted = CharField(max_length=64, blank=True, default="", editable=False)
@@ -299,13 +321,18 @@ class Compute(Model):
             raise util.OperationError(gettext_noop("%(compute)s is in maintenance: no new VM or migration comes to it"),
                                       compute=self.name)
 
-    def refuse_start(self):
-        """Refuses starting or resuming a VM of the host, or its autostart, while it is in maintenance."""
+    def refuse_start(self, dom=None):
+        """Refuses starting or resuming a VM of the host, or its autostart, while it is in maintenance. dom: the libvirt domain about to
+        start, refused too when a cluster for high availability would then not have room for a host's VMs on the others (computes.spare)."""
         if self.read_only:
             raise util.OperationError("Read-only compute")
         if self._in_maintenance_now():
             raise util.OperationError(gettext_noop("%(compute)s is in maintenance: its VMs cannot be started there; "
                                                    "migrate the VM to start it on another host"), compute=self.name)
+        if dom is not None:
+            from .spare import refuse_start
+
+            refuse_start(self, dom)
 
     @property
     def migration_uri(self):

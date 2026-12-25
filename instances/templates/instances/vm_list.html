@@ -131,9 +131,10 @@
                 <div class="dropup">
                     <button type="button" class="btn btn-sm btn-outline-secondary btn-icon dropdown-toggle" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">{% trans "Remote restart" %}</button>
                     <div class="dropdown-menu p-3" style="width:min(20rem,90vw)">
-                        <p class="small">{% trans "When a host crashes, these VMs are the ones to start again on another host." %}</p>
+                        <p class="small">{% trans "Whether the panel starts these VMs on another host when they crash or their host is lost." %}</p>
                         <button type="submit" class="btn btn-sm btn-primary" name="action" value="restart_on" formaction="{% url 'instances:bulk_restart' %}">{% trans "Turn remote restart on" %}</button>
-                        <button type="submit" class="btn btn-sm btn-outline-secondary mt-1" name="action" value="restart_off" formaction="{% url 'instances:bulk_restart' %}">{% trans "Turn remote restart off" %}</button>
+                        <button type="submit" class="btn btn-sm btn-outline-secondary mt-1" name="action" value="restart_policy" formaction="{% url 'instances:bulk_restart' %}">{% trans "As the cluster policy" %}</button>
+                        <button type="submit" class="btn btn-sm btn-outline-secondary mt-1" name="action" value="restart_stay" formaction="{% url 'instances:bulk_restart' %}">{% trans "Off: they stay on their host" %}</button>
                     </div>
                 </div>
                 {% endif %}

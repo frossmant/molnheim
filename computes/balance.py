@@ -70,6 +70,8 @@ def _steps(loads, vms, room, sizes, per_memory, apart=None):
     for vm in list(left) if apart else ():
         pk, source, ram, vcpus, targets = vm
         fits = [target for target in sorted(targets) if ram <= room[target] and not apart.clashes(pk, target)]
+        if not fits and apart.clashes(pk, source):  # none is right: one that is less wrong
+            fits = [target for target in sorted(targets) if ram <= room[target] and apart.allows(pk, target) and apart.clashes(pk, target) < apart.clashes(pk, source)]
         if fits and apart.clashes(pk, source):
             take(vm, min(fits, key=lambda host: _share((loads[host][0] + ram, loads[host][1] + vcpus), sizes[host])))
     while True:
@@ -108,13 +110,13 @@ def spread(loads, vms, room, sizes, apart=None):
     (computes.apart.Apart): a VM goes beside one it is to be kept from only
     where every host that takes it has one, so a host can always be emptied."""
     loads = {host: list(load) for host, load in loads.items()}
-    room = dict(room)
+    room, waiting = dict(room), {vm[0]: vm[1] for vm in vms if vm[3]}
     placed = {}
     for pk, ram, vcpus, holds, targets in sorted(vms, key=lambda vm: (-vm[1], -vm[2], vm[0])):
-        fits = sorted(target for target in targets if not holds or ram <= room[target])
+        fits = sorted(target for target in targets if (not holds or ram <= room[target]) and (not apart or apart.allows(pk, target)))
         if not fits:
             continue
-        target = min(fits, key=lambda host: (apart.clashes(pk, host) if apart else 0,
+        target = min(fits, key=lambda host: (apart.clashes(pk, host) if apart else 0, bool(apart) and apart.crowds(pk, room[host], waiting),
                                              _share((loads[host][0] + ram, loads[host][1] + vcpus), sizes[host])))
         if apart:
             apart.move(pk, target)
@@ -123,4 +125,5 @@ def spread(loads, vms, room, sizes, apart=None):
         if holds:
             room[target] -= ram
         placed[pk] = target
+        waiting.pop(pk, None)
     return placed, loads

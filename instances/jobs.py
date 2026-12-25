@@ -4,6 +4,7 @@ import math
 import os
 import re
 import time
+from dataclasses import replace
 from datetime import timedelta
 from uuid import uuid4
 
@@ -31,7 +32,7 @@ from vrtManager.storage import FILE_POOL_TYPES
 
 from accounts.models import UserInstance, UserSSHKey
 from appsettings.settings import app_settings
-from computes import automation, lost, patch_rounds, powersave
+from computes import automation, lost, patch_rounds, powersave, rescue, spare
 from computes.models import Compute
 from instances import addresses, snooze, summary, utils
 from instances.activity import require_idle
@@ -259,7 +260,7 @@ def _finish_clone(op, clone, warning):
         if clone.get("memory"):
             proxy.resize_mem(clone["memory"], clone["memory"])
         if clone.get("start"):
-            c.refuse_start()  # put in maintenance while the disks were copied: the clone stays off
+            c.refuse_start(proxy.instance)  # put in maintenance while the disks were copied: the clone stays off
             added = proxy.start()
             if utils.started("", added):
                 write(op.username, c.name, op.intent["name"], f"VM {op.intent['name']}: {utils.started('start the clone', added)}",
@@ -538,7 +539,7 @@ def _revert_start(instance, proxy, params):
     state = util.get_xml_path(snapshot.getXMLDesc(0), "/domainsnapshot/state")
     status = proxy.get_status()
     if status == 5 and state in ("running", "paused") or status == 3 and state == "running":
-        instance.compute.refuse_start()
+        instance.compute.refuse_start(proxy.instance)
 
 
 @register
@@ -658,6 +659,7 @@ class CloneInstance(Kind):
         # the source once a request: a running VM's NICs read its guest agent, which may take its whole timeout
         with instance.proxy.cached_reads():
             data, quota = clone_data(user, instance, params["fields"])
+            spare.refuse_new(instance.compute, data.get("memory") or instance.proxy.get_memory(config=True))
         keys = vm_claims(instance.compute, data["name"])
         # the VM's definition is read again when the clone is defined
         keys[claims.instance_key(instance.uuid)] = Claim.EXCLUSIVE
@@ -1028,8 +1030,18 @@ def _disk_io(params):
     return io_mode
 
 
+def refuse_place(compute, params):
+    """Refuses a new VM on a host where high availability has no room for it, or that the rule it joins does not let it run on."""
+    from computes.models import ApartRule
+
+    spare.refuse_new(compute, params["memory"])
+    rule = ApartRule.objects.filter(pk=params["apart"]).first() if params.get("apart") else None
+    if rule and not rule.allows(compute):
+        raise util.OperationError(gettext_noop("The rule %(rule)s does not let the VM run on %(host)s"), rule=rule.name, host=compute.name)
+
+
 def join_rule(vm, params):
-    """The new VM is kept apart from the VMs of the rule chosen with its host, if the rule is still its cluster's."""
+    """The new VM is in the rule chosen with its host, if the rule is still its cluster's."""
     from computes.models import ApartRule
 
     if params.get("apart"):
@@ -1081,6 +1093,7 @@ class CreateInstance(Kind):
         data = params
         c = get_object_or_404(Compute, pk=data["compute"])
         c.refuse_new_vms()
+        refuse_place(c, params)
         check_vm_folder(c, params)
         conn = wvmCreate(c.hostname, c.login, c.type)
         cdrom_buses = [bus for bus in conn.get_disk_bus_types(data["arch"], data["machine"]) if bus in CDROM_BUSES]
@@ -1180,6 +1193,7 @@ class CreateInstance(Kind):
         c = Compute.objects.get(pk=op.params["compute"])
         check_vm_folder(c, op.params)
         c.refuse_new_vms()  # put in maintenance since the job was queued
+        refuse_place(c, op.params)
         conn = wvmCreate(c.hostname, c.login, c.type)
         if op.params["name"] in conn.get_instances():
             raise util.OperationError(_("A virtual machine with this name already exists"))
@@ -1444,6 +1458,7 @@ class MigrateInstance(Kind):
         target = migration_target(instance, params["target"])
         if params["live"]:
             instance.compute.require_live_peer(target)
+        spare.refuse_move(instance, target)
 
     def plan(self, user, params):
         instance = _instance(params["instance"])
@@ -1479,6 +1494,7 @@ class MigrateInstance(Kind):
         target = migration_target(instance, op.params["target"])
         if op.params["live"]:
             instance.compute.require_live_peer(target)
+        spare.refuse_move(instance, target)
 
     def run(self, op, ctx):
         p = op.params
@@ -1926,6 +1942,17 @@ class StartVM(_Power):
     name = "instance.start"
     label = gettext_noop("Start")
     action = "power on"
+    counted = True  # refused where high availability would lose its room; not a VM that ran a moment ago
+
+    def plan(self, user, params):
+        """In a cluster for high availability one after another: each start counts the VMs the others started."""
+        from computes.models import Cluster
+
+        plan, host = _vm_plan(params), _instance(params["instance"]).compute
+        if not self.counted or not spare.kept(host):
+            return plan
+        key = f"room:{Cluster.of(host).pk}"
+        return replace(plan, claims={**plan.claims, key: Claim.EXCLUSIVE}, queue_on=frozenset({key}))
 
     def check(self, instance):  # the start button's checks
         if instance.is_template:
@@ -1933,7 +1960,7 @@ class StartVM(_Power):
         if instance.proxy.get_status() != 5:
             raise util.OperationError(gettext_noop("The VM is not shut off"))
         instance.proxy.check_start_hostdevs()
-        instance.compute.refuse_start()
+        instance.compute.refuse_start(instance.proxy.instance if self.counted else None)
 
     def power(self, proxy):
         return proxy.start()
@@ -2000,7 +2027,7 @@ class RestartVM(ShutdownVM):
             raise PermissionDenied
         if not instance.persistent:
             raise util.OperationError(gettext_noop("A VM that exists only while it runs has no settings to change."))
-        instance.compute.refuse_start()
+        instance.compute.refuse_start(instance.proxy.instance)
         instance.proxy.check_start_hostdevs(restore=False)  # before it stops: it would not start again
 
     def run(self, op, ctx):
@@ -2206,6 +2233,7 @@ class RecoverCrash(Automated, StartVM):
     name = "instance.recover_crash"
     label = gettext_noop("Restart crashed VM")
     mode = "recover"
+    counted = False
 
     def check(self, instance):
         from libvirt import VIR_DOMAIN_SHUTOFF_CRASHED
@@ -2235,7 +2263,53 @@ class AutoBalance(Automated, MigrateInstance):
             raise util.OperationError(_("The destination no longer meets the automatic migration checks."))
 
 
+@register
+class RestartHere(StartVM):
+    """A VM that crashed, which its cluster's policy starts again (computes.rescue), where it was."""
+
+    name = "instance.restart_here"
+    label = gettext_noop("Restart after a crash")
+    action = "start again after a crash"
+    counted = False
+
+    def check(self, instance):
+        rescue.refuse_stale(instance)
+        super().check(instance)
+
+
+@register
+class RestartElsewhere(MigrateInstance):
+    """The same on another host of the cluster: it moves there shut off, and starts."""
+
+    name = "instance.restart_elsewhere"
+    label = gettext_noop("Restart on another host after a crash")
+    cancellable = False
+
+    def precheck(self, op, ctx):
+        super().precheck(op, ctx)
+        rescue.refuse_stale(_instance(op.params["instance"]))
+
+    def run(self, op, ctx):
+        super().run(op, ctx)
+        ctx.record_intent(starting=True)
+        ctx.set_phase(gettext_noop("Starting the VM"))
+        instance = _instance(op.params["instance"])
+        ctx.record_intent(pcie_slots=instance.proxy.start())
+        instance.runs_as_saved()
+        return {}
+
+    def reconcile(self, op):
+        outcome = super().reconcile(op)
+        if outcome.state != Operation.SUCCEEDED or (dom := _domain(op.params["target"], op.intent["uuid"])) is not None and dom.isActive():
+            return outcome
+        return Outcome(Operation.FAILED, error=say(gettext_noop("The VM moved, but it was not started")))
+
+    def log_entry(self, op, state):
+        return _log(op, state, f"start again on {op.intent['target_name']} after a crash")
+
+
 register_periodic(automation.run)
+register_periodic(rescue.run)
 register_periodic(patch_rounds.run)
 register_periodic(powersave.run)
 register_periodic(lost.run)

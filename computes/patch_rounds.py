@@ -9,7 +9,7 @@ from types import SimpleNamespace
 from django.db import close_old_connections, transaction
 from django.utils import timezone
 from django.utils.dateparse import parse_datetime
-from django.utils.translation import gettext_noop
+from django.utils.translation import gettext, gettext_noop
 from libvirt import libvirtError
 
 from logs import audit as log
@@ -53,6 +53,9 @@ def leave(compute, user):
         if vm.compute_id != compute.pk or not vm.info or vm.info[0] == 5:
             continue  # one that is shut off stays: the host's restart does it no harm
         names[vm.pk] = vm.name
+        if vm.remote_restart is False:
+            stuck.append((vm.name, gettext("It is set to stay on its host")))
+            continue
         refusals = {host.pk: reach.refusal(vm, host) for host in others.values()}
         can_go = {pk for pk, refusal in refusals.items() if refusal is None}
         if can_go:

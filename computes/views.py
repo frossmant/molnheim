@@ -48,7 +48,7 @@ from vrtManager.storage import wvmStorages
 from computes.forms import HostForm
 from computes.models import ENDPOINT, Compute, Tag
 
-from . import diagnostics, hardware, hostkeys, powersave, tools, utils
+from . import bmc, diagnostics, hardware, hostkeys, powersave, tools, utils
 
 logger = logging.getLogger(__name__)
 
@@ -650,6 +650,9 @@ def balance(request):
         for vm in running:
             if vm.compute_id not in ids or str(vm.pk) in pinned:
                 continue
+            if vm.remote_restart is False:
+                stuck.append((vm, [(_("It is set to stay on its host"), [])]))
+                continue
             refusals = {h.name: reach.refusal(vm, h) for h in team if h.pk != vm.compute_id}
             targets = {h.pk for h in team if h.pk != vm.compute_id and refusals[h.name] is None}
             if not targets:
@@ -681,7 +684,7 @@ def balance(request):
         reserve = None
         if len(members) >= 2 and set(hosts) == {host.pk for host in members}:
             reserve = (sum(room.values()) - max(size[0] for size in sizes.values())) * 1024
-        navigation.update(automation=cluster.automation, reserve=reserve, cluster=cluster, goals=Cluster.GOALS, restarted=focus.restarted(members), alone=len(members) < 2,
+        navigation.update(automation=cluster.automation, reserve=reserve, cluster=cluster, goals=Cluster.GOALS, restarted=focus.restarted(members), staying=focus.staying(members), tolerable=range(1, min(len(members), 4)), without_bmc=[host.name for host in members if not bmc.known(host)], alone=len(members) < 2,
                           **section(cluster, members), **powersave.section(cluster))
     return render(request, "computes/balance.html", {
         **navigation,

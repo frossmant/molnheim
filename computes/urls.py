@@ -9,7 +9,7 @@ from nodedevs.views import nodedevs
 from nwfilters.views import nwfilter, nwfilters
 from storages.views import download_volume, get_volumes, storage, storages
 
-from .apart import save_rule
+from .apart import save_racks, save_rule
 from . import focus, hostkeys, hostpower, live, lost, new_cluster, powersave, rounds, sensors, views
 
 
@@ -37,6 +37,7 @@ urlpatterns = [
     path("cluster-focus/<int:cluster_id>/", focus.save, name="cluster_focus"),
     path("power-saving/<int:cluster_id>/", powersave.save, name="power_saving"),
     path("keep-apart/<int:pk>/", save_rule, name="keep_apart"),
+    path("racks/<int:pk>/", save_racks, name="cluster_racks"),
     path("maintenance/", rounds.cluster_maintenance, name="cluster_maintenance"),
     path("add/", views.compute_create, name="add_host"),
     path("key/", hostkeys.host_key, name="host_key"),

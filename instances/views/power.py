@@ -26,13 +26,13 @@ def poweron(request, pk):
     elif options.validated_data["fresh"]:  # the saved state is discarded: the VM boots anew
         with audit_vm(request, instance, "power on without the saved state") as entry:
             instance.proxy.check_start_hostdevs(restore=False)
-            instance.compute.refuse_start()  # right before the start: maintenance may begin while devices are checked
+            instance.compute.refuse_start(instance.proxy.instance)  # right before the start: maintenance may begin while devices are checked
             entry.action = started(entry.action, instance.proxy.start(VIR_DOMAIN_START_FORCE_BOOT))
             instance.runs_as_saved()
     else:
         with audit_vm(request, instance, "power on") as entry:
             instance.proxy.check_start_hostdevs()
-            instance.compute.refuse_start()
+            instance.compute.refuse_start(instance.proxy.instance)
             entry.action = started(entry.action, instance.proxy.start())
             instance.runs_as_saved()
 
@@ -49,7 +49,7 @@ def powercycle(request, pk):
         messages.warning(request, _("Templates cannot be started."))
     else:
         with audit_vm(request, instance, "power cycle") as entry:
-            instance.compute.refuse_start()  # before it stops: it would not start again
+            instance.compute.refuse_start(instance.proxy.instance)  # before it stops: it would not start again
             instance.proxy.check_start_hostdevs(restore=False)  # before it stops
             instance.proxy.force_shutdown()
             try:

@@ -19,7 +19,7 @@
 </section>
 <section class="card card-body mb-3" data-step="{% trans 'Policy' %}">
   <h2 class="h5">{% trans "Cluster policy" %}</h2>
-  <p class="text-body-secondary">{% trans "Which VMs are to have room on the other hosts. Health warns when they would not fit. No policy keeps a VM running when its host crashes." %}</p>
+  <p class="text-body-secondary">{% trans "Which VMs the panel starts again on another host when they crash or their host is lost." %}</p>
   <div class="row row-cols-1 g-2">{% for value, name in goals %}
     <div class="col"><label class="source-option border rounded p-2 h-100 d-flex gap-2">
       <input class="form-check-input flex-shrink-0 mt-1" type="radio" name="goal" value="{{ value }}"{% if value == goal %} checked{% endif %}>

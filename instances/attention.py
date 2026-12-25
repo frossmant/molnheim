@@ -43,7 +43,7 @@ KINDS = {
     "tools": (_("No tool to read the BMC"), "notice"),
     "loss": (_("VMs that fit on no other host"), "warning"),
     "unequal": (_("Host without an equal"), "warning"),
-    "together": (_("To be kept on different hosts"), "warning"),
+    "together": (_("Placement rule not kept"), "warning"),
     "unprotected": (_("Missing or overdue backup"), None),
     "expired": (_("End day reached"), "notice"),
     "agents": (_("Guest agent"), "warning"),

@@ -112,9 +112,12 @@ def move_ownership(source, target):
         existing.save()
     for inventory in source.group_inventories.all():
         inventory.instances.add(target)
-    flags = [flag for flag in ("is_template", "protected", "remote_restart") if getattr(source, flag) and not getattr(target, flag)]
+    flags = [flag for flag in ("is_template", "protected") if getattr(source, flag) and not getattr(target, flag)]
     for flag in flags:
         setattr(target, flag, True)
+    if target.remote_restart is None and source.remote_restart is not None:
+        target.remote_restart = source.remote_restart
+        flags.append("remote_restart")
     if flags:
         target.save(update_fields=flags)
 

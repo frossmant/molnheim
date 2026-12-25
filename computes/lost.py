@@ -1,5 +1,5 @@
 """What becomes of a host's VMs when it fails: which of them another host could take, asked while it runs, and starting
-them there once it is lost. A VM that runs twice on one disk destroys it, so nothing here is done by itself: an
+them there once it is lost. A VM that runs twice on one disk destroys it: the host's BMC (computes.rescue) or an
 administrator says that the host is off, and each VM is checked again before it starts (computes.jobs.StartElsewhere)."""
 import hashlib
 import re
@@ -32,21 +32,22 @@ from logs.audit import audit
 from molnheim.middleware import error_text
 from operations import claims, jobs
 from operations.utils import busy_message
+from operations.utils import words as words_of
 from vrtManager import util
 from vrtManager.connection import CONN_SSH
 from vrtManager.instance import HOST_DEVICES, wvmInstances
 from vrtManager.instance.migration import qemu_of
 
 from . import bmc, focus
-from .apart import Apart
+from .apart import Apart, forbidden, refuse
 from .models import Cluster, Compute
 from .reach import Reach
 from .remote import ssh, words
+from .spare import OWN, memory
 
 GONE_FOR = timedelta(minutes=3)  # a host is lost after this long without an answer
 LATE = 60  # seconds after it was lost in which a disk may still be written: the clocks differ
 SHARED = {"nfs", "ceph", "gfs/gfs2", "gfs2", "ocfs2", "lustre", "gpfs", "smb2", "cifs"}  # stat -f, of a file system several hosts have
-OWN = 1 << 20  # KiB of memory left to a host
 # the UEFI settings stay: on shared storage they are the running VM's
 OLD_COPY = (VIR_DOMAIN_UNDEFINE_KEEP_NVRAM | VIR_DOMAIN_UNDEFINE_MANAGED_SAVE | VIR_DOMAIN_UNDEFINE_SNAPSHOTS_METADATA
             | VIR_DOMAIN_UNDEFINE_CHECKPOINTS_METADATA)
@@ -259,6 +260,7 @@ def ready(vm, xml, target, since):
     target.refuse_new_vms()
     if not target.status:
         raise util.OperationError(gettext_noop("%(compute)s is not reachable"), compute=target.name)
+    refuse(vm.pk, target)
     if Instance.objects.filter(uuid=vm.uuid).exclude(pk=vm.pk).exists():
         raise util.OperationError(gettext_noop("The panel knows this VM on another host too"))
     tree = etree.fromstring(xml)
@@ -305,31 +307,28 @@ def prepared(tree, media):
 
 def place(rows, room, allowed, apart):
     """{VM: host}: the largest first, each where the most memory is left of the hosts allowed to it, away from those a rule keeps it from."""
-    left, plan = dict(room), {}
-    for vm, memory in sorted(rows, key=lambda row: (-row[1], row[0])):
-        fits = [pk for pk in allowed.get(vm, ()) if left.get(pk, 0) >= memory]
+    left, plan, waiting = dict(room), {}, dict(rows)
+    for vm, need in sorted(rows, key=lambda row: (-row[1], row[0])):
+        fits = [pk for pk in allowed.get(vm, ()) if left.get(pk, 0) >= need and apart.allows(vm, pk)]
         if fits:
-            best = min(fits, key=lambda pk: (apart.clashes(vm, pk), -left[pk], pk))
-            left[best] -= memory
+            best = min(fits, key=lambda pk: (apart.clashes(vm, pk), apart.crowds(vm, left[pk], waiting), -left[pk], pk))
+            left[best] -= need
             apart.move(vm, best)
             plan[vm] = best
+            waiting.pop(vm)
     return plan
 
 
 def _others(request, host):
-    """(the hosts that could take its VMs, the memory each has left)"""
+    """(the hosts that could take its VMs, the memory each has left). In a cluster that wants another rack only those of one."""
     from .views import read_hosts
 
     peers = [other for other in Compute.objects.exclude(pk=host.pk).order_by("name") if host.shares_cluster(other) or not host.cluster]
+    if (cluster := Cluster.of(host)) and cluster.other_rack:
+        peers = [other for other in peers if other.rack != host.rack]
     read_hosts(peers)
     peers = [other for other in peers if other.status is True and other.shown_capacity and not other.maintenance and not other.read_only]
     return peers, {other.pk: (other.shown_capacity["memory"] - other.shown_capacity["assigned"]["running"]) // 1024 - OWN for other in peers}
-
-
-def _memory(xml):
-    """KiB the VM starts with."""
-    node = etree.fromstring(xml).find("memory")
-    return 0 if node is None else int(node.text) // {"b": 1024, "bytes": 1024}.get(node.get("unit", "KiB"), 1) * {"MiB": 1024, "GiB": 1048576}.get(node.get("unit"), 1)
 
 
 def outlook(vms, running, peers, room, reach, alive=True, first=()):
@@ -340,7 +339,7 @@ def outlook(vms, running, peers, room, reach, alive=True, first=()):
     names, rows, allowed, sizes, by_pk = {peer.pk: peer.name for peer in peers}, [], {}, [], {peer.pk: peer for peer in peers}
     for vm in vms:
         xml = latest_xml(vm)
-        vm.ran, vm.why, vm.memory, vm.notes = vm.uuid in running, None, _memory(xml) if xml else 0, []
+        vm.ran, vm.why, vm.memory, vm.notes = vm.uuid in running, None, memory(xml) if xml else 0, []
         if alive and not vm.ran:
             continue
         if alive and vm.info:
@@ -358,7 +357,9 @@ def outlook(vms, running, peers, room, reach, alive=True, first=()):
             if not allowed[vm.pk]:
                 vm.why = " · ".join(dict.fromkeys(str(why) for why in refusals.values()))
         else:
-            allowed[vm.pk] = list(names)
+            allowed[vm.pk] = [pk for pk in names if not forbidden(vm.pk, by_pk[pk])]
+            if not allowed[vm.pk]:
+                vm.why = _("A placement rule lets it run on none of the other hosts")
         if vm.why is None:
             nvram, tpm = nvram_of(vm.uuid), tpm_of(vm.uuid)
             if "<nvram" in xml and not nvram and not blank(vm.uuid, "nvram"):
@@ -375,9 +376,9 @@ def outlook(vms, running, peers, room, reach, alive=True, first=()):
                 sizes.append((vm.pk, vm.memory))
     apart, ahead = Apart.read(), [row for row in sizes if row[0] in first]
     plan = place(ahead, room, allowed, apart)
-    left, memory = dict(room), dict(sizes)
+    left, needs = dict(room), dict(sizes)
     for vm, pk in plan.items():
-        left[pk] -= memory[vm]
+        left[pk] -= needs[vm]
     plan |= place([row for row in sizes if row not in ahead], left, allowed, apart)
     for vm in rows:
         vm.goes, vm.choices = names.get(plan.get(vm.pk)), [(pk, names[pk], pk == plan.get(vm.pk)) for pk in allowed.get(vm.pk, ())]
@@ -397,7 +398,7 @@ def run():
     now, due = time.time(), []
     for cluster in Cluster.objects.all():
         members = [host for host in Compute.objects.filter(cluster=cluster.name) if cluster.contains(host)]
-        if len(members) < 2 or cluster.goal == Cluster.FULL and not focus.restarted(members).exists():
+        if len(members) < 2 or not focus.restarted(members).exists():
             for host in members:
                 if host.loss:
                     Compute.objects.filter(pk=host.pk).update(loss={})
@@ -415,11 +416,10 @@ def run():
         if not whole:  # asked again in an hour, and what was found stays
             Compute.objects.filter(pk=host.pk).update(loss={**host.loss, "at": now if any(other.loss.get("stuck") for other in members) else now - ASKED + AGAIN})
             continue
-        peers = [other for other in members if other.pk != host.pk and not other.read_only]
+        peers = [other for other in members if other.pk != host.pk and not other.read_only and not (cluster.other_rack and other.rack == host.rack)]
         vms = [vm for vm in instances if vm.compute_id == host.pk and not vm.is_template]
         rows = outlook(vms, {vm.uuid for vm in vms if vm.info and vm.info[0] in (1, 2, 3)}, peers, {pk: left - OWN for pk, left in room.items()}, reach, first=first)
-        if cluster.goal == Cluster.FULL:
-            rows = [vm for vm in rows if vm.pk in first]
+        rows = [vm for vm in rows if vm.pk in first]
         Compute.objects.filter(pk=host.pk).update(loss={"at": now, "all": len(rows), "stuck": sorted(vm.name for vm in rows if vm.goes is None)[:200]})
 
 
@@ -450,18 +450,20 @@ def failure(request, compute_id):
     if alive:
         read_list_rows(vms, [host])
     cluster = Cluster.of(host)
-    first = {vm.pk for vm in vms if vm.remote_restart}
-    rows = sorted(outlook(vms, running, peers, room, Reach(request), alive, first), key=lambda vm: not vm.remote_restart)
-    # under capacity scaling only those with remote restart are to go on, where there are any
-    only = bool(first) and not (cluster and cluster.goal == Cluster.ALL)
+    policy = bool(cluster) and cluster.goal == Cluster.ALL
+    first = set(focus.restarted([host]).values_list("pk", flat=True))
+    rows = sorted(outlook(vms, running, peers, room, Reach(request), alive, first), key=lambda vm: vm.pk not in first)
+    # under capacity scaling only those with remote restart are to go on, where there are any; with high availability all but those that stay
+    only = bool(first) and not policy
     for vm in rows:
-        vm.chosen = vm.goes is not None and (vm.remote_restart or not only)
+        vm.follows, vm.stays = only and vm.pk in first, policy and vm.pk not in first
+        vm.chosen = vm.goes is not None and (vm.pk in first or not only and not policy)
     since = lost_since(host)
-    asked = [vm for vm in rows if vm.ran and (vm.remote_restart or not only)]
+    asked = [vm for vm in rows if vm.ran and (vm.pk in first or not only and not policy)]
     fit = sum(vm.goes is not None for vm in asked)
     old = list(LostStart.objects.filter(source=host, cleared_at=None).select_related("target").order_by("name"))
     return render(request, "computes/failure.html", {
-        "compute": host, "alive": alive, "vms": rows, "fit": fit, "all": len(asked), "only": only, "wanted": only or cluster and cluster.goal == Cluster.ALL, "peers": [(peer.name, max(room[peer.pk], 0) * 1024) for peer in peers],
+        "compute": host, "alive": alive, "vms": rows, "fit": fit, "all": len(asked), "only": only, "wanted": only or policy, "auto": bool(first) and bool(cluster), "told": words_of(host.rescue["message"]) if host.rescue.get("message") else "", "peers": [(peer.name, max(room[peer.pk], 0) * 1024) for peer in peers],
         "since": since, "power": power_of(host), "bmc": bmc.known(host), "ready": not alive and since is not None and timezone.now() - since >= GONE_FOR, "old": old})
 
 

@@ -37,6 +37,7 @@ class Reach:
         target is another host the panel reaches, whose QEMU runs the VM, and
         both hosts see every disk file of the VM, now and at its next start (one
         they do not takes a copy, chosen on the VM's Migrate tab)."""
+        from computes.apart import forbidden
         from instances.jobs import migration_target
 
         if not instance.compute.shares_cluster(target) and not (instance.info and instance.info[0] == 5):
@@ -49,6 +50,8 @@ class Reach:
                 self.hosts.add(pair)
             except libvirtError as err:
                 return error_text(self.request, err)
+        if rule := forbidden(instance.pk, target):
+            return _("The rule %(rule)s does not let the VM run on %(host)s") % {"rule": rule.name, "host": target.name}
         if instance.pk not in self.directories:
             try:
                 domain = instance.proxy.instance

@@ -20,7 +20,7 @@ from django.utils.translation import gettext as _
 from django.utils.translation import gettext_noop
 from lxml import etree
 
-from computes import focus
+from computes import bmc, focus
 from computes.models import Cluster
 from computes.remote import ssh, words
 from operations.utils import say
@@ -70,7 +70,7 @@ def wanted():
         hosts = focus.members(cluster)
         if len(hosts) < 2:
             continue
-        vms = Instance.objects.filter(compute__in=hosts, is_template=False) if cluster.goal == Cluster.ALL else focus.restarted(hosts)
+        vms = focus.restarted(hosts)
         by_pk = {host.pk: host for host in hosts}
         for vm in vms.only("pk", "uuid", "name", "compute_id", "running_id"):
             found.setdefault(by_pk[vm.compute_id], []).append(vm)
@@ -272,6 +272,10 @@ def state(vm):
         rows.append((False, told(copy.error)))
     if why := stays(saved.xml, vm.uuid):
         rows.append((False, why))
+    if not focus.beside(vm.compute):
+        rows.append((False, _("Remote restart needs a second host in the cluster.")))
+    if not bmc.known(vm.compute):
+        rows.append((False, _("Its host has no BMC address: if the host is lost, you start the VM on another one yourself")))
     loss = vm.compute.loss
     if loss.get("at"):
         fits = vm.name not in loss.get("stuck", [])

@@ -77,7 +77,7 @@ def storage_pools(request):
             return HttpResponseBadRequest()
         host = get_object_or_404(Compute, pk=pk)
         try:
-            pools = wvmStorages(host.hostname, host.login, host.password, host.type).get_storages_info(measure=not host.works_on_disks)
+            pools = wvmStorages(host.hostname, host.login, host.type).get_storages_info(measure=not host.works_on_disks)
         except libvirtError:
             return HttpResponseBadRequest()
         return render(request, "pool_links.html", {"host": host, "pools": pools})
@@ -190,7 +190,7 @@ def storages(request, compute_id):
 
     try:
         conn = wvmStorages(
-            compute.hostname, compute.login, compute.password, compute.type
+            compute.hostname, compute.login, compute.type
         )
         storages = conn.get_storages_info(measure=not compute.works_on_disks)
         from .models import PoolSharing
@@ -250,7 +250,7 @@ def storage(request, compute_id, pool):
     form = CreateVolumeForm()
 
     try:
-        conn = wvmStorage(compute.hostname, compute.login, compute.password, compute.type, pool)
+        conn = wvmStorage(compute.hostname, compute.login, compute.type, pool)
     except libvirtError as lib_err:  # no such pool on the host, or the host does not answer
         messages.error(request, lib_err)
         return HttpResponseRedirect(reverse("storages", args=[compute_id]))
@@ -441,7 +441,7 @@ def get_volumes(request, compute_id, pool):
     compute = get_object_or_404(Compute, pk=compute_id)
     try:
         conn = wvmStorage(
-            compute.hostname, compute.login, compute.password, compute.type, pool
+            compute.hostname, compute.login, compute.type, pool
         )
         with contextlib.suppress(libvirtError):  # refused while a volume is cloned in the pool
             conn.refresh()
@@ -459,7 +459,7 @@ def download_volume(request, compute_id, pool, vol):
     compute = get_object_or_404(Compute, pk=compute_id)
     try:
         with audit(request, compute, f"Storage pool {pool}", f"download volume {vol}"):
-            conn = wvmStorage(compute.hostname, compute.login, compute.password, compute.type, pool)
+            conn = wvmStorage(compute.hostname, compute.login, compute.type, pool)
             size, chunks = conn.read_volume(vol)
     except libvirtError as err:  # a running VM's disk, no such volume, the host does not answer
         messages.error(request, str(err))

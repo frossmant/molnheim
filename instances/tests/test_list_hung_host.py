@@ -15,7 +15,7 @@ from instances import utils
 
 class HungHostTests(TestCase):
     def test_a_host_that_does_not_answer_is_left_out_in_time(self):
-        hung, ok = (Compute.objects.create(name=name, hostname=f"192.0.2.{n}", login="", password="", type=1)
+        hung, ok = (Compute.objects.create(name=name, hostname=f"192.0.2.{n}", login="", type=2)
                     for n, name in ((1, "hung"), (2, "ok")))
         attempts = []
         release = threading.Event()
@@ -47,7 +47,7 @@ class HungHostTests(TestCase):
         # connected, but its answer an error: the page says so and does not ask it again
         from libvirt import libvirtError
 
-        host = Compute.objects.create(name="failing", hostname="192.0.2.3", login="", password="", type=1)
+        host = Compute.objects.create(name="failing", hostname="192.0.2.3", login="", type=2)
 
         def fail():
             raise libvirtError("internal error: no domains for you")

@@ -19,7 +19,7 @@ from instances.utils import QUOTA_UNVERIFIED, QuotaExceeded
 
 class TemplateRulesTestCase(TestCase):
     def setUp(self):
-        compute = Compute.objects.create(name="tpl-c", hostname="192.0.2.5", login="root", password="", type=1)
+        compute = Compute.objects.create(name="tpl-c", hostname="192.0.2.5", login="root", type=2)
         self.template = Instance.objects.create(
             compute=compute, name="tpl-vm", uuid="ffffffff-0000-1111-2222-333333333333", is_template=True
         )
@@ -77,7 +77,7 @@ class TemplateFlagTestCase(TestCase):
             username="tpl_staff_owner", password="x", is_staff=True
         )
         self.compute = Compute.objects.create(
-            name="tpl-compute", hostname="127.0.0.1:1", login="root", password="", type=1
+            name="tpl-compute", hostname="127.0.0.1:1", login="root", type=2
         )
         self.instance = Instance.objects.create(
             compute=self.compute,
@@ -146,7 +146,7 @@ class TemplateFlagQuotaTests(TestCase):
     def setUp(self):
         User = get_user_model()
         self.staff = User.objects.create_user("tq-staff", password="pw", is_staff=True)
-        compute = Compute.objects.create(name="tq", hostname="10.0.0.5", login="u", password="p", type=1)
+        compute = Compute.objects.create(name="tq", hostname="10.0.0.5", login="u", type=2)
         self.vm = Instance.objects.create(compute=compute, name="tq-vm", uuid="12345678-0000-0000-0000-00000000aaaa")
         UserInstance.objects.create(user=self.staff, instance=self.vm, is_change=True)
 

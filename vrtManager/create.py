@@ -43,7 +43,7 @@ def nocloud_seed(instance_id, hostname, user_data):
 class wvmCreate(wvmConnect):
     def create_volume(self, storage, name, size, image_format, metadata=False, disk_owner_uid=0, disk_owner_gid=0):
         """A new volume of size GiB in the pool storage, as the Storage page makes one; its path."""
-        stg = wvmStorage(self.host, self.login, self.passwd, self.conn, storage)
+        stg = wvmStorage(self.host, self.login, self.conn, storage)
         name = stg.create_volume(name, size, image_format, metadata, disk_owner_uid, disk_owner_gid)
         return stg.get_volume(name).path()
 
@@ -66,7 +66,7 @@ class wvmCreate(wvmConnect):
     def clone_from_template(self, clone, template, storage=None, metadata=False, disk_owner_uid=0, disk_owner_gid=0):
         """A copy of the template volume (its path) as the new VM's disk, in the pool storage or the template's; its path."""
         vol = self.get_volume_by_path(template)
-        stg = wvmStorage(self.host, self.login, self.passwd, self.conn, storage or vol.storagePoolLookupByVolume().name())
+        stg = wvmStorage(self.host, self.login, self.conn, storage or vol.storagePoolLookupByVolume().name())
         name = stg.clone_name(clone, util.get_xml_path(vol.XMLDesc(0), "/volume/target/format/@type"))
         return stg.clone_volume(vol, name, metadata=metadata, disk_owner_uid=disk_owner_uid, disk_owner_gid=disk_owner_gid)
 

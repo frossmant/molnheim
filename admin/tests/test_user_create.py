@@ -92,7 +92,7 @@ class DefaultInstancesTests(TestCase):
 
     def setUp(self):
         self.client.force_login(User.objects.create_superuser("uc-admin", "uc@example.com", "pw"))
-        one, two = (Compute.objects.create(name=name, hostname="localhost", login="", password="", details="", type=4)
+        one, two = (Compute.objects.create(name=name, hostname="localhost", login="", details="", type=4)
                     for name in ("uc-one", "uc-two"))
         self.web = Instance.objects.create(compute=one, name="web", uuid="00000000-0000-0000-0000-000000000001")
         for compute, uuid in ((one, "00000000-0000-0000-0000-000000000002"), (two, "00000000-0000-0000-0000-000000000003")):

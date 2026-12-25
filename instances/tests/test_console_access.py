@@ -31,7 +31,7 @@ class CanOpenConsoleTestCase(TestCase):
         self.stranger = User.objects.create_user(username="cons_stranger", password="x")
 
         self.compute = Compute.objects.create(
-            name="cons-compute", hostname="127.0.0.1:1", login="root", password="", type=1
+            name="cons-compute", hostname="127.0.0.1:1", login="root", type=2
         )
         self.instance = Instance.objects.create(
             compute=self.compute,

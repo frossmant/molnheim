@@ -15,7 +15,7 @@ from operations.models import Operation
 class BadOptionTestCase(TestCase):
     def setUp(self):
         self.client.force_login(get_user_model().objects.create_superuser("opts", "opts@example.com", "pw"))
-        compute = Compute.objects.create(name="opts-compute", hostname="localhost", login="", password="", type=4)
+        compute = Compute.objects.create(name="opts-compute", hostname="localhost", login="", type=4)
         self.vm = Instance.objects.create(compute=compute, name="opts-vm", uuid="11111111-2222-3333-4444-555555555556")
         self.proxy = MagicMock(**{"get_status.return_value": 5})
         patch("instances.models.wvmInstance", return_value=self.proxy).start()

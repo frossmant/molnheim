@@ -23,8 +23,8 @@ UP = {"aaaaaaaa-0000-4000-8000-000000000001": ["web", 1], "aaaaaaaa-0000-4000-80
 
 class VmStatesTestCase(TestCase):
     def setUp(self):
-        self.up = Compute.objects.create(name="up", hostname="192.0.2.70", login="u", password="p", type=1)
-        self.down = Compute.objects.create(name="down", hostname="192.0.2.71", login="u", password="p", type=1)
+        self.up = Compute.objects.create(name="up", hostname="192.0.2.70", login="u", type=2)
+        self.down = Compute.objects.create(name="down", hostname="192.0.2.71", login="u", type=2)
         self.web = Instance.objects.create(compute=self.up, name="web", uuid="aaaaaaaa-0000-4000-8000-000000000001")
         self.admin = get_user_model().objects.create_superuser("st-admin", "st@example.com", "pw")
 
@@ -101,7 +101,7 @@ class VmStatesTestCase(TestCase):
 
     def test_a_user_s_uuid_on_another_host_is_not_theirs(self):
         # one UUID may be defined on two hosts: a VM is its host and UUID
-        other = Compute.objects.create(name="other", hostname="192.0.2.72", login="u", password="p", type=1)
+        other = Compute.objects.create(name="other", hostname="192.0.2.72", login="u", type=2)
         Instance.objects.create(compute=other, name="mine-too", uuid="aaaaaaaa-0000-4000-8000-000000000009")
         owner = get_user_model().objects.create_user("st-owner3", password="pw")
         UserInstance.objects.create(user=owner, instance=self.web)

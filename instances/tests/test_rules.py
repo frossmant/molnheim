@@ -17,7 +17,7 @@ from instances.tuning import signature
 
 class RulesTestCase(TestCase):
     def setUp(self):
-        self.compute = Compute.objects.create(name="rule-host", hostname="192.0.2.61", login="root", password="", type=1)
+        self.compute = Compute.objects.create(name="rule-host", hostname="192.0.2.61", login="root", type=2)
         self.vm = Instance.objects.create(compute=self.compute, name="win", uuid=UUID)
         SavedConfig.objects.create(instance=self.vm, xml=XML, digest="x")
         self.client.force_login(get_user_model().objects.create_superuser("rule_admin", "a@example.com", "pw"))
@@ -201,7 +201,7 @@ class SwitchesTestCase(TestCase):
     """The Settings dialog's switches are saved together, and only those changed."""
 
     def test_only_what_was_changed_is_saved(self):
-        host = Compute.objects.create(name="switch-host", hostname="192.0.2.62", login="root", password="", type=1)
+        host = Compute.objects.create(name="switch-host", hostname="192.0.2.62", login="root", type=2)
         vm = Instance.objects.create(compute=host, name="switch", uuid=UUID)
         self.client.force_login(get_user_model().objects.create_superuser("switch_admin", "a@example.com", "pw"))
         proxy = mock.Mock()

@@ -149,7 +149,6 @@ def add_new_vol_action(request, pk, tab):
             conn_create = wvmCreate(
                 instance.compute.hostname,
                 instance.compute.login,
-                instance.compute.password,
                 instance.compute.type,
             )
             # a name either definition uses is taken: on an active VM a disk can be
@@ -171,7 +170,6 @@ def add_new_vol_action(request, pk, tab):
             conn_pool = wvmStorage(
                 instance.compute.hostname,
                 instance.compute.login,
-                instance.compute.password,
                 instance.compute.type,
                 storage,
             )
@@ -235,7 +233,6 @@ def _attach_volume(request, instance, storage, name):
     conn_create = wvmStorage(
         instance.compute.hostname,
         instance.compute.login,
-        instance.compute.password,
         instance.compute.type,
         storage,
     )
@@ -394,7 +391,6 @@ def delete_vol_action(request, pk, tab):
     conn_delete = wvmStorage(
         instance.compute.hostname,
         instance.compute.login,
-        instance.compute.password,
         instance.compute.type,
         disk["storage"],
     )

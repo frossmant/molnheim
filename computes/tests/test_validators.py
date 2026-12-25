@@ -42,7 +42,7 @@ class HostnameValidatorTestCase(unittest.TestCase):
 
 class LoginValidatorTestCase(unittest.TestCase):
     def test_accepts_plain_logins_and_empty(self):
-        # empty: TCP falls back to server auth, the socket transport ignores it
+        # empty: the socket transport ignores it
         for value in ("", "root", "libvirt.user", "user-1", "_svc"):
             with self.subTest(value=value):
                 validate_login(value)
@@ -85,10 +85,4 @@ class ComputeInputValidationTestCase(TestCase):
         serializer = ComputeSerializer(
             data={"datacenter": "Default", "name": "c", "hostname": "host.example.com", "login": "root", "type": 2}
         )
-        self.assertTrue(serializer.is_valid(), serializer.errors)
-
-    def test_api_accepts_empty_login_for_tcp(self):
-        from computes.api.serializers import ComputeSerializer
-
-        serializer = ComputeSerializer(data={"datacenter": "Default", "name": "c", "hostname": "192.0.2.1", "login": "", "type": 1})
         self.assertTrue(serializer.is_valid(), serializer.errors)

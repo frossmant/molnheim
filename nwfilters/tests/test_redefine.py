@@ -37,7 +37,7 @@ class FilterRedefineTests(TestCase):
         nwfilter.name.return_value = "web"
         nwfilter.UUIDString.return_value = UUID
         self.wvm.listNWFilters.return_value = ["web", "clean-traffic", "no-spoofing"]
-        compute = Compute.objects.create(name="nwf", hostname="localhost", login="", password="", type=4)
+        compute = Compute.objects.create(name="nwf", hostname="localhost", login="", type=4)
         self.client.force_login(get_user_model().objects.create_superuser("nwf", "nwf@example.com", "pw"))
         self.url = reverse("nwfilter", args=[compute.id, "web"])
         self.list_url = reverse("nwfilters", args=[compute.id])
@@ -128,7 +128,7 @@ class RuleDeleteTests(TestCase):
         nwfilter.XMLDesc.return_value = ALIKE
         nwfilter.name.return_value = "web"
         nwfilter.UUIDString.return_value = UUID
-        compute = Compute.objects.create(name="nwf", hostname="localhost", login="", password="", type=4)
+        compute = Compute.objects.create(name="nwf", hostname="localhost", login="", type=4)
         self.client.force_login(get_user_model().objects.create_superuser("nwf", "nwf@example.com", "pw"))
         self.url = reverse("nwfilter", args=[compute.id, "web"])
 
@@ -171,7 +171,7 @@ class PageTests(TestCase):
         vm = MagicMock(**{"name.return_value": "web-1", "isActive.return_value": False, "XMLDesc.return_value":
                           "<domain><devices><interface type='network'><filterref filter='web'/></interface></devices></domain>"})
         self.wvm.listAllDomains.return_value = [vm]
-        self.compute = Compute.objects.create(name="nwf", hostname="localhost", login="", password="", type=4)
+        self.compute = Compute.objects.create(name="nwf", hostname="localhost", login="", type=4)
         self.client.force_login(get_user_model().objects.create_superuser("nwf", "nwf@example.com", "pw"))
 
     def test_rule_actions_are_in_the_users_language(self):

@@ -117,7 +117,7 @@ def console(port, token, session_key):
 @unittest.skipUnless(sys.platform.startswith("linux"), "reads /proc")
 class SocketiodProcessTestCase(TransactionTestCase):
     def setUp(self):
-        compute = Compute.objects.create(name="local", hostname="localhost", login="", password="", type=4)
+        compute = Compute.objects.create(name="local", hostname="localhost", login="", type=4)
         user = get_user_model().objects.create_user("serial-owner", password="pw")
         self.session_key = session_key(user)
         self.tokens = {}

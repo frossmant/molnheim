@@ -21,7 +21,7 @@ from .views import MODES
 
 def read(host):
     """(networks, interfaces) of the host, None for what it does not tell."""
-    where = host.hostname, host.login, host.password, host.type
+    where = host.hostname, host.login, host.type
     try:
         nets = wvmNetworks(*where).get_networks_info()
     except (libvirtError, ValueError):

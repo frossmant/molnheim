@@ -59,7 +59,7 @@ def _may_restore(user, backup):
 
 
 def connect(compute):
-    return wvmConnect(compute.hostname, compute.login, compute.password, compute.type)
+    return wvmConnect(compute.hostname, compute.login, compute.type)
 
 
 @superuser_only
@@ -255,8 +255,7 @@ def pools(request, compute_id):
     types = request.GET.get("types", "").split(",")
     try:
         found = [{"name": name, "type": etree.fromstring(pool.XMLDesc(0)).get("type")}
-                 for name, (pool, _path) in wvmConnect(compute.hostname, compute.login, compute.password,
-                                                       compute.type).file_pools().items()]
+                 for name, (pool, _path) in wvmConnect(compute.hostname, compute.login, compute.type).file_pools().items()]
     except libvirtError:
         found = []
     return JsonResponse([p for p in sorted(found, key=lambda p: p["name"]) if not types[0] or p["type"] in types], safe=False)

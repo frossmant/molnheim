@@ -36,7 +36,7 @@ class StorageViewSet(viewsets.ViewSet):
         compute = get_object_or_404(Compute, pk=compute_pk)
 
         conn = wvmStorages(
-            compute.hostname, compute.login, compute.password, compute.type
+            compute.hostname, compute.login, compute.type
         )
         queryset = conn.get_storages_info()
 
@@ -51,7 +51,7 @@ class StorageViewSet(viewsets.ViewSet):
         compute = get_object_or_404(Compute, pk=compute_pk)
 
         conn = wvmStorage(
-            compute.hostname, compute.login, compute.password, compute.type, pk
+            compute.hostname, compute.login, compute.type, pk
         )
 
         state = conn.is_active()
@@ -81,7 +81,7 @@ class StorageViewSet(viewsets.ViewSet):
         compute = get_object_or_404(Compute, pk=compute_pk)
 
         conn = wvmStorage(
-            compute.hostname, compute.login, compute.password, compute.type, pk
+            compute.hostname, compute.login, compute.type, pk
         )
         with audit(request, compute, f"Storage pool {pk}", "start"):
             ret = conn.start()
@@ -93,7 +93,7 @@ class StorageViewSet(viewsets.ViewSet):
         compute = get_object_or_404(Compute, pk=compute_pk)
 
         conn = wvmStorage(
-            compute.hostname, compute.login, compute.password, compute.type, pk
+            compute.hostname, compute.login, compute.type, pk
         )
         # not while a job (a download, a copy) works in it
         from storages.models import managed_pool
@@ -110,7 +110,7 @@ class StorageViewSet(viewsets.ViewSet):
         compute = get_object_or_404(Compute, pk=compute_pk)
 
         conn = wvmStorage(
-            compute.hostname, compute.login, compute.password, compute.type, pk
+            compute.hostname, compute.login, compute.type, pk
         )
         ret = conn.refresh()
         return Response({"status": "Pool refresh command send: " + str(ret)})
@@ -124,7 +124,7 @@ class StorageViewSet(viewsets.ViewSet):
         compute = get_object_or_404(Compute, pk=compute_pk)
 
         conn = wvmStorage(
-            compute.hostname, compute.login, compute.password, compute.type, pk
+            compute.hostname, compute.login, compute.type, pk
         )
         ret = conn._XMLDesc(0)
         return Response({"return": str(ret)})
@@ -146,7 +146,7 @@ class VolumeViewSet(viewsets.ViewSet):
         compute = get_object_or_404(Compute, pk=compute_pk)
 
         conn = wvmStorage(
-            compute.hostname, compute.login, compute.password, compute.type, storage_pk
+            compute.hostname, compute.login, compute.type, storage_pk
         )
         if not conn.is_active():
             return Response({"detail": _("Pool is not active")}, status=status.HTTP_409_CONFLICT)
@@ -162,7 +162,7 @@ class VolumeViewSet(viewsets.ViewSet):
         compute = get_object_or_404(Compute, pk=compute_pk)
 
         conn = wvmStorage(
-            compute.hostname, compute.login, compute.password, compute.type, storage_pk
+            compute.hostname, compute.login, compute.type, storage_pk
         )
         if not conn.is_active():
             return Response({"detail": _("Pool is not active")}, status=status.HTTP_409_CONFLICT)
@@ -178,7 +178,7 @@ class VolumeViewSet(viewsets.ViewSet):
         compute = get_object_or_404(Compute, pk=compute_pk)
 
         conn = wvmStorage(
-            compute.hostname, compute.login, compute.password, compute.type, storage_pk
+            compute.hostname, compute.login, compute.type, storage_pk
         )
 
         serializer = CreateVolumeSerializer(data=request.data)
@@ -210,7 +210,7 @@ class VolumeViewSet(viewsets.ViewSet):
         compute = get_object_or_404(Compute, pk=compute_pk)
 
         conn = wvmStorage(
-            compute.hostname, compute.login, compute.password, compute.type, storage_pk
+            compute.hostname, compute.login, compute.type, storage_pk
         )
 
         subject, action = f"Storage pool {storage_pk}", f"delete volume {pk}"

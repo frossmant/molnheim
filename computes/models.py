@@ -18,7 +18,7 @@ from django.utils.translation import gettext_lazy as _
 from django.utils.translation import gettext_noop
 from libvirt import libvirtError, virConnect
 
-from computes.validators import validate_gstfsd_key, validate_hostname, validate_login, validate_migration_address
+from computes.validators import validate_hostname, validate_login, validate_migration_address
 from molnheim.sealed import SealedField
 from vrtManager import util
 from vrtManager.connection import connection_manager
@@ -57,7 +57,7 @@ class Tag(Model):
 
 
 # what the panel connects to a compute with
-ENDPOINT = ("hostname", "login", "password", "type")
+ENDPOINT = ("hostname", "login", "type")
 
 
 class Datacenter(Model):
@@ -161,9 +161,8 @@ class Compute(Model):
     name = CharField(_("name"), max_length=64, unique=True)
     hostname = CharField(_("hostname"), max_length=64, validators=[validate_hostname])
     login = CharField(_("login"), max_length=32, blank=True, validators=[validate_login])
-    password = SealedField(_("password"), max_length=255, blank=True, null=True)
     details = CharField(_("details"), max_length=64, null=True, blank=True)
-    type = IntegerField()
+    type = IntegerField(default=CONN_SSH, editable=False)
     migration_address = CharField(
         _("migration address"),
         max_length=64,
@@ -183,18 +182,6 @@ class Compute(Model):
             "each host needs QEMU's certificates in /etc/pki/qemu"
         ),
     )
-    gstfsd_key = SealedField(
-        _("gstfsd key"),
-        max_length=64,
-        blank=True,
-        default="",
-        validators=[validate_gstfsd_key],
-        help_text=_(
-            "GSTFSD_KEY in the host's /etc/default/molnheim-gstfsd: the panel sets the root password and SSH key "
-            "of a shut-off VM with it; empty: they cannot be set there"
-        ),
-    )
-
     # the libvirt host's UUID (its capabilities), read when the panel first
     # reaches it: one host is one compute, and a compute's VMs stay on it
     host_uuid = CharField(max_length=36, blank=True, default="", editable=False)
@@ -315,7 +302,6 @@ class Compute(Model):
             return connection_manager.get_connection(
                 self.hostname,
                 self.login,
-                self.password,
                 self.type,
             )
         except Exception as e:
@@ -326,7 +312,6 @@ class Compute(Model):
         return wvmHostDetails(
             self.hostname,
             self.login,
-            self.password,
             self.type,
         )
 
@@ -409,11 +394,8 @@ class Compute(Model):
         except libvirtError:
             return ""
         with transaction.atomic():
-            # the password is read, not searched for: it is encrypted
-            now = Compute.objects.select_for_update().filter(pk=self.pk, host_uuid="").first()
-            if now is None or any(getattr(now, field) != getattr(self, field) for field in ENDPOINT):
+            if not Compute.objects.filter(pk=self.pk, host_uuid="", **{field: getattr(self, field) for field in ENDPOINT}).update(host_uuid=uuid):
                 return ""
-            Compute.objects.filter(pk=self.pk).update(host_uuid=uuid)
         self.host_uuid = uuid
         return uuid
 
@@ -439,7 +421,7 @@ class Compute(Model):
         # process may have seen them change)
         self.retire_connection()
         try:
-            uuid = wvmHostDetails(self.hostname, self.login, self.password, self.type).host_uuid()
+            uuid = wvmHostDetails(self.hostname, self.login, self.type).host_uuid()
         except libvirtError as error:
             uuid, self.unreachable = "", str(error)
         if uuid and (other := Compute.objects.exclude(pk=self.pk).filter(host_uuid=uuid).first()):
@@ -462,7 +444,7 @@ class Compute(Model):
 
     def retire_connection(self):
         """Its connection as saved is not used again (connection_manager)."""
-        connection_manager.retire_connection(self.hostname, self.login, self.password, self.type)
+        connection_manager.retire_connection(self.hostname, self.login, self.type)
 
     def validate_constraints(self, exclude=None):
         # A blank cluster is allocated atomically on save, after form validation.

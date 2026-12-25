@@ -32,8 +32,8 @@ def validate_hostname(value):
 
 def validate_login(value):
     """A user name that goes safely into a libvirt connection URI and an ssh
-    command line. Empty is allowed (TCP falls back to the server's own
-    authentication, the socket transport ignores the login); otherwise only
+    command line. Empty is allowed (the panel's own machine
+    is reached by its socket, without one); otherwise only
     letters, digits, ".", "_" and "-", and never a leading "-" (an ssh
     option)."""
     if value and not _login.fullmatch(value):
@@ -51,10 +51,3 @@ def validate_migration_address(value):
         if _is_name(value):
             return
     raise ValidationError(_("Enter an IP address or a host name, without a scheme or port"))
-
-
-def validate_gstfsd_key(value):
-    """The key gstfsd on the host signs with: GSTFSD_KEY in its
-    /etc/default/molnheim-gstfsd, 64 lowercase hexadecimal characters."""
-    if not re.fullmatch(r"[0-9a-f]{64}", value):
-        raise ValidationError(_("Enter the 64 hexadecimal characters of GSTFSD_KEY in the host's /etc/default/molnheim-gstfsd"))

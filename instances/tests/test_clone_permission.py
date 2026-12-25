@@ -51,7 +51,7 @@ class ClonePermissionTestCase(TestCase):
         self.owner_change.user_permissions.add(clone_perm)
 
         self.compute = Compute.objects.create(
-            name="clone-compute", hostname="127.0.0.1", login="root", password="", type=1
+            name="clone-compute", hostname="127.0.0.1", login="root", type=2
         )
         self.instance = Instance.objects.create(
             compute=self.compute,
@@ -113,7 +113,7 @@ class ClonePermissionTestCase(TestCase):
 
     def test_a_clone_stays_on_the_host_of_its_vm(self):
         # the removed "VM Clone Auto Migrate" setting sent it to a random host
-        other = Compute.objects.create(name="other-host", hostname="198.51.100.20", login="", password="", type=4)
+        other = Compute.objects.create(name="other-host", hostname="198.51.100.20", login="", type=4)
         with self.mocked_libvirt(), \
              patch("instances.views.utils.migrate_instance") as migrate, \
              patch.object(app_settings, "CLONE_INSTANCE_AUTO_MIGRATE", "True", create=True), \
@@ -251,8 +251,8 @@ class CloneNameTestCase(TestCase):
         AppSettings.objects.filter(key="CLONE_INSTANCE_AUTO_NAME").update(value="False")
         self.user = get_user_model().objects.create_user("clone_names", password="pw")
         self.user.user_permissions.add(Permission.objects.get(codename="clone_instances"))
-        compute = Compute.objects.create(name="names-compute", hostname="192.0.2.40", login="root", password="", type=1)
-        other = Compute.objects.create(name="names-other", hostname="192.0.2.41", login="root", password="", type=1)
+        compute = Compute.objects.create(name="names-compute", hostname="192.0.2.40", login="root", type=2)
+        other = Compute.objects.create(name="names-other", hostname="192.0.2.41", login="root", type=2)
         self.instance = Instance.objects.create(compute=compute, name="src-vm", uuid="45454545-3434-5656-7878-909090909090")
         UserInstance.objects.create(instance=self.instance, user=self.user, is_change=True)
         # copy1 is taken on another host: names are the panel's on every host

@@ -22,8 +22,8 @@ def rows():
 class MigrationLogTests(TestCase):
     def setUp(self):
         self.admin = get_user_model().objects.create_superuser("ml-admin", "ml@example.com", "pw")
-        self.source = Compute.objects.create(cluster="lab", name="ml-src", hostname="198.51.100.8", login="root", password="", type=2)
-        self.dest = Compute.objects.create(cluster="lab", name="ml-dst", hostname="198.51.100.9", login="root", password="", type=2)
+        self.source = Compute.objects.create(cluster="lab", name="ml-src", hostname="198.51.100.8", login="root", type=2)
+        self.dest = Compute.objects.create(cluster="lab", name="ml-dst", hostname="198.51.100.9", login="root", type=2)
         self.vm = Instance.objects.create(compute=self.source, name="vm", uuid="u-ml")
 
     def migrate(self, outcome, nvram=None, remove_nvram=True, copied=(), delete_fails=None, in_use=(), **request):

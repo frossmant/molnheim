@@ -26,7 +26,7 @@ class CreateJobTestCase(TransactionTestCase):
         get_settings()
         admin = get_user_model().objects.create_superuser("create_admin", "a@example.com", "pw")
         self.client.force_login(admin)
-        self.compute = Compute.objects.create(name="create-c", hostname="192.0.2.40", login="root", password="", type=1)
+        self.compute = Compute.objects.create(name="create-c", hostname="192.0.2.40", login="root", type=2)
         patcher = patch("instances.jobs.wvmCreate")
         self.conn = patcher.start().return_value
         self.addCleanup(patcher.stop)

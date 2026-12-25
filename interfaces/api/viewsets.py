@@ -19,7 +19,7 @@ class InterfaceViewSet(viewsets.ViewSet):
     def list(self, request, compute_pk=None):
         compute = get_object_or_404(Compute, pk=compute_pk)
         
-        conn = wvmInterfaces(compute.hostname, compute.login, compute.password, compute.type)
+        conn = wvmInterfaces(compute.hostname, compute.login, compute.type)
         queryset = conn.get_ifaces_info()
 
         serializer = InterfacesSerializer(queryset, many=True, context={'request': request})

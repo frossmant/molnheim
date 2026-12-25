@@ -33,7 +33,7 @@ import time
 import unittest
 
 import libvirt
-from vrtManager.connection import CONN_SSH, CONN_TCP, CONNECT_TIMEOUT, connection_manager
+from vrtManager.connection import CONN_SSH, CONNECT_TIMEOUT, connection_manager
 from vrtManager.tests import livetest
 
 UNREACHABLE = "192.0.2.1"
@@ -124,37 +124,18 @@ class LiveBoundedOpenTestCase(unittest.TestCase):
     def setUp(self):
         self.host = os.environ["TEST_LIBVIRT_HOST"]
         self.login = os.environ.get("TEST_LIBVIRT_LOGIN", "")
-        self.password = os.environ.get("TEST_LIBVIRT_PASSWORD", "")
         self.ssh_host = os.environ.get("TEST_LIBVIRT_SSH_HOST")
         self.ssh_login = os.environ.get("TEST_LIBVIRT_SSH_LOGIN", "root")
 
     # Opening
 
-    def test_unreachable_tcp_host_fails_within_the_timeout_then_at_once(self):
-        args = (UNREACHABLE, "u", "p", CONN_TCP)
-        first, took = timed(*args)
-        self.assertIsInstance(first, libvirt.libvirtError)
-        self.assertLess(took, CONNECT_TIMEOUT + 1)
-        second, took = timed(*args)
-        self.assertIsInstance(second, libvirt.libvirtError)
-        self.assertLess(took, 0.5)
-
     @unittest.skipUnless(shutil.which("ssh"), "no ssh client")
     def test_unreachable_ssh_host_fails_within_the_timeout_and_leaves_no_ssh(self):
-        result, took = timed(UNREACHABLE, "root", "", CONN_SSH)
+        result, took = timed(UNREACHABLE, "root", CONN_SSH)
         self.assertIsInstance(result, libvirt.libvirtError)
         self.assertLess(took, CONNECT_TIMEOUT + 1)
         time.sleep(12)  # the wrapper's ConnectTimeout is 10 s
         self.assertEqual(ssh_processes(UNREACHABLE), [], "an ssh process outlived its connect timeout")
-
-    def test_a_daemon_that_never_answers_fails_within_the_timeout(self):
-        silent = socket.socket()
-        silent.bind(("127.0.0.1", 0))
-        silent.listen(5)  # accepts (kernel backlog), never answers
-        self.addCleanup(silent.close)
-        result, took = timed(f"127.0.0.1:{silent.getsockname()[1]}", "u", "p", CONN_TCP)
-        self.assertIsInstance(result, libvirt.libvirtError)
-        self.assertLess(took, CONNECT_TIMEOUT + 1)
 
     def check_slow_open_completes_later(self, args, relay):
         first, _ = timed(*args)
@@ -168,13 +149,6 @@ class LiveBoundedOpenTestCase(unittest.TestCase):
             time.sleep(0.5)
         self.assertNotIsInstance(conn, libvirt.libvirtError)
         self.assertTrue(conn.getVersion())
-
-    def test_a_slow_tcp_open_that_completes_later_is_used(self):
-        relay = Relay((self.host, 16509), frozen=True)
-        self.addCleanup(relay.close)
-        self.check_slow_open_completes_later((f"127.0.0.1:{relay.port}", self.login, self.password, CONN_TCP), relay)
-
-    # A connection whose host goes silent
 
     def check_silent_host_is_noticed_and_replaced(self, args, relay):
         old = connection_manager.get_connection(*args)
@@ -200,23 +174,16 @@ class LiveBoundedOpenTestCase(unittest.TestCase):
         self.assertIsNot(new, old)
         self.assertTrue(new.getVersion())
 
-    def test_a_silent_tcp_host_is_noticed_and_reconnected(self):
-        relay = Relay((self.host, 16509))
-        self.addCleanup(relay.close)
-        self.check_silent_host_is_noticed_and_replaced((f"127.0.0.1:{relay.port}", self.login, self.password, CONN_TCP), relay)
-
-    # ssh
-
     @unittest.skipUnless(os.environ.get("TEST_LIBVIRT_SSH_HOST"), "Set TEST_LIBVIRT_SSH_HOST (and _LOGIN) for an ssh compute")
     def test_a_reachable_ssh_host_connects_through_the_wrapper(self):
-        conn, _ = timed(self.ssh_host, self.ssh_login, "", CONN_SSH)
+        conn, _ = timed(self.ssh_host, self.ssh_login, CONN_SSH)
         self.assertNotIsInstance(conn, libvirt.libvirtError)
         self.assertIn("command=", conn.getURI())
         self.assertTrue(conn.getVersion())
 
     @unittest.skipUnless(os.environ.get("TEST_LIBVIRT_SSH_ALIASES"), "Set TEST_LIBVIRT_SSH_ALIASES=1 (see the module docstring)")
     def test_an_ssh_config_alias_is_used(self):
-        conn, _ = timed("molnheim-alias", self.ssh_login, "", CONN_SSH)
+        conn, _ = timed("molnheim-alias", self.ssh_login, CONN_SSH)
         self.assertNotIsInstance(conn, libvirt.libvirtError)
         self.assertTrue(conn.getVersion())
 
@@ -227,7 +194,7 @@ class LiveBoundedOpenTestCase(unittest.TestCase):
         silent.bind(("127.0.0.1", 2223))
         silent.listen(5)  # no ssh banner ever comes
         self.addCleanup(silent.close)
-        result, took = timed("molnheim-silent", self.ssh_login, "", CONN_SSH)
+        result, took = timed("molnheim-silent", self.ssh_login, CONN_SSH)
         self.assertIsInstance(result, libvirt.libvirtError)
         self.assertLess(took, CONNECT_TIMEOUT + 1)
 
@@ -235,16 +202,16 @@ class LiveBoundedOpenTestCase(unittest.TestCase):
     def test_a_slow_ssh_open_that_completes_later_is_used(self):
         relay = Relay((self.ssh_host, 22), port=2222, frozen=True)
         self.addCleanup(relay.close)
-        self.check_slow_open_completes_later(("molnheim-relay", self.ssh_login, "", CONN_SSH), relay)
+        self.check_slow_open_completes_later(("molnheim-relay", self.ssh_login, CONN_SSH), relay)
 
     @unittest.skipUnless(os.environ.get("TEST_LIBVIRT_SSH_ALIASES"), "Set TEST_LIBVIRT_SSH_ALIASES=1 (see the module docstring)")
     def test_a_silent_ssh_host_is_noticed_and_reconnected(self):
         relay = Relay((self.ssh_host, 22), port=2222)
         self.addCleanup(relay.close)
-        self.check_silent_host_is_noticed_and_replaced(("molnheim-relay", self.ssh_login, "", CONN_SSH), relay)
+        self.check_silent_host_is_noticed_and_replaced(("molnheim-relay", self.ssh_login, CONN_SSH), relay)
 
     @unittest.skipUnless(os.environ.get("TEST_LIBVIRT_SSH_JUMP"), "Set TEST_LIBVIRT_SSH_JUMP=1 (see the module docstring)")
     def test_ssh_through_a_jump_host(self):
-        conn, _ = timed("molnheim-jump", self.ssh_login, "", CONN_SSH)
+        conn, _ = timed("molnheim-jump", self.ssh_login, CONN_SSH)
         self.assertNotIsInstance(conn, libvirt.libvirtError)
         self.assertTrue(conn.getVersion())

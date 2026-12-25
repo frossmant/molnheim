@@ -8,7 +8,7 @@ import unittest
 from unittest.mock import MagicMock, patch
 
 import libvirt
-from vrtManager.connection import CONN_TCP, wvmConnectionManager
+from vrtManager.connection import CONN_SSH, wvmConnectionManager
 
 
 def alive_connection():
@@ -34,20 +34,20 @@ class ConnectionThreadsTestCase(unittest.TestCase):
         for thread in set(threading.enumerate()) - self.threads:
             thread.join(5)
 
-    def open_auth(self, *conns):
+    def opening(self, *conns):
         pending = list(conns)
 
-        def open_auth(uri, auth, flags):
+        def opening(uri):
             self.release.wait(5)
             conn = pending.pop(0)
             self.opened.append(conn)
             return conn
 
-        return patch("vrtManager.connection.libvirt.openAuth", side_effect=open_auth)
+        return patch("vrtManager.connection.libvirt.open", side_effect=opening)
 
     def get(self):
         try:
-            return self.manager.get_connection("192.0.2.10", "u", "p", CONN_TCP)
+            return self.manager.get_connection("192.0.2.10", "u", CONN_SSH)
         except libvirt.libvirtError as err:
             return err
 
@@ -71,7 +71,7 @@ class ConnectionThreadsTestCase(unittest.TestCase):
 
     def test_threads_share_one_cached_connection(self):
         conn = alive_connection()
-        with self.open_auth(conn):
+        with self.opening(conn):
             results = self.get_from_threads()
         self.assertEqual(results, [conn] * 8)
         self.assertEqual(self.opened, [conn])
@@ -79,7 +79,7 @@ class ConnectionThreadsTestCase(unittest.TestCase):
 
     def test_after_a_close_threads_reopen_once(self):
         old, new = alive_connection(), alive_connection()
-        with self.open_auth(old, new):
+        with self.opening(old, new):
             self.release.set()
             self.assertIs(self.get(), old)
             self.release.clear()
@@ -95,7 +95,7 @@ class ConnectionThreadsTestCase(unittest.TestCase):
         another thread's get_connection: here while it checks the connection."""
         conn = alive_connection()
         self.release.set()
-        with self.open_auth(conn):
+        with self.opening(conn):
             self.assertIs(self.get(), conn)
         entry = self.entries()[0]
 
@@ -105,7 +105,7 @@ class ConnectionThreadsTestCase(unittest.TestCase):
 
         conn.isAlive.side_effect = is_alive
         reopened = alive_connection()
-        with self.open_auth(reopened):
+        with self.opening(reopened):
             result = self.get()
         self.assertIsNone(entry.connection)  # the close came during the lookup
         self.assertIs(result, conn)  # the connection it checked, not None or an error

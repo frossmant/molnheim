@@ -13,7 +13,7 @@ class BulkOwnerTests(TestCase):
     def setUp(self):
         users = get_user_model().objects
         self.anna, self.admin = users.create_user("anna", password="x"), users.create_superuser("bulk_admin", "a@example.com", "x")
-        host = Compute.objects.create(name="kvm01", hostname="192.0.2.1", type=1)
+        host = Compute.objects.create(name="kvm01", hostname="192.0.2.1", type=2)
         self.vms = [Instance.objects.create(compute=host, name=f"vm{n}", uuid=f"00000000-0000-4000-8000-00000000000{n}", vm_group="Web") for n in range(3)]
         self.client.force_login(self.admin)
 

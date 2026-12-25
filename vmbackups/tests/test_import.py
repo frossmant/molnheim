@@ -50,7 +50,7 @@ class ImportTests(TransactionTestCase):
     def setUp(self):
         get_settings()
         self.admin = get_user_model().objects.create_superuser("im_admin", "a@example.com", "pw")
-        self.compute = Compute.objects.create(name="h1", hostname="192.0.2.51", login="u", password="p", type=1)
+        self.compute = Compute.objects.create(name="h1", hostname="192.0.2.51", login="u", type=2)
         self.vm = Instance.objects.create(compute=self.compute, name="vm1", uuid="51515151-0000-4000-8000-000000000001")
         self.target = BackupTarget.objects.create(name="nfs1")
         BackupTargetPool.objects.create(target=self.target, compute=self.compute, pool="b1", pool_uuid="u")

@@ -214,8 +214,7 @@ class NovncdDaemonLogicTestCase(TestCase):
         mock_instance = MagicMock()
         mock_instance.compute.hostname = "127.0.0.1"
         mock_instance.compute.login = "root"
-        mock_instance.compute.password = ""
-        mock_instance.compute.type = 1
+        mock_instance.compute.type = 2
         mock_instance.name = "test-vm"
 
         mock_conn = MagicMock()
@@ -228,6 +227,7 @@ class NovncdDaemonLogicTestCase(TestCase):
         self.assertEqual(infos[0], "127.0.0.1")
         self.assertEqual(infos[4], 5900)
         # the VM access was checked for, not whichever VM has its name now
+        self.assertEqual(mock_wvm.call_args.args, ("127.0.0.1", "root", 2, "test-vm"))
         self.assertEqual(mock_wvm.call_args.kwargs["uuid"], mock_instance.uuid)
 
     def test_the_vnc_server_is_waited_for_a_bounded_time(self):
@@ -310,7 +310,7 @@ class NovncdDaemonLogicTestCase(TestCase):
 
     def test_a_token_of_a_serial_console_does_not_open_a_vnc_console(self):
         user = get_user_model().objects.create_user("vnc-owner", password="pw")
-        compute = Compute.objects.create(name="novnc-type-compute", hostname="127.0.0.1", login="root", password="", type=1)
+        compute = Compute.objects.create(name="novnc-type-compute", hostname="127.0.0.1", login="root", type=2)
         instance = Instance.objects.create(compute=compute, name="novnc-type-vm", uuid="77777777-7777-7777-7777-777777777777")
         UserInstance.objects.create(instance=instance, user=user)
         self.assertEqual(tokens.authorize(tokens.sign(compute.id, instance.uuid, user.id, "vnc"), "vnc"), (instance, user))
@@ -333,8 +333,7 @@ class NovncdDaemonLogicTestCase(TestCase):
             name="novnc-unauth-compute",
             hostname="127.0.0.1",
             login="root",
-            password="",
-            type=1,
+            type=2,
         )
         instance = Instance.objects.create(
             compute=compute,
@@ -351,7 +350,7 @@ class NovncdDaemonLogicTestCase(TestCase):
         # The console view always signs host:uuid:user_id; a token without the
         # user part would skip the per-user access check entirely.
         compute = Compute.objects.create(
-            name="novnc-2part-compute", hostname="127.0.0.1", login="root", password="", type=1
+            name="novnc-2part-compute", hostname="127.0.0.1", login="root", type=2
         )
         instance = Instance.objects.create(
             compute=compute,
@@ -368,7 +367,7 @@ class NovncdDaemonLogicTestCase(TestCase):
         # sys.argv contains "test" while this suite runs; production code must
         # not change behaviour based on that.
         compute = Compute.objects.create(
-            name="novnc-unsigned-compute", hostname="127.0.0.1", login="root", password="", type=1
+            name="novnc-unsigned-compute", hostname="127.0.0.1", login="root", type=2
         )
         instance = Instance.objects.create(
             compute=compute,
@@ -384,7 +383,7 @@ class NovncdDaemonLogicTestCase(TestCase):
         viewer = User.objects.create_user(username="novnc_viewer", password="password")
         viewer.user_permissions.add(Permission.objects.get(codename="view_instances"))
         compute = Compute.objects.create(
-            name="novnc-viewer-compute", hostname="127.0.0.1", login="root", password="", type=1
+            name="novnc-viewer-compute", hostname="127.0.0.1", login="root", type=2
         )
         instance = Instance.objects.create(
             compute=compute,
@@ -408,8 +407,7 @@ class NovncdDaemonLogicTestCase(TestCase):
             name="novnc-inactive-compute",
             hostname="127.0.0.1",
             login="root",
-            password="",
-            type=1,
+            type=2,
         )
         instance = Instance.objects.create(
             compute=compute,
@@ -437,8 +435,7 @@ class NovncdDaemonLogicTestCase(TestCase):
             name="novnc-expired-compute",
             hostname="127.0.0.1",
             login="root",
-            password="",
-            type=1,
+            type=2,
         )
         instance = Instance.objects.create(
             compute=compute,

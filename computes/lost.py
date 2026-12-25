@@ -210,7 +210,7 @@ def ready(vm, xml, target, since):
     if Instance.objects.filter(uuid=vm.uuid).exclude(pk=vm.pk).exists():
         raise util.OperationError(gettext_noop("The panel knows this VM on another host too"))
     tree = etree.fromstring(xml)
-    conn = wvmInstances(target.hostname, target.login, target.password, target.type)
+    conn = wvmInstances(target.hostname, target.login, target.type)
     try:
         conn.wvm.lookupByUUIDString(vm.uuid)
     except libvirtError as err:

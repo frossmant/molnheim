@@ -40,7 +40,7 @@ class PoolInUseTests(TestCase):
         self.addCleanup(patcher.stop)
         self.pool = self.conn.storagePoolLookupByName("use-pool")
         self.path = self.pool.createXML(VOLUME, 0).path()
-        self.compute = Compute.objects.create(name="pool-use", hostname="localhost", login="", password="", type=4)
+        self.compute = Compute.objects.create(name="pool-use", hostname="localhost", login="", type=4)
         self.admin = get_user_model().objects.create_superuser("pool-use", "pu@example.com", "pw")
         self.client.force_login(self.admin)
         self.url = reverse("storage", args=[self.compute.id, "use-pool"])

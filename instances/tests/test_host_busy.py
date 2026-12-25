@@ -28,7 +28,7 @@ class HostBusyTests(TestCase):
         self.assertEqual(public_error_text(busy()), BUSY)
 
     def test_the_vm_page_of_a_busy_host_says_it_is_busy(self):
-        compute = Compute.objects.create(name="c", hostname="192.0.2.1", login="u", password="p", type=1)
+        compute = Compute.objects.create(name="c", hostname="192.0.2.1", login="u", type=2)
         vm = Instance.objects.create(compute=compute, name="vm", uuid="11111111-1111-1111-1111-111111111111")
         owner = get_user_model().objects.create_user("owner", password="pw")
         UserInstance.objects.create(user=owner, instance=vm)
@@ -40,7 +40,7 @@ class HostBusyTests(TestCase):
                          [BUSY + " Jobs on it can be followed under Jobs in the menu."])
 
     def test_a_host_a_backup_holds_up_is_not_told_as_down(self):
-        compute = Compute.objects.create(name="kvm1", hostname="192.0.2.1", login="u", password="p", type=1)
+        compute = Compute.objects.create(name="kvm1", hostname="192.0.2.1", login="u", type=2)
         vm = Instance.objects.create(compute=compute, name="vm", uuid="11111111-1111-1111-1111-111111111111")
         self.client.force_login(get_user_model().objects.create_superuser("boss"))
         with patch("computes.models.connection_manager.get_connection", side_effect=busy()):

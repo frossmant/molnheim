@@ -26,7 +26,7 @@ class DashboardTests(TestCase):
     def setUp(self):
         self.admin = get_user_model().objects.create_superuser("secret-user", "secret@example.com", "x")
         self.client.force_login(self.admin)
-        self.host = Compute.objects.create(name="private-host", hostname="192.0.2.1", type=4, login="root", password="secret-pass")
+        self.host = Compute.objects.create(name="private-host", hostname="192.0.2.1", type=4, login="root")
         self.vm = Instance.objects.create(compute=self.host, name="private-vm", uuid="00000000-0000-4000-8000-000000000001")
         self.url = reverse("instances:manage", args=[self.vm.pk])
 
@@ -301,8 +301,8 @@ class DashboardTests(TestCase):
         from instances.models import PoolSample
 
         Compute.objects.filter(pk=self.host.pk).update(customer="Acme", datacenter="North", cluster="A")
-        near = Compute.objects.create(name="near", hostname="192.0.2.2", type=4, login="r", password="x", customer="Acme", datacenter="North", cluster="A")
-        far = Compute.objects.create(name="far", hostname="192.0.2.3", type=4, login="r", password="x", customer="Other", datacenter="South", cluster="B")
+        near = Compute.objects.create(name="near", hostname="192.0.2.2", type=4, login="r", customer="Acme", datacenter="North", cluster="A")
+        far = Compute.objects.create(name="far", hostname="192.0.2.3", type=4, login="r", customer="Other", datacenter="South", cluster="B")
         for host, cpu, cores in ((self.host, 10, 30), (near, 90, 10), (far, 50, 8)):
             HostSample.objects.create(compute=host, online=True, cpu=cpu, memory=50, cores=cores, ram=100, disk_io=6.25, disk_iops=100)
             PoolSample.objects.create(compute=host, name="nas", day=timezone.localdate(), capacity=1000, used=400)
@@ -328,7 +328,7 @@ class DashboardTests(TestCase):
     def test_the_heatmap_has_the_busiest_then_all_of_a_level(self):
         Compute.objects.filter(pk=self.host.pk).update(customer="Acme", datacenter="North", cluster="A")
         busy = Instance.objects.create(compute=self.host, name="busy", uuid="heat-1")
-        elsewhere = Compute.objects.create(name="far", hostname="192.0.2.3", type=4, login="r", password="x", customer="Other", datacenter="South", cluster="B")
+        elsewhere = Compute.objects.create(name="far", hostname="192.0.2.3", type=4, login="r", customer="Other", datacenter="South", cluster="B")
         VMSample.objects.create(instance=busy, at=timezone.now(), cpu=90, memory=None, held=40)
         VMSample.objects.create(instance=busy, at=timezone.now() - timedelta(hours=2), cpu=1)
         heat = self.client.get("/").context["heat"]
@@ -372,7 +372,7 @@ class ResolveAlarmTests(TestCase):
         from instances.models import HostAlarm
         from logs.models import Logs
 
-        host = Compute.objects.create(name="alarm-host", hostname="alarm", login="", type=1)
+        host = Compute.objects.create(name="alarm-host", hostname="alarm", login="", type=2)
 
         def read(name, alarm):
             record(host, {}, {"faults": [], "readings": [

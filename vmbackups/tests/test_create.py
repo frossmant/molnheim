@@ -73,7 +73,7 @@ class CreateBackupTests(TransactionTestCase):
     def setUp(self):
         get_settings()
         self.admin = get_user_model().objects.create_superuser("bk_admin", "a@example.com", "pw")
-        self.compute = Compute.objects.create(name="h1", hostname="192.0.2.21", login="u", password="p", type=1)
+        self.compute = Compute.objects.create(name="h1", hostname="192.0.2.21", login="u", type=2)
         self.vm = Instance.objects.create(compute=self.compute, name="vm1", uuid="21212121-0000-4000-8000-000000000001")
         self.target = BackupTarget.objects.create(name="nfs1")
         BackupTargetPool.objects.create(target=self.target, compute=self.compute, pool="b1", pool_uuid="pool-uuid")
@@ -826,7 +826,7 @@ class CreateBackupTests(TransactionTestCase):
         self.assertEqual(CreateBackup().log_entry(op, Operation.SUCCEEDED)[3], "VM vm1: backed up to nfs1 (offline)")
 
     def test_a_vm_on_a_host_without_the_target_is_refused(self):
-        other = Compute.objects.create(name="h2", hostname="192.0.2.22", login="u", password="p", type=1)
+        other = Compute.objects.create(name="h2", hostname="192.0.2.22", login="u", type=2)
         Instance.objects.filter(pk=self.vm.pk).update(compute=other)
         with self.assertRaisesMessage(OperationError, "has no storage pool on h2"):
             self.submit()
@@ -909,7 +909,7 @@ class BackupApiTests(TransactionTestCase):
     def setUp(self):
         get_settings()
         self.admin = get_user_model().objects.create_superuser("api_admin", "a@example.com", "pw")
-        self.compute = Compute.objects.create(name="h1", hostname="192.0.2.21", login="u", password="p", type=1)
+        self.compute = Compute.objects.create(name="h1", hostname="192.0.2.21", login="u", type=2)
         self.vm = Instance.objects.create(compute=self.compute, name="vm1", uuid="21212121-0000-4000-8000-000000000001")
         self.target = BackupTarget.objects.create(name="nfs1")
         BackupTargetPool.objects.create(target=self.target, compute=self.compute, pool="b1", pool_uuid="u")

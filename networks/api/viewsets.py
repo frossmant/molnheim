@@ -21,7 +21,7 @@ class NetworkViewSet(viewsets.ViewSet):
         compute = get_object_or_404(Compute, pk=compute_pk)
 
         conn = wvmNetworks(
-            compute.hostname, compute.login, compute.password, compute.type
+            compute.hostname, compute.login, compute.type
         )
         queryset = conn.get_networks_info()
 

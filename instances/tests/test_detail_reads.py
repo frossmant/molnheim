@@ -29,7 +29,7 @@ class DetailReadsTests(TestCase):
         if "read-cache.img" not in pool.listVolumes():
             pool.createXML("<volume><name>read-cache.img</name><capacity>1048576</capacity></volume>", 0)
         domain = self.conn.defineXML(DOMAIN)
-        self.compute = Compute.objects.create(name="testdrv", hostname="localhost", login="", password="", type=4)
+        self.compute = Compute.objects.create(name="testdrv", hostname="localhost", login="", type=4)
         self.vm = Instance.objects.create(compute=self.compute, name=domain.name(), uuid=domain.UUIDString())
         # what the test driver lacks: machine types, network filters
         for target, value in (("get_machine_types", ["pc"]), ("get_nwfilters", [])):

@@ -143,7 +143,7 @@ class AdminTestCase(TestCase):
         from computes.models import Compute, Tag
         from instances.models import Instance
 
-        host = Compute.objects.create(name="tg-host", hostname="192.0.2.8", login="", password="", type=4)
+        host = Compute.objects.create(name="tg-host", hostname="192.0.2.8", login="", type=4)
         tag = Tag.objects.create(name="web")
         Instance.objects.create(compute=host, name="tg-vm", uuid="00000000-0000-4000-8000-0000000000cc").tags.add(tag)
         page = html.fromstring(self.client.get(reverse("admin:tag_list")).content)

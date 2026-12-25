@@ -65,7 +65,7 @@ class CreateDialogCpuTestCase(TestCase):
     def setUp(self):
         self.client.force_login(get_user_model().objects.create_superuser("cd-admin", "cd@example.com", "pw"))
         self.computes = [
-            Compute.objects.create(name=f"cd{i}", hostname=f"192.0.2.{i}", login="u", password="p", type=1)
+            Compute.objects.create(name=f"cd{i}", hostname=f"192.0.2.{i}", login="u", type=2)
             for i in (1, 2, 3)
         ]
         patches = [
@@ -118,7 +118,7 @@ class CreateDialogHostsTestCase(TestCase):
     def setUp(self):
         self.client.force_login(get_user_model().objects.create_superuser("cd-admin", "cd@example.com", "pw"))
         for i in (1, 2):
-            Compute.objects.create(name=f"cd{i}", hostname=f"192.0.2.{i}", login="u", password="p", type=1)
+            Compute.objects.create(name=f"cd{i}", hostname=f"192.0.2.{i}", login="u", type=2)
         for name, value in (("cpu_count", 1), ("ram_size", 1024), ("ram_usage", 0)):
             p = patch.object(Compute, name, new_callable=PropertyMock, return_value=value)
             p.start()

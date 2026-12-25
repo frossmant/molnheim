@@ -9,7 +9,7 @@ from computes.models import Compute
 
 class HostNavTestCase(TestCase):
     def setUp(self):
-        self.compute = Compute.objects.create(name="c", hostname="192.0.2.1", login="u", password="p", type=1)
+        self.compute = Compute.objects.create(name="c", hostname="192.0.2.1", login="u", type=2)
 
     def items(self, **context):
         nav = html.fromstring(render_to_string("computes/host_nav.html", {"compute": self.compute, **context}))

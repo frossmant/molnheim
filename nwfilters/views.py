@@ -29,7 +29,7 @@ def nwfilters(request, compute_id):
     nwfilters_all = None  # not read: the page shows no list
 
     try:
-        conn = wvmNWFilters(compute.hostname, compute.login, compute.password, compute.type)
+        conn = wvmNWFilters(compute.hostname, compute.login, compute.type)
 
         if request.method == "POST":
             name = request.POST.get("nwfiltername", "")
@@ -76,7 +76,7 @@ def nwfilter(request, compute_id, nwfltr):
     context = {"compute": compute, "name": nwfltr}  # a filter not read shows only its name and the host
 
     try:
-        nwfilter = wvmNWFilter(compute.hostname, compute.login, compute.password, compute.type, nwfltr)
+        nwfilter = wvmNWFilter(compute.hostname, compute.login, compute.type, nwfltr)
 
         if request.method == "POST":
             post = request.POST

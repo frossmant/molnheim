@@ -37,7 +37,7 @@ class PageControls:
             key__in=["SHOW_ACCESS_ROOT_PASSWORD", "SHOW_ACCESS_SSH_KEYS"]
         ).update(value="True")
         self.compute = Compute.objects.create(
-            name="ctl-compute", hostname="127.0.0.1:1", login="root", password="", type=1
+            name="ctl-compute", hostname="127.0.0.1:1", login="root", type=2
         )
         self.instance = Instance.objects.create(
             compute=self.compute, name="ctl-vm", uuid="dddddddd-eeee-ffff-0000-111111111111"

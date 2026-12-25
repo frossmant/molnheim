@@ -78,7 +78,6 @@ class ComputeConcurrencyTestCase(TransactionTestCase):
             name="concurrent-test",
             hostname="127.0.0.1",
             login="test",
-            password="pwd",
             type=CONN_SOCKET,
         )
 
@@ -126,7 +125,6 @@ class ComputeConcurrencyTestCase(TransactionTestCase):
             name="lock-busy-test",
             hostname="192.0.2.10",
             login="test",
-            password="pwd",
             type=CONN_SOCKET,
         )
         Instance.objects.create(compute=compute, name="molnheim-test-existing", uuid="existing-uuid-1234")
@@ -154,7 +152,7 @@ class ComputeConcurrencyTestCase(TransactionTestCase):
         from unittest.mock import MagicMock
         from instances.models import Instance
 
-        compute = Compute.objects.create(name=name, hostname="192.0.2.10", login="test", password="pwd",
+        compute = Compute.objects.create(name=name, hostname="192.0.2.10", login="test",
                                          type=CONN_SOCKET)
         Instance.objects.create(compute=compute, name="molnheim-test-gone", uuid="molnheim-test-gone-uuid")
         compute.proxy = MagicMock()
@@ -245,7 +243,6 @@ class ComputeConcurrencyTestCase(TransactionTestCase):
             name="thread-lock-test",
             hostname="192.0.2.10",
             login="test",
-            password="pwd",
             type=CONN_SOCKET,
         )
         claims.admit({claims.compute_key(compute.id): Claim.EXCLUSIVE}, holder="other")
@@ -259,7 +256,6 @@ class ComputeConcurrencyTestCase(TransactionTestCase):
             name="reentrant-lock-test",
             hostname="192.0.2.10",
             login="test",
-            password="pwd",
             type=CONN_SOCKET,
         )
         executed = []

@@ -19,7 +19,7 @@ from vrtManager.tests.fakes import PCI_0A, USB_1_3, vm
 
 class NodeDevicesPageTests(TestCase):
     def setUp(self):
-        self.compute = Compute.objects.create(name="nd", hostname="192.0.2.30", login="root", password="", type=1)
+        self.compute = Compute.objects.create(name="nd", hostname="192.0.2.30", login="root", type=2)
         self.client.force_login(get_user_model().objects.create_superuser("nd", "nd@example.com", "pw"))
         self.url = reverse("nodedevs", args=[self.compute.id])
 

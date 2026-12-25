@@ -18,7 +18,7 @@ class VMOwnerRowTests(TestCase):
         self.client.force_login(get_user_model().objects.create_superuser("audit-admin", "audit@example.com", "pw"))
         self.bob = get_user_model().objects.create_user("bob")
         self.carol = get_user_model().objects.create_user("carol")
-        compute = Compute.objects.create(name="c1", hostname="127.0.0.1", login="", password="", type=4)
+        compute = Compute.objects.create(name="c1", hostname="127.0.0.1", login="", type=4)
         self.vm = Instance.objects.create(compute=compute, name="vm", uuid="77777777-7777-7777-7777-777777777777")
         Logs.objects.all().delete()  # the login's row
 

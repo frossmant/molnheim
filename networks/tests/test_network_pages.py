@@ -30,7 +30,7 @@ class NetworkPageTests(TestCase):
         patcher.start()
         self.addCleanup(patcher.stop)
         without_inactive_flag(self)
-        self.compute = Compute.objects.create(name="np", hostname="localhost", login="", password="", type=4)
+        self.compute = Compute.objects.create(name="np", hostname="localhost", login="", type=4)
         self.client.force_login(get_user_model().objects.create_superuser("np", "np@example.com", "pw"))
 
     def page(self, response):

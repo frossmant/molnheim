@@ -28,8 +28,8 @@ TOPOLOGY = {"nodes": 1, "sockets": 1, "cores": 2, "threads": 1, "mhz": 2400, "cp
 
 class GraphTestCase(TestCase):
     def setUp(self):
-        self.compute = Compute.objects.create(name="graph", hostname="192.0.2.1", login="u", password="p", type=1)
-        self.other = Compute.objects.create(name="other", hostname="192.0.2.2", login="u", password="p", type=1)
+        self.compute = Compute.objects.create(name="graph", hostname="192.0.2.1", login="u", type=2)
+        self.other = Compute.objects.create(name="other", hostname="192.0.2.2", login="u", type=2)
         admin = get_user_model().objects.create_superuser("graph-admin", "graph@example.com", "pw")
         self.client.force_login(admin)
         for target in ("computes.models.wvmHostDetails", "computes.views.wvmHostDetails"):
@@ -98,7 +98,7 @@ class GraphScriptTestCase(TestCase):
 
     def test_the_next_poll_sends_the_previous_sample(self):
         self.client.force_login(get_user_model().objects.create_superuser("gs-admin", "gs@example.com", "pw"))
-        compute = Compute.objects.create(name="gs", hostname="192.0.2.1", login="u", password="p", type=1)
+        compute = Compute.objects.create(name="gs", hostname="192.0.2.1", login="u", type=2)
         with patch("computes.views.wvmHostDetails") as details, patch.object(
             Compute, "status", new_callable=PropertyMock, return_value=True
         ), patch.object(Compute, "capacity", new=None), patch("computes.views.host_pools", return_value=None):

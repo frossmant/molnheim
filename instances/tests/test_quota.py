@@ -57,8 +57,8 @@ class QuotaTests(TestCase):
         get_settings()  # app settings are normally loaded by middleware
         self.user = get_user_model().objects.create_user("quota-user", password="pw")
         UserAttributes.objects.create(user=self.user, max_instances=5, max_cpus=8, max_memory=8192, max_disk_size=100)
-        self.up = Compute.objects.create(name="up", hostname="molnheim-alias", login="root", password="", type=2)
-        self.down = Compute.objects.create(name="down", hostname="192.0.2.1", login="u", password="p", type=1)
+        self.up = Compute.objects.create(name="up", hostname="molnheim-alias", login="root", type=2)
+        self.down = Compute.objects.create(name="down", hostname="192.0.2.1", login="u", type=2)
         self.status_checks = []
 
     def own(self, compute, n):
@@ -223,7 +223,7 @@ class QuotaViewTests(TestCase):
         get_settings()
         self.user = get_user_model().objects.create_user("quota-view-user", password="pw")
         self.client.force_login(self.user)
-        compute = Compute.objects.create(name="qv", hostname="10.0.0.1", login="u", password="p", type=1)
+        compute = Compute.objects.create(name="qv", hostname="10.0.0.1", login="u", type=2)
         self.vm = Instance.objects.create(compute=compute, name="qv-vm", uuid="12121212-0000-0000-0000-000000000000")
         UserInstance.objects.create(user=self.user, instance=self.vm, is_change=True)
 
@@ -271,7 +271,7 @@ class DetailPageQuotaTests(TestCase):
     def test_the_detail_page_does_not_read_every_vm_for_the_quota(self):
         get_settings()
         user = get_user_model().objects.create_user("quota-detail-user", password="pw")
-        compute = Compute.objects.create(name="qd", hostname="10.0.0.1", login="u", password="p", type=1)
+        compute = Compute.objects.create(name="qd", hostname="10.0.0.1", login="u", type=2)
         vm = Instance.objects.create(compute=compute, name="qd-vm", uuid="34343434-0000-0000-0000-000000000000")
         UserInstance.objects.create(user=user, instance=vm)
         self.client.force_login(user)
@@ -301,7 +301,7 @@ class QuotaWithDownHostTestCase(TestCase):
         sock.close()
         user = get_user_model().objects.create_user("quota_down", password="pw")
         UserAttributes.objects.create(user=user, max_instances=5, max_cpus=8, max_memory=8192, max_disk_size=100)
-        compute = Compute.objects.create(name="down", hostname=f"127.0.0.1:{port}", login="", password="", type=1)
+        compute = Compute.objects.create(name="down", hostname=f"127.0.0.1:{port}", login="", type=2)
         vm = Instance.objects.create(compute=compute, name="vm", uuid="55555555-5555-5555-5555-555555555555")
         UserInstance.objects.create(user=user, instance=vm)
         get_settings()  # app settings are normally loaded by middleware
@@ -325,7 +325,7 @@ class QuotaRaceTestCase(TransactionTestCase):
 
     def setUp(self):
         self.user = get_user_model().objects.create_user("quota_user", password="pw")
-        compute = Compute.objects.create(name="quota-compute", hostname="127.0.0.1", login="", password="", type=4)
+        compute = Compute.objects.create(name="quota-compute", hostname="127.0.0.1", login="", type=4)
         self.vms = [
             Instance.objects.create(compute=compute, name=f"quota-vm-{i}", uuid=f"1111111{i}-2222-3333-4444-555555555555")
             for i in range(2)

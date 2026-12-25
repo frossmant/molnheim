@@ -42,7 +42,7 @@ class SecretsTests(SimpleTestCase):
 
 class OperationsTests(TestCase):
     def test_host_diagnostics(self):
-        Compute.objects.create(name="lab", hostname="192.0.2.1", type=1, login="root", password="hidden")
+        Compute.objects.create(name="lab", hostname="192.0.2.1", type=2, login="root")
         out = StringIO()
         with patch.object(Compute, "status", new_callable=PropertyMock) as status:
             call_command("panel_ops", "hosts-list", stdout=out)

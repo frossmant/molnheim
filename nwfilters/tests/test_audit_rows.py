@@ -36,7 +36,7 @@ class FilterRowTests(TestCase):
         self.wvm.listNWFilters.return_value = ["web", "clean-traffic", "no-spoofing"]
         self.wvm.listAllNWFilters.return_value = [nwfilter]
         self.wvm.listAllDomains.return_value = []
-        self.compute = Compute.objects.create(name="c1", hostname="localhost", login="", password="", type=4)
+        self.compute = Compute.objects.create(name="c1", hostname="localhost", login="", type=4)
         self.client.force_login(get_user_model().objects.create_superuser("audit-admin", "a@example.com", "pw"))
         Logs.objects.all().delete()  # the login's row
         self.list_url = reverse("nwfilters", args=[self.compute.id])

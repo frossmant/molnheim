@@ -11,7 +11,9 @@
 - The panel must be stopped before restoring a SQLite archive. See [recovery](backups.md#offline-recovery).
 - Compose volumes and settings use Molnheim names. [Check your mounts](upgrading.md) before updating.
 - New API tokens start with `mol_`. Update any token validation rules in your clients.
-- Host services use `molnheim-gstfsd` and `molnheim-offsite`. Keep your existing keys when updating service files.
+- Hosts are reached over SSH only. A host added over TCP or TLS becomes an SSH host at the update, with its old login as the SSH user (`root` if it had none), and its stored libvirt password is deleted. Let [the panel's SSH key](compute-nodes.md#2-let-the-panel-connect) in on such a host and set the right SSH user on its edit page. A host added as Local, the panel's own machine, keeps using the socket. New hosts are added over SSH, in the API too.
+- The gstfsd service on the hosts is no longer used. [Remove it](compute-nodes.md#3-root-password-and-ssh-keys-of-shut-off-vms) and close TCP port 16510. Libvirt's own TCP and TLS ports (16509 and 16514) can be closed too.
+- The host service for off-site backups is `molnheim-offsite`. Keep your existing keys when updating its file.
 - Cloud-init now receives `iid-dsmolnheim` as the datasource ID. Check existing guests before rebooting because a changed ID can trigger first-boot tasks.
 
 ## Storage and settings

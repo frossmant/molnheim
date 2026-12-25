@@ -21,7 +21,7 @@ class DataSourceTestCase(TestCase):
         self.compute = Compute.objects.create(
             name="test_compute",
             hostname="localhost",
-            type=1,
+            type=2,
         )
 
     def test_os_index(self):
@@ -69,7 +69,7 @@ class CloudInitTestCase(TestCase):
     KEY = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOwner owner@example"
 
     def setUp(self):
-        self.compute = Compute.objects.create(name="ci-a", hostname="a.example", login="", password="", type=4)
+        self.compute = Compute.objects.create(name="ci-a", hostname="a.example", login="", type=4)
         self.owner = get_user_model().objects.create_user("ci_owner", password="pw")
         UserSSHKey.objects.create(user=self.owner, keyname="k", keypublic=self.KEY)
         self.vm = Instance.objects.create(compute=self.compute, name="web1", uuid="11111111-2222-3333-4444-999999999991")
@@ -108,7 +108,7 @@ class CloudInitTestCase(TestCase):
         self.assertNotIn(stranger_key, page)
 
     def test_no_keys_when_the_name_is_taken_twice(self):
-        other = Compute.objects.create(name="ci-b", hostname="b.example", login="", password="", type=4)
+        other = Compute.objects.create(name="ci-b", hostname="b.example", login="", type=4)
         Instance.objects.create(compute=other, name="web1", uuid="11111111-2222-3333-4444-999999999992")
         self.assertNotIn("ssh", self.userdata())
 

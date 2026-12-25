@@ -13,7 +13,7 @@ class ClusterTests(TestCase):
         from types import SimpleNamespace
         from computes.inventory import scoped, tree
 
-        hosts = [Compute.objects.create(name=str(i), hostname=str(i), type=1, datacenter=site,
+        hosts = [Compute.objects.create(name=str(i), hostname=str(i), type=2, datacenter=site,
                                         customer=customer, cluster="lab")
                  for i, (site, customer) in enumerate([("East", ""), ("East", "Acme"), ("West", "")])]
         request = SimpleNamespace(user=SimpleNamespace(is_superuser=True),
@@ -23,7 +23,7 @@ class ClusterTests(TestCase):
 
     @patch("computes.cluster.wvmInstances")
     def test_only_peers_checked(self, connect):
-        a, b, outsider = [Compute.objects.create(name=name, hostname=name, type=1, cluster="lab")
+        a, b, outsider = [Compute.objects.create(name=name, hostname=name, type=2, cluster="lab")
                           for name in ("a", "b", "c")]
         outsider.customer = "other"
         outsider.save()
@@ -40,7 +40,7 @@ class ClusterTests(TestCase):
 
     @patch("computes.cluster.wvmInstances")
     def test_a_host_that_is_down_or_busy_is_not_one_without_storage(self, connect):
-        hosts = [Compute.objects.create(name=name, hostname=name, type=1, cluster="lab") for name in ("a", "b", "c")]
+        hosts = [Compute.objects.create(name=name, hostname=name, type=2, cluster="lab") for name in ("a", "b", "c")]
         up = MagicMock()
         up.get_storages.return_value = ["images"]
         up.wvm.listAllDomains.return_value = []

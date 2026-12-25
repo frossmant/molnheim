@@ -41,7 +41,6 @@ class LiveJobsTestCase(TransactionTestCase):
         cls.args = (
             os.environ["TEST_LIBVIRT_HOST"],
             os.environ.get("TEST_LIBVIRT_LOGIN", ""),
-            os.environ.get("TEST_LIBVIRT_PASSWORD", ""),
             int(os.environ.get("TEST_LIBVIRT_TYPE", 4)),
         )
         cls.conn = connection_manager.get_connection(*cls.args)
@@ -62,7 +61,7 @@ class LiveJobsTestCase(TransactionTestCase):
     def setUp(self):
         get_settings()
         host, login, password, conn_type = self.args
-        self.compute = Compute.objects.create(name=P + "compute", hostname=host, login=login, password=password,
+        self.compute = Compute.objects.create(name=P + "compute", hostname=host, login=login,
                                               type=conn_type)
         self.admin = get_user_model().objects.create_superuser("job_live_admin", "a@example.com", "pw")
 
@@ -160,7 +159,7 @@ class LiveJobsTestCase(TransactionTestCase):
         if not os.environ.get("TEST_LIBVIRT_SSH_HOST"):
             self.skipTest("Set TEST_LIBVIRT_SSH_HOST to a second host to run the live migration test")
         dest = Compute.objects.create(name=P + "dest", hostname=os.environ["TEST_LIBVIRT_SSH_HOST"],
-                                      login=os.environ.get("TEST_LIBVIRT_SSH_LOGIN", "root"), password="", type=2,
+                                      login=os.environ.get("TEST_LIBVIRT_SSH_LOGIN", "root"), type=2,
                                       migration_address=os.environ.get("TEST_LIBVIRT_MIGRATE_ADDRESS", ""))
         dest_conn = connection_manager.get_connection(dest.hostname, dest.login, "", 2)
         dest_inventory = livetest.inventory(dest_conn)
@@ -336,7 +335,7 @@ class LiveJobsTestCase(TransactionTestCase):
         hosts = [(self.compute, self.conn)]
         if os.environ.get("TEST_LIBVIRT_SSH_HOST"):
             ssh = Compute.objects.create(name=P + "ssh", hostname=os.environ["TEST_LIBVIRT_SSH_HOST"],
-                                         login=os.environ.get("TEST_LIBVIRT_SSH_LOGIN", "root"), password="", type=2)
+                                         login=os.environ.get("TEST_LIBVIRT_SSH_LOGIN", "root"), type=2)
             ssh_conn = connection_manager.get_connection(ssh.hostname, ssh.login, "", 2)
             ssh_inventory = livetest.inventory(ssh_conn)
             self.addCleanup(lambda: self.assertEqual(livetest.inventory(ssh_conn), ssh_inventory))

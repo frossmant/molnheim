@@ -20,7 +20,7 @@ UUID = "44444444-4444-4444-4444-444444444444"
 
 class OwnershipRaceTests(TransactionTestCase):
     def compute(self, name, domains):
-        c = Compute.objects.create(name=name, hostname=f"{name}.example", login="", password="", type=1)
+        c = Compute.objects.create(name=name, hostname=f"{name}.example", login="", type=2)
         c.__dict__["proxy"] = MagicMock()
         c.__dict__["status"] = True
         c.proxy.wvm.listAllDomains.return_value = [Domain(n, u) for n, u in domains]

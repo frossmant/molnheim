@@ -14,7 +14,6 @@ from vrtManager.tests import livetest
 
 TEST_COMPUTE_HOST = os.environ.get("TEST_LIBVIRT_HOST", "localhost")
 TEST_COMPUTE_LOGIN = os.environ.get("TEST_LIBVIRT_LOGIN", "")
-TEST_COMPUTE_PASSWORD = os.environ.get("TEST_LIBVIRT_PASSWORD", "")
 TEST_COMPUTE_TYPE = int(os.environ.get("TEST_LIBVIRT_TYPE", CONN_SOCKET))
 
 
@@ -27,7 +26,6 @@ class ComputesTestCase(TestCase):
             defaults={
                 "hostname": TEST_COMPUTE_HOST,
                 "login": TEST_COMPUTE_LOGIN,
-                "password": TEST_COMPUTE_PASSWORD,
                 "details": "test",
                 "type": TEST_COMPUTE_TYPE,
             },
@@ -44,7 +42,6 @@ class ComputesTestCase(TestCase):
             conn = connection_manager.get_connection(
                 self.compute.hostname,
                 self.compute.login,
-                self.compute.password,
                 self.compute.type,
             )
             if not (conn and conn.isAlive()):
@@ -117,7 +114,7 @@ class ComputesTestCase(TestCase):
         if not livetest.enabled():
             self.skipTest("TEST_LIBVIRT_HOST is not set")
         conn = connection_manager.get_connection(
-            self.compute.hostname, self.compute.login, self.compute.password, self.compute.type
+            self.compute.hostname, self.compute.login, self.compute.type
         )
         livetest.ensure_pool(conn)
         self.addCleanup(livetest.remove_pool, conn)

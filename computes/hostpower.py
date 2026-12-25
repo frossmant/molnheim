@@ -232,8 +232,6 @@ def try_bmc(request):
 @require_POST
 def find_bmc(request):
     """The address of the BMC of the host written in the form, as the host itself tells it; nothing is saved."""
-    if request.POST.get("type") != str(CONN_SSH):
-        return JsonResponse({"ok": False, "text": _("Only a host reached over SSH can be asked.")})
     host = Compute(name=_("the host"), hostname=request.POST.get("hostname", "").strip(), login=request.POST.get("login", "").strip())
     try:
         address, dhcp, names = bmc.find(host)

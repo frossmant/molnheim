@@ -12,7 +12,7 @@ from console import tokens
 from django.shortcuts import redirect, render
 from django.utils.translation import gettext_lazy as _
 from instances.models import Instance
-from instances.utils import can_open_console, novnc_unreachable
+from instances.utils import can_open_console
 from libvirt import libvirtError
 from operations.utils import safe_text
 from vrtManager.instance import wvmInstance
@@ -70,7 +70,6 @@ def _console(request, compute_id, uuid):
         conn = wvmInstance(
             instance.compute.hostname,
             instance.compute.login,
-            instance.compute.password,
             instance.compute.type,
             instance.name,
             uuid=instance.uuid,
@@ -78,16 +77,12 @@ def _console(request, compute_id, uuid):
         console_type = conn.get_console_type()
         console_passwd = conn.get_console_passwd()
         running = conn.instance.isActive()
-        # novncd reaches a console that listens on its host's loopback only
-        # through SSH (or on this host); the running VM's listener, as novncd sees it
-        unreachable = novnc_unreachable(instance.compute.type, conn.get_console_socket(),
-                                        conn.get_console_listener_addr())
     except libvirtError as err:
         # the host or the VM could not be read: the page says that, not to check the console settings
         logger.warning("Console of %s on %s: %s", instance.name, instance.compute.name, safe_text(err))
         return render(request, "console-error.html", {"instance": instance, "console_error": error_text(request, err)})
     except (ValueError, IndexError):
-        running = unreachable = False
+        running = False
         console_type = None
         console_passwd = None
 
@@ -95,12 +90,6 @@ def _console(request, compute_id, uuid):
         console_error = _("Fail to get console. Please check the console configuration of your VM.")
     elif not running:  # a shut-off VM has no console to connect to
         console_error = _("The VM is not running: start it to open its console.")
-    elif console_type == "vnc" and unreachable:
-        console_error = _(
-            "This console listens only on its host, which the panel reaches over TCP or TLS. "
-            "Let the console listen on all interfaces in the VM's console settings, "
-            "or add the host as an SSH host."
-        )
     elif console_type == "pty" and not switched_on("SERIAL_CONSOLE"):
         console_error = _(
             "Serial console is disabled on this server. "

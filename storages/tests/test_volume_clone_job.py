@@ -19,7 +19,7 @@ from vrtManager import util
 
 class VolumeCloneJobTestCase(TransactionTestCase):
     def setUp(self):
-        self.compute = Compute.objects.create(name="vol-c", hostname="192.0.2.20", login="root", password="", type=1)
+        self.compute = Compute.objects.create(name="vol-c", hostname="192.0.2.20", login="root", type=2)
         admin = get_user_model().objects.create_superuser("vol_admin", "a@example.com", "pw")
         self.client.force_login(admin)
         patcher = patch("storages.jobs.wvmStorage")

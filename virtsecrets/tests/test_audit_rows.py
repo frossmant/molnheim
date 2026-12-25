@@ -20,7 +20,7 @@ def rows():
 
 class SecretRowTests(TestCase):
     def setUp(self):
-        self.compute = Compute.objects.create(name="c1", hostname="localhost", login="", password="", type=4)
+        self.compute = Compute.objects.create(name="c1", hostname="localhost", login="", type=4)
         self.client.force_login(get_user_model().objects.create_superuser("audit-admin", "a@example.com", "pw"))
         Logs.objects.all().delete()  # the login's row
         self.url = reverse("virtsecrets", args=[self.compute.id])

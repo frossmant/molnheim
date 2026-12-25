@@ -17,7 +17,7 @@ class DeletePageTests(TestCase):
     def test_every_delete_page_says_what_deleting_does(self):
         admin = get_user_model().objects.create_superuser("del-admin", "da@example.com", "pw")
         user = get_user_model().objects.create_user("del-user", password="pw")
-        compute = Compute.objects.create(name="del-host", hostname="192.0.2.9", login="u", password="p", type=1)
+        compute = Compute.objects.create(name="del-host", hostname="192.0.2.9", login="u", type=2)
         vm = Instance.objects.create(compute=compute, name="del-vm", uuid="d0000000-0000-4000-8000-000000000001")
         pages = {
             reverse("compute_delete", args=[compute.id]): "Their owners are kept for 30 days",

@@ -113,7 +113,7 @@ def _vm_pool(instance):
 
 def _proxy(instance):
     c = instance.compute
-    return wvmBackup(c.hostname, c.login, c.password, c.type, instance.name, uuid=instance.uuid)
+    return wvmBackup(c.hostname, c.login, c.type, instance.name, uuid=instance.uuid)
 
 
 def _require_cluster_target(instance, target):
@@ -714,7 +714,7 @@ def _target_pool(target):
     for row in target.pools.select_related("compute").order_by("compute__name"):
         c = row.compute
         try:
-            conn = wvmConnect(c.hostname, c.login, c.password, c.type)
+            conn = wvmConnect(c.hostname, c.login, c.type)
             return conn, target_pool(conn, row.pool, row.pool_uuid)
         except libvirtError:
             continue
@@ -1033,7 +1033,7 @@ def _volume(pool, name):
 
 
 def _connect(compute):
-    return wvmConnect(compute.hostname, compute.login, compute.password, compute.type)
+    return wvmConnect(compute.hostname, compute.login, compute.type)
 
 
 def _check_name(name):
@@ -1208,7 +1208,7 @@ class RestoreBackup(Kind):
         # what the VM is made of, before anything is made: recovery finds and removes it by these
         ctx.record_intent(nvram=nvram, macs=macs, tpm=bool(tpm_files))
         ctx.set_phase(_("Copying disks"))
-        storage = wvmStorage(compute.hostname, compute.login, compute.password, compute.type, p["pool"])
+        storage = wvmStorage(compute.hostname, compute.login, compute.type, p["pool"])
         paths = {}
         for disk in disks:
             ctx.record_intent(copying=disk.dev)
@@ -1343,7 +1343,7 @@ class TestBackup(RestoreBackup):
     @staticmethod
     def _watch(op, compute):
         """(passed or None when cancelled, why)."""
-        proxy = wvmInstance(compute.hostname, compute.login, compute.password, compute.type, op.intent["name"], uuid=op.intent["uuid"])
+        proxy = wvmInstance(compute.hostname, compute.login, compute.type, op.intent["name"], uuid=op.intent["uuid"])
         begun = time.monotonic()
         while True:
             op.refresh_from_db(fields=["cancel_requested"])
@@ -1462,7 +1462,7 @@ class CopyBackup(Kind):
         Backup.objects.filter(pk=copy.pk).update(created_at=source.created_at)  # the moment it holds
         copy.created_at = source.created_at
         ctx.set_phase(_("Copying disks"))
-        storage = wvmStorage(compute.hostname, compute.login, compute.password, compute.type, row.pool)
+        storage = wvmStorage(compute.hostname, compute.login, compute.type, row.pool)
         written = []
         for disk in disks:
             op.refresh_from_db(fields=["cancel_requested"])
@@ -1666,7 +1666,7 @@ class RestoreOver(Kind):
         paths = {}
         for dev, name in names.items():
             ctx.record_intent(copying=dev)
-            storage = wvmStorage(c.hostname, c.login, c.password, c.type, over["disks"][dev])
+            storage = wvmStorage(c.hostname, c.login, c.type, over["disks"][dev])
             try:
                 paths[dev] = storage.clone_volume(tpool.storageVolLookupByName(disks[dev].volume), name,
                                                   vol_fmt=disks[dev].format, disk_owner_uid=_owner()[0],
@@ -1839,7 +1839,7 @@ class RestoreDisk(Kind):
         check_target_space(dest, [{"capacity": disk.capacity}], **_free_space())
         ctx.set_phase(_("Copying disks"))
         ctx.record_intent(copying=True)
-        storage = wvmStorage(compute.hostname, compute.login, compute.password, compute.type, p["pool"])
+        storage = wvmStorage(compute.hostname, compute.login, compute.type, p["pool"])
         try:
             storage.clone_volume(tpool.storageVolLookupByName(disk.volume), p["name"], vol_fmt=disk.format,
                                  disk_owner_uid=_owner()[0], disk_owner_gid=_owner()[1])

@@ -23,7 +23,7 @@ def secrets(request, compute_id):
     secrets_all = None  # not read: the page shows no list
 
     try:
-        conn = wvmSecrets(compute.hostname, compute.login, compute.password, compute.type)
+        conn = wvmSecrets(compute.hostname, compute.login, compute.type)
 
         if request.method == "POST":
             uuid = request.POST.get("uuid", "")

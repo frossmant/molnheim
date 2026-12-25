@@ -34,7 +34,7 @@ EXTERNAL = ("bridge", "macvtap", "hostdev")
 
 def _host_networks(host):
     try:
-        conn = wvmNetworks(host.hostname, host.login, host.password, host.type)
+        conn = wvmNetworks(host.hostname, host.login, host.type)
         return {net["name"]: net for net in conn.get_networks_info()}
     except (libvirtError, ValueError):
         return None
@@ -83,7 +83,6 @@ def networks(request, compute_id):
         conn = wvmNetworks(
             compute.hostname,
             compute.login,
-            compute.password,
             compute.type,
         )
         networks = conn.get_networks_info()
@@ -139,7 +138,6 @@ def network(request, compute_id, pool):
         conn = wvmNetwork(
             compute.hostname,
             compute.login,
-            compute.password,
             compute.type,
             pool,
         )

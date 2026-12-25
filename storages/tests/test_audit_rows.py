@@ -24,7 +24,7 @@ def rows():
 
 class CloneRowTests(TransactionTestCase):
     def setUp(self):
-        self.compute = Compute.objects.create(name="c1", hostname="192.0.2.20", login="root", password="", type=1)
+        self.compute = Compute.objects.create(name="c1", hostname="192.0.2.20", login="root", type=2)
         self.admin = get_user_model().objects.create_superuser("audit-admin", "a@example.com", "pw")
         self.client.force_login(self.admin)
         Logs.objects.all().delete()  # the login's row
@@ -116,7 +116,7 @@ class UploadRowTests(upload_tests.LocalPool, upload_tests.UploadTestCase):
 
 class PoolAndVolumeRowTests(TransactionTestCase):
     def setUp(self):
-        self.compute = Compute.objects.create(name="c1", hostname="192.0.2.21", login="root", password="", type=1)
+        self.compute = Compute.objects.create(name="c1", hostname="192.0.2.21", login="root", type=2)
         self.admin = get_user_model().objects.create_superuser("audit-admin", "a@example.com", "pw")
         self.client.force_login(self.admin)
         Logs.objects.all().delete()  # the login's row

@@ -45,7 +45,7 @@ class CloneJobTestCase(TransactionTestCase):
         get_settings()
         self.admin = get_user_model().objects.create_superuser("clone_admin", "a@example.com", "pw")
         self.client.force_login(self.admin)
-        self.compute = Compute.objects.create(name="clone-c", hostname="192.0.2.30", login="root", password="", type=1)
+        self.compute = Compute.objects.create(name="clone-c", hostname="192.0.2.30", login="root", type=2)
         self.source = Instance.objects.create(compute=self.compute, name="src", uuid="12121212-3434-5656-7878-909090909090")
         self.proxy = proxy()
         for target_name in ("instances.models.wvmInstance", "instances.jobs.wvmInstance"):
@@ -175,7 +175,7 @@ class CloneJobTestCase(TransactionTestCase):
 
     def test_the_worker_refuses_a_clone_whose_source_moved(self):
         op = self.queued()
-        other = Compute.objects.create(name="clone-d", hostname="192.0.2.31", login="root", password="", type=1)
+        other = Compute.objects.create(name="clone-d", hostname="192.0.2.31", login="root", type=2)
         Instance.objects.filter(pk=self.source.pk).update(compute=other)
         with self.assertRaises(OperationError):
             CloneInstance().precheck(op, None)
@@ -260,7 +260,7 @@ class LiveCloneJobTestCase(TransactionTestCase):
     def setUp(self):
         get_settings()
         self.admin = get_user_model().objects.create_superuser("live_admin", "a@example.com", "pw")
-        self.compute = Compute.objects.create(name="live-c", hostname="192.0.2.32", login="root", password="", type=1)
+        self.compute = Compute.objects.create(name="live-c", hostname="192.0.2.32", login="root", type=2)
         self.source = Instance.objects.create(compute=self.compute, name="src", uuid="23232323-3434-5656-7878-909090909090")
         self.proxy = proxy()
         for target_name in ("instances.models.wvmInstance", "instances.jobs.wvmInstance"):
@@ -340,7 +340,7 @@ class LiveCloneJobTestCase(TransactionTestCase):
 
     def test_a_name_taken_since_the_job_was_queued_stops_it(self):
         op = self.op()
-        other = Compute.objects.create(name="live-d", hostname="192.0.2.33", login="root", password="", type=1)
+        other = Compute.objects.create(name="live-d", hostname="192.0.2.33", login="root", type=2)
         Instance.objects.create(compute=other, name="copy", uuid="cdcdcdcd-9999-1111-2222-333333333333")
         with self.assertRaisesMessage(OperationError, "already exists"):
             CloneInstance().precheck(op, None)

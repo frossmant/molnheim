@@ -60,7 +60,7 @@ class AdminAccountRowTests(TestCase):
 
         self.admin = get_user_model().objects.create_superuser("audit-admin", "audit@example.com", "pw")
         self.bob = get_user_model().objects.create_user("bob", password="Bob-pass-2026")
-        compute = Compute.objects.create(name="c1", hostname="127.0.0.1", login="", password="", type=4)
+        compute = Compute.objects.create(name="c1", hostname="127.0.0.1", login="", type=4)
         self.vm = Instance.objects.create(compute=compute, name="vm", uuid="66666666-6666-6666-6666-666666666666")
         self.client.force_login(self.admin)
         Logs.objects.all().delete()  # the login's row

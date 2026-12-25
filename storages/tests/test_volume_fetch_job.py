@@ -31,7 +31,7 @@ def answer(chunks, size=None, status=200, headers=None):
 
 class FetchJobTestCase(TransactionTestCase):
     def setUp(self):
-        self.compute = Compute.objects.create(name="fe-c", hostname="192.0.2.21", login="root", password="", type=1)
+        self.compute = Compute.objects.create(name="fe-c", hostname="192.0.2.21", login="root", type=2)
         self.client.force_login(get_user_model().objects.create_superuser("fe_admin", "f@example.com", "pw"))
         patcher = patch("storages.jobs.wvmStorage")
         self.stg = patcher.start().return_value

@@ -21,8 +21,8 @@ from vrtManager.util import OperationError
 class MovedWhileWaitingTestCase(TestCase):
     def setUp(self):
         self.admin = get_user_model().objects.create_superuser("moved_admin", "m@example.com", "x")
-        self.source = Compute.objects.create(name="src", hostname="192.0.2.1", login="root", password="", type=1)
-        self.target = Compute.objects.create(name="dst", hostname="192.0.2.2", login="root", password="", type=1)
+        self.source = Compute.objects.create(name="src", hostname="192.0.2.1", login="root", type=2)
+        self.target = Compute.objects.create(name="dst", hostname="192.0.2.2", login="root", type=2)
         self.vm = Instance.objects.create(
             compute=self.source, name="moved-vm", uuid="eeeeeeee-ffff-0000-1111-222222222222"
         )

@@ -15,7 +15,7 @@ from instances.models import Instance
 
 class GuestInfoTestCase(TestCase):
     def setUp(self):
-        compute = Compute.objects.create(name="gi", hostname="192.0.2.41", login="root", password="", type=1)
+        compute = Compute.objects.create(name="gi", hostname="192.0.2.41", login="root", type=2)
         self.instance = Instance.objects.create(compute=compute, name="gi-vm", uuid="00000000-0000-4000-8000-0000000000a1")
         self.client.force_login(get_user_model().objects.create_superuser("gi-admin", "gi@example.com", "pw"))
         patcher = patch.object(Instance, "proxy", new_callable=PropertyMock)

@@ -20,10 +20,9 @@ from lxml import etree
 from vrtManager import hostifaces, util
 from vrtManager.domstats import domain_stats
 
-CONN_SOCKET = 4
-CONN_TLS = 3
+# the panel reaches a host over SSH; a panel that runs on the host itself may use its socket
 CONN_SSH = 2
-CONN_TCP = 1
+CONN_SOCKET = 4
 
 # libvirt has no timeout for opening a connection: an unreachable host
 # blocks for the kernel's TCP connect timeout (about 2 minutes), a daemon
@@ -244,7 +243,7 @@ class wvmConnection(object):
     class representing a single connection stored in the Connection Manager
     """
 
-    def __init__(self, host, login, passwd, conn):
+    def __init__(self, host, login, conn):
         """
         Sets all class attributes and tries to open the connection
         """
@@ -261,7 +260,6 @@ class wvmConnection(object):
         # credentials
         self.host = host
         self.login = login
-        self.passwd = passwd
         self.type = conn
 
     def connect(self):
@@ -333,12 +331,8 @@ class wvmConnection(object):
             logger.warning("%s: %s", self.host, util.render(self.last_error["text"], self.last_error["values"], str))
 
     def _open_transport(self):
-        if self.type == CONN_TCP:
-            return self.__connect_tcp()
         if self.type == CONN_SSH:
             return self.__connect_ssh()
-        if self.type == CONN_TLS:
-            return self.__connect_tls()
         if self.type == CONN_SOCKET:
             return self.__connect_socket()
         raise ValueError(f'"{self.type}" is not a valid connection type')
@@ -357,18 +351,6 @@ class wvmConnection(object):
     def connected(self):
         return self.alive_connection() is not None
 
-    def __libvirt_auth_credentials_callback(self, credentials, user_data):
-        for credential in credentials:
-            if credential[0] == libvirt.VIR_CRED_AUTHNAME:
-                credential[4] = self.login
-                if len(credential[4]) == 0:
-                    credential[4] = credential[3]
-            elif credential[0] == libvirt.VIR_CRED_PASSPHRASE:
-                credential[4] = self.passwd
-            else:
-                return -1
-        return 0
-
     def __connection_close_callback(self, connection, reason, opaque=None):
         with self.connection_state_lock:
             # A late callback of a connection that was already replaced must
@@ -383,19 +365,9 @@ class wvmConnection(object):
             self.connection = None
             logger.warning("%s: %s", self.host, util.render(self.last_error["text"], self.last_error["values"], str))
 
-    def __connect_tcp(self):
-        flags = [libvirt.VIR_CRED_AUTHNAME, libvirt.VIR_CRED_PASSPHRASE]
-        auth = [flags, self.__libvirt_auth_credentials_callback, None]
-        return libvirt.openAuth(f"qemu+tcp://{self.host}/system", auth, libvirt.VIR_CONNECT_RO if read_only(self.host) else 0)
-
     def __connect_ssh(self):
         opener = libvirt.openReadOnly if read_only(self.host) else libvirt.open
         return opener(f"qemu+ssh://{self.login}@{self.host}/system?command={quote(SSH_COMMAND)}")
-
-    def __connect_tls(self):
-        flags = [libvirt.VIR_CRED_AUTHNAME, libvirt.VIR_CRED_PASSPHRASE]
-        auth = [flags, self.__libvirt_auth_credentials_callback, None]
-        return libvirt.openAuth(f"qemu+tls://{self.login}@{self.host}/system", auth, libvirt.VIR_CONNECT_RO if read_only(self.host) else 0)
 
     def __connect_socket(self):
         opener = libvirt.openReadOnly if read_only(self.host) else libvirt.open
@@ -439,16 +411,7 @@ class wvmConnection(object):
                 pass
 
     def __str__(self):
-        if self.type == CONN_TCP:
-            type_str = "tcp"
-        elif self.type == CONN_SSH:
-            type_str = "ssh"
-        elif self.type == CONN_TLS:
-            type_str = "tls"
-        else:
-            type_str = "invalid_type"
-
-        return f"qemu+{type_str}://{self.login}@{self.host}/system"
+        return "qemu:///system" if self.type == CONN_SOCKET else f"qemu+ssh://{self.login}@{self.host}/system"
 
     def __repr__(self):
         return f"<wvmConnection {str(self)}>"
@@ -462,7 +425,7 @@ class wvmConnectionManager(object):
         # connection dict
         # maps hostnames to a list of connection objects for this hostname
         # atm it is possible to create more than one connection per hostname
-        # with different logins or auth methods
+        # with different logins
         # connections are shared between all threads, see:
         #     http://wiki.libvirt.org/page/FAQ#Is_libvirt_thread_safe.3F
         self._connections = dict()
@@ -480,34 +443,33 @@ class wvmConnectionManager(object):
         self._connections_lock = threading.RLock()
         self._host_requests = {}
 
-    def _search_connection(self, host, login, passwd, conn):
+    def _search_connection(self, host, login, conn):
         """
-        search the connection dict for a connection with the given credentials
+        search the connection dict for a connection with the given login
         if it does not exist return None
         """
         with self._connections_lock:
             for connection in self._connections.get(host, []):
-                if connection.login == login and connection.passwd == passwd and connection.type == conn:
+                if connection.login == login and connection.type == conn:
                     return connection
         return None
 
-    def retire_connection(self, host, login, passwd, conn):
-        """The connection with these credentials, of a compute changed or
+    def retire_connection(self, host, login, conn):
+        """The connection with this login, of a compute changed or
         deleted, is not used again: asked again, it connects anew."""
-        connection = self._search_connection(str(host), str(login), str(passwd) if passwd is not None else None, conn)
+        connection = self._search_connection(str(host), str(login), conn)
         if connection is not None:
             connection.retire()
 
-    def get_connection(self, host, login, passwd, conn):
+    def get_connection(self, host, login, conn):
         """
-        returns a connection object (as returned by the libvirt.open* methods) for the given host and credentials
+        returns a connection object (as returned by the libvirt.open* methods) for the given host and login
         raises libvirtError if (re)connecting fails
         """
         start_event_loop()
         # force all string values to unicode
         host = str(host)
         login = str(login)
-        passwd = str(passwd) if passwd is not None else None
 
         with self._connections_lock:
             if self.reopen:
@@ -515,11 +477,11 @@ class wvmConnectionManager(object):
                 for entries in self._connections.values():
                     for entry in entries:
                         entry.retire()
-            connection = self._search_connection(host, login, passwd, conn)
+            connection = self._search_connection(host, login, conn)
             if connection is None:
                 # Only register it here: connecting under the global lock
                 # would make every other host wait for a slow one.
-                connection = wvmConnection(host, login, passwd, conn)
+                connection = wvmConnection(host, login, conn)
                 connection.requests = self._host_requests.setdefault(
                     host, threading.BoundedSemaphore(HOST_REQUESTS))
                 self._connections.setdefault(host, []).append(connection)
@@ -567,14 +529,13 @@ def host_metadata(connection, name, read):
 
 
 class wvmConnect(object):
-    def __init__(self, host, login, passwd, conn):
+    def __init__(self, host, login, conn):
         self.login = login
         self.host = host
-        self.passwd = passwd
         self.conn = conn
 
         # get connection from connection manager
-        self.wvm = connection_manager.get_connection(host, login, passwd, conn)
+        self.wvm = connection_manager.get_connection(host, login, conn)
 
     def is_qemu(self):
         return self.wvm.getURI().startswith("qemu")

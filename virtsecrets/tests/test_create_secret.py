@@ -36,7 +36,7 @@ class CreateSecretFormTests(SimpleTestCase):
 
 class CreateSecretDialogTests(TestCase):
     def test_the_dialog_offers_the_usage_types_the_form_takes(self):
-        compute = Compute.objects.create(name="secret-usage", hostname="localhost", login="", password="", type=4)
+        compute = Compute.objects.create(name="secret-usage", hostname="localhost", login="", type=4)
         self.client.force_login(get_user_model().objects.create_superuser("usage", "usage@example.com", "pw"))
         with patch("virtsecrets.views.wvmSecrets") as conn:
             conn.return_value.get_secrets_info.return_value = []

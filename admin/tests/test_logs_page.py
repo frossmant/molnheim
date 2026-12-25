@@ -28,7 +28,7 @@ class LogsPageTests(TestCase):
                             message="VM web: delete", success=False, ip="192.0.2.7")
         Logs.objects.bulk_create(Logs(user="bob", instance="db", message=f"VM db: power on {n}", success=True)
                                  for n in range(150))
-        compute = Compute.objects.create(name="host1", hostname="192.0.2.1", login="u", password="p", type=1)
+        compute = Compute.objects.create(name="host1", hostname="192.0.2.1", login="u", type=2)
         self.vm = Instance.objects.create(compute=compute, name="web", uuid=UUID)
 
     def page(self, **query):

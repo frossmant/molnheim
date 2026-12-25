@@ -72,7 +72,7 @@ class AuditTests(TestCase):
         self.user = get_user_model().objects.create_user("bob")
         self.request = RequestFactory().get("/", REMOTE_ADDR="192.0.2.7")
         self.request.user = self.user
-        self.compute = Compute(name="c", hostname="192.0.2.5", type=1)
+        self.compute = Compute(name="c", hostname="192.0.2.5", type=2)
 
     def row(self):
         return Logs.objects.get()
@@ -163,12 +163,12 @@ class AuditTests(TestCase):
         with self.assertRaises(OperationError):
             with audit_vm(self.request, vm, "power off"):
                 raise OperationError("not running")
-        failed_vm(self.request, vm, "reset root password", "gstfsd error: timed out")
+        failed_vm(self.request, vm, "reset root password", "the host timed out")
         self.assertEqual(
             list(Logs.objects.order_by("id").values_list("host", "instance", "instance_uuid", "message", "success")), [
                 ("c", "web-1", vm.uuid, "VM web-1: power on", True),
                 ("c", "web-1", vm.uuid, "VM web-1: power off: not running", False),
-                ("c", "web-1", vm.uuid, "VM web-1: reset root password: gstfsd error: timed out", False),
+                ("c", "web-1", vm.uuid, "VM web-1: reset root password: the host timed out", False),
             ])
 
     def test_the_block_may_set_the_uuid_it_learns(self):
@@ -177,7 +177,7 @@ class AuditTests(TestCase):
         self.assertEqual(self.row().instance_uuid, "11111111-2222-3333-4444-555555555555")
 
     def test_changed_fields(self):
-        compute = Compute.objects.create(name="c", hostname="192.0.2.5", type=1, password="pw")
+        compute = Compute.objects.create(name="c", hostname="192.0.2.5", type=2)
         before = snapshot(compute)
         self.assertEqual(changed_fields(before, snapshot(compute)), [])
         compute.hostname = "192.0.2.6"

@@ -20,8 +20,7 @@ class InstanceReconciliationTestCase(TestCase):
             name="reconcile-compute",
             hostname="127.0.0.1",
             login="root",
-            password="",
-            type=1,
+            type=2,
         )
 
     def test_new_domain_created_in_libvirt_is_added_to_db(self):
@@ -148,7 +147,7 @@ class ReconciliationTransactionTestCase(TransactionTestCase):
     makes every other write of the app fail while a silent host is waited on."""
 
     def setUp(self):
-        self.compute = Compute.objects.create(name="tx-compute", hostname="127.0.0.1", login="root", password="", type=1)
+        self.compute = Compute.objects.create(name="tx-compute", hostname="127.0.0.1", login="root", type=2)
 
     def proxy(self, list_domains):
         mock_proxy = MagicMock()

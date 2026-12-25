@@ -50,7 +50,7 @@ class DiskViewsTenantIsolationTestCase(TestCase):
             username="disk_staff_change_user", password="password", is_staff=True
         )
         self.compute = Compute.objects.create(
-            name="disk-compute", hostname="127.0.0.1", login="root", password="", type=1
+            name="disk-compute", hostname="127.0.0.1", login="root", type=2
         )
         self.instance = Instance.objects.create(
             compute=self.compute,

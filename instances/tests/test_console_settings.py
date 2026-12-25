@@ -23,7 +23,7 @@ class UpdateConsoleTestCase(TestCase):
     def setUp(self):
         admin = get_user_model().objects.create_superuser("console_admin", "c@example.com", "pw")
         self.client.force_login(admin)
-        compute = Compute.objects.create(name="console-compute", hostname="127.0.0.1", login="", password="", type=4)
+        compute = Compute.objects.create(name="console-compute", hostname="127.0.0.1", login="", type=4)
         self.instance = Instance.objects.create(
             compute=compute, name="console-vm", uuid="11111111-2222-3333-4444-555555555555"
         )
@@ -151,7 +151,7 @@ class ConsoleListenerTests(TestCase):
         User = get_user_model()
         self.owner = User.objects.create_user("console-owner", password="pw")
         self.admin = User.objects.create_superuser("console-admin", password="pw", email="ca@example.com")
-        compute = Compute.objects.create(name="cl", hostname="10.0.0.1", login="u", password="p", type=1)
+        compute = Compute.objects.create(name="cl", hostname="10.0.0.1", login="u", type=2)
         self.vm = Instance.objects.create(compute=compute, name="cl-vm", uuid="78787878-0000-0000-0000-000000000000")
         UserInstance.objects.create(user=self.owner, instance=self.vm, is_change=True, is_vnc=True)
 
@@ -241,7 +241,7 @@ class ConsoleSettingsAccessTestCase(TestCase):
         self.vnc_owner = User.objects.create_user(username="vncpw_vnc_owner", password="x")
 
         self.compute = Compute.objects.create(
-            name="vncpw-compute", hostname="127.0.0.1:1", login="root", password="", type=1
+            name="vncpw-compute", hostname="127.0.0.1:1", login="root", type=2
         )
         self.instance = Instance.objects.create(
             compute=self.compute,

@@ -29,7 +29,7 @@ class Reach:
 
     def _conn(self, compute):
         if compute.pk not in self.conns:
-            self.conns[compute.pk] = wvmInstances(compute.hostname, compute.login, compute.password, compute.type)
+            self.conns[compute.pk] = wvmInstances(compute.hostname, compute.login, compute.type)
         return self.conns[compute.pk]
 
     def refusal(self, instance, target):

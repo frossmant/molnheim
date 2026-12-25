@@ -21,8 +21,8 @@ class PolicyPageTests(TestCase):
     def setUp(self):
         self.admin = get_user_model().objects.create_superuser("pp_admin", "a@example.com", "pw")
         self.client.force_login(self.admin)
-        self.c1 = Compute.objects.create(name="h1", hostname="192.0.2.81", login="u", password="p", type=1)
-        self.c2 = Compute.objects.create(name="h2", hostname="192.0.2.82", login="u", password="p", type=1)
+        self.c1 = Compute.objects.create(name="h1", hostname="192.0.2.81", login="u", type=2)
+        self.c2 = Compute.objects.create(name="h2", hostname="192.0.2.82", login="u", type=2)
         self.vm1 = Instance.objects.create(compute=self.c1, name="vm1", uuid="81818181-0000-4000-8000-000000000001")
         self.vm3 = Instance.objects.create(compute=self.c2, name="vm3", uuid="81818181-0000-4000-8000-000000000003")
         self.target = BackupTarget.objects.create(name="nfs1")

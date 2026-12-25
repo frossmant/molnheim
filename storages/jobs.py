@@ -39,7 +39,7 @@ def is_iso(name):
 
 def _storage(params):
     c = Compute.objects.get(pk=params["compute"])
-    return c, wvmStorage(c.hostname, c.login, c.password, c.type, params["pool"])
+    return c, wvmStorage(c.hostname, c.login, c.type, params["pool"])
 
 
 @register

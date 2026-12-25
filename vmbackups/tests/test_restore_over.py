@@ -48,7 +48,7 @@ class RestoreOverTests(TransactionTestCase):
     def setUp(self):
         get_settings()
         self.admin = get_user_model().objects.create_superuser("ro_admin", "a@example.com", "pw")
-        self.compute = Compute.objects.create(name="h1", hostname="192.0.2.51", login="u", password="p", type=1)
+        self.compute = Compute.objects.create(name="h1", hostname="192.0.2.51", login="u", type=2)
         self.vm = Instance.objects.create(compute=self.compute, name="vm1", uuid="51515151-0000-4000-8000-000000000001")
         self.target = BackupTarget.objects.create(name="nfs1")
         BackupTargetPool.objects.create(target=self.target, compute=self.compute, pool="b1", pool_uuid="u")
@@ -301,7 +301,7 @@ class RestoreOverTests(TransactionTestCase):
         self.proxy._defineXML.side_effect = RuntimeError("worker gone")
         op = self.interrupted(self.submit())
         Instance.objects.filter(pk=self.vm.pk).update(compute=Compute.objects.create(
-            name="h2", hostname="192.0.2.52", login="u", password="p", type=1))
+            name="h2", hostname="192.0.2.52", login="u", type=2))
         self.assertEqual(RestoreOver().reconcile(op).state, Operation.UNCERTAIN)
 
     def test_recovery_of_a_switch_on_a_started_vm_is_uncertain(self):

@@ -153,7 +153,7 @@ class CreateInstanceViewTests(TestCase):
         self.client.force_login(user)
         compute, _ = Compute.objects.get_or_create(
             name="create-test-compute", hostname="localhost", type=4,
-            login="", password="",
+            login="",
         )
         wvm_create.reset_mock()
         conn = wvm_create.return_value
@@ -209,7 +209,7 @@ class CreateInstanceViewTests(TestCase):
         )
         self.client.force_login(user)
         compute = Compute.objects.create(
-            name="create-fw-compute", hostname="localhost", type=4, login="", password="",
+            name="create-fw-compute", hostname="localhost", type=4, login="",
         )
         conn = connection_class.return_value
         conn.get_storages.return_value = []

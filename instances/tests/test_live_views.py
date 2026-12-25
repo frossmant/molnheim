@@ -24,7 +24,6 @@ from computes.utils import refresh_instance_database
 
 TEST_COMPUTE_HOST = os.environ.get("TEST_LIBVIRT_HOST", "localhost")
 TEST_COMPUTE_LOGIN = os.environ.get("TEST_LIBVIRT_LOGIN", "")
-TEST_COMPUTE_PASSWORD = os.environ.get("TEST_LIBVIRT_PASSWORD", "")
 TEST_COMPUTE_TYPE = int(os.environ.get("TEST_LIBVIRT_TYPE", 4))
 
 
@@ -54,7 +53,6 @@ class InstancesTestCase(TestCase):
             name="instances-test-compute",
             hostname=TEST_COMPUTE_HOST,
             login=TEST_COMPUTE_LOGIN,
-            password=TEST_COMPUTE_PASSWORD,
             details="test",
             type=TEST_COMPUTE_TYPE,
         )
@@ -63,7 +61,6 @@ class InstancesTestCase(TestCase):
             cls.connection = wvmCreate(
                 cls.compute.hostname,
                 cls.compute.login,
-                cls.compute.password,
                 cls.compute.type,
             )
 

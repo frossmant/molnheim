@@ -12,7 +12,7 @@ from instances.models import Instance
 
 class SessionEndTests(TestCase):
     def setUp(self):
-        compute = Compute.objects.create(name="se-host", hostname="192.0.2.11", login="", password="", type=4)
+        compute = Compute.objects.create(name="se-host", hostname="192.0.2.11", login="", type=4)
         self.vm = Instance.objects.create(compute=compute, name="se-vm", uuid="00000000-0000-4000-8000-0000000000dd")
         self.page = reverse("instances:instance", args=[self.vm.pk])
 

@@ -24,7 +24,7 @@ class UnreachableListTests(TestCase):
         self.client.force_login(
             get_user_model().objects.create_superuser(username="down-admin", password="pwd", email="down@example.com")
         )
-        self.compute = Compute.objects.create(name="down-compute", hostname="192.0.2.1", type=1, login="u", password="p")
+        self.compute = Compute.objects.create(name="down-compute", hostname="192.0.2.1", type=2, login="u")
         self.vm_a = Instance.objects.create(compute=self.compute, name="vm-a", uuid="11111111-1111-1111-1111-111111111111")
         self.vm_b = Instance.objects.create(compute=self.compute, name="vm-b", uuid="22222222-2222-2222-2222-222222222222")
 

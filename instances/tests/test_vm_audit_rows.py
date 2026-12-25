@@ -25,7 +25,7 @@ class VMRowTests(TestCase):
         AppSettings.objects.filter(key__startswith="SHOW_ACCESS_").update(value="True")  # the Access forms are on
         self.client.force_login(get_user_model().objects.create_superuser("vm-admin", "vm@example.com", "pw"))
         self.client.raise_request_exception = False
-        compute = Compute.objects.create(name="c1", hostname="192.0.2.1", login="", password="", type=4)
+        compute = Compute.objects.create(name="c1", hostname="192.0.2.1", login="", type=4)
         self.vm = Instance.objects.create(compute=compute, name="vm", uuid=UUID)
         Logs.objects.all().delete()  # the login's row
         patcher = patch("instances.models.wvmInstance")
@@ -103,13 +103,13 @@ class VMRowTests(TestCase):
         self.assertEqual(self.rows(), [("VM vm: set inbound QoS on interface 52:54:00:00:00:01", True),
                                        ("VM vm: remove inbound QoS from interface 52:54:00:00:00:01", True)])
 
-    def test_a_gstfsd_error_reply_is_a_failed_row_without_the_password(self):
+    def test_a_failed_change_is_a_failed_row_without_the_password(self):
         self.proxy.get_status.return_value = 5
-        with patch("instances.views.change_guest", side_effect=OperationError("gstfsd error: timed out")):
+        with patch("instances.views.change_guest", side_effect=OperationError("the host timed out")):
             self.post("rootpasswd", {"passwd": "S3cret-pass"})
         with patch("instances.views.change_guest", return_value={"return": "success"}):
             self.post("rootpasswd", {"passwd": "S3cret-pass"})
-        self.assertEqual(self.rows(), [("VM vm: reset root password: gstfsd error: timed out", False),
+        self.assertEqual(self.rows(), [("VM vm: reset root password: the host timed out", False),
                                        ("VM vm: reset root password", True)])
 
     def test_an_agent_error_is_a_failed_row_without_the_password(self):
@@ -203,7 +203,7 @@ class DefineFromXmlRowTests(TestCase):
         # the test driver's VMs live as long as the process: the ones defined here go
         before = {domain.name() for domain in conn.listAllDomains()}
         self.addCleanup(lambda: [domain.undefine() for domain in conn.listAllDomains() if domain.name() not in before])
-        compute = Compute.objects.create(name="testdrv", hostname="localhost", login="", password="", type=4)
+        compute = Compute.objects.create(name="testdrv", hostname="localhost", login="", type=4)
         self.client.force_login(get_user_model().objects.create_superuser("xml", "xml@example.com", "pw"))
         Logs.objects.all().delete()
         with patch("vrtManager.connection.connection_manager.get_connection", return_value=conn):

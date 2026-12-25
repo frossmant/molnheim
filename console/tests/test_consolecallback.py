@@ -112,7 +112,7 @@ class AccessTests(DjangoTestCase):
 
     def test_an_owner_removed_meanwhile_loses_the_console(self):
         cb = load()
-        compute = Compute.objects.create(name="c", hostname="192.0.2.1", login="u", password="p", type=1)
+        compute = Compute.objects.create(name="c", hostname="192.0.2.1", login="u", type=2)
         vm = Instance.objects.create(compute=compute, name="vm-a", uuid="11111111-0000-0000-0000-000000000009")
         owner = get_user_model().objects.create_user("owner", password="pw")
         ownership = UserInstance.objects.create(user=owner, instance=vm)

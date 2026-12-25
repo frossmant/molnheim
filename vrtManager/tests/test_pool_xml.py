@@ -17,7 +17,7 @@ ODD = "a'b\"c<d>&e"
 class PoolXmlTests(SimpleTestCase):
     def defined_xml(self, create, *args):
         with patch("vrtManager.connection.connection_manager.get_connection") as get:
-            getattr(wvmStorages("host", "login", "pw", 1), create)(*args)
+            getattr(wvmStorages("host", "login", 2), create)(*args)
         return etree.fromstring(get.return_value.storagePoolDefineXML.call_args.args[0])
 
     def test_ceph_values_are_text(self):
@@ -38,7 +38,7 @@ class PoolXmlTests(SimpleTestCase):
             pool = get.return_value.storagePoolDefineXML.return_value
             pool.create.side_effect = libvirtError("mount failed")
             with self.assertRaises(libvirtError):
-                wvmStorages("host", "login", "pw", 1).create_storage_netfs(
+                wvmStorages("host", "login", 2).create_storage_netfs(
                     "netfs", "pool1", "nfs.example.com", "/srv/nfs", "auto", "/mnt/pool1")
         pool.undefine.assert_called_once_with()
         pool.setAutostart.assert_not_called()
@@ -50,4 +50,4 @@ class PoolXmlTests(SimpleTestCase):
             with self.subTest(stg_type), patch("vrtManager.connection.connection_manager.get_connection") as get:
                 get.return_value.storagePoolDefineXML.return_value.create.side_effect = built
                 with self.assertRaisesRegex(libvirtError, refused):
-                    wvmStorages("host", "login", "pw", 1).create_storage(stg_type, "pool1", "/dev/vdb", "/srv/pool1")
+                    wvmStorages("host", "login", 2).create_storage(stg_type, "pool1", "/dev/vdb", "/srv/pool1")

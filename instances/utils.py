@@ -23,9 +23,9 @@ from libvirt import libvirtError
 from logs.audit import reason, write
 from operations.models import Operation
 from operations.utils import migration_bandwidth
-from vrtManager.connection import CONN_TCP, CONN_TLS, DomainStates, counted_thread, other_hosts, wvmConnect
+from vrtManager.connection import DomainStates, counted_thread, other_hosts, wvmConnect
 from vrtManager.instance import wvmInstance, wvmInstances
-from vrtManager.util import ConnectionFailed, HostBusy, is_loopback, message, vol_dev_type
+from vrtManager.util import ConnectionFailed, HostBusy, message, vol_dev_type
 
 from .models import Instance
 from .states import state_reason
@@ -41,13 +41,6 @@ def can_open_console(user, instance):
     if not user.is_active or (os.getenv("MOLNHEIM_READ_ONLY_HOSTS") and instance.compute.read_only):
         return False
     return "console" in (vm_rights(user, instance) or ())
-
-
-def novnc_unreachable(compute_type, socket, listener):
-    """Whether novncd cannot reach a VNC console: one that listens on its host's loopback or on a
-    socket only, on a host the panel reaches over TCP or TLS (SSH tunnels to it, the socket type is
-    on this host)."""
-    return compute_type in (CONN_TCP, CONN_TLS) and bool(socket or is_loopback(listener))
 
 
 def get_clone_free_names(size=10):
@@ -101,7 +94,7 @@ def paths_used_on_other_computes(compute, own, *, scanned=None):
     that cannot be read, or does not answer within USED_CHECK_WAIT (as in
     used_anywhere), which might use them: users who do not see hosts learn
     only that a host cannot be reached."""
-    host = wvmConnect(compute.hostname, compute.login, compute.password, compute.type).host_uuid()
+    host = wvmConnect(compute.hostname, compute.login, compute.type).host_uuid()
     # A browser scan includes backing references from every volume. Deletion
     # callers instead exclude the volumes being removed together.
     others = list(Compute.objects.exclude(pk__in=scanned or [compute.pk]))
@@ -120,7 +113,7 @@ def paths_used_on_other_computes(compute, own, *, scanned=None):
                 return
             try:
                 with _asking(other):
-                    conn = wvmConnect(other.hostname, other.login, other.password, other.type)
+                    conn = wvmConnect(other.hostname, other.login, other.type)
                     if host and conn.host_uuid() == host:
                         continue  # the VM's own host under another record: its VM is the one going
                     used.update(conn.paths_in_use(own=skip_volumes))
@@ -167,7 +160,7 @@ def used_anywhere(path, skip=None):
                 return
             try:
                 with _asking(c):
-                    if path in wvmConnect(c.hostname, c.login, c.password, c.type).paths_in_use():
+                    if path in wvmConnect(c.hostname, c.login, c.type).paths_in_use():
                         answer.append(True)
                         return
             except libvirtError:
@@ -274,7 +267,6 @@ def _size_of(vm, computes):
         conn = wvmInstance(
             compute.hostname,
             compute.login,
-            compute.password,
             compute.type,
             vm.name,
             uuid=vm.uuid,
@@ -398,7 +390,6 @@ def migrate_instance(
         conn_migrate = wvmInstances(
             new_compute.hostname,
             new_compute.login,
-            new_compute.password,
             new_compute.type,
         )
 
@@ -433,7 +424,6 @@ def migrate_instance(
             conn_new = wvmInstance(
                 new_compute.hostname,
                 new_compute.login,
-                new_compute.password,
                 new_compute.type,
                 instance.name,
                 uuid=instance.uuid,
@@ -461,7 +451,7 @@ def migrate_instance(
     if nvram:
         try:
             conn_new = wvmInstances(
-                new_compute.hostname, new_compute.login, new_compute.password, new_compute.type
+                new_compute.hostname, new_compute.login, new_compute.type
             )
             instance.proxy.remove_nvram(nvram, conn_new)
         except Exception as error:  # the migration stands and is recorded

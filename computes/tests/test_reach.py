@@ -14,8 +14,8 @@ XML = "<domain><devices><disk type='file'><source file='/shared/{name}.qcow2'/><
 
 class ReachTests(TestCase):
     def test_hosts_and_directories_are_asked_once(self):
-        source = Compute.objects.create(cluster="lab", name="re", hostname="192.0.2.60", login="", password="", type=4)
-        targets = [Compute.objects.create(cluster="lab", name=f"re-{n}", hostname=f"192.0.2.6{n}", login="", password="", type=4)
+        source = Compute.objects.create(cluster="lab", name="re", hostname="192.0.2.60", login="", type=4)
+        targets = [Compute.objects.create(cluster="lab", name=f"re-{n}", hostname=f"192.0.2.6{n}", login="", type=4)
                    for n in (1, 2)]
         vms = [Instance.objects.create(compute=source, name=f"re-vm{n}", uuid=f"00000000-0000-4000-8000-00000000020{n}")
                for n in range(3)]
@@ -30,8 +30,8 @@ class ReachTests(TestCase):
         self.assertEqual(conn.return_value.shares.call_count, 2)  # a directory of a host pair once
 
     def test_a_host_whose_pools_cannot_be_read_is_refused_not_raised(self):
-        source = Compute.objects.create(cluster="lab", name="rf", hostname="192.0.2.70", login="", password="", type=4)
-        target = Compute.objects.create(cluster="lab", name="rf-1", hostname="192.0.2.71", login="", password="", type=4)
+        source = Compute.objects.create(cluster="lab", name="rf", hostname="192.0.2.70", login="", type=4)
+        target = Compute.objects.create(cluster="lab", name="rf-1", hostname="192.0.2.71", login="", type=4)
         vm = Instance.objects.create(compute=source, name="rf-vm", uuid="00000000-0000-4000-8000-000000000301")
         with patch("instances.jobs.migration_target"), patch("computes.reach.wvmInstances") as conn, \
                 patch.object(Instance, "proxy", new_callable=lambda: property(lambda vm: MagicMock(
@@ -40,8 +40,8 @@ class ReachTests(TestCase):
             self.assertIn("cannot list pools", Reach(RequestFactory().get("/")).refusal(vm, target))
 
     def test_a_vm_the_destinations_qemu_cannot_run_or_with_snapshots_is_refused(self):
-        source = Compute.objects.create(cluster="lab", name="rq", hostname="192.0.2.72", login="", password="", type=4)
-        target = Compute.objects.create(cluster="lab", name="rq-1", hostname="192.0.2.73", login="", password="", type=4)
+        source = Compute.objects.create(cluster="lab", name="rq", hostname="192.0.2.72", login="", type=4)
+        target = Compute.objects.create(cluster="lab", name="rq-1", hostname="192.0.2.73", login="", type=4)
         vms = [Instance.objects.create(compute=source, name=f"rq-vm{n}", uuid=f"00000000-0000-4000-8000-00000000040{n}") for n in range(2)]
         xml = ("<domain type='kvm'><os><type arch='x86_64' machine='pc-q35-10.0'>hvm</type></os><devices>"
                "<emulator>/usr/bin/qemu-new</emulator></devices></domain>")

@@ -11,7 +11,7 @@ page_start('install.php', 'Install Molnheim', 'Install Molnheim with Docker Comp
   <h2>What you need</h2>
   <ul>
     <li>A Linux machine with Docker Engine and Docker Compose 2.24 or newer. A Synology NAS with Container Manager works too.</li>
-    <li>One or more KVM hosts with libvirt, reachable over SSH, TCP or TLS.</li>
+    <li>One or more KVM hosts with libvirt, reachable over SSH.</li>
     <li>For access from other machines, a reverse proxy with HTTPS in front of the panel.</li>
   </ul>
 
@@ -28,7 +28,7 @@ page_start('install.php', 'Install Molnheim', 'Install Molnheim with Docker Comp
   <?= command("ssh -L 8080:127.0.0.1:8080 user@server") ?>
 
   <h2>Add a KVM host</h2>
-  <p>The first-run wizard can add one. To add more, open Infrastructure and press Add host. Choose SSH, TCP or TLS, then the organization, site and cluster the host belongs to. Over SSH, the panel signs in with its own key and checks the host's key before it connects, and you can test the connection before you save. The <a href="<?= e($doc) ?>doc/compute-nodes.md">guide to KVM hosts</a> covers SSH, TCP and TLS.</p>
+  <p>The first-run wizard can add one. To add more, open Infrastructure and press Add host. Enter its address and SSH user, then the organization, site and cluster the host belongs to. The panel signs in with its own key and checks the host's key before it connects, and you can test the connection before you save. The <a href="<?= e($doc) ?>doc/compute-nodes.md">guide to KVM hosts</a> covers the SSH key and the packages.</p>
 
   <h2>Choose who is told</h2>
   <p>Under Administration, Notifications you add the places that hear about crashes, full hosts and failed backups: Rocket.Chat, a webhook, e-mail, syslog or SNMP. The <a href="<?= e($doc) ?>doc/configuration.md#notifications">notification guide</a> has the details.</p>

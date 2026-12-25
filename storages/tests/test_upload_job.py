@@ -15,15 +15,14 @@ from django.contrib.sessions.middleware import SessionMiddleware
 from django.test import RequestFactory, TestCase
 from django.urls import reverse
 from django.utils import timezone
-from libvirt import VIR_ERR_NO_STORAGE_VOL, VIR_ERR_SYSTEM_ERROR, libvirtError
 
 from computes.models import Compute
 from operations.utils import words
 from operations import claims, jobs
 from operations.models import Claim, Operation
 from operations.worker import housekeeping
-from storages.upload import IDLE, _atomic_finalize_local, _ssh_pool, _UploadTarget, _VolumeTarget, write_chunk
-from vrtManager.connection import CONN_SOCKET, CONN_SSH, CONN_TCP, CONN_TLS
+from storages.upload import IDLE, _atomic_finalize_local, _ssh_pool, _UploadTarget, write_chunk
+from vrtManager.connection import CONN_SOCKET, CONN_SSH
 
 User = get_user_model()
 KEY = "upload-key-0001"
@@ -33,7 +32,7 @@ class UploadTestCase(TestCase):
     """A pool on conn; the kind and the ending path open the same conn."""
 
     def setUp(self):
-        self.compute = Compute.objects.create(name="up-c", hostname="192.0.2.30", login="root", password="", type=1)
+        self.compute = Compute.objects.create(name="up-c", hostname="192.0.2.30", login="root", type=2)
         self.admin = User.objects.create_superuser("up_admin", "up_admin@example.com", "pw")
         self.conn = self.make_conn()
         self.opened = {}
@@ -390,7 +389,7 @@ class SshUploadTests(UploadTestCase):
 
     def make_conn(self):
         self.addCleanup(_ssh_pool.close_all)
-        conn = MagicMock(conn=CONN_SSH, host="192.0.2.31", login="root", passwd="pw")
+        conn = MagicMock(conn=CONN_SSH, host="192.0.2.31", login="root")
         conn.get_target_path.return_value = self.base
         self.files = files = {}
         conn.get_volumes.side_effect = lambda: [p.rsplit("/", 1)[1] for p in files]
@@ -503,108 +502,6 @@ class SshUploadTests(UploadTestCase):
             with self.assertRaises(PermissionError):
                 self.send(0, b"aaa", total=1, size=3, name="../../../evil.iso")
         self.assertEqual(self.files, {})
-
-
-class LibvirtStreamUploadTests(UploadTestCase):
-    def make_conn(self):
-        conn = MagicMock(conn=CONN_TCP)
-        self.volumes = volumes = {}
-        conn.get_volumes.side_effect = lambda: list(volumes)
-
-        def get_volume(name):
-            if name not in volumes:
-                error = libvirtError("Storage volume not found")
-                error.err = (VIR_ERR_NO_STORAGE_VOL,)
-                raise error
-            return volumes[name]
-
-        conn.get_volume.side_effect = get_volume
-
-        def create(xml, flags):
-            from xml.etree import ElementTree
-
-            root = ElementTree.fromstring(xml)
-            name = root.findtext("name")
-            self.assertNotIn(name, volumes)
-            self.assertEqual((root.findtext("capacity"), root.find("target/format").get("type")), ("9", "raw"))
-            volumes[name] = MagicMock()
-            volumes[name].delete.side_effect = lambda flags: volumes.pop(name)
-
-        conn.pool.createXML.side_effect = create
-        conn.wvm.newStream.return_value.send.side_effect = len
-        return conn
-
-    def test_chunks_stream_at_their_offsets(self):
-        self.send(0, b"aaa")
-        self.send(0, b"aaa")
-        volume = self.volumes["disk.iso"]
-        self.send(1, b"bbb")
-        self.send(2, b"ccc")
-        self.send(2, b"ccc")
-        self.conn.pool.createXML.assert_called_once()
-        self.assertEqual([c.args[1:] for c in volume.upload.call_args_list], [(0, 3, 0), (3, 3, 0), (6, 3, 0)])
-        self.assertEqual(self.job().state, Operation.SUCCEEDED)
-
-    def test_tls_uses_the_stream(self):
-        self.conn.conn = CONN_TLS
-        self.send(0, b"aaaaaaaaa", total=1)
-        self.volumes["disk.iso"].upload.assert_called_once()
-
-    def test_a_failed_stream_aborts_and_the_chunk_is_retried(self):
-        stream = self.conn.wvm.newStream.return_value
-        stream.send.side_effect = [1, OSError("connection lost")]
-        with self.assertRaises(OSError):
-            self.send(0, b"aaa")
-        stream.abort.assert_called_once()
-        stream.send.side_effect = len
-        self.send(0, b"aaa")
-        self.conn.pool.createXML.assert_called_once()
-        self.assertEqual(self.job().progress_done, 3)
-
-    def test_an_idle_upload_with_every_chunk_in_is_kept(self):
-        self.send(0, b"aaa")
-        self.send(1, b"bbb")
-        with patch("storages.upload._complete", side_effect=OSError("the request died")):
-            with self.assertRaises(OSError):
-                self.send(2, b"ccc")
-        Operation.objects.filter(pk=self.job().pk).update(heartbeat_at=timezone.now() - timedelta(seconds=3601))
-        housekeeping()
-        self.assertEqual(self.job().state, Operation.SUCCEEDED)
-        self.assertEqual(list(self.volumes), ["disk.iso"])
-
-    def test_a_cancel_during_the_last_write_keeps_the_volume(self):
-        with self.cancel_during_write(_VolumeTarget):
-            self.send(0, b"aaaaaaaaa", total=1)
-        self.assertEqual((self.job().state, list(self.volumes)), (Operation.SUCCEEDED, ["disk.iso"]))
-
-    def test_a_volume_gone_before_the_completion_fails_the_job(self):
-        self.send(0, b"aaa")
-        self.send(1, b"bbb")
-        with patch("storages.upload._complete", side_effect=OSError("the request died")):
-            with self.assertRaises(OSError):
-                self.send(2, b"ccc")
-        del self.volumes["disk.iso"]
-        Operation.objects.filter(pk=self.job().pk).update(heartbeat_at=timezone.now() - timedelta(seconds=3601))
-        housekeeping()
-        self.assertEqual((self.job().state, words(self.job().error)), (Operation.FAILED, "The uploaded image is missing"))
-
-    def test_a_failed_volume_lookup_is_raised(self):
-        error = libvirtError("connection lost")
-        error.err = (VIR_ERR_SYSTEM_ERROR,)
-        self.conn.get_volume.side_effect = error
-        with self.assertRaises(libvirtError):
-            _VolumeTarget(self.conn, "disk.iso", 9).present()
-
-    def test_cancel_deletes_the_volume(self):
-        op = self.send(0, b"aaa")
-        self.assertEqual(jobs.cancel(op.pk, self.admin).state, Operation.CANCELLED)
-        self.assertEqual(self.volumes, {})
-
-    def test_an_existing_volume_is_kept(self):
-        self.volumes["disk.iso"] = MagicMock()
-        with self.assertRaises(FileExistsError):
-            self.send(0, b"aaa")
-        self.conn.pool.createXML.assert_not_called()
 
 
 class UploadViewTests(LocalPool, UploadTestCase):

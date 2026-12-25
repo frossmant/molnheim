@@ -22,7 +22,7 @@ from instances.models import Instance
 class AddressesTestCase(TestCase):
     def setUp(self):
         self.client.force_login(get_user_model().objects.create_superuser("ad-admin", "ad@example.com", "x"))
-        compute = Compute.objects.create(name="ad", hostname="127.0.0.1:1", login="root", password="", type=1)
+        compute = Compute.objects.create(name="ad", hostname="127.0.0.1:1", login="root", type=2)
         self.instance = Instance.objects.create(compute=compute, name="ad-vm", uuid="aaaaaaaa-1111-2222-3333-555555555555")
         self.url = reverse("instances:nic_addresses", args=[self.instance.id])
 

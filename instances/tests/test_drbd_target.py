@@ -75,7 +75,7 @@ class DrbdListTestCase(TestCase):
 
     def test_the_list_shows_each_vms_state_from_one_read_per_host(self):
         AppSettings.objects.filter(key="VM_DRBD_STATUS").update(value="True")
-        host = Compute.objects.create(name="drbd-host", hostname="192.0.2.1", type=2, login="root", password="")
+        host = Compute.objects.create(name="drbd-host", hostname="192.0.2.1", type=2, login="root")
         for number, name in enumerate(("web", "webserver", "db")):
             Instance.objects.create(compute=host, name=name, uuid=f"11111111-1111-1111-1111-00000000000{number}")
         self.client.force_login(get_user_model().objects.create_superuser("drbd", "d@example.com", "pw"))
@@ -94,8 +94,7 @@ class DrbdListTestCase(TestCase):
         # a host that does not answer delays the list by one timeout, not one per host
         AppSettings.objects.filter(key="VM_DRBD_STATUS").update(value="True")
         for number in range(3):
-            host = Compute.objects.create(name=f"drbd-{number}", hostname=f"192.0.2.{number + 1}", type=2, login="root",
-                                          password="")
+            host = Compute.objects.create(name=f"drbd-{number}", hostname=f"192.0.2.{number + 1}", type=2, login="root")
             Instance.objects.create(compute=host, name=f"vm{number}", uuid=f"11111111-1111-1111-1111-00000000001{number}")
         self.client.force_login(get_user_model().objects.create_superuser("drbd", "d@example.com", "pw"))
 

@@ -17,7 +17,7 @@ class ListHostsTests(TestCase):
     def setUp(self):
         self.client.force_login(get_user_model().objects.create_superuser("lh-admin", "lh@example.com", "pw"))
         for number, name in enumerate(("fast", "slow-1", "slow-2")):
-            Compute.objects.create(name=name, hostname="192.0.2.1", login="molnheim", password="", type=1,
+            Compute.objects.create(name=name, hostname="192.0.2.1", login="molnheim", type=2,
                                    host_uuid=f"{number}" * 8 + "-0000-0000-0000-000000000000")
         patcher = patch("computes.views._read_attention", return_value=None)  # the box's reads: test_attention
         patcher.start()
@@ -52,7 +52,7 @@ class ListHostsTests(TestCase):
     def test_many_hosts_that_do_not_answer_leave_the_others_read(self):
         # each host has its own thread: nine stuck hosts, read first, take no place of the one that answers
         for number in range(3, 10):
-            Compute.objects.create(name=f"slow-{number}", hostname="192.0.2.1", login="molnheim", password="", type=1,
+            Compute.objects.create(name=f"slow-{number}", hostname="192.0.2.1", login="molnheim", type=2,
                                    host_uuid=f"{number}" * 8 + "-0000-0000-0000-000000000000")
         Compute.objects.filter(name="fast").update(name="z-fast")  # the page lists by name: the last one
         with patch("computes.views._read_host", side_effect=self.read), patch("computes.views.LIST_WAIT", 0.5):

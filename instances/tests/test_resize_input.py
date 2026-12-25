@@ -22,7 +22,7 @@ class ResizeInputTests(TestCase):
         get_settings()
         self.user = get_user_model().objects.create_user("resize-user", password="pw")
         self.client.force_login(self.user)
-        compute = Compute.objects.create(name="rs", hostname="192.0.2.1", login="u", password="p", type=1)
+        compute = Compute.objects.create(name="rs", hostname="192.0.2.1", login="u", type=2)
         self.vm = Instance.objects.create(compute=compute, name="rs-vm", uuid="13131313-0000-0000-0000-000000000000")
         UserInstance.objects.create(user=self.user, instance=self.vm, is_change=True)
 

@@ -21,7 +21,7 @@ class OperationsApiTestCase(TransactionTestCase):
         U = get_user_model()
         self.owner = U.objects.create_user("api_owner", "o@example.com", "pw")
         self.other = U.objects.create_user("api_other", "x@example.com", "pw")
-        compute = Compute.objects.create(name="api-c", hostname="192.0.2.20", login="root", password="", type=1)
+        compute = Compute.objects.create(name="api-c", hostname="192.0.2.20", login="root", type=2)
         self.vm = Instance.objects.create(compute=compute, name="api-vm", uuid="u1")
         self.vm2 = Instance.objects.create(compute=compute, name="api-vm2", uuid="u2")
         UserInstance.objects.create(user=self.other, instance=self.vm)

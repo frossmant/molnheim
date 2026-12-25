@@ -9,13 +9,11 @@ import stat
 import threading
 import time
 from datetime import timedelta
-from xml.sax.saxutils import escape
 
 import paramiko
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import gettext_noop
-from libvirt import VIR_ERR_NO_STORAGE_VOL, libvirtError
 
 from computes.models import Compute
 from computes.ssh import identities
@@ -23,7 +21,7 @@ from logs.audit import audit
 from operations import claims, jobs
 from operations.models import Claim, Operation
 from operations.utils import say, words
-from vrtManager.connection import CONN_SSH, CONN_SOCKET, CONN_TCP, CONN_TLS
+from vrtManager.connection import CONN_SSH
 from vrtManager.storage import wvmStorage
 
 IDLE = gettext_noop("The upload was idle for over an hour; its partial file was deleted")
@@ -212,8 +210,6 @@ class _UploadTarget:
     def __init__(self, conn, path, file_name, upload_id):
         self.conn = conn
         self.remote = conn.conn == CONN_SSH
-        if not self.remote and conn.conn != CONN_SOCKET:
-            raise ValueError(_("Unsupported connection type for file upload."))
         join = posixpath.join if self.remote else os.path.join
         normalize = posixpath.normpath if self.remote else os.path.abspath
         self.base = normalize(path)
@@ -232,7 +228,7 @@ class _UploadTarget:
     def __enter__(self):
         if self.remote:
             hostname, separator, port = self.conn.host.partition(":")
-            self.key = (hostname, int(port) if separator else 22, self.conn.login, self.conn.passwd)
+            self.key = (hostname, int(port) if separator else 22, self.conn.login)
             self.auth = {}
             filename = identities(os.environ).get(hostname.lower())
             if filename:
@@ -265,7 +261,7 @@ class _UploadTarget:
             ssh.set_missing_host_key_policy(paramiko.RejectPolicy())
             ssh.connect(
                 hostname=hostname, port=port,
-                username=self.conn.login, password=None if self.auth else self.conn.passwd, **self.auth,
+                username=self.conn.login, **self.auth,
                 timeout=SSH_CONNECT_TIMEOUT_SECONDS,
                 banner_timeout=SSH_CONNECT_TIMEOUT_SECONDS,
                 auth_timeout=SSH_CONNECT_TIMEOUT_SECONDS,
@@ -362,74 +358,11 @@ class _UploadTarget:
             _fsync_dir(self.base)
 
 
-class _VolumeTarget:
-    """The volume of an upload to a TCP/TLS pool, written through libvirt
-    streams; it has the image's name from the first chunk."""
-
-    def __init__(self, conn, name, size):
-        self.conn = conn
-        self.name = name
-        self.size = size
-
-    def __enter__(self):
-        return self
-
-    def __exit__(self, *_):
-        pass
-
-    def present(self):
-        try:
-            self.conn.get_volume(self.name)
-        except libvirtError as err:
-            if err.get_error_code() == VIR_ERR_NO_STORAGE_VOL:
-                return False
-            raise
-        return True
-
-    done = present
-
-    def write(self, chunk, offset, new):
-        if new:
-            xml = (
-                "<volume><name>{}</name><capacity unit='bytes'>{}</capacity>"
-                "<target><format type='raw'/></target></volume>"
-            ).format(escape(self.name), self.size)
-            self.conn.pool.createXML(xml, 0)
-        volume = self.conn.get_volume(self.name)
-        stream = self.conn.wvm.newStream(0)
-        try:
-            volume.upload(stream, offset, chunk.size, 0)
-            written = 0
-            for data in chunk.chunks():
-                while data:
-                    sent = stream.send(data)
-                    if sent <= 0:
-                        raise OSError(_("Libvirt stream stopped during upload"))
-                    written += sent
-                    data = data[sent:]
-            if written != chunk.size:
-                raise OSError(_("Upload chunk size changed during transfer"))
-            stream.finish()
-        except Exception:
-            stream.abort()
-            raise
-        return offset + written
-
-    def finalize(self):
-        pass
-
-    def remove(self):
-        if self.present():
-            self.conn.get_volume(self.name).delete(0)
-
-
 def _target(conn, op):
     from computes.policy import read_only
 
     if os.getenv("MOLNHEIM_READ_ONLY_HOSTS") and read_only(conn.host.partition(":")[0]):
         raise PermissionError(_("Read-only"))
-    if conn.conn in (CONN_TCP, CONN_TLS):
-        return _VolumeTarget(conn, op.params["name"], op.params["size"])
     return _UploadTarget(conn, conn.get_target_path(), op.params["name"], op.pk.hex)
 
 
@@ -497,7 +430,7 @@ def end(op, state, error=()):
             if compute is None:
                 jobs.finish(op, jobs.Outcome(Operation.FAILED, error=say(gettext_noop("The host was deleted"))))
                 return
-            conn = wvmStorage(compute.hostname, compute.login, compute.password, compute.type, op.params["pool"])
+            conn = wvmStorage(compute.hostname, compute.login, compute.type, op.params["pool"])
             with _target(conn, op) as target:
                 # its last request died before the rename
                 if op.intent["chunk"] == op.params["chunks"]:

@@ -21,7 +21,7 @@ class VMLogsTestCase(TestCase):
         User = get_user_model()
         self.superuser = User.objects.create_superuser("admin_logs", "admin@example.com", "pw")
         self.normal_user = User.objects.create_user("normal_logs", "user@example.com", "pw")
-        self.compute = Compute.objects.create(name="c1", hostname="192.0.2.1", type=1)
+        self.compute = Compute.objects.create(name="c1", hostname="192.0.2.1", type=2)
         self.instance = Instance.objects.create(compute=self.compute, name="test-vm", uuid=UUID)
         self.client.force_login(self.superuser)
 
@@ -55,7 +55,7 @@ class VMLogsTestCase(TestCase):
             self.assertEqual(row["date"], "2026-11-10 12:00:00")
 
     def test_a_vm_is_found_by_uuid_not_by_name(self):
-        other = Compute.objects.create(name="c2", hostname="192.0.2.2", type=1)
+        other = Compute.objects.create(name="c2", hostname="192.0.2.2", type=2)
         namesake = Instance.objects.create(compute=other, name="test-vm", uuid="87654321-4321-4321-4321-210987654321")
         write("admin", "c1", "old-name", "VM old-name: power on", True, uuid=UUID)  # before a rename
         write("admin", "c2", "test-vm", "VM test-vm: power on", True, uuid=namesake.uuid)
@@ -64,7 +64,7 @@ class VMLogsTestCase(TestCase):
         self.assertEqual(self.shown(namesake), [("VM test-vm: power on", "Done")])
 
     def test_one_vm_on_two_computes_shows_the_rows_of_both(self):
-        other = Compute.objects.create(name="c2", hostname="192.0.2.2", type=1)
+        other = Compute.objects.create(name="c2", hostname="192.0.2.2", type=2)
         moved = Instance.objects.create(compute=other, name="test-vm", uuid=UUID)
         write("admin", "c1", "test-vm", "VM test-vm: migrate (live) to 192.0.2.2", True, uuid=UUID)
         write("admin", "c2", "test-vm", "VM test-vm: power off", None, uuid=UUID)

@@ -13,7 +13,7 @@ from vmbackups.models import Backup, BackupTarget, BackupTargetPool
 
 class BackupModelTests(TestCase):
     def setUp(self):
-        self.compute = Compute.objects.create(name="h1", hostname="192.0.2.10", login="u", password="p", type=1)
+        self.compute = Compute.objects.create(name="h1", hostname="192.0.2.10", login="u", type=2)
         self.target = BackupTarget.objects.create(name="nfs1")
 
     def backup(self, instance=None):
@@ -66,7 +66,7 @@ class BackupModelTests(TestCase):
 
         uuid = "11111111-1111-1111-1111-111111111111"
         old = Instance.objects.create(compute=self.compute, name="vm1", uuid=uuid)
-        other = Compute.objects.create(name="h2", hostname="192.0.2.11", login="u", password="p", type=1)
+        other = Compute.objects.create(name="h2", hostname="192.0.2.11", login="u", type=2)
         new = Instance.objects.create(compute=other, name="vm1", uuid=uuid)
         backup = self.backup(old)
         policy = BackupPolicy.objects.create(name="nightly", target=self.target, time=datetime.time(2), keep=2)

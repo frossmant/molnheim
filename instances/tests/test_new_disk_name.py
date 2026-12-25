@@ -20,7 +20,7 @@ def dev(name, bus):
 class NewDiskNameTestCase(TestCase):
     def setUp(self):
         self.client.force_login(get_user_model().objects.create_superuser("nd-admin", "nd@example.com", "x"))
-        compute = Compute.objects.create(name="nd", hostname="127.0.0.1:1", login="root", password="", type=1)
+        compute = Compute.objects.create(name="nd", hostname="127.0.0.1:1", login="root", type=2)
         self.instance = Instance.objects.create(compute=compute, name="nd-vm", uuid="aaaaaaaa-5555-2222-3333-444444444444")
 
     def attach(self, view, data, live=((), ()), config=((), ()), status=1):

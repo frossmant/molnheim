@@ -12,7 +12,7 @@ class ChangeNetworkViewTestCase(TestCase):
     def setUp(self):
         admin = get_user_model().objects.create_superuser("net_admin", "n@example.com", "pw")
         self.client.force_login(admin)
-        compute = Compute.objects.create(name="net-compute", hostname="127.0.0.1", login="", password="", type=4)
+        compute = Compute.objects.create(name="net-compute", hostname="127.0.0.1", login="", type=4)
         self.instance = Instance.objects.create(
             compute=compute, name="net-vm", uuid="11111111-2222-3333-4444-555555555555"
         )

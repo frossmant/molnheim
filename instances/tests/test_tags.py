@@ -19,7 +19,7 @@ class VmTagsTests(TestCase):
         User = get_user_model()
         self.admin = User.objects.create_superuser("vt-admin", "vt@example.com", "pw")
         self.owner = User.objects.create_user("vt-owner", password="pw")
-        compute = Compute.objects.create(name="vt", hostname="192.0.2.5", login="u", password="p", type=1)
+        compute = Compute.objects.create(name="vt", hostname="192.0.2.5", login="u", type=2)
         self.vm = Instance.objects.create(compute=compute, name="vt-vm", uuid="12345678-0000-0000-0000-00000000bbbb")
         UserInstance.objects.create(user=self.owner, instance=self.vm, is_change=True)
 
@@ -125,7 +125,7 @@ class VmListTagFilterTests(TestCase):
         User = get_user_model()
         self.admin = User.objects.create_superuser("tf-admin", "tf@example.com", "pw")
         self.owner = User.objects.create_user("tf-owner", password="pw")
-        compute = Compute.objects.create(name="tf", hostname="192.0.2.6", login="u", password="p", type=1)
+        compute = Compute.objects.create(name="tf", hostname="192.0.2.6", login="u", type=2)
         mine = Instance.objects.create(compute=compute, name="mine", uuid="12345678-0000-0000-0000-00000000cc01")
         other = Instance.objects.create(compute=compute, name="other", uuid="12345678-0000-0000-0000-00000000cc02")
         UserInstance.objects.create(user=self.owner, instance=mine)
@@ -183,8 +183,8 @@ class TagsApiTests(TestCase):
     def setUp(self):
         User = get_user_model()
         self.client.force_login(User.objects.create_superuser("ta-admin", "ta@example.com", "pw"))
-        self.compute = Compute.objects.create(name="ta", hostname="192.0.2.8", login="u", password="p", type=1)
-        Compute.objects.create(name="ta2", hostname="192.0.2.9", login="u", password="p", type=1)
+        self.compute = Compute.objects.create(name="ta", hostname="192.0.2.8", login="u", type=2)
+        Compute.objects.create(name="ta2", hostname="192.0.2.9", login="u", type=2)
         prod = Tag.objects.create(name="prod")
         self.compute.tags.add(prod)
         self.vm = Instance.objects.create(compute=self.compute, name="web", uuid="12345678-0000-0000-0000-00000000ee01")

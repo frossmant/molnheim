@@ -21,7 +21,7 @@ class SetRootPassTestCase(TestCase):
         self.compute = Compute.objects.create(
             name="test_compute_root_pass",
             hostname="localhost",
-            type=1,
+            type=2,
         )
         self.instance = Instance.objects.create(
             compute=self.compute,
@@ -31,8 +31,8 @@ class SetRootPassTestCase(TestCase):
 
     @patch("instances.views.change_guest")
     @patch.object(Instance, "proxy")
-    def test_set_root_pass_post(self, mock_proxy, gstfsd):
-        # Renamed on the host: gstfsd must get the name of this UUID's domain
+    def test_set_root_pass_post(self, mock_proxy, change):
+        # Renamed on the host: the host must get the name of this UUID's domain
         mock_proxy.instance.name.return_value = "renamed-on-host"
         mock_proxy.get_status.return_value = 5  # shut off
 
@@ -43,8 +43,8 @@ class SetRootPassTestCase(TestCase):
         # Redirects back to referer or instance detail
         self.assertEqual(response.status_code, 302)
 
-        # gstfsd of the VM's host gets the hashed password
-        compute, data = gstfsd.call_args.args
+        # the VM's host gets the hashed password
+        compute, data = change.call_args.args
         self.assertEqual(compute, self.compute)
         self.assertEqual(data["action"], "password")
         self.assertEqual(data["vname"], "renamed-on-host")
@@ -55,7 +55,7 @@ class SetRootPassTestCase(TestCase):
 
     @patch("instances.views.change_guest")
     @patch.object(Instance, "proxy")
-    def test_an_access_turned_off_in_settings_is_refused(self, mock_proxy, gstfsd):
+    def test_an_access_turned_off_in_settings_is_refused(self, mock_proxy, change):
         # the setting hides the form: a POST does not reach the VM either
         from accounts.models import UserSSHKey
 
@@ -66,11 +66,11 @@ class SetRootPassTestCase(TestCase):
             with self.subTest(name):
                 response = self.client.post(reverse(f"instances:{name}", args=[self.instance.id]), data)
                 self.assertEqual(response.status_code, 403)
-        gstfsd.assert_not_called()
+        change.assert_not_called()
 
     @patch("instances.views.change_guest")
     @patch.object(Instance, "proxy")
-    def test_a_password_that_cannot_be_hashed_is_refused_in_words(self, mock_proxy, gstfsd):
+    def test_a_password_that_cannot_be_hashed_is_refused_in_words(self, mock_proxy, change):
         mock_proxy.get_status.return_value = 5
         for passwd in ("a" * 4097, "a\x00b"):
             with self.subTest(len(passwd)):
@@ -79,7 +79,7 @@ class SetRootPassTestCase(TestCase):
                 self.assertEqual([str(m) for m in get_messages(response.wsgi_request)],
                                  ["Enter a password of at most 4096 characters, without NUL characters"])
                 self.client.cookies.pop("messages", None)
-        gstfsd.assert_not_called()
+        change.assert_not_called()
 
     def test_set_root_pass_get_not_allowed(self):
         response = self.client.get(reverse("instances:rootpasswd", args=[self.instance.id]))
@@ -91,7 +91,7 @@ class SetRootPassTestCase(TestCase):
 
     @patch("instances.views.change_guest")
     @patch.object(Instance, "proxy")
-    def test_same_password_gets_a_different_salt_each_time(self, mock_proxy, gstfsd):
+    def test_same_password_gets_a_different_salt_each_time(self, mock_proxy, change):
         mock_proxy.instance.name.return_value = "root-pass-vm"
         mock_proxy.get_status.return_value = 5
         url = reverse("instances:rootpasswd", args=[self.instance.id])
@@ -99,13 +99,13 @@ class SetRootPassTestCase(TestCase):
         self.client.post(url, {"passwd": "samePassword1"})
         self.client.post(url, {"passwd": "samePassword1"})
 
-        hashes = [c.args[1]["passwd"] for c in gstfsd.call_args_list]
+        hashes = [c.args[1]["passwd"] for c in change.call_args_list]
         self.assertEqual(len(hashes), 2)
         self.assertNotEqual(hashes[0], hashes[1])
 
-    @patch("instances.views.change_guest", side_effect=OperationError("gstfsd error: timed out"))
+    @patch("instances.views.change_guest", side_effect=OperationError("the host timed out"))
     @patch.object(Instance, "proxy")
-    def test_unreachable_gstfsd_is_an_error_message_not_a_crash(self, mock_proxy, gstfsd):
+    def test_unreachable_host_is_an_error_message_not_a_crash(self, mock_proxy, change):
         from accounts.models import UserSSHKey
 
         admin = self.admin
@@ -116,12 +116,12 @@ class SetRootPassTestCase(TestCase):
             with self.subTest(name):
                 response = self.client.post(reverse(f"instances:{name}", args=[self.instance.id]), data)
                 self.assertEqual(response.status_code, 302)
-                self.assertEqual([str(m) for m in get_messages(response.wsgi_request)][-1], "gstfsd error: timed out")
+                self.assertEqual([str(m) for m in get_messages(response.wsgi_request)][-1], "the host timed out")
 
 
 class GuestAgentAccessTestCase(TestCase):
     """A running VM whose guest agent answers gets its root password and SSH
-    key through the agent; gstfsd serves only a shut-off VM."""
+    key through the agent; the host changes only a shut-off one."""
 
     def setUp(self):
         AppSettings.objects.filter(key__startswith="SHOW_ACCESS_").update(value="True")  # the Access forms are on
@@ -130,7 +130,7 @@ class GuestAgentAccessTestCase(TestCase):
 
         self.admin = get_user_model().objects.create_superuser("tests-admin", "admin@example.com", "pw")
         self.client.force_login(self.admin)
-        compute = Compute.objects.create(name="agent-compute", hostname="192.0.2.1", type=1)
+        compute = Compute.objects.create(name="agent-compute", hostname="192.0.2.1", type=2)
         self.instance = Instance.objects.create(compute=compute, name="agent-vm",
                                                 uuid="11111111-2222-3333-4444-555555555555")
         admin = self.admin
@@ -142,9 +142,9 @@ class GuestAgentAccessTestCase(TestCase):
         self.proxy.is_agent_ready.return_value = True
 
     def post(self, name, data):
-        with patch("instances.views.change_guest") as gstfsd:
+        with patch("instances.views.change_guest") as change:
             response = self.client.post(reverse(f"instances:{name}", args=[self.instance.id]), data)
-        gstfsd.assert_not_called()
+        change.assert_not_called()
         return [str(m) for m in get_messages(response.wsgi_request)]
 
     def test_the_agent_sets_the_root_password(self):
@@ -212,7 +212,7 @@ class OsInfoErrorTestCase(TestCase):
     def setUp(self):
         self.admin = get_user_model().objects.create_superuser("tests-admin", "admin@example.com", "pw")
         self.client.force_login(self.admin)
-        compute = Compute.objects.create(name="osinfo-compute", hostname="192.0.2.1", type=1)
+        compute = Compute.objects.create(name="osinfo-compute", hostname="192.0.2.1", type=2)
         self.instance = Instance.objects.create(compute=compute, name="osinfo-vm",
                                                 uuid="22222222-3333-4444-5555-666666666666")
 

@@ -60,7 +60,7 @@ def _authorized(user, pk):
 
 def _proxy(instance):
     c = instance.compute
-    return wvmInstance(c.hostname, c.login, c.password, c.type, instance.name, uuid=instance.uuid)
+    return wvmInstance(c.hostname, c.login, c.type, instance.name, uuid=instance.uuid)
 
 
 def _instance(pk):
@@ -251,7 +251,7 @@ def _finish_clone(op, clone, warning):
     size it charged, until then): the size the form gave, and started if
     asked. It is made either way: a step that fails is a warning of the job."""
     c = Compute.objects.get(pk=op.intent["compute"])
-    proxy = wvmInstance(c.hostname, c.login, c.password, c.type, op.intent["name"], uuid=op.intent["uuid"])
+    proxy = wvmInstance(c.hostname, c.login, c.type, op.intent["name"], uuid=op.intent["uuid"])
     notes = list(warning)
     try:
         if clone.get("vcpu"):
@@ -286,7 +286,7 @@ def _remove_clone_nvram(op):
     if not (path := op.intent.get("nvram_copy")):
         return
     c = Compute.objects.get(pk=op.intent["compute"])
-    host = wvmInstances(c.hostname, c.login, c.password, c.type)
+    host = wvmInstances(c.hostname, c.login, c.type)
     try:
         if os.path.dirname(path) == NVRAM_DIR:  # a volume only of a pool there, which may be none
             host.delete_nvram(os.path.basename(path))
@@ -336,7 +336,7 @@ def vm_outcome(op, owner, volumes, pools=None):
     none of its planned volumes exists either, the job failed and changed nothing.
     The volumes are looked for in the pools named, else in every running pool."""
     c = Compute.objects.get(pk=op.intent["compute"])
-    conn = wvmConnect(c.hostname, c.login, c.password, c.type).wvm
+    conn = wvmConnect(c.hostname, c.login, c.type).wvm
     try:
         conn.lookupByUUIDString(op.intent["uuid"])
     except libvirtError as err:
@@ -1082,7 +1082,7 @@ class CreateInstance(Kind):
         c = get_object_or_404(Compute, pk=data["compute"])
         c.refuse_new_vms()
         check_vm_folder(c, params)
-        conn = wvmCreate(c.hostname, c.login, c.password, c.type)
+        conn = wvmCreate(c.hostname, c.login, c.type)
         cdrom_buses = [bus for bus in conn.get_disk_bus_types(data["arch"], data["machine"]) if bus in CDROM_BUSES]
         if data["name"] in conn.get_instances():
             raise util.OperationError(_("A virtual machine with this name already exists"))
@@ -1180,7 +1180,7 @@ class CreateInstance(Kind):
         c = Compute.objects.get(pk=op.params["compute"])
         check_vm_folder(c, op.params)
         c.refuse_new_vms()  # put in maintenance since the job was queued
-        conn = wvmCreate(c.hostname, c.login, c.password, c.type)
+        conn = wvmCreate(c.hostname, c.login, c.type)
         if op.params["name"] in conn.get_instances():
             raise util.OperationError(_("A virtual machine with this name already exists"))
         if op.params.get("iso"):
@@ -1196,7 +1196,7 @@ class CreateInstance(Kind):
         for cache in data.get("extra_cache_list", []) + data.get("image_cache_list", []):
             _disk_io({"cache_mode": cache})
         c = Compute.objects.get(pk=data["compute"])
-        conn = wvmCreate(c.hostname, c.login, c.password, c.type)
+        conn = wvmCreate(c.hostname, c.login, c.type)
         meta_prealloc = bool(data["meta_prealloc"])
         default_bus = app_settings.INSTANCE_VOLUME_DEFAULT_BUS
         default_disk_format = app_settings.INSTANCE_VOLUME_DEFAULT_FORMAT
@@ -1359,7 +1359,7 @@ def migration_target(instance, target_pk):
 
 def _connect(compute_pk):
     c = Compute.objects.get(pk=compute_pk)
-    return wvmConnect(c.hostname, c.login, c.password, c.type)
+    return wvmConnect(c.hostname, c.login, c.type)
 
 
 def _domain(compute_pk, uuid):
@@ -1385,7 +1385,7 @@ def _remove_copies(op):
     if not op.intent.get("copies"):
         return
     target = Compute.objects.get(pk=op.params["target"])
-    dest = wvmInstances(target.hostname, target.login, target.password, target.type)
+    dest = wvmInstances(target.hostname, target.login, target.type)
     try:
         copies = [{"pool": dest.wvm.storagePoolLookupByName(c["pool"]), "dest": c["dest"]} for c in op.intent["copies"]]
         dest.remove_partial_copies(op.intent["uuid"], copies, util.OperationError("the migration stopped"))
@@ -1681,7 +1681,7 @@ def _removed(op, recovering=False):
     recovery a file already gone was deleted before the worker stopped."""
     Instance.objects.filter(compute_id=op.intent["compute"], uuid=op.intent["uuid"]).delete()
     compute = Compute.objects.get(pk=op.intent["compute"])
-    conn = wvmConnect(compute.hostname, compute.login, compute.password, compute.type)
+    conn = wvmConnect(compute.hostname, compute.login, compute.type)
     notes, kept = [], set()
     for path in op.intent["to_delete"]:
         if path in kept:

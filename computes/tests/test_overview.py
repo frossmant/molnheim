@@ -29,8 +29,8 @@ def text(page, xpath):
 class OverviewTestCase(TestCase):
     def setUp(self):
         self.client.force_login(get_user_model().objects.create_superuser("ov-admin", "ov@example.com", "pw"))
-        self.compute = Compute.objects.create(name="host-one", hostname="192.0.2.1", login="u", password="p",
-                                              type=1, details="rack 4")
+        self.compute = Compute.objects.create(name="host-one", hostname="192.0.2.1", login="u",
+                                              type=2, details="rack 4")
         self.url = reverse("overview", args=[self.compute.id])
 
     def page(self, connected=True, given=GIVEN, pools=(pool("default", 500, 120),)):

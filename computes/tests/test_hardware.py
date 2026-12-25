@@ -33,7 +33,7 @@ PSU | na | Volts | na
 
 class HardwareTests(TestCase):
     def setUp(self):
-        self.host = Compute.objects.create(name="lab", hostname="192.0.2.1", type=2, login="root", password="forbidden", watch_hardware=True)
+        self.host = Compute.objects.create(name="lab", hostname="192.0.2.1", type=2, login="root", watch_hardware=True)
 
     @patch.dict("os.environ", MOLNHEIM_TEMPERATURE_THRESHOLD="75")
     def test_numeric_only(self):

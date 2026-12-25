@@ -16,7 +16,7 @@ from instances.models import Instance
 
 class ClaimAfterPermissionTestCase(TestCase):
     def setUp(self):
-        compute = Compute.objects.create(name="claim-c", hostname="192.0.2.80", login="root", password="", type=1)
+        compute = Compute.objects.create(name="claim-c", hostname="192.0.2.80", login="root", type=2)
         self.vm = Instance.objects.create(compute=compute, name="claim-vm", uuid="aaaaaaaa-0000-0000-0000-000000000081")
         self.claims = []
 

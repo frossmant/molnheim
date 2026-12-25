@@ -17,7 +17,7 @@ class StatusContrastTests(TestCase):
     def setUp(self):
         self.conn = libvirt.open("test:///default")
         self.addCleanup(self.conn.close)
-        self.compute = Compute.objects.create(name="contrast", hostname="localhost", login="", password="", type=4)
+        self.compute = Compute.objects.create(name="contrast", hostname="localhost", login="", type=4)
         self.client.force_login(get_user_model().objects.create_superuser("contrast", "c@example.com", "pw"))
 
     def page(self, name, *args, compute=True):

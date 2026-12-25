@@ -18,7 +18,7 @@ PNG = b"\x89PNG\r\n\x1a\nimage"
 class ScreenTestCase(TestCase):
     def setUp(self):
         self.admin = get_user_model().objects.create_superuser("sc-admin", "sc@example.com", "pw")
-        compute = Compute.objects.create(name="sc-host", hostname="192.0.2.91", login="", password="", type=4)
+        compute = Compute.objects.create(name="sc-host", hostname="192.0.2.91", login="", type=4)
         self.vm = Instance.objects.create(compute=compute, name="sc-vm", uuid="91919191-0000-4000-8000-000000000001")
         self.proxy = MagicMock(**{"screenshot.return_value": ("image/png", PNG)})
         patch.object(Instance, "proxy", property(lambda vm: self.proxy)).start()

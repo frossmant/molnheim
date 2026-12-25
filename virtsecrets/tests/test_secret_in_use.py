@@ -18,7 +18,7 @@ from vrtManager.tests.fakes import CEPH
 
 class SecretInUsePageTests(TestCase):
     def setUp(self):
-        compute = Compute.objects.create(name="secret-use", hostname="localhost", login="", password="", type=4)
+        compute = Compute.objects.create(name="secret-use", hostname="localhost", login="", type=4)
         self.client.force_login(get_user_model().objects.create_superuser("secret-use", "su@example.com", "pw"))
         self.url = reverse("virtsecrets", args=[compute.id])
 

@@ -30,7 +30,7 @@ def inspect_cluster(members):
     pools = set()
     for host in members:
         try:
-            conn = wvmInstances(host.hostname, host.login, host.password, host.type)
+            conn = wvmInstances(host.hostname, host.login, host.type)
         except (libvirtError, OperationError):
             continue  # it is down or busy, which the lists of hosts tell: its storage is not known to be missing
         try:

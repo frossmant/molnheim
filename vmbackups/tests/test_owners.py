@@ -39,7 +39,7 @@ class OwnerTests(TransactionTestCase):
         get_settings()
         self.owner = get_user_model().objects.create_user("bk_owner", password="pw")
         self.owner.user_permissions.add(Permission.objects.get(codename="backup_instances"))
-        self.compute = Compute.objects.create(name="h1", hostname="192.0.2.71", login="u", password="p", type=1)
+        self.compute = Compute.objects.create(name="h1", hostname="192.0.2.71", login="u", type=2)
         self.vm = Instance.objects.create(compute=self.compute, name="vm1", uuid="71717171-0000-4000-8000-000000000001")
         UserInstance.objects.create(user=self.owner, instance=self.vm, is_change=True)
         self.target = BackupTarget.objects.create(name="nfs1", owners=True)
@@ -188,8 +188,8 @@ class OwnerTests(TransactionTestCase):
             from operations.models import Claim
 
             Claim.objects.all().delete()
-            for raw in ({"compute": Compute.objects.create(name="h2", hostname="192.0.2.72", login="u", password="p",
-                                                           type=1).pk}, {"pool": "fast"}):
+            for raw in ({"compute": Compute.objects.create(name="h2", hostname="192.0.2.72", login="u",
+                                                           type=2).pk}, {"pool": "fast"}):
                 with self.assertRaises(PermissionDenied):
                     self.restore(backup, **raw)
             from instances.utils import QuotaExceeded

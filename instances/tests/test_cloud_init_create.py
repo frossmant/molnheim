@@ -31,7 +31,7 @@ class CloudInitCreateTestCase(TransactionTestCase):
         self.admin = get_user_model().objects.create_superuser("ci_admin", "a@example.com", "pw")
         self.client.force_login(self.admin)
         UserSSHKey.objects.create(user=self.admin, keyname="laptop", keypublic="ssh-ed25519 AAAA laptop")
-        self.compute = Compute.objects.create(name="ci-c", hostname="192.0.2.41", login="root", password="", type=1)
+        self.compute = Compute.objects.create(name="ci-c", hostname="192.0.2.41", login="root", type=2)
         patcher = patch("instances.jobs.wvmCreate")
         self.conn = patcher.start().return_value
         self.addCleanup(patcher.stop)

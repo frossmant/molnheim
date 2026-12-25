@@ -54,7 +54,7 @@ def days():
 
 
 def connection(compute):
-    return wvmConnect(compute.hostname, compute.login, compute.password, compute.type)
+    return wvmConnect(compute.hostname, compute.login, compute.type)
 
 
 def put(op, instance, proxy, files):

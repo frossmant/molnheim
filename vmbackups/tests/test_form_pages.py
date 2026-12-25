@@ -23,7 +23,7 @@ class FormPageTests(TestCase):
 
         from computes.models import Compute
 
-        host = Compute.objects.create(name="fp-host", hostname="192.0.2.12", login="", password="", type=4)
+        host = Compute.objects.create(name="fp-host", hostname="192.0.2.12", login="", type=4)
         xml = lambda kind: SimpleNamespace(XMLDesc=lambda flags: f"<pool type='{kind}'/>")
         pools = {"nfs": (xml("netfs"), "/n"), "local": (xml("dir"), "/l"), "disk": (xml("fs"), "/f")}
         with patch("vmbackups.views.wvmConnect") as connect:

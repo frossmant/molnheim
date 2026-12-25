@@ -18,8 +18,8 @@ class IndexHostAlertTests(TestCase):
     def setUp(self):
         User = get_user_model()
         self.user = User.objects.create_user(username="tenant", password="pwd")
-        self.mine = Compute.objects.create(name="mine-host", hostname="198.51.100.1", type=1, login="u", password="p")
-        self.other = Compute.objects.create(name="other-host", hostname="198.51.100.2", type=1, login="u", password="p")
+        self.mine = Compute.objects.create(name="mine-host", hostname="198.51.100.1", type=2, login="u")
+        self.other = Compute.objects.create(name="other-host", hostname="198.51.100.2", type=2, login="u")
         vm = Instance.objects.create(compute=self.mine, name="tenant-vm", uuid="11111111-1111-1111-1111-111111111111")
         UserInstance.objects.create(instance=vm, user=self.user)
 

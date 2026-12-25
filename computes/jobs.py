@@ -380,12 +380,12 @@ class StartElsewhere(Kind):
         ctx.set_phase(gettext_noop("Checking that it runs nowhere"))
         since = lost.refuse_alive(vm.compute)
         xml = lost.ready(vm, lost.latest_xml(vm), target, since)
-        tpm = lost.tpm_of_backup(wvmConnect(target.hostname, target.login, target.password, target.type), target, vm.uuid) if "<tpm" in xml else {}
+        tpm = lost.tpm_of_backup(wvmConnect(target.hostname, target.login, target.type), target, vm.uuid) if "<tpm" in xml else {}
         power = getattr(vm.compute, "power", None)
         autostart = power is not None and vm.uuid in power.autostart
         ctx.record_intent(starting=True)
         ctx.set_phase(gettext_noop("Starting the VM"))
-        conn = wvmConnect(target.hostname, target.login, target.password, target.type)
+        conn = wvmConnect(target.hostname, target.login, target.type)
         if "<tpm" in xml:
             lost.put_tpm(conn, vm.uuid, tpm)
         dom = conn.wvm.defineXML(xml)
@@ -418,7 +418,7 @@ class StartElsewhere(Kind):
             return failed
         target = Compute.objects.get(pk=op.params["target"])
         try:
-            dom = wvmConnect(target.hostname, target.login, target.password, target.type).wvm.lookupByUUIDString(op.intent["uuid"])
+            dom = wvmConnect(target.hostname, target.login, target.type).wvm.lookupByUUIDString(op.intent["uuid"])
         except libvirtError as err:
             if err.get_error_code() != VIR_ERR_NO_DOMAIN:
                 raise

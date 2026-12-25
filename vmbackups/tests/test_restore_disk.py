@@ -34,7 +34,7 @@ class RestoreDiskTests(TransactionTestCase):
     def setUp(self):
         get_settings()
         self.admin = get_user_model().objects.create_superuser("rd_admin", "a@example.com", "pw")
-        self.compute = Compute.objects.create(name="h1", hostname="192.0.2.61", login="u", password="p", type=1)
+        self.compute = Compute.objects.create(name="h1", hostname="192.0.2.61", login="u", type=2)
         self.target = BackupTarget.objects.create(name="nfs1")
         BackupTargetPool.objects.create(target=self.target, compute=self.compute, pool="b1", pool_uuid="u")
         self.backup = Backup.objects.create(target=self.target, vm_uuid="61616161-0000-4000-8000-000000000001",

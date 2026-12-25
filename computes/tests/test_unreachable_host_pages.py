@@ -20,7 +20,7 @@ EMPTY = {
 
 class UnreachableHostPagesTestCase(TestCase):
     def setUp(self):
-        self.compute = Compute.objects.create(name="c", hostname="192.0.2.10", login="u", password="p", type=1)
+        self.compute = Compute.objects.create(name="c", hostname="192.0.2.10", login="u", type=2)
         self.client.force_login(User.objects.create_superuser("hostadmin", "hostadmin@example.com", "pw"))
 
     def test_the_connection_error_shows_without_an_empty_list(self):

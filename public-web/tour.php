@@ -31,7 +31,7 @@ $parts = [
     ],
     'Run the panel' => [
         'administration' => ['Administration', 'All of it in one place, at the side of the page you are on.', 'The settings of the panel, open at the side of the dashboard'],
-        'host' => ['Add a host', 'One form for SSH, TCP and TLS. It opens beside the list, and you can test an SSH connection before you save.', 'The form for a new host beside the list of hosts'],
+        'host' => ['Add a host', 'The panel needs an address and an SSH user. The form opens beside the list, and you can test the connection before you save.', 'The form for a new host beside the list of hosts'],
         'network' => ['A new network', 'Pick how the VMs reach the outside, and Molnheim fills in the rest it can. Storage pools and interfaces work the same way.', 'The form for a new NAT network at the side of the networks of a host'],
         'roles' => ['Roles', 'Use the ones that come with Molnheim, or make your own.', 'The list of roles and what each may do'],
     ],

@@ -46,7 +46,7 @@ class Base(TestCase):
     def setUp(self):
         self.admin = get_user_model().objects.create_superuser("a-admin", "a@example.com", "pw")
         self.client.force_login(self.admin)
-        self.hosts = [Compute.objects.create(name=f"h{i}", hostname=f"192.0.2.{i}", type=4, login="root", password="x",
+        self.hosts = [Compute.objects.create(name=f"h{i}", hostname=f"192.0.2.{i}", type=4, login="root",
                                              customer="C", datacenter="S", cluster="K") for i in (1, 2)]
         self.cluster = Cluster.objects.get_or_create(datacenter="S", customer="C", name="K")[0]
         self.vms = [Instance.objects.create(compute=self.hosts[0], name=f"dc{i}", uuid=f"dc{i}") for i in (1, 2)]

@@ -124,8 +124,8 @@ class wvmNWFilter(wvmNWFilters):
     while a VM uses it, and refuses for XML it cannot parse or apply to the
     running VMs' interfaces."""
 
-    def __init__(self, host, login, passwd, conn, nwfiltername):
-        wvmNWFilters.__init__(self, host, login, passwd, conn)
+    def __init__(self, host, login, conn, nwfiltername):
+        wvmNWFilters.__init__(self, host, login, conn)
         self.nwfilter = self.get_nwfilter(nwfiltername)
 
     @cached_property

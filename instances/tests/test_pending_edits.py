@@ -26,7 +26,7 @@ def disk(dev, cache, serial):
 class PendingEditsTestCase(TestCase):
     def setUp(self):
         self.client.force_login(get_user_model().objects.create_superuser("pe-admin", "pe@example.com", "x"))
-        compute = Compute.objects.create(name="pe", hostname="127.0.0.1:1", login="root", password="", type=1)
+        compute = Compute.objects.create(name="pe", hostname="127.0.0.1:1", login="root", type=2)
         self.instance = Instance.objects.create(compute=compute, name="pe-vm", uuid="aaaaaaaa-1111-2222-3333-444444444444")
 
     def page(self, live=(), config=(), nics=((), ()), status=1, tpm_model="tpm-crb", **getters):
@@ -248,12 +248,10 @@ class PendingEditsTestCase(TestCase):
         self.assertEqual(self.page(status=1, **reachable).xpath(caption), "Live Open console")
         self.assertEqual(self.page(status=3, **reachable).xpath(caption), "Suspended Open console")  # its last picture
         self.assertFalse(self.page(status=5, **reachable).xpath(screen))
-        # a console the panel cannot open (loopback VNC on a TCP host, SPICE): the screen alone, not a button
-        for console in ({**reachable, "get_console_listener_addr": ("127.0.0.1", "127.0.0.1")},
-                        {**reachable, "get_console_type": ("spice", "spice")}):
-            (element,) = self.page(**console).xpath(screen)
-            self.assertEqual((element.tag, element.get("data-window")), ("div", None))
-            self.assertNotIn("Open console", element.text_content())
+        # a console the panel cannot open (SPICE): the screen alone, not a button
+        (element,) = self.page(**{**reachable, "get_console_type": ("spice", "spice")}).xpath(screen)
+        self.assertEqual((element.tag, element.get("data-window")), ("div", None))
+        self.assertNotIn("Open console", element.text_content())
 
     def test_the_clone_form_lists_the_persistent_devices(self):
         nic = {"type": "network", "mac": "52:54:10:00:00:01", "nic": "default", "state": "up", "model": "virtio",

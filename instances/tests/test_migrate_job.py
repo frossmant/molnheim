@@ -27,8 +27,8 @@ UUID = "31313131-4242-5353-6464-757575757575"
 class MigrateJobTestCase(TransactionTestCase):
     def setUp(self):
         get_settings()
-        self.source = Compute.objects.create(cluster="lab", name="mig-src", hostname="192.0.2.50", login="root", password="", type=1)
-        self.dest = Compute.objects.create(cluster="lab", name="mig-dst", hostname="192.0.2.51", login="root", password="", type=1)
+        self.source = Compute.objects.create(cluster="lab", name="mig-src", hostname="192.0.2.50", login="root", type=2)
+        self.dest = Compute.objects.create(cluster="lab", name="mig-dst", hostname="192.0.2.51", login="root", type=2)
         self.vm = Instance.objects.create(compute=self.source, name="mig-vm", uuid=UUID)
         self.client.force_login(get_user_model().objects.create_superuser("mig_admin", "a@example.com", "pw"))
         proxy = MagicMock()
@@ -301,8 +301,8 @@ class MigrateJobTestCase(TransactionTestCase):
         self.assertEqual(self.client.get(reverse("instances:migrate_plan", args=[self.vm.pk])).status_code, 404)
 
     def test_the_destinations_that_cannot_be_chosen(self):
-        down = Compute.objects.create(cluster="lab", name="mig-down", hostname="192.0.2.52", login="root", password="", type=1)
-        alias = Compute.objects.create(cluster="lab", name="mig-alias", hostname="192.0.2.53", login="root", password="", type=1)
+        down = Compute.objects.create(cluster="lab", name="mig-down", hostname="192.0.2.52", login="root", type=2)
+        alias = Compute.objects.create(cluster="lab", name="mig-alias", hostname="192.0.2.53", login="root", type=2)
         Instance.proxy.host_uuid.return_value = "aaaaaaaa-0000-0000-0000-000000000050"
         # the alias is the source host under another record: the same libvirt host UUID
         uuids = {alias.pk: "aaaaaaaa-0000-0000-0000-000000000050"}

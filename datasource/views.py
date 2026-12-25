@@ -115,7 +115,7 @@ def get_vdi_url(request, compute_id, vname):
 
     try:
         conn = wvmInstance(
-            compute.hostname, compute.login, compute.password, compute.type, vname, uuid=instance.uuid
+            compute.hostname, compute.login, compute.type, vname, uuid=instance.uuid
         )
 
         fqdn = get_hostname_by_ip(compute.hostname) or compute.hostname

@@ -78,7 +78,7 @@ class Reader:
             found = True
             row = self.backup.target.pool_on(host)
             try:
-                pool = target_pool(wvmConnect(host.hostname, host.login, host.password, host.type), row.pool, row.pool_uuid)
+                pool = target_pool(wvmConnect(host.hostname, host.login, host.type), row.pool, row.pool_uuid)
                 yield host, [(pool.storageVolLookupByName(disk.volume).path(), disk.format or "raw") for disk in self.files]
             except (libvirtError, OperationError):
                 continue

@@ -20,7 +20,7 @@ class ClientTests(TestCase):
     def setUp(self):
         self.admin = User.objects.create_superuser("clientadmin", "client@example.com", "x")
         self.user = User.objects.create_user("clientuser")
-        self.host = Compute.objects.create(name="private-host", hostname="192.0.2.1", type=4, login="root", password="hidden")
+        self.host = Compute.objects.create(name="private-host", hostname="192.0.2.1", type=4, login="root")
         self.vm = Instance.objects.create(compute=self.host, name="private-vm", uuid="00000000-0000-4000-8000-000000000001")
         HostSample.objects.create(compute=self.host, online=True, cpu=27, hardware={"tuned": "virtual-host"})
         self.base = f"/api/v1/computes/{self.host.pk}/"

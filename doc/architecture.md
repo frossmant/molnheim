@@ -34,8 +34,8 @@ browser ── nginx :80 (:443 with your TLS)
 worker (manage.py run_worker)  long operations, one per installation
 backup (manage.py backup)      daily, from cron in Docker
 
-Django, worker, novncd, socketiod ── libvirt (TCP, SSH, TLS or local socket) ── compute hosts
-panel ── gstfsd on a compute reached over TCP or TLS, optional; over SSH the panel needs no service (root password and SSH key of a shut-off VM), port 16510 (HMAC-signed requests; loopback only unless set up for a remote panel)
+Django, worker, novncd, socketiod ── libvirt (SSH, or the local socket) ── compute hosts
+panel ── SSH ── compute hosts: hardware, disk uploads, BMC, and libguestfs for the root password and SSH key of a shut-off VM (`instances/guest_disk.py`)
 ```
 
 Supervisor runs nginx, Gunicorn, both console services, the worker and cron in the panel container. The optional guest filesystem service runs on the compute host.
@@ -47,7 +47,7 @@ Supervisor runs nginx, Gunicorn, both console services, the worker and cron in t
 | `accounts` | users' VM permissions (`UserInstance`), quotas (`UserAttributes`), SSH keys, API tokens, OTP, login |
 | `admin` | users, groups and their permissions pages, the Tags and Logs pages |
 | `appsettings` | settings stored in the database, themes, `manage.py backup` |
-| `computes` | compute hosts (`Compute`: hostname, type, login, password, gstfsd key, migration address, maintenance), tags (`Tag`) of VMs and hosts, host overview and capacity, Bulk Migrate and Balance |
+| `computes` | compute hosts (`Compute`: hostname, type, login, migration address, maintenance), tags (`Tag`) of VMs and hosts, host overview and capacity, Bulk Migrate and Balance |
 | `instances` | VMs (`Instance`: compute, name, UUID), flavors, removed-VM records (`InstanceTombstone`), the VM pages and their jobs |
 | `storages`, `networks`, `interfaces`, `nwfilters`, `virtsecrets` | the host's pools and volumes, networks, interfaces, network filters and secrets, read from libvirt |
 | `nodedevs` | the host's PCI and USB devices and which VM has them |

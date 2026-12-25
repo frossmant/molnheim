@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Molnheim 0.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 13:44+0000\n"
+"POT-Creation-Date: 2026-12-25 14:47+0000\n"
 "PO-Revision-Date: 2026-12-22 20:52+0100\n"
 "Last-Translator: Molnheim\n"
 "Language-Team: sv\n"
@@ -316,7 +316,7 @@ msgstr "Kan ändra lösenord"
 
 #: accounts/models.py:142 accounts/models.py:245 appsettings/models.py:12
 #: computes/models.py:38 computes/models.py:161 instances/models.py:58
-#: instances/models.py:873
+#: instances/models.py:872
 msgid "name"
 msgstr "namn"
 
@@ -746,49 +746,49 @@ msgstr "Extra behörigheter"
 msgid "Template editor"
 msgstr "Mallredigerare"
 
-#: accounts/setup.py:33
+#: accounts/setup.py:32
 msgid "Setup token"
 msgstr "Installationskod"
 
-#: accounts/setup.py:34
+#: accounts/setup.py:33
 msgid "Panel hostname or IPv4 address"
 msgstr "Panelens värdnamn eller IPv4-adress"
 
-#: accounts/setup.py:36
+#: accounts/setup.py:35
 msgid "Time zone"
 msgstr "Tidszon"
 
-#: accounts/setup.py:37
+#: accounts/setup.py:36
 msgid "KVM hostname or IPv4 address"
 msgstr "KVM-värdens namn eller IPv4-adress"
 
-#: accounts/setup.py:39 computes/templates/computes/diagnostics.html:19
-#: computes/templates/computes/form.html:30
+#: accounts/setup.py:38 computes/forms.py:100
+#: computes/templates/computes/diagnostics.html:19
 msgid "SSH user"
 msgstr "SSH-användare"
 
-#: accounts/setup.py:53
+#: accounts/setup.py:52
 msgid "Verify the SSH host key and login or leave this field empty."
 msgstr ""
 "Kontrollera värdens SSH-nyckel och inloggningen, eller lämna fältet tomt."
 
-#: accounts/setup.py:59
+#: accounts/setup.py:58
 msgid "This host is already registered. Leave this field empty."
 msgstr "Värden är redan registrerad. Lämna fältet tomt."
 
-#: accounts/setup.py:93
+#: accounts/setup.py:91
 msgid "single sign-on"
 msgstr "enkel inloggning"
 
-#: accounts/setup.py:115
+#: accounts/setup.py:113
 msgid "Check the setup token and try again."
 msgstr "Kontrollera installationskoden och försök igen."
 
-#: accounts/setup.py:121
+#: accounts/setup.py:119
 msgid "Setup complete. Sign in with your new administrator account."
 msgstr "Installationen är klar. Logga in med ditt nya administratörskonto."
 
-#: accounts/setup.py:124
+#: accounts/setup.py:122
 msgid "The account or host already exists. Review your settings."
 msgstr "Kontot eller värden finns redan. Se över dina inställningar."
 
@@ -1049,7 +1049,7 @@ msgstr "Logga ut"
 #: admin/templates/admin/role_form.html:61
 #: admin/templates/admin/user_form.html:137
 #: admin/templates/admin/user_password_form.html:48
-#: computes/templates/computes/form.html:79
+#: computes/templates/computes/form.html:65
 #: console/templates/console-vnc.html:83
 #: instances/templates/add_instance_cdrom.html:38
 #: instances/templates/add_instance_network_block.html:55
@@ -1558,7 +1558,7 @@ msgstr "I mörkt läge"
 #: accounts/templates/profile.html:69 accounts/templates/profile.html:79
 #: accounts/templates/profile.html:109
 #: appsettings/templates/appsettings.html:92
-#: computes/templates/computes/form.html:80
+#: computes/templates/computes/form.html:66
 #: computes/templates/computes/sensor.html:20
 #: instances/templates/instances/cloud_template.html:11
 #: instances/templates/instances/edit_instance_volume.html:113
@@ -2119,7 +2119,7 @@ msgid "Memory"
 msgstr "Minne"
 
 #: admin/forms.py:340 computes/templates/computes/hardware.html:25
-#: instances/drift.py:13 instances/forms.py:172 instances/models.py:340
+#: instances/drift.py:13 instances/forms.py:172 instances/models.py:339
 #: instances/templates/create_instance_w2.html:143
 #: instances/templates/create_instance_w2.html:145
 #: instances/templates/create_steps.html:11
@@ -2194,7 +2194,7 @@ msgstr ""
 "till senare."
 
 #: admin/templates/admin/group_form.html:79 appsettings/views.py:81
-#: computes/templates/computes/form.html:38 instances/forecast.py:446
+#: computes/templates/computes/form.html:27 instances/forecast.py:446
 #: instances/forecast.py:498 instances/forecast.py:556 instances/heatmap.py:50
 #: instances/levels.py:151 instances/levels.py:152 instances/levels.py:166
 msgid "Default"
@@ -2390,7 +2390,7 @@ msgid "Jobs"
 msgstr "Jobb"
 
 #: admin/templates/admin/health.html:22 admin/templates/admin/log_result.html:2
-#: admin/views.py:549 instances/models.py:970 logs/views.py:20
+#: admin/views.py:549 instances/models.py:969 logs/views.py:20
 #: operations/templates/notify/sent.html:13
 #: operations/templates/notify/sent.html:20
 #: operations/templates/operations/job.html:163 operations/views.py:87
@@ -2431,7 +2431,7 @@ msgstr "Ledigt utrymme"
 #: instances/templates/instances/overview.html:33
 #: instances/templates/instances/own_hardware_tab.html:8
 #: instances/templates/instances/vm_list.html:72
-#: instances/views/__init__.py:739 logs/views.py:20
+#: instances/views/__init__.py:738 logs/views.py:20
 #: networks/templates/cluster_networks.html:31 storages/sharing.py:418
 #: templates/fleet_tree.html:46
 msgid "Unknown"
@@ -2538,7 +2538,6 @@ msgstr ""
 
 #: admin/templates/admin/role_form.html:24
 #: admin/templates/admin/role_list.html:34
-#: computes/templates/computes/form.html:61
 #: instances/templates/instances/edit_instance_volume.html:83
 #: instances/templates/instances/network_tab.html:96
 #: networks/templates/networks.html:35
@@ -3941,7 +3940,7 @@ msgstr "värde"
 msgid "choices"
 msgstr "alternativ"
 
-#: appsettings/models.py:16 instances/models.py:874
+#: appsettings/models.py:16 instances/models.py:873
 msgid "description"
 msgstr "beskrivning"
 
@@ -4089,7 +4088,7 @@ msgstr "Administration"
 #: instances/templates/vm_busy.html:24 instances/templates/vm_busy.html:52
 #: molnheim/common_tags.py:48 patches/templates/patches/index.html:15
 #: templates/dock.html:29 templates/tuning_checks.html:10
-#: vmbackups/views.py:731
+#: vmbackups/views.py:730
 msgid "Settings"
 msgstr "Inställningar"
 
@@ -4197,7 +4196,7 @@ msgstr "Jobb och historik"
 msgid "History"
 msgstr "Historik"
 
-#: appsettings/views.py:72 computes/forms.py:110
+#: appsettings/views.py:72
 msgid "Login"
 msgstr "Inloggning"
 
@@ -4367,7 +4366,7 @@ msgid ""
 msgstr ""
 "Värden släpper inte in panelen över SSH. Använd Testa SSH-anslutning först."
 
-#: computes/bmc.py:116 computes/templates/computes/form.html:72
+#: computes/bmc.py:116 computes/templates/computes/form.html:58
 msgid ""
 "The host has neither ipmitool nor ipmiutil. Install one of them, or write the"
 " address yourself."
@@ -4409,13 +4408,13 @@ msgstr "Klusterlagring"
 msgid "Storage pool"
 msgstr "Lagringspool"
 
-#: computes/diagnostics.py:24 computes/models.py:436
+#: computes/diagnostics.py:24 computes/models.py:418
 msgid "Check the SSH login, authorized key and libvirt permissions."
 msgstr ""
 "Kontrollera SSH-inloggningen, den auktoriserade nyckeln och libvirt-"
 "behörigheterna."
 
-#: computes/diagnostics.py:26 computes/models.py:437
+#: computes/diagnostics.py:26 computes/models.py:419
 msgid "Verify the host fingerprint and review known_hosts."
 msgstr "Verifiera värdens fingeravtryck och granska known_hosts."
 
@@ -4448,36 +4447,11 @@ msgstr ""
 "En ny tagg: bokstäverna a-z, siffror, punkter, bindestreck och understreck, "
 "med en bokstav eller siffra först; högst 12 tecken"
 
-#: computes/forms.py:79
-msgid "libvirt over SSH, with the panel's SSH key"
-msgstr "libvirt över SSH, med panelens SSH-nyckel"
-
-#: computes/forms.py:80
-msgid "libvirt over TCP, with a SASL login"
-msgstr "libvirt över TCP, med SASL-inloggning"
-
-#: computes/forms.py:81
-msgid "libvirt over TLS, with certificates"
-msgstr "libvirt över TLS, med certifikat"
-
-#: computes/forms.py:84 storages/templates/shared_pools.html:57
-#: storages/views.py:203
-msgid "Local"
-msgstr "Lokalt"
-
-#: computes/forms.py:84
-msgid "the libvirt of the host the panel runs on, by its socket"
-msgstr "libvirt på värden som panelen kör på, via dess socket"
-
-#: computes/forms.py:102
-msgid "Connection type"
-msgstr "Anslutningstyp"
-
-#: computes/forms.py:103
+#: computes/forms.py:93
 msgid "FQDN/IP"
 msgstr "FQDN/IP"
 
-#: computes/forms.py:104 computes/templates/computes/balance.html:51
+#: computes/forms.py:94 computes/templates/computes/balance.html:51
 #: computes/views.py:279 instances/export.py:69 instances/export.py:106
 #: instances/forecast.py:477 instances/rules.py:201
 #: instances/templates/instances/overview_tab.html:47
@@ -4488,8 +4462,8 @@ msgstr "FQDN/IP"
 msgid "Cluster"
 msgstr "Kluster"
 
-#: computes/forms.py:104 computes/templates/computes/form.html:37
-#: computes/templates/computes/form.html:40
+#: computes/forms.py:94 computes/templates/computes/form.html:26
+#: computes/templates/computes/form.html:29
 #: instances/templates/create_instance_w2.html:123 molnheim/bootstrap.py:21
 #: molnheim/bootstrap.py:23 storages/templates/create_stg_block.html:116
 #: storages/templates/shared_pools.html:50
@@ -4497,26 +4471,22 @@ msgstr "Kluster"
 msgid "Choose…"
 msgstr "Välj…"
 
-#: computes/forms.py:110
-msgid "SASL password"
-msgstr "SASL-lösenord"
-
-#: computes/forms.py:110 instances/templates/instances/clone_tab.html:135
+#: computes/forms.py:100 instances/templates/instances/clone_tab.html:135
 #: instances/templates/instances/settings_tab.html:455
 #: instances/templates/instances/snapshots_tab.html:28
 #: instances/templates/instances/snapshots_tab.html:75
 msgid "Description"
 msgstr "Beskrivning"
 
-#: computes/forms.py:111
+#: computes/forms.py:101
 msgid "Shown on the hosts list"
 msgstr "Visas på värdlistan"
 
-#: computes/forms.py:129
+#: computes/forms.py:120
 msgid "Stored, leave empty to keep"
 msgstr "Sparat, lämna tomt för att behålla"
 
-#: computes/forms.py:156 computes/hostpower.py:218
+#: computes/forms.py:141 computes/hostpower.py:218
 msgid "Write the password again for another BMC."
 msgstr "Skriv lösenordet igen för en annan BMC."
 
@@ -4595,7 +4565,7 @@ msgid ""
 msgstr ""
 "Arbetsprocessen stoppades innan värden sågs bli klar. Titta till värden."
 
-#: computes/hostpower.py:211 computes/hostpower.py:237
+#: computes/hostpower.py:211 computes/hostpower.py:235
 msgid "the host"
 msgstr "värden"
 
@@ -4611,11 +4581,7 @@ msgstr "BMC:n svarar: värden är på."
 msgid "The BMC answers: the host is switched off."
 msgstr "BMC:n svarar: värden är avstängd."
 
-#: computes/hostpower.py:236
-msgid "Only a host reached over SSH can be asked."
-msgstr "Bara en värd som nås över SSH kan tillfrågas."
-
-#: computes/hostpower.py:242
+#: computes/hostpower.py:240
 #, python-format
 msgid ""
 "The host's BMC has the address %(address)s. Write its password: no BMC tells "
@@ -4624,7 +4590,7 @@ msgstr ""
 "Värdens BMC har adressen %(address)s. Skriv dess lösenord: det talar ingen "
 "BMC om."
 
-#: computes/hostpower.py:244
+#: computes/hostpower.py:242
 msgid "It got the address by DHCP: give it a fixed one, or it may change."
 msgstr "Den fick adressen via DHCP: ge den en fast, annars kan den ändras."
 
@@ -5001,18 +4967,14 @@ msgid "login"
 msgstr "inloggning"
 
 #: computes/models.py:164
-msgid "password"
-msgstr "lösenord"
-
-#: computes/models.py:165
 msgid "details"
 msgstr "detaljer"
 
-#: computes/models.py:168
+#: computes/models.py:167
 msgid "migration address"
 msgstr "migreringsadress"
 
-#: computes/models.py:174
+#: computes/models.py:173
 msgid ""
 "IP address or host name the other hosts send migrating VMs to; empty: the "
 "address the panel reaches the host at"
@@ -5020,11 +4982,11 @@ msgstr ""
 "IP-adress eller värdnamn som de andra värdarna skickar migrerande VM:ar till;"
 " tomt: adressen panelen når värden på"
 
-#: computes/models.py:179
+#: computes/models.py:178
 msgid "encrypt migrations (TLS)"
 msgstr "kryptera migreringar (TLS)"
 
-#: computes/models.py:182
+#: computes/models.py:181
 msgid ""
 "A VM migrating between two hosts that both have this sends its memory and "
 "disks over TLS; each host needs QEMU's certificates in /etc/pki/qemu"
@@ -5032,24 +4994,11 @@ msgstr ""
 "En VM som migreras mellan två värdar som båda har detta skickar minne och "
 "diskar över TLS; varje värd behöver QEMU:s certifikat i /etc/pki/qemu"
 
-#: computes/models.py:187 computes/templates/computes/form.html:61
-msgid "gstfsd key"
-msgstr "gstfsd-nyckel"
-
-#: computes/models.py:193
-msgid ""
-"GSTFSD_KEY in the host's /etc/default/molnheim-gstfsd: the panel sets the "
-"root password and SSH key of a shut-off VM with it; empty: they cannot be set"
-" there"
-msgstr ""
-"GSTFSD_KEY i värdens /etc/default/molnheim-gstfsd: med den anger panelen "
-"rootlösenord och SSH-nyckel för en avstängd VM; tomt: de kan inte anges där"
-
-#: computes/models.py:211
+#: computes/models.py:198
 msgid "read its hardware over SSH"
 msgstr "läs värdens hårdvara över SSH"
 
-#: computes/models.py:213
+#: computes/models.py:200
 msgid ""
 "Temperatures, fans, disks and power supplies, its limit for unwritten data, "
 "and the live statistics. Only for SSH hosts. The panel runs fixed commands "
@@ -5059,11 +5008,11 @@ msgstr ""
 "data, och realtidsstatistiken. Endast för SSH-värdar. Panelen kör fasta "
 "kommandon som bara läser och ändrar ingenting"
 
-#: computes/models.py:220
+#: computes/models.py:207
 msgid "BMC address"
 msgstr "BMC-adress"
 
-#: computes/models.py:221
+#: computes/models.py:208
 msgid ""
 "Of the host's management controller (IPMI). The panel asks it whether the "
 "host is on, and can switch its power off before the VMs of a lost host start "
@@ -5072,29 +5021,29 @@ msgstr ""
 "Till värdens styrkrets (IPMI). Panelen frågar den om värden är på, och kan "
 "slå av strömmen innan en förlorad värds VM:ar startas någon annanstans"
 
-#: computes/models.py:222
+#: computes/models.py:209
 msgid "BMC login"
 msgstr "BMC-inloggning"
 
-#: computes/models.py:223
+#: computes/models.py:210
 msgid "BMC password"
 msgstr "BMC-lösenord"
 
-#: computes/models.py:243 instances/models.py:68
+#: computes/models.py:230 instances/models.py:68
 msgid "tags"
 msgstr "taggar"
 
-#: computes/models.py:268 computes/reach.py:43
+#: computes/models.py:255 computes/reach.py:43
 #: instances/templates/instances/migrate_tab.html:51
 msgid "Live migration requires both hosts to be in the same cluster."
 msgstr "Livemigrering kräver att båda värdarna är i samma kluster."
 
-#: computes/models.py:275 computes/templates/computes/instances.html:17
+#: computes/models.py:262 computes/templates/computes/instances.html:17
 #, python-format
 msgid "%(compute)s is in maintenance: no new VM or migration comes to it"
 msgstr "%(compute)s är i underhåll: ingen ny VM eller migrering tas emot"
 
-#: computes/models.py:283
+#: computes/models.py:270
 #, python-format
 msgid ""
 "%(compute)s is in maintenance: its VMs cannot be started there; migrate the "
@@ -5103,12 +5052,12 @@ msgstr ""
 "%(compute)s är i underhåll: dess VM:ar kan inte startas där; migrera VM:en "
 "för att starta den på en annan värd"
 
-#: computes/models.py:446
+#: computes/models.py:428
 #, python-format
 msgid "This host is already added as %(name)s"
 msgstr "Värden är redan tillagd som %(name)s"
 
-#: computes/models.py:449
+#: computes/models.py:431
 #, python-format
 msgid ""
 "The panel cannot reach the host to tell that its VMs are there: %(error)s"
@@ -5116,7 +5065,7 @@ msgstr ""
 "Panelen når inte värden och kan inte avgöra om dess VM:ar finns där: "
 "%(error)s"
 
-#: computes/models.py:456
+#: computes/models.py:438
 msgid ""
 "The host its VMs are on is not known yet: change the connection when the "
 "panel has reached the host at its current one"
@@ -5124,7 +5073,7 @@ msgstr ""
 "Det är ännu inte känt vilken värd dess VM:ar finns på: ändra anslutningen när"
 " panelen har nått värden på den nuvarande"
 
-#: computes/models.py:459
+#: computes/models.py:441
 msgid "This is another host than the one its VMs are on: add it as a new host"
 msgstr ""
 "Detta är en annan värd än den VM:arna finns på: lägg till den som en ny värd"
@@ -6130,15 +6079,16 @@ msgstr "Lägg till värd"
 msgid "Edit host: %(name)s"
 msgstr "Redigera värd: %(name)s"
 
-#: computes/templates/computes/form.html:30
-msgid "SASL login"
-msgstr "SASL-inloggning"
+#: computes/templates/computes/form.html:18
+msgid ""
+"This is the machine the panel runs on. It is reached by libvirt's socket."
+msgstr "Det här är maskinen som panelen körs på. Den nås via libvirts socket."
 
-#: computes/templates/computes/form.html:34
+#: computes/templates/computes/form.html:23
 msgid "Place in the inventory"
 msgstr "Plats i inventeringen"
 
-#: computes/templates/computes/form.html:36 computes/views.py:279
+#: computes/templates/computes/form.html:25 computes/views.py:279
 #: instances/export.py:69 instances/export.py:106 instances/forecast.py:477
 #: instances/rules.py:202 instances/workspace.py:146 instances/workspace.py:480
 #: templates/health_filters.html:18 templates/placement.html:57
@@ -6146,7 +6096,7 @@ msgstr "Plats i inventeringen"
 msgid "Organization"
 msgstr "Organisation"
 
-#: computes/templates/computes/form.html:39 computes/views.py:279
+#: computes/templates/computes/form.html:28 computes/views.py:279
 #: instances/export.py:69 instances/export.py:106 instances/forecast.py:477
 #: instances/workspace.py:147 instances/workspace.py:480
 #: templates/placement.html:3 templates/placement.html:58
@@ -6154,15 +6104,15 @@ msgstr "Organisation"
 msgid "Site"
 msgstr "Plats"
 
-#: computes/templates/computes/form.html:44
+#: computes/templates/computes/form.html:33
 msgid "This site has no cluster yet."
 msgstr "Platsen har inget kluster än."
 
-#: computes/templates/computes/form.html:45
+#: computes/templates/computes/form.html:34
 msgid "New organization, site or cluster"
 msgstr "Ny organisation, plats eller nytt kluster"
 
-#: computes/templates/computes/form.html:57
+#: computes/templates/computes/form.html:46
 #: instances/templates/create_instance_w2.html:235
 #: instances/templates/create_instance_w2.html:279
 #: instances/templates/create_instance_w2.html:314
@@ -6173,39 +6123,35 @@ msgstr "Ny organisation, plats eller nytt kluster"
 msgid "Advanced"
 msgstr "Avancerat"
 
-#: computes/templates/computes/form.html:59
+#: computes/templates/computes/form.html:48
 msgid "Migration address"
 msgstr "Migreringsadress"
 
-#: computes/templates/computes/form.html:59
+#: computes/templates/computes/form.html:48
 msgid "the host name"
 msgstr "värdnamnet"
 
-#: computes/templates/computes/form.html:60
+#: computes/templates/computes/form.html:49
 msgid "migrations over TLS"
 msgstr "migreringar över TLS"
 
-#: computes/templates/computes/form.html:61
-msgid "stored"
-msgstr "sparat"
-
-#: computes/templates/computes/form.html:71
+#: computes/templates/computes/form.html:57
 msgid "Asks the host over SSH, with ipmitool or ipmiutil"
 msgstr "Frågar värden över SSH, med ipmitool eller ipmiutil"
 
-#: computes/templates/computes/form.html:71
+#: computes/templates/computes/form.html:57
 msgid "Find it through the host"
 msgstr "Hitta den genom värden"
 
-#: computes/templates/computes/form.html:71
+#: computes/templates/computes/form.html:57
 msgid "The panel does not answer. Try again."
 msgstr "Panelen svarar inte. Försök igen."
 
-#: computes/templates/computes/form.html:71
+#: computes/templates/computes/form.html:57
 msgid "Test the BMC"
 msgstr "Testa BMC:n"
 
-#: computes/templates/computes/form.html:73
+#: computes/templates/computes/form.html:59
 msgid ""
 "The panel itself has no ipmitool, so it can neither test a BMC nor switch a "
 "host's power. Its container image has it."
@@ -6213,7 +6159,7 @@ msgstr ""
 "Panelen själv saknar ipmitool och kan därför varken testa en BMC eller slå av"
 " och på en värd. Dess containeravbildning har det."
 
-#: computes/templates/computes/form.html:78
+#: computes/templates/computes/form.html:64
 msgid "Test SSH connection"
 msgstr "Testa SSH-anslutning"
 
@@ -6418,7 +6364,7 @@ msgstr "Samma som panelens"
 #: computes/templates/computes/host_base.html:18
 #: instances/templates/instances/disk_devices.html:144
 #: instances/templates/instances/edit_instance_volume.html:31
-#: instances/templates/vm_busy.html:16 storages/upload.py:430
+#: instances/templates/vm_busy.html:16 storages/upload.py:365
 #: storages/views.py:221
 msgid "Read-only"
 msgstr "Skrivskyddad"
@@ -7111,7 +7057,7 @@ msgstr ""
 msgid "The cluster needs a second host for the VMs to move to."
 msgstr "Klustret behöver en andra värd som VM:arna kan flytta till."
 
-#: computes/templates/computes/round.html:30 vmbackups/views.py:449
+#: computes/templates/computes/round.html:30 vmbackups/views.py:448
 msgid "Waiting"
 msgstr "Väntar"
 
@@ -7515,14 +7461,6 @@ msgstr ""
 msgid "Enter an IP address or a host name, without a scheme or port"
 msgstr "Ange en IP-adress eller ett värdnamn, utan schema eller port"
 
-#: computes/validators.py:60
-msgid ""
-"Enter the 64 hexadecimal characters of GSTFSD_KEY in the host's "
-"/etc/default/molnheim-gstfsd"
-msgstr ""
-"Ange de 64 hexadecimala tecknen i GSTFSD_KEY i värdens /etc/default/molnheim-"
-"gstfsd"
-
 #: computes/views.py:242
 #, python-format
 msgid "The host did not answer within %(seconds)s seconds"
@@ -7643,7 +7581,7 @@ msgstr "Helskärm"
 
 #: console/templates/console-menu.html:61
 #: console/templates/console-menu.html:65 instances/forms.py:207
-#: instances/models.py:342 instances/templates/create_instance_w2.html:347
+#: instances/models.py:341 instances/templates/create_instance_w2.html:347
 #: instances/templates/instances/disk_devices.html:31
 msgid "CD-ROM"
 msgstr "CD-ROM"
@@ -7831,25 +7769,15 @@ msgid "You may not open this console, or the host or VM does not exist"
 msgstr ""
 "Du får inte öppna den här konsolen, eller så finns inte värden eller VM:en"
 
-#: console/views.py:95
+#: console/views.py:90
 msgid "Fail to get console. Please check the console configuration of your VM."
 msgstr "Konsolen kunde inte hämtas. Kontrollera VM:ens konsolinställningar."
 
-#: console/views.py:97
+#: console/views.py:92
 msgid "The VM is not running: start it to open its console."
 msgstr "VM:en körs inte: starta den för att öppna konsolen."
 
-#: console/views.py:100
-msgid ""
-"This console listens only on its host, which the panel reaches over TCP or "
-"TLS. Let the console listen on all interfaces in the VM's console settings, "
-"or add the host as an SSH host."
-msgstr ""
-"Konsolen lyssnar bara på sin värd, som panelen når över TCP eller TLS. Låt "
-"konsolen lyssna på alla gränssnitt i VM:ens konsolinställningar, eller lägg "
-"till värden som en SSH-värd."
-
-#: console/views.py:106
+#: console/views.py:95
 msgid ""
 "Serial console is disabled on this server. Please switch VM graphics to VNC "
 "or ask an administrator."
@@ -7857,7 +7785,7 @@ msgstr ""
 "Seriekonsolen är avstängd på den här servern. Byt VM:ens grafik till VNC "
 "eller fråga en administratör."
 
-#: console/views.py:111
+#: console/views.py:100
 #, python-format
 msgid ""
 "Console type '%(type)s' is not supported. Please switch the VM graphics to "
@@ -8413,7 +8341,7 @@ msgstr "Körs sedan"
 msgid "Needed until"
 msgstr "Behövs till"
 
-#: instances/export.py:72 instances/models.py:970 operations/views.py:87
+#: instances/export.py:72 instances/models.py:969 operations/views.py:87
 #: templates/panel_backup.html:20 vmbackups/models.py:132
 #: vmbackups/models.py:276 vmbackups/templates/vmbackups/policy.html:57
 msgid "Running"
@@ -9234,41 +9162,26 @@ msgstr ""
 "Arbetsprocessen stoppades medan gästen förstorade filsystemet. Se efter hur "
 "stort det är och försök igen om storleken är densamma."
 
-#: instances/guest_access.py:44
+#: instances/guest_access.py:32
 msgid "The host's address or login is not valid"
 msgstr "Värdens adress eller inloggning är inte giltig"
 
-#: instances/guest_access.py:49 instances/guest_access.py:78
+#: instances/guest_access.py:37 instances/guest_access.py:66
 #, python-format
 msgid "The host could not be asked over SSH: %(err)s"
 msgstr "Värden kunde inte tillfrågas över SSH: %(err)s"
 
-#: instances/guest_access.py:56
+#: instances/guest_access.py:44
 msgid "The host did not finish in time"
 msgstr "Värden blev inte klar i tid"
 
-#: instances/guest_access.py:77
+#: instances/guest_access.py:65
 msgid ""
 "The panel's SSH user on the host must be root, or allowed to run python3 by "
 "sudo without a password"
 msgstr ""
 "Panelens SSH-användare på värden måste vara root, eller få köra python3 genom"
 " sudo utan lösenord"
-
-#: instances/guest_access.py:94
-#, python-format
-msgid "Set the gstfsd key of %(compute)s first (Hosts, edit the host)"
-msgstr "Ange först gstfsd-nyckeln för %(compute)s (Värdar, redigera värden)"
-
-#: instances/guest_access.py:101 instances/guest_access.py:119
-#: instances/guest_access.py:128
-#, python-format
-msgid "gstfsd error: %(err)s"
-msgstr "gstfsd-fel: %(err)s"
-
-#: instances/guest_access.py:129
-msgid "the reply is not signed with the key"
-msgstr "svaret är inte signerat med nyckeln"
 
 #: instances/jobs.py:82 vmbackups/jobs.py:159
 msgid "The VM moved to another host after the job was queued"
@@ -10038,29 +9951,29 @@ msgstr "skapad"
 msgid "drbd"
 msgstr "drbd"
 
-#: instances/models.py:344
+#: instances/models.py:343
 msgid "NIC"
 msgstr "NIC"
 
-#: instances/models.py:489
+#: instances/models.py:488
 msgid "Could not verify the VM disks for external snapshots."
 msgstr "VM:ens diskar kunde inte kontrolleras för externa ögonblicksbilder."
 
-#: instances/models.py:728
+#: instances/models.py:727
 msgid "Can access console without password"
 msgstr "Kan öppna konsolen utan lösenord"
 
-#: instances/models.py:970 virtsecrets/templates/secrets.html:28
+#: instances/models.py:969 virtsecrets/templates/secrets.html:28
 msgid "Kept"
 msgstr "Sparas"
 
-#: instances/models.py:970 instances/templates/instances/vm_list.html:64
+#: instances/models.py:969 instances/templates/instances/vm_list.html:64
 #: vmbackups/models.py:132 vmbackups/models.py:276
 #: vmbackups/templates/vmbackups/policy.html:56
 msgid "Skipped"
 msgstr "Överhoppad"
 
-#: instances/models.py:970 instances/templates/instances/wastebasket.html:11
+#: instances/models.py:969 instances/templates/instances/wastebasket.html:11
 #: instances/templates/instances/wastebasket.html:16 operations/said.py:13
 msgid "Deleted"
 msgstr "Borttagen"
@@ -14372,7 +14285,7 @@ msgstr "%(keep)s behålls"
 #: instances/templates/instances/snapshot_schedules.html:17
 #: templates/panel_backup.html:38
 #: vmbackups/templates/vmbackups/policies.html:30
-#: vmbackups/templates/vmbackups/vm_backups.html:4 vmbackups/views.py:449
+#: vmbackups/templates/vmbackups/vm_backups.html:4 vmbackups/views.py:448
 msgid "Disabled"
 msgstr "Inaktiverad"
 
@@ -15611,7 +15524,7 @@ msgstr ""
 "%(enough)d MiB av dess %(now)d skulle räcka. Låt det vara om gästen håller "
 "filer i minnet, som en databas gör."
 
-#: instances/utils.py:110 instances/utils.py:142
+#: instances/utils.py:103 instances/utils.py:135
 #, python-format
 msgid ""
 "The disk files cannot be checked on %(host)s: it did not answer within "
@@ -15620,12 +15533,12 @@ msgstr ""
 "Diskfilerna kan inte kontrolleras på %(host)s: den svarade inte inom "
 "%(seconds)s sekunder"
 
-#: instances/utils.py:128
+#: instances/utils.py:121
 #, python-format
 msgid "The disk files cannot be checked on %(host)s: %(err)s"
 msgstr "Diskfilerna kan inte kontrolleras på %(host)s: %(err)s"
 
-#: instances/utils.py:201
+#: instances/utils.py:194
 msgid ""
 "The quota cannot be checked: a host of your virtual machines cannot be "
 "reached, or the size of one of their disks cannot be read. Nothing was "
@@ -15634,52 +15547,52 @@ msgstr ""
 "Kvoten kan inte kontrolleras: en värd för dina virtuella maskiner kan inte "
 "nås, eller så kan storleken på en av deras diskar inte läsas. Inget ändrades."
 
-#: instances/utils.py:208
+#: instances/utils.py:201
 msgid "The quota of virtual machines is reached"
 msgstr "Kvoten för virtuella maskiner är nådd"
 
-#: instances/utils.py:209
+#: instances/utils.py:202
 msgid "The vCPU quota is reached"
 msgstr "vCPU-kvoten är nådd"
 
-#: instances/utils.py:210
+#: instances/utils.py:203
 msgid "The memory quota is reached"
 msgstr "Minneskvoten är nådd"
 
-#: instances/utils.py:211
+#: instances/utils.py:204
 msgid "The disk quota is reached"
 msgstr "Diskkvoten är nådd"
 
-#: instances/utils.py:219
+#: instances/utils.py:212
 #, python-format
 msgid "%(quota)s for the group %(group)s"
 msgstr "%(quota)s för gruppen %(group)s"
 
-#: instances/utils.py:222
+#: instances/utils.py:215
 #, python-format
 msgid "%(quota)s (%(total)s > %(limit)s)"
 msgstr "%(quota)s (%(total)s > %(limit)s)"
 
-#: instances/utils.py:355
+#: instances/utils.py:347
 msgid "None available device name"
 msgstr "Inget ledigt enhetsnamn"
 
-#: instances/utils.py:580
+#: instances/utils.py:570
 #, python-format
 msgid "Connection Failed: %(host)s did not answer within %(seconds)s seconds"
 msgstr ""
 "Anslutningen misslyckades: %(host)s svarade inte inom %(seconds)s sekunder"
 
-#: instances/utils.py:614
+#: instances/utils.py:604
 #, python-format
 msgid "%(hostname)s via %(address)s"
 msgstr "%(hostname)s via %(address)s"
 
-#: instances/utils.py:647
+#: instances/utils.py:637
 msgid "Invalid MAC address"
 msgstr "Ogiltig MAC-adress"
 
-#: instances/utils.py:649
+#: instances/utils.py:639
 msgid "More MAC addresses than networks"
 msgstr "Fler MAC-adresser än nätverk"
 
@@ -15702,20 +15615,20 @@ msgstr " Jobb på den kan följas under Jobb i menyn."
 msgid "'%(name)s' is no longer on its host."
 msgstr "'%(name)s' finns inte längre på sin värd."
 
-#: instances/views/__init__.py:913 instances/views/own_hardware.py:75
+#: instances/views/__init__.py:912 instances/views/own_hardware.py:75
 #, python-format
 msgid "Disk %(dev)s has changed since the page was loaded; reload the page"
 msgstr "Disken %(dev)s har ändrats sedan sidan lästes in; läs in sidan på nytt"
 
-#: instances/views/__init__.py:959 instances/views/bulk.py:149
+#: instances/views/__init__.py:958 instances/views/bulk.py:149
 msgid "a chosen VM"
 msgstr "en vald VM"
 
-#: instances/views/__init__.py:979 instances/views/__init__.py:980
+#: instances/views/__init__.py:978 instances/views/__init__.py:979
 msgid "The VM was moved meanwhile; try again."
 msgstr "VM:en flyttades under tiden; försök igen."
 
-#: instances/views/__init__.py:1096
+#: instances/views/__init__.py:1095
 msgid ""
 "The running VM has no free PCI slot for another disk on this bus: choose the "
 "scsi bus if the VM has a SCSI controller, or shut the VM down and start it "
@@ -15727,7 +15640,7 @@ msgstr ""
 "VM:en och starta den igen, så har den lediga platser. En ny volym ligger kvar"
 " i sin pool och kan anslutas som en befintlig volym."
 
-#: instances/views/__init__.py:1100
+#: instances/views/__init__.py:1099
 msgid ""
 "The running VM has no free PCI slot for the SCSI controller the disk needs: "
 "shut the VM down and start it again: it then has free ones. A new volume "
@@ -15737,64 +15650,64 @@ msgstr ""
 " behöver: stäng av VM:en och starta den igen, så har den lediga platser. En "
 "ny volym ligger kvar i sin pool och kan anslutas som en befintlig volym."
 
-#: instances/views/__init__.py:1117
+#: instances/views/__init__.py:1116
 #, python-format
 msgid "Invalid disk options: %(options)s"
 msgstr "Ogiltiga diskalternativ: %(options)s"
 
-#: instances/views/__init__.py:1127 instances/views/power.py:22
+#: instances/views/__init__.py:1126 instances/views/power.py:22
 #, python-format
 msgid "Invalid options: %(options)s"
 msgstr "Ogiltiga alternativ: %(options)s"
 
-#: instances/views/__init__.py:1162
+#: instances/views/__init__.py:1161
 msgid "Shut the VM down, or start its QEMU guest agent, and try again"
 msgstr "Stäng av VM:en, eller starta dess QEMU-gästagent, och försök igen"
 
-#: instances/views/__init__.py:1170
+#: instances/views/__init__.py:1169
 msgid "The change may still be made when the agent answers again."
 msgstr "Ändringen kan fortfarande göras när agenten svarar igen."
 
-#: instances/views/__init__.py:1185
+#: instances/views/__init__.py:1184
 msgid "Enter a password"
 msgstr "Ange ett lösenord"
 
-#: instances/views/__init__.py:1190
+#: instances/views/__init__.py:1189
 msgid "Enter a password of at most 4096 characters, without NUL characters"
 msgstr "Ange ett lösenord på högst 4096 tecken, utan NUL-tecken"
 
-#: instances/views/__init__.py:1206
+#: instances/views/__init__.py:1205
 msgid "Reset root password"
 msgstr "Rootlösenordet har återställts"
 
-#: instances/views/__init__.py:1222
+#: instances/views/__init__.py:1221
 msgid "Select an SSH public key"
 msgstr "Välj en publik SSH-nyckel"
 
-#: instances/views/__init__.py:1244
+#: instances/views/__init__.py:1243
 #, python-format
 msgid "Installed new SSH public key %(keyname)s"
 msgstr "Den nya publika SSH-nyckeln %(keyname)s har installerats"
 
-#: instances/views/__init__.py:1268
+#: instances/views/__init__.py:1267
 #, python-format
 msgid "%(user)s is already an owner"
 msgstr "%(user)s är redan ägare"
 
-#: instances/views/__init__.py:1306
+#: instances/views/__init__.py:1305
 msgid "Title and description saved"
 msgstr "Titel och beskrivning har sparats"
 
-#: instances/views/__init__.py:1322
+#: instances/views/__init__.py:1321
 msgid "Shut the VM down to change whether it is a template."
 msgstr "Stäng av VM:en för att ändra om den är en mall."
 
-#: instances/views/__init__.py:1328
+#: instances/views/__init__.py:1327
 #, python-format
 msgid "%(quota)s: '%(instance_name)s' stays a template."
 msgstr "%(quota)s: '%(instance_name)s' förblir en mall."
 
-#: instances/views/__init__.py:1350
+#: instances/views/__init__.py:1349
 msgid "An I/O limit is whole numbers of IOPS and MiB/s, 0 for none"
 msgstr "En I/O-gräns anges som heltal för IOPS och MiB/s, 0 för ingen"
 
@@ -15930,7 +15843,7 @@ msgstr "Anslut diskar på plats eller kopiera dem till en pool"
 msgid "A copy of a template volume"
 msgstr "En kopia av en mallvolym"
 
-#: instances/views/creation.py:223
+#: instances/views/creation.py:222
 msgid ""
 "This host has no running storage pool for the VM's disks: add or start one on"
 " its Storage page."
@@ -15938,25 +15851,25 @@ msgstr ""
 "Värden har ingen körande lagringspool för VM:ens diskar: lägg till eller "
 "starta en på dess lagringssida."
 
-#: instances/views/creation.py:225
+#: instances/views/creation.py:224
 msgid "This host has no network for the VM: add one on its Networks page."
 msgstr ""
 "Värden har inget nätverk för VM:en: lägg till ett på dess nätverkssida."
 
-#: instances/views/creation.py:263
+#: instances/views/creation.py:262
 #, python-format
 msgid "The machine type is q35, not %(machine)s: UEFI Secure Boot needs it"
 msgstr "Maskintypen är q35, inte %(machine)s: UEFI Secure Boot kräver det"
 
-#: instances/views/creation.py:323
+#: instances/views/creation.py:322
 msgid "Flavor created"
 msgstr "Storleksprofilen har skapats"
 
-#: instances/views/creation.py:340
+#: instances/views/creation.py:339
 msgid "Flavor deleted"
 msgstr "Storleksprofilen har tagits bort"
 
-#: instances/views/creation.py:346
+#: instances/views/creation.py:345
 msgid "Only the size template goes; VMs made from it keep their size."
 msgstr ""
 "Bara profilen försvinner; VM:ar som skapats från den behåller sin storlek."
@@ -16225,7 +16138,7 @@ msgid "Network interface %(mac)s was changed meanwhile; reload the page"
 msgstr ""
 "Nätverksgränssnittet %(mac)s ändrades under tiden; läs in sidan på nytt"
 
-#: instances/views/network.py:71
+#: instances/views/network.py:70
 msgid ""
 "The network card is changed. The VM uses it after it is shut down and started"
 " again."
@@ -16233,21 +16146,21 @@ msgstr ""
 "Nätverkskortet är ändrat. VM:en använder det efter att den har stängts av och"
 " startats igen."
 
-#: instances/views/network.py:73
+#: instances/views/network.py:72
 msgid "Network device changed"
 msgstr "Nätverksenheten har ändrats"
 
-#: instances/views/network.py:82 instances/views/own_hardware.py:86
+#: instances/views/network.py:81 instances/views/own_hardware.py:86
 #: instances/views/own_hardware.py:104
 msgid "No network selected"
 msgstr "Inget nätverk är valt"
 
-#: instances/views/network.py:87
+#: instances/views/network.py:86
 #, python-format
 msgid "The VM already has a network device with MAC %(mac)s"
 msgstr "VM:en har redan en nätverksenhet med MAC-adressen %(mac)s"
 
-#: instances/views/network.py:106
+#: instances/views/network.py:104
 msgid ""
 "The running VM has no free PCI slot for another network device: shut it down "
 "and start it again: it then has free ones."
@@ -16255,20 +16168,20 @@ msgstr ""
 "Den körande VM:en har ingen ledig PCI-plats för ytterligare en nätverksenhet:"
 " stäng av den och starta den igen, så har den lediga platser."
 
-#: instances/views/network.py:162 instances/views/network.py:192
+#: instances/views/network.py:160 instances/views/network.py:190
 msgid "Select a network interface and a QoS direction"
 msgstr "Välj ett nätverksgränssnitt och en QoS-riktning"
 
-#: instances/views/network.py:165 vrtManager/network.py:504
+#: instances/views/network.py:163 vrtManager/network.py:504
 msgid "QoS rates must be whole numbers"
 msgstr "QoS-hastigheter måste vara heltal"
 
-#: instances/views/network.py:172 networks/views.py:269
+#: instances/views/network.py:170 networks/views.py:267
 #, python-format
 msgid "%(qos_dir)s QoS is set"
 msgstr "%(qos_dir)s QoS är inställd"
 
-#: instances/views/network.py:177
+#: instances/views/network.py:175
 #, python-format
 msgid ""
 "%(qos_dir)s QoS is set. A running VM gets it after it is powered off and on."
@@ -16276,12 +16189,12 @@ msgstr ""
 "%(qos_dir)s QoS är inställd. En körande VM får den efter att den har stängts "
 "av och startats igen."
 
-#: instances/views/network.py:199 networks/views.py:295
+#: instances/views/network.py:197 networks/views.py:293
 #, python-format
 msgid "%(qos_dir)s QoS is deleted"
 msgstr "%(qos_dir)s QoS har tagits bort"
 
-#: instances/views/network.py:204
+#: instances/views/network.py:202
 #, python-format
 msgid ""
 "%(qos_dir)s QoS is deleted. A running VM keeps the old limit until it is "
@@ -16369,42 +16282,42 @@ msgstr "Lagringspoolen för %(dev)s kan inte ändra storlek på sina volymer"
 msgid "Disk is resized: %(dev)s"
 msgstr "Diskens storlek har ändrats: %(dev)s"
 
-#: instances/views/storage.py:267
+#: instances/views/storage.py:264
 #, python-format
 msgid "%(volume)s is already a disk of this VM"
 msgstr "%(volume)s är redan en disk i VM:en"
 
-#: instances/views/storage.py:357
+#: instances/views/storage.py:354
 msgid "Volume changes are applied. But it will be activated after shutdown"
 msgstr "Volymändringarna är sparade. De börjar gälla efter avstängning"
 
-#: instances/views/storage.py:362
+#: instances/views/storage.py:359
 msgid "Volume is changed successfully."
 msgstr "Volymen har ändrats."
 
-#: instances/views/storage.py:379
+#: instances/views/storage.py:376
 #, python-format
 msgid "Disk %(dev)s is not a storage volume of this VM"
 msgstr "Disken %(dev)s är inte en lagringsvolym i denna VM"
 
-#: instances/views/storage.py:384 vrtManager/instance/snapshots.py:428
+#: instances/views/storage.py:381 vrtManager/instance/snapshots.py:428
 msgid "The VM has a saved state; start it or remove the saved state first"
 msgstr ""
 "VM:en har ett sparat tillstånd; starta den eller ta bort det sparade "
 "tillståndet först"
 
-#: instances/views/storage.py:390
+#: instances/views/storage.py:387
 #, python-format
 msgid "Disk %(dev)s has a pending change; delete it once the VM is shut down"
 msgstr ""
 "Disken %(dev)s har en väntande ändring; ta bort den när VM:en är avstängd"
 
-#: instances/views/storage.py:405
+#: instances/views/storage.py:401
 #, python-format
 msgid "Volume %(vol)s is used by another VM; detach it instead"
 msgstr "Volymen %(vol)s används av en annan VM; koppla från den i stället"
 
-#: instances/views/storage.py:423
+#: instances/views/storage.py:419
 #, python-format
 msgid ""
 "The guest has not released disk %(dev)s yet; volume %(vol)s was kept. Delete "
@@ -16413,33 +16326,33 @@ msgstr ""
 "Gästen har inte släppt disken %(dev)s ännu; volymen %(vol)s behölls. Ta bort "
 "den från lagringspoolen när VM:en är avstängd."
 
-#: instances/views/storage.py:434
+#: instances/views/storage.py:430
 #, python-format
 msgid "Disk %(dev)s was detached, but its volume was kept: %(err)s"
 msgstr "Disken %(dev)s kopplades från, men dess volym behölls: %(err)s"
 
-#: instances/views/storage.py:469
+#: instances/views/storage.py:465
 #, python-format
 msgid "This VM cannot take a CD-ROM on the %(bus)s bus now"
 msgstr "VM:en kan inte ta emot en CD-ROM på bussen %(bus)s nu"
 
-#: instances/views/storage.py:472
+#: instances/views/storage.py:468
 msgid "A USB CD-ROM needs an ISO image: libvirt has no empty USB drive"
 msgstr ""
 "En USB-CD-ROM behöver en ISO-avbildning: libvirt har ingen tom USB-enhet"
 
-#: instances/views/storage.py:477
+#: instances/views/storage.py:473
 #, python-format
 msgid "%(image)s is already in a CD-ROM of this VM"
 msgstr "%(image)s finns redan i en av VM:ens CD-ROM-enheter"
 
-#: instances/views/storage.py:524
+#: instances/views/storage.py:520
 #, python-format
 msgid ""
 "CD-ROM drive %(dev)s is removed when the VM is shut down and started again"
 msgstr "CD-ROM-enheten %(dev)s tas bort när VM:en stängs av och startas igen"
 
-#: instances/views/storage.py:607
+#: instances/views/storage.py:603
 #, python-format
 msgid "Pool %(pool)s was not read again: %(err)s"
 msgstr "Poolen %(pool)s lästes inte om: %(err)s"
@@ -18176,35 +18089,35 @@ msgstr "SR-IOV"
 msgid "VMs get a virtual function of the host's network card."
 msgstr "VM:ar får en virtuell funktion på värdens nätverkskort."
 
-#: networks/views.py:206
+#: networks/views.py:204
 msgid "The fixed address is unchanged"
 msgstr "Den fasta adressen är oförändrad"
 
-#: networks/views.py:208
+#: networks/views.py:206
 #, python-format
 msgid "The fixed address %(address)s is set"
 msgstr "Den fasta adressen %(address)s har angetts"
 
-#: networks/views.py:217
+#: networks/views.py:215
 #, python-format
 msgid "The fixed address %(address)s is deleted"
 msgstr "Den fasta adressen %(address)s har tagits bort"
 
-#: networks/views.py:225
+#: networks/views.py:223
 msgid "The DHCP range is changed"
 msgstr "DHCP-intervallet har ändrats"
 
-#: networks/views.py:242
+#: networks/views.py:240
 msgid "Network XML is changed. Stop and start network to activate new config."
 msgstr ""
 "Nätverkets XML har ändrats. Stoppa och starta nätverket för att aktivera den "
 "nya konfigurationen."
 
-#: networks/views.py:247
+#: networks/views.py:245
 msgid "Network XML is changed."
 msgstr "Nätverkets XML har ändrats."
 
-#: networks/views.py:262
+#: networks/views.py:260
 #, python-format
 msgid ""
 "%(qos_dir)s QoS is updated. Network XML is changed. Stop and start network to"
@@ -18213,7 +18126,7 @@ msgstr ""
 "%(qos_dir)s QoS har uppdaterats. Nätverkets XML har ändrats. Stoppa och "
 "starta nätverket för att aktivera den nya konfigurationen"
 
-#: networks/views.py:287
+#: networks/views.py:285
 #, python-format
 msgid ""
 "%(qos_dir)s QoS is deleted. Network XML is changed. Stop and start network to"
@@ -21787,6 +21700,10 @@ msgstr "Kör reparation"
 msgid "Sharing settings"
 msgstr "Delningsinställningar"
 
+#: storages/templates/shared_pools.html:57 storages/views.py:203
+msgid "Local"
+msgstr "Lokalt"
+
 #: storages/templates/shared_pools.html:59
 msgid ""
 "Local hides this pool from the shared list. Automatic and Shared test file "
@@ -22035,52 +21952,40 @@ msgstr "Utrymmet är inte tillgängligt när poolen är stoppad"
 msgid "Verify shared storage"
 msgstr "Verifiera delad lagring"
 
-#: storages/upload.py:29
+#: storages/upload.py:27
 msgid "The upload was idle for over an hour; its partial file was deleted"
 msgstr ""
 "Uppladdningen var inaktiv i över en timme; dess ofullständiga fil togs bort"
 
-#: storages/upload.py:136 storages/upload.py:157 storages/upload.py:185
+#: storages/upload.py:134 storages/upload.py:155 storages/upload.py:183
 msgid "Destination file already exists"
 msgstr "Målfilen finns redan"
 
-#: storages/upload.py:159
+#: storages/upload.py:157
 msgid "Filesystem does not support atomic no-replace finalization: {}"
 msgstr "Filsystemet stöder inte atomisk slutföring utan ersättning: {}"
 
-#: storages/upload.py:216
-msgid "Unsupported connection type for file upload."
-msgstr "Anslutningstypen stöds inte för filuppladdning."
-
-#: storages/upload.py:228
+#: storages/upload.py:224
 msgid "Security issues with file uploading: path traversal detected"
 msgstr "Säkerhetsproblem med filuppladdningen: path traversal upptäcktes"
 
-#: storages/upload.py:292
+#: storages/upload.py:288
 msgid "The SFTP session did not start in time"
 msgstr "SFTP-sessionen startade inte i tid"
 
-#: storages/upload.py:315
+#: storages/upload.py:311
 msgid "Security issues with file uploading: symlink detected"
 msgstr "Säkerhetsproblem med filuppladdningen: en symbolisk länk upptäcktes"
 
-#: storages/upload.py:407
-msgid "Libvirt stream stopped during upload"
-msgstr "libvirt-strömmen stoppades under uppladdningen"
-
-#: storages/upload.py:411
-msgid "Upload chunk size changed during transfer"
-msgstr "Delarnas storlek ändrades under överföringen"
-
-#: storages/upload.py:447 storages/upload.py:539
+#: storages/upload.py:380 storages/upload.py:472
 msgid "The upload has ended"
 msgstr "Uppladdningen är avslutad"
 
-#: storages/upload.py:459 storages/upload.py:460
+#: storages/upload.py:392 storages/upload.py:393
 msgid "The uploaded image is missing"
 msgstr "Den uppladdade avbildningen saknas"
 
-#: storages/upload.py:464
+#: storages/upload.py:397
 msgid ""
 "An image of this name appeared before the upload finished; the upload was "
 "deleted"
@@ -22088,40 +21993,40 @@ msgstr ""
 "En avbildning med samma namn dök upp innan uppladdningen var klar; "
 "uppladdningen togs bort"
 
-#: storages/upload.py:498
+#: storages/upload.py:431
 msgid "The host was deleted"
 msgstr "Värden har tagits bort"
 
-#: storages/upload.py:528
+#: storages/upload.py:461
 msgid "Upload session not found or expired"
 msgstr "Uppladdningssessionen hittades inte eller har gått ut"
 
-#: storages/upload.py:530
+#: storages/upload.py:463
 msgid "Upload session parameters changed"
 msgstr "Uppladdningssessionens parametrar har ändrats"
 
-#: storages/upload.py:544 storages/upload.py:576
+#: storages/upload.py:477 storages/upload.py:509
 msgid "The upload was cancelled"
 msgstr "Uppladdningen avbröts"
 
-#: storages/upload.py:546
+#: storages/upload.py:479
 #, python-format
 msgid "Invalid chunk sequence. Expected chunk %(exp)d, got %(got)d"
 msgstr "Ogiltig delordning. Del %(exp)d väntades, men %(got)d kom"
 
-#: storages/upload.py:556
+#: storages/upload.py:489
 msgid "Empty upload chunk"
 msgstr "Tom del i uppladdningen"
 
-#: storages/upload.py:558
+#: storages/upload.py:491
 msgid "Upload exceeds declared file size"
 msgstr "Uppladdningen överskrider den angivna filstorleken"
 
-#: storages/upload.py:560
+#: storages/upload.py:493
 msgid "Final chunk does not match declared file size"
 msgstr "Den sista delen stämmer inte med den angivna filstorleken"
 
-#: storages/upload.py:565 storages/upload.py:566
+#: storages/upload.py:498 storages/upload.py:499
 msgid "The partial upload is missing"
 msgstr "Den ofullständiga uppladdningen saknas"
 
@@ -23360,7 +23265,7 @@ msgstr "Aktiva jobb och larm"
 msgid "Edit profile"
 msgstr "Redigera profil"
 
-#: templates/palette_items.html:8 vmbackups/views.py:415
+#: templates/palette_items.html:8 vmbackups/views.py:414
 msgid "All backups"
 msgstr "Alla säkerhetskopior"
 
@@ -24638,7 +24543,7 @@ msgid "Backup scope"
 msgstr "Omfattning för säkerhetskopior"
 
 #: vmbackups/templates/vmbackups/index.html:32
-#: vmbackups/templates/vmbackups/index.html:38 vmbackups/views.py:415
+#: vmbackups/templates/vmbackups/index.html:38 vmbackups/views.py:414
 msgid "Protection"
 msgstr "Skydd"
 
@@ -24782,7 +24687,7 @@ msgid "The target chosen above has no storage pool on the hosts of these VMs."
 msgstr ""
 "Målet som är valt ovan har ingen lagringspool på de här VM:arnas värdar."
 
-#: vmbackups/templates/vmbackups/index.html:96 vmbackups/views.py:415
+#: vmbackups/templates/vmbackups/index.html:96 vmbackups/views.py:414
 msgid "Scheduled backups"
 msgstr "Schemalagda säkerhetskopior"
 
@@ -25311,57 +25216,57 @@ msgstr "Nu får bara superanvändare använda %(target)s."
 msgid "Choose a backup target"
 msgstr "Välj ett säkerhetskopieringsmål"
 
-#: vmbackups/views.py:473
+#: vmbackups/views.py:472
 #, python-format
 msgid "The backup of %(vm)s taken %(time)s is being deleted."
 msgstr "Säkerhetskopian av %(vm)s från %(time)s tas bort."
 
-#: vmbackups/views.py:581
+#: vmbackups/views.py:580
 msgid "This is not a file system"
 msgstr "Detta är inte ett filsystem"
 
-#: vmbackups/views.py:634
+#: vmbackups/views.py:633
 #, python-format
 msgid "%(n)s backed up"
 msgstr "%(n)s säkerhetskopierade"
 
-#: vmbackups/views.py:634
+#: vmbackups/views.py:633
 #, python-format
 msgid "%(n)s running"
 msgstr "%(n)s körs"
 
-#: vmbackups/views.py:635
+#: vmbackups/views.py:634
 #, python-format
 msgid "%(n)s failed"
 msgstr "%(n)s misslyckades"
 
-#: vmbackups/views.py:635
+#: vmbackups/views.py:634
 #, python-format
 msgid "%(n)s skipped"
 msgstr "%(n)s hoppades över"
 
-#: vmbackups/views.py:676 vmbackups/views.py:720
+#: vmbackups/views.py:675 vmbackups/views.py:719
 #, python-format
 msgid "Backup schedule %(name)s is saved."
 msgstr "Säkerhetskopieringsschemat %(name)s har sparats."
 
-#: vmbackups/views.py:694
+#: vmbackups/views.py:693
 msgid "The schedule has no backup to test yet."
 msgstr "Schemat har ingen säkerhetskopia att testa än."
 
-#: vmbackups/views.py:696
+#: vmbackups/views.py:695
 #, python-format
 msgid "The restore of %(vm)s is being tested."
 msgstr "Återställningen av %(vm)s testas."
 
-#: vmbackups/views.py:709
+#: vmbackups/views.py:708
 #, python-format
 msgid "Backup schedule %(name)s is deleted; its backups stay."
 msgstr ""
 "Säkerhetskopieringsschemat %(name)s har tagits bort; dess säkerhetskopior "
 "finns kvar."
 
-#: vmbackups/views.py:731
+#: vmbackups/views.py:730
 msgid "Runs"
 msgstr "Körningar"
 
@@ -25513,23 +25418,23 @@ msgstr "Värden erbjuder ingen TPM 2.0 %(model)s: installera swtpm på den"
 msgid "This host has no bridge %(name)s"
 msgstr "Värden har ingen brygga %(name)s"
 
-#: vrtManager/connection.py:49
+#: vrtManager/connection.py:48
 msgid "Connection closed (error)"
 msgstr "Anslutningen stängdes (fel)"
 
-#: vrtManager/connection.py:50
+#: vrtManager/connection.py:49
 msgid "Connection closed (end of file)"
 msgstr "Anslutningen stängdes (filslut)"
 
-#: vrtManager/connection.py:51
+#: vrtManager/connection.py:50
 msgid "Connection closed (keepalive timeout)"
 msgstr "Anslutningen stängdes (tidsgräns för keepalive)"
 
-#: vrtManager/connection.py:52
+#: vrtManager/connection.py:51
 msgid "Connection closed (client closed)"
 msgstr "Anslutningen stängdes (av klienten)"
 
-#: vrtManager/connection.py:161
+#: vrtManager/connection.py:160
 #, python-format
 msgid ""
 "Connection Failed: %(host)s does not answer: %(requests)s requests still wait"
@@ -25538,36 +25443,36 @@ msgstr ""
 "Anslutningen misslyckades: %(host)s svarar inte: %(requests)s förfrågningar "
 "väntar fortfarande på den"
 
-#: vrtManager/connection.py:288
+#: vrtManager/connection.py:286
 #, python-format
 msgid "Connection Failed: %(host)s did not answer within %(seconds)s s"
 msgstr "Anslutningen misslyckades: %(host)s svarade inte inom %(seconds)s s"
 
-#: vrtManager/connection.py:299
+#: vrtManager/connection.py:297
 msgid "the connection closed right after opening"
 msgstr "anslutningen stängdes direkt efter att den öppnades"
 
-#: vrtManager/connection.py:312
+#: vrtManager/connection.py:310
 #, python-format
 msgid "Connection Failed: %(error)s"
 msgstr "Anslutningen misslyckades: %(error)s"
 
-#: vrtManager/connection.py:381
+#: vrtManager/connection.py:363
 #, python-format
 msgid "Connection closed (%(reason)s)"
 msgstr "Anslutningen stängdes (%(reason)s)"
 
-#: vrtManager/connection.py:535
+#: vrtManager/connection.py:497
 #, python-format
 msgid "Connection Failed: %(host)s is not connected"
 msgstr "Anslutningen misslyckades: %(host)s är inte ansluten"
 
-#: vrtManager/connection.py:610
+#: vrtManager/connection.py:571
 #, python-format
 msgid "This host has no architecture %(arch)s"
 msgstr "Värden har inte arkitekturen %(arch)s"
 
-#: vrtManager/connection.py:1358
+#: vrtManager/connection.py:1319
 #, python-format
 msgid ""
 "Pool %(pool)s is not active: the files the disks of the VMs in it are made "

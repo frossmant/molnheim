@@ -36,7 +36,7 @@ def proxy(listed=("one",), jobs=(), before=None, left=()):
 
 class SnapshotDeleteJobTestCase(TransactionTestCase):
     def setUp(self):
-        compute = Compute.objects.create(name="job-compute", hostname="192.0.2.10", login="root", password="", type=1)
+        compute = Compute.objects.create(name="job-compute", hostname="192.0.2.10", login="root", type=2)
         self.instance = Instance.objects.create(compute=compute, name="job-vm",
                                                 uuid="11111111-2222-3333-4444-555555555555")
         self.admin = get_user_model().objects.create_superuser("job_admin", "a@example.com", "pw")
@@ -144,7 +144,7 @@ class SnapshotDeleteJobTestCase(TransactionTestCase):
 
     def test_precheck_refuses_a_moved_vm_and_an_inactive_user(self):
         op = self.submitted()
-        other = Compute.objects.create(name="other", hostname="192.0.2.11", login="root", password="", type=1)
+        other = Compute.objects.create(name="other", hostname="192.0.2.11", login="root", type=2)
         Instance.objects.filter(pk=self.instance.pk).update(compute=other)
         with self.assertRaisesRegex(Exception, "moved"):
             DeleteExternalSnapshot().precheck(op, Context(op, worker=None))

@@ -53,7 +53,7 @@ class RateTests(SimpleTestCase):
 class HostTests(TestCase):
     def setUp(self):
         self.client.force_login(get_user_model().objects.create_superuser("io-admin", "io@example.com", "pw"))
-        self.host = Compute.objects.create(name="io", hostname="192.0.2.1", type=4, login="root", password="x")
+        self.host = Compute.objects.create(name="io", hostname="192.0.2.1", type=4, login="root")
 
     def test_io_is_recorded_and_shown_and_raises_no_alarm(self):
         with patch("instances.monitoring.alert"):
@@ -72,6 +72,6 @@ class HostTests(TestCase):
             token = self.client.get(url, {"disk_io": 1}).json()["io_sample"]
             proxy.wvm = wvm(a=5_000_000)
             self.assertEqual(self.client.get(url, {"disk_io": 1, "io_sample": token}).json()["disk_io"], 1)
-            other = Compute.objects.create(name="io2", hostname="192.0.2.2", type=4, login="root", password="x")
+            other = Compute.objects.create(name="io2", hostname="192.0.2.2", type=4, login="root")
             url = reverse("compute_graph", args=[other.pk])
             self.assertIsNone(self.client.get(url, {"disk_io": 1, "io_sample": token}).json()["disk_io"])

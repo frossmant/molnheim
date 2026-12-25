@@ -42,12 +42,12 @@ class ComputeAuditRowTests(TestCase):
         self.assertFalse(Compute.objects.exists())
 
     def test_an_edit_that_changes_nothing_writes_nothing(self):
-        compute = Compute.objects.create(name="c1", hostname="192.0.2.5", login="admin", password="secret", type=1)
+        compute = Compute.objects.create(name="c1", hostname="192.0.2.5", login="admin", type=2)
         self.client.post(reverse("compute_update", args=[compute.id]), self.form_data("192.0.2.5"))
         self.assertFalse(Logs.objects.exists())
 
     def test_a_busy_delete_writes_a_failed_row(self):
-        compute = Compute.objects.create(name="c1", hostname="192.0.2.5", login="admin", password="secret", type=1)
+        compute = Compute.objects.create(name="c1", hostname="192.0.2.5", login="admin", type=2)
         busy = claims.Busy(None)
         claims.admit({claims.compute_key(compute.id): Claim.SHARED}, holder="192.0.2.30:1:1")
         self.client.post(reverse("compute_delete", args=[compute.id]))
@@ -58,7 +58,7 @@ class ComputeAuditRowTests(TestCase):
 
     def test_a_compute_with_a_job_is_not_changed(self):
         # the job would run on whatever host the compute names when it starts
-        compute = Compute.objects.create(name="c1", hostname="192.0.2.5", login="admin", password="secret", type=1)
+        compute = Compute.objects.create(name="c1", hostname="192.0.2.5", login="admin", type=2)
         claims.admit({claims.compute_key(compute.id): Claim.SHARED}, holder="192.0.2.30:1:1")
         self.client.post(reverse("compute_update", args=[compute.id]), self.form_data("192.0.2.6"))
         res = self.client.patch(f"/api/v1/computes/{compute.id}/", {"hostname": "192.0.2.6"},
@@ -68,7 +68,7 @@ class ComputeAuditRowTests(TestCase):
         self.assertEqual([r.success for r in Logs.objects.all()], [False, False])
 
     def test_the_api_writes_the_same_rows(self):
-        data = {"datacenter": "Default", "name": "c1", "hostname": "192.0.2.5", "login": "admin", "password": "secret", "type": 1}
+        data = {"datacenter": "Default", "name": "c1", "hostname": "192.0.2.5", "login": "admin"}
         res = self.client.post("/api/v1/computes/", data, content_type="application/json")
         self.assertEqual(res.status_code, 201)
         pk = res.json()["id"]

@@ -14,7 +14,7 @@ from instances.models import Instance
 class SensitivePostTestCase(TestCase):
     def test_each_view_that_takes_a_secret_hides_its_post_data(self):
         admin = get_user_model().objects.create_superuser("sens-admin", "s@example.com", "pw")
-        compute = Compute.objects.create(name="sens-c", hostname="192.0.2.90", login="root", password="", type=1)
+        compute = Compute.objects.create(name="sens-c", hostname="192.0.2.90", login="root", type=2)
         vm = Instance.objects.create(compute=compute, name="sens-vm", uuid="aaaaaaaa-0000-0000-0000-000000000091")
         self.client.force_login(admin)
         self.client.raise_request_exception = False

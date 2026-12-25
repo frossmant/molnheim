@@ -17,7 +17,7 @@ class PausedBlockTests(TestCase):
         User = get_user_model()
         self.owner = User.objects.create_user("pb-owner", password="pw")
         self.admin = User.objects.create_superuser("pb-admin", "pb@example.com", "pw")
-        compute = Compute.objects.create(name="pb", hostname="192.0.2.1", login="u", password="p", type=1)
+        compute = Compute.objects.create(name="pb", hostname="192.0.2.1", login="u", type=2)
         self.vm = Instance.objects.create(compute=compute, name="pb-vm", uuid="14141414-0000-0000-0000-000000000000")
         UserInstance.objects.create(user=self.owner, instance=self.vm, is_change=True, is_delete=True)
         patcher = patch("instances.models.wvmInstance")

@@ -17,7 +17,7 @@ class NetworkQosTests(TestCase):
         conn = libvirt.open("test:///default")
         self.addCleanup(conn.close)
         without_inactive_flag(self)
-        compute = Compute.objects.create(name="qos-test", hostname="localhost", login="", password="", type=4)
+        compute = Compute.objects.create(name="qos-test", hostname="localhost", login="", type=4)
         self.client.force_login(get_user_model().objects.create_superuser("qos", "qos@example.com", "pw"))
         url = reverse("network", args=[compute.id, "default"])
         for rates in ({"qos_average": "abc"}, {"qos_average": "1", "qos_peak": "1.5"}):

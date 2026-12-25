@@ -316,7 +316,7 @@ class XmlRefusalTests(TestCase):
     def post(self, xml):
         conn = libvirt.open("test:///default")
         self.addCleanup(conn.close)
-        compute, _ = Compute.objects.get_or_create(name="testdrv", hostname="localhost", login="", password="", type=4)
+        compute, _ = Compute.objects.get_or_create(name="testdrv", hostname="localhost", login="", type=4)
         self.client.force_login(get_user_model().objects.create_superuser("xml", "xml@example.com", "pw"))
         with patch("vrtManager.connection.connection_manager.get_connection", return_value=conn):
             response = self.client.post(reverse("instances:create_instance_select_type", args=[compute.id]),

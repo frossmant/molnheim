@@ -29,7 +29,7 @@ class BulkPowerTestCase(TransactionTestCase):
     def setUp(self):
         self.admin = get_user_model().objects.create_superuser("bp-admin", "bp@example.com", "pw")
         self.client.force_login(self.admin)
-        compute = Compute.objects.create(name="bp-host", hostname="127.0.0.1", login="", password="", type=4)
+        compute = Compute.objects.create(name="bp-host", hostname="127.0.0.1", login="", type=4)
         self.vms = [Instance.objects.create(compute=compute, name=f"bp-vm{n}", uuid=f"00000000-0000-4000-8000-00000000000{n}")
                     for n in (1, 2)]
         self.proxies = {vm.name: MagicMock(**{"get_status.return_value": 5, "instance.info.return_value": [5, 2048, 2048, 1, 0]}) for vm in self.vms}

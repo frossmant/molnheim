@@ -41,7 +41,7 @@ from operations.models import Operation
 from operations.utils import busy_message, say
 from vmbackups.models import Backup, BackupRun
 from vmbackups.schedule import IN_MAINTENANCE
-from vrtManager.connection import CONN_SOCKET, CONN_SSH, CONN_TCP, CONN_TLS
+from vrtManager.connection import CONN_SOCKET, CONN_SSH
 from vrtManager.hostdetails import wvmHostDetails
 from vrtManager.storage import wvmStorages
 
@@ -89,7 +89,7 @@ def host_pools(compute):
     click; or None when they cannot be read. As last measured while a job works
     on a VM of the host: a backup's files are not waited for."""
     try:
-        storages = wvmStorages(compute.hostname, compute.login, compute.password, compute.type)
+        storages = wvmStorages(compute.hostname, compute.login, compute.type)
         pools = [pool for pool in storages.get_storages_info(measure=not compute.works_on_disks) if pool["status"]]
     except libvirtError:
         return None
@@ -98,7 +98,7 @@ def host_pools(compute):
 
 
 # how the panel reaches a compute, by Compute.type
-CONNECTIONS = {CONN_TCP: "TCP", CONN_SSH: "SSH", CONN_TLS: "TLS", CONN_SOCKET: "Socket"}
+CONNECTIONS = {CONN_SSH: "SSH", CONN_SOCKET: "Socket"}
 
 
 # the Computes page reads its hosts side by side, and waits this long for them in all
@@ -394,7 +394,7 @@ def overview(request, compute_id):
     if context["connected"]:
         diagnostics.record_success(compute)
         try:
-            conn = wvmHostDetails(compute.hostname, compute.login, compute.password, compute.type)
+            conn = wvmHostDetails(compute.hostname, compute.login, compute.type)
             hostname, arch, memory, _cpus, processor, uri = conn.get_node_info()
             topology = conn.get_cpu_topology()
             context["host"] = {
@@ -692,7 +692,7 @@ def balance(request):
 
 
 def show_form(request, form, **context):
-    return render(request, "computes/form.html", {"form": form, "form_kinds": form.kinds, "no_ipmi": tools.no_ipmi(form.instance), "panel_ipmi": shutil.which("ipmitool"), **form.placements(), **context})
+    return render(request, "computes/form.html", {"form": form, "no_ipmi": tools.no_ipmi(form.instance), "panel_ipmi": shutil.which("ipmitool"), **form.placements(), **context})
 
 
 def test_connection(request, form):
@@ -923,7 +923,6 @@ class ComputeManager:
             conn = wvmHostDetails(
                 self.compute.hostname,
                 self.compute.login,
-                self.compute.password,
                 self.compute.type,
             )
             cpu = conn.get_cpu_usage(previous=self._cpu_sample(cpu_sample))

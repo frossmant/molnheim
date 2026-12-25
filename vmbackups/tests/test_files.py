@@ -103,7 +103,7 @@ class FileTests(TestCase):
         self.assertContains(self.get(path="/"), "guestfish is not installed on h1")
         self.mode = "refused"
         self.assertContains(self.get(path="/"), "No host with the backup")
-        Compute.objects.update(type=1)
+        Compute.objects.update(type=4)
         self.assertContains(self.get(path="/"), "No host that the panel reaches over SSH")
         self.client.force_login(User.objects.create_user("plain"))
         self.assertEqual(self.get("download_file", path="/x").status_code, 403)

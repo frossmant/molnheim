@@ -18,7 +18,7 @@ class ApiParityTests(TestCase):
     def setUp(self):
         self.user = get_user_model().objects.create_user("api-owner", password="pw")
         self.admin = get_user_model().objects.create_superuser("api-admin", "api@example.com", "pw")
-        self.compute = Compute.objects.create(name="api-host", hostname="192.0.2.30", login="u", password="p", type=1)
+        self.compute = Compute.objects.create(name="api-host", hostname="192.0.2.30", login="u", type=2)
         self.vm = Instance.objects.create(compute=self.compute, name="api-vm", uuid="31313131-0000-0000-0000-000000000000",
                                           is_template=True)
         UserInstance.objects.create(user=self.user, instance=self.vm)
@@ -88,7 +88,7 @@ class ApiParityTests(TestCase):
         self.assertEqual(self.client.get(f"/api/v1/flavor/{flavor.id}/").json()["id"], flavor.id)
 
     def test_a_migration_needs_neither_live_nor_offline(self):
-        other = Compute.objects.create(name="api-host-2", hostname="192.0.2.31", login="u", password="p", type=1)
+        other = Compute.objects.create(name="api-host-2", hostname="192.0.2.31", login="u", type=2)
         data = {"instance": self.vm.id, "target_compute": other.id, "submission_key": "k" * 12}
         serializer = MigrateSerializer(data=data)
         self.assertTrue(serializer.is_valid(), serializer.errors)

@@ -25,7 +25,7 @@ from operations.models import Claim, Operation
 
 class SnapshotViewsTestCase(TestCase):
     def setUp(self):
-        compute = Compute.objects.create(name="snap-compute", hostname="127.0.0.1:1", login="root", password="", type=1)
+        compute = Compute.objects.create(name="snap-compute", hostname="127.0.0.1:1", login="root", type=2)
         self.instance = Instance.objects.create(
             compute=compute, name="snap-vm", uuid="dddddddd-eeee-ffff-0000-222222222222"
         )

@@ -50,7 +50,6 @@ def change_network(request, pk):
                 iface = wvmInterface(
                     instance.compute.hostname,
                     instance.compute.login,
-                    instance.compute.password,
                     instance.compute.type,
                     source,
                 )
@@ -96,7 +95,6 @@ def add_network_action(request, pk, tab):
                 iface = wvmInterface(
                     instance.compute.hostname,
                     instance.compute.login,
-                    instance.compute.password,
                     instance.compute.type,
                     source,
                 )

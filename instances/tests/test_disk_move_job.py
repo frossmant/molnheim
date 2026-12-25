@@ -27,7 +27,7 @@ OLD, NEW = "/var/lib/libvirt/images/vm.qcow2", "/srv/fast/vm.qcow2"
 class MoveDiskJobTestCase(TransactionTestCase):
     def setUp(self):
         get_settings()
-        self.compute = Compute.objects.create(name="mv-host", hostname="192.0.2.60", login="root", password="", type=1)
+        self.compute = Compute.objects.create(name="mv-host", hostname="192.0.2.60", login="root", type=2)
         self.vm = Instance.objects.create(compute=self.compute, name="mv-vm", uuid=UUID)
         self.admin = get_user_model().objects.create_superuser("mv_admin", "a@example.com", "pw")
         self.client.force_login(self.admin)
@@ -68,7 +68,7 @@ class MoveDiskJobTestCase(TransactionTestCase):
 
     def test_a_source_file_any_host_may_use_is_left_behind(self):
         """Shared storage: a VM or volume of another host may use it."""
-        Compute.objects.create(name="mv-other", hostname="192.0.2.61", login="root", password="", type=1)
+        Compute.objects.create(name="mv-other", hostname="192.0.2.61", login="root", type=2)
         cases = ((set(), {OLD}, None), (set(), set(), libvirtError("unreachable")),
                  (set(), set(), "delete fails"))
         for n, (here, other, problem) in enumerate(cases):
@@ -137,7 +137,7 @@ class UsedAnywhereTestCase(TransactionTestCase):
     def test_a_host_that_does_not_answer_counts_as_using_the_file(self):
         from instances import utils
 
-        Compute.objects.create(name="stuck", hostname="192.0.2.62", login="root", password="", type=1)
+        Compute.objects.create(name="stuck", hostname="192.0.2.62", login="root", type=2)
         stuck = threading.Event()
         self.addCleanup(stuck.set)
         with patch("instances.utils.wvmConnect") as hosts, patch.object(utils, "USED_CHECK_WAIT", 0.2):
@@ -158,7 +158,7 @@ class UsedAnywhereTestCase(TransactionTestCase):
     def test_a_check_beside_another_one_still_asks_a_host_that_answers(self):
         from instances import utils
 
-        Compute.objects.create(name="slow", hostname="192.0.2.63", login="root", password="", type=1)
+        Compute.objects.create(name="slow", hostname="192.0.2.63", login="root", type=2)
         answers = []
         with patch("instances.utils.wvmConnect") as hosts, patch.object(utils, "USED_CHECK_WAIT", 2):
             hosts.return_value.paths_in_use.side_effect = lambda: time.sleep(0.2) or set()

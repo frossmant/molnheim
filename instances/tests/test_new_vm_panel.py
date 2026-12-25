@@ -16,7 +16,7 @@ FRAMED = {"HTTP_REFERER": "http://testserver/instances/?new=1&panel=1", "HTTP_SE
 class NewVmPanelTests(TestCase):
     def setUp(self):
         self.client.force_login(get_user_model().objects.create_superuser("steps", "s@example.com", "pw"))
-        self.host = Compute.objects.create(name="kvm01", hostname="192.0.2.1", login="u", password="", type=1)
+        self.host = Compute.objects.create(name="kvm01", hostname="192.0.2.1", login="u", type=2)
         for patcher in (patch("computes.models.wvmHostDetails", side_effect=OSError), ):
             patcher.start()
             self.addCleanup(patcher.stop)

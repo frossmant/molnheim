@@ -36,7 +36,7 @@ class DhcpRangeTests(TestCase):
         patcher.start()
         self.addCleanup(patcher.stop)
         without_inactive_flag(self)
-        self.compute = Compute.objects.create(name="dhcp", hostname="localhost", login="", password="", type=4)
+        self.compute = Compute.objects.create(name="dhcp", hostname="localhost", login="", type=4)
         self.client.force_login(get_user_model().objects.create_superuser("dhcp", "dhcp@example.com", "pw"))
 
     def change(self, network, index="0", start="192.0.2.30", end="192.0.2.40"):

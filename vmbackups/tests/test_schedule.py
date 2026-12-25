@@ -71,8 +71,8 @@ class ScheduleTests(TransactionTestCase):
     def setUp(self):
         get_settings()
         self.admin = get_user_model().objects.create_superuser("sc_admin", "a@example.com", "pw")
-        self.c1 = Compute.objects.create(name="h1", hostname="192.0.2.71", login="u", password="p", type=1)
-        self.c2 = Compute.objects.create(name="h2", hostname="192.0.2.72", login="u", password="p", type=1)
+        self.c1 = Compute.objects.create(name="h1", hostname="192.0.2.71", login="u", type=2)
+        self.c2 = Compute.objects.create(name="h2", hostname="192.0.2.72", login="u", type=2)
         self.vm1 = Instance.objects.create(compute=self.c1, name="vm1", uuid="71717171-0000-4000-8000-000000000001")
         self.vm2 = Instance.objects.create(compute=self.c1, name="vm2", uuid="71717171-0000-4000-8000-000000000002")
         self.target = BackupTarget.objects.create(name="nfs1", checked_at=at(2026, 11, 17, 0, 0))

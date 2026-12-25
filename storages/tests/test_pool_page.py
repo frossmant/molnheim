@@ -18,7 +18,7 @@ from vmbackups.models import Backup, BackupTarget, BackupTargetPool
 
 class PoolPageTests(TestCase):
     def setUp(self):
-        self.compute = Compute.objects.create(name="pp", hostname="192.0.2.22", login="root", password="", type=1)
+        self.compute = Compute.objects.create(name="pp", hostname="192.0.2.22", login="root", type=2)
         self.client.force_login(get_user_model().objects.create_superuser("pp-admin", "pp@example.com", "pw"))
         patcher = patch("storages.views.wvmStorage")
         self.conn = patcher.start().return_value
@@ -33,7 +33,7 @@ class PoolPageTests(TestCase):
     @patch("instances.utils.paths_used_on_other_computes")
     @patch("vrtManager.storage.wvmStorage")
     def test_browser_checks_remote_references(self, storage, used):
-        Compute.objects.create(name="remote", hostname="192.0.2.23", type=1)
+        Compute.objects.create(name="remote", hostname="192.0.2.23", type=2)
         self.conn.get_size.return_value = (10, 4)
         self.conn.get_type.return_value = "dir"
         storage.return_value.update_volumes.return_value = self.conn.update_volumes.return_value
@@ -217,7 +217,7 @@ class PoolApiTests(TestCase):
     """The API's pool, like the page, is measured after its refresh; a stopped pool lists no volumes."""
 
     def setUp(self):
-        self.compute = Compute.objects.create(name="pa", hostname="192.0.2.24", login="root", password="", type=1)
+        self.compute = Compute.objects.create(name="pa", hostname="192.0.2.24", login="root", type=2)
         self.client.force_login(get_user_model().objects.create_superuser("pa-admin", "pa@example.com", "pw"))
         patcher = patch("storages.api.viewsets.wvmStorage")
         self.conn = patcher.start().return_value
@@ -248,7 +248,7 @@ class PoolListTests(TestCase):
     """The pool list: a row per pool with its state, autostart, path and space; a stopped pool's space is not zero."""
 
     def test_rows(self):
-        compute = Compute.objects.create(name="pl", hostname="192.0.2.23", login="root", password="", type=1)
+        compute = Compute.objects.create(name="pl", hostname="192.0.2.23", login="root", type=2)
         self.client.force_login(get_user_model().objects.create_superuser("pl-admin", "pl@example.com", "pw"))
         pools = [
             {"name": "default", "status": 1, "autostart": 1, "type": "dir", "path": "/var/lib/libvirt/images",

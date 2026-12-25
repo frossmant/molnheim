@@ -234,7 +234,7 @@ class AuthorizationMatrixTestCase(TestCase):
         self.viewer.user_permissions.add(Permission.objects.get(codename="view_instances"))
         # Port 1 is closed, so any view that reaches libvirt fails fast.
         self.compute = Compute.objects.create(
-            name="matrix-compute", hostname="127.0.0.1:1", login="root", password="", type=1
+            name="matrix-compute", hostname="127.0.0.1:1", login="root", type=2
         )
         self.instance = Instance.objects.create(
             compute=self.compute,

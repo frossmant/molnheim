@@ -17,7 +17,7 @@ ERROR = "Connection Failed: ssh: connect to host 192.0.2.9 port 22: No route to 
 
 class DetailOfUnreachableHostTests(TestCase):
     def setUp(self):
-        self.compute = Compute.objects.create(name="far-host", hostname="192.0.2.9", login="root", password="", type=2)
+        self.compute = Compute.objects.create(name="far-host", hostname="192.0.2.9", login="root", type=2)
         self.vm = Instance.objects.create(compute=self.compute, name="far-vm", uuid="56565656-0000-0000-0000-000000000000")
         self.owner = get_user_model().objects.create_user("far-owner", password="pw")
         UserInstance.objects.create(user=self.owner, instance=self.vm)

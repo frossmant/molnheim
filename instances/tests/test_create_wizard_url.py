@@ -24,7 +24,7 @@ def function(name):
 
 class CreateWizardUrlTests(TestCase):
     def render_page(self):
-        compute = Compute.objects.create(name="cw", hostname="10.0.0.6", login="u", password="p", type=1)
+        compute = Compute.objects.create(name="cw", hostname="10.0.0.6", login="u", type=2)
         request = RequestFactory().get("/")
         request.user = get_user_model().objects.create_superuser("cw-admin", "cw@example.com", "pw")
         return compute, html.fromstring(render_to_string("create_instance_w1.html", {"compute": compute}, request=request))

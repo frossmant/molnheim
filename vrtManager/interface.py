@@ -244,8 +244,8 @@ class wvmInterface(wvmConnect):
     """An interface of the host. A page reads its running definition (tree)
     and its saved one (saved) once each."""
 
-    def __init__(self, host, login, passwd, conn, iface):
-        wvmConnect.__init__(self, host, login, passwd, conn)
+    def __init__(self, host, login, conn, iface):
+        wvmConnect.__init__(self, host, login, conn)
         self.iface = self.get_iface(iface)
 
     @cached_property

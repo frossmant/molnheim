@@ -28,7 +28,7 @@ class DestroyOrderTestCase(TransactionTestCase):
         self.admin = get_user_model().objects.create_superuser("destroy_admin", "d@example.com", "pw")
         self.client.force_login(self.admin)
         self.client.raise_request_exception = False
-        compute = Compute.objects.create(name="destroy-compute", hostname="127.0.0.1", login="", password="", type=4)
+        compute = Compute.objects.create(name="destroy-compute", hostname="127.0.0.1", login="", type=4)
         self.instance = Instance.objects.create(compute=compute, name="destroy-vm", uuid=UUID)
         self.proxy = MagicMock()
         self.proxy.instance.isActive.return_value = False
@@ -201,7 +201,7 @@ class DestroyOrderTestCase(TransactionTestCase):
         self.proxy.get_volume_by_path.assert_called_once_with("/pool/a.qcow2")
 
     def test_a_host_that_cannot_be_checked_stops_nothing(self):
-        Compute.objects.create(name="other-host", hostname="192.0.2.50", login="u", password="p", type=1)
+        Compute.objects.create(name="other-host", hostname="192.0.2.50", login="u", type=2)
 
         def connect(host, *args):
             if host == "192.0.2.50":
@@ -330,9 +330,9 @@ class OtherComputesTestCase(TestCase):
     holds them at the same path on every host that mounts it."""
 
     def setUp(self):
-        self.source = Compute.objects.create(name="source", hostname="192.0.2.60", login="u", password="p", type=1)
-        Compute.objects.create(name="host-b", hostname="192.0.2.61", login="u", password="p", type=1)
-        Compute.objects.create(name="host-c", hostname="192.0.2.62", login="u", password="p", type=1)
+        self.source = Compute.objects.create(name="source", hostname="192.0.2.60", login="u", type=2)
+        Compute.objects.create(name="host-b", hostname="192.0.2.61", login="u", type=2)
+        Compute.objects.create(name="host-c", hostname="192.0.2.62", login="u", type=2)
 
     def test_the_paths_another_host_uses(self):
         hosts = self.hosts({"192.0.2.61": {"/nfs/a.qcow2", "/nfs/unrelated.qcow2"}, "192.0.2.62": {"/nfs/b.qcow2"}})

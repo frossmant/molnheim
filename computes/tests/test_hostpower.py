@@ -87,8 +87,12 @@ class HostPowerTests(TestCase):
         util = "@ipmiutil\nLan Param(3) IP address: 192 0 2 102 \nLan Param(4) IP addr src: 01 : Static\nUser Access(chan1,user2): 0f 02 01 14 : IPMI, Admin  (root)\n"
         self.assertEqual(bmc.told(tool), ("192.0.2.101", True, ["ADMIN"]))
         self.assertEqual(bmc.told(util), ("192.0.2.102", False, ["root"]))
+        supermicro = ("Set in Progress         : Set Complete\nAuth Type Enable        : Callback : MD2 MD5 PASSWORD \n                        : Admin    : MD2 MD5 PASSWORD \n"
+                      "IP Address Source       : Static Address      \nIP Address              : 192.0.2.71      \nSubnet Mask             : 255.255.255.0\n"
+                      "Default Gateway IP      : 192.0.2.1\nBackup Gateway IP       : 0.0.0.0\n")  # an X10SDV
+        self.assertEqual(bmc.told(supermicro), ("192.0.2.71", False, []))
         self.assertEqual(bmc.told("IP Address              : 0.0.0.0\nLan Param(3) IP address: 0 0 0 0 \n"), (None, False, []))
-        url, form = reverse("find_bmc"), {"type": "2", "hostname": "192.0.2.1", "login": "root"}
+        url, form = reverse("find_bmc"), {"hostname": "192.0.2.1", "login": "root"}
         with patch("computes.bmc.subprocess.run") as run:
             run.return_value.returncode, run.return_value.stdout = 0, tool.encode()
             said = self.client.post(url, form).json()
@@ -99,6 +103,5 @@ class HostPowerTests(TestCase):
             run.return_value.returncode = 255
             self.assertIn("Test SSH connection", self.client.post(url, form).json()["text"])
             run.reset_mock()
-            self.assertFalse(self.client.post(url, {**form, "type": "1"}).json()["ok"])
             self.assertFalse(self.client.post(url, {**form, "hostname": "-oProxyCommand=x"}).json()["ok"])
             run.assert_not_called()

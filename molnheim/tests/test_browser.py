@@ -92,7 +92,7 @@ class BrowserTests(StaticLiveServerTestCase):
                         patch.object(wvmConnect, "get_nwfilters", return_value=[])):
             patcher.start()
             self.addCleanup(patcher.stop)
-        self.host = Compute.objects.create(name="kvm01", hostname="localhost", type=CONN_SOCKET, login="", password="",
+        self.host = Compute.objects.create(name="kvm01", hostname="localhost", type=CONN_SOCKET, login="",
                                            customer="Example", datacenter="Site", cluster="Main")
         Cluster.objects.get_or_create(customer="Example", datacenter="Site", name="Main")
         self.vm = Instance.objects.create(compute=self.host, name="app01", vm_group="Apps",
@@ -241,10 +241,7 @@ class BrowserTests(StaticLiveServerTestCase):
         self.assertEqual(form.locator("#host-site option").count(), 2)  # that organization's alone, beside the empty one
         form.locator("#host-organization").select_option("o:Example")
         self.assertEqual(form.locator("#id_placement option:checked").inner_text(), "Main")
-        self.assertFalse(form.locator("#id_password").is_visible())  # of a local one
-        form.locator("input[name=type][value='1']").check()
-        self.assertTrue(form.locator("#id_password").is_visible())
-        form.locator("input[name=type][value='4']").check()
+        self.assertEqual(form.locator("#id_hostname").count(), 0)  # the panel's own machine
         form.locator("#id_details").fill("Rack 7")
         form.locator("#host-form button.btn-primary").click()
         page.wait_for_selector("text=Rack 7")
@@ -275,7 +272,7 @@ class BrowserTests(StaticLiveServerTestCase):
 
     def test_graphs_of_the_dashboard_are_folded_on_a_phone(self):
         for name in ("kvm02", "kvm03"):  # more than one part
-            host = Compute.objects.create(name=name, hostname="localhost", type=CONN_SOCKET, login="", password="",
+            host = Compute.objects.create(name=name, hostname="localhost", type=CONN_SOCKET, login="",
                                           customer="Of " + name, datacenter="Site", cluster="Main")
             HostSample.objects.create(compute=host, online=True, cpu=20, memory=40, storage=90)
         page = self.open("phone")
@@ -415,7 +412,6 @@ class BrowserTests(StaticLiveServerTestCase):
         page.goto(self.live_server_url + reverse("add_host"))
         with patch("computes.hostpower.bmc.find", return_value=("192.0.2.101", False, ["ADMIN"])) as find, patch("computes.views.shutil.which", return_value="/usr/bin/ipmitool"):
             page.reload()
-            page.check("input[name=type][value='2']", force=True)
             page.fill("#id_hostname", "192.0.2.9")
             page.locator("#host-form details summary").last.click()
             page.wait_for_function("document.querySelector('#id_bmc_address').value === '192.0.2.101'")
@@ -612,7 +608,7 @@ class BrowserTests(StaticLiveServerTestCase):
             self.assertEqual(page.problems, [])
 
     def test_the_migration_panel_keeps_its_width(self):
-        Compute.objects.create(name="kvm02", hostname="192.0.2.99", type=1, login="u", password="p", customer="Example", datacenter="Site", cluster="Main")
+        Compute.objects.create(name="kvm02", hostname="192.0.2.99", type=2, login="u", customer="Example", datacenter="Site", cluster="Main")
         page = self.open("light")
         page.goto(self.live_server_url + reverse("instances:instance", args=[self.vm.pk]) + "#migrate")
         page.wait_for_selector("#migrate-dialog.show #migrate-options")
@@ -719,7 +715,7 @@ class BrowserTests(StaticLiveServerTestCase):
 
     def test_what_a_filter_hides_is_not_installed(self):
         PatchServer.objects.create(url="https://manager.example.com", username="u", password="p", installs=True, read_at=timezone.now(), tried_at=timezone.now())
-        other = Compute.objects.create(name="kvm02", hostname="192.0.2.99", type=1, login="u", password="p", customer="Example", datacenter="Site", cluster="Main")
+        other = Compute.objects.create(name="kvm02", hostname="192.0.2.99", type=2, login="u", customer="Example", datacenter="Site", cluster="Main")
         moved = Instance.objects.create(compute=other, name="far01", uuid="far-1")
         for n, vm in enumerate((self.vm, moved)):
             PatchState.objects.create(system=n, name=vm.name, instance=vm, security=1, read_at=timezone.now())

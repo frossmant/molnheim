@@ -54,7 +54,6 @@ class LiveGuestTestCase(TestCase):
         cls.compute_args = dict(
             hostname=os.environ["TEST_LIBVIRT_HOST"],
             login=os.environ.get("TEST_LIBVIRT_LOGIN", ""),
-            password=os.environ.get("TEST_LIBVIRT_PASSWORD", ""),
             type=int(os.environ.get("TEST_LIBVIRT_TYPE", 4)),
         )
         cls.conn = connection_manager.get_connection(*cls.compute_args.values())

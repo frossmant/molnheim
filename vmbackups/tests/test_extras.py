@@ -170,7 +170,7 @@ class ScheduleTests(TestCase):
     def setUp(self):
         self.admin = get_user_model().objects.create_superuser("x-admin", "a@example.com", "pw")
         self.client.force_login(self.admin)
-        self.host = Compute.objects.create(name="h", hostname="192.0.2.9", login="u", password="p", type=1)
+        self.host = Compute.objects.create(name="h", hostname="192.0.2.9", login="u", type=2)
         self.first, self.second = (BackupTarget.objects.create(name=name) for name in ("near", "far"))
         for target in (self.first, self.second):
             BackupTargetPool.objects.create(target=target, compute=self.host, pool=target.name, pool_uuid="u")

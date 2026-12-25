@@ -14,7 +14,7 @@ class NewVolumeTests(SimpleTestCase):
         with patch("vrtManager.connection.connection_manager.get_connection") as get:
             pool = get.return_value.storagePoolLookupByName.return_value
             pool.XMLDesc.return_value = f"<pool type='{pool_type}'/>"
-            wvmCreate("host", "login", "pw", 1).create_volume("pool1", "vm", 1, fmt, metadata)
+            wvmCreate("host", "login", 2).create_volume("pool1", "vm", 1, fmt, metadata)
         xml, flags = pool.createXML.call_args.args
         return etree.fromstring(xml), flags
 
@@ -50,7 +50,7 @@ class TemplateCopyTests(SimpleTestCase):
             template.info.return_value = [0, 1 << 30, 0]
             pool = get.return_value.storagePoolLookupByName.return_value
             pool.XMLDesc.return_value = f"<pool type='{pool_type}'/>"
-            wvmCreate("host", "login", "pw", 1).clone_from_template("vm", "/t/base", "pool1", True)
+            wvmCreate("host", "login", 2).clone_from_template("vm", "/t/base", "pool1", True)
         xml, _template, flags = pool.createXMLFrom.call_args.args
         return etree.fromstring(xml), flags
 

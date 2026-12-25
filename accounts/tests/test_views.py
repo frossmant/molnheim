@@ -29,7 +29,6 @@ class AccountsTestCase(TestCase):
             name="accounts-test-compute",
             hostname="localhost",
             login="",
-            password="",
             details="local",
             type=4,
         )
@@ -329,7 +328,7 @@ class OwnerEditTests(TestCase):
     def test_each_owners_rights_are_edited(self):
         admin = get_user_model().objects.create_superuser("audit-admin", "audit@example.com", "pw")
         bob = get_user_model().objects.create_user("bob")
-        compute = Compute.objects.create(name="c1", hostname="127.0.0.1", login="", password="", type=4)
+        compute = Compute.objects.create(name="c1", hostname="127.0.0.1", login="", type=4)
         vm = Instance.objects.create(compute=compute, name="vm", uuid="99999999-9999-9999-9999-999999999999")
         ui = UserInstance.objects.create(user=bob, instance=vm)
         self.client.force_login(admin)
@@ -351,7 +350,7 @@ class OwnerRightsReturnTestCase(TestCase):
     def test_an_owner_s_rights_come_back_to_the_vm_page(self):
         admin = get_user_model().objects.create_superuser("rights-admin", "rights@example.com", "x")
         owner = get_user_model().objects.create_user("rights-owner")
-        compute = Compute.objects.create(name="rights", hostname="192.0.2.30", login="u", password="p", type=1)
+        compute = Compute.objects.create(name="rights", hostname="192.0.2.30", login="u", type=2)
         vm = Instance.objects.create(compute=compute, name="rights-vm", uuid="12121212-0000-0000-0000-000000000000")
         user_instance = UserInstance.objects.create(user=owner, instance=vm)
         self.client.force_login(admin)
@@ -368,7 +367,7 @@ class UserInstanceDeleteTestCase(TestCase):
         User = get_user_model()
         admin = User.objects.create_superuser(username="sec_acc_admin", email="admin@example.com", password="password")
         user = User.objects.create_user(username="sec_acc_user", password="password")
-        compute = Compute.objects.create(name="acc-comp", hostname="127.0.0.1", login="root", type=1)
+        compute = Compute.objects.create(name="acc-comp", hostname="127.0.0.1", login="root", type=2)
         instance = Instance.objects.create(compute=compute, name="acc-vm", uuid="99999999-9999-9999-9999-999999999999")
         user_inst = UserInstance.objects.create(instance=instance, user=user)
         self.client.force_login(admin)

@@ -32,7 +32,7 @@ def users(name):
 class RoleTests(TestCase):
     def setUp(self):
         self.user = users("ro-user")
-        compute = Compute.objects.create(name="ro-host", hostname="127.0.0.1:1", login="", password="", type=1)
+        compute = Compute.objects.create(name="ro-host", hostname="127.0.0.1:1", login="", type=2)
         self.vm, self.other = (Instance.objects.create(compute=compute, name=f"ro-{n}", uuid=f"{n * 8}-0000-0000-0000-{n * 12}")
                                for n in "12")
 
@@ -116,7 +116,7 @@ class RoleTests(TestCase):
 
     def test_a_groups_rights_count_in_its_inventory_only(self):
         operator = {"details", "power", "console", "passwordless", "media"}
-        far = Compute.objects.create(name="ro-far", hostname="127.0.0.2:1", login="", password="", type=1,
+        far = Compute.objects.create(name="ro-far", hostname="127.0.0.2:1", login="", type=2,
                                      datacenter="Lund", customer="Acme", cluster="blue")
         there = Instance.objects.create(compute=far, name="ro-there", uuid="44444444-0000-0000-0000-000000000000")
         for inventory in ({"sites": [["Acme", "Lund"]]}, {"clusters": Cluster.objects.filter(name="blue")}, {"instances": [there]}):
@@ -140,7 +140,7 @@ class RoleTests(TestCase):
 
     def test_a_vm_group_has_the_groups_inside_it(self):
         cluster = Cluster.objects.get(name=self.vm.compute.cluster)
-        elsewhere = Compute.objects.create(name="ro-other", hostname="127.0.0.3:1", login="", password="", type=1, cluster="green")
+        elsewhere = Compute.objects.create(name="ro-other", hostname="127.0.0.3:1", login="", type=2, cluster="green")
         paths = {"in": "Acme", "nested": "Acme / Web / Front", "sibling": "Acme 2", "none": ""}
         vms = {name: Instance.objects.create(compute=self.vm.compute, name=name, uuid=f"{n}0000000-0000-0000-0000-000000000000", vm_group=path)
                for n, (name, path) in enumerate(paths.items())}
@@ -276,7 +276,7 @@ class RolePagesTests(TestCase):
     def test_a_groups_inventory_is_chosen_changed_and_taken_away(self):
         import json
 
-        host = Compute.objects.create(name="rp-inv", hostname="127.0.0.1:1", login="", password="", type=1)
+        host = Compute.objects.create(name="rp-inv", hostname="127.0.0.1:1", login="", type=2)
         vm = Instance.objects.create(compute=host, name="rp-chosen", uuid="55555555-0000-0000-0000-000000000000")
         group = Group.objects.create(name="g")
         url = reverse("admin:group_update", args=[group.pk])
@@ -324,7 +324,7 @@ class RolePagesTests(TestCase):
             self.assertEqual(self.client.get(reverse(f"admin:{name}", args=args)).status_code, 403)
 
     def test_a_role_given_on_one_vm(self):
-        compute = Compute.objects.create(name="rp-host", hostname="127.0.0.1:1", login="", password="", type=1)
+        compute = Compute.objects.create(name="rp-host", hostname="127.0.0.1:1", login="", type=2)
         vm = Instance.objects.create(compute=compute, name="rp-vm", uuid="33333333-0000-0000-0000-000000000000")
         add = reverse("instances:add_owner", args=[vm.pk])
         first, second = users("rp-one"), users("rp-two")

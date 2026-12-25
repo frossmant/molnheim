@@ -17,7 +17,7 @@ from instances.models import Instance
 class VmPageRecordsTestCase(TestCase):
     def setUp(self):
         self.owner = get_user_model().objects.create_user("rows-owner", password="x")
-        self.compute = Compute.objects.create(name="rows-c", hostname="192.0.2.70", login="root", password="", type=1)
+        self.compute = Compute.objects.create(name="rows-c", hostname="192.0.2.70", login="root", type=2)
         self.vm = Instance.objects.create(compute=self.compute, name="web", uuid="aaaaaaaa-0000-0000-0000-000000000071")
         UserInstance.objects.create(instance=self.vm, user=self.owner, is_change=False)
         self.client.force_login(self.owner)

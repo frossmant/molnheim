@@ -22,7 +22,7 @@ MAC = "52:54:00:aa:bb:cc"
 class DuplicateDeviceTests(TestCase):
     def setUp(self):
         self.client.force_login(get_user_model().objects.create_superuser("dup-admin", "d@example.com", "pw"))
-        compute = Compute.objects.create(name="dup-c", hostname="192.0.2.40", login="root", password="", type=1)
+        compute = Compute.objects.create(name="dup-c", hostname="192.0.2.40", login="root", type=2)
         self.vm = Instance.objects.create(compute=compute, name="dup-vm", uuid="12121212-0000-1111-2222-333333333333")
         self.proxy = MagicMock()
         self.proxy.get_disk_devices.return_value = []

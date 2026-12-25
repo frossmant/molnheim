@@ -27,7 +27,6 @@ class LiveDiskResizeTestCase(SimpleTestCase):
         cls.args = (
             os.environ["TEST_LIBVIRT_HOST"],
             os.environ.get("TEST_LIBVIRT_LOGIN", ""),
-            os.environ.get("TEST_LIBVIRT_PASSWORD", ""),
             int(os.environ.get("TEST_LIBVIRT_TYPE", 4)),
         )
         cls.conn = connection_manager.get_connection(*cls.args)

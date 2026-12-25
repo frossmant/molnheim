@@ -27,7 +27,7 @@ class Base(TestCase):
     def setUp(self):
         self.admin = get_user_model().objects.create_superuser("u-admin", "u@example.com", "pw")
         self.client.force_login(self.admin)
-        self.host = Compute.objects.create(name="u", hostname="192.0.2.1", type=4, login="root", password="x",
+        self.host = Compute.objects.create(name="u", hostname="192.0.2.1", type=4, login="root",
                                            customer="C", datacenter="S", cluster="K")
         self.vm = Instance.objects.create(compute=self.host, name="u-vm", uuid="u1")
 
@@ -163,7 +163,7 @@ class ForecastTests(Base):
                                                   capacity=capacity, used=size * GIB) for i, size in enumerate(sizes))
 
     def test_a_growing_pool_has_a_day_it_is_full(self):
-        other = Compute.objects.create(name="u2", hostname="192.0.2.2", type=4, login="root", password="x",
+        other = Compute.objects.create(name="u2", hostname="192.0.2.2", type=4, login="root",
                                        customer="C", datacenter="S", cluster="K")
         for host in (self.host, other):  # one share, mounted on both
             self.fill(host, "nas", range(70, 90))

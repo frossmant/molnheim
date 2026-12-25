@@ -22,7 +22,7 @@ class BulkSnapshotTestCase(TestCase):
     def setUp(self):
         self.admin = get_user_model().objects.create_superuser("bs-admin", "bs@example.com", "pw")
         self.client.force_login(self.admin)
-        compute = Compute.objects.create(name="bs-host", hostname="127.0.0.1", login="", password="", type=4)
+        compute = Compute.objects.create(name="bs-host", hostname="127.0.0.1", login="", type=4)
         self.vms = [Instance.objects.create(compute=compute, name=f"bs-vm{n}", uuid=f"00000000-0000-4000-8000-00000000020{n}")
                     for n in (1, 2)]
         # the VM's host is not this machine's libvirt: its last error would reach other tests

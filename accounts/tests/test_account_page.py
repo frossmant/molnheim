@@ -23,7 +23,7 @@ class AccountPageTests(TestCase):
         return self.client.get(reverse("accounts:account", args=[self.alice.pk]))
 
     def test_the_vms_and_keys_are_in_name_order(self):
-        compute = Compute.objects.create(name="ap-host", hostname="localhost", login="", password="", details="", type=4)
+        compute = Compute.objects.create(name="ap-host", hostname="localhost", login="", details="", type=4)
         for i, name in enumerate(("web", "db")):
             vm = Instance.objects.create(compute=compute, name=name, uuid=f"00000000-0000-0000-0000-00000000010{i}")
             UserInstance.objects.create(user=self.alice, instance=vm)
@@ -36,7 +36,7 @@ class AccountPageTests(TestCase):
         self.assertEqual([key.keyname for key in response.context["publickeys"]], ["desktop", "laptop"])
 
     def test_the_permissions_are_marks_not_true_or_false(self):
-        compute = Compute.objects.create(name="ap-host", hostname="localhost", login="", password="", details="", type=4)
+        compute = Compute.objects.create(name="ap-host", hostname="localhost", login="", details="", type=4)
         vm = Instance.objects.create(compute=compute, name="ap-vm", uuid="00000000-0000-0000-0000-000000000001")
         UserInstance.objects.create(user=self.alice, instance=vm, is_vnc=True, is_change=False, is_delete=False)
         response = self.page()
@@ -86,7 +86,7 @@ class AccountPageTests(TestCase):
         self.assertTrue(UserSSHKey.objects.exists())
 
     def test_the_owner_form_names_the_rights_as_the_vm_page_does(self):
-        compute = Compute.objects.create(name="ap-host2", hostname="localhost", login="", password="", details="", type=4)
+        compute = Compute.objects.create(name="ap-host2", hostname="localhost", login="", details="", type=4)
         vm = Instance.objects.create(compute=compute, name="ap-vm2", uuid="00000000-0000-0000-0000-000000000002")
         owner = UserInstance.objects.create(user=self.alice, instance=vm)
         response = self.client.get(reverse("accounts:user_instance_update", args=[owner.pk]))

@@ -34,14 +34,14 @@ class ToolsTests(TestCase):
 
     def test_health_and_the_form(self):
         form = reverse("compute_update", args=[self.host.pk])
-        self.assertNotContains(self.client.get(form), "data-without")
+        self.assertNotContains(self.client.get(form), "neither ipmitool")
         self.told("bmc", "zypper", "sensors", "smartctl", "ethtool")
         page = self.client.get(reverse("attention"))
         self.assertContains(page, 'data-item="tools"')
         self.assertContains(page, "zypper install ipmitool")
-        self.assertContains(self.client.get(form), "data-without disabled")
+        self.assertContains(self.client.get(form), "neither ipmitool")
         self.client.post(reverse("snooze"), {"kind": "tools", "key": self.host.pk, "days": "7"})
         self.assertNotContains(self.client.get(reverse("attention")), 'data-item="tools"')
         self.told("bmc", "zypper", "ipmiutil", "sensors", "smartctl", "ethtool")
         self.assertEqual(tools.unread(), [])
-        self.assertNotContains(self.client.get(form), "data-without")
+        self.assertNotContains(self.client.get(form), "neither ipmitool")

@@ -107,7 +107,6 @@ class Instance(models.Model):
         return wvmInstance(
             self.compute.hostname,
             self.compute.login,
-            self.compute.password,
             self.compute.type,
             self.name,
             uuid=self.uuid,

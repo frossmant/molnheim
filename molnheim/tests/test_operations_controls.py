@@ -15,7 +15,7 @@ from instances.utils import can_open_console
 from instances.views import get_instance
 from molnheim.doctor import validate
 from molnheim.log_context import redact
-from vrtManager.connection import CONN_SSH, CONN_TLS, wvmConnection
+from vrtManager.connection import CONN_SSH, wvmConnection
 
 
 class Controls(SimpleTestCase):
@@ -51,11 +51,9 @@ class Controls(SimpleTestCase):
 
     @patch.dict(os.environ, MOLNHEIM_READ_ONLY_HOSTS="kvm01")
     def test_connection(self):
-        with patch("libvirt.openReadOnly") as ro, patch("libvirt.openAuth") as auth:
-            wvmConnection("KVM01.", "user", "", CONN_SSH)._open_transport()
+        with patch("libvirt.openReadOnly") as ro:
+            wvmConnection("KVM01.", "user", CONN_SSH)._open_transport()
             ro.assert_called_once()
-            wvmConnection("kvm01", "user", "", CONN_TLS)._open_transport()
-            self.assertEqual(auth.call_args.args[-1], 1)
 
 
 class AccountControls(TestCase):

@@ -37,7 +37,6 @@ class LiveCloneJobTestCase(TransactionTestCase):
         cls.args = (
             os.environ["TEST_LIBVIRT_HOST"],
             os.environ.get("TEST_LIBVIRT_LOGIN", ""),
-            os.environ.get("TEST_LIBVIRT_PASSWORD", ""),
             int(os.environ.get("TEST_LIBVIRT_TYPE", 4)),
         )
         cls.conn = connection_manager.get_connection(*cls.args)
@@ -59,7 +58,7 @@ class LiveCloneJobTestCase(TransactionTestCase):
         get_settings()
         host, login, password, conn_type = self.args
         self.compute = Compute.objects.create(
-            name=P + "compute", hostname=host, login=login, password=password, type=conn_type
+            name=P + "compute", hostname=host, login=login, type=conn_type
         )
         self.admin = get_user_model().objects.create_superuser("clone_live_admin", "a@example.com", "pw")
         self.worker = Worker(concurrency=1, tick=0.1, heartbeat_every=1, progress_every=1, exit_on_lost_lease=False)

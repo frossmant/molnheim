@@ -56,7 +56,7 @@ class FormTests(SimpleTestCase):
 
 class DialogTests(TestCase):
     def setUp(self):
-        self.compute = Compute.objects.create(name="np", hostname="192.0.2.25", login="root", password="", type=1)
+        self.compute = Compute.objects.create(name="np", hostname="192.0.2.25", login="root", type=2)
         self.client.force_login(get_user_model().objects.create_superuser("np-admin", "np@example.com", "pw"))
         patcher = patch("storages.views.wvmStorages")
         self.conn = patcher.start().return_value
@@ -126,7 +126,7 @@ class DialogTests(TestCase):
     def test_cluster_pool_preflight(self):
         self.compute.cluster = "lab"
         self.compute.save()
-        peer = Compute.objects.create(cluster="lab", name="peer", hostname="192.0.2.26", type=1)
+        peer = Compute.objects.create(cluster="lab", name="peer", hostname="192.0.2.26", type=2)
         self.assertContains(self.client.get(reverse("storage_pools")), "peer")
         self.assertContains(self.client.get(reverse("storage_pools"), {"host": peer.pk}), "data-cluster-result")
         data = {"create": "1", "cluster_all": "1", "members": [self.compute.pk],

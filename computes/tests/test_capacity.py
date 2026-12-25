@@ -16,7 +16,7 @@ VMS = {"running": 3, "paused": 1, "shutoff": 2, "other": 0}
 
 class CapacityTests(TestCase):
     def setUp(self):
-        self.compute = Compute(name="host-one", hostname="192.0.2.1", login="u", password="p", type=1)
+        self.compute = Compute(name="host-one", hostname="192.0.2.1", login="u", type=2)
         self.compute.status = True
 
     @patch("computes.models.wvmHostDetails")
@@ -47,8 +47,8 @@ class ComputesPageTests(TestCase):
     def test_the_list_shows_what_each_compute_has_given(self):
         admin = get_user_model().objects.create_superuser("cap-admin", "cap@example.com", "pw")
         self.client.force_login(admin)
-        c1 = Compute.objects.create(name="host-one", hostname="192.0.2.1", login="u", password="p", type=1)
-        Compute.objects.create(name="host-two", hostname="192.0.2.2", login="u", password="p", type=1)
+        c1 = Compute.objects.create(name="host-one", hostname="192.0.2.1", login="u", type=2)
+        Compute.objects.create(name="host-two", hostname="192.0.2.2", login="u", type=2)
         found = {c1.id: {"cpus": 16, "memory": 64 * GIB, "vcpus": {"all": 40, "running": 24},
                          "assigned": {"all": 48 * GIB, "running": 32 * GIB}, "ratio": 2.5, "vms": VMS}}
         with patch.object(Compute, "capacity", new=property(lambda c: found.get(c.id))), \
@@ -59,7 +59,7 @@ class ComputesPageTests(TestCase):
         self.assertEqual(headers, ["Host", "Status", "VMs", "CPU", "Memory given", "Actions"])
         one, two = page.xpath("//tbody/tr")
         cells = [" ".join(td.text_content().split()) for td in one.xpath("td")]
-        self.assertIn("host-one 192.0.2.1 · TCP", cells[0])
+        self.assertIn("host-one 192.0.2.1 · SSH", cells[0])
         self.assertEqual(cells[1:3], ["Connected", "6 3 running"])
         self.assertNotIn("2.5:1", cells[3])
         self.assertIn("CPU overcommit · 150%", cells[3])
@@ -79,7 +79,7 @@ class SingularTests(TestCase):
     def test_one_vcpu_on_one_cpu_is_singular(self):
         admin = get_user_model().objects.create_superuser("cap-one", "one@example.com", "pw")
         self.client.force_login(admin)
-        c = Compute.objects.create(name="host-one", hostname="192.0.2.1", login="u", password="p", type=1)
+        c = Compute.objects.create(name="host-one", hostname="192.0.2.1", login="u", type=2)
         given = {"cpus": 1, "memory": 4 * GIB, "vcpus": {"all": 1, "running": 1},
                  "assigned": {"all": GIB, "running": GIB}, "ratio": 1.0, "vms": VMS}
         with patch.object(Compute, "capacity", new=given), patch.object(Compute, "status", new=True):
@@ -96,7 +96,7 @@ class NewVmDialogLineTests(TestCase):
     def setUp(self):
         admin = get_user_model().objects.create_superuser("cap-line", "line@example.com", "pw")
         self.client.force_login(admin)
-        self.compute = Compute.objects.create(name="host-one", hostname="192.0.2.1", login="u", password="p", type=1)
+        self.compute = Compute.objects.create(name="host-one", hostname="192.0.2.1", login="u", type=2)
 
     def line(self, given):
         with patch.object(Compute, "capacity", new=given):

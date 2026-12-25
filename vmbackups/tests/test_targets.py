@@ -77,8 +77,8 @@ class TargetPageTests(TestCase):
     def setUp(self):
         User.objects.create_superuser(username="bk_admin", password="password", email="bk_admin@example.com")
         self.client.login(request=RequestFactory().get("/"), username="bk_admin", password="password")
-        self.c1 = Compute.objects.create(name="h1", hostname="192.0.2.11", login="u", password="p", type=1)
-        self.c2 = Compute.objects.create(name="h2", hostname="192.0.2.12", login="u", password="p", type=1)
+        self.c1 = Compute.objects.create(name="h1", hostname="192.0.2.11", login="u", type=2)
+        self.c2 = Compute.objects.create(name="h2", hostname="192.0.2.12", login="u", type=2)
 
     def add_target(self):
         target = BackupTarget.objects.create(name="nfs1")
@@ -175,7 +175,7 @@ class StorageRefusalTests(TestCase):
     def setUp(self):
         User.objects.create_superuser(username="st_admin", password="password", email="st_admin@example.com")
         self.client.login(request=RequestFactory().get("/"), username="st_admin", password="password")
-        self.compute = Compute.objects.create(name="h1", hostname="192.0.2.11", login="u", password="p", type=1)
+        self.compute = Compute.objects.create(name="h1", hostname="192.0.2.11", login="u", type=2)
         self.target = BackupTarget.objects.create(name="nfs1")
         BackupTargetPool.objects.create(target=self.target, compute=self.compute, pool="b1", pool_uuid="u1")
         self.backup = Backup.objects.create(target=self.target, vm_uuid="u", vm_name="vm1", compute_name="h1")

@@ -37,8 +37,7 @@ class InstanceSecurityMutationsTestCase(TestCase):
             name="sec-compute",
             hostname="127.0.0.1",
             login="root",
-            password="",
-            type=1,
+            type=2,
         )
         self.instance = Instance.objects.create(
             compute=self.compute,
@@ -103,7 +102,7 @@ class InstanceSecurityMutationsTestCase(TestCase):
 
     def test_drf_compute_pk_mismatch_returns_404(self):
         other_compute = Compute.objects.create(
-            name="other-compute", hostname="127.0.0.2", login="root", type=1
+            name="other-compute", hostname="127.0.0.2", login="root", type=2
         )
         self.client.force_login(self.owner)
         # Query instance via wrong compute_pk in nested router

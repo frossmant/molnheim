@@ -48,7 +48,7 @@ def signature(vm, key, value):
 
 def host_software(host):
     """The QEMU a host runs VMs with: what a migration between two of them needs alike."""
-    conn = wvmConnect(host.hostname, host.login, host.password, host.type)
+    conn = wvmConnect(host.hostname, host.login, host.type)
     arch = util.get_xml_path(conn.get_cap_xml(), "/capabilities/host/cpu/arch")
     machines = [machine for machine in conn.get_all_machine_types(arch) if re.fullmatch(r"pc-q35-\d+\.\d+", machine)]
     return {"arch": arch, "emulator": conn.get_emulator(arch), "number": conn.wvm.getVersion(), "qemu": conn.get_version(),

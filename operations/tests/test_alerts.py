@@ -71,7 +71,7 @@ class AlertTests(TestCase):
         from computes.models import Compute
         from instances.models import Instance
 
-        one, two = (Compute.objects.create(name=name, hostname=f"192.0.2.{n}", type=1) for n, name in enumerate(("srv1", "srv2"), 1))
+        one, two = (Compute.objects.create(name=name, hostname=f"192.0.2.{n}", type=2) for n, name in enumerate(("srv1", "srv2"), 1))
         vm = Instance.objects.create(compute=two, name="web1", uuid="77777777-0000-4000-8000-000000000001")
         target(address="https://panel.example.com")
         about = {"resource": f"instance:{vm.uuid}", "resource_label": "srv1/web1"}
@@ -147,7 +147,7 @@ class AlertTests(TestCase):
     def test_the_same_is_not_told_again_within_the_time_a_target_names(self):
         from computes.models import Compute
 
-        host, other = (Compute.objects.create(name=name, hostname=name, type=1) for name in ("a", "b"))
+        host, other = (Compute.objects.create(name=name, hostname=name, type=2) for name in ("a", "b"))
         target(repeat=15)
         target(name="each", repeat=0)
         for compute in (host, host, other):
@@ -165,8 +165,8 @@ class AlertTests(TestCase):
         from computes.models import Cluster, Compute, Tag
         from instances.models import Instance
 
-        host = Compute.objects.create(name="a", hostname="a", type=1, customer="acme", cluster="one")
-        far = Compute.objects.create(name="b", hostname="b", type=1, customer="acme", cluster="two")
+        host = Compute.objects.create(name="a", hostname="a", type=2, customer="acme", cluster="one")
+        far = Compute.objects.create(name="b", hostname="b", type=2, customer="acme", cluster="two")
         cluster = Cluster.objects.filter(customer="acme", name="one").first() or Cluster.objects.create(customer="acme", datacenter=host.site_name, name="one")
         target(name="cluster").clusters.add(cluster)
         target(name="tag", tags=["prod"])

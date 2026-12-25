@@ -13,7 +13,7 @@ from instances.models import Instance
 
 class ApiListRefreshTests(TestCase):
     def setUp(self):
-        self.mine, self.other = (Compute.objects.create(name=name, hostname=f"192.0.2.{n}", login="", password="", type=1)
+        self.mine, self.other = (Compute.objects.create(name=name, hostname=f"192.0.2.{n}", login="", type=2)
                                  for n, name in ((1, "mine"), (2, "other")))
         self.owner = get_user_model().objects.create_user("api-owner")
         vm = Instance.objects.create(compute=self.mine, name="vm", uuid="11111111-1111-1111-1111-111111111111")

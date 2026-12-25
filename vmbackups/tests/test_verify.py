@@ -69,7 +69,7 @@ class VerifyBackupTests(TransactionTestCase):
     def setUp(self):
         get_settings()
         self.admin = get_user_model().objects.create_superuser("ver_admin", "v@example.com", "pw")
-        compute = Compute.objects.create(name="h1", hostname="192.0.2.41", login="u", password="p", type=1)
+        compute = Compute.objects.create(name="h1", hostname="192.0.2.41", login="u", type=2)
         self.vm = Instance.objects.create(compute=compute, name="vm1", uuid="41414141-0000-4000-8000-000000000001")
         self.target = BackupTarget.objects.create(name="nfs1")
         BackupTargetPool.objects.create(target=self.target, compute=compute, pool="b1", pool_uuid="u")

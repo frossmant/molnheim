@@ -27,7 +27,7 @@ class FstrimTestCase(TransactionTestCase):
     def setUp(self):
         self.admin = get_user_model().objects.create_superuser("ft-admin", "ft@example.com", "pw")
         self.client.force_login(self.admin)
-        compute = Compute.objects.create(name="ft-host", hostname="192.0.2.81", login="", password="", type=4)
+        compute = Compute.objects.create(name="ft-host", hostname="192.0.2.81", login="", type=4)
         self.vm = Instance.objects.create(compute=compute, name="ft-vm", uuid="81818181-0000-4000-8000-000000000001")
         self.proxy = MagicMock(**{"get_status.return_value": 1, "is_agent_ready.return_value": True,
                                   "get_disk_devices.return_value": [disk("unmap")],

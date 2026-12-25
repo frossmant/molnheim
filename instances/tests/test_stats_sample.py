@@ -44,8 +44,8 @@ class MemoryReadingsTestCase(unittest.TestCase):
 
 class StatsViewTestCase(TestCase):
     def setUp(self):
-        self.compute = Compute.objects.create(name="stats", hostname="192.0.2.1", login="u", password="p", type=1)
-        self.other_compute = Compute.objects.create(name="stats2", hostname="192.0.2.2", login="u", password="p", type=1)
+        self.compute = Compute.objects.create(name="stats", hostname="192.0.2.1", login="u", type=2)
+        self.other_compute = Compute.objects.create(name="stats2", hostname="192.0.2.2", login="u", type=2)
         uuid = "5d1b8a3e-0000-4000-8000-000000000001"
         self.vm = Instance.objects.create(compute=self.compute, name="stats-vm", uuid=uuid)
         self.other = Instance.objects.create(compute=self.compute, name="stats-vm2", uuid=uuid.replace("1", "2"))
@@ -127,7 +127,7 @@ class TestDriverVM:
         if "stats-script.img" not in pool.listVolumes():
             pool.createXML("<volume><name>stats-script.img</name><capacity>1048576</capacity></volume>", 0)
         self.domain = self.conn.defineXML(DOMAIN)
-        compute = Compute.objects.create(name="ss", hostname="localhost", login="", password="", type=4)
+        compute = Compute.objects.create(name="ss", hostname="localhost", login="", type=4)
         self.vm = Instance.objects.create(compute=compute, name=self.domain.name(), uuid=self.domain.UUIDString())
         self.client.force_login(get_user_model().objects.create_superuser("ss-admin", "ss@example.com", "pw"))
         for target, value in (

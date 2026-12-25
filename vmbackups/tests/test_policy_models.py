@@ -13,7 +13,7 @@ from vmbackups.models import Backup, BackupPolicy, BackupRun, BackupTarget
 class PolicyModelTests(TestCase):
     def setUp(self):
         self.admin = get_user_model().objects.create_superuser("pm_admin", "a@example.com", "pw")
-        self.compute = Compute.objects.create(name="h1", hostname="192.0.2.61", login="u", password="p", type=1)
+        self.compute = Compute.objects.create(name="h1", hostname="192.0.2.61", login="u", type=2)
         self.vm = Instance.objects.create(compute=self.compute, name="vm1", uuid="61616161-0000-4000-8000-000000000001")
         self.target = BackupTarget.objects.create(name="nfs1")
         self.policy = BackupPolicy.objects.create(name="nightly", target=self.target, time=datetime.time(2, 0), keep=7,

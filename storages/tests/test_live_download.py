@@ -22,8 +22,7 @@ class LiveDownloadTestCase(TestCase):
         args = dict(
             hostname=os.environ["TEST_LIBVIRT_HOST"],
             login=os.environ.get("TEST_LIBVIRT_LOGIN", ""),
-            password=os.environ.get("TEST_LIBVIRT_PASSWORD", ""),
-            type=int(os.environ.get("TEST_LIBVIRT_TYPE", 1)),
+            type=int(os.environ.get("TEST_LIBVIRT_TYPE", 2)),
         )
         self.conn = connection_manager.get_connection(*args.values())
         livetest.ensure_pool(self.conn)

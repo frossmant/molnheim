@@ -17,7 +17,7 @@ from logs.models import Logs
 class BulkTagTestCase(TestCase):
     def setUp(self):
         self.client.force_login(get_user_model().objects.create_superuser("bt-admin", "bt@example.com", "pw"))
-        compute = Compute.objects.create(name="bt-host", hostname="127.0.0.1", login="", password="", type=4)
+        compute = Compute.objects.create(name="bt-host", hostname="127.0.0.1", login="", type=4)
         self.vms = [Instance.objects.create(compute=compute, name=f"bt-vm{n}", uuid=f"00000000-0000-4000-8000-00000000010{n}")
                     for n in (1, 2)]
         # the list page asks each VM's host: not this machine's libvirt, whose last error would reach other tests

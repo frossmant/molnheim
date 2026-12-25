@@ -47,13 +47,13 @@ class LiveSerialConsoleTestCase(TransactionTestCase):
             self.skipTest("Set TEST_LIBVIRT_HOST to run the live libvirt tests")
         self.user = get_user_model().objects.create_user("serial-live", password="pw")
         self.hosts = [(os.environ["TEST_LIBVIRT_HOST"], os.environ.get("TEST_LIBVIRT_LOGIN", ""),
-                       os.environ.get("TEST_LIBVIRT_PASSWORD", ""), int(os.environ.get("TEST_LIBVIRT_TYPE", 4)))]
+                       int(os.environ.get("TEST_LIBVIRT_TYPE", 4)))]
         if os.environ.get("TEST_LIBVIRT_SSH_HOST"):
             self.hosts.append((os.environ["TEST_LIBVIRT_SSH_HOST"], os.environ.get("TEST_LIBVIRT_SSH_LOGIN", "root"), "", 2))
         self.server, self.port = start_socketiod(self)
 
     def token(self, host, login, password, conn_type):
-        compute = Compute.objects.create(name=f"{P}{host}-{conn_type}", hostname=host, login=login, password=password, type=conn_type)
+        compute = Compute.objects.create(name=f"{P}{host}-{conn_type}", hostname=host, login=login, type=conn_type)
         conn = connection_manager.get_connection(host, login, password, conn_type)
         before = livetest.inventory(conn)
         self.addCleanup(lambda: self.assertEqual(livetest.inventory(conn), before))

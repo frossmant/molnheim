@@ -236,8 +236,8 @@ class wvmNetwork(wvmConnect):
     definition read anew (config), so that two changes in a row do not undo
     each other, and forgets what the page read."""
 
-    def __init__(self, host, login, passwd, conn, net):
-        wvmConnect.__init__(self, host, login, passwd, conn)
+    def __init__(self, host, login, conn, net):
+        wvmConnect.__init__(self, host, login, conn)
         self.net = self.get_network(net)
 
     @cached_property

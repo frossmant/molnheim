@@ -267,8 +267,8 @@ class wvmInstance(PowerMixin, StorageMixin, NetworkMixin, SnapshotsMixin, Clonin
     # set by cached_reads(): libvirt answers reused within the block
     _read_cache = None
 
-    def __init__(self, host, login, passwd, conn, vname, uuid=None):
-        wvmConnect.__init__(self, host, login, passwd, conn)
+    def __init__(self, host, login, conn, vname, uuid=None):
+        wvmConnect.__init__(self, host, login, conn)
         # A known VM is found by UUID: a name can be renamed or swapped
         # outside Molnheim. No fallback to the name.
         self.instance = self.wvm.lookupByUUIDString(uuid) if uuid else self.get_instance(vname)
@@ -1130,10 +1130,10 @@ class wvmInstance(PowerMixin, StorageMixin, NetworkMixin, SnapshotsMixin, Clonin
         return self.instance.hasManagedSaveImage(0)
 
     def get_wvmStorage(self, pool):
-        return wvmStorage(self.host, self.login, self.passwd, self.conn, pool)
+        return wvmStorage(self.host, self.login, self.conn, pool)
 
     def get_wvmStorages(self):
-        return wvmStorages(self.host, self.login, self.passwd, self.conn)
+        return wvmStorages(self.host, self.login, self.conn)
 
     def refresh_instance_pools(self):
         """Refresh the pools whose target directory holds one of the VM's

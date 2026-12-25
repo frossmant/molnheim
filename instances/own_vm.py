@@ -40,7 +40,7 @@ def vm_pools(compute, conn):
 
 
 def _connect(compute):
-    return wvmCreate(compute.hostname, compute.login, compute.password, compute.type)
+    return wvmCreate(compute.hostname, compute.login, compute.type)
 
 
 def _cluster_of(compute):

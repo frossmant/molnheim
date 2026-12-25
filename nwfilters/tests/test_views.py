@@ -13,8 +13,7 @@ class NWFiltersTestCase(TestCase):
             name="nwfilter-test-compute",
             hostname="127.0.0.1",
             login="root",
-            password="",
-            type=1,
+            type=2,
         )
         self.regular_user = User.objects.create_user(
             username="regular_nwfilter", password="pwd"

@@ -14,7 +14,7 @@ def render_create_page(testcase, data=None):
     superuser on a test-driver compute; returns (compute, response)."""
     conn = libvirt.open("test:///default")
     testcase.addCleanup(conn.close)
-    compute, _ = Compute.objects.get_or_create(name="testdrv", hostname="localhost", login="", password="", type=4)
+    compute, _ = Compute.objects.get_or_create(name="testdrv", hostname="localhost", login="", type=4)
     user = get_user_model().objects.filter(username="page").first() or \
         get_user_model().objects.create_superuser("page", "page@example.com", "pw")
     testcase.client.force_login(user)

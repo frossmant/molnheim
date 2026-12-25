@@ -25,7 +25,7 @@ TAB = "own-hardware"
 
 def _conn(instance):
     compute = instance.compute
-    return wvmCreate(compute.hostname, compute.login, compute.password, compute.type)
+    return wvmCreate(compute.hostname, compute.login, compute.type)
 
 
 def _as(request, **fields):

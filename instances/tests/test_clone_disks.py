@@ -19,7 +19,7 @@ SAVED = [{"dev": "vdb", "path": "/pool/saved.qcow2", "storage": "pool", "image":
 
 class CloneDisksTestCase(TestCase):
     def setUp(self):
-        compute = Compute.objects.create(name="cd", hostname="192.0.2.5", login="root", password="", type=1)
+        compute = Compute.objects.create(name="cd", hostname="192.0.2.5", login="root", type=2)
         self.vm = Instance.objects.create(compute=compute, name="cd-vm", uuid="12345678-aaaa-bbbb-cccc-1234567890ab")
 
     def clone(self, user, **post):

@@ -20,7 +20,6 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_protect
 from django.views.decorators.debug import sensitive_post_parameters
 
-from computes.from_env import CONN_SSH
 from computes.models import Compute
 from computes.ssh import trusted_host
 from computes.validators import validate_hostname, validate_login
@@ -77,8 +76,7 @@ def finish_setup(form, pending, path):
         admin.save(update_fields=["username", "password", "is_active"])
         UserAttributes.objects.filter(user=admin).update(must_change_password=False)
         if data["compute"]:
-            Compute.objects.create(name=data["compute"], hostname=data["compute"], login=data["login"] or "root",
-                                   password="", type=CONN_SSH)
+            Compute.objects.create(name=data["compute"], hostname=data["compute"], login=data["login"] or "root")
         with NamedTemporaryFile(mode="w", dir=path.parent, delete=False) as temp:
             json.dump({"hostname": data["hostname"], "timezone": data["timezone"]}, temp)
         os.replace(temp.name, path.with_name("setup.json"))

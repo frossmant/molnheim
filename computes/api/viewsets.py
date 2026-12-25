@@ -74,7 +74,6 @@ class ComputeArchitecturesView(viewsets.ViewSet):
         conn = wvmCreate(
             compute.hostname,
             compute.login,
-            compute.password,
             compute.type,
         )
         return Response(conn.get_hypervisors_machines())
@@ -85,7 +84,6 @@ class ComputeArchitecturesView(viewsets.ViewSet):
         conn = wvmCreate(
             compute.hostname,
             compute.login,
-            compute.password,
             compute.type,
         )
         return Response(conn.get_machine_types(pk))

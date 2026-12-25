@@ -53,7 +53,7 @@ def create_instance_select_type(request, compute_id):
     if refused := in_maintenance(request, compute):
         return refused
 
-    conn = wvmCreate(compute.hostname, compute.login, compute.password, compute.type)
+    conn = wvmCreate(compute.hostname, compute.login, compute.type)
     instances = conn.get_instances()
     all_hypervisors = conn.get_hypervisors_machines()
 
@@ -174,7 +174,6 @@ def create_instance(request, compute_id, arch, machine):
         conn = wvmCreate(
             compute.hostname,
             compute.login,
-            compute.password,
             compute.type
         )
 

@@ -27,7 +27,7 @@ class CreateRollbackTestCase(TestCase):
     def setUp(self):
         get_settings()
         self.admin = get_user_model().objects.create_superuser("rb_admin", "r@example.com", "pw")
-        self.compute = Compute.objects.create(name="rb", hostname="192.0.2.41", login="", password="", type=4)
+        self.compute = Compute.objects.create(name="rb", hostname="192.0.2.41", login="", type=4)
 
     def run_job(self, extra_disks=(), **conn_setup):
         with patch("instances.jobs.wvmCreate") as wvm:

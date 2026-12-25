@@ -43,12 +43,11 @@ class ConsoleViewsTestCase(TestCase):
             username="bob", email="bob@example.com", password="bobpassword"
         )
 
-        # SSH: novncd reaches any console listener (a TCP host's loopback one it cannot)
+        # SSH: novncd reaches any console listener
         cls.compute = Compute.objects.create(
             name="test-compute",
             hostname="127.0.0.1",
             login="root",
-            password="",
             type=2,
         )
 
@@ -190,7 +189,7 @@ class ConsoleViewsTestCase(TestCase):
 
     def test_a_migrated_vms_console_link_leads_to_its_new_compute(self):
         # the page's Reconnect after a migration, which moved the VM's row
-        other = Compute.objects.create(name="other", hostname="192.0.2.7", login="root", password="", type=2)
+        other = Compute.objects.create(name="other", hostname="192.0.2.7", login="root", type=2)
         Instance.objects.filter(pk=self.instance.pk).update(compute=other)
         self.client.force_login(self.alice)
         response = self.client.get(self.url)
@@ -203,7 +202,7 @@ class ConsoleViewsTestCase(TestCase):
     def test_a_uuid_on_two_other_computes_is_not_guessed(self):
         Instance.objects.filter(pk=self.instance.pk).delete()
         for name, hostname in (("c2", "192.0.2.8"), ("c3", "192.0.2.9")):
-            compute = Compute.objects.create(name=name, hostname=hostname, login="root", password="", type=2)
+            compute = Compute.objects.create(name=name, hostname=hostname, login="root", type=2)
             Instance.objects.create(compute=compute, name="vm-alpha", uuid=self.instance.uuid)
         self.client.force_login(self.admin_user)
         self.assertEqual(self.client.get(self.url).status_code, 403)
@@ -330,22 +329,6 @@ class ConsoleViewsTestCase(TestCase):
 
         self.assertEqual(response.status_code, 403)
         self.assertTemplateNotUsed(response, "console-vnc.html")
-
-    @patch("console.views.wvmInstance")
-    def test_a_tcp_hosts_loopback_console_says_why_it_cannot_open(self, mock_wvm):
-        # the running VM's listener decides, as for novncd, not its next-start settings
-        Compute.objects.filter(pk=self.compute.pk).update(type=1)
-        conn = mock_wvm.return_value
-        conn.get_console_type.return_value = "vnc"
-        conn.get_console_passwd.return_value = None
-        conn.get_console_socket.return_value = None
-        conn.console_listens_locally.return_value = False  # next start: all interfaces
-        self.client.force_login(self.admin_user)
-        for live, refused in (("127.0.0.1", True), ("::1", True), ("0.0.0.0", False), ("192.0.2.40", False)):
-            with self.subTest(live=live):
-                conn.get_console_listener_addr.return_value = live
-                response = self.client.get(self.url)
-                self.assertEqual("This console listens only on its host" in response.content.decode(), refused)
 
     @patch("console.views.wvmInstance")
     def test_a_host_that_cannot_be_reached_is_named_as_the_cause_and_logged(self, mock_wvm):

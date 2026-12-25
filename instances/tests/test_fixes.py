@@ -82,7 +82,7 @@ OLD = f"""<domain type='kvm'><name>win</name><vcpu>2</vcpu><memory>2097152</memo
 
 class FixesTestCase(TestCase):
     def setUp(self):
-        self.compute = Compute.objects.create(name="fix-host", hostname="192.0.2.51", login="root", password="", type=1)
+        self.compute = Compute.objects.create(name="fix-host", hostname="192.0.2.51", login="root", type=2)
         self.vm = Instance.objects.create(compute=self.compute, name="win", uuid=UUID)
         self.client.force_login(get_user_model().objects.create_superuser("fix_admin", "a@example.com", "pw"))
         self.use(XML)

@@ -118,7 +118,7 @@ class wvmStorages(wvmConnect):
     def get_pool_by_target(self, target):
         pool_names = self.get_storages()
         for pool_name in pool_names:
-            stg = wvmStorage(self.host, self.login, self.passwd, self.conn, pool_name)
+            stg = wvmStorage(self.host, self.login, self.conn, pool_name)
             if stg.get_target_path() == target:
                 return self.get_storage(pool_name)
             if stg.get_type() == "rbd" and stg.get_source_name() == target:
@@ -196,8 +196,8 @@ class wvmStorages(wvmConnect):
 
 
 class wvmStorage(wvmConnect):
-    def __init__(self, host, login, passwd, conn, pool):
-        wvmConnect.__init__(self, host, login, passwd, conn)
+    def __init__(self, host, login, conn, pool):
+        wvmConnect.__init__(self, host, login, conn)
         self.pool = self.get_storage(pool)
 
     def get_name(self):

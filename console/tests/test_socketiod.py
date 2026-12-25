@@ -30,7 +30,7 @@ def load_socketiod():
 
 class Base(TestCase):
     def setUp(self):
-        self.compute = Compute.objects.create(name="c", hostname="192.0.2.1", login="u", password="p", type=1)
+        self.compute = Compute.objects.create(name="c", hostname="192.0.2.1", login="u", type=2)
         self.vm = Instance.objects.create(compute=self.compute, name="vm-a", uuid="11111111-0000-0000-0000-000000000001")
         self.user = get_user_model().objects.create_user("owner", password="pw")
         UserInstance.objects.create(user=self.user, instance=self.vm)

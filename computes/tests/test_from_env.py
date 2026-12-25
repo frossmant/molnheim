@@ -21,8 +21,8 @@ class ComputesFromEnvironmentTestCase(TestCase):
         self.assertEqual(rows, [("kvm01", "192.0.2.11", "root", 2), ("kvm02", "kvm02.example.com", "root", 2)])
 
     def test_existing_ones_are_left_as_they_are(self):
-        Compute.objects.create(name="kvm01", hostname="198.51.100.1", login="admin", password="", type=1)
-        Compute.objects.create(name="other", hostname="192.0.2.12", login="admin", password="", type=2)
+        Compute.objects.create(name="kvm01", hostname="198.51.100.1", login="admin", type=2)
+        Compute.objects.create(name="other", hostname="192.0.2.12", login="admin", type=2)
         self.run_hook({"MOLNHEIM_COMPUTES": "kvm01=192.0.2.11,kvm02=192.0.2.12,kvm03=192.0.2.13",
                        "MOLNHEIM_COMPUTES_LOGIN": "molnheim"})
         rows = sorted(Compute.objects.values_list("name", "hostname", "login"))

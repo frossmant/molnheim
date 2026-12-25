@@ -14,7 +14,7 @@ from vrtManager.util import OperationError
 
 class DownloadTestCase(TestCase):
     def setUp(self):
-        self.compute = Compute.objects.create(name="dl", hostname="192.0.2.30", login="root", password="", type=1)
+        self.compute = Compute.objects.create(name="dl", hostname="192.0.2.30", login="root", type=2)
         self.url = reverse("download_volume", args=[self.compute.id, "pool-a", "disk.qcow2"])
         patcher = patch("storages.views.wvmStorage")
         self.stg = patcher.start().return_value

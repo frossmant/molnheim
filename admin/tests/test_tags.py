@@ -16,7 +16,7 @@ class TagAdminTests(TestCase):
     def setUp(self):
         self.client.force_login(User.objects.create_superuser("tg-admin", "tg@example.com", "pw"))
         self.prod = Tag.objects.create(name="prod")
-        compute = Compute.objects.create(name="tg", hostname="192.0.2.7", login="u", password="p", type=1)
+        compute = Compute.objects.create(name="tg", hostname="192.0.2.7", login="u", type=2)
         compute.tags.add(self.prod)
         Instance.objects.create(compute=compute, name="vm", uuid="12345678-0000-0000-0000-00000000dd01").tags.add(self.prod)
         self.tombstone = InstanceTombstone.objects.create(uuid="12345678-0000-0000-0000-00000000dd02", name="gone",

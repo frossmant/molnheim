@@ -90,7 +90,7 @@ class ClockTests(TestCase):
 
 class CollectTests(TestCase):
     def setUp(self):
-        self.host = Compute.objects.create(name="lab", hostname="192.0.2.1", type=2, login="root", password="x", watch_hardware=True)
+        self.host = Compute.objects.create(name="lab", hostname="192.0.2.1", type=2, login="root", watch_hardware=True)
         self.client.force_login(get_user_model().objects.create_superuser("operator", "ops@example.org", "test"))
 
     @patch("computes.hardware.probe")

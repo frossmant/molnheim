@@ -1,18 +1,6 @@
-// A host's form: the fields of the connection type chosen, and the sites and clusters of the organization chosen.
+// A host's form: the sites and clusters of the organization chosen.
 (() => {
     const form = document.getElementById('host-form');
-    const login = form.querySelector('[data-login]');
-    function kind() {
-        const chosen = form.querySelector('input[name=type]:checked')?.value;
-        for (const part of form.querySelectorAll('[data-kinds]')) {
-            part.hidden = !part.dataset.kinds.split(' ').includes(chosen);
-            if (part.matches('button')) part.disabled = part.hidden || part.hasAttribute('data-without');
-        }
-        login.querySelector('label').textContent = chosen === '2' ? login.dataset.loginSsh : login.dataset.login;
-    }
-    form.querySelectorAll('input[name=type]').forEach(radio => radio.addEventListener('change', kind));
-    kind();
-
     const organization = document.getElementById('host-organization'), site = document.getElementById('host-site');
     const cluster = document.getElementById('id_placement'), none = document.getElementById('host-no-cluster');
     cluster.required = true;
@@ -56,7 +44,7 @@
     }
     tryBmc.addEventListener('click', () => ask(tryBmc, ['csrfmiddlewaretoken', 'bmc_address', 'bmc_login', 'bmc_password']));
     async function findIt(alone) {
-        const told = await ask(findBmc, ['csrfmiddlewaretoken', 'type', 'hostname', 'login']);
+        const told = await ask(findBmc, ['csrfmiddlewaretoken', 'hostname', 'login']);
         if (!told.ok) return;
         const address = form.elements.bmc_address, login = form.elements.bmc_login;
         if (alone && address.value) return;  // written meanwhile
@@ -64,18 +52,20 @@
         if (!login.value && told.login) login.value = told.login;
         if (!alone && !form.elements.bmc_password.value) form.elements.bmc_password.focus();
     }
-    findBmc.addEventListener('click', () => findIt(false));
-    // by itself too, once for each host address, when the fields are looked at and the address is not written yet
-    const more = findBmc.closest('details'), asked = new Set();
-    function findAlone() {
-        const host = form.elements.hostname.value.trim();
-        if (!more.open || findBmc.disabled || findBmc.hidden || !host || form.elements.bmc_address.value || asked.has(host)) return;
-        asked.add(host);
-        findIt(true);
+    if (findBmc) {  // not for the panel's own machine
+        findBmc.addEventListener('click', () => findIt(false));
+        // by itself too, once for each host address, when the fields are looked at and the address is not written yet
+        const more = findBmc.closest('details'), asked = new Set();
+        function findAlone() {
+            const host = form.elements.hostname.value.trim();
+            if (!more.open || findBmc.disabled || !host || form.elements.bmc_address.value || asked.has(host)) return;
+            asked.add(host);
+            findIt(true);
+        }
+        more.addEventListener('toggle', findAlone);
+        form.elements.hostname.addEventListener('change', findAlone);
+        findAlone();
     }
-    more.addEventListener('toggle', findAlone);
-    form.elements.hostname.addEventListener('change', findAlone);
-    findAlone();
 
     if (document.body.hasAttribute('data-panel')) document.getElementById('host-cancel').addEventListener('click', event => {
         event.preventDefault();

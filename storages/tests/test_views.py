@@ -20,7 +20,7 @@ class GetVolumesViewTests(TestCase):
             username="vols_admin", password="password", email="vols_admin@example.com"
         )
         self.client.login(request=RequestFactory().get("/"), username="vols_admin", password="password")
-        self.compute = Compute.objects.create(name="VolCompute", hostname="localhost", type=1, login="u", password="p")
+        self.compute = Compute.objects.create(name="VolCompute", hostname="localhost", type=2, login="u")
         self.url = reverse("volumes", args=[self.compute.id, "default"])
 
     @patch("storages.views.wvmStorage")
@@ -44,7 +44,7 @@ class PoolPageTests(TestCase):
     def setUp(self):
         get_user_model().objects.create_superuser(username="pool_admin", password="password", email="pool_admin@example.com")
         self.client.login(request=RequestFactory().get("/"), username="pool_admin", password="password")
-        self.compute = Compute.objects.create(name="PoolCompute", hostname="localhost", type=1, login="u", password="p")
+        self.compute = Compute.objects.create(name="PoolCompute", hostname="localhost", type=2, login="u")
 
     @patch("storages.views.wvmStorage")
     def test_a_pool_the_host_does_not_have_goes_back_to_the_pools_with_the_reason(self, mock_wvm):
@@ -62,7 +62,7 @@ class VolumeDeleteTests(TestCase):
     def setUp(self):
         User.objects.create_superuser(username="vol_admin", password="password", email="vol_admin@example.com")
         self.client.login(request=RequestFactory().get("/"), username="vol_admin", password="password")
-        self.compute = Compute.objects.create(name="VolCompute", hostname="localhost", type=1, login="u", password="p")
+        self.compute = Compute.objects.create(name="VolCompute", hostname="localhost", type=2, login="u")
 
     def refused(self, mock_wvm):
         from vrtManager import util

@@ -19,7 +19,7 @@ class CreateViewTestCase(TestCase):
 
     def test_only_a_host_device_becomes_a_bridge_member(self):
         admin = get_user_model().objects.create_superuser("iface_admin", "a@example.com", "x")
-        compute = Compute.objects.create(name="iface-c", hostname="127.0.0.1:1", login="root", password="", type=1)
+        compute = Compute.objects.create(name="iface-c", hostname="127.0.0.1:1", login="root", type=2)
         self.client.force_login(admin)
         for netdev, created in (("eth9", False), ("eth0", True)):
             with self.subTest(netdev=netdev), patch("interfaces.views.wvmInterfaces") as conn_cls:
@@ -37,7 +37,7 @@ class CreateViewTestCase(TestCase):
     def test_a_device_taken_meanwhile_is_chosen_again(self):
         # not swapped for the first device the dialog still offers
         admin = get_user_model().objects.create_superuser("iface_admin3", "c@example.com", "x")
-        compute = Compute.objects.create(name="iface-c3", hostname="127.0.0.1:1", login="root", password="", type=1)
+        compute = Compute.objects.create(name="iface-c3", hostname="127.0.0.1:1", login="root", type=2)
         self.client.force_login(admin)
         for select, values in (("iface_netdev", {"netdev": "eth1"}), ("iface_device", {"itype": "ethernet", "name": "eth1", "netdev": "eth0"})):
             with self.subTest(**values), patch("interfaces.views.wvmInterfaces") as conn_cls:
@@ -54,7 +54,7 @@ class CreateViewTestCase(TestCase):
 
     def test_unreadable_host_devices_are_reported_not_blamed_on_the_input(self):
         admin = get_user_model().objects.create_superuser("iface_admin2", "b@example.com", "x")
-        compute = Compute.objects.create(name="iface-c2", hostname="127.0.0.1:1", login="root", password="", type=1)
+        compute = Compute.objects.create(name="iface-c2", hostname="127.0.0.1:1", login="root", type=2)
         self.client.force_login(admin)
         with patch("interfaces.views.wvmInterfaces") as conn_cls:
             conn = conn_cls.return_value
@@ -74,7 +74,7 @@ class CreateViewTestCase(TestCase):
 class InterfaceListTestCase(TestCase):
     def test_the_interfaces_are_grouped_by_type(self):
         self.client.force_login(get_user_model().objects.create_superuser("iface_list", "l@example.com", "x"))
-        compute = Compute.objects.create(name="iface-list", hostname="127.0.0.1:1", login="root", password="", type=1)
+        compute = Compute.objects.create(name="iface-list", hostname="127.0.0.1:1", login="root", type=2)
         ifaces = [{"name": name, "type": kind, "mac": None, "link": "up", "members": []}
                   for name, kind in (("br0", "bridge"), ("eth0", "ethernet"), ("eth1", "ethernet"))]
         with patch("interfaces.views.wvmInterfaces") as conn_cls:
@@ -93,7 +93,7 @@ class UnchangeableHostTestCase(TestCase):
 
     def setUp(self):
         self.client.force_login(get_user_model().objects.create_superuser("iface_ro", "ro@example.com", "x"))
-        self.compute = Compute.objects.create(name="iface-ro", hostname="127.0.0.1:1", login="root", password="", type=1)
+        self.compute = Compute.objects.create(name="iface-ro", hostname="127.0.0.1:1", login="root", type=2)
 
     def interfaces_page(self, changeable, post=None):
         with patch("interfaces.views.wvmInterfaces") as conn_cls:
@@ -176,7 +176,7 @@ class HostReadInterfacesTestCase(TestCase):
 
     def setUp(self):
         self.client.force_login(get_user_model().objects.create_superuser("iface_host", "ih@example.com", "x"))
-        self.compute = Compute.objects.create(name="iface-host", hostname="127.0.0.1:1", login="root", password="", type=2)
+        self.compute = Compute.objects.create(name="iface-host", hostname="127.0.0.1:1", login="root", type=2)
 
     def test_the_list_says_the_interfaces_come_from_the_host(self):
         ifaces = [{"name": "br0", "type": "bridge", "mac": None, "link": "up", "members": [], "from_host": True}]

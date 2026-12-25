@@ -15,7 +15,7 @@ from vrtManager.virtsecrets import wvmSecrets
 
 def connection_and_libvirt():
     with patch("vrtManager.connection.connection_manager.get_connection") as get:
-        conn = wvmSecrets("host", "login", "pw", 1)
+        conn = wvmSecrets("host", "login", 2)
     return conn, get.return_value
 
 
@@ -119,7 +119,7 @@ SECRETS = [secret(CEPH, "ceph", "client.libvirt"), secret(ISCSI, "iscsi", "clien
 
 def connection(domains=(), pools=(), secrets=SECRETS):
     with patch("vrtManager.connection.connection_manager.get_connection") as get:
-        conn = wvmSecrets("host", "login", "pw", 1)
+        conn = wvmSecrets("host", "login", 2)
     get.return_value.configure_mock(**{"listAllDomains.return_value": list(domains),
                                        "listAllStoragePools.return_value": list(pools),
                                        "listAllSecrets.return_value": list(secrets)})

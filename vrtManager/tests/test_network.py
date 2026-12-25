@@ -40,7 +40,7 @@ class NetworkChangeTests(SimpleTestCase):
         without_inactive_flag(self)
 
     def network(self):
-        return wvmNetwork("localhost", "", "", 4, "lab")
+        return wvmNetwork("localhost", "", 4, "lab")
 
     def saved(self):
         return etree.fromstring(self.conn.networkLookupByName("lab").XMLDesc(libvirt.VIR_NETWORK_XML_INACTIVE))
@@ -105,7 +105,7 @@ class NetworkChangeTests(SimpleTestCase):
         self.conn.networkDefineXML(
             "<network><name>six</name><bridge name='virbr5'/><ip family='ipv6' address='2001:db8:5::1' prefix='64'>"
             "<dhcp><host id='00:01:00:01:aa:bb' ip='2001:db8:5::10'/></dhcp></ip></network>")
-        net = wvmNetwork("localhost", "", "", 4, "six")
+        net = wvmNetwork("localhost", "", 4, "six")
         net.modify_fixed_address(0, "2001:db8:5::10", "", "2001:db8:5::11", "00:01:00:01:aa:bb")
         saved = etree.fromstring(self.conn.networkLookupByName("six").XMLDesc(0))
         self.assertEqual([dict(h.attrib) for h in saved.xpath("ip/dhcp/host")], [{"id": "00:01:00:01:aa:bb", "ip": "2001:db8:5::11"}])
@@ -200,7 +200,7 @@ class NetworkChangeTests(SimpleTestCase):
         gateway, mask, dhcp = network_size("192.0.2.0/24", True)
         with patch.object(libvirt.virNetwork, "create", side_effect=libvirt.libvirtError("in use by virbr0")):
             with self.assertRaises(libvirt.libvirtError):
-                wvmNetworks("localhost", "", "", 4).create_network(
+                wvmNetworks("localhost", "", 4).create_network(
                     "n1", "nat", True, gateway, mask, dhcp, False, None, None, None, "", False)
         self.assertNotIn("n1", self.conn.listDefinedNetworks() + self.conn.listNetworks())
 
@@ -209,14 +209,14 @@ class NetworkChangeTests(SimpleTestCase):
         with patch.object(libvirt.virNetwork, "setAutostart", side_effect=libvirt.libvirtError("cannot create symlink")), \
              patch.object(libvirt.virNetwork, "destroy", side_effect=libvirt.libvirtError("device busy")):
             with self.assertRaisesRegex(OperationError, "cannot create symlink; rolling the change back failed too.*device busy"):
-                wvmNetworks("localhost", "", "", 4).create_network(
+                wvmNetworks("localhost", "", 4).create_network(
                     "n1", "nat", True, gateway, mask, dhcp, False, None, None, None, "", False)
 
     def test_a_network_whose_autostart_fails_is_not_left_running(self):
         gateway, mask, dhcp = network_size("192.0.2.0/24", True)
         with patch.object(libvirt.virNetwork, "setAutostart", side_effect=libvirt.libvirtError("cannot create symlink")):
             with self.assertRaises(libvirt.libvirtError):
-                wvmNetworks("localhost", "", "", 4).create_network(
+                wvmNetworks("localhost", "", 4).create_network(
                     "n1", "nat", True, gateway, mask, dhcp, False, None, None, None, "", False)
         self.assertNotIn("n1", self.conn.listDefinedNetworks() + self.conn.listNetworks())
 

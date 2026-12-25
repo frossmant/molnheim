@@ -29,7 +29,7 @@ REFUSED = "is in maintenance: no new VM or migration comes to it"
 
 class MaintenanceSwitchTests(TestCase):
     def setUp(self):
-        self.compute = Compute.objects.create(name="mt", hostname="192.0.2.61", login="", password="", type=4)
+        self.compute = Compute.objects.create(name="mt", hostname="192.0.2.61", login="", type=4)
         self.client.force_login(get_user_model().objects.create_superuser("mt-admin", "mt@example.com", "pw"))
         Logs.objects.all().delete()  # the login's row
 
@@ -80,9 +80,9 @@ class MaintenanceSwitchTests(TestCase):
 class MaintenanceGuardTests(TestCase):
     def setUp(self):
         self.admin = get_user_model().objects.create_superuser("mg-admin", "mg@example.com", "pw")
-        self.host = Compute.objects.create(name="mg", hostname="192.0.2.62", login="", password="", type=4,
+        self.host = Compute.objects.create(name="mg", hostname="192.0.2.62", login="", type=4,
                                            maintenance_since=timezone.now())
-        self.other = Compute.objects.create(name="mg-other", hostname="192.0.2.63", login="", password="", type=4)
+        self.other = Compute.objects.create(name="mg-other", hostname="192.0.2.63", login="", type=4)
 
     def test_no_vm_migrates_to_it(self):
         with self.assertRaisesRegex(util.OperationError, f"mg {REFUSED}"):
@@ -104,7 +104,7 @@ class MaintenanceGuardTests(TestCase):
 class BalanceLeavesItOutTests(TestCase):
     def setUp(self):
         self.admin = get_user_model().objects.create_superuser("mb-admin", "mb@example.com", "pw")
-        self.hosts = [Compute.objects.create(cluster="lab", name=f"mb-{n}", hostname=f"192.0.2.7{n}", login="", password="", type=4)
+        self.hosts = [Compute.objects.create(cluster="lab", name=f"mb-{n}", hostname=f"192.0.2.7{n}", login="", type=4)
                       for n in range(2)]
         self.vm = Instance.objects.create(compute=self.hosts[0], name="mb-vm", uuid="00000000-0000-4000-8000-000000000201")
         self.params = {"parallel": 1, "moves": [[self.vm.pk, self.hosts[0].pk, self.hosts[1].pk]]}
@@ -134,7 +134,7 @@ class NoStartTests(TestCase):
     """None of the VMs of a host in maintenance starts there, also for its owner."""
 
     def setUp(self):
-        self.compute = Compute.objects.create(name="ms", hostname="192.0.2.81", login="", password="", type=1,
+        self.compute = Compute.objects.create(name="ms", hostname="192.0.2.81", login="", type=2,
                                               maintenance_since=timezone.now())
         self.instance = Instance.objects.create(compute=self.compute, name="ms-vm",
                                                 uuid="00000000-0000-4000-8000-000000000301")
@@ -214,8 +214,8 @@ class MaintenanceWithMigrationTests(TestCase):
     which puts the host in maintenance with the job, or without migrating."""
 
     def setUp(self):
-        self.compute = Compute.objects.create(name="me", hostname="192.0.2.91", login="", password="", type=4)
-        self.other = Compute.objects.create(name="me-other", hostname="192.0.2.92", login="", password="", type=4)
+        self.compute = Compute.objects.create(name="me", hostname="192.0.2.91", login="", type=4)
+        self.other = Compute.objects.create(name="me-other", hostname="192.0.2.92", login="", type=4)
         self.vm = Instance.objects.create(compute=self.compute, name="me-vm", uuid="00000000-0000-4000-8000-000000000401")
         self.admin = get_user_model().objects.create_superuser("me-admin", "me@example.com", "pw")
         self.client.force_login(self.admin)
@@ -287,7 +287,7 @@ class MaintenanceStateTests(TestCase):
     or while it cannot be read, its maintenance is only asked for."""
 
     def setUp(self):
-        self.compute = Compute.objects.create(name="mz", hostname="192.0.2.95", login="", password="", type=4,
+        self.compute = Compute.objects.create(name="mz", hostname="192.0.2.95", login="", type=4,
                                               maintenance_since=timezone.now())
         self.client.force_login(get_user_model().objects.create_superuser("mz-admin", "mz@example.com", "pw"))
 
@@ -348,7 +348,7 @@ class MaintenanceStateTests(TestCase):
 
 class CloneStaysOffTests(TestCase):
     def test_a_clone_made_while_the_host_went_in_maintenance_stays_off(self):
-        compute = Compute.objects.create(name="mc", hostname="192.0.2.97", login="", password="", type=1,
+        compute = Compute.objects.create(name="mc", hostname="192.0.2.97", login="", type=2,
                                          maintenance_since=timezone.now())
         op = SimpleNamespace(intent={"compute": compute.pk, "name": "mc-clone",
                                      "uuid": "00000000-0000-4000-8000-000000000501"},

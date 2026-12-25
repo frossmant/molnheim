@@ -25,7 +25,7 @@ class ChangeXmlTestCase(TestCase):
 
     def setUp(self):
         self.client.force_login(get_user_model().objects.create_superuser("xml_admin", "x@example.com", "pw"))
-        compute = Compute.objects.create(name="xml-compute", hostname="127.0.0.1", login="", password="", type=4)
+        compute = Compute.objects.create(name="xml-compute", hostname="127.0.0.1", login="", type=4)
         self.instance = Instance.objects.create(compute=compute, name="xml-vm", uuid=UUID)
 
     def post(self, status=5, xml=EDITED, base=CURRENT, confirm=False, define_error=None, current=CURRENT):

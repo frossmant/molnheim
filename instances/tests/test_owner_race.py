@@ -22,7 +22,7 @@ class OwnerRaceTests(TransactionTestCase):
         users = get_user_model().objects
         self.admin = users.create_superuser("race-admin", "race@example.com", "pw")
         self.bob, self.carol = users.create_user("bob"), users.create_user("carol")
-        compute = Compute.objects.create(name="c1", hostname="127.0.0.1", login="", password="", type=4)
+        compute = Compute.objects.create(name="c1", hostname="127.0.0.1", login="", type=4)
         self.vm = Instance.objects.create(compute=compute, name="vm", uuid=UUID)
 
     def post(self, url, data):

@@ -23,7 +23,7 @@ from vrtManager.tests.fakes import IOMMU_NODES, NODES, node
 
 class HostUsbViewTests(TestCase):
     def setUp(self):
-        self.compute = Compute.objects.create(name="hd", hostname="192.0.2.31", login="root", password="", type=1)
+        self.compute = Compute.objects.create(name="hd", hostname="192.0.2.31", login="root", type=2)
         self.instance = Instance.objects.create(compute=self.compute, name="kiosk-1", uuid="00000000-0000-4000-8000-0000000000e1")
         self.client.force_login(get_user_model().objects.create_superuser("hd", "hd@example.com", "pw"))
         patcher = patch("instances.models.wvmInstance")
@@ -150,7 +150,7 @@ class RevertTests(TestCase):
         from instances.jobs import RevertSnapshot
 
         self.kind = RevertSnapshot()
-        compute = Compute.objects.create(name="rv", hostname="192.0.2.32", login="root", password="", type=1)
+        compute = Compute.objects.create(name="rv", hostname="192.0.2.32", login="root", type=2)
         self.instance = Instance.objects.create(compute=compute, name="kiosk-1", uuid="00000000-0000-4000-8000-0000000000e2")
         patcher = patch("instances.jobs.wvmInstance")
         self.proxy = patcher.start().return_value

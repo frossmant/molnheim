@@ -33,7 +33,7 @@ class NetworkInUseTests(TestCase):
         patcher.start()
         self.addCleanup(patcher.stop)
         without_inactive_flag(self)
-        compute = Compute.objects.create(name="net-use", hostname="localhost", login="", password="", type=4)
+        compute = Compute.objects.create(name="net-use", hostname="localhost", login="", type=4)
         self.client.force_login(get_user_model().objects.create_superuser("net-use", "nu@example.com", "pw"))
         self.url = reverse("network", args=[compute.id, "lab"])
 

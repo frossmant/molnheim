@@ -17,7 +17,7 @@ class InstancesIndexTests(TestCase):
         self.client.force_login(user)
         compute = Compute.objects.create(
             name="index-compute", hostname="localhost", type=4,
-            login="", password="",
+            login="",
         )
         instance = Instance.objects.create(
             compute=compute, name="test4", uuid="cb2a2697-0945-408a-ac6b-c3e07a280851"

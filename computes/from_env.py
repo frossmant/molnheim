@@ -48,7 +48,7 @@ def add_computes(sender, **kwargs):
         if os.getenv("MOLNHEIM_REQUIRE_HOST_KEY") == "1" and not trusted_host(hostname, login):
             print(f"Skipped {name}: verify the host fingerprint in config/ssh/known_hosts and the SSH login")
             continue
-        Compute.objects.create(name=name, hostname=hostname, login=login, password="", type=CONN_SSH)
+        Compute.objects.create(name=name, hostname=hostname, login=login)
         print(f"\033[1m* \033[92mAdding compute '{name}' ({login}@{hostname}, SSH)\033[0m")
 
 

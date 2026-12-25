@@ -128,7 +128,7 @@ def main():
     user_id = int(sys.argv[2])
     c = instance.compute
     try:
-        console = Console(connection_manager.get_connection(c.hostname, c.login, c.password, c.type), instance.uuid)
+        console = Console(connection_manager.get_connection(c.hostname, c.login, c.type), instance.uuid)
         console.check()
     except libvirt.libvirtError as err:
         log.warning("serial console of VM %s did not open: %s", instance.name, err)

@@ -27,7 +27,7 @@ class DeleteBackupTests(TransactionTestCase):
     def setUp(self):
         get_settings()
         self.admin = get_user_model().objects.create_superuser("del_admin", "a@example.com", "pw")
-        self.compute = Compute.objects.create(name="h1", hostname="192.0.2.31", login="u", password="p", type=1)
+        self.compute = Compute.objects.create(name="h1", hostname="192.0.2.31", login="u", type=2)
         self.vm = Instance.objects.create(compute=self.compute, name="vm1", uuid="31313131-0000-4000-8000-000000000001")
         self.target = BackupTarget.objects.create(name="nfs1")
         BackupTargetPool.objects.create(target=self.target, compute=self.compute, pool="b1", pool_uuid="u")
@@ -207,7 +207,7 @@ class DeleteBackupTests(TransactionTestCase):
 class IndexTests(TransactionTestCase):
     def setUp(self):
         self.admin = get_user_model().objects.create_superuser("idx_admin", "a@example.com", "pw")
-        compute = Compute.objects.create(name="h1", hostname="192.0.2.32", login="u", password="p", type=1)
+        compute = Compute.objects.create(name="h1", hostname="192.0.2.32", login="u", type=2)
         vm = Instance.objects.create(compute=compute, name="web1", uuid="32323232-0000-4000-8000-000000000001")
         self.t1 = BackupTarget.objects.create(name="nfs1")
         self.t2 = BackupTarget.objects.create(name="nfs2")

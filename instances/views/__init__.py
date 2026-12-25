@@ -493,9 +493,8 @@ def _instance_page(request, pk, instance, compute, restart_context=None):
     # its screen beside the summary: what the console shows, so for those who may open it
     show_screen = can_open_console and not instance.is_template and instance.status in (1, 3) \
         and instance.console_type in ("vnc", "spice")
-    # clicked, it opens the console where the console page can: a VNC one novncd reaches
-    screen_opens_console = show_screen and instance.console_type == "vnc" and not utils.novnc_unreachable(
-        instance.compute.type, instance.proxy.get_console_socket(), instance.console_listener_address)
+    # clicked, it opens the console where the console page can: a VNC one
+    screen_opens_console = show_screen and instance.console_type == "vnc"
     can_delete, can_change = "delete" in rights, "change" in rights
     can_clone, can_snapshot = "clone" in rights, "snapshot" in rights
     show_settings = (

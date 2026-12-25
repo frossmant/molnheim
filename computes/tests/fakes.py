@@ -15,10 +15,10 @@ def no_host_answers(test):
 
 
 def placed(**data):
-    """What the host form sends with data: a TCP host in the default cluster, unless data says otherwise."""
+    """What the host form sends with data: a host in the default cluster, unless data says otherwise."""
     from computes.models import Cluster
 
-    return {"type": 1, "placement": Cluster.default().pk, "login": "molnheim", "password": "pw", "details": "", **data}
+    return {"placement": Cluster.default().pk, "login": "molnheim", "details": "", **data}
 
 
 class Domain:

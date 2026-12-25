@@ -163,7 +163,7 @@ page_start('index.php', 'Molnheim: a web panel for KVM hosts', 'Molnheim is a se
 <section class="start">
   <div class="wide">
     <h2>Try it on a host you have</h2>
-    <p>You need Docker with Compose on Linux, and a KVM host the panel can reach over SSH, TCP or TLS.</p>
+    <p>You need Docker with Compose on Linux, and a KVM host the panel can reach over SSH.</p>
     <?= command("git clone " . REPOSITORY . ".git\ncd molnheim\n./install.sh") ?>
     <p><a class="button" href="install.php">Read the install steps</a></p>
   </div>

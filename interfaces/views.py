@@ -20,7 +20,7 @@ def interfaces(request, compute_id):
     context = {"compute": compute, "ifaces_all": None}  # not read: the page shows no list
 
     try:
-        conn = wvmInterfaces(compute.hostname, compute.login, compute.password, compute.type)
+        conn = wvmInterfaces(compute.hostname, compute.login, compute.type)
         ifaces_all = conn.get_ifaces_info()
         defined_names = [iface["name"] for iface in ifaces_all]
         changeable = conn.can_change_interfaces()
@@ -92,7 +92,7 @@ def interface(request, compute_id, iface):
     context = {"compute": compute, "iface": iface}
 
     try:
-        conn = wvmInterface(compute.hostname, compute.login, compute.password, compute.type, iface)
+        conn = wvmInterface(compute.hostname, compute.login, compute.type, iface)
         changeable = conn.can_change_interfaces()
 
         # the page says why nothing is done on a host that cannot change interfaces

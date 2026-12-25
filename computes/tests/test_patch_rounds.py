@@ -146,7 +146,7 @@ class LeaveTests(TestCase):
     def test_the_running_vms_go_where_they_can(self):
         conn = libvirt.open("test:///default")
         self.addCleanup(conn.close)
-        host, other = (Compute.objects.create(cluster="lab", name=name, hostname=address, login="", password="", type=4)
+        host, other = (Compute.objects.create(cluster="lab", name=name, hostname=address, login="", type=4)
                        for name, address in (("ev", "localhost"), ("ev-other", "198.51.100.31")))
         vms = {}
         for name, running, disk in (("pr-run", True, ""), ("pr-off", False, ""), ("pr-local", True, LOCAL)):

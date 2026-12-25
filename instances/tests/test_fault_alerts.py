@@ -18,7 +18,7 @@ class FaultAlertTests(TestCase):
     def setUp(self):
         self.target = NotifyTarget.objects.create(name="t", kind="webhook", config={"url": "http://192.0.2.9/hook"}, events=["vm.fault"], repeat=0,
                                                   recoveries=False)
-        self.compute = Compute.objects.create(name="h1", hostname="192.0.2.71", login="u", password="p", type=1)
+        self.compute = Compute.objects.create(name="h1", hostname="192.0.2.71", login="u", type=2)
         self.vm = Instance.objects.create(compute=self.compute, name="vm1", uuid="71717171-0000-4000-8000-000000000001")
 
     def watch(self, state):

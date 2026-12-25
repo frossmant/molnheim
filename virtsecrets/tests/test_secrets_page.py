@@ -16,7 +16,7 @@ UUID = "0e5b1f0a-8f3e-4c1a-9d2b-5c6d7e8f9a0b"
 
 class SecretsPageTests(TestCase):
     def page(self, usage_type="ceph", users=None):
-        compute = Compute.objects.create(name="secrets-page", hostname="localhost", login="", password="", type=4)
+        compute = Compute.objects.create(name="secrets-page", hostname="localhost", login="", type=4)
         Instance.objects.create(compute=compute, name="db-1", uuid="00000000-0000-4000-8000-0000000000d1")
         self.client.force_login(get_user_model().objects.create_superuser("page", "page@example.com", "pw"))
         with patch("virtsecrets.views.wvmSecrets") as conn:
@@ -47,7 +47,7 @@ class SecretsPageTests(TestCase):
         self.assertIsNone(self.page().xpath("//button[@name='delete']")[0].get("disabled"))
 
     def test_a_secret_without_usage_is_named_by_its_uuid(self):
-        compute = Compute.objects.create(name="secrets-none", hostname="localhost", login="", password="", type=4)
+        compute = Compute.objects.create(name="secrets-none", hostname="localhost", login="", type=4)
         self.client.force_login(get_user_model().objects.create_superuser("none", "none@example.com", "pw"))
         with patch("virtsecrets.views.wvmSecrets") as conn:
             conn.return_value.get_secrets_info.return_value = [

@@ -114,7 +114,7 @@ def migrate_plan(request, pk):
         raise Http404
     target = get_object_or_404(Compute, pk=compute_id)
     try:
-        dest = wvmInstances(target.hostname, target.login, target.password, target.type)
+        dest = wvmInstances(target.hostname, target.login, target.type)
         pools = [{"name": name, "free": pool.info()[3]} for name, (pool, directory) in sorted(dest.file_pools().items())]
         domain = instance.proxy.instance
         definitions = (domain.XMLDesc(0), domain.XMLDesc(VIR_DOMAIN_XML_INACTIVE))

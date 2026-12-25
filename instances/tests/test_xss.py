@@ -26,7 +26,7 @@ class JsonEndpointContentTypeTestCase(TestCase):
             username="xss_super", email="xss_super@example.com", password="password"
         )
         self.compute = Compute.objects.create(
-            name="xss-compute", hostname="127.0.0.1", login="root", password="", type=1
+            name="xss-compute", hostname="127.0.0.1", login="root", type=2
         )
         self.instance = Instance.objects.create(
             compute=self.compute,

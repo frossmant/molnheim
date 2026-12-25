@@ -185,7 +185,7 @@ class JobsPageTestCase(TransactionTestCase):
         from operations.views import link_resources
         from vmbackups.models import BackupTarget
 
-        host = Compute.objects.create(name="lk-host", hostname="192.0.2.9", login="", password="", type=4)
+        host = Compute.objects.create(name="lk-host", hostname="192.0.2.9", login="", type=4)
         vm = Instance.objects.create(compute=host, name="lk-vm", uuid="00000000-0000-4000-8000-0000000000aa")
         target = BackupTarget.objects.create(name="lk-target")
         resources = [f"instance:{vm.uuid}", f"compute:{host.pk}", f"pool:{host.pk}:default", f"backup_target:{target.pk}",
@@ -196,7 +196,7 @@ class JobsPageTestCase(TransactionTestCase):
             reverse("instances:instance", args=[vm.pk]), reverse("overview", args=[host.pk]),
             None, reverse("vmbackups:target", args=[target.pk]), reverse("computes"), None, None])
         # a copy of the VM on another host has its UUID: neither is linked
-        Instance.objects.create(compute=Compute.objects.create(name="lk-host2", hostname="192.0.2.10", login="", password="",
+        Instance.objects.create(compute=Compute.objects.create(name="lk-host2", hostname="192.0.2.10", login="",
                                                                type=4), name="lk-vm", uuid=vm.uuid)
         link_resources(self.admin, ops)
         self.assertIsNone(ops[0].resource_url)

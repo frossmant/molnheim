@@ -132,7 +132,7 @@ def inventory(request):
 def resources(request, pk):
     host = get_object_or_404(Compute, pk=pk)
     try:
-        conn = wvmConnect(host.hostname, host.login, host.password, host.type)
+        conn = wvmConnect(host.hostname, host.login, host.type)
         networks = sorted(conn.get_networks())
         pools = sorted(conn.get_storages())
     except Exception:

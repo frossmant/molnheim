@@ -52,7 +52,7 @@ class GroupQuotaTests(TestCase):
         self.a, self.b = member("af-a", "User"), member("af-b", "User")
         self.group = Group.objects.get(name="af-group")
         UserAttributes.objects.create(user=self.a, max_instances=-1, max_cpus=-1, max_memory=-1, max_disk_size=-1)
-        self.host = Compute.objects.create(name="af", hostname="192.0.2.90", login="", password="", type=1)
+        self.host = Compute.objects.create(name="af", hostname="192.0.2.90", login="", type=2)
         self.vms = [Instance.objects.create(compute=self.host, name=f"af-{n}", uuid=f"00000000-0000-4000-8000-00000000090{n}") for n in range(3)]
         for vm, user in zip(self.vms, (self.a, self.b)):
             UserInstance.objects.create(user=user, instance=vm)
@@ -181,7 +181,7 @@ class AccessEndsTests(TestCase):
 class CreateAndAccessPageTests(TestCase):
     def setUp(self):
         get_settings()
-        self.hosts = [Compute.objects.create(name=f"cr-{n}", hostname=f"192.0.2.9{n}", login="", password="", type=1, cluster=f"cr{n}")
+        self.hosts = [Compute.objects.create(name=f"cr-{n}", hostname=f"192.0.2.9{n}", login="", type=2, cluster=f"cr{n}")
                       for n in range(2)]
         from computes.models import Cluster
 
@@ -247,8 +247,7 @@ class LiveOwnVMTests(TestCase):
             raise unittest.SkipTest("Set TEST_LIBVIRT_HOST to run the live libvirt tests")
         from vrtManager.connection import connection_manager
 
-        cls.args = dict(hostname=os.environ["TEST_LIBVIRT_HOST"], login=os.environ.get("TEST_LIBVIRT_LOGIN", ""),
-                        password=os.environ.get("TEST_LIBVIRT_PASSWORD", ""), type=int(os.environ.get("TEST_LIBVIRT_TYPE", 4)))
+        cls.args = dict(hostname=os.environ["TEST_LIBVIRT_HOST"], login=os.environ.get("TEST_LIBVIRT_LOGIN", ""), type=int(os.environ.get("TEST_LIBVIRT_TYPE", 4)))
         cls.conn = connection_manager.get_connection(*cls.args.values())
         livetest.cleanup(cls.conn)
         cls.pool = livetest.ensure_pool(cls.conn)

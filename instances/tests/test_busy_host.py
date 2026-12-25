@@ -52,7 +52,7 @@ class DomainStatsTests(SimpleTestCase):
 
 class SlowHostTests(TestCase):
     def setUp(self):
-        self.host = Compute.objects.create(name="slow", hostname="192.0.2.1", type=4, login="r", password="x")
+        self.host = Compute.objects.create(name="slow", hostname="192.0.2.1", type=4, login="r")
         self.vm = Instance.objects.create(compute=self.host, name="vm", uuid="vm-1")
         monitoring._pending.clear()
         monitoring._late.clear()

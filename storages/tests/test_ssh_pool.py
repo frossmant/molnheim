@@ -19,11 +19,11 @@ def client():
     return MagicMock(**{"get_transport.return_value.is_active.return_value": True})
 
 
-KEY = ("192.0.2.1", 22, "root", "secret")
+KEY = ("192.0.2.1", 22, "root")
 
 
-def target(host="192.0.2.1", login="root", passwd="secret"):
-    return _UploadTarget(MagicMock(conn=CONN_SSH, host=host, login=login, passwd=passwd), "/pool", "x.iso", "id")
+def target(host="192.0.2.1", login="root"):
+    return _UploadTarget(MagicMock(conn=CONN_SSH, host=host, login=login), "/pool", "x.iso", "id")
 
 
 class SSHPoolTestCase(unittest.TestCase):
@@ -52,7 +52,6 @@ class SSHPoolTestCase(unittest.TestCase):
                 kwargs = self.request(host=address).connect.call_args.kwargs
                 self.assertEqual(kwargs["key_filename"], str(folder / key))
                 self.assertFalse(kwargs["allow_agent"] or kwargs["look_for_keys"])
-                self.assertIsNone(kwargs["password"])
                 (folder / key).unlink()
                 with self.assertRaises(PermissionError):
                     self.request(host=address)
@@ -64,10 +63,10 @@ class SSHPoolTestCase(unittest.TestCase):
         self.assertEqual(first.open_sftp.call_count, 2)
         first.close.assert_not_called()
 
-    def test_another_login_port_or_password_has_its_own_connection(self):
-        for kwargs in ({}, {"login": "admin"}, {"host": "192.0.2.1:2222"}, {"passwd": "changed"}):
+    def test_another_login_or_port_has_its_own_connection(self):
+        for kwargs in ({}, {"login": "admin"}, {"host": "192.0.2.1:2222"}):
             self.request(**kwargs)
-        self.assertEqual(len(self.clients), 4)
+        self.assertEqual(len(self.clients), 3)
         self.assertEqual(self.clients[2].connect.call_args.kwargs["port"], 2222)
 
     def test_two_requests_at_once_do_not_share_and_the_surplus_is_closed(self):

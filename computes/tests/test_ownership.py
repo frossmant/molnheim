@@ -28,7 +28,7 @@ class OwnershipTestCase(TestCase):
         self.host_b = self.compute("host-b")
 
     def compute(self, name):
-        compute = Compute.objects.create(name=name, hostname=f"{name}.example", login="", password="", type=1)
+        compute = Compute.objects.create(name=name, hostname=f"{name}.example", login="", type=2)
         compute.__dict__["proxy"] = MagicMock()
         compute.__dict__["status"] = True  # reachable
         self.on(compute, [])

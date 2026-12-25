@@ -26,7 +26,7 @@ class ListReadTests(TestCase):
         )
         self.conn = libvirt.open("test:///default")
         self.addCleanup(self.conn.close)
-        self.compute = Compute.objects.create(name="rpc-compute", hostname="localhost", type=4, login="", password="")
+        self.compute = Compute.objects.create(name="rpc-compute", hostname="localhost", type=4, login="")
         for name, uuid in VMS.items():
             domain = self.conn.defineXML(DOMAIN.format(name=name, uuid=uuid))
             domain.create()

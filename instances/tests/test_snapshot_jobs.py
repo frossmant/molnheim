@@ -23,7 +23,7 @@ from operations.models import Claim, Operation, acquire
 class SnapshotJobsTestCase(TransactionTestCase):
     def setUp(self):
         get_settings()
-        compute = Compute.objects.create(name="snap-c", hostname="192.0.2.40", login="root", password="", type=1)
+        compute = Compute.objects.create(name="snap-c", hostname="192.0.2.40", login="root", type=2)
         self.instance = Instance.objects.create(compute=compute, name="snap-vm",
                                                 uuid="21212121-3434-5656-7878-909090909090")
         self.client.force_login(get_user_model().objects.create_superuser("snap_admin", "a@example.com", "pw"))

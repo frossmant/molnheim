@@ -15,7 +15,7 @@ from .models import PoolSharing
 
 
 def connect(host):
-    return wvmStorages(host.hostname, host.login, host.password, host.type)
+    return wvmStorages(host.hostname, host.login, host.type)
 
 
 def signature(pool):
@@ -388,7 +388,7 @@ def browse_pool(hosts, row, query):
     volumes = None
     for host in hosts:
         try:
-            conn = wvmStorage(host.hostname, host.login, host.password, host.type, name)
+            conn = wvmStorage(host.hostname, host.login, host.type, name)
             if volumes is None:
                 conn.refresh()
                 volumes = conn.update_volumes()

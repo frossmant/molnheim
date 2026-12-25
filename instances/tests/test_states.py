@@ -48,7 +48,7 @@ class StateTests(TestCase):
         self.owner = User.objects.create_user("st-owner", password="pw")
         self.viewer = User.objects.create_user("st-viewer", password="pw")
         self.viewer.user_permissions.add(Permission.objects.get(codename="view_instances"))
-        self.compute = Compute.objects.create(name="st", hostname="10.0.0.1", login="u", password="p", type=1)
+        self.compute = Compute.objects.create(name="st", hostname="10.0.0.1", login="u", type=2)
         self.vms = {}
         for state in LABELS:
             vm = Instance.objects.create(compute=self.compute, name=f"st-vm-{state}", uuid=f"{state:08d}-0000-0000-0000-000000000000")
@@ -206,7 +206,7 @@ class DetailStateTests(TestCase):
 
     def test_states(self):
         owner = get_user_model().objects.create_user("st-detail-owner", password="pw")
-        compute = Compute.objects.create(name="st-d", hostname="10.0.0.2", login="u", password="p", type=1)
+        compute = Compute.objects.create(name="st-d", hostname="10.0.0.2", login="u", type=2)
         vm = Instance.objects.create(compute=compute, name="st-d-vm", uuid="99999999-0000-0000-0000-00000000d000")
         UserInstance.objects.create(user=owner, instance=vm, is_change=True)
         self.client.force_login(owner)
@@ -241,7 +241,7 @@ class AllowedActionsTests(TestCase):
         admin = User.objects.create_superuser("aa-admin", "aa@example.com", "pw")
         owner = User.objects.create_user("aa-owner", password="pw")
         other = User.objects.create_user("aa-other", password="pw")
-        compute = Compute.objects.create(name="aa", hostname="10.0.0.3", login="u", password="p", type=1)
+        compute = Compute.objects.create(name="aa", hostname="10.0.0.3", login="u", type=2)
         vm = Instance.objects.create(compute=compute, name="aa-vm", uuid="aaaaaaaa-0000-0000-0000-000000000000")
         UserInstance.objects.create(user=owner, instance=vm)
         for state in LABELS:
@@ -257,7 +257,7 @@ class TemplatePowerTests(TestCase):
 
     def test_a_running_template_has_no_power_cycle(self):
         admin = get_user_model().objects.create_superuser("tp-admin", "tp@example.com", "pw")
-        compute = Compute.objects.create(name="tp", hostname="10.0.0.5", login="u", password="p", type=1)
+        compute = Compute.objects.create(name="tp", hostname="10.0.0.5", login="u", type=2)
         vm = Instance.objects.create(compute=compute, name="tp-vm", uuid="dddddddd-0000-0000-0000-000000000000", is_template=True)
         self.assertEqual(allowed_actions(admin, vm, 1) - {"console"}, ACTIONS[1] - {"powercycle"})
 
@@ -267,7 +267,7 @@ class TemplateCloneTests(TestCase):
 
     def test_clone_link(self):
         User = get_user_model()
-        compute = Compute.objects.create(name="tc", hostname="10.0.0.4", login="u", password="p", type=1)
+        compute = Compute.objects.create(name="tc", hostname="10.0.0.4", login="u", type=2)
         vm = Instance.objects.create(compute=compute, name="tc-vm", uuid="cccccccc-0000-0000-0000-000000000000", is_template=True)
         cloner = User.objects.create_user("tc-viewer", password="pw")
         cloner.user_permissions.add(*Permission.objects.filter(codename__in=["view_instances", "clone_instances"]))
@@ -296,7 +296,7 @@ class FaultReasonTests(TestCase):
         User = get_user_model()
         self.admin = User.objects.create_superuser("fr-admin", "fr@example.com", "pw")
         self.owner = User.objects.create_user("fr-owner", password="pw")
-        self.compute = Compute.objects.create(name="fr", hostname="192.0.2.30", login="u", password="p", type=1)
+        self.compute = Compute.objects.create(name="fr", hostname="192.0.2.30", login="u", type=2)
         self.vm = Instance.objects.create(compute=self.compute, name="fr-vm", uuid="12121212-0000-0000-0000-000000000000")
         UserInstance.objects.create(user=self.owner, instance=self.vm, is_change=True)
 

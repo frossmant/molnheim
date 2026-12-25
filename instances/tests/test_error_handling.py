@@ -35,7 +35,7 @@ class ErrorHandlingTestCase(TestCase):
     def setUp(self):
         admin = get_user_model().objects.create_superuser("err_admin", "e@example.com", "pw")
         self.client.force_login(admin)
-        self.compute = Compute.objects.create(name="err-compute", hostname="127.0.0.1", login="", password="", type=4)
+        self.compute = Compute.objects.create(name="err-compute", hostname="127.0.0.1", login="", type=4)
         self.instance = Instance.objects.create(
             compute=self.compute, name="err-vm", uuid="11111111-2222-3333-4444-555555555555"
         )
@@ -79,7 +79,7 @@ class ErrorHandlingTestCase(TestCase):
             return self.client.post(self.url("migrate"), {"compute_id": target_id, "submission_key": "key-migrate01"})
 
     def test_migrate_to_a_down_host_is_reported_and_not_logged_as_done(self):
-        target = Compute.objects.create(name="down", hostname="10.0.0.9", login="", password="", type=4)
+        target = Compute.objects.create(name="down", hostname="10.0.0.9", login="", type=4)
         response = self.migrate(str(target.id), up=False)
         self.assertEqual(response.status_code, 302)
         self.assertIn("not reachable", " ".join(str(m) for m in get_messages(response.wsgi_request)))
@@ -98,7 +98,7 @@ class ApiErrorTestCase(TestCase):
     def setUp(self):
         admin = get_user_model().objects.create_superuser("api_admin", "a@example.com", "pw")
         self.client.force_login(admin)
-        self.compute = Compute.objects.create(name="api-compute", hostname="127.0.0.1", login="", password="", type=4)
+        self.compute = Compute.objects.create(name="api-compute", hostname="127.0.0.1", login="", type=4)
         self.instance = Instance.objects.create(
             compute=self.compute, name="api-vm", uuid="11111111-2222-3333-4444-666666666666"
         )
@@ -112,7 +112,7 @@ class ApiErrorTestCase(TestCase):
         self.assertEqual(response.json(), {"detail": "cannot start"})
 
     def test_migrate_to_a_down_host_is_not_started(self):
-        target = Compute.objects.create(name="api-down", hostname="10.0.0.9", login="", password="", type=4)
+        target = Compute.objects.create(name="api-down", hostname="10.0.0.9", login="", type=4)
         with patch("instances.models.wvmInstance"), patch.object(Compute, "status", False):
             response = self.client.post(
                 reverse("instance-migrate-list"), {"instance": self.instance.id, "target_compute": target.id,

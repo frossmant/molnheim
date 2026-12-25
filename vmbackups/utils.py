@@ -121,7 +121,7 @@ def backup_problem(instance):
         return gettext("A backup job already holds this VM. Check Jobs for its status.")
     c = instance.compute
     try:
-        wvmBackup(c.hostname, c.login, c.password, c.type, instance.name, uuid=instance.uuid).backup_plan()
+        wvmBackup(c.hostname, c.login, c.type, instance.name, uuid=instance.uuid).backup_plan()
     except libvirtError as err:
         return str(err)
     return ""

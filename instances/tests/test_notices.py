@@ -25,7 +25,7 @@ class StoredNoticesTests(TestCase):
     def setUp(self):
         self.admin = get_user_model().objects.create_superuser("n-admin", "n@example.com", "pw")
         self.client.force_login(self.admin)
-        self.host = Compute.objects.create(name="n", hostname="192.0.2.1", type=4, login="root", password="x")
+        self.host = Compute.objects.create(name="n", hostname="192.0.2.1", type=4, login="root")
         self.vm = Instance.objects.create(compute=self.host, name="n-vm", uuid="n1")
 
     def read(self, running=RUNNING, saved=SAVED):

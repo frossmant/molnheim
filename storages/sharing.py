@@ -410,9 +410,11 @@ def browse_pool(hosts, row, query):
             failures.append(_("Other hosts"))
     for host in hosts:
         backups.update(backups_of(host, name, names))
+    from instances.models import BinnedVM
+    binned = {path: row.name for row in BinnedVM.objects.filter(ready=True).only("files", "name") for path in row.files}
     term = query.get("q", "").strip()[:200]
     category = query.get("show", "")
-    labels = {"used": _("In use"), "review": _("Possible orphan"), "backup": _("Backup"),
+    labels = {"used": _("In use"), "review": _("Possible orphan"), "backup": _("Backup"), "bin": _("Wastebasket"),
               "iso": _("ISO"), "unknown": _("Unknown"), "other": _("Other")}
     items = []
     review_count = review_bytes = 0
@@ -422,6 +424,8 @@ def browse_pool(hosts, row, query):
         if filename in backups:
             kind = "backup"
             users = [*(users or []), backups[filename].vm_name]
+        elif vol["path"] in binned and users is None:
+            kind, users = "bin", [binned[vol["path"]]]
         elif is_iso(filename):
             kind = "iso"
         elif users is not None:

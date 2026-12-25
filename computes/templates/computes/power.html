@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% load i18n common_tags operations %}
+{% block title %}{{ compute.name }} · {% trans "Power" %}{% endblock %}
+{% block page_heading %}{{ compute.name }} · {% trans "Power" %}{% endblock %}
+{% block content %}
+{% if working %}<div class="alert alert-info">{% trans "The host's power is being changed." %} <a href="{% url 'operations:job' working.pk %}">{% trans "See the job" %}</a></div>
+{% elif compute.status %}
+<p><span class="status-dot bg-success"></span> {% trans "The host is on, and the panel reaches it." %}{% if bmc %} {% if state == "on" %}{% trans "Its BMC answers." %}{% else %}<span class="text-warning-emphasis">{% trans "Its BMC does not answer as it should: check its address, login and password under Edit connection." %}</span>{% endif %}{% endif %}</p>
+{% if ready %}
+<form method="post">{% csrf_token %}{% submission_key %}
+    <p>{% trans "The host is in maintenance and no VM runs on it. Its operating system shuts down in order." %}</p>
+    <div class="d-flex flex-wrap gap-2">
+        <button class="btn btn-primary" name="action" value="restart" data-confirm="{% trans 'Restart the host?' %}">{% trans "Restart" %}</button>
+        <button class="btn btn-outline-danger" name="action" value="off" data-confirm="{% if bmc %}{% trans 'Shut the host down? You can switch it on again here.' %}{% else %}{% trans 'Shut the host down? The panel has no BMC login for it, so someone must switch it on by hand.' %}{% endif %}">{% trans "Shut down" %}</button>
+    </div>
+</form>
+{% else %}
+<div class="alert alert-warning">{% if compute.read_only %}{% trans "The panel only reads this host." %}{% elif not compute.maintenance %}{% trans "Put the host in maintenance first. That moves its VMs away, so that none stops with it." %}{% elif names %}{% trans "These VMs still run on it. Move them or shut them down first:" %} {{ names|join:", "|truncatechars:300 }}{% else %}{% trans "The panel could not read which VMs run on it. Try again." %}{% endif %}</div>
+{% if not compute.read_only and not compute.maintenance %}<a class="btn btn-outline-primary" href="{% url 'bulk_migrate' compute.pk %}?maintenance=on">{% trans "Put in maintenance" %}</a>{% endif %}
+{% endif %}
+{% else %}
+<p>{% if compute.off_since %}{% blocktrans with when=compute.off_since|when %}Switched off from the panel {{ when }}.{% endblocktrans %}{% else %}{% trans "The panel does not reach the host." %} <a href="{% url 'host_failure' compute.pk %}">{% trans "Start its VMs on another host" %}</a>{% endif %}
+    {% if state == "off" %}{% trans "Its BMC says that it is switched off." %}{% elif state == "on" %}{% trans "Its BMC says that it is switched on." %}{% elif bmc %}<span class="text-warning-emphasis">{% trans "Its BMC does not answer." %}</span>{% endif %}</p>
+{% if state == "off" %}<form method="post">{% csrf_token %}{% submission_key %}
+    <p class="text-body-secondary">{% trans "libvirt starts VMs with autostart as soon as the host boots. When VMs of it were started on another host, keep it away from the shared storage until their old copies are removed." %}</p>
+    <button class="btn btn-primary" name="action" value="on" data-confirm="{% trans 'Switch the host on?' %}">{% trans "Switch the host on" %}</button></form>{% endif %}
+{% endif %}
+{% if not bmc %}<p class="small text-body-secondary mt-3 mb-0">{% trans "With the host's BMC the panel can also switch it on again: write its address and login under Edit connection, Advanced." %}</p>{% endif %}
+{% endblock %}

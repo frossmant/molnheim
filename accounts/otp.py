@@ -1,4 +1,4 @@
-"""The one-time code of a sign-in (OTP_ENABLED).
+"""The one-time code of a sign-in (the switch in Administration, Settings, Login).
 
 A user with a confirmed TOTP device must enter a valid code; one without a device signs in with the
 password alone. The device is chosen by the server: a posted device id is ignored (django-otp checks
@@ -7,6 +7,8 @@ only from a user with a device, for the code on a page of its own (sign_in_code)
 sends both at once (SingleDeviceOTPForm).
 """
 
+import re
+import secrets
 import time
 
 from axes.handlers.proxy import AxesProxyHandler
@@ -18,7 +20,8 @@ from django.contrib.auth.signals import user_login_failed
 from django.core.exceptions import ValidationError
 from django.http import Http404
 from django.shortcuts import redirect, render, resolve_url
-from django.utils.crypto import constant_time_compare
+from django.db import transaction
+from django.utils.crypto import constant_time_compare, salted_hmac
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import ngettext_lazy
 from django.views.decorators.cache import never_cache
@@ -28,6 +31,8 @@ from django_otp.forms import OTPAuthenticationForm, OTPAuthenticationFormMixin
 from django_otp.plugins.otp_totp.models import TOTPDevice
 
 from accounts.forms import BoundedUsernameMixin, LoginForm
+from accounts.models import RecoveryCode
+from appsettings.settings import switched_on
 
 from .lockout import lockout_response
 from .setup import SetupLoginView
@@ -38,6 +43,39 @@ PENDING_SECONDS = 600
 
 def confirmed_devices(user):
     return TOTPDevice.objects.filter(user=user, confirmed=True)
+
+
+LETTERS = "abcdefghjkmnpqrstuvwxyz23456789"  # none that is taken for another
+RECOVERY = re.compile(r"[a-z0-9]{5}-?[a-z0-9]{5}")
+CODES = 10
+
+
+def _digest(user, code):
+    return salted_hmac("accounts.recovery", f"{user.pk}:{code.replace('-', '')}", algorithm="sha256").hexdigest()
+
+
+def new_codes(user):
+    """Ten codes in place of those the user had; told once, as only their digests are kept."""
+    codes = ["".join(secrets.choice(LETTERS) for _n in range(5)) + "-" + "".join(secrets.choice(LETTERS) for _n in range(5)) for _n in range(CODES)]
+    with transaction.atomic():
+        RecoveryCode.objects.filter(user=user).delete()
+        RecoveryCode.objects.bulk_create(RecoveryCode(user=user, digest=_digest(user, code)) for code in codes)
+    return codes
+
+
+def recovers(user, code):
+    """Whether it is one of the user's recovery codes, which is used up by it."""
+    return bool(RecoveryCode.objects.filter(user=user, digest=_digest(user, code)).delete()[0])
+
+
+def proves(user, code):
+    """Whether the code is of the user's app now, or a recovery code, for a change of the two-factor sign-in itself."""
+    code = code.replace(" ", "").lower()
+    if RECOVERY.fullmatch(code):
+        return recovers(user, code)
+    with transaction.atomic():
+        device = confirmed_devices(user).select_for_update().order_by("id").first()
+        return device is not None and device.verify_is_allowed()[0] and device.verify_token(code)
 
 
 class SingleDevice(OTPAuthenticationFormMixin):
@@ -72,7 +110,13 @@ class SingleDevice(OTPAuthenticationFormMixin):
     def clean_otp(self, user):
         if user is not None and self._confirmed_totp(user) is None:
             return  # no confirmed device: the password is the only factor
+        code = (self.cleaned_data.get("otp_token") or "").strip().lower()
         try:
+            if user is not None and RECOVERY.fullmatch(code):
+                if not recovers(user, code):
+                    raise ValidationError(self.otp_error_messages["invalid_token"], code="invalid_token")
+                user.otp_device = self._confirmed_totp(user)
+                return None
             return super().clean_otp(user)
         except ValidationError:
             # a wrong code is a failed login: counted by django-axes and logged
@@ -86,7 +130,7 @@ class SingleDeviceOTPForm(BoundedUsernameMixin, SingleDevice, OTPAuthenticationF
 
 class CodeForm(SingleDevice, forms.Form):
     """The code alone, of a user whose password was right."""
-    otp_token = forms.CharField(max_length=7)
+    otp_token = forms.CharField(max_length=16)
 
     def __init__(self, request, user, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -110,7 +154,7 @@ class SignIn(SetupLoginView):
 
     def form_valid(self, form):
         user = form.get_user()
-        if not settings.OTP_ENABLED or not confirmed_devices(user).exists():
+        if not switched_on("TWO_FACTOR") or not confirmed_devices(user).exists():
             return super().form_valid(form)
         self.request.session.cycle_key()  # not a key someone gave this browser before
         self.request.session[PENDING] = {
@@ -135,7 +179,7 @@ def _pending(request):
 @csrf_protect
 @never_cache
 def sign_in_code(request):
-    if not settings.OTP_ENABLED:
+    if not switched_on("TWO_FACTOR"):
         raise Http404
     if request.user.is_authenticated:
         return redirect(settings.LOGIN_REDIRECT_URL)

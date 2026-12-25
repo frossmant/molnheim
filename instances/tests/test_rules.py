@@ -190,9 +190,11 @@ class RulesTestCase(TestCase):
             row = HostSample.objects.create(compute=self.compute, online=True, cpu=20, memory=80 - days)
             HostSample.objects.filter(pk=row.pk).update(at=timezone.now() - timedelta(days=days))
         page = self.client.get(reverse("tuning"), {"tab": "hosts"})
-        self.assertEqual(page.context["hosts"][0].full, (10, "memory"))
+        self.assertRedirects(page, reverse("forecast"))
+        page = self.client.get(reverse("forecast", args=["memory"]))
+        self.assertEqual(page.context["level"]["seen"]["left"], 10)
         self.assertContains(page, "in 10 days")
-        self.assertContains(page, "+7.0 points a week")
+        self.assertContains(page, "+7.0 points")
 
 
 class SwitchesTestCase(TestCase):

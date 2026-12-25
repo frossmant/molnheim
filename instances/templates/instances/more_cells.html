@@ -3,3 +3,4 @@
 {% if request.user.is_superuser %}<td class="d-none d-md-table-cell small text-break">{{ instance.vm_group|default:"—" }}</td>{% endif %}
 <td class="d-none d-md-table-cell text-nowrap small" data-sort="{{ instance.last_backup|date:'c'|default:'0' }}">{% if instance.last_backup %}{{ instance.last_backup|when }}{% else %}—{% endif %}</td>
 <td class="d-none d-md-table-cell text-nowrap small" data-sort="{{ instance.running_since|date:'c'|default:'9' }}">{% if instance.running_since and instance.info.0 != 5 and "details" in may %}{{ instance.running_since|when }}{% else %}—{% endif %}</td>
+<td class="d-none d-md-table-cell text-nowrap small" data-sort="{{ instance.expires|date:'Y-m-d'|default:'9' }}">{{ instance.expires|date:"Y-m-d"|default:"—" }}</td>

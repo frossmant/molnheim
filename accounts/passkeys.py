@@ -4,6 +4,7 @@ required, so it counts as both factors (doc/sso.md)."""
 import json
 import logging
 import secrets
+from functools import wraps
 from urllib.parse import urlsplit
 
 import webauthn
@@ -11,7 +12,7 @@ from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_not_required
 from django.db import IntegrityError
-from django.http import JsonResponse
+from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect
 from django.conf import settings
 from django.utils import timezone
@@ -25,6 +26,7 @@ from webauthn.helpers.structs import (AuthenticatorSelectionCriteria, PublicKeyC
                                       UserVerificationRequirement)
 
 from admin.decorators import superuser_only
+from appsettings.settings import switched_on
 from logs.audit import audit
 
 from .gate import EXPIRED, barred
@@ -64,8 +66,19 @@ def _read(request, purpose):
     return body, base64url_to_bytes(kept[1])
 
 
+def _switched(view):
+    """The view, while passkeys are on in the settings."""
+    @wraps(view)
+    def inner(request, *args, **kwargs):
+        if not switched_on("PASSKEYS"):
+            raise Http404
+        return view(request, *args, **kwargs)
+    return inner
+
+
 @never_cache
 @require_POST
+@_switched
 def register_options(request):
     if Passkey.objects.filter(user=request.user).count() >= LIMIT:
         return JsonResponse({"detail": _("At most %(limit)d passkeys are kept: delete one first.") % {"limit": LIMIT}}, status=400)
@@ -82,6 +95,7 @@ def register_options(request):
 
 @never_cache
 @require_POST
+@_switched
 def register(request):
     try:
         body, challenge = _read(request, "register")
@@ -121,6 +135,7 @@ def delete_of(request, user_id, pk):
 @never_cache
 @require_POST
 @login_not_required
+@_switched
 def sign_in_options(request):
     options = webauthn.generate_authentication_options(rp_id=_rp(request), challenge=secrets.token_bytes(32),
                                                        user_verification=UserVerificationRequirement.REQUIRED)
@@ -131,6 +146,7 @@ def sign_in_options(request):
 @never_cache
 @require_POST
 @login_not_required
+@_switched
 def sign_in(request):
     try:
         body, challenge = _read(request, "sign-in")

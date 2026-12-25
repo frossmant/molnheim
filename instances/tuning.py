@@ -19,12 +19,10 @@ from admin.decorators import superuser_only
 from computes.models import Compute
 from vrtManager import util
 from vrtManager.connection import wvmConnect
-from .dashboard import latest
-from .forecast import DAYS, FULL, LEAST, load_trends
 from logs.audit import audit_vm
 from molnheim.middleware import same_origin_referer
 from operations.models import Operation
-from . import rules
+from . import rules, snooze
 from .models import Instance
 
 
@@ -61,7 +59,7 @@ def host_software(host):
 @superuser_only
 @require_GET
 def host_qemu(request):
-    """The Host forecast tab's table of the hosts' QEMU, read from the hosts after the page loads."""
+    """The hosts page's table of their QEMU, read from the hosts after the page loads."""
     from computes.views import read_hosts
 
     hosts = sorted(Compute.objects.prefetch_related("tags"), key=lambda h: (h.site_name, h.customer, h.cluster, h.name))
@@ -83,15 +81,33 @@ def host_qemu(request):
 @require_GET
 def tuning(request):
     tab = request.GET.get("tab")
-    if tab == "hosts":
-        hosts = sorted(latest(), key=lambda h: (h.site_name, h.customer, h.cluster, h.name))
-        return render(request, "host_forecast.html", {"hosts": load_trends(hosts), "tab": tab, "days": DAYS, "least": LEAST, "full": FULL})
+    if tab == "hosts":  # where the forecast was before it had pages of its own
+        return redirect("forecast")
     guests = Instance.objects.filter(is_template=False).select_related("compute").order_by("name")
     from computes.jobs import parallel_limit
 
     return render(request, "tuning.html", {"tab": "resources" if tab == "resources" else "configuration",
                                            "guests": guests, "batches": parallel_limit() > 0,
                                            "remediating": Operation.objects.filter(kind="instances.remediate", state__in=Operation.ACTIVE).exists()})
+
+
+def acknowledge(pk, key):
+    """Acknowledges the finding of that key on the VM, as its button does; False when the VM has it no more."""
+    vm = Instance.objects.filter(pk=pk, is_template=False).first()
+    if vm is None:
+        return False
+    try:
+        match = next((finding for finding in rules.check(rules.Facts(vm), rules.active()) if finding.key == key), None)
+    except (libvirtError, etree.XMLSyntaxError):
+        return False
+    if match is None:
+        return False
+    with transaction.atomic():
+        vm = Instance.objects.select_for_update().get(pk=pk)
+        vm.tuning_ack[key] = signature(vm, match.key, match.value)
+        vm.open_findings = [row for row in vm.open_findings if row[0] != key]
+        vm.save(update_fields=["tuning_ack", "open_findings"])
+    return True
 
 
 @superuser_only
@@ -120,6 +136,7 @@ def review(request, pk):
         key = match.key
         with audit_vm(request, vm, f"tuning {action} {key}"), transaction.atomic():
             vm = Instance.objects.select_for_update().get(pk=pk, uuid=vm.uuid)
+            snooze.Snooze.objects.filter(kind=snooze.FINDING, key=f"{vm.pk}:{key}").delete()
             if action == "ack":
                 vm.tuning_ack[key] = match.signature
             else:
@@ -136,7 +153,9 @@ def review(request, pk):
             messages.success(request, _("Acknowledged. It can be restored under Health, VM configuration."))
             return back
     visible, muted = [], []
+    asleep = snooze.of_vm(vm)
     for finding in found:
+        object.__setattr__(finding, "snoozed", asleep.get(finding.key))
         (muted if finding.signature in vm.tuning_ack.values() else visible).append(finding)
     visible.sort(key=lambda finding: finding.rule.level != "warning")
     return render(request, "tuning_checks.html", {

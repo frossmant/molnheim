@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% load i18n common_tags operations %}
+{% block title %}{% trans "Wastebasket" %}{% endblock %}
+{% block page_heading %}{% trans "Wastebasket" %}{% endblock %}
+{% block page_heading_extra %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'instances:index' %}">{% trans "Virtual machines" %}</a>{% endblock %}
+{% block content %}
+{% if not rows %}{% trans "The wastebasket is empty." as title %}{% if days %}{% blocktrans count counter=days asvar text %}A VM you delete stays here for {{ counter }} day with its disks, so that you can put it back.{% plural %}A VM you delete stays here for {{ counter }} days with its disks, so that you can put it back.{% endblocktrans %}{% else %}{% trans "It is turned off: a VM you delete is gone at once." as text %}{% endif %}{% include "common/empty.html" with icon="trash" %}
+{% else %}
+<p class="text-body-secondary">{% blocktrans with size=size|binary_size %}The disks of these VMs still take {{ size }} of storage. They are deleted for good when their time is up.{% endblocktrans %}</p>
+<table class="table align-middle table-stack">
+    <thead><tr><th scope="col">{% trans "Virtual machine" %}</th><th scope="col">{% trans "Host" %}</th><th scope="col">{% trans "Size" %}</th><th scope="col">{% trans "Deleted" %}</th><th scope="col">{% trans "Gone for good" %}</th><th scope="col"><span class="visually-hidden">{% trans "Actions" %}</span></th></tr></thead>
+    <tbody>{% for row in rows %}<tr>
+        <td class="fw-semibold text-break">{{ row.name }}</td>
+        <td data-label="{% trans 'Host' %}">{{ row.compute.name }}</td>
+        <td data-label="{% trans 'Size' %}">{{ row.size|binary_size }}</td>
+        <td data-label="{% trans 'Deleted' %}">{{ row.at|when }}{% if row.username %} · {{ row.username }}{% endif %}</td>
+        <td data-label="{% trans 'Gone for good' %}">{{ row.until|when }}</td>
+        <td><form method="post" class="d-flex flex-wrap justify-content-md-end gap-2" action="{% url 'instances:wastebasket_change' row.pk %}">{% csrf_token %}{% submission_key %}
+            <button class="btn btn-sm btn-outline-primary" name="action" value="restore">{% trans "Put back" %}</button>
+            <button class="btn btn-sm btn-outline-danger" name="action" value="delete" data-confirm="{% blocktrans with name=row.name %}Delete {{ name }} and its disks for good? This cannot be undone.{% endblocktrans %}">{% trans "Delete for good" %}</button></form></td>
+    </tr>{% endfor %}</tbody>
+</table>
+{% endif %}
+{% endblock %}

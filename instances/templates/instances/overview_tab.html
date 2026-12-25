@@ -42,6 +42,7 @@
       <dl class="mb-0 text-break vm-facts">
         <dt>UUID</dt><dd class="font-monospace small">{{ instance.uuid }}</dd>
         {% if instance.status != 5 and instance.runs_since %}<dt>{% trans "Running since" %}</dt><dd title="{% trans "Since it was last started on a host. A restart inside the guest does not count." %}">{{ instance.runs_since|when }} · {{ instance.runs_since|timesince }}</dd>{% endif %}
+        {% if instance.expires %}<dt>{% trans "Needed until" %}</dt><dd>{{ instance.expires|date:"Y-m-d" }}</dd>{% endif %}
         {% if request.user.is_superuser %}
         <dt>{% trans "Cluster" %}</dt><dd>{{ compute.cluster }}</dd>
         <dt>{% trans "VM group" %}</dt><dd>{{ instance.vm_group|default:"—" }}</dd>

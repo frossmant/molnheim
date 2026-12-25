@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% load i18n static common_tags %}
+{% block title %}{% trans "Resource forecast" %} · {{ pool.name }}{% endblock %}
+{% block page_heading %}{% trans "Health" %}{% endblock %}
+{% block content %}
+{% include "tuning_tabs.html" %}
+{% include "forecast_top.html" %}
+<div class="forecast-facts mb-3">
+    <div><span>{% trans "Now" %}</span><strong>{{ pool.used|binary_size }}</strong><small>{% blocktrans with size=pool.capacity|binary_size %}of {{ size }}{% endblocktrans %} · {{ pool.percent }}%</small></div>
+    <div><span>{% trans "Free" %}</span><strong>{{ pool.free|binary_size }}</strong></div>
+    <div><span>{% trans "Growth a week" %}</span><strong>{% if seen.known %}{% include "forecast_growth.html" with value=seen.growth unit="bytes" %}{% else %}—{% endif %}</strong>
+        <small>{% if seen.known %}{% trans "as the line through the days" %}{% else %}{% blocktrans count counter=seen.watched with least=least %}Collecting: {{ counter }} of {{ least }} days{% plural %}Collecting: {{ counter }} of {{ least }} days{% endblocktrans %}{% endif %}</small></div>
+    <div><span>{% trans "Full" %}</span>{% include "forecast_left.html" %}</div>
+</div>
+{% include "forecast_chart.html" with key="pool" title=pool.name unit="bytes" %}
+<p class="text-body-secondary">{% trans "Hosts" %}: {% for host in pool.hosts %}<a href="{% url 'storage' host.pk pool.name %}">{{ host.name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}{% if pool.beside %}<br>{% blocktrans with names=pool.beside|join:", " %}On the same volume as {{ names }}. Its space counts once.{% endblocktrans %}{% endif %}</p>
+{% endblock %}
+{% block script %}<script src="{% static 'js/chart.umd.min.js' %}"></script><script src="{% static 'js/charts.js' %}"></script><script src="{% static 'js/forecast.js' %}"></script>{% endblock %}

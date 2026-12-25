@@ -1,0 +1,7 @@
+{% load i18n common_tags operations %}{% if instance.status == 1 and instance.guest_file_systems %}
+{# as the guest agent told within the last hour or so; each can take what its disk has got (instances.grow) #}
+<section class="mt-4" aria-labelledby="guest-fs-title"><h2 class="h6" id="guest-fs-title">{% trans "File systems in the guest" %}</h2>
+<div class="list-group">{% for row in instance.guest_file_systems %}<div class="list-group-item d-flex flex-wrap align-items-center gap-2">
+    <div class="me-auto"><strong class="text-break">{{ row.mountpoint }}</strong> <span class="small {% if row.percent >= 90 %}text-warning-emphasis{% else %}text-body-secondary{% endif %}">{{ row.type }} · {% blocktrans with used=row.used|binary_size total=row.total|binary_size percent=row.percent %}{{ used }} of {{ total }} used ({{ percent }}%){% endblocktrans %}</span></div>
+    <form method="post" action="{% url 'instances:grow_filesystem' instance.pk %}">{% csrf_token %}{% submission_key %}<input type="hidden" name="place" value="{{ row.mountpoint }}">
+        <button class="btn btn-sm btn-outline-secondary" data-confirm="{% blocktrans with place=row.mountpoint %}Enlarge {{ place }}? Its partition takes the free space right after it, and the file system grows into it. The guest keeps running. A backup first is wise.{% endblocktrans %}">{% trans "Use the free space of its disk" %}</button></form></div>{% endfor %}</div></section>{% endif %}

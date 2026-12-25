@@ -167,7 +167,7 @@ class EnvFlagTestCase(SimpleTestCase):
                 self.assertTrue(load_settings({var: "1"}, [name])[name])
                 self.assertFalse(load_settings({var: "0"}, [name])[name])
                 self.assertFalse(load_settings({var: ""}, [name])[name])
-                self.assertEqual(load_settings({}, [name])[name], var == "EMAIL_USE_TLS")
+                self.assertEqual(bool(load_settings({}, [name])[name]), var == "EMAIL_USE_TLS")
 
     def test_another_value_stops_the_start(self):
         for var in self.FLAGS:

@@ -32,6 +32,7 @@ GROUPS = [
         "vm.usage": Event(11, _("VM short of CPU or memory"), _("What the VM resources rules of the Health page find."), WARNING, True),
         "vm.finding": Event(12, _("VM configuration problem found"), _("What the VM configuration rules of the Health page find."), INFO),
         "vm.patches": Event(13, _("VM misses new security patches"), _("As SUSE Multi-Linux Manager or Uyuni tells, when one is connected."), WARNING, True),
+        "vm.expires": Event(15, _("VM reaches its end day"), _("A week and a day before, and on the day it is shut down."), WARNING, True),
         "vm.patched": Event(14, _("Patches installed"), _("From the panel, on a VM or a host."), INFO),
     }),
     (_("Hosts and clusters"), {
@@ -74,7 +75,7 @@ FORMER = ["vm.fault", "host.offline", "host.usage", "host.hardware", "backup.fai
 
 # the event of a job's end, by the job's kind
 DONE = {
-    "instance.create": "vm.created", "instance.clone": "vm.created", "backup.restore": "vm.created", "instance.delete": "vm.deleted",
+    "instance.create": "vm.created", "instance.clone": "vm.created", "backup.restore": "vm.created", "instance.delete": "vm.deleted", "instance.undelete": "vm.created", "instance.purge": "vm.deleted",
     "instance.migrate": "vm.migrated", "instance.auto_balance": "vm.migrated", "instance.recover_crash": "vm.recovered",
     "instance.start": "vm.started", "instance.start_elsewhere": "vm.recovered", "instance.shutdown": "vm.stopped", "instance.force_off": "vm.stopped",
     "instance.reboot": "vm.restarted", "instance.restart": "vm.restarted", "instance.rename": "vm.changed",

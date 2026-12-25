@@ -5,7 +5,7 @@ from datetime import timedelta
 from accounts.lockout import client_ip, locked_usernames
 from accounts.rights import CATALOG, RIGHT_NAMES, create_places, manages, sees_all, sources, visible_vms, vm_rights
 from accounts.models import ApiToken, GroupQuota, Instance, Role, UserAttributes, UserInstance
-from appsettings.settings import app_settings
+from appsettings.settings import app_settings, switched_on
 from computes.utils import lock_ownership, users_lock
 from django.conf import settings
 from django.contrib import messages
@@ -76,7 +76,7 @@ def role_create(request):
         with audit(request, None, f"Role {form.cleaned_data['name']}", "add"), transaction.atomic():
             form.save()
         return redirect("admin:role_list")
-    return render(request, "admin/role_form.html", {"form": form, "otp_enabled": settings.OTP_ENABLED, "title": _("Create role")})
+    return render(request, "admin/role_form.html", {"form": form, "otp_enabled": switched_on("TWO_FACTOR"), "title": _("Create role")})
 
 
 @superuser_only
@@ -107,7 +107,7 @@ def role_update(request, pk):
         if form.is_valid():
             return redirect("admin:role_list")
     return render(request, "admin/role_form.html", {
-        "form": form, "role": role, "otp_enabled": settings.OTP_ENABLED, "seen": form_seen(snapshot(Role.objects.get(pk=pk))), "title": _("Update role")})
+        "form": form, "role": role, "otp_enabled": switched_on("TWO_FACTOR"), "seen": form_seen(snapshot(Role.objects.get(pk=pk))), "title": _("Update role")})
 
 
 @superuser_only

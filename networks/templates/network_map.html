@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% load i18n static %}
+{% block title %}{% trans "Network map" %}{% endblock %}
+{% block page_heading %}{{ scope_title }}{% endblock %}
+{% block content %}
+{% include "fleet_context.html" %}
+<div class="host-tools d-flex align-items-center justify-content-between gap-2 mb-3"><h2 class="h6 mb-0">{% trans "Network map" %}</h2><a class="btn btn-sm btn-outline-secondary" href="{% url 'cluster_networks' %}?{{ physical_query }}">{% trans "As a table" %}</a></div>
+{% for host in offline %}<div class="alert alert-warning">{{ host.name }} · {% trans "Network inventory unavailable" %}</div>{% endfor %}
+{% for host in untold %}<div class="alert alert-info">{{ host.name }} · {% trans "The host does not tell which ports its bridges have." %}</div>{% endfor %}
+{% if not map.nodes %}{% trans "No networks reported." as empty_title %}{% include "common/empty.html" with icon="diagram-3" title=empty_title %}{% else %}
+<div class="card card-body"><div id="network-map" class="network-map" data-columns="{% for column in columns %}{{ column }}{% if not forloop.last %}|{% endif %}{% endfor %}"></div>{{ map|json_script:"network-map-data" }}</div>
+<p class="small text-body-secondary mt-3">{% trans "Point at a port, a network or a VM to see what it is connected to. Those in grey are off or have no link. The VMs' cards are as in their saved settings." %}</p>{% endif %}
+{% endblock %}
+{% block script %}<script src="{% static 'js/network_map.js' %}"></script>{% endblock %}

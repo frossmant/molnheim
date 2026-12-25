@@ -56,8 +56,7 @@ class NavbarTests(TestCase):
             self.assertNotIn(reverse(name), nav.xpath(".//a/@href"))
             page = html.fromstring(self.client.get(reverse(name)).content)
             self.assertTrue(page.xpath('//nav[@aria-label="Administration"]//a[contains(@class,"active")]'))
-        for name in ("admin:tombstone_list", "instances:vm_report"):
-            self.assertEqual(self.client.get(reverse(name)).status_code, 404)
+        self.assertEqual(self.client.get(reverse("admin:tombstone_list")).status_code, 404)
         self.assertEqual(self.client.post(reverse("admin:tombstone_delete", args=[1])).status_code, 404)
 
     def test_backups_are_in_the_main_menu(self):

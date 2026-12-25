@@ -894,7 +894,7 @@ class WorkspaceTests(TestCase):
         from instances.models import HostSample
         HostSample.objects.create(compute=self.host, online=True, cpu=72, memory=0)
         url = reverse("tuning")
-        self.assertContains(self.client.get(url, {"tab": "hosts"}), "72%")
+        self.assertContains(self.client.get(url, {"tab": "hosts"}, follow=True), "72%")
         review = reverse("tuning_review", args=[self.vm.pk])
         self.assertContains(self.client.get(url, {"tab": "resources"}), review + "?tab=resources")
         self.assertEqual(self.client.get(review, {"tab": "resources"}).status_code, 200)

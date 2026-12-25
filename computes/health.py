@@ -14,7 +14,7 @@ echo @ports
 for d in /sys/class/net/*/device; do
     [ -e "$d" ] && [ ! -e "$d/physfn" ] || continue
     n=${d%/device}; s=$n/statistics
-    echo "port ${n##*/} $(cat "$n/operstate") $(cat "$n/carrier_changes") $(cat "$s/rx_errors") $(cat "$s/tx_errors") $(cat "$s/rx_dropped") $(cat "$s/tx_dropped")"
+    echo "port ${n##*/} $(cat "$n/operstate") $(cat "$n/carrier_changes") $(cat "$s/rx_errors") $(cat "$s/tx_errors") $(cat "$s/rx_dropped") $(cat "$s/tx_dropped") $(cat "$s/rx_bytes" || echo 0) $(cat "$s/tx_bytes" || echo 0) $(cat "$n/speed" 2>/dev/null || echo -1)"
 done 2>/dev/null | head -c 8192
 """
 STARTED = "echo started $(date +%s.%N)\n"
@@ -102,14 +102,16 @@ def ports(text, before=(), now=None):
     """The physical network ports, and what changed since the reading before."""
     now, before, found = int(now or time.time()), {row["name"]: row for row in before}, []
     for line in re.findall(r"^port (.+)$", text, re.M)[:64]:
-        match = re.fullmatch(r"([\w.@:-]{1,15}) ([a-z]{1,16}) " + " ".join([r"(\d{1,19})"] * 5), line.strip())
+        match = re.fullmatch(r"([\w.@:-]{1,15}) ([a-z]{1,16}) " + " ".join([r"(\d{1,19})"] * 5) + r"(?: (\d{1,20}) (\d{1,20}) (-?\d{1,9}))?", line.strip())
         if not match:
             continue
-        name, state, *numbers = match.groups()
+        name, state, *numbers, came, went, speed = match.groups()
         changes, received, sent, *dropped = map(int, numbers)
         old = before.get(name, {})
         row = {"name": name, "state": state, "changes": changes, "errors": received + sent, "dropped": sum(dropped),
                "used": state == "up" or old.get("used", False)}
+        if came:
+            row.update(bytes=int(came) + int(went), speed=int(speed) if int(speed) > 0 else None)
         for key, total, least in (("new", row["errors"] - old.get("errors", row["errors"]), ERRORS), ("lost", changes - old.get("changes", changes), 2)):
             # after a restart of the host both count from nothing
             if total >= least and state == "up":

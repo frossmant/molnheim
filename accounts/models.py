@@ -256,3 +256,9 @@ class Role(models.Model):
         """The UserInstance flags that give a user this role on one VM."""
         codenames = {p.codename for p in self.permissions.all()}
         return {flag: codename in codenames for flag, codename in VM_RIGHTS.values() if flag}
+
+
+class RecoveryCode(models.Model):
+    """A code that signs its user in once in place of the authenticator app's (accounts.otp). The code itself is not kept."""
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="recovery_codes")
+    digest = models.CharField(max_length=64)

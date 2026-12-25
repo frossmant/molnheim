@@ -14,9 +14,9 @@ from django.utils import timezone, translation
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_noop
 
-from . import notify
+from . import notify, webpush
 from .events import CRITICAL, EVENTS, INFO, WARNING
-from .models import Alert, Delivery, NotifyTarget
+from .models import Alert, Delivery, NotifyTarget, PushDevice
 from .utils import safe_text, say, words
 
 logger = logging.getLogger(__name__)
@@ -77,6 +77,8 @@ def message(target, row):
         if row.resolved:
             found["subject"] = _("Over: %(subject)s") % {"subject": found["subject"]}
         found["facts"] = notify._facts(found)
+    if target.kind == "browser":
+        found["devices"] = webpush.devices(row)
     return found
 
 
@@ -158,6 +160,8 @@ def send():
         answers = [pool.submit(_attempt, target.kind, target.config, messages) for target, _rows, messages in work]
     for (target, rows, sent), answer in zip(work, answers):
         results = answer.result()
+        if gone := [pk for each in sent for pk in each.get("gone", ())]:
+            PushDevice.objects.filter(pk__in=gone).delete()
         if len(sent) < len(rows):  # several in one message: all sent, or none
             results = results * len(rows)
         for row, error in zip(rows, results):

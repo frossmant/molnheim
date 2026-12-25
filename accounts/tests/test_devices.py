@@ -105,6 +105,7 @@ class DeviceTests(TestCase):
         with self.settings(OTP_ENABLED=True):
             TOTPDevice.objects.create(user=self.user, confirmed=True)
             self.assertEqual(self.native().status_code, 401)
+            TOTPDevice.objects.all().delete()
         UserAttributes.objects.update_or_create(user=self.user, defaults={"must_change_password": True})
         self.assertEqual(self.native().status_code, 403)
         self.assertFalse(ApiToken.objects.filter(user=self.user).exists())

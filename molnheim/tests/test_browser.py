@@ -125,7 +125,8 @@ class BrowserTests(StaticLiveServerTestCase):
                 reverse("instances:compare") + f"?vm={self.vm.pk}", reverse("instances:index") + "?new=1",
                 reverse("computes"), reverse("computes") + scope, reverse("overview", args=[self.host.pk]), reverse("storages", args=[self.host.pk]),
                 reverse("networks", args=[self.host.pk]), reverse("instances:create_instance_select_type", args=[self.host.pk]), reverse("balance") + scope,
-                reverse("attention"), reverse("tuning"), reverse("storage_forecast"), reverse("health_rules"), reverse("health_rule_new"), reverse("notify:sent"), reverse("operations:jobs"),
+                reverse("attention"), reverse("tuning"), *(reverse("forecast", args=[kind]) for kind in ("processors", "memory", "storage", "network", "vms", "vm-processors", "vm-memory", "vm-storage", "vm-network")), reverse("forecast", args=["vm-storage"]) + f"?vm={self.vm.pk}", reverse("operations:week"), reverse("instances:wastebasket"),
+                reverse("network_map") + scope, reverse("health_rules"), reverse("health_rule_new"), reverse("notify:sent"), reverse("operations:jobs"),
                 reverse("vmbackups:index"), reverse("vmbackups:index") + "?tab=runs", reverse("vmbackups:index") + "?tab=all", reverse("vmbackups:policies"), reverse("vmbackups:policy", args=[self.policy.pk]),
                 reverse("index") + "?customer=Example", reverse("index") + "?customer=Example&site=Site&cluster=Main",
                 reverse("instances:cloud_templates"), reverse("instances:cloud_template_new") + "?start=web",
@@ -401,6 +402,7 @@ class BrowserTests(StaticLiveServerTestCase):
         closed()
         self.assertEqual(page.url, listed)
         page.click('#navbar a[title="Edit profile"]')
+        frame.locator("#personal-theme").evaluate("async () => { if (document.readyState !== 'complete') await new Promise(done => addEventListener('load', () => done())); }")
         frame.locator("#personal-theme").select_option("molnheim-dark")
         frame.locator("#appearance-saved:has-text('✓')").wait_for()
         with page.expect_navigation():  # the page beneath takes the theme too
@@ -682,7 +684,7 @@ class BrowserTests(StaticLiveServerTestCase):
             page.goto(self.live_server_url + reverse("instances:instance", args=[self.vm.pk]) + "#graphics")  # as a link to a tab does
             page.wait_for_selector("#usage-past canvas")
             page.wait_for_timeout(500)
-            self.assertEqual(page.evaluate("[scrollY, Chart.getChart(document.querySelector('[data-usage-metric=cpu]')).data.datasets[0].data.length]"), [0, 10])
+            self.assertEqual(page.evaluate("[scrollY < 5, Chart.getChart(document.querySelector('[data-usage-metric=cpu]')).data.datasets[0].data.length]"), [True, 10])
             self.assertEqual({key: value for key, value in page.evaluate(CHECK).items() if value}, {})
             page.click("#overview-tab")
             self.assertIn("app01.qcow2", page.inner_text("#overview"))

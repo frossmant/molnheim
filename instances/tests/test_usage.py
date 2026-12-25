@@ -174,7 +174,7 @@ class ForecastTests(Base):
         self.assertEqual((rows["still"]["left"], rows["still"]["known"]), (None, True))
         self.assertEqual((rows["new"]["left"], rows["new"]["known"]), (None, False))
         self.assertEqual([row["name"] for row in forecast.filling()], ["nas"])
-        page = self.client.get(reverse("storage_forecast"))
+        page = self.client.get(reverse("storage_forecast"), follow=True)
         self.assertContains(page, "in 11 days")
         self.assertContains(page, "Collecting: 3 days")
         self.assertContains(self.client.get(reverse("attention")), "89% used, full in 11 days at this pace")

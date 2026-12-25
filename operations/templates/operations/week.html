@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% load i18n common_tags %}
+{% block title %}{% trans "The week ahead" %}{% endblock %}
+{% block page_heading %}{% trans "The week ahead" %}{% endblock %}
+{% block page_heading_extra %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'operations:jobs' %}">{% trans "Jobs" %}</a>{% endblock %}
+{% block content %}
+{% if not any %}{% trans "Nothing is planned." as title %}{% trans "Backup and snapshot schedules, planned patches and power actions show here." as text %}{% include "common/empty.html" with icon="calendar-week" %}
+{% else %}
+{% if clashes %}<details class="alert alert-warning"><summary>{% blocktrans count counter=clashes|length %}{{ counter }} plan meets another on the same VM or backup target{% plural %}{{ counter }} plans meet another on the same VM or backup target{% endblocktrans %}</summary>
+    <ul class="mb-0 mt-2">{% for row in clashes %}<li>{{ row.start|date:"D H:i" }} · <a href="{{ row.url }}">{{ row.title }}</a>{% if row.note %} ({{ row.note }}){% endif %} – {{ row.clash|join:", " }}</li>{% endfor %}</ul>
+    <p class="small mb-0 mt-2">{% trans "Nothing breaks: a VM has one job at a time, and the later one waits or is tried again. Another time keeps them on time." %}</p></details>{% endif %}
+<div class="d-flex flex-wrap gap-3 small mb-2">{% for kind, name in kinds %}<span class="week-{{ kind }}"><span class="week-key" aria-hidden="true"></span> {{ name }}</span>{% endfor %}</div>
+<div class="card card-body p-2"><div class="week">
+    <div class="week-head d-none d-md-block"></div>{% for day in days %}<div class="week-head d-none d-md-block">{{ day.day|date:"D j M" }}{% for row in day.whole %}<a class="week-item week-whole week-expiry" href="{{ row.url }}" title="{{ row.title }}">{{ row.note }}</a>{% endfor %}</div>{% endfor %}
+    <div class="week-hours" style="height:{{ height|stringformat:'.2f' }}rem" aria-hidden="true">{% for hour in hours %}<span style="top:{{ hour.top|stringformat:'.2f' }}rem">{{ hour.clock }}</span>{% endfor %}</div>
+    {% for day in days %}<div class="week-day" style="height:{{ height|stringformat:'.2f' }}rem"><div class="fw-semibold d-md-none mb-1">{{ day.day|date:"D j M" }}</div>{% for hour in hours %}<div class="week-line" style="top:{{ hour.top|stringformat:'.2f' }}rem"></div>{% endfor %}{% for row in day.whole %}<a class="week-item week-expiry d-md-none" href="{{ row.url }}">{{ row.title }}: {{ row.note }}</a>{% endfor %}{% if day.now is not None %}<div class="week-now" style="top:{{ day.now|stringformat:'.2f' }}rem"></div>{% endif %}
+        {% for row in day.rows %}<a class="week-item week-{{ row.kind }}{% if row.clash %} week-clash{% endif %}" href="{{ row.url }}" style="top:{{ row.top|stringformat:'.2f' }}rem;height:{{ row.height|stringformat:'.2f' }}rem;left:{{ row.left|stringformat:'.2f' }}%;width:{{ row.width|stringformat:'.2f' }}%" title="{{ row.start|date:'H:i' }} {{ row.title }}{% if row.note %} · {{ row.note }}{% endif %}">
+            <strong>{{ row.start|date:"H:i" }}</strong> {{ row.title }}{% if row.note %}<br>{{ row.note }}{% endif %}</a>{% endfor %}</div>{% endfor %}
+</div></div>
+<p class="form-text">{% blocktrans %}In the panel's time zone, {{ zone }}. Backups are drawn as long as they took the last time; hours without plans are drawn low.{% endblocktrans %}</p>
+{% endif %}
+{% endblock %}

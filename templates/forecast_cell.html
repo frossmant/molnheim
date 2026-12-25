@@ -1,0 +1,1 @@
+{% load i18n %}<td data-label="{{ label }}">{% if seen.now is None %}—{% else %}{% include "forecast_value.html" with value=seen.now %}{% if seen.known %}<div class="small text-body-secondary text-nowrap">{% include "forecast_growth.html" with value=seen.growth %}</div>{% endif %}{% endif %}</td>

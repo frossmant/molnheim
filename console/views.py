@@ -7,9 +7,8 @@ import logging
 from pathlib import Path
 
 from accounts.rights import vm_rights
-from appsettings.settings import app_settings
+from appsettings.settings import app_settings, switched_on
 from console import tokens
-from django.conf import settings
 from django.shortcuts import redirect, render
 from django.utils.translation import gettext_lazy as _
 from instances.models import Instance
@@ -102,7 +101,7 @@ def _console(request, compute_id, uuid):
             "Let the console listen on all interfaces in the VM's console settings, "
             "or add the host as an SSH host."
         )
-    elif console_type == "pty" and not settings.SERIAL_CONSOLE_ENABLED:
+    elif console_type == "pty" and not switched_on("SERIAL_CONSOLE"):
         console_error = _(
             "Serial console is disabled on this server. "
             "Please switch VM graphics to VNC or ask an administrator."

@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% load i18n %}
 {% load static %}
-{% load operations %}
+{% load operations common_tags %}
 {% block title %}{% trans "Virtual machines" %}{% endblock %}
 {% block page_heading %}{% if scope_title %}{{ scope_title }}{% else %}{% trans "Virtual machines" %}{% endif %}{% endblock page_heading %}
 
@@ -56,6 +56,10 @@
     {% endif %}
     <div class="col-lg-12">
         {% include 'instances/vm_list.html' %}
+        {% in_wastebasket request.user as binned %}{% if binned or request.user.is_superuser %}<div class="d-flex flex-wrap gap-2 mt-3">
+            {% if binned %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'instances:wastebasket' %}"><i class="bi bi-trash" aria-hidden="true"></i> {% trans "Wastebasket" %} <span class="badge text-bg-secondary">{{ binned }}</span></a>{% endif %}
+            {% if request.user.is_superuser %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'instances:export_vms' %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}"><i class="bi bi-download" aria-hidden="true"></i> {% trans "List as CSV" %}</a>
+            <a class="btn btn-sm btn-outline-secondary" href="{% url 'instances:vm_report' %}" title="{% trans 'Reads the guests: this can take a minute' %}"><i class="bi bi-file-earmark-spreadsheet" aria-hidden="true"></i> {% trans "Excel, with addresses" %}</a>{% endif %}</div>{% endif %}
     </div>
     {% endif %}
     {% if not scope_group %}

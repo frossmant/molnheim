@@ -16,14 +16,14 @@ from django.utils import timezone
 from libvirt import VIR_CONNECT_LIST_STORAGE_POOLS_ACTIVE, libvirtError
 
 from appsettings.models import AppSettings
-from computes import diagnostics, hardware, lost, writeback
+from computes import diagnostics, hardware, hostpower, lost, writeback
 from computes.models import Compute
 from operations.alerts import alert
 from operations.events import WARNING
 from operations.utils import say
 from power import order
 from vrtManager.domstats import domain_stats
-from . import disk_io, usage
+from . import disk_io, traffic, usage
 from .activity import busy_vms
 from .alarm_words import messages
 from .models import HostAlarm, HostSample, Instance, MonitorEvent, SavedConfig
@@ -150,7 +150,9 @@ def record(host, values, sensors=None):
         if first_sample:
             event(host.name, "Connected")
     observed = {"offline", *values}
-    conditions = {} if online else {"offline": "Host unreachable"}
+    conditions = {} if online or host.off_since else {"offline": "Host unreachable"}  # switched off from the panel, it is no fault
+    if online:
+        hostpower.forget_late(host, sample.at)
     for key in warnings:
         if key in limits:
             conditions[key] = f"{key.upper()} at {values[key]}% (threshold {limits[key]}%)"
@@ -270,6 +272,7 @@ def sample():
     now = timezone.now()
     retain_history(now)
     usage.retain(now)
+    traffic.retain((now - timedelta(days=365)).date())
     HostAlarm.objects.filter(resolved_at__lt=now - timedelta(days=30)).delete()
     MonitorEvent.objects.filter(at__lt=now - timedelta(days=30)).delete()
     for detail in certificates(now):
@@ -289,6 +292,7 @@ def sample():
                 probe = hardware.collect(host)
                 writeback.note(host, probe.pop("writeback", None))
                 started = probe.pop("started", None)
+                traffic.note(host, probe.get("ports", ()), time.time())
                 probes[host.pk] = probe
             if answered:
                 sample_guests(host, busy, started)

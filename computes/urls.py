@@ -3,13 +3,14 @@ from virtsecrets.views import secrets
 from admin.decorators import superuser_only
 from django.urls import URLPattern, URLResolver, include, path
 from interfaces.views import interface, interfaces
+from networks.map import network_map
 from networks.views import cluster_networks, network, networks
 from nodedevs.views import nodedevs
 from nwfilters.views import nwfilter, nwfilters
 from storages.views import download_volume, get_volumes, storage, storages
 
 from .apart import save_rule
-from . import live, lost, rounds, sensors, views
+from . import hostpower, live, lost, rounds, sensors, views
 
 
 def superuser_only_patterns(patterns):
@@ -30,10 +31,12 @@ def superuser_only_patterns(patterns):
 urlpatterns = [
     path("", views.computes, name="computes"),
     path("networks/", cluster_networks, name="cluster_networks"),
+    path("network-map/", network_map, name="network_map"),
     path("balance/", views.balance, name="balance"),
     path("keep-apart/<int:pk>/", save_rule, name="keep_apart"),
     path("maintenance/", rounds.cluster_maintenance, name="cluster_maintenance"),
     path("add/", views.compute_create, name="add_host"),
+    path("bmc/", hostpower.try_bmc, name="try_bmc"),
     path(
         "<int:compute_id>/",
         include(
@@ -48,6 +51,7 @@ urlpatterns = [
                 path("maintenance/", views.maintenance, name="compute_maintenance"),
                 path("statistics", views.compute_graph, name="compute_graph"),
                 path("failure/", lost.failure, name="host_failure"),
+                path("power/", hostpower.power, name="host_power"),
                 path("capacity/", views.capacity, name="compute_capacity"),
                 path("instances/", views.instances, name="instances"),
                 path("bulk-migrate/", views.bulk_migrate, name="bulk_migrate"),

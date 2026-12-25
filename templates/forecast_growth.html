@@ -1,0 +1,1 @@
+{% load i18n common_tags %}{% if unit == "%" %}{% blocktrans with points=value|stringformat:"+.1f" %}{{ points }} points{% endblocktrans %}{% elif value > 0 %}+{% include "forecast_value.html" with value=value unit=unit %}{% else %}{% trans "None" %}{% endif %}

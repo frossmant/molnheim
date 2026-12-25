@@ -1,0 +1,1 @@
+{% load i18n common_tags %}{% if unit == "bytes" %}{{ value|binary_size }}{% elif unit == "%" %}{{ value|floatformat:0 }}%{% elif unit == "cores" %}{% blocktrans with cores=value|floatformat:"-1" %}{{ cores }} cores{% endblocktrans %}{% elif unit == "MB/s" or unit == "ms" %}{{ value|floatformat:"-1" }} {{ unit }}{% else %}{{ value|network_rate }}{% endif %}

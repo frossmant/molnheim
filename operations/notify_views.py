@@ -7,6 +7,7 @@ from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.utils.translation import gettext as _
+from django.utils.translation import ngettext
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
@@ -15,10 +16,10 @@ from logs.audit import audit
 
 from . import alerts, notify, snmp
 from .events import EVENTS, GROUPS, LEVELS, PROBLEMS, USUAL
-from .models import Alert, Delivery, NotifyTarget
+from .models import Alert, Delivery, NotifyTarget, PushDevice
 from .notify_forms import FORMS, SnmpForm, TargetForm
 
-ICONS = {"rocketchat": "chat-dots", "webhook": "braces", "email": "envelope", "syslog": "journal-text", "snmp": "broadcast"}
+ICONS = {"rocketchat": "chat-dots", "webhook": "braces", "email": "envelope", "syslog": "journal-text", "snmp": "broadcast", "browser": "phone"}
 
 
 def _where(target):
@@ -26,6 +27,8 @@ def _where(target):
     config = target.config
     if target.kind == "rocketchat":
         return f"{config.get('server') or _('Incoming webhook')} {config.get('channels', '')}".strip()
+    if target.kind == "browser":
+        return ngettext("%(count)s device", "%(count)s devices", count := PushDevice.objects.count()) % {"count": count}
     if target.kind in ("syslog", "snmp"):
         return f"{config['host']}:{config['port']} · {config.get('transport', '').upper() or 'v' + config['version']}"
     return config.get("to") or {"slack": _("Slack or Mattermost message"), "own": _("JSON of your own")}.get(config.get("format"), "JSON")

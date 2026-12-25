@@ -276,4 +276,8 @@ class SnmpForm(ConfigForm):
         return {**super().config(), "since": self.saved.get("since") or int(time.time())}
 
 
-FORMS = {"rocketchat": RocketChatForm, "webhook": WebhookForm, "email": EmailForm, "syslog": SyslogForm, "snmp": SnmpForm}
+class BrowserForm(ConfigForm):
+    """It has nothing to set: each user turns it on in their own browser."""
+
+
+FORMS = {"browser": BrowserForm, "rocketchat": RocketChatForm, "webhook": WebhookForm, "email": EmailForm, "syslog": SyslogForm, "snmp": SnmpForm}

@@ -1,5 +1,6 @@
 import re
 
+from appsettings.settings import switched_on
 from django import forms
 from django.conf import settings
 from django.utils.crypto import salted_hmac
@@ -69,7 +70,7 @@ class ConsoleForm(forms.Form):
                                                  instance.config_console_passwd)
         super(ConsoleForm, self).__init__(*args, **kwargs)
         types = [("vnc", "VNC")]
-        if settings.SERIAL_CONSOLE_ENABLED:
+        if switched_on("SERIAL_CONSOLE"):
             types.append(("pty", _("Serial (xterm; the guest needs a getty on ttyS0)")))
         # a type the panel does not create (SPICE) is offered, so a save keeps it
         if instance.config_console_type not in (None, "pty", "vnc"):

@@ -1,0 +1,17 @@
+{% load i18n common_tags %}
+{% if level.parts and level.parts|length > 1 %}<div class="d-flex flex-wrap align-items-center gap-2 mb-3"><span class="small text-body-secondary">{{ part_title }}</span>{% for part in level.parts %}<a class="btn btn-sm btn-outline-secondary" href="{{ part.url }}">{{ part.name }}</a>{% endfor %}</div>{% endif %}
+{% if not level.vms %}{% trans "No VM has been read yet." as title %}{% trans "The worker reads the running VMs every five minutes. Come back in a while." as text %}{% include "common/empty.html" with icon="graph-up" %}
+{% else %}
+<p class="text-body-secondary">{% blocktrans %}What each VM used on its last day, how much that grows a week, and when it reaches {{ full }}% of its own CPU or memory. Those that run short soonest come first.{% endblocktrans %}</p>
+<div class="card table-responsive"><table class="table align-middle mb-0 table-stack">
+    <thead><tr><th scope="col">{% trans "Virtual machine" %}</th>{% if not chosen %}<th scope="col">{% trans "Host" %}</th>{% endif %}<th scope="col">{% trans "CPU" %}</th><th scope="col">{% trans "Memory" %}</th><th scope="col">{% blocktrans %}At {{ full }}%{% endblocktrans %}</th><th scope="col">{% trans "Disk space" %}</th><th scope="col">{% trans "Network" %}</th></tr></thead>
+    <tbody>{% for vm in level.vms %}<tr>
+        <th scope="row" class="text-break"><a href="{{ vm.url }}">{{ vm.name }}</a></th>{% if not chosen %}<td data-label="{% trans 'Host' %}">{{ vm.compute.name }}</td>{% endif %}
+        {% trans "CPU" as cpu %}{% trans "Memory" as memory %}{% trans "Disk space" as disk %}{% trans "Network" as network %}
+        {% include "forecast_cell.html" with seen=vm.looks.cpu unit="%" label=cpu %}
+        {% include "forecast_cell.html" with seen=vm.looks.memory unit="%" label=memory %}
+        <td data-label="{% blocktrans %}At {{ full }}%{% endblocktrans %}">{% if vm.left is None %}{% if vm.looks.cpu.known or vm.looks.memory.known %}{% trans "Not in sight" %}{% else %}<span class="text-body-secondary">{% blocktrans count counter=vm.looks.cpu.watched %}Collecting: {{ counter }} day{% plural %}Collecting: {{ counter }} days{% endblocktrans %}</span>{% endif %}{% elif vm.left == 0 %}<strong class="text-danger-emphasis">{% trans "Now" %}</strong>{% else %}<strong{% if vm.left <= 30 %} class="text-danger-emphasis"{% endif %}>{% blocktrans count counter=vm.left %}in {{ counter }} day{% plural %}in {{ counter }} days{% endblocktrans %}</strong>{% endif %}</td>
+        {% include "forecast_cell.html" with seen=vm.looks.disk unit="bytes" label=disk %}
+        {% include "forecast_cell.html" with seen=vm.looks.network unit="Mbit/s" label=network %}
+    </tr>{% endfor %}</tbody></table></div>
+{% endif %}

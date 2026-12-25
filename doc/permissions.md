@@ -55,7 +55,7 @@ Two groups do not mix: someone in *operators of cluster A* and in *Auditors* sta
 
 A **group's quota**, on its form, limits what its VMs may have together: those of its inventory, or without one those given to its members. Each member's own quota counts too. An empty field is no limit.
 
-A role can **require two-factor sign-in**. Its users set up a one-time code before they can use the panel or the API. This works only while two-factor sign-in is on (`OTP_ENABLED`). Any user can set up a code on their profile.
+A role can **require two-factor sign-in**. Its users set up a one-time code before they can use the panel or the API. This works only while two-factor sign-in is on in **Settings → Login**, where it can also be asked of all administrators or everyone. Any user can set up a code on their profile.
 
 A user's **last day of access**, on their form, suits a consultant. The day after, the user is signed out and blocked and their API tokens are deleted. Unblocking them takes the date away. It does not apply to superusers.
 

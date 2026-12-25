@@ -4,6 +4,7 @@ from datetime import datetime
 from datetime import timezone as dt_timezone
 
 from computes.models import Compute
+from django.conf import settings
 from django.db import models
 from django.utils import timezone
 from django.utils.functional import cached_property
@@ -17,6 +18,7 @@ from libvirt import (
     libvirtError,
 )
 from lxml import etree
+from molnheim.sealed import SealedField
 from operations import claims
 from operations.models import Claim, Operation
 from vrtManager.instance import PERSISTENT_XML, wvmInstance
@@ -75,6 +77,10 @@ class Instance(models.Model):
     agent_acknowledged = models.BooleanField(default=False, editable=False)
     disk_acknowledged = models.BooleanField(default=False, editable=False)
     open_findings = models.JSONField(default=list, editable=False)
+    # the day it is no longer needed, who set it, and the days left when its owners were last told (instances.expiry)
+    expires = models.DateField(null=True, blank=True, editable=False)
+    expires_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+", editable=False)
+    expiry_told = models.IntegerField(null=True, blank=True, editable=False)
     # when its oldest snapshot was taken, as the monitor last read it, and that time once acknowledged
     oldest_snapshot = models.DateTimeField(null=True, editable=False)
     snapshots_acknowledged = models.DateTimeField(null=True, editable=False)
@@ -614,6 +620,12 @@ class Instance(models.Model):
         Instance.objects.filter(pk=self.pk, uuid=self.uuid).update(file_systems=found)
         return True
 
+    @property
+    def guest_file_systems(self):
+        """Those of a Linux guest, as its agent last told, each with percent: what can be enlarged from here (instances.grow)."""
+        return [{**row, "percent": round(100 * row["used"] / row["total"])} for row in self.file_systems.get("rows", [])
+                if row["mountpoint"].startswith("/") and row["type"].lower() in ("ext2", "ext3", "ext4", "xfs", "btrfs")]
+
     def note_running(self, host, number, started, now):
         """Keeps since when the VM runs. number: libvirt's of it there, another at each start and below 1 while it is off; started: when its
         QEMU started, where the host tells. A migration goes on with the time; one first seen running, with none told, has none."""
@@ -972,3 +984,55 @@ class SnapshotRun(models.Model):
     @property
     def label(self):
         return self.LABELS[self.state]
+
+
+class BinnedVM(models.Model):
+    """A deleted VM whose disks stay for some days, to put it back (instances.wastebasket)."""
+    compute = models.ForeignKey(Compute, on_delete=models.CASCADE, related_name="binned")
+    uuid = models.CharField(max_length=36)
+    name = models.CharField(max_length=255)
+    xml = SealedField(max_length=1 << 24)  # with its console's password
+    snapshots = models.JSONField(default=list)  # [[name, XML, whether it is the current one]], a parent before its children
+    files = models.JSONField(default=list)  # what goes with it, those that build on others first
+    size = models.BigIntegerField(default=0)  # bytes those take
+    vcpus = models.PositiveIntegerField(default=1)
+    memory = models.BigIntegerField(default=0)  # MiB
+    disk = models.PositiveIntegerField(default=0)  # GiB, as a quota counts
+    autostart = models.BooleanField(default=False)
+    note = models.JSONField(default=dict)
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="+")
+    username = models.CharField(max_length=150, blank=True, default="")
+    at = models.DateTimeField()
+    until = models.DateTimeField(db_index=True)
+    ready = models.BooleanField(default=False)  # its host has it no more
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["compute", "uuid"], name="one_binned_vm")]
+
+
+class Snooze(models.Model):
+    """A finding of the Health page hidden until a time, and why (instances.snooze)."""
+    kind = models.CharField(max_length=16)  # of attention.KINDS, or "finding" of a VM's rules
+    key = models.CharField(max_length=255)
+    title = models.CharField(max_length=255, blank=True, default="")
+    until = models.DateTimeField(db_index=True)
+    note = models.CharField(max_length=300, blank=True, default="")
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="+")
+    at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["kind", "key"], name="one_snooze_a_finding")]
+
+
+class HostTraffic(models.Model):
+    """What a host's network ports moved on a day (instances.traffic): the mean, the busiest reading and what they can carry, in Mbit/s."""
+    compute = models.ForeignKey(Compute, on_delete=models.CASCADE, related_name="traffic")
+    port = models.CharField(max_length=64)
+    day = models.DateField()
+    mean = models.FloatField(default=0)
+    peak = models.FloatField(default=0)
+    readings = models.PositiveIntegerField(default=0)
+    speed = models.PositiveIntegerField(null=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["compute", "port", "day"], name="one_port_traffic_a_day")]

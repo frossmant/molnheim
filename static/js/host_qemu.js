@@ -1,5 +1,6 @@
 (() => {
     const box = document.getElementById('host-qemu');
+    if (!box) return;
     async function load() {
         const notice = panelFeedback.notice(box);
         panelFeedback.loading(notice);

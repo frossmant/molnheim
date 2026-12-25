@@ -13,7 +13,8 @@ from django.utils.translation import gettext_noop
 from django.views.decorators.http import require_POST
 from libvirt import VIR_ERR_NO_SUPPORT, libvirtError
 from logs.audit import audit_vm, failed_vm
-from operations import claims
+from operations import claims, jobs
+from operations.utils import busy_message
 from operations.models import Claim
 from molnheim.middleware import error_text, same_origin_referer
 from vrtManager import util
@@ -40,10 +41,38 @@ from . import (
 )
 
 
+def grow_in_guest(request, pk, place):
+    """Queues the enlargement of the file system mounted at place in the guest."""
+    try:
+        op = jobs.submit("instance.grow_filesystem", request.user, {"instance": pk, "place": place}, request.POST.get("submission_key", ""))
+    except claims.Busy as busy:
+        messages.error(request, busy_message(busy, request.user))
+    except (libvirtError, jobs.SubmissionConflict) as err:
+        messages.error(request, error_text(request, err))
+    else:
+        jobs.remember_job(request, op)
+
+
 @require_POST
+def grow_filesystem(request, pk):
+    get_instance(request.user, pk, perm_type="change")
+    grow_in_guest(request, pk, request.POST.get("place", ""))
+    return redirect(reverse("instances:instance", args=[pk]) + "#resizevm_disk")
+
+
+@require_POST
+def resize_disk(request, pk):
+    """Enlarges disks, and then a file system in the guest when the form names one: a job, once this request has let go of the VM."""
+    request.disks_grown = False
+    answer = _resize_disk(request, pk)
+    if request.disks_grown and request.POST.get("place"):
+        grow_in_guest(request, pk, request.POST["place"])
+    return answer
+
+
 @serialize_user_quota
 @serialize_instance_mutation
-def resize_disk(request, pk):
+def _resize_disk(request, pk):
     instance = get_instance(request.user, pk, perm_type="change")
     disks = instance.proxy.get_disk_devices()
 
@@ -93,6 +122,7 @@ def resize_disk(request, pk):
                     raise
                 messages.error(request, _("The storage pool of %(dev)s cannot resize its volumes") % {"dev": disk["dev"]})
                 continue
+            request.disks_grown = True
             messages.success(request, _("Disk is resized: %(dev)s") % {"dev": disk["dev"]})
 
     return redirect(reverse("instances:instance", args=[instance.id]) + "#resizevm_disk")

@@ -137,6 +137,9 @@
         {% trans "No host matches the filters." %}
         <button type="button" class="btn btn-link" id="clear-filters">{% trans "Clear the filters" %}</button>
     </div>
+<h2 class="h5 mt-5">{% trans "QEMU versions" %}</h2>
+<p class="text-body-secondary">{% trans "A running VM moves only to a host whose QEMU has the VM's machine type, at the path the VM's settings name. Keep the hosts of a cluster on one version." %}</p>
+<div class="card" id="host-qemu" data-url="{% url 'tuning_host_qemu' %}" data-failed="{% trans "The hosts could not be read." %}"><div class="p-3">{% trans "Reading…" as reading %}{% include "common/skeleton.html" with text=reading %}</div></div>
 {% endif %}
 {% endblock content %}
 
@@ -145,4 +148,5 @@
 <script src="{% static 'js/host_charts.js' %}"></script>
 {% job_panel_script job_resource %}
 <script src="{% static 'js/table_filter.js' %}"></script>
+<script src="{% static 'js/host_qemu.js' %}"></script>
 {% endblock script %}

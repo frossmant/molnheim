@@ -5,13 +5,14 @@ from django.db import models
 
 from computes.models import Compute
 from instances.models import Instance
+from molnheim.sealed import SealedField
 
 
 class PatchServer(models.Model):
     """The server the panel asks; there is one at most."""
     url = models.CharField(max_length=255)  # https://host[:port]
     username = models.CharField(max_length=64)
-    password = models.CharField(max_length=255)  # never shown again, nor logged
+    password = SealedField(max_length=255)  # never shown again, nor logged
     ca = models.TextField(blank=True, default="")  # PEM: what its certificate is checked with, empty: as the system does
     enabled = models.BooleanField(default=True)
     installs = models.BooleanField(default=False)  # the panel may have it install patches (patches.install)

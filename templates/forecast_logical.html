@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% load i18n static common_tags %}
+{% block title %}{% trans "Resource forecast" %} · {% trans "Virtual machines" %}{% endblock %}
+{% block page_heading %}{% trans "Health" %}{% endblock %}
+{% block content %}
+{% include "tuning_tabs.html" %}
+{% include "forecast_top.html" %}
+{% if resource == "vms" or not level.vms %}{% include "forecast_vms.html" %}{% else %}
+{% with seen=level.seen unit=level.unit key=level.key %}
+<div class="forecast-facts mb-3">
+    <div><span>{% trans "Now" %}</span><strong>{% if seen.now is None %}—{% else %}{% include "forecast_value.html" with value=seen.now %}{% endif %}</strong><small>{% trans "used by all of them, mean of the last day" %}</small></div>
+    {% if level.given is not None %}<div><span>{% trans "Given to running VMs" %}</span><strong>{% if key == "cpu" %}{% blocktrans count counter=level.given %}{{ counter }} vCPU{% plural %}{{ counter }} vCPUs{% endblocktrans %}{% else %}{{ level.given|binary_size }}{% endif %}</strong>{% if level.percent is not None %}<small>{% blocktrans with percent=level.percent %}{{ percent }}% of it is used{% endblocktrans %}</small>{% endif %}</div>{% endif %}
+    <div><span>{% trans "Growth a week" %}</span><strong>{% if seen.known %}{% include "forecast_growth.html" with value=seen.growth %}{% else %}—{% endif %}</strong><small>{% if seen.known %}{% trans "as the line through the days" %}{% else %}{% blocktrans count counter=seen.watched with least=least %}Collecting: {{ counter }} of {{ least }} days{% plural %}Collecting: {{ counter }} of {{ least }} days{% endblocktrans %}{% endif %}</small></div>
+    <div><span>{% trans "Virtual machines" %}</span><strong>{{ level.vms|length }}</strong><small>{% blocktrans with on=level.on %}{{ on }} running{% endblocktrans %}</small></div>
+    {% if key == "cpu" or key == "memory" %}<div><span>{% trans "Soon short" %}</span><strong{% if level.short %} class="text-danger-emphasis"{% endif %}>{{ level.short }}</strong><small>{% blocktrans %}at {{ full }}% of their own within 30 days{% endblocktrans %}</small></div>{% endif %}
+</div>
+{% include "forecast_chart.html" with key="all" title=title chart=level.chart %}
+{% if level.parts|length > 1 %}<div class="card table-responsive mb-4"><table class="table align-middle mb-0 table-stack">
+    <thead><tr><th scope="col">{{ part_title }}</th><th scope="col">{% trans "Virtual machines" %}</th><th scope="col">{% trans "Now" %}</th><th scope="col">{% trans "Growth a week" %}</th></tr></thead>
+    <tbody>{% for part in level.parts %}<tr><th scope="row" class="text-break"><a href="{{ part.url }}">{{ part.name }}</a></th><td data-label="{% trans 'Virtual machines' %}">{{ part.count }}</td>
+        <td data-label="{% trans 'Now' %}">{% if part.seen.now is None %}—{% else %}{% include "forecast_value.html" with value=part.seen.now %}{% endif %}</td>
+        <td data-label="{% trans 'Growth a week' %}">{% if part.seen.known %}{% include "forecast_growth.html" with value=part.seen.growth %}{% else %}—{% endif %}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
+<h2 class="h5">{% trans "Virtual machines" %}</h2>
+<div class="card table-responsive"><table class="table align-middle mb-0 table-stack">
+    <thead><tr><th scope="col">{% trans "Virtual machine" %}</th>{% if not chosen %}<th scope="col">{% trans "Host" %}</th>{% endif %}<th scope="col">{% trans "Used" %}</th>
+        {% if key == "cpu" or key == "memory" %}<th scope="col">{% trans "Of its own" %}</th><th scope="col">{% trans "Highest" %}</th><th scope="col">{% trans "Growth a week" %}</th><th scope="col">{% blocktrans %}At {{ full }}%{% endblocktrans %}</th>
+        {% else %}{% if key == "network" %}<th scope="col">{% trans "Highest" %}</th>{% endif %}<th scope="col">{% trans "Growth a week" %}</th><th scope="col">{% trans "Expected in 90 days" %}</th>{% if key == "disk" %}<th scope="col">{% trans "Fullest file system" %}</th>{% endif %}{% endif %}</tr></thead>
+    <tbody>{% for vm in level.vms %}<tr>
+        <th scope="row" class="text-break"><a href="{{ vm.url }}">{{ vm.name }}</a></th>{% if not chosen %}<td data-label="{% trans 'Host' %}">{{ vm.compute.name }}</td>{% endif %}
+        <td data-label="{% trans 'Used' %}">{% if vm.used is None %}—{% else %}{% include "forecast_value.html" with value=vm.used %}{% endif %}</td>
+        {% if key == "cpu" or key == "memory" %}<td data-label="{% trans 'Of its own' %}">{% if vm.seen.now is None %}—{% else %}{% include "forecast_bar.html" with percent=vm.seen.now name=vm.name own=vm.own %}{% endif %}</td>{% endif %}
+        {% if key != "disk" %}<td data-label="{% trans 'Highest' %}">{% if vm.peak is None %}—{% elif key == "network" %}{% include "forecast_value.html" with value=vm.peak %}{% else %}{{ vm.peak|floatformat:0 }}%{% endif %}</td>{% endif %}
+        <td data-label="{% trans 'Growth a week' %}">{% if not vm.seen.known %}—{% elif key == "cpu" or key == "memory" %}{% include "forecast_growth.html" with value=vm.seen.growth unit="%" %}{% else %}{% include "forecast_growth.html" with value=vm.seen.growth %}{% endif %}</td>
+        {% if key == "cpu" or key == "memory" %}<td data-label="{% blocktrans %}At {{ full }}%{% endblocktrans %}">{% include "forecast_left.html" with seen=vm.seen %}</td>
+        {% else %}<td data-label="{% trans 'Expected in 90 days' %}">{% if vm.later is None %}—{% else %}{% include "forecast_value.html" with value=vm.later %}{% endif %}</td>
+        {% if key == "disk" %}<td data-label="{% trans 'Fullest file system' %}">{% if vm.fullest %}<span class="small text-break">{{ vm.fullest.mountpoint }}</span>{% include "forecast_bar.html" with percent=vm.fullest.percent name=vm.fullest.mountpoint used=vm.fullest.used size=vm.fullest.total %}{% else %}—{% endif %}</td>{% endif %}{% endif %}
+    </tr>{% endfor %}</tbody></table></div>
+{% endwith %}{% endif %}
+<p class="form-text mt-3">{% trans "VMs are counted while they run. Disks of a VM that is off count as last read." %}</p>
+{% endblock %}
+{% block script %}<script src="{% static 'js/chart.umd.min.js' %}"></script><script src="{% static 'js/charts.js' %}"></script><script src="{% static 'js/forecast.js' %}"></script>{% endblock %}

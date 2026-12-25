@@ -5,6 +5,7 @@
 {% block content %}
 {% include "tuning_tabs.html" with tab="attention" %}
 {% if worker_offline %}<div class="alert alert-danger">{% trans "No recent worker heartbeat. Monitoring and notification delivery may be delayed." %}</div>{% endif %}
+{% if unreadable %}<div class="alert alert-danger">{% blocktrans count counter=unreadable %}{{ counter }} stored password cannot be read: the panel's secret key or MOLNHEIM_PASSWORD_KEY is another one than before. Put the earlier key back, or enter the password again.{% plural %}{{ counter }} stored passwords cannot be read: the panel's secret key or MOLNHEIM_PASSWORD_KEY is another one than before. Put the earlier key back, or enter the passwords again.{% endblocktrans %}</div>{% endif %}
 {% if stale %}<details class="alert alert-warning"><summary>{% trans "No readings in the last 15 minutes" %} <span class="badge text-bg-warning">{{ stale|length }}</span></summary><div class="small mt-1">{% for host in stale %}{{ host.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</div></details>{% endif %}
 {% if not total %}{% trans "Nothing needs attention." as title %}{% trans "VMs, hosts, storage, backups and jobs are watched. What the panel finds is listed here." as text %}{% include "common/empty.html" with icon="check-circle" good=True %}
 {% else %}
@@ -34,6 +35,10 @@
     <span class="ms-md-auto">{% trans "VMs are read every five minutes." %}</span>
 </div>
 {% endif %}
+{% if asleep %}<details class="card mt-3"><summary class="card-header">{% trans "Hidden for now" %} · {{ asleep|length }}</summary>
+<ul class="list-group list-group-flush">{% for row in asleep %}<li class="list-group-item d-flex flex-wrap align-items-center justify-content-between gap-2"><div class="text-break"><strong>{{ row.title }}</strong>{% if row.note %} <span>{{ row.note }}</span>{% endif %}
+    <div class="small text-body-secondary">{% blocktrans with date=row.until|date:"Y-m-d" %}Hidden until {{ date }}{% endblocktrans %}{% if row.user %} · {{ row.user }}{% endif %}</div></div>
+    <form method="post" action="{% url 'show_again' row.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-secondary">{% trans "Show again" %}</button></form></li>{% endfor %}</ul></details>{% endif %}
 {% if acknowledged %}<details class="card mt-3"><summary class="card-header">{% trans "Acknowledged host alarms" %} · {{ acknowledged|length }}</summary>
 <ul class="list-group list-group-flush">{% for alarm in acknowledged %}<li class="list-group-item d-flex flex-wrap align-items-center justify-content-between gap-2"><div class="text-break"><a class="fw-semibold" href="{% url 'overview' alarm.compute_id %}">{{ alarm.compute.name }}</a> {{ alarm.detail|alarm_words }}
     <div class="small text-body-secondary">{{ alarm.opened_at|when }} · {% trans "Acknowledged" %} {{ alarm.acknowledged_at|when }} · {{ alarm.acknowledged_by|default:"—" }}</div></div>
@@ -42,5 +47,6 @@
 <ul class="list-group list-group-flush small">{% for alarm in recovered %}<li class="list-group-item text-break">{{ alarm.resolved_at|when }} · <strong>{{ alarm.compute.name }}</strong> · {{ alarm.detail|alarm_words }} · {{ alarm.opened_at|timesince:alarm.resolved_at }}</li>{% endfor %}</ul></details>{% endif %}
 <p class="small text-body-secondary mt-3 mb-0">{% trans "Host alarms open at" %} CPU {{ limits.cpu }}% · RAM {{ limits.memory }}% · {% trans "Storage" %} {{ limits.storage }}%. <a href="{% url 'appsettings' %}?section=monitoring" data-admin-panel>{% trans "Change" %}</a> · <a href="{% url 'notify:sent' %}" data-admin-panel>{% trans "Sent notifications" %}</a></p>
 {% if hosts_read < hosts_all %}<p class="small text-body-secondary mt-2 mb-0">{% blocktrans with read=hosts_read all=hosts_all %}Hardware and the limit for unwritten data are checked on {{ read }} of {{ all }} hosts.{% endblocktrans %} <a href="{% url 'appsettings' %}?section=monitoring#hardware" data-admin-panel>{% trans "Choose hosts" %}</a></p>{% endif %}
+{% include "snooze_dialog.html" %}
 {% endblock %}
 {% block script %}{% if total %}<script defer src="{% static 'js/poll.js' %}"></script><script defer src="{% static 'js/attention.js' %}"></script>{% endif %}{% endblock %}

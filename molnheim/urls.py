@@ -18,10 +18,12 @@ from computes import cluster
 from storages.views import storage_pools
 from console.views import console
 from molnheim.metrics import metrics
-from instances import forecast, remediation, rule_views, tuning, workspace
+from instances import export, forecast, remediation, rule_views, tuning, workspace
 from instances.attention import acknowledge_many, acknowledge_snapshots, acknowledge_unwritten, attention
+from instances.snooze import show_again, snooze
 from instances.dashboard import alarms, dashboard, diagnostics
 from operations import views as operations_views
+from operations import webpush
 
 
 @extend_schema(exclude=True)
@@ -36,10 +38,15 @@ def api_not_found(request):
 urlpatterns = [
     path("storage-pools/", storage_pools, name="storage_pools"),
     path("tuning/", tuning.tuning, name="tuning"),
+    path("tuning/usage.csv", export.usage, name="export_usage"),
+    path("tuning/forecast/", forecast.forecast, name="forecast"),
+    path("tuning/forecast/<slug:resource>/", forecast.forecast, name="forecast"),
     path("tuning/storage/", forecast.storage, name="storage_forecast"),
     path("attention/acknowledge/<slug:kind>/", acknowledge_many, name="acknowledge_many"),
     path("attention/snapshots/<int:pk>/", acknowledge_snapshots, name="acknowledge_snapshots"),
     path("attention/unwritten/<int:pk>/", acknowledge_unwritten, name="acknowledge_unwritten"),
+    path("attention/snooze/", snooze, name="snooze"),
+    path("attention/snooze/<int:pk>/", show_again, name="show_again"),
     path("tuning/host-qemu/", tuning.host_qemu, name="tuning_host_qemu"),
     path("tuning/rules/", rule_views.rules_list, name="health_rules"),
     path("tuning/rules/new/", rule_views.edit, name="health_rule_new"),
@@ -73,6 +80,10 @@ urlpatterns = [
     path("notifications/", include("operations.notify_urls")),
     path("patches/", include("patches.urls")),
     path("power/", include("power.urls")),
+    path("sw.js", webpush.worker, name="service_worker"),
+    path("manifest.webmanifest", webpush.manifest, name="manifest"),
+    path("push/", webpush.sign_up, name="push_sign_up"),
+    path("push/<int:pk>/", webpush.change, name="push_device"),
     path("metrics", metrics, name="metrics"),
     path("healthz", operations_views.healthz, name="healthz"),
     path("backups/", include("vmbackups.urls")),

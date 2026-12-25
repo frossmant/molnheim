@@ -17,12 +17,15 @@ from computes import hardware, lost, writeback
 from computes.apart import broken
 from computes.models import Compute
 from logs.audit import audit, audit_vm
+from molnheim import sealed
 from operations.claims import instance_key
 from operations.jobs import action_of
 from operations.models import Operation, last_seen, worker_gone
 from operations.utils import shown_label
 
+from . import snooze
 from .activity import percent_done
+from .expiry import expired
 from .forecast import filling
 from .models import HostAlarm, Instance, PowerSchedule
 
@@ -39,6 +42,7 @@ KINDS = {
     "loss": (_("VMs that fit on no other host"), "warning"),
     "together": (_("To be kept on different hosts"), "warning"),
     "unprotected": (_("Missing or overdue backup"), None),
+    "expired": (_("End day reached"), "notice"),
     "agents": (_("Guest agent"), "warning"),
     "disks": (_("Disk to fix"), "warning"),
     "patches": (_("Missing patches"), None),
@@ -142,13 +146,24 @@ def _acknowledgeable(item):
     return row.state == Operation.FAILED if kind == "jobs" else kind in ("alarms", "patches", "snapshots", "unwritten", "loss")
 
 
+def key_of(kind, row):
+    """What a finding is known by while it is hidden (snooze)."""
+    if kind == "filling":
+        return f"{row['host'].pk}:{row['name']}"[:255]
+    if kind == "together":
+        return f"{row['rule'].pk}:{row['host'].pk}"
+    if kind in ("unwritten", "loss"):
+        return str(row["host"].pk)
+    return str(row.vm.pk if kind == "unprotected" else row.pk)
+
+
 def grouped(items):
     """The list's entries: {"item"}; a group, {"found", ...}, where the first of three or more with one cause would be; or
     {"vm", "items", "job"}, where the first of several left of one VM would be."""
     causes = {}
     for item in items:
         cause, title = _cause(item)
-        item["about"] = _about(item)
+        item["about"], item["key"] = _about(item), key_of(item["kind"], item["row"])
         item["id"] = item["row"]["host"].pk if item["kind"] in ("unwritten", "loss") else getattr(item["row"], "pk", "")
         causes.setdefault((item["level"], item["kind"], cause), (title, []))[1].append(item)
     entries = []
@@ -204,7 +219,8 @@ def _unpatched():
 
 def found():
     """The findings: of the VMs as the monitor last read them, a few minutes ago at most."""
-    return {
+    rows = {
+        "expired": expired().select_related("compute"),
         "agents": _vms(agent_acknowledged=False).exclude(agent_issue="").select_related("compute"),
         "differs": _vms(config_differs=True),
         "disks": _vms(disk_acknowledged=False).exclude(disk_warning=""),
@@ -219,6 +235,12 @@ def found():
         "jobs": Operation.objects.filter(Q(state=Operation.FAILED) | Q(state=Operation.UNCERTAIN), resolution="").order_by("-created_at"),
         "alarms": HostAlarm.objects.filter(resolved_at=None, acknowledged_at=None).select_related("compute").order_by("-opened_at"),
     }
+    for kind, keys in snooze.hidden().items():
+        if isinstance(rows.get(kind), list):
+            rows[kind] = [row for row in rows[kind] if key_of(kind, row) not in keys]
+        elif kind in rows:
+            rows[kind] = rows[kind].exclude(pk__in=keys)
+    return rows
 
 
 def count():
@@ -262,7 +284,8 @@ def attention(request):
     return render(request, "attention.html", {
         "items": items, "entries": grouped(items), "totals": totals, "total": sum(totals.values()), "jobs": len(rows["jobs"]),
         "writeback_commands": writeback.commands(), "hosts_read": sum(map(hardware.enabled, hosts.values())), "hosts_all": len(hosts),
-        "worker_offline": worker_gone(last_seen()), "stale": [host for host in latest() if not host.fresh], "limits": thresholds(),
+        "worker_offline": worker_gone(last_seen()), "unreadable": sealed.unreadable(), "stale": [host for host in latest() if not host.fresh], "limits": thresholds(),
+        "asleep": snooze.Snooze.objects.filter(until__gt=timezone.now()).select_related("user").order_by("until"), "kinds": {kind: name for kind, (name, _level) in KINDS.items()},
         "acknowledged": known.filter(resolved_at=None).exclude(acknowledged_at=None).order_by("-opened_at"),
         "recovered": known.exclude(resolved_at=None).order_by("-resolved_at")[:20]})
 

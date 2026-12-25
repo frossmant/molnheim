@@ -51,6 +51,7 @@ urlpatterns = [
     path("login/", SignIn.as_view(), name="login"),
     path("login/code/", sign_in_code, name="sign_in_code"),
     path("otp_enroll/", views.otp_enroll, name="otp_enroll"),
+    path("otp_change/", views.otp_change, name="otp_change"),
     path("email_otp/", views.email_otp, name="email_otp"),
     path("otp_qr/", views.otp_qr, name="otp_qr"),
     path(

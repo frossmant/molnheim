@@ -51,7 +51,7 @@ Preserve the original panel key when switching an existing installation. Keep th
 | `MOLNHEIM_ALLOWED_HOSTS` | extra host names/IPs the panel answers to (comma-separated, `*` for any; a network such as `192.0.2.0/24` is refused at start); other hosts get 400 |
 | `MOLNHEIM_CSRF_TRUSTED_ORIGINS` | extra trusted origins, e.g. `https://molnheim.example.com` |
 | `MOLNHEIM_HTTPS=1` | HTTPS profile, see [HTTPS and reverse proxy](#https-and-reverse-proxy) |
-| `MOLNHEIM_SERIAL_CONSOLE=1` | serial console, see [Serial console](#serial-console) |
+| `MOLNHEIM_SERIAL_CONSOLE` | unset: the switch in **Settings → Console** decides; 1 or 0 goes before it, see [Serial console](#serial-console) |
 | `MOLNHEIM_DEBUG=1` | Django debug mode: error pages show the traceback and settings; for trying things out only, never on a panel others use |
 | `MOLNHEIM_DB_HOST` | use PostgreSQL instead of sqlite (new installs); `MOLNHEIM_DB_PORT`/`_NAME`/`_USER`/`_PASSWORD` default to 5432/molnheim/molnheim/empty |
 | `MOLNHEIM_EMAIL_HOST`, `MOLNHEIM_EMAIL_PORT`, `MOLNHEIM_EMAIL_HOST_USER`, `MOLNHEIM_EMAIL_HOST_PASSWORD`, `MOLNHEIM_EMAIL_USE_TLS`, `MOLNHEIM_DEFAULT_FROM_EMAIL` | SMTP for e-mail OTP; `MOLNHEIM_EMAIL_USE_TLS` is 1 (STARTTLS, the default) or 0; the sender `MOLNHEIM_DEFAULT_FROM_EMAIL` defaults to `MOLNHEIM_EMAIL_HOST_USER` |
@@ -60,6 +60,7 @@ Preserve the original panel key when switching an existing installation. Keep th
 | `MOLNHEIM_LOG_SIZE_MB`, `MOLNHEIM_LOG_FILES` | Rotation size in MiB (1–4096, default 10) and retained application log backups (1–100, default 5). Docker uses the same values for its log size and total file count. Podman uses the size limit. |
 | `MOLNHEIM_LOG_FILE` | log file (default `runtime-logs/molnheim.log`; a relative path is from the panel's directory; rotated at 10 MB × 5) |
 | `MOLNHEIM_SECRET_KEY` | Django secret key (default: the `config/secret_key` file) |
+| `MOLNHEIM_PASSWORD_KEY` | key of the stored passwords, see [Stored passwords](#stored-passwords) (default: made from the secret key); `MOLNHEIM_PASSWORD_KEY_FILE` works too |
 | `MOLNHEIM_ADMIN_USERNAME`, `MOLNHEIM_ADMIN_PASSWORD` | the first superuser, read by the first `migrate` only, see [First login](install.md#first-login) |
 | `MOLNHEIM_COMPUTES`, `MOLNHEIM_COMPUTES_LOGIN` | SSH computes added by each `migrate` when the panel does not have them yet (by name or address), e.g. `kvm01=192.0.2.11,kvm02=192.0.2.12`; the login defaults to `root`. Existing computes are not changed |
 | `MOLNHEIM_LDAP_ENABLED=true`, `MOLNHEIM_LDAP_*` | LDAP / Active Directory sign-in, see [LDAP from the environment](ldap.md#from-the-environment) |
@@ -85,14 +86,19 @@ The container runs four Gunicorn workers by default. To change the count, set `G
 
 Use **Profile → Sign out other sessions** to end your other browser sessions. The current session and API tokens remain active. Revoke tokens separately in the profile. Administrators can adjust the failure limit, lockout duration and session length in Settings. Use **Logs** to search audit records or show only failures. **Excel** exports the matching rows across pages, up to 100,000 rows.
 
+## Stored passwords
+
+The database holds the passwords of hosts, BMCs, patch servers and notification targets encrypted, with a key made from `MOLNHEIM_PASSWORD_KEY` or, without it, from the secret key. Those stored before are encrypted at the first migration.
+
+A copy of the database alone therefore no longer gives them away. A **panel backup** does: it holds the secret key beside the database, so that it can be restored. To keep them apart, set `MOLNHEIM_PASSWORD_KEY` to a long random text and store it elsewhere. The panel encrypts the passwords again with it within a few minutes. Without that text a restored panel cannot read the passwords; it says so under **Health → Needs attention**, and you type them again.
+
 ## Local settings
 
-Options that are not environment variables (LDAP, `OTP_ENABLED`, `LOGIN_TRUSTED_PROXIES` or any other setting of `molnheim/settings.py`) go into `config/local_settings.py`. `settings.py` runs it after its own defaults, with their names at hand, so it sets or changes any of them (`ALLOWED_HOSTS += [...]`). Updates replace `settings.py` and leave this file alone. For example:
+Options that are not environment variables (LDAP, `LOGIN_TRUSTED_PROXIES` or any other setting of `molnheim/settings.py`) go into `config/local_settings.py`. `settings.py` runs it after its own defaults, with their names at hand, so it sets or changes any of them (`ALLOWED_HOSTS += [...]`). Updates replace `settings.py` and leave this file alone. For example:
 
 ```python
 TIME_ZONE = "Europe/Istanbul"
 ALLOWED_HOSTS += ["molnheim.example.com"]
-OTP_ENABLED = True
 ```
 
 - It uses the names of `settings.py`, not of the environment variables: a line `MOLNHEIM_HTTPS = 1` does nothing; `SERIAL_CONSOLE_ENABLED = True` sets what `MOLNHEIM_SERIAL_CONSOLE=1` sets.
@@ -166,7 +172,15 @@ Create VMs with **Clone from template**, this VM's disk as **Template volume** a
 
 ## Two-factor login (OTP)
 
-Set `OTP_ENABLED = True` in [`config/local_settings.py`](#local-settings) to ask for a one-time code at login. It is per user: a user without a confirmed device signs in with the password alone.
+Every user can turn it on under **Profile → Two-factor sign-in**: scan the QR code with Google Authenticator, 1Password, Microsoft Authenticator, Bitwarden or another app that shows six digits, and type its code. The page then shows ten recovery codes. Each signs in once when the app is lost; the profile makes new ones. Turning it off takes a code of the app or a recovery code.
+
+**Settings → Login** has the switches:
+
+- **Two-factor sign-in:** on by default. While it is off, nobody is asked for a code, and those who set one up keep it for when it is on again.
+- **Who must set it up:** nobody, administrators or everyone. They set it up at their next page. A role can ask it of its users as well (see [permissions](permissions.md)).
+- **Passkeys:** whether users can add one and sign in with it.
+
+`OTP_ENABLED = True` or `False` in [`config/local_settings.py`](#local-settings) goes before the first switch, which then only shows it. `OTP_ENABLED = False` is the way in when nobody can sign in any more. An administrator removes the device of one user on that user's page.
 
 The QR code is mailed as a link to a page that shows it, good for one hour: the mail does not hold the code's secret. Email OTP QR code on a user's page (Users) sends it; Lost OTP? on the login page sends it to an enrolled user who gives their address.
 
@@ -202,13 +216,19 @@ The alert addresses and webhook of earlier versions became targets with the upda
 
 For a Rocket.Chat bot: make a user with the role `bot`, add it to the channels, and make a token on its **My Account → Personal Access Tokens** page with **Ignore Two Factor Authentication**.
 
+### In the browser and on the phone
+
+Under **Profile → Notifications in the browser**, **Turn on here** signs up the browser one is using. It shows what happens also while no page of the panel is open. Administrators hear of all events the target **Browsers and phones** sends, others only of their own VMs. That target is made with the first administrator's sign-up; its events and quiet hours are set like those of the others. **Settings → General** turns all of it off.
+
+It needs the panel on HTTPS with a certificate the browser trusts, and a way out to the push service of the browser's maker (Google, Mozilla, Apple or Microsoft). What is sent is encrypted for that browser. On an iPhone or iPad, add the panel to the home screen first and turn it on from there.
+
 ## Health check
 
 `/healthz`, without a login, answers 200 while the database answers and the job worker runs, 503 otherwise: point a monitor at it. The Docker image's health check reads it too.
 
 ## Serial console
 
-A VM without graphics (no `<graphics>` device, a `<console type='pty'>`) opens a serial console (xterm.js) instead of VNC. It is off by default. To turn it on, set `MOLNHEIM_SERIAL_CONSOLE=true` in `.env` and run `docker compose up -d --wait`.
+A VM without graphics (no `<graphics>` device, a `<console type='pty'>`) opens a serial console (xterm.js) instead of VNC. It is off by default. Turn it on in **Settings → Console**. `MOLNHEIM_SERIAL_CONSOLE=true` or `false` in `.env` goes before that switch.
 
 - The VM page's Settings → Console switches a shut-off VM between VNC and serial (Console type). A new VNC console takes the form's other fields; on a TCP or TLS compute it needs Listen on: All interfaces (SSH and socket computes reach a localhost console).
 - The guest must use its serial port: a login prompt needs `systemctl enable --now serial-getty@ttyS0`, boot messages need the kernel parameter `console=ttyS0,115200`. The console shows only what the guest writes after it opens; press Enter for a new prompt.
@@ -265,9 +285,25 @@ The CPU, memory and storage limits are on **Settings → Monitoring**. Their env
 
 **Diagnostics** downloads a ZIP containing the build, database type, worker status, thresholds, job counts, certificate warning count and anonymous host resource readings. It excludes names, addresses, identifiers, raw logs, hardware inventory, credentials, notes, cloud-init and VM XML.
 
-### VM history and storage forecast
+### VM history and resource forecast
 
-The worker keeps each running VM's CPU, memory, disk and network use: every five minutes for a week, per hour for 60 days and per day for a year. Choose the time on the VM's **Performance** page, or select VMs in the list and choose **Compare**. **Health → Storage forecast** tells from each pool's space per day when it is full at its present pace. It needs a few days of readings first.
+The worker keeps each running VM's CPU, memory, disk and network use: every five minutes for a week, per hour for 60 days and per day for a year. Choose the time on the VM's **Performance** page, or select VMs in the list and choose **Compare**.
+
+**Health → Resource forecast** draws a straight line through the mean of each day and tells where it leads in 30, 90 and 180 days, for processors, memory, storage and network. **Physical** is about the hosts: start with everything and go down to an organization, a site, a cluster, a host and a storage pool. **Logical** is about the VMs: down to a VM group and a VM, whose pages show what it was given, its mean, its busiest hour and its highest reading. It needs seven days of readings first, and it does not know of what you plan.
+
+- Hosts count by their size. A cluster also shows how full the others would be without its largest host.
+- Each storage pool has a page of its own. Where there are eight or fewer, their graphs are on the Storage page too.
+- A volume that several hosts or several pools share counts once.
+- Network shows what the VMs move, and for hosts with [hardware monitoring](#hardware-monitoring-over-ssh) the use of each physical port.
+- **Use of each cluster as CSV** gives what the VMs of each cluster were given and used in the chosen days.
+
+### The week ahead
+
+**Jobs → The week ahead** shows the backups, restore tests, snapshots, planned patches, power actions and end days of the next seven days. It marks those that meet on one VM or one backup target.
+
+### Network map
+
+**Map** on a cluster's Networking page draws which ports of the hosts carry which networks and VLANs, and which VMs are on them. Point at one to see its paths.
 
 ### Prometheus
 
@@ -296,6 +332,12 @@ On **Infrastructure → Cluster → Balance**, an administrator can enable each 
 * Both policies skip templates and protected guests. An unavailable, read-only or maintenance host pauses the cluster check. Automatic moves also exclude snapshots, host devices, TPM, NVRAM, direct interfaces and disks without confirmed shared file storage.
 * The memory reserve estimate subtracts the largest host from aggregate spare capacity. It does not guarantee that each VM fits or that network and storage paths work. Molnheim does not start a VM of an unreachable host by itself; see [If a host fails](#if-a-host-fails).
 * **Kept on different hosts** on the same page names VMs that should not share a host, such as two domain controllers. Balancing moves them apart first and never together. A host's maintenance puts them on one host only when no other host takes them, and a new VM can join a rule when its host is chosen. Needs attention lists VMs of a rule that share a host.
+
+#### Switching a host off and on
+
+**Power** on a host's page shuts a host down or restarts it, once it is in maintenance and no VM runs on it. It goes over SSH, and the SSH user must be allowed to. A host with a BMC can be switched on there too, and asked to shut down if SSH does not do it. A host switched off this way opens no alarm. There is no schedule for it.
+
+**Test the BMC** in the host's form tells whether the address, login and password work before you save.
 
 #### If a host fails
 
@@ -402,6 +444,16 @@ For a new configuration, choose a machine type, enter a name, then step through 
 The VM header contains the power controls. **Power** groups forced actions, which require confirmation. **Access** opens a console inline or in a separate window. **Migrate** opens the destination and storage choices directly. The disk and network tabs include filters for hosts with multiple devices.
 
 Scheduled start, graceful shutdown and guest reboot use the job queue. Choose a future UTC time and optionally repeat every day. The worker skips runs more than ten minutes late, checks access again and records skipped actions in the event timeline. A reboot job requests a reboot from libvirt. Verify guest uptime to confirm completion. Bulk power and snapshot jobs show the most recent batch's progress in the same session.
+
+**Delete** puts a VM in the wastebasket for the days set in **Settings → Virtual machines** (7; 0 deletes at once). Its disks, settings, UEFI variables and TPM stay on the host and take their space until then. **Wastebasket** below the VM list puts it back or deletes it for good. Only who deleted a VM and administrators see it there. A VM with a TPM needs libvirt 8.9 on the host for this.
+
+**Needed until** in a VM's **Settings → Options** gives it a last day. Its owners and the targets that send the event are told a week and a day before. From that day on the panel shuts it down each time it finds it running. It deletes nothing.
+
+After a disk was enlarged, **Then enlarge in the guest** also enlarges the partition, the LVM volume and the file system on it, through the guest agent. It works in Linux guests with ext4, XFS or Btrfs, while they run. It leaves a partition alone that has another one behind it. The agent must be allowed to run programs, which some Red Hat systems turn off.
+
+**Later** beside a finding hides it for some days, with a note, and shows it again when they are over. **Hidden for now** at the end of the page lists them.
+
+Below the VM list, **List as CSV** exports the VMs with their size, use, last backup and owners. **Excel, with addresses** also asks the guests for their addresses and can take a minute.
 
 The cloud-init editor accepts a YAML mapping beginning with `#cloud-config`. It checks syntax, without validating individual cloud-init modules. Download saved user-data or a NoCloud ISO with the VM name and UUID. Upload the ISO to storage and attach it as CD-ROM media for first boot. Saving does not apply the configuration to an existing guest or publish it to the unauthenticated metadata service. Notes and cloud-init are stored in the panel database and backups. Keep secrets out of both.
 

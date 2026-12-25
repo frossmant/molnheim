@@ -33,14 +33,15 @@ from accounts.models import UserInstance, UserSSHKey
 from appsettings.settings import app_settings
 from computes import automation, lost, patch_rounds
 from computes.models import Compute
-from instances import addresses, summary, utils
+from instances import addresses, snooze, summary, utils
 from instances.activity import require_idle
 from instances.cloudinit import chosen, user_data as cloud_data
-from instances.models import Instance, VMProfile
+from instances.models import BinnedVM, Instance, VMProfile
 from instances.monitoring import sample
 from instances.schedules import run_schedules
 from instances.states import state_reason
 from logs.audit import write
+from molnheim import sealed
 from operations import alerts, claims
 from operations.events import EVENTS
 from operations.utils import REPORTED, safe_text, say
@@ -1779,6 +1780,7 @@ class DeleteInstance(Kind):
     def normalize(self, raw):
         return {"instance": int(raw["instance"]), "delete_disk": bool(raw.get("delete_disk")),
                 "delete_nvram": bool(raw.get("delete_nvram")),
+                **({"keep_days": min(max(int(raw["keep_days"]), 1), 30)} if raw.get("keep_days") else {}),
                 **({key: raw[key] for key in ("disk_review", "selected_disk")} if "disk_review" in raw else {})}
 
     def validate(self, user, params):
@@ -1820,20 +1822,27 @@ class DeleteInstance(Kind):
         # paused and other active states stop too, or the VM runs on as a transient domain
         if proxy.instance.isActive():
             proxy.force_shutdown()
+        binned = "keep_days" in op.params and wastebasket.put(op, instance, proxy, to_delete)
         # snapshot metadata goes with the domain; internal snapshot data stays in kept disk images
         flags = (VIR_DOMAIN_UNDEFINE_MANAGED_SAVE | VIR_DOMAIN_UNDEFINE_SNAPSHOTS_METADATA
                  | VIR_DOMAIN_UNDEFINE_CHECKPOINTS_METADATA)  # backup checkpoints go with the VM
+        if "keep_days" in op.params:
+            proxy.delete(flags | VIR_DOMAIN_UNDEFINE_KEEP_NVRAM | binned)
+            return wastebasket.went(op)
         flags |= VIR_DOMAIN_UNDEFINE_NVRAM if op.params["delete_nvram"] else VIR_DOMAIN_UNDEFINE_KEEP_NVRAM
         proxy.delete(flags)
         return _removed(op)
 
     def reconcile(self, op):
         if _domain(op.intent["compute"], op.intent["uuid"]) is not None:
+            BinnedVM.objects.filter(compute=op.intent["compute"], uuid=op.intent["uuid"], ready=False).delete()
             return Outcome(Operation.FAILED, error=say(_("The VM was not deleted; it may have been shut off")))
+        if "keep_days" in op.params:
+            return Outcome(Operation.SUCCEEDED, result=wastebasket.went(op))
         return Outcome(Operation.SUCCEEDED, result=_removed(op, recovering=True))
 
     def log_entry(self, op, state):
-        return _log(op, state, "delete")
+        return _log(op, state, f"delete, kept for {op.params['keep_days']} days" if "keep_days" in op.params else "delete")
 
 
 # the power actions the VM list's chosen VMs take, by the name its form sends: their job kind
@@ -2230,6 +2239,12 @@ register_periodic(automation.run)
 register_periodic(patch_rounds.run)
 register_periodic(lost.run)
 register_periodic(summary.run)
+register_periodic(sealed.reseal)
+register_periodic(snooze.run)
 
 
+from . import expiry, grow, wastebasket  # noqa: E402,F401
 from . import remediation  # noqa: E402,F401  its kinds; it uses the names above
+
+register_periodic(wastebasket.run)
+register_periodic(expiry.run)

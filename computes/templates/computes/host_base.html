@@ -31,11 +31,13 @@
     <button type="submit" class="btn btn-sm btn-outline-secondary" data-confirm="{% trans "Put the host in maintenance? No new VM or migration comes to it, its VMs cannot be started there, and Balance leaves it out." %}">{% bs_icon 'wrench-adjustable' %} {% trans "Put in maintenance" %}</button>
 </form>
 {% endif %}
+<a class="d-none d-md-inline-block btn btn-sm btn-outline-secondary" href="{% url 'host_power' compute.id %}" data-own-panel="{% trans 'Host' %}" data-panel-size="small">{% bs_icon 'power' %} {% trans "Power" %}</a>
 <a class="d-none d-md-inline-block btn btn-sm btn-outline-secondary" href="{% url 'compute_update' compute.id %}" data-vm-panel="{% trans "Edit connection" %}" data-panel-name="{{ compute.name }}">{% bs_icon 'pencil' %} {% trans "Edit connection" %}</a>
 <a class="d-none d-md-inline-block btn btn-sm btn-outline-danger" href="{% url 'compute_delete' compute.id %}" data-own-panel="{% trans 'Host' %}" data-panel-size="small">{% bs_icon 'x-circle' %} {% trans "Remove from panel" %}</a>
 <div class="dropdown d-md-none">
     <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="dropdown" aria-expanded="false" aria-label="{% trans "More actions" %}">{% bs_icon 'three-dots' %}</button>
     <ul class="dropdown-menu dropdown-menu-end shadow">
+        <li><a class="dropdown-item" href="{% url 'host_power' compute.id %}" data-own-panel="{% trans 'Host' %}" data-panel-size="small">{% bs_icon 'power' %} {% trans "Power" %}</a></li>
         <li><a class="dropdown-item" href="{% url 'compute_update' compute.id %}" data-vm-panel="{% trans "Edit connection" %}" data-panel-name="{{ compute.name }}">{% bs_icon 'pencil' %} {% trans "Edit connection" %}</a></li>
         <li><a class="dropdown-item text-danger" href="{% url 'compute_delete' compute.id %}" data-own-panel="{% trans 'Host' %}" data-panel-size="small">{% bs_icon 'x-circle' %} {% trans "Remove from panel" %}</a></li>
     </ul>

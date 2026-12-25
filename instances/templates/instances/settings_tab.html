@@ -473,6 +473,12 @@
                     </form>
                     {% endif %}
                     {% if request.user.is_superuser %}
+                    {% if not instance.is_template %}<form class="border-top mt-3 pt-3" action="{% url 'instances:set_expiry' instance.id %}" method="post" data-save-changed>{% csrf_token %}
+                        <label class="form-label" for="expires">{% trans "Needed until" %}</label>
+                        <div class="d-flex flex-wrap gap-2"><input class="form-control w-auto" type="date" id="expires" name="expires" value="{{ instance.expires|date:'Y-m-d' }}" aria-describedby="expires-help">
+                            <button type="submit" class="btn btn-sm btn-primary">{% trans "Save" %}</button></div>
+                        <p class="small text-body-secondary mb-0 mt-1" id="expires-help">{% trans "Its owners are told a week and a day before. On that day the VM is shut down. Nothing is deleted. Empty: no end." %}</p>
+                    </form>{% endif %}
                     <form class="border-top mt-3 pt-3" action="{% url 'instances:set_protected' instance.id %}" method="post" data-save-changed>{% csrf_token %}
                         <div class="form-check form-switch mb-1">
                             <input class="form-check-input" type="checkbox" role="switch" name="protected" value="True" id="protected" aria-describedby="protected-help"

@@ -55,7 +55,7 @@ from vmbackups.utils import backup_problem, vm_tab
 
 from .. import cloudinit
 from .. import usage as vm_usage
-from .. import utils
+from .. import utils, wastebasket
 from ..api.serializers import DestroyOptionsSerializer
 from ..forms import ConsoleForm
 from ..snapshot_review import note_review
@@ -1130,6 +1130,8 @@ def destroy(request, pk):
             selected = sorted(set(request.POST.getlist("selected_disk")))
             options.validated_data.update(delete_disk=bool(selected), selected_disk=selected,
                                           disk_review=sorted(set(request.POST.getlist("disk_review")) - {""}))
+        if request.POST.get("keep") == "yes" and wastebasket.days():
+            options.validated_data["keep_days"] = wastebasket.days()
         try:
             op = jobs.submit("instance.delete", request.user, {"instance": pk, **options.validated_data},
                              request.POST.get("submission_key", ""))
@@ -1150,7 +1152,7 @@ def destroy(request, pk):
             "instance": instance,
             "disk_choices": {} if instance.protected else utils.deletion_disks(instance.disks + instance.config_disks),
             # get_instance(perm_type="delete") above already refused the rest
-            "can_delete": True,
+            "can_delete": True, "keep_days": wastebasket.days(),
         },
     )
 

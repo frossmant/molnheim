@@ -51,7 +51,7 @@
                            aria-describedby="otp-help"{% if form.require_otp.value %} checked{% endif %}>
                     <label class="form-check-label" for="{{ form.require_otp.id_for_label }}">{{ form.require_otp.label }}</label>
                     <div id="otp-help" class="small text-body-secondary">{% trans "Its users set up a one-time code on their phone before they can use the panel or the API." %}
-                        {% if not otp_enabled %}<span class="text-warning-emphasis">{% trans "It has no effect now: two-factor sign-in is off on this panel (OTP_ENABLED)." %}</span>{% endif %}</div>
+                        {% if not otp_enabled %}<span class="text-warning-emphasis">{% trans "It has no effect now: two-factor sign-in is off in the settings." %}</span>{% endif %}</div>
                 </div>
             </div>
         </div>

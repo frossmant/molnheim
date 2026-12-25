@@ -1,0 +1,21 @@
+{% load i18n static %}{# asked by a button with data-snooze (snooze.js) #}
+<div class="modal fade" id="snooze-dialog" tabindex="-1" aria-labelledby="snooze-title" aria-hidden="true"><div class="modal-dialog"><form class="modal-content" method="post" action="{% url 'snooze' %}">{% csrf_token %}
+    <input type="hidden" name="kind"><input type="hidden" name="key"><input type="hidden" name="title">
+    <div class="modal-header"><h2 class="modal-title fs-5" id="snooze-title">{% trans "Hide for a while" %}</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% trans 'Close' %}"></button></div>
+    <div class="modal-body">
+        <p class="fw-semibold text-break" id="snooze-about"></p>
+        <fieldset class="mb-3"><legend class="form-label fs-6">{% trans "For how long" %}</legend>
+            <div class="d-flex flex-wrap gap-2">
+            <input type="radio" class="btn-check" name="days" value="1" id="snooze-1"><label class="btn btn-sm btn-outline-secondary" for="snooze-1">{% trans "A day" %}</label>
+            <input type="radio" class="btn-check" name="days" value="7" id="snooze-7" checked><label class="btn btn-sm btn-outline-secondary" for="snooze-7">{% trans "A week" %}</label>
+            <input type="radio" class="btn-check" name="days" value="30" id="snooze-30"><label class="btn btn-sm btn-outline-secondary" for="snooze-30">{% trans "A month" %}</label>
+            <input type="radio" class="btn-check" name="days" value="90" id="snooze-90"><label class="btn btn-sm btn-outline-secondary" for="snooze-90">{% trans "Three months" %}</label>
+            <input type="radio" class="btn-check" name="days" value="" id="snooze-date"><label class="btn btn-sm btn-outline-secondary" for="snooze-date">{% trans "Until a day" %}</label>
+            <input type="date" class="form-control form-control-sm w-auto" name="until" aria-label="{% trans 'Until a day' %}" hidden></div></fieldset>
+        <label class="form-label" for="snooze-note">{% trans "Note" %}</label>
+        <input class="form-control" id="snooze-note" name="note" maxlength="300" placeholder="{% trans 'Such as: the new disk is ordered' %}">
+        <p class="form-text mb-0">{% trans "The other administrators see it under Hidden for now." %}</p>
+    </div>
+    <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">{% trans "Cancel" %}</button><button class="btn btn-primary">{% trans "Hide" %}</button></div>
+</form></div></div>
+<script defer src="{% static 'js/snooze.js' %}"></script>

@@ -3,7 +3,6 @@ import hashlib
 import secrets
 from datetime import timedelta
 
-from django.conf import settings
 from django.contrib.auth.models import User
 from django.core.exceptions import PermissionDenied as WebDenied
 from django.db import transaction
@@ -26,6 +25,7 @@ from rest_framework.response import Response
 from rest_framework.throttling import SimpleRateThrottle
 from rest_framework.views import APIView
 
+from appsettings.settings import switched_on
 from logs.audit import audit
 from molnheim.build_info import VERSION
 from .gate import EXPIRED, OTP, PASSWORD, barred
@@ -113,7 +113,7 @@ class StartPairing(DeviceEndpoint):
 def approve(request):
     if not request.is_secure():
         raise WebDenied
-    if settings.OTP_ENABLED and TOTPDevice.objects.filter(user=request.user, confirmed=True).exists():
+    if switched_on("TWO_FACTOR") and TOTPDevice.objects.filter(user=request.user, confirmed=True).exists():
         if not request.user.is_verified():
             return render(request, "accounts/pair.html", {"error": _("Sign in again with your one-time password.")}, status=403)
     context = {}
@@ -193,7 +193,7 @@ class NativeLogin(DeviceEndpoint):
         payload = NativeCredentials(data=request.data)
         payload.is_valid(raise_exception=True)
         data = payload.validated_data
-        form_type = SingleDeviceOTPForm if settings.OTP_ENABLED else LoginForm
+        form_type = SingleDeviceOTPForm if switched_on("TWO_FACTOR") else LoginForm
         form = form_type(request=request._request, data=data)
         if not form.is_valid():
             return Response({"detail": "Invalid username, password or one-time code."}, status=401)

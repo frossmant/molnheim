@@ -12,7 +12,7 @@
   <a href="{% url 'computes' %}?{{ physical_query }}" {% if request.resolver_match.url_name == "computes" %}aria-current="page"{% endif %}><i class="bi bi-speedometer2"></i> {% trans "Overview" %}</a>
   <a href="{% url 'instances:index' %}?{{ physical_query }}" {% if request.resolver_match.view_name == "instances:index" %}aria-current="page"{% endif %}><i class="bi bi-display"></i> {% trans "Virtual machines" %}</a>
   <a href="{% url 'storage_pools' %}?{{ physical_query }}" {% if request.resolver_match.url_name == "storage_pools" %}aria-current="page"{% endif %}><i class="bi bi-device-hdd"></i> {% trans "Storage" %}</a>
-  <a href="{% url 'cluster_networks' %}?{{ physical_query }}" {% if request.resolver_match.url_name == "cluster_networks" %}aria-current="page"{% endif %}><i class="bi bi-diagram-3"></i> {% trans "Networking" %}</a>
+  <a href="{% url 'cluster_networks' %}?{{ physical_query }}" {% if request.resolver_match.url_name == "cluster_networks" or request.resolver_match.url_name == "network_map" %}aria-current="page"{% endif %}><i class="bi bi-diagram-3"></i> {% trans "Networking" %}</a>
   <a href="{% url 'vmbackups:index' %}?{{ physical_query }}" {% if request.resolver_match.view_name == 'vmbackups:index' %}aria-current="page"{% endif %}><i class="bi bi-archive"></i> {% trans "Backups" %}</a>
   {# seldom needed: behind More, which has the name of the one that is open #}
   <div class="dropdown">

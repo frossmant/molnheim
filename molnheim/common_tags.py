@@ -77,7 +77,7 @@ BACKUP_PAGES = {
 PANELS = [
     (gettext_lazy("Restore"), {"vmbackups:restore", "vmbackups:restore_over", "vmbackups:restore_disk", "vmbackups:browse"}),
     (gettext_lazy("Job"), {"operations:job"}),
-    (gettext_lazy("Host"), {"compute_diagnostics", "compute_live", "compute_sensor", "host_failure", "bulk_migrate", "compute_delete"}),
+    (gettext_lazy("Host"), {"compute_diagnostics", "compute_live", "compute_sensor", "host_failure", "host_power", "bulk_migrate", "compute_delete"}),
     (gettext_lazy("Profile"), {f"accounts:{name}" for name in (
         "profile", "change_password", "otp_enroll", "api_token_create", "api_token_created", "api_token_delete", "ssh_key_create", "ssh_key_delete")}),
 ]
@@ -170,6 +170,21 @@ BINARY_UNITS = ("B", "KiB", "MiB", "GiB", "TiB", "PiB")
 def rate(value):
     """MB/s, with a decimal while it is small."""
     return formats.number_format(round(value) if value >= 100 else value, 0 if value >= 100 else 1)
+
+
+@register.simple_tag
+def in_wastebasket(user):
+    """How many deleted VMs the user could put back."""
+    from instances.wastebasket import seen_by
+
+    return seen_by(user).count()
+
+
+@register.filter
+def network_rate(value):
+    """Mbit/s in the unit that says it with a figure or more."""
+    number, unit = (value / 1000, "Gbit/s") if value >= 1000 else (value, "Mbit/s") if value >= 1 or not value else (value * 1000, "kbit/s")
+    return f"{rate(number)}\xa0{unit}"
 
 
 @register.filter

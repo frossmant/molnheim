@@ -9,6 +9,7 @@
 {% block title %}{% trans "Jobs" %}{% endblock %}
 
 {% block page_heading %}{% trans "Jobs" %}{% endblock page_heading %}
+{% block page_heading_extra %}{% if request.user.is_superuser %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'operations:week' %}"><i class="bi bi-calendar-week" aria-hidden="true"></i> {% trans "The week ahead" %}</a>{% endif %}{% endblock %}
 
 {% block content %}
 <nav class="object-tabs" aria-label="{% trans 'Job filters' %}">

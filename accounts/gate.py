@@ -9,6 +9,8 @@ from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from django_otp.plugins.otp_totp.models import TOTPDevice
 
+from appsettings.settings import app_settings, switched_on
+
 from .models import ApiToken, ExternalIdentity, Role, UserAttributes
 
 EXPIRED, PASSWORD, OTP = "expired", "password", "otp"
@@ -20,11 +22,15 @@ API_TEXT = {
 
 
 def needs_otp(user):
-    """Whether a role of the user asks for a one-time code they have not set up."""
+    """Whether the settings or a role of the user ask for a one-time code they have not set up."""
     if (not user.has_usable_password() and ExternalIdentity.objects.filter(user=user).exists()
             and "django_auth_ldap.backend.LDAPBackend" not in settings.AUTHENTICATION_BACKENDS):
         return False  # signs in with single sign-on only: the second factor is the provider's
-    return (settings.OTP_ENABLED and Role.objects.filter(require_otp=True, groups__user=user).exists()
+    if not switched_on("TWO_FACTOR"):
+        return False
+    who = getattr(app_settings, "TWO_FACTOR_REQUIRED", "nobody")
+    asked = who == "everyone" or who == "administrators" and user.is_superuser
+    return ((asked or Role.objects.filter(require_otp=True, groups__user=user).exists())
             and not TOTPDevice.objects.filter(user=user, confirmed=True).exists())
 
 

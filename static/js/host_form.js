@@ -37,6 +37,23 @@
     site.addEventListener('change', places);
     places();
 
+    const tryBmc = document.getElementById('try-bmc'), answer = document.getElementById('bmc-answer');
+    tryBmc.addEventListener('click', async () => {
+        const body = new FormData();
+        for (const name of ['csrfmiddlewaretoken', 'bmc_address', 'bmc_login', 'bmc_password']) body.append(name, form.elements[name].value);
+        tryBmc.disabled = true;
+        answer.textContent = '…';
+        answer.className = 'small';
+        let told = {ok: false, text: tryBmc.dataset.lost};
+        try {
+            const response = await fetch(tryBmc.dataset.url, {method: 'POST', body});
+            if (response.ok) told = await response.json();
+        } catch { /* told as not answering */ }
+        answer.textContent = told.text;
+        answer.className = `small ${told.ok ? 'text-success-emphasis' : 'text-danger-emphasis'}`;
+        tryBmc.disabled = false;
+    });
+
     if (document.body.hasAttribute('data-panel')) document.getElementById('host-cancel').addEventListener('click', event => {
         event.preventDefault();
         window.frameElement?.dispatchEvent(new CustomEvent('panel-close'));

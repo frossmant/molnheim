@@ -1,0 +1,9 @@
+{% load i18n %}{# key: of its data on the page; seen, chart (forecast.look), title, unit, link: of the title #}
+<section class="card card-body mb-4" aria-labelledby="forecast-title-{{ key }}">
+    <h2 class="h6" id="forecast-title-{{ key }}">{% if link %}<a href="{{ link }}">{{ title }}</a>{% else %}{{ title }}{% endif %}</h2>
+    <div class="forecast-chart"><canvas data-forecast="forecast-data-{{ key }}" role="img" aria-labelledby="forecast-title-{{ key }}" data-past="{% trans 'Mean of a day' %}" data-ahead="{% trans 'Expected' %}" data-band="{% trans '19 of 20 days' %}" data-limit="{% if unit == 'bytes' %}{% trans 'Size' %}{% else %}{% blocktrans %}{{ full }}% limit{% endblocktrans %}{% endif %}"></canvas></div>
+    {% with id="forecast-data-"|add:key %}{{ chart|json_script:id }}{% endwith %}
+    {% if not seen.known %}<p class="small text-body-secondary mb-0 mt-2">{% blocktrans %}The expected line is drawn once there are readings of {{ least }} days.{% endblocktrans %}</p>{% endif %}
+    {% if seen.ahead %}<div class="table-responsive mt-3"><table class="table table-sm mb-0"><thead><tr><th scope="col">{% trans "Expected" %}</th><th scope="col">{% trans "Most likely" %}</th><th scope="col">{% trans "19 of 20 days" %}</th></tr></thead>
+        <tbody>{% for row in seen.ahead %}<tr><th scope="row" class="fw-normal">{% blocktrans count counter=row.days %}in {{ counter }} day{% plural %}in {{ counter }} days{% endblocktrans %}</th><td{% if row.over %} class="text-danger-emphasis fw-semibold"{% endif %}>{% include "forecast_value.html" with value=row.value unit=unit %}</td><td class="text-body-secondary">{% include "forecast_value.html" with value=row.low unit=unit %} – {% include "forecast_value.html" with value=row.high unit=unit %}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
+</section>

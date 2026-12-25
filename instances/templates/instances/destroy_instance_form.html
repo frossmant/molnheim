@@ -40,8 +40,15 @@
     {% if instance.config_tpm == "emulator" %}
     <p class="small text-body-secondary" id="destroy-tpm">{% trans "Its TPM state is deleted with it, and the keys in it, such as BitLocker's." %}</p>
     {% endif %}
+    {% if keep_days %}<fieldset class="mb-3 destroy-when">
+        <legend class="h6">{% trans "When" %}</legend>
+        <label class="d-block border rounded p-2 mb-1"><input type="radio" class="form-check-input me-2" name="keep" value="yes" checked> <strong>{% trans "Move to the wastebasket" %}</strong>
+            <span class="d-block small ms-4">{% blocktrans count counter=keep_days %}The VM can be put back for {{ counter }} day. Its disks take their space until then.{% plural %}The VM can be put back for {{ counter }} days. Its disks take their space until then.{% endblocktrans %}</span></label>
+        <label class="d-block border rounded p-2 mb-1"><input type="radio" class="form-check-input me-2" name="keep" value="no"> <strong>{% trans "Delete for good now" %}</strong>
+            <span class="d-block small ms-4">{% trans "This cannot be undone." %}</span></label>
+    </fieldset>{% endif %}
     <div class="border-top pt-3 d-flex flex-wrap align-items-center gap-2">
-        <span class="small text-danger me-auto">{% trans "This cannot be undone." %}</span>
+        <span class="small text-danger me-auto">{% if not keep_days %}{% trans "This cannot be undone." %}{% endif %}</span>
         <a class="btn btn-outline-secondary" href="{% url 'instances:instance' instance.id %}">{% trans "Cancel" %}</a>
         <button class="btn btn-danger" type="submit" name="delete">{% trans "Delete virtual machine" %}</button>
     </div>

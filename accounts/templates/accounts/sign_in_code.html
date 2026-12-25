@@ -22,6 +22,9 @@
                     </div>
                     <button id="btn-signin" class="btn btn-primary w-100 py-2" type="submit">{% trans "Verify and sign in" %}</button>
                 </form>
+                <details class="small mt-3"><summary>{% trans "Use a recovery code" %}</summary>
+                    <form method="post" class="d-flex gap-2 mt-2">{% csrf_token %}<input class="form-control font-monospace" name="otp_token" placeholder="xxxxx-xxxxx" maxlength="16" autocomplete="off" autocapitalize="none" required aria-label="{% trans 'Recovery code' %}">
+                        <button class="btn btn-outline-primary text-nowrap">{% trans "Sign in" %}</button></form></details>
                 <div class="d-flex flex-wrap justify-content-between gap-2 small mt-3">
                     <a href="{% url 'accounts:login' %}">{% trans "Sign in as someone else" %}</a>
                     <a href="{% url 'accounts:email_otp' %}">{% trans "Lost OTP?" %}</a>

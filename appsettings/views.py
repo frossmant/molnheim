@@ -17,6 +17,7 @@ from operations.utils import BOUNDS
 from vrtManager.util import OperationError
 
 from appsettings.models import AppSettings
+from appsettings.settings import fixed
 
 
 # the themes "manage.py build_themes" compiles; base.html links the chosen one
@@ -34,6 +35,7 @@ NUMBERS = {
     "SNAPSHOT_FREE_SPACE_PERCENT": (0, 100),
     "SNAPSHOT_FREE_SPACE_MIN_GIB": (0, 100000),
     "PATCH_SNAPSHOT_DAYS": (0, 365),
+    "WASTEBASKET_DAYS": (0, 30),
     "INSTANCE_VOLUME_DEFAULT_OWNER_UID": (0, 4294967294),
     "INSTANCE_VOLUME_DEFAULT_OWNER_GID": (0, 4294967294),
 }
@@ -44,6 +46,7 @@ NUMBERS = {
 GROUPS = [
     (gettext_noop("General"), [
         (gettext_noop("Lists and pages"), ["VIEW_INSTANCES_LIST_STYLE", "VM_DRBD_STATUS", "LOGS_PER_PAGE", "SETUP_CHECKLIST"]),
+        (gettext_noop("Notifications"), ["BROWSER_NOTIFICATIONS"]),
     ]),
     (gettext_noop("Virtual machines"), [
         (gettext_noop("New VM defaults"), ["INSTANCE_ARCH_DEFAULT_TYPE", "INSTANCE_MACHINE_DEFAULT_TYPE",
@@ -54,11 +57,12 @@ GROUPS = [
                                              "INSTANCE_VOLUME_DEFAULT_DISCARD", "INSTANCE_VOLUME_DEFAULT_DETECT_ZEROES",
                                              "INSTANCE_VOLUME_DEFAULT_SCSI_CONTROLLER", "INSTANCE_VOLUME_DEFAULT_OWNER_UID",
                                              "INSTANCE_VOLUME_DEFAULT_OWNER_GID"]),
+        (gettext_noop("Deleted VMs"), ["WASTEBASKET_DAYS"]),
         (gettext_noop("Clones"), ["CLONE_INSTANCE_AUTO_NAME", "CLONE_INSTANCE_DEFAULT_PREFIX"]),
         (gettext_noop("What users see"), ["SHOW_ACCESS_ROOT_PASSWORD", "SHOW_ACCESS_SSH_KEYS", "QUOTA_DEBUG"]),
     ]),
     (gettext_noop("Console"), [
-        (None, ["CONSOLE_SCALE", "CONSOLE_VIEW_ONLY", "CONSOLE_RESIZE_SESSION", "CONSOLE_CLIP_VIEWPORT"]),
+        (None, ["SERIAL_CONSOLE", "CONSOLE_SCALE", "CONSOLE_VIEW_ONLY", "CONSOLE_RESIZE_SESSION", "CONSOLE_CLIP_VIEWPORT"]),
     ]),
     (gettext_noop("Jobs and history"), [
         (gettext_noop("Snapshots"), ["SNAPSHOT_FREE_SPACE_PERCENT", "SNAPSHOT_FREE_SPACE_MIN_GIB", "PATCH_SNAPSHOT_DAYS"]),
@@ -66,7 +70,8 @@ GROUPS = [
         (gettext_noop("History"), ["JOB_RETENTION_DAYS", "LOG_RETENTION_DAYS"]),
     ]),
     (gettext_noop("Login"), [
-        (None, ["LOGIN_FAILURE_LIMIT", "LOGIN_LOCKOUT_MINUTES", "LOGIN_SESSION_HOURS", "LOGIN_NOTICE"]),
+        (gettext_noop("Ways to sign in"), ["TWO_FACTOR", "TWO_FACTOR_REQUIRED", "PASSKEYS"]),
+        (gettext_noop("Limits"), ["LOGIN_FAILURE_LIMIT", "LOGIN_LOCKOUT_MINUTES", "LOGIN_SESSION_HOURS", "LOGIN_NOTICE"]),
     ]),
     (gettext_noop("Monitoring"), [
         (gettext_noop("A host is short of"), ["HOST_CPU_LIMIT", "HOST_MEMORY_LIMIT", "HOST_STORAGE_LIMIT"]),
@@ -75,6 +80,7 @@ GROUPS = [
 # what a choice is called; the others are said as they are
 DEFAULT = {"default": gettext_noop("Default")}
 CHOICES = {
+    "TWO_FACTOR_REQUIRED": {"nobody": gettext_noop("Nobody"), "administrators": gettext_noop("Administrators"), "everyone": gettext_noop("Everyone")},
     "VIEW_INSTANCES_LIST_STYLE": {"grouped": gettext_noop("Group by host"), "nongrouped": gettext_noop("One list")},
     "INSTANCE_CDROM_ADD": {"None": gettext_noop("No CD-ROM drive")},
     "INSTANCE_INPUT_DEFAULT_DEVICE": {"None": gettext_noop("No input device")},
@@ -129,7 +135,7 @@ def appsettings(request):
     if request.method == "POST":
         # a field counts as changed against the value the page showed (was-KEY): one left
         # as it was does not undo what another administrator saved meanwhile
-        posted = sorted(((s, request.POST[s.key]) for s in settings_by_key.values() if s.key in request.POST),
+        posted = sorted(((s, request.POST[s.key]) for s in settings_by_key.values() if s.key in request.POST and fixed(s.key) is None),
                         key=lambda item: item[0].name)
         changed = [(s, value) for s, value in posted if value != request.POST.get(f"was-{s.key}", s.value)]
         refusals = [refused for refused in (refusal(s, value) for s, value in changed) if refused]
@@ -181,6 +187,7 @@ def appsettings(request):
     for _heading, items in sections:
         for setting in items:
             setting.bounds = NUMBERS.get(setting.key)
+            setting.fixed = fixed(setting.key)
             named = {**DEFAULT, **CHOICES.get(setting.key, {})}
             setting.options = [(choice, named.get(choice, choice)) for choice in setting.choices_as_list()]
     from computes.models import Compute

@@ -24,7 +24,7 @@ def names(namespace, entries):
 USER = names("instances", """
     index states find_address instance bulk_power bulk_snapshot poweron powercycle
     poweroff suspend resume force_off destroy migrate status screen nic_addresses stats usage osinfo
-    rootpasswd add_public_key resizevm_cpu resize_memory resize_disk add_new_vol delete_vol
+    rootpasswd add_public_key resizevm_cpu resize_memory resize_disk grow_filesystem wastebasket wastebasket_change add_new_vol delete_vol
     add_existing_vol edit_volume detach_vol add_cdrom fstrim detach_cdrom unmount_iso
     mount_iso console_media set_console_media refresh_iso snapshot delete_snapshot revert_snapshot create_external_snapshot
     revert_external_snapshot delete_external_snapshot set_vcpu set_cpu_type set_vcpu_hotplug set_autostart
@@ -42,10 +42,10 @@ ADMIN = names("accounts", "user_instance_create user_instance_update user_instan
 """) | names("vmbackups", """
     index panel verify restore_disk policies policy_new policy targets target_new pools target
 """) | names("instances", """
-    flavors flavor_create flavor_delete bulk_tag bulk_owner add_owner set_protected set_disk_limit set_tags
+    flavors flavor_create flavor_delete bulk_tag bulk_owner add_owner set_protected set_expiry set_disk_limit set_tags
 """) | set("""
     appsettings computes balance add_host overview
-    compute_diagnostics compute_sensor host_failure compute_update compute_delete compute_maintenance compute_graph compute_capacity
+    compute_diagnostics compute_sensor host_failure host_power compute_update compute_delete compute_maintenance compute_graph compute_capacity
     instances bulk_migrate nodedevs storages volumes storage download_volume networks network interfaces
     interface nwfilters nwfilter virtsecrets machines buses
 """.split())

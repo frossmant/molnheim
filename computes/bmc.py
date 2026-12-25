@@ -47,6 +47,11 @@ def state(host):
     raise OperationError(gettext_noop("The BMC of %(host)s gave an answer that is not understood"), host=host.name)
 
 
+def ask_off(host):
+    """Has the host's operating system shut down, as a short press of the power button does."""
+    _run(host, "soft")
+
+
 def switch(host, wanted, wait=30):
     """Switches the host's power, at once, and waits until its BMC says that it is so."""
     if state(host) != wanted:

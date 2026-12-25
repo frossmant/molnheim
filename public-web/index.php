@@ -117,7 +117,7 @@ page_start('index.php', 'Molnheim: a web panel for KVM hosts', 'Molnheim is a se
   <div class="wide">
     <div>
       <h2>Hear about it where you already look</h2>
-      <p>Send events to Rocket.Chat, a webhook, e-mail, syslog or as SNMP traps. The webhook has a ready format for Slack and Mattermost.</p>
+      <p>Send events to your phone or browser, Rocket.Chat, a webhook, e-mail, syslog or as SNMP traps. The webhook has a ready format for Slack and Mattermost.</p>
       <p>Each target gets its own choice of events: a crashed VM, a full host, a failed backup, a migration, a sign-in. Limit it to some clusters or tags if you like.</p>
       <p>Set quiet hours, and only what is critical wakes you. The rest comes as one message in the morning.</p>
     </div>
@@ -154,7 +154,7 @@ page_start('index.php', 'Molnheim: a web panel for KVM hosts', 'Molnheim is a se
     <h2>Give people their own machines, and nothing more</h2>
     <div class="columns">
       <p>Roles decide what someone may do with a VM: open its console, start it, take snapshots, back it up. Give a role to a person or a group, for one VM or a whole folder, and set a date when it ends.</p>
-      <p>Sign in with a password and a second factor, a passkey, LDAP or your own OpenID Connect provider. Every change is written to a log with who made it, and from where.</p>
+      <p>Sign in with a password and an authenticator app, a passkey, LDAP or your own OpenID Connect provider. Every change is written to a log with who made it, and from where.</p>
       <p>There is a REST API with personal tokens, and Prometheus can read hosts, VMs, storage and backups. The panel speaks English, Swedish, German, French, Turkish, Ukrainian and Chinese.</p>
     </div>
   </div>

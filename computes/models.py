@@ -19,6 +19,7 @@ from django.utils.translation import gettext_noop
 from libvirt import libvirtError, virConnect
 
 from computes.validators import validate_gstfsd_key, validate_hostname, validate_login, validate_migration_address
+from molnheim.sealed import SealedField
 from vrtManager import util
 from vrtManager.connection import connection_manager
 from vrtManager.hostdetails import wvmHostDetails
@@ -160,7 +161,7 @@ class Compute(Model):
     name = CharField(_("name"), max_length=64, unique=True)
     hostname = CharField(_("hostname"), max_length=64, validators=[validate_hostname])
     login = CharField(_("login"), max_length=32, blank=True, validators=[validate_login])
-    password = CharField(_("password"), max_length=255, blank=True, null=True)
+    password = SealedField(_("password"), max_length=255, blank=True, null=True)
     details = CharField(_("details"), max_length=64, null=True, blank=True)
     type = IntegerField()
     migration_address = CharField(
@@ -182,7 +183,7 @@ class Compute(Model):
             "each host needs QEMU's certificates in /etc/pki/qemu"
         ),
     )
-    gstfsd_key = CharField(
+    gstfsd_key = SealedField(
         _("gstfsd key"),
         max_length=64,
         blank=True,
@@ -219,7 +220,9 @@ class Compute(Model):
     bmc_address = CharField(_("BMC address"), max_length=64, blank=True, default="", validators=[validate_migration_address],
                             help_text=_("Of the host's management controller (IPMI). The panel asks it whether the host is on, and can switch its power off before the VMs of a lost host start elsewhere"))
     bmc_login = CharField(_("BMC login"), max_length=32, blank=True, default="", validators=[validate_login])
-    bmc_password = CharField(_("BMC password"), max_length=64, blank=True, default="")
+    bmc_password = SealedField(_("BMC password"), max_length=64, blank=True, default="")
+    # since when it is off because the panel was asked to switch it off (computes.hostpower): that is no fault to tell of
+    off_since = DateTimeField(null=True, blank=True, editable=False)
     # the VMs that fitted on no other host when that was last asked, and those an administrator accepted (computes.lost)
     loss = JSONField(default=dict, editable=False)
     loss_accepted = CharField(max_length=64, blank=True, default="", editable=False)
@@ -406,9 +409,11 @@ class Compute(Model):
         except libvirtError:
             return ""
         with transaction.atomic():
-            same = {field: getattr(self, field) for field in ENDPOINT}
-            if not Compute.objects.filter(pk=self.pk, host_uuid="", **same).update(host_uuid=uuid):
+            # the password is read, not searched for: it is encrypted
+            now = Compute.objects.select_for_update().filter(pk=self.pk, host_uuid="").first()
+            if now is None or any(getattr(now, field) != getattr(self, field) for field in ENDPOINT):
                 return ""
+            Compute.objects.filter(pk=self.pk).update(host_uuid=uuid)
         self.host_uuid = uuid
         return uuid
 

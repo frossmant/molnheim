@@ -9,7 +9,7 @@ from computes.models import Compute, Tag
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Permission
 from django.contrib.messages import get_messages
-from django.test import TestCase, override_settings
+from django.test import TestCase
 from django.urls import reverse
 from instances import addresses
 from instances.models import Instance
@@ -26,7 +26,6 @@ def vm(uuid, name, compute_id, state=1, addresses_=(), os="AlmaLinux 10.0", fami
             "macs": ["52:54:00:00:00:01"], "os": os, "os_family": family, "addresses": list(addresses_)}
 
 
-@override_settings(VM_REPORT_ENABLED=True)
 class VmReportTests(TestCase):
     def setUp(self):
         User = get_user_model()

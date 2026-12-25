@@ -49,6 +49,9 @@ if not SECRET_KEY:
         except OSError:
             pass
 
+# what the stored passwords are encrypted with (molnheim.sealed); empty: the secret key
+PASSWORD_KEY = os.getenv("PASSWORD_KEY", "")
+
 # MOLNHEIM_DEBUG=1 shows error details on the pages: for trying things out only
 DEBUG = env_flag("MOLNHEIM_DEBUG")
 
@@ -129,13 +132,14 @@ MIDDLEWARE = [
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django_otp.middleware.OTPMiddleware",
+    # before those that ask for a setting
+    "appsettings.middleware.AppSettingsMiddleware",
     "molnheim.middleware.LoginRequiredMiddleware",
     "accounts.middleware.ForcePasswordChangeMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "molnheim.middleware.ContentSecurityPolicyMiddleware",
     "molnheim.middleware.OwnPanelMiddleware",
-    "appsettings.middleware.AppSettingsMiddleware",
     "molnheim.middleware.ExceptionMiddleware",
     # last, as django-axes requires
     "axes.middleware.AxesMiddleware",
@@ -360,9 +364,9 @@ WS_PORT = 6080
 WS_HOST = "127.0.0.1"
 
 # Serial console (xterm.js over socketiod) for VMs without graphics. socketiod
-# accepts only the console page's signed token (as noVNC does); while this is
-# False it refuses every connection. Restart socketiod after changing it.
-SERIAL_CONSOLE_ENABLED = env_flag("MOLNHEIM_SERIAL_CONSOLE")
+# accepts only the console page's signed token (as noVNC does), and nothing while it is
+# off. None: the switch in Administration, Settings, Console decides; True or False here goes before it.
+SERIAL_CONSOLE_ENABLED = env_flag("MOLNHEIM_SERIAL_CONSOLE") if os.getenv("MOLNHEIM_SERIAL_CONSOLE") else None
 
 SOCKETIO_PORT = 6081
 # Listen on localhost only; the console page reaches socketiod through the
@@ -422,7 +426,8 @@ INSTANCE_OWNERSHIP_RETENTION_DAYS = 30
 
 
 # OTP Config
-OTP_ENABLED = False
+# None: the switch in Administration, Settings, Login decides; True or False here goes before it
+OTP_ENABLED = None
 
 
 # REST Framework & OpenAPI (drf-spectacular)

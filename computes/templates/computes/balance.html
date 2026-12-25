@@ -159,7 +159,7 @@
             {% for reason, names in reasons %}<div>{{ names|join:", " }}: {{ reason }}</div>{% endfor %}</li>
         {% endfor %}
     </ul>
-    <p class="small mt-2 mb-0"><a href="{% url 'tuning' %}?tab=hosts">{% trans "Compare the hosts' QEMU versions" %}</a></p>
+    <p class="small mt-2 mb-0"><a href="{% url 'computes' %}#host-qemu">{% trans "Compare the hosts' QEMU versions" %}</a></p>
 </details>
 {% endif %}
 {% endblock %}

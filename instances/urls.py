@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import own_vm, views
+from . import export, own_vm, views
 from .views.drift import keep_running
 from .cloudinit import template as cloud_template
 from .cloudinit import templates as cloud_templates
@@ -11,8 +11,11 @@ from .views.restart import restart_vm
 from .views.hardware import rename_vm
 from .views.own_hardware import add_card, add_disk, remove_card, remove_disk
 from .views.saved_views import saved_views
+from .views.storage import grow_filesystem
 from .views.usage import compare, usage
 from .snapshot_schedule import schedule, schedules
+from .expiry import set_expiry
+from .wastebasket import change as change_binned, wastebasket
 from .fixes import apply_fixes, suggested_fixes
 
 app_name = "instances"
@@ -40,8 +43,13 @@ urlpatterns = [
     path("snapshots/schedules/new/", schedule, name="snapshot_schedule_new"),
     path("snapshots/schedules/<int:pk>/", schedule, name="snapshot_schedule"),
     path("saved-views/", saved_views, name="saved_views"),
+    path("wastebasket/", wastebasket, name="wastebasket"),
+    path("wastebasket/<int:pk>/", change_binned, name="wastebasket_change"),
+    path("<int:pk>/grow/", grow_filesystem, name="grow_filesystem"),
+    path("<int:pk>/expires/", set_expiry, name="set_expiry"),
     path("states/", views.states, name="states"),
     path("find_address/", views.find_address, name="find_address"),
+    path("export.csv", export.vms, name="export_vms"),
     path("report.xlsx", views.vm_report, name="vm_report"),
     path("flavors/", views.flavors, name="flavors"),
     path("flavor/create/", views.flavor_create, name="flavor_create"),

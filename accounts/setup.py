@@ -24,6 +24,8 @@ from computes.from_env import CONN_SSH
 from computes.models import Compute
 from computes.ssh import trusted_host
 from computes.validators import validate_hostname, validate_login
+from appsettings.settings import switched_on
+
 from .models import Passkey, UserAttributes
 
 
@@ -89,7 +91,7 @@ class SetupLoginView(LoginView):
     def get_context_data(self, **kwargs):
         return super().get_context_data(**kwargs, single_sign_on=bool(settings.OIDC),
                                         single_sign_on_name=settings.OIDC.get("name") or _("single sign-on"),
-                                        has_passkeys=Passkey.objects.exists())
+                                        has_passkeys=switched_on("PASSKEYS") and Passkey.objects.exists())
 
     def dispatch(self, request, *args, **kwargs):
         path = settings.BASE_DIR / "config" / "setup_token"

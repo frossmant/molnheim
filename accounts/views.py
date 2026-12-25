@@ -27,15 +27,16 @@ from django_otp import login as otp_login
 from django_otp.plugins.otp_totp.models import TOTPDevice
 
 from accounts.apps import admin_password_path
+from appsettings.settings import switched_on
 from computes.utils import lock_ownership, users_lock
 from logs.audit import audit, audit_vm, changed_fields, failed, snapshot
-from operations import claims
+from operations import claims, webpush
 from operations.utils import busy_message
 
 from accounts.forms import ApiTokenForm, EmailOTPForm, ProfileForm, UserSSHKeyForm
-from accounts.models import ApiToken, ExternalIdentity, Passkey, User, UserAttributes, UserInstance, UserSSHKey
+from accounts.models import ApiToken, ExternalIdentity, Passkey, RecoveryCode, User, UserAttributes, UserInstance, UserSSHKey
 
-from . import forms
+from . import forms, otp
 from .gate import needs_otp
 from .lockout import locked_usernames, unlock
 from .utils import OTP_LINK, OTP_LINK_MAX_AGE, get_existing_totp_device, get_user_totp_device, otp_qr_svg, send_email_with_otp
@@ -127,7 +128,7 @@ def profile(request):
         {
             "publickeys": publickeys,
             "profile_form": profile_form,
-            "personal_themes": THEMES,
+            "personal_themes": THEMES, "passkeys_on": switched_on("PASSKEYS"), "push_on": switched_on("BROWSER_NOTIFICATIONS"), "push_key": webpush.public_key(), "push_devices": request.user.push_devices.all(),
             "passkeys": Passkey.objects.filter(user=request.user), "single_sign_on": bool(settings.OIDC),
             "identity": bool(settings.OIDC) and ExternalIdentity.objects.filter(user=request.user, issuer__startswith=settings.OIDC["issuer"].rstrip("/")).exists(),
             "light_themes": [theme for theme in THEMES if theme not in DARK_THEMES],
@@ -136,8 +137,8 @@ def profile(request):
             "ssh_key_form": ssh_key_form,
             "api_tokens": ApiToken.objects.filter(user=request.user),
             "api_token_form": ApiTokenForm(),
-            "otp_enabled": settings.OTP_ENABLED,
-            "has_otp": TOTPDevice.objects.filter(user=request.user, confirmed=True).exists(),
+            "otp_enabled": switched_on("TWO_FACTOR"),
+            "has_otp": TOTPDevice.objects.filter(user=request.user, confirmed=True).exists(), "codes_left": request.user.recovery_codes.count(),
         },
     )
 
@@ -273,7 +274,7 @@ def account(request, user_id):
             "publickeys": publickeys,
             "api_tokens": ApiToken.objects.filter(user_id=user_id),
             "passkeys": Passkey.objects.filter(user_id=user_id),
-            "otp_enabled": settings.OTP_ENABLED,
+            "otp_enabled": switched_on("TWO_FACTOR"),
             "has_otp": TOTPDevice.objects.filter(user=user).exists(),
             "locked": user.username.lower() in locked_usernames(),
         },
@@ -404,7 +405,7 @@ EMAIL_OTP_INTERVAL = 300
 def otp_enroll(request):
     """The user sets up their one-time code: the QR code of a device that counts once a code of it
     was given. Chosen on their profile, or asked for by a role of theirs (accounts.gate)."""
-    if not settings.OTP_ENABLED:
+    if not switched_on("TWO_FACTOR"):
         raise Http404
     if TOTPDevice.objects.filter(user=request.user, confirmed=True).exists():
         return redirect("index")
@@ -423,11 +424,34 @@ def otp_enroll(request):
                 error = _("That code is not right. Wait for the next one and try again; check the clock of your phone.")
     if device.confirmed:
         otp_login(request, device)
-        messages.success(request, _("Two-factor sign-in is on: from now on the panel asks for a code when you sign in."))
-        return redirect("index")
+        return render(request, "accounts/otp_codes.html", {"codes": otp.new_codes(request.user), "new": True})
     return render(request, "accounts/otp_enroll.html", {
         "qr_svg": otp_qr_svg(device), "secret": base64.b32encode(device.bin_key).decode().rstrip("="), "error": error,
-        "required": needs_otp(request.user)}, status=400 if error else 200)
+        "required": needs_otp(request.user), "app_link": device.config_url}, status=400 if error else 200)
+
+
+@never_cache
+@sensitive_post_parameters("code")
+@require_POST
+def otp_change(request):
+    """Turns the user's own two-factor sign-in off, or gives new recovery codes; both take a code."""
+    if not switched_on("TWO_FACTOR"):
+        raise Http404
+    action, person = request.POST.get("action"), f"User {request.user.username}"
+    if action not in ("off", "codes"):
+        raise Http404
+    if not otp.proves(request.user, request.POST.get("code", "")):
+        messages.error(request, _("That code is not right. Wait for the next one and try again; check the clock of your phone."))
+        return redirect("accounts:profile")
+    if action == "off":
+        with audit(request, None, person, "turn off OTP"), transaction.atomic():
+            TOTPDevice.objects.filter(user=request.user).delete()
+            RecoveryCode.objects.filter(user=request.user).delete()
+        messages.success(request, _("Two-factor sign-in is off."))
+        return redirect("accounts:profile")
+    with audit(request, None, person, "new recovery codes"):
+        codes = otp.new_codes(request.user)
+    return render(request, "accounts/otp_codes.html", {"codes": codes})
 
 
 @login_not_required
@@ -437,7 +461,7 @@ def email_otp(request):
     anyone, so it mails only one exact, active match, at most once per
     EMAIL_OTP_INTERVAL, and answers the same in every case.
     """
-    if not settings.OTP_ENABLED:
+    if not switched_on("TWO_FACTOR"):
         raise Http404
     form = EmailOTPForm(request.POST or None)
     if form.is_valid():
@@ -475,7 +499,7 @@ def email_otp(request):
 def otp_qr(request):
     """The OTP QR code of the device a mailed link (send_email_with_otp) names.
     The link's token is in its fragment: the page posts it (otp_qr.js)."""
-    if not settings.OTP_ENABLED:
+    if not switched_on("TWO_FACTOR"):
         raise Http404
     if request.method != "POST":
         return render(request, "accounts/otp_qr.html")
@@ -531,5 +555,6 @@ def admin_reset_otp(request, user_id):
     user = managed_user(request, user_id)
     with audit(request, None, f"User {user.username}", "reset OTP"):
         TOTPDevice.objects.filter(user=user).delete()
+        RecoveryCode.objects.filter(user=user).delete()
     messages.success(request, _("OTP of %(user)s was reset: a new QR code can be mailed.") % {"user": user})
     return redirect("accounts:account", user.id)

@@ -14,6 +14,8 @@ from django.db import models, transaction
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
+from molnheim.sealed import SealedField, SealedJSONField
+
 TAKEOVER_AFTER = timedelta(minutes=2)
 
 
@@ -181,12 +183,12 @@ def fenced(holder):
 
 class NotifyTarget(models.Model):
     """Where the panel sends its events (operations.notify), and which of them (operations.events)."""
-    KINDS = [("rocketchat", _("Rocket.Chat")), ("webhook", _("Webhook")), ("email", _("E-mail")), ("syslog", _("Syslog")), ("snmp", _("SNMP traps"))]
+    KINDS = [("rocketchat", _("Rocket.Chat")), ("webhook", _("Webhook")), ("email", _("E-mail")), ("syslog", _("Syslog")), ("snmp", _("SNMP traps")), ("browser", _("Browsers and phones"))]
 
     name = models.CharField(_("Name"), max_length=64, unique=True)
     kind = models.CharField(max_length=16, choices=KINDS, editable=False)
     enabled = models.BooleanField(_("Enabled"), default=True)
-    config = models.JSONField(default=dict)  # of its kind (notify_forms); has secrets: never shown again, nor logged
+    config = SealedJSONField(default=dict)  # of its kind (notify_forms); has secrets: never shown again, nor logged
     events = models.JSONField(default=list)
     recoveries = models.BooleanField(_("Also tell when a problem is over"), default=True)
     repeat = models.PositiveIntegerField(_("Not the same again within (minutes)"), default=15)
@@ -242,3 +244,17 @@ class Delivery(models.Model):
 
     class Meta:
         indexes = [models.Index(fields=["sent_at", "tries"], name="delivery_waiting")]
+
+
+class PushDevice(models.Model):
+    """A browser or phone a user turned notifications on in (operations.webpush)."""
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="push_devices")
+    endpoint = models.CharField(max_length=1000, unique=True)
+    p256dh = models.CharField(max_length=120)
+    auth = SealedField(max_length=40)
+    name = models.CharField(max_length=60)
+    origin = models.CharField(max_length=300)  # the panel's address there
+    at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["at"]

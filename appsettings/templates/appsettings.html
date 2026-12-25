@@ -45,10 +45,10 @@
                 <div class="col-md-6">
                 {% if setting.choices == "True,False" %}
                     {# an unchecked box posts nothing: the hidden False goes first, a checked box's True wins #}
-                    <input type="hidden" name="{{ setting.key }}" value="False">
+                    {% if setting.fixed is None %}<input type="hidden" name="{{ setting.key }}" value="False">{% endif %}
                     <div class="form-check form-switch">
                         <input id="setting-{{ setting.key }}" class="form-check-input" type="checkbox" role="switch" name="{{ setting.key }}" value="True"
-                               {% if setting.value == "True" %}checked {% endif %}aria-describedby="help-{{ setting.key }}">
+                               {% if setting.fixed is not None %}{% if setting.fixed %}checked {% endif %}disabled {% elif setting.value == "True" %}checked {% endif %}aria-describedby="help-{{ setting.key }}">
                         <label class="form-check-label" for="setting-{{ setting.key }}">{% trans setting.name %}</label>
                     </div>
                 {% else %}
@@ -68,7 +68,7 @@
                     {% endif %}
                 {% endif %}
                     <input type="hidden" name="was-{{ setting.key }}" value="{{ setting.value }}">
-                    <div id="help-{{ setting.key }}" class="form-text">{% trans setting.description %}</div>
+                    <div id="help-{{ setting.key }}" class="form-text">{% trans setting.description %}{% if setting.fixed is not None %} <span class="text-warning-emphasis">{% trans "The server's configuration sets this." %}</span>{% endif %}</div>
                 </div>
             {% endfor %}
         </div>

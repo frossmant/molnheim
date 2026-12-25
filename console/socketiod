@@ -4,7 +4,7 @@
 # (Socket.IO auth); each accepted connection gets its own console worker
 # (conf/daemon/consolecallback) in a pty, which opens the VM's console with the
 # compute's credentials. This process never opens libvirt. Connections are
-# refused while SERIAL_CONSOLE_ENABLED is off.
+# refused while the serial console is off in the settings.
 import argparse
 import codecs
 import fcntl
@@ -35,6 +35,7 @@ from django.http import HttpRequest  # noqa: E402
 from django.http.cookie import parse_cookie  # noqa: E402
 from django.utils import translation  # noqa: E402
 
+from appsettings.settings import fixed, get_settings, switched_on  # noqa: E402
 from console import refusals  # noqa: E402
 from console.tokens import authorize, session_user_id  # noqa: E402
 
@@ -67,9 +68,11 @@ def refused(environ, reason):
 @sio.event
 def connect(sid, environ, auth):
     # the page shows the reason
-    if not settings.SERIAL_CONSOLE_ENABLED:
-        raise refused(environ, refusals.TURNED_OFF)
     try:
+        if fixed("SERIAL_CONSOLE") is None:
+            get_settings()
+        if not switched_on("SERIAL_CONSOLE"):
+            raise refused(environ, refusals.TURNED_OFF)
         instance, user = authorize((auth or {}).get("token"), "pty")
         # a token read from a log or a URL is no use without its user's session (as in novncd)
         if session_user_id(environ.get("HTTP_COOKIE")) != str(user.pk):

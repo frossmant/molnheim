@@ -33,6 +33,7 @@
     {% else %}
         {% if not of_vm %}<a class="fw-semibold" href="{% url 'instances:instance' row.pk %}">{{ row.name }}</a> <span class="health-place">{{ row.compute.name }}</span>{% endif %}
         <div class="small">{% if item.kind == "agents" %}{% if row.agent_issue == "missing" %}{% trans "Guest agent channel missing" %}{% else %}{% trans "Guest agent not connected" %}{% endif %}
+        {% elif item.kind == "expired" %}{% blocktrans with date=row.expires|date:"Y-m-d" %}Was needed until {{ date }}. The panel shuts it down each day it runs.{% endblocktrans %}
         {% elif item.kind == "disks" %}{{ row.disk_warning }}
         {% elif item.kind == "snapshots" %}{% trans "Oldest snapshot" %} {{ row.oldest_snapshot|when }}. {% trans "A snapshot grows with every write and slows the disk." %}
         {% else %}{{ item.name }}{% if row.restart_due %} · <i class="bi bi-clock" aria-hidden="true"></i> {% blocktrans with when=row.restart_due|when %}Restarts {{ when }}.{% endblocktrans %}{% endif %}{% endif %}</div>
@@ -50,7 +51,7 @@
             <button class="btn btn-sm btn-outline-secondary" name="action" value="resolve" data-confirm="{% trans 'Close this alarm by hand, for example after replacing a disk or turning off its monitoring? If the condition is still there, the next reading opens a new alarm.' %}">{% trans "Resolve" %}</button>
             <button class="btn btn-sm btn-outline-secondary" name="action" value="ack">{% trans "Acknowledge" %}</button></form>
     {% elif item.kind == "filling" %}
-        <a class="btn btn-sm btn-outline-primary" href="{% url 'storage_forecast' %}">{% trans "Storage forecast" %}</a>
+        <a class="btn btn-sm btn-outline-primary" href="{% url 'forecast' 'storage' %}">{% trans "Forecast" %}</a>
     {% elif item.kind == "patches" %}
         <a class="btn btn-sm btn-outline-primary" href="{% url 'patches:detail' row.pk %}">{% trans "Show the patches" %}</a>
         <form method="post" action="{% url 'patches:acknowledge' row.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-secondary">{% trans "Acknowledge" %}</button></form>
@@ -63,6 +64,9 @@
         <a class="btn btn-sm btn-outline-primary" href="{% url 'balance' %}?site={{ row.rule.cluster.datacenter|urlencode }}&amp;customer={{ row.rule.cluster.customer|urlencode }}&amp;cluster={{ row.rule.cluster.name|urlencode }}">{% trans "Balance" %}</a>
     {% elif item.kind == "unprotected" %}
         <a class="btn btn-sm btn-outline-primary" data-vm-panel="{{ row.vm.name }}" href="{% url 'instances:instance' row.vm.pk %}#backups">{% trans "Back up" %}</a>
+    {% elif item.kind == "expired" %}
+        <form class="attention-actions" method="post" action="{% url 'instances:set_expiry' row.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-secondary" name="days" value="30">{% trans "Keep 30 days more" %}</button></form>
+        <a class="btn btn-sm btn-outline-danger" href="{% url 'instances:destroy' row.pk %}">{% trans "Delete…" %}</a>
     {% elif item.kind == "agents" %}
         <a class="btn btn-sm btn-outline-primary" data-vm-panel="{{ row.name }}" href="{% url 'instances:instance' row.pk %}#vm-notifications">{% trans "Review" %}</a>
         {% include "instances/acknowledge.html" with vm=row sign=row.agent_signature %}
@@ -75,6 +79,7 @@
         <form method="post" action="{% url 'instances:restart_vm' row.pk %}">{% csrf_token %}{% submission_key %}<button type="submit" class="btn btn-sm btn-outline-primary" data-confirm="{% trans 'Restart the VM? Its guest is asked to shut down and the VM starts with its saved settings. Nothing is forced.' %}">{% trans "Restart to use saved settings" %}</button></form>
         <a class="btn btn-sm btn-outline-secondary" data-vm-panel="{{ row.name }}" href="{% url 'instances:instance' row.pk %}#vm-notifications">{% trans "See the differences" %}</a>
     {% endif %}
+    {% if not item.job %}<button type="button" class="btn btn-sm btn-outline-secondary" data-snooze="{{ item.kind }}" data-key="{{ item.key }}" data-title="{{ item.about }} · {{ item.name }}">{% trans "Later" %}</button>{% endif %}
     </div>
 {% if group.acknowledge %}<input type="hidden" name="id" value="{{ item.id }}" form="acknowledge-{{ group.key }}">{% endif %}
 </li>{% endwith %}

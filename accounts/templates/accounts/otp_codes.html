@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Recovery codes" %}{% endblock %}
+{% block page_heading %}{% trans "Recovery codes" %}{% endblock %}
+{% block content %}
+<div class="card" style="max-width: 40rem"><div class="card-body">
+    {% if new %}<p class="alert alert-success">{% trans "Two-factor sign-in is on: from now on the panel asks for a code when you sign in." %}</p>{% endif %}
+    <p>{% trans "Keep these codes somewhere safe, such as your password manager or on paper. Each signs you in once if you lose the app. They are not shown again." %}</p>
+    <pre class="border rounded p-3 user-select-all fs-5 text-center">{% for code in codes %}{{ code }}
+{% endfor %}</pre>
+    <a class="btn btn-primary" href="{% if new %}{% url 'index' %}{% else %}{% url 'accounts:profile' %}{% endif %}" target="_top">{% trans "I have saved them" %}</a>
+</div></div>
+{% endblock %}

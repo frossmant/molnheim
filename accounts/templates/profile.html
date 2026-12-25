@@ -38,12 +38,6 @@
                 {% csrf_token %}
                 <button class="btn btn-outline-secondary btn-sm" type="submit">{% trans "Sign out other sessions" %}</button>
             </form>
-            {% if otp_enabled %}
-            <div class="card-body border-top">
-                {% if has_otp %}<span class="small"><i class="bi bi-shield-check" aria-hidden="true"></i> {% trans "Two-factor sign-in is on." %}</span>
-                {% else %}<a href="{% url 'accounts:otp_enroll' %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-shield-lock" aria-hidden="true"></i> {% trans "Set up two-factor sign-in" %}</a>{% endif %}
-            </div>
-            {% endif %}
             {# an LDAP user's password is changed in LDAP #}
             {% if perms.accounts.change_password and user.has_usable_password %}
                 <div class="card-footer">
@@ -115,6 +109,17 @@
                 <noscript><button class="btn btn-outline-primary mt-2">{% trans "Save" %}</button></noscript>
             </form>
         </section>
+        {% if push_on %}<section class="card mb-4" id="web-push" aria-labelledby="push-title" data-key="{{ push_key }}" data-url="{% url 'push_sign_up' %}"
+            data-insecure="{% trans 'This takes an address with https.' %}" data-none="{% trans 'This browser has no push notifications.' %}" data-apple="{% trans 'On an iPhone or iPad, add the panel to the home screen first (Share, Add to Home Screen) and open it from there.' %}"
+            data-denied="{% trans 'Notifications of this site are blocked in the browser. Allow them in its settings.' %}" data-failed="{% trans 'The browser did not turn them on.' %}">
+            <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2"><h2 class="h5 mb-0" id="push-title">{% trans "Notifications in the browser" %}</h2>
+                <button class="btn btn-sm btn-outline-primary" type="button" id="push-on"><i class="bi bi-bell" aria-hidden="true"></i> {% trans "Turn on here" %}</button></div>
+            <div class="card-body small text-body-secondary">{% if user.is_superuser %}{% trans "They come also while no page of the panel is open. Which events, and quiet hours, are set under Administration, Notifications." %}{% else %}{% trans "They come also while no page of the panel is open, about your own VMs. An administrator chooses which events are sent." %}{% endif %}
+                <div class="text-warning-emphasis mt-1" id="push-note" role="status"></div></div>
+            {% if push_devices %}<ul class="list-group list-group-flush">{% for device in push_devices %}<li class="list-group-item d-flex flex-wrap align-items-center gap-2" data-endpoint="{{ device.endpoint }}">
+                <span class="me-auto">{{ device.name }} <span class="badge text-bg-light border" data-this hidden>{% trans "This browser" %}</span> <span class="small text-body-secondary">{{ device.at|when }}</span></span>
+                <form method="post" action="{% url 'push_device' device.pk %}" class="d-flex gap-2">{% csrf_token %}<button class="btn btn-sm btn-outline-secondary" name="action" value="test">{% trans "Send a test" %}</button><button class="btn btn-sm btn-outline-danger" name="action" value="remove">{% trans "Remove" %}</button></form></li>{% endfor %}</ul>{% endif %}
+        </section>{% endif %}
         <section class="card mb-4" id="sshkeys" aria-labelledby="sshkeys-title">
             <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
                 <h2 class="h5 mb-0" id="sshkeys-title">{% trans "SSH keys" %} <span class="badge text-bg-light border">{{ publickeys|length }}</span></h2>
@@ -133,17 +138,30 @@
             </div>
         </section>
 
-        <section class="card mb-4" id="passkeys" aria-labelledby="passkeys-title">
+        {% if otp_enabled %}
+        <section class="card mb-4" id="two-factor" aria-labelledby="two-factor-title">
+            <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2"><h2 class="h5 mb-0" id="two-factor-title">{% trans "Two-factor sign-in" %} {% if has_otp %}<span class="badge text-bg-success">{% trans "On" %}</span>{% endif %}</h2>
+                {% if not has_otp %}<a href="{% url 'accounts:otp_enroll' %}" class="btn btn-sm btn-outline-primary"><i class="bi bi-shield-lock" aria-hidden="true"></i> {% trans "Set up" %}</a>{% endif %}</div>
+            <div class="card-body small text-body-secondary">{% if not has_otp %}{% trans "The panel then asks for a code from an app when you sign in with your password: Google Authenticator, 1Password, Microsoft Authenticator, Bitwarden or any other that shows six digits." %}
+                {% else %}{% trans "The panel asks for a code of your authenticator app when you sign in with your password." %}
+                <div class="mt-1{% if codes_left < 3 %} text-warning-emphasis{% endif %}">{% blocktrans count counter=codes_left %}{{ counter }} recovery code left for when you lose the app.{% plural %}{{ counter }} recovery codes left for when you lose the app.{% endblocktrans %}</div>
+                <form method="post" action="{% url 'accounts:otp_change' %}" class="d-flex flex-wrap align-items-end gap-2 mt-3">{% csrf_token %}
+                    <div><label class="form-label mb-1" for="otp-code">{% trans "Code of the app, or a recovery code" %}</label><input class="form-control form-control-sm font-monospace" id="otp-code" name="code" maxlength="16" autocomplete="one-time-code" required></div>
+                    <button class="btn btn-sm btn-outline-secondary" name="action" value="codes">{% trans "New recovery codes" %}</button>
+                    <button class="btn btn-sm btn-outline-danger" name="action" value="off">{% trans "Turn off" %}</button></form>{% endif %}</div>
+        </section>
+        {% endif %}
+        {% if passkeys_on or passkeys %}<section class="card mb-4" id="passkeys" aria-labelledby="passkeys-title">
             <div class="card-header"><h2 class="h5 mb-0" id="passkeys-title">{% trans "Passkeys" %} <span class="badge text-bg-light border">{{ passkeys|length }}</span></h2></div>
             <div class="card-body small text-body-secondary">{% trans "Sign in with this device's fingerprint, face or PIN, or with a security key, instead of the password and the one-time code. It needs the panel's address to be a name with HTTPS." %}</div>
             <div class="list-group list-group-flush">{% include "passkey_list.html" %}</div>
-            <div class="card-body border-top" data-passkey hidden data-options="{% url 'accounts:passkey_options' %}" data-done="{% url 'accounts:passkey_add' %}"
+            <div class="card-body border-top" {% if passkeys_on %}data-passkey{% endif %} hidden data-options="{% url 'accounts:passkey_options' %}" data-done="{% url 'accounts:passkey_add' %}"
                  data-failed="{% trans "The passkey could not be added. Try again." %}" data-stopped="{% trans "No passkey was added." %}" data-known="{% trans "This device or key has a passkey here already." %}">{% csrf_token %}
                 <div class="input-group"><input class="form-control" name="passkey_name" maxlength="64" placeholder="{% trans "Name, such as Work laptop" %}" aria-label="{% trans "Name of the passkey" %}">
                     <button type="button" class="btn btn-outline-primary">{% trans "Add a passkey" %}</button></div>
                 <div class="small text-danger mt-1" role="status"></div>
             </div>
-        </section>
+        </section>{% endif %}
         {% if single_sign_on %}
         <section class="card mb-4" id="single-sign-on"><div class="card-body d-flex flex-wrap align-items-center gap-2">
             <h2 class="h5 mb-0">{% trans "Single sign-on" %}</h2>
@@ -175,4 +193,4 @@
 </div>
 </div>
 {% endblock %}
-{% block script %}<script src="{% static 'js/passkeys.js' %}"></script><script src="{% static 'js/autosave.js' %}"></script>{% endblock %}
+{% block script %}<script src="{% static 'js/autosave.js' %}"></script><script src="{% static 'js/passkeys.js' %}"></script><script src="{% static 'js/web_push.js' %}"></script>{% endblock %}

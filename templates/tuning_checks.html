@@ -8,13 +8,14 @@
 <div class="finding-actions">
 {% if fixable and finding.rule.action %}<button type="button" class="btn btn-sm btn-outline-primary" data-remediate="{% url 'instances:suggested_fixes' vm.pk %}?finding={{ finding.signature }}" data-title="{{ vm.name }} · {{ finding.title }}">{% if finding.rule.action == "agent-service" %}{% trans "How to fix" %}{% else %}{% trans "Remediate" %}{% endif %}</button>{% endif %}
 <a class="btn btn-sm btn-outline-secondary" data-vm-panel="{{ vm.name }}" href="{% url 'instances:instance' vm.pk %}#{{ finding.tab }}">{% if finding.tab == "graphics" %}{% trans "Stats" %}{% else %}{% trans "Settings" %}{% endif %}</a>
+<button type="button" class="btn btn-sm btn-outline-secondary" data-snooze="finding" data-key="{{ vm.pk }}:{{ finding.key }}" data-title="{{ vm.name }} · {{ finding.title }}">{% trans "Later" %}</button>
 <button class="btn btn-sm btn-outline-secondary" name="action" value="ack">{% trans "Acknowledge" %}</button></div>
 </form>
 {% empty %}<span class="text-body-secondary">{% trans "No open recommendations" %}</span>{% endfor %}
 {% if muted %}<details class="mt-2"><summary>{% trans "Acknowledged" %} · {{ muted|length }}</summary>
 {% for finding in muted %}
 <form method="post" class="mt-2" data-kind="{{ finding.kind }}">{% csrf_token %}<input type="hidden" name="signature" value="{{ finding.signature }}">
-{% include "health_severity.html" with level=finding.rule.level %} <strong>{{ finding.title }}</strong> {{ finding.text }}
+{% include "health_severity.html" with level=finding.rule.level %} <strong>{{ finding.title }}</strong> {{ finding.text }}{% if finding.snoozed %}<div class="small text-body-secondary">{% blocktrans with date=finding.snoozed.until|date:"Y-m-d" %}Hidden until {{ date }}{% endblocktrans %}{% if finding.snoozed.note %} · {{ finding.snoozed.note }}{% endif %}{% if finding.snoozed.user %} · {{ finding.snoozed.user }}{% endif %}</div>{% endif %}
 <button class="btn btn-sm btn-link" name="action" value="restore">{% trans "Restore" %}</button></form>
 {% endfor %}</details>{% endif %}
 </div>

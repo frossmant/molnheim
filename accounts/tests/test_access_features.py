@@ -113,7 +113,7 @@ class RequiredOtpTests(TestCase):
         self.assertFalse(device.confirmed)
         self.assertContains(self.client.post(enroll, {"code": f"{(totp(device.bin_key) + 1) % 10**6:06d}"}), "not right", status_code=400)
         TOTPDevice.objects.filter(pk=device.pk).update(throttling_failure_timestamp=None, throttling_failure_count=0)
-        self.assertRedirects(self.client.post(enroll, {"code": f"{totp(device.bin_key):06d}"}), reverse("index"))
+        self.assertContains(self.client.post(enroll, {"code": f"{totp(device.bin_key):06d}"}), "Recovery codes")
         self.assertIsNone(barred(self.user))
         self.assertEqual(self.client.get(reverse("index")).status_code, 200)
         self.assertRedirects(self.client.get(enroll), reverse("index"))  # a second device is not made

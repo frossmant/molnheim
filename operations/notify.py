@@ -16,7 +16,7 @@ from django.conf import settings
 from django.core.mail import EmailMessage
 from django.utils.translation import gettext as _
 
-from . import snmp
+from . import snmp, webpush
 from .events import EVENTS
 
 TIMEOUT = 10
@@ -101,7 +101,7 @@ def _split(text):
 
 
 def webhook(config, message):
-    fields = {key: value for key, value in message.items() if key != "facts"}
+    fields = {key: value for key, value in message.items() if key not in ("facts", "devices")}
     kind = config.get("format", "json")
     if kind == "slack":
         attachment, = _attachments(message)
@@ -190,7 +190,7 @@ def email(config, message):
     EmailMessage(f"{prefix} {message['subject']}".strip(), "\n".join(lines).strip(), None, _split(config["to"])).send()
 
 
-SENDERS = {"rocketchat": rocketchat, "webhook": webhook, "syslog": syslog, "snmp": snmp_trap, "email": email}
+SENDERS = {"rocketchat": rocketchat, "webhook": webhook, "syslog": syslog, "snmp": snmp_trap, "email": email, "browser": webpush.send}
 
 
 def send(kind, config, message):

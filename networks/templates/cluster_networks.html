@@ -6,7 +6,7 @@
 {% include "fleet_context.html" %}
 <div class="host-tools d-flex align-items-center justify-content-between gap-2 mb-3">
 <h2 class="h6 mb-0">{% trans "Cluster networks" %}</h2>
-<a class="btn btn-sm btn-outline-secondary" href="?{{ physical_query }}">{% trans "Refresh" %}</a>
+<span class="d-flex gap-2"><a class="btn btn-sm btn-outline-primary" href="{% url 'network_map' %}?{{ physical_query }}"><i class="bi bi-diagram-3" aria-hidden="true"></i> {% trans "Map" %}</a><a class="btn btn-sm btn-outline-secondary" href="?{{ physical_query }}">{% trans "Refresh" %}</a></span>
 </div>
 {% for host in offline %}<div class="alert alert-warning">{{ host.name }} · {% trans "Network inventory unavailable" %}</div>{% endfor %}
 <section class="card">

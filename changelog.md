@@ -4,6 +4,20 @@
 
 ### Fixes
 
+- Encrypt the stored passwords of hosts, BMCs, patch servers and notification targets.
+- Test a host's BMC in its form, and shut down, restart or switch on a host in maintenance.
+- Enlarge the partition and file system in a Linux guest after its disk.
+- Keep a deleted VM in a wastebasket for some days, from which it can be put back.
+- Give a VM a last day: its owners are told before, and then it is shut down.
+- Send notifications to browsers and phones.
+- Hide a finding for some days, with a note.
+- Join the host and storage forecasts to one resource forecast of processors, memory, storage and network: physical, from all organizations down to a host and each storage pool, and logical, down to a VM.
+- Count a volume that several hosts or pools share once in the forecast.
+- Draw a cluster's ports, networks, VLANs and VMs as a map.
+- Show what is planned in the coming week, and what meets.
+- Export the VM list and the use of each cluster as CSV, and show the button of the Excel report, which had none.
+- Set up two-factor sign-in on the profile, with recovery codes, and turn it off there.
+- Switch two-factor sign-in, passkeys, browser notifications and the serial console on and off in the settings, and choose who must use two factors.
 - Switch a lost host off through its BMC before its VMs start elsewhere, and start none while the BMC says that it is on.
 - Start a VM with a TPM of a lost host elsewhere, with the TPM of its newest backup.
 - Tell once a day which hosts have running VMs that would fit on no other host.

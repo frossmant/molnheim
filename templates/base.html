@@ -26,6 +26,8 @@
     <link href="{% static "css/bootstrap-icons.min.css" %}" rel="stylesheet" type="text/css">
 
     <link rel="shortcut icon" href="{%  static 'molnheim.svg' %}">
+    <link rel="manifest" href="{% url 'manifest' %}">
+    <link rel="apple-touch-icon" href="{% static 'icons/app-192.png' %}">
   </head>
 
   <body class="pb-5"{% if request.in_panel %} data-panel{% endif %}{% block body_attrs %}{% endblock %}>

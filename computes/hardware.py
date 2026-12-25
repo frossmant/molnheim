@@ -8,7 +8,7 @@ from datetime import timedelta
 from django.core.exceptions import ValidationError
 from django.utils import timezone
 
-from computes import health
+from computes import health, tools
 from computes.remote import ssh
 from vrtManager.connection import CONN_SSH
 
@@ -309,7 +309,7 @@ def collect(host):
     before, now = kept(host), time.time()
     # the disks once an hour: what they tell changes slowly
     ask = now - before.get("disks_at", 0) > DISKS
-    script = health.STARTED + writeback.READ + REMOTE + health.PORTS + health.ARRAYS + VMS + health.CLOCK + health.ENDED + (health.SMART if ask else "")
+    script = health.STARTED + writeback.READ + REMOTE + tools.READ + health.PORTS + health.ARRAYS + VMS + health.CLOCK + health.ENDED + (health.SMART if ask else "")
     text, error = probe(host, script, timeout=36 if ask else 29)
     ended = time.time()
     if error:
@@ -324,6 +324,8 @@ def collect(host):
         data.update(disks=before["disks"], disks_at=before["disks_at"])
     if "\n@ports\n" in text:
         data["ports"] = health.ports(text, before.get("ports", ()), now)
+    if (has := tools.parse(text)) is not None:
+        data["tools"] = has
     if "\n@arrays\n" in text:
         data["arrays"] = health.arrays(text)
     data["started"] = {name: int(at) for at, name in re.findall(r"^vm (\d{9,12}) (.{1,255})$", text, re.M)[:1000]}

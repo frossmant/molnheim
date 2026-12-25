@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Molnheim\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 12:27+0000\n"
+"POT-Creation-Date: 2026-12-25 13:27+0000\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -106,7 +106,7 @@ msgstr "挂载 ISO 镜像"
 #: appsettings/views.py:68 instances/templates/instance.html:136
 #: instances/templates/instance.html:188
 #: instances/templates/instances/scheduled.html:29 operations/week.py:159
-#: templates/attention_row.html:76 templates/dock.html:26
+#: templates/attention_row.html:80 templates/dock.html:26
 msgid "Snapshots"
 msgstr "快照"
 
@@ -193,7 +193,7 @@ msgstr "无效的密钥"
 #: computes/templates/computes/balance.html:42
 #: computes/templates/computes/balance.html:113
 #: computes/templates/computes/bulk_migrate.html:68
-#: computes/templates/computes/hardware.html:34 instances/forms.py:164
+#: computes/templates/computes/hardware.html:35 instances/forms.py:164
 #: instances/own_vm.py:80 instances/rule_views.py:30 instances/rules.py:198
 #: instances/snapshot_schedule.py:150
 #: instances/templates/add_instance_volume.html:39
@@ -852,7 +852,7 @@ msgstr "添加虚拟机"
 #: accounts/templates/account.html:78 admin/templates/admin/logs.html:41
 #: computes/templates/computes/balance.html:20
 #: computes/templates/computes/diagnostics.html:28
-#: computes/templates/computes/hardware.html:14
+#: computes/templates/computes/hardware.html:15
 #: computes/templates/computes/host_base.html:19
 #: computes/templates/computes/host_base.html:27
 #: computes/templates/computes/host_base.html:34
@@ -878,7 +878,7 @@ msgstr "添加虚拟机"
 #: instances/templates/instances/wastebasket.html:14
 #: instances/views/inventory.py:100 molnheim/common_tags.py:80
 #: operations/notify.py:56 patches/templates/patches/index.html:41
-#: templates/attention_row.html:50 templates/attention_row.html:61
+#: templates/attention_row.html:53 templates/attention_row.html:64
 #: templates/fleet_branch.html:24 templates/forecast.html:62
 #: templates/forecast.html:63 templates/forecast_logical.html:25
 #: templates/forecast_logical.html:29 templates/forecast_vms.html:7
@@ -1014,7 +1014,7 @@ msgstr "退出登录"
 #: admin/templates/admin/role_form.html:61
 #: admin/templates/admin/user_form.html:137
 #: admin/templates/admin/user_password_form.html:48
-#: computes/templates/computes/form.html:76
+#: computes/templates/computes/form.html:78
 #: console/templates/console-vnc.html:83
 #: instances/templates/add_instance_cdrom.html:38
 #: instances/templates/add_instance_network_block.html:55
@@ -1501,7 +1501,7 @@ msgstr "深色模式下"
 #: accounts/templates/profile.html:69 accounts/templates/profile.html:79
 #: accounts/templates/profile.html:109
 #: appsettings/templates/appsettings.html:92
-#: computes/templates/computes/form.html:77
+#: computes/templates/computes/form.html:79
 #: computes/templates/computes/sensor.html:20
 #: instances/templates/instances/cloud_template.html:11
 #: instances/templates/instances/edit_instance_volume.html:113
@@ -2040,7 +2040,7 @@ msgstr "vCPU"
 msgid "Memory"
 msgstr "内存"
 
-#: admin/forms.py:340 computes/templates/computes/hardware.html:24
+#: admin/forms.py:340 computes/templates/computes/hardware.html:25
 #: instances/drift.py:13 instances/forms.py:172 instances/models.py:340
 #: instances/templates/create_instance_w2.html:143
 #: instances/templates/create_instance_w2.html:145
@@ -4148,34 +4148,59 @@ msgstr "已暂停 · 管理员不可用"
 msgid "Check failed or VM busy"
 msgstr "检查失败或虚拟机正忙"
 
-#: computes/bmc.py:26
+#: computes/bmc.py:44
 #, python-format
 msgid "The BMC of %(host)s has no valid address or login"
 msgstr "%(host)s 的 BMC 没有有效的地址或登录名"
 
-#: computes/bmc.py:32
+#: computes/bmc.py:50
 msgid "The panel has no ipmitool to ask a BMC with"
 msgstr "面板没有用来查询 BMC 的 ipmitool"
 
-#: computes/bmc.py:34
+#: computes/bmc.py:52
 #, python-format
 msgid "The BMC of %(host)s does not answer"
 msgstr "%(host)s 的 BMC 没有响应"
 
-#: computes/bmc.py:36
+#: computes/bmc.py:54
 #, python-format
 msgid "The BMC of %(host)s does not answer, or refuses the login"
 msgstr "%(host)s 的 BMC 没有响应，或拒绝登录"
 
-#: computes/bmc.py:47
+#: computes/bmc.py:65
 #, python-format
 msgid "The BMC of %(host)s gave an answer that is not understood"
 msgstr "%(host)s 的 BMC 给出了无法理解的回答"
 
-#: computes/bmc.py:62
+#: computes/bmc.py:80
 #, python-format
 msgid "The BMC of %(host)s was told, but its power did not change"
 msgstr "已通知 %(host)s 的 BMC，但其电源没有变化"
+
+#: computes/bmc.py:109
+msgid "Write the host's address and login first."
+msgstr "请先填写主机的地址和登录名。"
+
+#: computes/bmc.py:111
+msgid "The host does not answer over SSH."
+msgstr "主机没有通过 SSH 响应。"
+
+#: computes/bmc.py:113
+msgid ""
+"The host does not let the panel in over SSH. Use Test SSH connection first."
+msgstr "主机不允许面板通过 SSH 登录。请先使用“测试 SSH 连接”。"
+
+#: computes/bmc.py:116 computes/templates/computes/form.html:71
+msgid ""
+"The host has neither ipmitool nor ipmiutil. Install one of them, or write the"
+" address yourself."
+msgstr "主机上既没有 ipmitool 也没有 ipmiutil。请安装其中之一，或自行填写地址。"
+
+#: computes/bmc.py:119
+msgid ""
+"The host's BMC told no address: the host has none, the BMC has no network "
+"address yet, or the SSH user may not ask it (root, or sudo)."
+msgstr "主机的 BMC 没有给出地址：主机没有 BMC，BMC 尚无网络地址，或者 SSH 用户无权查询（需要 root 或 sudo）。"
 
 #: computes/cluster.py:51 computes/cluster.py:53 computes/cluster.py:63
 #: computes/cluster.py:65 computes/templates/computes/live_sample.html:6
@@ -4267,7 +4292,7 @@ msgid "FQDN/IP"
 msgstr "FQDN/IP"
 
 #: computes/forms.py:104 computes/templates/computes/balance.html:51
-#: computes/views.py:278 instances/export.py:69 instances/export.py:106
+#: computes/views.py:279 instances/export.py:69 instances/export.py:106
 #: instances/forecast.py:477 instances/rules.py:201
 #: instances/templates/instances/overview_tab.html:47
 #: instances/workspace.py:148 templates/fleet_context.html:11
@@ -4379,7 +4404,7 @@ msgid ""
 "The worker stopped before the host was seen to finish. Look at the host."
 msgstr "工作进程在确认主机完成之前停止了。请查看主机。"
 
-#: computes/hostpower.py:211
+#: computes/hostpower.py:211 computes/hostpower.py:237
 msgid "the host"
 msgstr "主机"
 
@@ -4394,6 +4419,21 @@ msgstr "BMC 有响应：主机已开启。"
 #: computes/hostpower.py:226
 msgid "The BMC answers: the host is switched off."
 msgstr "BMC 有响应：主机已关闭。"
+
+#: computes/hostpower.py:236
+msgid "Only a host reached over SSH can be asked."
+msgstr "只能查询通过 SSH 连接的主机。"
+
+#: computes/hostpower.py:242
+#, python-format
+msgid ""
+"The host's BMC has the address %(address)s. Write its password: no BMC tells "
+"that."
+msgstr "主机的 BMC 地址是 %(address)s。请填写其密码：BMC 不会给出密码。"
+
+#: computes/hostpower.py:244
+msgid "It got the address by DHCP: give it a fixed one, or it may change."
+msgstr "该地址来自 DHCP：请为其设置固定地址，否则可能会改变。"
 
 #: computes/inventory.py:80 instances/forecast.py:505
 msgid "Physical"
@@ -4468,7 +4508,7 @@ msgid "Bring VMs back"
 msgstr "迁回虚拟机"
 
 #: computes/jobs.py:303 computes/templates/computes/balance.html:9
-#: templates/attention_row.html:64 templates/fleet_branch.html:37
+#: templates/attention_row.html:68 templates/fleet_branch.html:37
 #: templates/fleet_context.html:19 templates/fleet_context.html:22
 msgid "Balance"
 msgstr "均衡"
@@ -4941,7 +4981,7 @@ msgstr "电压和功率"
 msgid "Warnings"
 msgstr "警告"
 
-#: computes/sensors.py:60 computes/templates/computes/hardware.html:17
+#: computes/sensors.py:60 computes/templates/computes/hardware.html:18
 msgid "No reading"
 msgstr "无读数"
 
@@ -5134,8 +5174,8 @@ msgstr "容量"
 
 #: computes/templates/computes/balance.html:53
 #: computes/templates/computes/balance.html:62
-#: computes/templates/computes/hardware.html:24
-#: computes/templates/computes/hardware.html:34
+#: computes/templates/computes/hardware.html:25
+#: computes/templates/computes/hardware.html:35
 #: patches/templates/patches/index.html:4 templates/attention.html:4
 #: templates/forecast.html:4 templates/forecast_logical.html:4
 #: templates/forecast_pool.html:4 templates/forecast_vm.html:4
@@ -5330,7 +5370,7 @@ msgstr "全选"
 
 #: computes/templates/computes/bulk_migrate.html:69
 #: computes/templates/computes/diagnostics.html:17
-#: computes/templates/computes/hardware.html:10
+#: computes/templates/computes/hardware.html:11
 #: computes/templates/computes/list.html:67
 #: computes/templates/computes/list.html:86
 #: instances/templates/allinstances_index_grouped.html:14
@@ -5793,7 +5833,7 @@ msgstr "SASL 登录名"
 msgid "Place in the inventory"
 msgstr "清单中的位置"
 
-#: computes/templates/computes/form.html:36 computes/views.py:278
+#: computes/templates/computes/form.html:36 computes/views.py:279
 #: instances/export.py:69 instances/export.py:106 instances/forecast.py:477
 #: instances/rules.py:202 instances/workspace.py:146 instances/workspace.py:480
 #: templates/health_filters.html:18 templates/placement.html:57
@@ -5801,7 +5841,7 @@ msgstr "清单中的位置"
 msgid "Organization"
 msgstr "组织"
 
-#: computes/templates/computes/form.html:39 computes/views.py:278
+#: computes/templates/computes/form.html:39 computes/views.py:279
 #: instances/export.py:69 instances/export.py:106 instances/forecast.py:477
 #: instances/workspace.py:147 instances/workspace.py:480
 #: templates/placement.html:3 templates/placement.html:58
@@ -5845,6 +5885,14 @@ msgid "stored"
 msgstr "已保存"
 
 #: computes/templates/computes/form.html:70
+msgid "Asks the host over SSH, with ipmitool or ipmiutil"
+msgstr "使用 ipmitool 或 ipmiutil 通过 SSH 查询主机"
+
+#: computes/templates/computes/form.html:70
+msgid "Find it through the host"
+msgstr "通过主机查找"
+
+#: computes/templates/computes/form.html:70
 msgid "The panel does not answer. Try again."
 msgstr "面板没有响应。请重试。"
 
@@ -5852,7 +5900,13 @@ msgstr "面板没有响应。请重试。"
 msgid "Test the BMC"
 msgstr "测试 BMC"
 
-#: computes/templates/computes/form.html:75
+#: computes/templates/computes/form.html:72
+msgid ""
+"The panel itself has no ipmitool, so it can neither test a BMC nor switch a "
+"host's power. Its container image has it."
+msgstr "面板自身没有 ipmitool，因此既不能测试 BMC，也不能开关主机电源。其容器镜像中包含该工具。"
+
+#: computes/templates/computes/form.html:77
 msgid "Test SSH connection"
 msgstr "测试 SSH 连接"
 
@@ -5881,42 +5935,46 @@ msgstr "最新采样"
 msgid "Waiting for first sample"
 msgstr "等待首次采样"
 
-#: computes/templates/computes/hardware.html:10
+#: computes/templates/computes/hardware.html:8 templates/attention_row.html:26
+msgid "Run on the host as root:"
+msgstr "在主机上以 root 身份运行："
+
+#: computes/templates/computes/hardware.html:11
 #: computes/templates/computes/sensor.html:4
 msgid "Sensor"
 msgstr "传感器"
 
-#: computes/templates/computes/hardware.html:10
+#: computes/templates/computes/hardware.html:11
 msgid "Reading"
 msgstr "读数"
 
-#: computes/templates/computes/hardware.html:10
+#: computes/templates/computes/hardware.html:11
 #: computes/templates/computes/sensor.html:10
 msgid "Limit"
 msgstr "上限"
 
-#: computes/templates/computes/hardware.html:14
+#: computes/templates/computes/hardware.html:15
 #, python-format
 msgid "Cores %(cores)s"
 msgstr "核心 %(cores)s"
 
-#: computes/templates/computes/hardware.html:16
+#: computes/templates/computes/hardware.html:17
 msgid "set here"
 msgstr "在此设置"
 
-#: computes/templates/computes/hardware.html:17
+#: computes/templates/computes/hardware.html:18
 msgid ""
 "The host's BMC lists this sensor and measures nothing with it. The board "
 "often does not have it."
 msgstr "主机的 BMC 列出了此传感器,但没有测得任何数据。主板上通常没有这个传感器。"
 
-#: computes/templates/computes/hardware.html:17
+#: computes/templates/computes/hardware.html:18
 msgid "Normal"
 msgstr "正常"
 
-#: computes/templates/computes/hardware.html:17
-#: computes/templates/computes/hardware.html:26
-#: computes/templates/computes/hardware.html:35
+#: computes/templates/computes/hardware.html:18
+#: computes/templates/computes/hardware.html:27
+#: computes/templates/computes/hardware.html:36
 #: computes/templates/computes/sensor.html:8 instances/rules.py:16
 #: instances/templates/instances/notifications.html:61
 #: instances/templates/instances/notifications.html:69
@@ -5926,48 +5984,48 @@ msgstr "正常"
 msgid "Warning"
 msgstr "警告"
 
-#: computes/templates/computes/hardware.html:22
+#: computes/templates/computes/hardware.html:23
 msgid "Disks of the host"
 msgstr "主机的磁盘"
 
-#: computes/templates/computes/hardware.html:24
+#: computes/templates/computes/hardware.html:25
 msgid "Life used"
 msgstr "已用寿命"
 
-#: computes/templates/computes/hardware.html:24
+#: computes/templates/computes/hardware.html:25
 msgid "Temperature"
 msgstr "温度"
 
-#: computes/templates/computes/hardware.html:24
+#: computes/templates/computes/hardware.html:25
 msgid "Power-on time"
 msgstr "通电时间"
 
-#: computes/templates/computes/hardware.html:26
+#: computes/templates/computes/hardware.html:27
 msgid "Failing"
 msgstr "即将故障"
 
-#: computes/templates/computes/hardware.html:26
-#: computes/templates/computes/hardware.html:35
+#: computes/templates/computes/hardware.html:27
+#: computes/templates/computes/hardware.html:36
 msgid "Good"
 msgstr "良好"
 
-#: computes/templates/computes/hardware.html:28
+#: computes/templates/computes/hardware.html:29
 #, python-format
 msgid "%(hours)s h"
 msgstr "%(hours)s 小时"
 
-#: computes/templates/computes/hardware.html:32
+#: computes/templates/computes/hardware.html:33
 msgid "Disk arrays"
 msgstr "磁盘阵列"
 
-#: computes/templates/computes/hardware.html:34
+#: computes/templates/computes/hardware.html:35
 #: instances/templates/instances/logs_tab.html:4
 #: patches/templates/patches/detail.html:19 templates/forecast_top.html:1
 #: templates/health_filters.html:17
 msgid "Kind"
 msgstr "类型"
 
-#: computes/templates/computes/hardware.html:34
+#: computes/templates/computes/hardware.html:35
 #: instances/templates/instances/disk_devices.html:76
 #: instances/templates/instances/overview_summary.html:30
 #: instances/templates/instances/overview_tab.html:55
@@ -5977,69 +6035,69 @@ msgstr "类型"
 msgid "Disks"
 msgstr "磁盘"
 
-#: computes/templates/computes/hardware.html:35
+#: computes/templates/computes/hardware.html:36
 #, python-format
 msgid "%(missing)s of %(all)s missing"
 msgstr "%(all)s 块中缺少 %(missing)s 块"
 
-#: computes/templates/computes/hardware.html:39
+#: computes/templates/computes/hardware.html:40
 msgid "Network ports"
 msgstr "网络端口"
 
-#: computes/templates/computes/hardware.html:41 operations/notify_forms.py:231
+#: computes/templates/computes/hardware.html:42 operations/notify_forms.py:231
 #: operations/notify_forms.py:247 power/forms.py:17 templates/forecast.html:51
 msgid "Port"
 msgstr "端口"
 
-#: computes/templates/computes/hardware.html:41
+#: computes/templates/computes/hardware.html:42
 #: interfaces/templates/interface.html:139
 msgid "Link"
 msgstr "链路"
 
-#: computes/templates/computes/hardware.html:41
+#: computes/templates/computes/hardware.html:42
 #: interfaces/templates/interface.html:80
 #: interfaces/templates/interfaces.html:52
 msgid "Errors"
 msgstr "错误"
 
-#: computes/templates/computes/hardware.html:41
+#: computes/templates/computes/hardware.html:42
 msgid "Dropped packets"
 msgstr "丢弃的数据包"
 
-#: computes/templates/computes/hardware.html:42
+#: computes/templates/computes/hardware.html:43
 #, python-format
 msgid "%(count)s new"
 msgstr "%(count)s 个新增"
 
-#: computes/templates/computes/hardware.html:44
+#: computes/templates/computes/hardware.html:45
 msgid ""
 "Counted since the host started. Some dropped packets are normal, such as "
 "those of a protocol the host does not use."
 msgstr "自主机启动起计数。少量丢弃的数据包是正常的,例如主机不使用的协议的数据包。"
 
-#: computes/templates/computes/hardware.html:47
+#: computes/templates/computes/hardware.html:48
 msgid "Clock and controller"
 msgstr "时钟和控制器"
 
-#: computes/templates/computes/hardware.html:49
+#: computes/templates/computes/hardware.html:50
 #: computes/templates/overview.html:171 instances/drift.py:12
 msgid "Clock"
 msgstr "主频"
 
-#: computes/templates/computes/hardware.html:49
+#: computes/templates/computes/hardware.html:50
 #, python-format
 msgid "%(seconds)s s from the panel's"
 msgstr "与面板相差 %(seconds)s 秒"
 
-#: computes/templates/computes/hardware.html:49
+#: computes/templates/computes/hardware.html:50
 msgid "Not kept in time (NTP)"
 msgstr "未同步时间(NTP)"
 
-#: computes/templates/computes/hardware.html:49
+#: computes/templates/computes/hardware.html:50
 msgid "Kept in time (NTP)"
 msgstr "已同步时间(NTP)"
 
-#: computes/templates/computes/hardware.html:49
+#: computes/templates/computes/hardware.html:50
 msgid "The same as the panel's"
 msgstr "与面板一致"
 
@@ -6091,7 +6149,7 @@ msgstr "编辑连接"
 
 #: computes/templates/computes/host_base.html:36
 #: computes/templates/computes/host_base.html:42
-#: computes/templates/computes/list.html:125 computes/views.py:810
+#: computes/templates/computes/list.html:125 computes/views.py:811
 msgid "Remove from panel"
 msgstr "从面板中移除"
 
@@ -7029,6 +7087,31 @@ msgstr "客户机架构"
 msgid "Emulator"
 msgstr "模拟器"
 
+#: computes/tools.py:21
+msgid ""
+"The host has a BMC, but neither ipmitool nor ipmiutil. Its sensors, event log"
+" and faults are not read, and its address cannot be found."
+msgstr "主机有 BMC，但既没有 ipmitool 也没有 ipmiutil。无法读取其传感器、事件日志和故障，也无法查找其地址。"
+
+#: computes/tools.py:22
+msgid ""
+"Without ipmitool the BMC's event log, chassis faults and firmware are not "
+"read."
+msgstr "没有 ipmitool，就无法读取 BMC 的事件日志、机箱故障和固件。"
+
+#: computes/tools.py:23
+msgid ""
+"Without sensors (lm_sensors) the temperatures of the processors are not read."
+msgstr "没有 sensors (lm_sensors)，就无法读取处理器温度。"
+
+#: computes/tools.py:24
+msgid "Without smartctl the health of the host's disks is not read."
+msgstr "没有 smartctl，就无法读取主机磁盘的健康状况。"
+
+#: computes/tools.py:25
+msgid "Without ethtool the temperature of network modules is not read."
+msgstr "没有 ethtool，就无法读取网络模块的温度。"
+
 #: computes/validators.py:30
 msgid "Enter an IPv4 address or a host name, without a scheme, port or path"
 msgstr "请输入 IPv4 地址或主机名，不带协议、端口或路径"
@@ -7049,68 +7132,68 @@ msgid ""
 "/etc/default/molnheim-gstfsd"
 msgstr "请输入主机 /etc/default/molnheim-gstfsd 中 GSTFSD_KEY 的 64 个十六进制字符"
 
-#: computes/views.py:241
+#: computes/views.py:242
 #, python-format
 msgid "The host did not answer within %(seconds)s seconds"
 msgstr "主机未在 %(seconds)s 秒内响应"
 
-#: computes/views.py:347
+#: computes/views.py:348
 #, python-format
 msgid "no active network %(names)s"
 msgstr "没有活动网络 %(names)s"
 
-#: computes/views.py:349
+#: computes/views.py:350
 #, python-format
 msgid "no network filter %(names)s"
 msgstr "没有网络过滤器 %(names)s"
 
-#: computes/views.py:351
+#: computes/views.py:352
 #, python-format
 msgid "network filter %(names)s with other rules"
 msgstr "网络过滤器 %(names)s 的规则不同"
 
-#: computes/views.py:355
+#: computes/views.py:356
 #, python-format
 msgid "no secret %(names)s"
 msgstr "没有密钥 %(names)s"
 
-#: computes/views.py:554
+#: computes/views.py:555
 #, python-format
 msgid "To be kept apart from %(names)s there"
 msgstr "在那里应与 %(names)s 分开"
 
-#: computes/views.py:580
+#: computes/views.py:581
 msgid "No other host has room for it"
 msgstr "没有其他主机能容纳它"
 
-#: computes/views.py:582
+#: computes/views.py:583
 msgid "Beside a VM it is to be kept apart from: no other host takes it"
 msgstr "与应分开的虚拟机在一起：没有其他主机可接收"
 
-#: computes/views.py:615
+#: computes/views.py:616
 msgid "Cluster automation settings saved."
 msgstr "集群自动化设置已保存。"
 
-#: computes/views.py:710
+#: computes/views.py:711
 msgid "SSH and libvirt connected. No changes were saved."
 msgstr "SSH 和 libvirt 连接成功。未保存任何更改。"
 
-#: computes/views.py:718
+#: computes/views.py:719
 #, python-format
 msgid "The host was saved, but the panel cannot connect to it: %(error)s"
 msgstr "主机已保存，但面板无法连接到它：%(error)s"
 
-#: computes/views.py:804
+#: computes/views.py:805
 #, python-format
 msgid "Host %(host)s removed from the panel"
 msgstr "主机 %(host)s 已从面板中移除"
 
-#: computes/views.py:811
+#: computes/views.py:812
 #, python-format
 msgid "Remove %(host)s from the panel?"
 msgstr "从面板中移除 %(host)s？"
 
-#: computes/views.py:812
+#: computes/views.py:813
 #, python-format
 msgid ""
 "Its VMs keep running on the host and leave the panel. Their owners are kept "
@@ -7594,72 +7677,76 @@ msgid "No limit for unwritten data"
 msgstr "未写入数据没有限制"
 
 #: instances/attention.py:42
+msgid "No tool to read the BMC"
+msgstr "没有读取 BMC 的工具"
+
+#: instances/attention.py:43
 msgid "VMs that fit on no other host"
 msgstr "无法放到任何其他主机的虚拟机"
 
-#: instances/attention.py:43
+#: instances/attention.py:44
 msgid "To be kept on different hosts"
 msgstr "应保持在不同主机上"
 
-#: instances/attention.py:44
+#: instances/attention.py:45
 msgid "Missing or overdue backup"
 msgstr "备份缺失或逾期"
 
-#: instances/attention.py:45
+#: instances/attention.py:46
 msgid "End day reached"
 msgstr "已到最后一天"
 
-#: instances/attention.py:46 instances/fixes.py:140 instances/fixes.py:180
+#: instances/attention.py:47 instances/fixes.py:140 instances/fixes.py:180
 #: instances/forms.py:205 instances/rules.py:217
 #: instances/templates/create_instance_w2.html:417
 #: instances/templates/instances/settings_tab.html:543
 msgid "Guest agent"
 msgstr "客户机代理"
 
-#: instances/attention.py:47
+#: instances/attention.py:48
 msgid "Disk to fix"
 msgstr "待修复的磁盘"
 
-#: instances/attention.py:48 instances/rules.py:228
+#: instances/attention.py:49 instances/rules.py:228
 msgid "Missing patches"
 msgstr "缺少的补丁"
 
-#: instances/attention.py:49
+#: instances/attention.py:50
 msgid "Old snapshots"
 msgstr "旧快照"
 
-#: instances/attention.py:50
+#: instances/attention.py:51
 msgid "Running with other settings than saved"
 msgstr "运行时使用的设置与已保存的不同"
 
-#: instances/attention.py:116
+#: instances/attention.py:117
 #: instances/templates/instances/notifications.html:71
-#: molnheim/common_tags.py:236 templates/attention_row.html:35
+#: molnheim/common_tags.py:246 templates/attention_row.html:38
 #: templates/fleet_tree.html:46
 msgid "Guest agent channel missing"
 msgstr "缺少客户机代理通道"
 
-#: instances/attention.py:116 instances/rules.py:426
+#: instances/attention.py:117 instances/rules.py:426
 #: instances/templates/instances/notifications.html:71
 #: instances/templates/instances/overview_summary.html:11
-#: molnheim/common_tags.py:236 templates/attention_row.html:35
+#: molnheim/common_tags.py:246 templates/attention_row.html:38
 #: templates/fleet_tree.html:46
 msgid "Guest agent not connected"
 msgstr "客户机代理未连接"
 
-#: instances/attention.py:120
+#: instances/attention.py:121
 msgid "Security patches missing"
 msgstr "缺少安全补丁"
 
-#: instances/attention.py:120 templates/attention_row.html:17
+#: instances/attention.py:121 templates/attention_row.html:17
 msgid "Waits for a restart to use installed patches"
 msgstr "等待重启以使用已安装的补丁"
 
-#: instances/attention.py:122 templates/attention_row.html:32
+#: instances/attention.py:123 templates/attention_row.html:35
 msgid "Backup overdue"
 msgstr "备份逾期"
 
-#: instances/attention.py:122 templates/attention_row.html:32
+#: instances/attention.py:123 templates/attention_row.html:35
 msgid "No usable backup"
 msgstr "没有可用的备份"
 
@@ -9467,7 +9554,7 @@ msgstr "设置未更改"
 #: instances/remediation.py:89 instances/rule_views.py:37
 #: instances/templates/instances/notifications.html:82
 #: instances/templates/instances/notifications.html:93
-#: templates/attention_row.html:74 templates/health_rule.html:33
+#: templates/attention_row.html:78 templates/health_rule.html:33
 #: templates/health_rules.html:15 templates/tuning_checks.html:9
 msgid "Remediate"
 msgstr "修复"
@@ -10917,7 +11004,7 @@ msgstr "创建虚拟机"
 #: instances/templates/create_steps.html:16
 #: instances/templates/instances/wizard_controls.html:2
 #: instances/templates/instances/wizard_controls.html:3
-#: templates/attention_row.html:71
+#: templates/attention_row.html:75
 msgid "Review"
 msgstr "检查"
 
@@ -11438,9 +11525,9 @@ msgstr "请在个人资料中添加。"
 #: instances/templates/instances/acknowledge.html:3
 #: operations/templates/operations/job.html:111
 #: operations/templates/operations/jobs.html:108
-#: templates/attention_row.html:46 templates/attention_row.html:52
-#: templates/attention_row.html:57 templates/attention_row.html:59
-#: templates/attention_row.html:62 templates/attention_row.html:77
+#: templates/attention_row.html:49 templates/attention_row.html:55
+#: templates/attention_row.html:60 templates/attention_row.html:62
+#: templates/attention_row.html:65 templates/attention_row.html:81
 #: templates/tuning_checks.html:12
 msgid "Acknowledge"
 msgstr "确认"
@@ -12975,7 +13062,7 @@ msgid "Delete limit"
 msgstr "删除限制"
 
 #: instances/templates/instances/notifications.html:8
-#: molnheim/common_tags.py:229
+#: molnheim/common_tags.py:239
 msgid ""
 "The running configuration of this virtual machine differs from its saved "
 "settings."
@@ -12988,14 +13075,14 @@ msgid ""
 msgstr "虚拟机关机并启动后才会使用已保存的设置。仅在客户机内重启是不够的。"
 
 #: instances/templates/instances/notifications.html:14
-#: templates/attention_row.html:79
+#: templates/attention_row.html:83
 msgid ""
 "Restart the VM? Its guest is asked to shut down and the VM starts with its "
 "saved settings. Nothing is forced."
 msgstr "重启虚拟机？将请求客户机关机，然后虚拟机使用已保存的设置启动。不会执行强制操作。"
 
 #: instances/templates/instances/notifications.html:14
-#: templates/attention_row.html:79
+#: templates/attention_row.html:83
 msgid "Restart to use saved settings"
 msgstr "重启以使用已保存的设置"
 
@@ -13022,7 +13109,7 @@ msgid "Keep running settings"
 msgstr "保留运行中的设置"
 
 #: instances/templates/instances/notifications.html:39
-#: templates/attention_row.html:39
+#: templates/attention_row.html:42
 #, python-format
 msgid "Restarts %(when)s."
 msgstr "将于 %(when)s 重启。"
@@ -16462,7 +16549,7 @@ msgstr "恢复"
 msgid "Backup targets"
 msgstr "备份目标"
 
-#: molnheim/common_tags.py:218
+#: molnheim/common_tags.py:228
 #, python-format
 msgid "%(percent)s%%"
 msgstr "%(percent)s%%"
@@ -18558,7 +18645,7 @@ msgstr "运行 %(time)s"
 
 #: operations/templates/operations/job.html:153
 #: operations/templates/operations/job.html:171 templates/attention.html:45
-#: templates/attention_row.html:47 templates/attention_row.html:51
+#: templates/attention_row.html:50 templates/attention_row.html:54
 msgid "Resolve"
 msgstr "处理"
 
@@ -19141,7 +19228,7 @@ msgid_plural "%(counter)s packages have a newer version"
 msgstr[0] "%(counter)s 个软件包有更新的版本"
 
 #: patches/templates/patches/card.html:7
-#: patches/templates/patches/index.html:45 templates/attention_row.html:56
+#: patches/templates/patches/index.html:45 templates/attention_row.html:59
 msgid "Show the patches"
 msgstr "显示补丁"
 
@@ -21022,7 +21109,7 @@ msgstr "重新显示"
 msgid "Acknowledged host alarms"
 msgstr "已确认的主机告警"
 
-#: templates/attention.html:45 templates/attention_row.html:51
+#: templates/attention.html:45 templates/attention_row.html:54
 msgid ""
 "Close this alarm by hand, for example after replacing a disk or turning off "
 "its monitoring? If the condition is still there, the next reading opens a new"
@@ -21086,7 +21173,7 @@ msgid ""
 "kept when the host restarts. This finding goes away at the next reading."
 msgstr "在主机上以 root 身份运行。无需重启即可立即生效，并在主机重启后保留。此问题会在下次读取时消失。"
 
-#: templates/attention_row.html:26
+#: templates/attention_row.html:29
 #, python-format
 msgid ""
 "If it fails, %(counter)s of its %(all)s running VMs fits on no other host:"
@@ -21094,63 +21181,63 @@ msgid_plural ""
 "If it fails, %(counter)s of its %(all)s running VMs fit on no other host:"
 msgstr[0] "如果它发生故障，其 %(all)s 台运行中的虚拟机里有 %(counter)s 台无法放到任何其他主机："
 
-#: templates/attention_row.html:29
+#: templates/attention_row.html:32
 #, python-format
 msgid "Together on %(host)s:"
 msgstr "同在 %(host)s 上："
 
-#: templates/attention_row.html:32 vmbackups/templates/vmbackups/index.html:63
+#: templates/attention_row.html:35 vmbackups/templates/vmbackups/index.html:63
 #: vmbackups/templates/vmbackups/index.html:70
 msgid "Latest usable backup"
 msgstr "最新可用备份"
 
-#: templates/attention_row.html:32 vmbackups/templates/vmbackups/index.html:43
+#: templates/attention_row.html:35 vmbackups/templates/vmbackups/index.html:43
 #: vmbackups/templates/vmbackups/index.html:72
 msgid "No schedule"
 msgstr "无计划"
 
-#: templates/attention_row.html:36
+#: templates/attention_row.html:39
 #, python-format
 msgid "Was needed until %(date)s. The panel shuts it down each day it runs."
 msgstr "需要到 %(date)s。只要它在运行，面板每天都会将其关闭。"
 
-#: templates/attention_row.html:38
+#: templates/attention_row.html:41
 msgid "Oldest snapshot"
 msgstr "最旧的快照"
 
-#: templates/attention_row.html:38
+#: templates/attention_row.html:41
 msgid "A snapshot grows with every write and slows the disk."
 msgstr "快照随每次写入而增大，并拖慢磁盘。"
 
-#: templates/attention_row.html:50
+#: templates/attention_row.html:53
 msgid "Its VMs"
 msgstr "其虚拟机"
 
-#: templates/attention_row.html:54
+#: templates/attention_row.html:57
 msgid "Forecast"
 msgstr "预测"
 
-#: templates/attention_row.html:61
+#: templates/attention_row.html:64
 msgid "See why"
 msgstr "查看原因"
 
-#: templates/attention_row.html:66 vmbackups/templates/vmbackups/index.html:76
+#: templates/attention_row.html:70 vmbackups/templates/vmbackups/index.html:76
 msgid "Back up"
 msgstr "备份"
 
-#: templates/attention_row.html:68
+#: templates/attention_row.html:72
 msgid "Keep 30 days more"
 msgstr "再保留 30 天"
 
-#: templates/attention_row.html:69
+#: templates/attention_row.html:73
 msgid "Delete…"
 msgstr "删除…"
 
-#: templates/attention_row.html:80
+#: templates/attention_row.html:84
 msgid "See the differences"
 msgstr "查看差异"
 
-#: templates/attention_row.html:82 templates/tuning_checks.html:11
+#: templates/attention_row.html:86 templates/tuning_checks.html:11
 msgid "Later"
 msgstr "稍后"
 

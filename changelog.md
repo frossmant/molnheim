@@ -5,7 +5,9 @@
 ### Fixes
 
 - Encrypt the stored passwords of hosts, BMCs, patch servers and notification targets.
-- Test a host's BMC in its form, and shut down, restart or switch on a host in maintenance.
+- Find the address and login of a host's BMC through the host itself, and test it, in the host's form.
+- Shut down, restart or switch on a host in maintenance.
+- Tell which tools a host lacks for its hardware to be read, and how to install them.
 - Enlarge the partition and file system in a Linux guest after its disk.
 - Keep a deleted VM in a wastebasket for some days, from which it can be put back.
 - Give a VM a last day: its owners are told before, and then it is shut down.

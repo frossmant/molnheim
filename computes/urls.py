@@ -37,6 +37,7 @@ urlpatterns = [
     path("maintenance/", rounds.cluster_maintenance, name="cluster_maintenance"),
     path("add/", views.compute_create, name="add_host"),
     path("bmc/", hostpower.try_bmc, name="try_bmc"),
+    path("bmc/find/", hostpower.find_bmc, name="find_bmc"),
     path(
         "<int:compute_id>/",
         include(

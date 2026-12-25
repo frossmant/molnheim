@@ -410,6 +410,20 @@ class BrowserTests(StaticLiveServerTestCase):
         self.assertEqual(page.evaluate("document.documentElement.dataset.panelTheme"), "molnheim-dark")
         self.assertEqual(page.problems, [])
 
+    def test_the_form_of_a_host_finds_its_bmc_by_itself(self):
+        page = self.open("light" if "light" in self.LOOKS else next(iter(self.LOOKS)))
+        page.goto(self.live_server_url + reverse("add_host"))
+        with patch("computes.hostpower.bmc.find", return_value=("192.0.2.101", False, ["ADMIN"])) as find, patch("computes.views.shutil.which", return_value="/usr/bin/ipmitool"):
+            page.reload()
+            page.check("input[name=type][value='2']", force=True)
+            page.fill("#id_hostname", "192.0.2.9")
+            page.locator("#host-form details summary").last.click()
+            page.wait_for_function("document.querySelector('#id_bmc_address').value === '192.0.2.101'")
+            self.assertEqual(page.input_value("#id_bmc_login"), "ADMIN")
+            self.assertIn("192.0.2.101", page.inner_text("#bmc-answer"))
+            self.assertEqual(find.call_count, 1)
+        self.assertEqual(page.problems, [])
+
     def test_the_dashboard_leaves_out_what_is_empty(self):
         page = self.open("light")
         page.goto(self.live_server_url + reverse("index"))

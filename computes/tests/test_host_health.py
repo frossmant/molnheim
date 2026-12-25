@@ -10,7 +10,7 @@ from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
 
-from computes import hardware, health
+from computes import hardware, health, tools
 from computes.models import Compute
 from computes.sensors import arranged
 from instances.models import HostAlarm, HostSample
@@ -103,7 +103,7 @@ class CollectTests(TestCase):
         self.assertEqual(HostAlarm.objects.get(resolved_at=None).detail, "Disk /dev/sda (WD Red) could not read all of its data (8 errors)")
         probe.return_value = (CORES + "@ports\nport eth0 up 1 0 0 0 0\n@clock\n", "")
         again = hardware.collect(self.host)
-        self.assertNotIn("smartctl", probe.call_args.args[1])
+        self.assertNotIn("@smart\n", probe.call_args.args[1])
         self.assertEqual(again["disks"], data["disks"])
         record(self.host, {}, {**again, "problems": []})
         self.assertFalse(HostAlarm.objects.filter(resolved_at=None).exists())
@@ -121,7 +121,7 @@ class CollectTests(TestCase):
             tool.write_text("#!/bin/sh\nif [ \"$1\" = --scan ]; then echo '/dev/sda -d scsi # x'; echo '/dev/bus/0 -d megaraid,8 # x'; exit; fi\ncat <<'END'\n"
                             + json.dumps(SATA, indent=2) + "\nEND\nexit 4\n")
             os.chmod(tool, 0o755)
-            script = (health.STARTED + hardware.REMOTE + health.PORTS + health.CLOCK + health.ENDED + health.SMART).replace(
+            script = (health.STARTED + hardware.REMOTE + tools.READ + health.PORTS + health.CLOCK + health.ENDED + health.SMART).replace(
                 "/sys/class/net", str(net)).replace("PATH=", f"PATH={folder}:")
             out = subprocess.run(["sh", "-s"], input=script, text=True, capture_output=True, check=True).stdout
         text, _, smart = out.partition("\n@smart\n")

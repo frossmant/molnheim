@@ -12,7 +12,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Molnheim\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 12:27+0000\n"
+"POT-Creation-Date: 2026-12-25 13:27+0000\n"
 "PO-Revision-Date: 2020-11-04 12:00+0000\n"
 "Last-Translator: catborise <muhammetalisag@gmail.com>, 2020\n"
 "Language-Team: Turkish (https://www.transifex.com/catborise/teams/110663/tr/)\n"
@@ -109,7 +109,7 @@ msgstr "ISO imajlarını bağla"
 #: appsettings/views.py:68 instances/templates/instance.html:136
 #: instances/templates/instance.html:188
 #: instances/templates/instances/scheduled.html:29 operations/week.py:159
-#: templates/attention_row.html:76 templates/dock.html:26
+#: templates/attention_row.html:80 templates/dock.html:26
 msgid "Snapshots"
 msgstr "Anlık görüntüler"
 
@@ -196,7 +196,7 @@ msgstr "Geçersiz anahtar"
 #: computes/templates/computes/balance.html:42
 #: computes/templates/computes/balance.html:113
 #: computes/templates/computes/bulk_migrate.html:68
-#: computes/templates/computes/hardware.html:34 instances/forms.py:164
+#: computes/templates/computes/hardware.html:35 instances/forms.py:164
 #: instances/own_vm.py:80 instances/rule_views.py:30 instances/rules.py:198
 #: instances/snapshot_schedule.py:150
 #: instances/templates/add_instance_volume.html:39
@@ -897,7 +897,7 @@ msgstr "Sanal makine ekle"
 #: accounts/templates/account.html:78 admin/templates/admin/logs.html:41
 #: computes/templates/computes/balance.html:20
 #: computes/templates/computes/diagnostics.html:28
-#: computes/templates/computes/hardware.html:14
+#: computes/templates/computes/hardware.html:15
 #: computes/templates/computes/host_base.html:19
 #: computes/templates/computes/host_base.html:27
 #: computes/templates/computes/host_base.html:34
@@ -923,7 +923,7 @@ msgstr "Sanal makine ekle"
 #: instances/templates/instances/wastebasket.html:14
 #: instances/views/inventory.py:100 molnheim/common_tags.py:80
 #: operations/notify.py:56 patches/templates/patches/index.html:41
-#: templates/attention_row.html:50 templates/attention_row.html:61
+#: templates/attention_row.html:53 templates/attention_row.html:64
 #: templates/fleet_branch.html:24 templates/forecast.html:62
 #: templates/forecast.html:63 templates/forecast_logical.html:25
 #: templates/forecast_logical.html:29 templates/forecast_vms.html:7
@@ -1064,7 +1064,7 @@ msgstr "Oturumu kapat"
 #: admin/templates/admin/role_form.html:61
 #: admin/templates/admin/user_form.html:137
 #: admin/templates/admin/user_password_form.html:48
-#: computes/templates/computes/form.html:76
+#: computes/templates/computes/form.html:78
 #: console/templates/console-vnc.html:83
 #: instances/templates/add_instance_cdrom.html:38
 #: instances/templates/add_instance_network_block.html:55
@@ -1577,7 +1577,7 @@ msgstr "Koyu modda"
 #: accounts/templates/profile.html:69 accounts/templates/profile.html:79
 #: accounts/templates/profile.html:109
 #: appsettings/templates/appsettings.html:92
-#: computes/templates/computes/form.html:77
+#: computes/templates/computes/form.html:79
 #: computes/templates/computes/sensor.html:20
 #: instances/templates/instances/cloud_template.html:11
 #: instances/templates/instances/edit_instance_volume.html:113
@@ -2142,7 +2142,7 @@ msgstr "vCPU"
 msgid "Memory"
 msgstr "Bellek"
 
-#: admin/forms.py:340 computes/templates/computes/hardware.html:24
+#: admin/forms.py:340 computes/templates/computes/hardware.html:25
 #: instances/drift.py:13 instances/forms.py:172 instances/models.py:340
 #: instances/templates/create_instance_w2.html:143
 #: instances/templates/create_instance_w2.html:145
@@ -4351,34 +4351,65 @@ msgstr "Duraklatıldı · yönetici kullanılamıyor"
 msgid "Check failed or VM busy"
 msgstr "Denetim başarısız oldu veya sanal makine meşgul"
 
-#: computes/bmc.py:26
+#: computes/bmc.py:44
 #, python-format
 msgid "The BMC of %(host)s has no valid address or login"
 msgstr "%(host)s BMC'sinin geçerli bir adresi veya oturum bilgisi yok"
 
-#: computes/bmc.py:32
+#: computes/bmc.py:50
 msgid "The panel has no ipmitool to ask a BMC with"
 msgstr "Panelde BMC'ye soracak ipmitool yok"
 
-#: computes/bmc.py:34
+#: computes/bmc.py:52
 #, python-format
 msgid "The BMC of %(host)s does not answer"
 msgstr "%(host)s BMC'si yanıt vermiyor"
 
-#: computes/bmc.py:36
+#: computes/bmc.py:54
 #, python-format
 msgid "The BMC of %(host)s does not answer, or refuses the login"
 msgstr "%(host)s BMC'si yanıt vermiyor veya oturumu reddediyor"
 
-#: computes/bmc.py:47
+#: computes/bmc.py:65
 #, python-format
 msgid "The BMC of %(host)s gave an answer that is not understood"
 msgstr "%(host)s BMC'si anlaşılmayan bir yanıt verdi"
 
-#: computes/bmc.py:62
+#: computes/bmc.py:80
 #, python-format
 msgid "The BMC of %(host)s was told, but its power did not change"
 msgstr "%(host)s BMC'sine iletildi, ancak gücü değişmedi"
+
+#: computes/bmc.py:109
+msgid "Write the host's address and login first."
+msgstr "Önce sunucunun adresini ve oturum adını yazın."
+
+#: computes/bmc.py:111
+msgid "The host does not answer over SSH."
+msgstr "Sunucu SSH üzerinden yanıt vermiyor."
+
+#: computes/bmc.py:113
+msgid ""
+"The host does not let the panel in over SSH. Use Test SSH connection first."
+msgstr ""
+"Sunucu paneli SSH ile içeri almıyor. Önce SSH bağlantısını sına düğmesini "
+"kullanın."
+
+#: computes/bmc.py:116 computes/templates/computes/form.html:71
+msgid ""
+"The host has neither ipmitool nor ipmiutil. Install one of them, or write the"
+" address yourself."
+msgstr ""
+"Sunucuda ne ipmitool ne de ipmiutil var. Birini kurun veya adresi kendiniz "
+"yazın."
+
+#: computes/bmc.py:119
+msgid ""
+"The host's BMC told no address: the host has none, the BMC has no network "
+"address yet, or the SSH user may not ask it (root, or sudo)."
+msgstr ""
+"Sunucunun BMC'si adres vermedi: sunucuda BMC yok, BMC'nin henüz ağ adresi yok"
+" veya SSH kullanıcısının ona sorma izni yok (root veya sudo)."
 
 #: computes/cluster.py:51 computes/cluster.py:53 computes/cluster.py:63
 #: computes/cluster.py:65 computes/templates/computes/live_sample.html:6
@@ -4473,7 +4504,7 @@ msgid "FQDN/IP"
 msgstr "FQDN/IP"
 
 #: computes/forms.py:104 computes/templates/computes/balance.html:51
-#: computes/views.py:278 instances/export.py:69 instances/export.py:106
+#: computes/views.py:279 instances/export.py:69 instances/export.py:106
 #: instances/forecast.py:477 instances/rules.py:201
 #: instances/templates/instances/overview_tab.html:47
 #: instances/workspace.py:148 templates/fleet_context.html:11
@@ -4591,7 +4622,7 @@ msgid ""
 "The worker stopped before the host was seen to finish. Look at the host."
 msgstr "İşçi, sunucunun bittiği görülmeden durdu. Sunucuya bakın."
 
-#: computes/hostpower.py:211
+#: computes/hostpower.py:211 computes/hostpower.py:237
 msgid "the host"
 msgstr "sunucu"
 
@@ -4606,6 +4637,22 @@ msgstr "BMC yanıt veriyor: sunucu açık."
 #: computes/hostpower.py:226
 msgid "The BMC answers: the host is switched off."
 msgstr "BMC yanıt veriyor: sunucu kapalı."
+
+#: computes/hostpower.py:236
+msgid "Only a host reached over SSH can be asked."
+msgstr "Yalnızca SSH ile ulaşılan bir sunucuya sorulabilir."
+
+#: computes/hostpower.py:242
+#, python-format
+msgid ""
+"The host's BMC has the address %(address)s. Write its password: no BMC tells "
+"that."
+msgstr ""
+"Sunucunun BMC adresi %(address)s. Parolasını yazın: hiçbir BMC onu söylemez."
+
+#: computes/hostpower.py:244
+msgid "It got the address by DHCP: give it a fixed one, or it may change."
+msgstr "Adresi DHCP'den aldı: sabit bir adres verin, yoksa değişebilir."
 
 #: computes/inventory.py:80 instances/forecast.py:505
 msgid "Physical"
@@ -4686,7 +4733,7 @@ msgid "Bring VMs back"
 msgstr "Sanal makineleri geri getir"
 
 #: computes/jobs.py:303 computes/templates/computes/balance.html:9
-#: templates/attention_row.html:64 templates/fleet_branch.html:37
+#: templates/attention_row.html:68 templates/fleet_branch.html:37
 #: templates/fleet_context.html:19 templates/fleet_context.html:22
 msgid "Balance"
 msgstr "Dengele"
@@ -5204,7 +5251,7 @@ msgstr "Gerilim ve güç"
 msgid "Warnings"
 msgstr "Uyarılar"
 
-#: computes/sensors.py:60 computes/templates/computes/hardware.html:17
+#: computes/sensors.py:60 computes/templates/computes/hardware.html:18
 msgid "No reading"
 msgstr "Ölçüm yok"
 
@@ -5414,8 +5461,8 @@ msgstr "Kapasite"
 
 #: computes/templates/computes/balance.html:53
 #: computes/templates/computes/balance.html:62
-#: computes/templates/computes/hardware.html:24
-#: computes/templates/computes/hardware.html:34
+#: computes/templates/computes/hardware.html:25
+#: computes/templates/computes/hardware.html:35
 #: patches/templates/patches/index.html:4 templates/attention.html:4
 #: templates/forecast.html:4 templates/forecast_logical.html:4
 #: templates/forecast_pool.html:4 templates/forecast_vm.html:4
@@ -5625,7 +5672,7 @@ msgstr "Tümünü seç"
 
 #: computes/templates/computes/bulk_migrate.html:69
 #: computes/templates/computes/diagnostics.html:17
-#: computes/templates/computes/hardware.html:10
+#: computes/templates/computes/hardware.html:11
 #: computes/templates/computes/list.html:67
 #: computes/templates/computes/list.html:86
 #: instances/templates/allinstances_index_grouped.html:14
@@ -6127,7 +6174,7 @@ msgstr "SASL kullanıcı adı"
 msgid "Place in the inventory"
 msgstr "Envanterdeki yeri"
 
-#: computes/templates/computes/form.html:36 computes/views.py:278
+#: computes/templates/computes/form.html:36 computes/views.py:279
 #: instances/export.py:69 instances/export.py:106 instances/forecast.py:477
 #: instances/rules.py:202 instances/workspace.py:146 instances/workspace.py:480
 #: templates/health_filters.html:18 templates/placement.html:57
@@ -6135,7 +6182,7 @@ msgstr "Envanterdeki yeri"
 msgid "Organization"
 msgstr "Kuruluş"
 
-#: computes/templates/computes/form.html:39 computes/views.py:278
+#: computes/templates/computes/form.html:39 computes/views.py:279
 #: instances/export.py:69 instances/export.py:106 instances/forecast.py:477
 #: instances/workspace.py:147 instances/workspace.py:480
 #: templates/placement.html:3 templates/placement.html:58
@@ -6179,6 +6226,14 @@ msgid "stored"
 msgstr "kayıtlı"
 
 #: computes/templates/computes/form.html:70
+msgid "Asks the host over SSH, with ipmitool or ipmiutil"
+msgstr "ipmitool veya ipmiutil ile sunucuya SSH üzerinden sorar"
+
+#: computes/templates/computes/form.html:70
+msgid "Find it through the host"
+msgstr "Sunucu üzerinden bul"
+
+#: computes/templates/computes/form.html:70
 msgid "The panel does not answer. Try again."
 msgstr "Panel yanıt vermiyor. Yeniden deneyin."
 
@@ -6186,7 +6241,15 @@ msgstr "Panel yanıt vermiyor. Yeniden deneyin."
 msgid "Test the BMC"
 msgstr "BMC'yi sına"
 
-#: computes/templates/computes/form.html:75
+#: computes/templates/computes/form.html:72
+msgid ""
+"The panel itself has no ipmitool, so it can neither test a BMC nor switch a "
+"host's power. Its container image has it."
+msgstr ""
+"Panelin kendisinde ipmitool yok; bu yüzden ne bir BMC'yi sınayabilir ne de "
+"bir sunucuyu açıp kapatabilir. Konteyner imajında bulunur."
+
+#: computes/templates/computes/form.html:77
 msgid "Test SSH connection"
 msgstr "SSH bağlantısını sına"
 
@@ -6216,30 +6279,34 @@ msgstr "Son örnek"
 msgid "Waiting for first sample"
 msgstr "İlk örnek bekleniyor"
 
-#: computes/templates/computes/hardware.html:10
+#: computes/templates/computes/hardware.html:8 templates/attention_row.html:26
+msgid "Run on the host as root:"
+msgstr "Sunucuda root olarak çalıştırın:"
+
+#: computes/templates/computes/hardware.html:11
 #: computes/templates/computes/sensor.html:4
 msgid "Sensor"
 msgstr "Algılayıcı"
 
-#: computes/templates/computes/hardware.html:10
+#: computes/templates/computes/hardware.html:11
 msgid "Reading"
 msgstr "Okuma"
 
-#: computes/templates/computes/hardware.html:10
+#: computes/templates/computes/hardware.html:11
 #: computes/templates/computes/sensor.html:10
 msgid "Limit"
 msgstr "Sınır"
 
-#: computes/templates/computes/hardware.html:14
+#: computes/templates/computes/hardware.html:15
 #, python-format
 msgid "Cores %(cores)s"
 msgstr "Çekirdekler %(cores)s"
 
-#: computes/templates/computes/hardware.html:16
+#: computes/templates/computes/hardware.html:17
 msgid "set here"
 msgstr "burada ayarlandı"
 
-#: computes/templates/computes/hardware.html:17
+#: computes/templates/computes/hardware.html:18
 msgid ""
 "The host's BMC lists this sensor and measures nothing with it. The board "
 "often does not have it."
@@ -6247,13 +6314,13 @@ msgstr ""
 "Sunucunun BMC’si bu sensörü listeliyor ama onunla bir şey ölçmüyor. Çoğu "
 "zaman anakartta bu sensör yoktur."
 
-#: computes/templates/computes/hardware.html:17
+#: computes/templates/computes/hardware.html:18
 msgid "Normal"
 msgstr "Normal"
 
-#: computes/templates/computes/hardware.html:17
-#: computes/templates/computes/hardware.html:26
-#: computes/templates/computes/hardware.html:35
+#: computes/templates/computes/hardware.html:18
+#: computes/templates/computes/hardware.html:27
+#: computes/templates/computes/hardware.html:36
 #: computes/templates/computes/sensor.html:8 instances/rules.py:16
 #: instances/templates/instances/notifications.html:61
 #: instances/templates/instances/notifications.html:69
@@ -6263,48 +6330,48 @@ msgstr "Normal"
 msgid "Warning"
 msgstr "Uyarı"
 
-#: computes/templates/computes/hardware.html:22
+#: computes/templates/computes/hardware.html:23
 msgid "Disks of the host"
 msgstr "Sunucunun diskleri"
 
-#: computes/templates/computes/hardware.html:24
+#: computes/templates/computes/hardware.html:25
 msgid "Life used"
 msgstr "Kullanılan ömür"
 
-#: computes/templates/computes/hardware.html:24
+#: computes/templates/computes/hardware.html:25
 msgid "Temperature"
 msgstr "Sıcaklık"
 
-#: computes/templates/computes/hardware.html:24
+#: computes/templates/computes/hardware.html:25
 msgid "Power-on time"
 msgstr "Açık kalma süresi"
 
-#: computes/templates/computes/hardware.html:26
+#: computes/templates/computes/hardware.html:27
 msgid "Failing"
 msgstr "Arızalanıyor"
 
-#: computes/templates/computes/hardware.html:26
-#: computes/templates/computes/hardware.html:35
+#: computes/templates/computes/hardware.html:27
+#: computes/templates/computes/hardware.html:36
 msgid "Good"
 msgstr "İyi"
 
-#: computes/templates/computes/hardware.html:28
+#: computes/templates/computes/hardware.html:29
 #, python-format
 msgid "%(hours)s h"
 msgstr "%(hours)s sa"
 
-#: computes/templates/computes/hardware.html:32
+#: computes/templates/computes/hardware.html:33
 msgid "Disk arrays"
 msgstr "Disk dizileri"
 
-#: computes/templates/computes/hardware.html:34
+#: computes/templates/computes/hardware.html:35
 #: instances/templates/instances/logs_tab.html:4
 #: patches/templates/patches/detail.html:19 templates/forecast_top.html:1
 #: templates/health_filters.html:17
 msgid "Kind"
 msgstr "Tür"
 
-#: computes/templates/computes/hardware.html:34
+#: computes/templates/computes/hardware.html:35
 #: instances/templates/instances/disk_devices.html:76
 #: instances/templates/instances/overview_summary.html:30
 #: instances/templates/instances/overview_tab.html:55
@@ -6314,41 +6381,41 @@ msgstr "Tür"
 msgid "Disks"
 msgstr "Diskler"
 
-#: computes/templates/computes/hardware.html:35
+#: computes/templates/computes/hardware.html:36
 #, python-format
 msgid "%(missing)s of %(all)s missing"
 msgstr "%(all)s diskten %(missing)s tanesi eksik"
 
-#: computes/templates/computes/hardware.html:39
+#: computes/templates/computes/hardware.html:40
 msgid "Network ports"
 msgstr "Ağ bağlantı noktaları"
 
-#: computes/templates/computes/hardware.html:41 operations/notify_forms.py:231
+#: computes/templates/computes/hardware.html:42 operations/notify_forms.py:231
 #: operations/notify_forms.py:247 power/forms.py:17 templates/forecast.html:51
 msgid "Port"
 msgstr "Bağlantı noktası"
 
-#: computes/templates/computes/hardware.html:41
+#: computes/templates/computes/hardware.html:42
 #: interfaces/templates/interface.html:139
 msgid "Link"
 msgstr "Bağlantı"
 
-#: computes/templates/computes/hardware.html:41
+#: computes/templates/computes/hardware.html:42
 #: interfaces/templates/interface.html:80
 #: interfaces/templates/interfaces.html:52
 msgid "Errors"
 msgstr "Hatalar"
 
-#: computes/templates/computes/hardware.html:41
+#: computes/templates/computes/hardware.html:42
 msgid "Dropped packets"
 msgstr "Atılan paketler"
 
-#: computes/templates/computes/hardware.html:42
+#: computes/templates/computes/hardware.html:43
 #, python-format
 msgid "%(count)s new"
 msgstr "%(count)s yeni"
 
-#: computes/templates/computes/hardware.html:44
+#: computes/templates/computes/hardware.html:45
 msgid ""
 "Counted since the host started. Some dropped packets are normal, such as "
 "those of a protocol the host does not use."
@@ -6356,29 +6423,29 @@ msgstr ""
 "Sunucu başladığından beri sayılır. Bazı atılan paketler normaldir, örneğin "
 "sunucunun kullanmadığı bir protokolünkiler."
 
-#: computes/templates/computes/hardware.html:47
+#: computes/templates/computes/hardware.html:48
 msgid "Clock and controller"
 msgstr "Saat ve denetleyici"
 
-#: computes/templates/computes/hardware.html:49
+#: computes/templates/computes/hardware.html:50
 #: computes/templates/overview.html:171 instances/drift.py:12
 msgid "Clock"
 msgstr "Saat"
 
-#: computes/templates/computes/hardware.html:49
+#: computes/templates/computes/hardware.html:50
 #, python-format
 msgid "%(seconds)s s from the panel's"
 msgstr "Panelin saatinden %(seconds)s sn farklı"
 
-#: computes/templates/computes/hardware.html:49
+#: computes/templates/computes/hardware.html:50
 msgid "Not kept in time (NTP)"
 msgstr "Saati ayarlı tutulmuyor (NTP)"
 
-#: computes/templates/computes/hardware.html:49
+#: computes/templates/computes/hardware.html:50
 msgid "Kept in time (NTP)"
 msgstr "Saati ayarlı tutuluyor (NTP)"
 
-#: computes/templates/computes/hardware.html:49
+#: computes/templates/computes/hardware.html:50
 msgid "The same as the panel's"
 msgstr "Panelinkiyle aynı"
 
@@ -6434,7 +6501,7 @@ msgstr "Bağlantıyı düzenle"
 
 #: computes/templates/computes/host_base.html:36
 #: computes/templates/computes/host_base.html:42
-#: computes/templates/computes/list.html:125 computes/views.py:810
+#: computes/templates/computes/list.html:125 computes/views.py:811
 msgid "Remove from panel"
 msgstr "Panelden kaldır"
 
@@ -7443,6 +7510,35 @@ msgstr "Konuk mimarileri"
 msgid "Emulator"
 msgstr "Emülatör"
 
+#: computes/tools.py:21
+msgid ""
+"The host has a BMC, but neither ipmitool nor ipmiutil. Its sensors, event log"
+" and faults are not read, and its address cannot be found."
+msgstr ""
+"Sunucunun bir BMC'si var, ancak ne ipmitool ne de ipmiutil var. "
+"Algılayıcıları, olay günlüğü ve arızaları okunmaz, adresi de bulunamaz."
+
+#: computes/tools.py:22
+msgid ""
+"Without ipmitool the BMC's event log, chassis faults and firmware are not "
+"read."
+msgstr ""
+"ipmitool olmadan BMC'nin olay günlüğü, kasa arızaları ve ürün yazılımı "
+"okunmaz."
+
+#: computes/tools.py:23
+msgid ""
+"Without sensors (lm_sensors) the temperatures of the processors are not read."
+msgstr "sensors (lm_sensors) olmadan işlemci sıcaklıkları okunmaz."
+
+#: computes/tools.py:24
+msgid "Without smartctl the health of the host's disks is not read."
+msgstr "smartctl olmadan sunucu disklerinin sağlığı okunmaz."
+
+#: computes/tools.py:25
+msgid "Without ethtool the temperature of network modules is not read."
+msgstr "ethtool olmadan ağ modüllerinin sıcaklığı okunmaz."
+
 #: computes/validators.py:30
 msgid "Enter an IPv4 address or a host name, without a scheme, port or path"
 msgstr "Şema, port veya yol olmadan bir IPv4 adresi ya da sunucu adı girin"
@@ -7467,69 +7563,69 @@ msgstr ""
 "Sunucudaki /etc/default/molnheim-gstfsd içindeki GSTFSD_KEY değerinin 64 "
 "onaltılık karakterini girin"
 
-#: computes/views.py:241
+#: computes/views.py:242
 #, python-format
 msgid "The host did not answer within %(seconds)s seconds"
 msgstr "Sunucu %(seconds)s saniye içinde yanıt vermedi"
 
-#: computes/views.py:347
+#: computes/views.py:348
 #, python-format
 msgid "no active network %(names)s"
 msgstr "etkin %(names)s ağı yok"
 
-#: computes/views.py:349
+#: computes/views.py:350
 #, python-format
 msgid "no network filter %(names)s"
 msgstr "%(names)s ağ filtresi yok"
 
-#: computes/views.py:351
+#: computes/views.py:352
 #, python-format
 msgid "network filter %(names)s with other rules"
 msgstr "%(names)s ağ filtresinin kuralları farklı"
 
-#: computes/views.py:355
+#: computes/views.py:356
 #, python-format
 msgid "no secret %(names)s"
 msgstr "%(names)s secret'ı yok"
 
-#: computes/views.py:554
+#: computes/views.py:555
 #, python-format
 msgid "To be kept apart from %(names)s there"
 msgstr "Orada %(names)s ile ayrı tutulmalı"
 
-#: computes/views.py:580
+#: computes/views.py:581
 msgid "No other host has room for it"
 msgstr "Başka hiçbir sunucuda ona yer yok"
 
-#: computes/views.py:582
+#: computes/views.py:583
 msgid "Beside a VM it is to be kept apart from: no other host takes it"
 msgstr ""
 "Ayrı tutulması gereken bir sanal makinenin yanında: başka sunucu almıyor"
 
-#: computes/views.py:615
+#: computes/views.py:616
 msgid "Cluster automation settings saved."
 msgstr "Küme otomasyon ayarları kaydedildi."
 
-#: computes/views.py:710
+#: computes/views.py:711
 msgid "SSH and libvirt connected. No changes were saved."
 msgstr "SSH ve libvirt bağlantısı kuruldu. Değişiklik kaydedilmedi."
 
-#: computes/views.py:718
+#: computes/views.py:719
 #, python-format
 msgid "The host was saved, but the panel cannot connect to it: %(error)s"
 msgstr "Sunucu kaydedildi, ancak panel ona bağlanamıyor: %(error)s"
 
-#: computes/views.py:804
+#: computes/views.py:805
 #, python-format
 msgid "Host %(host)s removed from the panel"
 msgstr "%(host)s sunucusu panelden kaldırıldı"
 
-#: computes/views.py:811
+#: computes/views.py:812
 #, python-format
 msgid "Remove %(host)s from the panel?"
 msgstr "%(host)s panelden kaldırılsın mı?"
 
-#: computes/views.py:812
+#: computes/views.py:813
 #, python-format
 msgid ""
 "Its VMs keep running on the host and leave the panel. Their owners are kept "
@@ -8034,72 +8130,76 @@ msgid "No limit for unwritten data"
 msgstr "Yazılmamış veriler için sınır yok"
 
 #: instances/attention.py:42
+msgid "No tool to read the BMC"
+msgstr "BMC'yi okuyacak araç yok"
+
+#: instances/attention.py:43
 msgid "VMs that fit on no other host"
 msgstr "Başka hiçbir sunucuya sığmayan sanal makineler"
 
-#: instances/attention.py:43
+#: instances/attention.py:44
 msgid "To be kept on different hosts"
 msgstr "Farklı sunucularda tutulması gerekenler"
 
-#: instances/attention.py:44
+#: instances/attention.py:45
 msgid "Missing or overdue backup"
 msgstr "Eksik veya gecikmiş yedek"
 
-#: instances/attention.py:45
+#: instances/attention.py:46
 msgid "End day reached"
 msgstr "Son güne ulaşıldı"
 
-#: instances/attention.py:46 instances/fixes.py:140 instances/fixes.py:180
+#: instances/attention.py:47 instances/fixes.py:140 instances/fixes.py:180
 #: instances/forms.py:205 instances/rules.py:217
 #: instances/templates/create_instance_w2.html:417
 #: instances/templates/instances/settings_tab.html:543
 msgid "Guest agent"
 msgstr "Konuk ajanı"
 
-#: instances/attention.py:47
+#: instances/attention.py:48
 msgid "Disk to fix"
 msgstr "Düzeltilecek disk"
 
-#: instances/attention.py:48 instances/rules.py:228
+#: instances/attention.py:49 instances/rules.py:228
 msgid "Missing patches"
 msgstr "Eksik yamalar"
 
-#: instances/attention.py:49
+#: instances/attention.py:50
 msgid "Old snapshots"
 msgstr "Eski anlık görüntüler"
 
-#: instances/attention.py:50
+#: instances/attention.py:51
 msgid "Running with other settings than saved"
 msgstr "Kayıtlı olandan farklı ayarlarla çalışıyor"
 
-#: instances/attention.py:116
+#: instances/attention.py:117
 #: instances/templates/instances/notifications.html:71
-#: molnheim/common_tags.py:236 templates/attention_row.html:35
+#: molnheim/common_tags.py:246 templates/attention_row.html:38
 #: templates/fleet_tree.html:46
 msgid "Guest agent channel missing"
 msgstr "Konuk ajanı kanalı yok"
 
-#: instances/attention.py:116 instances/rules.py:426
+#: instances/attention.py:117 instances/rules.py:426
 #: instances/templates/instances/notifications.html:71
 #: instances/templates/instances/overview_summary.html:11
-#: molnheim/common_tags.py:236 templates/attention_row.html:35
+#: molnheim/common_tags.py:246 templates/attention_row.html:38
 #: templates/fleet_tree.html:46
 msgid "Guest agent not connected"
 msgstr "Konuk ajanı bağlı değil"
 
-#: instances/attention.py:120
+#: instances/attention.py:121
 msgid "Security patches missing"
 msgstr "Güvenlik yamaları eksik"
 
-#: instances/attention.py:120 templates/attention_row.html:17
+#: instances/attention.py:121 templates/attention_row.html:17
 msgid "Waits for a restart to use installed patches"
 msgstr "Kurulu yamaları kullanmak için yeniden başlatma bekliyor"
 
-#: instances/attention.py:122 templates/attention_row.html:32
+#: instances/attention.py:123 templates/attention_row.html:35
 msgid "Backup overdue"
 msgstr "Yedek gecikmiş"
 
-#: instances/attention.py:122 templates/attention_row.html:32
+#: instances/attention.py:123 templates/attention_row.html:35
 msgid "No usable backup"
 msgstr "Kullanılabilir yedek yok"
 
@@ -10038,7 +10138,7 @@ msgstr "Ayarlar değiştirilmedi"
 #: instances/remediation.py:89 instances/rule_views.py:37
 #: instances/templates/instances/notifications.html:82
 #: instances/templates/instances/notifications.html:93
-#: templates/attention_row.html:74 templates/health_rule.html:33
+#: templates/attention_row.html:78 templates/health_rule.html:33
 #: templates/health_rules.html:15 templates/tuning_checks.html:9
 msgid "Remediate"
 msgstr "Düzelt"
@@ -11578,7 +11678,7 @@ msgstr "Sanal makine oluştur"
 #: instances/templates/create_steps.html:16
 #: instances/templates/instances/wizard_controls.html:2
 #: instances/templates/instances/wizard_controls.html:3
-#: templates/attention_row.html:71
+#: templates/attention_row.html:75
 msgid "Review"
 msgstr "Gözden geçir"
 
@@ -12116,9 +12216,9 @@ msgstr "Profilinizden bir tane ekleyin."
 #: instances/templates/instances/acknowledge.html:3
 #: operations/templates/operations/job.html:111
 #: operations/templates/operations/jobs.html:108
-#: templates/attention_row.html:46 templates/attention_row.html:52
-#: templates/attention_row.html:57 templates/attention_row.html:59
-#: templates/attention_row.html:62 templates/attention_row.html:77
+#: templates/attention_row.html:49 templates/attention_row.html:55
+#: templates/attention_row.html:60 templates/attention_row.html:62
+#: templates/attention_row.html:65 templates/attention_row.html:81
 #: templates/tuning_checks.html:12
 msgid "Acknowledge"
 msgstr "Onayla"
@@ -13797,7 +13897,7 @@ msgid "Delete limit"
 msgstr "Sınırı sil"
 
 #: instances/templates/instances/notifications.html:8
-#: molnheim/common_tags.py:229
+#: molnheim/common_tags.py:239
 msgid ""
 "The running configuration of this virtual machine differs from its saved "
 "settings."
@@ -13812,7 +13912,7 @@ msgstr ""
 "sistemin içinden yeniden başlatmak yeterli değildir."
 
 #: instances/templates/instances/notifications.html:14
-#: templates/attention_row.html:79
+#: templates/attention_row.html:83
 msgid ""
 "Restart the VM? Its guest is asked to shut down and the VM starts with its "
 "saved settings. Nothing is forced."
@@ -13821,7 +13921,7 @@ msgstr ""
 "sanal makine kayıtlı ayarlarıyla başlar. Hiçbir şey zorlanmaz."
 
 #: instances/templates/instances/notifications.html:14
-#: templates/attention_row.html:79
+#: templates/attention_row.html:83
 msgid "Restart to use saved settings"
 msgstr "Kayıtlı ayarları kullanmak için yeniden başlat"
 
@@ -13850,7 +13950,7 @@ msgid "Keep running settings"
 msgstr "Çalışan ayarları koru"
 
 #: instances/templates/instances/notifications.html:39
-#: templates/attention_row.html:39
+#: templates/attention_row.html:42
 #, python-format
 msgid "Restarts %(when)s."
 msgstr "%(when)s yeniden başlar."
@@ -17528,7 +17628,7 @@ msgstr "Geri yükle"
 msgid "Backup targets"
 msgstr "Yedek hedefleri"
 
-#: molnheim/common_tags.py:218
+#: molnheim/common_tags.py:228
 #, python-format
 msgid "%(percent)s%%"
 msgstr "%%%(percent)s"
@@ -19727,7 +19827,7 @@ msgstr "%(time)s çalıştı"
 
 #: operations/templates/operations/job.html:153
 #: operations/templates/operations/job.html:171 templates/attention.html:45
-#: templates/attention_row.html:47 templates/attention_row.html:51
+#: templates/attention_row.html:50 templates/attention_row.html:54
 msgid "Resolve"
 msgstr "Çöz"
 
@@ -20360,7 +20460,7 @@ msgstr[0] "%(counter)s paketin daha yeni sürümü var"
 msgstr[1] "%(counter)s paketin daha yeni sürümü var"
 
 #: patches/templates/patches/card.html:7
-#: patches/templates/patches/index.html:45 templates/attention_row.html:56
+#: patches/templates/patches/index.html:45 templates/attention_row.html:59
 msgid "Show the patches"
 msgstr "Yamaları göster"
 
@@ -22375,7 +22475,7 @@ msgstr "Yeniden göster"
 msgid "Acknowledged host alarms"
 msgstr "Onaylanan sunucu alarmları"
 
-#: templates/attention.html:45 templates/attention_row.html:51
+#: templates/attention.html:45 templates/attention_row.html:54
 msgid ""
 "Close this alarm by hand, for example after replacing a disk or turning off "
 "its monitoring? If the condition is still there, the next reading opens a new"
@@ -22451,7 +22551,7 @@ msgstr ""
 "etkili olur ve ana makine yeniden başladığında korunur. Bu bulgu bir sonraki "
 "okumada kaybolur."
 
-#: templates/attention_row.html:26
+#: templates/attention_row.html:29
 #, python-format
 msgid ""
 "If it fails, %(counter)s of its %(all)s running VMs fits on no other host:"
@@ -22464,64 +22564,64 @@ msgstr[1] ""
 "Arızalanırsa çalışan %(all)s sanal makinesinden %(counter)s tanesi başka "
 "hiçbir sunucuya sığmaz:"
 
-#: templates/attention_row.html:29
+#: templates/attention_row.html:32
 #, python-format
 msgid "Together on %(host)s:"
 msgstr "%(host)s üzerinde birlikte:"
 
-#: templates/attention_row.html:32 vmbackups/templates/vmbackups/index.html:63
+#: templates/attention_row.html:35 vmbackups/templates/vmbackups/index.html:63
 #: vmbackups/templates/vmbackups/index.html:70
 msgid "Latest usable backup"
 msgstr "Son kullanılabilir yedek"
 
-#: templates/attention_row.html:32 vmbackups/templates/vmbackups/index.html:43
+#: templates/attention_row.html:35 vmbackups/templates/vmbackups/index.html:43
 #: vmbackups/templates/vmbackups/index.html:72
 msgid "No schedule"
 msgstr "Zamanlama yok"
 
-#: templates/attention_row.html:36
+#: templates/attention_row.html:39
 #, python-format
 msgid "Was needed until %(date)s. The panel shuts it down each day it runs."
 msgstr ""
 "%(date)s tarihine kadar gerekliydi. Panel, çalıştığı her gün onu kapatır."
 
-#: templates/attention_row.html:38
+#: templates/attention_row.html:41
 msgid "Oldest snapshot"
 msgstr "En eski anlık görüntü"
 
-#: templates/attention_row.html:38
+#: templates/attention_row.html:41
 msgid "A snapshot grows with every write and slows the disk."
 msgstr "Anlık görüntü her yazmada büyür ve diski yavaşlatır."
 
-#: templates/attention_row.html:50
+#: templates/attention_row.html:53
 msgid "Its VMs"
 msgstr "Sanal makineleri"
 
-#: templates/attention_row.html:54
+#: templates/attention_row.html:57
 msgid "Forecast"
 msgstr "Tahmin"
 
-#: templates/attention_row.html:61
+#: templates/attention_row.html:64
 msgid "See why"
 msgstr "Nedenini gör"
 
-#: templates/attention_row.html:66 vmbackups/templates/vmbackups/index.html:76
+#: templates/attention_row.html:70 vmbackups/templates/vmbackups/index.html:76
 msgid "Back up"
 msgstr "Yedekle"
 
-#: templates/attention_row.html:68
+#: templates/attention_row.html:72
 msgid "Keep 30 days more"
 msgstr "30 gün daha sakla"
 
-#: templates/attention_row.html:69
+#: templates/attention_row.html:73
 msgid "Delete…"
 msgstr "Sil…"
 
-#: templates/attention_row.html:80
+#: templates/attention_row.html:84
 msgid "See the differences"
 msgstr "Farkları gör"
 
-#: templates/attention_row.html:82 templates/tuning_checks.html:11
+#: templates/attention_row.html:86 templates/tuning_checks.html:11
 msgid "Later"
 msgstr "Sonra"
 

@@ -67,7 +67,9 @@
             {% bootstrap_field form.gstfsd_key %}
             {% bootstrap_field form.bmc_address %}
             <div class="row g-2"><div class="col-sm-6">{% bootstrap_field form.bmc_login %}</div><div class="col-sm-6">{% bootstrap_field form.bmc_password %}</div></div>
-            <div class="d-flex flex-wrap align-items-center gap-2"><button type="button" class="btn btn-sm btn-outline-primary" id="try-bmc" data-url="{% url 'try_bmc' %}{% if form.instance.pk %}?host={{ form.instance.pk }}{% endif %}" data-lost="{% trans 'The panel does not answer. Try again.' %}">{% trans "Test the BMC" %}</button><span class="small" id="bmc-answer" role="status"></span></div>
+            <div class="d-flex flex-wrap align-items-center gap-2"><button type="button" class="btn btn-sm btn-outline-secondary" id="find-bmc" data-kinds="2" data-url="{% url 'find_bmc' %}"{% if no_ipmi %} data-without disabled{% endif %} title="{% trans 'Asks the host over SSH, with ipmitool or ipmiutil' %}">{% trans "Find it through the host" %}</button><button type="button" class="btn btn-sm btn-outline-primary" id="try-bmc"{% if not panel_ipmi %} disabled{% endif %} data-url="{% url 'try_bmc' %}{% if form.instance.pk %}?host={{ form.instance.pk }}{% endif %}" data-lost="{% trans 'The panel does not answer. Try again.' %}">{% trans "Test the BMC" %}</button><span class="small" id="bmc-answer" role="status"></span></div>
+            {% if no_ipmi %}<p class="small text-warning-emphasis mt-2 mb-0">{% trans "The host has neither ipmitool nor ipmiutil. Install one of them, or write the address yourself." %}</p>{% endif %}
+            {% if not panel_ipmi %}<p class="small text-warning-emphasis mt-2 mb-0">{% trans "The panel itself has no ipmitool, so it can neither test a BMC nor switch a host's power. Its container image has it." %}</p>{% endif %}
         </div>
     </details>
     {% if checked %}<p class="text-break mt-3 mb-0">{{ checked.name }} · <code>{{ checked.fingerprint|default:"—" }}</code></p>{% endif %}

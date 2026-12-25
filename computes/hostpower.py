@@ -226,6 +226,25 @@ def try_bmc(request):
     return JsonResponse({"ok": True, "text": _("The BMC answers: the host is switched on.") if state == bmc.ON else _("The BMC answers: the host is switched off.")})
 
 
+@never_cache
+@sensitive_post_parameters()
+@superuser_only
+@require_POST
+def find_bmc(request):
+    """The address of the BMC of the host written in the form, as the host itself tells it; nothing is saved."""
+    if request.POST.get("type") != str(CONN_SSH):
+        return JsonResponse({"ok": False, "text": _("Only a host reached over SSH can be asked.")})
+    host = Compute(name=_("the host"), hostname=request.POST.get("hostname", "").strip(), login=request.POST.get("login", "").strip())
+    try:
+        address, dhcp, names = bmc.find(host)
+    except OperationError as err:
+        return JsonResponse({"ok": False, "text": error_text(request, err)})
+    text = _("The host's BMC has the address %(address)s. Write its password: no BMC tells that.") % {"address": address}
+    if dhcp:
+        text += " " + _("It got the address by DHCP: give it a fixed one, or it may change.")
+    return JsonResponse({"ok": True, "text": text, "address": address, "login": "ADMIN" if "ADMIN" in names else names[0] if names else ""})
+
+
 def forget_late(host, sample_at):
     """The host answers though it was switched off by the panel: it was started by hand."""
     if host.off_since and sample_at - host.off_since > timedelta(seconds=GOES):

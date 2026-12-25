@@ -1,6 +1,7 @@
 # Modified for Molnheim.
 import json
 import logging
+import shutil
 import threading
 import time
 from collections import Counter
@@ -47,7 +48,7 @@ from vrtManager.storage import wvmStorages
 from computes.forms import HostForm
 from computes.models import ENDPOINT, Compute, Tag
 
-from . import diagnostics, hardware, utils
+from . import diagnostics, hardware, tools, utils
 
 logger = logging.getLogger(__name__)
 
@@ -691,7 +692,7 @@ def balance(request):
 
 
 def show_form(request, form, **context):
-    return render(request, "computes/form.html", {"form": form, "form_kinds": form.kinds, **form.placements(), **context})
+    return render(request, "computes/form.html", {"form": form, "form_kinds": form.kinds, "no_ipmi": tools.no_ipmi(form.instance), "panel_ipmi": shutil.which("ipmitool"), **form.placements(), **context})
 
 
 def test_connection(request, form):

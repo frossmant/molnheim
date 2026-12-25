@@ -5,6 +5,7 @@
       {% for fault in told.faults %}<p class="alert alert-warning">{{ fault|alarm_words }}</p>{% endfor %}
       {% for text in sensors.problems %}<p class="alert alert-warning">{{ text|alarm_words }}</p>{% endfor %}
       {% if told.error %}<p class="alert alert-warning">{{ told.error|alarm_words }}</p>{% endif %}
+      {% missing_tools told as lacks %}{% if lacks.rows %}<div class="alert alert-warning"><ul class="mb-0 ps-3">{% for row in lacks.rows %}<li>{{ row.text }}</li>{% endfor %}</ul>{% if lacks.command %}<div class="mt-2">{% trans "Run on the host as root:" %} <code class="user-select-all">{{ lacks.command }}</code></div>{% endif %}</div>{% endif %}
       {% if sensors.groups %}
       <div class="table-responsive"><table class="table table-sm">
         <thead><tr><th scope="col">{% trans "Sensor" %}</th><th scope="col">{% trans "Reading" %}</th><th scope="col">{% trans "Limit" %}</th><th scope="col">{% trans "Status" %}</th></tr></thead>

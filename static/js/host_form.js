@@ -6,7 +6,7 @@
         const chosen = form.querySelector('input[name=type]:checked')?.value;
         for (const part of form.querySelectorAll('[data-kinds]')) {
             part.hidden = !part.dataset.kinds.split(' ').includes(chosen);
-            if (part.matches('button')) part.disabled = part.hidden;
+            if (part.matches('button')) part.disabled = part.hidden || part.hasAttribute('data-without');
         }
         login.querySelector('label').textContent = chosen === '2' ? login.dataset.loginSsh : login.dataset.login;
     }
@@ -37,22 +37,45 @@
     site.addEventListener('change', places);
     places();
 
-    const tryBmc = document.getElementById('try-bmc'), answer = document.getElementById('bmc-answer');
-    tryBmc.addEventListener('click', async () => {
+    const tryBmc = document.getElementById('try-bmc'), findBmc = document.getElementById('find-bmc'), answer = document.getElementById('bmc-answer');
+    async function ask(button, names) {
         const body = new FormData();
-        for (const name of ['csrfmiddlewaretoken', 'bmc_address', 'bmc_login', 'bmc_password']) body.append(name, form.elements[name].value);
-        tryBmc.disabled = true;
+        for (const name of names) body.append(name, form.elements[name].value);
+        button.disabled = true;
         answer.textContent = '…';
         answer.className = 'small';
         let told = {ok: false, text: tryBmc.dataset.lost};
         try {
-            const response = await fetch(tryBmc.dataset.url, {method: 'POST', body});
+            const response = await fetch(button.dataset.url, {method: 'POST', body});
             if (response.ok) told = await response.json();
         } catch { /* told as not answering */ }
         answer.textContent = told.text;
         answer.className = `small ${told.ok ? 'text-success-emphasis' : 'text-danger-emphasis'}`;
-        tryBmc.disabled = false;
-    });
+        button.disabled = false;
+        return told;
+    }
+    tryBmc.addEventListener('click', () => ask(tryBmc, ['csrfmiddlewaretoken', 'bmc_address', 'bmc_login', 'bmc_password']));
+    async function findIt(alone) {
+        const told = await ask(findBmc, ['csrfmiddlewaretoken', 'type', 'hostname', 'login']);
+        if (!told.ok) return;
+        const address = form.elements.bmc_address, login = form.elements.bmc_login;
+        if (alone && address.value) return;  // written meanwhile
+        if (address.value.trim() !== told.address) address.value = told.address;
+        if (!login.value && told.login) login.value = told.login;
+        if (!alone && !form.elements.bmc_password.value) form.elements.bmc_password.focus();
+    }
+    findBmc.addEventListener('click', () => findIt(false));
+    // by itself too, once for each host address, when the fields are looked at and the address is not written yet
+    const more = findBmc.closest('details'), asked = new Set();
+    function findAlone() {
+        const host = form.elements.hostname.value.trim();
+        if (!more.open || findBmc.disabled || findBmc.hidden || !host || form.elements.bmc_address.value || asked.has(host)) return;
+        asked.add(host);
+        findIt(true);
+    }
+    more.addEventListener('toggle', findAlone);
+    form.elements.hostname.addEventListener('change', findAlone);
+    findAlone();
 
     if (document.body.hasAttribute('data-panel')) document.getElementById('host-cancel').addEventListener('click', event => {
         event.preventDefault();

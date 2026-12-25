@@ -6,6 +6,7 @@ from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
 
+from computes import bmc
 from computes import hostpower
 from computes.models import Compute
 from instances.models import HostAlarm
@@ -78,3 +79,26 @@ class HostPowerTests(TestCase):
             self.assertEqual(state.call_args.args[0].bmc_password, "s3cret")
         with patch("computes.hostpower.bmc.state", side_effect=OperationError("The BMC of %(host)s does not answer", host="x")):
             self.assertIn("does not answer", self.client.post(url, {"bmc_address": "192.0.2.101", "bmc_login": "ADMIN"}).json()["text"])
+
+    def test_the_host_tells_the_address_of_its_bmc(self):
+        tool = ("@ipmitool\nSet in Progress         : Set Complete\nIP Address Source       : DHCP Address\nIP Address              : 192.0.2.101\nSubnet Mask             : 255.255.255.0\n"
+                "Default Gateway IP      : 192.0.2.1\nID  Name\t     Callin  Link Auth\tIPMI Msg   Channel Priv Limit\n1                    false   false      true       ADMINISTRATOR\n"
+                "2   ADMIN            true    false      true       ADMINISTRATOR\n3   guest one        true    false      true       USER\n")
+        util = "@ipmiutil\nLan Param(3) IP address: 192 0 2 102 \nLan Param(4) IP addr src: 01 : Static\nUser Access(chan1,user2): 0f 02 01 14 : IPMI, Admin  (root)\n"
+        self.assertEqual(bmc.told(tool), ("192.0.2.101", True, ["ADMIN"]))
+        self.assertEqual(bmc.told(util), ("192.0.2.102", False, ["root"]))
+        self.assertEqual(bmc.told("IP Address              : 0.0.0.0\nLan Param(3) IP address: 0 0 0 0 \n"), (None, False, []))
+        url, form = reverse("find_bmc"), {"type": "2", "hostname": "192.0.2.1", "login": "root"}
+        with patch("computes.bmc.subprocess.run") as run:
+            run.return_value.returncode, run.return_value.stdout = 0, tool.encode()
+            said = self.client.post(url, form).json()
+            self.assertEqual((said["ok"], said["address"], said["login"], "DHCP" in said["text"]), (True, "192.0.2.101", "ADMIN", True))
+            self.assertIn("root", run.call_args.args[0])
+            run.return_value.stdout = b"@none\n"
+            self.assertIn("neither", self.client.post(url, form).json()["text"])
+            run.return_value.returncode = 255
+            self.assertIn("Test SSH connection", self.client.post(url, form).json()["text"])
+            run.reset_mock()
+            self.assertFalse(self.client.post(url, {**form, "type": "1"}).json()["ok"])
+            self.assertFalse(self.client.post(url, {**form, "hostname": "-oProxyCommand=x"}).json()["ok"])
+            run.assert_not_called()

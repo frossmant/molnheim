@@ -21,6 +21,9 @@
         <details class="small"><summary>{% trans "How to set a limit" %}</summary>
             <p class="my-1">{% trans "Run this on the host as root. It works at once, without a restart, and is kept when the host restarts. This finding goes away at the next reading." %}</p>
             <pre class="border rounded p-2 mb-0 user-select-all">{{ writeback_commands }}</pre></details>
+    {% elif item.kind == "tools" %}
+        <a class="fw-semibold" href="{% url 'compute_diagnostics' row.host.pk %}">{{ row.host.name }}</a>
+        <div class="small">{{ row.text }}{% if row.command %} {% trans "Run on the host as root:" %} <code class="user-select-all">{{ row.command }}</code>{% endif %}</div>
     {% elif item.kind == "loss" %}
         <a class="fw-semibold" href="{% url 'overview' row.host.pk %}">{{ row.host.name }}</a>
         <div class="small">{% blocktrans count counter=row.stuck|length with all=row.all %}If it fails, {{ counter }} of its {{ all }} running VMs fits on no other host:{% plural %}If it fails, {{ counter }} of its {{ all }} running VMs fit on no other host:{% endblocktrans %} {{ row.stuck|join:", "|truncatechars:200 }}</div>
@@ -60,6 +63,7 @@
     {% elif item.kind == "loss" %}
         <a class="btn btn-sm btn-outline-primary" href="{% url 'host_failure' row.host.pk %}" data-own-panel="{% trans 'Host' %}">{% trans "See why" %}</a>
         <form method="post" action="{% url 'acknowledge_many' 'loss' %}">{% csrf_token %}<input type="hidden" name="id" value="{{ row.host.pk }}"><button class="btn btn-sm btn-outline-secondary">{% trans "Acknowledge" %}</button></form>
+    {% elif item.kind == "tools" %}
     {% elif item.kind == "together" %}
         <a class="btn btn-sm btn-outline-primary" href="{% url 'balance' %}?site={{ row.rule.cluster.datacenter|urlencode }}&amp;customer={{ row.rule.cluster.customer|urlencode }}&amp;cluster={{ row.rule.cluster.name|urlencode }}">{% trans "Balance" %}</a>
     {% elif item.kind == "unprotected" %}

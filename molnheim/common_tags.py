@@ -173,6 +173,16 @@ def rate(value):
 
 
 @register.simple_tag
+def missing_tools(hardware):
+    """The programs the host lacks for its hardware to be read (computes.tools), and what installs them."""
+    from computes import tools
+
+    has = (hardware or {}).get("tools")
+    rows = tools.missing(has)
+    return {"rows": rows, "command": tools.command(rows, has) if rows else ""}
+
+
+@register.simple_tag
 def in_wastebasket(user):
     """How many deleted VMs the user could put back."""
     from instances.wastebasket import seen_by

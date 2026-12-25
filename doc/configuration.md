@@ -337,6 +337,8 @@ On **Infrastructure → Cluster → Balance**, an administrator can enable each 
 
 **Power** on a host's page shuts a host down or restarts it, once it is in maintenance and no VM runs on it. It goes over SSH, and the SSH user must be allowed to. A host with a BMC can be switched on there too, and asked to shut down if SSH does not do it. A host switched off this way opens no alarm. There is no schedule for it.
 
+**Find it through the host** in the host's form asks the host over SSH, with `ipmitool` or `ipmiutil`, for the address and the login of its BMC. This also happens by itself when you open **Advanced** and no address is written. The password you write yourself: a BMC does not tell it. The panel still talks to the BMC over the network, because a host that is off or has failed cannot be asked. For that it uses its own `ipmitool`, so switching the power does not need the tools on the host. Give a BMC with an address from DHCP a fixed one.
+
 **Test the BMC** in the host's form tells whether the address, login and password work before you save.
 
 #### If a host fails
@@ -368,7 +370,7 @@ Install the tools on the KVM hosts. The configured SSH user needs permission to 
 
 Turn it on for each host under **Administration → Settings → Monitoring → Hardware of the hosts**, or on the host's form. An update from a version that used `MOLNHEIM_HARDWARE_HOSTS` turns it on for the hosts named there; the variable is not read after that. `MOLNHEIM_TEMPERATURE_THRESHOLD` in `.env` sets the limit of the temperatures.
 
-Use **Dashboard → Host health → Hardware sensors** or the host’s **Diagnostics** page. Alternatively, run `docker compose exec molnheim molnheim hosts hardware kvm01` to see the last sample. Allow one sampling interval. A missing tool or insufficient permissions can leave readings unavailable.
+Use **Dashboard → Host health → Hardware sensors** or the host’s **Diagnostics** page. Alternatively, run `docker compose exec molnheim molnheim hosts hardware kvm01` to see the last sample. Allow one sampling interval. The probe also tells which tools the host has. **Diagnostics** names those that are missing, what is not read without them and the command that installs them. A host that has a BMC but neither `ipmitool` nor `ipmiutil` is listed under **Health → Needs attention** too, and the button that finds its BMC's address is off. Insufficient permissions can leave readings unavailable as well.
 
 - `sensors` supplies CPU, chipset, adapter and drive temperatures, fans and voltages.
 - `ethtool -m` supplies the temperature of each network module (SFP+, QSFP) that measures itself, and the limit the module gives. It needs root. The host's **Interfaces** page shows it too. Copper cables usually have no reading.

@@ -108,6 +108,14 @@ class EmailEnvTestCase(SimpleTestCase):
             "EMAIL_HOST_PASSWORD": "secret", "EMAIL_USE_TLS": False,
         })
 
+    def test_the_encryption(self):
+        names = ["EMAIL_USE_TLS", "EMAIL_USE_SSL", "EMAIL_PORT", "EMAIL_VERIFY_CERTIFICATE"]
+        for env, wanted in (({}, (True, False, 587, True)), ({"EMAIL_SECURITY": "none"}, (False, False, 25, True)), ({"EMAIL_SECURITY": "TLS"}, (False, True, 465, True)),
+                            ({"EMAIL_SECURITY": "starttls", "EMAIL_VERIFY": "0"}, (True, False, 587, False)), ({"EMAIL_USE_TLS": "0"}, (False, False, 587, True)),
+                            ({"EMAIL_SECURITY": "tls", "EMAIL_PORT": "2465"}, (False, True, 2465, True))):
+            found = load_settings(env, names)
+            self.assertEqual(tuple(found[name] for name in names), wanted, env)
+
     def test_the_sender_is_the_smtp_account_unless_set(self):
         self.assertEqual(load_settings({}, ["DEFAULT_FROM_EMAIL"])["DEFAULT_FROM_EMAIL"], "webmaster@localhost")
         env = {"EMAIL_HOST_USER": "molnheim@example.com"}

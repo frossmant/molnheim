@@ -10,6 +10,8 @@ $parts = [
         'hardware' => ['The hardware', 'Temperatures, fans, disks, arrays and network ports of a host, with what warns first.', 'The Diagnostics page of a host with its sensors, disks and disk arrays'],
         'forecast' => ['Resource forecast', 'Where processors, memory, storage and network are heading, from the whole fleet down to one host or VM.', 'A graph of the storage used with a dashed line for the months to come'],
         'map' => ['The network map', 'Which ports carry which networks and VLANs, and which VMs are on them.', 'Lines from the ports of three hosts through networks and VLANs to virtual machines'],
+        'usage' => ['Usage and cost', 'What the VMs of each organization had in a month, at your own prices. As a table, on paper, as CSV, by e-mail on the first of the month or through the API.', 'A table with the processors, memory, storage, backups and amount of three organizations'],
+        'saving' => ['Power saving', 'Hosts that the others can do without are shut down at quiet times and switched on again in the morning. You see the hours and the kWh saved.', 'The power saving of a cluster with its times, evenings and what it saved this month'],
     ],
     'Look after the machines' => [
         'list' => ['All virtual machines', 'By host or in one list, with the CPU, memory and disk each uses now.', 'The list of virtual machines beside the inventory, with their CPU, memory and disk use'],
@@ -18,6 +20,8 @@ $parts = [
         'remediate' => ['A fix before it is made', 'You see the old and the new value, and what to know about the guest first.', 'The change of a network card from e1000 to VirtIO, at the side of the Health page'],
         'patches' => ['Missing patches', 'What SUSE Multi-Linux Manager or Uyuni knows of your machines. Choose some and install, with a snapshot taken first.', 'The Patches page with three virtual machines chosen for installation'],
         'rules' => ['Rules of your own', 'Change what the Health page looks for, turn a rule off, or write one for your own setup.', 'The list of health rules, each with a switch, a severity and its fix'],
+        'services' => ['Services that answer', 'The panel opens a web page, a port or a certificate in a VM itself, and tells you when it fails and when it is back.', 'A list of seven service checks, one of which does not answer and one whose certificate ends soon'],
+        'import' => ['From VMware', 'Choose an OVA, an OVF or a VMDK in a storage pool. You see what it holds and can change it before the VM is made.', 'The form to make a virtual machine of an OVA file'],
     ],
     'Keep them safe' => [
         'backups' => ['Backups of a cluster', 'Back up one VM or several from the list, or put them on a schedule.', 'The virtual machines of a cluster with their restore points and a Back up button each'],
@@ -27,7 +31,7 @@ $parts = [
         'power' => ['Power cuts', 'What a UPS shuts down and when, and the order in which the VMs start again.', 'Two UPSes with their batteries and hosts, and the start order of the virtual machines'],
         'failure' => ['A host that failed', 'Where each of its VMs can start instead, once its power is off.', 'The page of a failed host with another host chosen for each of its virtual machines'],
         'notifications' => ['Where events go', 'As many targets as you need, each with its own events.', 'Four notification targets: e-mail, Rocket.Chat, syslog and SNMP'],
-        'rocketchat' => ['Which events go there', 'A name and a channel, then your choice of 39 events, for all hosts or only some clusters or tags.', 'The settings of a Rocket.Chat target'],
+        'rocketchat' => ['Which events go there', 'A name and a channel, then your choice of 42 events, for all hosts or only some clusters or tags.', 'The settings of a Rocket.Chat target'],
     ],
     'Run the panel' => [
         'administration' => ['Administration', 'All of it in one place, at the side of the page you are on.', 'The settings of the panel, open at the side of the dashboard'],

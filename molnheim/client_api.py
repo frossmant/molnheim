@@ -7,8 +7,9 @@ from django.utils import timezone
 from django.utils.decorators import method_decorator
 from django.views.decorators.cache import never_cache
 from django.views.decorators.debug import sensitive_post_parameters
-from drf_spectacular.utils import extend_schema
+from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import serializers
+from rest_framework.exceptions import ValidationError
 from rest_framework.permissions import BasePermission
 from rest_framework.renderers import JSONRenderer
 from rest_framework.response import Response
@@ -55,6 +56,20 @@ class Dashboard(ClientView):
             data["events"] = [{"at": at, "subject": subject, "detail": detail, "warning": warning}
                               for _kind, at, subject, detail, warning, _job in data["events"][:25]]
         return Response(data)
+
+
+class Usage(AdminView):
+    @extend_schema(parameters=[OpenApiParameter("month", str, description="As 2026-12; this month without it"),
+                               OpenApiParameter("organization", str, description="Only its VMs")], responses=dict)
+    def get(self, request):
+        """What each VM was given in a month, on the mean of the days counted, and what it costs at the panel's prices."""
+        from instances.usage_report import as_data, month_of
+
+        text = request.query_params.get("month", "")
+        first = month_of(text)
+        if text and f"{first:%Y-%m}" != text:
+            raise ValidationError({"month": "Give a month that is not in the future, as 2026-12"})
+        return Response(as_data(first, request.query_params.get("organization")))
 
 
 class MonitorHosts(BasePermission):

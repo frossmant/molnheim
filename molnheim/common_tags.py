@@ -77,6 +77,7 @@ BACKUP_PAGES = {
 PANELS = [
     (gettext_lazy("Restore"), {"vmbackups:restore", "vmbackups:restore_over", "vmbackups:restore_disk", "vmbackups:browse"}),
     (gettext_lazy("Job"), {"operations:job"}),
+    (gettext_lazy("Service checks"), {"instances:services"}),
     (gettext_lazy("Host"), {"compute_diagnostics", "compute_live", "compute_sensor", "host_failure", "host_power", "bulk_migrate", "compute_delete"}),
     (gettext_lazy("Profile"), {f"accounts:{name}" for name in (
         "profile", "change_password", "otp_enroll", "api_token_create", "api_token_created", "api_token_delete", "ssh_key_create", "ssh_key_delete")}),

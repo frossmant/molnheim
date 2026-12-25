@@ -15,6 +15,9 @@
     {% elif item.kind == "patches" %}
         {% if not of_vm %}<a class="fw-semibold" href="{% if row.instance %}{% url 'instances:instance' row.instance.pk %}{% else %}{% url 'overview' row.compute.pk %}{% endif %}">{% firstof row.instance.name row.compute.name %}</a>{% if row.instance %} <span class="health-place">{{ row.host.name }}</span>{% endif %}{% endif %}
         <div class="small">{% if row.security %}{% blocktrans count counter=row.security %}{{ counter }} security patch missing{% plural %}{{ counter }} security patches missing{% endblocktrans %}{% if row.reboot %} · {% endif %}{% endif %}{% if row.reboot %}{% trans "Waits for a restart to use installed patches" %}{% endif %}</div>
+    {% elif item.kind == "services" %}
+        <a class="fw-semibold" href="{% url 'instances:services' row.instance_id %}" data-own-panel="{% trans 'Service checks' %}">{{ row.name }}</a> {% if not of_vm %}<span class="health-place">{{ row.instance.name }}</span>{% endif %}
+        <div class="small">{{ row.said|words }}{% if row.since %} · {{ row.since|when }}{% endif %}</div>
     {% elif item.kind == "unwritten" %}
         <a class="fw-semibold" href="{% url 'overview' row.host.pk %}">{{ row.host.name }}</a>
         <div class="small">{{ item.name }} · {% blocktrans with size=row.most|binary_size %}Up to {{ size }} written to NFS storage can wait in the host's memory. Large writes, such as a backup, can then keep libvirt from answering for minutes.{% endblocktrans %}</div>
@@ -71,6 +74,8 @@
     {% elif item.kind == "expired" %}
         <form class="attention-actions" method="post" action="{% url 'instances:set_expiry' row.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-secondary" name="days" value="30">{% trans "Keep 30 days more" %}</button></form>
         <a class="btn btn-sm btn-outline-danger" href="{% url 'instances:destroy' row.pk %}">{% trans "Delete…" %}</a>
+    {% elif item.kind == "services" %}
+        <a class="btn btn-sm btn-outline-primary" href="{% url 'instances:services' row.instance_id %}" data-own-panel="{% trans 'Service checks' %}">{% trans "Review" %}</a>
     {% elif item.kind == "agents" %}
         <a class="btn btn-sm btn-outline-primary" data-vm-panel="{{ row.name }}" href="{% url 'instances:instance' row.pk %}#vm-notifications">{% trans "Review" %}</a>
         {% include "instances/acknowledge.html" with vm=row sign=row.agent_signature %}

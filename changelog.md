@@ -4,6 +4,13 @@
 
 ### Fixes
 
+- Set the mail server in the panel or in `.env`, without encryption, with STARTTLS or with TLS, and send a test.
+- Check a web page, a port or a certificate in a VM, and tell when it fails and when it is back.
+- Mail last month's usage report on the first of each month, and read it through the API.
+- Show what power saving saved in hours, kWh and money.
+- Show a sleeping host as sleeping, and mark backups planned while it sleeps in The week ahead.
+- Replace a host's changed key in its form, with the old and the new one side by side.
+- Import from VMware from the New VM menu and from a file in a storage pool.
 - Encrypt the stored passwords of hosts, BMCs, patch servers and notification targets.
 - Find the address and login of a host's BMC through the host itself, and test it, in the host's form.
 - Shut down, restart or switch on a host in maintenance.

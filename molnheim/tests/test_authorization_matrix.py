@@ -135,6 +135,7 @@ VIEW_VM = SEE_VM | {  # with the details right, which every owner had
     "instances:nic_addresses",
     "instances:stats",
     "instances:usage",
+    "instances:services",
     "instances:osinfo",
 }
 MEDIA = {"instances:console_media", "instances:set_console_media"}

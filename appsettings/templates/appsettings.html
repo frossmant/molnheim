@@ -8,6 +8,7 @@
 {% block content %}
 <div class="page-flat">
 {% trans title as group_title %}
+{% if mail_form %}{% include "mail_relay.html" %}{% else %}
 <form method="post">{% csrf_token %}
 {% if selected == "general" %}
 <section class="card mb-3" id="appearance" aria-labelledby="appearance-heading">
@@ -78,7 +79,7 @@
         {# Save first: Enter in a field saves #}
         <button type="submit" class="btn btn-primary">{% blocktrans %}Save {{ group_title }}{% endblocktrans %}</button>
     </div>
-</form>
+</form>{% endif %}
 {% if ssh_hosts %}
 <section class="card mb-3" id="hardware" aria-labelledby="hardware-heading">
     <div class="card-header"><h2 class="h5 mb-0" id="hardware-heading">{% trans "Hardware of the hosts" %}</h2></div>
@@ -95,3 +96,4 @@
 {% endif %}
 </div>
 {% endblock %}
+{% block script %}{% if mail_form %}{% load static %}<script src="{% static 'js/mail_relay.js' %}"></script>{% endif %}{% endblock %}

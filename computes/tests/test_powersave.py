@@ -8,7 +8,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from computes import powersave
-from computes.models import Cluster, Compute, PowerSaving
+from computes.models import Cluster, Compute, HostRest, PowerSaving
 from instances.models import Instance, PowerSchedule
 from operations.models import Alert, NotifyTarget, Operation
 from operations.utils import words
@@ -48,7 +48,7 @@ class SavingTests(TestCase):
         proxy.wvm.listAllDomains.return_value = []
         self.proxy = proxy
         for patcher in (patch.object(Compute, "proxy", proxy),
-                        patch("computes.powersave.timezone.now", side_effect=lambda: self.now), patch("computes.views.read_hosts"),
+                        patch("computes.powersave.timezone.now", side_effect=lambda: self.now), patch("computes.views.read_hosts", side_effect=self.read),
                         patch("computes.views.read_fleet", side_effect=self.fleet), patch("computes.patch_rounds.leave", side_effect=lambda host, user: self.leave(host)),
                         patch("computes.jobs.Migrations.validate"), patch("operations.utils.concurrency", return_value=4), patch("computes.hostpower.refuse"),
                         patch("computes.bmc.state", return_value="on"), patch("computes.automation.pressure", side_effect=lambda host, now: self.full)):
@@ -57,6 +57,11 @@ class SavingTests(TestCase):
         me = self
         self.enterContext(patch.object(Compute, "status", property(lambda host: host.pk in me.up)))
         self.leave = lambda host: ([(self.vm.pk, self.b.pk)] if host.pk == self.a.pk else [], [])
+
+    @staticmethod
+    def read(hosts, attention=False):
+        for host in hosts:
+            host.read_uuid = host.shown_capacity = host.shown_needs = host.attention = host.needs = None
 
     def fleet(self, cluster):
         hosts = {host.pk: host for host in Compute.objects.order_by("name")}
@@ -180,6 +185,55 @@ class SavingTests(TestCase):
         fleet[2][0].info = [5, 0, 0, 1]
         with self.assertRaises(powersave.No):
             powersave.sleeper(self.row, self.a, [self.b], fleet, at(1, 6))
+
+    def test_a_sleeping_host_is_no_fault(self):
+        self.asleep()
+        Compute.objects.filter(pk=self.a.pk).update(off_since=self.now)
+        host = Compute.objects.get(pk=self.a.pk)
+        self.assertEqual(host.off_text, "Off to save power, until 06:00")
+        page = self.client.get(reverse("computes") + "?site=S&customer=C&cluster=lab")
+        self.assertContains(page, "Off to save power, until 06:00")
+        self.assertNotContains(page, "table-warning")
+        self.assertNotContains(page, "Maintenance requested")
+        self.assertNotContains(self.client.get(reverse("overview", args=[host.pk])), "cannot reach this host")
+        PowerSaving.objects.update(asleep=[])
+        self.assertEqual(str(Compute.objects.get(pk=self.a.pk).off_text), "Switched off")
+        self.assertIsNone(Compute.objects.get(pk=self.b.pk).off_text)
+
+    def test_the_week_shows_it(self):
+        from instances.models import VMSample
+        from operations.week import meet, planned
+        idle = Instance.objects.create(compute=self.b, name="off", uuid="u2")
+        VMSample.objects.create(instance=self.vm, at=self.now, cpu=1)
+        days = [at(0, 0).date() + timedelta(days=number) for number in range(7)]
+        PowerSaving.objects.update(weekdays="01")
+        rows = [row for row in planned(at(0, 0), days) if row["kind"] == "saving"]
+        self.assertEqual([(row["start"], row["end"], row["vms"]) for row in rows], [(at(0, 22), at(1, 6), {idle.pk}), (at(1, 22), at(2, 6), {idle.pk})])
+        backup = {"title": "Nightly", "start": at(0, 23), "end": at(1, 0), "vms": {idle.pk, self.vm.pk}, "target": 1}
+        meet([rows[0], backup])
+        self.assertEqual(backup["clash"], ["Power saving"])
+        self.assertContains(self.client.get(reverse("operations:week")), "week-saving")
+
+    def test_what_it_saves(self):
+        from instances.models import HostSample
+        for watts in (100, 140):
+            HostSample.objects.create(compute=self.a, at=self.now - timedelta(hours=1), online=True, hardware={"readings": [
+                {"unit": "W", "value": watts}, {"unit": "W", "value": 40}, {"unit": "°C", "value": 300}]})
+        self.asleep()
+        rest = HostRest.objects.get()
+        self.assertEqual((rest.watts, rest.ended), (120, None))
+        self.now = at(1, 6, 1)
+        self.go()
+        self.end("host.power")
+        self.up.add(self.a.pk)
+        self.go()
+        self.assertIsNotNone(HostRest.objects.get().ended)
+        HostRest.objects.update(began=at(0, 22), ended=at(1, 6))
+        HostRest.objects.create(compute=self.b, began=at(0, 22), ended=at(1, 8))
+        self.row.kwh_price = 2
+        self.assertEqual(powersave.saved(self.row, [self.a, self.b], at(0, 0)), {"hours": 18, "kwh": 1, "cost": 1.92, "known": False})
+        self.row.watts = 50
+        self.assertEqual(powersave.saved(self.row, [self.a, self.b], at(1, 0)), {"hours": 14, "kwh": 1, "cost": 2.24, "known": True})
 
     def test_the_settings(self):
         page = reverse("balance") + "?site=S&customer=C&cluster=lab"

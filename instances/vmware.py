@@ -13,7 +13,7 @@ from shlex import quote
 from django import forms
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied, ValidationError
-from django.shortcuts import get_object_or_404, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy, gettext_noop
@@ -23,6 +23,7 @@ from lxml import etree
 
 from admin.decorators import superuser_only
 from appsettings.settings import app_settings
+from computes import inventory as fleet_tree
 from computes.models import Compute
 from computes.remote import ssh
 from molnheim.middleware import error_text, leave_panel, panel_form
@@ -374,8 +375,19 @@ def _params(compute, conn, data, source, found, cards):
 @superuser_only
 @panel_form
 @require_http_methods(["GET", "POST"])
-def import_vm(request, compute_id):
-    """An export chosen, then the VM as the export describes it, to change before it is made."""
+def import_vm(request, compute_id=None):
+    """The host, an export on it, then the VM as the export describes it, to change before it is made."""
+    if compute_id is None:
+        from computes.views import read_hosts
+
+        chosen, hosts = request.GET.get("host", ""), fleet_tree.scoped(request, list(Compute.objects.order_by("name").prefetch_related("tags")))
+        if any(str(host.pk) == chosen for host in hosts):
+            return redirect(reverse("instances:import_vm", args=[int(chosen)]) + ("?panel=1" if request.in_panel else ""))
+        read_hosts(hosts)
+        ready = [host for host in hosts if host.status is True and not host.maintenance and not host.read_only]
+        if len(ready) == 1:
+            return redirect(reverse("instances:import_vm", args=[ready[0].pk]) + ("?panel=1" if request.in_panel else ""))
+        return render(request, "instances/import_vm.html", {"hosts": ready})
     compute = get_object_or_404(Compute, pk=compute_id)
     source = request.POST.get("source") or request.GET.get("source", "")
     context = {"compute": compute, "source": source}

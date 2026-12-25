@@ -18,6 +18,7 @@ from libvirt import libvirtError
 
 from accounts.models import UserInstance
 from admin.decorators import superuser_only
+from appsettings import mail
 from logs.audit import audit_vm
 from operations import alerts, claims, jobs
 from operations.utils import safe_text, say
@@ -34,7 +35,7 @@ def expired(today=None):
 
 def _mail(vm, left):
     """Tells the VM's owners by e-mail, where the panel can send it."""
-    if not settings.EMAIL_HOST_USER and settings.EMAIL_HOST == "smtp.gmail.com":  # the default: nobody set it up
+    if not mail.ready():
         return
     owners = get_user_model().objects.filter(is_active=True, pk__in=UserInstance.objects.filter(instance=vm).values("user")).exclude(email="")
     for user in owners:

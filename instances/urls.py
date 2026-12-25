@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import export, own_vm, views, vmware
+from . import export, own_vm, services, views, vmware
 from .views.drift import keep_running
 from .cloudinit import template as cloud_template
 from .cloudinit import templates as cloud_templates
@@ -153,6 +153,9 @@ urlpatterns = [
     path(
         "guess_mac_address/<vname>/", views.guess_mac_address, name="guess_mac_address"
     ),
+    path("<int:pk>/services/", services.services, name="services"),
+    path("<int:pk>/services/<int:check_id>/", services.change, name="service_change"),
+    path("import/", vmware.import_vm, name="import_vm"),
     path("import/<int:compute_id>/", vmware.import_vm, name="import_vm"),
     path("new/", own_vm.new_vm, name="new_vm"),
     path("guess_clone_name/", views.guess_clone_name, name="guess_clone_name"),

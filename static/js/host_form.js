@@ -69,17 +69,18 @@
 
     const readKey = document.getElementById('read-key');
     if (readKey) {
-        const part = id => document.getElementById(id), said = part('key-answer'), shown = part('key-shown'), trustKey = part('trust-key');
+        const part = id => document.getElementById(id), said = part('key-answer'), shown = part('key-shown'), trustKey = part('trust-key'), replaceKey = part('replace-key');
         let approved = '';
         function tell(ok, text) {
             said.textContent = text;
             said.className = ok ? 'text-success-emphasis' : 'text-danger-emphasis';
         }
-        async function key(button, more) {
+        async function key(button, more, replace) {
             if (!form.elements.hostname.value.trim()) return tell(false, readKey.dataset.first);
             const body = new FormData();
             for (const name of ['csrfmiddlewaretoken', 'hostname']) body.append(name, form.elements[name].value);
             if (more) body.append('trust', more);
+            if (replace) body.append('replace', '1');
             button.disabled = true;
             tell(true, '…');
             let told = {ok: false, text: readKey.dataset.lost};
@@ -89,8 +90,11 @@
             } catch { /* told as not answering */ }
             button.disabled = false;
             tell(told.ok, told.text);
-            approved = told.trust || '';
-            trustKey.hidden = !approved;
+            approved = told.trust || told.replace || '';
+            trustKey.hidden = !told.trust;
+            replaceKey.hidden = !told.replace;
+            part('key-was').hidden = !told.old?.length;
+            part('key-old').textContent = (told.old || []).join(', ');
             if (told.fingerprint) {
                 part('key-mark').textContent = `${told.kind} ${told.fingerprint}`;
                 part('key-compare').textContent = told.compare;
@@ -101,9 +105,10 @@
         }
         readKey.addEventListener('click', () => key(readKey, ''));
         trustKey.addEventListener('click', () => key(trustKey, approved));
+        replaceKey.addEventListener('click', () => key(replaceKey, approved, true));
         form.elements.hostname.addEventListener('input', () => {  // what was shown is of another host
             approved = '';
-            shown.hidden = trustKey.hidden = true;
+            shown.hidden = trustKey.hidden = replaceKey.hidden = true;
             said.textContent = '';
         });
     }

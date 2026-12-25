@@ -4,6 +4,7 @@ job. What does not go as planned leaves the host on, or has it switched on, and 
 import logging
 import threading
 from datetime import datetime, time, timedelta
+from decimal import Decimal, InvalidOperation
 
 from django.contrib import messages
 from django.contrib.auth import get_user_model
@@ -29,7 +30,7 @@ from operations.utils import said, say, words
 from vrtManager.util import ConnectionFailed, OperationError
 
 from . import bmc
-from .models import Cluster, Compute, MaintenanceRound, PowerSaving
+from .models import Cluster, Compute, HostRest, MaintenanceRound, PowerSaving
 
 logger = logging.getLogger(__name__)
 LEFT = timedelta(minutes=90)  # a host is not shut down for less
@@ -52,16 +53,20 @@ def _clock(text):
     return time(int(hours), int(minutes))
 
 
+def quiet(row, day):
+    """When the quiet time that begins on the day begins and ends."""
+    starts, ends = _clock(row.starts), _clock(row.ends)
+    return timezone.make_aware(datetime.combine(day, starts)), timezone.make_aware(datetime.combine(day + timedelta(days=ends <= starts), ends))
+
+
 def until(row, now):
     """When the quiet time that is now ends, or None outside it. A day chosen is the one it begins on."""
     here = timezone.localtime(now)
-    starts, ends = _clock(row.starts), _clock(row.ends)
     for back in (0, 1):
         day = here.date() - timedelta(days=back)
         if str(day.weekday()) not in row.weekdays:
             continue
-        begin = timezone.make_aware(datetime.combine(day, starts))
-        end = timezone.make_aware(datetime.combine(day + timedelta(days=ends <= starts), ends))
+        begin, end = quiet(row, day)
         if begin <= now < end:
             return end
     return None
@@ -175,6 +180,7 @@ def _back(row, host):
         _submit(row, "back", host, "host.bring_back" if moves else None, {"compute": host.pk, "moves": moves, "parallel": min(2, parallel_limit())})
         Compute.objects.filter(pk=host.pk).update(maintenance_since=None)
         _set(row, asleep=[pk for pk in row.asleep if pk != host.pk])
+        HostRest.objects.filter(compute=host, ended=None).update(ended=timezone.now())
     log.write(_owner(row).username, host.name, "-", f"Compute {host.name}: maintenance off (power saving)", True)
 
 
@@ -195,6 +201,8 @@ def follow(row, host, end):
         if refused:
             _tell(row, host, refused)
     elif what == "off":
+        if not HostRest.objects.filter(compute=host, ended=None).exists():
+            HostRest.objects.create(compute=host, began=host.off_since or timezone.now(), watts=drew(host))
         _set(row, step={}, asleep=sorted({*row.asleep, host.pk}))  # also when it is not known to be off: it is switched on in the morning
         if not done:
             _set(row, rest_until=end)
@@ -237,6 +245,7 @@ def advance(row):
     everyone = {host.pk: host for host in Compute.objects.filter(pk__in=[*row.asleep, row.step.get("host", 0)])}
     if gone := [pk for pk in row.asleep if pk not in everyone or not everyone[pk].maintenance]:  # deleted, or an administrator took it over
         _set(row, asleep=[pk for pk in row.asleep if pk not in gone])
+        HostRest.objects.filter(compute__in=gone, ended=None).update(ended=now)
     if row.step:
         if Operation.objects.filter(pk=row.step["op"] or None, state__in=Operation.ACTIVE).exists():
             return
@@ -296,13 +305,52 @@ def run():
     _running.start()
 
 
+def resting(host):
+    """What a host that power saving switched off is told to be, or None for another."""
+    row = next((row for row in PowerSaving.objects.exclude(asleep=[]) if host.pk in row.asleep), None)
+    if row is None:
+        return None
+    now = timezone.now()
+    end = until(row, now) if row.enabled and not (row.rest_until and row.rest_until > now) else None
+    return _("Off to save power, until %(time)s") % {"time": f"{timezone.localtime(end):%H:%M}"} if end else _("Being switched on")
+
+
+# -- what it saves -----------------------------------------------------------
+
+def drew(host):
+    """The watts the host drew on the mean of the last day, as its sensors told; 0 when they do not."""
+    from instances.models import HostSample
+
+    seen = []
+    for hardware in HostSample.objects.filter(compute=host, online=True, at__gte=timezone.now() - timedelta(days=1)).values_list("hardware", flat=True):
+        # a power supply's own reading, or the board's of all: the largest is the whole
+        found = [row["value"] for row in (hardware or {}).get("readings", []) if row.get("unit") == "W" and row.get("value")]
+        if found:
+            seen.append(max(found))
+    return round(sum(seen) / len(seen)) if seen else 0
+
+
+def saved(row, hosts, since):
+    """{hours, kwh, cost, known} of the hosts' times off since then; known: whether the watts of each are."""
+    now, hours, energy, known = timezone.now(), 0, 0, True
+    for rest in HostRest.objects.filter(compute__in=hosts).filter(Q(ended=None) | Q(ended__gt=since)):
+        time_off = max(0, ((rest.ended or now) - max(rest.began, since)).total_seconds() / 3600)
+        watts = rest.watts or row.watts
+        hours, energy, known = hours + time_off, energy + time_off * watts / 1000, known and bool(watts)
+    return {"hours": round(hours), "kwh": round(energy), "cost": energy * float(row.kwh_price), "known": known}
+
+
 # -- the settings ------------------------------------------------------------
 
 def section(cluster):
     """What the cluster's Balance page shows of it."""
+    from instances.models import UsagePrice
+
     row = PowerSaving.objects.filter(cluster=cluster).first() or PowerSaving(cluster=cluster)
     members = [host for host in Compute.objects.order_by("name").prefetch_related("tags") if cluster.contains(host)]
-    return {"saving": row, "saving_status": words(row.status) if row.status else "", "saving_off": [host for host in members if host.pk in row.asleep],
+    first = timezone.localtime().replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+    return {"saving": row, "saving_month": saved(row, members, first), "saving_year": saved(row, members, timezone.now() - timedelta(days=365)),
+            "saving_currency": UsagePrice.objects.values_list("currency", flat=True).first() or "", "saving_status": words(row.status) if row.status else "", "saving_off": [host for host in members if host.pk in row.asleep],
             "saving_days": [(str(day), WEEKDAYS_ABBR[day], str(day) in row.weekdays) for day in range(7)],
             "saving_no_bmc": [host for host in members if not bmc.known(host)], "saving_hosts": len(members)}
 
@@ -324,9 +372,11 @@ def save(request, cluster_id):
         for name in ("starts", "ends"):
             values[name] = _clock(request.POST.get(name, "")).strftime("%H:%M")
         values["keep"] = int(request.POST.get("keep", ""))
-        if values["starts"] == values["ends"] or not 1 <= values["keep"] <= 99 or not values["weekdays"]:
+        values["watts"] = int(request.POST.get("watts") or 0)
+        values["kwh_price"] = Decimal(request.POST.get("kwh_price") or 0).quantize(Decimal("0.0001"))
+        if values["starts"] == values["ends"] or not 1 <= values["keep"] <= 99 or not values["weekdays"] or not 0 <= values["watts"] <= 100000 or not 0 <= values["kwh_price"] < 10000:
             raise ValueError
-    except ValueError:
+    except (ValueError, InvalidOperation):
         messages.error(request, _("Choose a day, two different times, and how many hosts stay on"))
         return back
     action = f"power saving {'on' if values['enabled'] else 'off'}, {values['starts']} to {values['ends']}, days {values['weekdays']}, at least {values['keep']} on"

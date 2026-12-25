@@ -9,7 +9,7 @@ from ipaddress import ip_address
 from django.core.exceptions import ValidationError
 from django.core.validators import MaxLengthValidator, RegexValidator
 from django.db import IntegrityError, transaction
-from django.db.models import CASCADE, BooleanField, CharField, CheckConstraint, DateTimeField, ForeignKey, IntegerField, JSONField, ManyToManyField, Model, OneToOneField, PositiveIntegerField, Q, SET_NULL, UniqueConstraint
+from django.db.models import CASCADE, BooleanField, CharField, CheckConstraint, DateTimeField, DecimalField, ForeignKey, IntegerField, JSONField, ManyToManyField, Model, OneToOneField, PositiveIntegerField, Q, SET_NULL, UniqueConstraint
 from django.db.models.deletion import ProtectedError
 from django.db.models.signals import pre_delete
 from django.dispatch import receiver
@@ -142,6 +142,17 @@ class PowerSaving(Model):
     rest_until = DateTimeField(null=True, editable=False)  # no host is switched off before
     retry_at = DateTimeField(null=True, editable=False)
     checked_at = DateTimeField(null=True, editable=False)
+    watts = PositiveIntegerField(default=0)  # what a host draws, where its sensors do not tell; 0: not known
+    kwh_price = DecimalField(max_digits=8, decimal_places=4, default=0)
+
+
+class HostRest(Model):
+    """A time in which power saving had a host switched off (computes.powersave)."""
+
+    compute = ForeignKey("Compute", on_delete=CASCADE, related_name="rests")
+    began = DateTimeField()
+    ended = DateTimeField(null=True)
+    watts = PositiveIntegerField(default=0)  # what it drew before, as its own sensors told; 0: they do not
 
 
 class MaintenanceRound(Model):
@@ -459,6 +470,15 @@ class Compute(Model):
                 raise ValidationError(_("This is another host than the one its VMs are on: "
                                         "add it as a new host"))
         self.host_uuid = uuid
+
+    @cached_property
+    def off_text(self):
+        """What a host that does not answer is told to be when the panel switched it off, or None."""
+        if not self.off_since or self.status is True:
+            return None
+        from .powersave import resting
+
+        return resting(self) or _("Switched off")
 
     def retire_connection(self):
         """Its connection as saved is not used again (connection_manager)."""

@@ -4,6 +4,8 @@ import os
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
+from molnheim.sealed import SealedField
+
 
 class AppSettings(models.Model):
     def choices_as_list(self):
@@ -31,3 +33,16 @@ class PanelBackup(models.Model):
     @staticmethod
     def scheduling_allowed():
         return os.environ.get("MOLNHEIM_BACKUPS_ENABLED", "true") in ("true", "1")
+
+
+class MailRelay(models.Model):
+    """The SMTP relay an administrator saved (appsettings.mail); one row, pk 1. None: that of the server's configuration."""
+    SECURITY = [("none", _("None: mail and password go unencrypted")), ("starttls", _("STARTTLS: encrypted after the greeting")), ("tls", _("TLS: encrypted from the start"))]
+
+    host = models.CharField(max_length=253)
+    port = models.PositiveIntegerField(default=587)
+    security = models.CharField(max_length=8, choices=SECURITY, default="starttls")
+    verify = models.BooleanField(default=True)
+    user = models.CharField(max_length=254, blank=True, default="")
+    password = SealedField(max_length=1000, blank=True, default="")
+    sender = models.CharField(max_length=320, blank=True, default="")

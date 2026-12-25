@@ -587,7 +587,7 @@ def vm_states(user, computes, *, resources=False):
     for compute in computes:
         vms = states[compute.pk]
         # one that only answers late is told apart from one that is down
-        result[str(compute.pk)] = {"ok": False, **({"slow": True} if compute.slow else {})} if vms is None else {
+        result[str(compute.pk)] = {"ok": False, **({"off": compute.off_text} if compute.off_text else {"slow": True} if compute.slow else {})} if vms is None else {
             "ok": True, "vms": {u: s for u, s in vms.items() if own is None or (compute.pk, u) in own}}
         if resources and user.is_superuser and vms:
             result[str(compute.pk)]["sizes"] = {

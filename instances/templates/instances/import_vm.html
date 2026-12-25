@@ -5,6 +5,14 @@
 {% block body_attrs %} data-steps{% endblock %}
 {% block content %}
 <div class="host-form">
+{% if hosts is not None %}
+<p class="text-body-secondary">{% trans "Choose the host the VM runs on." %} {% trans "The export must be in one of its storage pools." %}</p>
+{% if hosts %}<form method="get" data-filter-form>{% if request.in_panel %}<input type="hidden" name="panel" value="1">{% endif %}
+    <label class="form-label" for="import-host">{% trans "Host" %}</label>
+    <select class="form-select" name="host" id="import-host"><option value="">{% trans "Choose…" %}</option>{% for host in hosts %}<option value="{{ host.pk }}">{{ host.name }}</option>{% endfor %}</select>
+    <noscript><button class="btn btn-sm btn-primary mt-2">{% trans "Next" %}</button></noscript></form>
+{% else %}<p>{% trans "No host answers that takes new VMs." %}</p>{% endif %}
+{% else %}
 <p class="text-body-secondary">{% blocktrans with host=compute.name %}The VM is made on {{ host }} from an export: an OVA, an OVF with its disks, or a VMDK. The export stays as it is.{% endblocktrans %}</p>
 {% if exports %}
 <form method="get" class="mb-4" data-filter-form>
@@ -41,6 +49,7 @@
         <button type="submit" class="btn btn-primary" name="import" value="1">{% trans "Import" %}</button>
     </div>
 </form>
+{% endif %}
 {% endif %}
 </div>
 {% endblock %}

@@ -37,5 +37,11 @@
 <div class="row g-3">{% for field in form %}{% if field.name != "running_only" %}<div class="col-6 col-md-4 col-xl">{% bootstrap_field field wrapper_class="" %}</div>{% endif %}{% endfor %}</div>
 <div class="mt-3">{% bootstrap_field form.running_only %}</div>
 <button class="btn btn-sm btn-primary">{% trans "Save prices" %}</button></form></details>
+<section class="card card-body mb-4 no-print" aria-labelledby="usage-mail"><h2 class="h6" id="usage-mail">{% trans "By e-mail" %}</h2>
+<form method="post">{% csrf_token %}{% bootstrap_field mail_form.mail_to %}
+{% if not mail_ready %}<p class="small text-warning-emphasis">{% trans "No mail server is set up." %} <a href="{% url 'appsettings' %}?section=e-mail" data-admin-panel>{% trans "Settings, E-mail" %}</a></p>{% endif %}
+{% if prices.mail_error %}<p class="small text-danger-emphasis">{% blocktrans with error=prices.mail_error %}The last one was not sent, and is tried again: {{ error }}{% endblocktrans %}</p>{% endif %}
+<div class="d-flex flex-wrap gap-2"><button class="btn btn-sm btn-primary" name="mail" value="save">{% trans "Save" %}</button>
+{% if rows and organization is None %}<button class="btn btn-sm btn-outline-secondary" name="mail" value="now">{% blocktrans with month=first|date:"F Y" %}Send {{ month }} now{% endblocktrans %}</button>{% endif %}</div></form></section>
 {% endblock %}
 {% block script %}<script src="{% static 'js/print_page.js' %}"></script>{% endblock %}

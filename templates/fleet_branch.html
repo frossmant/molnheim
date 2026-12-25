@@ -13,7 +13,7 @@
       {% elif branch.kind == "physical" %}<i class="bi bi-server"></i>
       {% elif branch.kind == "logical" %}<i class="bi bi-collection"></i>
       {% elif branch.kind == "group" %}<i class="bi bi-folder2"></i>
-      {% else %}<i class="bi bi-hdd-rack {% if branch.online == True %}text-success{% elif branch.online == False %}text-danger{% endif %}"></i>{% endif %}
+      {% else %}<i class="bi bi-hdd-rack {% if branch.online == True %}text-success{% elif branch.online == False %}{% if branch.off %}text-body-secondary{% else %}text-danger{% endif %}{% endif %}"></i>{% endif %}
       <span>{{ branch.name }}</span>{% if branch.kind != "host" %}<small>{{ branch.count }}</small>{% endif %}
     </a>
     <template>

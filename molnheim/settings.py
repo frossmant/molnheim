@@ -468,10 +468,16 @@ SPECTACULAR_SETTINGS = {
 }
 
 # EMAIL Config (SMTP; override through the environment)
-EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+# the relay saved in Administration, Settings, E-mail goes before what is here (appsettings.mail)
+EMAIL_BACKEND = "appsettings.mail.Backend"
 EMAIL_HOST = os.getenv("EMAIL_HOST", "smtp.gmail.com")
-EMAIL_USE_TLS = env_flag("EMAIL_USE_TLS", "1")
-EMAIL_PORT = int(os.getenv("EMAIL_PORT", "587"))
+# none, starttls (encrypted after the greeting) or tls (encrypted from the start); EMAIL_USE_TLS=1 or 0 is the older way to say the first two
+EMAIL_SECURITY = os.getenv("EMAIL_SECURITY", "").lower() or ("starttls" if env_flag("EMAIL_USE_TLS", "1") else "none")
+if EMAIL_SECURITY not in ("none", "starttls", "tls"):
+    raise ImproperlyConfigured(f"EMAIL_SECURITY must be none, starttls or tls, not {EMAIL_SECURITY!r}")
+EMAIL_USE_TLS, EMAIL_USE_SSL = EMAIL_SECURITY == "starttls", EMAIL_SECURITY == "tls"
+EMAIL_PORT = int(os.getenv("EMAIL_PORT") or {"none": 25, "tls": 465}.get(os.getenv("EMAIL_SECURITY", "").lower(), 587))
+EMAIL_VERIFY_CERTIFICATE = env_flag("EMAIL_VERIFY", "1")
 ## sender's email-id
 EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "")
 ## password associated with above email-id

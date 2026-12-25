@@ -54,7 +54,7 @@ Preserve the original panel key when switching an existing installation. Keep th
 | `MOLNHEIM_SERIAL_CONSOLE` | unset: the switch in **Settings → Console** decides; 1 or 0 goes before it, see [Serial console](#serial-console) |
 | `MOLNHEIM_DEBUG=1` | Django debug mode: error pages show the traceback and settings; for trying things out only, never on a panel others use |
 | `MOLNHEIM_DB_HOST` | use PostgreSQL instead of sqlite (new installs); `MOLNHEIM_DB_PORT`/`_NAME`/`_USER`/`_PASSWORD` default to 5432/molnheim/molnheim/empty |
-| `MOLNHEIM_EMAIL_HOST`, `MOLNHEIM_EMAIL_PORT`, `MOLNHEIM_EMAIL_HOST_USER`, `MOLNHEIM_EMAIL_HOST_PASSWORD`, `MOLNHEIM_EMAIL_USE_TLS`, `MOLNHEIM_DEFAULT_FROM_EMAIL` | SMTP for e-mail OTP; `MOLNHEIM_EMAIL_USE_TLS` is 1 (STARTTLS, the default) or 0; the sender `MOLNHEIM_DEFAULT_FROM_EMAIL` defaults to `MOLNHEIM_EMAIL_HOST_USER` |
+| `MOLNHEIM_EMAIL_HOST`, `MOLNHEIM_EMAIL_PORT`, `MOLNHEIM_EMAIL_HOST_USER`, `MOLNHEIM_EMAIL_HOST_PASSWORD`, `MOLNHEIM_EMAIL_SECURITY`, `MOLNHEIM_EMAIL_VERIFY`, `MOLNHEIM_DEFAULT_FROM_EMAIL` | the SMTP relay, see [E-mail](#e-mail) |
 | `MOLNHEIM_TIMEZONE` | time zone of the panel's dates and times and, in Docker, of the container (its daily backup), e.g. `Europe/Istanbul`; default UTC |
 | `MOLNHEIM_READ_ONLY_HOSTS` | Comma-separated registered host addresses for [read-only access](compute-nodes.md#read-only-hosts). |
 | `MOLNHEIM_LOG_SIZE_MB`, `MOLNHEIM_LOG_FILES` | Rotation size in MiB (1–4096, default 10) and retained application log backups (1–100, default 5). Docker uses the same values for its log size and total file count. Podman uses the size limit. |
@@ -188,6 +188,29 @@ The QR code is mailed as a link to a page that shows it, good for one hour: the 
 
 See [Single sign-on and passkeys](sso.md).
 
+## E-mail
+
+The panel sends mail for notifications, the monthly usage report, VMs whose time is up and e-mail OTP. It needs an SMTP relay, set in one of two places:
+
+- **In `.env`**, for an automatic installation. The panel uses it from the first start.
+- **Administration → Settings → E-mail.** The page shows what `.env` says. What you save there goes before it, until you press **Use the server's configuration**. The password is [encrypted](#stored-passwords). **Send a test** tries what the form says before you save.
+
+| Encryption | `MOLNHEIM_EMAIL_SECURITY` | Usual port |
+| --- | --- | --- |
+| None: mail and password cross the network as they are. For a relay on a network you trust | `none` | 25 |
+| STARTTLS: the connection starts plain and is encrypted before the login. Refused when the server does not offer it | `starttls` (default) | 587 |
+| TLS from the start | `tls` | 465 |
+
+A relay on the local network without a login:
+
+```dotenv
+MOLNHEIM_EMAIL_HOST=192.0.2.25
+MOLNHEIM_EMAIL_SECURITY=none
+MOLNHEIM_DEFAULT_FROM_EMAIL=molnheim@example.com
+```
+
+`MOLNHEIM_EMAIL_PORT` defaults to the usual port. Leave `MOLNHEIM_EMAIL_HOST_USER` and `MOLNHEIM_EMAIL_HOST_PASSWORD` empty for a relay that knows the panel by its address. The sender defaults to the user name. `MOLNHEIM_EMAIL_VERIFY=false` accepts a certificate the panel cannot verify; adding the CA to `config/ca` is better. `MOLNHEIM_EMAIL_USE_TLS=true` or `false`, from earlier versions, still means `starttls` or `none`.
+
 ## Notifications
 
 **Administration → Notifications** holds the targets Molnheim tells what happens. Add as many as you need, also several of a kind. Each has its own events, its own hosts and VMs, and its own way of sending. The job worker sends within a minute and tries a failed target again, ten times. A target that fails does not hold up the others.
@@ -196,7 +219,7 @@ See [Single sign-on and passkeys](sso.md).
 | --- | --- |
 | Rocket.Chat | A bot user over the REST API (user ID and personal access token), to several channels or users, or an incoming webhook |
 | Webhook | JSON with every field, a Slack or Mattermost message, or JSON of your own; more headers; the body signed with HMAC-SHA256 in `X-Molnheim-Signature` |
-| E-mail | Through the server's SMTP settings (`EMAIL_HOST` and the others, as for OTP) |
+| E-mail | Through the SMTP relay, see [E-mail](#e-mail) |
 | Syslog | RFC 5424 or RFC 3164, over UDP, TCP or TLS |
 | SNMP traps | v2c, or v3 with SHA, SHA-256 or SHA-512 and AES-128; the target's page has the MIB and the engine ID for the receiver |
 
@@ -297,13 +320,29 @@ The worker keeps each running VM's CPU, memory, disk and network use: every five
 - Network shows what the VMs move, and for hosts with [hardware monitoring](#hardware-monitoring-over-ssh) the use of each physical port.
 - **Use of each cluster as CSV** gives what the VMs of each cluster were given and used in the chosen days.
 
-### The week ahead
+### Usage of the organizations
 
 **Health → Usage** shows what the VMs of each organization were given in a month: vCPUs, memory, storage and backups, on the mean of its days, and the hours in which each VM ran. The worker counts several times a day and keeps the days for three years, also those of a VM that is deleted or moves to another organization. An organization is that of the VM's host. The first time, the last 30 days are filled in with what the VMs have now.
 
 Under **Prices** you write what a month of each costs. Every day costs its part of the month. Changed prices apply to the months before too. Processors and memory can count only in the hours in which the VM ran. **CSV** has a row for each VM.
 
-**Jobs → The week ahead** shows the backups, restore tests, snapshots, planned patches, power actions and end days of the next seven days. It marks those that meet on one VM or one backup target.
+Under **By e-mail** you write who gets last month's report: the organizations in the text and every VM in a CSV file. It goes out on the first of the month, as soon as the last day is counted. If the [mail server](#e-mail) does not take it, the page tells why and the panel tries again. **Send … now** sends the month you look at. Programs read the same from [`/api/v1/usage/`](api.md#client-resources).
+
+### Service checks
+
+A VM may run while its service does not answer. On a VM's overview, **Service checks** makes the panel try the service itself:
+
+| Check | Good when |
+| --- | --- |
+| Web page | The answer is 200 to 399 and has the text you ask for. Redirects are not followed. For https the certificate is checked too |
+| Port | A TCP connection opens |
+| Certificate | A TLS connection opens, the certificate is trusted and does not end soon |
+
+The panel's worker makes the connection, so the address must be reachable from the panel. A check is tried every five minutes and told after two failures in a row; both can be changed. When a VM is shut off, or its host sleeps, its checks rest and nothing is told. What fails is in **Health → Needs attention**, and goes out as the event **Service does not answer** or **Certificate in a VM ends soon**. **Health → Services** lists all checks with the share of tries answered in 30 days. Only administrators add and change checks, as they make the panel open an address. Whoever sees the VM's details sees how its checks are.
+
+### The week ahead
+
+**Jobs → The week ahead** shows the backups, restore tests, snapshots, planned patches, power actions, power saving and end days of the next seven days. It marks those that meet on one VM or one backup target.
 
 ### Network map
 
@@ -346,7 +385,9 @@ On **Infrastructure → Cluster → Balance**, an administrator can enable each 
 - no VM that is shut off on it is to be started meanwhile, by a schedule or because it starts with the host;
 - at least 90 minutes of the quiet time are left, and no host of the cluster is in maintenance or silent.
 
-The host is in maintenance while it is off. It is switched on earlier, and stays on that night, when another host of the cluster gets almost full or does not answer, or when you press **Switch the hosts on now**. If a host does not start, the panel tries again every 15 minutes and sends the event **Power saving needs a look**. While a single host is on, nothing takes its VMs if it fails. VMs that are shut off on a sleeping host are not backed up that night.
+The host is in maintenance while it is off. It is switched on earlier, and stays on that night, when another host of the cluster gets almost full or does not answer, or when you press **Switch the hosts on now**. If a host does not start, the panel tries again every 15 minutes and sends the event **Power saving needs a look**. While a single host is on, nothing takes its VMs if it fails. VMs that are shut off on a sleeping host are not backed up that night. **Jobs → The week ahead** marks the backups this concerns.
+
+Lists and the inventory show such a host as off to save power, not as a fault. The Balance page tells how many hours the hosts were off, and about how many kWh that saved. The watts are those of the host's own sensors on the day before, or what you write under **Watts of a host**. A price of a kWh gives the amount. The little a host draws while it is off is not counted.
 
 **Power** on a host's page shuts a host down or restarts it, once it is in maintenance and no VM runs on it. It goes over SSH, and the SSH user must be allowed to. A host with a BMC can be switched on there too, and asked to shut down if SSH does not do it. A host switched off this way opens no alarm. There is no schedule for it.
 

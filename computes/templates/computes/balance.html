@@ -38,9 +38,13 @@
 <div class="col-6 col-md-3"><label class="form-label" for="saving-starts">{% trans "From" %}</label><input type="time" class="form-control" id="saving-starts" name="starts" value="{{ saving.starts }}" required></div>
 <div class="col-6 col-md-3"><label class="form-label" for="saving-ends">{% trans "Until" %}</label><input type="time" class="form-control" id="saving-ends" name="ends" value="{{ saving.ends }}" required></div>
 <div class="col-6 col-md-3"><label class="form-label" for="saving-keep">{% trans "Hosts that stay on" %}</label><input type="number" class="form-control" id="saving-keep" name="keep" min="1" max="99" value="{{ saving.keep }}" required></div>
+<div class="w-100 m-0 d-none d-md-block"></div>
+<div class="col-6 col-md-3"><label class="form-label" for="saving-watts">{% trans "Watts of a host" %}</label><input type="number" class="form-control" id="saving-watts" name="watts" min="0" max="100000" value="{{ saving.watts|default:'' }}" aria-describedby="saving-watts-help"><div class="form-text" id="saving-watts-help">{% trans "Used where its sensors do not tell" %}</div></div>
+<div class="col-6 col-md-3"><label class="form-label" for="saving-price">{% trans "Price of a kWh" %}{% if saving_currency %} ({{ saving_currency }}){% endif %}</label><input type="number" class="form-control" id="saving-price" name="kwh_price" min="0" step="any" value="{% if saving.kwh_price %}{{ saving.kwh_price|floatformat:'-4u' }}{% endif %}"></div>
 </div>
 <fieldset class="mb-3"><legend class="form-label fs-6">{% trans "On these evenings" %}</legend>
 {% for day, name, chosen in saving_days %}<div class="form-check form-check-inline"><input class="form-check-input" type="checkbox" name="day" value="{{ day }}" id="saving-day-{{ day }}"{% if chosen %} checked{% endif %}><label class="form-check-label" for="saving-day-{{ day }}">{{ name }}</label></div>{% endfor %}</fieldset>
+{% if saving_year.hours %}<p class="mb-3">{% trans "This month" %}: {% include "computes/saved.html" with saved=saving_month %}. {% trans "The last 12 months" %}: {% include "computes/saved.html" with saved=saving_year %}.</p>{% endif %}
 <ul class="small text-body-secondary ps-3">
 <li>{% trans "A host goes only when all its running VMs can move live and the others stay under 80% of their memory. It is switched on earlier when they get full, or one of them fails." %}</li>
 <li>{% trans "While only one host is on, nothing takes its VMs if it fails. VMs that are shut off on a sleeping host are not backed up that night." %}</li>

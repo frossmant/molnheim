@@ -205,7 +205,7 @@ class WebhookForm(ConfigForm):
 
 
 class EmailForm(ConfigForm):
-    to = forms.CharField(label=_("Addresses"), max_length=1000, help_text=_("Separated by commas. The mail server is that of the panel's configuration."))
+    to = forms.CharField(label=_("Addresses"), max_length=1000, help_text=_("Separated by commas. The mail server is set in Administration, Settings, E-mail."))
     prefix_text = forms.CharField(label=_("Subject starts with"), max_length=60, required=False, initial="Molnheim:")
 
     def __init__(self, *args, saved=None, **kwargs):

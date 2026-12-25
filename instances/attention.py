@@ -23,7 +23,7 @@ from operations.jobs import action_of
 from operations.models import Operation, last_seen, worker_gone
 from operations.utils import shown_label
 
-from . import snooze
+from . import services, snooze
 from .activity import percent_done
 from .expiry import expired
 from .forecast import filling
@@ -36,6 +36,7 @@ LEVELS = ("emergency", "critical", "warning", "notice", "information")  # the li
 # the kinds of finding, in the order of the list within a level: its name, and its level where that is the same for all
 KINDS = {
     "alarms": (_("Host alarm"), None),
+    "services": (_("Service check"), None),
     "jobs": (_("Failed job"), None),
     "filling": (_("Storage pool soon full"), None),
     "unwritten": (_("No limit for unwritten data"), None),
@@ -55,6 +56,8 @@ KINDS = {
 def _level(kind, row, outage):
     if kind == "alarms":
         return ("emergency" if outage else "critical") if row.category == "offline" else "warning"
+    if kind == "services":
+        return "critical" if row.state == services.DOWN else "warning"
     if kind == "jobs":
         return "critical" if row.critical else "warning"
     if kind == "filling":
@@ -73,6 +76,8 @@ def _host(kind, row):
         return row["host"]
     if kind == "patches":
         return row.host
+    if kind == "services":
+        return row.instance.compute
     return row.vm.compute if kind == "unprotected" else row.compute
 
 
@@ -81,7 +86,7 @@ def _vm(item):
     kind, row = item["kind"], item["row"]
     if kind == "jobs":
         return getattr(row, "vm", None)
-    return row.vm if kind == "unprotected" else row.instance if kind == "patches" else row if isinstance(row, Instance) else None
+    return row.vm if kind == "unprotected" else row.instance if kind in ("patches", "services") else row if isinstance(row, Instance) else None
 
 
 def _working(items):
@@ -119,6 +124,8 @@ def _cause(item):
         return row.disk_warning, row.disk_warning
     if kind == "patches":
         return str(bool(row.security)), gettext("Security patches missing") if row.security else gettext("Waits for a restart to use installed patches")
+    if kind == "services":
+        return row.state, gettext("Does not answer") if row.state == services.DOWN else gettext("Certificate ends soon")
     if kind == "unprotected":
         return f"{bool(row.point)}", gettext("Backup overdue") if row.point else gettext("No usable backup")
     return "", item["name"]
@@ -137,6 +144,8 @@ def _about(item):
         return row["host"].name
     if kind == "alarms":
         return row.compute.name
+    if kind == "services":
+        return f"{row.instance.name}: {row.name}"
     if kind == "patches":
         return (row.instance or row.compute).name
     return row.vm.name if kind == "unprotected" else row.name
@@ -230,6 +239,7 @@ def found():
         "patches": _unpatched(),
         "unwritten": writeback.unlimited(),
         "tools": tools.unread(),
+        "services": services.failing(),
         "loss": lost.unsafe(),
         "snapshots": _vms(oldest_snapshot__lt=timezone.now() - SNAPSHOT_OLD).filter(
             Q(snapshots_acknowledged=None) | ~Q(snapshots_acknowledged=F("oldest_snapshot"))).select_related("compute"),

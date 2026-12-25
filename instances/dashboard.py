@@ -273,7 +273,7 @@ def dashboard_data(request, charts=True):
                         lines.setdefault(key, []).append((host, segments, value))
             context.update(chosen=chosen, charts=lines.items(), chart_start=start.timestamp() * 1000)
         context.update(hosts=hosts, selected=selected, hours=hours, limits=thresholds(),
-                       offline=sum(h.fresh and not h.sample.online for h in hosts),
+                       offline=sum(h.fresh and not h.sample.online and not h.off_since for h in hosts), switched_off=sum(h.fresh and not h.sample.online and h.off_since is not None for h in hosts),
                        unknown_hosts=sum(not h.fresh for h in hosts),
                        online=sum(h.fresh and h.sample.online for h in hosts),
                        certificates=certificates(timezone.now()))

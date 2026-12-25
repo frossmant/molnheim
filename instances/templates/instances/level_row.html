@@ -5,6 +5,7 @@
       {% if card.use.unreachable %}<span class="vm-state vm-state-danger">{% blocktrans count counter=card.use.unreachable %}{{ counter }} host unreachable{% plural %}{{ counter }} hosts unreachable{% endblocktrans %}</span>
       {% elif card.alarms %}<span class="vm-state vm-state-danger">{% blocktrans count counter=card.alarms %}{{ counter }} alarm{% plural %}{{ counter }} alarms{% endblocktrans %}</span>
       {% elif card.use.unknown %}<span class="vm-state vm-state-warning">{% trans "No recent data" %}</span>
+      {% elif card.use.off %}<span class="vm-state vm-state-secondary">{% blocktrans count counter=card.use.off %}{{ counter }} host switched off{% plural %}{{ counter }} hosts switched off{% endblocktrans %}</span>
       {% elif card.use.maintenance %}<span class="vm-state vm-state-warning">{% trans "Maintenance" %}</span>
       {% else %}<span class="vm-state vm-state-success">{% trans "Online" %}</span>{% endif %}</span>
     <span class="level-counts">{% if card.sites %}<span>{% blocktrans count counter=card.sites %}{{ counter }} site{% plural %}{{ counter }} sites{% endblocktrans %}</span>{% endif %}{% if card.clusters %}<span>{% blocktrans count counter=card.clusters %}{{ counter }} cluster{% plural %}{{ counter }} clusters{% endblocktrans %}</span>{% endif %}<span>{% blocktrans count counter=card.hosts %}{{ counter }} host{% plural %}{{ counter }} hosts{% endblocktrans %}</span><span>{% blocktrans count counter=card.vms %}{{ counter }} VM{% plural %}{{ counter }} VMs{% endblocktrans %}</span></span>

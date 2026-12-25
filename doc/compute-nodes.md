@@ -27,7 +27,7 @@ The panel logs in with its SSH key. It runs in a container, so use the host addr
 **In the host's form** (Add host), **Let the panel in** has both steps:
 
 1. Copy the command and run it on the host as the SSH user. It adds the panel's public key to `~/.ssh/authorized_keys`.
-2. Press **Read the host's key**. Compare the fingerprint with what the command beside it prints on the host itself, then trust it. The panel writes the key to `config/ssh/known_hosts`. A host whose key has changed is refused until you remove the old key there.
+2. Press **Read the host's key**. Compare the fingerprint with what the command beside it prints on the host itself, then trust it. The panel writes the key to `config/ssh/known_hosts`. A host whose key has changed is refused. If it was installed again, press **Read the host's key** in its form: it shows the old and the new fingerprint side by side. Compare the new one on the host itself and press **It is the same: replace the old key**.
 
 Then press **Test SSH connection**.
 

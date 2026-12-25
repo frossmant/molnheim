@@ -130,6 +130,7 @@ def tree(request, hosts, rows=(), selected=None, current=None, summarize=False):
         node = child(physical["children"], "host", host.name, dict(path, node=str(host.pk)))
         node["pk"] = host.pk
         sample = samples.get(host.pk)
+        node["off"] = host.off_since is not None
         node["online"] = sample.sample.online if sample and sample.fresh else None
         if summarize:
             for ancestor in lineage:

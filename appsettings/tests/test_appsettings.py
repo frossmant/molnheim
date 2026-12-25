@@ -168,6 +168,8 @@ class AppSettingsTestCase(TestCase):
         keys = set()
         for link in links:
             section = link.split("=")[1]
+            if section == "e-mail":  # a form of its own (test_mail)
+                continue
             page = self.page(section)
             self.assertEqual(page.xpath(nav + "[@aria-current='page']/@href"), [link])
             names = set(page.xpath("//form//*[self::input or self::select][@name and @name!='csrfmiddlewaretoken' and not(starts-with(@name, 'was-'))]/@name"))

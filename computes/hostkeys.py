@@ -23,7 +23,7 @@ from vrtManager.util import OperationError
 from .ssh import identities
 from .validators import validate_hostname
 
-SALT = "molnheim.host-key"
+SALT, REPLACE = "molnheim.host-key", "molnheim.host-key.replace"
 SHOWN = 900  # seconds a key shown can be trusted
 KINDS = ("ssh-ed25519", "ecdsa-sha2-nistp256", "ecdsa-sha2-nistp384", "ecdsa-sha2-nistp521", "rsa-sha2-512", "ssh-rsa")  # the best first
 FILES = {"ssh-ed25519": "ssh_host_ed25519_key.pub", "ssh-rsa": "ssh_host_rsa_key.pub"}
@@ -107,21 +107,27 @@ def read(address):
     if mark is None:
         raise OperationError(gettext_noop("The host's key could not be read"))
     state = "known" if (kind, found[kind]) in known else "changed" if known else "new"
-    return {"name": name, "kind": kind, "line": line, "fingerprint": mark, "state": state}
+    return {"name": name, "kind": kind, "line": line, "fingerprint": mark, "state": state, "old": sorted(known) if state == "changed" else []}
 
 
-def trust(line):
-    """Writes a key that was shown and approved to known_hosts; not twice, and never beside another key of that host."""
+def trust(line, old=None):
+    """Writes a key that was shown and approved to known_hosts; not twice, and never beside another key of that host. old: the keys that were shown
+    as those it takes the place of."""
     name, kind, key = line.split()
     path = folder() / "known_hosts"
     with _held():
         known = _known(name)
         if (kind, key) in known:
             return
-        if known:
+        if known and (old is None or known != {tuple(key) for key in old}):
             raise OperationError(gettext_noop("The panel already trusts another key of this host"))
         if path.is_symlink():
             raise OperationError(gettext_noop("The host's key could not be saved"))
+        if known:
+            _tool("ssh-keygen", "-R", name, "-f", str(path))
+            path.with_name("known_hosts.old").unlink(missing_ok=True)
+            if _known(name):  # it could not: two keys of one host are never trusted
+                raise OperationError(gettext_noop("The host's key could not be saved"))
         before = path.read_bytes() if path.exists() else b""
         descriptor = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
         with os.fdopen(descriptor, "ab") as stream:
@@ -150,16 +156,23 @@ def host_key(request):
             found = read(address)
             text = {"new": _("Compare this with what the host itself says, then trust it."),
                     "known": _("The panel knows this key and trusts it."),
-                    "changed": _("The panel knows another key of this host. If the host was installed again, remove the old key on the panel first: %(command)s") % {
-                        "command": f"ssh-keygen -R {quote(found['name'])}"}}[found["state"]]
+                    "changed": _("Another key than the one the panel trusts. That is so after the host was installed again, but also when another machine answers in its place. "
+                                 "Compare it on the host itself before you replace the old one.")}[found["state"]]
             answer = {"ok": found["state"] != "changed", "state": found["state"], "text": text, "kind": found["kind"], "fingerprint": found["fingerprint"],
                       "compare": f"ssh-keygen -lf /etc/ssh/{FILES.get(found['kind'], 'ssh_host_ecdsa_key.pub')}", "command": command(address)}
             if found["state"] == "new":
                 answer["trust"] = signing.dumps(found["line"], salt=SALT)
+            elif found["state"] == "changed":
+                answer["replace"] = signing.dumps([found["line"], found["old"]], salt=REPLACE)
+                answer["old"] = [f"{kind} {fingerprint(' '.join((found['name'], kind, key)))}" for kind, key in found["old"]]
             return JsonResponse(answer)
-        line = signing.loads(request.POST["trust"], salt=SALT, max_age=SHOWN)
-        with audit(request, None, f"SSH key of {line.split()[0]}", f"trust {fingerprint(line)}"):
-            trust(line)
+        if request.POST.get("replace"):
+            line, old = signing.loads(request.POST["trust"], salt=REPLACE, max_age=SHOWN)
+        else:
+            line, old = signing.loads(request.POST["trust"], salt=SALT, max_age=SHOWN), None
+        was = "" if old is None else " in place of " + ", ".join(str(fingerprint(f"{line.split()[0]} {kind} {key}")) for kind, key in old)
+        with audit(request, None, f"SSH key of {line.split()[0]}", f"trust {fingerprint(line)}{was}"):
+            trust(line, old)
     except signing.BadSignature:
         return JsonResponse({"ok": False, "text": _("It took too long: read the key again.")})
     except ValidationError as err:

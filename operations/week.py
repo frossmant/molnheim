@@ -6,6 +6,7 @@ from django.db.models import Max, Min
 from django.shortcuts import render
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.http import urlencode
 from django.utils.translation import gettext as _
 from django.utils.translation import ngettext
 from django.views.decorators.cache import never_cache
@@ -45,7 +46,9 @@ def _took(policy):
 def planned(start, days):
     """[{kind, title, note, start, end, url, vms: ids, target}] from start on."""
     from appsettings.models import PanelBackup
-    from instances.models import Instance, PowerSchedule, SnapshotPolicy
+    from computes.models import Compute, PowerSaving
+    from computes.powersave import quiet
+    from instances.models import Instance, PowerSchedule, SnapshotPolicy, VMSample
     from patches.models import PatchPlan
     from vmbackups.models import BackupPolicy
 
@@ -78,6 +81,16 @@ def planned(start, days):
     for row in PowerSchedule.objects.filter(due__lt=end).select_related("instance"):
         for day in range(DAYS if row.daily else 1):
             add("power", words.get(row.action, row.action), row.instance.name, row.due + timedelta(days=day), SHORT, reverse("instances:instance", args=[row.instance_id]), [row.instance])
+    for row in PowerSaving.objects.filter(enabled=True).select_related("cluster"):
+        members = [host for host in Compute.objects.prefetch_related("tags") if row.cluster.contains(host)]
+        # a VM that has not run for a day is shut off: it does not move, and its backups are skipped while its host is off
+        idle = Instance.objects.filter(compute__in=members, is_template=False).exclude(
+            pk__in=VMSample.objects.filter(at__gte=timezone.now() - timedelta(days=1), cpu__isnull=False).values("instance"))
+        for day in days:
+            if str(day.weekday()) in row.weekdays and len(members) > 1:
+                begins, ends = quiet(row, day)
+                add("saving", _("Power saving"), f"{row.starts} {row.cluster.name}", begins, ends - begins,
+                    reverse("balance") + "?" + urlencode({"site": row.cluster.datacenter, "customer": row.cluster.customer, "cluster": row.cluster.name}) + "#power-saving", idle)
     own = PanelBackup.objects.filter(pk=1).first() or PanelBackup()
     if own.enabled and PanelBackup.scheduling_allowed():
         for day in days:
@@ -143,7 +156,9 @@ def lanes(rows, day, heights):
     return shown
 
 
-KINDS = ("backup", "test", "snapshot", "patch", "power", "panel", "expiry")
+KINDS = ("backup", "test", "snapshot", "patch", "power", "panel", "saving", "expiry")
+
+WHOLE = ("saving", "expiry")  # told of a day, above its hours
 
 
 @never_cache
@@ -154,11 +169,11 @@ def week(request):
     days = [today + timedelta(days=number) for number in range(DAYS)]
     rows = planned(_at(today, time()), days)
     meet(rows)
-    now, heights = timezone.localtime(), scale([row for row in rows if row["kind"] != "expiry"])
-    timed = [row for row in rows if row["kind"] != "expiry"]
-    names = dict(zip(KINDS, (_("Backups"), _("Restore tests"), _("Snapshots"), _("Patches"), _("Power"), _("The panel's own"), _("End days"))))
+    now, heights = timezone.localtime(), scale([row for row in rows if row["kind"] not in WHOLE])
+    timed = [row for row in rows if row["kind"] not in WHOLE]
+    names = dict(zip(KINDS, (_("Backups"), _("Restore tests"), _("Snapshots"), _("Patches"), _("Power"), _("The panel's own"), _("Power saving"), _("End days"))))
     return render(request, "operations/week.html", {
-        "days": [{"day": day, "rows": lanes(timed, day, heights), "whole": [row for row in rows if row["kind"] == "expiry" and timezone.localdate(row["start"]) == day],
+        "days": [{"day": day, "rows": lanes(timed, day, heights), "whole": [row for row in rows if row["kind"] in WHOLE and timezone.localdate(row["start"]) == day],
                   "now": round(sum(heights[:now.hour]) + heights[now.hour] * now.minute / 60, 2) if day == today else None} for day in days],
         "height": sum(heights) + 1, "hours": [{"clock": f"{hour:02d}:00", "top": round(sum(heights[:hour]), 2)} for hour in range(24) if heights[hour] == FULL or hour % 4 == 0], "clashes": [row for row in rows if row["clash"]],
         "kinds": [(kind, names[kind]) for kind in KINDS if any(row["kind"] == kind for row in rows)], "zone": timezone.get_default_timezone_name(), "any": bool(rows)})

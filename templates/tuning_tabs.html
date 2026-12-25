@@ -3,6 +3,7 @@
     <a class="nav-link{% if tab == 'attention' %} active{% endif %}"{% if tab == 'attention' %} aria-current="page"{% endif %} href="{% url 'attention' %}">{% trans "Needs attention" %}</a>
     <a class="nav-link{% if tab == 'configuration' %} active{% endif %}"{% if tab == 'configuration' %} aria-current="page"{% endif %} href="{% url 'tuning' %}">{% trans "VM configuration" %}</a>
     <a class="nav-link{% if tab == 'resources' %} active{% endif %}"{% if tab == 'resources' %} aria-current="page"{% endif %} href="{% url 'tuning' %}?tab=resources">{% trans "VM resources" %}</a>
+    <a class="nav-link{% if tab == 'services' %} active{% endif %}"{% if tab == 'services' %} aria-current="page"{% endif %} href="{% url 'services' %}">{% trans "Services" %}</a>
     <a class="nav-link{% if tab == 'forecast' %} active{% endif %}"{% if tab == 'forecast' %} aria-current="page"{% endif %} href="{% url 'forecast' %}">{% trans "Resource forecast" %}</a>
     <a class="nav-link{% if tab == 'usage' %} active{% endif %}"{% if tab == 'usage' %} aria-current="page"{% endif %} href="{% url 'usage_report' %}">{% trans "Usage" %}</a>
     <a class="nav-link{% if tab == 'patches' %} active{% endif %}"{% if tab == 'patches' %} aria-current="page"{% endif %} href="{% url 'patches:index' %}">{% trans "Patches" %}</a>

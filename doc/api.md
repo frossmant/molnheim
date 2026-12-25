@@ -34,6 +34,7 @@ This is a Molnheim-specific device approval flow inspired by [RFC 8628](https://
 | `computes/{id}/history/?hours=24` | Chronological host samples over 1–168 hours, with availability, utilization percentages, temperature in °C and warnings |
 | `computes/{id}/hardware/` | Latest cached sensors, BMC and TuneD information when available |
 | `computes/{id}/live/` | Administrator-only on-demand Linux counters on enabled hosts. Poll at most once every five seconds while visible. Pause on 503 |
+| `usage/?month=2026-12` | Administrators only. What each VM was given on the mean of the days counted, its hours running and its cost at the panel's prices. `&organization=name` for one organization |
 | `diagnostics/` | Sanitized ZIP with the download permission |
 | `operations/` | Jobs visible to the caller |
 | `features/` | Catalog of additional panel routes |

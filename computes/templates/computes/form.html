@@ -31,8 +31,10 @@
                 <span class="d-flex flex-wrap gap-2 align-items-center mt-1"><button type="button" class="btn btn-sm btn-outline-secondary" id="read-key" data-url="{% url 'host_key' %}" data-lost="{% trans 'The panel does not answer. Try again.' %}" data-first="{% trans 'Write the address of the host first.' %}">{% trans "Read the host's key" %}</button>
                 <span id="key-answer" role="status"></span></span>
                 <div id="key-shown" class="mt-2" hidden><code id="key-mark" class="text-break"></code>
+                    <div id="key-was" hidden>{% trans "Trusted until now:" %} <code id="key-old" class="text-break"></code></div>
                     <span class="d-block text-body-secondary mt-1">{% trans "The host itself tells it with:" %} <code id="key-compare" class="text-break"></code></span>
-                    <button type="button" class="btn btn-sm btn-primary mt-2" id="trust-key" hidden>{% trans "It is the same: trust it" %}</button></div></li>
+                    <button type="button" class="btn btn-sm btn-primary mt-2" id="trust-key" hidden>{% trans "It is the same: trust it" %}</button>
+                    <button type="button" class="btn btn-sm btn-danger mt-2" id="replace-key" hidden>{% trans "It is the same: replace the old key" %}</button></div></li>
         </ol>
     </details>
     {% endif %}

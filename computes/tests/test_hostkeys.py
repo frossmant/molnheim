@@ -14,6 +14,7 @@ from logs.models import Logs
 
 ED = "AAAAC3NzaC1lZDI1NTE5AAAAIJ1xT5nq2Tn1hB0rQ7u4xQm2oQb1o0i7r4y9s8K3b0aZ"
 OTHER = "AAAAC3NzaC1lZDI1NTE5AAAAIC2vG0b1mJ3r8n5Hq6d7L4p9s0T1u2V3w4X5y6Z7a8b9"
+THIRD = "AAAAC3NzaC1lZDI1NTE5AAAAIAAgHk9mJ3r8n5Hq6d7L4p9s0T1u2V3w4X5y6Z7a8bA"
 CONFIG = "hostname 192.0.2.9\nport 22\n"
 
 
@@ -49,11 +50,21 @@ class HostKeyTests(TestCase):
         again = self.ask()
         self.assertEqual((again["state"], "trust" in again), ("known", False))
 
-    def test_a_changed_key_is_not_offered(self):
-        self.known.write_text(f"192.0.2.9 ssh-ed25519 {OTHER}\n")
+    def test_a_changed_key_is_replaced_only_as_both_were_shown(self):
+        self.known.write_text(f"192.0.2.1 ssh-ed25519 {ED}\n192.0.2.9 ssh-ed25519 {OTHER}\n")
         found = self.ask()
-        self.assertEqual((found["ok"], found["state"], "trust" in found), (False, "changed", False))
-        self.assertIn("ssh-keygen -R 192.0.2.9", found["text"])
+        self.assertEqual((found["ok"], found["state"], "trust" in found, len(found["old"])), (False, "changed", False, 1))
+        self.assertNotIn(found["fingerprint"], found["old"][0])
+        self.assertFalse(self.ask(trust=found["replace"])["ok"])  # not taken for a new one
+        self.known.write_text(f"192.0.2.9 ssh-ed25519 {THIRD}\n")  # changed by another administrator meanwhile
+        self.assertFalse(self.ask(trust=found["replace"], replace="1")["ok"])
+        self.known.write_text(f"192.0.2.1 ssh-ed25519 {ED}\n192.0.2.9 ssh-ed25519 {OTHER}\n")
+        self.assertTrue(self.ask(trust=found["replace"], replace="1")["ok"])
+        self.assertEqual(self.known.read_text().splitlines(), [f"192.0.2.1 ssh-ed25519 {ED}", f"192.0.2.9 ssh-ed25519 {ED}"])
+        self.assertTrue(Logs.objects.filter(message__contains=" in place of SHA256:").exists())
+
+    def test_a_forged_approval_is_refused(self):
+        self.known.write_text(f"192.0.2.9 ssh-ed25519 {OTHER}\n")
         refused = self.ask(trust=signing.dumps(f"192.0.2.9 ssh-ed25519 {ED}", salt=hostkeys.SALT))
         self.assertFalse(refused["ok"])
         self.assertNotIn(ED, self.known.read_text())

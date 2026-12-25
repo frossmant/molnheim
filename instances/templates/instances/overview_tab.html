@@ -34,6 +34,14 @@
   {% endif %}
   {% if notice_count %}{% include "instances/notifications.html" %}{% endif %}
   {% if instance.patch_state %}{% include "patches/card.html" with state=instance.patch_state %}{% endif %}
+  {% if not instance.is_template and service_checks or not instance.is_template and request.user.is_superuser %}
+  <section class="card card-body mb-3" aria-labelledby="services-heading">
+    <div class="d-flex align-items-center justify-content-between gap-2"><h2 class="h6 mb-0" id="services-heading">{% trans "Service checks" %}</h2>
+      <a class="btn btn-sm btn-outline-secondary" href="{% url 'instances:services' instance.pk %}" data-own-panel="{% trans 'Service checks' %}">{% if service_checks %}{% trans "Details" %}{% else %}{% trans "Add a check" %}{% endif %}</a></div>
+    {% for check in service_checks %}<div class="d-flex flex-wrap justify-content-between gap-2 pt-2 mt-2 border-top"><span class="text-break">{{ check.name }}</span>{% include "instances/service_state.html" %}</div>
+    {% empty %}<p class="small text-body-secondary mb-0 mt-1">{% trans "The panel can open a web page or a port of this VM, and tell you when it does not answer." %}</p>{% endfor %}
+  </section>
+  {% endif %}
   <div class="row g-3">
     <div class="col-xl-6"><section class="card card-body h-100">
       <div class="d-flex align-items-center justify-content-between mb-2">

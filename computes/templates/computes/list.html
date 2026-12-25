@@ -74,17 +74,17 @@
             <tbody class="searchable">
             {% for compute in computes %}
                 {% with given=compute.shown_capacity %}
-                <tr data-tags="{% for tag in compute.tags.all %}{{ tag }}{% if not forloop.last %} {% endif %}{% endfor %}"{% if compute.status is not True %} class="table-warning"{% endif %}>
+                <tr data-tags="{% for tag in compute.tags.all %}{{ tag }}{% if not forloop.last %} {% endif %}{% endfor %}"{% if compute.status is not True and not compute.off_text %} class="table-warning"{% endif %}>
                     <td class="stack-first">
                         <a class="fw-semibold" href="{% url 'overview' compute.id %}">{{ compute.name }}</a>
                         <div class="small text-body-secondary text-break">{{ compute.hostname }} · {{ compute.connection_name }}{% if not active_cluster %}<br>{{ compute.placement }}{% endif %}{% if compute.details %}<br>{{ compute.details }}{% endif %}</div>
                         {% with tags=compute.tags.all %}{% if tags %}<div class="mt-1">{% include 'common/tag_badges.html' with tags=tags|slice:":3" more=tags|slice:"3:" filter=True %}</div>{% endif %}{% endwith %}
-                        {% if compute.status is not True %}
+                        {% if compute.status is not True and not compute.off_text %}
                             {% if compute.slow %}<div class="small text-body-secondary">{% include "computes/slow.html" %}</div>{% else %}<div class="small text-danger">{{ compute.connection_error }}</div>{% endif %}
                         {% endif %}
                     </td>
                     <td data-label="{% trans "Status" %}"><div>{% include "computes/state_badge.html" %}
-                        {% if compute.maintenance %}{# ready once none of its VMs runs; while that is not known, only asked for #}
+                        {% if compute.maintenance and not compute.off_text %}{# ready once none of its VMs runs; while that is not known, only asked for #}
                         <div class="small text-warning-emphasis">{% if compute.shown_capacity and not compute.shown_capacity.active %}{% trans "In maintenance" %}{% else %}{% trans "Maintenance requested" %}{% endif %}</div>{% endif %}</div></td>
                     {% if given %}
                     <td data-label="{% trans "VMs" %}" data-sort="{{ given.vm_count }}"><div>
@@ -110,7 +110,7 @@
                     </td>
                     {% else %}
                     <td></td><td></td>
-                    <td class="small text-body-secondary">{% if compute.status is True %}{% trans "The capacity could not be read." %}{% else %}{% trans "No capacity while the host cannot be reached." %}{% endif %}</td>
+                    <td class="small text-body-secondary">{% if compute.status is True %}{% trans "The capacity could not be read." %}{% elif not compute.off_text %}{% trans "No capacity while the host cannot be reached." %}{% endif %}</td>
                     {% endif %}
                     <td class="text-end stack-corner">
                         {# fixed: the menu would be cut off by the table's scrolling box #}

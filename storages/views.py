@@ -395,6 +395,7 @@ def storage(request, compute_id, pool):
     backups = backups_of(compute, pool, [volume["name"] for volume in volumes or []])
     for volume in volumes or []:
         volume["iso"] = is_iso(volume["name"])
+        volume["export"] = volume["name"].lower().endswith((".ova", ".ovf", ".vmdk")) and conn.get_type() in FILE_POOL_TYPES and not compute.maintenance
         volume["backup"] = backups.get(volume["name"])
         volume["users"] = users.get(volume["path"]) if users is not None else None
     try:

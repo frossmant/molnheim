@@ -33,6 +33,8 @@ GROUPS = [
         "vm.finding": Event(12, _("VM configuration problem found"), _("What the VM configuration rules of the Health page find."), INFO),
         "vm.patches": Event(13, _("VM misses new security patches"), _("As SUSE Multi-Linux Manager or Uyuni tells, when one is connected."), WARNING, True),
         "vm.expires": Event(15, _("VM reaches its end day"), _("A week and a day before, and on the day it is shut down."), WARNING, True),
+        "service.down": Event(48, _("Service does not answer"), _("A web page, a port or a certificate that a service check watches, and when it is back."), CRITICAL, True),
+        "service.certificate": Event(49, _("Certificate in a VM ends soon"), _("Told once, the days before that its service check has."), WARNING, True),
         "vm.patched": Event(14, _("Patches installed"), _("From the panel, on a VM or a host."), INFO),
     }),
     (_("Hosts and clusters"), {

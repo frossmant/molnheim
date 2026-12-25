@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% load i18n static django_bootstrap5 bootstrap_icons %}
+{% block title %}{{ instance.name }} · {% trans "Service checks" %}{% endblock %}
+{% block page_heading %}{{ instance.name }} · {% trans "Service checks" %}{% endblock %}
+{% block content %}
+<div class="host-form">
+<p class="text-body-secondary">{% trans "The panel opens the services itself and tells you when one fails and when it is back. A VM that is shut off is no fault." %}</p>
+{% for check in checks %}
+<div class="border rounded p-3 mb-2 d-flex flex-wrap align-items-start gap-2">
+    <div class="flex-grow-1 text-break"><strong>{{ check.name }}</strong> <span class="ms-2">{% include "instances/service_state.html" %}</span>
+        <div class="small text-body-secondary">{{ check.get_kind_display }} · {{ check.at }}</div>
+        <div class="small text-body-secondary">{% include "instances/service_facts.html" %}</div></div>
+    {% if form %}<form method="post" class="d-flex gap-1" action="{% url 'instances:service_change' instance.pk check.pk %}">{% csrf_token %}
+        <button class="btn btn-sm btn-outline-secondary" name="try">{% trans "Try now" %}</button>
+        <a class="btn btn-sm btn-outline-secondary" href="?check={{ check.pk }}#check-form">{% trans "Edit" %}</a>
+        <button class="btn btn-sm btn-outline-danger" name="delete" value="1" aria-label="{% trans 'Delete' %}" data-confirm="{% blocktrans with name=check.name %}Delete the check {{ name }}?{% endblocktrans %}">{% bs_icon 'trash' %}</button></form>{% endif %}
+</div>
+{% empty %}{% if not form %}<p>{% trans "No service of this VM is checked." %}</p>{% endif %}{% endfor %}
+{% if form %}
+<details class="border-top pt-3 mt-3" id="check-form"{% if open %} open{% endif %}><summary class="fw-semibold">{% if chosen %}{% blocktrans with name=chosen.name %}Change {{ name }}{% endblocktrans %}{% else %}{% trans "Add a check" %}{% endif %}</summary>
+<form method="post" class="mt-3" id="service-form">{% csrf_token %}
+    {% bootstrap_form_errors form type="non_fields" %}
+    <div class="row">
+        <div class="col-sm-6">{% bootstrap_field form.name %}</div>
+        <div class="col-sm-6">{% bootstrap_field form.kind %}</div>
+        <div class="col-12" data-kinds="http">{% bootstrap_field form.url %}</div>
+        <div class="col-12" data-kinds="http">{% bootstrap_field form.contains %}</div>
+        <div class="col-sm-8" data-kinds="tcp tls">{% bootstrap_field form.host %}{% if addresses %}<div class="small text-body-secondary mb-3">{% trans "The VM has:" %} {% for address in addresses %}<button type="button" class="btn btn-link btn-sm p-0 me-2" data-address="{{ address }}">{{ address }}</button>{% endfor %}</div>{% endif %}</div>
+        <div class="col-sm-4" data-kinds="tcp tls">{% bootstrap_field form.port %}</div>
+        <div class="col-12" data-kinds="http tls">{% bootstrap_field form.verify %}</div>
+        <div class="col-sm-4" data-kinds="http tls">{% bootstrap_field form.warn_days %}</div>
+        <div class="col-sm-4">{% bootstrap_field form.every %}</div>
+        <div class="col-sm-4">{% bootstrap_field form.tries %}</div>
+        <div class="col-12">{% bootstrap_field form.enabled %}</div>
+    </div>
+    <div class="host-form-foot">{% if chosen %}<a class="btn btn-outline-secondary" href="{% url 'instances:services' instance.pk %}">{% trans "Cancel" %}</a>{% endif %}<button type="submit" class="btn btn-primary">{% trans "Save and try" %}</button></div>
+</form></details>
+{% endif %}
+</div>
+{% endblock %}
+{% block script %}{% if form %}<script src="{% static 'js/service_form.js' %}"></script>{% endif %}{% endblock %}

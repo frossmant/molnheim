@@ -179,6 +179,16 @@ class JobTests(TestCase):
             vmware.ImportVMware().run(op, MagicMock())
         self.pool.storageVolLookupByName.assert_not_called()
 
+    def test_the_host_is_chosen_first(self):
+        url = reverse("instances:import_vm")
+        other = Compute.objects.create(name="h2", hostname="192.0.2.8", login="root", type=2)
+        up = {self.compute.pk, other.pk}
+        with patch("computes.views.read_hosts"), patch.object(Compute, "status", property(lambda host: host.pk in up)):
+            self.assertEqual(list(self.client.get(url).context["hosts"]), [self.compute, other])
+            self.assertRedirects(self.client.get(url, {"host": other.pk}), reverse("instances:import_vm", args=[other.pk]), fetch_redirect_response=False)
+            up.discard(self.compute.pk)
+            self.assertRedirects(self.client.get(url), reverse("instances:import_vm", args=[other.pk]), fetch_redirect_response=False)
+
     def test_the_page(self):
         url = reverse("instances:import_vm", args=[self.compute.pk])
         page = self.client.get(url)

@@ -11,7 +11,7 @@
 {% block content %}
 {% include "computes/host_nav.html" with section="overview" %}
 
-{% if compute.maintenance %}
+{% if compute.maintenance and not compute.off_text %}
 {# ready once none of its VMs runs: the state comes from its VMs, not from a job #}
 <div class="alert alert-warning" role="status">
     {% url 'bulk_migrate' compute.id as bulk_url %}
@@ -48,9 +48,9 @@
 
 {% if compute.patch_state %}{% include "patches/card.html" with state=compute.patch_state %}{% endif %}
 {% if lost_copies %}<div class="alert alert-warning">{% blocktrans count counter=lost_copies %}{{ counter }} VM was started on another host while this one was away. Its old copy is still here.{% plural %}{{ counter }} VMs were started on another host while this one was away. Their old copies are still here.{% endblocktrans %} <a class="btn btn-sm btn-warning ms-2" href="{% url 'host_failure' compute.id %}" data-own-panel="{% trans 'Host' %}">{% trans "Remove the old copies" %}</a></div>{% endif %}
-{% if not connected and compute.off_since %}<div class="alert alert-info">{% blocktrans with when=compute.off_since|when %}Switched off from the panel {{ when }}.{% endblocktrans %} <a class="btn btn-sm btn-primary ms-2" href="{% url 'host_power' compute.id %}" data-own-panel="{% trans 'Host' %}" data-panel-size="small">{% trans "Power" %}</a></div>
+{% if not connected and compute.off_since %}<div class="alert alert-info"><strong>{{ compute.off_text }}.</strong> {% blocktrans with when=compute.off_since|when %}Switched off from the panel {{ when }}.{% endblocktrans %} <a class="btn btn-sm btn-primary ms-2" href="{% url 'host_power' compute.id %}" data-own-panel="{% trans 'Host' %}" data-panel-size="small">{% trans "Power" %}</a></div>
 {% elif not connected and lost_since and request.user.is_superuser %}<div class="mb-3"><a class="btn btn-outline-danger" href="{% url 'host_failure' compute.id %}" data-own-panel="{% trans 'Host' %}">{% trans "Start its VMs on another host" %}</a></div>{% endif %}
-{% if not connected %}
+{% if not connected and not compute.off_text %}
 <div class="alert alert-{% if compute.slow %}info{% else %}warning{% endif %}" role="alert">
     <div class="mb-2">{% if compute.slow %}{% include "computes/slow.html" %}{% else %}{% trans "The panel cannot reach this host, so its VMs, capacity and load are not shown:" %} {{ compute.connection_error }}{% endif %}</div>
     <a class="btn btn-sm btn-warning" href="{% url 'overview' compute.id %}">{% bs_icon 'arrow-clockwise' %} {% trans "Try again" %}</a>

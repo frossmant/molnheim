@@ -37,7 +37,7 @@
       </small><a class="stretched-link" href="{% url 'instances:index' %}{% if level.depth %}?{{ level.query }}{% endif %}"><span class="visually-hidden">{% trans "View all" %}</span></a></div>
     {% if perms.accounts.monitor_hosts %}
       <div class="fleet-tile"><span><i class="bi bi-hdd-network"></i>{% trans "Hosts" %}</span><strong>{{ hosts|length }}</strong>
-        <small>{{ online }} {% trans "online" %} · {{ offline }} {% trans "offline" %}{% if unknown_hosts %} · {{ unknown_hosts }} {% trans "unknown" %}{% endif %}</small>{% if user.is_superuser %}<a class="stretched-link" href="{% url 'computes' %}"><span class="visually-hidden">{% if hosts %}{% trans "Manage hosts" %}{% else %}{% trans "Add host" %}{% endif %}</span></a>{% endif %}</div>
+        <small>{{ online }} {% trans "online" %} · {{ offline }} {% trans "offline" %}{% if switched_off %} · {{ switched_off }} {% trans "switched off" %}{% endif %}{% if unknown_hosts %} · {{ unknown_hosts }} {% trans "unknown" %}{% endif %}</small>{% if user.is_superuser %}<a class="stretched-link" href="{% url 'computes' %}"><span class="visually-hidden">{% if hosts %}{% trans "Manage hosts" %}{% else %}{% trans "Add host" %}{% endif %}</span></a>{% endif %}</div>
     {% endif %}
     {% if level.depth %}
     <div class="fleet-tile"><span><i class="bi bi-bell"></i>{% trans "Alarms" %}</span><strong class="{% if level.alarms %}text-danger{% endif %}">{{ level.alarms }}</strong><small>{% trans "Open on these hosts" %}</small>{% if user.is_superuser %}<a class="stretched-link" href="{% url 'attention' %}"><span class="visually-hidden">{% trans "See them" %}</span></a>{% endif %}</div>
@@ -89,7 +89,7 @@
       <label class="host-card" style="--hue:{{ h.hue }}" title="{% trans "Show its graphs" %}">
         <input type="checkbox" name="host" form="host-filters" value="{{ h.pk }}" {% if h.chosen %}checked{% endif %} aria-label="{% blocktrans with name=h.name %}Graphs of {{ name }}{% endblocktrans %}">
         <span class="host-card-head"><strong>{{ h.name }}</strong>
-          {% if not h.fresh %}<span class="vm-state vm-state-warning">{% trans "No recent data" %}</span>{% elif h.sample.online %}<span class="vm-state vm-state-success">{% trans "Online" %}</span>{% else %}<span class="vm-state vm-state-danger">{% trans "Unreachable" %}</span>{% endif %}
+          {% if not h.fresh %}<span class="vm-state vm-state-warning">{% trans "No recent data" %}</span>{% elif h.sample.online %}<span class="vm-state vm-state-success">{% trans "Online" %}</span>{% elif h.off_since %}<span class="vm-state vm-state-secondary">{% trans "Switched off" %}</span>{% else %}<span class="vm-state vm-state-danger">{% trans "Unreachable" %}</span>{% endif %}
           {% if user.is_superuser %}<a href="{% url 'overview' h.pk %}" title="{% trans "Open host" %}" aria-label="{% trans "Open host" %} {{ h.name }}"><i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>{% endif %}</span>
         {% for meter in h.meters %}{% include "instances/level_meter.html" with title=meter.title value=meter.value note=meter.note metric=meter.metric width=meter.width peak=meter.peak about=meter.about ram=meter.ram %}{% endfor %}
         {% if h.sample.warnings %}<small class="text-warning-emphasis">{{ h.sample.warnings|join:", " }}</small>{% endif %}

@@ -1,4 +1,5 @@
 {% load i18n %}{# whether the panel gets answers from compute #}
 {% if compute.status is True %}<span class="vm-state vm-state-success">{% trans "Connected" %}</span>
+{% elif compute.off_text %}<span class="vm-state vm-state-secondary">{{ compute.off_text }}</span>
 {% elif compute.slow %}<span class="vm-state vm-state-warning">{% if compute.held_up_by.kind == "backup.create" %}{% trans "Busy with a backup" %}{% elif compute.held_up_by %}{% trans "Busy with a job" %}{% else %}{% trans "Slow to answer" %}{% endif %}</span>
 {% else %}<span class="vm-state vm-state-danger">{% trans "Not connected" %}</span>{% endif %}

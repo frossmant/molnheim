@@ -16,6 +16,7 @@ from logs.audit import audit
 from operations.utils import BOUNDS
 from vrtManager.util import OperationError
 
+from appsettings import mail
 from appsettings.models import AppSettings
 from appsettings.settings import fixed
 
@@ -125,14 +126,14 @@ def combined_refusal(values):
 
 
 @needs("manage_settings")
-def appsettings(request):
+def appsettings(request, mail_form=None):
     """The settings, in tabs; a tab's form saves its changed settings,
     or none of them when one is refused."""
     from .context_processors import DARK_THEMES, THEMES as themes_list
     settings_by_key = {s.key: s for s in AppSettings.objects.all()}
     bootstrap_theme = settings_by_key["BOOTSTRAP_THEME"]
 
-    if request.method == "POST":
+    if request.method == "POST" and mail_form is None:
         # a field counts as changed against the value the page showed (was-KEY): one left
         # as it was does not undo what another administrator saved meanwhile
         posted = sorted(((s, request.POST[s.key]) for s in settings_by_key.values() if s.key in request.POST and fixed(s.key) is None),
@@ -175,9 +176,10 @@ def appsettings(request):
     for title, sections in GROUPS:
         shown = [(heading, [settings_by_key.pop(key) for key in keys if key in settings_by_key]) for heading, keys in sections]
         tabs[slugify(title)] = (title, [section for section in shown if section[1]])
+    tabs["e-mail"] = (gettext_noop("E-mail"), [])
     if settings_by_key:
         tabs["other"] = (gettext_noop("Other"), [(None, sorted(settings_by_key.values(), key=lambda s: s.name))])
-    selected = request.GET.get("section", "general")
+    selected = request.GET.get("section", "general") if mail_form is None else "e-mail"
     if selected == "alerts":  # links and bookmarks from before the notification targets
         return redirect("notify:targets")
     selected = FORMER.get(selected, selected)
@@ -198,7 +200,7 @@ def appsettings(request):
         "ssh_hosts": watched,
         "bootstrap_theme": bootstrap_theme, "themes_list": themes_list, "dark_themes": DARK_THEMES,
         "tabs": [(key, tab[0]) for key, tab in tabs.items()],
-        "selected": selected, "title": title, "sections": sections,
+        "selected": selected, "title": title, "sections": sections, **(mail.context(request, mail_form) if selected == "e-mail" else {}),
     })
 
 

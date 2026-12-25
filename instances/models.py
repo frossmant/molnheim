@@ -1063,3 +1063,47 @@ class UsagePrice(models.Model):
     disk = models.DecimalField(max_digits=12, decimal_places=4, default=0)
     backup = models.DecimalField(max_digits=12, decimal_places=4, default=0)
     running_only = models.BooleanField(default=False)  # processors and memory count only in the hours the VM ran
+    mail_to = models.CharField(max_length=1000, blank=True, default="")  # who gets last month's report, separated by commas
+    mailed = models.DateField(null=True, editable=False)  # the first day of the month sent last
+    mail_error = models.CharField(max_length=300, blank=True, default="", editable=False)
+
+
+class ServiceCheck(models.Model):
+    """A service in a VM that the panel tries itself (instances.services): a web page, a port, or a TLS certificate."""
+    KINDS = [("http", _("Web page")), ("tcp", _("Port")), ("tls", _("Certificate"))]
+    WAITING, OK, SOON, DOWN, OFF = "", "ok", "soon", "down", "off"
+
+    instance = models.ForeignKey(Instance, on_delete=models.CASCADE, related_name="service_checks")
+    name = models.CharField(max_length=80)
+    kind = models.CharField(max_length=4, choices=KINDS, default="http")
+    url = models.CharField(max_length=500, blank=True, default="")
+    host = models.CharField(max_length=253, blank=True, default="")
+    port = models.PositiveIntegerField(null=True, blank=True)
+    contains = models.CharField(max_length=200, blank=True, default="")  # text the page must have
+    verify = models.BooleanField(default=True)  # the certificate must be a trusted one of the name
+    warn_days = models.PositiveSmallIntegerField(default=14)  # before the certificate ends
+    every = models.PositiveSmallIntegerField(default=5)  # minutes
+    tries = models.PositiveSmallIntegerField(default=2)  # failures in a row before it is told
+    enabled = models.BooleanField(default=True)
+    # as last tried
+    state = models.CharField(max_length=4, blank=True, default="", editable=False)
+    since = models.DateTimeField(null=True, editable=False)
+    tried_at = models.DateTimeField(null=True, editable=False)
+    failures = models.PositiveIntegerField(default=0, editable=False)
+    said = models.JSONField(default=list, editable=False)  # why it failed (operations.utils.say)
+    took = models.PositiveIntegerField(null=True, editable=False)  # ms
+    ends = models.DateTimeField(null=True, editable=False)  # the certificate
+
+    class Meta:
+        ordering = ["name", "pk"]
+
+
+class ServiceDay(models.Model):
+    """How often a service answered on a day."""
+    check_of = models.ForeignKey(ServiceCheck, on_delete=models.CASCADE, related_name="days")
+    day = models.DateField()
+    tried = models.PositiveIntegerField(default=0)
+    answered = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["check_of", "day"], name="one_service_day")]

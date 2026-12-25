@@ -90,7 +90,8 @@ def use(hosts, pools):
         "disk_io": sum(disk) if disk else None, "disk_iops": round(sum(requests)) if requests else None,
         "disk_ms": round(sum(ms * n for ms, n in waits) / sum(n for _ms, n in waits), 1) if waits else None,
         "storage": _percent(used, capacity), "capacity": capacity, "used": used,
-        "online": len(now), "unreachable": sum(host.fresh and not host.sample.online for host in hosts),
+        "online": len(now), "unreachable": sum(host.fresh and not host.sample.online and not host.off_since for host in hosts),
+        "off": sum(host.fresh and not host.sample.online and host.off_since is not None for host in hosts),
         "unknown": sum(not host.fresh for host in hosts), "maintenance": sum(bool(host.maintenance_since) for host in hosts),
     }
 

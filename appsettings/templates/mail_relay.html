@@ -1,0 +1,33 @@
+{% load i18n django_bootstrap5 %}
+<form method="post" action="{% url 'mail_relay' %}" id="mail-form" autocomplete="off">{% csrf_token %}
+<section class="card mb-3" aria-labelledby="mail-heading">
+    <div class="card-header"><h2 class="h5 mb-0" id="mail-heading">{% trans "Mail server (SMTP relay)" %}</h2></div>
+    <div class="card-body">
+        <p class="text-body-secondary">{% trans "The panel sends notifications, the usage report and sign-in codes through it." %}
+        {% if mail_source == "server" %}<strong>{% trans "These settings come from the server's configuration (.env). What you save here goes before them." %}</strong>
+        {% elif mail_source == "saved" and mail_server %}<strong>{% blocktrans with host=mail_server.host %}Saved here, and used in place of {{ host }} from the server's configuration (.env).{% endblocktrans %}</strong>
+        {% elif not mail_source %}<strong class="text-warning-emphasis">{% trans "None is set up: the panel sends no mail." %}</strong>{% endif %}</p>
+        {% bootstrap_form_errors mail_form type="non_fields" %}
+        <div class="row">
+            <div class="col-md-8">{% bootstrap_field mail_form.host %}</div>
+            <div class="col-md-4">{% bootstrap_field mail_form.port %}</div>
+            <div class="col-md-6">{% bootstrap_field mail_form.security %}</div>
+            <div class="col-md-6 pt-md-4">{% bootstrap_field mail_form.verify %}</div>
+            <div class="col-md-6">{% bootstrap_field mail_form.user %}</div>
+            <div class="col-md-6">{% bootstrap_field mail_form.password %}</div>
+            <div class="col-md-6">{% bootstrap_field mail_form.sender %}</div>
+        </div>
+        <p class="alert alert-warning py-2" id="mail-plain" hidden>{% trans "Without encryption anyone on the way can read the password. Use it only on a network you trust." %}</p>
+        <div class="border-top pt-3 mt-2">
+            <label class="form-label" for="mail-to">{% trans "Send a test to" %}</label>
+            <div class="d-flex flex-wrap gap-2 align-items-center"><input type="email" class="form-control w-auto flex-grow-1" id="mail-to" value="{{ mail_to }}" style="max-width:24rem">
+            <button type="button" class="btn btn-outline-primary" id="mail-test" data-url="{% url 'mail_relay_test' %}" data-lost="{% trans 'The panel does not answer. Try again.' %}">{% trans "Send a test" %}</button></div>
+            <p class="small mt-2 mb-0" id="mail-answer" role="status"></p>
+        </div>
+    </div>
+</section>
+<div class="mb-3 d-flex flex-wrap justify-content-end gap-2">
+    {% if mail_source == "saved" %}<button type="submit" class="btn btn-outline-secondary me-auto" name="forget" value="1" formnovalidate data-confirm="{% if mail_server %}{% trans "Use the server's configuration again? What was saved here is deleted." %}{% else %}{% trans "Remove the mail server? The panel then sends no mail." %}{% endif %}">{% if mail_server %}{% trans "Use the server's configuration" %}{% else %}{% trans "Remove" %}{% endif %}</button>{% endif %}
+    <button type="submit" class="btn btn-primary">{% trans "Save E-mail" %}</button>
+</div>
+</form>

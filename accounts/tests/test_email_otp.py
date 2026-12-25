@@ -63,7 +63,7 @@ class EmailOTPTests(TestCase):
         self.post("gone@example.com")
         self.assertEqual(mail.outbox, [])
 
-    @override_settings(EMAIL_BACKEND="django.core.mail.backends.smtp.EmailBackend", EMAIL_HOST="127.0.0.1", EMAIL_PORT=1)
+    @override_settings(EMAIL_BACKEND="appsettings.mail.Backend", EMAIL_HOST="127.0.0.1", EMAIL_PORT=1)
     def test_a_mail_server_that_is_down_is_no_error_page(self):
         self.enroll()
         with self.assertLogs("accounts.views", level="ERROR"):

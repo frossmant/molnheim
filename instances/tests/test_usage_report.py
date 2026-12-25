@@ -2,7 +2,11 @@
 from datetime import date, datetime, timedelta
 from decimal import Decimal
 
+from unittest.mock import patch
+
 from django.contrib.auth.models import User
+from django.core import mail
+from django.core.mail import EmailMessage
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
@@ -92,3 +96,37 @@ class UsageTests(TestCase):
         self.client.force_login(User.objects.create_user("plain"))
         for name in ("usage_report", "usage_csv"):
             self.assertNotEqual(self.client.get(reverse(name)).status_code, 200)
+
+    def test_last_months_report_is_mailed_once(self):
+        first = usage_report._month_before(timezone.localdate())
+        UsageDay.objects.create(day=first, uuid="u1", name="web", customer="Acme", vcpus=4, memory=8192, disk=100 * GIB, hours=24)
+        url = reverse("usage_report")
+        self.client.post(url, {"mail": "save", "mail_to": "a@example.com, b@example.com"})
+        usage_report.send_due(timezone.localdate())
+        self.assertEqual(mail.outbox, [])  # the first is of the month it was set up in
+        self.client.post(url, {"mail": "save", "mail_to": "not an address"})
+        UsagePrice.objects.update(mailed=usage_report._month_before(first))
+        with patch.object(EmailMessage, "send", side_effect=ConnectionRefusedError()), self.assertLogs("instances.usage_report", "WARNING"):
+            usage_report.send_due(timezone.localdate())
+        self.assertContains(self.client.get(url), "Nothing listens on this port")
+        for _twice in range(2):
+            usage_report.send_due(timezone.localdate())
+        (sent,) = mail.outbox
+        self.assertEqual((sent.to, UsagePrice.objects.get().mail_error), (["a@example.com", "b@example.com"], ""))
+        self.assertIn("Acme: 1 VM, 4.0 vCPU, 8.0 GiB memory", sent.body)
+        name, content, _kind = sent.attachments[0]
+        self.assertEqual(name, f"usage-{first:%Y-%m}.csv")
+        self.assertIn("web", content if isinstance(content, str) else content.decode())
+        self.client.post(url + f"?month={first:%Y-%m}", {"mail": "now", "mail_to": "c@example.com"})
+        self.assertEqual(mail.outbox[-1].to, ["c@example.com"])
+        self.assertEqual(UsagePrice.objects.get().mail_to, "a@example.com, b@example.com")
+
+    def test_the_api(self):
+        self.month()
+        data = self.client.get("/api/v1/usage/", {"month": "2026-01", "organization": "Acme"}).json()
+        self.assertEqual((data["month"], data["days_counted"], data["currency"], data["prices"]["vcpus"]), ("2026-01", 31, "SEK", 100.0))
+        (vm,) = data["vms"]
+        self.assertEqual((vm["name"], vm["hours_running"], vm["memory_gib"], vm["cost"]["sum"]), ("web", 372, 8.0, 605.0))
+        self.assertEqual(self.client.get("/api/v1/usage/", {"month": "January"}).status_code, 400)
+        self.client.force_login(User.objects.create_user("plain"))
+        self.assertEqual(self.client.get("/api/v1/usage/").status_code, 403)

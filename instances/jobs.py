@@ -2244,9 +2244,10 @@ register_periodic(sealed.reseal)
 register_periodic(snooze.run)
 
 
-from . import expiry, grow, usage_report, wastebasket  # noqa: E402,F401
+from . import expiry, grow, services, usage_report, wastebasket  # noqa: E402,F401
 from . import remediation  # noqa: E402,F401  its kinds; it uses the names above
 
 register_periodic(wastebasket.run)
 register_periodic(expiry.run)
 register_periodic(usage_report.run)
+register_periodic(services.run)

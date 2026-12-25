@@ -1,2 +1,6 @@
 {% load i18n bootstrap_icons %}
+<div class="btn-group">
 <a class="btn btn-primary" href="?new=1{% if active_cluster %}&amp;{{ scope_query|default:physical_query }}{% endif %}" data-vm-panel="{% trans "New VM" %}" data-panel-name="">{% bs_icon 'plus-lg' %} {% trans "New VM" %}</a>
+<button type="button" class="btn btn-primary dropdown-toggle dropdown-toggle-split" data-bs-toggle="dropdown" aria-expanded="false" aria-label="{% trans "Other ways to make a VM" %}"></button>
+<ul class="dropdown-menu dropdown-menu-end shadow"><li><a class="dropdown-item" href="{% url 'instances:import_vm' %}{% if active_cluster %}?{{ scope_query|default:physical_query }}{% endif %}" data-vm-panel="{% trans "Import from VMware" %}" data-panel-name="">{% bs_icon 'download' %} {% trans "Import from VMware" %}</a></li></ul>
+</div>

@@ -11,6 +11,7 @@ import re
 from dataclasses import dataclass, field
 from datetime import timedelta
 
+from django.contrib.auth import get_user_model
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from django.db.models import F, Q, Value
@@ -212,7 +213,19 @@ def _existing(user, key, kind_name, params):
     return op
 
 
-def submit(kind_name, user, raw_params, submission_key, parent=None):
+PANEL = "Molnheim"  # who a job is by that the panel starts by itself
+
+
+def standing_in(user):
+    """Whom the jobs of a schedule run as: the administrator who saved it, else, when that account is gone, off or no longer one, the first there is.
+    None only when the panel has no administrator."""
+    if user is not None and user.is_active and user.is_superuser:
+        return user
+    return get_user_model().objects.filter(is_superuser=True, is_active=True).order_by("pk").first()
+
+
+def submit(kind_name, user, raw_params, submission_key, parent=None, by=""):
+    """by: who it is told to be by, when it is not the user (PANEL)."""
     if not KEY_RE.fullmatch(submission_key or ""):
         raise OperationError(gettext_noop("The form has no valid submission key; reload the page"))
     kind = get_kind(kind_name)
@@ -232,7 +245,7 @@ def submit(kind_name, user, raw_params, submission_key, parent=None):
                 return op
         raise
     op = Operation(
-        kind=kind.name, user=user, username=user.username, submission_key=submission_key,
+        kind=kind.name, user=user, username=by or user.username, submission_key=submission_key,
         resource=plan.resource, resource_label=plan.label[:255], params=params, intent=plan.intent, parent=parent,
         time_limit=kind.time_limit, client_ip=_client_ip(),
     )

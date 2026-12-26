@@ -1,0 +1,5 @@
+{# the pages under Backups; of a cluster the first tells of all that protects its VMs (computes.cover) #}
+{% load i18n %}<nav class="nav nav-tabs mb-3" aria-label="{% trans "Backups" %}">
+{% if active_cluster and not scope_group %}<a class="nav-link{% if request.resolver_match.view_name == "protection" %} active" aria-current="page{% endif %}" href="{% url 'protection' %}?{{ physical_query }}">{% trans "Protection" %}</a>
+{% endif %}{% for key, label in tabs %}<a class="nav-link{% if tab == key %} active" aria-current="page{% endif %}" href="{% url 'vmbackups:index' %}?{% if scope_fields %}{{ scope_fields }}&amp;{% endif %}tab={{ key }}">{{ label }}</a>
+{% endfor %}</nav>

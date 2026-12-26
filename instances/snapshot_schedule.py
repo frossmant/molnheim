@@ -26,13 +26,13 @@ from operations.utils import safe_text, said, say
 from vmbackups.schedule import WINDOW, occurrences
 from vrtManager.util import ConnectionFailed
 
-from .chosen import ScopeMixin, told
+from .chosen import ScopeMixin, scope_of, told
 from .models import Instance, SnapshotPolicy, SnapshotRun
 
 logger = logging.getLogger(__name__)
 
 NOT_STARTED = gettext_noop("Not started within 6 hours of its time")
-NO_OWNER = gettext_noop("The schedule's owner is no longer an active superuser")
+NO_OWNER = gettext_noop("There is no active administrator for its jobs to run as")
 WEEKDAYS = [("0", gettext_lazy("Monday")), ("1", gettext_lazy("Tuesday")), ("2", gettext_lazy("Wednesday")),
             ("3", gettext_lazy("Thursday")), ("4", gettext_lazy("Friday")), ("5", gettext_lazy("Saturday")),
             ("6", gettext_lazy("Sunday"))]
@@ -113,13 +113,14 @@ def _take(policy_id, vm_id, day):
         return
     if Compute.objects.filter(pk=vm.compute_id, maintenance_since__isnull=False).exists():
         return  # while the window lasts
-    if policy.owner is None or not (policy.owner.is_active and policy.owner.is_superuser):
+    user = jobs.standing_in(policy.owner)
+    if user is None:
         _record(policy, vm, day, SnapshotRun.FAILED, say(NO_OWNER))
         return
     try:
-        op = jobs.submit("snapshot.create", policy.owner,
+        op = jobs.submit("snapshot.create", user,
                          {"instance": vm.pk, "name": f"auto-{policy.pk}-{day:%Y%m%d}", "description": policy.name, "external": True},
-                         f"snap-{policy.pk}-{vm.pk}-{day:%Y%m%d}")
+                         f"snap-{policy.pk}-{vm.pk}-{day:%Y%m%d}", by=jobs.PANEL)
     except (claims.Busy, ConnectionFailed):
         raise
     except (libvirtError, PermissionDenied, jobs.SubmissionConflict) as err:  # it would be refused again
@@ -130,18 +131,19 @@ def _take(policy_id, vm_id, day):
 
 def _delete(run_id):
     row = SnapshotRun.objects.select_related("policy__owner", "instance__compute").filter(pk=run_id).first()
-    if row is None or row.policy.owner is None or row.instance.compute.maintenance:
+    if row is None or (user := jobs.standing_in(row.policy.owner)) is None or row.instance.compute.maintenance:
         return
     if row.name not in row.instance.proxy.instance.snapshotListNames(VIR_DOMAIN_SNAPSHOT_LIST_EXTERNAL):
         row.state = SnapshotRun.DELETED  # by the job below, or by hand
         row.save(update_fields=["state"])
         return
     # one attempt an hour: the same key within it is the same job
-    jobs.submit("snapshot.delete", row.policy.owner, {"instance": row.instance_id, "name": row.name},
-                f"snap-delete-{row.pk}-{timezone.now():%Y%m%d%H}")
+    jobs.submit("snapshot.delete", user, {"instance": row.instance_id, "name": row.name},
+                f"snap-delete-{row.pk}-{timezone.now():%Y%m%d%H}", by=jobs.PANEL)
 
 
 class SnapshotPolicyForm(ScopeMixin, forms.ModelForm):
+    kind = "snapshot"  # for vm_choice.html
     weekdays = forms.MultipleChoiceField(label=gettext_lazy("Days"), choices=WEEKDAYS, widget=forms.CheckboxSelectMultiple,
                                          initial=[key for key, _label in WEEKDAYS])
 
@@ -181,6 +183,8 @@ def schedules(request):
     names = dict(WEEKDAYS)
     for row in rows:
         row.for_whom = told(row, row.vm_count)
+        row.now = row.vms().count()
+        row.single = scope_of(row) == "instances"
         row.days = "" if len(row.weekdays) == 7 else ", ".join(str(names[day]) for day in row.weekdays)
     return render(request, "instances/snapshot_schedules.html", {"schedules": rows})
 

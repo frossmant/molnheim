@@ -19,8 +19,9 @@
         <label>{% trans "Action" %}<select class="form-select" name="power"><option value="start">{% trans "Start" %}</option><option value="shutdown">{% trans "Shut down" %}</option><option value="reboot">{% trans "Reboot guest" %}</option><option value="restart">{% trans "Restart with the saved settings" %}</option></select></label>
         <label>{% trans "Next run (your time)" %}<input class="form-control" required type="datetime-local" data-utc="due"></label><input type="hidden" name="due">
       </div>
-      <label class="mb-2"><input class="form-check-input" type="checkbox" name="daily"> {% trans "Repeat every day (the time stays the same in UTC: daylight saving moves it an hour)" %}</label>
-      <p class="form-text">{% trans "Runs more than ten minutes late are skipped. Reboot requests a guest restart without forcing power off." %}</p>
+      <label class="mb-2"><input class="form-check-input" type="checkbox" name="daily"> {% trans "Repeat every day at this time" %}</label>
+      {% if zone == "UTC" %}<p class="form-text">{% trans "The panel's time zone is UTC, so the time moves an hour when the clocks change. Set MOLNHEIM_TIMEZONE to yours to avoid that." %}</p>{% endif %}
+      <p class="form-text">{% trans "What is more than ten minutes late is skipped. Only a start is made up for, within twelve hours, unless the VM was to be shut down meanwhile. Reboot requests a guest restart without forcing power off." %}</p>
       <button class="btn btn-primary" name="action" value="schedule">{% trans "Schedule" %}</button>
     </fieldset>
   </form>

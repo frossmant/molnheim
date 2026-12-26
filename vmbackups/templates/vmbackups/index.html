@@ -24,9 +24,7 @@
 {% endblock %}
 {% block content %}
 {% if active_cluster %}{% include "fleet_context.html" %}{% endif %}
-<nav class="nav nav-tabs mb-3" aria-label="{% trans "Backups" %}">
-{% for key, label in tabs %}<a class="nav-link{% if tab == key %} active" aria-current="page{% endif %}" href="?{% if scope_fields %}{{ scope_fields }}&amp;{% endif %}tab={{ key }}">{{ label }}</a>
-{% endfor %}</nav>
+{% include "backup_tabs.html" %}
 {% if tab == "protection" %}
 <section id="backup-coverage" class="card mb-3">
 <p class="fleet-line px-3 pt-3 mb-0" data-figures><span>{% trans "Backed up" %} <strong>{{ covered }} / {{ coverage|length }}</strong>{% if coverage %} ({{ coverage_percent|floatformat:"-1" }}%){% endif %}</span>

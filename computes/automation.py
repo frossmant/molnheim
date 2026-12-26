@@ -89,7 +89,7 @@ def evaluate(cluster, owner, now):
             vm, source, target = move
             jobs.submit("instance.auto_balance", owner, {"instance": vm, "source": source, "target": target,
                                                         "policy": cluster.pk, "live": True, "running_only": True},
-                        f"balance-{cluster.pk}-{tick // 1800}")
+                        f"balance-{cluster.pk}-{tick // 1800}", by=jobs.PANEL)
             config.update(last_move=tick, status=gettext_noop("Live migration queued"))
     return config
 
@@ -107,7 +107,7 @@ def check_policy(cluster, now):
     policy = cluster.automation
     if not policy.get("balance") or now.timestamp() - policy.get("checked", 0) < 300:
         return
-    owner = get_user_model().objects.filter(pk=policy["owner"], is_superuser=True, is_active=True).first()
+    owner = jobs.standing_in(get_user_model().objects.filter(pk=policy["owner"]).first())
     try:
         if owner:
             updated = evaluate(cluster, owner, now)

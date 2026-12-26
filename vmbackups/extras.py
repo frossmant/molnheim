@@ -18,7 +18,7 @@ from vrtManager.util import ConnectionFailed
 
 from .jobs import _connect, _vm_pool, beyond_keep
 from .models import Backup, BackupPolicy, RestoreTest
-from .schedule import _active_superuser, _attempt_key
+from .schedule import _attempt_key
 
 logger = logging.getLogger(__name__)
 
@@ -51,16 +51,12 @@ def copy():
     """A job for each newest backup not in the second target yet, and one deletion there of those beyond keep;
     a job holds its target, so the others come at the next passes."""
     for policy in BackupPolicy.objects.filter(copy_target__isnull=False, enabled=True).select_related("owner"):
-        if not _active_superuser(policy.owner):
-            continue
         done = set(Backup.objects.filter(copy_policy=policy, target=policy.copy_target_id, state__in=Backup.LIVING)
                    .values_list("copy_of", flat=True))
         for backup in newest(policy).values():
             if backup.pk not in done and (key := _attempt_key(f"cp-{backup.uuid.hex}")):
                 _submit("backup.copy", policy, {"backup": str(backup.uuid), "target": policy.copy_target_id, "policy": policy.pk}, key)
     for policy in BackupPolicy.objects.filter(copies__isnull=False).select_related("owner").distinct():
-        if not _active_superuser(policy.owner):
-            continue
         for vm in Backup.objects.filter(copy_policy=policy, instance__isnull=False).order_by().values_list("instance", flat=True).distinct():
             if beyond := beyond_keep(policy, vm, copies=True):
                 if key := _attempt_key(f"rt-{beyond[-1].uuid.hex}"):
@@ -70,7 +66,7 @@ def copy():
 
 def _submit(kind, policy, raw, key):
     try:
-        jobs.submit(kind, policy.owner, raw, key)
+        jobs.submit(kind, jobs.standing_in(policy.owner), raw, key, by=jobs.PANEL)
     except Exception as err:  # busy, or refused: the next pass looks again
         logger.info("schedule %s: %s waits: %s", policy.name, kind, safe_text(err))
 
@@ -101,7 +97,7 @@ def due_tests(now):
         start = local.replace(hour=policy.time.hour, minute=policy.time.minute, second=0, microsecond=0) + datetime.timedelta(hours=1)
         if start.date() != local.date():  # a schedule just before midnight: early in the day
             start = midnight
-        if (_active_superuser(policy.owner) and now >= start and not policy.tests.filter(at__gte=midnight).exists()
+        if (jobs.standing_in(policy.owner) is not None and now >= start and not policy.tests.filter(at__gte=midnight).exists()
                 and policy.tests.filter(at__gte=monday).count() < policy.test_weekly):
             yield policy
 
@@ -137,7 +133,7 @@ def start_test(policy, user=None):
     raw = {"backup": str(backup.uuid), "compute": compute.pk, "pool": pool, "agent": backup.instance.agent_issue == "" and _has_agent(backup),
            "name": f"restore-test-{backup.uuid.hex[:8]}"}
     try:
-        row.operation = jobs.submit("backup.test", user or policy.owner, raw, f"test-{backup.uuid.hex[:12]}-{timezone.now():%Y%m%d%H%M}")
+        row.operation = jobs.submit("backup.test", user or jobs.standing_in(policy.owner), raw, f"test-{backup.uuid.hex[:12]}-{timezone.now():%Y%m%d%H%M}", by="" if user else jobs.PANEL)
         row.state = RestoreTest.SUBMITTED
     except (claims.Busy, ConnectionFailed):
         raise

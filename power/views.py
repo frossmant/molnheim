@@ -6,13 +6,18 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.http import urlencode
 from django.utils.translation import gettext as _
+from django.utils.translation import gettext_noop
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
+
+from libvirt import libvirtError
 
 from admin.decorators import superuser_only
 from computes.models import Cluster, Compute
 from instances.models import Instance
 from logs.audit import audit
+from molnheim.middleware import error_text
+from vrtManager.util import OperationError
 
 from . import watch
 from .forms import UpsForm
@@ -20,30 +25,71 @@ from .models import HostPower, StartOrder, Ups
 
 
 def address(cluster):
-    """Where the start order of the cluster's hosts is."""
+    """Where the start order of the cluster is."""
     return reverse("availability") + "?" + urlencode({"site": cluster.datacenter, "customer": cluster.customer, "cluster": cluster.name})
 
 
-def append(vms):
-    """Gives VMs without a number the next ones of their host."""
-    last = {}
+def _set_autostart(request, vm, on):
+    """Whether its host starts the VM by itself, changed; the reason when it could not be."""
+    try:
+        if not vm.compute.status:
+            raise OperationError(gettext_noop("%(host)s is not reachable"), host=vm.compute.name)
+        with audit(request, vm.compute, f"VM {vm.name}", "autostart on" if on else "autostart off", instance=vm.name, uuid=vm.uuid):
+            if on:
+                vm.compute.refuse_start()  # it would start there when the host boots
+            vm.proxy.set_autostart(int(on))
+    except (libvirtError, OperationError) as error:
+        return error_text(request, error)
+    for state in HostPower.objects.filter(compute=vm.compute_id):  # as read the last time, some minutes ago
+        HostPower.objects.filter(pk=state.pk).update(autostart=sorted({*state.autostart, vm.uuid} if on else set(state.autostart) - {vm.uuid}))
+    return ""
+
+
+def on_by_host(vms):
+    """The keys of those that their host starts by itself, as it was read the last time."""
+    found = {state.compute_id: set(state.autostart) for state in HostPower.objects.filter(compute__in={vm.compute_id for vm in vms})}
+    return {vm.pk for vm in vms if vm.uuid in found.get(vm.compute_id, ())}
+
+
+def follow_order(request, vms, fresh=()):
+    """Turns autostart off for VMs with a number, as their host would start them out of order. It is remembered, for when they have none any more.
+    fresh: those that got their number now; their hosts are asked."""
+    wrong, known, new = [], on_by_host(vms), {vm.pk for vm in fresh}
     for vm in vms:
-        if vm.compute_id not in last:
-            last[vm.compute_id] = max(StartOrder.objects.filter(instance__compute=vm.compute_id).values_list("place", flat=True), default=0)
-        last[vm.compute_id] = min(999, last[vm.compute_id] + 1)
-        StartOrder.objects.create(instance=vm, place=last[vm.compute_id])
+        if vm.pk not in known:
+            try:
+                if vm.pk not in new or not vm.compute.status or not vm.proxy.get_autostart():
+                    continue
+            except libvirtError:
+                continue
+        if why := _set_autostart(request, vm, False):
+            wrong.append(f"{vm.name}: {why}")
+        else:
+            StartOrder.objects.filter(instance=vm).update(autostart=True)
+    if wrong:
+        messages.warning(request, _("Autostart is still on, so their host starts them out of order: %(names)s") % {"names": "; ".join(wrong)[:600]})
+
+
+def append(vms):
+    """Gives VMs without a number the next ones of their cluster."""
+    last, hosts = {}, list(Compute.objects.prefetch_related("tags"))
+    for vm in vms:
+        cluster = Cluster.of(vm.compute)
+        key = cluster.pk if cluster else 0
+        if key not in last:
+            members = [host.pk for host in hosts if cluster.contains(host)] if cluster else [vm.compute_id]
+            last[key] = max(StartOrder.objects.filter(instance__compute__in=members).values_list("place", flat=True), default=0)
+        last[key] = min(999, last[key] + 1)
+        StartOrder.objects.create(instance=vm, place=last[key])
 
 
 def order_of(hosts):
-    """The start order of these hosts, for the page of their cluster (computes.availability): {order: [(host, its rows)], addable: the VMs without a number}."""
-    states, found = {state.compute_id: state for state in HostPower.objects.filter(compute__in=hosts)}, {}
-    for row in StartOrder.objects.filter(instance__compute__in=hosts).select_related("instance__compute").order_by("instance__compute__name", "place", "instance__name"):
-        host = row.instance.compute
-        row.autostart = host.pk in states and row.instance.uuid in states[host.pk].autostart
-        rows = found.setdefault(host.pk, (host, []))[1]
-        row.together = bool(rows) and rows[-1].place == row.place
-        rows.append(row)
-    return {"order": list(found.values()), "order_short": sum(len(rows) for _host, rows in found.values()) <= 12, "addable": Instance.objects.filter(is_template=False, start_order=None, compute__in=hosts).select_related("compute").order_by("name")}
+    """The start order of the VMs on these hosts, for the page of their cluster (computes.availability): {order: its rows, addable: the VMs without a number}."""
+    rows = list(StartOrder.objects.filter(instance__compute__in=hosts).select_related("instance__compute").order_by("place", "instance__name"))
+    auto, before = on_by_host([row.instance for row in rows]), None
+    for row in rows:
+        row.by_host, row.together, before = row.instance_id in auto, row.place == before, row.place
+    return {"order": rows, "addable": Instance.objects.filter(is_template=False, start_order=None, compute__in=hosts).select_related("compute").order_by("name")}
 
 
 @never_cache
@@ -107,15 +153,18 @@ def save_order(request):
             row.place, row.wait, row.agent = place, wait, agent
             changed.append(row)
     gone = [row for row in rows if f"remove-{row.pk}" in request.POST]
-    added = Instance.objects.filter(pk__in=[pk for pk in request.POST.getlist("vm") if pk.isdecimal()], is_template=False, start_order=None).select_related("compute")
+    added = list(Instance.objects.filter(pk__in=[pk for pk in request.POST.getlist("vm") if pk.isdecimal()], is_template=False, start_order=None).select_related("compute"))
     names = [*(f"{row.instance.name} {row.place}" for row in changed if row not in gone), *(f"+{vm.name}" for vm in added), *(f"-{row.instance.name}" for row in gone)]
     with audit(request, None, "Start order", "change " + ", ".join(names)[:800]), transaction.atomic():
         StartOrder.objects.bulk_update(changed, ["place", "wait", "agent"])
         StartOrder.objects.filter(pk__in=[row.pk for row in gone]).delete()
         append(added)
-    messages.success(request, _("Saved."))
     key = request.POST.get("cluster", "")
     cluster = Cluster.objects.filter(pk=key).first() if key.isdecimal() and len(key) <= 18 else None
+    follow_order(request, [*(row.instance for row in rows if row not in gone and (cluster is None or cluster.contains(row.instance.compute))), *added], added)
+    if wrong := [f"{row.instance.name}: {why}" for row in gone if f"back-{row.pk}" in request.POST and (why := _set_autostart(request, row.instance, True))]:
+        messages.warning(request, _("Autostart could not be turned on: %(names)s") % {"names": "; ".join(wrong)[:600]})
+    messages.success(request, _("Saved."))
     return redirect(address(cluster) + "#order") if cluster else redirect("power:index")
 
 

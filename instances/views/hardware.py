@@ -190,6 +190,7 @@ def set_autostart(request, pk):
         messages.error(request, _("Templates cannot be started."))
         return _back(request, pk, "boot_opt")
     with audit_vm(request, instance, "enable autostart"):
+        _refuse_numbered(instance)
         instance.compute.refuse_start()  # it would start there when the host boots
         instance.proxy.set_autostart(1)
     return _back(request, pk, "boot_opt")
@@ -370,8 +371,17 @@ SWITCHES = {
 }
 
 
+def _refuse_numbered(instance):
+    """Its host would start a VM of the start order at once, out of order."""
+    from power.models import StartOrder
+
+    if row := StartOrder.objects.filter(instance=instance).first():
+        raise util.OperationError(gettext_noop("The VM has number %(number)s in the start order, so the panel starts it. Take it out of the order first."), number=row.place)
+
+
 def _autostart(instance, on):
     if on:
+        _refuse_numbered(instance)
         if instance.is_template:
             raise util.OperationError(gettext_noop("Templates cannot be started."))
         instance.compute.refuse_start()  # it would start there when the host boots
@@ -401,7 +411,7 @@ def set_switches(request, pk):
             saved += 1
     if saved:
         messages.success(request, _("The settings are saved."))
-    return _back(request, pk, "advanced" if request.POST.get("tab") == "advanced" else "boot_opt")
+    return _back(request, pk, tab if (tab := request.POST.get("tab")) in ("advanced", "options") else "boot_opt")
 
 
 @require_POST

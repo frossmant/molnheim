@@ -167,12 +167,32 @@ def _await_agents(vms):
         time.sleep(LOOK)
 
 
+def _others(host):
+    """The other hosts of its cluster that are to start VMs in this power cut or restart: {place: uuids} is asked of them again and again."""
+    from computes.models import Cluster
+
+    cluster = Cluster.of(host)
+    rows = HostPower.objects.filter(phase__in=(HostPower.STARTING, HostPower.WAITING)).exclude(compute=host).select_related("compute")
+    return [row for row in rows if cluster and cluster.contains(row.compute) and not row.compute.maintenance and (row.phase == HostPower.STARTING or watch.mains(row.compute))]
+
+
+def _before(host, place):
+    """Whether another host of the cluster still has a VM to start with a lower number."""
+    return any(StartOrder.objects.filter(instance__compute=other.compute_id, instance__uuid__in=other.vms, place__lt=place).exists() for other in _others(host))
+
+
 def start(row):
     host = Compute.objects.get(pk=row.compute_id)
     if not host.status:
         return
     started, failed = [], len(row.problems)
+    places = dict(StartOrder.objects.filter(instance__compute=host).values_list("instance", "place"))
+    patience = time.monotonic() + StartOrder.AGENT_WAIT  # in all: a host that does not come back does not hold the others for ever
     for group in groups(host, row.vms):
+        while _before(host, places.get(group[0][0].pk, LAST)) and time.monotonic() < patience:
+            if _phase(row) != HostPower.STARTING:
+                return
+            time.sleep(LOOK)
         tries, until, errors, fresh = [vm for vm, _wait in group], time.monotonic() + STORAGE, {}, False
         while tries:
             if _phase(row) != HostPower.STARTING:
@@ -194,13 +214,15 @@ def start(row):
         for vm in tries:
             _problem(row, vm, said(errors[vm.pk]))
             _audit(vm, ("power on, in the start order", safe_text(errors[vm.pk])), False)
-        row.vms = [uuid for uuid in row.vms if uuid not in {vm.uuid for vm, _wait in group}]
-        HostPower.objects.filter(pk=row.pk).update(vms=row.vms)
-        until = time.monotonic() + (max(wait for _vm, wait in group) if fresh and row.vms else 0)
+        left = [uuid for uuid in row.vms if uuid not in {vm.uuid for vm, _wait in group}]
+        follows = fresh and bool(left or _others(host))
+        until = time.monotonic() + (max(wait for _vm, wait in group) if follows else 0)
         while time.monotonic() < until:
             time.sleep(min(LOOK, max(0, until - time.monotonic())))
-        if fresh and row.vms:
+        if follows:
             _await_agents([vm for vm, _wait in group])
+        row.vms = left  # only now: the other hosts look here for whether they may go on
+        HostPower.objects.filter(pk=row.pk).update(vms=row.vms)
     if HostPower.objects.filter(pk=row.pk, phase=HostPower.STARTING).update(phase="", vms=[], uptime=None, since=timezone.now()):
         problems = row.problems[failed:]
         alert(say(gettext_noop("The VMs of %(host)s were started in order"), host=host.name),

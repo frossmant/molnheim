@@ -257,6 +257,7 @@ def create_instance(request, compute_id, arch, machine):
                         data["host_devices"] = request.POST.getlist("host_devices")
                         images = data["images"].split(",") if data["images"] else []
                         raw = {**data, **folder_params(request), "compute": compute.id, "arch": arch, "machine": machine, "redundant": request.POST.get("redundant", "") if request.user.is_superuser else "",
+                               "backup_policy": request.POST.get("backup_policy", "")[:18] if request.user.is_superuser else "",
                                "devices": [[request.POST.get(f"device{i}", ""), request.POST.get(f"bus{i}", "")]
                                            for i in range(len(images))]}
                         try:

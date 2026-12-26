@@ -107,6 +107,7 @@ def check_hosts(target, hosts):
 
 class PolicyForm(ScopeMixin, forms.ModelForm):
     """A backup schedule. Its VMs, as scope says (instances.chosen), are all on hosts that have a pool of its target now."""
+    kind = "backup"  # for vm_choice.html
 
     class Meta:
         model = BackupPolicy

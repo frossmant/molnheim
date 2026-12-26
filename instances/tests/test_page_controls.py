@@ -246,12 +246,21 @@ class PageControlsTestCase(PageControls, TestCase):
 
     def test_autostart_is_off_for_a_template_and_a_vm_defined_only_while_it_runs(self):
         admin = get_user_model().objects.create_superuser("autostart_admin", "as@example.com", "x")
-        for template, persistent, disabled in ((False, True, False), (True, True, True), (False, False, True)):
+        for template, persistent, disabled in ((False, True, [False]), (True, True, []), (False, False, [True])):
             with self.subTest(template=template, persistent=persistent):
                 Instance.objects.filter(pk=self.instance.pk).update(is_template=template)
                 self.controls(admin, status=5, persistent=persistent)
-                (switch,) = lxml_html.fromstring(self.last_page).xpath("//input[@id='autostart']")
-                self.assertEqual(switch.get("disabled") is not None, disabled)
+                switches = lxml_html.fromstring(self.last_page).xpath("//input[@id='autostart']")  # none for a template: it is not started
+                self.assertEqual([switch.get("disabled") is not None for switch in switches], disabled)
+
+    def test_autostart_is_off_for_a_vm_with_a_number(self):
+        from power.models import StartOrder
+
+        StartOrder.objects.create(instance=self.instance, place=4)
+        self.controls(get_user_model().objects.create_superuser("number_admin", "n@example.com", "x"), status=5, persistent=True)
+        page = lxml_html.fromstring(self.last_page)
+        self.assertTrue(page.xpath("//*[@id='starting']//input[@id='autostart'][@disabled]"))
+        self.assertIn("4", page.xpath("//*[@id='starting']//*[contains(@class, 'badge')]/text()"))
 
     def test_state_appears_once_beside_the_name(self):
         admin = get_user_model().objects.create_superuser("power_strip_admin", "ps@example.com", "x")

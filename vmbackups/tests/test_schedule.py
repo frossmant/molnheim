@@ -116,7 +116,7 @@ class ScheduleTests(TransactionTestCase):
         op = self.creates()[0]
         self.assertEqual(op.params, {"instance": self.vm1.pk, "target": self.target.pk, "frozen": False,
                                      "policy": self.policy.pk, "deadline": "2026-11-17T08:00:00+00:00"})
-        self.assertEqual(op.username, "sc_admin")
+        self.assertEqual((op.username, op.user), ("Molnheim", self.admin))
         run = BackupRun.objects.get()
         self.assertEqual((run.instance, run.day, run.state, run.operation), (self.vm1, datetime.date(2026, 11, 17),
                                                                             BackupRun.SUBMITTED, op))
@@ -282,12 +282,22 @@ class ScheduleTests(TransactionTestCase):
         delete = Operation.objects.get(kind="backup.delete")
         self.assertTrue(Claim.objects.filter(operation=delete, resource=f"compute:{self.c1.pk}").exists())
 
-    def test_an_owner_who_is_no_superuser_fails_the_run(self):
-        get_user_model().objects.filter(pk=self.admin.pk).update(is_superuser=False)
+    def test_another_administrator_stands_in_for_one_who_is_gone(self):
+        second = get_user_model().objects.create_superuser("second", "s@example.com", "pw")
+        for change in ({"is_superuser": False}, {"is_active": False}):
+            with self.subTest(change=change):
+                BackupRun.objects.all().delete()
+                Operation.objects.all().delete()
+                get_user_model().objects.filter(pk=self.admin.pk).update(**{"is_superuser": True, "is_active": True, **change})
+                self.pass_at(at(2026, 11, 17, 2, 0))
+                self.assertEqual([op.user for op in self.creates()], [second])
+
+    def test_no_administrator_fails_the_run(self):
+        get_user_model().objects.filter(is_superuser=True).update(is_superuser=False)
         self.pass_at(at(2026, 11, 17, 2, 0))
         run = BackupRun.objects.get()
         self.assertEqual(run.state, BackupRun.FAILED)
-        self.assertIn("owner", words(run.note))
+        self.assertIn("no active administrator", words(run.note))
 
     def test_a_vm_that_cannot_be_backed_up_fails_once_with_the_reason(self):
         self.proxy.backup_plan.side_effect = OperationError("%(vm)s has a saved state; start it or remove the saved state first", vm="vm1")

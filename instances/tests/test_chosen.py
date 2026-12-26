@@ -1,14 +1,21 @@
 import json
-from datetime import time
+from datetime import datetime, time, timedelta
+from types import SimpleNamespace
+from unittest.mock import patch
+from zoneinfo import ZoneInfo
 
 from django.contrib.auth.models import User
 from django.test import TestCase
 from django.urls import reverse
+from django.utils import timezone
 
 from computes import cover
 from computes.models import Cluster, Compute, Tag
 from instances import chosen
-from instances.models import Instance, SnapshotPolicy
+from instances.models import Instance, PowerSchedule, SnapshotPolicy
+from instances.schedules import following, run_schedules
+from instances.views import _order_links
+from operations.claims import Busy
 from power.models import StartOrder
 from vmbackups.models import BackupPolicy, BackupTarget
 
@@ -89,7 +96,7 @@ class ChosenTests(TestCase):
                             ({"scope": "compute", "compute": self.host.pk}, "3 VMs now: db, other, web"), ({"scope": "group", "vm_groups": "[1"}, ""),
                             ({"scope": "tag", "tag": "x"}, ""), ({"scope": "tag", "tag": 999}, "No VM now."), ({}, "")):
             with self.subTest(query=query):
-                self.assertEqual(self.client.get(url, query).json(), {"text": text})
+                self.assertEqual(self.client.get(url, query).json(), {"text": text, "twice": []})
         self.client.force_login(User.objects.create_user("u"))
         self.assertNotEqual(self.client.get(url).status_code, 200)
 
@@ -112,3 +119,68 @@ class ChosenTests(TestCase):
         for wrong in (url("backup"), url("x") + f"?vm={self.web.pk}", url("order") + "?vm=999"):
             self.assertEqual(self.client.get(wrong).status_code, 404, wrong)
         self.assertContains(self.client.get(reverse("instances:protection", args=[self.other.pk])), reverse("vmbackups:policy_new") + f"?vm={self.other.pk}")
+
+    def test_a_schedule_tells_of_vms_that_have_one(self):
+        first, url = self.policy(vm_groups=self.shop), reverse("instances:chosen_vms")
+        both = {"scope": "instances", "instances": [self.web.pk, self.other.pk], "kind": "backup"}
+        self.assertEqual(self.client.get(url, both).json(), {"text": "", "twice": ["web is already in Nightly, at 01:00."]})
+        self.assertEqual(self.client.get(url, {**both, "policy": first.pk}).json()["twice"], [])
+        self.assertEqual(self.client.get(url, {**both, "kind": "snapshot"}).json()["twice"], [])
+        BackupPolicy.objects.update(enabled=False)
+        self.assertEqual(self.client.get(url, both).json()["twice"], [])
+
+    def test_the_lists_tell_how_many_vms_they_are_for(self):
+        policy = self.policy(vm_groups=self.shop)
+        self.assertContains(self.client.get(reverse("vmbackups:policies")), "2 VMs now")
+        Instance.objects.update(vm_group="")
+        self.assertContains(self.client.get(reverse("vmbackups:policies")), "No VM now: it does nothing")
+        SnapshotPolicy.objects.create(name="S", time=time(2), vm_groups=policy.vm_groups)
+        self.assertContains(self.client.get(reverse("instances:snapshot_schedules")), "No VM now: it does nothing")
+
+    def test_a_new_vm_is_told_how_it_is_backed_up(self):
+        from instances.jobs import join_backups
+        from molnheim.common_tags import backup_choice
+
+        single, group = self.policy(), BackupPolicy.objects.create(name="Shops", target=self.target, time=time(3), keep=3, vm_groups=self.shop)
+        def choice(name):
+            return backup_choice({"request": SimpleNamespace(GET={"group": name})}, self.host)
+        with patch.object(BackupTarget, "pool_on", return_value="pool"):
+            self.assertEqual([row.name for row, _whom in choice("Shop / Data")["covered"]], ["Shops"])
+            self.assertEqual((choice("Mail")["covered"], [row.name for row in choice("Mail")["offered"]]), ([], ["Nightly"]))
+        for key in (single.pk, group.pk, "", None, "x", 999):
+            join_backups(self.other, key)
+        self.assertEqual((list(single.instances.all()), group.instances.count()), ([self.other], 0))
+
+    def test_a_missed_start_is_made_up_for(self):
+        from operations.models import Operation
+
+        now = timezone.now()
+        def row(action, hours, vm=self.web):
+            return PowerSchedule.objects.create(instance=vm, uuid=vm.uuid, owner=None, action=action, due=now - timedelta(hours=hours), daily=True)
+        with patch("instances.schedules.jobs.submit") as submit:
+            for rows, done in (([("start", 3)], ["instance.start"]), ([("start", 13)], []), ([("shutdown", 3)], []), ([("start", 3), ("shutdown", 1)], [])):
+                with self.subTest(rows=rows):
+                    PowerSchedule.objects.all().delete()
+                    submit.reset_mock()
+                    for one in rows:
+                        row(*one)
+                    run_schedules()
+                    self.assertEqual([call.args[0] for call in submit.call_args_list], done)
+                    self.assertTrue(all(one.due > now and one.at for one in PowerSchedule.objects.all()))
+            PowerSchedule.objects.all().delete()
+            submit.side_effect = Busy([])
+            late = row("start", 1)
+            run_schedules()
+            late.refresh_from_db()
+            self.assertLess(late.due, now)  # tried again at the next pass
+        self.assertFalse(Operation.objects.filter(kind="instance.start").exists())
+
+    def test_a_daily_time_stays_when_the_clocks_change(self):
+        zone = ZoneInfo("Europe/Stockholm")
+        with patch("instances.schedules.timezone.get_default_timezone", return_value=zone):
+            for day, hour in ((datetime(2026, 3, 28, 7, tzinfo=zone), 7), (datetime(2026, 10, 24, 7, tzinfo=zone), 7)):
+                after = following(day, time(7), day)
+                self.assertEqual((after.astimezone(zone).hour, after.astimezone(zone).day), (hour, day.day + 1))
+
+    def test_when_a_vm_starts_is_in_one_place(self):
+        self.assertIn("order_add", _order_links(SimpleNamespace(user=self.boss), self.web))

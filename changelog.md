@@ -4,10 +4,18 @@
 
 ### Fixes
 
+- One start order for a whole cluster. A VM keeps its number on whichever host it runs, and hosts that start together wait for each other's lower numbers.
+- A number in the start order turns autostart off, so that the host does not start the VM out of order.
+- Schedules for backups, snapshots and power, and automatic balancing, no longer stop when the administrator who made them is disabled or deleted.
+- Daily starts and shutdowns keep their time when the clocks change. A start that was missed is made up for within twelve hours.
+- A schedule's form warns of VMs that another schedule already backs up. The list tells how many VMs each schedule is for now, and warns of none.
+- New VM, Clone and Import tell which schedule backs the VM up, or let you choose one.
+- All that starts a VM is in one part of its settings: When it starts.
+- Protection is the first page under Backups of a cluster.
 - Power saving is taken out for now: the groups that shut VMs down at night are gone. What a group had shut down is started again after the update. Power cuts and UPSes are as before.
 - Add several VMs to a backup or snapshot schedule, or to the start order, from the Protection page.
 - A schedule's form tells which VMs a VM group, a tag or a host is now.
-- Drag the VMs of a host into their start order.
+- Drag VMs into their start order.
 - Protection, for a cluster and for a VM: backups, snapshots, redundancy and start order side by side, and what is lacking.
 - Backup schedules and snapshot schedules choose VMs in the same way: single ones, a VM group, a tag or a host. New VMs in the VM group are included by themselves.
 - The start order is on the Availability page of the cluster.

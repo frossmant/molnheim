@@ -28,7 +28,7 @@ from lxml import etree
 from admin.decorators import superuser_only
 from computes import inventory as fleet_tree
 from computes.models import Cluster, Compute
-from instances.chosen import told
+from instances.chosen import scope_of, told
 from instances.activity import percent_done
 from instances.jobs import unprotected
 from instances.models import Instance
@@ -358,6 +358,10 @@ def protection(hosts=None, members=None, schedules=(), deleting=()):
             "verified": sum(bool(row.checked) for row in rows), "overdue": sum(row.overdue for row in rows)}
 
 
+def backup_tabs():
+    return [("protection", _("Latest backups")), ("runs", _("Scheduled backups")), ("all", _("All backups"))]
+
+
 @superuser_only
 def index(request):
     """The backups in three tabs: how well each VM is protected, how the schedules went, and every backup, newest first,
@@ -412,7 +416,7 @@ def index(request):
         rows = rows.filter(state=Backup.READY).exclude(damage=[])
     fields = navigation.get("cluster_fields", {})
     context = {
-        "tab": tab, "tabs": [("protection", _("Latest backups")), ("runs", _("Scheduled backups")), ("all", _("All backups"))],
+        "tab": tab, "tabs": backup_tabs(),
         "scopes": clusters, "selected_scope": selected, "scope_fields": urlencode(fields),
         "orgs": clusters.order_by("customer").values_list("customer", flat=True).distinct(), **navigation}
     deleting = pending_deletes()
@@ -654,6 +658,8 @@ def policies(request):
     rows = list(rows.order_by("name"))
     for policy in rows:
         policy.for_whom = told(policy, policy.vm_count)
+        policy.now = policy.vms().count()
+        policy.single = scope_of(policy) == "instances"
         policy.history = []
         for day in days:
             day_counts = counts.get((policy.pk, day), Counter())
@@ -665,7 +671,7 @@ def policies(request):
 
 @superuser_only
 def policy_new(request):
-    """A new backup schedule; the superuser who saves one is its owner, whom its jobs run as."""
+    """A new backup schedule; owner is the superuser who saved it last."""
     chosen = [pk for pk in request.GET.getlist("vm") if pk.isdecimal() and len(pk) < 11]  # from the list of VMs
     form = PolicyForm(request.POST or None, initial={"scope": "instances", "instances": chosen} if chosen else None)
     if form.is_valid():

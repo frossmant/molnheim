@@ -38,6 +38,7 @@ from computes.reach import Reach
 from instances import addresses, snooze, summary, utils
 from instances.activity import require_idle
 from instances.cloudinit import chosen, user_data as cloud_data
+from instances.chosen import scope_of
 from instances.models import BinnedVM, Instance, VMProfile
 from instances.monitoring import sample
 from instances.schedules import run_schedules
@@ -146,7 +147,7 @@ def _snapshot_free_space():
 
 
 CLONE_POST_KEY_RE = re.compile(r"^(clone-net-mac-\d+|disk-[a-z0-9]+|meta-[a-z0-9]+)$")
-CLONE_FIELDS = ("name", "clone-title", "clone-description", "clone-vcpu", "clone-memory", "clone-start", "clone-disconnect", "redundant")
+CLONE_FIELDS = ("name", "clone-title", "clone-description", "clone-vcpu", "clone-memory", "clone-start", "clone-disconnect", "redundant", "backup_policy")
 
 
 def clone_data(user, instance, fields):
@@ -329,6 +330,7 @@ def record_vm(op, owner):
         join_rule(vm, op.params)
         if op.user_id and op.user.is_superuser:
             focus.start_as(vm, op.params.get("redundant") or op.params.get("fields", {}).get("redundant"))
+            join_backups(vm, op.params.get("backup_policy") or op.params.get("fields", {}).get("backup_policy"))
         if owner and op.user_id:
             UserInstance.objects.get_or_create(instance=vm, user_id=op.user_id,
                                                defaults={"is_delete": True, "is_change": True, "is_vnc": True})
@@ -1045,6 +1047,15 @@ def refuse_place(compute, params):
     rule = ApartRule.objects.filter(pk=params["apart"]).first() if params.get("apart") else None
     if rule and not rule.allows(compute):
         raise util.OperationError(gettext_noop("The rule %(rule)s does not let the VM run on %(host)s"), rule=rule.name, host=compute.name)
+
+
+def join_backups(vm, key):
+    """Adds the new VM to the backup schedule chosen with it, when that still names its VMs."""
+    from vmbackups.models import BackupPolicy
+
+    policy = BackupPolicy.objects.filter(pk=key).first() if str(key or "").isdecimal() else None
+    if policy and scope_of(policy) == "instances":
+        policy.instances.add(vm)
 
 
 def join_rule(vm, params):

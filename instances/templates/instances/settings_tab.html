@@ -135,14 +135,6 @@
                     <div class="row g-3">
                         <div class="col-12 col-md-6">
                             <div class="form-check form-switch">
-                                {% if instance.autostart or not instance.is_template and instance.persistent %}<input type="hidden" name="was-autostart" value="{{ instance.autostart|yesno:'1,' }}">{% endif %}
-                                <input class="form-check-input" type="checkbox" role="switch" name="autostart" value="1" id="autostart" aria-describedby="autostart-help"{% if instance.autostart %} checked{% elif instance.is_template or not instance.persistent %} disabled{% endif %}>
-                                <label class="form-check-label" for="autostart">{% trans "Autostart" %}</label>
-                            </div>
-                            <p class="small text-body-secondary mb-0" id="autostart-help">{% if instance.autostart %}{% trans "Start this VM when the host starts." %}{% elif instance.is_template %}{% trans "A template is not started: clone it to make a VM." %}{% elif not instance.persistent %}{% trans "A VM that exists only while it runs does not start with the host." %}{% else %}{% trans "Start this VM when the host starts." %}{% endif %}</p>
-                        </div>
-                        <div class="col-12 col-md-6">
-                            <div class="form-check form-switch">
                                 <input type="hidden" name="was-bootmenu" value="{{ instance.config_bootmenu|yesno:'1,' }}">
                                 <input class="form-check-input" type="checkbox" role="switch" name="bootmenu" value="1" id="bootmenu" aria-describedby="bootmenu-help"{% if instance.config_bootmenu %} checked{% endif %}>
                                 <label class="form-check-label" for="bootmenu">{% trans "Boot menu" %}</label>
@@ -479,7 +471,54 @@
                             <button type="submit" class="btn btn-sm btn-primary">{% trans "Save" %}</button></div>
                         <p class="small text-body-secondary mb-0 mt-1" id="expires-help">{% trans "Its owners are told a week and a day before. On that day the VM is shut down. Nothing is deleted. Empty: no end." %}</p>
                     </form>{% endif %}
-                    {% if not instance.is_template %}<form class="border-top mt-3 pt-3" action="{% url 'instances:set_remote_restart' instance.id %}" method="post" data-part>{% csrf_token %}
+                    <form class="border-top mt-3 pt-3" action="{% url 'instances:set_protected' instance.id %}" method="post" data-part>{% csrf_token %}
+                        <div class="form-check form-switch mb-1">
+                            <input class="form-check-input" type="checkbox" role="switch" name="protected" value="True" id="protected" aria-describedby="protected-help"
+                                   {% if instance.protected %}checked{% endif %}>
+                            <label class="form-check-label" for="protected">{% trans "Protected" %}</label>
+                        </div>
+                        <p class="small text-body-secondary mb-0" id="protected-help">{% trans "A protected VM is not deleted and no backup is restored over it." %}</p>
+                        <button type="submit" class="btn btn-sm btn-primary mt-2">{% trans "Save" %}</button>
+                    </form>
+                    {% endif %}
+                </div>
+                {% if request.user.is_superuser and not instance.is_template %}
+                <div class="list-group-item p-3 p-md-4" id="starting">
+                    <h2 class="h6 mb-3" id="options-starting">{% trans "When it starts" %}</h2>
+                    {# all that starts the VM without anybody asking: its host, the panel in order, after a crash, on another host #}
+                    <div class="mb-3"><div class="form-label">{% trans "Start order" %}</div>
+                        {% if instance.start_order %}<p class="mb-0"><span class="badge text-bg-secondary">{{ instance.start_order.place }}</span> {% trans "When its host is back, the panel starts it in the order of the cluster." %} <a href="{{ order_url }}">{% trans "Change the order" %}</a></p>
+                        {% else %}<p class="mb-0">{% trans "It has no number: the panel does not start it when its host is back." %} {% if order_add %}<a href="{{ order_add }}" data-own-panel="{% trans 'Give a start number' %}">{% trans "Give it a number" %}</a>{% endif %}</p>{% endif %}</div>
+                    <form class="border-top pt-3" action="{% url 'instances:set_switches' instance.id %}" method="post" data-part>{% csrf_token %}
+                        <input type="hidden" name="tab" value="options">
+                        <div class="form-check form-switch">
+                            {% if instance.autostart or instance.persistent and not instance.start_order %}<input type="hidden" name="was-autostart" value="{{ instance.autostart|yesno:'1,' }}">{% endif %}
+                            <input class="form-check-input" type="checkbox" role="switch" name="autostart" value="1" id="autostart" aria-describedby="autostart-help"{% if instance.autostart %} checked{% elif instance.start_order or not instance.persistent %} disabled{% endif %}>
+                            <label class="form-check-label" for="autostart">{% trans "Autostart" %}</label>
+                        </div>
+                        <p class="small mb-0 {% if instance.autostart and instance.start_order %}text-warning-emphasis{% else %}text-body-secondary{% endif %}" id="autostart-help">{% if instance.start_order and instance.autostart %}{% trans "Its host starts it at once, out of the start order. Turn it off." %}{% elif instance.start_order %}{% trans "Off, as it has a number in the start order." %}{% elif not instance.persistent %}{% trans "A VM that exists only while it runs does not start with the host." %}{% else %}{% trans "Its host starts it as soon as it is up, in no order, and without the panel." %}{% endif %}</p>
+                    <div class="form-label mt-3" id="options-crash">{% trans "When the guest crashes or hangs" %}</div>
+                    <div class="d-flex flex-wrap align-items-center column-gap-3 row-gap-2">
+                        {% if instance.config_on_crash == "restart" or instance.config_on_crash == "destroy" %}
+                        <input type="hidden" name="was-on_crash" value="{% if instance.config_crash_devices %}{{ instance.config_on_crash }}{% endif %}">
+                        <div class="btn-group btn-group-sm" role="radiogroup" aria-labelledby="options-crash">
+                            <input type="radio" class="btn-check" name="on_crash" value="restart" id="on_crash_restart"{% if instance.config_crash_devices and instance.config_on_crash == "restart" %} checked{% endif %}>
+                            <label class="btn btn-outline-primary" for="on_crash_restart">{% trans "Restart" %}</label>
+                            <input type="radio" class="btn-check" name="on_crash" value="destroy" id="on_crash_destroy"{% if instance.config_crash_devices and instance.config_on_crash == "destroy" %} checked{% endif %}>
+                            <label class="btn btn-outline-primary" for="on_crash_destroy">{% trans "Stop" %}</label>
+                        </div>
+                        {% if instance.config_crash_devices %}
+                        <span class="small text-body-secondary">{% trans "A hang is noticed once the guest arms its watchdog (Linux: RuntimeWatchdogSec in systemd's system.conf). Stop keeps a VM that crashes again and again down for a look. From the next start." %}</span>
+                        {% else %}
+                        <span class="small d-inline-flex align-items-center gap-2"><span class="power-dot bg-warning" aria-hidden="true"></span>{% trans "This VM cannot report a crash or a hang yet: a choice adds the devices it reports them through, from the next start." %}</span>
+                        {% endif %}
+                        {% else %}
+                        <p class="small mb-0" id="on_crash">{% blocktrans with action=instance.config_on_crash %}{{ action }}: change it in the XML editor.{% endblocktrans %}</p>
+                        {% endif %}
+                    </div>
+                        <button type="submit" class="btn btn-sm btn-primary mt-2">{% trans "Save" %}</button>
+                    </form>
+                    <form class="border-top mt-3 pt-3" action="{% url 'instances:set_remote_restart' instance.id %}" method="post" data-part>{% csrf_token %}
                         <label class="form-label" for="remote-restart">{% trans "Redundancy" %}</label>
                         <select class="form-select" name="remote_restart" id="remote-restart" aria-describedby="remote-restart-help">
                             <option value="policy"{% if instance.remote_restart == None and not restart_answer.outside %} selected{% endif %}>{% if not group %}{% trans "None: its host is in no redundancy group" %}{% elif instance.remote_restart == None and restart_answer.tag %}{% if restart_answer.on %}{% blocktrans with tag=restart_answer.tag %}As the rule for {{ tag }}: redundant{% endblocktrans %}{% else %}{% blocktrans with tag=restart_answer.tag %}As the rule for {{ tag }}: it stays{% endblocktrans %}{% endif %}{% elif group.everyone %}{% blocktrans with name=group.name %}In {{ name }}, as all VMs on its hosts{% endblocktrans %}{% else %}{% blocktrans with name=group.name %}Not in {{ name }}{% endblocktrans %}{% endif %}</option>
@@ -499,18 +538,9 @@
                         <p class="small text-body-secondary mb-0" id="vm-pinned-help">{% trans "Not for balancing, and not for maintenance: you move it or shut it down yourself. It still starts on another host when its own is lost, if it is redundant." %}</p>
                         {% if restart_state %}<ul class="list-unstyled small mt-2 mb-0" id="restart-state">{% for good, text in restart_state %}<li class="{% if good == False %}text-warning-emphasis{% endif %}">{% if good %}{% bs_icon 'check-circle' %}{% else %}{% bs_icon 'exclamation-triangle' %}{% endif %} {{ text }}</li>{% endfor %}</ul>{% endif %}
                         <button type="submit" class="btn btn-sm btn-primary mt-2">{% trans "Save" %}</button>
-                    </form>{% endif %}
-                    <form class="border-top mt-3 pt-3" action="{% url 'instances:set_protected' instance.id %}" method="post" data-part>{% csrf_token %}
-                        <div class="form-check form-switch mb-1">
-                            <input class="form-check-input" type="checkbox" role="switch" name="protected" value="True" id="protected" aria-describedby="protected-help"
-                                   {% if instance.protected %}checked{% endif %}>
-                            <label class="form-check-label" for="protected">{% trans "Protected" %}</label>
-                        </div>
-                        <p class="small text-body-secondary mb-0" id="protected-help">{% trans "A protected VM is not deleted and no backup is restored over it." %}</p>
-                        <button type="submit" class="btn btn-sm btn-primary mt-2">{% trans "Save" %}</button>
                     </form>
-                    {% endif %}
                 </div>
+                {% endif %}
                 {% if profile %}
                 <div class="list-group-item p-3 p-md-4">
                     <h2 class="h6 mb-2"><label for="vm-notes">{% trans "Administrators' notes" %}</label></h2>
@@ -578,27 +608,6 @@
                             {% elif instance.guest_agent_ready %}<span class="power-dot bg-success" aria-hidden="true"></span>{% trans "Connected" %}
                             {% else %}<span class="power-dot bg-danger" aria-hidden="true"></span>{% trans "Not connected: is the agent installed and running in the guest?" %}{% endif %}
                         </span>
-                    </div>
-                </section>
-                <section class="border-top mt-3 pt-3" aria-labelledby="options-crash">
-                    <h2 class="h6 mb-2" id="options-crash">{% trans "When the guest crashes or hangs" %}</h2>
-                    <div class="d-flex flex-wrap align-items-center column-gap-3 row-gap-2">
-                        {% if instance.config_on_crash == "restart" or instance.config_on_crash == "destroy" %}
-                        <input type="hidden" name="was-on_crash" value="{% if instance.config_crash_devices %}{{ instance.config_on_crash }}{% endif %}">
-                        <div class="btn-group btn-group-sm" role="radiogroup" aria-labelledby="options-crash">
-                            <input type="radio" class="btn-check" name="on_crash" value="restart" id="on_crash_restart"{% if instance.config_crash_devices and instance.config_on_crash == "restart" %} checked{% endif %}>
-                            <label class="btn btn-outline-primary" for="on_crash_restart">{% trans "Restart" %}</label>
-                            <input type="radio" class="btn-check" name="on_crash" value="destroy" id="on_crash_destroy"{% if instance.config_crash_devices and instance.config_on_crash == "destroy" %} checked{% endif %}>
-                            <label class="btn btn-outline-primary" for="on_crash_destroy">{% trans "Stop" %}</label>
-                        </div>
-                        {% if instance.config_crash_devices %}
-                        <span class="small text-body-secondary">{% trans "A hang is noticed once the guest arms its watchdog (Linux: RuntimeWatchdogSec in systemd's system.conf). Stop keeps a VM that crashes again and again down for a look. From the next start." %}</span>
-                        {% else %}
-                        <span class="small d-inline-flex align-items-center gap-2"><span class="power-dot bg-warning" aria-hidden="true"></span>{% trans "This VM cannot report a crash or a hang yet: a choice adds the devices it reports them through, from the next start." %}</span>
-                        {% endif %}
-                        {% else %}
-                        <p class="small mb-0" id="on_crash">{% blocktrans with action=instance.config_on_crash %}{{ action }}: change it in the XML editor.{% endblocktrans %}</p>
-                        {% endif %}
                     </div>
                 </section>
                 <button type="submit" class="btn btn-sm btn-primary mt-3 align-self-start">{% trans "Save" %}</button>

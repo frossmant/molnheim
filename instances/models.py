@@ -955,16 +955,17 @@ class SavedConfig(models.Model):
 
 class PowerSchedule(models.Model):
     instance = models.ForeignKey(Instance, on_delete=models.CASCADE)
-    owner = models.ForeignKey("auth.User", on_delete=models.CASCADE)
+    owner = models.ForeignKey("auth.User", on_delete=models.SET_NULL, null=True)  # who made it: its jobs are the panel's own
     action = models.CharField(max_length=12)
     due = models.DateTimeField(db_index=True)
     daily = models.BooleanField(default=False)
+    at = models.TimeField(null=True)  # of a daily one, in the panel's time zone: it stays when the clocks change
     uuid = models.CharField(max_length=36)
 
 
 class SnapshotPolicy(models.Model):
     """External snapshots of the chosen VMs, or of those with a tag, on the chosen days; the newest of each VM's
-    are kept (instances.snapshot_schedule). Its jobs run as its owner, a superuser."""
+    are kept (instances.snapshot_schedule). Its jobs are the panel's own; owner is who saved it last."""
 
     name = models.CharField(max_length=64, unique=True)
     instances = models.ManyToManyField(Instance, blank=True, related_name="snapshot_policies")

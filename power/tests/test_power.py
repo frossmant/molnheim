@@ -262,3 +262,44 @@ class PowerTests(TestCase):
         self.assertContains(self.client.get(reverse("power:index")), "its VMs are off until mains power")
         self.client.post(reverse("power:act", args=[row.pk]), {"action": "forget"})
         self.assertEqual(HostPower.objects.get().phase, "")
+
+    def test_hosts_of_a_cluster_wait_for_lower_numbers(self):
+        """The web server on one host starts after the database on the other, but not for ever when that one stays away."""
+        Compute.objects.filter(pk=self.host.pk).update(cluster="Main", datacenter="S", customer="C")
+        self.host.refresh_from_db()
+        other = Compute.objects.create(name="kvm2", hostname="192.0.2.2", login="root", type=2, cluster="Main", datacenter="S", customer="C")
+        base = Instance.objects.create(compute=other, name="base", uuid="u-base")
+        StartOrder.objects.create(instance=base, place=2, wait=0)
+        row = HostPower.objects.create(compute=self.host, phase="starting", vms=["u-dc", "u-web"], since=timezone.now())
+        there = HostPower.objects.create(compute=other, phase="starting", vms=["u-base"], since=timezone.now())
+        self.libvirt.vms.update(dc=False, web=False)
+        order.start(row)
+        self.assertEqual((self.libvirt.asked, self.clock >= StartOrder.AGENT_WAIT), (["+dc", "+web"], True))
+        self.libvirt.vms.update(dc=False, web=False)
+        self.libvirt.asked.clear()
+        HostPower.objects.filter(pk=row.pk).update(phase="starting", vms=["u-dc", "u-web"])
+        row.refresh_from_db()
+        begun = self.clock
+
+        def sleep(seconds):
+            self.clock += seconds
+            if self.clock - begun > 30:
+                HostPower.objects.filter(pk=there.pk).update(vms=[])
+        with patch("power.order.time.sleep", side_effect=sleep):
+            order.start(row)
+        self.assertEqual((self.libvirt.asked, self.clock - begun < 60), (["+dc", "+web"], True))
+
+    def test_a_number_turns_autostart_off_and_back(self):
+        asked = []
+        proxy = SimpleNamespace(set_autostart=lambda on: asked.append(on), get_autostart=lambda: 1)
+        HostPower.objects.create(compute=self.host, autostart=["u-db", "u-extra"])
+        self.client.force_login(User.objects.create_superuser("boss"))
+        with patch.object(Instance, "proxy", proxy):
+            self.client.post(reverse("power:order"), {"vm": [self.vms["extra"].pk]})
+            self.assertEqual((asked, HostPower.objects.get().autostart), ([0, 0], []))
+            self.assertEqual(sorted(StartOrder.objects.filter(autostart=True).values_list("instance__name", flat=True)), ["db", "extra"])
+            row = StartOrder.objects.get(instance=self.vms["db"])
+            self.client.post(reverse("power:order"), {f"remove-{row.pk}": "on", f"back-{row.pk}": "on"})
+            self.assertEqual((asked[2:], HostPower.objects.get().autostart), ([1], ["u-db"]))
+            self.client.post(reverse("instances:set_autostart", args=[self.vms["web"].pk]))
+        self.assertEqual(asked[3:], [])  # it has a number

@@ -46,6 +46,7 @@ def planned(start, days):
     """[{kind, title, note, start, end, url, vms: ids, target}] from start on."""
     from appsettings.models import PanelBackup
     from instances.models import Instance, PowerSchedule, SnapshotPolicy
+    from instances.schedules import following
     from patches.models import PatchPlan
     from vmbackups.models import BackupPolicy
 
@@ -76,8 +77,11 @@ def planned(start, days):
         add("patch", _("Install patches and restart") if plan.restart else _("Install patches"), note, plan.due, timedelta(minutes=30), reverse("patches:detail", args=[plan.state_id]), [vm] if vm else ())
     words = {"start": _("Start"), "shutdown": _("Shut down"), "force_off": _("Force off"), "restart": _("Restart")}
     for row in PowerSchedule.objects.filter(due__lt=end).select_related("instance"):
-        for day in range(DAYS if row.daily else 1):
-            add("power", words.get(row.action, row.action), row.instance.name, row.due + timedelta(days=day), SHORT, reverse("instances:instance", args=[row.instance_id]), [row.instance])
+        moments = [row.due]
+        while row.daily and len(moments) < DAYS:
+            moments.append(following(moments[-1], row.at or timezone.localtime(row.due).time(), moments[-1]))
+        for moment in moments:
+            add("power", words.get(row.action, row.action), row.instance.name, moment, SHORT, reverse("instances:instance", args=[row.instance_id]), [row.instance])
     own = PanelBackup.objects.filter(pk=1).first() or PanelBackup()
     if own.enabled and PanelBackup.scheduling_allowed():
         for day in days:

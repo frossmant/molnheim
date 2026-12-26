@@ -1,13 +1,12 @@
 """Backup schedules, run by the worker about once a minute (its periodic
 tasks): each schedule's VMs backed up once a local day within WINDOW of its
 time, each VM's backups of the schedule beyond keep deleted, and each target
-checked once a day. The jobs run as the schedule's owner."""
+checked once a day. The jobs are the panel's own (operations.jobs.standing_in)."""
 
 import datetime
 import logging
 from concurrent.futures import ThreadPoolExecutor
 
-from django.contrib.auth import get_user_model
 from django.db import close_old_connections, transaction
 from django.core.exceptions import PermissionDenied
 from django.utils import timezone
@@ -29,7 +28,7 @@ logger = logging.getLogger(__name__)
 WINDOW = datetime.timedelta(hours=6)  # a run is admitted this long after its time, else skipped
 NOT_STARTED = _("Not started within 6 hours of its time")
 IN_MAINTENANCE = _("The host was in maintenance")
-NO_OWNER = _("The schedule's owner is no longer an active superuser")
+NO_OWNER = _("There is no active administrator for its jobs to run as")
 RETRY_AFTER = datetime.timedelta(hours=1)  # a deletion or check that failed is tried again after this
 
 # each compute's submissions in a task of their own, at most one a compute: with a thread for every
@@ -101,10 +100,6 @@ def _again(run, now):
     return run.next_try is not None and run.next_try <= now
 
 
-def _active_superuser(user):
-    return user is not None and user.is_active and user.is_superuser
-
-
 def _submit_all(compute_id, items, read_day=None):
     """One compute's due backups, one after another, each checked again as
     it comes: the task may have waited for a thread. A busy target or an
@@ -137,7 +132,8 @@ def _submit(policy_id, vm_id, day, start):
         return
     if Compute.objects.filter(pk=vm.compute_id, maintenance_since__isnull=False).exists():
         return
-    if not _active_superuser(policy.owner):
+    user = jobs.standing_in(policy.owner)
+    if user is None:
         _refused(run, policy, vm, day, say(NO_OWNER))
         return
     # the same key for the same run: a worker stopped before the row was written gets the same job back
@@ -145,7 +141,7 @@ def _submit(policy_id, vm_id, day, start):
     raw = {"instance": vm.pk, "target": policy.target_id, "frozen": policy.frozen, "policy": policy.pk,
            "deadline": (start + WINDOW).isoformat()}  # a job that waited past it for a worker slot does not start
     try:
-        op = jobs.submit("backup.create", policy.owner, raw, key)
+        op = jobs.submit("backup.create", user, raw, key, by=jobs.PANEL)
     except (claims.Busy, ConnectionFailed):
         return
     except (libvirtError, PermissionDenied, jobs.SubmissionConflict) as err:  # it would be refused again
@@ -193,7 +189,7 @@ def retain():
     passes. Backups by hand and those of removed VMs are left alone."""
     tried = set()
     for policy in BackupPolicy.objects.select_related("owner"):
-        if policy.target_id in tried or not _active_superuser(policy.owner):
+        if policy.target_id in tried or (user := jobs.standing_in(policy.owner)) is None:
             continue
         vms = (Backup.objects.filter(policy=policy, state=Backup.READY, instance__isnull=False)
                .order_by().values_list("instance_id", flat=True).distinct())  # no created_at in the distinct
@@ -205,8 +201,8 @@ def retain():
                 if (key := _attempt_key(f"rt-{beyond[-1].uuid.hex}")) is None:
                     break
                 try:
-                    jobs.submit("backup.delete", policy.owner, {"backup": str(beyond[-1].uuid), "retention": policy.pk},
-                                key)
+                    jobs.submit("backup.delete", user, {"backup": str(beyond[-1].uuid), "retention": policy.pk},
+                                key, by=jobs.PANEL)
                 except Exception as err:  # busy, or refused: the next pass looks again
                     logger.info("schedule %s: retention waits: %s", policy.name, safe_text(err))
                 break
@@ -216,7 +212,7 @@ def check_targets(now):
     """A backup.check job for each target not checked today, as the first
     active superuser; a busy target is checked at a later pass."""
     today = timezone.localtime(now).date()
-    user = get_user_model().objects.filter(is_superuser=True, is_active=True).order_by("pk").first()
+    user = jobs.standing_in(None)
     if user is None:
         return
     for target in BackupTarget.objects.filter(pools__isnull=False).distinct():
@@ -225,6 +221,6 @@ def check_targets(now):
         if (key := _attempt_key(f"ck-{target.pk}-{today:%Y%m%d}")) is None:
             continue
         try:
-            jobs.submit("backup.check", user, {"target": target.pk}, key)
+            jobs.submit("backup.check", user, {"target": target.pk}, key, by=jobs.PANEL)
         except Exception as err:
             logger.info("target %s: check waits: %s", target.name, safe_text(err))

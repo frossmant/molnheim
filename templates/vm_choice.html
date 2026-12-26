@@ -1,7 +1,8 @@
 {# which VMs: the fields of instances.chosen.ScopeMixin; vm_choice.js shows those of the chosen way #}
-{% load i18n django_bootstrap5 %}<fieldset class="mb-3" data-vm-choice data-preview="{% url 'instances:chosen_vms' %}"><legend class="form-label fs-6">{{ form.scope.label }}</legend>{% bootstrap_field form.scope show_label=False wrapper_class="" %}</fieldset>
+{% load i18n django_bootstrap5 %}<fieldset class="mb-3" data-vm-choice data-preview="{% url 'instances:chosen_vms' %}" data-kind="{{ form.kind }}" data-policy="{{ form.instance.pk|default:'' }}"><legend class="form-label fs-6">{{ form.scope.label }}</legend>{% bootstrap_field form.scope show_label=False wrapper_class="" %}</fieldset>
 <div data-choice="instances">{% bootstrap_field form.instances %}</div>
 <div data-choice="group">{% bootstrap_field form.vm_groups %}</div>
 <div data-choice="tag">{% bootstrap_field form.tag %}</div>
 <div data-choice="compute">{% bootstrap_field form.compute %}</div>
 <p class="small mb-3" data-chosen-now aria-live="polite" hidden></p>
+<div class="alert alert-warning small" data-chosen-twice role="status" hidden><p class="mb-1 fw-semibold">{% if form.kind == "backup" %}{% trans "Some would be backed up twice" %}{% else %}{% trans "Some would have two snapshots" %}{% endif %}</p><ul class="mb-0 ps-3"></ul></div>

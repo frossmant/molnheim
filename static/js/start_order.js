@@ -1,4 +1,4 @@
-// The start order of a cluster's hosts (power/order.html): VMs are dragged, or moved by a button, and get their numbers from where they are. Without this script the numbers are typed.
+// The start order of a cluster (power/order.html): VMs are dragged, or moved by a button, and get their numbers from where they are. Without this script the numbers are typed.
 (() => {
     const form = document.getElementById('start-order');
     if (!form) return;
@@ -30,6 +30,7 @@
             place(row).type = 'hidden';
             for (const part of row.querySelectorAll('[data-number], .so-steps')) part.hidden = false;
             row.classList.toggle('is-together', together(row).checked);
+            row.querySelector('[data-back]').hidden = !row.querySelector('[data-remove]').checked;
         }
         if (rows(list).length) rows(list).forEach((row, at) => { row.querySelector('[data-together-row]').hidden = !at; });
         list.classList.add('is-live');
@@ -74,7 +75,11 @@
         });
         list.addEventListener('change', event => {
             if (event.target.matches('[data-together]')) count(list);
-            else if (event.target.matches('[data-remove]')) event.target.closest('li').classList.toggle('is-going', event.target.checked);
+            else if (event.target.matches('[data-remove]')) {
+                const row = event.target.closest('li');
+                row.classList.toggle('is-going', event.target.checked);
+                row.querySelector('[data-back]').hidden = !event.target.checked;
+            }
         });
         list.addEventListener('invalid', event => { event.target.closest('details').open = true; }, true);  // a wrong number is not hidden
     }

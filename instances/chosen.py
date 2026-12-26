@@ -99,28 +99,56 @@ def group_choices():
     return rows
 
 
+def _named(names):
+    return ", ".join(names[:NAMED]) + (" " + _("and %(count)s more") % {"count": len(names) - NAMED} if len(names) > NAMED else "")
+
+
+def twice(model, keys, but=None):
+    """In words, which of the VMs a schedule in use is for already: each would then be backed up, or have its snapshot, by both. but: the schedule asked about."""
+    told_ = []
+    for row in model.objects.filter(enabled=True).exclude(pk=but).order_by("name"):
+        if names := list(row.vms().filter(pk__in=keys).order_by("name").values_list("name", flat=True)):
+            told_.append(ngettext("%(names)s is already in %(schedule)s, at %(time)s.", "%(names)s are already in %(schedule)s, at %(time)s.", len(names)) % {
+                "names": _named(names), "schedule": row.name, "time": f"{row.time:%H:%M}"})
+    return told_
+
+
+def of_place(model, compute, vm_group=""):
+    """The schedules in use that a VM made there is in by itself: for its host, or its VM group."""
+    cluster = Cluster.of(compute)
+    return [row for row in model.objects.filter(enabled=True).select_related("compute", "tag").order_by("name") if row.compute_id == compute.pk or vm_group and cluster and any(
+        pk == cluster.pk and in_vm_group(vm_group, path) for pk, path in row.vm_groups)]
+
+
 @superuser_only
 @never_cache
 @require_GET
 def preview(request):
-    """Which VMs a choice in a schedule's form is for now, in a line (static/js/vm_choice.js)."""
-    scope, groups, tag, host = request.GET.get("scope"), [], None, None
+    """Which VMs a choice in a schedule's form is for now, in a line, and which of them have such a schedule already (static/js/vm_choice.js)."""
+    from vmbackups.models import BackupPolicy
+
+    from .models import SnapshotPolicy
+
+    def key(value):
+        return int(value) if value.isdecimal() and len(value) <= 18 else None
+
+    scope, asked = request.GET.get("scope"), False
+    found = Instance.objects.none()
     if scope == "group":
-        asked = set(request.GET.getlist("vm_groups"))
-        groups = [json.loads(value) for value, _label in group_choices() if value in asked]
-        found = in_groups(groups)
-    else:
-        key = request.GET.get({"tag": "tag", "compute": "compute"}.get(scope, ""), "")
-        key = int(key) if key.isdecimal() and len(key) <= 18 else None
-        tag, host = (key, None) if scope == "tag" else (None, key)
-        found = Instance.objects.filter(tags=tag) if tag else Instance.objects.filter(compute=host) if host else Instance.objects.none()
-    if not (groups or tag or host):
-        return JsonResponse({"text": ""})
-    names = list(found.filter(is_template=False).order_by("name").values_list("name", flat=True))
-    if not names:
-        return JsonResponse({"text": _("No VM now.")})
-    text = ngettext("%(count)s VM now: %(names)s", "%(count)s VMs now: %(names)s", len(names)) % {"count": len(names), "names": ", ".join(names[:NAMED])}
-    return JsonResponse({"text": text + (" " + _("and %(count)s more") % {"count": len(names) - NAMED} if len(names) > NAMED else "")})
+        values = set(request.GET.getlist("vm_groups"))
+        if groups := [json.loads(value) for value, _label in group_choices() if value in values]:
+            asked, found = True, in_groups(groups)
+    elif scope in ("tag", "compute"):
+        if one := key(request.GET.get(scope, "")):
+            asked, found = True, Instance.objects.filter(**{"tags" if scope == "tag" else "compute": one})
+    elif scope == "instances":
+        found = Instance.objects.filter(pk__in=[one for value in request.GET.getlist("instances") if (one := key(value))])
+    vms = list(found.filter(is_template=False).order_by("name").values_list("pk", "name"))
+    text = ""
+    if asked:
+        text = ngettext("%(count)s VM now: %(names)s", "%(count)s VMs now: %(names)s", len(vms)) % {"count": len(vms), "names": _named([name for _pk, name in vms])} if vms else _("No VM now.")
+    model = {"backup": BackupPolicy, "snapshot": SnapshotPolicy}.get(request.GET.get("kind"))
+    return JsonResponse({"text": text, "twice": twice(model, [pk for pk, _name in vms], key(request.GET.get("policy", ""))) if model and vms else []})
 
 
 class ScopeMixin:

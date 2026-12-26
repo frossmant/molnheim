@@ -73,7 +73,7 @@ def both_targets(first, second):
 class BackupPolicy(models.Model):
     """A schedule: its VMs (those chosen, every VM of a compute, or every VM with a tag) backed
     up into its target once a day at its time, the newest keep of each VM
-    kept. Its jobs run as its owner, a superuser."""
+    kept. Its jobs are the panel's own; owner is who saved it last."""
 
     name = models.CharField(max_length=64, unique=True)
     target = models.ForeignKey(BackupTarget, on_delete=models.PROTECT, related_name="policies")

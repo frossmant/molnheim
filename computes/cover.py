@@ -13,7 +13,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods
 
 from admin.decorators import superuser_only
-from instances.chosen import scope_of
+from instances.chosen import scope_of, twice
 from instances.models import Instance, SnapshotPolicy
 from logs.audit import audit
 from power.models import StartOrder
@@ -87,6 +87,8 @@ def _titles():
 @superuser_only
 @require_GET
 def page(request):
+    from vmbackups.views import backup_tabs
+
     navigation, cluster = availability._cluster(request)
     vms = rows(list(Instance.objects.filter(compute__in=focus.members(cluster), is_template=False).select_related("compute").order_by("name")), cluster)
     titles, show = _titles(), request.GET.get("show", "")
@@ -94,8 +96,9 @@ def page(request):
     show = show if show in SHOWN else ""
     labels = {"gaps": _("Look at these"), "backup": _("Without a good backup"), "snapshots": _("Without snapshots"), "redundancy": _("Not redundant"),
               "order": _("Without a number")}
+    place = {"site": cluster.datacenter, "customer": cluster.customer, "cluster": cluster.name}
     return render(request, "computes/cover.html", {
-        **navigation, "cluster": cluster, "kinds": KINDS.items(), "show": show, "titles": titles.values(),
+        **navigation, "cluster": cluster, "tabs": backup_tabs(), "scope_fields": urlencode(place), "kinds": KINDS.items(), "show": show, "titles": titles.values(),
         "rows": [(vm, [(title, *vm.cover[key]) for key, title in titles.items()]) for vm in (lacking[show] if show else vms)],
         "choices": [("", _("All"), len(vms)), *((key, labels[key], len(found)) for key, found in lacking.items() if (found and (key == "gaps" or found != lacking["gaps"])) or key == show)]})
 
@@ -133,7 +136,7 @@ KINDS = {"backup": gettext_lazy("Add to a backup schedule"), "snapshots": gettex
 @require_http_methods(["GET", "POST"])
 def add(request, pk, kind):
     """Several VMs of the cluster added to a schedule that names its VMs, or to a new one, or to the start order: at the side of the page."""
-    from power.views import append
+    from power.views import append, follow_order
     from vmbackups.forms import check_hosts
     from vmbackups.models import BackupPolicy
 
@@ -150,7 +153,8 @@ def add(request, pk, kind):
     names, wrong = ", ".join(vm.name for vm in vms), ""
     if request.method == "POST" and kind == "order":
         with audit(request, None, "Start order", f"add {names}"[:800]), transaction.atomic():
-            append([vm for vm in vms if not StartOrder.objects.filter(instance=vm).exists()])
+            append(vms := [vm for vm in vms if not StartOrder.objects.filter(instance=vm).exists()])
+        follow_order(request, vms, vms)
         messages.success(request, _("Saved."))
         return back
     if request.method == "POST":
@@ -170,4 +174,5 @@ def add(request, pk, kind):
                 model.objects.filter(pk=policy.pk).update(owner=request.user)  # as who saves it: its jobs run as that administrator
             messages.success(request, _("Added to %(name)s.") % {"name": policy.name})
             return back
-    return render(request, "computes/cover_add.html", {"kind": kind, "title": KINDS[kind], "vms": vms, "policies": policies, "wrong": wrong})
+    return render(request, "computes/cover_add.html", {"kind": kind, "title": KINDS[kind], "vms": vms, "policies": policies, "wrong": wrong,
+                                                       "twice": twice(model, [vm.pk for vm in vms]) if model else []})

@@ -393,6 +393,14 @@ def _busy_page(request, vm, job):
             "backups": vm_tab(vm, request.user) if "backup" in rights and not vm.is_template else None}
 
 
+def _order_links(request, vm):
+    """Where the VM's number in the start order is changed, or given."""
+    from power.views import address
+
+    cluster = Cluster.of(vm.compute) if request.user.is_superuser and not vm.is_template else None
+    return {"order_url": address(cluster) + "#order", "order_add": reverse("cover_add", args=[cluster.pk, "order"]) + f"?vm={vm.pk}"} if cluster else {}
+
+
 @panel_page
 def instance(request, pk):
     if request.GET.get("fragment") == "snapshots":
@@ -662,6 +670,7 @@ def _instance_page(request, pk, instance, compute, restart_context=None):
         "can_change": can_change,
         "can_clone": can_clone,
         "can_snapshot": can_snapshot,
+        **_order_links(request, instance),
         "restart_due": PowerSchedule.objects.filter(instance=instance, action="restart", daily=False).order_by("due").first(),
         "power_actions": power_actions,
         "vdi_reachable": vdi_reachable,

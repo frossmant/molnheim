@@ -1,10 +1,13 @@
 {% extends "base.html" %}
 {% load i18n static %}
 {% block title %}{% trans "Protection" %}{% endblock %}
-{% block page_heading %}{{ scope_title|default:_("Protection") }}{% endblock %}
+{% block page_heading %}{% if scope_title %}{{ scope_title }} · {% endif %}{% trans "Backups" %}{% endblock %}
+{% block page_heading_extra %}<a class="btn btn-outline-secondary btn-sm" href="{% url 'vmbackups:policies' %}" data-own-panel="{% trans 'Backups' %}">{% trans "Schedules" %}</a>
+<a class="btn btn-outline-secondary btn-sm" href="{% url 'vmbackups:targets' %}" data-own-panel="{% trans 'Backups' %}">{% trans "Backup targets" %}</a>{% endblock %}
 {% block content %}
 {% include "fleet_context.html" %}
-<div class="mb-3"><h2 class="h5 mb-1">{% trans "Protection" %}</h2><p class="text-body-secondary mb-0">{% trans "What each VM has, and what it lacks. Only backups and redundancy that do not work are gaps: the rest is a choice." %}</p></div>
+{% include "backup_tabs.html" %}
+<p class="text-body-secondary">{% trans "What each VM has, and what it lacks. Only backups and redundancy that do not work are gaps: the rest is a choice." %}</p>
 <nav class="nav nav-pills gap-1 mb-3" aria-label="{% trans 'Show' %}">{% for key, label, count in choices %}<a class="nav-link{% if key == show %} active{% endif %}"{% if key == show %} aria-current="true"{% endif %} href="?{{ physical_query }}{% if key %}&amp;show={{ key }}{% endif %}">{{ label }} <span class="count">{{ count }}</span></a>{% endfor %}</nav>
 {% if rows %}<div class="cover-bar" id="cover-bar" hidden><span data-count data-text="{% trans '%(count)s chosen' %}" role="status"></span>
 {% for kind, title in kinds %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'cover_add' cluster.pk kind %}" data-href="{% url 'cover_add' cluster.pk kind %}" data-own-panel="{{ title }}">{{ title }}</a>{% endfor %}</div>

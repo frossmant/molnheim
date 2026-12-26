@@ -247,10 +247,10 @@ class DashboardTests(TestCase):
         self.assertEqual(Operation.objects.count(), 2)
         self.assertIn("missed", MonitorEvent.objects.get().detail)
 
-    def test_revoked_owner(self):
+    def test_no_administrator(self):
         PowerSchedule.objects.create(due=timezone.now(), action="start", instance=self.vm, uuid=self.vm.uuid, owner=self.admin)
-        self.admin.is_superuser = False
-        self.admin.save()
+        User = type(self.admin)
+        User.objects.update(is_superuser=False)
         run_schedules()
         self.assertFalse(Operation.objects.exists())
         self.assertFalse(PowerSchedule.objects.exists())

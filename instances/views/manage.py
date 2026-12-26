@@ -9,6 +9,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.debug import sensitive_post_parameters
 from django.urls import reverse
 from django.views.decorators.http import require_GET, require_http_methods
+from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 from admin.decorators import superuser_only
@@ -123,7 +124,8 @@ def manage(request, pk, *, native=False):
                 return saved()
             with audit_vm(request, vm, "schedule " + power):
                 PowerSchedule.objects.get_or_create(instance=vm, owner=request.user, uuid=vm.uuid,
-                                                    due=due, action=power, defaults={"daily": "daily" in request.POST})
+                                                    due=due, action=power,
+                                                    defaults={"daily": "daily" in request.POST, "at": timezone.localtime(due, timezone.get_default_timezone()).time() if "daily" in request.POST else None})
             return saved()
         else:
             return HttpResponseBadRequest()
@@ -151,6 +153,6 @@ def scheduled(request, pk):
     if vm.is_template:
         raise Http404
     return render(request, "instances/scheduled.html", {
-        "vm": vm, "schedules": PowerSchedule.objects.filter(instance=vm).order_by("due"),
+        "vm": vm, "zone": timezone.get_default_timezone_name(), "schedules": PowerSchedule.objects.filter(instance=vm).order_by("due"),
         "snapshots": covering(SnapshotPolicy, vm),
         "backups": covering(BackupPolicy, vm)})

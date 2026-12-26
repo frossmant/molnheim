@@ -11,7 +11,7 @@
   <thead><tr><th>{% trans "Name" %}</th><th>{% trans "VMs" %}</th><th>{% trans "At" %}</th><th class="text-end">{% trans "Kept per VM" %}</th><th class="text-end">{% trans "Snapshots now" %}</th><th>{% trans "State" %}</th></tr></thead>
   <tbody>{% for row in schedules %}<tr>
     <td><a href="{% url 'instances:snapshot_schedule' row.pk %}">{{ row.name }}</a></td>
-    <td>{{ row.for_whom }}</td>
+    <td><div>{{ row.for_whom }}{% if not row.now %}<div class="small text-warning-emphasis"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> {% trans "No VM now: it does nothing" %}</div>{% elif not row.single %}<div class="small text-body-secondary">{% blocktrans count counter=row.now %}{{ counter }} VM now{% plural %}{{ counter }} VMs now{% endblocktrans %}</div>{% endif %}</div></td>
     <td>{{ row.time|time:"H:i" }} <span class="small text-body-secondary">{{ row.days|default:_("Every day") }}</span></td>
     <td class="text-end">{{ row.keep }}</td><td class="text-end">{{ row.kept }}</td>
     <td>{% if row.enabled %}<span class="vm-state vm-state-success">{% trans "Enabled" %}</span>{% else %}<span class="vm-state vm-state-secondary">{% trans "Disabled" %}</span>{% endif %}</td></tr>{% endfor %}</tbody>

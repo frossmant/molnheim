@@ -139,7 +139,7 @@ class SnapshotScheduleTests(Base):
         self.assertEqual(SnapshotRun.objects.get(name="s3").state, SnapshotRun.DELETED)
 
     def test_the_pages(self):
-        form = {"name": "weekly", "instances": [self.vms[0].pk], "time": "03:00", "weekdays": ["6", "0"], "keep": 3, "enabled": "on"}
+        form = {"name": "weekly", "scope": "instances", "instances": [self.vms[0].pk], "time": "03:00", "weekdays": ["6", "0"], "keep": 3, "enabled": "on"}
         self.assertEqual(self.client.post(reverse("instances:snapshot_schedule_new"), {**form, "keep": 0}).status_code, 200)
         self.client.post(reverse("instances:snapshot_schedule_new"), form)
         made = SnapshotPolicy.objects.get(name="weekly")

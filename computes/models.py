@@ -9,6 +9,7 @@ from ipaddress import ip_address
 from django.core.exceptions import ValidationError
 from django.core.validators import MaxLengthValidator, RegexValidator
 from django.db import IntegrityError, transaction
+from django.db import models
 from django.db.models import CASCADE, BooleanField, CharField, CheckConstraint, DateTimeField, ForeignKey, IntegerField, JSONField, ManyToManyField, Model, OneToOneField, PositiveIntegerField, Q, SET_NULL, UniqueConstraint
 from django.db.models.deletion import ProtectedError
 from django.db.models.signals import pre_delete
@@ -199,6 +200,10 @@ class PowerGroup(Model):
     starts = CharField(max_length=5, default="22:00")
     ends = CharField(max_length=5, default="06:00")
     weekdays = CharField(max_length=7, default="0123456")  # Monday is 0; the day it begins on
+    # its VMs, where they are not chosen one by one (instances.chosen); their Instance.power_group is kept as these say (computes.powersave.sync)
+    vm_groups = JSONField(default=list, blank=True)  # [[cluster's key, path]]
+    tag = ForeignKey("computes.Tag", null=True, blank=True, on_delete=models.PROTECT, related_name="power_groups")
+    compute = ForeignKey("computes.Compute", null=True, blank=True, on_delete=CASCADE, related_name="+")
     removed = BooleanField(default=False, editable=False)  # deleted, once the VMs it shut down are started
     # {"until": when the quiet time that was seen last ends, "at": when its VMs were shut down, "vms": {uuid: {"is": asked, off or starting, "tries": n, "op": its job}}, "night": {uuid: what became of it, computes.powersave.ENDS}}
     resting = JSONField(default=dict, editable=False)

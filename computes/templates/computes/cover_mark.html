@@ -1,0 +1,4 @@
+{# how one part of a VM's protection stands: state, word, more (computes.cover) #}
+{% load i18n %}{% if state == "good" %}<span class="cover cover-good"><i class="bi bi-check-circle" aria-hidden="true"></i> {{ word }}</span>
+{% elif state == "look" or state == "bad" %}<span class="cover cover-{{ state }}"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> {{ word }}</span>
+{% else %}<span class="cover"><i class="bi bi-dash" aria-hidden="true"></i> {{ word }}</span>{% endif %}{% if more %}<span class="cover-more">{{ more }}</span>{% endif %}

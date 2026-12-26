@@ -27,6 +27,8 @@ from operations.models import Operation
 from operations.utils import said, say
 from vrtManager.util import OperationError
 
+from instances import chosen
+
 from .models import Cluster, Compute, PowerGroup
 
 logger = logging.getLogger(__name__)
@@ -176,6 +178,7 @@ def due(host, now):
 
 def step_all():
     now = timezone.now()
+    sync()
     for group in PowerGroup.objects.filter(Q(enabled=True) | ~Q(resting={}) | Q(removed=True)).select_related("cluster", "owner"):
         try:
             rest(group, until(group, now) if group.enabled and not group.removed else None, now)
@@ -260,9 +263,38 @@ def groups_of(cluster):
     return list(PowerGroup.objects.filter(cluster=cluster, removed=False)) if cluster else []
 
 
+def by_hand(cluster):
+    """The groups that a VM is put in one by one: the others choose theirs themselves."""
+    return [group for group in groups_of(cluster) if chosen.scope_of(group) == "instances"]
+
+
+def sync():
+    """Gives the groups that choose their VMs by a VM group, a tag or a host those they are for now. A VM that was put in another group by hand
+    stays there, and one that two of them choose is in the older."""
+    from instances.models import Instance
+
+    groups = [group for group in PowerGroup.objects.filter(removed=False).select_related("cluster").order_by("pk") if chosen.scope_of(group) != "instances"]
+    if not groups:
+        return
+    taken = set(Instance.objects.filter(power_group__removed=False).exclude(power_group__in=groups).values_list("pk", flat=True))
+    for group in groups:
+        wanted = {vm.pk for vm in chosen.vms_of(group).select_related("compute") if group.cluster.contains(vm.compute)} - taken
+        taken |= wanted
+        Instance.objects.filter(power_group=group).exclude(pk__in=wanted).update(power_group=None)
+        Instance.objects.filter(pk__in=wanted).exclude(power_group=group).update(power_group=group)
+
+
+def daily(vms=None):
+    """The daily schedules of single VMs that start them or shut them down: from before there were groups for it. They still run."""
+    from instances.models import PowerSchedule
+
+    rows = PowerSchedule.objects.filter(daily=True, action__in=("start", "shutdown"))
+    return rows if vms is None else rows.filter(instance__in=vms)
+
+
 def join(vm, key):
     """Puts a new VM in the power saving group with that key, when it is one of its cluster."""
-    if group := next((row for row in groups_of(Cluster.of(vm.compute)) if str(row.pk) == str(key)), None):
+    if group := next((row for row in by_hand(Cluster.of(vm.compute)) if str(row.pk) == str(key)), None):
         type(vm).objects.filter(pk=vm.pk).update(power_group=group)
 
 
@@ -282,22 +314,27 @@ def page(request):
     off, groups = closing(vms), [_dressed(group) for group in groups_of(cluster)]
     for group in groups:
         group.quiet_until = until(group, now) if group.enabled else None
+        group.for_whom = chosen.told(group) if chosen.scope_of(group) != "instances" else ""
         group.story = story(group, names)
         group.inside = [vm for vm in vms if vm.power_group_id == group.pk]
         for vm in group.inside:
             vm.shut = vm.pk in off
-    return render(request, "computes/power_groups.html", {**navigation, "cluster": cluster, "groups": groups, "now_at": round(100 * (now.hour * 60 + now.minute) / DAY, 2)})
+    own = {}
+    for row in daily(guests).select_related("instance").order_by("instance__name", "due"):
+        own.setdefault(row.instance, []).append(row)
+    return render(request, "computes/power_groups.html", {**navigation, "cluster": cluster, "own": own.items(), "own_vms": "&".join(f"vm={vm.pk}" for vm in own), "groups": groups, "now_at": round(100 * (now.hour * 60 + now.minute) / DAY, 2)})
 
 
-def _asked(request, cluster, group):
+def _asked(request, cluster, group, form):
     """Fills the group with what the form has; raises ValueError with what is wrong. The VMs chosen for it."""
     from instances.models import Instance
 
     group.name = " ".join(request.POST.get("name", "").split())[:40]
     group.enabled = request.POST.get("enabled") == "on"
     group.weekdays = "".join(sorted(day for day in set(request.POST.getlist("day")) if day in tuple("0123456")))
-    chosen = list(Instance.objects.filter(pk__in=[pk for pk in request.POST.getlist("vm") if pk.isdecimal() and len(pk) <= 18], compute__in=_members(cluster), is_template=False))
-    group.chosen = {vm.pk for vm in chosen}
+    single = form.is_valid() and form.cleaned_data["scope"] == "instances"
+    vms = list(Instance.objects.filter(pk__in=[pk for pk in request.POST.getlist("vm") if single and pk.isdecimal() and len(pk) <= 18], compute__in=_members(cluster), is_template=False))
+    group.chosen = {vm.pk for vm in vms}
     try:
         for name in ("starts", "ends"):
             setattr(group, name, _clock(request.POST.get(name, "")).strftime("%H:%M"))
@@ -310,7 +347,10 @@ def _asked(request, cluster, group):
         raise ValueError(_("The cluster has a power saving group with this name."))
     if group.starts == group.ends or not group.weekdays:
         raise ValueError(_("Choose a day and two different times."))
-    return chosen
+    if not form.is_valid():
+        raise ValueError(_("Choose the VMs."))
+    group.tag, group.compute, group.vm_groups = form.cleaned_data["tag"], form.cleaned_data["compute"], form.cleaned_data["vm_groups"]
+    return vms
 
 
 @superuser_only
@@ -322,6 +362,11 @@ def edit(request, pk):
     cluster, key = get_object_or_404(Cluster, pk=pk), request.GET.get("group", "")
     group = get_object_or_404(PowerGroup, pk=key if key.isdecimal() and len(key) <= 18 else 0, cluster=cluster, removed=False) if key else PowerGroup(cluster=cluster)
     wrong, was, group.chosen = "", group.name, set(Instance.objects.filter(power_group=group).values_list("pk", flat=True)) if group.pk else set()
+    if not group.pk and request.method == "GET":  # from the daily schedules of single VMs
+        group.chosen = {int(pk) for pk in request.GET.getlist("vm") if pk.isdecimal() and len(pk) <= 18}
+        times = {row.action: f"{timezone.localtime(row.due):%H:%M}" for row in daily(group.chosen)}
+        group.starts, group.ends = times.get("shutdown", group.starts), times.get("start", group.ends)
+    form = chosen.ScopeForm(request.POST if request.method == "POST" and "delete" not in request.POST else None, group, cluster, _members(cluster))
     if request.method == "POST" and "delete" in request.POST and group.pk:
         with audit(request, None, f"Cluster {cluster}", f"delete power saving group {group.name}"), transaction.atomic():
             Instance.objects.filter(power_group=group).update(power_group=None)
@@ -330,24 +375,28 @@ def edit(request, pk):
         return redirect(address(cluster))
     if request.method == "POST":
         try:
-            chosen = _asked(request, cluster, group)
-            said_ = f"{group.starts} to {group.ends}, days {group.weekdays}, {', '.join(sorted(vm.name for vm in chosen)) or 'no VM'}"
+            vms = _asked(request, cluster, group, form)
+            single = chosen.scope_of(group) == "instances"
+            said_ = f"{group.starts} to {group.ends}, days {group.weekdays}, {(', '.join(sorted(vm.name for vm in vms)) or 'no VM') if single else chosen.told(group)}"
             with audit(request, None, f"Cluster {cluster}", f"power saving group {group.name}{'' if group.enabled else ' (off)'}: {said_}"), transaction.atomic():
                 group.owner = request.user
                 if group.pk:
-                    group.save(update_fields=["name", "enabled", "owner", "starts", "ends", "weekdays"])
+                    group.save(update_fields=["name", "enabled", "owner", "starts", "ends", "weekdays", "tag", "compute", "vm_groups"])
                 else:
                     group.save()
-                Instance.objects.filter(power_group=group).exclude(pk__in=[vm.pk for vm in chosen]).update(power_group=None)
-                Instance.objects.filter(pk__in=[vm.pk for vm in chosen]).update(power_group=group)
+                if single:
+                    Instance.objects.filter(power_group=group).exclude(pk__in=[vm.pk for vm in vms]).update(power_group=None)
+                    Instance.objects.filter(pk__in=[vm.pk for vm in vms]).update(power_group=group)
+                sync()
+                replaced = daily(Instance.objects.filter(power_group=group)).delete()[0] if group.enabled else 0
         except ValueError as error:
             wrong = str(error)
         else:
-            messages.success(request, _("Power saving group saved."))
+            messages.success(request, _("Power saving group saved. It replaces the daily schedules its VMs had.") if replaced else _("Power saving group saved."))
             return redirect(address(cluster))
     hosts = _members(cluster)
     for host in hosts:
         host.guests = list(Instance.objects.filter(compute=host, is_template=False).select_related("power_group").order_by("name"))
         for vm in host.guests:
             vm.chosen, vm.elsewhere_in = vm.pk in group.chosen, vm.power_group if vm.power_group_id not in (None, group.pk) and not vm.power_group.removed else None
-    return render(request, "computes/power_group.html", {"cluster": cluster, "group": _dressed(group), "was": was, "hosts": hosts, "wrong": wrong})
+    return render(request, "computes/power_group.html", {"cluster": cluster, "group": _dressed(group), "form": form, "was": was, "hosts": hosts, "wrong": wrong})

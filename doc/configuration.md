@@ -467,14 +467,23 @@ Use **Preferably** where you can: **Only** and **Never** can leave a VM off when
 * It skips templates and protected guests. An unavailable, read-only or maintenance host pauses the cluster check. Automatic moves also exclude snapshots, host devices, TPM, NVRAM, direct interfaces and disks without confirmed shared file storage.
 * The memory reserve estimate subtracts the largest host from aggregate spare capacity. It does not guarantee that each VM fits or that network and storage paths work.
 
+#### Protection
+
+**Protection** on a cluster's page shows for each VM, side by side, its last backup and schedules, its snapshot schedules, whether it is redundant, its number in the start order and its power saving group. Choose above the table to see only the VMs that lack one of them. **Look at these** are those whose backup is missing, overdue or without a schedule, or that would not start on another host now; the rest is a choice, not a fault. A VM has the same under **Protection** in its menu, with a link to where each is set.
+
+#### Which VMs a schedule is for
+
+Backup schedules, snapshot schedules and power saving groups choose their VMs in the same way: single VMs, every VM in a VM group of the inventory (with the groups inside it), every VM with a tag, or every VM of a host. The last three follow by themselves: a new VM in the group is backed up from the next night. When you rename or move a VM group, they follow; one that is used by any of them cannot be removed.
+
 #### Power saving
 
-**More → Power saving** on a cluster's page holds its **power saving groups**: VMs that are shut down at a quiet time and started again afterwards, such as test machines. **New power saving group** opens at the side of the page. A group has a quiet time (from, until, and the evenings on which it begins) and its VMs. You choose them there, when you make, clone or import a VM, or in a VM's settings under **Power saving group**. A VM is in one group at a time. The group is of one cluster: a VM that is moved to another cluster is not shut down there, and **Health** lists it until you choose another group for it, or none.
+**More → Power saving** on a cluster's page holds its **power saving groups**: VMs that are shut down at a quiet time and started again afterwards, such as test machines. **New power saving group** opens at the side of the page. A group has a quiet time (from, until, and the evenings on which it begins) and its VMs. You choose single VMs there, when you make, clone or import a VM, or in a VM's settings under **Power saving group**. Or the group is for every VM in a VM group of the inventory, with a tag, or on a host: then it follows by itself, within minutes, when VMs come and go. A VM that was put in another group by hand stays there. A VM is in one group at a time. The group is of one cluster: a VM that is moved to another cluster is not shut down there, and **Health** lists it until you choose another group for it, or none.
 
 * The page tells how the last quiet time went: how many VMs were shut down and started again, how many were already off, and which did not shut down, were started by hand or could not be started again.
 * The guests are asked to shut down. Nothing is forced: one that is still on after 20 minutes runs on, and the event **Power saving needs a look** is sent.
 * Afterwards only what the group shut down is started again. A VM that was off before stays off, and one that you start meanwhile is left alone.
 * Nothing is shut down for less than 30 minutes. A VM whose host is away or in maintenance is started when the host is back.
+* A VM's own **Scheduled tasks** start and shut down once; only a restart can repeat every day. Daily starts and shutdowns made earlier still run. The page lists them, and a group with the VM replaces them.
 * When you remove a group, or turn it off, what it has shut down is started again.
 
 A moon marks these VMs in the inventory and in the VM list, with the time until which they are off. The list can show the group in a column, under **Display**, and filter by it. The hosts stay on.
@@ -595,7 +604,7 @@ Under **Administration → Patch management**, connect a SUSE Multi-Linux Manage
 
 **Administration → Power cuts** is for superusers. The job worker does the work, apart from the jobs, so a queue of backups does not hold it up. Run the panel on a machine that is not one of the hosts it stops: one that runs there would be stopped itself, and could start nothing.
 
-**Start order.** Give VMs a number. When their host has restarted, the panel starts those that ran at its last reading (every five minutes), number 1 first, and waits the given seconds before the next number. With **Wait for its guest agent** it also waits until the guest has started and its agent answers, for at most ten minutes. The same order holds for the VMs of a lost host. It tries a VM for five minutes, as its storage may come up after the host. VMs that were off stay off, and a host in maintenance is left alone. Turn off autostart of these VMs, or libvirt starts them at once. Without the panel nothing starts them.
+**Start order** is on the **Availability** page of a cluster. Give VMs a number. When their host has restarted, the panel starts those that ran at its last reading (every five minutes), number 1 first, and waits the given seconds before the next number. With **Wait for its guest agent** it also waits until the guest has started and its agent answers, for at most ten minutes. The same order holds for the VMs of a lost host. It tries a VM for five minutes, as its storage may come up after the host. VMs that were off stay off, and a host in maintenance is left alone. Turn off autostart of these VMs, or libvirt starts them at once. Without the panel nothing starts them.
 
 **UPS.** The panel reads a UPS every minute from a NUT server (Network UPS Tools, TCP port 3493), without a password.
 

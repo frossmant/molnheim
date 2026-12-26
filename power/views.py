@@ -2,12 +2,15 @@ from django.contrib import messages
 from django.db import transaction
 from django.http import HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
+from django.utils.http import urlencode
 from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from admin.decorators import superuser_only
+from computes.models import Cluster, Compute
 from instances.models import Instance
 from logs.audit import audit
 
@@ -16,25 +19,33 @@ from .forms import UpsForm
 from .models import HostPower, StartOrder, Ups
 
 
+def address(cluster):
+    """Where the start order of the cluster's hosts is."""
+    return reverse("availability") + "?" + urlencode({"site": cluster.datacenter, "customer": cluster.customer, "cluster": cluster.name})
+
+
+def order_of(hosts):
+    """The start order of these hosts, for the page of their cluster (computes.availability): {order: [(host, its rows)], addable: the VMs without a number}."""
+    states, found = {state.compute_id: state for state in HostPower.objects.filter(compute__in=hosts)}, {}
+    for row in StartOrder.objects.filter(instance__compute__in=hosts).select_related("instance__compute").order_by("instance__compute__name", "place", "instance__name"):
+        host = row.instance.compute
+        row.autostart = host.pk in states and row.instance.uuid in states[host.pk].autostart
+        found.setdefault(host.pk, (host, []))[1].append(row)
+    return {"order": list(found.values()), "addable": Instance.objects.filter(is_template=False, start_order=None, compute__in=hosts).select_related("compute").order_by("name")}
+
+
 @never_cache
 @superuser_only
 @require_GET
 def index(request):
-    rows = StartOrder.objects.select_related("instance__compute").order_by("instance__compute__name", "place", "instance__name")
-    states = {state.compute_id: state for state in HostPower.objects.all()}
-    hosts = {}
-    for row in rows:
-        host = row.instance.compute
-        state = states.get(host.pk)
-        row.autostart = state is not None and row.instance.uuid in state.autostart
-        hosts.setdefault(host.pk, (host, []))[1].append(row)
+    hosts = list(Compute.objects.prefetch_related("tags"))
+    clusters = [(cluster, address(cluster) + "#order", StartOrder.objects.filter(instance__compute__in=[host.pk for host in hosts if cluster.contains(host)]).count())
+                for cluster in Cluster.objects.order_by("customer", "datacenter", "name") if any(cluster.contains(host) for host in hosts)]
     acting = list(HostPower.objects.exclude(phase="").select_related("compute").order_by("compute__name"))
     for state in acting:
         state.mains = watch.mains(state.compute)
     return render(request, "power/index.html", {
-        "upses": Ups.objects.prefetch_related("hosts"), "hosts": list(hosts.values()),
-        "acting": acting,
-        "others": Instance.objects.filter(is_template=False, start_order=None).select_related("compute").order_by("name")})
+        "upses": Ups.objects.prefetch_related("hosts"), "clusters": clusters, "acting": acting})
 
 
 @never_cache
@@ -96,7 +107,9 @@ def save_order(request):
             last[vm.compute_id] = min(999, last[vm.compute_id] + 1)
             StartOrder.objects.create(instance=vm, place=last[vm.compute_id])
     messages.success(request, _("Saved."))
-    return redirect("power:index")
+    key = request.POST.get("cluster", "")
+    cluster = Cluster.objects.filter(pk=key).first() if key.isdecimal() and len(key) <= 18 else None
+    return redirect(address(cluster) + "#order") if cluster else redirect("power:index")
 
 
 @superuser_only

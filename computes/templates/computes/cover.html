@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Protection" %}{% endblock %}
+{% block page_heading %}{{ scope_title|default:_("Protection") }}{% endblock %}
+{% block content %}
+{% include "fleet_context.html" %}
+<div class="mb-3"><h2 class="h5 mb-1">{% trans "Protection" %}</h2><p class="text-body-secondary mb-0">{% trans "What each VM has, and what it lacks. Only backups and redundancy that do not work are gaps: the rest is a choice." %}</p></div>
+<nav class="nav nav-pills gap-1 mb-3" aria-label="{% trans 'Show' %}">{% for key, label, count in choices %}<a class="nav-link{% if key == show %} active{% endif %}"{% if key == show %} aria-current="true"{% endif %} href="?{{ physical_query }}{% if key %}&amp;show={{ key }}{% endif %}">{{ label }} <span class="count">{{ count }}</span></a>{% endfor %}</nav>
+{% if rows %}<div class="card table-responsive"><table class="table align-middle mb-0 table-stack cover-table">
+<thead><tr><th scope="col">{% trans "Virtual machine" %}</th>{% for title in titles %}<th scope="col">{{ title }}</th>{% endfor %}</tr></thead>
+<tbody>{% for vm, parts in rows %}<tr>
+<td class="stack-first"><a class="fw-semibold" href="{% url 'instances:instance' vm.pk %}">{{ vm.name }}</a><div class="small text-body-secondary">{{ vm.compute.name }}</div></td>
+{% for title, state, word, more in parts %}<td data-label="{{ title }}"><div>{% include "computes/cover_mark.html" %}</div></td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
+{% else %}<p class="card card-body text-body-secondary mb-0">{% if show %}{% trans "None." %}{% else %}{% trans "No virtual machines." %}{% endif %}</p>{% endif %}
+{% endblock %}

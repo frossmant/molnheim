@@ -29,13 +29,13 @@
 {% endfor %}</nav>
 {% if tab == "protection" %}
 <section id="backup-coverage" class="card mb-3">
-<p class="fleet-line px-3 pt-3 mb-0" data-figures><span>{% trans "Protection" %} <strong>{{ covered }} / {{ coverage|length }}</strong>{% if coverage %} ({{ coverage_percent|floatformat:"-1" }}%){% endif %}</span>
+<p class="fleet-line px-3 pt-3 mb-0" data-figures><span>{% trans "Backed up" %} <strong>{{ covered }} / {{ coverage|length }}</strong>{% if coverage %} ({{ coverage_percent|floatformat:"-1" }}%){% endif %}</span>
 <span>{% trans "Verified" %} <strong>{{ verified }}</strong></span>
 <span>{% trans "Unprotected" %} <strong>{{ missing }}</strong></span>
 <span>{% trans "Overdue" %} <strong>{{ overdue }}</strong></span></p>
 {% if coverage %}
 <div class="card-body gap-2 flex-wrap align-items-center" id="coverage-filters" hidden>
-    <label class="small" for="coverage-state">{% trans "Protection" %}</label>
+    <label class="small" for="coverage-state">{% trans "Show" %}</label>
     <select id="coverage-state" class="form-select form-select-sm w-auto mw-100">
         <option value="">{% trans "All VMs" %} ({{ coverage|length }})</option>
         <option value="missing">{% trans "Unprotected" %} ({{ missing }})</option>

@@ -178,7 +178,7 @@ def _restore(inst):
     inst.group_inventories.set(GroupInventory.objects.filter(group__in=tombstone.groups))
     inst.tags.set(Tag.objects.filter(name__in=tombstone.tags))
     # not a schedule that chooses its VMs by compute or tag since: it chooses this one, or not, by itself
-    inst.backup_policies.set(BackupPolicy.objects.filter(pk__in=tombstone.policies, compute=None, tag=None))
+    inst.backup_policies.set(BackupPolicy.objects.filter(pk__in=tombstone.policies, compute=None, tag=None, vm_groups=[]))
     Backup.objects.filter(pk__in=tombstone.backups, instance__isnull=True).update(instance=inst)
     inst.is_template, inst.protected, inst.remote_restart = tombstone.is_template, tombstone.protected, tombstone.remote_restart
     inst.redundancy_group, inst.pinned = tombstone.redundancy_group, tombstone.pinned

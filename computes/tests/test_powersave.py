@@ -110,7 +110,7 @@ class GroupTests(TestCase):
     def test_the_settings(self):
         page = reverse("power_groups") + "?site=S&customer=C&cluster=lab"
         url = reverse("power_group", args=[self.cluster.pk])
-        good = {"name": "Tests", "enabled": "on", "starts": "23:30", "ends": "05:00", "day": ["5", "6"], "vm": [self.vm.pk]}
+        good = {"name": "Tests", "enabled": "on", "starts": "23:30", "ends": "05:00", "day": ["5", "6"], "scope": "instances", "vm": [self.vm.pk]}
         self.client.post(url, good)
         made = PowerGroup.objects.get(name="Tests")
         self.vm.refresh_from_db()

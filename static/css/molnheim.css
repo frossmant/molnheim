@@ -1921,3 +1921,14 @@ code { color:inherit; }
     .object-tabs { column-gap:0; }
     .object-tabs :is(a,button):not(.dropdown-item) { padding-inline:.6rem; } }
 @media (max-width:767.98px) { .vm-table .vm-working { margin-left:0; } }
+
+/* what a VM is protected by (computes.cover) */
+.cover { color:var(--bs-secondary-color); white-space:nowrap; }
+.cover-table { --bs-table-cell-padding-x:.6rem; }
+@media (min-width:768px) and (max-width:1599.98px) { .object-tabs-many > a > .bi { display:none; } }  /* its words fit on one line */
+.cover-good { color:var(--bs-body-color); }
+.cover-good > .bi { color:var(--bs-success-text-emphasis); }
+.cover-look, .cover-look > .bi { color:var(--bs-warning-text-emphasis); }
+.cover-bad, .cover-bad > .bi { color:var(--bs-danger-text-emphasis); }
+.cover-more { display:block; font-size:var(--text-sm); color:var(--bs-secondary-color); overflow-wrap:anywhere; }
+.cover-table .stack-first { white-space:nowrap; }

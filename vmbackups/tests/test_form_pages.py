@@ -34,6 +34,6 @@ class FormPageTests(TestCase):
 
     def test_a_new_schedule_s_form_asks_which_vms_first(self):
         page = html.fromstring(self.client.get(reverse("vmbackups:policy_new")).content)
-        self.assertEqual(page.xpath("//input[@name='scope']/@value"), ["compute", "instances", "tag"])
-        self.assertEqual(page.xpath("//input[@name='scope'][@checked]/@value"), ["compute"])
-        self.assertEqual(page.xpath("//*[@data-scope]/@data-scope"), ["compute", "instances", "tag"])
+        self.assertEqual(page.xpath("//input[@name='scope']/@value"), ["instances", "group", "tag", "compute"])
+        self.assertEqual(page.xpath("//input[@name='scope'][@checked]/@value"), ["instances"])
+        self.assertEqual(page.xpath("//*[@data-choice]/@data-choice"), ["instances", "group", "tag", "compute"])

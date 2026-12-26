@@ -306,7 +306,7 @@ def redundancy_choice(compute, chosen="", power=""):
     """Whether a VM made on the host is in its redundancy group (computes.focus.start_as); nothing when the host is in none."""
     from computes.failover import group_of
     from computes.models import Cluster
-    from computes.powersave import groups_of
+    from computes.powersave import by_hand
 
     group = group_of(Cluster.of(compute), compute.pk)
-    return {"power_groups": groups_of(Cluster.of(compute)), "power": power, "group": group, "yes": chosen == "yes" or chosen != "no" and bool(group) and bool(group.get("everyone"))}
+    return {"power_groups": by_hand(Cluster.of(compute)), "power": power, "group": group, "yes": chosen == "yes" or chosen != "no" and bool(group) and bool(group.get("everyone"))}

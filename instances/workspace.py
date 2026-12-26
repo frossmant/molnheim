@@ -25,6 +25,7 @@ from operations.said import in_words
 from .alarm_words import told as alarm_words
 from operations.utils import shown_label
 from vrtManager.connection import wvmConnect
+from . import chosen
 from .dashboard import latest
 from .models import HostAlarm, Instance
 
@@ -353,6 +354,8 @@ def edit_inventory(request, selected, hosts):
             if kind == "remove":
                 if affected:
                     raise ValueError(_("Move all VMs out of this group and its subgroups first."))
+                if used := chosen.users_of(selected, old):
+                    raise ValueError(_("These choose their VMs by this group or one in it: %(names)s. Change them first.") % {"names": ", ".join(used)})
                 action = f"remove group {old}"
             else:
                 parent, sep, leaf = old.rpartition(" / ")
@@ -381,6 +384,8 @@ def edit_inventory(request, selected, hosts):
                 selected.vm_groups = remaining
                 selected.save(update_fields=["vm_groups"])
                 GroupInventory.rename_vm_group(selected, old, None if kind == "remove" else new)
+                if kind != "remove":
+                    chosen.rename(selected, old, new)
             return redirect(reverse("instances:index") + "?" + urlencode(path))
         else:
             raise Http404

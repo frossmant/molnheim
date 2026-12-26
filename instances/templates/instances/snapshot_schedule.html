@@ -11,7 +11,7 @@
 <div class="card mb-4" style="max-width: 48rem;"><div class="card-body">
 <form method="post">{% csrf_token %}
   {% bootstrap_form_errors form type="non_fields" %}
-  {% bootstrap_field form.name %}{% bootstrap_field form.instances %}{% bootstrap_field form.tag %}
+  {% bootstrap_field form.name %}{% include "vm_choice.html" %}
   <div class="row g-2"><div class="col-sm-6">{% blocktrans asvar zone_help %}Time zone: {{ time_zone }}{% endblocktrans %}{% bootstrap_field form.time help_text=zone_help %}</div>
   <div class="col-sm-6">{% bootstrap_field form.keep %}</div></div>
   {% bootstrap_field form.weekdays %}{% bootstrap_field form.enabled %}
@@ -31,4 +31,5 @@
 {% block script %}
 <script src="{% static 'js/tom-select.complete.min.js' %}"></script>
 <script src="{% static 'js/searchable_select.js' %}"></script>
+<script src="{% static 'js/vm_choice.js' %}"></script>
 {% endblock %}

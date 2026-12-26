@@ -11,7 +11,7 @@
   <thead><tr><th>{% trans "Name" %}</th><th>{% trans "VMs" %}</th><th>{% trans "At" %}</th><th class="text-end">{% trans "Kept per VM" %}</th><th class="text-end">{% trans "Snapshots now" %}</th><th>{% trans "State" %}</th></tr></thead>
   <tbody>{% for row in schedules %}<tr>
     <td><a href="{% url 'instances:snapshot_schedule' row.pk %}">{{ row.name }}</a></td>
-    <td>{% if row.tag %}{% blocktrans with tag=row.tag.name %}VMs tagged {{ tag }}{% endblocktrans %}{% else %}{% blocktrans count counter=row.vm_count %}{{ counter }} VM{% plural %}{{ counter }} VMs{% endblocktrans %}{% endif %}</td>
+    <td>{{ row.for_whom }}</td>
     <td>{{ row.time|time:"H:i" }} <span class="small text-body-secondary">{{ row.days|default:_("Every day") }}</span></td>
     <td class="text-end">{{ row.keep }}</td><td class="text-end">{{ row.kept }}</td>
     <td>{% if row.enabled %}<span class="vm-state vm-state-success">{% trans "Enabled" %}</span>{% else %}<span class="vm-state vm-state-secondary">{% trans "Disabled" %}</span>{% endif %}</td></tr>{% endfor %}</tbody>

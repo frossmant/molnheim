@@ -3,7 +3,6 @@ to keep, and its scheduled tasks. The forms are in the VM's settings, its Snapsh
 from django import forms
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied
-from django.db.models import Q
 from django.http import Http404, HttpResponse, HttpResponseBadRequest, JsonResponse
 from django.shortcuts import redirect, render
 from django.views.decorators.cache import never_cache
@@ -14,6 +13,9 @@ from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 from admin.decorators import superuser_only
 from instances import cloudinit
+from computes import powersave
+from computes.models import Cluster
+from instances.chosen import covering
 from instances.models import PowerSchedule, SnapshotPolicy, VMProfile
 from instances.snapshot_review import snapshot_tree
 from logs.audit import audit_vm
@@ -115,6 +117,12 @@ def manage(request, pk, *, native=False):
             power = request.POST.get("power")
             if vm.is_template or power not in ("start", "shutdown", "reboot", "restart"):
                 raise PermissionDenied
+            daily = "daily" in request.POST
+            if daily and power in ("start", "shutdown"):  # that is for a power saving group
+                if native:
+                    return JsonResponse({"daily": _("Use a power saving group to shut a VM down every day and start it again.")}, status=400)
+                messages.error(request, _("Use a power saving group to shut a VM down every day and start it again."))
+                return saved()
             due = due_time(request.POST.get("due", ""))
             if due is None:
                 if native:
@@ -123,7 +131,7 @@ def manage(request, pk, *, native=False):
                 return saved()
             with audit_vm(request, vm, "schedule " + power):
                 PowerSchedule.objects.get_or_create(instance=vm, owner=request.user, uuid=vm.uuid,
-                                                    due=due, action=power, defaults={"daily": "daily" in request.POST})
+                                                    due=due, action=power, defaults={"daily": daily})
             return saved()
         else:
             return HttpResponseBadRequest()
@@ -150,8 +158,7 @@ def scheduled(request, pk):
     vm = get_instance(request.user, pk, perm_type="view")
     if vm.is_template:
         raise Http404
-    tags = vm.tags.all()
     return render(request, "instances/scheduled.html", {
-        "vm": vm, "schedules": PowerSchedule.objects.filter(instance=vm).order_by("due"),
-        "snapshots": SnapshotPolicy.objects.filter(Q(instances=vm) | Q(tag__in=tags)).distinct().order_by("name"),
-        "backups": BackupPolicy.objects.filter(Q(instances=vm) | Q(tag__in=tags) | Q(compute=vm.compute)).distinct().order_by("name")})
+        "vm": vm, "power_url": powersave.address(cluster) if (cluster := Cluster.of(vm.compute)) else "", "schedules": PowerSchedule.objects.filter(instance=vm).order_by("due"),
+        "snapshots": covering(SnapshotPolicy, vm),
+        "backups": covering(BackupPolicy, vm)})

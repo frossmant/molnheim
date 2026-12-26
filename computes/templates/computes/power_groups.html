@@ -16,8 +16,14 @@
 {% else %}{% blocktrans with when=group.story.at|when off=group.story.off all=group.story.all back=group.story.back %}Last quiet time, {{ when }}: {{ off }} of {{ all }} shut down, {{ back }} started again{% endblocktrans %}{% endif %}
 {% if group.story.idle %} · {% blocktrans count counter=group.story.idle %}{{ counter }} was already off{% plural %}{{ counter }} were already off{% endblocktrans %}{% endif %}
 {% if group.story.odd %}<ul>{% for vm, said in group.story.odd %}<li><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> <a href="{% url 'instances:instance' vm.pk %}">{{ vm.name }}</a> {{ said }}</li>{% endfor %}</ul>{% endif %}</div>{% endif %}
+{% if group.for_whom %}<p class="pg-story mb-0">{{ group.for_whom }}</p>{% endif %}
 {% if group.inside %}<details class="rg-inside"{% if group.inside|length <= 12 %} open{% endif %}><summary>{% blocktrans count counter=group.inside|length %}{{ counter }} VM{% plural %}{{ counter }} VMs{% endblocktrans %}</summary><ul class="mt-2">{% for vm in group.inside %}<li><a href="{% url 'instances:instance' vm.pk %}">{{ vm.name }}</a> <span>{% if vm.shut %}{% trans "shut down" %}{% else %}{{ vm.compute.name }}{% endif %}</span></li>{% endfor %}</ul></details>
-{% else %}<p class="rg-note"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> {% trans "No VM is in the group yet. Add some under Edit." %}</p>{% endif %}
+{% else %}<p class="rg-note"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> {% if group.for_whom %}{% trans "There are no such VMs now." %}{% else %}{% trans "No VM is in the group yet. Add some under Edit." %}{% endif %}</p>{% endif %}
 </article>{% empty %}<article class="card rg-card"><p class="mb-0 text-body-secondary">{% trans "No power saving group yet: every VM stays on." %}</p></article>{% endfor %}
 </section>
+{% if own %}<section class="mb-4" id="own-schedules">
+<div class="rg-top"><div><h2 class="h5 mb-1">{% trans "Daily schedules of single VMs" %}</h2><p class="text-body-secondary mb-0">{% trans "Made on the VM, before this was done by groups. They still run; a power saving group with the VM replaces them." %}</p></div>
+<a class="btn btn-outline-secondary" href="{% url 'power_group' cluster.pk %}?{{ own_vms }}" data-own-panel="{% trans 'New power saving group' %}">{% trans "Make a group of these" %}</a></div>
+<div class="card"><ul class="list-group list-group-flush">{% for vm, rows in own %}<li class="list-group-item"><a href="{% url 'instances:instance' vm.pk %}">{{ vm.name }}</a> <span class="text-body-secondary">{% for row in rows %}{% if row.action == "start" %}{% trans "Start" %}{% else %}{% trans "Shut down" %}{% endif %} {{ row.due|date:"H:i" }}{% if not forloop.last %} · {% endif %}{% endfor %}</span></li>{% endfor %}</ul></div>
+</section>{% endif %}
 {% endblock %}

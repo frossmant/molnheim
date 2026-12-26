@@ -2,6 +2,7 @@
 {% load i18n common_tags static operations bootstrap_icons %}
 {% block title %}{% trans "Availability" %}{% endblock %}
 {% block page_heading %}{{ scope_title|default:_("Availability") }}{% endblock %}
+{% block style %}<link href="{% static 'css/tom-select.bootstrap5.min.css' %}" rel="stylesheet">{% endblock %}
 {% block content %}
 {% include "fleet_context.html" %}
 {% include "computes/availability_line.html" with here=True %}
@@ -19,9 +20,10 @@
   <button name="delete" value="{{ rule.pk }}" class="btn btn-sm btn-outline-danger" data-confirm="{% blocktrans with name=rule.tag.name %}Delete the rule for {{ name }}?{% endblocktrans %}">{% trans "Delete" %}</button></form>{% endfor %}
 {% if not apart_rules and not restart_rules %}<p class="text-body-secondary mb-0">{% trans "No rules yet." %}</p>{% endif %}
 </div></section>
+{% include "power/order.html" %}
 <section class="mb-4" id="losses">
 <h2 class="h5 mb-3">{% trans "Hosts that were lost" %}</h2>
 <div class="card card-body">{% for loss in losses %}<details class="border-bottom py-2"{% if not loss.ended or forloop.first %} open{% endif %}><summary><strong>{{ loss.compute.name }}</strong> · {{ loss.began|when }}{% if loss.ended %} – {{ loss.ended|when }}{% else %} · <span class="text-danger-emphasis">{% trans "still away" %}</span>{% endif %}</summary>
 {% include "computes/loss.html" with rows=loss.rows %}</details>{% empty %}<p class="mb-0 text-body-secondary">{% trans "None yet. What the panel does when a host is lost is listed here, step by step." %}</p>{% endfor %}</div></section>
 {% endblock %}
-{% block script %}<script src="{% static 'js/redundancy.js' %}"></script>{% endblock %}
+{% block script %}<script src="{% static 'js/redundancy.js' %}"></script><script src="{% static 'js/tom-select.complete.min.js' %}"></script><script src="{% static 'js/searchable_select.js' %}"></script>{% endblock %}

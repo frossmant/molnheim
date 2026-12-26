@@ -22,7 +22,7 @@
                 <tr>
                     <td class="text-nowrap"><a href="{% url 'vmbackups:policy' policy.id %}">{{ policy.name }}</a></td>
                     <td class="text-nowrap"><a class="run-days" aria-label="{% blocktrans with name=policy.name %}The runs of {{ name }}{% endblocktrans %}" href="{% url 'vmbackups:policy' policy.id %}?tab=runs">{% for day in policy.history %}<span class="run-mark run-{{ day.outcome|default:"none" }}" role="img" title="{{ day.day|date:"Y-m-d" }}: {{ day.text|default:_("no run") }}" aria-label="{{ day.day|date:"Y-m-d" }}: {{ day.text|default:_("no run") }}"></span>{% endfor %}</a></td>
-                    <td data-label="{% trans "VMs" %}">{% if policy.compute %}{% blocktrans with compute=policy.compute.name %}Every VM of {{ compute }}{% endblocktrans %}{% elif policy.tag %}{% blocktrans with tag=policy.tag.name %}VMs tagged {{ tag }}{% endblocktrans %}{% else %}{% blocktrans count counter=policy.vm_count %}{{ counter }} VM{% plural %}{{ counter }} VMs{% endblocktrans %}{% endif %}</td>
+                    <td data-label="{% trans "VMs" %}">{{ policy.for_whom }}</td>
                     <td data-label="{% trans "Target" %}">{{ policy.target.name }}</td>
                     <td data-label="{% trans "Daily at" %}">{{ policy.time|time:"H:i" }}</td>
                     <td data-label="{% trans "Backups kept" %}" class="text-end">{{ policy.keep }}{% if policy.keep_weekly %} {% blocktrans with n=policy.keep_weekly %}+ {{ n }} weekly{% endblocktrans %}{% endif %}{% if policy.keep_monthly %} {% blocktrans with n=policy.keep_monthly %}+ {{ n }} monthly{% endblocktrans %}{% endif %}</td>

@@ -4,6 +4,7 @@ from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 
 from computes.models import Compute
+from instances.chosen import ScopeMixin, in_groups
 from instances.models import Instance
 
 from vrtManager.backup import TARGET_TYPES
@@ -92,17 +93,12 @@ class RestoreDiskForm(forms.Form):
             self.fields["name"].initial = f"{backup.vm_name}-{first.dev}-restored.{'qcow2' if first.format == 'qcow2' else 'raw'}"
 
 
-class PolicyForm(forms.ModelForm):
-    """A backup schedule: a compute's VMs, chosen VMs or a tag's VMs, as scope says, all on
-    hosts that have a pool of its target (a tag's: those that have it now). The fields of
-    the other two are not read: a choice left in them is not saved."""
-
-    SCOPES = {"compute": _("Every VM of a host"), "instances": _("These VMs"), "tag": _("Every VM with a tag")}
-    scope = forms.ChoiceField(label=_("Which VMs"), choices=SCOPES.items(), widget=forms.RadioSelect, initial="compute")
+class PolicyForm(ScopeMixin, forms.ModelForm):
+    """A backup schedule. Its VMs, as scope says (instances.chosen), are all on hosts that have a pool of its target now."""
 
     class Meta:
         model = BackupPolicy
-        fields = ["name", "target", "scope", "compute", "instances", "tag", "time", "keep", "keep_weekly", "keep_monthly", "full_every",
+        fields = ["name", "target", "compute", "instances", "tag", "vm_groups", "time", "keep", "keep_weekly", "keep_monthly", "full_every",
                   "test_weekly", "copy_target", "copy_keep", "copy_keep_weekly", "copy_keep_monthly", "frozen", "enabled"]
         labels = {"name": _("Name"), "target": _("Backup target"), "compute": _("Host"),
                   "instances": _("VMs"), "tag": _("Tag"), "time": _("Daily at"), "keep": _("Backups kept per VM"),
@@ -117,15 +113,7 @@ class PolicyForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        if self.is_bound:  # the other scopes' fields, hidden, are not read: a VM deleted meanwhile is no error there
-            self.data = self.data.copy()
-            for name in ("compute", "instances", "tag"):
-                if name != self.data.get("scope"):
-                    self.data.pop(name, None)
-        if self.instance.tag_id:
-            self.fields["scope"].initial = "tag"
-        elif self.instance.pk and not self.instance.compute_id:
-            self.fields["scope"].initial = "instances"
+        self.scope_fields(self.instance)
         self.fields["instances"].queryset = Instance.objects.filter(is_template=False).select_related("compute").order_by(
             "name")
         self.fields["instances"].label_from_instance = lambda vm: f"{vm.name} ({vm.compute.name})"
@@ -155,17 +143,16 @@ class PolicyForm(forms.ModelForm):
         for name in ("test_weekly", "copy_keep", "copy_keep_weekly", "copy_keep_monthly"):
             if data.get(name) is None and name not in self.errors:
                 data[name] = getattr(self.instance, name)
-        scope = data.get("scope")
-        if scope and not data.get(scope):
-            self.add_error(scope, _("Choose the VMs to back up"))
+        self.refuse_empty(data, _("Choose the VMs to back up"))
+        groups = data.get("vm_groups")
         compute, vms, tag, target = data.get("compute"), data.get("instances"), data.get("tag"), data.get("target")
-        if target is not None and (compute or vms or tag):
+        if target is not None and (compute or vms or tag or groups):
             if compute:
                 hosts = {compute}
             elif tag:
                 hosts = {vm.compute for vm in tag.instances.filter(is_template=False).select_related("compute")}
             else:
-                hosts = {vm.compute for vm in vms}
+                hosts = {vm.compute for vm in vms or in_groups(groups).filter(is_template=False).select_related("compute")}
             for host in sorted(hosts, key=lambda c: c.name):
                 from storages.models import storage_for
                 settings = storage_for(host)

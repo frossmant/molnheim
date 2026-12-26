@@ -1,11 +1,19 @@
-{% load i18n %}
-<nav class="nav nav-tabs mb-3" aria-label="{% trans 'Health' %}">
-    <a class="nav-link{% if tab == 'attention' %} active{% endif %}"{% if tab == 'attention' %} aria-current="page"{% endif %} href="{% url 'attention' %}">{% trans "Needs attention" %}</a>
-    <a class="nav-link{% if tab == 'configuration' %} active{% endif %}"{% if tab == 'configuration' %} aria-current="page"{% endif %} href="{% url 'tuning' %}">{% trans "VM configuration" %}</a>
-    <a class="nav-link{% if tab == 'resources' %} active{% endif %}"{% if tab == 'resources' %} aria-current="page"{% endif %} href="{% url 'tuning' %}?tab=resources">{% trans "VM resources" %}</a>
-    <a class="nav-link{% if tab == 'services' %} active{% endif %}"{% if tab == 'services' %} aria-current="page"{% endif %} href="{% url 'services' %}">{% trans "Services" %}</a>
-    <a class="nav-link{% if tab == 'forecast' %} active{% endif %}"{% if tab == 'forecast' %} aria-current="page"{% endif %} href="{% url 'forecast' %}">{% trans "Resource forecast" %}</a>
-    <a class="nav-link{% if tab == 'usage' %} active{% endif %}"{% if tab == 'usage' %} aria-current="page"{% endif %} href="{% url 'usage_report' %}">{% trans "Usage" %}</a>
-    <a class="nav-link{% if tab == 'patches' %} active{% endif %}"{% if tab == 'patches' %} aria-current="page"{% endif %} href="{% url 'patches:index' %}">{% trans "Patches" %}</a>
-    <a class="nav-link{% if tab == 'rules' %} active{% endif %}"{% if tab == 'rules' %} aria-current="page"{% endif %} href="{% url 'health_rules' %}">{% trans "Rules" %}</a>
-</nav>
+{# Health in three: what to fix, how it is going, settings; a part of several pages has them below #}
+{% load i18n %}{% with part=tab|default:"attention" %}
+<nav class="health-parts mb-3" aria-label="{% trans 'Health' %}">
+<div class="nav nav-tabs mb-2">
+    {% if part in "attention configuration resources patches" %}<a class="nav-link active" aria-current="true" href="{% url 'attention' %}">{% else %}<a class="nav-link" href="{% url 'attention' %}">{% endif %}{% trans "What to fix" %}</a>
+    {% if part in "services forecast usage" %}<a class="nav-link active" aria-current="true" href="{% url 'forecast' %}">{% else %}<a class="nav-link" href="{% url 'forecast' %}">{% endif %}{% trans "How it is going" %}</a>
+    <a class="nav-link{% if part == 'rules' %} active{% endif %}"{% if part == 'rules' %} aria-current="page"{% endif %} href="{% url 'health_rules' %}">{% trans "Rules" %}</a>
+</div>
+{% if part in "attention configuration resources patches" %}<div class="nav nav-pills gap-1">
+    <a class="nav-link{% if part == 'attention' %} active{% endif %}"{% if part == 'attention' %} aria-current="page"{% endif %} href="{% url 'attention' %}">{% trans "Needs attention" %}</a>
+    <a class="nav-link{% if part == 'configuration' %} active{% endif %}"{% if part == 'configuration' %} aria-current="page"{% endif %} href="{% url 'tuning' %}">{% trans "VM configuration" %}</a>
+    <a class="nav-link{% if part == 'resources' %} active{% endif %}"{% if part == 'resources' %} aria-current="page"{% endif %} href="{% url 'tuning' %}?tab=resources">{% trans "VM resources" %}</a>
+    <a class="nav-link{% if part == 'patches' %} active{% endif %}"{% if part == 'patches' %} aria-current="page"{% endif %} href="{% url 'patches:index' %}">{% trans "Patches" %}</a>
+</div>{% elif part in "services forecast usage" %}<div class="nav nav-pills gap-1">
+    <a class="nav-link{% if part == 'forecast' %} active{% endif %}"{% if part == 'forecast' %} aria-current="page"{% endif %} href="{% url 'forecast' %}">{% trans "Resource forecast" %}</a>
+    <a class="nav-link{% if part == 'services' %} active{% endif %}"{% if part == 'services' %} aria-current="page"{% endif %} href="{% url 'services' %}">{% trans "Services" %}</a>
+    <a class="nav-link{% if part == 'usage' %} active{% endif %}"{% if part == 'usage' %} aria-current="page"{% endif %} href="{% url 'usage_report' %}">{% trans "Usage" %}</a>
+</div>{% endif %}
+</nav>{% endwith %}

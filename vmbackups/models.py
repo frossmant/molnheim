@@ -10,6 +10,7 @@ from django.utils.translation import gettext_lazy as _
 from django.utils.translation import gettext_noop
 
 from computes.models import Compute, Tag
+from instances import chosen
 from instances.models import Instance
 from operations.models import Operation
 from vrtManager.backup import backup_prefix
@@ -80,6 +81,7 @@ class BackupPolicy(models.Model):
     instances = models.ManyToManyField(Instance, blank=True, related_name="backup_policies")
     # a tag a schedule backs up is not deleted: the schedule would back up nothing
     tag = models.ForeignKey(Tag, on_delete=models.PROTECT, null=True, blank=True, related_name="backup_policies")
+    vm_groups = models.JSONField(default=list, blank=True)  # [[cluster's key, path]]: VM groups of the inventory, with those inside them
     time = models.TimeField()  # in the panel's time zone
     keep = models.PositiveSmallIntegerField()
     # also kept: the newest backup of each of the newest N weeks and months that have one (0: none)
@@ -107,10 +109,9 @@ class BackupPolicy(models.Model):
     def vms(self):
         """Its VMs now: a compute's or a tag's are those it has at this moment, templates and the copies of a
         restore test left out."""
-        if self.compute_id:
-            return Instance.objects.filter(compute_id=self.compute_id, is_template=False).exclude(uuid__in=test_copies()).order_by("name")
-        if self.tag_id:
-            return Instance.objects.filter(tags=self.tag_id, is_template=False).order_by("name")
+        if chosen.scope_of(self) != "instances":
+            found = chosen.vms_of(self).order_by("name")
+            return found if self.tag_id else found.exclude(uuid__in=test_copies())
         return self.instances.select_related("compute").order_by("name")
 
 

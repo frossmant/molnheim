@@ -677,9 +677,9 @@ def tag_update(request, pk):
 
 
 def _refuse_used(request, schedules):
-    """Tells that the tag cannot go while the backup schedules back up its VMs (models.PROTECT)."""
-    messages.error(request, ngettext("The backup schedule %(schedules)s backs up its VMs: change it first",
-                                     "The backup schedules %(schedules)s back up its VMs: change them first",
+    """Tells that the tag cannot go while schedules or power saving groups choose their VMs by it (models.PROTECT)."""
+    messages.error(request, ngettext("%(schedules)s chooses its VMs by this tag: change it first",
+                                     "%(schedules)s choose their VMs by this tag: change them first",
                                      len(schedules)) % {"schedules": ", ".join(schedules)})
     return redirect("admin:tag_list")
 

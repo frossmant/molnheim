@@ -50,6 +50,7 @@ from molnheim.middleware import error_text, panel_page, panel_steps, same_origin
 from vrtManager import util
 from vrtManager.instance import BYTES_MAX, IOPS_MAX, USAGE_MAX_WINDOW, VIR_ERR_AGENT_COMMAND_TIMEOUT
 from vrtManager.nodedevs import device_names
+from instances.chosen import scope_of, told
 from instances.models import CloudTemplate, Instance, PowerSchedule, VMProfile, VMSample
 from instances.activity import activity, blocks_reads, current_job, inventory_activity, percent_done, reservations
 from vmbackups.models import last_backups
@@ -629,10 +630,12 @@ def _instance_page(request, pk, instance, compute, restart_context=None):
     # the redundancy group it is in, or was added to
     home = focus.named(instance.redundancy_group)[1] if answer and answer.outside else group_of(Cluster.of(compute), compute.pk) if follows else None
     restart_state = restart_copy.state(instance) if request.user.is_superuser and not instance.is_template and follows else []
-    power_groups = powersave.groups_of(Cluster.of(compute)) if request.user.is_superuser and not instance.is_template else []
+    power_groups = [row for row in powersave.groups_of(Cluster.of(compute)) if scope_of(row) == "instances" or row.pk == instance.power_group_id] if (
+        request.user.is_superuser and not instance.is_template) else []
     return render(request, "instance.html", {
         "home_name": home["name"] if home else "", "home_hosts": {pk for side in home["sides"] for pk in side["hosts"]} if home else set(),
         "power_astray": instance.power_group_id is not None and request.user.is_superuser and instance.power_group_id not in {row.pk for row in power_groups},
+        "power_by": told(instance.power_group) if power_groups and instance.power_group and scope_of(instance.power_group) != "instances" else "",
         "power_groups": power_groups, "power_shut": powersave.closing([instance]).get(instance.pk),
         "power_url": powersave.address(power_groups[0].cluster) if power_groups else "", "profile": profile, "cloud_text": cloud_text,
         "cloud_templates": templates, "cloud_texts": {row.pk: cloudinit.fill(row.data, instance.name, instance.name) for row in templates},
@@ -1456,6 +1459,8 @@ def set_power_group(request, pk):
         pass  # as it was, also where it is of another cluster
     elif key and group is None or instance.is_template:
         messages.error(request, _("Choose a power saving group of the VM's cluster."))
+    elif by_itself := next((row for row in (group, instance.power_group) if row and not row.removed and scope_of(row) != "instances" and not (row != group and group)), None):
+        messages.error(request, _("The power saving group %(group)s chooses its VMs by itself (%(whom)s). Change that in the group.") % {"group": by_itself.name, "whom": told(by_itself)})
     elif instance.power_group_id != (group and group.pk):
         with audit_vm(request, instance, f"power saving group: {group.name if group else 'none'}"):
             Instance.objects.filter(pk=instance.pk).update(power_group=group)

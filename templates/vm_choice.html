@@ -1,0 +1,6 @@
+{# which VMs: the fields of instances.chosen.ScopeMixin; vm_choice.js shows those of the chosen way. slot: a template that lists single VMs itself #}
+{% load i18n django_bootstrap5 %}<fieldset class="mb-3" data-vm-choice><legend class="form-label fs-6">{{ form.scope.label }}</legend>{% bootstrap_field form.scope show_label=False wrapper_class="" %}</fieldset>
+<div data-choice="instances">{% if slot %}{% include slot %}{% else %}{% bootstrap_field form.instances %}{% endif %}</div>
+<div data-choice="group">{% bootstrap_field form.vm_groups %}</div>
+<div data-choice="tag">{% bootstrap_field form.tag %}</div>
+<div data-choice="compute">{% bootstrap_field form.compute %}</div>

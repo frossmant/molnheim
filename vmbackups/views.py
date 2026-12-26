@@ -28,6 +28,7 @@ from lxml import etree
 from admin.decorators import superuser_only
 from computes import inventory as fleet_tree
 from computes.models import Cluster, Compute
+from instances.chosen import told
 from instances.activity import percent_done
 from instances.jobs import unprotected
 from instances.models import Instance
@@ -411,7 +412,7 @@ def index(request):
         rows = rows.filter(state=Backup.READY).exclude(damage=[])
     fields = navigation.get("cluster_fields", {})
     context = {
-        "tab": tab, "tabs": [("protection", _("Protection")), ("runs", _("Scheduled backups")), ("all", _("All backups"))],
+        "tab": tab, "tabs": [("protection", _("Latest backups")), ("runs", _("Scheduled backups")), ("all", _("All backups"))],
         "scopes": clusters, "selected_scope": selected, "scope_fields": urlencode(fields),
         "orgs": clusters.order_by("customer").values_list("customer", flat=True).distinct(), **navigation}
     deleting = pending_deletes()
@@ -652,6 +653,7 @@ def policies(request):
     rows = BackupPolicy.objects.select_related("target", "compute", "tag", "owner").annotate(vm_count=Count("instances"))
     rows = list(rows.order_by("name"))
     for policy in rows:
+        policy.for_whom = told(policy, policy.vm_count)
         policy.history = []
         for day in days:
             day_counts = counts.get((policy.pk, day), Counter())

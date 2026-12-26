@@ -1,5 +1,8 @@
 from django.urls import path
 
+from computes import cover
+from molnheim.middleware import panel_page
+
 from . import export, own_vm, services, views, vmware
 from .views.drift import keep_running
 from .cloudinit import template as cloud_template
@@ -26,6 +29,7 @@ urlpatterns = [
     path("<int:pk>/rename/", rename_vm, name="rename_vm"),
     path("<int:pk>/manage/", manage, name="manage"),
     path("<int:pk>/schedule/", scheduled, name="scheduled"),
+    path("<int:pk>/protection/", panel_page(cover.of_vm), name="protection"),
     path("cloud-init/", cloud_templates, name="cloud_templates"),
     path("cloud-init/new/", cloud_template, name="cloud_template_new"),
     path("cloud-init/<int:pk>/", cloud_template, name="cloud_template"),

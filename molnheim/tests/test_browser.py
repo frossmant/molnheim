@@ -124,7 +124,7 @@ class BrowserTests(StaticLiveServerTestCase):
         return [reverse("index"), reverse("index") + "?host=all", reverse("instances:index"), vm, vm + "#graphics", vm + "#disks", vm + "#processor", vm + "#network",
                 reverse("instances:compare") + f"?vm={self.vm.pk}", reverse("instances:index") + "?new=1",
                 reverse("computes"), reverse("computes") + scope, reverse("overview", args=[self.host.pk]), reverse("storages", args=[self.host.pk]),
-                reverse("networks", args=[self.host.pk]), reverse("instances:create_instance_select_type", args=[self.host.pk]) + "?machine=1", reverse("balance") + scope, reverse("availability") + scope,
+                reverse("networks", args=[self.host.pk]), reverse("instances:create_instance_select_type", args=[self.host.pk]) + "?machine=1", reverse("balance") + scope, reverse("availability") + scope, reverse("protection") + scope, reverse("instances:protection", args=[self.vm.pk]),
                 reverse("cluster_new"), reverse("host_failure", args=[self.host.pk]), *(reverse(name, args=[Cluster.objects.get(name="Main").pk]) for name in (
                     "cluster_redundancy", "redundancy_others", "restart_rule", "keep_apart", "auto_balance", "power_group")), reverse("power_groups") + scope, reverse("services"),
                 reverse("attention"), reverse("tuning"), *(reverse("forecast", args=[kind]) for kind in ("processors", "memory", "storage", "network", "vms", "vm-processors", "vm-memory", "vm-storage", "vm-network")), reverse("forecast", args=["vm-storage"]) + f"?vm={self.vm.pk}", reverse("operations:week"), reverse("instances:wastebasket"),
@@ -770,6 +770,8 @@ class BrowserTests(StaticLiveServerTestCase):
             Cluster.objects.update(redundancy=[], failover={})
 
     def test_a_panel_that_is_done_leads_the_page_beneath_on(self):
+        from playwright.sync_api import Error as PlaywrightError
+
         Compute.objects.create(name="kvm02", hostname="localhost", type=CONN_SOCKET, login="", customer="Example", datacenter="Site", cluster="Main")
         page = self.open("light")
         page.goto(self.live_server_url + reverse("availability") + "?customer=Example&site=Site&cluster=Main")
@@ -787,8 +789,12 @@ class BrowserTests(StaticLiveServerTestCase):
         }"""))
         for _look in range(50):
             page.wait_for_timeout(100)
-            if not page.evaluate("Boolean(window.beneath)"):
-                break
+            try:
+                if not page.evaluate("Boolean(window.beneath)"):
+                    break
+            except PlaywrightError:  # it is on its way just now
+                continue
+        page.wait_for_load_state()
         self.assertFalse(page.is_visible("#vm-panel"))
         self.assertEqual(page.problems, [])
 

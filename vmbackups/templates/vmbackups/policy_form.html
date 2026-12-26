@@ -4,14 +4,7 @@
     {% bootstrap_form_errors form type="non_fields" %}
     {% bootstrap_field form.name %}
     {% bootstrap_field form.target %}
-    {# one of the three, as Which VMs says; policy_scope.js shows its field only #}
-    <fieldset class="mb-3">
-        <legend class="form-label fs-6">{{ form.scope.label }}</legend>
-        {% bootstrap_field form.scope show_label=False wrapper_class="" %}
-    </fieldset>
-    <div data-scope="compute">{% bootstrap_field form.compute %}</div>
-    <div data-scope="instances">{% bootstrap_field form.instances %}</div>
-    <div data-scope="tag">{% bootstrap_field form.tag %}</div>
+    {% include "vm_choice.html" %}
     <div class="row g-2">
         <div class="col-sm-6">{% blocktrans asvar zone_help %}Time zone: {{ time_zone }}{% endblocktrans %}{% bootstrap_field form.time help_text=zone_help %}</div>
         <div class="col-sm-6">{% bootstrap_field form.full_every %}</div>

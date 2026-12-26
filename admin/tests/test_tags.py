@@ -80,9 +80,9 @@ class TagAdminTests(TestCase):
                                     time=datetime.time(2), keep=3)
         # the confirm page is not shown, and a delete sent anyway (the schedule saved since) is refused
         self.assertContains(self.client.get(reverse("admin:tag_delete", args=[self.prod.pk]), follow=True),
-                            "The backup schedule nightly backs up its VMs")
+                            "nightly chooses its VMs by this tag")
         response = self.client.post(reverse("admin:tag_delete", args=[self.prod.pk]), follow=True)
-        self.assertContains(response, "The backup schedule nightly backs up its VMs")
+        self.assertContains(response, "nightly chooses its VMs by this tag")
         self.assertTrue(Tag.objects.filter(name="prod").exists())
 
     # what another request does while this one waits for the ownership lock

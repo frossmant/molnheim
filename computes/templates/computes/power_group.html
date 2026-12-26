@@ -3,6 +3,7 @@
 {% block title %}{% trans "Power saving group" %}{% endblock %}
 {% block panel_title %}{% if group.pk %}{% trans "Power saving group" %} · {{ was }}{% else %}{% trans "New power saving group" %}{% endif %}{% endblock %}
 {% block page_heading %}<span{% if request.in_panel %} class="visually-hidden"{% endif %}>{% if group.pk %}{{ was }}{% else %}{% trans "New power saving group" %}{% endif %}</span>{% endblock %}
+{% block style %}<link href="{% static 'css/tom-select.bootstrap5.min.css' %}" rel="stylesheet">{% endblock %}
 {% block content %}
 <form method="post" id="power-group-form" class="host-form">{% csrf_token %}
 {% if wrong %}<div class="alert alert-danger" role="alert">{{ wrong }}</div>{% endif %}
@@ -16,10 +17,10 @@
 <fieldset class="mb-2"><legend class="form-label fs-6">{% trans "On these evenings" %}</legend><div class="pg-pick">{% for day, name, chosen in group.days %}<input class="btn-check" type="checkbox" name="day" value="{{ day }}" id="pg-day-{{ day }}"{% if chosen %} checked{% endif %}><label class="btn btn-sm btn-outline-primary" for="pg-day-{{ day }}">{{ name }}</label>{% endfor %}</div>
 <p class="form-text mb-0">{% trans "The day it begins on. A quiet time that ends earlier than it begins ends the next day." %}</p></fieldset>
 <h2 class="rg-heading">{% trans "Virtual machines" %}</h2>
-<div class="rg-vms">{% for host in hosts %}<div><h3>{{ host.name }}</h3>{% for vm in host.guests %}<label><input class="form-check-input mt-0" type="checkbox" name="vm" value="{{ vm.pk }}"{% if vm.chosen %} checked{% endif %}><span>{{ vm.name }}</span><span>{% if vm.elsewhere_in %}{% blocktrans with name=vm.elsewhere_in.name %}in {{ name }} now{% endblocktrans %}{% endif %}</span></label>{% empty %}<p class="form-text px-3 my-2">{% trans "No virtual machines." %}</p>{% endfor %}</div>{% endfor %}</div>
-<p class="form-text">{% trans "A VM is in one group at a time: one that you add here leaves its other group." %}</p>
+{% include "vm_choice.html" with slot="computes/power_group_vms.html" %}
+<p class="form-text" data-choice="group tag compute">{% trans "Only its VMs in this cluster. One that was put in another group by hand stays there." %}</p>
 <div class="host-form-foot">{% if group.pk %}<button class="btn btn-outline-danger me-auto" name="delete" value="1" formnovalidate data-confirm="{% trans 'Remove this power saving group? What it has shut down is started again.' %}">{% trans "Remove group" %}</button>{% endif %}
 <a class="btn btn-outline-secondary" href="{% url 'computes' %}" data-panel-cancel>{% trans "Cancel" %}</a><button class="btn btn-primary">{% if group.pk %}{% trans "Save" %}{% else %}{% trans "Create group" %}{% endif %}</button></div>
 </form>
 {% endblock %}
-{% block script %}<script src="{% static 'js/power_group.js' %}"></script>{% endblock %}
+{% block script %}<script src="{% static 'js/tom-select.complete.min.js' %}"></script><script src="{% static 'js/searchable_select.js' %}"></script><script src="{% static 'js/vm_choice.js' %}"></script><script src="{% static 'js/power_group.js' %}"></script>{% endblock %}

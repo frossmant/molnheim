@@ -4,6 +4,11 @@
 
 ### Fixes
 
+- Protection, for a cluster and for a VM: backups, snapshots, redundancy, start order and power saving side by side, and what is lacking.
+- Backup schedules, snapshot schedules and power saving groups choose VMs in the same way: single ones, a VM group, a tag or a host. New VMs in the VM group are included by themselves.
+- The start order is on the Availability page of the cluster.
+- Daily starts and shutdowns belong to power saving groups. Those made on a VM before still run until a group replaces them.
+- Health has three parts: what to fix, how it is going, and rules.
 - VMs of a redundancy group with all VMs on its hosts are also missed when they are moved out of it.
 - A rule by tag says apart whether its VMs are redundant and whether the panel may move them.
 - Health lists VMs whose power saving group is of another cluster, where they are not shut down.

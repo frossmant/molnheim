@@ -971,6 +971,8 @@ class SnapshotPolicy(models.Model):
     name = models.CharField(max_length=64, unique=True)
     instances = models.ManyToManyField(Instance, blank=True, related_name="snapshot_policies")
     tag = models.ForeignKey("computes.Tag", on_delete=models.PROTECT, null=True, blank=True, related_name="snapshot_policies")
+    compute = models.ForeignKey(Compute, on_delete=models.CASCADE, null=True, blank=True, related_name="snapshot_policies")
+    vm_groups = models.JSONField(default=list, blank=True)  # [[cluster's key, path]]: VM groups of the inventory, with those inside them
     time = models.TimeField()  # in the panel's time zone
     weekdays = models.CharField(max_length=7, default="0123456")  # Monday is 0
     keep = models.PositiveSmallIntegerField(default=3)
@@ -982,8 +984,10 @@ class SnapshotPolicy(models.Model):
         return self.name
 
     def vms(self):
-        chosen = self.tag.instances if self.tag_id else self.instances
-        return chosen.filter(is_template=False).select_related("compute").order_by("name")
+        from .chosen import scope_of, vms_of
+
+        found = self.instances.filter(is_template=False) if scope_of(self) == "instances" else vms_of(self)
+        return found.select_related("compute").order_by("name")
 
 
 class SnapshotRun(models.Model):

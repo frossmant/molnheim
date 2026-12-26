@@ -26,6 +26,7 @@ from operations.utils import safe_text, said, say
 from vmbackups.schedule import WINDOW, occurrences
 from vrtManager.util import ConnectionFailed
 
+from .chosen import ScopeMixin, told
 from .models import Instance, SnapshotPolicy, SnapshotRun
 
 logger = logging.getLogger(__name__)
@@ -140,20 +141,21 @@ def _delete(run_id):
                 f"snap-delete-{row.pk}-{timezone.now():%Y%m%d%H}")
 
 
-class SnapshotPolicyForm(forms.ModelForm):
+class SnapshotPolicyForm(ScopeMixin, forms.ModelForm):
     weekdays = forms.MultipleChoiceField(label=gettext_lazy("Days"), choices=WEEKDAYS, widget=forms.CheckboxSelectMultiple,
                                          initial=[key for key, _label in WEEKDAYS])
 
     class Meta:
         model = SnapshotPolicy
-        fields = ["name", "instances", "tag", "time", "weekdays", "keep", "enabled"]
-        labels = {"name": gettext_lazy("Name"), "instances": gettext_lazy("VMs"), "tag": gettext_lazy("Or every VM with the tag"),
+        fields = ["name", "instances", "tag", "compute", "vm_groups", "time", "weekdays", "keep", "enabled"]
+        labels = {"name": gettext_lazy("Name"), "instances": gettext_lazy("VMs"), "tag": gettext_lazy("Tag"), "compute": gettext_lazy("Host"),
                   "time": gettext_lazy("At"), "keep": gettext_lazy("Snapshots kept per VM"), "enabled": gettext_lazy("Enabled")}
         widgets = {"time": forms.TimeInput(attrs={"type": "time"}, format="%H:%M"),
                    "instances": forms.SelectMultiple(attrs={"data-searchable": "1"})}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self.scope_fields(self.instance)
         self.fields["instances"].queryset = Instance.objects.filter(is_template=False).select_related("compute").order_by("name")
         self.fields["instances"].label_from_instance = lambda vm: f"{vm.name} ({vm.compute.name})"
         self.fields["keep"].validators += [MinValueValidator(1), MaxValueValidator(30)]
@@ -167,18 +169,18 @@ class SnapshotPolicyForm(forms.ModelForm):
 
     def clean(self):
         data = super().clean()
-        if bool(data.get("instances")) == bool(data.get("tag")):
-            self.add_error("instances", _("Choose either VMs or a tag."))
+        self.refuse_empty(data, _("Choose the VMs."))
         return data
 
 
 @superuser_only
 def schedules(request):
-    rows = list(SnapshotPolicy.objects.select_related("tag").annotate(
+    rows = list(SnapshotPolicy.objects.select_related("tag", "compute").annotate(
         vm_count=Count("instances", distinct=True),
         kept=Count("runs", filter=Q(runs__state=SnapshotRun.TAKEN), distinct=True)).order_by("name"))
     names = dict(WEEKDAYS)
     for row in rows:
+        row.for_whom = told(row, row.vm_count)
         row.days = "" if len(row.weekdays) == 7 else ", ".join(str(names[day]) for day in row.weekdays)
     return render(request, "instances/snapshot_schedules.html", {"schedules": rows})
 

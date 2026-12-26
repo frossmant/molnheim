@@ -34,6 +34,7 @@
         <a data-own-panel="{% trans 'Cluster' %}" href="{% url 'placement' %}?manage={{ branch.pk }}&amp;dialog=members">{% trans "Add or remove hosts" %}</a>
         <a href="{% url 'placement' %}?manage={{ branch.pk }}&amp;group=1">{% trans "Add group" %}</a>
         <a href="{% url 'storage_pools' %}?{{ branch.query }}">{% trans "Storage" %}</a>
+        <a href="{% url 'protection' %}?{{ branch.query }}">{% trans "Protection" %}</a>
         <a href="{% url 'availability' %}?{{ branch.query }}">{% trans "Availability" %}</a>
         <a href="{% url 'balance' %}?{{ branch.query }}">{% trans "Balance" %}</a>
         <a href="{% url 'power_groups' %}?{{ branch.query }}">{% trans "Power saving" %}</a>

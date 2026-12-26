@@ -22,7 +22,7 @@ from vrtManager import util
 from vrtManager.create import cpu_choices, wvmCreate
 from vrtManager.nodedevs import check_hostdevs
 from ..forms import FlavorForm, NewVMForm
-from ..models import CloudTemplate, Flavor, Instance
+from ..models import CloudTemplate, Flavor, Instance, sizes
 from . import CDROM_BUSES, from_script, get_safe_redirect
 
 
@@ -168,8 +168,7 @@ def create_instance(request, compute_id, arch, machine):
         "extra_units": request.POST.getlist("extra_unit"),
         "extra_cache": request.POST.getlist("extra_cache"),
         "selected_devices": request.POST.getlist("host_devices"),
-        "flavors": Flavor.objects.filter(cluster__customer=compute.customer, cluster__name=compute.cluster,
-                                         cluster__datacenter=compute.site_name).order_by("id"),
+        "flavors": sizes(Cluster.of(compute)),
         "disk_sources": DISK_SOURCES,
         "disk_source": disk_source,
         "storages": [],  # not read: the page has no pool or network to offer
@@ -253,7 +252,7 @@ def create_instance(request, compute_id, arch, machine):
                                 data[field + "_list"] = values
                         data["host_devices"] = request.POST.getlist("host_devices")
                         images = data["images"].split(",") if data["images"] else []
-                        raw = {**data, **folder_params(request), "compute": compute.id, "arch": arch, "machine": machine, "redundant": request.POST.get("redundant", "") if request.user.is_superuser else "",
+                        raw = {**data, **folder_params(request), "compute": compute.id, "arch": arch, "machine": machine, "redundant": request.POST.get("redundant", "") if request.user.is_superuser else "", "power_group": request.POST.get("power_group", "")[:18],
                                "devices": [[request.POST.get(f"device{i}", ""), request.POST.get(f"bus{i}", "")]
                                            for i in range(len(images))]}
                         try:
@@ -319,6 +318,13 @@ def flavors_reply(request, flavor_form):
 @superuser_only
 def flavor_create(request):
     cluster = flavor_cluster(request)
+    if "common" in request.POST:  # the three that are offered while it has none, to change them
+        if not Flavor.objects.filter(cluster=cluster).exists():
+            with audit(request, None, f"Cluster {cluster}", "add the common flavors"):
+                for flavor in sizes(cluster):
+                    flavor.cluster = cluster
+                    flavor.save()
+        return get_safe_redirect(request, default=flavor_url(cluster))
     form = FlavorForm(request.POST or None, instance=Flavor(cluster=cluster))
     if form.is_valid():
         with audit(request, None, f"Flavor {form.cleaned_data['label']}", "add"):

@@ -46,7 +46,7 @@ function filterTable(doc) {
     var favorites = doc.getElementById("favorites");
     var onlyFavorites = favorites && favorites.getAttribute("aria-pressed") === "true";
     var noticed = doc.getElementById("noticed");
-    var restart = doc.getElementById("restart-filter")?.value || "";
+    var restart = doc.getElementById("restart-filter")?.value || "", power = doc.getElementById("power-filter")?.value || "";
     var onlyNoticed = noticed && noticed.getAttribute("aria-pressed") === "true";
     var anyShown = false, anyRow = false;
     // by tag name: no names of an object's own ("constructor") to start with
@@ -65,7 +65,7 @@ function filterTable(doc) {
             var searched = row.dataset.search !== undefined ? row.dataset.search : row.textContent;
             var rowTags = row.dataset.tags || "";
             var tagged = !tag || (tag === "-" ? rowTags === "" : rowTags.split(" ").indexOf(tag) >= 0);
-            var searchFound = (!onlyFavorites || row.dataset.starred === "true") && (!onlyNoticed || row.querySelector("[data-noticed]")) && (!restart || row.querySelector('[data-restart="' + restart + '"]')) && (hostMatches || fold(searched).includes(text));
+            var searchFound = (!onlyFavorites || row.dataset.starred === "true") && (!onlyNoticed || row.querySelector("[data-noticed]")) && (!restart || row.querySelector('[data-restart="' + restart + '"]')) && (!power || row.querySelector('[data-power-group="' + power + '"]')) && (hostMatches || fold(searched).includes(text));
             var found = searchFound && tagged;
             var inState = !state || (mark && mark.dataset.state === state);
             row.hidden = !(inState && found);
@@ -251,6 +251,7 @@ if (typeof module !== "undefined") {
         if ([...restart.options].some(option => option.value === query.get("restart"))) restart.value = query.get("restart");
         restart.addEventListener("change", () => filterTable(document));
     }
+    document.getElementById("power-filter")?.addEventListener("change", () => filterTable(document));
     const favorites = document.getElementById("favorites");
     function toggleFavorites(active) {
         favorites.setAttribute("aria-pressed", String(active));

@@ -498,8 +498,8 @@
                     </form>{% endif %}
                     {% if power_groups %}<form class="border-top mt-3 pt-3" action="{% url 'instances:set_power_group' instance.id %}" method="post" data-save-changed>{% csrf_token %}
                         <label class="form-label" for="power-group">{% trans "Power saving group" %}</label>
-                        <select class="form-select" name="power_group" id="power-group" aria-describedby="power-group-help"><option value="">{% if power_all %}{% blocktrans with name=power_all.name %}{{ name }}, as all VMs{% endblocktrans %}{% else %}{% trans "None: it is never touched" %}{% endif %}</option>{% for row in power_groups %}{% if not row.everyone %}<option value="{{ row.pk }}"{% if row.pk == instance.power_group_id %} selected{% endif %}>{{ row.name }} · {{ row.starts }}–{{ row.ends }} · {{ row.get_action_display }}</option>{% endif %}{% endfor %}</select>
-                        <p class="small text-body-secondary mb-0 mt-1" id="power-group-help">{% trans "At the quiet time of its group the VM moves together with the others, or is shut down." %} <a href="{{ power_url }}">{% trans "Power saving groups" %}</a></p>
+                        <select class="form-select" name="power_group" id="power-group" aria-describedby="power-group-help"><option value="">{% trans "None" %}</option>{% for row in power_groups %}<option value="{{ row.pk }}"{% if row.pk == instance.power_group_id %} selected{% endif %}>{{ row.name }} · {{ row.starts }}–{{ row.ends }}</option>{% endfor %}</select>
+                        <p class="small text-body-secondary mb-0 mt-1" id="power-group-help">{% trans "The VM is shut down at the quiet time of its group, and started again afterwards." %} <a href="{{ power_url }}">{% trans "Power saving groups" %}</a></p>
                         <button type="submit" class="btn btn-sm btn-primary mt-2">{% trans "Save" %}</button>
                     </form>{% endif %}
                     <form class="border-top mt-3 pt-3" action="{% url 'instances:set_protected' instance.id %}" method="post" data-save-changed>{% csrf_token %}

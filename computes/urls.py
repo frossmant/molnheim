@@ -38,7 +38,6 @@ urlpatterns = [
     path("restart-rule/<int:pk>/", availability.save_tag_rule, name="restart_rule"),
     path("cluster/new/", new_cluster.create, name="cluster_new"),
     path("power-saving/", powersave.page, name="power_groups"),
-    path("power-saving/<int:cluster_id>/", powersave.save, name="power_saving"),
     path("power-group/<int:pk>/", powersave.edit, name="power_group"),
     path("keep-apart/<int:pk>/", save_rule, name="keep_apart"),
     path("redundancy/<int:pk>/", redundancy.edit, name="cluster_redundancy"),

@@ -534,7 +534,7 @@
         const size = [cores && cores + ' vCPU', memory && Math.round(memory / 1024) + ' MiB ' + preview.dataset.memory];
         const address = vm.state === '1' && !vm.activity && addressCache.get(link)?.value;
         const lines = [link.querySelector('span').textContent, vm.hostName, size.filter(Boolean).join(' · '),
-            address && preview.dataset.address + ' · ' + address, vm.activity, vm.alert];
+            address && preview.dataset.address + ' · ' + address, vm.activity, link.querySelector('[data-rest]').title, vm.alert];
         preview.textContent = lines.filter(Boolean).join('\n');
         if (!preview.matches(':popover-open')) preview.showPopover();
         const rect = link.getBoundingClientRect();
@@ -587,7 +587,7 @@
             if (document.hidden) return;
             const response = await panelFetch(tree.dataset.states, AbortSignal.timeout(15000));
             if (!response.ok || response.redirected) throw Error();
-            const {computes, warnings = {}, agents = {}, activities = {}, differs = []} = await response.json();
+            const {computes, warnings = {}, agents = {}, activities = {}, differs = [], rests = {}} = await response.json();
             for (const link of tree.querySelectorAll('[data-host]')) {
                 const host = computes[link.dataset.host];
                 const icon = link.querySelector('i');
@@ -602,6 +602,7 @@
                 const warning = warnings[key];
                 const drift = [1, 3].includes(state) && differs.includes(key);
                 link.sizes = host?.sizes?.[link.dataset.uuid];
+                badge(link.querySelector('[data-rest]'), state === 5 && rests[key] || '');
                 paint(link, state, warning, drift, activities[link.dataset.uuid]);
                 if (previewLink === link && preview.matches(':popover-open')) renderPreview(link);
             }

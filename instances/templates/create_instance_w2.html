@@ -57,7 +57,7 @@
                         <div id="profile-help" class="form-text" data-windows="{% trans 'Local-time clock. If you use VirtIO devices, have the Windows VirtIO drivers ready.' %}" data-linux="{% trans 'UTC clock. Choose installation media in the next step.' %}"></div>
                         {% field_error vm_form.guest_profile "guest-profile" %}
                     </div>
-                    {% if request.user.is_superuser %}{% redundancy_choice compute request.POST.redundant %}{% endif %}
+                    {% if request.user.is_superuser %}{% redundancy_choice compute request.POST.redundant request.POST.power_group %}{% endif %}
                 </div>
             </section>
             <section class="card mb-3">

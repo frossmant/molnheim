@@ -119,7 +119,7 @@
 {% endwith %}
 </section>
 {% empty %}
-<p class="alert alert-secondary">{% trans "No migration recommendations. Balancing requires two available hosts in the same datacenter, customer and cluster." %}</p>
+<p class="text-body-secondary">{% if pinned %}{% trans "Nothing to move with these VMs kept where they are." %}{% elif not paired %}{% trans "Balancing needs a cluster with two hosts that are on, and not in maintenance." %}{% elif stuck and not candidates %}{% trans "Nothing to move: no running VM can move now. The reasons are below." %}{% else %}<i class="bi bi-check-circle text-success" aria-hidden="true"></i> {% trans "The memory is spread as evenly as the running VMs allow. There is nothing to move." %}{% endif %}</p>
 {% endfor %}
 {% if stuck %}
 <details class="card card-body mb-4">

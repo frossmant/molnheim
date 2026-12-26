@@ -11,7 +11,7 @@ $parts = [
         'forecast' => ['Resource forecast', 'Where processors, memory, storage and network are heading, from the whole fleet down to one host or VM.', 'A graph of the storage used with a dashed line for the months to come'],
         'map' => ['The network map', 'Which ports carry which networks and VLANs, and which VMs are on them.', 'Lines from the ports of three hosts through networks and VLANs to virtual machines'],
         'usage' => ['Usage and cost', 'What the VMs of each organization had in a month, at your own prices. As a table, on paper, as CSV, by e-mail on the first of the month or through the API.', 'A table with the processors, memory, storage, backups and amount of three organizations'],
-        'saving' => ['Power saving', 'Give VMs a quiet time in a group. They move together then, or are shut down, and hosts with nothing left to run are shut down too. You see the hours and the kWh saved.', 'Two power saving groups of a cluster with their hours, evenings and VMs'],
+        'saving' => ['Power saving', 'Test machines that nobody needs at night are shut down by a schedule, and started again in the morning. Make a group, set its hours and evenings, and add the VMs.', 'Two power saving groups of a cluster with their hours, evenings and VMs'],
     ],
     'Look after the machines' => [
         'list' => ['All virtual machines', 'By host or in one list, with the CPU, memory and disk each uses now.', 'The list of virtual machines beside the inventory, with their CPU, memory and disk use'],

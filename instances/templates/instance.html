@@ -219,6 +219,7 @@
 {% job_panel_script job_resource %}
 <script src="{% static 'js/instance_tabs.js' %}"></script>
 <script src="{% static 'js/instance_page.js' %}"></script>
+<script src="{% static 'js/memory_unit.js' %}"></script>
 {% if can_clone and request.user.is_superuser %}<script src="{% static 'js/room_left.js' %}"></script>{% endif %}
 {% if instance.is_template %}<script src="{% static 'js/vm_wizard.js' %}"></script>{% endif %}
 {% endblock %}

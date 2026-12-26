@@ -1,4 +1,4 @@
-{% load i18n common_tags bootstrap_icons %}
+{% load i18n common_tags bootstrap_icons operations %}
 <div class="card card-body d-flex flex-md-row gap-3 mb-3">
     <div class="flex-grow-1">
             {% if not instance.is_template %}
@@ -13,29 +13,15 @@
                 <span>{% bs_icon 'camera' %} {% blocktrans count counter=instance.snapshot_count %}{{ counter }} snapshot{% plural %}{{ counter }} snapshots{% endblocktrans %}</span>
             </div>
             {% endif %}
-            <div class="small mt-2 text-break" id="guest-system" hidden>
-                <span class="text-body-secondary">{% trans "Operating system" %}</span>
-                <span></span>
-            </div>
-            <dl class="row g-2 small mb-0 mt-1">
-                <div class="col-auto col-lg-2">
-                    <dt class="fw-normal text-body-secondary d-inline d-lg-block">{% trans "CPU" %}</dt>
-                    <dd class="mb-0 d-inline d-lg-block">{% firstof instance.cur_vcpu instance.vcpu %} {% trans "of" %} {{ instance.vcpu }} {% trans "vCPU" %}</dd>
-                </div>
-                <div class="col-auto col-lg-2">
-                    <dt class="fw-normal text-body-secondary d-inline d-lg-block">{% trans "Memory" %}</dt>
-                    <dd class="mb-0 d-inline d-lg-block">{{ instance.cur_memory|mib_size }}</dd>
-                </div>
-                <div class="col-auto col-lg-5">
-                    <dt class="fw-normal text-body-secondary d-inline d-lg-block">{% trans "Disks" %}</dt>
-                    <dd class="mb-0 d-inline d-lg-block">{% for disk in instance.disks %}{{ disk.dev }} {{ disk.size|binary_size }}{% if not forloop.last %} · {% endif %}{% empty %}{% trans "None" %}{% endfor %}</dd>
-                </div>
-                {% if not instance.is_template %}
-                <div class="col-auto col-lg-3">
-                    <dt class="fw-normal text-body-secondary d-inline d-lg-block">{% trans "IPv4" %}</dt>
-                    <dd class="mb-0 d-inline d-lg-block font-monospace" data-address-mac="{% for nic in instance.networks %}{{ nic.mac }} {% endfor %}" data-address-family="ipv4" data-empty="—">{% trans "Reading…" %}</dd>
-                </div>
-                {% endif %}
+            <dl class="vm-glance">
+                {% if not instance.is_template %}<div id="guest-system" hidden><dt>{% trans "Operating system" %}</dt><dd></dd></div>
+                <div><dt>{% trans "IPv4" %}</dt><dd data-address-mac="{% for nic in instance.networks %}{{ nic.mac }} {% endfor %}" data-address-family="ipv4" data-empty="—">{% trans "Reading…" %}</dd></div>{% endif %}
+                <div><dt>{% trans "CPU" %}</dt><dd>{% firstof instance.cur_vcpu instance.vcpu %} {% trans "of" %} {{ instance.vcpu }} {% trans "vCPU" %}</dd></div>
+                <div><dt>{% trans "Memory" %}</dt><dd>{{ instance.cur_memory|mib_size }}</dd></div>
+                <div><dt>{% trans "Disks" %}</dt><dd>{% for disk in instance.disks %}{{ disk.dev }} {{ disk.size|binary_size }}{% if not forloop.last %} · {% endif %}{% empty %}{% trans "None" %}{% endfor %}</dd></div>
+                {% if not instance.is_template %}{% if can_see_details %}<div><dt>{% trans "Last backup" %}</dt><dd>{% if last_backup %}{{ last_backup|when }}{% else %}{% trans "None" %}{% endif %}</dd></div>{% endif %}
+                {% if request.user.is_superuser %}<div><dt>{% trans "Redundancy group" %}</dt><dd>{% if group and restart_answer.on %}<a href="#options">{{ group.name }}</a>{% elif group %}<a href="#options">{% trans "None" %}</a>{% else %}{% trans "None" %}{% endif %}</dd></div>
+                {% if power_groups %}<div><dt>{% trans "Power saving group" %}</dt><dd><a href="#options">{% if instance.power_group %}{{ instance.power_group.name }} · {{ instance.power_group.starts }}–{{ instance.power_group.ends }}{% else %}{% trans "None" %}{% endif %}</a></dd></div>{% endif %}{% endif %}{% endif %}
             </dl>
             </div>
             {% if show_screen %}

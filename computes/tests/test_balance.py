@@ -198,14 +198,14 @@ class BalancePageTests(TestCase):
         with patch("computes.views.read_hosts", side_effect=read_hosts):
             page = self.page()
         self.assertEqual(self.moved(page), [])
-        self.assertContains(self.response, "No migration recommendations")
+        self.assertContains(self.response, "Balancing needs a cluster with two hosts")
 
     def test_a_host_in_maintenance_is_left_out(self):
         Compute.objects.filter(pk=self.other.pk).update(maintenance_since=timezone.now())
         page = self.page()
         self.assertEqual(self.moved(page), [])
         self.assertEqual(list(self.response.context["hosts"]), [self.compute])
-        self.assertContains(self.response, "No migration recommendations")
+        self.assertContains(self.response, "Balancing needs a cluster with two hosts")
         self.assertEqual(page.xpath("//div[contains(@class, 'alert-warning')]"), [])  # not said to be unreadable
 
     def test_the_moves_shown_go_in_one_balance_job(self):

@@ -17,6 +17,15 @@ const healthFilters = (() => {
         const set = selects.filter(select => select.value).length;
         on.hidden = !set;
         on.textContent = set;
+        chips.replaceChildren(...selects.filter(select => select.value).map(select => {
+            const chip = document.createElement('button'), text = select.selectedOptions[0].text;
+            chip.type = 'button';
+            chip.className = 'btn btn-sm btn-outline-secondary';
+            chip.textContent = text + ' ×';
+            chip.setAttribute('aria-label', chips.dataset.remove.replace('%(name)s', text));
+            chip.onclick = () => { select.value = ''; update(); toggle.focus(); };
+            return chip;
+        }));
         for (const [index, select] of location.entries()) {
             const previous = select.value;
             const eligible = scopes().filter(row => matches(row, location.slice(0, index)));
@@ -68,8 +77,8 @@ const healthFilters = (() => {
         }
     }
     bar.addEventListener('change', update);
-    // on a phone the choices are folded in (molnheim.css)
-    const toggle = bar.querySelector('[data-filters-toggle]'), on = bar.querySelector('[data-filters-on]');
+    // the choices are folded in (molnheim.css), and those made are shown beside the button
+    const toggle = bar.querySelector('[data-filters-toggle]'), chips = bar.querySelector('[data-chips]'), on = bar.querySelector('[data-filters-on]');
     toggle.onclick = () => toggle.setAttribute('aria-expanded', String(bar.classList.toggle('filters-open')));
     bar.querySelector('[data-filters-clear]').onclick = () => {
         for (const select of selects) select.value = '';

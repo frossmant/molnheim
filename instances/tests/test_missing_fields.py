@@ -73,6 +73,11 @@ class MissingFieldTestCase(TestCase):
 
     def test_resize_memory_with_a_unicode_digit(self):
         self.assert_reported(self.post("resize_memory", {"memory": "512", "cur_memory": "²"}))
+        self.assert_reported(self.post("resize_memory", {"memory": "0.0001", "memory_unit": "GB", "cur_memory": "512"}))
+        from instances.utils import in_mib
+        for text, unit, mib in (("4", "GB", "4096"), ("1.5", "GB", "1536"), ("512", "MB", "512"), ("512", None, "512"), ("NaN", "GB", ""), ("x", "GB", ""), ("1", "TB", "1048576")):
+            with self.subTest(text=text, unit=unit):
+                self.assertEqual(in_mib({"memory": text, **({"memory_unit": unit} if unit else {})}, "memory"), mib)
 
     def test_set_qos_with_non_numeric_rate(self):
         self.assert_reported(self.post("set_qos", {"qos_direction": "inbound", "net-mac-0": "52:54:00:00:00:01", "qos_average": "fast"}))

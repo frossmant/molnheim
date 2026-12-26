@@ -9,7 +9,7 @@ from ipaddress import ip_address
 from django.core.exceptions import ValidationError
 from django.core.validators import MaxLengthValidator, RegexValidator
 from django.db import IntegrityError, transaction
-from django.db.models import CASCADE, BooleanField, CharField, CheckConstraint, DateTimeField, DecimalField, ForeignKey, IntegerField, JSONField, ManyToManyField, Model, OneToOneField, PositiveIntegerField, Q, SET_NULL, UniqueConstraint
+from django.db.models import CASCADE, BooleanField, CharField, CheckConstraint, DateTimeField, ForeignKey, IntegerField, JSONField, ManyToManyField, Model, OneToOneField, PositiveIntegerField, Q, SET_NULL, UniqueConstraint
 from django.db.models.deletion import ProtectedError
 from django.db.models.signals import pre_delete
 from django.dispatch import receiver
@@ -188,54 +188,23 @@ class Loss(Model):
         ordering = ["-began"]
 
 
-class PowerSaving(Model):
-    """The hosts of a cluster that are switched off when the quiet times of its power saving groups leave nothing on them (computes.powersave), and where it is."""
-
-    cluster = OneToOneField(Cluster, on_delete=CASCADE, related_name="power_saving")
-    enabled = BooleanField(default=True)
-    owner = ForeignKey("auth.User", null=True, on_delete=SET_NULL, related_name="+")
-    keep = PositiveIntegerField(default=1)  # hosts that stay on
-    asleep = JSONField(default=list, editable=False)  # the hosts switched off
-    step = JSONField(default=dict, editable=False)  # the host in hand, what is done to it, and the job
-    status = JSONField(default=list, editable=False)
-    rest_until = DateTimeField(null=True, editable=False)  # no host is switched off before
-    retry_at = DateTimeField(null=True, editable=False)
-    checked_at = DateTimeField(null=True, editable=False)
-    watts = PositiveIntegerField(default=0)  # what a host draws, where its sensors do not tell; 0: not known
-    kwh_price = DecimalField(max_digits=8, decimal_places=4, default=0)
-
-
 class PowerGroup(Model):
-    """VMs of a cluster with a quiet time of their own (computes.powersave): they move together then, so that hosts can be shut down, or are shut down themselves."""
-
-    MOVE, OFF = "move", "off"
-    ACTIONS = [(MOVE, _("Move together")), (OFF, _("Shut down"))]
+    """VMs of a cluster with a quiet time of their own (computes.powersave): they are shut down then, and started again."""
 
     cluster = ForeignKey(Cluster, on_delete=CASCADE, related_name="power_groups")
     name = CharField(max_length=40)
-    action = CharField(max_length=4, choices=ACTIONS, default=MOVE)
     enabled = BooleanField(default=True)
     owner = ForeignKey("auth.User", null=True, on_delete=SET_NULL, related_name="+")  # who saved it last: its jobs run as that administrator
     starts = CharField(max_length=5, default="22:00")
     ends = CharField(max_length=5, default="06:00")
     weekdays = CharField(max_length=7, default="0123456")  # Monday is 0; the day it begins on
-    everyone = BooleanField(default=False)  # all VMs of the cluster that are in no other group; of MOVE alone, and one in a cluster
     removed = BooleanField(default=False, editable=False)  # deleted, once the VMs it shut down are started
-    # of OFF: {"until": when the quiet time that was seen last ends, "at": when its VMs were shut down, "vms": {uuid: {"is": asked, off or starting, "tries": n, "op": its job}}}
+    # {"until": when the quiet time that was seen last ends, "at": when its VMs were shut down, "vms": {uuid: {"is": asked, off or starting, "tries": n, "op": its job}}}
     resting = JSONField(default=dict, editable=False)
 
     class Meta:
         ordering = ["name", "pk"]
         constraints = [UniqueConstraint(fields=["cluster", "name"], condition=Q(removed=False), name="one_power_group_name")]
-
-
-class HostRest(Model):
-    """A time in which power saving had a host switched off (computes.powersave)."""
-
-    compute = ForeignKey("Compute", on_delete=CASCADE, related_name="rests")
-    began = DateTimeField()
-    ended = DateTimeField(null=True)
-    watts = PositiveIntegerField(default=0)  # what it drew before, as its own sensors told; 0: they do not
 
 
 class MaintenanceRound(Model):
@@ -569,9 +538,7 @@ class Compute(Model):
         """What a host that does not answer is told to be when the panel switched it off, or None."""
         if not self.off_since or self.status is True:
             return None
-        from .powersave import resting
-
-        return resting(self) or _("Switched off")
+        return _("Switched off")
 
     def retire_connection(self):
         """Its connection as saved is not used again (connection_manager)."""

@@ -1,0 +1,2 @@
+{% load i18n %}<div class="input-group"><input class="form-control" type="number" id="{{ id }}" name="{{ name }}" min="0" step="any" inputmode="decimal" value="{{ value }}" required{% if about %} aria-describedby="{{ about }}"{% endif %}>
+<select class="form-select flex-grow-0 w-auto" name="{{ name }}_unit" data-unit data-memory-unit aria-label="{% trans 'Unit' %}"><option value="MB"{% if not big %} selected{% endif %}>MiB</option><option value="GB"{% if big %} selected{% endif %}>GiB</option></select></div>

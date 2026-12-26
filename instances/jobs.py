@@ -146,7 +146,7 @@ def _snapshot_free_space():
 
 
 CLONE_POST_KEY_RE = re.compile(r"^(clone-net-mac-\d+|disk-[a-z0-9]+|meta-[a-z0-9]+)$")
-CLONE_FIELDS = ("name", "clone-title", "clone-description", "clone-vcpu", "clone-memory", "clone-start", "clone-disconnect", "redundant")
+CLONE_FIELDS = ("name", "clone-title", "clone-description", "clone-vcpu", "clone-memory", "clone-start", "clone-disconnect", "redundant", "power_group")
 
 
 def clone_data(user, instance, fields):
@@ -329,6 +329,7 @@ def record_vm(op, owner):
         join_rule(vm, op.params)
         if op.user_id and op.user.is_superuser:
             focus.start_as(vm, op.params.get("redundant") or op.params.get("fields", {}).get("redundant"))
+            powersave.join(vm, op.params.get("power_group") or op.params.get("fields", {}).get("power_group"))
         if owner and op.user_id:
             UserInstance.objects.get_or_create(instance=vm, user_id=op.user_id,
                                                defaults={"is_delete": True, "is_change": True, "is_vnc": True})

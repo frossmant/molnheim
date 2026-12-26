@@ -688,7 +688,7 @@ def balance(request):
         navigation.update(automation=cluster.automation, cluster=cluster)
     return render(request, "computes/balance.html", {
         **navigation,
-        "hosts": hosts.values(), "plans": plans, "stuck": stuck, "scope": scope, "summaries": summaries,
+        "hosts": hosts.values(), "plans": plans, "stuck": stuck, "candidates": bool(running) and len(stuck) < len(running), "paired": any(len(team) > 1 for team in teams), "scope": scope, "summaries": summaries,
         "scope_query": urlencode(scope),
         "moves": [by_pk[vm] for vm, _source, _target in moves],
         "pinned": [instance for instance in running if str(instance.pk) in pinned],

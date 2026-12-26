@@ -10,7 +10,7 @@
     </button>
     {% endfor %}
 </div>
-<div id="presets_help" class="form-text">{% trans "A preset fills vCPUs, memory and a new disk of its size." %}</div>
+<div id="presets_help" class="form-text">{% trans "A preset fills vCPUs, memory and a new disk of its size." %}{% if request.user.is_superuser and compute %} <a href="{% url 'instances:flavors' %}?site={{ compute.site_name|urlencode }}&amp;customer={{ compute.customer|urlencode }}&amp;cluster={{ compute.cluster|urlencode }}" target="_blank">{% trans "Change the presets" %}</a>{% endif %}</div>
 {% else %}
 <p class="form-text mb-0">{% trans "No flavors yet." %}</p>
 {% endif %}

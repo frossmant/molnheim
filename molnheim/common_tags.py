@@ -77,7 +77,7 @@ BACKUP_PAGES = {
 PANELS = [
     (gettext_lazy("Restore"), {"vmbackups:restore", "vmbackups:restore_over", "vmbackups:restore_disk", "vmbackups:browse"}),
     (gettext_lazy("Job"), {"operations:job"}),
-    (gettext_lazy("Cluster"), {"cluster_new", "placement", "cluster_redundancy", "redundancy_others", "restart_rule", "keep_apart", "auto_balance", "power_saving", "power_group"}),
+    (gettext_lazy("Cluster"), {"cluster_new", "placement", "cluster_redundancy", "redundancy_others", "restart_rule", "keep_apart", "auto_balance", "power_group"}),
     (gettext_lazy("Service checks"), {"instances:services"}),
     (gettext_lazy("Host"), {"compute_diagnostics", "compute_live", "compute_sensor", "host_failure", "host_power", "bulk_migrate", "compute_delete"}),
     (gettext_lazy("Profile"), {f"accounts:{name}" for name in (
@@ -224,6 +224,14 @@ def kib_size(kib):
     return binary_size((kib or 0) * 1024)
 
 
+@register.inclusion_tag("memory_field.html")
+def memory_field(name, mib, ref, about=""):
+    """A field for memory with its unit beside it (instances.utils.in_mib), shown in GiB when it is a quarter of one or more."""
+    mib = str(mib if mib is not None else "").strip()
+    big = mib.isdecimal() and int(mib) >= 1024 and int(mib) % 256 == 0
+    return {"name": name, "id": ref, "about": about, "big": big, "value": f"{int(mib) / 1024:g}" if big else mib}
+
+
 @register.filter
 def mib_size(mib):
     """A size in MiB, as a VM's memory is kept: 4096 -> 4 GiB."""
@@ -277,10 +285,11 @@ def log_words(log):
 
 
 @register.inclusion_tag("redundancy_choice.html")
-def redundancy_choice(compute, chosen=""):
+def redundancy_choice(compute, chosen="", power=""):
     """Whether a VM made on the host is in its redundancy group (computes.focus.start_as); nothing when the host is in none."""
     from computes.failover import group_of
     from computes.models import Cluster
+    from computes.powersave import groups_of
 
     group = group_of(Cluster.of(compute), compute.pk)
-    return {"group": group, "yes": chosen == "yes" or chosen != "no" and bool(group) and bool(group.get("everyone"))}
+    return {"power_groups": groups_of(Cluster.of(compute)), "power": power, "group": group, "yes": chosen == "yes" or chosen != "no" and bool(group) and bool(group.get("everyone"))}

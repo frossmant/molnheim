@@ -24,7 +24,7 @@ from vrtManager.create import cpu_choices, wvmCreate
 
 from . import utils
 from .forms import GUEST_PROFILES
-from .models import Flavor, Instance
+from .models import Instance, sizes
 
 # what such a VM may have; anything else in the job's parameters is refused
 OWN = {"name", "compute", "arch", "machine", "vcpu", "memory", "max_memory", "hdd_size", "storage", "networks", "iso", "guest_profile",
@@ -157,7 +157,7 @@ def new_vm(request):
         if not pools or not networks:
             raise util.OperationError(_("This host has no storage pool or network for a new VM: ask an administrator."))
         form = context["form"] = OwnVMForm(request.POST or None, pools=pools, networks=networks, isos=media(compute, conn))
-        context["flavors"] = Flavor.objects.filter(cluster=_cluster_of(compute)).order_by("id")
+        context["flavors"] = sizes(_cluster_of(compute))
         if form.is_valid():
             op = jobs.submit("instance.create", request.user, own_params(compute, path, conn, form.cleaned_data),
                              request.POST.get("submission_key", ""))

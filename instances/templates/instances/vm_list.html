@@ -16,6 +16,7 @@
                 {% endfor %}
                 <button hidden type="button" class="nav-link py-1 px-2" id="noticed" aria-pressed="false"><i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i> <span class="narrow-hidden">{% trans "Needs attention" %}</span> <span class="badge count"></span></button>
                 {% if restart_states %}<select class="form-select form-select-sm w-auto" id="restart-filter" aria-label="{% trans "Redundancy" %}"><option value="">{% trans "Redundancy: all" %}</option>{% for value, name in restart_states %}<option value="{{ value }}">{{ name }}</option>{% endfor %}</select>{% endif %}
+                {% if power_groups %}<select class="form-select form-select-sm w-auto" id="power-filter" aria-label="{% trans "Power saving group" %}"><option value="">{% trans "Power saving: all" %}</option>{% for group in power_groups %}<option value="{{ group.pk }}">{{ group.name }}</option>{% endfor %}</select>{% endif %}
                 <button hidden type="button" class="nav-link py-1 px-2" id="favorites" aria-pressed="false" data-user="{{ request.user.pk }}"><i class="bi bi-star-fill"></i> <span class="narrow-hidden">{% trans "Favorites" %}</span></button>
                 <span class="list-tools">
                 <div class="dropdown" id="saved-views" hidden>

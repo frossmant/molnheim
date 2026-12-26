@@ -17,8 +17,8 @@
 {% include "computes/redundancy_vms.html" %}
 <h2 class="rg-heading">{% trans "Room for the VMs" %}</h2>
 {% include "computes/redundancy_room.html" %}
-<h2 class="rg-heading">{% trans "When something fails" %}</h2>
-{% include "cluster_crash.html" with at="rg" of=board.behaviour %}
+<details class="rg-fold" data-fails{% if wrong %} open{% endif %}><summary><h2 class="rg-heading">{% trans "When something fails" %}</h2><span class="small text-body-secondary" data-fails-short data-lost="{% trans 'host lost after %(minutes)s minutes' %}" data-back="{% trans 'VMs move back by themselves' %}"></span></summary>
+{% include "cluster_crash.html" with at="rg" of=board.behaviour %}</details>
 <div class="host-form-foot">{% if not is_new %}<button class="btn btn-outline-danger me-auto" name="delete" value="1" formnovalidate data-confirm="{% trans 'Remove this redundancy group? Its VMs are no longer redundant: if their host is lost, they wait until it is back.' %}">{% trans "Remove group" %}</button>{% endif %}
 <a class="btn btn-outline-secondary" href="{% url 'computes' %}" data-panel-cancel>{% trans "Cancel" %}</a><button class="btn btn-primary">{% if is_new %}{% trans "Create group" %}{% else %}{% trans "Save" %}{% endif %}</button></div>
 </form>

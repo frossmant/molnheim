@@ -38,5 +38,5 @@ class BulkOwnerTests(TestCase):
 
     def test_the_columns_are_there_and_off(self):
         page = self.client.get(reverse("instances:index"))
-        self.assertContains(page, 'data-off data-extra', count=6)
+        self.assertContains(page, 'data-off data-extra', count=7)
         self.assertContains(page, 'value="owner_add"') if b'id="bulk-power"' in page.content else None

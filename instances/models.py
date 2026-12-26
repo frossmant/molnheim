@@ -8,6 +8,7 @@ from django.conf import settings
 from django.db import models
 from django.utils import timezone
 from django.utils.functional import cached_property
+from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 from libvirt import (
     VIR_DOMAIN_DISK_ERROR_NO_SPACE,
@@ -45,6 +46,13 @@ class Flavor(models.Model):
 
     def __str__(self):
         return self.label
+
+
+def sizes(cluster):
+    """The flavors of a cluster, or while it has none of its own three common ones, which are not saved."""
+    own = list(Flavor.objects.filter(cluster=cluster).order_by("id")) if cluster else []
+    return own or [Flavor(label=label, vcpu=vcpu, memory=memory << 10, disk=disk) for label, vcpu, memory, disk in (
+        (gettext("Small"), 1, 2, 20), (gettext("Medium"), 2, 4, 40), (gettext("Large"), 4, 8, 80))]
 
 
 class InstanceManager(models.Manager):

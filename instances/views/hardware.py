@@ -15,6 +15,7 @@ from logs.audit import audit_vm
 from lxml import etree
 from operations import claims, jobs
 from operations.utils import busy_message
+from molnheim.common_tags import mib_size
 from molnheim.middleware import error_text
 from vrtManager import util
 from vrtManager.nodedevs import check_hostdevs
@@ -65,8 +66,7 @@ def resize_memory(request, pk):
     instance = get_instance(request.user, pk, perm_type="change")
     memory = instance.proxy.get_memory()
 
-    new_memory = request.POST.get("memory", "")
-    new_cur_memory = request.POST.get("cur_memory", "")
+    new_memory, new_cur_memory = utils.in_mib(request.POST, "memory"), utils.in_mib(request.POST, "cur_memory")
     active = instance.proxy.instance.isActive()
     if not _is_int(new_memory) or not _is_int(new_cur_memory) or int(new_cur_memory) < 1:
         messages.error(request, _("Enter a whole number for memory"))
@@ -86,8 +86,8 @@ def resize_memory(request, pk):
         spare.refuse_grow(instance, new_memory)
         with audit_vm(request, instance, f"set memory to {new_cur_memory} MiB (maximum {new_memory} MiB)"):
             instance.proxy.resize_mem(new_cur_memory, new_memory)
-        messages.success(request, _("Memory set to %(cur)s MiB (maximum %(max)s MiB)") % {
-            "cur": new_cur_memory, "max": new_memory}
+        messages.success(request, _("Memory set to %(cur)s (maximum %(max)s)") % {
+            "cur": mib_size(int(new_cur_memory)), "max": mib_size(int(new_memory))}
             + (". " + _("The VM uses the maximum after it is shut down and started again.") if active and int(new_memory) != memory else ""))
 
     return redirect(reverse("instances:instance", args=[instance.id]) + "#resizevm_mem")

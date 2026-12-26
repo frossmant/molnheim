@@ -126,7 +126,7 @@ class BrowserTests(StaticLiveServerTestCase):
                 reverse("computes"), reverse("computes") + scope, reverse("overview", args=[self.host.pk]), reverse("storages", args=[self.host.pk]),
                 reverse("networks", args=[self.host.pk]), reverse("instances:create_instance_select_type", args=[self.host.pk]) + "?machine=1", reverse("balance") + scope, reverse("availability") + scope,
                 reverse("cluster_new"), reverse("host_failure", args=[self.host.pk]), *(reverse(name, args=[Cluster.objects.get(name="Main").pk]) for name in (
-                    "cluster_redundancy", "redundancy_others", "restart_rule", "keep_apart", "auto_balance", "power_group", "power_saving")), reverse("power_groups") + scope, reverse("services"),
+                    "cluster_redundancy", "redundancy_others", "restart_rule", "keep_apart", "auto_balance", "power_group")), reverse("power_groups") + scope, reverse("services"),
                 reverse("attention"), reverse("tuning"), *(reverse("forecast", args=[kind]) for kind in ("processors", "memory", "storage", "network", "vms", "vm-processors", "vm-memory", "vm-storage", "vm-network")), reverse("forecast", args=["vm-storage"]) + f"?vm={self.vm.pk}", reverse("operations:week"), reverse("instances:wastebasket"),
                 reverse("network_map") + scope, reverse("health_rules"), reverse("health_rule_new"), reverse("notify:sent"), reverse("operations:jobs"),
                 reverse("vmbackups:index"), reverse("vmbackups:index") + "?tab=runs", reverse("vmbackups:index") + "?tab=all", reverse("vmbackups:policies"), reverse("vmbackups:policy", args=[self.policy.pk]),
@@ -727,6 +727,7 @@ class BrowserTests(StaticLiveServerTestCase):
         self.assertFalse(page.is_visible("#install-form"))
         page.check("#install-all-shown")
         self.assertEqual(page.inner_text("#install-button").strip(), "Install 2")
+        page.click("[data-filters-toggle]")
         page.select_option("[data-filter=host]", "kvm02")
         self.assertEqual(page.inner_text("#install-button").strip(), "Install 1")
         self.assertEqual({key: value for key, value in page.evaluate(CHECK).items() if value}, {})

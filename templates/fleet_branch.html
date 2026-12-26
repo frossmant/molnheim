@@ -34,7 +34,9 @@
         <a data-own-panel="{% trans 'Cluster' %}" href="{% url 'placement' %}?manage={{ branch.pk }}&amp;dialog=members">{% trans "Add or remove hosts" %}</a>
         <a href="{% url 'placement' %}?manage={{ branch.pk }}&amp;group=1">{% trans "Add group" %}</a>
         <a href="{% url 'storage_pools' %}?{{ branch.query }}">{% trans "Storage" %}</a>
+        <a href="{% url 'availability' %}?{{ branch.query }}">{% trans "Availability" %}</a>
         <a href="{% url 'balance' %}?{{ branch.query }}">{% trans "Balance" %}</a>
+        <a href="{% url 'power_groups' %}?{{ branch.query }}">{% trans "Power saving" %}</a>
         <a href="{% url 'instances:index' %}?new=1&amp;{{ branch.query }}" data-vm-panel="{% trans "New VM" %}" data-panel-name="">{% trans "Add virtual machine" %}</a>
       {% elif branch.kind == "physical" and branch.cluster_id %}
         <a data-own-panel="{% trans 'Cluster' %}" href="{% url 'placement' %}?manage={{ branch.cluster_id }}&amp;dialog=members">{% trans "Add or remove hosts" %}</a>
@@ -69,6 +71,7 @@
         <i class="bi bi-display" role="img" aria-label="{{ state.0 }}"></i>
         <span>{{ vm.name }}</span>
         <i data-alert class="bi bi-exclamation-triangle-fill text-warning" hidden></i>
+        <i data-rest class="bi bi-moon text-body-secondary" role="img" title="{{ vm.rests }}" aria-label="{{ vm.rests }}"{% if not vm.rests %} hidden{% endif %}></i>
         <i data-task class="bi bi-{{ vm.activity.icon }} text-info" {% if not vm.activity %}hidden{% endif %} aria-label="{{ vm.activity.label }}"></i>
         <b data-percent class="small text-info">{% if vm.activity.percent != None %}{{ vm.activity.percent }}%{% endif %}</b>
       </a>

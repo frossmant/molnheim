@@ -1,4 +1,5 @@
-{% load vm_states %}
+{% load i18n vm_states %}
 {% if instance.info %}{% vm_state instance.info.0 as state %}{% else %}{% vm_state None as state %}{% endif %}
 <span class="vm-state vm-state-{{ state.1 }}" data-state="{{ state.0 }}">{{ state.0 }}</span>
+{% if instance.power_shut %}<div class="power-rest" title="{% blocktrans with name=instance.power_shut.0.name %}Shut down by the power saving group {{ name }}{% endblocktrans %}"><i class="bi bi-moon" aria-hidden="true"></i> {% if instance.power_shut.1 %}{% blocktrans with time=instance.power_shut.1|date:"H:i" %}until {{ time }}{% endblocktrans %}{% else %}{% trans "Starts again soon" %}{% endif %}</div>{% endif %}
 {% if instance.state_reason %}<div class="small text-danger">{{ instance.state_reason }}</div>{% endif %}

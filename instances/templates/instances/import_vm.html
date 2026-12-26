@@ -37,13 +37,13 @@
         <div class="col-sm-6">{% bootstrap_field form.name %}</div>
         <div class="col-sm-6">{% bootstrap_field form.guest_profile %}</div>
         <div class="col-sm-4">{% bootstrap_field form.vcpu %}</div>
-        <div class="col-sm-4">{% bootstrap_field form.memory %}</div>
+        <div class="col-sm-4"><div class="mb-3"><label class="form-label" for="id_memory">{% trans "Memory" %}</label>{% memory_field "memory" form.memory.value "id_memory" %}{% for error in form.memory.errors %}<div class="small text-danger">{{ error }}</div>{% endfor %}</div></div>
         <div class="col-sm-4">{% bootstrap_field form.firmware %}</div>
         <div class="col-sm-6">{% bootstrap_field form.storage %}</div>
         <div class="col-sm-6">{% bootstrap_field form.drivers %}</div>
         {% for field in form.card_fields %}<div class="col-sm-6">{% bootstrap_field field %}</div>{% endfor %}
     </div>
-    {% redundancy_choice compute request.POST.redundant %}
+    {% redundancy_choice compute request.POST.redundant request.POST.power_group %}
     {% include "room_left.html" with memory="id_memory" %}
     <p class="small text-body-secondary">{% trans "The new VM is shut off. Look at its settings, start it, and remove VMware Tools in the guest. Shut the VM down in VMware first: two with the same address disturb each other." %}</p>
     <div class="host-form-foot">
@@ -55,4 +55,4 @@
 {% endif %}
 </div>
 {% endblock %}
-{% block script %}<script src="{% static 'js/filter_form.js' %}"></script><script src="{% static 'js/room_left.js' %}"></script>{% endblock %}
+{% block script %}<script src="{% static 'js/filter_form.js' %}"></script><script src="{% static 'js/room_left.js' %}"></script><script src="{% static 'js/memory_unit.js' %}"></script>{% endblock %}

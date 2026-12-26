@@ -1,12 +1,12 @@
-{% load i18n %}
+{% load i18n common_tags %}
                 <form class="row g-2 align-items-end" action="{% url 'instances:resize_memory' instance.id %}" method="post">{% csrf_token %}
-                    <div class="col-6 col-sm-3">
-                        <label class="form-label small mb-1" for="{{ prefix }}cur_memory">{% trans "Current (MiB)" %}</label>
-                        <input class="form-control" type="number" id="{{ prefix }}cur_memory" name="cur_memory" min="1" step="1" value="{% if instance.memory != instance.config_memory %}{{ instance.config_cur_memory }}{% else %}{{ instance.cur_memory }}{% endif %}" aria-describedby="{{ prefix }}memory-help">
+                    <div class="col-sm-4">
+                        <label class="form-label small mb-1" for="{{ prefix }}cur_memory">{% trans "Current" %}</label>
+                        {% if instance.memory != instance.config_memory %}{% memory_field "cur_memory" instance.config_cur_memory prefix|add:"cur_memory" prefix|add:"memory-help" %}{% else %}{% memory_field "cur_memory" instance.cur_memory prefix|add:"cur_memory" prefix|add:"memory-help" %}{% endif %}
                     </div>
-                    <div class="col-6 col-sm-3">
-                        <label class="form-label small mb-1" for="{{ prefix }}max_memory">{% trans "Maximum (MiB)" %}</label>
-                        <input class="form-control" type="number" id="{{ prefix }}max_memory" name="memory" min="1" step="1" value="{{ instance.config_memory }}" aria-describedby="{{ prefix }}memory-help">
+                    <div class="col-sm-4">
+                        <label class="form-label small mb-1" for="{{ prefix }}max_memory">{% trans "Maximum" %}</label>
+                        {% memory_field "memory" instance.config_memory prefix|add:"max_memory" prefix|add:"memory-help" %}
                     </div>
                     <div class="col-12 col-sm-auto ms-sm-auto">
                         <button type="submit" class="btn btn-primary resize-act" name="resizevm_mem">{% trans "Resize memory" %}</button>

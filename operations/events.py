@@ -45,7 +45,7 @@ GROUPS = [
         "vm.no_restart": Event(51, _("VM could not start on another host"), _("It is to, but no other host has its disks and networks. Asked every 15 minutes."), WARNING, True),
         "host.bmc": Event(52, _("BMC does not answer"), _("Or refuses the login. Without it the panel cannot make sure that a lost host is off. Asked every half hour."), WARNING, True),
         "host.rescue": Event(50, _("VMs of a lost host started elsewhere, or not"), _("What the panel did when a host was lost, and why it did nothing."), CRITICAL, True),
-        "host.saving": Event(47, _("Power saving needs a look"), _("A host did not shut down, did not start again, or its VMs did not come back."), WARNING, True),
+        "host.saving": Event(47, _("Power saving needs a look"), _("A VM of a power saving group did not shut down, or did not start again."), WARNING, True),
         "cluster.patched": Event(25, _("Patching a cluster's hosts ended or stopped"), _("A round of Rolling maintenance that goes by itself."), WARNING, True),
         "ups.battery": Event(26, _("UPS runs on battery"), _("And when mains power is back."), CRITICAL, True),
         "ups.shutdown": Event(27, _("Shutting down for a power cut"), _("The battery is running out: the VMs of a host are shut down."), CRITICAL, True),

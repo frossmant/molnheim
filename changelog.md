@@ -8,6 +8,9 @@
 - See how much room a host has for a new VM while you choose its size, and which other hosts have more. Hosts show the memory that is kept for their redundancy group, and a group lists its VMs and says how many more it takes.
 - Make a VM in five steps instead of ten. A new one starts with 2 vCPUs and 4 GiB. Another machine type, templates and XML are behind a link.
 - See for each service check how it answered on each of the last 30 days, also through Prometheus and the API.
+- Take Small, Medium or Large as the size of a new VM without making flavors first, and give memory in GiB when you resize, clone or import one.
+- See the IP address, operating system, last backup and groups of a VM beside its screen.
+- Be told in the corner only of the panel's own jobs that failed.
 - The Balance page shows its settings in short, and they open at the side. The forms of the inventory for organizations, sites and VM groups do too.
 - Choose the redundancy group when you make, clone or import a VM. A group keeps room for all its VMs on every host, also for those that are off, and a VM outside it that would take the room is refused.
 - Make sure through the BMC of a lost host that it is off before its VMs start on another.
@@ -37,9 +40,7 @@
 - Set the mail server in the panel or in `.env`, without encryption, with STARTTLS or with TLS, and send a test.
 - Check a web page, a port or a certificate in a VM, and tell when it fails and when it is back.
 - Mail last month's usage report on the first of each month, and read it through the API.
-- Make power saving groups: VMs with their own quiet time, in which they move together so that hosts can be shut down, or are shut down and started again afterwards.
-- Show what power saving saved in hours, kWh and money.
-- Show a sleeping host as sleeping, and mark backups planned while it sleeps in The week ahead.
+- Make power saving groups: VMs that are shut down at a quiet time, such as at night, and started again afterwards. A moon marks them in the inventory and the VM list.
 - Replace a host's changed key in its form, with the old and the new one side by side.
 - Import from VMware from the New VM menu and from a file in a storage pool.
 - Encrypt the stored passwords of hosts, BMCs, patch servers and notification targets.

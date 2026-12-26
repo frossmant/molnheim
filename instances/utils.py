@@ -2,6 +2,7 @@
 import os
 import random
 import re
+from decimal import Decimal, InvalidOperation
 import string
 import threading
 import weakref
@@ -595,6 +596,19 @@ def vm_states(user, computes, *, resources=False):
                 for domain, stats in getattr(vms, "records", ())
             }
     return result
+
+
+def in_mib(data, name):
+    """The memory in a form's field, as whole MiB in digits: its unit is in the field name_unit, MiB without one. What is no such amount comes back as it is, or
+    empty, for the form's own check to refuse."""
+    text, times = data.get(name, ""), {"GB": 1024, "TB": 1048576}.get(data.get(f"{name}_unit"))
+    if not times:
+        return text
+    try:
+        amount = Decimal(text) * times
+    except InvalidOperation:
+        return ""
+    return str(int(amount)) if amount.is_finite() and amount == int(amount) else ""
 
 
 def migration_target(compute):

@@ -154,3 +154,17 @@
         });
     }
 })();
+// what is folded in under "When something fails", in one line
+(() => {
+    const box = document.querySelector('[data-fails]'), form = box?.closest('form'), short = box?.querySelector('[data-fails-short]');
+    if (!box) return;
+    const lower = text => text.charAt(0).toLocaleLowerCase() + text.slice(1);
+    const draw = () => {
+        const {on_crash, on_hang, lost_after, failback} = form.elements, says = select => select.selectedOptions[0].text;
+        short.textContent = [form.querySelector(`label[for=${on_crash.id}]`).textContent + ': ' + lower(says(on_crash)), form.querySelector(`label[for=${on_hang.id}]`).textContent + ': ' + lower(says(on_hang)),
+            short.dataset.lost.replace('%(minutes)s', lost_after.value), failback.checked && short.dataset.back].filter(Boolean).join(' · ');
+    };
+    form.addEventListener('change', draw);
+    box.addEventListener('invalid', () => { box.open = true; }, true);  // a wrong number is not hidden
+    draw();
+})();

@@ -40,6 +40,7 @@ from vrtManager.create import wvmCreate
 from .forms import GUEST_PROFILES
 from .jobs import CreateInstance, _import_names
 from .own_vm import default_machine, own_params
+from .utils import in_mib
 
 ENDINGS = (".ova", ".ovf", ".vmdk")
 LOOK = 90  # seconds
@@ -403,12 +404,12 @@ def import_vm(request, compute_id=None):
             free = {name: pool.info()[3] for name, (pool, _folder) in conn.file_pools().items() if not managed_pool(compute, name)}
             pools = sorted(free, key=lambda name: (-free[name], name))  # the emptiest first
             networks = sorted(conn.get_networks())
-            form = ImportForm(request.POST if "import" in request.POST else None, pools=pools, networks=networks, firmwares=firmwares, cards=found["cards"] or [""],
+            form = ImportForm({**request.POST.dict(), "memory": in_mib(request.POST, "memory"), "memory_unit": ""} if "import" in request.POST else None, pools=pools, networks=networks, firmwares=firmwares, cards=found["cards"] or [""],
                               initial={**{key: found[key] for key in ("name", "vcpu", "memory")}, "guest_profile": found["profile"],
                                        "firmware": wanted if wanted in firmwares else None})
             context.update(form=form, found=found, total=sum(disk["size"] for disk in found["disks"]), lacks=wanted if wanted not in firmwares else "")
             if form.is_valid():
-                op = jobs.submit("instance.import", request.user, {**_params(compute, conn, form.cleaned_data, source, found, form.cards), "redundant": request.POST.get("redundant", "")},
+                op = jobs.submit("instance.import", request.user, {**_params(compute, conn, form.cleaned_data, source, found, form.cards), "redundant": request.POST.get("redundant", ""), "power_group": request.POST.get("power_group", "")[:18]},
                                  request.POST.get("submission_key", ""))
                 jobs.remember_job(request, op)
                 return leave_panel(request, reverse("operations:job", args=[op.pk]))

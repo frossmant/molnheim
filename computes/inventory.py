@@ -4,6 +4,7 @@ from urllib.parse import urlencode
 from django.db.models import Q, prefetch_related_objects
 from django.utils.translation import gettext as _
 
+from . import powersave
 from .models import Cluster, Compute, Datacenter, Organization
 
 
@@ -116,6 +117,7 @@ def tree(request, hosts, rows=(), selected=None, current=None, summarize=False):
                 "pk", "name", "compute_id", "vm_group", "uuid", "is_template", "config_differs", "disk_warning", "agent_issue",
                 "disk_acknowledged", "agent_acknowledged").order_by("name"):
         guests_by_host.setdefault(vm.compute_id, []).append(vm)
+    shut = powersave.closing([vm for part in guests_by_host.values() for vm in part])
     title = [scope.get("customer") or "Default"] if "customer" in scope else []
     title.extend([scope.get("site"), scope.get("cluster")])
     for host in hosts:
@@ -141,6 +143,7 @@ def tree(request, hosts, rows=(), selected=None, current=None, summarize=False):
         logical["count"] += len(members)
         for vm in members:
             node = logical
+            vm.rests = powersave.told(shut[vm.pk]) if vm.pk in shut else ""
             if vm.vm_group:
                 if current and (current.compute_id == host.pk or current.compute.shares_cluster(host)):
                     group_names.add(vm.vm_group)

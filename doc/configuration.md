@@ -342,7 +342,7 @@ A VM may run while its service does not answer. On a VM's overview, **Service ch
 | Port | A TCP connection opens |
 | Certificate | A TLS connection opens, the certificate is trusted and does not end soon |
 
-The panel's worker makes the connection, so the address must be reachable from the panel. A check is tried every five minutes and told after two failures in a row; both can be changed. When a VM is shut off, or its host sleeps, its checks rest and nothing is told. What fails is in **Health → Needs attention**, and goes out as the event **Service does not answer** or **Certificate in a VM ends soon**. **Health → Services** lists all checks with the share of tries answered in 30 days and a strip of these days: green when every try was answered, yellow when some were, red when none was. Point at a day for its numbers. The same is in [Prometheus](#prometheus) and at `services/` in the [API](api.md). Only administrators add and change checks, as they make the panel open an address. Whoever sees the VM's details sees how its checks are.
+The panel's worker makes the connection, so the address must be reachable from the panel. A check is tried every five minutes and told after two failures in a row; both can be changed. When a VM is shut off, or its host switched off, its checks rest and nothing is told. What fails is in **Health → Needs attention**, and goes out as the event **Service does not answer** or **Certificate in a VM ends soon**. **Health → Services** lists all checks with the share of tries answered in 30 days and a strip of these days: green when every try was answered, yellow when some were, red when none was. Point at a day for its numbers. The same is in [Prometheus](#prometheus) and at `services/` in the [API](api.md). Only administrators add and change checks, as they make the panel open an address. Whoever sees the VM's details sees how its checks are.
 
 ### The week ahead
 
@@ -390,7 +390,7 @@ Redundant does not mean that the VM runs on without a gap. When its host crashes
 
 An example with four hosts: `kvm1` and `kvm2` are A, `kvm3` and `kvm4` are B. Both hosts of A may then be lost at once, and their VMs start on `kvm3` and `kvm4`. With three hosts, or when it does not matter which one takes over, choose **Any host**.
 
-**2. Which VMs.** **Only those I add** (default), or **All on these hosts**, also those made or moved there later. When you make, clone or import a VM on a host of a group, its form asks for the **Redundancy group**: the one of the host, or **None**. A VM can be added or taken out in its own settings too, under **Redundancy**, or several at once in the VM list. A VM set to **stay on its host** is never redundant: the panel neither starts it elsewhere nor moves it, for balancing, power saving or a round of patches. You can still migrate it. A **rule by tag** on the Availability page does the same for all VMs with a tag, such as `production`. A VM's own setting goes before a rule, and a rule before the group.
+**2. Which VMs.** **Only those I add** (default), or **All on these hosts**, also those made or moved there later. When you make, clone or import a VM on a host of a group, its form asks for the **Redundancy group**: the one of the host, or **None**. A VM can be added or taken out in its own settings too, under **Redundancy**, or several at once in the VM list. A VM set to **stay on its host** is never redundant: the panel neither starts it elsewhere nor moves it, for balancing or a round of patches. You can still migrate it. A **rule by tag** on the Availability page does the same for all VMs with a tag, such as `production`. A VM's own setting goes before a rule, and a rule before the group.
 
 **3. Room for the VMs.**
 
@@ -401,7 +401,7 @@ An example: two hosts of 64 GiB, and two VMs of 20 GiB in their group. Then 40 G
 
 While you choose the size of a new VM, or of a clone or an import, the form says how much this host still takes, in the group and outside it, and which other hosts have room when it is too much. On the Availability page and on the host's own page, the striped part of a host's memory is free but kept for the group. The group also says for about how many more VMs of its usual size there is room, and lists its VMs.
 
-Only memory is counted, the most each VM may take, not CPU load. A VM of the group has its room whether it runs or not. One outside the group takes room on its own host while it runs, and none elsewhere. So it is checked when it is made and again when it starts. A backup can always be restored, and only starting the restored VM is checked. A start that was allowed keeps its room for two minutes, so two that come at the same time cannot both take the last of it. A group cannot be saved with this choice as long as there is no room for it. While a host of the group is away, in maintenance or asleep, its room is in use and nothing is refused. Power saving leaves enough hosts on. A VM started outside the panel is not stopped: **Health** tells when the room is gone.
+Only memory is counted, the most each VM may take, not CPU load. A VM of the group has its room whether it runs or not. One outside the group takes room on its own host while it runs, and none elsewhere. So it is checked when it is made and again when it starts. A backup can always be restored, and only starting the restored VM is checked. A start that was allowed keeps its room for two minutes, so two that come at the same time cannot both take the last of it. A group cannot be saved with this choice as long as there is no room for it. While a host of the group is away or in maintenance, its room is in use and nothing is refused. A VM started outside the panel is not stopped: **Health** tells when the room is gone.
 
 To keep room, every host needs an equal: another of the group with as many CPUs and the same memory, which can take all that it carried. Two hosts of 2 TiB and two of 4 TiB will do; two of 2 TiB and one of 4 TiB will not. A difference of up to 2% of the memory counts as equal, as the firmware keeps a part. **Health → Needs attention** tells when an equal is gone.
 
@@ -422,7 +422,6 @@ A VM that is **frozen**, such as one that shows a blue screen, has not crashed f
 **A DR site.** A group with sides can have a third one, **C**, for disaster recovery. It only takes redundant VMs that were lost, or crashed, and that neither A nor B can start:
 
 * No VM is balanced to it, moved there when a host is emptied for maintenance or patches, or offered it when it is new. If A and B have no room for planned work, the VM stays where it is and the panel says so. A VM that runs on C is balanced back to A or B. You can still migrate one there by hand.
-* Power saving never shuts its hosts down.
 * **It needs the same shared storage.** The panel copies no disks to it. If the storage is lost with A and B, C has nothing to start: for that you need storage that replicates itself, or [copies of your backups](backups.md).
 * When A and B are **both** lost, the panel tells you, and you start the VMs from the page of each lost host. **Start the VMs on the DR site by itself when A and B are both lost** leaves that to the panel. It then still makes sure through their BMCs that the hosts are off, and switches off those that are on. Turn it on only if a cut network between the sites cannot look like a loss of both, or if that is what you want then too.
 * Whether C has room for A and B together is shown, but nothing is refused for it.
@@ -456,7 +455,7 @@ A badge by the VM's name shows administrators where it stands: **Redundant**, **
 | **Only on some hosts or sides** | Software licensed for certain hosts | Refused on any other: the VM neither starts nor moves there. If it has no other host, it waits for its own |
 | **Never on some hosts or sides** | A test VM kept off two large hosts | Refused there |
 
-Use **Preferably** where you can: **Only** and **Never** can leave a VM off when hosts are lost. Balancing moves VMs to where the rules want them. Maintenance, power saving and the start after a failure follow them, and a new VM can join a rule when its host is chosen. **Health → Needs attention** lists what is not where it should be. A rule moves no VM by itself.
+Use **Preferably** where you can: **Only** and **Never** can leave a VM off when hosts are lost. Balancing moves VMs to where the rules want them. Maintenance and the start after a failure follow them, and a new VM can join a rule when its host is chosen. **Health → Needs attention** lists what is not where it should be. A rule moves no VM by itself.
 
 **Automatic balancing** is on the cluster's Balance page, and off at first. The worker checks every five minutes and submits its moves as jobs under the administrator who turned it on.
 
@@ -466,27 +465,14 @@ Use **Preferably** where you can: **Only** and **Never** can leave a VM off when
 
 #### Power saving
 
-**More → Power saving** on a cluster's page holds its **power saving groups**: VMs with a quiet time. **New power saving group** opens at the side of the page. There is none at first, and then every VM and host stays on. A group has:
+**More → Power saving** on a cluster's page holds its **power saving groups**: VMs that are shut down at a quiet time and started again afterwards, such as test machines. **New power saving group** opens at the side of the page. A group has a quiet time (from, until, and the evenings on which it begins) and its VMs. You choose them there, when you make, clone or import a VM, or in a VM's settings under **Power saving group**. A VM is in one group at a time.
 
-* **A quiet time**: from, until, and the evenings on which it begins. A VM in no group has none.
-* **What its VMs do then.** **Move together**: they run on, live on fewer hosts, and come back afterwards. **Shut down**: the guests are asked to shut down, and are started again afterwards. That suits test machines.
-* **Its VMs**: those you add, here or in the VM's settings under **Power saving group**. A group whose VMs move together can take **All of the cluster** instead, except those in another group. A VM is in one group at a time.
+* The guests are asked to shut down. Nothing is forced: one that is still on after 20 minutes runs on, and the event **Power saving needs a look** is sent.
+* Afterwards only what the group shut down is started again. A VM that was off before stays off, and one that you start meanwhile is left alone.
+* Nothing is shut down for less than 30 minutes. A VM whose host is away or in maintenance is started when the host is back.
+* When you remove a group, or turn it off, what it has shut down is started again.
 
-A group that shuts down starts afterwards only what it shut down. A VM that was off before stays off, and one that you start meanwhile is left alone. Nothing is forced: a guest that is still on 20 minutes after it was asked runs on, and the event **Power saving needs a look** is sent. Nothing is shut down for less than 30 minutes. When you remove a group, what it has shut down is started again.
-
-**Hosts.** A host left with nothing that has to run is shut down, one after another, and switched on when the quiet time of what belongs on it is over. **Edit** beside **Hosts with nothing to run** says how many hosts always stay on, or leaves all on. A host goes only when:
-
-- every VM that runs on it is in a group that moves together and is quiet now, so a VM in no group keeps its host on;
-- it has a BMC address, and the BMC answers, so that the panel can switch it on again;
-- these VMs can move live to other hosts, which stay under 80% of their memory, also with the VMs of a group that start there again;
-- no other VM that is shut off on it is to be started meanwhile, by a schedule or because it starts with the host;
-- at least 90 minutes of the quiet time are left, and no host of the cluster is in maintenance or silent.
-
-The host is in maintenance while it is off. It is switched on earlier, and stays on that night, when another host of the cluster gets almost full or does not answer, or when you press **Switch the hosts on now**. If a host does not start, the panel tries again every 15 minutes and sends the event **Power saving needs a look**. While a single host is on, nothing takes its VMs if it fails. VMs that are shut off on a sleeping host are not backed up that night. **Jobs → The week ahead** marks the backups this concerns.
-
-Lists and the inventory show such a host as off to save power, not as a fault. The Power saving page tells how many hours the hosts were off, and about how many kWh that saved. The watts are those of the host's own sensors on the day before, or what you write under **Watts of a host**. A price of a kWh gives the amount. The little a host draws while it is off is not counted.
-
-A cluster that had one quiet time before has a group **All VMs** with it now.
+A moon marks these VMs in the inventory and in the VM list, with the time until which they are off. The list can show the group in a column, under **Display**, and filter by it. The hosts stay on.
 
 #### Switching a host off and on
 
@@ -631,7 +617,7 @@ Administrators can open **Manage** on a VM to save notes, compare the next boot 
 
 Choose **Use as a template** on a powered-off VM to open its template switch in **Settings → Options**. Turning it on disables autostart and prevents starting that VM. Clone it first if you need to keep the original available. Select a template on the dashboard or after choosing a host in **New VM**. Review its inherited configuration and disk names before cloning. Host devices stay with the original VM.
 
-For a new configuration, choose a machine type, enter a name, then step through size, disks, networks, installation media, host devices and advanced options. Additional new disks share the primary disk’s pool. Review the settings before submitting. Administrators manage size presets under **Flavors** in the sidebar.
+For a new configuration, enter the name and size, then the disk, network and installation media, then options such as firmware and host devices. **Another machine type, a template or XML** is a link above the form. Additional new disks share the primary disk’s pool. Review the settings before submitting. Small, Medium and Large are offered as sizes until the cluster has flavors of its own, which administrators keep on the cluster's page under **More → Templates**.
 
 The VM header contains the power controls. **Power** groups forced actions, which require confirmation. **Access** opens a console inline or in a separate window. **Migrate** opens the destination and storage choices directly. The disk and network tabs include filters for hosts with multiple devices.
 

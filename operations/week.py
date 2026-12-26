@@ -45,9 +45,9 @@ def _took(policy):
 def planned(start, days):
     """[{kind, title, note, start, end, url, vms: ids, target}] from start on."""
     from appsettings.models import PanelBackup
-    from computes.models import Compute, PowerGroup
+    from computes.models import PowerGroup
     from computes.powersave import address, quiet
-    from instances.models import Instance, PowerSchedule, SnapshotPolicy, VMSample
+    from instances.models import Instance, PowerSchedule, SnapshotPolicy
     from patches.models import PatchPlan
     from vmbackups.models import BackupPolicy
 
@@ -81,16 +81,11 @@ def planned(start, days):
         for day in range(DAYS if row.daily else 1):
             add("power", words.get(row.action, row.action), row.instance.name, row.due + timedelta(days=day), SHORT, reverse("instances:instance", args=[row.instance_id]), [row.instance])
     for row in PowerGroup.objects.filter(enabled=True, removed=False).select_related("cluster"):
-        members, off = [host for host in Compute.objects.prefetch_related("tags") if row.cluster.contains(host)], row.action == PowerGroup.OFF
-        if not off and len(members) < 2:
-            continue
-        # a VM that has not run for a day is shut off: it does not move, and its backups are skipped while its host is off
-        idle = row.vms.filter(is_template=False) if off else Instance.objects.filter(compute__in=members, is_template=False).exclude(
-            pk__in=VMSample.objects.filter(at__gte=timezone.now() - timedelta(days=1), cpu__isnull=False).values("instance"))
+        vms = row.vms.filter(is_template=False)  # a backup of one that is off is made without its guest agent
         for day in days:
             if str(day.weekday()) in row.weekdays:
                 begins, ends = quiet(row, day)
-                add("saving", _("Power saving"), f"{row.starts} {row.name}", begins, ends - begins, address(row.cluster), idle)
+                add("saving", _("Power saving"), f"{row.starts} {row.name}", begins, ends - begins, address(row.cluster), vms)
     own = PanelBackup.objects.filter(pk=1).first() or PanelBackup()
     if own.enabled and PanelBackup.scheduling_allowed():
         for day in days:

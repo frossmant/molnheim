@@ -60,7 +60,7 @@ def activity(request):
             for item in shared:
                 item["name"] = names.get(item["resource"])
         recent = recent.filter(user=user)
-    finished = list(recent.exclude(kind="panel.maintenance", state=Operation.SUCCEEDED)[:100])
+    finished = list(recent.exclude(user=None, state=Operation.SUCCEEDED)[:100])  # of what the panel does by itself, only what failed
     running = list(active.order_by("created_at")[:10])
     for op in finished + failures + running:
         op.display = shown_label(op, user)

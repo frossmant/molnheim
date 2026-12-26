@@ -233,8 +233,15 @@ def vm_list_context(request, instances, states_url, vm_states):
         vm.usage_now = now.get(vm.pk)
         vm.activity = activities.get(str(vm.uuid))
         vm.last_backup = backed_up.get(vm.uuid)
-    restart_states = []
+    shut = powersave.closing(instances)
+    for vm in instances:
+        vm.power_shut = shut.get(vm.pk)
+    restart_states, power_groups = [], []
     if request.user.is_superuser:
+        named = PowerGroup.objects.filter(removed=False).in_bulk({vm.power_group_id for vm in instances} - {None})
+        for vm in instances:
+            vm.power_named = named.get(vm.power_group_id)
+        power_groups = sorted(named.values(), key=lambda group: group.name.casefold())
         from computes import availability
 
         stands = availability.standing(instances)
@@ -244,7 +251,7 @@ def vm_list_context(request, instances, states_url, vm_states):
         restart_states = [(state, availability.called(state)) for state in (availability.READY, availability.LOOK, availability.STAYS, availability.OFF)
                           if state in stands.values()]
     return {
-        "restart_states": restart_states if len(restart_states) > 1 else [],
+        "power_groups": power_groups, "restart_states": restart_states if len(restart_states) > 1 else [],
         "instances": instances,
         "states": [label for label, _color in STATES.values()] + [UNKNOWN[0]],
         "tags": Tag.counts(instances),
@@ -296,6 +303,8 @@ def states(request):
         result["warnings"] = {f"{host}:{uuid}": warning for host, uuid, warning in
                               Instance.objects.filter(compute__in=computes, disk_acknowledged=False).exclude(disk_warning="").values_list(
                                   "compute_id", "uuid", "disk_warning")}
+        rest = powersave.closing(Instance.objects.filter(compute__in=computes, is_template=False))
+        result["rests"] = {f"{vm.compute_id}:{vm.uuid}": powersave.told(rest[vm.pk]) for vm in Instance.objects.filter(pk__in=rest)}
         result["differs"] = [f"{host}:{uuid}" for host, uuid in Instance.objects.filter(
             compute__in=computes, config_differs=True).values_list("compute_id", "uuid")]
     if request.GET.get("counts") == "1":
@@ -614,9 +623,9 @@ def _instance_page(request, pk, instance, compute, restart_context=None):
     answer = focus.answers([compute]).get(instance.pk) if request.user.is_superuser else None
     follows = bool(answer) and answer.on
     restart_state = restart_copy.state(instance) if request.user.is_superuser and not instance.is_template and follows else []
-    power_groups = list(PowerGroup.objects.filter(cluster=Cluster.of(compute), removed=False)) if request.user.is_superuser and not instance.is_template else []
+    power_groups = powersave.groups_of(Cluster.of(compute)) if request.user.is_superuser and not instance.is_template else []
     return render(request, "instance.html", {
-        "power_groups": power_groups, "power_all": next((row for row in power_groups if row.everyone), None), "power_shut": powersave.shut(instance),
+        "power_groups": power_groups, "power_shut": powersave.closing([instance]).get(instance.pk),
         "power_url": powersave.address(power_groups[0].cluster) if power_groups else "", "profile": profile, "cloud_text": cloud_text,
         "cloud_templates": templates, "cloud_texts": {row.pk: cloudinit.fill(row.data, instance.name, instance.name) for row in templates},
         "show_snapshot_warning": show_snapshot_warning,
@@ -627,6 +636,7 @@ def _instance_page(request, pk, instance, compute, restart_context=None):
         **fleet_tree.detail(request, compute, instance),
         "instance": instance,
         "backups": backups,
+        "last_backup": last_backups([instance.uuid]).get(instance.uuid),
         "compute": compute,
         "computes": computes,
         "users": users,
@@ -1423,7 +1433,7 @@ def set_remote_restart(request, pk):
 def set_power_group(request, pk):
     """The quiet time of the VM (computes.powersave)."""
     instance, key = get_instance(request.user, pk), request.POST.get("power_group", "")
-    group = next((row for row in PowerGroup.objects.filter(cluster=Cluster.of(instance.compute), removed=False, everyone=False) if str(row.pk) == key), None)
+    group = next((row for row in PowerGroup.objects.filter(cluster=Cluster.of(instance.compute), removed=False) if str(row.pk) == key), None)
     if key and group is None or instance.is_template:
         messages.error(request, _("Choose a power saving group of the VM's cluster."))
     elif instance.power_group_id != (group and group.pk):

@@ -469,7 +469,7 @@ def periodic():
             "power.order.run": "Read the UPSes, and stop or start VMs for a power cut",
             "patches.plans.run": "Check planned installations of patches",
             "computes.patch_rounds.run": "Go on with rounds of patching hosts",
-            "computes.powersave.run": "Switch spare hosts off and on",
+            "computes.powersave.run": "Shut down and start the VMs of power saving groups",
             "vmbackups.extras.run": "Test restores and copy backups",
             "vmbackups.schedule.run_schedules": "Check backup schedules and retention",
         }.get(f"{task.__module__}.{task.__name__}", task.__name__)

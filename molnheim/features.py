@@ -44,7 +44,7 @@ ADMIN = names("accounts", "user_instance_create user_instance_update user_instan
 """) | names("instances", """
     flavors flavor_create flavor_delete bulk_tag bulk_restart bulk_owner add_owner set_remote_restart set_power_group set_protected set_expiry set_disk_limit set_tags
 """) | set("""
-    appsettings computes balance auto_balance power_groups power_group power_saving availability add_host overview
+    appsettings computes balance auto_balance power_groups power_group availability add_host overview
     compute_diagnostics host_room compute_sensor host_failure host_power compute_update compute_delete compute_maintenance compute_graph compute_capacity
     instances bulk_migrate nodedevs storages volumes storage download_volume networks network interfaces
     interface nwfilters nwfilter virtsecrets machines buses

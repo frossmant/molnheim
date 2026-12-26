@@ -20,23 +20,26 @@
         if (!unsaved()?.any()) return then();
         askUnsaved(dialog, () => { unsaved()?.forget(); then(); }, () => shown().contentWindow.focus());
     }
+    // What a page in a frame asks for is done once its own script has ended: Safari leads the page beneath nowhere, and leaves
+    // the panel open and empty, when that is asked for from a frame that is gone.
+    const later = work => event => setTimeout(work, 0, event);
     function made(title) {
         const frame = document.createElement('iframe');
         frame.title = title;
-        frame.addEventListener('panel-close', event => event.detail?.discard ? close() : bootstrap.Modal.getInstance(dialog)?.hide());
-        frame.addEventListener('panel-back', () => {
+        frame.addEventListener('panel-close', later(event => event.detail?.discard ? close() : bootstrap.Modal.getInstance(dialog)?.hide()));
+        frame.addEventListener('panel-back', later(() => {
             trail.pop();
             if (trail.length) pages(title, trail.at(-1));
             else close();
-        });
+        }));
         frame.addEventListener('panel-changed', () => { loads = 2; });  // saved without a form sent (autosave.js)
-        frame.addEventListener('panel-saved', event => {
+        frame.addEventListener('panel-saved', later(event => {
             loads = 2;
             if (!event.detail?.goto) return close();
             body.setAttribute('aria-busy', 'true');
             frame.remove();
             location.assign(event.detail.goto);
-        });
+        }));
         return frame;
     }
     // a frame of pages that lead to each other; address: the one it is sent to

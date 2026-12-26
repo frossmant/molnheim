@@ -4,6 +4,7 @@
 
 ### Fixes
 
+- In Safari, the form at the side closes when it is saved, and the page shows what was saved.
 - Save the general settings of a VM with one button, whatever you changed in them.
 - With several organizations, sites or clusters on the dashboard, only the graphs of those with a problem are open. Those you open stay open.
 - A host's page shows the storage pool with its VMs' disks first.

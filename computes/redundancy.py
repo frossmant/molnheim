@@ -293,16 +293,18 @@ def edit(request, pk):
                 _keep(request, cluster, others, f"delete redundancy group {was}")
                 messages.success(request, _("The redundancy group is removed. The VMs on its hosts are no longer redundant."))
                 return _back(cluster)
+            had = group.get("behaviour") or {}
             group, picked = _sent(group, request.POST, free), {int(value) for value in request.POST.getlist("vm") if value.isdecimal() and len(value) < 19}
             new = _read(request.POST, free)
             group["behaviour"] = new["behaviour"]
             if new["name"] in {other["name"] for other in others}:
                 raise ValidationError(_("Another redundancy group has this name."))
             by_pk = {host.pk: host.name for host in hosts}
-            said = f"redundancy group {new['name']} ({new['mode']}): " + " | ".join(
+            said = f'redundancy group "{new["name"]}": ' + " | ".join(
                 f"{called} {', '.join(by_pk[key] for key in side['hosts'])}" for called, side in zip(SIDES, new["sides"]))
-            said += "".join(f", {name.replace('_', ' ')}: {value}" for name, value in [
-                ("VMs", "all" if new["everyone"] else len(picked)), ("keep room", new["room"]), *new["behaviour"].items()])
+            said += "".join(f", {name.replace('_', ' ')}: {({True: 'yes', False: 'no'}[value] if isinstance(value, bool) else value)}" for name, value in [
+                ("mode", new["mode"]), ("VMs", "all" if new["everyone"] else len(picked)), ("keep room", bool(new["room"])),
+                *((name, value) for name, value in new["behaviour"].items() if had.get(name) != value)])
             renamed = {label(before, side): label(new, side) for side in range(min(len(before["sides"]), len(new["sides"])))} if before else None
             _keep(request, cluster, [new if other is before else other for other in cluster.redundancy] if before else [*others, new], said, new, renamed,
                   None if new["everyone"] else picked)

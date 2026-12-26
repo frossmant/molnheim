@@ -40,6 +40,21 @@ docker compose up -d --wait
 
 Ensure the panel user can read the mounted archive. Keep a copy off the Docker host. See [restore and rollback](upgrading.md#restore-and-rollback).
 
+### Second place
+
+The backups lie on the panel's own machine. Under **Second place** on the same page an administrator chooses a backup target: the newest backup is copied there within a minute, and each new one after it was made. As many are kept as beside the panel. Choose a target on another machine.
+
+A backup holds the keys to all hosts, so each copy is encrypted with a password you choose. **Write it down outside the panel**: without it nobody can open the copies. A copy that fails is tried again every hour, and is told as a failed backup.
+
+A copy is `molnheim-panel-<date>-<time>.tar.gz.enc` in the target's folder. Any machine with OpenSSL opens it, and asks for the password:
+
+```bash
+openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -md sha256 \
+  -in molnheim-panel-20261226-031500.tar.gz.enc -out restore.tar.gz
+```
+
+`restore.tar.gz` is what `molnheim restore` takes, as [above](#panel-backups). With PostgreSQL, unpack it and restore its `db.pgdump` as [described here](upgrading.md#restoring-a-postgresql-database).
+
 ### Off-site copy
 
 `molnheim-offsite.timer` copies the backups every day at 03:45 with [restic](https://restic.net) over SFTP to another server, encrypted with a password that only you and the panel's host hold, and keeps 7 daily, 4 weekly and 6 monthly copies there. It runs on the panel's host as root, also with Docker. It fails, and `journalctl -u molnheim-offsite` says why, when the newest backup is older than 26 hours or the copy does not finish.

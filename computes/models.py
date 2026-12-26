@@ -273,6 +273,7 @@ class Compute(Model):
     # VMs starts there, and Balance leaves it out; Bulk Migrate empties it, and
     # it is ready once none of its VMs runs (refuse_new_vms, refuse_start);
     # since when: the host's bulk migrations from then on are its own
+    drills = JSONField(default=list, editable=False)  # [{at, good, vm, target, seconds, why}] of failovers tried on it, the newest first (computes.drills)
     maintenance_since = DateTimeField(null=True, blank=True, editable=False)
     datacenter = CharField(max_length=80, blank=True, null=True, editable=False)
     customer = CharField(max_length=80, blank=True, default="", editable=False)

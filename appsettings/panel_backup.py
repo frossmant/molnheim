@@ -4,6 +4,7 @@ import os
 import re
 import shutil
 
+from django.core.exceptions import PermissionDenied
 from django.core.management.base import CommandError
 from django.http import Http404
 
@@ -26,6 +27,7 @@ from operations import jobs
 from operations.models import Operation
 from computes.models import Compute
 from operations.utils import say, words
+from vmbackups.models import BackupTarget
 
 from .models import PanelBackup
 
@@ -79,12 +81,47 @@ def trouble():
         return schedule.tested["wrong"]
     if not PanelBackup.scheduling_allowed() or schedule and not schedule.enabled:
         return []  # it is backed up in another way, or not on purpose
+    if schedule and schedule.copy.get("error") and timezone.now().timestamp() - schedule.copy.get("at", schedule.copy.get("since", 0)) > LATE.total_seconds():
+        return say(gettext_noop("The panel's backup was not copied to its second place for two days:")) + schedule.copy["error"]
     newest = installation(settings.BASE_DIR).get("backup")
     if newest and timezone.now() - newest > LATE:
         return say(gettext_noop("The panel's newest backup is more than two days old."))
     if not newest and Compute.objects.filter(instance__created__lt=timezone.now() - LATE).exists():
         return say(gettext_noop("The panel was never backed up."))
     return []
+
+
+def second_place():
+    """Whether the newest backups are copied elsewhere too."""
+    schedule = PanelBackup.objects.filter(pk=1).first()
+    return bool(schedule and schedule.copy.get("target"))
+
+
+class CopyForm(forms.Form):
+    target = forms.ModelChoiceField(BackupTarget.objects.order_by("name"), label=_("Backup target"), required=False, empty_label=_("None"),
+                                    help_text=_("Choose one on another machine than the panel."))
+    password = forms.CharField(label=_("Password"), required=False, min_length=12, max_length=200, strip=False, widget=forms.PasswordInput(render_value=False, attrs={"autocomplete": "new-password"}),
+                               help_text=_("Write it down outside the panel: without it nobody can open the copies. Empty keeps the one that is set."))
+
+    def __init__(self, *args, schedule, **kwargs):
+        super().__init__(*args, initial={"target": schedule.copy.get("target")}, **kwargs)
+        self.schedule = schedule
+
+    def clean(self):
+        data = super().clean()
+        if data.get("target") and not data.get("password") and not self.schedule.copy_password and "password" not in self.errors:
+            self.add_error("password", _("Choose a password: the backup holds the keys to all hosts."))
+        return data
+
+    def save(self):
+        row, target = self.schedule, self.cleaned_data["target"]
+        if password := self.cleaned_data["password"]:
+            row.copy_password = password
+        if not target:
+            row.copy, row.copy_password = {}, ""
+        elif password or target.pk != row.copy.get("target"):  # the newest goes there anew
+            row.copy = {"target": target.pk, "since": timezone.now().timestamp()}
+        row.save(update_fields=["copy", "copy_password"])
 
 
 class ScheduleForm(forms.ModelForm):
@@ -114,7 +151,16 @@ def panel_backup(request):
                 row.requested, row.job_id = True, op.pk
                 row.save(update_fields=["requested", "job_id"])
         return redirect("vmbackups:panel")
-    form = ScheduleForm(request.POST if request.method == "POST" else None, instance=schedule)
+    copying = CopyForm(request.POST if "copy" in request.POST else None, schedule=schedule, prefix="copy")
+    if "copy" in request.POST:
+        if not request.user.is_superuser:  # it goes to a host, with the keys to all of them
+            raise PermissionDenied
+        if copying.is_valid():
+            with audit(request, None, "Molnheim", f"second place of the backups: {copying.cleaned_data['target'] or 'none'}"):
+                copying.save()
+            messages.success(request, _("Saved: %(settings)s") % {"settings": _("Second place")})
+            return redirect("vmbackups:panel")
+    form = ScheduleForm(request.POST if request.method == "POST" and "copy" not in request.POST else None, instance=schedule)
     if available and form.is_valid():
         with audit(request, None, "Molnheim", f"Daily backup {schedule.enabled} {schedule.daily}"):
             schedule.save(update_fields=["enabled", "daily"])
@@ -123,6 +169,7 @@ def panel_backup(request):
     return render(request, "panel_backup.html", {
         "backup_job": Operation.objects.filter(pk=schedule.job_id, kind="panel.backup").first(),
         "form": form, "schedule": schedule, "available": available, "zone": settings.TIME_ZONE,
+        "copying": copying if request.user.is_superuser else None, "copied": schedule.copy, "copied_at": timezone.datetime.fromtimestamp(schedule.copy["at"], timezone.get_current_timezone()) if schedule.copy.get("at") else None,
         "archives": archives(), "tested": schedule.tested, "tested_at": timezone.datetime.fromtimestamp(schedule.tested["at"], timezone.get_current_timezone()) if schedule.tested else None,
         "latest": installation(settings.BASE_DIR).get("backup"),
         "keep": os.environ.get("MOLNHEIM_DAILY_BACKUP_KEEP", "7"),

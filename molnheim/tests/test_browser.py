@@ -832,6 +832,7 @@ class BrowserTests(StaticLiveServerTestCase):
         self.assertEqual(page.frames[1].evaluate("[...document.querySelectorAll('nav.molnheim-nav, .fleet-tree')].map(e => e.outerHTML.slice(0, 200))"), [])
         self.assertEqual({key: value for key, value in page.evaluate(CHECK).items() if value}, {})
         page.frames[1].evaluate("location.hash = '#options'")
+        self.assertTrue(frame.locator("[data-save-bar] button").is_disabled())  # nothing is changed yet
         frame.locator("#options-title").fill("Shown beside the list")
         frame.locator("[data-save-bar] button").click()
         frame.locator("#settings-dialog #messages .alert").wait_for()  # saved, and said in the panel

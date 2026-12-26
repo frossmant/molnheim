@@ -4,6 +4,12 @@
 
 ### Fixes
 
+- The panel's own backup can be copied into a backup target too, encrypted with a password of yours, so that it is not lost with the panel's machine.
+- The panel checks the readiness of each cluster every week and tells what is no longer in order. The page shows the commands that put things right, and asks about shared disks at once.
+- Failovers that were tried for real are kept with their host, and shown on **Readiness** and in the recovery plan.
+- Disks of VMs that are being made count against the storage limit of the resource pool.
+- **Save** in a VM's general settings also notices what was typed while the page was still loading.
+- Where a VM is given more memory or vCPUs stands what is left of its VM group's share.
 - **Availability → Readiness** checks with one button whether a cluster is ready to lose a host or the power: hosts, BMCs, clocks, shared disks, UPSes and backups. It lists what to fix first and changes nothing.
 - Each backup of the panel is tested right after it is made: it opens, belongs to this version, and its key reads the passwords in it. **Health** tells when it would not do, or when there is no new one.
 - Two VMs that are made at the same moment both count in the resource pool, so that they cannot take the same room.

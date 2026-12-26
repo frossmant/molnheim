@@ -5,7 +5,7 @@
 <td>{{ host.address }}{% if host.login %}<small>{% trans "Login" %}: {{ host.login }}</small>{% endif %}</td>
 <td>{% if host.bmc_address %}{{ host.bmc_address }}{% if host.bmc_login %}<small>{% trans "Login" %}: {{ host.bmc_login }}</small>{% endif %}{% else %}{% trans "None" %}{% endif %}</td>
 <td>{{ host.group_name|default:_("None") }}</td>
-<td>{% if host.takers %}{{ host.takers|join:", " }}<small>{% if host.by_itself %}{% blocktrans count counter=host.minutes %}By itself after {{ counter }} minute{% plural %}By itself after {{ counter }} minutes{% endblocktrans %}{% else %}{% trans "You start them: the panel cannot switch the host off" %}{% endif %}</small>{% else %}{% trans "No other host" %}{% endif %}</td></tr>{% endfor %}</tbody></table></section>
+<td>{% if host.takers %}{{ host.takers|join:", " }}<small>{% if host.by_itself %}{% blocktrans count counter=host.minutes %}By itself after {{ counter }} minute{% plural %}By itself after {{ counter }} minutes{% endblocktrans %}{% else %}{% trans "You start them: the panel cannot switch the host off" %}{% endif %}</small>{% if host.tried %}<small>{{ host.tried }}</small>{% endif %}{% else %}{% trans "No other host" %}{% endif %}</td></tr>{% endfor %}</tbody></table></section>
 
 <section class="plan-part"><h2>{% trans "Everything was off" %}</h2>
 <ol><li>{% trans "Switch the network and the storage on, and wait until the storage answers." %}</li>

@@ -41,6 +41,14 @@
     </section>
   </div>
 </div>
+{% if copying %}<section class="card card-body mt-3" id="second-place">
+  <h2 class="h5">{% trans "Second place" %}</h2>
+  <p>{% trans "The backups lie on the panel's own machine. Copied into a backup target too, they are there when that machine is lost. A copy is encrypted with your password, and openssl opens it without the panel." %}</p>
+  {% if copied.target %}<p role="status">{% if copied.error %}<strong class="text-danger">{% trans "Not copied" %}</strong>: {{ copied.error|words }} {% trans "It is tried again every hour." %}{% elif copied_at %}<strong class="text-success">{% trans "Copied" %}</strong> <span class="text-body-secondary">{{ copied_at|when }}</span>{% else %}{% trans "The newest backup is copied within a minute." %}{% endif %}</p>{% endif %}
+  <form method="post"><div class="row g-3">{% csrf_token %}<input type="hidden" name="copy" value="1">
+    <div class="col-md-6">{% bootstrap_field copying.target %}</div><div class="col-md-6">{% bootstrap_field copying.password %}</div></div>
+    <button class="btn btn-primary">{% trans "Save" %}</button></form>
+</section>{% endif %}
 <section class="card mt-3">
   <h2 class="h5 card-header">{% trans "Available backups" %}</h2>
   <ul class="list-group list-group-flush">

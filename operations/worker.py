@@ -455,6 +455,7 @@ def periodic():
             "computes.elsewhere.run": "Look for the disks and networks of VMs on their other hosts",
             "computes.rescue.run": "Start VMs again after a crash or the loss of their host",
             "computes.pool.run": "Count the resource pools of the clusters",
+            "computes.ready.run": "Check whether clusters are ready to lose a host",
             "computes.plan_mail.run": "Mail the recovery plans",
             "computes.lost.run": "Check which VMs fit elsewhere if a host fails",
             "instances.wastebasket.run": "Empty the wastebasket",

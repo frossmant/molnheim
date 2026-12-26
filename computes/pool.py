@@ -2,6 +2,7 @@
 redundancy groups keep free (computes.spare) and what is left to the hosts. As the cluster says (Cluster.account), the panel only tells when more is given
 away than there is, or refuses it, whatever would take it: a VM that is made, cloned, imported, restored, started, moved or given more."""
 import logging
+import os
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -24,6 +25,7 @@ from django.views.decorators.http import require_GET, require_http_methods
 from libvirt import VIR_CONNECT_LIST_DOMAINS_ACTIVE, libvirtError
 from lxml import etree
 
+from accounts.rights import in_vm_group
 from admin.decorators import superuser_only
 from logs.audit import audit
 from molnheim.middleware import same_origin_referer
@@ -85,7 +87,7 @@ def coming():
         uuid, params = op.intent["uuid"], {**op.params.get("fields", {}), **op.params}
         if there.get(uuid) or op.state == Operation.SUCCEEDED and uuid not in there:
             continue  # counted by itself, or gone again
-        found.append({"uuid": uuid, "compute": op.intent["compute"], "size": tuple(op.intent["takes"]), "group": params.get("vm_group") or "", "redundant": params.get("redundant") or ""})
+        found.append({"uuid": uuid, "compute": op.intent["compute"], "size": tuple(op.intent["takes"]), "group": params.get("vm_group") or "", "redundant": params.get("redundant") or "", "disks": op.intent.get("disks") or {}})
     return found
 
 
@@ -261,13 +263,19 @@ def rename_share(cluster, old, new):
 
 def refuse_disks(host, asked):
     """asked: {storage pool: bytes of the new disks, or that disks get more}. Refuses them where the disks of a pool could then grow to more than the cluster allows."""
+    from .focus import members
+
     cluster = Cluster.of(host)
     percent = cluster.account["disk"] if cluster else 0
     asked = {name: size for name, size in asked.items() if size > 0}
     if not percent or not asked or host.status is not True:
         return
+    making, others = coming(), {one.pk for one in members(cluster)}
     for pool in _volumes(host, asked):
-        most = pool["capacity"] * percent / 100
+        most, there, shared = pool["capacity"] * percent / 100, set(pool.get("files", ())), pool["where"] != host.name
+        for vm in making:  # asked for a moment ago; a disk that is made already is in the pool
+            if vm["compute"] == host.pk or shared and vm["compute"] in others:
+                pool["promised"] += sum(size for name, size in vm["disks"].get(pool["name"], {}).items() if not there & {name + kind for kind in ("", ".img", ".qcow", ".qcow2")})
         if pool["promised"] + asked[pool["name"]] > most:
             raise util.OperationError(gettext_noop("The disks of storage pool %(pool)s may grow to %(percent)s %% of what it holds, and that leaves %(left)s GiB: the new ones take %(need)s GiB."),
                                       pool=pool["name"], percent=percent, left=max(0, int((most - pool["promised"]) / 2**30)), need=round(asked[pool["name"]] / 2**30, 1))
@@ -390,7 +398,7 @@ def _volumes(host, names=None):
             continue
         server, folder = tree.find("source/host"), tree.find("source/dir")
         where = f"{server.get('name')}:{folder.get('path') if folder is not None else tree.findtext('source/name')}" if server is not None else host.name
-        found.append({"name": name, "where": where, "capacity": capacity, "used": used, "promised": sum(size for path, size in sizes.items() if path not in under)})
+        found.append({"name": name, "where": where, "capacity": capacity, "used": used, "promised": sum(size for path, size in sizes.items() if path not in under), **({"files": [os.path.basename(path) for path in sizes]} if names else {})})
     return found
 
 
@@ -458,6 +466,13 @@ def run():
     if due:
         _running = threading.Thread(target=_work, args=(min(due, key=lambda cluster: cluster.pool_seen.get("at", 0)),), name="resource-pool", daemon=True)
         _running.start()
+
+
+def left_for(host, path):
+    """[(VM group, bytes of memory, vCPUs)] that the shares leave to a VM in the group of that path; None where a share has no such limit."""
+    cluster = Cluster.of(host) if path else None
+    return [(group, max(0, share["most"] - share["memory"]) * 1024 if share["most"] else None, max(0, share["most_cpus"] - share["cpus"]) if share["most_cpus"] else None)
+            for group, share in (shares(cluster).items() if cluster and cluster.shares else ()) if in_vm_group(path, group)]
 
 
 def nearly():

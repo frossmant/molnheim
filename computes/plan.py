@@ -14,10 +14,11 @@ from lxml import etree
 
 from admin.decorators import superuser_only
 from instances.models import Instance
+from operations.utils import words
 from power.models import StartOrder
 from vmbackups.models import Backup, BackupTargetPool
 
-from . import availability, bmc, focus, lost
+from . import availability, bmc, drills, focus, lost
 from .failover import Where, behaviour, group_of
 
 
@@ -47,6 +48,7 @@ def _hosts(cluster, members, answers, where, vms):
         host.guests = [vm for vm in vms if vm.compute_id == host.pk]
         host.ups_names = ", ".join(ups.name for ups in host.upses.all())
         host.address = host.hostname.rsplit("@", 1)[-1]
+        host.tried = words(drills.stands(host)[1]) if host.drills else ""
         host.redundant = sum(answers[vm.pk].on for vm in host.guests if vm.pk in answers)
 
 

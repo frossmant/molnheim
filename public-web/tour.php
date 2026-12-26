@@ -6,7 +6,7 @@ require __DIR__ . '/inc/site.php';
 $parts = [
     'See the load' => [
         'cluster' => ['A cluster', 'The CPU, memory and disk I/O of its hosts over the last 24 hours, and the space used over the last 30 days.', 'A cluster with graphs of its CPU, memory, disk I/O and storage space, and a heatmap of its virtual machines by host'],
-        'heatmap' => ['The busiest machines', 'Every VM as a tile, darker the busier it is. Switch between CPU, memory, disk I/O and disk response.', 'A heatmap of 66 virtual machines, a few of them red and amber'],
+        'heatmap' => ['The busiest machines', 'Every VM as a tile, darker the busier it is. Switch between CPU, memory, disk I/O and disk response.', 'A heatmap of 55 virtual machines, a few of them red and amber'],
         'hardware' => ['The hardware', 'Temperatures, fans, disks, arrays and network ports of a host, with what warns first.', 'The Diagnostics page of a host with its sensors, disks and disk arrays'],
         'forecast' => ['Resource forecast', 'Where processors, memory, storage and network are heading, from the whole fleet down to one host or VM.', 'A graph of the storage used with a dashed line for the months to come'],
         'map' => ['The network map', 'Which ports carry which networks and VLANs, and which VMs are on them.', 'Lines from the ports of three hosts through networks and VLANs to virtual machines'],

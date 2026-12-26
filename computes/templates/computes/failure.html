@@ -16,6 +16,7 @@
 <div><a class="btn btn-sm btn-primary" href="?drill=1#drill">{% trans "Run the drill" %}</a></div>
 {% else %}<ul class="list-unstyled mb-2">{% for good, text in drill %}<li class="{% if not good %}text-warning-emphasis{% endif %}"><i class="bi {% if good %}bi-check-circle text-success{% else %}bi-exclamation-triangle{% endif %}" aria-hidden="true"></i> {{ text }}</li>{% endfor %}</ul>
 <p class="small text-body-secondary mb-0">{% trans "The table below shows where each VM would start, in this order." %}</p>{% endif %}
+{% if drills %}<h3 class="h6 mt-3">{% trans "Tried for real" %}</h3><ul class="list-unstyled small mb-0">{% for row in drills %}<li><i class="bi {% if row.good %}bi-check-circle text-success{% else %}bi-x-circle text-danger{% endif %}" aria-hidden="true"></i> {{ row.when|when }} · {{ row.vm }} → {{ row.target }} · {% if row.good %}{% blocktrans with seconds=row.seconds %}ran again after {{ seconds }} seconds{% endblocktrans %}{% else %}{% trans "failed" %}{% if row.why %}: {{ row.why|words }}{% endif %}{% endif %}</li>{% endfor %}</ul>{% endif %}
 </section>
 {% if only %}<p class="mb-2">{% trans "These are the redundant VMs of its redundancy group. They get their room first, the others wait until the host is back." %}</p>{% elif vms %}<p class="mb-2">{% trans "No VM here is redundant: they wait until the host is back. Add them to a redundancy group on the cluster's Availability page." %}</p>{% endif %}
 <p class="fs-5 mb-1">{% if all == 0 %}{% if vms %}{% trans "No redundant VM runs on this host." %}{% else %}{% trans "No VM runs on this host." %}{% endif %}{% elif fit == all %}<span class="vm-state vm-state-success text-wrap">{% blocktrans count counter=all %}The {{ counter }} running VM fits on the other hosts{% plural %}All {{ counter }} running VMs fit on the other hosts{% endblocktrans %}</span>{% else %}<span class="vm-state text-wrap{% if only %} vm-state-warning{% endif %}">{% blocktrans with all=all %}{{ fit }} of {{ all }} running VMs fit on the other hosts{% endblocktrans %}</span>{% endif %}</p>
@@ -56,7 +57,7 @@
 {% endif %}
 </form>
 {% elif not alive %}<p>{% trans "The panel knows no VMs of this host." %}</p>{% endif %}
-{% if alive and vms and peers %}<details class="card card-body mb-3"><summary>{% trans "Try it for real with one VM" %}</summary>
+{% if alive and vms and peers %}<details class="card card-body mb-3" id="try"><summary>{% trans "Try it for real with one VM" %}</summary>
 <form method="post" action="{% url 'try_failover' compute.pk %}" class="mt-2">{% csrf_token %}{% submission_key %}
 <p>{% trans "The VM is forced off, as in a crash, moves to the other host and starts there. Use one that nobody needs now: what its guest has not written to disk is lost. The host itself is left alone." %}</p>
 <div class="row g-2 mb-2"><div class="col-md-6"><label class="form-label" for="try-vm">{% trans "Virtual machine" %}</label><select class="form-select" id="try-vm" name="vm" required><option value="">{% trans "Choose" %}</option>{% for vm in vms %}{% if vm.ran and vm.choices %}<option value="{{ vm.pk }}">{{ vm.name }}</option>{% endif %}{% endfor %}</select></div>

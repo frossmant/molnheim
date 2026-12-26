@@ -1194,13 +1194,14 @@ class RestoreBackup(Kind):
         memory, cpus = resource_pool.size_of(definition)
         with resource_pool.of_job(op):
             spare.refuse_new(compute, memory >> 10, cpus=cpus, group=p.get("vm_group", ""))
-        ctx.record_intent(takes=[memory, cpus])
         pools = conn.file_pools()
         if p["pool"] not in pools:
             raise util.OperationError(_("This host has no active directory storage pool %(pool)s"), pool=p["pool"])
         dest = pools[p["pool"]][0]
         disks = list(backup.files.filter(role=BackupFile.DISK).order_by("dev"))
-        resource_pool.refuse_disks(compute, {p["pool"]: sum(disk.capacity for disk in disks)})
+        with resource_pool.of_job(op):
+            resource_pool.refuse_disks(compute, {p["pool"]: sum(disk.capacity for disk in disks)})
+        ctx.record_intent(takes=[memory, cpus], disks={p["pool"]: {op.intent["volumes"][disk.dev]: disk.capacity for disk in disks}})
         check_target_space(dest, [{"capacity": d.capacity} for d in disks], **_free_space())
         volumes = op.intent["volumes"]
         for name in volumes.values():

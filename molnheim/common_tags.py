@@ -317,6 +317,15 @@ def setup_choice(context, compute, template=None, groups=False):
             "paths": setup.paths(compute) if template or groups else [], "group_chosen": group, "more": setup.more(kept), "redundant": sent.get("redundant", kept.get("redundant", ""))}
 
 
+@register.inclusion_tag("share_left.html")
+def share_left(instance, part):
+    """What its VM group's share leaves to a VM that is given more; part: "memory" or "cpus"."""
+    from computes.pool import left_for
+
+    rows = left_for(instance.compute, instance.vm_group)
+    return {"shares": [(group, memory if part == "memory" else None, cpus if part == "cpus" else None) for group, memory, cpus in rows if (memory if part == "memory" else cpus) is not None]}
+
+
 @register.inclusion_tag("redundancy_choice.html")
 def redundancy_choice(compute, chosen=""):
     """Whether a VM made on the host is in its redundancy group (computes.focus.start_as); nothing when the host is in none."""

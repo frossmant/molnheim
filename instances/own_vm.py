@@ -11,7 +11,7 @@ from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 from libvirt import libvirtError
 
-from accounts.rights import create_places, in_vm_group
+from accounts.rights import create_places
 from appsettings.settings import app_settings
 from computes import pool
 from computes.models import Cluster, Compute
@@ -164,9 +164,7 @@ def new_vm(request):
     compute, path = places[chosen]
     context = {"places": [(key, f"{host.name} · {group}" if group else host.name) for key, (host, group) in places.items()],
                "chosen": chosen}
-    cluster = _cluster_of(compute) if path else None
-    context["shares"] = [(group, max(0, share["most"] - share["memory"]) * 1024 if share["most"] else None, max(0, share["most_cpus"] - share["cpus"]) if share["most_cpus"] else None)
-                         for group, share in (pool.shares(cluster).items() if cluster else ()) if in_vm_group(path, group)]
+    context["shares"] = pool.left_for(compute, path)
     try:
         conn = _connect(compute)
         pools, networks = vm_pools(compute, conn), sorted(conn.get_networks())

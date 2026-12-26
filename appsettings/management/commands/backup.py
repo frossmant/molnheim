@@ -17,9 +17,10 @@ from operations.models import Operation
 from operations.utils import words
 from django.utils import timezone
 
-from appsettings import archive_test
+from appsettings import archive_test, panel_copy
 from appsettings.models import PanelBackup
 
+from appsettings.panel_backup import archives
 from appsettings.integrity import MANIFEST, checksums, verify
 
 PREFIX = "molnheim-backup-"
@@ -78,10 +79,18 @@ class Command(BaseCommand):
                 raise CommandError("Another backup is running") from None
             if due:
                 self.run_due(backups, keep)
+                self.copy_elsewhere(backups, keep)
             else:
                 with jobs.system_run("Molnheim · CLI", kind="panel.backup") as op:
                     self.stdout.write(str(self.backup(backups, keep)))
                     op.result = {"verified": True, "keep": keep}
+                self.copy_elsewhere(backups, keep)
+
+    @staticmethod
+    def copy_elsewhere(backups, keep):
+        """The newest to the second place, a minute later at most when that was chosen only now."""
+        if PanelBackup.objects.filter(pk=1).exclude(copy={}).exists() and (names := archives()):
+            panel_copy.run(backups / names[0], keep)
 
     def run_due(self, backups, keep):
         now = timezone.localtime()

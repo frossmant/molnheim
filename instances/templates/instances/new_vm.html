@@ -21,7 +21,7 @@
                 <div class="col-sm-4">{% bootstrap_field form.vcpu %}</div>
                 <div class="col-sm-4">{% bootstrap_field form.memory %}</div>
                 <div class="col-sm-4">{% bootstrap_field form.hdd_size %}</div>
-                {% for group, memory, cpus in shares %}<p class="col-12 mb-0 room-left">{% if memory is not None and cpus is not None %}{% blocktrans with memory=memory|binary_size %}The VM group {{ group }} has {{ memory }} of memory and {{ cpus }} vCPUs left.{% endblocktrans %}{% elif memory is not None %}{% blocktrans with memory=memory|binary_size %}The VM group {{ group }} has {{ memory }} of memory left.{% endblocktrans %}{% else %}{% blocktrans %}The VM group {{ group }} has {{ cpus }} vCPUs left.{% endblocktrans %}{% endif %}</p>{% endfor %}
+                <div class="col-12">{% include "share_left.html" %}</div>
                 <div class="col-sm-6">{% bootstrap_field form.storage %}</div>
                 <div class="col-sm-6">{% bootstrap_field form.networks %}</div>
                 <div class="col-12">{% bootstrap_field form.iso %}</div>

@@ -1,4 +1,4 @@
-{% load i18n %}
+{% load i18n common_tags %}
                 <form class="row g-2 align-items-end" action="{% url 'instances:resizevm_cpu' instance.id %}" method="post">{% csrf_token %}
                     <div class="col-6 col-sm-3">
                         <label class="form-label small mb-1" for="{{ prefix }}cur_vcpu">{% trans "Current" %}</label>
@@ -16,4 +16,5 @@
                         <button type="submit" class="btn btn-primary resize-act" name="resizevm_cpu">{% trans "Resize CPU" %}</button>
                     </div>
                 </form>
+                {% share_left instance "cpus" %}
                 <p class="small text-body-secondary mt-1 mb-0" id="{{ prefix }}cpu-help">{% if instance.status == 5 %}{% trans "The VM gets these at its next start." %}{% else %}{% trans "The VM keeps running with the vCPUs it has. It gets these after it is shut down and started again." %}{% endif %}</p>

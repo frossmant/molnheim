@@ -495,7 +495,7 @@ A processor may have 4 vCPUs unless you choose another number; 0 sets no limit. 
 
 **VM groups.** Under **Share** a VM group gets a limit of memory, vCPUs or both, for its VMs on or off and those of the groups inside it. It is refused more in every mode: a new VM, a clone, a restored one from the wastebasket, more memory or vCPUs, and a VM that is moved into the group. A share is a limit, not a reservation: nothing is kept free for the group. Health tells when a group has 90% of its share, and a user who makes VMs in it sees what is left.
 
-A VM that is being made counts from the moment its job is asked for. Of two that would both fit alone, the second is refused.
+A VM that is being made counts from the moment its job is asked for, with its new disks. Of two that would both fit alone, the second is refused.
 
 **What if** tries more VMs, more hosts or one host less, and tells how many VMs fit, where, and whether every host could still be lost. Nothing is changed.
 
@@ -519,7 +519,13 @@ A redundancy group that **always keeps room** refuses more in every mode: also a
 - whether each VM has a new enough backup, and the panel too
 - whether anybody is told when something happens
 
-Nothing is changed, moved or restarted. The answers are kept until you check again. When nothing is left to fix, try it for real: [the failover drill](#if-a-host-fails) forces one VM off and starts it on another host.
+- whether a failover was tried for real, and how the last one went
+
+Nothing is changed, moved or restarted. **Commands to start with** under a finding look closer or put it right. They are for openSUSE and SLES; RHEL has the same but for `zypper`.
+
+The panel asks again every week by itself. When something that was in order is not any more, the event **Cluster no longer ready to lose a host** tells the notification targets that have it. Targets made earlier do not have it until you tick it.
+
+When nothing is left to fix, try it for real: [the failover drill](#if-a-host-fails) forces one VM off and starts it on another host. What came of the last ten is on the host's **If this host fails** page.
 
 #### Which VMs a schedule is for
 

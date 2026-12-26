@@ -3,7 +3,7 @@ declare(strict_types=1);
 require __DIR__ . '/inc/site.php';
 
 $levels = [
-    'dashboard' => ['All organizations', 'What every customer or department uses, side by side.', 'The dashboard with three organizations and graphs of the CPU, memory and storage each uses'],
+    'dashboard' => ['All organizations', 'What every customer or department uses, side by side.', 'The dashboard with three organizations and how much CPU, memory and storage each uses'],
     'organization' => ['One organization', 'Its sites, and which of them is filling up.', 'An organization with its two sites'],
     'site' => ['One site', 'The clusters in that data center, each with its load over the last day.', 'A site with a production and a staging cluster'],
     'cluster' => ['One cluster', 'Its hosts, and which of their VMs are busy.', 'A cluster with graphs of its load and a heatmap of the virtual machines on its three hosts'],
@@ -61,7 +61,7 @@ page_start('index.php', 'Molnheim: a web panel for KVM hosts', 'Molnheim is a se
       <p>The heatmap has a tile for each VM, darker the busier it is. Color it by CPU, memory, disk traffic or how fast its storage answers. Amber and red mean it is close to its limit.</p>
       <p>At the top you get the busiest VMs of all. Open an organization, a site or a cluster, and you get that one's.</p>
     </div>
-    <figure class="screen"><?= screenshot('heatmap', 'A heatmap of 66 virtual machines, a few of them red and amber', '(min-width: 62rem) 46rem, 94vw') ?></figure>
+    <figure class="screen"><?= screenshot('heatmap', 'A heatmap of 55 virtual machines, a few of them red and amber', '(min-width: 62rem) 46rem, 94vw') ?></figure>
   </div>
 </section>
 

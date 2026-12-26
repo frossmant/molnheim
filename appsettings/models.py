@@ -31,6 +31,9 @@ class PanelBackup(models.Model):
     started = models.DateTimeField(null=True)
     tested = models.JSONField(default=dict)  # {name, at, wrong: [message], notes: [message], hosts, vms, users}: the last trial (appsettings.archive_test)
 
+    copy = models.JSONField(default=dict)  # {target: its key, name, at: the newest copied, tried, error: message}: the second place (appsettings.panel_copy)
+    copy_password = SealedField(max_length=200, blank=True, default="")
+
     @staticmethod
     def scheduling_allowed():
         return os.environ.get("MOLNHEIM_BACKUPS_ENABLED", "true") in ("true", "1")

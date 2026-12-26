@@ -8,7 +8,10 @@
     const parts = [...root.querySelectorAll("form[data-part]")].map(form => {
         const own = form.querySelector("button:not([type=button])");
         own.hidden = true;
-        return {form, own, was: read(form)};
+        // as the server sent it: something may have been typed before this script ran, and is a change then
+        const sent = form.cloneNode(true);
+        sent.reset();
+        return {form, own, was: read(sent)};
     });
     // what makes the VM a template is last: a template refuses some of the others
     parts.sort((a, b) => a.form.hasAttribute("data-last") - b.form.hasAttribute("data-last"));

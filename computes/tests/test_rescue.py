@@ -1099,6 +1099,8 @@ class TryTests(Fixture):
                 with self.assertRaises(OperationError):
                     kind.run(op, MagicMock())
                 self.assertEqual(proxy.start.call_count, 2)  # it stays, and runs again
+        self.a.refresh_from_db()
+        self.assertEqual([(row["good"], row["vm"], row["target"]) for row in self.a.drills], [(False, "web", "kvm2"), (True, "web", "kvm2")])
 
     def test_the_form(self):
         url, web = reverse("try_failover", args=[self.a.pk]), self.vms["web"]

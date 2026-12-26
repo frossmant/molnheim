@@ -1,0 +1,112 @@
+"""The second place of the panel's own backup: packed and encrypted so that openssl alone opens it, and what the page and the Health page say."""
+import json
+import shutil
+import subprocess
+import time
+import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import MagicMock, patch
+
+from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Permission
+from django.test import TestCase
+from django.urls import reverse
+
+from appsettings import panel_copy
+from appsettings.integrity import MANIFEST, checksums, verify
+from appsettings.models import PanelBackup
+from appsettings.panel_backup import second_place, trouble
+from computes.models import Compute
+from operations.utils import words
+from vmbackups.models import BackupTarget, BackupTargetPool
+from vrtManager.util import OperationError
+
+PASSWORD = "correct horse battery"
+
+
+class CopyTests(TestCase):
+    def setUp(self):
+        self.boss = get_user_model().objects.create_superuser("operator")
+        self.client.force_login(self.boss)
+        self.target = BackupTarget.objects.create(name="nas")
+        self.host = Compute.objects.create(name="kvm1", hostname="kvm1", login="root", type=2)
+        BackupTargetPool.objects.create(target=self.target, compute=self.host, pool="backups", pool_uuid="u")
+        PanelBackup.objects.update_or_create(pk=1, defaults={"copy": {"target": self.target.pk, "since": 1}, "copy_password": PASSWORD})
+        tmp = TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.tmp = Path(tmp.name)
+        self.folder = self.tmp / "molnheim-backup-20261226-031500"
+        (self.folder / "ssh").mkdir(parents=True)
+        (self.folder / "ssh" / "id_ed25519").write_text("private")
+        (self.folder / "secret_key").write_text("key")
+        (self.folder / MANIFEST).write_text(json.dumps(checksums(self.folder)))
+
+    @unittest.skipUnless(shutil.which("openssl"), "needs openssl")
+    def test_openssl_opens_it(self):
+        (self.tmp / "copy").write_bytes(panel_copy.pack(self.folder, PASSWORD))
+        self.assertNotIn(b"private", (self.tmp / "copy").read_bytes())
+
+        def opened(password):
+            return subprocess.run(["openssl", "enc", "-d", "-aes-256-cbc", "-pbkdf2", "-iter", "600000", "-md", "sha256", "-in", str(self.tmp / "copy"), "-out", str(self.tmp / "r.tar.gz"), "-pass", f"pass:{password}"],
+                                  capture_output=True).returncode
+        self.assertEqual(opened(PASSWORD), 0)
+        (self.tmp / "back").mkdir()
+        subprocess.run(["tar", "-xzf", str(self.tmp / "r.tar.gz"), "-C", str(self.tmp / "back")], check=True)
+        verify(self.tmp / "back")
+        self.assertEqual((self.tmp / "back/ssh/id_ed25519").read_text(), "private")
+
+    def run_copy(self, status=True, names=()):
+        pool = MagicMock(**{"listVolumes.return_value": list(names)})
+        with patch.object(Compute, "status", status), patch("vrtManager.connection.wvmConnect"), patch("vrtManager.backup.target_pool", return_value=pool) as asked, \
+                patch("vrtManager.backup.put_file") as put, patch("vrtManager.backup.remove_files") as removed, patch("appsettings.panel_copy.alert") as alert:
+            panel_copy.run(self.folder, 2)
+        self.asked, self.put, self.removed, self.alert = asked, put, removed, alert
+        return PanelBackup.objects.get(pk=1).copy
+
+    def test_the_newest_is_copied_once_and_old_ones_go(self):
+        old = [f"molnheim-panel-202612{day}-031500.tar.gz.enc" for day in (24, 25, 26)]
+        kept = self.run_copy(names=[*old, "vm1.qcow2"])
+        self.assertEqual((kept["name"], kept["error"]), (self.folder.name, []))
+        self.assertEqual((self.put.call_args.args[2], self.put.call_args.args[5]), (old[2], "0600"))
+        self.assertEqual(self.removed.call_args.args[1], old[:1])
+        self.run_copy()
+        self.put.assert_not_called()
+
+    def test_what_fails_is_told_once_and_tried_again(self):
+        self.assertIn("No host of the backup target nas answers", words(self.run_copy(status="down")["error"]))
+        self.alert.assert_called_once()
+        self.assertIn("not copied to its second place", words(trouble()))
+        self.run_copy()
+        self.put.assert_not_called()  # an hour later
+        row = PanelBackup.objects.get(pk=1)
+        row.copy["tried"] = time.time() - 4000
+        row.save()
+        self.assertEqual(self.run_copy()["error"], [])
+        self.assertTrue(self.alert.call_args.kwargs["resolved"])
+        PanelBackup.objects.update(copy={"target": 999})
+        self.assertIn("is gone", words(self.run_copy()["error"]))
+
+    def test_the_form(self):
+        url = reverse("vmbackups:panel")
+        PanelBackup.objects.update(copy={}, copy_password="")
+        self.assertFalse(second_place())
+        self.assertContains(self.client.post(url, {"copy": "1", "copy-target": self.target.pk}), "Choose a password")
+        self.assertRedirects(self.client.post(url, {"copy": "1", "copy-target": self.target.pk, "copy-password": PASSWORD}), url, fetch_redirect_response=False)
+        row = PanelBackup.objects.get(pk=1)
+        self.assertEqual((row.copy["target"], row.copy_password), (self.target.pk, PASSWORD))
+        page = self.client.get(url)
+        self.assertContains(page, "within a minute")
+        self.assertNotContains(page, PASSWORD)
+        self.client.post(url, {"copy": "1", "copy-target": "", "copy-password": ""})
+        self.assertFalse(second_place())
+        user = get_user_model().objects.create_user("plain")
+        user.user_permissions.add(Permission.objects.get(codename="manage_panel_backup"))
+        self.client.force_login(user)
+        self.assertNotContains(self.client.get(url), "second-place")
+        self.assertEqual(self.client.post(url, {"copy": "1", "copy-target": self.target.pk, "copy-password": PASSWORD}).status_code, 403)
+        self.assertFalse(second_place())
+
+    def test_a_target_that_answers_wrong(self):
+        with patch("appsettings.panel_copy._put", side_effect=OperationError("Storage pool is full")):
+            self.assertIn("full", words(self.run_copy()["error"]))

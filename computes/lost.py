@@ -38,7 +38,7 @@ from vrtManager.connection import CONN_SSH
 from vrtManager.instance import HOST_DEVICES, wvmInstances
 from vrtManager.instance.migration import qemu_of
 
-from . import bmc, focus
+from . import bmc, drills, focus
 from .apart import Apart, forbidden, refuse
 from .failover import Where, behaviour
 from .models import Cluster, Compute
@@ -490,7 +490,7 @@ def failure(request, compute_id):
     return render(request, "computes/failure.html", {
         "compute": host, "alive": alive, "vms": rows, "fit": fit, "all": len(asked), "only": only, "auto": bool(first) and bool(cluster), "lost_after": behaviour(cluster, host.pk).lost_after if cluster else 0, "told": words_of(host.rescue["message"]) if host.rescue.get("message") else "", "peers": [(peer.name, max(room[peer.pk], 0) * 1024) for peer in peers],
         "since": since, "power": power_of(host), "bmc": bmc.known(host), "bmc_why": words_of(bmc.trouble(host)) if bmc.known(host) else "", "ready": not alive and since is not None and timezone.now() - since >= GONE_FOR, "old": old, "peer_hosts": peers, "loss": loss, "loss_rows": history(loss) if loss else [],
-        "drill": drill(host, cluster, peers) if alive and "drill" in request.GET else None})
+        "drills": drills.shown(host), "drill": drill(host, cluster, peers) if alive and "drill" in request.GET else None})
 
 
 def _ran(host):

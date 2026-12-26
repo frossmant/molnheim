@@ -33,7 +33,7 @@ from vrtManager.storage import FILE_POOL_TYPES
 from accounts.models import UserInstance, UserSSHKey
 from appsettings.settings import app_settings
 from computes import pool as resource_pool
-from computes import apart, automation, bmc, elsewhere, focus, frozen, lost, patch_rounds, plan_mail, rescue, spare
+from computes import apart, automation, bmc, drills, elsewhere, focus, frozen, lost, patch_rounds, plan_mail, ready, rescue, spare
 from computes.models import Compute
 from computes.reach import Reach
 from instances import addresses, setup, snooze, summary, utils
@@ -48,7 +48,7 @@ from logs.audit import write
 from molnheim import sealed
 from operations import alerts, claims, heartbeat
 from operations.events import EVENTS
-from operations.utils import REPORTED, safe_text, say
+from operations.utils import REPORTED, safe_text, said, say
 from operations.jobs import Cancelled, Kind, Outcome, Plan, register, register_periodic
 from operations.models import Claim, Operation
 
@@ -679,8 +679,8 @@ class CloneInstance(Kind):
             asked = {}
             for disk in instance.config_disks:
                 if data.get(f"disk-{disk['dev']}"):
-                    asked[disk["storage"]] = asked.get(disk["storage"], 0) + (disk.get("size") or 0)
-            resource_pool.refuse_disks(instance.compute, asked)
+                    asked.setdefault(disk["storage"], {})[data[f"disk-{disk['dev']}"]] = int(disk.get("size") or 0)
+            resource_pool.refuse_disks(instance.compute, {pool: sum(disks.values()) for pool, disks in asked.items()})
         keys = vm_claims(instance.compute, data["name"])
         # the VM's definition is read again when the clone is defined
         keys[claims.instance_key(instance.uuid)] = Claim.EXCLUSIVE
@@ -691,7 +691,7 @@ class CloneInstance(Kind):
         return Plan(claims=keys, resource=claims.instance_key(instance.uuid),
                     label=f"{instance.compute.name}/{instance.name}",
                     intent={"compute": instance.compute_id, "uuid": str(uuid4()), "name": data["name"],
-                            "clone": data, "quota": quota, "takes": [int(memory) << 10, int(vcpus)]})
+                            "clone": data, "quota": quota, "takes": [int(memory) << 10, int(vcpus)], "disks": asked})
 
     def precheck(self, op, ctx):
         instance = _clonable(op.user, op.params["instance"])
@@ -704,6 +704,7 @@ class CloneInstance(Kind):
         if takes := op.intent.get("takes"):
             with resource_pool.of_job(op):
                 spare.refuse_new(instance.compute, takes[0] >> 10, REDUNDANT.get(op.params["fields"].get("redundant")) if op.user.is_superuser else None, takes[1], group=op.params["fields"].get("vm_group", ""))
+                resource_pool.refuse_disks(instance.compute, {pool: sum(disks.values()) for pool, disks in op.intent.get("disks", {}).items()})
         _check_clone_state(instance.proxy, op.intent["clone"])
 
     def run(self, op, ctx):
@@ -1057,13 +1058,20 @@ def _disk_io(params):
 REDUNDANT = {"yes": True, "no": False}  # the answer of a form that makes a VM
 
 
+def _new_disks(params):
+    """{storage pool: {name of the disk, without its suffix: bytes}} of the empty disks that a new VM gets."""
+    if not params.get("hdd_size"):
+        return {}
+    return {params["storage"]: {params["name"]: int(float(params["hdd_size"]) * 2**30), **{name: int(float(size) * 2**30) for name, size in _extra_disks(params)}}}
+
+
 def refuse_place(compute, params):
     """Refuses a new VM on a host whose redundancy group has no room for it, or that the rule it joins does not let it run on."""
     from computes.models import ApartRule
 
     spare.refuse_new(compute, params.get("max_memory") or params["memory"], REDUNDANT.get(params.get("redundant")), params.get("vcpu") or 0, group=params.get("vm_group") or "")
     if params.get("hdd_size"):
-        resource_pool.refuse_disks(compute, {params["storage"]: int((float(params["hdd_size"]) + sum(float(size) for _name, size in _extra_disks(params))) * 2**30)})
+        resource_pool.refuse_disks(compute, {pool: sum(disks.values()) for pool, disks in _new_disks(params).items()})
     rule = ApartRule.objects.filter(pk=params["apart"]).first() if params.get("apart") else None
     if rule and not rule.allows(compute):
         raise util.OperationError(gettext_noop("The rule %(rule)s does not let the VM run on %(host)s"), rule=rule.name, host=compute.name)
@@ -1200,7 +1208,7 @@ class CreateInstance(Kind):
             key = claims.volume_key(compute.pk, pool, name)
             if keys.get(key) != Claim.EXCLUSIVE:  # one given twice keeps its writable claim
                 keys[key] = Claim.SHARED if device == "cdrom" else Claim.EXCLUSIVE
-        intent = {"compute": compute.pk, "uuid": str(uuid4()), "name": params["name"], "takes": [int(params.get("max_memory") or params["memory"]) << 10, int(params.get("vcpu") or 0)]}
+        intent = {"compute": compute.pk, "uuid": str(uuid4()), "name": params["name"], "takes": [int(params.get("max_memory") or params["memory"]) << 10, int(params.get("vcpu") or 0)], "disks": _new_disks(params)}
         if not user.is_superuser:  # it counts in the quotas until its VM is recorded; no other increase is let in meanwhile
             from .own_vm import quota_of
 
@@ -2384,18 +2392,28 @@ class TryElsewhere(RestartElsewhere):
         if why := Reach(None).refusal(instance, target) or elsewhere.ask([instance], target)[instance.pk]:
             raise util.OperationError(gettext_noop("It could not start there, so it was left running: %(reason)s"), reason=why if isinstance(why, list) else str(why))
         ctx.set_phase(gettext_noop("Forcing the VM off"))
+        began = time.time()
         instance.proxy.force_shutdown()
         try:
-            return super().run(op, ctx)
-        except Exception:
+            result = super().run(op, ctx)
+        except Exception as error:
+            self.remember(op, instance.name, False, why=said(error) if isinstance(error, libvirtError) else [])
             # it stays where it was, and running
             there = _instance(op.params["instance"])
             if there.compute_id == op.intent["compute"] and there.proxy.get_status() == 5:
                 there.proxy.start()
             raise
+        self.remember(op, instance.name, True, round(time.time() - began))
+        return result
 
     def log_entry(self, op, state):
         return _log(op, state, f"try a failover to {op.intent['target_name']}")
+
+    @staticmethod
+    def remember(op, name, good, seconds=None, why=()):
+        """Kept with the host the VM was forced off on, for its page and the readiness of its cluster."""
+        if host := Compute.objects.filter(pk=op.intent["compute"]).first():
+            drills.keep(host, good, name, op.intent["target_name"], seconds, list(why))
 
 
 register_periodic(automation.run)
@@ -2408,6 +2426,7 @@ register_periodic(patch_rounds.run)
 register_periodic(lost.run)
 register_periodic(resource_pool.run)
 register_periodic(plan_mail.run)
+register_periodic(ready.run)
 register_periodic(summary.run)
 register_periodic(sealed.reseal)
 register_periodic(snooze.run)

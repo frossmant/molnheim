@@ -1,0 +1,94 @@
+"""A second place for the panel's own backup: the newest is copied into a backup target, packed and encrypted with a password that the administrator keeps.
+openssl opens it, so that nothing of the panel is needed to get it back:
+openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -md sha256 -in FILE -out restore.tar.gz"""
+import logging
+import os
+import re
+import tarfile
+import time
+from io import BytesIO
+
+from cryptography.hazmat.primitives import hashes, padding
+from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
+from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
+from django.utils.translation import gettext_noop
+from libvirt import libvirtError
+
+from operations.alerts import alert
+from operations.utils import said, say
+
+from .models import PanelBackup
+
+logger = logging.getLogger(__name__)
+ROUNDS = 600_000
+AGAIN = 3600  # seconds until a copy that failed is tried again
+NAME = re.compile(r"molnheim-panel-\d{8}-\d{6}\.tar\.gz\.enc")
+MOST = 1 << 30  # bytes: it is packed in memory
+
+
+def pack(folder, password):
+    """The backup as a .tar.gz, as openssl enc writes it with a password."""
+    whole = BytesIO()
+    with tarfile.open(fileobj=whole, mode="w:gz") as archive:
+        for path in sorted(folder.iterdir()):
+            archive.add(path, arcname=path.name)
+    salt = os.urandom(8)
+    made = PBKDF2HMAC(hashes.SHA256(), 48, salt, ROUNDS).derive(password.encode())
+    padder, cipher = padding.PKCS7(128).padder(), Cipher(algorithms.AES(made[:32]), modes.CBC(made[32:])).encryptor()
+    return b"Salted__" + salt + cipher.update(padder.update(whole.getvalue()) + padder.finalize()) + cipher.finalize()
+
+
+def named(folder):
+    return folder.name.replace("molnheim-backup-", "molnheim-panel-") + ".tar.gz.enc"
+
+
+def _put(target, folder, password, keep):
+    from vmbackups.jobs import _owner
+    from vrtManager.backup import put_file, remove_files, target_pool
+    from vrtManager.connection import wvmConnect
+    from vrtManager.util import OperationError
+
+    if sum(path.stat().st_size for path in folder.rglob("*") if path.is_file()) > 4 * MOST:
+        raise OperationError(gettext_noop("The panel's backup is too large to copy this way."))
+    places = list(target.pools.select_related("compute").order_by("compute__name"))
+    place = next((row for row in places if row.compute.status is True), None)
+    if place is None:
+        raise OperationError(gettext_noop("No host of the backup target %(target)s answers"), target=target.name)
+    host = place.compute
+    conn = wvmConnect(host.hostname, host.login, host.type)
+    pool = target_pool(conn, place.pool, place.pool_uuid)
+    put_file(conn, pool, named(folder), pack(folder, password), _owner(), "0600")
+    pool.refresh(0)
+    remove_files(pool, sorted(name for name in pool.listVolumes() if NAME.fullmatch(name))[:-keep])
+
+
+def run(folder, keep):
+    """Copies the backup, if a second place is set and has not got it. What fails is kept and told once; the backup itself is good."""
+    from vmbackups.models import BackupTarget
+
+    row = PanelBackup.objects.get(pk=1)
+    kept = row.copy
+    if not kept.get("target") or kept.get("name") == folder.name or kept.get("tried", 0) > time.time() - AGAIN and kept.get("error"):
+        return
+    error = []
+    try:
+        if not row.copy_password:
+            error = say(gettext_noop("The password for the copies cannot be read: write it anew."))
+        elif (target := BackupTarget.objects.filter(pk=kept["target"]).first()) is None:
+            error = say(gettext_noop("The backup target of the copies is gone."))
+        else:
+            _put(target, folder, row.copy_password, keep)
+    except libvirtError as err:
+        error = said(err)
+    except Exception:
+        logger.exception("copying the panel's backup failed")
+        error = say(gettext_noop("The panel failed unexpectedly; its log has the details."))
+    now = time.time()
+    # not over what an administrator chose meanwhile
+    row = PanelBackup.objects.get(pk=1)
+    if row.copy.get("target") != kept["target"]:
+        return
+    row.copy = {**row.copy, "tried": now, "error": error, **({} if error else {"name": folder.name, "at": now})}
+    row.save(update_fields=["copy"])
+    if bool(error) != bool(kept.get("error")):
+        alert(say(gettext_noop("Copy of the panel's backup")), error or say(gettext_noop("It is copied again.")), event="backup.failed", resolved=not error, path="/backups/panel/")

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Molnheim\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 02:56+0000\n"
+"POT-Creation-Date: 2026-12-26 04:23+0000\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -214,7 +214,7 @@ msgstr "无效的密钥"
 #: instances/templates/instances/clone_tab.html:10
 #: instances/templates/instances/snapshot_schedules.html:11
 #: instances/templates/instances/vm_list.html:36 instances/vmware.py:337
-#: instances/workspace.py:194 interfaces/forms.py:9
+#: instances/workspace.py:199 interfaces/forms.py:9
 #: interfaces/templates/interface.html:136 networks/templates/network.html:144
 #: networks/templates/network.html:153 networks/templates/network.html:372
 #: networks/templates/networks.html:19 nwfilters/templates/nwfilters.html:27
@@ -489,7 +489,7 @@ msgstr "编辑模板"
 #: instances/templates/instances/host_link.html:7
 #: instances/templates/instances/host_link.html:9
 #: instances/templates/instances/overview.html:4
-#: instances/templates/instances/wastebasket.html:5 instances/workspace.py:434
+#: instances/templates/instances/wastebasket.html:5 instances/workspace.py:439
 #: molnheim/common_tags.py:62 networks/map.py:127 operations/events.py:21
 #: templates/api_docs.html:18 templates/fleet_branch.html:21
 #: templates/fleet_context.html:5 templates/fleet_context.html:13
@@ -1043,7 +1043,7 @@ msgstr "退出登录"
 #: computes/templates/computes/form.html:84
 #: computes/templates/computes/placement_rule.html:14
 #: computes/templates/computes/power_group.html:22
-#: computes/templates/computes/redundancy_edit.html:23
+#: computes/templates/computes/redundancy_edit.html:24
 #: computes/templates/computes/redundancy_others.html:13
 #: computes/templates/computes/tag_rule.html:12
 #: console/templates/console-vnc.html:83
@@ -1540,7 +1540,7 @@ msgstr "深色模式下"
 #: computes/templates/computes/auto_balance.html:12
 #: computes/templates/computes/form.html:85
 #: computes/templates/computes/power_group.html:22
-#: computes/templates/computes/redundancy_edit.html:23
+#: computes/templates/computes/redundancy_edit.html:24
 #: computes/templates/computes/redundancy_others.html:13
 #: computes/templates/computes/sensor.html:20
 #: instances/templates/instances/cloud_template.html:11
@@ -2234,7 +2234,7 @@ msgstr "保存更改"
 
 #: admin/templates/admin/group_form.html:120 admin/views.py:162
 #: computes/templates/computes/power_group.html:22
-#: computes/templates/computes/redundancy_edit.html:23
+#: computes/templates/computes/redundancy_edit.html:24
 msgid "Create group"
 msgstr "创建用户组"
 
@@ -2352,7 +2352,7 @@ msgstr "活动任务"
 
 #: admin/templates/admin/health.html:21 admin/templates/admin/health.html:23
 #: admin/templates/admin/health.html:27 appsettings/views.py:70
-#: instances/templates/dashboard.html:167 instances/workspace.py:49
+#: instances/templates/dashboard.html:167 instances/workspace.py:52
 #: operations/templates/operations/job.html:12
 #: operations/templates/operations/jobs.html:9
 #: operations/templates/operations/jobs.html:11
@@ -2598,7 +2598,7 @@ msgstr "标签"
 #: computes/templates/computes/list.html:32
 #: computes/templates/computes/redundancy_edit.html:12
 #: instances/templates/dashboard.html:39
-#: instances/templates/instances/overview.html:15 instances/workspace.py:147
+#: instances/templates/instances/overview.html:15 instances/workspace.py:152
 #: power/templates/power/index.html:16 power/templates/power/index.html:22
 #: storages/templates/storage_pools.html:14
 #: storages/templates/storage_pools.html:40 templates/forecast.html:25
@@ -4516,8 +4516,8 @@ msgstr "请选择一个标签以及其虚拟机的行为。"
 msgid "The rule would change nothing: choose at least one answer."
 msgstr "该规则不会改变任何内容：请至少选择一项。"
 
-#: computes/availability.py:110 computes/redundancy.py:312
-#: computes/redundancy.py:340 patches/views.py:137 power/views.py:54
+#: computes/availability.py:110 computes/redundancy.py:314
+#: computes/redundancy.py:342 patches/views.py:137 power/views.py:54
 #: power/views.py:98
 msgid "Saved."
 msgstr "已保存。"
@@ -4798,7 +4798,7 @@ msgstr "FQDN/IP"
 #: computes/templates/computes/list.html:24 computes/views.py:283
 #: instances/export.py:69 instances/export.py:106 instances/forecast.py:478
 #: instances/rules.py:203 instances/templates/instances/overview_tab.html:53
-#: instances/usage_report.py:309 instances/workspace.py:151
+#: instances/usage_report.py:309 instances/workspace.py:156
 #: molnheim/common_tags.py:81 storages/templates/storage_pools.html:16
 #: templates/fleet_branch.html:32 templates/fleet_branch.html:34
 #: templates/fleet_branch.html:42 templates/fleet_context.html:11
@@ -5499,7 +5499,7 @@ msgstr "请输入不超过 80 个字符的名称。"
 msgid "Choose where the cluster is."
 msgstr "请选择集群的位置。"
 
-#: computes/new_cluster.py:39 instances/workspace.py:521
+#: computes/new_cluster.py:39 instances/workspace.py:526
 msgid "This cluster already exists."
 msgstr "该集群已存在。"
 
@@ -5644,15 +5644,9 @@ msgstr "请在组中放入至少两台主机。"
 msgid "Put at least one host in A and one in B."
 msgstr "请在 A 和 B 中各放至少一台主机。"
 
-#: computes/redundancy.py:219 computes/templates/computes/cluster_new.html:33
-#: computes/templates/computes/cluster_new.html:34
-#: computes/templates/computes/redundancy.html:9
-#: computes/templates/computes/redundancy_edit.html:3
-#: computes/templates/computes/redundancy_edit.html:4
-#: instances/templates/instances/overview_summary.html:23
-#: templates/redundancy_choice.html:2
-msgid "Redundancy group"
-msgstr "冗余组"
+#: computes/redundancy.py:219
+msgid "Main group"
+msgstr "主组"
 
 #: computes/redundancy.py:280
 msgid "The redundancy group is no longer there."
@@ -5668,7 +5662,7 @@ msgid ""
 "redundant."
 msgstr "冗余组已移除。其主机上的虚拟机不再冗余。"
 
-#: computes/redundancy.py:300
+#: computes/redundancy.py:301
 msgid "Another redundancy group has this name."
 msgstr "另一个冗余组已使用此名称。"
 
@@ -6534,6 +6528,17 @@ msgstr "当前位于"
 msgid "There are no hosts yet."
 msgstr "还没有主机。"
 
+#: computes/templates/computes/cluster_new.html:33
+#: computes/templates/computes/cluster_new.html:34
+#: computes/templates/computes/redundancy.html:9
+#: computes/templates/computes/redundancy.html:11
+#: computes/templates/computes/redundancy_edit.html:3
+#: computes/templates/computes/redundancy_edit.html:4
+#: instances/templates/instances/overview_summary.html:23
+#: templates/redundancy_choice.html:2
+msgid "Redundancy group"
+msgstr "冗余组"
+
 #: computes/templates/computes/cluster_new.html:37
 msgid "Name of the group"
 msgstr "组名称"
@@ -7064,16 +7069,16 @@ msgstr "清单中的位置"
 #: computes/templates/computes/form.html:44 computes/views.py:283
 #: instances/export.py:69 instances/export.py:106 instances/forecast.py:478
 #: instances/rules.py:204 instances/templates/instances/usage_report.html:22
-#: instances/usage_report.py:309 instances/workspace.py:149
-#: instances/workspace.py:474 templates/health_filters.html:18
+#: instances/usage_report.py:309 instances/workspace.py:154
+#: instances/workspace.py:479 templates/health_filters.html:18
 #: templates/placement.html:57 templates/placement.html:74
 msgid "Organization"
 msgstr "组织"
 
 #: computes/templates/computes/form.html:47 computes/views.py:283
 #: instances/export.py:69 instances/export.py:106 instances/forecast.py:478
-#: instances/usage_report.py:309 instances/workspace.py:150
-#: instances/workspace.py:474 templates/placement.html:3
+#: instances/usage_report.py:309 instances/workspace.py:155
+#: instances/workspace.py:479 templates/placement.html:3
 #: templates/placement.html:58 templates/placement.html:74
 msgid "Site"
 msgstr "站点"
@@ -7988,7 +7993,7 @@ msgid "Remove this power saving group? What it has shut down is started again."
 msgstr "移除此节能组？它关闭的虚拟机将重新启动。"
 
 #: computes/templates/computes/power_group.html:21
-#: computes/templates/computes/redundancy_edit.html:22
+#: computes/templates/computes/redundancy_edit.html:23
 #: templates/fleet_branch.html:61
 msgid "Remove group"
 msgstr "移除组"
@@ -8099,9 +8104,13 @@ msgid "VMs run on A and B"
 msgstr "虚拟机在 A 和 B 上运行"
 
 #: computes/templates/computes/redundancy.html:11
-msgid ""
-"No VM is in the group yet, so nothing would start again. Add some under Edit."
-msgstr "组中还没有虚拟机，因此不会重新启动任何内容。请在“编辑”中添加。"
+msgid "No VM is in the group yet, so nothing would start again."
+msgstr "组中还没有虚拟机，因此不会重新启动任何虚拟机。"
+
+#: computes/templates/computes/redundancy.html:11
+#: power/templates/power/index.html:39
+msgid "Add VMs"
+msgstr "添加虚拟机"
 
 #: computes/templates/computes/redundancy.html:12
 #, python-format
@@ -8316,6 +8325,14 @@ msgid "host lost after %%(minutes)s minutes"
 msgstr "主机在 %%(minutes)s 分钟后视为丢失"
 
 #: computes/templates/computes/redundancy_edit.html:22
+msgid "No VM is chosen, so nothing would start again when a host is lost."
+msgstr "未选择虚拟机，因此主机丢失时不会重新启动任何虚拟机。"
+
+#: computes/templates/computes/redundancy_edit.html:22
+msgid "Choose VMs"
+msgstr "选择虚拟机"
+
+#: computes/templates/computes/redundancy_edit.html:23
 msgid ""
 "Remove this redundancy group? Its VMs are no longer redundant: if their host "
 "is lost, they wait until it is back."
@@ -8433,6 +8450,19 @@ msgstr "其他虚拟机等待其主机恢复"
 #: computes/templates/computes/redundancy_vms.html:4
 msgid "Also VMs made or moved there later"
 msgstr "也包括以后在那里创建或迁入的虚拟机"
+
+#: computes/templates/computes/redundancy_vms.html:5
+#, python-format
+msgid "room for %%(size)s more"
+msgstr "还可容纳 %%(size)s"
+
+#: computes/templates/computes/redundancy_vms.html:5
+msgid "no room for more"
+msgstr "没有更多空间"
+
+#: computes/templates/computes/redundancy_vms.html:5
+msgid "The other hosts have too little room for it."
+msgstr "其他主机没有足够的空间容纳它。"
 
 #: computes/templates/computes/redundancy_vms.html:6
 msgid ""
@@ -9782,7 +9812,7 @@ msgstr "状态"
 #: instances/templates/instances/overview_tab.html:54
 #: instances/templates/instances/vm_list.html:106
 #: instances/templates/instances/vm_list.html:108
-#: instances/templates/vm_busy.html:58 instances/workspace.py:451
+#: instances/templates/vm_busy.html:58 instances/workspace.py:456
 #: templates/fleet_context.html:3
 msgid "VM group"
 msgstr "虚拟机组"
@@ -13293,11 +13323,11 @@ msgid "Graphs of %(name)s"
 msgstr "%(name)s 的图表"
 
 #: instances/templates/dashboard.html:96
-#: instances/templates/instances/level_row.html:7 instances/workspace.py:36
+#: instances/templates/instances/level_row.html:7 instances/workspace.py:39
 msgid "No recent data"
 msgstr "无近期数据"
 
-#: instances/templates/dashboard.html:96 instances/workspace.py:34
+#: instances/templates/dashboard.html:96 instances/workspace.py:37
 #: templates/resources.html:3
 msgid "Unreachable"
 msgstr "无法访问"
@@ -16288,6 +16318,10 @@ msgid ""
 "started."
 msgstr "模板是用于克隆的虚拟机：不计入配额，且无法启动。"
 
+#: instances/templates/instances/settings_tab.html:478
+msgid "No end is set"
+msgstr "未设置结束日期"
+
 #: instances/templates/instances/settings_tab.html:480
 msgid ""
 "Its owners are told a week and a day before. On that day the VM is shut down."
@@ -18305,56 +18339,56 @@ msgstr "正在放回 %(name)s。"
 msgid "%(name)s is being deleted for good."
 msgstr "正在永久删除 %(name)s。"
 
-#: instances/workspace.py:49
+#: instances/workspace.py:52
 msgid "Worker unavailable"
 msgstr "工作进程不可用"
 
-#: instances/workspace.py:192 templates/fleet_tree.html:76
+#: instances/workspace.py:197 templates/fleet_tree.html:76
 msgid "Create organization"
 msgstr "创建组织"
 
-#: instances/workspace.py:192 templates/fleet_branch.html:55
+#: instances/workspace.py:197 templates/fleet_branch.html:55
 msgid "Create site"
 msgstr "创建站点"
 
-#: instances/workspace.py:214 instances/workspace.py:237
-#: instances/workspace.py:480
+#: instances/workspace.py:219 instances/workspace.py:242
+#: instances/workspace.py:485
 msgid "This name is already in use."
 msgstr "该名称已被使用。"
 
-#: instances/workspace.py:236
+#: instances/workspace.py:241
 msgid "Choose a valid name of up to 80 characters."
 msgstr "请选择不超过 80 个字符的有效名称。"
 
-#: instances/workspace.py:247
+#: instances/workspace.py:252
 msgid "Choose a default cluster in another organization first."
 msgstr "请先在其他组织中选择默认集群。"
 
-#: instances/workspace.py:249
+#: instances/workspace.py:254
 msgid "Move all hosts and virtual machines out of this organization first."
 msgstr "请先将所有主机和虚拟机移出此组织。"
 
-#: instances/workspace.py:291
+#: instances/workspace.py:296
 msgid "Only an empty, non-default cluster can be deleted."
 msgstr "只能删除非默认的空集群。"
 
-#: instances/workspace.py:345
+#: instances/workspace.py:350
 msgid "Wait for VM creation in this group to finish."
 msgstr "请等待此组中的虚拟机创建完成。"
 
-#: instances/workspace.py:350 templates/fleet_branch.html:61
+#: instances/workspace.py:355 templates/fleet_branch.html:61
 msgid "Move all VMs out of this group and its subgroups first."
 msgstr "请先将所有虚拟机移出此组及其子组。"
 
-#: instances/workspace.py:359
+#: instances/workspace.py:364
 msgid "A group cannot move into itself or a subgroup."
 msgstr "组不能移动到自身或其子组中。"
 
-#: instances/workspace.py:368
+#: instances/workspace.py:373
 msgid "A nested group path exceeds 80 characters."
 msgstr "嵌套组的路径超过 80 个字符。"
 
-#: instances/workspace.py:384
+#: instances/workspace.py:389
 msgid "Inventory updated."
 msgstr "资源清单已更新。"
 
@@ -22572,10 +22606,6 @@ msgstr "自动启动已开启：主机会立即启动它，不按顺序。请将
 msgid "At most ten minutes"
 msgstr "最多十分钟"
 
-#: power/templates/power/index.html:39
-msgid "Add VMs"
-msgstr "添加虚拟机"
-
 #: power/templates/power/index.html:41
 msgid "Save the order"
 msgstr "保存顺序"
@@ -25166,6 +25196,15 @@ msgstr "打开虚拟机"
 #: templates/vm_panel.html:9
 msgid "Open as a page"
 msgstr "作为页面打开"
+
+#: templates/vm_panel.html:13
+msgid ""
+"This takes longer than usual. If you have saved, it may be done already."
+msgstr "这比平时花费的时间更长。如果您已保存，可能已经完成。"
+
+#: templates/vm_panel.html:13
+msgid "Reload the page"
+msgstr "重新加载页面"
 
 #: virtsecrets/forms.py:19
 msgid "The usage cannot have control characters or line breaks"

@@ -9,6 +9,11 @@ if (document.body.hasAttribute("data-panel")) document.addEventListener("keydown
 if (window.top === window && document.querySelector("body[data-panel] > .panel-pages")) {
     const address = new URL(location.href);
     address.searchParams.delete("panel");
+    // without the address it comes from: a browser that does not tell how a page is shown (over plain http) would be led back here, again and again
+    const quiet = document.createElement("meta");
+    quiet.name = "referrer";
+    quiet.content = "no-referrer";
+    document.head.append(quiet);
     location.replace(address.href);
 }
 

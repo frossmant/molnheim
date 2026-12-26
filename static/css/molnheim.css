@@ -1128,7 +1128,7 @@ html[data-density=compact] .molnheim-nav .nav-link { padding-block:.32rem; }
 @media (max-width:767px) {
     /* one row to swipe; the operations menu is placed outside it (its popper's strategy is fixed) */
     #navbtn.object-tabs { flex-wrap:nowrap; overflow-x:auto; overflow-y:hidden; scrollbar-width:none; }
-    #navbtn.object-tabs::-webkit-scrollbar { display:none; }
+    :is(.object-tabs,#main .nav-tabs)::-webkit-scrollbar { display:none; }
     #navbtn.object-tabs :is(.tab-list > li,#vm-operations) { flex:none; }
 }
 .vm-notices > li { display:flex; gap:.75rem; align-items:flex-start; padding-block:.6rem; }
@@ -1394,7 +1394,7 @@ body:has(.vm-operation.show,.side-dialog.show) > .modal-backdrop { --bs-backdrop
 .job-route dd { margin:0; }
 
 /* a VM's page in the panel of a list (vm_panel.html): the section asked for, without what leads elsewhere */
-#vm-panel .modal-body { overflow:hidden; display:flex; }
+#vm-panel .modal-body { position:relative; overflow:hidden; display:flex; }
 #vm-panel iframe { flex:1; width:100%; border:0; }
 #vm-panel [aria-busy] iframe { opacity:0; }
 body[data-panel] { padding:0 !important; }
@@ -1532,7 +1532,8 @@ body[data-panel] .host-form-foot { position:sticky; bottom:-1px; z-index:5; marg
 .filters-open > .filter-chips { display:none; }
 .filter-chips { display:inline-flex; flex-wrap:wrap; gap:.35rem; }
 @media (max-width:767.98px) {
-    #main .nav-tabs { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; }
+    #main .nav-tabs, .object-tabs { scrollbar-width:none; }
+    #main .nav-tabs { flex-wrap:nowrap; overflow-x:auto; }
     #main .nav-tabs .nav-link { white-space:nowrap; }
     #health-filters:not(.filters-open) > label { display:none; }
     .patch-table thead th:not(:first-child) { display:none; }
@@ -1792,6 +1793,10 @@ code { color:inherit; }
 .rg-vms { max-height:22rem; overflow-y:auto; border:1px solid var(--bs-border-color); border-radius:var(--radius-lg); }
 .rg-vms > div + div { border-top:1px solid var(--bs-border-color); }
 .rg-vms h3 { position:sticky; top:0; z-index:1; margin:0; padding:.45rem 1rem; background:var(--bs-tertiary-bg); font-size:var(--text-sm); font-weight:600; }
+.rg-vms h3 { display:flex; justify-content:space-between; gap:1rem; }
+.rg-vms h3 span { font-weight:400; color:var(--bs-secondary-color); }
+.rg-vms label.no-room span:last-child { color:var(--bs-warning-text-emphasis); }
+.panel-stuck { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1rem; padding:2rem; text-align:center; }
 .rg-vms label { display:flex; align-items:center; gap:.6rem; padding:.35rem 1rem; cursor:pointer; }
 .rg-vms label:hover { background:var(--bs-tertiary-bg); }
 .rg-vms label span:last-child { margin-left:auto; font-size:var(--text-sm); color:var(--bs-secondary-color); white-space:nowrap; }

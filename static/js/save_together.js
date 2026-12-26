@@ -17,6 +17,8 @@
         const some = changed().length > 0;
         button.disabled = !some;
         told.textContent = some ? told.dataset.changed : "";
+        // Safari shows today's date in an empty field
+        for (const none of root.querySelectorAll("[data-no-date]")) none.hidden = Boolean(document.getElementById(none.dataset.noDate).value);
     }
     async function save() {
         const waiting = changed().filter(part => part.form.reportValidity());

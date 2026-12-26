@@ -12,7 +12,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Molnheim\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 02:56+0000\n"
+"POT-Creation-Date: 2026-12-26 04:23+0000\n"
 "PO-Revision-Date: 2020-11-04 12:00+0000\n"
 "Last-Translator: catborise <muhammetalisag@gmail.com>, 2020\n"
 "Language-Team: Turkish (https://www.transifex.com/catborise/teams/110663/tr/)\n"
@@ -217,7 +217,7 @@ msgstr "Geçersiz anahtar"
 #: instances/templates/instances/clone_tab.html:10
 #: instances/templates/instances/snapshot_schedules.html:11
 #: instances/templates/instances/vm_list.html:36 instances/vmware.py:337
-#: instances/workspace.py:194 interfaces/forms.py:9
+#: instances/workspace.py:199 interfaces/forms.py:9
 #: interfaces/templates/interface.html:136 networks/templates/network.html:144
 #: networks/templates/network.html:153 networks/templates/network.html:372
 #: networks/templates/networks.html:19 nwfilters/templates/nwfilters.html:27
@@ -505,7 +505,7 @@ msgstr "Şablonları düzenle"
 #: instances/templates/instances/host_link.html:7
 #: instances/templates/instances/host_link.html:9
 #: instances/templates/instances/overview.html:4
-#: instances/templates/instances/wastebasket.html:5 instances/workspace.py:434
+#: instances/templates/instances/wastebasket.html:5 instances/workspace.py:439
 #: molnheim/common_tags.py:62 networks/map.py:127 operations/events.py:21
 #: templates/api_docs.html:18 templates/fleet_branch.html:21
 #: templates/fleet_context.html:5 templates/fleet_context.html:13
@@ -1093,7 +1093,7 @@ msgstr "Oturumu kapat"
 #: computes/templates/computes/form.html:84
 #: computes/templates/computes/placement_rule.html:14
 #: computes/templates/computes/power_group.html:22
-#: computes/templates/computes/redundancy_edit.html:23
+#: computes/templates/computes/redundancy_edit.html:24
 #: computes/templates/computes/redundancy_others.html:13
 #: computes/templates/computes/tag_rule.html:12
 #: console/templates/console-vnc.html:83
@@ -1616,7 +1616,7 @@ msgstr "Koyu modda"
 #: computes/templates/computes/auto_balance.html:12
 #: computes/templates/computes/form.html:85
 #: computes/templates/computes/power_group.html:22
-#: computes/templates/computes/redundancy_edit.html:23
+#: computes/templates/computes/redundancy_edit.html:24
 #: computes/templates/computes/redundancy_others.html:13
 #: computes/templates/computes/sensor.html:20
 #: instances/templates/instances/cloud_template.html:11
@@ -2342,7 +2342,7 @@ msgstr "Değişiklikleri kaydet"
 
 #: admin/templates/admin/group_form.html:120 admin/views.py:162
 #: computes/templates/computes/power_group.html:22
-#: computes/templates/computes/redundancy_edit.html:23
+#: computes/templates/computes/redundancy_edit.html:24
 msgid "Create group"
 msgstr "Grup oluştur"
 
@@ -2465,7 +2465,7 @@ msgstr "Etkin görevler"
 
 #: admin/templates/admin/health.html:21 admin/templates/admin/health.html:23
 #: admin/templates/admin/health.html:27 appsettings/views.py:70
-#: instances/templates/dashboard.html:167 instances/workspace.py:49
+#: instances/templates/dashboard.html:167 instances/workspace.py:52
 #: operations/templates/operations/job.html:12
 #: operations/templates/operations/jobs.html:9
 #: operations/templates/operations/jobs.html:11
@@ -2724,7 +2724,7 @@ msgstr "Etiket"
 #: computes/templates/computes/list.html:32
 #: computes/templates/computes/redundancy_edit.html:12
 #: instances/templates/dashboard.html:39
-#: instances/templates/instances/overview.html:15 instances/workspace.py:147
+#: instances/templates/instances/overview.html:15 instances/workspace.py:152
 #: power/templates/power/index.html:16 power/templates/power/index.html:22
 #: storages/templates/storage_pools.html:14
 #: storages/templates/storage_pools.html:40 templates/forecast.html:25
@@ -4749,8 +4749,8 @@ msgstr "Bir etiket ve VM'lerinin ne yapacağını seçin."
 msgid "The rule would change nothing: choose at least one answer."
 msgstr "Kural hiçbir şeyi değiştirmez: en az bir yanıt seçin."
 
-#: computes/availability.py:110 computes/redundancy.py:312
-#: computes/redundancy.py:340 patches/views.py:137 power/views.py:54
+#: computes/availability.py:110 computes/redundancy.py:314
+#: computes/redundancy.py:342 patches/views.py:137 power/views.py:54
 #: power/views.py:98
 msgid "Saved."
 msgstr "Kaydedildi."
@@ -5059,7 +5059,7 @@ msgstr "FQDN/IP"
 #: computes/templates/computes/list.html:24 computes/views.py:283
 #: instances/export.py:69 instances/export.py:106 instances/forecast.py:478
 #: instances/rules.py:203 instances/templates/instances/overview_tab.html:53
-#: instances/usage_report.py:309 instances/workspace.py:151
+#: instances/usage_report.py:309 instances/workspace.py:156
 #: molnheim/common_tags.py:81 storages/templates/storage_pools.html:16
 #: templates/fleet_branch.html:32 templates/fleet_branch.html:34
 #: templates/fleet_branch.html:42 templates/fleet_context.html:11
@@ -5819,7 +5819,7 @@ msgstr "En çok 80 karakterlik bir ad yazın."
 msgid "Choose where the cluster is."
 msgstr "Kümenin nerede olduğunu seçin."
 
-#: computes/new_cluster.py:39 instances/workspace.py:521
+#: computes/new_cluster.py:39 instances/workspace.py:526
 msgid "This cluster already exists."
 msgstr "Bu küme zaten var."
 
@@ -5971,15 +5971,9 @@ msgstr "Gruba en az iki sunucu koyun."
 msgid "Put at least one host in A and one in B."
 msgstr "A tarafına en az bir, B tarafına en az bir sunucu koyun."
 
-#: computes/redundancy.py:219 computes/templates/computes/cluster_new.html:33
-#: computes/templates/computes/cluster_new.html:34
-#: computes/templates/computes/redundancy.html:9
-#: computes/templates/computes/redundancy_edit.html:3
-#: computes/templates/computes/redundancy_edit.html:4
-#: instances/templates/instances/overview_summary.html:23
-#: templates/redundancy_choice.html:2
-msgid "Redundancy group"
-msgstr "Yedeklilik grubu"
+#: computes/redundancy.py:219
+msgid "Main group"
+msgstr "Ana grup"
 
 #: computes/redundancy.py:280
 msgid "The redundancy group is no longer there."
@@ -5996,7 +5990,7 @@ msgid ""
 msgstr ""
 "Yedeklilik grubu kaldırıldı. Sunucularındaki VM'ler artık yedekli değil."
 
-#: computes/redundancy.py:300
+#: computes/redundancy.py:301
 msgid "Another redundancy group has this name."
 msgstr "Başka bir yedeklilik grubu bu adı taşıyor."
 
@@ -6943,6 +6937,17 @@ msgstr "Şu an yeri"
 msgid "There are no hosts yet."
 msgstr "Henüz sunucu yok."
 
+#: computes/templates/computes/cluster_new.html:33
+#: computes/templates/computes/cluster_new.html:34
+#: computes/templates/computes/redundancy.html:9
+#: computes/templates/computes/redundancy.html:11
+#: computes/templates/computes/redundancy_edit.html:3
+#: computes/templates/computes/redundancy_edit.html:4
+#: instances/templates/instances/overview_summary.html:23
+#: templates/redundancy_choice.html:2
+msgid "Redundancy group"
+msgstr "Yedeklilik grubu"
+
 #: computes/templates/computes/cluster_new.html:37
 msgid "Name of the group"
 msgstr "Grubun adı"
@@ -7517,16 +7522,16 @@ msgstr "Envanterdeki yeri"
 #: computes/templates/computes/form.html:44 computes/views.py:283
 #: instances/export.py:69 instances/export.py:106 instances/forecast.py:478
 #: instances/rules.py:204 instances/templates/instances/usage_report.html:22
-#: instances/usage_report.py:309 instances/workspace.py:149
-#: instances/workspace.py:474 templates/health_filters.html:18
+#: instances/usage_report.py:309 instances/workspace.py:154
+#: instances/workspace.py:479 templates/health_filters.html:18
 #: templates/placement.html:57 templates/placement.html:74
 msgid "Organization"
 msgstr "Kuruluş"
 
 #: computes/templates/computes/form.html:47 computes/views.py:283
 #: instances/export.py:69 instances/export.py:106 instances/forecast.py:478
-#: instances/usage_report.py:309 instances/workspace.py:150
-#: instances/workspace.py:474 templates/placement.html:3
+#: instances/usage_report.py:309 instances/workspace.py:155
+#: instances/workspace.py:479 templates/placement.html:3
 #: templates/placement.html:58 templates/placement.html:74
 msgid "Site"
 msgstr "Konum"
@@ -8487,7 +8492,7 @@ msgstr ""
 "Bu enerji tasarrufu grubu kaldırılsın mı? Kapattıkları yeniden başlatılır."
 
 #: computes/templates/computes/power_group.html:21
-#: computes/templates/computes/redundancy_edit.html:22
+#: computes/templates/computes/redundancy_edit.html:23
 #: templates/fleet_branch.html:61
 msgid "Remove group"
 msgstr "Grubu kaldır"
@@ -8608,11 +8613,13 @@ msgid "VMs run on A and B"
 msgstr "VM'ler A ve B üzerinde çalışır"
 
 #: computes/templates/computes/redundancy.html:11
-msgid ""
-"No VM is in the group yet, so nothing would start again. Add some under Edit."
-msgstr ""
-"Grupta henüz VM yok, bu yüzden hiçbir şey yeniden başlamaz. Düzenle altında "
-"ekleyin."
+msgid "No VM is in the group yet, so nothing would start again."
+msgstr "Grupta henüz VM yok, bu yüzden hiçbir şey yeniden başlatılmaz."
+
+#: computes/templates/computes/redundancy.html:11
+#: power/templates/power/index.html:39
+msgid "Add VMs"
+msgstr "Sanal makine ekle"
 
 #: computes/templates/computes/redundancy.html:12
 #, python-format
@@ -8834,6 +8841,16 @@ msgid "host lost after %%(minutes)s minutes"
 msgstr "sunucu %%(minutes)s dakika sonra kayıp sayılır"
 
 #: computes/templates/computes/redundancy_edit.html:22
+msgid "No VM is chosen, so nothing would start again when a host is lost."
+msgstr ""
+"Hiçbir VM seçilmedi, bu yüzden bir sunucu kaybolduğunda hiçbir şey yeniden "
+"başlatılmaz."
+
+#: computes/templates/computes/redundancy_edit.html:22
+msgid "Choose VMs"
+msgstr "VM seç"
+
+#: computes/templates/computes/redundancy_edit.html:23
 msgid ""
 "Remove this redundancy group? Its VMs are no longer redundant: if their host "
 "is lost, they wait until it is back."
@@ -8967,6 +8984,19 @@ msgstr "Diğerleri sunucuları geri gelene dek bekler"
 #: computes/templates/computes/redundancy_vms.html:4
 msgid "Also VMs made or moved there later"
 msgstr "Daha sonra orada oluşturulan veya oraya taşınan VM'ler de"
+
+#: computes/templates/computes/redundancy_vms.html:5
+#, python-format
+msgid "room for %%(size)s more"
+msgstr "%%(size)s daha yer var"
+
+#: computes/templates/computes/redundancy_vms.html:5
+msgid "no room for more"
+msgstr "daha fazla yer yok"
+
+#: computes/templates/computes/redundancy_vms.html:5
+msgid "The other hosts have too little room for it."
+msgstr "Diğer sunucularda onun için yeterli yer yok."
 
 #: computes/templates/computes/redundancy_vms.html:6
 msgid ""
@@ -10399,7 +10429,7 @@ msgstr "Durum"
 #: instances/templates/instances/overview_tab.html:54
 #: instances/templates/instances/vm_list.html:106
 #: instances/templates/instances/vm_list.html:108
-#: instances/templates/vm_busy.html:58 instances/workspace.py:451
+#: instances/templates/vm_busy.html:58 instances/workspace.py:456
 #: templates/fleet_context.html:3
 msgid "VM group"
 msgstr "Sanal makine grubu"
@@ -14138,11 +14168,11 @@ msgid "Graphs of %(name)s"
 msgstr "%(name)s grafikleri"
 
 #: instances/templates/dashboard.html:96
-#: instances/templates/instances/level_row.html:7 instances/workspace.py:36
+#: instances/templates/instances/level_row.html:7 instances/workspace.py:39
 msgid "No recent data"
 msgstr "Güncel veri yok"
 
-#: instances/templates/dashboard.html:96 instances/workspace.py:34
+#: instances/templates/dashboard.html:96 instances/workspace.py:37
 #: templates/resources.html:3
 msgid "Unreachable"
 msgstr "Erişilemiyor"
@@ -17381,6 +17411,10 @@ msgid ""
 msgstr ""
 "Şablon, klonlanacak bir sanal makinedir: kotalarda sayılmaz ve başlatılamaz."
 
+#: instances/templates/instances/settings_tab.html:478
+msgid "No end is set"
+msgstr "Bitiş tarihi yok"
+
 #: instances/templates/instances/settings_tab.html:480
 msgid ""
 "Its owners are told a week and a day before. On that day the VM is shut down."
@@ -19568,56 +19602,56 @@ msgstr "%(name)s geri konuyor."
 msgid "%(name)s is being deleted for good."
 msgstr "%(name)s kalıcı olarak siliniyor."
 
-#: instances/workspace.py:49
+#: instances/workspace.py:52
 msgid "Worker unavailable"
 msgstr "İşleyici kullanılamıyor"
 
-#: instances/workspace.py:192 templates/fleet_tree.html:76
+#: instances/workspace.py:197 templates/fleet_tree.html:76
 msgid "Create organization"
 msgstr "Kuruluş oluştur"
 
-#: instances/workspace.py:192 templates/fleet_branch.html:55
+#: instances/workspace.py:197 templates/fleet_branch.html:55
 msgid "Create site"
 msgstr "Konum oluştur"
 
-#: instances/workspace.py:214 instances/workspace.py:237
-#: instances/workspace.py:480
+#: instances/workspace.py:219 instances/workspace.py:242
+#: instances/workspace.py:485
 msgid "This name is already in use."
 msgstr "Bu ad zaten kullanılıyor."
 
-#: instances/workspace.py:236
+#: instances/workspace.py:241
 msgid "Choose a valid name of up to 80 characters."
 msgstr "En çok 80 karakterlik geçerli bir ad seçin."
 
-#: instances/workspace.py:247
+#: instances/workspace.py:252
 msgid "Choose a default cluster in another organization first."
 msgstr "Önce başka bir kuruluşta varsayılan küme seçin."
 
-#: instances/workspace.py:249
+#: instances/workspace.py:254
 msgid "Move all hosts and virtual machines out of this organization first."
 msgstr "Önce tüm sunucuları ve sanal makineleri bu kuruluştan taşıyın."
 
-#: instances/workspace.py:291
+#: instances/workspace.py:296
 msgid "Only an empty, non-default cluster can be deleted."
 msgstr "Yalnızca boş ve varsayılan olmayan bir küme silinebilir."
 
-#: instances/workspace.py:345
+#: instances/workspace.py:350
 msgid "Wait for VM creation in this group to finish."
 msgstr "Bu grupta sanal makine oluşturmanın bitmesini bekleyin."
 
-#: instances/workspace.py:350 templates/fleet_branch.html:61
+#: instances/workspace.py:355 templates/fleet_branch.html:61
 msgid "Move all VMs out of this group and its subgroups first."
 msgstr "Önce tüm sanal makineleri bu gruptan ve alt gruplarından taşıyın."
 
-#: instances/workspace.py:359
+#: instances/workspace.py:364
 msgid "A group cannot move into itself or a subgroup."
 msgstr "Bir grup kendi içine veya bir alt gruba taşınamaz."
 
-#: instances/workspace.py:368
+#: instances/workspace.py:373
 msgid "A nested group path exceeds 80 characters."
 msgstr "İç içe bir grubun yolu 80 karakteri aşıyor."
 
-#: instances/workspace.py:384
+#: instances/workspace.py:389
 msgid "Inventory updated."
 msgstr "Envanter güncellendi."
 
@@ -24074,10 +24108,6 @@ msgstr ""
 msgid "At most ten minutes"
 msgstr "En çok on dakika"
 
-#: power/templates/power/index.html:39
-msgid "Add VMs"
-msgstr "Sanal makine ekle"
-
 #: power/templates/power/index.html:41
 msgid "Save the order"
 msgstr "Sırayı kaydet"
@@ -26843,6 +26873,17 @@ msgstr "VM'yi aç"
 #: templates/vm_panel.html:9
 msgid "Open as a page"
 msgstr "Sayfa olarak aç"
+
+#: templates/vm_panel.html:13
+msgid ""
+"This takes longer than usual. If you have saved, it may be done already."
+msgstr ""
+"Bu her zamankinden uzun sürüyor. Kaydettiyseniz işlem zaten tamamlanmış "
+"olabilir."
+
+#: templates/vm_panel.html:13
+msgid "Reload the page"
+msgstr "Sayfayı yeniden yükle"
 
 #: virtsecrets/forms.py:19
 msgid "The usage cannot have control characters or line breaks"

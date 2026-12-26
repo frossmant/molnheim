@@ -4,6 +4,10 @@
 
 ### Fixes
 
+- See while you choose the VMs of a redundancy group how much more the other hosts have room for, and which VMs are too big. The form and the group say so when no VM is chosen.
+- Changes are told in the corner in a few words; the whole line is in Activity.
+- A form at the side that does not come offers to read the page again.
+- In Safari, an empty "Needed until" no longer looks like today, and rows of tabs have no scrollbar on a phone.
 - In Safari, the form at the side closes when it is saved, and the page shows what was saved.
 - Save the general settings of a VM with one button, whatever you changed in them.
 - With several organizations, sites or clusters on the dashboard, only the graphs of those with a problem are open. Those you open stay open.

@@ -13,12 +13,13 @@
 {% include "computes/redundancy_board.html" with edit=True %}
 {% if elsewhere %}<p class="form-text">{% blocktrans count counter=elsewhere %}{{ counter }} host is in another group and not shown.{% plural %}{{ counter }} hosts are in other groups and not shown.{% endblocktrans %}</p>{% endif %}
 {% include "computes/redundancy_failover.html" %}
-<h2 class="rg-heading">{% trans "Virtual machines" %}</h2>
+<h2 class="rg-heading" id="rg-vms">{% trans "Virtual machines" %}</h2>
 {% include "computes/redundancy_vms.html" %}
 <h2 class="rg-heading">{% trans "Room for the VMs" %}</h2>
 {% include "computes/redundancy_room.html" %}
 <details class="rg-fold" data-fails{% if wrong %} open{% endif %}><summary><h2 class="rg-heading">{% trans "When something fails" %}</h2><span class="small text-body-secondary" data-fails-short data-lost="{% trans 'host lost after %(minutes)s minutes' %}" data-back="{% trans 'VMs move back by themselves' %}"></span></summary>
 {% include "cluster_crash.html" with at="rg" of=board.behaviour %}</details>
+<p class="rg-note" data-vms-empty hidden><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> {% trans "No VM is chosen, so nothing would start again when a host is lost." %} <a href="#rg-vms">{% trans "Choose VMs" %}</a></p>
 <div class="host-form-foot">{% if not is_new %}<button class="btn btn-outline-danger me-auto" name="delete" value="1" formnovalidate data-confirm="{% trans 'Remove this redundancy group? Its VMs are no longer redundant: if their host is lost, they wait until it is back.' %}">{% trans "Remove group" %}</button>{% endif %}
 <a class="btn btn-outline-secondary" href="{% url 'computes' %}" data-panel-cancel>{% trans "Cancel" %}</a><button class="btn btn-primary">{% if is_new %}{% trans "Create group" %}{% else %}{% trans "Save" %}{% endif %}</button></div>
 </form>

@@ -4,6 +4,8 @@ from unittest.mock import MagicMock, patch
 from django.contrib.auth.models import User
 from django.template import Context, Template
 from django.test import SimpleTestCase, TestCase
+from django.urls import reverse
+from django.utils import timezone
 
 from computes.models import Cluster, Compute, PowerGroup
 from computes.views import host_pools
@@ -58,3 +60,17 @@ class GuardedTests(TestCase):
         self.assertIsNone(dashboard.guarded([]))
         self.client.force_login(User.objects.create_superuser("boss"))
         self.assertContains(self.client.get("/"), "1 VM is shut down to save power")
+
+
+class CornerTests(TestCase):
+    def test_a_long_change_is_told_in_short(self):
+        from operations.models import Operation
+
+        boss = User.objects.create_superuser("boss")
+        self.client.force_login(boss)
+        for action in ("tags blue: a", 'redundancy group "Main": A one | B two' + ", and more" * 9):
+            Operation.objects.create(kind="panel.change", submission_key=action[:20], user=boss, username="boss", resource="panel:settings", resource_label="Cluster",
+                                     state=Operation.SUCCEEDED, params={"action": action}, result={"action": action}, phase=action, finished_at=timezone.now())
+        page = self.client.get(reverse("activity"))
+        self.assertContains(page, "Tags blue: a</span>")
+        self.assertContains(page, "Redundancy group &quot;Main&quot;</span>")

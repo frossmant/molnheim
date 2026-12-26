@@ -766,11 +766,15 @@ class BrowserTests(StaticLiveServerTestCase):
             Cluster.objects.update(redundancy=[], failover={})
 
     def test_a_panel_that_is_done_leads_the_page_beneath_on(self):
+        Compute.objects.create(name="kvm02", hostname="localhost", type=CONN_SOCKET, login="", customer="Example", datacenter="Site", cluster="Main")
         page = self.open("light")
         page.goto(self.live_server_url + reverse("availability") + "?customer=Example&site=Site&cluster=Main")
-        page.locator("a[data-own-panel*='roup']").first.click()
+        page.locator("a[href*='/redundancy/']").first.click()
         page.locator("#vm-panel iframe:not(.coming)").wait_for()
         # not while the script of its frame still runs: Safari does not go on from a frame that is gone
+        inside = page.frame_locator("#vm-panel iframe:not(.coming)")
+        inside.locator("#redundancy-form").wait_for()
+        self.assertEqual(page.problems, [])
         self.assertTrue(page.evaluate("""() => {
             const frame = document.querySelector('#vm-panel iframe');
             window.beneath = true;

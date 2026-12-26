@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Molnheim 0.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 02:56+0000\n"
+"POT-Creation-Date: 2026-12-26 04:23+0000\n"
 "PO-Revision-Date: 2026-12-22 20:52+0100\n"
 "Last-Translator: Molnheim\n"
 "Language-Team: sv\n"
@@ -208,7 +208,7 @@ msgstr "Ogiltig nyckel"
 #: instances/templates/instances/clone_tab.html:10
 #: instances/templates/instances/snapshot_schedules.html:11
 #: instances/templates/instances/vm_list.html:36 instances/vmware.py:337
-#: instances/workspace.py:194 interfaces/forms.py:9
+#: instances/workspace.py:199 interfaces/forms.py:9
 #: interfaces/templates/interface.html:136 networks/templates/network.html:144
 #: networks/templates/network.html:153 networks/templates/network.html:372
 #: networks/templates/networks.html:19 nwfilters/templates/nwfilters.html:27
@@ -495,7 +495,7 @@ msgstr "Ändra mallar"
 #: instances/templates/instances/host_link.html:7
 #: instances/templates/instances/host_link.html:9
 #: instances/templates/instances/overview.html:4
-#: instances/templates/instances/wastebasket.html:5 instances/workspace.py:434
+#: instances/templates/instances/wastebasket.html:5 instances/workspace.py:439
 #: molnheim/common_tags.py:62 networks/map.py:127 operations/events.py:21
 #: templates/api_docs.html:18 templates/fleet_branch.html:21
 #: templates/fleet_context.html:5 templates/fleet_context.html:13
@@ -1078,7 +1078,7 @@ msgstr "Logga ut"
 #: computes/templates/computes/form.html:84
 #: computes/templates/computes/placement_rule.html:14
 #: computes/templates/computes/power_group.html:22
-#: computes/templates/computes/redundancy_edit.html:23
+#: computes/templates/computes/redundancy_edit.html:24
 #: computes/templates/computes/redundancy_others.html:13
 #: computes/templates/computes/tag_rule.html:12
 #: console/templates/console-vnc.html:83
@@ -1597,7 +1597,7 @@ msgstr "I mörkt läge"
 #: computes/templates/computes/auto_balance.html:12
 #: computes/templates/computes/form.html:85
 #: computes/templates/computes/power_group.html:22
-#: computes/templates/computes/redundancy_edit.html:23
+#: computes/templates/computes/redundancy_edit.html:24
 #: computes/templates/computes/redundancy_others.html:13
 #: computes/templates/computes/sensor.html:20
 #: instances/templates/instances/cloud_template.html:11
@@ -2317,7 +2317,7 @@ msgstr "Spara ändringar"
 
 #: admin/templates/admin/group_form.html:120 admin/views.py:162
 #: computes/templates/computes/power_group.html:22
-#: computes/templates/computes/redundancy_edit.html:23
+#: computes/templates/computes/redundancy_edit.html:24
 msgid "Create group"
 msgstr "Skapa grupp"
 
@@ -2441,7 +2441,7 @@ msgstr "Aktiva jobb"
 
 #: admin/templates/admin/health.html:21 admin/templates/admin/health.html:23
 #: admin/templates/admin/health.html:27 appsettings/views.py:70
-#: instances/templates/dashboard.html:167 instances/workspace.py:49
+#: instances/templates/dashboard.html:167 instances/workspace.py:52
 #: operations/templates/operations/job.html:12
 #: operations/templates/operations/jobs.html:9
 #: operations/templates/operations/jobs.html:11
@@ -2700,7 +2700,7 @@ msgstr "Tagg"
 #: computes/templates/computes/list.html:32
 #: computes/templates/computes/redundancy_edit.html:12
 #: instances/templates/dashboard.html:39
-#: instances/templates/instances/overview.html:15 instances/workspace.py:147
+#: instances/templates/instances/overview.html:15 instances/workspace.py:152
 #: power/templates/power/index.html:16 power/templates/power/index.html:22
 #: storages/templates/storage_pools.html:14
 #: storages/templates/storage_pools.html:40 templates/forecast.html:25
@@ -4722,8 +4722,8 @@ msgstr "Välj en tagg och vad dess VM:ar ska göra."
 msgid "The rule would change nothing: choose at least one answer."
 msgstr "Regeln skulle inte ändra något: välj minst ett svar."
 
-#: computes/availability.py:110 computes/redundancy.py:312
-#: computes/redundancy.py:340 patches/views.py:137 power/views.py:54
+#: computes/availability.py:110 computes/redundancy.py:314
+#: computes/redundancy.py:342 patches/views.py:137 power/views.py:54
 #: power/views.py:98
 msgid "Saved."
 msgstr "Sparat."
@@ -5032,7 +5032,7 @@ msgstr "FQDN/IP"
 #: computes/templates/computes/list.html:24 computes/views.py:283
 #: instances/export.py:69 instances/export.py:106 instances/forecast.py:478
 #: instances/rules.py:203 instances/templates/instances/overview_tab.html:53
-#: instances/usage_report.py:309 instances/workspace.py:151
+#: instances/usage_report.py:309 instances/workspace.py:156
 #: molnheim/common_tags.py:81 storages/templates/storage_pools.html:16
 #: templates/fleet_branch.html:32 templates/fleet_branch.html:34
 #: templates/fleet_branch.html:42 templates/fleet_context.html:11
@@ -5791,7 +5791,7 @@ msgstr "Skriv ett namn på högst 80 tecken."
 msgid "Choose where the cluster is."
 msgstr "Välj var klustret finns."
 
-#: computes/new_cluster.py:39 instances/workspace.py:521
+#: computes/new_cluster.py:39 instances/workspace.py:526
 msgid "This cluster already exists."
 msgstr "Klustret finns redan."
 
@@ -5943,15 +5943,9 @@ msgstr "Lägg minst två värdar i gruppen."
 msgid "Put at least one host in A and one in B."
 msgstr "Lägg minst en värd i A och en i B."
 
-#: computes/redundancy.py:219 computes/templates/computes/cluster_new.html:33
-#: computes/templates/computes/cluster_new.html:34
-#: computes/templates/computes/redundancy.html:9
-#: computes/templates/computes/redundancy_edit.html:3
-#: computes/templates/computes/redundancy_edit.html:4
-#: instances/templates/instances/overview_summary.html:23
-#: templates/redundancy_choice.html:2
-msgid "Redundancy group"
-msgstr "Redundansgrupp"
+#: computes/redundancy.py:219
+msgid "Main group"
+msgstr "Huvudgrupp"
 
 #: computes/redundancy.py:280
 msgid "The redundancy group is no longer there."
@@ -5969,7 +5963,7 @@ msgstr ""
 "Redundansgruppen är borttagen. VM:arna på dess värdar är inte längre "
 "redundanta."
 
-#: computes/redundancy.py:300
+#: computes/redundancy.py:301
 msgid "Another redundancy group has this name."
 msgstr "En annan redundansgrupp har det namnet."
 
@@ -6908,6 +6902,17 @@ msgstr "Nu i"
 msgid "There are no hosts yet."
 msgstr "Det finns inga värdar än."
 
+#: computes/templates/computes/cluster_new.html:33
+#: computes/templates/computes/cluster_new.html:34
+#: computes/templates/computes/redundancy.html:9
+#: computes/templates/computes/redundancy.html:11
+#: computes/templates/computes/redundancy_edit.html:3
+#: computes/templates/computes/redundancy_edit.html:4
+#: instances/templates/instances/overview_summary.html:23
+#: templates/redundancy_choice.html:2
+msgid "Redundancy group"
+msgstr "Redundansgrupp"
+
 #: computes/templates/computes/cluster_new.html:37
 msgid "Name of the group"
 msgstr "Gruppens namn"
@@ -7475,16 +7480,16 @@ msgstr "Plats i inventeringen"
 #: computes/templates/computes/form.html:44 computes/views.py:283
 #: instances/export.py:69 instances/export.py:106 instances/forecast.py:478
 #: instances/rules.py:204 instances/templates/instances/usage_report.html:22
-#: instances/usage_report.py:309 instances/workspace.py:149
-#: instances/workspace.py:474 templates/health_filters.html:18
+#: instances/usage_report.py:309 instances/workspace.py:154
+#: instances/workspace.py:479 templates/health_filters.html:18
 #: templates/placement.html:57 templates/placement.html:74
 msgid "Organization"
 msgstr "Organisation"
 
 #: computes/templates/computes/form.html:47 computes/views.py:283
 #: instances/export.py:69 instances/export.py:106 instances/forecast.py:478
-#: instances/usage_report.py:309 instances/workspace.py:150
-#: instances/workspace.py:474 templates/placement.html:3
+#: instances/usage_report.py:309 instances/workspace.py:155
+#: instances/workspace.py:479 templates/placement.html:3
 #: templates/placement.html:58 templates/placement.html:74
 msgid "Site"
 msgstr "Plats"
@@ -8443,7 +8448,7 @@ msgid "Remove this power saving group? What it has shut down is started again."
 msgstr "Ta bort den här energispargruppen? Det den har stängt av startas igen."
 
 #: computes/templates/computes/power_group.html:21
-#: computes/templates/computes/redundancy_edit.html:22
+#: computes/templates/computes/redundancy_edit.html:23
 #: templates/fleet_branch.html:61
 msgid "Remove group"
 msgstr "Ta bort grupp"
@@ -8564,11 +8569,13 @@ msgid "VMs run on A and B"
 msgstr "VM:ar körs på A och B"
 
 #: computes/templates/computes/redundancy.html:11
-msgid ""
-"No VM is in the group yet, so nothing would start again. Add some under Edit."
-msgstr ""
-"Ingen VM är i gruppen än, så inget skulle starta igen. Lägg till några under "
-"Redigera."
+msgid "No VM is in the group yet, so nothing would start again."
+msgstr "Ingen VM är med i gruppen ännu, så ingenting skulle startas igen."
+
+#: computes/templates/computes/redundancy.html:11
+#: power/templates/power/index.html:39
+msgid "Add VMs"
+msgstr "Lägg till VM:ar"
 
 #: computes/templates/computes/redundancy.html:12
 #, python-format
@@ -8790,6 +8797,15 @@ msgid "host lost after %%(minutes)s minutes"
 msgstr "värd förlorad efter %%(minutes)s minuter"
 
 #: computes/templates/computes/redundancy_edit.html:22
+msgid "No VM is chosen, so nothing would start again when a host is lost."
+msgstr ""
+"Ingen VM är vald, så ingenting skulle startas igen när en värd går förlorad."
+
+#: computes/templates/computes/redundancy_edit.html:22
+msgid "Choose VMs"
+msgstr "Välj VM:ar"
+
+#: computes/templates/computes/redundancy_edit.html:23
 msgid ""
 "Remove this redundancy group? Its VMs are no longer redundant: if their host "
 "is lost, they wait until it is back."
@@ -8920,6 +8936,19 @@ msgstr "De andra väntar tills deras värd är tillbaka"
 #: computes/templates/computes/redundancy_vms.html:4
 msgid "Also VMs made or moved there later"
 msgstr "Även VM:ar som skapas eller flyttas dit senare"
+
+#: computes/templates/computes/redundancy_vms.html:5
+#, python-format
+msgid "room for %%(size)s more"
+msgstr "plats för %%(size)s till"
+
+#: computes/templates/computes/redundancy_vms.html:5
+msgid "no room for more"
+msgstr "ingen plats för fler"
+
+#: computes/templates/computes/redundancy_vms.html:5
+msgid "The other hosts have too little room for it."
+msgstr "De andra värdarna har för lite plats för den."
 
 #: computes/templates/computes/redundancy_vms.html:6
 msgid ""
@@ -10348,7 +10377,7 @@ msgstr "Tillstånd"
 #: instances/templates/instances/overview_tab.html:54
 #: instances/templates/instances/vm_list.html:106
 #: instances/templates/instances/vm_list.html:108
-#: instances/templates/vm_busy.html:58 instances/workspace.py:451
+#: instances/templates/vm_busy.html:58 instances/workspace.py:456
 #: templates/fleet_context.html:3
 msgid "VM group"
 msgstr "VM-grupp"
@@ -14066,11 +14095,11 @@ msgid "Graphs of %(name)s"
 msgstr "Grafer för %(name)s"
 
 #: instances/templates/dashboard.html:96
-#: instances/templates/instances/level_row.html:7 instances/workspace.py:36
+#: instances/templates/instances/level_row.html:7 instances/workspace.py:39
 msgid "No recent data"
 msgstr "Inga aktuella data"
 
-#: instances/templates/dashboard.html:96 instances/workspace.py:34
+#: instances/templates/dashboard.html:96 instances/workspace.py:37
 #: templates/resources.html:3
 msgid "Unreachable"
 msgstr "Kan inte nås"
@@ -17298,6 +17327,10 @@ msgid ""
 msgstr ""
 "En mall är en VM att klona: den räknas inte i kvoter och kan inte startas."
 
+#: instances/templates/instances/settings_tab.html:478
+msgid "No end is set"
+msgstr "Inget slutdatum är satt"
+
 #: instances/templates/instances/settings_tab.html:480
 msgid ""
 "Its owners are told a week and a day before. On that day the VM is shut down."
@@ -19460,56 +19493,56 @@ msgstr "%(name)s läggs tillbaka."
 msgid "%(name)s is being deleted for good."
 msgstr "%(name)s raderas för gott."
 
-#: instances/workspace.py:49
+#: instances/workspace.py:52
 msgid "Worker unavailable"
 msgstr "Arbetsprocessen är inte tillgänglig"
 
-#: instances/workspace.py:192 templates/fleet_tree.html:76
+#: instances/workspace.py:197 templates/fleet_tree.html:76
 msgid "Create organization"
 msgstr "Skapa organisation"
 
-#: instances/workspace.py:192 templates/fleet_branch.html:55
+#: instances/workspace.py:197 templates/fleet_branch.html:55
 msgid "Create site"
 msgstr "Skapa plats"
 
-#: instances/workspace.py:214 instances/workspace.py:237
-#: instances/workspace.py:480
+#: instances/workspace.py:219 instances/workspace.py:242
+#: instances/workspace.py:485
 msgid "This name is already in use."
 msgstr "Namnet används redan."
 
-#: instances/workspace.py:236
+#: instances/workspace.py:241
 msgid "Choose a valid name of up to 80 characters."
 msgstr "Välj ett giltigt namn på högst 80 tecken."
 
-#: instances/workspace.py:247
+#: instances/workspace.py:252
 msgid "Choose a default cluster in another organization first."
 msgstr "Välj först ett standardkluster i en annan organisation."
 
-#: instances/workspace.py:249
+#: instances/workspace.py:254
 msgid "Move all hosts and virtual machines out of this organization first."
 msgstr "Flytta först ut alla värdar och virtuella maskiner ur organisationen."
 
-#: instances/workspace.py:291
+#: instances/workspace.py:296
 msgid "Only an empty, non-default cluster can be deleted."
 msgstr "Endast ett tomt kluster som inte är standard kan tas bort."
 
-#: instances/workspace.py:345
+#: instances/workspace.py:350
 msgid "Wait for VM creation in this group to finish."
 msgstr "Vänta tills skapandet av VM:ar i gruppen är klart."
 
-#: instances/workspace.py:350 templates/fleet_branch.html:61
+#: instances/workspace.py:355 templates/fleet_branch.html:61
 msgid "Move all VMs out of this group and its subgroups first."
 msgstr "Flytta först ut alla VM:ar ur gruppen och dess undergrupper."
 
-#: instances/workspace.py:359
+#: instances/workspace.py:364
 msgid "A group cannot move into itself or a subgroup."
 msgstr "En grupp kan inte flyttas till sig själv eller en undergrupp."
 
-#: instances/workspace.py:368
+#: instances/workspace.py:373
 msgid "A nested group path exceeds 80 characters."
 msgstr "En sökväg för nästlade grupper överstiger 80 tecken."
 
-#: instances/workspace.py:384
+#: instances/workspace.py:389
 msgid "Inventory updated."
 msgstr "Inventeringen har uppdaterats."
 
@@ -23962,10 +23995,6 @@ msgstr ""
 msgid "At most ten minutes"
 msgstr "Högst tio minuter"
 
-#: power/templates/power/index.html:39
-msgid "Add VMs"
-msgstr "Lägg till VM:ar"
-
 #: power/templates/power/index.html:41
 msgid "Save the order"
 msgstr "Spara ordningen"
@@ -26739,6 +26768,16 @@ msgstr "Öppna VM:en"
 #: templates/vm_panel.html:9
 msgid "Open as a page"
 msgstr "Öppna som en sida"
+
+#: templates/vm_panel.html:13
+msgid ""
+"This takes longer than usual. If you have saved, it may be done already."
+msgstr ""
+"Det här tar längre tid än vanligt. Om du har sparat kan det redan vara klart."
+
+#: templates/vm_panel.html:13
+msgid "Reload the page"
+msgstr "Läs in sidan igen"
 
 #: virtsecrets/forms.py:19
 msgid "The usage cannot have control characters or line breaks"

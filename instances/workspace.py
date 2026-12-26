@@ -29,6 +29,9 @@ from .dashboard import latest
 from .models import HostAlarm, Instance
 
 
+LONG = 90  # letters of a change told in the corner
+
+
 def new_alarms():
     """[(key, host, what is wrong)] of the hosts, as the Health page has them: one that is acknowledged is no longer told of."""
     alarms = [(f"alarm-{alarm.pk}", alarm.compute.name, _("Unreachable") if alarm.category == "offline" else alarm_words(alarm.detail))
@@ -69,6 +72,8 @@ def activity(request):
         op.action = _(action_of(op))
     for op in finished:
         op.said = in_words(op)
+        if op.kind == "panel.change" and len(op.said) > LONG:  # the whole line is in Activity
+            op.said = op.said.partition(": ")[0][:LONG]
         op.by = "" if op.user_id == user.pk else op.username
         op.here = op.kind == "panel.change" and op.user_id == user.pk  # the page it was done on says it too
     return render(request, "activity.html", {"finished": finished, "shared": shared, "active_jobs": running, "failures": failures, "running": active.count(),

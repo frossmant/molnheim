@@ -22,6 +22,19 @@
     }
     // What a page in a frame asks for is done once its own script has ended: Safari leads the page beneath nowhere, and leaves
     // the panel open and empty, when that is asked for from a frame that is gone.
+    // one that is still waited for after a while is not left empty
+    let patience;
+    const PATIENCE = 12000;
+    new MutationObserver(() => {
+        clearTimeout(patience);
+        if (!body.hasAttribute('aria-busy')) return void body.querySelector('.panel-stuck')?.remove();
+        patience = setTimeout(() => {
+            if (body.querySelector('.panel-stuck') || !body.hasAttribute('aria-busy')) return;
+            const told = document.getElementById('vm-panel-stuck').content.firstElementChild.cloneNode(true);
+            told.querySelector('button').onclick = () => location.reload();
+            body.append(told);
+        }, PATIENCE);
+    }).observe(body, {attributes: true, attributeFilter: ['aria-busy']});
     const later = work => event => setTimeout(work, 0, event);
     function made(title) {
         const frame = document.createElement('iframe');
@@ -142,6 +155,7 @@
         guarded(close);
     });
     dialog.addEventListener('hidden.bs.modal', () => {
+        body.removeAttribute('aria-busy');
         body.replaceChildren();
         if (under && loads > 1) history.replaceState(history.state, '', '#' + under.id.replace('-dialog', ''));  // the page opens it again
         else if (under) bootstrap.Modal.getOrCreateInstance(under).show();

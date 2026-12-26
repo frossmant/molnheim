@@ -67,6 +67,24 @@
             for (const rows of list.children) rows.hidden = !placed.has(rows.dataset.of);
             list.hidden = !chosen || !placed.size;
             form.querySelector('[data-vms-none]').hidden = !chosen || placed.size > 0;
+            form.querySelector('[data-vms-empty]').hidden = !chosen || !placed.size || Boolean(list.querySelector('div:not([hidden]) input:checked'));
+            left(last);
+        }
+        // how much more of each host's VMs the others have room for, and which of those not chosen are too big for it
+        function left(last) {
+            for (const rows of list.children) {
+                const at = board.querySelector(`[data-host="${rows.dataset.of}"]`), side = at?.closest('[data-side]'), told = rows.querySelector('[data-left]');
+                const others = side === a ? [b, ...last] : side === b ? [a, ...last] : [], hosts = pool() ? inside([a]) : inside(others);
+                const known = at && hosts.length > (pool() ? 1 : 0) && [...inside([side]), ...hosts].every(host => host.dataset.size);
+                const own = host => Math.max(0, number(host, 'size') - number(host, 'used') - kept(host) - OWN);
+                const more = !known ? null : pool() ? room([a]) - own(at) - needs(at) : room(others) - inside([side]).reduce((sum, host) => sum + needs(host), 0);
+                told.textContent = known ? more > 0 ? fill(told.dataset.left, {size: size(more)}) : told.dataset.full : '';
+                for (const row of rows.querySelectorAll('[data-need]')) {
+                    const over = known && !row.firstElementChild.checked && !('stays' in row.dataset) && !('off' in row.dataset && !keeps()) && number(row, 'need') > more;
+                    row.classList.toggle('no-room', over);
+                    row.title = over ? told.dataset.over : '';
+                }
+            }
         }
         draw();
         if (!loose) continue;
@@ -126,7 +144,7 @@
             if (!held) return;
             if (picked) pick(picked);
             event.dataTransfer.effectAllowed = 'move';
-            event.dataTransfer.setData('text/plain', '');
+            event.dataTransfer.setData('text/plain', held.querySelector('.rg-host-name').textContent.trim());
             held.classList.add('is-held');
         });
         board.addEventListener('dragend', () => {

@@ -49,6 +49,7 @@
             </select>
             {% endif %}
         </div>
+        {% if request.user.is_superuser %}{% redundancy_choice instance.compute %}{% endif %}
         </section>
         <section data-step="{% trans 'Size' %}">
         <fieldset class="mb-4" aria-describedby="clone-size-help">

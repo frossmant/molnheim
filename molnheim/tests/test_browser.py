@@ -125,7 +125,8 @@ class BrowserTests(StaticLiveServerTestCase):
                 reverse("instances:compare") + f"?vm={self.vm.pk}", reverse("instances:index") + "?new=1",
                 reverse("computes"), reverse("computes") + scope, reverse("overview", args=[self.host.pk]), reverse("storages", args=[self.host.pk]),
                 reverse("networks", args=[self.host.pk]), reverse("instances:create_instance_select_type", args=[self.host.pk]), reverse("balance") + scope, reverse("availability") + scope,
-                reverse("cluster_new"), reverse("host_failure", args=[self.host.pk]),
+                reverse("cluster_new"), reverse("host_failure", args=[self.host.pk]), *(reverse(name, args=[Cluster.objects.get(name="Main").pk]) for name in (
+                    "cluster_redundancy", "redundancy_others", "restart_rule", "keep_apart")),
                 reverse("attention"), reverse("tuning"), *(reverse("forecast", args=[kind]) for kind in ("processors", "memory", "storage", "network", "vms", "vm-processors", "vm-memory", "vm-storage", "vm-network")), reverse("forecast", args=["vm-storage"]) + f"?vm={self.vm.pk}", reverse("operations:week"), reverse("instances:wastebasket"),
                 reverse("network_map") + scope, reverse("health_rules"), reverse("health_rule_new"), reverse("notify:sent"), reverse("operations:jobs"),
                 reverse("vmbackups:index"), reverse("vmbackups:index") + "?tab=runs", reverse("vmbackups:index") + "?tab=all", reverse("vmbackups:policies"), reverse("vmbackups:policy", args=[self.policy.pk]),
@@ -730,24 +731,31 @@ class BrowserTests(StaticLiveServerTestCase):
         self.assertEqual({key: value for key, value in page.evaluate(CHECK).items() if value}, {})
         self.assertEqual(page.problems, [])
 
-    def test_hosts_are_dragged_to_the_sides_of_a_redundancy_group(self):
+    def test_a_redundancy_group_is_made_at_the_side_of_the_page(self):
         other = Compute.objects.create(name="kvm02", hostname="localhost", type=CONN_SOCKET, login="", customer="Example", datacenter="Site", cluster="Main")
         for look in ("dark", "phone"):
             page = self.open(look)
             page.goto(self.live_server_url + reverse("availability") + "?customer=Example&site=Site&cluster=Main")
-            page.click("[data-add]")
+            page.click("#redundancy .rg-top a.btn")
+            frame = page.frame_locator("#vm-panel iframe:not(.coming)")
+            card, second = (frame.locator(f"[data-host='{host.pk}']") for host in (self.host, other))
             if look == "dark":
-                page.drag_and_drop(f"[data-host='{self.host.pk}'] .bi-grip-vertical", "[data-at='0-a']")
-                page.click("[data-third-on]")
-            else:
-                page.select_option(f"[name=at-{self.host.pk}]", "0-a")
-            page.select_option(f"[name=at-{other.pk}]", "0-b")
-            self.assertEqual(page.input_value(f"[name=at-{self.host.pk}]"), "0-a")
-            self.assertEqual({key: value for key, value in page.evaluate(CHECK).items() if value}, {})
+                card.locator(".rg-grip").drag_to(frame.locator("[data-side=a]"))
+                second.focus()
+                page.keyboard.press("ArrowRight")
+                page.keyboard.press("ArrowRight")
+            else:  # a finger selects and puts
+                for one, side in ((card, "a"), (second, "b")):
+                    one.click()
+                    frame.locator(f"[data-side={side}] header").click()
+            self.assertEqual([frame.locator(f"[data-side={side}] [data-host]").count() for side in "ab"], [1, 1])
+            self.assertEqual({key: value for key, value in page.frames[1].evaluate(CHECK).items() if value}, {})
             with page.expect_navigation():
-                page.click("#redundancy button[data-save]")
+                frame.locator(".host-form-foot .btn-primary").click()
+            page.wait_for_selector(".rg-card [data-board]")
             sides = Cluster.objects.get(name="Main").redundancy[0]["sides"]
             self.assertEqual([side["hosts"] for side in sides], [[self.host.pk], [other.pk]])
+            self.assertEqual({key: value for key, value in page.evaluate(CHECK).items() if value}, {})
             self.assertEqual(page.problems, [])
             Cluster.objects.update(redundancy=[], failover={})
 

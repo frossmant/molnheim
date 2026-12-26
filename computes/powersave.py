@@ -134,15 +134,15 @@ def sleeper(row, host, others, fleet, end):
         raise No(gettext_noop("These VMs of %(host)s cannot move: %(names)s"), host=host.name, names=", ".join(name for name, _why in stuck[:5]))
     memory = {vm.pk: vm.info[2] for vm in instances if vm.info}
     fits(host, [other.pk for other in others], [(memory[vm], target) for vm, target in moves], loads, sizes)
-    if row.cluster.goal == Cluster.ALL:
+    if spare.rooms(row.cluster, others):
         found = spare.read(others)
         if found is None:
             raise No(gettext_noop("Paused: a host is in maintenance, read-only or does not answer"))
         by_pk = {vm.pk: vm for vm in instances}
         for vm, target in moves:
             found[1][target][by_pk[vm].uuid] = by_pk[vm].info[1]
-        if spare.short(*found, spare.Rules(others)):
-            raise No(gettext_noop("With %(host)s off, high availability would not have room for the VMs of another host"), host=host.name)
+        if spare.tight(row.cluster, others, found):
+            raise No(gettext_noop("With %(host)s off, its redundancy group would not have room for the VMs of another host"), host=host.name)
     if bmc.state(host) != bmc.ON:  # it answers, so it will take the word to switch on too
         raise No(gettext_noop("The BMC of %(host)s says that the host is off"), host=host.name)
     return moves
@@ -244,8 +244,8 @@ def needed(row, members):
             if pressure(host, now) == "high":
                 return say(gettext_noop("%(host)s is almost full"), host=host.name)
     awake = [host for host in members if host.pk not in row.asleep and not host.maintenance]
-    if row.cluster.goal == Cluster.ALL and spare.lacking(awake):
-        return say(gettext_noop("High availability needs the room of a host that is off"))
+    if spare.tight(row.cluster, awake):
+        return say(gettext_noop("A redundancy group needs the room of a host that is off"))
     return None
 
 

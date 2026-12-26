@@ -281,7 +281,7 @@ def state(vm):
     if vm.elsewhere and not answers:
         rows.append((False, _("No host of the cluster is chosen for it")))
     if not beside:
-        rows.append((False, _("Remote restart needs a second host in the cluster.")))
+        rows.append((False, _("No other host of its redundancy group can take it.")))
     if why := bmc.trouble(vm.compute):
         rows.append((False, _("If its host is lost, you start the VM on another one yourself: %(reason)s") % {"reason": told(why)}))
     loss = vm.compute.loss

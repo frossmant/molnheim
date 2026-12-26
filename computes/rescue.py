@@ -228,7 +228,7 @@ def follow(cluster, host, hosts, gone, vms, now):
         host.rescue = {"since": since.isoformat()}  # another loss
         Loss.objects.filter(compute=host, ended=None).update(ended=now)
         Loss.objects.create(compute=host, cluster=cluster, began=since, steps=[[now.timestamp(), say(gettext_noop("Taken for lost: no answer for %(minutes)s minutes"),
-                                                                                                    minutes=cluster.lost_after)]])
+                                                                                                    minutes=failover.behaviour(cluster, host.pk).lost_after)]])
         _save(host)
     user = _user()
     if user is None:
@@ -239,8 +239,7 @@ def follow(cluster, host, hosts, gone, vms, now):
         side, sites, wanted = redundancy.lost_with(cluster, host)
         disaster = bool(sites) and not any(other.pk in sites and other.status is True for other in hosts)
         same = {other.pk for other in others if other.pk in (sites if disaster and wanted else side) and other.pk in gone}
-        # with high availability for two hosts, two may be
-        if sum(other.pk in gone and other.pk not in same and not other.off_since for other in others) >= (cluster.tolerate if cluster.goal == Cluster.ALL else 1):
+        if sum(other.pk in gone and other.pk not in same and not other.off_since for other in others) >= 1:
             if disaster:
                 raise No(gettext_noop("A and B of its redundancy group are both lost. Make sure that their hosts are off, then start the VMs on C from the page of each host."))
             raise No(gettext_noop("More hosts of the cluster do not answer than it is to bear. The fault may be in the network, so nothing was started elsewhere."))
@@ -260,7 +259,7 @@ def back(cluster, host, now):
     if "back" not in host.rescue:
         _save(host, back=now.timestamp())
         _step(host, say(gettext_noop("It answers again")))
-    if cluster.failback and host.rescue.get("off") and host.maintenance:
+    if failover.behaviour(cluster, host.pk).failback and host.rescue.get("off") and host.maintenance:
         if now.timestamp() - host.rescue["back"] < STEADY.total_seconds():
             return
         _move_back(host)
@@ -322,7 +321,7 @@ def hosts_of(cluster, hosts, followers, now):
     soon = False
     for host in hosts:
         since = gone.get(host.pk)
-        if since is None or now - since < timedelta(minutes=cluster.lost_after) or now - since > timedelta(minutes=cluster.lost_after) + UNTIL or host.off_since or host.read_only or host.maintenance and not host.rescue.get("off"):
+        if since is None or now - since < timedelta(minutes=failover.behaviour(cluster, host.pk).lost_after) or now - since > timedelta(minutes=failover.behaviour(cluster, host.pk).lost_after) + UNTIL or host.off_since or host.read_only or host.maintenance and not host.rescue.get("off"):
             continue
         ran = set(lost._ran(host))
         if vms := [vm for vm in followers if vm.compute_id == host.pk and vm.uuid in ran]:

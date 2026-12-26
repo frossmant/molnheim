@@ -1,0 +1,5 @@
+{# the way VMs take from one side to another, moving; two lanes where it goes both ways #}
+<div class="rg-flow{% if down %} rg-flow-down{% endif %}" aria-hidden="true">
+<svg viewBox="0 0 64 24"{% if not down %} data-for="standby"{% endif %}><path class="rg-track" d="M4 12H54"/><path class="rg-pulse" pathLength="100" d="M4 12H54"/><path class="rg-tip" d="M50 6l7 6-7 6"/></svg>
+{% if not down %}<svg viewBox="0 0 64 24" data-for="spread"><path class="rg-track" d="M4 4H54M60 20H10"/><path class="rg-pulse" pathLength="100" d="M4 4H54"/><path class="rg-pulse rg-pulse-late" pathLength="100" d="M60 20H10"/><path class="rg-tip" d="M52-1l6 5-6 5M12 15l-6 5 6 5"/></svg>{% endif %}
+</div>

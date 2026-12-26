@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% load i18n static %}
+{% block title %}{% trans "Redundancy group" %}{% endblock %}
+{% block panel_title %}{% if is_new %}{% trans "New redundancy group" %}{% else %}{% trans "Redundancy group" %} · {{ request.GET.group }}{% endif %}{% endblock %}
+{% block page_heading %}<span{% if request.in_panel %} class="visually-hidden"{% endif %}>{% if is_new %}{% trans "New redundancy group" %}{% else %}{{ request.GET.group }}{% endif %}</span>{% endblock %}
+{% block content %}
+<form method="post" id="redundancy-form" class="host-form">{% csrf_token %}
+{% if wrong %}<div class="alert alert-danger" role="alert">{{ wrong }}</div>{% endif %}
+<div class="mb-4"><label class="form-label" for="rg-name">{% trans "Name" %}</label><input class="form-control" id="rg-name" name="group_name" value="{{ board.name }}" maxlength="40" required autocomplete="off"></div>
+<h2 class="rg-heading">{% trans "Which hosts take over" %}</h2>
+{% include "computes/redundancy_mode.html" %}
+<h2 class="rg-heading">{% trans "Hosts" %}</h2>
+{% include "computes/redundancy_board.html" with edit=True %}
+{% if elsewhere %}<p class="form-text">{% blocktrans count counter=elsewhere %}{{ counter }} host is in another group and not shown.{% plural %}{{ counter }} hosts are in other groups and not shown.{% endblocktrans %}</p>{% endif %}
+{% include "computes/redundancy_failover.html" %}
+<h2 class="rg-heading">{% trans "Virtual machines" %}</h2>
+{% include "computes/redundancy_vms.html" %}
+<h2 class="rg-heading">{% trans "Room for the VMs" %}</h2>
+{% include "computes/redundancy_room.html" %}
+<h2 class="rg-heading">{% trans "When something fails" %}</h2>
+{% include "cluster_crash.html" with at="rg" of=board.behaviour %}
+<div class="host-form-foot">{% if not is_new %}<button class="btn btn-outline-danger me-auto" name="delete" value="1" formnovalidate data-confirm="{% trans 'Remove this redundancy group? Its VMs are no longer redundant: if their host is lost, they wait until it is back.' %}">{% trans "Remove group" %}</button>{% endif %}
+<a class="btn btn-outline-secondary" href="{% url 'computes' %}" data-panel-cancel>{% trans "Cancel" %}</a><button class="btn btn-primary">{% if is_new %}{% trans "Create group" %}{% else %}{% trans "Save" %}{% endif %}</button></div>
+</form>
+{% endblock %}
+{% block script %}<script src="{% static 'js/redundancy.js' %}"></script>{% endblock %}

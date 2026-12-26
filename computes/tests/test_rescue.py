@@ -6,6 +6,7 @@ from unittest.mock import MagicMock, patch
 
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
+from django.template.loader import render_to_string
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
@@ -15,12 +16,13 @@ from appsettings.settings import app_settings
 from computes import availability, bmc, elsewhere, focus, frozen, lost, redundancy, rescue, spare
 from computes.apart import Apart, broken, neighbours
 from computes.balance import propose, spread
-from computes.failover import Where
+from computes.failover import Where, behaviour
 from computes.models import Cluster, Compute, Loss, Tag
 from instances import restart_copy
 from instances.models import HostSample, Instance, LostStart, SavedConfig
 from instances.jobs import refuse_place
 from operations import heartbeat
+from molnheim.common_tags import redundancy_choice
 from operations.jobs import get_kind
 from operations.models import Operation
 from power.models import HostPower, StartOrder
@@ -38,12 +40,21 @@ class Fixture(TestCase):
         self.a, self.b, self.c = (Compute.objects.create(name=name, hostname=name, login="root", type=2, cluster="lab", bmc_address=f"192.0.2.{n}")
                                   for n, name in enumerate(("kvm1", "kvm2", "kvm3"), 1))
         self.cluster = Cluster.of(self.a)
-        Cluster.objects.filter(pk=self.cluster.pk).update(goal=Cluster.ALL, lost_after=3, on_crash=Cluster.AWAY)
+        Cluster.objects.filter(pk=self.cluster.pk).update(lost_after=3, on_crash=Cluster.AWAY)
+        self.pool()
         self.vms = {name: self.vm(name, self.a, 4) for name in ("web", "db")}
         self.down, self.guests, self.size = set(), {self.a.pk: {"web": 4, "db": 4}}, 16
         me = self
         self.enterContext(patch.object(Compute, "status", property(lambda host: host.pk not in me.down)))
         self.enterContext(patch.object(Compute, "connection", property(lambda host: me.connection(host.pk))))
+
+    def pool(self, **changes):
+        """A group of all hosts, where any takes over for any other: all VMs are redundant, and it keeps room."""
+        group = {"name": "All", "mode": "pool", "same": False, "both": False, "everyone": True, "room": True, "sides": [{"hosts": [self.a.pk, self.b.pk, self.c.pk]}], **changes}
+        Cluster.objects.filter(pk=self.cluster.pk).update(redundancy=[group], failover=redundancy.derive([group])[1])
+        redundancy.tidy()
+        for host in (self.a, self.b, self.c):
+            host.refresh_from_db()
 
     def vm(self, name, host, memory):
         vm = Instance.objects.create(name=name, uuid=f"u-{name}", compute=host)
@@ -86,7 +97,7 @@ class SpareTests(Fixture):
             self.start("small", 4)
         Instance.objects.create(name="full", uuid="u-full", compute=self.c, remote_restart=False)
         self.start("small", 4)
-        Cluster.objects.update(goal=Cluster.FULL)
+        self.pool(room=False, everyone=False)
         self.start("large", 15)
 
     def test_nothing_is_refused_while_a_host_is_away(self):
@@ -97,6 +108,45 @@ class SpareTests(Fixture):
         Compute.objects.filter(pk=self.a.pk).update(maintenance_since=timezone.now())
         self.start("large", 15)
 
+    def test_room_is_kept_for_those_that_are_off(self):
+        """Two VMs of 6 GiB in the group take 12 of the 16 on each host, on or off."""
+        self.pool(everyone=False)
+        Instance.objects.all().delete()
+        self.vms = {name: self.vm(name, self.a, 6) for name in ("one", "two")}
+        self.guests = {}
+        new = lambda host, gib, redundant=None: spare.refuse_new(host, gib * 1024, redundant)  # noqa: E731
+        new(self.b, 15)  # none is in the group yet
+        Instance.objects.update(remote_restart=True)
+        with self.assertRaises(OperationError) as refused:
+            new(self.a, 4)  # beside them, where they are
+        self.assertIn("also for those that are off", refused.exception.args[0])
+        new(self.a, 3)
+        # with three hosts one of the others may be filled, not both
+        new(self.b, 12)
+        self.guests = {self.c.pk: {"else": 12}}
+        with self.assertRaises(OperationError):
+            new(self.b, 4)
+        new(self.b, 3)  # outside the group it needs no room elsewhere
+        with self.assertRaises(OperationError):
+            new(self.b, 3 + 1, True)
+        self.start("one", 6, self.a)  # its own room is there
+        with self.assertRaises(OperationError):
+            spare.refuse_grow(self.vms["one"], 12 * 1024)
+        self.vms["other"] = self.vm("other", self.a, 1)
+        spare.refuse_grow(self.vms["other"], 12 * 1024)  # not in the group: looked at when it starts
+
+    def test_a_new_vm_is_in_the_group_or_not(self):
+        web = Instance.objects.get(name="web")
+        for everyone, choice, kept in ((False, "yes", True), (False, "no", None), (False, "", None), (True, "yes", None), (True, "no", False), (True, "x", None)):
+            with self.subTest(everyone=everyone, choice=choice):
+                self.pool(everyone=everyone)
+                Instance.objects.filter(pk=web.pk).update(remote_restart=None)
+                focus.start_as(Instance.objects.get(pk=web.pk), choice)
+                self.assertIs(Instance.objects.get(pk=web.pk).remote_restart, kept)
+        self.assertIn("All", render_to_string("redundancy_choice.html", redundancy_choice(self.a)))
+        Cluster.objects.update(redundancy=[])
+        self.assertNotIn("select", render_to_string("redundancy_choice.html", redundancy_choice(self.a)))
+
     def test_a_move(self):
         vm = MagicMock(uuid="u-in")
         vm.proxy.instance = self.domain("in", 15)
@@ -106,20 +156,22 @@ class SpareTests(Fixture):
         self.guests |= {self.b.pk: {"db": 1, "in": 13}, self.c.pk: {"x": 8}}
         spare.refuse_move(vm, self.c)  # it was not kept before either: within the cluster it may go
 
-    def test_the_policy_is_refused_without_room(self):
+    def test_a_group_is_refused_without_room(self):
         for host in (self.a, self.b, self.c):
             HostSample.objects.create(compute=host, online=True, cores=8, ram=self.size << 30)
-        focus.check(Cluster.ALL, [self.a, self.b, self.c])
+        hosts = [self.a, self.b, self.c]
+        focus.check(hosts)
         self.guests = {self.a.pk: {"web": 12}, self.b.pk: {"db": 12}, self.c.pk: {"x": 12}}
-        with self.assertRaisesMessage(ValidationError, "would not all fit: kvm1, kvm2, kvm3"):
-            focus.check(Cluster.ALL, [self.a, self.b, self.c])
-        focus.check(Cluster.FULL, [self.a, self.b, self.c])
+        Instance.objects.filter(name="db").update(compute=self.b)
+        with self.assertRaisesMessage(ValidationError, "on the others if one is lost: kvm1, kvm2, kvm3."):
+            focus.check(hosts)
         self.down.add(self.c.pk)
-        with self.assertRaisesMessage(ValidationError, "needs all hosts"):
-            focus.check(Cluster.ALL, [self.a, self.b, self.c])
+        with self.assertRaisesMessage(ValidationError, "all hosts of the group must answer"):
+            focus.check(hosts)
 
     def test_a_vm_that_stays_may_only_follow_again_where_there_is_room(self):
         Instance.objects.filter(name="web").update(remote_restart=False)
+        Instance.objects.filter(name="db").delete()
         self.guests = {self.a.pk: {"web": 12}, self.b.pk: {"b": 4}, self.c.pk: {"c": 4}}
         url = reverse("instances:set_remote_restart", args=[self.vms["web"].pk])
         self.client.post(url, {"remote_restart": "policy"})
@@ -133,18 +185,21 @@ class RuleTests(Fixture):
     def setUp(self):
         super().setUp()
         self.url = reverse("keep_apart", args=[self.cluster.pk])
+        self.enterContext(patch("computes.views.read_hosts"))
         for host in (self.a, self.b, self.c):
             HostSample.objects.create(compute=host, online=True, cores=8, ram=self.size << 30)
 
     def lacking(self):
-        return [host.name for host in spare.lacking([*Compute.objects.order_by("name")])]
+        return [host.name for host in spare.tight(self.saved(), [*Compute.objects.order_by("name")])]
 
-    def groups(self, *sides, mode="spread", name="Main", **more):
-        """sides: a, b or c for each host, or nothing."""
-        sent = {f"at-{host.pk}": f"0-{side}" if side else "" for host, side in zip((self.a, self.b, self.c), sides)}
-        if any(sides):
-            sent |= {"name-0": name, "mode-0": mode}
-        return self.client.post(reverse("cluster_redundancy", args=[self.cluster.pk]), {**sent, **more})
+    def groups(self, *sides, mode="spread", name="Main", was="", **more):
+        """sides: a, b or c for each host, or nothing. was: the group that is changed."""
+        if not was:
+            Cluster.objects.filter(pk=self.cluster.pk).update(redundancy=[group for group in self.saved().redundancy if group["name"] != "All"])
+            redundancy.tidy()
+        sent = {f"at-{host.pk}": side for host, side in zip((self.a, self.b, self.c), sides)}
+        return self.client.post(reverse("cluster_redundancy", args=[self.cluster.pk]) + (f"?group={was}" if was else ""),
+                                {"group_name": name, "mode": mode, "on_crash": "first", "on_hang": "tell", "lost_after": "15", "vms": "all", "room": "on", **sent, **more})
 
     def saved(self):
         return Cluster.objects.get(pk=self.cluster.pk)
@@ -164,7 +219,7 @@ class RuleTests(Fixture):
         self.assertEqual(Compute.objects.get(pk=self.b.pk).host_group, "Main: A")
         with patch("computes.inventory.tree", return_value={"active_cluster": self.cluster.pk}), patch("computes.views.read_hosts"):
             page = self.client.get(reverse("availability") + f"?site={self.cluster.datacenter}&customer=&cluster=lab")
-        self.assertContains(page, 'data-at="0-a"')
+        self.assertContains(page, 'data-board data-mode="spread"')
         self.assertContains(page, f'data-need="{14 * GIB}"')
         self.assertEqual(self.lacking(), [])
         self.guests[self.c.pk] = {"x": 2}
@@ -180,11 +235,46 @@ class RuleTests(Fixture):
         # renamed: the rules that name the side follow; removed: they no longer do
         self.guests = {}
         rule = self.cluster.apart_rules.create(name="r", kind="only", groups=["Main: B"])
-        self.groups("a", "a", "b", name="New", **{"was-0": "0"})
+        self.groups("a", "a", "b", name="New", was="Main")
         rule.refresh_from_db()
         self.assertEqual(rule.groups, ["New: B"])
-        self.groups("", "", "")
+        self.groups(was="New", delete="1")
         self.assertEqual((self.saved().failover, self.cluster.apart_rules.count(), Compute.objects.get(pk=self.b.pk).host_group), ({}, 0, ""))
+
+    def test_what_a_group_does(self):
+        Instance.objects.update(remote_restart=None)
+        Cluster.objects.update(on_crash="here", lost_after=20)
+        url = reverse("cluster_redundancy", args=[self.cluster.pk])
+        self.assertContains(self.client.get(url), 'value="20"')  # begins as the cluster does
+        self.pool(room=False, everyone=False)
+        self.assertFalse(focus.restarted([self.a]))
+        self.groups("a", "b", "", on_crash="away", on_hang="restart", lost_after="7", failback="on")
+        does = behaviour(self.saved(), self.a.pk)
+        self.assertEqual((does.everyone, does.on_crash, does.on_hang, does.lost_after, does.failback, does.crash_others), (True, "away", "restart", 7, True, False))
+        self.assertEqual({vm.name for vm in focus.restarted([self.a])}, {"web", "db"})
+        self.assertEqual(focus.answers([self.a])[self.vms["web"].pk].crash, "away")
+        web = self.vms["web"]
+        Instance.objects.filter(pk=web.pk).update(remote_restart=False)  # its own word goes first
+        self.assertTrue(focus.answers([self.a])[web.pk].stays)
+        self.assertEqual(behaviour(self.saved(), self.c.pk).lost_after, 20)  # in no group: the cluster's
+        self.assertContains(self.client.get(url + "?group=Main"), 'value="7"')
+        # a refused form shows what was sent
+        page = self.groups("a", "b", "", was="Main", lost_after="999")
+        self.assertContains(page, "3 to 240 minutes")
+        self.assertContains(page, f'name="at-{self.b.pk}" value="b"')
+        self.assertEqual(self.saved().redundancy[0]["behaviour"]["lost_after"], 7)
+        # only those that are added, and one that is taken out again
+        self.groups("a", "b", "", was="Main", vms="chosen", vm=[self.vms["db"].pk])
+        self.assertEqual({vm.name for vm in focus.restarted([self.a])}, {"db"})
+        self.groups("a", "b", "", was="Main", vms="chosen", vm=[web.pk])
+        self.assertEqual({vm.name for vm in focus.restarted([self.a])}, {"web"})
+        self.assertFalse(focus.answers([self.c]).get(web.pk))
+        # another group cannot take its hosts or its name
+        self.assertContains(self.groups("a", "b", "c"), "at least one host in A and one in B")
+        self.assertNotContains(self.client.get(url), f'data-host="{self.a.pk}"')
+        self.assertEqual(self.client.get(url + "?group=other").status_code, 302)
+        self.client.post(reverse("redundancy_others", args=[self.cluster.pk]), {"on_hang": "restart", "crash_others": "on"})
+        self.assertEqual((self.saved().on_hang, self.saved().crash_others, behaviour(self.saved(), self.a.pk).on_hang), ("restart", True, "tell"))
 
     def test_a_host_leaves_the_cluster(self):
         self.groups("a", "a", "b")
@@ -202,7 +292,7 @@ class RuleTests(Fixture):
         self.assertEqual((self.saved().redundancy, self.saved().failover, Compute.objects.exclude(host_group="").count()), ([], {}, 0))
 
     def test_its_own_side_first(self):
-        self.groups("a", "a", "b", **{"same-0": "on"})
+        self.groups("a", "a", "b", same="on")
         where, web = Where(list(Compute.objects.order_by("name"))), Instance.objects.get(name="web")
         self.assertEqual((where.of(web), where.of_first(web)), ({self.b.pk, self.c.pk}, [{self.b.pk}]))
         vms = list(Instance.objects.order_by("name"))
@@ -211,7 +301,7 @@ class RuleTests(Fixture):
         self.assertEqual(sorted(vm.goes for vm in rows), ["kvm2", "kvm3"])  # the one that no longer fits goes across
 
     def test_the_side_for_disaster_recovery(self):
-        self.groups("a", "b", "c", **{"both-0": "on"})
+        self.groups("a", "b", "c", both="on")
         cluster = self.saved()
         self.assertEqual(cluster.failover["Main: A"], ["Main: B", "Main: C (DR site)"])
         self.assertEqual(redundancy.standing_by(cluster), {self.c.pk})  # the VMs run on A and B
@@ -230,7 +320,7 @@ class RuleTests(Fixture):
         self.assertEqual(redundancy.lost_with(cluster, self.c), ({self.c.pk}, set(), True))
         with patch("computes.inventory.tree", return_value={"active_cluster": self.cluster.pk}), patch("computes.views.read_hosts"):
             page = self.client.get(reverse("availability") + f"?site={self.cluster.datacenter}&customer=&cluster=lab")
-        self.assertRegex(page.content.decode(), 'data-group="0" data-mode="spread" data-third>')
+        self.assertRegex(page.content.decode(), 'data-board data-mode="spread" data-third')
         Cluster.objects.create(name="other", datacenter=self.cluster.datacenter, customer=self.cluster.customer)
         Compute.objects.filter(pk=self.c.pk).update(cluster="other")
         redundancy.tidy()  # without its host there is no C
@@ -284,7 +374,7 @@ class RuleTests(Fixture):
         self.groups("a", "b", "b")
         self.rule("only", "web", where=[f"host-{self.a.pk}", "group-Main: B"])
         self.assertEqual(self.lacking(), [])
-        self.groups("", "", "")
+        self.groups(was="Main", delete="1")
         self.assertEqual(self.cluster.apart_rules.get().groups, [])
         with self.assertRaises(OperationError) as refused:
             spare.refuse_start(Compute.objects.get(pk=self.b.pk), self.domain("web", 1))
@@ -313,10 +403,10 @@ class RuleTests(Fixture):
         self.assertEqual(focus.answers(hosts)[web.pk], focus.Answer(False, True, Cluster.HERE, "sap"))
         self.client.post(url, {"tag": "sap", "restart": "on", "on_crash": "here"})  # the tag's rule is changed
         self.assertEqual(focus.answers(hosts)[web.pk], focus.Answer(True, False, Cluster.HERE, "sap"))
-        Cluster.objects.update(goal=Cluster.FULL)
+        self.pool(room=False, everyone=False)
         self.assertEqual([vm.name for vm in focus.restarted(hosts)], ["web"])
         Instance.objects.filter(pk=web.pk).update(remote_restart=False, on_crash="away")  # its own word
-        self.assertEqual(focus.answers(hosts)[web.pk], focus.Answer(False, True, "", ""))
+        self.assertEqual(focus.answers(hosts)[web.pk], focus.Answer(False, True, "here", ""))
         Cluster.objects.update(crash_others=True)
         self.assertEqual({vm.name: answer for vm, answer in focus.crashing(Cluster.of(self.a), hosts)}, {"db": Cluster.HERE, "web": Cluster.HERE})
         self.client.post(url, {"delete": self.cluster.restart_rules.get().pk})
@@ -339,7 +429,7 @@ class RuleTests(Fixture):
         BMC = [host.bmc_address for host in (self.a, self.b, self.c)]
         self.assertEqual(len(set(BMC)), 3)
         members = [self.a, self.b, self.c]
-        self.assertEqual(availability.summary(Cluster.of(self.a), members), {"all": 2, "ready": 2, "look": 0, "on": 2, "high": True, "bears": 1, "short": False})
+        self.assertEqual(availability.summary(Cluster.of(self.a), members), {"all": 2, "ready": 2, "look": 0, "on": 2, "short": False})
         Instance.objects.filter(name="web").update(elsewhere={"hosts": {str(self.b.pk): [{"text": "no"}]}})
         Instance.objects.filter(name="db").update(remote_restart=False)
         vms = list(Instance.objects.select_related("compute").order_by("name"))
@@ -348,24 +438,21 @@ class RuleTests(Fixture):
         Loss.objects.create(compute=self.a, cluster=self.cluster, began=timezone.now(), steps=[[timezone.now().timestamp(), [{"text": "Something was done", "values": {}}]]])
         with patch("computes.inventory.tree", return_value={"active_cluster": self.cluster.pk, "physical_query": "x=1"}), patch("computes.views.read_hosts"):
             page = self.client.get(reverse("availability"))
-        for text in ("No room for the VMs of every host", "0 of 2 VMs protected", "1 not ready", "kvm1 has no BMC address", "Something was done"):
+        for text in ("No room for the VMs of every host", "0 of 2 VMs are redundant", "1 not ready", "kvm1 has no BMC address", "Something was done"):
             self.assertContains(page, text)
         self.client.force_login(get_user_model().objects.create_user("plain"))
         self.assertNotEqual(self.client.get(reverse("availability")).status_code, 200)
 
-    def test_two_hosts_may_be_lost(self):
-        self.guests = {self.a.pk: {"web": 7}, self.b.pk: {"x": 7}, self.c.pk: {"y": 2}}
-        self.assertEqual(self.lacking(), [])
-        url = reverse("cluster_focus", args=[self.cluster.pk])
-        self.client.post(url, {"goal": "all", "tolerate": "2"})
-        self.assertEqual(Cluster.objects.get(pk=self.cluster.pk).tolerate, 1)  # both on the third: 16 of 13
-        self.guests[self.b.pk] = {"x": 5}
-        self.client.post(url, {"goal": "all", "tolerate": "3"})  # none would be left
-        self.assertEqual(Cluster.objects.get(pk=self.cluster.pk).tolerate, 1)
-        self.client.post(url, {"goal": "all", "tolerate": "2"})
-        self.assertEqual(Cluster.objects.get(pk=self.cluster.pk).tolerate, 2)
-        with self.assertRaises(OperationError):
-            spare.refuse_new(self.c, 2048)
+    def test_any_host_of_a_pool(self):
+        self.groups("a", "a", "a", mode="pool", name="Pool")
+        self.assertEqual((self.saved().redundancy[0]["sides"], self.saved().failover), ([{"hosts": [self.a.pk, self.b.pk, self.c.pk]}], {"Pool": ["Pool"]}))
+        where, web = Where(list(Compute.objects.order_by("name"))), Instance.objects.get(name="web")
+        self.assertEqual((where.of(web), where.sides, redundancy.lost_with(self.saved(), self.a)), ({self.b.pk, self.c.pk}, [], ({self.a.pk}, set(), False)))
+        self.groups("a", "", "", mode="pool", name="Pool", was="Pool")
+        self.assertEqual(len(self.saved().redundancy[0]["sides"][0]["hosts"]), 3)  # one host is no group
+        # in no group nothing starts elsewhere by itself
+        self.groups(was="Pool", delete="1")
+        self.assertEqual((where.of(web) and Where(list(Compute.objects.order_by("name"))).of(web), list(focus.restarted([self.a]))), (set(), []))
 
     def test_never_and_preferably(self):
         web = self.vms["web"].pk
@@ -409,7 +496,7 @@ class RuleTests(Fixture):
         self.assertEqual({vm.pk for row in broken() for vm in row["vms"]}, {web, db})
 
     def test_a_new_vm(self):
-        self.guests = {self.a.pk: {"web": 4}, self.b.pk: {"x": 4}, self.c.pk: {"y": 4}}
+        self.guests = {self.a.pk: {"web": 4}, self.b.pk: {"x": 4}, self.c.pk: {"y": 1}}
         spare.refuse_new(self.a, 2048)
         with self.assertRaises(OperationError):
             spare.refuse_new(self.a, 12000)
@@ -487,19 +574,19 @@ class LostHostTests(Fixture):
         with patch("computes.rescue.timezone.now", return_value=timezone.now() + timedelta(minutes=11)):
             rescue.step_all()
         self.assertEqual(Operation.objects.count(), 2)
-        url = reverse("cluster_focus", args=[self.cluster.pk])
-        Cluster.objects.update(goal=Cluster.FULL)
+        url = reverse("cluster_redundancy", args=[self.cluster.pk]) + "?group=All"
+        self.enterContext(patch("computes.views.read_hosts"))
         for sent, kept in (("20", 20), ("2", 20), ("x", 20), ("241", 20), ("3", 3)):
-            self.client.post(url, {"goal": "full", "lost_after": sent, "on_crash": "here"})
-            self.assertEqual(Cluster.objects.get(pk=self.cluster.pk).lost_after, kept)
-        self.assertEqual(Cluster.objects.get(pk=self.cluster.pk).on_crash, "here")
+            self.client.post(url, {"group_name": "All", "mode": "pool", "vms": "all", "lost_after": sent, "on_crash": "here", "on_hang": "tell", **{f"at-{host.pk}": "a" for host in (self.a, self.b, self.c)}})
+            self.assertEqual(behaviour(Cluster.objects.get(pk=self.cluster.pk), self.a.pk).lost_after, kept)
+        self.assertEqual(behaviour(Cluster.objects.get(pk=self.cluster.pk), self.a.pk).on_crash, "here")
 
     def test_one_that_stays_is_left(self):
         Instance.objects.filter(name="db").update(remote_restart=False)
         self.assertEqual(list(self.queued()), ["web"])
 
     def test_capacity_scaling_takes_only_those_asked_for(self):
-        Cluster.objects.update(goal=Cluster.FULL)
+        self.pool(room=False, everyone=False)
         self.assertEqual(self.queued(), {})
         self.switch.assert_not_called()
         Instance.objects.filter(name="db").update(remote_restart=True)
@@ -541,9 +628,6 @@ class LostHostTests(Fixture):
         sample = HostSample.objects.create(compute=self.b, online=False)
         HostSample.objects.filter(pk=sample.pk).update(at=timezone.now())
         self.refused("More hosts of the cluster")
-        Compute.objects.update(rescue={})
-        Cluster.objects.update(tolerate=2)
-        self.assertEqual(set(self.queued()), {"web", "db"})
 
     def test_the_start_order(self):
         StartOrder.objects.create(instance=self.vms["db"], place=1, wait=60)
@@ -579,7 +663,7 @@ class LostHostTests(Fixture):
         HostSample.objects.filter(pk=sample.pk).update(at=timezone.now() - timedelta(minutes=5))
         self.down.add(self.b.pk)
         sides = [{"hosts": [self.a.pk, self.b.pk]}, {"hosts": [self.c.pk]}]
-        groups = [{"name": "Main", "mode": "spread", "same": False, "both": False, "sides": sides}]
+        groups = [{"name": "Main", "mode": "spread", "same": False, "both": False, "everyone": True, "sides": sides}]
         Cluster.objects.update(redundancy=groups, failover=redundancy.derive(groups)[1])
         redundancy.tidy()
         self.c.refresh_from_db()
@@ -590,7 +674,7 @@ class LostHostTests(Fixture):
         sample = HostSample.objects.create(compute=self.b, online=False)
         HostSample.objects.filter(pk=sample.pk).update(at=timezone.now() - timedelta(minutes=5))
         self.down.add(self.b.pk)
-        groups = [{"name": "Main", "mode": "spread", "same": False, "both": False, "sides": [{"hosts": [host.pk]} for host in (self.a, self.b, self.c)]}]
+        groups = [{"name": "Main", "mode": "spread", "same": False, "both": False, "everyone": True, "sides": [{"hosts": [host.pk]} for host in (self.a, self.b, self.c)]}]
         Cluster.objects.update(redundancy=groups, failover=redundancy.derive(groups)[1])
         redundancy.tidy()
         self.c.refresh_from_db()
@@ -768,7 +852,7 @@ class CrashTests(Fixture):
                 self.end()
 
     def test_capacity_scaling_starts_none_by_itself(self):
-        Cluster.objects.update(goal=Cluster.FULL)
+        self.pool(room=False, everyone=False)
         self.go()
         self.states["u-web"] = ("web", 5, 3)
         self.assertEqual(self.go(), [])
@@ -807,7 +891,7 @@ class CrashTests(Fixture):
                         rescue.refuse_stale(vm)
                 else:
                     rescue.refuse_stale(vm)
-        Cluster.objects.update(goal=Cluster.FULL)
+        self.pool(room=False, everyone=False)
         with patch.object(Instance, "proxy", MagicMock(**{"instance.state.return_value": [5, 3]})), self.assertRaises(OperationError):
             rescue.refuse_stale(vm)
 

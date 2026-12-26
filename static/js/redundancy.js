@@ -1,122 +1,156 @@
-// A cluster's redundancy groups (computes/redundancy.html): hosts are dragged between the sides, or moved by the list on each. What
-// happens if a side is lost is worked out again at once; the server checks it, VM by VM, when the groups are saved.
+// The sides of a redundancy group (computes/redundancy_board.html). On each page: whether the others have room for a side that is lost. Where a group is
+// made or changed, its hosts are also moved: dragged, or selected and put in a square, or with the arrow keys. The server checks it, VM by VM, when it is saved.
 (() => {
-    const form = document.getElementById('redundancy-form');
-    if (!form) return;
-    const groups = form.querySelector('[data-groups]'), OWN = 1048576;  // KiB of memory left to a host
-    const sides = () => [...form.querySelectorAll('[data-at]')].filter(side => side.dataset.name !== 'C' || 'third' in side.closest('[data-group]').dataset);
+    const OWN = 1048576;  // KiB of memory left to a host
     const fill = (text, values) => text.replace(/%\((\w+)\)s/g, (all, name) => values[name] ?? all);
     const size = kib => new Intl.NumberFormat(document.documentElement.lang, {maximumFractionDigits: 0}).format(Math.max(0, kib) / OWN) + ' GiB';
+    const inside = sides => sides.flatMap(side => [...side.querySelectorAll('[data-host]')]);
+    const number = (host, name) => Number(host.dataset[name] || 0);
 
-    // lost: the sides whose VMs start on the others; told in the last of them, or in C when A and B are lost
-    function verdict(lost, others_, into = lost[0]) {
-        const inside = parts => parts.flatMap(side => [...side.querySelectorAll('[data-host]')]), called = parts => parts.map(side => side.dataset.name).join(' + ');
-        const room = parts => inside(parts).reduce((sum, host) => sum + Math.max(0, Number(host.dataset.size || 0) - Number(host.dataset.used || 0) - OWN), 0);
-        const hosts = inside(lost), need = hosts.reduce((sum, host) => sum + Number(host.dataset.need || 0), 0);
-        if (others_.length > 1 && need <= room(others_.slice(0, 1))) others_ = others_.slice(0, 1);  // the DR site only where the other side is too small
-        const others = inside(others_), free = room(others_), box = into.querySelector('[data-verdict]'), both = lost.length > 1;
-        box.className = 'small mb-0 mt-2 text-body-secondary';
-        box.textContent = '';
-        if (!hosts.length || !others.length) return;
-        const known = [...hosts, ...others].every(host => host.dataset.size);
-        const values = {side: called(lost), other: called(others_), need: size(need), free: size(free)};
-        const text = !known ? 'unknown' : !need ? 'none' : need <= free ? 'fits' : 'short';
-        if (both && !['fits', 'short'].includes(text)) return;
-        box.textContent = fill(form.dataset[both ? {fits: 'bothFits', short: 'bothShort'}[text] : text], values);
-        if (text === 'short') box.className = 'small mb-0 mt-2 ' + (both ? 'text-warning-emphasis' : 'text-danger-emphasis fw-semibold');
-        if (text === 'fits') box.className = 'small mb-0 mt-2 text-success-emphasis';
-    }
-    function draw() {
-        const places = sides().map(side => [side.dataset.at, side.dataset.at ? `${side.closest('[data-group]').querySelector('.redundancy-name').value}: ${side.dataset.label || side.dataset.name}` : form.dataset.side]);
-        places.sort((a, b) => (a[0] !== '') - (b[0] !== ''));
-        for (const side of sides()) for (const host of side.querySelectorAll('[data-host]')) {
-            const select = host.querySelector('select');
-            select.replaceChildren(...places.map(([value, name]) => new Option(name, value, value === side.dataset.at, value === side.dataset.at)));
+    for (const board of document.querySelectorAll('[data-board]')) {
+        const [a, b, c] = ['a', 'b', 'c'].map(name => board.querySelector(`[data-side="${name}"]`)), loose = board.querySelector('[data-side=""]'), form = board.closest('form');
+        const third = () => 'third' in board.dataset;
+        const pool = () => board.dataset.mode === 'pool', list = form?.querySelector('[data-vms]');
+        // the VMs of a host that would start again: as they are, or as the form has them now
+        const keeps = () => form?.elements.room?.value === 'on';  // room is kept for those that are off too
+        const needs = (host, off = keeps(), on = true) => {
+            const rows = list?.querySelector(`[data-of="${host.dataset.host}"]`);
+            if (!rows) return (on ? number(host, 'need') : 0) + number(host, 'held');
+            const all = form.elements.vms.value === 'all';
+            return [...rows.querySelectorAll('[data-need]')].filter(row => ('off' in row.dataset ? off : on)).filter(row => all ? !('stays' in row.dataset) : row.firstElementChild.checked).reduce((sum, row) => sum + number(row, 'need'), 0);
+        };
+        const kept = host => needs(host, keeps(), false);  // of those that are off, where they are
+        const room = sides => inside(sides).reduce((sum, host) => sum + Math.max(0, number(host, 'size') - number(host, 'used') - kept(host) - OWN), 0);
+
+        function verdict(lost, others, into) {
+            const box = into?.querySelector('[data-verdict]'), hosts = inside(lost), need = hosts.reduce((sum, host) => sum + needs(host), 0);
+            if (!box) return;
+            box.textContent = '';
+            box.className = 'rg-verdict';
+            if (others.length > 1 && need <= room(others.slice(0, 1))) others = others.slice(0, 1);  // the DR site only where the other side is too small
+            const there = inside(others);
+            if (!hosts.length || !there.length) return;
+            const known = [...hosts, ...there].every(host => host.dataset.size), free = room(others);
+            if (known && !need) return;
+            box.textContent = fill(known ? board.dataset[lost.length > 1 ? need <= free ? 'bothFits' : 'bothShort' : need <= free ? 'fits' : 'short'] : board.dataset.unknown,
+                {other: others.map(side => side.dataset.side.toUpperCase()).join(' + '), need: size(need), free: size(free)});
+            box.classList.toggle('is-fine', known && need <= free);
+            box.classList.toggle('is-short', known && need > free);
         }
-        for (const group of groups.children) {
-            const [a, b, c] = group.querySelectorAll('[data-at]'), last = 'third' in group.dataset && c.querySelector('[data-host]') ? [c] : [];
-            verdict([a], [b, ...last]);
-            verdict([b], [a, ...last]);
-            verdict([a, b], [c], c);
+        function one() {  // of a group without sides any host may be lost
+            const box = a.querySelector('[data-verdict]'), hosts = inside([a]);
+            box.textContent = '';
+            box.className = 'rg-verdict';
+            if (hosts.length < 2) return;
+            const known = hosts.every(host => host.dataset.size), all = room([a]);
+            const free = host => Math.max(0, number(host, 'size') - number(host, 'used') - kept(host) - OWN);
+            const tight = hosts.filter(host => needs(host) > all - free(host)).map(host => host.querySelector('.rg-host-name').textContent.trim());
+            if (known && !hosts.some(needs)) return;
+            box.textContent = known ? fill(board.dataset[tight.length ? 'poolShort' : 'poolFits'], {hosts: tight.join(', ')}) : board.dataset.unknown;
+            box.classList.toggle('is-fine', known && !tight.length);
+            box.classList.toggle('is-short', known && tight.length > 0);
         }
-        form.querySelector('[data-save]').hidden = !groups.children.length && !form.dataset.changed;
-    }
-    function changed() {
-        form.dataset.changed = '1';
+        function draw() {
+            const last = third() && inside([c]).length ? [c] : [];
+            if (pool()) one();
+            else {
+                verdict([a], [b, ...last], a);
+                verdict([b], [a, ...last], b);
+                if (third()) verdict([a, b], [c], c);
+            }
+            for (const row of form?.querySelectorAll('[data-when]') ?? [])
+                row.hidden = pool() || (row.dataset.when === 'third' ? !third() : inside([a]).length < 2 && inside([b]).length < 2);
+            const none = form?.querySelector('[data-vms-none]');
+            if (none && !list) none.hidden = form.elements.vms.value !== 'chosen';
+            if (!list) return;
+            const placed = new Set(inside([a, b, ...last]).map(host => host.dataset.host)), chosen = form.elements.vms.value === 'chosen';
+            for (const rows of list.children) rows.hidden = !placed.has(rows.dataset.of);
+            list.hidden = !chosen || !placed.size;
+            form.querySelector('[data-vms-none]').hidden = !chosen || placed.size > 0;
+        }
         draw();
-        // the page's own warning about changes that are not saved listens for it
-        form.dispatchEvent(new Event('input', {bubbles: true}));
-    }
-    function move(host, side) {
-        if (side.contains(host)) return;
-        side.querySelector('[data-hosts]').append(host);
-        changed();
-    }
-    function mode(group, value) {
-        group.dataset.mode = value;
-        group.querySelector('[name^=mode-]').value = value;
-        for (const button of group.querySelectorAll('[data-set-mode]')) button.setAttribute('aria-pressed', String(button.dataset.setMode === value));
-    }
+        if (!loose) continue;
 
-    form.addEventListener('change', event => {
-        if (event.target.matches('.redundancy-host select')) {
-            const host = event.target.closest('[data-host]');
-            move(host, sides().find(side => side.dataset.at === event.target.value));
-            host.querySelector('select').focus();
-        } else if (event.target.matches('.redundancy-group input')) draw();
-    });
-    form.addEventListener('click', event => {
-        const add = event.target.closest('[data-add]'), button = event.target.closest('[data-set-mode]');
-        if (add) {
-            if (groups.children.length >= Number(form.dataset.most)) return;
-            const index = 1 + Math.max(-1, ...[...groups.children].map(group => Number(group.dataset.group)));
-            if (index >= Number(form.dataset.most)) return;
-            const copy = document.getElementById('redundancy-blank').content.firstElementChild.cloneNode(true);
-            for (const node of [copy, ...copy.querySelectorAll('*')]) for (const attribute of [...node.attributes])
-                if (attribute.value.includes('@')) node.setAttribute(attribute.name, attribute.value.replaceAll('@', index));
-            if (groups.children.length) copy.querySelector('.redundancy-name').value += ` ${groups.children.length + 1}`;
-            groups.append(copy);
-            changed();
-            copy.querySelector('.redundancy-name').select();
-        } else if (button) {
-            mode(button.closest('[data-group]'), button.dataset.setMode);
-            changed();
-        } else if (event.target.closest('[data-third-on]')) {
-            event.target.closest('[data-group]').dataset.third = '';
-            changed();
-        } else if (event.target.closest('[data-third-off]')) {
-            const group = event.target.closest('[data-group]');
-            form.querySelector('.redundancy-loose [data-hosts]').append(...group.querySelectorAll('[data-name=C] [data-host]'));
-            delete group.dataset.third;
-            changed();
-        } else if (event.target.closest('[data-remove]')) {
-            const group = event.target.closest('[data-group]'), loose = form.querySelector('.redundancy-loose [data-hosts]');
-            loose.append(...group.querySelectorAll('[data-host]'));
-            group.remove();
+        let picked = null, held = null;
+        const squares = () => pool() ? [loose, a] : [loose, a, b, ...(third() ? [c] : [])];
+        const said = board.querySelector('[data-said]');
+        function changed() {
+            draw();
+            form.dispatchEvent(new Event('input', {bubbles: true}));  // the warning about what is not saved listens for it
+        }
+        function pick(host) {
+            picked?.setAttribute('aria-pressed', 'false');
+            picked = host === picked ? null : host;
+            picked?.setAttribute('aria-pressed', 'true');
+            board.classList.toggle('is-picking', Boolean(picked));
+        }
+        function move(host, side) {
+            if (side.contains(host)) return;
+            side.querySelector('.rg-hosts').append(host);
+            host.querySelector('input').value = side.dataset.side;
+            said.textContent = fill(board.dataset.moved, {host: host.querySelector('.rg-host-name').textContent.trim(), side: side.dataset.side.toUpperCase() || board.dataset.loose});
             changed();
         }
-    });
-    let held = null;
-    form.addEventListener('dragstart', event => {
-        held = event.target.closest?.('[data-host]');
-        if (held) event.dataTransfer.effectAllowed = 'move';
-        held?.classList.add('is-held');
-    });
-    form.addEventListener('dragend', () => {
-        held?.classList.remove('is-held');
-        held = null;
-        for (const side of sides()) side.classList.remove('is-over');
-    });
-    form.addEventListener('dragover', event => {
-        const over = event.target.closest('[data-at]');
-        if (held && over) event.preventDefault();
-        for (const side of sides()) side.classList.toggle('is-over', Boolean(held) && side === over);
-    });
-    form.addEventListener('drop', event => {
-        const side = event.target.closest('[data-at]');
-        if (!held || !side) return;
-        event.preventDefault();
-        move(held, side);
-    });
-    draw();
+        board.addEventListener('redraw', draw);
+        board.addEventListener('click', event => {
+            const host = event.target.closest('[data-host]'), side = event.target.closest('[data-side]');
+            if (event.target.closest('[data-third-on]')) {
+                board.dataset.third = '';
+                changed();
+            } else if (event.target.closest('[data-third-off]')) {
+                if (picked && c.contains(picked)) pick(picked);
+                for (const host of inside([c])) move(host, loose);
+                delete board.dataset.third;
+                changed();
+            } else if (picked && side && !side.contains(picked)) {
+                const host = picked;
+                pick(host);
+                move(host, side);
+                host.focus();
+            } else if (host) pick(host);
+        });
+        board.addEventListener('keydown', event => {
+            const host = event.target.closest('[data-host]');
+            if (!host || event.target !== host) return;
+            const step = {ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1}[event.key];
+            if (event.key === 'Enter' || event.key === ' ') pick(host);
+            else if (step) {
+                const all = squares(), next = all[all.findIndex(side => side.contains(host)) + step];
+                if (next) move(host, next);
+                host.focus();
+            } else return;
+            event.preventDefault();
+        });
+        board.addEventListener('dragstart', event => {
+            held = event.target.closest?.('[data-host]');
+            if (!held) return;
+            if (picked) pick(picked);
+            event.dataTransfer.effectAllowed = 'move';
+            event.dataTransfer.setData('text/plain', '');
+            held.classList.add('is-held');
+        });
+        board.addEventListener('dragend', () => {
+            held?.classList.remove('is-held');
+            held = null;
+            for (const side of squares()) side.classList.remove('is-over');
+        });
+        board.addEventListener('dragover', event => {
+            const over = event.target.closest('[data-side]');
+            if (held && over) event.preventDefault();
+            for (const side of squares()) side.classList.toggle('is-over', Boolean(held) && side === over);
+        });
+        board.addEventListener('drop', event => {
+            const side = event.target.closest('[data-side]');
+            if (!held || !side) return;
+            event.preventDefault();
+            move(held, side);
+        });
+        form.addEventListener('change', event => {
+            if (event.target.name === 'mode') {
+                board.dataset.mode = event.target.value;
+                if (pool()) for (const host of inside([b, c])) move(host, a);  // it has one side
+            }
+            draw();
+        });
+    }
 })();

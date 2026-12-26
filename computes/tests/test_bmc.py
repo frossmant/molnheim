@@ -9,7 +9,7 @@ from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
 
-from computes import bmc, focus, lost
+from computes import bmc, focus, lost, redundancy
 from computes.forms import HostForm
 from computes.models import Cluster, Compute
 from instances.models import HostSample, Instance, SavedConfig
@@ -133,7 +133,14 @@ class LossTests(TestCase):
         for vm in self.vms:
             vm.info = (1, 4 << 20, 4 << 20, 2)
             SavedConfig.objects.create(instance=vm, digest="x", xml="<domain><memory>4194304</memory><devices/></domain>")
-        Cluster.objects.update(goal="all")
+        self.group(everyone=True, room=True)
+
+    def group(self, **changes):
+        group = {"name": "All", "mode": "pool", "same": False, "both": False, "sides": [{"hosts": [self.a.pk, self.b.pk]}], **changes}
+        Cluster.objects.filter(pk=Cluster.of(self.a).pk).update(redundancy=[group], failover={"All": ["All"]})
+        redundancy.tidy()
+        self.a.refresh_from_db()
+        self.b.refresh_from_db()
 
     def ask(self, free, hosts=None):
         hosts = {self.a.pk: self.a, self.b.pk: self.b} if hosts is None else hosts
@@ -155,13 +162,12 @@ class LossTests(TestCase):
 
     def test_the_policy_and_remote_restart_of_single_vms(self):
         cluster = Cluster.of(self.a)
-        url, balance = reverse("cluster_focus", args=[cluster.pk]), reverse("availability") + f"?site={cluster.datacenter}&customer=&cluster=lab"
+        balance = reverse("availability") + f"?site={cluster.datacenter}&customer=&cluster=lab"
         self.ask(0)
         self.assertEqual(len(self.a.loss["stuck"]), 3)
-        self.assertContains(self.client.get(reverse("attention")), "Change the cluster policy")
-        self.client.post(url, {"goal": "vital"})  # no such one any more
-        self.assertEqual(Cluster.of(self.a).goal, "all")
-        self.client.post(url, {"goal": "full"})
+        self.assertContains(self.client.get(reverse("attention")), "fit on no other host")
+        self.group(everyone=False, room=False)
+        Compute.objects.update(loss={})
         self.assertEqual(lost.unsafe(), [])
         with patch("computes.views.read_fleet") as read:
             lost.run()
@@ -174,18 +180,19 @@ class LossTests(TestCase):
         self.ask(0)
         self.assertEqual(self.a.loss["stuck"], ["vm2"])
         with patch("computes.views.read_fleet", return_value=([], {}, [], {}, {}, {})):
-            self.assertContains(self.client.get(balance), reverse("instances:instance", args=[self.vms[2].pk]) + "#options")
+            self.assertContains(self.client.get(balance), "1 of 3")
         self.client.post(reverse("instances:bulk_restart"), {"action": "restart_policy", "vm": self.vms[2].pk})
         self.assertEqual(lost.unsafe(), [])
         self.assertEqual(list(focus.restarted([self.a])), [])
         # it needs another host to start on
+        Cluster.objects.get_or_create(name="elsewhere", datacenter=cluster.datacenter, customer="")
         Compute.objects.filter(pk=self.b.pk).update(cluster="elsewhere")
+        redundancy.tidy()
         page = self.client.post(reverse("instances:bulk_restart"), {"action": "restart_on", "vm": self.vms[2].pk}, follow=True)
-        self.assertContains(page, "Remote restart needs a second host in the cluster: vm2")
+        self.assertContains(page, "The hosts of these VMs are in no redundancy group: vm2")
         self.assertEqual(list(focus.restarted([self.a])), [])
         self.client.force_login(get_user_model().objects.create_user("plain"))
-        self.client.post(url, {"goal": "all"})
-        self.assertEqual(Cluster.of(self.a).goal, "full")
+        self.assertNotEqual(self.client.get(reverse("cluster_redundancy", args=[cluster.pk])).status_code, 200)
 
     def test_a_host_that_is_away_changes_nothing(self):
         self.ask((5 << 20) + 1)

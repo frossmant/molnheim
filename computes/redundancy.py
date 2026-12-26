@@ -1,32 +1,35 @@
-"""Redundancy groups of a cluster: sides of hosts that stand in for each other (Cluster.redundancy), called A, B and C. With STANDBY the VMs run on A, and
-only start on B when they must; with SPREAD they run on both. C is not in every group: it is for disaster recovery, and takes what neither A nor B can.
-What the rest of the panel goes by is written when a group is saved: each host's side as its host_group, and where the VMs of a side start again, in
-that order, as Cluster.failover."""
+"""Redundancy groups of a cluster (Cluster.redundancy): hosts that stand in for each other, and the VMs that are redundant on them. With POOL any host takes
+over for any other. Else they are on sides, A, B and C: with STANDBY the VMs run on A, and only start on B when they must; with SPREAD they run on both. C is
+not in every group: it is for disaster recovery, and takes what neither A nor B can. everyone: all VMs on its hosts are redundant, else those with
+Instance.remote_restart. room: it is refused what would leave no room for them (computes.spare). What the rest of the panel goes by is written when a group
+is saved: each host's side as its host_group, and where the VMs of a side start again, in that order, as Cluster.failover."""
 from collections import defaultdict
 
 from django.contrib import messages
+from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import Q
-from django.shortcuts import get_object_or_404, redirect
-from django.urls import reverse
+from django.shortcuts import get_object_or_404, render
 from django.utils.translation import gettext as _
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_http_methods
 
 from admin.decorators import superuser_only
 from logs import audit as log
 from logs.audit import audit
-from molnheim.middleware import same_origin_referer
 
 from . import focus, spare
+from .failover import BEHAVIOUR, behaviour
 from .models import Cluster, Compute
 
-STANDBY, SPREAD = "standby", "spread"
+POOL, STANDBY, SPREAD = "pool", "standby", "spread"
 SIDES = ("A", "B", "C (DR site)")  # C, the disaster recovery site, only takes VMs of lost hosts and crashed ones
 MOST = 20  # groups of a cluster
 
 
 def label(group, side):
     """What a side is called where hosts are named: rules, Health."""
+    if group["mode"] == POOL:
+        return group["name"]
     return f"{group['name']}: {SIDES[side]}"
 
 
@@ -37,7 +40,7 @@ def derive(groups):
         labels = [label(group, side) for side in range(len(group["sides"]))]
         for side, called in enumerate(labels):
             names |= dict.fromkeys(group["sides"][side]["hosts"], called)
-            failover[called] = [*([called] if group["same"] else []), *(other for other in labels if other != called)]
+            failover[called] = [*([called] if group["same"] or group["mode"] == POOL else []), *(other for other in labels if other != called)]
     return names, failover
 
 
@@ -46,7 +49,7 @@ def lost_with(cluster, host):
     for group in cluster.redundancy:
         sides = [side["hosts"] for side in group["sides"]]
         for pks in sides:
-            if host.pk in pks:
+            if host.pk in pks and group["mode"] != POOL:
                 return set(pks), {*sides[0], *sides[1]} if len(sides) > 2 and pks is not sides[2] else set(), bool(group.get("both"))
     return {host.pk}, set(), False
 
@@ -64,8 +67,16 @@ def _write(cluster, groups, renamed=None):
             type(rule).objects.filter(pk=rule.pk).update(groups=now)
 
 
+def _stands(group):
+    """Whether it has hosts that can take over for others."""
+    sides = [side["hosts"] for side in group["sides"]]
+    return len(sides[0]) > 1 if group["mode"] == POOL else bool(sides[0] and sides[1])
+
+
 def _whole(group):
-    """Without a C that has no hosts."""
+    """Without the sides it does not use: a C that has no hosts, and all but the first of a pool."""
+    if group["mode"] == POOL:
+        return {**group, "same": False, "both": False, "sides": group["sides"][:1]}
     return group if len(group["sides"]) < 3 or group["sides"][2]["hosts"] else {**group, "both": False, "sides": group["sides"][:2]}
 
 
@@ -78,7 +89,7 @@ def tidy():
             listed = {pk for group in cluster.redundancy for side in group["sides"] for pk in side["hosts"]}
             here = {host.pk for host in Compute.objects.filter(pk__in=listed) if Cluster.of(host) in (cluster, None)}
             groups = [{**group, "sides": [{**side, "hosts": [pk for pk in side["hosts"] if pk in here]} for side in group["sides"]]} for group in cluster.redundancy]
-            groups = [_whole(group) for group in groups if group["sides"][0]["hosts"] and group["sides"][1]["hosts"]]
+            groups = [_whole(group) for group in groups if _stands(group)]
             if groups != cluster.redundancy:
                 _write(cluster, groups)
                 log.write("system", "-", f"Cluster {cluster}", "redundancy groups: hosts that left the cluster taken out", True)
@@ -118,98 +129,195 @@ def suggest(cluster, hosts):
     return fine or hosts
 
 
-def picture(cluster, members):
-    """What the page draws: {groups: [...], loose: [hosts]}, each host with its memory (used, need, size in KiB; None when it does not answer) and VMs."""
+def _measure(members):
+    """Gives each host its memory (mem_used, mem_size in KiB; known is False when it does not answer), its VMs (guests: each with need, the KiB it
+    takes, whether it is off, and redundant), how many of them are redundant (follow), and what these take: mem_need, and mem_held those that are off."""
     from instances.models import Instance
 
+    from . import lost
     from .views import read_hosts
 
     read_hosts(members)
-    follow = set(focus.restarted(members).values_list("uuid", flat=True)) if members else set()
-    vms = defaultdict(int)
-    for pk in Instance.objects.filter(compute__in=members, is_template=False).values_list("compute", flat=True):
-        vms[pk] += 1
+    said, there = focus.answers(members), defaultdict(list)
+    for vm in Instance.objects.filter(compute__in=members, is_template=False).only("pk", "name", "uuid", "compute", "remote_restart").order_by("name"):
+        there[vm.compute_id].append(vm)
     for host in members:
-        found = spare.read([host])
-        host.vms = vms[host.pk]
-        host.known = found is not None
+        found, host.guests = spare.read([host]), there[host.pk]
+        host.known, running = found is not None, found[1][host.pk] if found else {}
+        for vm in host.guests:
+            vm.off, vm.redundant = vm.uuid not in running, vm.pk in said and said[vm.pk].on
+            vm.need = running.get(vm.uuid) or (spare.memory(xml) if (xml := lost.latest_xml(vm)) else 0)
+        host.vms, host.follow, host.mem_need = len(host.guests), sum(vm.redundant for vm in host.guests), sum(vm.need for vm in host.guests if vm.redundant and not vm.off)
+        host.mem_held = sum(vm.need for vm in host.guests if vm.redundant and vm.off)
         if found:
-            guests = found[1][host.pk]
-            host.mem_size, host.mem_used, host.mem_need = found[0][host.pk], sum(guests.values()), sum(need for uuid, need in guests.items() if uuid in follow)
+            host.mem_size, host.mem_used = found[0][host.pk], sum(running.values())
             host.mem_share = min(100, round(100 * host.mem_used / max(host.mem_size, 1)))
+
+
+def _board(group, by_pk):
+    """The group as redundancy_board.html draws it."""
+    sides = [[by_pk[pk] for pk in side["hosts"] if pk in by_pk] for side in group["sides"]]
+    return {"room": False, "everyone": False, **group, "sides": [*sides, [], []][:3], "third": len(sides) > 2}
+
+
+def _taken(cluster, but=None):
+    return {pk for group in cluster.redundancy if group["name"] != but for side in group["sides"] for pk in side["hosts"]}
+
+
+def picture(cluster, members):
+    """What the Availability page draws: {redundancy: its groups, loose: the hosts in none, loose_does: what is done with their VMs}."""
+    _measure(members)
     by_pk, groups, waiting = {host.pk: host for host in members}, [], standing_by(cluster)
     for group in cluster.redundancy:
-        sides = [[by_pk[pk] for pk in side["hosts"] if pk in by_pk] for side in group["sides"]]
-        groups.append({**group, "sides": [*sides, []][:3], "third": len(sides) > 2, "away": sum(host.vms for hosts in sides for host in hosts if host.pk in waiting)})
-    placed = {host.pk for group in groups for hosts in group["sides"] for host in hosts}
-    return {"blank": {"name": _("Redundancy group"), "mode": STANDBY, "same": False, "sides": [[], [], []]}, "redundancy": groups,
-            "loose": [host for host in members if host.pk not in placed]}
+        board = _board(group, by_pk)
+        hosts = [host for side in board["sides"] for host in side]
+        groups.append({**board, "does": behaviour(cluster, hosts[0].pk if hosts else 0), "away": sum(host.vms for host in hosts if host.pk in waiting),
+                       "vms": sum(host.vms for host in hosts), "follow": sum(host.follow for host in hosts)})
+    taken = _taken(cluster)
+    return {"redundancy": groups, "loose": [host for host in members if host.pk not in taken], "loose_does": behaviour(cluster, 0)}
 
 
 def _read(data, hosts):
-    """([group, with was: its place among those before], what is wrong or None)"""
-    groups = []
-    for index in range(MOST):
-        if f"name-{index}" not in data:
-            continue
-        mode = data.get(f"mode-{index}")
-        group = _whole({"name": data[f"name-{index}"].strip()[:40], "mode": mode, "same": data.get(f"same-{index}") == "on", "both": data.get(f"both-{index}") == "on",
-                        "was": data.get(f"was-{index}", ""), "sides": sides(data, hosts, f"{index}-")})
-        if mode not in (STANDBY, SPREAD) or not group["name"] or group["name"] in {other["name"] for other in groups}:
-            return groups, _("Give each redundancy group a name of its own.")
-        if wrong := lone(group):
-            return groups, wrong
-        groups.append(group)
-    return groups, None
+    """The group that a form sent, for these hosts; raises ValidationError."""
+    group = _whole({"name": data.get("group_name", "").strip()[:40], "mode": data.get("mode"), "sides": sides(data, hosts),
+                    **{name: data.get(name) == "on" for name in ("same", "both", "room")}, "everyone": data.get("vms") == "all", "behaviour": focus.options(data)})
+    if group["mode"] not in (POOL, STANDBY, SPREAD):
+        raise ValidationError(_("Choose which hosts take over for others."))
+    if not group["name"]:
+        raise ValidationError(_("Give the redundancy group a name."))
+    if not _stands(group):
+        raise ValidationError(_("Put at least two hosts in the group.") if group["mode"] == POOL else _("Put at least one host in A and one in B."))
+    return group
 
 
-def sides(data, hosts, before=""):
-    return [{"hosts": [host.pk for host in hosts if data.get(f"at-{host.pk}") == before + side]} for side in "abc"]
+def sides(data, hosts):
+    return [{"hosts": [host.pk for host in hosts if data.get(f"at-{host.pk}") == side]} for side in "abc"]
 
 
-def lone(group):
-    if not (group["sides"][0]["hosts"] and group["sides"][1]["hosts"]):
-        return _("Put at least one host in A and one in B of %(name)s.") % {"name": group["name"]}
-    return None
+def blank(cluster):
+    """A group before anything is chosen."""
+    return {"name": _("Redundancy group"), "mode": SPREAD, "same": False, "both": False, "everyone": False, "room": True, "sides": [{"hosts": []}, {"hosts": []}],
+            "behaviour": {name: getattr(cluster, name) for name in BEHAVIOUR}}
 
 
 def made(data, hosts):
-    """(the group that the wizard for a new cluster asks for, or None; what is wrong with it or None)"""
-    if data.get("redundancy") not in (STANDBY, SPREAD):
-        return None, None
-    group = _whole({"name": _("Redundancy group"), "mode": data["redundancy"], "same": False, "both": False, "sides": sides(data, hosts)})
-    return group, lone(group)
+    """The group that the wizard for a new cluster asks for, or None; raises ValidationError."""
+    return _read(data, hosts) if data.get("mode") else None
+
+
+def _sent(group, data, hosts):
+    """The group as a form that was refused has it."""
+    return _whole({**group, "name": data.get("group_name", "")[:40], "mode": data.get("mode", ""), "sides": sides(data, hosts), "everyone": data.get("vms") == "all",
+                   **{name: data.get(name) == "on" for name in ("same", "both", "room")}})
+
+
+def asked(data, hosts):
+    """The wizard's board; hosts: those it offers, whose memory is not read."""
+    group = {**blank(Cluster()), "mode": ""}
+    return _board(_sent(group, data, hosts) if "mode" in data else group, {host.pk: host for host in hosts})
+
+
+def _back(cluster):
+    from .availability import at
+
+    return at(cluster)
+
+
+def _keep(request, cluster, groups, said, group=None, renamed=None, vms=None):
+    """Saves the groups of the cluster. group: the one that is new or changed; vms: the keys of its VMs when not all are in it. Raises ValidationError, and
+    changes nothing, when it is to keep room and cannot."""
+    from instances.models import Instance
+
+    with transaction.atomic():
+        _write(cluster, groups, renamed)
+        tidy()
+        cluster = Cluster.objects.get(pk=cluster.pk)
+        hosts = [host for host in focus.members(cluster) if group and any(host.pk in side["hosts"] for side in group["sides"])]
+        if vms is not None:
+            there = Instance.objects.filter(compute__in=hosts, is_template=False)
+            there.filter(pk__in=vms).update(remote_restart=True)
+            there.filter(remote_restart=True).exclude(pk__in=vms).update(remote_restart=None)
+        if group and group["room"]:
+            focus.check(hosts)
+        focus.ask_again(cluster)
+        with audit(request, None, f"Cluster {cluster}", said[:900]):
+            pass
+
+
+def begin(request, cluster, group):
+    """The first group of a new cluster."""
+    _keep(request, cluster, [group], f"redundancy group {group['name']} ({group['mode']})", group)
 
 
 @superuser_only
-@require_POST
-def save(request, pk):
+@require_http_methods(["GET", "POST"])
+def edit(request, pk):
+    """The page of one group, a new one or the one that ?group= names, at the side of the Availability page."""
     cluster = get_object_or_404(Cluster, pk=pk)
-    back = redirect(same_origin_referer(request, reverse("computes")) + "#redundancy")
-    hosts = focus.members(cluster)
-    groups, wrong = _read(request.POST, hosts)
-    if wrong:
-        messages.error(request, wrong)
-        return back
-    renamed = {}
-    for group in groups:
-        was = group.pop("was")
-        if was.isdecimal() and int(was[:3]) < len(cluster.redundancy):
-            before = cluster.redundancy[int(was[:3])]
-            renamed |= {label(before, side): label(group, side) for side in range(min(len(before["sides"]), len(group["sides"])))}
-    names, failover = derive(groups)
-    for host in hosts:
-        host.host_group = names.get(host.pk, "")
-    if cluster.goal == Cluster.ALL and groups != cluster.redundancy and (lacking := spare.lacking(hosts, failover=failover)):
-        messages.error(request, _("The cluster is for high availability, and with these groups the VMs of these hosts would not all fit where they are to start: %(hosts)s") % {
-            "hosts": ", ".join(host.name for host in lacking)})
-        return back
-    by_pk = {host.pk: host.name for host in hosts}
-    told = "; ".join(f"{group['name']} ({group['mode']}): " + " | ".join(f"{called} {', '.join(by_pk[pk] for pk in side['hosts'])}" for called, side in zip(SIDES, group["sides"])) for group in groups)
-    with audit(request, None, f"Cluster {cluster}", f"redundancy groups: {told or 'none'}"[:900]), transaction.atomic():
-        for host in hosts:
-            Compute.objects.filter(pk=host.pk).update(host_group=host.host_group)
-        _write(cluster, groups, renamed)
-        focus.ask_again(cluster)
-    messages.success(request, _("Saved."))
-    return back
+    was = request.GET.get("group", "")
+    before = next((group for group in cluster.redundancy if group["name"] == was), None)
+    if was and before is None or before is None and len(cluster.redundancy) >= MOST:
+        messages.error(request, _("The redundancy group is no longer there.") if was else _("The cluster has as many redundancy groups as it can."))
+        return _back(cluster)
+    hosts, taken, wrong, picked = focus.members(cluster), _taken(cluster, was), "", None
+    free = [host for host in hosts if host.pk not in taken]
+    group = {**blank(cluster), **(before or {})}
+    if before:
+        group["behaviour"] = {name: getattr(behaviour(cluster, before["sides"][0]["hosts"][0]), name) for name in BEHAVIOUR}
+    else:
+        group["name"] = next(name for name in (group["name"], *(f"{group['name']} {count}" for count in range(2, MOST + 2))) if name not in {one["name"] for one in cluster.redundancy})
+    if request.method == "POST":
+        others = [other for other in cluster.redundancy if other is not before]
+        try:
+            if "delete" in request.POST and before:
+                _keep(request, cluster, others, f"delete redundancy group {was}")
+                messages.success(request, _("The redundancy group is removed. The VMs on its hosts are no longer redundant."))
+                return _back(cluster)
+            group, picked = _sent(group, request.POST, free), {int(value) for value in request.POST.getlist("vm") if value.isdecimal() and len(value) < 19}
+            new = _read(request.POST, free)
+            group["behaviour"] = new["behaviour"]
+            if new["name"] in {other["name"] for other in others}:
+                raise ValidationError(_("Another redundancy group has this name."))
+            by_pk = {host.pk: host.name for host in hosts}
+            said = f"redundancy group {new['name']} ({new['mode']}): " + " | ".join(
+                f"{called} {', '.join(by_pk[key] for key in side['hosts'])}" for called, side in zip(SIDES, new["sides"]))
+            said += "".join(f", {name.replace('_', ' ')}: {value}" for name, value in [
+                ("VMs", "all" if new["everyone"] else len(picked)), ("keep room", new["room"]), *new["behaviour"].items()])
+            renamed = {label(before, side): label(new, side) for side in range(min(len(before["sides"]), len(new["sides"])))} if before else None
+            _keep(request, cluster, [new if other is before else other for other in cluster.redundancy] if before else [*others, new], said, new, renamed,
+                  None if new["everyone"] else picked)
+        except ValidationError as error:
+            wrong = " ".join(error.messages)
+        else:
+            messages.success(request, _("Saved."))
+            return _back(cluster)
+    _measure(free)
+    for host in free:
+        for vm in host.guests:
+            vm.chosen = vm.pk in picked if picked is not None else vm.redundant or vm.remote_restart is True
+    board = _board(group, {host.pk: host for host in free})
+    placed = {host.pk for side in board["sides"] for host in side}
+    return render(request, "computes/redundancy_edit.html", {
+        "cluster": cluster, "board": board, "loose": [host for host in free if host.pk not in placed], "is_new": before is None, "wrong": wrong, "elsewhere": len(hosts) - len(free),
+        "free": free, "crashes": Cluster.CRASHES, "hangs": Cluster.HANGS})
+
+
+@superuser_only
+@require_http_methods(["GET", "POST"])
+def others(request, pk):
+    """What is done with the VMs of the hosts that are in no group."""
+    cluster, wrong = get_object_or_404(Cluster, pk=pk), ""
+    if request.method == "POST":
+        try:
+            values = focus.options({"on_hang": request.POST.get("on_hang", "")}) | {"crash_others": request.POST.get("crash_others") == "on"}
+        except ValidationError as error:
+            wrong = " ".join(error.messages)
+        else:
+            changed = {name: value for name, value in values.items() if value != getattr(cluster, name)}
+            if changed:
+                with audit(request, None, f"Cluster {cluster}", ", ".join(focus.told(name, value) for name, value in changed.items())):
+                    Cluster.objects.filter(pk=cluster.pk).update(**changed)
+            messages.success(request, _("Saved."))
+            return _back(cluster)
+    return render(request, "computes/redundancy_others.html", {
+        "cluster": cluster, "of": request.POST if wrong else cluster, "wrong": wrong, "hangs": Cluster.HANGS})

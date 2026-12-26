@@ -10,6 +10,7 @@ from django.utils.translation import gettext_noop
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST
 from libvirt import libvirtError
+from computes import spare
 from logs.audit import audit_vm
 from lxml import etree
 from operations import claims, jobs
@@ -82,6 +83,7 @@ def resize_memory(request, pk):
                             instance_name=instance.name)
         messages.error(request, msg)
     else:
+        spare.refuse_grow(instance, new_memory)
         with audit_vm(request, instance, f"set memory to {new_cur_memory} MiB (maximum {new_memory} MiB)"):
             instance.proxy.resize_mem(new_cur_memory, new_memory)
         messages.success(request, _("Memory set to %(cur)s MiB (maximum %(max)s MiB)") % {

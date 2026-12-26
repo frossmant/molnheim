@@ -67,7 +67,6 @@
 
   </div>
   <div class="form-text">{% trans "Preselect a host when creating a VM in this cluster. Balanced keeps the larger of CPU and memory allocation as low as possible. You can override the selection." %}</div>
-  <div class="mt-3">{% cluster_focus "edited" cluster=selected data=request.POST %}</div>
 {% else %}
 {% if selected %}<p>{% trans "Checked hosts join this cluster. Unchecked members return to the default cluster. Running VMs stay on their hosts." %}</p>
 {% endif %}

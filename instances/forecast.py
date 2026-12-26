@@ -404,7 +404,7 @@ def report(resource, hosts, names, chosen, days):
         given = sum(known[pk][0] if resource == "processors" else known[pk][1] * 1024 for pk in on)
         level["given"], level["ratio"] = given, given / level["size"] if level["size"] else None
         now = level["seen"]["now"]
-        if chosen is None and len(names) == len(KEYS) and len(whole) > 1 and len(whole) == len(hosts) and now is not None and focus.available(hosts[0]):
+        if chosen is None and len(names) == len(KEYS) and len(whole) > 1 and len(whole) == len(hosts) and now is not None and focus.keeps_room(hosts):
             level["without"] = now * sum(whole) / (sum(whole) - max(whole))  # what the others would have if the largest failed
         level["vms"] = top(field, hosts, known)
         parts = [(name, members, _loaded(resource, members, days, found, field, size)[0]) for name, members in parts_of(hosts, names)] if chosen is None else []

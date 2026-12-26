@@ -1,7 +1,0 @@
-{% load i18n %}<div class="cluster-focus">
-<label class="form-label" for="{{ at }}-goal">{% trans "Cluster policy" %}</label>
-<select class="form-select" id="{{ at }}-goal" name="goal">{% for value, name in goals %}<option value="{{ value }}"{% if value == goal %} selected{% endif %}>{{ name }}</option>{% endfor %}</select>
-<div class="form-text" data-focus="full">{% include "policy_text.html" with policy="full" %}</div>
-<div class="form-text" data-focus="all">{% include "policy_text.html" with policy="all" %}</div>
-</div>
-{% include "cluster_crash.html" %}

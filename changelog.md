@@ -4,31 +4,32 @@
 
 ### Fixes
 
-- Give each cluster a policy: capacity scaling (the default) or high availability with an equal for each host. Each tells what happens in planned work and when a VM or a host crashes.
-- Start VMs again on another host by itself when they crash or their host is lost: all of them with high availability, single ones with capacity scaling. The panel first makes sure, through the host's BMC, that it is off.
-- Show by a VM's name whether it is protected by remote restart, or what is missing for it.
-- Let a VM stay on its host, whatever the cluster's policy is.
-- Keep the room for this with high availability: refuse to start, make, import, clone or move in a VM that would take it.
-- Redundancy groups: drag the hosts of a cluster to A and B. VMs run on A while B stands by, or on both. Each side shows whether the other has room for all its VMs.
+- Redundancy groups: add VMs to a group, and the panel starts them again when they crash or their host is lost. Choose for each group which hosts take over, whether room is always kept for its VMs, and what is done when something fails.
+- Choose the redundancy group when you make, clone or import a VM. A group keeps room for all its VMs on every host, also for those that are off, and a VM outside it that would take the room is refused.
+- Make sure through the BMC of a lost host that it is off before its VMs start on another.
+- Show by a VM's name whether it is redundant, or what is missing for it.
+- Let a VM stay on its host, whatever its group is.
+- Keep room for the VMs of a group where you want that: refuse to start, make, import, clone or move in a VM that would take it.
+- Drag the hosts of a group to its sides. VMs run on A and B, or on A while B stands by, or any host takes over for any other. The page shows whether there is room for the VMs of a lost side.
 - A DR site as the third side, C: it only takes VMs that neither A nor B can start after a loss, and never any for balancing or planned work.
 - Choose one host that a single VM starts again on.
-- An Availability page for each cluster with its policy, redundancy groups and rules, and a line about it on the cluster's overview.
+- An Availability page for each cluster with its redundancy groups and rules, and a line about it on the cluster's overview.
 - A failover drill: ask now whether everything is in place if a host is lost, or try it for real with one VM.
 - Keep what happened when a host was lost, step by step.
 - Move the VMs back when a lost host is back, with one button or by itself.
 - Restart VMs that are frozen, or only tell of them.
-- Set remote restart and what is done after a crash for all VMs with a tag.
+- Make all VMs with a tag redundant, and set what is done after a crash of them.
 - Ask every BMC each half hour, and tell when one does not answer.
 - Check that a VM's disk on another host is the same file, not only one with the same name.
 - Wait for the guest agent of a VM before the next in the start order.
 - Call an address outside every few minutes, so that a monitor there tells you when the panel itself is down.
-- Show remote restart as a column of the VM list, and filter by it.
-- Choose after how many minutes a host is lost, 15 at first, and what is done when a VM crashes: start it on its host, there first and then on another, or on another at once.
+- Show redundancy as a column of the VM list, and filter by it.
+- Choose for each redundancy group after how many minutes a host is lost, 15 at first, and what is done when a VM crashes: start it on its host, there first and then on another, or on another at once.
 - Look every 15 minutes whether the disks and networks of these VMs are on their other hosts, and warn when they are not.
 - Placement rules: VMs on different hosts, on different sides, together on one host, or preferably, only or never on some hosts or sides.
-- Start the VMs of a lost host in the start order, and choose how many hosts high availability is to bear losing at once.
+- Start the VMs of a lost host in the start order.
 - Save the UEFI settings and the TPM of these VMs in the panel, encrypted, so that they start on another host with them. Their settings show what is saved.
-- Create a cluster in steps at the side of the page: name, policy, what is done when something fails, hosts, automation. Editing it and its hosts opens there too.
+- Create a cluster in steps at the side of the page: name, hosts, redundancy group, automation. Editing it and its hosts opens there too.
 - Set the mail server in the panel or in `.env`, without encryption, with STARTTLS or with TLS, and send a test.
 - Check a web page, a port or a certificate in a VM, and tell when it fails and when it is back.
 - Mail last month's usage report on the first of each month, and read it through the API.

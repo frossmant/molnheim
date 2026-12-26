@@ -32,7 +32,7 @@ from vrtManager.storage import FILE_POOL_TYPES
 
 from accounts.models import UserInstance, UserSSHKey
 from appsettings.settings import app_settings
-from computes import automation, bmc, elsewhere, frozen, lost, patch_rounds, powersave, rescue, spare
+from computes import automation, bmc, elsewhere, focus, frozen, lost, patch_rounds, powersave, rescue, spare
 from computes.models import Compute
 from computes.reach import Reach
 from instances import addresses, snooze, summary, utils
@@ -146,7 +146,7 @@ def _snapshot_free_space():
 
 
 CLONE_POST_KEY_RE = re.compile(r"^(clone-net-mac-\d+|disk-[a-z0-9]+|meta-[a-z0-9]+)$")
-CLONE_FIELDS = ("name", "clone-title", "clone-description", "clone-vcpu", "clone-memory", "clone-start", "clone-disconnect")
+CLONE_FIELDS = ("name", "clone-title", "clone-description", "clone-vcpu", "clone-memory", "clone-start", "clone-disconnect", "redundant")
 
 
 def clone_data(user, instance, fields):
@@ -327,6 +327,8 @@ def record_vm(op, owner):
             vm.vm_group = op.params["vm_group"]
             vm.save(update_fields=["vm_group"])
         join_rule(vm, op.params)
+        if op.user_id and op.user.is_superuser:
+            focus.start_as(vm, op.params.get("redundant") or op.params.get("fields", {}).get("redundant"))
         if owner and op.user_id:
             UserInstance.objects.get_or_create(instance=vm, user_id=op.user_id,
                                                defaults={"is_delete": True, "is_change": True, "is_vnc": True})
@@ -660,7 +662,8 @@ class CloneInstance(Kind):
         # the source once a request: a running VM's NICs read its guest agent, which may take its whole timeout
         with instance.proxy.cached_reads():
             data, quota = clone_data(user, instance, params["fields"])
-            spare.refuse_new(instance.compute, data.get("memory") or instance.proxy.get_memory(config=True))
+            spare.refuse_new(instance.compute, data.get("memory") or instance.proxy.get_memory(config=True),
+                             REDUNDANT.get(params["fields"].get("redundant")) if user.is_superuser else None)
         keys = vm_claims(instance.compute, data["name"])
         # the VM's definition is read again when the clone is defined
         keys[claims.instance_key(instance.uuid)] = Claim.EXCLUSIVE
@@ -1031,11 +1034,14 @@ def _disk_io(params):
     return io_mode
 
 
+REDUNDANT = {"yes": True, "no": False}  # the answer of a form that makes a VM
+
+
 def refuse_place(compute, params):
-    """Refuses a new VM on a host where high availability has no room for it, or that the rule it joins does not let it run on."""
+    """Refuses a new VM on a host whose redundancy group has no room for it, or that the rule it joins does not let it run on."""
     from computes.models import ApartRule
 
-    spare.refuse_new(compute, params["memory"])
+    spare.refuse_new(compute, params.get("max_memory") or params["memory"], REDUNDANT.get(params.get("redundant")))
     rule = ApartRule.objects.filter(pk=params["apart"]).first() if params.get("apart") else None
     if rule and not rule.allows(compute):
         raise util.OperationError(gettext_noop("The rule %(rule)s does not let the VM run on %(host)s"), rule=rule.name, host=compute.name)

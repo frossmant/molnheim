@@ -119,13 +119,13 @@ def bulk_restart(request):
     on, vms = choice == "on", list(Instance.objects.filter(pk__in=ids, is_template=False).select_related("compute"))
     alone = {host.pk for host in {vm.compute for vm in vms} if on and not focus.beside(host)}
     if names := [vm.name for vm in vms if vm.compute_id in alone]:
-        messages.error(request, _("Remote restart needs a second host in the cluster: %(vms)s") % {"vms": ", ".join(sorted(names))})
+        messages.error(request, _("The hosts of these VMs are in no redundancy group: %(vms)s") % {"vms": ", ".join(sorted(names))})
     try:
         changed = focus.set_restart(request, [vm for vm in vms if vm.compute_id not in alone], focus.CHOICES[choice])
     except ValidationError as error:
         messages.error(request, " ".join(error.messages))
         return _back_to_list(request)
-    messages.success(request, ngettext("Remote restart changed for %(count)s VM", "Remote restart changed for %(count)s VMs", changed) % {"count": changed})
+    messages.success(request, ngettext("Redundancy changed for %(count)s VM", "Redundancy changed for %(count)s VMs", changed) % {"count": changed})
     return _back_to_list(request)
 
 

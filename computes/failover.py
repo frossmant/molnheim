@@ -1,11 +1,28 @@
-"""Where a VM may start again: on the host chosen for it, else on the hosts that its host's group fails over to, else on any other of the cluster."""
+"""Where a VM may start again: on the host chosen for it, else on the hosts that its host's redundancy group fails over to. A host in none: nowhere."""
+from types import SimpleNamespace
+
 from .models import Cluster
+
+BEHAVIOUR = ("on_crash", "crash_others", "on_hang", "lost_after", "failback")  # fields of Cluster, which are for the hosts in no redundancy group
+
+
+def group_of(cluster, host):
+    """The redundancy group of the host (its key), or None."""
+    return next((group for group in cluster.redundancy for side in group["sides"] if host in side["hosts"]), None) if cluster else None
+
+
+def behaviour(cluster, host):
+    """What is done when a VM of the host (its key) crashes or freezes, and when the host is lost: as its redundancy group says, else the cluster. everyone:
+    all VMs of the group are redundant, not only those added to it."""
+    group = group_of(cluster, host) or {}
+    said = group.get("behaviour", {})
+    return SimpleNamespace(everyone=bool(group.get("everyone")), **{name: said.get(name, getattr(cluster, name)) for name in BEHAVIOUR})
 
 
 def near(failover, host, hosts):
-    """The keys of the other hosts that a VM of the host may start on. failover: {group: [the groups it fails over to]}; one without an entry goes anywhere."""
-    groups = failover.get(host.host_group) if host.host_group else None
-    return {other.pk for other in hosts if other.pk != host.pk and (not groups or other.host_group in groups)}
+    """The keys of the other hosts that a VM of the host may start on. failover: {group: [the groups it fails over to]}; one without an entry goes nowhere."""
+    groups = failover.get(host.host_group, ())
+    return {other.pk for other in hosts if other.pk != host.pk and other.host_group and other.host_group in groups}
 
 
 class Where:
@@ -23,7 +40,7 @@ class Where:
         # the hosts of a side, which may be lost all at once
         sides = {}
         for host in hosts:
-            if host.host_group in failover:
+            if any(name != host.host_group for name in failover.get(host.host_group, ())):  # not of a group that is one side
                 sides.setdefault(host.host_group, []).append(host.pk)
         self.sides = [tuple(pks) for pks in sides.values() if len(pks) > 1 and len(pks) < len(hosts)]
         self.near = {host.pk: near(failover, host, hosts) for host in hosts}

@@ -152,7 +152,7 @@ page_start('index.php', 'Molnheim: a web panel for KVM hosts', 'Molnheim is a se
     <div>
       <h2>A host fails, and its VMs start on another</h2>
       <p>Drag your hosts to A and B: B stands by for A, or both carry VMs. You see at once whether one side has room for all of the other. A DR site can wait behind them, and takes VMs only when neither can.</p>
-      <p>When a host is lost, Molnheim makes sure through its BMC that it is off, and starts its VMs on the others in the order you chose. The VMs do stop for that time: it is a restart, not a move without a gap.</p>
+      <p>Add the VMs that matter. When a host is lost, Molnheim makes sure through its BMC that it is off, and starts them on the others in the order you chose. The VMs do stop for that time: it is a restart, not a move without a gap.</p>
       <p>It takes shared storage and a BMC in each host. A drill tells you beforehand whether everything is in place.</p>
     </div>
     <figure class="screen"><?= screenshot('availability', 'A redundancy group of a cluster: a host in A, one in B and two at the DR site, and whether each side has room for the other', '(min-width: 62rem) 46rem, 94vw') ?></figure>

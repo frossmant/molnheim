@@ -3,7 +3,7 @@
 {% load static %}
 {% load operations %}
 {% load django_bootstrap5 %}
-{% load form_fields %}
+{% load form_fields common_tags %}
 {% load bootstrap_icons %}
 {% block body_attrs %} data-error-focus="manual"{% if refused %} data-refused="1"{% endif %} data-steps{% endblock %}
 {% block title %}{% trans "New virtual machine" %}{% endblock %}
@@ -55,7 +55,7 @@
                         <div id="profile-help" class="form-text" data-windows="{% trans 'Local-time clock. If you use VirtIO devices, have the Windows VirtIO drivers ready.' %}" data-linux="{% trans 'UTC clock. Choose installation media in the media step.' %}"></div>
                         {% field_error vm_form.guest_profile "guest-profile" %}
                     </div>
-
+                    {% if request.user.is_superuser %}{% redundancy_choice compute request.POST.redundant %}{% endif %}
                 </div>
             </section>
             <section class="card mb-3" data-step="{% trans 'Size' %}">

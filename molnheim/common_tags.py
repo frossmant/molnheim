@@ -77,7 +77,7 @@ BACKUP_PAGES = {
 PANELS = [
     (gettext_lazy("Restore"), {"vmbackups:restore", "vmbackups:restore_over", "vmbackups:restore_disk", "vmbackups:browse"}),
     (gettext_lazy("Job"), {"operations:job"}),
-    (gettext_lazy("Cluster"), {"cluster_new", "placement"}),
+    (gettext_lazy("Cluster"), {"cluster_new", "placement", "cluster_redundancy", "redundancy_others", "restart_rule", "keep_apart"}),
     (gettext_lazy("Service checks"), {"instances:services"}),
     (gettext_lazy("Host"), {"compute_diagnostics", "compute_live", "compute_sensor", "host_failure", "host_power", "bulk_migrate", "compute_delete"}),
     (gettext_lazy("Profile"), {f"accounts:{name}" for name in (
@@ -270,11 +270,11 @@ def log_words(log):
     return told(log.message, f"VM {log.instance}")[0] if log.instance and log.message.startswith(f"VM {log.instance}: ") else log.message
 
 
-@register.inclusion_tag("cluster_focus.html")
-def cluster_focus(at, cluster=None, data=None):
-    """The fields of a cluster's policy (computes.focus) in a form that makes or changes one; data: what the form sent."""
+@register.inclusion_tag("redundancy_choice.html")
+def redundancy_choice(compute, chosen=""):
+    """Whether a VM made on the host is in its redundancy group (computes.focus.start_as); nothing when the host is in none."""
+    from computes.failover import group_of
     from computes.models import Cluster
 
-    goal = data["goal"] if data and "goal" in data else cluster.goal if cluster else Cluster.FULL
-    return {"at": at, "goals": Cluster.GOALS, "goal": goal, "crashes": Cluster.CRASHES, "hangs": Cluster.HANGS,
-            "of": data if data and "lost_after" in data else cluster or Cluster()}
+    group = group_of(Cluster.of(compute), compute.pk)
+    return {"group": group, "yes": chosen == "yes" or chosen != "no" and bool(group) and bool(group.get("everyone"))}

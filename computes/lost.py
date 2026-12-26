@@ -40,7 +40,7 @@ from vrtManager.instance.migration import qemu_of
 
 from . import bmc, focus
 from .apart import Apart, forbidden, refuse
-from .failover import Where
+from .failover import Where, behaviour
 from .models import Cluster, Compute
 from .reach import Reach
 from .remote import ssh, words
@@ -463,17 +463,16 @@ def failure(request, compute_id):
     if alive:
         read_list_rows(vms, [host])
     cluster = Cluster.of(host)
-    policy = bool(cluster) and cluster.goal == Cluster.ALL
     first = set(focus.restarted([host]).values_list("pk", flat=True))
-    there = Where(focus.members(cluster)) if cluster else None
+    there = Where(focus.members(cluster)) if cluster and host.host_group else None  # in no group, an administrator can start them on any
     rows = sorted(outlook(vms, running, peers, room, Reach(request), alive, first, there.of if there else None, there.of_first if there else None), key=lambda vm: vm.pk not in first)
-    # under capacity scaling only those with remote restart are to go on, where there are any; with high availability all but those that stay
-    only = bool(first) and not policy
+    # those that are redundant are to go on; where there are none, any
+    only = bool(first)
     for vm in rows:
-        vm.follows, vm.stays = only and vm.pk in first, policy and vm.pk not in first
-        vm.chosen = vm.goes is not None and (vm.pk in first or not only and not policy)
+        vm.follows = vm.pk in first
+        vm.chosen = vm.goes is not None and (vm.follows or not only)
     since = lost_since(host)
-    asked = [vm for vm in rows if vm.ran and (vm.pk in first or not only and not policy)]
+    asked = [vm for vm in rows if vm.ran and (vm.pk in first or not only)]
     fit = sum(vm.goes is not None for vm in asked)
     from power.models import StartOrder
 
@@ -489,7 +488,7 @@ def failure(request, compute_id):
     loss = Loss.objects.filter(compute=host).first()
     old = list(LostStart.objects.filter(source=host, cleared_at=None).select_related("target").order_by("name"))
     return render(request, "computes/failure.html", {
-        "compute": host, "alive": alive, "vms": rows, "fit": fit, "all": len(asked), "only": only, "wanted": only or policy, "auto": bool(first) and bool(cluster), "lost_after": cluster.lost_after if cluster else 0, "told": words_of(host.rescue["message"]) if host.rescue.get("message") else "", "peers": [(peer.name, max(room[peer.pk], 0) * 1024) for peer in peers],
+        "compute": host, "alive": alive, "vms": rows, "fit": fit, "all": len(asked), "only": only, "auto": bool(first) and bool(cluster), "lost_after": behaviour(cluster, host.pk).lost_after if cluster else 0, "told": words_of(host.rescue["message"]) if host.rescue.get("message") else "", "peers": [(peer.name, max(room[peer.pk], 0) * 1024) for peer in peers],
         "since": since, "power": power_of(host), "bmc": bmc.known(host), "bmc_why": words_of(bmc.trouble(host)) if bmc.known(host) else "", "ready": not alive and since is not None and timezone.now() - since >= GONE_FOR, "old": old, "peer_hosts": peers, "loss": loss, "loss_rows": history(loss) if loss else [],
         "drill": drill(host, cluster, peers) if alive and "drill" in request.GET else None})
 

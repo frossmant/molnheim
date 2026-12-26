@@ -15,7 +15,7 @@ from django.views.decorators.http import require_GET, require_http_methods
 from accounts.models import GroupInventory
 from accounts.rights import visible_vms
 from admin.decorators import superuser_only
-from computes import focus, redundancy
+from computes import redundancy
 from computes import inventory as fleet_tree
 from computes.models import Cluster, Compute, Datacenter, Organization
 from logs.audit import audit, audit_vm
@@ -517,18 +517,6 @@ def placement(request):
             duplicates = duplicates.exclude(pk=selected.pk)
         if selected and duplicates.exists():
             form.add_error("cluster", _("This cluster already exists."))
-        wanted = None
-        # the hosts it will have, in a cluster for high availability
-        there = selected or duplicates.first()
-        after = {host.pk: host for host in ([] if selected and mode != "edit" else focus.members(there) if there else [])} | {host.pk: host for host in members}
-        try:
-            if mode == "edit" and "goal" in data:
-                wanted, options = focus.chosen(data), focus.options(data)
-            goal = wanted if wanted else there.goal if there else Cluster.FULL
-            if mode != "edit" or goal != selected.goal:  # an old fault, which Health tells of, does not stop another change
-                focus.check(goal, list(after.values()), there.failover if there else {}, there.tolerate if there else 1)
-        except forms.ValidationError as error:
-            form.add_error("cluster" if mode == "edit" else "hosts", error)
         if form.is_valid():
             destination = " / ".join(filter(None, (key["customer"] or "Default", key["datacenter"], key["name"])))
             with audit(request, None, f"Inventory {selected or destination}", f"save placement {destination}"):
@@ -541,9 +529,6 @@ def placement(request):
                     if mode == "edit":
                         changes["placement_rule"] = data["placement_rule"]
                     Cluster.objects.filter(pk=selected.pk).update(**changes)
-                    if wanted:
-                        focus.give(selected, wanted)
-                        Cluster.objects.filter(pk=selected.pk).update(**options)
                     for host in hosts:
                         if selected.contains(host) and host.pk not in member_ids:
                             with audit(request, host, f"Host {host.name}", f"remove from {selected}") as entry:

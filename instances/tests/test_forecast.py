@@ -57,7 +57,7 @@ class LevelTests(TestCase):
         page, level = self.level("processors", customer="Org", site="S", cluster="C")
         self.assertEqual([part["name"] for part in level["parts"]], ["kvm01", "kvm02"])
         self.assertNotIn("without", level)
-        Cluster.objects.update(goal="all")
+        Cluster.objects.update(redundancy=[{"name": "All", "mode": "pool", "room": True, "sides": [{"hosts": [host.pk for host in self.hosts]}]}])
         level = self.level("processors", customer="Org", site="S", cluster="C")[1]
         self.assertEqual(round(level["without"]), 200)  # 20 of 40 cores in use, 10 left
         page, level = self.level("processors", host=self.hosts[0].pk)

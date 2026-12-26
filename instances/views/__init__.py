@@ -14,6 +14,7 @@ from admin.decorators import superuser_only
 from appsettings.settings import app_settings
 from computes import focus
 from computes import inventory as fleet_tree
+from computes.failover import group_of
 from computes.forms import TagsForm
 from computes.models import Cluster, Compute, Tag
 from computes.validators import validate_hostname, validate_login
@@ -636,7 +637,7 @@ def _instance_page(request, pk, instance, compute, restart_context=None):
         "userinstances": userinstances,
         "can_see_details": "details" in rights,
         # the notifications under the overview's meters (instances/notifications.html)
-        "beside": focus.beside(compute) if request.user.is_superuser else [], "crashes": Cluster.CRASHES, "available": focus.available(compute),
+        "beside": focus.beside(compute) if request.user.is_superuser else [], "crashes": Cluster.CRASHES, "group": group_of(Cluster.of(compute), compute.pk) if request.user.is_superuser else None,
         "restart_answer": answer, "restart_state": restart_state, "restart_gaps": [text for good, text in restart_state if good is False],
         "service_checks": instance.service_checks.all(),
         "notice_count": len(recommendations) + bool(agent_issue) + show_snapshot_warning
@@ -1406,7 +1407,7 @@ def set_remote_restart(request, pk):
     if choice not in focus.CHOICES or instance.is_template:
         messages.error(request, _("Choose what happens to the VM when it crashes or its host is lost."))
     elif choice == "on" and not focus.beside(instance.compute):
-        messages.error(request, _("Remote restart needs a second host in the cluster."))
+        messages.error(request, _("Its host is in no redundancy group. Make one, or add the host to one, on the Availability page of its cluster."))
     else:
         try:
             focus.set_restart(request, [instance], focus.CHOICES[choice], **focus.own_answers(request.POST, instance))

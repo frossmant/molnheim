@@ -10,7 +10,7 @@ from nwfilters.views import nwfilter, nwfilters
 from storages.views import download_volume, get_volumes, storage, storages
 
 from .apart import save_rule
-from . import availability, focus, hostkeys, hostpower, live, lost, new_cluster, powersave, redundancy, rounds, sensors, views
+from . import availability, hostkeys, hostpower, live, lost, new_cluster, powersave, redundancy, rounds, sensors, views
 
 
 def superuser_only_patterns(patterns):
@@ -36,10 +36,10 @@ urlpatterns = [
     path("availability/", availability.page, name="availability"),
     path("restart-rule/<int:pk>/", availability.save_tag_rule, name="restart_rule"),
     path("cluster/new/", new_cluster.create, name="cluster_new"),
-    path("cluster-focus/<int:cluster_id>/", focus.save, name="cluster_focus"),
     path("power-saving/<int:cluster_id>/", powersave.save, name="power_saving"),
     path("keep-apart/<int:pk>/", save_rule, name="keep_apart"),
-    path("redundancy/<int:pk>/", redundancy.save, name="cluster_redundancy"),
+    path("redundancy/<int:pk>/", redundancy.edit, name="cluster_redundancy"),
+    path("redundancy/<int:pk>/others/", redundancy.others, name="redundancy_others"),
     path("maintenance/", rounds.cluster_maintenance, name="cluster_maintenance"),
     path("add/", views.compute_create, name="add_host"),
     path("key/", hostkeys.host_key, name="host_key"),

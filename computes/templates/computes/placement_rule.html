@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% load i18n static %}
+{% block title %}{% trans "New placement rule" %}{% endblock %}
+{% block style %}<link href="{% static 'css/tom-select.bootstrap5.min.css' %}" rel="stylesheet">{% endblock %}
+{% block panel_title %}{% trans "New placement rule" %}{% endblock %}
+{% block page_heading %}<span{% if request.in_panel %} class="visually-hidden"{% endif %}>{% trans "New placement rule" %}</span>{% endblock %}
+{% block content %}
+<p class="text-body-secondary">{% trans "Where VMs run: two domain controllers on different hosts, an application and its database together, or VMs with a license only on some hosts. Balancing, maintenance and the start after a failure follow the rules." %}</p>
+<form method="post" class="host-form" id="rule-form">{% csrf_token %}
+  <div class="mb-3"><label class="form-label" for="apart-name">{% trans "Name" %}</label><input class="form-control" id="apart-name" name="name" maxlength="80" required></div>
+  <div class="mb-3"><label class="form-label" for="rule-kind">{% trans "Rule" %}</label><select class="form-select" id="rule-kind" name="kind">{% for value, name in kinds %}<option value="{{ value }}">{{ name }}</option>{% endfor %}</select></div>
+  <div class="mb-3"><label class="form-label" for="apart-vms">{% trans "Virtual machines" %}</label><select class="form-select" id="apart-vms" name="vm" multiple data-searchable="1">{% for vm in vms %}<option value="{{ vm.pk }}">{{ vm.name }}</option>{% endfor %}</select></div>
+  <div data-rule-only><label class="form-label" for="rule-where">{% trans "Hosts or sides" %}</label><select class="form-select" id="rule-where" name="where" multiple data-searchable="1">{% for group in groups %}<option value="group-{{ group }}">{{ group }} ({% trans "Side" %})</option>{% endfor %}{% for host in hosts %}<option value="host-{{ host.pk }}">{{ host.name }}</option>{% endfor %}</select></div>
+  <div class="host-form-foot"><a class="btn btn-outline-secondary" href="{% url 'computes' %}" data-panel-cancel>{% trans "Cancel" %}</a><button class="btn btn-primary">{% trans "Add rule" %}</button></div>
+</form>
+{% endblock %}
+{% block script %}<script src="{% static 'js/tom-select.complete.min.js' %}"></script><script src="{% static 'js/searchable_select.js' %}"></script><script src="{% static 'js/placement_rules.js' %}"></script>{% endblock %}

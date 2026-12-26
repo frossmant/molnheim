@@ -4,10 +4,10 @@ from django.contrib import messages
 from django.db import transaction
 from django.db.models import Q
 from django.http import Http404
-from django.shortcuts import get_object_or_404, redirect
+from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_noop
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_http_methods
 
 from admin.decorators import superuser_only
 from instances.models import Instance
@@ -126,24 +126,24 @@ def broken():
     return found
 
 
-def section(cluster, members):
-    """What the cluster's Balance page shows of its rules."""
-    vms = Instance.objects.filter(compute__in=members, is_template=False).order_by("name")
-    return {"apart_rules": cluster.apart_rules.prefetch_related("instances__compute", "hosts"), "apart_vms": vms, "apart_cluster": cluster.pk, "apart_kinds": ApartRule.KINDS,
-            "group_hosts": members, "groups": sorted({host.host_group for host in members} - {""})}
-
-
-@require_POST
+@require_http_methods(["GET", "POST"])
 @superuser_only
 def save_rule(request, pk):
     cluster = get_object_or_404(Cluster, pk=pk)
-    back = redirect(same_origin_referer(request, reverse("computes")) + "#apart")
+    from .availability import at
+
+    if request.method == "GET":
+        members = focus.members(cluster)
+        return render(request, "computes/placement_rule.html", {
+            "cluster": cluster, "kinds": ApartRule.KINDS, "hosts": members, "groups": sorted({host.host_group for host in members} - {""}),
+            "vms": Instance.objects.filter(compute__in=members, is_template=False).order_by("name")})
+    back = redirect(same_origin_referer(request, reverse("keep_apart", args=[cluster.pk])))
     chosen = [value for value in request.POST.getlist("rule") if value.isdecimal() and len(value) <= 18]
     if "delete" in request.POST:
         rule = get_object_or_404(cluster.apart_rules, pk=chosen[0] if chosen else 0)
         with audit(request, None, f"Cluster {cluster}", f"delete placement rule {rule.name}"):
             rule.delete()
-        return back
+        return at(cluster)
     name = request.POST.get("name", "").strip()[:80]
     hosts = [host.pk for host in Compute.objects.prefetch_related("tags") if cluster.contains(host)]
     keys = [value for value in request.POST.getlist("vm") if value.isdecimal() and len(value) <= 18]
@@ -161,8 +161,8 @@ def save_rule(request, pk):
     if kind in ApartRule.NAMED and not on and not groups:
         messages.error(request, _("Choose the hosts or sides of the rule."))
         return back
-    if kind == ApartRule.GROUPS and not Compute.objects.filter(pk__in=hosts).exclude(host_group="").exists():
-        messages.error(request, _("The cluster has no redundancy group yet."))
+    if kind == ApartRule.GROUPS and Compute.objects.filter(pk__in=hosts).exclude(host_group="").values("host_group").distinct().count() < 2:
+        messages.error(request, _("The cluster has no redundancy group with sides yet."))
         return back
     places = f" on {', '.join([*(host.name for host in on), *groups])}" if kind in ApartRule.NAMED else ""
     with audit(request, None, f"Cluster {cluster}", f"placement rule {name} ({kind}{places}): {', '.join(sorted(vm.name for vm in vms))}"), transaction.atomic():
@@ -171,10 +171,10 @@ def save_rule(request, pk):
         rule.hosts.set(on)
         focus.ask_again(cluster)
     if kind in ApartRule.MUST:
-        rules = spare.Rules(list(Compute.objects.filter(pk__in=hosts).order_by("name")))
+        rules = spare.Rules(focus.members(cluster))
         if bound := sorted(vm.name for vm in vms if vm.uuid not in rules.stay and rules.bound(vm.uuid, vm.compute_id)):
             messages.warning(request, _("With this rule, these VMs have no other host to start on and wait if theirs is lost: %(vms)s") % {"vms": ", ".join(bound)})
-    if cluster.goal == Cluster.ALL and (lacking := spare.lacking([host for host in Compute.objects.filter(pk__in=hosts)])):
+    if lacking := spare.tight(cluster, focus.members(cluster)):
         messages.warning(request, _("With this rule, the VMs of these hosts would not all fit elsewhere if one was lost: %(hosts)s") % {"hosts": ", ".join(host.name for host in lacking)})
     messages.success(request, _("The rule holds from now on. Balancing moves VMs that are not where it wants them."))
-    return back
+    return at(cluster)

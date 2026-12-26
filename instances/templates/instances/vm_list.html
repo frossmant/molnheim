@@ -15,7 +15,7 @@
                 </button>
                 {% endfor %}
                 <button hidden type="button" class="nav-link py-1 px-2" id="noticed" aria-pressed="false"><i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i> <span class="narrow-hidden">{% trans "Needs attention" %}</span> <span class="badge count"></span></button>
-                {% if restart_states %}<select class="form-select form-select-sm w-auto" id="restart-filter" aria-label="{% trans "Remote restart" %}"><option value="">{% trans "Remote restart: all" %}</option>{% for value, name in restart_states %}<option value="{{ value }}">{{ name }}</option>{% endfor %}</select>{% endif %}
+                {% if restart_states %}<select class="form-select form-select-sm w-auto" id="restart-filter" aria-label="{% trans "Redundancy" %}"><option value="">{% trans "Redundancy: all" %}</option>{% for value, name in restart_states %}<option value="{{ value }}">{{ name }}</option>{% endfor %}</select>{% endif %}
                 <button hidden type="button" class="nav-link py-1 px-2" id="favorites" aria-pressed="false" data-user="{{ request.user.pk }}"><i class="bi bi-star-fill"></i> <span class="narrow-hidden">{% trans "Favorites" %}</span></button>
                 <span class="list-tools">
                 <div class="dropdown" id="saved-views" hidden>
@@ -130,11 +130,11 @@
                     </div>
                 </div>
                 <div class="dropup">
-                    <button type="button" class="btn btn-sm btn-outline-secondary btn-icon dropdown-toggle" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">{% trans "Remote restart" %}</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary btn-icon dropdown-toggle" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">{% trans "Redundancy" %}</button>
                     <div class="dropdown-menu p-3" style="width:min(20rem,90vw)">
                         <p class="small">{% trans "Whether the panel starts these VMs on another host when they crash or their host is lost." %}</p>
-                        <button type="submit" class="btn btn-sm btn-primary" name="action" value="restart_on" formaction="{% url 'instances:bulk_restart' %}">{% trans "Turn remote restart on" %}</button>
-                        <button type="submit" class="btn btn-sm btn-outline-secondary mt-1" name="action" value="restart_policy" formaction="{% url 'instances:bulk_restart' %}">{% trans "As the cluster policy" %}</button>
+                        <button type="submit" class="btn btn-sm btn-primary" name="action" value="restart_on" formaction="{% url 'instances:bulk_restart' %}">{% trans "Add to the redundancy group" %}</button>
+                        <button type="submit" class="btn btn-sm btn-outline-secondary mt-1" name="action" value="restart_policy" formaction="{% url 'instances:bulk_restart' %}">{% trans "As the redundancy group" %}</button>
                         <button type="submit" class="btn btn-sm btn-outline-secondary mt-1" name="action" value="restart_stay" formaction="{% url 'instances:bulk_restart' %}">{% trans "Off: they stay on their host" %}</button>
                     </div>
                 </div>

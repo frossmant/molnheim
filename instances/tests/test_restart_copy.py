@@ -10,7 +10,7 @@ from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
 
-from computes import lost
+from computes import lost, redundancy
 from computes.models import Cluster, Compute
 from instances import restart_copy
 from instances.models import Instance, RestartCopy, SavedConfig
@@ -23,6 +23,7 @@ class CopyTests(TestCase):
     def setUp(self):
         self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
         self.a, self.b = (Compute.objects.create(name=name, hostname=name, type=2, bmc_address=f"192.0.2.{name[-1]}", cluster="lab") for name in ("kvm01", "kvm02"))
+        self.group(False)
         self.vm = Instance.objects.create(name="win", compute=self.a, uuid="00000000-0000-4000-8000-000000000007", remote_restart=True)
         (self.root / "nvram").mkdir()
         self.nvram, self.tpm = self.root / "nvram" / "win's VARS.fd", self.root / "swtpm" / self.vm.uuid / "tpm2"
@@ -34,6 +35,11 @@ class CopyTests(TestCase):
         for patcher in (patch.object(restart_copy, "NVRAM_DIR", str(self.root / "nvram")), patch.object(restart_copy, "SWTPM_DIR", str(self.root / "swtpm")),
                         patch.object(restart_copy, "ssh", return_value=["sh", "-s"]), patch.object(Compute, "status", True)):
             self.enterContext(patcher)
+
+    def group(self, everyone):
+        group = {"name": "All", "mode": "pool", "same": False, "both": False, "everyone": everyone, "room": False, "sides": [{"hosts": [self.a.pk, self.b.pk]}]}
+        Cluster.objects.filter(name="lab").update(redundancy=[group], failover={"All": ["All"]})
+        redundancy.tidy()
 
     def look(self):
         RestartCopy.objects.update(tried_at=timezone.now() - restart_copy.EVERY)
@@ -86,12 +92,14 @@ class CopyTests(TestCase):
         self.look()
         Instance.objects.update(remote_restart=None)
         self.assertEqual(restart_copy.wanted(), {})
-        Cluster.objects.filter(name="lab").update(goal="all")
+        self.group(True)
         Instance.objects.update(remote_restart=False)
         self.assertEqual(restart_copy.wanted(), {})  # it stays on its host
         Instance.objects.update(remote_restart=None)
         self.assertEqual([vm.name for vms in restart_copy.wanted().values() for vm in vms], ["win"])
+        Cluster.objects.create(name="elsewhere", datacenter="Default")
         Compute.objects.filter(pk=self.b.pk).update(cluster="elsewhere")
+        redundancy.tidy()
         restart_copy.run()  # no other host: the secrets go
         self.assertFalse(RestartCopy.objects.exists())
 

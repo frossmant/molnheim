@@ -7,7 +7,8 @@ from django.test import TestCase
 from django.urls import reverse
 
 from accounts.models import UserInstance
-from computes.models import Compute
+from computes import redundancy
+from computes.models import Cluster, Compute
 from computes.utils import forget
 from instances.models import Instance, InstanceTombstone
 from operations import claims
@@ -75,20 +76,23 @@ class ProtectedTestCase(TestCase):
     def test_remote_restart(self):
         url = reverse("instances:set_remote_restart", args=[self.instance.id])
         (option,) = self.page().xpath("//select[@id='remote-restart']/option[@value='on']")
-        self.assertIsNotNone(option.get("disabled"))  # its cluster has no other host
+        self.assertIsNotNone(option.get("disabled"))  # its host is in no redundancy group
         self.client.post(url, {"remote_restart": "on"})
         self.assertIsNone(Instance.objects.get(pk=self.instance.pk).remote_restart)
         host = self.instance.compute
-        Compute.objects.create(name="beside", hostname="beside", type=2, datacenter=host.site_name, customer=host.customer, cluster=host.cluster)
+        beside = Compute.objects.create(name="beside", hostname="beside", type=2, datacenter=host.site_name, customer=host.customer, cluster=host.cluster)
+        group = {"name": "Main", "mode": "pool", "same": False, "both": False, "everyone": False, "room": False, "sides": [{"hosts": [host.pk, beside.pk]}]}
+        Cluster.objects.filter(pk=Cluster.of(beside).pk).update(redundancy=[group], failover={"Main": ["Main"]})
+        redundancy.tidy()
         self.client.post(url, {"remote_restart": "on"})
         self.assertEqual(self.page().xpath("//select[@id='remote-restart']/option[@selected]/@value"), ["on"])
         self.assertEqual(Logs.objects.filter(instance="pe-vm").latest("pk").message.split(": ", 1)[-1], "remote restart: on")
         # the badge by its name, which tells what is missing
         (badge,) = self.page().xpath("//a[@id='restart-badge']")
-        self.assertIn("Remote restart not ready", badge.text_content())
+        self.assertIn("Redundant, not ready", badge.text_content())
         self.assertIn("BMC", badge.get("title"))
         with patch("instances.restart_copy.state", return_value=[(True, "fits")]):
-            self.assertIn("Remote restart protected", self.page().xpath("//a[@id='restart-badge']")[0].text_content())
+            self.assertIn("Redundant", self.page().xpath("//a[@id='restart-badge']")[0].text_content())
         Instance.objects.filter(pk=self.instance.pk).update(remote_restart=False)
         self.assertIn("Stays on its host", self.page().xpath("//a[@id='restart-badge']")[0].text_content())
         Instance.objects.filter(pk=self.instance.pk).update(remote_restart=None)

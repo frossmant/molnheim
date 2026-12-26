@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "New rule by tag" %}{% endblock %}
+{% block panel_title %}{% trans "New rule by tag" %}{% endblock %}
+{% block page_heading %}<span{% if request.in_panel %} class="visually-hidden"{% endif %}>{% trans "New rule by tag" %}</span>{% endblock %}
+{% block content %}
+<p class="text-body-secondary">{% trans "What the VMs with a tag do, unless a VM says otherwise in its settings. The first rule for a VM decides." %}</p>
+{% if tags %}<form method="post" class="host-form">{% csrf_token %}
+  <div class="mb-3"><label class="form-label" for="rule-tag">{% trans "Tag" %}</label><select class="form-select" id="rule-tag" name="tag" required><option value="">{% trans "Choose" %}</option>{% for tag in tags %}<option>{{ tag.name }}</option>{% endfor %}</select></div>
+  <div class="mb-3"><label class="form-label" for="rule-restart">{% trans "Redundancy" %}</label><select class="form-select" id="rule-restart" name="restart"><option value="policy">{% trans "As the redundancy group" %}</option><option value="on">{% trans "In the redundancy group of their host" %}</option><option value="stay">{% trans "None: they stay on their host" %}</option></select></div>
+  <div><label class="form-label" for="rule-crash">{% trans "After a crash" %}</label><select class="form-select" id="rule-crash" name="on_crash"><option value="">{% trans "As the redundancy group" %}</option>{% for value, name in crashes %}<option value="{{ value }}">{{ name }}</option>{% endfor %}</select></div>
+  <div class="host-form-foot"><a class="btn btn-outline-secondary" href="{% url 'computes' %}" data-panel-cancel>{% trans "Cancel" %}</a><button class="btn btn-primary">{% trans "Save rule" %}</button></div></form>
+{% else %}<p class="mb-0">{% trans "There are no tags yet." %}</p>{% endif %}
+{% endblock %}

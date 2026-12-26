@@ -1,0 +1,18 @@
+{# the hosts of a redundancy group on their sides (computes.redundancy); edit: they are dragged between them, redundancy.js #}
+{% load i18n %}<div class="rg-board" data-board data-mode="{{ board.mode }}"{% if board.third %} data-third{% endif %}
+  data-fits="{% trans '%(other)s has room: %(need)s needed, %(free)s free' %}" data-short="{% trans '%(other)s is too small: %(need)s needed, %(free)s free' %}" data-both-fits="{% trans 'C has room for all of A and B: %(need)s needed, %(free)s free' %}" data-both-short="{% trans 'C has no room for all of A and B: %(need)s needed, %(free)s free' %}" data-pool-fits="{% trans 'Any one host can be lost: the others have room for its VMs' %}" data-pool-short="{% trans 'No room for all VMs of %(hosts)s if it is lost' %}" data-unknown="{% trans 'Room not known: a host does not answer' %}" data-moved="{% trans '%(host)s is in %(side)s now' %}" data-loose="{% trans 'no group' %}">
+{% if edit %}<div class="rg-pool" data-side=""><div class="rg-pool-name">{% trans "Not in the group" %}</div><div class="rg-hosts">{% for host in loose %}{% include "computes/redundancy_host.html" with side="" %}{% endfor %}</div><p class="rg-empty">{% trans "All hosts are placed" %}</p></div>
+<p class="form-text mt-0 mb-3" id="rg-how">{% trans "Drag the hosts into the group. Or select a host and then the square, or move it with the arrow keys." %}</p><p class="visually-hidden" role="status" data-said></p>{% endif %}
+<div class="rg-sides">
+<section class="rg-side" data-side="a" aria-label="A"><header><b class="rg-letter">A</b><span data-for="sides">{% trans "VMs run here" %}</span><span data-for="pool">{% trans "Every host takes over for the others" %}</span></header>
+<div class="rg-hosts">{% for host in board.sides.0 %}{% include "computes/redundancy_host.html" with side="a" %}{% endfor %}</div>{% if edit %}<p class="rg-empty">{% trans "Drop hosts here" %}</p>{% endif %}<p class="rg-verdict" data-verdict></p></section>
+{% include "computes/redundancy_flow.html" %}
+<section class="rg-side" data-side="b" aria-label="B"><header><b class="rg-letter">B</b><span data-for="standby">{% trans "Stands by" %}</span><span data-for="spread">{% trans "VMs run here" %}</span></header>
+<div class="rg-hosts">{% for host in board.sides.1 %}{% include "computes/redundancy_host.html" with side="b" %}{% endfor %}</div>{% if edit %}<p class="rg-empty">{% trans "Drop hosts here" %}</p>{% endif %}<p class="rg-verdict" data-verdict></p></section>
+{% if edit or board.third %}<div class="rg-third">{% include "computes/redundancy_flow.html" with down=True %}
+<section class="rg-side" data-side="c" aria-label="C"><header><b class="rg-letter">C</b><span>{% trans "DR site" %}</span>{% if edit %}<button type="button" class="btn btn-sm btn-link text-danger ms-auto p-0" data-third-off>{% trans "Remove" %}</button>{% endif %}</header>
+{% if edit %}<p class="form-text mt-0 mb-2">{% trans "Only for lost VMs that neither A nor B can start, never for balancing or planned work. It needs the same shared storage." %}</p>{% endif %}
+<div class="rg-hosts">{% for host in board.sides.2 %}{% include "computes/redundancy_host.html" with side="c" %}{% endfor %}</div>{% if edit %}<p class="rg-empty">{% trans "Drop hosts here" %}</p>{% endif %}<p class="rg-verdict" data-verdict></p></section></div>{% endif %}
+</div>
+{% if edit %}<button type="button" class="btn btn-sm btn-outline-secondary mt-3" data-third-on><i class="bi bi-plus-lg" aria-hidden="true"></i> {% trans "Add a DR site" %}</button>{% endif %}
+</div>

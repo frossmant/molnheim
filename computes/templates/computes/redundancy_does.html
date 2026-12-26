@@ -1,0 +1,9 @@
+{# what a redundancy group does, in short (computes.failover.behaviour) #}
+{% load i18n %}<dl class="rg-does">
+<div><dt>{% trans "Virtual machines" %}</dt><dd>{% if board.everyone %}{% trans "All on these hosts" %}{% else %}{% blocktrans with chosen=board.follow all=board.vms %}{{ chosen }} of {{ all }}{% endblocktrans %}{% endif %}</dd></div>
+<div><dt>{% trans "Room for the VMs" %}</dt><dd>{% if board.room %}{% trans "Always kept" %}{% else %}{% trans "As far as there is room" %}{% endif %}</dd></div>
+<div><dt>{% trans "After a crash" %}</dt><dd>{% for value, name in crashes %}{% if value == does.on_crash %}{{ name }}{% endif %}{% endfor %}</dd></div>
+<div><dt>{% trans "Frozen" %}</dt><dd>{% if does.on_hang == "restart" %}{% trans "Starts again" %}{% else %}{% trans "Only tell" %}{% endif %}</dd></div>
+<div><dt>{% trans "Host is lost after" %}</dt><dd>{% blocktrans with minutes=does.lost_after %}{{ minutes }} minutes{% endblocktrans %}</dd></div>
+<div><dt>{% trans "When it is back" %}</dt><dd>{% if does.failback %}{% trans "VMs move back by themselves" %}{% else %}{% trans "You move the VMs back" %}{% endif %}</dd></div>
+</dl>

@@ -408,7 +408,7 @@ def import_vm(request, compute_id=None):
                                        "firmware": wanted if wanted in firmwares else None})
             context.update(form=form, found=found, total=sum(disk["size"] for disk in found["disks"]), lacks=wanted if wanted not in firmwares else "")
             if form.is_valid():
-                op = jobs.submit("instance.import", request.user, _params(compute, conn, form.cleaned_data, source, found, form.cards),
+                op = jobs.submit("instance.import", request.user, {**_params(compute, conn, form.cleaned_data, source, found, form.cards), "redundant": request.POST.get("redundant", "")},
                                  request.POST.get("submission_key", ""))
                 jobs.remember_job(request, op)
                 return leave_panel(request, reverse("operations:job", args=[op.pk]))

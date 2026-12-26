@@ -1,0 +1,4 @@
+{# where the VMs of a redundancy group go first, for groups with more hosts on a side or a DR site #}
+{% load i18n %}<div class="form-check form-switch mt-3" data-when="several"><input class="form-check-input" type="checkbox" role="switch" name="same" id="rg-same"{% if board.same %} checked{% endif %}><label class="form-check-label" for="rg-same">{% trans "If only one host is lost, try the other hosts of its own side first" %}</label></div>
+<div class="form-check form-switch mt-3" data-when="third"><input class="form-check-input" type="checkbox" role="switch" name="both" id="rg-both" aria-describedby="rg-both-help"{% if board.both %} checked{% endif %}><label class="form-check-label" for="rg-both">{% trans "Start the VMs on the DR site by itself when A and B are both lost" %}</label>
+<div class="form-text mt-0" id="rg-both-help">{% trans "Off: the panel tells you, and you start them from the page of each lost host." %}</div></div>

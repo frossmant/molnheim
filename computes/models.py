@@ -83,12 +83,9 @@ class Cluster(Model):
     """Named placement. Existing host and job records use the full placement tuple."""
     POLICIES = (("balanced", _("Balanced")), ("memory", _("Most free memory")),
                 ("cpu", _("Most free CPUs")), ("manual", _("Manual")))
-    FULL, ALL = "full", "all"  # its policy: the VMs that are to have room on the other hosts are those with remote restart, or all (computes.focus)
-    GOALS = ((FULL, _("Capacity scaling")), (ALL, _("High availability")))
-    goal = CharField(max_length=5, choices=GOALS, default=FULL, editable=False)
     automation = JSONField(default=dict, editable=False)
-    tolerate = PositiveIntegerField(default=1, editable=False)  # hosts that may be lost at once with high availability (computes.spare)
-    # [{name, mode, same: whether a host's VMs may go to its own side too, sides: [{name, hosts: [key]}, {…}]}] (computes.redundancy)
+    # [{name, mode, same: whether a host's VMs may go to its own side too, both, everyone, room,
+    # behaviour: {field of computes.failover.BEHAVIOUR: value}, sides: [{hosts: [key]}, …]}] (computes.redundancy)
     redundancy = JSONField(default=list, editable=False)
     failover = JSONField(default=dict, editable=False)  # {group of hosts: [the groups its VMs start again in]}; one without an entry: any host (computes.failover)
     lost_after = PositiveIntegerField(default=15, editable=False)  # minutes without an answer until a host's VMs are started elsewhere (computes.rescue)
@@ -363,7 +360,7 @@ class Compute(Model):
 
     def refuse_start(self, dom=None):
         """Refuses starting or resuming a VM of the host, or its autostart, while it is in maintenance. dom: the libvirt domain about to
-        start, refused too when a cluster for high availability would then not have room for a host's VMs on the others (computes.spare)."""
+        start, refused too when a redundancy group that keeps room would then have none for a host's VMs on the others (computes.spare)."""
         if self.read_only:
             raise util.OperationError("Read-only compute")
         if self._in_maintenance_now():

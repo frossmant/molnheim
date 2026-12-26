@@ -1,0 +1,4 @@
+{# whether a VM that is made is in the redundancy group of its host #}
+{% load i18n %}{% if group %}<div class="mb-3 mt-3"><label class="form-label" for="redundant">{% trans "Redundancy group" %}</label>
+<select class="form-select" id="redundant" name="redundant" aria-describedby="redundant-help"><option value="no"{% if not yes %} selected{% endif %}>{% if group.everyone %}{% trans "None: it stays on its host" %}{% else %}{% trans "None" %}{% endif %}</option><option value="yes"{% if yes %} selected{% endif %}>{{ group.name }}</option></select>
+<div class="form-text" id="redundant-help">{% trans "In the group, the VM starts again on another host when its own is lost." %} {% if group.room %}{% trans "The group keeps room for its VMs: a VM that would take it is refused, whether it is in the group or not." %}{% endif %}</div></div>{% endif %}

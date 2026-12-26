@@ -1,17 +1,20 @@
-{# the cluster's redundancy groups as boxes that hosts are dragged into; redundancy.js, computes.redundancy #}
-{% load i18n common_tags %}
-<section class="card mb-3" id="redundancy">
-<h2 class="card-header h6 mb-0">{% trans "Redundancy groups" %}</h2>
-<div class="card-body">
-<p class="text-body-secondary">{% trans "Hosts in A and B stand in for each other, and a DR site can wait for a disaster. Drag a host to a side, or use the list on it. Hosts in no group fail over to any host of the cluster." %}</p>
-<form method="post" action="{% url 'cluster_redundancy' cluster.pk %}" id="redundancy-form" data-side="{% trans 'Not in a group' %}" data-most="20"
-  data-fits="{% trans 'If %(side)s is lost: its VMs need %(need)s, and %(other)s has %(free)s free.' %}" data-short="{% trans 'If %(side)s is lost: its VMs need %(need)s, but %(other)s has only %(free)s free.' %}" data-unknown="{% trans 'If %(side)s is lost: not known, as a host does not answer.' %}" data-both-fits="{% trans 'If A and B are both lost: their VMs need %(need)s, and C has %(free)s free.' %}" data-both-short="{% trans 'If A and B are both lost: their VMs need %(need)s, but C has only %(free)s free.' %}" data-none="{% trans 'If %(side)s is lost: no VM of it is to start again elsewhere.' %}">{% csrf_token %}
-<div data-groups>{% for group in redundancy %}{% include "computes/redundancy_group.html" with index=forloop.counter0 %}{% endfor %}</div>
-<div class="redundancy-side redundancy-loose mb-3" data-at=""><div class="small fw-semibold mb-2">{% trans "Not in a group" %}</div>
-<div class="d-flex flex-wrap gap-2" data-hosts>{% for host in loose %}{% include "computes/redundancy_host.html" %}{% endfor %}</div></div>
-<div class="d-flex flex-wrap gap-2 align-items-center">
-<button class="btn btn-sm btn-primary"{% if not redundancy %} hidden{% endif %} data-save>{% trans "Save redundancy groups" %}</button>
-<button type="button" class="btn btn-sm btn-outline-primary" data-add><i class="bi bi-plus-lg" aria-hidden="true"></i> {% trans "Add redundancy group" %}</button></div>
-</form>
-<template id="redundancy-blank">{% include "computes/redundancy_group.html" with index="@" group=blank %}</template>
-</div></section>
+{# the cluster's redundancy groups as they are; one is made or changed at the side of the page (redundancy_edit.html) #}
+{% load i18n bootstrap_icons %}
+<section class="mb-4" id="redundancy">
+<div class="rg-top"><div><h2 class="h5 mb-1">{% trans "Redundancy groups" %}</h2><p class="text-body-secondary mb-0">{% trans "VMs in a group start again on another host of it when theirs is lost. They stop for that time: it is a restart." %}</p></div>
+{% if not alone and loose|length > 1 %}<a class="btn btn-primary" href="{% url 'cluster_redundancy' cluster.pk %}" data-own-panel="{% trans 'New redundancy group' %}"><i class="bi bi-plus-lg" aria-hidden="true"></i> {% trans "New redundancy group" %}</a>{% endif %}</div>
+{% if bmc_trouble and not alone %}<div class="alert alert-warning">{% bs_icon 'exclamation-triangle' %} {% trans "If one of these hosts is lost, the panel cannot make sure that it is off, and you start its VMs elsewhere yourself:" %}<ul class="mb-0">{% for host, why in bmc_trouble %}<li><a href="{% url 'compute_update' host.pk %}" data-own-panel="{% trans 'Host' %}">{{ host.name }}</a>: {{ why }}</li>{% endfor %}</ul></div>{% endif %}
+{% for board in redundancy %}<article class="card rg-card">
+<header class="rg-card-head"><h3 class="h6 mb-0">{{ board.name }}</h3><span class="rg-kind">{% if board.mode == "standby" %}{% trans "VMs run on A, B stands by" %}{% elif board.mode == "pool" %}{% trans "Any host takes over" %}{% else %}{% trans "VMs run on A and B" %}{% endif %}</span>
+<a class="btn btn-sm btn-outline-secondary ms-auto" href="{% url 'cluster_redundancy' cluster.pk %}?group={{ board.name|urlencode }}" data-own-panel="{% trans 'Redundancy group' %}" aria-label="{% trans 'Edit' %} {{ board.name }}">{% bs_icon 'pencil' %} {% trans "Edit" %}</a></header>
+{% include "computes/redundancy_board.html" %}
+{% if board.vms and not board.follow %}<p class="rg-note"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> {% trans "No VM is in the group yet, so nothing would start again. Add some under Edit." %}</p>{% endif %}
+{% if board.away %}<p class="rg-note"><i class="bi bi-house" aria-hidden="true"></i> {% blocktrans count counter=board.away %}{{ counter }} VM is on a host that is to stand by.{% plural %}{{ counter }} VMs are on hosts that are to stand by.{% endblocktrans %} <a href="{% url 'balance' %}?{{ physical_query }}">{% trans "Balance moves them home" %}</a></p>{% endif %}
+{% include "computes/redundancy_does.html" with does=board.does %}
+</article>{% endfor %}
+{% if loose %}<article class="card rg-card">
+<header class="rg-card-head"><h3 class="h6 mb-0">{% if redundancy %}{% trans "Hosts in no group" %}{% else %}{% trans "No redundancy group yet" %}{% endif %}</h3><span class="rg-kind">{% if alone %}{% trans "A group needs a second host" %}{% else %}{% trans "VMs here are not redundant" %}{% endif %}</span>
+<a class="btn btn-sm btn-outline-secondary ms-auto" href="{% url 'redundancy_others' cluster.pk %}" data-own-panel="{% trans 'Hosts in no group' %}" aria-label="{% trans 'Edit' %} {% trans 'Hosts in no group' %}">{% bs_icon 'pencil' %} {% trans "Edit" %}</a></header>
+<div class="rg-hosts rg-loose">{% for host in loose %}{% include "computes/redundancy_host.html" %}{% endfor %}</div>
+</article>{% endif %}
+</section>

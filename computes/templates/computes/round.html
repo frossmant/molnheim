@@ -19,7 +19,7 @@
 {% if round %}<p>{% blocktrans with when=round.started_at|when done=round.done|length all=hosts|length %}Started {{ when }}: {{ done }} of {{ all }} hosts done.{% endblocktrans %}</p>
 {% if round.automatic %}{% if stopped %}<div class="alert alert-warning d-flex flex-wrap align-items-center gap-3" role="alert"><span class="me-auto">{% trans "The round stopped:" %} {{ stopped }}</span>
   <form method="post">{% csrf_token %}<button class="btn btn-sm btn-primary" name="action" value="go-on">{% trans "Go on" %}</button></form></div>
-{% else %}<div class="alert alert-info" role="status">{% trans "The panel does all of it: it moves the VMs off, has the patches installed, restarts the host if a patch needs it, and brings the VMs back. It takes the next step within a minute of the one before, and stops when something does not go as planned." %}</div>{% endif %}{% endif %}
+{% else %}<div class="alert alert-info" role="status">{% trans "The panel does all of it, and stops when something does not go as planned." %} <details class="small"><summary>{% trans "How it works" %}</summary>{% trans "It moves the VMs off, has the patches installed, restarts the host if a patch needs it, and brings the VMs back. Each step starts within a minute of the one before." %}</details></div>{% endif %}{% endif %}
 {% elif hosts|length < 2 %}<div class="alert alert-info">{% trans "The cluster needs a second host for the VMs to move to." %}</div>{% endif %}
 <ol class="list-group list-group-numbered" id="round">
 {% for host in hosts %}

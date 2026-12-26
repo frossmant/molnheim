@@ -1938,3 +1938,20 @@ code { color:inherit; }
 .so-more .form-check { margin:0; }
 #redundancy, #apart, #order, #losses { scroll-margin-top:5rem; }
 .ts-hidden-accessible { transition:none !important; }  /* the hidden original of a search box shrank slowly, and the page was wider until it had */
+
+/* the recovery plan (computes.plan): read here, used on paper */
+.plan { max-width:72rem; }
+.plan-part { margin-bottom:2rem; }
+.plan-part > h2 { font-size:1.1rem; break-after:avoid; }
+.plan-part > ol { padding-left:1.4rem; }
+.plan-part li { margin-bottom:.5rem; break-inside:avoid; }
+.plan-part code { display:block; margin-top:.25rem; color:inherit; overflow-wrap:anywhere; }
+.plan-table { width:100%; }
+.plan-table :is(th,td) { padding:.45rem .9rem .45rem 0; border-bottom:1px solid var(--bs-border-color); vertical-align:top; overflow-wrap:break-word; }
+.plan-table :is(th[scope=row], td:not(:last-child)) { min-width:6.5rem; }
+.plan-vms .plan-table td:first-child { min-width:0; }
+.plan-table thead th { font-weight:600; font-size:var(--text-sm); color:var(--bs-secondary-color); overflow-wrap:normal; }
+.plan-table small { display:block; font-weight:400; color:var(--bs-secondary-color); }
+.plan-table tr { break-inside:avoid; }
+.plan-warn { color:var(--bs-warning-text-emphasis); }
+@media (max-width:767.98px) { .plan-part:has(> table) { overflow-x:auto; } .plan-table { min-width:40rem; } }

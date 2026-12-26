@@ -886,6 +886,7 @@ class VMProfile(models.Model):
     cloud = models.TextField(blank=True)
     keep = models.PositiveSmallIntegerField(default=0)
     baseline = models.JSONField(default=dict)
+    defaults = models.JSONField(default=dict)  # of a template: what a VM made from it gets (instances.setup)
 
 
 class CloudTemplate(models.Model):

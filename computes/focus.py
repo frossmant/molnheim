@@ -7,6 +7,7 @@ from django.core.exceptions import ValidationError
 from django.db.models import Max
 from django.utils.translation import gettext as _
 
+from accounts.rights import in_vm_group
 from logs.audit import audit_vm
 
 from . import spare
@@ -136,12 +137,12 @@ class Answer(NamedTuple):
     on: bool  # redundant: started on another host when its own is lost, and when it crashes as crash says
     stays: bool
     crash: str  # Cluster.CRASHES; empty: it is left off
-    tag: str = ""  # of the rule that says whether it is on
+    tag: str = ""  # or VM group, of the rule that says whether it is on
     outside: bool = False  # it was added to a redundancy group that its host is not in
 
 
 def answers(hosts, cluster=None):
-    """{VM: Answer} for the VMs of these hosts, all of one cluster: what the VM itself says, else the first rule for one of its tags, else the redundancy group
+    """{VM: Answer} for the VMs of these hosts, all of one cluster: what the VM itself says, else the first rule for one of its tags or its VM group, else the redundancy group
     of its host. On a host in no group none is redundant."""
     from instances.models import Instance
 
@@ -153,13 +154,13 @@ def answers(hosts, cluster=None):
     if rules:
         for vm, tag in Instance.tags.through.objects.filter(instance__compute__in=hosts, tag__in=[rule.tag_id for rule in rules]).values_list("instance", "tag"):
             tags.setdefault(vm, set()).add(tag)
-    for pk, host, own, crash, home, pinned in Instance.objects.filter(compute__in=hosts, is_template=False).values_list(
-            "pk", "compute", "remote_restart", "on_crash", "redundancy_group", "pinned"):
+    for pk, host, own, crash, home, pinned, place in Instance.objects.filter(compute__in=hosts, is_template=False).values_list(
+            "pk", "compute", "remote_restart", "on_crash", "redundancy_group", "pinned", "vm_group"):
         group = as_group.get(host)
         outside = own is not False and bool(home) and home != (group.id if group else "")
         if outside:
             own = None  # here it is as any other
-        mine = [rule for rule in rules if rule.tag_id in tags.get(pk, ())]
+        mine = [rule for rule in rules if rule.tag_id in tags.get(pk, ()) or any(one == cluster.pk and in_vm_group(place, path) for one, path in rule.vm_groups)]
         said = next((rule for rule in mine if rule.restart is not None), None) if own is None else None
         wanted = own if own is not None else said.restart if said else None
         on, stays = bool(group) and (group.everyone if wanted is None else wanted), pinned or any(rule.pinned for rule in mine)
@@ -168,7 +169,7 @@ def answers(hosts, cluster=None):
         crash = crash or (group or cluster).on_crash
         if not on:  # it is not to go anywhere
             crash = Cluster.HERE if said_so or (group or cluster).crash_others else ""
-        found[pk] = Answer(on, stays, crash, said.tag.name if said else "", outside)
+        found[pk] = Answer(on, stays, crash, said.name if said else "", outside)
     return found
 
 

@@ -9,7 +9,7 @@ from ipaddress import ip_address
 from django.core.exceptions import ValidationError
 from django.core.validators import MaxLengthValidator, RegexValidator
 from django.db import IntegrityError, transaction
-from django.db.models import CASCADE, BooleanField, CharField, CheckConstraint, DateTimeField, ForeignKey, IntegerField, JSONField, ManyToManyField, Model, OneToOneField, PositiveIntegerField, Q, SET_NULL, UniqueConstraint
+from django.db.models import PROTECT, CASCADE, BooleanField, CharField, CheckConstraint, DateTimeField, ForeignKey, IntegerField, JSONField, ManyToManyField, Model, OneToOneField, PositiveIntegerField, Q, SET_NULL, UniqueConstraint
 from django.db.models.deletion import ProtectedError
 from django.db.models.signals import pre_delete
 from django.dispatch import receiver
@@ -144,7 +144,10 @@ class ApartRule(Model):
     MUST, NAMED = (ONLY, NEVER), (PREFER, ONLY, NEVER)  # those refused elsewhere, and those that name hosts or groups
     cluster = ForeignKey(Cluster, on_delete=CASCADE, related_name="apart_rules")
     name = CharField(max_length=80)
+    # its VMs: chosen, or kept as those of the tag or VM groups are at each moment (computes.apart.sync)
     instances = ManyToManyField("instances.Instance", related_name="apart_rules")
+    tag = ForeignKey("computes.Tag", null=True, blank=True, on_delete=PROTECT, related_name="+")
+    vm_groups = JSONField(default=list, blank=True)  # [[cluster's key, path]]
     kind = CharField(max_length=8, choices=KINDS, default=HOSTS, editable=False)
     hosts = ManyToManyField("computes.Compute", related_name="+")  # of the kinds NAMED
     groups = JSONField(default=list, editable=False)  # also of these
@@ -163,10 +166,11 @@ class ApartRule(Model):
 
 
 class RestartRule(Model):
-    """What the VMs of a cluster with a tag do when they crash or their host is lost, where they have no answer of their own (computes.focus)."""
+    """What the VMs of a cluster with a tag, or in VM groups, do when they crash or their host is lost, where they have no answer of their own (computes.focus)."""
 
     cluster = ForeignKey(Cluster, on_delete=CASCADE, related_name="restart_rules")
-    tag = ForeignKey("computes.Tag", on_delete=CASCADE, related_name="+")
+    tag = ForeignKey("computes.Tag", null=True, blank=True, on_delete=CASCADE, related_name="+")
+    vm_groups = JSONField(default=list, blank=True)  # [[cluster's key, path]], without a tag
     restart = BooleanField(null=True)  # as Instance.remote_restart; None: as the redundancy group
     pinned = BooleanField(default=False)  # as Instance.pinned
     on_crash = CharField(max_length=5, blank=True, default="")
@@ -174,6 +178,10 @@ class RestartRule(Model):
     class Meta:
         ordering = ["pk"]
         constraints = [UniqueConstraint(fields=["cluster", "tag"], name="one_restart_rule_per_tag")]
+
+    @property
+    def name(self):
+        return self.tag.name if self.tag_id else ", ".join(path for _pk, path in self.vm_groups)
 
 
 class Loss(Model):

@@ -53,6 +53,23 @@ class CloneJobTestCase(TransactionTestCase):
             patcher.start()
             self.addCleanup(patcher.stop)
 
+    def test_a_clone_of_a_template_gets_what_it_is_to_give(self):
+        from instances.jobs import record_vm
+        from instances.models import VMProfile
+
+        Instance.objects.filter(pk=self.source.pk).update(is_template=True)
+        VMProfile.objects.create(instance=self.source, defaults={"tags": ["prod"], "vm_group": "Shop"})
+        with patch("instances.setup.paths", return_value=["Shop"]):
+            self.client.post(reverse("instances:clone", args=[self.source.pk]), {
+                "name": "copy", "disk-vda": "copy.qcow2", "clone-net-mac-0": "52:54:00:00:00:01", "submission_key": "key-clone002", "vm_group": "Shop", "vm-tags": ["web", "new"]})
+        op = Operation.objects.get(kind="instance.clone")
+        op.intent = {**op.intent, "compute": self.compute.pk, "uuid": "u-copy", "name": "copy"}
+        vm = record_vm(op, False)
+        self.assertEqual((vm.vm_group, sorted(vm.tags.values_list("name", flat=True))), ("Shop", ["new", "web"]))
+        op.user, op.intent["uuid"] = get_user_model().objects.create_user("someone"), "u-other"  # did not see the form's
+        vm = record_vm(op, False)
+        self.assertEqual((vm.vm_group, list(vm.tags.values_list("name", flat=True))), ("", ["prod"]))
+
     def test_the_page_queues_the_clone_and_the_worker_makes_and_records_it(self):
         response = self.client.post(reverse("instances:clone", args=[self.source.pk]),
                                     {"name": "copy", "disk-vda": "copy.qcow2", "clone-net-mac-0": "52:54:00:00:00:01",

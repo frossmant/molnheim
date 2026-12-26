@@ -28,7 +28,7 @@ from lxml import etree
 from admin.decorators import superuser_only
 from computes import inventory as fleet_tree
 from computes.models import Cluster, Compute
-from instances.chosen import scope_of, told
+from instances.chosen import days_of, scope_of, told
 from instances.activity import percent_done
 from instances.jobs import unprotected
 from instances.models import Instance
@@ -289,24 +289,18 @@ def _back_up_from(coverage):
 
 
 def protection(hosts=None, members=None, schedules=(), deleting=()):
-    """Count usable chains and compare the latest point with daily schedule windows."""
-    from .schedule import WINDOW, occurrences
+    """Count usable chains and compare the latest point with the schedules' last windows."""
+    from .schedule import last_closed, upcoming as next_start
 
     now = timezone.now()
-    zone = timezone.get_default_timezone()
-    today = timezone.localtime(now, zone).date()
     upcoming, due = {}, {}
     for policy, guest, *_details in schedules:
         if not policy.enabled:
             continue
-        for day in (today, today + datetime.timedelta(days=1)):
-            start = datetime.datetime.combine(day, policy.time, tzinfo=zone).astimezone(datetime.timezone.utc)
-            if start > now:
-                upcoming[guest.pk] = min(start, upcoming.get(guest.pk, start))
-                break
-        for _day, start in occurrences(policy, now):
-            if start + WINDOW <= now:
-                due[guest.pk] = max(start, due.get(guest.pk, start))
+        if start := next_start(policy, now):
+            upcoming[guest.pk] = min(start, upcoming.get(guest.pk, start))
+        if start := last_closed(policy, now):
+            due[guest.pk] = max(start, due.get(guest.pk, start))
 
     vms = Instance.objects.filter(is_template=False).select_related("compute").order_by("name")
     if hosts is not None:
@@ -659,6 +653,7 @@ def policies(request):
     for policy in rows:
         policy.for_whom = told(policy, policy.vm_count)
         policy.now = policy.vms().count()
+        policy.days = days_of(policy)
         policy.single = scope_of(policy) == "instances"
         policy.history = []
         for day in days:

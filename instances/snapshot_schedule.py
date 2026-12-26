@@ -26,16 +26,13 @@ from operations.utils import safe_text, said, say
 from vmbackups.schedule import WINDOW, occurrences
 from vrtManager.util import ConnectionFailed
 
-from .chosen import ScopeMixin, scope_of, told
+from .chosen import ScopeMixin, days_field, days_of, scope_of, told
 from .models import Instance, SnapshotPolicy, SnapshotRun
 
 logger = logging.getLogger(__name__)
 
 NOT_STARTED = gettext_noop("Not started within 6 hours of its time")
 NO_OWNER = gettext_noop("There is no active administrator for its jobs to run as")
-WEEKDAYS = [("0", gettext_lazy("Monday")), ("1", gettext_lazy("Tuesday")), ("2", gettext_lazy("Wednesday")),
-            ("3", gettext_lazy("Thursday")), ("4", gettext_lazy("Friday")), ("5", gettext_lazy("Saturday")),
-            ("6", gettext_lazy("Sunday"))]
 
 _pool = ThreadPoolExecutor(32, thread_name_prefix="molnheim-snapshots")
 _tasks = {}  # compute id -> the future of its last pass: a host that hangs holds up its own VMs only
@@ -48,8 +45,6 @@ def run(now=None):
     for policy in SnapshotPolicy.objects.filter(enabled=True).select_related("tag"):
         vms = list(policy.vms())
         for day, start in occurrences(policy, now):
-            if str(day.weekday()) not in policy.weekdays:
-                continue
             done = set(policy.runs.filter(day=day).values_list("instance_id", flat=True))
             for vm in vms:
                 if vm.pk not in done:
@@ -144,8 +139,7 @@ def _delete(run_id):
 
 class SnapshotPolicyForm(ScopeMixin, forms.ModelForm):
     kind = "snapshot"  # for vm_choice.html
-    weekdays = forms.MultipleChoiceField(label=gettext_lazy("Days"), choices=WEEKDAYS, widget=forms.CheckboxSelectMultiple,
-                                         initial=[key for key, _label in WEEKDAYS])
+    weekdays = days_field()
 
     class Meta:
         model = SnapshotPolicy
@@ -180,12 +174,11 @@ def schedules(request):
     rows = list(SnapshotPolicy.objects.select_related("tag", "compute").annotate(
         vm_count=Count("instances", distinct=True),
         kept=Count("runs", filter=Q(runs__state=SnapshotRun.TAKEN), distinct=True)).order_by("name"))
-    names = dict(WEEKDAYS)
     for row in rows:
         row.for_whom = told(row, row.vm_count)
         row.now = row.vms().count()
         row.single = scope_of(row) == "instances"
-        row.days = "" if len(row.weekdays) == 7 else ", ".join(str(names[day]) for day in row.weekdays)
+        row.days = days_of(row)
     return render(request, "instances/snapshot_schedules.html", {"schedules": rows})
 
 

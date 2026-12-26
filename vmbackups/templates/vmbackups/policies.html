@@ -14,7 +14,7 @@
     <div class="table-responsive mb-4">
         <table class="table table-hover align-middle table-stack">
             <thead>
-                <tr><th>{% trans "Name" %}</th><th>{% blocktrans count days=days|length %}Last day{% plural %}Last {{ days }} days{% endblocktrans %}</th><th>{% trans "VMs" %}</th><th>{% trans "Target" %}</th><th>{% trans "Daily at" %}</th>
+                <tr><th>{% trans "Name" %}</th><th>{% blocktrans count days=days|length %}Last day{% plural %}Last {{ days }} days{% endblocktrans %}</th><th>{% trans "VMs" %}</th><th>{% trans "Target" %}</th><th>{% trans "At" %}</th>
                     <th class="text-end">{% trans "Backups kept" %}</th><th>{% trans "Full backup" %}</th><th>{% trans "State" %}</th></tr>
             </thead>
             <tbody>
@@ -24,7 +24,7 @@
                     <td class="text-nowrap"><a class="run-days" aria-label="{% blocktrans with name=policy.name %}The runs of {{ name }}{% endblocktrans %}" href="{% url 'vmbackups:policy' policy.id %}?tab=runs">{% for day in policy.history %}<span class="run-mark run-{{ day.outcome|default:"none" }}" role="img" title="{{ day.day|date:"Y-m-d" }}: {{ day.text|default:_("no run") }}" aria-label="{{ day.day|date:"Y-m-d" }}: {{ day.text|default:_("no run") }}"></span>{% endfor %}</a></td>
                     <td data-label="{% trans "VMs" %}"><div>{{ policy.for_whom }}{% if not policy.now %}<div class="small text-warning-emphasis"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> {% trans "No VM now: it does nothing" %}</div>{% elif not policy.single %}<div class="small text-body-secondary">{% blocktrans count counter=policy.now %}{{ counter }} VM now{% plural %}{{ counter }} VMs now{% endblocktrans %}</div>{% endif %}</div></td>
                     <td data-label="{% trans "Target" %}">{{ policy.target.name }}</td>
-                    <td data-label="{% trans "Daily at" %}">{{ policy.time|time:"H:i" }}</td>
+                    <td data-label="{% trans "At" %}"><div>{{ policy.time|time:"H:i" }}{% if policy.days %}<div class="small text-body-secondary">{{ policy.days }}</div>{% endif %}</div></td>
                     <td data-label="{% trans "Backups kept" %}" class="text-end">{{ policy.keep }}{% if policy.keep_weekly %} {% blocktrans with n=policy.keep_weekly %}+ {{ n }} weekly{% endblocktrans %}{% endif %}{% if policy.keep_monthly %} {% blocktrans with n=policy.keep_monthly %}+ {{ n }} monthly{% endblocktrans %}{% endif %}</td>
                     <td data-label="{% trans "Full backup" %}">{% if policy.full_every == 1 %}{% trans "Every backup" %}{% else %}{% blocktrans with n=policy.full_every %}Every {{ n }} backups{% endblocktrans %}{% endif %}</td>
                     <td data-label="{% trans "State" %}">{% if policy.enabled %}<span class="vm-state vm-state-success">{% trans "Enabled" %}</span>{% else %}<span class="vm-state vm-state-secondary">{% trans "Disabled" %}</span>{% endif %}</td>

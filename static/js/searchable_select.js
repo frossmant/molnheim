@@ -37,6 +37,7 @@ document.querySelectorAll("select[data-tags]").forEach(function (select) {
             return isTagName(input) && !Object.hasOwn(this.options, tagName(input));
         },
         persist: false,
+        onItemAdd: function () { this.setTextboxValue(""); this.refreshOptions(false); },  // what was typed is chosen now
         render: {
             // the page's own words (data-add, data-rule): the library's are English
             option_create: function (data, escape) {

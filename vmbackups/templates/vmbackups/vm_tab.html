@@ -36,7 +36,8 @@
                         <button type="submit" class="btn btn-primary">{% bs_icon 'archive' %} {% trans "Back up now" %}</button>
                     </div>
                 </div>
-                <p class="small text-body-secondary mt-2 mb-0">{% blocktrans %}A running VM keeps running: its disks are copied from one instant, its file systems frozen for that instant when the guest agent answers, otherwise the backup is crash-consistent. Memory is not kept.{% endblocktrans %}</p>
+                <p class="small text-body-secondary mt-2 mb-1">{% trans "A running VM keeps running while it is backed up." %}</p>
+                <details class="small text-body-secondary"><summary>{% trans "How it works" %}</summary>{% trans "Its disks are copied as they are at one instant. When the guest agent answers, the file systems are frozen for that instant; otherwise the backup is crash-consistent. Memory is not kept." %}</details>
             </form>
             {% endif %}
 

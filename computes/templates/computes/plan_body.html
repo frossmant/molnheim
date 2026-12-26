@@ -1,0 +1,33 @@
+{# the recovery plan of a cluster (computes.plan), on the page and in the file; made for paper #}
+{% load i18n %}<section class="plan-part"><h2>{% trans "Hosts" %}</h2>
+<table class="plan-table"><thead><tr><th scope="col">{% trans "Host" %}</th><th scope="col">{% trans "Address" %}</th><th scope="col">BMC</th><th scope="col">{% trans "Redundancy group" %}</th><th scope="col">{% trans "Its VMs start on" %}</th></tr></thead>
+<tbody>{% for host in members %}<tr><th scope="row">{{ host.name }}{% if host.ups_names %}<small>UPS: {{ host.ups_names }}</small>{% endif %}</th>
+<td>{{ host.address }}{% if host.login %}<small>{% trans "Login" %}: {{ host.login }}</small>{% endif %}</td>
+<td>{% if host.bmc_address %}{{ host.bmc_address }}{% if host.bmc_login %}<small>{% trans "Login" %}: {{ host.bmc_login }}</small>{% endif %}{% else %}{% trans "None" %}{% endif %}</td>
+<td>{{ host.group_name|default:_("None") }}</td>
+<td>{% if host.takers %}{{ host.takers|join:", " }}<small>{% if host.by_itself %}{% blocktrans count counter=host.minutes %}By itself after {{ counter }} minute{% plural %}By itself after {{ counter }} minutes{% endblocktrans %}{% else %}{% trans "You start them: the panel cannot switch the host off" %}{% endif %}</small>{% else %}{% trans "No other host" %}{% endif %}</td></tr>{% endfor %}</tbody></table></section>
+
+<section class="plan-part"><h2>{% trans "Everything was off" %}</h2>
+<ol><li>{% trans "Switch the network and the storage on, and wait until the storage answers." %}</li>
+<li>{% trans "Switch the hosts on, at their front or through their BMC." %}{% for host in controllers %}<code>ipmitool -I lanplus -H {{ host.bmc_address }} -U {{ host.bmc_login|default:"LOGIN" }} -a chassis power on &nbsp;# {{ host.name }}</code>{% endfor %}</li>
+<li>{% if numbered %}{% trans "Once the panel is up it starts the VMs with a number that ran before, in their order. Without the panel, start them on their host in the order below." %}{% else %}{% trans "No VM has a start number: start them on their host in the order you need." %}{% endif %}<code>ssh LOGIN@HOST virsh -c qemu:///system start VM</code></li></ol></section>
+
+<section class="plan-part"><h2>{% trans "One host is lost" %}</h2>
+<ol><li>{% trans "Make sure that it is off before its VMs start anywhere else: a VM that runs on two hosts destroys its disks." %}{% for host in controllers %}<code>ipmitool -I lanplus -H {{ host.bmc_address }} -U {{ host.bmc_login|default:"LOGIN" }} -a chassis power off &nbsp;# {{ host.name }}</code>{% endfor %}</li>
+<li>{% trans "The redundant VMs start on the hosts named above. If they do not, open the host in the panel, then “If this host fails”, and start them there." %}</li>
+<li>{% trans "Before you switch the host on again, put it in maintenance in the panel, and remove its old copies of the VMs that run elsewhere." %}</li></ol></section>
+
+<section class="plan-part"><h2>{% trans "A VM's disks are lost" %}</h2>
+<ol><li>{% trans "With the panel: Backups, the VM's newest backup, Restore." %}</li>
+<li>{% trans "Without the panel: copy the files of the backup out of the target, never start from them; one that builds on others needs theirs too. Correct the paths of the disks in the copied definition, then define and start the VM." %}<code>virsh -c qemu:///system define VM-domain.xml &amp;&amp; virsh -c qemu:///system start VM</code></li>
+<li>{% trans "If the panel is lost too: install it anew, restore its own backup, or add the hosts and the backup target again and use “Read backups from target”." %}</li></ol>
+{% if pools %}<table class="plan-table"><thead><tr><th scope="col">{% trans "Backup target" %}</th><th scope="col">{% trans "Host" %}</th><th scope="col">{% trans "Storage pool" %}</th><th scope="col">{% trans "Folder on the host" %}</th><th scope="col">{% trans "Server" %}</th></tr></thead>
+<tbody>{% for row in pools %}<tr><th scope="row">{{ row.target.name }}</th><td>{{ row.compute.name }}</td><td>{{ row.pool }}</td><td>{{ row.path|default:"–" }}</td><td>{{ row.server|default:"–" }}</td></tr>{% endfor %}</tbody></table>{% endif %}</section>
+
+<section class="plan-part plan-vms"><h2>{% if numbered %}{% trans "VMs in start order" %}{% else %}{% trans "Virtual machines" %}{% endif %}</h2>
+{% if bare %}<p class="plan-warn">{% blocktrans count counter=bare %}{{ counter }} VM has no backup.{% plural %}{{ counter }} VMs have no backup.{% endblocktrans %}</p>{% endif %}
+<table class="plan-table"><thead><tr><th scope="col">{% trans "Number" %}</th><th scope="col">{% trans "Virtual machine" %}</th><th scope="col">{% trans "Runs on" %}</th><th scope="col">{% trans "Or on" %}</th><th scope="col">{% trans "Newest backup" %}</th></tr></thead>
+<tbody>{% for vm in vms %}<tr><td>{{ vm.place|default:"–" }}</td>
+<th scope="row">{{ vm.name }}{% if vm.memory_gib %}<small>{{ vm.memory_gib|floatformat }} GiB · {{ vm.cpus }} vCPU</small>{% endif %}{% for path in vm.disk_paths %}<small>{{ path }}</small>{% endfor %}</th>
+<td>{{ vm.compute.name }}</td><td>{{ vm.goes|join:", "|default:"–" }}</td>
+<td>{% if vm.kept %}{{ vm.kept.created_at|date:"Y-m-d H:i" }}<small>{{ vm.kept.target.name }}: {{ vm.kept.prefix }}-…</small>{% else %}<strong>{% trans "None" %}</strong>{% endif %}{% if vm.copy %}<small>{% trans "Copy" %}: {{ vm.copy.created_at|date:"Y-m-d H:i" }}, {{ vm.copy.target.name }}</small>{% endif %}</td></tr>{% empty %}<tr><td colspan="5">{% trans "No virtual machines." %}</td></tr>{% endfor %}</tbody></table></section>

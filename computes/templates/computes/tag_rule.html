@@ -1,15 +1,16 @@
 {% extends "base.html" %}
-{% load i18n %}
-{% block title %}{% trans "New rule by tag" %}{% endblock %}
-{% block panel_title %}{% trans "New rule by tag" %}{% endblock %}
-{% block page_heading %}<span{% if request.in_panel %} class="visually-hidden"{% endif %}>{% trans "New rule by tag" %}</span>{% endblock %}
+{% load i18n static %}
+{% block title %}{% trans "New redundancy rule" %}{% endblock %}
+{% block style %}<link href="{% static 'css/tom-select.bootstrap5.min.css' %}" rel="stylesheet">{% endblock %}
+{% block panel_title %}{% trans "New redundancy rule" %}{% endblock %}
+{% block page_heading %}<span{% if request.in_panel %} class="visually-hidden"{% endif %}>{% trans "New redundancy rule" %}</span>{% endblock %}
 {% block content %}
-<p class="text-body-secondary">{% trans "What the VMs with a tag do, unless a VM says otherwise in its settings. The first rule for a VM decides." %}</p>
-{% if tags %}<form method="post" class="host-form">{% csrf_token %}
-  <div class="mb-3"><label class="form-label" for="rule-tag">{% trans "Tag" %}</label><select class="form-select" id="rule-tag" name="tag" required><option value="">{% trans "Choose" %}</option>{% for tag in tags %}<option>{{ tag.name }}</option>{% endfor %}</select></div>
+<p class="text-body-secondary">{% trans "What the VMs of a VM group, or with a tag, do, unless a VM says otherwise in its settings. The first rule for a VM decides." %}</p>
+<form method="post" class="host-form">{% csrf_token %}
+  {% include "vm_choice.html" %}
   <div class="mb-3"><label class="form-label" for="rule-restart">{% trans "Redundancy" %}</label><select class="form-select" id="rule-restart" name="restart"><option value="policy">{% trans "As the redundancy group" %}</option><option value="on">{% trans "In the redundancy group of their host" %}</option><option value="off">{% trans "None: left out of the group" %}</option></select></div>
   <div><label class="form-label" for="rule-crash">{% trans "After a crash" %}</label><select class="form-select" id="rule-crash" name="on_crash"><option value="">{% trans "As the redundancy group" %}</option>{% for value, name in crashes %}<option value="{{ value }}">{{ name }}</option>{% endfor %}</select></div>
   <div class="form-check form-switch mt-3"><input class="form-check-input" type="checkbox" role="switch" name="pinned" id="rule-pinned" aria-describedby="rule-pinned-help"><label class="form-check-label" for="rule-pinned">{% trans "The panel does not move them" %}</label><div class="form-text" id="rule-pinned-help">{% trans "Not for balancing, and not for maintenance." %}</div></div>
   <div class="host-form-foot"><a class="btn btn-outline-secondary" href="{% url 'computes' %}" data-panel-cancel>{% trans "Cancel" %}</a><button class="btn btn-primary">{% trans "Save rule" %}</button></div></form>
-{% else %}<p class="mb-0">{% trans "There are no tags yet." %}</p>{% endif %}
 {% endblock %}
+{% block script %}<script src="{% static 'js/tom-select.complete.min.js' %}"></script><script src="{% static 'js/searchable_select.js' %}"></script><script src="{% static 'js/vm_choice.js' %}"></script>{% endblock %}

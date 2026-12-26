@@ -30,7 +30,7 @@ class PolicyPageTests(TestCase):
 
     def post(self, **fields):
         data = {"name": "nightly", "target": self.target.pk, "time": "02:00", "keep": "7", "keep_weekly": "0", "keep_monthly": "0",
-                "full_every": "1", "enabled": "on",
+                "full_every": "1", "enabled": "on", "weekdays": list("0123456"),
                 **fields}
         return self.client.post(reverse("vmbackups:policy_new"), data)
 
@@ -114,7 +114,8 @@ class PolicyPageTests(TestCase):
         page = self.client.get(url)
         self.assertContains(page, "The host was in maintenance")
         self.client.post(url, {"name": "nightly", "target": self.target.pk, "time": "03:30", "keep": "3", "keep_weekly": "4",
-                               "keep_monthly": "6", "full_every": "1", "scope": "instances", "instances": [self.vm1.pk]})
+                               "keep_monthly": "6", "full_every": "1", "scope": "instances", "instances": [self.vm1.pk],
+                               "weekdays": list("0123456")})
         policy.refresh_from_db()
         self.assertEqual((policy.time, policy.keep, policy.keep_weekly, policy.keep_monthly, policy.enabled),
                          (datetime.time(3, 30), 3, 4, 6, False))

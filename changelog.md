@@ -4,6 +4,14 @@
 
 ### Fixes
 
+- **Recovery plan** for a cluster: hosts and their BMCs, the start order, the backups and the steps to take, to print or to keep as a file.
+- Redundancy rules and placement rules can be for a VM group, as well as for a tag. Placement rules can be for single VMs too.
+- Backup schedules run on the weekdays you choose.
+- A template keeps the VM group, tags, backup schedule and redundancy that a VM made from it gets. **New VM**, clone and import ask for tags.
+- **Protection** tells why a VM has no new enough backup or is not redundant, with a link to where it is set right.
+- Planned patches and Rolling maintenance no longer stop when the administrator who started them is disabled or deleted.
+- VMs with a start number start within about a minute after their host is back, not up to five. Those that the host shut down just before its restart start again too.
+- Long help texts are one sentence, with the rest under **How it works**.
 - One start order for a whole cluster. A VM keeps its number on whichever host it runs, and hosts that start together wait for each other's lower numbers.
 - A number in the start order turns autostart off, so that the host does not start the VM out of order.
 - Schedules for backups, snapshots and power, and automatic balancing, no longer stop when the administrator who made them is disabled or deleted.

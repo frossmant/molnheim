@@ -301,16 +301,17 @@ def log_words(log):
     return told(log.message, f"VM {log.instance}")[0] if log.instance and log.message.startswith(f"VM {log.instance}: ") else log.message
 
 
-@register.inclusion_tag("backup_choice.html", takes_context=True)
-def backup_choice(context, compute, chosen=""):
-    """How a VM made on the host is backed up: by the schedules it is in by itself, there or in its VM group, or one to add it to (instances.jobs.record_vm)."""
-    from instances.chosen import of_place, scope_of, told
-    from vmbackups.models import BackupPolicy, BackupTarget
+@register.inclusion_tag("setup_choice.html", takes_context=True)
+def setup_choice(context, compute, template=None):
+    """What a VM that is made on the host is given (instances.setup): as sent before, as the template has it, or nothing. template: the VM that is cloned."""
+    from computes.forms import TagsForm
+    from instances import setup
 
-    group = context["request"].GET.get("group", "")[:80]
-    covered = [(row, told(row)) for row in of_place(BackupPolicy, compute, group)]
-    offered = [row for row in BackupPolicy.objects.filter(enabled=True).select_related("target").order_by("name") if scope_of(row) == "instances" and row.target.pool_on(compute)]
-    return {"covered": covered, "offered": offered, "chosen": chosen, "anywhere": BackupTarget.objects.exists()}
+    request = context["request"]
+    kept, sent = setup.defaults(template) if template else {}, request.POST
+    group, tags = request.GET.get("group", "")[:80] if not template else kept.get("vm_group", ""), sent.getlist("vm-tags") or kept.get("tags", [])
+    return {**setup.backups(compute, group, tags, sent.get("backup_policy", kept.get("backup_policy"))), "tags_form": TagsForm(initial={"tags": tags}, prefix="vm"),
+            "paths": setup.paths(compute) if template else [], "group_chosen": group, "redundant": sent.get("redundant", kept.get("redundant", ""))}
 
 
 @register.inclusion_tag("redundancy_choice.html")

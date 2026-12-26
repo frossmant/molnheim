@@ -72,7 +72,7 @@ def both_targets(first, second):
 
 class BackupPolicy(models.Model):
     """A schedule: its VMs (those chosen, every VM of a compute, or every VM with a tag) backed
-    up into its target once a day at its time, the newest keep of each VM
+    up into its target on its days at its time, the newest keep of each VM
     kept. Its jobs are the panel's own; owner is who saved it last."""
 
     name = models.CharField(max_length=64, unique=True)
@@ -83,6 +83,7 @@ class BackupPolicy(models.Model):
     tag = models.ForeignKey(Tag, on_delete=models.PROTECT, null=True, blank=True, related_name="backup_policies")
     vm_groups = models.JSONField(default=list, blank=True)  # [[cluster's key, path]]: VM groups of the inventory, with those inside them
     time = models.TimeField()  # in the panel's time zone
+    weekdays = models.CharField(max_length=7, default="0123456")  # Monday is 0
     keep = models.PositiveSmallIntegerField()
     # also kept: the newest backup of each of the newest N weeks and months that have one (0: none)
     keep_weekly = models.PositiveSmallIntegerField(default=0)

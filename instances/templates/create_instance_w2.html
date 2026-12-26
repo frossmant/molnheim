@@ -57,7 +57,7 @@
                         <div id="profile-help" class="form-text" data-windows="{% trans 'Local-time clock. If you use VirtIO devices, have the Windows VirtIO drivers ready.' %}" data-linux="{% trans 'UTC clock. Choose installation media in the next step.' %}"></div>
                         {% field_error vm_form.guest_profile "guest-profile" %}
                     </div>
-                    {% if request.user.is_superuser %}{% redundancy_choice compute request.POST.redundant %}{% backup_choice compute request.POST.backup_policy %}{% endif %}
+                    {% if request.user.is_superuser %}{% setup_choice compute %}{% endif %}
                 </div>
             </section>
             <section class="card mb-3">
@@ -479,6 +479,7 @@
 
 {% block script %}
 <script src="{% static 'js/tom-select.complete.min.js' %}"></script>
+{% if request.user.is_superuser %}<script src="{% static 'js/searchable_select.js' %}"></script><script src="{% static 'js/setup_choice.js' %}"></script>{% endif %}
 <script src="{% static 'js/create_instance.js' %}"></script>
 <script src="{% static 'js/vm_wizard.js' %}"></script>
 <script src="{% static 'js/room_left.js' %}"></script>

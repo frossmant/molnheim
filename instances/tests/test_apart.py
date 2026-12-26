@@ -55,9 +55,9 @@ class Base(TestCase):
 class RuleTests(Base):
     def test_a_rule_is_made_shown_when_broken_and_deleted(self):
         url = reverse("keep_apart", args=[self.cluster.pk])
-        self.client.post(url, {"name": "DCs", "vm": [self.vms[0].pk]})
+        self.client.post(url, {"name": "DCs", "scope": "instances", "instances": [self.vms[0].pk]})
         self.assertFalse(ApartRule.objects.exists())
-        self.client.post(url, {"name": "DCs", "vm": [vm.pk for vm in self.vms] + ["x"]})
+        self.client.post(url, {"name": "DCs", "scope": "instances", "instances": [vm.pk for vm in self.vms]})
         rule = ApartRule.objects.get()
         found = apart.broken()
         self.assertEqual([(row["host"], row["vms"]) for row in found], [(self.hosts[0], self.vms)])

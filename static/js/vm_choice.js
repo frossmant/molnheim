@@ -3,7 +3,8 @@ document.querySelectorAll("[data-vm-choice]").forEach(box => {
     const form = box.closest("form"), told = form.querySelector("[data-chosen-now]"), twice = form.querySelector("[data-chosen-twice]");
     let asked = "";
     async function draw() {
-        const chosen = box.querySelector("input:checked")?.value, query = new URLSearchParams({scope: chosen, kind: box.dataset.kind, policy: box.dataset.policy});
+        const chosen = box.querySelector("input:checked")?.value, query = new URLSearchParams({scope: chosen, kind: box.dataset.kind, policy: box.dataset.policy, cluster: box.dataset.cluster});
+        for (const day of form.querySelectorAll("[name=weekdays]:checked")) query.append("weekdays", day.value);
         let some = false;
         for (const part of form.querySelectorAll("[data-choice]")) {
             part.hidden = part.dataset.choice !== chosen;

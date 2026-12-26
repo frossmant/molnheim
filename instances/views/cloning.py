@@ -8,6 +8,7 @@ from django.views.decorators.http import require_POST
 from libvirt import libvirtError
 from operations import claims, jobs
 from molnheim.middleware import error_text
+from instances.setup import tag_names
 from ..utils import in_mib
 from . import _busy, get_instance, serialize_user_quota
 
@@ -27,7 +28,7 @@ def _clone_source(user, pk):
 def clone(request, pk):
     _clone_source(request.user, pk)  # 403/404 first
     try:
-        op = jobs.submit("instance.clone", request.user, {"instance": pk, **request.POST.dict(), **({"clone-memory": in_mib(request.POST, "clone-memory")} if "clone-memory" in request.POST else {})},
+        op = jobs.submit("instance.clone", request.user, {"instance": pk, **request.POST.dict(), "vm_tags": ",".join(tag_names(request.POST.getlist("vm-tags"))), **({"clone-memory": in_mib(request.POST, "clone-memory")} if "clone-memory" in request.POST else {})},
                          request.POST.get("submission_key", ""))
     except claims.Busy as busy:
         return _busy(request, pk, busy)

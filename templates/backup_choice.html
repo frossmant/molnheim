@@ -1,6 +1,6 @@
 {# how a VM that is made is backed up #}
 {% load i18n %}{% if anywhere %}<div class="mb-3 mt-3">{% if covered %}<div class="form-label">{% trans "Backups" %}</div>
-{% for policy, whom in covered %}<p class="mb-1"><i class="bi bi-check-circle text-success-emphasis" aria-hidden="true"></i> {% blocktrans with name=policy.name time=policy.time|time:"H:i" %}Backed up by {{ name }}, daily at {{ time }}{% endblocktrans %} <span class="small text-body-secondary">({{ whom }})</span></p>{% endfor %}
+{% for policy, whom in covered %}<p class="mb-1"><i class="bi bi-check-circle text-success-emphasis" aria-hidden="true"></i> {% blocktrans with name=policy.name time=policy.time|time:"H:i" %}Backed up by {{ name }}, at {{ time }}{% endblocktrans %} <span class="small text-body-secondary">({{ whom }})</span></p>{% endfor %}
 {% else %}<label class="form-label" for="backup-policy">{% trans "Backups" %}</label>
 <select class="form-select" id="backup-policy" name="backup_policy" aria-describedby="backup-policy-help"><option value="">{% trans "None: no schedule covers it" %}</option>{% for policy in offered %}<option value="{{ policy.pk }}"{% if chosen == policy.pk|stringformat:"s" %} selected{% endif %}>{{ policy.name }} · {{ policy.time|time:"H:i" }}</option>{% endfor %}</select>
-<div class="form-text" id="backup-policy-help">{% trans "The schedule it is added to. One for a VM group or a host includes new VMs by itself." %}</div>{% endif %}</div>{% endif %}
+<div class="form-text" id="backup-policy-help">{% trans "The schedule it is added to. One for a VM group, a tag or a host includes new VMs by itself." %}</div>{% endif %}</div>{% endif %}

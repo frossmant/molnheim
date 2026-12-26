@@ -236,7 +236,7 @@ class ScheduleTests(TestCase):
 
     def test_the_form(self):
         data = {"name": "q", "target": self.first.pk, "scope": "compute", "compute": self.host.pk, "time": "02:00", "keep": 1, "keep_weekly": 0,
-                "keep_monthly": 0, "full_every": 1}
+                "keep_monthly": 0, "full_every": 1, "weekdays": list("0123456")}
         form = PolicyForm(data)
         self.assertTrue(form.is_valid(), form.errors)
         self.assertEqual((form.save(commit=False).copy_keep, form.instance.test_weekly), (7, 0))

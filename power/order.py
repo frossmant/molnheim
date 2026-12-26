@@ -33,7 +33,8 @@ LAST = 10**6  # the place of a VM without one: started last, stopped first
 LOOK = 3  # seconds
 STORAGE = 300  # seconds a VM that does not start is tried again: its storage may come up after its host
 POWER_OFF = b'[ "$(id -u)" = 0 ] && sudo= || sudo="sudo -n"\n$sudo systemctl --no-block poweroff\n'
-_threads = {}
+_threads, _looks = {}, {}
+GOING_DOWN = timedelta(minutes=15)
 
 
 def uptime(host):
@@ -48,6 +49,39 @@ def restarted(row, now_up, now):
     return now_up < row.uptime + (now - row.read_at).total_seconds() / 2 - 10  # half: that time is not exact
 
 
+def _asked_off(uuids):
+    """Those of the VMs that somebody shut down in the panel: they stay off."""
+    from operations import claims
+    from operations.models import Operation
+
+    keys = {claims.instance_key(uuid): uuid for uuid in uuids}
+    return {keys[key] for key in Operation.objects.filter(kind__in=("instance.shutdown", "instance.force_off"), resource__in=keys, state=Operation.SUCCEEDED,
+                                                          created_at__gt=timezone.now() - timedelta(days=1)).values_list("resource", flat=True)}
+
+
+def look_again():
+    """Asks the hosts of VMs with a number whether they have restarted: the monitor, which reads all of a host, does so only every five minutes."""
+    now = timezone.now()
+    hosts = Compute.objects.filter(maintenance_since=None, instance__start_order__isnull=False, power__phase="", power__uptime__isnull=False).distinct()
+    for host in hosts.select_related("power"):
+        if host.read_only or host.pk in _looks and _looks[host.pk].is_alive():
+            continue
+
+        def work(host=host, row=host.power):
+            try:
+                if host.status and restarted(row, uptime(host), now):
+                    note(host)
+            except (libvirtError, KeyError, TypeError, ZeroDivisionError):
+                pass
+            except Exception:
+                logger.exception("a host could not be asked whether it has restarted")
+            finally:
+                close_old_connections()
+
+        _looks[host.pk] = threading.Thread(target=work, name=f"restarted-{host.pk}", daemon=True)
+        _looks[host.pk].start()
+
+
 def note(host):
     """What runs on a host that answers; one that has started anew gets its VMs started (the thread of its reading)."""
     row, _new = HostPower.objects.get_or_create(compute=host)
@@ -60,10 +94,16 @@ def note(host):
         auto = sorted(dom.UUIDString() for dom in host.connection.listAllDomains(VIR_CONNECT_LIST_DOMAINS_AUTOSTART))
     except (libvirtError, KeyError, TypeError, ZeroDivisionError):
         return
-    values = {"uptime": up, "read_at": now, "running": sorted(active), "autostart": auto}
-    if restarted(row, up, now) and not host.maintenance and not host.read_only:
+    gone = {uuid: at for uuid, at in row.stopped.items() if uuid not in active and now.timestamp() - at < GOING_DOWN.total_seconds()}
+    again = restarted(row, up, now)
+    if not again:
+        gone |= dict.fromkeys(set(row.running) - active, int(now.timestamp()))
+    values = {"uptime": up, "read_at": now, "running": sorted(active), "autostart": auto, "stopped": {} if again else gone}
+    if again and not host.maintenance and not host.read_only:
         placed = set(StartOrder.objects.filter(instance__compute=host).values_list("instance__uuid", flat=True))
-        if vms := sorted(set(row.running) & placed - active):
+        # those too that stopped shortly before the last reading: a host that restarts in good order shuts its VMs down first
+        before = {uuid for uuid, at in row.stopped.items() if row.read_at.timestamp() - at < GOING_DOWN.total_seconds()} - _asked_off(row.stopped)
+        if vms := sorted((set(row.running) | before) & placed - active):
             values |= {"running": row.running, "phase": HostPower.STARTING, "since": now, "vms": vms, "off": False, "problems": []}
     HostPower.objects.filter(pk=row.pk, phase="").update(**values)
 
@@ -247,6 +287,7 @@ def go_on(pk):
 def run():
     """The worker's periodic task."""
     watch.look()
+    look_again()
     for pk in HostPower.objects.exclude(phase="").values_list("pk", flat=True):
         if pk in _threads and _threads[pk].is_alive():
             continue

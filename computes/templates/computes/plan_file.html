@@ -1,0 +1,6 @@
+{% load i18n %}{% get_current_language as lang %}<!DOCTYPE html>
+<html lang="{{ lang }}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{% trans "Recovery plan" %} · {{ cluster.name }}</title>
+<style>body{font:15px/1.5 system-ui,sans-serif;max-width:60rem;margin:2rem auto;padding:0 1rem;color:#111;background:#fff}h1{font-size:1.6rem;margin:0}h2{font-size:1.15rem;margin:2rem 0 .5rem}
+table{border-collapse:collapse;width:100%;font-size:.9rem}th,td{border-bottom:1px solid #bbb;padding:.35rem .6rem .35rem 0;text-align:left;vertical-align:top;overflow-wrap:anywhere}small,code{display:block}small{color:#444;font-weight:normal}code{margin:.25rem 0;font-size:.85rem;overflow-wrap:anywhere}li{margin-bottom:.5rem}tr,li{break-inside:avoid}thead{display:table-header-group}h2{break-after:avoid}@page{margin:15mm}</style></head>
+<body><h1>{% trans "Recovery plan" %} · {{ cluster.name }}</h1><p>{% blocktrans with at=now|date:"Y-m-d H:i" %}As of {{ at }}, from {{ panel }}{% endblocktrans %}</p>
+{% include "computes/plan_body.html" %}</body></html>

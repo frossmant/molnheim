@@ -152,7 +152,7 @@ Users with the **Can back up instances** permission back up the VMs they may cha
 
 ### Schedules
 
-**Backups → Schedules** backs VMs up every day: chosen VMs, every VM of a compute or every VM with a chosen tag (not templates), into a target, at a time in the panel's time zone (`TZ`).
+**Backups → Schedules** backs VMs up on the weekdays you choose, every day unless you say otherwise: chosen VMs, every VM of a compute or every VM with a chosen tag (not templates), into a target, at a time in the panel's time zone (`TZ`).
 
 - **When:** the job worker starts each VM's backup within 6 hours of the time, as many at once per target as its page allows (Backups at once, 1 by default; a backup by hand beyond that waits its turn in Jobs), and waits for a host in maintenance; a VM not started in that window waits for the next day.
 - **Again after a failure:** a backup that failed is tried again 15 minutes later, up to three times in its 6 hours. One that was cancelled is not. The notice of the failure tells when.

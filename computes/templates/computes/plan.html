@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% load i18n static %}
+{% block title %}{% trans "Recovery plan" %} · {{ cluster.name }}{% endblock %}
+{% block page_heading %}{% trans "Recovery plan" %} · {{ cluster.name }}{% endblock %}
+{% block page_heading_extra %}<a class="btn btn-outline-secondary btn-sm no-print" href="{% url 'availability' %}?{{ physical_query }}">{% trans "Availability" %}</a>
+<a class="btn btn-outline-secondary btn-sm no-print" href="?{{ physical_query }}&amp;download=1">{% trans "Download" %}</a>
+<button type="button" class="btn btn-primary btn-sm no-print" id="print-page">{% trans "Print" %}</button>{% endblock %}
+{% block content %}
+<div class="alert alert-info no-print">{% trans "Print it, or keep the file where you reach it without these hosts: when they are down, the panel may be too. Print it anew when hosts, VMs or backups have changed. It has no passwords." %}</div>
+<p class="text-body-secondary">{% blocktrans with at=now|date:"Y-m-d H:i" %}As of {{ at }}, from {{ panel }}{% endblocktrans %}</p>
+<div class="plan">{% include "computes/plan_body.html" %}</div>
+{% endblock %}
+{% block script %}<script src="{% static 'js/print_page.js' %}"></script>{% endblock %}

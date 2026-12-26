@@ -55,6 +55,13 @@ class PlanTests(TestCase):
         self.assertEqual((op.params["which"], op.params["restart"], op.user), ("security", True, self.root))
         self.assertEqual(PatchPlan.objects.count(), 1)
 
+    def test_it_goes_on_without_who_planned_it(self):
+        self.plan()
+        User.objects.filter(pk=self.root.pk).update(is_active=False)
+        plans.run()
+        op = Operation.objects.get(kind="patches.install")
+        self.assertEqual((op.user.is_active, op.username), (True, "Molnheim"))
+
     def test_a_weekly_one_keeps_its_time_of_day(self):
         plan = self.plan(weekly=True)
         plans.run()

@@ -178,7 +178,7 @@
                     {% bs_icon 'plus-lg' %} {% trans "Create an API token" %}
                 </button>
             </div>
-            <div class="card-body small text-body-secondary">{% blocktrans %}A token lets a script or a tool use the REST API as you, without your password or OTP: send it as <code>Authorization: Token &lt;token&gt;</code>. A password change does not delete tokens: delete a token you no longer use, or one that may have leaked.{% endblocktrans %}</div>
+            <div class="card-body small text-body-secondary">{% trans "A token lets a script use the REST API as you, without your password. Delete one that you no longer use, or that may have leaked." %}<details class="mt-1"><summary>{% trans "How it works" %}</summary>{% blocktrans %}Send it as <code>Authorization: Token &lt;token&gt;</code>. It works without a one-time code too, and a password change does not delete it.{% endblocktrans %}</details></div>
             {% if request.is_secure %}<a class="mx-3 my-2" target="_top" href="{% url 'accounts:pair' %}">{% trans "Pair a device" %}</a>{% endif %}
             <div class="list-group list-group-flush">{% include "api_token_list.html" %}</div>
             <div class="collapse" id="create-api-token">

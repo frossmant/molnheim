@@ -3,6 +3,7 @@
 {% block title %}{% trans "Availability" %}{% endblock %}
 {% block page_heading %}{{ scope_title|default:_("Availability") }}{% endblock %}
 {% block style %}<link href="{% static 'css/tom-select.bootstrap5.min.css' %}" rel="stylesheet">{% endblock %}
+{% block page_heading_extra %}<a class="btn btn-outline-secondary btn-sm" href="{% url 'recovery_plan' %}?{{ physical_query }}">{% trans "Recovery plan" %}</a>{% endblock %}
 {% block content %}
 {% include "fleet_context.html" %}
 {% include "computes/availability_line.html" with here=True %}
@@ -11,14 +12,14 @@
 <section class="mb-4" id="apart">
 <div class="rg-top"><div><h2 class="h5 mb-1">{% trans "Rules" %}</h2><p class="text-body-secondary mb-0">{% trans "Exceptions for some VMs: where they run, and whether they are redundant." %}</p></div>
 <div class="d-flex flex-wrap gap-2"><a class="btn btn-outline-secondary" href="{% url 'keep_apart' cluster.pk %}" data-own-panel="{% trans 'New placement rule' %}"><i class="bi bi-plus-lg" aria-hidden="true"></i> {% trans "Placement rule" %}</a>
-<a class="btn btn-outline-secondary" href="{% url 'restart_rule' cluster.pk %}" data-own-panel="{% trans 'New rule by tag' %}"><i class="bi bi-plus-lg" aria-hidden="true"></i> {% trans "Rule by tag" %}</a></div></div>
+<a class="btn btn-outline-secondary" href="{% url 'restart_rule' cluster.pk %}" data-own-panel="{% trans 'New redundancy rule' %}"><i class="bi bi-plus-lg" aria-hidden="true"></i> {% trans "Redundancy rule" %}</a></div></div>
 <div class="card rg-rules">
 {% for rule in apart_rules %}<form method="post" action="{% url 'keep_apart' cluster.pk %}">{% csrf_token %}<input type="hidden" name="rule" value="{{ rule.pk }}">
-  <div class="min-w-0"><strong>{{ rule.name }}</strong> <span class="badge text-bg-secondary">{{ rule.get_kind_display }}</span><div class="small text-body-secondary">{% if rule.hosts.all or rule.groups %}{% for group in rule.groups %}{{ group }}, {% endfor %}{% for host in rule.hosts.all %}{{ host.name }} {% endfor %}← {% endif %}{% for vm in rule.instances.all %}{{ vm.name }} ({{ vm.compute.name }}){% if not forloop.last %}, {% endif %}{% endfor %}</div></div>
+  <div class="min-w-0"><strong>{{ rule.name }}</strong> <span class="badge text-bg-secondary">{{ rule.get_kind_display }}</span><div class="small text-body-secondary">{% if rule.hosts.all or rule.groups %}{% for group in rule.groups %}{{ group }}, {% endfor %}{% for host in rule.hosts.all %}{{ host.name }} {% endfor %}← {% endif %}{% if rule.whom %}{{ rule.whom }}: {% endif %}{% for vm in rule.instances.all %}{{ vm.name }} ({{ vm.compute.name }}){% if not forloop.last %}, {% endif %}{% endfor %}</div></div>
   <button name="delete" value="1" class="btn btn-sm btn-outline-danger" data-confirm="{% blocktrans with name=rule.name %}Delete the rule {{ name }}? Its VMs stay where they are.{% endblocktrans %}">{% trans "Delete" %}</button></form>{% endfor %}
 {% for rule in restart_rules %}<form method="post" action="{% url 'restart_rule' cluster.pk %}">{% csrf_token %}
-  <div class="min-w-0"><strong>{{ rule.tag.name }}</strong> <span class="badge text-bg-secondary">{% trans "Tag" %}</span><div class="small text-body-secondary">{% if rule.restart == True %}{% trans "In the redundancy group" %}{% elif rule.restart == False %}{% trans "Left out of the redundancy group" %}{% endif %}{% if rule.restart != None and rule.on_crash %} · {% endif %}{% if rule.on_crash %}{% trans "After a crash" %}: {% for value, name in crashes %}{% if value == rule.on_crash %}{{ name }}{% endif %}{% endfor %}{% endif %}{% if rule.pinned %}{% if rule.restart != None or rule.on_crash %} · {% endif %}{% trans "The panel does not move them" %}{% endif %}</div></div>
-  <button name="delete" value="{{ rule.pk }}" class="btn btn-sm btn-outline-danger" data-confirm="{% blocktrans with name=rule.tag.name %}Delete the rule for {{ name }}?{% endblocktrans %}">{% trans "Delete" %}</button></form>{% endfor %}
+  <div class="min-w-0"><strong>{{ rule.name }}</strong> <span class="badge text-bg-secondary">{% if rule.tag_id %}{% trans "Tag" %}{% else %}{% trans "VM group" %}{% endif %}</span><div class="small text-body-secondary">{% if rule.restart == True %}{% trans "In the redundancy group" %}{% elif rule.restart == False %}{% trans "Left out of the redundancy group" %}{% endif %}{% if rule.restart != None and rule.on_crash %} · {% endif %}{% if rule.on_crash %}{% trans "After a crash" %}: {% for value, name in crashes %}{% if value == rule.on_crash %}{{ name }}{% endif %}{% endfor %}{% endif %}{% if rule.pinned %}{% if rule.restart != None or rule.on_crash %} · {% endif %}{% trans "The panel does not move them" %}{% endif %}</div></div>
+  <button name="delete" value="{{ rule.pk }}" class="btn btn-sm btn-outline-danger" data-confirm="{% blocktrans with name=rule.name %}Delete the rule for {{ name }}?{% endblocktrans %}">{% trans "Delete" %}</button></form>{% endfor %}
 {% if not apart_rules and not restart_rules %}<p class="text-body-secondary mb-0">{% trans "No rules yet." %}</p>{% endif %}
 </div></section>
 {% include "power/order.html" %}

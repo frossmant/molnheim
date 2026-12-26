@@ -90,7 +90,7 @@ class PowerTests(TestCase):
         self.answers = True
         proxy = SimpleNamespace(wvm=self.libvirt, host_info=[0, 0, 4])
         self.clock = 0.0
-        for patcher in (patch.object(Compute, "connection", self.libvirt), patch.object(Compute, "proxy", proxy), patch.object(Compute, "status", property(lambda _s: self.answers)),
+        for patcher in (patch("power.order.close_old_connections"), patch.object(Compute, "connection", self.libvirt), patch.object(Compute, "proxy", proxy), patch.object(Compute, "status", property(lambda _s: self.answers)),
                         patch("power.nut.variables", side_effect=self.read), patch("power.order.time.sleep", side_effect=self.sleep),
                         patch("power.order.time.monotonic", side_effect=lambda: self.clock)):
             patcher.start()
@@ -218,6 +218,35 @@ class PowerTests(TestCase):
         self.libvirt.vms["db"] = False
         order.note(self.host)
         self.assertEqual(HostPower.objects.get().phase, "")
+
+
+    def test_a_restart_is_noticed_between_two_readings(self):
+        order.note(self.host)
+        with patch("power.order.threading.Thread") as thread:
+            order.look_again()
+            thread.call_args.kwargs["target"]()
+        order._looks.clear()
+        self.assertEqual(HostPower.objects.get().phase, "")
+        self.libvirt.vms.update(db=False, web=False, dc=False, extra=False)
+        self.libvirt.up = 60
+        with patch("power.order.threading.Thread") as thread:  # a test's database is of its own thread
+            order.look_again()
+            thread.call_args.kwargs["target"]()
+        order._looks.clear()
+        self.assertEqual((HostPower.objects.get().phase, HostPower.objects.get().vms), ("starting", ["u-db", "u-dc", "u-web"]))
+
+    def test_vms_that_stopped_just_before_a_restart_start_again(self):
+        from operations.claims import instance_key
+        from operations.models import Operation
+
+        order.note(self.host)
+        self.libvirt.vms.update(db=False, web=False)  # the host shuts them down in good order
+        order.note(self.host)
+        self.assertEqual(set(HostPower.objects.get().stopped), {"u-db", "u-web"})
+        Operation.objects.create(kind="instance.shutdown", resource=instance_key("u-web"), state=Operation.SUCCEEDED)  # somebody wanted this one off
+        self.libvirt.vms["dc"], self.libvirt.up = False, 60
+        order.note(self.host)
+        self.assertEqual(HostPower.objects.get().vms, ["u-db", "u-dc"])
 
     def test_a_host_in_maintenance_is_left_alone(self):
         order.note(self.host)

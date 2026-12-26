@@ -407,7 +407,7 @@ class RuleTests(Fixture):
         self.assertIsNone(Instance.objects.get(name="web").failover_host)
 
     def rule(self, kind, *names, where=()):
-        self.client.post(self.url, {"name": kind, "kind": kind, "vm": [self.vms[name].pk for name in names], "where": where})
+        self.client.post(self.url, {"name": kind, "kind": kind, "scope": "instances", "instances": [self.vms[name].pk for name in names], "where": where})
 
     def test_only_on_some_hosts(self):
         self.rule("only", "web")
@@ -499,15 +499,15 @@ class RuleTests(Fixture):
         sap, web = Tag.objects.create(name="sap"), self.vms["web"]
         web.tags.add(sap)
         url = reverse("restart_rule", args=[self.cluster.pk])
-        for sent in ({"tag": "none", "restart": "on"}, {"tag": "sap", "restart": "policy"}, {"tag": "sap", "restart": "x"}):
+        for sent in ({"scope": "tag", "tag": 999, "restart": "on"}, {"scope": "tag", "tag": sap.pk, "restart": "policy"}, {"scope": "tag", "tag": sap.pk, "restart": "x"}):
             self.client.post(url, sent)
             self.assertFalse(self.cluster.restart_rules.exists())
-        self.client.post(url, {"tag": "sap", "restart": "off", "on_crash": "here", "pinned": "on"})
+        self.client.post(url, {"scope": "tag", "tag": sap.pk, "restart": "off", "on_crash": "here", "pinned": "on"})
         hosts = [self.a]
         self.assertEqual([vm.name for vm in focus.staying(hosts)], ["web"])
         self.assertEqual([vm.name for vm in focus.restarted(hosts)], ["db"])
         self.assertEqual(focus.answers(hosts)[web.pk], focus.Answer(False, True, Cluster.HERE, "sap"))
-        self.client.post(url, {"tag": "sap", "restart": "on", "on_crash": "here"})  # the tag's rule is changed
+        self.client.post(url, {"scope": "tag", "tag": sap.pk, "restart": "on", "on_crash": "here"})  # the tag's rule is changed
         self.assertEqual(focus.answers(hosts)[web.pk], focus.Answer(True, False, Cluster.HERE, "sap"))
         self.pool(room=False, everyone=False)
         self.assertEqual([vm.name for vm in focus.restarted(hosts)], ["web"])

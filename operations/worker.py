@@ -466,6 +466,7 @@ def periodic():
             "instances.snapshot_schedule.run": "Check snapshot schedules",
             "patches.reader.run": "Check for missing patches",
             "instances.summary.run": "Send the weekly summary",
+            "computes.apart.sync": "Update the VMs of placement rules",
             "power.order.run": "Read the UPSes, and stop or start VMs for a power cut",
             "patches.plans.run": "Check planned installations of patches",
             "computes.patch_rounds.run": "Go on with rounds of patching hosts",

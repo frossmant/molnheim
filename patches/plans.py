@@ -20,7 +20,7 @@ logger = logging.getLogger(__name__)
 WINDOW = timedelta(hours=6)  # for one that finds its VM busy, or the worker stopped; not in the working day after its night
 
 
-def submit(user, state, params, key, snapshot=False):
+def submit(user, state, params, key, snapshot=False, by=""):
     """The job, and the one of its snapshot before it. Raises what a refusal raises, before the snapshot is taken."""
     kind = jobs.get_kind("patches.install")
     kind.plan(user, kind.normalize({"state": state.pk, **params}))
@@ -28,9 +28,9 @@ def submit(user, state, params, key, snapshot=False):
     if snapshot and state.instance_id:
         name = f"before-patches-{timezone.localtime():%Y%m%d-%H%M}"
         before = jobs.submit("snapshot.create", user, {
-            "instance": state.instance_id, "name": name, "description": "Taken before patches were installed", "external": True}, f"{key}-s")
+            "instance": state.instance_id, "name": name, "description": "Taken before patches were installed", "external": True}, f"{key}-s", by=by)
         BeforeSnapshot.objects.get_or_create(instance=state.instance, name=name, defaults={"owner": user})
-    return jobs.submit("patches.install", user, {"state": state.pk, **params, "snapshot": before.pk if before else ""}, key)
+    return jobs.submit("patches.install", user, {"state": state.pk, **params, "snapshot": before.pk if before else ""}, key, by=by)
 
 
 def next_week(due):
@@ -42,15 +42,15 @@ def next_week(due):
 def run():
     now = timezone.now()
     for plan in PatchPlan.objects.filter(due__lte=now).select_related("state__instance__compute", "owner").order_by("due"):
-        reason = None
+        reason, user = None, jobs.standing_in(plan.owner)
         if now - plan.due > WINDOW:
             reason = say(gettext_noop("It could not start within 6 hours of its time"))
-        elif plan.owner is None or not (plan.owner.is_active and plan.owner.is_superuser):
-            reason = say(gettext_noop("Who planned it is no longer an active superuser"))
+        elif user is None:
+            reason = say(gettext_noop("There is no active administrator for its jobs to run as"))
         else:
             try:
-                submit(plan.owner, plan.state, {"which": plan.which, "names": plan.names, "restart": plan.restart},
-                       f"patch-plan-{plan.pk}-{int(plan.due.timestamp())}", plan.snapshot)
+                submit(user, plan.state, {"which": plan.which, "names": plan.names, "restart": plan.restart},
+                       f"patch-plan-{plan.pk}-{int(plan.due.timestamp())}", plan.snapshot, by=jobs.PANEL)
             except (Busy, ConnectionFailed):
                 continue  # at a later pass
             except (OperationError, libvirtError, jobs.SubmissionConflict) as error:
@@ -80,7 +80,9 @@ def clean_up(now):
     if not days:
         return
     for row in BeforeSnapshot.objects.filter(installed_at__lt=now - timedelta(days=days)).select_related("instance__compute", "owner"):
-        if row.owner is None or not (row.owner.is_active and row.owner.is_superuser) or Operation.objects.filter(
+        if (user := jobs.standing_in(row.owner)) is None:
+            return
+        if Operation.objects.filter(
                 kind="snapshot.revert", state=Operation.SUCCEEDED, params__instance=row.instance_id, params__name=row.name).exists():
             row.delete()
             continue
@@ -91,6 +93,6 @@ def clean_up(now):
                 row.delete()  # by the job below, or by hand
                 continue
             # one attempt an hour: the same key within it is the same job
-            jobs.submit("snapshot.delete", row.owner, {"instance": row.instance_id, "name": row.name}, f"patch-snap-{row.pk}-{now:%Y%m%d%H}")
+            jobs.submit("snapshot.delete", user, {"instance": row.instance_id, "name": row.name}, f"patch-snap-{row.pk}-{now:%Y%m%d%H}", by=jobs.PANEL)
         except (Busy, ConnectionFailed, libvirtError, OperationError, jobs.SubmissionConflict) as error:
             logger.info("the snapshot %s is deleted later: %s", row.name, safe_text(error))

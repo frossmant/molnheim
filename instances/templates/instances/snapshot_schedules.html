@@ -5,7 +5,8 @@
 {% block page_heading %}{% if not request.in_panel %}<a href="{% url 'vmbackups:index' %}">{% trans "Backups" %}</a> / {% endif %}{% trans "Snapshot schedules" %}{% endblock page_heading %}
 {% block page_heading_extra %}<a class="btn btn-primary btn-sm" href="{% url 'instances:snapshot_schedule_new' %}">{% bs_icon 'plus' %} {% trans "New schedule" %}</a>{% endblock page_heading_extra %}
 {% block content %}
-<p class="text-body-secondary">{% trans "A quick way back after a bad change. A snapshot is on the VM's own storage, so it is no backup, and a VM with snapshots cannot be migrated: balancing and a host's maintenance skip it." %}</p>
+<p class="text-body-secondary mb-1">{% trans "A quick way back after a bad change, but no backup." %}</p>
+<details class="small text-body-secondary mb-3"><summary>{% trans "How it works" %}</summary>{% trans "A snapshot is on the VM's own storage and is lost with it. A VM with snapshots cannot be migrated: balancing and a host's maintenance skip it." %}</details>
 {% if schedules %}
 <div class="table-responsive"><table class="table table-hover align-middle">
   <thead><tr><th>{% trans "Name" %}</th><th>{% trans "VMs" %}</th><th>{% trans "At" %}</th><th class="text-end">{% trans "Kept per VM" %}</th><th class="text-end">{% trans "Snapshots now" %}</th><th>{% trans "State" %}</th></tr></thead>

@@ -10,6 +10,7 @@ from django.utils.translation import gettext_noop
 from django.views.decorators.http import require_http_methods
 
 from admin.decorators import superuser_only
+from instances import chosen
 from instances.models import Instance
 from logs.audit import audit
 from molnheim.middleware import same_origin_referer
@@ -19,6 +20,14 @@ from vrtManager.util import OperationError
 from . import focus, spare
 from .models import ApartRule, Cluster, Compute
 from .redundancy import everywhere, recovery, standing_by
+
+
+def sync():
+    """Gives the rules for a tag or VM groups the VMs that these have now: whatever asks for a rule's VMs finds them there."""
+    for rule in ApartRule.objects.filter(~Q(vm_groups=[]) | Q(tag__isnull=False)).select_related("cluster"):
+        now = {vm.pk for vm in chosen.vms_of(rule).select_related("compute") if rule.cluster.contains(vm.compute)}
+        if now != set(rule.instances.values_list("pk", flat=True)):
+            rule.instances.set(now)
 
 
 class Apart:
@@ -47,6 +56,7 @@ class Apart:
 
     @classmethod
     def read(cls, **scope):
+        sync()
         kinds, hosts, named = {kind: [] for kind, _name in ApartRule.KINDS}, list(Compute.objects.only("pk", "host_group")), ApartRule.NAMED
         for rule in ApartRule.objects.filter(**scope).prefetch_related("instances", "hosts"):
             members = [vm.pk for vm in rule.instances.all()]
@@ -140,22 +150,23 @@ def save_rule(request, pk):
         members = focus.members(cluster)
         return render(request, "computes/placement_rule.html", {
             "cluster": cluster, "kinds": ApartRule.KINDS, "hosts": members, "groups": sorted({host.host_group for host in members} - {""}),
-            "vms": Instance.objects.filter(compute__in=members, is_template=False).order_by("name")})
+            "form": chosen.RuleForm(None, cluster, members, ("instances", "group", "tag"))})
     back = redirect(same_origin_referer(request, reverse("keep_apart", args=[cluster.pk])))
-    chosen = [value for value in request.POST.getlist("rule") if value.isdecimal() and len(value) <= 18]
+    asked = [value for value in request.POST.getlist("rule") if value.isdecimal() and len(value) <= 18]
     if "delete" in request.POST:
-        rule = get_object_or_404(cluster.apart_rules, pk=chosen[0] if chosen else 0)
+        rule = get_object_or_404(cluster.apart_rules, pk=asked[0] if asked else 0)
         with audit(request, None, f"Cluster {cluster}", f"delete placement rule {rule.name}"):
             rule.delete()
         return at(cluster)
     name = request.POST.get("name", "").strip()[:80]
     hosts = [host.pk for host in Compute.objects.prefetch_related("tags") if cluster.contains(host)]
-    keys = [value for value in request.POST.getlist("vm") if value.isdecimal() and len(value) <= 18]
-    vms = list(Instance.objects.filter(pk__in=keys, compute__in=hosts, is_template=False))
+    form = chosen.RuleForm(request.POST, cluster, hosts, ("instances", "group", "tag"))
+    vms = list(form.vms().filter(compute__in=hosts)) if form.is_valid() else []
+    by_itself = form.is_valid() and form.cleaned_data["scope"] != "instances"  # its VMs come and go
     kind = request.POST.get("kind", ApartRule.HOSTS)
     if kind not in dict(ApartRule.KINDS):
         raise Http404
-    if not name or len(vms) < (1 if kind in ApartRule.NAMED else 2):
+    if not name or not by_itself and len(vms) < (1 if kind in ApartRule.NAMED else 2):
         messages.error(request, _("Name the rule and choose at least one VM of the cluster.") if kind in ApartRule.NAMED else
                        _("Name the rule and choose at least two VMs of the cluster."))
         return back
@@ -170,7 +181,7 @@ def save_rule(request, pk):
         return back
     places = f" on {', '.join([*(host.name for host in on), *groups])}" if kind in ApartRule.NAMED else ""
     with audit(request, None, f"Cluster {cluster}", f"placement rule {name} ({kind}{places}): {', '.join(sorted(vm.name for vm in vms))}"), transaction.atomic():
-        rule = cluster.apart_rules.create(name=name, kind=kind, groups=groups)
+        rule = cluster.apart_rules.create(name=name, kind=kind, groups=groups, tag=form.cleaned_data["tag"], vm_groups=form.cleaned_data["vm_groups"])
         rule.instances.set(vms)
         rule.hosts.set(on)
         focus.ask_again(cluster)

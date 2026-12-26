@@ -21,7 +21,7 @@
                 {% if not storages_host or storages_host|length == 1 and disk.storage in storages_host %}
                     <div class="form-text text-danger">{% trans "The host has no other storage pool to move the disk to." %}</div>
                 {% endif %}
-                <div class="form-text text-break">{% blocktrans with path=disk.path %}A running VM stays online while the disk is copied and new writes are synchronized. When the copy is ready, the VM switches to it without a restart. A stopped VM uses the copy at its next start. The original file ({{ path }}) is deleted only after the switch and only if no other VM or volume uses it.{% endblocktrans %}</div>
+                <div class="form-text text-break">{% blocktrans with path=disk.path %}The VM keeps running. The original file ({{ path }}) is deleted after the switch, unless another VM or volume uses it.{% endblocktrans %}</div><details class="form-text"><summary>{% trans "How it works" %}</summary>{% trans "The disk is copied while the VM writes to it, and new writes go to both. When the copy is ready, the VM switches to it without a restart. A stopped VM uses the copy at its next start." %}</details>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">{% trans "Cancel" %}</button>

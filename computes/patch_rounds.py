@@ -84,9 +84,9 @@ def _start(row, compute):
         now = timezone.now()
         if moves:
             now = jobs.submit("host.bulk_migrate", row.owner, {"compute": compute.pk, "parallel": min(2, parallel_limit()), "moves": moves,
-                                                               "maintenance": True}, _key(row, compute, "leave")).created_at
+                                                               "maintenance": True}, _key(row, compute, "leave"), by=jobs.PANEL).created_at
         Compute.objects.filter(pk=compute.pk).update(maintenance_since=now)
-    log.write(row.owner.username, compute.name, "-", f"Compute {compute.name}: maintenance on (patch round)", True)
+    log.write(jobs.PANEL, compute.name, "-", f"Compute {compute.name}: maintenance on (patch round)", True)
     _note(row, {"host": compute.pk, "since": timezone.now().isoformat()})
 
 
@@ -98,12 +98,12 @@ def _finish(row, compute):
         moves, op = brought_away(compute), None
         if moves:
             op = jobs.submit("host.bring_back", row.owner, {"compute": compute.pk, "moves": moves, "parallel": min(2, parallel_limit())},
-                             _key(row, compute, "back"))
+                             _key(row, compute, "back"), by=jobs.PANEL)
         Compute.objects.filter(pk=compute.pk).update(maintenance_since=None)
         row.done = [*row.done, compute.pk]
         row.step = {**row.step, "back": str(op.pk) if op else ""}
         row.save(update_fields=["done", "step"])
-    log.write(row.owner.username, compute.name, "-", f"Compute {compute.name}: maintenance off (patch round)", True)
+    log.write(jobs.PANEL, compute.name, "-", f"Compute {compute.name}: maintenance off (patch round)", True)
 
 
 def _key(row, compute, what):
@@ -143,7 +143,7 @@ def _in_hand(row, compute, stage):
     state = PatchState.objects.filter(compute=compute).first()
     if state is None or not _wanted(state, row.which) and not state.reboot:
         return _finish(row, compute)
-    op = jobs.submit("patches.install", row.owner, {"state": state.pk, "which": row.which, "restart": True}, _key(row, compute, "install"))
+    op = jobs.submit("patches.install", row.owner, {"state": state.pk, "which": row.which, "restart": True}, _key(row, compute, "install"), by=jobs.PANEL)
     _note(row, {**step, "install": str(op.pk)})
 
 
@@ -154,8 +154,9 @@ def advance(row):
 
     from .rounds import stage
 
-    if row.owner is None or not (row.owner.is_active and row.owner.is_superuser):
-        raise Stop(gettext_noop("Who started the round is no longer an active superuser"))
+    row.owner = jobs.standing_in(row.owner)  # not saved: who started it is kept
+    if row.owner is None:
+        raise Stop(gettext_noop("There is no active administrator for its jobs to run as"))
     server = PatchServer.current()
     if server is None or not server.enabled or not server.installs:
         raise Stop(gettext_noop("Installing patches is turned off under Administration, Patch management"))

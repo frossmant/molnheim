@@ -12,18 +12,29 @@ from django.views.decorators.http import require_GET
 
 from accounts.rights import in_vm_group
 from admin.decorators import superuser_only
-from computes.models import Cluster, Compute
+from computes.models import Cluster, Compute, Tag
 
 from .models import Instance
 
 SCOPES = {"instances": gettext_lazy("These VMs"), "group": gettext_lazy("Every VM in a VM group"), "tag": gettext_lazy("Every VM with a tag"),
           "compute": gettext_lazy("Every VM of a host")}
+WEEKDAYS = [("0", gettext_lazy("Monday")), ("1", gettext_lazy("Tuesday")), ("2", gettext_lazy("Wednesday")), ("3", gettext_lazy("Thursday")), ("4", gettext_lazy("Friday")),
+            ("5", gettext_lazy("Saturday")), ("6", gettext_lazy("Sunday"))]
 NAMED = 8  # VMs that are named of a choice
 FIELDS = {"instances": "instances", "group": "vm_groups", "tag": "tag", "compute": "compute"}
 
 
+def days_field():
+    return forms.MultipleChoiceField(label=gettext_lazy("Days"), choices=WEEKDAYS, widget=forms.CheckboxSelectMultiple, initial=[key for key, _label in WEEKDAYS])
+
+
+def days_of(row):
+    """The days of a schedule, or nothing when it is every day."""
+    return "" if len(row.weekdays) == 7 else ", ".join(str(dict(WEEKDAYS)[day]) for day in row.weekdays)
+
+
 def scope_of(row):
-    return "compute" if row.compute_id else "tag" if row.tag_id else "group" if row.vm_groups else "instances"
+    return "compute" if getattr(row, "compute_id", None) else "tag" if row.tag_id else "group" if row.vm_groups else "instances"
 
 
 def in_groups(pairs):
@@ -65,11 +76,12 @@ def told(row, count=None):
 
 
 def _models():
+    from computes.models import ApartRule, RestartRule
     from vmbackups.models import BackupPolicy
 
     from .models import SnapshotPolicy
 
-    return BackupPolicy, SnapshotPolicy
+    return BackupPolicy, SnapshotPolicy, ApartRule, RestartRule
 
 
 def users_of(cluster, path):
@@ -86,16 +98,16 @@ def rename(cluster, old, new):
                 model.objects.filter(pk=row.pk).update(vm_groups=groups)
 
 
-def group_choices():
-    """[(value of a form, "cluster · path")] of the VM groups there are."""
+def group_choices(cluster=None):
+    """[(value of a form, "cluster · path")] of the VM groups there are; of one cluster without its name."""
     rows, vms = [], {}
     for host, path in Instance.objects.exclude(vm_group="").filter(is_template=False).values_list("compute", "vm_group").distinct():
         vms.setdefault(host, set()).add(path)
     hosts = list(Compute.objects.prefetch_related("tags"))
-    for one in Cluster.objects.order_by("customer", "datacenter", "name"):
+    for one in [cluster] if cluster else Cluster.objects.order_by("customer", "datacenter", "name"):
         paths = set(one.vm_groups) | {path for host in hosts if one.contains(host) for path in vms.get(host.pk, ())}
         paths |= {" / ".join(path.split(" / ")[:upto]) for path in paths for upto in range(1, path.count(" / ") + 1)}
-        rows += [(json.dumps([one.pk, path]), f"{one.name} · {path}") for path in sorted(paths, key=str.casefold)]
+        rows += [(json.dumps([one.pk, path]), path if cluster else f"{one.name} · {path}") for path in sorted(paths, key=str.casefold)]
     return rows
 
 
@@ -103,20 +115,22 @@ def _named(names):
     return ", ".join(names[:NAMED]) + (" " + _("and %(count)s more") % {"count": len(names) - NAMED} if len(names) > NAMED else "")
 
 
-def twice(model, keys, but=None):
-    """In words, which of the VMs a schedule in use is for already: each would then be backed up, or have its snapshot, by both. but: the schedule asked about."""
+def twice(model, keys, but=None, days=""):
+    """In words, which of the VMs a schedule in use is for already: each would then be backed up, or have its snapshot, by both. but: the schedule asked about; days: its."""
     told_ = []
     for row in model.objects.filter(enabled=True).exclude(pk=but).order_by("name"):
+        if days and not set(days) & set(row.weekdays):
+            continue
         if names := list(row.vms().filter(pk__in=keys).order_by("name").values_list("name", flat=True)):
             told_.append(ngettext("%(names)s is already in %(schedule)s, at %(time)s.", "%(names)s are already in %(schedule)s, at %(time)s.", len(names)) % {
                 "names": _named(names), "schedule": row.name, "time": f"{row.time:%H:%M}"})
     return told_
 
 
-def of_place(model, compute, vm_group=""):
-    """The schedules in use that a VM made there is in by itself: for its host, or its VM group."""
+def of_place(model, compute, vm_group="", tags=()):
+    """The schedules in use that a VM made there is in by itself: for its host, its VM group or one of its tags (names)."""
     cluster = Cluster.of(compute)
-    return [row for row in model.objects.filter(enabled=True).select_related("compute", "tag").order_by("name") if row.compute_id == compute.pk or vm_group and cluster and any(
+    return [row for row in model.objects.filter(enabled=True).select_related("compute", "tag").order_by("name") if row.compute_id == compute.pk or row.tag_id and row.tag.name in tags or vm_group and cluster and any(
         pk == cluster.pk and in_vm_group(vm_group, path) for pk, path in row.vm_groups)]
 
 
@@ -143,30 +157,34 @@ def preview(request):
             asked, found = True, Instance.objects.filter(**{"tags" if scope == "tag" else "compute": one})
     elif scope == "instances":
         found = Instance.objects.filter(pk__in=[one for value in request.GET.getlist("instances") if (one := key(value))])
+    if cluster := Cluster.objects.filter(pk=key(request.GET.get("cluster", ""))).first():  # a rule is only for the VMs there
+        found = found.filter(compute__in=[host.pk for host in Compute.objects.prefetch_related("tags") if cluster.contains(host)])
     vms = list(found.filter(is_template=False).order_by("name").values_list("pk", "name"))
     text = ""
     if asked:
         text = ngettext("%(count)s VM now: %(names)s", "%(count)s VMs now: %(names)s", len(vms)) % {"count": len(vms), "names": _named([name for _pk, name in vms])} if vms else _("No VM now.")
     model = {"backup": BackupPolicy, "snapshot": SnapshotPolicy}.get(request.GET.get("kind"))
-    return JsonResponse({"text": text, "twice": twice(model, [pk for pk, _name in vms], key(request.GET.get("policy", ""))) if model and vms else []})
+    return JsonResponse({"text": text, "twice": twice(model, [pk for pk, _name in vms], key(request.GET.get("policy", "")), "".join(request.GET.getlist("weekdays"))) if model and vms else []})
 
 
 class ScopeMixin:
     """The fields of a form that say which VMs. Those of the scopes that are not chosen, hidden, are not read: what was left in them is not saved."""
 
-    def scope_fields(self, row):
-        self.fields["scope"] = forms.ChoiceField(label=_("Which VMs"), choices=SCOPES.items(), widget=forms.RadioSelect, initial=scope_of(row) if row.pk else "instances")
-        choices = group_choices()
+    def scope_fields(self, row, cluster=None, scopes=tuple(SCOPES)):
+        """cluster: only of its VMs; scopes: the ways that there are."""
+        self.fields["scope"] = forms.ChoiceField(label=_("Which VMs"), choices=[(name, SCOPES[name]) for name in scopes], widget=forms.RadioSelect, initial=scope_of(row) if row and row.pk else scopes[0])
+        choices = group_choices(cluster)
         known = {value for value, _label in choices}
-        for pair in row.vm_groups:  # one whose last VM is gone
+        for pair in row.vm_groups if row else ():  # one whose last VM is gone
             if (value := json.dumps(list(pair))) not in known:
                 choices.append((value, pair[1]))
         self.fields["vm_groups"] = forms.MultipleChoiceField(label=_("VM groups"), choices=choices, required=False, widget=forms.SelectMultiple(attrs={"data-searchable": "1"}),
                                                              help_text=_("With the groups inside them. A VM that comes into one later is included by itself."))
-        if row.vm_groups:
+        if row and row.vm_groups:
             self.initial["vm_groups"] = [json.dumps(list(pair)) for pair in row.vm_groups]
         for name in ("tag", "compute"):
-            self.fields[name].required = False
+            if name in self.fields:
+                self.fields[name].required = False
         if self.is_bound:
             self.data = self.data.copy()
             for scope, name in FIELDS.items():
@@ -180,3 +198,30 @@ class ScopeMixin:
         scope = data.get("scope")
         if scope and not data.get(FIELDS[scope]):
             self.add_error(FIELDS[scope], text)
+
+
+class RuleForm(ScopeMixin, forms.Form):
+    """Which VMs of a cluster a rule is for (computes.apart, computes.availability)."""
+
+    instances = forms.ModelMultipleChoiceField(Instance.objects.none(), label=gettext_lazy("VMs"), required=False, widget=forms.SelectMultiple(attrs={"data-searchable": "1"}))
+    tag = forms.ModelChoiceField(Tag.objects.order_by("name"), label=gettext_lazy("Tag"))
+
+    def __init__(self, data, cluster, hosts, scopes):
+        super().__init__(data)
+        self.cluster = cluster
+        if "instances" in scopes:
+            self.fields["instances"].queryset = Instance.objects.filter(compute__in=hosts, is_template=False).order_by("name")
+        else:
+            del self.fields["instances"]
+        self.scope_fields(None, cluster, scopes)
+
+    def clean(self):
+        data = super().clean()
+        self.refuse_empty(data, _("Choose the VMs."))
+        return data
+
+    def vms(self):
+        """Those it is for now."""
+        data = self.cleaned_data
+        found = data["instances"] if data["scope"] == "instances" else in_groups(data["vm_groups"]) if data["scope"] == "group" else Instance.objects.filter(tags=data["tag"])
+        return found.filter(is_template=False)

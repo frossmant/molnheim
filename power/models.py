@@ -55,6 +55,7 @@ class HostPower(models.Model):
     read_at = models.DateTimeField(null=True)
     running = models.JSONField(default=list)  # uuids
     autostart = models.JSONField(default=list)  # uuids of those libvirt starts by itself
+    stopped = models.JSONField(default=dict)  # {uuid: when} of those that ran at the reading before and no longer did: as when the host shuts its VMs down
     phase = models.CharField(max_length=10, blank=True, default="")
     since = models.DateTimeField(null=True)
     vms = models.JSONField(default=list)  # uuids to start again

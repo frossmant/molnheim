@@ -61,6 +61,8 @@ def planned(start, days):
         if not vms:
             continue
         for day in days:
+            if str(day.weekday()) not in policy.weekdays:
+                continue
             begins = _at(day, policy.time)
             add("backup", policy.name, f"{_count(vms)} · {policy.target.name}", begins, lasts, reverse("vmbackups:policy", args=[policy.pk]), vms, policy.target_id)
             if policy.test_weekly and day.weekday() < min(7, policy.test_weekly):

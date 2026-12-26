@@ -12,15 +12,16 @@ from django.views.decorators.http import require_GET, require_http_methods, requ
 from libvirt import libvirtError
 
 from admin.decorators import superuser_only
+from instances.chosen import RuleForm, scope_of, told
 from logs.audit import audit
 from molnheim.middleware import error_text, same_origin_referer
 from operations import claims, jobs
 from operations.utils import busy_message, words
 
-from . import bmc, elsewhere, focus, redundancy, rescue, spare
+from . import apart, bmc, elsewhere, focus, redundancy, rescue, spare
 from . import inventory as fleet_tree
 from .failover import behaviour
-from .models import Cluster, Compute, RestartRule, Tag
+from .models import Cluster, Compute, RestartRule
 
 READY, LOOK, STAYS, OFF = "ready", "look", "stays", "off"
 
@@ -75,40 +76,45 @@ def page(request):
     losses = list(cluster.losses.select_related("compute")[:10])
     for row in losses:
         row.rows = rescue.history(row)
+    apart.sync()
+    placement = list(cluster.apart_rules.select_related("tag").prefetch_related("instances__compute", "hosts"))
+    for rule in placement:
+        rule.whom = told(rule) if scope_of(rule) != "instances" else ""
     return render(request, "computes/availability.html", {
         **navigation, "cluster": cluster, "members": members, "alone": len(members) < 2,
         "summary": summary(cluster, members), "losses": losses,
         "bmc_trouble": [(host, words(why)) for host in members if host.host_group and (why := bmc.trouble(host))],
         "restart_rules": cluster.restart_rules.select_related("tag"), "crashes": Cluster.CRASHES,
-        **order_of(members), **redundancy.picture(cluster, members), "apart_rules": cluster.apart_rules.prefetch_related("instances__compute", "hosts")})
+        **order_of(members), **redundancy.picture(cluster, members), "apart_rules": placement})
 
 
 @superuser_only
 @require_http_methods(["GET", "POST"])
 def save_tag_rule(request, pk):
-    """What the VMs of the cluster with a tag do, or no longer: one rule for a tag."""
+    """What the VMs of the cluster with a tag, or in VM groups, do, or no longer: one rule for each."""
     cluster = get_object_or_404(Cluster, pk=pk)
     if request.method == "GET":
-        return render(request, "computes/tag_rule.html", {"cluster": cluster, "tags": Tag.objects.order_by("name"), "crashes": Cluster.CRASHES})
+        return render(request, "computes/tag_rule.html", {"cluster": cluster, "form": RuleForm(None, cluster, [], ("group", "tag")), "crashes": Cluster.CRASHES})
     back = redirect(same_origin_referer(request, reverse("restart_rule", args=[cluster.pk])))
     if request.POST.get("delete", "").isdecimal():
         rule = get_object_or_404(cluster.restart_rules.select_related("tag"), pk=request.POST["delete"][:18])
-        with audit(request, None, f"Cluster {cluster}", f"delete the restart rule for the tag {rule.tag.name}"):
+        with audit(request, None, f"Cluster {cluster}", f"delete the restart rule for {rule.name}"):
             rule.delete()
         focus.ask_again(cluster)
         return at(cluster)
-    tag = Tag.objects.filter(name=request.POST.get("tag", "")).first()
+    form = RuleForm(request.POST, cluster, [], ("group", "tag"))
     restart, crash = request.POST.get("restart", "policy"), request.POST.get("on_crash", "")
-    if tag is None or restart not in focus.CHOICES or crash not in ("", *dict(Cluster.CRASHES)):
-        messages.error(request, _("Choose a tag, and what its VMs do."))
+    if not form.is_valid() or restart not in focus.CHOICES or crash not in ("", *dict(Cluster.CRASHES)):
+        messages.error(request, _("Choose a VM group or a tag, and what its VMs do."))
         return back
     pinned = request.POST.get("pinned") == "on"
     if focus.CHOICES[restart] is None and not crash and not pinned:
         messages.error(request, _("The rule would change nothing: choose at least one answer."))
         return back
     said = focus.AUDITED[focus.CHOICES[restart]] + (f", after a crash: {crash}" if crash else "") + (", not moved by the panel" if pinned else "")
-    with audit(request, None, f"Cluster {cluster}", f"restart rule for the tag {tag.name}: {said}"):
-        RestartRule.objects.update_or_create(cluster=cluster, tag=tag, defaults={"restart": focus.CHOICES[restart], "on_crash": crash, "pinned": pinned})
+    whom = {"tag": form.cleaned_data["tag"], "vm_groups": form.cleaned_data["vm_groups"]}
+    with audit(request, None, f"Cluster {cluster}", f"restart rule for {RestartRule(**whom).name}: {said}"):
+        RestartRule.objects.update_or_create(cluster=cluster, **whom, defaults={"restart": focus.CHOICES[restart], "on_crash": crash, "pinned": pinned})
     focus.ask_again(cluster)
     messages.success(request, _("Saved."))
     return at(cluster)

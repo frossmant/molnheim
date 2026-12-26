@@ -3,7 +3,7 @@ from django.urls import path
 from computes import cover
 from molnheim.middleware import panel_page
 
-from . import chosen, export, own_vm, services, views, vmware
+from . import chosen, export, own_vm, setup, services, views, vmware
 from .views.drift import keep_running
 from .cloudinit import template as cloud_template
 from .cloudinit import templates as cloud_templates
@@ -44,6 +44,8 @@ urlpatterns = [
     path("<int:pk>/history/<int:kept>/restore/", restore_settings, name="restore_settings"),
     path("<int:pk>/restart/", restart_vm, name="restart_vm"),
     path("chosen/", chosen.preview, name="chosen_vms"),
+    path("backups-of/<int:pk>/", setup.backups_of, name="backups_of"),
+    path("<int:pk>/defaults/", setup.set_defaults, name="set_defaults"),
     path("snapshots/schedules/", schedules, name="snapshot_schedules"),
     path("snapshots/schedules/new/", schedule, name="snapshot_schedule_new"),
     path("snapshots/schedules/<int:pk>/", schedule, name="snapshot_schedule"),

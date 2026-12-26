@@ -37,6 +37,7 @@ from vrtManager import util
 from vrtManager.connection import CONN_SSH
 from vrtManager.create import wvmCreate
 
+from .setup import tag_names
 from .forms import GUEST_PROFILES
 from .jobs import CreateInstance, _import_names
 from .own_vm import default_machine, own_params
@@ -409,7 +410,8 @@ def import_vm(request, compute_id=None):
                                        "firmware": wanted if wanted in firmwares else None})
             context.update(form=form, found=found, total=sum(disk["size"] for disk in found["disks"]), lacks=wanted if wanted not in firmwares else "")
             if form.is_valid():
-                op = jobs.submit("instance.import", request.user, {**_params(compute, conn, form.cleaned_data, source, found, form.cards), "redundant": request.POST.get("redundant", ""), "backup_policy": request.POST.get("backup_policy", "")[:18]},
+                op = jobs.submit("instance.import", request.user, {**_params(compute, conn, form.cleaned_data, source, found, form.cards), "redundant": request.POST.get("redundant", ""), "backup_policy": request.POST.get("backup_policy", "")[:18],
+                                                                   "vm_tags": ",".join(tag_names(request.POST.getlist("vm-tags")))},
                                  request.POST.get("submission_key", ""))
                 jobs.remember_job(request, op)
                 return leave_panel(request, reverse("operations:job", args=[op.pk]))

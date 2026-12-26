@@ -50,6 +50,7 @@ from molnheim.middleware import error_text, panel_page, panel_steps, same_origin
 from vrtManager import util
 from vrtManager.instance import BYTES_MAX, IOPS_MAX, USAGE_MAX_WINDOW, VIR_ERR_AGENT_COMMAND_TIMEOUT
 from vrtManager.nodedevs import device_names
+from instances.chosen import scope_of
 from instances.models import CloudTemplate, Instance, PowerSchedule, VMProfile, VMSample
 from instances.activity import activity, blocks_reads, current_job, inventory_activity, percent_done, reservations
 from vmbackups.models import last_backups
@@ -86,7 +87,7 @@ def new_vm(request):
         read_hosts(computes)
     reachable = [c for c in computes if c.status is True and c.ram_usage is not None]
     # a rule it joins: a host that the rule wants is recommended, if there is one
-    rules = list(cluster.apart_rules.prefetch_related("instances__compute", "hosts")) if cluster else []
+    rules = [rule for rule in cluster.apart_rules.prefetch_related("instances__compute", "hosts") if scope_of(rule) == "instances"] if cluster else []
     rule = next((rule for rule in rules if str(rule.pk) == request.GET.get("apart")), None)
     taken = unwanted(rule, computes) if rule else set()
     if cluster:
@@ -393,6 +394,17 @@ def _busy_page(request, vm, job):
             "backups": vm_tab(vm, request.user) if "backup" in rights and not vm.is_template else None}
 
 
+def _template_choices(request, vm, profile):
+    """What can be chosen for the VMs made from a template (instances.setup)."""
+    from instances import setup
+    from vmbackups.models import BackupPolicy
+
+    if not (request.user.is_superuser and vm.is_template):
+        return {}
+    return {"template_paths": setup.paths(vm.compute), "template_tags": TagsForm(initial={"tags": profile.defaults.get("tags", [])}, prefix="default"),
+            "template_policies": [row for row in BackupPolicy.objects.order_by("name") if scope_of(row) == "instances"]}
+
+
 def _order_links(request, vm):
     """Where the VM's number in the start order is changed, or given."""
     from power.views import address
@@ -670,7 +682,7 @@ def _instance_page(request, pk, instance, compute, restart_context=None):
         "can_change": can_change,
         "can_clone": can_clone,
         "can_snapshot": can_snapshot,
-        **_order_links(request, instance),
+        **_order_links(request, instance), **_template_choices(request, instance, profile),
         "restart_due": PowerSchedule.objects.filter(instance=instance, action="restart", daily=False).order_by("due").first(),
         "power_actions": power_actions,
         "vdi_reachable": vdi_reachable,

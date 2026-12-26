@@ -121,7 +121,7 @@ class VerifyBackupTests(TransactionTestCase):
 
         start = timezone.localtime(timezone.now(), timezone.get_default_timezone()).replace(
             hour=12, minute=0, second=0, microsecond=0) + timedelta(days=1)
-        policy = SimpleNamespace(enabled=True, created_at=start - timedelta(minutes=1),
+        policy = SimpleNamespace(enabled=True, weekdays="0123456", created_at=start - timedelta(minutes=1),
                                  time=timezone.localtime(start, timezone.get_default_timezone()).time())
         schedules = [(policy, self.vm)]
         with patch("vmbackups.views.timezone.now", return_value=start + timedelta(hours=5)):

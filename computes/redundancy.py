@@ -123,8 +123,11 @@ def _remember():
             there.filter(pk__in=on).exclude(redundancy_group=group["id"]).update(redundancy_group=group["id"])
             there.exclude(pk__in=on).filter(redundancy_group=group["id"]).update(redundancy_group="")
             if not group.get("everyone"):  # only a rule would have it there
-                ruled = cluster.restart_rules.filter(restart=True).values("tag")
-                others.filter(redundancy_group=group["id"]).exclude(tags__in=ruled).update(redundancy_group="")
+                ruled = cluster.restart_rules.filter(restart=True)
+                from instances import chosen as chosen_vms
+
+                there = chosen_vms.in_groups([pair for rule in ruled for pair in rule.vm_groups])
+                others.filter(redundancy_group=group["id"]).exclude(tags__in=ruled.exclude(tag=None).values("tag")).exclude(pk__in=there).update(redundancy_group="")
 
 
 def standing_by(cluster):

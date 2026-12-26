@@ -32,10 +32,10 @@ from vrtManager.storage import FILE_POOL_TYPES
 
 from accounts.models import UserInstance, UserSSHKey
 from appsettings.settings import app_settings
-from computes import automation, bmc, elsewhere, focus, frozen, lost, patch_rounds, rescue, spare
+from computes import apart, automation, bmc, elsewhere, focus, frozen, lost, patch_rounds, rescue, spare
 from computes.models import Compute
 from computes.reach import Reach
-from instances import addresses, snooze, summary, utils
+from instances import addresses, setup, snooze, summary, utils
 from instances.activity import require_idle
 from instances.cloudinit import chosen, user_data as cloud_data
 from instances.chosen import scope_of
@@ -147,7 +147,7 @@ def _snapshot_free_space():
 
 
 CLONE_POST_KEY_RE = re.compile(r"^(clone-net-mac-\d+|disk-[a-z0-9]+|meta-[a-z0-9]+)$")
-CLONE_FIELDS = ("name", "clone-title", "clone-description", "clone-vcpu", "clone-memory", "clone-start", "clone-disconnect", "redundant", "backup_policy")
+CLONE_FIELDS = ("name", "clone-title", "clone-description", "clone-vcpu", "clone-memory", "clone-start", "clone-disconnect", "redundant", "backup_policy", "vm_group", "vm_tags")
 
 
 def clone_data(user, instance, fields):
@@ -324,13 +324,17 @@ def record_vm(op, owner):
     with transaction.atomic():
         vm = Instance.objects.get_or_create(compute_id=op.intent["compute"], uuid=op.intent["uuid"],
                                             defaults={"name": op.intent["name"]})[0]
-        if op.params.get("vm_group") and not vm.vm_group:
-            vm.vm_group = op.params["vm_group"]
+        boss = bool(op.user_id) and op.user.is_superuser
+        asked = {**op.params.get("fields", {}), **op.params} if boss else op.params  # the fields are of a clone's form
+        if asked.get("vm_group") and not vm.vm_group:
+            vm.vm_group = asked["vm_group"]
             vm.save(update_fields=["vm_group"])
         join_rule(vm, op.params)
-        if op.user_id and op.user.is_superuser:
-            focus.start_as(vm, op.params.get("redundant") or op.params.get("fields", {}).get("redundant"))
-            join_backups(vm, op.params.get("backup_policy") or op.params.get("fields", {}).get("backup_policy"))
+        if boss:
+            focus.start_as(vm, asked.get("redundant"))
+            setup.give(vm, asked)
+        elif op.kind == "instance.clone" and (source := Instance.objects.filter(pk=op.params["instance"]).first()) and (kept := setup.defaults(source)):
+            setup.give(vm, {"vm_tags": ",".join(kept.get("tags", [])), "backup_policy": kept.get("backup_policy")})  # who clones it did not see them
         if owner and op.user_id:
             UserInstance.objects.get_or_create(instance=vm, user_id=op.user_id,
                                                defaults={"is_delete": True, "is_change": True, "is_vnc": True})
@@ -661,6 +665,8 @@ class CloneInstance(Kind):
     def plan(self, user, params):
         instance = require_idle(_clonable(user, params["instance"]))
         instance.compute.refuse_new_vms()  # the clone is made on the VM's host
+        if user.is_superuser and params["fields"].get("vm_group") and params["fields"]["vm_group"] not in setup.paths(instance.compute):
+            raise util.OperationError(_("The VM group is no longer available on this host."))
         # the source once a request: a running VM's NICs read its guest agent, which may take its whole timeout
         with instance.proxy.cached_reads():
             data, quota = clone_data(user, instance, params["fields"])
@@ -1049,22 +1055,13 @@ def refuse_place(compute, params):
         raise util.OperationError(gettext_noop("The rule %(rule)s does not let the VM run on %(host)s"), rule=rule.name, host=compute.name)
 
 
-def join_backups(vm, key):
-    """Adds the new VM to the backup schedule chosen with it, when that still names its VMs."""
-    from vmbackups.models import BackupPolicy
-
-    policy = BackupPolicy.objects.filter(pk=key).first() if str(key or "").isdecimal() else None
-    if policy and scope_of(policy) == "instances":
-        policy.instances.add(vm)
-
-
 def join_rule(vm, params):
     """The new VM is in the rule chosen with its host, if the rule is still its cluster's."""
     from computes.models import ApartRule
 
     if params.get("apart"):
         rule = ApartRule.objects.select_related("cluster").filter(pk=params["apart"]).first()
-        if rule and rule.cluster.contains(vm.compute):
+        if rule and rule.cluster.contains(vm.compute) and scope_of(rule) == "instances":
             rule.instances.add(vm)
 
 
@@ -2388,6 +2385,7 @@ class TryElsewhere(RestartElsewhere):
 
 register_periodic(automation.run)
 register_periodic(rescue.run)
+register_periodic(apart.sync)
 register_periodic(elsewhere.run)
 register_periodic(bmc.run)
 register_periodic(heartbeat.run)

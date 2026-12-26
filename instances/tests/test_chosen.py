@@ -1,5 +1,5 @@
 import json
-from datetime import datetime, time, timedelta
+from datetime import date, datetime, time, timedelta
 from types import SimpleNamespace
 from unittest.mock import patch
 from zoneinfo import ZoneInfo
@@ -9,15 +9,17 @@ from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
 
-from computes import cover
-from computes.models import Cluster, Compute, Tag
-from instances import chosen
+from computes import apart, cover, focus
+from computes.models import ApartRule, Cluster, Compute, RestartRule, Tag
+from instances import chosen, setup
 from instances.models import Instance, PowerSchedule, SnapshotPolicy
 from instances.schedules import following, run_schedules
 from instances.views import _order_links
 from operations.claims import Busy
+from operations.utils import say
 from power.models import StartOrder
-from vmbackups.models import BackupPolicy, BackupTarget
+from vmbackups import schedule
+from vmbackups.models import Backup, BackupPolicy, BackupRun, BackupTarget
 
 
 class ChosenTests(TestCase):
@@ -138,18 +140,101 @@ class ChosenTests(TestCase):
         self.assertContains(self.client.get(reverse("instances:snapshot_schedules")), "No VM now: it does nothing")
 
     def test_a_new_vm_is_told_how_it_is_backed_up(self):
-        from instances.jobs import join_backups
-        from molnheim.common_tags import backup_choice
-
         single, group = self.policy(), BackupPolicy.objects.create(name="Shops", target=self.target, time=time(3), keep=3, vm_groups=self.shop)
         def choice(name):
-            return backup_choice({"request": SimpleNamespace(GET={"group": name})}, self.host)
+            return setup.backups(self.host, name)
         with patch.object(BackupTarget, "pool_on", return_value="pool"):
             self.assertEqual([row.name for row, _whom in choice("Shop / Data")["covered"]], ["Shops"])
             self.assertEqual((choice("Mail")["covered"], [row.name for row in choice("Mail")["offered"]]), ([], ["Nightly"]))
         for key in (single.pk, group.pk, "", None, "x", 999):
-            join_backups(self.other, key)
+            setup.give(self.other, {"backup_policy": key})
         self.assertEqual((list(single.instances.all()), group.instances.count()), ([self.other], 0))
+
+    def test_a_schedule_only_on_some_days(self):
+        zone = ZoneInfo("UTC")
+        with patch("vmbackups.schedule.timezone.get_default_timezone", return_value=zone):
+            policy = self.policy(vm_groups=self.shop, weekdays="6")  # Sundays
+            BackupPolicy.objects.update(created_at=datetime(2026, 1, 1, tzinfo=zone))
+            policy.refresh_from_db()
+            wednesday = datetime(2026, 12, 23, 12, tzinfo=zone)
+            self.assertEqual((schedule.upcoming(policy, wednesday), schedule.last_closed(policy, wednesday)),
+                             (datetime(2026, 12, 27, 1, tzinfo=zone), datetime(2026, 12, 20, 1, tzinfo=zone)))
+            self.assertEqual(list(schedule.occurrences(policy, datetime(2026, 12, 23, 2, tzinfo=zone))), [])
+            self.assertEqual(len(list(schedule.occurrences(policy, datetime(2026, 12, 27, 2, tzinfo=zone)))), 1)
+        self.assertContains(self.client.get(reverse("vmbackups:policies")), "Sunday")
+        both = {"scope": "instances", "instances": [self.web.pk], "kind": "backup"}  # on other days it is not twice
+        url = reverse("instances:chosen_vms")
+        self.assertEqual((self.client.get(url, {**both, "weekdays": ["0", "1"]}).json()["twice"], len(self.client.get(url, {**both, "weekdays": ["6"]}).json()["twice"])), ([], 1))
+
+    def test_a_rule_for_a_vm_group(self):
+        with patch("computes.focus.ask_again"):
+            self.client.post(reverse("restart_rule", args=[self.cluster.pk]), {"scope": "group", "vm_groups": [json.dumps(self.shop[0])], "restart": "on"})
+            self.client.post(reverse("keep_apart", args=[self.cluster.pk]), {"name": "Shops apart", "kind": "hosts", "scope": "group", "vm_groups": [json.dumps(self.shop[0])]})
+        self.cluster.redundancy = [{"id": "g", "name": "Main", "mode": "pool", "sides": [{"hosts": [self.host.pk]}], "everyone": False}]
+        self.cluster.save()
+        answers = focus.answers([self.host], self.cluster)
+        self.assertEqual([answers[vm.pk].on for vm in (self.web, self.db, self.other)], [True, True, False])
+        rule = ApartRule.objects.get()
+        self.assertEqual((rule.vm_groups, self.names(rule.instances.all())), (self.shop, ["db", "web"]))
+        Instance.objects.filter(pk=self.other.pk).update(vm_group="Shop / New")  # follows by itself
+        apart.sync()
+        self.assertEqual(self.names(rule.instances.all()), ["db", "other", "web"])
+        chosen.rename(self.cluster, "Shop", "Store")
+        self.assertEqual((RestartRule.objects.get().vm_groups, ApartRule.objects.get().vm_groups), ([[self.cluster.pk, "Store"]],) * 2)
+        self.assertContains(self.client.get(reverse("availability") + self.scope), "VM groups: Store")
+
+    def test_why_a_vm_is_not_protected(self):
+        policy = self.policy(vm_groups=self.shop)
+        run = BackupRun.objects.create(policy=policy, instance=self.web, day=date(2026, 12, 20), state=BackupRun.FAILED, note=say("The pool is full"))
+        vms = {vm.name: vm for vm in cover.rows(list(Instance.objects.select_related("compute")), self.cluster)}
+        self.assertIn("Nightly, 2026-12-20: Failed. The pool is full", vms["web"].why["backup"][0])
+        self.assertEqual(vms["web"].why["backup"][1][-1][1], "Nightly")
+        self.assertEqual(vms["other"].why["redundancy"][0], ["Its host is in no redundancy group."])
+        page = self.client.get(reverse("protection") + self.scope)
+        self.assertContains(page, "The pool is full")
+        self.assertContains(page, reverse("cover_add", args=[self.cluster.pk, "backup"]) + f"?vm={self.other.pk}")
+        self.assertContains(self.client.get(reverse("instances:protection", args=[self.web.pk])), "The pool is full")
+        run.delete()
+        self.cluster.redundancy = [{"id": "g", "name": "Main", "mode": "pool", "sides": [{"hosts": [self.host.pk]}], "everyone": False}]
+        self.cluster.save()
+        Instance.objects.filter(pk=self.db.pk).update(remote_restart=False)
+        vms = {vm.name: vm for vm in cover.rows(list(Instance.objects.select_related("compute")), self.cluster)}
+        self.assertEqual((vms["db"].why["redundancy"][0], vms["web"].why["redundancy"][0]),
+                         (["It is turned off in its settings."], ["The group Main is only for the VMs that are added to it."]))
+
+    def test_what_a_template_gives(self):
+        policy, tag = self.policy(), Tag.objects.create(name="prod")
+        tagged = BackupPolicy.objects.create(name="Prod", target=self.target, time=time(3), keep=3, tag=tag)
+        Instance.objects.filter(pk=self.other.pk).update(is_template=True)
+        self.other.refresh_from_db()
+        self.client.post(reverse("instances:set_defaults", args=[self.other.pk]), {"vm_group": "Shop / Data", "default-tags": ["Prod", "new one"], "backup_policy": policy.pk, "redundant": "no"})
+        self.assertEqual(setup.defaults(self.other), {"vm_group": "Shop / Data", "backup_policy": policy.pk, "redundant": "no"})  # a name that is no tag: none is kept
+        self.client.post(reverse("instances:set_defaults", args=[self.other.pk]), {"vm_group": "Shop / Data", "default-tags": ["Prod"], "backup_policy": policy.pk})
+        self.assertEqual(setup.defaults(self.other)["tags"], ["prod"])
+        self.assertEqual(self.client.post(reverse("instances:set_defaults", args=[self.web.pk])).status_code, 404)
+        with patch.object(BackupTarget, "pool_on", return_value="pool"):
+            shown = setup.backups(self.host, "Shop / Data", ["prod"])
+            page = self.client.get(reverse("instances:backups_of", args=[self.host.pk]), {"tags": ["prod"]})
+        self.assertEqual([row.name for row, _whom in shown["covered"]], [tagged.name])
+        self.assertContains(page, "Backed up by Prod")
+        setup.give(self.web, {"vm_tags": "prod,web", "backup_policy": str(policy.pk)})
+        self.assertEqual((sorted(self.web.tags.values_list("name", flat=True)), self.names(policy.instances.all())), (["prod", "web"], ["web"]))
+
+    def test_the_recovery_plan(self):
+        Compute.objects.filter(pk=self.host.pk).update(bmc_address="192.0.2.77", bmc_login="oper", bmc_password="verysecret")
+        StartOrder.objects.create(instance=self.web, place=2)
+        backup = Backup.objects.create(target=self.target, instance=self.web, vm_uuid="web", vm_name="web", compute_name="h1", state=Backup.READY)
+        with patch.object(Compute, "status", False):
+            page = self.client.get(reverse("recovery_plan") + self.scope)
+            file = self.client.get(reverse("recovery_plan") + self.scope + "&download=1")
+        self.assertEqual([vm.name for vm in page.context["vms"]], ["web", "db", "other"])
+        for answer in (page, file):
+            self.assertContains(answer, "ipmitool -I lanplus -H 192.0.2.77 -U oper -a chassis power on")
+            self.assertContains(answer, backup.prefix)
+            self.assertContains(answer, "2 VMs have no backup.")
+            self.assertNotContains(answer, "verysecret")
+        self.assertIn("attachment", file["Content-Disposition"])
+        self.assertNotContains(file, "<script")
 
     def test_a_missed_start_is_made_up_for(self):
         from operations.models import Operation

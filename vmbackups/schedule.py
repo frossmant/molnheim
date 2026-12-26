@@ -69,17 +69,35 @@ def run_schedules(now=None):
     check_targets(now)
 
 
+def start_on(policy, day):
+    """When the schedule starts on the day; None on one that is not its."""
+    if str(day.weekday()) not in policy.weekdays:
+        return None
+    # in UTC: the window is real hours, also on a day the clocks change
+    return datetime.datetime.combine(day, policy.time, tzinfo=timezone.get_default_timezone()).astimezone(datetime.timezone.utc)
+
+
+def upcoming(policy, now):
+    """Its next start, or None when it has no days."""
+    today = timezone.localtime(now, timezone.get_default_timezone()).date()
+    return next((start for ahead in range(9) if (start := start_on(policy, today + datetime.timedelta(days=ahead))) and start > now), None)
+
+
+def last_closed(policy, now):
+    """Its last start whose window has closed, since the schedule was made."""
+    today = timezone.localtime(now, timezone.get_default_timezone()).date()
+    return next((start for ago in range(9) if (start := start_on(policy, today - datetime.timedelta(days=ago))) and policy.created_at <= start and start + WINDOW <= now), None)
+
+
 def occurrences(policy, now):
-    """(local day, instant) of the schedule's times yesterday and today that
+    """(local day, instant) of the schedule's times yesterday and today, of its days, that
     have come and are not older than the schedule: a late time's window goes
     on after midnight. A time a spring-forward gap skips falls an hour later
     (zoneinfo, fold 0); a time repeated in autumn is its first."""
     zone = timezone.get_default_timezone()
     today = timezone.localtime(now, zone).date()
     for day in (today - datetime.timedelta(days=1), today):
-        # in UTC: the window is real hours, also on a day the clocks change
-        start = datetime.datetime.combine(day, policy.time, tzinfo=zone).astimezone(datetime.timezone.utc)
-        if policy.created_at <= start <= now:
+        if (start := start_on(policy, day)) and policy.created_at <= start <= now:
             yield day, start
 
 

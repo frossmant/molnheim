@@ -4,7 +4,7 @@ from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 
 from computes.models import Compute
-from instances.chosen import ScopeMixin, in_groups
+from instances.chosen import ScopeMixin, days_field, in_groups
 from instances.models import Instance
 
 from vrtManager.backup import TARGET_TYPES
@@ -108,13 +108,14 @@ def check_hosts(target, hosts):
 class PolicyForm(ScopeMixin, forms.ModelForm):
     """A backup schedule. Its VMs, as scope says (instances.chosen), are all on hosts that have a pool of its target now."""
     kind = "backup"  # for vm_choice.html
+    weekdays = days_field()
 
     class Meta:
         model = BackupPolicy
-        fields = ["name", "target", "compute", "instances", "tag", "vm_groups", "time", "keep", "keep_weekly", "keep_monthly", "full_every",
+        fields = ["name", "target", "compute", "instances", "tag", "vm_groups", "time", "weekdays", "keep", "keep_weekly", "keep_monthly", "full_every",
                   "test_weekly", "copy_target", "copy_keep", "copy_keep_weekly", "copy_keep_monthly", "frozen", "enabled"]
         labels = {"name": _("Name"), "target": _("Backup target"), "compute": _("Host"),
-                  "instances": _("VMs"), "tag": _("Tag"), "time": _("Daily at"), "keep": _("Backups kept per VM"),
+                  "instances": _("VMs"), "tag": _("Tag"), "time": _("At"), "keep": _("Backups kept per VM"),
                   "keep_weekly": _("Weekly backups kept"), "keep_monthly": _("Monthly backups kept"),
                   "full_every": _("A full backup every N backups"),
                   "test_weekly": _("Restore tests a week"), "copy_target": _("Copy to a second target"),
@@ -127,6 +128,7 @@ class PolicyForm(ScopeMixin, forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.scope_fields(self.instance)
+        self.initial["weekdays"] = list(self.instance.weekdays)
         self.fields["instances"].queryset = Instance.objects.filter(is_template=False).select_related("compute").order_by(
             "name")
         self.fields["instances"].label_from_instance = lambda vm: f"{vm.name} ({vm.compute.name})"
@@ -150,6 +152,9 @@ class PolicyForm(ScopeMixin, forms.ModelForm):
             "that has a pool of both targets.")
         self.fields["full_every"].help_text = _("1: every backup is full. Above 1, the backups between copy only what "
                                                 "changed (running VMs with qcow2 disks).")
+
+    def clean_weekdays(self):
+        return "".join(sorted(self.cleaned_data["weekdays"]))
 
     def clean(self):
         data = super().clean()

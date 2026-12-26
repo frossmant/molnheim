@@ -6,6 +6,7 @@ from django.db import transaction
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils import timezone
 from django.utils.http import urlencode
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
@@ -16,9 +17,10 @@ from admin.decorators import superuser_only
 from instances.chosen import scope_of, twice
 from instances.models import Instance, SnapshotPolicy
 from logs.audit import audit
+from operations.utils import words
 from power.models import StartOrder
 
-from . import availability, focus
+from . import availability, bmc, focus
 from .failover import group_of
 from .models import Cluster
 
@@ -49,6 +51,60 @@ def _backup(row, policies, anywhere):
     return (GOOD, taken, "", names) if policies else (LOOK, taken, _("No schedule: the next one is by hand."), [])
 
 
+def _last_runs(vms):
+    """{VM: the last run of a schedule for it}, of those without a new enough backup."""
+    from vmbackups.models import BackupRun
+
+    found = {}
+    for run in BackupRun.objects.filter(instance__in=vms, policy__enabled=True).select_related("operation", "policy").order_by("day", "pk"):
+        found[run.instance_id] = run
+    return found
+
+
+def _why_backup(vm, row, run, policies, cluster):
+    """(why it has no new enough backup, [(address, label, whether it leaves the side of the page)] to put it right)"""
+    from vmbackups.models import BackupRun
+
+    if not policies:
+        return [], [(reverse("cover_add", args=[cluster.pk, "backup"]) + f"?vm={vm.pk}", KINDS["backup"], False)]
+    told, links = [], []
+    if run and run.outcome != BackupRun.SUCCEEDED:
+        told.append(f"{run.policy.name}, {run.day:%Y-%m-%d}: {run.outcome_label}" + (f". {reason}" if (reason := words(run.reason)) else ""))
+        if run.operation_id:
+            links.append((reverse("operations:job", args=[run.operation_id]), _("Job"), True))
+    elif row.overdue:
+        told.append(_("Its schedule did not back it up the last time."))
+    if row.upcoming:
+        told.append(_("The next one starts %(time)s.") % {"time": f"{timezone.localtime(row.upcoming):%Y-%m-%d %H:%M}"})
+    return told, links + [(reverse("vmbackups:policy", args=[policy.pk]), policy.name, False) for policy in policies]
+
+
+def _why_redundancy(vm, stands, answer, cluster, group):
+    """The same of why it does not start again on another host."""
+    from instances import restart_copy
+
+    own = (reverse("instances:instance", args=[vm.pk]) + "#options", _("Settings of the VM"), True)
+    there = (reverse("availability") + "?" + urlencode({"site": cluster.datacenter, "customer": cluster.customer, "cluster": cluster.name}), _("Availability"), True)
+    if answer is None:
+        return [], []
+    if answer.outside:
+        home = focus.named(vm.redundancy_group)[1]
+        return [_("It was added to the group %(group)s, which its host is not in.") % {"group": home["name"] if home else ""}], [own]
+    if group is None:
+        return [_("Its host is in no redundancy group.")], [there]
+    if stands == availability.LOOK:
+        told = [text for good, text in restart_copy.state(vm) if good is False]
+        trouble = words(bmc.trouble(vm.compute))
+        return [trouble, *told] if trouble else told, [there if trouble else own]
+    if vm.remote_restart is False:
+        return [_("It is turned off in its settings.")], [own]
+    if answer.tag:
+        return [_("The rule for %(name)s says so.") % {"name": answer.tag}], [there]
+    if vm.remote_restart is None:
+        return [_("The group %(group)s is only for the VMs that are added to it.") % {"group": group["name"]}], [own]
+    return [], [own]
+
+
 def rows(vms, cluster):
     """The VMs, all of the cluster, with cover: {backup, snapshots, redundancy, order}, each (state, what it is in a word or two, more of it, the schedules)."""
     from vmbackups.models import BackupPolicy, BackupTarget
@@ -60,14 +116,15 @@ def rows(vms, cluster):
     by_key = {vm.pk: vm for vm in vms}
     latest = {row.vm.pk: row for row in protection(members=keys, schedules=[(policy, by_key[pk]) for pk, found in backups.items() for policy in found],
                                                    deleting=pending_deletes())["coverage"]}
-    standing = availability.standing(vms)
+    standing, answers = availability.standing(vms), focus.answers(list({vm.compute_id: vm.compute for vm in vms}.values()), cluster)
+    runs = _last_runs([pk for pk, row in latest.items() if backups.get(pk) and (row.overdue or not row.point)])
     order = {row.instance_id: row for row in StartOrder.objects.filter(instance__in=keys)}
     homes = {host.pk: group["name"] for host in {vm.compute for vm in vms} if (group := group_of(cluster, host.pk))}
     for vm in vms:
         stands, place = standing.get(vm.pk), order.get(vm.pk)
         home = homes.get(vm.compute_id, "")
         redundant = {availability.READY: (GOOD, home), availability.LOOK: (LOOK, _("It would not start on another host now.")),
-                     availability.STAYS: (NONE, "")}.get(stands, (NONE, "" if home else _("Its host is in no redundancy group.")))
+                     availability.STAYS: (NONE, "")}.get(stands, (NONE, ""))
         vm.cover = {
             "backup": _backup(latest[vm.pk], backups.get(vm.pk, []), anywhere),
             "snapshots": (GOOD, _("Scheduled"), "", [policy.name for policy in snapshots[vm.pk]]) if vm.pk in snapshots else (NONE, _("None"), "", []),
@@ -75,6 +132,8 @@ def rows(vms, cluster):
             "order": (GOOD, _("Number %(number)s") % {"number": place.place}, "", []) if place else (NONE, _("No number"), _("It is not started by the panel when its host has restarted."), []),
         }
         vm.schedules = {"backup": backups.get(vm.pk, []), "snapshots": snapshots.get(vm.pk, [])}
+        vm.why = {"backup": _why_backup(vm, latest[vm.pk], runs.get(vm.pk), vm.schedules["backup"], cluster) if anywhere and vm.cover["backup"][0] in (LOOK, BAD) else ([], []),
+                  "redundancy": ([], []) if stands == availability.READY else _why_redundancy(vm, stands, answers.get(vm.pk), cluster, group_of(cluster, vm.compute_id))}
         vm.gaps = [key for key, part in vm.cover.items() if part[0] in (LOOK, BAD)]
     return vms
 
@@ -99,7 +158,7 @@ def page(request):
     place = {"site": cluster.datacenter, "customer": cluster.customer, "cluster": cluster.name}
     return render(request, "computes/cover.html", {
         **navigation, "cluster": cluster, "tabs": backup_tabs(), "scope_fields": urlencode(place), "kinds": KINDS.items(), "show": show, "titles": titles.values(),
-        "rows": [(vm, [(title, *vm.cover[key]) for key, title in titles.items()]) for vm in (lacking[show] if show else vms)],
+        "rows": [(vm, [(title, *vm.cover[key], *vm.why.get(key, ([], []))) for key, title in titles.items()]) for vm in (lacking[show] if show else vms)],
         "choices": [("", _("All"), len(vms)), *((key, labels[key], len(found)) for key, found in lacking.items() if (found and (key == "gaps" or found != lacking["gaps"])) or key == show)]})
 
 
@@ -124,7 +183,9 @@ def of_vm(request, pk):
              "redundancy": [(reverse("instances:instance", args=[vm.pk]) + "#options", _("Settings of the VM"), True)],
              "order": [(reverse("availability") + f"?{place}#order", _("Start order"), True)] if vm.cover["order"][0] == GOOD else
                       [(reverse("cover_add", args=[cluster.pk, "order"]) + f"?vm={vm.pk}", _("Give it a number"), False)]}
-    return render(request, "computes/cover_vm.html", {"vm": vm, "parts": [(title, *vm.cover[key][:3], where[key]) for key, title in _titles().items()],
+    return render(request, "computes/cover_vm.html", {"vm": vm, "parts": [
+        (title, *vm.cover[key][:3], vm.why.get(key, ([], []))[0], where[key] + [link for link in vm.why.get(key, ([], []))[1] if link[0] not in [one[0] for one in where[key]] and link[1] is not KINDS["backup"]])
+        for key, title in _titles().items()],
                                                       "cluster_url": reverse("protection") + "?" + place})
 
 

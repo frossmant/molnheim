@@ -29,7 +29,7 @@ USER = names("instances", """
     mount_iso console_media set_console_media refresh_iso snapshot delete_snapshot revert_snapshot create_external_snapshot
     revert_external_snapshot delete_external_snapshot set_vcpu set_cpu_type set_vcpu_hotplug set_autostart
     unset_autostart set_bootmenu unset_bootmenu set_bootorder change_xml set_guest_agent
-    set_video_model set_rng set_tpm set_on_crash set_switches change_network add_network delete_network
+    set_video_model set_rng set_tpm set_on_crash set_switches set_defaults change_network add_network delete_network
     processor_form host_devices migrate_plan migrate_targets move_disk add_usb_hostdev delete_usb_hostdev
     add_pci_hostdev delete_pci_hostdev set_link_state set_qos unset_qos clone update_console
     change_options set_template getvvfile create_instance_select_type create_instance
@@ -44,7 +44,7 @@ ADMIN = names("accounts", "user_instance_create user_instance_update user_instan
 """) | names("instances", """
     flavors flavor_create flavor_delete bulk_tag bulk_restart bulk_owner add_owner set_remote_restart set_protected set_expiry set_disk_limit set_tags
 """) | set("""
-    appsettings computes balance auto_balance availability protection cover_add add_host overview
+    appsettings computes balance auto_balance availability recovery_plan protection cover_add add_host overview
     compute_diagnostics host_room compute_sensor host_failure host_power compute_update compute_delete compute_maintenance compute_graph compute_capacity
     instances bulk_migrate nodedevs storages volumes storage download_volume networks network interfaces
     interface nwfilters nwfilter virtsecrets machines buses

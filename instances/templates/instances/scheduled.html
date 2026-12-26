@@ -9,7 +9,7 @@
   {% if schedules %}<ul class="list-group mb-3">
   {% for item in schedules %}
     <li class="list-group-item d-flex flex-wrap align-items-center gap-2">
-      <span class="me-auto"><strong>{% if item.action == "start" %}{% trans "Start" %}{% elif item.action == "shutdown" %}{% trans "Shut down" %}{% elif item.action == "reboot" %}{% trans "Reboot guest" %}{% else %}{% trans "Restart with the saved settings" %}{% endif %}</strong> · {{ item.due|when }}{% if item.daily %} · {% trans "daily" %}{% endif %}{% if item.daily and item.action in "start shutdown" and power_url %}<span class="d-block small text-body-secondary">{% trans "It still runs. A power saving group does this for several VMs at once." %}</span>{% endif %}</span>
+      <span class="me-auto"><strong>{% if item.action == "start" %}{% trans "Start" %}{% elif item.action == "shutdown" %}{% trans "Shut down" %}{% elif item.action == "reboot" %}{% trans "Reboot guest" %}{% else %}{% trans "Restart with the saved settings" %}{% endif %}</strong> · {{ item.due|when }}{% if item.daily %} · {% trans "daily" %}{% endif %}</span>
       <form method="post" action="{% url 'instances:manage' vm.pk %}">{% csrf_token %}<input type="hidden" name="schedule" value="{{ item.pk }}"><button class="btn btn-sm btn-outline-danger" name="action" value="cancel" {% if vm.compute.read_only %}disabled{% endif %}>{% trans "Remove" %}</button></form>
     </li>
   {% endfor %}</ul>{% endif %}
@@ -19,8 +19,7 @@
         <label>{% trans "Action" %}<select class="form-select" name="power"><option value="start">{% trans "Start" %}</option><option value="shutdown">{% trans "Shut down" %}</option><option value="reboot">{% trans "Reboot guest" %}</option><option value="restart">{% trans "Restart with the saved settings" %}</option></select></label>
         <label>{% trans "Next run (your time)" %}<input class="form-control" required type="datetime-local" data-utc="due"></label><input type="hidden" name="due">
       </div>
-      <label class="mb-2" data-daily><input class="form-check-input" type="checkbox" name="daily"> {% trans "Repeat every day (the time stays the same in UTC: daylight saving moves it an hour)" %}</label>
-      <p class="form-text">{% trans "To shut a VM down every night and start it again, put it in a power saving group." %}{% if power_url %} <a target="_top" href="{{ power_url }}">{% trans "Power saving groups" %}</a>{% endif %}</p>
+      <label class="mb-2"><input class="form-check-input" type="checkbox" name="daily"> {% trans "Repeat every day (the time stays the same in UTC: daylight saving moves it an hour)" %}</label>
       <p class="form-text">{% trans "Runs more than ten minutes late are skipped. Reboot requests a guest restart without forcing power off." %}</p>
       <button class="btn btn-primary" name="action" value="schedule">{% trans "Schedule" %}</button>
     </fieldset>

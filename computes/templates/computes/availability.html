@@ -6,6 +6,7 @@
 {% block content %}
 {% include "fleet_context.html" %}
 {% include "computes/availability_line.html" with here=True %}
+<nav class="nav nav-pills gap-1 mb-3 page-parts" aria-label="{% trans 'On this page' %}"><a class="nav-link" href="#redundancy">{% trans "Redundancy groups" %}</a><a class="nav-link" href="#apart">{% trans "Rules" %}</a><a class="nav-link" href="#order">{% trans "Start order" %}</a><a class="nav-link" href="#losses">{% trans "Lost hosts" %}</a></nav>
 {% include "computes/redundancy.html" %}
 <section class="mb-4" id="apart">
 <div class="rg-top"><div><h2 class="h5 mb-1">{% trans "Rules" %}</h2><p class="text-body-secondary mb-0">{% trans "Exceptions for some VMs: where they run, and whether they are redundant." %}</p></div>
@@ -26,4 +27,4 @@
 <div class="card card-body">{% for loss in losses %}<details class="border-bottom py-2"{% if not loss.ended or forloop.first %} open{% endif %}><summary><strong>{{ loss.compute.name }}</strong> · {{ loss.began|when }}{% if loss.ended %} – {{ loss.ended|when }}{% else %} · <span class="text-danger-emphasis">{% trans "still away" %}</span>{% endif %}</summary>
 {% include "computes/loss.html" with rows=loss.rows %}</details>{% empty %}<p class="mb-0 text-body-secondary">{% trans "None yet. What the panel does when a host is lost is listed here, step by step." %}</p>{% endfor %}</div></section>
 {% endblock %}
-{% block script %}<script src="{% static 'js/redundancy.js' %}"></script><script src="{% static 'js/tom-select.complete.min.js' %}"></script><script src="{% static 'js/searchable_select.js' %}"></script>{% endblock %}
+{% block script %}<script src="{% static 'js/redundancy.js' %}"></script><script src="{% static 'js/tom-select.complete.min.js' %}"></script><script src="{% static 'js/searchable_select.js' %}"></script><script src="{% static 'js/start_order.js' %}"></script>{% endblock %}

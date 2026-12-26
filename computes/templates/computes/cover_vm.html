@@ -3,8 +3,8 @@
 {% block title %}{% trans "Protection" %} · {{ vm.name }}{% endblock %}
 {% block page_heading %}<a href="{% url 'instances:instance' vm.pk %}">{{ vm.name }}</a> / {% trans "Protection" %}{% endblock %}
 {% block content %}
-<ul class="list-group mb-3">{% for title, state, word, more, url, label in parts %}<li class="list-group-item d-flex flex-wrap align-items-start gap-2">
+<ul class="list-group mb-3">{% for title, state, word, more, links in parts %}<li class="list-group-item d-flex flex-wrap align-items-start gap-2">
 <div class="me-auto"><div class="fw-semibold">{{ title }}</div>{% include "computes/cover_mark.html" %}</div>
-<a class="btn btn-sm btn-outline-secondary" target="_top" href="{{ url }}">{{ label }}</a></li>{% endfor %}</ul>
+{% for url, label, away in links %}<a class="btn btn-sm btn-outline-secondary text-truncate mw-100"{% if away %} target="_top"{% endif %} href="{{ url }}">{{ label }}</a>{% endfor %}</li>{% endfor %}</ul>
 <a target="_top" href="{{ cluster_url }}">{% trans "Protection of all VMs of the cluster" %}</a>
 {% endblock %}

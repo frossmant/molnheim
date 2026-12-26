@@ -46,7 +46,7 @@ function filterTable(doc) {
     var favorites = doc.getElementById("favorites");
     var onlyFavorites = favorites && favorites.getAttribute("aria-pressed") === "true";
     var noticed = doc.getElementById("noticed");
-    var restart = doc.getElementById("restart-filter")?.value || "", power = doc.getElementById("power-filter")?.value || "";
+    var restart = doc.getElementById("restart-filter")?.value || "";
     var onlyNoticed = noticed && noticed.getAttribute("aria-pressed") === "true";
     var anyShown = false, anyRow = false;
     // by tag name: no names of an object's own ("constructor") to start with
@@ -65,7 +65,7 @@ function filterTable(doc) {
             var searched = row.dataset.search !== undefined ? row.dataset.search : row.textContent;
             var rowTags = row.dataset.tags || "";
             var tagged = !tag || (tag === "-" ? rowTags === "" : rowTags.split(" ").indexOf(tag) >= 0);
-            var searchFound = (!onlyFavorites || row.dataset.starred === "true") && (!onlyNoticed || row.querySelector("[data-noticed]")) && (!restart || row.querySelector('[data-restart="' + restart + '"]')) && (!power || row.querySelector('[data-power-group="' + power + '"]')) && (hostMatches || fold(searched).includes(text));
+            var searchFound = (!onlyFavorites || row.dataset.starred === "true") && (!onlyNoticed || row.querySelector("[data-noticed]")) && (!restart || row.querySelector('[data-restart="' + restart + '"]')) && (hostMatches || fold(searched).includes(text));
             var found = searchFound && tagged;
             var inState = !state || (mark && mark.dataset.state === state);
             row.hidden = !(inState && found);
@@ -251,15 +251,13 @@ if (typeof module !== "undefined") {
         if ([...restart.options].some(option => option.value === query.get("restart"))) restart.value = query.get("restart");
         restart.addEventListener("change", () => filterTable(document));
     }
-    const power = document.getElementById("power-filter");
-    power?.addEventListener("change", () => filterTable(document));
     const favorites = document.getElementById("favorites");
     // what is chosen behind the Filter button, beside it
     const filters = document.getElementById("list-filters");
     if (filters) {
         const chips = document.querySelector("[data-chips]"), on = filters.querySelector("[data-filters-on]");
         document.addEventListener("panel-filter", () => {
-            const chosen = [restart, power].filter(select => select?.value).map(select => [select.selectedOptions[0].text, () => { select.value = ""; }]);
+            const chosen = [restart].filter(select => select?.value).map(select => [select.selectedOptions[0].text, () => { select.value = ""; }]);
             if (favorites?.getAttribute("aria-pressed") === "true") chosen.push([favorites.textContent.trim(), () => toggleFavorites(false)]);
             on.hidden = !chosen.length;
             on.textContent = chosen.length;
@@ -311,7 +309,6 @@ if (typeof module !== "undefined") {
             if (favorites) toggleFavorites(false);
             if (noticed) toggleNoticed(false);
             if (restart) restart.value = "";
-            if (power) power.value = "";
             keep("");
             if (chooseTag) {
                 chooseTag("");

@@ -78,7 +78,7 @@ BACKUP_PAGES = {
 PANELS = [
     (gettext_lazy("Restore"), {"vmbackups:restore", "vmbackups:restore_over", "vmbackups:restore_disk", "vmbackups:browse"}),
     (gettext_lazy("Job"), {"operations:job"}),
-    (gettext_lazy("Cluster"), {"cluster_new", "placement", "cluster_redundancy", "redundancy_others", "restart_rule", "keep_apart", "auto_balance", "power_group"}),
+    (gettext_lazy("Cluster"), {"cluster_new", "placement", "cluster_redundancy", "redundancy_others", "restart_rule", "keep_apart", "auto_balance", "cover_add"}),
     (gettext_lazy("Service checks"), {"instances:services"}),
     (gettext_lazy("Host"), {"compute_diagnostics", "compute_live", "compute_sensor", "host_failure", "host_power", "bulk_migrate", "compute_delete"}),
     (gettext_lazy("Profile"), {f"accounts:{name}" for name in (
@@ -302,11 +302,10 @@ def log_words(log):
 
 
 @register.inclusion_tag("redundancy_choice.html")
-def redundancy_choice(compute, chosen="", power=""):
+def redundancy_choice(compute, chosen=""):
     """Whether a VM made on the host is in its redundancy group (computes.focus.start_as); nothing when the host is in none."""
     from computes.failover import group_of
     from computes.models import Cluster
-    from computes.powersave import by_hand
 
     group = group_of(Cluster.of(compute), compute.pk)
-    return {"power_groups": by_hand(Cluster.of(compute)), "power": power, "group": group, "yes": chosen == "yes" or chosen != "no" and bool(group) and bool(group.get("everyone"))}
+    return {"group": group, "yes": chosen == "yes" or chosen != "no" and bool(group) and bool(group.get("everyone"))}

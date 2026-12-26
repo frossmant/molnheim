@@ -22,8 +22,8 @@ from django.views.decorators.cache import never_cache
 from django.contrib.auth.decorators import permission_required
 from computes.hardware import enabled
 from computes.sensors import arranged
-from computes import availability, powersave
-from computes.models import Cluster, Compute, PowerGroup
+from computes import availability
+from computes.models import Cluster, Compute
 from logs.audit import audit
 from logs.models import Logs
 from logs.words import told as said_of
@@ -212,15 +212,15 @@ def folded(events):
 
 
 def guarded(hosts):
-    """How many VMs are redundant and how many a power saving group has shut down, for one line: {all, ready, look, shut}, or None where neither is used.
+    """How many VMs are redundant, for one line: {all, on, look}, or None where there are no redundancy groups.
     hosts: those of a level, or None for all."""
-    if not (PowerGroup.objects.exists() or any(Cluster.objects.values_list("redundancy", flat=True))):
+    if not any(Cluster.objects.values_list("redundancy", flat=True)):
         return None
     vms = Instance.objects.filter(is_template=False).select_related("compute")
     vms = list(vms if hosts is None else vms.filter(compute__in=hosts))
-    states, shut = list(availability.standing(vms).values()), len(powersave.closing(vms))
+    states = list(availability.standing(vms).values())
     ready, look = states.count(availability.READY), states.count(availability.LOOK)
-    return {"all": len(vms), "on": ready + look, "look": look, "shut": shut} if ready or look or shut else None
+    return {"all": len(vms), "on": ready + look, "look": look} if ready or look else None
 
 
 def dashboard_data(request, charts=True):

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{{ title }}{% endblock %}
+{% block panel_title %}{{ title }}{% endblock %}
+{% block page_heading %}<span{% if request.in_panel %} class="visually-hidden"{% endif %}>{{ title }}</span>{% endblock %}
+{% block content %}
+<form method="post" class="host-form">{% csrf_token %}
+{% if wrong %}<div class="alert alert-danger" role="alert">{{ wrong }}</div>{% endif %}
+<p>{% for vm in vms %}<input type="hidden" name="vm" value="{{ vm.pk }}">{% endfor %}<strong>{% blocktrans count counter=vms|length %}{{ counter }} VM{% plural %}{{ counter }} VMs{% endblocktrans %}</strong><br><span class="text-body-secondary text-break">{% for vm in vms %}{{ vm.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</span></p>
+{% if kind == "order" %}<p class="text-body-secondary mb-0">{% trans "They get the next numbers of their host, after the VMs that have one. Those that have one keep it. Change the order on the Availability page." %}</p>
+{% else %}<fieldset><legend class="form-label fs-6">{% trans "Schedule" %}</legend>
+{% for policy in policies %}<div class="form-check mb-2"><input class="form-check-input" type="radio" name="schedule" value="{{ policy.pk }}" id="schedule-{{ policy.pk }}" required><label class="form-check-label" for="schedule-{{ policy.pk }}">{{ policy.name }} <span class="text-body-secondary">· {{ policy.time|time:"H:i" }}{% if policy.target %} · {{ policy.target.name }}{% endif %}{% if not policy.enabled %} · {% trans "Disabled" %}{% endif %}</span></label></div>{% endfor %}
+<div class="form-check"><input class="form-check-input" type="radio" name="schedule" value="new" id="schedule-new" required{% if not policies %} checked{% endif %}><label class="form-check-label" for="schedule-new">{% trans "A new schedule" %}</label></div></fieldset>
+<p class="form-text mb-0">{% trans "Schedules that are for a VM group, a tag or a host are not listed: they choose their VMs by themselves." %}</p>{% endif %}
+<div class="host-form-foot"><a class="btn btn-outline-secondary" href="{% url 'computes' %}" data-panel-cancel>{% trans "Cancel" %}</a><button class="btn btn-primary">{% if kind == "order" %}{% trans "Add" %}{% else %}{% trans "Continue" %}{% endif %}</button></div></form>
+{% endblock %}

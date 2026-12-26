@@ -24,14 +24,26 @@ def address(cluster):
     return reverse("availability") + "?" + urlencode({"site": cluster.datacenter, "customer": cluster.customer, "cluster": cluster.name})
 
 
+def append(vms):
+    """Gives VMs without a number the next ones of their host."""
+    last = {}
+    for vm in vms:
+        if vm.compute_id not in last:
+            last[vm.compute_id] = max(StartOrder.objects.filter(instance__compute=vm.compute_id).values_list("place", flat=True), default=0)
+        last[vm.compute_id] = min(999, last[vm.compute_id] + 1)
+        StartOrder.objects.create(instance=vm, place=last[vm.compute_id])
+
+
 def order_of(hosts):
     """The start order of these hosts, for the page of their cluster (computes.availability): {order: [(host, its rows)], addable: the VMs without a number}."""
     states, found = {state.compute_id: state for state in HostPower.objects.filter(compute__in=hosts)}, {}
     for row in StartOrder.objects.filter(instance__compute__in=hosts).select_related("instance__compute").order_by("instance__compute__name", "place", "instance__name"):
         host = row.instance.compute
         row.autostart = host.pk in states and row.instance.uuid in states[host.pk].autostart
-        found.setdefault(host.pk, (host, []))[1].append(row)
-    return {"order": list(found.values()), "addable": Instance.objects.filter(is_template=False, start_order=None, compute__in=hosts).select_related("compute").order_by("name")}
+        rows = found.setdefault(host.pk, (host, []))[1]
+        row.together = bool(rows) and rows[-1].place == row.place
+        rows.append(row)
+    return {"order": list(found.values()), "order_short": sum(len(rows) for _host, rows in found.values()) <= 12, "addable": Instance.objects.filter(is_template=False, start_order=None, compute__in=hosts).select_related("compute").order_by("name")}
 
 
 @never_cache
@@ -100,12 +112,7 @@ def save_order(request):
     with audit(request, None, "Start order", "change " + ", ".join(names)[:800]), transaction.atomic():
         StartOrder.objects.bulk_update(changed, ["place", "wait", "agent"])
         StartOrder.objects.filter(pk__in=[row.pk for row in gone]).delete()
-        last = {}
-        for vm in added:  # after those its host has
-            if vm.compute_id not in last:
-                last[vm.compute_id] = max(StartOrder.objects.filter(instance__compute=vm.compute_id).values_list("place", flat=True), default=0)
-            last[vm.compute_id] = min(999, last[vm.compute_id] + 1)
-            StartOrder.objects.create(instance=vm, place=last[vm.compute_id])
+        append(added)
     messages.success(request, _("Saved."))
     key = request.POST.get("cluster", "")
     cluster = Cluster.objects.filter(pk=key).first() if key.isdecimal() and len(key) <= 18 else None

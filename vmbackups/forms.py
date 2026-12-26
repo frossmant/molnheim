@@ -93,6 +93,18 @@ class RestoreDiskForm(forms.Form):
             self.fields["name"].initial = f"{backup.vm_name}-{first.dev}-restored.{'qcow2' if first.format == 'qcow2' else 'raw'}"
 
 
+def check_hosts(target, hosts):
+    """Raises a ValidationError when VMs of these hosts cannot be backed up to the target."""
+    from storages.models import storage_for
+
+    for host in sorted(hosts, key=lambda c: c.name):
+        settings = storage_for(host)
+        if settings and settings.backup_id and settings.backup_id != target.pk:
+            raise forms.ValidationError(_("Choose the cluster backup pool."))
+        if target.pool_on(host) is None:
+            raise forms.ValidationError(_("Backup target %(target)s has no storage pool on %(compute)s"), params={"target": target.name, "compute": host.name})
+
+
 class PolicyForm(ScopeMixin, forms.ModelForm):
     """A backup schedule. Its VMs, as scope says (instances.chosen), are all on hosts that have a pool of its target now."""
 
@@ -153,14 +165,7 @@ class PolicyForm(ScopeMixin, forms.ModelForm):
                 hosts = {vm.compute for vm in tag.instances.filter(is_template=False).select_related("compute")}
             else:
                 hosts = {vm.compute for vm in vms or in_groups(groups).filter(is_template=False).select_related("compute")}
-            for host in sorted(hosts, key=lambda c: c.name):
-                from storages.models import storage_for
-                settings = storage_for(host)
-                if settings and settings.backup_id and settings.backup_id != target.pk:
-                    raise forms.ValidationError(_("Choose the cluster backup pool."))
-                if target.pool_on(host) is None:
-                    raise forms.ValidationError(_("Backup target %(target)s has no storage pool on %(compute)s"),
-                                                params={"target": target.name, "compute": host.name})
+            check_hosts(target, hosts)
         copies = data.get("copy_target")
         if copies is not None and target is not None:
             if copies.pk == target.pk:

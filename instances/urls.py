@@ -3,7 +3,7 @@ from django.urls import path
 from computes import cover
 from molnheim.middleware import panel_page
 
-from . import export, own_vm, services, views, vmware
+from . import chosen, export, own_vm, services, views, vmware
 from .views.drift import keep_running
 from .cloudinit import template as cloud_template
 from .cloudinit import templates as cloud_templates
@@ -43,6 +43,7 @@ urlpatterns = [
     path("<int:pk>/history/", history, name="history"),
     path("<int:pk>/history/<int:kept>/restore/", restore_settings, name="restore_settings"),
     path("<int:pk>/restart/", restart_vm, name="restart_vm"),
+    path("chosen/", chosen.preview, name="chosen_vms"),
     path("snapshots/schedules/", schedules, name="snapshot_schedules"),
     path("snapshots/schedules/new/", schedule, name="snapshot_schedule_new"),
     path("snapshots/schedules/<int:pk>/", schedule, name="snapshot_schedule"),
@@ -139,7 +140,6 @@ urlpatterns = [
     path("<int:pk>/update_console/", views.update_console, name="update_console"),
     path("<int:pk>/change_options/", views.change_options, name="change_options"),
     path("<int:pk>/set_template/", views.set_template, name="set_template"),
-    path("<int:pk>/set_power_group/", views.set_power_group, name="set_power_group"),
     path("<int:pk>/set_remote_restart/", views.set_remote_restart, name="set_remote_restart"),
     path("<int:pk>/set_protected/", views.set_protected, name="set_protected"),
     path("<int:pk>/set_disk_limit/", views.set_disk_limit, name="set_disk_limit"),

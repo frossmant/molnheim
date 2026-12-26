@@ -8,7 +8,8 @@
 <div class="row"><div class="col-12 col-xl-7"><form method="post" class="card card-body">{% csrf_token %}
 {% bootstrap_form form %}
 <div class="d-flex flex-wrap gap-2"><button class="btn btn-primary">{% trans "Save" %}</button><a class="btn btn-outline-secondary" href="{% url 'power:index' %}">{% trans "Cancel" %}</a></div>
-</form></div></div>
+</form>
+{% if ups %}<form method="post" class="mt-3" action="{% url 'power:delete' ups.pk %}">{% csrf_token %}<button class="btn btn-outline-danger" data-confirm="{% blocktrans with name=ups.name %}Delete the UPS {{ name }}? Its hosts are no longer shut down in a power cut.{% endblocktrans %}">{% trans "Delete UPS" %}</button></form>{% endif %}</div></div>
 {% endblock %}
 {% block script %}
 <script src="{% static 'js/tom-select.complete.min.js' %}"></script>

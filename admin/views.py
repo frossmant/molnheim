@@ -677,7 +677,7 @@ def tag_update(request, pk):
 
 
 def _refuse_used(request, schedules):
-    """Tells that the tag cannot go while schedules or power saving groups choose their VMs by it (models.PROTECT)."""
+    """Tells that the tag cannot go while schedules choose their VMs by it (models.PROTECT)."""
     messages.error(request, ngettext("%(schedules)s chooses its VMs by this tag: change it first",
                                      "%(schedules)s choose their VMs by this tag: change them first",
                                      len(schedules)) % {"schedules": ", ".join(schedules)})

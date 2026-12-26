@@ -13,7 +13,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST
 
 from admin.decorators import superuser_only
-from computes import bmc, elsewhere, focus, hardware, lost, powersave, tools, writeback
+from computes import bmc, elsewhere, focus, hardware, lost, tools, writeback
 from computes.apart import broken
 from computes.models import Compute
 from logs.audit import audit, audit_vm
@@ -44,7 +44,6 @@ KINDS = {
     "loss": (_("VMs that fit on no other host"), "warning"),
     "norestart": (_("VMs that could not start on another host"), "warning"),
     "outside": (_("VM outside its redundancy group"), "warning"),
-    "astray": (_("VM outside the cluster of its power saving group"), "notice"),
     "bmc": (_("BMC that does not answer"), "warning"),
     "unequal": (_("Host without an equal"), "warning"),
     "together": (_("Placement rule not kept"), "warning"),
@@ -250,7 +249,6 @@ def found():
         "loss": lost.unsafe(),
         "norestart": elsewhere.failing(),
         "outside": focus.outside(),
-        "astray": powersave.astray(),
         "bmc": bmc.failing(),
         "unequal": focus.unequal(),
         "snapshots": _vms(oldest_snapshot__lt=timezone.now() - SNAPSHOT_OLD).filter(

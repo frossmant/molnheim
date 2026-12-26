@@ -121,7 +121,7 @@ def move_ownership(source, target):
     if source.redundancy_group and not target.redundancy_group and target.remote_restart is source.remote_restart:
         target.redundancy_group = source.redundancy_group
         flags.append("redundancy_group")
-    for name in ("pinned", "failover_host_id", "on_crash", "power_group_id"):
+    for name in ("pinned", "failover_host_id", "on_crash"):
         if getattr(source, name) and not getattr(target, name):
             setattr(target, name, getattr(source, name))
             flags.append(name.removesuffix("_id"))
@@ -150,7 +150,7 @@ def _bury(inst):
         for ui in UserInstance.objects.filter(instance=inst)
     ]
     tombstone = InstanceTombstone(uuid=inst.uuid, name=inst.name, host=inst.compute.name, is_template=inst.is_template,
-                                  protected=inst.protected, remote_restart=inst.remote_restart, redundancy_group=inst.redundancy_group, pinned=inst.pinned, owners=owners, failover_host_id=inst.failover_host_id, on_crash=inst.on_crash, power_group_id=inst.power_group_id,
+                                  protected=inst.protected, remote_restart=inst.remote_restart, redundancy_group=inst.redundancy_group, pinned=inst.pinned, owners=owners, failover_host_id=inst.failover_host_id, on_crash=inst.on_crash,
                                   groups=list(inst.group_inventories.values_list("group_id", flat=True)),
                                   tags=list(inst.tags.values_list("name", flat=True)),
                                   policies=list(inst.backup_policies.values_list("pk", flat=True)),
@@ -182,8 +182,8 @@ def _restore(inst):
     Backup.objects.filter(pk__in=tombstone.backups, instance__isnull=True).update(instance=inst)
     inst.is_template, inst.protected, inst.remote_restart = tombstone.is_template, tombstone.protected, tombstone.remote_restart
     inst.redundancy_group, inst.pinned = tombstone.redundancy_group, tombstone.pinned
-    inst.failover_host_id, inst.on_crash, inst.power_group_id = tombstone.failover_host_id, tombstone.on_crash, tombstone.power_group_id
-    inst.save(update_fields=["is_template", "protected", "remote_restart", "redundancy_group", "pinned", "failover_host", "on_crash", "power_group"])
+    inst.failover_host_id, inst.on_crash = tombstone.failover_host_id, tombstone.on_crash
+    inst.save(update_fields=["is_template", "protected", "remote_restart", "redundancy_group", "pinned", "failover_host", "on_crash"])
     InstanceTombstone.objects.filter(uuid=inst.uuid).delete()
     _log(inst, "ownership restored")
 

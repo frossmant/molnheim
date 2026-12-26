@@ -346,7 +346,7 @@ The panel's worker makes the connection, so the address must be reachable from t
 
 ### The week ahead
 
-**Jobs → The week ahead** shows the backups, restore tests, snapshots, planned patches, power actions, power saving and end days of the next seven days. It marks those that meet on one VM or one backup target.
+**Jobs → The week ahead** shows the backups, restore tests, snapshots, planned patches, power actions and end days of the next seven days. It marks those that meet on one VM or one backup target.
 
 ### Network map
 
@@ -434,7 +434,6 @@ A VM that is **frozen**, such as one that shows a blue screen, has not crashed f
 * Standing by is no lock: you can still start or move a VM to B by hand. The page then says how many VMs are there, and **Balance** offers to move them home.
 * **A VM belongs to the group it was added to**, or was in with all others on its hosts, also when it is moved. Balancing and maintenance keep a redundant VM on the hosts of its group. If you migrate one to another host by hand, the form warns you: it is not redundant there. Its badge then says **Outside its redundancy group**, **Health** lists it, and **Balance** offers to bring it back. When its group is deleted, or its host is taken out of the group, the VM is in none.
 * **The panel does not move it**, in a VM's settings, keeps the VM where it is, for balancing and maintenance. That has nothing to do with redundancy: if it is redundant and its host is lost, it still starts on another.
-* A VM that a [power saving group](#power-saving) had shut down when its host was lost is started on another host when the quiet time is over, if it is redundant.
 * A host without a working BMC is marked while you place the hosts: if it is lost, you start its VMs elsewhere yourself.
 * A host that leaves the cluster leaves its group. A group that has no hosts left to take over is removed.
 * The wizard for a new cluster can make one group with all VMs on its hosts.
@@ -469,24 +468,13 @@ Use **Preferably** where you can: **Only** and **Never** can leave a VM off when
 
 #### Protection
 
-**Protection** on a cluster's page shows for each VM, side by side, its last backup and schedules, its snapshot schedules, whether it is redundant, its number in the start order and its power saving group. Choose above the table to see only the VMs that lack one of them. **Look at these** are those whose backup is missing, overdue or without a schedule, or that would not start on another host now; the rest is a choice, not a fault. A VM has the same under **Protection** in its menu, with a link to where each is set.
+**Protection** on a cluster's page shows for each VM, side by side, its last backup, its schedules, whether it is redundant and its number in the start order. Choose above the table to see only the VMs that lack one of them. **Look at these** are those whose backup is missing, overdue or without a schedule, or that would not start on another host now; the rest is a choice, not a fault.
+
+Tick VMs to add them to a backup schedule or a snapshot schedule, or to give them a number in the start order. A schedule that is for a VM group, a tag or a host is not offered: it chooses its VMs by itself. A VM has the same under **Protection** in its menu, with a link to each schedule it is in, or to a new one with the VM chosen.
 
 #### Which VMs a schedule is for
 
-Backup schedules, snapshot schedules and power saving groups choose their VMs in the same way: single VMs, every VM in a VM group of the inventory (with the groups inside it), every VM with a tag, or every VM of a host. The last three follow by themselves: a new VM in the group is backed up from the next night. When you rename or move a VM group, they follow; one that is used by any of them cannot be removed.
-
-#### Power saving
-
-**More → Power saving** on a cluster's page holds its **power saving groups**: VMs that are shut down at a quiet time and started again afterwards, such as test machines. **New power saving group** opens at the side of the page. A group has a quiet time (from, until, and the evenings on which it begins) and its VMs. You choose single VMs there, when you make, clone or import a VM, or in a VM's settings under **Power saving group**. Or the group is for every VM in a VM group of the inventory, with a tag, or on a host: then it follows by itself, within minutes, when VMs come and go. A VM that was put in another group by hand stays there. A VM is in one group at a time. The group is of one cluster: a VM that is moved to another cluster is not shut down there, and **Health** lists it until you choose another group for it, or none.
-
-* The page tells how the last quiet time went: how many VMs were shut down and started again, how many were already off, and which did not shut down, were started by hand or could not be started again.
-* The guests are asked to shut down. Nothing is forced: one that is still on after 20 minutes runs on, and the event **Power saving needs a look** is sent.
-* Afterwards only what the group shut down is started again. A VM that was off before stays off, and one that you start meanwhile is left alone.
-* Nothing is shut down for less than 30 minutes. A VM whose host is away or in maintenance is started when the host is back.
-* A VM's own **Scheduled tasks** start and shut down once; only a restart can repeat every day. Daily starts and shutdowns made earlier still run. The page lists them, and a group with the VM replaces them.
-* When you remove a group, or turn it off, what it has shut down is started again.
-
-A moon marks these VMs in the inventory and in the VM list, with the time until which they are off. The list can show the group in a column, under **Display**, and filter by it. The hosts stay on.
+Backup schedules and snapshot schedules choose their VMs in the same way: single VMs, every VM in a VM group of the inventory (with the groups inside it), every VM with a tag, or every VM of a host. The form tells which VMs that is now. The last three follow by themselves: a new VM in the group is backed up from the next night. When you rename or move a VM group, they follow; one that is used by any of them cannot be removed.
 
 #### Switching a host off and on
 
@@ -604,7 +592,7 @@ Under **Administration → Patch management**, connect a SUSE Multi-Linux Manage
 
 **Administration → Power cuts** is for superusers. The job worker does the work, apart from the jobs, so a queue of backups does not hold it up. Run the panel on a machine that is not one of the hosts it stops: one that runs there would be stopped itself, and could start nothing.
 
-**Start order** is on the **Availability** page of a cluster. Give VMs a number. When their host has restarted, the panel starts those that ran at its last reading (every five minutes), number 1 first, and waits the given seconds before the next number. With **Wait for its guest agent** it also waits until the guest has started and its agent answers, for at most ten minutes. The same order holds for the VMs of a lost host. It tries a VM for five minutes, as its storage may come up after the host. VMs that were off stay off, and a host in maintenance is left alone. Turn off autostart of these VMs, or libvirt starts them at once. Without the panel nothing starts them.
+**Start order** is on the **Availability** page of a cluster. Drag the VMs of a host into order, or move them with the arrows; under **Settings** a VM can start together with the one above it. When their host has restarted, the panel starts those that ran at its last reading (every five minutes), number 1 first, and waits the given seconds before the next number. With **Wait for its guest agent** it also waits until the guest has started and its agent answers, for at most ten minutes. The same order holds for the VMs of a lost host. It tries a VM for five minutes, as its storage may come up after the host. VMs that were off stay off, and a host in maintenance is left alone. Turn off autostart of these VMs, or libvirt starts them at once. Without the panel nothing starts them.
 
 **UPS.** The panel reads a UPS every minute from a NUT server (Network UPS Tools, TCP port 3493), without a password.
 

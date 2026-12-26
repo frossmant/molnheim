@@ -45,8 +45,6 @@ def _took(policy):
 def planned(start, days):
     """[{kind, title, note, start, end, url, vms: ids, target}] from start on."""
     from appsettings.models import PanelBackup
-    from computes.models import PowerGroup
-    from computes.powersave import address, quiet
     from instances.models import Instance, PowerSchedule, SnapshotPolicy
     from patches.models import PatchPlan
     from vmbackups.models import BackupPolicy
@@ -80,12 +78,6 @@ def planned(start, days):
     for row in PowerSchedule.objects.filter(due__lt=end).select_related("instance"):
         for day in range(DAYS if row.daily else 1):
             add("power", words.get(row.action, row.action), row.instance.name, row.due + timedelta(days=day), SHORT, reverse("instances:instance", args=[row.instance_id]), [row.instance])
-    for row in PowerGroup.objects.filter(enabled=True, removed=False).select_related("cluster"):
-        vms = row.vms.filter(is_template=False)  # a backup of one that is off is made without its guest agent
-        for day in days:
-            if str(day.weekday()) in row.weekdays:
-                begins, ends = quiet(row, day)
-                add("saving", _("Power saving"), f"{row.starts} {row.name}", begins, ends - begins, address(row.cluster), vms)
     own = PanelBackup.objects.filter(pk=1).first() or PanelBackup()
     if own.enabled and PanelBackup.scheduling_allowed():
         for day in days:
@@ -151,9 +143,9 @@ def lanes(rows, day, heights):
     return shown
 
 
-KINDS = ("backup", "test", "snapshot", "patch", "power", "panel", "saving", "expiry")
+KINDS = ("backup", "test", "snapshot", "patch", "power", "panel", "expiry")
 
-WHOLE = ("saving", "expiry")  # told of a day, above its hours
+WHOLE = ("expiry",)  # told of a day, above its hours
 
 
 @never_cache
@@ -166,7 +158,7 @@ def week(request):
     meet(rows)
     now, heights = timezone.localtime(), scale([row for row in rows if row["kind"] not in WHOLE])
     timed = [row for row in rows if row["kind"] not in WHOLE]
-    names = dict(zip(KINDS, (_("Backups"), _("Restore tests"), _("Snapshots"), _("Patches"), _("Power"), _("The panel's own"), _("Power saving"), _("End days"))))
+    names = dict(zip(KINDS, (_("Backups"), _("Restore tests"), _("Snapshots"), _("Patches"), _("Power"), _("The panel's own"), _("End days"))))
     return render(request, "operations/week.html", {
         "days": [{"day": day, "rows": lanes(timed, day, heights), "whole": [row for row in rows if row["kind"] in WHOLE and timezone.localdate(row["start"]) == day],
                   "now": round(sum(heights[:now.hour]) + heights[now.hour] * now.minute / 60, 2) if day == today else None} for day in days],

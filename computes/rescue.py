@@ -28,7 +28,7 @@ from operations.utils import said, say
 from vrtManager.connection import CONN_SSH
 from vrtManager.util import OperationError
 
-from . import bmc, elsewhere, failover, focus, frozen, lost, powersave, redundancy
+from . import bmc, elsewhere, failover, focus, frozen, lost, redundancy
 from .models import Cluster, Compute, Loss
 from .remote import ssh, words
 
@@ -332,10 +332,9 @@ def hosts_of(cluster, hosts, followers, now):
     soon = False
     for host in hosts:
         since = gone.get(host.pk)
-        if since is None or now - since < timedelta(minutes=failover.behaviour(cluster, host.pk).lost_after) or (late := now - since > timedelta(minutes=failover.behaviour(cluster, host.pk).lost_after) + UNTIL) and not (due := powersave.due(host, now)) or host.off_since or host.read_only or host.maintenance and not host.rescue.get("off"):
+        if since is None or now - since < timedelta(minutes=failover.behaviour(cluster, host.pk).lost_after) or now - since > timedelta(minutes=failover.behaviour(cluster, host.pk).lost_after) + UNTIL or host.off_since or host.read_only or host.maintenance and not host.rescue.get("off"):
             continue
-        # those that a power saving group shut down there are to run again too when their quiet time is over, however long ago the host was lost
-        ran = (due if late else set(lost._ran(host)) | powersave.due(host, now))
+        ran = set(lost._ran(host))
         if vms := [vm for vm in followers if vm.compute_id == host.pk and vm.uuid in ran]:
             try:
                 soon |= bool(follow(cluster, host, hosts, gone, vms, now))

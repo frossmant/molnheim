@@ -7,7 +7,7 @@ from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
 from django.utils import timezone
 
-from computes.models import Cluster, Compute, PowerGroup
+from computes.models import Cluster, Compute
 from computes.views import host_pools
 from instances import dashboard
 from instances.models import Instance
@@ -55,11 +55,9 @@ class GuardedTests(TestCase):
         cluster = Cluster.objects.get_or_create(customer="C", datacenter="S", name="lab")[0]
         Instance.objects.create(compute=host, name="web", uuid="u1")
         self.assertIsNone(dashboard.guarded(None))
-        PowerGroup.objects.create(cluster=cluster, name="Nights", resting={"vms": {"u1": {"is": "off"}}})
-        self.assertEqual(dashboard.guarded(None), {"all": 1, "on": 0, "look": 0, "shut": 1})
+        Cluster.objects.filter(pk=cluster.pk).update(redundancy=[{"name": "Main", "id": "g1", "everyone": True, "sides": [{"hosts": [host.pk]}]}])
+        self.assertEqual(dashboard.guarded(None), {"all": 1, "on": 1, "look": 1})
         self.assertIsNone(dashboard.guarded([]))
-        self.client.force_login(User.objects.create_superuser("boss"))
-        self.assertContains(self.client.get("/"), "1 VM is shut down to save power")
 
 
 class CornerTests(TestCase):

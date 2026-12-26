@@ -12,11 +12,11 @@ from accounts.models import Role
 from accounts.rights import VM_RIGHTS, create_places, groups_with, sees_all, visible_vms, vm_rights
 from admin.decorators import superuser_only
 from appsettings.settings import app_settings
-from computes import focus, powersave
+from computes import focus
 from computes import inventory as fleet_tree
 from computes.failover import group_of
 from computes.forms import TagsForm
-from computes.models import Cluster, Compute, PowerGroup, Tag
+from computes.models import Cluster, Compute, Tag
 from computes.validators import validate_hostname, validate_login
 from computes.utils import (
     libvirt_compute_lock,
@@ -50,7 +50,6 @@ from molnheim.middleware import error_text, panel_page, panel_steps, same_origin
 from vrtManager import util
 from vrtManager.instance import BYTES_MAX, IOPS_MAX, USAGE_MAX_WINDOW, VIR_ERR_AGENT_COMMAND_TIMEOUT
 from vrtManager.nodedevs import device_names
-from instances.chosen import scope_of, told
 from instances.models import CloudTemplate, Instance, PowerSchedule, VMProfile, VMSample
 from instances.activity import activity, blocks_reads, current_job, inventory_activity, percent_done, reservations
 from vmbackups.models import last_backups
@@ -234,15 +233,8 @@ def vm_list_context(request, instances, states_url, vm_states):
         vm.usage_now = now.get(vm.pk)
         vm.activity = activities.get(str(vm.uuid))
         vm.last_backup = backed_up.get(vm.uuid)
-    shut = powersave.closing(instances)
-    for vm in instances:
-        vm.power_shut = shut.get(vm.pk)
-    restart_states, power_groups = [], []
+    restart_states = []
     if request.user.is_superuser:
-        named = PowerGroup.objects.filter(removed=False).in_bulk({vm.power_group_id for vm in instances} - {None})
-        for vm in instances:
-            vm.power_named = named.get(vm.power_group_id)
-        power_groups = sorted(named.values(), key=lambda group: group.name.casefold())
         from computes import availability
 
         stands = availability.standing(instances)
@@ -252,7 +244,7 @@ def vm_list_context(request, instances, states_url, vm_states):
         restart_states = [(state, availability.called(state)) for state in (availability.READY, availability.LOOK, availability.STAYS, availability.OFF)
                           if state in stands.values()]
     return {
-        "power_groups": power_groups, "restart_states": restart_states if len(restart_states) > 1 else [],
+        "restart_states": restart_states if len(restart_states) > 1 else [],
         "instances": instances,
         "states": [label for label, _color in STATES.values()] + [UNKNOWN[0]],
         "tags": Tag.counts(instances),
@@ -304,8 +296,6 @@ def states(request):
         result["warnings"] = {f"{host}:{uuid}": warning for host, uuid, warning in
                               Instance.objects.filter(compute__in=computes, disk_acknowledged=False).exclude(disk_warning="").values_list(
                                   "compute_id", "uuid", "disk_warning")}
-        rest = powersave.closing(Instance.objects.filter(compute__in=computes, is_template=False))
-        result["rests"] = {f"{vm.compute_id}:{vm.uuid}": powersave.told(rest[vm.pk]) for vm in Instance.objects.filter(pk__in=rest)}
         result["differs"] = [f"{host}:{uuid}" for host, uuid in Instance.objects.filter(
             compute__in=computes, config_differs=True).values_list("compute_id", "uuid")]
     if request.GET.get("counts") == "1":
@@ -630,14 +620,9 @@ def _instance_page(request, pk, instance, compute, restart_context=None):
     # the redundancy group it is in, or was added to
     home = focus.named(instance.redundancy_group)[1] if answer and answer.outside else group_of(Cluster.of(compute), compute.pk) if follows else None
     restart_state = restart_copy.state(instance) if request.user.is_superuser and not instance.is_template and follows else []
-    power_groups = [row for row in powersave.groups_of(Cluster.of(compute)) if scope_of(row) == "instances" or row.pk == instance.power_group_id] if (
-        request.user.is_superuser and not instance.is_template) else []
     return render(request, "instance.html", {
         "home_name": home["name"] if home else "", "home_hosts": {pk for side in home["sides"] for pk in side["hosts"]} if home else set(),
-        "power_astray": instance.power_group_id is not None and request.user.is_superuser and instance.power_group_id not in {row.pk for row in power_groups},
-        "power_by": told(instance.power_group) if power_groups and instance.power_group and scope_of(instance.power_group) != "instances" else "",
-        "power_groups": power_groups, "power_shut": powersave.closing([instance]).get(instance.pk),
-        "power_url": powersave.address(power_groups[0].cluster) if power_groups else "", "profile": profile, "cloud_text": cloud_text,
+        "profile": profile, "cloud_text": cloud_text,
         "cloud_templates": templates, "cloud_texts": {row.pk: cloudinit.fill(row.data, instance.name, instance.name) for row in templates},
         "show_snapshot_warning": show_snapshot_warning,
         "agent_issue": agent_issue,
@@ -1446,25 +1431,6 @@ def set_remote_restart(request, pk):
             focus.set_restart(request, [instance], focus.CHOICES[choice], **focus.own_answers(request.POST, instance))
         except ValidationError as error:
             messages.error(request, " ".join(error.messages))
-    return _back(request, pk, "options")
-
-
-@superuser_only
-@require_POST
-def set_power_group(request, pk):
-    """The quiet time of the VM (computes.powersave)."""
-    instance, key = get_instance(request.user, pk), request.POST.get("power_group", "")
-    group = next((row for row in PowerGroup.objects.filter(cluster=Cluster.of(instance.compute), removed=False) if str(row.pk) == key), None)
-    if key and str(instance.power_group_id) == key:
-        pass  # as it was, also where it is of another cluster
-    elif key and group is None or instance.is_template:
-        messages.error(request, _("Choose a power saving group of the VM's cluster."))
-    elif by_itself := next((row for row in (group, instance.power_group) if row and not row.removed and scope_of(row) != "instances" and not (row != group and group)), None):
-        messages.error(request, _("The power saving group %(group)s chooses its VMs by itself (%(whom)s). Change that in the group.") % {"group": by_itself.name, "whom": told(by_itself)})
-    elif instance.power_group_id != (group and group.pk):
-        with audit_vm(request, instance, f"power saving group: {group.name if group else 'none'}"):
-            Instance.objects.filter(pk=instance.pk).update(power_group=group)
-        messages.success(request, _("Power saving group saved."))
     return _back(request, pk, "options")
 
 

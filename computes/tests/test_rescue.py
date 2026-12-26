@@ -17,14 +17,14 @@ from computes import availability, bmc, elsewhere, focus, frozen, lost, redundan
 from computes.apart import Apart, broken, neighbours
 from computes.balance import propose, spread
 from computes.failover import Where, behaviour
-from computes.models import Cluster, Compute, Loss, PowerGroup, Tag
+from computes.models import Cluster, Compute, Loss, Tag
 from instances import restart_copy
 from instances.models import HostSample, Instance, LostStart, SavedConfig
 from instances.jobs import refuse_place
 from operations import heartbeat
 from molnheim.common_tags import redundancy_choice
 from operations.jobs import get_kind
-from operations.models import Claim, Operation
+from operations.models import Operation
 from power.models import HostPower, StartOrder
 from vrtManager.util import OperationError
 
@@ -742,26 +742,6 @@ class LostHostTests(Fixture):
         self.pool(room=False, sides=[{"hosts": [self.a.pk, self.b.pk]}])  # it is in none
         with patch("computes.rescue.lost.lost_since", side_effect=lambda host: timezone.now() - timedelta(minutes=5) if host.pk in self.down else None):
             self.assertEqual(self.queued().get("web"), self.b.pk)
-
-    def test_one_shut_down_to_save_power_is_started_too(self):
-        HostPower.objects.filter(compute=self.a).update(running=["u-web"])
-        saving = PowerGroup.objects.create(cluster=self.cluster, name="Nights", weekdays="", resting={
-            "until": (timezone.now() - timedelta(minutes=2)).isoformat(), "at": timezone.now().isoformat(), "vms": {"u-db": {"is": "off", "tries": 0, "op": ""}}})
-        self.assertEqual(set(self.queued()), {"web", "db"})
-        # so it is hours after the host was lost, and nothing that ran is taken up again then
-        Operation.objects.all().delete()
-        Claim.objects.all().delete()
-        Compute.objects.filter(pk=self.a.pk).update(rescue={}, maintenance_since=None)
-        self.enterContext(patch("computes.rescue.lost.lost_since", side_effect=lambda host: self.sample.at if host.pk == self.a.pk else None))
-        self.sample.at = timezone.now() - timedelta(hours=9)
-        self.written = 0
-        self.assertEqual(set(self.queued()), {"db"})
-        Operation.objects.all().delete()
-        Claim.objects.all().delete()
-        Compute.objects.filter(pk=self.a.pk).update(rescue={}, maintenance_since=None)
-        saving.resting["until"] = (timezone.now() - timedelta(hours=2)).isoformat()
-        saving.save()
-        self.assertEqual(self.queued(), {})
 
     def test_the_start_order(self):
         StartOrder.objects.create(instance=self.vms["db"], place=1, wait=60)

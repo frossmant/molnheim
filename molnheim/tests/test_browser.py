@@ -124,9 +124,9 @@ class BrowserTests(StaticLiveServerTestCase):
         return [reverse("index"), reverse("index") + "?host=all", reverse("instances:index"), vm, vm + "#graphics", vm + "#disks", vm + "#processor", vm + "#network",
                 reverse("instances:compare") + f"?vm={self.vm.pk}", reverse("instances:index") + "?new=1",
                 reverse("computes"), reverse("computes") + scope, reverse("overview", args=[self.host.pk]), reverse("storages", args=[self.host.pk]),
-                reverse("networks", args=[self.host.pk]), reverse("instances:create_instance_select_type", args=[self.host.pk]) + "?machine=1", reverse("balance") + scope, reverse("availability") + scope, reverse("protection") + scope, reverse("instances:protection", args=[self.vm.pk]),
+                reverse("networks", args=[self.host.pk]), reverse("instances:create_instance_select_type", args=[self.host.pk]) + "?machine=1", reverse("balance") + scope, reverse("availability") + scope, reverse("protection") + scope, reverse("cover_add", args=[Cluster.objects.get(name="Main").pk, "backup"]) + f"?vm={self.vm.pk}", reverse("instances:protection", args=[self.vm.pk]),
                 reverse("cluster_new"), reverse("host_failure", args=[self.host.pk]), *(reverse(name, args=[Cluster.objects.get(name="Main").pk]) for name in (
-                    "cluster_redundancy", "redundancy_others", "restart_rule", "keep_apart", "auto_balance", "power_group")), reverse("power_groups") + scope, reverse("services"),
+                    "cluster_redundancy", "redundancy_others", "restart_rule", "keep_apart", "auto_balance")), reverse("services"),
                 reverse("attention"), reverse("tuning"), *(reverse("forecast", args=[kind]) for kind in ("processors", "memory", "storage", "network", "vms", "vm-processors", "vm-memory", "vm-storage", "vm-network")), reverse("forecast", args=["vm-storage"]) + f"?vm={self.vm.pk}", reverse("operations:week"), reverse("instances:wastebasket"),
                 reverse("network_map") + scope, reverse("health_rules"), reverse("health_rule_new"), reverse("notify:sent"), reverse("operations:jobs"),
                 reverse("vmbackups:index"), reverse("vmbackups:index") + "?tab=runs", reverse("vmbackups:index") + "?tab=all", reverse("vmbackups:policies"), reverse("vmbackups:policy", args=[self.policy.pk]),
@@ -796,6 +796,29 @@ class BrowserTests(StaticLiveServerTestCase):
                 continue
         page.wait_for_load_state()
         self.assertFalse(page.is_visible("#vm-panel"))
+        self.assertEqual(page.problems, [])
+
+    def test_the_start_order_is_dragged(self):
+        from power.models import StartOrder
+
+        made = [Instance.objects.create(compute=self.host, name=name, uuid=f"order-{name}") for name in ("one", "six", "two", "four")]
+        for vm, place in zip(made, (1, 2, 2, 3)):
+            StartOrder.objects.create(instance=vm, place=place)
+        page = self.open("light")
+        page.goto(self.live_server_url + reverse("availability") + "?customer=Example&site=Site&cluster=Main#order")
+        rows = page.locator("#start-order [data-order] > li")
+        said = lambda: rows.evaluate_all("rows => rows.map(row => row.dataset.vm + row.querySelector('[data-number]').textContent)")
+        self.assertEqual(said(), ["one1", "six2", "two2", "four3"])
+        page.locator("li[data-vm=four] .so-grip").drag_to(page.locator("li[data-vm=one] .so-grip"), target_position={"x": 2, "y": 1})
+        self.assertEqual(said(), ["four1", "one2", "six3", "two3"])
+        page.locator("li[data-vm=six] [data-step='-1']").click()  # the first of two that start together: the other stays behind
+        self.assertEqual(said(), ["four1", "six2", "one3", "two4"])
+        page.locator("li[data-vm=two] .so-more summary").click()
+        page.locator("li[data-vm=two] [data-together]").check()
+        self.assertEqual(said(), ["four1", "six2", "one3", "two3"])
+        page.locator("#start-order .save-bar button").click()
+        page.wait_for_load_state()
+        self.assertEqual(dict(StartOrder.objects.values_list("instance__name", "place")), {"four": 1, "six": 2, "one": 3, "two": 3})
         self.assertEqual(page.problems, [])
 
     def test_a_vms_settings_open_beside_the_health_page(self):

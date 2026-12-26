@@ -500,12 +500,6 @@
                         {% if restart_state %}<ul class="list-unstyled small mt-2 mb-0" id="restart-state">{% for good, text in restart_state %}<li class="{% if good == False %}text-warning-emphasis{% endif %}">{% if good %}{% bs_icon 'check-circle' %}{% else %}{% bs_icon 'exclamation-triangle' %}{% endif %} {{ text }}</li>{% endfor %}</ul>{% endif %}
                         <button type="submit" class="btn btn-sm btn-primary mt-2">{% trans "Save" %}</button>
                     </form>{% endif %}
-                    {% if power_groups or power_astray %}<form class="border-top mt-3 pt-3" action="{% url 'instances:set_power_group' instance.id %}" method="post" data-part>{% csrf_token %}
-                        <label class="form-label" for="power-group">{% trans "Power saving group" %}</label>
-                        <select class="form-select" name="power_group" id="power-group" aria-describedby="power-group-help"><option value="">{% trans "None" %}</option>{% if power_astray %}<option value="{{ instance.power_group_id }}" selected>{% blocktrans with name=instance.power_group.name cluster=instance.power_group.cluster.name %}{{ name }}, of the cluster {{ cluster }}: not in use here{% endblocktrans %}</option>{% endif %}{% for row in power_groups %}<option value="{{ row.pk }}"{% if row.pk == instance.power_group_id %} selected{% endif %}>{{ row.name }} · {{ row.starts }}–{{ row.ends }}</option>{% endfor %}</select>
-                        <p class="small text-body-secondary mb-0 mt-1" id="power-group-help">{% trans "The VM is shut down at the quiet time of its group, and started again afterwards." %} {% if power_by %}{% blocktrans with name=instance.power_group.name whom=power_by %}{{ name }} chooses its VMs by itself ({{ whom }}): put the VM in another group, or change that one.{% endblocktrans %} {% endif %}{% if power_url %}<a href="{{ power_url }}">{% trans "Power saving groups" %}</a>{% endif %}</p>
-                        <button type="submit" class="btn btn-sm btn-primary mt-2">{% trans "Save" %}</button>
-                    </form>{% endif %}
                     <form class="border-top mt-3 pt-3" action="{% url 'instances:set_protected' instance.id %}" method="post" data-part>{% csrf_token %}
                         <div class="form-check form-switch mb-1">
                             <input class="form-check-input" type="checkbox" role="switch" name="protected" value="True" id="protected" aria-describedby="protected-help"

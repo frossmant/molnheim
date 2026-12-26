@@ -1,3 +1,0 @@
-{# the VMs of the cluster, each to be ticked (power_group.html) #}
-{% load i18n %}<div class="rg-vms">{% for host in hosts %}<div><h3>{{ host.name }}</h3>{% for vm in host.guests %}<label><input class="form-check-input mt-0" type="checkbox" name="vm" value="{{ vm.pk }}"{% if vm.chosen %} checked{% endif %}><span>{{ vm.name }}</span><span>{% if vm.elsewhere_in %}{% blocktrans with name=vm.elsewhere_in.name %}in {{ name }} now{% endblocktrans %}{% endif %}</span></label>{% empty %}<p class="form-text px-3 my-2">{% trans "No virtual machines." %}</p>{% endfor %}</div>{% endfor %}</div>
-<p class="form-text">{% trans "A VM is in one group at a time: one that you add here leaves its other group." %}</p>

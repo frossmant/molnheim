@@ -21,7 +21,7 @@
                 <div><dt>{% trans "Disks" %}</dt><dd>{% for disk in instance.disks %}{{ disk.dev }} {{ disk.size|binary_size }}{% if not forloop.last %} · {% endif %}{% empty %}{% trans "None" %}{% endfor %}</dd></div>
                 {% if not instance.is_template %}{% if can_see_details %}<div><dt>{% trans "Last backup" %}</dt><dd>{% if last_backup %}{{ last_backup|when }}{% else %}{% trans "None" %}{% endif %}</dd></div>{% endif %}
                 {% if request.user.is_superuser %}<div><dt>{% trans "Redundancy group" %}</dt><dd>{% if group and restart_answer.on %}<a href="#options">{{ group.name }}</a>{% elif group %}<a href="#options">{% trans "None" %}</a>{% else %}{% trans "None" %}{% endif %}</dd></div>
-                {% if power_groups %}<div><dt>{% trans "Power saving group" %}</dt><dd><a href="#options">{% if instance.power_group %}{{ instance.power_group.name }} · {{ instance.power_group.starts }}–{{ instance.power_group.ends }}{% else %}{% trans "None" %}{% endif %}</a></dd></div>{% endif %}{% endif %}{% endif %}
+{% endif %}{% endif %}
             </dl>
             </div>
             {% if show_screen %}

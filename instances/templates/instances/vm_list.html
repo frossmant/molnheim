@@ -19,7 +19,6 @@
                     <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false"><i class="bi bi-funnel" aria-hidden="true"></i> {% trans "Filter" %} <span class="badge text-bg-primary" data-filters-on hidden></span></button>
                     <div class="dropdown-menu p-3">
                         {% if restart_states %}<label class="form-label small d-block mb-3">{% trans "Redundancy" %}<select class="form-select form-select-sm mt-1" id="restart-filter"><option value="">{% trans "All" %}</option>{% for value, name in restart_states %}<option value="{{ value }}">{{ name }}</option>{% endfor %}</select></label>{% endif %}
-                        {% if power_groups %}<label class="form-label small d-block mb-3">{% trans "Power saving group" %}<select class="form-select form-select-sm mt-1" id="power-filter"><option value="">{% trans "All" %}</option>{% for group in power_groups %}<option value="{{ group.pk }}">{{ group.name }}</option>{% endfor %}</select></label>{% endif %}
                         <button hidden type="button" class="btn btn-sm btn-outline-secondary w-100" id="favorites" aria-pressed="false" data-user="{{ request.user.pk }}"><i class="bi bi-star-fill" aria-hidden="true"></i> <span>{% trans "Only favorites" %}</span></button>
                     </div>
                 </div>

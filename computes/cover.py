@@ -1,22 +1,29 @@
-"""What each VM is protected by, side by side: backups, snapshots, its redundancy group, its place in the start order and its power saving group. A page of a
+"""What each VM is protected by, side by side: backups, snapshots, its redundancy group and its place in the start order. A page of a
 cluster and one of a VM; each part is set where it always was, and is only told of here."""
+from django.contrib import messages
+from django.core.exceptions import ValidationError
+from django.db import transaction
 from django.http import Http404
-from django.shortcuts import render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
-from django.utils.html import format_html
+from django.utils.http import urlencode
 from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
 from django.views.decorators.cache import never_cache
-from django.views.decorators.http import require_GET
+from django.views.decorators.http import require_GET, require_http_methods
 
 from admin.decorators import superuser_only
+from instances.chosen import scope_of
 from instances.models import Instance, SnapshotPolicy
+from logs.audit import audit
+from power.models import StartOrder
 
-from . import availability, focus, powersave
+from . import availability, focus
 from .failover import group_of
 from .models import Cluster
 
 GOOD, LOOK, BAD, NONE = "good", "look", "bad", "none"
-SHOWN = ("gaps", "backup", "snapshots", "redundancy", "order", "power")
+SHOWN = ("gaps", "backup", "snapshots", "redundancy", "order")
 
 
 def _schedules(model, wanted):
@@ -31,20 +38,19 @@ def _schedules(model, wanted):
 def _backup(row, policies, anywhere):
     from molnheim.common_tags import when
 
-    names = ", ".join(policy.name for policy in policies)
+    names = [policy.name for policy in policies]
     if row.point is None:
         if not anywhere:
-            return NONE, _("Not set up"), _("Nothing is backed up yet: there is no backup target.")
-        return (LOOK, _("None yet"), names) if policies else (BAD, _("None"), _("No schedule backs it up."))
+            return NONE, _("Not set up"), _("Nothing is backed up yet: there is no backup target."), []
+        return (LOOK, _("None yet"), "", names) if policies else (BAD, _("None"), _("No schedule backs it up."), [])
     taken = when(row.point.created_at)
     if row.overdue:
-        return LOOK, _("Overdue"), format_html("{} {}{}", _("Last one:"), taken, f" · {names}" if names else "")
-    return (GOOD, taken, names) if policies else (LOOK, taken, _("No schedule: the next one is by hand."))
+        return LOOK, _("Overdue"), taken, names
+    return (GOOD, taken, "", names) if policies else (LOOK, taken, _("No schedule: the next one is by hand."), [])
 
 
 def rows(vms, cluster):
-    """The VMs, all of the cluster, with cover: {backup, snapshots, redundancy, order, power}, each (state, what it is in a word or two, more of it)."""
-    from power.models import StartOrder
+    """The VMs, all of the cluster, with cover: {backup, snapshots, redundancy, order}, each (state, what it is in a word or two, more of it, the schedules)."""
     from vmbackups.models import BackupPolicy, BackupTarget
     from vmbackups.utils import pending_deletes
     from vmbackups.views import protection
@@ -56,26 +62,25 @@ def rows(vms, cluster):
                                                    deleting=pending_deletes())["coverage"]}
     standing = availability.standing(vms)
     order = {row.instance_id: row for row in StartOrder.objects.filter(instance__in=keys)}
-    groups = {group.pk: group for group in powersave.groups_of(cluster)}
     homes = {host.pk: group["name"] for host in {vm.compute for vm in vms} if (group := group_of(cluster, host.pk))}
     for vm in vms:
-        stands, place, quiet = standing.get(vm.pk), order.get(vm.pk), groups.get(vm.power_group_id)
+        stands, place = standing.get(vm.pk), order.get(vm.pk)
         home = homes.get(vm.compute_id, "")
         redundant = {availability.READY: (GOOD, home), availability.LOOK: (LOOK, _("It would not start on another host now.")),
                      availability.STAYS: (NONE, "")}.get(stands, (NONE, "" if home else _("Its host is in no redundancy group.")))
         vm.cover = {
             "backup": _backup(latest[vm.pk], backups.get(vm.pk, []), anywhere),
-            "snapshots": (GOOD, _("Scheduled"), ", ".join(policy.name for policy in snapshots[vm.pk])) if vm.pk in snapshots else (NONE, _("None"), ""),
-            "redundancy": (redundant[0], availability.called(stands or availability.OFF), redundant[1]),
-            "order": (GOOD, _("Number %(number)s") % {"number": place.place}, "") if place else (NONE, _("No number"), _("It is not started by the panel when its host has restarted.")),
-            "power": (GOOD, quiet.name, f"{quiet.starts}–{quiet.ends}" if quiet.enabled else _("The group is off")) if quiet else (NONE, _("Always on"), ""),
+            "snapshots": (GOOD, _("Scheduled"), "", [policy.name for policy in snapshots[vm.pk]]) if vm.pk in snapshots else (NONE, _("None"), "", []),
+            "redundancy": (redundant[0], availability.called(stands or availability.OFF), redundant[1], []),
+            "order": (GOOD, _("Number %(number)s") % {"number": place.place}, "", []) if place else (NONE, _("No number"), _("It is not started by the panel when its host has restarted."), []),
         }
+        vm.schedules = {"backup": backups.get(vm.pk, []), "snapshots": snapshots.get(vm.pk, [])}
         vm.gaps = [key for key, part in vm.cover.items() if part[0] in (LOOK, BAD)]
     return vms
 
 
 def _titles():
-    return {"backup": _("Backups"), "snapshots": _("Snapshots"), "redundancy": _("Redundancy"), "order": _("Start order"), "power": _("Power saving")}
+    return {"backup": _("Backups"), "snapshots": _("Snapshots"), "redundancy": _("Redundancy"), "order": _("Start order")}
 
 
 @never_cache
@@ -88,11 +93,11 @@ def page(request):
     lacking = {"gaps": [vm for vm in vms if vm.gaps], **{key: [vm for vm in vms if vm.cover[key][0] != GOOD] for key in titles}}
     show = show if show in SHOWN else ""
     labels = {"gaps": _("Look at these"), "backup": _("Without a good backup"), "snapshots": _("Without snapshots"), "redundancy": _("Not redundant"),
-              "order": _("Without a number"), "power": _("Always on")}
+              "order": _("Without a number")}
     return render(request, "computes/cover.html", {
-        **navigation, "cluster": cluster, "all": len(vms), "show": show, "titles": titles.values(),
+        **navigation, "cluster": cluster, "kinds": KINDS.items(), "show": show, "titles": titles.values(),
         "rows": [(vm, [(title, *vm.cover[key]) for key, title in titles.items()]) for vm in (lacking[show] if show else vms)],
-        "choices": [("", _("All"), len(vms)), *((key, labels[key], len(found)) for key, found in lacking.items() if found or key == show)]})
+        "choices": [("", _("All"), len(vms)), *((key, labels[key], len(found)) for key, found in lacking.items() if (found and (key == "gaps" or found != lacking["gaps"])) or key == show)]})
 
 
 @never_cache
@@ -100,16 +105,69 @@ def page(request):
 @require_GET
 def of_vm(request, pk):
     """The same of one VM, at the side of its page, each part with where it is set."""
-    from django.shortcuts import get_object_or_404
-
     vm = get_object_or_404(Instance.objects.select_related("compute"), pk=pk)
     cluster = Cluster.of(vm.compute)
     if vm.is_template or cluster is None:
         raise Http404
     rows([vm], cluster)
-    place = powersave.address(cluster).partition("?")[2]
-    where = {"backup": (reverse("vmbackups:policies"), _("Backup schedules")), "snapshots": (reverse("instances:snapshot_schedules"), _("Snapshot schedules")),
-             "redundancy": (reverse("instances:instance", args=[vm.pk]) + "#options", _("Settings of the VM")),
-             "order": (reverse("availability") + f"?{place}#order", _("Start order")), "power": (powersave.address(cluster), _("Power saving groups"))}
-    return render(request, "computes/cover_vm.html", {"vm": vm, "parts": [(title, *vm.cover[key], *where[key]) for key, title in _titles().items()],
+    place = urlencode({"site": cluster.datacenter, "customer": cluster.customer, "cluster": cluster.name})
+
+    def schedule(key, page, new, label):  # the one it has; of several, or none, where they are made
+        found = vm.schedules[key]
+        return [(reverse(page, args=[policy.pk]), policy.name, False) for policy in found] or [(reverse(new) + f"?vm={vm.pk}", label, False)]
+
+    where = {"backup": schedule("backup", "vmbackups:policy", "vmbackups:policy_new", _("New backup schedule")),
+             "snapshots": schedule("snapshots", "instances:snapshot_schedule", "instances:snapshot_schedule_new", _("New snapshot schedule")),
+             "redundancy": [(reverse("instances:instance", args=[vm.pk]) + "#options", _("Settings of the VM"), True)],
+             "order": [(reverse("availability") + f"?{place}#order", _("Start order"), True)] if vm.cover["order"][0] == GOOD else
+                      [(reverse("cover_add", args=[cluster.pk, "order"]) + f"?vm={vm.pk}", _("Give it a number"), False)]}
+    return render(request, "computes/cover_vm.html", {"vm": vm, "parts": [(title, *vm.cover[key][:3], where[key]) for key, title in _titles().items()],
                                                       "cluster_url": reverse("protection") + "?" + place})
+
+
+KINDS = {"backup": gettext_lazy("Add to a backup schedule"), "snapshots": gettext_lazy("Add to a snapshot schedule"), "order": gettext_lazy("Give a start number")}
+
+
+@never_cache
+@superuser_only
+@require_http_methods(["GET", "POST"])
+def add(request, pk, kind):
+    """Several VMs of the cluster added to a schedule that names its VMs, or to a new one, or to the start order: at the side of the page."""
+    from power.views import append
+    from vmbackups.forms import check_hosts
+    from vmbackups.models import BackupPolicy
+
+    cluster = get_object_or_404(Cluster, pk=pk)
+    if kind not in KINDS:
+        raise Http404
+    asked = [key for key in getattr(request, request.method).getlist("vm") if key.isdecimal() and len(key) <= 18]
+    vms = list(Instance.objects.filter(pk__in=asked, compute__in=focus.members(cluster), is_template=False).select_related("compute").order_by("name"))
+    if not vms:
+        raise Http404
+    back = redirect(reverse("protection") + "?" + urlencode({"site": cluster.datacenter, "customer": cluster.customer, "cluster": cluster.name}))
+    model, new = {"backup": (BackupPolicy, "vmbackups:policy_new"), "snapshots": (SnapshotPolicy, "instances:snapshot_schedule_new")}.get(kind, (None, ""))
+    policies = [policy for policy in model.objects.order_by("name") if scope_of(policy) == "instances"] if model else []
+    names, wrong = ", ".join(vm.name for vm in vms), ""
+    if request.method == "POST" and kind == "order":
+        with audit(request, None, "Start order", f"add {names}"[:800]), transaction.atomic():
+            append([vm for vm in vms if not StartOrder.objects.filter(instance=vm).exists()])
+        messages.success(request, _("Saved."))
+        return back
+    if request.method == "POST":
+        if request.POST.get("schedule") == "new":
+            return redirect(reverse(new) + "?" + urlencode({"vm": [vm.pk for vm in vms]}, doseq=True))
+        policy = next((policy for policy in policies if str(policy.pk) == request.POST.get("schedule")), None)
+        try:
+            if policy is None:
+                raise ValidationError(_("Choose a schedule."))
+            if kind == "backup":
+                check_hosts(policy.target, {vm.compute for vm in vms})
+        except ValidationError as error:
+            wrong = " ".join(error.messages)
+        else:
+            with audit(request, None, f"{'Backup' if kind == 'backup' else 'Snapshot'} schedule {policy.name}", f"add {names}"[:800]), transaction.atomic():
+                policy.instances.add(*vms)
+                model.objects.filter(pk=policy.pk).update(owner=request.user)  # as who saves it: its jobs run as that administrator
+            messages.success(request, _("Added to %(name)s.") % {"name": policy.name})
+            return back
+    return render(request, "computes/cover_add.html", {"kind": kind, "title": KINDS[kind], "vms": vms, "policies": policies, "wrong": wrong})

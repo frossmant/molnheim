@@ -1,21 +1,20 @@
 import json
-from datetime import time, timedelta
+from datetime import time
 
 from django.contrib.auth.models import User
 from django.test import TestCase
 from django.urls import reverse
-from django.utils import timezone
 
-from computes import cover, powersave
-from computes.models import Cluster, Compute, PowerGroup
+from computes import cover
+from computes.models import Cluster, Compute, Tag
 from instances import chosen
-from instances.models import Instance, PowerSchedule, SnapshotPolicy
+from instances.models import Instance, SnapshotPolicy
 from power.models import StartOrder
 from vmbackups.models import BackupPolicy, BackupTarget
 
 
 class ChosenTests(TestCase):
-    """Which VMs a schedule or a power saving group is for, and what the pages tell of it."""
+    """Which VMs a schedule is for, and what the pages tell of it."""
 
     def setUp(self):
         self.boss = User.objects.create_superuser("boss", "b@example.com", "pw")
@@ -64,36 +63,6 @@ class ChosenTests(TestCase):
         policy.refresh_from_db()
         self.assertEqual(policy.vm_groups, [[self.cluster.pk, "Store / Data"], [self.cluster.pk + 1, "Shop"]])
 
-    def test_a_power_saving_group_by_vm_group(self):
-        url = reverse("power_group", args=[self.cluster.pk])
-        data = {"name": "Nights", "enabled": "on", "starts": "22:00", "ends": "06:00", "day": ["0"]}
-        hand = PowerGroup.objects.create(cluster=self.cluster, name="Hand")
-        Instance.objects.filter(pk=self.db.pk).update(power_group=hand)
-        PowerSchedule.objects.create(instance=self.web, owner=self.boss, action="shutdown", due=timezone.now() + timedelta(hours=1), daily=True, uuid="web")
-        page = self.client.get(reverse("power_groups") + self.scope)
-        self.assertContains(page, "own-schedules")
-        self.assertRedirects(self.client.post(url, {**data, "scope": "group", "vm_groups": [json.dumps(self.shop[0])]}), powersave.address(self.cluster))
-        group = PowerGroup.objects.get(name="Nights")
-        self.assertEqual(self.names(group.vms.all()), ["web"])  # the other stays where it was put by hand
-        self.assertFalse(PowerSchedule.objects.exists())  # it is replaced
-        Instance.objects.filter(pk=self.web.pk).update(vm_group="")
-        Instance.objects.filter(pk=self.db.pk).update(power_group=None)
-        powersave.sync()
-        self.assertEqual(self.names(group.vms.all()), ["db"])
-        self.assertContains(self.client.get(reverse("power_groups") + self.scope), "VM groups: Shop")
-        for vm, key in ((self.web, group.pk), (self.db, "")):  # it chooses its VMs itself
-            self.client.post(reverse("instances:set_power_group", args=[vm.pk]), {"power_group": key})
-        self.assertEqual(self.names(group.vms.all()), ["db"])
-        self.client.post(reverse("instances:set_power_group", args=[self.db.pk]), {"power_group": hand.pk})
-        powersave.sync()
-        self.assertEqual(self.names(group.vms.all()), [])
-
-    def test_only_restarts_repeat_every_day(self):
-        due = (timezone.now() + timedelta(days=1)).strftime("%Y-%m-%dT%H:%M")
-        for power, daily, made in (("shutdown", True, 0), ("shutdown", False, 1), ("restart", True, 2)):
-            self.client.post(reverse("instances:manage", args=[self.web.pk]), {"action": "schedule", "power": power, "due": due, **({"daily": "on"} if daily else {})})
-            self.assertEqual(PowerSchedule.objects.count(), made, (power, daily))
-
     def test_the_start_order_is_at_the_cluster(self):
         page = self.client.get(reverse("availability") + self.scope)
         self.assertContains(page, "add-vms")
@@ -106,8 +75,40 @@ class ChosenTests(TestCase):
         self.policy(vm_groups=self.shop)
         StartOrder.objects.create(instance=self.web, place=4)
         vms = {vm.name: vm for vm in cover.rows(list(Instance.objects.select_related("compute")), self.cluster)}
-        self.assertEqual([vms["web"].cover[key][0] for key in ("backup", "snapshots", "redundancy", "order", "power")], ["look", "none", "none", "good", "none"])
+        self.assertEqual([vms["web"].cover[key][0] for key in ("backup", "snapshots", "redundancy", "order")], ["look", "none", "none", "good"])
         self.assertEqual((vms["other"].cover["backup"][0], vms["other"].gaps), ("bad", ["backup"]))
         page = self.client.get(reverse("protection") + self.scope + "&show=order")
         self.assertEqual(self.names(vm for vm, _parts in page.context["rows"]), ["db", "other"])
         self.assertContains(self.client.get(reverse("instances:protection", args=[self.web.pk])), "Number 4")
+
+    def test_what_a_choice_is_now(self):
+        url = reverse("instances:chosen_vms")
+        tag = Tag.objects.create(name="prod")
+        self.web.tags.add(tag)
+        for query, text in (({"scope": "group", "vm_groups": json.dumps(self.shop[0])}, "2 VMs now: db, web"), ({"scope": "tag", "tag": tag.pk}, "1 VM now: web"),
+                            ({"scope": "compute", "compute": self.host.pk}, "3 VMs now: db, other, web"), ({"scope": "group", "vm_groups": "[1"}, ""),
+                            ({"scope": "tag", "tag": "x"}, ""), ({"scope": "tag", "tag": 999}, "No VM now."), ({}, "")):
+            with self.subTest(query=query):
+                self.assertEqual(self.client.get(url, query).json(), {"text": text})
+        self.client.force_login(User.objects.create_user("u"))
+        self.assertNotEqual(self.client.get(url).status_code, 200)
+
+    def test_several_vms_are_added_from_the_protection_page(self):
+        policy = self.policy()
+        self.policy_of_group = BackupPolicy.objects.create(name="All", target=self.target, time=time(1), keep=3, vm_groups=self.shop)
+        url = lambda kind: reverse("cover_add", args=[self.cluster.pk, kind])
+        both = [self.web.pk, self.db.pk]
+        page = self.client.get(url("backup"), {"vm": both})
+        self.assertEqual([row.name for row in page.context["policies"]], ["Nightly"])
+        self.assertContains(self.client.post(url("backup"), {"vm": both, "schedule": policy.pk}), "has no storage pool on h1")
+        self.assertContains(self.client.post(url("backup"), {"vm": both, "schedule": self.policy_of_group.pk}), "Choose a schedule.")
+        self.assertRedirects(self.client.post(url("backup"), {"vm": both, "schedule": "new"}), reverse("vmbackups:policy_new") + f"?vm={self.db.pk}&vm={self.web.pk}")
+        made = SnapshotPolicy.objects.create(name="S", time=time(2))
+        self.assertRedirects(self.client.post(url("snapshots"), {"vm": both, "schedule": made.pk}), reverse("protection") + self.scope)
+        self.assertEqual((self.names(made.vms()), SnapshotPolicy.objects.get().owner), (["db", "web"], self.boss))
+        StartOrder.objects.create(instance=self.web, place=4)
+        self.client.post(url("order"), {"vm": [*both, self.other.pk]})
+        self.assertEqual(dict(StartOrder.objects.values_list("instance__name", "place")), {"web": 4, "db": 5, "other": 6})
+        for wrong in (url("backup"), url("x") + f"?vm={self.web.pk}", url("order") + "?vm=999"):
+            self.assertEqual(self.client.get(wrong).status_code, 404, wrong)
+        self.assertContains(self.client.get(reverse("instances:protection", args=[self.other.pk])), reverse("vmbackups:policy_new") + f"?vm={self.other.pk}")

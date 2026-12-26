@@ -13,8 +13,6 @@ from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 from admin.decorators import superuser_only
 from instances import cloudinit
-from computes import powersave
-from computes.models import Cluster
 from instances.chosen import covering
 from instances.models import PowerSchedule, SnapshotPolicy, VMProfile
 from instances.snapshot_review import snapshot_tree
@@ -117,12 +115,6 @@ def manage(request, pk, *, native=False):
             power = request.POST.get("power")
             if vm.is_template or power not in ("start", "shutdown", "reboot", "restart"):
                 raise PermissionDenied
-            daily = "daily" in request.POST
-            if daily and power in ("start", "shutdown"):  # that is for a power saving group
-                if native:
-                    return JsonResponse({"daily": _("Use a power saving group to shut a VM down every day and start it again.")}, status=400)
-                messages.error(request, _("Use a power saving group to shut a VM down every day and start it again."))
-                return saved()
             due = due_time(request.POST.get("due", ""))
             if due is None:
                 if native:
@@ -131,7 +123,7 @@ def manage(request, pk, *, native=False):
                 return saved()
             with audit_vm(request, vm, "schedule " + power):
                 PowerSchedule.objects.get_or_create(instance=vm, owner=request.user, uuid=vm.uuid,
-                                                    due=due, action=power, defaults={"daily": daily})
+                                                    due=due, action=power, defaults={"daily": "daily" in request.POST})
             return saved()
         else:
             return HttpResponseBadRequest()
@@ -159,6 +151,6 @@ def scheduled(request, pk):
     if vm.is_template:
         raise Http404
     return render(request, "instances/scheduled.html", {
-        "vm": vm, "power_url": powersave.address(cluster) if (cluster := Cluster.of(vm.compute)) else "", "schedules": PowerSchedule.objects.filter(instance=vm).order_by("due"),
+        "vm": vm, "schedules": PowerSchedule.objects.filter(instance=vm).order_by("due"),
         "snapshots": covering(SnapshotPolicy, vm),
         "backups": covering(BackupPolicy, vm)})

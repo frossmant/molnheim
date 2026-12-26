@@ -4,17 +4,18 @@
 
 ### Fixes
 
-- Protection, for a cluster and for a VM: backups, snapshots, redundancy, start order and power saving side by side, and what is lacking.
-- Backup schedules, snapshot schedules and power saving groups choose VMs in the same way: single ones, a VM group, a tag or a host. New VMs in the VM group are included by themselves.
+- Power saving is taken out for now: the groups that shut VMs down at night are gone. What a group had shut down is started again after the update. Power cuts and UPSes are as before.
+- Add several VMs to a backup or snapshot schedule, or to the start order, from the Protection page.
+- A schedule's form tells which VMs a VM group, a tag or a host is now.
+- Drag the VMs of a host into their start order.
+- Protection, for a cluster and for a VM: backups, snapshots, redundancy and start order side by side, and what is lacking.
+- Backup schedules and snapshot schedules choose VMs in the same way: single ones, a VM group, a tag or a host. New VMs in the VM group are included by themselves.
 - The start order is on the Availability page of the cluster.
-- Daily starts and shutdowns belong to power saving groups. Those made on a VM before still run until a group replaces them.
 - Health has three parts: what to fix, how it is going, and rules.
 - VMs of a redundancy group with all VMs on its hosts are also missed when they are moved out of it.
 - A rule by tag says apart whether its VMs are redundant and whether the panel may move them.
-- Health lists VMs whose power saving group is of another cluster, where they are not shut down.
 - A VM belongs to the redundancy group it was added to, wherever it runs. Balancing keeps it on the hosts of its group, the migration form warns when it would leave them, and Health lists those that are outside.
 - Whether a VM is redundant, and whether the panel may move it, are two settings.
-- A redundant VM that was shut down to save power when its host was lost is started on another host when its quiet time is over.
 - A host of another redundancy group, or of none, that does not answer no longer keeps the VMs of a lost host off, as long as the group's other hosts reach each other.
 - See which hosts have no working BMC while you place them in a redundancy group.
 - A VM's own answer for a crash also counts when it is not redundant: it is started again on its host.
@@ -30,7 +31,6 @@
 - Choose the ISO file of a new VM, without choosing a CD-ROM drive first.
 - See when a disk is in no storage pool before you clone its VM, and get a clean file name for the copy.
 - The filters of the VM list are behind one button, those chosen show beside it, and a saved view keeps them.
-- See what a power saving group did in its last quiet time: how many VMs it shut down and started again, and those that did not go as planned.
 - See on the dashboard how many VMs are redundant and how many are shut down to save power.
 - Copy the UUID, IP and MAC addresses of a VM with a button.
 - Redundancy groups: add VMs to a group, and the panel starts them again when they crash or their host is lost. Choose for each group which hosts take over, whether room is always kept for its VMs, and what is done when something fails.
@@ -69,7 +69,6 @@
 - Set the mail server in the panel or in `.env`, without encryption, with STARTTLS or with TLS, and send a test.
 - Check a web page, a port or a certificate in a VM, and tell when it fails and when it is back.
 - Mail last month's usage report on the first of each month, and read it through the API.
-- Make power saving groups: VMs that are shut down at a quiet time, such as at night, and started again afterwards. A moon marks them in the inventory and the VM list.
 - Replace a host's changed key in its form, with the old and the new one side by side.
 - Import from VMware from the New VM menu and from a file in a storage pool.
 - Encrypt the stored passwords of hosts, BMCs, patch servers and notification targets.
@@ -79,7 +78,6 @@
 - Add a host without a terminal: its form has the command that lets the panel in, and shows the host's key to approve.
 - Check a file downloaded from an address against its checksum.
 - Import a VM from VMware: an OVA, an OVF or a VMDK.
-- Save power: shut hosts down at quiet times that the other hosts can do without, and switch them on again through their BMC.
 - Report what each organization's VMs had in a month, with prices of your own, as a table, on paper and as CSV.
 - Reach hosts over SSH only. Hosts added over TCP or TLS become SSH hosts, and libvirt passwords are no longer stored.
 - Set root's password and SSH keys of shut-off VMs over SSH. The gstfsd service is gone.

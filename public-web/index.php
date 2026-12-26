@@ -61,7 +61,7 @@ page_start('index.php', 'Molnheim: a web panel for KVM hosts', 'Molnheim is a se
       <p>The heatmap has a tile for each VM, darker the busier it is. Color it by CPU, memory, disk traffic or how fast its storage answers. Amber and red mean it is close to its limit.</p>
       <p>At the top you get the busiest VMs of all. Open an organization, a site or a cluster, and you get that one's.</p>
     </div>
-    <figure class="screen"><?= screenshot('heatmap', 'A heatmap of 55 virtual machines, a few of them red and amber', '(min-width: 62rem) 46rem, 94vw') ?></figure>
+    <figure class="screen"><?= screenshot('heatmap', 'A heatmap of 56 virtual machines, a few of them red and amber', '(min-width: 62rem) 46rem, 94vw') ?></figure>
   </div>
 </section>
 

@@ -18,7 +18,7 @@ from libvirt import VIR_ERR_NO_DOMAIN, libvirtError
 
 from computes.models import Cluster, Compute
 from instances import vmware
-from instances.jobs import CreateInstance
+from instances.jobs import CreateInstance, _new_disks
 from operations.jobs import Cancelled
 from vrtManager.util import OperationError
 
@@ -215,6 +215,7 @@ class JobTests(TestCase):
                          {"source_disks": ["d1.vmdk", "d2.vmdk"], "devices": [["disk", "sata"]], "net_model": "e1000e", "networks": "dmz", "memory": 6144,
                           "firmware": "UEFI", "listener_addr": "127.0.0.1", "import_pool": "vms"})
         json.dumps(vmware.ImportVMware().normalize(raw))
+        self.assertEqual(_new_disks(vmware.ImportVMware().normalize(raw)), {"vms": {"web": 7, "web-disk2": 5}})
         self.assertEqual((raw["vm_group"], raw["cluster_id"]), ("Web", Cluster.default().pk))
         for source in ("vms/x.qcow2", "vms/../a.ova", "no/web.ova", "vms/none.ova"):
             with self.subTest(source), self.assertRaises(OperationError):

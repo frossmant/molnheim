@@ -232,3 +232,20 @@ class PageTests(TestCase):
             self.assertEqual(self.client.get(reverse(f"notify:{name}", args=args)).status_code, 403)
         for name in ("test", "change"):
             self.assertEqual(self.client.post(reverse(f"notify:{name}", args=[target.pk])).status_code, 403)
+
+
+class NewEventsTests(TestCase):
+    def test_what_came_since_the_events_were_chosen(self):
+        self.client.force_login(get_user_model().objects.create_superuser("teller"))
+        before = [slug for slug in EVENTS if slug != "cluster.unready"]
+        for name in ("ops", "log"):
+            NotifyTarget.objects.create(name=name, kind="webhook", config={"url": "https://example.com/", "format": "own"}, events=["vm.fault"], known=before)
+        page = self.client.get(reverse("notify:targets"))
+        self.assertContains(page, "Cluster no longer ready to lose a host", count=2)
+        for name, action, events in (("ops", "take", ["vm.fault", "cluster.unready"]), ("log", "leave", ["vm.fault"])):
+            target = NotifyTarget.objects.get(name=name)
+            self.client.post(reverse("notify:change", args=[target.pk]), {"action": action})
+            target.refresh_from_db()
+            self.assertEqual((target.events, target.new_events), (events, []))
+        self.assertNotContains(self.client.get(reverse("notify:targets")), "Tell it of these too")
+        self.assertEqual(NotifyTarget(events=[]).new_events, [])

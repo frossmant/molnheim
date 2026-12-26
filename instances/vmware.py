@@ -221,9 +221,9 @@ class ImportVMware(CreateInstance):
     cancellable = True
 
     def normalize(self, raw):
-        params = super().normalize({key: value for key, value in raw.items() if key not in ("source", "source_disks")})
+        params = super().normalize({key: value for key, value in raw.items() if key not in ("source", "source_disks", "source_sizes")})
         count = len(raw["source_disks"])
-        params.update(source=str(raw["source"]), source_disks=[str(name) for name in raw["source_disks"]], devices=params["devices"][:1] * count,
+        params.update(source=str(raw["source"]), source_disks=[str(name) for name in raw["source_disks"]], source_sizes=[int(size) for size in raw.get("source_sizes", [])][:count], devices=params["devices"][:1] * count,
                       hdd_size=0, storage="", template="", iso="")
         # the volumes the disks become: the VM is made from them
         params["images"] = ",".join(f"{params['import_pool']}/{base}.qcow2" for base in _import_names(params))
@@ -377,7 +377,7 @@ def _params(compute, conn, data, source, found, cards):
     buses = conn.get_disk_bus_types(params["arch"], params["machine"])
     bus = "virtio" if virtio else next((bus for bus in ("sata", "scsi", "ide") if bus in buses), "virtio")
     return {**params, "firmware": data["firmware"], "net_model": model, "import_pool": data["storage"], "devices": [["disk", bus]],
-            "source": source, "source_disks": [disk["name"] for disk in found["disks"]]}
+            "source": source, "source_disks": [disk["name"] for disk in found["disks"]], "source_sizes": [int(disk.get("size") or 0) for disk in found["disks"]]}
 
 
 @superuser_only
@@ -408,7 +408,8 @@ def import_vm(request, compute_id=None):
             arch = app_settings.INSTANCE_ARCH_DEFAULT_TYPE
             firmwares = conn.get_firmwares(arch, default_machine(conn, arch))
             wanted = "UEFI Secure Boot" if found["secure"] else "UEFI" if found["uefi"] else "BIOS"
-            free = {name: pool.info()[3] for name, (pool, _folder) in conn.file_pools().items() if not managed_pool(compute, name)}
+            kept = set(BackupTargetPool.objects.filter(compute=compute).values_list("pool", flat=True))
+            free = {name: pool.info()[3] for name, (pool, _folder) in conn.file_pools().items() if name not in kept and not managed_pool(compute, name)}
             pools = sorted(free, key=lambda name: (-free[name], name))  # the emptiest first
             networks = sorted(conn.get_networks())
             form = ImportForm({**request.POST.dict(), "memory": in_mib(request.POST, "memory"), "memory_unit": ""} if "import" in request.POST else None, pools=pools, networks=networks, firmwares=firmwares, cards=found["cards"] or [""],

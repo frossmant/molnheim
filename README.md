@@ -40,7 +40,7 @@ For guided setup from a source checkout, run `./install.sh` after cloning. For e
 
 Run `docker compose exec molnheim molnheim help` for [administrative commands, Docker secrets and resource limits](doc/configuration.md#container-operations).
 
-See [native client pairing and API](doc/api.md), [permissions](doc/permissions.md), [dashboard and hardware monitoring](doc/configuration.md#host-monitoring), [VM administration](doc/configuration.md#vm-administration), [Docker configuration and updates](doc/install.md), [development](CONTRIBUTING.md), and the [changelog](changelog.md).
+Read on about [availability](doc/availability.md), [monitoring and notifications](doc/monitoring.md), [backups](doc/backups.md) and [configuration](doc/configuration.md). See also [native client pairing and API](doc/api.md), [permissions](doc/permissions.md), [dashboard and hardware monitoring](doc/monitoring.md#host-monitoring), [VM administration](doc/configuration.md#vm-administration), [Docker configuration and updates](doc/install.md), [development](CONTRIBUTING.md), and the [changelog](changelog.md).
 
 ## Credits and license
 

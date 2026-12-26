@@ -18,7 +18,9 @@
 <td class="text-end"><form method="post" class="d-inline-flex gap-1" action="{% url 'notify:change' target.pk %}">{% csrf_token %}
 <button class="btn btn-sm btn-outline-secondary" formaction="{% url 'notify:test' target.pk %}">{% trans "Send a test" %}</button>
 <button class="btn btn-sm btn-outline-danger" name="action" value="delete" data-confirm="{% blocktrans with name=target.name %}Delete the target {{ name }}? What waits to be sent to it is dropped.{% endblocktrans %}" aria-label="{% trans "Delete" %}"><i class="bi bi-trash" aria-hidden="true"></i></button></form></td>
-</tr>{% endfor %}</tbody></table></div>
+</tr>{% if target.new %}<tr class="table-light"><td colspan="5"><form method="post" class="d-flex flex-wrap gap-2 align-items-center" action="{% url 'notify:change' target.pk %}">{% csrf_token %}
+<span class="me-auto">{% blocktrans with name=target.name %}New since you chose the events of {{ name }}:{% endblocktrans %} {% for event in target.new %}<strong>{% trans event.name %}</strong>{% if not forloop.last %}, {% endif %}{% endfor %}</span>
+<button class="btn btn-sm btn-primary" name="action" value="take">{% trans "Tell it of these too" %}</button><button class="btn btn-sm btn-outline-secondary" name="action" value="leave">{% trans "No" %}</button></form></td></tr>{% endif %}{% endfor %}</tbody></table></div>
 {% endif %}
 <h2 class="h6">{% trans "Add a target" %}</h2>
 <div class="target-kinds">{% for kind, name, icon in kinds %}

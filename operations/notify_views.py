@@ -48,6 +48,7 @@ def targets(request):
         target.last, target.problem = last and last.sent_at, problem.error if problem else ""
         target.quiet = target.quiet_at(now)
         target.icon, target.where, target.count = ICONS[target.kind], _where(target), len(set(target.events) & set(EVENTS))
+        target.new = [EVENTS[slug] for slug in target.new_events]
     return render(request, "notify/targets.html", {"targets": found, "all": len(EVENTS), "kinds": [(kind, name, ICONS[kind]) for kind, name in NotifyTarget.KINDS]})
 
 
@@ -127,11 +128,13 @@ def test(request, pk):
 def change(request, pk):
     """Turns a target on or off, or deletes it with what waits for it."""
     target, action = get_object_or_404(NotifyTarget, pk=pk), request.POST.get("action")
-    if action not in ("on", "off", "delete"):
+    if action not in ("on", "off", "delete", "take", "leave"):
         raise Http404
-    with audit(request, None, f"Notification target {target.name}", {"on": "turn on", "off": "turn off"}.get(action, action)):
+    with audit(request, None, f"Notification target {target.name}", {"on": "turn on", "off": "turn off", "take": "add the new events", "leave": "leave out the new events"}.get(action, action)):
         if action == "delete":
             target.delete()
+        elif action in ("take", "leave"):
+            NotifyTarget.objects.filter(pk=pk).update(known=list(EVENTS), **({"events": [*target.events, *target.new_events]} if action == "take" else {}))
         else:
             NotifyTarget.objects.filter(pk=pk).update(enabled=action == "on")
     return redirect("notify:targets")

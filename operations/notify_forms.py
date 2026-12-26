@@ -56,6 +56,7 @@ class TargetForm(forms.ModelForm):
 
     def save(self, commit=True):
         self.instance.events, self.instance.tags = self.cleaned_data["events"], self.cleaned_data["tags"]
+        self.instance.known = list(EVENTS)
         return super().save(commit)
 
 

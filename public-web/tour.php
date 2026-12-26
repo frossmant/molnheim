@@ -6,10 +6,10 @@ require __DIR__ . '/inc/site.php';
 $parts = [
     'See the load' => [
         'cluster' => ['A cluster', 'The CPU, memory and disk I/O of its hosts over the last 24 hours, and the space used over the last 30 days.', 'A cluster with graphs of its CPU, memory, disk I/O and storage space, and a heatmap of its virtual machines by host'],
-        'heatmap' => ['The busiest machines', 'Every VM as a tile, darker the busier it is. Switch between CPU, memory, disk I/O and disk response.', 'A heatmap of 55 virtual machines, a few of them red and amber'],
+        'heatmap' => ['The busiest machines', 'Every VM as a tile, darker the busier it is. Switch between CPU, memory, disk I/O and disk response.', 'A heatmap of 56 virtual machines, a few of them red and amber'],
         'hardware' => ['The hardware', 'Temperatures, fans, disks, arrays and network ports of a host, with what warns first.', 'The Diagnostics page of a host with its sensors, disks and disk arrays'],
         'forecast' => ['Resource forecast', 'Where processors, memory, storage and network are heading, from the whole fleet down to one host or VM.', 'A graph of the storage used with a dashed line for the months to come'],
-        'map' => ['The network map', 'Which ports carry which networks and VLANs, and which VMs are on them.', 'Lines from the ports of three hosts through networks and VLANs to virtual machines'],
+        'map' => ['The network map', 'Which ports carry which networks and VLANs, and which VMs are on them.', 'Lines from the ports of three hosts through a network to their virtual machines'],
         'usage' => ['Usage and cost', 'What the VMs of each organization had in a month, at your own prices. As a table, on paper, as CSV, by e-mail on the first of the month or through the API.', 'A table with the processors, memory, storage, backups and amount of three organizations'],
     ],
     'Look after the machines' => [
@@ -19,7 +19,7 @@ $parts = [
         'remediate' => ['A fix before it is made', 'You see the old and the new value, and what to know about the guest first.', 'The change of a network card from e1000 to VirtIO, at the side of the Health page'],
         'patches' => ['Missing patches', 'What SUSE Multi-Linux Manager or Uyuni knows of your machines. Choose some and install, with a snapshot taken first.', 'The Patches page with three virtual machines chosen for installation'],
         'rules' => ['Rules of your own', 'Change what the Health page looks for, turn a rule off, or write one for your own setup.', 'The list of health rules, each with a switch, a severity and its fix'],
-        'services' => ['Services that answer', 'The panel opens a web page, a port or a certificate in a VM itself, and tells you when it fails and when it is back.', 'A list of seven service checks, one of which does not answer and one whose certificate ends soon'],
+        'services' => ['Services that answer', 'The panel opens a web page, a port or a certificate in a VM itself, and tells you when it fails and when it is back.', 'A list of six service checks, one of which does not answer and one whose certificate ends soon'],
         'import' => ['From VMware', 'Choose an OVA, an OVF or a VMDK in a storage pool. You see what it holds and can change it before the VM is made.', 'The form to make a virtual machine of an OVA file'],
     ],
     'Keep them safe' => [

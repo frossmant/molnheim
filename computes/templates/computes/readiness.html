@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n common_tags operations %}
+{% load i18n common_tags operations static %}
 {% block title %}{% trans "Readiness" %}{% endblock %}
 {% block page_heading %}{{ scope_title|default:_("Readiness") }}{% endblock %}
 {% block content %}
@@ -8,7 +8,9 @@
 <section aria-labelledby="ready-title">
 <div class="rg-top"><div><h2 class="h5 mb-1" id="ready-title">{% if not at %}{% trans "Is the cluster ready to lose a host?" %}{% elif bad %}{% blocktrans count counter=bad %}{{ counter }} thing to fix first{% plural %}{{ counter }} things to fix first{% endblocktrans %}{% elif look %}{% trans "Ready, with something to look at" %}{% else %}{% trans "Ready" %}{% endif %}</h2>
 <p class="text-body-secondary mb-0">{% if at %}{{ at|when }} · {% endif %}{% trans "The panel asks the hosts, their BMCs and UPSes, and looks at the backups. Nothing is changed or restarted." %} {% trans "It asks again by itself every week, and tells you when something is no longer in order." %}</p></div>
-<form method="post">{% csrf_token %}<button class="btn btn-primary">{% if at %}{% trans "Check again" %}{% else %}{% trans "Check now" %}{% endif %}</button></form></div>
+<form method="post">{% csrf_token %}{% submission_key %}<button class="btn btn-primary"{% if running %} disabled{% endif %}>{% if at %}{% trans "Check again" %}{% else %}{% trans "Check now" %}{% endif %}</button></form></div>
+{% if running %}<div class="card card-body my-3" role="status" data-ready-running><div class="d-flex justify-content-between mb-2"><span>{% trans "Checking. You can leave the page meanwhile." %}</span><a href="{% url 'operations:job' job.pk %}">{% trans "Job" %}</a></div><div class="progress" role="progressbar" aria-label="{% trans "Checking" %}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="progress-bar"></div></div></div>
+{% elif failed %}<div class="alert alert-warning">{% trans "The last check did not end." %} <a class="alert-link" href="{% url 'operations:job' job.pk %}">{% trans "Job" %}</a></div>{% endif %}
 {% for title, rows in parts %}<h3 class="h6 mt-3">{{ title }}</h3>
 <ul class="list-group ready-list">{% for row in rows %}<li class="list-group-item d-flex gap-2 align-items-start">
 <i class="bi {% if row.state == "good" %}bi-check-circle-fill text-success{% elif row.state == "look" %}bi-exclamation-circle text-warning-emphasis{% else %}bi-x-circle-fill text-danger{% endif %} mt-1" aria-hidden="true"></i>
@@ -19,3 +21,4 @@
 {% if at and not bad %}<p class="mt-3">{% trans "Now try it for real: open a host under “Failover tried for real”, force one VM off and see it start on another host." %}</p>{% endif %}
 </section>
 {% endblock %}
+{% block script %}{% if running %}<script src="{% static 'js/poll.js' %}"></script><script src="{% static 'js/readiness.js' %}"></script>{% endif %}{% endblock %}

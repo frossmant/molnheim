@@ -56,10 +56,11 @@ class CopyTests(TestCase):
         verify(self.tmp / "back")
         self.assertEqual((self.tmp / "back/ssh/id_ed25519").read_text(), "private")
 
-    def run_copy(self, status=True, names=()):
+    def run_copy(self, status=True, names=(), opens=None, wrong=()):
         pool = MagicMock(**{"listVolumes.return_value": list(names)})
         with patch.object(Compute, "status", status), patch("vrtManager.connection.wvmConnect"), patch("vrtManager.backup.target_pool", return_value=pool) as asked, \
-                patch("vrtManager.backup.put_file") as put, patch("vrtManager.backup.remove_files") as removed, patch("appsettings.panel_copy.alert") as alert:
+                patch("vrtManager.backup.put_file") as put, patch("vrtManager.backup.get_file", side_effect=lambda *_args: opens or panel_copy.pack(self.folder, PASSWORD)), \
+                patch("appsettings.panel_copy.trial", return_value={"wrong": wrong}) as self.trial, patch("vrtManager.backup.remove_files") as removed, patch("appsettings.panel_copy.alert") as alert:
             panel_copy.run(self.folder, 2)
         self.asked, self.put, self.removed, self.alert = asked, put, removed, alert
         return PanelBackup.objects.get(pk=1).copy
@@ -86,6 +87,23 @@ class CopyTests(TestCase):
         self.assertTrue(self.alert.call_args.kwargs["resolved"])
         PanelBackup.objects.update(copy={"target": 999})
         self.assertIn("is gone", words(self.run_copy()["error"]))
+
+    def test_the_copy_is_opened_each_month(self):
+        kept = self.run_copy()
+        self.trial.assert_called_once()
+        self.assertGreater(kept["opened"], time.time() - 60)
+        self.run_copy()
+        self.trial.assert_not_called()
+        PanelBackup.objects.update(copy={**kept, "opened": time.time() - 31 * 86400})
+        again = self.run_copy()
+        self.put.assert_not_called()  # it lies there already
+        self.trial.assert_called_once()
+        self.assertEqual(again["at"], kept["at"])
+        for opens, wrong, told in ((panel_copy.pack(self.folder, "another password"), (), "cannot be opened"), (b"Salted__short", (), "cannot be opened"), (None, [{"text": "Its database is damaged.", "values": {}}], "damaged")):
+            PanelBackup.objects.update(copy={**kept, "opened": 0})
+            failed = self.run_copy(opens=opens, wrong=wrong)
+            self.assertIn(told, words(failed["error"]))
+            self.assertEqual(failed["name"], "")  # written anew the next time
 
     def test_the_form(self):
         url = reverse("vmbackups:panel")

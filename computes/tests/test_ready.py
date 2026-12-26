@@ -2,7 +2,7 @@
 import time
 from contextlib import nullcontext
 from datetime import timedelta
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 from uuid import uuid4
 
 from django.contrib.auth import get_user_model
@@ -15,6 +15,7 @@ from computes import drills, pool, ready, spare
 from computes.models import Cluster
 from instances.models import Instance
 from molnheim.common_tags import share_left
+from operations.jobs import get_kind
 from operations.models import Operation
 from operations.utils import say, words
 from vrtManager.util import OperationError
@@ -98,12 +99,23 @@ class ReadyTests(Fixture):
         def reached(peer, host):
             return None if peer.pk == self.c.pk else host.pk != self.b.pk
 
-        with patch("computes.ready.ThreadPoolExecutor") as threads, patch("computes.ready.close_old_connections"), patch("computes.bmc.look"), patch("computes.elsewhere.look") as looked, patch("computes.rescue.reached_by", side_effect=reached), \
+        with patch("computes.ready.ThreadPoolExecutor") as threads, patch("computes.ready.as_completed", side_effect=list), patch("computes.ready.close_old_connections"), patch("computes.bmc.look"), patch("computes.elsewhere.look") as looked, patch("computes.rescue.reached_by", side_effect=reached), \
                 patch("computes.bmc.trouble", side_effect=lambda host: say("No answer") if host.pk == self.a.pk else []), patch("computes.ready._clock", side_effect=lambda host: {self.a.pk: 90, self.b.pk: 0}.get(host.pk)):
             threads.return_value = nullcontext(threads)
-            threads.map = map
-            looked.side_effect = lambda cluster: None
-            self.assertRedirects(self.client.post(url), url, fetch_redirect_response=False)
+            threads.submit = lambda run, task: MagicMock(**{"result.return_value": run(task)})
+            self.assertRedirects(self.client.post(url, {"submission_key": "key-ready-01"}), url, fetch_redirect_response=False)
+            looked.assert_not_called()
+            self.assertContains(self.client.get(url), "You can leave the page meanwhile")
+            op = Operation.objects.get(kind="cluster.readiness")
+            self.client.post(url, {"submission_key": "key-ready-02"})  # one at a time
+            self.assertEqual(Operation.objects.count(), 1)
+            notes = MagicMock()
+            get_kind("cluster.readiness").run(op, notes)
+            looked.assert_called_once()
+        self.assertEqual(notes.note.call_args.kwargs, {"done": 15, "total": 16})
+        self.assertEqual(self.client.get(url + "&progress=1").json(), {"running": True, "percent": 0})
+        Operation.objects.update(state=Operation.SUCCEEDED)
+        self.assertEqual(self.client.get(url + "&progress=1").json()["running"], False)
         rows = Cluster.objects.get(pk=self.cluster.pk).readiness["rows"]
         found = {(part, who): (state, words(text)) for part, state, who, text, *_more in rows}
         self.assertEqual({key: found[key][0] for key in found if key[0] in ("hosts", "bmc", "clock", "reach")}, {

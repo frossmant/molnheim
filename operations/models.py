@@ -190,6 +190,7 @@ class NotifyTarget(models.Model):
     enabled = models.BooleanField(_("Enabled"), default=True)
     config = SealedJSONField(default=dict)  # of its kind (notify_forms); has secrets: never shown again, nor logged
     events = models.JSONField(default=list)
+    known = models.JSONField(default=list)  # the events there were when they were last chosen; none: all of today's
     recoveries = models.BooleanField(_("Also tell when a problem is over"), default=True)
     repeat = models.PositiveIntegerField(_("Not the same again within (minutes)"), default=15)
     clusters = models.ManyToManyField("computes.Cluster", blank=True, related_name="+")  # none: every host and what is of no host
@@ -206,6 +207,13 @@ class NotifyTarget(models.Model):
 
     def __str__(self):
         return self.name
+
+    @property
+    def new_events(self):
+        """The events that came since the target's were chosen, and that a new target has: [slug]."""
+        from .events import USUAL
+
+        return [slug for slug in USUAL if self.known and slug not in self.known and slug not in self.events]
 
     def quiet_at(self, moment):
         """Whether the moment is in the target's quiet hours, which may go past midnight."""

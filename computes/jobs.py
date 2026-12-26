@@ -5,6 +5,7 @@ from contextlib import suppress
 from types import SimpleNamespace
 
 from django.core.exceptions import PermissionDenied
+from django.urls import reverse
 from django.utils.translation import gettext_noop
 from libvirt import VIR_DOMAIN_UNDEFINE_KEEP_NVRAM, VIR_DOMAIN_UNDEFINE_NVRAM, VIR_DOMAIN_UNDEFINE_TPM, VIR_ERR_NO_DOMAIN, libvirtError
 from instances.models import Instance
@@ -12,8 +13,8 @@ from vrtManager import util
 from vrtManager.connection import wvmConnect
 from vrtManager.util import OperationError
 
-from computes import lost
-from computes.models import Compute
+from computes import lost, ready
+from computes.models import Cluster, Compute
 from computes.reach import Reach
 from operations import claims, jobs, utils
 from operations.jobs import Cancelled, Kind, Outcome, Plan, register
@@ -34,6 +35,42 @@ def parallel_limit():
     host's jobs half of its slots, and the bulk migration itself takes one."""
     slots = utils.concurrency()
     return min(max(1, slots // 2), slots - 1)
+
+
+@register
+class CheckReadiness(Kind):
+    """Asks whether a cluster is ready to lose a host (computes.ready). It changes nothing, so that one that was cut off just ended."""
+
+    name = "cluster.readiness"
+    label = gettext_noop("Check readiness")
+
+    def normalize(self, raw):
+        return {"cluster": int(raw["cluster"])}
+
+    def validate(self, user, params):
+        if not user.is_superuser:
+            raise PermissionDenied
+
+    def plan(self, user, params):
+        cluster = Cluster.objects.get(pk=params["cluster"])
+        return Plan(claims={ready.key(cluster): Claim.EXCLUSIVE}, resource=ready.key(cluster), label=cluster.name, intent={"done": 0, "total": 1})
+
+    def precheck(self, op, ctx):
+        self.validate(op.user, op.params)
+
+    def run(self, op, ctx):
+        def step(done, total):
+            ctx.note(done=done, total=total)
+
+        ctx.set_phase(gettext_noop("Asking the hosts, BMCs and UPSes"))
+        found = ready.check(Cluster.objects.get(pk=op.params["cluster"]), step)
+        return {"open": reverse("readiness") + "?" + ready.scope(Cluster.objects.get(pk=op.params["cluster"])), "wrong": sum(row[1] == ready.BAD for row in found["rows"])}
+
+    def progress(self, op):
+        return op.intent.get("done", 0), op.intent.get("total", 1)
+
+    def reconcile(self, op):
+        return Outcome(Operation.FAILED, error=say(gettext_noop("The check was cut off")))
 
 
 class Skipped(Exception):

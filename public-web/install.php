@@ -31,7 +31,7 @@ page_start('install.php', 'Install Molnheim', 'Install Molnheim with Docker Comp
   <p>The first-run wizard can add one. To add more, open Infrastructure and press Add host. Enter its address and SSH user, then the organization, site and cluster the host belongs to. The panel signs in with its own key and checks the host's key before it connects, and you can test the connection before you save. The <a href="<?= e($doc) ?>doc/compute-nodes.md">guide to KVM hosts</a> covers the SSH key and the packages.</p>
 
   <h2>Choose who is told</h2>
-  <p>Under Administration, Notifications you add the places that hear about crashes, full hosts and failed backups: Rocket.Chat, a webhook, e-mail, syslog or SNMP. The <a href="<?= e($doc) ?>doc/configuration.md#notifications">notification guide</a> has the details.</p>
+  <p>Under Administration, Notifications you add the places that hear about crashes, full hosts and failed backups: Rocket.Chat, a webhook, e-mail, syslog or SNMP. The <a href="<?= e($doc) ?>doc/monitoring.md#notifications">notification guide</a> has the details.</p>
 
   <h2>Without internet access</h2>
   <p>The <a href="<?= e($doc) ?>deploy/offline/README.md">air-gapped kit</a> packs the image and its files into one bundle. Build it on a connected machine, carry it over, and install it with Docker or Podman.</p>

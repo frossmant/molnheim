@@ -44,7 +44,7 @@ Ensure the panel user can read the mounted archive. Keep a copy off the Docker h
 
 The backups lie on the panel's own machine. Under **Second place** on the same page an administrator chooses a backup target: the newest backup is copied there within a minute, and each new one after it was made. As many are kept as beside the panel. Choose a target on another machine.
 
-A backup holds the keys to all hosts, so each copy is encrypted with a password you choose. **Write it down outside the panel**: without it nobody can open the copies. A copy that fails is tried again every hour, and is told as a failed backup.
+A backup holds the keys to all hosts, so each copy is encrypted with a password you choose. **Write it down outside the panel**: without it nobody can open the copies. The panel reads the first copy back, opens it with the password and tests it as it tests the backup itself, and does so again every month. A copy that fails is written anew within the hour, and is told as a failed backup.
 
 A copy is `molnheim-panel-<date>-<time>.tar.gz.enc` in the target's folder. Any machine with OpenSSL opens it, and asks for the password:
 

@@ -822,6 +822,19 @@ class BrowserTests(StaticLiveServerTestCase):
         self.assertEqual(dict(StartOrder.objects.values_list("instance__name", "place")), {"four": 1, "six": 2, "one": 3, "two": 3})
         self.assertEqual(page.problems, [])
 
+    def test_a_readiness_check_shows_how_far_it_is(self):
+        from computes.models import Cluster
+        from computes.ready import key
+
+        cluster = Cluster.objects.get(name="Main", customer="Example")
+        op = Operation.objects.create(kind="cluster.readiness", resource=key(cluster), resource_label="Main", state=Operation.RUNNING, submission_key="ready", intent={"done": 1, "total": 4})
+        page = self.open("light")
+        page.goto(self.live_server_url + reverse("readiness") + "?customer=Example&site=Site&cluster=Main")
+        page.wait_for_selector("[data-ready-running] [aria-valuenow='25']")
+        Operation.objects.filter(pk=op.pk).update(state=Operation.SUCCEEDED)
+        page.wait_for_selector("[data-ready-running]", state="detached")
+        self.assertEqual(page.problems, [])
+
     def test_a_vms_settings_open_beside_the_health_page(self):
         page = self.open("dark")
         health = self.live_server_url + reverse("tuning")

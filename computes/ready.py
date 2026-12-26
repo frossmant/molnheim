@@ -4,10 +4,12 @@ import logging
 import subprocess
 import threading
 import time
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, as_completed
 
+from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.db import close_old_connections
+from django.http import JsonResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -19,7 +21,9 @@ from django.views.decorators.http import require_http_methods
 from libvirt import libvirtError
 
 from admin.decorators import superuser_only
+from operations import claims, jobs
 from operations.alerts import alert
+from operations.models import Operation
 from operations.utils import say, words
 from vrtManager.connection import CONN_SSH
 
@@ -253,8 +257,13 @@ def run():
     _running.start()
 
 
-def check(cluster):
-    """Asks everything now, and keeps the answers with the cluster."""
+def key(cluster):
+    """What a check of the cluster claims: one at a time."""
+    return f"readiness:{cluster.pk}"
+
+
+def check(cluster, step=lambda done, total: None):
+    """Asks everything now, and keeps the answers with the cluster. step: told after each answer how many there are, and of how many."""
     members = focus.members(cluster)
 
     def look(host):
@@ -267,7 +276,10 @@ def check(cluster):
     tasks |= {("clock", host.pk): lambda host=host: _clock(host) for host in members}
     tasks |= {("reach", peer.pk, host.pk): lambda peer=peer, host=host: rescue.reached_by(peer, host) for peer in members for host in members if peer.pk != host.pk}
     with ThreadPoolExecutor(16) as workers:
-        answers = dict(zip(tasks, workers.map(_asked, tasks.values())))
+        running, answers = {workers.submit(_asked, task): name for name, task in tasks.items()}, {}
+        for done, future in enumerate(as_completed(running), 1):
+            answers[running[future]] = future.result()
+            step(done, len(tasks) + 1)  # the last is the VMs' disks
     try:
         elsewhere.look(cluster)  # asked now too, not only every half hour
     except libvirtError as error:
@@ -286,8 +298,18 @@ def page(request):
     from . import availability
 
     navigation, cluster = availability._cluster(request)
+    job = Operation.objects.filter(resource=key(cluster), kind="cluster.readiness").order_by("-created_at").first()
+    running = job is not None and job.state in Operation.ACTIVE
+    if "progress" in request.GET:
+        done, total = (job.intent.get("done", 0), job.intent.get("total", 1)) if running else (1, 1)
+        return JsonResponse({"running": running, "percent": 100 * done // total})
     if request.method == "POST":
-        check(cluster)
+        try:
+            jobs.submit("cluster.readiness", request.user, {"cluster": cluster.pk}, request.POST.get("submission_key", ""))
+        except claims.Busy:
+            pass  # it is being asked: the page shows how far that is
+        except (libvirtError, jobs.SubmissionConflict) as error:
+            messages.error(request, str(error))
         return redirect(request.get_full_path())
     rows = cluster.readiness.get("rows", [])
     together = {}  # what is the same of several is told once
@@ -301,5 +323,5 @@ def page(request):
             row["who"].append((who, url))
     parts = [(title, sorted(together[key].values(), key=lambda row: (BAD, LOOK, GOOD).index(row["state"]))) for key, title in PARTS if key in together]
     return render(request, "computes/readiness.html", {
-        **navigation, "cluster": cluster, "parts": parts, "bad": sum(row["state"] == BAD for _title, found in parts for row in found), "look": any(row[1] == LOOK for row in rows),
+        **navigation, "cluster": cluster, "job": job, "running": running, "failed": job is not None and job.state in (Operation.FAILED, Operation.UNCERTAIN) and job.created_at.timestamp() > cluster.readiness.get("at", 0), "parts": parts, "bad": sum(row["state"] == BAD for _title, found in parts for row in found), "look": any(row[1] == LOOK for row in rows),
         "at": timezone.datetime.fromtimestamp(cluster.readiness["at"], timezone.get_current_timezone()) if rows else None})

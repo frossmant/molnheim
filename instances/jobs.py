@@ -1059,7 +1059,9 @@ REDUNDANT = {"yes": True, "no": False}  # the answer of a form that makes a VM
 
 
 def _new_disks(params):
-    """{storage pool: {name of the disk, without its suffix: bytes}} of the empty disks that a new VM gets."""
+    """{storage pool: {name of the disk, without its suffix: bytes}} of the disks that a new VM gets: empty ones, or those of an export."""
+    if params.get("source_sizes"):  # those that an export is converted to
+        return {params["import_pool"]: dict(zip(_import_names(params), params["source_sizes"]))}
     if not params.get("hdd_size"):
         return {}
     return {params["storage"]: {params["name"]: int(float(params["hdd_size"]) * 2**30), **{name: int(float(size) * 2**30) for name, size in _extra_disks(params)}}}

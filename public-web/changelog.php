@@ -28,7 +28,7 @@ function render_changelog(string $markdown): string
 }
 
 $file = array_values(array_filter([__DIR__ . '/../changelog.md', __DIR__ . '/changelog.md'], 'is_readable'))[0] ?? null;
-page_start('changelog.php', 'Molnheim changelog', 'What is new and what was fixed in each version of Molnheim.');
+page_start('changelog.php', 'Molnheim changelog', 'What each version of Molnheim can do.');
 ?>
 <article class="text changes">
   <h1>Changelog</h1>

@@ -170,6 +170,7 @@ def panel_backup(request):
         "backup_job": Operation.objects.filter(pk=schedule.job_id, kind="panel.backup").first(),
         "form": form, "schedule": schedule, "available": available, "zone": settings.TIME_ZONE,
         "copying": copying if request.user.is_superuser else None, "copied": schedule.copy, "copied_at": timezone.datetime.fromtimestamp(schedule.copy["at"], timezone.get_current_timezone()) if schedule.copy.get("at") else None,
+        "opened_at": timezone.datetime.fromtimestamp(schedule.copy["opened"], timezone.get_current_timezone()) if schedule.copy.get("opened") else None,
         "archives": archives(), "tested": schedule.tested, "tested_at": timezone.datetime.fromtimestamp(schedule.tested["at"], timezone.get_current_timezone()) if schedule.tested else None,
         "latest": installation(settings.BASE_DIR).get("backup"),
         "keep": os.environ.get("MOLNHEIM_DAILY_BACKUP_KEEP", "7"),

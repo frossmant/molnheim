@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% load i18n common_tags %}
+{% block title %}{% trans "Practice a power cut" %} · {{ ups.name }}{% endblock %}
+{% block page_heading %}<a href="{% url 'power:index' %}">{% trans "Power cuts" %}</a> / {% trans "Practice" %} · {{ ups.name }}{% endblock %}
+{% block content %}
+<p class="text-body-secondary">{% trans "What the panel would do if the power went now. Nothing is shut down." %}</p>
+{% if none_fed %}<div class="alert alert-info">{% trans "The UPS feeds no host, so the panel would only tell." %}</div>{% else %}
+<div class="alert alert-{% if spare is None %}warning{% elif spare < 0 %}danger{% elif spare < 120 %}warning{% else %}success{% endif %}">
+{% if starts is None %}{% trans "Nothing would be shut down: the UPS is set neither to a time on battery nor to what the battery still lasts." %}
+{% elif spare is None %}{% trans "The UPS does not tell how long its battery lasts, so nobody knows whether it is enough." %}
+{% else %}{% widthratio left 60 1 as left_min %}{% widthratio most 60 1 as most_min %}<p class="fw-semibold mb-1">{% if spare < 0 %}{% trans "The battery may be empty before all is shut down." %}{% elif spare < 120 %}{% trans "The battery lasts only just for it." %}{% else %}{% trans "The battery lasts for it." %}{% endif %}</p>
+{% blocktrans %}It lasts about {{ left_min }} minutes more once the shutdown begins, which takes {{ most_min }} minutes at most.{% endblocktrans %}{% if spare < 120 %} {% trans "Begin earlier, give each VM fewer seconds, or give more VMs the same number." %} <a href="{% url 'power:ups' ups.pk %}">{% trans "Settings of the UPS" %}</a>{% endif %}{% endif %}</div>
+<ol class="list-unstyled practice"><li><strong>{% trans "The power goes" %}</strong><div class="small text-body-secondary">{% trans "The panel tells, and waits for it to come back." %}</div></li>
+{% if starts is not None %}<li>{% widthratio starts 60 1 as minutes %}<strong>{% blocktrans %}After {{ minutes }} minutes on battery{% endblocktrans %}</strong><div class="small text-body-secondary">{% blocktrans with seconds=ups.guest %}The VMs shut down, each host by itself, the last numbers first. Each step waits up to {{ seconds }} seconds.{% endblocktrans %}</div>
+<div class="practice-hosts">{% for host in hosts %}<section class="card card-body"><h3 class="h6 mb-1">{{ host.name }}</h3>{% if host.others %}<p class="small text-body-secondary mb-1">{% blocktrans with names=host.others|join:", " %}Only when these UPSes run on battery too: {{ names }}{% endblocktrans %}</p>{% endif %}
+{% if host.steps is None %}<p class="text-warning-emphasis mb-0">{% trans "Does not answer" %}</p>{% else %}<ol class="mb-0 ps-3">{% for step in host.steps %}<li>{% if step.place %}{% blocktrans with place=step.place %}Number {{ place }}{% endblocktrans %}{% else %}{% trans "Without a number" %}{% endif %}: {% for vm in step.vms %}<a href="{% url 'instances:instance' vm.pk %}">{{ vm.name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</li>{% empty %}<li class="list-unstyled">{% trans "No VM is on." %}</li>{% endfor %}</ol>{% endif %}</section>{% endfor %}</div></li>
+{% if ups.power_off %}<li><strong>{% trans "The hosts power off" %}</strong></li>{% endif %}
+<li><strong>{% trans "The power is back for two minutes" %}</strong><div class="small text-body-secondary">{% trans "Once a host answers, the VMs that ran start in their order, number 1 first." %}</div></li>{% endif %}</ol>
+<p class="small text-body-secondary">{% trans "A VM shuts down when its guest listens to the power button or has the guest agent. One that does not listen takes all its seconds and is left on." %}</p>{% endif %}
+{% endblock %}

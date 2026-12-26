@@ -25,7 +25,7 @@
         </li>
         {% if request.user.is_superuser %}
         {% class_active request '^/(instances/(?!cloud-init|snapshots/schedules)|computes|inventory/hosts/)' as here %}
-        {% in_backups request as backups %}
+        {% in_backups request as backups %}{% if backups and not active_cluster %}{% firstof "" as here %}{% endif %}
         {% if active_cluster and request.resolver_match.view_name == 'vmbackups:index' %}{% view_active request 'vmbackups:index' as here %}{% endif %}
         {% view_active request 'storage_pools' as cluster_storage %}
         <li class="nav-item">

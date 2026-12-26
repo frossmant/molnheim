@@ -4,4 +4,5 @@
 <div class="mb-3 mt-3"><label class="form-label" for="{{ tags_form.tags.id_for_label }}">{% trans "Tags" %}</label>{{ tags_form.tags }}
 <div class="form-text">{% trans "Schedules and rules for a tag hold for the VM from the start." %}</div></div>
 {% redundancy_choice compute redundant %}
+{% if more %}<p class="small text-body-secondary mb-3">{% trans "From the template it also gets:" %} {{ more|join:", " }}.</p>{% endif %}
 <div data-backups data-url="{% url 'instances:backups_of' compute.pk %}" data-group="{{ vm_group }}">{% include "backup_choice.html" %}</div>

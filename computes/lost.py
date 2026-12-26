@@ -44,7 +44,7 @@ from .failover import Where, behaviour
 from .models import Cluster, Compute
 from .reach import Reach
 from .remote import ssh, words
-from .spare import OWN, memory
+from .spare import memory, own
 
 GONE_FOR = timedelta(minutes=3)  # a host is lost after this long without an answer
 LATE = 60  # seconds after it was lost in which a disk may still be written: the clocks differ
@@ -327,7 +327,7 @@ def _others(request, host):
     peers = [other for other in Compute.objects.exclude(pk=host.pk).order_by("name") if host.shares_cluster(other) or not host.cluster]
     read_hosts(peers)
     peers = [other for other in peers if other.status is True and other.shown_capacity and not other.maintenance and not other.read_only]
-    return peers, {other.pk: (other.shown_capacity["memory"] - other.shown_capacity["assigned"]["running"]) // 1024 - OWN for other in peers}
+    return peers, {other.pk: (other.shown_capacity["memory"] - other.shown_capacity["assigned"]["running"]) // 1024 - own(Cluster.of(host)) for other in peers}
 
 
 def outlook(vms, running, peers, room, reach, alive=True, first=(), where=None, near=None):
@@ -427,7 +427,7 @@ def run():
             continue
         peers = [other for other in members if other.pk != host.pk and not other.read_only]
         vms = [vm for vm in instances if vm.compute_id == host.pk and not vm.is_template]
-        rows = outlook(vms, {vm.uuid for vm in vms if vm.info and vm.info[0] in (1, 2, 3)}, peers, {pk: left - OWN for pk, left in room.items()}, reach, first=first, where=(there := Where(members)).of, near=there.of_first)
+        rows = outlook(vms, {vm.uuid for vm in vms if vm.info and vm.info[0] in (1, 2, 3)}, peers, {pk: left - own(cluster) for pk, left in room.items()}, reach, first=first, where=(there := Where(members)).of, near=there.of_first)
         rows = [vm for vm in rows if vm.pk in first]
         Compute.objects.filter(pk=host.pk).update(loss={"at": now, "all": len(rows), "stuck": sorted(vm.name for vm in rows if vm.goes is None)[:200]})
 

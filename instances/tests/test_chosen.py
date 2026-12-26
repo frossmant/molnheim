@@ -5,11 +5,12 @@ from unittest.mock import patch
 from zoneinfo import ZoneInfo
 
 from django.contrib.auth.models import User
+from django.core import mail
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
 
-from computes import apart, cover, focus
+from computes import apart, cover, focus, plan_mail
 from computes.models import ApartRule, Cluster, Compute, RestartRule, Tag
 from instances import chosen, setup
 from instances.models import Instance, PowerSchedule, SnapshotPolicy
@@ -191,8 +192,7 @@ class ChosenTests(TestCase):
         self.assertEqual(vms["web"].why["backup"][1][-1][1], "Nightly")
         self.assertEqual(vms["other"].why["redundancy"][0], ["Its host is in no redundancy group."])
         page = self.client.get(reverse("protection") + self.scope)
-        self.assertContains(page, "The pool is full")
-        self.assertContains(page, reverse("cover_add", args=[self.cluster.pk, "backup"]) + f"?vm={self.other.pk}")
+        self.assertContains(page, reverse("instances:protection", args=[self.web.pk]))  # why is told at the side
         self.assertContains(self.client.get(reverse("instances:protection", args=[self.web.pk])), "The pool is full")
         run.delete()
         self.cluster.redundancy = [{"id": "g", "name": "Main", "mode": "pool", "sides": [{"hosts": [self.host.pk]}], "everyone": False}]
@@ -217,8 +217,83 @@ class ChosenTests(TestCase):
             page = self.client.get(reverse("instances:backups_of", args=[self.host.pk]), {"tags": ["prod"]})
         self.assertEqual([row.name for row, _whom in shown["covered"]], [tagged.name])
         self.assertContains(page, "Backed up by Prod")
-        setup.give(self.web, {"vm_tags": "prod,web", "backup_policy": str(policy.pk)})
-        self.assertEqual((sorted(self.web.tags.values_list("name", flat=True)), self.names(policy.instances.all())), (["prod", "web"], ["web"]))
+        setup.give(self.web, {"vm_tags": "prod,web", "backup_policy": str(policy.pk)})  # Prod has it by itself: not in the other too
+        setup.give(self.db, {"vm_tags": "web", "backup_policy": str(policy.pk)})
+        self.assertEqual((sorted(self.web.tags.values_list("name", flat=True)), self.names(policy.instances.all())), (["prod", "web"], ["db"]))
+        BackupPolicy.objects.create(name="Shops", target=self.target, time=time(4), keep=3, vm_groups=self.shop)
+        self.assertIn("Prod and Shops both", setup.backups(self.host, "Shop", ["prod"])["twice"])
+        BackupPolicy.objects.filter(name="Shops").update(weekdays="6")
+        BackupPolicy.objects.filter(name="Prod").update(weekdays="01")
+        self.assertEqual(setup.backups(self.host, "Shop", ["prod"])["twice"], "")
+
+    def test_a_template_gives_a_number_and_checks(self):
+        Instance.objects.filter(pk=self.other.pk).update(is_template=True)
+        self.other.refresh_from_db()
+        url = reverse("instances:set_defaults", args=[self.other.pk])
+        self.client.post(url, {"checks": "nonsense"})
+        self.assertEqual(setup.defaults(self.other), {})
+        self.client.post(url, {"place": "next", "checks": "https://{name}.example.com/\n{name}.example.com:22"})
+        StartOrder.objects.create(instance=self.db, place=4)
+        setup.give_more(self.web, setup.defaults(self.other))
+        self.assertEqual(StartOrder.objects.get(instance=self.web).place, 5)
+        self.assertEqual(sorted(self.web.service_checks.values_list("kind", "url", "host", "port")), [("http", "https://web.example.com/", "", None), ("tcp", "", "web.example.com", 22)])
+        self.assertEqual(setup.more(setup.defaults(self.other)), ["the next start number", "2 service checks"])
+
+    def test_rules_are_changed_and_ordered(self):
+        tag, url = Tag.objects.create(name="prod"), reverse("restart_rule", args=[self.cluster.pk])
+        self.web.tags.add(tag)
+        first = {"scope": "group", "vm_groups": [json.dumps(self.shop[0])], "restart": "on"}
+        self.client.post(url, first)
+        self.client.post(url, {"scope": "tag", "tag": tag.pk, "restart": "off"})
+        group, by_tag = self.cluster.restart_rules.all()
+        self.assertContains(self.client.get(reverse("availability") + self.scope), "web: the rule for Shop comes first and decides.")
+        page = self.client.get(url, {"rule": by_tag.pk})
+        self.assertContains(page, f'<option value="{tag.pk}" selected>prod</option>', html=True)
+        self.client.post(url, {"rule": by_tag.pk, **first})  # there is one for that already
+        self.assertEqual(self.cluster.restart_rules.get(pk=by_tag.pk).tag, tag)
+        self.client.post(url, {"rule": by_tag.pk, "scope": "tag", "tag": tag.pk, "restart": "off", "pinned": "on"})
+        self.assertTrue(self.cluster.restart_rules.get(pk=by_tag.pk).pinned)
+        self.client.post(url, {"move": f"up-{by_tag.pk}"})
+        self.assertEqual(list(self.cluster.restart_rules.values_list("pk", flat=True)), [by_tag.pk, group.pk])
+        self.client.post(url, {"order": f"{group.pk},{by_tag.pk}"})
+        self.client.post(url, {"order": f"{by_tag.pk}"})  # of a page shown before the other was made
+        self.assertEqual(list(self.cluster.restart_rules.values_list("pk", flat=True)), [group.pk, by_tag.pk])
+        apart_url = reverse("keep_apart", args=[self.cluster.pk])
+        self.client.post(apart_url, {"name": "Apart", "kind": "hosts", "scope": "instances", "instances": [self.web.pk, self.db.pk]})
+        rule = ApartRule.objects.get()
+        self.assertContains(self.client.get(apart_url, {"rule": rule.pk}), 'value="Apart"')
+        self.client.post(apart_url, {"rule": rule.pk, "name": "Together", "kind": "together", "scope": "instances", "instances": [self.web.pk, self.other.pk]})
+        rule = ApartRule.objects.get(pk=rule.pk)
+        self.assertEqual((rule.name, rule.kind, self.names(rule.instances.all())), ("Together", "together", ["other", "web"]))
+
+    def test_protection_of_all_clusters(self):
+        far = Compute.objects.create(name="h2", hostname="h2", login="root", datacenter="S", customer="D", cluster="far", type=2)
+        Instance.objects.create(compute=far, name="remote", uuid="remote")
+        names = lambda query: self.names(vm for vm, _parts in self.client.get(reverse("protection") + query).context["rows"])  # noqa: E731
+        self.assertEqual((names(""), names("?scope=org:D")), (["db", "other", "remote", "web"], ["remote"]))
+        self.assertRedirects(self.client.get(reverse("protection"), {"scope": self.cluster.pk}), reverse("protection") + self.scope)
+        self.client.post(reverse("cover_add", args=[0, "order"]), {"vm": [self.web.pk, Instance.objects.get(name="remote").pk]})
+        self.assertEqual(StartOrder.objects.count(), 2)
+
+    def test_the_plan_by_mail(self):
+        url = reverse("plan_mail", args=[self.cluster.pk])
+        self.client.post(url, {"to": "me@example.com, wrong"})
+        self.assertEqual(Cluster.objects.get(pk=self.cluster.pk).plan_mail, {})
+        self.client.post(url, {"to": "me@example.com"})
+
+        def work(at):
+            plan_mail._next = 0
+            with patch("computes.plan_mail.time.time", return_value=at), patch.object(Compute, "status", False):
+                plan_mail.run()
+            return len(mail.outbox)
+        self.assertEqual([work(0), work(1800), work(3700), work(7400)], [0, 0, 1, 1])
+        name, page, kind = mail.outbox[0].attachments[0]
+        self.assertTrue(name.endswith(".html"))
+        self.assertIn("ipmitool" if self.host.bmc_address else "virsh", page)
+        StartOrder.objects.create(instance=self.web, place=1)  # a change waits until it has settled
+        self.assertEqual([work(8000), work(9000), work(11700)], [1, 1, 2])
+        self.assertIn("have changed", mail.outbox[1].body)
+        self.assertEqual([work(11700 + 86400 * 29), work(11700 + 86400 * 31)], [2, 3])
 
     def test_the_recovery_plan(self):
         Compute.objects.filter(pk=self.host.pk).update(bmc_address="192.0.2.77", bmc_login="oper", bmc_password="verysecret")

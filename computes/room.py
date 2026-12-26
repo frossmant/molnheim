@@ -32,7 +32,7 @@ def left(host):
         if (found := seen[key]) is None:
             continue
         size, used = found[0][other.pk], sum(found[1][other.pk].values())
-        free = max(0, size - spare.OWN - used)
+        free = max(0, size - spare.own(cluster) - used)
         row = {"host": other.pk, "name": other.name, "group": "", "size": size, "used": used, "yes": free, "no": free, "kept": 0}
         if hosts:
             rules = spare.Rules(hosts)

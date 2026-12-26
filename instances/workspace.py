@@ -15,7 +15,7 @@ from django.views.decorators.http import require_GET, require_http_methods
 from accounts.models import GroupInventory
 from accounts.rights import visible_vms
 from admin.decorators import superuser_only
-from computes import redundancy
+from computes import redundancy, spare
 from computes import inventory as fleet_tree
 from computes.models import Cluster, Compute, Datacenter, Organization
 from logs.audit import audit, audit_vm
@@ -619,6 +619,6 @@ def vm_group(request, pk):
 
 def set_group(request, vm, name):
     if vm.vm_group != name:
-        with audit_vm(request, vm, f"group {vm.vm_group or '—'} → {name or '—'}"):
+        with audit_vm(request, vm, f"group {vm.vm_group or '—'} → {name or '—'}"), spare.keeping_rules([vm]):
             vm.vm_group = name
             vm.save(update_fields=["vm_group"])

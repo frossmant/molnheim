@@ -248,6 +248,21 @@ class PowerTests(TestCase):
         order.note(self.host)
         self.assertEqual(HostPower.objects.get().vms, ["u-db", "u-dc"])
 
+    def test_a_power_cut_on_paper(self):
+        Ups.objects.filter(pk=self.ups.pk).update(power_off=True)
+        found = self.client_of_boss().get(reverse("power:practice", args=[self.ups.pk]))
+        host = found.context["hosts"][0]
+        self.assertEqual([[vm.name for vm in step["vms"]] for step in host.steps], [["extra"], ["web"], ["db"], ["dc"]])
+        # 60 minutes of battery; after 5 of them they shut down: four steps of two minutes each, and the host
+        self.assertEqual([found.context[key] for key in ("starts", "left", "most")], [300, 3300, 600])
+        self.values["battery.runtime"] = "600"  # it begins at once then, with ten minutes left
+        self.assertContains(self.client.get(reverse("power:practice", args=[self.ups.pk])), "only just")
+        self.assertEqual(self.libvirt.asked, [])
+
+    def client_of_boss(self):
+        self.client.force_login(User.objects.create_superuser("boss"))
+        return self.client
+
     def test_a_host_in_maintenance_is_left_alone(self):
         order.note(self.host)
         self.host.maintenance_since = timezone.now()

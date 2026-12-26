@@ -78,7 +78,7 @@ BACKUP_PAGES = {
 PANELS = [
     (gettext_lazy("Restore"), {"vmbackups:restore", "vmbackups:restore_over", "vmbackups:restore_disk", "vmbackups:browse"}),
     (gettext_lazy("Job"), {"operations:job"}),
-    (gettext_lazy("Cluster"), {"cluster_new", "placement", "cluster_redundancy", "redundancy_others", "restart_rule", "keep_apart", "auto_balance", "cover_add"}),
+    (gettext_lazy("Cluster"), {"cluster_new", "placement", "cluster_redundancy", "redundancy_others", "restart_rule", "keep_apart", "auto_balance", "cover_add", "resource_settings", "plan_mail"}),
     (gettext_lazy("Service checks"), {"instances:services"}),
     (gettext_lazy("Host"), {"compute_diagnostics", "compute_live", "compute_sensor", "host_failure", "host_power", "bulk_migrate", "compute_delete"}),
     (gettext_lazy("Profile"), {f"accounts:{name}" for name in (
@@ -122,6 +122,8 @@ def administration_groups(request):
 def in_backups(request):
     """Whether the page is of the main menu's Backups: not a cluster's own, which is under Infrastructure, nor the panel's backup."""
     name = request.resolver_match.view_name if request.resolver_match else ""
+    if name == "protection":
+        return "cluster" not in request.GET
     return name != "vmbackups:panel" and name.startswith(("vmbackups:", "instances:snapshot_schedule"))
 
 
@@ -311,7 +313,7 @@ def setup_choice(context, compute, template=None):
     kept, sent = setup.defaults(template) if template else {}, request.POST
     group, tags = request.GET.get("group", "")[:80] if not template else kept.get("vm_group", ""), sent.getlist("vm-tags") or kept.get("tags", [])
     return {**setup.backups(compute, group, tags, sent.get("backup_policy", kept.get("backup_policy"))), "tags_form": TagsForm(initial={"tags": tags}, prefix="vm"),
-            "paths": setup.paths(compute) if template else [], "group_chosen": group, "redundant": sent.get("redundant", kept.get("redundant", ""))}
+            "paths": setup.paths(compute) if template else [], "group_chosen": group, "more": setup.more(kept), "redundant": sent.get("redundant", kept.get("redundant", ""))}
 
 
 @register.inclusion_tag("redundancy_choice.html")

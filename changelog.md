@@ -4,6 +4,15 @@
 
 ### Fixes
 
+- **Resource pool** for each cluster, under **Resources**: one account of memory, processors and storage that VMs, redundancy groups and the hosts take from. It can only tell, or refuse a VM that does not fit, wherever it is made, started, moved or given more.
+- Making VMs redundant by a rule, a tag or a VM group is refused where the redundancy group would lose the room it keeps.
+- Placement and redundancy rules can be changed, and redundancy rules put in order. The page tells which VMs an earlier rule decides about.
+- The recovery plan can be mailed, each month and after a change.
+- **Protection** shows all organizations at once, with one line for each VM and the reasons at the side.
+- A template can also give a start number and service checks.
+- **Practice** at a UPS shows what a power cut would shut down, in which order, and whether the battery lasts for it.
+- **New VM** warns when two schedules would back a VM up on the same day.
+- The form of a backup schedule is shorter, with the rest under **More options**, and has buttons for every day, weekdays and the weekend.
 - **Recovery plan** for a cluster: hosts and their BMCs, the start order, the backups and the steps to take, to print or to keep as a file.
 - Redundancy rules and placement rules can be for a VM group, as well as for a tag. Placement rules can be for single VMs too.
 - Backup schedules run on the weekdays you choose.

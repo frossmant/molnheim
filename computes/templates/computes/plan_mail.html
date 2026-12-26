@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% load i18n common_tags %}
+{% block title %}{% trans "Recovery plan by e-mail" %}{% endblock %}
+{% block panel_title %}{% trans "Recovery plan by e-mail" %}{% endblock %}
+{% block page_heading %}<span{% if request.in_panel %} class="visually-hidden"{% endif %}>{% trans "Recovery plan by e-mail" %}</span>{% endblock %}
+{% block content %}
+<p class="text-body-secondary">{% trans "Sent each month, and about an hour after hosts, redundancy groups, the start order or the backup targets have changed." %}</p>
+{% if not mail_ready %}<div class="alert alert-warning">{% trans "The panel has no mail server yet." %} <a target="_top" href="{% url 'appsettings' %}">{% trans "E-mail" %}</a></div>{% endif %}
+{% if error %}<div class="alert alert-danger">{% trans "The last one was not sent:" %} {{ error }}</div>{% endif %}
+<form method="post" class="host-form">{% csrf_token %}
+<div class="mb-3"><label class="form-label" for="plan-to">{% trans "Send it to" %}</label><input class="form-control" id="plan-to" name="to" value="{{ to }}" maxlength="1000" autocomplete="email" aria-describedby="plan-to-help"><div class="form-text" id="plan-to-help">{% trans "E-mail addresses, separated by commas. Empty: it is not sent. The mailbox should not be on these hosts." %}</div></div>
+{% if sent %}<p class="small text-body-secondary">{% blocktrans with at=sent|when %}Last sent {{ at }}{% endblocktrans %}</p>{% endif %}
+<div class="host-form-foot"><button class="btn btn-outline-secondary" name="now" value="1"{% if not mail_ready %} disabled{% endif %}>{% trans "Save and send now" %}</button><button class="btn btn-primary">{% trans "Save" %}</button></div></form>
+{% endblock %}

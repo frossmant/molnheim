@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Resource pool" %}{% endblock %}
+{% block panel_title %}{% trans "Resource pool" %}{% endblock %}
+{% block page_heading %}<span{% if request.in_panel %} class="visually-hidden"{% endif %}>{% trans "Resource pool" %}</span>{% endblock %}
+{% block content %}
+<form method="post" class="host-form">{% csrf_token %}
+<fieldset class="mb-4"><legend class="form-label fs-6">{% trans "When there is not enough" %}</legend><div class="rg-modes">{% for value, name, text in modes %}<label class="source-option"><input class="form-check-input" type="radio" name="mode" value="{{ value }}"{% if value == account.mode %} checked{% endif %}><span><span class="fw-semibold d-block">{{ name }}</span><span class="small text-body-secondary">{{ text }}</span></span></label>{% endfor %}</div></fieldset>
+<div class="mb-3"><label class="form-label" for="pool-own">{% trans "Memory left to each host" %}</label><div class="input-group"><input class="form-control" type="number" id="pool-own" name="own" min="1" max="1024" value="{{ account.own }}" required aria-describedby="pool-own-help"><span class="input-group-text">GiB</span></div><div class="form-text" id="pool-own-help">{% trans "For the host's own system and what each VM takes besides its memory. 4 GiB and more for a host with many VMs." %}</div></div>
+<div class="mb-3"><label class="form-label" for="pool-cpu">{% trans "vCPUs for each processor" %}</label><input class="form-control" type="number" id="pool-cpu" name="cpu" min="0" max="100" step="0.1" value="{{ account.cpu|stringformat:'g' }}" required aria-describedby="pool-cpu-help"><div class="form-text" id="pool-cpu-help">{% trans "VMs seldom use all their vCPUs at once, so a processor can serve several. 0: not limited." %}</div></div>
+<div class="host-form-foot"><a class="btn btn-outline-secondary" href="{% url 'computes' %}" data-panel-cancel>{% trans "Cancel" %}</a><button class="btn btn-primary">{% trans "Save" %}</button></div></form>
+{% endblock %}

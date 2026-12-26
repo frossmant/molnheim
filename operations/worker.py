@@ -454,6 +454,8 @@ def periodic():
             "computes.bmc.run": "Ask the BMCs of the hosts whether they answer",
             "computes.elsewhere.run": "Look for the disks and networks of VMs on their other hosts",
             "computes.rescue.run": "Start VMs again after a crash or the loss of their host",
+            "computes.pool.run": "Count the resource pools of the clusters",
+            "computes.plan_mail.run": "Mail the recovery plans",
             "computes.lost.run": "Check which VMs fit elsewhere if a host fails",
             "instances.wastebasket.run": "Empty the wastebasket",
             "instances.expiry.run": "Check VMs whose time is up",

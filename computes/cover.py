@@ -1,5 +1,5 @@
 """What each VM is protected by, side by side: backups, snapshots, its redundancy group and its place in the start order. A page of a
-cluster and one of a VM; each part is set where it always was, and is only told of here."""
+cluster, of an organization or of all, and one of a VM; each part is set where it always was, and is only told of here."""
 from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.db import transaction
@@ -22,7 +22,7 @@ from power.models import StartOrder
 
 from . import availability, bmc, focus
 from .failover import group_of
-from .models import Cluster
+from .models import Cluster, Compute
 
 GOOD, LOOK, BAD, NONE = "good", "look", "bad", "none"
 SHOWN = ("gaps", "backup", "snapshots", "redundancy", "order")
@@ -142,23 +142,48 @@ def _titles():
     return {"backup": _("Backups"), "snapshots": _("Snapshots"), "redundancy": _("Redundancy"), "order": _("Start order")}
 
 
+def everywhere(hosts):
+    """The VMs of these hosts, of whatever clusters, with cover, sorted by name; each with its cluster (home)."""
+    fleet, found = list(Compute.objects.prefetch_related("tags")), []
+    wanted = {host.pk for host in hosts}
+    for cluster in Cluster.objects.all():
+        members = [host for host in fleet if host.pk in wanted and cluster.contains(host)]
+        vms = list(Instance.objects.filter(compute__in=members, is_template=False).select_related("compute").order_by("name")) if members else []
+        for vm in rows(vms, cluster) if vms else ():
+            vm.home = cluster
+            found.append(vm)
+    return sorted(found, key=lambda vm: (vm.name.casefold(), vm.pk))
+
+
 @never_cache
 @superuser_only
 @require_GET
 def page(request):
+    """The VMs of a cluster, or with scope= those of an organization or of all."""
     from vmbackups.views import backup_tabs
 
-    navigation, cluster = availability._cluster(request)
-    vms = rows(list(Instance.objects.filter(compute__in=focus.members(cluster), is_template=False).select_related("compute").order_by("name")), cluster)
+    navigation, cluster = {"physical_query": "", "scope_title": ""}, None
+    if "cluster" in request.GET:
+        navigation, cluster = availability._cluster(request)
+        vms, place = rows(list(Instance.objects.filter(compute__in=focus.members(cluster), is_template=False).select_related("compute").order_by("name")), cluster), {
+            "site": cluster.datacenter, "customer": cluster.customer, "cluster": cluster.name}
+        scope = ""
+    else:
+        scope, hosts = request.GET.get("scope", ""), list(Compute.objects.prefetch_related("tags"))
+        if scope.isdecimal() and (one := Cluster.objects.filter(pk=scope[:18]).first()):  # chosen on another page of Backups
+            return redirect(reverse("protection") + "?" + urlencode({"site": one.datacenter, "customer": one.customer, "cluster": one.name}))
+        scope = scope if scope.startswith("org:") else ""
+        vms, place = everywhere([host for host in hosts if not scope or host.customer == scope[4:]]), {"scope": scope} if scope else {}
+        navigation["physical_query"] = urlencode(place)
     titles, show = _titles(), request.GET.get("show", "")
     lacking = {"gaps": [vm for vm in vms if vm.gaps], **{key: [vm for vm in vms if vm.cover[key][0] != GOOD] for key in titles}}
     show = show if show in SHOWN else ""
     labels = {"gaps": _("Look at these"), "backup": _("Without a good backup"), "snapshots": _("Without snapshots"), "redundancy": _("Not redundant"),
               "order": _("Without a number")}
-    place = {"site": cluster.datacenter, "customer": cluster.customer, "cluster": cluster.name}
     return render(request, "computes/cover.html", {
-        **navigation, "cluster": cluster, "tabs": backup_tabs(), "scope_fields": urlencode(place), "kinds": KINDS.items(), "show": show, "titles": titles.values(),
-        "rows": [(vm, [(title, *vm.cover[key], *vm.why.get(key, ([], []))) for key, title in titles.items()]) for vm in (lacking[show] if show else vms)],
+        **navigation, "cluster": cluster, "cluster_key": cluster.pk if cluster else 0, "tabs": backup_tabs(), "scope_fields": urlencode(place), "kinds": KINDS.items(), "show": show, "titles": titles.values(),
+        "orgs": Cluster.objects.order_by("customer").values_list("customer", flat=True).distinct(), "selected_scope": scope, "clusters": Cluster.objects.order_by("customer", "datacenter", "name"),
+        "rows": [(vm, [(title, *vm.cover[key]) for key, title in titles.items()]) for vm in (lacking[show] if show else vms)],
         "choices": [("", _("All"), len(vms)), *((key, labels[key], len(found)) for key, found in lacking.items() if (found and (key == "gaps" or found != lacking["gaps"])) or key == show)]})
 
 
@@ -201,14 +226,14 @@ def add(request, pk, kind):
     from vmbackups.forms import check_hosts
     from vmbackups.models import BackupPolicy
 
-    cluster = get_object_or_404(Cluster, pk=pk)
+    cluster = get_object_or_404(Cluster, pk=pk) if pk else None  # 0: of whatever clusters, from the page of an organization or of all
     if kind not in KINDS:
         raise Http404
     asked = [key for key in getattr(request, request.method).getlist("vm") if key.isdecimal() and len(key) <= 18]
-    vms = list(Instance.objects.filter(pk__in=asked, compute__in=focus.members(cluster), is_template=False).select_related("compute").order_by("name"))
+    vms = list(Instance.objects.filter(pk__in=asked, is_template=False, **({"compute__in": focus.members(cluster)} if cluster else {})).select_related("compute").order_by("name"))
     if not vms:
         raise Http404
-    back = redirect(reverse("protection") + "?" + urlencode({"site": cluster.datacenter, "customer": cluster.customer, "cluster": cluster.name}))
+    back = redirect(reverse("protection") + ("?" + urlencode({"site": cluster.datacenter, "customer": cluster.customer, "cluster": cluster.name}) if cluster else ""))
     model, new = {"backup": (BackupPolicy, "vmbackups:policy_new"), "snapshots": (SnapshotPolicy, "instances:snapshot_schedule_new")}.get(kind, (None, ""))
     policies = [policy for policy in model.objects.order_by("name") if scope_of(policy) == "instances"] if model else []
     names, wrong = ", ".join(vm.name for vm in vms), ""

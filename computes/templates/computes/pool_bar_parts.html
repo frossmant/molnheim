@@ -1,0 +1,2 @@
+{# the parts of an account, [(own, on, off or kept, percent)], in one bar (computes.pool) #}
+<div class="progress" role="presentation">{% for key, share in parts %}{% if share %}<div class="progress-bar pool-{{ key }}" style="width:{{ share|stringformat:'.2f' }}%"></div>{% endif %}{% endfor %}</div>

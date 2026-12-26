@@ -1,7 +1,7 @@
 # Modified for Molnheim.
 from accounts.models import UserInstance
 from admin.decorators import superuser_only
-from computes import focus
+from computes import focus, spare
 from computes.forms import TagsForm
 from computes.models import Tag
 from computes.utils import lock_ownership
@@ -62,11 +62,12 @@ def bulk_group(request):
     if len(vms) != len(ids) or (name and len({(v.compute.site_name, v.compute.customer, v.compute.cluster) for v in vms}) != 1):
         messages.error(request, _("Select VMs in one cluster."))
         return _back_to_list(request)
-    for vm in vms:
-        if vm.vm_group != name:
-            with audit_vm(request, vm, f"group {name}" if name else "clear group"):
-                vm.vm_group = name
-                vm.save(update_fields=["vm_group"])
+    with spare.keeping_rules(vms):
+        for vm in vms:
+            if vm.vm_group != name:
+                with audit_vm(request, vm, f"group {name}" if name else "clear group"):
+                    vm.vm_group = name
+                    vm.save(update_fields=["vm_group"])
     messages.success(request, _("VM group updated"))
     return _back_to_list(request)
 
@@ -98,10 +99,11 @@ def bulk_tag(request):
             messages.error(request, _("There is no tag %(tag)s") % {"tag": name})
             return _back_to_list(request)
         # those it changes: with the tag to remove it from, without it to add it
-        for instance in instances.filter(tags=tag) if remove else instances.exclude(tags=tag):
-            with audit_vm(request, instance, f"{'untag' if remove else 'tag'} {name}"):
-                (instance.tags.remove if remove else instance.tags.add)(tag)
-            changed += 1
+        with spare.keeping_rules(instances):
+            for instance in instances.filter(tags=tag) if remove else instances.exclude(tags=tag):
+                with audit_vm(request, instance, f"{'untag' if remove else 'tag'} {name}"):
+                    (instance.tags.remove if remove else instance.tags.add)(tag)
+                changed += 1
     text = (ngettext("Tag %(tag)s removed from %(count)s VM", "Tag %(tag)s removed from %(count)s VMs", changed) if remove
             else ngettext("Tag %(tag)s added to %(count)s VM", "Tag %(tag)s added to %(count)s VMs", changed))
     messages.success(request, text % {"tag": name, "count": changed})

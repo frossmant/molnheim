@@ -26,6 +26,8 @@ from libvirt import (VIR_DOMAIN_PAUSED, VIR_DOMAIN_RUNNING, VIR_DOMAIN_SHUTOFF, 
 from accounts.models import UserAttributes
 from accounts.rights import may_somewhere
 from appsettings.settings import app_settings
+from computes import pool as resource_pool
+from computes import spare
 from computes.models import Compute
 from instances.jobs import (MOVED, PAUSED_FROZEN, THAW_FAILED, _instance, _log, _snapshot_free_space, record_vm, unprotected,
                            vm_claims)
@@ -1184,6 +1186,8 @@ class RestoreBackup(Kind):
         _check_files(conn, tpool, [*backup.files.values("role", "volume", "capacity", "sha256"), *_base_files(backup)])
         definition = get_file(conn, tpool, backup.files.get(role=BackupFile.DOMAIN).volume).decode()
         check_restore_host(conn, definition)
+        memory, cpus = resource_pool.size_of(definition)
+        spare.refuse_new(compute, memory >> 10, cpus=cpus)
         pools = conn.file_pools()
         if p["pool"] not in pools:
             raise util.OperationError(_("This host has no active directory storage pool %(pool)s"), pool=p["pool"])

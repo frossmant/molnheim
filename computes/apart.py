@@ -146,15 +146,16 @@ def save_rule(request, pk):
     cluster = get_object_or_404(Cluster, pk=pk)
     from .availability import at
 
+    key = getattr(request, request.method).get("rule", "")
+    rule = get_object_or_404(cluster.apart_rules, pk=key[:18]) if key.isdecimal() else None
     if request.method == "GET":
         members = focus.members(cluster)
         return render(request, "computes/placement_rule.html", {
             "cluster": cluster, "kinds": ApartRule.KINDS, "hosts": members, "groups": sorted({host.host_group for host in members} - {""}),
-            "form": chosen.RuleForm(None, cluster, members, ("instances", "group", "tag"))})
+            "form": chosen.RuleForm(None, cluster, members, ("instances", "group", "tag"), rule), "rule": rule, "where": [*(f"group-{name}" for name in rule.groups), *(f"host-{host.pk}" for host in rule.hosts.all())] if rule else []})
     back = redirect(same_origin_referer(request, reverse("keep_apart", args=[cluster.pk])))
-    asked = [value for value in request.POST.getlist("rule") if value.isdecimal() and len(value) <= 18]
     if "delete" in request.POST:
-        rule = get_object_or_404(cluster.apart_rules, pk=asked[0] if asked else 0)
+        rule = rule or get_object_or_404(cluster.apart_rules, pk=0)
         with audit(request, None, f"Cluster {cluster}", f"delete placement rule {rule.name}"):
             rule.delete()
         return at(cluster)
@@ -181,7 +182,9 @@ def save_rule(request, pk):
         return back
     places = f" on {', '.join([*(host.name for host in on), *groups])}" if kind in ApartRule.NAMED else ""
     with audit(request, None, f"Cluster {cluster}", f"placement rule {name} ({kind}{places}): {', '.join(sorted(vm.name for vm in vms))}"), transaction.atomic():
-        rule = cluster.apart_rules.create(name=name, kind=kind, groups=groups, tag=form.cleaned_data["tag"], vm_groups=form.cleaned_data["vm_groups"])
+        rule = rule or cluster.apart_rules.model(cluster=cluster)
+        rule.name, rule.kind, rule.groups, rule.tag, rule.vm_groups = name, kind, groups, form.cleaned_data["tag"], form.cleaned_data["vm_groups"]
+        rule.save()
         rule.instances.set(vms)
         rule.hosts.set(on)
         focus.ask_again(cluster)

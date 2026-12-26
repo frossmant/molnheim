@@ -173,7 +173,7 @@ def _measure(members):
     for vm in Instance.objects.filter(compute__in=members, is_template=False).only("pk", "name", "uuid", "compute", "remote_restart", "redundancy_group").order_by("name"):
         there[vm.compute_id].append(vm)
     for host in members:
-        found, host.guests = spare.read([host]), there[host.pk]
+        found, host.guests = spare.running([host]), there[host.pk]
         host.known, running = found is not None, found[1][host.pk] if found else {}
         for vm in host.guests:
             vm.off, vm.redundant = vm.uuid not in running, vm.pk in said and said[vm.pk].on
@@ -202,7 +202,7 @@ def _left(board, waiting):
     rules = spare.Rules(hosts)
     if board["room"]:
         for host in hosts:
-            free = max(0, host.mem_size - spare.OWN - host.mem_used)
+            free = max(0, host.mem_size - rules.keep - host.mem_used)
             host.mem_kept = max(0, free - spare.largest(found, rules, host.pk, False))
             host.kept_share = min(100 - host.mem_share, round(100 * host.mem_kept / max(host.mem_size, 1)))
     needs = sorted(vm.need for host in hosts for vm in host.guests if vm.redundant and vm.need)

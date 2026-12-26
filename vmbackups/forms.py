@@ -153,6 +153,12 @@ class PolicyForm(ScopeMixin, forms.ModelForm):
         self.fields["full_every"].help_text = _("1: every backup is full. Above 1, the backups between copy only what "
                                                 "changed (running VMs with qcow2 disks).")
 
+    @property
+    def more(self):
+        """Whether something under More options is set, or wrong."""
+        hidden = {"keep_weekly": 0, "keep_monthly": 0, "full_every": 1, "test_weekly": 0, "copy_target": None, "frozen": False}
+        return any(name in self.errors for name in (*hidden, "copy_keep", "copy_keep_weekly", "copy_keep_monthly")) or any((self[name].value() or 0) not in (usual, str(usual), 0, "0") for name, usual in hidden.items())
+
     def clean_weekdays(self):
         return "".join(sorted(self.cleaned_data["weekdays"]))
 

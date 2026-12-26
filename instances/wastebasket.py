@@ -29,6 +29,7 @@ from libvirt import (
 from lxml import etree
 
 from appsettings.settings import app_settings
+from computes import spare
 from computes.models import Compute
 from computes.utils import _bury, _restore
 from logs.audit import write
@@ -152,6 +153,7 @@ class PutBack(_Binned):
     def validate(self, user, params):
         row = self._row(user, params)
         row.compute.refuse_new_vms()
+        spare.refuse_new(row.compute, row.memory, cpus=row.vcpus)
         if not user.is_superuser and (over := utils.check_user_quota(user, 1, row.vcpus, row.memory, row.disk)):
             from .views import quota_refused
 

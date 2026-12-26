@@ -12,7 +12,7 @@ from accounts.models import Role
 from accounts.rights import VM_RIGHTS, create_places, groups_with, sees_all, visible_vms, vm_rights
 from admin.decorators import superuser_only
 from appsettings.settings import app_settings
-from computes import focus
+from computes import focus, spare
 from computes import inventory as fleet_tree
 from computes.failover import group_of
 from computes.forms import TagsForm
@@ -402,7 +402,7 @@ def _template_choices(request, vm, profile):
     if not (request.user.is_superuser and vm.is_template):
         return {}
     return {"template_paths": setup.paths(vm.compute), "template_tags": TagsForm(initial={"tags": profile.defaults.get("tags", [])}, prefix="default"),
-            "template_policies": [row for row in BackupPolicy.objects.order_by("name") if scope_of(row) == "instances"]}
+            "start_numbers": range(1, 21), "template_policies": [row for row in BackupPolicy.objects.order_by("name") if scope_of(row) == "instances"]}
 
 
 def _order_links(request, vm):
@@ -1339,7 +1339,8 @@ def set_tags(request, pk):
         moved = _moved_meanwhile(pk, instance)  # its host's list may have dropped it meanwhile
         entry.skip = moved or not form.has_changed() or set(names) == set(instance.tags.values_list("name", flat=True))
         if not entry.skip:
-            instance.tags.set(Tag.named(names))
+            with spare.keeping_rules([instance]):
+                instance.tags.set(Tag.named(names))
     return _moved(request, pk) if moved else _back(request, pk, "options")
 
 

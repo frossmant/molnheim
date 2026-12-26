@@ -14,6 +14,7 @@ from django.urls import reverse
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 from libvirt import libvirtError
+from computes import pool, spare
 from logs.audit import audit
 from operations import claims, jobs
 from operations.utils import busy_message
@@ -93,6 +94,7 @@ def create_instance_select_type(request, compute_id):
                         from instances.jobs import check_vm_folder, join_rule
                         folder = folder_params(request)
                         check_vm_folder(compute, folder)
+                        spare.refuse_new(compute, (size := pool.size_of(xml))[0] >> 10, cpus=size[1])
                         conn._defineXML(xml)
                         refresh_instance_database(compute)
                         instance = compute.instance_set.get(name=name)

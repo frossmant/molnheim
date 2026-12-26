@@ -101,6 +101,9 @@ class Cluster(Model):
     reserved = JSONField(default=dict, editable=False)  # {uuid: {host, need, until}}: room promised to VMs about to start (computes.spare)
     # {at, running: [uuid], down: [uuid, of those being started again], crashes: {uuid: [when it was started again]}} (computes.rescue)
     restarts = JSONField(default=dict, editable=False)
+    pool = JSONField(default=dict, editable=False)  # {mode, own: GiB left to each host, cpu: vCPUs a processor may have, 0 any}: account
+    pool_seen = JSONField(default=dict, editable=False)  # {at, storage: [{name, where, capacity, used, promised}], wrong: messages} (computes.pool.look)
+    plan_mail = JSONField(default=dict, editable=False)  # {to: [address], seen, seen_at, sent, sent_at, error} (computes.plan_mail)
     placement_rule = CharField(max_length=12, choices=POLICIES, default="balanced", editable=False)
     is_default = BooleanField(null=True, unique=True, editable=False)
     vm_groups = JSONField(default=list, editable=False)
@@ -111,6 +114,11 @@ class Cluster(Model):
     class Meta:
         ordering = ["datacenter", "customer", "name"]
         constraints = [UniqueConstraint(fields=["datacenter", "customer", "name"], name="unique_cluster_placement")]
+
+    @property
+    def account(self):
+        """What its resource pool counts, and what it does when that is not enough (computes.pool)."""
+        return {"mode": "tell", "own": 1, "cpu": 4, **self.pool}
 
     @classmethod
     def default(cls):
@@ -174,9 +182,10 @@ class RestartRule(Model):
     restart = BooleanField(null=True)  # as Instance.remote_restart; None: as the redundancy group
     pinned = BooleanField(default=False)  # as Instance.pinned
     on_crash = CharField(max_length=5, blank=True, default="")
+    place = PositiveIntegerField(default=0, editable=False)  # the first rule for a VM decides
 
     class Meta:
-        ordering = ["pk"]
+        ordering = ["place", "pk"]
         constraints = [UniqueConstraint(fields=["cluster", "tag"], name="one_restart_rule_per_tag")]
 
     @property

@@ -111,7 +111,7 @@ def group_choices(cluster=None):
     return rows
 
 
-def _named(names):
+def named_few(names):
     return ", ".join(names[:NAMED]) + (" " + _("and %(count)s more") % {"count": len(names) - NAMED} if len(names) > NAMED else "")
 
 
@@ -123,7 +123,7 @@ def twice(model, keys, but=None, days=""):
             continue
         if names := list(row.vms().filter(pk__in=keys).order_by("name").values_list("name", flat=True)):
             told_.append(ngettext("%(names)s is already in %(schedule)s, at %(time)s.", "%(names)s are already in %(schedule)s, at %(time)s.", len(names)) % {
-                "names": _named(names), "schedule": row.name, "time": f"{row.time:%H:%M}"})
+                "names": named_few(names), "schedule": row.name, "time": f"{row.time:%H:%M}"})
     return told_
 
 
@@ -162,7 +162,7 @@ def preview(request):
     vms = list(found.filter(is_template=False).order_by("name").values_list("pk", "name"))
     text = ""
     if asked:
-        text = ngettext("%(count)s VM now: %(names)s", "%(count)s VMs now: %(names)s", len(vms)) % {"count": len(vms), "names": _named([name for _pk, name in vms])} if vms else _("No VM now.")
+        text = ngettext("%(count)s VM now: %(names)s", "%(count)s VMs now: %(names)s", len(vms)) % {"count": len(vms), "names": named_few([name for _pk, name in vms])} if vms else _("No VM now.")
     model = {"backup": BackupPolicy, "snapshot": SnapshotPolicy}.get(request.GET.get("kind"))
     return JsonResponse({"text": text, "twice": twice(model, [pk for pk, _name in vms], key(request.GET.get("policy", "")), "".join(request.GET.getlist("weekdays"))) if model and vms else []})
 
@@ -206,14 +206,15 @@ class RuleForm(ScopeMixin, forms.Form):
     instances = forms.ModelMultipleChoiceField(Instance.objects.none(), label=gettext_lazy("VMs"), required=False, widget=forms.SelectMultiple(attrs={"data-searchable": "1"}))
     tag = forms.ModelChoiceField(Tag.objects.order_by("name"), label=gettext_lazy("Tag"))
 
-    def __init__(self, data, cluster, hosts, scopes):
-        super().__init__(data)
+    def __init__(self, data, cluster, hosts, scopes, row=None):
+        """row: the rule that is changed."""
+        super().__init__(data, initial={"tag": row.tag_id, "instances": list(row.instances.values_list("pk", flat=True)) if "instances" in scopes else []} if row else None)
         self.cluster = cluster
         if "instances" in scopes:
             self.fields["instances"].queryset = Instance.objects.filter(compute__in=hosts, is_template=False).order_by("name")
         else:
             del self.fields["instances"]
-        self.scope_fields(None, cluster, scopes)
+        self.scope_fields(row, cluster, scopes)
 
     def clean(self):
         data = super().clean()

@@ -3,8 +3,9 @@ may be down too. It holds addresses and logins, and no password."""
 from django.http import HttpResponse
 from django.shortcuts import render
 from django.template.loader import render_to_string
+from django.urls import reverse
 from django.utils import timezone
-from django.utils.http import content_disposition_header
+from django.utils.http import content_disposition_header, urlencode
 from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
@@ -60,11 +61,8 @@ def _vm(vm, answer, where, names, backup):
     vm.kept = backup
 
 
-@never_cache
-@superuser_only
-@require_GET
-def page(request):
-    navigation, cluster = availability._cluster(request)
+def told(cluster, panel=None):
+    """What the plan of the cluster says. panel: the address of the panel; None: as its settings know it."""
     members = focus.members(cluster)
     vms = list(Instance.objects.filter(compute__in=members, is_template=False).select_related("compute").order_by("name"))
     places, where = dict(StartOrder.objects.filter(instance__in=vms).values_list("instance", "place")), Where(members, cluster.failover)
@@ -82,10 +80,27 @@ def page(request):
     vms.sort(key=lambda vm: (vm.place or 10**6, vm.name))
     _hosts(cluster, members, answers, where, vms)
     used = {backup.target_id for backup in [*newest.values(), *copies.values()]}
-    context = {**navigation, "cluster": cluster, "members": members, "vms": vms, "numbered": bool(places), "bare": sum(not vm.kept for vm in vms), "now": timezone.localtime(),
+    return {"cluster": cluster, "members": members, "vms": vms, "numbered": bool(places), "bare": sum(not vm.kept for vm in vms), "now": timezone.localtime(),
                "pools": [_place(row) for row in BackupTargetPool.objects.filter(target__in=used, compute__in=members).select_related("target", "compute").order_by("target__name", "compute__name")],
-               "panel": request.build_absolute_uri("/"), "controllers": [host for host in members if bmc.known(host)]}
+               "panel": panel or cluster.plan_mail.get("panel", ""), "controllers": [host for host in members if bmc.known(host)]}
+
+
+def as_file(cluster, context):
+    """(its name, the page): the plan as one file."""
+    return _("Recovery plan") + f" {cluster.name} {context['now']:%Y-%m-%d}.html", render_to_string("computes/plan_file.html", context)
+
+
+def address(cluster):
+    return reverse("recovery_plan") + "?" + urlencode({"site": cluster.datacenter, "customer": cluster.customer, "cluster": cluster.name})
+
+
+@never_cache
+@superuser_only
+@require_GET
+def page(request):
+    navigation, cluster = availability._cluster(request)
+    context = {**navigation, **told(cluster, request.build_absolute_uri("/")), "mailed": bool(cluster.plan_mail.get("to")), "mail_error": cluster.plan_mail.get("error")}
     if "download" not in request.GET:
         return render(request, "computes/plan.html", context)
-    name = _("Recovery plan") + f" {cluster.name} {context['now']:%Y-%m-%d}.html"
-    return HttpResponse(render_to_string("computes/plan_file.html", context, request), headers={"Content-Disposition": content_disposition_header(True, name)})
+    name, page_ = as_file(cluster, context)
+    return HttpResponse(page_, headers={"Content-Disposition": content_disposition_header(True, name)})

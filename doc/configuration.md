@@ -468,17 +468,40 @@ Use **Preferably** where you can: **Only** and **Never** can leave a VM off when
 
 #### Protection
 
-**Backups → Protection** on a cluster's page shows for each VM, side by side, its last backup, its schedules, whether it is redundant and its number in the start order. Choose above the table to see only the VMs that lack one of them. **Look at these** are those whose backup is missing, overdue or without a schedule, or that would not start on another host now; the rest is a choice, not a fault.
+**Backups → Protection** on a cluster's page shows for each VM, side by side, its last backup, its schedules, whether it is redundant and its number in the start order. Choose above the table to see only the VMs that lack one of them. **Look at these** are those whose backup is missing, overdue or without a schedule, or that would not start on another host now; the rest is a choice, not a fault. **Backups → Protection** in the main menu shows the same for an organization or for all.
 
-Tick VMs to add them to a backup schedule or a snapshot schedule, or to give them a number in the start order. A schedule that is for a VM group, a tag or a host is not offered: it chooses its VMs by itself. A VM has the same under **Protection** in its menu, with a link to each schedule it is in, or to a new one with the VM chosen. **Why?** under a backup that is overdue, or a VM that is not redundant, tells the reason and leads to where it is set right.
+Tick VMs to add them to a backup schedule or a snapshot schedule, or to give them a number in the start order. A schedule that is for a VM group, a tag or a host is not offered: it chooses its VMs by itself. A VM has the same under **Protection** in its menu, with a link to each schedule it is in, or to a new one with the VM chosen. **Details** of a VM tell why its backup is overdue or why it is not redundant, and lead to where it is set right.
+
+#### Resource pool
+
+**Resources** on a cluster's page is one account of what its hosts have, and of all that takes from it:
+
+- **VMs that are on**, each with the most memory and vCPUs it may take.
+- **VMs that are off.** They are always shown, and counted when you choose so.
+- **Kept for redundancy:** what the VMs of a redundancy group that always keeps room would need on the other hosts, whichever host or side is lost.
+- **Left to the hosts:** memory for the host itself, 1 GiB unless you say more. Give a host with many VMs 4 GiB or more.
+
+What is left is free. Hosts that stand by or are in maintenance are listed, but not in the sum. **Edit** sets what happens when there is not enough:
+
+| | What it does |
+|---|---|
+| **Only tell** (default) | Nothing is refused. The page and Health tell. |
+| **Refuse, counting the VMs that are on** | A VM is not made, started, moved or given more where it does not fit beside those that run. |
+| **Refuse, counting all VMs** | Those that are off count too. All VMs can then be on at once, and a redundancy group keeps its room beside them. Choose this to be sure that nothing is given away twice. |
+
+A processor may have 4 vCPUs unless you choose another number; 0 sets no limit. The same account is asked everywhere: new VM, clone, import, restore, the wastebasket, start, migration, more memory or vCPUs, and a changed XML. VMs that start again after a failure are not refused by it: they have the room of their group.
+
+A redundancy group that **always keeps room** refuses more in every mode: also a rule, a tag or a VM group that would make more VMs redundant than it has room for.
+
+Storage is told of, not refused: disks grow as they are written to. The page shows what the disks of each pool may grow to, read every half hour. What is done past the panel, as with `virsh`, cannot be refused, but it is counted.
 
 #### Recovery plan
 
-**Recovery plan**, on the **Availability** and **Protection** pages of a cluster, is written for the day the panel may be down too: the hosts with their addresses and BMCs, which hosts take over, the VMs in start order with their newest backup, where the backups are, and the steps when everything was off, a host is lost or a VM's disks are. **Print** it, or **Download** it as one file, and keep it where you reach it without these hosts. It has logins but no passwords. It is as of the day it was made: print it anew when hosts, VMs or backups have changed.
+**Recovery plan**, on the **Availability** and **Protection** pages of a cluster, is written for the day the panel may be down too: the hosts with their addresses and BMCs, which hosts take over, the VMs in start order with their newest backup, where the backups are, and the steps when everything was off, a host is lost or a VM's disks are. **Print** it, or **Download** it as one file, and keep it where you reach it without these hosts. It has logins but no passwords. It is as of the day it was made: print it anew when hosts, VMs or backups have changed. **E-mail** sends it by itself each month, and about an hour after the last change of hosts, redundancy groups, start order or backup targets. Choose a mailbox that is not on these hosts.
 
 #### Which VMs a schedule is for
 
-Backup schedules and snapshot schedules choose their VMs in the same way: single VMs, every VM in a VM group of the inventory (with the groups inside it), every VM with a tag, or every VM of a host. The form tells which VMs that is now, and which of them another schedule has already. **New VM** tells which schedule will back the VM up, or lets you choose one. The list of schedules warns of one that has no VM now. The last three follow by themselves: a new VM in the group is backed up from the next night. When you rename or move a VM group, they follow; one that is used by any of them cannot be removed. The placement rules and redundancy rules of a cluster choose their VMs in this way too, by VM group or by tag; a placement rule also single VMs.
+Backup schedules and snapshot schedules choose their VMs in the same way: single VMs, every VM in a VM group of the inventory (with the groups inside it), every VM with a tag, or every VM of a host. The form tells which VMs that is now, and which of them another schedule has already. **New VM** tells which schedule will back the VM up, or lets you choose one. The list of schedules warns of one that has no VM now. The last three follow by themselves: a new VM in the group is backed up from the next night. When you rename or move a VM group, they follow; one that is used by any of them cannot be removed. The placement rules and redundancy rules of a cluster choose their VMs in this way too, by VM group or by tag; a placement rule also single VMs. **Edit** changes a rule. When a VM matches several redundancy rules, the first one decides: drag them into order. The page names the VMs that an earlier rule decides about.
 
 #### Switching a host off and on
 
@@ -598,6 +621,8 @@ Under **Administration → Patch management**, connect a SUSE Multi-Linux Manage
 
 **Start order** is on the **Availability** page of a cluster, one for all its hosts: a VM keeps its number on whichever host it runs. Hosts that start at the same time, as after a power cut, wait for each other's lower numbers, at most ten minutes in all. When several hosts are lost at once and their VMs start on others, those of each host start in order, but the hosts do not wait for each other. A VM with a number has no autostart: the panel turns it off, as the host would start the VM at once, and can turn it on again when you take the number away. Drag the VMs into order, or move them with the arrows; under **Settings** a VM can start together with the one above it. When their host has restarted, the panel starts those that ran before, number 1 first, and waits the given seconds before the next number. With **Wait for its guest agent** it also waits until the guest has started and its agent answers, for at most ten minutes. The same order holds for the VMs of a lost host. It tries a VM for five minutes, as its storage may come up after the host. The panel asks these hosts every minute whether they have restarted. VMs that stopped in the quarter of an hour before the restart start again too, as a host that restarts in good order shuts its VMs down first; one that was shut down in the panel stays off. VMs that were off before stay off, and a host in maintenance is left alone. Turn off autostart of these VMs, or libvirt starts them at once. Without the panel nothing starts them.
 
+**Practice** beside a UPS shows on paper what the panel would do if the power went now: when the VMs are shut down, in which order on each host, and whether the battery lasts for it. Nothing is shut down.
+
 **UPS.** The panel reads a UPS every minute from a NUT server (Network UPS Tools, TCP port 3493), without a password.
 
 - On a Synology NAS: **Control Panel → Hardware & Power → UPS → Enable network UPS server**, then add the panel's address under **Permitted DiskStation Devices**. The UPS is called `ups`. On a QNAP NAS it is `qnapups`.
@@ -621,7 +646,7 @@ When available, `tuned-adm active` supplies the current TuneD profile on the liv
 
 Administrators can open **Manage** on a VM to save notes, compare the next boot configuration against a baseline and review the snapshot tree. Set a count to keep the newest internal snapshots. Older internal leaves are marked for manual review. Current, parent and external snapshots stay protected from the review list. Delete only after checking the snapshot in the Snapshots tab.
 
-Choose **Use as a template** on a powered-off VM to open its template switch in **Settings → Options**. Turning it on disables autostart and prevents starting that VM. Clone it first if you need to keep the original available. Select a template on the dashboard or after choosing a host in **New VM**. Review its inherited configuration and disk names before cloning. Host devices stay with the original VM. **What a VM made from it gets**, beside that switch, keeps the VM group, tags, backup schedule and redundancy for its clones: the clone form is filled in with them, and you can change them there. A user who is no administrator gets the tags and the backup schedule without being asked.
+Choose **Use as a template** on a powered-off VM to open its template switch in **Settings → Options**. Turning it on disables autostart and prevents starting that VM. Clone it first if you need to keep the original available. Select a template on the dashboard or after choosing a host in **New VM**. Review its inherited configuration and disk names before cloning. Host devices stay with the original VM. **What a VM made from it gets**, beside that switch, keeps the VM group, tags, backup schedule, redundancy, start number and service checks for its clones. A service check is an address with `{name}` for the name of the new VM, such as `https://{name}.example.com/` or `{name}.example.com:22`. For an administrator the clone form is filled in with them, and you can change them there. A user who is no administrator gets all but the VM group and the redundancy without being asked.
 
 For a new configuration, enter the name and size, then the disk, network and installation media, then options such as firmware and host devices. **Another machine type, a template or XML** is a link above the form. Additional new disks share the primary disk’s pool. Review the settings before submitting. Small, Medium and Large are offered as sizes until the cluster has flavors of its own, which administrators keep on the cluster's page under **More → Templates**.
 

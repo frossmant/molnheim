@@ -32,7 +32,8 @@ from vrtManager.storage import FILE_POOL_TYPES
 
 from accounts.models import UserInstance, UserSSHKey
 from appsettings.settings import app_settings
-from computes import apart, automation, bmc, elsewhere, focus, frozen, lost, patch_rounds, rescue, spare
+from computes import pool as resource_pool
+from computes import apart, automation, bmc, elsewhere, focus, frozen, lost, patch_rounds, plan_mail, rescue, spare
 from computes.models import Compute
 from computes.reach import Reach
 from instances import addresses, setup, snooze, summary, utils
@@ -333,8 +334,11 @@ def record_vm(op, owner):
         if boss:
             focus.start_as(vm, asked.get("redundant"))
             setup.give(vm, asked)
-        elif op.kind == "instance.clone" and (source := Instance.objects.filter(pk=op.params["instance"]).first()) and (kept := setup.defaults(source)):
-            setup.give(vm, {"vm_tags": ",".join(kept.get("tags", [])), "backup_policy": kept.get("backup_policy")})  # who clones it did not see them
+        source = Instance.objects.filter(pk=op.params["instance"]).first() if op.kind == "instance.clone" else None
+        if kept := setup.defaults(source) if source else {}:
+            if not boss:  # who clones it did not see them
+                setup.give(vm, {"vm_tags": ",".join(kept.get("tags", [])), "backup_policy": kept.get("backup_policy")})
+            setup.give_more(vm, kept)
         if owner and op.user_id:
             UserInstance.objects.get_or_create(instance=vm, user_id=op.user_id,
                                                defaults={"is_delete": True, "is_change": True, "is_vnc": True})
@@ -671,7 +675,7 @@ class CloneInstance(Kind):
         with instance.proxy.cached_reads():
             data, quota = clone_data(user, instance, params["fields"])
             spare.refuse_new(instance.compute, data.get("memory") or instance.proxy.get_memory(config=True),
-                             REDUNDANT.get(params["fields"].get("redundant")) if user.is_superuser else None)
+                             REDUNDANT.get(params["fields"].get("redundant")) if user.is_superuser else None, data.get("vcpu") or instance.proxy.get_vcpu(config=True))
         keys = vm_claims(instance.compute, data["name"])
         # the VM's definition is read again when the clone is defined
         keys[claims.instance_key(instance.uuid)] = Claim.EXCLUSIVE
@@ -1049,7 +1053,7 @@ def refuse_place(compute, params):
     """Refuses a new VM on a host whose redundancy group has no room for it, or that the rule it joins does not let it run on."""
     from computes.models import ApartRule
 
-    spare.refuse_new(compute, params.get("max_memory") or params["memory"], REDUNDANT.get(params.get("redundant")))
+    spare.refuse_new(compute, params.get("max_memory") or params["memory"], REDUNDANT.get(params.get("redundant")), params.get("vcpu") or 0)
     rule = ApartRule.objects.filter(pk=params["apart"]).first() if params.get("apart") else None
     if rule and not rule.allows(compute):
         raise util.OperationError(gettext_noop("The rule %(rule)s does not let the VM run on %(host)s"), rule=rule.name, host=compute.name)
@@ -1964,7 +1968,7 @@ class StartVM(_Power):
         from computes.models import Cluster
 
         plan, host = _vm_plan(params), _instance(params["instance"]).compute
-        if not self.counted or not spare.kept(host):
+        if not self.counted or not (spare.kept(host) or spare.strict(host)):
             return plan
         key = f"room:{Cluster.of(host).pk}"
         return replace(plan, claims={**plan.claims, key: Claim.EXCLUSIVE}, queue_on=frozenset({key}))
@@ -2391,6 +2395,8 @@ register_periodic(bmc.run)
 register_periodic(heartbeat.run)
 register_periodic(patch_rounds.run)
 register_periodic(lost.run)
+register_periodic(resource_pool.run)
+register_periodic(plan_mail.run)
 register_periodic(summary.run)
 register_periodic(sealed.reseal)
 register_periodic(snooze.run)

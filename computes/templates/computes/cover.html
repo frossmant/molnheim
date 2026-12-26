@@ -2,22 +2,26 @@
 {% load i18n static %}
 {% block title %}{% trans "Protection" %}{% endblock %}
 {% block page_heading %}{% if scope_title %}{{ scope_title }} · {% endif %}{% trans "Backups" %}{% endblock %}
-{% block page_heading_extra %}<a class="btn btn-outline-secondary btn-sm" href="{% url 'recovery_plan' %}?{{ physical_query }}">{% trans "Recovery plan" %}</a>
+{% block page_heading_extra %}{% if cluster %}<a class="btn btn-outline-secondary btn-sm" href="{% url 'recovery_plan' %}?{{ physical_query }}">{% trans "Recovery plan" %}</a>{% else %}<form method="get" data-filter-form>{% if show %}<input type="hidden" name="show" value="{{ show }}">{% endif %}
+<select class="form-select form-select-sm" aria-label="{% trans 'Backup scope' %}" name="scope"><option value="">{% trans "All organizations" %}</option>
+{% for org in orgs %}<option value="org:{{ org }}"{% if selected_scope == "org:"|add:org %} selected{% endif %}>{{ org|default:"Default" }}</option>{% endfor %}
+<optgroup label="{% trans 'Clusters' %}">{% for one in clusters %}<option value="{{ one.pk }}">{{ one }}</option>{% endfor %}</optgroup></select></form>{% endif %}
 <a class="btn btn-outline-secondary btn-sm" href="{% url 'vmbackups:policies' %}" data-own-panel="{% trans 'Backups' %}">{% trans "Schedules" %}</a>
 <a class="btn btn-outline-secondary btn-sm" href="{% url 'vmbackups:targets' %}" data-own-panel="{% trans 'Backups' %}">{% trans "Backup targets" %}</a>{% endblock %}
 {% block content %}
-{% include "fleet_context.html" %}
+{% if cluster %}{% include "fleet_context.html" %}{% endif %}
 {% include "backup_tabs.html" %}
 <p class="text-body-secondary">{% trans "What each VM has, and what it lacks. Only backups and redundancy that do not work are gaps: the rest is a choice." %}</p>
 <nav class="nav nav-pills gap-1 mb-3" aria-label="{% trans 'Show' %}">{% for key, label, count in choices %}<a class="nav-link{% if key == show %} active{% endif %}"{% if key == show %} aria-current="true"{% endif %} href="?{{ physical_query }}{% if key %}&amp;show={{ key }}{% endif %}">{{ label }} <span class="count">{{ count }}</span></a>{% endfor %}</nav>
 {% if rows %}<div class="cover-bar" id="cover-bar" hidden><span data-count data-text="{% trans '%(count)s chosen' %}" role="status"></span>
-{% for kind, title in kinds %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'cover_add' cluster.pk kind %}" data-href="{% url 'cover_add' cluster.pk kind %}" data-own-panel="{{ title }}">{{ title }}</a>{% endfor %}</div>
+{% for kind, title in kinds %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'cover_add' cluster_key kind %}" data-href="{% url 'cover_add' cluster_key kind %}" data-own-panel="{{ title }}">{{ title }}</a>{% endfor %}</div>
 <div class="card table-responsive"><table class="table align-middle mb-0 table-stack cover-table">
-<thead><tr><th scope="col" class="cover-tick"><input class="form-check-input" type="checkbox" id="cover-all" aria-label="{% trans "Choose all" %}"></th><th scope="col">{% trans "Virtual machine" %}</th>{% for title in titles %}<th scope="col">{{ title }}</th>{% endfor %}</tr></thead>
+<thead><tr><th scope="col" class="cover-tick"><input class="form-check-input" type="checkbox" id="cover-all" aria-label="{% trans "Choose all" %}"></th><th scope="col">{% trans "Virtual machine" %}</th>{% for title in titles %}<th scope="col">{{ title }}</th>{% endfor %}<th scope="col"><span class="visually-hidden">{% trans "Details" %}</span></th></tr></thead>
 <tbody>{% for vm, parts in rows %}<tr>
 <td class="cover-tick stack-corner"><input class="form-check-input" type="checkbox" value="{{ vm.pk }}" data-cover-vm aria-label="{% trans "Choose" %}: {{ vm.name }}"></td>
-<td class="stack-first"><a class="fw-semibold" href="{% url 'instances:instance' vm.pk %}">{{ vm.name }}</a><div class="small text-body-secondary">{{ vm.compute.name }}</div></td>
-{% for title, state, word, more, names, why, fixes in parts %}<td data-label="{{ title }}"><div>{% include "computes/cover_mark.html" %}{% if why or fixes %}<details class="cover-more"><summary>{% if why %}{% trans "Why?" %}{% else %}{% trans "What to do" %}{% endif %}</summary>{% for text in why %}<p class="mb-1">{{ text }}</p>{% endfor %}<div class="d-flex flex-wrap gap-2">{% for url, label, away in fixes %}<a href="{{ url }}"{% if not away %} data-own-panel="{{ label }}"{% endif %}>{{ label }}</a>{% endfor %}</div></details>{% endif %}</div></td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
+<td class="stack-first"><a class="fw-semibold" href="{% url 'instances:instance' vm.pk %}">{{ vm.name }}</a> <span class="small text-body-secondary">{{ vm.compute.name }}{% if vm.home and vm.compute.customer %} · {{ vm.compute.customer }}{% endif %}</span></td>
+{% for title, state, word, more, names in parts %}<td data-label="{{ title }}">{% if state == "good" %}{% include "computes/cover_mark.html" with more="" names="" %}{% else %}<a class="cover-why" href="{% url 'instances:protection' vm.pk %}" data-vm-panel="{{ vm.name }}" data-panel-name="{% trans 'Protection' %}" aria-label="{{ vm.name }}, {{ title }}: {{ word }}. {% trans 'Why?' %}">{% include "computes/cover_mark.html" with more="" names="" %}</a>{% endif %}</td>{% endfor %}
+<td class="text-end"><a class="btn btn-sm btn-outline-secondary" href="{% url 'instances:protection' vm.pk %}" data-vm-panel="{{ vm.name }}" data-panel-name="{% trans 'Protection' %}" aria-label="{% trans 'Details' %}: {{ vm.name }}">{% trans "Details" %}</a></td></tr>{% endfor %}</tbody></table></div>
 {% else %}<p class="card card-body text-body-secondary mb-0">{% if show %}{% trans "None." %}{% else %}{% trans "No virtual machines." %}{% endif %}</p>{% endif %}
 {% endblock %}
-{% block script %}<script src="{% static 'js/cover.js' %}"></script>{% endblock %}
+{% block script %}<script src="{% static 'js/cover.js' %}"></script><script src="{% static 'js/filter_form.js' %}"></script>{% endblock %}

@@ -10,7 +10,7 @@ from django.utils.translation import gettext_noop
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST
 from libvirt import libvirtError
-from computes import spare
+from computes import pool, spare
 from logs.audit import audit_vm
 from lxml import etree
 from operations import claims, jobs
@@ -50,6 +50,7 @@ def resizevm_cpu(request, pk):
                             instance_name=instance.name)
         messages.error(request, msg)
     else:
+        pool.refuse_more(instance, cpus=int(new_vcpu))
         cur_vcpu = new_cur_vcpu
         vcpu = new_vcpu
         with audit_vm(request, instance, f"set vCPUs to {cur_vcpu} (maximum {vcpu})"):
@@ -294,6 +295,11 @@ def change_xml(request, pk):
             # host devices given or changed are checked as the Host devices tab checks them
             if _hostdevs_of(new_tree) != _hostdevs_of(etree.fromstring(current)):
                 check_hostdevs(instance.proxy, instance.name, [new_tree])
+            memory, cpus = pool.size_of(new_xml)
+            if memory > pool.size_of(current)[0]:
+                spare.refuse_grow(instance, memory >> 10)
+            if cpus > pool.size_of(current)[1]:
+                pool.refuse_more(instance, cpus=cpus)
             instance.proxy._defineXML(new_xml)
     except libvirtError as err:
         return JsonResponse({"error": error_text(request, err)}, status=400)

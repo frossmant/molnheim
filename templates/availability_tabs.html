@@ -1,0 +1,4 @@
+{# the pages of a cluster's Availability tab #}
+{% load i18n %}<nav class="nav nav-tabs mb-3 no-print" aria-label="{% trans "Availability" %}">{% with here=request.resolver_match.url_name %}<a class="nav-link{% if here == "availability" %} active" aria-current="page{% endif %}" href="{% url 'availability' %}?{{ physical_query }}">{% trans "Redundancy" %}</a>
+<a class="nav-link{% if here == "resources" %} active" aria-current="page{% endif %}" href="{% url 'resources' %}?{{ physical_query }}">{% trans "Resource pool" %}</a>
+<a class="nav-link{% if here == "recovery_plan" %} active" aria-current="page{% endif %}" href="{% url 'recovery_plan' %}?{{ physical_query }}">{% trans "Recovery plan" %}</a>{% endwith %}</nav>

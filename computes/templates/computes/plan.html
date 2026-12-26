@@ -2,11 +2,12 @@
 {% load i18n static %}
 {% block title %}{% trans "Recovery plan" %} · {{ cluster.name }}{% endblock %}
 {% block page_heading %}{% trans "Recovery plan" %} · {{ cluster.name }}{% endblock %}
-{% block page_heading_extra %}<a class="btn btn-outline-secondary btn-sm no-print" href="{% url 'availability' %}?{{ physical_query }}">{% trans "Availability" %}</a>
-<a class="btn btn-outline-secondary btn-sm no-print" href="?{{ physical_query }}&amp;download=1">{% trans "Download" %}</a>
+{% block page_heading_extra %}<a class="btn btn-outline-secondary btn-sm no-print" href="?{{ physical_query }}&amp;download=1">{% trans "Download" %}</a>
 <a class="btn btn-outline-secondary btn-sm no-print" href="{% url 'plan_mail' cluster.pk %}" data-own-panel="{% trans 'Recovery plan by e-mail' %}">{% trans "E-mail" %}</a>
 <button type="button" class="btn btn-primary btn-sm no-print" id="print-page">{% trans "Print" %}</button>{% endblock %}
 {% block content %}
+<div class="no-print">{% include "fleet_context.html" %}
+{% include "availability_tabs.html" %}</div>
 <div class="alert alert-info no-print">{% trans "Print it, or keep the file where you reach it without these hosts: when they are down, the panel may be too. Print it anew when hosts, VMs or backups have changed. It has no passwords." %}{% if not mailed %} {% trans "Or have it mailed to you each month and after a change." %}{% endif %}</div>{% if mail_error %}<div class="alert alert-warning no-print">{% trans "The last one was not sent:" %} {{ mail_error }}</div>{% endif %}
 <p class="text-body-secondary">{% blocktrans with at=now|date:"Y-m-d H:i" %}As of {{ at }}, from {{ panel }}{% endblocktrans %}</p>
 <div class="plan">{% include "computes/plan_body.html" %}</div>

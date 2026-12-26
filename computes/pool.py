@@ -5,10 +5,13 @@ import logging
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 
 from django.contrib import messages
+from django.core.exceptions import ValidationError
 from django.db import close_old_connections, transaction
 from django.db.models import OuterRef, Subquery
+from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -34,6 +37,7 @@ MODES = ((TELL, gettext_lazy("Only tell"), gettext_lazy("Nothing is refused. The
          (RUNNING, gettext_lazy("Refuse, counting the VMs that are on"), gettext_lazy("A VM is not started, moved or made where its memory or processors would be more than what is left.")),
          (ALL, gettext_lazy("Refuse, counting all VMs"), gettext_lazy("Those that are off count too, so all VMs can be on at once, also after a power cut. Nothing is given away twice.")))
 EVERY = 1800  # seconds between two looks of the worker
+KEPT = 180  # days of what was taken, for when it will be full
 _running = None
 
 
@@ -49,7 +53,7 @@ def size_of(xml):
 
 def load(hosts):
     """{host: {size: KiB, cpus, on: {uuid: (KiB, vCPUs)}, off: the same of those that are off}}, without a host that does not answer."""
-    from instances.models import Instance, SavedConfig
+    from instances.models import Instance
 
     found = {}
     for host in hosts:
@@ -64,10 +68,9 @@ def load(hosts):
             found[host.pk] = {"size": int(info[1]) << 10, "cpus": int(info[2]) if len(info) > 2 else 0, "on": on, "off": {}}
         except libvirtError:
             continue
-    newest = SavedConfig.objects.filter(instance=OuterRef("pk")).values("xml")[:1]
-    for pk, uuid, xml in Instance.objects.filter(compute__in=found, is_template=False).annotate(saved=Subquery(newest)).values_list("compute", "uuid", "saved"):
-        if xml and uuid not in found[pk]["on"]:
-            found[pk]["off"][uuid] = size_of(xml)
+    off = {key: (pk, uuid) for key, pk, uuid in Instance.objects.filter(compute__in=found, is_template=False).values_list("pk", "compute", "uuid") if uuid not in found[pk]["on"]}
+    for key, size in saved_sizes(off).items():
+        found[off[key][0]]["off"][off[key][1]] = size
     return found
 
 
@@ -77,15 +80,16 @@ def _taken(row, mode, but="", at=0):
 
 
 @transaction.atomic
-def refuse(host, uuid, need, cpus=0):
-    """Refuses a VM (uuid; "": a new one) of that memory (KiB) and so many vCPUs on the host when the pool does not have them there. What it has already is its own."""
+def refuse(host, uuid, need, cpus=0, leaving=False):
+    """Refuses a VM (uuid; "": a new one) of that memory (KiB) and so many vCPUs on the host when the pool does not have them there. What it has already is its own. leaving: it
+    comes from a host in maintenance for a while, so only the VMs that are on count."""
     from .spare import PROMISED, promised
 
     cluster = Cluster.of(host)
     if cluster is None or cluster.account["mode"] == TELL:
         return
     cluster = Cluster.objects.select_for_update().get(pk=cluster.pk)
-    account, row = cluster.account, load([host]).get(host.pk)
+    account, row = cluster.account | ({"mode": RUNNING} if leaving else {}), load([host]).get(host.pk)
     if row is None:
         return
     now, there = time.time(), {host.pk: {key: size[0] for key, size in row["on"].items()}}
@@ -113,8 +117,115 @@ def refuse(host, uuid, need, cpus=0):
 def refuse_more(instance, kib=0, cpus=0):
     """Refuses more memory or vCPUs for a VM than the pool has. One that is off is looked at when it starts, where those that are off do not count."""
     cluster = Cluster.of(instance.compute)
+    refuse_share(cluster, instance.vm_group, instance.uuid, kib, cpus)
     if cluster and (cluster.account["mode"] == ALL or cluster.account["mode"] == RUNNING and instance.proxy.instance.isActive()):
         refuse(instance.compute, instance.uuid, kib, cpus)
+
+
+def for_plans(hosts, instances, room, leaving=False):
+    """The room of read_fleet as the pools of the hosts' clusters have it, where they refuse: what is planned must not be refused. instances: with their info."""
+    from .balance import Room
+
+    found, clusters = Room(room), {pk: Cluster.of(host) for pk, host in hosts.items()}
+    strict = {pk for pk, cluster in clusters.items() if cluster and cluster.account["mode"] != TELL}
+    off, vcpus = dict.fromkeys(strict, 0), dict.fromkeys(strict, 0)
+    counted = {pk for pk in strict if clusters[pk].account["mode"] == ALL} if not leaving else set()
+    sizes = saved_sizes([vm.pk for vm in instances if vm.compute_id in counted and vm.info and vm.info[0] == 5 and not vm.is_template])
+    for vm in instances:
+        if vm.compute_id in strict and vm.info and vm.info[0] != 5:
+            vcpus[vm.compute_id] += vm.info[3]
+        elif vm.pk in sizes:
+            off[vm.compute_id] += sizes[vm.pk][0]
+            vcpus[vm.compute_id] += sizes[vm.pk][1]
+    for pk in strict:
+        account = clusters[pk].account
+        found[pk] -= (account["own"] << 20) + off[pk]
+        if account["cpu"]:
+            found.cores[pk] = int(hosts[pk].shown_capacity["cpus"] * account["cpu"]) - vcpus[pk]
+    return found
+
+
+def saved_sizes(keys):
+    """{VM: (KiB, vCPUs)} as their saved settings ask for."""
+    from instances.models import Instance, SavedConfig
+
+    newest = SavedConfig.objects.filter(instance=OuterRef("pk")).values("xml")[:1]
+    return {pk: size_of(xml) for pk, xml in Instance.objects.filter(pk__in=keys).annotate(saved=Subquery(newest)).values_list("pk", "saved") if xml}
+
+
+# -- the share of a VM group -------------------------------------------------
+
+def _within(group, path):
+    return group == path or group.startswith(path + " / ")
+
+
+def shares(cluster, but=""):
+    """{path: {memory: KiB, cpus, most: KiB or 0, most_cpus, vms}} of the VM groups that have a share: what their VMs, on or off, and those of the groups in them have."""
+    from instances.models import Instance
+
+    if not cluster.shares:
+        return {}
+    from .focus import members
+
+    vms = [(pk, group) for pk, group, uuid in Instance.objects.filter(compute__in=members(cluster), is_template=False).exclude(vm_group="").values_list("pk", "vm_group", "uuid") if uuid != but or not but]
+    sizes, found = saved_sizes([pk for pk, _group in vms]), {}
+    for path, share in sorted(cluster.shares.items()):
+        mine = [sizes.get(pk, (0, 0)) for pk, group in vms if _within(group, path)]
+        found[path] = {"memory": sum(size[0] for size in mine), "cpus": sum(size[1] for size in mine), "vms": len(mine), "most": int(share.get("memory", 0) * 2**20), "most_cpus": share.get("cpus", 0)}
+    return found
+
+
+def refuse_share(cluster, group, uuid, need, cpus=0):
+    """Refuses a VM of that memory (KiB) and so many vCPUs in the VM group when that, or one it is in, would have more than its share."""
+    for path, share in (shares(cluster, uuid) if cluster and group else {}).items():
+        if not _within(group, path):
+            continue
+        if share["most"] and need and share["memory"] + need > share["most"]:
+            raise util.OperationError(gettext_noop("The VM group %(group)s may have %(most)s GiB of memory in %(cluster)s and has %(left)s GiB left: the VM takes %(need)s GiB."),
+                                      group=path, cluster=cluster.name, most=_gib(share["most"]), left=_gib(max(0, share["most"] - share["memory"])), need=_gib(need))
+        if share["most_cpus"] and cpus and share["cpus"] + cpus > share["most_cpus"]:
+            raise util.OperationError(gettext_noop("The VM group %(group)s may have %(most)s vCPUs in %(cluster)s and has %(left)s left: the VM takes %(need)s."),
+                                      group=path, cluster=cluster.name, most=share["most_cpus"], left=max(0, share["most_cpus"] - share["cpus"]), need=cpus)
+
+
+def _exceeded(found):
+    return {path for path, share in found.items() if share["most"] and share["memory"] > share["most"] or share["most_cpus"] and share["cpus"] > share["most_cpus"]}
+
+
+@contextmanager
+def sharing(vms):
+    """VMs that are put in another VM group inside must not give that more than its share: else all of it is undone and OperationError tells why."""
+    clusters = {cluster for host in {vm.compute for vm in vms} if (cluster := Cluster.of(host)) and cluster.shares}
+    before = {cluster: _exceeded(shares(cluster)) for cluster in clusters}
+    with transaction.atomic():
+        yield
+        for cluster, had in before.items():
+            if new := sorted(_exceeded(shares(cluster)) - had):
+                raise util.OperationError(gettext_noop("These VM groups would have more than their share of %(cluster)s: %(names)s"), cluster=cluster.name, names=", ".join(new))
+
+
+def rename_share(cluster, old, new):
+    """A VM group has another name, or none any more (None)."""
+    found = {(new + path[len(old):] if _within(path, old) else path): share for path, share in cluster.shares.items() if new is not None or not _within(path, old)}
+    if found != cluster.shares:
+        Cluster.objects.filter(pk=cluster.pk).update(shares=found)
+        cluster.shares = found
+
+
+# -- storage -----------------------------------------------------------------
+
+def refuse_disks(host, asked):
+    """asked: {storage pool: bytes of the new disks, or that disks get more}. Refuses them where the disks of a pool could then grow to more than the cluster allows."""
+    cluster = Cluster.of(host)
+    percent = cluster.account["disk"] if cluster else 0
+    asked = {name: size for name, size in asked.items() if size > 0}
+    if not percent or not asked or host.status is not True:
+        return
+    for pool in _volumes(host, asked):
+        most = pool["capacity"] * percent / 100
+        if pool["promised"] + asked[pool["name"]] > most:
+            raise util.OperationError(gettext_noop("The disks of storage pool %(pool)s may grow to %(percent)s %% of what it holds, and that leaves %(left)s GiB: the new ones take %(need)s GiB."),
+                                      pool=pool["name"], percent=percent, left=max(0, int((most - pool["promised"]) / 2**30)), need=round(asked[pool["name"]] / 2**30, 1))
 
 
 def _part(value, whole):
@@ -200,21 +311,24 @@ def conflicts(cluster, members, found=None, gravest=False):
         if short := spare.lacking(hosts):
             names = ", ".join(host.name for host in short)
             told.append(say(gettext_noop("%(group)s: the redundant VMs of these hosts do not all fit on the others if one is lost: %(hosts)s"), group=group["name"], hosts=names))
+    for path, share in shares(cluster).items():
+        if share["most"] and share["memory"] > share["most"] or share["most_cpus"] and share["cpus"] > share["most_cpus"]:
+            told.append(say(gettext_noop("The VM group %(group)s has more than its share"), group=path))
     for pool in cluster.pool_seen.get("storage", ()):
-        if pool["promised"] > pool["capacity"]:
+        if pool["promised"] > pool["capacity"] * max(100, cluster.account["disk"]) / 100:
             told.append(say(gettext_noop("Storage pool %(pool)s: its disks may grow to %(over)s GiB more than it holds"), pool=pool["name"], over=round((pool["promised"] - pool["capacity"]) / 2**30)))
     return told
 
 
-def _volumes(host):
-    """[{name, where, capacity, used, promised}] in bytes, of the host's active pools that VMs' disks are in; promised: what these may grow to."""
+def _volumes(host, names=None):
+    """[{name, where, capacity, used, promised}] in bytes, of the host's active pools that VMs' disks are in; promised: what these may grow to. names: only of these, with or without disks."""
     from storages.models import managed_pool
     from vmbackups.models import BackupTargetPool
 
     found, backup = [], set(BackupTargetPool.objects.filter(compute=host).values_list("pool", flat=True))
     for pool in host.connection.listAllStoragePools(2):  # the active ones
         name = pool.name()
-        if name in backup or managed_pool(host, name):
+        if names is not None and name not in names or name in backup or names is None and managed_pool(host, name):
             continue
         tree, (_state, capacity, used, _free) = etree.fromstring(pool.XMLDesc(0)), pool.info()
         if tree.get("type") in ("iscsi", "iscsi-direct", "scsi", "disk", "mpath") or not capacity:
@@ -227,7 +341,7 @@ def _volumes(host):
             _type, most, now = volume.info()
             sizes[path] = max(most, now)
             under.add(etree.fromstring(volume.XMLDesc(0)).findtext("backingStore/path"))
-        if not sizes:
+        if not sizes and names is None:
             continue
         server, folder = tree.find("source/host"), tree.find("source/dir")
         where = f"{server.get('name')}:{folder.get('path') if folder is not None else tree.findtext('source/name')}" if server is not None else host.name
@@ -254,9 +368,30 @@ def look(cluster):
         for found in threads.map(one, hosts):
             for pool in found:
                 pools.setdefault((pool["where"], pool["name"]), pool)  # one that hosts share counts once
-    cluster.pool_seen = {"at": time.time(), "storage": sorted(pools.values(), key=lambda pool: (pool["name"], pool["where"]))}
-    cluster.pool_seen["wrong"] = conflicts(cluster, of(cluster), gravest=True)
+    members = of(cluster)
+    found, days = account(cluster, members), dict(cluster.pool_seen.get("days", {}))
+    cluster.pool_seen = {"at": time.time(), "storage": sorted(pools.values(), key=lambda pool: (pool["name"], pool["where"])), "wrong": conflicts(cluster, members, found, gravest=True)}
+    if found["total"] and not found["silent"]:
+        memory, cpus = found["total"]["memory"], found["total"]["cpus"]
+        cluster.pool_seen.update(free=memory["free"], size=memory["size"])
+        days[timezone.localdate().isoformat()] = [memory["size"] - memory["free"], memory["size"], cpus["limit"] - cpus["free"] if cpus["limit"] else 0, cpus["limit"]]
+    cluster.pool_seen["days"] = dict(sorted(days.items())[-KEPT:])
     Cluster.objects.filter(pk=cluster.pk).update(pool_seen=cluster.pool_seen)
+
+
+def ahead(cluster):
+    """{memory, cpus: {left: days until it is full, full: that day, known: whether there are enough days, grows, watched}}, as the last weeks went. Days on which the
+    hosts had another size do not count."""
+    from instances.forecast import line
+
+    days, found, today = cluster.pool_seen.get("days", {}), {}, timezone.localdate()
+    for at, name in ((0, "memory"), (2, "cpus")):
+        rows = [(timezone.datetime.fromisoformat(day).date(), row[at], row[at + 1]) for day, row in sorted(days.items())]
+        rows = [row for row in rows if rows and row[2] == rows[-1][2]]
+        way = line([(day.toordinal(), taken) for day, taken, _most in rows]) if rows and rows[-1][2] else None
+        left = way and way.reaches(rows[-1][2], today.toordinal(), rows[-1][2] / 10**5)
+        found[name] = {"known": way is not None, "watched": len(rows), "left": left, "full": today + timezone.timedelta(days=left) if left is not None else None}
+    return found
 
 
 def _work(cluster):
@@ -302,12 +437,98 @@ def page(request):
     found = account(cluster, members)
     storage = [{**pool, "share": min(100, _part(pool["used"], pool["capacity"])), "promise": min(100, _part(pool["promised"], pool["capacity"])) - min(100, _part(pool["used"], pool["capacity"])),
                 "over": max(0, pool["promised"] - pool["capacity"])} for pool in cluster.pool_seen.get("storage", ())]
+    from instances import forecast
+
+    going = {row["name"]: row for row in forecast.pools(members)}
     for pool in storage:
-        pool["promise"] = max(0, pool["promise"])
+        pool.update(promise=max(0, pool["promise"]), going=going.get(pool["name"]))
+    had = shares(cluster)
+    over = _exceeded(had)
     return render(request, "computes/pool.html", {
         **navigation, **found, "cluster": cluster, "account": cluster.account, "mode": next(row for row in MODES if row[0] == cluster.account["mode"]), "strict": cluster.account["mode"] != TELL,
-        "counts_off": cluster.account["mode"] == ALL, "wrong": [words(one) for one in conflicts(cluster, members, found)], "storage": storage,
+        "counts_off": cluster.account["mode"] == ALL, "ahead": ahead(cluster),
+        "shares": [(path, {**share, "left": share["most"] - share["memory"], "over": path in over, "share": min(100, _part(share["memory"], share["most"])), "cpu_share": min(100, _part(share["cpus"], share["most_cpus"]))})
+                   for path, share in had.items()], "wrong": [words(one) for one in conflicts(cluster, members, found)], "storage": storage,
         "storage_at": timezone.datetime.fromtimestamp(cluster.pool_seen["at"], timezone.get_current_timezone()) if cluster.pool_seen.get("storage") else None})
+
+
+def wanted(data):
+    """What a form chose of Cluster.account; raises ValidationError."""
+    try:
+        found = {"mode": data.get("pool_mode"), "own": int(data.get("pool_own", "")[:6]), "cpu": round(float(data.get("pool_cpu", "").replace(",", ".")[:6] or 0), 1), "disk": int(data.get("pool_disk", "")[:6] or 0)}
+    except ValueError:
+        found = {"mode": None}
+    if found["mode"] not in {row[0] for row in MODES} or not 1 <= found["own"] <= 1024 or not 0 <= found["cpu"] <= 100 or found["disk"] and not 50 <= found["disk"] <= 1000:
+        raise ValidationError(_("Give the hosts 1 to 1024 GiB, 0 to 100 vCPUs for each processor, and disks 50 to 1000 percent of a storage pool, or 0."))
+    return found
+
+
+@never_cache
+@superuser_only
+@require_http_methods(["GET", "POST"])
+def share(request, pk):
+    """How much of the cluster a VM group may have."""
+    from instances.setup import paths
+
+    from .focus import members
+
+    cluster = get_object_or_404(Cluster, pk=pk)
+    hosts = members(cluster)
+    known = paths(hosts[0]) if hosts else []
+    path = getattr(request, request.method).get("group", "")
+    if request.method == "POST":
+        memory, cpus = request.POST.get("memory", "").replace(",", ".")[:8] or "0", request.POST.get("cpus", "")[:6] or "0"
+        try:
+            asked = {"memory": round(float(memory), 1), "cpus": int(cpus)}
+            if path not in known and path not in cluster.shares or min(asked.values()) < 0 or asked["memory"] > 2**20:
+                raise ValueError
+        except ValueError:
+            messages.error(request, _("Choose a VM group, and how much it may have."))
+            return redirect(same_origin_referer(request, request.path))
+        found = {key: value for key, value in cluster.shares.items() if key != path}
+        if "delete" not in request.POST and any(asked.values()):
+            found[path] = asked
+        with audit(request, None, f"Cluster {cluster}", f"share of the VM group {path}: " + (f"{asked['memory']:g} GiB, {asked['cpus']} vCPUs, 0: any" if path in found else "none")):
+            Cluster.objects.filter(pk=cluster.pk).update(shares=found)
+        cluster.shares = found
+        if path in _exceeded(shares(cluster)):
+            messages.warning(request, _("Saved. The VM group has more than that already: it gets nothing more until it has less."))
+        else:
+            messages.success(request, _("Saved."))
+        return redirect(address(cluster) + "#shares")
+    return render(request, "computes/pool_share.html", {"cluster": cluster, "paths": [*known, *(one for one in cluster.shares if one not in known)], "group": path, "share": cluster.shares.get(path)})
+
+
+PARTS = {"on": gettext_lazy("VMs that are on"), "off": gettext_lazy("VMs that are off"), "kept": gettext_lazy("Kept for redundancy")}
+
+
+@never_cache
+@superuser_only
+@require_GET
+def vms(request, pk, part):
+    """Which VMs a number of the account is made of, the largest first."""
+    from instances.models import Instance
+
+    from . import focus
+
+    cluster = get_object_or_404(Cluster, pk=pk)
+    if part not in PARTS:
+        raise Http404
+    hosts = focus.members(cluster)
+    found, rows = load(hosts), []
+    answers = focus.answers(hosts, cluster) if part == "kept" else {}
+    for vm in Instance.objects.filter(compute__in=found, is_template=False).select_related("compute"):
+        there = found[vm.compute_id]
+        vm.on = vm.uuid in there["on"]
+        vm.size = there["on"].get(vm.uuid) or there["off"].get(vm.uuid)
+        if vm.size and (vm.pk in answers and answers[vm.pk].on if part == "kept" else vm.on == (part == "on")):
+            rows.append(vm)
+    by_host = {}
+    for vm in rows:
+        by_host.setdefault(vm.compute, []).append(vm)
+    return render(request, "computes/pool_vms.html", {"cluster": cluster, "title": PARTS[part], "part": part, "rows": sorted(rows, key=lambda vm: (-vm.size[0], vm.name)),
+                                                      "memory": sum(vm.size[0] for vm in rows), "cpus": sum(vm.size[1] for vm in rows),
+                                                      "lost": sorted(((host, len(there), sum(vm.size[0] for vm in there)) for host, there in by_host.items()), key=lambda row: row[0].name)})
 
 
 @never_cache
@@ -316,15 +537,12 @@ def page(request):
 def settings(request, pk):
     cluster = get_object_or_404(Cluster, pk=pk)
     if request.method == "POST":
-        mode, own, cpu = request.POST.get("mode"), request.POST.get("own", ""), request.POST.get("cpu", "").replace(",", ".")
         try:
-            asked = {"mode": mode, "own": int(own[:6]), "cpu": round(float(cpu[:6] or 0), 1)}
-            if mode not in {row[0] for row in MODES} or not 1 <= asked["own"] <= 1024 or not 0 <= asked["cpu"] <= 100:
-                raise ValueError
-        except ValueError:
-            messages.error(request, _("Give the hosts 1 to 1024 GiB, and 0 to 100 vCPUs for each processor."))
+            asked = wanted(request.POST)
+        except ValidationError as error:
+            messages.error(request, " ".join(error.messages))
             return redirect(same_origin_referer(request, request.path))
-        with audit(request, None, f"Cluster {cluster}", f"resource pool: {mode}, {asked['own']} GiB for each host, {asked['cpu']:g} vCPUs a CPU"):
+        with audit(request, None, f"Cluster {cluster}", f"resource pool: {asked['mode']}, {asked['own']} GiB for each host, {asked['cpu']:g} vCPUs a CPU, disks to {asked['disk']} %"):
             Cluster.objects.filter(pk=cluster.pk).update(pool=asked)
         messages.success(request, _("Saved."))
         return redirect(address(cluster))

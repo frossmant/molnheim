@@ -272,6 +272,8 @@ class ChosenTests(TestCase):
         names = lambda query: self.names(vm for vm, _parts in self.client.get(reverse("protection") + query).context["rows"])  # noqa: E731
         self.assertEqual((names(""), names("?scope=org:D")), (["db", "other", "remote", "web"], ["remote"]))
         self.assertRedirects(self.client.get(reverse("protection"), {"scope": self.cluster.pk}), reverse("protection") + self.scope)
+        self.assertEqual(names(self.scope + "&group=Shop"), ["db", "web"])
+        self.assertRedirects(self.client.get(reverse("protection"), {"scope": "group:" + json.dumps(self.shop[0])}), reverse("protection") + self.scope + "&group=Shop")
         self.client.post(reverse("cover_add", args=[0, "order"]), {"vm": [self.web.pk, Instance.objects.get(name="remote").pk]})
         self.assertEqual(StartOrder.objects.count(), 2)
 

@@ -3,9 +3,9 @@
 {% block title %}{% trans "Availability" %}{% endblock %}
 {% block page_heading %}{{ scope_title|default:_("Availability") }}{% endblock %}
 {% block style %}<link href="{% static 'css/tom-select.bootstrap5.min.css' %}" rel="stylesheet">{% endblock %}
-{% block page_heading_extra %}<a class="btn btn-outline-secondary btn-sm" href="{% url 'recovery_plan' %}?{{ physical_query }}">{% trans "Recovery plan" %}</a>{% endblock %}
 {% block content %}
 {% include "fleet_context.html" %}
+{% include "availability_tabs.html" %}
 {% include "computes/availability_line.html" with here=True %}
 <nav class="nav nav-pills gap-1 mb-3 page-parts" aria-label="{% trans 'On this page' %}"><a class="nav-link" href="#redundancy">{% trans "Redundancy groups" %}</a><a class="nav-link" href="#apart">{% trans "Rules" %}</a><a class="nav-link" href="#order">{% trans "Start order" %}</a><a class="nav-link" href="#losses">{% trans "Lost hosts" %}</a></nav>
 {% include "computes/redundancy.html" %}

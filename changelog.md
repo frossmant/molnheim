@@ -4,7 +4,13 @@
 
 ### Fixes
 
-- **Resource pool** for each cluster, under **Resources**: one account of memory, processors and storage that VMs, redundancy groups and the hosts take from. It can only tell, or refuse a VM that does not fit, wherever it is made, started, moved or given more.
+- A VM group can have a share of the resource pool, so that it cannot take the room of the others.
+- **What if** tries more VMs, another host or one host less on the resource pool, without changing anything.
+- The resource pool tells when it will be full, and which VMs each of its numbers is made of. It can refuse new disks beyond a percentage of a storage pool.
+- Balancing, maintenance and Rolling maintenance plan by what the resource pool has left, so that no move is refused halfway. A host in maintenance can give its VMs away though VMs that are off count.
+- **New VM**, clone and import tell how many vCPUs are left, and what the VM group has left of its share. The wizard for a new cluster asks about the resource pool.
+- **Availability** has the redundancy, the resource pool and the recovery plan under one tab. **Protection** can show one VM group.
+- **Resource pool** for each cluster, under **Availability**: one account of memory, processors and storage that VMs, redundancy groups and the hosts take from. It can only tell, or refuse a VM that does not fit, wherever it is made, started, moved or given more.
 - Making VMs redundant by a rule, a tag or a VM group is refused where the redundancy group would lose the room it keeps.
 - Placement and redundancy rules can be changed, and redundancy rules put in order. The page tells which VMs an earlier rule decides about.
 - The recovery plan can be mailed, each month and after a change.

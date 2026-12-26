@@ -1,7 +1,7 @@
 # Modified for Molnheim.
 from accounts.models import UserInstance
 from admin.decorators import superuser_only
-from computes import focus, spare
+from computes import focus, pool, spare
 from computes.forms import TagsForm
 from computes.models import Tag
 from computes.utils import lock_ownership
@@ -62,7 +62,7 @@ def bulk_group(request):
     if len(vms) != len(ids) or (name and len({(v.compute.site_name, v.compute.customer, v.compute.cluster) for v in vms}) != 1):
         messages.error(request, _("Select VMs in one cluster."))
         return _back_to_list(request)
-    with spare.keeping_rules(vms):
+    with pool.sharing(vms), spare.keeping_rules(vms):
         for vm in vms:
             if vm.vm_group != name:
                 with audit_vm(request, vm, f"group {name}" if name else "clear group"):

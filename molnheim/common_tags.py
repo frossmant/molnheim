@@ -78,7 +78,7 @@ BACKUP_PAGES = {
 PANELS = [
     (gettext_lazy("Restore"), {"vmbackups:restore", "vmbackups:restore_over", "vmbackups:restore_disk", "vmbackups:browse"}),
     (gettext_lazy("Job"), {"operations:job"}),
-    (gettext_lazy("Cluster"), {"cluster_new", "placement", "cluster_redundancy", "redundancy_others", "restart_rule", "keep_apart", "auto_balance", "cover_add", "resource_settings", "plan_mail"}),
+    (gettext_lazy("Cluster"), {"cluster_new", "placement", "cluster_redundancy", "redundancy_others", "restart_rule", "keep_apart", "auto_balance", "cover_add", "resource_settings", "resource_share", "resource_what_if", "resource_vms", "plan_mail"}),
     (gettext_lazy("Service checks"), {"instances:services"}),
     (gettext_lazy("Host"), {"compute_diagnostics", "compute_live", "compute_sensor", "host_failure", "host_power", "bulk_migrate", "compute_delete"}),
     (gettext_lazy("Profile"), {f"accounts:{name}" for name in (

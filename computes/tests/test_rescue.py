@@ -535,7 +535,7 @@ class RuleTests(Fixture):
         BMC = [host.bmc_address for host in (self.a, self.b, self.c)]
         self.assertEqual(len(set(BMC)), 3)
         members = [self.a, self.b, self.c]
-        self.assertEqual(availability.summary(Cluster.of(self.a), members), {"overbooked": False, "all": 2, "ready": 2, "look": 0, "on": 2, "short": False})
+        self.assertEqual(availability.summary(Cluster.of(self.a), members), {"overbooked": False, "free": None, "all": 2, "ready": 2, "look": 0, "on": 2, "short": False})
         Instance.objects.filter(name="web").update(elsewhere={"hosts": {str(self.b.pk): [{"text": "no"}]}})
         Instance.objects.filter(name="db").update(remote_restart=False, pinned=True)
         vms = list(Instance.objects.select_related("compute").order_by("name"))

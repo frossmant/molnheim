@@ -468,18 +468,20 @@ Use **Preferably** where you can: **Only** and **Never** can leave a VM off when
 
 #### Protection
 
-**Backups → Protection** on a cluster's page shows for each VM, side by side, its last backup, its schedules, whether it is redundant and its number in the start order. Choose above the table to see only the VMs that lack one of them. **Look at these** are those whose backup is missing, overdue or without a schedule, or that would not start on another host now; the rest is a choice, not a fault. **Backups → Protection** in the main menu shows the same for an organization or for all.
+**Backups → Protection** on a cluster's page shows for each VM, side by side, its last backup, its schedules, whether it is redundant and its number in the start order. Choose above the table to see only the VMs that lack one of them. **Look at these** are those whose backup is missing, overdue or without a schedule, or that would not start on another host now; the rest is a choice, not a fault. **Backups → Protection** in the main menu shows the same for an organization, a VM group or for all.
 
 Tick VMs to add them to a backup schedule or a snapshot schedule, or to give them a number in the start order. A schedule that is for a VM group, a tag or a host is not offered: it chooses its VMs by itself. A VM has the same under **Protection** in its menu, with a link to each schedule it is in, or to a new one with the VM chosen. **Details** of a VM tell why its backup is overdue or why it is not redundant, and lead to where it is set right.
 
 #### Resource pool
 
-**Resources** on a cluster's page is one account of what its hosts have, and of all that takes from it:
+**Availability → Resource pool** on a cluster's page is one account of what its hosts have, and of all that takes from it:
 
 - **VMs that are on**, each with the most memory and vCPUs it may take.
 - **VMs that are off.** They are always shown, and counted when you choose so.
 - **Kept for redundancy:** what the VMs of a redundancy group that always keeps room would need on the other hosts, whichever host or side is lost.
 - **Left to the hosts:** memory for the host itself, 1 GiB unless you say more. Give a host with many VMs 4 GiB or more.
+
+Click a number to see which VMs it is made of. Below it stands when the pool is full if it goes on as it did lately, once it was watched for a week.
 
 What is left is free. Hosts that stand by or are in maintenance are listed, but not in the sum. **Edit** sets what happens when there is not enough:
 
@@ -489,15 +491,19 @@ What is left is free. Hosts that stand by or are in maintenance are listed, but 
 | **Refuse, counting the VMs that are on** | A VM is not made, started, moved or given more where it does not fit beside those that run. |
 | **Refuse, counting all VMs** | Those that are off count too. All VMs can then be on at once, and a redundancy group keeps its room beside them. Choose this to be sure that nothing is given away twice. |
 
-A processor may have 4 vCPUs unless you choose another number; 0 sets no limit. The same account is asked everywhere: new VM, clone, import, restore, the wastebasket, start, migration, more memory or vCPUs, and a changed XML. VMs that start again after a failure are not refused by it: they have the room of their group.
+A processor may have 4 vCPUs unless you choose another number; 0 sets no limit. The same account is asked everywhere: new VM, clone, import, restore, the wastebasket, start, migration, more memory or vCPUs, and a changed XML. VMs that start again after a failure are not refused by it: they have the room of their group. Balancing and maintenance plan by the same account. While a host is in maintenance, only VMs that are on count where its VMs go, so that VMs that are off do not hold it up.
+
+**VM groups.** Under **Share** a VM group gets a limit of memory, vCPUs or both, for its VMs on or off and those of the groups inside it. It is refused more in every mode: a new VM, a clone, a restored one from the wastebasket, more memory or vCPUs, and a VM that is moved into the group. A share is a limit, not a reservation: nothing is kept free for the group.
+
+**What if** tries more VMs, more hosts or one host less, and tells how many VMs fit, where, and whether every host could still be lost. Nothing is changed.
 
 A redundancy group that **always keeps room** refuses more in every mode: also a rule, a tag or a VM group that would make more VMs redundant than it has room for.
 
-Storage is told of, not refused: disks grow as they are written to. The page shows what the disks of each pool may grow to, read every half hour. What is done past the panel, as with `virsh`, cannot be refused, but it is counted.
+**Storage.** Disks grow as they are written to. The page shows what the disks of each storage pool may grow to, read every half hour. With a number under **Disks may grow to**, a new or larger disk is refused once all disks of the pool could grow to more than that percentage of it. 150 is usual; 0 never refuses. What is done past the panel, as with `virsh`, cannot be refused, but it is counted.
 
 #### Recovery plan
 
-**Recovery plan**, on the **Availability** and **Protection** pages of a cluster, is written for the day the panel may be down too: the hosts with their addresses and BMCs, which hosts take over, the VMs in start order with their newest backup, where the backups are, and the steps when everything was off, a host is lost or a VM's disks are. **Print** it, or **Download** it as one file, and keep it where you reach it without these hosts. It has logins but no passwords. It is as of the day it was made: print it anew when hosts, VMs or backups have changed. **E-mail** sends it by itself each month, and about an hour after the last change of hosts, redundancy groups, start order or backup targets. Choose a mailbox that is not on these hosts.
+**Availability → Recovery plan** of a cluster is written for the day the panel may be down too: the hosts with their addresses and BMCs, which hosts take over, the VMs in start order with their newest backup, where the backups are, and the steps when everything was off, a host is lost or a VM's disks are. **Print** it, or **Download** it as one file, and keep it where you reach it without these hosts. It has logins but no passwords. It is as of the day it was made: print it anew when hosts, VMs or backups have changed. **E-mail** sends it by itself each month, and about an hour after the last change of hosts, redundancy groups, start order or backup targets. Choose a mailbox that is not on these hosts.
 
 #### Which VMs a schedule is for
 

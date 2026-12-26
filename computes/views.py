@@ -12,7 +12,7 @@ from copy import copy
 from admin.decorators import superuser_only
 from urllib.parse import urlencode
 from computes import inventory as fleet_tree
-from computes import focus, lost, redundancy, sensors, spare
+from computes import focus, lost, pool, redundancy, sensors, spare
 from computes.cluster import groups as cluster_groups
 from django.conf import settings
 from computes.models import Cluster
@@ -303,7 +303,6 @@ def computes(request):
             totals["assigned"] += given["assigned"]["all"]
             totals["memory"] += given["memory"]
     if navigation.get("active_cluster"):
-        totals.update(fleet_tree.reserve_capacity([h for h in computes if h.status is True], len(computes)))
         if request.user.is_superuser:
             cluster = Cluster.objects.get(pk=navigation["active_cluster"])
             navigation["summary"] = availability.summary(cluster, focus.members(cluster))
@@ -455,13 +454,14 @@ def instances(request, compute_id):
     )
 
 
-def read_fleet(request=None, *, cluster=None):
+def read_fleet(request=None, *, cluster=None, leaving=False):
     """The computes; those the panel reads now, {pk: compute}, read side by
     side and bounded (one that does not answer is left out); their VMs, with
     their info; what each gives its running VMs, {pk: [memory KiB, vCPUs]};
     the memory KiB its running and paused VMs, also those the panel does not
     list, leave of its memory, {pk: KiB}; and its size, {pk: (memory KiB,
-    CPUs)}."""
+    CPUs)}. Where a resource pool refuses, the room is what it has left (computes.pool.for_plans); leaving: for VMs that a host in
+    maintenance gives away."""
     computes = list(Compute.objects.order_by("name"))
     if cluster is not None:
         computes = [host for host in computes if cluster.contains(host)]
@@ -482,7 +482,7 @@ def read_fleet(request=None, *, cluster=None):
     room = {pk: (compute.shown_capacity["memory"] - compute.shown_capacity["assigned"]["running"]) // 1024
             for pk, compute in hosts.items()}
     sizes = {pk: (compute.shown_capacity["memory"] // 1024, compute.shown_capacity["cpus"]) for pk, compute in hosts.items()}
-    return computes, hosts, instances, loads, room, sizes
+    return computes, hosts, instances, loads, pool.for_plans(hosts, instances, room, leaving), sizes
 
 
 def said_once(refusals):
@@ -569,7 +569,7 @@ def bulk_migrate(request, compute_id):
                        "parallel": range(1, parallel_limit() + 1), "entering": entering})
 
     # the other hosts' loads: the VMs of this one are read above, also when its capacity cannot be
-    _computes, hosts, _instances, loads, room, sizes = read_fleet()
+    _computes, hosts, _instances, loads, room, sizes = read_fleet(leaving=bool(compute.maintenance))
     others = {pk: host for pk, host in hosts.items() if pk != compute.pk and not host.maintenance}
     shown, ticked = request.GET.getlist("shown"), request.GET.getlist("vm")
     vms = []
@@ -585,7 +585,7 @@ def bulk_migrate(request, compute_id):
         if instance.info and (str(instance.pk) in ticked if shown else not shut_off):
             vms.append((instance.pk, instance.info[2], instance.info[3], not shut_off, can_go))
     apart = Apart.read()
-    placed, _after = spread({pk: loads[pk] for pk in others}, vms, {pk: room[pk] for pk in others}, sizes, apart)
+    placed, _after = spread({pk: loads[pk] for pk in others}, vms, room.only(others), sizes, apart)
     for instance in instances:
         instance.target = others.get(placed.get(instance.pk))
         if instance.target is None and any(vm[0] == instance.pk for vm in vms):
@@ -677,7 +677,7 @@ def balance(request):
             if targets:
                 candidates.append((vm.pk, vm.compute_id, vm.info[2], vm.info[3], targets))
         plan, projected = propose({pk: loads[pk] for pk in ids}, candidates,
-                                  {pk: room[pk] for pk in ids}, {pk: sizes[pk] for pk in ids}, apart)
+                                  room.only(ids), {pk: sizes[pk] for pk in ids}, apart)
         if not plan:
             continue
         affected = {pk for _, src, dst in plan for pk in (src, dst)}

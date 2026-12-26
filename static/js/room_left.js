@@ -7,7 +7,7 @@
         return new Intl.NumberFormat(document.documentElement.lang || undefined, {maximumFractionDigits: 1}).format(Math.floor(kib * 10) / 10) + '\u00a0' + names[step];
     };
     for (const line of document.querySelectorAll('[data-room]')) {
-        const form = line.closest('form'), memory = document.getElementById(line.dataset.memory), choice = form.elements.redundant;
+        const form = line.closest('form'), memory = document.getElementById(line.dataset.memory), choice = form.elements.redundant, cpus = document.getElementById(line.dataset.vcpu);
         const unit = memory.nextElementSibling?.matches('[data-unit]') ? memory.nextElementSibling : null;
         const say = (key, values) => line.dataset[key].replace(/%\((\w+)\)s/g, (_, name) => values[name]);
         let found = null;
@@ -19,13 +19,19 @@
             let text = here.group ? (most(here) < 1024 ? 'none' : over ? inside ? 'overInside' : 'over' : inside ? 'inside' : 'kept') : over ? 'full' : 'free';
             if (text === 'kept' && here.kept < 1024) text = 'free';
             if (over && most(here) >= here.kept + here.no - 1024) text = 'full';  // all there is, not what the group leaves
+            if (text === 'full' && here.strict) text = 'refused';
             text = say(text, values);
+            const wanted = cpus?.valueAsNumber || 0, tooMany = here.cpus !== null && wanted > here.cpus;
+            if (here.cpus !== null && cpus) text += ' ' + say(tooMany ? 'cpusOver' : 'cpus', {left: here.cpus, limit: here.cpu_limit});
+            const group = form.elements.vm_group?.value ?? line.dataset.group;
+            const share = found.shares.find(row => (group === row.group || group.startsWith(row.group + ' / ')) && (row.memory !== null && need > row.memory || row.cpus !== null && wanted > row.cpus));
+            if (share) text = say('share', {group: share.group, memory: share.memory === null ? '∞' : size(share.memory), cpus: share.cpus ?? '∞'});
             if (over && found.others.length) {
                 const fits = found.others.filter(row => need <= most(row)).sort((a, b) => most(b) - most(a)).slice(0, 3);
                 text += ' ' + (fits.length ? say('others', {hosts: fits.map(row => row.name).join(', ')}) : line.dataset.nowhere);
             }
             if (line.textContent !== text) line.textContent = text;
-            line.classList.toggle('is-over', over);
+            line.classList.toggle('is-over', over || tooMany || Boolean(share));
             line.hidden = false;
         }
         form.addEventListener('input', draw);

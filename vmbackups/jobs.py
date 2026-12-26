@@ -1193,6 +1193,7 @@ class RestoreBackup(Kind):
             raise util.OperationError(_("This host has no active directory storage pool %(pool)s"), pool=p["pool"])
         dest = pools[p["pool"]][0]
         disks = list(backup.files.filter(role=BackupFile.DISK).order_by("dev"))
+        resource_pool.refuse_disks(compute, {p["pool"]: sum(disk.capacity for disk in disks)})
         check_target_space(dest, [{"capacity": d.capacity} for d in disks], **_free_space())
         volumes = op.intent["volumes"]
         for name in volumes.values():

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Share of a VM group" %}{% endblock %}
+{% block panel_title %}{% trans "Share of a VM group" %}{% endblock %}
+{% block page_heading %}<span{% if request.in_panel %} class="visually-hidden"{% endif %}>{% trans "Share of a VM group" %}</span>{% endblock %}
+{% block content %}
+<p class="text-body-secondary">{% blocktrans with name=cluster.name %}The most that the VMs of a group, on or off, may have of {{ name }}. Groups inside it count with it.{% endblocktrans %}</p>
+{% if not paths %}<p>{% trans "The cluster has no VM group yet." %}</p>{% else %}
+<form method="post" class="host-form">{% csrf_token %}
+<div class="mb-3"><label class="form-label" for="share-group">{% trans "VM group" %}</label><select class="form-select" id="share-group" name="group" required{% if share %} aria-readonly="true"{% endif %}>{% if share %}<option selected>{{ group }}</option>{% else %}<option value="">{% trans "Choose…" %}</option>{% for path in paths %}<option{% if path == group %} selected{% endif %}>{{ path }}</option>{% endfor %}{% endif %}</select></div>
+<div class="mb-3"><label class="form-label" for="share-memory">{% trans "Memory" %}</label><div class="input-group"><input class="form-control" type="number" id="share-memory" name="memory" min="0" step="0.5" value="{{ share.memory|default:0|stringformat:'s' }}" required aria-describedby="share-help"><span class="input-group-text">GiB</span></div></div>
+<div class="mb-3"><label class="form-label" for="share-cpus">{% trans "vCPUs" %}</label><input class="form-control" type="number" id="share-cpus" name="cpus" min="0" value="{{ share.cpus|default:0 }}" required aria-describedby="share-help"><div class="form-text" id="share-help">{% trans "0: not limited." %}</div></div>
+<div class="host-form-foot">{% if share %}<button class="btn btn-outline-danger me-auto" name="delete" value="1">{% trans "Remove the share" %}</button>{% endif %}<a class="btn btn-outline-secondary" href="{% url 'computes' %}" data-panel-cancel>{% trans "Cancel" %}</a><button class="btn btn-primary">{% trans "Save" %}</button></div></form>{% endif %}
+{% endblock %}

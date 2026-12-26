@@ -14,7 +14,7 @@ from django.views.decorators.http import require_http_methods
 from admin.decorators import superuser_only
 from logs.audit import audit
 
-from . import focus, redundancy
+from . import focus, pool, redundancy
 from . import inventory as fleet_tree
 from .models import Cluster, Compute, Organization
 
@@ -40,6 +40,10 @@ def _read(data, hosts, places):
     if wanted["rule"] not in dict(Cluster.POLICIES):
         raise Http404
     try:
+        wanted["pool"] = pool.wanted(data) if "pool_mode" in data else {}
+    except ValidationError as error:
+        wrong["pool"] = " ".join(error.messages)
+    try:
         wanted["group"] = redundancy.made(data, wanted["hosts"])
     except ValidationError as error:
         wrong["group"] = " ".join(error.messages)
@@ -51,7 +55,7 @@ def _make(request, wanted):
     place = " / ".join((customer or "Default", site, wanted["name"]))
     with transaction.atomic(), audit(request, None, f"Cluster {place}", "create cluster"):
         Organization.objects.get_or_create(name=customer, site=site)
-        cluster = Cluster.objects.create(customer=customer, datacenter=site, name=wanted["name"], placement_rule=wanted["rule"], automation={
+        cluster = Cluster.objects.create(customer=customer, datacenter=site, name=wanted["name"], placement_rule=wanted["rule"], pool=wanted["pool"], automation={
             **modes, "owner": request.user.pk, "changed": timezone.now().timestamp(), "last_move": 0} if any(modes.values()) else {})
         for host in Compute.objects.select_for_update().filter(pk__in=[host.pk for host in wanted["hosts"]]):
             with audit(request, host, f"Host {host.name}", f"move {host.placement} → {place}"):
@@ -86,5 +90,6 @@ def create(request):
         host.chosen = str(host.pk) in data.getlist("hosts")
     return render(request, "computes/cluster_new.html", {
         "places": [(urlencode({"customer": customer, "site": site}), f"{customer or 'Default'} / {site}", (customer, site) == at) for customer, site in places],
-        "hosts": hosts, "wrong": wrong, "sent": data, "policies": Cluster.POLICIES,
+        "hosts": hosts, "wrong": wrong, "sent": data, "policies": Cluster.POLICIES, "modes": pool.MODES,
+        "account": {"mode": data.get("pool_mode", pool.ALL), "own": data.get("pool_own", 2), "cpu": data.get("pool_cpu", 4), "disk": data.get("pool_disk", 0)},
         "board": board, "loose": [host for host in hosts if not any(host in side for side in board["sides"])]})

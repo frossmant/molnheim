@@ -22,6 +22,8 @@ from vrtManager.create import wvmCreate
 from vrtManager.storage import rbd_source_children, wvmStorage
 from instances.templatetags.vm_states import disk_seen
 from vmbackups.utils import refuse_backup_volume
+from computes import pool as resource_pool
+
 from .. import utils
 from . import (
     DISK_NO_PCI_SLOT,
@@ -112,6 +114,11 @@ def _resize_disk(request, pk):
                             instance_name=instance.name)
         messages.error(request, msg)
     else:
+        grown = {}
+        for disk in disks_new:
+            if disk.get("storage"):
+                grown[disk["storage"]] = grown.get(disk["storage"], 0) + disk["size_new"] - disk["size"]
+        resource_pool.refuse_disks(instance.compute, grown)
         for disk in disks_new:
             try:
                 with audit_vm(request, instance, f"resize disk {disk['dev']} to {disk['size_new'] >> 30} GiB"):
@@ -145,6 +152,7 @@ def add_new_vol_action(request, pk, tab):
         return reject_disk_options(request, pk, invalid)
 
     try:
+        resource_pool.refuse_disks(instance.compute, {storage: int(size) << 30})
         with audit_vm(request, instance, f"attach new disk {storage}/{name}"):
             conn_create = wvmCreate(
                 instance.compute.hostname,

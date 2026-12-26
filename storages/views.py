@@ -4,6 +4,7 @@ import logging
 
 from admin.decorators import superuser_only
 from appsettings.settings import app_settings
+from computes import pool as resource_pool
 from computes import inventory as fleet_tree
 from computes.models import Cluster, Compute
 from computes.cluster import groups
@@ -334,6 +335,7 @@ def storage(request, compute_id, pool):
             form = CreateVolumeForm(request.POST)
             if form.is_valid():
                 data = form.cleaned_data
+                resource_pool.refuse_disks(compute, {pool: int(data["size"]) << 30})
                 with audit(request, compute, subject, f"add volume {data['name']}") as entry:
                     name = conn.create_volume(
                         data["name"],

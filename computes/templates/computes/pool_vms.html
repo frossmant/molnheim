@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% load i18n common_tags %}
+{% block title %}{{ title }} · {{ cluster.name }}{% endblock %}
+{% block panel_title %}{{ title }}{% endblock %}
+{% block page_heading %}<span{% if request.in_panel %} class="visually-hidden"{% endif %}>{{ title }}</span>{% endblock %}
+{% block content %}
+{% if part == "kept" %}<p class="text-body-secondary">{% trans "These VMs start on other hosts when their own is lost, so the others must have this much left:" %}</p>
+<ul class="list-group mb-4">{% for host, count, size in lost %}{% widthratio size 1 1024 as bytes %}<li class="list-group-item d-flex justify-content-between"><span>{% blocktrans with name=host.name %}If {{ name }} is lost{% endblocktrans %} <span class="small text-body-secondary">{% blocktrans count counter=count %}{{ counter }} VM{% plural %}{{ counter }} VMs{% endblocktrans %}</span></span><strong>{{ bytes|binary_size }}</strong></li>{% empty %}<li class="list-group-item">{% trans "No VM is redundant" %}</li>{% endfor %}</ul>
+<p class="small text-body-secondary">{% trans "It is only kept where a redundancy group always keeps room, and only for one host or side at a time: the same room serves whichever is lost." %}</p>{% endif %}
+{% if rows %}<table class="table align-middle"><thead><tr><th scope="col">{% trans "Virtual machine" %}</th><th scope="col">{% trans "Host" %}</th><th scope="col" class="text-end">{% trans "Memory" %}</th><th scope="col" class="text-end">vCPU</th></tr></thead>
+<tbody>{% for vm in rows %}{% widthratio vm.size.0 1 1024 as bytes %}<tr><td><a target="_top" href="{% url 'instances:instance' vm.pk %}">{{ vm.name }}</a>{% if part == "kept" and not vm.on %} <span class="small text-body-secondary">{% trans "off" %}</span>{% endif %}</td><td>{{ vm.compute.name }}</td><td class="text-end text-nowrap">{{ bytes|binary_size }}</td><td class="text-end">{{ vm.size.1 }}</td></tr>{% endfor %}</tbody>
+<tfoot><tr><th scope="row" colspan="2">{% trans "Total" %}</th>{% widthratio memory 1 1024 as bytes %}<td class="text-end text-nowrap"><strong>{{ bytes|binary_size }}</strong></td><td class="text-end"><strong>{{ cpus }}</strong></td></tr></tfoot></table>
+{% elif part != "kept" %}<p>{% trans "None." %}</p>{% endif %}
+{% endblock %}

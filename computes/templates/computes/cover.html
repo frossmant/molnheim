@@ -2,17 +2,18 @@
 {% load i18n static %}
 {% block title %}{% trans "Protection" %}{% endblock %}
 {% block page_heading %}{% if scope_title %}{{ scope_title }} · {% endif %}{% trans "Backups" %}{% endblock %}
-{% block page_heading_extra %}{% if cluster %}<a class="btn btn-outline-secondary btn-sm" href="{% url 'recovery_plan' %}?{{ physical_query }}">{% trans "Recovery plan" %}</a>{% else %}<form method="get" data-filter-form>{% if show %}<input type="hidden" name="show" value="{{ show }}">{% endif %}
+{% block page_heading_extra %}{% if cluster %}<a class="btn btn-outline-secondary btn-sm" href="{% url 'recovery_plan' %}?{{ physical_query }}">{% trans "Recovery plan" %}</a>{% if groups %}<form method="get" data-filter-form><input type="hidden" name="site" value="{{ cluster.datacenter }}"><input type="hidden" name="customer" value="{{ cluster.customer }}"><input type="hidden" name="cluster" value="{{ cluster.name }}">{% if show %}<input type="hidden" name="show" value="{{ show }}">{% endif %}
+<select class="form-select form-select-sm" aria-label="{% trans 'VM group' %}" name="group"><option value="">{% trans "All VM groups" %}</option>{% for value, name in groups %}<option value="{{ value }}"{% if value == group %} selected{% endif %}>{{ name }}</option>{% endfor %}</select></form>{% endif %}{% else %}<form method="get" data-filter-form>{% if show %}<input type="hidden" name="show" value="{{ show }}">{% endif %}
 <select class="form-select form-select-sm" aria-label="{% trans 'Backup scope' %}" name="scope"><option value="">{% trans "All organizations" %}</option>
 {% for org in orgs %}<option value="org:{{ org }}"{% if selected_scope == "org:"|add:org %} selected{% endif %}>{{ org|default:"Default" }}</option>{% endfor %}
-<optgroup label="{% trans 'Clusters' %}">{% for one in clusters %}<option value="{{ one.pk }}">{{ one }}</option>{% endfor %}</optgroup></select></form>{% endif %}
+<optgroup label="{% trans 'Clusters' %}">{% for one in clusters %}<option value="{{ one.pk }}">{{ one }}</option>{% endfor %}</optgroup>{% if groups %}<optgroup label="{% trans 'VM groups' %}">{% for value, name in groups %}<option value="{{ value }}">{{ name }}</option>{% endfor %}</optgroup>{% endif %}</select></form>{% endif %}
 <a class="btn btn-outline-secondary btn-sm" href="{% url 'vmbackups:policies' %}" data-own-panel="{% trans 'Backups' %}">{% trans "Schedules" %}</a>
 <a class="btn btn-outline-secondary btn-sm" href="{% url 'vmbackups:targets' %}" data-own-panel="{% trans 'Backups' %}">{% trans "Backup targets" %}</a>{% endblock %}
 {% block content %}
 {% if cluster %}{% include "fleet_context.html" %}{% endif %}
 {% include "backup_tabs.html" %}
 <p class="text-body-secondary">{% trans "What each VM has, and what it lacks. Only backups and redundancy that do not work are gaps: the rest is a choice." %}</p>
-<nav class="nav nav-pills gap-1 mb-3" aria-label="{% trans 'Show' %}">{% for key, label, count in choices %}<a class="nav-link{% if key == show %} active{% endif %}"{% if key == show %} aria-current="true"{% endif %} href="?{{ physical_query }}{% if key %}&amp;show={{ key }}{% endif %}">{{ label }} <span class="count">{{ count }}</span></a>{% endfor %}</nav>
+<nav class="nav nav-pills gap-1 mb-3" aria-label="{% trans 'Show' %}">{% for key, label, count in choices %}<a class="nav-link{% if key == show %} active{% endif %}"{% if key == show %} aria-current="true"{% endif %} href="?{{ scope_fields }}{% if key %}&amp;show={{ key }}{% endif %}">{{ label }} <span class="count">{{ count }}</span></a>{% endfor %}</nav>
 {% if rows %}<div class="cover-bar" id="cover-bar" hidden><span data-count data-text="{% trans '%(count)s chosen' %}" role="status"></span>
 {% for kind, title in kinds %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'cover_add' cluster_key kind %}" data-href="{% url 'cover_add' cluster_key kind %}" data-own-panel="{{ title }}">{{ title }}</a>{% endfor %}</div>
 <div class="card table-responsive"><table class="table align-middle mb-0 table-stack cover-table">

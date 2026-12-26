@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Molnheim\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 14:16+0000\n"
+"POT-Creation-Date: 2026-12-26 15:05+0000\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -57,11 +57,12 @@ msgstr "用户"
 
 #: accounts/forms.py:24 accounts/templates/profile.html:103
 #: admin/templates/admin/logs.html:41 admin/templates/admin/logs.html:51
-#: computes/templates/computes/cover.html:19
+#: computes/templates/computes/cover.html:20
 #: computes/templates/computes/failure.html:40
 #: computes/templates/computes/failure.html:43
 #: computes/templates/computes/failure.html:62
 #: computes/templates/computes/plan_body.html:29
+#: computes/templates/computes/pool_vms.html:10
 #: instances/templates/create_instance_w2.html:41
 #: instances/templates/instance.html:9
 #: instances/templates/instances/services_all.html:10
@@ -110,7 +111,7 @@ msgid "Mount ISO images"
 msgstr "挂载 ISO 镜像"
 
 #: accounts/forms.py:26 accounts/models.py:44 accounts/rights.py:42
-#: appsettings/views.py:69 computes/cover.py:142
+#: appsettings/views.py:69 computes/cover.py:145
 #: instances/templates/instance.html:140 instances/templates/instance.html:193
 #: instances/templates/instances/scheduled.html:30 operations/week.py:167
 #: templates/attention_row.html:109 templates/dock.html:26
@@ -119,10 +120,10 @@ msgstr "快照"
 
 #: accounts/forms.py:26 accounts/models.py:44 accounts/rights.py:42
 #: admin/forms.py:341 admin/templates/admin/health.html:77
-#: computes/cover.py:142 computes/templates/computes/attention.html:26
+#: computes/cover.py:145 computes/templates/computes/attention.html:26
 #: computes/templates/computes/cover.html:4
-#: computes/templates/computes/cover.html:9
 #: computes/templates/computes/cover.html:10
+#: computes/templates/computes/cover.html:11
 #: instances/templates/instance.html:145 instances/templates/instance.html:194
 #: instances/templates/instances/scheduled.html:35
 #: instances/templates/instances/setup_checklist.html:12
@@ -290,8 +291,8 @@ msgid "Instance \"%(inst)s\" of user %(user)s"
 msgstr "用户 %(user)s 的虚拟机“%(inst)s”"
 
 #: accounts/models.py:42 accounts/rights.py:39
-#: computes/templates/computes/cover.html:19
-#: computes/templates/computes/cover.html:24
+#: computes/templates/computes/cover.html:20
+#: computes/templates/computes/cover.html:25
 #: instances/templates/instances/overview_tab.html:40
 #: instances/templates/instances/overview_tab.html:46
 #: instances/templates/instances/services_all.html:10
@@ -341,7 +342,7 @@ msgid "Can change password"
 msgstr "可修改密码"
 
 #: accounts/models.py:142 accounts/models.py:245 appsettings/models.py:14
-#: computes/models.py:38 computes/models.py:241 instances/models.py:66
+#: computes/models.py:38 computes/models.py:243 instances/models.py:66
 #: instances/models.py:895
 msgid "name"
 msgstr "名称"
@@ -495,7 +496,7 @@ msgstr "编辑模板"
 #: instances/templates/instances/host_link.html:7
 #: instances/templates/instances/host_link.html:9
 #: instances/templates/instances/overview.html:4
-#: instances/templates/instances/wastebasket.html:5 instances/workspace.py:444
+#: instances/templates/instances/wastebasket.html:5 instances/workspace.py:445
 #: molnheim/common_tags.py:62 networks/map.py:127 operations/events.py:21
 #: templates/api_docs.html:18 templates/fleet_branch.html:21
 #: templates/fleet_context.html:5 templates/fleet_context.html:13
@@ -892,7 +893,8 @@ msgstr "添加虚拟机"
 #: computes/templates/computes/list.html:126
 #: computes/templates/computes/plan_body.html:3
 #: computes/templates/computes/plan_body.html:24
-#: computes/templates/computes/pool.html:23
+#: computes/templates/computes/pool.html:24
+#: computes/templates/computes/pool_vms.html:10
 #: computes/templates/computes/redundancy.html:6
 #: computes/templates/computes/redundancy_host.html:4
 #: computes/templates/computes/round.html:46
@@ -1049,11 +1051,12 @@ msgstr "退出登录"
 #: admin/templates/admin/user_form.html:137
 #: admin/templates/admin/user_password_form.html:48
 #: computes/templates/computes/auto_balance.html:12
-#: computes/templates/computes/cluster_new.html:59
+#: computes/templates/computes/cluster_new.html:65
 #: computes/templates/computes/cover_add.html:15
 #: computes/templates/computes/form.html:84
 #: computes/templates/computes/placement_rule.html:14
-#: computes/templates/computes/pool_settings.html:11
+#: computes/templates/computes/pool_settings.html:9
+#: computes/templates/computes/pool_share.html:13
 #: computes/templates/computes/redundancy_edit.html:24
 #: computes/templates/computes/redundancy_others.html:13
 #: computes/templates/computes/tag_rule.html:14
@@ -1321,7 +1324,7 @@ msgid ""
 msgstr "启用您的管理员账户并结束安装。安装码只能使用一次。"
 
 #: accounts/templates/accounts/setup.html:46
-#: computes/templates/computes/cluster_new.html:57
+#: computes/templates/computes/cluster_new.html:63
 #: instances/templates/create_instance_w1.html:76
 #: instances/templates/instances/wizard_controls.html:9 templates/error.html:29
 #: vmbackups/templates/vmbackups/restore_steps.html:16
@@ -1551,7 +1554,8 @@ msgstr "深色模式下"
 #: computes/templates/computes/auto_balance.html:12
 #: computes/templates/computes/form.html:85
 #: computes/templates/computes/plan_mail.html:13
-#: computes/templates/computes/pool_settings.html:11
+#: computes/templates/computes/pool_settings.html:9
+#: computes/templates/computes/pool_share.html:13
 #: computes/templates/computes/redundancy_edit.html:24
 #: computes/templates/computes/redundancy_others.html:13
 #: computes/templates/computes/sensor.html:20
@@ -1842,8 +1846,9 @@ msgstr "令牌让脚本无需密码即可以您的身份使用 REST API。请删
 
 #: accounts/templates/profile.html:181
 #: appsettings/templates/appsettings.html:88
-#: computes/templates/computes/pool.html:35
+#: computes/templates/computes/pool.html:42
 #: computes/templates/computes/round.html:22
+#: computes/templates/computes/what_if.html:25
 #: instances/templates/instances/fixes_form.html:43
 #: instances/templates/instances/move_disk.html:24
 #: instances/templates/instances/snapshot_schedules.html:9
@@ -2070,7 +2075,9 @@ msgstr "NEW_USER_DEFAULT_INSTANCES：%(name)s 不是唯一的一台虚拟机"
 
 #: admin/forms.py:338 computes/templates/computes/balance.html:23
 #: computes/templates/computes/balance.html:29
+#: computes/templates/computes/pool_share.html:12
 #: computes/templates/computes/summary.html:25
+#: computes/templates/computes/what_if.html:18
 #: computes/templates/overview.html:82 instances/export.py:69
 #: instances/fixes.py:46 instances/fixes.py:69 instances/fixes.py:87
 #: instances/forms.py:16 instances/forms.py:169 instances/own_vm.py:94
@@ -2093,11 +2100,16 @@ msgstr "vCPU"
 #: computes/templates/computes/live.html:18
 #: computes/templates/computes/live_sample.html:7
 #: computes/templates/computes/live_sample.html:49
-#: computes/templates/computes/pool.html:16
-#: computes/templates/computes/pool.html:23
-#: computes/templates/computes/pool.html:26
+#: computes/templates/computes/pool.html:17
+#: computes/templates/computes/pool.html:24
+#: computes/templates/computes/pool.html:27
+#: computes/templates/computes/pool.html:31
+#: computes/templates/computes/pool.html:33
+#: computes/templates/computes/pool_share.html:11
+#: computes/templates/computes/pool_vms.html:10
 #: computes/templates/computes/summary.html:14
 #: computes/templates/computes/summary.html:28
+#: computes/templates/computes/what_if.html:12
 #: computes/templates/overview.html:90 computes/templates/overview.html:175
 #: instances/dashboard.py:117 instances/drift.py:10 instances/fixes.py:52
 #: instances/fixes.py:69 instances/fixes.py:87 instances/forecast.py:32
@@ -2305,9 +2317,11 @@ msgstr "没有角色"
 #: computes/templates/computes/availability.html:19
 #: computes/templates/computes/availability.html:22
 #: computes/templates/computes/balance.html:14
-#: computes/templates/computes/cluster_new.html:54
+#: computes/templates/computes/cluster_new.html:60
 #: computes/templates/computes/list.html:24
-#: computes/templates/computes/pool.html:5
+#: computes/templates/computes/pool.html:6
+#: computes/templates/computes/pool.html:31
+#: computes/templates/computes/pool.html:35
 #: computes/templates/computes/redundancy.html:9
 #: computes/templates/computes/redundancy.html:18
 #: instances/templates/instances/edit_instance_volume.html:4
@@ -2631,7 +2645,7 @@ msgstr "标签"
 #: computes/templates/computes/cluster_new.html:21
 #: computes/templates/computes/list.html:32
 #: computes/templates/computes/plan_body.html:2
-#: computes/templates/computes/pool.html:23
+#: computes/templates/computes/pool.html:24
 #: computes/templates/computes/redundancy_edit.html:12
 #: instances/templates/dashboard.html:39
 #: instances/templates/instances/overview.html:15 instances/workspace.py:153
@@ -2713,7 +2727,7 @@ msgid "Owners"
 msgstr "所有者"
 
 #: admin/templates/admin/tombstone_list.html:38
-#: computes/templates/computes/cover.html:9
+#: computes/templates/computes/cover.html:10
 #: vmbackups/templates/vmbackups/index.html:22
 #: vmbackups/templates/vmbackups/policies.html:8
 #: vmbackups/templates/vmbackups/policy.html:11
@@ -4071,7 +4085,7 @@ msgid "Could not access backup · %s"
 msgstr "无法访问备份 · %s"
 
 #: appsettings/panel_backup.py:67
-#: computes/templates/computes/cluster_new.html:54
+#: computes/templates/computes/cluster_new.html:60
 #: instances/snapshot_schedule.py:148
 #: instances/templates/instances/snapshot_schedules.html:18
 #: instances/templates/instances/wizard_controls.html:6
@@ -4446,7 +4460,7 @@ msgstr "磁盘 I/O native 需要磁盘缓存为 none 或 directsync"
 msgid "Nothing changed"
 msgstr "没有任何更改"
 
-#: appsettings/views.py:184 computes/templates/computes/plan.html:7
+#: appsettings/views.py:184 computes/templates/computes/plan.html:6
 #: computes/templates/computes/plan_mail.html:8 operations/models.py:186
 msgid "E-mail"
 msgstr "电子邮件"
@@ -4462,7 +4476,7 @@ msgid "Saved. The next reading comes within five minutes."
 msgstr "已保存。下一次读取将在五分钟内进行。"
 
 #: computes/apart.py:127 computes/focus.py:260 computes/reach.py:54
-#: instances/jobs.py:1059
+#: instances/jobs.py:1066
 #, python-format
 msgid "The rule %(rule)s does not let the VM run on %(host)s"
 msgstr "规则 %(rule)s 不允许该虚拟机在 %(host)s 上运行"
@@ -4540,7 +4554,7 @@ msgstr "未就绪"
 msgid "Stays on its host"
 msgstr "留在所在主机"
 
-#: computes/availability.py:30 computes/cover.py:181
+#: computes/availability.py:30 computes/cover.py:194
 msgid "Not redundant"
 msgstr "非冗余"
 
@@ -4557,10 +4571,10 @@ msgstr "该规则不会改变任何内容：请至少选择一项。"
 msgid "There is a rule for %(name)s already."
 msgstr "已有针对 %(name)s 的规则。"
 
-#: computes/availability.py:129 computes/cover.py:244 computes/plan_mail.py:128
-#: computes/pool.py:317 computes/redundancy.py:351 computes/redundancy.py:379
-#: instances/setup.py:136 patches/views.py:137 power/views.py:123
-#: power/views.py:167
+#: computes/availability.py:129 computes/cover.py:258 computes/plan_mail.py:128
+#: computes/pool.py:497 computes/pool.py:547 computes/redundancy.py:351
+#: computes/redundancy.py:379 instances/setup.py:136 patches/views.py:137
+#: power/views.py:123 power/views.py:167
 msgid "Saved."
 msgstr "已保存。"
 
@@ -4689,7 +4703,7 @@ msgid "Cluster storage"
 msgstr "集群存储"
 
 #: computes/cluster.py:59 computes/templates/computes/plan_body.html:24
-#: computes/templates/computes/pool.html:30 instances/forms.py:197
+#: computes/templates/computes/pool.html:37 instances/forms.py:197
 #: instances/own_vm.py:97 instances/templates/add_instance_volume.html:31
 #: instances/templates/add_instance_volume.html:68
 #: instances/templates/create_instance_w2.html:131
@@ -4701,19 +4715,19 @@ msgstr "集群存储"
 msgid "Storage pool"
 msgstr "存储池"
 
-#: computes/cover.py:46
+#: computes/cover.py:49
 msgid "Not set up"
 msgstr "未设置"
 
-#: computes/cover.py:46
+#: computes/cover.py:49
 msgid "Nothing is backed up yet: there is no backup target."
 msgstr "尚未备份任何内容：没有备份目标。"
 
-#: computes/cover.py:47
+#: computes/cover.py:50
 msgid "None yet"
 msgstr "尚无"
 
-#: computes/cover.py:47 computes/cover.py:130
+#: computes/cover.py:50 computes/cover.py:133
 #: computes/templates/computes/plan_body.html:6
 #: computes/templates/computes/plan_body.html:7
 #: computes/templates/computes/plan_body.html:33
@@ -4743,21 +4757,21 @@ msgstr "尚无"
 msgid "None"
 msgstr "无"
 
-#: computes/cover.py:47
+#: computes/cover.py:50
 msgid "No schedule backs it up."
 msgstr "没有计划备份它。"
 
-#: computes/cover.py:50 vmbackups/templates/vmbackups/index.html:33
+#: computes/cover.py:53 vmbackups/templates/vmbackups/index.html:33
 #: vmbackups/templates/vmbackups/index.html:40
 #: vmbackups/templates/vmbackups/index.html:69
 msgid "Overdue"
 msgstr "已逾期"
 
-#: computes/cover.py:51
+#: computes/cover.py:54
 msgid "No schedule: the next one is by hand."
 msgstr "没有计划：下一次需手动进行。"
 
-#: computes/cover.py:74 computes/templates/computes/loss.html:2
+#: computes/cover.py:77 computes/templates/computes/loss.html:2
 #: instances/templates/dashboard.html:182
 #: instances/templates/instances/dashboard_jobs.html:6
 #: instances/templates/instances/snapshot_schedule.html:25
@@ -4769,104 +4783,105 @@ msgstr "没有计划：下一次需手动进行。"
 msgid "Job"
 msgstr "任务"
 
-#: computes/cover.py:76
+#: computes/cover.py:79
 msgid "Its schedule did not back it up the last time."
 msgstr "它的计划上一次没有备份它。"
 
-#: computes/cover.py:78
+#: computes/cover.py:81
 #, python-format
 msgid "The next one starts %(time)s."
 msgstr "下一次开始于 %(time)s。"
 
-#: computes/cover.py:86 computes/cover.py:208
+#: computes/cover.py:89 computes/cover.py:222
 msgid "Settings of the VM"
 msgstr "虚拟机设置"
 
-#: computes/cover.py:87 computes/templates/computes/availability.html:3
+#: computes/cover.py:90 computes/templates/computes/availability.html:3
 #: computes/templates/computes/availability.html:4
 #: computes/templates/computes/availability_line.html:7
-#: computes/templates/computes/plan.html:5 templates/fleet_branch.html:37
+#: templates/availability_tabs.html:2 templates/fleet_branch.html:37
 #: templates/fleet_context.html:17
 msgid "Availability"
 msgstr "可用性"
 
-#: computes/cover.py:92
+#: computes/cover.py:95
 #, python-format
 msgid "It was added to the group %(group)s, which its host is not in."
 msgstr "它已加入组 %(group)s，但其主机不在该组中。"
 
-#: computes/cover.py:94
+#: computes/cover.py:97
 msgid "Its host is in no redundancy group."
 msgstr "其主机不在任何冗余组中。"
 
-#: computes/cover.py:100
+#: computes/cover.py:103
 msgid "It is turned off in its settings."
 msgstr "它在其设置中已关闭。"
 
-#: computes/cover.py:102
+#: computes/cover.py:105
 #, python-format
 msgid "The rule for %(name)s says so."
 msgstr "%(name)s 的规则如此规定。"
 
-#: computes/cover.py:104
+#: computes/cover.py:107
 #, python-format
 msgid "The group %(group)s is only for the VMs that are added to it."
 msgstr "组 %(group)s 仅适用于已加入其中的虚拟机。"
 
-#: computes/cover.py:126
+#: computes/cover.py:129
 msgid "It would not start on another host now."
 msgstr "它现在无法在另一台主机上启动。"
 
-#: computes/cover.py:130 operations/views.py:88
+#: computes/cover.py:133 operations/views.py:88
 msgid "Scheduled"
 msgstr "已计划"
 
-#: computes/cover.py:132
+#: computes/cover.py:135
 #, python-format
 msgid "Number %(number)s"
 msgstr "编号 %(number)s"
 
-#: computes/cover.py:132
+#: computes/cover.py:135
 msgid "No number"
 msgstr "无编号"
 
-#: computes/cover.py:132
+#: computes/cover.py:135
 msgid "It is not started by the panel when its host has restarted."
 msgstr "主机重启后，面板不会启动它。"
 
-#: computes/cover.py:142 computes/templates/computes/tag_rule.html:11
+#: computes/cover.py:145 computes/templates/computes/tag_rule.html:11
 #: instances/templates/instances/more_heads.html:3
 #: instances/templates/instances/settings_tab.html:522
 #: instances/templates/instances/settings_tab.html:553
 #: instances/templates/instances/vm_list.html:21
 #: instances/templates/instances/vm_list.html:139
+#: templates/availability_tabs.html:2
 msgid "Redundancy"
 msgstr "冗余"
 
-#: computes/cover.py:142 computes/cover.py:209
+#: computes/cover.py:145 computes/cover.py:223
 #: computes/templates/computes/availability.html:10
 #: instances/templates/instances/settings_tab.html:489
 #: power/templates/power/index.html:25 power/templates/power/order.html:2
 msgid "Start order"
 msgstr "启动顺序"
 
-#: computes/cover.py:181
+#: computes/cover.py:194
 msgid "Look at these"
 msgstr "需要查看"
 
-#: computes/cover.py:181
+#: computes/cover.py:194
 msgid "Without a good backup"
 msgstr "没有良好备份"
 
-#: computes/cover.py:181
+#: computes/cover.py:194
 msgid "Without snapshots"
 msgstr "没有快照"
 
-#: computes/cover.py:182 power/templates/power/practice.html:16
+#: computes/cover.py:195 power/templates/power/practice.html:16
 msgid "Without a number"
 msgstr "没有编号"
 
-#: computes/cover.py:187 instances/templates/dashboard.html:165
+#: computes/cover.py:201 instances/templates/dashboard.html:165
 #: instances/templates/instances/logs_tab.html:4
 #: instances/templates/instances/vm_list.html:10
 #: instances/templates/instances/vm_list.html:21
@@ -4876,44 +4891,44 @@ msgstr "没有编号"
 msgid "All"
 msgstr "全部"
 
-#: computes/cover.py:206
+#: computes/cover.py:220
 msgid "New backup schedule"
 msgstr "新建备份计划"
 
-#: computes/cover.py:207
+#: computes/cover.py:221
 msgid "New snapshot schedule"
 msgstr "新建快照计划"
 
-#: computes/cover.py:210 instances/templates/instances/settings_tab.html:491
+#: computes/cover.py:224 instances/templates/instances/settings_tab.html:491
 msgid "Give it a number"
 msgstr "为其编号"
 
-#: computes/cover.py:217
+#: computes/cover.py:231
 msgid "Add to a backup schedule"
 msgstr "添加到备份计划"
 
-#: computes/cover.py:217
+#: computes/cover.py:231
 msgid "Add to a snapshot schedule"
 msgstr "添加到快照计划"
 
-#: computes/cover.py:217 instances/templates/instances/settings_tab.html:491
+#: computes/cover.py:231 instances/templates/instances/settings_tab.html:491
 msgid "Give a start number"
 msgstr "分配启动编号"
 
-#: computes/cover.py:252
+#: computes/cover.py:266
 msgid "Choose a schedule."
 msgstr "请选择一个计划。"
 
-#: computes/cover.py:261
+#: computes/cover.py:275
 #, python-format
 msgid "Added to %(name)s."
 msgstr "已添加到 %(name)s。"
 
-#: computes/diagnostics.py:24 computes/models.py:508
+#: computes/diagnostics.py:24 computes/models.py:510
 msgid "Check the SSH login, authorized key and libvirt permissions."
 msgstr "请检查 SSH 登录名、授权密钥和 libvirt 权限。"
 
-#: computes/diagnostics.py:26 computes/models.py:509
+#: computes/diagnostics.py:26 computes/models.py:511
 msgid "Verify the host fingerprint and review known_hosts."
 msgstr "请验证主机指纹并检查 known_hosts。"
 
@@ -5062,6 +5077,7 @@ msgstr "集群"
 
 #: computes/forms.py:94 computes/templates/computes/form.html:45
 #: computes/templates/computes/form.html:48
+#: computes/templates/computes/pool_share.html:10
 #: instances/templates/create_instance_w2.html:362
 #: instances/templates/instances/import_vm.html:12
 #: instances/templates/instances/import_vm.html:21 molnheim/bootstrap.py:21
@@ -5321,14 +5337,14 @@ msgid "Bring VMs back"
 msgstr "迁回虚拟机"
 
 #: computes/jobs.py:308 computes/templates/computes/balance.html:9
-#: templates/fleet_branch.html:38 templates/fleet_context.html:21
-#: templates/fleet_context.html:24
+#: templates/fleet_branch.html:38 templates/fleet_context.html:20
+#: templates/fleet_context.html:23
 msgid "Balance"
 msgstr "均衡"
 
 #: computes/jobs.py:315 instances/grow.py:81 instances/grow.py:98
-#: instances/jobs.py:1999 instances/jobs.py:2140 instances/jobs.py:2344
-#: instances/jobs.py:2363 vrtManager/instance/migration.py:189
+#: instances/jobs.py:2006 instances/jobs.py:2147 instances/jobs.py:2351
+#: instances/jobs.py:2370 vrtManager/instance/migration.py:189
 msgid "The VM is not running"
 msgstr "虚拟机未在运行"
 
@@ -5349,7 +5365,7 @@ msgstr "虚拟机已不在失联的主机上"
 msgid "Checking that it runs nowhere"
 msgstr "正在确认它没有在任何地方运行"
 
-#: computes/jobs.py:392 instances/jobs.py:2071 instances/jobs.py:2317
+#: computes/jobs.py:392 instances/jobs.py:2078 instances/jobs.py:2324
 msgid "Starting the VM"
 msgstr "正在启动虚拟机"
 
@@ -5434,7 +5450,7 @@ msgstr "有磁盘不是文件"
 msgid "%(host)s is not reached over SSH, so its disks cannot be checked"
 msgstr "%(host)s 不是通过 SSH 连接的,无法检查其磁盘"
 
-#: computes/lost.py:263 instances/jobs.py:1387
+#: computes/lost.py:263 instances/jobs.py:1394
 #, python-format
 msgid "%(compute)s is not reachable"
 msgstr "无法连接 %(compute)s"
@@ -5448,7 +5464,7 @@ msgstr "面板在另一台主机上也有此虚拟机"
 msgid "%(host)s has this VM already"
 msgstr "%(host)s 上已有此虚拟机"
 
-#: computes/lost.py:278 instances/jobs.py:1172
+#: computes/lost.py:278 instances/jobs.py:1179
 #: vrtManager/instance/__init__.py:1531
 msgid "This host offers no TPM 2.0: install swtpm on it"
 msgstr "此主机不提供 TPM 2.0：请在主机上安装 swtpm"
@@ -5598,7 +5614,7 @@ msgstr "仅在所在主机"
 msgid "On another host at once"
 msgstr "立即在另一台主机"
 
-#: computes/models.py:98 computes/pool.py:33
+#: computes/models.py:98 computes/pool.py:36
 #: computes/templates/computes/redundancy_does.html:6
 msgid "Only tell"
 msgstr "仅通知"
@@ -5607,139 +5623,139 @@ msgstr "仅通知"
 msgid "Force it off and start it again"
 msgstr "强制关机并重新启动"
 
-#: computes/models.py:150
+#: computes/models.py:152
 msgid "On different hosts"
 msgstr "在不同主机上"
 
-#: computes/models.py:150
+#: computes/models.py:152
 msgid "On different sides"
 msgstr "在不同侧"
 
-#: computes/models.py:150
+#: computes/models.py:152
 msgid "Together on one host"
 msgstr "一起在同一主机上"
 
-#: computes/models.py:151
+#: computes/models.py:153
 msgid "Preferably on some hosts or sides"
 msgstr "优先在某些主机或侧"
 
-#: computes/models.py:151
+#: computes/models.py:153
 msgid "Only on some hosts or sides"
 msgstr "只在某些主机或侧"
 
-#: computes/models.py:151
+#: computes/models.py:153
 msgid "Never on some hosts or sides"
 msgstr "绝不在某些主机或侧"
 
-#: computes/models.py:236
+#: computes/models.py:238
 msgid "The default inventory cannot be deleted."
 msgstr "无法删除默认资源清单。"
 
-#: computes/models.py:242
+#: computes/models.py:244
 msgid "hostname"
 msgstr "主机名"
 
-#: computes/models.py:243
+#: computes/models.py:245
 msgid "login"
 msgstr "登录名"
 
-#: computes/models.py:244
+#: computes/models.py:246
 msgid "details"
 msgstr "详情"
 
-#: computes/models.py:247
+#: computes/models.py:249
 msgid "migration address"
 msgstr "迁移地址"
 
-#: computes/models.py:253
+#: computes/models.py:255
 msgid ""
 "IP address or host name the other hosts send migrating VMs to; empty: the "
 "address the panel reaches the host at"
 msgstr "其他主机向此主机迁移虚拟机时使用的 IP 地址或主机名；留空：使用面板连接该主机的地址"
 
-#: computes/models.py:258
+#: computes/models.py:260
 msgid "encrypt migrations (TLS)"
 msgstr "加密迁移 (TLS)"
 
-#: computes/models.py:261
+#: computes/models.py:263
 msgid ""
 "A VM migrating between two hosts that both have this sends its memory and "
 "disks over TLS; each host needs QEMU's certificates in /etc/pki/qemu"
 msgstr "在两台都启用此项的主机之间迁移的虚拟机通过 TLS 发送其内存和磁盘；每台主机都需要 /etc/pki/qemu 中的 QEMU 证书"
 
-#: computes/models.py:278
+#: computes/models.py:280
 msgid "read its hardware over SSH"
 msgstr "通过 SSH 读取其硬件"
 
-#: computes/models.py:280
+#: computes/models.py:282
 msgid ""
 "Temperatures, fans, disks and power supplies, its limit for unwritten data, "
 "and the live statistics. The panel runs fixed commands that read, and changes"
 " nothing"
 msgstr "温度、风扇、磁盘和电源、未写入数据的上限以及实时统计。面板只运行固定的读取命令，不做任何更改"
 
-#: computes/models.py:287
+#: computes/models.py:289
 msgid "BMC address"
 msgstr "BMC 地址"
 
-#: computes/models.py:288
+#: computes/models.py:290
 msgid ""
 "Of the host's management controller (IPMI). The panel asks it whether the "
 "host is on, and can switch its power off before the VMs of a lost host start "
 "elsewhere"
 msgstr "主机管理控制器 (IPMI) 的地址。面板向它查询主机是否开机，并可在失联主机的虚拟机于别处启动前关闭其电源"
 
-#: computes/models.py:289
+#: computes/models.py:291
 msgid "BMC login"
 msgstr "BMC 登录名"
 
-#: computes/models.py:290
+#: computes/models.py:292
 msgid "BMC password"
 msgstr "BMC 密码"
 
-#: computes/models.py:315 instances/models.py:85
+#: computes/models.py:317 instances/models.py:85
 msgid "tags"
 msgstr "标签"
 
-#: computes/models.py:340 computes/reach.py:44
+#: computes/models.py:342 computes/reach.py:44
 #: instances/templates/instances/migrate_tab.html:52
 msgid "Live migration requires both hosts to be in the same cluster."
 msgstr "实时迁移要求两台主机位于同一集群中。"
 
-#: computes/models.py:347 computes/templates/computes/instances.html:17
+#: computes/models.py:349 computes/templates/computes/instances.html:17
 #, python-format
 msgid "%(compute)s is in maintenance: no new VM or migration comes to it"
 msgstr "%(compute)s 正在维护：不会在其上创建新虚拟机，也不会迁移虚拟机到它"
 
-#: computes/models.py:356
+#: computes/models.py:358
 #, python-format
 msgid ""
 "%(compute)s is in maintenance: its VMs cannot be started there; migrate the "
 "VM to start it on another host"
 msgstr "%(compute)s 正在维护：其虚拟机无法在其上启动；请将虚拟机迁移到其他主机后再启动"
 
-#: computes/models.py:518
+#: computes/models.py:520
 #, python-format
 msgid "This host is already added as %(name)s"
 msgstr "此主机已作为 %(name)s 添加"
 
-#: computes/models.py:521
+#: computes/models.py:523
 #, python-format
 msgid ""
 "The panel cannot reach the host to tell that its VMs are there: %(error)s"
 msgstr "面板无法连接该主机，因此无法确认其虚拟机在那里：%(error)s"
 
-#: computes/models.py:528
+#: computes/models.py:530
 msgid ""
 "The host its VMs are on is not known yet: change the connection when the "
 "panel has reached the host at its current one"
 msgstr "其虚拟机所在的主机尚不明确：请在面板通过当前连接访问到该主机后再更改连接"
 
-#: computes/models.py:531
+#: computes/models.py:533
 msgid "This is another host than the one its VMs are on: add it as a new host"
 msgstr "这不是其虚拟机所在的主机：请将其添加为新主机"
 
-#: computes/models.py:540 instances/templates/dashboard.html:95
+#: computes/models.py:542 instances/templates/dashboard.html:95
 msgid "Switched off"
 msgstr "已关闭"
 
@@ -5751,7 +5767,7 @@ msgstr "请输入不超过 80 个字符的名称。"
 msgid "Choose where the cluster is."
 msgstr "请选择集群的位置。"
 
-#: computes/new_cluster.py:39 instances/workspace.py:531
+#: computes/new_cluster.py:39 instances/workspace.py:534
 msgid "This cluster already exists."
 msgstr "该集群已存在。"
 
@@ -5808,12 +5824,12 @@ msgstr "%(cluster)s 的所有主机都已安装补丁"
 msgid "Patching the hosts of %(cluster)s stopped"
 msgstr "%(cluster)s 主机的补丁安装已停止"
 
-#: computes/plan.py:90 computes/templates/computes/availability.html:6
-#: computes/templates/computes/cover.html:5
+#: computes/plan.py:90 computes/templates/computes/cover.html:5
 #: computes/templates/computes/plan.html:3
 #: computes/templates/computes/plan.html:4
 #: computes/templates/computes/plan_file.html:2
 #: computes/templates/computes/plan_file.html:5
+#: templates/availability_tabs.html:4
 msgid "Recovery plan"
 msgstr "恢复计划"
 
@@ -5850,80 +5866,143 @@ msgstr "计划未发送：%(error)s"
 msgid "The plan was sent."
 msgstr "计划已发送。"
 
-#: computes/pool.py:33
+#: computes/pool.py:36
 msgid ""
 "Nothing is refused. The page and Health tell when more is given away than "
 "there is."
 msgstr "不会拒绝任何操作。分配超出现有资源时，此页面和“健康状态”会提示。"
 
-#: computes/pool.py:34
+#: computes/pool.py:37
 msgid "Refuse, counting the VMs that are on"
 msgstr "拒绝，计入已开机的虚拟机"
 
-#: computes/pool.py:34
+#: computes/pool.py:37
 msgid ""
 "A VM is not started, moved or made where its memory or processors would be "
 "more than what is left."
 msgstr "如果内存或处理器会超过剩余量，则不在那里启动、移动或创建虚拟机。"
 
-#: computes/pool.py:35
+#: computes/pool.py:38
 msgid "Refuse, counting all VMs"
 msgstr "拒绝，计入所有虚拟机"
 
-#: computes/pool.py:35
+#: computes/pool.py:38
 msgid ""
 "Those that are off count too, so all VMs can be on at once, also after a "
 "power cut. Nothing is given away twice."
 msgstr "已关机的也计入，因此所有虚拟机可以同时开机，停电之后也是如此。任何资源都不会分配两次。"
 
-#: computes/pool.py:104
+#: computes/pool.py:108
 #, python-format
 msgid ""
 "The resource pool of %(cluster)s has %(left)s vCPUs left on %(host)s, and the"
 " VM takes %(need)s."
 msgstr "%(cluster)s 的资源池在 %(host)s 上还剩 %(left)s 个 vCPU，而虚拟机需要 %(need)s 个。"
 
-#: computes/pool.py:106
+#: computes/pool.py:110
 #, python-format
 msgid ""
 "The resource pool of %(cluster)s has %(left)s GiB of memory left on %(host)s,"
 " and the VM takes %(need)s GiB."
 msgstr "%(cluster)s 的资源池在 %(host)s 上还剩 %(left)s GiB 内存，而虚拟机需要 %(need)s GiB。"
 
-#: computes/pool.py:176
+#: computes/pool.py:184
+#, python-format
+msgid ""
+"The VM group %(group)s may have %(most)s GiB of memory in %(cluster)s and has"
+" %(left)s GiB left: the VM takes %(need)s GiB."
+msgstr ""
+"虚拟机组 %(group)s 在 %(cluster)s 中最多可有 %(most)s GiB 内存，还剩 %(left)s GiB：该虚拟机需要 "
+"%(need)s GiB。"
+
+#: computes/pool.py:187
+#, python-format
+msgid ""
+"The VM group %(group)s may have %(most)s vCPUs in %(cluster)s and has "
+"%(left)s left: the VM takes %(need)s."
+msgstr ""
+"虚拟机组 %(group)s 在 %(cluster)s 中最多可有 %(most)s 个 vCPU，还剩 %(left)s 个：该虚拟机需要 "
+"%(need)s 个。"
+
+#: computes/pool.py:204
+#, python-format
+msgid ""
+"These VM groups would have more than their share of %(cluster)s: %(names)s"
+msgstr "这些虚拟机组将超出其在 %(cluster)s 中的份额：%(names)s"
+
+#: computes/pool.py:227
+#, python-format
+msgid ""
+"The disks of storage pool %(pool)s may grow to %(percent)s %% of what it "
+"holds, and that leaves %(left)s GiB: the new ones take %(need)s GiB."
+msgstr ""
+"存储池 %(pool)s 的磁盘最多可增长到其容量的 %(percent)s %%，还剩 %(left)s GiB：新磁盘需要 %(need)s GiB。"
+
+#: computes/pool.py:299
 #, python-format
 msgid "%(host)s: %(over)s GiB of memory more is given to VMs than it has"
 msgstr "%(host)s：分配给虚拟机的内存比其拥有的多 %(over)s GiB"
 
-#: computes/pool.py:178
+#: computes/pool.py:301
 #, python-format
 msgid ""
 "%(host)s: its VMs that are off cannot all be started, %(over)s GiB of memory "
 "is missing"
 msgstr "%(host)s：其已关机的虚拟机无法全部启动，缺少 %(over)s GiB 内存"
 
-#: computes/pool.py:180
+#: computes/pool.py:303
 #, python-format
 msgid ""
 "%(host)s: its VMs have %(over)s vCPUs more than %(limit)s, the most you allow"
 msgstr "%(host)s：其虚拟机的 vCPU 比您允许的上限 %(limit)s 多 %(over)s 个"
 
-#: computes/pool.py:190
+#: computes/pool.py:313
 #, python-format
 msgid ""
 "%(group)s: the redundant VMs of these hosts do not all fit on the others if "
 "one is lost: %(hosts)s"
 msgstr "%(group)s：如果丢失一台，这些主机的冗余虚拟机无法全部放到其他主机上：%(hosts)s"
 
-#: computes/pool.py:193
+#: computes/pool.py:316
+#, python-format
+msgid "The VM group %(group)s has more than its share"
+msgstr "虚拟机组 %(group)s 超出其份额"
+
+#: computes/pool.py:319
 #, python-format
 msgid ""
 "Storage pool %(pool)s: its disks may grow to %(over)s GiB more than it holds"
 msgstr "存储池 %(pool)s：其磁盘可能增长到超出容量 %(over)s GiB"
 
-#: computes/pool.py:313
-msgid "Give the hosts 1 to 1024 GiB, and 0 to 100 vCPUs for each processor."
-msgstr "请给主机留 1 到 1024 GiB，每个处理器 0 到 100 个 vCPU。"
+#: computes/pool.py:462
+msgid ""
+"Give the hosts 1 to 1024 GiB, 0 to 100 vCPUs for each processor, and disks 50"
+" to 1000 percent of a storage pool, or 0."
+msgstr "请给主机留 1 到 1024 GiB，每个处理器 0 到 100 个 vCPU，磁盘为存储池的 50 到 1000 个百分点，或 0。"
+
+#: computes/pool.py:486
+msgid "Choose a VM group, and how much it may have."
+msgstr "请选择一个虚拟机组及其可用量。"
+
+#: computes/pool.py:495
+msgid ""
+"Saved. The VM group has more than that already: it gets nothing more until it"
+" has less."
+msgstr "已保存。该虚拟机组已超出此值：在减少之前不会再获得资源。"
+
+#: computes/pool.py:502 computes/templates/computes/pool.html:19
+#: computes/templates/computes/pool.html:22
+msgid "VMs that are on"
+msgstr "已开机的虚拟机"
+
+#: computes/pool.py:502 computes/templates/computes/pool.html:19
+#: computes/templates/computes/pool.html:22
+msgid "VMs that are off"
+msgstr "已关机的虚拟机"
+
+#: computes/pool.py:502 computes/templates/computes/pool.html:19
+msgid "Kept for redundancy"
+msgstr "为冗余保留"
 
 #: computes/reach.py:99
 msgid ""
@@ -6109,7 +6188,7 @@ msgstr "它在一小时内被重启了 %(count)s 次，每次都崩溃或未能�
 msgid "The VM is no longer one to start again after a crash."
 msgstr "该虚拟机不再需要在崩溃后重启。"
 
-#: computes/rescue.py:432 instances/jobs.py:2262
+#: computes/rescue.py:432 instances/jobs.py:2269
 msgid "The VM is no longer stopped by a crash."
 msgstr "虚拟机已不再处于崩溃停止状态。"
 
@@ -6176,7 +6255,7 @@ msgstr ""
 "冗余组为其所有虚拟机保留空间，包括已关机的虚拟机。如果此虚拟机在 %(host)s 上，%(names)s "
 "上的虚拟机的空间将不足。请减少此虚拟机的内存，关闭不在组中的虚拟机，增加内存或主机，或将不太重要的虚拟机移出该组。"
 
-#: computes/spare.py:339
+#: computes/spare.py:346
 #, python-format
 msgid ""
 "The redundancy group keeps room for its VMs. With this change, those of these"
@@ -6264,7 +6343,7 @@ msgid "Automatic balancing"
 msgstr "自动均衡"
 
 #: computes/templates/computes/auto_balance.html:8
-#: computes/templates/computes/cluster_new.html:48
+#: computes/templates/computes/cluster_new.html:54
 msgid "Automatically balance running VMs"
 msgstr "自动均衡运行中的虚拟机"
 
@@ -6348,19 +6427,23 @@ msgstr "冗余规则"
 msgid "Delete the rule %(name)s? Its VMs stay where they are."
 msgstr "删除规则 %(name)s？其虚拟机留在原处。"
 
-#: computes/templates/computes/availability.html:21 instances/export.py:69
+#: computes/templates/computes/availability.html:21
+#: computes/templates/computes/cover.html:6
+#: computes/templates/computes/pool.html:31
+#: computes/templates/computes/pool_share.html:10 instances/export.py:69
 #: instances/forecast.py:564 instances/templates/create_steps.html:2
 #: instances/templates/instances/more_heads.html:3
 #: instances/templates/instances/overview_tab.html:54
 #: instances/templates/instances/settings_tab.html:550
 #: instances/templates/instances/vm_list.html:105
 #: instances/templates/instances/vm_list.html:107
-#: instances/templates/vm_busy.html:58 instances/workspace.py:461
+#: instances/templates/vm_busy.html:58 instances/workspace.py:464
 #: templates/fleet_context.html:3 templates/setup_choice.html:2
 msgid "VM group"
 msgstr "虚拟机组"
 
 #: computes/templates/computes/availability.html:21
+#: computes/templates/computes/what_if.html:19
 msgid "In the redundancy group"
 msgstr "在冗余组中"
 
@@ -6438,6 +6521,7 @@ msgid "%(ready)s of %(all)s VMs are redundant"
 msgstr "%(all)s 台虚拟机中有 %(ready)s 台冗余"
 
 #: computes/templates/computes/availability_line.html:3
+#: computes/templates/computes/pool_vms.html:8
 #: computes/templates/computes/redundancy_mode.html:3
 msgid "No VM is redundant"
 msgstr "没有冗余的虚拟机"
@@ -6457,6 +6541,11 @@ msgstr[0] "%(counter)s 台未就绪"
 #: instances/attention.py:45
 msgid "More given to VMs than there is"
 msgstr "分配给虚拟机的超出现有资源"
+
+#: computes/templates/computes/availability_line.html:6
+#, python-format
+msgid "%(free)s of memory free in the resource pool"
+msgstr "资源池中有 %(free)s 内存空闲"
 
 #: computes/templates/computes/balance.html:7 templates/palette_items.html:7
 msgid "Cluster resources"
@@ -6483,7 +6572,6 @@ msgstr "运行中的虚拟机"
 
 #: computes/templates/computes/balance.html:23
 #: computes/templates/computes/balance.html:29
-#: computes/templates/computes/reserve.html:6
 msgid "CPUs"
 msgstr "CPU"
 
@@ -6520,7 +6608,7 @@ msgstr "降级"
 #: computes/templates/computes/balance.html:34
 #: instances/templates/choose_host.html:24
 #: instances/templates/instances/level_row.html:9 operations/jobs.py:486
-#: templates/fleet_context.html:21 templates/fleet_context.html:25
+#: templates/fleet_context.html:20 templates/fleet_context.html:24
 msgid "Maintenance"
 msgstr "维护"
 
@@ -6532,7 +6620,8 @@ msgstr "重置排除项"
 msgid "Uncheck a VM to keep it on its current host."
 msgstr "取消勾选虚拟机可将其保留在当前主机上。"
 
-#: computes/templates/computes/balance.html:62 instances/forecast.py:593
+#: computes/templates/computes/balance.html:62
+#: computes/templates/computes/what_if.html:11 instances/forecast.py:593
 #: instances/templates/instances/snapshots_tab.html:19
 #: templates/forecast.html:12 templates/forecast.html:16
 #: templates/forecast.html:27 templates/forecast.html:30
@@ -6871,7 +6960,7 @@ msgid "Organization and site"
 msgstr "组织和站点"
 
 #: computes/templates/computes/cluster_new.html:16
-#: computes/templates/computes/cover.html:21
+#: computes/templates/computes/cover.html:22
 #: computes/templates/computes/failure.html:40
 #: computes/templates/computes/failure.html:62
 #: instances/templates/instances/notifications.html:49
@@ -6927,25 +7016,42 @@ msgstr "虚拟机的空间"
 
 #: computes/templates/computes/cluster_new.html:42
 #: computes/templates/computes/cluster_new.html:43
+#: computes/templates/computes/pool.html:3
+#: computes/templates/computes/pool.html:6
+#: computes/templates/computes/pool_settings.html:3
+#: computes/templates/computes/pool_settings.html:4
+#: computes/templates/computes/pool_settings.html:5
+#: templates/attention_row.html:91 templates/availability_tabs.html:3
+msgid "Resource pool"
+msgstr "资源池"
+
+#: computes/templates/computes/cluster_new.html:44
+msgid ""
+"VMs, the redundancy group and the hosts themselves take from one account. "
+"Counting all VMs is the safest."
+msgstr "虚拟机、冗余组和主机自身都从同一账户取用。计入所有虚拟机最为安全。"
+
+#: computes/templates/computes/cluster_new.html:48
+#: computes/templates/computes/cluster_new.html:49
 msgid "Automation"
 msgstr "自动化"
 
-#: computes/templates/computes/cluster_new.html:44 templates/placement.html:63
+#: computes/templates/computes/cluster_new.html:50 templates/placement.html:63
 msgid "New VM placement"
 msgstr "新虚拟机放置"
 
-#: computes/templates/computes/cluster_new.html:46
+#: computes/templates/computes/cluster_new.html:52
 msgid "Which host is suggested for a new VM. You can choose another each time."
 msgstr "为新虚拟机建议哪台主机。您每次都可以选择其他主机。"
 
-#: computes/templates/computes/cluster_new.html:49
+#: computes/templates/computes/cluster_new.html:55
 msgid ""
 "All of this can be changed later on the cluster's Availability and Balance "
 "pages."
 msgstr "以上内容以后都可以在集群的“可用性”和“均衡”页面更改。"
 
-#: computes/templates/computes/cluster_new.html:51
-#: computes/templates/computes/cluster_new.html:52
+#: computes/templates/computes/cluster_new.html:57
+#: computes/templates/computes/cluster_new.html:58
 #: instances/templates/create_steps.html:11
 #: instances/templates/instances/wizard_controls.html:2
 #: instances/templates/instances/wizard_controls.html:3
@@ -6953,21 +7059,21 @@ msgstr "以上内容以后都可以在集群的“可用性”和“均衡”页
 msgid "Review"
 msgstr "检查"
 
-#: computes/templates/computes/cluster_new.html:53
+#: computes/templates/computes/cluster_new.html:59
 msgid "Ready to create."
 msgstr "可以创建。"
 
-#: computes/templates/computes/cluster_new.html:53
+#: computes/templates/computes/cluster_new.html:59
 #: instances/templates/instances/wizard_controls.html:5
 msgid "Check the highlighted sections before submitting."
 msgstr "提交前请检查突出显示的部分。"
 
-#: computes/templates/computes/cluster_new.html:54
+#: computes/templates/computes/cluster_new.html:60
 #: instances/templates/instances/wizard_controls.html:6
 msgid "None selected"
 msgstr "未选择"
 
-#: computes/templates/computes/cluster_new.html:58
+#: computes/templates/computes/cluster_new.html:64
 #: instances/templates/choose_host.html:66
 #: instances/templates/create_instance_w1.html:78
 #: instances/templates/instances/import_vm.html:13
@@ -6977,15 +7083,15 @@ msgstr "未选择"
 msgid "Next"
 msgstr "下一步"
 
-#: computes/templates/computes/cluster_new.html:60
+#: computes/templates/computes/cluster_new.html:66
 #: templates/fleet_branch.html:47 templates/fleet_branch.html:49
 #: templates/palette_items.html:5
 msgid "Create cluster"
 msgstr "创建集群"
 
 #: computes/templates/computes/cover.html:3
-#: computes/templates/computes/cover.html:23
 #: computes/templates/computes/cover.html:24
+#: computes/templates/computes/cover.html:25
 #: computes/templates/computes/cover_vm.html:3
 #: computes/templates/computes/cover_vm.html:4
 #: instances/templates/instance.html:160 templates/backup_tabs.html:3
@@ -6993,21 +7099,30 @@ msgid "Protection"
 msgstr "保护"
 
 #: computes/templates/computes/cover.html:6
+msgid "All VM groups"
+msgstr "所有虚拟机组"
+
+#: computes/templates/computes/cover.html:7
 #: vmbackups/templates/vmbackups/index.html:16
 msgid "Backup scope"
 msgstr "备份范围"
 
-#: computes/templates/computes/cover.html:6 templates/health_filters.html:18
+#: computes/templates/computes/cover.html:7 templates/health_filters.html:18
 #: vmbackups/templates/vmbackups/index.html:17
 msgid "All organizations"
 msgstr "所有组织"
 
-#: computes/templates/computes/cover.html:8 instances/levels.py:155
+#: computes/templates/computes/cover.html:9 instances/levels.py:155
 #: templates/placement.html:39 vmbackups/templates/vmbackups/index.html:19
 msgid "Clusters"
 msgstr "集群"
 
-#: computes/templates/computes/cover.html:10 molnheim/common_tags.py:109
+#: computes/templates/computes/cover.html:9
+#: computes/templates/computes/pool.html:30 instances/chosen.py:181
+msgid "VM groups"
+msgstr "虚拟机组"
+
+#: computes/templates/computes/cover.html:11 molnheim/common_tags.py:109
 #: vmbackups/templates/vmbackups/index.html:23
 #: vmbackups/templates/vmbackups/index.html:58
 #: vmbackups/templates/vmbackups/target.html:8
@@ -7019,44 +7134,47 @@ msgstr "集群"
 msgid "Backup targets"
 msgstr "备份目标"
 
-#: computes/templates/computes/cover.html:14
+#: computes/templates/computes/cover.html:15
 msgid ""
 "What each VM has, and what it lacks. Only backups and redundancy that do not "
 "work are gaps: the rest is a choice."
 msgstr "每台虚拟机具备什么、缺少什么。只有不起作用的备份和冗余才算缺口：其余由您选择。"
 
-#: computes/templates/computes/cover.html:15
+#: computes/templates/computes/cover.html:16
 #: instances/templates/dashboard.html:164
 #: vmbackups/templates/vmbackups/index.html:36
 msgid "Show"
 msgstr "显示"
 
-#: computes/templates/computes/cover.html:16
+#: computes/templates/computes/cover.html:17
 #: instances/templates/instances/vm_list.html:77
 #, python-format
 msgid "%%(count)s chosen"
 msgstr "已选 %%(count)s 台"
 
-#: computes/templates/computes/cover.html:19
+#: computes/templates/computes/cover.html:20
 msgid "Choose all"
 msgstr "全选"
 
-#: computes/templates/computes/cover.html:23
+#: computes/templates/computes/cover.html:24
 #: vmbackups/templates/vmbackups/state.html:1
 msgid "Why?"
 msgstr "原因？"
 
-#: computes/templates/computes/cover.html:25
+#: computes/templates/computes/cover.html:26
+#: computes/templates/computes/pool_vms.html:13
 msgid "None."
 msgstr "无。"
 
-#: computes/templates/computes/cover.html:25
+#: computes/templates/computes/cover.html:26
 #: computes/templates/computes/plan_body.html:33
 #: computes/templates/computes/redundancy_vms.html:5
 msgid "No virtual machines."
 msgstr "没有虚拟机。"
 
 #: computes/templates/computes/cover_add.html:9
+#: computes/templates/computes/pool.html:32
+#: computes/templates/computes/pool_vms.html:8
 #: computes/templates/computes/redundancy_host.html:7
 #: instances/templates/allinstances_index_grouped.html:40
 #: instances/templates/instances/level_row.html:11
@@ -7196,7 +7314,7 @@ msgstr "逻辑 CPU"
 #: computes/templates/computes/diagnostics.html:36
 #: computes/templates/computes/host_nav.html:15
 #: computes/templates/computes/host_nav.html:16
-#: computes/templates/computes/pool.html:29 computes/templates/overview.html:98
+#: computes/templates/computes/pool.html:36 computes/templates/overview.html:98
 #: computes/templates/overview.html:101 instances/forecast.py:32
 #: instances/templates/instance.html:110 instances/templates/instance.html:121
 #: instances/templates/instances/clone_tab.html:109
@@ -7568,7 +7686,7 @@ msgstr "清单中的位置"
 #: instances/export.py:69 instances/export.py:106 instances/forecast.py:478
 #: instances/rules.py:204 instances/templates/instances/usage_report.html:22
 #: instances/usage_report.py:309 instances/workspace.py:155
-#: instances/workspace.py:484 templates/health_filters.html:18
+#: instances/workspace.py:487 templates/health_filters.html:18
 #: templates/placement.html:57 templates/placement.html:74
 msgid "Organization"
 msgstr "组织"
@@ -7576,7 +7694,7 @@ msgstr "组织"
 #: computes/templates/computes/form.html:47 computes/views.py:283
 #: instances/export.py:69 instances/export.py:106 instances/forecast.py:478
 #: instances/usage_report.py:309 instances/workspace.py:156
-#: instances/workspace.py:484 templates/placement.html:3
+#: instances/workspace.py:487 templates/placement.html:3
 #: templates/placement.html:58 templates/placement.html:74
 msgid "Site"
 msgstr "站点"
@@ -7822,7 +7940,7 @@ msgstr "与面板一致"
 #: instances/templates/instances/disk_devices.html:144
 #: instances/templates/instances/edit_instance_volume.html:31
 #: instances/templates/vm_busy.html:16 storages/upload.py:365
-#: storages/views.py:221
+#: storages/views.py:222
 msgid "Read-only"
 msgstr "只读"
 
@@ -7918,7 +8036,7 @@ msgstr "机密"
 msgid "Devices"
 msgstr "设备"
 
-#: computes/templates/computes/host_nav.html:24 templates/fleet_context.html:21
+#: computes/templates/computes/host_nav.html:24 templates/fleet_context.html:20
 #: templates/health_rules.html:24 vmbackups/templates/vmbackups/index.html:75
 msgid "More"
 msgstr "更多"
@@ -8146,8 +8264,9 @@ msgid "Available"
 msgstr "可用"
 
 #: computes/templates/computes/live_sample.html:21
-#: computes/templates/computes/pool.html:23
-#: computes/templates/computes/pool.html:27 templates/forecast_pool.html:10
+#: computes/templates/computes/pool.html:24
+#: computes/templates/computes/pool.html:28
+#: computes/templates/computes/what_if.html:11 templates/forecast_pool.html:10
 msgid "Free"
 msgstr "空闲"
 
@@ -8284,41 +8403,41 @@ msgstr "保存规则"
 msgid "Add rule"
 msgstr "添加规则"
 
-#: computes/templates/computes/plan.html:6
+#: computes/templates/computes/plan.html:5
 #: storages/templates/create_stg_vol_block.html:108
 #: storages/templates/storage.html:176
 msgid "Download"
 msgstr "下载"
 
-#: computes/templates/computes/plan.html:7
+#: computes/templates/computes/plan.html:6
 #: computes/templates/computes/plan_mail.html:3
 #: computes/templates/computes/plan_mail.html:4
 #: computes/templates/computes/plan_mail.html:5
 msgid "Recovery plan by e-mail"
 msgstr "通过电子邮件发送恢复计划"
 
-#: computes/templates/computes/plan.html:8
+#: computes/templates/computes/plan.html:7
 #: instances/templates/instances/usage_report.html:14
 msgid "Print"
 msgstr "打印"
 
-#: computes/templates/computes/plan.html:10
+#: computes/templates/computes/plan.html:11
 msgid ""
 "Print it, or keep the file where you reach it without these hosts: when they "
 "are down, the panel may be too. Print it anew when hosts, VMs or backups have"
 " changed. It has no passwords."
 msgstr "请打印它，或将文件保存在没有这些主机也能访问的地方：它们停机时，面板也可能停机。主机、虚拟机或备份变化后请重新打印。其中不含密码。"
 
-#: computes/templates/computes/plan.html:10
+#: computes/templates/computes/plan.html:11
 msgid "Or have it mailed to you each month and after a change."
 msgstr "或者让它每月以及更改后发送给您。"
 
-#: computes/templates/computes/plan.html:10
+#: computes/templates/computes/plan.html:11
 #: computes/templates/computes/plan_mail.html:9
 msgid "The last one was not sent:"
 msgstr "上一次未发送："
 
-#: computes/templates/computes/plan.html:11
+#: computes/templates/computes/plan.html:12
 #: computes/templates/computes/plan_file.html:5
 #, python-format
 msgid "As of %(at)s, from %(panel)s"
@@ -8481,145 +8600,194 @@ msgstr "上次发送于 %(at)s"
 msgid "Save and send now"
 msgstr "保存并立即发送"
 
-#: computes/templates/computes/pool.html:3
 #: computes/templates/computes/pool.html:5
-#: computes/templates/computes/pool.html:8
-#: computes/templates/computes/pool_settings.html:3
-#: computes/templates/computes/pool_settings.html:4
-#: computes/templates/computes/pool_settings.html:5
-#: templates/attention_row.html:91
-msgid "Resource pool"
-msgstr "资源池"
+#: computes/templates/computes/what_if.html:3
+#: computes/templates/computes/what_if.html:4
+#: computes/templates/computes/what_if.html:5
+msgid "What if"
+msgstr "假设分析"
 
-#: computes/templates/computes/pool.html:9
+#: computes/templates/computes/pool.html:10
 msgid ""
 "One account of the cluster. VMs, redundancy groups and the hosts themselves "
 "all take from it, and what is left is free."
 msgstr "集群的统一账户。虚拟机、冗余组和主机自身都从中取用，剩余的即为空闲。"
 
-#: computes/templates/computes/pool.html:11
+#: computes/templates/computes/pool.html:12
 msgid "More is given away than there is"
 msgstr "分配超出现有资源"
 
-#: computes/templates/computes/pool.html:12
+#: computes/templates/computes/pool.html:13
 msgid ""
 "Once this is put right, let the pool refuse what does not fit, so that it "
 "stays right."
 msgstr "纠正之后，可让资源池拒绝放不下的内容，以保持正确。"
 
-#: computes/templates/computes/pool.html:13
+#: computes/templates/computes/pool.html:14
 msgid "These hosts do not answer and are not counted:"
 msgstr "这些主机没有响应，未计入："
 
-#: computes/templates/computes/pool.html:16
+#: computes/templates/computes/pool.html:17
 #, python-format
 msgid "free of %(size)s"
 msgstr "空闲，共 %(size)s"
 
-#: computes/templates/computes/pool.html:18
-#: computes/templates/computes/pool.html:21
-msgid "VMs that are on"
-msgstr "已开机的虚拟机"
-
-#: computes/templates/computes/pool.html:18
-#: computes/templates/computes/pool.html:21
-msgid "VMs that are off"
-msgstr "已关机的虚拟机"
-
-#: computes/templates/computes/pool.html:18
-#: computes/templates/computes/pool.html:21
+#: computes/templates/computes/pool.html:19
+#: computes/templates/computes/pool.html:22
 msgid "not counted"
 msgstr "未计入"
 
-#: computes/templates/computes/pool.html:18
-msgid "Kept for redundancy"
-msgstr "为冗余保留"
-
-#: computes/templates/computes/pool.html:18
+#: computes/templates/computes/pool.html:19
 msgid "Left to the hosts"
 msgstr "留给主机"
 
-#: computes/templates/computes/pool.html:19 instances/forecast.py:32
+#: computes/templates/computes/pool.html:19
+#: computes/templates/computes/pool.html:23
+#, python-format
+msgid "As it went lately, full in %(counter)s day: %(day)s"
+msgid_plural "As it went lately, full in %(counter)s days: %(day)s"
+msgstr[0] "按最近的趋势，%(counter)s 天后用满：%(day)s"
+
+#: computes/templates/computes/pool.html:19
+#: computes/templates/computes/pool.html:23
+msgid "As it went lately, it does not fill up."
+msgstr "按最近的趋势，不会用满。"
+
+#: computes/templates/computes/pool.html:19
+#: computes/templates/computes/pool.html:23
+#, python-format
+msgid "When it is full is told after a week; watched for %(counter)s day."
+msgid_plural ""
+"When it is full is told after a week; watched for %(counter)s days."
+msgstr[0] "一周后会显示何时用满；已观察 %(counter)s 天。"
+
+#: computes/templates/computes/pool.html:20 instances/forecast.py:32
 #: instances/usage_report.py:310
 msgid "Processors"
 msgstr "处理器"
 
-#: computes/templates/computes/pool.html:19
+#: computes/templates/computes/pool.html:20
 #, python-format
 msgid "vCPUs free of %(limit)s"
 msgstr "个 vCPU 空闲，共 %(limit)s"
 
-#: computes/templates/computes/pool.html:20
+#: computes/templates/computes/pool.html:21
 msgid "Not limited."
 msgstr "没有限制。"
 
-#: computes/templates/computes/pool.html:22
+#: computes/templates/computes/pool.html:23
 #, python-format
 msgid "%(cores)s processors, %(ratio)s vCPUs allowed for each"
 msgstr "%(cores)s 个处理器，每个允许 %(ratio)s 个 vCPU"
 
-#: computes/templates/computes/pool.html:23
-#: computes/templates/computes/pool.html:27 instances/models.py:997
+#: computes/templates/computes/pool.html:24
+#: computes/templates/computes/pool.html:28 instances/models.py:997
 #: virtsecrets/templates/secrets.html:28
 msgid "Kept"
 msgstr "保存位置"
 
-#: computes/templates/computes/pool.html:24
+#: computes/templates/computes/pool.html:25
 msgid "In maintenance: not in the sum"
 msgstr "维护中：未计入总数"
 
-#: computes/templates/computes/pool.html:24
+#: computes/templates/computes/pool.html:25
 msgid "Stands by: not in the sum"
 msgstr "待命：未计入总数"
 
-#: computes/templates/computes/pool.html:24
+#: computes/templates/computes/pool.html:25
 msgid "In no redundancy group"
 msgstr "不在任何冗余组中"
 
-#: computes/templates/computes/pool.html:26
+#: computes/templates/computes/pool.html:27
 #, python-format
 msgid "%(on)s of %(size)s, %(count)s VMs on"
 msgstr "%(on)s / %(size)s，%(count)s 台虚拟机已开机"
 
-#: computes/templates/computes/pool.html:26
+#: computes/templates/computes/pool.html:27
 #, python-format
 msgid "%(count)s off"
 msgstr "%(count)s 台已关机"
 
 #: computes/templates/computes/pool.html:30
+msgid "Give a VM group a share, so that it cannot take the room of the others."
+msgstr "为虚拟机组设定份额，使其无法占用其他组的空间。"
+
+#: computes/templates/computes/pool.html:30
+#: computes/templates/computes/pool.html:35
+#: computes/templates/computes/pool_share.html:3
+#: computes/templates/computes/pool_share.html:4
+#: computes/templates/computes/pool_share.html:5
+msgid "Share of a VM group"
+msgstr "虚拟机组的份额"
+
+#: computes/templates/computes/pool.html:30
+msgid "Share"
+msgstr "份额"
+
 #: computes/templates/computes/pool.html:32
+msgid "More than its share"
+msgstr "超出其份额"
+
+#: computes/templates/computes/pool.html:33
+#: computes/templates/computes/redundancy_host.html:5
+#, python-format
+msgid "%(used)s of %(size)s"
+msgstr "%(used)s / %(size)s"
+
+#: computes/templates/computes/pool.html:33
+msgid "not limited"
+msgstr "没有限制"
+
+#: computes/templates/computes/pool.html:37
+#: computes/templates/computes/pool.html:39
 msgid "Used and promised"
 msgstr "已用和已承诺"
 
-#: computes/templates/computes/pool.html:30
-#: computes/templates/computes/pool.html:32
+#: computes/templates/computes/pool.html:37
+#: computes/templates/computes/pool.html:39
 msgid "Holds"
 msgstr "容量"
 
-#: computes/templates/computes/pool.html:32
+#: computes/templates/computes/pool.html:39
 #, python-format
 msgid "%(used)s used, its disks may grow to %(promised)s"
 msgstr "已用 %(used)s，其磁盘可能增长到 %(promised)s"
 
-#: computes/templates/computes/pool.html:33
+#: computes/templates/computes/pool.html:39
+#, python-format
+msgid "full on %(day)s as it went lately"
+msgstr "按最近的趋势，于 %(day)s 用满"
+
+#: computes/templates/computes/pool.html:40
+#, python-format
+msgid "As of %(at)s."
+msgstr "截至 %(at)s。"
+
+#: computes/templates/computes/pool.html:40
 #, python-format
 msgid ""
-"As of %(at)s. Disks grow as they are written to, so storage is told of and "
-"never refused."
-msgstr "截至 %(at)s。磁盘随写入而增长，因此存储只作提示，从不拒绝。"
+"New disks are refused once those of a pool may grow to more than "
+"%(percent)s%% of it."
+msgstr "当池中磁盘可能增长到其容量的 %(percent)s%% 以上时，将拒绝新磁盘。"
 
-#: computes/templates/computes/pool.html:34
+#: computes/templates/computes/pool.html:40
+msgid ""
+"Disks grow as they are written to. New ones are not refused, unless you say "
+"so under Edit."
+msgstr "磁盘随写入而增长。除非您在“编辑”中设定，否则不会拒绝新磁盘。"
+
+#: computes/templates/computes/pool.html:41
 msgid "The worker reads the storage pools within half an hour."
 msgstr "工作进程会在半小时内读取存储池。"
 
-#: computes/templates/computes/pool.html:35
+#: computes/templates/computes/pool.html:42
 msgid ""
 "Each VM counts with the most memory and vCPUs it may take. A redundancy group"
 " that always keeps room takes what its VMs would need on the other hosts, "
 "whichever host is lost."
 msgstr "每台虚拟机按其可用的最大内存和 vCPU 计入。始终保留空间的冗余组会占用其虚拟机在其他主机上所需的资源，无论丢失哪台主机。"
 
-#: computes/templates/computes/pool.html:35
+#: computes/templates/computes/pool.html:42
 msgid ""
 "When the pool refuses, it does so everywhere: a new VM, a clone, an import, a"
 " restore, a start, a move and more memory or vCPUs. Making a VM redundant, by"
@@ -8629,7 +8797,7 @@ msgstr ""
 "资源池拒绝时在各处都生效：新虚拟机、克隆、导入、恢复、启动、移动以及增加内存或 "
 "vCPU。如果会使组失去保留的空间，则单独或通过规则、标签或虚拟机组使虚拟机变为冗余也会被拒绝。"
 
-#: computes/templates/computes/pool.html:35
+#: computes/templates/computes/pool.html:42
 msgid ""
 "What is done past the panel, as with virsh, cannot be refused. It is counted,"
 " and told of here and in Health."
@@ -8658,29 +8826,86 @@ msgstr "总计"
 msgid "Capacity unavailable"
 msgstr "容量信息不可用"
 
-#: computes/templates/computes/pool_settings.html:8
+#: computes/templates/computes/pool_fields.html:2
 msgid "When there is not enough"
 msgstr "资源不足时"
 
-#: computes/templates/computes/pool_settings.html:9
+#: computes/templates/computes/pool_fields.html:3
 msgid "Memory left to each host"
 msgstr "留给每台主机的内存"
 
-#: computes/templates/computes/pool_settings.html:9
+#: computes/templates/computes/pool_fields.html:3
 msgid ""
 "For the host's own system and what each VM takes besides its memory. 4 GiB "
 "and more for a host with many VMs."
 msgstr "供主机自身系统以及每台虚拟机内存之外的开销使用。虚拟机较多的主机留 4 GiB 或更多。"
 
-#: computes/templates/computes/pool_settings.html:10
+#: computes/templates/computes/pool_fields.html:4
 msgid "vCPUs for each processor"
 msgstr "每个处理器的 vCPU"
 
-#: computes/templates/computes/pool_settings.html:10
+#: computes/templates/computes/pool_fields.html:4
 msgid ""
 "VMs seldom use all their vCPUs at once, so a processor can serve several. 0: "
 "not limited."
 msgstr "虚拟机很少同时使用全部 vCPU，因此一个处理器可以服务多个。0：没有限制。"
+
+#: computes/templates/computes/pool_fields.html:5
+msgid "Disks may grow to"
+msgstr "磁盘可增长到"
+
+#: computes/templates/computes/pool_fields.html:5
+msgid ""
+"Of what a storage pool holds, if all its disks filled up. A new disk beyond "
+"that is refused. 150 is usual; 0: never refused."
+msgstr "按所有磁盘写满时占存储池容量的百分比计算。超出的新磁盘将被拒绝。通常为 150；0：从不拒绝。"
+
+#: computes/templates/computes/pool_share.html:7
+#, python-format
+msgid ""
+"The most that the VMs of a group, on or off, may have of %(name)s. Groups "
+"inside it count with it."
+msgstr "一个组的虚拟机（无论开机或关机）最多可使用 %(name)s 的量。其中的子组一并计入。"
+
+#: computes/templates/computes/pool_share.html:8
+msgid "The cluster has no VM group yet."
+msgstr "该集群还没有虚拟机组。"
+
+#: computes/templates/computes/pool_share.html:12
+msgid "0: not limited."
+msgstr "0：没有限制。"
+
+#: computes/templates/computes/pool_share.html:13
+msgid "Remove the share"
+msgstr "移除份额"
+
+#: computes/templates/computes/pool_vms.html:7
+msgid ""
+"These VMs start on other hosts when their own is lost, so the others must "
+"have this much left:"
+msgstr "这些虚拟机在其主机丢失时会在其他主机上启动，因此其他主机必须剩余这么多："
+
+#: computes/templates/computes/pool_vms.html:8
+#, python-format
+msgid "If %(name)s is lost"
+msgstr "如果 %(name)s 丢失"
+
+#: computes/templates/computes/pool_vms.html:9
+msgid ""
+"It is only kept where a redundancy group always keeps room, and only for one "
+"host or side at a time: the same room serves whichever is lost."
+msgstr "仅在冗余组始终保留空间时才保留，并且一次只针对一台主机或一侧：无论丢失哪个，使用的都是同一空间。"
+
+#: computes/templates/computes/pool_vms.html:11
+#: instances/templates/instances/resize_tab.html:40
+msgid "off"
+msgstr "已关闭"
+
+#: computes/templates/computes/pool_vms.html:12
+#: instances/templates/instances/usage_report.html:30
+#: instances/usage_report.py:310
+msgid "Total"
+msgstr "总计"
 
 #: computes/templates/computes/power.html:6
 msgid "The host's power is being changed."
@@ -8731,7 +8956,7 @@ msgid ""
 " it on by hand."
 msgstr "关闭主机？面板没有它的 BMC 登录信息，因此必须有人手动开启。"
 
-#: computes/templates/computes/power.html:14 instances/jobs.py:1994
+#: computes/templates/computes/power.html:14 instances/jobs.py:2001
 #: instances/templates/instance_actions.html:29
 #: instances/templates/instances/power_tab.html:22
 #: instances/templates/instances/scheduled.html:12
@@ -9078,11 +9303,6 @@ msgid ""
 msgstr "关闭：面板会通知您，由您从每台丢失主机的页面启动它们。"
 
 #: computes/templates/computes/redundancy_host.html:5
-#, python-format
-msgid "%(used)s of %(size)s"
-msgstr "%(used)s / %(size)s"
-
-#: computes/templates/computes/redundancy_host.html:5
 #: computes/templates/computes/round.html:34 instances/attention.py:137
 #: instances/templates/instances/service_state.html:1
 #: power/templates/power/practice.html:16
@@ -9208,22 +9428,6 @@ msgstr "集群创建后再添加：在此处、在虚拟机的设置中，或在
 #: computes/templates/computes/redundancy_vms.html:6
 msgid "Place the hosts first, then their VMs are listed here."
 msgstr "请先放置主机，之后其虚拟机会列在这里。"
-
-#: computes/templates/computes/reserve.html:2
-msgid "Incomplete data"
-msgstr "数据不完整"
-
-#: computes/templates/computes/reserve.html:3
-msgid "Needs two eligible hosts"
-msgstr "需要两台符合条件的主机"
-
-#: computes/templates/computes/reserve.html:5
-msgid "Fits"
-msgstr "可容纳"
-
-#: computes/templates/computes/reserve.html:5
-msgid "Shortfall"
-msgstr "不足"
 
 #: computes/templates/computes/round.html:3
 #: computes/templates/computes/round.html:8 computes/templates/overview.html:33
@@ -9483,6 +9687,60 @@ msgstr "使用中"
 msgid "Usage unavailable"
 msgstr "使用情况不可用"
 
+#: computes/templates/computes/what_if.html:7
+msgid "Try more VMs, another host or one host less. Nothing is changed."
+msgstr "尝试更多虚拟机、增加一台主机或减少一台主机。不会更改任何内容。"
+
+#: computes/templates/computes/what_if.html:9
+msgid "Nothing was asked."
+msgstr "没有提出任何问题。"
+
+#: computes/templates/computes/what_if.html:11
+#: instances/templates/instances/history.html:16
+#: instances/templates/instances/history.html:19
+msgid "Then"
+msgstr "当时"
+
+#: computes/templates/computes/what_if.html:15
+msgid "New VMs"
+msgstr "新虚拟机"
+
+#: computes/templates/computes/what_if.html:16
+#: computes/templates/computes/what_if.html:21
+msgid "How many"
+msgstr "数量"
+
+#: computes/templates/computes/what_if.html:17 instances/own_vm.py:95
+msgid "Memory (GiB)"
+msgstr "内存 (GiB)"
+
+#: computes/templates/computes/what_if.html:20
+msgid "New hosts"
+msgstr "新主机"
+
+#: computes/templates/computes/what_if.html:22
+msgid "Of the same size as"
+msgstr "大小与此相同"
+
+#: computes/templates/computes/what_if.html:23
+msgid "Without the host"
+msgstr "去掉主机"
+
+#: computes/templates/computes/what_if.html:23
+msgid "All stay"
+msgstr "全部保留"
+
+#: computes/templates/computes/what_if.html:24
+msgid "Try"
+msgstr "尝试"
+
+#: computes/templates/computes/what_if.html:25
+msgid ""
+"New VMs go where the most memory is left, not on hosts that stand by. A new "
+"host is in the redundancy group of the one it is like. Placement rules hold "
+"for the VMs there are, not for new ones."
+msgstr "新虚拟机会放在剩余内存最多的主机上，而不是待命的主机。新主机与其参照的主机属于同一冗余组。放置规则适用于现有虚拟机，不适用于新虚拟机。"
+
 #: computes/templates/overview.html:19
 msgid ""
 "Maintenance requested: the host cannot be read, so whether its VMs still run "
@@ -9704,22 +9962,22 @@ msgstr "请输入 IP 地址或主机名，不带协议或端口"
 msgid "The host did not answer within %(seconds)s seconds"
 msgstr "主机未在 %(seconds)s 秒内响应"
 
-#: computes/views.py:355
+#: computes/views.py:354
 #, python-format
 msgid "no active network %(names)s"
 msgstr "没有活动网络 %(names)s"
 
-#: computes/views.py:357
+#: computes/views.py:356
 #, python-format
 msgid "no network filter %(names)s"
 msgstr "没有网络过滤器 %(names)s"
 
-#: computes/views.py:359
+#: computes/views.py:358
 #, python-format
 msgid "network filter %(names)s with other rules"
 msgstr "网络过滤器 %(names)s 的规则不同"
 
-#: computes/views.py:363
+#: computes/views.py:362
 #, python-format
 msgid "no secret %(names)s"
 msgstr "没有密钥 %(names)s"
@@ -9770,6 +10028,48 @@ msgid ""
 "Its VMs keep running on the host and leave the panel. Their owners are kept "
 "for %(days)s days and come back if the host is added again."
 msgstr "虚拟机将继续在主机上运行并从面板中移除。所有者信息保留 %(days)s 天，重新添加主机后将恢复。"
+
+#: computes/what_if.py:118
+#, python-format
+msgid "New host %(number)s"
+msgstr "新主机 %(number)s"
+
+#: computes/what_if.py:123
+#, python-format
+msgid "Without %(host)s, %(count)s of its %(all)s redundant VMs find no room."
+msgstr "没有 %(host)s 时，其 %(all)s 台冗余虚拟机中有 %(count)s 台找不到空间。"
+
+#: computes/what_if.py:124
+#, python-format
+msgid ""
+"Without %(host)s, its redundant VMs all start on other hosts. Those that are "
+"not redundant stay off."
+msgstr "没有 %(host)s 时，其冗余虚拟机全部在其他主机上启动。非冗余的保持关机。"
+
+#: computes/what_if.py:128
+#, python-format
+msgid "All %(count)s new VMs fit: %(where)s."
+msgstr "全部 %(count)s 台新虚拟机都放得下：%(where)s。"
+
+#: computes/what_if.py:129
+#, python-format
+msgid "%(fits)s of %(count)s new VMs fit: %(where)s."
+msgstr "%(count)s 台新虚拟机中有 %(fits)s 台放得下：%(where)s。"
+
+#: computes/what_if.py:129
+msgid "Not one of the new VMs fits."
+msgstr "新虚拟机一台也放不下。"
+
+#: computes/what_if.py:132
+#, python-format
+msgid ""
+"If one host is lost then, the redundant VMs of these do not all fit on the "
+"others: %(hosts)s."
+msgstr "如果那时丢失一台主机，以下主机的冗余虚拟机无法全部放到其他主机上：%(hosts)s。"
+
+#: computes/what_if.py:133
+msgid "Whichever host is lost then, its redundant VMs fit on the others."
+msgstr "那时无论丢失哪台主机，其冗余虚拟机都能放到其他主机上。"
 
 #: console/refusals.py:6
 msgid "The serial console is turned off on this server"
@@ -10192,7 +10492,7 @@ msgid "Over: %(subject)s"
 msgstr "已结束：%(subject)s"
 
 #: instances/api/viewsets.py:152 instances/api/viewsets.py:170
-#: instances/jobs.py:1978 instances/views/hardware.py:191
+#: instances/jobs.py:1985 instances/views/hardware.py:191
 #: instances/views/hardware.py:392 instances/views/power.py:25
 #: instances/views/power.py:49
 msgid "Templates cannot be started."
@@ -10405,10 +10705,6 @@ msgstr "目前没有虚拟机。"
 #: instances/chosen.py:175
 msgid "Which VMs"
 msgstr "哪些虚拟机"
-
-#: instances/chosen.py:181
-msgid "VM groups"
-msgstr "虚拟机组"
 
 #: instances/chosen.py:182
 msgid ""
@@ -10980,7 +11276,7 @@ msgstr "请输入 %(least)s 到 %(most)s 之间的数字"
 msgid "Wait for the current VM job to finish."
 msgstr "请等待虚拟机的当前任务完成。"
 
-#: instances/fixes.py:359 instances/jobs.py:2048 instances/remediation.py:61
+#: instances/fixes.py:359 instances/jobs.py:2055 instances/remediation.py:61
 msgid "A VM that exists only while it runs has no settings to change."
 msgstr "仅在运行时存在的虚拟机没有可更改的设置。"
 
@@ -11447,7 +11743,7 @@ msgstr "请从可用名称列表中选择克隆的名称"
 msgid "%(quota)s: cannot create '%(clone_name)s'."
 msgstr "%(quota)s：无法创建“%(clone_name)s”。"
 
-#: instances/jobs.py:230 instances/jobs.py:698 vmbackups/jobs.py:1044
+#: instances/jobs.py:230 instances/jobs.py:703 vmbackups/jobs.py:1044
 #, python-format
 msgid "A VM named '%(clone_name)s' already exists"
 msgstr "名为 '%(clone_name)s' 的虚拟机已存在"
@@ -11599,369 +11895,369 @@ msgstr "%(vm)s 已暂停，其文件系统可能仍处于冻结状态：请先�
 msgid "Clone VM"
 msgstr "克隆虚拟机"
 
-#: instances/jobs.py:673 instances/jobs.py:1085
+#: instances/jobs.py:673 instances/jobs.py:1092
 msgid "The VM group is no longer available on this host."
 msgstr "此主机上已没有该虚拟机组。"
 
-#: instances/jobs.py:708 instances/jobs.py:715 instances/jobs.py:1253
-#: vmbackups/jobs.py:478 vmbackups/jobs.py:1215 vmbackups/jobs.py:1471
-#: vmbackups/jobs.py:1671 vmbackups/jobs.py:1847
+#: instances/jobs.py:713 instances/jobs.py:720 instances/jobs.py:1260
+#: vmbackups/jobs.py:478 vmbackups/jobs.py:1216 vmbackups/jobs.py:1472
+#: vmbackups/jobs.py:1672 vmbackups/jobs.py:1848
 msgid "Copying disks"
 msgstr "正在复制磁盘"
 
-#: instances/jobs.py:767 vmbackups/jobs.py:576
+#: instances/jobs.py:772 vmbackups/jobs.py:576
 msgid "libvirt has no result of the copy"
 msgstr "libvirt 没有复制的结果"
 
-#: instances/jobs.py:778
+#: instances/jobs.py:783
 #, python-format
 msgid ""
 "The copy failed: %(error)s. The guest's file systems could not be thawed "
 "(%(thaw)s); thaw them with: virsh domfsthaw %(vm)s"
 msgstr "复制失败：%(error)s。无法解冻客户机的文件系统（%(thaw)s）；请用以下命令解冻：virsh domfsthaw %(vm)s"
 
-#: instances/jobs.py:781 instances/jobs.py:873 vmbackups/jobs.py:588
+#: instances/jobs.py:786 instances/jobs.py:878 vmbackups/jobs.py:588
 msgid "The copy failed"
 msgstr "复制失败"
 
-#: instances/jobs.py:808
+#: instances/jobs.py:813
 #, python-format
 msgid ""
 "The VM is no longer on the host the job ran on; check these volumes, then "
 "resolve this job: %(volumes)s"
 msgstr "虚拟机已不在运行该任务的主机上；请检查这些卷，然后处理此任务：%(volumes)s"
 
-#: instances/jobs.py:849
+#: instances/jobs.py:854
 #, python-format
 msgid ""
 "A volume of the clone was being created; check these volumes, then resolve "
 "this job: %(volumes)s"
 msgstr "克隆的一个卷正在创建中；请检查这些卷，然后处理此任务：%(volumes)s"
 
-#: instances/jobs.py:853 vmbackups/jobs.py:630 vmbackups/jobs.py:1537
+#: instances/jobs.py:858 vmbackups/jobs.py:630 vmbackups/jobs.py:1538
 msgid "The job stopped before the copy started"
 msgstr "任务在复制开始前停止"
 
-#: instances/jobs.py:860 vmbackups/jobs.py:678
+#: instances/jobs.py:865 vmbackups/jobs.py:678
 msgid "libvirt is still copying the disks"
 msgstr "libvirt 仍在复制磁盘"
 
-#: instances/jobs.py:863
+#: instances/jobs.py:868
 #, python-format
 msgid ""
 "Another backup runs on the VM; check these volumes, then resolve this job: "
 "%(volumes)s"
 msgstr "虚拟机上正在运行另一个备份；请检查这些卷，然后处理此任务：%(volumes)s"
 
-#: instances/jobs.py:868
+#: instances/jobs.py:873
 #, python-format
 msgid ""
 "libvirt has no result of the copy; check these volumes, then resolve this "
 "job: %(volumes)s"
 msgstr "libvirt 没有复制的结果；请检查这些卷，然后处理此任务：%(volumes)s"
 
-#: instances/jobs.py:880
+#: instances/jobs.py:885
 #, python-format
 msgid ""
 "The disks were copied, but the clone could not be defined: %(error)s; check "
 "these volumes, then resolve this job: %(volumes)s"
 msgstr "磁盘已复制，但无法定义克隆：%(error)s；请检查这些卷，然后处理此任务：%(volumes)s"
 
-#: instances/jobs.py:893
+#: instances/jobs.py:898
 msgid "Use a hostname of up to 63 letters, digits or internal hyphens."
 msgstr "请使用不超过 63 个字母、数字或中间连字符的主机名。"
 
-#: instances/jobs.py:900
+#: instances/jobs.py:905
 msgid "Choose one of your saved SSH keys."
 msgstr "请选择一个已保存的 SSH 密钥。"
 
-#: instances/jobs.py:904
+#: instances/jobs.py:909
 msgid "The selected SSH key is no longer available."
 msgstr "所选 SSH 密钥已不可用。"
 
-#: instances/jobs.py:921
+#: instances/jobs.py:926
 msgid "Select each import volume once and specify its device and bus."
 msgstr "每个导入卷只能选择一次，并指定其设备和总线。"
 
-#: instances/jobs.py:923
+#: instances/jobs.py:928
 msgid "Copy disks only into a VM storage pool."
 msgstr "只能将磁盘复制到虚拟机存储池。"
 
-#: instances/jobs.py:927
+#: instances/jobs.py:932
 msgid "Choose a pool, volume, device and bus for each imported disk."
 msgstr "请为每个导入的磁盘选择存储池、卷、设备和总线。"
 
-#: instances/jobs.py:929
+#: instances/jobs.py:934
 msgid "Backup and installation media cannot be imported as writable disks."
 msgstr "备份和安装介质不能作为可写磁盘导入。"
 
-#: instances/jobs.py:939
+#: instances/jobs.py:944
 msgid "An import volume is missing or selected twice."
 msgstr "某个导入卷缺失或被重复选择。"
 
-#: instances/jobs.py:948
+#: instances/jobs.py:953
 #, python-format
 msgid "These disks are already in use. Clone the VM instead. %(paths)s"
 msgstr "这些磁盘已在使用中。请改为克隆虚拟机。%(paths)s"
 
-#: instances/jobs.py:972
+#: instances/jobs.py:977
 msgid "Choose up to 15 additional new disks."
 msgstr "最多选择 15 个额外的新磁盘。"
 
-#: instances/jobs.py:978 instances/views/own_hardware.py:46
+#: instances/jobs.py:983 instances/views/own_hardware.py:46
 msgid "Enter a positive disk size in GiB."
 msgstr "请输入正数磁盘容量（GiB）。"
 
-#: instances/jobs.py:987
+#: instances/jobs.py:992
 msgid "Choose an ISO from this cluster’s media pool."
 msgstr "请从此集群的介质池中选择 ISO。"
 
-#: instances/jobs.py:990
+#: instances/jobs.py:995
 msgid "Select an ISO image and a CD-ROM bus."
 msgstr "选择 ISO 映像和 CD-ROM 总线。"
 
-#: instances/jobs.py:993
+#: instances/jobs.py:998
 msgid "Choose an ISO from an active file pool."
 msgstr "从活动文件池中选择 ISO。"
 
-#: instances/jobs.py:1004
+#: instances/jobs.py:1009
 msgid ""
 "A disk image of that name already exists: check the volumes or choose another"
 " VM name"
 msgstr "同名磁盘镜像已存在：请检查卷或选择其他虚拟机名称"
 
-#: instances/jobs.py:1012 instances/jobs.py:1148
+#: instances/jobs.py:1017 instances/jobs.py:1155
 msgid "Each network card needs a network"
 msgstr "每个网卡都需要一个网络"
 
-#: instances/jobs.py:1014 vrtManager/backup.py:408
+#: instances/jobs.py:1019 vrtManager/backup.py:408
 #: vrtManager/instance/network.py:42
 #, python-format
 msgid "This host has no network %(name)s"
 msgstr "此主机没有网络 %(name)s"
 
-#: instances/jobs.py:1017 instances/jobs.py:1019 vrtManager/backup.py:412
+#: instances/jobs.py:1022 instances/jobs.py:1024 vrtManager/backup.py:412
 #: vrtManager/instance/network.py:44
 #, python-format
 msgid "This host has no network filter %(name)s"
 msgstr "此主机没有网络过滤器 %(name)s"
 
-#: instances/jobs.py:1035
+#: instances/jobs.py:1040
 #, python-format
 msgid "MAC address %(mac)s is a NIC's of another VM on this host"
 msgstr "MAC 地址 %(mac)s 已属于此主机上另一台虚拟机的网卡"
 
-#: instances/jobs.py:1044
+#: instances/jobs.py:1049
 #, python-format
 msgid ""
 "Disk cache %(cache)s does not go with disk I/O native, which Settings set: "
 "choose none or directsync"
 msgstr "磁盘缓存 %(cache)s 与设置中的原生 (native) 磁盘 I/O 不兼容：请选择 none 或 directsync"
 
-#: instances/jobs.py:1091 instances/templates/create_instance_w1.html:67
+#: instances/jobs.py:1098 instances/templates/create_instance_w1.html:67
 #: instances/templates/instances/wizard_controls.html:12
 msgid "Create VM"
 msgstr "创建虚拟机"
 
-#: instances/jobs.py:1120 instances/jobs.py:1218 instances/jobs.py:1768
+#: instances/jobs.py:1127 instances/jobs.py:1225 instances/jobs.py:1775
 #: instances/views/creation.py:88
 msgid "A virtual machine with this name already exists"
 msgstr "同名虚拟机已存在"
 
-#: instances/jobs.py:1122 instances/jobs.py:1211
+#: instances/jobs.py:1129 instances/jobs.py:1218
 msgid "There is already a VM of that name"
 msgstr "同名虚拟机已存在"
 
-#: instances/jobs.py:1125
+#: instances/jobs.py:1132
 msgid "First you need to create or select an image"
 msgstr "请先创建或选择一个镜像"
 
-#: instances/jobs.py:1127
+#: instances/jobs.py:1134
 msgid "Choose one disk source: a new disk, existing volumes or a template"
 msgstr "请选择一种磁盘来源：新磁盘、现有卷或模板"
 
-#: instances/jobs.py:1134 instances/jobs.py:1138 instances/jobs.py:1141
-#: instances/jobs.py:1144
+#: instances/jobs.py:1141 instances/jobs.py:1145 instances/jobs.py:1148
+#: instances/jobs.py:1151
 msgid "Invalid cache mode"
 msgstr "无效的缓存模式"
 
-#: instances/jobs.py:1151 instances/jobs.py:1156
+#: instances/jobs.py:1158 instances/jobs.py:1163
 #, python-format
 msgid "A %(arch)s VM cannot have a %(model)s network card"
 msgstr "%(arch)s 虚拟机不能使用 %(model)s 网卡"
 
-#: instances/jobs.py:1154
+#: instances/jobs.py:1161
 #, python-format
 msgid "This host offers no CPU mode or model %(mode)s"
 msgstr "此主机不提供 CPU 模式或型号 %(mode)s"
 
-#: instances/jobs.py:1158
+#: instances/jobs.py:1165
 #, python-format
 msgid "A CD-ROM cannot use the %(bus)s bus"
 msgstr "CD-ROM 不能使用 %(bus)s 总线"
 
-#: instances/jobs.py:1163
+#: instances/jobs.py:1170
 msgid "The cloud-init seed is read from a CD-ROM: choose its bus"
 msgstr "cloud-init 种子从 CD-ROM 读取：请选择其总线"
 
-#: instances/jobs.py:1166
+#: instances/jobs.py:1173
 msgid "The cloud-init seed needs a directory storage pool for the disk"
 msgstr "cloud-init 种子需要为磁盘使用目录类型的存储池"
 
-#: instances/jobs.py:1170
+#: instances/jobs.py:1177
 #, python-format
 msgid "This host offers no firmware %(firmware)s"
 msgstr "此主机不提供固件 %(firmware)s"
 
-#: instances/jobs.py:1291
+#: instances/jobs.py:1298
 msgid "Writing the cloud-init seed"
 msgstr "正在写入 cloud-init 种子"
 
-#: instances/jobs.py:1303
+#: instances/jobs.py:1310
 msgid "Defining the VM"
 msgstr "正在定义虚拟机"
 
-#: instances/jobs.py:1349
+#: instances/jobs.py:1356
 #, python-format
 msgid ""
 "The panel failed unexpectedly; its log has the details. Remove these volumes "
 "by hand: %(volumes)s"
 msgstr "面板发生意外错误；详细信息见面板日志。请手动删除这些卷：%(volumes)s"
 
-#: instances/jobs.py:1353
+#: instances/jobs.py:1360
 #, python-format
 msgid "%(error)s. Remove these volumes by hand: %(volumes)s"
 msgstr "%(error)s。请手动删除这些卷：%(volumes)s"
 
-#: instances/jobs.py:1384
+#: instances/jobs.py:1391
 #, python-format
 msgid "The VM is already on %(compute)s"
 msgstr "虚拟机已在 %(compute)s 上"
 
-#: instances/jobs.py:1389
+#: instances/jobs.py:1396
 #, python-format
 msgid "%(compute)s is the VM's own host under another name"
 msgstr "%(compute)s 是该虚拟机所在主机的另一个名称"
 
-#: instances/jobs.py:1446
+#: instances/jobs.py:1453
 #, python-format
 msgid ""
 "The VM migrated, but autostart could not be set on the destination: %(error)s"
 msgstr "虚拟机已迁移，但无法在目标主机上设置自动启动：%(error)s"
 
-#: instances/jobs.py:1453
+#: instances/jobs.py:1460
 #, python-format
 msgid "The VM migrated, but its NVRAM file stays on the source: %(error)s"
 msgstr "虚拟机已迁移，但其 NVRAM 文件仍留在源主机上：%(error)s"
 
-#: instances/jobs.py:1461
+#: instances/jobs.py:1468
 msgid "Migrate VM"
 msgstr "迁移虚拟机"
 
-#: instances/jobs.py:1525
+#: instances/jobs.py:1532
 msgid "Migrating the VM"
 msgstr "正在迁移虚拟机"
 
-#: instances/jobs.py:1574
+#: instances/jobs.py:1581
 msgid "libvirt is still migrating the VM"
 msgstr "libvirt 仍在迁移虚拟机"
 
-#: instances/jobs.py:1586
+#: instances/jobs.py:1593
 msgid "The VM stayed on the source host"
 msgstr "虚拟机留在了源主机上"
 
-#: instances/jobs.py:1588
+#: instances/jobs.py:1595
 msgid ""
 "The VM is on both hosts or on neither; check them, then resolve this job."
 msgstr "虚拟机同时存在于两台主机上或都不存在；请检查后处理此任务。"
 
-#: instances/jobs.py:1609 instances/templates/instances/fixes_form.html:41
+#: instances/jobs.py:1616 instances/templates/instances/fixes_form.html:41
 msgid "Move disk"
 msgstr "移动磁盘"
 
-#: instances/jobs.py:1616
+#: instances/jobs.py:1623
 msgid "Choose a disk of the VM"
 msgstr "请选择虚拟机的一个磁盘"
 
-#: instances/jobs.py:1641
+#: instances/jobs.py:1648
 msgid "Copying the disk"
 msgstr "正在复制磁盘"
 
-#: instances/jobs.py:1683
+#: instances/jobs.py:1690
 #, python-format
 msgid "Another block job runs on %(dev)s; check the VM"
 msgstr "%(dev)s 上正在运行另一个块任务；请检查虚拟机"
 
-#: instances/jobs.py:1689
+#: instances/jobs.py:1696
 #, python-format
 msgid "The disk stayed in %(path)s; remove %(dest)s if it is there"
 msgstr "磁盘仍在 %(path)s；如果 %(dest)s 存在，请将其删除"
 
-#: instances/jobs.py:1691
+#: instances/jobs.py:1698
 #, python-format
 msgid "The definitions of %(dev)s name %(paths)s; check the VM"
 msgstr "%(dev)s 的定义指向 %(paths)s；请检查虚拟机"
 
-#: instances/jobs.py:1698
+#: instances/jobs.py:1705
 #, python-format
 msgid "Disk %(path)s was kept: a disk file that stays needs it"
 msgstr "磁盘 %(path)s 已保留：某个保留的磁盘文件依赖它"
 
-#: instances/jobs.py:1699
+#: instances/jobs.py:1706
 #, python-format
 msgid "The VM is removed, but disk %(path)s was not deleted: %(err)s"
 msgstr "虚拟机已删除，但磁盘 %(path)s 未被删除：%(err)s"
 
-#: instances/jobs.py:1700
+#: instances/jobs.py:1707
 #, python-format
 msgid "Disk %(path)s is used by another VM and was kept"
 msgstr "磁盘 %(path)s 正被另一台虚拟机使用，已保留"
 
-#: instances/jobs.py:1751 instances/templates/instances/settings_tab.html:432
+#: instances/jobs.py:1758 instances/templates/instances/settings_tab.html:432
 msgid "Rename VM"
 msgstr "重命名虚拟机"
 
-#: instances/jobs.py:1756
+#: instances/jobs.py:1763
 msgid "Choose a valid VM name of up to 64 characters."
 msgstr "请选择不超过 64 个字符的有效虚拟机名称。"
 
-#: instances/jobs.py:1782
+#: instances/jobs.py:1789
 msgid "The VM changed after the rename was queued."
 msgstr "重命名排队后虚拟机已更改。"
 
-#: instances/jobs.py:1787
+#: instances/jobs.py:1794
 msgid "Rename requires a powered-off VM without a saved state."
 msgstr "重命名要求虚拟机已关机且没有已保存的状态。"
 
-#: instances/jobs.py:1788
+#: instances/jobs.py:1795
 msgid "Renaming VM"
 msgstr "正在重命名虚拟机"
 
-#: instances/jobs.py:1801
+#: instances/jobs.py:1808
 msgid "The new VM name could not be confirmed."
 msgstr "无法确认虚拟机的新名称。"
 
-#: instances/jobs.py:1813
+#: instances/jobs.py:1820
 msgid "Delete VM"
 msgstr "删除虚拟机"
 
-#: instances/jobs.py:1846
+#: instances/jobs.py:1853
 msgid "The VM disks changed. Review the disk list again."
 msgstr "虚拟机的磁盘已更改。请重新检查磁盘列表。"
 
-#: instances/jobs.py:1856
+#: instances/jobs.py:1863
 msgid "Deleting the VM"
 msgstr "正在删除虚拟机"
 
-#: instances/jobs.py:1874
+#: instances/jobs.py:1881
 msgid "The VM was not deleted; it may have been shut off"
 msgstr "虚拟机未被删除；它可能已被关闭"
 
-#: instances/jobs.py:1946
+#: instances/jobs.py:1953
 msgid "The VM was not powered"
 msgstr "未对虚拟机执行电源操作"
 
-#: instances/jobs.py:1962 instances/templates/instance_actions.html:19
+#: instances/jobs.py:1969 instances/templates/instance_actions.html:19
 #: instances/templates/instance_actions.html:35
 #: instances/templates/instances/scheduled.html:12
 #: instances/templates/instances/scheduled.html:19
@@ -11974,141 +12270,141 @@ msgstr "未对虚拟机执行电源操作"
 msgid "Start"
 msgstr "启动"
 
-#: instances/jobs.py:1980
+#: instances/jobs.py:1987
 msgid "The VM is not shut off"
 msgstr "虚拟机未关机"
 
-#: instances/jobs.py:2001
+#: instances/jobs.py:2008
 msgid ""
 "The VM was still running when the job was checked: its guest may still shut "
 "it down"
 msgstr "检查任务时虚拟机仍在运行：其客户机可能仍会将其关闭"
 
-#: instances/jobs.py:2038 instances/templates/instances/scheduled.html:12
+#: instances/jobs.py:2045 instances/templates/instances/scheduled.html:12
 #: instances/templates/instances/scheduled.html:19 logs/words.py:13
 msgid "Restart with the saved settings"
 msgstr "使用已保存的设置重启"
 
-#: instances/jobs.py:2056
+#: instances/jobs.py:2063
 msgid "Waiting for the guest to shut down"
 msgstr "正在等待客户机关机"
 
-#: instances/jobs.py:2066
+#: instances/jobs.py:2073
 #, python-format
 msgid ""
 "The guest did not shut down within %(minutes)s minutes. Nothing was forced; "
 "if it still does, start the VM."
 msgstr "客户机未在 %(minutes)s 分钟内关机。未执行任何强制操作；如果它随后关机，请启动虚拟机。"
 
-#: instances/jobs.py:2081
+#: instances/jobs.py:2088
 msgid "The restart was not finished: check whether the VM runs"
 msgstr "重启未完成：请检查虚拟机是否正在运行"
 
-#: instances/jobs.py:2097 instances/templates/instance_actions.html:53
+#: instances/jobs.py:2104 instances/templates/instance_actions.html:53
 #: instances/templates/instances/power_tab.html:42
 #: instances/templates/instances/vm_list.html:85 logs/words.py:12
 #: operations/week.py:80
 msgid "Force off"
 msgstr "强制关闭"
 
-#: instances/jobs.py:2102
+#: instances/jobs.py:2109
 msgid "The VM is already shut off"
 msgstr "虚拟机已关机"
 
-#: instances/jobs.py:2117 instances/templates/instances/disk_devices.html:180
+#: instances/jobs.py:2124 instances/templates/instances/disk_devices.html:180
 #: logs/words.py:43
 msgid "Free unused space"
 msgstr "释放未使用空间"
 
-#: instances/jobs.py:2142 instances/templates/instances/disk_devices.html:180
+#: instances/jobs.py:2149 instances/templates/instances/disk_devices.html:180
 msgid "The guest agent is not connected"
 msgstr "客户机代理未连接"
 
-#: instances/jobs.py:2146
+#: instances/jobs.py:2153
 #, python-format
 msgid "No file system was trimmed: %(errors)s"
 msgstr "没有文件系统被修剪：%(errors)s"
 
-#: instances/jobs.py:2155
+#: instances/jobs.py:2162
 msgid "The job stopped before the guest answered; trimming again is harmless"
 msgstr "作业在客户机应答前停止；再次修剪无害"
 
-#: instances/jobs.py:2161
+#: instances/jobs.py:2168
 msgid ""
 "No disk of the running VM has the discard mode unmap: its image files keep "
 "their size. Set it in a disk's device details; it takes effect at the VM's "
 "next start."
 msgstr "运行中的虚拟机没有任何磁盘的 Discard 模式为 unmap：其镜像文件大小不变。请在磁盘的设备详情中设置；虚拟机下次启动时生效。"
 
-#: instances/jobs.py:2164
+#: instances/jobs.py:2171
 #, python-format
 msgid "VM fault: %(vm)s"
 msgstr "虚拟机故障：%(vm)s"
 
-#: instances/jobs.py:2165
+#: instances/jobs.py:2172
 #, python-format
 msgid "%(vm)s on %(host)s: %(reason)s"
 msgstr "%(host)s 上的 %(vm)s：%(reason)s"
 
-#: instances/jobs.py:2207
+#: instances/jobs.py:2214
 #, python-format
 msgid "%(vm)s runs again on %(host)s."
 msgstr "%(vm)s 已在 %(host)s 上恢复运行。"
 
-#: instances/jobs.py:2223
+#: instances/jobs.py:2230
 #, python-format
 msgid "%(vm)s was started on %(host)s outside the panel."
 msgstr "%(vm)s 在面板之外于 %(host)s 上启动。"
 
-#: instances/jobs.py:2224
+#: instances/jobs.py:2231
 #, python-format
 msgid ""
 "%(vm)s stopped on %(host)s: its guest shut down, or it was stopped outside "
 "the panel."
 msgstr "%(vm)s 在 %(host)s 上停止：客户机已关机，或在面板之外被停止。"
 
-#: instances/jobs.py:2247
+#: instances/jobs.py:2254
 msgid "Cluster automation no longer permits this action."
 msgstr "集群自动化不再允许此操作。"
 
-#: instances/jobs.py:2253
+#: instances/jobs.py:2260
 msgid "Restart crashed VM"
 msgstr "重启崩溃的虚拟机"
 
-#: instances/jobs.py:2268
+#: instances/jobs.py:2275
 msgid "Automated live migration"
 msgstr "自动实时迁移"
 
-#: instances/jobs.py:2282
+#: instances/jobs.py:2289
 msgid "The destination no longer meets the automatic migration checks."
 msgstr "目标主机不再满足自动迁移检查。"
 
-#: instances/jobs.py:2290
+#: instances/jobs.py:2297
 msgid "Restart after a crash"
 msgstr "崩溃后重启"
 
-#: instances/jobs.py:2304
+#: instances/jobs.py:2311
 msgid "Restart on another host after a crash"
 msgstr "崩溃后在另一台主机上重启"
 
-#: instances/jobs.py:2327
+#: instances/jobs.py:2334
 msgid "The VM moved, but it was not started"
 msgstr "虚拟机已迁移，但未启动"
 
-#: instances/jobs.py:2338
+#: instances/jobs.py:2345
 msgid "Restart a frozen VM"
 msgstr "重启卡死的虚拟机"
 
-#: instances/jobs.py:2359
+#: instances/jobs.py:2366
 msgid "Try a failover"
 msgstr "试验故障转移"
 
-#: instances/jobs.py:2374
+#: instances/jobs.py:2381
 #, python-format
 msgid "It could not start there, so it was left running: %(reason)s"
 msgstr "它无法在那里启动，因此保持运行：%(reason)s"
 
-#: instances/jobs.py:2375
+#: instances/jobs.py:2382
 msgid "Forcing the VM off"
 msgstr "正在强制关闭虚拟机"
 
@@ -12208,10 +12504,6 @@ msgstr "已配置的操作系统 · %(name)s"
 #, python-format
 msgid "%(quota)s: cannot create %(name)s"
 msgstr "%(quota)s：无法创建 %(name)s"
-
-#: instances/own_vm.py:95
-msgid "Memory (GiB)"
-msgstr "内存 (GiB)"
 
 #: instances/own_vm.py:99
 msgid "Install from ISO image"
@@ -14317,7 +14609,6 @@ msgstr "虚拟机操作"
 #: instances/templates/instances/resize_tab.html:9
 #: instances/templates/instances/settings_tab.html:38
 #: instances/templates/vm_busy.html:30 instances/templates/vm_busy.html:43
-#: templates/fleet_context.html:18
 msgid "Resources"
 msgstr "资源"
 
@@ -15085,8 +15376,8 @@ msgid "To change by hand"
 msgstr "需手动更改"
 
 #: instances/templates/instances/flavors.html:3
-#: instances/templates/instances/flavors.html:8 templates/fleet_context.html:21
-#: templates/fleet_context.html:23
+#: instances/templates/instances/flavors.html:8 templates/fleet_context.html:20
+#: templates/fleet_context.html:22
 msgid "Templates"
 msgstr "模板"
 
@@ -15259,11 +15550,6 @@ msgstr "%(when)s 的设置与当前已保存的设置"
 #: instances/templates/instances/notifications.html:49
 msgid "Setting"
 msgstr "设置项"
-
-#: instances/templates/instances/history.html:16
-#: instances/templates/instances/history.html:19
-msgid "Then"
-msgstr "当时"
 
 #: instances/templates/instances/history.html:16
 #: instances/templates/instances/history.html:19
@@ -16493,10 +16779,6 @@ msgstr "已关闭，点击开启"
 #: instances/templates/instances/resize_tab.html:40
 msgid "on"
 msgstr "已开启"
-
-#: instances/templates/instances/resize_tab.html:40
-msgid "off"
-msgstr "已关闭"
 
 #: instances/templates/instances/resize_tab.html:44
 #, python-format
@@ -17732,11 +18014,6 @@ msgstr "运行小时数"
 msgid "Amount"
 msgstr "金额"
 
-#: instances/templates/instances/usage_report.html:30
-#: instances/usage_report.py:310
-msgid "Total"
-msgstr "总计"
-
 #: instances/templates/instances/usage_report.html:34
 msgid "Prices"
 msgstr "价格"
@@ -18905,104 +19182,104 @@ msgstr "视图 %(name)s 已保存。"
 msgid "Snapshot was not deleted: %(err)s"
 msgstr "快照未删除：%(err)s"
 
-#: instances/views/storage.py:86
+#: instances/views/storage.py:88
 msgid "Enter disk sizes as whole GiB"
 msgstr "请以整数 GiB 输入磁盘大小"
 
-#: instances/views/storage.py:90
+#: instances/views/storage.py:92
 #, python-format
 msgid "Disk %(dev)s was changed meanwhile; reload the page"
 msgstr "磁盘 %(dev)s 在此期间已更改；请重新加载页面"
 
-#: instances/views/storage.py:94
+#: instances/views/storage.py:96
 #, python-format
 msgid "%(dev)s is %(size)s: a disk cannot shrink"
 msgstr "%(dev)s 为 %(size)s：磁盘不能缩小"
 
-#: instances/views/storage.py:102
+#: instances/views/storage.py:104
 msgid "No disks were selected or valid for resizing."
 msgstr "未选择磁盘或没有可调整大小的有效磁盘。"
 
-#: instances/views/storage.py:111
+#: instances/views/storage.py:113
 #, python-format
 msgid "%(quota)s: cannot resize the disks of '%(instance_name)s'."
 msgstr "%(quota)s：无法调整“%(instance_name)s”的磁盘。"
 
-#: instances/views/storage.py:123
+#: instances/views/storage.py:130
 #, python-format
 msgid "The storage pool of %(dev)s cannot resize its volumes"
 msgstr "%(dev)s 所在的存储池无法调整其卷的大小"
 
-#: instances/views/storage.py:126
+#: instances/views/storage.py:133
 #, python-format
 msgid "Disk is resized: %(dev)s"
 msgstr "磁盘已调整大小：%(dev)s"
 
-#: instances/views/storage.py:264
+#: instances/views/storage.py:272
 #, python-format
 msgid "%(volume)s is already a disk of this VM"
 msgstr "%(volume)s 已是此虚拟机的磁盘"
 
-#: instances/views/storage.py:354
+#: instances/views/storage.py:362
 msgid "Volume changes are applied. But it will be activated after shutdown"
 msgstr "卷更改已应用，但将在关机后生效"
 
-#: instances/views/storage.py:359
+#: instances/views/storage.py:367
 msgid "Volume is changed successfully."
 msgstr "卷已成功更改。"
 
-#: instances/views/storage.py:376
+#: instances/views/storage.py:384
 #, python-format
 msgid "Disk %(dev)s is not a storage volume of this VM"
 msgstr "磁盘 %(dev)s 不是此虚拟机的存储卷"
 
-#: instances/views/storage.py:381 vrtManager/instance/snapshots.py:428
+#: instances/views/storage.py:389 vrtManager/instance/snapshots.py:428
 msgid "The VM has a saved state; start it or remove the saved state first"
 msgstr "虚拟机有保存的状态；请先启动它或删除保存的状态"
 
-#: instances/views/storage.py:387
+#: instances/views/storage.py:395
 #, python-format
 msgid "Disk %(dev)s has a pending change; delete it once the VM is shut down"
 msgstr "磁盘 %(dev)s 有待生效的更改；请在虚拟机关机后删除它"
 
-#: instances/views/storage.py:401
+#: instances/views/storage.py:409
 #, python-format
 msgid "Volume %(vol)s is used by another VM; detach it instead"
 msgstr "卷 %(vol)s 正被另一台虚拟机使用；请改为分离它"
 
-#: instances/views/storage.py:419
+#: instances/views/storage.py:427
 #, python-format
 msgid ""
 "The guest has not released disk %(dev)s yet; volume %(vol)s was kept. Delete "
 "it from the storage pool once the VM is shut down."
 msgstr "客户机尚未释放磁盘 %(dev)s；卷 %(vol)s 已保留。请在虚拟机关机后从存储池中删除它。"
 
-#: instances/views/storage.py:430
+#: instances/views/storage.py:438
 #, python-format
 msgid "Disk %(dev)s was detached, but its volume was kept: %(err)s"
 msgstr "磁盘 %(dev)s 已分离，但其卷已保留：%(err)s"
 
-#: instances/views/storage.py:465
+#: instances/views/storage.py:473
 #, python-format
 msgid "This VM cannot take a CD-ROM on the %(bus)s bus now"
 msgstr "该虚拟机现在无法在 %(bus)s 总线上添加 CD-ROM"
 
-#: instances/views/storage.py:468
+#: instances/views/storage.py:476
 msgid "A USB CD-ROM needs an ISO image: libvirt has no empty USB drive"
 msgstr "USB CD-ROM 需要 ISO 镜像：libvirt 不支持空的 USB 驱动器"
 
-#: instances/views/storage.py:473
+#: instances/views/storage.py:481
 #, python-format
 msgid "%(image)s is already in a CD-ROM of this VM"
 msgstr "%(image)s 已在此虚拟机的某个光驱中"
 
-#: instances/views/storage.py:520
+#: instances/views/storage.py:528
 #, python-format
 msgid ""
 "CD-ROM drive %(dev)s is removed when the VM is shut down and started again"
 msgstr "CD-ROM 驱动器 %(dev)s 会在虚拟机关闭并重新启动后移除"
 
-#: instances/views/storage.py:603
+#: instances/views/storage.py:611
 #, python-format
 msgid "Pool %(pool)s was not read again: %(err)s"
 msgstr "未重新读取存储池 %(pool)s：%(err)s"
@@ -19191,7 +19468,7 @@ msgid "Create site"
 msgstr "创建站点"
 
 #: instances/workspace.py:220 instances/workspace.py:243
-#: instances/workspace.py:490
+#: instances/workspace.py:493
 msgid "This name is already in use."
 msgstr "该名称已被使用。"
 
@@ -19234,7 +19511,7 @@ msgstr "组不能移动到自身或其子组中。"
 msgid "A nested group path exceeds 80 characters."
 msgstr "嵌套组的路径超过 80 个字符。"
 
-#: instances/workspace.py:394
+#: instances/workspace.py:395
 msgid "Inventory updated."
 msgstr "资源清单已更新。"
 
@@ -23635,12 +23912,12 @@ msgstr "正在关闭 %(host)s 的虚拟机"
 msgid "Its UPS runs on battery."
 msgstr "其 UPS 正在使用电池。"
 
-#: storages/api/viewsets.py:101 storages/templates/storage.html:19
+#: storages/api/viewsets.py:102 storages/templates/storage.html:19
 msgid "Managed by cluster"
 msgstr "由集群管理"
 
-#: storages/api/viewsets.py:152 storages/api/viewsets.py:168
-#: storages/api/viewsets.py:204 storages/api/viewsets.py:227
+#: storages/api/viewsets.py:153 storages/api/viewsets.py:169
+#: storages/api/viewsets.py:206 storages/api/viewsets.py:229
 msgid "Pool is not active"
 msgstr "存储池未激活"
 
@@ -24118,7 +24395,7 @@ msgstr "共享方式"
 
 #: storages/templates/create_stg_block.html:169
 #: storages/templates/shared_pools.html:14
-#: storages/templates/shared_pools.html:57 storages/views.py:207
+#: storages/templates/shared_pools.html:57 storages/views.py:208
 msgid "Shared"
 msgstr "共享"
 
@@ -24354,7 +24631,7 @@ msgstr "执行修复"
 msgid "Sharing settings"
 msgstr "共享设置"
 
-#: storages/templates/shared_pools.html:57 storages/views.py:203
+#: storages/templates/shared_pools.html:57 storages/views.py:204
 msgid "Local"
 msgstr "本地"
 
@@ -24657,60 +24934,60 @@ msgstr "最后一个分块与声明的文件大小不符"
 msgid "The partial upload is missing"
 msgstr "部分上传的文件不存在"
 
-#: storages/views.py:39
+#: storages/views.py:40
 msgid "No file chunk was submitted."
 msgstr "未提交文件分块。"
 
-#: storages/views.py:45
+#: storages/views.py:46
 msgid "Invalid chunk parameters."
 msgstr "分块参数无效。"
 
-#: storages/views.py:47
+#: storages/views.py:48
 msgid "Invalid chunk index or total chunks."
 msgstr "分块索引或分块总数无效。"
 
-#: storages/views.py:52
+#: storages/views.py:53
 msgid "Invalid file size."
 msgstr "文件大小无效。"
 
-#: storages/views.py:61
+#: storages/views.py:62
 msgid "Upload session is busy. Please retry."
 msgstr "上传会话繁忙，请重试。"
 
-#: storages/views.py:63
+#: storages/views.py:64
 msgid "ISO image already exists"
 msgstr "ISO 镜像已存在"
 
-#: storages/views.py:109
+#: storages/views.py:110
 msgid "Check the cluster hosts."
 msgstr "请检查集群主机。"
 
-#: storages/views.py:148
+#: storages/views.py:149
 msgid "Check shared pool health before browsing."
 msgstr "浏览前请检查共享存储池的健康状态。"
 
-#: storages/views.py:209
+#: storages/views.py:210
 msgid "Check sharing"
 msgstr "检查共享"
 
-#: storages/views.py:211
+#: storages/views.py:212
 msgid "Host pool"
 msgstr "主机存储池"
 
-#: storages/views.py:224
+#: storages/views.py:225
 msgid "Manage shared, backup and media pools in Cluster Storage."
 msgstr "请在集群存储中管理共享池、备份池和介质池。"
 
-#: storages/views.py:284
+#: storages/views.py:285
 msgid "Manage backup and media pools in Cluster Storage."
 msgstr "请在集群存储中管理备份池和介质池。"
 
-#: storages/views.py:330
+#: storages/views.py:331
 #, python-format
 msgid "Volume: %(vol)s is deleted."
 msgstr "卷 %(vol)s 已删除。"
 
-#: storages/views.py:347
+#: storages/views.py:349
 #, python-format
 msgid "Image file %(name)s is created successfully"
 msgstr "镜像文件 %(name)s 创建成功"
@@ -26059,10 +26336,32 @@ msgstr "超过此主机可用的 %%(most)s。可以创建，但可能无法启�
 
 #: templates/room_left.html:6
 #, python-format
+msgid "Too much: the resource pool has %%(most)s of memory left on this host."
+msgstr "过多：资源池在此主机上还剩 %%(most)s 内存。"
+
+#: templates/room_left.html:6
+#, python-format
+msgid "%%(left)s of %%(limit)s vCPUs are left."
+msgstr "还剩 %%(left)s / %%(limit)s 个 vCPU。"
+
+#: templates/room_left.html:6
+#, python-format
+msgid "Too many vCPUs: %%(left)s of %%(limit)s are left on this host."
+msgstr "vCPU 过多：此主机上还剩 %%(left)s / %%(limit)s 个。"
+
+#: templates/room_left.html:6
+#, python-format
+msgid ""
+"More than the share of the VM group %%(group)s: %%(memory)s and %%(cpus)s "
+"vCPUs are left."
+msgstr "超出虚拟机组 %%(group)s 的份额：还剩 %%(memory)s 和 %%(cpus)s 个 vCPU。"
+
+#: templates/room_left.html:7
+#, python-format
 msgid "There is room on %%(hosts)s."
 msgstr "%%(hosts)s 上有空间。"
 
-#: templates/room_left.html:6
+#: templates/room_left.html:7
 msgid "No other host of the cluster has room either."
 msgstr "集群中的其他主机也没有空间。"
 
@@ -26664,7 +26963,7 @@ msgid ""
 "%(compute)s went into maintenance before the scheduled backup could start"
 msgstr "计划的备份开始前 %(compute)s 已进入维护"
 
-#: vmbackups/jobs.py:498 vmbackups/jobs.py:589 vmbackups/jobs.py:1491
+#: vmbackups/jobs.py:498 vmbackups/jobs.py:589 vmbackups/jobs.py:1492
 msgid "Writing the backup's files"
 msgstr "正在写入备份文件"
 
@@ -26679,7 +26978,7 @@ msgid ""
 "backup target, then resolve this job: %(volumes)s"
 msgstr "虚拟机已不在运行该任务的主机上；请检查备份目标的这些卷，然后处理此任务：%(volumes)s"
 
-#: vmbackups/jobs.py:672 vmbackups/jobs.py:1543
+#: vmbackups/jobs.py:672 vmbackups/jobs.py:1544
 #, python-format
 msgid ""
 "A disk was being copied when the job stopped; check these volumes of the "
@@ -26700,7 +26999,7 @@ msgid ""
 "then resolve this job: %(volumes)s"
 msgstr "libvirt 没有复制的结果；请检查备份目标中的这些卷，然后解决此作业：%(volumes)s"
 
-#: vmbackups/jobs.py:696 vmbackups/jobs.py:1547
+#: vmbackups/jobs.py:696 vmbackups/jobs.py:1548
 msgid "The job stopped before the copy ended"
 msgstr "作业在复制结束前停止"
 
@@ -26801,7 +27100,7 @@ msgstr "恢复备份"
 msgid "%(quota)s: cannot restore %(name)s"
 msgstr "%(quota)s：无法恢复 %(name)s"
 
-#: vmbackups/jobs.py:1145 vmbackups/jobs.py:1618 vmbackups/jobs.py:1812
+#: vmbackups/jobs.py:1145 vmbackups/jobs.py:1619 vmbackups/jobs.py:1813
 msgid "Only a ready backup is restored"
 msgstr "只能恢复就绪的备份"
 
@@ -26810,213 +27109,213 @@ msgstr "只能恢复就绪的备份"
 msgid "A VM named %(name)s exists on %(compute)s"
 msgstr "%(compute)s 上已存在名为 %(name)s 的虚拟机"
 
-#: vmbackups/jobs.py:1193 vmbackups/jobs.py:1664 vmbackups/jobs.py:1843
+#: vmbackups/jobs.py:1193 vmbackups/jobs.py:1665 vmbackups/jobs.py:1844
 #, python-format
 msgid "This host has no active directory storage pool %(pool)s"
 msgstr "此主机没有名为 %(pool)s 的活动目录存储池"
 
-#: vmbackups/jobs.py:1211
+#: vmbackups/jobs.py:1212
 #, python-format
 msgid "The NVRAM file %(path)s exists already"
 msgstr "NVRAM 文件 %(path)s 已存在"
 
-#: vmbackups/jobs.py:1252 vmbackups/jobs.py:1278
+#: vmbackups/jobs.py:1253 vmbackups/jobs.py:1279
 #, python-format
 msgid "The VM was restored; it did not start: %(error)s"
 msgstr "虚拟机已恢复；但未能启动：%(error)s"
 
-#: vmbackups/jobs.py:1282 vmbackups/jobs.py:1771
+#: vmbackups/jobs.py:1283 vmbackups/jobs.py:1772
 #, python-format
 msgid ""
 "A disk was being copied when the job stopped; check this volume, then resolve"
 " this job: %(volumes)s"
 msgstr "作业停止时正在复制磁盘；请检查此卷，然后解决此作业：%(volumes)s"
 
-#: vmbackups/jobs.py:1287 vmbackups/jobs.py:1777
+#: vmbackups/jobs.py:1288 vmbackups/jobs.py:1778
 #, python-format
 msgid ""
 "Storage pool %(pool)s is not active; the restore's copies in it are removed "
 "when it is"
 msgstr "存储池 %(pool)s 未激活；其中恢复的副本将在其激活后删除"
 
-#: vmbackups/jobs.py:1301
+#: vmbackups/jobs.py:1302
 msgid "The VM was not defined; its copies were removed"
 msgstr "虚拟机未定义；其副本已删除"
 
-#: vmbackups/jobs.py:1318
+#: vmbackups/jobs.py:1319
 msgid "Test restore"
 msgstr "测试恢复"
 
-#: vmbackups/jobs.py:1339
+#: vmbackups/jobs.py:1340
 msgid "Waiting for the guest"
 msgstr "正在等待客户机"
 
-#: vmbackups/jobs.py:1342
+#: vmbackups/jobs.py:1343
 msgid "Removing the copy"
 msgstr "正在删除副本"
 
-#: vmbackups/jobs.py:1347
+#: vmbackups/jobs.py:1348
 msgid "The restore test failed"
 msgstr "恢复测试失败"
 
-#: vmbackups/jobs.py:1361
+#: vmbackups/jobs.py:1362
 msgid "The restored VM did not stay running"
 msgstr "恢复的虚拟机没有保持运行"
 
-#: vmbackups/jobs.py:1364
+#: vmbackups/jobs.py:1365
 #, python-format
 msgid "The guest started: its agent answered after %(seconds)d seconds"
 msgstr "客户机已启动：其代理在 %(seconds)d 秒后应答"
 
-#: vmbackups/jobs.py:1366
+#: vmbackups/jobs.py:1367
 #, python-format
 msgid ""
 "The VM ran for %(minutes)d minutes; without a guest agent the panel cannot "
 "tell more"
 msgstr "虚拟机运行了 %(minutes)d 分钟；没有客户机代理，面板无法得知更多"
 
-#: vmbackups/jobs.py:1369
+#: vmbackups/jobs.py:1370
 #, python-format
 msgid "The guest agent did not answer within %(minutes)d minutes"
 msgstr "客户机代理在 %(minutes)d 分钟内没有应答"
 
-#: vmbackups/jobs.py:1394
+#: vmbackups/jobs.py:1395
 msgid "The restore test stopped before it ended; the copy is removed"
 msgstr "恢复测试在结束前停止；副本已删除"
 
-#: vmbackups/jobs.py:1414
+#: vmbackups/jobs.py:1415
 msgid "Copy backup"
 msgstr "复制备份"
 
-#: vmbackups/jobs.py:1431
+#: vmbackups/jobs.py:1432
 msgid "Only a ready backup can be copied"
 msgstr "只能复制就绪的备份"
 
-#: vmbackups/jobs.py:1433
+#: vmbackups/jobs.py:1434
 msgid "The backup is in this target already"
 msgstr "备份已在此目标中"
 
-#: vmbackups/jobs.py:1436
+#: vmbackups/jobs.py:1437
 #, python-format
 msgid "No host has a storage pool of both %(first)s and %(second)s"
 msgstr "没有主机同时拥有 %(first)s 和 %(second)s 的存储池"
 
-#: vmbackups/jobs.py:1523
+#: vmbackups/jobs.py:1524
 #, python-format
 msgid "No host reaches the storage pools of both %(first)s and %(second)s"
 msgstr "没有主机能同时访问 %(first)s 和 %(second)s 的存储池"
 
-#: vmbackups/jobs.py:1561
+#: vmbackups/jobs.py:1562
 msgid "Shut the VM down to restore a backup over it"
 msgstr "请先将虚拟机关机，再将备份恢复到其上"
 
-#: vmbackups/jobs.py:1564
+#: vmbackups/jobs.py:1565
 msgid "The VM has snapshots; delete them to restore a backup over it"
 msgstr "虚拟机有快照；请删除它们后再将备份恢复到其上"
 
-#: vmbackups/jobs.py:1569
+#: vmbackups/jobs.py:1570
 #, python-format
 msgid ""
 "The VM's disks (%(now)s) are not the backup's (%(then)s); restore it as a new"
 " VM or one disk"
 msgstr "虚拟机的磁盘（%(now)s）与备份的（%(then)s）不同；请恢复为新虚拟机或恢复单个磁盘"
 
-#: vmbackups/jobs.py:1573
+#: vmbackups/jobs.py:1574
 #, python-format
 msgid ""
 "The backup's disk %(dev)s is larger than the VM's now; restore it as a new VM"
 msgstr "备份的磁盘 %(dev)s 比虚拟机当前的磁盘大；请恢复为新虚拟机"
 
-#: vmbackups/jobs.py:1576
+#: vmbackups/jobs.py:1577
 msgid "The VM's UEFI firmware changed since the backup; restore it as a new VM"
 msgstr "备份之后虚拟机的 UEFI 固件已更改；请恢复为新虚拟机"
 
-#: vmbackups/jobs.py:1578
+#: vmbackups/jobs.py:1579
 msgid "The VM's TPM changed since the backup; restore it as a new VM"
 msgstr "备份之后虚拟机的 TPM 已更改；请恢复为新虚拟机"
 
-#: vmbackups/jobs.py:1609
+#: vmbackups/jobs.py:1610
 msgid "Restore backup over the VM"
 msgstr "将备份恢复到虚拟机上"
 
-#: vmbackups/jobs.py:1622
+#: vmbackups/jobs.py:1623
 msgid "The backup's VM is no longer in the panel; restore it as a new VM"
 msgstr "备份的虚拟机已不在面板中；请恢复为新虚拟机"
 
-#: vmbackups/jobs.py:1654
+#: vmbackups/jobs.py:1655
 msgid "The VM's disks changed after the job was queued"
 msgstr "任务排队后虚拟机的磁盘已更改"
 
-#: vmbackups/jobs.py:1688
+#: vmbackups/jobs.py:1689
 msgid "The VM changed while its backup was copied; it keeps its disks"
 msgstr "复制备份期间虚拟机发生了变化；虚拟机保留其磁盘"
 
-#: vmbackups/jobs.py:1691
+#: vmbackups/jobs.py:1692
 msgid "Replacing the VM's disks"
 msgstr "正在替换虚拟机的磁盘"
 
-#: vmbackups/jobs.py:1751
+#: vmbackups/jobs.py:1752
 msgid ""
 "The VM moved to another host; check its disks and the restore's copies, then "
 "resolve this job"
 msgstr "虚拟机已迁移到其他主机；请检查其磁盘和恢复的副本，然后处理此任务"
 
-#: vmbackups/jobs.py:1764
+#: vmbackups/jobs.py:1765
 msgid ""
 "The VM was started while its disks were being replaced; check its disks, then"
 " resolve this job"
 msgstr "替换磁盘期间虚拟机被启动；请检查其磁盘，然后处理此任务"
 
-#: vmbackups/jobs.py:1782
+#: vmbackups/jobs.py:1783
 msgid "The VM keeps its disks; the restore's copies were removed"
 msgstr "虚拟机保留其磁盘；恢复的副本已删除"
 
-#: vmbackups/jobs.py:1794
+#: vmbackups/jobs.py:1795
 msgid "Restore a disk of a backup"
 msgstr "恢复备份的一个磁盘"
 
-#: vmbackups/jobs.py:1805
+#: vmbackups/jobs.py:1806
 #, python-format
 msgid "The backup has no disk %(dev)s"
 msgstr "备份中没有磁盘 %(dev)s"
 
-#: vmbackups/jobs.py:1815
+#: vmbackups/jobs.py:1816
 #, python-format
 msgid "%(name)s is not a volume name"
 msgstr "%(name)s 不是有效的卷名"
 
-#: vmbackups/jobs.py:1875
+#: vmbackups/jobs.py:1876
 #, python-format
 msgid ""
 "The disk was being copied when the job stopped; check this volume, then "
 "resolve this job: %(volume)s"
 msgstr "任务停止时磁盘正在复制；请检查此卷，然后处理此任务：%(volume)s"
 
-#: vmbackups/jobs.py:1878
+#: vmbackups/jobs.py:1879
 msgid "The disk was not restored"
 msgstr "磁盘未恢复"
 
-#: vmbackups/jobs.py:1899 vmbackups/templates/vmbackups/target.html:24
+#: vmbackups/jobs.py:1900 vmbackups/templates/vmbackups/target.html:24
 msgid "Read backups from target"
 msgstr "从目标读取备份"
 
-#: vmbackups/jobs.py:1968
+#: vmbackups/jobs.py:1969
 #, python-format
 msgid ""
 "Not read, as a file of the backup is missing, changed or unreadable: "
 "%(names)s"
 msgstr "由于备份的某个文件缺失、已更改或无法读取，未读取：%(names)s"
 
-#: vmbackups/jobs.py:1984
+#: vmbackups/jobs.py:1985
 msgid "Check backup target"
 msgstr "检查备份目标"
 
-#: vmbackups/jobs.py:2021
+#: vmbackups/jobs.py:2022
 #, python-format
 msgid "Backups missing from %(target)s"
 msgstr "%(target)s 中缺少备份"
 
-#: vmbackups/jobs.py:2022 vmbackups/jobs.py:2025
+#: vmbackups/jobs.py:2023 vmbackups/jobs.py:2026
 #, python-format
 msgid "Files of these backups are missing from the target: %(backups)s"
 msgstr "以下备份的文件在目标中缺失：%(backups)s"

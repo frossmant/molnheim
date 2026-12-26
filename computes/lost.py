@@ -418,7 +418,7 @@ def run():
     if not due:
         return
     cluster = min(due)[2]
-    members, hosts, instances, _loads, room, _sizes = read_fleet(cluster=cluster)
+    members, hosts, instances, _loads, room, _sizes = read_fleet(cluster=cluster, leaving=True)
     whole = len(hosts) == len(members) and not any(host.maintenance for host in members)
     reach, first = Reach(None), set(focus.restarted(members).values_list("pk", flat=True))
     for host in members:
@@ -427,7 +427,7 @@ def run():
             continue
         peers = [other for other in members if other.pk != host.pk and not other.read_only]
         vms = [vm for vm in instances if vm.compute_id == host.pk and not vm.is_template]
-        rows = outlook(vms, {vm.uuid for vm in vms if vm.info and vm.info[0] in (1, 2, 3)}, peers, {pk: left - own(cluster) for pk, left in room.items()}, reach, first=first, where=(there := Where(members)).of, near=there.of_first)
+        rows = outlook(vms, {vm.uuid for vm in vms if vm.info and vm.info[0] in (1, 2, 3)}, peers, {pk: left - (own(cluster) if cluster.account["mode"] == "tell" else 0) for pk, left in room.items()}, reach, first=first, where=(there := Where(members)).of, near=there.of_first)
         rows = [vm for vm in rows if vm.pk in first]
         Compute.objects.filter(pk=host.pk).update(loss={"at": now, "all": len(rows), "stuck": sorted(vm.name for vm in rows if vm.goes is None)[:200]})
 

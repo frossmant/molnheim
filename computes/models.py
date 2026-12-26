@@ -101,7 +101,9 @@ class Cluster(Model):
     reserved = JSONField(default=dict, editable=False)  # {uuid: {host, need, until}}: room promised to VMs about to start (computes.spare)
     # {at, running: [uuid], down: [uuid, of those being started again], crashes: {uuid: [when it was started again]}} (computes.rescue)
     restarts = JSONField(default=dict, editable=False)
-    pool = JSONField(default=dict, editable=False)  # {mode, own: GiB left to each host, cpu: vCPUs a processor may have, 0 any}: account
+    pool = JSONField(default=dict, editable=False)  # {mode, own: GiB left to each host, cpu: vCPUs a processor may have, 0 any, disk: percent of a storage pool that
+    # its disks may grow to, 0 any}: account
+    shares = JSONField(default=dict, editable=False)  # {path of a VM group: {memory: GiB, cpus}}, 0 or none: any (computes.pool.shares)
     pool_seen = JSONField(default=dict, editable=False)  # {at, storage: [{name, where, capacity, used, promised}], wrong: messages} (computes.pool.look)
     plan_mail = JSONField(default=dict, editable=False)  # {to: [address], seen, seen_at, sent, sent_at, error} (computes.plan_mail)
     placement_rule = CharField(max_length=12, choices=POLICIES, default="balanced", editable=False)
@@ -118,7 +120,7 @@ class Cluster(Model):
     @property
     def account(self):
         """What its resource pool counts, and what it does when that is not enough (computes.pool)."""
-        return {"mode": "tell", "own": 1, "cpu": 4, **self.pool}
+        return {"mode": "tell", "own": 1, "cpu": 4, "disk": 0, **self.pool}
 
     @classmethod
     def default(cls):

@@ -201,7 +201,7 @@ def cluster_totals(scope, computes, instances, loads, sizes):
         query = dict(site=site, customer=customer, cluster=cluster)
         return rows.setdefault(key, dict(query=urlencode(query), placement=" / ".join((customer or "Default", site, cluster)),
                                          hosts=0, online=0, running=0, memory=0, capacity=0, vcpus=0, cpus=0,
-                                         maintenance=0, members=[]))
+                                         maintenance=0))
 
     if "node" not in scope:
         for saved in Cluster.objects.all():
@@ -215,39 +215,10 @@ def cluster_totals(scope, computes, instances, loads, sizes):
         if host.pk in sizes:
             memory, cpus = sizes[host.pk]
             assigned, vcpus = loads[host.pk]
-            total["members"].append(host)
             total["online"] += 1
             total["running"] += running[host.pk]
             total["memory"] += assigned * 1024
             total["capacity"] += memory * 1024
             total["vcpus"] += vcpus
             total["cpus"] += cpus
-    for total in rows.values():
-        total.update(reserve_capacity(total.pop("members"), total["hosts"]))
     return [rows[key] for key in sorted(rows)]
-
-
-def reserve_capacity(hosts, expected):
-    """Estimate aggregate spare resources after the worst single host loss."""
-    eligible = []
-    demand_ram = demand_cpu = 0
-    if len(hosts) != expected:
-        return {"reserve": "unknown", "incomplete": True}
-    for host in hosts:
-        data = getattr(host, "shown_capacity", None) or {}
-        ram = data.get("assigned", {}).get("running")
-        cpu = data.get("vcpus", {}).get("running")
-        if ram is None or cpu is None or not data.get("memory") or not data.get("cpus"):
-            return {"reserve": "unknown", "incomplete": True}
-        demand_ram += ram
-        demand_cpu += cpu
-        if not host.maintenance and not host.read_only:
-            eligible.append((data["memory"], data["cpus"]))
-    if len(eligible) < 2:
-        return {"reserve": "single"}
-    # Worst loss can be a different host for each resource.
-    memory, cpus = zip(*eligible)
-    free = sum(memory) - max(memory) - demand_ram
-    cores = sum(cpus) - max(cpus) - demand_cpu
-    return dict(reserve="ok" if min(free, cores) >= 0 else "low",
-                ram_margin=abs(free), deficit=free < 0, cpu_margin=cores)

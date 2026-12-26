@@ -51,7 +51,7 @@ def summary(cluster, members):
     from instances.models import Instance
 
     states = list(standing(list(Instance.objects.filter(compute__in=members, is_template=False).select_related("compute"))).values())
-    return {"overbooked": bool(cluster.pool_seen.get("wrong")), "all": len(states), "ready": states.count(READY), "look": states.count(LOOK), "on": states.count(READY) + states.count(LOOK),
+    return {"overbooked": bool(cluster.pool_seen.get("wrong")), "free": cluster.pool_seen.get("free"), "all": len(states), "ready": states.count(READY), "look": states.count(LOOK), "on": states.count(READY) + states.count(LOOK),
             "short": any(host.loss.get("stuck") for hosts in spare.rooms(cluster, members) for host in hosts)}
 
 

@@ -39,6 +39,12 @@
   <h3 class="rg-heading">{% trans "Virtual machines" %}</h3>{% include "computes/redundancy_vms.html" with wizard=True %}
   <h3 class="rg-heading">{% trans "Room for the VMs" %}</h3>{% include "computes/redundancy_room.html" %}{% include "computes/redundancy_failover.html" %}</div>
 </section>
+<section class="card card-body mb-3" data-step="{% trans 'Resource pool' %}">
+  <h2 class="h5">{% trans "Resource pool" %}</h2>
+  <p class="text-body-secondary mb-3">{% trans "VMs, the redundancy group and the hosts themselves take from one account. Counting all VMs is the safest." %}</p>
+  {% if wrong.pool %}<div class="alert alert-danger py-2 is-invalid">{{ wrong.pool }}</div>{% endif %}
+  {% include "computes/pool_fields.html" %}
+</section>
 <section class="card card-body mb-3" data-step="{% trans 'Automation' %}">
   <h2 class="h5">{% trans "Automation" %}</h2>
   <div class="mb-3"><label class="form-label" for="cluster-rule">{% trans "New VM placement" %}</label>

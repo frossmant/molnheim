@@ -3,6 +3,7 @@ import contextlib
 
 from admin.permissions import IsSuperUser
 from appsettings.settings import app_settings
+from computes import pool as resource_pool
 from computes.models import Compute
 from computes.utils import libvirt_compute_lock
 from instances.utils import paths_used_on_other_computes
@@ -188,6 +189,7 @@ class VolumeViewSet(viewsets.ViewSet):
             if state:
                 with contextlib.suppress(libvirtError):  # refused while a volume is cloned in the pool
                     conn.refresh()
+                resource_pool.refuse_disks(compute, {storage_pk: int(serializer.validated_data["size"]) << 30})
                 with audit(request, compute, subject, action) as entry:
                     ret = conn.create_volume(
                         serializer.validated_data["name"],

@@ -6,6 +6,32 @@ over the other hosts (spread). A host twice as large takes twice as much."""
 from fractions import Fraction
 
 
+class Room(dict):
+    """{host: KiB of memory that is left for VMs}; cores: {host: vCPUs that are left}, without one where they are not limited (computes.pool.for_plans)."""
+
+    def __init__(self, room=(), cores=()):
+        super().__init__(room)
+        self.cores = dict(cores)
+
+    def only(self, hosts):
+        return Room({pk: self[pk] for pk in hosts}, {pk: self.cores[pk] for pk in hosts if pk in self.cores})
+
+    def copy(self):
+        return Room(self, self.cores)
+
+    def takes(self, host, ram, vcpus):
+        return ram <= self[host] and vcpus <= self.cores.get(host, vcpus)
+
+    def take(self, host, ram, vcpus):
+        self[host] -= ram
+        if host in self.cores:
+            self.cores[host] -= vcpus
+
+
+def _room(room):
+    return room.copy() if isinstance(room, Room) else Room(room)
+
+
 def _share(load, size):
     """The load (memory KiB, vCPUs) as shares of the host's size (memory KiB, CPUs), exact."""
     return tuple(Fraction(part, max(whole, 1)) for part, whole in zip(load, size))
@@ -55,7 +81,7 @@ def _steps(loads, vms, room, sizes, per_memory, apart=None):
     """The moves and the loads after them, a move at a time while one lowers
     the sums (_spread_of); each VM moves at most once."""
     loads = {host: list(load) for host, load in loads.items()}
-    room = dict(room)
+    room = _room(room)
     left, moves = sorted(vms), []
 
     def take(vm, target):
@@ -63,7 +89,7 @@ def _steps(loads, vms, room, sizes, per_memory, apart=None):
         for i, size in enumerate((ram, vcpus)):
             loads[source][i] -= size
             loads[target][i] += size
-        room[target] -= ram
+        room.take(target, ram, vcpus)
         left.remove(vm)
         moves.append((pk, source, target))
         if apart:
@@ -71,9 +97,9 @@ def _steps(loads, vms, room, sizes, per_memory, apart=None):
 
     for vm in list(left) if apart else ():
         pk, source, ram, vcpus, targets = vm
-        fits = [target for target in sorted(targets) if ram <= room[target] and not apart.clashes(pk, target)]
+        fits = [target for target in sorted(targets) if room.takes(target, ram, vcpus) and not apart.clashes(pk, target)]
         if not fits and apart.clashes(pk, source):  # none is right: one that is less wrong
-            fits = [target for target in sorted(targets) if ram <= room[target] and apart.allows(pk, target) and apart.clashes(pk, target) < apart.clashes(pk, source)]
+            fits = [target for target in sorted(targets) if room.takes(target, ram, vcpus) and apart.allows(pk, target) and apart.clashes(pk, target) < apart.clashes(pk, source)]
         if fits and apart.clashes(pk, source):
             take(vm, min(fits, key=lambda host: _share((loads[host][0] + ram, loads[host][1] + vcpus), sizes[host])))
     while True:
@@ -81,7 +107,7 @@ def _steps(loads, vms, room, sizes, per_memory, apart=None):
         for vm in left:
             pk, source, ram, vcpus, targets = vm
             for target in sorted(targets):
-                if ram > room[target] or apart and apart.clashes(pk, target):
+                if not room.takes(target, ram, vcpus) or apart and apart.clashes(pk, target):
                     continue
                 # the change of each sum: ((s - x)² - s²) / S + ((t + x)² - t²) / T
                 change = tuple(
@@ -112,10 +138,10 @@ def spread(loads, vms, room, sizes, apart=None):
     (computes.apart.Apart): a VM goes beside one it is to be kept from only
     where every host that takes it has one, so a host can always be emptied, though never to a DR site."""
     loads = {host: list(load) for host, load in loads.items()}
-    room, waiting = dict(room), {vm[0]: vm[1] for vm in vms if vm[3]}
+    room, waiting = _room(room), {vm[0]: vm[1] for vm in vms if vm[3]}
     placed = {}
     for pk, ram, vcpus, holds, targets in sorted(vms, key=lambda vm: (-vm[1], -vm[2], vm[0])):
-        fits = sorted(target for target in targets if (not holds or ram <= room[target]) and (not apart or target not in apart.closed and apart.allows(pk, target)))
+        fits = sorted(target for target in targets if (not holds or room.takes(target, ram, vcpus)) and (not apart or target not in apart.closed and apart.allows(pk, target)))
         if not fits:
             continue
         target = min(fits, key=lambda host: (apart.clashes(pk, host) if apart else 0, bool(apart) and apart.crowds(pk, room[host], waiting),
@@ -125,7 +151,7 @@ def spread(loads, vms, room, sizes, apart=None):
         loads[target][0] += ram
         loads[target][1] += vcpus
         if holds:
-            room[target] -= ram
+            room.take(target, ram, vcpus)
         placed[pk] = target
         waiting.pop(pk, None)
     return placed, loads

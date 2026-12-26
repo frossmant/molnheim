@@ -675,7 +675,12 @@ class CloneInstance(Kind):
         with instance.proxy.cached_reads():
             data, quota = clone_data(user, instance, params["fields"])
             spare.refuse_new(instance.compute, data.get("memory") or instance.proxy.get_memory(config=True),
-                             REDUNDANT.get(params["fields"].get("redundant")) if user.is_superuser else None, data.get("vcpu") or instance.proxy.get_vcpu(config=True))
+                             REDUNDANT.get(params["fields"].get("redundant")) if user.is_superuser else None, data.get("vcpu") or instance.proxy.get_vcpu(config=True), group=params["fields"].get("vm_group", ""))
+            asked = {}
+            for disk in instance.config_disks:
+                if data.get(f"disk-{disk['dev']}"):
+                    asked[disk["storage"]] = asked.get(disk["storage"], 0) + (disk.get("size") or 0)
+            resource_pool.refuse_disks(instance.compute, asked)
         keys = vm_claims(instance.compute, data["name"])
         # the VM's definition is read again when the clone is defined
         keys[claims.instance_key(instance.uuid)] = Claim.EXCLUSIVE
@@ -1053,7 +1058,9 @@ def refuse_place(compute, params):
     """Refuses a new VM on a host whose redundancy group has no room for it, or that the rule it joins does not let it run on."""
     from computes.models import ApartRule
 
-    spare.refuse_new(compute, params.get("max_memory") or params["memory"], REDUNDANT.get(params.get("redundant")), params.get("vcpu") or 0)
+    spare.refuse_new(compute, params.get("max_memory") or params["memory"], REDUNDANT.get(params.get("redundant")), params.get("vcpu") or 0, group=params.get("vm_group") or "")
+    if params.get("hdd_size"):
+        resource_pool.refuse_disks(compute, {params["storage"]: int((float(params["hdd_size"]) + sum(float(size) for _name, size in _extra_disks(params))) * 2**30)})
     rule = ApartRule.objects.filter(pk=params["apart"]).first() if params.get("apart") else None
     if rule and not rule.allows(compute):
         raise util.OperationError(gettext_noop("The rule %(rule)s does not let the VM run on %(host)s"), rule=rule.name, host=compute.name)

@@ -1,5 +1,7 @@
 """What each VM is protected by, side by side: backups, snapshots, its redundancy group and its place in the start order. A page of a
 cluster, of an organization or of all, and one of a VM; each part is set where it always was, and is only told of here."""
+import json
+
 from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.db import transaction
@@ -14,7 +16,8 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods
 
 from admin.decorators import superuser_only
-from instances.chosen import scope_of, twice
+from accounts.rights import in_vm_group
+from instances.chosen import group_choices, scope_of, twice
 from instances.models import Instance, SnapshotPolicy
 from logs.audit import audit
 from operations.utils import words
@@ -155,11 +158,17 @@ def everywhere(hosts):
     return sorted(found, key=lambda vm: (vm.name.casefold(), vm.pk))
 
 
+def _groups():
+    """[(value of the scope, (cluster, path))] of all VM groups."""
+    clusters = {cluster.pk: cluster for cluster in Cluster.objects.all()}
+    return [("group:" + value, (clusters[pair[0]], pair[1])) for value, _label in group_choices() if (pair := json.loads(value))[0] in clusters]
+
+
 @never_cache
 @superuser_only
 @require_GET
 def page(request):
-    """The VMs of a cluster, or with scope= those of an organization or of all."""
+    """The VMs of a cluster, or of a VM group in it, or with scope= those of an organization or of all."""
     from vmbackups.views import backup_tabs
 
     navigation, cluster = {"physical_query": "", "scope_title": ""}, None
@@ -167,11 +176,15 @@ def page(request):
         navigation, cluster = availability._cluster(request)
         vms, place = rows(list(Instance.objects.filter(compute__in=focus.members(cluster), is_template=False).select_related("compute").order_by("name")), cluster), {
             "site": cluster.datacenter, "customer": cluster.customer, "cluster": cluster.name}
+        if group := request.GET.get("group", "")[:80]:
+            vms, place = [vm for vm in vms if in_vm_group(vm.vm_group, group)], {**place, "group": group}
         scope = ""
     else:
         scope, hosts = request.GET.get("scope", ""), list(Compute.objects.prefetch_related("tags"))
         if scope.isdecimal() and (one := Cluster.objects.filter(pk=scope[:18]).first()):  # chosen on another page of Backups
             return redirect(reverse("protection") + "?" + urlencode({"site": one.datacenter, "customer": one.customer, "cluster": one.name}))
+        if scope.startswith("group:") and (found := next((pair for value, pair in _groups() if value == scope), None)):
+            return redirect(reverse("protection") + "?" + urlencode({"site": found[0].datacenter, "customer": found[0].customer, "cluster": found[0].name, "group": found[1]}))
         scope = scope if scope.startswith("org:") else ""
         vms, place = everywhere([host for host in hosts if not scope or host.customer == scope[4:]]), {"scope": scope} if scope else {}
         navigation["physical_query"] = urlencode(place)
@@ -183,6 +196,7 @@ def page(request):
     return render(request, "computes/cover.html", {
         **navigation, "cluster": cluster, "cluster_key": cluster.pk if cluster else 0, "tabs": backup_tabs(), "scope_fields": urlencode(place), "kinds": KINDS.items(), "show": show, "titles": titles.values(),
         "orgs": Cluster.objects.order_by("customer").values_list("customer", flat=True).distinct(), "selected_scope": scope, "clusters": Cluster.objects.order_by("customer", "datacenter", "name"),
+        "groups": [(path, path) for _value, path in group_choices(cluster)] if cluster else [(value, f"{one.name} · {path}") for value, (one, path) in _groups()], "group": place.get("group", ""),
         "rows": [(vm, [(title, *vm.cover[key]) for key, title in titles.items()]) for vm in (lacking[show] if show else vms)],
         "choices": [("", _("All"), len(vms)), *((key, labels[key], len(found)) for key, found in lacking.items() if (found and (key == "gaps" or found != lacking["gaps"])) or key == show)]})
 

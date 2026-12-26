@@ -239,12 +239,12 @@ def promised(guests, reserved, uuid, now):
 
 
 @transaction.atomic
-def refuse(host, uuid, need, redundant=None, cpus=0):
+def refuse(host, uuid, need, redundant=None, cpus=0, leaving=False):
     """redundant: whether the VM is to be so; None: as the panel has it, or as the group does with a new one. Refuses the VM on the host with that memory (KiB) when a host's VMs would then not fit on the others. One at a time in a cluster: what is let
     through counts for the next, though it does not run yet."""
     from . import pool
 
-    pool.refuse(host, uuid, need, cpus)
+    pool.refuse(host, uuid, need, cpus, leaving)
     if not kept(host):
         return
     cluster = Cluster.objects.select_for_update().get(pk=Cluster.of(host).pk)
@@ -293,8 +293,11 @@ def refuse_start(host, dom):
         refuse(host, dom.UUIDString(), memory(xml), cpus=int(etree.fromstring(xml).findtext("vcpu") or 0))
 
 
-def refuse_new(host, mib, redundant=None, cpus=0):
+def refuse_new(host, mib, redundant=None, cpus=0, group=""):
     """Refuses a VM made on the host, as if it was started: one that could not start needs no disks."""
+    from . import pool
+
+    pool.refuse_share(Cluster.of(host), group, "", int(mib) << 10, int(cpus or 0))
     refuse(host, "", int(mib) << 10, redundant, int(cpus or 0))
 
 
@@ -311,11 +314,15 @@ def refuse_move(instance, target):
     from . import apart
 
     apart.refuse(instance.pk, target)
-    dom = instance.proxy.instance
+    dom, leaving = instance.proxy.instance, bool(instance.compute.maintenance)
+    if instance.vm_group and Cluster.of(target) != Cluster.of(instance.compute):
+        from . import pool
+
+        pool.refuse_share(Cluster.of(target), instance.vm_group, instance.uuid, *pool.size_of(dom.XMLDesc(VIR_DOMAIN_XML_INACTIVE)))
     if dom.isActive():
         facts = dom.info()
-        refuse(target, instance.uuid, facts[1], cpus=facts[3] if len(facts) > 3 else 0)
-    elif strict(target):  # where those that are off count, it takes its part there too
+        refuse(target, instance.uuid, facts[1], cpus=facts[3] if len(facts) > 3 else 0, leaving=leaving)
+    elif strict(target) and not leaving:  # where those that are off count, it takes its part there too
         from . import pool
 
         if Cluster.of(target).account["mode"] == pool.ALL:

@@ -44,7 +44,7 @@ def leave(compute, user):
     from .reach import Reach
 
     cluster = SimpleNamespace(contains=lambda host: host.pk == compute.pk or host.shares_cluster(compute))
-    _computes, hosts, instances, loads, room, sizes = read_fleet(cluster=cluster)
+    _computes, hosts, instances, loads, room, sizes = read_fleet(cluster=cluster, leaving=True)
     if compute.pk not in hosts:
         raise Stop(gettext_noop("%(host)s does not answer"), host=compute.name)
     others = {pk: host for pk, host in hosts.items() if pk != compute.pk and not host.maintenance and not host.read_only}
@@ -63,7 +63,7 @@ def leave(compute, user):
             vms.append((vm.pk, vm.info[2], vm.info[3], True, can_go))
         else:
             stuck.append((vm.name, str(next(iter(refusals.values()), ""))))
-    placed, _after = spread({pk: loads[pk] for pk in others}, vms, {pk: room[pk] for pk in others}, sizes, Apart.read())
+    placed, _after = spread({pk: loads[pk] for pk in others}, vms, room.only(others), sizes, Apart.read())
     stuck += [(names[vm[0]], "") for vm in vms if vm[0] not in placed]
     return [(pk, target) for pk, target in placed.items()], stuck
 

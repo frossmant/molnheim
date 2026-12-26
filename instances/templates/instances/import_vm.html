@@ -44,7 +44,7 @@
         {% for field in form.card_fields %}<div class="col-sm-6">{% bootstrap_field field %}</div>{% endfor %}
     </div>
     {% setup_choice compute %}
-    {% include "room_left.html" with memory="id_memory" %}
+    {% include "room_left.html" with memory="id_memory" vcpu="id_vcpu" %}
     <p class="small text-body-secondary">{% trans "The new VM is shut off. Look at its settings, start it, and remove VMware Tools in the guest. Shut the VM down in VMware first: two with the same address disturb each other." %}</p>
     <div class="host-form-foot">
         <a class="btn btn-outline-secondary" href="{% url 'instances:index' %}?new=1">{% trans "Cancel" %}</a>

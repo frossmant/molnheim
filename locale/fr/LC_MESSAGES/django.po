@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Molnheim 0.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 14:16+0000\n"
+"POT-Creation-Date: 2026-12-26 15:05+0000\n"
 "PO-Revision-Date: 2026-12-22 20:52+0100\n"
 "Last-Translator: Molnheim\n"
 "Language-Team: fr\n"
@@ -51,11 +51,12 @@ msgstr "Utilisateur"
 
 #: accounts/forms.py:24 accounts/templates/profile.html:103
 #: admin/templates/admin/logs.html:41 admin/templates/admin/logs.html:51
-#: computes/templates/computes/cover.html:19
+#: computes/templates/computes/cover.html:20
 #: computes/templates/computes/failure.html:40
 #: computes/templates/computes/failure.html:43
 #: computes/templates/computes/failure.html:62
 #: computes/templates/computes/plan_body.html:29
+#: computes/templates/computes/pool_vms.html:10
 #: instances/templates/create_instance_w2.html:41
 #: instances/templates/instance.html:9
 #: instances/templates/instances/services_all.html:10
@@ -104,7 +105,7 @@ msgid "Mount ISO images"
 msgstr "Monter des images ISO"
 
 #: accounts/forms.py:26 accounts/models.py:44 accounts/rights.py:42
-#: appsettings/views.py:69 computes/cover.py:142
+#: appsettings/views.py:69 computes/cover.py:145
 #: instances/templates/instance.html:140 instances/templates/instance.html:193
 #: instances/templates/instances/scheduled.html:30 operations/week.py:167
 #: templates/attention_row.html:109 templates/dock.html:26
@@ -113,10 +114,10 @@ msgstr "Instantanés"
 
 #: accounts/forms.py:26 accounts/models.py:44 accounts/rights.py:42
 #: admin/forms.py:341 admin/templates/admin/health.html:77
-#: computes/cover.py:142 computes/templates/computes/attention.html:26
+#: computes/cover.py:145 computes/templates/computes/attention.html:26
 #: computes/templates/computes/cover.html:4
-#: computes/templates/computes/cover.html:9
 #: computes/templates/computes/cover.html:10
+#: computes/templates/computes/cover.html:11
 #: instances/templates/instance.html:145 instances/templates/instance.html:194
 #: instances/templates/instances/scheduled.html:35
 #: instances/templates/instances/setup_checklist.html:12
@@ -286,8 +287,8 @@ msgid "Instance \"%(inst)s\" of user %(user)s"
 msgstr "Instance \"%(inst)s\" de l’utilisateur %(user)s"
 
 #: accounts/models.py:42 accounts/rights.py:39
-#: computes/templates/computes/cover.html:19
-#: computes/templates/computes/cover.html:24
+#: computes/templates/computes/cover.html:20
+#: computes/templates/computes/cover.html:25
 #: instances/templates/instances/overview_tab.html:40
 #: instances/templates/instances/overview_tab.html:46
 #: instances/templates/instances/services_all.html:10
@@ -337,7 +338,7 @@ msgid "Can change password"
 msgstr "Peut changer le mot de passe"
 
 #: accounts/models.py:142 accounts/models.py:245 appsettings/models.py:14
-#: computes/models.py:38 computes/models.py:241 instances/models.py:66
+#: computes/models.py:38 computes/models.py:243 instances/models.py:66
 #: instances/models.py:895
 msgid "name"
 msgstr "nom"
@@ -514,7 +515,7 @@ msgstr "Modifier les modèles"
 #: instances/templates/instances/host_link.html:7
 #: instances/templates/instances/host_link.html:9
 #: instances/templates/instances/overview.html:4
-#: instances/templates/instances/wastebasket.html:5 instances/workspace.py:444
+#: instances/templates/instances/wastebasket.html:5 instances/workspace.py:445
 #: molnheim/common_tags.py:62 networks/map.py:127 operations/events.py:21
 #: templates/api_docs.html:18 templates/fleet_branch.html:21
 #: templates/fleet_context.html:5 templates/fleet_context.html:13
@@ -946,7 +947,8 @@ msgstr "Ajouter une VM"
 #: computes/templates/computes/list.html:126
 #: computes/templates/computes/plan_body.html:3
 #: computes/templates/computes/plan_body.html:24
-#: computes/templates/computes/pool.html:23
+#: computes/templates/computes/pool.html:24
+#: computes/templates/computes/pool_vms.html:10
 #: computes/templates/computes/redundancy.html:6
 #: computes/templates/computes/redundancy_host.html:4
 #: computes/templates/computes/round.html:46
@@ -1108,11 +1110,12 @@ msgstr "Se déconnecter"
 #: admin/templates/admin/user_form.html:137
 #: admin/templates/admin/user_password_form.html:48
 #: computes/templates/computes/auto_balance.html:12
-#: computes/templates/computes/cluster_new.html:59
+#: computes/templates/computes/cluster_new.html:65
 #: computes/templates/computes/cover_add.html:15
 #: computes/templates/computes/form.html:84
 #: computes/templates/computes/placement_rule.html:14
-#: computes/templates/computes/pool_settings.html:11
+#: computes/templates/computes/pool_settings.html:9
+#: computes/templates/computes/pool_share.html:13
 #: computes/templates/computes/redundancy_edit.html:24
 #: computes/templates/computes/redundancy_others.html:13
 #: computes/templates/computes/tag_rule.html:14
@@ -1404,7 +1407,7 @@ msgstr ""
 "sert qu’une fois."
 
 #: accounts/templates/accounts/setup.html:46
-#: computes/templates/computes/cluster_new.html:57
+#: computes/templates/computes/cluster_new.html:63
 #: instances/templates/create_instance_w1.html:76
 #: instances/templates/instances/wizard_controls.html:9 templates/error.html:29
 #: vmbackups/templates/vmbackups/restore_steps.html:16
@@ -1639,7 +1642,8 @@ msgstr "En mode sombre"
 #: computes/templates/computes/auto_balance.html:12
 #: computes/templates/computes/form.html:85
 #: computes/templates/computes/plan_mail.html:13
-#: computes/templates/computes/pool_settings.html:11
+#: computes/templates/computes/pool_settings.html:9
+#: computes/templates/computes/pool_share.html:13
 #: computes/templates/computes/redundancy_edit.html:24
 #: computes/templates/computes/redundancy_others.html:13
 #: computes/templates/computes/sensor.html:20
@@ -1953,8 +1957,9 @@ msgstr ""
 
 #: accounts/templates/profile.html:181
 #: appsettings/templates/appsettings.html:88
-#: computes/templates/computes/pool.html:35
+#: computes/templates/computes/pool.html:42
 #: computes/templates/computes/round.html:22
+#: computes/templates/computes/what_if.html:25
 #: instances/templates/instances/fixes_form.html:43
 #: instances/templates/instances/move_disk.html:24
 #: instances/templates/instances/snapshot_schedules.html:9
@@ -2194,7 +2199,9 @@ msgstr ""
 
 #: admin/forms.py:338 computes/templates/computes/balance.html:23
 #: computes/templates/computes/balance.html:29
+#: computes/templates/computes/pool_share.html:12
 #: computes/templates/computes/summary.html:25
+#: computes/templates/computes/what_if.html:18
 #: computes/templates/overview.html:82 instances/export.py:69
 #: instances/fixes.py:46 instances/fixes.py:69 instances/fixes.py:87
 #: instances/forms.py:16 instances/forms.py:169 instances/own_vm.py:94
@@ -2217,11 +2224,16 @@ msgstr "vCPU"
 #: computes/templates/computes/live.html:18
 #: computes/templates/computes/live_sample.html:7
 #: computes/templates/computes/live_sample.html:49
-#: computes/templates/computes/pool.html:16
-#: computes/templates/computes/pool.html:23
-#: computes/templates/computes/pool.html:26
+#: computes/templates/computes/pool.html:17
+#: computes/templates/computes/pool.html:24
+#: computes/templates/computes/pool.html:27
+#: computes/templates/computes/pool.html:31
+#: computes/templates/computes/pool.html:33
+#: computes/templates/computes/pool_share.html:11
+#: computes/templates/computes/pool_vms.html:10
 #: computes/templates/computes/summary.html:14
 #: computes/templates/computes/summary.html:28
+#: computes/templates/computes/what_if.html:12
 #: computes/templates/overview.html:90 computes/templates/overview.html:175
 #: instances/dashboard.py:117 instances/drift.py:10 instances/fixes.py:52
 #: instances/fixes.py:69 instances/fixes.py:87 instances/forecast.py:32
@@ -2438,9 +2450,11 @@ msgstr "aucun rôle"
 #: computes/templates/computes/availability.html:19
 #: computes/templates/computes/availability.html:22
 #: computes/templates/computes/balance.html:14
-#: computes/templates/computes/cluster_new.html:54
+#: computes/templates/computes/cluster_new.html:60
 #: computes/templates/computes/list.html:24
-#: computes/templates/computes/pool.html:5
+#: computes/templates/computes/pool.html:6
+#: computes/templates/computes/pool.html:31
+#: computes/templates/computes/pool.html:35
 #: computes/templates/computes/redundancy.html:9
 #: computes/templates/computes/redundancy.html:18
 #: instances/templates/instances/edit_instance_volume.html:4
@@ -2785,7 +2799,7 @@ msgstr "Étiquette"
 #: computes/templates/computes/cluster_new.html:21
 #: computes/templates/computes/list.html:32
 #: computes/templates/computes/plan_body.html:2
-#: computes/templates/computes/pool.html:23
+#: computes/templates/computes/pool.html:24
 #: computes/templates/computes/redundancy_edit.html:12
 #: instances/templates/dashboard.html:39
 #: instances/templates/instances/overview.html:15 instances/workspace.py:153
@@ -2870,7 +2884,7 @@ msgid "Owners"
 msgstr "Propriétaires"
 
 #: admin/templates/admin/tombstone_list.html:38
-#: computes/templates/computes/cover.html:9
+#: computes/templates/computes/cover.html:10
 #: vmbackups/templates/vmbackups/index.html:22
 #: vmbackups/templates/vmbackups/policies.html:8
 #: vmbackups/templates/vmbackups/policy.html:11
@@ -4342,7 +4356,7 @@ msgid "Could not access backup · %s"
 msgstr "Sauvegarde inaccessible · %s"
 
 #: appsettings/panel_backup.py:67
-#: computes/templates/computes/cluster_new.html:54
+#: computes/templates/computes/cluster_new.html:60
 #: instances/snapshot_schedule.py:148
 #: instances/templates/instances/snapshot_schedules.html:18
 #: instances/templates/instances/wizard_controls.html:6
@@ -4740,7 +4754,7 @@ msgstr "Les E/S disque native exigent le cache disque none ou directsync"
 msgid "Nothing changed"
 msgstr "Rien n’a été modifié"
 
-#: appsettings/views.py:184 computes/templates/computes/plan.html:7
+#: appsettings/views.py:184 computes/templates/computes/plan.html:6
 #: computes/templates/computes/plan_mail.html:8 operations/models.py:186
 msgid "E-mail"
 msgstr "E-mail"
@@ -4756,7 +4770,7 @@ msgid "Saved. The next reading comes within five minutes."
 msgstr "Enregistré. La prochaine lecture arrive dans les cinq minutes."
 
 #: computes/apart.py:127 computes/focus.py:260 computes/reach.py:54
-#: instances/jobs.py:1059
+#: instances/jobs.py:1066
 #, python-format
 msgid "The rule %(rule)s does not let the VM run on %(host)s"
 msgstr "La règle %(rule)s ne permet pas à la VM de fonctionner sur %(host)s"
@@ -4840,7 +4854,7 @@ msgstr "Pas prêt"
 msgid "Stays on its host"
 msgstr "Reste sur son hôte"
 
-#: computes/availability.py:30 computes/cover.py:181
+#: computes/availability.py:30 computes/cover.py:194
 msgid "Not redundant"
 msgstr "Pas redondante"
 
@@ -4857,10 +4871,10 @@ msgstr "La règle ne changerait rien : choisissez au moins une réponse."
 msgid "There is a rule for %(name)s already."
 msgstr "Il existe déjà une règle pour %(name)s."
 
-#: computes/availability.py:129 computes/cover.py:244 computes/plan_mail.py:128
-#: computes/pool.py:317 computes/redundancy.py:351 computes/redundancy.py:379
-#: instances/setup.py:136 patches/views.py:137 power/views.py:123
-#: power/views.py:167
+#: computes/availability.py:129 computes/cover.py:258 computes/plan_mail.py:128
+#: computes/pool.py:497 computes/pool.py:547 computes/redundancy.py:351
+#: computes/redundancy.py:379 instances/setup.py:136 patches/views.py:137
+#: power/views.py:123 power/views.py:167
 msgid "Saved."
 msgstr "Enregistré."
 
@@ -5001,7 +5015,7 @@ msgid "Cluster storage"
 msgstr "Stockage du cluster"
 
 #: computes/cluster.py:59 computes/templates/computes/plan_body.html:24
-#: computes/templates/computes/pool.html:30 instances/forms.py:197
+#: computes/templates/computes/pool.html:37 instances/forms.py:197
 #: instances/own_vm.py:97 instances/templates/add_instance_volume.html:31
 #: instances/templates/add_instance_volume.html:68
 #: instances/templates/create_instance_w2.html:131
@@ -5013,19 +5027,19 @@ msgstr "Stockage du cluster"
 msgid "Storage pool"
 msgstr "Pool de stockage"
 
-#: computes/cover.py:46
+#: computes/cover.py:49
 msgid "Not set up"
 msgstr "Non configuré"
 
-#: computes/cover.py:46
+#: computes/cover.py:49
 msgid "Nothing is backed up yet: there is no backup target."
 msgstr "Rien n’est encore sauvegardé : il n’y a aucune cible de sauvegarde."
 
-#: computes/cover.py:47
+#: computes/cover.py:50
 msgid "None yet"
 msgstr "Aucune pour l’instant"
 
-#: computes/cover.py:47 computes/cover.py:130
+#: computes/cover.py:50 computes/cover.py:133
 #: computes/templates/computes/plan_body.html:6
 #: computes/templates/computes/plan_body.html:7
 #: computes/templates/computes/plan_body.html:33
@@ -5055,21 +5069,21 @@ msgstr "Aucune pour l’instant"
 msgid "None"
 msgstr "Aucune"
 
-#: computes/cover.py:47
+#: computes/cover.py:50
 msgid "No schedule backs it up."
 msgstr "Aucune planification ne la sauvegarde."
 
-#: computes/cover.py:50 vmbackups/templates/vmbackups/index.html:33
+#: computes/cover.py:53 vmbackups/templates/vmbackups/index.html:33
 #: vmbackups/templates/vmbackups/index.html:40
 #: vmbackups/templates/vmbackups/index.html:69
 msgid "Overdue"
 msgstr "En retard"
 
-#: computes/cover.py:51
+#: computes/cover.py:54
 msgid "No schedule: the next one is by hand."
 msgstr "Aucune planification : la prochaine se fait à la main."
 
-#: computes/cover.py:74 computes/templates/computes/loss.html:2
+#: computes/cover.py:77 computes/templates/computes/loss.html:2
 #: instances/templates/dashboard.html:182
 #: instances/templates/instances/dashboard_jobs.html:6
 #: instances/templates/instances/snapshot_schedule.html:25
@@ -5081,105 +5095,106 @@ msgstr "Aucune planification : la prochaine se fait à la main."
 msgid "Job"
 msgstr "Tâche"
 
-#: computes/cover.py:76
+#: computes/cover.py:79
 msgid "Its schedule did not back it up the last time."
 msgstr "Sa planification ne l'a pas sauvegardée la dernière fois."
 
-#: computes/cover.py:78
+#: computes/cover.py:81
 #, python-format
 msgid "The next one starts %(time)s."
 msgstr "La prochaine commence %(time)s."
 
-#: computes/cover.py:86 computes/cover.py:208
+#: computes/cover.py:89 computes/cover.py:222
 msgid "Settings of the VM"
 msgstr "Paramètres de la VM"
 
-#: computes/cover.py:87 computes/templates/computes/availability.html:3
+#: computes/cover.py:90 computes/templates/computes/availability.html:3
 #: computes/templates/computes/availability.html:4
 #: computes/templates/computes/availability_line.html:7
-#: computes/templates/computes/plan.html:5 templates/fleet_branch.html:37
+#: templates/availability_tabs.html:2 templates/fleet_branch.html:37
 #: templates/fleet_context.html:17
 msgid "Availability"
 msgstr "Disponibilité"
 
-#: computes/cover.py:92
+#: computes/cover.py:95
 #, python-format
 msgid "It was added to the group %(group)s, which its host is not in."
 msgstr ""
 "Elle a été ajoutée au groupe %(group)s, dont son hôte ne fait pas partie."
 
-#: computes/cover.py:94
+#: computes/cover.py:97
 msgid "Its host is in no redundancy group."
 msgstr "Son hôte n’est dans aucun groupe de redondance."
 
-#: computes/cover.py:100
+#: computes/cover.py:103
 msgid "It is turned off in its settings."
 msgstr "C'est désactivé dans ses paramètres."
 
-#: computes/cover.py:102
+#: computes/cover.py:105
 #, python-format
 msgid "The rule for %(name)s says so."
 msgstr "La règle pour %(name)s le dit."
 
-#: computes/cover.py:104
+#: computes/cover.py:107
 #, python-format
 msgid "The group %(group)s is only for the VMs that are added to it."
 msgstr "Le groupe %(group)s ne concerne que les VM qui y sont ajoutées."
 
-#: computes/cover.py:126
+#: computes/cover.py:129
 msgid "It would not start on another host now."
 msgstr "Elle ne démarrerait pas sur un autre hôte actuellement."
 
-#: computes/cover.py:130 operations/views.py:88
+#: computes/cover.py:133 operations/views.py:88
 msgid "Scheduled"
 msgstr "Planifiées"
 
-#: computes/cover.py:132
+#: computes/cover.py:135
 #, python-format
 msgid "Number %(number)s"
 msgstr "Numéro %(number)s"
 
-#: computes/cover.py:132
+#: computes/cover.py:135
 msgid "No number"
 msgstr "Aucun numéro"
 
-#: computes/cover.py:132
+#: computes/cover.py:135
 msgid "It is not started by the panel when its host has restarted."
 msgstr "Le panneau ne la démarre pas quand son hôte a redémarré."
 
-#: computes/cover.py:142 computes/templates/computes/tag_rule.html:11
+#: computes/cover.py:145 computes/templates/computes/tag_rule.html:11
 #: instances/templates/instances/more_heads.html:3
 #: instances/templates/instances/settings_tab.html:522
 #: instances/templates/instances/settings_tab.html:553
 #: instances/templates/instances/vm_list.html:21
 #: instances/templates/instances/vm_list.html:139
+#: templates/availability_tabs.html:2
 msgid "Redundancy"
 msgstr "Redondance"
 
-#: computes/cover.py:142 computes/cover.py:209
+#: computes/cover.py:145 computes/cover.py:223
 #: computes/templates/computes/availability.html:10
 #: instances/templates/instances/settings_tab.html:489
 #: power/templates/power/index.html:25 power/templates/power/order.html:2
 msgid "Start order"
 msgstr "Ordre de démarrage"
 
-#: computes/cover.py:181
+#: computes/cover.py:194
 msgid "Look at these"
 msgstr "À regarder"
 
-#: computes/cover.py:181
+#: computes/cover.py:194
 msgid "Without a good backup"
 msgstr "Sans bonne sauvegarde"
 
-#: computes/cover.py:181
+#: computes/cover.py:194
 msgid "Without snapshots"
 msgstr "Sans instantanés"
 
-#: computes/cover.py:182 power/templates/power/practice.html:16
+#: computes/cover.py:195 power/templates/power/practice.html:16
 msgid "Without a number"
 msgstr "Sans numéro"
 
-#: computes/cover.py:187 instances/templates/dashboard.html:165
+#: computes/cover.py:201 instances/templates/dashboard.html:165
 #: instances/templates/instances/logs_tab.html:4
 #: instances/templates/instances/vm_list.html:10
 #: instances/templates/instances/vm_list.html:21
@@ -5189,45 +5204,45 @@ msgstr "Sans numéro"
 msgid "All"
 msgstr "Tout"
 
-#: computes/cover.py:206
+#: computes/cover.py:220
 msgid "New backup schedule"
 msgstr "Nouvelle planification de sauvegarde"
 
-#: computes/cover.py:207
+#: computes/cover.py:221
 msgid "New snapshot schedule"
 msgstr "Nouvelle planification d’instantanés"
 
-#: computes/cover.py:210 instances/templates/instances/settings_tab.html:491
+#: computes/cover.py:224 instances/templates/instances/settings_tab.html:491
 msgid "Give it a number"
 msgstr "Lui donner un numéro"
 
-#: computes/cover.py:217
+#: computes/cover.py:231
 msgid "Add to a backup schedule"
 msgstr "Ajouter à une planification de sauvegarde"
 
-#: computes/cover.py:217
+#: computes/cover.py:231
 msgid "Add to a snapshot schedule"
 msgstr "Ajouter à une planification d’instantanés"
 
-#: computes/cover.py:217 instances/templates/instances/settings_tab.html:491
+#: computes/cover.py:231 instances/templates/instances/settings_tab.html:491
 msgid "Give a start number"
 msgstr "Donner un numéro de démarrage"
 
-#: computes/cover.py:252
+#: computes/cover.py:266
 msgid "Choose a schedule."
 msgstr "Choisissez une planification."
 
-#: computes/cover.py:261
+#: computes/cover.py:275
 #, python-format
 msgid "Added to %(name)s."
 msgstr "Ajouté à %(name)s."
 
-#: computes/diagnostics.py:24 computes/models.py:508
+#: computes/diagnostics.py:24 computes/models.py:510
 msgid "Check the SSH login, authorized key and libvirt permissions."
 msgstr ""
 "Vérifiez la connexion SSH, la clé autorisée et les autorisations libvirt."
 
-#: computes/diagnostics.py:26 computes/models.py:509
+#: computes/diagnostics.py:26 computes/models.py:511
 msgid "Verify the host fingerprint and review known_hosts."
 msgstr "Vérifiez l’empreinte de l’hôte et le fichier known_hosts."
 
@@ -5396,6 +5411,7 @@ msgstr "Cluster"
 
 #: computes/forms.py:94 computes/templates/computes/form.html:45
 #: computes/templates/computes/form.html:48
+#: computes/templates/computes/pool_share.html:10
 #: instances/templates/create_instance_w2.html:362
 #: instances/templates/instances/import_vm.html:12
 #: instances/templates/instances/import_vm.html:21 molnheim/bootstrap.py:21
@@ -5679,14 +5695,14 @@ msgid "Bring VMs back"
 msgstr "Ramener les VM"
 
 #: computes/jobs.py:308 computes/templates/computes/balance.html:9
-#: templates/fleet_branch.html:38 templates/fleet_context.html:21
-#: templates/fleet_context.html:24
+#: templates/fleet_branch.html:38 templates/fleet_context.html:20
+#: templates/fleet_context.html:23
 msgid "Balance"
 msgstr "Équilibrage"
 
 #: computes/jobs.py:315 instances/grow.py:81 instances/grow.py:98
-#: instances/jobs.py:1999 instances/jobs.py:2140 instances/jobs.py:2344
-#: instances/jobs.py:2363 vrtManager/instance/migration.py:189
+#: instances/jobs.py:2006 instances/jobs.py:2147 instances/jobs.py:2351
+#: instances/jobs.py:2370 vrtManager/instance/migration.py:189
 msgid "The VM is not running"
 msgstr "La VM n’est pas en cours d’exécution"
 
@@ -5707,7 +5723,7 @@ msgstr "La VM n’est plus sur l’hôte qui a été perdu"
 msgid "Checking that it runs nowhere"
 msgstr "Vérification qu’elle ne tourne nulle part"
 
-#: computes/jobs.py:392 instances/jobs.py:2071 instances/jobs.py:2317
+#: computes/jobs.py:392 instances/jobs.py:2078 instances/jobs.py:2324
 msgid "Starting the VM"
 msgstr "Démarrage de la VM"
 
@@ -5806,7 +5822,7 @@ msgstr ""
 "%(host)s n’est pas joint par SSH, ses disques ne peuvent donc pas être "
 "vérifiés"
 
-#: computes/lost.py:263 instances/jobs.py:1387
+#: computes/lost.py:263 instances/jobs.py:1394
 #, python-format
 msgid "%(compute)s is not reachable"
 msgstr "%(compute)s n’est pas joignable"
@@ -5820,7 +5836,7 @@ msgstr "Le panneau connaît aussi cette VM sur un autre hôte"
 msgid "%(host)s has this VM already"
 msgstr "%(host)s a déjà cette VM"
 
-#: computes/lost.py:278 instances/jobs.py:1172
+#: computes/lost.py:278 instances/jobs.py:1179
 #: vrtManager/instance/__init__.py:1531
 msgid "This host offers no TPM 2.0: install swtpm on it"
 msgstr "Cet hôte ne propose pas de TPM 2.0 : installez-y swtpm"
@@ -5985,7 +6001,7 @@ msgstr "Seulement sur son hôte"
 msgid "On another host at once"
 msgstr "Aussitôt sur un autre hôte"
 
-#: computes/models.py:98 computes/pool.py:33
+#: computes/models.py:98 computes/pool.py:36
 #: computes/templates/computes/redundancy_does.html:6
 msgid "Only tell"
 msgstr "Seulement prévenir"
@@ -5994,51 +6010,51 @@ msgstr "Seulement prévenir"
 msgid "Force it off and start it again"
 msgstr "Forcer son arrêt et la redémarrer"
 
-#: computes/models.py:150
+#: computes/models.py:152
 msgid "On different hosts"
 msgstr "Sur des hôtes différents"
 
-#: computes/models.py:150
+#: computes/models.py:152
 msgid "On different sides"
 msgstr "De différents côtés"
 
-#: computes/models.py:150
+#: computes/models.py:152
 msgid "Together on one host"
 msgstr "Ensemble sur un hôte"
 
-#: computes/models.py:151
+#: computes/models.py:153
 msgid "Preferably on some hosts or sides"
 msgstr "De préférence sur certains hôtes ou côtés"
 
-#: computes/models.py:151
+#: computes/models.py:153
 msgid "Only on some hosts or sides"
 msgstr "Seulement sur certains hôtes ou côtés"
 
-#: computes/models.py:151
+#: computes/models.py:153
 msgid "Never on some hosts or sides"
 msgstr "Jamais sur certains hôtes ou côtés"
 
-#: computes/models.py:236
+#: computes/models.py:238
 msgid "The default inventory cannot be deleted."
 msgstr "L’inventaire par défaut ne peut pas être supprimé."
 
-#: computes/models.py:242
+#: computes/models.py:244
 msgid "hostname"
 msgstr "nom d’hôte"
 
-#: computes/models.py:243
+#: computes/models.py:245
 msgid "login"
 msgstr "identifiant"
 
-#: computes/models.py:244
+#: computes/models.py:246
 msgid "details"
 msgstr "détails"
 
-#: computes/models.py:247
+#: computes/models.py:249
 msgid "migration address"
 msgstr "adresse de migration"
 
-#: computes/models.py:253
+#: computes/models.py:255
 msgid ""
 "IP address or host name the other hosts send migrating VMs to; empty: the "
 "address the panel reaches the host at"
@@ -6046,11 +6062,11 @@ msgstr ""
 "Adresse IP ou nom d’hôte auquel les autres hôtes envoient les VM qui migrent "
 "; vide : l’adresse par laquelle le panneau joint l’hôte"
 
-#: computes/models.py:258
+#: computes/models.py:260
 msgid "encrypt migrations (TLS)"
 msgstr "chiffrer les migrations (TLS)"
 
-#: computes/models.py:261
+#: computes/models.py:263
 msgid ""
 "A VM migrating between two hosts that both have this sends its memory and "
 "disks over TLS; each host needs QEMU's certificates in /etc/pki/qemu"
@@ -6059,11 +6075,11 @@ msgstr ""
 " disques sur TLS ; chaque hôte a besoin des certificats de QEMU dans "
 "/etc/pki/qemu"
 
-#: computes/models.py:278
+#: computes/models.py:280
 msgid "read its hardware over SSH"
 msgstr "lire son matériel par SSH"
 
-#: computes/models.py:280
+#: computes/models.py:282
 msgid ""
 "Temperatures, fans, disks and power supplies, its limit for unwritten data, "
 "and the live statistics. The panel runs fixed commands that read, and changes"
@@ -6073,11 +6089,11 @@ msgstr ""
 "non écrites et les statistiques en direct. Le panneau exécute des commandes "
 "fixes qui lisent et ne changent rien"
 
-#: computes/models.py:287
+#: computes/models.py:289
 msgid "BMC address"
 msgstr "Adresse du BMC"
 
-#: computes/models.py:288
+#: computes/models.py:290
 msgid ""
 "Of the host's management controller (IPMI). The panel asks it whether the "
 "host is on, and can switch its power off before the VMs of a lost host start "
@@ -6087,31 +6103,31 @@ msgstr ""
 "l'hôte est allumé et peut couper son alimentation avant que les VM d'un hôte "
 "perdu démarrent ailleurs"
 
-#: computes/models.py:289
+#: computes/models.py:291
 msgid "BMC login"
 msgstr "Identifiant du BMC"
 
-#: computes/models.py:290
+#: computes/models.py:292
 msgid "BMC password"
 msgstr "Mot de passe du BMC"
 
-#: computes/models.py:315 instances/models.py:85
+#: computes/models.py:317 instances/models.py:85
 msgid "tags"
 msgstr "étiquettes"
 
-#: computes/models.py:340 computes/reach.py:44
+#: computes/models.py:342 computes/reach.py:44
 #: instances/templates/instances/migrate_tab.html:52
 msgid "Live migration requires both hosts to be in the same cluster."
 msgstr ""
 "La migration à chaud exige que les deux hôtes soient dans le même cluster."
 
-#: computes/models.py:347 computes/templates/computes/instances.html:17
+#: computes/models.py:349 computes/templates/computes/instances.html:17
 #, python-format
 msgid "%(compute)s is in maintenance: no new VM or migration comes to it"
 msgstr ""
 "%(compute)s est en maintenance : aucune nouvelle VM ni migration n’y arrive"
 
-#: computes/models.py:356
+#: computes/models.py:358
 #, python-format
 msgid ""
 "%(compute)s is in maintenance: its VMs cannot be started there; migrate the "
@@ -6120,12 +6136,12 @@ msgstr ""
 "%(compute)s est en maintenance : ses VM ne peuvent pas y être démarrées ; "
 "migrez la VM pour la démarrer sur un autre hôte"
 
-#: computes/models.py:518
+#: computes/models.py:520
 #, python-format
 msgid "This host is already added as %(name)s"
 msgstr "Cet hôte est déjà ajouté sous le nom %(name)s"
 
-#: computes/models.py:521
+#: computes/models.py:523
 #, python-format
 msgid ""
 "The panel cannot reach the host to tell that its VMs are there: %(error)s"
@@ -6133,7 +6149,7 @@ msgstr ""
 "Le panneau ne peut pas joindre l’hôte pour vérifier que ses VM y sont : "
 "%(error)s"
 
-#: computes/models.py:528
+#: computes/models.py:530
 msgid ""
 "The host its VMs are on is not known yet: change the connection when the "
 "panel has reached the host at its current one"
@@ -6141,13 +6157,13 @@ msgstr ""
 "L’hôte sur lequel se trouvent ses VM n’est pas encore connu : modifiez la "
 "connexion une fois que le panneau aura joint l’hôte par la connexion actuelle"
 
-#: computes/models.py:531
+#: computes/models.py:533
 msgid "This is another host than the one its VMs are on: add it as a new host"
 msgstr ""
 "Ce n’est pas l’hôte sur lequel se trouvent ses VM : ajoutez-le comme nouvel "
 "hôte"
 
-#: computes/models.py:540 instances/templates/dashboard.html:95
+#: computes/models.py:542 instances/templates/dashboard.html:95
 msgid "Switched off"
 msgstr "Éteint"
 
@@ -6159,7 +6175,7 @@ msgstr "Saisissez un nom de 80 caractères au plus."
 msgid "Choose where the cluster is."
 msgstr "Choisissez où se trouve le cluster."
 
-#: computes/new_cluster.py:39 instances/workspace.py:531
+#: computes/new_cluster.py:39 instances/workspace.py:534
 msgid "This cluster already exists."
 msgstr "Ce cluster existe déjà."
 
@@ -6222,12 +6238,12 @@ msgstr "Tous les hôtes de %(cluster)s sont à jour"
 msgid "Patching the hosts of %(cluster)s stopped"
 msgstr "L’application des correctifs aux hôtes de %(cluster)s s’est arrêtée"
 
-#: computes/plan.py:90 computes/templates/computes/availability.html:6
-#: computes/templates/computes/cover.html:5
+#: computes/plan.py:90 computes/templates/computes/cover.html:5
 #: computes/templates/computes/plan.html:3
 #: computes/templates/computes/plan.html:4
 #: computes/templates/computes/plan_file.html:2
 #: computes/templates/computes/plan_file.html:5
+#: templates/availability_tabs.html:4
 msgid "Recovery plan"
 msgstr "Plan de reprise"
 
@@ -6268,7 +6284,7 @@ msgstr "Le plan n'a pas été envoyé : %(error)s"
 msgid "The plan was sent."
 msgstr "Le plan a été envoyé."
 
-#: computes/pool.py:33
+#: computes/pool.py:36
 msgid ""
 "Nothing is refused. The page and Health tell when more is given away than "
 "there is."
@@ -6276,11 +6292,11 @@ msgstr ""
 "Rien n'est refusé. La page et État signalent quand on a attribué plus qu'il "
 "n'y a."
 
-#: computes/pool.py:34
+#: computes/pool.py:37
 msgid "Refuse, counting the VMs that are on"
 msgstr "Refuser, en comptant les VM en marche"
 
-#: computes/pool.py:34
+#: computes/pool.py:37
 msgid ""
 "A VM is not started, moved or made where its memory or processors would be "
 "more than what is left."
@@ -6288,11 +6304,11 @@ msgstr ""
 "Une VM n'est pas démarrée, déplacée ou créée là où sa mémoire ou ses "
 "processeurs dépasseraient ce qui reste."
 
-#: computes/pool.py:35
+#: computes/pool.py:38
 msgid "Refuse, counting all VMs"
 msgstr "Refuser, en comptant toutes les VM"
 
-#: computes/pool.py:35
+#: computes/pool.py:38
 msgid ""
 "Those that are off count too, so all VMs can be on at once, also after a "
 "power cut. Nothing is given away twice."
@@ -6300,7 +6316,7 @@ msgstr ""
 "Celles qui sont arrêtées comptent aussi : toutes les VM peuvent donc tourner "
 "à la fois, même après une coupure de courant. Rien n'est attribué deux fois."
 
-#: computes/pool.py:104
+#: computes/pool.py:108
 #, python-format
 msgid ""
 "The resource pool of %(cluster)s has %(left)s vCPUs left on %(host)s, and the"
@@ -6309,7 +6325,7 @@ msgstr ""
 "Le pool de ressources de %(cluster)s a encore %(left)s vCPU sur %(host)s, et "
 "la VM en prend %(need)s."
 
-#: computes/pool.py:106
+#: computes/pool.py:110
 #, python-format
 msgid ""
 "The resource pool of %(cluster)s has %(left)s GiB of memory left on %(host)s,"
@@ -6318,13 +6334,47 @@ msgstr ""
 "Le pool de ressources de %(cluster)s a encore %(left)s Gio de mémoire sur "
 "%(host)s, et la VM prend %(need)s Gio."
 
-#: computes/pool.py:176
+#: computes/pool.py:184
+#, python-format
+msgid ""
+"The VM group %(group)s may have %(most)s GiB of memory in %(cluster)s and has"
+" %(left)s GiB left: the VM takes %(need)s GiB."
+msgstr ""
+"Le groupe de VM %(group)s peut avoir %(most)s Gio de mémoire dans %(cluster)s"
+" et il lui reste %(left)s Gio : la VM prend %(need)s Gio."
+
+#: computes/pool.py:187
+#, python-format
+msgid ""
+"The VM group %(group)s may have %(most)s vCPUs in %(cluster)s and has "
+"%(left)s left: the VM takes %(need)s."
+msgstr ""
+"Le groupe de VM %(group)s peut avoir %(most)s vCPU dans %(cluster)s et il lui"
+" en reste %(left)s : la VM en prend %(need)s."
+
+#: computes/pool.py:204
+#, python-format
+msgid ""
+"These VM groups would have more than their share of %(cluster)s: %(names)s"
+msgstr ""
+"Ces groupes de VM auraient plus que leur part de %(cluster)s : %(names)s"
+
+#: computes/pool.py:227
+#, python-format
+msgid ""
+"The disks of storage pool %(pool)s may grow to %(percent)s %% of what it "
+"holds, and that leaves %(left)s GiB: the new ones take %(need)s GiB."
+msgstr ""
+"Les disques du pool de stockage %(pool)s peuvent atteindre %(percent)s %% de "
+"sa capacité, ce qui laisse %(left)s Gio : les nouveaux prennent %(need)s Gio."
+
+#: computes/pool.py:299
 #, python-format
 msgid "%(host)s: %(over)s GiB of memory more is given to VMs than it has"
 msgstr ""
 "%(host)s : les VM ont reçu %(over)s Gio de mémoire de plus qu'il n'en a"
 
-#: computes/pool.py:178
+#: computes/pool.py:301
 #, python-format
 msgid ""
 "%(host)s: its VMs that are off cannot all be started, %(over)s GiB of memory "
@@ -6333,7 +6383,7 @@ msgstr ""
 "%(host)s : ses VM arrêtées ne peuvent pas toutes démarrer, il manque %(over)s"
 " Gio de mémoire"
 
-#: computes/pool.py:180
+#: computes/pool.py:303
 #, python-format
 msgid ""
 "%(host)s: its VMs have %(over)s vCPUs more than %(limit)s, the most you allow"
@@ -6341,7 +6391,7 @@ msgstr ""
 "%(host)s : ses VM ont %(over)s vCPU de plus que %(limit)s, le maximum que "
 "vous autorisez"
 
-#: computes/pool.py:190
+#: computes/pool.py:313
 #, python-format
 msgid ""
 "%(group)s: the redundant VMs of these hosts do not all fit on the others if "
@@ -6350,7 +6400,12 @@ msgstr ""
 "%(group)s : les VM redondantes de ces hôtes ne tiennent pas toutes sur les "
 "autres si l'un est perdu : %(hosts)s"
 
-#: computes/pool.py:193
+#: computes/pool.py:316
+#, python-format
+msgid "The VM group %(group)s has more than its share"
+msgstr "Le groupe de VM %(group)s a plus que sa part"
+
+#: computes/pool.py:319
 #, python-format
 msgid ""
 "Storage pool %(pool)s: its disks may grow to %(over)s GiB more than it holds"
@@ -6358,9 +6413,39 @@ msgstr ""
 "Pool de stockage %(pool)s : ses disques peuvent dépasser de %(over)s Gio ce "
 "qu'il contient"
 
-#: computes/pool.py:313
-msgid "Give the hosts 1 to 1024 GiB, and 0 to 100 vCPUs for each processor."
-msgstr "Donnez aux hôtes 1 à 1024 Gio, et 0 à 100 vCPU par processeur."
+#: computes/pool.py:462
+msgid ""
+"Give the hosts 1 to 1024 GiB, 0 to 100 vCPUs for each processor, and disks 50"
+" to 1000 percent of a storage pool, or 0."
+msgstr ""
+"Donnez aux hôtes 1 à 1024 Gio, 0 à 100 vCPU par processeur, et aux disques 50"
+" à 1000 pour cent d'un pool de stockage, ou 0."
+
+#: computes/pool.py:486
+msgid "Choose a VM group, and how much it may have."
+msgstr "Choisissez un groupe de VM et ce qu'il peut avoir."
+
+#: computes/pool.py:495
+msgid ""
+"Saved. The VM group has more than that already: it gets nothing more until it"
+" has less."
+msgstr ""
+"Enregistré. Le groupe de VM a déjà plus que cela : il ne reçoit rien de plus "
+"tant qu'il n'a pas moins."
+
+#: computes/pool.py:502 computes/templates/computes/pool.html:19
+#: computes/templates/computes/pool.html:22
+msgid "VMs that are on"
+msgstr "VM en marche"
+
+#: computes/pool.py:502 computes/templates/computes/pool.html:19
+#: computes/templates/computes/pool.html:22
+msgid "VMs that are off"
+msgstr "VM arrêtées"
+
+#: computes/pool.py:502 computes/templates/computes/pool.html:19
+msgid "Kept for redundancy"
+msgstr "Gardé pour la redondance"
 
 #: computes/reach.py:99
 msgid ""
@@ -6581,7 +6666,7 @@ msgstr ""
 msgid "The VM is no longer one to start again after a crash."
 msgstr "La VM n'est plus à redémarrer après un plantage."
 
-#: computes/rescue.py:432 instances/jobs.py:2262
+#: computes/rescue.py:432 instances/jobs.py:2269
 msgid "The VM is no longer stopped by a crash."
 msgstr "La VM n’est plus arrêtée à la suite d’un plantage."
 
@@ -6653,7 +6738,7 @@ msgstr ""
 "sont pas dans le groupe, ajoutez de la mémoire ou un hôte, ou retirez du "
 "groupe des VM moins importantes."
 
-#: computes/spare.py:339
+#: computes/spare.py:346
 #, python-format
 msgid ""
 "The redundancy group keeps room for its VMs. With this change, those of these"
@@ -6752,7 +6837,7 @@ msgid "Automatic balancing"
 msgstr "Équilibrage automatique"
 
 #: computes/templates/computes/auto_balance.html:8
-#: computes/templates/computes/cluster_new.html:48
+#: computes/templates/computes/cluster_new.html:54
 msgid "Automatically balance running VMs"
 msgstr "Équilibrer automatiquement les VM en marche"
 
@@ -6844,19 +6929,23 @@ msgstr "Règle de redondance"
 msgid "Delete the rule %(name)s? Its VMs stay where they are."
 msgstr "Supprimer la règle %(name)s ? Ses VM restent où elles sont."
 
-#: computes/templates/computes/availability.html:21 instances/export.py:69
+#: computes/templates/computes/availability.html:21
+#: computes/templates/computes/cover.html:6
+#: computes/templates/computes/pool.html:31
+#: computes/templates/computes/pool_share.html:10 instances/export.py:69
 #: instances/forecast.py:564 instances/templates/create_steps.html:2
 #: instances/templates/instances/more_heads.html:3
 #: instances/templates/instances/overview_tab.html:54
 #: instances/templates/instances/settings_tab.html:550
 #: instances/templates/instances/vm_list.html:105
 #: instances/templates/instances/vm_list.html:107
-#: instances/templates/vm_busy.html:58 instances/workspace.py:461
+#: instances/templates/vm_busy.html:58 instances/workspace.py:464
 #: templates/fleet_context.html:3 templates/setup_choice.html:2
 msgid "VM group"
 msgstr "Groupe de VM"
 
 #: computes/templates/computes/availability.html:21
+#: computes/templates/computes/what_if.html:19
 msgid "In the redundancy group"
 msgstr "Dans le groupe de redondance"
 
@@ -6937,6 +7026,7 @@ msgid "%(ready)s of %(all)s VMs are redundant"
 msgstr "%(ready)s VM sur %(all)s sont redondantes"
 
 #: computes/templates/computes/availability_line.html:3
+#: computes/templates/computes/pool_vms.html:8
 #: computes/templates/computes/redundancy_mode.html:3
 msgid "No VM is redundant"
 msgstr "Aucune VM n'est redondante"
@@ -6957,6 +7047,11 @@ msgstr[1] "%(counter)s pas prêtes"
 #: instances/attention.py:45
 msgid "More given to VMs than there is"
 msgstr "Plus attribué aux VM qu'il n'y a"
+
+#: computes/templates/computes/availability_line.html:6
+#, python-format
+msgid "%(free)s of memory free in the resource pool"
+msgstr "%(free)s de mémoire libre dans le pool de ressources"
 
 #: computes/templates/computes/balance.html:7 templates/palette_items.html:7
 msgid "Cluster resources"
@@ -6983,7 +7078,6 @@ msgstr "VM en cours d’exécution"
 
 #: computes/templates/computes/balance.html:23
 #: computes/templates/computes/balance.html:29
-#: computes/templates/computes/reserve.html:6
 msgid "CPUs"
 msgstr "CPU"
 
@@ -7020,7 +7114,7 @@ msgstr "Dégradé"
 #: computes/templates/computes/balance.html:34
 #: instances/templates/choose_host.html:24
 #: instances/templates/instances/level_row.html:9 operations/jobs.py:486
-#: templates/fleet_context.html:21 templates/fleet_context.html:25
+#: templates/fleet_context.html:20 templates/fleet_context.html:24
 msgid "Maintenance"
 msgstr "Maintenance"
 
@@ -7032,7 +7126,8 @@ msgstr "Réinitialiser les exclusions"
 msgid "Uncheck a VM to keep it on its current host."
 msgstr "Décochez une VM pour la laisser sur son hôte actuel."
 
-#: computes/templates/computes/balance.html:62 instances/forecast.py:593
+#: computes/templates/computes/balance.html:62
+#: computes/templates/computes/what_if.html:11 instances/forecast.py:593
 #: instances/templates/instances/snapshots_tab.html:19
 #: templates/forecast.html:12 templates/forecast.html:16
 #: templates/forecast.html:27 templates/forecast.html:30
@@ -7400,7 +7495,7 @@ msgid "Organization and site"
 msgstr "Organisation et site"
 
 #: computes/templates/computes/cluster_new.html:16
-#: computes/templates/computes/cover.html:21
+#: computes/templates/computes/cover.html:22
 #: computes/templates/computes/failure.html:40
 #: computes/templates/computes/failure.html:62
 #: instances/templates/instances/notifications.html:49
@@ -7460,20 +7555,39 @@ msgstr "Place pour les VM"
 
 #: computes/templates/computes/cluster_new.html:42
 #: computes/templates/computes/cluster_new.html:43
+#: computes/templates/computes/pool.html:3
+#: computes/templates/computes/pool.html:6
+#: computes/templates/computes/pool_settings.html:3
+#: computes/templates/computes/pool_settings.html:4
+#: computes/templates/computes/pool_settings.html:5
+#: templates/attention_row.html:91 templates/availability_tabs.html:3
+msgid "Resource pool"
+msgstr "Pool de ressources"
+
+#: computes/templates/computes/cluster_new.html:44
+msgid ""
+"VMs, the redundancy group and the hosts themselves take from one account. "
+"Counting all VMs is the safest."
+msgstr ""
+"Les VM, le groupe de redondance et les hôtes eux-mêmes puisent dans un seul "
+"compte. Compter toutes les VM est le plus sûr."
+
+#: computes/templates/computes/cluster_new.html:48
+#: computes/templates/computes/cluster_new.html:49
 msgid "Automation"
 msgstr "Automatisation"
 
-#: computes/templates/computes/cluster_new.html:44 templates/placement.html:63
+#: computes/templates/computes/cluster_new.html:50 templates/placement.html:63
 msgid "New VM placement"
 msgstr "Placement des nouvelles VM"
 
-#: computes/templates/computes/cluster_new.html:46
+#: computes/templates/computes/cluster_new.html:52
 msgid "Which host is suggested for a new VM. You can choose another each time."
 msgstr ""
 "L’hôte proposé pour une nouvelle VM. Vous pouvez en choisir un autre à chaque"
 " fois."
 
-#: computes/templates/computes/cluster_new.html:49
+#: computes/templates/computes/cluster_new.html:55
 msgid ""
 "All of this can be changed later on the cluster's Availability and Balance "
 "pages."
@@ -7481,8 +7595,8 @@ msgstr ""
 "Tout cela peut être changé plus tard sur les pages Disponibilité et "
 "Équilibrage du cluster."
 
-#: computes/templates/computes/cluster_new.html:51
-#: computes/templates/computes/cluster_new.html:52
+#: computes/templates/computes/cluster_new.html:57
+#: computes/templates/computes/cluster_new.html:58
 #: instances/templates/create_steps.html:11
 #: instances/templates/instances/wizard_controls.html:2
 #: instances/templates/instances/wizard_controls.html:3
@@ -7490,21 +7604,21 @@ msgstr ""
 msgid "Review"
 msgstr "Vérifier"
 
-#: computes/templates/computes/cluster_new.html:53
+#: computes/templates/computes/cluster_new.html:59
 msgid "Ready to create."
 msgstr "Prêt à créer."
 
-#: computes/templates/computes/cluster_new.html:53
+#: computes/templates/computes/cluster_new.html:59
 #: instances/templates/instances/wizard_controls.html:5
 msgid "Check the highlighted sections before submitting."
 msgstr "Vérifiez les sections en surbrillance avant d’envoyer."
 
-#: computes/templates/computes/cluster_new.html:54
+#: computes/templates/computes/cluster_new.html:60
 #: instances/templates/instances/wizard_controls.html:6
 msgid "None selected"
 msgstr "Aucune sélection"
 
-#: computes/templates/computes/cluster_new.html:58
+#: computes/templates/computes/cluster_new.html:64
 #: instances/templates/choose_host.html:66
 #: instances/templates/create_instance_w1.html:78
 #: instances/templates/instances/import_vm.html:13
@@ -7514,15 +7628,15 @@ msgstr "Aucune sélection"
 msgid "Next"
 msgstr "Suivant"
 
-#: computes/templates/computes/cluster_new.html:60
+#: computes/templates/computes/cluster_new.html:66
 #: templates/fleet_branch.html:47 templates/fleet_branch.html:49
 #: templates/palette_items.html:5
 msgid "Create cluster"
 msgstr "Créer un cluster"
 
 #: computes/templates/computes/cover.html:3
-#: computes/templates/computes/cover.html:23
 #: computes/templates/computes/cover.html:24
+#: computes/templates/computes/cover.html:25
 #: computes/templates/computes/cover_vm.html:3
 #: computes/templates/computes/cover_vm.html:4
 #: instances/templates/instance.html:160 templates/backup_tabs.html:3
@@ -7530,21 +7644,30 @@ msgid "Protection"
 msgstr "Protection"
 
 #: computes/templates/computes/cover.html:6
+msgid "All VM groups"
+msgstr "Tous les groupes de VM"
+
+#: computes/templates/computes/cover.html:7
 #: vmbackups/templates/vmbackups/index.html:16
 msgid "Backup scope"
 msgstr "Périmètre des sauvegardes"
 
-#: computes/templates/computes/cover.html:6 templates/health_filters.html:18
+#: computes/templates/computes/cover.html:7 templates/health_filters.html:18
 #: vmbackups/templates/vmbackups/index.html:17
 msgid "All organizations"
 msgstr "Toutes les organisations"
 
-#: computes/templates/computes/cover.html:8 instances/levels.py:155
+#: computes/templates/computes/cover.html:9 instances/levels.py:155
 #: templates/placement.html:39 vmbackups/templates/vmbackups/index.html:19
 msgid "Clusters"
 msgstr "Clusters"
 
-#: computes/templates/computes/cover.html:10 molnheim/common_tags.py:109
+#: computes/templates/computes/cover.html:9
+#: computes/templates/computes/pool.html:30 instances/chosen.py:181
+msgid "VM groups"
+msgstr "Groupes de VM"
+
+#: computes/templates/computes/cover.html:11 molnheim/common_tags.py:109
 #: vmbackups/templates/vmbackups/index.html:23
 #: vmbackups/templates/vmbackups/index.html:58
 #: vmbackups/templates/vmbackups/target.html:8
@@ -7556,7 +7679,7 @@ msgstr "Clusters"
 msgid "Backup targets"
 msgstr "Cibles de sauvegarde"
 
-#: computes/templates/computes/cover.html:14
+#: computes/templates/computes/cover.html:15
 msgid ""
 "What each VM has, and what it lacks. Only backups and redundancy that do not "
 "work are gaps: the rest is a choice."
@@ -7564,38 +7687,41 @@ msgstr ""
 "Ce que chaque VM a et ce qui lui manque. Seules les sauvegardes et la "
 "redondance qui ne fonctionnent pas sont des lacunes : le reste est un choix."
 
-#: computes/templates/computes/cover.html:15
+#: computes/templates/computes/cover.html:16
 #: instances/templates/dashboard.html:164
 #: vmbackups/templates/vmbackups/index.html:36
 msgid "Show"
 msgstr "Afficher"
 
-#: computes/templates/computes/cover.html:16
+#: computes/templates/computes/cover.html:17
 #: instances/templates/instances/vm_list.html:77
 #, python-format
 msgid "%%(count)s chosen"
 msgstr "%%(count)s choisies"
 
-#: computes/templates/computes/cover.html:19
+#: computes/templates/computes/cover.html:20
 msgid "Choose all"
 msgstr "Tout choisir"
 
-#: computes/templates/computes/cover.html:23
+#: computes/templates/computes/cover.html:24
 #: vmbackups/templates/vmbackups/state.html:1
 msgid "Why?"
 msgstr "Pourquoi ?"
 
-#: computes/templates/computes/cover.html:25
+#: computes/templates/computes/cover.html:26
+#: computes/templates/computes/pool_vms.html:13
 msgid "None."
 msgstr "Aucune."
 
-#: computes/templates/computes/cover.html:25
+#: computes/templates/computes/cover.html:26
 #: computes/templates/computes/plan_body.html:33
 #: computes/templates/computes/redundancy_vms.html:5
 msgid "No virtual machines."
 msgstr "Aucune machine virtuelle."
 
 #: computes/templates/computes/cover_add.html:9
+#: computes/templates/computes/pool.html:32
+#: computes/templates/computes/pool_vms.html:8
 #: computes/templates/computes/redundancy_host.html:7
 #: instances/templates/allinstances_index_grouped.html:40
 #: instances/templates/instances/level_row.html:11
@@ -7741,7 +7867,7 @@ msgstr "CPU logiques"
 #: computes/templates/computes/diagnostics.html:36
 #: computes/templates/computes/host_nav.html:15
 #: computes/templates/computes/host_nav.html:16
-#: computes/templates/computes/pool.html:29 computes/templates/overview.html:98
+#: computes/templates/computes/pool.html:36 computes/templates/overview.html:98
 #: computes/templates/overview.html:101 instances/forecast.py:32
 #: instances/templates/instance.html:110 instances/templates/instance.html:121
 #: instances/templates/instances/clone_tab.html:109
@@ -8155,7 +8281,7 @@ msgstr "Place dans l’inventaire"
 #: instances/export.py:69 instances/export.py:106 instances/forecast.py:478
 #: instances/rules.py:204 instances/templates/instances/usage_report.html:22
 #: instances/usage_report.py:309 instances/workspace.py:155
-#: instances/workspace.py:484 templates/health_filters.html:18
+#: instances/workspace.py:487 templates/health_filters.html:18
 #: templates/placement.html:57 templates/placement.html:74
 msgid "Organization"
 msgstr "Organisation"
@@ -8163,7 +8289,7 @@ msgstr "Organisation"
 #: computes/templates/computes/form.html:47 computes/views.py:283
 #: instances/export.py:69 instances/export.py:106 instances/forecast.py:478
 #: instances/usage_report.py:309 instances/workspace.py:156
-#: instances/workspace.py:484 templates/placement.html:3
+#: instances/workspace.py:487 templates/placement.html:3
 #: templates/placement.html:58 templates/placement.html:74
 msgid "Site"
 msgstr "Site"
@@ -8418,7 +8544,7 @@ msgstr "La même que celle du panneau"
 #: instances/templates/instances/disk_devices.html:144
 #: instances/templates/instances/edit_instance_volume.html:31
 #: instances/templates/vm_busy.html:16 storages/upload.py:365
-#: storages/views.py:221
+#: storages/views.py:222
 msgid "Read-only"
 msgstr "Lecture seule"
 
@@ -8519,7 +8645,7 @@ msgstr "Secrets"
 msgid "Devices"
 msgstr "Périphériques"
 
-#: computes/templates/computes/host_nav.html:24 templates/fleet_context.html:21
+#: computes/templates/computes/host_nav.html:24 templates/fleet_context.html:20
 #: templates/health_rules.html:24 vmbackups/templates/vmbackups/index.html:75
 msgid "More"
 msgstr "Plus"
@@ -8754,8 +8880,9 @@ msgid "Available"
 msgstr "Disponible"
 
 #: computes/templates/computes/live_sample.html:21
-#: computes/templates/computes/pool.html:23
-#: computes/templates/computes/pool.html:27 templates/forecast_pool.html:10
+#: computes/templates/computes/pool.html:24
+#: computes/templates/computes/pool.html:28
+#: computes/templates/computes/what_if.html:11 templates/forecast_pool.html:10
 msgid "Free"
 msgstr "Libre"
 
@@ -8897,25 +9024,25 @@ msgstr "Enregistrer la règle"
 msgid "Add rule"
 msgstr "Ajouter une règle"
 
-#: computes/templates/computes/plan.html:6
+#: computes/templates/computes/plan.html:5
 #: storages/templates/create_stg_vol_block.html:108
 #: storages/templates/storage.html:176
 msgid "Download"
 msgstr "Télécharger"
 
-#: computes/templates/computes/plan.html:7
+#: computes/templates/computes/plan.html:6
 #: computes/templates/computes/plan_mail.html:3
 #: computes/templates/computes/plan_mail.html:4
 #: computes/templates/computes/plan_mail.html:5
 msgid "Recovery plan by e-mail"
 msgstr "Plan de reprise par e-mail"
 
-#: computes/templates/computes/plan.html:8
+#: computes/templates/computes/plan.html:7
 #: instances/templates/instances/usage_report.html:14
 msgid "Print"
 msgstr "Imprimer"
 
-#: computes/templates/computes/plan.html:10
+#: computes/templates/computes/plan.html:11
 msgid ""
 "Print it, or keep the file where you reach it without these hosts: when they "
 "are down, the panel may be too. Print it anew when hosts, VMs or backups have"
@@ -8926,16 +9053,16 @@ msgstr ""
 "les hôtes, les VM ou les sauvegardes ont changé. Il ne contient aucun mot de "
 "passe."
 
-#: computes/templates/computes/plan.html:10
+#: computes/templates/computes/plan.html:11
 msgid "Or have it mailed to you each month and after a change."
 msgstr "Ou recevez-le par e-mail chaque mois et après un changement."
 
-#: computes/templates/computes/plan.html:10
+#: computes/templates/computes/plan.html:11
 #: computes/templates/computes/plan_mail.html:9
 msgid "The last one was not sent:"
 msgstr "Le dernier n'a pas été envoyé :"
 
-#: computes/templates/computes/plan.html:11
+#: computes/templates/computes/plan.html:12
 #: computes/templates/computes/plan_file.html:5
 #, python-format
 msgid "As of %(at)s, from %(panel)s"
@@ -9124,17 +9251,14 @@ msgstr "Dernier envoi %(at)s"
 msgid "Save and send now"
 msgstr "Enregistrer et envoyer maintenant"
 
-#: computes/templates/computes/pool.html:3
 #: computes/templates/computes/pool.html:5
-#: computes/templates/computes/pool.html:8
-#: computes/templates/computes/pool_settings.html:3
-#: computes/templates/computes/pool_settings.html:4
-#: computes/templates/computes/pool_settings.html:5
-#: templates/attention_row.html:91
-msgid "Resource pool"
-msgstr "Pool de ressources"
+#: computes/templates/computes/what_if.html:3
+#: computes/templates/computes/what_if.html:4
+#: computes/templates/computes/what_if.html:5
+msgid "What if"
+msgstr "Et si"
 
-#: computes/templates/computes/pool.html:9
+#: computes/templates/computes/pool.html:10
 msgid ""
 "One account of the cluster. VMs, redundancy groups and the hosts themselves "
 "all take from it, and what is left is free."
@@ -9142,11 +9266,11 @@ msgstr ""
 "Un seul compte pour le cluster. Les VM, les groupes de redondance et les "
 "hôtes eux-mêmes y puisent, et ce qui reste est libre."
 
-#: computes/templates/computes/pool.html:11
+#: computes/templates/computes/pool.html:12
 msgid "More is given away than there is"
 msgstr "On a attribué plus qu'il n'y a"
 
-#: computes/templates/computes/pool.html:12
+#: computes/templates/computes/pool.html:13
 msgid ""
 "Once this is put right, let the pool refuse what does not fit, so that it "
 "stays right."
@@ -9154,114 +9278,176 @@ msgstr ""
 "Une fois cela corrigé, laissez le pool refuser ce qui ne tient pas, pour que "
 "cela reste juste."
 
-#: computes/templates/computes/pool.html:13
+#: computes/templates/computes/pool.html:14
 msgid "These hosts do not answer and are not counted:"
 msgstr "Ces hôtes ne répondent pas et ne sont pas comptés :"
 
-#: computes/templates/computes/pool.html:16
+#: computes/templates/computes/pool.html:17
 #, python-format
 msgid "free of %(size)s"
 msgstr "libres sur %(size)s"
 
-#: computes/templates/computes/pool.html:18
-#: computes/templates/computes/pool.html:21
-msgid "VMs that are on"
-msgstr "VM en marche"
-
-#: computes/templates/computes/pool.html:18
-#: computes/templates/computes/pool.html:21
-msgid "VMs that are off"
-msgstr "VM arrêtées"
-
-#: computes/templates/computes/pool.html:18
-#: computes/templates/computes/pool.html:21
+#: computes/templates/computes/pool.html:19
+#: computes/templates/computes/pool.html:22
 msgid "not counted"
 msgstr "non comptées"
 
-#: computes/templates/computes/pool.html:18
-msgid "Kept for redundancy"
-msgstr "Gardé pour la redondance"
-
-#: computes/templates/computes/pool.html:18
+#: computes/templates/computes/pool.html:19
 msgid "Left to the hosts"
 msgstr "Laissé aux hôtes"
 
-#: computes/templates/computes/pool.html:19 instances/forecast.py:32
+#: computes/templates/computes/pool.html:19
+#: computes/templates/computes/pool.html:23
+#, python-format
+msgid "As it went lately, full in %(counter)s day: %(day)s"
+msgid_plural "As it went lately, full in %(counter)s days: %(day)s"
+msgstr[0] "Au rythme récent, plein dans %(counter)s jour : %(day)s"
+msgstr[1] "Au rythme récent, plein dans %(counter)s jours : %(day)s"
+
+#: computes/templates/computes/pool.html:19
+#: computes/templates/computes/pool.html:23
+msgid "As it went lately, it does not fill up."
+msgstr "Au rythme récent, il ne se remplit pas."
+
+#: computes/templates/computes/pool.html:19
+#: computes/templates/computes/pool.html:23
+#, python-format
+msgid "When it is full is told after a week; watched for %(counter)s day."
+msgid_plural ""
+"When it is full is told after a week; watched for %(counter)s days."
+msgstr[0] ""
+"La date où il sera plein est donnée après une semaine ; observé depuis "
+"%(counter)s jour."
+msgstr[1] ""
+"La date où il sera plein est donnée après une semaine ; observé depuis "
+"%(counter)s jours."
+
+#: computes/templates/computes/pool.html:20 instances/forecast.py:32
 #: instances/usage_report.py:310
 msgid "Processors"
 msgstr "Processeurs"
 
-#: computes/templates/computes/pool.html:19
+#: computes/templates/computes/pool.html:20
 #, python-format
 msgid "vCPUs free of %(limit)s"
 msgstr "vCPU libres sur %(limit)s"
 
-#: computes/templates/computes/pool.html:20
+#: computes/templates/computes/pool.html:21
 msgid "Not limited."
 msgstr "Sans limite."
 
-#: computes/templates/computes/pool.html:22
+#: computes/templates/computes/pool.html:23
 #, python-format
 msgid "%(cores)s processors, %(ratio)s vCPUs allowed for each"
 msgstr "%(cores)s processeurs, %(ratio)s vCPU autorisés pour chacun"
 
-#: computes/templates/computes/pool.html:23
-#: computes/templates/computes/pool.html:27 instances/models.py:997
+#: computes/templates/computes/pool.html:24
+#: computes/templates/computes/pool.html:28 instances/models.py:997
 #: virtsecrets/templates/secrets.html:28
 msgid "Kept"
 msgstr "Conservation"
 
-#: computes/templates/computes/pool.html:24
+#: computes/templates/computes/pool.html:25
 msgid "In maintenance: not in the sum"
 msgstr "En maintenance : pas dans la somme"
 
-#: computes/templates/computes/pool.html:24
+#: computes/templates/computes/pool.html:25
 msgid "Stands by: not in the sum"
 msgstr "En attente : pas dans la somme"
 
-#: computes/templates/computes/pool.html:24
+#: computes/templates/computes/pool.html:25
 msgid "In no redundancy group"
 msgstr "Dans aucun groupe de redondance"
 
-#: computes/templates/computes/pool.html:26
+#: computes/templates/computes/pool.html:27
 #, python-format
 msgid "%(on)s of %(size)s, %(count)s VMs on"
 msgstr "%(on)s sur %(size)s, %(count)s VM en marche"
 
-#: computes/templates/computes/pool.html:26
+#: computes/templates/computes/pool.html:27
 #, python-format
 msgid "%(count)s off"
 msgstr "%(count)s arrêtées"
 
 #: computes/templates/computes/pool.html:30
+msgid "Give a VM group a share, so that it cannot take the room of the others."
+msgstr ""
+"Donnez une part à un groupe de VM, pour qu'il ne prenne pas la place des "
+"autres."
+
+#: computes/templates/computes/pool.html:30
+#: computes/templates/computes/pool.html:35
+#: computes/templates/computes/pool_share.html:3
+#: computes/templates/computes/pool_share.html:4
+#: computes/templates/computes/pool_share.html:5
+msgid "Share of a VM group"
+msgstr "Part d'un groupe de VM"
+
+#: computes/templates/computes/pool.html:30
+msgid "Share"
+msgstr "Part"
+
 #: computes/templates/computes/pool.html:32
+msgid "More than its share"
+msgstr "Plus que sa part"
+
+#: computes/templates/computes/pool.html:33
+#: computes/templates/computes/redundancy_host.html:5
+#, python-format
+msgid "%(used)s of %(size)s"
+msgstr "%(used)s sur %(size)s"
+
+#: computes/templates/computes/pool.html:33
+msgid "not limited"
+msgstr "sans limite"
+
+#: computes/templates/computes/pool.html:37
+#: computes/templates/computes/pool.html:39
 msgid "Used and promised"
 msgstr "Utilisé et promis"
 
-#: computes/templates/computes/pool.html:30
-#: computes/templates/computes/pool.html:32
+#: computes/templates/computes/pool.html:37
+#: computes/templates/computes/pool.html:39
 msgid "Holds"
 msgstr "Contient"
 
-#: computes/templates/computes/pool.html:32
+#: computes/templates/computes/pool.html:39
 #, python-format
 msgid "%(used)s used, its disks may grow to %(promised)s"
 msgstr "%(used)s utilisés, ses disques peuvent atteindre %(promised)s"
 
-#: computes/templates/computes/pool.html:33
+#: computes/templates/computes/pool.html:39
+#, python-format
+msgid "full on %(day)s as it went lately"
+msgstr "plein le %(day)s au rythme récent"
+
+#: computes/templates/computes/pool.html:40
+#, python-format
+msgid "As of %(at)s."
+msgstr "Au %(at)s."
+
+#: computes/templates/computes/pool.html:40
 #, python-format
 msgid ""
-"As of %(at)s. Disks grow as they are written to, so storage is told of and "
-"never refused."
+"New disks are refused once those of a pool may grow to more than "
+"%(percent)s%% of it."
 msgstr ""
-"Au %(at)s. Les disques grandissent quand on y écrit : le stockage est donc "
-"signalé et jamais refusé."
+"Les nouveaux disques sont refusés dès que ceux d'un pool peuvent dépasser "
+"%(percent)s%% de sa capacité."
 
-#: computes/templates/computes/pool.html:34
+#: computes/templates/computes/pool.html:40
+msgid ""
+"Disks grow as they are written to. New ones are not refused, unless you say "
+"so under Edit."
+msgstr ""
+"Les disques grandissent quand on y écrit. Les nouveaux ne sont pas refusés, "
+"sauf si vous le demandez sous Modifier."
+
+#: computes/templates/computes/pool.html:41
 msgid "The worker reads the storage pools within half an hour."
 msgstr "Le worker lit les pools de stockage dans la demi-heure."
 
-#: computes/templates/computes/pool.html:35
+#: computes/templates/computes/pool.html:42
 msgid ""
 "Each VM counts with the most memory and vCPUs it may take. A redundancy group"
 " that always keeps room takes what its VMs would need on the other hosts, "
@@ -9271,7 +9457,7 @@ msgstr ""
 "Un groupe de redondance qui garde toujours de la place prend ce que ses VM "
 "demanderaient sur les autres hôtes, quel que soit l'hôte perdu."
 
-#: computes/templates/computes/pool.html:35
+#: computes/templates/computes/pool.html:42
 msgid ""
 "When the pool refuses, it does so everywhere: a new VM, a clone, an import, a"
 " restore, a start, a move and more memory or vCPUs. Making a VM redundant, by"
@@ -9283,7 +9469,7 @@ msgstr ""
 "mémoire ou de vCPU. Rendre une VM redondante, seule ou par une règle, une "
 "étiquette ou un groupe de VM, est refusé là où le groupe perdrait sa place."
 
-#: computes/templates/computes/pool.html:35
+#: computes/templates/computes/pool.html:42
 msgid ""
 "What is done past the panel, as with virsh, cannot be refused. It is counted,"
 " and told of here and in Health."
@@ -9314,15 +9500,15 @@ msgstr "total"
 msgid "Capacity unavailable"
 msgstr "Capacité indisponible"
 
-#: computes/templates/computes/pool_settings.html:8
+#: computes/templates/computes/pool_fields.html:2
 msgid "When there is not enough"
 msgstr "Quand il n'y a pas assez"
 
-#: computes/templates/computes/pool_settings.html:9
+#: computes/templates/computes/pool_fields.html:3
 msgid "Memory left to each host"
 msgstr "Mémoire laissée à chaque hôte"
 
-#: computes/templates/computes/pool_settings.html:9
+#: computes/templates/computes/pool_fields.html:3
 msgid ""
 "For the host's own system and what each VM takes besides its memory. 4 GiB "
 "and more for a host with many VMs."
@@ -9330,17 +9516,83 @@ msgstr ""
 "Pour le système de l'hôte et ce que chaque VM prend en plus de sa mémoire. 4 "
 "Gio et plus pour un hôte avec beaucoup de VM."
 
-#: computes/templates/computes/pool_settings.html:10
+#: computes/templates/computes/pool_fields.html:4
 msgid "vCPUs for each processor"
 msgstr "vCPU par processeur"
 
-#: computes/templates/computes/pool_settings.html:10
+#: computes/templates/computes/pool_fields.html:4
 msgid ""
 "VMs seldom use all their vCPUs at once, so a processor can serve several. 0: "
 "not limited."
 msgstr ""
 "Les VM utilisent rarement tous leurs vCPU à la fois : un processeur peut donc"
 " en servir plusieurs. 0 : sans limite."
+
+#: computes/templates/computes/pool_fields.html:5
+msgid "Disks may grow to"
+msgstr "Les disques peuvent atteindre"
+
+#: computes/templates/computes/pool_fields.html:5
+msgid ""
+"Of what a storage pool holds, if all its disks filled up. A new disk beyond "
+"that is refused. 150 is usual; 0: never refused."
+msgstr ""
+"De la capacité d'un pool de stockage, si tous ses disques se remplissaient. "
+"Un nouveau disque au-delà est refusé. 150 est courant ; 0 : jamais refusé."
+
+#: computes/templates/computes/pool_share.html:7
+#, python-format
+msgid ""
+"The most that the VMs of a group, on or off, may have of %(name)s. Groups "
+"inside it count with it."
+msgstr ""
+"Le maximum que les VM d'un groupe, en marche ou arrêtées, peuvent avoir de "
+"%(name)s. Les groupes qu'il contient comptent avec lui."
+
+#: computes/templates/computes/pool_share.html:8
+msgid "The cluster has no VM group yet."
+msgstr "Le cluster n'a pas encore de groupe de VM."
+
+#: computes/templates/computes/pool_share.html:12
+msgid "0: not limited."
+msgstr "0 : sans limite."
+
+#: computes/templates/computes/pool_share.html:13
+msgid "Remove the share"
+msgstr "Supprimer la part"
+
+#: computes/templates/computes/pool_vms.html:7
+msgid ""
+"These VMs start on other hosts when their own is lost, so the others must "
+"have this much left:"
+msgstr ""
+"Ces VM démarrent sur d'autres hôtes quand le leur est perdu ; il doit donc "
+"rester ceci aux autres :"
+
+#: computes/templates/computes/pool_vms.html:8
+#, python-format
+msgid "If %(name)s is lost"
+msgstr "Si %(name)s est perdu"
+
+#: computes/templates/computes/pool_vms.html:9
+msgid ""
+"It is only kept where a redundancy group always keeps room, and only for one "
+"host or side at a time: the same room serves whichever is lost."
+msgstr ""
+"La place n'est gardée que là où un groupe de redondance en garde toujours, et"
+" pour un seul hôte ou côté à la fois : la même place sert, quel que soit "
+"celui qui est perdu."
+
+#: computes/templates/computes/pool_vms.html:11
+#: instances/templates/instances/resize_tab.html:40
+msgid "off"
+msgstr "désactivé"
+
+#: computes/templates/computes/pool_vms.html:12
+#: instances/templates/instances/usage_report.html:30
+#: instances/usage_report.py:310
+msgid "Total"
+msgstr "Total"
 
 #: computes/templates/computes/power.html:6
 msgid "The host's power is being changed."
@@ -9397,7 +9649,7 @@ msgstr ""
 "Arrêter l’hôte ? Le panneau n’a pas d’identifiants BMC pour lui : quelqu’un "
 "devra le rallumer à la main."
 
-#: computes/templates/computes/power.html:14 instances/jobs.py:1994
+#: computes/templates/computes/power.html:14 instances/jobs.py:2001
 #: instances/templates/instance_actions.html:29
 #: instances/templates/instances/power_tab.html:22
 #: instances/templates/instances/scheduled.html:12
@@ -9776,11 +10028,6 @@ msgstr ""
 "chaque hôte perdu."
 
 #: computes/templates/computes/redundancy_host.html:5
-#, python-format
-msgid "%(used)s of %(size)s"
-msgstr "%(used)s sur %(size)s"
-
-#: computes/templates/computes/redundancy_host.html:5
 #: computes/templates/computes/round.html:34 instances/attention.py:137
 #: instances/templates/instances/service_state.html:1
 #: power/templates/power/practice.html:16
@@ -9919,22 +10166,6 @@ msgstr ""
 #: computes/templates/computes/redundancy_vms.html:6
 msgid "Place the hosts first, then their VMs are listed here."
 msgstr "Placez d'abord les hôtes, leurs VM figureront ensuite ici."
-
-#: computes/templates/computes/reserve.html:2
-msgid "Incomplete data"
-msgstr "Données incomplètes"
-
-#: computes/templates/computes/reserve.html:3
-msgid "Needs two eligible hosts"
-msgstr "Nécessite deux hôtes admissibles"
-
-#: computes/templates/computes/reserve.html:5
-msgid "Fits"
-msgstr "Suffisant"
-
-#: computes/templates/computes/reserve.html:5
-msgid "Shortfall"
-msgstr "Insuffisant"
 
 #: computes/templates/computes/round.html:3
 #: computes/templates/computes/round.html:8 computes/templates/overview.html:33
@@ -10223,6 +10454,65 @@ msgstr "utilisé"
 msgid "Usage unavailable"
 msgstr "Utilisation indisponible"
 
+#: computes/templates/computes/what_if.html:7
+msgid "Try more VMs, another host or one host less. Nothing is changed."
+msgstr ""
+"Essayez plus de VM, un autre hôte ou un hôte de moins. Rien n'est changé."
+
+#: computes/templates/computes/what_if.html:9
+msgid "Nothing was asked."
+msgstr "Rien n'a été demandé."
+
+#: computes/templates/computes/what_if.html:11
+#: instances/templates/instances/history.html:16
+#: instances/templates/instances/history.html:19
+msgid "Then"
+msgstr "Alors"
+
+#: computes/templates/computes/what_if.html:15
+msgid "New VMs"
+msgstr "Nouvelles VM"
+
+#: computes/templates/computes/what_if.html:16
+#: computes/templates/computes/what_if.html:21
+msgid "How many"
+msgstr "Combien"
+
+#: computes/templates/computes/what_if.html:17 instances/own_vm.py:95
+msgid "Memory (GiB)"
+msgstr "Mémoire (Gio)"
+
+#: computes/templates/computes/what_if.html:20
+msgid "New hosts"
+msgstr "Nouveaux hôtes"
+
+#: computes/templates/computes/what_if.html:22
+msgid "Of the same size as"
+msgstr "De la même taille que"
+
+#: computes/templates/computes/what_if.html:23
+msgid "Without the host"
+msgstr "Sans l'hôte"
+
+#: computes/templates/computes/what_if.html:23
+msgid "All stay"
+msgstr "Tous restent"
+
+#: computes/templates/computes/what_if.html:24
+msgid "Try"
+msgstr "Essayer"
+
+#: computes/templates/computes/what_if.html:25
+msgid ""
+"New VMs go where the most memory is left, not on hosts that stand by. A new "
+"host is in the redundancy group of the one it is like. Placement rules hold "
+"for the VMs there are, not for new ones."
+msgstr ""
+"Les nouvelles VM vont là où il reste le plus de mémoire, pas sur les hôtes en"
+" attente. Un nouvel hôte est dans le groupe de redondance de celui auquel il "
+"ressemble. Les règles de placement valent pour les VM existantes, pas pour "
+"les nouvelles."
+
 #: computes/templates/overview.html:19
 msgid ""
 "Maintenance requested: the host cannot be read, so whether its VMs still run "
@@ -10481,22 +10771,22 @@ msgstr "Saisissez une adresse IP ou un nom d’hôte, sans schéma ni port"
 msgid "The host did not answer within %(seconds)s seconds"
 msgstr "L’hôte n’a pas répondu en %(seconds)s secondes"
 
-#: computes/views.py:355
+#: computes/views.py:354
 #, python-format
 msgid "no active network %(names)s"
 msgstr "aucun réseau actif %(names)s"
 
-#: computes/views.py:357
+#: computes/views.py:356
 #, python-format
 msgid "no network filter %(names)s"
 msgstr "aucun filtre réseau %(names)s"
 
-#: computes/views.py:359
+#: computes/views.py:358
 #, python-format
 msgid "network filter %(names)s with other rules"
 msgstr "filtre réseau %(names)s avec d’autres règles"
 
-#: computes/views.py:363
+#: computes/views.py:362
 #, python-format
 msgid "no secret %(names)s"
 msgstr "aucun secret %(names)s"
@@ -10553,6 +10843,55 @@ msgstr ""
 "Ses VM continuent de fonctionner sur l’hôte et quittent le panneau. Leurs "
 "propriétaires sont conservés %(days)s jours et reviennent si l’hôte est "
 "ajouté de nouveau."
+
+#: computes/what_if.py:118
+#, python-format
+msgid "New host %(number)s"
+msgstr "Nouvel hôte %(number)s"
+
+#: computes/what_if.py:123
+#, python-format
+msgid "Without %(host)s, %(count)s of its %(all)s redundant VMs find no room."
+msgstr ""
+"Sans %(host)s, %(count)s de ses %(all)s VM redondantes ne trouvent pas de "
+"place."
+
+#: computes/what_if.py:124
+#, python-format
+msgid ""
+"Without %(host)s, its redundant VMs all start on other hosts. Those that are "
+"not redundant stay off."
+msgstr ""
+"Sans %(host)s, ses VM redondantes démarrent toutes sur d'autres hôtes. Celles"
+" qui ne sont pas redondantes restent arrêtées."
+
+#: computes/what_if.py:128
+#, python-format
+msgid "All %(count)s new VMs fit: %(where)s."
+msgstr "Les %(count)s nouvelles VM tiennent toutes : %(where)s."
+
+#: computes/what_if.py:129
+#, python-format
+msgid "%(fits)s of %(count)s new VMs fit: %(where)s."
+msgstr "%(fits)s des %(count)s nouvelles VM tiennent : %(where)s."
+
+#: computes/what_if.py:129
+msgid "Not one of the new VMs fits."
+msgstr "Aucune des nouvelles VM ne tient."
+
+#: computes/what_if.py:132
+#, python-format
+msgid ""
+"If one host is lost then, the redundant VMs of these do not all fit on the "
+"others: %(hosts)s."
+msgstr ""
+"Si un hôte est alors perdu, les VM redondantes de ceux-ci ne tiennent pas "
+"toutes sur les autres : %(hosts)s."
+
+#: computes/what_if.py:133
+msgid "Whichever host is lost then, its redundant VMs fit on the others."
+msgstr ""
+"Quel que soit l'hôte alors perdu, ses VM redondantes tiennent sur les autres."
 
 #: console/refusals.py:6
 msgid "The serial console is turned off on this server"
@@ -10997,7 +11336,7 @@ msgid "Over: %(subject)s"
 msgstr "Terminé : %(subject)s"
 
 #: instances/api/viewsets.py:152 instances/api/viewsets.py:170
-#: instances/jobs.py:1978 instances/views/hardware.py:191
+#: instances/jobs.py:1985 instances/views/hardware.py:191
 #: instances/views/hardware.py:392 instances/views/power.py:25
 #: instances/views/power.py:49
 msgid "Templates cannot be started."
@@ -11212,10 +11551,6 @@ msgstr "Aucune VM actuellement."
 #: instances/chosen.py:175
 msgid "Which VMs"
 msgstr "Quelles VM"
-
-#: instances/chosen.py:181
-msgid "VM groups"
-msgstr "Groupes de VM"
 
 #: instances/chosen.py:182
 msgid ""
@@ -11857,7 +12192,7 @@ msgstr "Saisissez un nombre de %(least)s à %(most)s"
 msgid "Wait for the current VM job to finish."
 msgstr "Attendez la fin de la tâche en cours de la VM."
 
-#: instances/fixes.py:359 instances/jobs.py:2048 instances/remediation.py:61
+#: instances/fixes.py:359 instances/jobs.py:2055 instances/remediation.py:61
 msgid "A VM that exists only while it runs has no settings to change."
 msgstr ""
 "Une VM qui n’existe que pendant son exécution n’a aucun paramètre à modifier."
@@ -12359,7 +12694,7 @@ msgstr "Choisissez le nom du clone dans la liste des noms libres"
 msgid "%(quota)s: cannot create '%(clone_name)s'."
 msgstr "%(quota)s : impossible de créer '%(clone_name)s'."
 
-#: instances/jobs.py:230 instances/jobs.py:698 vmbackups/jobs.py:1044
+#: instances/jobs.py:230 instances/jobs.py:703 vmbackups/jobs.py:1044
 #, python-format
 msgid "A VM named '%(clone_name)s' already exists"
 msgstr "Une VM nommée '%(clone_name)s' existe déjà"
@@ -12526,21 +12861,21 @@ msgstr ""
 msgid "Clone VM"
 msgstr "Cloner la VM"
 
-#: instances/jobs.py:673 instances/jobs.py:1085
+#: instances/jobs.py:673 instances/jobs.py:1092
 msgid "The VM group is no longer available on this host."
 msgstr "Le groupe de VM n’est plus disponible sur cet hôte."
 
-#: instances/jobs.py:708 instances/jobs.py:715 instances/jobs.py:1253
-#: vmbackups/jobs.py:478 vmbackups/jobs.py:1215 vmbackups/jobs.py:1471
-#: vmbackups/jobs.py:1671 vmbackups/jobs.py:1847
+#: instances/jobs.py:713 instances/jobs.py:720 instances/jobs.py:1260
+#: vmbackups/jobs.py:478 vmbackups/jobs.py:1216 vmbackups/jobs.py:1472
+#: vmbackups/jobs.py:1672 vmbackups/jobs.py:1848
 msgid "Copying disks"
 msgstr "Copie des disques"
 
-#: instances/jobs.py:767 vmbackups/jobs.py:576
+#: instances/jobs.py:772 vmbackups/jobs.py:576
 msgid "libvirt has no result of the copy"
 msgstr "libvirt n’a aucun résultat de la copie"
 
-#: instances/jobs.py:778
+#: instances/jobs.py:783
 #, python-format
 msgid ""
 "The copy failed: %(error)s. The guest's file systems could not be thawed "
@@ -12549,11 +12884,11 @@ msgstr ""
 "La copie a échoué : %(error)s. Les systèmes de fichiers de l’invité n’ont pas"
 " pu être dégelés (%(thaw)s) ; dégelez-les avec : virsh domfsthaw %(vm)s"
 
-#: instances/jobs.py:781 instances/jobs.py:873 vmbackups/jobs.py:588
+#: instances/jobs.py:786 instances/jobs.py:878 vmbackups/jobs.py:588
 msgid "The copy failed"
 msgstr "La copie a échoué"
 
-#: instances/jobs.py:808
+#: instances/jobs.py:813
 #, python-format
 msgid ""
 "The VM is no longer on the host the job ran on; check these volumes, then "
@@ -12562,7 +12897,7 @@ msgstr ""
 "La VM n’est plus sur l’hôte où la tâche s’est exécutée ; vérifiez ces "
 "volumes, puis résolvez cette tâche : %(volumes)s"
 
-#: instances/jobs.py:849
+#: instances/jobs.py:854
 #, python-format
 msgid ""
 "A volume of the clone was being created; check these volumes, then resolve "
@@ -12571,15 +12906,15 @@ msgstr ""
 "Un volume du clone était en cours de création ; vérifiez ces volumes, puis "
 "résolvez cette tâche : %(volumes)s"
 
-#: instances/jobs.py:853 vmbackups/jobs.py:630 vmbackups/jobs.py:1537
+#: instances/jobs.py:858 vmbackups/jobs.py:630 vmbackups/jobs.py:1538
 msgid "The job stopped before the copy started"
 msgstr "La tâche s’est arrêtée avant le début de la copie"
 
-#: instances/jobs.py:860 vmbackups/jobs.py:678
+#: instances/jobs.py:865 vmbackups/jobs.py:678
 msgid "libvirt is still copying the disks"
 msgstr "libvirt copie encore les disques"
 
-#: instances/jobs.py:863
+#: instances/jobs.py:868
 #, python-format
 msgid ""
 "Another backup runs on the VM; check these volumes, then resolve this job: "
@@ -12588,7 +12923,7 @@ msgstr ""
 "Une autre sauvegarde est en cours sur la VM ; vérifiez ces volumes, puis "
 "résolvez cette tâche : %(volumes)s"
 
-#: instances/jobs.py:868
+#: instances/jobs.py:873
 #, python-format
 msgid ""
 "libvirt has no result of the copy; check these volumes, then resolve this "
@@ -12597,7 +12932,7 @@ msgstr ""
 "libvirt n’a aucun résultat de la copie ; vérifiez ces volumes, puis résolvez "
 "cette tâche : %(volumes)s"
 
-#: instances/jobs.py:880
+#: instances/jobs.py:885
 #, python-format
 msgid ""
 "The disks were copied, but the clone could not be defined: %(error)s; check "
@@ -12606,71 +12941,71 @@ msgstr ""
 "Les disques ont été copiés, mais le clone n’a pas pu être défini : %(error)s "
 "; vérifiez ces volumes, puis résolvez cette tâche : %(volumes)s"
 
-#: instances/jobs.py:893
+#: instances/jobs.py:898
 msgid "Use a hostname of up to 63 letters, digits or internal hyphens."
 msgstr ""
 "Utilisez un nom d’hôte de 63 lettres, chiffres ou tirets internes au plus."
 
-#: instances/jobs.py:900
+#: instances/jobs.py:905
 msgid "Choose one of your saved SSH keys."
 msgstr "Choisissez l’une de vos clés SSH enregistrées."
 
-#: instances/jobs.py:904
+#: instances/jobs.py:909
 msgid "The selected SSH key is no longer available."
 msgstr "La clé SSH sélectionnée n’est plus disponible."
 
-#: instances/jobs.py:921
+#: instances/jobs.py:926
 msgid "Select each import volume once and specify its device and bus."
 msgstr ""
 "Sélectionnez chaque volume à importer une seule fois et indiquez son "
 "périphérique et son bus."
 
-#: instances/jobs.py:923
+#: instances/jobs.py:928
 msgid "Copy disks only into a VM storage pool."
 msgstr "Copiez les disques uniquement dans un pool de stockage de VM."
 
-#: instances/jobs.py:927
+#: instances/jobs.py:932
 msgid "Choose a pool, volume, device and bus for each imported disk."
 msgstr ""
 "Choisissez un pool, un volume, un périphérique et un bus pour chaque disque "
 "importé."
 
-#: instances/jobs.py:929
+#: instances/jobs.py:934
 msgid "Backup and installation media cannot be imported as writable disks."
 msgstr ""
 "Les sauvegardes et supports d’installation ne peuvent pas être importés comme"
 " disques inscriptibles."
 
-#: instances/jobs.py:939
+#: instances/jobs.py:944
 msgid "An import volume is missing or selected twice."
 msgstr "Un volume à importer est manquant ou sélectionné deux fois."
 
-#: instances/jobs.py:948
+#: instances/jobs.py:953
 #, python-format
 msgid "These disks are already in use. Clone the VM instead. %(paths)s"
 msgstr "Ces disques sont déjà utilisés. Clonez plutôt la VM. %(paths)s"
 
-#: instances/jobs.py:972
+#: instances/jobs.py:977
 msgid "Choose up to 15 additional new disks."
 msgstr "Choisissez au plus 15 nouveaux disques supplémentaires."
 
-#: instances/jobs.py:978 instances/views/own_hardware.py:46
+#: instances/jobs.py:983 instances/views/own_hardware.py:46
 msgid "Enter a positive disk size in GiB."
 msgstr "Saisissez une taille de disque positive en GiB."
 
-#: instances/jobs.py:987
+#: instances/jobs.py:992
 msgid "Choose an ISO from this cluster’s media pool."
 msgstr "Choisissez une ISO du pool de médias de ce cluster."
 
-#: instances/jobs.py:990
+#: instances/jobs.py:995
 msgid "Select an ISO image and a CD-ROM bus."
 msgstr "Sélectionnez une image ISO et un bus de CD-ROM."
 
-#: instances/jobs.py:993
+#: instances/jobs.py:998
 msgid "Choose an ISO from an active file pool."
 msgstr "Choisissez une ISO dans un pool de fichiers actif."
 
-#: instances/jobs.py:1004
+#: instances/jobs.py:1009
 msgid ""
 "A disk image of that name already exists: check the volumes or choose another"
 " VM name"
@@ -12678,29 +13013,29 @@ msgstr ""
 "Une image disque de ce nom existe déjà : vérifiez les volumes ou choisissez "
 "un autre nom de VM"
 
-#: instances/jobs.py:1012 instances/jobs.py:1148
+#: instances/jobs.py:1017 instances/jobs.py:1155
 msgid "Each network card needs a network"
 msgstr "Chaque carte réseau a besoin d’un réseau"
 
-#: instances/jobs.py:1014 vrtManager/backup.py:408
+#: instances/jobs.py:1019 vrtManager/backup.py:408
 #: vrtManager/instance/network.py:42
 #, python-format
 msgid "This host has no network %(name)s"
 msgstr "Cet hôte n’a pas de réseau %(name)s"
 
-#: instances/jobs.py:1017 instances/jobs.py:1019 vrtManager/backup.py:412
+#: instances/jobs.py:1022 instances/jobs.py:1024 vrtManager/backup.py:412
 #: vrtManager/instance/network.py:44
 #, python-format
 msgid "This host has no network filter %(name)s"
 msgstr "Cet hôte n’a pas de filtre réseau %(name)s"
 
-#: instances/jobs.py:1035
+#: instances/jobs.py:1040
 #, python-format
 msgid "MAC address %(mac)s is a NIC's of another VM on this host"
 msgstr ""
 "L’adresse MAC %(mac)s est celle d’une carte réseau d’une autre VM de cet hôte"
 
-#: instances/jobs.py:1044
+#: instances/jobs.py:1049
 #, python-format
 msgid ""
 "Disk cache %(cache)s does not go with disk I/O native, which Settings set: "
@@ -12709,74 +13044,74 @@ msgstr ""
 "Le cache disque %(cache)s est incompatible avec les E/S disque native "
 "définies dans les paramètres : choisissez none ou directsync"
 
-#: instances/jobs.py:1091 instances/templates/create_instance_w1.html:67
+#: instances/jobs.py:1098 instances/templates/create_instance_w1.html:67
 #: instances/templates/instances/wizard_controls.html:12
 msgid "Create VM"
 msgstr "Créer une VM"
 
-#: instances/jobs.py:1120 instances/jobs.py:1218 instances/jobs.py:1768
+#: instances/jobs.py:1127 instances/jobs.py:1225 instances/jobs.py:1775
 #: instances/views/creation.py:88
 msgid "A virtual machine with this name already exists"
 msgstr "Une machine virtuelle portant ce nom existe déjà"
 
-#: instances/jobs.py:1122 instances/jobs.py:1211
+#: instances/jobs.py:1129 instances/jobs.py:1218
 msgid "There is already a VM of that name"
 msgstr "Il existe déjà une VM de ce nom"
 
-#: instances/jobs.py:1125
+#: instances/jobs.py:1132
 msgid "First you need to create or select an image"
 msgstr "Vous devez d’abord créer ou sélectionner une image"
 
-#: instances/jobs.py:1127
+#: instances/jobs.py:1134
 msgid "Choose one disk source: a new disk, existing volumes or a template"
 msgstr ""
 "Choisissez une seule source de disque : un nouveau disque, des volumes "
 "existants ou un modèle"
 
-#: instances/jobs.py:1134 instances/jobs.py:1138 instances/jobs.py:1141
-#: instances/jobs.py:1144
+#: instances/jobs.py:1141 instances/jobs.py:1145 instances/jobs.py:1148
+#: instances/jobs.py:1151
 msgid "Invalid cache mode"
 msgstr "Mode de cache non valide"
 
-#: instances/jobs.py:1151 instances/jobs.py:1156
+#: instances/jobs.py:1158 instances/jobs.py:1163
 #, python-format
 msgid "A %(arch)s VM cannot have a %(model)s network card"
 msgstr "Une VM %(arch)s ne peut pas avoir de carte réseau %(model)s"
 
-#: instances/jobs.py:1154
+#: instances/jobs.py:1161
 #, python-format
 msgid "This host offers no CPU mode or model %(mode)s"
 msgstr "Cet hôte ne propose pas le mode ou modèle de CPU %(mode)s"
 
-#: instances/jobs.py:1158
+#: instances/jobs.py:1165
 #, python-format
 msgid "A CD-ROM cannot use the %(bus)s bus"
 msgstr "Un CD-ROM ne peut pas utiliser le bus %(bus)s"
 
-#: instances/jobs.py:1163
+#: instances/jobs.py:1170
 msgid "The cloud-init seed is read from a CD-ROM: choose its bus"
 msgstr "Les données cloud-init sont lues depuis un CD-ROM : choisissez son bus"
 
-#: instances/jobs.py:1166
+#: instances/jobs.py:1173
 msgid "The cloud-init seed needs a directory storage pool for the disk"
 msgstr ""
 "Les données cloud-init exigent un pool de stockage de type répertoire pour le"
 " disque"
 
-#: instances/jobs.py:1170
+#: instances/jobs.py:1177
 #, python-format
 msgid "This host offers no firmware %(firmware)s"
 msgstr "Cet hôte ne propose pas le firmware %(firmware)s"
 
-#: instances/jobs.py:1291
+#: instances/jobs.py:1298
 msgid "Writing the cloud-init seed"
 msgstr "Écriture des données cloud-init"
 
-#: instances/jobs.py:1303
+#: instances/jobs.py:1310
 msgid "Defining the VM"
 msgstr "Définition de la VM"
 
-#: instances/jobs.py:1349
+#: instances/jobs.py:1356
 #, python-format
 msgid ""
 "The panel failed unexpectedly; its log has the details. Remove these volumes "
@@ -12785,22 +13120,22 @@ msgstr ""
 "Le panneau a rencontré une erreur inattendue ; son journal en contient les "
 "détails. Supprimez ces volumes à la main : %(volumes)s"
 
-#: instances/jobs.py:1353
+#: instances/jobs.py:1360
 #, python-format
 msgid "%(error)s. Remove these volumes by hand: %(volumes)s"
 msgstr "%(error)s. Supprimez ces volumes à la main : %(volumes)s"
 
-#: instances/jobs.py:1384
+#: instances/jobs.py:1391
 #, python-format
 msgid "The VM is already on %(compute)s"
 msgstr "La VM est déjà sur %(compute)s"
 
-#: instances/jobs.py:1389
+#: instances/jobs.py:1396
 #, python-format
 msgid "%(compute)s is the VM's own host under another name"
 msgstr "%(compute)s est l’hôte même de la VM sous un autre nom"
 
-#: instances/jobs.py:1446
+#: instances/jobs.py:1453
 #, python-format
 msgid ""
 "The VM migrated, but autostart could not be set on the destination: %(error)s"
@@ -12808,124 +13143,124 @@ msgstr ""
 "La VM a migré, mais le démarrage automatique n’a pas pu être défini sur la "
 "destination : %(error)s"
 
-#: instances/jobs.py:1453
+#: instances/jobs.py:1460
 #, python-format
 msgid "The VM migrated, but its NVRAM file stays on the source: %(error)s"
 msgstr "La VM a migré, mais son fichier NVRAM reste sur la source : %(error)s"
 
-#: instances/jobs.py:1461
+#: instances/jobs.py:1468
 msgid "Migrate VM"
 msgstr "Migrer la VM"
 
-#: instances/jobs.py:1525
+#: instances/jobs.py:1532
 msgid "Migrating the VM"
 msgstr "Migration de la VM"
 
-#: instances/jobs.py:1574
+#: instances/jobs.py:1581
 msgid "libvirt is still migrating the VM"
 msgstr "libvirt migre encore la VM"
 
-#: instances/jobs.py:1586
+#: instances/jobs.py:1593
 msgid "The VM stayed on the source host"
 msgstr "La VM est restée sur l’hôte source"
 
-#: instances/jobs.py:1588
+#: instances/jobs.py:1595
 msgid ""
 "The VM is on both hosts or on neither; check them, then resolve this job."
 msgstr ""
 "La VM est sur les deux hôtes ou sur aucun ; vérifiez-les, puis résolvez cette"
 " tâche."
 
-#: instances/jobs.py:1609 instances/templates/instances/fixes_form.html:41
+#: instances/jobs.py:1616 instances/templates/instances/fixes_form.html:41
 msgid "Move disk"
 msgstr "Déplacer le disque"
 
-#: instances/jobs.py:1616
+#: instances/jobs.py:1623
 msgid "Choose a disk of the VM"
 msgstr "Choisissez un disque de la VM"
 
-#: instances/jobs.py:1641
+#: instances/jobs.py:1648
 msgid "Copying the disk"
 msgstr "Copie du disque"
 
-#: instances/jobs.py:1683
+#: instances/jobs.py:1690
 #, python-format
 msgid "Another block job runs on %(dev)s; check the VM"
 msgstr "Une autre tâche de bloc est en cours sur %(dev)s ; vérifiez la VM"
 
-#: instances/jobs.py:1689
+#: instances/jobs.py:1696
 #, python-format
 msgid "The disk stayed in %(path)s; remove %(dest)s if it is there"
 msgstr "Le disque est resté dans %(path)s ; supprimez %(dest)s s’il existe"
 
-#: instances/jobs.py:1691
+#: instances/jobs.py:1698
 #, python-format
 msgid "The definitions of %(dev)s name %(paths)s; check the VM"
 msgstr "Les définitions de %(dev)s indiquent %(paths)s ; vérifiez la VM"
 
-#: instances/jobs.py:1698
+#: instances/jobs.py:1705
 #, python-format
 msgid "Disk %(path)s was kept: a disk file that stays needs it"
 msgstr ""
 "Le disque %(path)s a été conservé : un fichier de disque qui reste en a "
 "besoin"
 
-#: instances/jobs.py:1699
+#: instances/jobs.py:1706
 #, python-format
 msgid "The VM is removed, but disk %(path)s was not deleted: %(err)s"
 msgstr "La VM est supprimée, mais le disque %(path)s ne l’a pas été : %(err)s"
 
-#: instances/jobs.py:1700
+#: instances/jobs.py:1707
 #, python-format
 msgid "Disk %(path)s is used by another VM and was kept"
 msgstr "Le disque %(path)s est utilisé par une autre VM et a été conservé"
 
-#: instances/jobs.py:1751 instances/templates/instances/settings_tab.html:432
+#: instances/jobs.py:1758 instances/templates/instances/settings_tab.html:432
 msgid "Rename VM"
 msgstr "Renommer la VM"
 
-#: instances/jobs.py:1756
+#: instances/jobs.py:1763
 msgid "Choose a valid VM name of up to 64 characters."
 msgstr "Choisissez un nom de VM valide de 64 caractères au plus."
 
-#: instances/jobs.py:1782
+#: instances/jobs.py:1789
 msgid "The VM changed after the rename was queued."
 msgstr "La VM a changé après la mise en file du renommage."
 
-#: instances/jobs.py:1787
+#: instances/jobs.py:1794
 msgid "Rename requires a powered-off VM without a saved state."
 msgstr "Le renommage exige une VM éteinte et sans état enregistré."
 
-#: instances/jobs.py:1788
+#: instances/jobs.py:1795
 msgid "Renaming VM"
 msgstr "Renommage de la VM"
 
-#: instances/jobs.py:1801
+#: instances/jobs.py:1808
 msgid "The new VM name could not be confirmed."
 msgstr "Le nouveau nom de la VM n’a pas pu être confirmé."
 
-#: instances/jobs.py:1813
+#: instances/jobs.py:1820
 msgid "Delete VM"
 msgstr "Supprimer la VM"
 
-#: instances/jobs.py:1846
+#: instances/jobs.py:1853
 msgid "The VM disks changed. Review the disk list again."
 msgstr ""
 "Les disques de la VM ont changé. Vérifiez de nouveau la liste des disques."
 
-#: instances/jobs.py:1856
+#: instances/jobs.py:1863
 msgid "Deleting the VM"
 msgstr "Suppression de la VM"
 
-#: instances/jobs.py:1874
+#: instances/jobs.py:1881
 msgid "The VM was not deleted; it may have been shut off"
 msgstr "La VM n’a pas été supprimée ; elle a peut-être été éteinte"
 
-#: instances/jobs.py:1946
+#: instances/jobs.py:1953
 msgid "The VM was not powered"
 msgstr "La VM n’a pas été mise sous tension"
 
-#: instances/jobs.py:1962 instances/templates/instance_actions.html:19
+#: instances/jobs.py:1969 instances/templates/instance_actions.html:19
 #: instances/templates/instance_actions.html:35
 #: instances/templates/instances/scheduled.html:12
 #: instances/templates/instances/scheduled.html:19
@@ -12938,11 +13273,11 @@ msgstr "La VM n’a pas été mise sous tension"
 msgid "Start"
 msgstr "Démarrer"
 
-#: instances/jobs.py:1980
+#: instances/jobs.py:1987
 msgid "The VM is not shut off"
 msgstr "La VM n’est pas éteinte"
 
-#: instances/jobs.py:2001
+#: instances/jobs.py:2008
 msgid ""
 "The VM was still running when the job was checked: its guest may still shut "
 "it down"
@@ -12950,16 +13285,16 @@ msgstr ""
 "La VM fonctionnait encore lors de la vérification de la tâche : son invité "
 "peut encore l’arrêter"
 
-#: instances/jobs.py:2038 instances/templates/instances/scheduled.html:12
+#: instances/jobs.py:2045 instances/templates/instances/scheduled.html:12
 #: instances/templates/instances/scheduled.html:19 logs/words.py:13
 msgid "Restart with the saved settings"
 msgstr "Redémarrer avec les paramètres enregistrés"
 
-#: instances/jobs.py:2056
+#: instances/jobs.py:2063
 msgid "Waiting for the guest to shut down"
 msgstr "En attente de l’arrêt de l’invité"
 
-#: instances/jobs.py:2066
+#: instances/jobs.py:2073
 #, python-format
 msgid ""
 "The guest did not shut down within %(minutes)s minutes. Nothing was forced; "
@@ -12968,42 +13303,42 @@ msgstr ""
 "L’invité ne s’est pas arrêté en %(minutes)s minutes. Rien n’a été forcé ; "
 "s’il s’arrête tout de même, démarrez la VM."
 
-#: instances/jobs.py:2081
+#: instances/jobs.py:2088
 msgid "The restart was not finished: check whether the VM runs"
 msgstr "Le redémarrage n’a pas abouti : vérifiez si la VM tourne"
 
-#: instances/jobs.py:2097 instances/templates/instance_actions.html:53
+#: instances/jobs.py:2104 instances/templates/instance_actions.html:53
 #: instances/templates/instances/power_tab.html:42
 #: instances/templates/instances/vm_list.html:85 logs/words.py:12
 #: operations/week.py:80
 msgid "Force off"
 msgstr "Forcer l’extinction"
 
-#: instances/jobs.py:2102
+#: instances/jobs.py:2109
 msgid "The VM is already shut off"
 msgstr "La VM est déjà éteinte"
 
-#: instances/jobs.py:2117 instances/templates/instances/disk_devices.html:180
+#: instances/jobs.py:2124 instances/templates/instances/disk_devices.html:180
 #: logs/words.py:43
 msgid "Free unused space"
 msgstr "Libérer l’espace inutilisé"
 
-#: instances/jobs.py:2142 instances/templates/instances/disk_devices.html:180
+#: instances/jobs.py:2149 instances/templates/instances/disk_devices.html:180
 msgid "The guest agent is not connected"
 msgstr "L’agent invité n’est pas connecté"
 
-#: instances/jobs.py:2146
+#: instances/jobs.py:2153
 #, python-format
 msgid "No file system was trimmed: %(errors)s"
 msgstr "Aucun système de fichiers n’a été nettoyé (trim) : %(errors)s"
 
-#: instances/jobs.py:2155
+#: instances/jobs.py:2162
 msgid "The job stopped before the guest answered; trimming again is harmless"
 msgstr ""
 "La tâche s’est arrêtée avant la réponse de l’invité ; relancer le trim est "
 "sans danger"
 
-#: instances/jobs.py:2161
+#: instances/jobs.py:2168
 msgid ""
 "No disk of the running VM has the discard mode unmap: its image files keep "
 "their size. Set it in a disk's device details; it takes effect at the VM's "
@@ -13013,27 +13348,27 @@ msgstr ""
 "fichiers d’image gardent leur taille. Réglez-le dans les détails du "
 "périphérique d’un disque ; il s’applique au prochain démarrage de la VM."
 
-#: instances/jobs.py:2164
+#: instances/jobs.py:2171
 #, python-format
 msgid "VM fault: %(vm)s"
 msgstr "Panne de VM : %(vm)s"
 
-#: instances/jobs.py:2165
+#: instances/jobs.py:2172
 #, python-format
 msgid "%(vm)s on %(host)s: %(reason)s"
 msgstr "%(vm)s sur %(host)s : %(reason)s"
 
-#: instances/jobs.py:2207
+#: instances/jobs.py:2214
 #, python-format
 msgid "%(vm)s runs again on %(host)s."
 msgstr "%(vm)s tourne de nouveau sur %(host)s."
 
-#: instances/jobs.py:2223
+#: instances/jobs.py:2230
 #, python-format
 msgid "%(vm)s was started on %(host)s outside the panel."
 msgstr "%(vm)s a été démarrée sur %(host)s hors du panneau."
 
-#: instances/jobs.py:2224
+#: instances/jobs.py:2231
 #, python-format
 msgid ""
 "%(vm)s stopped on %(host)s: its guest shut down, or it was stopped outside "
@@ -13042,51 +13377,51 @@ msgstr ""
 "%(vm)s s’est arrêtée sur %(host)s : son invité s’est éteint, ou elle a été "
 "arrêtée hors du panneau."
 
-#: instances/jobs.py:2247
+#: instances/jobs.py:2254
 msgid "Cluster automation no longer permits this action."
 msgstr "L’automatisation du cluster n’autorise plus cette action."
 
-#: instances/jobs.py:2253
+#: instances/jobs.py:2260
 msgid "Restart crashed VM"
 msgstr "Redémarrer la VM plantée"
 
-#: instances/jobs.py:2268
+#: instances/jobs.py:2275
 msgid "Automated live migration"
 msgstr "Migration à chaud automatisée"
 
-#: instances/jobs.py:2282
+#: instances/jobs.py:2289
 msgid "The destination no longer meets the automatic migration checks."
 msgstr ""
 "La destination ne satisfait plus aux vérifications de migration automatique."
 
-#: instances/jobs.py:2290
+#: instances/jobs.py:2297
 msgid "Restart after a crash"
 msgstr "Redémarrer après un plantage"
 
-#: instances/jobs.py:2304
+#: instances/jobs.py:2311
 msgid "Restart on another host after a crash"
 msgstr "Redémarrer sur un autre hôte après un plantage"
 
-#: instances/jobs.py:2327
+#: instances/jobs.py:2334
 msgid "The VM moved, but it was not started"
 msgstr "La VM a été déplacée, mais pas démarrée"
 
-#: instances/jobs.py:2338
+#: instances/jobs.py:2345
 msgid "Restart a frozen VM"
 msgstr "Redémarrer une VM figée"
 
-#: instances/jobs.py:2359
+#: instances/jobs.py:2366
 msgid "Try a failover"
 msgstr "Essayer une panne"
 
-#: instances/jobs.py:2374
+#: instances/jobs.py:2381
 #, python-format
 msgid "It could not start there, so it was left running: %(reason)s"
 msgstr ""
 "Elle ne pouvait pas démarrer là-bas, elle est donc restée en marche : "
 "%(reason)s"
 
-#: instances/jobs.py:2375
+#: instances/jobs.py:2382
 msgid "Forcing the VM off"
 msgstr "Arrêt forcé de la VM"
 
@@ -13187,10 +13522,6 @@ msgstr "Système configuré · %(name)s"
 #, python-format
 msgid "%(quota)s: cannot create %(name)s"
 msgstr "%(quota)s : impossible de créer %(name)s"
-
-#: instances/own_vm.py:95
-msgid "Memory (GiB)"
-msgstr "Mémoire (Gio)"
 
 #: instances/own_vm.py:99
 msgid "Install from ISO image"
@@ -15436,7 +15767,6 @@ msgstr "Actions sur la VM"
 #: instances/templates/instances/resize_tab.html:9
 #: instances/templates/instances/settings_tab.html:38
 #: instances/templates/vm_busy.html:30 instances/templates/vm_busy.html:43
-#: templates/fleet_context.html:18
 msgid "Resources"
 msgstr "Ressources"
 
@@ -16289,8 +16619,8 @@ msgid "To change by hand"
 msgstr "À modifier à la main"
 
 #: instances/templates/instances/flavors.html:3
-#: instances/templates/instances/flavors.html:8 templates/fleet_context.html:21
-#: templates/fleet_context.html:23
+#: instances/templates/instances/flavors.html:8 templates/fleet_context.html:20
+#: templates/fleet_context.html:22
 msgid "Templates"
 msgstr "Modèles"
 
@@ -16477,11 +16807,6 @@ msgstr "Paramètres du %(when)s et ceux enregistrés maintenant"
 #: instances/templates/instances/notifications.html:49
 msgid "Setting"
 msgstr "Paramètre"
-
-#: instances/templates/instances/history.html:16
-#: instances/templates/instances/history.html:19
-msgid "Then"
-msgstr "Alors"
 
 #: instances/templates/instances/history.html:16
 #: instances/templates/instances/history.html:19
@@ -17837,10 +18162,6 @@ msgstr "désactivé, activer"
 #: instances/templates/instances/resize_tab.html:40
 msgid "on"
 msgstr "activé"
-
-#: instances/templates/instances/resize_tab.html:40
-msgid "off"
-msgstr "désactivé"
 
 #: instances/templates/instances/resize_tab.html:44
 #, python-format
@@ -19202,11 +19523,6 @@ msgstr "Heures de marche"
 msgid "Amount"
 msgstr "Montant"
 
-#: instances/templates/instances/usage_report.html:30
-#: instances/usage_report.py:310
-msgid "Total"
-msgstr "Total"
-
 #: instances/templates/instances/usage_report.html:34
 msgid "Prices"
 msgstr "Prix"
@@ -20483,79 +20799,79 @@ msgstr "La vue %(name)s est enregistrée."
 msgid "Snapshot was not deleted: %(err)s"
 msgstr "L’instantané n’a pas été supprimé : %(err)s"
 
-#: instances/views/storage.py:86
+#: instances/views/storage.py:88
 msgid "Enter disk sizes as whole GiB"
 msgstr "Saisissez les tailles de disque en GiB entiers"
 
-#: instances/views/storage.py:90
+#: instances/views/storage.py:92
 #, python-format
 msgid "Disk %(dev)s was changed meanwhile; reload the page"
 msgstr "Le disque %(dev)s a été modifié entre-temps ; rechargez la page"
 
-#: instances/views/storage.py:94
+#: instances/views/storage.py:96
 #, python-format
 msgid "%(dev)s is %(size)s: a disk cannot shrink"
 msgstr "%(dev)s fait %(size)s : un disque ne peut pas rétrécir"
 
-#: instances/views/storage.py:102
+#: instances/views/storage.py:104
 msgid "No disks were selected or valid for resizing."
 msgstr "Aucun disque n’a été sélectionné ou ne peut être redimensionné."
 
-#: instances/views/storage.py:111
+#: instances/views/storage.py:113
 #, python-format
 msgid "%(quota)s: cannot resize the disks of '%(instance_name)s'."
 msgstr ""
 "%(quota)s : impossible de redimensionner les disques de '%(instance_name)s'."
 
-#: instances/views/storage.py:123
+#: instances/views/storage.py:130
 #, python-format
 msgid "The storage pool of %(dev)s cannot resize its volumes"
 msgstr "Le pool de stockage de %(dev)s ne peut pas redimensionner ses volumes"
 
-#: instances/views/storage.py:126
+#: instances/views/storage.py:133
 #, python-format
 msgid "Disk is resized: %(dev)s"
 msgstr "Disque redimensionné : %(dev)s"
 
-#: instances/views/storage.py:264
+#: instances/views/storage.py:272
 #, python-format
 msgid "%(volume)s is already a disk of this VM"
 msgstr "%(volume)s est déjà un disque de cette VM"
 
-#: instances/views/storage.py:354
+#: instances/views/storage.py:362
 msgid "Volume changes are applied. But it will be activated after shutdown"
 msgstr ""
 "Les modifications du volume sont enregistrées. Elles prendront effet après "
 "l’arrêt"
 
-#: instances/views/storage.py:359
+#: instances/views/storage.py:367
 msgid "Volume is changed successfully."
 msgstr "Volume modifié."
 
-#: instances/views/storage.py:376
+#: instances/views/storage.py:384
 #, python-format
 msgid "Disk %(dev)s is not a storage volume of this VM"
 msgstr "Le disque %(dev)s n’est pas un volume de stockage de cette VM"
 
-#: instances/views/storage.py:381 vrtManager/instance/snapshots.py:428
+#: instances/views/storage.py:389 vrtManager/instance/snapshots.py:428
 msgid "The VM has a saved state; start it or remove the saved state first"
 msgstr ""
 "La VM a un état enregistré ; démarrez-la ou supprimez d’abord l’état "
 "enregistré"
 
-#: instances/views/storage.py:387
+#: instances/views/storage.py:395
 #, python-format
 msgid "Disk %(dev)s has a pending change; delete it once the VM is shut down"
 msgstr ""
 "Le disque %(dev)s a une modification en attente ; supprimez-le une fois la VM"
 " arrêtée"
 
-#: instances/views/storage.py:401
+#: instances/views/storage.py:409
 #, python-format
 msgid "Volume %(vol)s is used by another VM; detach it instead"
 msgstr "Le volume %(vol)s est utilisé par une autre VM ; détachez-le plutôt"
 
-#: instances/views/storage.py:419
+#: instances/views/storage.py:427
 #, python-format
 msgid ""
 "The guest has not released disk %(dev)s yet; volume %(vol)s was kept. Delete "
@@ -20564,29 +20880,29 @@ msgstr ""
 "L’invité n’a pas encore libéré le disque %(dev)s ; le volume %(vol)s a été "
 "conservé. Supprimez-le du pool de stockage une fois la VM arrêtée."
 
-#: instances/views/storage.py:430
+#: instances/views/storage.py:438
 #, python-format
 msgid "Disk %(dev)s was detached, but its volume was kept: %(err)s"
 msgstr ""
 "Le disque %(dev)s a été détaché, mais son volume a été conservé : %(err)s"
 
-#: instances/views/storage.py:465
+#: instances/views/storage.py:473
 #, python-format
 msgid "This VM cannot take a CD-ROM on the %(bus)s bus now"
 msgstr ""
 "Cette VM ne peut pas recevoir de CD-ROM sur le bus %(bus)s pour l’instant"
 
-#: instances/views/storage.py:468
+#: instances/views/storage.py:476
 msgid "A USB CD-ROM needs an ISO image: libvirt has no empty USB drive"
 msgstr ""
 "Un CD-ROM USB a besoin d’une image ISO : libvirt n’a pas de lecteur USB vide"
 
-#: instances/views/storage.py:473
+#: instances/views/storage.py:481
 #, python-format
 msgid "%(image)s is already in a CD-ROM of this VM"
 msgstr "%(image)s est déjà dans un CD-ROM de cette VM"
 
-#: instances/views/storage.py:520
+#: instances/views/storage.py:528
 #, python-format
 msgid ""
 "CD-ROM drive %(dev)s is removed when the VM is shut down and started again"
@@ -20594,7 +20910,7 @@ msgstr ""
 "Le lecteur de CD-ROM %(dev)s sera retiré lorsque la VM sera arrêtée puis "
 "redémarrée"
 
-#: instances/views/storage.py:603
+#: instances/views/storage.py:611
 #, python-format
 msgid "Pool %(pool)s was not read again: %(err)s"
 msgstr "Le pool %(pool)s n’a pas été relu : %(err)s"
@@ -20790,7 +21106,7 @@ msgid "Create site"
 msgstr "Créer un site"
 
 #: instances/workspace.py:220 instances/workspace.py:243
-#: instances/workspace.py:490
+#: instances/workspace.py:493
 msgid "This name is already in use."
 msgstr "Ce nom est déjà utilisé."
 
@@ -20840,7 +21156,7 @@ msgstr ""
 msgid "A nested group path exceeds 80 characters."
 msgstr "Le chemin d’un groupe imbriqué dépasse 80 caractères."
 
-#: instances/workspace.py:394
+#: instances/workspace.py:395
 msgid "Inventory updated."
 msgstr "Inventaire mis à jour."
 
@@ -25567,12 +25883,12 @@ msgstr "Arrêt des VM de %(host)s"
 msgid "Its UPS runs on battery."
 msgstr "Son onduleur est sur batterie."
 
-#: storages/api/viewsets.py:101 storages/templates/storage.html:19
+#: storages/api/viewsets.py:102 storages/templates/storage.html:19
 msgid "Managed by cluster"
 msgstr "Géré par le cluster"
 
-#: storages/api/viewsets.py:152 storages/api/viewsets.py:168
-#: storages/api/viewsets.py:204 storages/api/viewsets.py:227
+#: storages/api/viewsets.py:153 storages/api/viewsets.py:169
+#: storages/api/viewsets.py:206 storages/api/viewsets.py:229
 msgid "Pool is not active"
 msgstr "Le pool n’est pas actif"
 
@@ -26076,7 +26392,7 @@ msgstr "Partage"
 
 #: storages/templates/create_stg_block.html:169
 #: storages/templates/shared_pools.html:14
-#: storages/templates/shared_pools.html:57 storages/views.py:207
+#: storages/templates/shared_pools.html:57 storages/views.py:208
 msgid "Shared"
 msgstr "Partagé"
 
@@ -26332,7 +26648,7 @@ msgstr "Lancer la réparation"
 msgid "Sharing settings"
 msgstr "Paramètres de partage"
 
-#: storages/templates/shared_pools.html:57 storages/views.py:203
+#: storages/templates/shared_pools.html:57 storages/views.py:204
 msgid "Local"
 msgstr "Local"
 
@@ -26667,63 +26983,63 @@ msgstr "Le dernier fragment ne correspond pas à la taille de fichier déclarée
 msgid "The partial upload is missing"
 msgstr "L’envoi partiel est introuvable"
 
-#: storages/views.py:39
+#: storages/views.py:40
 msgid "No file chunk was submitted."
 msgstr "Aucun fragment de fichier n’a été transmis."
 
-#: storages/views.py:45
+#: storages/views.py:46
 msgid "Invalid chunk parameters."
 msgstr "Paramètres de fragment non valides."
 
-#: storages/views.py:47
+#: storages/views.py:48
 msgid "Invalid chunk index or total chunks."
 msgstr "Numéro de fragment ou nombre total de fragments non valide."
 
-#: storages/views.py:52
+#: storages/views.py:53
 msgid "Invalid file size."
 msgstr "Taille de fichier non valide."
 
-#: storages/views.py:61
+#: storages/views.py:62
 msgid "Upload session is busy. Please retry."
 msgstr "La session d’envoi est occupée. Réessayez."
 
-#: storages/views.py:63
+#: storages/views.py:64
 msgid "ISO image already exists"
 msgstr "L’image ISO existe déjà"
 
-#: storages/views.py:109
+#: storages/views.py:110
 msgid "Check the cluster hosts."
 msgstr "Vérifiez les hôtes du cluster."
 
-#: storages/views.py:148
+#: storages/views.py:149
 msgid "Check shared pool health before browsing."
 msgstr "Vérifiez l’état du pool partagé avant de le parcourir."
 
-#: storages/views.py:209
+#: storages/views.py:210
 msgid "Check sharing"
 msgstr "Vérifier le partage"
 
-#: storages/views.py:211
+#: storages/views.py:212
 msgid "Host pool"
 msgstr "Pool de l’hôte"
 
-#: storages/views.py:224
+#: storages/views.py:225
 msgid "Manage shared, backup and media pools in Cluster Storage."
 msgstr ""
 "Gérez les pools partagés, de sauvegarde et de médias dans le stockage du "
 "cluster."
 
-#: storages/views.py:284
+#: storages/views.py:285
 msgid "Manage backup and media pools in Cluster Storage."
 msgstr ""
 "Gérez les pools de sauvegarde et de médias dans le stockage du cluster."
 
-#: storages/views.py:330
+#: storages/views.py:331
 #, python-format
 msgid "Volume: %(vol)s is deleted."
 msgstr "Le volume %(vol)s est supprimé."
 
-#: storages/views.py:347
+#: storages/views.py:349
 #, python-format
 msgid "Image file %(name)s is created successfully"
 msgstr "Le fichier d’image %(name)s a été créé"
@@ -28206,10 +28522,35 @@ msgstr ""
 
 #: templates/room_left.html:6
 #, python-format
+msgid "Too much: the resource pool has %%(most)s of memory left on this host."
+msgstr ""
+"Trop : il reste %%(most)s de mémoire dans le pool de ressources sur cet hôte."
+
+#: templates/room_left.html:6
+#, python-format
+msgid "%%(left)s of %%(limit)s vCPUs are left."
+msgstr "Il reste %%(left)s vCPU sur %%(limit)s."
+
+#: templates/room_left.html:6
+#, python-format
+msgid "Too many vCPUs: %%(left)s of %%(limit)s are left on this host."
+msgstr "Trop de vCPU : il en reste %%(left)s sur %%(limit)s sur cet hôte."
+
+#: templates/room_left.html:6
+#, python-format
+msgid ""
+"More than the share of the VM group %%(group)s: %%(memory)s and %%(cpus)s "
+"vCPUs are left."
+msgstr ""
+"Plus que la part du groupe de VM %%(group)s : il reste %%(memory)s et "
+"%%(cpus)s vCPU."
+
+#: templates/room_left.html:7
+#, python-format
 msgid "There is room on %%(hosts)s."
 msgstr "Il y a de la place sur %%(hosts)s."
 
-#: templates/room_left.html:6
+#: templates/room_left.html:7
 msgid "No other host of the cluster has room either."
 msgstr "Aucun autre hôte du cluster n'a de place non plus."
 
@@ -28883,7 +29224,7 @@ msgstr ""
 "%(compute)s est passé en maintenance avant que la sauvegarde planifiée ne "
 "puisse démarrer"
 
-#: vmbackups/jobs.py:498 vmbackups/jobs.py:589 vmbackups/jobs.py:1491
+#: vmbackups/jobs.py:498 vmbackups/jobs.py:589 vmbackups/jobs.py:1492
 msgid "Writing the backup's files"
 msgstr "Écriture des fichiers de la sauvegarde"
 
@@ -28902,7 +29243,7 @@ msgstr ""
 "La VM n’est plus sur l’hôte où la tâche s’est exécutée ; vérifiez ces volumes"
 " de la cible de sauvegarde, puis résolvez cette tâche : %(volumes)s"
 
-#: vmbackups/jobs.py:672 vmbackups/jobs.py:1543
+#: vmbackups/jobs.py:672 vmbackups/jobs.py:1544
 #, python-format
 msgid ""
 "A disk was being copied when the job stopped; check these volumes of the "
@@ -28929,7 +29270,7 @@ msgstr ""
 "libvirt n’a aucun résultat de la copie ; vérifiez ces volumes de la cible de "
 "sauvegarde, puis résolvez cette tâche : %(volumes)s"
 
-#: vmbackups/jobs.py:696 vmbackups/jobs.py:1547
+#: vmbackups/jobs.py:696 vmbackups/jobs.py:1548
 msgid "The job stopped before the copy ended"
 msgstr "La tâche s’est arrêtée avant la fin de la copie"
 
@@ -29039,7 +29380,7 @@ msgstr "Restaurer la sauvegarde"
 msgid "%(quota)s: cannot restore %(name)s"
 msgstr "%(quota)s : impossible de restaurer %(name)s"
 
-#: vmbackups/jobs.py:1145 vmbackups/jobs.py:1618 vmbackups/jobs.py:1812
+#: vmbackups/jobs.py:1145 vmbackups/jobs.py:1619 vmbackups/jobs.py:1813
 msgid "Only a ready backup is restored"
 msgstr "Seule une sauvegarde prête peut être restaurée"
 
@@ -29048,22 +29389,22 @@ msgstr "Seule une sauvegarde prête peut être restaurée"
 msgid "A VM named %(name)s exists on %(compute)s"
 msgstr "Une VM nommée %(name)s existe sur %(compute)s"
 
-#: vmbackups/jobs.py:1193 vmbackups/jobs.py:1664 vmbackups/jobs.py:1843
+#: vmbackups/jobs.py:1193 vmbackups/jobs.py:1665 vmbackups/jobs.py:1844
 #, python-format
 msgid "This host has no active directory storage pool %(pool)s"
 msgstr "Cet hôte n’a pas de pool de stockage actif de type répertoire %(pool)s"
 
-#: vmbackups/jobs.py:1211
+#: vmbackups/jobs.py:1212
 #, python-format
 msgid "The NVRAM file %(path)s exists already"
 msgstr "Le fichier NVRAM %(path)s existe déjà"
 
-#: vmbackups/jobs.py:1252 vmbackups/jobs.py:1278
+#: vmbackups/jobs.py:1253 vmbackups/jobs.py:1279
 #, python-format
 msgid "The VM was restored; it did not start: %(error)s"
 msgstr "La VM a été restaurée ; elle n’a pas démarré : %(error)s"
 
-#: vmbackups/jobs.py:1282 vmbackups/jobs.py:1771
+#: vmbackups/jobs.py:1283 vmbackups/jobs.py:1772
 #, python-format
 msgid ""
 "A disk was being copied when the job stopped; check this volume, then resolve"
@@ -29072,7 +29413,7 @@ msgstr ""
 "Un disque était en cours de copie quand la tâche s’est arrêtée ; vérifiez ce "
 "volume, puis résolvez cette tâche : %(volumes)s"
 
-#: vmbackups/jobs.py:1287 vmbackups/jobs.py:1777
+#: vmbackups/jobs.py:1288 vmbackups/jobs.py:1778
 #, python-format
 msgid ""
 "Storage pool %(pool)s is not active; the restore's copies in it are removed "
@@ -29081,36 +29422,36 @@ msgstr ""
 "Le pool de stockage %(pool)s n’est pas actif ; les copies de la restauration "
 "qu’il contient seront supprimées quand il le sera"
 
-#: vmbackups/jobs.py:1301
+#: vmbackups/jobs.py:1302
 msgid "The VM was not defined; its copies were removed"
 msgstr "La VM n’a pas été définie ; ses copies ont été supprimées"
 
-#: vmbackups/jobs.py:1318
+#: vmbackups/jobs.py:1319
 msgid "Test restore"
 msgstr "Tester la restauration"
 
-#: vmbackups/jobs.py:1339
+#: vmbackups/jobs.py:1340
 msgid "Waiting for the guest"
 msgstr "Attente de l’invité"
 
-#: vmbackups/jobs.py:1342
+#: vmbackups/jobs.py:1343
 msgid "Removing the copy"
 msgstr "Suppression de la copie"
 
-#: vmbackups/jobs.py:1347
+#: vmbackups/jobs.py:1348
 msgid "The restore test failed"
 msgstr "Le test de restauration a échoué"
 
-#: vmbackups/jobs.py:1361
+#: vmbackups/jobs.py:1362
 msgid "The restored VM did not stay running"
 msgstr "La VM restaurée n’est pas restée en marche"
 
-#: vmbackups/jobs.py:1364
+#: vmbackups/jobs.py:1365
 #, python-format
 msgid "The guest started: its agent answered after %(seconds)d seconds"
 msgstr "L’invité a démarré : son agent a répondu après %(seconds)d secondes"
 
-#: vmbackups/jobs.py:1366
+#: vmbackups/jobs.py:1367
 #, python-format
 msgid ""
 "The VM ran for %(minutes)d minutes; without a guest agent the panel cannot "
@@ -29119,51 +29460,51 @@ msgstr ""
 "La VM a tourné %(minutes)d minutes ; sans agent invité, le panneau ne peut "
 "pas en dire plus"
 
-#: vmbackups/jobs.py:1369
+#: vmbackups/jobs.py:1370
 #, python-format
 msgid "The guest agent did not answer within %(minutes)d minutes"
 msgstr "L’agent invité n’a pas répondu en %(minutes)d minutes"
 
-#: vmbackups/jobs.py:1394
+#: vmbackups/jobs.py:1395
 msgid "The restore test stopped before it ended; the copy is removed"
 msgstr ""
 "Le test de restauration s’est arrêté avant la fin ; la copie est supprimée"
 
-#: vmbackups/jobs.py:1414
+#: vmbackups/jobs.py:1415
 msgid "Copy backup"
 msgstr "Copier la sauvegarde"
 
-#: vmbackups/jobs.py:1431
+#: vmbackups/jobs.py:1432
 msgid "Only a ready backup can be copied"
 msgstr "Seule une sauvegarde prête peut être copiée"
 
-#: vmbackups/jobs.py:1433
+#: vmbackups/jobs.py:1434
 msgid "The backup is in this target already"
 msgstr "La sauvegarde est déjà dans cette cible"
 
-#: vmbackups/jobs.py:1436
+#: vmbackups/jobs.py:1437
 #, python-format
 msgid "No host has a storage pool of both %(first)s and %(second)s"
 msgstr ""
 "Aucun hôte n’a de pool de stockage à la fois de %(first)s et de %(second)s"
 
-#: vmbackups/jobs.py:1523
+#: vmbackups/jobs.py:1524
 #, python-format
 msgid "No host reaches the storage pools of both %(first)s and %(second)s"
 msgstr ""
 "Aucun hôte n’atteint les pools de stockage de %(first)s et de %(second)s"
 
-#: vmbackups/jobs.py:1561
+#: vmbackups/jobs.py:1562
 msgid "Shut the VM down to restore a backup over it"
 msgstr "Arrêtez la VM pour restaurer une sauvegarde par-dessus"
 
-#: vmbackups/jobs.py:1564
+#: vmbackups/jobs.py:1565
 msgid "The VM has snapshots; delete them to restore a backup over it"
 msgstr ""
 "La VM a des instantanés ; supprimez-les pour restaurer une sauvegarde par-"
 "dessus"
 
-#: vmbackups/jobs.py:1569
+#: vmbackups/jobs.py:1570
 #, python-format
 msgid ""
 "The VM's disks (%(now)s) are not the backup's (%(then)s); restore it as a new"
@@ -29172,7 +29513,7 @@ msgstr ""
 "Les disques de la VM (%(now)s) ne sont pas ceux de la sauvegarde (%(then)s) ;"
 " restaurez-la en nouvelle VM ou un seul disque"
 
-#: vmbackups/jobs.py:1573
+#: vmbackups/jobs.py:1574
 #, python-format
 msgid ""
 "The backup's disk %(dev)s is larger than the VM's now; restore it as a new VM"
@@ -29180,41 +29521,41 @@ msgstr ""
 "Le disque %(dev)s de la sauvegarde est plus grand que celui de la VM ; "
 "restaurez-la en nouvelle VM"
 
-#: vmbackups/jobs.py:1576
+#: vmbackups/jobs.py:1577
 msgid "The VM's UEFI firmware changed since the backup; restore it as a new VM"
 msgstr ""
 "Le firmware UEFI de la VM a changé depuis la sauvegarde ; restaurez-la en "
 "nouvelle VM"
 
-#: vmbackups/jobs.py:1578
+#: vmbackups/jobs.py:1579
 msgid "The VM's TPM changed since the backup; restore it as a new VM"
 msgstr ""
 "Le TPM de la VM a changé depuis la sauvegarde ; restaurez-la en nouvelle VM"
 
-#: vmbackups/jobs.py:1609
+#: vmbackups/jobs.py:1610
 msgid "Restore backup over the VM"
 msgstr "Restaurer la sauvegarde sur la VM"
 
-#: vmbackups/jobs.py:1622
+#: vmbackups/jobs.py:1623
 msgid "The backup's VM is no longer in the panel; restore it as a new VM"
 msgstr ""
 "La VM de la sauvegarde n’est plus dans le panneau ; restaurez-la en nouvelle "
 "VM"
 
-#: vmbackups/jobs.py:1654
+#: vmbackups/jobs.py:1655
 msgid "The VM's disks changed after the job was queued"
 msgstr "Les disques de la VM ont changé après la mise en file de la tâche"
 
-#: vmbackups/jobs.py:1688
+#: vmbackups/jobs.py:1689
 msgid "The VM changed while its backup was copied; it keeps its disks"
 msgstr ""
 "La VM a changé pendant la copie de sa sauvegarde ; elle garde ses disques"
 
-#: vmbackups/jobs.py:1691
+#: vmbackups/jobs.py:1692
 msgid "Replacing the VM's disks"
 msgstr "Remplacement des disques de la VM"
 
-#: vmbackups/jobs.py:1751
+#: vmbackups/jobs.py:1752
 msgid ""
 "The VM moved to another host; check its disks and the restore's copies, then "
 "resolve this job"
@@ -29222,7 +29563,7 @@ msgstr ""
 "La VM a changé d’hôte ; vérifiez ses disques et les copies de la "
 "restauration, puis résolvez cette tâche"
 
-#: vmbackups/jobs.py:1764
+#: vmbackups/jobs.py:1765
 msgid ""
 "The VM was started while its disks were being replaced; check its disks, then"
 " resolve this job"
@@ -29230,26 +29571,26 @@ msgstr ""
 "La VM a été démarrée pendant le remplacement de ses disques ; vérifiez-les, "
 "puis résolvez cette tâche"
 
-#: vmbackups/jobs.py:1782
+#: vmbackups/jobs.py:1783
 msgid "The VM keeps its disks; the restore's copies were removed"
 msgstr ""
 "La VM garde ses disques ; les copies de la restauration ont été supprimées"
 
-#: vmbackups/jobs.py:1794
+#: vmbackups/jobs.py:1795
 msgid "Restore a disk of a backup"
 msgstr "Restaurer un disque d’une sauvegarde"
 
-#: vmbackups/jobs.py:1805
+#: vmbackups/jobs.py:1806
 #, python-format
 msgid "The backup has no disk %(dev)s"
 msgstr "La sauvegarde n’a pas de disque %(dev)s"
 
-#: vmbackups/jobs.py:1815
+#: vmbackups/jobs.py:1816
 #, python-format
 msgid "%(name)s is not a volume name"
 msgstr "%(name)s n’est pas un nom de volume"
 
-#: vmbackups/jobs.py:1875
+#: vmbackups/jobs.py:1876
 #, python-format
 msgid ""
 "The disk was being copied when the job stopped; check this volume, then "
@@ -29258,15 +29599,15 @@ msgstr ""
 "Le disque était en cours de copie quand la tâche s’est arrêtée ; vérifiez ce "
 "volume, puis résolvez cette tâche : %(volume)s"
 
-#: vmbackups/jobs.py:1878
+#: vmbackups/jobs.py:1879
 msgid "The disk was not restored"
 msgstr "Le disque n’a pas été restauré"
 
-#: vmbackups/jobs.py:1899 vmbackups/templates/vmbackups/target.html:24
+#: vmbackups/jobs.py:1900 vmbackups/templates/vmbackups/target.html:24
 msgid "Read backups from target"
 msgstr "Lire les sauvegardes de la cible"
 
-#: vmbackups/jobs.py:1968
+#: vmbackups/jobs.py:1969
 #, python-format
 msgid ""
 "Not read, as a file of the backup is missing, changed or unreadable: "
@@ -29275,16 +29616,16 @@ msgstr ""
 "Non lues, car un fichier de la sauvegarde est manquant, modifié ou illisible "
 ": %(names)s"
 
-#: vmbackups/jobs.py:1984
+#: vmbackups/jobs.py:1985
 msgid "Check backup target"
 msgstr "Vérifier la cible de sauvegarde"
 
-#: vmbackups/jobs.py:2021
+#: vmbackups/jobs.py:2022
 #, python-format
 msgid "Backups missing from %(target)s"
 msgstr "Sauvegardes absentes de %(target)s"
 
-#: vmbackups/jobs.py:2022 vmbackups/jobs.py:2025
+#: vmbackups/jobs.py:2023 vmbackups/jobs.py:2026
 #, python-format
 msgid "Files of these backups are missing from the target: %(backups)s"
 msgstr "Des fichiers de ces sauvegardes manquent dans la cible : %(backups)s"

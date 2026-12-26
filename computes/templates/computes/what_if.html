@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% load i18n common_tags %}
+{% block title %}{% trans "What if" %} · {{ cluster.name }}{% endblock %}
+{% block panel_title %}{% trans "What if" %}{% endblock %}
+{% block page_heading %}<span{% if request.in_panel %} class="visually-hidden"{% endif %}>{% trans "What if" %} · {{ cluster.name }}</span>{% endblock %}
+{% block content %}
+<p class="text-body-secondary">{% trans "Try more VMs, another host or one host less. Nothing is changed." %}</p>
+{% if asked %}<section class="card card-body mb-4" id="what-if-answer" aria-live="polite">
+<ul class="list-unstyled mb-3">{% for good, text in told %}<li class="{% if good %}text-success-emphasis{% else %}text-warning-emphasis{% endif %}"><i class="bi bi-{% if good %}check-circle{% else %}exclamation-triangle{% endif %}" aria-hidden="true"></i> {{ text }}</li>{% empty %}<li>{% trans "Nothing was asked." %}</li>{% endfor %}</ul>
+{% widthratio before.memory 1 1024 as was %}{% widthratio after.memory 1 1024 as is %}
+<table class="table mb-0"><thead><tr><th scope="col">{% trans "Free" %}</th><th scope="col" class="text-end">{% trans "Now" %}</th><th scope="col" class="text-end">{% trans "Then" %}</th></tr></thead><tbody>
+<tr><th scope="row">{% trans "Memory" %}</th><td class="text-end">{{ was|binary_size }}</td><td class="text-end">{{ is|binary_size }}</td></tr>
+{% if ratio %}<tr><th scope="row">vCPU</th><td class="text-end">{{ before.cpus }}</td><td class="text-end">{{ after.cpus }}</td></tr>{% endif %}</tbody></table></section>{% endif %}
+<form method="get" class="host-form">{% if request.in_panel %}<input type="hidden" name="panel" value="1">{% endif %}<input type="hidden" name="try" value="1">
+<fieldset class="mb-4"><legend class="form-label fs-6 fw-semibold">{% trans "New VMs" %}</legend><div class="row g-2">
+<div class="col-4"><label class="form-label" for="if-count">{% trans "How many" %}</label><input class="form-control" type="number" id="if-count" name="count" min="0" max="500" value="{{ sent.count|default:'0' }}"></div>
+<div class="col-4"><label class="form-label" for="if-memory">{% trans "Memory (GiB)" %}</label><input class="form-control" type="number" id="if-memory" name="memory" min="0.25" max="65536" step="0.25" value="{{ sent.memory|default:'4' }}"></div>
+<div class="col-4"><label class="form-label" for="if-cpus">{% trans "vCPUs" %}</label><input class="form-control" type="number" id="if-cpus" name="cpus" min="1" max="1024" value="{{ sent.cpus|default:'2' }}"></div></div>
+<div class="form-check mt-2"><input class="form-check-input" type="checkbox" name="redundant" id="if-redundant"{% if sent.redundant %} checked{% endif %}><label class="form-check-label" for="if-redundant">{% trans "In the redundancy group" %}</label></div></fieldset>
+<fieldset class="mb-4"><legend class="form-label fs-6 fw-semibold">{% trans "New hosts" %}</legend><div class="row g-2">
+<div class="col-4"><label class="form-label" for="if-hosts">{% trans "How many" %}</label><input class="form-control" type="number" id="if-hosts" name="hosts" min="0" max="32" value="{{ sent.hosts|default:'0' }}"></div>
+<div class="col-8"><label class="form-label" for="if-like">{% trans "Of the same size as" %}</label><select class="form-select" id="if-like" name="like">{% for host in members %}<option value="{{ host.pk }}"{% if sent.like == host.pk|stringformat:"d" %} selected{% endif %}>{{ host.name }}</option>{% endfor %}</select></div></div></fieldset>
+<div class="mb-3"><label class="form-label fw-semibold" for="if-lost">{% trans "Without the host" %}</label><select class="form-select" id="if-lost" name="lost"><option value="">{% trans "All stay" %}</option>{% for host in members %}<option value="{{ host.pk }}"{% if sent.lost == host.pk|stringformat:"d" %} selected{% endif %}>{{ host.name }}</option>{% endfor %}</select></div>
+<div class="host-form-foot"><button class="btn btn-primary">{% trans "Try" %}</button></div></form>
+<details class="small text-body-secondary mt-3"><summary>{% trans "How it works" %}</summary>{% trans "New VMs go where the most memory is left, not on hosts that stand by. A new host is in the redundancy group of the one it is like. Placement rules hold for the VMs there are, not for new ones." %}</details>
+{% endblock %}

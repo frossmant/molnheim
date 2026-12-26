@@ -153,7 +153,7 @@ class PutBack(_Binned):
     def validate(self, user, params):
         row = self._row(user, params)
         row.compute.refuse_new_vms()
-        spare.refuse_new(row.compute, row.memory, cpus=row.vcpus)
+        spare.refuse_new(row.compute, row.memory, cpus=row.vcpus, group=row.note.get("group", ""))
         if not user.is_superuser and (over := utils.check_user_quota(user, 1, row.vcpus, row.memory, row.disk)):
             from .views import quota_refused
 

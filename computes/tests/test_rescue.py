@@ -462,6 +462,26 @@ class RuleTests(Fixture):
         web.refresh_from_db()
         self.assertEqual((web.remote_restart, web.redundancy_group), (None, ""))
 
+    def test_a_group_of_all_misses_its_vms(self):
+        web = self.vms["web"]
+        self.groups("a", "b", "", room="")
+        redundancy.tidy()
+        key = self.saved().redundancy[0]["id"]
+        self.assertEqual(set(Instance.objects.values_list("remote_restart", "redundancy_group")), {(None, key)})
+        Instance.objects.filter(pk=web.pk).update(compute=self.c)
+        redundancy.tidy()
+        self.assertEqual([vm.name for vm in focus.outside()], ["web"])
+        self.assertTrue(focus.answers([self.c])[web.pk].outside)
+        self.assertEqual([Apart.read().clashes(web.pk, host.pk) for host in (self.a, self.c)], [0, 1])
+        # as the group of its host again, which is none: it is no longer missed
+        with patch("instances.views.get_instance", side_effect=lambda user, pk, **more: Instance.objects.get(pk=pk)):
+            self.client.post(reverse("instances:set_remote_restart", args=[web.pk]), {"remote_restart": "policy"})
+        self.assertEqual(focus.outside(), [])
+        # one that is only for those that are added remembers no others
+        self.groups("a", "b", "", was="Main", vms="chosen", room="")
+        redundancy.tidy()
+        self.assertEqual(set(Instance.objects.values_list("redundancy_group", flat=True)), {""})
+
     def test_a_host_taken_out_of_a_group(self):
         web = self.vms["web"]
         self.groups("a", "b", "b", vms="chosen", vm=[web.pk])
@@ -482,7 +502,7 @@ class RuleTests(Fixture):
         for sent in ({"tag": "none", "restart": "on"}, {"tag": "sap", "restart": "policy"}, {"tag": "sap", "restart": "x"}):
             self.client.post(url, sent)
             self.assertFalse(self.cluster.restart_rules.exists())
-        self.client.post(url, {"tag": "sap", "restart": "stay"})
+        self.client.post(url, {"tag": "sap", "restart": "off", "on_crash": "here", "pinned": "on"})
         hosts = [self.a]
         self.assertEqual([vm.name for vm in focus.staying(hosts)], ["web"])
         self.assertEqual([vm.name for vm in focus.restarted(hosts)], ["db"])

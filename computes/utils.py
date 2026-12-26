@@ -118,6 +118,9 @@ def move_ownership(source, target):
     if target.remote_restart is None and source.remote_restart is not None:
         target.remote_restart, target.redundancy_group = source.remote_restart, source.redundancy_group
         flags += ["remote_restart", "redundancy_group"]
+    if source.redundancy_group and not target.redundancy_group and target.remote_restart is source.remote_restart:
+        target.redundancy_group = source.redundancy_group
+        flags.append("redundancy_group")
     for name in ("pinned", "failover_host_id", "on_crash", "power_group_id"):
         if getattr(source, name) and not getattr(target, name):
             setattr(target, name, getattr(source, name))

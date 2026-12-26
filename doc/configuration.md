@@ -390,7 +390,7 @@ Redundant does not mean that the VM runs on without a gap. When its host crashes
 
 An example with four hosts: `kvm1` and `kvm2` are A, `kvm3` and `kvm4` are B. Both hosts of A may then be lost at once, and their VMs start on `kvm3` and `kvm4`. With three hosts, or when it does not matter which one takes over, choose **Any host**.
 
-**2. Which VMs.** **Only those I add** (default), or **All on these hosts**, also those made or moved there later. When you make, clone or import a VM on a host of a group, its form asks for the **Redundancy group**: the one of the host, or **None**. A VM can be added or taken out in its own settings too, under **Redundancy**, or several at once in the VM list. In a group with all VMs, **None: left out of the group** leaves one out. A **rule by tag** on the Availability page does the same for all VMs with a tag, such as `production`. A VM's own setting goes before a rule, and a rule before the group.
+**2. Which VMs.** **Only those I add** (default), or **All on these hosts**, also those made or moved there later. When you make, clone or import a VM on a host of a group, its form asks for the **Redundancy group**: the one of the host, or **None**. A VM can be added or taken out in its own settings too, under **Redundancy**, or several at once in the VM list. In a group with all VMs, **None: left out of the group** leaves one out. A **rule by tag** on the Availability page does the same for all VMs with a tag, such as `production`, and can also say that the panel does not move them. A VM's own setting goes before a rule, and a rule before the group.
 
 **3. Room for the VMs.**
 
@@ -413,7 +413,7 @@ A VM that **crashes** while its host runs on, which libvirt reports as crashed, 
 * **On its host only**.
 * **On another host at once**.
 
-A VM can have its own answer in its settings, under **After a crash**. One that cannot move, as with snapshots, a saved state or a host device, starts on its own host. One with a TPM moves too, and its TPM with it. After three times within an hour the panel leaves it off and tells you. A VM that is shut down, from inside or outside, or forced off is not started again. **Start VMs that are not redundant again too, on their own host** does the same for the others, but never on another host. A VM that is not redundant but has its own answer under **After a crash** is started again on its host. So are those that a rule by tag keeps on their host.
+A VM can have its own answer in its settings, under **After a crash**. One that cannot move, as with snapshots, a saved state or a host device, starts on its own host. One with a TPM moves too, and its TPM with it. After three times within an hour the panel leaves it off and tells you. A VM that is shut down, from inside or outside, or forced off is not started again. **Start VMs that are not redundant again too, on their own host** does the same for the others, but never on another host. A VM that is not redundant but has an answer of its own under **After a crash**, or one of a rule by tag, is started again on its host.
 
 A VM that is **frozen**, such as one that shows a blue screen, has not crashed for libvirt. The panel counts a redundant VM as frozen when its guest agent, which answered before, no longer does, and the VM has used neither its disks nor sent anything on the network for five minutes. **Only tell** (default) sends an event. **Force it off and start it again** does so on its host, at most once an hour, after the agent was asked once more. A VM without a guest agent, or one that hangs but still sends or writes, is not found this way.
 
@@ -432,7 +432,7 @@ A VM that is **frozen**, such as one that shows a blue screen, has not crashed f
 * **If only one host is lost, try the other hosts of its own side first**: the VMs cross to another side only when their own has no room.
 * A cluster can have several groups. A host is on one side of one group.
 * Standing by is no lock: you can still start or move a VM to B by hand. The page then says how many VMs are there, and **Balance** offers to move them home.
-* **A VM belongs to the group it was added to**, also when it is moved. Balancing and maintenance keep a redundant VM on the hosts of its group. If you migrate one to another host by hand, the form warns you: it is not redundant there. Its badge then says **Outside its redundancy group**, **Health** lists it, and **Balance** offers to bring it back. When its group is deleted, or its host is taken out of the group, the VM is in none.
+* **A VM belongs to the group it was added to**, or was in with all others on its hosts, also when it is moved. Balancing and maintenance keep a redundant VM on the hosts of its group. If you migrate one to another host by hand, the form warns you: it is not redundant there. Its badge then says **Outside its redundancy group**, **Health** lists it, and **Balance** offers to bring it back. When its group is deleted, or its host is taken out of the group, the VM is in none.
 * **The panel does not move it**, in a VM's settings, keeps the VM where it is, for balancing and maintenance. That has nothing to do with redundancy: if it is redundant and its host is lost, it still starts on another.
 * A VM that a [power saving group](#power-saving) had shut down when its host was lost is started on another host when the quiet time is over, if it is redundant.
 * A host without a working BMC is marked while you place the hosts: if it is lost, you start its VMs elsewhere yourself.
@@ -469,7 +469,7 @@ Use **Preferably** where you can: **Only** and **Never** can leave a VM off when
 
 #### Power saving
 
-**More → Power saving** on a cluster's page holds its **power saving groups**: VMs that are shut down at a quiet time and started again afterwards, such as test machines. **New power saving group** opens at the side of the page. A group has a quiet time (from, until, and the evenings on which it begins) and its VMs. You choose them there, when you make, clone or import a VM, or in a VM's settings under **Power saving group**. A VM is in one group at a time.
+**More → Power saving** on a cluster's page holds its **power saving groups**: VMs that are shut down at a quiet time and started again afterwards, such as test machines. **New power saving group** opens at the side of the page. A group has a quiet time (from, until, and the evenings on which it begins) and its VMs. You choose them there, when you make, clone or import a VM, or in a VM's settings under **Power saving group**. A VM is in one group at a time. The group is of one cluster: a VM that is moved to another cluster is not shut down there, and **Health** lists it until you choose another group for it, or none.
 
 * The page tells how the last quiet time went: how many VMs were shut down and started again, how many were already off, and which did not shut down, were started by hand or could not be started again.
 * The guests are asked to shut down. Nothing is forced: one that is still on after 20 minutes runs on, and the event **Power saving needs a look** is sent.

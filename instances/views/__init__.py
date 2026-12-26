@@ -632,6 +632,7 @@ def _instance_page(request, pk, instance, compute, restart_context=None):
     power_groups = powersave.groups_of(Cluster.of(compute)) if request.user.is_superuser and not instance.is_template else []
     return render(request, "instance.html", {
         "home_name": home["name"] if home else "", "home_hosts": {pk for side in home["sides"] for pk in side["hosts"]} if home else set(),
+        "power_astray": instance.power_group_id is not None and request.user.is_superuser and instance.power_group_id not in {row.pk for row in power_groups},
         "power_groups": power_groups, "power_shut": powersave.closing([instance]).get(instance.pk),
         "power_url": powersave.address(power_groups[0].cluster) if power_groups else "", "profile": profile, "cloud_text": cloud_text,
         "cloud_templates": templates, "cloud_texts": {row.pk: cloudinit.fill(row.data, instance.name, instance.name) for row in templates},
@@ -1451,7 +1452,9 @@ def set_power_group(request, pk):
     """The quiet time of the VM (computes.powersave)."""
     instance, key = get_instance(request.user, pk), request.POST.get("power_group", "")
     group = next((row for row in PowerGroup.objects.filter(cluster=Cluster.of(instance.compute), removed=False) if str(row.pk) == key), None)
-    if key and group is None or instance.is_template:
+    if key and str(instance.power_group_id) == key:
+        pass  # as it was, also where it is of another cluster
+    elif key and group is None or instance.is_template:
         messages.error(request, _("Choose a power saving group of the VM's cluster."))
     elif instance.power_group_id != (group and group.pk):
         with audit_vm(request, instance, f"power saving group: {group.name if group else 'none'}"):

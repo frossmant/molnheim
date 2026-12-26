@@ -97,15 +97,16 @@ def save_tag_rule(request, pk):
         return at(cluster)
     tag = Tag.objects.filter(name=request.POST.get("tag", "")).first()
     restart, crash = request.POST.get("restart", "policy"), request.POST.get("on_crash", "")
-    if tag is None or restart not in focus.RULES or crash not in ("", *dict(Cluster.CRASHES)):
+    if tag is None or restart not in focus.CHOICES or crash not in ("", *dict(Cluster.CRASHES)):
         messages.error(request, _("Choose a tag, and what its VMs do."))
         return back
-    if focus.RULES[restart] is None and not crash:
+    pinned = request.POST.get("pinned") == "on"
+    if focus.CHOICES[restart] is None and not crash and not pinned:
         messages.error(request, _("The rule would change nothing: choose at least one answer."))
         return back
-    said = focus.RULED[focus.RULES[restart]] + (f", after a crash: {crash}" if crash else "")
+    said = focus.AUDITED[focus.CHOICES[restart]] + (f", after a crash: {crash}" if crash else "") + (", not moved by the panel" if pinned else "")
     with audit(request, None, f"Cluster {cluster}", f"restart rule for the tag {tag.name}: {said}"):
-        RestartRule.objects.update_or_create(cluster=cluster, tag=tag, defaults={"restart": focus.RULES[restart], "on_crash": crash})
+        RestartRule.objects.update_or_create(cluster=cluster, tag=tag, defaults={"restart": focus.CHOICES[restart], "on_crash": crash, "pinned": pinned})
     focus.ask_again(cluster)
     messages.success(request, _("Saved."))
     return at(cluster)

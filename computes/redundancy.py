@@ -112,6 +112,19 @@ def _remember():
     chosen.exclude(redundancy_group="").exclude(redundancy_group__in=groups).update(remote_restart=None, redundancy_group="")
     for key, hosts in groups.items():
         chosen.filter(redundancy_group="", compute__in=hosts).update(redundancy_group=key)
+    # those that are in one as all on its hosts are, or by a rule, are remembered too: moved away, they are missed
+    others = Instance.objects.filter(remote_restart=None)
+    others.exclude(redundancy_group="").exclude(redundancy_group__in=groups).update(redundancy_group="")
+    for cluster in Cluster.objects.exclude(redundancy=[]):
+        said = focus.answers(focus.members(cluster), cluster)
+        for group in cluster.redundancy:
+            there = others.filter(compute__in=groups[group["id"]], is_template=False)
+            on = {pk for pk in there.values_list("pk", flat=True) if pk in said and said[pk].on}
+            there.filter(pk__in=on).exclude(redundancy_group=group["id"]).update(redundancy_group=group["id"])
+            there.exclude(pk__in=on).filter(redundancy_group=group["id"]).update(redundancy_group="")
+            if not group.get("everyone"):  # only a rule would have it there
+                ruled = cluster.restart_rules.filter(restart=True).values("tag")
+                others.filter(redundancy_group=group["id"]).exclude(tags__in=ruled).update(redundancy_group="")
 
 
 def standing_by(cluster):

@@ -156,16 +156,18 @@ def answers(hosts, cluster=None):
     for pk, host, own, crash, home, pinned in Instance.objects.filter(compute__in=hosts, is_template=False).values_list(
             "pk", "compute", "remote_restart", "on_crash", "redundancy_group", "pinned"):
         group = as_group.get(host)
-        if outside := own is True and bool(home) and home != (group.id if group else ""):
+        outside = own is not False and bool(home) and home != (group.id if group else "")
+        if outside:
             own = None  # here it is as any other
         mine = [rule for rule in rules if rule.tag_id in tags.get(pk, ())]
         said = next((rule for rule in mine if rule.restart is not None), None) if own is None else None
         wanted = own if own is not None else said.restart if said else None
-        on, stays = bool(group) and (group.everyone if wanted is None else wanted), pinned or bool(said) and wanted is False
+        on, stays = bool(group) and (group.everyone if wanted is None else wanted), pinned or any(rule.pinned for rule in mine)
+        crash = crash or next((rule.on_crash for rule in mine if rule.on_crash), "")
         said_so = bool(crash)
-        crash = crash or next((rule.on_crash for rule in mine if rule.on_crash), "") or (group or cluster).on_crash
+        crash = crash or (group or cluster).on_crash
         if not on:  # it is not to go anywhere
-            crash = Cluster.HERE if said_so or (group or cluster).crash_others or bool(said) and stays and group else ""
+            crash = Cluster.HERE if said_so or (group or cluster).crash_others else ""
         found[pk] = Answer(on, stays, crash, said.tag.name if said else "", outside)
     return found
 
@@ -196,8 +198,6 @@ def staying(hosts):
 
 CHOICES = {"policy": None, "on": True, "off": False}  # what a VM's form sends
 AUDITED = {None: "as its redundancy group", True: "on", False: "off"}
-RULES = {"policy": None, "on": True, "stay": False}  # and a rule for a tag: its VMs that are not redundant are not moved either
-RULED = {**AUDITED, False: "stay on their host"}
 
 
 def named(key):
@@ -206,15 +206,16 @@ def named(key):
 
 
 def outside():
-    """The VMs that were added to a redundancy group and are on a host that is not in it (home: its name), as after a move by hand."""
+    """The VMs of a redundancy group, added or with all others on its hosts, that are on a host that is not in it (home: its name), as after a move by hand.
+    One that is redundant where it is now, in a group of all, is at home there."""
     from instances.models import Instance
 
     groups = {group["id"]: (group["name"], {pk for side in group["sides"] for pk in side["hosts"]})
               for cluster in Cluster.objects.exclude(redundancy=[]) for group in cluster.redundancy if group.get("id")}
-    rows = []
-    for vm in Instance.objects.filter(remote_restart=True, is_template=False, redundancy_group__in=groups).select_related("compute").order_by("name"):
+    rows, open_ = [], {pk for cluster in Cluster.objects.exclude(redundancy=[]) for group in cluster.redundancy if group.get("everyone") for side in group["sides"] for pk in side["hosts"]}
+    for vm in Instance.objects.exclude(remote_restart=False).filter(is_template=False, redundancy_group__in=groups).select_related("compute").order_by("name"):
         vm.home, hosts = groups[vm.redundancy_group]
-        if vm.compute_id not in hosts:
+        if vm.compute_id not in hosts and (vm.remote_restart or vm.compute_id not in open_):
             rows.append(vm)
     return rows
 
@@ -284,8 +285,9 @@ def pin(request, vms, pinned):
 def set_restart(request, vms, wanted, **more):
     """Whether these VMs are started on another host, a value of CHOICES; more: their failover_host_id, on_crash and pinned. How many it changed. Raises
     ValidationError when a group that keeps room has none for them."""
-    homes_ = {host.pk: (group_of(Cluster.of(host), host.pk) or {}).get("id", "") if wanted else "" for host in {vm.compute for vm in vms}}
-    values = {vm.pk: {"remote_restart": wanted, "redundancy_group": homes_[vm.compute_id], **more} for vm in vms}
+    here = {host.pk: (group_of(Cluster.of(host), host.pk) or {}).get("id", "") for host in {vm.compute for vm in vms}}
+    homes_ = {pk: key if wanted else "" for pk, key in here.items()}
+    values = {vm.pk: {"remote_restart": wanted, "redundancy_group": homes_[vm.compute_id] if wanted is not None or vm.redundancy_group != here[vm.compute_id] else vm.redundancy_group, **more} for vm in vms}
     changed = [vm for vm in vms if any(getattr(vm, name) != value for name, value in values[vm.pk].items())]
     clusters, seen = {Cluster.of(host) for host in {vm.compute for vm in changed}} - {None}, set()
     for host in {vm.compute for vm in changed} if wanted is not False else ():

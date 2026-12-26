@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Molnheim 0.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 04:46+0000\n"
+"POT-Creation-Date: 2026-12-26 05:06+0000\n"
 "PO-Revision-Date: 2026-12-22 20:52+0100\n"
 "Last-Translator: Molnheim\n"
 "Language-Team: sv\n"
@@ -105,7 +105,7 @@ msgstr "Montera ISO-avbilder"
 #: appsettings/views.py:69 instances/templates/instance.html:141
 #: instances/templates/instance.html:193
 #: instances/templates/instances/scheduled.html:29 operations/week.py:169
-#: templates/attention_row.html:104 templates/dock.html:26
+#: templates/attention_row.html:107 templates/dock.html:26
 msgid "Snapshots"
 msgstr "Ögonblicksbilder"
 
@@ -328,7 +328,7 @@ msgid "Can change password"
 msgstr "Kan ändra lösenord"
 
 #: accounts/models.py:142 accounts/models.py:245 appsettings/models.py:14
-#: computes/models.py:38 computes/models.py:242 instances/models.py:66
+#: computes/models.py:38 computes/models.py:243 instances/models.py:66
 #: instances/models.py:896
 msgid "name"
 msgstr "namn"
@@ -932,8 +932,8 @@ msgstr "Lägg till VM"
 #: instances/templates/instances/wastebasket.html:14
 #: instances/views/inventory.py:100 molnheim/common_tags.py:83
 #: operations/notify.py:56 patches/templates/patches/index.html:41
-#: templates/attention_row.html:69 templates/attention_row.html:80
-#: templates/attention_row.html:86 templates/fleet_branch.html:24
+#: templates/attention_row.html:72 templates/attention_row.html:83
+#: templates/attention_row.html:89 templates/fleet_branch.html:24
 #: templates/forecast.html:62 templates/forecast.html:63
 #: templates/forecast_logical.html:25 templates/forecast_logical.html:29
 #: templates/forecast_vms.html:7 templates/forecast_vms.html:9
@@ -1080,7 +1080,7 @@ msgstr "Logga ut"
 #: computes/templates/computes/power_group.html:22
 #: computes/templates/computes/redundancy_edit.html:24
 #: computes/templates/computes/redundancy_others.html:13
-#: computes/templates/computes/tag_rule.html:12
+#: computes/templates/computes/tag_rule.html:13
 #: console/templates/console-vnc.html:83
 #: instances/templates/add_instance_cdrom.html:38
 #: instances/templates/add_instance_network_block.html:55
@@ -2493,7 +2493,7 @@ msgstr "Ledigt utrymme"
 #: instances/templates/instances/overview.html:33
 #: instances/templates/instances/own_hardware_tab.html:8
 #: instances/templates/instances/vm_list.html:80
-#: instances/views/__init__.py:783 logs/views.py:20
+#: instances/views/__init__.py:784 logs/views.py:20
 #: networks/templates/cluster_networks.html:31 storages/sharing.py:418
 #: templates/fleet_tree.html:46
 msgid "Unknown"
@@ -4347,7 +4347,7 @@ msgstr "Administration"
 #: instances/templates/instances/logs_tab.html:4
 #: instances/templates/vm_busy.html:24 instances/templates/vm_busy.html:52
 #: molnheim/common_tags.py:49 patches/templates/patches/index.html:15
-#: templates/attention_row.html:84 templates/dock.html:29
+#: templates/attention_row.html:87 templates/dock.html:29
 #: templates/tuning_checks.html:10 vmbackups/views.py:730
 msgid "Settings"
 msgstr "Inställningar"
@@ -4623,7 +4623,7 @@ msgstr "Övriga"
 msgid "Saved. The next reading comes within five minutes."
 msgstr "Sparat. Nästa avläsning kommer inom fem minuter."
 
-#: computes/apart.py:117 computes/focus.py:258 computes/reach.py:54
+#: computes/apart.py:117 computes/focus.py:259 computes/reach.py:54
 #: instances/jobs.py:1048
 #, python-format
 msgid "The rule %(rule)s does not let the VM run on %(host)s"
@@ -4716,52 +4716,52 @@ msgstr "Inte redundant"
 msgid "Choose a tag, and what its VMs do."
 msgstr "Välj en tagg och vad dess VM:ar ska göra."
 
-#: computes/availability.py:104
+#: computes/availability.py:105
 msgid "The rule would change nothing: choose at least one answer."
 msgstr "Regeln skulle inte ändra något: välj minst ett svar."
 
-#: computes/availability.py:110 computes/redundancy.py:335
-#: computes/redundancy.py:363 patches/views.py:137 power/views.py:54
+#: computes/availability.py:111 computes/redundancy.py:348
+#: computes/redundancy.py:376 patches/views.py:137 power/views.py:54
 #: power/views.py:98
 msgid "Saved."
 msgstr "Sparat."
 
-#: computes/availability.py:125
+#: computes/availability.py:126
 msgid "Write the VM's name to try it: the VM is forced off."
 msgstr "Skriv VM:ens namn för att prova: VM:en stängs av med tvång."
 
-#: computes/availability.py:133
+#: computes/availability.py:134
 #: instances/templates/instances/quick_action.html:31
 msgid "Choose a host"
 msgstr "Välj en värd"
 
-#: computes/availability.py:147
+#: computes/availability.py:148
 msgid "Its BMC answers, so the panel can switch it off"
 msgstr "Dess BMC svarar, så panelen kan stänga av den"
 
-#: computes/availability.py:150
+#: computes/availability.py:151
 #, python-format
 msgid "These hosts can tell whether it is really gone: %(hosts)s"
 msgstr "De här värdarna kan avgöra om den verkligen är borta: %(hosts)s"
 
-#: computes/availability.py:151
+#: computes/availability.py:152
 msgid "No other host can be asked over SSH whether it is really gone"
 msgstr "Ingen annan värd kan tillfrågas över SSH om den verkligen är borta"
 
-#: computes/availability.py:152
+#: computes/availability.py:153
 msgid ""
 "It is in no redundancy group: none of its VMs starts elsewhere by itself"
 msgstr ""
 "Den är inte i någon redundansgrupp: ingen av dess VM:ar startar på en annan "
 "värd av sig själv"
 
-#: computes/availability.py:152
+#: computes/availability.py:153
 msgid "If it is lost, you switch it off and start its VMs elsewhere yourself"
 msgstr ""
 "Om den förloras stänger du själv av den och startar dess VM:ar på andra "
 "värdar"
 
-#: computes/availability.py:153
+#: computes/availability.py:154
 #, python-format
 msgid ""
 "After %(minutes)s minutes without an answer it is switched off and its VMs "
@@ -4874,13 +4874,13 @@ msgstr "Klusterlagring"
 msgid "Storage pool"
 msgstr "Lagringspool"
 
-#: computes/diagnostics.py:24 computes/models.py:509
+#: computes/diagnostics.py:24 computes/models.py:510
 msgid "Check the SSH login, authorized key and libvirt permissions."
 msgstr ""
 "Kontrollera SSH-inloggningen, den auktoriserade nyckeln och libvirt-"
 "behörigheterna."
 
-#: computes/diagnostics.py:26 computes/models.py:510
+#: computes/diagnostics.py:26 computes/models.py:511
 msgid "Verify the host fingerprint and review known_hosts."
 msgstr "Verifiera värdens fingeravtryck och granska known_hosts."
 
@@ -4943,7 +4943,7 @@ msgstr "En annan värd har dess diskar och nätverk igen."
 msgid "%(vm)s could not start on another host"
 msgstr "%(vm)s kunde inte starta på en annan värd"
 
-#: computes/focus.py:24 computes/focus.py:249
+#: computes/focus.py:24 computes/focus.py:250
 msgid "Choose what is done when a VM crashes."
 msgstr "Välj vad som görs när en VM kraschar."
 
@@ -4994,11 +4994,11 @@ msgstr ""
 msgid "%(memory)s GiB, %(cpus)s CPUs"
 msgstr "%(memory)s GiB, %(cpus)s processorer"
 
-#: computes/focus.py:256
+#: computes/focus.py:257
 msgid "Choose a host of the cluster."
 msgstr "Välj en värd i klustret."
 
-#: computes/focus.py:306
+#: computes/focus.py:308
 #, python-format
 msgid ""
 "The redundancy group keeps room for its VMs, and has none on the other hosts "
@@ -5653,27 +5653,27 @@ msgstr "Bara på vissa värdar eller sidor"
 msgid "Never on some hosts or sides"
 msgstr "Aldrig på vissa värdar eller sidor"
 
-#: computes/models.py:237
+#: computes/models.py:238
 msgid "The default inventory cannot be deleted."
 msgstr "Standardinventeringen kan inte tas bort."
 
-#: computes/models.py:243
+#: computes/models.py:244
 msgid "hostname"
 msgstr "värdnamn"
 
-#: computes/models.py:244
+#: computes/models.py:245
 msgid "login"
 msgstr "inloggning"
 
-#: computes/models.py:245
+#: computes/models.py:246
 msgid "details"
 msgstr "detaljer"
 
-#: computes/models.py:248
+#: computes/models.py:249
 msgid "migration address"
 msgstr "migreringsadress"
 
-#: computes/models.py:254
+#: computes/models.py:255
 msgid ""
 "IP address or host name the other hosts send migrating VMs to; empty: the "
 "address the panel reaches the host at"
@@ -5681,11 +5681,11 @@ msgstr ""
 "IP-adress eller värdnamn som de andra värdarna skickar migrerande VM:ar till;"
 " tomt: adressen panelen når värden på"
 
-#: computes/models.py:259
+#: computes/models.py:260
 msgid "encrypt migrations (TLS)"
 msgstr "kryptera migreringar (TLS)"
 
-#: computes/models.py:262
+#: computes/models.py:263
 msgid ""
 "A VM migrating between two hosts that both have this sends its memory and "
 "disks over TLS; each host needs QEMU's certificates in /etc/pki/qemu"
@@ -5693,11 +5693,11 @@ msgstr ""
 "En VM som migreras mellan två värdar som båda har detta skickar minne och "
 "diskar över TLS; varje värd behöver QEMU:s certifikat i /etc/pki/qemu"
 
-#: computes/models.py:279
+#: computes/models.py:280
 msgid "read its hardware over SSH"
 msgstr "läs värdens hårdvara över SSH"
 
-#: computes/models.py:281
+#: computes/models.py:282
 msgid ""
 "Temperatures, fans, disks and power supplies, its limit for unwritten data, "
 "and the live statistics. The panel runs fixed commands that read, and changes"
@@ -5707,11 +5707,11 @@ msgstr ""
 "och livestatistiken. Panelen kör fasta kommandon som läser och ändrar "
 "ingenting"
 
-#: computes/models.py:288
+#: computes/models.py:289
 msgid "BMC address"
 msgstr "BMC-adress"
 
-#: computes/models.py:289
+#: computes/models.py:290
 msgid ""
 "Of the host's management controller (IPMI). The panel asks it whether the "
 "host is on, and can switch its power off before the VMs of a lost host start "
@@ -5720,29 +5720,29 @@ msgstr ""
 "Till värdens styrkrets (IPMI). Panelen frågar den om värden är på, och kan "
 "slå av strömmen innan en förlorad värds VM:ar startas någon annanstans"
 
-#: computes/models.py:290
+#: computes/models.py:291
 msgid "BMC login"
 msgstr "BMC-inloggning"
 
-#: computes/models.py:291
+#: computes/models.py:292
 msgid "BMC password"
 msgstr "BMC-lösenord"
 
-#: computes/models.py:316 instances/models.py:86
+#: computes/models.py:317 instances/models.py:86
 msgid "tags"
 msgstr "taggar"
 
-#: computes/models.py:341 computes/reach.py:44
+#: computes/models.py:342 computes/reach.py:44
 #: instances/templates/instances/migrate_tab.html:52
 msgid "Live migration requires both hosts to be in the same cluster."
 msgstr "Livemigrering kräver att båda värdarna är i samma kluster."
 
-#: computes/models.py:348 computes/templates/computes/instances.html:17
+#: computes/models.py:349 computes/templates/computes/instances.html:17
 #, python-format
 msgid "%(compute)s is in maintenance: no new VM or migration comes to it"
 msgstr "%(compute)s är i underhåll: ingen ny VM eller migrering tas emot"
 
-#: computes/models.py:357
+#: computes/models.py:358
 #, python-format
 msgid ""
 "%(compute)s is in maintenance: its VMs cannot be started there; migrate the "
@@ -5751,12 +5751,12 @@ msgstr ""
 "%(compute)s är i underhåll: dess VM:ar kan inte startas där; migrera VM:en "
 "för att starta den på en annan värd"
 
-#: computes/models.py:519
+#: computes/models.py:520
 #, python-format
 msgid "This host is already added as %(name)s"
 msgstr "Värden är redan tillagd som %(name)s"
 
-#: computes/models.py:522
+#: computes/models.py:523
 #, python-format
 msgid ""
 "The panel cannot reach the host to tell that its VMs are there: %(error)s"
@@ -5764,7 +5764,7 @@ msgstr ""
 "Panelen når inte värden och kan inte avgöra om dess VM:ar finns där: "
 "%(error)s"
 
-#: computes/models.py:529
+#: computes/models.py:530
 msgid ""
 "The host its VMs are on is not known yet: change the connection when the "
 "panel has reached the host at its current one"
@@ -5772,12 +5772,12 @@ msgstr ""
 "Det är ännu inte känt vilken värd dess VM:ar finns på: ändra anslutningen när"
 " panelen har nått värden på den nuvarande"
 
-#: computes/models.py:532
+#: computes/models.py:533
 msgid "This is another host than the one its VMs are on: add it as a new host"
 msgstr ""
 "Detta är en annan värd än den VM:arna finns på: lägg till den som en ny värd"
 
-#: computes/models.py:541 instances/templates/dashboard.html:96
+#: computes/models.py:542 instances/templates/dashboard.html:96
 msgid "Switched off"
 msgstr "Avstängd"
 
@@ -5893,28 +5893,28 @@ msgstr "Energisparläge till %(time)s"
 msgid "Starts again soon"
 msgstr "Startar snart igen"
 
-#: computes/powersave.py:297
+#: computes/powersave.py:305
 msgid "Choose when the quiet time begins and ends."
 msgstr "Välj när den lugna tiden börjar och slutar."
 
-#: computes/powersave.py:299
+#: computes/powersave.py:307
 msgid "Give the group a name."
 msgstr "Ge gruppen ett namn."
 
-#: computes/powersave.py:302
+#: computes/powersave.py:310
 msgid "The cluster has a power saving group with this name."
 msgstr "Klustret har redan en energispargrupp med det namnet."
 
-#: computes/powersave.py:304
+#: computes/powersave.py:312
 msgid "Choose a day and two different times."
 msgstr "Välj en dag och två olika tider."
 
-#: computes/powersave.py:321
+#: computes/powersave.py:329
 msgid ""
 "The power saving group is removed. What it has shut down is started again."
 msgstr "Energispargruppen är borttagen. Det den har stängt av startas igen."
 
-#: computes/powersave.py:338 instances/views/__init__.py:1459
+#: computes/powersave.py:346 instances/views/__init__.py:1462
 msgid "Power saving group saved."
 msgstr "Energispargruppen är sparad."
 
@@ -5925,35 +5925,35 @@ msgstr ""
 "En diskfil ligger inte på lagring som båda värdarna delar: migrera den från "
 "dess egen sida"
 
-#: computes/redundancy.py:220
+#: computes/redundancy.py:233
 msgid "Choose which hosts take over for others."
 msgstr "Välj vilka värdar som tar över för andra."
 
-#: computes/redundancy.py:222
+#: computes/redundancy.py:235
 msgid "Give the redundancy group a name."
 msgstr "Ge redundansgruppen ett namn."
 
-#: computes/redundancy.py:224
+#: computes/redundancy.py:237
 msgid "Put at least two hosts in the group."
 msgstr "Lägg minst två värdar i gruppen."
 
-#: computes/redundancy.py:224
+#: computes/redundancy.py:237
 msgid "Put at least one host in A and one in B."
 msgstr "Lägg minst en värd i A och en i B."
 
-#: computes/redundancy.py:234
+#: computes/redundancy.py:247
 msgid "Main group"
 msgstr "Huvudgrupp"
 
-#: computes/redundancy.py:298
+#: computes/redundancy.py:311
 msgid "The redundancy group is no longer there."
 msgstr "Redundansgruppen finns inte längre."
 
-#: computes/redundancy.py:298
+#: computes/redundancy.py:311
 msgid "The cluster has as many redundancy groups as it can."
 msgstr "Klustret har så många redundansgrupper som det kan ha."
 
-#: computes/redundancy.py:312
+#: computes/redundancy.py:325
 msgid ""
 "The redundancy group is removed. The VMs on its hosts are no longer "
 "redundant."
@@ -5961,7 +5961,7 @@ msgstr ""
 "Redundansgruppen är borttagen. VM:arna på dess värdar är inte längre "
 "redundanta."
 
-#: computes/redundancy.py:319
+#: computes/redundancy.py:332
 msgid "Another redundancy group has this name."
 msgstr "En annan redundansgrupp har det namnet."
 
@@ -6373,8 +6373,8 @@ msgid "In the redundancy group"
 msgstr "I redundansgruppen"
 
 #: computes/templates/computes/availability.html:18
-msgid "Stay on their host"
-msgstr "Stanna på sin värd"
+msgid "Left out of the redundancy group"
+msgstr "Utelämnad ur redundansgruppen"
 
 #: computes/templates/computes/availability.html:18
 #: computes/templates/computes/redundancy_does.html:5
@@ -6383,6 +6383,11 @@ msgstr "Stanna på sin värd"
 #: instances/templates/instances/settings_tab.html:494
 msgid "After a crash"
 msgstr "Efter en krasch"
+
+#: computes/templates/computes/availability.html:18
+#: computes/templates/computes/tag_rule.html:12
+msgid "The panel does not move them"
+msgstr "Panelen flyttar dem inte"
 
 #: computes/templates/computes/availability.html:19
 #, python-format
@@ -6948,7 +6953,7 @@ msgstr ""
 #: instances/templates/create_steps.html:11
 #: instances/templates/instances/wizard_controls.html:2
 #: instances/templates/instances/wizard_controls.html:3
-#: templates/attention_row.html:97 templates/attention_row.html:99
+#: templates/attention_row.html:100 templates/attention_row.html:102
 msgid "Review"
 msgstr "Granska"
 
@@ -7791,7 +7796,7 @@ msgstr "Fler åtgärder"
 
 #: computes/templates/computes/host_base.html:39
 #: computes/templates/computes/list.html:124
-#: computes/templates/overview.html:57 templates/attention_row.html:86
+#: computes/templates/overview.html:57 templates/attention_row.html:89
 msgid "Edit connection"
 msgstr "Redigera anslutning"
 
@@ -8528,7 +8533,7 @@ msgid "No power saving group yet: every VM stays on."
 msgstr "Ingen energispargrupp ännu: alla VM:ar är på."
 
 #: computes/templates/computes/redundancy.html:4
-#: templates/attention_row.html:33 templates/attention_row.html:88
+#: templates/attention_row.html:33 templates/attention_row.html:91
 msgid "Redundancy groups"
 msgstr "Redundansgrupper"
 
@@ -8832,7 +8837,7 @@ msgid "%(used)s of %(size)s"
 msgstr "%(used)s av %(size)s"
 
 #: computes/templates/computes/redundancy_host.html:5
-#: computes/templates/computes/round.html:34 instances/attention.py:134
+#: computes/templates/computes/round.html:34 instances/attention.py:135
 #: instances/templates/instances/service_state.html:1
 msgid "Does not answer"
 msgstr "Svarar inte"
@@ -9259,14 +9264,19 @@ msgid "In the redundancy group of their host"
 msgstr "I sin värds redundansgrupp"
 
 #: computes/templates/computes/tag_rule.html:10
-msgid "None: they stay on their host"
-msgstr "Ingen: de stannar på sin värd"
+#: instances/templates/instances/settings_tab.html:488
+msgid "None: left out of the group"
+msgstr "Ingen: utelämnad ur gruppen"
 
 #: computes/templates/computes/tag_rule.html:12
+msgid "Not for balancing, and not for maintenance."
+msgstr "Inte för balansering och inte för underhåll."
+
+#: computes/templates/computes/tag_rule.html:13
 msgid "Save rule"
 msgstr "Spara regel"
 
-#: computes/templates/computes/tag_rule.html:13
+#: computes/templates/computes/tag_rule.html:14
 msgid "There are no tags yet."
 msgstr "Det finns inga taggar än."
 
@@ -10101,81 +10111,85 @@ msgid "VM outside its redundancy group"
 msgstr "VM utanför sin redundansgrupp"
 
 #: instances/attention.py:47
+msgid "VM outside the cluster of its power saving group"
+msgstr "VM utanför klustret för sin energispargrupp"
+
+#: instances/attention.py:48
 msgid "BMC that does not answer"
 msgstr "BMC som inte svarar"
 
-#: instances/attention.py:48
+#: instances/attention.py:49
 msgid "Host without an equal"
 msgstr "Värd utan en likadan"
 
-#: instances/attention.py:49
+#: instances/attention.py:50
 msgid "Placement rule not kept"
 msgstr "Placeringsregel följs inte"
 
-#: instances/attention.py:50
+#: instances/attention.py:51
 msgid "Missing or overdue backup"
 msgstr "Säkerhetskopia saknas eller är försenad"
 
-#: instances/attention.py:51
+#: instances/attention.py:52
 msgid "End day reached"
 msgstr "Slutdag nådd"
 
-#: instances/attention.py:52 instances/fixes.py:140 instances/fixes.py:188
+#: instances/attention.py:53 instances/fixes.py:140 instances/fixes.py:188
 #: instances/forms.py:205 instances/rules.py:219
 #: instances/templates/create_instance_w2.html:430
 #: instances/templates/instances/settings_tab.html:573
 msgid "Guest agent"
 msgstr "Gästagent"
 
-#: instances/attention.py:53
+#: instances/attention.py:54
 msgid "Disk to fix"
 msgstr "Disk att åtgärda"
 
-#: instances/attention.py:54 instances/rules.py:231
+#: instances/attention.py:55 instances/rules.py:231
 msgid "Missing patches"
 msgstr "Saknade patchar"
 
-#: instances/attention.py:55
+#: instances/attention.py:56
 msgid "Old snapshots"
 msgstr "Gamla ögonblicksbilder"
 
-#: instances/attention.py:56
+#: instances/attention.py:57
 msgid "Running with other settings than saved"
 msgstr "Körs med andra inställningar än de sparade"
 
-#: instances/attention.py:128
+#: instances/attention.py:129
 #: instances/templates/instances/notifications.html:71
-#: molnheim/common_tags.py:279 templates/attention_row.html:54
+#: molnheim/common_tags.py:279 templates/attention_row.html:57
 #: templates/fleet_tree.html:46
 msgid "Guest agent channel missing"
 msgstr "Kanal för gästagenten saknas"
 
-#: instances/attention.py:128 instances/rules.py:439
+#: instances/attention.py:129 instances/rules.py:439
 #: instances/templates/instances/notifications.html:71
 #: instances/templates/instances/overview_summary.html:11
-#: molnheim/common_tags.py:279 templates/attention_row.html:54
+#: molnheim/common_tags.py:279 templates/attention_row.html:57
 #: templates/fleet_tree.html:46
 msgid "Guest agent not connected"
 msgstr "Gästagenten är inte ansluten"
 
-#: instances/attention.py:132
+#: instances/attention.py:133
 msgid "Security patches missing"
 msgstr "Säkerhetspatchar saknas"
 
-#: instances/attention.py:132 templates/attention_row.html:17
+#: instances/attention.py:133 templates/attention_row.html:17
 msgid "Waits for a restart to use installed patches"
 msgstr "Väntar på en omstart för att använda installerade patchar"
 
-#: instances/attention.py:134
+#: instances/attention.py:135
 #: instances/templates/instances/service_state.html:1
 msgid "Certificate ends soon"
 msgstr "Certifikatet går snart ut"
 
-#: instances/attention.py:136 templates/attention_row.html:51
+#: instances/attention.py:137 templates/attention_row.html:54
 msgid "Backup overdue"
 msgstr "Säkerhetskopian är försenad"
 
-#: instances/attention.py:136 templates/attention_row.html:51
+#: instances/attention.py:137 templates/attention_row.html:54
 msgid "No usable backup"
 msgstr "Ingen användbar säkerhetskopia"
 
@@ -12153,7 +12167,7 @@ msgstr "Inställningarna ändrades inte"
 #: instances/remediation.py:89 instances/rule_views.py:37
 #: instances/templates/instances/notifications.html:82
 #: instances/templates/instances/notifications.html:93
-#: templates/attention_row.html:102 templates/health_rule.html:33
+#: templates/attention_row.html:105 templates/health_rule.html:33
 #: templates/health_rules.html:15 templates/tuning_checks.html:9
 msgid "Remediate"
 msgstr "Åtgärda"
@@ -14527,9 +14541,9 @@ msgstr "Lägg till en i din profil."
 #: instances/templates/instances/acknowledge.html:3
 #: operations/templates/operations/job.html:111
 #: operations/templates/operations/jobs.html:108
-#: templates/attention_row.html:65 templates/attention_row.html:71
-#: templates/attention_row.html:76 templates/attention_row.html:78
-#: templates/attention_row.html:81 templates/attention_row.html:105
+#: templates/attention_row.html:68 templates/attention_row.html:74
+#: templates/attention_row.html:79 templates/attention_row.html:81
+#: templates/attention_row.html:84 templates/attention_row.html:108
 #: templates/tuning_checks.html:12
 msgid "Acknowledge"
 msgstr "Kvittera"
@@ -16320,7 +16334,7 @@ msgstr ""
 " räcker inte att starta om inifrån gästen."
 
 #: instances/templates/instances/notifications.html:14
-#: templates/attention_row.html:107
+#: templates/attention_row.html:110
 msgid ""
 "Restart the VM? Its guest is asked to shut down and the VM starts with its "
 "saved settings. Nothing is forced."
@@ -16329,7 +16343,7 @@ msgstr ""
 "sparade inställningar. Inget tvingas fram."
 
 #: instances/templates/instances/notifications.html:14
-#: templates/attention_row.html:107
+#: templates/attention_row.html:110
 msgid "Restart to use saved settings"
 msgstr "Starta om för att använda sparade inställningar"
 
@@ -16358,7 +16372,7 @@ msgid "Keep running settings"
 msgstr "Behåll de inställningar som körs"
 
 #: instances/templates/instances/notifications.html:39
-#: templates/attention_row.html:58
+#: templates/attention_row.html:61
 #, python-format
 msgid "Restarts %(when)s."
 msgstr "Startas om %(when)s."
@@ -16514,7 +16528,7 @@ msgstr "RAM"
 #: instances/templates/instances/services_all.html:3
 #: instances/templates/instances/services_all.html:12
 #: molnheim/common_tags.py:82 templates/attention_row.html:19
-#: templates/attention_row.html:97
+#: templates/attention_row.html:100
 msgid "Service checks"
 msgstr "Tjänstekontroller"
 
@@ -17415,10 +17429,6 @@ msgstr "I sin värds redundansgrupp"
 msgid "In %(name)s, but its host is not"
 msgstr "I %(name)s, men det är inte dess värd"
 
-#: instances/templates/instances/settings_tab.html:488
-msgid "None: left out of the group"
-msgstr "Ingen: utelämnad ur gruppen"
-
 #: instances/templates/instances/settings_tab.html:490
 msgid ""
 "A VM in a redundancy group is started again when it crashes, and on another "
@@ -17453,6 +17463,11 @@ msgstr ""
 "Inte för balansering och inte för underhåll: du flyttar den eller stänger av "
 "den själv. Den startar ändå på en annan värd när dess egen går förlorad, om "
 "den är redundant."
+
+#: instances/templates/instances/settings_tab.html:505
+#, python-format
+msgid "%(name)s, of the cluster %(cluster)s: not in use here"
+msgstr "%(name)s, i klustret %(cluster)s: används inte här"
 
 #: instances/templates/instances/settings_tab.html:506
 #: templates/redundancy_choice.html:7
@@ -17985,7 +18000,7 @@ msgid "Earlier"
 msgstr "Tidigare"
 
 #: instances/templates/instances/usage_report.html:11
-#: templates/attention_row.html:110 templates/tuning_checks.html:11
+#: templates/attention_row.html:113 templates/tuning_checks.html:11
 msgid "Later"
 msgstr "Senare"
 
@@ -18612,20 +18627,20 @@ msgstr " Jobb på den kan följas under Jobb i menyn."
 msgid "'%(name)s' is no longer on its host."
 msgstr "'%(name)s' finns inte längre på sin värd."
 
-#: instances/views/__init__.py:957 instances/views/own_hardware.py:75
+#: instances/views/__init__.py:958 instances/views/own_hardware.py:75
 #, python-format
 msgid "Disk %(dev)s has changed since the page was loaded; reload the page"
 msgstr "Disken %(dev)s har ändrats sedan sidan lästes in; läs in sidan på nytt"
 
-#: instances/views/__init__.py:1003 instances/views/bulk.py:177
+#: instances/views/__init__.py:1004 instances/views/bulk.py:177
 msgid "a chosen VM"
 msgstr "en vald VM"
 
-#: instances/views/__init__.py:1023 instances/views/__init__.py:1024
+#: instances/views/__init__.py:1024 instances/views/__init__.py:1025
 msgid "The VM was moved meanwhile; try again."
 msgstr "VM:en flyttades under tiden; försök igen."
 
-#: instances/views/__init__.py:1140
+#: instances/views/__init__.py:1141
 msgid ""
 "The running VM has no free PCI slot for another disk on this bus: choose the "
 "scsi bus if the VM has a SCSI controller, or shut the VM down and start it "
@@ -18637,7 +18652,7 @@ msgstr ""
 "VM:en och starta den igen, så har den lediga platser. En ny volym ligger kvar"
 " i sin pool och kan anslutas som en befintlig volym."
 
-#: instances/views/__init__.py:1144
+#: instances/views/__init__.py:1145
 msgid ""
 "The running VM has no free PCI slot for the SCSI controller the disk needs: "
 "shut the VM down and start it again: it then has free ones. A new volume "
@@ -18647,73 +18662,73 @@ msgstr ""
 " behöver: stäng av VM:en och starta den igen, så har den lediga platser. En "
 "ny volym ligger kvar i sin pool och kan anslutas som en befintlig volym."
 
-#: instances/views/__init__.py:1161
+#: instances/views/__init__.py:1162
 #, python-format
 msgid "Invalid disk options: %(options)s"
 msgstr "Ogiltiga diskalternativ: %(options)s"
 
-#: instances/views/__init__.py:1171 instances/views/power.py:22
+#: instances/views/__init__.py:1172 instances/views/power.py:22
 #, python-format
 msgid "Invalid options: %(options)s"
 msgstr "Ogiltiga alternativ: %(options)s"
 
-#: instances/views/__init__.py:1206
+#: instances/views/__init__.py:1207
 msgid "Shut the VM down, or start its QEMU guest agent, and try again"
 msgstr "Stäng av VM:en, eller starta dess QEMU-gästagent, och försök igen"
 
-#: instances/views/__init__.py:1214
+#: instances/views/__init__.py:1215
 msgid "The change may still be made when the agent answers again."
 msgstr "Ändringen kan fortfarande göras när agenten svarar igen."
 
-#: instances/views/__init__.py:1229
+#: instances/views/__init__.py:1230
 msgid "Enter a password"
 msgstr "Ange ett lösenord"
 
-#: instances/views/__init__.py:1234
+#: instances/views/__init__.py:1235
 msgid "Enter a password of at most 4096 characters, without NUL characters"
 msgstr "Ange ett lösenord på högst 4096 tecken, utan NUL-tecken"
 
-#: instances/views/__init__.py:1250
+#: instances/views/__init__.py:1251
 msgid "Reset root password"
 msgstr "Rootlösenordet har återställts"
 
-#: instances/views/__init__.py:1266
+#: instances/views/__init__.py:1267
 msgid "Select an SSH public key"
 msgstr "Välj en publik SSH-nyckel"
 
-#: instances/views/__init__.py:1288
+#: instances/views/__init__.py:1289
 #, python-format
 msgid "Installed new SSH public key %(keyname)s"
 msgstr "Den nya publika SSH-nyckeln %(keyname)s har installerats"
 
-#: instances/views/__init__.py:1312
+#: instances/views/__init__.py:1313
 #, python-format
 msgid "%(user)s is already an owner"
 msgstr "%(user)s är redan ägare"
 
-#: instances/views/__init__.py:1350
+#: instances/views/__init__.py:1351
 msgid "Title and description saved"
 msgstr "Titel och beskrivning har sparats"
 
-#: instances/views/__init__.py:1366
+#: instances/views/__init__.py:1367
 msgid "Shut the VM down to change whether it is a template."
 msgstr "Stäng av VM:en för att ändra om den är en mall."
 
-#: instances/views/__init__.py:1372
+#: instances/views/__init__.py:1373
 #, python-format
 msgid "%(quota)s: '%(instance_name)s' stays a template."
 msgstr "%(quota)s: '%(instance_name)s' förblir en mall."
 
-#: instances/views/__init__.py:1394
+#: instances/views/__init__.py:1395
 msgid "An I/O limit is whole numbers of IOPS and MiB/s, 0 for none"
 msgstr "En I/O-gräns anges som heltal för IOPS och MiB/s, 0 för ingen"
 
-#: instances/views/__init__.py:1437
+#: instances/views/__init__.py:1438
 msgid "Choose what happens to the VM when it crashes or its host is lost."
 msgstr ""
 "Välj vad som händer med VM:en när den kraschar eller dess värd går förlorad."
 
-#: instances/views/__init__.py:1439
+#: instances/views/__init__.py:1440
 msgid ""
 "Its host is in no redundancy group. Make one, or add the host to one, on the "
 "Availability page of its cluster."
@@ -18721,7 +18736,7 @@ msgstr ""
 "Dess värd är inte i någon redundansgrupp. Skapa en, eller lägg till värden i "
 "en, på klustrets sida Tillgänglighet."
 
-#: instances/views/__init__.py:1455
+#: instances/views/__init__.py:1458
 msgid "Choose a power saving group of the VM's cluster."
 msgstr "Välj en energispargrupp i VM:ens kluster."
 
@@ -22833,7 +22848,7 @@ msgstr "kördes i %(time)s"
 
 #: operations/templates/operations/job.html:153
 #: operations/templates/operations/job.html:171 templates/attention.html:46
-#: templates/attention_row.html:66 templates/attention_row.html:70
+#: templates/attention_row.html:69 templates/attention_row.html:73
 msgid "Resolve"
 msgstr "Åtgärda"
 
@@ -23463,7 +23478,7 @@ msgstr[0] "%(counter)s paket har en nyare version"
 msgstr[1] "%(counter)s paket har en nyare version"
 
 #: patches/templates/patches/card.html:7
-#: patches/templates/patches/index.html:45 templates/attention_row.html:75
+#: patches/templates/patches/index.html:45 templates/attention_row.html:78
 msgid "Show the patches"
 msgstr "Visa patcharna"
 
@@ -25490,7 +25505,7 @@ msgstr "Visa igen"
 msgid "Acknowledged host alarms"
 msgstr "Kvitterade värdlarm"
 
-#: templates/attention.html:46 templates/attention_row.html:70
+#: templates/attention.html:46 templates/attention_row.html:73
 msgid ""
 "Close this alarm by hand, for example after replacing a disk or turning off "
 "its monitoring? If the condition is still there, the next reading opens a new"
@@ -25586,13 +25601,22 @@ msgstr "Den ska startas igen på en annan värd, men kunde inte det:"
 #: templates/attention_row.html:39
 #, python-format
 msgid ""
+"Its power saving group %(name)s is of the cluster %(cluster)s, so it is not "
+"shut down here. Choose another group, or none."
+msgstr ""
+"Dess energispargrupp %(name)s hör till klustret %(cluster)s, så den stängs "
+"inte av här. Välj en annan grupp eller ingen."
+
+#: templates/attention_row.html:42
+#, python-format
+msgid ""
 "It belongs to the redundancy group %(name)s, but %(host)s is not in it. Move "
 "it back, or take it out of the group."
 msgstr ""
 "Den hör till redundansgruppen %(name)s, men %(host)s är inte med i den. "
 "Flytta tillbaka den eller ta bort den ur gruppen."
 
-#: templates/attention_row.html:42
+#: templates/attention_row.html:45
 msgid ""
 "If the host is lost, the panel cannot switch it off and starts none of its "
 "VMs elsewhere."
@@ -25600,7 +25624,7 @@ msgstr ""
 "Om värden förloras kan panelen inte stänga av den och startar ingen av dess "
 "VM:ar på andra värdar."
 
-#: templates/attention_row.html:45
+#: templates/attention_row.html:48
 #, python-format
 msgid ""
 "Its redundancy group in %(cluster)s keeps room, but has no other host like "
@@ -25609,79 +25633,79 @@ msgstr ""
 "Dess redundansgrupp i %(cluster)s håller plats, men har ingen annan värd som "
 "den här (%(size)s)."
 
-#: templates/attention_row.html:48
+#: templates/attention_row.html:51
 #, python-format
 msgid "Not with the others of its rule, on %(host)s:"
 msgstr "Inte med de andra i sin regel, på %(host)s:"
 
-#: templates/attention_row.html:48
+#: templates/attention_row.html:51
 #, python-format
 msgid "Not to run on %(host)s:"
 msgstr "Ska inte köra på %(host)s:"
 
-#: templates/attention_row.html:48
+#: templates/attention_row.html:51
 #, python-format
 msgid "Together on one side, %(group)s:"
 msgstr "Tillsammans på en sida, %(group)s:"
 
-#: templates/attention_row.html:48
+#: templates/attention_row.html:51
 #, python-format
 msgid "Together on %(host)s:"
 msgstr "Tillsammans på %(host)s:"
 
-#: templates/attention_row.html:51 vmbackups/templates/vmbackups/index.html:63
+#: templates/attention_row.html:54 vmbackups/templates/vmbackups/index.html:63
 #: vmbackups/templates/vmbackups/index.html:70
 msgid "Latest usable backup"
 msgstr "Senaste användbara säkerhetskopia"
 
-#: templates/attention_row.html:51 vmbackups/templates/vmbackups/index.html:43
+#: templates/attention_row.html:54 vmbackups/templates/vmbackups/index.html:43
 #: vmbackups/templates/vmbackups/index.html:72
 msgid "No schedule"
 msgstr "Inget schema"
 
-#: templates/attention_row.html:55
+#: templates/attention_row.html:58
 #, python-format
 msgid "Was needed until %(date)s. The panel shuts it down each day it runs."
 msgstr "Behövdes till %(date)s. Panelen stänger av den varje dag den körs."
 
-#: templates/attention_row.html:57
+#: templates/attention_row.html:60
 msgid "Oldest snapshot"
 msgstr "Äldsta ögonblicksbild"
 
-#: templates/attention_row.html:57
+#: templates/attention_row.html:60
 msgid "A snapshot grows with every write and slows the disk."
 msgstr ""
 "En ögonblicksbild växer med varje skrivning och gör disken långsammare."
 
-#: templates/attention_row.html:69
+#: templates/attention_row.html:72
 msgid "Its VMs"
 msgstr "Dess VM:ar"
 
-#: templates/attention_row.html:73
+#: templates/attention_row.html:76
 msgid "Forecast"
 msgstr "Prognos"
 
-#: templates/attention_row.html:80
+#: templates/attention_row.html:83
 msgid "See why"
 msgstr "Se varför"
 
-#: templates/attention_row.html:90
+#: templates/attention_row.html:93
 msgid "Placement rules"
 msgstr "Placeringsregler"
 
-#: templates/attention_row.html:92 vmbackups/templates/vmbackups/index.html:76
+#: templates/attention_row.html:95 vmbackups/templates/vmbackups/index.html:76
 msgid "Back up"
 msgstr "Säkerhetskopiera"
 
-#: templates/attention_row.html:94
+#: templates/attention_row.html:97
 msgid "Keep 30 days more"
 msgstr "Behåll 30 dagar till"
 
-#: templates/attention_row.html:95
+#: templates/attention_row.html:98
 msgid "Delete…"
 msgstr "Radera…"
 
-#: templates/attention_row.html:108
+#: templates/attention_row.html:111
 msgid "See the differences"
 msgstr "Se skillnaderna"
 

@@ -4,6 +4,9 @@
 
 ### Fixes
 
+- VMs of a redundancy group with all VMs on its hosts are also missed when they are moved out of it.
+- A rule by tag says apart whether its VMs are redundant and whether the panel may move them.
+- Health lists VMs whose power saving group is of another cluster, where they are not shut down.
 - A VM belongs to the redundancy group it was added to, wherever it runs. Balancing keeps it on the hosts of its group, the migration form warns when it would leave them, and Health lists those that are outside.
 - Whether a VM is redundant, and whether the panel may move it, are two settings.
 - A redundant VM that was shut down to save power when its host was lost is started on another host when its quiet time is over.

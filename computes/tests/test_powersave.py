@@ -151,3 +151,15 @@ class GroupTests(TestCase):
         self.assertEqual(told, {f"{self.a.pk}:u1": "Power saving until 06:00"})
         page = self.client.get(reverse("power_groups") + "?site=S&customer=C&cluster=lab")
         self.assertContains(page, 'title="Power saving until 06:00"')
+
+    def test_a_vm_of_another_cluster(self):
+        self.assertEqual(powersave.astray(), [])
+        away = Compute.objects.create(name="far", hostname="far", login="u", type=2, customer="C", datacenter="S", cluster="other")
+        Instance.objects.filter(pk=self.vm.pk).update(compute=away)
+        self.assertEqual([vm.name for vm in powersave.astray()], ["web"])
+        self.assertContains(self.client.get(reverse("attention")), "is of the cluster lab, so it is not shut down here")
+        url = reverse("instances:set_power_group", args=[self.vm.pk])
+        for sent, kept in ((str(self.group.pk), self.group.pk), ("", None)):
+            self.client.post(url, {"power_group": sent})
+            self.vm.refresh_from_db()
+            self.assertEqual(self.vm.power_group_id, kept)

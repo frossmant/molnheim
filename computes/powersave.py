@@ -248,6 +248,14 @@ def told(row):
     return _("Power saving until %(time)s") % {"time": f"{timezone.localtime(row[1]):%H:%M}"} if row[1] else _("Starts again soon")
 
 
+def astray():
+    """The VMs with a power saving group of a cluster that they are not in: it does not shut them down."""
+    from instances.models import Instance
+
+    return [vm for vm in Instance.objects.filter(is_template=False, power_group__removed=False).select_related("compute", "power_group__cluster").order_by("name")
+            if not vm.power_group.cluster.contains(vm.compute)]
+
+
 def groups_of(cluster):
     return list(PowerGroup.objects.filter(cluster=cluster, removed=False)) if cluster else []
 

@@ -167,7 +167,8 @@ class RestartRule(Model):
 
     cluster = ForeignKey(Cluster, on_delete=CASCADE, related_name="restart_rules")
     tag = ForeignKey("computes.Tag", on_delete=CASCADE, related_name="+")
-    restart = BooleanField(null=True)  # as Instance.remote_restart; None: as the cluster's policy
+    restart = BooleanField(null=True)  # as Instance.remote_restart; None: as the redundancy group
+    pinned = BooleanField(default=False)  # as Instance.pinned
     on_crash = CharField(max_length=5, blank=True, default="")
 
     class Meta:

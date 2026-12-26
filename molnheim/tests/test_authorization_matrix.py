@@ -31,6 +31,7 @@ from instances.models import Instance
 # URL name -> why any authenticated user may reach it.
 ALLOWED_FOR_ANY_USER = {
     "client-features": "catalog of scoped panel actions",
+    "client-services": "only checks of VMs whose details the caller sees",
     "client-dashboard": "only visible VMs and jobs, infrastructure for administrators",
     "accounts:pair": "the current user approves an expiring device code over HTTPS",
     "pair-start": "request an unprivileged device code",

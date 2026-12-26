@@ -10,6 +10,7 @@
 {% if not total %}{% trans "Nothing needs attention." as title %}{% trans "VMs, hosts, storage, backups and jobs are watched. What the panel finds is listed here." as text %}{% include "common/empty.html" with icon="check-circle" good=True %}
 {% else %}
 {% include "health_filters.html" with kind_filter=True %}
+{% if totals.alarms %}<p class="small text-body-secondary mb-2">{% blocktrans count counter=totals.alarms %}{{ counter }} of them is a new host alarm, which is the number in the menu.{% plural %}{{ counter }} of them are new host alarms, which is the number in the menu.{% endblocktrans %}</p>{% endif %}
 {# one list, the gravest first (attention.listed); health_filters.js filters it, and shows the first fifty until asked for the rest #}
 <ul class="health-list list-unstyled" id="health-list" data-first="50">
 {% for entry in entries %}{% if entry.found %}{% with group=entry %}

@@ -16,7 +16,6 @@
 {% block page_heading_extra %}
 {% if request.user.is_superuser %}
 {% if compute.read_only %}<span class="badge text-bg-secondary">{% trans "Read-only" %}</span>{% endif %}
-<a class="btn btn-sm btn-outline-secondary" href="{% url 'compute_diagnostics' compute.id %}" data-own-panel="{% trans 'Host' %}">{% trans "Diagnostics" %}</a>
 {% if compute.maintenance %}
 <form method="post" action="{% url 'compute_maintenance' compute.id %}" class="d-inline">{% csrf_token %}
     <input type="hidden" name="maintenance" value="off">
@@ -32,13 +31,13 @@
 </form>
 {% endif %}
 <a class="d-none d-md-inline-block btn btn-sm btn-outline-secondary" href="{% url 'host_power' compute.id %}" data-own-panel="{% trans 'Host' %}" data-panel-size="small">{% bs_icon 'power' %} {% trans "Power" %}</a>
-<a class="d-none d-md-inline-block btn btn-sm btn-outline-secondary" href="{% url 'compute_update' compute.id %}" data-vm-panel="{% trans "Edit connection" %}" data-panel-name="{{ compute.name }}">{% bs_icon 'pencil' %} {% trans "Edit connection" %}</a>
-<a class="d-none d-md-inline-block btn btn-sm btn-outline-danger" href="{% url 'compute_delete' compute.id %}" data-own-panel="{% trans 'Host' %}" data-panel-size="small">{% bs_icon 'x-circle' %} {% trans "Remove from panel" %}</a>
-<div class="dropdown d-md-none">
+<div class="dropdown d-inline-block">
     <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="dropdown" aria-expanded="false" aria-label="{% trans "More actions" %}">{% bs_icon 'three-dots' %}</button>
     <ul class="dropdown-menu dropdown-menu-end shadow">
-        <li><a class="dropdown-item" href="{% url 'host_power' compute.id %}" data-own-panel="{% trans 'Host' %}" data-panel-size="small">{% bs_icon 'power' %} {% trans "Power" %}</a></li>
+        <li><a class="dropdown-item" href="{% url 'compute_diagnostics' compute.id %}" data-own-panel="{% trans 'Host' %}">{% bs_icon 'speedometer2' %} {% trans "Diagnostics" %}</a></li>
+        <li class="d-md-none"><a class="dropdown-item" href="{% url 'host_power' compute.id %}" data-own-panel="{% trans 'Host' %}" data-panel-size="small">{% bs_icon 'power' %} {% trans "Power" %}</a></li>
         <li><a class="dropdown-item" href="{% url 'compute_update' compute.id %}" data-vm-panel="{% trans "Edit connection" %}" data-panel-name="{{ compute.name }}">{% bs_icon 'pencil' %} {% trans "Edit connection" %}</a></li>
+        <li><hr class="dropdown-divider"></li>
         <li><a class="dropdown-item text-danger" href="{% url 'compute_delete' compute.id %}" data-own-panel="{% trans 'Host' %}" data-panel-size="small">{% bs_icon 'x-circle' %} {% trans "Remove from panel" %}</a></li>
     </ul>
 </div>

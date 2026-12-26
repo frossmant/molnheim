@@ -135,6 +135,45 @@ class SpareTests(Fixture):
         self.vms["other"] = self.vm("other", self.a, 1)
         spare.refuse_grow(self.vms["other"], 12 * 1024)  # not in the group: looked at when it starts
 
+    def test_what_a_new_vm_may_take_is_said_before(self):
+        """The same numbers as the refusal goes by, to the MiB."""
+        self.pool(everyone=False)
+        self.vms["two"] = self.vm("two", self.b, 6)
+        Instance.objects.filter(name__in=("web", "two")).update(remote_restart=True)
+        self.guests = {self.a.pk: {"web": 4}, self.b.pk: {"two": 6}, self.c.pk: {"x": 8}}
+        answer = self.client.get(reverse("host_room", args=[self.a.pk])).json()
+        here, others = answer["here"], answer["others"]
+        self.assertEqual((here["group"], [row["name"] for row in others]), ("All", ["kvm2", "kvm3"]))
+        for host, row in zip((self.a, self.b, self.c), (here, *others)):
+            for redundant, most in ((True, row["yes"]), (False, row["no"])):
+                with self.subTest(host=host.name, redundant=redundant):
+                    self.assertGreater(most, 0)
+                    spare.refuse_new(host, most >> 10, redundant)
+                    if redundant or host != self.c:  # nothing of the group is on c: its memory may be given twice, and the page warns
+                        with self.assertRaises(OperationError):
+                            spare.refuse_new(host, (most >> 10) + 1, redundant)
+        self.assertEqual(here["kept"], here["size"] - here["used"] - spare.OWN - here["no"])
+        self.guests[self.c.pk] = {"x": 14}  # now web and two can only start on a and b
+        self.assertEqual(self.client.get(reverse("host_room", args=[self.a.pk])).json()["here"]["kept"], 6 * GIB)
+        with patch("computes.views.read_hosts"):
+            page = self.client.get(reverse("availability") + f"?site={self.cluster.datacenter}&customer=&cluster=lab").content.decode()
+        self.assertIn("is-kept", page)
+        self.assertIn(">two</a>", page)
+        self.pool(room=False)
+        here = self.client.get(reverse("host_room", args=[self.a.pk])).json()["here"]
+        self.assertEqual((here["group"], here["kept"], here["no"]), ("", 0, 11 * GIB))
+        self.down.add(self.a.pk)
+        self.assertIsNone(self.client.get(reverse("host_room", args=[self.a.pk])).json()["here"])
+
+    def test_how_many_more(self):
+        self.pool()
+        Instance.objects.all().delete()
+        hosts = [self.a, self.b, self.c]
+        found = {host.pk: 16 * GIB for host in hosts}, {host.pk: {} for host in hosts}
+        # one lost of three: 15 GiB on each of the two others hold 3 of 4 GiB each
+        self.assertEqual(spare.more(found, spare.Rules(hosts), [host.pk for host in hosts], 4 * GIB), 6)
+        self.assertEqual(spare.more(found, spare.Rules(hosts), [host.pk for host in hosts], 16 * GIB), 0)
+
     def test_a_new_vm_is_in_the_group_or_not(self):
         web = Instance.objects.get(name="web")
         for everyone, choice, kept in ((False, "yes", True), (False, "no", None), (False, "", None), (True, "yes", None), (True, "no", False), (True, "x", None)):

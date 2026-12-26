@@ -43,6 +43,7 @@
                         {% if restart_state %}{% if restart_gaps %}<a class="badge text-bg-warning text-decoration-none" id="restart-badge" href="#options" title="{{ restart_gaps|join:" · " }}"><i class="bi bi-shield-exclamation" aria-hidden="true"></i> {% trans "Redundant, not ready" %}</a>
                         {% else %}<a class="badge text-bg-success text-decoration-none" id="restart-badge" href="#options" title="{% trans "When it crashes or its host is lost, the panel starts it again on another host." %}"><i class="bi bi-shield-check" aria-hidden="true"></i> {% trans "Redundant" %}</a>{% endif %}
                         {% elif restart_answer.stays %}<a class="badge text-bg-secondary text-decoration-none" id="restart-badge" href="#options" title="{% trans "It is not started on another host, and the panel does not move it." %}"><i class="bi bi-pin-angle" aria-hidden="true"></i> {% trans "Stays on its host" %}</a>{% endif %}
+                        {% if power_shut %}<span class="badge text-bg-secondary" title="{% blocktrans with name=power_shut.0.name %}Shut down by the power saving group {{ name }}{% endblocktrans %}"><i class="bi bi-moon" aria-hidden="true"></i> {% if power_shut.1 %}{% blocktrans with time=power_shut.1|date:"H:i" %}Power saving until {{ time }}{% endblocktrans %}{% else %}{% trans "Starts again soon" %}{% endif %}</span>{% endif %}
                         {% if notice_count %}<a class="badge text-bg-warning text-decoration-none" href="#vm-notifications"><i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i> {% blocktrans count counter=notice_count %}{{ counter }} notification{% plural %}{{ counter }} notifications{% endblocktrans %}</a>{% endif %}
                         {% include 'common/tag_badges.html' with tags=instance.tags.all %}
                     </div>
@@ -218,5 +219,6 @@
 {% job_panel_script job_resource %}
 <script src="{% static 'js/instance_tabs.js' %}"></script>
 <script src="{% static 'js/instance_page.js' %}"></script>
+{% if can_clone and request.user.is_superuser %}<script src="{% static 'js/room_left.js' %}"></script>{% endif %}
 {% if instance.is_template %}<script src="{% static 'js/vm_wizard.js' %}"></script>{% endif %}
 {% endblock %}

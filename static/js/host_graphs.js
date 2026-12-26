@@ -32,7 +32,7 @@ if (memoryRecorded) {
 }
 var cpuNow = document.getElementById("cpu_now");
 var memNow = document.getElementById("mem_now");
-var lastUpdate = "–";
+var lastUpdate = "";  // none yet
 
 // bytes in GiB (1024³), one decimal
 function gb(bytes) {
@@ -41,7 +41,7 @@ function gb(bytes) {
 
 // a failed reading leaves the charts as they were: say since when
 function stale() {
-    state.textContent = state.dataset.stale.replace("%(time)s", lastUpdate);
+    state.textContent = lastUpdate ? state.dataset.stale.replace("%(time)s", lastUpdate) : state.dataset.never;
     state.classList.add("text-danger");
 }
 

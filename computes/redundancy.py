@@ -149,6 +149,7 @@ def _measure(members):
             vm.need = running.get(vm.uuid) or (spare.memory(xml) if (xml := lost.latest_xml(vm)) else 0)
         host.vms, host.follow, host.mem_need = len(host.guests), sum(vm.redundant for vm in host.guests), sum(vm.need for vm in host.guests if vm.redundant and not vm.off)
         host.mem_held = sum(vm.need for vm in host.guests if vm.redundant and vm.off)
+        host.running = running
         if found:
             host.mem_size, host.mem_used = found[0][host.pk], sum(running.values())
             host.mem_share = min(100, round(100 * host.mem_used / max(host.mem_size, 1)))
@@ -158,6 +159,24 @@ def _board(group, by_pk):
     """The group as redundancy_board.html draws it."""
     sides = [[by_pk[pk] for pk in side["hosts"] if pk in by_pk] for side in group["sides"]]
     return {"room": False, "everyone": False, **group, "sides": [*sides, [], []][:3], "third": len(sides) > 2}
+
+
+def _left(board, waiting):
+    """Gives the hosts of a group what is kept for its VMs (mem_kept, KiB, and kept_share of the host), and the group how many more it takes (more) of
+    the size its VMs usually have (more_size, bytes). Neither when a host does not answer or is away."""
+    hosts = [host for side in board["sides"] for host in side]
+    if len(hosts) < 2 or not all(host.known and not host.maintenance for host in hosts):
+        return {}
+    found = {host.pk: host.mem_size for host in hosts}, {host.pk: dict(host.running) for host in hosts}
+    rules = spare.Rules(hosts)
+    if board["room"]:
+        for host in hosts:
+            free = max(0, host.mem_size - spare.OWN - host.mem_used)
+            host.mem_kept = max(0, free - spare.largest(found, rules, host.pk, False))
+            host.kept_share = min(100 - host.mem_share, round(100 * host.mem_kept / max(host.mem_size, 1)))
+    needs = sorted(vm.need for host in hosts for vm in host.guests if vm.redundant and vm.need)
+    size = needs[len(needs) // 2] if needs else 4 << 20
+    return {"more": spare.more(found, rules, [host.pk for host in hosts if host.pk not in waiting], size), "more_size": size << 10}
 
 
 def _taken(cluster, but=None):
@@ -172,7 +191,8 @@ def picture(cluster, members):
         board = _board(group, by_pk)
         hosts = [host for side in board["sides"] for host in side]
         groups.append({**board, "does": behaviour(cluster, hosts[0].pk if hosts else 0), "away": sum(host.vms for host in hosts if host.pk in waiting),
-                       "vms": sum(host.vms for host in hosts), "follow": sum(host.follow for host in hosts)})
+                       "vms": sum(host.vms for host in hosts), "follow": sum(host.follow for host in hosts),
+                       "inside": [(host, inside) for host in hosts if (inside := [vm for vm in host.guests if vm.redundant])], **_left(board, waiting)})
     taken = _taken(cluster)
     return {"redundancy": groups, "loose": [host for host in members if host.pk not in taken], "loose_does": behaviour(cluster, 0)}
 

@@ -57,10 +57,10 @@
                 let value = field.options ? [...field.selectedOptions].map(o => o.text.trim()).filter(Boolean).join(", ") : field.value;
                 if (field.type === "checkbox") value = field.dataset.told || list.dataset.enabled;
                 if (field.type === "radio") {
-                    label = step.dataset.step;
+                    label = field.closest("fieldset")?.querySelector("legend")?.textContent || step.dataset.step;
                     value = field.labels[0]?.querySelector(".fw-semibold")?.textContent || field.value;
                 }
-                if (field.nextElementSibling?.matches("[data-unit]")) value += " " + field.nextElementSibling.value;
+                if (field.nextElementSibling?.matches("[data-unit]")) value += " " + field.nextElementSibling.selectedOptions[0].text;
                 if (!label || !value) continue;
                 element(details, "dt", "col-sm-5 text-body-secondary fw-normal", label);
                 element(details, "dd", "col-sm-7 mb-0 fw-semibold", value);

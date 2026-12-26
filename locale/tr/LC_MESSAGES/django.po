@@ -12,7 +12,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Molnheim\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 00:31+0000\n"
+"POT-Creation-Date: 2026-12-26 01:33+0000\n"
 "PO-Revision-Date: 2020-11-04 12:00+0000\n"
 "Last-Translator: catborise <muhammetalisag@gmail.com>, 2020\n"
 "Language-Team: Turkish (https://www.transifex.com/catborise/teams/110663/tr/)\n"
@@ -63,6 +63,7 @@ msgstr "Kullanıcı"
 #: computes/templates/computes/failure.html:40
 #: computes/templates/computes/failure.html:43
 #: computes/templates/computes/failure.html:62
+#: instances/templates/create_instance_w2.html:41
 #: instances/templates/instance.html:9
 #: instances/templates/instances/services_all.html:10
 #: instances/templates/instances/services_all.html:13
@@ -110,8 +111,8 @@ msgid "Mount ISO images"
 msgstr "ISO imajlarını bağla"
 
 #: accounts/forms.py:26 accounts/models.py:44 accounts/rights.py:42
-#: appsettings/views.py:69 instances/templates/instance.html:139
-#: instances/templates/instance.html:191
+#: appsettings/views.py:69 instances/templates/instance.html:140
+#: instances/templates/instance.html:192
 #: instances/templates/instances/scheduled.html:29 operations/week.py:174
 #: templates/attention_row.html:101 templates/dock.html:26
 msgid "Snapshots"
@@ -120,7 +121,7 @@ msgstr "Anlık görüntüler"
 #: accounts/forms.py:26 accounts/models.py:44 accounts/rights.py:42
 #: admin/forms.py:341 admin/templates/admin/health.html:77
 #: computes/templates/computes/attention.html:26
-#: instances/templates/instance.html:144 instances/templates/instance.html:192
+#: instances/templates/instance.html:145 instances/templates/instance.html:193
 #: instances/templates/instances/scheduled.html:34
 #: instances/templates/instances/setup_checklist.html:12
 #: instances/templates/instances/snapshot_schedules.html:5
@@ -128,7 +129,7 @@ msgstr "Anlık görüntüler"
 #: instances/templates/instances/usage_report_cells.html:4
 #: instances/templates/vm_busy.html:35 instances/templates/vm_busy.html:74
 #: instances/usage_report.py:310 molnheim/common_tags.py:93
-#: operations/week.py:174 templates/attention.html:34 templates/base.html:49
+#: operations/week.py:174 templates/attention.html:35 templates/base.html:49
 #: templates/fleet_context.html:7 templates/fleet_context.html:16
 #: templates/navbar.html:35 templates/panel_backup.html:3
 #: vmbackups/templates/vmbackups/files.html:4
@@ -156,11 +157,11 @@ msgid "Backups"
 msgstr "Yedekler"
 
 #: accounts/forms.py:26 accounts/models.py:45 accounts/rights.py:42
-#: instances/templates/dashboard.html:153 instances/templates/instance.html:62
-#: instances/templates/instance.html:154 instances/templates/instance.html:194
+#: instances/templates/dashboard.html:153 instances/templates/instance.html:63
+#: instances/templates/instance.html:155 instances/templates/instance.html:195
 #: instances/templates/instance_actions.html:15
-#: instances/templates/instances/clone_tab.html:148
-#: instances/templates/instances/clone_tab.html:150
+#: instances/templates/instances/clone_tab.html:149
+#: instances/templates/instances/clone_tab.html:151
 #: instances/templates/instances/flavors.html:19
 #: nwfilters/templates/nwfilters.html:55 nwfilters/templates/nwfilters.html:92
 #: storages/templates/storage.html:169 storages/templates/storage.html:230
@@ -199,22 +200,20 @@ msgid "Invalid key"
 msgstr "Geçersiz anahtar"
 
 #: accounts/forms.py:86 admin/templates/admin/user_access.html:21
-#: computes/templates/computes/balance.html:118
+#: computes/templates/computes/balance.html:84
 #: computes/templates/computes/bulk_migrate.html:68
 #: computes/templates/computes/cluster_new.html:9
 #: computes/templates/computes/cluster_new.html:11
 #: computes/templates/computes/hardware.html:35
 #: computes/templates/computes/placement_rule.html:10
+#: computes/templates/computes/power_group.html:9
 #: computes/templates/computes/redundancy_edit.html:9 instances/forms.py:164
 #: instances/own_vm.py:79 instances/rule_views.py:30 instances/rules.py:200
-#: instances/services.py:226 instances/snapshot_schedule.py:150
+#: instances/services.py:230 instances/snapshot_schedule.py:150
 #: instances/templates/add_instance_volume.html:39
 #: instances/templates/allinstances_index_grouped.html:13
 #: instances/templates/allinstances_index_nongrouped.html:7
-#: instances/templates/create_instance_w2.html:37
-#: instances/templates/create_instance_w2.html:39
-#: instances/templates/create_instance_w2.html:41
-#: instances/templates/create_steps.html:9
+#: instances/templates/create_instance_w2.html:43
 #: instances/templates/instances/clone_tab.html:10
 #: instances/templates/instances/snapshot_schedules.html:11
 #: instances/templates/instances/vm_list.html:29 instances/vmware.py:336
@@ -337,8 +336,8 @@ msgid "Can change password"
 msgstr "Parola değiştirebilir"
 
 #: accounts/models.py:142 accounts/models.py:245 appsettings/models.py:14
-#: computes/models.py:38 computes/models.py:252 instances/models.py:58
-#: instances/models.py:881
+#: computes/models.py:38 computes/models.py:273 instances/models.py:58
+#: instances/models.py:883
 msgid "name"
 msgstr "ad"
 
@@ -481,7 +480,7 @@ msgid "Console without a password"
 msgstr "Parolasız konsol"
 
 #: accounts/rights.py:43 accounts/rights.py:76
-#: instances/templates/create_instance_w2.html:431
+#: instances/templates/create_instance_w2.html:443
 #: instances/templates/instances/settings_tab.html:324
 msgid "Edit templates"
 msgstr "Şablonları düzenle"
@@ -493,6 +492,8 @@ msgstr "Şablonları düzenle"
 #: computes/templates/computes/host_nav.html:12
 #: computes/templates/computes/instances.html:6
 #: computes/templates/computes/placement_rule.html:12
+#: computes/templates/computes/power_group.html:21
+#: computes/templates/computes/power_group.html:22
 #: computes/templates/computes/redundancy_does.html:3
 #: computes/templates/computes/redundancy_edit.html:16
 #: computes/templates/computes/redundancy_vms.html:2
@@ -915,20 +916,19 @@ msgid "Add VM"
 msgstr "Sanal makine ekle"
 
 #: accounts/templates/account.html:78 admin/templates/admin/logs.html:41
-#: computes/templates/computes/balance.html:43
 #: computes/templates/computes/cluster_new.html:25
 #: computes/templates/computes/diagnostics.html:28
 #: computes/templates/computes/hardware.html:15
-#: computes/templates/computes/host_base.html:19
-#: computes/templates/computes/host_base.html:27
-#: computes/templates/computes/host_base.html:34
-#: computes/templates/computes/host_base.html:36
-#: computes/templates/computes/host_base.html:40
-#: computes/templates/computes/host_base.html:42
+#: computes/templates/computes/host_base.html:26
+#: computes/templates/computes/host_base.html:33
+#: computes/templates/computes/host_base.html:37
+#: computes/templates/computes/host_base.html:38
+#: computes/templates/computes/host_base.html:41
 #: computes/templates/computes/host_nav.html:31
 #: computes/templates/computes/instances.html:13
 #: computes/templates/computes/list.html:67
 #: computes/templates/computes/list.html:126
+#: computes/templates/computes/power_groups.html:35
 #: computes/templates/computes/redundancy.html:6
 #: computes/templates/computes/redundancy_host.html:4
 #: computes/templates/computes/round.html:46
@@ -1089,9 +1089,12 @@ msgstr "Oturumu kapat"
 #: admin/templates/admin/role_form.html:61
 #: admin/templates/admin/user_form.html:137
 #: admin/templates/admin/user_password_form.html:48
+#: computes/templates/computes/auto_balance.html:12
 #: computes/templates/computes/cluster_new.html:59
 #: computes/templates/computes/form.html:84
 #: computes/templates/computes/placement_rule.html:14
+#: computes/templates/computes/power_group.html:28
+#: computes/templates/computes/power_saving.html:20
 #: computes/templates/computes/redundancy_edit.html:23
 #: computes/templates/computes/redundancy_others.html:13
 #: computes/templates/computes/tag_rule.html:12
@@ -1106,7 +1109,7 @@ msgstr "Oturumu kapat"
 #: instances/templates/instances/destroy_instance_form.html:15
 #: instances/templates/instances/destroy_instance_form.html:52
 #: instances/templates/instances/edit_instance_volume.html:112
-#: instances/templates/instances/import_vm.html:49
+#: instances/templates/instances/import_vm.html:50
 #: instances/templates/instances/move_disk.html:27
 #: instances/templates/instances/network_tab.html:133
 #: instances/templates/instances/new_vm.html:30
@@ -1612,7 +1615,10 @@ msgstr "Koyu modda"
 #: accounts/templates/profile.html:69 accounts/templates/profile.html:79
 #: accounts/templates/profile.html:109
 #: appsettings/templates/appsettings.html:93
+#: computes/templates/computes/auto_balance.html:12
 #: computes/templates/computes/form.html:85
+#: computes/templates/computes/power_group.html:28
+#: computes/templates/computes/power_saving.html:20
 #: computes/templates/computes/redundancy_edit.html:23
 #: computes/templates/computes/redundancy_others.html:13
 #: computes/templates/computes/sensor.html:20
@@ -1628,11 +1634,12 @@ msgstr "Koyu modda"
 #: instances/templates/instances/settings_tab.html:472
 #: instances/templates/instances/settings_tab.html:479
 #: instances/templates/instances/settings_tab.html:497
-#: instances/templates/instances/settings_tab.html:506
-#: instances/templates/instances/settings_tab.html:517
-#: instances/templates/instances/settings_tab.html:529
-#: instances/templates/instances/settings_tab.html:546
-#: instances/templates/instances/settings_tab.html:597
+#: instances/templates/instances/settings_tab.html:503
+#: instances/templates/instances/settings_tab.html:512
+#: instances/templates/instances/settings_tab.html:523
+#: instances/templates/instances/settings_tab.html:535
+#: instances/templates/instances/settings_tab.html:552
+#: instances/templates/instances/settings_tab.html:603
 #: instances/templates/instances/snapshot_schedule.html:19
 #: instances/templates/instances/snapshots_tab.html:139
 #: instances/templates/instances/usage_report.html:44
@@ -1756,9 +1763,9 @@ msgstr "Deneme gönder"
 
 #: accounts/templates/profile.html:121 appsettings/templates/mail_relay.html:30
 #: computes/templates/computes/redundancy_board.html:13
-#: instances/templates/create_instance_w2.html:191
-#: instances/templates/create_instance_w2.html:234
-#: instances/templates/create_instance_w2.html:313
+#: instances/templates/create_instance_w2.html:158
+#: instances/templates/create_instance_w2.html:201
+#: instances/templates/create_instance_w2.html:280
 #: instances/templates/instances/boot_device.html:14
 #: instances/templates/instances/own_hardware_tab.html:12
 #: instances/templates/instances/own_hardware_tab.html:29
@@ -1801,7 +1808,9 @@ msgstr "Ekle"
 msgid "Two-factor sign-in"
 msgstr "İki adımlı oturum açma"
 
-#: accounts/templates/profile.html:143 instances/services.py:229
+#: accounts/templates/profile.html:143
+#: computes/templates/computes/balance.html:13
+#: computes/templates/computes/power_group.html:10 instances/services.py:233
 #: interfaces/templates/create_iface_block.html:59
 #: interfaces/templates/interface.html:92
 #: operations/templates/notify/targets.html:11 templates/health_rules.html:15
@@ -1888,7 +1897,7 @@ msgstr "Tek oturum açma"
 #: computes/templates/computes/state_badge.html:2
 #: console/templates/console-vnc.html:13
 #: console/templates/console-xterm.html:16 instances/alarm_words.py:11
-#: instances/templates/instances/settings_tab.html:571
+#: instances/templates/instances/settings_tab.html:577
 #: networks/templates/network.html:259
 msgid "Connected"
 msgstr "Bağlı"
@@ -2134,14 +2143,14 @@ msgid "NEW_USER_DEFAULT_INSTANCES: %(name)s is not exactly one VM"
 msgstr ""
 "NEW_USER_DEFAULT_INSTANCES: %(name)s tam olarak tek bir sanal makine değil"
 
-#: admin/forms.py:338 computes/templates/computes/balance.html:57
-#: computes/templates/computes/balance.html:63
+#: admin/forms.py:338 computes/templates/computes/balance.html:23
+#: computes/templates/computes/balance.html:29
 #: computes/templates/computes/summary.html:25
 #: computes/templates/overview.html:82 instances/export.py:69
 #: instances/fixes.py:46 instances/fixes.py:69 instances/fixes.py:87
 #: instances/forms.py:16 instances/forms.py:169 instances/own_vm.py:82
 #: instances/rules.py:209 instances/rules.py:332
-#: instances/templates/create_instance_w2.html:74
+#: instances/templates/create_instance_w2.html:76
 #: instances/templates/instances/clone_tab.html:59
 #: instances/templates/instances/resize_tab.html:28
 #: instances/templates/instances/vm_list.html:73
@@ -2149,9 +2158,9 @@ msgstr ""
 msgid "vCPUs"
 msgstr "vCPU"
 
-#: admin/forms.py:339 computes/templates/computes/balance.html:58
-#: computes/templates/computes/balance.html:64
-#: computes/templates/computes/balance.html:119
+#: admin/forms.py:339 computes/templates/computes/balance.html:24
+#: computes/templates/computes/balance.html:30
+#: computes/templates/computes/balance.html:85
 #: computes/templates/computes/bulk_migrate.html:70
 #: computes/templates/computes/bulk_migrate.html:91
 #: computes/templates/computes/failure.html:40
@@ -2168,6 +2177,7 @@ msgstr "vCPU"
 #: instances/templates/allinstances_index_grouped.html:19
 #: instances/templates/allinstances_index_nongrouped.html:16
 #: instances/templates/choose_host.html:42
+#: instances/templates/create_instance_w2.html:82
 #: instances/templates/dashboard.html:109
 #: instances/templates/instances/heatmap.html:12
 #: instances/templates/instances/heatmap.html:24
@@ -2185,10 +2195,8 @@ msgid "Memory"
 msgstr "Bellek"
 
 #: admin/forms.py:340 computes/templates/computes/hardware.html:25
-#: instances/drift.py:13 instances/forms.py:172 instances/models.py:345
-#: instances/templates/create_instance_w2.html:143
-#: instances/templates/create_instance_w2.html:145
-#: instances/templates/create_steps.html:11
+#: instances/drift.py:13 instances/forms.py:172 instances/models.py:346
+#: instances/templates/create_instance_w2.html:112
 #: instances/templates/instances/stats_tab.html:42 vmbackups/forms.py:77
 #: vmbackups/templates/vmbackups/restore_over.html:20
 msgid "Disk"
@@ -2332,6 +2340,7 @@ msgid "Save changes"
 msgstr "Değişiklikleri kaydet"
 
 #: admin/templates/admin/group_form.html:120 admin/views.py:162
+#: computes/templates/computes/power_group.html:28
 #: computes/templates/computes/redundancy_edit.html:23
 msgid "Create group"
 msgstr "Grup oluştur"
@@ -2370,10 +2379,13 @@ msgstr "rol yok"
 #: admin/templates/admin/group_list.html:42
 #: admin/templates/admin/role_list.html:38
 #: admin/templates/admin/user_list.html:66
+#: computes/templates/computes/balance.html:14
 #: computes/templates/computes/cluster_new.html:54
 #: computes/templates/computes/list.html:24
+#: computes/templates/computes/power_groups.html:13
+#: computes/templates/computes/power_groups.html:25
 #: computes/templates/computes/redundancy.html:9
-#: computes/templates/computes/redundancy.html:17
+#: computes/templates/computes/redundancy.html:18
 #: instances/templates/instances/edit_instance_volume.html:4
 #: instances/templates/instances/network_tab.html:30
 #: instances/templates/instances/services.html:15
@@ -2401,7 +2413,7 @@ msgid "System health"
 msgstr "Sistem durumu"
 
 #: admin/templates/admin/health.html:6 instances/templates/dashboard.html:80
-#: instances/templates/instance.html:70
+#: instances/templates/instance.html:71
 #: networks/templates/cluster_networks.html:9
 #: operations/templatetags/operations.py:104
 #: storages/templates/pool_browser.html:8 storages/templates/pool_roles.html:2
@@ -2435,7 +2447,7 @@ msgid "Job worker"
 msgstr "Görev işleyici"
 
 #: admin/templates/admin/health.html:18
-#: computes/templates/computes/balance.html:69
+#: computes/templates/computes/balance.html:35
 #: instances/templates/dashboard.html:92
 #: instances/templates/instances/level_row.html:10
 #: instances/templates/instances/overview.html:16 templates/fleet_tree.html:46
@@ -2464,7 +2476,7 @@ msgid "Jobs"
 msgstr "İşler"
 
 #: admin/templates/admin/health.html:22 admin/templates/admin/log_result.html:2
-#: admin/views.py:549 instances/models.py:978 logs/views.py:20
+#: admin/views.py:549 instances/models.py:980 logs/views.py:20
 #: operations/templates/notify/sent.html:13
 #: operations/templates/notify/sent.html:20
 #: operations/templates/operations/job.html:163 operations/views.py:87
@@ -2489,7 +2501,7 @@ msgstr "Son etkinlik yok"
 
 #: admin/templates/admin/health.html:38 admin/templates/admin/logs.html:7
 #: admin/templates/admin/logs.html:9 admin/templates/admin/logs.html:20
-#: instances/templates/instance.html:129 instances/templates/vm_busy.html:31
+#: instances/templates/instance.html:130 instances/templates/vm_busy.html:31
 #: molnheim/common_tags.py:55
 msgid "Logs"
 msgstr "Loglar"
@@ -2499,13 +2511,13 @@ msgid "Free space"
 msgstr "Boş alan"
 
 #: admin/templates/admin/health.html:55 admin/templates/admin/log_result.html:2
-#: admin/views.py:549 computes/templates/computes/balance.html:69
+#: admin/views.py:549 computes/templates/computes/balance.html:35
 #: instances/states.py:21 instances/templates/instances/overview.html:8
 #: instances/templates/instances/overview.html:23
 #: instances/templates/instances/overview.html:33
 #: instances/templates/instances/own_hardware_tab.html:8
 #: instances/templates/instances/vm_list.html:73
-#: instances/views/__init__.py:763 logs/views.py:20
+#: instances/views/__init__.py:765 logs/views.py:20
 #: networks/templates/cluster_networks.html:31 storages/sharing.py:418
 #: templates/fleet_tree.html:46
 msgid "Unknown"
@@ -2667,7 +2679,7 @@ msgstr "Aramayla eşleşen rol yok."
 
 #: admin/templates/admin/tag_list.html:6 admin/templates/admin/tag_list.html:8
 #: admin/templates/admin/tag_list.html:17 computes/forms.py:35
-#: instances/export.py:71 instances/templates/instances/settings_tab.html:524
+#: instances/export.py:71 instances/templates/instances/settings_tab.html:530
 #: instances/views/inventory.py:101 molnheim/common_tags.py:62
 #: templates/common/tag_filter.html:6
 msgid "Tags"
@@ -2710,6 +2722,10 @@ msgstr "Etiket"
 #: computes/templates/computes/cluster_new.html:20
 #: computes/templates/computes/cluster_new.html:21
 #: computes/templates/computes/list.html:32
+#: computes/templates/computes/power_groups.html:22
+#: computes/templates/computes/power_groups.html:25
+#: computes/templates/computes/power_saving.html:3
+#: computes/templates/computes/power_saving.html:4
 #: computes/templates/computes/redundancy_edit.html:12
 #: instances/templates/dashboard.html:39
 #: instances/templates/instances/overview.html:15 instances/workspace.py:145
@@ -2781,7 +2797,7 @@ msgid "Search removed VMs"
 msgstr "Kaldırılan sanal makinelerde ara"
 
 #: admin/templates/admin/tombstone_list.html:27
-#: instances/templates/instances/settings_tab.html:503
+#: instances/templates/instances/settings_tab.html:509
 msgid "Protected"
 msgstr "Korumalı"
 
@@ -2850,7 +2866,7 @@ msgid "May"
 msgstr "Yapabilir"
 
 #: admin/templates/admin/user_access.html:21
-#: computes/templates/computes/balance.html:30
+#: computes/templates/computes/power_group.html:16
 #: instances/templates/instances/migrate_tab.html:14
 #: networks/templates/network.html:395
 #: operations/templates/operations/job.html:33
@@ -3160,7 +3176,7 @@ msgstr "%(tag)s etiketi silindi"
 msgid "It is taken off %(vms)s and %(hosts)s."
 msgstr "%(vms)s ve %(hosts)s üzerinden kaldırılır."
 
-#: admin/views.py:708 operations/week.py:32
+#: admin/views.py:708 operations/week.py:31
 #, python-format
 msgid "%(count)s VM"
 msgid_plural "%(count)s VMs"
@@ -3247,7 +3263,7 @@ msgid "Mail server"
 msgstr "Posta sunucusu"
 
 #: appsettings/mail.py:136 computes/templates/computes/hardware.html:42
-#: instances/models.py:1082 instances/services.py:227
+#: instances/models.py:1084 instances/services.py:231
 #: operations/notify_forms.py:231 operations/notify_forms.py:247
 #: power/forms.py:17 templates/forecast.html:51
 msgid "Port"
@@ -3257,7 +3273,7 @@ msgstr "Bağlantı noktası"
 msgid "Encryption"
 msgstr "Şifreleme"
 
-#: appsettings/mail.py:136 instances/services.py:227
+#: appsettings/mail.py:136 instances/services.py:231
 #: operations/notify_forms.py:119
 msgid "Verify the certificate"
 msgstr "Sertifikayı doğrula"
@@ -3292,7 +3308,7 @@ msgstr ""
 msgid "Stored, leave empty to keep"
 msgstr "Kayıtlı, korumak için boş bırakın"
 
-#: appsettings/mail.py:160 instances/services.py:259
+#: appsettings/mail.py:160 instances/services.py:263
 msgid "A port is a number from 1 to 65535"
 msgstr "Bağlantı noktası 1 ile 65535 arasında bir sayıdır"
 
@@ -4014,19 +4030,19 @@ msgid "CD-ROM drive"
 msgstr "CD-ROM sürücüsü"
 
 #: appsettings/migrations/0040_plain_names.py:14 instances/forms.py:171
-#: instances/templates/create_instance_w2.html:121
+#: instances/templates/create_instance_w2.html:359
 msgid "CPU mode"
 msgstr "CPU modu"
 
 #: appsettings/migrations/0040_plain_names.py:15 instances/drift.py:11
 #: instances/forms.py:166 instances/rules.py:207
-#: instances/templates/create_instance_w2.html:103
+#: instances/templates/create_instance_w2.html:341
 #: instances/templates/instances/settings_tab.html:109 instances/vmware.py:341
 msgid "Firmware"
 msgstr "Üretici yazılımı"
 
 #: appsettings/migrations/0040_plain_names.py:16 instances/forms.py:213
-#: instances/templates/create_instance_w2.html:405
+#: instances/templates/create_instance_w2.html:417
 msgid "Input device"
 msgstr "Girdi aygıtı"
 
@@ -4198,7 +4214,7 @@ msgstr "değer"
 msgid "choices"
 msgstr "seçenekler"
 
-#: appsettings/models.py:18 instances/models.py:882
+#: appsettings/models.py:18 instances/models.py:884
 msgid "description"
 msgstr "tanım"
 
@@ -4352,8 +4368,8 @@ msgid "Administration"
 msgstr "Yönetim"
 
 #: appsettings/templates/appsettings.html:6
-#: instances/templates/choose_host.html:10 instances/templates/instance.html:68
-#: instances/templates/instance.html:190
+#: instances/templates/choose_host.html:10 instances/templates/instance.html:69
+#: instances/templates/instance.html:191
 #: instances/templates/instances/flavors.html:18
 #: instances/templates/instances/logs_tab.html:4
 #: instances/templates/vm_busy.html:24 instances/templates/vm_busy.html:52
@@ -4516,7 +4532,7 @@ msgstr "Kullanıcıların gördükleri"
 #: appsettings/views.py:65 console/templates/console-base.html:10
 #: console/templates/console-base.html:23 instances/drift.py:14
 #: instances/fixes.py:182 instances/fixes.py:183
-#: instances/templates/instance.html:55 instances/templates/instance.html:100
+#: instances/templates/instance.html:56 instances/templates/instance.html:101
 #: instances/templates/instance_actions.html:12
 #: instances/templates/instances/access_tab.html:2
 #: instances/templates/instances/settings_tab.html:57
@@ -4736,8 +4752,8 @@ msgstr "Bir etiket ve VM'lerinin ne yapacağını seçin."
 msgid "The rule would change nothing: choose at least one answer."
 msgstr "Kural hiçbir şeyi değiştirmez: en az bir yanıt seçin."
 
-#: computes/availability.py:110 computes/redundancy.py:292
-#: computes/redundancy.py:320 patches/views.py:137 power/views.py:54
+#: computes/availability.py:110 computes/redundancy.py:312
+#: computes/redundancy.py:340 patches/views.py:137 power/views.py:54
 #: power/views.py:98
 msgid "Saved."
 msgstr "Kaydedildi."
@@ -4880,8 +4896,8 @@ msgstr "Küme depolaması"
 #: computes/cluster.py:59 instances/forms.py:197 instances/own_vm.py:85
 #: instances/templates/add_instance_volume.html:31
 #: instances/templates/add_instance_volume.html:70
-#: instances/templates/create_instance_w2.html:164
-#: instances/templates/create_instance_w2.html:202
+#: instances/templates/create_instance_w2.html:131
+#: instances/templates/create_instance_w2.html:169
 #: instances/templates/instances/disk_devices.html:102
 #: instances/templates/instances/move_disk.html:16
 #: instances/templates/instances/own_hardware_tab.html:19
@@ -4889,12 +4905,12 @@ msgstr "Küme depolaması"
 msgid "Storage pool"
 msgstr "Depolama havuzu"
 
-#: computes/diagnostics.py:24 computes/models.py:519
+#: computes/diagnostics.py:24 computes/models.py:540
 msgid "Check the SSH login, authorized key and libvirt permissions."
 msgstr ""
 "SSH kullanıcı adını, yetkili anahtarı ve libvirt izinlerini kontrol edin."
 
-#: computes/diagnostics.py:26 computes/models.py:520
+#: computes/diagnostics.py:26 computes/models.py:541
 msgid "Verify the host fingerprint and review known_hosts."
 msgstr "Sunucu parmak izini doğrulayın ve known_hosts dosyasını inceleyin."
 
@@ -5040,7 +5056,7 @@ msgstr ""
 msgid "FQDN/IP"
 msgstr "FQDN/IP"
 
-#: computes/forms.py:94 computes/templates/computes/balance.html:56
+#: computes/forms.py:94 computes/templates/computes/balance.html:22
 #: computes/templates/computes/list.html:10
 #: computes/templates/computes/list.html:11
 #: computes/templates/computes/list.html:24 computes/views.py:279
@@ -5059,7 +5075,7 @@ msgstr "Küme"
 
 #: computes/forms.py:94 computes/templates/computes/form.html:45
 #: computes/templates/computes/form.html:48
-#: instances/templates/create_instance_w2.html:123
+#: instances/templates/create_instance_w2.html:361
 #: instances/templates/instances/import_vm.html:12
 #: instances/templates/instances/import_vm.html:21 molnheim/bootstrap.py:21
 #: molnheim/bootstrap.py:23 storages/templates/create_stg_block.html:116
@@ -5068,7 +5084,7 @@ msgstr "Küme"
 msgid "Choose…"
 msgstr "Seçin…"
 
-#: computes/forms.py:100 instances/templates/instances/clone_tab.html:136
+#: computes/forms.py:100 instances/templates/instances/clone_tab.html:137
 #: instances/templates/instances/settings_tab.html:455
 #: instances/templates/instances/snapshots_tab.html:28
 #: instances/templates/instances/snapshots_tab.html:75
@@ -5667,27 +5683,43 @@ msgstr "Yalnızca bazı sunucularda veya taraflarda"
 msgid "Never on some hosts or sides"
 msgstr "Bazı sunucularda veya taraflarda asla"
 
-#: computes/models.py:247
+#: computes/models.py:212 computes/templates/computes/power_group.html:13
+msgid "Move together"
+msgstr "Bir araya taşınır"
+
+#: computes/models.py:212 computes/templates/computes/power.html:14
+#: computes/templates/computes/power_group.html:14
+#: computes/templates/computes/power_groups.html:28 instances/jobs.py:1982
+#: instances/templates/instance_actions.html:29
+#: instances/templates/instances/power_tab.html:22
+#: instances/templates/instances/scheduled.html:12
+#: instances/templates/instances/scheduled.html:19
+#: instances/templates/instances/vm_list.html:77 logs/words.py:11
+#: operations/week.py:79 templates/dock.html:22
+msgid "Shut down"
+msgstr "Kapat"
+
+#: computes/models.py:268
 msgid "The default inventory cannot be deleted."
 msgstr "Varsayılan envanter silinemez."
 
-#: computes/models.py:253
+#: computes/models.py:274
 msgid "hostname"
 msgstr "ana bilgisayar adı"
 
-#: computes/models.py:254
+#: computes/models.py:275
 msgid "login"
 msgstr "kullanıcı"
 
-#: computes/models.py:255
+#: computes/models.py:276
 msgid "details"
 msgstr "detaylar"
 
-#: computes/models.py:258
+#: computes/models.py:279
 msgid "migration address"
 msgstr "taşıma adresi"
 
-#: computes/models.py:264
+#: computes/models.py:285
 msgid ""
 "IP address or host name the other hosts send migrating VMs to; empty: the "
 "address the panel reaches the host at"
@@ -5695,11 +5727,11 @@ msgstr ""
 "Diğer sunucuların taşınan sanal makineleri gönderdiği IP adresi veya ana "
 "bilgisayar adı; boş: panelin bu sunucuya ulaştığı adres"
 
-#: computes/models.py:269
+#: computes/models.py:290
 msgid "encrypt migrations (TLS)"
 msgstr "taşımaları şifrele (TLS)"
 
-#: computes/models.py:272
+#: computes/models.py:293
 msgid ""
 "A VM migrating between two hosts that both have this sends its memory and "
 "disks over TLS; each host needs QEMU's certificates in /etc/pki/qemu"
@@ -5708,11 +5740,11 @@ msgstr ""
 "disklerini TLS ile gönderir; her sunucuda /etc/pki/qemu içinde QEMU "
 "sertifikaları gerekir"
 
-#: computes/models.py:289
+#: computes/models.py:310
 msgid "read its hardware over SSH"
 msgstr "donanımını SSH üzerinden oku"
 
-#: computes/models.py:291
+#: computes/models.py:312
 msgid ""
 "Temperatures, fans, disks and power supplies, its limit for unwritten data, "
 "and the live statistics. The panel runs fixed commands that read, and changes"
@@ -5722,11 +5754,11 @@ msgstr ""
 "canlı istatistikler. Panel yalnızca okuyan sabit komutlar çalıştırır ve "
 "hiçbir şeyi değiştirmez"
 
-#: computes/models.py:298
+#: computes/models.py:319
 msgid "BMC address"
 msgstr "BMC adresi"
 
-#: computes/models.py:299
+#: computes/models.py:320
 msgid ""
 "Of the host's management controller (IPMI). The panel asks it whether the "
 "host is on, and can switch its power off before the VMs of a lost host start "
@@ -5736,29 +5768,29 @@ msgstr ""
 "olup olmadığını sorar ve kaybedilen bir sunucunun sanal makineleri başka "
 "yerde başlamadan önce gücünü kapatabilir"
 
-#: computes/models.py:300
+#: computes/models.py:321
 msgid "BMC login"
 msgstr "BMC oturum adı"
 
-#: computes/models.py:301
+#: computes/models.py:322
 msgid "BMC password"
 msgstr "BMC parolası"
 
-#: computes/models.py:326 instances/models.py:74
+#: computes/models.py:347 instances/models.py:75
 msgid "tags"
 msgstr "etiketler"
 
-#: computes/models.py:351 computes/reach.py:44
+#: computes/models.py:372 computes/reach.py:44
 #: instances/templates/instances/migrate_tab.html:51
 msgid "Live migration requires both hosts to be in the same cluster."
 msgstr "Canlı taşıma için iki sunucu aynı kümede olmalıdır."
 
-#: computes/models.py:358 computes/templates/computes/instances.html:17
+#: computes/models.py:379 computes/templates/computes/instances.html:17
 #, python-format
 msgid "%(compute)s is in maintenance: no new VM or migration comes to it"
 msgstr "%(compute)s bakımda: ona yeni sanal makine ya da taşıma gelmez"
 
-#: computes/models.py:367
+#: computes/models.py:388
 #, python-format
 msgid ""
 "%(compute)s is in maintenance: its VMs cannot be started there; migrate the "
@@ -5767,12 +5799,12 @@ msgstr ""
 "%(compute)s bakımda: sanal makineleri orada başlatılamaz; başka bir sunucuda "
 "başlatmak için sanal makineyi taşıyın"
 
-#: computes/models.py:529
+#: computes/models.py:550
 #, python-format
 msgid "This host is already added as %(name)s"
 msgstr "Bu sunucu zaten %(name)s olarak ekli"
 
-#: computes/models.py:532
+#: computes/models.py:553
 #, python-format
 msgid ""
 "The panel cannot reach the host to tell that its VMs are there: %(error)s"
@@ -5780,7 +5812,7 @@ msgstr ""
 "Panel sunucuya ulaşamadığı için sanal makinelerinin orada olduğunu "
 "doğrulayamıyor: %(error)s"
 
-#: computes/models.py:539
+#: computes/models.py:560
 msgid ""
 "The host its VMs are on is not known yet: change the connection when the "
 "panel has reached the host at its current one"
@@ -5788,13 +5820,13 @@ msgstr ""
 "Sanal makinelerinin bulunduğu sunucu henüz bilinmiyor: bağlantıyı, panel "
 "sunucuya mevcut bağlantısından ulaştıktan sonra değiştirin"
 
-#: computes/models.py:542
+#: computes/models.py:563
 msgid "This is another host than the one its VMs are on: add it as a new host"
 msgstr ""
 "Bu, sanal makinelerinin bulunduğu sunucudan başka bir sunucu: yeni bir sunucu"
 " olarak ekleyin"
 
-#: computes/models.py:553 instances/templates/dashboard.html:92
+#: computes/models.py:574 instances/templates/dashboard.html:92
 msgid "Switched off"
 msgstr "Kapatıldı"
 
@@ -5811,12 +5843,12 @@ msgid "This cluster already exists."
 msgstr "Bu küme zaten var."
 
 #: computes/patch_rounds.py:49 computes/patch_rounds.py:183
-#: computes/powersave.py:243
+#: computes/powersave.py:303
 #, python-format
 msgid "%(host)s does not answer"
 msgstr "%(host)s yanıt vermiyor"
 
-#: computes/patch_rounds.py:58 computes/views.py:657
+#: computes/patch_rounds.py:58 computes/views.py:659
 msgid "It is set to stay on its host"
 msgstr "Kendi sunucusunda kalmaya ayarlı"
 
@@ -5853,7 +5885,7 @@ msgstr "Turu başlatan kişi artık etkin bir süper kullanıcı değil"
 msgid "Installing patches is turned off under Administration, Patch management"
 msgstr "Yama kurma, Yönetim, Yama yönetimi altında kapalı"
 
-#: computes/patch_rounds.py:166 computes/powersave.py:229
+#: computes/patch_rounds.py:166 computes/powersave.py:289
 msgid "Not every VM came back to its host: see the job"
 msgstr "Her sanal makine kendi sunucusuna dönmedi: işe bakın"
 
@@ -5867,27 +5899,38 @@ msgstr "%(cluster)s kümesinin tüm sunucuları yamalandı"
 msgid "Patching the hosts of %(cluster)s stopped"
 msgstr "%(cluster)s sunucularının yamalanması durdu"
 
-#: computes/powersave.py:98
+#: computes/powersave.py:149
 #, python-format
 msgid "Power saving of %(cluster)s: look at %(host)s"
 msgstr "%(cluster)s güç tasarrufu: %(host)s sunucusuna bakın"
 
-#: computes/powersave.py:110
+#: computes/powersave.py:162
 #, python-format
 msgid "The other hosts would be too full with the VMs of %(host)s"
 msgstr "Diğer sunucular %(host)s üzerindeki sanal makinelerle fazla dolardı"
 
-#: computes/powersave.py:121
+#: computes/powersave.py:174
 #, python-format
 msgid "%(host)s has no BMC address: the panel could not switch it on again"
 msgstr "%(host)s için BMC adresi yok: panel onu yeniden açamazdı"
 
-#: computes/powersave.py:124
+#: computes/powersave.py:177
+#, python-format
+msgid "These VMs of %(host)s have no quiet time now: %(names)s"
+msgstr "%(host)s üzerindeki şu VM'lerin şu anda sakin zamanı yok: %(names)s"
+
+#: computes/powersave.py:180
+#, python-format
+msgid "The quiet time of the VMs of %(host)s is over in less than 90 minutes"
+msgstr ""
+"%(host)s üzerindeki VM'lerin sakin zamanı 90 dakikadan kısa sürede bitiyor"
+
+#: computes/powersave.py:183
 #, python-format
 msgid "A VM on %(host)s is to be started meanwhile"
 msgstr "%(host)s üzerindeki bir sanal makine bu sırada başlatılacak"
 
-#: computes/powersave.py:126
+#: computes/powersave.py:185
 #, python-format
 msgid ""
 "%(host)s would start these VMs with it, which are shut off now: %(names)s"
@@ -5895,16 +5938,16 @@ msgstr ""
 "%(host)s açılırken şu anda kapalı olan şu sanal makineleri başlatırdı: "
 "%(names)s"
 
-#: computes/powersave.py:134
+#: computes/powersave.py:193
 #, python-format
 msgid "These VMs of %(host)s cannot move: %(names)s"
 msgstr "%(host)s üzerindeki şu sanal makineler taşınamıyor: %(names)s"
 
-#: computes/powersave.py:140 computes/powersave.py:161
+#: computes/powersave.py:200 computes/powersave.py:221
 msgid "Paused: a host is in maintenance, read-only or does not answer"
 msgstr "Duraklatıldı: bir sunucu bakımda, salt okunur veya yanıt vermiyor"
 
-#: computes/powersave.py:145
+#: computes/powersave.py:205
 #, python-format
 msgid ""
 "With %(host)s off, its redundancy group would not have room for the VMs of "
@@ -5913,87 +5956,135 @@ msgstr ""
 "%(host)s kapalıyken yedeklilik grubunda başka bir sunucunun VM'leri için yer "
 "kalmaz"
 
-#: computes/powersave.py:147
+#: computes/powersave.py:207
 #, python-format
 msgid "The BMC of %(host)s says that the host is off"
 msgstr "%(host)s sunucusunun BMC'si sunucunun kapalı olduğunu söylüyor"
 
-#: computes/powersave.py:164
+#: computes/powersave.py:224
 msgid "As many hosts are on as shall stay on"
 msgstr "Açık kalması gereken kadar sunucu açık"
 
-#: computes/powersave.py:164
+#: computes/powersave.py:224
 msgid "The cluster has no host to spare"
 msgstr "Kümede fazladan sunucu yok"
 
-#: computes/powersave.py:178
+#: computes/powersave.py:238
 #, python-format
 msgid "The VMs of %(host)s move away, then it is shut down"
 msgstr ""
 "%(host)s üzerindeki sanal makineler taşınıyor, sonra sunucu kapatılacak"
 
-#: computes/powersave.py:203
+#: computes/powersave.py:263
 #, python-format
 msgid "Not every VM of %(host)s could move, so it stays on: see the job"
 msgstr ""
 "%(host)s üzerindeki her sanal makine taşınamadı, bu yüzden açık kalıyor: işe "
 "bakın"
 
-#: computes/powersave.py:219
+#: computes/powersave.py:279
 #, python-format
 msgid "%(host)s did not shut down as it was told: it is switched on again"
 msgstr "%(host)s istendiği gibi kapanmadı: yeniden açılıyor"
 
-#: computes/powersave.py:225
+#: computes/powersave.py:285
 #, python-format
 msgid ""
 "%(host)s could not be switched on. The panel tries again every 15 minutes."
 msgstr "%(host)s açılamadı. Panel her 15 dakikada bir yeniden dener."
 
-#: computes/powersave.py:240
+#: computes/powersave.py:300
 #, python-format
 msgid "%(host)s was started by hand"
 msgstr "%(host)s elle başlatıldı"
 
-#: computes/powersave.py:245
+#: computes/powersave.py:305
 #, python-format
 msgid "%(host)s is almost full"
 msgstr "%(host)s neredeyse dolu"
 
-#: computes/powersave.py:248
+#: computes/powersave.py:308
 msgid "A redundancy group needs the room of a host that is off"
 msgstr "Bir yedeklilik grubu kapalı bir sunucunun yerine gereksiniyor"
 
-#: computes/powersave.py:280
+#: computes/powersave.py:342
 #, python-format
 msgid "%(host)s is switched on"
 msgstr "%(host)s açılıyor"
 
-#: computes/powersave.py:285
+#: computes/powersave.py:347
 msgid "Who turned it on is no longer an active superuser: save it again"
 msgstr "Bunu açan kişi artık etkin bir süper kullanıcı değil: yeniden kaydedin"
 
-#: computes/powersave.py:328
+#: computes/powersave.py:367
+#, python-format
+msgid "Power saving group %(group)s: look at %(vm)s"
+msgstr "Enerji tasarrufu grubu %(group)s: %(vm)s VM'sine bakın"
+
+#: computes/powersave.py:407
+msgid "It did not shut down within 20 minutes when it was asked, and runs on."
+msgstr ""
+"İstendikten sonra 20 dakika içinde kapanmadı ve çalışmaya devam ediyor."
+
+#: computes/powersave.py:413
+msgid "It could not be started again after its quiet time: see the jobs"
+msgstr "Sakin zamanından sonra yeniden başlatılamadı: işlere bakın"
+
+#: computes/powersave.py:480
 #, python-format
 msgid "Off to save power, until %(time)s"
 msgstr "Güç tasarrufu için kapalı, %(time)s saatine kadar"
 
-#: computes/powersave.py:328
+#: computes/powersave.py:480
 msgid "Being switched on"
 msgstr "Açılıyor"
 
-#: computes/powersave.py:381
+#: computes/powersave.py:574
+msgid "Choose what the VMs do at the quiet time."
+msgstr "VM'lerin sakin zamanda ne yapacağını seçin."
+
+#: computes/powersave.py:581
+msgid "Choose when the quiet time begins and ends."
+msgstr "Sakin zamanın ne zaman başlayıp biteceğini seçin."
+
+#: computes/powersave.py:583
+msgid "Give the group a name."
+msgstr "Gruba bir ad verin."
+
+#: computes/powersave.py:586
+msgid "The cluster has a power saving group with this name."
+msgstr "Kümede bu adda bir enerji tasarrufu grubu zaten var."
+
+#: computes/powersave.py:588
+msgid "Choose a day and two different times."
+msgstr "Bir gün ve iki farklı saat seçin."
+
+#: computes/powersave.py:590
+#, python-format
+msgid "All VMs are in %(group)s already. Choose the VMs of this group."
+msgstr "Tüm VM'ler zaten %(group)s içinde. Bu grubun VM'lerini seçin."
+
+#: computes/powersave.py:607
+msgid ""
+"The power saving group is removed. What it has shut down is started again."
+msgstr "Enerji tasarrufu grubu kaldırıldı. Kapattıkları yeniden başlatılır."
+
+#: computes/powersave.py:626 instances/views/__init__.py:1432
+msgid "Power saving group saved."
+msgstr "Enerji tasarrufu grubu kaydedildi."
+
+#: computes/powersave.py:648
 msgid ""
 "The hosts are switched on, one after another, and stay on until the next "
 "quiet time."
 msgstr ""
 "Sunucular birbiri ardına açılır ve bir sonraki sakin zamana kadar açık kalır."
 
-#: computes/powersave.py:393
-msgid "Choose a day, two different times, and how many hosts stay on"
-msgstr "Bir gün, iki farklı saat ve kaç sunucunun açık kalacağını seçin"
+#: computes/powersave.py:660
+msgid "Give how many hosts stay on, 1 to 99."
+msgstr "Kaç sunucunun açık kalacağını girin, 1 ile 99 arası."
 
-#: computes/powersave.py:398
+#: computes/powersave.py:665
 msgid "Power saving saved."
 msgstr "Güç tasarrufu kaydedildi."
 
@@ -6004,23 +6095,23 @@ msgstr ""
 "Bir disk dosyası iki sunucunun paylaştığı depolamada değil: sanal makineyi "
 "kendi sayfasından taşıyın"
 
-#: computes/redundancy.py:185
+#: computes/redundancy.py:205
 msgid "Choose which hosts take over for others."
 msgstr "Hangi sunucuların diğerlerinin yerini alacağını seçin."
 
-#: computes/redundancy.py:187
+#: computes/redundancy.py:207
 msgid "Give the redundancy group a name."
 msgstr "Yedeklilik grubuna bir ad verin."
 
-#: computes/redundancy.py:189
+#: computes/redundancy.py:209
 msgid "Put at least two hosts in the group."
 msgstr "Gruba en az iki sunucu koyun."
 
-#: computes/redundancy.py:189
+#: computes/redundancy.py:209
 msgid "Put at least one host in A and one in B."
 msgstr "A tarafına en az bir, B tarafına en az bir sunucu koyun."
 
-#: computes/redundancy.py:199 computes/templates/computes/cluster_new.html:33
+#: computes/redundancy.py:219 computes/templates/computes/cluster_new.html:33
 #: computes/templates/computes/cluster_new.html:34
 #: computes/templates/computes/redundancy.html:9
 #: computes/templates/computes/redundancy_edit.html:3
@@ -6029,22 +6120,22 @@ msgstr "A tarafına en az bir, B tarafına en az bir sunucu koyun."
 msgid "Redundancy group"
 msgstr "Yedeklilik grubu"
 
-#: computes/redundancy.py:260
+#: computes/redundancy.py:280
 msgid "The redundancy group is no longer there."
 msgstr "Yedeklilik grubu artık yok."
 
-#: computes/redundancy.py:260
+#: computes/redundancy.py:280
 msgid "The cluster has as many redundancy groups as it can."
 msgstr "Kümede olabilecek en çok sayıda yedeklilik grubu var."
 
-#: computes/redundancy.py:274
+#: computes/redundancy.py:294
 msgid ""
 "The redundancy group is removed. The VMs on its hosts are no longer "
 "redundant."
 msgstr ""
 "Yedeklilik grubu kaldırıldı. Sunucularındaki VM'ler artık yedekli değil."
 
-#: computes/redundancy.py:280
+#: computes/redundancy.py:300
 msgid "Another redundancy group has this name."
 msgstr "Başka bir yedeklilik grubu bu adı taşıyor."
 
@@ -6274,7 +6365,7 @@ msgstr "Sunucunun son ölçümünde böyle bir sensör yok."
 msgid "Saved. The next reading, in about five minutes, goes by it."
 msgstr "Kaydedildi. Yaklaşık beş dakika sonraki ölçüm buna göre yapılır."
 
-#: computes/spare.py:216
+#: computes/spare.py:248
 #, python-format
 msgid ""
 "The redundancy group keeps room for its VMs, also for those that are off. "
@@ -6367,6 +6458,39 @@ msgid "%(counter)s job queued for over an hour"
 msgid_plural "%(counter)s jobs queued for over an hour"
 msgstr[0] "%(counter)s iş bir saatten uzun kuyrukta bekliyor"
 msgstr[1] "%(counter)s iş bir saatten uzun kuyrukta bekliyor"
+
+#: computes/templates/computes/auto_balance.html:3
+#: computes/templates/computes/auto_balance.html:4
+#: computes/templates/computes/balance.html:13
+#: computes/templates/computes/balance.html:14
+msgid "Automatic balancing"
+msgstr "Otomatik dengeleme"
+
+#: computes/templates/computes/auto_balance.html:8
+#: computes/templates/computes/cluster_new.html:48
+msgid "Automatically balance running VMs"
+msgstr "Çalışan sanal makineleri otomatik dengele"
+
+#: computes/templates/computes/auto_balance.html:9
+msgid ""
+"At most one live move every 30 minutes, when a host has been short of memory "
+"for a while."
+msgstr ""
+"Bir sunucunun belleği bir süredir azsa, 30 dakikada en fazla bir canlı "
+"taşıma."
+
+#: computes/templates/computes/auto_balance.html:10
+msgid ""
+"Only between hosts with the same networks and shared disks, and never to a DR"
+" site."
+msgstr ""
+"Yalnızca aynı ağlara ve paylaşılan disklere sahip sunucular arasında, asla "
+"felaket kurtarma sitesine değil."
+
+#: computes/templates/computes/auto_balance.html:11
+msgid ""
+"Protected VMs, those that stay on their host and templates are left out."
+msgstr "Korumalı VM'ler, kendi sunucusunda kalanlar ve şablonlar hariçtir."
 
 #: computes/templates/computes/availability.html:3
 #: computes/templates/computes/availability.html:4
@@ -6482,142 +6606,34 @@ msgstr[1] "%(counter)s hazır değil"
 msgid "Cluster resources"
 msgstr "Küme kaynakları"
 
-#: computes/templates/computes/balance.html:14
-#: computes/templates/computes/cluster_new.html:42
-#: computes/templates/computes/cluster_new.html:43
-msgid "Automation"
-msgstr "Otomasyon"
+#: computes/templates/computes/balance.html:13
+#: computes/templates/computes/power_groups.html:12 instances/fixes.py:149
+#: instances/states.py:17 interfaces/templates/create_iface_block.html:58
+#: interfaces/templates/interface.html:92 networks/templates/network.html:104
+msgid "Off"
+msgstr "Kapalı"
 
-#: computes/templates/computes/balance.html:17
-#: computes/templates/computes/cluster_new.html:48
-msgid "Automatically balance running VMs"
-msgstr "Çalışan sanal makineleri otomatik dengele"
-
-#: computes/templates/computes/balance.html:18
-msgid ""
-"At most one live move every 30 minutes. Requires sustained memory pressure, "
-"compatible networks and shared file disks. Protected VMs, those that stay on "
-"their host and templates are left out."
-msgstr ""
-"30 dakikada en çok bir canlı taşıma. Süregelen bellek baskısı, uyumlu ağlar "
-"ve paylaşılan dosya diskleri gerektirir. Korunan VM'ler, kendi sunucusunda "
-"kalanlar ve şablonlar dışarıda bırakılır."
-
-#: computes/templates/computes/balance.html:19
-msgid "Save automation"
-msgstr "Otomasyonu kaydet"
-
-#: computes/templates/computes/balance.html:23 operations/week.py:92
-#: operations/week.py:174
-msgid "Power saving"
-msgstr "Güç tasarrufu"
-
-#: computes/templates/computes/balance.html:25
-msgid ""
-"At quiet times the VMs move together and the hosts without any are shut down."
-" When the time is over they are switched on through their BMC, and their VMs "
-"come back."
-msgstr ""
-"Sakin zamanlarda sanal makineler bir araya toplanır ve boş kalan sunucular "
-"kapatılır. Süre bitince BMC'leri üzerinden açılırlar ve sanal makineleri geri"
-" gelir."
-
-#: computes/templates/computes/balance.html:26
-msgid "This needs a cluster of two hosts or more."
-msgstr "Bunun için en az iki sunuculu bir küme gerekir."
-
-#: computes/templates/computes/balance.html:28
-msgid "Shut down hosts that are not needed"
-msgstr "Gerekmeyen sunucuları kapat"
-
-#: computes/templates/computes/balance.html:31
-msgid "Until"
-msgstr "Bitiş"
-
-#: computes/templates/computes/balance.html:32
-msgid "Hosts that stay on"
-msgstr "Açık kalan sunucular"
-
-#: computes/templates/computes/balance.html:34
-msgid "Watts of a host"
-msgstr "Bir sunucunun gücü (watt)"
-
-#: computes/templates/computes/balance.html:34
-msgid "Used where its sensors do not tell"
-msgstr "Sensörleri bildirmediğinde kullanılır"
-
-#: computes/templates/computes/balance.html:35
-msgid "Price of a kWh"
-msgstr "Bir kWh fiyatı"
-
-#: computes/templates/computes/balance.html:37
-msgid "On these evenings"
-msgstr "Bu akşamlarda"
-
-#: computes/templates/computes/balance.html:39
-msgid "This month"
-msgstr "Bu ay"
-
-#: computes/templates/computes/balance.html:39
-msgid "The last 12 months"
-msgstr "Son 12 ay"
-
-#: computes/templates/computes/balance.html:41
-#, python-format
-msgid ""
-"A host goes only when all its running VMs can move live and the others stay "
-"under 80%% of their memory. It is switched on earlier when they get full, or "
-"one of them fails."
-msgstr ""
-"Bir sunucu ancak çalışan tüm sanal makineleri canlı taşınabiliyorsa ve "
-"diğerleri belleklerinin %%80'inin altında kalıyorsa kapanır. Diğerleri "
-"dolarsa veya biri arızalanırsa daha erken açılır."
-
-#: computes/templates/computes/balance.html:42
-msgid ""
-"While only one host is on, nothing takes its VMs if it fails. VMs that are "
-"shut off on a sleeping host are not backed up that night."
-msgstr ""
-"Yalnızca bir sunucu açıkken arızalanırsa sanal makinelerini devralan olmaz. "
-"Uyuyan bir sunucudaki kapalı sanal makineler o gece yedeklenmez."
-
-#: computes/templates/computes/balance.html:43
-msgid "Without a BMC address these hosts always stay on:"
-msgstr "BMC adresi olmadığından şu sunucular hep açık kalır:"
-
-#: computes/templates/computes/balance.html:45
-msgid "Save power saving"
-msgstr "Güç tasarrufunu kaydet"
-
-#: computes/templates/computes/balance.html:46
-msgid "Switch the hosts on now"
-msgstr "Sunucuları şimdi aç"
-
-#: computes/templates/computes/balance.html:47
-msgid "Shut down now:"
-msgstr "Şu anda kapalı:"
-
-#: computes/templates/computes/balance.html:56
-#: computes/templates/computes/balance.html:61
+#: computes/templates/computes/balance.html:22
+#: computes/templates/computes/balance.html:27
 #: instances/templates/instances/overview.html:13
 msgid "Online hosts"
 msgstr "Çevrimiçi sunucular"
 
-#: computes/templates/computes/balance.html:57
-#: computes/templates/computes/balance.html:63
+#: computes/templates/computes/balance.html:23
+#: computes/templates/computes/balance.html:29
 #: computes/templates/computes/summary.html:12
 #: computes/templates/computes/summary.html:24
 msgid "Running VMs"
 msgstr "Çalışan VM’ler"
 
-#: computes/templates/computes/balance.html:57
-#: computes/templates/computes/balance.html:63
+#: computes/templates/computes/balance.html:23
+#: computes/templates/computes/balance.html:29
 #: computes/templates/computes/reserve.html:6
 msgid "CPUs"
 msgstr "CPU"
 
-#: computes/templates/computes/balance.html:58
-#: computes/templates/computes/balance.html:64
+#: computes/templates/computes/balance.html:24
+#: computes/templates/computes/balance.html:30
 #: instances/templates/instances/disk_devices.html:96
 #: storages/templates/pool_browser.html:31
 #: storages/templates/shared_pools.html:9
@@ -6626,8 +6642,8 @@ msgstr "CPU"
 msgid "Capacity"
 msgstr "Kapasite"
 
-#: computes/templates/computes/balance.html:58
-#: computes/templates/computes/balance.html:67
+#: computes/templates/computes/balance.html:24
+#: computes/templates/computes/balance.html:33
 #: computes/templates/computes/hardware.html:25
 #: computes/templates/computes/hardware.html:35
 #: instances/templates/instances/services_all.html:4
@@ -6641,27 +6657,27 @@ msgstr "Kapasite"
 msgid "Health"
 msgstr "Durum"
 
-#: computes/templates/computes/balance.html:67
+#: computes/templates/computes/balance.html:33
 #: storages/templates/storage.html:13
 msgid "Degraded"
 msgstr "Bozulmuş"
 
-#: computes/templates/computes/balance.html:68
+#: computes/templates/computes/balance.html:34
 #: instances/templates/choose_host.html:24
 #: instances/templates/instances/level_row.html:9 operations/jobs.py:473
-#: templates/fleet_context.html:20 templates/fleet_context.html:24
+#: templates/fleet_context.html:20 templates/fleet_context.html:25
 msgid "Maintenance"
 msgstr "Bakım"
 
-#: computes/templates/computes/balance.html:80
+#: computes/templates/computes/balance.html:46
 msgid "Reset exclusions"
 msgstr "Hariç tutulanları sıfırla"
 
-#: computes/templates/computes/balance.html:82
+#: computes/templates/computes/balance.html:48
 msgid "Uncheck a VM to keep it on its current host."
 msgstr "Bir sanal makineyi geçerli sunucusunda tutmak için işaretini kaldırın."
 
-#: computes/templates/computes/balance.html:96 instances/forecast.py:593
+#: computes/templates/computes/balance.html:62 instances/forecast.py:593
 #: instances/templates/instances/snapshots_tab.html:19
 #: templates/forecast.html:12 templates/forecast.html:16
 #: templates/forecast.html:27 templates/forecast.html:30
@@ -6673,8 +6689,8 @@ msgstr "Bir sanal makineyi geçerli sunucusunda tutmak için işaretini kaldır�
 msgid "Now"
 msgstr "Şimdi"
 
-#: computes/templates/computes/balance.html:97
-#: computes/templates/computes/balance.html:100
+#: computes/templates/computes/balance.html:63
+#: computes/templates/computes/balance.html:66
 #: computes/templates/computes/capacity_vcpus.html:4
 #: instances/templates/instances/more_cells.html:2
 #: instances/templates/instances/usage_cells.html:4 templates/forecast.html:19
@@ -6685,8 +6701,8 @@ msgid_plural "%(counter)s vCPUs"
 msgstr[0] "%(counter)s vCPU"
 msgstr[1] "%(counter)s vCPU"
 
-#: computes/templates/computes/balance.html:97
-#: computes/templates/computes/balance.html:100
+#: computes/templates/computes/balance.html:63
+#: computes/templates/computes/balance.html:66
 #: computes/templates/computes/capacity_vcpus.html:4
 #, python-format
 msgid "on %(counter)s CPU"
@@ -6694,26 +6710,26 @@ msgid_plural "on %(counter)s CPUs"
 msgstr[0] "%(counter)s CPU üzerinde"
 msgstr[1] "%(counter)s CPU üzerinde"
 
-#: computes/templates/computes/balance.html:99
+#: computes/templates/computes/balance.html:65
 msgid "After"
 msgstr "Sonra"
 
-#: computes/templates/computes/balance.html:102
+#: computes/templates/computes/balance.html:68
 msgid "Memory now"
 msgstr "Şimdiki bellek"
 
-#: computes/templates/computes/balance.html:102
+#: computes/templates/computes/balance.html:68
 msgid "Memory after"
 msgstr "Sonraki bellek"
 
-#: computes/templates/computes/balance.html:112
+#: computes/templates/computes/balance.html:78
 #, python-format
 msgid "Proposed migration (%(counter)s)"
 msgid_plural "Proposed migrations (%(counter)s)"
 msgstr[0] "Önerilen taşımalar (%(counter)s)"
 msgstr[1] "Önerilen taşımalar (%(counter)s)"
 
-#: computes/templates/computes/balance.html:117 instances/export.py:69
+#: computes/templates/computes/balance.html:83 instances/export.py:69
 #: instances/templates/allinstances.html:97
 #: instances/templates/instances/snapshot_schedule.html:23
 #: instances/usage_report.py:309 instances/views/inventory.py:100
@@ -6727,27 +6743,27 @@ msgstr[1] "Önerilen taşımalar (%(counter)s)"
 msgid "VM"
 msgstr "Sanal makine"
 
-#: computes/templates/computes/balance.html:121
+#: computes/templates/computes/balance.html:87
 msgid "Migration"
 msgstr "Taşıma"
 
-#: computes/templates/computes/balance.html:142
+#: computes/templates/computes/balance.html:108
 #: computes/templates/computes/bulk_migrate.html:102
 msgid "Migrations at once"
 msgstr "Aynı anda taşıma"
 
-#: computes/templates/computes/balance.html:146
+#: computes/templates/computes/balance.html:112
 #, python-format
 msgid "Migrate %(counter)s VM"
 msgid_plural "Migrate %(counter)s VMs"
 msgstr[0] "%(counter)s sanal makineyi taşı"
 msgstr[1] "%(counter)s sanal makineyi taşı"
 
-#: computes/templates/computes/balance.html:147
+#: computes/templates/computes/balance.html:113
 msgid "Migrate the VMs listed?"
 msgstr "Listelenen sanal makineler taşınsın mı?"
 
-#: computes/templates/computes/balance.html:149
+#: computes/templates/computes/balance.html:115
 #: computes/templates/computes/bulk_migrate.html:35
 #: instances/remediation.py:115 templates/tuning.html:39
 msgid ""
@@ -6757,7 +6773,7 @@ msgstr ""
 "Çalışan süreç aynı anda tek iş yürütüyor: Ayarlar, İşler ve geçmiş altında "
 "“Aynı anda çalışan işler” değerini 2 veya daha fazla yapın."
 
-#: computes/templates/computes/balance.html:156
+#: computes/templates/computes/balance.html:122
 msgid ""
 "No migration recommendations. Balancing requires two available hosts in the "
 "same datacenter, customer and cluster."
@@ -6765,7 +6781,7 @@ msgstr ""
 "Taşıma önerisi yok. Dengeleme için aynı veri merkezinde, aynı müşteriye ve "
 "kümeye ait iki kullanılabilir sunucu gerekir."
 
-#: computes/templates/computes/balance.html:160
+#: computes/templates/computes/balance.html:126
 #, python-format
 msgid "%(counter)s running VM cannot move now and is left out"
 msgid_plural "%(counter)s running VMs cannot move now and are left out"
@@ -6774,15 +6790,15 @@ msgstr[0] ""
 msgstr[1] ""
 "Çalışan %(counter)s sanal makine şu anda taşınamıyor ve dışarıda bırakıldı"
 
-#: computes/templates/computes/balance.html:167
+#: computes/templates/computes/balance.html:133
 msgid "Compare the hosts' QEMU versions"
 msgstr "Sunucuların QEMU sürümlerini karşılaştır"
 
 #: computes/templates/computes/bulk_migrate.html:8
 #: computes/templates/computes/bulk_migrate.html:10
 #: computes/templates/computes/bulk_migrate.html:19
-#: computes/templates/computes/host_base.html:27
-#: computes/templates/computes/host_base.html:31
+#: computes/templates/computes/host_base.html:26
+#: computes/templates/computes/host_base.html:30
 #: computes/templates/computes/power.html:19 operations/said.py:15
 msgid "Put in maintenance"
 msgstr "Bakıma al"
@@ -6945,6 +6961,11 @@ msgid "%(stopped)s of the host's %(memory)s"
 msgstr "Sunucunun %(memory)s belleğinden %(stopped)s"
 
 #: computes/templates/computes/capacity_memory.html:19
+#, python-format
+msgid "%%(kept)s kept for %%(group)s, %%(free)s free for others"
+msgstr "%%(group)s için %%(kept)s ayrılmış, diğerleri için %%(free)s boş"
+
+#: computes/templates/computes/capacity_memory.html:20
 #: computes/templates/computes/capacity_vcpus.html:18
 #, python-format
 msgid "%(running)s in running VMs"
@@ -7055,6 +7076,11 @@ msgstr "Grubun adı"
 msgid "Room for the VMs"
 msgstr "VM'ler için yer"
 
+#: computes/templates/computes/cluster_new.html:42
+#: computes/templates/computes/cluster_new.html:43
+msgid "Automation"
+msgstr "Otomasyon"
+
 #: computes/templates/computes/cluster_new.html:44 templates/placement.html:63
 msgid "New VM placement"
 msgstr "Yeni sanal makine yerleşimi"
@@ -7075,7 +7101,7 @@ msgstr ""
 
 #: computes/templates/computes/cluster_new.html:51
 #: computes/templates/computes/cluster_new.html:52
-#: instances/templates/create_steps.html:16
+#: instances/templates/create_steps.html:11
 #: instances/templates/instances/wizard_controls.html:2
 #: instances/templates/instances/wizard_controls.html:3
 #: templates/attention_row.html:94 templates/attention_row.html:96
@@ -7115,7 +7141,7 @@ msgstr "Küme oluştur"
 #: computes/templates/computes/diagnostics.html:3
 #: computes/templates/computes/diagnostics.html:4
 #: computes/templates/computes/diagnostics.html:5
-#: computes/templates/computes/host_base.html:19
+#: computes/templates/computes/host_base.html:37
 #: computes/templates/computes/live.html:8
 #: instances/templates/dashboard.html:10 templates/fleet_branch.html:24
 msgid "Diagnostics"
@@ -7138,7 +7164,7 @@ msgstr "Kaynak geçmişi"
 #: computes/templates/computes/host_nav.html:8
 #: computes/templates/computes/list.html:123 computes/templates/overview.html:9
 #: instances/forecast.py:33 instances/templates/dashboard.html:30
-#: instances/templates/instance.html:95
+#: instances/templates/instance.html:96
 #: instances/templates/instances/overview.html:2
 #: instances/templates/instances/overview_tab.html:48
 #: instances/templates/vm_busy.html:29 templates/fleet_context.html:4
@@ -7151,7 +7177,7 @@ msgstr "Genel bakış"
 msgid "Connection"
 msgstr "Bağlantı"
 
-#: computes/templates/computes/diagnostics.html:16 instances/services.py:226
+#: computes/templates/computes/diagnostics.html:16 instances/services.py:230
 #: instances/templates/allinstances.html:96
 #: interfaces/templates/interface.html:118 networks/templates/network.html:142
 #: networks/templates/network.html:198 networks/templates/network.html:363
@@ -7205,15 +7231,15 @@ msgstr "Mantıksal CPU'lar"
 #: computes/templates/computes/host_nav.html:15
 #: computes/templates/computes/host_nav.html:16
 #: computes/templates/overview.html:98 computes/templates/overview.html:101
-#: instances/forecast.py:32 instances/templates/instance.html:109
-#: instances/templates/instance.html:120
-#: instances/templates/instances/clone_tab.html:108
+#: instances/forecast.py:32 instances/templates/instance.html:110
+#: instances/templates/instance.html:121
+#: instances/templates/instances/clone_tab.html:109
 #: instances/templates/instances/migrate_plan.html:43
 #: instances/templates/instances/usage_report.html:24
 #: instances/templates/instances/usage_report_cells.html:3
 #: instances/usage_report.py:310 storages/templates/pool_browser.html:7
 #: storages/templates/storage.html:7 storages/templates/storage.html:13
-#: storages/templates/storages.html:5 templates/attention.html:48
+#: storages/templates/storages.html:5 templates/attention.html:49
 #: templates/fleet_branch.html:22 templates/fleet_branch.html:36
 #: templates/fleet_context.html:14 templates/resources.html:7
 msgid "Storage"
@@ -7221,7 +7247,7 @@ msgstr "Depolama"
 
 #: computes/templates/computes/diagnostics.html:37
 #: computes/templates/computes/live_sample.html:28
-#: instances/templates/create_instance_w2.html:305
+#: instances/templates/create_instance_w2.html:272
 msgid "Network interfaces"
 msgstr "Ağ arabirimleri"
 
@@ -7637,12 +7663,10 @@ msgid "New organization, site or cluster"
 msgstr "Yeni kuruluş, site veya küme"
 
 #: computes/templates/computes/form.html:65
-#: instances/templates/create_instance_w2.html:235
-#: instances/templates/create_instance_w2.html:279
-#: instances/templates/create_instance_w2.html:314
-#: instances/templates/create_instance_w2.html:374
-#: instances/templates/create_instance_w2.html:379
-#: instances/templates/create_steps.html:15
+#: instances/templates/create_instance_w2.html:202
+#: instances/templates/create_instance_w2.html:246
+#: instances/templates/create_instance_w2.html:281
+#: instances/templates/create_instance_w2.html:391
 #: instances/templates/instances/settings_tab.html:69
 msgid "Advanced"
 msgstr "Gelişmiş"
@@ -7882,22 +7906,22 @@ msgstr "Panelinkiyle aynı"
 msgid "Read-only"
 msgstr "Salt okunur"
 
-#: computes/templates/computes/host_base.html:23
+#: computes/templates/computes/host_base.html:22
 msgid ""
 "Allow new VMs and migrations on the host again? Its bulk migration goes on."
 msgstr ""
 "Sunucuya yeniden yeni sanal makine ve taşıma gelmesine izin verilsin mi? "
 "Toplu taşıması devam eder."
 
-#: computes/templates/computes/host_base.html:23
+#: computes/templates/computes/host_base.html:22
 msgid "End maintenance? Any running bulk migration will continue."
 msgstr "Bakım sonlandırılsın mı? Süren toplu taşıma devam eder."
 
-#: computes/templates/computes/host_base.html:23
+#: computes/templates/computes/host_base.html:22
 msgid "End maintenance"
 msgstr "Bakımdan çıkar"
 
-#: computes/templates/computes/host_base.html:31
+#: computes/templates/computes/host_base.html:30
 msgid ""
 "Put the host in maintenance? No new VM or migration comes to it, its VMs "
 "cannot be started there, and Balance leaves it out."
@@ -7905,8 +7929,8 @@ msgstr ""
 "Sunucu bakıma alınsın mı? Ona yeni sanal makine ya da taşıma gelmez, sanal "
 "makineleri orada başlatılamaz ve Dengele onu hesaba katmaz."
 
-#: computes/templates/computes/host_base.html:34
-#: computes/templates/computes/host_base.html:40
+#: computes/templates/computes/host_base.html:33
+#: computes/templates/computes/host_base.html:38
 #: computes/templates/computes/power.html:3
 #: computes/templates/computes/power.html:4 computes/templates/overview.html:51
 #: instances/templates/instances/logs_tab.html:4
@@ -7918,25 +7942,23 @@ msgid "Power"
 msgstr "Güç"
 
 #: computes/templates/computes/host_base.html:35
-#: computes/templates/computes/host_base.html:41
-#: computes/templates/computes/list.html:124
-#: computes/templates/overview.html:57 templates/attention_row.html:83
-msgid "Edit connection"
-msgstr "Bağlantıyı düzenle"
-
-#: computes/templates/computes/host_base.html:36
-#: computes/templates/computes/host_base.html:42
-#: computes/templates/computes/list.html:126 computes/views.py:815
-msgid "Remove from panel"
-msgstr "Panelden kaldır"
-
-#: computes/templates/computes/host_base.html:38
 #: instances/templates/instance_actions.html:42
 #: interfaces/templates/interface.html:27 networks/templates/network.html:27
 #: networks/templates/network.html:161 storages/templates/storage.html:35
 #: storages/templates/storage.html:173
 msgid "More actions"
 msgstr "Diğer işlemler"
+
+#: computes/templates/computes/host_base.html:39
+#: computes/templates/computes/list.html:124
+#: computes/templates/overview.html:57 templates/attention_row.html:83
+msgid "Edit connection"
+msgstr "Bağlantıyı düzenle"
+
+#: computes/templates/computes/host_base.html:41
+#: computes/templates/computes/list.html:126 computes/views.py:817
+msgid "Remove from panel"
+msgstr "Panelden kaldır"
 
 #: computes/templates/computes/host_nav.html:4
 msgid "Host sections"
@@ -7945,10 +7967,8 @@ msgstr "Sunucu bölümleri"
 #: computes/templates/computes/host_nav.html:19
 #: computes/templates/computes/host_nav.html:20
 #: instances/templates/add_instance_network_block.html:18
-#: instances/templates/create_instance_w2.html:295
-#: instances/templates/create_instance_w2.html:297
-#: instances/templates/create_instance_w2.html:299
-#: instances/templates/create_steps.html:12
+#: instances/templates/create_instance_w2.html:264
+#: instances/templates/create_instance_w2.html:266
 #: instances/templates/instances/network_tab.html:97 networks/map.py:127
 #: networks/templates/network.html:12 networks/templates/networks.html:5
 #: templates/fleet_branch.html:23 templates/resources.html:4
@@ -8266,7 +8286,7 @@ msgid "Disk activity"
 msgstr "Disk etkinliği"
 
 #: computes/templates/computes/live_sample.html:37 instances/drift.py:15
-#: instances/templates/create_instance_w2.html:227
+#: instances/templates/create_instance_w2.html:194
 #: instances/templates/instances/edit_instance_volume.html:82
 #: interfaces/templates/create_iface_block.html:78
 #: interfaces/templates/interface.html:130 networks/templates/networks.html:22
@@ -8428,7 +8448,7 @@ msgid "Restart the host?"
 msgstr "Sunucu yeniden başlatılsın mı?"
 
 #: computes/templates/computes/power.html:13
-#: instances/templates/instances/settings_tab.html:583 operations/week.py:80
+#: instances/templates/instances/settings_tab.html:589 operations/week.py:79
 #: templates/dock.html:23
 msgid "Restart"
 msgstr "Yeniden başlat"
@@ -8444,16 +8464,6 @@ msgid ""
 msgstr ""
 "Sunucu kapatılsın mı? Panelde BMC oturum bilgisi yok, bu yüzden birinin onu "
 "elle açması gerekir."
-
-#: computes/templates/computes/power.html:14 instances/jobs.py:1982
-#: instances/templates/instance_actions.html:29
-#: instances/templates/instances/power_tab.html:22
-#: instances/templates/instances/scheduled.html:12
-#: instances/templates/instances/scheduled.html:19
-#: instances/templates/instances/vm_list.html:77 logs/words.py:11
-#: operations/week.py:80 templates/dock.html:22
-msgid "Shut down"
-msgstr "Kapat"
 
 #: computes/templates/computes/power.html:18
 msgid "The panel only reads this host."
@@ -8518,6 +8528,298 @@ msgstr ""
 "Sunucunun BMC'si varsa panel onu yeniden de açabilir: adresini ve oturum "
 "bilgisini Bağlantıyı düzenle, Gelişmiş altına yazın."
 
+#: computes/templates/computes/power_day.html:2
+msgid "now"
+msgstr "şimdi"
+
+#: computes/templates/computes/power_group.html:3
+#: computes/templates/computes/power_group.html:4
+#: computes/templates/computes/power_groups.html:13
+#: instances/templates/instances/settings_tab.html:500
+msgid "Power saving group"
+msgstr "Enerji tasarrufu grubu"
+
+#: computes/templates/computes/power_group.html:4
+#: computes/templates/computes/power_group.html:5
+#: computes/templates/computes/power_groups.html:9
+msgid "New power saving group"
+msgstr "Yeni enerji tasarrufu grubu"
+
+#: computes/templates/computes/power_group.html:11
+#: computes/templates/computes/power_group.html:12
+msgid "What the VMs do at the quiet time"
+msgstr "VM'lerin sakin zamanda yaptığı"
+
+#: computes/templates/computes/power_group.html:13
+msgid ""
+"They run on, live on fewer hosts, and come back afterwards. The hosts left "
+"empty are shut down."
+msgstr ""
+"Çalışmaya devam ederler, canlı olarak daha az sunucuda, sonra geri gelirler. "
+"Boş kalan sunucular kapatılır."
+
+#: computes/templates/computes/power_group.html:13
+msgid "This needs a cluster of two hosts or more."
+msgstr "Bunun için en az iki sunuculu bir küme gerekir."
+
+#: computes/templates/computes/power_group.html:14
+msgid ""
+"The guests are asked to shut down, and those that ran are started again "
+"afterwards. For test machines and the like."
+msgstr ""
+"Konuklardan kapanmaları istenir ve çalışmakta olanlar sonra yeniden "
+"başlatılır. Test makineleri ve benzerleri için."
+
+#: computes/templates/computes/power_group.html:15
+msgid "Quiet time"
+msgstr "Sakin zaman"
+
+#: computes/templates/computes/power_group.html:17
+msgid "Until"
+msgstr "Bitiş"
+
+#: computes/templates/computes/power_group.html:19
+#: computes/templates/computes/power_groups.html:15
+msgid "On these evenings"
+msgstr "Bu akşamlarda"
+
+#: computes/templates/computes/power_group.html:20
+msgid ""
+"The day it begins on. A quiet time that ends earlier than it begins ends the "
+"next day."
+msgstr ""
+"Başladığı gün. Başlangıcından daha erken biten bir sakin zaman ertesi gün "
+"biter."
+
+#: computes/templates/computes/power_group.html:23
+#: computes/templates/computes/redundancy_vms.html:3
+msgid "Only those I add"
+msgstr "Yalnızca eklediklerim"
+
+#: computes/templates/computes/power_group.html:23
+msgid "The others are never touched, and keep their hosts on"
+msgstr "Diğerlerine hiç dokunulmaz ve sunucularını açık tutarlar"
+
+#: computes/templates/computes/power_group.html:24
+msgid "All of the cluster"
+msgstr "Kümenin tümü"
+
+#: computes/templates/computes/power_group.html:24
+msgid "Except those in another group, and also VMs made later"
+msgstr "Başka bir gruptakiler hariç, sonradan oluşturulan VM'ler dahil"
+
+#: computes/templates/computes/power_group.html:25
+#, python-format
+msgid "in %(name)s now"
+msgstr "şu anda %(name)s içinde"
+
+#: computes/templates/computes/power_group.html:25
+#: computes/templates/computes/redundancy_vms.html:5
+msgid "No virtual machines."
+msgstr "Sanal makine yok."
+
+#: computes/templates/computes/power_group.html:26
+msgid ""
+"A VM is in one group at a time: one that you add here leaves its other group."
+msgstr ""
+"Bir VM aynı anda tek bir gruptadır: buraya eklediğiniz VM diğer grubundan "
+"çıkar."
+
+#: computes/templates/computes/power_group.html:27
+msgid "Remove this power saving group? What it has shut down is started again."
+msgstr ""
+"Bu enerji tasarrufu grubu kaldırılsın mı? Kapattıkları yeniden başlatılır."
+
+#: computes/templates/computes/power_group.html:27
+#: computes/templates/computes/redundancy_edit.html:22
+#: templates/fleet_branch.html:59
+msgid "Remove group"
+msgstr "Grubu kaldır"
+
+#: computes/templates/computes/power_groups.html:3
+#: computes/templates/computes/power_groups.html:4 operations/week.py:93
+#: operations/week.py:174 templates/fleet_context.html:20
+#: templates/fleet_context.html:24
+msgid "Power saving"
+msgstr "Güç tasarrufu"
+
+#: computes/templates/computes/power_groups.html:8
+#: instances/templates/instances/settings_tab.html:502
+msgid "Power saving groups"
+msgstr "Enerji tasarrufu grupları"
+
+#: computes/templates/computes/power_groups.html:8
+msgid ""
+"VMs with a quiet time: they move together then, or are shut down. A host left"
+" with nothing that has to run is shut down too."
+msgstr ""
+"Sakin zamanı olan VM'ler: o zaman bir araya taşınır veya kapatılırlar. "
+"Çalıştıracak bir şeyi kalmayan sunucu da kapatılır."
+
+#: computes/templates/computes/power_groups.html:11
+msgid "VMs are shut down"
+msgstr "VM'ler kapatılır"
+
+#: computes/templates/computes/power_groups.html:11
+msgid "VMs move together"
+msgstr "VM'ler bir araya taşınır"
+
+#: computes/templates/computes/power_groups.html:12
+#, python-format
+msgid "Quiet now, until %(time)s"
+msgstr "Şu anda sakin, %(time)s saatine kadar"
+
+#: computes/templates/computes/power_groups.html:15
+msgid "not"
+msgstr "değil"
+
+#: computes/templates/computes/power_groups.html:16
+#: computes/templates/computes/redundancy_host.html:7
+#: instances/templates/allinstances_index_grouped.html:40
+#: instances/templates/instances/level_row.html:11
+#: instances/templates/instances/snapshot_schedules.html:14
+#: nwfilters/templates/nwfilters.html:46
+#: vmbackups/templates/vmbackups/policies.html:25
+#, python-format
+msgid "%(counter)s VM"
+msgid_plural "%(counter)s VMs"
+msgstr[0] "%(counter)s sanal makine"
+msgstr[1] "%(counter)s sanal makine"
+
+#: computes/templates/computes/power_groups.html:16
+msgid "all that are in no other group"
+msgstr "başka grupta olmayanların tümü"
+
+#: computes/templates/computes/power_groups.html:16
+msgid "shut down"
+msgstr "kapatıldı"
+
+#: computes/templates/computes/power_groups.html:17
+msgid "No VM is in the group yet. Add some under Edit."
+msgstr "Grupta henüz VM yok. Düzenle altında ekleyin."
+
+#: computes/templates/computes/power_groups.html:18
+msgid "No power saving group yet: every VM and every host stays on."
+msgstr "Henüz enerji tasarrufu grubu yok: tüm VM'ler ve sunucular açık kalır."
+
+#: computes/templates/computes/power_groups.html:19
+#, python-format
+msgid ""
+"%(counter)s VM is in no group. It is never touched, so its host stays on "
+"while it runs."
+msgid_plural ""
+"%(counter)s VMs are in no group. They are never touched, so their hosts stay "
+"on while they run."
+msgstr[0] ""
+"%(counter)s VM hiçbir grupta değil. Bunlara hiç dokunulmaz, bu yüzden "
+"çalıştıkları sürece sunucuları açık kalır."
+msgstr[1] ""
+"%(counter)s VM hiçbir grupta değil. Bunlara hiç dokunulmaz, bu yüzden "
+"çalıştıkları sürece sunucuları açık kalır."
+
+#: computes/templates/computes/power_groups.html:24
+#: computes/templates/computes/power_groups.html:25
+msgid "Hosts with nothing to run"
+msgstr "Çalıştıracak bir şeyi olmayan sunucular"
+
+#: computes/templates/computes/power_groups.html:26
+msgid ""
+"The cluster has one host, which always stays on. Its VMs can still be shut "
+"down by a group."
+msgstr ""
+"Kümede her zaman açık kalan tek bir sunucu var. VM'leri yine de bir grupça "
+"kapatılabilir."
+
+#: computes/templates/computes/power_groups.html:28
+msgid "At the quiet time"
+msgstr "Sakin zamanda"
+
+#: computes/templates/computes/power_groups.html:28
+msgid "Stay on"
+msgstr "Açık kalır"
+
+#: computes/templates/computes/power_groups.html:29
+#: computes/templates/computes/power_saving.html:10
+msgid "Hosts that stay on"
+msgstr "Açık kalan sunucular"
+
+#: computes/templates/computes/power_groups.html:29
+#, python-format
+msgid "%(counter)s at least"
+msgid_plural "%(counter)s at least"
+msgstr[0] "en az %(counter)s"
+msgstr[1] "en az %(counter)s"
+
+#: computes/templates/computes/power_groups.html:30
+msgid "Saved this month"
+msgstr "Bu ay tasarruf edilen"
+
+#: computes/templates/computes/power_groups.html:31
+msgid "The last 12 months"
+msgstr "Son 12 ay"
+
+#: computes/templates/computes/power_groups.html:34
+msgid "The hosts stay on, so groups whose VMs move together do nothing."
+msgstr ""
+"Sunucular açık kalır, bu yüzden VM'leri bir araya taşınan gruplar bir şey "
+"yapmaz."
+
+#: computes/templates/computes/power_groups.html:35
+#: computes/templates/computes/power_saving.html:18
+msgid "Without a BMC address these hosts always stay on:"
+msgstr "BMC adresi olmadığından şu sunucular hep açık kalır:"
+
+#: computes/templates/computes/power_groups.html:36
+msgid "Shut down now:"
+msgstr "Şu anda kapalı:"
+
+#: computes/templates/computes/power_groups.html:36
+msgid "Switch the hosts on now"
+msgstr "Sunucuları şimdi aç"
+
+#: computes/templates/computes/power_saving.html:9
+msgid "Shut down hosts with nothing to run"
+msgstr "Çalıştıracak bir şeyi olmayan sunucuları kapat"
+
+#: computes/templates/computes/power_saving.html:9
+msgid ""
+"When the quiet time of what belongs on a host is over, it is switched on "
+"through its BMC, and its VMs come back."
+msgstr ""
+"Bir sunucuya ait olanların sakin zamanı bitince sunucu BMC üzerinden açılır "
+"ve VM'leri geri gelir."
+
+#: computes/templates/computes/power_saving.html:12
+msgid "Watts of a host"
+msgstr "Bir sunucunun gücü (watt)"
+
+#: computes/templates/computes/power_saving.html:12
+msgid "Used where its sensors do not tell"
+msgstr "Sensörleri bildirmediğinde kullanılır"
+
+#: computes/templates/computes/power_saving.html:13
+msgid "Price of a kWh"
+msgstr "Bir kWh fiyatı"
+
+#: computes/templates/computes/power_saving.html:16
+#, python-format
+msgid ""
+"A host goes only when all VMs that run on it can move live and the others "
+"stay under 80%% of their memory. It is switched on earlier when they get "
+"full, or one of them fails."
+msgstr ""
+"Bir sunucu ancak üzerinde çalışan tüm VM'ler canlı taşınabiliyorsa ve "
+"diğerleri belleklerinin %%80'inin altında kalıyorsa kapatılır. Diğerleri "
+"dolarsa veya biri arızalanırsa daha erken açılır."
+
+#: computes/templates/computes/power_saving.html:17
+msgid ""
+"While only one host is on, nothing takes its VMs if it fails. VMs that are "
+"shut off on a sleeping host are not backed up that night."
+msgstr ""
+"Yalnızca bir sunucu açıkken arızalanırsa sanal makinelerini devralan olmaz. "
+"Uyuyan bir sunucudaki kapalı sanal makineler o gece yedeklenmez."
+
 #: computes/templates/computes/redundancy.html:4
 #: templates/attention_row.html:33 templates/attention_row.html:85
 msgid "Redundancy groups"
@@ -8575,22 +8877,32 @@ msgstr[1] "%(counter)s VM, hazır beklemesi gereken bir sunucuda."
 msgid "Balance moves them home"
 msgstr "Dengeleme onları eve taşır"
 
-#: computes/templates/computes/redundancy.html:16
+#: computes/templates/computes/redundancy.html:14
+msgid "VMs in the group"
+msgstr "Gruptaki VM'ler"
+
+#: computes/templates/computes/redundancy.html:14
+#: computes/templates/computes/redundancy_vms.html:5
+msgctxt "machine"
+msgid "Off"
+msgstr "Kapalı"
+
 #: computes/templates/computes/redundancy.html:17
+#: computes/templates/computes/redundancy.html:18
 #: computes/templates/computes/redundancy_others.html:4
 #: computes/templates/computes/redundancy_others.html:5
 msgid "Hosts in no group"
 msgstr "Grupta olmayan sunucular"
 
-#: computes/templates/computes/redundancy.html:16
+#: computes/templates/computes/redundancy.html:17
 msgid "No redundancy group yet"
 msgstr "Henüz yedeklilik grubu yok"
 
-#: computes/templates/computes/redundancy.html:16
+#: computes/templates/computes/redundancy.html:17
 msgid "A group needs a second host"
 msgstr "Bir grup için ikinci bir sunucu gerekir"
 
-#: computes/templates/computes/redundancy.html:16
+#: computes/templates/computes/redundancy.html:17
 msgid "VMs here are not redundant"
 msgstr "Buradaki VM'ler yedekli değil"
 
@@ -8708,6 +9020,18 @@ msgstr "Her zaman ayrılır"
 msgid "As far as there is room"
 msgstr "Yer olduğu kadar"
 
+#: computes/templates/computes/redundancy_does.html:4
+#, python-format
+msgid "For %(counter)s more VM of %(size)s"
+msgid_plural "For about %(counter)s more VMs of %(size)s"
+msgstr[0] "%(size)s boyutunda yaklaşık %(counter)s VM daha için"
+msgstr[1] "%(size)s boyutunda yaklaşık %(counter)s VM daha için"
+
+#: computes/templates/computes/redundancy_does.html:4
+#, python-format
+msgid "Not for another VM of %(size)s"
+msgstr "%(size)s boyutunda bir VM daha için değil"
+
 #: computes/templates/computes/redundancy_does.html:6
 #: vmbackups/templates/vmbackups/consistency.html:1
 msgid "Frozen"
@@ -8763,11 +9087,6 @@ msgstr ""
 "Bu yedeklilik grubu kaldırılsın mı? VM'leri artık yedekli olmaz: sunucuları "
 "kaybedilirse geri gelene dek beklerler."
 
-#: computes/templates/computes/redundancy_edit.html:22
-#: templates/fleet_branch.html:59
-msgid "Remove group"
-msgstr "Grubu kaldır"
-
 #: computes/templates/computes/redundancy_failover.html:2
 msgid "If only one host is lost, try the other hosts of its own side first"
 msgstr ""
@@ -8798,21 +9117,14 @@ msgid "Does not answer"
 msgstr "Yanıt vermiyor"
 
 #: computes/templates/computes/redundancy_host.html:7
-#: instances/templates/allinstances_index_grouped.html:40
-#: instances/templates/instances/level_row.html:11
-#: instances/templates/instances/snapshot_schedules.html:14
-#: nwfilters/templates/nwfilters.html:46
-#: vmbackups/templates/vmbackups/policies.html:25
-#, python-format
-msgid "%(counter)s VM"
-msgid_plural "%(counter)s VMs"
-msgstr[0] "%(counter)s sanal makine"
-msgstr[1] "%(counter)s sanal makine"
-
-#: computes/templates/computes/redundancy_host.html:7
 #, python-format
 msgid "%(count)s redundant"
 msgstr "%(count)s yedekli"
+
+#: computes/templates/computes/redundancy_host.html:7
+#, python-format
+msgid "%(kept)s kept"
+msgstr "%(kept)s ayrılmış"
 
 #: computes/templates/computes/redundancy_mode.html:3 instances/forecast.py:552
 #: instances/forecast.py:557 instances/forecast.py:583
@@ -8891,25 +9203,12 @@ msgstr ""
 " göre bekler."
 
 #: computes/templates/computes/redundancy_vms.html:3
-msgid "Only those I add"
-msgstr "Yalnızca eklediklerim"
-
-#: computes/templates/computes/redundancy_vms.html:3
 msgid "The others wait until their host is back"
 msgstr "Diğerleri sunucuları geri gelene dek bekler"
 
 #: computes/templates/computes/redundancy_vms.html:4
 msgid "Also VMs made or moved there later"
 msgstr "Daha sonra orada oluşturulan veya oraya taşınan VM'ler de"
-
-#: computes/templates/computes/redundancy_vms.html:5
-msgctxt "machine"
-msgid "Off"
-msgstr "Kapalı"
-
-#: computes/templates/computes/redundancy_vms.html:5
-msgid "No virtual machines."
-msgstr "Sanal makine yok."
 
 #: computes/templates/computes/redundancy_vms.html:6
 msgid ""
@@ -9404,6 +9703,12 @@ msgid "Updated at %%(time)s."
 msgstr "%%(time)s itibarıyla güncellendi."
 
 #: computes/templates/overview.html:137
+msgid ""
+"The host has not given a reading yet. The panel asks again every 5 seconds."
+msgstr ""
+"Sunucu henüz bir ölçüm vermedi. Panel her 5 saniyede bir yeniden sorar."
+
+#: computes/templates/overview.html:137
 #, python-format
 msgid "Not updated since %%(time)s: the host did not answer."
 msgstr "%%(time)s itibarıyla güncellenmedi: sunucu yanıt vermedi."
@@ -9513,44 +9818,44 @@ msgstr "%(names)s ağ filtresinin kuralları farklı"
 msgid "no secret %(names)s"
 msgstr "%(names)s secret'ı yok"
 
-#: computes/views.py:558
+#: computes/views.py:559
 #, python-format
 msgid "To be kept apart from %(names)s there"
 msgstr "Orada %(names)s ile ayrı tutulmalı"
 
-#: computes/views.py:584
+#: computes/views.py:585
 msgid "No other host has room for it"
 msgstr "Başka hiçbir sunucuda ona yer yok"
 
-#: computes/views.py:586
+#: computes/views.py:587
 msgid "Beside a VM it is to be kept apart from: no other host takes it"
 msgstr ""
 "Ayrı tutulması gereken bir sanal makinenin yanında: başka sunucu almıyor"
 
-#: computes/views.py:619
+#: computes/views.py:608
 msgid "Cluster automation settings saved."
 msgstr "Küme otomasyon ayarları kaydedildi."
 
-#: computes/views.py:713
+#: computes/views.py:715
 msgid "SSH and libvirt connected. No changes were saved."
 msgstr "SSH ve libvirt bağlantısı kuruldu. Değişiklik kaydedilmedi."
 
-#: computes/views.py:721
+#: computes/views.py:723
 #, python-format
 msgid "The host was saved, but the panel cannot connect to it: %(error)s"
 msgstr "Sunucu kaydedildi, ancak panel ona bağlanamıyor: %(error)s"
 
-#: computes/views.py:809
+#: computes/views.py:811
 #, python-format
 msgid "Host %(host)s removed from the panel"
 msgstr "%(host)s sunucusu panelden kaldırıldı"
 
-#: computes/views.py:816
+#: computes/views.py:818
 #, python-format
 msgid "Remove %(host)s from the panel?"
 msgstr "%(host)s panelden kaldırılsın mı?"
 
-#: computes/views.py:817
+#: computes/views.py:819
 #, python-format
 msgid ""
 "Its VMs keep running on the host and leave the panel. Their owners are kept "
@@ -9609,7 +9914,7 @@ msgstr "Tamekran"
 
 #: console/templates/console-menu.html:61
 #: console/templates/console-menu.html:65 instances/forms.py:207
-#: instances/models.py:347 instances/templates/create_instance_w2.html:347
+#: instances/models.py:348 instances/templates/create_instance_w2.html:314
 #: instances/templates/instances/disk_devices.html:31
 msgid "CD-ROM"
 msgstr "CD-ROM"
@@ -9667,10 +9972,10 @@ msgstr "Ölçekleme"
 #: console/templates/console-vnc.html:29 instances/drift.py:41
 #: instances/fixes.py:188 instances/fixes.py:192
 #: instances/templates/add_instance_network_block.html:41
-#: instances/templates/create_instance_w2.html:328
-#: instances/templates/create_instance_w2.html:349
-#: instances/templates/create_instance_w2.html:359
-#: instances/templates/create_instance_w2.html:407
+#: instances/templates/create_instance_w2.html:295
+#: instances/templates/create_instance_w2.html:316
+#: instances/templates/create_instance_w2.html:326
+#: instances/templates/create_instance_w2.html:419
 #: instances/templates/instances/disk_devices.html:58
 #: instances/templates/instances/disk_devices.html:148
 #: instances/templates/instances/logs_tab.html:10
@@ -10082,8 +10387,8 @@ msgstr "Son güne ulaşıldı"
 
 #: instances/attention.py:51 instances/fixes.py:140 instances/fixes.py:188
 #: instances/forms.py:205 instances/rules.py:219
-#: instances/templates/create_instance_w2.html:417
-#: instances/templates/instances/settings_tab.html:560
+#: instances/templates/create_instance_w2.html:429
+#: instances/templates/instances/settings_tab.html:566
 msgid "Guest agent"
 msgstr "Konuk ajanı"
 
@@ -10105,7 +10410,7 @@ msgstr "Kayıtlı olandan farklı ayarlarla çalışıyor"
 
 #: instances/attention.py:127
 #: instances/templates/instances/notifications.html:71
-#: molnheim/common_tags.py:248 templates/attention_row.html:51
+#: molnheim/common_tags.py:254 templates/attention_row.html:51
 #: templates/fleet_tree.html:46
 msgid "Guest agent channel missing"
 msgstr "Konuk ajanı kanalı yok"
@@ -10113,7 +10418,7 @@ msgstr "Konuk ajanı kanalı yok"
 #: instances/attention.py:127 instances/rules.py:439
 #: instances/templates/instances/notifications.html:71
 #: instances/templates/instances/overview_summary.html:11
-#: molnheim/common_tags.py:248 templates/attention_row.html:51
+#: molnheim/common_tags.py:254 templates/attention_row.html:51
 #: templates/fleet_tree.html:46
 msgid "Guest agent not connected"
 msgstr "Konuk ajanı bağlı değil"
@@ -10246,7 +10551,7 @@ msgstr "Hyper-V özellikleri"
 
 #: instances/drift.py:13 instances/fixes.py:157 instances/fixes.py:163
 #: instances/rules.py:253 instances/rules.py:348
-#: instances/templates/instances/settings_tab.html:539
+#: instances/templates/instances/settings_tab.html:545
 msgid "Display adapter"
 msgstr "Ekran bağdaştırıcısı"
 
@@ -10392,7 +10697,7 @@ msgstr "Çalışma başlangıcı"
 msgid "Needed until"
 msgstr "Gerekli olduğu son gün"
 
-#: instances/export.py:72 instances/models.py:978 operations/views.py:87
+#: instances/export.py:72 instances/models.py:980 operations/views.py:87
 #: templates/panel_backup.html:20 vmbackups/models.py:132
 #: vmbackups/models.py:276 vmbackups/templates/vmbackups/policy.html:57
 msgid "Running"
@@ -10605,12 +10910,6 @@ msgstr ""
 "Windows saati okurken ve meşgul vCPU'ları beklerken daha az CPU kullanır. KVM"
 " sunucuları bunları destekler."
 
-#: instances/fixes.py:149 instances/states.py:17
-#: interfaces/templates/create_iface_block.html:58
-#: interfaces/templates/interface.html:92 networks/templates/network.html:104
-msgid "Off"
-msgstr "Kapalı"
-
 #: instances/fixes.py:157
 msgid "This host has no other display adapter to change to."
 msgstr "Bu sunucuda geçilecek başka ekran kartı yok."
@@ -10718,8 +11017,6 @@ msgid "Drive %(dev)s"
 msgstr "Sürücü %(dev)s"
 
 #: instances/fixes.py:241 instances/fixes.py:243
-#: instances/templates/create_instance_w2.html:343
-#: instances/templates/create_steps.html:13
 #: storages/templates/shared_pools.html:12
 msgid "Media"
 msgstr "Medya"
@@ -10807,8 +11104,8 @@ msgid "Processors"
 msgstr "İşlemciler"
 
 #: instances/forecast.py:32 instances/forecast.py:272 instances/own_vm.py:86
-#: instances/templates/instance.html:124
-#: instances/templates/instances/clone_tab.html:86
+#: instances/templates/instance.html:125
+#: instances/templates/instances/clone_tab.html:87
 #: instances/templates/instances/migrate_plan.html:30
 #: instances/templates/instances/overview_tab.html:27
 #: instances/templates/instances/overview_tab.html:58
@@ -10984,72 +11281,69 @@ msgstr "Değer en az 1 MB olmalıdır."
 msgid "Choose a size in whole MB up to 99999999 GB."
 msgstr "99999999 GB’a kadar, tam MB olarak bir boyut seçin."
 
-#: instances/forms.py:168 instances/templates/create_instance_w2.html:113
+#: instances/forms.py:168 instances/templates/create_instance_w2.html:351
 #: instances/templates/instances/settings_tab.html:159
 msgid "TPM 2.0"
 msgstr "TPM 2.0"
 
 #: instances/forms.py:174 instances/own_vm.py:81 instances/rules.py:199
-#: instances/templates/create_instance_w2.html:49
+#: instances/templates/create_instance_w2.html:51
 #: instances/templates/instances/overview_summary.html:17
 #: instances/vmware.py:338
 msgid "Operating system"
 msgstr "İşletim sistemi"
 
-#: instances/forms.py:175 instances/templates/create_instance_w2.html:80
+#: instances/forms.py:175
 msgid "Current RAM"
 msgstr "Geçerli RAM"
 
-#: instances/forms.py:176 instances/templates/create_instance_w2.html:91
+#: instances/forms.py:176
 msgid "Maximum RAM"
 msgstr "En fazla RAM"
 
-#: instances/forms.py:184 instances/templates/create_instance_w2.html:93
-#: vrtManager/create.py:124
+#: instances/forms.py:184 vrtManager/create.py:124
 msgid "Maximum RAM must be at least current RAM."
 msgstr "En fazla RAM, geçerli RAM’den az olamaz."
 
-#: instances/forms.py:194 instances/templates/create_instance_w2.html:298
+#: instances/forms.py:194 instances/templates/create_instance_w2.html:265
 msgid "Add networks"
 msgstr "Ağ ekle"
 
-#: instances/forms.py:195 instances/templates/create_instance_w2.html:326
-#: instances/templates/create_instance_w2.html:327
+#: instances/forms.py:195 instances/templates/create_instance_w2.html:293
+#: instances/templates/create_instance_w2.html:294
 #: nwfilters/templates/nwfilter.html:6
 msgid "Network filter"
 msgstr "Ağ filtresi"
 
-#: instances/forms.py:196 instances/templates/create_instance_w2.html:317
-#: instances/templates/create_instance_w2.html:318
+#: instances/forms.py:196 instances/templates/create_instance_w2.html:284
+#: instances/templates/create_instance_w2.html:285
 msgid "NIC type"
 msgstr "NIC tipi"
 
-#: instances/forms.py:198 instances/templates/create_instance_w2.html:258
+#: instances/forms.py:198 instances/templates/create_instance_w2.html:225
 msgid "Template volume"
 msgstr "Şablon birimi"
 
-#: instances/forms.py:199 instances/templates/create_instance_w2.html:251
+#: instances/forms.py:199 instances/templates/create_instance_w2.html:218
 msgid "Template pool"
 msgstr "Şablon havuzu"
 
-#: instances/forms.py:200 instances/templates/create_instance_w2.html:209
-#: instances/templates/create_instance_w2.html:210
+#: instances/forms.py:200 instances/templates/create_instance_w2.html:176
+#: instances/templates/create_instance_w2.html:177
 #: storages/templates/storage.html:114 storages/templates/storages.html:22
 #: storages/templates/storages.html:35
 msgid "Volumes"
 msgstr "Birimler"
 
-#: instances/forms.py:201 instances/templates/create_instance_w2.html:236
-#: instances/templates/create_instance_w2.html:237
-#: instances/templates/create_instance_w2.html:282
+#: instances/forms.py:201 instances/templates/create_instance_w2.html:203
+#: instances/templates/create_instance_w2.html:204
+#: instances/templates/create_instance_w2.html:249
 msgid "Disk cache mode"
 msgstr "Disk önbellek modu"
 
 #: instances/forms.py:202 instances/templates/add_instance_volume.html:44
-#: instances/templates/create_instance_w2.html:61
-#: instances/templates/create_instance_w2.html:63
-#: instances/templates/create_instance_w2.html:173
-#: instances/templates/create_steps.html:10
+#: instances/templates/create_instance_w2.html:65
+#: instances/templates/create_instance_w2.html:140
 #: instances/templates/instances/clone_tab.html:54
 #: instances/templates/instances/clone_tab.html:56
 #: instances/templates/instances/more_heads.html:2
@@ -11065,46 +11359,46 @@ msgid "Size"
 msgstr "Boyut"
 
 #: instances/forms.py:203 instances/templates/add_instance_volume.html:61
-#: instances/templates/create_instance_w2.html:186
-#: instances/templates/create_instance_w2.html:274 storages/forms.py:126
+#: instances/templates/create_instance_w2.html:153
+#: instances/templates/create_instance_w2.html:241 storages/forms.py:126
 #: storages/forms.py:146 storages/templates/storage.html:225
 msgid "Preallocate metadata (qcow2)"
 msgstr "Meta veriyi önceden ayır (qcow2)"
 
-#: instances/forms.py:204 instances/templates/create_instance_w2.html:450
+#: instances/forms.py:204 instances/templates/create_instance_w2.html:462
 msgid "VirtIO devices"
 msgstr "VirtIO aygıtları"
 
-#: instances/forms.py:206 instances/templates/create_instance_w2.html:312
+#: instances/forms.py:206 instances/templates/create_instance_w2.html:279
 msgid "MAC address"
 msgstr "MAC adresi"
 
-#: instances/forms.py:208 instances/templates/create_instance_w2.html:215
+#: instances/forms.py:208 instances/templates/create_instance_w2.html:182
 msgid "Import method"
 msgstr "İçe aktarma yöntemi"
 
-#: instances/forms.py:209 instances/templates/create_instance_w2.html:435
+#: instances/forms.py:209 instances/templates/create_instance_w2.html:447
 msgid "Cloud-init hostname"
 msgstr "Cloud-init ana bilgisayar adı"
 
-#: instances/forms.py:210 instances/templates/create_instance_w2.html:438
+#: instances/forms.py:210 instances/templates/create_instance_w2.html:450
 msgid "SSH public key"
 msgstr "SSH genel anahtarı"
 
-#: instances/forms.py:211 instances/templates/create_instance_w2.html:426
+#: instances/forms.py:211 instances/templates/create_instance_w2.html:438
 msgid "Cloud-init template"
 msgstr "Cloud-init şablonu"
 
-#: instances/forms.py:212 instances/templates/create_instance_w2.html:421
+#: instances/forms.py:212 instances/templates/create_instance_w2.html:433
 msgid "Cloud-init seed"
 msgstr "Cloud-init tohumu"
 
-#: instances/forms.py:214 instances/templates/create_instance_w2.html:386
+#: instances/forms.py:214 instances/templates/create_instance_w2.html:398
 #: vrtManager/nodedevs.py:30
 msgid "Video"
 msgstr "Görüntü"
 
-#: instances/forms.py:215 instances/templates/create_instance_w2.html:396
+#: instances/forms.py:215 instances/templates/create_instance_w2.html:408
 msgid "Console access"
 msgstr "Konsol erişimi"
 
@@ -11622,7 +11916,7 @@ msgid "Create VM"
 msgstr "Sanal makine oluştur"
 
 #: instances/jobs.py:1108 instances/jobs.py:1206 instances/jobs.py:1756
-#: instances/views/creation.py:80
+#: instances/views/creation.py:86
 msgid "A virtual machine with this name already exists"
 msgstr "Bu isimde bir sanal makine mevcut"
 
@@ -11836,7 +12130,7 @@ msgstr "Sanal makineye güç işlemi yapılmadı"
 #: instances/templates/instances/scheduled.html:19
 #: instances/templates/instances/vm_list.html:75
 #: interfaces/templates/interface.html:23 networks/templates/network.html:23
-#: networks/templates/networks.html:43 operations/week.py:80
+#: networks/templates/networks.html:43 operations/week.py:79
 #: storages/templates/storage.html:20 storages/templates/storage.html:31
 #: storages/templates/storages.html:42 templates/dock.html:21
 #: templates/fleet_branch.html:79
@@ -11882,7 +12176,7 @@ msgstr ""
 #: instances/jobs.py:2085 instances/templates/instance_actions.html:53
 #: instances/templates/instances/power_tab.html:42
 #: instances/templates/instances/vm_list.html:79 logs/words.py:12
-#: operations/week.py:80
+#: operations/week.py:79
 msgid "Force off"
 msgstr "Zorla kapat"
 
@@ -12033,46 +12327,46 @@ msgstr "şablon mu"
 msgid "protected"
 msgstr "korumalı"
 
-#: instances/models.py:72
+#: instances/models.py:73
 msgid "created"
 msgstr "oluşturuldu"
 
-#: instances/models.py:73
+#: instances/models.py:74
 msgid "drbd"
 msgstr "drbd"
 
-#: instances/models.py:349
+#: instances/models.py:350
 msgid "NIC"
 msgstr "NIC"
 
-#: instances/models.py:494
+#: instances/models.py:495
 msgid "Could not verify the VM disks for external snapshots."
 msgstr "Sanal makine diskleri harici anlık görüntüler için denetlenemedi."
 
-#: instances/models.py:736
+#: instances/models.py:738
 msgid "Can access console without password"
 msgstr "Parolasız konsol erişimi yapabilir"
 
-#: instances/models.py:978 virtsecrets/templates/secrets.html:28
+#: instances/models.py:980 virtsecrets/templates/secrets.html:28
 msgid "Kept"
 msgstr "Kalıcı"
 
-#: instances/models.py:978 instances/templates/instances/vm_list.html:65
+#: instances/models.py:980 instances/templates/instances/vm_list.html:65
 #: vmbackups/models.py:132 vmbackups/models.py:276
 #: vmbackups/templates/vmbackups/policy.html:56
 msgid "Skipped"
 msgstr "Atlandı"
 
-#: instances/models.py:978 instances/templates/instances/wastebasket.html:11
+#: instances/models.py:980 instances/templates/instances/wastebasket.html:11
 #: instances/templates/instances/wastebasket.html:16 operations/said.py:13
 msgid "Deleted"
 msgstr "Silindi"
 
-#: instances/models.py:1082
+#: instances/models.py:1084
 msgid "Web page"
 msgstr "Web sayfası"
 
-#: instances/models.py:1082
+#: instances/models.py:1084
 msgid "Certificate"
 msgstr "Sertifika"
 
@@ -12967,56 +13261,56 @@ msgstr "Olması gerektiği gibi yanıt veriyor."
 msgid "The certificate of %(service)s on %(vm)s ends soon"
 msgstr "%(vm)s üzerindeki %(service)s sertifikası yakında bitiyor"
 
-#: instances/services.py:226
+#: instances/services.py:230
 msgid "Check"
 msgstr "Denetim"
 
-#: instances/services.py:226
+#: instances/services.py:230
 msgid "The page has this text"
 msgstr "Sayfada bu metin var"
 
-#: instances/services.py:227
+#: instances/services.py:231
 msgid "Host name or address"
 msgstr "Sunucu adı veya adres"
 
-#: instances/services.py:228
+#: instances/services.py:232
 msgid "Tell this many days before the certificate ends"
 msgstr "Sertifika bitmeden bu kadar gün önce bildir"
 
-#: instances/services.py:228
+#: instances/services.py:232
 msgid "Try every (minutes)"
 msgstr "Deneme aralığı (dakika)"
 
-#: instances/services.py:229
+#: instances/services.py:233
 msgid "Tell after failures in a row"
 msgstr "Art arda bu kadar hatadan sonra bildir"
 
-#: instances/services.py:230
+#: instances/services.py:234
 msgid "Optional. Without it, any answer from 200 to 399 is good."
 msgstr "İsteğe bağlı. Metin yoksa 200 ile 399 arasındaki her yanıt iyidir."
 
-#: instances/services.py:230
+#: instances/services.py:234
 msgid "As the panel reaches it, not the name inside the guest alone."
 msgstr "Panelin eriştiği biçimde, yalnızca konuk içindeki ad değil."
 
-#: instances/services.py:231
+#: instances/services.py:235
 msgid "Turn it off only for a certificate of its own making."
 msgstr "Yalnızca kendi üretilmiş bir sertifika için kapatın."
 
-#: instances/services.py:246
+#: instances/services.py:250
 #, python-format
 msgid "A number from 1 to %(most)s"
 msgstr "1 ile %(most)s arasında bir sayı"
 
-#: instances/services.py:255 storages/jobs.py:170
+#: instances/services.py:259 storages/jobs.py:170
 msgid "Give an http or https address"
 msgstr "Bir http ya da https adresi verin"
 
-#: instances/services.py:293
+#: instances/services.py:297
 msgid "Service check saved."
 msgstr "Hizmet denetimi kaydedildi."
 
-#: instances/services.py:308
+#: instances/services.py:312
 msgid "Service check deleted."
 msgstr "Hizmet denetimi silindi."
 
@@ -13234,7 +13528,7 @@ msgstr "CD-ROM ekleme formu"
 
 #: instances/templates/add_instance_cdrom.html:15
 #: instances/templates/add_instance_volume.html:90
-#: instances/templates/create_instance_w2.html:230
+#: instances/templates/create_instance_w2.html:197
 #: instances/templates/instances/edit_instance_volume.html:83
 #: instances/templates/instances/edit_instance_volume.html:88
 msgid "Bus"
@@ -13334,7 +13628,7 @@ msgstr "Yönetici olmayan her kullanıcı zaten sahip."
 #: instances/templates/add_instance_volume.html:5
 #: instances/templates/add_instance_volume.html:14
 #: instances/templates/add_instance_volume.html:109
-#: instances/templates/create_instance_w2.html:194
+#: instances/templates/create_instance_w2.html:161
 #: instances/templates/instances/own_hardware_tab.html:20
 msgid "Add disk"
 msgstr "Disk ekle"
@@ -13344,13 +13638,13 @@ msgid "Add disk form"
 msgstr "Disk ekleme formu"
 
 #: instances/templates/add_instance_volume.html:19
-#: instances/templates/create_instance_w2.html:147
+#: instances/templates/create_instance_w2.html:114
 msgid "Disk source"
 msgstr "Disk kaynağı"
 
 #: instances/templates/add_instance_volume.html:21
-#: instances/templates/create_instance_w2.html:161
-#: instances/views/creation.py:119
+#: instances/templates/create_instance_w2.html:128
+#: instances/views/creation.py:125
 msgid "New disk"
 msgstr "Yeni disk"
 
@@ -13367,7 +13661,7 @@ msgid "A volume already in a pool of the host."
 msgstr "Sunucunun bir havuzunda zaten bulunan bir birim."
 
 #: instances/templates/add_instance_volume.html:41
-#: instances/templates/create_instance_w2.html:45 storages/forms.py:119
+#: instances/templates/create_instance_w2.html:47 storages/forms.py:119
 #: storages/templates/storage.html:210
 msgid "Letters, digits, dot, dash and underscore."
 msgstr "Harf, rakam, nokta, tire ve alt çizgi."
@@ -13611,6 +13905,7 @@ msgid "Other ways to make a VM"
 msgstr "VM oluşturmanın diğer yolları"
 
 #: instances/templates/create_inst_block.html:5
+#: instances/templates/create_instance_w2.html:26
 #: instances/templates/instances/import_vm.html:3
 #: instances/templates/instances/import_vm.html:4
 msgid "Import from VMware"
@@ -13618,7 +13913,6 @@ msgstr "VMware'den içe aktar"
 
 #: instances/templates/create_instance_w1.html:6
 #: instances/templates/create_instance_w1.html:32
-#: instances/templates/create_steps.html:7
 #: instances/templates/instances/migrate_plan.html:11
 msgid "Machine"
 msgstr "Makine"
@@ -13655,20 +13949,29 @@ msgstr "XML'den sanal makine oluştur"
 msgid "Domain XML"
 msgstr "Domain XML"
 
-#: instances/templates/create_instance_w2.html:28
+#: instances/templates/create_instance_w2.html:26
+msgid "Another machine type, a template or XML"
+msgstr "Başka bir makine türü, şablon veya XML"
+
+#: instances/templates/create_instance_w2.html:29
 msgid "Create virtual machine"
 msgstr "Sanal makine oluştur"
 
-#: instances/templates/create_instance_w2.html:32
+#: instances/templates/create_instance_w2.html:33
 msgid "Add volume"
 msgstr "Birim ekle"
 
-#: instances/templates/create_instance_w2.html:32
+#: instances/templates/create_instance_w2.html:33
 #: networks/templates/networks.html:14
 msgid "Add network"
 msgstr "Ağ ekle"
 
-#: instances/templates/create_instance_w2.html:55
+#: instances/templates/create_instance_w2.html:38
+#: instances/templates/create_steps.html:8
+msgid "Name and size"
+msgstr "Ad ve boyut"
+
+#: instances/templates/create_instance_w2.html:57
 msgid ""
 "Local-time clock. If you use VirtIO devices, have the Windows VirtIO drivers "
 "ready."
@@ -13676,69 +13979,69 @@ msgstr ""
 "Yerel saat. VirtIO aygıtları kullanıyorsanız Windows VirtIO sürücülerini "
 "hazır bulundurun."
 
-#: instances/templates/create_instance_w2.html:55
-msgid "UTC clock. Choose installation media in the media step."
-msgstr "UTC saati. Kurulum ortamını medya adımında seçin."
+#: instances/templates/create_instance_w2.html:57
+msgid "UTC clock. Choose installation media in the next step."
+msgstr "UTC saati. Kurulum ortamını sonraki adımda seçin."
 
-#: instances/templates/create_instance_w2.html:66
+#: instances/templates/create_instance_w2.html:68
 msgid "Presets"
 msgstr "Hazır boyutlar"
 
-#: instances/templates/create_instance_w2.html:84
-msgid "Current RAM unit"
-msgstr "Geçerli RAM birimi"
+#: instances/templates/create_instance_w2.html:86
+msgid "Current memory unit"
+msgstr "Bellek birimi"
 
-#: instances/templates/create_instance_w2.html:87
-#: instances/templates/create_instance_w2.html:180
-msgid "1 GB = 1,024 MB · 1 TB = 1,024 GB"
-msgstr "1 GB = 1.024 MB · 1 TB = 1.024 GB"
+#: instances/templates/create_instance_w2.html:93
+msgid "Maximum memory"
+msgstr "En fazla bellek"
 
 #: instances/templates/create_instance_w2.html:95
-msgid "Maximum RAM unit"
-msgstr "En fazla RAM birimi"
+msgid "The maximum must be at least the memory."
+msgstr "En fazla değer, en az bellek kadar olmalıdır."
 
-#: instances/templates/create_instance_w2.html:98
+#: instances/templates/create_instance_w2.html:97
+msgid "Maximum memory unit"
+msgstr "En fazla bellek birimi"
+
+#: instances/templates/create_instance_w2.html:100
 msgid "Upper limit for this VM."
 msgstr "Bu sanal makinenin üst sınırı."
 
-#: instances/templates/create_instance_w2.html:114
-msgid "Windows 11 needs it, with UEFI Secure Boot"
-msgstr "Windows 11, UEFI Secure Boot ile birlikte bunu ister"
+#: instances/templates/create_instance_w2.html:109
+#: instances/templates/create_steps.html:9
+msgid "Disk and network"
+msgstr "Disk ve ağ"
 
-#: instances/templates/create_instance_w2.html:126
-msgid "Custom CPU models"
-msgstr "Özel CPU modelleri"
-
-#: instances/templates/create_instance_w2.html:177
+#: instances/templates/create_instance_w2.html:144
 msgid "Size unit"
 msgstr "Boyut birimi"
 
-#: instances/templates/create_instance_w2.html:191
+#: instances/templates/create_instance_w2.html:158
 msgid "Enter a positive size in whole MB, up to 99999999 GB."
 msgstr "99999999 GB’a kadar, tam MB olarak pozitif bir boyut girin."
 
-#: instances/templates/create_instance_w2.html:191
+#: instances/templates/create_instance_w2.html:158
 msgid "Additional disk"
 msgstr "Ek disk"
 
-#: instances/templates/create_instance_w2.html:198
+#: instances/templates/create_instance_w2.html:165
 msgid "Existing volumes"
 msgstr "Mevcut birimler"
 
-#: instances/templates/create_instance_w2.html:204
-#: instances/templates/create_instance_w2.html:253
+#: instances/templates/create_instance_w2.html:171
+#: instances/templates/create_instance_w2.html:220
 msgid "Select pool"
 msgstr "Havuz seçin"
 
-#: instances/templates/create_instance_w2.html:217
+#: instances/templates/create_instance_w2.html:184
 msgid "Attach original volumes in place"
 msgstr "Özgün birimleri yerinde bağla"
 
-#: instances/templates/create_instance_w2.html:218
+#: instances/templates/create_instance_w2.html:185
 msgid "Copy disks into"
 msgstr "Diskleri şuraya kopyala:"
 
-#: instances/templates/create_instance_w2.html:220
+#: instances/templates/create_instance_w2.html:187
 msgid ""
 "In place, the VM writes directly to the original disks. Copying leaves the "
 "originals untouched. Choose unused disks in boot order."
@@ -13746,53 +14049,68 @@ msgstr ""
 "Yerinde bağlandığında sanal makine doğrudan özgün disklere yazar. Kopyalama "
 "özgün diskleri değiştirmez. Kullanılmayan diskleri önyükleme sırasıyla seçin."
 
-#: instances/templates/create_instance_w2.html:223
+#: instances/templates/create_instance_w2.html:190
 msgid "Chosen volumes"
 msgstr "Seçilen birimler"
 
-#: instances/templates/create_instance_w2.html:248
-#: instances/views/creation.py:121
+#: instances/templates/create_instance_w2.html:215
+#: instances/views/creation.py:127
 msgid "Clone from template"
 msgstr "Şablondan klonla"
 
-#: instances/templates/create_instance_w2.html:263
+#: instances/templates/create_instance_w2.html:230
 msgid "Copy into pool"
 msgstr "Havuza kopyala"
 
-#: instances/templates/create_instance_w2.html:344
-#: instances/templates/create_instance_w2.html:357
+#: instances/templates/create_instance_w2.html:311
+#: instances/templates/create_instance_w2.html:324
 msgid "Installation media"
 msgstr "Kurulum ortamı"
 
-#: instances/templates/create_instance_w2.html:361
+#: instances/templates/create_instance_w2.html:328
 msgid "No ISO files found in the media pool."
 msgstr "Medya havuzunda ISO dosyası bulunamadı."
 
-#: instances/templates/create_instance_w2.html:361
+#: instances/templates/create_instance_w2.html:328
 msgid "Could not load installation media. Check the media pool."
 msgstr "Kurulum ortamı yüklenemedi. Medya havuzunu denetleyin."
 
-#: instances/templates/create_instance_w2.html:362
+#: instances/templates/create_instance_w2.html:329
 msgid "Loading ISO files…"
 msgstr "ISO dosyaları yükleniyor…"
 
-#: instances/templates/create_instance_w2.html:362
+#: instances/templates/create_instance_w2.html:329
 msgid "The cluster media pool is unavailable on this host."
 msgstr "Kümenin medya havuzu bu sunucuda kullanılamıyor."
 
-#: instances/templates/create_instance_w2.html:362
+#: instances/templates/create_instance_w2.html:329
 msgid "Set a media pool in Cluster Storage to use ISO files."
 msgstr ""
 "ISO dosyalarını kullanmak için küme depolamasında bir medya havuzu ayarlayın."
 
-#: instances/templates/create_instance_w2.html:367
-#: instances/templates/create_instance_w2.html:368
-#: instances/templates/create_steps.html:14
+#: instances/templates/create_instance_w2.html:335
+#: instances/templates/create_steps.html:10
+msgid "Options"
+msgstr "Seçenekler"
+
+#: instances/templates/create_instance_w2.html:337
+msgid "Processor and firmware"
+msgstr "İşlemci ve ürün yazılımı"
+
+#: instances/templates/create_instance_w2.html:352
+msgid "Windows 11 needs it, with UEFI Secure Boot"
+msgstr "Windows 11, UEFI Secure Boot ile birlikte bunu ister"
+
+#: instances/templates/create_instance_w2.html:364
+msgid "Custom CPU models"
+msgstr "Özel CPU modelleri"
+
+#: instances/templates/create_instance_w2.html:380
 #: instances/templates/instances/settings_tab.html:64
 msgid "Host devices"
 msgstr "Sunucu aygıtları"
 
-#: instances/templates/create_instance_w2.html:369
+#: instances/templates/create_instance_w2.html:381
 #: instances/templates/instances/settings_tab.html:187
 msgid ""
 "Devices of the host given to the VM. The VM starts only on a host that has "
@@ -13802,51 +14120,51 @@ msgstr ""
 "sahip bir sunucuda başlar; bunlara sahipken taşınmaz ve klonları bunları "
 "almaz."
 
-#: instances/templates/create_instance_w2.html:371
+#: instances/templates/create_instance_w2.html:383
 msgid "Show PCI and USB devices"
 msgstr "PCI ve USB aygıtlarını göster"
 
-#: instances/templates/create_instance_w2.html:372
+#: instances/templates/create_instance_w2.html:384
 msgid "No available devices"
 msgstr "Kullanılabilir aygıt yok"
 
-#: instances/templates/create_instance_w2.html:372
+#: instances/templates/create_instance_w2.html:384
 msgid "Unable to load devices"
 msgstr "Aygıtlar yüklenemedi"
 
-#: instances/templates/create_instance_w2.html:422
+#: instances/templates/create_instance_w2.html:434
 msgid "The hostname and your SSH keys on the CD-ROM, for cloud images"
 msgstr "Bulut imajları için CD-ROM'da sunucuadı ve SSH anahtarlarınız"
 
-#: instances/templates/create_instance_w2.html:428
+#: instances/templates/create_instance_w2.html:440
 msgid "None: the hostname and SSH keys alone"
 msgstr "Yok: yalnızca sunucu adı ve SSH anahtarları"
 
-#: instances/templates/create_instance_w2.html:431
+#: instances/templates/create_instance_w2.html:443
 msgid "Installs and sets up the VM at its first start."
 msgstr "VM'yi ilk başlatmada kurar ve ayarlar."
 
-#: instances/templates/create_instance_w2.html:433
+#: instances/templates/create_instance_w2.html:445
 msgid "Make a cloud-init template"
 msgstr "Bir cloud-init şablonu oluştur"
 
-#: instances/templates/create_instance_w2.html:433
+#: instances/templates/create_instance_w2.html:445
 msgid "to install packages and run commands at the first start."
 msgstr "ilk başlatmada paket kurmak ve komut çalıştırmak için."
 
-#: instances/templates/create_instance_w2.html:436
+#: instances/templates/create_instance_w2.html:448
 msgid "Use VM name"
 msgstr "Sanal makine adını kullan"
 
-#: instances/templates/create_instance_w2.html:440
+#: instances/templates/create_instance_w2.html:452
 msgid "All my keys"
 msgstr "Tüm anahtarlarım"
 
-#: instances/templates/create_instance_w2.html:442
+#: instances/templates/create_instance_w2.html:454
 msgid "No keys"
 msgstr "Anahtar yok"
 
-#: instances/templates/create_instance_w2.html:445
+#: instances/templates/create_instance_w2.html:457
 msgid "No SSH keys saved. Make sure the image supports another login method."
 msgstr ""
 "Kayıtlı SSH anahtarı yok. Kalıbın başka bir oturum açma yöntemini "
@@ -13854,8 +14172,8 @@ msgstr ""
 
 #: instances/templates/create_presets.html:8
 #, python-format
-msgid "%(label)s: %(vcpu)s vCPU, %(memory)s MiB, new %(disk)s GiB disk"
-msgstr "%(label)s: %(vcpu)s vCPU, %(memory)s MiB, yeni %(disk)s GiB disk"
+msgid "%(label)s: %(vcpu)s vCPU, %(memory)s, new %(disk)s GiB disk"
+msgstr "%(label)s: %(vcpu)s vCPU, %(memory)s, yeni %(disk)s GiB disk"
 
 #: instances/templates/create_presets.html:13
 msgid "A preset fills vCPUs, memory and a new disk of its size."
@@ -13950,7 +14268,7 @@ msgid "Manage hosts"
 msgstr "Sunucuları yönet"
 
 #: instances/templates/dashboard.html:43 instances/templates/dashboard.html:165
-#: templates/dock.html:4 templates/navbar.html:56 templates/navbar.html:64
+#: templates/dock.html:4 templates/navbar.html:64
 msgid "Alarms"
 msgstr "Alarmlar"
 
@@ -14220,6 +14538,20 @@ msgid "It is not started on another host, and the panel does not move it."
 msgstr "Başka bir sunucuda başlatılmaz ve panel onu taşımaz."
 
 #: instances/templates/instance.html:46
+#, python-format
+msgid "Shut down by the power saving group %(name)s"
+msgstr "%(name)s enerji tasarrufu grubu tarafından kapatıldı"
+
+#: instances/templates/instance.html:46
+#, python-format
+msgid "Power saving until %(time)s"
+msgstr "%(time)s saatine kadar enerji tasarrufu"
+
+#: instances/templates/instance.html:46
+msgid "Starts again soon"
+msgstr "Yakında yeniden başlar"
+
+#: instances/templates/instance.html:47
 #: instances/templates/instance_name_cell.html:6
 #, python-format
 msgid "%(counter)s notification"
@@ -14227,37 +14559,37 @@ msgid_plural "%(counter)s notifications"
 msgstr[0] "%(counter)s bildirim"
 msgstr[1] "%(counter)s bildirim"
 
-#: instances/templates/instance.html:59
+#: instances/templates/instance.html:60
 #: instances/templates/instances/settings_tab.html:468
 msgid "Use as a template"
 msgstr "Şablon olarak kullan"
 
-#: instances/templates/instance.html:65
+#: instances/templates/instance.html:66
 #: instances/templates/instances/settings_tab.html:22
 msgid "OS details"
 msgstr "İşletim sistemi ayrıntıları"
 
-#: instances/templates/instance.html:74
+#: instances/templates/instance.html:75
 msgid ""
 "This page could not be refreshed: its state and figures may be out of date."
 msgstr ""
 "Bu sayfa yenilenemedi: gösterdiği durum ve değerler güncel olmayabilir."
 
-#: instances/templates/instance.html:81
+#: instances/templates/instance.html:82
 msgid "Free space on its storage, then resume it."
 msgstr "Depolamasında yer açın, ardından sanal makineyi devam ettirin."
 
-#: instances/templates/instance.html:81
+#: instances/templates/instance.html:82
 msgid "An administrator has to free space on its storage and resume it."
 msgstr ""
 "Bir yöneticinin depolamasında yer açıp sanal makineyi devam ettirmesi "
 "gerekir."
 
-#: instances/templates/instance.html:89
+#: instances/templates/instance.html:90
 msgid "VM actions"
 msgstr "Sanal makine işlemleri"
 
-#: instances/templates/instance.html:106 instances/templates/instance.html:114
+#: instances/templates/instance.html:107 instances/templates/instance.html:115
 #: instances/templates/instances/overview_tab.html:21
 #: instances/templates/instances/resize_tab.html:9
 #: instances/templates/instances/settings_tab.html:38
@@ -14265,29 +14597,29 @@ msgstr "Sanal makine işlemleri"
 msgid "Resources"
 msgstr "Kaynaklar"
 
-#: instances/templates/instance.html:135 instances/templates/vm_busy.html:34
+#: instances/templates/instance.html:136 instances/templates/vm_busy.html:34
 msgid "Operations"
 msgstr "İşlemler"
 
-#: instances/templates/instance.html:149 instances/templates/instance.html:193
+#: instances/templates/instance.html:150 instances/templates/instance.html:194
 #: instances/templates/instances/migrate_tab.html:91
 #: instances/templates/instances/quick_action.html:56 templates/dock.html:27
 msgid "Migrate"
 msgstr "Taşı"
 
-#: instances/templates/instance.html:158
+#: instances/templates/instance.html:159
 #: instances/templates/instances/scheduled.html:3
 #: instances/templates/instances/scheduled.html:4
 msgid "Scheduled tasks"
 msgstr "Zamanlanmış görevler"
 
-#: instances/templates/instance.html:159
+#: instances/templates/instance.html:160
 #: instances/templates/instances/history.html:3
 #: instances/templates/instances/history.html:4
 msgid "Settings history"
 msgstr "Ayar geçmişi"
 
-#: instances/templates/instance.html:162 instances/templates/instance.html:196
+#: instances/templates/instance.html:163 instances/templates/instance.html:197
 #: instances/templates/instances/destroy_instance_form.html:53
 #: instances/templates/instances/destroy_tab.html:11
 msgid "Delete virtual machine"
@@ -14329,7 +14661,7 @@ msgstr "Yeniden başlat"
 msgid "Favorites"
 msgstr "Favoriler"
 
-#: instances/templates/instance_name_cell.html:7
+#: instances/templates/instance_name_cell.html:8
 #: instances/templates/vm_job_progress.html:9
 #: instances/templates/vm_job_progress.html:10
 msgid "Job progress"
@@ -14522,16 +14854,16 @@ msgstr ""
 "Bir ad girin veya boş bir DHCP kaydı önerin. Ad değişince birim adları "
 "güncellenir."
 
-#: instances/templates/instances/clone_tab.html:67
+#: instances/templates/instances/clone_tab.html:68
 msgid "The VM's size to start from; the quota counts the larger of the two."
 msgstr ""
 "Başlangıç olarak sanal makinenin boyutu; kota ikisinden büyük olanı sayar."
 
-#: instances/templates/instances/clone_tab.html:70
+#: instances/templates/instances/clone_tab.html:71
 msgid "Disconnect all network adapters on the clone"
 msgstr "Klondaki tüm ağ bağdaştırıcılarının bağlantısını kes"
 
-#: instances/templates/instances/clone_tab.html:71
+#: instances/templates/instances/clone_tab.html:72
 msgid ""
 "Use the console to change static IP addresses and the hostname before "
 "reconnecting. The clone gets new MAC addresses and does not inherit the "
@@ -14541,54 +14873,54 @@ msgstr ""
 "konsoldan değiştirin. Klon yeni MAC adresleri alır ve kaynağın cloud-init "
 "verisini devralmaz."
 
-#: instances/templates/instances/clone_tab.html:75
+#: instances/templates/instances/clone_tab.html:76
 msgid "Start the clone when it is made"
 msgstr "Klon oluşturulunca başlat"
 
-#: instances/templates/instances/clone_tab.html:80
+#: instances/templates/instances/clone_tab.html:81
 msgid "Network and storage"
 msgstr "Ağ ve depolama"
 
-#: instances/templates/instances/clone_tab.html:90
+#: instances/templates/instances/clone_tab.html:91
 msgid "New MAC address"
 msgstr "Yeni MAC adresi"
 
-#: instances/templates/instances/clone_tab.html:93
+#: instances/templates/instances/clone_tab.html:94
 msgid "Generate MAC"
 msgstr "MAC oluştur"
 
-#: instances/templates/instances/clone_tab.html:96
+#: instances/templates/instances/clone_tab.html:97
 msgid "Look up DHCP MAC"
 msgstr "DHCP MAC adresini bul"
 
-#: instances/templates/instances/clone_tab.html:111
+#: instances/templates/instances/clone_tab.html:112
 #, python-format
 msgid "%(pool)s pool"
 msgstr "%(pool)s havuzu"
 
-#: instances/templates/instances/clone_tab.html:112
+#: instances/templates/instances/clone_tab.html:113
 msgid "New volume name"
 msgstr "Yeni birim adı"
 
-#: instances/templates/instances/clone_tab.html:118
+#: instances/templates/instances/clone_tab.html:119
 msgid "Preallocate qcow2 metadata"
 msgstr "qcow2 meta verisini önceden ayır"
 
-#: instances/templates/instances/clone_tab.html:123
+#: instances/templates/instances/clone_tab.html:124
 msgid "The VM has no disk to copy."
 msgstr "Sanal makinenin kopyalanacak diski yok."
 
-#: instances/templates/instances/clone_tab.html:131
-#: instances/templates/instances/clone_tab.html:133
+#: instances/templates/instances/clone_tab.html:132
+#: instances/templates/instances/clone_tab.html:134
 msgid "Optional details"
 msgstr "İsteğe bağlı ayrıntılar"
 
-#: instances/templates/instances/clone_tab.html:134
+#: instances/templates/instances/clone_tab.html:135
 #: instances/templates/instances/settings_tab.html:451
 msgid "Title"
 msgstr "Başlık"
 
-#: instances/templates/instances/clone_tab.html:143
+#: instances/templates/instances/clone_tab.html:144
 msgid ""
 "The clone gets none of the VM's host devices: one VM holds a device of the "
 "host."
@@ -14596,7 +14928,7 @@ msgstr ""
 "Klon, sanal makinenin sunucu aygıtlarını almaz: bir sunucu aygıtını tek bir "
 "sanal makine tutar."
 
-#: instances/templates/instances/clone_tab.html:146
+#: instances/templates/instances/clone_tab.html:147
 msgid "Cloning runs as a background job."
 msgstr "Klonlama arka planda bir iş olarak çalışır."
 
@@ -15476,7 +15808,7 @@ msgstr[1] "%(counter)s disk, toplam %(size)s"
 msgid "The VM had %(name)s, which this host does not offer: it may not start."
 msgstr "Sanal makinede %(name)s vardı, bu sunucu onu sunmuyor: başlamayabilir."
 
-#: instances/templates/instances/import_vm.html:47
+#: instances/templates/instances/import_vm.html:48
 msgid ""
 "The new VM is shut off. Look at its settings, start it, and remove VMware "
 "Tools in the guest. Shut the VM down in VMware first: two with the same "
@@ -15486,7 +15818,7 @@ msgstr ""
 "Tools'u kaldırın. Önce sanal makineyi VMware'de kapatın: aynı adresli iki "
 "makine birbirini bozar."
 
-#: instances/templates/instances/import_vm.html:50
+#: instances/templates/instances/import_vm.html:51
 msgid "Import"
 msgstr "İçe aktar"
 
@@ -16176,7 +16508,7 @@ msgid "Delete limit"
 msgstr "Sınırı sil"
 
 #: instances/templates/instances/notifications.html:8
-#: molnheim/common_tags.py:241
+#: molnheim/common_tags.py:247
 msgid ""
 "The running configuration of this virtual machine differs from its saved "
 "settings."
@@ -16660,8 +16992,8 @@ msgstr "Bunu değiştirmek için sanal makineyi kapatın."
 
 #: instances/templates/instances/resize_tab.html:67
 #, python-format
-msgid "%(cur)s MiB of %(max)s MiB"
-msgstr "%(cur)s MiB / %(max)s MiB"
+msgid "%(cur)s of %(max)s"
+msgstr "%(cur)s / %(max)s"
 
 #: instances/templates/instances/resize_tab.html:68
 #, python-format
@@ -16739,10 +17071,29 @@ msgstr "Yedekleme zamanlamaları"
 msgid "No schedule backs this VM up."
 msgstr "Hiçbir zamanlama bu VM'yi yedeklemiyor."
 
+#: instances/templates/instances/service_days.html:2
 #: instances/templates/instances/service_facts.html:1
 #, python-format
 msgid "answered %(percent)s%% of %(days)s days"
 msgstr "%(days)s günde %(percent)s%% yanıtlandı"
+
+#: instances/templates/instances/service_days.html:2
+#, python-format
+msgid "%(good)s of %(all)s tries answered"
+msgstr "%(all)s denemeden %(good)s tanesi yanıtlandı"
+
+#: instances/templates/instances/service_days.html:2
+msgid "not tried"
+msgstr "denenmedi"
+
+#: instances/templates/instances/service_days.html:2
+#, python-format
+msgid "%(days)s days ago"
+msgstr "%(days)s gün önce"
+
+#: instances/templates/instances/service_days.html:2
+msgid "today"
+msgstr "bugün"
 
 #: instances/templates/instances/service_facts.html:1
 #, python-format
@@ -17300,87 +17651,103 @@ msgstr "Yedeklilik grubunun izin verdiği herhangi biri"
 msgid "Only %(name)s"
 msgstr "Yalnızca %(name)s"
 
-#: instances/templates/instances/settings_tab.html:505
+#: instances/templates/instances/settings_tab.html:501
+#, python-format
+msgid "%(name)s, as all VMs"
+msgstr "%(name)s, tüm VM'ler gibi"
+
+#: instances/templates/instances/settings_tab.html:501
+msgid "None: it is never touched"
+msgstr "Yok: hiç dokunulmaz"
+
+#: instances/templates/instances/settings_tab.html:502
+msgid ""
+"At the quiet time of its group the VM moves together with the others, or is "
+"shut down."
+msgstr ""
+"VM, grubunun sakin zamanında diğerleriyle bir araya taşınır veya kapatılır."
+
+#: instances/templates/instances/settings_tab.html:511
 msgid "A protected VM is not deleted and no backup is restored over it."
 msgstr "Korumalı bir sanal makine silinmez ve üzerine yedek geri yüklenmez."
 
-#: instances/templates/instances/settings_tab.html:512
+#: instances/templates/instances/settings_tab.html:518
 msgid "Administrators' notes"
 msgstr "Yönetici notları"
 
-#: instances/templates/instances/settings_tab.html:516
+#: instances/templates/instances/settings_tab.html:522
 msgid "Owners of the VM do not see them."
 msgstr "VM'nin sahipleri bunları görmez."
 
-#: instances/templates/instances/settings_tab.html:528
+#: instances/templates/instances/settings_tab.html:534
 msgid ""
 "Choose a tag or type a new one. Owners see the tags but cannot change them."
 msgstr ""
 "Bir etiket seçin ya da yenisini yazın. Sahipler etiketleri görür ama "
 "değiştiremez."
 
-#: instances/templates/instances/settings_tab.html:540
+#: instances/templates/instances/settings_tab.html:546
 msgid ""
 "The graphics device the guest sees. A change applies from the next start."
 msgstr ""
 "Konuğun gördüğü grafik aygıtı. Değişiklik bir sonraki başlatmadan itibaren "
 "geçerlidir."
 
-#: instances/templates/instances/settings_tab.html:549
+#: instances/templates/instances/settings_tab.html:555
 msgid ""
 "Linux desktops, and Windows with the VirtIO display driver: high resolutions."
 msgstr ""
 "Linux masaüstleri ve VirtIO görüntü sürücülü Windows: yüksek çözünürlükler."
 
-#: instances/templates/instances/settings_tab.html:550
+#: instances/templates/instances/settings_tab.html:556
 msgid "Works in every guest without a driver. A good choice for servers."
 msgstr "Her konukta sürücüsüz çalışır. Sunucular için iyi bir seçim."
 
-#: instances/templates/instances/settings_tab.html:551
+#: instances/templates/instances/settings_tab.html:557
 msgid "For a SPICE console, with the QXL driver in the guest."
 msgstr "SPICE konsolu için, konukta QXL sürücüsüyle."
 
-#: instances/templates/instances/settings_tab.html:552
+#: instances/templates/instances/settings_tab.html:558
 msgid "A plain display without old VGA parts, for UEFI guests."
 msgstr "UEFI konukları için eski VGA parçaları olmayan sade bir ekran."
 
-#: instances/templates/instances/settings_tab.html:553
+#: instances/templates/instances/settings_tab.html:559
 msgid "For very old guests: low resolutions only."
 msgstr "Çok eski konuklar için: yalnızca düşük çözünürlükler."
 
-#: instances/templates/instances/settings_tab.html:562
+#: instances/templates/instances/settings_tab.html:568
 msgid "Channel to the agent"
 msgstr "Aracıya giden kanal"
 
-#: instances/templates/instances/settings_tab.html:568
+#: instances/templates/instances/settings_tab.html:574
 msgid "The channel to the agent in the guest: a running VM gets it at once."
 msgstr ""
 "Konuk sistemdeki ajana giden kanal: çalışan bir sanal makine onu hemen alır."
 
-#: instances/templates/instances/settings_tab.html:569
+#: instances/templates/instances/settings_tab.html:575
 msgid "VM not running"
 msgstr "Sanal makine çalışmıyor"
 
-#: instances/templates/instances/settings_tab.html:570
+#: instances/templates/instances/settings_tab.html:576
 msgid "No channel"
 msgstr "Kanal yok"
 
-#: instances/templates/instances/settings_tab.html:572
+#: instances/templates/instances/settings_tab.html:578
 msgid "Not connected: is the agent installed and running in the guest?"
 msgstr "Bağlı değil: ajan konuk sistemde kurulu ve çalışıyor mu?"
 
-#: instances/templates/instances/settings_tab.html:577
+#: instances/templates/instances/settings_tab.html:583
 msgid "When the guest crashes or hangs"
 msgstr "Konuk sistem çöktüğünde ya da donduğunda"
 
-#: instances/templates/instances/settings_tab.html:585
+#: instances/templates/instances/settings_tab.html:591
 #: interfaces/templates/interface.html:21 networks/templates/network.html:21
 #: networks/templates/networks.html:41 storages/templates/storage.html:27
 #: storages/templates/storages.html:47
 msgid "Stop"
 msgstr "Durdur"
 
-#: instances/templates/instances/settings_tab.html:588
+#: instances/templates/instances/settings_tab.html:594
 msgid ""
 "A hang is noticed once the guest arms its watchdog (Linux: RuntimeWatchdogSec"
 " in systemd's system.conf). Stop keeps a VM that crashes again and again down"
@@ -17390,7 +17757,7 @@ msgstr ""
 "system.conf dosyasında RuntimeWatchdogSec). Durdur, tekrar tekrar çöken bir "
 "sanal makineyi incelemek için kapalı tutar. Sonraki başlatmadan itibaren."
 
-#: instances/templates/instances/settings_tab.html:590
+#: instances/templates/instances/settings_tab.html:596
 msgid ""
 "This VM cannot report a crash or a hang yet: a choice adds the devices it "
 "reports them through, from the next start."
@@ -17398,7 +17765,7 @@ msgstr ""
 "Bu sanal makine henüz çöktüğünü ya da donduğunu bildiremiyor: bir seçim, "
 "bildirdiği aygıtları sonraki başlatmadan itibaren ekler."
 
-#: instances/templates/instances/settings_tab.html:593
+#: instances/templates/instances/settings_tab.html:599
 #, python-format
 msgid "%(action)s: change it in the XML editor."
 msgstr "%(action)s: XML düzenleyicide değiştirin."
@@ -18424,20 +18791,20 @@ msgstr " Üzerindeki işler menüdeki İşler bölümünden izlenebilir."
 msgid "'%(name)s' is no longer on its host."
 msgstr "'%(name)s' artık sunucusunda yok."
 
-#: instances/views/__init__.py:937 instances/views/own_hardware.py:75
+#: instances/views/__init__.py:939 instances/views/own_hardware.py:75
 #, python-format
 msgid "Disk %(dev)s has changed since the page was loaded; reload the page"
 msgstr "%(dev)s diski sayfa yüklendikten sonra değişti; sayfayı yenileyin"
 
-#: instances/views/__init__.py:983 instances/views/bulk.py:172
+#: instances/views/__init__.py:985 instances/views/bulk.py:172
 msgid "a chosen VM"
 msgstr "seçilen bir sanal makine"
 
-#: instances/views/__init__.py:1003 instances/views/__init__.py:1004
+#: instances/views/__init__.py:1005 instances/views/__init__.py:1006
 msgid "The VM was moved meanwhile; try again."
 msgstr "Sanal makine bu arada taşındı; yeniden deneyin."
 
-#: instances/views/__init__.py:1120
+#: instances/views/__init__.py:1122
 msgid ""
 "The running VM has no free PCI slot for another disk on this bus: choose the "
 "scsi bus if the VM has a SCSI controller, or shut the VM down and start it "
@@ -18449,7 +18816,7 @@ msgstr ""
 "sanal makineyi kapatıp yeniden başlatın: o zaman boş yuvaları olur. Yeni "
 "birim havuzunda kalır ve mevcut birim olarak eklenebilir."
 
-#: instances/views/__init__.py:1124
+#: instances/views/__init__.py:1126
 msgid ""
 "The running VM has no free PCI slot for the SCSI controller the disk needs: "
 "shut the VM down and start it again: it then has free ones. A new volume "
@@ -18459,79 +18826,83 @@ msgstr ""
 "yuvası yok: sanal makineyi kapatıp yeniden başlatın: o zaman boş yuvaları "
 "olur. Yeni birim havuzunda kalır ve mevcut birim olarak eklenebilir."
 
-#: instances/views/__init__.py:1141
+#: instances/views/__init__.py:1143
 #, python-format
 msgid "Invalid disk options: %(options)s"
 msgstr "Geçersiz disk seçenekleri: %(options)s"
 
-#: instances/views/__init__.py:1151 instances/views/power.py:22
+#: instances/views/__init__.py:1153 instances/views/power.py:22
 #, python-format
 msgid "Invalid options: %(options)s"
 msgstr "Geçersiz seçenekler: %(options)s"
 
-#: instances/views/__init__.py:1186
+#: instances/views/__init__.py:1188
 msgid "Shut the VM down, or start its QEMU guest agent, and try again"
 msgstr ""
 "Sanal makineyi kapatın ya da QEMU konuk ajanını başlatın ve yeniden deneyin"
 
-#: instances/views/__init__.py:1194
+#: instances/views/__init__.py:1196
 msgid "The change may still be made when the agent answers again."
 msgstr "Ajan yeniden yanıt verdiğinde değişiklik yine de yapılabilir."
 
-#: instances/views/__init__.py:1209
+#: instances/views/__init__.py:1211
 msgid "Enter a password"
 msgstr "Bir parola girin"
 
-#: instances/views/__init__.py:1214
+#: instances/views/__init__.py:1216
 msgid "Enter a password of at most 4096 characters, without NUL characters"
 msgstr "En fazla 4096 karakterlik, NUL karakteri içermeyen bir parola girin"
 
-#: instances/views/__init__.py:1230
+#: instances/views/__init__.py:1232
 msgid "Reset root password"
 msgstr "Root parolasını sıfırla"
 
-#: instances/views/__init__.py:1246
+#: instances/views/__init__.py:1248
 msgid "Select an SSH public key"
 msgstr "Bir SSH açık anahtarı seçin"
 
-#: instances/views/__init__.py:1268
+#: instances/views/__init__.py:1270
 #, python-format
 msgid "Installed new SSH public key %(keyname)s"
 msgstr "Yeni %(keyname)s SSH açık anahtarı yüklendi"
 
-#: instances/views/__init__.py:1292
+#: instances/views/__init__.py:1294
 #, python-format
 msgid "%(user)s is already an owner"
 msgstr "%(user)s zaten bir sahip"
 
-#: instances/views/__init__.py:1330
+#: instances/views/__init__.py:1332
 msgid "Title and description saved"
 msgstr "Başlık ve açıklama kaydedildi"
 
-#: instances/views/__init__.py:1346
+#: instances/views/__init__.py:1348
 msgid "Shut the VM down to change whether it is a template."
 msgstr "Şablon olup olmadığını değiştirmek için sanal makineyi kapatın."
 
-#: instances/views/__init__.py:1352
+#: instances/views/__init__.py:1354
 #, python-format
 msgid "%(quota)s: '%(instance_name)s' stays a template."
 msgstr "%(quota)s: '%(instance_name)s' şablon olarak kalıyor."
 
-#: instances/views/__init__.py:1374
+#: instances/views/__init__.py:1376
 msgid "An I/O limit is whole numbers of IOPS and MiB/s, 0 for none"
 msgstr "G/Ç sınırı, IOPS ve MiB/s için tam sayılardır; 0: sınır yok"
 
-#: instances/views/__init__.py:1408
+#: instances/views/__init__.py:1410
 msgid "Choose what happens to the VM when it crashes or its host is lost."
 msgstr "VM çöktüğünde veya sunucusu kaybolduğunda ne olacağını seçin."
 
-#: instances/views/__init__.py:1410
+#: instances/views/__init__.py:1412
 msgid ""
 "Its host is in no redundancy group. Make one, or add the host to one, on the "
 "Availability page of its cluster."
 msgstr ""
 "Sunucusu hiçbir yedeklilik grubunda değil. Kümesinin Erişilebilirlik "
 "sayfasında bir grup oluşturun veya sunucuyu birine ekleyin."
+
+#: instances/views/__init__.py:1428
+msgid "Choose a power saving group of the VM's cluster."
+msgstr "VM'nin kümesinden bir enerji tasarrufu grubu seçin."
 
 #: instances/views/bulk.py:55
 msgid "Choose a VM group"
@@ -18651,37 +19022,37 @@ msgstr ""
 "Konsol parolası ayarlanamadı. Sanal makinenin bir grafik aygıtı olduğunu "
 "denetleyin."
 
-#: instances/views/creation.py:78
+#: instances/views/creation.py:84
 msgid "The XML has no name"
 msgstr "XML'de ad yok"
 
-#: instances/views/creation.py:100 instances/views/hardware.py:278
+#: instances/views/creation.py:106 instances/views/hardware.py:278
 #, python-format
 msgid "The XML is not well-formed: %(error)s"
 msgstr "XML düzgün biçimlendirilmemiş: %(error)s"
 
-#: instances/views/creation.py:104 molnheim/middleware.py:306
+#: instances/views/creation.py:110 molnheim/middleware.py:306
 #, python-format
 msgid "libvirt Error - %(exception)s"
 msgstr "libvirt hatası - %(exception)s"
 
-#: instances/views/creation.py:119
+#: instances/views/creation.py:125
 msgid "An empty disk of the size you set"
 msgstr "Belirlediğiniz boyutta boş bir disk"
 
-#: instances/views/creation.py:120
+#: instances/views/creation.py:126
 msgid "Import existing volumes"
 msgstr "Var olan birimleri içe aktar"
 
-#: instances/views/creation.py:120
+#: instances/views/creation.py:126
 msgid "Attach disks in place or copy them into a pool"
 msgstr "Diskleri yerinde bağla veya bir havuza kopyala"
 
-#: instances/views/creation.py:121
+#: instances/views/creation.py:127
 msgid "A copy of a template volume"
 msgstr "Bir şablon biriminin kopyası"
 
-#: instances/views/creation.py:222
+#: instances/views/creation.py:228
 msgid ""
 "This host has no running storage pool for the VM's disks: add or start one on"
 " its Storage page."
@@ -18689,25 +19060,25 @@ msgstr ""
 "Bu sunucuda sanal makinenin diskleri için çalışan bir depolama havuzu yok: "
 "Depolama sayfasından bir tane ekleyin ya da başlatın."
 
-#: instances/views/creation.py:224
+#: instances/views/creation.py:230
 msgid "This host has no network for the VM: add one on its Networks page."
 msgstr ""
 "Bu sunucuda sanal makine için ağ yok: Ağlar sayfasından bir tane ekleyin."
 
-#: instances/views/creation.py:262
+#: instances/views/creation.py:268
 #, python-format
 msgid "The machine type is q35, not %(machine)s: UEFI Secure Boot needs it"
 msgstr "Makine türü %(machine)s değil q35: UEFI Secure Boot bunu gerektiriyor"
 
-#: instances/views/creation.py:322
+#: instances/views/creation.py:328
 msgid "Flavor created"
 msgstr "Hazır boyut oluşturuldu"
 
-#: instances/views/creation.py:339
+#: instances/views/creation.py:345
 msgid "Flavor deleted"
 msgstr "Hazır boyut silindi"
 
-#: instances/views/creation.py:345
+#: instances/views/creation.py:351
 msgid "Only the size template goes; VMs made from it keep their size."
 msgstr ""
 "Yalnızca boyut şablonu silinir; ondan oluşturulan sanal makineler boyutlarını"
@@ -20399,7 +20770,7 @@ msgstr "Geri yükle"
 msgid "Backup targets"
 msgstr "Yedek hedefleri"
 
-#: molnheim/common_tags.py:230
+#: molnheim/common_tags.py:236
 #, python-format
 msgid "%(percent)s%%"
 msgstr "%%%(percent)s"
@@ -21906,7 +22277,7 @@ msgstr "Neyin kontrol edildiğine dair bir not yazın"
 msgid "Only an uncertain job can be resolved"
 msgstr "Yalnızca belirsiz bir iş çözülebilir"
 
-#: operations/jobs.py:448 templates/attention.html:48
+#: operations/jobs.py:448 templates/attention.html:49
 #: templates/health_rule.html:36
 msgid "Change"
 msgstr "Değiştir"
@@ -22348,7 +22719,7 @@ msgid "Unblocked"
 msgstr "Engeli kaldırıldı"
 
 #: operations/said.py:16 operations/templates/operations/jobs.html:106
-#: templates/attention.html:44 templates/tuning.html:13
+#: templates/attention.html:45 templates/tuning.html:13
 #: templates/tuning_checks.html:15
 msgid "Acknowledged"
 msgstr "Onaylananlar"
@@ -22365,7 +22736,7 @@ msgstr "Kurulum listesi gizlendi"
 msgid "The setup checklist is shown"
 msgstr "Kurulum listesi gösteriliyor"
 
-#: operations/templates/notify/sent.html:3 templates/attention.html:48
+#: operations/templates/notify/sent.html:3 templates/attention.html:49
 msgid "Sent notifications"
 msgstr "Gönderilen bildirimler"
 
@@ -22641,7 +23012,7 @@ msgid "ran for %(time)s"
 msgstr "%(time)s çalıştı"
 
 #: operations/templates/operations/job.html:153
-#: operations/templates/operations/job.html:171 templates/attention.html:45
+#: operations/templates/operations/job.html:171 templates/attention.html:46
 #: templates/attention_row.html:63 templates/attention_row.html:67
 msgid "Resolve"
 msgstr "Çöz"
@@ -22722,7 +23093,7 @@ msgstr "İş işleyicisi henüz hiç çalışmadı. İşler o çalışana kadar 
 msgid "Failed jobs are then no longer counted in red, for any user"
 msgstr "Başarısız işler artık hiçbir kullanıcı için kırmızıyla sayılmaz"
 
-#: operations/templates/operations/jobs.html:40 templates/attention.html:22
+#: operations/templates/operations/jobs.html:40 templates/attention.html:23
 msgid "Acknowledge all"
 msgstr "Tümünü onayla"
 
@@ -22989,15 +23360,15 @@ msgstr ""
 msgid "The push service did not take it: %(error)s"
 msgstr "Anlık bildirim hizmeti kabul etmedi: %(error)s"
 
-#: operations/week.py:70
+#: operations/week.py:69
 msgid "Restore test"
 msgstr "Geri yükleme testi"
 
-#: operations/week.py:79
+#: operations/week.py:78
 msgid "Install patches and restart"
 msgstr "Yamaları kur ve yeniden başlat"
 
-#: operations/week.py:79 patches/install.py:80
+#: operations/week.py:78 patches/install.py:80
 msgid "Install patches"
 msgstr "Yamaları kur"
 
@@ -23484,7 +23855,7 @@ msgstr "gerekirse yeniden başlat"
 msgid "Install patches on %(name)s"
 msgstr "%(name)s üzerine yama kur"
 
-#: patches/templates/patches/index.html:48 templates/attention.html:30
+#: patches/templates/patches/index.html:48 templates/attention.html:31
 #: vmbackups/templates/vmbackups/index.html:85
 #, python-format
 msgid "Show all %%(count)s"
@@ -25248,49 +25619,60 @@ msgstr ""
 "VM’ler, sunucular, depolama, yedekler ve işler izlenir. Panelin buldukları "
 "burada listelenir."
 
-#: templates/attention.html:22
+#: templates/attention.html:13
+#, python-format
+msgid ""
+"%(counter)s of them is a new host alarm, which is the number in the menu."
+msgid_plural ""
+"%(counter)s of them are new host alarms, which is the number in the menu."
+msgstr[0] ""
+"Bunların %(counter)s tanesi yeni sunucu alarmı; menüdeki sayı budur."
+msgstr[1] ""
+"Bunların %(counter)s tanesi yeni sunucu alarmı; menüdeki sayı budur."
+
+#: templates/attention.html:23
 msgid "Acknowledge every finding of this group that is shown?"
 msgstr "Bu grubun gösterilen her bulgusu onaylansın mı?"
 
-#: templates/attention.html:32
+#: templates/attention.html:33
 msgid "Acknowledge all failed jobs"
 msgstr "Tüm başarısız işleri onayla"
 
-#: templates/attention.html:33
+#: templates/attention.html:34
 #, python-format
 msgid "The newest %(shown)s of %(total)s."
 msgstr "%(total)s içinden en yeni %(shown)s tanesi."
 
-#: templates/attention.html:33
+#: templates/attention.html:34
 msgid "All failed jobs"
 msgstr "Tüm başarısız işler"
 
-#: templates/attention.html:34
+#: templates/attention.html:35
 msgid "Back up VMs by a schedule"
 msgstr "VM’leri bir zamanlamayla yedekle"
 
-#: templates/attention.html:35
+#: templates/attention.html:36
 msgid "VMs are read every five minutes."
 msgstr "VM’ler beş dakikada bir okunur."
 
-#: templates/attention.html:38
+#: templates/attention.html:39
 msgid "Hidden for now"
 msgstr "Şimdilik gizli"
 
-#: templates/attention.html:40 templates/tuning_checks.html:18
+#: templates/attention.html:41 templates/tuning_checks.html:18
 #, python-format
 msgid "Hidden until %(date)s"
 msgstr "%(date)s tarihine kadar gizli"
 
-#: templates/attention.html:41
+#: templates/attention.html:42
 msgid "Show again"
 msgstr "Yeniden göster"
 
-#: templates/attention.html:42
+#: templates/attention.html:43
 msgid "Acknowledged host alarms"
 msgstr "Onaylanan sunucu alarmları"
 
-#: templates/attention.html:45 templates/attention_row.html:67
+#: templates/attention.html:46 templates/attention_row.html:67
 msgid ""
 "Close this alarm by hand, for example after replacing a disk or turning off "
 "its monitoring? If the condition is still there, the next reading opens a new"
@@ -25299,15 +25681,15 @@ msgstr ""
 "Bu alarm elle kapatılsın mı (örneğin bir disk değiştirildikten veya izlemesi "
 "kapatıldıktan sonra)? Koşul sürüyorsa sonraki okuma yeni bir alarm açar."
 
-#: templates/attention.html:46
+#: templates/attention.html:47
 msgid "Recent recoveries"
 msgstr "Son düzelenler"
 
-#: templates/attention.html:48
+#: templates/attention.html:49
 msgid "Host alarms open at"
 msgstr "Sunucu alarmlarının açıldığı değerler:"
 
-#: templates/attention.html:49
+#: templates/attention.html:50
 #, python-format
 msgid ""
 "Hardware and the limit for unwritten data are checked on %(read)s of %(all)s "
@@ -25316,7 +25698,7 @@ msgstr ""
 "Donanım ve yazılmamış veriler için sınır, %(all)s sunucudan %(read)s "
 "tanesinde denetleniyor."
 
-#: templates/attention.html:49 templates/forecast.html:56
+#: templates/attention.html:50 templates/forecast.html:56
 msgid "Choose hosts"
 msgstr "Sunucuları seç"
 
@@ -26173,6 +26555,16 @@ msgstr "Gruplama ölçütü"
 msgid "Clear filters"
 msgstr "Süzgeçleri temizle"
 
+#: templates/health_filters.html:23
+#, python-format
+msgid "%%(count)s findings"
+msgstr "%%(count)s bulgu"
+
+#: templates/health_filters.html:23
+#, python-format
+msgid "%%(shown)s of %%(count)s findings"
+msgstr "%%(count)s bulgudan %%(shown)s tanesi"
+
 #: templates/health_rule.html:3 templates/health_rule.html:7
 #: templates/health_rules.html:9
 msgid "New rule"
@@ -26308,6 +26700,10 @@ msgstr "Yalnızca simgeler"
 msgid "Failed jobs"
 msgstr "Başarısız işler"
 
+#: templates/navbar.html:56
+msgid "New host alarms"
+msgstr "Yeni sunucu alarmları"
+
 #: templates/navbar.html:63
 msgid "Activity"
 msgstr "Etkinlik"
@@ -26424,6 +26820,70 @@ msgid ""
 msgstr ""
 "Grup, VM'leri için yer ayırır: bu yeri alacak bir VM, grupta olsun ya da "
 "olmasın reddedilir."
+
+#: templates/room_left.html:3
+#, python-format
+msgid ""
+"Up to %%(most)s fits here. %%(kept)s are kept for the redundancy group "
+"%%(group)s."
+msgstr ""
+"Buraya en fazla %%(most)s sığar. %%(kept)s, %%(group)s yedeklilik grubu için "
+"ayrılmıştır."
+
+#: templates/room_left.html:3
+#, python-format
+msgid "Up to %%(most)s fits here in the redundancy group %%(group)s."
+msgstr "Buraya %%(group)s yedeklilik grubunda en fazla %%(most)s sığar."
+
+#: templates/room_left.html:3
+#, python-format
+msgid ""
+"No room for another VM here: the rest is kept for the redundancy group "
+"%%(group)s."
+msgstr ""
+"Burada başka bir VM için yer yok: kalan, %%(group)s yedeklilik grubu için "
+"ayrılmıştır."
+
+#: templates/room_left.html:4
+#, python-format
+msgid ""
+"Too much for this host: at most %%(most)s, the rest is kept for the "
+"redundancy group %%(group)s."
+msgstr ""
+"Bu sunucu için çok fazla: en fazla %%(most)s, kalan %%(group)s yedeklilik "
+"grubu için ayrılmıştır."
+
+#: templates/room_left.html:4
+#, python-format
+msgid ""
+"Too much for the redundancy group %%(group)s: at most %%(most)s, or a lost "
+"host would leave VMs without room."
+msgstr ""
+"%%(group)s yedeklilik grubu için çok fazla: en fazla %%(most)s, yoksa bir "
+"sunucu kaybedildiğinde VM'ler yersiz kalır."
+
+#: templates/room_left.html:5
+#, python-format
+msgid "%%(most)s of memory are free on this host."
+msgstr "Bu sunucuda %%(most)s bellek boş."
+
+#: templates/room_left.html:5
+#, python-format
+msgid ""
+"More than the %%(most)s that are free on this host. It can be made, but may "
+"not start or slow the others down."
+msgstr ""
+"Bu sunucuda boş olan %%(most)s değerinden fazla. Oluşturulabilir, ancak "
+"başlamayabilir veya diğerlerini yavaşlatabilir."
+
+#: templates/room_left.html:6
+#, python-format
+msgid "There is room on %%(hosts)s."
+msgstr "%%(hosts)s üzerinde yer var."
+
+#: templates/room_left.html:6
+msgid "No other host of the cluster has room either."
+msgstr "Kümenin başka hiçbir sunucusunda da yer yok."
 
 #: templates/snooze_dialog.html:4
 msgid "Hide for a while"

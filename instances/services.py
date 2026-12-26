@@ -203,10 +203,14 @@ def run():
 
 def shown(checks):
     """The checks with what a page says of them: answers, the percent of the last month's tries."""
-    checks = list(checks)
+    checks, days = list(checks), {}
     since = timezone.localdate() - timedelta(days=SHOWN - 1)
     sums = {row["check_of"]: row for row in ServiceDay.objects.filter(check_of__in=checks, day__gte=since).values("check_of").annotate(all=Sum("tried"), good=Sum("answered"))}
+    for row in ServiceDay.objects.filter(check_of__in=checks, day__gte=since):
+        days[row.check_of_id, row.day] = row
     for check in checks:
+        check.strip = [{"day": day, "row": row, "level": "" if not row or not row.tried else "good" if row.answered == row.tried else "some" if row.answered else "none"}
+                       for day in (since + timedelta(days=number) for number in range(SHOWN)) for row in [days.get((check.pk, day))]]
         row = sums.get(check.pk)
         check.answers = round(100 * row["good"] / row["all"], 2) if row and row["all"] else None
         check.text = words(check.said) if check.said else ""

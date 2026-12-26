@@ -135,6 +135,7 @@ urlpatterns = [
     path("<int:pk>/update_console/", views.update_console, name="update_console"),
     path("<int:pk>/change_options/", views.change_options, name="change_options"),
     path("<int:pk>/set_template/", views.set_template, name="set_template"),
+    path("<int:pk>/set_power_group/", views.set_power_group, name="set_power_group"),
     path("<int:pk>/set_remote_restart/", views.set_remote_restart, name="set_remote_restart"),
     path("<int:pk>/set_protected/", views.set_protected, name="set_protected"),
     path("<int:pk>/set_disk_limit/", views.set_disk_limit, name="set_disk_limit"),

@@ -45,11 +45,12 @@ function show_source(source) {
 // them afterwards leaves no preset marked as applied.
 function apply_preset(button) {
     document.querySelector("#vm_vcpu").value = button.dataset.vcpu;
-    document.querySelector('[name="memory_unit"]').value = "MB";
+    const whole = button.dataset.memory % 1024 === 0;  // in GiB
+    document.querySelector('[name="memory_unit"]').value = whole ? "GB" : "MB";
     document.querySelector('[name="disk_unit"]').value = "GB";
-    document.querySelector("#vm_memory").value = button.dataset.memory;
-    document.querySelector('[name="max_memory_unit"]').value = "MB";
-    document.querySelector("#vm_max_memory").value = button.dataset.memory;
+    document.querySelector("#vm_memory").value = whole ? button.dataset.memory / 1024 : button.dataset.memory;
+    document.querySelector('[name="max_memory_unit"]').value = whole ? "GB" : "MB";
+    document.querySelector("#vm_max_memory").value = whole ? button.dataset.memory / 1024 : button.dataset.memory;
     document.querySelector("#vm_hdd_size").value = button.dataset.disk;
     for (const id of ["vm_memory", "vm_max_memory", "vm_hdd_size"]) document.getElementById(id).dispatchEvent(new Event("input"));
     document.querySelector('input[name="disk_source"][value="new"]').checked = true;

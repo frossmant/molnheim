@@ -170,7 +170,7 @@ class NewVMForm(forms.Form):
     # a mode of libvirt's (host-model, host-passthrough, maximum) or a CPU model's name
     vcpu_mode = forms.CharField(label=_("CPU mode"), max_length=64)
     disk = forms.IntegerField(label=_("Disk"), required=False)
-    units = tuple(SIZE_UNITS)
+    units = tuple((unit, unit[0] + "iB") for unit in SIZE_UNITS)  # as the API and the tests send them, and as they are shown
     guest_profile = forms.ChoiceField(label=_("Operating system"), choices=GUEST_PROFILES, required=False, initial="linux")
     memory = forms.CharField(label=_("Current RAM"), max_length=40)
     max_memory = forms.CharField(label=_("Maximum RAM"), max_length=40, required=False)

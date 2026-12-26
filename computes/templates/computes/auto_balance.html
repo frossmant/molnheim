@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Automatic balancing" %}{% endblock %}
+{% block page_heading %}<span{% if request.in_panel %} class="visually-hidden"{% endif %}>{% trans "Automatic balancing" %}</span>{% endblock %}
+{% block content %}
+<form method="post" class="host-form">{% csrf_token %}
+<div class="form-check form-switch mb-3"><input class="form-check-input" type="checkbox" role="switch" name="balance" id="auto-balance"{% if automation.balance %} checked{% endif %}>
+<label class="form-check-label" for="auto-balance">{% trans "Automatically balance running VMs" %}</label></div>
+<ul class="small text-body-secondary ps-3"><li>{% trans "At most one live move every 30 minutes, when a host has been short of memory for a while." %}</li>
+<li>{% trans "Only between hosts with the same networks and shared disks, and never to a DR site." %}</li>
+<li>{% trans "Protected VMs, those that stay on their host and templates are left out." %}</li></ul>
+<div class="host-form-foot"><a class="btn btn-outline-secondary" href="{% url 'computes' %}" data-panel-cancel>{% trans "Cancel" %}</a><button class="btn btn-primary">{% trans "Save" %}</button></div>
+</form>
+{% endblock %}

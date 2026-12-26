@@ -20,6 +20,6 @@
     <label class="small mw-100">{% trans "Host" %}<select class="form-select form-select-sm" data-filter="host"><option value="">{% trans "All hosts" %}</option></select></label>
     {% if grouping %}<label class="small">{% trans "Group by" %}<select class="form-select form-select-sm" id="health-group"><option value="vm">{% trans "Virtual machine" %}</option><option value="finding"{% if user.userattributes.health_group == "finding" %} selected{% endif %}>{% trans "Finding" %}</option></select></label>{% endif %}
     <button class="btn btn-sm btn-outline-secondary" type="button" data-filters-clear>{% trans "Clear filters" %}</button>
-    <output class="small align-self-end py-1" aria-live="polite"></output>
+    <output class="small align-self-end py-1" aria-live="polite" data-all="{% trans '%(count)s findings' %}" data-some="{% trans '%(shown)s of %(count)s findings' %}"></output>
 </div>
 <script src="{% static 'js/health_filters.js' %}" defer></script>

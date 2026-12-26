@@ -10,44 +10,10 @@
 {% block content %}
 {% include "fleet_context.html" %}
 {% if active_cluster %}
-<section class="card mb-3">
-<h2 class="card-header h6 mb-0">{% trans "Automation" %}</h2>
-<form method="post" class="card-body">{% csrf_token %}
-<div class="form-check form-switch mb-3"><input class="form-check-input" type="checkbox" name="balance" id="auto-balance" {% if automation.balance %}checked{% endif %}>
-<label for="auto-balance">{% trans "Automatically balance running VMs" %}</label>
-<div class="form-text">{% trans "At most one live move every 30 minutes. Requires sustained memory pressure, compatible networks and shared file disks. Protected VMs, those that stay on their host and templates are left out." %}</div></div>
-<button name="save_automation" value="{{ active_cluster }}" class="btn btn-sm btn-primary">{% trans "Save automation" %}</button>
-{% if automation.status %}<span class="ms-2 small">{% trans automation.status %}</span>{% endif %}
-</form></section>
-<section class="card mb-3" id="power-saving">
-<h2 class="card-header h6 mb-0">{% trans "Power saving" %}</h2>
-<form method="post" action="{% url 'power_saving' active_cluster %}" class="card-body">{% csrf_token %}
-<p class="text-body-secondary">{% trans "At quiet times the VMs move together and the hosts without any are shut down. When the time is over they are switched on through their BMC, and their VMs come back." %}</p>
-{% if saving_hosts < 2 %}<p class="mb-0">{% trans "This needs a cluster of two hosts or more." %}</p>{% else %}
-<div class="form-check form-switch mb-3"><input class="form-check-input" type="checkbox" role="switch" name="enabled" id="saving-on"{% if saving.enabled %} checked{% endif %}>
-<label for="saving-on">{% trans "Shut down hosts that are not needed" %}</label></div>
-<div class="row g-3 mb-2">
-<div class="col-6 col-md-3"><label class="form-label" for="saving-starts">{% trans "From" %}</label><input type="time" class="form-control" id="saving-starts" name="starts" value="{{ saving.starts }}" required></div>
-<div class="col-6 col-md-3"><label class="form-label" for="saving-ends">{% trans "Until" %}</label><input type="time" class="form-control" id="saving-ends" name="ends" value="{{ saving.ends }}" required></div>
-<div class="col-6 col-md-3"><label class="form-label" for="saving-keep">{% trans "Hosts that stay on" %}</label><input type="number" class="form-control" id="saving-keep" name="keep" min="1" max="99" value="{{ saving.keep }}" required></div>
-<div class="w-100 m-0 d-none d-md-block"></div>
-<div class="col-6 col-md-3"><label class="form-label" for="saving-watts">{% trans "Watts of a host" %}</label><input type="number" class="form-control" id="saving-watts" name="watts" min="0" max="100000" value="{{ saving.watts|default:'' }}" aria-describedby="saving-watts-help"><div class="form-text" id="saving-watts-help">{% trans "Used where its sensors do not tell" %}</div></div>
-<div class="col-6 col-md-3"><label class="form-label" for="saving-price">{% trans "Price of a kWh" %}{% if saving_currency %} ({{ saving_currency }}){% endif %}</label><input type="number" class="form-control" id="saving-price" name="kwh_price" min="0" step="any" value="{% if saving.kwh_price %}{{ saving.kwh_price|floatformat:'-4u' }}{% endif %}"></div>
-</div>
-<fieldset class="mb-3"><legend class="form-label fs-6">{% trans "On these evenings" %}</legend>
-{% for day, name, chosen in saving_days %}<div class="form-check form-check-inline"><input class="form-check-input" type="checkbox" name="day" value="{{ day }}" id="saving-day-{{ day }}"{% if chosen %} checked{% endif %}><label class="form-check-label" for="saving-day-{{ day }}">{{ name }}</label></div>{% endfor %}</fieldset>
-{% if saving_year.hours %}<p class="mb-3">{% trans "This month" %}: {% include "computes/saved.html" with saved=saving_month %}. {% trans "The last 12 months" %}: {% include "computes/saved.html" with saved=saving_year %}.</p>{% endif %}
-<ul class="small text-body-secondary ps-3">
-<li>{% trans "A host goes only when all its running VMs can move live and the others stay under 80% of their memory. It is switched on earlier when they get full, or one of them fails." %}</li>
-<li>{% trans "While only one host is on, nothing takes its VMs if it fails. VMs that are shut off on a sleeping host are not backed up that night." %}</li>
-{% if saving_no_bmc %}<li class="text-warning-emphasis">{% trans "Without a BMC address these hosts always stay on:" %} {% for host in saving_no_bmc %}<a href="{% url 'compute_update' host.pk %}" data-own-panel="{% trans 'Host' %}">{{ host.name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</li>{% endif %}
-</ul>
-<div class="d-flex flex-wrap gap-2 align-items-center"><button class="btn btn-sm btn-primary">{% trans "Save power saving" %}</button>
-{% if saving_off %}<button name="wake" value="1" formnovalidate class="btn btn-sm btn-outline-primary">{% trans "Switch the hosts on now" %}</button>
-<span class="small">{% trans "Shut down now:" %} {% for host in saving_off %}{{ host.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</span>{% endif %}
-{% if saving_status %}<span class="small text-body-secondary">{{ saving_status }}</span>{% endif %}</div>
-{% endif %}
-</form></section>
+<section class="card balance-settings mb-3"><div><h2 class="h6 mb-0">{% trans "Automatic balancing" %}</h2>{% if automation.balance %}<span class="vm-state vm-state-success">{% trans "On" %}</span>{% else %}<span class="vm-state">{% trans "Off" %}</span>{% endif %}
+<a class="btn btn-sm btn-outline-secondary" href="{% url 'auto_balance' active_cluster %}" data-own-panel="{% trans 'Automatic balancing' %}" data-panel-size="small" aria-label="{% trans 'Edit' %} {% trans 'Automatic balancing' %}">{% bs_icon 'pencil' %} {% trans "Edit" %}</a>
+{% if automation.status %}<div class="small text-body-secondary">{% trans automation.status %}</div>{% endif %}</div>
+</section>
 {% endif %}
 {% if scope.site and not active_cluster %}<a class="d-inline-block mb-3" href="{% url 'computes' %}?{{ scope_query }}">← {{ scope.site }}{% if scope.customer %} / {{ scope.customer }}{% endif %}{% if scope.cluster %} / {{ scope.cluster }}{% endif %}</a>{% endif %}
 {% if summaries %}

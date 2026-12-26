@@ -24,7 +24,7 @@
                 </div>
                 <div class="col-auto col-lg-2">
                     <dt class="fw-normal text-body-secondary d-inline d-lg-block">{% trans "Memory" %}</dt>
-                    <dd class="mb-0 d-inline d-lg-block">{{ instance.cur_memory }} MiB</dd>
+                    <dd class="mb-0 d-inline d-lg-block">{{ instance.cur_memory|mib_size }}</dd>
                 </div>
                 <div class="col-auto col-lg-5">
                     <dt class="fw-normal text-body-secondary d-inline d-lg-block">{% trans "Disks" %}</dt>

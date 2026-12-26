@@ -94,6 +94,12 @@ class ServiceTests(TestCase):
         self.assertTrue(Alert.objects.latest("pk").resolved)
         day = ServiceDay.objects.get()
         self.assertEqual((day.tried, day.answered), (5, 2))
+        self.assertContains(self.client.get(reverse("services")), 'data-day="some"')
+        (row,) = self.client.get("/api/v1/services/").json()["services"]
+        self.assertEqual((row["state"], row["answered_percent"], [(one["tried"], one["answered"]) for one in row["days"]]), ("ok", 40.0, [(5, 2)]))
+        from django.contrib.auth import get_user_model
+        from molnheim.metrics import collect
+        self.assertIn('molnheim_service_up{service="web",vm="shop",uuid="', collect(get_user_model().objects.filter(is_superuser=True).first()))
         ServiceCheck.objects.update(contains="something else", tries=1)
         self.assertEqual(self.look(check), "down")
         self.assertIn("something else", words(check.said))

@@ -1,0 +1,6 @@
+{# what a new VM may take on the host, as its size is chosen (static/js/room_left.js, computes.room). memory: the field's id, and its unit beside it #}
+{% load i18n %}<p class="room-left" role="status" data-room="{% url 'host_room' compute.pk %}" data-memory="{{ memory }}" hidden
+  data-kept="{% trans 'Up to %(most)s fits here. %(kept)s are kept for the redundancy group %(group)s.' %}" data-inside="{% trans 'Up to %(most)s fits here in the redundancy group %(group)s.' %}" data-none="{% trans 'No room for another VM here: the rest is kept for the redundancy group %(group)s.' %}"
+  data-over="{% trans 'Too much for this host: at most %(most)s, the rest is kept for the redundancy group %(group)s.' %}" data-over-inside="{% trans 'Too much for the redundancy group %(group)s: at most %(most)s, or a lost host would leave VMs without room.' %}"
+  data-free="{% trans '%(most)s of memory are free on this host.' %}" data-full="{% trans 'More than the %(most)s that are free on this host. It can be made, but may not start or slow the others down.' %}"
+  data-others="{% trans 'There is room on %(hosts)s.' %}" data-nowhere="{% trans 'No other host of the cluster has room either.' %}"></p>

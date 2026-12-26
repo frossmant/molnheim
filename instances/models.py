@@ -66,6 +66,7 @@ class Instance(models.Model):
     # whether it is started on another host of its cluster when it crashes or its host is lost; None: as the cluster's policy says (computes.focus)
     remote_restart = models.BooleanField(null=True, editable=False)
     failover_host = models.ForeignKey("computes.Compute", null=True, on_delete=models.SET_NULL, related_name="+", editable=False)  # the only one it starts again on
+    power_group = models.ForeignKey("computes.PowerGroup", null=True, on_delete=models.SET_NULL, related_name="vms", editable=False)  # the quiet time it has
     on_crash = models.CharField(max_length=5, blank=True, default="", editable=False)  # Cluster.CRASHES; empty: as its cluster
     # {at, hosts: {key of a host: [why it could not start there], [] when it could}}, asked continually (computes.elsewhere)
     elsewhere = models.JSONField(default=dict, editable=False)
@@ -709,6 +710,7 @@ class InstanceTombstone(models.Model):
     protected = models.BooleanField(default=False)
     remote_restart = models.BooleanField(null=True, editable=False)
     failover_host = models.ForeignKey("computes.Compute", null=True, on_delete=models.SET_NULL, related_name="+", editable=False)
+    power_group = models.ForeignKey("computes.PowerGroup", null=True, on_delete=models.SET_NULL, related_name="+", editable=False)
     on_crash = models.CharField(max_length=5, blank=True, default="", editable=False)
     owners = models.JSONField(default=list)  # [{"user": id, "is_change": .., "is_delete": .., "is_vnc": ..}]
     groups = models.JSONField(default=list)  # the ids of the groups it was chosen for (accounts.GroupInventory)
@@ -721,7 +723,7 @@ class InstanceTombstone(models.Model):
         return "%s (%s)" % (self.name, self.uuid)
 
     def keeps_anything(self):
-        return bool(self.owners or self.groups or self.is_template or self.protected or self.remote_restart is not None or self.failover_host_id or self.on_crash or self.tags or self.policies or self.backups)
+        return bool(self.owners or self.groups or self.is_template or self.protected or self.remote_restart is not None or self.failover_host_id or self.on_crash or self.power_group_id or self.tags or self.policies or self.backups)
 
 
 class PermissionSet(models.Model):

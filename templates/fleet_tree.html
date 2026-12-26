@@ -1,12 +1,12 @@
 {% load i18n static vm_states %}
 {% vm_state 1 as running %}{% vm_state 3 as paused %}{% vm_state 5 as stopped %}
 <div id="tree-actions" popover="auto" class="shadow rounded border p-1 bg-body"></div>
-<dialog id="quick-vm" class="rounded border bg-body text-body p-4 shadow" aria-labelledby="quick-title"
+<dialog id="quick-vm" class="tree-side" aria-labelledby="quick-title"
         data-loading="{% trans 'Checking VM…' %}" data-checking="{% trans 'Checking destination…' %}" data-error="{% trans 'Checks failed. Try again or open the full page.' %}">
   <h2 class="h5" id="quick-title">{% trans "Virtual machine" %}</h2>
   <p class="small text-body-secondary text-break" data-vm></p>
   <div data-content aria-live="polite"></div>
-  <div class="mt-3 d-flex align-items-center justify-content-between">
+  <div class="tree-side-foot">
     <a class="small" data-full>{% trans "Open VM page" %}</a>
     <button type="button" class="btn btn-outline-secondary" data-cancel>{% trans "Cancel" %}</button>
   </div>
@@ -18,26 +18,26 @@
   <input type="hidden" name="vm_group">
   <input type="hidden" name="next" value="{{ request.get_full_path }}">
 </form>
-<dialog id="move-group" class="rounded border bg-body text-body p-4" style="width:min(28rem,95vw)" aria-labelledby="move-title">
+<dialog id="move-group" class="tree-side" aria-labelledby="move-title">
   <form method="dialog">
     <h2 class="h5" id="move-title">{% trans "Move to group" %}</h2>
     <p class="text-break text-body-secondary"></p>
     <label class="form-label" for="move-destination">{% trans "Destination" %}</label>
     <select autofocus class="form-select" id="move-destination" data-root="{% trans 'Cluster root (Logical)' %}"></select>
-    <div class="d-flex gap-2 justify-content-end mt-3">
+    <div class="tree-side-foot">
       <button type="button" class="btn btn-outline-secondary">{% trans "Cancel" %}</button>
       <button type="submit" class="btn btn-primary" disabled>{% trans "Move" %}</button>
     </div>
   </form>
 </dialog>
-<dialog data-create="{% trans 'Create' %}" data-save="{% trans 'Save' %}" data-remove="{% trans 'Remove' %}" data-remove-question="{% trans 'Remove this group and all its empty subgroups?' %}" style="width:min(24rem,95vw)" id="new-folder" class="rounded border bg-body text-body p-4" aria-labelledby="folder-title">
+<dialog data-create="{% trans 'Create' %}" data-save="{% trans 'Save' %}" data-remove="{% trans 'Remove' %}" data-remove-question="{% trans 'Remove this group and all its empty subgroups?' %}" id="new-folder" class="tree-side" aria-labelledby="folder-title">
   <form method="post">{% csrf_token %}
     <h2 class="h5" id="folder-title">{% trans "Create VM group" %}</h2>
     <p class="small text-body-secondary text-break"></p>
     <select name="destination" class="form-select mb-2" aria-label="{% trans 'Organization and site' %}" required disabled hidden></select>
     <label class="form-label" for="folder-name">{% trans "Name" %}</label>
     <input autofocus required maxlength="80" pattern=".*\S.*" class="form-control" id="folder-name" name="name">
-    <div class="d-flex gap-2 justify-content-end mt-3">
+    <div class="tree-side-foot">
       <button type="button" class="btn btn-outline-secondary">{% trans "Cancel" %}</button>
       <button class="btn btn-primary">{% trans "Create" %}</button>
     </div>

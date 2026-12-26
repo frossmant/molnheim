@@ -16,4 +16,5 @@
         <div class="progress-bar {% if given.bar.over %}bg-danger{% else %}bg-primary{% endif %} bg-opacity-50"></div>
     </div>
 </div>
+{% if keeps_room %}<div class="small text-body-secondary mt-1" data-kept-room="{% url 'host_room' compute.pk %}" data-text="{% trans "%(kept)s kept for %(group)s, %(free)s free for others" %}" hidden></div>{% endif %}
 {% if not compact %}<div class="small text-body-secondary mt-1">{% blocktrans with running=given.assigned.running|binary_size %}{{ running }} in running VMs{% endblocktrans %}</div>{% endif %}

@@ -44,6 +44,7 @@
         {% for field in form.card_fields %}<div class="col-sm-6">{% bootstrap_field field %}</div>{% endfor %}
     </div>
     {% redundancy_choice compute request.POST.redundant %}
+    {% include "room_left.html" with memory="id_memory" %}
     <p class="small text-body-secondary">{% trans "The new VM is shut off. Look at its settings, start it, and remove VMware Tools in the guest. Shut the VM down in VMware first: two with the same address disturb each other." %}</p>
     <div class="host-form-foot">
         <a class="btn btn-outline-secondary" href="{% url 'instances:index' %}?new=1">{% trans "Cancel" %}</a>
@@ -54,4 +55,4 @@
 {% endif %}
 </div>
 {% endblock %}
-{% block script %}<script src="{% static 'js/filter_form.js' %}"></script>{% endblock %}
+{% block script %}<script src="{% static 'js/filter_form.js' %}"></script><script src="{% static 'js/room_left.js' %}"></script>{% endblock %}

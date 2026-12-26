@@ -342,7 +342,7 @@ A VM may run while its service does not answer. On a VM's overview, **Service ch
 | Port | A TCP connection opens |
 | Certificate | A TLS connection opens, the certificate is trusted and does not end soon |
 
-The panel's worker makes the connection, so the address must be reachable from the panel. A check is tried every five minutes and told after two failures in a row; both can be changed. When a VM is shut off, or its host sleeps, its checks rest and nothing is told. What fails is in **Health → Needs attention**, and goes out as the event **Service does not answer** or **Certificate in a VM ends soon**. **Health → Services** lists all checks with the share of tries answered in 30 days. Only administrators add and change checks, as they make the panel open an address. Whoever sees the VM's details sees how its checks are.
+The panel's worker makes the connection, so the address must be reachable from the panel. A check is tried every five minutes and told after two failures in a row; both can be changed. When a VM is shut off, or its host sleeps, its checks rest and nothing is told. What fails is in **Health → Needs attention**, and goes out as the event **Service does not answer** or **Certificate in a VM ends soon**. **Health → Services** lists all checks with the share of tries answered in 30 days and a strip of these days: green when every try was answered, yellow when some were, red when none was. Point at a day for its numbers. The same is in [Prometheus](#prometheus) and at `services/` in the [API](api.md). Only administrators add and change checks, as they make the panel open an address. Whoever sees the VM's details sees how its checks are.
 
 ### The week ahead
 
@@ -354,7 +354,7 @@ The panel's worker makes the connection, so the address must be reachable from t
 
 ### Prometheus
 
-`/metrics` gives the hosts, VMs, storage pools, backups, alarms and jobs in Prometheus' text format, from what the worker has read: a scrape asks no host. Make an API token on the profile of a user with **See host health**; only the VMs that user sees are listed.
+`/metrics` gives the hosts, VMs, service checks, storage pools, backups, alarms and jobs in Prometheus' text format, from what the worker has read: a scrape asks no host. Make an API token on the profile of a user with **See host health**; only the VMs that user sees are listed.
 
 ```yaml
 scrape_configs:
@@ -372,7 +372,7 @@ The names begin with `molnheim_`: for example `molnheim_host_up`, `molnheim_vm_c
 
 ### Cluster availability and balancing
 
-A VM is **redundant** when it is in a **redundancy group**: the panel starts it again when it crashes, and on another host of the group when its host is lost. A VM in no group waits until its host is back. You make the groups on **Infrastructure → Cluster → Availability**, which also holds the rules and what happened when a host was lost. The cluster's overview says how many of its VMs are redundant and links there. **Balance** keeps automatic balancing, power saving and the recommended moves.
+A VM is **redundant** when it is in a **redundancy group**: the panel starts it again when it crashes, and on another host of the group when its host is lost. A VM in no group waits until its host is back. You make the groups on **Infrastructure → Cluster → Availability**, which also holds the rules and what happened when a host was lost. The cluster's overview says how many of its VMs are redundant and links there. **Balance** keeps automatic balancing and the recommended moves.
 
 Redundant does not mean that the VM runs on without a gap. When its host crashes it stops, and starts again, as after a power cut. After a crash of the VM that takes a minute or two, after the loss of a host the time you set and some minutes more. What the guest had only in memory is gone. How the panel makes sure that no VM runs twice is under [If a host fails](#if-a-host-fails). For planned work nothing stops: VMs move live.
 
@@ -398,6 +398,8 @@ An example with four hosts: `kvm1` and `kvm2` are A, `kvm3` and `kvm4` are B. Bo
 * **Always keep room** (default): the redundant VMs of any one host, and of a whole side, always fit on the others, also those that are off. What would take that room is refused, whether the VM is in the group or not: making, importing or cloning a VM, starting it, giving it more memory, and migrating one into the group.
 
 An example: two hosts of 64 GiB, and two VMs of 20 GiB in their group. Then 40 GiB on each host are for these two, wherever they run, and about 23 GiB are left on each for VMs outside the group (1 GiB is the host's own). A new VM of 30 GiB is refused on both, in the group or not. One of 20 GiB outside the group can be made: it needs room on its own host only.
+
+While you choose the size of a new VM, or of a clone or an import, the form says how much this host still takes, in the group and outside it, and which other hosts have room when it is too much. On the Availability page and on the host's own page, the striped part of a host's memory is free but kept for the group. The group also says for about how many more VMs of its usual size there is room, and lists its VMs.
 
 Only memory is counted, the most each VM may take, not CPU load. A VM of the group has its room whether it runs or not. One outside the group takes room on its own host while it runs, and none elsewhere. So it is checked when it is made and again when it starts. A backup can always be restored, and only starting the restored VM is checked. A start that was allowed keeps its room for two minutes, so two that come at the same time cannot both take the last of it. A group cannot be saved with this choice as long as there is no room for it. While a host of the group is away, in maintenance or asleep, its room is in use and nothing is refused. Power saving leaves enough hosts on. A VM started outside the panel is not stopped: **Health** tells when the room is gone.
 
@@ -462,18 +464,31 @@ Use **Preferably** where you can: **Only** and **Never** can leave a VM off when
 * It skips templates and protected guests. An unavailable, read-only or maintenance host pauses the cluster check. Automatic moves also exclude snapshots, host devices, TPM, NVRAM, direct interfaces and disks without confirmed shared file storage.
 * The memory reserve estimate subtracts the largest host from aggregate spare capacity. It does not guarantee that each VM fits or that network and storage paths work.
 
-#### Switching a host off and on
+#### Power saving
 
-**Power saving** on a cluster's Balance page shuts down hosts at quiet times, one after another, and switches them on when the time is over. It is off at first. A host goes only when:
+**More → Power saving** on a cluster's page holds its **power saving groups**: VMs with a quiet time. **New power saving group** opens at the side of the page. There is none at first, and then every VM and host stays on. A group has:
 
+* **A quiet time**: from, until, and the evenings on which it begins. A VM in no group has none.
+* **What its VMs do then.** **Move together**: they run on, live on fewer hosts, and come back afterwards. **Shut down**: the guests are asked to shut down, and are started again afterwards. That suits test machines.
+* **Its VMs**: those you add, here or in the VM's settings under **Power saving group**. A group whose VMs move together can take **All of the cluster** instead, except those in another group. A VM is in one group at a time.
+
+A group that shuts down starts afterwards only what it shut down. A VM that was off before stays off, and one that you start meanwhile is left alone. Nothing is forced: a guest that is still on 20 minutes after it was asked runs on, and the event **Power saving needs a look** is sent. Nothing is shut down for less than 30 minutes. When you remove a group, what it has shut down is started again.
+
+**Hosts.** A host left with nothing that has to run is shut down, one after another, and switched on when the quiet time of what belongs on it is over. **Edit** beside **Hosts with nothing to run** says how many hosts always stay on, or leaves all on. A host goes only when:
+
+- every VM that runs on it is in a group that moves together and is quiet now, so a VM in no group keeps its host on;
 - it has a BMC address, and the BMC answers, so that the panel can switch it on again;
-- every VM that runs on it can move live to another host, and those stay under 80% of their memory;
-- no VM that is shut off on it is to be started meanwhile, by a schedule or because it starts with the host;
+- these VMs can move live to other hosts, which stay under 80% of their memory, also with the VMs of a group that start there again;
+- no other VM that is shut off on it is to be started meanwhile, by a schedule or because it starts with the host;
 - at least 90 minutes of the quiet time are left, and no host of the cluster is in maintenance or silent.
 
 The host is in maintenance while it is off. It is switched on earlier, and stays on that night, when another host of the cluster gets almost full or does not answer, or when you press **Switch the hosts on now**. If a host does not start, the panel tries again every 15 minutes and sends the event **Power saving needs a look**. While a single host is on, nothing takes its VMs if it fails. VMs that are shut off on a sleeping host are not backed up that night. **Jobs → The week ahead** marks the backups this concerns.
 
-Lists and the inventory show such a host as off to save power, not as a fault. The Balance page tells how many hours the hosts were off, and about how many kWh that saved. The watts are those of the host's own sensors on the day before, or what you write under **Watts of a host**. A price of a kWh gives the amount. The little a host draws while it is off is not counted.
+Lists and the inventory show such a host as off to save power, not as a fault. The Power saving page tells how many hours the hosts were off, and about how many kWh that saved. The watts are those of the host's own sensors on the day before, or what you write under **Watts of a host**. A price of a kWh gives the amount. The little a host draws while it is off is not counted.
+
+A cluster that had one quiet time before has a group **All VMs** with it now.
+
+#### Switching a host off and on
 
 **Power** on a host's page shuts a host down or restarts it, once it is in maintenance and no VM runs on it. It goes over SSH, and the SSH user must be allowed to. A host with a BMC can be switched on there too, and asked to shut down if SSH does not do it. A host switched off this way opens no alarm. There is no schedule for it.
 

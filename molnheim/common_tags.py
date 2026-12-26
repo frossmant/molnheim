@@ -77,7 +77,7 @@ BACKUP_PAGES = {
 PANELS = [
     (gettext_lazy("Restore"), {"vmbackups:restore", "vmbackups:restore_over", "vmbackups:restore_disk", "vmbackups:browse"}),
     (gettext_lazy("Job"), {"operations:job"}),
-    (gettext_lazy("Cluster"), {"cluster_new", "placement", "cluster_redundancy", "redundancy_others", "restart_rule", "keep_apart"}),
+    (gettext_lazy("Cluster"), {"cluster_new", "placement", "cluster_redundancy", "redundancy_others", "restart_rule", "keep_apart", "auto_balance", "power_saving", "power_group"}),
     (gettext_lazy("Service checks"), {"instances:services"}),
     (gettext_lazy("Host"), {"compute_diagnostics", "compute_live", "compute_sensor", "host_failure", "host_power", "bulk_migrate", "compute_delete"}),
     (gettext_lazy("Profile"), {f"accounts:{name}" for name in (
@@ -222,6 +222,12 @@ def binary_size(value):
 def kib_size(kib):
     """{% kib_size n %}: a size in KiB, as libvirt gives a VM's memory."""
     return binary_size((kib or 0) * 1024)
+
+
+@register.filter
+def mib_size(mib):
+    """A size in MiB, as a VM's memory is kept: 4096 -> 4 GiB."""
+    return binary_size((mib or 0) * 1048576)
 
 
 @register.filter

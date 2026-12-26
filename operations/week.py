@@ -6,7 +6,6 @@ from django.db.models import Max, Min
 from django.shortcuts import render
 from django.urls import reverse
 from django.utils import timezone
-from django.utils.http import urlencode
 from django.utils.translation import gettext as _
 from django.utils.translation import ngettext
 from django.views.decorators.cache import never_cache
@@ -46,8 +45,8 @@ def _took(policy):
 def planned(start, days):
     """[{kind, title, note, start, end, url, vms: ids, target}] from start on."""
     from appsettings.models import PanelBackup
-    from computes.models import Compute, PowerSaving
-    from computes.powersave import quiet
+    from computes.models import Compute, PowerGroup
+    from computes.powersave import address, quiet
     from instances.models import Instance, PowerSchedule, SnapshotPolicy, VMSample
     from patches.models import PatchPlan
     from vmbackups.models import BackupPolicy
@@ -81,16 +80,17 @@ def planned(start, days):
     for row in PowerSchedule.objects.filter(due__lt=end).select_related("instance"):
         for day in range(DAYS if row.daily else 1):
             add("power", words.get(row.action, row.action), row.instance.name, row.due + timedelta(days=day), SHORT, reverse("instances:instance", args=[row.instance_id]), [row.instance])
-    for row in PowerSaving.objects.filter(enabled=True).select_related("cluster"):
-        members = [host for host in Compute.objects.prefetch_related("tags") if row.cluster.contains(host)]
+    for row in PowerGroup.objects.filter(enabled=True, removed=False).select_related("cluster"):
+        members, off = [host for host in Compute.objects.prefetch_related("tags") if row.cluster.contains(host)], row.action == PowerGroup.OFF
+        if not off and len(members) < 2:
+            continue
         # a VM that has not run for a day is shut off: it does not move, and its backups are skipped while its host is off
-        idle = Instance.objects.filter(compute__in=members, is_template=False).exclude(
+        idle = row.vms.filter(is_template=False) if off else Instance.objects.filter(compute__in=members, is_template=False).exclude(
             pk__in=VMSample.objects.filter(at__gte=timezone.now() - timedelta(days=1), cpu__isnull=False).values("instance"))
         for day in days:
-            if str(day.weekday()) in row.weekdays and len(members) > 1:
+            if str(day.weekday()) in row.weekdays:
                 begins, ends = quiet(row, day)
-                add("saving", _("Power saving"), f"{row.starts} {row.cluster.name}", begins, ends - begins,
-                    reverse("balance") + "?" + urlencode({"site": row.cluster.datacenter, "customer": row.cluster.customer, "cluster": row.cluster.name}) + "#power-saving", idle)
+                add("saving", _("Power saving"), f"{row.starts} {row.name}", begins, ends - begins, address(row.cluster), idle)
     own = PanelBackup.objects.filter(pk=1).first() or PanelBackup()
     if own.enabled and PanelBackup.scheduling_allowed():
         for day in days:

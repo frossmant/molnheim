@@ -189,14 +189,11 @@ class Loss(Model):
 
 
 class PowerSaving(Model):
-    """The hosts of a cluster that are switched off at quiet times (computes.powersave), and where it is."""
+    """The hosts of a cluster that are switched off when the quiet times of its power saving groups leave nothing on them (computes.powersave), and where it is."""
 
     cluster = OneToOneField(Cluster, on_delete=CASCADE, related_name="power_saving")
-    enabled = BooleanField(default=False)
+    enabled = BooleanField(default=True)
     owner = ForeignKey("auth.User", null=True, on_delete=SET_NULL, related_name="+")
-    starts = CharField(max_length=5, default="22:00")
-    ends = CharField(max_length=5, default="06:00")
-    weekdays = CharField(max_length=7, default="0123456")  # Monday is 0; the day it begins on
     keep = PositiveIntegerField(default=1)  # hosts that stay on
     asleep = JSONField(default=list, editable=False)  # the hosts switched off
     step = JSONField(default=dict, editable=False)  # the host in hand, what is done to it, and the job
@@ -206,6 +203,30 @@ class PowerSaving(Model):
     checked_at = DateTimeField(null=True, editable=False)
     watts = PositiveIntegerField(default=0)  # what a host draws, where its sensors do not tell; 0: not known
     kwh_price = DecimalField(max_digits=8, decimal_places=4, default=0)
+
+
+class PowerGroup(Model):
+    """VMs of a cluster with a quiet time of their own (computes.powersave): they move together then, so that hosts can be shut down, or are shut down themselves."""
+
+    MOVE, OFF = "move", "off"
+    ACTIONS = [(MOVE, _("Move together")), (OFF, _("Shut down"))]
+
+    cluster = ForeignKey(Cluster, on_delete=CASCADE, related_name="power_groups")
+    name = CharField(max_length=40)
+    action = CharField(max_length=4, choices=ACTIONS, default=MOVE)
+    enabled = BooleanField(default=True)
+    owner = ForeignKey("auth.User", null=True, on_delete=SET_NULL, related_name="+")  # who saved it last: its jobs run as that administrator
+    starts = CharField(max_length=5, default="22:00")
+    ends = CharField(max_length=5, default="06:00")
+    weekdays = CharField(max_length=7, default="0123456")  # Monday is 0; the day it begins on
+    everyone = BooleanField(default=False)  # all VMs of the cluster that are in no other group; of MOVE alone, and one in a cluster
+    removed = BooleanField(default=False, editable=False)  # deleted, once the VMs it shut down are started
+    # of OFF: {"until": when the quiet time that was seen last ends, "at": when its VMs were shut down, "vms": {uuid: {"is": asked, off or starting, "tries": n, "op": its job}}}
+    resting = JSONField(default=dict, editable=False)
+
+    class Meta:
+        ordering = ["name", "pk"]
+        constraints = [UniqueConstraint(fields=["cluster", "name"], condition=Q(removed=False), name="one_power_group_name")]
 
 
 class HostRest(Model):

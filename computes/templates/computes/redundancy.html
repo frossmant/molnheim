@@ -1,5 +1,5 @@
 {# the cluster's redundancy groups as they are; one is made or changed at the side of the page (redundancy_edit.html) #}
-{% load i18n bootstrap_icons %}
+{% load i18n bootstrap_icons common_tags %}
 <section class="mb-4" id="redundancy">
 <div class="rg-top"><div><h2 class="h5 mb-1">{% trans "Redundancy groups" %}</h2><p class="text-body-secondary mb-0">{% trans "VMs in a group start again on another host of it when theirs is lost. They stop for that time: it is a restart." %}</p></div>
 {% if not alone and loose|length > 1 %}<a class="btn btn-primary" href="{% url 'cluster_redundancy' cluster.pk %}" data-own-panel="{% trans 'New redundancy group' %}"><i class="bi bi-plus-lg" aria-hidden="true"></i> {% trans "New redundancy group" %}</a>{% endif %}</div>
@@ -11,6 +11,7 @@
 {% if board.vms and not board.follow %}<p class="rg-note"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> {% trans "No VM is in the group yet, so nothing would start again. Add some under Edit." %}</p>{% endif %}
 {% if board.away %}<p class="rg-note"><i class="bi bi-house" aria-hidden="true"></i> {% blocktrans count counter=board.away %}{{ counter }} VM is on a host that is to stand by.{% plural %}{{ counter }} VMs are on hosts that are to stand by.{% endblocktrans %} <a href="{% url 'balance' %}?{{ physical_query }}">{% trans "Balance moves them home" %}</a></p>{% endif %}
 {% include "computes/redundancy_does.html" with does=board.does %}
+{% if board.inside %}<details class="rg-inside"{% if board.follow <= 12 %} open{% endif %}><summary>{% trans "VMs in the group" %}</summary>{% for host, vms in board.inside %}<div><h4>{{ host.name }}</h4><ul>{% for vm in vms %}<li><a href="{% url 'instances:instance' vm.pk %}">{{ vm.name }}</a> <span>{% if vm.off %}{% trans "Off" context "machine" %} · {% endif %}{% widthratio vm.need 1 1024 as size %}{{ size|binary_size }}</span></li>{% endfor %}</ul></div>{% endfor %}</details>{% endif %}
 </article>{% endfor %}
 {% if loose %}<article class="card rg-card">
 <header class="rg-card-head"><h3 class="h6 mb-0">{% if redundancy %}{% trans "Hosts in no group" %}{% else %}{% trans "No redundancy group yet" %}{% endif %}</h3><span class="rg-kind">{% if alone %}{% trans "A group needs a second host" %}{% else %}{% trans "VMs here are not redundant" %}{% endif %}</span>

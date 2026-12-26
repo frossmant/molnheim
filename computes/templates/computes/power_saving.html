@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Hosts" %}{% endblock %}
+{% block page_heading %}<span{% if request.in_panel %} class="visually-hidden"{% endif %}>{% trans "Hosts" %}</span>{% endblock %}
+{% block content %}
+<form method="post" class="host-form">{% csrf_token %}
+{% if wrong %}<div class="alert alert-danger" role="alert">{{ wrong }}</div>{% endif %}
+<div class="form-check form-switch mb-3"><input class="form-check-input" type="checkbox" role="switch" name="enabled" id="saving-on"{% if saving.enabled %} checked{% endif %} aria-describedby="saving-on-help">
+<label class="form-check-label" for="saving-on">{% trans "Shut down hosts with nothing to run" %}</label><div class="form-text" id="saving-on-help">{% trans "When the quiet time of what belongs on a host is over, it is switched on through its BMC, and its VMs come back." %}</div></div>
+<div class="mb-3"><label class="form-label" for="saving-keep">{% trans "Hosts that stay on" %}</label><input type="number" class="form-control" id="saving-keep" name="keep" min="1" max="99" value="{{ saving.keep }}" required></div>
+<div class="row g-3 mb-3">
+<div class="col-sm-6"><label class="form-label" for="saving-watts">{% trans "Watts of a host" %}</label><input type="number" class="form-control" id="saving-watts" name="watts" min="0" max="100000" value="{{ saving.watts|default:'' }}" aria-describedby="saving-watts-help"><div class="form-text" id="saving-watts-help">{% trans "Used where its sensors do not tell" %}</div></div>
+<div class="col-sm-6"><label class="form-label" for="saving-price">{% trans "Price of a kWh" %}{% if saving_currency %} ({{ saving_currency }}){% endif %}</label><input type="number" class="form-control" id="saving-price" name="kwh_price" min="0" step="any" value="{% if saving.kwh_price %}{{ saving.kwh_price|floatformat:'-4u' }}{% endif %}"></div>
+</div>
+<ul class="small text-body-secondary ps-3">
+<li>{% trans "A host goes only when all VMs that run on it can move live and the others stay under 80% of their memory. It is switched on earlier when they get full, or one of them fails." %}</li>
+<li>{% trans "While only one host is on, nothing takes its VMs if it fails. VMs that are shut off on a sleeping host are not backed up that night." %}</li>
+{% if saving_no_bmc %}<li class="text-warning-emphasis">{% trans "Without a BMC address these hosts always stay on:" %} {% for host in saving_no_bmc %}{{ host.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</li>{% endif %}
+</ul>
+<div class="host-form-foot"><a class="btn btn-outline-secondary" href="{% url 'computes' %}" data-panel-cancel>{% trans "Cancel" %}</a><button class="btn btn-primary">{% trans "Save" %}</button></div>
+</form>
+{% endblock %}

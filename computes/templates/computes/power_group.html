@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% load i18n static %}
+{% block title %}{% trans "Power saving group" %}{% endblock %}
+{% block panel_title %}{% if group.pk %}{% trans "Power saving group" %} · {{ was }}{% else %}{% trans "New power saving group" %}{% endif %}{% endblock %}
+{% block page_heading %}<span{% if request.in_panel %} class="visually-hidden"{% endif %}>{% if group.pk %}{{ was }}{% else %}{% trans "New power saving group" %}{% endif %}</span>{% endblock %}
+{% block content %}
+<form method="post" id="power-group-form" class="host-form">{% csrf_token %}
+{% if wrong %}<div class="alert alert-danger" role="alert">{{ wrong }}</div>{% endif %}
+<div class="mb-3"><label class="form-label" for="pg-name">{% trans "Name" %}</label><input class="form-control" id="pg-name" name="name" value="{{ group.name }}" maxlength="40" required autocomplete="off"></div>
+<div class="form-check form-switch mb-4"><input class="form-check-input" type="checkbox" role="switch" name="enabled" id="pg-on"{% if group.enabled %} checked{% endif %}><label class="form-check-label" for="pg-on">{% trans "On" %}</label></div>
+<h2 class="rg-heading">{% trans "What the VMs do at the quiet time" %}</h2>
+<div class="rg-modes" role="radiogroup" aria-label="{% trans 'What the VMs do at the quiet time' %}">
+<label class="source-option"><input class="form-check-input" type="radio" name="action" value="move"{% if group.action == "move" %} checked{% endif %}><span><span class="fw-semibold d-block">{% trans "Move together" %}</span><span class="small text-body-secondary">{% trans "They run on, live on fewer hosts, and come back afterwards. The hosts left empty are shut down." %}{% if alone %} {% trans "This needs a cluster of two hosts or more." %}{% endif %}</span></span></label>
+<label class="source-option"><input class="form-check-input" type="radio" name="action" value="off"{% if group.action == "off" %} checked{% endif %}><span><span class="fw-semibold d-block">{% trans "Shut down" %}</span><span class="small text-body-secondary">{% trans "The guests are asked to shut down, and those that ran are started again afterwards. For test machines and the like." %}</span></span></label></div>
+<h2 class="rg-heading">{% trans "Quiet time" %}</h2>
+<div class="row g-3"><div class="col-6"><label class="form-label" for="pg-starts">{% trans "From" %}</label><input type="time" class="form-control" id="pg-starts" name="starts" value="{{ group.starts }}" required></div>
+<div class="col-6"><label class="form-label" for="pg-ends">{% trans "Until" %}</label><input type="time" class="form-control" id="pg-ends" name="ends" value="{{ group.ends }}" required></div></div>
+{% include "computes/power_day.html" %}
+<fieldset class="mb-2"><legend class="form-label fs-6">{% trans "On these evenings" %}</legend><div class="pg-pick">{% for day, name, chosen in group.days %}<input class="btn-check" type="checkbox" name="day" value="{{ day }}" id="pg-day-{{ day }}"{% if chosen %} checked{% endif %}><label class="btn btn-sm btn-outline-primary" for="pg-day-{{ day }}">{{ name }}</label>{% endfor %}</div>
+<p class="form-text mb-0">{% trans "The day it begins on. A quiet time that ends earlier than it begins ends the next day." %}</p></fieldset>
+<h2 class="rg-heading">{% trans "Virtual machines" %}</h2>
+<div class="rg-modes" role="radiogroup" aria-label="{% trans 'Virtual machines' %}" data-everyone>
+<label class="source-option"><input class="form-check-input" type="radio" name="vms" value="chosen"{% if not group.everyone %} checked{% endif %}><span><span class="fw-semibold d-block">{% trans "Only those I add" %}</span><span class="small text-body-secondary">{% trans "The others are never touched, and keep their hosts on" %}</span></span></label>
+<label class="source-option"><input class="form-check-input" type="radio" name="vms" value="all"{% if group.everyone %} checked{% endif %}><span><span class="fw-semibold d-block">{% trans "All of the cluster" %}</span><span class="small text-body-secondary">{% trans "Except those in another group, and also VMs made later" %}</span></span></label></div>
+<div class="rg-vms mt-3" data-chosen>{% for host in hosts %}<div><h3>{{ host.name }}</h3>{% for vm in host.guests %}<label><input class="form-check-input mt-0" type="checkbox" name="vm" value="{{ vm.pk }}"{% if vm.chosen %} checked{% endif %}><span>{{ vm.name }}</span><span>{% if vm.elsewhere_in %}{% blocktrans with name=vm.elsewhere_in.name %}in {{ name }} now{% endblocktrans %}{% endif %}</span></label>{% empty %}<p class="form-text px-3 my-2">{% trans "No virtual machines." %}</p>{% endfor %}</div>{% endfor %}</div>
+<p class="form-text" data-chosen>{% trans "A VM is in one group at a time: one that you add here leaves its other group." %}</p>
+<div class="host-form-foot">{% if group.pk %}<button class="btn btn-outline-danger me-auto" name="delete" value="1" formnovalidate data-confirm="{% trans 'Remove this power saving group? What it has shut down is started again.' %}">{% trans "Remove group" %}</button>{% endif %}
+<a class="btn btn-outline-secondary" href="{% url 'computes' %}" data-panel-cancel>{% trans "Cancel" %}</a><button class="btn btn-primary">{% if group.pk %}{% trans "Save" %}{% else %}{% trans "Create group" %}{% endif %}</button></div>
+</form>
+{% endblock %}
+{% block script %}<script src="{% static 'js/power_group.js' %}"></script>{% endblock %}

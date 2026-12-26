@@ -41,6 +41,7 @@ urlpatterns = [
     path("features/<path:route>", features.Feature.as_view(), name="client-feature"),
     path("dashboard/", client.Dashboard.as_view(), name="client-dashboard"),
     path("usage/", client.Usage.as_view(), name="client-usage"),
+    path("services/", client.Services.as_view(), name="client-services"),
     path("diagnostics/", client.Diagnostics.as_view(), name="client-diagnostics"),
     path("computes/<int:compute_id>/history/", client.History.as_view(), name="client-history"),
     path("computes/<int:compute_id>/hardware/", client.Hardware.as_view(), name="client-hardware"),

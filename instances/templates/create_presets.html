@@ -1,12 +1,12 @@
-{% load i18n %}
+{% load i18n common_tags %}
 <div id="presets">
 {% if flavors %}
 <div class="d-flex flex-wrap gap-2" role="group" aria-labelledby="presets-label" aria-describedby="presets_help">
     {% for flavor in flavors %}
     <button type="button" class="btn btn-sm border text-body focus-ring preset" aria-pressed="false"
             data-label="{{ flavor.label }}" data-vcpu="{{ flavor.vcpu }}" data-memory="{{ flavor.memory }}" data-disk="{{ flavor.disk }}"
-            data-status="{% blocktrans with label=flavor.label vcpu=flavor.vcpu memory=flavor.memory disk=flavor.disk %}{{ label }}: {{ vcpu }} vCPU, {{ memory }} MiB, new {{ disk }} GiB disk{% endblocktrans %}">
-        <strong>{{ flavor.label }}</strong> · {{ flavor.vcpu }} vCPU · {{ flavor.memory }} MiB · {{ flavor.disk }} GiB
+            data-status="{% blocktrans with label=flavor.label vcpu=flavor.vcpu memory=flavor.memory|mib_size disk=flavor.disk %}{{ label }}: {{ vcpu }} vCPU, {{ memory }}, new {{ disk }} GiB disk{% endblocktrans %}">
+        <strong>{{ flavor.label }}</strong> · {{ flavor.vcpu }} vCPU · {{ flavor.memory|mib_size }} · {{ flavor.disk }} GiB
     </button>
     {% endfor %}
 </div>

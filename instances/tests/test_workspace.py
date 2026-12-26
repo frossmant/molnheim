@@ -105,7 +105,7 @@ class WorkspaceTests(TestCase):
                 patch.object(Instance, "proxy", PropertyMock(side_effect=AssertionError)):
             page = self.client.get(url)
             self.assertContains(page, "Copying")
-            self.assertContains(page, "2048 MiB")
+            self.assertContains(page, "2\xa0GiB")
             self.assertContains(page, "4 vCPU")
             self.assertNotContains(page, "<description>")
             self.assertIsNone(page.context["last"])  # it was off

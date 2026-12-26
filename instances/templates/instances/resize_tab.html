@@ -64,7 +64,7 @@
             <div class="tab-pane" id="resizevm_mem" role="tabpanel" aria-labelledby="resizevm_mem-tab">
                 <div class="d-flex flex-wrap align-items-center gap-2 gap-sm-3 mb-3">
                     <div class="memory-bar" aria-hidden="true"><div class="memory-bar-now" style="width: {% widthratio instance.cur_memory instance.memory 100 %}%"></div></div>
-                    <span class="small">{% blocktrans with cur=instance.cur_memory max=instance.memory %}{{ cur }} MiB of {{ max }} MiB{% endblocktrans %}</span>
+                    <span class="small">{% blocktrans with cur=instance.cur_memory|mib_size max=instance.memory|mib_size %}{{ cur }} of {{ max }}{% endblocktrans %}</span>
                     <span class="small ms-auto text-body-secondary">{% blocktrans with total=memory_host|binary_size %}Host: {{ total }}{% endblocktrans %}</span>
                 </div>
                 {% include 'instances/resize_memory.html' with prefix='' %}

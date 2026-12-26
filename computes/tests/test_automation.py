@@ -48,7 +48,7 @@ class AutomationTests(TestCase):
         with patch("computes.views.read_fleet", return_value=self.fleet) as read:
             automation.run()
             read.assert_not_called()
-            self.client.post(reverse("balance"), {"save_automation": self.cluster.pk, "balance": "on"})
+            self.client.post(reverse("auto_balance", args=[self.cluster.pk]), {"balance": "on"})
             self.assertEqual(Operation.objects.get().result, {"action": "automation: balance on"})
             automation.run()
             read.assert_called_once()

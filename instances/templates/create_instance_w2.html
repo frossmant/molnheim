@@ -23,6 +23,7 @@
 {% block content %}
     <div>
         {% include "create_steps.html" with step=3 %}
+        {% if vm_form %}<p class="small text-body-secondary mb-3">{{ arch }} · {{ machine }}. <a href="{% url 'instances:create_instance_select_type' compute_id %}?machine=1{% if request.in_panel %}&amp;panel=1{% endif %}{% if request.GET.group %}&amp;group={{ request.GET.group|urlencode }}&amp;cluster_id={{ request.GET.cluster_id|urlencode }}{% endif %}">{% trans "Another machine type, a template or XML" %}</a>{% if not request.GET.group %} · <a href="{% url 'instances:import_vm' compute_id %}{% if request.in_panel %}?panel=1{% endif %}">{% trans "Import from VMware" %}</a>{% endif %}</p>{% endif %}
 
         {% if vm_form %}
         <form method="post" id="create-vm-form" aria-label="{% trans "Create virtual machine" %}"
@@ -34,9 +35,10 @@
             {% if submitted_lists %}{{ submitted_lists|json_script:"submitted-lists" }}{% endif %}
             {% include "instances/form_errors.html" with form=vm_form %}
 
-            <section class="card mb-3" data-step="{% trans 'Name' %}" aria-labelledby="size-heading">
+            <div data-step="{% trans 'Name and size' %}">
+            <section class="card mb-3" aria-labelledby="size-heading">
                 <div class="card-body">
-                    <h2 class="h5 card-title" id="size-heading">{% trans "Name" %}</h2>
+                    <h2 class="h5 card-title" id="size-heading">{% trans "Virtual machine" %}</h2>
                     <div class="mb-3">
                         <label for="vm_name" class="form-label">{% trans "Name" %}</label>
                         <input id="vm_name" type="text" class="form-control{{ vm_form.name|invalid }}" name="name"
@@ -52,13 +54,13 @@
                             <option value="{{ key }}"{% if vm_form.guest_profile.value == key %} selected{% endif %}>{{ title }}</option>
                             {% endfor %}
                         </select>
-                        <div id="profile-help" class="form-text" data-windows="{% trans 'Local-time clock. If you use VirtIO devices, have the Windows VirtIO drivers ready.' %}" data-linux="{% trans 'UTC clock. Choose installation media in the media step.' %}"></div>
+                        <div id="profile-help" class="form-text" data-windows="{% trans 'Local-time clock. If you use VirtIO devices, have the Windows VirtIO drivers ready.' %}" data-linux="{% trans 'UTC clock. Choose installation media in the next step.' %}"></div>
                         {% field_error vm_form.guest_profile "guest-profile" %}
                     </div>
                     {% if request.user.is_superuser %}{% redundancy_choice compute request.POST.redundant %}{% endif %}
                 </div>
             </section>
-            <section class="card mb-3" data-step="{% trans 'Size' %}">
+            <section class="card mb-3">
                 <div class="card-body">
                     <h2 class="h5">{% trans "Size" %}</h2>
                     <div class="mb-3">
@@ -77,70 +79,35 @@
                             {% field_error vm_form.vcpu "vm_vcpu" %}
                         </div>
                         <div class="col-md-4">
-                            <label for="vm_memory" class="form-label">{% trans "Current RAM" %}</label>
+                            <label for="vm_memory" class="form-label">{% trans "Memory" %}</label>
                             <div class="input-group">
                             <input id="vm_memory" type="number" min="0" step="any" inputmode="decimal" class="form-control{{ vm_form.memory|invalid }}" name="memory"
                                    value="{{ vm_form.memory.value|default_if_none:"" }}" required{% error_attrs vm_form.memory "vm_memory" %}>
-                            <select class="form-select flex-grow-0 w-auto" aria-label="{% trans "Current RAM unit" %}" name="memory_unit" data-unit>
-                                {% for u in vm_form.units %}<option{% if request.POST.memory_unit|default:"MB" == u %} selected{% endif %}>{{ u }}</option>{% endfor %}
+                            <select class="form-select flex-grow-0 w-auto" aria-label="{% trans "Current memory unit" %}" name="memory_unit" data-unit>
+                                {% for u, name in vm_form.units %}<option value="{{ u }}"{% if request.POST.memory_unit|default:"GB" == u %} selected{% endif %}>{{ name }}</option>{% endfor %}
                             </select></div>
-                            <div class="form-text">{% trans "1 GB = 1,024 MB · 1 TB = 1,024 GB" %}</div>
+                            
                             {% field_error vm_form.memory "vm_memory" %}
                         </div>
                         <div class="col-md-4">
-                            <label for="vm_max_memory" class="form-label">{% trans "Maximum RAM" %}</label>
+                            <label for="vm_max_memory" class="form-label">{% trans "Maximum memory" %}</label>
                             <div class="input-group">
-                            <input id="vm_max_memory" type="number" min="0" step="any" inputmode="decimal" class="form-control{{ vm_form.max_memory|invalid }}" name="max_memory" data-limit-error="{% trans 'Maximum RAM must be at least current RAM.' %}"
+                            <input id="vm_max_memory" type="number" min="0" step="any" inputmode="decimal" class="form-control{{ vm_form.max_memory|invalid }}" name="max_memory" data-limit-error="{% trans 'The maximum must be at least the memory.' %}"
                                    value="{{ vm_form.max_memory.value|default_if_none:"" }}" required{% error_attrs vm_form.max_memory "vm_max_memory" %}>
-                            <select class="form-select flex-grow-0 w-auto" aria-label="{% trans "Maximum RAM unit" %}" name="max_memory_unit" data-unit>
-                                {% for u in vm_form.units %}<option{% if request.POST.max_memory_unit|default:"MB" == u %} selected{% endif %}>{{ u }}</option>{% endfor %}
+                            <select class="form-select flex-grow-0 w-auto" aria-label="{% trans "Maximum memory unit" %}" name="max_memory_unit" data-unit>
+                                {% for u, name in vm_form.units %}<option value="{{ u }}"{% if request.POST.max_memory_unit|default:"GB" == u %} selected{% endif %}>{{ name }}</option>{% endfor %}
                             </select></div>
                             <div class="form-text">{% trans "Upper limit for this VM." %}</div>
                             {% field_error vm_form.max_memory "vm_max_memory" %}
                         </div>
-                        {% if firmwares %}
-                        <div class="col-md-6">
-                            <label for="vm_firmware" class="form-label">{% trans "Firmware" %}</label>
-                            <select id="vm_firmware" class="form-select{{ vm_form.firmware|invalid }}" name="firmware"{% error_attrs vm_form.firmware "vm_firmware" %}>
-                                {% for frm in firmwares %}
-                                <option value="{{ frm }}"{% if frm == vm_form.firmware.value %} selected{% endif %}>{{ frm }}</option>
-                                {% endfor %}
-                            </select>
-                            {% field_error vm_form.firmware "vm_firmware" %}
-                            {% if tpm_support %}
-                            <div class="form-check mt-2">
-                                <input id="vm_tpm" class="form-check-input" type="checkbox" name="tpm" value="true"{% if vm_form.tpm.value %} checked{% endif %} aria-describedby="vm_tpm_help">
-                                <label for="vm_tpm" class="form-check-label">{% trans "TPM 2.0" %}</label>
-                                <div id="vm_tpm_help" class="form-text">{% trans "Windows 11 needs it, with UEFI Secure Boot" %}</div>
-                            </div>
-                            {% endif %}
-                        </div>
-                        {% endif %}
-                        {% if dom_caps.cpu_modes %}
-                        <div class="col-md-6">
-                            <label for="vm_vcpu_mode" class="form-label">{% trans "CPU mode" %}</label>
-                            <select id="vm_vcpu_mode" class="form-select{{ vm_form.vcpu_mode|invalid }}" name="vcpu_mode" required{% error_attrs vm_form.vcpu_mode "vm_vcpu_mode" %}>
-                                {% if not vm_form.vcpu_mode.value %}<option value="" selected disabled>{% trans "Choose…" %}</option>{% endif %}
-                                {% for mode in dom_caps.cpu_modes %}
-                                    {% if mode == 'custom' %}
-                                        <optgroup label="{% trans "Custom CPU models" %}">
-                                            {% for model in dom_caps.cpu_custom_models %}
-                                            <option value="{{ model }}"{% if model == vm_form.vcpu_mode.value %} selected{% endif %}>{{ model }}</option>
-                                            {% endfor %}
-                                        </optgroup>
-                                    {% else %}
-                                        <option value="{{ mode }}"{% if mode == vm_form.vcpu_mode.value %} selected{% endif %}>{% trans mode %}</option>
-                                    {% endif %}
-                                {% endfor %}
-                            </select>
-                            {% field_error vm_form.vcpu_mode "vm_vcpu_mode" %}
-                        </div>
-                        {% endif %}
                     </div>
+                    {% include "room_left.html" with memory="vm_max_memory" %}
                 </div>
             </section>
 
-            <section class="card mb-3" data-step="{% trans 'Disk' %}" aria-labelledby="disk-heading">
+            </div>
+            <div data-step="{% trans 'Disk and network' %}">
+            <section class="card mb-3" aria-labelledby="disk-heading">
                 <div class="card-body">
                     <h2 class="h5 card-title" id="disk-heading">{% trans "Disk" %}</h2>
                     <fieldset class="mb-3">
@@ -175,9 +142,9 @@
                             <input id="vm_hdd_size" type="number" min="0" step="any" inputmode="decimal" class="form-control{{ vm_form.hdd_size|invalid }}" name="hdd_size"
                                        value="{{ vm_form.hdd_size.value|default_if_none:"" }}" required{% error_attrs vm_form.hdd_size "vm_hdd_size" %}>
                                 <select class="form-select flex-grow-0 w-auto" aria-label="{% trans "Size unit" %}" name="disk_unit" data-unit>
-                                {% for u in vm_form.units %}<option{% if request.POST.disk_unit|default:"GB" == u %} selected{% endif %}>{{ u }}</option>{% endfor %}
+                                {% for u, name in vm_form.units %}<option value="{{ u }}"{% if request.POST.disk_unit|default:"GB" == u %} selected{% endif %}>{{ name }}</option>{% endfor %}
                             </select></div>
-                            <div class="form-text">{% trans "1 GB = 1,024 MB · 1 TB = 1,024 GB" %}</div>
+                            
                             {% field_error vm_form.hdd_size "vm_hdd_size" %}
                             </div>
                             <div class="col-12">
@@ -292,7 +259,7 @@
                 </div>
             </section>
 
-            <section class="card mb-3" data-step="{% trans 'Networks' %}" aria-labelledby="network-heading">
+            <section class="card mb-3" aria-labelledby="network-heading">
                 <div class="card-body">
                     <h2 class="h5 card-title" id="network-heading">{% trans "Networks" %}</h2>
                     <label for="network-control" class="form-label">{% trans "Add networks" %}</label>
@@ -340,7 +307,7 @@
                 </div>
             </section>
 
-            <section class="card card-body mb-3" data-step="{% trans 'Media' %}">
+            <section class="card card-body mb-3">
                 <h2 class="h5">{% trans "Installation media" %}</h2>
                 <div class="row g-3">
                             <div class="col-md-6">
@@ -364,14 +331,59 @@
                     </div>
                 </div>
             </section>
-            <section class="card card-body mb-3" data-step="{% trans 'Host devices' %}">
+            </div>
+            <div data-step="{% trans 'Options' %}">
+            <section class="card card-body mb-3" data-options>
+                <h2 class="h5">{% trans "Processor and firmware" %}</h2>
+                <div class="row g-3">
+                    {% if firmwares %}
+                    <div class="col-md-6">
+                        <label for="vm_firmware" class="form-label">{% trans "Firmware" %}</label>
+                        <select id="vm_firmware" class="form-select{{ vm_form.firmware|invalid }}" name="firmware"{% error_attrs vm_form.firmware "vm_firmware" %}>
+                            {% for frm in firmwares %}
+                            <option value="{{ frm }}"{% if frm == vm_form.firmware.value %} selected{% endif %}>{{ frm }}</option>
+                            {% endfor %}
+                        </select>
+                        {% field_error vm_form.firmware "vm_firmware" %}
+                        {% if tpm_support %}
+                        <div class="form-check mt-2">
+                            <input id="vm_tpm" class="form-check-input" type="checkbox" name="tpm" value="true"{% if vm_form.tpm.value %} checked{% endif %} aria-describedby="vm_tpm_help">
+                            <label for="vm_tpm" class="form-check-label">{% trans "TPM 2.0" %}</label>
+                            <div id="vm_tpm_help" class="form-text">{% trans "Windows 11 needs it, with UEFI Secure Boot" %}</div>
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                    {% if dom_caps.cpu_modes %}
+                    <div class="col-md-6">
+                        <label for="vm_vcpu_mode" class="form-label">{% trans "CPU mode" %}</label>
+                        <select id="vm_vcpu_mode" class="form-select{{ vm_form.vcpu_mode|invalid }}" name="vcpu_mode" required{% error_attrs vm_form.vcpu_mode "vm_vcpu_mode" %}>
+                            {% if not vm_form.vcpu_mode.value %}<option value="" selected disabled>{% trans "Choose…" %}</option>{% endif %}
+                            {% for mode in dom_caps.cpu_modes %}
+                                {% if mode == 'custom' %}
+                                    <optgroup label="{% trans "Custom CPU models" %}">
+                                        {% for model in dom_caps.cpu_custom_models %}
+                                        <option value="{{ model }}"{% if model == vm_form.vcpu_mode.value %} selected{% endif %}>{{ model }}</option>
+                                        {% endfor %}
+                                    </optgroup>
+                                {% else %}
+                                    <option value="{{ mode }}"{% if mode == vm_form.vcpu_mode.value %} selected{% endif %}>{% trans mode %}</option>
+                                {% endif %}
+                            {% endfor %}
+                        </select>
+                        {% field_error vm_form.vcpu_mode "vm_vcpu_mode" %}
+                    </div>
+                    {% endif %}
+                </div>
+            </section>
+            <section class="card card-body mb-3">
                 <h2 class="h5">{% trans "Host devices" %}</h2>
                 <p>{% trans "Devices of the host given to the VM. The VM starts only on a host that has them; it is not migrated while it has them, and its clones get none." %}</p>
                 {{ selected_devices|json_script:"selected-devices" }}
                 <button class="btn btn-outline-secondary align-self-start" id="list-devices" type="button">{% trans "Show PCI and USB devices" %}</button>
                 <div id="device-list" class="mt-2" role="status" data-empty="{% trans 'No available devices' %}" data-error="{% trans 'Unable to load devices' %}"></div>
             </section>
-            <section class="accordion mb-3" data-step="{% trans 'Advanced' %}" aria-labelledby="advanced-heading">
+            <section class="accordion mb-3" aria-labelledby="advanced-heading">
                 <div class="accordion-item">
                     <h2 class="accordion-header" id="advanced-heading">
                         <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#advanced"
@@ -457,6 +469,7 @@
                 </div>
             </section>
 
+            </div>
             {% include "instances/wizard_controls.html" with creating_vm=True %}
         </form>
         {% endif %}
@@ -467,4 +480,5 @@
 <script src="{% static 'js/tom-select.complete.min.js' %}"></script>
 <script src="{% static 'js/create_instance.js' %}"></script>
 <script src="{% static 'js/vm_wizard.js' %}"></script>
+<script src="{% static 'js/room_left.js' %}"></script>
 {% endblock %}

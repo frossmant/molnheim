@@ -68,6 +68,12 @@ def create_instance_select_type(request, compute_id):
     ]
     hypervisors = [hpv for hpv in all_hypervisors.keys() if hpv in supported_arch]
 
+    # the usual machine needs no page of its own: ?machine=1 asks for this one, with the other machines, the templates and XML
+    arch, machine = app_settings.INSTANCE_ARCH_DEFAULT_TYPE, app_settings.INSTANCE_MACHINE_DEFAULT_TYPE
+    if request.method == "GET" and "machine" not in request.GET and arch in hypervisors and machine in all_hypervisors[arch]:
+        query = request.GET.urlencode()
+        return redirect(reverse("instances:create_instance", args=[compute.pk, arch, machine]) + (f"?{query}" if query else ""))
+
     # a refused definition comes back in the editor, its reason beside it
     xml, xml_error = "", None
     if request.method == "POST" and "create_xml" in request.POST:
@@ -225,7 +231,7 @@ def create_instance(request, compute_id, arch, machine):
 
         vm_form = NewVMForm(initial={
             # a default this host does not offer is no choice: the select asks for one
-            "vcpu": 1, "memory": 512, "max_memory": 512, "firmware": default_firmware,
+            "vcpu": 2, "memory": 4, "max_memory": 4, "firmware": default_firmware,
             "vcpu_mode": default_cpu_mode if default_cpu_mode in cpu_choices(dom_caps) else "",
             "cache_mode": default_cache, "net_model": default_nic_type, "listener_addr": "127.0.0.1",
             "add_cdrom": default_cdrom, "add_input": default_input_device_bus, "video": default_video,

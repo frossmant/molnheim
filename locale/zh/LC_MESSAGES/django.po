@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Molnheim\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 00:31+0000\n"
+"POT-Creation-Date: 2026-12-26 01:33+0000\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -60,6 +60,7 @@ msgstr "用户"
 #: computes/templates/computes/failure.html:40
 #: computes/templates/computes/failure.html:43
 #: computes/templates/computes/failure.html:62
+#: instances/templates/create_instance_w2.html:41
 #: instances/templates/instance.html:9
 #: instances/templates/instances/services_all.html:10
 #: instances/templates/instances/services_all.html:13
@@ -107,8 +108,8 @@ msgid "Mount ISO images"
 msgstr "挂载 ISO 镜像"
 
 #: accounts/forms.py:26 accounts/models.py:44 accounts/rights.py:42
-#: appsettings/views.py:69 instances/templates/instance.html:139
-#: instances/templates/instance.html:191
+#: appsettings/views.py:69 instances/templates/instance.html:140
+#: instances/templates/instance.html:192
 #: instances/templates/instances/scheduled.html:29 operations/week.py:174
 #: templates/attention_row.html:101 templates/dock.html:26
 msgid "Snapshots"
@@ -117,7 +118,7 @@ msgstr "快照"
 #: accounts/forms.py:26 accounts/models.py:44 accounts/rights.py:42
 #: admin/forms.py:341 admin/templates/admin/health.html:77
 #: computes/templates/computes/attention.html:26
-#: instances/templates/instance.html:144 instances/templates/instance.html:192
+#: instances/templates/instance.html:145 instances/templates/instance.html:193
 #: instances/templates/instances/scheduled.html:34
 #: instances/templates/instances/setup_checklist.html:12
 #: instances/templates/instances/snapshot_schedules.html:5
@@ -125,7 +126,7 @@ msgstr "快照"
 #: instances/templates/instances/usage_report_cells.html:4
 #: instances/templates/vm_busy.html:35 instances/templates/vm_busy.html:74
 #: instances/usage_report.py:310 molnheim/common_tags.py:93
-#: operations/week.py:174 templates/attention.html:34 templates/base.html:49
+#: operations/week.py:174 templates/attention.html:35 templates/base.html:49
 #: templates/fleet_context.html:7 templates/fleet_context.html:16
 #: templates/navbar.html:35 templates/panel_backup.html:3
 #: vmbackups/templates/vmbackups/files.html:4
@@ -153,11 +154,11 @@ msgid "Backups"
 msgstr "备份"
 
 #: accounts/forms.py:26 accounts/models.py:45 accounts/rights.py:42
-#: instances/templates/dashboard.html:153 instances/templates/instance.html:62
-#: instances/templates/instance.html:154 instances/templates/instance.html:194
+#: instances/templates/dashboard.html:153 instances/templates/instance.html:63
+#: instances/templates/instance.html:155 instances/templates/instance.html:195
 #: instances/templates/instance_actions.html:15
-#: instances/templates/instances/clone_tab.html:148
-#: instances/templates/instances/clone_tab.html:150
+#: instances/templates/instances/clone_tab.html:149
+#: instances/templates/instances/clone_tab.html:151
 #: instances/templates/instances/flavors.html:19
 #: nwfilters/templates/nwfilters.html:55 nwfilters/templates/nwfilters.html:92
 #: storages/templates/storage.html:169 storages/templates/storage.html:230
@@ -196,22 +197,20 @@ msgid "Invalid key"
 msgstr "无效的密钥"
 
 #: accounts/forms.py:86 admin/templates/admin/user_access.html:21
-#: computes/templates/computes/balance.html:118
+#: computes/templates/computes/balance.html:84
 #: computes/templates/computes/bulk_migrate.html:68
 #: computes/templates/computes/cluster_new.html:9
 #: computes/templates/computes/cluster_new.html:11
 #: computes/templates/computes/hardware.html:35
 #: computes/templates/computes/placement_rule.html:10
+#: computes/templates/computes/power_group.html:9
 #: computes/templates/computes/redundancy_edit.html:9 instances/forms.py:164
 #: instances/own_vm.py:79 instances/rule_views.py:30 instances/rules.py:200
-#: instances/services.py:226 instances/snapshot_schedule.py:150
+#: instances/services.py:230 instances/snapshot_schedule.py:150
 #: instances/templates/add_instance_volume.html:39
 #: instances/templates/allinstances_index_grouped.html:13
 #: instances/templates/allinstances_index_nongrouped.html:7
-#: instances/templates/create_instance_w2.html:37
-#: instances/templates/create_instance_w2.html:39
-#: instances/templates/create_instance_w2.html:41
-#: instances/templates/create_steps.html:9
+#: instances/templates/create_instance_w2.html:43
 #: instances/templates/instances/clone_tab.html:10
 #: instances/templates/instances/snapshot_schedules.html:11
 #: instances/templates/instances/vm_list.html:29 instances/vmware.py:336
@@ -334,8 +333,8 @@ msgid "Can change password"
 msgstr "可修改密码"
 
 #: accounts/models.py:142 accounts/models.py:245 appsettings/models.py:14
-#: computes/models.py:38 computes/models.py:252 instances/models.py:58
-#: instances/models.py:881
+#: computes/models.py:38 computes/models.py:273 instances/models.py:58
+#: instances/models.py:883
 msgid "name"
 msgstr "名称"
 
@@ -465,7 +464,7 @@ msgid "Console without a password"
 msgstr "免密码打开控制台"
 
 #: accounts/rights.py:43 accounts/rights.py:76
-#: instances/templates/create_instance_w2.html:431
+#: instances/templates/create_instance_w2.html:443
 #: instances/templates/instances/settings_tab.html:324
 msgid "Edit templates"
 msgstr "编辑模板"
@@ -477,6 +476,8 @@ msgstr "编辑模板"
 #: computes/templates/computes/host_nav.html:12
 #: computes/templates/computes/instances.html:6
 #: computes/templates/computes/placement_rule.html:12
+#: computes/templates/computes/power_group.html:21
+#: computes/templates/computes/power_group.html:22
 #: computes/templates/computes/redundancy_does.html:3
 #: computes/templates/computes/redundancy_edit.html:16
 #: computes/templates/computes/redundancy_vms.html:2
@@ -870,20 +871,19 @@ msgid "Add VM"
 msgstr "添加虚拟机"
 
 #: accounts/templates/account.html:78 admin/templates/admin/logs.html:41
-#: computes/templates/computes/balance.html:43
 #: computes/templates/computes/cluster_new.html:25
 #: computes/templates/computes/diagnostics.html:28
 #: computes/templates/computes/hardware.html:15
-#: computes/templates/computes/host_base.html:19
-#: computes/templates/computes/host_base.html:27
-#: computes/templates/computes/host_base.html:34
-#: computes/templates/computes/host_base.html:36
-#: computes/templates/computes/host_base.html:40
-#: computes/templates/computes/host_base.html:42
+#: computes/templates/computes/host_base.html:26
+#: computes/templates/computes/host_base.html:33
+#: computes/templates/computes/host_base.html:37
+#: computes/templates/computes/host_base.html:38
+#: computes/templates/computes/host_base.html:41
 #: computes/templates/computes/host_nav.html:31
 #: computes/templates/computes/instances.html:13
 #: computes/templates/computes/list.html:67
 #: computes/templates/computes/list.html:126
+#: computes/templates/computes/power_groups.html:35
 #: computes/templates/computes/redundancy.html:6
 #: computes/templates/computes/redundancy_host.html:4
 #: computes/templates/computes/round.html:46
@@ -1039,9 +1039,12 @@ msgstr "退出登录"
 #: admin/templates/admin/role_form.html:61
 #: admin/templates/admin/user_form.html:137
 #: admin/templates/admin/user_password_form.html:48
+#: computes/templates/computes/auto_balance.html:12
 #: computes/templates/computes/cluster_new.html:59
 #: computes/templates/computes/form.html:84
 #: computes/templates/computes/placement_rule.html:14
+#: computes/templates/computes/power_group.html:28
+#: computes/templates/computes/power_saving.html:20
 #: computes/templates/computes/redundancy_edit.html:23
 #: computes/templates/computes/redundancy_others.html:13
 #: computes/templates/computes/tag_rule.html:12
@@ -1056,7 +1059,7 @@ msgstr "退出登录"
 #: instances/templates/instances/destroy_instance_form.html:15
 #: instances/templates/instances/destroy_instance_form.html:52
 #: instances/templates/instances/edit_instance_volume.html:112
-#: instances/templates/instances/import_vm.html:49
+#: instances/templates/instances/import_vm.html:50
 #: instances/templates/instances/move_disk.html:27
 #: instances/templates/instances/network_tab.html:133
 #: instances/templates/instances/new_vm.html:30
@@ -1536,7 +1539,10 @@ msgstr "深色模式下"
 #: accounts/templates/profile.html:69 accounts/templates/profile.html:79
 #: accounts/templates/profile.html:109
 #: appsettings/templates/appsettings.html:93
+#: computes/templates/computes/auto_balance.html:12
 #: computes/templates/computes/form.html:85
+#: computes/templates/computes/power_group.html:28
+#: computes/templates/computes/power_saving.html:20
 #: computes/templates/computes/redundancy_edit.html:23
 #: computes/templates/computes/redundancy_others.html:13
 #: computes/templates/computes/sensor.html:20
@@ -1552,11 +1558,12 @@ msgstr "深色模式下"
 #: instances/templates/instances/settings_tab.html:472
 #: instances/templates/instances/settings_tab.html:479
 #: instances/templates/instances/settings_tab.html:497
-#: instances/templates/instances/settings_tab.html:506
-#: instances/templates/instances/settings_tab.html:517
-#: instances/templates/instances/settings_tab.html:529
-#: instances/templates/instances/settings_tab.html:546
-#: instances/templates/instances/settings_tab.html:597
+#: instances/templates/instances/settings_tab.html:503
+#: instances/templates/instances/settings_tab.html:512
+#: instances/templates/instances/settings_tab.html:523
+#: instances/templates/instances/settings_tab.html:535
+#: instances/templates/instances/settings_tab.html:552
+#: instances/templates/instances/settings_tab.html:603
 #: instances/templates/instances/snapshot_schedule.html:19
 #: instances/templates/instances/snapshots_tab.html:139
 #: instances/templates/instances/usage_report.html:44
@@ -1672,9 +1679,9 @@ msgstr "发送测试"
 
 #: accounts/templates/profile.html:121 appsettings/templates/mail_relay.html:30
 #: computes/templates/computes/redundancy_board.html:13
-#: instances/templates/create_instance_w2.html:191
-#: instances/templates/create_instance_w2.html:234
-#: instances/templates/create_instance_w2.html:313
+#: instances/templates/create_instance_w2.html:158
+#: instances/templates/create_instance_w2.html:201
+#: instances/templates/create_instance_w2.html:280
 #: instances/templates/instances/boot_device.html:14
 #: instances/templates/instances/own_hardware_tab.html:12
 #: instances/templates/instances/own_hardware_tab.html:29
@@ -1717,7 +1724,9 @@ msgstr "添加"
 msgid "Two-factor sign-in"
 msgstr "双因素登录"
 
-#: accounts/templates/profile.html:143 instances/services.py:229
+#: accounts/templates/profile.html:143
+#: computes/templates/computes/balance.html:13
+#: computes/templates/computes/power_group.html:10 instances/services.py:233
 #: interfaces/templates/create_iface_block.html:59
 #: interfaces/templates/interface.html:92
 #: operations/templates/notify/targets.html:11 templates/health_rules.html:15
@@ -1797,7 +1806,7 @@ msgstr "单点登录"
 #: computes/templates/computes/state_badge.html:2
 #: console/templates/console-vnc.html:13
 #: console/templates/console-xterm.html:16 instances/alarm_words.py:11
-#: instances/templates/instances/settings_tab.html:571
+#: instances/templates/instances/settings_tab.html:577
 #: networks/templates/network.html:259
 msgid "Connected"
 msgstr "已连接"
@@ -2032,14 +2041,14 @@ msgstr "用户组"
 msgid "NEW_USER_DEFAULT_INSTANCES: %(name)s is not exactly one VM"
 msgstr "NEW_USER_DEFAULT_INSTANCES：%(name)s 不是唯一的一台虚拟机"
 
-#: admin/forms.py:338 computes/templates/computes/balance.html:57
-#: computes/templates/computes/balance.html:63
+#: admin/forms.py:338 computes/templates/computes/balance.html:23
+#: computes/templates/computes/balance.html:29
 #: computes/templates/computes/summary.html:25
 #: computes/templates/overview.html:82 instances/export.py:69
 #: instances/fixes.py:46 instances/fixes.py:69 instances/fixes.py:87
 #: instances/forms.py:16 instances/forms.py:169 instances/own_vm.py:82
 #: instances/rules.py:209 instances/rules.py:332
-#: instances/templates/create_instance_w2.html:74
+#: instances/templates/create_instance_w2.html:76
 #: instances/templates/instances/clone_tab.html:59
 #: instances/templates/instances/resize_tab.html:28
 #: instances/templates/instances/vm_list.html:73
@@ -2047,9 +2056,9 @@ msgstr "NEW_USER_DEFAULT_INSTANCES：%(name)s 不是唯一的一台虚拟机"
 msgid "vCPUs"
 msgstr "vCPU"
 
-#: admin/forms.py:339 computes/templates/computes/balance.html:58
-#: computes/templates/computes/balance.html:64
-#: computes/templates/computes/balance.html:119
+#: admin/forms.py:339 computes/templates/computes/balance.html:24
+#: computes/templates/computes/balance.html:30
+#: computes/templates/computes/balance.html:85
 #: computes/templates/computes/bulk_migrate.html:70
 #: computes/templates/computes/bulk_migrate.html:91
 #: computes/templates/computes/failure.html:40
@@ -2066,6 +2075,7 @@ msgstr "vCPU"
 #: instances/templates/allinstances_index_grouped.html:19
 #: instances/templates/allinstances_index_nongrouped.html:16
 #: instances/templates/choose_host.html:42
+#: instances/templates/create_instance_w2.html:82
 #: instances/templates/dashboard.html:109
 #: instances/templates/instances/heatmap.html:12
 #: instances/templates/instances/heatmap.html:24
@@ -2083,10 +2093,8 @@ msgid "Memory"
 msgstr "内存"
 
 #: admin/forms.py:340 computes/templates/computes/hardware.html:25
-#: instances/drift.py:13 instances/forms.py:172 instances/models.py:345
-#: instances/templates/create_instance_w2.html:143
-#: instances/templates/create_instance_w2.html:145
-#: instances/templates/create_steps.html:11
+#: instances/drift.py:13 instances/forms.py:172 instances/models.py:346
+#: instances/templates/create_instance_w2.html:112
 #: instances/templates/instances/stats_tab.html:42 vmbackups/forms.py:77
 #: vmbackups/templates/vmbackups/restore_over.html:20
 msgid "Disk"
@@ -2224,6 +2232,7 @@ msgid "Save changes"
 msgstr "保存更改"
 
 #: admin/templates/admin/group_form.html:120 admin/views.py:162
+#: computes/templates/computes/power_group.html:28
 #: computes/templates/computes/redundancy_edit.html:23
 msgid "Create group"
 msgstr "创建用户组"
@@ -2261,10 +2270,13 @@ msgstr "没有角色"
 #: admin/templates/admin/group_list.html:42
 #: admin/templates/admin/role_list.html:38
 #: admin/templates/admin/user_list.html:66
+#: computes/templates/computes/balance.html:14
 #: computes/templates/computes/cluster_new.html:54
 #: computes/templates/computes/list.html:24
+#: computes/templates/computes/power_groups.html:13
+#: computes/templates/computes/power_groups.html:25
 #: computes/templates/computes/redundancy.html:9
-#: computes/templates/computes/redundancy.html:17
+#: computes/templates/computes/redundancy.html:18
 #: instances/templates/instances/edit_instance_volume.html:4
 #: instances/templates/instances/network_tab.html:30
 #: instances/templates/instances/services.html:15
@@ -2292,7 +2304,7 @@ msgid "System health"
 msgstr "系统健康状况"
 
 #: admin/templates/admin/health.html:6 instances/templates/dashboard.html:80
-#: instances/templates/instance.html:70
+#: instances/templates/instance.html:71
 #: networks/templates/cluster_networks.html:9
 #: operations/templatetags/operations.py:104
 #: storages/templates/pool_browser.html:8 storages/templates/pool_roles.html:2
@@ -2322,7 +2334,7 @@ msgid "Job worker"
 msgstr "任务处理进程"
 
 #: admin/templates/admin/health.html:18
-#: computes/templates/computes/balance.html:69
+#: computes/templates/computes/balance.html:35
 #: instances/templates/dashboard.html:92
 #: instances/templates/instances/level_row.html:10
 #: instances/templates/instances/overview.html:16 templates/fleet_tree.html:46
@@ -2351,7 +2363,7 @@ msgid "Jobs"
 msgstr "任务"
 
 #: admin/templates/admin/health.html:22 admin/templates/admin/log_result.html:2
-#: admin/views.py:549 instances/models.py:978 logs/views.py:20
+#: admin/views.py:549 instances/models.py:980 logs/views.py:20
 #: operations/templates/notify/sent.html:13
 #: operations/templates/notify/sent.html:20
 #: operations/templates/operations/job.html:163 operations/views.py:87
@@ -2376,7 +2388,7 @@ msgstr "暂无近期活动"
 
 #: admin/templates/admin/health.html:38 admin/templates/admin/logs.html:7
 #: admin/templates/admin/logs.html:9 admin/templates/admin/logs.html:20
-#: instances/templates/instance.html:129 instances/templates/vm_busy.html:31
+#: instances/templates/instance.html:130 instances/templates/vm_busy.html:31
 #: molnheim/common_tags.py:55
 msgid "Logs"
 msgstr "日志"
@@ -2386,13 +2398,13 @@ msgid "Free space"
 msgstr "可用空间"
 
 #: admin/templates/admin/health.html:55 admin/templates/admin/log_result.html:2
-#: admin/views.py:549 computes/templates/computes/balance.html:69
+#: admin/views.py:549 computes/templates/computes/balance.html:35
 #: instances/states.py:21 instances/templates/instances/overview.html:8
 #: instances/templates/instances/overview.html:23
 #: instances/templates/instances/overview.html:33
 #: instances/templates/instances/own_hardware_tab.html:8
 #: instances/templates/instances/vm_list.html:73
-#: instances/views/__init__.py:763 logs/views.py:20
+#: instances/views/__init__.py:765 logs/views.py:20
 #: networks/templates/cluster_networks.html:31 storages/sharing.py:418
 #: templates/fleet_tree.html:46
 msgid "Unknown"
@@ -2546,7 +2558,7 @@ msgstr "没有与搜索匹配的角色。"
 
 #: admin/templates/admin/tag_list.html:6 admin/templates/admin/tag_list.html:8
 #: admin/templates/admin/tag_list.html:17 computes/forms.py:35
-#: instances/export.py:71 instances/templates/instances/settings_tab.html:524
+#: instances/export.py:71 instances/templates/instances/settings_tab.html:530
 #: instances/views/inventory.py:101 molnheim/common_tags.py:62
 #: templates/common/tag_filter.html:6
 msgid "Tags"
@@ -2584,6 +2596,10 @@ msgstr "标签"
 #: computes/templates/computes/cluster_new.html:20
 #: computes/templates/computes/cluster_new.html:21
 #: computes/templates/computes/list.html:32
+#: computes/templates/computes/power_groups.html:22
+#: computes/templates/computes/power_groups.html:25
+#: computes/templates/computes/power_saving.html:3
+#: computes/templates/computes/power_saving.html:4
 #: computes/templates/computes/redundancy_edit.html:12
 #: instances/templates/dashboard.html:39
 #: instances/templates/instances/overview.html:15 instances/workspace.py:145
@@ -2652,7 +2668,7 @@ msgid "Search removed VMs"
 msgstr "搜索已移除的虚拟机"
 
 #: admin/templates/admin/tombstone_list.html:27
-#: instances/templates/instances/settings_tab.html:503
+#: instances/templates/instances/settings_tab.html:509
 msgid "Protected"
 msgstr "受保护"
 
@@ -2720,7 +2736,7 @@ msgid "May"
 msgstr "可以"
 
 #: admin/templates/admin/user_access.html:21
-#: computes/templates/computes/balance.html:30
+#: computes/templates/computes/power_group.html:16
 #: instances/templates/instances/migrate_tab.html:14
 #: networks/templates/network.html:395
 #: operations/templates/operations/job.html:33
@@ -3011,7 +3027,7 @@ msgstr "标签 %(tag)s 已删除"
 msgid "It is taken off %(vms)s and %(hosts)s."
 msgstr "它将从 %(vms)s 和 %(hosts)s 上移除。"
 
-#: admin/views.py:708 operations/week.py:32
+#: admin/views.py:708 operations/week.py:31
 #, python-format
 msgid "%(count)s VM"
 msgid_plural "%(count)s VMs"
@@ -3088,7 +3104,7 @@ msgid "Mail server"
 msgstr "邮件服务器"
 
 #: appsettings/mail.py:136 computes/templates/computes/hardware.html:42
-#: instances/models.py:1082 instances/services.py:227
+#: instances/models.py:1084 instances/services.py:231
 #: operations/notify_forms.py:231 operations/notify_forms.py:247
 #: power/forms.py:17 templates/forecast.html:51
 msgid "Port"
@@ -3098,7 +3114,7 @@ msgstr "端口"
 msgid "Encryption"
 msgstr "加密"
 
-#: appsettings/mail.py:136 instances/services.py:227
+#: appsettings/mail.py:136 instances/services.py:231
 #: operations/notify_forms.py:119
 msgid "Verify the certificate"
 msgstr "验证证书"
@@ -3131,7 +3147,7 @@ msgstr "邮件的发件地址。许多中继只接受自己的域名。"
 msgid "Stored, leave empty to keep"
 msgstr "已保存，留空则保持不变"
 
-#: appsettings/mail.py:160 instances/services.py:259
+#: appsettings/mail.py:160 instances/services.py:263
 msgid "A port is a number from 1 to 65535"
 msgstr "端口是 1 到 65535 之间的数字"
 
@@ -3813,19 +3829,19 @@ msgid "CD-ROM drive"
 msgstr "CD-ROM 驱动器"
 
 #: appsettings/migrations/0040_plain_names.py:14 instances/forms.py:171
-#: instances/templates/create_instance_w2.html:121
+#: instances/templates/create_instance_w2.html:359
 msgid "CPU mode"
 msgstr "CPU 模式"
 
 #: appsettings/migrations/0040_plain_names.py:15 instances/drift.py:11
 #: instances/forms.py:166 instances/rules.py:207
-#: instances/templates/create_instance_w2.html:103
+#: instances/templates/create_instance_w2.html:341
 #: instances/templates/instances/settings_tab.html:109 instances/vmware.py:341
 msgid "Firmware"
 msgstr "固件"
 
 #: appsettings/migrations/0040_plain_names.py:16 instances/forms.py:213
-#: instances/templates/create_instance_w2.html:405
+#: instances/templates/create_instance_w2.html:417
 msgid "Input device"
 msgstr "输入设备"
 
@@ -3988,7 +4004,7 @@ msgstr "值"
 msgid "choices"
 msgstr "选项"
 
-#: appsettings/models.py:18 instances/models.py:882
+#: appsettings/models.py:18 instances/models.py:884
 msgid "description"
 msgstr "描述"
 
@@ -4138,8 +4154,8 @@ msgid "Administration"
 msgstr "管理"
 
 #: appsettings/templates/appsettings.html:6
-#: instances/templates/choose_host.html:10 instances/templates/instance.html:68
-#: instances/templates/instance.html:190
+#: instances/templates/choose_host.html:10 instances/templates/instance.html:69
+#: instances/templates/instance.html:191
 #: instances/templates/instances/flavors.html:18
 #: instances/templates/instances/logs_tab.html:4
 #: instances/templates/vm_busy.html:24 instances/templates/vm_busy.html:52
@@ -4291,7 +4307,7 @@ msgstr "用户看到的内容"
 #: appsettings/views.py:65 console/templates/console-base.html:10
 #: console/templates/console-base.html:23 instances/drift.py:14
 #: instances/fixes.py:182 instances/fixes.py:183
-#: instances/templates/instance.html:55 instances/templates/instance.html:100
+#: instances/templates/instance.html:56 instances/templates/instance.html:101
 #: instances/templates/instance_actions.html:12
 #: instances/templates/instances/access_tab.html:2
 #: instances/templates/instances/settings_tab.html:57
@@ -4503,8 +4519,8 @@ msgstr "请选择一个标签以及其虚拟机的行为。"
 msgid "The rule would change nothing: choose at least one answer."
 msgstr "该规则不会改变任何内容：请至少选择一项。"
 
-#: computes/availability.py:110 computes/redundancy.py:292
-#: computes/redundancy.py:320 patches/views.py:137 power/views.py:54
+#: computes/availability.py:110 computes/redundancy.py:312
+#: computes/redundancy.py:340 patches/views.py:137 power/views.py:54
 #: power/views.py:98
 msgid "Saved."
 msgstr "已保存。"
@@ -4636,8 +4652,8 @@ msgstr "集群存储"
 #: computes/cluster.py:59 instances/forms.py:197 instances/own_vm.py:85
 #: instances/templates/add_instance_volume.html:31
 #: instances/templates/add_instance_volume.html:70
-#: instances/templates/create_instance_w2.html:164
-#: instances/templates/create_instance_w2.html:202
+#: instances/templates/create_instance_w2.html:131
+#: instances/templates/create_instance_w2.html:169
 #: instances/templates/instances/disk_devices.html:102
 #: instances/templates/instances/move_disk.html:16
 #: instances/templates/instances/own_hardware_tab.html:19
@@ -4645,11 +4661,11 @@ msgstr "集群存储"
 msgid "Storage pool"
 msgstr "存储池"
 
-#: computes/diagnostics.py:24 computes/models.py:519
+#: computes/diagnostics.py:24 computes/models.py:540
 msgid "Check the SSH login, authorized key and libvirt permissions."
 msgstr "请检查 SSH 登录名、授权密钥和 libvirt 权限。"
 
-#: computes/diagnostics.py:26 computes/models.py:520
+#: computes/diagnostics.py:26 computes/models.py:541
 msgid "Verify the host fingerprint and review known_hosts."
 msgstr "请验证主机指纹并检查 known_hosts。"
 
@@ -4779,7 +4795,7 @@ msgstr "新标签：字母 a-z、数字、点、短横线和下划线，以字�
 msgid "FQDN/IP"
 msgstr "FQDN/IP"
 
-#: computes/forms.py:94 computes/templates/computes/balance.html:56
+#: computes/forms.py:94 computes/templates/computes/balance.html:22
 #: computes/templates/computes/list.html:10
 #: computes/templates/computes/list.html:11
 #: computes/templates/computes/list.html:24 computes/views.py:279
@@ -4798,7 +4814,7 @@ msgstr "集群"
 
 #: computes/forms.py:94 computes/templates/computes/form.html:45
 #: computes/templates/computes/form.html:48
-#: instances/templates/create_instance_w2.html:123
+#: instances/templates/create_instance_w2.html:361
 #: instances/templates/instances/import_vm.html:12
 #: instances/templates/instances/import_vm.html:21 molnheim/bootstrap.py:21
 #: molnheim/bootstrap.py:23 storages/templates/create_stg_block.html:116
@@ -4807,7 +4823,7 @@ msgstr "集群"
 msgid "Choose…"
 msgstr "请选择…"
 
-#: computes/forms.py:100 instances/templates/instances/clone_tab.html:136
+#: computes/forms.py:100 instances/templates/instances/clone_tab.html:137
 #: instances/templates/instances/settings_tab.html:455
 #: instances/templates/instances/snapshots_tab.html:28
 #: instances/templates/instances/snapshots_tab.html:75
@@ -5366,115 +5382,131 @@ msgstr "只在某些主机或侧"
 msgid "Never on some hosts or sides"
 msgstr "绝不在某些主机或侧"
 
-#: computes/models.py:247
+#: computes/models.py:212 computes/templates/computes/power_group.html:13
+msgid "Move together"
+msgstr "集中到一起"
+
+#: computes/models.py:212 computes/templates/computes/power.html:14
+#: computes/templates/computes/power_group.html:14
+#: computes/templates/computes/power_groups.html:28 instances/jobs.py:1982
+#: instances/templates/instance_actions.html:29
+#: instances/templates/instances/power_tab.html:22
+#: instances/templates/instances/scheduled.html:12
+#: instances/templates/instances/scheduled.html:19
+#: instances/templates/instances/vm_list.html:77 logs/words.py:11
+#: operations/week.py:79 templates/dock.html:22
+msgid "Shut down"
+msgstr "关机"
+
+#: computes/models.py:268
 msgid "The default inventory cannot be deleted."
 msgstr "无法删除默认资源清单。"
 
-#: computes/models.py:253
+#: computes/models.py:274
 msgid "hostname"
 msgstr "主机名"
 
-#: computes/models.py:254
+#: computes/models.py:275
 msgid "login"
 msgstr "登录名"
 
-#: computes/models.py:255
+#: computes/models.py:276
 msgid "details"
 msgstr "详情"
 
-#: computes/models.py:258
+#: computes/models.py:279
 msgid "migration address"
 msgstr "迁移地址"
 
-#: computes/models.py:264
+#: computes/models.py:285
 msgid ""
 "IP address or host name the other hosts send migrating VMs to; empty: the "
 "address the panel reaches the host at"
 msgstr "其他主机向此主机迁移虚拟机时使用的 IP 地址或主机名；留空：使用面板连接该主机的地址"
 
-#: computes/models.py:269
+#: computes/models.py:290
 msgid "encrypt migrations (TLS)"
 msgstr "加密迁移 (TLS)"
 
-#: computes/models.py:272
+#: computes/models.py:293
 msgid ""
 "A VM migrating between two hosts that both have this sends its memory and "
 "disks over TLS; each host needs QEMU's certificates in /etc/pki/qemu"
 msgstr "在两台都启用此项的主机之间迁移的虚拟机通过 TLS 发送其内存和磁盘；每台主机都需要 /etc/pki/qemu 中的 QEMU 证书"
 
-#: computes/models.py:289
+#: computes/models.py:310
 msgid "read its hardware over SSH"
 msgstr "通过 SSH 读取其硬件"
 
-#: computes/models.py:291
+#: computes/models.py:312
 msgid ""
 "Temperatures, fans, disks and power supplies, its limit for unwritten data, "
 "and the live statistics. The panel runs fixed commands that read, and changes"
 " nothing"
 msgstr "温度、风扇、磁盘和电源、未写入数据的上限以及实时统计。面板只运行固定的读取命令，不做任何更改"
 
-#: computes/models.py:298
+#: computes/models.py:319
 msgid "BMC address"
 msgstr "BMC 地址"
 
-#: computes/models.py:299
+#: computes/models.py:320
 msgid ""
 "Of the host's management controller (IPMI). The panel asks it whether the "
 "host is on, and can switch its power off before the VMs of a lost host start "
 "elsewhere"
 msgstr "主机管理控制器 (IPMI) 的地址。面板向它查询主机是否开机，并可在失联主机的虚拟机于别处启动前关闭其电源"
 
-#: computes/models.py:300
+#: computes/models.py:321
 msgid "BMC login"
 msgstr "BMC 登录名"
 
-#: computes/models.py:301
+#: computes/models.py:322
 msgid "BMC password"
 msgstr "BMC 密码"
 
-#: computes/models.py:326 instances/models.py:74
+#: computes/models.py:347 instances/models.py:75
 msgid "tags"
 msgstr "标签"
 
-#: computes/models.py:351 computes/reach.py:44
+#: computes/models.py:372 computes/reach.py:44
 #: instances/templates/instances/migrate_tab.html:51
 msgid "Live migration requires both hosts to be in the same cluster."
 msgstr "实时迁移要求两台主机位于同一集群中。"
 
-#: computes/models.py:358 computes/templates/computes/instances.html:17
+#: computes/models.py:379 computes/templates/computes/instances.html:17
 #, python-format
 msgid "%(compute)s is in maintenance: no new VM or migration comes to it"
 msgstr "%(compute)s 正在维护：不会在其上创建新虚拟机，也不会迁移虚拟机到它"
 
-#: computes/models.py:367
+#: computes/models.py:388
 #, python-format
 msgid ""
 "%(compute)s is in maintenance: its VMs cannot be started there; migrate the "
 "VM to start it on another host"
 msgstr "%(compute)s 正在维护：其虚拟机无法在其上启动；请将虚拟机迁移到其他主机后再启动"
 
-#: computes/models.py:529
+#: computes/models.py:550
 #, python-format
 msgid "This host is already added as %(name)s"
 msgstr "此主机已作为 %(name)s 添加"
 
-#: computes/models.py:532
+#: computes/models.py:553
 #, python-format
 msgid ""
 "The panel cannot reach the host to tell that its VMs are there: %(error)s"
 msgstr "面板无法连接该主机，因此无法确认其虚拟机在那里：%(error)s"
 
-#: computes/models.py:539
+#: computes/models.py:560
 msgid ""
 "The host its VMs are on is not known yet: change the connection when the "
 "panel has reached the host at its current one"
 msgstr "其虚拟机所在的主机尚不明确：请在面板通过当前连接访问到该主机后再更改连接"
 
-#: computes/models.py:542
+#: computes/models.py:563
 msgid "This is another host than the one its VMs are on: add it as a new host"
 msgstr "这不是其虚拟机所在的主机：请将其添加为新主机"
 
-#: computes/models.py:553 instances/templates/dashboard.html:92
+#: computes/models.py:574 instances/templates/dashboard.html:92
 msgid "Switched off"
 msgstr "已关闭"
 
@@ -5491,12 +5523,12 @@ msgid "This cluster already exists."
 msgstr "该集群已存在。"
 
 #: computes/patch_rounds.py:49 computes/patch_rounds.py:183
-#: computes/powersave.py:243
+#: computes/powersave.py:303
 #, python-format
 msgid "%(host)s does not answer"
 msgstr "%(host)s 没有响应"
 
-#: computes/patch_rounds.py:58 computes/views.py:657
+#: computes/patch_rounds.py:58 computes/views.py:659
 msgid "It is set to stay on its host"
 msgstr "它被设置为留在所在主机"
 
@@ -5529,7 +5561,7 @@ msgstr "启动本轮的人已不再是有效的超级用户"
 msgid "Installing patches is turned off under Administration, Patch management"
 msgstr "补丁安装已在“管理”的“补丁管理”中关闭"
 
-#: computes/patch_rounds.py:166 computes/powersave.py:229
+#: computes/patch_rounds.py:166 computes/powersave.py:289
 msgid "Not every VM came back to its host: see the job"
 msgstr "并非所有虚拟机都回到了原主机：请查看任务"
 
@@ -5543,125 +5575,182 @@ msgstr "%(cluster)s 的所有主机都已安装补丁"
 msgid "Patching the hosts of %(cluster)s stopped"
 msgstr "%(cluster)s 主机的补丁安装已停止"
 
-#: computes/powersave.py:98
+#: computes/powersave.py:149
 #, python-format
 msgid "Power saving of %(cluster)s: look at %(host)s"
 msgstr "%(cluster)s 的节能：请查看 %(host)s"
 
-#: computes/powersave.py:110
+#: computes/powersave.py:162
 #, python-format
 msgid "The other hosts would be too full with the VMs of %(host)s"
 msgstr "接收 %(host)s 的虚拟机后，其他主机会过满"
 
-#: computes/powersave.py:121
+#: computes/powersave.py:174
 #, python-format
 msgid "%(host)s has no BMC address: the panel could not switch it on again"
 msgstr "%(host)s 没有 BMC 地址：面板无法再次开启它"
 
-#: computes/powersave.py:124
+#: computes/powersave.py:177
+#, python-format
+msgid "These VMs of %(host)s have no quiet time now: %(names)s"
+msgstr "%(host)s 上的这些虚拟机现在不在静默时段：%(names)s"
+
+#: computes/powersave.py:180
+#, python-format
+msgid "The quiet time of the VMs of %(host)s is over in less than 90 minutes"
+msgstr "%(host)s 上虚拟机的静默时段将在 90 分钟内结束"
+
+#: computes/powersave.py:183
 #, python-format
 msgid "A VM on %(host)s is to be started meanwhile"
 msgstr "%(host)s 上有虚拟机将在此期间启动"
 
-#: computes/powersave.py:126
+#: computes/powersave.py:185
 #, python-format
 msgid ""
 "%(host)s would start these VMs with it, which are shut off now: %(names)s"
 msgstr "%(host)s 开机时会启动这些目前已关闭的虚拟机：%(names)s"
 
-#: computes/powersave.py:134
+#: computes/powersave.py:193
 #, python-format
 msgid "These VMs of %(host)s cannot move: %(names)s"
 msgstr "%(host)s 的这些虚拟机无法移动：%(names)s"
 
-#: computes/powersave.py:140 computes/powersave.py:161
+#: computes/powersave.py:200 computes/powersave.py:221
 msgid "Paused: a host is in maintenance, read-only or does not answer"
 msgstr "已暂停：有主机处于维护中、只读或无响应"
 
-#: computes/powersave.py:145
+#: computes/powersave.py:205
 #, python-format
 msgid ""
 "With %(host)s off, its redundancy group would not have room for the VMs of "
 "another host"
 msgstr "%(host)s 关机后，其冗余组将没有空间容纳另一台主机的虚拟机"
 
-#: computes/powersave.py:147
+#: computes/powersave.py:207
 #, python-format
 msgid "The BMC of %(host)s says that the host is off"
 msgstr "%(host)s 的 BMC 显示该主机已关闭"
 
-#: computes/powersave.py:164
+#: computes/powersave.py:224
 msgid "As many hosts are on as shall stay on"
 msgstr "开启的主机数已是应保持的数量"
 
-#: computes/powersave.py:164
+#: computes/powersave.py:224
 msgid "The cluster has no host to spare"
 msgstr "群集没有多余的主机"
 
-#: computes/powersave.py:178
+#: computes/powersave.py:238
 #, python-format
 msgid "The VMs of %(host)s move away, then it is shut down"
 msgstr "正在移走 %(host)s 的虚拟机，然后将其关闭"
 
-#: computes/powersave.py:203
+#: computes/powersave.py:263
 #, python-format
 msgid "Not every VM of %(host)s could move, so it stays on: see the job"
 msgstr "%(host)s 的虚拟机未能全部移走，因此保持开启：请查看作业"
 
-#: computes/powersave.py:219
+#: computes/powersave.py:279
 #, python-format
 msgid "%(host)s did not shut down as it was told: it is switched on again"
 msgstr "%(host)s 未按要求关闭：正在重新开启"
 
-#: computes/powersave.py:225
+#: computes/powersave.py:285
 #, python-format
 msgid ""
 "%(host)s could not be switched on. The panel tries again every 15 minutes."
 msgstr "无法开启 %(host)s。面板每 15 分钟重试一次。"
 
-#: computes/powersave.py:240
+#: computes/powersave.py:300
 #, python-format
 msgid "%(host)s was started by hand"
 msgstr "%(host)s 已被手动启动"
 
-#: computes/powersave.py:245
+#: computes/powersave.py:305
 #, python-format
 msgid "%(host)s is almost full"
 msgstr "%(host)s 几乎已满"
 
-#: computes/powersave.py:248
+#: computes/powersave.py:308
 msgid "A redundancy group needs the room of a host that is off"
 msgstr "冗余组需要一台已关机主机的空间"
 
-#: computes/powersave.py:280
+#: computes/powersave.py:342
 #, python-format
 msgid "%(host)s is switched on"
 msgstr "正在开启 %(host)s"
 
-#: computes/powersave.py:285
+#: computes/powersave.py:347
 msgid "Who turned it on is no longer an active superuser: save it again"
 msgstr "启用此功能的人已不是有效的超级用户：请重新保存"
 
-#: computes/powersave.py:328
+#: computes/powersave.py:367
+#, python-format
+msgid "Power saving group %(group)s: look at %(vm)s"
+msgstr "节能组 %(group)s：请查看 %(vm)s"
+
+#: computes/powersave.py:407
+msgid "It did not shut down within 20 minutes when it was asked, and runs on."
+msgstr "收到请求后 20 分钟内未关机，继续运行。"
+
+#: computes/powersave.py:413
+msgid "It could not be started again after its quiet time: see the jobs"
+msgstr "静默时段后无法重新启动：请查看作业"
+
+#: computes/powersave.py:480
 #, python-format
 msgid "Off to save power, until %(time)s"
 msgstr "为省电已关闭,直到 %(time)s"
 
-#: computes/powersave.py:328
+#: computes/powersave.py:480
 msgid "Being switched on"
 msgstr "正在开机"
 
-#: computes/powersave.py:381
+#: computes/powersave.py:574
+msgid "Choose what the VMs do at the quiet time."
+msgstr "请选择虚拟机在静默时段做什么。"
+
+#: computes/powersave.py:581
+msgid "Choose when the quiet time begins and ends."
+msgstr "请选择静默时段的开始和结束时间。"
+
+#: computes/powersave.py:583
+msgid "Give the group a name."
+msgstr "请为该组命名。"
+
+#: computes/powersave.py:586
+msgid "The cluster has a power saving group with this name."
+msgstr "集群中已有同名的节能组。"
+
+#: computes/powersave.py:588
+msgid "Choose a day and two different times."
+msgstr "请选择日期和两个不同的时间。"
+
+#: computes/powersave.py:590
+#, python-format
+msgid "All VMs are in %(group)s already. Choose the VMs of this group."
+msgstr "所有虚拟机已在 %(group)s 中。请选择此组的虚拟机。"
+
+#: computes/powersave.py:607
+msgid ""
+"The power saving group is removed. What it has shut down is started again."
+msgstr "节能组已移除。它关闭的虚拟机将重新启动。"
+
+#: computes/powersave.py:626 instances/views/__init__.py:1432
+msgid "Power saving group saved."
+msgstr "节能组已保存。"
+
+#: computes/powersave.py:648
 msgid ""
 "The hosts are switched on, one after another, and stay on until the next "
 "quiet time."
 msgstr "主机将依次开启，并保持到下一个空闲时段。"
 
-#: computes/powersave.py:393
-msgid "Choose a day, two different times, and how many hosts stay on"
-msgstr "请选择日期、两个不同的时间以及保持开启的主机数"
+#: computes/powersave.py:660
+msgid "Give how many hosts stay on, 1 to 99."
+msgstr "请输入保持开机的主机数量，1 到 99。"
 
-#: computes/powersave.py:398
+#: computes/powersave.py:665
 msgid "Power saving saved."
 msgstr "节能设置已保存。"
 
@@ -5670,23 +5759,23 @@ msgid ""
 "A disk file is not on storage both hosts share: migrate it from its page"
 msgstr "有磁盘文件不在两台主机共享的存储上：请在该虚拟机的页面上迁移它"
 
-#: computes/redundancy.py:185
+#: computes/redundancy.py:205
 msgid "Choose which hosts take over for others."
 msgstr "请选择由哪些主机接管其他主机。"
 
-#: computes/redundancy.py:187
+#: computes/redundancy.py:207
 msgid "Give the redundancy group a name."
 msgstr "请为冗余组命名。"
 
-#: computes/redundancy.py:189
+#: computes/redundancy.py:209
 msgid "Put at least two hosts in the group."
 msgstr "请在组中放入至少两台主机。"
 
-#: computes/redundancy.py:189
+#: computes/redundancy.py:209
 msgid "Put at least one host in A and one in B."
 msgstr "请在 A 和 B 中各放至少一台主机。"
 
-#: computes/redundancy.py:199 computes/templates/computes/cluster_new.html:33
+#: computes/redundancy.py:219 computes/templates/computes/cluster_new.html:33
 #: computes/templates/computes/cluster_new.html:34
 #: computes/templates/computes/redundancy.html:9
 #: computes/templates/computes/redundancy_edit.html:3
@@ -5695,21 +5784,21 @@ msgstr "请在 A 和 B 中各放至少一台主机。"
 msgid "Redundancy group"
 msgstr "冗余组"
 
-#: computes/redundancy.py:260
+#: computes/redundancy.py:280
 msgid "The redundancy group is no longer there."
 msgstr "该冗余组已不存在。"
 
-#: computes/redundancy.py:260
+#: computes/redundancy.py:280
 msgid "The cluster has as many redundancy groups as it can."
 msgstr "该集群的冗余组数量已达上限。"
 
-#: computes/redundancy.py:274
+#: computes/redundancy.py:294
 msgid ""
 "The redundancy group is removed. The VMs on its hosts are no longer "
 "redundant."
 msgstr "冗余组已移除。其主机上的虚拟机不再冗余。"
 
-#: computes/redundancy.py:280
+#: computes/redundancy.py:300
 msgid "Another redundancy group has this name."
 msgstr "另一个冗余组已使用此名称。"
 
@@ -5910,7 +5999,7 @@ msgstr "主机的最近一次读数中没有此传感器。"
 msgid "Saved. The next reading, in about five minutes, goes by it."
 msgstr "已保存。大约五分钟后的下一次读数将按此执行。"
 
-#: computes/spare.py:216
+#: computes/spare.py:248
 #, python-format
 msgid ""
 "The redundancy group keeps room for its VMs, also for those that are off. "
@@ -5993,6 +6082,35 @@ msgstr[0] "%(counter)s 个任务以不确定状态结束"
 msgid "%(counter)s job queued for over an hour"
 msgid_plural "%(counter)s jobs queued for over an hour"
 msgstr[0] "%(counter)s 个任务排队超过一小时"
+
+#: computes/templates/computes/auto_balance.html:3
+#: computes/templates/computes/auto_balance.html:4
+#: computes/templates/computes/balance.html:13
+#: computes/templates/computes/balance.html:14
+msgid "Automatic balancing"
+msgstr "自动均衡"
+
+#: computes/templates/computes/auto_balance.html:8
+#: computes/templates/computes/cluster_new.html:48
+msgid "Automatically balance running VMs"
+msgstr "自动均衡运行中的虚拟机"
+
+#: computes/templates/computes/auto_balance.html:9
+msgid ""
+"At most one live move every 30 minutes, when a host has been short of memory "
+"for a while."
+msgstr "当主机内存紧张一段时间后，每 30 分钟最多进行一次实时迁移。"
+
+#: computes/templates/computes/auto_balance.html:10
+msgid ""
+"Only between hosts with the same networks and shared disks, and never to a DR"
+" site."
+msgstr "仅在具有相同网络和共享磁盘的主机之间进行，绝不迁移到灾备站点。"
+
+#: computes/templates/computes/auto_balance.html:11
+msgid ""
+"Protected VMs, those that stay on their host and templates are left out."
+msgstr "受保护的虚拟机、留在其主机上的虚拟机和模板除外。"
 
 #: computes/templates/computes/availability.html:3
 #: computes/templates/computes/availability.html:4
@@ -6104,132 +6222,34 @@ msgstr[0] "%(counter)s 台未就绪"
 msgid "Cluster resources"
 msgstr "集群资源"
 
-#: computes/templates/computes/balance.html:14
-#: computes/templates/computes/cluster_new.html:42
-#: computes/templates/computes/cluster_new.html:43
-msgid "Automation"
-msgstr "自动化"
+#: computes/templates/computes/balance.html:13
+#: computes/templates/computes/power_groups.html:12 instances/fixes.py:149
+#: instances/states.py:17 interfaces/templates/create_iface_block.html:58
+#: interfaces/templates/interface.html:92 networks/templates/network.html:104
+msgid "Off"
+msgstr "关机"
 
-#: computes/templates/computes/balance.html:17
-#: computes/templates/computes/cluster_new.html:48
-msgid "Automatically balance running VMs"
-msgstr "自动均衡运行中的虚拟机"
-
-#: computes/templates/computes/balance.html:18
-msgid ""
-"At most one live move every 30 minutes. Requires sustained memory pressure, "
-"compatible networks and shared file disks. Protected VMs, those that stay on "
-"their host and templates are left out."
-msgstr "每 30 分钟最多一次在线迁移。需要持续的内存压力、兼容的网络和共享的文件磁盘。受保护的虚拟机、留在自己主机上的虚拟机和模板不参与。"
-
-#: computes/templates/computes/balance.html:19
-msgid "Save automation"
-msgstr "保存自动化设置"
-
-#: computes/templates/computes/balance.html:23 operations/week.py:92
-#: operations/week.py:174
-msgid "Power saving"
-msgstr "节能"
-
-#: computes/templates/computes/balance.html:25
-msgid ""
-"At quiet times the VMs move together and the hosts without any are shut down."
-" When the time is over they are switched on through their BMC, and their VMs "
-"come back."
-msgstr "在空闲时段，虚拟机会集中到一起，空出的主机将关闭。时段结束后，主机通过 BMC 开启，其虚拟机随之迁回。"
-
-#: computes/templates/computes/balance.html:26
-msgid "This needs a cluster of two hosts or more."
-msgstr "此功能需要至少两台主机的群集。"
-
-#: computes/templates/computes/balance.html:28
-msgid "Shut down hosts that are not needed"
-msgstr "关闭不需要的主机"
-
-#: computes/templates/computes/balance.html:31
-msgid "Until"
-msgstr "至"
-
-#: computes/templates/computes/balance.html:32
-msgid "Hosts that stay on"
-msgstr "保持开启的主机"
-
-#: computes/templates/computes/balance.html:34
-msgid "Watts of a host"
-msgstr "主机功率(瓦)"
-
-#: computes/templates/computes/balance.html:34
-msgid "Used where its sensors do not tell"
-msgstr "在传感器不提供时使用"
-
-#: computes/templates/computes/balance.html:35
-msgid "Price of a kWh"
-msgstr "每千瓦时价格"
-
-#: computes/templates/computes/balance.html:37
-msgid "On these evenings"
-msgstr "在这些晚上"
-
-#: computes/templates/computes/balance.html:39
-msgid "This month"
-msgstr "本月"
-
-#: computes/templates/computes/balance.html:39
-msgid "The last 12 months"
-msgstr "最近 12 个月"
-
-#: computes/templates/computes/balance.html:41
-#, python-format
-msgid ""
-"A host goes only when all its running VMs can move live and the others stay "
-"under 80%% of their memory. It is switched on earlier when they get full, or "
-"one of them fails."
-msgstr ""
-"只有当主机上所有运行中的虚拟机都能实时迁移，且其他主机的内存使用低于 80%% 时，才会关闭该主机。如果其他主机变满或发生故障，它会提前开启。"
-
-#: computes/templates/computes/balance.html:42
-msgid ""
-"While only one host is on, nothing takes its VMs if it fails. VMs that are "
-"shut off on a sleeping host are not backed up that night."
-msgstr "只有一台主机开启时，若其发生故障，没有主机能接管其虚拟机。休眠主机上已关闭的虚拟机当晚不会备份。"
-
-#: computes/templates/computes/balance.html:43
-msgid "Without a BMC address these hosts always stay on:"
-msgstr "没有 BMC 地址，这些主机始终保持开启："
-
-#: computes/templates/computes/balance.html:45
-msgid "Save power saving"
-msgstr "保存节能设置"
-
-#: computes/templates/computes/balance.html:46
-msgid "Switch the hosts on now"
-msgstr "立即开启主机"
-
-#: computes/templates/computes/balance.html:47
-msgid "Shut down now:"
-msgstr "当前已关闭："
-
-#: computes/templates/computes/balance.html:56
-#: computes/templates/computes/balance.html:61
+#: computes/templates/computes/balance.html:22
+#: computes/templates/computes/balance.html:27
 #: instances/templates/instances/overview.html:13
 msgid "Online hosts"
 msgstr "在线主机"
 
-#: computes/templates/computes/balance.html:57
-#: computes/templates/computes/balance.html:63
+#: computes/templates/computes/balance.html:23
+#: computes/templates/computes/balance.html:29
 #: computes/templates/computes/summary.html:12
 #: computes/templates/computes/summary.html:24
 msgid "Running VMs"
 msgstr "运行中的虚拟机"
 
-#: computes/templates/computes/balance.html:57
-#: computes/templates/computes/balance.html:63
+#: computes/templates/computes/balance.html:23
+#: computes/templates/computes/balance.html:29
 #: computes/templates/computes/reserve.html:6
 msgid "CPUs"
 msgstr "CPU"
 
-#: computes/templates/computes/balance.html:58
-#: computes/templates/computes/balance.html:64
+#: computes/templates/computes/balance.html:24
+#: computes/templates/computes/balance.html:30
 #: instances/templates/instances/disk_devices.html:96
 #: storages/templates/pool_browser.html:31
 #: storages/templates/shared_pools.html:9
@@ -6238,8 +6258,8 @@ msgstr "CPU"
 msgid "Capacity"
 msgstr "容量"
 
-#: computes/templates/computes/balance.html:58
-#: computes/templates/computes/balance.html:67
+#: computes/templates/computes/balance.html:24
+#: computes/templates/computes/balance.html:33
 #: computes/templates/computes/hardware.html:25
 #: computes/templates/computes/hardware.html:35
 #: instances/templates/instances/services_all.html:4
@@ -6253,27 +6273,27 @@ msgstr "容量"
 msgid "Health"
 msgstr "健康状态"
 
-#: computes/templates/computes/balance.html:67
+#: computes/templates/computes/balance.html:33
 #: storages/templates/storage.html:13
 msgid "Degraded"
 msgstr "降级"
 
-#: computes/templates/computes/balance.html:68
+#: computes/templates/computes/balance.html:34
 #: instances/templates/choose_host.html:24
 #: instances/templates/instances/level_row.html:9 operations/jobs.py:473
-#: templates/fleet_context.html:20 templates/fleet_context.html:24
+#: templates/fleet_context.html:20 templates/fleet_context.html:25
 msgid "Maintenance"
 msgstr "维护"
 
-#: computes/templates/computes/balance.html:80
+#: computes/templates/computes/balance.html:46
 msgid "Reset exclusions"
 msgstr "重置排除项"
 
-#: computes/templates/computes/balance.html:82
+#: computes/templates/computes/balance.html:48
 msgid "Uncheck a VM to keep it on its current host."
 msgstr "取消勾选虚拟机可将其保留在当前主机上。"
 
-#: computes/templates/computes/balance.html:96 instances/forecast.py:593
+#: computes/templates/computes/balance.html:62 instances/forecast.py:593
 #: instances/templates/instances/snapshots_tab.html:19
 #: templates/forecast.html:12 templates/forecast.html:16
 #: templates/forecast.html:27 templates/forecast.html:30
@@ -6285,8 +6305,8 @@ msgstr "取消勾选虚拟机可将其保留在当前主机上。"
 msgid "Now"
 msgstr "现在"
 
-#: computes/templates/computes/balance.html:97
-#: computes/templates/computes/balance.html:100
+#: computes/templates/computes/balance.html:63
+#: computes/templates/computes/balance.html:66
 #: computes/templates/computes/capacity_vcpus.html:4
 #: instances/templates/instances/more_cells.html:2
 #: instances/templates/instances/usage_cells.html:4 templates/forecast.html:19
@@ -6296,33 +6316,33 @@ msgid "%(counter)s vCPU"
 msgid_plural "%(counter)s vCPUs"
 msgstr[0] "%(counter)s 个 vCPU"
 
-#: computes/templates/computes/balance.html:97
-#: computes/templates/computes/balance.html:100
+#: computes/templates/computes/balance.html:63
+#: computes/templates/computes/balance.html:66
 #: computes/templates/computes/capacity_vcpus.html:4
 #, python-format
 msgid "on %(counter)s CPU"
 msgid_plural "on %(counter)s CPUs"
 msgstr[0] "基于 %(counter)s 个 CPU"
 
-#: computes/templates/computes/balance.html:99
+#: computes/templates/computes/balance.html:65
 msgid "After"
 msgstr "之后"
 
-#: computes/templates/computes/balance.html:102
+#: computes/templates/computes/balance.html:68
 msgid "Memory now"
 msgstr "当前内存"
 
-#: computes/templates/computes/balance.html:102
+#: computes/templates/computes/balance.html:68
 msgid "Memory after"
 msgstr "迁移后内存"
 
-#: computes/templates/computes/balance.html:112
+#: computes/templates/computes/balance.html:78
 #, python-format
 msgid "Proposed migration (%(counter)s)"
 msgid_plural "Proposed migrations (%(counter)s)"
 msgstr[0] "建议的迁移（%(counter)s）"
 
-#: computes/templates/computes/balance.html:117 instances/export.py:69
+#: computes/templates/computes/balance.html:83 instances/export.py:69
 #: instances/templates/allinstances.html:97
 #: instances/templates/instances/snapshot_schedule.html:23
 #: instances/usage_report.py:309 instances/views/inventory.py:100
@@ -6336,26 +6356,26 @@ msgstr[0] "建议的迁移（%(counter)s）"
 msgid "VM"
 msgstr "虚拟机"
 
-#: computes/templates/computes/balance.html:121
+#: computes/templates/computes/balance.html:87
 msgid "Migration"
 msgstr "迁移"
 
-#: computes/templates/computes/balance.html:142
+#: computes/templates/computes/balance.html:108
 #: computes/templates/computes/bulk_migrate.html:102
 msgid "Migrations at once"
 msgstr "同时迁移数"
 
-#: computes/templates/computes/balance.html:146
+#: computes/templates/computes/balance.html:112
 #, python-format
 msgid "Migrate %(counter)s VM"
 msgid_plural "Migrate %(counter)s VMs"
 msgstr[0] "迁移 %(counter)s 台虚拟机"
 
-#: computes/templates/computes/balance.html:147
+#: computes/templates/computes/balance.html:113
 msgid "Migrate the VMs listed?"
 msgstr "迁移列出的虚拟机？"
 
-#: computes/templates/computes/balance.html:149
+#: computes/templates/computes/balance.html:115
 #: computes/templates/computes/bulk_migrate.html:35
 #: instances/remediation.py:115 templates/tuning.html:39
 msgid ""
@@ -6363,27 +6383,27 @@ msgid ""
 "in Settings, Jobs and history."
 msgstr "工作进程一次只运行一个任务：请在“设置”的“任务和历史”中将“同时运行的任务数”设为 2 或更大。"
 
-#: computes/templates/computes/balance.html:156
+#: computes/templates/computes/balance.html:122
 msgid ""
 "No migration recommendations. Balancing requires two available hosts in the "
 "same datacenter, customer and cluster."
 msgstr "暂无迁移建议。负载均衡需要同一数据中心、同一客户和同一集群中的两台可用主机。"
 
-#: computes/templates/computes/balance.html:160
+#: computes/templates/computes/balance.html:126
 #, python-format
 msgid "%(counter)s running VM cannot move now and is left out"
 msgid_plural "%(counter)s running VMs cannot move now and are left out"
 msgstr[0] "%(counter)s 台运行中的虚拟机目前无法迁移，已被排除"
 
-#: computes/templates/computes/balance.html:167
+#: computes/templates/computes/balance.html:133
 msgid "Compare the hosts' QEMU versions"
 msgstr "比较各主机的 QEMU 版本"
 
 #: computes/templates/computes/bulk_migrate.html:8
 #: computes/templates/computes/bulk_migrate.html:10
 #: computes/templates/computes/bulk_migrate.html:19
-#: computes/templates/computes/host_base.html:27
-#: computes/templates/computes/host_base.html:31
+#: computes/templates/computes/host_base.html:26
+#: computes/templates/computes/host_base.html:30
 #: computes/templates/computes/power.html:19 operations/said.py:15
 msgid "Put in maintenance"
 msgstr "进入维护"
@@ -6531,6 +6551,11 @@ msgid "%(stopped)s of the host's %(memory)s"
 msgstr "占主机 %(memory)s 中的 %(stopped)s"
 
 #: computes/templates/computes/capacity_memory.html:19
+#, python-format
+msgid "%%(kept)s kept for %%(group)s, %%(free)s free for others"
+msgstr "为 %%(group)s 保留 %%(kept)s，其他可用 %%(free)s"
+
+#: computes/templates/computes/capacity_memory.html:20
 #: computes/templates/computes/capacity_vcpus.html:18
 #, python-format
 msgid "%(running)s in running VMs"
@@ -6636,6 +6661,11 @@ msgstr "组名称"
 msgid "Room for the VMs"
 msgstr "虚拟机的空间"
 
+#: computes/templates/computes/cluster_new.html:42
+#: computes/templates/computes/cluster_new.html:43
+msgid "Automation"
+msgstr "自动化"
+
 #: computes/templates/computes/cluster_new.html:44 templates/placement.html:63
 msgid "New VM placement"
 msgstr "新虚拟机放置"
@@ -6652,7 +6682,7 @@ msgstr "以上内容以后都可以在集群的“可用性”和“均衡”页
 
 #: computes/templates/computes/cluster_new.html:51
 #: computes/templates/computes/cluster_new.html:52
-#: instances/templates/create_steps.html:16
+#: instances/templates/create_steps.html:11
 #: instances/templates/instances/wizard_controls.html:2
 #: instances/templates/instances/wizard_controls.html:3
 #: templates/attention_row.html:94 templates/attention_row.html:96
@@ -6692,7 +6722,7 @@ msgstr "创建集群"
 #: computes/templates/computes/diagnostics.html:3
 #: computes/templates/computes/diagnostics.html:4
 #: computes/templates/computes/diagnostics.html:5
-#: computes/templates/computes/host_base.html:19
+#: computes/templates/computes/host_base.html:37
 #: computes/templates/computes/live.html:8
 #: instances/templates/dashboard.html:10 templates/fleet_branch.html:24
 msgid "Diagnostics"
@@ -6715,7 +6745,7 @@ msgstr "资源历史"
 #: computes/templates/computes/host_nav.html:8
 #: computes/templates/computes/list.html:123 computes/templates/overview.html:9
 #: instances/forecast.py:33 instances/templates/dashboard.html:30
-#: instances/templates/instance.html:95
+#: instances/templates/instance.html:96
 #: instances/templates/instances/overview.html:2
 #: instances/templates/instances/overview_tab.html:48
 #: instances/templates/vm_busy.html:29 templates/fleet_context.html:4
@@ -6728,7 +6758,7 @@ msgstr "概览"
 msgid "Connection"
 msgstr "连接"
 
-#: computes/templates/computes/diagnostics.html:16 instances/services.py:226
+#: computes/templates/computes/diagnostics.html:16 instances/services.py:230
 #: instances/templates/allinstances.html:96
 #: interfaces/templates/interface.html:118 networks/templates/network.html:142
 #: networks/templates/network.html:198 networks/templates/network.html:363
@@ -6782,15 +6812,15 @@ msgstr "逻辑 CPU"
 #: computes/templates/computes/host_nav.html:15
 #: computes/templates/computes/host_nav.html:16
 #: computes/templates/overview.html:98 computes/templates/overview.html:101
-#: instances/forecast.py:32 instances/templates/instance.html:109
-#: instances/templates/instance.html:120
-#: instances/templates/instances/clone_tab.html:108
+#: instances/forecast.py:32 instances/templates/instance.html:110
+#: instances/templates/instance.html:121
+#: instances/templates/instances/clone_tab.html:109
 #: instances/templates/instances/migrate_plan.html:43
 #: instances/templates/instances/usage_report.html:24
 #: instances/templates/instances/usage_report_cells.html:3
 #: instances/usage_report.py:310 storages/templates/pool_browser.html:7
 #: storages/templates/storage.html:7 storages/templates/storage.html:13
-#: storages/templates/storages.html:5 templates/attention.html:48
+#: storages/templates/storages.html:5 templates/attention.html:49
 #: templates/fleet_branch.html:22 templates/fleet_branch.html:36
 #: templates/fleet_context.html:14 templates/resources.html:7
 msgid "Storage"
@@ -6798,7 +6828,7 @@ msgstr "存储"
 
 #: computes/templates/computes/diagnostics.html:37
 #: computes/templates/computes/live_sample.html:28
-#: instances/templates/create_instance_w2.html:305
+#: instances/templates/create_instance_w2.html:272
 msgid "Network interfaces"
 msgstr "网络接口"
 
@@ -7174,12 +7204,10 @@ msgid "New organization, site or cluster"
 msgstr "新建组织、站点或集群"
 
 #: computes/templates/computes/form.html:65
-#: instances/templates/create_instance_w2.html:235
-#: instances/templates/create_instance_w2.html:279
-#: instances/templates/create_instance_w2.html:314
-#: instances/templates/create_instance_w2.html:374
-#: instances/templates/create_instance_w2.html:379
-#: instances/templates/create_steps.html:15
+#: instances/templates/create_instance_w2.html:202
+#: instances/templates/create_instance_w2.html:246
+#: instances/templates/create_instance_w2.html:281
+#: instances/templates/create_instance_w2.html:391
 #: instances/templates/instances/settings_tab.html:69
 msgid "Advanced"
 msgstr "高级"
@@ -7412,27 +7440,27 @@ msgstr "与面板一致"
 msgid "Read-only"
 msgstr "只读"
 
-#: computes/templates/computes/host_base.html:23
+#: computes/templates/computes/host_base.html:22
 msgid ""
 "Allow new VMs and migrations on the host again? Its bulk migration goes on."
 msgstr "再次允许在此主机上创建新虚拟机和迁移虚拟机到它？其批量迁移将继续进行。"
 
-#: computes/templates/computes/host_base.html:23
+#: computes/templates/computes/host_base.html:22
 msgid "End maintenance? Any running bulk migration will continue."
 msgstr "要结束维护吗？正在运行的批量迁移将继续。"
 
-#: computes/templates/computes/host_base.html:23
+#: computes/templates/computes/host_base.html:22
 msgid "End maintenance"
 msgstr "结束维护"
 
-#: computes/templates/computes/host_base.html:31
+#: computes/templates/computes/host_base.html:30
 msgid ""
 "Put the host in maintenance? No new VM or migration comes to it, its VMs "
 "cannot be started there, and Balance leaves it out."
 msgstr "将主机置于维护状态？不会在其上创建新虚拟机，也不会迁移虚拟机到它，其虚拟机无法在其上启动，均衡也不包括它。"
 
-#: computes/templates/computes/host_base.html:34
-#: computes/templates/computes/host_base.html:40
+#: computes/templates/computes/host_base.html:33
+#: computes/templates/computes/host_base.html:38
 #: computes/templates/computes/power.html:3
 #: computes/templates/computes/power.html:4 computes/templates/overview.html:51
 #: instances/templates/instances/logs_tab.html:4
@@ -7444,25 +7472,23 @@ msgid "Power"
 msgstr "电源"
 
 #: computes/templates/computes/host_base.html:35
-#: computes/templates/computes/host_base.html:41
-#: computes/templates/computes/list.html:124
-#: computes/templates/overview.html:57 templates/attention_row.html:83
-msgid "Edit connection"
-msgstr "编辑连接"
-
-#: computes/templates/computes/host_base.html:36
-#: computes/templates/computes/host_base.html:42
-#: computes/templates/computes/list.html:126 computes/views.py:815
-msgid "Remove from panel"
-msgstr "从面板中移除"
-
-#: computes/templates/computes/host_base.html:38
 #: instances/templates/instance_actions.html:42
 #: interfaces/templates/interface.html:27 networks/templates/network.html:27
 #: networks/templates/network.html:161 storages/templates/storage.html:35
 #: storages/templates/storage.html:173
 msgid "More actions"
 msgstr "更多操作"
+
+#: computes/templates/computes/host_base.html:39
+#: computes/templates/computes/list.html:124
+#: computes/templates/overview.html:57 templates/attention_row.html:83
+msgid "Edit connection"
+msgstr "编辑连接"
+
+#: computes/templates/computes/host_base.html:41
+#: computes/templates/computes/list.html:126 computes/views.py:817
+msgid "Remove from panel"
+msgstr "从面板中移除"
 
 #: computes/templates/computes/host_nav.html:4
 msgid "Host sections"
@@ -7471,10 +7497,8 @@ msgstr "主机栏目"
 #: computes/templates/computes/host_nav.html:19
 #: computes/templates/computes/host_nav.html:20
 #: instances/templates/add_instance_network_block.html:18
-#: instances/templates/create_instance_w2.html:295
-#: instances/templates/create_instance_w2.html:297
-#: instances/templates/create_instance_w2.html:299
-#: instances/templates/create_steps.html:12
+#: instances/templates/create_instance_w2.html:264
+#: instances/templates/create_instance_w2.html:266
 #: instances/templates/instances/network_tab.html:97 networks/map.py:127
 #: networks/templates/network.html:12 networks/templates/networks.html:5
 #: templates/fleet_branch.html:23 templates/resources.html:4
@@ -7785,7 +7809,7 @@ msgid "Disk activity"
 msgstr "磁盘活动"
 
 #: computes/templates/computes/live_sample.html:37 instances/drift.py:15
-#: instances/templates/create_instance_w2.html:227
+#: instances/templates/create_instance_w2.html:194
 #: instances/templates/instances/edit_instance_volume.html:82
 #: interfaces/templates/create_iface_block.html:78
 #: interfaces/templates/interface.html:130 networks/templates/networks.html:22
@@ -7938,7 +7962,7 @@ msgid "Restart the host?"
 msgstr "重新启动主机？"
 
 #: computes/templates/computes/power.html:13
-#: instances/templates/instances/settings_tab.html:583 operations/week.py:80
+#: instances/templates/instances/settings_tab.html:589 operations/week.py:79
 #: templates/dock.html:23
 msgid "Restart"
 msgstr "重启"
@@ -7952,16 +7976,6 @@ msgid ""
 "Shut the host down? The panel has no BMC login for it, so someone must switch"
 " it on by hand."
 msgstr "关闭主机？面板没有它的 BMC 登录信息，因此必须有人手动开启。"
-
-#: computes/templates/computes/power.html:14 instances/jobs.py:1982
-#: instances/templates/instance_actions.html:29
-#: instances/templates/instances/power_tab.html:22
-#: instances/templates/instances/scheduled.html:12
-#: instances/templates/instances/scheduled.html:19
-#: instances/templates/instances/vm_list.html:77 logs/words.py:11
-#: operations/week.py:80 templates/dock.html:22
-msgid "Shut down"
-msgstr "关机"
 
 #: computes/templates/computes/power.html:18
 msgid "The panel only reads this host."
@@ -8016,6 +8030,270 @@ msgid ""
 "and login under Edit connection, Advanced."
 msgstr "有了主机的 BMC，面板也可以重新开启它：请在“编辑连接”的“高级”中填写其地址和登录信息。"
 
+#: computes/templates/computes/power_day.html:2
+msgid "now"
+msgstr "现在"
+
+#: computes/templates/computes/power_group.html:3
+#: computes/templates/computes/power_group.html:4
+#: computes/templates/computes/power_groups.html:13
+#: instances/templates/instances/settings_tab.html:500
+msgid "Power saving group"
+msgstr "节能组"
+
+#: computes/templates/computes/power_group.html:4
+#: computes/templates/computes/power_group.html:5
+#: computes/templates/computes/power_groups.html:9
+msgid "New power saving group"
+msgstr "新建节能组"
+
+#: computes/templates/computes/power_group.html:11
+#: computes/templates/computes/power_group.html:12
+msgid "What the VMs do at the quiet time"
+msgstr "虚拟机在静默时段做什么"
+
+#: computes/templates/computes/power_group.html:13
+msgid ""
+"They run on, live on fewer hosts, and come back afterwards. The hosts left "
+"empty are shut down."
+msgstr "它们继续运行，实时迁移到较少的主机上，之后再返回。空闲的主机将关机。"
+
+#: computes/templates/computes/power_group.html:13
+msgid "This needs a cluster of two hosts or more."
+msgstr "此功能需要至少两台主机的群集。"
+
+#: computes/templates/computes/power_group.html:14
+msgid ""
+"The guests are asked to shut down, and those that ran are started again "
+"afterwards. For test machines and the like."
+msgstr "请求客户机关机，之前在运行的之后会重新启动。适用于测试机等。"
+
+#: computes/templates/computes/power_group.html:15
+msgid "Quiet time"
+msgstr "静默时段"
+
+#: computes/templates/computes/power_group.html:17
+msgid "Until"
+msgstr "至"
+
+#: computes/templates/computes/power_group.html:19
+#: computes/templates/computes/power_groups.html:15
+msgid "On these evenings"
+msgstr "在这些晚上"
+
+#: computes/templates/computes/power_group.html:20
+msgid ""
+"The day it begins on. A quiet time that ends earlier than it begins ends the "
+"next day."
+msgstr "开始的日期。结束时间早于开始时间的静默时段在次日结束。"
+
+#: computes/templates/computes/power_group.html:23
+#: computes/templates/computes/redundancy_vms.html:3
+msgid "Only those I add"
+msgstr "仅我添加的"
+
+#: computes/templates/computes/power_group.html:23
+msgid "The others are never touched, and keep their hosts on"
+msgstr "其他虚拟机绝不受影响，并使其主机保持开机"
+
+#: computes/templates/computes/power_group.html:24
+msgid "All of the cluster"
+msgstr "集群中的全部"
+
+#: computes/templates/computes/power_group.html:24
+msgid "Except those in another group, and also VMs made later"
+msgstr "其他组中的除外，也包括以后创建的虚拟机"
+
+#: computes/templates/computes/power_group.html:25
+#, python-format
+msgid "in %(name)s now"
+msgstr "目前在 %(name)s 中"
+
+#: computes/templates/computes/power_group.html:25
+#: computes/templates/computes/redundancy_vms.html:5
+msgid "No virtual machines."
+msgstr "没有虚拟机。"
+
+#: computes/templates/computes/power_group.html:26
+msgid ""
+"A VM is in one group at a time: one that you add here leaves its other group."
+msgstr "一台虚拟机同一时间只在一个组中：在此添加的虚拟机会离开原来的组。"
+
+#: computes/templates/computes/power_group.html:27
+msgid "Remove this power saving group? What it has shut down is started again."
+msgstr "移除此节能组？它关闭的虚拟机将重新启动。"
+
+#: computes/templates/computes/power_group.html:27
+#: computes/templates/computes/redundancy_edit.html:22
+#: templates/fleet_branch.html:59
+msgid "Remove group"
+msgstr "移除组"
+
+#: computes/templates/computes/power_groups.html:3
+#: computes/templates/computes/power_groups.html:4 operations/week.py:93
+#: operations/week.py:174 templates/fleet_context.html:20
+#: templates/fleet_context.html:24
+msgid "Power saving"
+msgstr "节能"
+
+#: computes/templates/computes/power_groups.html:8
+#: instances/templates/instances/settings_tab.html:502
+msgid "Power saving groups"
+msgstr "节能组"
+
+#: computes/templates/computes/power_groups.html:8
+msgid ""
+"VMs with a quiet time: they move together then, or are shut down. A host left"
+" with nothing that has to run is shut down too."
+msgstr "有静默时段的虚拟机：届时集中到一起或关机。没有任何需要运行内容的主机也会关机。"
+
+#: computes/templates/computes/power_groups.html:11
+msgid "VMs are shut down"
+msgstr "虚拟机关机"
+
+#: computes/templates/computes/power_groups.html:11
+msgid "VMs move together"
+msgstr "虚拟机集中到一起"
+
+#: computes/templates/computes/power_groups.html:12
+#, python-format
+msgid "Quiet now, until %(time)s"
+msgstr "静默中，直到 %(time)s"
+
+#: computes/templates/computes/power_groups.html:15
+msgid "not"
+msgstr "否"
+
+#: computes/templates/computes/power_groups.html:16
+#: computes/templates/computes/redundancy_host.html:7
+#: instances/templates/allinstances_index_grouped.html:40
+#: instances/templates/instances/level_row.html:11
+#: instances/templates/instances/snapshot_schedules.html:14
+#: nwfilters/templates/nwfilters.html:46
+#: vmbackups/templates/vmbackups/policies.html:25
+#, python-format
+msgid "%(counter)s VM"
+msgid_plural "%(counter)s VMs"
+msgstr[0] "%(counter)s 台虚拟机"
+
+#: computes/templates/computes/power_groups.html:16
+msgid "all that are in no other group"
+msgstr "不在其他组中的全部虚拟机"
+
+#: computes/templates/computes/power_groups.html:16
+msgid "shut down"
+msgstr "已关机"
+
+#: computes/templates/computes/power_groups.html:17
+msgid "No VM is in the group yet. Add some under Edit."
+msgstr "组中还没有虚拟机。请在“编辑”中添加。"
+
+#: computes/templates/computes/power_groups.html:18
+msgid "No power saving group yet: every VM and every host stays on."
+msgstr "还没有节能组：所有虚拟机和主机都保持开机。"
+
+#: computes/templates/computes/power_groups.html:19
+#, python-format
+msgid ""
+"%(counter)s VM is in no group. It is never touched, so its host stays on "
+"while it runs."
+msgid_plural ""
+"%(counter)s VMs are in no group. They are never touched, so their hosts stay "
+"on while they run."
+msgstr[0] "%(counter)s 台虚拟机不在任何组中。它们绝不受影响，因此运行时其主机保持开机。"
+
+#: computes/templates/computes/power_groups.html:24
+#: computes/templates/computes/power_groups.html:25
+msgid "Hosts with nothing to run"
+msgstr "没有内容需要运行的主机"
+
+#: computes/templates/computes/power_groups.html:26
+msgid ""
+"The cluster has one host, which always stays on. Its VMs can still be shut "
+"down by a group."
+msgstr "集群只有一台主机，它始终开机。其虚拟机仍可由组关闭。"
+
+#: computes/templates/computes/power_groups.html:28
+msgid "At the quiet time"
+msgstr "在静默时段"
+
+#: computes/templates/computes/power_groups.html:28
+msgid "Stay on"
+msgstr "保持开机"
+
+#: computes/templates/computes/power_groups.html:29
+#: computes/templates/computes/power_saving.html:10
+msgid "Hosts that stay on"
+msgstr "保持开启的主机"
+
+#: computes/templates/computes/power_groups.html:29
+#, python-format
+msgid "%(counter)s at least"
+msgid_plural "%(counter)s at least"
+msgstr[0] "至少 %(counter)s 台"
+
+#: computes/templates/computes/power_groups.html:30
+msgid "Saved this month"
+msgstr "本月节省"
+
+#: computes/templates/computes/power_groups.html:31
+msgid "The last 12 months"
+msgstr "最近 12 个月"
+
+#: computes/templates/computes/power_groups.html:34
+msgid "The hosts stay on, so groups whose VMs move together do nothing."
+msgstr "主机保持开机，因此虚拟机集中的组不起作用。"
+
+#: computes/templates/computes/power_groups.html:35
+#: computes/templates/computes/power_saving.html:18
+msgid "Without a BMC address these hosts always stay on:"
+msgstr "没有 BMC 地址，这些主机始终保持开启："
+
+#: computes/templates/computes/power_groups.html:36
+msgid "Shut down now:"
+msgstr "当前已关闭："
+
+#: computes/templates/computes/power_groups.html:36
+msgid "Switch the hosts on now"
+msgstr "立即开启主机"
+
+#: computes/templates/computes/power_saving.html:9
+msgid "Shut down hosts with nothing to run"
+msgstr "关闭没有内容需要运行的主机"
+
+#: computes/templates/computes/power_saving.html:9
+msgid ""
+"When the quiet time of what belongs on a host is over, it is switched on "
+"through its BMC, and its VMs come back."
+msgstr "当属于某主机的虚拟机的静默时段结束时，会通过 BMC 开启该主机，其虚拟机随之返回。"
+
+#: computes/templates/computes/power_saving.html:12
+msgid "Watts of a host"
+msgstr "主机功率(瓦)"
+
+#: computes/templates/computes/power_saving.html:12
+msgid "Used where its sensors do not tell"
+msgstr "在传感器不提供时使用"
+
+#: computes/templates/computes/power_saving.html:13
+msgid "Price of a kWh"
+msgstr "每千瓦时价格"
+
+#: computes/templates/computes/power_saving.html:16
+#, python-format
+msgid ""
+"A host goes only when all VMs that run on it can move live and the others "
+"stay under 80%% of their memory. It is switched on earlier when they get "
+"full, or one of them fails."
+msgstr ""
+"仅当主机上运行的所有虚拟机都能实时迁移，且其他主机内存使用低于 80%% 时，该主机才会关机。当其他主机将满或其中一台出现故障时，会提前开机。"
+
+#: computes/templates/computes/power_saving.html:17
+msgid ""
+"While only one host is on, nothing takes its VMs if it fails. VMs that are "
+"shut off on a sleeping host are not backed up that night."
+msgstr "只有一台主机开启时，若其发生故障，没有主机能接管其虚拟机。休眠主机上已关闭的虚拟机当晚不会备份。"
+
 #: computes/templates/computes/redundancy.html:4
 #: templates/attention_row.html:33 templates/attention_row.html:85
 msgid "Redundancy groups"
@@ -8066,22 +8344,32 @@ msgstr[0] "%(counter)s 台虚拟机位于应待命的主机上。"
 msgid "Balance moves them home"
 msgstr "“均衡”会将它们迁回"
 
-#: computes/templates/computes/redundancy.html:16
+#: computes/templates/computes/redundancy.html:14
+msgid "VMs in the group"
+msgstr "组中的虚拟机"
+
+#: computes/templates/computes/redundancy.html:14
+#: computes/templates/computes/redundancy_vms.html:5
+msgctxt "machine"
+msgid "Off"
+msgstr "关机"
+
 #: computes/templates/computes/redundancy.html:17
+#: computes/templates/computes/redundancy.html:18
 #: computes/templates/computes/redundancy_others.html:4
 #: computes/templates/computes/redundancy_others.html:5
 msgid "Hosts in no group"
 msgstr "不在组中的主机"
 
-#: computes/templates/computes/redundancy.html:16
+#: computes/templates/computes/redundancy.html:17
 msgid "No redundancy group yet"
 msgstr "还没有冗余组"
 
-#: computes/templates/computes/redundancy.html:16
+#: computes/templates/computes/redundancy.html:17
 msgid "A group needs a second host"
 msgstr "一个组需要第二台主机"
 
-#: computes/templates/computes/redundancy.html:16
+#: computes/templates/computes/redundancy.html:17
 msgid "VMs here are not redundant"
 msgstr "此处的虚拟机不冗余"
 
@@ -8195,6 +8483,17 @@ msgstr "始终保留"
 msgid "As far as there is room"
 msgstr "有多少空间用多少"
 
+#: computes/templates/computes/redundancy_does.html:4
+#, python-format
+msgid "For %(counter)s more VM of %(size)s"
+msgid_plural "For about %(counter)s more VMs of %(size)s"
+msgstr[0] "还可容纳约 %(counter)s 台 %(size)s 的虚拟机"
+
+#: computes/templates/computes/redundancy_does.html:4
+#, python-format
+msgid "Not for another VM of %(size)s"
+msgstr "无法再容纳一台 %(size)s 的虚拟机"
+
 #: computes/templates/computes/redundancy_does.html:6
 #: vmbackups/templates/vmbackups/consistency.html:1
 msgid "Frozen"
@@ -8247,11 +8546,6 @@ msgid ""
 "is lost, they wait until it is back."
 msgstr "移除此冗余组？其虚拟机将不再冗余：如果主机丢失，它们会等待主机恢复。"
 
-#: computes/templates/computes/redundancy_edit.html:22
-#: templates/fleet_branch.html:59
-msgid "Remove group"
-msgstr "移除组"
-
 #: computes/templates/computes/redundancy_failover.html:2
 msgid "If only one host is lost, try the other hosts of its own side first"
 msgstr "如果只丢失一台主机，先尝试同侧的其他主机"
@@ -8277,20 +8571,14 @@ msgid "Does not answer"
 msgstr "无响应"
 
 #: computes/templates/computes/redundancy_host.html:7
-#: instances/templates/allinstances_index_grouped.html:40
-#: instances/templates/instances/level_row.html:11
-#: instances/templates/instances/snapshot_schedules.html:14
-#: nwfilters/templates/nwfilters.html:46
-#: vmbackups/templates/vmbackups/policies.html:25
-#, python-format
-msgid "%(counter)s VM"
-msgid_plural "%(counter)s VMs"
-msgstr[0] "%(counter)s 台虚拟机"
-
-#: computes/templates/computes/redundancy_host.html:7
 #, python-format
 msgid "%(count)s redundant"
 msgstr "%(count)s 台冗余"
+
+#: computes/templates/computes/redundancy_host.html:7
+#, python-format
+msgid "%(kept)s kept"
+msgstr "保留 %(kept)s"
 
 #: computes/templates/computes/redundancy_mode.html:3 instances/forecast.py:552
 #: instances/forecast.py:557 instances/forecast.py:583
@@ -8360,25 +8648,12 @@ msgid ""
 msgstr "主机可以填满。一台丢失时，放不下的虚拟机按启动顺序等待。"
 
 #: computes/templates/computes/redundancy_vms.html:3
-msgid "Only those I add"
-msgstr "仅我添加的"
-
-#: computes/templates/computes/redundancy_vms.html:3
 msgid "The others wait until their host is back"
 msgstr "其他虚拟机等待其主机恢复"
 
 #: computes/templates/computes/redundancy_vms.html:4
 msgid "Also VMs made or moved there later"
 msgstr "也包括以后在那里创建或迁入的虚拟机"
-
-#: computes/templates/computes/redundancy_vms.html:5
-msgctxt "machine"
-msgid "Off"
-msgstr "关机"
-
-#: computes/templates/computes/redundancy_vms.html:5
-msgid "No virtual machines."
-msgstr "没有虚拟机。"
 
 #: computes/templates/computes/redundancy_vms.html:6
 msgid ""
@@ -8820,6 +9095,11 @@ msgid "Updated at %%(time)s."
 msgstr "更新于 %%(time)s。"
 
 #: computes/templates/overview.html:137
+msgid ""
+"The host has not given a reading yet. The panel asks again every 5 seconds."
+msgstr "主机尚未提供读数。面板每 5 秒再次询问。"
+
+#: computes/templates/overview.html:137
 #, python-format
 msgid "Not updated since %%(time)s: the host did not answer."
 msgstr "自 %%(time)s 起未更新：主机没有响应。"
@@ -8923,43 +9203,43 @@ msgstr "网络过滤器 %(names)s 的规则不同"
 msgid "no secret %(names)s"
 msgstr "没有密钥 %(names)s"
 
-#: computes/views.py:558
+#: computes/views.py:559
 #, python-format
 msgid "To be kept apart from %(names)s there"
 msgstr "在那里应与 %(names)s 分开"
 
-#: computes/views.py:584
+#: computes/views.py:585
 msgid "No other host has room for it"
 msgstr "没有其他主机能容纳它"
 
-#: computes/views.py:586
+#: computes/views.py:587
 msgid "Beside a VM it is to be kept apart from: no other host takes it"
 msgstr "与应分开的虚拟机在一起：没有其他主机可接收"
 
-#: computes/views.py:619
+#: computes/views.py:608
 msgid "Cluster automation settings saved."
 msgstr "集群自动化设置已保存。"
 
-#: computes/views.py:713
+#: computes/views.py:715
 msgid "SSH and libvirt connected. No changes were saved."
 msgstr "SSH 和 libvirt 连接成功。未保存任何更改。"
 
-#: computes/views.py:721
+#: computes/views.py:723
 #, python-format
 msgid "The host was saved, but the panel cannot connect to it: %(error)s"
 msgstr "主机已保存，但面板无法连接到它：%(error)s"
 
-#: computes/views.py:809
+#: computes/views.py:811
 #, python-format
 msgid "Host %(host)s removed from the panel"
 msgstr "主机 %(host)s 已从面板中移除"
 
-#: computes/views.py:816
+#: computes/views.py:818
 #, python-format
 msgid "Remove %(host)s from the panel?"
 msgstr "从面板中移除 %(host)s？"
 
-#: computes/views.py:817
+#: computes/views.py:819
 #, python-format
 msgid ""
 "Its VMs keep running on the host and leave the panel. Their owners are kept "
@@ -9014,7 +9294,7 @@ msgstr "全屏"
 
 #: console/templates/console-menu.html:61
 #: console/templates/console-menu.html:65 instances/forms.py:207
-#: instances/models.py:347 instances/templates/create_instance_w2.html:347
+#: instances/models.py:348 instances/templates/create_instance_w2.html:314
 #: instances/templates/instances/disk_devices.html:31
 msgid "CD-ROM"
 msgstr "CD-ROM"
@@ -9072,10 +9352,10 @@ msgstr "缩放"
 #: console/templates/console-vnc.html:29 instances/drift.py:41
 #: instances/fixes.py:188 instances/fixes.py:192
 #: instances/templates/add_instance_network_block.html:41
-#: instances/templates/create_instance_w2.html:328
-#: instances/templates/create_instance_w2.html:349
-#: instances/templates/create_instance_w2.html:359
-#: instances/templates/create_instance_w2.html:407
+#: instances/templates/create_instance_w2.html:295
+#: instances/templates/create_instance_w2.html:316
+#: instances/templates/create_instance_w2.html:326
+#: instances/templates/create_instance_w2.html:419
 #: instances/templates/instances/disk_devices.html:58
 #: instances/templates/instances/disk_devices.html:148
 #: instances/templates/instances/logs_tab.html:10
@@ -9473,8 +9753,8 @@ msgstr "已到最后一天"
 
 #: instances/attention.py:51 instances/fixes.py:140 instances/fixes.py:188
 #: instances/forms.py:205 instances/rules.py:219
-#: instances/templates/create_instance_w2.html:417
-#: instances/templates/instances/settings_tab.html:560
+#: instances/templates/create_instance_w2.html:429
+#: instances/templates/instances/settings_tab.html:566
 msgid "Guest agent"
 msgstr "客户机代理"
 
@@ -9496,7 +9776,7 @@ msgstr "运行时使用的设置与已保存的不同"
 
 #: instances/attention.py:127
 #: instances/templates/instances/notifications.html:71
-#: molnheim/common_tags.py:248 templates/attention_row.html:51
+#: molnheim/common_tags.py:254 templates/attention_row.html:51
 #: templates/fleet_tree.html:46
 msgid "Guest agent channel missing"
 msgstr "缺少客户机代理通道"
@@ -9504,7 +9784,7 @@ msgstr "缺少客户机代理通道"
 #: instances/attention.py:127 instances/rules.py:439
 #: instances/templates/instances/notifications.html:71
 #: instances/templates/instances/overview_summary.html:11
-#: molnheim/common_tags.py:248 templates/attention_row.html:51
+#: molnheim/common_tags.py:254 templates/attention_row.html:51
 #: templates/fleet_tree.html:46
 msgid "Guest agent not connected"
 msgstr "客户机代理未连接"
@@ -9636,7 +9916,7 @@ msgstr "Hyper-V 功能"
 
 #: instances/drift.py:13 instances/fixes.py:157 instances/fixes.py:163
 #: instances/rules.py:253 instances/rules.py:348
-#: instances/templates/instances/settings_tab.html:539
+#: instances/templates/instances/settings_tab.html:545
 msgid "Display adapter"
 msgstr "显示适配器"
 
@@ -9778,7 +10058,7 @@ msgstr "运行起始时间"
 msgid "Needed until"
 msgstr "需要到"
 
-#: instances/export.py:72 instances/models.py:978 operations/views.py:87
+#: instances/export.py:72 instances/models.py:980 operations/views.py:87
 #: templates/panel_backup.html:20 vmbackups/models.py:132
 #: vmbackups/models.py:276 vmbackups/templates/vmbackups/policy.html:57
 msgid "Running"
@@ -9967,12 +10247,6 @@ msgid ""
 " support them."
 msgstr "Windows 读取时钟和等待繁忙 vCPU 时占用的 CPU 更少。KVM 主机支持这些功能。"
 
-#: instances/fixes.py:149 instances/states.py:17
-#: interfaces/templates/create_iface_block.html:58
-#: interfaces/templates/interface.html:92 networks/templates/network.html:104
-msgid "Off"
-msgstr "关机"
-
 #: instances/fixes.py:157
 msgid "This host has no other display adapter to change to."
 msgstr "此主机没有其他可更换的显卡。"
@@ -10065,8 +10339,6 @@ msgid "Drive %(dev)s"
 msgstr "驱动器 %(dev)s"
 
 #: instances/fixes.py:241 instances/fixes.py:243
-#: instances/templates/create_instance_w2.html:343
-#: instances/templates/create_steps.html:13
 #: storages/templates/shared_pools.html:12
 msgid "Media"
 msgstr "介质"
@@ -10146,8 +10418,8 @@ msgid "Processors"
 msgstr "处理器"
 
 #: instances/forecast.py:32 instances/forecast.py:272 instances/own_vm.py:86
-#: instances/templates/instance.html:124
-#: instances/templates/instances/clone_tab.html:86
+#: instances/templates/instance.html:125
+#: instances/templates/instances/clone_tab.html:87
 #: instances/templates/instances/migrate_plan.html:30
 #: instances/templates/instances/overview_tab.html:27
 #: instances/templates/instances/overview_tab.html:58
@@ -10317,72 +10589,69 @@ msgstr "该值必须大于或等于 1 MB。"
 msgid "Choose a size in whole MB up to 99999999 GB."
 msgstr "请选择以整数 MB 计的大小，最大 99999999 GB。"
 
-#: instances/forms.py:168 instances/templates/create_instance_w2.html:113
+#: instances/forms.py:168 instances/templates/create_instance_w2.html:351
 #: instances/templates/instances/settings_tab.html:159
 msgid "TPM 2.0"
 msgstr "TPM 2.0"
 
 #: instances/forms.py:174 instances/own_vm.py:81 instances/rules.py:199
-#: instances/templates/create_instance_w2.html:49
+#: instances/templates/create_instance_w2.html:51
 #: instances/templates/instances/overview_summary.html:17
 #: instances/vmware.py:338
 msgid "Operating system"
 msgstr "操作系统"
 
-#: instances/forms.py:175 instances/templates/create_instance_w2.html:80
+#: instances/forms.py:175
 msgid "Current RAM"
 msgstr "当前内存"
 
-#: instances/forms.py:176 instances/templates/create_instance_w2.html:91
+#: instances/forms.py:176
 msgid "Maximum RAM"
 msgstr "最大内存"
 
-#: instances/forms.py:184 instances/templates/create_instance_w2.html:93
-#: vrtManager/create.py:124
+#: instances/forms.py:184 vrtManager/create.py:124
 msgid "Maximum RAM must be at least current RAM."
 msgstr "最大内存不得小于当前内存。"
 
-#: instances/forms.py:194 instances/templates/create_instance_w2.html:298
+#: instances/forms.py:194 instances/templates/create_instance_w2.html:265
 msgid "Add networks"
 msgstr "添加网络"
 
-#: instances/forms.py:195 instances/templates/create_instance_w2.html:326
-#: instances/templates/create_instance_w2.html:327
+#: instances/forms.py:195 instances/templates/create_instance_w2.html:293
+#: instances/templates/create_instance_w2.html:294
 #: nwfilters/templates/nwfilter.html:6
 msgid "Network filter"
 msgstr "网络过滤器"
 
-#: instances/forms.py:196 instances/templates/create_instance_w2.html:317
-#: instances/templates/create_instance_w2.html:318
+#: instances/forms.py:196 instances/templates/create_instance_w2.html:284
+#: instances/templates/create_instance_w2.html:285
 msgid "NIC type"
 msgstr "网卡类型"
 
-#: instances/forms.py:198 instances/templates/create_instance_w2.html:258
+#: instances/forms.py:198 instances/templates/create_instance_w2.html:225
 msgid "Template volume"
 msgstr "模板卷"
 
-#: instances/forms.py:199 instances/templates/create_instance_w2.html:251
+#: instances/forms.py:199 instances/templates/create_instance_w2.html:218
 msgid "Template pool"
 msgstr "模板存储池"
 
-#: instances/forms.py:200 instances/templates/create_instance_w2.html:209
-#: instances/templates/create_instance_w2.html:210
+#: instances/forms.py:200 instances/templates/create_instance_w2.html:176
+#: instances/templates/create_instance_w2.html:177
 #: storages/templates/storage.html:114 storages/templates/storages.html:22
 #: storages/templates/storages.html:35
 msgid "Volumes"
 msgstr "卷"
 
-#: instances/forms.py:201 instances/templates/create_instance_w2.html:236
-#: instances/templates/create_instance_w2.html:237
-#: instances/templates/create_instance_w2.html:282
+#: instances/forms.py:201 instances/templates/create_instance_w2.html:203
+#: instances/templates/create_instance_w2.html:204
+#: instances/templates/create_instance_w2.html:249
 msgid "Disk cache mode"
 msgstr "磁盘缓存模式"
 
 #: instances/forms.py:202 instances/templates/add_instance_volume.html:44
-#: instances/templates/create_instance_w2.html:61
-#: instances/templates/create_instance_w2.html:63
-#: instances/templates/create_instance_w2.html:173
-#: instances/templates/create_steps.html:10
+#: instances/templates/create_instance_w2.html:65
+#: instances/templates/create_instance_w2.html:140
 #: instances/templates/instances/clone_tab.html:54
 #: instances/templates/instances/clone_tab.html:56
 #: instances/templates/instances/more_heads.html:2
@@ -10398,46 +10667,46 @@ msgid "Size"
 msgstr "大小"
 
 #: instances/forms.py:203 instances/templates/add_instance_volume.html:61
-#: instances/templates/create_instance_w2.html:186
-#: instances/templates/create_instance_w2.html:274 storages/forms.py:126
+#: instances/templates/create_instance_w2.html:153
+#: instances/templates/create_instance_w2.html:241 storages/forms.py:126
 #: storages/forms.py:146 storages/templates/storage.html:225
 msgid "Preallocate metadata (qcow2)"
 msgstr "预分配元数据（qcow2）"
 
-#: instances/forms.py:204 instances/templates/create_instance_w2.html:450
+#: instances/forms.py:204 instances/templates/create_instance_w2.html:462
 msgid "VirtIO devices"
 msgstr "VirtIO 设备"
 
-#: instances/forms.py:206 instances/templates/create_instance_w2.html:312
+#: instances/forms.py:206 instances/templates/create_instance_w2.html:279
 msgid "MAC address"
 msgstr "MAC 地址"
 
-#: instances/forms.py:208 instances/templates/create_instance_w2.html:215
+#: instances/forms.py:208 instances/templates/create_instance_w2.html:182
 msgid "Import method"
 msgstr "导入方式"
 
-#: instances/forms.py:209 instances/templates/create_instance_w2.html:435
+#: instances/forms.py:209 instances/templates/create_instance_w2.html:447
 msgid "Cloud-init hostname"
 msgstr "Cloud-init 主机名"
 
-#: instances/forms.py:210 instances/templates/create_instance_w2.html:438
+#: instances/forms.py:210 instances/templates/create_instance_w2.html:450
 msgid "SSH public key"
 msgstr "SSH 公钥"
 
-#: instances/forms.py:211 instances/templates/create_instance_w2.html:426
+#: instances/forms.py:211 instances/templates/create_instance_w2.html:438
 msgid "Cloud-init template"
 msgstr "Cloud-init 模板"
 
-#: instances/forms.py:212 instances/templates/create_instance_w2.html:421
+#: instances/forms.py:212 instances/templates/create_instance_w2.html:433
 msgid "Cloud-init seed"
 msgstr "cloud-init 种子"
 
-#: instances/forms.py:214 instances/templates/create_instance_w2.html:386
+#: instances/forms.py:214 instances/templates/create_instance_w2.html:398
 #: vrtManager/nodedevs.py:30
 msgid "Video"
 msgstr "显卡"
 
-#: instances/forms.py:215 instances/templates/create_instance_w2.html:396
+#: instances/forms.py:215 instances/templates/create_instance_w2.html:408
 msgid "Console access"
 msgstr "控制台访问"
 
@@ -10905,7 +11174,7 @@ msgid "Create VM"
 msgstr "创建虚拟机"
 
 #: instances/jobs.py:1108 instances/jobs.py:1206 instances/jobs.py:1756
-#: instances/views/creation.py:80
+#: instances/views/creation.py:86
 msgid "A virtual machine with this name already exists"
 msgstr "同名虚拟机已存在"
 
@@ -11108,7 +11377,7 @@ msgstr "未对虚拟机执行电源操作"
 #: instances/templates/instances/scheduled.html:19
 #: instances/templates/instances/vm_list.html:75
 #: interfaces/templates/interface.html:23 networks/templates/network.html:23
-#: networks/templates/networks.html:43 operations/week.py:80
+#: networks/templates/networks.html:43 operations/week.py:79
 #: storages/templates/storage.html:20 storages/templates/storage.html:31
 #: storages/templates/storages.html:42 templates/dock.html:21
 #: templates/fleet_branch.html:79
@@ -11148,7 +11417,7 @@ msgstr "重启未完成：请检查虚拟机是否正在运行"
 #: instances/jobs.py:2085 instances/templates/instance_actions.html:53
 #: instances/templates/instances/power_tab.html:42
 #: instances/templates/instances/vm_list.html:79 logs/words.py:12
-#: operations/week.py:80
+#: operations/week.py:79
 msgid "Force off"
 msgstr "强制关闭"
 
@@ -11294,46 +11563,46 @@ msgstr "是否为模板"
 msgid "protected"
 msgstr "受保护"
 
-#: instances/models.py:72
+#: instances/models.py:73
 msgid "created"
 msgstr "创建时间"
 
-#: instances/models.py:73
+#: instances/models.py:74
 msgid "drbd"
 msgstr "drbd"
 
-#: instances/models.py:349
+#: instances/models.py:350
 msgid "NIC"
 msgstr "网卡"
 
-#: instances/models.py:494
+#: instances/models.py:495
 msgid "Could not verify the VM disks for external snapshots."
 msgstr "无法检查虚拟机磁盘是否支持外部快照。"
 
-#: instances/models.py:736
+#: instances/models.py:738
 msgid "Can access console without password"
 msgstr "可无密码访问控制台"
 
-#: instances/models.py:978 virtsecrets/templates/secrets.html:28
+#: instances/models.py:980 virtsecrets/templates/secrets.html:28
 msgid "Kept"
 msgstr "保存位置"
 
-#: instances/models.py:978 instances/templates/instances/vm_list.html:65
+#: instances/models.py:980 instances/templates/instances/vm_list.html:65
 #: vmbackups/models.py:132 vmbackups/models.py:276
 #: vmbackups/templates/vmbackups/policy.html:56
 msgid "Skipped"
 msgstr "已跳过"
 
-#: instances/models.py:978 instances/templates/instances/wastebasket.html:11
+#: instances/models.py:980 instances/templates/instances/wastebasket.html:11
 #: instances/templates/instances/wastebasket.html:16 operations/said.py:13
 msgid "Deleted"
 msgstr "已删除"
 
-#: instances/models.py:1082
+#: instances/models.py:1084
 msgid "Web page"
 msgstr "网页"
 
-#: instances/models.py:1082
+#: instances/models.py:1084
 msgid "Certificate"
 msgstr "证书"
 
@@ -12161,56 +12430,56 @@ msgstr "响应正常。"
 msgid "The certificate of %(service)s on %(vm)s ends soon"
 msgstr "%(vm)s 上 %(service)s 的证书即将到期"
 
-#: instances/services.py:226
+#: instances/services.py:230
 msgid "Check"
 msgstr "检查"
 
-#: instances/services.py:226
+#: instances/services.py:230
 msgid "The page has this text"
 msgstr "页面包含此文字"
 
-#: instances/services.py:227
+#: instances/services.py:231
 msgid "Host name or address"
 msgstr "主机名或地址"
 
-#: instances/services.py:228
+#: instances/services.py:232
 msgid "Tell this many days before the certificate ends"
 msgstr "证书到期前多少天通知"
 
-#: instances/services.py:228
+#: instances/services.py:232
 msgid "Try every (minutes)"
 msgstr "检查间隔(分钟)"
 
-#: instances/services.py:229
+#: instances/services.py:233
 msgid "Tell after failures in a row"
 msgstr "连续失败多少次后通知"
 
-#: instances/services.py:230
+#: instances/services.py:234
 msgid "Optional. Without it, any answer from 200 to 399 is good."
 msgstr "可选。不填时,200 到 399 的任何响应都算正常。"
 
-#: instances/services.py:230
+#: instances/services.py:234
 msgid "As the panel reaches it, not the name inside the guest alone."
 msgstr "面板访问它时使用的地址,而不只是客户机内的名称。"
 
-#: instances/services.py:231
+#: instances/services.py:235
 msgid "Turn it off only for a certificate of its own making."
 msgstr "仅对自签名证书关闭。"
 
-#: instances/services.py:246
+#: instances/services.py:250
 #, python-format
 msgid "A number from 1 to %(most)s"
 msgstr "1 到 %(most)s 之间的数字"
 
-#: instances/services.py:255 storages/jobs.py:170
+#: instances/services.py:259 storages/jobs.py:170
 msgid "Give an http or https address"
 msgstr "请提供 http 或 https 地址"
 
-#: instances/services.py:293
+#: instances/services.py:297
 msgid "Service check saved."
 msgstr "服务检查已保存。"
 
-#: instances/services.py:308
+#: instances/services.py:312
 msgid "Service check deleted."
 msgstr "服务检查已删除。"
 
@@ -12424,7 +12693,7 @@ msgstr "添加 CD-ROM 表单"
 
 #: instances/templates/add_instance_cdrom.html:15
 #: instances/templates/add_instance_volume.html:90
-#: instances/templates/create_instance_w2.html:230
+#: instances/templates/create_instance_w2.html:197
 #: instances/templates/instances/edit_instance_volume.html:83
 #: instances/templates/instances/edit_instance_volume.html:88
 msgid "Bus"
@@ -12518,7 +12787,7 @@ msgstr "所有非管理员用户都已是所有者。"
 #: instances/templates/add_instance_volume.html:5
 #: instances/templates/add_instance_volume.html:14
 #: instances/templates/add_instance_volume.html:109
-#: instances/templates/create_instance_w2.html:194
+#: instances/templates/create_instance_w2.html:161
 #: instances/templates/instances/own_hardware_tab.html:20
 msgid "Add disk"
 msgstr "添加磁盘"
@@ -12528,13 +12797,13 @@ msgid "Add disk form"
 msgstr "添加磁盘表单"
 
 #: instances/templates/add_instance_volume.html:19
-#: instances/templates/create_instance_w2.html:147
+#: instances/templates/create_instance_w2.html:114
 msgid "Disk source"
 msgstr "磁盘来源"
 
 #: instances/templates/add_instance_volume.html:21
-#: instances/templates/create_instance_w2.html:161
-#: instances/views/creation.py:119
+#: instances/templates/create_instance_w2.html:128
+#: instances/views/creation.py:125
 msgid "New disk"
 msgstr "新磁盘"
 
@@ -12551,7 +12820,7 @@ msgid "A volume already in a pool of the host."
 msgstr "主机存储池中已有的卷。"
 
 #: instances/templates/add_instance_volume.html:41
-#: instances/templates/create_instance_w2.html:45 storages/forms.py:119
+#: instances/templates/create_instance_w2.html:47 storages/forms.py:119
 #: storages/templates/storage.html:210
 msgid "Letters, digits, dot, dash and underscore."
 msgstr "字母、数字、点、短横线和下划线。"
@@ -12785,6 +13054,7 @@ msgid "Other ways to make a VM"
 msgstr "创建虚拟机的其他方式"
 
 #: instances/templates/create_inst_block.html:5
+#: instances/templates/create_instance_w2.html:26
 #: instances/templates/instances/import_vm.html:3
 #: instances/templates/instances/import_vm.html:4
 msgid "Import from VMware"
@@ -12792,7 +13062,6 @@ msgstr "从 VMware 导入"
 
 #: instances/templates/create_instance_w1.html:6
 #: instances/templates/create_instance_w1.html:32
-#: instances/templates/create_steps.html:7
 #: instances/templates/instances/migrate_plan.html:11
 msgid "Machine"
 msgstr "机器"
@@ -12829,197 +13098,221 @@ msgstr "从 XML 创建虚拟机"
 msgid "Domain XML"
 msgstr "域 XML"
 
-#: instances/templates/create_instance_w2.html:28
+#: instances/templates/create_instance_w2.html:26
+msgid "Another machine type, a template or XML"
+msgstr "其他机器类型、模板或 XML"
+
+#: instances/templates/create_instance_w2.html:29
 msgid "Create virtual machine"
 msgstr "创建虚拟机"
 
-#: instances/templates/create_instance_w2.html:32
+#: instances/templates/create_instance_w2.html:33
 msgid "Add volume"
 msgstr "添加卷"
 
-#: instances/templates/create_instance_w2.html:32
+#: instances/templates/create_instance_w2.html:33
 #: networks/templates/networks.html:14
 msgid "Add network"
 msgstr "添加网络"
 
-#: instances/templates/create_instance_w2.html:55
+#: instances/templates/create_instance_w2.html:38
+#: instances/templates/create_steps.html:8
+msgid "Name and size"
+msgstr "名称和大小"
+
+#: instances/templates/create_instance_w2.html:57
 msgid ""
 "Local-time clock. If you use VirtIO devices, have the Windows VirtIO drivers "
 "ready."
 msgstr "本地时间时钟。如果使用 VirtIO 设备，请准备好 Windows VirtIO 驱动程序。"
 
-#: instances/templates/create_instance_w2.html:55
-msgid "UTC clock. Choose installation media in the media step."
-msgstr "UTC 时钟。请在介质步骤中选择安装介质。"
+#: instances/templates/create_instance_w2.html:57
+msgid "UTC clock. Choose installation media in the next step."
+msgstr "UTC 时钟。请在下一步选择安装介质。"
 
-#: instances/templates/create_instance_w2.html:66
+#: instances/templates/create_instance_w2.html:68
 msgid "Presets"
 msgstr "预设"
 
-#: instances/templates/create_instance_w2.html:84
-msgid "Current RAM unit"
-msgstr "当前内存单位"
+#: instances/templates/create_instance_w2.html:86
+msgid "Current memory unit"
+msgstr "内存单位"
 
-#: instances/templates/create_instance_w2.html:87
-#: instances/templates/create_instance_w2.html:180
-msgid "1 GB = 1,024 MB · 1 TB = 1,024 GB"
-msgstr "1 GB = 1,024 MB · 1 TB = 1,024 GB"
+#: instances/templates/create_instance_w2.html:93
+msgid "Maximum memory"
+msgstr "最大内存"
 
 #: instances/templates/create_instance_w2.html:95
-msgid "Maximum RAM unit"
+msgid "The maximum must be at least the memory."
+msgstr "最大值不得小于内存。"
+
+#: instances/templates/create_instance_w2.html:97
+msgid "Maximum memory unit"
 msgstr "最大内存单位"
 
-#: instances/templates/create_instance_w2.html:98
+#: instances/templates/create_instance_w2.html:100
 msgid "Upper limit for this VM."
 msgstr "此虚拟机的上限。"
 
-#: instances/templates/create_instance_w2.html:114
-msgid "Windows 11 needs it, with UEFI Secure Boot"
-msgstr "Windows 11 需要它，并需 UEFI 安全启动"
+#: instances/templates/create_instance_w2.html:109
+#: instances/templates/create_steps.html:9
+msgid "Disk and network"
+msgstr "磁盘和网络"
 
-#: instances/templates/create_instance_w2.html:126
-msgid "Custom CPU models"
-msgstr "自定义 CPU 型号"
-
-#: instances/templates/create_instance_w2.html:177
+#: instances/templates/create_instance_w2.html:144
 msgid "Size unit"
 msgstr "大小单位"
 
-#: instances/templates/create_instance_w2.html:191
+#: instances/templates/create_instance_w2.html:158
 msgid "Enter a positive size in whole MB, up to 99999999 GB."
 msgstr "请输入以整数 MB 计的正数大小，最大 99999999 GB。"
 
-#: instances/templates/create_instance_w2.html:191
+#: instances/templates/create_instance_w2.html:158
 msgid "Additional disk"
 msgstr "附加磁盘"
 
-#: instances/templates/create_instance_w2.html:198
+#: instances/templates/create_instance_w2.html:165
 msgid "Existing volumes"
 msgstr "已有卷"
 
-#: instances/templates/create_instance_w2.html:204
-#: instances/templates/create_instance_w2.html:253
+#: instances/templates/create_instance_w2.html:171
+#: instances/templates/create_instance_w2.html:220
 msgid "Select pool"
 msgstr "选择存储池"
 
-#: instances/templates/create_instance_w2.html:217
+#: instances/templates/create_instance_w2.html:184
 msgid "Attach original volumes in place"
 msgstr "就地挂接原始卷"
 
-#: instances/templates/create_instance_w2.html:218
+#: instances/templates/create_instance_w2.html:185
 msgid "Copy disks into"
 msgstr "将磁盘复制到"
 
-#: instances/templates/create_instance_w2.html:220
+#: instances/templates/create_instance_w2.html:187
 msgid ""
 "In place, the VM writes directly to the original disks. Copying leaves the "
 "originals untouched. Choose unused disks in boot order."
 msgstr "就地挂接时，虚拟机会直接写入原始磁盘；复制则不会改动原始磁盘。请按启动顺序选择未使用的磁盘。"
 
-#: instances/templates/create_instance_w2.html:223
+#: instances/templates/create_instance_w2.html:190
 msgid "Chosen volumes"
 msgstr "已选卷"
 
-#: instances/templates/create_instance_w2.html:248
-#: instances/views/creation.py:121
+#: instances/templates/create_instance_w2.html:215
+#: instances/views/creation.py:127
 msgid "Clone from template"
 msgstr "从模板克隆"
 
-#: instances/templates/create_instance_w2.html:263
+#: instances/templates/create_instance_w2.html:230
 msgid "Copy into pool"
 msgstr "复制到存储池"
 
-#: instances/templates/create_instance_w2.html:344
-#: instances/templates/create_instance_w2.html:357
+#: instances/templates/create_instance_w2.html:311
+#: instances/templates/create_instance_w2.html:324
 msgid "Installation media"
 msgstr "安装介质"
 
-#: instances/templates/create_instance_w2.html:361
+#: instances/templates/create_instance_w2.html:328
 msgid "No ISO files found in the media pool."
 msgstr "介质池中未找到 ISO 文件。"
 
-#: instances/templates/create_instance_w2.html:361
+#: instances/templates/create_instance_w2.html:328
 msgid "Could not load installation media. Check the media pool."
 msgstr "无法加载安装介质。请检查介质池。"
 
-#: instances/templates/create_instance_w2.html:362
+#: instances/templates/create_instance_w2.html:329
 msgid "Loading ISO files…"
 msgstr "正在加载 ISO 文件…"
 
-#: instances/templates/create_instance_w2.html:362
+#: instances/templates/create_instance_w2.html:329
 msgid "The cluster media pool is unavailable on this host."
 msgstr "集群介质池在此主机上不可用。"
 
-#: instances/templates/create_instance_w2.html:362
+#: instances/templates/create_instance_w2.html:329
 msgid "Set a media pool in Cluster Storage to use ISO files."
 msgstr "要使用 ISO 文件，请在集群存储中设置介质池。"
 
-#: instances/templates/create_instance_w2.html:367
-#: instances/templates/create_instance_w2.html:368
-#: instances/templates/create_steps.html:14
+#: instances/templates/create_instance_w2.html:335
+#: instances/templates/create_steps.html:10
+msgid "Options"
+msgstr "选项"
+
+#: instances/templates/create_instance_w2.html:337
+msgid "Processor and firmware"
+msgstr "处理器和固件"
+
+#: instances/templates/create_instance_w2.html:352
+msgid "Windows 11 needs it, with UEFI Secure Boot"
+msgstr "Windows 11 需要它，并需 UEFI 安全启动"
+
+#: instances/templates/create_instance_w2.html:364
+msgid "Custom CPU models"
+msgstr "自定义 CPU 型号"
+
+#: instances/templates/create_instance_w2.html:380
 #: instances/templates/instances/settings_tab.html:64
 msgid "Host devices"
 msgstr "主机设备"
 
-#: instances/templates/create_instance_w2.html:369
+#: instances/templates/create_instance_w2.html:381
 #: instances/templates/instances/settings_tab.html:187
 msgid ""
 "Devices of the host given to the VM. The VM starts only on a host that has "
 "them; it is not migrated while it has them, and its clones get none."
 msgstr "分配给虚拟机的主机设备。虚拟机只能在拥有这些设备的主机上启动；持有这些设备时不会被迁移，其克隆也不会获得这些设备。"
 
-#: instances/templates/create_instance_w2.html:371
+#: instances/templates/create_instance_w2.html:383
 msgid "Show PCI and USB devices"
 msgstr "显示 PCI 和 USB 设备"
 
-#: instances/templates/create_instance_w2.html:372
+#: instances/templates/create_instance_w2.html:384
 msgid "No available devices"
 msgstr "没有可用设备"
 
-#: instances/templates/create_instance_w2.html:372
+#: instances/templates/create_instance_w2.html:384
 msgid "Unable to load devices"
 msgstr "无法加载设备"
 
-#: instances/templates/create_instance_w2.html:422
+#: instances/templates/create_instance_w2.html:434
 msgid "The hostname and your SSH keys on the CD-ROM, for cloud images"
 msgstr "将主机名和你的 SSH 密钥写入 CD-ROM，用于云镜像"
 
-#: instances/templates/create_instance_w2.html:428
+#: instances/templates/create_instance_w2.html:440
 msgid "None: the hostname and SSH keys alone"
 msgstr "无：仅主机名和 SSH 密钥"
 
-#: instances/templates/create_instance_w2.html:431
+#: instances/templates/create_instance_w2.html:443
 msgid "Installs and sets up the VM at its first start."
 msgstr "在虚拟机首次启动时安装并设置。"
 
-#: instances/templates/create_instance_w2.html:433
+#: instances/templates/create_instance_w2.html:445
 msgid "Make a cloud-init template"
 msgstr "创建 cloud-init 模板"
 
-#: instances/templates/create_instance_w2.html:433
+#: instances/templates/create_instance_w2.html:445
 msgid "to install packages and run commands at the first start."
 msgstr "以便在首次启动时安装软件包并运行命令。"
 
-#: instances/templates/create_instance_w2.html:436
+#: instances/templates/create_instance_w2.html:448
 msgid "Use VM name"
 msgstr "使用虚拟机名称"
 
-#: instances/templates/create_instance_w2.html:440
+#: instances/templates/create_instance_w2.html:452
 msgid "All my keys"
 msgstr "我的所有密钥"
 
-#: instances/templates/create_instance_w2.html:442
+#: instances/templates/create_instance_w2.html:454
 msgid "No keys"
 msgstr "无密钥"
 
-#: instances/templates/create_instance_w2.html:445
+#: instances/templates/create_instance_w2.html:457
 msgid "No SSH keys saved. Make sure the image supports another login method."
 msgstr "没有已保存的 SSH 密钥。请确保镜像支持其他登录方式。"
 
 #: instances/templates/create_presets.html:8
 #, python-format
-msgid "%(label)s: %(vcpu)s vCPU, %(memory)s MiB, new %(disk)s GiB disk"
-msgstr "%(label)s：%(vcpu)s 个 vCPU，%(memory)s MiB，新建 %(disk)s GiB 磁盘"
+msgid "%(label)s: %(vcpu)s vCPU, %(memory)s, new %(disk)s GiB disk"
+msgstr "%(label)s：%(vcpu)s vCPU，%(memory)s，新建 %(disk)s GiB 磁盘"
 
 #: instances/templates/create_presets.html:13
 msgid "A preset fills vCPUs, memory and a new disk of its size."
@@ -13112,7 +13405,7 @@ msgid "Manage hosts"
 msgstr "管理主机"
 
 #: instances/templates/dashboard.html:43 instances/templates/dashboard.html:165
-#: templates/dock.html:4 templates/navbar.html:56 templates/navbar.html:64
+#: templates/dock.html:4 templates/navbar.html:64
 msgid "Alarms"
 msgstr "警报"
 
@@ -13374,40 +13667,54 @@ msgid "It is not started on another host, and the panel does not move it."
 msgstr "它不会在其他主机上启动，面板也不会迁移它。"
 
 #: instances/templates/instance.html:46
+#, python-format
+msgid "Shut down by the power saving group %(name)s"
+msgstr "由节能组 %(name)s 关闭"
+
+#: instances/templates/instance.html:46
+#, python-format
+msgid "Power saving until %(time)s"
+msgstr "节能至 %(time)s"
+
+#: instances/templates/instance.html:46
+msgid "Starts again soon"
+msgstr "即将重新启动"
+
+#: instances/templates/instance.html:47
 #: instances/templates/instance_name_cell.html:6
 #, python-format
 msgid "%(counter)s notification"
 msgid_plural "%(counter)s notifications"
 msgstr[0] "%(counter)s 条通知"
 
-#: instances/templates/instance.html:59
+#: instances/templates/instance.html:60
 #: instances/templates/instances/settings_tab.html:468
 msgid "Use as a template"
 msgstr "用作模板"
 
-#: instances/templates/instance.html:65
+#: instances/templates/instance.html:66
 #: instances/templates/instances/settings_tab.html:22
 msgid "OS details"
 msgstr "操作系统详情"
 
-#: instances/templates/instance.html:74
+#: instances/templates/instance.html:75
 msgid ""
 "This page could not be refreshed: its state and figures may be out of date."
 msgstr "此页面无法刷新：其中的状态和数值可能已过时。"
 
-#: instances/templates/instance.html:81
+#: instances/templates/instance.html:82
 msgid "Free space on its storage, then resume it."
 msgstr "请在其存储上释放空间，然后恢复它。"
 
-#: instances/templates/instance.html:81
+#: instances/templates/instance.html:82
 msgid "An administrator has to free space on its storage and resume it."
 msgstr "需要管理员在其存储上释放空间并恢复它。"
 
-#: instances/templates/instance.html:89
+#: instances/templates/instance.html:90
 msgid "VM actions"
 msgstr "虚拟机操作"
 
-#: instances/templates/instance.html:106 instances/templates/instance.html:114
+#: instances/templates/instance.html:107 instances/templates/instance.html:115
 #: instances/templates/instances/overview_tab.html:21
 #: instances/templates/instances/resize_tab.html:9
 #: instances/templates/instances/settings_tab.html:38
@@ -13415,29 +13722,29 @@ msgstr "虚拟机操作"
 msgid "Resources"
 msgstr "资源"
 
-#: instances/templates/instance.html:135 instances/templates/vm_busy.html:34
+#: instances/templates/instance.html:136 instances/templates/vm_busy.html:34
 msgid "Operations"
 msgstr "操作"
 
-#: instances/templates/instance.html:149 instances/templates/instance.html:193
+#: instances/templates/instance.html:150 instances/templates/instance.html:194
 #: instances/templates/instances/migrate_tab.html:91
 #: instances/templates/instances/quick_action.html:56 templates/dock.html:27
 msgid "Migrate"
 msgstr "迁移"
 
-#: instances/templates/instance.html:158
+#: instances/templates/instance.html:159
 #: instances/templates/instances/scheduled.html:3
 #: instances/templates/instances/scheduled.html:4
 msgid "Scheduled tasks"
 msgstr "计划任务"
 
-#: instances/templates/instance.html:159
+#: instances/templates/instance.html:160
 #: instances/templates/instances/history.html:3
 #: instances/templates/instances/history.html:4
 msgid "Settings history"
 msgstr "设置历史"
 
-#: instances/templates/instance.html:162 instances/templates/instance.html:196
+#: instances/templates/instance.html:163 instances/templates/instance.html:197
 #: instances/templates/instances/destroy_instance_form.html:53
 #: instances/templates/instances/destroy_tab.html:11
 msgid "Delete virtual machine"
@@ -13475,7 +13782,7 @@ msgstr "电源重置"
 msgid "Favorites"
 msgstr "收藏"
 
-#: instances/templates/instance_name_cell.html:7
+#: instances/templates/instance_name_cell.html:8
 #: instances/templates/vm_job_progress.html:9
 #: instances/templates/vm_job_progress.html:10
 msgid "Job progress"
@@ -13661,75 +13968,75 @@ msgid ""
 " the volume names."
 msgstr "输入名称或建议未使用的 DHCP 预留项。更改名称会更新卷名。"
 
-#: instances/templates/instances/clone_tab.html:67
+#: instances/templates/instances/clone_tab.html:68
 msgid "The VM's size to start from; the quota counts the larger of the two."
 msgstr "以虚拟机的大小作为起点；配额按两者中较大的计算。"
 
-#: instances/templates/instances/clone_tab.html:70
+#: instances/templates/instances/clone_tab.html:71
 msgid "Disconnect all network adapters on the clone"
 msgstr "断开克隆的所有网络适配器"
 
-#: instances/templates/instances/clone_tab.html:71
+#: instances/templates/instances/clone_tab.html:72
 msgid ""
 "Use the console to change static IP addresses and the hostname before "
 "reconnecting. The clone gets new MAC addresses and does not inherit the "
 "source cloud-init seed."
 msgstr "重新连接前，请通过控制台更改静态 IP 地址和主机名。克隆会获得新的 MAC 地址，且不会继承源虚拟机的 cloud-init 数据。"
 
-#: instances/templates/instances/clone_tab.html:75
+#: instances/templates/instances/clone_tab.html:76
 msgid "Start the clone when it is made"
 msgstr "创建后启动克隆"
 
-#: instances/templates/instances/clone_tab.html:80
+#: instances/templates/instances/clone_tab.html:81
 msgid "Network and storage"
 msgstr "网络和存储"
 
-#: instances/templates/instances/clone_tab.html:90
+#: instances/templates/instances/clone_tab.html:91
 msgid "New MAC address"
 msgstr "新 MAC 地址"
 
-#: instances/templates/instances/clone_tab.html:93
+#: instances/templates/instances/clone_tab.html:94
 msgid "Generate MAC"
 msgstr "生成 MAC 地址"
 
-#: instances/templates/instances/clone_tab.html:96
+#: instances/templates/instances/clone_tab.html:97
 msgid "Look up DHCP MAC"
 msgstr "查找 DHCP MAC 地址"
 
-#: instances/templates/instances/clone_tab.html:111
+#: instances/templates/instances/clone_tab.html:112
 #, python-format
 msgid "%(pool)s pool"
 msgstr "%(pool)s 存储池"
 
-#: instances/templates/instances/clone_tab.html:112
+#: instances/templates/instances/clone_tab.html:113
 msgid "New volume name"
 msgstr "新卷名称"
 
-#: instances/templates/instances/clone_tab.html:118
+#: instances/templates/instances/clone_tab.html:119
 msgid "Preallocate qcow2 metadata"
 msgstr "预分配 qcow2 元数据"
 
-#: instances/templates/instances/clone_tab.html:123
+#: instances/templates/instances/clone_tab.html:124
 msgid "The VM has no disk to copy."
 msgstr "该虚拟机没有可复制的磁盘。"
 
-#: instances/templates/instances/clone_tab.html:131
-#: instances/templates/instances/clone_tab.html:133
+#: instances/templates/instances/clone_tab.html:132
+#: instances/templates/instances/clone_tab.html:134
 msgid "Optional details"
 msgstr "可选详情"
 
-#: instances/templates/instances/clone_tab.html:134
+#: instances/templates/instances/clone_tab.html:135
 #: instances/templates/instances/settings_tab.html:451
 msgid "Title"
 msgstr "标题"
 
-#: instances/templates/instances/clone_tab.html:143
+#: instances/templates/instances/clone_tab.html:144
 msgid ""
 "The clone gets none of the VM's host devices: one VM holds a device of the "
 "host."
 msgstr "克隆不会获得虚拟机的任何主机设备：一个主机设备只能由一台虚拟机持有。"
 
-#: instances/templates/instances/clone_tab.html:146
+#: instances/templates/instances/clone_tab.html:147
 msgid "Cloning runs as a background job."
 msgstr "克隆作为后台任务运行。"
 
@@ -14526,7 +14833,7 @@ msgstr[0] "%(counter)s 个磁盘，共 %(size)s"
 msgid "The VM had %(name)s, which this host does not offer: it may not start."
 msgstr "该虚拟机原来使用 %(name)s，此主机不提供：它可能无法启动。"
 
-#: instances/templates/instances/import_vm.html:47
+#: instances/templates/instances/import_vm.html:48
 msgid ""
 "The new VM is shut off. Look at its settings, start it, and remove VMware "
 "Tools in the guest. Shut the VM down in VMware first: two with the same "
@@ -14535,7 +14842,7 @@ msgstr ""
 "新虚拟机处于关闭状态。请查看其设置，启动它，并在客户机中删除 VMware Tools。请先在 VMware "
 "中关闭该虚拟机：两台地址相同的虚拟机会相互干扰。"
 
-#: instances/templates/instances/import_vm.html:50
+#: instances/templates/instances/import_vm.html:51
 msgid "Import"
 msgstr "导入"
 
@@ -15168,7 +15475,7 @@ msgid "Delete limit"
 msgstr "删除限制"
 
 #: instances/templates/instances/notifications.html:8
-#: molnheim/common_tags.py:241
+#: molnheim/common_tags.py:247
 msgid ""
 "The running configuration of this virtual machine differs from its saved "
 "settings."
@@ -15614,8 +15921,8 @@ msgstr "请先关闭虚拟机再修改此项。"
 
 #: instances/templates/instances/resize_tab.html:67
 #, python-format
-msgid "%(cur)s MiB of %(max)s MiB"
-msgstr "%(cur)s MiB / %(max)s MiB"
+msgid "%(cur)s of %(max)s"
+msgstr "%(cur)s / %(max)s"
 
 #: instances/templates/instances/resize_tab.html:68
 #, python-format
@@ -15690,10 +15997,29 @@ msgstr "备份计划"
 msgid "No schedule backs this VM up."
 msgstr "没有计划备份此虚拟机。"
 
+#: instances/templates/instances/service_days.html:2
 #: instances/templates/instances/service_facts.html:1
 #, python-format
 msgid "answered %(percent)s%% of %(days)s days"
 msgstr "%(days)s 天内响应率 %(percent)s%%"
+
+#: instances/templates/instances/service_days.html:2
+#, python-format
+msgid "%(good)s of %(all)s tries answered"
+msgstr "%(all)s 次尝试中有 %(good)s 次得到响应"
+
+#: instances/templates/instances/service_days.html:2
+msgid "not tried"
+msgstr "未尝试"
+
+#: instances/templates/instances/service_days.html:2
+#, python-format
+msgid "%(days)s days ago"
+msgstr "%(days)s 天前"
+
+#: instances/templates/instances/service_days.html:2
+msgid "today"
+msgstr "今天"
 
 #: instances/templates/instances/service_facts.html:1
 #, python-format
@@ -16211,81 +16537,96 @@ msgstr "冗余组允许的任意主机"
 msgid "Only %(name)s"
 msgstr "仅 %(name)s"
 
-#: instances/templates/instances/settings_tab.html:505
+#: instances/templates/instances/settings_tab.html:501
+#, python-format
+msgid "%(name)s, as all VMs"
+msgstr "%(name)s，与所有虚拟机相同"
+
+#: instances/templates/instances/settings_tab.html:501
+msgid "None: it is never touched"
+msgstr "无：绝不受影响"
+
+#: instances/templates/instances/settings_tab.html:502
+msgid ""
+"At the quiet time of its group the VM moves together with the others, or is "
+"shut down."
+msgstr "在所属组的静默时段，虚拟机与其他虚拟机集中到一起或关机。"
+
+#: instances/templates/instances/settings_tab.html:511
 msgid "A protected VM is not deleted and no backup is restored over it."
 msgstr "受保护的虚拟机不会被删除，也不会有备份还原到其上。"
 
-#: instances/templates/instances/settings_tab.html:512
+#: instances/templates/instances/settings_tab.html:518
 msgid "Administrators' notes"
 msgstr "管理员备注"
 
-#: instances/templates/instances/settings_tab.html:516
+#: instances/templates/instances/settings_tab.html:522
 msgid "Owners of the VM do not see them."
 msgstr "虚拟机的所有者看不到。"
 
-#: instances/templates/instances/settings_tab.html:528
+#: instances/templates/instances/settings_tab.html:534
 msgid ""
 "Choose a tag or type a new one. Owners see the tags but cannot change them."
 msgstr "选择一个标签或输入新标签。所有者可以看到标签，但不能更改。"
 
-#: instances/templates/instances/settings_tab.html:540
+#: instances/templates/instances/settings_tab.html:546
 msgid ""
 "The graphics device the guest sees. A change applies from the next start."
 msgstr "客户机看到的图形设备。更改从下次启动起生效。"
 
-#: instances/templates/instances/settings_tab.html:549
+#: instances/templates/instances/settings_tab.html:555
 msgid ""
 "Linux desktops, and Windows with the VirtIO display driver: high resolutions."
 msgstr "Linux 桌面，以及装有 VirtIO 显示驱动程序的 Windows：高分辨率。"
 
-#: instances/templates/instances/settings_tab.html:550
+#: instances/templates/instances/settings_tab.html:556
 msgid "Works in every guest without a driver. A good choice for servers."
 msgstr "在任何客户机中无需驱动程序即可工作。适合服务器。"
 
-#: instances/templates/instances/settings_tab.html:551
+#: instances/templates/instances/settings_tab.html:557
 msgid "For a SPICE console, with the QXL driver in the guest."
 msgstr "用于 SPICE 控制台，客户机中需有 QXL 驱动程序。"
 
-#: instances/templates/instances/settings_tab.html:552
+#: instances/templates/instances/settings_tab.html:558
 msgid "A plain display without old VGA parts, for UEFI guests."
 msgstr "没有旧 VGA 部件的简单显示，适用于 UEFI 客户机。"
 
-#: instances/templates/instances/settings_tab.html:553
+#: instances/templates/instances/settings_tab.html:559
 msgid "For very old guests: low resolutions only."
 msgstr "适用于非常旧的客户机：仅低分辨率。"
 
-#: instances/templates/instances/settings_tab.html:562
+#: instances/templates/instances/settings_tab.html:568
 msgid "Channel to the agent"
 msgstr "到代理的通道"
 
-#: instances/templates/instances/settings_tab.html:568
+#: instances/templates/instances/settings_tab.html:574
 msgid "The channel to the agent in the guest: a running VM gets it at once."
 msgstr "通往客户机内代理的通道：运行中的虚拟机会立即获得。"
 
-#: instances/templates/instances/settings_tab.html:569
+#: instances/templates/instances/settings_tab.html:575
 msgid "VM not running"
 msgstr "虚拟机未运行"
 
-#: instances/templates/instances/settings_tab.html:570
+#: instances/templates/instances/settings_tab.html:576
 msgid "No channel"
 msgstr "无通道"
 
-#: instances/templates/instances/settings_tab.html:572
+#: instances/templates/instances/settings_tab.html:578
 msgid "Not connected: is the agent installed and running in the guest?"
 msgstr "未连接：客户机中是否已安装并运行代理？"
 
-#: instances/templates/instances/settings_tab.html:577
+#: instances/templates/instances/settings_tab.html:583
 msgid "When the guest crashes or hangs"
 msgstr "客户机崩溃或挂起时"
 
-#: instances/templates/instances/settings_tab.html:585
+#: instances/templates/instances/settings_tab.html:591
 #: interfaces/templates/interface.html:21 networks/templates/network.html:21
 #: networks/templates/networks.html:41 storages/templates/storage.html:27
 #: storages/templates/storages.html:47
 msgid "Stop"
 msgstr "停止"
 
-#: instances/templates/instances/settings_tab.html:588
+#: instances/templates/instances/settings_tab.html:594
 msgid ""
 "A hang is noticed once the guest arms its watchdog (Linux: RuntimeWatchdogSec"
 " in systemd's system.conf). Stop keeps a VM that crashes again and again down"
@@ -16294,13 +16635,13 @@ msgstr ""
 "客户机启用其看门狗后才能发现挂起（Linux：systemd 的 system.conf 中的 "
 "RuntimeWatchdogSec）。“停止”会让反复崩溃的虚拟机保持停止状态以便排查。下次启动时生效。"
 
-#: instances/templates/instances/settings_tab.html:590
+#: instances/templates/instances/settings_tab.html:596
 msgid ""
 "This VM cannot report a crash or a hang yet: a choice adds the devices it "
 "reports them through, from the next start."
 msgstr "此虚拟机尚无法报告崩溃或挂起：做出选择即会添加其报告所用的设备，下次启动时生效。"
 
-#: instances/templates/instances/settings_tab.html:593
+#: instances/templates/instances/settings_tab.html:599
 #, python-format
 msgid "%(action)s: change it in the XML editor."
 msgstr "%(action)s：请在 XML 编辑器中更改。"
@@ -17240,20 +17581,20 @@ msgstr " 其上的任务可在菜单的“任务”中跟踪。"
 msgid "'%(name)s' is no longer on its host."
 msgstr "“%(name)s”已不在其主机上。"
 
-#: instances/views/__init__.py:937 instances/views/own_hardware.py:75
+#: instances/views/__init__.py:939 instances/views/own_hardware.py:75
 #, python-format
 msgid "Disk %(dev)s has changed since the page was loaded; reload the page"
 msgstr "磁盘 %(dev)s 在页面加载后已更改；请刷新页面"
 
-#: instances/views/__init__.py:983 instances/views/bulk.py:172
+#: instances/views/__init__.py:985 instances/views/bulk.py:172
 msgid "a chosen VM"
 msgstr "所选的一台虚拟机"
 
-#: instances/views/__init__.py:1003 instances/views/__init__.py:1004
+#: instances/views/__init__.py:1005 instances/views/__init__.py:1006
 msgid "The VM was moved meanwhile; try again."
 msgstr "该虚拟机在此期间已被移动；请重试。"
 
-#: instances/views/__init__.py:1120
+#: instances/views/__init__.py:1122
 msgid ""
 "The running VM has no free PCI slot for another disk on this bus: choose the "
 "scsi bus if the VM has a SCSI controller, or shut the VM down and start it "
@@ -17263,7 +17604,7 @@ msgstr ""
 "正在运行的虚拟机没有空闲的 PCI 插槽可供此总线上的另一块磁盘使用：如果虚拟机有 SCSI 控制器，请选择 scsi "
 "总线；或者关闭虚拟机后重新启动，届时会有空闲插槽。新卷会保留在其存储池中，可作为现有卷附加。"
 
-#: instances/views/__init__.py:1124
+#: instances/views/__init__.py:1126
 msgid ""
 "The running VM has no free PCI slot for the SCSI controller the disk needs: "
 "shut the VM down and start it again: it then has free ones. A new volume "
@@ -17272,76 +17613,80 @@ msgstr ""
 "正在运行的虚拟机没有空闲的 PCI 插槽可供磁盘所需的 SCSI "
 "控制器使用：请关闭虚拟机后重新启动，届时会有空闲插槽。新卷会保留在其存储池中，可作为现有卷附加。"
 
-#: instances/views/__init__.py:1141
+#: instances/views/__init__.py:1143
 #, python-format
 msgid "Invalid disk options: %(options)s"
 msgstr "无效的磁盘选项：%(options)s"
 
-#: instances/views/__init__.py:1151 instances/views/power.py:22
+#: instances/views/__init__.py:1153 instances/views/power.py:22
 #, python-format
 msgid "Invalid options: %(options)s"
 msgstr "无效的选项：%(options)s"
 
-#: instances/views/__init__.py:1186
+#: instances/views/__init__.py:1188
 msgid "Shut the VM down, or start its QEMU guest agent, and try again"
 msgstr "请关闭虚拟机，或启动其 QEMU 客户机代理，然后重试"
 
-#: instances/views/__init__.py:1194
+#: instances/views/__init__.py:1196
 msgid "The change may still be made when the agent answers again."
 msgstr "当代理再次响应时，此更改仍可能生效。"
 
-#: instances/views/__init__.py:1209
+#: instances/views/__init__.py:1211
 msgid "Enter a password"
 msgstr "请输入密码"
 
-#: instances/views/__init__.py:1214
+#: instances/views/__init__.py:1216
 msgid "Enter a password of at most 4096 characters, without NUL characters"
 msgstr "请输入不超过 4096 个字符且不含 NUL 字符的密码"
 
-#: instances/views/__init__.py:1230
+#: instances/views/__init__.py:1232
 msgid "Reset root password"
 msgstr "重置 root 密码"
 
-#: instances/views/__init__.py:1246
+#: instances/views/__init__.py:1248
 msgid "Select an SSH public key"
 msgstr "请选择 SSH 公钥"
 
-#: instances/views/__init__.py:1268
+#: instances/views/__init__.py:1270
 #, python-format
 msgid "Installed new SSH public key %(keyname)s"
 msgstr "已安装新的 SSH 公钥 %(keyname)s"
 
-#: instances/views/__init__.py:1292
+#: instances/views/__init__.py:1294
 #, python-format
 msgid "%(user)s is already an owner"
 msgstr "%(user)s 已是所有者"
 
-#: instances/views/__init__.py:1330
+#: instances/views/__init__.py:1332
 msgid "Title and description saved"
 msgstr "标题和描述已保存"
 
-#: instances/views/__init__.py:1346
+#: instances/views/__init__.py:1348
 msgid "Shut the VM down to change whether it is a template."
 msgstr "请关闭虚拟机以更改其是否为模板。"
 
-#: instances/views/__init__.py:1352
+#: instances/views/__init__.py:1354
 #, python-format
 msgid "%(quota)s: '%(instance_name)s' stays a template."
 msgstr "%(quota)s：“%(instance_name)s”仍为模板。"
 
-#: instances/views/__init__.py:1374
+#: instances/views/__init__.py:1376
 msgid "An I/O limit is whole numbers of IOPS and MiB/s, 0 for none"
 msgstr "I/O 限制须为 IOPS 和 MiB/s 的整数，0 表示不限"
 
-#: instances/views/__init__.py:1408
+#: instances/views/__init__.py:1410
 msgid "Choose what happens to the VM when it crashes or its host is lost."
 msgstr "请选择虚拟机崩溃或所在主机丢失时的处理方式。"
 
-#: instances/views/__init__.py:1410
+#: instances/views/__init__.py:1412
 msgid ""
 "Its host is in no redundancy group. Make one, or add the host to one, on the "
 "Availability page of its cluster."
 msgstr "其主机不在任何冗余组中。请在其集群的“可用性”页面创建一个组，或将该主机加入某个组。"
+
+#: instances/views/__init__.py:1428
+msgid "Choose a power saving group of the VM's cluster."
+msgstr "请选择虚拟机所在集群的节能组。"
 
 #: instances/views/bulk.py:55
 msgid "Choose a VM group"
@@ -17450,60 +17795,60 @@ msgid ""
 "device."
 msgstr "无法设置控制台密码。请检查虚拟机是否有图形设备。"
 
-#: instances/views/creation.py:78
+#: instances/views/creation.py:84
 msgid "The XML has no name"
 msgstr "XML 中没有名称"
 
-#: instances/views/creation.py:100 instances/views/hardware.py:278
+#: instances/views/creation.py:106 instances/views/hardware.py:278
 #, python-format
 msgid "The XML is not well-formed: %(error)s"
 msgstr "XML 格式不正确：%(error)s"
 
-#: instances/views/creation.py:104 molnheim/middleware.py:306
+#: instances/views/creation.py:110 molnheim/middleware.py:306
 #, python-format
 msgid "libvirt Error - %(exception)s"
 msgstr "libvirt 错误 - %(exception)s"
 
-#: instances/views/creation.py:119
+#: instances/views/creation.py:125
 msgid "An empty disk of the size you set"
 msgstr "按设定大小创建的空磁盘"
 
-#: instances/views/creation.py:120
+#: instances/views/creation.py:126
 msgid "Import existing volumes"
 msgstr "导入现有卷"
 
-#: instances/views/creation.py:120
+#: instances/views/creation.py:126
 msgid "Attach disks in place or copy them into a pool"
 msgstr "就地挂接磁盘或将其复制到存储池"
 
-#: instances/views/creation.py:121
+#: instances/views/creation.py:127
 msgid "A copy of a template volume"
 msgstr "模板卷的副本"
 
-#: instances/views/creation.py:222
+#: instances/views/creation.py:228
 msgid ""
 "This host has no running storage pool for the VM's disks: add or start one on"
 " its Storage page."
 msgstr "此主机没有可用于虚拟机磁盘的运行中存储池：请在其“存储”页面添加或启动一个。"
 
-#: instances/views/creation.py:224
+#: instances/views/creation.py:230
 msgid "This host has no network for the VM: add one on its Networks page."
 msgstr "此主机没有可供虚拟机使用的网络：请在其“网络”页面添加一个。"
 
-#: instances/views/creation.py:262
+#: instances/views/creation.py:268
 #, python-format
 msgid "The machine type is q35, not %(machine)s: UEFI Secure Boot needs it"
 msgstr "机器类型为 q35，而不是 %(machine)s：UEFI 安全启动需要它"
 
-#: instances/views/creation.py:322
+#: instances/views/creation.py:328
 msgid "Flavor created"
 msgstr "规格已创建"
 
-#: instances/views/creation.py:339
+#: instances/views/creation.py:345
 msgid "Flavor deleted"
 msgstr "规格已删除"
 
-#: instances/views/creation.py:345
+#: instances/views/creation.py:351
 msgid "Only the size template goes; VMs made from it keep their size."
 msgstr "仅删除此规格；由它创建的虚拟机保持其大小。"
 
@@ -19124,7 +19469,7 @@ msgstr "恢复"
 msgid "Backup targets"
 msgstr "备份目标"
 
-#: molnheim/common_tags.py:230
+#: molnheim/common_tags.py:236
 #, python-format
 msgid "%(percent)s%%"
 msgstr "%(percent)s%%"
@@ -20553,7 +20898,7 @@ msgstr "请写下检查了哪些内容"
 msgid "Only an uncertain job can be resolved"
 msgstr "只能处理状态不确定的任务"
 
-#: operations/jobs.py:448 templates/attention.html:48
+#: operations/jobs.py:448 templates/attention.html:49
 #: templates/health_rule.html:36
 msgid "Change"
 msgstr "修改"
@@ -20972,7 +21317,7 @@ msgid "Unblocked"
 msgstr "已解除封锁"
 
 #: operations/said.py:16 operations/templates/operations/jobs.html:106
-#: templates/attention.html:44 templates/tuning.html:13
+#: templates/attention.html:45 templates/tuning.html:13
 #: templates/tuning_checks.html:15
 msgid "Acknowledged"
 msgstr "已确认"
@@ -20989,7 +21334,7 @@ msgstr "设置清单已隐藏"
 msgid "The setup checklist is shown"
 msgstr "设置清单已显示"
 
-#: operations/templates/notify/sent.html:3 templates/attention.html:48
+#: operations/templates/notify/sent.html:3 templates/attention.html:49
 msgid "Sent notifications"
 msgstr "已发送的通知"
 
@@ -21253,7 +21598,7 @@ msgid "ran for %(time)s"
 msgstr "运行 %(time)s"
 
 #: operations/templates/operations/job.html:153
-#: operations/templates/operations/job.html:171 templates/attention.html:45
+#: operations/templates/operations/job.html:171 templates/attention.html:46
 #: templates/attention_row.html:63 templates/attention_row.html:67
 msgid "Resolve"
 msgstr "处理"
@@ -21328,7 +21673,7 @@ msgstr "工作进程尚未运行过。任务将等待它运行。"
 msgid "Failed jobs are then no longer counted in red, for any user"
 msgstr "失败的任务将不再对任何用户以红色计数"
 
-#: operations/templates/operations/jobs.html:40 templates/attention.html:22
+#: operations/templates/operations/jobs.html:40 templates/attention.html:23
 msgid "Acknowledge all"
 msgstr "全部确认"
 
@@ -21575,15 +21920,15 @@ msgstr "该设备不再接收通知，因此已移除。请在该设备上重新
 msgid "The push service did not take it: %(error)s"
 msgstr "推送服务没有接受：%(error)s"
 
-#: operations/week.py:70
+#: operations/week.py:69
 msgid "Restore test"
 msgstr "恢复测试"
 
-#: operations/week.py:79
+#: operations/week.py:78
 msgid "Install patches and restart"
 msgstr "安装补丁并重新启动"
 
-#: operations/week.py:79 patches/install.py:80
+#: operations/week.py:78 patches/install.py:80
 msgid "Install patches"
 msgstr "安装补丁"
 
@@ -22031,7 +22376,7 @@ msgstr "需要时重启"
 msgid "Install patches on %(name)s"
 msgstr "在 %(name)s 上安装补丁"
 
-#: patches/templates/patches/index.html:48 templates/attention.html:30
+#: patches/templates/patches/index.html:48 templates/attention.html:31
 #: vmbackups/templates/vmbackups/index.html:85
 #, python-format
 msgid "Show all %%(count)s"
@@ -23673,71 +24018,79 @@ msgid ""
 "listed here."
 msgstr "面板会监视虚拟机、主机、存储、备份和任务，发现的问题会列在这里。"
 
-#: templates/attention.html:22
+#: templates/attention.html:13
+#, python-format
+msgid ""
+"%(counter)s of them is a new host alarm, which is the number in the menu."
+msgid_plural ""
+"%(counter)s of them are new host alarms, which is the number in the menu."
+msgstr[0] "其中 %(counter)s 项是新的主机告警，即菜单中的数字。"
+
+#: templates/attention.html:23
 msgid "Acknowledge every finding of this group that is shown?"
 msgstr "要确认此组中显示的每一项吗？"
 
-#: templates/attention.html:32
+#: templates/attention.html:33
 msgid "Acknowledge all failed jobs"
 msgstr "确认所有失败的任务"
 
-#: templates/attention.html:33
+#: templates/attention.html:34
 #, python-format
 msgid "The newest %(shown)s of %(total)s."
 msgstr "最新的 %(shown)s 个，共 %(total)s 个。"
 
-#: templates/attention.html:33
+#: templates/attention.html:34
 msgid "All failed jobs"
 msgstr "所有失败的任务"
 
-#: templates/attention.html:34
+#: templates/attention.html:35
 msgid "Back up VMs by a schedule"
 msgstr "按计划备份虚拟机"
 
-#: templates/attention.html:35
+#: templates/attention.html:36
 msgid "VMs are read every five minutes."
 msgstr "每五分钟读取一次虚拟机。"
 
-#: templates/attention.html:38
+#: templates/attention.html:39
 msgid "Hidden for now"
 msgstr "目前隐藏"
 
-#: templates/attention.html:40 templates/tuning_checks.html:18
+#: templates/attention.html:41 templates/tuning_checks.html:18
 #, python-format
 msgid "Hidden until %(date)s"
 msgstr "隐藏到 %(date)s"
 
-#: templates/attention.html:41
+#: templates/attention.html:42
 msgid "Show again"
 msgstr "重新显示"
 
-#: templates/attention.html:42
+#: templates/attention.html:43
 msgid "Acknowledged host alarms"
 msgstr "已确认的主机告警"
 
-#: templates/attention.html:45 templates/attention_row.html:67
+#: templates/attention.html:46 templates/attention_row.html:67
 msgid ""
 "Close this alarm by hand, for example after replacing a disk or turning off "
 "its monitoring? If the condition is still there, the next reading opens a new"
 " alarm."
 msgstr "要手动关闭此警报吗（例如更换磁盘或关闭其监控之后）？如果该状况仍然存在，下一次读数将触发新警报。"
 
-#: templates/attention.html:46
+#: templates/attention.html:47
 msgid "Recent recoveries"
 msgstr "最近恢复"
 
-#: templates/attention.html:48
+#: templates/attention.html:49
 msgid "Host alarms open at"
 msgstr "触发主机告警的阈值："
 
-#: templates/attention.html:49
+#: templates/attention.html:50
 #, python-format
 msgid ""
 "Hardware and the limit for unwritten data are checked on %(read)s of %(all)s "
 "hosts."
 msgstr "正在 %(all)s 台主机中的 %(read)s 台上检查硬件和未写入数据的限制。"
 
-#: templates/attention.html:49 templates/forecast.html:56
+#: templates/attention.html:50 templates/forecast.html:56
 msgid "Choose hosts"
 msgstr "选择主机"
 
@@ -24550,6 +24903,16 @@ msgstr "分组方式"
 msgid "Clear filters"
 msgstr "清除筛选"
 
+#: templates/health_filters.html:23
+#, python-format
+msgid "%%(count)s findings"
+msgstr "%%(count)s 项发现"
+
+#: templates/health_filters.html:23
+#, python-format
+msgid "%%(shown)s of %%(count)s findings"
+msgstr "%%(count)s 项发现中的 %%(shown)s 项"
+
 #: templates/health_rule.html:3 templates/health_rule.html:7
 #: templates/health_rules.html:9
 msgid "New rule"
@@ -24677,6 +25040,10 @@ msgstr "仅图标"
 msgid "Failed jobs"
 msgstr "失败的任务"
 
+#: templates/navbar.html:56
+msgid "New host alarms"
+msgstr "新的主机告警"
+
 #: templates/navbar.html:63
 msgid "Activity"
 msgstr "活动"
@@ -24778,6 +25145,60 @@ msgid ""
 "The group keeps room for its VMs: a VM that would take it is refused, whether"
 " it is in the group or not."
 msgstr "该组为其虚拟机保留空间：会占用该空间的虚拟机将被拒绝，无论它是否在组中。"
+
+#: templates/room_left.html:3
+#, python-format
+msgid ""
+"Up to %%(most)s fits here. %%(kept)s are kept for the redundancy group "
+"%%(group)s."
+msgstr "此处最多可容纳 %%(most)s。为冗余组 %%(group)s 保留 %%(kept)s。"
+
+#: templates/room_left.html:3
+#, python-format
+msgid "Up to %%(most)s fits here in the redundancy group %%(group)s."
+msgstr "在冗余组 %%(group)s 中，此处最多可容纳 %%(most)s。"
+
+#: templates/room_left.html:3
+#, python-format
+msgid ""
+"No room for another VM here: the rest is kept for the redundancy group "
+"%%(group)s."
+msgstr "此处无法再容纳虚拟机：其余空间为冗余组 %%(group)s 保留。"
+
+#: templates/room_left.html:4
+#, python-format
+msgid ""
+"Too much for this host: at most %%(most)s, the rest is kept for the "
+"redundancy group %%(group)s."
+msgstr "超出此主机的容量：最多 %%(most)s，其余为冗余组 %%(group)s 保留。"
+
+#: templates/room_left.html:4
+#, python-format
+msgid ""
+"Too much for the redundancy group %%(group)s: at most %%(most)s, or a lost "
+"host would leave VMs without room."
+msgstr "超出冗余组 %%(group)s 的容量：最多 %%(most)s，否则主机丢失时虚拟机将没有空间。"
+
+#: templates/room_left.html:5
+#, python-format
+msgid "%%(most)s of memory are free on this host."
+msgstr "此主机有 %%(most)s 可用内存。"
+
+#: templates/room_left.html:5
+#, python-format
+msgid ""
+"More than the %%(most)s that are free on this host. It can be made, but may "
+"not start or slow the others down."
+msgstr "超过此主机可用的 %%(most)s。可以创建，但可能无法启动或拖慢其他虚拟机。"
+
+#: templates/room_left.html:6
+#, python-format
+msgid "There is room on %%(hosts)s."
+msgstr "%%(hosts)s 上有空间。"
+
+#: templates/room_left.html:6
+msgid "No other host of the cluster has room either."
+msgstr "集群中的其他主机也没有空间。"
 
 #: templates/snooze_dialog.html:4
 msgid "Hide for a while"

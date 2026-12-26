@@ -15,12 +15,12 @@ from rest_framework.renderers import JSONRenderer
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from accounts.rights import vm_rights
+from accounts.rights import visible_vms, vm_rights
 from admin.permissions import IsSuperUser
 from computes import hardware, live
 from computes.models import Compute
 from instances.dashboard import dashboard_data, diagnostics
-from instances.models import HostSample
+from instances.models import HostSample, ServiceCheck
 from instances.utils import can_manage_console, can_open_console
 from instances.views import get_instance, stats
 from instances.views.manage import manage
@@ -70,6 +70,22 @@ class Usage(AdminView):
         if text and f"{first:%Y-%m}" != text:
             raise ValidationError({"month": "Give a month that is not in the future, as 2026-12"})
         return Response(as_data(first, request.query_params.get("organization")))
+
+
+class Services(ClientView):
+    @extend_schema(responses=dict)
+    def get(self, request):
+        """The service checks of the VMs whose details the caller sees: how each is, and how many of its tries were answered on each of the last 30 days."""
+        from instances.services import shown
+
+        checks = shown(ServiceCheck.objects.filter(instance__in=visible_vms(request.user)).select_related("instance"))
+        return Response({"services": [{
+            "id": check.pk, "name": check.name, "kind": check.kind, "address": check.at, "enabled": check.enabled,
+            "instance": {"id": check.instance_id, "name": check.instance.name, "uuid": check.instance.uuid},
+            "state": check.state or "waiting", "since": check.since, "tried_at": check.tried_at, "detail": check.text, "response_ms": check.took,
+            "certificate_ends": check.ends, "answered_percent": check.answers,
+            "days": [{"day": item["day"], "tried": item["row"].tried, "answered": item["row"].answered} for item in check.strip if item["row"]],
+        } for check in checks if "details" in vm_rights(request.user, check.instance)]})
 
 
 class MonitorHosts(BasePermission):

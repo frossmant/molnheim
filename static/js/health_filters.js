@@ -7,7 +7,8 @@ const healthFilters = (() => {
     const matches = (row, fields = location) => fields.every(s => !s.value || row.dataset[s.dataset.filter] === s.value);
     const accepts = row => !severity?.value || row.querySelector('[data-level]')?.dataset.level === severity.value;
     const report = (visible, total) => {
-        bar.querySelector('output').textContent = visible + ' / ' + total;
+        const output = bar.querySelector('output');
+        output.textContent = (visible === total ? output.dataset.all : output.dataset.some.replace('%(shown)s', visible)).replace('%(count)s', total);
     };
     let whole = false;
     const rest = document.getElementById('health-rest');

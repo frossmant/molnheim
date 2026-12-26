@@ -171,7 +171,7 @@ class CreateFormValuesTests(TestCase):
     def test_a_new_form_has_its_defaults(self):
         _, response = render_create_page(self)
         page = html.fromstring(response.content)
-        self.assertEqual(page.get_element_by_id("vm_vcpu").get("value"), "1")
+        self.assertEqual((page.get_element_by_id("vm_vcpu").get("value"), page.get_element_by_id("vm_memory").get("value")), ("2", "4"))
         self.assertIsNotNone(page.get_element_by_id("vm_qemu_ga").get("checked"))
 
     def test_a_blank_number_stays_blank(self):
@@ -231,7 +231,7 @@ class FlavorPresetTests(TestCase):
         self.assertEqual((preset.get("data-vcpu"), preset.get("data-memory"), preset.get("data-disk")), ("1", "512", "10"))
         self.assertEqual((preset.get("type"), preset.get("aria-pressed")), ("button", "false"))
         # what a screen reader hears when it is applied (create_instance.js), in the page's language
-        self.assertEqual(preset.get("data-status"), "molnheim-test: 1 vCPU, 512 MiB, new 10 GiB disk")
+        self.assertEqual(preset.get("data-status"), "molnheim-test: 1 vCPU, 512\xa0MiB, new 10 GiB disk")
 
     def test_flavors_have_a_separate_admin_page(self):
         _, response = render_create_page(self)

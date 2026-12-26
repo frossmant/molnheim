@@ -137,6 +137,38 @@ def short(sizes, guests, rules):
     return [pk for pk in sizes if pk in found]
 
 
+def _new(sizes, guests, rules, pk, need, redundant, count=1):
+    """Whether the redundant VMs still all fit when so many new VMs of that memory (KiB) are on the host, redundant ones or not."""
+    names = [f"new-{redundant}-{number}" for number in range(count)]
+    (rules.known if redundant else rules.stay).update(names)
+    return not short(sizes, {**guests, pk: {**guests[pk], **dict.fromkeys(names, need)}}, rules)
+
+
+def largest(found, rules, pk, redundant):
+    """The KiB that one new VM on the host may take at most, whole MiB."""
+    sizes, guests = found
+    low, high = 0, max(0, sizes[pk] - OWN - sum(guests[pk].values())) >> 10
+    while low < high:
+        half = (low + high + 1) // 2
+        low, high = (half, high) if _new(sizes, guests, rules, pk, half << 10, redundant) else (low, half - 1)
+    return low << 10
+
+
+def more(found, rules, pks, need, most=99):
+    """How many more redundant VMs of that memory (KiB) the hosts pks take, each put where the most is left."""
+    sizes, guests = found[0], {pk: dict(part) for pk, part in found[1].items()}
+    for count in range(most):
+        full = rules.held(guests)
+        for pk in sorted(pks, key=lambda pk: sum(full[pk].values()) - sizes[pk]):
+            if _new(sizes, guests, rules, pk, need, True):
+                rules.known.add(name := f"more-{count}")
+                guests[pk][name] = need
+                break
+        else:
+            return count
+    return most
+
+
 def lacking(hosts, found=None):
     """Those of a group's hosts whose VMs do not all fit on the others; None when one does not answer. found: what read gave."""
     found = found or read(hosts)

@@ -12,7 +12,7 @@ from copy import copy
 from admin.decorators import superuser_only
 from urllib.parse import urlencode
 from computes import inventory as fleet_tree
-from computes import focus, lost, redundancy, sensors
+from computes import focus, lost, redundancy, sensors, spare
 from computes.cluster import groups as cluster_groups
 from django.conf import settings
 from computes.models import Cluster
@@ -48,7 +48,7 @@ from vrtManager.storage import wvmStorages
 from computes.forms import HostForm
 from computes.models import ENDPOINT, Compute, Tag
 
-from . import availability, diagnostics, hardware, hostkeys, powersave, tools, utils
+from . import availability, diagnostics, hardware, hostkeys, tools, utils
 
 logger = logging.getLogger(__name__)
 
@@ -393,6 +393,7 @@ def overview(request, compute_id):
 
         context.update(away=len(brought_away(compute)), round_url=round_url(compute))
     context.update(lost_copies=LostStart.objects.filter(source=compute, cleared_at=None).count(), lost_since=None if context["connected"] else lost.lost_since(compute))
+    context["keeps_room"] = bool(spare.kept(compute))
     context["bulk_running"] = context["bulk"] is not None and context["bulk"].state in Operation.ACTIVE
     if context["connected"]:
         diagnostics.record_success(compute)
@@ -595,6 +596,20 @@ def bulk_migrate(request, compute_id):
 
 
 @superuser_only
+def auto_balance(request, cluster_id):
+    """The cluster's automatic balancing (computes.automation), at the side of its Balance page."""
+    cluster = get_object_or_404(Cluster, pk=cluster_id)
+    if request.method == "GET":
+        return render(request, "computes/auto_balance.html", {"cluster": cluster, "automation": cluster.automation})
+    on = request.POST.get("balance") == "on"
+    with audit(request, None, f"Cluster {cluster}", f"automation: balance {'on' if on else 'off'}"):
+        Cluster.objects.filter(pk=cluster.pk).update(automation={
+            "balance": on, "owner": request.user.pk, "changed": timezone.now().timestamp(), "last_move": cluster.automation.get("last_move", 0)})
+    messages.success(request, _("Cluster automation settings saved."))
+    return redirect(reverse("balance") + "?" + urlencode({"site": cluster.datacenter, "customer": cluster.customer, "cluster": cluster.name}))
+
+
+@superuser_only
 def balance(request):
     """Proposes migrations of running VMs that even out the share of their
     memory, then of their CPUs, the hosts give their running VMs
@@ -606,19 +621,6 @@ def balance(request):
     from computes.balance import propose
     from computes.jobs import parallel_limit
     from computes.reach import Reach
-
-    if request.method == "POST" and "save_automation" in request.POST:
-        key = request.POST["save_automation"]
-        cluster = get_object_or_404(Cluster, pk=key if key.isdecimal() and len(key) <= 18 else 0)
-        modes = {key: request.POST.get(key) == "on" for key in ("balance",)}
-        action = "automation: " + ", ".join(f"{mode} {'on' if on else 'off'}" for mode, on in modes.items())
-        with audit(request, None, f"Cluster {cluster}", action):
-            Cluster.objects.filter(pk=cluster.pk).update(automation={
-                **modes, "owner": request.user.pk, "changed": timezone.now().timestamp(),
-                "last_move": cluster.automation.get("last_move", 0)})
-        messages.success(request, _("Cluster automation settings saved."))
-        return redirect(reverse("balance") + "?" + urlencode({
-            "site": cluster.datacenter, "customer": cluster.customer, "cluster": cluster.name}))
 
     if request.method == "POST":
         moves = zip(request.POST.getlist("instance"), request.POST.getlist("source"), request.POST.getlist("target"))
@@ -683,7 +685,7 @@ def balance(request):
     navigation = fleet_tree.tree(request, list(Compute.objects.all())) if scope else {}
     if navigation.get("active_cluster"):
         cluster = Cluster.objects.get(pk=navigation["active_cluster"])
-        navigation.update(automation=cluster.automation, cluster=cluster, **powersave.section(cluster))
+        navigation.update(automation=cluster.automation, cluster=cluster)
     return render(request, "computes/balance.html", {
         **navigation,
         "hosts": hosts.values(), "plans": plans, "stuck": stuck, "scope": scope, "summaries": summaries,

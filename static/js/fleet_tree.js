@@ -271,6 +271,8 @@
         }
     }
 
+    // beside the page as the other forms: a click on the page closes it
+    for (const side of [picker, quick, document.getElementById('new-folder')]) side.addEventListener('mousedown', event => { if (event.target === side && event.clientX < side.getBoundingClientRect().left) side.close(); });
     const dialog = document.getElementById('new-folder');
     dialog.querySelector('button').onclick = () => dialog.close();
     menu.onclick = event => {

@@ -12,11 +12,11 @@ from accounts.models import Role
 from accounts.rights import VM_RIGHTS, create_places, groups_with, sees_all, visible_vms, vm_rights
 from admin.decorators import superuser_only
 from appsettings.settings import app_settings
-from computes import focus
+from computes import focus, powersave
 from computes import inventory as fleet_tree
 from computes.failover import group_of
 from computes.forms import TagsForm
-from computes.models import Cluster, Compute, Tag
+from computes.models import Cluster, Compute, PowerGroup, Tag
 from computes.validators import validate_hostname, validate_login
 from computes.utils import (
     libvirt_compute_lock,
@@ -348,8 +348,8 @@ def _limited_summary(vm):
     memory = root.find("memory")
     amount = memory.text if memory is not None else None
     unit = memory.get("unit", "KiB") if memory is not None else ""
-    if amount and amount.isdecimal() and unit == "KiB" and int(amount) % 1024 == 0:
-        amount, unit = int(amount) // 1024, "MiB"
+    if amount and amount.isdecimal() and unit == "KiB":
+        amount, unit = binary_size(int(amount) * 1024), ""
     return {
         "at": saved.at,
         "title": root.findtext("title"),
@@ -614,8 +614,10 @@ def _instance_page(request, pk, instance, compute, restart_context=None):
     answer = focus.answers([compute]).get(instance.pk) if request.user.is_superuser else None
     follows = bool(answer) and answer.on
     restart_state = restart_copy.state(instance) if request.user.is_superuser and not instance.is_template and follows else []
+    power_groups = list(PowerGroup.objects.filter(cluster=Cluster.of(compute), removed=False)) if request.user.is_superuser and not instance.is_template else []
     return render(request, "instance.html", {
-        "profile": profile, "cloud_text": cloud_text,
+        "power_groups": power_groups, "power_all": next((row for row in power_groups if row.everyone), None), "power_shut": powersave.shut(instance),
+        "power_url": powersave.address(power_groups[0].cluster) if power_groups else "", "profile": profile, "cloud_text": cloud_text,
         "cloud_templates": templates, "cloud_texts": {row.pk: cloudinit.fill(row.data, instance.name, instance.name) for row in templates},
         "show_snapshot_warning": show_snapshot_warning,
         "agent_issue": agent_issue,
@@ -1413,6 +1415,21 @@ def set_remote_restart(request, pk):
             focus.set_restart(request, [instance], focus.CHOICES[choice], **focus.own_answers(request.POST, instance))
         except ValidationError as error:
             messages.error(request, " ".join(error.messages))
+    return _back(request, pk, "options")
+
+
+@superuser_only
+@require_POST
+def set_power_group(request, pk):
+    """The quiet time of the VM (computes.powersave)."""
+    instance, key = get_instance(request.user, pk), request.POST.get("power_group", "")
+    group = next((row for row in PowerGroup.objects.filter(cluster=Cluster.of(instance.compute), removed=False, everyone=False) if str(row.pk) == key), None)
+    if key and group is None or instance.is_template:
+        messages.error(request, _("Choose a power saving group of the VM's cluster."))
+    elif instance.power_group_id != (group and group.pk):
+        with audit_vm(request, instance, f"power saving group: {group.name if group else 'none'}"):
+            Instance.objects.filter(pk=instance.pk).update(power_group=group)
+        messages.success(request, _("Power saving group saved."))
     return _back(request, pk, "options")
 
 

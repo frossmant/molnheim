@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load i18n common_tags operations bootstrap_icons %}
+{% block title %}{% trans "Power saving" %}{% endblock %}
+{% block page_heading %}{{ scope_title|default:_("Power saving") }}{% endblock %}
+{% block content %}
+{% include "fleet_context.html" %}
+<section class="mb-4">
+<div class="rg-top"><div><h2 class="h5 mb-1">{% trans "Power saving groups" %}</h2><p class="text-body-secondary mb-0">{% trans "VMs with a quiet time: they move together then, or are shut down. A host left with nothing that has to run is shut down too." %}</p></div>
+<a class="btn btn-primary" href="{% url 'power_group' cluster.pk %}" data-own-panel="{% trans 'New power saving group' %}"><i class="bi bi-plus-lg" aria-hidden="true"></i> {% trans "New power saving group" %}</a></div>
+{% for group in groups %}<article class="card rg-card">
+<header class="rg-card-head"><h3 class="h6 mb-0">{{ group.name }}</h3><span class="rg-kind">{% if group.action == "off" %}{% trans "VMs are shut down" %}{% else %}{% trans "VMs move together" %}{% endif %}</span>
+{% if not group.enabled %}<span class="vm-state">{% trans "Off" %}</span>{% elif group.quiet_until %}<span class="vm-state vm-state-success">{% blocktrans with time=group.quiet_until|date:"H:i" %}Quiet now, until {{ time }}{% endblocktrans %}</span>{% endif %}
+<a class="btn btn-sm btn-outline-secondary ms-auto" href="{% url 'power_group' cluster.pk %}?group={{ group.pk }}" data-own-panel="{% trans 'Power saving group' %}" aria-label="{% trans 'Edit' %} {{ group.name }}">{% bs_icon 'pencil' %} {% trans "Edit" %}</a></header>
+<div class="pg-when"><div class="pg-time">{{ group.starts }}–{{ group.ends }}</div>{% include "computes/power_day.html" %}
+<ul class="pg-days" aria-label="{% trans 'On these evenings' %}">{% for day, name, chosen in group.days %}<li{% if chosen %} class="is-on"{% endif %}>{{ name }}{% if not chosen %}<span class="visually-hidden"> {% trans "not" %}</span>{% endif %}</li>{% endfor %}</ul></div>
+{% if group.inside %}<details class="rg-inside"{% if group.inside|length <= 12 %} open{% endif %}><summary>{% blocktrans count counter=group.inside|length %}{{ counter }} VM{% plural %}{{ counter }} VMs{% endblocktrans %}{% if group.everyone %} · {% trans "all that are in no other group" %}{% endif %}</summary><ul class="mt-2">{% for vm in group.inside %}<li><a href="{% url 'instances:instance' vm.pk %}">{{ vm.name }}</a> <span>{% if vm.shut %}{% trans "shut down" %}{% else %}{{ vm.compute.name }}{% endif %}</span></li>{% endfor %}</ul></details>
+{% else %}<p class="rg-note"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> {% trans "No VM is in the group yet. Add some under Edit." %}</p>{% endif %}
+</article>{% empty %}<article class="card rg-card"><p class="mb-0 text-body-secondary">{% trans "No power saving group yet: every VM and every host stays on." %}</p></article>{% endfor %}
+{% if groups and free and moving %}<p class="small text-body-secondary">{% blocktrans count counter=free|length %}{{ counter }} VM is in no group. It is never touched, so its host stays on while it runs.{% plural %}{{ counter }} VMs are in no group. They are never touched, so their hosts stay on while they run.{% endblocktrans %}</p>{% endif %}
+</section>
+<section class="mb-4" id="power-saving">
+<h2 class="h5 mb-3">{% trans "Hosts" %}</h2>
+<article class="card rg-card">
+<header class="rg-card-head"><h3 class="h6 mb-0">{% trans "Hosts with nothing to run" %}</h3>
+{% if members|length > 1 %}<a class="btn btn-sm btn-outline-secondary ms-auto" href="{% url 'power_saving' cluster.pk %}" data-own-panel="{% trans 'Hosts' %}" aria-label="{% trans 'Edit' %} {% trans 'Hosts with nothing to run' %}">{% bs_icon 'pencil' %} {% trans "Edit" %}</a>{% endif %}</header>
+{% if members|length < 2 %}<p class="mb-0 text-body-secondary">{% trans "The cluster has one host, which always stays on. Its VMs can still be shut down by a group." %}</p>{% else %}
+<dl class="rg-does">
+<div><dt>{% trans "At the quiet time" %}</dt><dd>{% if saving.enabled %}{% trans "Shut down" %}{% else %}{% trans "Stay on" %}{% endif %}</dd></div>
+<div><dt>{% trans "Hosts that stay on" %}</dt><dd>{% blocktrans count counter=saving.keep %}{{ counter }} at least{% plural %}{{ counter }} at least{% endblocktrans %}</dd></div>
+<div><dt>{% trans "Saved this month" %}</dt><dd>{% if saving_month.hours %}{% include "computes/saved.html" with saved=saving_month %}{% else %}—{% endif %}</dd></div>
+{% if saving_year.hours %}<div><dt>{% trans "The last 12 months" %}</dt><dd>{% include "computes/saved.html" with saved=saving_year %}</dd></div>{% endif %}
+</dl>
+{% if saving_status and groups %}<p class="small text-body-secondary mt-3 mb-0">{{ saving_status }}</p>{% endif %}
+{% if not saving.enabled and moving %}<p class="rg-note"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> {% trans "The hosts stay on, so groups whose VMs move together do nothing." %}</p>{% endif %}
+{% if saving_no_bmc %}<p class="rg-note"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> {% trans "Without a BMC address these hosts always stay on:" %} {% for host in saving_no_bmc %}<a href="{% url 'compute_update' host.pk %}" data-own-panel="{% trans 'Host' %}">{{ host.name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}
+{% if saving_off %}<form method="post" action="{% url 'power_saving' cluster.pk %}" class="mt-3">{% csrf_token %}<span class="me-2">{% trans "Shut down now:" %} {% for host in saving_off %}{{ host.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</span><button name="wake" value="1" class="btn btn-sm btn-outline-primary">{% trans "Switch the hosts on now" %}</button></form>{% endif %}
+{% endif %}</article></section>
+{% endblock %}

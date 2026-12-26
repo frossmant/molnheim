@@ -10,7 +10,7 @@ from nwfilters.views import nwfilter, nwfilters
 from storages.views import download_volume, get_volumes, storage, storages
 
 from .apart import save_rule
-from . import availability, hostkeys, hostpower, live, lost, new_cluster, powersave, redundancy, rounds, sensors, views
+from . import availability, hostkeys, hostpower, live, lost, new_cluster, powersave, redundancy, room, rounds, sensors, views
 
 
 def superuser_only_patterns(patterns):
@@ -33,10 +33,13 @@ urlpatterns = [
     path("networks/", cluster_networks, name="cluster_networks"),
     path("network-map/", network_map, name="network_map"),
     path("balance/", views.balance, name="balance"),
+    path("auto-balance/<int:cluster_id>/", views.auto_balance, name="auto_balance"),
     path("availability/", availability.page, name="availability"),
     path("restart-rule/<int:pk>/", availability.save_tag_rule, name="restart_rule"),
     path("cluster/new/", new_cluster.create, name="cluster_new"),
+    path("power-saving/", powersave.page, name="power_groups"),
     path("power-saving/<int:cluster_id>/", powersave.save, name="power_saving"),
+    path("power-group/<int:pk>/", powersave.edit, name="power_group"),
     path("keep-apart/<int:pk>/", save_rule, name="keep_apart"),
     path("redundancy/<int:pk>/", redundancy.edit, name="cluster_redundancy"),
     path("redundancy/<int:pk>/others/", redundancy.others, name="redundancy_others"),
@@ -51,6 +54,7 @@ urlpatterns = [
             [
                 path("", views.overview, name="overview"),
                 path("live/", live.live, name="compute_live"),
+                path("room/", room.room, name="host_room"),
                 path("diagnostics/", views.overview, name="compute_diagnostics"),
                 path("sensor/", sensors.sensor, name="compute_sensor"),
                 path("update/", views.compute_update, name="compute_update"),

@@ -124,9 +124,9 @@ class BrowserTests(StaticLiveServerTestCase):
         return [reverse("index"), reverse("index") + "?host=all", reverse("instances:index"), vm, vm + "#graphics", vm + "#disks", vm + "#processor", vm + "#network",
                 reverse("instances:compare") + f"?vm={self.vm.pk}", reverse("instances:index") + "?new=1",
                 reverse("computes"), reverse("computes") + scope, reverse("overview", args=[self.host.pk]), reverse("storages", args=[self.host.pk]),
-                reverse("networks", args=[self.host.pk]), reverse("instances:create_instance_select_type", args=[self.host.pk]), reverse("balance") + scope, reverse("availability") + scope,
+                reverse("networks", args=[self.host.pk]), reverse("instances:create_instance_select_type", args=[self.host.pk]) + "?machine=1", reverse("balance") + scope, reverse("availability") + scope,
                 reverse("cluster_new"), reverse("host_failure", args=[self.host.pk]), *(reverse(name, args=[Cluster.objects.get(name="Main").pk]) for name in (
-                    "cluster_redundancy", "redundancy_others", "restart_rule", "keep_apart")),
+                    "cluster_redundancy", "redundancy_others", "restart_rule", "keep_apart", "auto_balance", "power_group", "power_saving")), reverse("power_groups") + scope, reverse("services"),
                 reverse("attention"), reverse("tuning"), *(reverse("forecast", args=[kind]) for kind in ("processors", "memory", "storage", "network", "vms", "vm-processors", "vm-memory", "vm-storage", "vm-network")), reverse("forecast", args=["vm-storage"]) + f"?vm={self.vm.pk}", reverse("operations:week"), reverse("instances:wastebasket"),
                 reverse("network_map") + scope, reverse("health_rules"), reverse("health_rule_new"), reverse("notify:sent"), reverse("operations:jobs"),
                 reverse("vmbackups:index"), reverse("vmbackups:index") + "?tab=runs", reverse("vmbackups:index") + "?tab=all", reverse("vmbackups:policies"), reverse("vmbackups:policy", args=[self.policy.pk]),
@@ -527,14 +527,15 @@ class BrowserTests(StaticLiveServerTestCase):
         frame.locator("#AddInstance button").click()
         frame.locator("#next:enabled").click()
         frame.locator("#vm_name").fill("beside")
-        self.assertIn("7. Media", frame.locator("#creation-steps").inner_text())
+        self.assertIn("3. Disk and network", frame.locator("#creation-steps").inner_text())
         self.assertEqual(page.url, listed)
+        frame.locator("[data-room]").wait_for()  # what fits on the host
+        self.assertIn("free on this host", frame.locator("[data-room]").inner_text())
+        frame.locator("[data-next]").click()
+        frame.locator("#vm_hdd_size").fill("1")
         frame.locator("[data-next]").click()
         frame.locator("[name=vcpu_mode]").select_option("host-passthrough")
         frame.locator("[data-next]").click()
-        frame.locator("#vm_hdd_size").fill("1")
-        for _step in range(5):  # Disk to Review
-            frame.locator("[data-next]").click()
         frame.locator("[name=create]").click()
         page.wait_for_url("**" + reverse("instances", args=[self.host.pk]))
         self.assertEqual(Operation.objects.get(kind="instance.create").params["name"], "beside")

@@ -14,7 +14,7 @@ from rest_framework.permissions import BasePermission
 from accounts.auth import TokenAuthentication
 from accounts.rights import visible_vms
 from computes.models import Compute
-from instances.models import HostAlarm, HostSample, PoolSample, VMSample
+from instances.models import HostAlarm, HostSample, PoolSample, ServiceCheck, VMSample
 from operations.models import Operation, last_seen
 from vmbackups.models import Backup
 
@@ -108,6 +108,12 @@ def collect(user):
                  vm.oldest_snapshot and vm.oldest_snapshot.timestamp(), **labels)
         page.add("vm_backup_last_timestamp_seconds", "When its newest backup was made",
                  vm.pk in backups and backups[vm.pk].timestamp() or None, **labels)
+    for check in ServiceCheck.objects.filter(enabled=True, instance__in=keys).select_related("instance"):
+        labels = {"service": check.name, "vm": check.instance.name, "uuid": check.instance.uuid}
+        if check.state in (check.OK, check.SOON, check.DOWN):  # not while the VM is off, or before the first try
+            page.add("service_up", "1 if the service answered when it was last tried", check.state != check.DOWN, **labels)
+            page.add("service_response_milliseconds", "How long the service took to answer", check.took if check.state != check.DOWN else None, **labels)
+        page.add("service_certificate_ends_timestamp_seconds", "When the certificate of the service ends", check.ends and check.ends.timestamp(), **labels)
     page.add("vms", "Virtual machines", len(vms))
     for state in (Operation.QUEUED, Operation.RUNNING):
         page.add("jobs", "Jobs now", Operation.objects.filter(state=state).count(), state=state)

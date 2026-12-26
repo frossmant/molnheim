@@ -9,7 +9,7 @@
 <div class="border rounded p-3 mb-2 d-flex flex-wrap align-items-start gap-2">
     <div class="flex-grow-1 text-break"><strong>{{ check.name }}</strong> <span class="ms-2">{% include "instances/service_state.html" %}</span>
         <div class="small text-body-secondary">{{ check.get_kind_display }} · {{ check.at }}</div>
-        <div class="small text-body-secondary">{% include "instances/service_facts.html" %}</div></div>
+        <div class="small text-body-secondary">{% include "instances/service_facts.html" %}</div>{% include "instances/service_days.html" %}</div>
     {% if form %}<form method="post" class="d-flex gap-1" action="{% url 'instances:service_change' instance.pk check.pk %}">{% csrf_token %}
         <button class="btn btn-sm btn-outline-secondary" name="try">{% trans "Try now" %}</button>
         <a class="btn btn-sm btn-outline-secondary" href="?check={{ check.pk }}#check-form">{% trans "Edit" %}</a>

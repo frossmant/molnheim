@@ -233,7 +233,7 @@ const applied = {sizes: ["#vm_vcpu", "#vm_memory", "#vm_max_memory", "#vm_hdd_si
 clear_presets();
 console.log(JSON.stringify({applied, cleared: pressed()}));""")
         applied = out["applied"]
-        self.assertEqual(applied["sizes"], ["4", "8192", "8192", "80"])
+        self.assertEqual(applied["sizes"], ["4", 8, 8, "80"])
         self.assertTrue(applied["radio"])
         self.assertEqual(applied["sources"][0], ["source-new", False, False])
         self.assertEqual(applied["pressed"], [["false", "text-body"], ["true", "btn-primary"]])

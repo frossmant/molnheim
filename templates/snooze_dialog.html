@@ -1,5 +1,5 @@
 {% load i18n static %}{# asked by a button with data-snooze (snooze.js) #}
-<div class="modal fade" id="snooze-dialog" tabindex="-1" aria-labelledby="snooze-title" aria-hidden="true"><div class="modal-dialog"><form class="modal-content" method="post" action="{% url 'snooze' %}">{% csrf_token %}
+<div class="modal side-dialog side-small" id="snooze-dialog" tabindex="-1" aria-labelledby="snooze-title" aria-hidden="true"><div class="modal-dialog"><form class="modal-content" method="post" action="{% url 'snooze' %}">{% csrf_token %}
     <input type="hidden" name="kind"><input type="hidden" name="key"><input type="hidden" name="title">
     <div class="modal-header"><h2 class="modal-title fs-5" id="snooze-title">{% trans "Hide for a while" %}</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% trans 'Close' %}"></button></div>
     <div class="modal-body">

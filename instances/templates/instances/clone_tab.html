@@ -64,6 +64,7 @@
                     <input class="form-control" id="clone-memory" name="clone-memory" type="number" min="1" inputmode="numeric" value="{{ instance.config_memory }}">
                 </div>
             </div>
+            {% if request.user.is_superuser %}{% include "room_left.html" with compute=instance.compute memory="clone-memory" %}{% endif %}
             <p class="small text-body-secondary mt-1 mb-2" id="clone-size-help">{% trans "The VM's size to start from; the quota counts the larger of the two." %}</p>
             <div class="form-check form-switch my-2">
                 <input class="form-check-input" type="checkbox" id="clone-disconnect" name="clone-disconnect" value="true">

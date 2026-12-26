@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Molnheim\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 17:18+0000\n"
+"POT-Creation-Date: 2026-12-26 17:41+0000\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -50,7 +50,7 @@ msgstr "已拒绝该请求。"
 #: instances/templates/instances/logs_tab.html:9
 #: instances/templates/instances/logs_tab.html:14
 #: instances/templates/instances/vm_list.html:117 operations/notify.py:56
-#: operations/notify_forms.py:251 operations/templates/operations/job.html:25
+#: operations/notify_forms.py:276 operations/templates/operations/job.html:25
 #: operations/views.py:132 patches/forms.py:19
 msgid "User"
 msgstr "用户"
@@ -725,7 +725,7 @@ msgstr "版本、磁盘空间、任务工作进程和 SSH 主机密钥"
 #: accounts/rights.py:223 accounts/templates/account.html:18
 #: accounts/templates/profile.html:22 admin/forms.py:215
 #: admin/templates/admin/user_list.html:24
-#: admin/templates/admin/user_list.html:30 admin/views.py:482
+#: admin/templates/admin/user_list.html:30 admin/views.py:483
 msgid "Superuser"
 msgstr "超级用户"
 
@@ -733,7 +733,7 @@ msgstr "超级用户"
 msgid "Given on this VM"
 msgstr "在此虚拟机上授予"
 
-#: accounts/rights.py:233 admin/views.py:480
+#: accounts/rights.py:233 admin/views.py:481
 msgid "Extra permissions"
 msgstr "额外权限"
 
@@ -1602,7 +1602,7 @@ msgstr "保存"
 
 #: accounts/templates/profile.html:72 appsettings/migrations/0031_language.py:5
 #: appsettings/templates/appsettings.html:18 operations/models.py:198
-#: operations/notify_forms.py:27
+#: operations/notify_forms.py:28
 msgid "Language"
 msgstr "语言"
 
@@ -2413,7 +2413,7 @@ msgid "Jobs"
 msgstr "任务"
 
 #: admin/templates/admin/health.html:22 admin/templates/admin/log_result.html:2
-#: admin/views.py:549 instances/models.py:997 logs/views.py:20
+#: admin/views.py:550 instances/models.py:997 logs/views.py:20
 #: operations/templates/notify/sent.html:13
 #: operations/templates/notify/sent.html:20
 #: operations/templates/operations/job.html:163 operations/views.py:87
@@ -2448,7 +2448,7 @@ msgid "Free space"
 msgstr "可用空间"
 
 #: admin/templates/admin/health.html:55 admin/templates/admin/log_result.html:2
-#: admin/views.py:549 computes/templates/computes/balance.html:35
+#: admin/views.py:550 computes/templates/computes/balance.html:35
 #: instances/states.py:21 instances/templates/instances/overview.html:8
 #: instances/templates/instances/overview.html:23
 #: instances/templates/instances/overview.html:33
@@ -2483,7 +2483,7 @@ msgstr "SSH 密钥"
 msgid "Template"
 msgstr "模板"
 
-#: admin/templates/admin/log_result.html:2 admin/views.py:549
+#: admin/templates/admin/log_result.html:2 admin/views.py:550
 #: computes/templates/computes/round.html:29 logs/views.py:20
 #: templates/panel_backup.html:22
 msgid "Done"
@@ -2924,9 +2924,9 @@ msgstr "查看资料"
 #: admin/templates/admin/user_list.html:75
 #, python-format
 msgid ""
-"Block %(name)s? They are signed out and their API tokens are deleted; "
-"unblocking does not bring the tokens back."
-msgstr "禁用 %(name)s？其登录将被注销，API 令牌将被删除；解除禁用不会恢复这些令牌。"
+"Block %(name)s? They are signed out and their API tokens and passkeys are "
+"deleted; unblocking does not bring them back."
+msgstr "禁用 %(name)s？其登录将被注销，API 令牌和通行密钥将被删除；解除禁用不会恢复它们。"
 
 #: admin/templates/admin/user_list.html:76
 msgid "Block"
@@ -2942,8 +2942,8 @@ msgid "How the user signs in."
 msgstr "用户的登录方式。"
 
 #: admin/templates/admin/user_password_form.html:19
-msgid "Changing it deletes the user's API tokens."
-msgstr "更改密码会删除该用户的 API 令牌。"
+msgid "Changing it deletes the user's API tokens and passkeys."
+msgstr "更改密码会删除该用户的 API 令牌和通行密钥。"
 
 #: admin/templates/admin/user_password_form.html:22
 msgid "Signs in with the password set here."
@@ -3004,83 +3004,83 @@ msgstr "该日期已过：请选择更晚的日期，或留空。"
 msgid "Update user"
 msgstr "更新用户"
 
-#: admin/views.py:426
+#: admin/views.py:427
 #, python-format
 msgid "Password changed for %(user)s"
 msgstr "已为 %(user)s 修改密码"
 
-#: admin/views.py:446
+#: admin/views.py:447
 #, python-format
 msgid "User %(user)s deleted"
 msgstr "用户 %(user)s 已删除"
 
-#: admin/views.py:455
+#: admin/views.py:456
 msgid "Their access to VMs, SSH keys and settings go; the VMs themselves stay."
 msgstr "其对虚拟机、SSH 密钥和设置的访问将被移除；虚拟机本身保留。"
 
-#: admin/views.py:486
+#: admin/views.py:487
 #, python-format
 msgid "Access of %(user)s"
 msgstr "%(user)s 的访问权限"
 
-#: admin/views.py:504
+#: admin/views.py:505
 #, python-format
-msgid "%(user)s is blocked: signed out, API tokens deleted"
-msgstr "%(user)s 已禁用：已注销登录，API 令牌已删除"
+msgid "%(user)s is blocked: signed out, API tokens and passkeys deleted"
+msgstr "%(user)s 已禁用：已注销登录，API 令牌和通行密钥已删除"
 
-#: admin/views.py:523
+#: admin/views.py:524
 #, python-format
 msgid "%(user)s may sign in again"
 msgstr "%(user)s 可以再次登录"
 
-#: admin/views.py:605
+#: admin/views.py:606
 msgid "deleted user"
 msgstr "已删除的用户"
 
-#: admin/views.py:621
+#: admin/views.py:622
 #, python-format
 msgid "Removed VM %(name)s deleted"
 msgstr "已删除已移除的虚拟机 %(name)s"
 
-#: admin/views.py:628
+#: admin/views.py:629
 msgid ""
 "Its owners, tags, protection and schedules no longer come back if its UUID "
 "shows up again, nor are its backups linked to it again."
 msgstr "若其 UUID 再次出现，其所有者、标签、保护和计划将不再恢复，其备份也不会重新关联到它。"
 
-#: admin/views.py:674
+#: admin/views.py:675
 #, python-format
 msgid "Tag %(old)s renamed to %(tag)s"
 msgstr "标签 %(old)s 已重命名为 %(tag)s"
 
-#: admin/views.py:676
+#: admin/views.py:677
 #, python-format
 msgid "Rename tag %(tag)s"
 msgstr "重命名标签 %(tag)s"
 
-#: admin/views.py:681
+#: admin/views.py:682
 #, python-format
 msgid "%(schedules)s chooses its VMs by this tag: change it first"
 msgid_plural "%(schedules)s choose their VMs by this tag: change them first"
 msgstr[0] "%(schedules)s 按此标签选择虚拟机：请先更改它"
 
-#: admin/views.py:699
+#: admin/views.py:700
 #, python-format
 msgid "Tag %(tag)s deleted"
 msgstr "标签 %(tag)s 已删除"
 
-#: admin/views.py:707
+#: admin/views.py:708
 #, python-format
 msgid "It is taken off %(vms)s and %(hosts)s."
 msgstr "它将从 %(vms)s 和 %(hosts)s 上移除。"
 
-#: admin/views.py:708 instances/chosen.py:75 operations/week.py:31
+#: admin/views.py:709 instances/chosen.py:75 operations/week.py:31
 #, python-format
 msgid "%(count)s VM"
 msgid_plural "%(count)s VMs"
 msgstr[0] "%(count)s 个虚拟机"
 
-#: admin/views.py:709
+#: admin/views.py:710
 #, python-format
 msgid "%(count)s host"
 msgid_plural "%(count)s hosts"
@@ -3195,17 +3195,17 @@ msgstr "邮件服务器"
 
 #: appsettings/mail.py:136 computes/templates/computes/hardware.html:42
 #: instances/models.py:1101 instances/services.py:231
-#: operations/notify_forms.py:232 operations/notify_forms.py:248
+#: operations/notify_forms.py:257 operations/notify_forms.py:273
 #: power/forms.py:17 templates/forecast.html:51
 msgid "Port"
 msgstr "端口"
 
-#: appsettings/mail.py:136 operations/notify_forms.py:254
+#: appsettings/mail.py:136 operations/notify_forms.py:279
 msgid "Encryption"
 msgstr "加密"
 
 #: appsettings/mail.py:136 instances/services.py:231
-#: operations/notify_forms.py:120
+#: operations/notify_forms.py:137
 msgid "Verify the certificate"
 msgstr "验证证书"
 
@@ -4231,36 +4231,40 @@ msgstr "第二位置"
 msgid "Schedule"
 msgstr "计划"
 
-#: appsettings/panel_copy.py:69
+#: appsettings/panel_copy.py:70
 #, python-format
 msgid "No host of the backup target %(target)s answers"
 msgstr "备份目标 %(target)s 没有主机响应"
 
-#: appsettings/panel_copy.py:79
+#: appsettings/panel_copy.py:81
 msgid "The panel's backup is too large to copy this way."
 msgstr "面板的备份太大，无法以这种方式复制。"
 
-#: appsettings/panel_copy.py:96
+#: appsettings/panel_copy.py:94
+msgid "The copy is not the one the panel wrote."
+msgstr "该副本不是面板写入的那一份。"
+
+#: appsettings/panel_copy.py:106
 msgid "The copy cannot be opened with its password."
 msgstr "无法用其密码打开副本。"
 
-#: appsettings/panel_copy.py:112
+#: appsettings/panel_copy.py:122
 msgid "The password for the copies cannot be read: write it anew."
 msgstr "无法读取副本的密码：请重新输入。"
 
-#: appsettings/panel_copy.py:114
+#: appsettings/panel_copy.py:124
 msgid "The backup target of the copies is gone."
 msgstr "副本的备份目标已不存在。"
 
-#: appsettings/panel_copy.py:125 operations/utils.py:134
+#: appsettings/panel_copy.py:135 operations/utils.py:134
 msgid "The panel failed unexpectedly; its log has the details."
 msgstr "面板发生意外错误；详细信息见面板日志。"
 
-#: appsettings/panel_copy.py:134
+#: appsettings/panel_copy.py:144
 msgid "Copy of the panel's backup"
 msgstr "面板备份的副本"
 
-#: appsettings/panel_copy.py:134
+#: appsettings/panel_copy.py:144
 msgid "It is copied again."
 msgstr "已恢复复制。"
 
@@ -7595,7 +7599,7 @@ msgstr "连接"
 #: instances/templates/allinstances.html:96
 #: interfaces/templates/interface.html:118 networks/templates/network.html:142
 #: networks/templates/network.html:198 networks/templates/network.html:363
-#: nodedevs/templates/nodedevs.html:29 operations/notify_forms.py:170
+#: nodedevs/templates/nodedevs.html:29 operations/notify_forms.py:188
 #: patches/forms.py:19 storages/templates/create_stg_vol_block.html:91
 msgid "Address"
 msgstr "地址"
@@ -8877,8 +8881,8 @@ msgstr "如果面板也丢失：重新安装并恢复其自身的备份，或重
 msgid "Folder on the host"
 msgstr "主机上的文件夹"
 
-#: computes/templates/computes/plan_body.html:24 operations/notify_forms.py:134
-#: operations/notify_forms.py:231 storages/forms.py:57
+#: computes/templates/computes/plan_body.html:24 operations/notify_forms.py:151
+#: operations/notify_forms.py:256 storages/forms.py:57
 #: storages/templates/create_stg_block.html:137
 msgid "Server"
 msgstr "服务器"
@@ -14129,7 +14133,7 @@ msgstr "字母、数字、点、短横线和下划线。"
 
 #: instances/templates/add_instance_volume.html:49
 #: instances/templates/instances/edit_instance_volume.html:83
-#: operations/notify_forms.py:171 operations/notify_forms.py:235
+#: operations/notify_forms.py:189 operations/notify_forms.py:260
 #: storages/forms.py:121 storages/templates/pool_browser.html:31
 #: storages/templates/storage.html:140 storages/templates/storage.html:150
 #: storages/templates/storage.html:217
@@ -16178,7 +16182,7 @@ msgid "OS pretty name"
 msgstr "操作系统完整名称"
 
 #: instances/templates/instances/info_tab.html:12
-#: operations/notify_forms.py:249
+#: operations/notify_forms.py:274
 msgid "Version"
 msgstr "版本"
 
@@ -21105,7 +21109,7 @@ msgstr "字母、数字、点、短横线和下划线；最多 20 个。"
 
 #: networks/templates/create_net_block.html:50
 #: networks/templates/networks.html:23 networks/templates/networks.html:34
-#: operations/notify_forms.py:209
+#: operations/notify_forms.py:234
 msgid "Addresses"
 msgstr "地址"
 
@@ -22362,106 +22366,110 @@ msgstr "静默开始"
 msgid "Quiet until"
 msgstr "静默结束"
 
-#: operations/notify_forms.py:25
+#: operations/notify_forms.py:26
 msgid "Only VMs with a tag"
 msgstr "仅限带有标签的虚拟机"
 
-#: operations/notify_forms.py:26
+#: operations/notify_forms.py:27
 msgid "Events of a host are sent whatever its VMs' tags are."
 msgstr "主机事件的发送不受其虚拟机标签影响。"
 
-#: operations/notify_forms.py:32
+#: operations/notify_forms.py:33
 msgid "Only hosts of these clusters"
 msgstr "仅限这些集群的主机"
 
-#: operations/notify_forms.py:35
+#: operations/notify_forms.py:36
 msgid ""
 "The same event of the same VM or host is not sent again for this long. 0 "
 "sends each."
 msgstr "同一虚拟机或主机的同一事件在此时间内不会再次发送。0 表示每次都发送。"
 
-#: operations/notify_forms.py:36
+#: operations/notify_forms.py:37
 msgid "None chosen: every cluster, and what is of no host, such as sign-ins."
 msgstr "未选择：所有集群，以及与主机无关的事件，例如登录。"
 
-#: operations/notify_forms.py:44
+#: operations/notify_forms.py:45
 msgid "The panel's"
 msgstr "与面板相同"
 
-#: operations/notify_forms.py:51
+#: operations/notify_forms.py:52
 msgid "Give two different times, or leave both empty."
 msgstr "请填写两个不同的时间,或都留空。"
 
-#: operations/notify_forms.py:65
+#: operations/notify_forms.py:66
 msgid "At most 10080 minutes, a week."
 msgstr "最多 10080 分钟（一周）。"
 
-#: operations/notify_forms.py:87 operations/notify_forms.py:186
+#: operations/notify_forms.py:89 operations/notify_forms.py:205
 #: patches/forms.py:33
 msgid "Saved. Leave empty to keep it."
 msgstr "已保存。留空则保持不变。"
 
-#: operations/notify_forms.py:115
+#: operations/notify_forms.py:113
+msgid "It is not sent to another server: write it again."
+msgstr "不会将其发送到另一台服务器：请重新输入。"
+
+#: operations/notify_forms.py:132
 msgid "Enter a host name or an address."
 msgstr "请输入主机名或地址。"
 
-#: operations/notify_forms.py:121
+#: operations/notify_forms.py:138
 msgid "Turn it off for a server with a certificate of its own making only."
 msgstr "仅在服务器使用自制证书时关闭。"
 
-#: operations/notify_forms.py:127
+#: operations/notify_forms.py:144
 msgid "Enter an http or https address without a user name or password in it."
 msgstr "请输入不含用户名和密码的 http 或 https 地址。"
 
-#: operations/notify_forms.py:132
+#: operations/notify_forms.py:149
 msgid "Send as"
 msgstr "发送方式"
 
-#: operations/notify_forms.py:132
+#: operations/notify_forms.py:149
 msgid "A bot user (REST API)"
 msgstr "机器人用户（REST API）"
 
-#: operations/notify_forms.py:132
+#: operations/notify_forms.py:149
 msgid "An incoming webhook"
 msgstr "传入 Webhook"
 
-#: operations/notify_forms.py:133
+#: operations/notify_forms.py:150
 msgid ""
 "A bot can write to several channels. A webhook has the channel chosen in "
 "Rocket.Chat."
 msgstr "机器人可以向多个频道发送。Webhook 使用在 Rocket.Chat 中选定的频道。"
 
-#: operations/notify_forms.py:135
+#: operations/notify_forms.py:152
 msgid "User ID"
 msgstr "用户 ID"
 
-#: operations/notify_forms.py:136
+#: operations/notify_forms.py:153
 msgid ""
 "Of the bot user: its My Account, Personal Access Tokens page shows it with "
 "the token."
 msgstr "机器人用户的 ID：其 My Account、Personal Access Tokens 页面会与令牌一起显示。"
 
-#: operations/notify_forms.py:137
+#: operations/notify_forms.py:154
 msgid "Personal access token"
 msgstr "个人访问令牌"
 
-#: operations/notify_forms.py:137
+#: operations/notify_forms.py:154
 msgid "Made with Ignore two factor authentication, or it is refused."
 msgstr "创建时需勾选 Ignore two factor authentication，否则会被拒绝。"
 
-#: operations/notify_forms.py:138
+#: operations/notify_forms.py:155
 msgid "Webhook address"
 msgstr "Webhook 地址"
 
-#: operations/notify_forms.py:138
+#: operations/notify_forms.py:155
 msgid "Workspace, Integrations, New, Incoming. Turn on Enabled there."
 msgstr "Workspace、Integrations、New、Incoming。请在那里打开 Enabled。"
 
-#: operations/notify_forms.py:139
+#: operations/notify_forms.py:156
 msgid "Channels"
 msgstr "频道"
 
-#: operations/notify_forms.py:140
+#: operations/notify_forms.py:157
 msgid ""
 "Separated by commas; @name writes to a user. The bot must be in the channel. "
 "A webhook may write to another channel only when it is allowed to in "
@@ -22469,179 +22477,179 @@ msgid ""
 msgstr ""
 "用逗号分隔；@名称 表示发送给用户。机器人必须在频道中。只有 Rocket.Chat 允许时，Webhook 才能发送到其他频道；留空则使用其自身频道。"
 
-#: operations/notify_forms.py:142
+#: operations/notify_forms.py:159
 msgid "Mention on critical events"
 msgstr "发生严重事件时提及"
 
-#: operations/notify_forms.py:143
+#: operations/notify_forms.py:160
 msgid "Shown as"
 msgstr "显示名称"
 
-#: operations/notify_forms.py:144
+#: operations/notify_forms.py:161
 msgid ""
 "Needs the permission message-impersonate; empty: the bot's or the webhook's "
 "own name."
 msgstr "需要 message-impersonate 权限；留空则使用机器人或 Webhook 自己的名称。"
 
-#: operations/notify_forms.py:145
+#: operations/notify_forms.py:162
 msgid "Emoji as its picture"
 msgstr "用作头像的表情"
 
-#: operations/notify_forms.py:160
+#: operations/notify_forms.py:178
 msgid "Name at least one channel or user."
 msgstr "请至少填写一个频道或用户。"
 
-#: operations/notify_forms.py:162
+#: operations/notify_forms.py:180
 msgid "Write the channels as #name and the users as @name."
 msgstr "频道写作 #名称，用户写作 @名称。"
 
-#: operations/notify_forms.py:170
+#: operations/notify_forms.py:188
 msgid "An http or https address. It is not shown again: many hold a secret."
 msgstr "http 或 https 地址。保存后不再显示：许多地址包含密钥。"
 
-#: operations/notify_forms.py:171
+#: operations/notify_forms.py:189
 msgid "JSON with every field"
 msgstr "包含所有字段的 JSON"
 
-#: operations/notify_forms.py:171 operations/notify_views.py:34
+#: operations/notify_forms.py:189 operations/notify_views.py:34
 msgid "Slack or Mattermost message"
 msgstr "Slack 或 Mattermost 消息"
 
-#: operations/notify_forms.py:171 operations/notify_views.py:34
+#: operations/notify_forms.py:189 operations/notify_views.py:34
 msgid "JSON of your own"
 msgstr "自定义 JSON"
 
-#: operations/notify_forms.py:172
+#: operations/notify_forms.py:190
 msgid "The JSON to send"
 msgstr "要发送的 JSON"
 
-#: operations/notify_forms.py:173
+#: operations/notify_forms.py:191
 msgid ""
 "Within quotes: $subject, $text, $event, $name, $level, $time, $host, $vm, "
 "$uuid, $user, $url. Without: $resolved."
 msgstr ""
 "引号内可用：$subject、$text、$event、$name、$level、$time、$host、$vm、$uuid、$user、$url。不加引号：$resolved。"
 
-#: operations/notify_forms.py:174
+#: operations/notify_forms.py:192
 msgid "Method"
 msgstr "方法"
 
-#: operations/notify_forms.py:175
+#: operations/notify_forms.py:193
 msgid "More headers"
 msgstr "其他请求头"
 
-#: operations/notify_forms.py:176
+#: operations/notify_forms.py:194
 msgid ""
 "One a line, as Authorization: Bearer … They are not shown again; leave it "
 "empty to keep them."
 msgstr "每行一个，例如 Authorization: Bearer … 保存后不再显示；留空则保持不变。"
 
-#: operations/notify_forms.py:177
+#: operations/notify_forms.py:195
 msgid "Signing secret"
 msgstr "签名密钥"
 
-#: operations/notify_forms.py:177
+#: operations/notify_forms.py:195
 msgid ""
 "The header X-Molnheim-Signature then has the HMAC-SHA256 of the body, so the "
 "receiver knows it is from here."
 msgstr "请求头 X-Molnheim-Signature 将包含正文的 HMAC-SHA256，接收方可据此确认来源。"
 
-#: operations/notify_forms.py:195
+#: operations/notify_forms.py:214
 msgid "Write each header as Name: value."
 msgstr "请将每个请求头写成“名称: 值”。"
 
-#: operations/notify_forms.py:204
+#: operations/notify_forms.py:229
 #, python-format
 msgid "This is not valid JSON: %(error)s"
 msgstr "这不是有效的 JSON：%(error)s"
 
-#: operations/notify_forms.py:209
+#: operations/notify_forms.py:234
 msgid ""
 "Separated by commas. The mail server is set in Administration, Settings, "
 "E-mail."
 msgstr "用逗号分隔。邮件服务器在“管理 > 设置 > 电子邮件”中设置。"
 
-#: operations/notify_forms.py:210
+#: operations/notify_forms.py:235
 msgid "Subject starts with"
 msgstr "主题开头"
 
-#: operations/notify_forms.py:232
+#: operations/notify_forms.py:257
 msgid "514, or 6514 with TLS."
 msgstr "514，使用 TLS 时为 6514。"
 
-#: operations/notify_forms.py:233 operations/templates/notify/sent.html:18
+#: operations/notify_forms.py:258 operations/templates/notify/sent.html:18
 msgid "Over"
 msgstr "已结束"
 
-#: operations/notify_forms.py:233
+#: operations/notify_forms.py:258
 msgid "UDP does not tell whether a message arrived."
 msgstr "UDP 不会告知消息是否送达。"
 
-#: operations/notify_forms.py:235
+#: operations/notify_forms.py:260
 msgid "RFC 5424, with every field"
 msgstr "RFC 5424，包含所有字段"
 
-#: operations/notify_forms.py:235
+#: operations/notify_forms.py:260
 msgid "RFC 3164, for older servers"
 msgstr "RFC 3164，用于较旧的服务器"
 
-#: operations/notify_forms.py:236
+#: operations/notify_forms.py:261
 msgid "Facility"
 msgstr "Facility"
 
-#: operations/notify_forms.py:237
+#: operations/notify_forms.py:262
 msgid "Program name"
 msgstr "程序名称"
 
-#: operations/notify_forms.py:242
+#: operations/notify_forms.py:267
 msgid "Letters, digits and signs without spaces only."
 msgstr "只能使用不含空格的字母、数字和符号。"
 
-#: operations/notify_forms.py:247
+#: operations/notify_forms.py:272
 msgid "Trap receiver"
 msgstr "陷阱接收器"
 
-#: operations/notify_forms.py:249
+#: operations/notify_forms.py:274
 msgid "v2c is not encrypted: use it on a network you trust."
 msgstr "v2c 未加密：请在可信网络中使用。"
 
-#: operations/notify_forms.py:250
+#: operations/notify_forms.py:275
 msgid "Community"
 msgstr "团体名"
 
-#: operations/notify_forms.py:252
+#: operations/notify_forms.py:277
 msgid "Authentication"
 msgstr "身份验证"
 
-#: operations/notify_forms.py:252 operations/notify_forms.py:254
+#: operations/notify_forms.py:277 operations/notify_forms.py:279
 msgctxt "SNMP"
 msgid "None"
 msgstr "无"
 
-#: operations/notify_forms.py:253
+#: operations/notify_forms.py:278
 msgid "Authentication password"
 msgstr "身份验证密码"
 
-#: operations/notify_forms.py:253 operations/notify_forms.py:255
-#: operations/notify_forms.py:272
+#: operations/notify_forms.py:278 operations/notify_forms.py:280
+#: operations/notify_forms.py:298
 msgid "At least 8 characters."
 msgstr "至少 8 个字符。"
 
-#: operations/notify_forms.py:255
+#: operations/notify_forms.py:280
 msgid "Encryption password"
 msgstr "加密密码"
 
-#: operations/notify_forms.py:256
+#: operations/notify_forms.py:281
 msgid "OID below which the traps are"
 msgstr "陷阱所在的 OID"
 
-#: operations/notify_forms.py:257
+#: operations/notify_forms.py:282
 msgid ""
 "Net-SNMP's number for private use. Put your organization's own here if it has"
 " one."
 msgstr "Net-SNMP 的私有用途编号。如果您的组织有自己的编号，请填写在此。"
 
-#: operations/notify_forms.py:265
+#: operations/notify_forms.py:291
 msgid "Write an OID that starts with 1.3, as 1.3.6.1.4.1.8072.9999.9999.77."
 msgstr "请填写以 1.3 开头的 OID，例如 1.3.6.1.4.1.8072.9999.9999.77。"
 

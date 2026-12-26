@@ -5,7 +5,7 @@ can be one the user must change."""
 from contextlib import contextmanager
 from unittest.mock import patch
 
-from accounts.models import ApiToken, UserAttributes
+from accounts.models import ApiToken, ExternalIdentity, Passkey, UserAttributes
 from computes.utils import users_lock
 from django.contrib.auth import get_user_model
 from django.contrib.messages import get_messages
@@ -178,6 +178,33 @@ class UserPagesTests(TestCase):
         self.client.post(url, {"password1": "New-pw-4567x", "password2": "New-pw-4567x"})
         self.assertFalse(ApiToken.objects.filter(user=self.alice).exists())
         self.assertTrue(ApiToken.objects.filter(user=self.admin).exists())
+
+    def test_a_password_set_by_an_administrator_ends_the_other_ways_in(self):
+        # whoever took the account over may have added a passkey, or joined their own single sign-on account
+        def ways_in(user):
+            Passkey.objects.create(user=user, name="k", credential=f"c{user.pk}", public_key="p")
+            ExternalIdentity.objects.create(user=user, issuer="https://id.example.com", subject=str(user.pk))
+
+        self.alice.set_password("Old-pw-4567x")
+        self.alice.save()
+        ways_in(self.alice)
+        ways_in(self.admin)
+        new = {"password1": "New-pw-4567x", "password2": "New-pw-4567x"}
+        self.client.post(reverse("admin:user_update_password", args=[self.alice.pk]), new)
+        self.assertFalse(self.alice.passkeys.exists() or self.alice.identities.exists())
+        self.assertTrue(self.admin.passkeys.exists() and self.admin.identities.exists())
+        # one who signed in through the provider alone stays joined to it: they could not join it again
+        self.alice.set_unusable_password()
+        self.alice.save()
+        ways_in(self.alice)
+        self.assertContains(self.client.get(reverse("admin:user_update_password", args=[self.alice.pk])), "password1")
+        self.client.post(reverse("admin:user_update_password", args=[self.alice.pk]), new)
+        self.alice.refresh_from_db()
+        self.assertTrue(self.alice.check_password(new["password1"]))
+        self.assertEqual((self.alice.passkeys.exists(), self.alice.identities.exists()), (False, True))
+        ways = Passkey.objects.create(user=self.alice, name="k", credential="again", public_key="p")
+        self.client.post(reverse("admin:user_block", args=[self.alice.pk]))
+        self.assertFalse(Passkey.objects.filter(pk=ways.pk).exists() or self.alice.identities.exists())
 
     def test_a_user_without_a_password_cannot_be_made_to_change_it(self):
         # the change form asks for the old password: one they never had

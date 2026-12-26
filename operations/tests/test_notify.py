@@ -16,6 +16,7 @@ from logs.models import Logs
 from operations import notify, snmp
 from operations.events import EVENTS, USUAL
 from operations.models import NotifyTarget
+from operations.notify_forms import FORMS
 
 MESSAGE = {"subject": "VM crashed: web\"1", "text": "web1 on srv1: it crashed]", "event": "vm.fault", "name": "VM crashed or stopped by a fault", "level": "critical",
            "resolved": False, "time": "2026-12-24T03:04:05.678+01:00", "host": "srv1", "vm": "web\"1", "uuid": "u-1", "user": "", "url": "https://panel.example.com/jobs/1/",
@@ -192,6 +193,32 @@ class PageTests(TestCase):
                 self.assertEqual((target.config, target.repeat, target.enabled), (before, 0, False))
         self.assertNotContains(self.client.get(reverse("notify:targets")), "hush")
         self.assertFalse(Logs.objects.filter(message__contains="hush").exists())
+
+    def test_a_saved_secret_is_not_sent_to_another_server(self):
+        rocket = {"way": "api", "server": "https://chat.example.com", "user_id": "u", "token": "hush", "channels": "#ops"}
+        hook = {"url": "https://hooks.example.com/a", "format": "json", "method": "POST", "headers": "Authorization: Bearer hush", "secret": "sign"}
+        trap = {"host": "nms", "port": 162, "version": "2c", "community": "hush", "oid": "1.3.6.1.4.1.8072.9999.9999.77"}
+        for kind, saved, same, other, secrets in (
+                ("rocketchat", rocket, {"channels": "#new"}, {"server": "https://evil.example.com"}, {"token": "mine"}),
+                ("rocketchat", rocket, {"channels": "#new"}, {"server": "http://chat.example.com"}, {"token": "mine"}),
+                ("webhook", hook, {"url": "https://hooks.example.com/b"}, {"url": "https://evil.example.com/a"}, {"headers": "X-Key: mine", "secret": "mine"}),
+                ("snmp", trap, {"port": 1162}, {"host": "evil"}, {"community": "mine"})):
+            def form(changes):
+                data = {**saved, **dict.fromkeys(secrets, ""), **changes}
+                made = FORMS[kind]({f"to-{name}": value for name, value in data.items()}, saved=saved)
+                return made.is_valid(), made
+
+            with self.subTest(kind=kind, other=other):
+                good, made = form(same)
+                self.assertTrue(good, made.errors)
+                self.assertEqual({name: made.config()[name] for name in secrets}, {name: saved[name] for name in secrets})
+                good, made = form(other)
+                self.assertFalse(good)
+                self.assertEqual(set(made.errors), set(secrets))
+                self.assertNotIn("hush", str(made.cleaned_data) + made.as_p())
+                good, made = form({**other, **secrets})
+                self.assertTrue(good, made.errors)
+                self.assertEqual({name: made.config()[name] for name in secrets}, secrets)
 
     def test_what_cannot_be_sent_to_is_refused(self):
         rocket = {"way": "api", "server": "https://c.example.com", "user_id": "u", "token": "t", "channels": "#ops"}

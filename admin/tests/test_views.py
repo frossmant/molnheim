@@ -125,9 +125,9 @@ class AdminTestCase(TestCase):
         user = User.objects.create_user("asked", password="Molnheim-asked-9")
         page = html.fromstring(self.client.get(reverse("admin:user_list")).content)
         (block,) = page.xpath("//form[@action=$u]/button", u=reverse("admin:user_block", args=[user.id]))
-        self.assertIn("API tokens are deleted", block.get("data-confirm"))
+        self.assertIn("API tokens and passkeys are deleted", block.get("data-confirm"))
         self.assertEqual(said(self.client.post(reverse("admin:user_block", args=[user.id]))),
-                         ["asked is blocked: signed out, API tokens deleted"])
+                         ["asked is blocked: signed out, API tokens and passkeys deleted"])
         page = html.fromstring(self.client.get(reverse("admin:user_list")).content)
         (unblock,) = page.xpath("//form[@action=$u]/button", u=reverse("admin:user_unblock", args=[user.id]))
         self.assertIsNone(unblock.get("data-confirm"))

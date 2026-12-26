@@ -11,7 +11,7 @@ from django_otp.plugins.otp_totp.models import TOTPDevice
 
 from appsettings.settings import app_settings, switched_on
 
-from .models import ApiToken, ExternalIdentity, Role, UserAttributes
+from .models import ExternalIdentity, Role, UserAttributes
 
 EXPIRED, PASSWORD, OTP = "expired", "password", "otp"
 API_TEXT = {
@@ -47,14 +47,14 @@ def barred(user):
 
 def end_expired():
     """Blocks the users whose last day passed, as an administrator would: signed out, their API tokens
-    deleted. A periodic task of the worker; barred() stops them before it runs."""
+    and passkeys deleted. A periodic task of the worker; barred() stops them before it runs."""
     from logs.audit import write
-    from .sessions import end_sessions
+    from .sessions import end_sessions, forget_ways_in
 
     for user in User.objects.filter(is_active=True, is_superuser=False, userattributes__expires_on__lt=timezone.localdate()):
         with transaction.atomic():
             if not User.objects.filter(pk=user.pk, is_active=True).update(is_active=False):
                 continue
-            ApiToken.objects.filter(user=user).delete()
+            forget_ways_in(user, user.has_usable_password())
             end_sessions(user)
         write("-", "-", "-", f"User {user.username}: block: access ended", True)

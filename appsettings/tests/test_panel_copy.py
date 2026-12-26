@@ -56,10 +56,13 @@ class CopyTests(TestCase):
         verify(self.tmp / "back")
         self.assertEqual((self.tmp / "back/ssh/id_ed25519").read_text(), "private")
 
-    def run_copy(self, status=True, names=(), opens=None, wrong=()):
-        pool = MagicMock(**{"listVolumes.return_value": list(names)})
+    def lay(self, _conn, _pool, _name, data, *_args):
+        self.lies = data
+
+    def run_copy(self, status=True, names=(), opens=None, wrong=(), size=1):
+        pool = MagicMock(**{"listVolumes.return_value": list(names), "storageVolLookupByName.return_value.info.return_value": [0, size, 0]})
         with patch.object(Compute, "status", status), patch("vrtManager.connection.wvmConnect"), patch("vrtManager.backup.target_pool", return_value=pool) as asked, \
-                patch("vrtManager.backup.put_file") as put, patch("vrtManager.backup.get_file", side_effect=lambda *_args: opens or panel_copy.pack(self.folder, PASSWORD)), \
+                patch("vrtManager.backup.put_file", side_effect=self.lay) as put, patch("vrtManager.backup.get_file", side_effect=lambda *_args: opens or self.lies) as self.get, \
                 patch("appsettings.panel_copy.trial", return_value={"wrong": wrong}) as self.trial, patch("vrtManager.backup.remove_files") as removed, patch("appsettings.panel_copy.alert") as alert:
             panel_copy.run(self.folder, 2)
         self.asked, self.put, self.removed, self.alert = asked, put, removed, alert
@@ -100,10 +103,21 @@ class CopyTests(TestCase):
         self.trial.assert_called_once()
         self.assertEqual(again["at"], kept["at"])
         for opens, wrong, told in ((panel_copy.pack(self.folder, "another password"), (), "cannot be opened"), (b"Salted__short", (), "cannot be opened"), (None, [{"text": "Its database is damaged.", "values": {}}], "damaged")):
-            PanelBackup.objects.update(copy={**kept, "opened": 0})
+            PanelBackup.objects.update(copy={**{key: value for key, value in kept.items() if key != "sum"}, "opened": 0})  # as one of before sums were kept
             failed = self.run_copy(opens=opens, wrong=wrong)
             self.assertIn(told, words(failed["error"]))
             self.assertEqual(failed["name"], "")  # written anew the next time
+
+    def test_another_file_in_its_place_is_not_opened(self):
+        kept = self.run_copy()
+        self.assertEqual(kept["size"], len(self.lies))
+        for opens, size in ((self.lies[:-1] + b"x", 1), (None, kept["size"] + 1)):
+            PanelBackup.objects.update(copy={**kept, "opened": 0})
+            with patch("appsettings.panel_copy.unpack") as unpacked:
+                failed = self.run_copy(opens=opens, size=size)
+            self.assertIn("not the one the panel wrote", words(failed["error"]))
+            unpacked.assert_not_called()
+        self.get.assert_not_called()  # the larger one is not even read
 
     def test_the_form(self):
         url = reverse("vmbackups:panel")

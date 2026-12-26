@@ -4,14 +4,14 @@ from datetime import timedelta
 
 from accounts.lockout import client_ip, locked_usernames
 from accounts.rights import CATALOG, RIGHT_NAMES, create_places, manages, sees_all, sources, visible_vms, vm_rights
-from accounts.models import ApiToken, GroupQuota, Instance, Role, UserAttributes, UserInstance
+from accounts.models import GroupQuota, Instance, Role, UserAttributes, UserInstance
 from appsettings.settings import app_settings, switched_on
 from computes.utils import lock_ownership, users_lock
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import update_session_auth_hash
 from django.contrib.auth.models import Group, Permission, User
-from accounts.sessions import end_sessions
+from accounts.sessions import end_sessions, forget_ways_in
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.http import Http404, HttpResponse
@@ -369,7 +369,7 @@ def user_update(request, pk):
                     user = user_form.save()
                     attributes = attributes_form.save()
                     if not user.is_active:  # as user_block
-                        ApiToken.objects.filter(user=user).delete()
+                        forget_ways_in(user, user.has_usable_password())
                         end_sessions(user)
                     fields = set(changed_fields(before, snapshot(user))) | set(changed_fields(before_attributes, snapshot(attributes)))
                     fields = sorted(fields - {"password", "last_login"})
@@ -416,11 +416,12 @@ def user_update_password(request, pk):
             valid = False
         if valid:
             with audit(request, None, f"User {user.username}", "set password"), transaction.atomic():
+                had = User.objects.get(pk=user.pk).has_usable_password()
                 user = form.save()
                 UserAttributes.objects.update_or_create(
                     user=user, defaults={"must_change_password": form.cleaned_data["must_change_password"]})
-                # a reset closes a taken-over account: its tokens would outlive the old password
-                ApiToken.objects.filter(user=user).delete()
+                # a reset closes a taken-over account: its tokens and passkeys would outlive the old password
+                forget_ways_in(user, had and user.has_usable_password())
             update_session_auth_hash(request, user)  # Important!
             messages.success(
                 request, _("Password changed for %(user)s") % {"user": user.username}
@@ -498,10 +499,10 @@ def user_block(request, pk):
             entry.skip = not user.is_active  # already blocked
             user.is_active = False
             user.save(update_fields=["is_active"])  # not the rest as read before the lock
-            # an unblock must not bring back the tokens of someone who took the account over
-            ApiToken.objects.filter(user=user).delete()
+            # an unblock must not let in again someone who took the account over
+            forget_ways_in(user, user.has_usable_password())
             end_sessions(user)
-        messages.success(request, _("%(user)s is blocked: signed out, API tokens deleted") % {"user": user.username})
+        messages.success(request, _("%(user)s is blocked: signed out, API tokens and passkeys deleted") % {"user": user.username})
     except (NoSuperuser, claims.Busy) as err:
         refused(request, err)
     return redirect("admin:user_list")

@@ -12,7 +12,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Molnheim\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 17:18+0000\n"
+"POT-Creation-Date: 2026-12-26 17:41+0000\n"
 "PO-Revision-Date: 2020-11-04 12:00+0000\n"
 "Last-Translator: catborise <muhammetalisag@gmail.com>, 2020\n"
 "Language-Team: Turkish (https://www.transifex.com/catborise/teams/110663/tr/)\n"
@@ -53,7 +53,7 @@ msgstr "İstek reddedildi."
 #: instances/templates/instances/logs_tab.html:9
 #: instances/templates/instances/logs_tab.html:14
 #: instances/templates/instances/vm_list.html:117 operations/notify.py:56
-#: operations/notify_forms.py:251 operations/templates/operations/job.html:25
+#: operations/notify_forms.py:276 operations/templates/operations/job.html:25
 #: operations/views.py:132 patches/forms.py:19
 msgid "User"
 msgstr "Kullanıcı"
@@ -767,7 +767,7 @@ msgstr "Sürüm, disk alanı, iş çalıştırıcısı ve SSH sunucu anahtarlar�
 #: accounts/rights.py:223 accounts/templates/account.html:18
 #: accounts/templates/profile.html:22 admin/forms.py:215
 #: admin/templates/admin/user_list.html:24
-#: admin/templates/admin/user_list.html:30 admin/views.py:482
+#: admin/templates/admin/user_list.html:30 admin/views.py:483
 msgid "Superuser"
 msgstr "Süperkullanıcı"
 
@@ -775,7 +775,7 @@ msgstr "Süperkullanıcı"
 msgid "Given on this VM"
 msgstr "Bu sanal makinede verildi"
 
-#: accounts/rights.py:233 admin/views.py:480
+#: accounts/rights.py:233 admin/views.py:481
 msgid "Extra permissions"
 msgstr "Ek izinler"
 
@@ -1678,7 +1678,7 @@ msgstr "Kaydet"
 
 #: accounts/templates/profile.html:72 appsettings/migrations/0031_language.py:5
 #: appsettings/templates/appsettings.html:18 operations/models.py:198
-#: operations/notify_forms.py:27
+#: operations/notify_forms.py:28
 msgid "Language"
 msgstr "Dil"
 
@@ -2527,7 +2527,7 @@ msgid "Jobs"
 msgstr "İşler"
 
 #: admin/templates/admin/health.html:22 admin/templates/admin/log_result.html:2
-#: admin/views.py:549 instances/models.py:997 logs/views.py:20
+#: admin/views.py:550 instances/models.py:997 logs/views.py:20
 #: operations/templates/notify/sent.html:13
 #: operations/templates/notify/sent.html:20
 #: operations/templates/operations/job.html:163 operations/views.py:87
@@ -2562,7 +2562,7 @@ msgid "Free space"
 msgstr "Boş alan"
 
 #: admin/templates/admin/health.html:55 admin/templates/admin/log_result.html:2
-#: admin/views.py:549 computes/templates/computes/balance.html:35
+#: admin/views.py:550 computes/templates/computes/balance.html:35
 #: instances/states.py:21 instances/templates/instances/overview.html:8
 #: instances/templates/instances/overview.html:23
 #: instances/templates/instances/overview.html:33
@@ -2597,7 +2597,7 @@ msgstr "SSH anahtarı"
 msgid "Template"
 msgstr "Şablon"
 
-#: admin/templates/admin/log_result.html:2 admin/views.py:549
+#: admin/templates/admin/log_result.html:2 admin/views.py:550
 #: computes/templates/computes/round.html:29 logs/views.py:20
 #: templates/panel_backup.html:22
 msgid "Done"
@@ -3060,11 +3060,11 @@ msgstr "Profili görüntüle"
 #: admin/templates/admin/user_list.html:75
 #, python-format
 msgid ""
-"Block %(name)s? They are signed out and their API tokens are deleted; "
-"unblocking does not bring the tokens back."
+"Block %(name)s? They are signed out and their API tokens and passkeys are "
+"deleted; unblocking does not bring them back."
 msgstr ""
-"%(name)s engellensin mi? Oturumları kapatılır ve API anahtarları silinir; "
-"engeli kaldırmak anahtarları geri getirmez."
+"%(name)s engellensin mi? Oturumları kapatılır, API anahtarları ve geçiş "
+"anahtarları silinir; engeli kaldırmak bunları geri getirmez."
 
 #: admin/templates/admin/user_list.html:76
 msgid "Block"
@@ -3080,8 +3080,9 @@ msgid "How the user signs in."
 msgstr "Kullanıcının nasıl oturum açtığı."
 
 #: admin/templates/admin/user_password_form.html:19
-msgid "Changing it deletes the user's API tokens."
-msgstr "Değiştirmek kullanıcının API anahtarlarını siler."
+msgid "Changing it deletes the user's API tokens and passkeys."
+msgstr ""
+"Değiştirmek kullanıcının API anahtarlarını ve geçiş anahtarlarını siler."
 
 #: admin/templates/admin/user_password_form.html:22
 msgid "Signs in with the password set here."
@@ -3145,47 +3146,49 @@ msgstr "Bu gün geçti: daha sonraki bir günü seçin veya boş bırakın."
 msgid "Update user"
 msgstr "Kullanıcıyı güncelle"
 
-#: admin/views.py:426
+#: admin/views.py:427
 #, python-format
 msgid "Password changed for %(user)s"
 msgstr "%(user)s parolası değiştirildi"
 
-#: admin/views.py:446
+#: admin/views.py:447
 #, python-format
 msgid "User %(user)s deleted"
 msgstr "%(user)s kullanıcısı silindi"
 
-#: admin/views.py:455
+#: admin/views.py:456
 msgid "Their access to VMs, SSH keys and settings go; the VMs themselves stay."
 msgstr ""
 "Sanal makinelere erişimi, SSH anahtarları ve ayarları silinir; sanal "
 "makinelerin kendisi kalır."
 
-#: admin/views.py:486
+#: admin/views.py:487
 #, python-format
 msgid "Access of %(user)s"
 msgstr "%(user)s kullanıcısının erişimi"
 
-#: admin/views.py:504
+#: admin/views.py:505
 #, python-format
-msgid "%(user)s is blocked: signed out, API tokens deleted"
-msgstr "%(user)s engellendi: oturumları kapatıldı, API anahtarları silindi"
+msgid "%(user)s is blocked: signed out, API tokens and passkeys deleted"
+msgstr ""
+"%(user)s engellendi: oturumları kapatıldı, API anahtarları ve geçiş "
+"anahtarları silindi"
 
-#: admin/views.py:523
+#: admin/views.py:524
 #, python-format
 msgid "%(user)s may sign in again"
 msgstr "%(user)s yeniden oturum açabilir"
 
-#: admin/views.py:605
+#: admin/views.py:606
 msgid "deleted user"
 msgstr "silinmiş kullanıcı"
 
-#: admin/views.py:621
+#: admin/views.py:622
 #, python-format
 msgid "Removed VM %(name)s deleted"
 msgstr "Kaldırılan sanal makine %(name)s silindi"
 
-#: admin/views.py:628
+#: admin/views.py:629
 msgid ""
 "Its owners, tags, protection and schedules no longer come back if its UUID "
 "shows up again, nor are its backups linked to it again."
@@ -3193,41 +3196,41 @@ msgstr ""
 "UUID'si yeniden görünse bile sahipleri, etiketleri, koruması ve zamanlamaları"
 " artık geri gelmez, yedekleri de ona yeniden bağlanmaz."
 
-#: admin/views.py:674
+#: admin/views.py:675
 #, python-format
 msgid "Tag %(old)s renamed to %(tag)s"
 msgstr "%(old)s etiketinin adı %(tag)s oldu"
 
-#: admin/views.py:676
+#: admin/views.py:677
 #, python-format
 msgid "Rename tag %(tag)s"
 msgstr "%(tag)s etiketini yeniden adlandır"
 
-#: admin/views.py:681
+#: admin/views.py:682
 #, python-format
 msgid "%(schedules)s chooses its VMs by this tag: change it first"
 msgid_plural "%(schedules)s choose their VMs by this tag: change them first"
 msgstr[0] "%(schedules)s VM'lerini bu etiketle seçiyor: önce onu değiştirin"
 msgstr[1] "%(schedules)s VM'lerini bu etiketle seçiyor: önce onu değiştirin"
 
-#: admin/views.py:699
+#: admin/views.py:700
 #, python-format
 msgid "Tag %(tag)s deleted"
 msgstr "%(tag)s etiketi silindi"
 
-#: admin/views.py:707
+#: admin/views.py:708
 #, python-format
 msgid "It is taken off %(vms)s and %(hosts)s."
 msgstr "%(vms)s ve %(hosts)s üzerinden kaldırılır."
 
-#: admin/views.py:708 instances/chosen.py:75 operations/week.py:31
+#: admin/views.py:709 instances/chosen.py:75 operations/week.py:31
 #, python-format
 msgid "%(count)s VM"
 msgid_plural "%(count)s VMs"
 msgstr[0] "%(count)s sanal makine"
 msgstr[1] "%(count)s sanal makine"
 
-#: admin/views.py:709
+#: admin/views.py:710
 #, python-format
 msgid "%(count)s host"
 msgid_plural "%(count)s hosts"
@@ -3353,17 +3356,17 @@ msgstr "Posta sunucusu"
 
 #: appsettings/mail.py:136 computes/templates/computes/hardware.html:42
 #: instances/models.py:1101 instances/services.py:231
-#: operations/notify_forms.py:232 operations/notify_forms.py:248
+#: operations/notify_forms.py:257 operations/notify_forms.py:273
 #: power/forms.py:17 templates/forecast.html:51
 msgid "Port"
 msgstr "Bağlantı noktası"
 
-#: appsettings/mail.py:136 operations/notify_forms.py:254
+#: appsettings/mail.py:136 operations/notify_forms.py:279
 msgid "Encryption"
 msgstr "Şifreleme"
 
 #: appsettings/mail.py:136 instances/services.py:231
-#: operations/notify_forms.py:120
+#: operations/notify_forms.py:137
 msgid "Verify the certificate"
 msgstr "Sertifikayı doğrula"
 
@@ -4442,37 +4445,41 @@ msgstr "İkinci yer"
 msgid "Schedule"
 msgstr "Zamanlama"
 
-#: appsettings/panel_copy.py:69
+#: appsettings/panel_copy.py:70
 #, python-format
 msgid "No host of the backup target %(target)s answers"
 msgstr "%(target)s yedekleme hedefinin hiçbir sunucusu yanıt vermiyor"
 
-#: appsettings/panel_copy.py:79
+#: appsettings/panel_copy.py:81
 msgid "The panel's backup is too large to copy this way."
 msgstr "Panelin yedeği bu şekilde kopyalanamayacak kadar büyük."
 
-#: appsettings/panel_copy.py:96
+#: appsettings/panel_copy.py:94
+msgid "The copy is not the one the panel wrote."
+msgstr "Kopya, panelin yazdığı kopya değil."
+
+#: appsettings/panel_copy.py:106
 msgid "The copy cannot be opened with its password."
 msgstr "Kopya parolasıyla açılamıyor."
 
-#: appsettings/panel_copy.py:112
+#: appsettings/panel_copy.py:122
 msgid "The password for the copies cannot be read: write it anew."
 msgstr "Kopyaların parolası okunamıyor: yeniden yazın."
 
-#: appsettings/panel_copy.py:114
+#: appsettings/panel_copy.py:124
 msgid "The backup target of the copies is gone."
 msgstr "Kopyaların yedekleme hedefi artık yok."
 
-#: appsettings/panel_copy.py:125 operations/utils.py:134
+#: appsettings/panel_copy.py:135 operations/utils.py:134
 msgid "The panel failed unexpectedly; its log has the details."
 msgstr ""
 "Panel beklenmedik bir hatayla karşılaştı; ayrıntılar panelin günlüğünde."
 
-#: appsettings/panel_copy.py:134
+#: appsettings/panel_copy.py:144
 msgid "Copy of the panel's backup"
 msgstr "Panel yedeğinin kopyası"
 
-#: appsettings/panel_copy.py:134
+#: appsettings/panel_copy.py:144
 msgid "It is copied again."
 msgstr "Yeniden kopyalanıyor."
 
@@ -8072,7 +8079,7 @@ msgstr "Bağlantı"
 #: instances/templates/allinstances.html:96
 #: interfaces/templates/interface.html:118 networks/templates/network.html:142
 #: networks/templates/network.html:198 networks/templates/network.html:363
-#: nodedevs/templates/nodedevs.html:29 operations/notify_forms.py:170
+#: nodedevs/templates/nodedevs.html:29 operations/notify_forms.py:188
 #: patches/forms.py:19 storages/templates/create_stg_vol_block.html:91
 msgid "Address"
 msgstr "Adres"
@@ -9436,8 +9443,8 @@ msgstr ""
 msgid "Folder on the host"
 msgstr "Sunucudaki klasör"
 
-#: computes/templates/computes/plan_body.html:24 operations/notify_forms.py:134
-#: operations/notify_forms.py:231 storages/forms.py:57
+#: computes/templates/computes/plan_body.html:24 operations/notify_forms.py:151
+#: operations/notify_forms.py:256 storages/forms.py:57
 #: storages/templates/create_stg_block.html:137
 msgid "Server"
 msgstr "Sunucu"
@@ -15081,7 +15088,7 @@ msgstr "Harf, rakam, nokta, tire ve alt çizgi."
 
 #: instances/templates/add_instance_volume.html:49
 #: instances/templates/instances/edit_instance_volume.html:83
-#: operations/notify_forms.py:171 operations/notify_forms.py:235
+#: operations/notify_forms.py:189 operations/notify_forms.py:260
 #: storages/forms.py:121 storages/templates/pool_browser.html:31
 #: storages/templates/storage.html:140 storages/templates/storage.html:150
 #: storages/templates/storage.html:217
@@ -17272,7 +17279,7 @@ msgid "OS pretty name"
 msgstr "İşletim sistemi tam adı"
 
 #: instances/templates/instances/info_tab.html:12
-#: operations/notify_forms.py:249
+#: operations/notify_forms.py:274
 msgid "Version"
 msgstr "Sürüm"
 
@@ -22547,7 +22554,7 @@ msgstr "Harfler, rakamlar, nokta, tire ve alt çizgi; en fazla 20."
 
 #: networks/templates/create_net_block.html:50
 #: networks/templates/networks.html:23 networks/templates/networks.html:34
-#: operations/notify_forms.py:209
+#: operations/notify_forms.py:234
 msgid "Addresses"
 msgstr "Adresler"
 
@@ -23871,19 +23878,19 @@ msgstr "Sessizlik başlangıcı"
 msgid "Quiet until"
 msgstr "Sessizlik bitişi"
 
-#: operations/notify_forms.py:25
+#: operations/notify_forms.py:26
 msgid "Only VMs with a tag"
 msgstr "Yalnızca şu etikete sahip VM'ler"
 
-#: operations/notify_forms.py:26
+#: operations/notify_forms.py:27
 msgid "Events of a host are sent whatever its VMs' tags are."
 msgstr "Sunucu olayları, VM'lerinin etiketlerinden bağımsız gönderilir."
 
-#: operations/notify_forms.py:32
+#: operations/notify_forms.py:33
 msgid "Only hosts of these clusters"
 msgstr "Yalnızca bu kümelerin sunucuları"
 
-#: operations/notify_forms.py:35
+#: operations/notify_forms.py:36
 msgid ""
 "The same event of the same VM or host is not sent again for this long. 0 "
 "sends each."
@@ -23891,54 +23898,58 @@ msgstr ""
 "Aynı VM'nin veya sunucunun aynı olayı bu süre boyunca yeniden gönderilmez. 0 "
 "her birini gönderir."
 
-#: operations/notify_forms.py:36
+#: operations/notify_forms.py:37
 msgid "None chosen: every cluster, and what is of no host, such as sign-ins."
 msgstr ""
 "Seçilmezse: her küme ve oturum açma gibi hiçbir sunucuya ait olmayanlar."
 
-#: operations/notify_forms.py:44
+#: operations/notify_forms.py:45
 msgid "The panel's"
 msgstr "Panelinki"
 
-#: operations/notify_forms.py:51
+#: operations/notify_forms.py:52
 msgid "Give two different times, or leave both empty."
 msgstr "İki farklı saat verin veya ikisini de boş bırakın."
 
-#: operations/notify_forms.py:65
+#: operations/notify_forms.py:66
 msgid "At most 10080 minutes, a week."
 msgstr "En çok 10080 dakika, bir hafta."
 
-#: operations/notify_forms.py:87 operations/notify_forms.py:186
+#: operations/notify_forms.py:89 operations/notify_forms.py:205
 #: patches/forms.py:33
 msgid "Saved. Leave empty to keep it."
 msgstr "Kaydedildi. Korumak için boş bırakın."
 
-#: operations/notify_forms.py:115
+#: operations/notify_forms.py:113
+msgid "It is not sent to another server: write it again."
+msgstr "Başka bir sunucuya gönderilmez: yeniden yazın."
+
+#: operations/notify_forms.py:132
 msgid "Enter a host name or an address."
 msgstr "Bir sunucu adı veya adres girin."
 
-#: operations/notify_forms.py:121
+#: operations/notify_forms.py:138
 msgid "Turn it off for a server with a certificate of its own making only."
 msgstr "Yalnızca kendi ürettiği sertifikayı kullanan sunucular için kapatın."
 
-#: operations/notify_forms.py:127
+#: operations/notify_forms.py:144
 msgid "Enter an http or https address without a user name or password in it."
 msgstr ""
 "İçinde kullanıcı adı veya parola olmayan bir http veya https adresi girin."
 
-#: operations/notify_forms.py:132
+#: operations/notify_forms.py:149
 msgid "Send as"
 msgstr "Gönderme biçimi"
 
-#: operations/notify_forms.py:132
+#: operations/notify_forms.py:149
 msgid "A bot user (REST API)"
 msgstr "Bir bot kullanıcısı (REST API)"
 
-#: operations/notify_forms.py:132
+#: operations/notify_forms.py:149
 msgid "An incoming webhook"
 msgstr "Gelen bir webhook"
 
-#: operations/notify_forms.py:133
+#: operations/notify_forms.py:150
 msgid ""
 "A bot can write to several channels. A webhook has the channel chosen in "
 "Rocket.Chat."
@@ -23946,11 +23957,11 @@ msgstr ""
 "Bir bot birden çok kanala yazabilir. Webhook'un kanalı Rocket.Chat'te "
 "seçilir."
 
-#: operations/notify_forms.py:135
+#: operations/notify_forms.py:152
 msgid "User ID"
 msgstr "Kullanıcı kimliği"
 
-#: operations/notify_forms.py:136
+#: operations/notify_forms.py:153
 msgid ""
 "Of the bot user: its My Account, Personal Access Tokens page shows it with "
 "the token."
@@ -23958,27 +23969,27 @@ msgstr ""
 "Bot kullanıcısınınki: My Account, Personal Access Tokens sayfası jetonla "
 "birlikte gösterir."
 
-#: operations/notify_forms.py:137
+#: operations/notify_forms.py:154
 msgid "Personal access token"
 msgstr "Kişisel erişim jetonu"
 
-#: operations/notify_forms.py:137
+#: operations/notify_forms.py:154
 msgid "Made with Ignore two factor authentication, or it is refused."
 msgstr "Ignore two factor authentication ile oluşturulmalı, yoksa reddedilir."
 
-#: operations/notify_forms.py:138
+#: operations/notify_forms.py:155
 msgid "Webhook address"
 msgstr "Webhook adresi"
 
-#: operations/notify_forms.py:138
+#: operations/notify_forms.py:155
 msgid "Workspace, Integrations, New, Incoming. Turn on Enabled there."
 msgstr "Workspace, Integrations, New, Incoming. Orada Enabled seçeneğini açın."
 
-#: operations/notify_forms.py:139
+#: operations/notify_forms.py:156
 msgid "Channels"
 msgstr "Kanallar"
 
-#: operations/notify_forms.py:140
+#: operations/notify_forms.py:157
 msgid ""
 "Separated by commas; @name writes to a user. The bot must be in the channel. "
 "A webhook may write to another channel only when it is allowed to in "
@@ -23988,54 +23999,54 @@ msgstr ""
 "başka bir kanala yalnızca Rocket.Chat izin verirse yazabilir; kendi kanalı "
 "için boş bırakın."
 
-#: operations/notify_forms.py:142
+#: operations/notify_forms.py:159
 msgid "Mention on critical events"
 msgstr "Kritik olaylarda an"
 
-#: operations/notify_forms.py:143
+#: operations/notify_forms.py:160
 msgid "Shown as"
 msgstr "Görünen ad"
 
-#: operations/notify_forms.py:144
+#: operations/notify_forms.py:161
 msgid ""
 "Needs the permission message-impersonate; empty: the bot's or the webhook's "
 "own name."
 msgstr ""
 "message-impersonate izni gerekir; boşsa botun veya webhook'un kendi adı."
 
-#: operations/notify_forms.py:145
+#: operations/notify_forms.py:162
 msgid "Emoji as its picture"
 msgstr "Resim olarak emoji"
 
-#: operations/notify_forms.py:160
+#: operations/notify_forms.py:178
 msgid "Name at least one channel or user."
 msgstr "En az bir kanal veya kullanıcı yazın."
 
-#: operations/notify_forms.py:162
+#: operations/notify_forms.py:180
 msgid "Write the channels as #name and the users as @name."
 msgstr "Kanalları #ad, kullanıcıları @ad olarak yazın."
 
-#: operations/notify_forms.py:170
+#: operations/notify_forms.py:188
 msgid "An http or https address. It is not shown again: many hold a secret."
 msgstr "Bir http veya https adresi. Yeniden gösterilmez: çoğu bir sır içerir."
 
-#: operations/notify_forms.py:171
+#: operations/notify_forms.py:189
 msgid "JSON with every field"
 msgstr "Tüm alanlarla JSON"
 
-#: operations/notify_forms.py:171 operations/notify_views.py:34
+#: operations/notify_forms.py:189 operations/notify_views.py:34
 msgid "Slack or Mattermost message"
 msgstr "Slack veya Mattermost iletisi"
 
-#: operations/notify_forms.py:171 operations/notify_views.py:34
+#: operations/notify_forms.py:189 operations/notify_views.py:34
 msgid "JSON of your own"
 msgstr "Kendi JSON'unuz"
 
-#: operations/notify_forms.py:172
+#: operations/notify_forms.py:190
 msgid "The JSON to send"
 msgstr "Gönderilecek JSON"
 
-#: operations/notify_forms.py:173
+#: operations/notify_forms.py:191
 msgid ""
 "Within quotes: $subject, $text, $event, $name, $level, $time, $host, $vm, "
 "$uuid, $user, $url. Without: $resolved."
@@ -24043,15 +24054,15 @@ msgstr ""
 "Tırnak içinde: $subject, $text, $event, $name, $level, $time, $host, $vm, "
 "$uuid, $user, $url. Tırnaksız: $resolved."
 
-#: operations/notify_forms.py:174
+#: operations/notify_forms.py:192
 msgid "Method"
 msgstr "Yöntem"
 
-#: operations/notify_forms.py:175
+#: operations/notify_forms.py:193
 msgid "More headers"
 msgstr "Ek başlıklar"
 
-#: operations/notify_forms.py:176
+#: operations/notify_forms.py:194
 msgid ""
 "One a line, as Authorization: Bearer … They are not shown again; leave it "
 "empty to keep them."
@@ -24059,11 +24070,11 @@ msgstr ""
 "Her satıra bir tane, Authorization: Bearer … gibi. Yeniden gösterilmezler; "
 "korumak için boş bırakın."
 
-#: operations/notify_forms.py:177
+#: operations/notify_forms.py:195
 msgid "Signing secret"
 msgstr "İmzalama sırrı"
 
-#: operations/notify_forms.py:177
+#: operations/notify_forms.py:195
 msgid ""
 "The header X-Molnheim-Signature then has the HMAC-SHA256 of the body, so the "
 "receiver knows it is from here."
@@ -24071,16 +24082,16 @@ msgstr ""
 "X-Molnheim-Signature başlığı gövdenin HMAC-SHA256 değerini taşır; alıcı "
 "buradan geldiğini bilir."
 
-#: operations/notify_forms.py:195
+#: operations/notify_forms.py:214
 msgid "Write each header as Name: value."
 msgstr "Her başlığı Ad: değer biçiminde yazın."
 
-#: operations/notify_forms.py:204
+#: operations/notify_forms.py:229
 #, python-format
 msgid "This is not valid JSON: %(error)s"
 msgstr "Bu geçerli bir JSON değil: %(error)s"
 
-#: operations/notify_forms.py:209
+#: operations/notify_forms.py:234
 msgid ""
 "Separated by commas. The mail server is set in Administration, Settings, "
 "E-mail."
@@ -24088,81 +24099,81 @@ msgstr ""
 "Virgülle ayrılmış. Posta sunucusu Yönetim, Ayarlar, E-posta bölümünde "
 "ayarlanır."
 
-#: operations/notify_forms.py:210
+#: operations/notify_forms.py:235
 msgid "Subject starts with"
 msgstr "Konu şununla başlar"
 
-#: operations/notify_forms.py:232
+#: operations/notify_forms.py:257
 msgid "514, or 6514 with TLS."
 msgstr "514 veya TLS ile 6514."
 
-#: operations/notify_forms.py:233 operations/templates/notify/sent.html:18
+#: operations/notify_forms.py:258 operations/templates/notify/sent.html:18
 msgid "Over"
 msgstr "Sona erdi"
 
-#: operations/notify_forms.py:233
+#: operations/notify_forms.py:258
 msgid "UDP does not tell whether a message arrived."
 msgstr "UDP bir iletinin ulaşıp ulaşmadığını bildirmez."
 
-#: operations/notify_forms.py:235
+#: operations/notify_forms.py:260
 msgid "RFC 5424, with every field"
 msgstr "RFC 5424, tüm alanlarla"
 
-#: operations/notify_forms.py:235
+#: operations/notify_forms.py:260
 msgid "RFC 3164, for older servers"
 msgstr "RFC 3164, eski sunucular için"
 
-#: operations/notify_forms.py:236
+#: operations/notify_forms.py:261
 msgid "Facility"
 msgstr "Facility"
 
-#: operations/notify_forms.py:237
+#: operations/notify_forms.py:262
 msgid "Program name"
 msgstr "Program adı"
 
-#: operations/notify_forms.py:242
+#: operations/notify_forms.py:267
 msgid "Letters, digits and signs without spaces only."
 msgstr "Yalnızca boşluksuz harf, rakam ve işaretler."
 
-#: operations/notify_forms.py:247
+#: operations/notify_forms.py:272
 msgid "Trap receiver"
 msgstr "Tuzak alıcısı"
 
-#: operations/notify_forms.py:249
+#: operations/notify_forms.py:274
 msgid "v2c is not encrypted: use it on a network you trust."
 msgstr "v2c şifreli değildir: güvendiğiniz bir ağda kullanın."
 
-#: operations/notify_forms.py:250
+#: operations/notify_forms.py:275
 msgid "Community"
 msgstr "Topluluk"
 
-#: operations/notify_forms.py:252
+#: operations/notify_forms.py:277
 msgid "Authentication"
 msgstr "Kimlik doğrulama"
 
-#: operations/notify_forms.py:252 operations/notify_forms.py:254
+#: operations/notify_forms.py:277 operations/notify_forms.py:279
 msgctxt "SNMP"
 msgid "None"
 msgstr "Yok"
 
-#: operations/notify_forms.py:253
+#: operations/notify_forms.py:278
 msgid "Authentication password"
 msgstr "Kimlik doğrulama parolası"
 
-#: operations/notify_forms.py:253 operations/notify_forms.py:255
-#: operations/notify_forms.py:272
+#: operations/notify_forms.py:278 operations/notify_forms.py:280
+#: operations/notify_forms.py:298
 msgid "At least 8 characters."
 msgstr "En az 8 karakter."
 
-#: operations/notify_forms.py:255
+#: operations/notify_forms.py:280
 msgid "Encryption password"
 msgstr "Şifreleme parolası"
 
-#: operations/notify_forms.py:256
+#: operations/notify_forms.py:281
 msgid "OID below which the traps are"
 msgstr "Tuzakların altında olduğu OID"
 
-#: operations/notify_forms.py:257
+#: operations/notify_forms.py:282
 msgid ""
 "Net-SNMP's number for private use. Put your organization's own here if it has"
 " one."
@@ -24170,7 +24181,7 @@ msgstr ""
 "Net-SNMP'nin özel kullanım numarası. Kuruluşunuzun kendi numarası varsa onu "
 "yazın."
 
-#: operations/notify_forms.py:265
+#: operations/notify_forms.py:291
 msgid "Write an OID that starts with 1.3, as 1.3.6.1.4.1.8072.9999.9999.77."
 msgstr "1.3 ile başlayan bir OID yazın, 1.3.6.1.4.1.8072.9999.9999.77 gibi."
 

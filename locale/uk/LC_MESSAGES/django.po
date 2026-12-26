@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Molnheim\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 17:18+0000\n"
+"POT-Creation-Date: 2026-12-26 17:41+0000\n"
 "PO-Revision-Date: 2026-11-25 04:30+0000\n"
 "Last-Translator: \n"
 "Language-Team: Ukrainian\n"
@@ -46,7 +46,7 @@ msgstr "Запит відхилено."
 #: instances/templates/instances/logs_tab.html:9
 #: instances/templates/instances/logs_tab.html:14
 #: instances/templates/instances/vm_list.html:117 operations/notify.py:56
-#: operations/notify_forms.py:251 operations/templates/operations/job.html:25
+#: operations/notify_forms.py:276 operations/templates/operations/job.html:25
 #: operations/views.py:132 patches/forms.py:19
 msgid "User"
 msgstr "Користувач"
@@ -764,7 +764,7 @@ msgstr "Версія, місце на диску, обробник завдан�
 #: accounts/rights.py:223 accounts/templates/account.html:18
 #: accounts/templates/profile.html:22 admin/forms.py:215
 #: admin/templates/admin/user_list.html:24
-#: admin/templates/admin/user_list.html:30 admin/views.py:482
+#: admin/templates/admin/user_list.html:30 admin/views.py:483
 msgid "Superuser"
 msgstr "Суперкористувач"
 
@@ -772,7 +772,7 @@ msgstr "Суперкористувач"
 msgid "Given on this VM"
 msgstr "Надано для цієї ВМ"
 
-#: accounts/rights.py:233 admin/views.py:480
+#: accounts/rights.py:233 admin/views.py:481
 msgid "Extra permissions"
 msgstr "Додаткові дозволи"
 
@@ -1682,7 +1682,7 @@ msgstr "Зберегти"
 
 #: accounts/templates/profile.html:72 appsettings/migrations/0031_language.py:5
 #: appsettings/templates/appsettings.html:18 operations/models.py:198
-#: operations/notify_forms.py:27
+#: operations/notify_forms.py:28
 msgid "Language"
 msgstr "Мова"
 
@@ -2533,7 +2533,7 @@ msgid "Jobs"
 msgstr "Завдання"
 
 #: admin/templates/admin/health.html:22 admin/templates/admin/log_result.html:2
-#: admin/views.py:549 instances/models.py:997 logs/views.py:20
+#: admin/views.py:550 instances/models.py:997 logs/views.py:20
 #: operations/templates/notify/sent.html:13
 #: operations/templates/notify/sent.html:20
 #: operations/templates/operations/job.html:163 operations/views.py:87
@@ -2568,7 +2568,7 @@ msgid "Free space"
 msgstr "Вільний простір"
 
 #: admin/templates/admin/health.html:55 admin/templates/admin/log_result.html:2
-#: admin/views.py:549 computes/templates/computes/balance.html:35
+#: admin/views.py:550 computes/templates/computes/balance.html:35
 #: instances/states.py:21 instances/templates/instances/overview.html:8
 #: instances/templates/instances/overview.html:23
 #: instances/templates/instances/overview.html:33
@@ -2603,7 +2603,7 @@ msgstr "SSH-ключ"
 msgid "Template"
 msgstr "Шаблон"
 
-#: admin/templates/admin/log_result.html:2 admin/views.py:549
+#: admin/templates/admin/log_result.html:2 admin/views.py:550
 #: computes/templates/computes/round.html:29 logs/views.py:20
 #: templates/panel_backup.html:22
 msgid "Done"
@@ -3067,11 +3067,11 @@ msgstr "Переглянути профіль"
 #: admin/templates/admin/user_list.html:75
 #, python-format
 msgid ""
-"Block %(name)s? They are signed out and their API tokens are deleted; "
-"unblocking does not bring the tokens back."
+"Block %(name)s? They are signed out and their API tokens and passkeys are "
+"deleted; unblocking does not bring them back."
 msgstr ""
-"Заблокувати %(name)s? Сеанси користувача буде завершено, а API-токени "
-"видалено; розблокування не повертає токени."
+"Заблокувати %(name)s? Сеанси користувача буде завершено, а API-токени й ключі"
+" доступу видалено; розблокування їх не повертає."
 
 #: admin/templates/admin/user_list.html:76
 msgid "Block"
@@ -3087,8 +3087,8 @@ msgid "How the user signs in."
 msgstr "Як користувач входить у систему."
 
 #: admin/templates/admin/user_password_form.html:19
-msgid "Changing it deletes the user's API tokens."
-msgstr "Зміна видаляє API-токени користувача."
+msgid "Changing it deletes the user's API tokens and passkeys."
+msgstr "Зміна видаляє API-токени й ключі доступу користувача."
 
 #: admin/templates/admin/user_password_form.html:22
 msgid "Signs in with the password set here."
@@ -3154,48 +3154,49 @@ msgstr "Цей день уже минув: виберіть пізніший а�
 msgid "Update user"
 msgstr "Оновити користувача"
 
-#: admin/views.py:426
+#: admin/views.py:427
 #, python-format
 msgid "Password changed for %(user)s"
 msgstr "Пароль користувача %(user)s змінено"
 
-#: admin/views.py:446
+#: admin/views.py:447
 #, python-format
 msgid "User %(user)s deleted"
 msgstr "Користувача %(user)s видалено"
 
-#: admin/views.py:455
+#: admin/views.py:456
 msgid "Their access to VMs, SSH keys and settings go; the VMs themselves stay."
 msgstr ""
 "Доступ до ВМ, SSH-ключі та налаштування користувача видаляються; самі ВМ "
 "залишаються."
 
-#: admin/views.py:486
+#: admin/views.py:487
 #, python-format
 msgid "Access of %(user)s"
 msgstr "Доступ користувача %(user)s"
 
-#: admin/views.py:504
+#: admin/views.py:505
 #, python-format
-msgid "%(user)s is blocked: signed out, API tokens deleted"
+msgid "%(user)s is blocked: signed out, API tokens and passkeys deleted"
 msgstr ""
-"Користувача %(user)s заблоковано: сеанси завершено, API-токени видалено"
+"Користувача %(user)s заблоковано: сеанси завершено, API-токени й ключі "
+"доступу видалено"
 
-#: admin/views.py:523
+#: admin/views.py:524
 #, python-format
 msgid "%(user)s may sign in again"
 msgstr "Користувач %(user)s знову може входити"
 
-#: admin/views.py:605
+#: admin/views.py:606
 msgid "deleted user"
 msgstr "видалений користувач"
 
-#: admin/views.py:621
+#: admin/views.py:622
 #, python-format
 msgid "Removed VM %(name)s deleted"
 msgstr "Зниклу ВМ %(name)s видалено"
 
-#: admin/views.py:628
+#: admin/views.py:629
 msgid ""
 "Its owners, tags, protection and schedules no longer come back if its UUID "
 "shows up again, nor are its backups linked to it again."
@@ -3203,17 +3204,17 @@ msgstr ""
 "Її власники, теги, захист і розклади більше не повернуться, якщо її UUID "
 "з’явиться знову, і резервні копії вже не буде пов’язано з нею."
 
-#: admin/views.py:674
+#: admin/views.py:675
 #, python-format
 msgid "Tag %(old)s renamed to %(tag)s"
 msgstr "Тег %(old)s перейменовано на %(tag)s"
 
-#: admin/views.py:676
+#: admin/views.py:677
 #, python-format
 msgid "Rename tag %(tag)s"
 msgstr "Перейменувати тег %(tag)s"
 
-#: admin/views.py:681
+#: admin/views.py:682
 #, python-format
 msgid "%(schedules)s chooses its VMs by this tag: change it first"
 msgid_plural "%(schedules)s choose their VMs by this tag: change them first"
@@ -3222,17 +3223,17 @@ msgstr[1] "%(schedules)s вибирають свої ВМ за цим тегом
 msgstr[2] "%(schedules)s вибирають свої ВМ за цим тегом: спершу змініть їх"
 msgstr[3] "%(schedules)s вибирають свої ВМ за цим тегом: спершу змініть їх"
 
-#: admin/views.py:699
+#: admin/views.py:700
 #, python-format
 msgid "Tag %(tag)s deleted"
 msgstr "Тег %(tag)s видалено"
 
-#: admin/views.py:707
+#: admin/views.py:708
 #, python-format
 msgid "It is taken off %(vms)s and %(hosts)s."
 msgstr "Тег буде знято з таких об’єктів: %(vms)s і %(hosts)s."
 
-#: admin/views.py:708 instances/chosen.py:75 operations/week.py:31
+#: admin/views.py:709 instances/chosen.py:75 operations/week.py:31
 #, python-format
 msgid "%(count)s VM"
 msgid_plural "%(count)s VMs"
@@ -3241,7 +3242,7 @@ msgstr[1] "%(count)s ВМ"
 msgstr[2] "%(count)s ВМ"
 msgstr[3] "%(count)s ВМ"
 
-#: admin/views.py:709
+#: admin/views.py:710
 #, python-format
 msgid "%(count)s host"
 msgid_plural "%(count)s hosts"
@@ -3370,17 +3371,17 @@ msgstr "Поштовий сервер"
 
 #: appsettings/mail.py:136 computes/templates/computes/hardware.html:42
 #: instances/models.py:1101 instances/services.py:231
-#: operations/notify_forms.py:232 operations/notify_forms.py:248
+#: operations/notify_forms.py:257 operations/notify_forms.py:273
 #: power/forms.py:17 templates/forecast.html:51
 msgid "Port"
 msgstr "Порт"
 
-#: appsettings/mail.py:136 operations/notify_forms.py:254
+#: appsettings/mail.py:136 operations/notify_forms.py:279
 msgid "Encryption"
 msgstr "Шифрування"
 
 #: appsettings/mail.py:136 instances/services.py:231
-#: operations/notify_forms.py:120
+#: operations/notify_forms.py:137
 msgid "Verify the certificate"
 msgstr "Перевіряти сертифікат"
 
@@ -4461,36 +4462,40 @@ msgstr "Друге місце"
 msgid "Schedule"
 msgstr "Розклад"
 
-#: appsettings/panel_copy.py:69
+#: appsettings/panel_copy.py:70
 #, python-format
 msgid "No host of the backup target %(target)s answers"
 msgstr "Жоден хост цілі резервного копіювання %(target)s не відповідає"
 
-#: appsettings/panel_copy.py:79
+#: appsettings/panel_copy.py:81
 msgid "The panel's backup is too large to copy this way."
 msgstr "Резервна копія панелі завелика, щоб копіювати її так."
 
-#: appsettings/panel_copy.py:96
+#: appsettings/panel_copy.py:94
+msgid "The copy is not the one the panel wrote."
+msgstr "Копія не та, яку записала панель."
+
+#: appsettings/panel_copy.py:106
 msgid "The copy cannot be opened with its password."
 msgstr "Копію неможливо відкрити її паролем."
 
-#: appsettings/panel_copy.py:112
+#: appsettings/panel_copy.py:122
 msgid "The password for the copies cannot be read: write it anew."
 msgstr "Пароль для копій неможливо прочитати: введіть його знову."
 
-#: appsettings/panel_copy.py:114
+#: appsettings/panel_copy.py:124
 msgid "The backup target of the copies is gone."
 msgstr "Цілі резервного копіювання для копій більше немає."
 
-#: appsettings/panel_copy.py:125 operations/utils.py:134
+#: appsettings/panel_copy.py:135 operations/utils.py:134
 msgid "The panel failed unexpectedly; its log has the details."
 msgstr "Неочікуваний збій панелі; подробиці в її журналі."
 
-#: appsettings/panel_copy.py:134
+#: appsettings/panel_copy.py:144
 msgid "Copy of the panel's backup"
 msgstr "Копія резервної копії панелі"
 
-#: appsettings/panel_copy.py:134
+#: appsettings/panel_copy.py:144
 msgid "It is copied again."
 msgstr "Її знову копіюють."
 
@@ -8116,7 +8121,7 @@ msgstr "З’єднання"
 #: instances/templates/allinstances.html:96
 #: interfaces/templates/interface.html:118 networks/templates/network.html:142
 #: networks/templates/network.html:198 networks/templates/network.html:363
-#: nodedevs/templates/nodedevs.html:29 operations/notify_forms.py:170
+#: nodedevs/templates/nodedevs.html:29 operations/notify_forms.py:188
 #: patches/forms.py:19 storages/templates/create_stg_vol_block.html:91
 msgid "Address"
 msgstr "Адреса"
@@ -9486,8 +9491,8 @@ msgstr ""
 msgid "Folder on the host"
 msgstr "Тека на хості"
 
-#: computes/templates/computes/plan_body.html:24 operations/notify_forms.py:134
-#: operations/notify_forms.py:231 storages/forms.py:57
+#: computes/templates/computes/plan_body.html:24 operations/notify_forms.py:151
+#: operations/notify_forms.py:256 storages/forms.py:57
 #: storages/templates/create_stg_block.html:137
 msgid "Server"
 msgstr "Сервер"
@@ -15157,7 +15162,7 @@ msgstr "Літери, цифри, крапка, дефіс і підкресле
 
 #: instances/templates/add_instance_volume.html:49
 #: instances/templates/instances/edit_instance_volume.html:83
-#: operations/notify_forms.py:171 operations/notify_forms.py:235
+#: operations/notify_forms.py:189 operations/notify_forms.py:260
 #: storages/forms.py:121 storages/templates/pool_browser.html:31
 #: storages/templates/storage.html:140 storages/templates/storage.html:150
 #: storages/templates/storage.html:217
@@ -17361,7 +17366,7 @@ msgid "OS pretty name"
 msgstr "Повна назва ОС"
 
 #: instances/templates/instances/info_tab.html:12
-#: operations/notify_forms.py:249
+#: operations/notify_forms.py:274
 msgid "Version"
 msgstr "Версія"
 
@@ -22665,7 +22670,7 @@ msgstr "Літери, цифри, крапки, дефіси та підкрес
 
 #: networks/templates/create_net_block.html:50
 #: networks/templates/networks.html:23 networks/templates/networks.html:34
-#: operations/notify_forms.py:209
+#: operations/notify_forms.py:234
 msgid "Addresses"
 msgstr "Адреси"
 
@@ -23992,19 +23997,19 @@ msgstr "Тиша від"
 msgid "Quiet until"
 msgstr "Тиша до"
 
-#: operations/notify_forms.py:25
+#: operations/notify_forms.py:26
 msgid "Only VMs with a tag"
 msgstr "Лише ВМ із тегом"
 
-#: operations/notify_forms.py:26
+#: operations/notify_forms.py:27
 msgid "Events of a host are sent whatever its VMs' tags are."
 msgstr "Події хоста надсилаються незалежно від тегів його ВМ."
 
-#: operations/notify_forms.py:32
+#: operations/notify_forms.py:33
 msgid "Only hosts of these clusters"
 msgstr "Лише хости цих кластерів"
 
-#: operations/notify_forms.py:35
+#: operations/notify_forms.py:36
 msgid ""
 "The same event of the same VM or host is not sent again for this long. 0 "
 "sends each."
@@ -24012,64 +24017,68 @@ msgstr ""
 "Та сама подія тієї самої ВМ або хоста не надсилається знову протягом цього "
 "часу. 0 надсилає кожну."
 
-#: operations/notify_forms.py:36
+#: operations/notify_forms.py:37
 msgid "None chosen: every cluster, and what is of no host, such as sign-ins."
 msgstr ""
 "Нічого не вибрано: усі кластери і те, що не стосується хоста, як-от входи."
 
-#: operations/notify_forms.py:44
+#: operations/notify_forms.py:45
 msgid "The panel's"
 msgstr "Як у панелі"
 
-#: operations/notify_forms.py:51
+#: operations/notify_forms.py:52
 msgid "Give two different times, or leave both empty."
 msgstr "Задайте два різні часи або залиште обидва порожніми."
 
-#: operations/notify_forms.py:65
+#: operations/notify_forms.py:66
 msgid "At most 10080 minutes, a week."
 msgstr "Щонайбільше 10080 хвилин, тиждень."
 
-#: operations/notify_forms.py:87 operations/notify_forms.py:186
+#: operations/notify_forms.py:89 operations/notify_forms.py:205
 #: patches/forms.py:33
 msgid "Saved. Leave empty to keep it."
 msgstr "Збережено. Залиште порожнім, щоб не змінювати."
 
-#: operations/notify_forms.py:115
+#: operations/notify_forms.py:113
+msgid "It is not sent to another server: write it again."
+msgstr "Це не надсилається на інший сервер: введіть ще раз."
+
+#: operations/notify_forms.py:132
 msgid "Enter a host name or an address."
 msgstr "Введіть ім’я хоста або адресу."
 
-#: operations/notify_forms.py:121
+#: operations/notify_forms.py:138
 msgid "Turn it off for a server with a certificate of its own making only."
 msgstr "Вимикайте лише для сервера з власноруч створеним сертифікатом."
 
-#: operations/notify_forms.py:127
+#: operations/notify_forms.py:144
 msgid "Enter an http or https address without a user name or password in it."
 msgstr "Введіть адресу http або https без імені користувача і пароля."
 
-#: operations/notify_forms.py:132
+#: operations/notify_forms.py:149
 msgid "Send as"
 msgstr "Надсилати як"
 
-#: operations/notify_forms.py:132
+#: operations/notify_forms.py:149
 msgid "A bot user (REST API)"
 msgstr "Користувач-бот (REST API)"
 
-#: operations/notify_forms.py:132
+#: operations/notify_forms.py:149
 msgid "An incoming webhook"
 msgstr "Вхідний вебхук"
 
-#: operations/notify_forms.py:133
+#: operations/notify_forms.py:150
 msgid ""
 "A bot can write to several channels. A webhook has the channel chosen in "
 "Rocket.Chat."
 msgstr ""
 "Бот може писати в кілька каналів. Вебхук має канал, вибраний у Rocket.Chat."
 
-#: operations/notify_forms.py:135
+#: operations/notify_forms.py:152
 msgid "User ID"
 msgstr "ID користувача"
 
-#: operations/notify_forms.py:136
+#: operations/notify_forms.py:153
 msgid ""
 "Of the bot user: its My Account, Personal Access Tokens page shows it with "
 "the token."
@@ -24077,27 +24086,27 @@ msgstr ""
 "Користувача-бота: його сторінка My Account, Personal Access Tokens показує "
 "його разом із токеном."
 
-#: operations/notify_forms.py:137
+#: operations/notify_forms.py:154
 msgid "Personal access token"
 msgstr "Особистий токен доступу"
 
-#: operations/notify_forms.py:137
+#: operations/notify_forms.py:154
 msgid "Made with Ignore two factor authentication, or it is refused."
 msgstr "Створений з Ignore two factor authentication, інакше його відхилять."
 
-#: operations/notify_forms.py:138
+#: operations/notify_forms.py:155
 msgid "Webhook address"
 msgstr "Адреса вебхука"
 
-#: operations/notify_forms.py:138
+#: operations/notify_forms.py:155
 msgid "Workspace, Integrations, New, Incoming. Turn on Enabled there."
 msgstr "Workspace, Integrations, New, Incoming. Увімкніть там Enabled."
 
-#: operations/notify_forms.py:139
+#: operations/notify_forms.py:156
 msgid "Channels"
 msgstr "Канали"
 
-#: operations/notify_forms.py:140
+#: operations/notify_forms.py:157
 msgid ""
 "Separated by commas; @name writes to a user. The bot must be in the channel. "
 "A webhook may write to another channel only when it is allowed to in "
@@ -24107,56 +24116,56 @@ msgstr ""
 " в інший канал, лише якщо це дозволено в Rocket.Chat; залиште порожнім для "
 "його власного."
 
-#: operations/notify_forms.py:142
+#: operations/notify_forms.py:159
 msgid "Mention on critical events"
 msgstr "Згадувати при критичних подіях"
 
-#: operations/notify_forms.py:143
+#: operations/notify_forms.py:160
 msgid "Shown as"
 msgstr "Показувати як"
 
-#: operations/notify_forms.py:144
+#: operations/notify_forms.py:161
 msgid ""
 "Needs the permission message-impersonate; empty: the bot's or the webhook's "
 "own name."
 msgstr ""
 "Потрібен дозвіл message-impersonate; порожнє: власне ім’я бота або вебхука."
 
-#: operations/notify_forms.py:145
+#: operations/notify_forms.py:162
 msgid "Emoji as its picture"
 msgstr "Емодзі як зображення"
 
-#: operations/notify_forms.py:160
+#: operations/notify_forms.py:178
 msgid "Name at least one channel or user."
 msgstr "Назвіть принаймні один канал або користувача."
 
-#: operations/notify_forms.py:162
+#: operations/notify_forms.py:180
 msgid "Write the channels as #name and the users as @name."
 msgstr "Пишіть канали як #назва, а користувачів як @ім’я."
 
-#: operations/notify_forms.py:170
+#: operations/notify_forms.py:188
 msgid "An http or https address. It is not shown again: many hold a secret."
 msgstr ""
 "Адреса http або https. Вона більше не показується: багато з них містять "
 "секрет."
 
-#: operations/notify_forms.py:171
+#: operations/notify_forms.py:189
 msgid "JSON with every field"
 msgstr "JSON з усіма полями"
 
-#: operations/notify_forms.py:171 operations/notify_views.py:34
+#: operations/notify_forms.py:189 operations/notify_views.py:34
 msgid "Slack or Mattermost message"
 msgstr "Повідомлення для Slack або Mattermost"
 
-#: operations/notify_forms.py:171 operations/notify_views.py:34
+#: operations/notify_forms.py:189 operations/notify_views.py:34
 msgid "JSON of your own"
 msgstr "Власний JSON"
 
-#: operations/notify_forms.py:172
+#: operations/notify_forms.py:190
 msgid "The JSON to send"
 msgstr "JSON для надсилання"
 
-#: operations/notify_forms.py:173
+#: operations/notify_forms.py:191
 msgid ""
 "Within quotes: $subject, $text, $event, $name, $level, $time, $host, $vm, "
 "$uuid, $user, $url. Without: $resolved."
@@ -24164,15 +24173,15 @@ msgstr ""
 "У лапках: $subject, $text, $event, $name, $level, $time, $host, $vm, $uuid, "
 "$user, $url. Без лапок: $resolved."
 
-#: operations/notify_forms.py:174
+#: operations/notify_forms.py:192
 msgid "Method"
 msgstr "Метод"
 
-#: operations/notify_forms.py:175
+#: operations/notify_forms.py:193
 msgid "More headers"
 msgstr "Інші заголовки"
 
-#: operations/notify_forms.py:176
+#: operations/notify_forms.py:194
 msgid ""
 "One a line, as Authorization: Bearer … They are not shown again; leave it "
 "empty to keep them."
@@ -24180,11 +24189,11 @@ msgstr ""
 "По одному в рядку, як-от Authorization: Bearer … Вони більше не показуються; "
 "залиште порожнім, щоб не змінювати."
 
-#: operations/notify_forms.py:177
+#: operations/notify_forms.py:195
 msgid "Signing secret"
 msgstr "Секрет підпису"
 
-#: operations/notify_forms.py:177
+#: operations/notify_forms.py:195
 msgid ""
 "The header X-Molnheim-Signature then has the HMAC-SHA256 of the body, so the "
 "receiver knows it is from here."
@@ -24192,16 +24201,16 @@ msgstr ""
 "Заголовок X-Molnheim-Signature тоді містить HMAC-SHA256 вмісту, тож одержувач"
 " знає, що це звідси."
 
-#: operations/notify_forms.py:195
+#: operations/notify_forms.py:214
 msgid "Write each header as Name: value."
 msgstr "Пишіть кожен заголовок як Назва: значення."
 
-#: operations/notify_forms.py:204
+#: operations/notify_forms.py:229
 #, python-format
 msgid "This is not valid JSON: %(error)s"
 msgstr "Це неправильний JSON: %(error)s"
 
-#: operations/notify_forms.py:209
+#: operations/notify_forms.py:234
 msgid ""
 "Separated by commas. The mail server is set in Administration, Settings, "
 "E-mail."
@@ -24209,81 +24218,81 @@ msgstr ""
 "Через кому. Поштовий сервер налаштовується в Адміністрування, Налаштування, "
 "E-mail."
 
-#: operations/notify_forms.py:210
+#: operations/notify_forms.py:235
 msgid "Subject starts with"
 msgstr "Тема починається з"
 
-#: operations/notify_forms.py:232
+#: operations/notify_forms.py:257
 msgid "514, or 6514 with TLS."
 msgstr "514 або 6514 з TLS."
 
-#: operations/notify_forms.py:233 operations/templates/notify/sent.html:18
+#: operations/notify_forms.py:258 operations/templates/notify/sent.html:18
 msgid "Over"
 msgstr "Завершилося"
 
-#: operations/notify_forms.py:233
+#: operations/notify_forms.py:258
 msgid "UDP does not tell whether a message arrived."
 msgstr "UDP не повідомляє, чи дійшло повідомлення."
 
-#: operations/notify_forms.py:235
+#: operations/notify_forms.py:260
 msgid "RFC 5424, with every field"
 msgstr "RFC 5424, з усіма полями"
 
-#: operations/notify_forms.py:235
+#: operations/notify_forms.py:260
 msgid "RFC 3164, for older servers"
 msgstr "RFC 3164, для старіших серверів"
 
-#: operations/notify_forms.py:236
+#: operations/notify_forms.py:261
 msgid "Facility"
 msgstr "Facility"
 
-#: operations/notify_forms.py:237
+#: operations/notify_forms.py:262
 msgid "Program name"
 msgstr "Назва програми"
 
-#: operations/notify_forms.py:242
+#: operations/notify_forms.py:267
 msgid "Letters, digits and signs without spaces only."
 msgstr "Лише літери, цифри і знаки без пробілів."
 
-#: operations/notify_forms.py:247
+#: operations/notify_forms.py:272
 msgid "Trap receiver"
 msgstr "Одержувач трапів"
 
-#: operations/notify_forms.py:249
+#: operations/notify_forms.py:274
 msgid "v2c is not encrypted: use it on a network you trust."
 msgstr "v2c не шифрується: використовуйте його в мережі, якій довіряєте."
 
-#: operations/notify_forms.py:250
+#: operations/notify_forms.py:275
 msgid "Community"
 msgstr "Спільнота"
 
-#: operations/notify_forms.py:252
+#: operations/notify_forms.py:277
 msgid "Authentication"
 msgstr "Автентифікація"
 
-#: operations/notify_forms.py:252 operations/notify_forms.py:254
+#: operations/notify_forms.py:277 operations/notify_forms.py:279
 msgctxt "SNMP"
 msgid "None"
 msgstr "Немає"
 
-#: operations/notify_forms.py:253
+#: operations/notify_forms.py:278
 msgid "Authentication password"
 msgstr "Пароль автентифікації"
 
-#: operations/notify_forms.py:253 operations/notify_forms.py:255
-#: operations/notify_forms.py:272
+#: operations/notify_forms.py:278 operations/notify_forms.py:280
+#: operations/notify_forms.py:298
 msgid "At least 8 characters."
 msgstr "Щонайменше 8 символів."
 
-#: operations/notify_forms.py:255
+#: operations/notify_forms.py:280
 msgid "Encryption password"
 msgstr "Пароль шифрування"
 
-#: operations/notify_forms.py:256
+#: operations/notify_forms.py:281
 msgid "OID below which the traps are"
 msgstr "OID, під яким є трапи"
 
-#: operations/notify_forms.py:257
+#: operations/notify_forms.py:282
 msgid ""
 "Net-SNMP's number for private use. Put your organization's own here if it has"
 " one."
@@ -24291,7 +24300,7 @@ msgstr ""
 "Номер Net-SNMP для приватного використання. Вкажіть номер вашої організації, "
 "якщо він є."
 
-#: operations/notify_forms.py:265
+#: operations/notify_forms.py:291
 msgid "Write an OID that starts with 1.3, as 1.3.6.1.4.1.8072.9999.9999.77."
 msgstr ""
 "Напишіть OID, що починається з 1.3, як-от 1.3.6.1.4.1.8072.9999.9999.77."

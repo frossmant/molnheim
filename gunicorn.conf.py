@@ -37,7 +37,7 @@ spew = False
 
 daemon = False
 pidfile = None
-umask = 0
+umask = 0o077  # what a request writes is the panel's user's alone
 user = None
 group = None
 tmp_upload_dir = None

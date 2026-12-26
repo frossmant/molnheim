@@ -57,7 +57,7 @@ A **group's quota**, on its form, limits what its VMs may have together: those o
 
 A role can **require two-factor sign-in**. Its users set up a one-time code before they can use the panel or the API. This works only while two-factor sign-in is on in **Settings → Login**, where it can also be asked of all administrators or everyone. Any user can set up a code on their profile.
 
-A user's **last day of access**, on their form, suits a consultant. The day after, the user is signed out and blocked and their API tokens are deleted. Unblocking them takes the date away. It does not apply to superusers.
+A user's **last day of access**, on their form, suits a consultant. The day after, the user is signed out and blocked and their API tokens and passkeys are deleted. Unblocking them takes the date away. It does not apply to superusers.
 
 **What may this user do?** in the user list's menu shows the user's rights on each VM and which group or setting gives each, where they may create VMs, and their panel permissions.
 
@@ -67,7 +67,9 @@ A superuser gives a VM on its **Settings → Users** tab or on the user's profil
 
 ## User managers
 
-*Manage users* is not superuser. Its holder creates, edits, blocks and deletes users and resets passwords, but never touches a superuser, their own account, or a user with more access than they have. They put users only in groups they are in, or in groups whose permissions they all have. Resetting a password lets them sign in as that user, and so reach the VMs given to that user.
+*Manage users* is not superuser. Its holder creates, edits, blocks and deletes users and resets passwords, but never touches a superuser, their own account, or a user with more access than they have. They put users only in groups they are in, or in groups whose permissions they all have. Resetting a password lets them sign in as that user, and so reach the VMs given to that user. A block or a reset also ends the user's sessions and deletes their API tokens, passkeys and, if they can sign in with a password, the single sign-on accounts they connected: someone who took the account over has no way back in.
+
+*Change the panel's settings* is not superuser either, but close to it: its holder can turn two-factor sign-in off for everyone, and set the mail server through which one-time code links are sent. Give it only to those you would trust with that.
 
 ## Updating from VM roles
 

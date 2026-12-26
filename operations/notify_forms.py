@@ -3,6 +3,7 @@ import json
 import re
 import string
 import time
+from urllib.parse import urlsplit
 
 from django import forms
 from django.conf import settings
@@ -77,6 +78,7 @@ class ConfigForm(forms.Form):
     prefix = "to"
     needs = {}
     must = ()  # fields that may not be empty while they are asked for
+    where = ""  # the field with the address the secrets are sent to
 
     def __init__(self, *args, saved=None, **kwargs):
         self.saved = saved or {}
@@ -97,11 +99,26 @@ class ConfigForm(forms.Form):
         other, values = self.needs[name]
         return self.asked(other) and str(self.cleaned_data.get(other)) in values
 
+    def goes_elsewhere(self):
+        """Whether what is sent goes to another server than the saved one: the secrets kept are not for that one."""
+        def server(address):
+            return urlsplit(address)[:2] if "://" in address else address
+
+        there, before = self.cleaned_data.get(self.where), self.saved.get(self.where)
+        return bool(there and before) and server(there) != server(before)
+
+    def kept(self, name):
+        """The saved secret, for one left empty; refused for another server: whoever may change the address must not get to read it there."""
+        if self.saved.get(name) and self.asked(name) and name != self.where and self.goes_elsewhere():
+            self.add_error(name, _("It is not sent to another server: write it again."))
+            return ""
+        return self.saved.get(name, "")
+
     def clean(self):
         data = super().clean()
         for name, field in self.fields.items():
             if isinstance(field, SecretField) and not data.get(name) and name not in self.errors:
-                data[name] = self.saved.get(name, "")
+                data[name] = self.kept(name)
             if name in self.must and self.asked(name) and not data.get(name) and name not in self.errors:
                 self.add_error(name, field.error_messages["required"])
         return data
@@ -146,6 +163,7 @@ class RocketChatForm(ConfigForm):
     verify = _verify()
     needs = {"server": ("way", ["api"]), "user_id": ("way", ["api"]), "token": ("way", ["api"]), "url": ("way", ["webhook"])}
     must = ("server", "user_id", "token", "url")
+    where = "server"
 
     def clean_server(self):
         return _url(self.cleaned_data["server"]).rstrip("/")
@@ -178,6 +196,7 @@ class WebhookForm(ConfigForm):
     verify = _verify()
     needs = {"body": ("format", ["own"])}
     must = ("url", "body")
+    where = "url"
 
     def __init__(self, *args, saved=None, **kwargs):
         super().__init__(*args, saved=saved, **kwargs)
@@ -189,11 +208,17 @@ class WebhookForm(ConfigForm):
         return _url(self.cleaned_data["url"])
 
     def clean_headers(self):
-        text = self.cleaned_data["headers"].replace("\r\n", "\n").strip() or self.saved.get("headers", "")
+        text = self.cleaned_data["headers"].replace("\r\n", "\n").strip()
         for line in text.splitlines():
             if not re.fullmatch(r"[!#$%&'*+.^_`|~0-9A-Za-z-]+:[\t\x20-\x7e]+", line):
                 raise ValidationError(_("Write each header as Name: value."))
         return text
+
+    def clean(self):
+        data = super().clean()
+        if not data.get("headers") and "headers" not in self.errors:
+            data["headers"] = self.kept("headers")
+        return data
 
     def clean_body(self):
         body = self.cleaned_data["body"]
@@ -258,6 +283,7 @@ class SnmpForm(ConfigForm):
     needs = {"community": ("version", ["2c"]), "user": ("version", ["3"]), "auth": ("version", ["3"]), "auth_key": ("auth", list(snmp.AUTH)),
              "private": ("auth", list(snmp.AUTH)), "private_key": ("private", ["AES"])}
     must = ("community", "user", "auth_key", "private_key")
+    where = "host"
 
     def clean_oid(self):
         text = self.cleaned_data["oid"].strip().lstrip(".")

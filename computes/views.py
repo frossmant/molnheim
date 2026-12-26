@@ -557,10 +557,13 @@ def bulk_migrate(request, compute_id):
     tags = sorted({tag.name for instance in instances for tag in instance.tags.all()})
     if not spreading:
         target = next((t for t in targets if str(t.pk) == request.GET.get("target")), targets[0] if targets else None)
+        homes = focus.homes() if target else {}
         for instance in instances if target else ():
             instance.refusal = reach.refusal(instance, target)
             if not instance.refusal and (names := neighbours(instance, target)):
                 instance.note = _("To be kept apart from %(names)s there") % {"names": ", ".join(names)}
+            if not instance.refusal and target.pk not in homes.get(instance.pk, {target.pk}):
+                instance.note = _("Leaves its redundancy group: it is not redundant there")
         return render(request, "computes/bulk_migrate.html",
                       {"compute": compute, "targets": targets, "target": target, "instances": instances, "tags": tags,
                        "parallel": range(1, parallel_limit() + 1), "entering": entering})
@@ -587,6 +590,8 @@ def bulk_migrate(request, compute_id):
         instance.target = others.get(placed.get(instance.pk))
         if instance.target is None and any(vm[0] == instance.pk for vm in vms):
             instance.note = _("No other host has room for it")
+        elif instance.target and apart.leaves(instance.pk, instance.target.pk):
+            instance.note = _("Leaves its redundancy group: it is not redundant there")
         elif instance.target and apart.clashes(instance.pk, instance.target.pk):
             instance.note = _("Beside a VM it is to be kept apart from: no other host takes it")
     going = [instance for instance in instances if instance.target]

@@ -17,14 +17,14 @@ from computes import availability, bmc, elsewhere, focus, frozen, lost, redundan
 from computes.apart import Apart, broken, neighbours
 from computes.balance import propose, spread
 from computes.failover import Where, behaviour
-from computes.models import Cluster, Compute, Loss, Tag
+from computes.models import Cluster, Compute, Loss, PowerGroup, Tag
 from instances import restart_copy
 from instances.models import HostSample, Instance, LostStart, SavedConfig
 from instances.jobs import refuse_place
 from operations import heartbeat
 from molnheim.common_tags import redundancy_choice
 from operations.jobs import get_kind
-from operations.models import Operation
+from operations.models import Claim, Operation
 from power.models import HostPower, StartOrder
 from vrtManager.util import OperationError
 
@@ -294,6 +294,8 @@ class RuleTests(Fixture):
         self.assertEqual(focus.answers([self.a])[self.vms["web"].pk].crash, "away")
         web = self.vms["web"]
         Instance.objects.filter(pk=web.pk).update(remote_restart=False)  # its own word goes first
+        self.assertEqual(focus.answers([self.a])[web.pk], focus.Answer(False, False, ""))  # left out, and moved as any other
+        Instance.objects.filter(pk=web.pk).update(pinned=True)
         self.assertTrue(focus.answers([self.a])[web.pk].stays)
         self.assertEqual(behaviour(self.saved(), self.c.pk).lost_after, 20)  # in no group: the cluster's
         self.assertContains(self.client.get(url + "?group=Main"), 'value="7"')
@@ -427,6 +429,51 @@ class RuleTests(Fixture):
         self.assertEqual([row["host"].name for row in broken()], ["kvm2"])
         self.assertContains(self.client.get(reverse("attention")), "Not to run on kvm2")
 
+    def test_a_vm_remembers_its_group(self):
+        web, d = self.vms["web"], Compute.objects.create(name="kvm4", hostname="kvm4", login="u", type=2, datacenter=self.a.datacenter, customer="", cluster="lab")
+        self.groups("a", "b", "", vms="chosen", vm=[web.pk])
+        key = self.saved().redundancy[0]["id"]
+        self.assertEqual(Instance.objects.get(pk=web.pk).redundancy_group, key)
+        other = {"id": "other", "name": "Two", "mode": "pool", "same": False, "both": False, "everyone": False, "room": False, "sides": [{"hosts": [self.c.pk, d.pk]}], "behaviour": {}}
+        Cluster.objects.filter(pk=self.cluster.pk).update(redundancy=[*self.saved().redundancy, other])
+        redundancy.tidy()
+        plan = Apart.read()
+        self.assertEqual([plan.clashes(web.pk, host.pk) for host in (self.b, self.c)], [0, 1])
+        self.assertEqual(focus.outside(), [])
+        # on a host of another group it is not redundant, and that is told
+        Instance.objects.filter(pk=web.pk).update(compute=self.c)
+        answer = focus.answers([self.c])[web.pk]
+        self.assertEqual((answer.on, answer.outside), (False, True))
+        self.assertEqual([(vm.name, vm.home) for vm in focus.outside()], [("web", "Main")])
+        self.assertEqual(list(availability.standing(list(Instance.objects.filter(pk=web.pk).select_related("compute"))).values()), ["look"])
+        self.assertContains(self.client.get(reverse("attention")), "but kvm3 is not in it")
+        self.assertEqual([Apart.read().clashes(web.pk, host.pk) for host in (self.a, self.c)], [0, 1])  # balancing brings it back
+        # its form keeps the group, and one of the group here does not take it out of its own
+        url = reverse("instances:set_remote_restart", args=[web.pk])
+        with patch("instances.views.get_instance", side_effect=lambda user, pk, **more: Instance.objects.get(pk=pk)):
+            self.client.post(url, {"remote_restart": "keep", "can_pin": "1", "pinned": "on", "on_crash": "here"})
+        web.refresh_from_db()
+        self.assertEqual((web.redundancy_group, web.remote_restart, web.pinned, web.on_crash), (key, True, True, "here"))
+        self.groups("a", "b", "", was="Main", name="Renamed", vms="chosen")
+        self.assertEqual([vm.home for vm in focus.outside()], ["Renamed"])
+        # once its group is gone, it is in none, nor in the next
+        Instance.objects.filter(pk=web.pk).update(compute=self.a)
+        self.client.post(reverse("cluster_redundancy", args=[self.cluster.pk]) + "?group=Renamed", {"delete": "1"})
+        web.refresh_from_db()
+        self.assertEqual((web.remote_restart, web.redundancy_group), (None, ""))
+
+    def test_a_host_taken_out_of_a_group(self):
+        web = self.vms["web"]
+        self.groups("a", "b", "b", vms="chosen", vm=[web.pk])
+        self.groups("", "a", "b", was="Main", vms="chosen")
+        web.refresh_from_db()
+        self.assertEqual((web.remote_restart, web.redundancy_group), (None, ""))
+        # one from before is given the group of its host
+        Instance.objects.filter(pk=web.pk).update(remote_restart=True, compute=self.b)
+        redundancy.tidy()
+        web.refresh_from_db()
+        self.assertEqual(web.redundancy_group, self.saved().redundancy[0]["id"])
+
     def test_a_rule_by_tag(self):
         self.guests = {self.a.pk: {"web": 4}}
         sap, web = Tag.objects.create(name="sap"), self.vms["web"]
@@ -445,7 +492,7 @@ class RuleTests(Fixture):
         self.pool(room=False, everyone=False)
         self.assertEqual([vm.name for vm in focus.restarted(hosts)], ["web"])
         Instance.objects.filter(pk=web.pk).update(remote_restart=False, on_crash="away")  # its own word
-        self.assertEqual(focus.answers(hosts)[web.pk], focus.Answer(False, True, "here", ""))
+        self.assertEqual(focus.answers(hosts)[web.pk], focus.Answer(False, False, "here", ""))
         Cluster.objects.update(crash_others=True)
         self.assertEqual({vm.name: answer for vm, answer in focus.crashing(Cluster.of(self.a), hosts)}, {"db": Cluster.HERE, "web": Cluster.HERE})
         self.client.post(url, {"delete": self.cluster.restart_rules.get().pk})
@@ -470,7 +517,7 @@ class RuleTests(Fixture):
         members = [self.a, self.b, self.c]
         self.assertEqual(availability.summary(Cluster.of(self.a), members), {"all": 2, "ready": 2, "look": 0, "on": 2, "short": False})
         Instance.objects.filter(name="web").update(elsewhere={"hosts": {str(self.b.pk): [{"text": "no"}]}})
-        Instance.objects.filter(name="db").update(remote_restart=False)
+        Instance.objects.filter(name="db").update(remote_restart=False, pinned=True)
         vms = list(Instance.objects.select_related("compute").order_by("name"))
         self.assertEqual(list(availability.standing(vms).values()), ["stays", "look"])
         Compute.objects.filter(pk=self.a.pk).update(bmc_address="", loss={"stuck": ["web"], "all": 2})
@@ -667,6 +714,34 @@ class LostHostTests(Fixture):
         sample = HostSample.objects.create(compute=self.b, online=False)
         HostSample.objects.filter(pk=sample.pk).update(at=timezone.now())
         self.refused("More hosts of the cluster")
+
+    def test_a_host_of_another_group_is_away_too(self):
+        sample = HostSample.objects.create(compute=self.c, online=False)
+        HostSample.objects.filter(pk=sample.pk).update(at=timezone.now())
+        self.down.add(self.c.pk)
+        self.pool(room=False, sides=[{"hosts": [self.a.pk, self.b.pk]}])  # it is in none
+        with patch("computes.rescue.lost.lost_since", side_effect=lambda host: timezone.now() - timedelta(minutes=5) if host.pk in self.down else None):
+            self.assertEqual(self.queued().get("web"), self.b.pk)
+
+    def test_one_shut_down_to_save_power_is_started_too(self):
+        HostPower.objects.filter(compute=self.a).update(running=["u-web"])
+        saving = PowerGroup.objects.create(cluster=self.cluster, name="Nights", weekdays="", resting={
+            "until": (timezone.now() - timedelta(minutes=2)).isoformat(), "at": timezone.now().isoformat(), "vms": {"u-db": {"is": "off", "tries": 0, "op": ""}}})
+        self.assertEqual(set(self.queued()), {"web", "db"})
+        # so it is hours after the host was lost, and nothing that ran is taken up again then
+        Operation.objects.all().delete()
+        Claim.objects.all().delete()
+        Compute.objects.filter(pk=self.a.pk).update(rescue={}, maintenance_since=None)
+        self.enterContext(patch("computes.rescue.lost.lost_since", side_effect=lambda host: self.sample.at if host.pk == self.a.pk else None))
+        self.sample.at = timezone.now() - timedelta(hours=9)
+        self.written = 0
+        self.assertEqual(set(self.queued()), {"db"})
+        Operation.objects.all().delete()
+        Claim.objects.all().delete()
+        Compute.objects.filter(pk=self.a.pk).update(rescue={}, maintenance_since=None)
+        saving.resting["until"] = (timezone.now() - timedelta(hours=2)).isoformat()
+        saving.save()
+        self.assertEqual(self.queued(), {})
 
     def test_the_start_order(self):
         StartOrder.objects.create(instance=self.vms["db"], place=1, wait=60)
@@ -877,7 +952,7 @@ class CrashTests(Fixture):
         self.assertEqual(self.go()[2:], ["instance.restart_here"])  # it could not go there
 
     def test_only_on_its_host(self):
-        for vm in ({"on_crash": "here"}, {"remote_restart": False, "on_crash": ""}):
+        for vm in ({"on_crash": "here"}, {"remote_restart": False}):
             with self.subTest(vm=vm):
                 Operation.objects.all().delete()
                 Cluster.objects.update(restarts={})

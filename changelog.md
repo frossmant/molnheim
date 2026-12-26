@@ -4,6 +4,12 @@
 
 ### Fixes
 
+- A VM belongs to the redundancy group it was added to, wherever it runs. Balancing keeps it on the hosts of its group, the migration form warns when it would leave them, and Health lists those that are outside.
+- Whether a VM is redundant, and whether the panel may move it, are two settings.
+- A redundant VM that was shut down to save power when its host was lost is started on another host when its quiet time is over.
+- A host of another redundancy group, or of none, that does not answer no longer keeps the VMs of a lost host off, as long as the group's other hosts reach each other.
+- See which hosts have no working BMC while you place them in a redundancy group.
+- A VM's own answer for a crash also counts when it is not redundant: it is started again on its host.
 - See while you choose the VMs of a redundancy group how much more the other hosts have room for, and which VMs are too big. The form and the group say so when no VM is chosen.
 - Changes are told in the corner in a few words; the whole line is in Activity.
 - A form at the side that does not come offers to read the page again.

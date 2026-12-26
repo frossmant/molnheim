@@ -1,10 +1,10 @@
-"""What a cluster's policy promises when something fails (computes.focus): VMs that are to go on are started on another host, without an administrator.
+"""What a redundancy group promises when something fails (computes.focus): VMs that are to go on are started on another host, without an administrator.
 
 A host that is lost: only after the panel and another host of the cluster have both failed to reach it, nobody has written to its VMs' disks since, and
 its BMC says that its power is off, which the panel switches off for this. Whatever is missing for that, the panel does nothing and tells why: a VM that
 runs on two hosts destroys its disks. The checks of each VM (computes.lost.ready) come after it.
 
-A VM that crashes while its host runs on: it starts where it was, or moves to another host and starts there, as its cluster or the VM says (Cluster.CRASHES)."""
+A VM that crashes while its host runs on: it starts where it was, or moves to another host and starts there, as its group or the VM says (Cluster.CRASHES)."""
 import logging
 import subprocess
 import threading
@@ -28,7 +28,7 @@ from operations.utils import said, say
 from vrtManager.connection import CONN_SSH
 from vrtManager.util import OperationError
 
-from . import bmc, elsewhere, failover, focus, frozen, lost, redundancy
+from . import bmc, elsewhere, failover, focus, frozen, lost, powersave, redundancy
 from .models import Cluster, Compute, Loss
 from .remote import ssh, words
 
@@ -221,6 +221,17 @@ def start(host, vms, now, user):
     return any(vm.uuid not in tries for vm in vms)
 
 
+def _of_others(cluster, host, other, others, gone):
+    """Whether another host that does not answer is no matter of this one's: it is in no redundancy group, or another, and the hosts of this one that answer
+    the panel reach each other, so that the network between them is fine."""
+    group = failover.group_of(cluster, host.pk)
+    own = {pk for side in group["sides"] for pk in side["hosts"]} if group else set()
+    if not own or other.pk in own:
+        return False
+    here = [peer for peer in others if peer.pk in own and peer.pk not in gone and peer.status is True]
+    return bool(here) and all(reached_by(peer, following) for peer, following in zip(here, here[1:] + here[:1]) if peer.pk != following.pk)
+
+
 def follow(cluster, host, hosts, gone, vms, now):
     """The next step for a host that does not answer; whether more is to come soon."""
     since = gone[host.pk]
@@ -239,7 +250,7 @@ def follow(cluster, host, hosts, gone, vms, now):
         side, sites, wanted = redundancy.lost_with(cluster, host)
         disaster = bool(sites) and not any(other.pk in sites and other.status is True for other in hosts)
         same = {other.pk for other in others if other.pk in (sites if disaster and wanted else side) and other.pk in gone}
-        if sum(other.pk in gone and other.pk not in same and not other.off_since for other in others) >= 1:
+        if [other for other in others if other.pk in gone and other.pk not in same and not other.off_since and not _of_others(cluster, host, other, others, gone)]:
             if disaster:
                 raise No(gettext_noop("A and B of its redundancy group are both lost. Make sure that their hosts are off, then start the VMs on C from the page of each host."))
             raise No(gettext_noop("More hosts of the cluster do not answer than it is to bear. The fault may be in the network, so nothing was started elsewhere."))
@@ -321,9 +332,10 @@ def hosts_of(cluster, hosts, followers, now):
     soon = False
     for host in hosts:
         since = gone.get(host.pk)
-        if since is None or now - since < timedelta(minutes=failover.behaviour(cluster, host.pk).lost_after) or now - since > timedelta(minutes=failover.behaviour(cluster, host.pk).lost_after) + UNTIL or host.off_since or host.read_only or host.maintenance and not host.rescue.get("off"):
+        if since is None or now - since < timedelta(minutes=failover.behaviour(cluster, host.pk).lost_after) or (late := now - since > timedelta(minutes=failover.behaviour(cluster, host.pk).lost_after) + UNTIL) and not (due := powersave.due(host, now)) or host.off_since or host.read_only or host.maintenance and not host.rescue.get("off"):
             continue
-        ran = set(lost._ran(host))
+        # those that a power saving group shut down there are to run again too when their quiet time is over, however long ago the host was lost
+        ran = (due if late else set(lost._ran(host)) | powersave.due(host, now))
         if vms := [vm for vm in followers if vm.compute_id == host.pk and vm.uuid in ran]:
             try:
                 soon |= bool(follow(cluster, host, hosts, gone, vms, now))

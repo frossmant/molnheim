@@ -71,8 +71,11 @@ class Instance(models.Model):
     tuning_samples = models.JSONField(default=list, editable=False)
     tuning_ack = models.JSONField(default=dict, editable=False)
     protected = models.BooleanField(_("protected"), default=False)
-    # whether it is started on another host of its cluster when it crashes or its host is lost; None: as the cluster's policy says (computes.focus)
+    # whether it is redundant, started on another host when it crashes or its host is lost: True: it was added to a redundancy group, False: left out of
+    # the one of its host, None: as that group says (computes.focus)
     remote_restart = models.BooleanField(null=True, editable=False)
+    redundancy_group = models.CharField(max_length=12, blank=True, default="", editable=False)  # the id of the group it was added to; empty: that of its host
+    pinned = models.BooleanField(default=False, editable=False)  # the panel does not move it, for balancing or maintenance
     failover_host = models.ForeignKey("computes.Compute", null=True, on_delete=models.SET_NULL, related_name="+", editable=False)  # the only one it starts again on
     power_group = models.ForeignKey("computes.PowerGroup", null=True, on_delete=models.SET_NULL, related_name="vms", editable=False)  # the quiet time it has
     on_crash = models.CharField(max_length=5, blank=True, default="", editable=False)  # Cluster.CRASHES; empty: as its cluster
@@ -717,6 +720,8 @@ class InstanceTombstone(models.Model):
     is_template = models.BooleanField(default=False)
     protected = models.BooleanField(default=False)
     remote_restart = models.BooleanField(null=True, editable=False)
+    redundancy_group = models.CharField(max_length=12, blank=True, default="", editable=False)
+    pinned = models.BooleanField(default=False, editable=False)
     failover_host = models.ForeignKey("computes.Compute", null=True, on_delete=models.SET_NULL, related_name="+", editable=False)
     power_group = models.ForeignKey("computes.PowerGroup", null=True, on_delete=models.SET_NULL, related_name="+", editable=False)
     on_crash = models.CharField(max_length=5, blank=True, default="", editable=False)
@@ -731,7 +736,7 @@ class InstanceTombstone(models.Model):
         return "%s (%s)" % (self.name, self.uuid)
 
     def keeps_anything(self):
-        return bool(self.owners or self.groups or self.is_template or self.protected or self.remote_restart is not None or self.failover_host_id or self.on_crash or self.power_group_id or self.tags or self.policies or self.backups)
+        return bool(self.owners or self.groups or self.is_template or self.protected or self.remote_restart is not None or self.pinned or self.failover_host_id or self.on_crash or self.power_group_id or self.tags or self.policies or self.backups)
 
 
 class PermissionSet(models.Model):

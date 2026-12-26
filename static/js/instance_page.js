@@ -506,6 +506,8 @@
     }
     migrateOptions?.addEventListener("change", showMigrateOptions);
     function loadMigratePlan() {
+        const leaves = document.getElementById("migrate-leaves");
+        if (leaves) leaves.hidden = !migrateCompute.selectedOptions[0]?.hasAttribute("data-leaves");
         if (!migrateCompute.value) return;
         var live = document.getElementById("vm_live_migrate");
         if (live) {

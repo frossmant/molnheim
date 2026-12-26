@@ -1,9 +1,10 @@
 """Redundancy groups of a cluster (Cluster.redundancy): hosts that stand in for each other, and the VMs that are redundant on them. With POOL any host takes
 over for any other. Else they are on sides, A, B and C: with STANDBY the VMs run on A, and only start on B when they must; with SPREAD they run on both. C is
 not in every group: it is for disaster recovery, and takes what neither A nor B can. everyone: all VMs on its hosts are redundant, else those with
-Instance.remote_restart. room: it is refused what would leave no room for them (computes.spare). What the rest of the panel goes by is written when a group
+Instance.remote_restart, which know their group by its id. room: it is refused what would leave no room for them (computes.spare). What the rest of the panel goes by is written when a group
 is saved: each host's side as its host_group, and where the VMs of a side start again, in that order, as Cluster.failover."""
 from collections import defaultdict
+from uuid import uuid4
 
 from django.contrib import messages
 from django.core.exceptions import ValidationError
@@ -17,7 +18,7 @@ from admin.decorators import superuser_only
 from logs import audit as log
 from logs.audit import audit
 
-from . import focus, spare
+from . import bmc, focus, spare
 from .failover import BEHAVIOUR, behaviour
 from .models import Cluster, Compute
 
@@ -56,6 +57,7 @@ def lost_with(cluster, host):
 
 def _write(cluster, groups, renamed=None):
     """Keeps the groups, and the rules that name their sides in step. A rule that named nothing else goes: an "only" without a host would allow none."""
+    groups = [group if group.get("id") else {**group, "id": uuid4().hex[:12]} for group in groups]  # what its VMs remember, whatever its name
     _names, failover = derive(groups)
     Cluster.objects.filter(pk=cluster.pk).update(redundancy=groups, failover=failover)
     for rule in cluster.apart_rules.all():
@@ -90,13 +92,26 @@ def tidy():
             here = {host.pk for host in Compute.objects.filter(pk__in=listed) if Cluster.of(host) in (cluster, None)}
             groups = [{**group, "sides": [{**side, "hosts": [pk for pk in side["hosts"] if pk in here]} for side in group["sides"]]} for group in cluster.redundancy]
             groups = [_whole(group) for group in groups if _stands(group)]
-            if groups != cluster.redundancy:
+            if groups != cluster.redundancy or any(not group.get("id") for group in groups):
                 _write(cluster, groups)
+            if groups != cluster.redundancy:
                 log.write("system", "-", f"Cluster {cluster}", "redundancy groups: hosts that left the cluster taken out", True)
             names |= derive(groups)[0]
         for host in Compute.objects.filter(~Q(host_group="") | Q(pk__in=names)):
             if host.host_group != names.get(host.pk, ""):
                 Compute.objects.filter(pk=host.pk).update(host_group=names.get(host.pk, ""))
+        _remember()
+
+
+def _remember():
+    """A VM that was added to a group knows which: one from before is given that of its host, and one whose group is gone is in none."""
+    from instances.models import Instance
+
+    groups = {group["id"]: [pk for side in group["sides"] for pk in side["hosts"]] for cluster in Cluster.objects.exclude(redundancy=[]) for group in cluster.redundancy}
+    chosen = Instance.objects.filter(remote_restart=True)
+    chosen.exclude(redundancy_group="").exclude(redundancy_group__in=groups).update(remote_restart=None, redundancy_group="")
+    for key, hosts in groups.items():
+        chosen.filter(redundancy_group="", compute__in=hosts).update(redundancy_group=key)
 
 
 def standing_by(cluster):
@@ -139,7 +154,7 @@ def _measure(members):
 
     read_hosts(members)
     said, there = focus.answers(members), defaultdict(list)
-    for vm in Instance.objects.filter(compute__in=members, is_template=False).only("pk", "name", "uuid", "compute", "remote_restart").order_by("name"):
+    for vm in Instance.objects.filter(compute__in=members, is_template=False).only("pk", "name", "uuid", "compute", "remote_restart", "redundancy_group").order_by("name"):
         there[vm.compute_id].append(vm)
     for host in members:
         found, host.guests = spare.read([host]), there[host.pk]
@@ -149,7 +164,7 @@ def _measure(members):
             vm.need = running.get(vm.uuid) or (spare.memory(xml) if (xml := lost.latest_xml(vm)) else 0)
         host.vms, host.follow, host.mem_need = len(host.guests), sum(vm.redundant for vm in host.guests), sum(vm.need for vm in host.guests if vm.redundant and not vm.off)
         host.mem_held = sum(vm.need for vm in host.guests if vm.redundant and vm.off)
-        host.running = running
+        host.running, host.no_power = running, bmc.trouble(host)
         if found:
             host.mem_size, host.mem_used = found[0][host.pk], sum(running.values())
             host.mem_share = min(100, round(100 * host.mem_used / max(host.mem_size, 1)))
@@ -243,8 +258,8 @@ def _back(cluster):
     return at(cluster)
 
 
-def _keep(request, cluster, groups, said, group=None, renamed=None, vms=None):
-    """Saves the groups of the cluster. group: the one that is new or changed; vms: the keys of its VMs when not all are in it. Raises ValidationError, and
+def _keep(request, cluster, groups, said, group=None, renamed=None, vms=None, left=()):
+    """Saves the groups of the cluster. group: the one that is new or changed; vms: the keys of its VMs when not all are in it; left: the hosts taken out of it. Raises ValidationError, and
     changes nothing, when it is to keep room and cannot."""
     from instances.models import Instance
 
@@ -253,10 +268,13 @@ def _keep(request, cluster, groups, said, group=None, renamed=None, vms=None):
         tidy()
         cluster = Cluster.objects.get(pk=cluster.pk)
         hosts = [host for host in focus.members(cluster) if group and any(host.pk in side["hosts"] for side in group["sides"])]
+        key = next((one["id"] for one in cluster.redundancy if group and one["name"] == group["name"]), "")
+        if key:  # those on a host that was taken out of it are in it no more
+            Instance.objects.filter(redundancy_group=key, compute__in=left).update(remote_restart=None, redundancy_group="")
         if vms is not None:
             there = Instance.objects.filter(compute__in=hosts, is_template=False)
-            there.filter(pk__in=vms).update(remote_restart=True)
-            there.filter(remote_restart=True).exclude(pk__in=vms).update(remote_restart=None)
+            there.filter(redundancy_group=key).exclude(pk__in=vms).update(remote_restart=None, redundancy_group="")
+            there.filter(pk__in=vms).update(remote_restart=True, redundancy_group=key)
         if group and group["room"]:
             focus.check(hosts)
         focus.ask_again(cluster)
@@ -306,8 +324,11 @@ def edit(request, pk):
                 ("mode", new["mode"]), ("VMs", "all" if new["everyone"] else len(picked)), ("keep room", bool(new["room"])),
                 *((name, value) for name, value in new["behaviour"].items() if had.get(name) != value)])
             renamed = {label(before, side): label(new, side) for side in range(min(len(before["sides"]), len(new["sides"])))} if before else None
+            if before:
+                new["id"] = before.get("id", "")
+            was_there = {pk for side in before["sides"] for pk in side["hosts"]} if before else set()
             _keep(request, cluster, [new if other is before else other for other in cluster.redundancy] if before else [*others, new], said, new, renamed,
-                  None if new["everyone"] else picked)
+                  None if new["everyone"] else picked, was_there - {pk for side in new["sides"] for pk in side["hosts"]})
         except ValidationError as error:
             wrong = " ".join(error.messages)
         else:
@@ -316,7 +337,7 @@ def edit(request, pk):
     _measure(free)
     for host in free:
         for vm in host.guests:
-            vm.chosen = vm.pk in picked if picked is not None else vm.redundant or vm.remote_restart is True
+            vm.chosen = vm.pk in picked if picked is not None else vm.redundant or vm.remote_restart is True and vm.redundancy_group in ("", group.get("id", ""))
     board = _board(group, {host.pk: host for host in free})
     placed = {host.pk for side in board["sides"] for host in side}
     return render(request, "computes/redundancy_edit.html", {

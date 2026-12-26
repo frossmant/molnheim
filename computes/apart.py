@@ -24,10 +24,10 @@ from .redundancy import everywhere, recovery, standing_by
 class Apart:
     """Where the VMs of the rules are, as a plan moves them."""
 
-    def __init__(self, rules, places, groups=(), together=(), only=(), group_of=(), prefer=(), idle=(), closed=()):
+    def __init__(self, rules, places, groups=(), together=(), only=(), group_of=(), prefer=(), idle=(), closed=(), homes=()):
         """rules, groups, together: [the VMs of each], to be on different hosts, in different groups, on one host; only and prefer: [(VMs, the hosts they may
         be on, or had better be)]; places: {VM: its host}; group_of: {host: its group}; idle: the hosts that stand by; closed: of these the ones
-        at a DR site, where no plan but a rescue moves a VM."""
+        at a DR site, where no plan but a rescue moves a VM; homes: {VM: the hosts of its redundancy group}, which it had better not leave."""
         self.others, self.far, self.near, self.only, self.prefer = self._peers(rules), self._peers(groups), self._peers(together), {}, {}
         for members, hosts in prefer:
             for vm in members:
@@ -35,7 +35,7 @@ class Apart:
         for members, hosts in only:
             for vm in members:
                 self.only[vm] = self.only[vm] & set(hosts) if vm in self.only else set(hosts)
-        self.places, self.group_of, self.idle, self.closed = dict(places), dict(group_of), set(idle), set(closed)
+        self.places, self.group_of, self.idle, self.closed, self.homes = dict(places), dict(group_of), set(idle), set(closed), dict(homes)
 
     @staticmethod
     def _peers(rules):
@@ -54,10 +54,10 @@ class Apart:
             kinds[rule.kind].append((members, [host.pk for host in hosts if fine(host)]) if rule.kind in named else members)
         members = {pk for kind, rules in kinds.items() for rule in rules for pk in (rule[0] if kind in named else rule)}
         return cls(kinds["hosts"], Instance.objects.filter(pk__in=members).values_list("pk", "compute_id"), kinds["groups"], kinds["together"], kinds["only"] + kinds["never"],
-                   {host.pk: host.host_group for host in hosts}, kinds["prefer"], everywhere(standing_by), everywhere(recovery))
+                   {host.pk: host.host_group for host in hosts}, kinds["prefer"], everywhere(standing_by), everywhere(recovery), focus.homes())
 
     def copy(self):
-        other = Apart((), self.places, group_of=self.group_of, idle=self.idle, closed=self.closed)
+        other = Apart((), self.places, group_of=self.group_of, idle=self.idle, closed=self.closed, homes=self.homes)
         other.others, other.far, other.near, other.only, other.prefer = self.others, self.far, self.near, self.only, self.prefer
         return other
 
@@ -71,7 +71,11 @@ class Apart:
         return (sum(self.places.get(peer) == host for peer in self.others.get(vm, ()))
                 + sum(self.places.get(peer) == host or bool(group) and self.group_of.get(self.places.get(peer)) == group for peer in self.far.get(vm, ()))
                 + sum(self.places.get(peer) != host for peer in self.near.get(vm, ())) + (not self.allows(vm, host))
-                + sum(host not in hosts for hosts in self.prefer.get(vm, ())) + (host in self.idle))
+                + sum(host not in hosts for hosts in self.prefer.get(vm, ())) + (host in self.idle) + self.leaves(vm, host))
+
+    def leaves(self, vm, host):
+        """Whether the host is not in the VM's redundancy group."""
+        return vm in self.homes and host not in self.homes[vm]
 
     def crowds(self, vm, room, needs):
         """Whether what belongs with the VM and is still to be placed, needs: {VM: memory}, does not fit with it in the room."""

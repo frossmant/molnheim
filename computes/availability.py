@@ -41,7 +41,7 @@ def standing(vms):
         answer = answers[vm.compute_id].get(vm.pk)
         if answer is None:  # a template
             continue
-        found[vm.pk] = STAYS if answer.stays else OFF if not answer.on else LOOK if trouble[vm.compute_id] or elsewhere.ready(vm) is False else READY
+        found[vm.pk] = LOOK if answer.outside and not answer.on else STAYS if answer.stays and not answer.on else OFF if not answer.on else LOOK if trouble[vm.compute_id] or elsewhere.ready(vm) is False else READY
     return found
 
 
@@ -97,15 +97,15 @@ def save_tag_rule(request, pk):
         return at(cluster)
     tag = Tag.objects.filter(name=request.POST.get("tag", "")).first()
     restart, crash = request.POST.get("restart", "policy"), request.POST.get("on_crash", "")
-    if tag is None or restart not in focus.CHOICES or crash not in ("", *dict(Cluster.CRASHES)):
+    if tag is None or restart not in focus.RULES or crash not in ("", *dict(Cluster.CRASHES)):
         messages.error(request, _("Choose a tag, and what its VMs do."))
         return back
-    if focus.CHOICES[restart] is None and not crash:
+    if focus.RULES[restart] is None and not crash:
         messages.error(request, _("The rule would change nothing: choose at least one answer."))
         return back
-    said = focus.AUDITED[focus.CHOICES[restart]] + (f", after a crash: {crash}" if crash else "")
+    said = focus.RULED[focus.RULES[restart]] + (f", after a crash: {crash}" if crash else "")
     with audit(request, None, f"Cluster {cluster}", f"restart rule for the tag {tag.name}: {said}"):
-        RestartRule.objects.update_or_create(cluster=cluster, tag=tag, defaults={"restart": focus.CHOICES[restart], "on_crash": crash})
+        RestartRule.objects.update_or_create(cluster=cluster, tag=tag, defaults={"restart": focus.RULES[restart], "on_crash": crash})
     focus.ask_again(cluster)
     messages.success(request, _("Saved."))
     return at(cluster)

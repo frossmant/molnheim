@@ -420,7 +420,11 @@ class BrowserTests(StaticLiveServerTestCase):
             page.reload()
             page.fill("#id_hostname", "192.0.2.9")
             page.locator("#host-form details summary").last.click()
-            page.wait_for_function("document.querySelector('#id_bmc_address').value === '192.0.2.101'")
+            for _look in range(50):  # not wait_for_function, which the page's policy may refuse
+                if page.input_value("#id_bmc_address"):
+                    break
+                page.wait_for_timeout(100)
+            self.assertEqual(page.input_value("#id_bmc_address"), "192.0.2.101")
             self.assertEqual(page.input_value("#id_bmc_login"), "ADMIN")
             self.assertIn("192.0.2.101", page.inner_text("#bmc-answer"))
             self.assertEqual(find.call_count, 1)
@@ -781,7 +785,10 @@ class BrowserTests(StaticLiveServerTestCase):
             frame.dispatchEvent(new CustomEvent('panel-saved', {detail: {goto: location.href}}));
             return frame.isConnected;
         }"""))
-        page.wait_for_function("!window.beneath")
+        for _look in range(50):
+            page.wait_for_timeout(100)
+            if not page.evaluate("Boolean(window.beneath)"):
+                break
         self.assertFalse(page.is_visible("#vm-panel"))
         self.assertEqual(page.problems, [])
 

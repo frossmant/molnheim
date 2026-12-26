@@ -43,6 +43,7 @@ KINDS = {
     "tools": (_("No tool to read the BMC"), "notice"),
     "loss": (_("VMs that fit on no other host"), "warning"),
     "norestart": (_("VMs that could not start on another host"), "warning"),
+    "outside": (_("VM outside its redundancy group"), "warning"),
     "bmc": (_("BMC that does not answer"), "warning"),
     "unequal": (_("Host without an equal"), "warning"),
     "together": (_("Placement rule not kept"), "warning"),
@@ -247,6 +248,7 @@ def found():
         "services": services.failing(),
         "loss": lost.unsafe(),
         "norestart": elsewhere.failing(),
+        "outside": focus.outside(),
         "bmc": bmc.failing(),
         "unequal": focus.unequal(),
         "snapshots": _vms(oldest_snapshot__lt=timezone.now() - SNAPSHOT_OLD).filter(

@@ -142,7 +142,10 @@
                         <p class="small">{% trans "Whether the panel starts these VMs on another host when they crash or their host is lost." %}</p>
                         <button type="submit" class="btn btn-sm btn-primary" name="action" value="restart_on" formaction="{% url 'instances:bulk_restart' %}">{% trans "Add to the redundancy group" %}</button>
                         <button type="submit" class="btn btn-sm btn-outline-secondary mt-1" name="action" value="restart_policy" formaction="{% url 'instances:bulk_restart' %}">{% trans "As the redundancy group" %}</button>
-                        <button type="submit" class="btn btn-sm btn-outline-secondary mt-1" name="action" value="restart_stay" formaction="{% url 'instances:bulk_restart' %}">{% trans "Off: they stay on their host" %}</button>
+                        <button type="submit" class="btn btn-sm btn-outline-secondary mt-1" name="action" value="restart_off" formaction="{% url 'instances:bulk_restart' %}">{% trans "Leave them out of the group" %}</button>
+                        <p class="small mt-3">{% trans "Whether the panel may move them for balancing and maintenance." %}</p>
+                        <button type="submit" class="btn btn-sm btn-outline-secondary mt-1" name="action" value="pin_on" formaction="{% url 'instances:bulk_restart' %}">{% trans "Do not move them" %}</button>
+                        <button type="submit" class="btn btn-sm btn-outline-secondary mt-1" name="action" value="pin_off" formaction="{% url 'instances:bulk_restart' %}">{% trans "They may be moved" %}</button>
                     </div>
                 </div>
                 {% endif %}

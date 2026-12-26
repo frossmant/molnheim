@@ -34,6 +34,9 @@
     {% elif item.kind == "norestart" %}
         {% if not of_vm %}<a class="fw-semibold" href="{% url 'instances:instance' row.pk %}">{{ row.name }}</a> <span class="health-place">{{ row.compute.name }}</span>{% endif %}
         <div class="small">{% trans "It is to start again on another host, but could not:" %} {{ row.restart_why|words }}</div>
+    {% elif item.kind == "outside" %}
+        {% if not of_vm %}<a class="fw-semibold" href="{% url 'instances:instance' row.pk %}">{{ row.name }}</a> <span class="health-place">{{ row.compute.name }}</span>{% endif %}
+        <div class="small">{% blocktrans with name=row.home host=row.compute.name %}It belongs to the redundancy group {{ name }}, but {{ host }} is not in it. Move it back, or take it out of the group.{% endblocktrans %}</div>
     {% elif item.kind == "bmc" %}
         <a class="fw-semibold" href="{% url 'overview' row.pk %}">{{ row.name }}</a>
         <div class="small">{{ row.bmc_why|words }} · {% trans "If the host is lost, the panel cannot switch it off and starts none of its VMs elsewhere." %}</div>
@@ -77,7 +80,7 @@
         <a class="btn btn-sm btn-outline-primary" href="{% url 'host_failure' row.host.pk %}" data-own-panel="{% trans 'Host' %}">{% trans "See why" %}</a>
         <form method="post" action="{% url 'acknowledge_many' 'loss' %}">{% csrf_token %}<input type="hidden" name="id" value="{{ row.host.pk }}"><button class="btn btn-sm btn-outline-secondary">{% trans "Acknowledge" %}</button></form>
     {% elif item.kind == "tools" %}
-    {% elif item.kind == "norestart" %}
+    {% elif item.kind == "norestart" or item.kind == "outside" %}
         <a class="btn btn-sm btn-outline-primary" data-vm-panel="{{ row.name }}" href="{% url 'instances:instance' row.pk %}#options">{% trans "Settings" %}</a>
     {% elif item.kind == "bmc" %}
         <a class="btn btn-sm btn-outline-primary" data-own-panel="{% trans 'Host' %}" href="{% url 'compute_update' row.pk %}">{% trans "Edit connection" %}</a>

@@ -32,6 +32,7 @@ from .models import Cluster, Compute, PowerGroup
 logger = logging.getLogger(__name__)
 SHORTEST = timedelta(minutes=30)  # a VM is not shut down for less
 PATIENCE = timedelta(minutes=20)  # for a guest to shut down
+LATE = timedelta(hours=1)  # after the quiet time: later, whether a VM is still wanted on another host is for an administrator to say
 # what became of a VM in the quiet time that was last: asked to shut down, off, started again, or one of these
 ENDS = {"stayed": gettext_noop("did not shut down"), "hand": gettext_noop("was started by hand"), "lost": gettext_noop("could not be started again"),
         "away": gettext_noop("was left alone, its host did not answer"),
@@ -157,6 +158,20 @@ def rest(group, end, now):
         PowerGroup.objects.filter(pk=group.pk).update(resting=state)
     if group.removed and not vms:
         group.delete()
+
+
+def due(host, now):
+    """The uuids of the host's VMs that a group shut down and that are to run again: its quiet time is over since an hour at most. When the host was lost
+    meanwhile, they are started on another one as those that ran on it (computes.rescue)."""
+    from instances.models import Instance
+
+    found = set()
+    for group in PowerGroup.objects.exclude(resting={}):
+        if group.resting.get("vms") and not (group.enabled and not group.removed and until(group, now)):
+            end = datetime.fromisoformat(group.resting["until"]) if group.enabled and not group.removed else now
+            if now - end <= LATE:
+                found |= set(group.resting["vms"])
+    return set(Instance.objects.filter(compute=host, uuid__in=found).values_list("uuid", flat=True)) if found else found
 
 
 def step_all():

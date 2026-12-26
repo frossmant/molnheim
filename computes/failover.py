@@ -16,7 +16,7 @@ def behaviour(cluster, host):
     all VMs of the group are redundant, not only those added to it."""
     group = group_of(cluster, host) or {}
     said = group.get("behaviour", {})
-    return SimpleNamespace(everyone=bool(group.get("everyone")), **{name: said.get(name, getattr(cluster, name)) for name in BEHAVIOUR})
+    return SimpleNamespace(id=group.get("id", ""), everyone=bool(group.get("everyone")), **{name: said.get(name, getattr(cluster, name)) for name in BEHAVIOUR})
 
 
 def near(failover, host, hosts):

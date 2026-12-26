@@ -19,11 +19,12 @@
                         <label class="form-label small" for="migrate_compute">{% trans "To" %}</label>
                         <select class="form-select" name="compute_id" id="migrate_compute">
                             {% for comp in computes %}
-                            {% if comp.id != compute.id %}<option value="{{ comp.id }}"{% if compute.cluster and comp.cluster == compute.cluster and comp.site_name == compute.site_name and comp.customer == compute.customer %} data-peer{% endif %}>{{ comp.name }}</option>{% endif %}
+                            {% if comp.id != compute.id %}<option value="{{ comp.id }}"{% if compute.cluster and comp.cluster == compute.cluster and comp.site_name == compute.site_name and comp.customer == compute.customer %} data-peer{% endif %}{% if home_hosts and comp.id not in home_hosts %} data-leaves{% endif %}>{{ comp.name }}</option>{% endif %}
                             {% endfor %}
                         </select>
                     </div>
                 </div>
+                {% if home_hosts %}<p class="rg-note mt-3 mb-0" id="migrate-leaves" hidden><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> {% blocktrans with name=home_name %}This host is not in the redundancy group {{ name }}: the VM is not redundant there.{% endblocktrans %}</p>{% endif %}
                 <p class="small text-body-secondary mt-3 mb-0">
                     {% if instance.status == 1 %}{% trans "The VM is running: it migrates live, or paused for the transfer when Live migration is off." %}
                     {% elif instance.status == 3 %}{% trans "The VM is paused: it stays paused on the destination." %}

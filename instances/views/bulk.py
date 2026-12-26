@@ -111,12 +111,17 @@ def bulk_tag(request):
 @require_POST
 @superuser_only
 def bulk_restart(request):
-    """Sets remote restart of the VMs chosen on the VM list, as each VM's Settings tab does."""
+    """Sets the redundancy of the VMs chosen, or whether the panel moves them, on the VM list, as each VM's Settings tab does."""
     choice, ids = request.POST.get("action", "").removeprefix("restart_"), _chosen_vms(request)
-    if choice not in focus.CHOICES or not 0 < len(ids) <= BULK_MAX:
+    pin = {"pin_on": True, "pin_off": False}.get(choice)
+    if choice not in focus.CHOICES and pin is None or not 0 < len(ids) <= BULK_MAX:
         messages.error(request, _("Choose at most %(count)s VMs at once") % {"count": BULK_MAX})
         return _back_to_list(request)
     on, vms = choice == "on", list(Instance.objects.filter(pk__in=ids, is_template=False).select_related("compute"))
+    if pin is not None:
+        changed = focus.pin(request, vms, pin)
+        messages.success(request, ngettext("Changed for %(count)s VM", "Changed for %(count)s VMs", changed) % {"count": changed})
+        return _back_to_list(request)
     alone = {host.pk for host in {vm.compute for vm in vms} if on and not focus.beside(host)}
     if names := [vm.name for vm in vms if vm.compute_id in alone]:
         messages.error(request, _("The hosts of these VMs are in no redundancy group: %(vms)s") % {"vms": ", ".join(sorted(names))})

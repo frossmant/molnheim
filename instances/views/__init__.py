@@ -626,9 +626,12 @@ def _instance_page(request, pk, instance, compute, restart_context=None):
         cloud_text = request.session.pop(f"cloud-init-{instance.pk}", profile.cloud)  # one that was refused is not lost
     answer = focus.answers([compute]).get(instance.pk) if request.user.is_superuser else None
     follows = bool(answer) and answer.on
+    # the redundancy group it is in, or was added to
+    home = focus.named(instance.redundancy_group)[1] if answer and answer.outside else group_of(Cluster.of(compute), compute.pk) if follows else None
     restart_state = restart_copy.state(instance) if request.user.is_superuser and not instance.is_template and follows else []
     power_groups = powersave.groups_of(Cluster.of(compute)) if request.user.is_superuser and not instance.is_template else []
     return render(request, "instance.html", {
+        "home_name": home["name"] if home else "", "home_hosts": {pk for side in home["sides"] for pk in side["hosts"]} if home else set(),
         "power_groups": power_groups, "power_shut": powersave.closing([instance]).get(instance.pk),
         "power_url": powersave.address(power_groups[0].cluster) if power_groups else "", "profile": profile, "cloud_text": cloud_text,
         "cloud_templates": templates, "cloud_texts": {row.pk: cloudinit.fill(row.data, instance.name, instance.name) for row in templates},
@@ -1421,7 +1424,16 @@ def set_protected(request, pk):
 def set_remote_restart(request, pk):
     """Whether the VM is started again on another host when it crashes or its host is lost."""
     instance, choice = get_instance(request.user, pk), request.POST.get("remote_restart")
-    if choice not in focus.CHOICES or instance.is_template:
+    home = focus.named(instance.redundancy_group)[1] if choice == "keep" else None  # it is on a host outside its group, and stays in it
+    if home and not instance.is_template:
+        try:
+            more = focus.own_answers({**request.POST.dict(), "failover_host": ""}, instance)
+        except ValidationError as error:
+            messages.error(request, " ".join(error.messages))
+        else:
+            focus.pin(request, [instance], more.get("pinned", instance.pinned))
+            Instance.objects.filter(pk=instance.pk).update(on_crash=more.get("on_crash", instance.on_crash))
+    elif choice not in focus.CHOICES or instance.is_template:
         messages.error(request, _("Choose what happens to the VM when it crashes or its host is lost."))
     elif choice == "on" and not focus.beside(instance.compute):
         messages.error(request, _("Its host is in no redundancy group. Make one, or add the host to one, on the Availability page of its cluster."))

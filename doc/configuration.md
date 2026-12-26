@@ -390,7 +390,7 @@ Redundant does not mean that the VM runs on without a gap. When its host crashes
 
 An example with four hosts: `kvm1` and `kvm2` are A, `kvm3` and `kvm4` are B. Both hosts of A may then be lost at once, and their VMs start on `kvm3` and `kvm4`. With three hosts, or when it does not matter which one takes over, choose **Any host**.
 
-**2. Which VMs.** **Only those I add** (default), or **All on these hosts**, also those made or moved there later. When you make, clone or import a VM on a host of a group, its form asks for the **Redundancy group**: the one of the host, or **None**. A VM can be added or taken out in its own settings too, under **Redundancy**, or several at once in the VM list. A VM set to **stay on its host** is never redundant: the panel neither starts it elsewhere nor moves it, for balancing or a round of patches. You can still migrate it. A **rule by tag** on the Availability page does the same for all VMs with a tag, such as `production`. A VM's own setting goes before a rule, and a rule before the group.
+**2. Which VMs.** **Only those I add** (default), or **All on these hosts**, also those made or moved there later. When you make, clone or import a VM on a host of a group, its form asks for the **Redundancy group**: the one of the host, or **None**. A VM can be added or taken out in its own settings too, under **Redundancy**, or several at once in the VM list. In a group with all VMs, **None: left out of the group** leaves one out. A **rule by tag** on the Availability page does the same for all VMs with a tag, such as `production`. A VM's own setting goes before a rule, and a rule before the group.
 
 **3. Room for the VMs.**
 
@@ -413,7 +413,7 @@ A VM that **crashes** while its host runs on, which libvirt reports as crashed, 
 * **On its host only**.
 * **On another host at once**.
 
-A VM can have its own answer in its settings, under **After a crash**. One that cannot move, as with snapshots, a saved state or a host device, starts on its own host. One with a TPM moves too, and its TPM with it. After three times within an hour the panel leaves it off and tells you. A VM that is shut down, from inside or outside, or forced off is not started again. **Start VMs that are not redundant again too, on their own host** does the same for the others, but never on another host. A VM that is set to stay on its host in a group is always started again there.
+A VM can have its own answer in its settings, under **After a crash**. One that cannot move, as with snapshots, a saved state or a host device, starts on its own host. One with a TPM moves too, and its TPM with it. After three times within an hour the panel leaves it off and tells you. A VM that is shut down, from inside or outside, or forced off is not started again. **Start VMs that are not redundant again too, on their own host** does the same for the others, but never on another host. A VM that is not redundant but has its own answer under **After a crash** is started again on its host. So are those that a rule by tag keeps on their host.
 
 A VM that is **frozen**, such as one that shows a blue screen, has not crashed for libvirt. The panel counts a redundant VM as frozen when its guest agent, which answered before, no longer does, and the VM has used neither its disks nor sent anything on the network for five minutes. **Only tell** (default) sends an event. **Force it off and start it again** does so on its host, at most once an hour, after the agent was asked once more. A VM without a guest agent, or one that hangs but still sends or writes, is not found this way.
 
@@ -432,11 +432,15 @@ A VM that is **frozen**, such as one that shows a blue screen, has not crashed f
 * **If only one host is lost, try the other hosts of its own side first**: the VMs cross to another side only when their own has no room.
 * A cluster can have several groups. A host is on one side of one group.
 * Standing by is no lock: you can still start or move a VM to B by hand. The page then says how many VMs are there, and **Balance** offers to move them home.
+* **A VM belongs to the group it was added to**, also when it is moved. Balancing and maintenance keep a redundant VM on the hosts of its group. If you migrate one to another host by hand, the form warns you: it is not redundant there. Its badge then says **Outside its redundancy group**, **Health** lists it, and **Balance** offers to bring it back. When its group is deleted, or its host is taken out of the group, the VM is in none.
+* **The panel does not move it**, in a VM's settings, keeps the VM where it is, for balancing and maintenance. That has nothing to do with redundancy: if it is redundant and its host is lost, it still starts on another.
+* A VM that a [power saving group](#power-saving) had shut down when its host was lost is started on another host when the quiet time is over, if it is redundant.
+* A host without a working BMC is marked while you place the hosts: if it is lost, you start its VMs elsewhere yourself.
 * A host that leaves the cluster leaves its group. A group that has no hosts left to take over is removed.
 * The wizard for a new cluster can make one group with all VMs on its hosts.
 * Clusters from before had a policy instead. High availability became a group **Any host** with all VMs that always keeps room. Capacity scaling became one, as far as there is room, where VMs had remote restart turned on, with those VMs in it.
 
-A badge by the VM's name shows administrators where it stands: **Redundant**, **Redundant, not ready** with what is missing when you point at it, or **Stays on its host**. It opens the setting. The VM list can show the same in a column, under **Display**, and filter by it.
+A badge by the VM's name shows administrators where it stands: **Redundant**, **Redundant, not ready** with what is missing when you point at it, **Outside its redundancy group**, or **Stays on its host**. It opens the setting. The VM list can show the same in a column, under **Display**, and filter by it.
 
 **Its disks elsewhere.** Every 15 minutes, and soon after a change here, the panel looks on each host that a VM may start again on for the VM's disks and networks. Each disk must be there, on storage that hosts share, and be the same file: the panel compares the file's number (inode), so an old copy at the same path is not taken for the disk. File systems without lasting numbers, such as CIFS, are compared by path alone. The VM's settings list the answers. When no host has everything, the VM's badge says **Redundant, not ready**, **Health → Needs attention** lists it with the reason, and the event **VM could not start on another host** is sent. The panel looks again right before it starts the VMs of a lost host, and uses only hosts that have everything.
 
@@ -491,7 +495,7 @@ A host's **More → If this host fails** shows, for each VM that runs there, whi
 
 **By itself** the panel starts the redundant VMs of a [redundancy group](#redundancy-groups) when a host has been silent for 15 minutes, or what you set under **A host is lost after** (3 to 240 minutes) for the redundancy group of the host. Set it longer than your hosts take to restart. A VM that runs on two hosts destroys its disks, so all of this must be true first:
 
-* no more hosts of the cluster are silent than may be lost at once, or only hosts of one side of a redundancy group, or of A and B where you turned that on for C;
+* no other host is silent, but for those of the same side of the redundancy group, or of A and B where you turned that on for C, and those outside the group while the hosts of the group that answer reach each other;
 * another host of the cluster, asked over SSH, does not reach it either;
 * none of its VMs' disks was written to since;
 * its BMC says that it is switched off. When it is on, the panel switches it off, at once, as if its cable were pulled.

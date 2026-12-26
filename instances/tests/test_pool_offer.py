@@ -1,0 +1,49 @@
+"""What the forms offer of a host's storage pools, and the line of the dashboard about groups."""
+from unittest.mock import MagicMock, patch
+
+from django.contrib.auth.models import User
+from django.template import Context, Template
+from django.test import SimpleTestCase, TestCase
+
+from computes.models import Cluster, Compute, PowerGroup
+from instances import dashboard
+from instances.models import Instance
+from instances.own_vm import likely_pool
+
+GIB = 2**30
+
+
+def fact(free, shared=False, isos=False):
+    return {"free": free * GIB, "shared": shared, "isos": isos}
+
+
+class PoolOfferTests(SimpleTestCase):
+    def pick(self, facts, names=None):
+        with patch("instances.own_vm.vm_pools", return_value=sorted(facts) if names is None else names):
+            return likely_pool(MagicMock(), MagicMock(), facts)
+
+    def test_a_disk_goes_to_the_likely_pool(self):
+        self.assertEqual(self.pick({"iso": fact(900, True, True), "local": fact(500), "nfs-a": fact(50, True), "nfs-b": fact(80, True)}), "nfs-b")
+        self.assertEqual(self.pick({"a": fact(5), "b": fact(50)}), "b")
+        self.assertEqual(self.pick({"iso": fact(9, isos=True)}), "iso")  # the only one
+        self.assertEqual(self.pick({"backup": fact(9)}, []), "backup")
+        self.assertEqual(self.pick({}), "")
+
+    def test_the_options_tell_the_free_space(self):
+        page = Template("{% load common_tags %}{% pool_options pools facts 'b' without='c' %}").render(
+            Context({"pools": ["a", "b", "c", "<d>"], "facts": {"a": fact(1536), "b": fact(0)}}))
+        self.assertEqual(page.replace("\xa0", " ").splitlines(), [
+            '<option value="a">a · 1.5 TiB free</option>', '<option value="b" selected>b · 0 B free</option>', '<option value="&lt;d&gt;">&lt;d&gt;</option>'])
+
+
+class GuardedTests(TestCase):
+    def test_the_line_about_groups(self):
+        host = Compute.objects.create(name="a", hostname="a", login="u", type=2, customer="C", datacenter="S", cluster="lab")
+        cluster = Cluster.objects.get_or_create(customer="C", datacenter="S", name="lab")[0]
+        Instance.objects.create(compute=host, name="web", uuid="u1")
+        self.assertIsNone(dashboard.guarded(None))
+        PowerGroup.objects.create(cluster=cluster, name="Nights", resting={"vms": {"u1": {"is": "off"}}})
+        self.assertEqual(dashboard.guarded(None), {"all": 1, "on": 0, "look": 0, "shut": 1})
+        self.assertIsNone(dashboard.guarded([]))
+        self.client.force_login(User.objects.create_superuser("boss"))
+        self.assertContains(self.client.get("/"), "1 VM is shut down to save power")

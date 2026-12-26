@@ -1065,6 +1065,21 @@ class wvmConnect(object):
                 return pool
         return None
 
+    def pool_facts(self):
+        """{name: {"free": bytes, "shared": whether other hosts can have it too, "isos": whether it holds installation images}}
+        of the active pools, as libvirt has them now: what a form needs to offer them."""
+        facts = {}
+        for pool in self.wvm.listAllStoragePools(libvirt.VIR_CONNECT_LIST_STORAGE_POOLS_ACTIVE):
+            try:
+                facts[pool.name()] = {
+                    "free": pool.info()[3],
+                    "shared": etree.fromstring(pool.XMLDesc(0)).get("type") in ("netfs", "rbd", "iscsi", "iscsi-direct", "gluster", "scsi", "mpath"),
+                    "isos": any(name.lower().endswith(".iso") for name in pool.listVolumes()),
+                }
+            except libvirt.libvirtError:  # one that stopped just now
+                continue
+        return facts
+
     def file_pools(self):
         """The active pools of this host that keep disks as files, a copy's
         destination: {name: (pool, directory)}."""

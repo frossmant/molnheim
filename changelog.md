@@ -4,6 +4,13 @@
 
 ### Fixes
 
+- See the free space of each storage pool where you choose one. A new VM's disk starts in a pool meant for disks, a shared one first.
+- Choose the ISO file of a new VM, without choosing a CD-ROM drive first.
+- See when a disk is in no storage pool before you clone its VM, and get a clean file name for the copy.
+- The filters of the VM list are behind one button, those chosen show beside it, and a saved view keeps them.
+- See what a power saving group did in its last quiet time: how many VMs it shut down and started again, and those that did not go as planned.
+- See on the dashboard how many VMs are redundant and how many are shut down to save power.
+- Copy the UUID, IP and MAC addresses of a VM with a button.
 - Redundancy groups: add VMs to a group, and the panel starts them again when they crash or their host is lost. Choose for each group which hosts take over, whether room is always kept for its VMs, and what is done when something fails.
 - See how much room a host has for a new VM while you choose its size, and which other hosts have more. Hosts show the memory that is kept for their redundancy group, and a group lists its VMs and says how many more it takes.
 - Make a VM in five steps instead of ten. A new one starts with 2 vCPUs and 4 GiB. Another machine type, templates and XML are behind a link.

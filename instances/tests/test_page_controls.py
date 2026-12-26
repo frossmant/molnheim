@@ -147,7 +147,7 @@ class PageControlsTestCase(PageControls, TestCase):
         self.assertIn("Guest agent not connected", self.last_page)
         self.assertIn("vda 2\xa0GiB · vdb 1\xa0GiB", self.last_page)
         # filled by its script once the page has loaded ("—" when it has none)
-        self.assertEqual(owner_page.xpath("//dt[.='IPv4']/following-sibling::dd/@data-empty"), ["—"])
+        self.assertEqual(owner_page.xpath("//dt[.='IPv4']/following-sibling::dd/span/@data-empty"), ["—"])
 
     def test_superuser_sees_every_control(self):
         superuser = get_user_model().objects.create_superuser("ctl_super", "ctl_super@example.com", "x")

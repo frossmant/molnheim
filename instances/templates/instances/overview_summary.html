@@ -15,7 +15,7 @@
             {% endif %}
             <dl class="vm-glance">
                 {% if not instance.is_template %}<div id="guest-system" hidden><dt>{% trans "Operating system" %}</dt><dd></dd></div>
-                <div><dt>{% trans "IPv4" %}</dt><dd data-address-mac="{% for nic in instance.networks %}{{ nic.mac }} {% endfor %}" data-address-family="ipv4" data-empty="—">{% trans "Reading…" %}</dd></div>{% endif %}
+                <div><dt>{% trans "IPv4" %}</dt><dd><span data-address-mac="{% for nic in instance.networks %}{{ nic.mac }} {% endfor %}" data-address-family="ipv4" data-empty="—">{% trans "Reading…" %}</span> {% include "common/copy.html" with what="IPv4" later=True %}</dd></div>{% endif %}
                 <div><dt>{% trans "CPU" %}</dt><dd>{% firstof instance.cur_vcpu instance.vcpu %} {% trans "of" %} {{ instance.vcpu }} {% trans "vCPU" %}</dd></div>
                 <div><dt>{% trans "Memory" %}</dt><dd>{{ instance.cur_memory|mib_size }}</dd></div>
                 <div><dt>{% trans "Disks" %}</dt><dd>{% for disk in instance.disks %}{{ disk.dev }} {{ disk.size|binary_size }}{% if not forloop.last %} · {% endif %}{% empty %}{% trans "None" %}{% endfor %}</dd></div>

@@ -13,7 +13,7 @@ from django.views.decorators.http import require_POST
 from accounts.models import UserAttributes
 
 LIMIT = 20
-TEXTS = {"search": 200, "state": 40, "tag": 40, "rows": 5}
+TEXTS = {"search": 200, "state": 40, "tag": 40, "rows": 5, "restart": 10, "power": 20}
 
 
 def cleaned(raw):

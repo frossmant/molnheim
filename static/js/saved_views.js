@@ -14,6 +14,7 @@
         const sorted = headings.find(cell => cell.hasAttribute('aria-sort') && cell.getAttribute('aria-sort') !== 'none');
         return {
             search: search.value, state: document.getElementById('state-filter')?.value || '', tag: document.getElementById('tag-filter')?.value || '',
+            restart: document.getElementById('restart-filter')?.value || '', power: document.getElementById('power-filter')?.value || '',
             favorites: pressed('favorites'), noticed: pressed('noticed'), rows: tools.querySelector('select').value,
             // those of the columns that are off until asked for
             shown: columns().filter(([name, input]) => input.checked && extra.includes(name)).map(([name]) => name),
@@ -34,6 +35,10 @@
         const rows = tools.querySelector('select');
         if ([...rows.options].some(option => option.value === view.rows)) { rows.value = view.rows; rows.dispatchEvent(new Event('change')); }
         for (const key of ['favorites', 'noticed']) if (pressed(key) !== Boolean(view[key])) document.getElementById(key)?.click();
+        for (const [id, value] of [['restart-filter', view.restart || ''], ['power-filter', view.power || '']]) {
+            const select = document.getElementById(id);
+            if (select) select.value = [...select.options].some(option => option.value === value) ? value : '';
+        }
         press('state-pills', view.state || '');
         press('tag-pills', view.tag || '');
         search.value = view.search || '';

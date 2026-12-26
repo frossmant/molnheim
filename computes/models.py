@@ -199,7 +199,7 @@ class PowerGroup(Model):
     ends = CharField(max_length=5, default="06:00")
     weekdays = CharField(max_length=7, default="0123456")  # Monday is 0; the day it begins on
     removed = BooleanField(default=False, editable=False)  # deleted, once the VMs it shut down are started
-    # {"until": when the quiet time that was seen last ends, "at": when its VMs were shut down, "vms": {uuid: {"is": asked, off or starting, "tries": n, "op": its job}}}
+    # {"until": when the quiet time that was seen last ends, "at": when its VMs were shut down, "vms": {uuid: {"is": asked, off or starting, "tries": n, "op": its job}}, "night": {uuid: what became of it, computes.powersave.ENDS}}
     resting = JSONField(default=dict, editable=False)
 
     class Meta:

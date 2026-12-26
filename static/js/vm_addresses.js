@@ -11,6 +11,7 @@
       const addresses = nics.flatMap((nic) => nic[place.dataset.addressFamily] || []);
       place.textContent = addresses.join(", ") || place.dataset.empty;
       place.classList.toggle("text-body-secondary", !addresses.length);
+      if (place.nextElementSibling?.matches("[data-copy-text]")) place.nextElementSibling.hidden = !addresses.length;
     }
   };
   fetch(document.currentScript.dataset.url, {headers: {Accept: "application/json"}})

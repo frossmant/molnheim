@@ -234,9 +234,11 @@
     const status = form.querySelector("#media-status");
     const pool = iso.dataset.pool;
     function mediaState() {
-        iso.disabled = bus.value === "None" || iso.length < 2;
+        iso.disabled = iso.length < 2;
     }
-    bus.onchange = mediaState;
+    // an image needs a drive, and without a drive there is no image
+    iso.onchange = () => { if (iso.value && bus.value === "None") bus.value = [...bus.options].find(option => option.value !== "None")?.value || "None"; };
+    bus.onchange = () => { if (bus.value === "None") iso.value = ""; };
     if (pool) {
         $.getJSON(volumes_url(pool), data => {
             for (const file of data.vols.filter(v => /\.iso$/i.test(v) && !v.includes("/"))) {

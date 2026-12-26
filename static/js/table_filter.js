@@ -251,8 +251,29 @@ if (typeof module !== "undefined") {
         if ([...restart.options].some(option => option.value === query.get("restart"))) restart.value = query.get("restart");
         restart.addEventListener("change", () => filterTable(document));
     }
-    document.getElementById("power-filter")?.addEventListener("change", () => filterTable(document));
+    const power = document.getElementById("power-filter");
+    power?.addEventListener("change", () => filterTable(document));
     const favorites = document.getElementById("favorites");
+    // what is chosen behind the Filter button, beside it
+    const filters = document.getElementById("list-filters");
+    if (filters) {
+        const chips = document.querySelector("[data-chips]"), on = filters.querySelector("[data-filters-on]");
+        document.addEventListener("panel-filter", () => {
+            const chosen = [restart, power].filter(select => select?.value).map(select => [select.selectedOptions[0].text, () => { select.value = ""; }]);
+            if (favorites?.getAttribute("aria-pressed") === "true") chosen.push([favorites.textContent.trim(), () => toggleFavorites(false)]);
+            on.hidden = !chosen.length;
+            on.textContent = chosen.length;
+            chips.replaceChildren(...chosen.map(([name, undo]) => {
+                const chip = document.createElement("button");
+                chip.type = "button";
+                chip.className = "btn btn-sm btn-outline-secondary";
+                chip.textContent = name + " ×";
+                chip.setAttribute("aria-label", chips.dataset.remove.replace("%(name)s", name));
+                chip.addEventListener("click", () => { undo(); filterTable(document); filters.querySelector("button").focus(); });
+                return chip;
+            }));
+        });
+    }
     function toggleFavorites(active) {
         favorites.setAttribute("aria-pressed", String(active));
         favorites.classList.toggle("active", active);
@@ -290,6 +311,7 @@ if (typeof module !== "undefined") {
             if (favorites) toggleFavorites(false);
             if (noticed) toggleNoticed(false);
             if (restart) restart.value = "";
+            if (power) power.value = "";
             keep("");
             if (chooseTag) {
                 chooseTag("");

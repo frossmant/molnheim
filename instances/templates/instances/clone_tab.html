@@ -109,9 +109,10 @@
                         <h3 class="h6 mb-3" id="clone-storage-heading">{% bs_icon 'device-hdd' %} {% trans "Storage" %}</h3>
                         {% for disk in instance.config_disks %}
                         <div{% if not forloop.first %} class="border-top pt-3 mt-3"{% endif %}>
-                            <p class="small mb-2"><strong>{{ disk.dev }}</strong> <span class="text-body-secondary">{% blocktrans with pool=disk.storage %}{{ pool }} pool{% endblocktrans %}, {{ disk.format }}</span></p>
+                            <p class="small mb-2"><strong>{{ disk.dev }}</strong> <span class="text-body-secondary text-break">{% if disk.storage %}{% blocktrans with pool=disk.storage %}{{ pool }} pool{% endblocktrans %}{% else %}{{ disk.path }}{% endif %}, {{ disk.format }}</span></p>
+                            {% if not disk.storage %}<p class="small text-warning-emphasis mb-2"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> {% trans "This disk is in no storage pool of the host, so it cannot be copied. Make a pool of its directory first." %}</p>{% endif %}
                             <label class="form-label small" for="disk_name-{{ disk.dev }}">{% trans "New volume name" %}</label>
-                            <input class="form-control" id="disk_name-{{ disk.dev }}" name="disk-{{ disk.dev }}" type="text" value="{{ disk.image }}" data-image="{{ disk.image }}">
+                            <input class="form-control" id="disk_name-{{ disk.dev }}" name="disk-{{ disk.dev }}" type="text" value="{{ disk.image|last_part }}" data-image="{{ disk.image|last_part }}">
                             {# a running or paused VM's disks are copied by a backup job, which does not preallocate #}
                             {% if disk.format == 'qcow2' and instance.status == 5 %}
                             <div class="form-check mt-2">

@@ -38,6 +38,13 @@ def vm_pools(compute, conn):
     return sorted(name for name in conn.get_storages(only_actives=True) if name not in kept and not managed_pool(compute, name))
 
 
+def likely_pool(compute, conn, facts):
+    """The pool a new VM's disk most likely belongs in: none for ISO images or backups when there is another, shared before
+    local, so that another host can start the VM, and then the one with the most free space."""
+    names = vm_pools(compute, conn) or list(facts)
+    return min((name for name in names if name in facts), default="", key=lambda name: (facts[name]["isos"], not facts[name]["shared"], -facts[name]["free"], name))
+
+
 def _connect(compute):
     return wvmCreate(compute.hostname, compute.login, compute.type)
 

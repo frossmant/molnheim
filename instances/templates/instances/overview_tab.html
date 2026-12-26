@@ -42,32 +42,16 @@
     {% empty %}<p class="small text-body-secondary mb-0 mt-1">{% trans "The panel can open a web page or a port of this VM, and tell you when it does not answer." %}</p>{% endfor %}
   </section>
   {% endif %}
-  <div class="row g-3">
-    <div class="col-xl-6"><section class="card card-body h-100">
-      <div class="d-flex align-items-center justify-content-between mb-2">
-        <h2 class="h6 mb-0">{% trans "Overview" %}</h2>
-      </div>
-      <dl class="mb-0 text-break vm-facts">
-        <dt>UUID</dt><dd class="font-monospace small">{{ instance.uuid }}</dd>
-        {% if instance.status != 5 and instance.runs_since %}<dt>{% trans "Running since" %}</dt><dd title="{% trans "Since it was last started on a host. A restart inside the guest does not count." %}">{{ instance.runs_since|when }} · {{ instance.runs_since|timesince }}</dd>{% endif %}
-        {% if instance.expires %}<dt>{% trans "Needed until" %}</dt><dd>{{ instance.expires|date:"Y-m-d" }}</dd>{% endif %}
-        {% if request.user.is_superuser %}
-        <dt>{% trans "Cluster" %}</dt><dd>{{ compute.cluster }}</dd>
-        <dt>{% trans "VM group" %}</dt><dd>{{ instance.vm_group|default:"—" }}</dd>
-        {% endif %}
-        <dt>{% trans "Network" %}</dt>
-        {% for nic in instance.networks %}<dd class="mb-0">{{ nic.mac }} · {{ nic.model|default:"—" }}</dd>{% empty %}<dd>—</dd>{% endfor %}
-      </dl>
-    </section></div>
-    <div class="col-xl-6"><section class="card card-body h-100">
-      <h2 class="h6">{% trans "Disks" %}</h2>
-      {% for disk in instance.disks %}
-      <div class="py-2 {% if not forloop.first %}border-top{% endif %}">
-        <div class="d-flex justify-content-between gap-2"><strong>{{ disk.dev }}</strong>{{ disk.size|binary_size }}</div>
-        <div class="text-body-secondary">{{ disk.bus }} · {{ disk.format }}</div>
-        {% if request.user.is_superuser and disk.storage %}<div class="text-break">{{ disk.storage }}</div>{% endif %}
-      </div>
-      {% empty %}—{% endfor %}
-    </section></div>
-  </div>
+  <section class="card card-body" aria-labelledby="details-heading">
+    <h2 class="h6 mb-0" id="details-heading">{% trans "Details" %}</h2>
+    <dl class="vm-glance vm-glance-wide">
+      <div><dt>UUID</dt><dd><span class="font-monospace small">{{ instance.uuid }}</span> {% include "common/copy.html" with what="UUID" %}</dd></div>
+      {% for nic in instance.networks %}<div><dt>{% trans "MAC address" %}{% if instance.networks|length > 1 %} {{ forloop.counter }}{% endif %}</dt><dd><span class="font-monospace small">{{ nic.mac }}</span> {% trans "MAC address" as mac %}{% include "common/copy.html" with what=mac %}<div class="small text-body-secondary">{{ nic.model|default:"" }}{% if request.user.is_superuser and nic.nic %}{% if nic.model %} · {% endif %}{{ nic.nic }}{% endif %}</div></dd></div>{% endfor %}
+      {% for disk in instance.disks %}<div><dt>{% trans "Disk" %} {{ disk.dev }}</dt><dd>{{ disk.size|binary_size }}<div class="small text-body-secondary">{{ disk.bus }} · {{ disk.format }}{% if request.user.is_superuser and disk.storage %} · {{ disk.storage }}{% endif %}</div></dd></div>{% endfor %}
+      {% if instance.status != 5 and instance.runs_since %}<div><dt>{% trans "Running since" %}</dt><dd title="{% trans "Since it was last started on a host. A restart inside the guest does not count." %}">{{ instance.runs_since|when }}<div class="small text-body-secondary">{{ instance.runs_since|timesince }}</div></dd></div>{% endif %}
+      {% if instance.expires %}<div><dt>{% trans "Needed until" %}</dt><dd>{{ instance.expires|date:"Y-m-d" }}</dd></div>{% endif %}
+      {% if request.user.is_superuser %}<div><dt>{% trans "Cluster" %}</dt><dd>{{ compute.cluster }}</dd></div>
+      {% if instance.vm_group %}<div><dt>{% trans "VM group" %}</dt><dd>{{ instance.vm_group }}</dd></div>{% endif %}{% endif %}
+    </dl>
+  </section>
 </div>

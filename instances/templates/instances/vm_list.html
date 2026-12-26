@@ -15,9 +15,15 @@
                 </button>
                 {% endfor %}
                 <button hidden type="button" class="nav-link py-1 px-2" id="noticed" aria-pressed="false"><i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i> <span class="narrow-hidden">{% trans "Needs attention" %}</span> <span class="badge count"></span></button>
-                {% if restart_states %}<select class="form-select form-select-sm w-auto" id="restart-filter" aria-label="{% trans "Redundancy" %}"><option value="">{% trans "Redundancy: all" %}</option>{% for value, name in restart_states %}<option value="{{ value }}">{{ name }}</option>{% endfor %}</select>{% endif %}
-                {% if power_groups %}<select class="form-select form-select-sm w-auto" id="power-filter" aria-label="{% trans "Power saving group" %}"><option value="">{% trans "Power saving: all" %}</option>{% for group in power_groups %}<option value="{{ group.pk }}">{{ group.name }}</option>{% endfor %}</select>{% endif %}
-                <button hidden type="button" class="nav-link py-1 px-2" id="favorites" aria-pressed="false" data-user="{{ request.user.pk }}"><i class="bi bi-star-fill"></i> <span class="narrow-hidden">{% trans "Favorites" %}</span></button>
+                <div class="dropdown" id="list-filters">
+                    <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false"><i class="bi bi-funnel" aria-hidden="true"></i> {% trans "Filter" %} <span class="badge text-bg-primary" data-filters-on hidden></span></button>
+                    <div class="dropdown-menu p-3">
+                        {% if restart_states %}<label class="form-label small d-block mb-3">{% trans "Redundancy" %}<select class="form-select form-select-sm mt-1" id="restart-filter"><option value="">{% trans "All" %}</option>{% for value, name in restart_states %}<option value="{{ value }}">{{ name }}</option>{% endfor %}</select></label>{% endif %}
+                        {% if power_groups %}<label class="form-label small d-block mb-3">{% trans "Power saving group" %}<select class="form-select form-select-sm mt-1" id="power-filter"><option value="">{% trans "All" %}</option>{% for group in power_groups %}<option value="{{ group.pk }}">{{ group.name }}</option>{% endfor %}</select></label>{% endif %}
+                        <button hidden type="button" class="btn btn-sm btn-outline-secondary w-100" id="favorites" aria-pressed="false" data-user="{{ request.user.pk }}"><i class="bi bi-star-fill" aria-hidden="true"></i> <span>{% trans "Only favorites" %}</span></button>
+                    </div>
+                </div>
+                <span class="filter-chips" data-chips data-remove="{% trans 'Remove the filter %(name)s' %}"></span>
                 <span class="list-tools">
                 <div class="dropdown" id="saved-views" hidden>
                     <button type="button" class="btn btn-sm btn-outline-secondary btn-icon" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false"><i class="bi bi-bookmark" aria-hidden="true"></i> <span class="narrow-hidden">{% trans "Views" %}</span></button>

@@ -1,4 +1,4 @@
-{% load i18n %}
+{% load i18n common_tags %}
 {% load static %}
 {% load bootstrap_icons %}
 {% if request.user.is_superuser %}
@@ -30,9 +30,7 @@
                             <div class="col-sm-6">
                                 <label class="form-label" for="addvol-storage">{% trans "Storage pool" %}</label>
                                 <select id="addvol-storage" name="storage" class="form-select">
-                                    {% for storage in storages_host %}
-                                    <option value="{{ storage }}">{{ storage }}</option>
-                                    {% endfor %}
+                                    {% pool_options storages_host pool_facts %}
                                 </select>
                             </div>
                             <div class="col-sm-6">
@@ -71,9 +69,7 @@
                                 <select id="selected_storage" name="selected_storage" class="form-select" required
                                         data-volumes-url="{% url 'volumes' instance.compute.id '__pool__' %}">
                                     <option value="" selected disabled>{% trans "Choose a pool" %}</option>
-                                    {% for storage in storages_host %}
-                                    <option value="{{ storage }}">{{ storage }}</option>
-                                    {% endfor %}
+                                    {% pool_options storages_host pool_facts %}
                                 </select>
                             </div>
                             <div class="col-sm-6">

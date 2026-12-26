@@ -557,6 +557,10 @@ def _instance_page(request, pk, instance, compute, restart_context=None):
         return sorted(instance.proxy.get_storages(True))
 
     @functools.cache
+    def pool_facts():
+        return instance.proxy.pool_facts()
+
+    @functools.cache
     def nwfilters_host():
         return instance.proxy.get_nwfilters()
 
@@ -690,6 +694,7 @@ def _instance_page(request, pk, instance, compute, restart_context=None):
         "interfaces_host": interfaces_host,
         "nwfilters_host": nwfilters_host,
         "storages_host": storages_host,
+        "pool_facts": pool_facts,
         "net_models_host": net_models_host,
         "usb_hostdevs": usb_hostdevs,
         "pci_hostdevs": pci_hostdevs,

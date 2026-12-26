@@ -47,6 +47,10 @@
       {% else %}<strong class="{% if failed_count %}text-danger{% endif %}">{{ failed_count }}</strong><small>{% trans "Failed or uncertain jobs" %}</small><a class="stretched-link" href="{% url 'operations:jobs' %}?tab=failed"><span class="visually-hidden">{% trans "See them" %}</span></a>{% endif %}</div>
     {% endif %}
   </div>
+  {% if guarded %}<p class="small text-body-secondary mb-3 d-flex flex-wrap column-gap-4 row-gap-1">
+    {% if guarded.on %}<span><i class="bi bi-shield-check" aria-hidden="true"></i> {% blocktrans with on=guarded.on all=guarded.all %}{{ on }} of {{ all }} VMs are redundant{% endblocktrans %}{% if guarded.look %} · <a href="{% url 'instances:index' %}?{% if level.depth %}{{ level.query }}&amp;{% endif %}restart=look">{% blocktrans count counter=guarded.look %}{{ counter }} not ready{% plural %}{{ counter }} not ready{% endblocktrans %}</a>{% endif %}</span>{% endif %}
+    {% if guarded.shut %}<span><i class="bi bi-moon" aria-hidden="true"></i> {% blocktrans count counter=guarded.shut %}{{ counter }} VM is shut down to save power{% plural %}{{ counter }} VMs are shut down to save power{% endblocktrans %}</span>{% endif %}
+  </p>{% endif %}
   {# a single part below has the same numbers in its own row #}
   {% if level.cards|length > 1 %}{% include "instances/level_use.html" with use=level.use %}{% endif %}
 </div>

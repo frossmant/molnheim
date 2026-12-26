@@ -69,8 +69,11 @@ class GroupTests(TestCase):
         self.assertEqual(jobs_of("instance.shutdown"), set())
         self.assertEqual(powersave.closing([self.vm])[self.vm.pk], (self.group, at(1, 6)))
         self.assertContains(self.client.get(reverse("power_groups") + "?site=S&customer=C&cluster=lab"), "shut down</span>")
+        page = reverse("power_groups") + "?site=S&customer=C&cluster=lab"
+        self.assertContains(self.client.get(page), "2 of 2 shut down now")
         on["test"] = 1  # by hand
         self.go(6)
+        self.assertContains(self.client.get(page), "1 of 2 shut down now")
         self.now = at(1, 6, 1)
         Compute.objects.filter(pk=self.a.pk).update(maintenance_since=self.now)
         self.go(1)
@@ -82,6 +85,8 @@ class GroupTests(TestCase):
         self.go(1)
         self.group.refresh_from_db()
         self.assertEqual(self.group.resting["vms"], {})
+        self.assertContains(self.client.get(page), "2 of 2 shut down, 1 started again")
+        self.assertContains(self.client.get(page), "was started by hand")
         self.assertFalse(Alert.objects.exists())
         # a guest that does not listen is told, and one whose group is deleted is started at once
         self.now = at(1, 22, 5)
@@ -91,6 +96,8 @@ class GroupTests(TestCase):
         self.go(30)
         self.go(1)
         self.assertIn("runs on", words(Alert.objects.get().text))
+        self.group.refresh_from_db()
+        self.assertEqual(set(self.group.resting["night"].values()), {"off", "stayed"})
         self.client.post(reverse("power_group", args=[self.cluster.pk]) + f"?group={self.group.pk}", {"delete": "1"})
         self.assertFalse(Instance.objects.exclude(power_group=None).exists())
         self.go(1)

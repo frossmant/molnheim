@@ -141,7 +141,7 @@ class PendingEditsTestCase(TestCase):
         doc = self.page(nics=([nic], [nic]))
         self.assertEqual(doc.xpath("//*[@data-address-family]/@data-address-family"), ["ipv4", "ipv4", "ipv6"])
         # the header's are those of the VM's NICs, not the guest's own bridges
-        self.assertEqual(doc.xpath("//dt[.='IPv4']/following-sibling::dd/@data-address-mac"), ["52:54:10:00:00:01 "])
+        self.assertEqual(doc.xpath("//dt[.='IPv4']/following-sibling::dd/span/@data-address-mac"), ["52:54:10:00:00:01 "])
         self.assertEqual(doc.xpath("//script[contains(@src, 'vm_addresses')]/@data-url"),
                          [reverse("instances:nic_addresses", args=[self.instance.id])])
 

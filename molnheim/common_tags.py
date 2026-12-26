@@ -4,7 +4,8 @@ from datetime import timezone
 from django import template
 from django.utils import formats
 from django.urls import reverse
-from django.utils.html import format_html
+from django.utils.html import format_html, format_html_join
+from django.utils.safestring import mark_safe
 from django.utils.translation import gettext, gettext_lazy, pgettext_lazy
 
 register = template.Library()
@@ -216,6 +217,22 @@ def binary_size(value):
         size, unit = size / 1024, unit + 1
     size = round(size, 1)
     return f"{formats.number_format(size, 0 if size.is_integer() else 1)}\xa0{BINARY_UNITS[unit]}"
+
+
+@register.simple_tag
+def pool_options(pools, facts, chosen="", without=""):
+    """The options of a pool's select, each with its free space (vrtManager.connection.pool_facts)."""
+    def name(pool):
+        free = (facts or {}).get(pool, {}).get("free")
+        return pool if free is None else gettext("%(pool)s · %(size)s free") % {"pool": pool, "size": binary_size(free)}
+
+    return format_html_join("\n", '<option value="{}"{}>{}</option>', ((pool, mark_safe(" selected") if pool == chosen else "", name(pool)) for pool in pools if pool != without))
+
+
+@register.filter
+def last_part(path):
+    """The file's name of a path: a disk outside every pool is named by its path."""
+    return (path or "").rsplit("/", 1)[-1]
 
 
 @register.simple_tag

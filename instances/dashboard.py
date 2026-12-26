@@ -22,7 +22,8 @@ from django.views.decorators.cache import never_cache
 from django.contrib.auth.decorators import permission_required
 from computes.hardware import enabled
 from computes.sensors import arranged
-from computes.models import Compute
+from computes import availability, powersave
+from computes.models import Cluster, Compute, PowerGroup
 from logs.audit import audit
 from logs.models import Logs
 from logs.words import told as said_of
@@ -210,6 +211,18 @@ def folded(events):
     return [{**row, "subject": row["said"][0], "detail": row["said"][1], "warning": row["said"][2]} for row in rows]
 
 
+def guarded(hosts):
+    """How many VMs are redundant and how many a power saving group has shut down, for one line: {all, ready, look, shut}, or None where neither is used.
+    hosts: those of a level, or None for all."""
+    if not (PowerGroup.objects.exists() or any(Cluster.objects.values_list("redundancy", flat=True))):
+        return None
+    vms = Instance.objects.filter(is_template=False).select_related("compute")
+    vms = list(vms if hosts is None else vms.filter(compute__in=hosts))
+    states, shut = list(availability.standing(vms).values()), len(powersave.closing(vms))
+    ready, look = states.count(availability.READY), states.count(availability.LOOK)
+    return {"all": len(vms), "on": ready + look, "look": look, "shut": shut} if ready or look or shut else None
+
+
 def dashboard_data(request, charts=True):
     user = request.user
     vms = Instance.objects.order_by("name")
@@ -277,6 +290,8 @@ def dashboard_data(request, charts=True):
                        unknown_hosts=sum(not h.fresh for h in hosts),
                        online=sum(h.fresh and h.sample.online for h in hosts),
                        certificates=certificates(timezone.now()))
+    if charts and user.is_superuser:
+        context["guarded"] = guarded(hosts if names else None)
     if charts:
         context["heat"] = heatmap.build(user, levels.fork(names, hosts) if hosts and not names else names, hosts)
     if user.has_perm("accounts.view_events"):

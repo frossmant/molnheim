@@ -130,9 +130,7 @@
                             <div class="col-md-6">
                                 <label for="new_storage" class="form-label">{% trans "Storage pool" %}</label>
                                 <select id="new_storage" class="form-select{{ vm_form.storage|invalid }}" name="storage"{% error_attrs vm_form.storage "new_storage" %}>
-                                    {% for storage in storages %}
-                                    <option value="{{ storage }}"{% if storage == vm_form.storage.value %} selected{% endif %}>{{ storage }}</option>
-                                    {% endfor %}
+                                    {% pool_options storages pool_facts vm_form.storage.value %}
                                 </select>
                                 {% field_error vm_form.storage "new_storage" %}
                             </div>
@@ -229,9 +227,7 @@
                             <div class="col-md-6">
                                 <label for="template_storage" class="form-label">{% trans "Copy into pool" %}</label>
                                 <select id="template_storage" class="form-select{{ vm_form.storage|invalid }}" name="storage"{% error_attrs vm_form.storage "template_storage" %}>
-                                    {% for storage in storages %}
-                                    <option value="{{ storage }}"{% if storage == vm_form.storage.value %} selected{% endif %}>{{ storage }}</option>
-                                    {% endfor %}
+                                    {% pool_options storages pool_facts vm_form.storage.value %}
                                 </select>
                                 {% field_error vm_form.storage "template_storage" %}
                             </div>
@@ -310,18 +306,8 @@
             <section class="card card-body mb-3">
                 <h2 class="h5">{% trans "Installation media" %}</h2>
                 <div class="row g-3">
-                            <div class="col-md-6">
-                                <label for="vm_add_cdrom" class="form-label">{% trans "CD-ROM" %}</label>
-                                <select id="vm_add_cdrom" class="form-select{{ vm_form.add_cdrom|invalid }}" name="add_cdrom"{% error_attrs vm_form.add_cdrom "vm_add_cdrom" %}>
-                                    <option value="None"{% if vm_form.add_cdrom.value == "None" %} selected{% endif %}>{% trans "None" %}</option>
-                                    {% for bus in cdrom_buses %}
-                                    <option value="{{ bus }}"{% if bus == vm_form.add_cdrom.value %} selected{% endif %}>{% trans bus %}</option>
-                                    {% endfor %}
-                                </select>
-                                {% field_error vm_form.add_cdrom "vm_add_cdrom" %}
-                            </div>
                     <div class="col-md-6">
-                        <label class="form-label" for="iso">{% trans "Installation media" %}</label>
+                        <label class="form-label" for="iso">{% trans "ISO file" %}</label>
                         <select class="form-select" name="iso" id="iso" data-initial="{{ request.POST.iso }}" data-pool="{{ media_pool }}" disabled>
                             <option value="">{% trans "None" %}</option>
                         </select>
@@ -329,6 +315,21 @@
                             {% if media_pool %}{% trans "Loading ISO files…" %}{% elif media_configured %}{% trans "The cluster media pool is unavailable on this host." %}{% else %}{% trans "Set a media pool in Cluster Storage to use ISO files." %}{% endif %}
                         </div>
                     </div>
+                    <div class="col-12"><details{% if vm_form.add_cdrom.errors %} open{% endif %}><summary>{% trans "Advanced" %}</summary>
+                        <div class="row g-3 mt-0">
+                            <div class="col-md-6">
+                                <label for="vm_add_cdrom" class="form-label">{% trans "CD-ROM drive" %}</label>
+                                <select id="vm_add_cdrom" class="form-select{{ vm_form.add_cdrom|invalid }}" name="add_cdrom"{% error_attrs vm_form.add_cdrom "vm_add_cdrom" %}>
+                                    <option value="None"{% if vm_form.add_cdrom.value == "None" %} selected{% endif %}>{% trans "None" %}</option>
+                                    {% for bus in cdrom_buses %}
+                                    <option value="{{ bus }}"{% if bus == vm_form.add_cdrom.value %} selected{% endif %}>{% trans bus %}</option>
+                                    {% endfor %}
+                                </select>
+                                <div class="form-text">{% trans "How the drive is connected. Without an image it is empty." %}</div>
+                                {% field_error vm_form.add_cdrom "vm_add_cdrom" %}
+                            </div>
+                        </div>
+                    </details></div>
                 </div>
             </section>
             </div>

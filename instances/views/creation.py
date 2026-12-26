@@ -198,6 +198,8 @@ def create_instance(request, compute_id, arch, machine):
         media = storage_for(compute)
         context["media_pool"] = media.media if media and media.media in storages else ""
         context["media_configured"] = bool(media and media.media)
+        from ..own_vm import likely_pool
+        pool_facts = conn.pool_facts()
         default_cdrom = app_settings.INSTANCE_CDROM_ADD
         default_input_device_bus = app_settings.INSTANCE_INPUT_DEFAULT_DEVICE
         dom_caps = conn.get_dom_capabilities(arch, machine)
@@ -214,6 +216,7 @@ def create_instance(request, compute_id, arch, machine):
             "nwfilters": conn.get_nwfilters(),
             "net_models_host": conn.get_network_models(arch),
             "storages": storages,
+            "pool_facts": pool_facts,
             "cloud_keys": UserSSHKey.objects.filter(user=request.user).only("keyname").order_by("keyname"),
             "cloud_templates": CloudTemplate.objects.only("name", "description"),
             "input_device_buses": ["default", "virtio", "usb"],
@@ -229,6 +232,7 @@ def create_instance(request, compute_id, arch, machine):
             raise util.OperationError(_("This host has no network for the VM: add one on its Networks page."))
 
         vm_form = NewVMForm(initial={
+            "storage": likely_pool(compute, conn, pool_facts),
             # a default this host does not offer is no choice: the select asks for one
             "vcpu": 2, "memory": 4, "max_memory": 4, "firmware": default_firmware,
             "vcpu_mode": default_cpu_mode if default_cpu_mode in cpu_choices(dom_caps) else "",

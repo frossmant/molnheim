@@ -284,6 +284,15 @@ def _size_of(vm, computes):
 
 
 @other_hosts()
+def quota_used(vms, sized=True):
+    """(VMs, vCPUs, memory MiB, disk GiB) that vms count for in a quota; None for what a host cannot tell, or is not asked (sized)."""
+    if not sized:
+        return len(vms), None, None, None
+    computes = {}
+    found = [_size_of(vm, computes) or (None, None, None) for vm in vms]
+    return len(vms), *(None if None in amounts else sum(amounts) for amounts in (tuple(size[n] for size in found) for n in range(3)))
+
+
 def check_user_quota(user, instance, cpu, memory, disk_size, vm=None, place=None):
     """
     The quota the user would exceed by adding these amounts (instances,

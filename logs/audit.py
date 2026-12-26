@@ -21,8 +21,8 @@ def write(user, host, instance, message, success=None, ip=None, uuid=""):
     # Redact each field before adding punctuation. An action ending in
     # "password" must not consume the failure reason as a credential.
     parts = message if isinstance(message, tuple) else (message,)
-    message = ": ".join(redact(str(part)) for part in parts)
-    user, host, instance, uuid = user[:150], host[:255], instance[:255], uuid[:36]
+    message = ": ".join(redact(_shown(part)) for part in parts)
+    user, host, instance, uuid = _shown(user)[:150], _shown(host)[:255], _shown(instance)[:255], _shown(uuid)[:36]
     try:
         with transaction.atomic():
             Logs.objects.create(user=user, host=host, instance=instance, instance_uuid=uuid, message=message,
@@ -75,10 +75,15 @@ def reason(exc, user):
     return type(exc).__name__
 
 
+def _shown(value):
+    """As text without the NUL that PostgreSQL takes in no text, for a name somebody made up may have one."""
+    return str(value).replace("\x00", "\\0")
+
+
 def _clean(value):
     from operations.utils import safe_text
 
-    return safe_text(redact(str(value)))[:500]
+    return safe_text(redact(_shown(value)))[:500]
 
 
 def _begin(request, compute, subject, action, uuid):

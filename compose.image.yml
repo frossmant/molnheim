@@ -8,6 +8,10 @@ services:
     cpus: "${MOLNHEIM_CPUS:-0}"
     mem_limit: "${MOLNHEIM_MEMORY_LIMIT:-0}"
     pids_limit: ${MOLNHEIM_PIDS_LIMIT:--1}
+    # only what its start and its services need: files made the panel's own, the port below 1024, and programs run as the panel's user
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    cap_add: [AUDIT_WRITE, CHOWN, DAC_OVERRIDE, FOWNER, KILL, NET_BIND_SERVICE, SETGID, SETUID]
     # above supervisord's 80 s for the worker, which drains its jobs for 60 s
     stop_grace_period: 95s
     # every request is a line of gunicorn's access log: kept to 5 files of 10 MB, as the panel's own log

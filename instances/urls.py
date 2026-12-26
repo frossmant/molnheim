@@ -3,7 +3,7 @@ from django.urls import path
 from computes import cover
 from molnheim.middleware import panel_page
 
-from . import chosen, export, own_vm, setup, services, views, vmware
+from . import chosen, export, mine, own_vm, setup, services, views, vmware
 from .views.drift import keep_running
 from .cloudinit import template as cloud_template
 from .cloudinit import templates as cloud_templates
@@ -55,6 +55,7 @@ urlpatterns = [
     path("<int:pk>/grow/", grow_filesystem, name="grow_filesystem"),
     path("<int:pk>/expires/", set_expiry, name="set_expiry"),
     path("states/", views.states, name="states"),
+    path("mine/<slug:part>/", mine.mine, name="mine"),
     path("find_address/", views.find_address, name="find_address"),
     path("export.csv", export.vms, name="export_vms"),
     path("report.xlsx", views.vm_report, name="vm_report"),

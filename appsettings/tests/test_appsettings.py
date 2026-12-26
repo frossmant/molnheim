@@ -250,3 +250,34 @@ class AppSettingsTestCase(TestCase):
         self.assertEqual([str(m) for m in get_messages(response.wsgi_request)],
                          ["Locked for (minutes) must be a whole number between 1 and 10080"])
 
+
+
+class SignInSettingsTests(TestCase):
+    """How users sign in, and the mail server, are a superuser's."""
+
+    def setUp(self):
+        from django.contrib.auth import get_user_model
+        from django.contrib.auth.models import Permission
+
+        user = get_user_model().objects.create_user("keeper")
+        user.user_permissions.add(Permission.objects.get(content_type__app_label="accounts", codename="manage_settings"))
+        self.client.force_login(user)
+
+    def test_who_manages_the_settings_sees_them_and_changes_the_others(self):
+        from appsettings.views import SUPERUSERS
+
+        url = reverse("appsettings") + "?section=login"
+        page = self.client.get(url)
+        self.assertContains(page, "Only a superuser changes this.", len(SUPERUSERS))
+        self.assertNotContains(page, "?section=e-mail")
+        before = AppSettings.objects.get(key="TWO_FACTOR").value
+        other = "False" if before == "True" else "True"
+        self.assertEqual(self.client.post(url, {"TWO_FACTOR": other, "was-TWO_FACTOR": before}).status_code, 403)
+        self.assertEqual(AppSettings.objects.get(key="TWO_FACTOR").value, before)
+        self.client.post(url, {"LOGIN_NOTICE": "Hello", "was-LOGIN_NOTICE": "", "was-TWO_FACTOR": before})
+        self.assertEqual(AppSettings.objects.get(key="LOGIN_NOTICE").value, "Hello")
+
+    def test_the_mail_server(self):
+        self.assertContains(self.client.get(reverse("appsettings") + "?section=e-mail"), "Appearance")
+        for name in ("mail_relay", "mail_relay_test"):
+            self.assertEqual(self.client.post(reverse(name)).status_code, 403)

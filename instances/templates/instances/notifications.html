@@ -59,9 +59,7 @@
     {% if show_snapshot_warning %}
     <li class="list-group-item">
       <i class="bi bi-exclamation-triangle-fill text-warning" role="img" aria-label="{% trans 'Warning' %}"></i>
-      <div><strong>{% trans "External snapshots unavailable" %}</strong><div class="small text-body-secondary">{{ instance.snapshot_warning }}
-        {% if instance.snapshot_fixed_next_start %}{% trans "This is fixed: shut the VM down and start it again to use the new settings." %}
-        {% else %}{% trans "Eject mounted media and check that each disk uses a file path. Review the storage configuration before moving any disk." %}{% endif %}</div></div>
+      <div><strong>{% trans "External snapshots unavailable" %}</strong><div class="small text-body-secondary">{{ instance.snapshot_warning }}{% if instance.snapshot_fixed_next_start %}. {% trans "This is fixed: shut the VM down and start it again to use the new settings." %}{% endif %}</div></div>
     </li>
     {% endif %}
     {% if agent_issue %}

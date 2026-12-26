@@ -9,6 +9,21 @@ docker inspect --format '{{.Image}} {{index .Config.Labels "com.docker.compose.p
 
 Keep the old image until you have checked the new installation. Never use `docker compose down -v` on an installation you want to keep.
 
+## Try the update first
+
+`rehearse-update.sh` tries the new version on a copy of your panel while the panel goes on running. Run it on the Docker host, in the folder with your Compose file:
+
+```bash
+sh rehearse-update.sh                                      # a source checkout, after git pull
+sh rehearse-update.sh ghcr.io/frossmant/molnheim:0.1       # a published image
+```
+
+It copies the database, keys and settings into a second container that has **no network**, so the copy cannot reach your hosts, start a VM or send a message. There it updates the database, checks that hosts, VMs, users and stored passwords are all there, and opens the main pages. Then it deletes the copy. The running panel is only read. It says how long the update took, or shows why it failed.
+
+The second panel needs about 1 GB of memory for a minute or two. On a Synology NAS run it with `sudo`. If your container has another name, put `MOLNHEIM_CONTAINER=NAME` in front. A panel with PostgreSQL cannot be rehearsed this way.
+
+It does not test the connection to your hosts, nor HTTPS or a proxy in front of the panel. Take a backup before the real update as well.
+
 ## Check existing volumes before updating
 
 Record the current mounts while the container is running.
@@ -37,6 +52,7 @@ For a source checkout, keep the same project name and use these commands instead
 
 ```bash
 git pull --ff-only
+sh rehearse-update.sh        # optional: tries it on a copy first
 docker compose up -d --build --wait
 docker compose ps
 ```

@@ -135,7 +135,7 @@ def broken():
         there = {}
         for vm in rule.instances.all():
             there.setdefault(vm.compute.host_group if rule.kind == ApartRule.GROUPS and vm.compute.host_group else vm.compute_id, []).append(vm)
-        found += [{"rule": rule, "host": vms[0].compute, "vms": vms} for vms in there.values() if (
+        found += [{"rule": rule, "host": vms[0].compute, "vms": sorted(vms, key=lambda vm: vm.name)} for vms in there.values() if (
             len(there) > 1 if rule.kind == ApartRule.TOGETHER else not rule.allows(vms[0].compute) if rule.kind in ApartRule.NAMED else len(vms) > 1)]
     return found
 

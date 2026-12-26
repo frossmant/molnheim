@@ -1,0 +1,12 @@
+{% load i18n common_tags vm_states %}
+<ul class="list-group list-group-flush">
+{% for vm in vms %}{% vm_state vm.state as shown %}
+<li class="list-group-item d-flex flex-wrap align-items-center column-gap-3 row-gap-1">
+  <a class="fw-semibold text-break me-auto" href="{% url 'instances:instance' vm.pk %}">{{ vm.name }}</a>
+  {% if vm.details %}<span class="small text-body-secondary d-none d-sm-inline">{% if vm.backed_up %}{% trans "Last backup" %} {{ vm.backed_up|when }}{% else %}{% trans "No backup" %}{% endif %}</span>{% endif %}
+  <span class="text-nowrap">{% if vm.state is None %}<span class="text-body-secondary">{% trans "Host unreachable" %}</span>{% else %}<span class="vm-state vm-state-{{ shown.1 }}">{{ shown.0 }}</span>{% endif %}</span>
+  {% if vm.console %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'console' vm.compute_id vm.uuid %}" data-window="console-{{ vm.uuid }}" aria-label="{% trans "Console" %} {{ vm.name }}"><i class="bi bi-terminal" aria-hidden="true"></i> {% trans "Console" %}</a>{% endif %}
+</li>
+{% empty %}<li class="list-group-item text-body-secondary">{% trans "No virtual machine is given to you yet. Ask an administrator." %}</li>{% endfor %}
+{% if more %}<li class="list-group-item"><a href="{% url 'instances:index' %}">{% trans "View all" %}</a></li>{% endif %}
+</ul>

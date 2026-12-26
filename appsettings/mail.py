@@ -22,7 +22,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_POST
 
-from admin.decorators import needs
+from admin.decorators import superuser_only
 from logs.audit import audit
 
 from .models import MailRelay
@@ -201,7 +201,7 @@ def context(request, form=None):
 
 
 @sensitive_post_parameters("password")
-@needs("manage_settings")
+@superuser_only
 @require_POST
 def save(request):
     """Saves the relay, or goes back to the server's configuration."""
@@ -225,7 +225,7 @@ def save(request):
 
 @never_cache
 @sensitive_post_parameters("password")
-@needs("manage_settings")
+@superuser_only
 @require_POST
 def test(request):
     """Sends a mail with what the form says; nothing is saved."""

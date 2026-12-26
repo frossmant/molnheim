@@ -17,6 +17,20 @@
         }).catch(() => panelFeedback.failed(countsNotice, null, panelFeedback.stale));
     }
     updateCounts();
+    // what the hosts are asked for comes after the page (instances.mine)
+    for (const box of document.querySelectorAll("[data-load]")) {
+        const notice = panelFeedback.notice(box);
+        panelFeedback.loading(notice);
+        const ask = () => panelFetch(box.dataset.load, AbortSignal.timeout(45000)).then(response => response.text());
+        let shown = null;
+        const show = html => {
+            if (shown === html) return;
+            shown = html;
+            box.innerHTML = html;
+        };
+        ask().then(show).catch(() => panelFeedback.failed(notice));
+        if (box.dataset.again) pollWhileVisible(1000 * box.dataset.again, ask, show);
+    }
     const menu = document.getElementById("widget-menu");
     const id = menu.dataset.user;
     const get = key => { try { return localStorage.getItem(key); } catch { return null; } };

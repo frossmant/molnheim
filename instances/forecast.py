@@ -86,7 +86,7 @@ def pools(hosts=None, days=DAYS):
     today = timezone.localdate()
     own = None if hosts is None else {host.pk for host in hosts}
     found = {}
-    for row in PoolSample.objects.filter(day__gt=today - timedelta(days=days)).select_related("compute").order_by("day"):
+    for row in PoolSample.objects.filter(day__gt=today - timedelta(days=days)).select_related("compute").order_by("day", "compute__name", "name"):
         if own is None or row.compute_id in own:
             found.setdefault((row.compute_id, row.name), []).append(row)
     rows = {}
@@ -109,7 +109,7 @@ def pools(hosts=None, days=DAYS):
     for volume in volumes(rows.values()):
         for row in volume:
             row["beside"] = [other["name"] for other in volume if other is not row]
-    return sorted(rows.values(), key=lambda row: (row["left"] is None, row["left"] or 0, -row["percent"]))
+    return sorted(rows.values(), key=lambda row: (row["left"] is None, row["left"] or 0, -row["percent"], row["name"]))
 
 
 def volumes(rows):

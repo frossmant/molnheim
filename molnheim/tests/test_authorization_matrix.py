@@ -43,6 +43,7 @@ ALLOWED_FOR_ANY_USER = {
     "index": "landing page",
     "instances:index": "lists only the user's own instances",
     "instances:find_address": "searches only the user's own instances",
+    "instances:mine": "the dashboard: only the VMs the user sees, and their own quotas",
     "instances:states": "the VM list's poll: only the user's own instances",
     "instances:bulk_snapshot": "queues a snapshot.create job only for VMs the user may snapshot (its validate)",
     "instances:bulk_power": "queues a job only for VMs the user may power (instances.jobs.PowerVM)",

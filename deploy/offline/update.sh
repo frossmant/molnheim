@@ -169,7 +169,11 @@ launch() {
         [ -z "$cpus" ] || set -- "$@" "--cpus=$cpus"
         [ -z "$memory" ] || set -- "$@" "--memory=$memory"
         [ -z "$pids" ] || set -- "$@" "--pids-limit=$pids"
-        podman run "$@" --pull=never -d --name molnheim --restart=unless-stopped --stop-timeout 95 \
+        # as in docker-compose.yml: only what its start and its services need
+        for capability in AUDIT_WRITE CHOWN DAC_OVERRIDE FOWNER KILL NET_BIND_SERVICE SETGID SETUID; do
+            set -- "$@" "--cap-add=$capability"
+        done
+        podman run "$@" --cap-drop=ALL --security-opt=no-new-privileges --pull=never -d --name molnheim --restart=unless-stopped --stop-timeout 95 \
             --log-driver=k8s-file --log-opt "max-size=$(setting MOLNHEIM_LOG_SIZE_MB 10)m" --env-file "$envfile" \
             -p "$port:443" -v "$data:/srv/molnheim/data:Z" -v "$config:/srv/molnheim/config:Z" \
             -v "$logs:/srv/molnheim/runtime-logs:Z" -v "$backup/panel:/srv/molnheim/backups:Z" "$image" || return 1

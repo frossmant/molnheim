@@ -53,6 +53,10 @@
   {# a single part below has the same numbers in its own row #}
   {% if level.cards|length > 1 %}{% include "instances/level_use.html" with use=level.use %}{% endif %}
 </div>
+{% if mine %}
+<section class="card mb-3" data-widget="Your VMs"><h2 class="card-header h6">{% trans "Your virtual machines" %}</h2><div data-load="{% url 'instances:mine' 'vms' %}" data-again="15"></div></section>
+{% if limited %}<section class="card mb-3" data-widget="Your limits"><h2 class="card-header h6">{% trans "Your limits" %}</h2><div data-load="{% url 'instances:mine' 'limits' %}"></div></section>{% endif %}
+{% endif %}
 {% if level.cards %}
 <section class="mb-3" data-widget="Levels" aria-labelledby="levels-title">
   <h2 class="h6 mb-2{% if not level.title %} visually-hidden{% endif %}" id="levels-title">{% if level.title %}{{ level.title }} <span class="text-body-secondary fw-normal">{{ level.cards|length }}</span>{% else %}{{ level.name }}{% endif %}</h2>

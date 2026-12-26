@@ -45,7 +45,7 @@ def _passwords(conn, key, found):
         except sqlite3.OperationalError:
             continue  # of an earlier version, without it
         for (stored,) in rows:
-            if stored and stored.startswith(sealed.MARK) and not sealed.opens(stored, key):
+            if stored and sealed.is_sealed(stored) and not sealed.opens(stored, key):
                 if sealed.opens(stored, settings.PASSWORD_KEY):
                     other += 1
                 else:

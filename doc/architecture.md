@@ -11,7 +11,7 @@ Molnheim is a web panel for libvirt hosts. libvirt is the source of truth; VMs k
 
 | Layer | Technology |
 |---|---|
-| Runtime | Python 3.10–3.14, Django 5.2 LTS |
+| Runtime | Python 3.11–3.14, Django 5.2 LTS |
 | Database | SQLite (WAL) by default, PostgreSQL optional |
 | libvirt | `libvirt-python`, `lxml` for the XML |
 | API | Django REST Framework, `drf-nested-routers`, `drf-spectacular` (OpenAPI 3.0), API tokens (`django-rest-knox`) |

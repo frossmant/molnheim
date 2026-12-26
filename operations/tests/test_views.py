@@ -91,7 +91,7 @@ class JobsPageTestCase(TransactionTestCase):
         self.assertEqual(ids(tab="failed"), [failed.pk])
         self.assertEqual(ids(tab="scheduled"), [scheduled.pk])
         self.client.force_login(self.user)
-        self.assertEqual(ids(tab="system"), [])
+        self.assertEqual(ids(tab="system"), [self.op.pk])  # a user has no such tab: all of their own
 
     def test_phase_history_and_job_links(self):
         from types import SimpleNamespace

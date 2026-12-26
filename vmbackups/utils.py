@@ -9,7 +9,7 @@ from storages.forms import inside
 from vrtManager.backup import wvmBackup
 from vrtManager.util import InUse
 
-from .models import Backup, BackupPolicy, BackupTarget, BackupTargetPool
+from .models import Backup, BackupPolicy, BackupTarget, BackupTargetPool, last_backups
 
 
 def inside_vm_pool(conn, pool):
@@ -106,12 +106,12 @@ def vm_tab(instance, user):
     targets = list(targets.order_by("name"))
     problem = None
     if not targets:
-        problem = (gettext("No backup target open to VM owners has a storage pool on this VM's host.") if owner
+        problem = (gettext("You cannot back up this VM yourself. Ask an administrator to open a backup target for it.") if owner
                    else gettext("No backup target has a storage pool on this VM's host."))
     schedules = [] if owner else BackupPolicy.objects.filter(
         Q(instances=instance) | Q(compute=instance.compute_id) | Q(tag__instances=instance)).distinct().order_by("name")
     return {"rows": rows, "targets": targets, "problem": problem, "schedules": schedules,
-            "pending_deletes": pending_deletes()}
+            "pending_deletes": pending_deletes(), "by_others": last_backups([instance.uuid]).get(instance.uuid) if owner and not rows else None}
 
 
 def backup_problem(instance):

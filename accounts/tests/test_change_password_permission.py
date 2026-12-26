@@ -34,6 +34,34 @@ class ChangePasswordPermissionTestCase(TestCase):
         self.client.force_login(user)
         self.assertEqual(self.client.get(reverse("accounts:change_password")).status_code, 403)
 
+    def test_what_signs_in_without_the_password_can_go_with_it(self):
+        from accounts.models import ApiToken, Passkey
+
+        user, other = (get_user_model().objects.create_user(name, password="Old-pw-4567x") for name in ("ann", "bob"))
+        url = reverse("accounts:change_password")
+        self.client.force_login(user)
+        self.assertNotContains(self.client.get(url), "without your password")
+        for owner in (user, other):
+            ApiToken.objects.create(owner, name="script")
+            Passkey.objects.create(user=owner, name="laptop", credential=owner.username, public_key="p")
+        page = self.client.get(url)
+        self.assertContains(page, "Delete my API tokens: script")
+        self.assertContains(page, "Delete my passkeys: laptop")
+
+        def change(old, new, **more):
+            return self.client.post(url, {"old_password": old, "new_password1": new, "new_password2": new, **more})
+
+        def left(owner):
+            return ApiToken.objects.filter(user=owner).count(), Passkey.objects.filter(user=owner).count()
+
+        self.assertContains(change("wrong", "New-pw-4567x", forget=["passkeys"]), 'value="passkeys" id="forget-passkeys" checked')
+        change("Old-pw-4567x", "New-pw-4567x")
+        self.assertEqual(left(user), (1, 1))
+        change("New-pw-4567x", "New-pw-4567y", forget=["passkeys"])
+        self.assertEqual(left(user), (1, 0))
+        change("New-pw-4567y", "New-pw-4567z", forget=["tokens", "passkeys"])
+        self.assertEqual((left(user), left(other)), ((0, 0), (1, 1)))
+
     def test_a_user_who_must_change_it_has_no_cancel(self):
         from accounts.models import UserAttributes
 

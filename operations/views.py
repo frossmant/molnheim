@@ -87,6 +87,8 @@ def jobs(request):
         "all": _("All"), "running": _("Running"), "failed": _("Failed"),
         "scheduled": _("Scheduled"), "system": _("System"),
     }
+    if not request.user.is_superuser:
+        del tabs["system"]  # what the panel does for itself is no user's
     tab = request.GET.get("tab", "all")
     if tab not in tabs:
         tab = "all"

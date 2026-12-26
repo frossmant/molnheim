@@ -74,6 +74,7 @@ The first release of Molnheim. This is what it can do.
 - Give users and groups roles, for one VM, a VM group or a cluster, with an end date if you like.
 - Let users make their own VMs within a quota.
 - Sign in with a password, two-factor codes, passkeys, LDAP or OpenID Connect.
+- See your own VMs, their last backup and what is left of your quota on the dashboard.
 - Read who changed what, when and from where.
 - Use the REST API with personal tokens.
 
@@ -81,6 +82,7 @@ The first release of Molnheim. This is what it can do.
 
 - Runs in one container, with Docker Compose or Podman, also without internet access.
 - Uses SQLite or PostgreSQL.
-- Encrypts the passwords it stores.
+- Encrypts the passwords and two-factor keys it stores.
+- Tries an update on a copy of itself first, without touching the running panel.
 - Speaks English, Swedish, German, French, Turkish, Ukrainian and Chinese.
 - Has light and dark themes, and works on a phone.

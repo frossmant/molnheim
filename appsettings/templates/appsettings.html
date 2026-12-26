@@ -46,30 +46,30 @@
                 <div class="col-md-6">
                 {% if setting.choices == "True,False" %}
                     {# an unchecked box posts nothing: the hidden False goes first, a checked box's True wins #}
-                    {% if setting.fixed is None %}<input type="hidden" name="{{ setting.key }}" value="False">{% endif %}
+                    {% if setting.fixed is None and not setting.locked %}<input type="hidden" name="{{ setting.key }}" value="False">{% endif %}
                     <div class="form-check form-switch">
                         <input id="setting-{{ setting.key }}" class="form-check-input" type="checkbox" role="switch" name="{{ setting.key }}" value="True"
-                               {% if setting.fixed is not None %}{% if setting.fixed %}checked {% endif %}disabled {% elif setting.value == "True" %}checked {% endif %}aria-describedby="help-{{ setting.key }}">
+                               {% if setting.fixed is not None %}{% if setting.fixed %}checked {% endif %}disabled {% else %}{% if setting.value == "True" %}checked {% endif %}{% if setting.locked %}disabled {% endif %}{% endif %}aria-describedby="help-{{ setting.key }}">
                         <label class="form-check-label" for="setting-{{ setting.key }}">{% trans setting.name %}</label>
                     </div>
                 {% else %}
                     <label class="form-label" for="setting-{{ setting.key }}">{% trans setting.name %}</label>
                     {% if setting.choices %}
-                        <select id="setting-{{ setting.key }}" class="form-select" name="{{ setting.key }}" aria-describedby="help-{{ setting.key }}">
+                        <select id="setting-{{ setting.key }}" class="form-select" name="{{ setting.key }}"{% if setting.locked %} disabled{% endif %} aria-describedby="help-{{ setting.key }}">
                             {% for choice, label in setting.options %}
                                 <option value="{{ choice }}"{% if setting.value == choice %} selected{% endif %}>{% trans label %}</option>
                             {% endfor %}
                         </select>
                     {% elif setting.bounds %}
                         <input id="setting-{{ setting.key }}" class="form-control" type="number" name="{{ setting.key }}" value="{{ setting.value }}"
-                               min="{{ setting.bounds.0 }}" max="{{ setting.bounds.1 }}" step="1" required aria-describedby="help-{{ setting.key }}">
+                               min="{{ setting.bounds.0 }}" max="{{ setting.bounds.1 }}" step="1" required{% if setting.locked %} disabled{% endif %} aria-describedby="help-{{ setting.key }}">
                     {% else %}
                         <input id="setting-{{ setting.key }}" class="form-control" type="text" name="{{ setting.key }}" value="{{ setting.value }}"
                                maxlength="255" aria-describedby="help-{{ setting.key }}">
                     {% endif %}
                 {% endif %}
                     <input type="hidden" name="was-{{ setting.key }}" value="{{ setting.value }}">
-                    <div id="help-{{ setting.key }}" class="form-text">{% trans setting.description %}{% if setting.fixed is not None %} <span class="text-warning-emphasis">{% trans "The server's configuration sets this." %}</span>{% endif %}</div>
+                    <div id="help-{{ setting.key }}" class="form-text">{% trans setting.description %}{% if setting.fixed is not None %} <span class="text-warning-emphasis">{% trans "The server's configuration sets this." %}</span>{% elif setting.locked %} <span class="text-warning-emphasis">{% trans "Only a superuser changes this." %}</span>{% endif %}</div>
                 </div>
             {% endfor %}
         </div>

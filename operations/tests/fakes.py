@@ -46,7 +46,7 @@ def start_worker(worker):
 def stop_worker(worker, thread):
     worker.stopping.set()
     thread.join(10)
-    for pool in (worker.pool, worker.control, worker.progress_pool):
+    for pool in (worker.pool, worker.control, worker.progress_pool, worker.periodic_pool):
         pool.shutdown(wait=True, cancel_futures=True)
 
 

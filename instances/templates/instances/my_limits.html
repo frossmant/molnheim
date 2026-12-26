@@ -1,0 +1,14 @@
+{% load i18n %}
+{% for quota in quotas %}
+<div class="card-body{% if not forloop.first %} border-top{% endif %}">
+  {% if quota.group %}<h3 class="h6 small">{% blocktrans with name=quota.group %}Together with the group {{ name }}{% endblocktrans %}</h3>{% endif %}
+  <div class="row g-3">
+  {% for row in quota.rows %}<div class="col-6 col-lg-3">
+    <div class="small text-body-secondary">{{ row.name }}</div>
+    <div>{% if row.used is None %}—{% else %}{{ row.used|floatformat:"-1" }}{% endif %} / {{ row.limit|floatformat:"-1" }} {{ row.unit }}</div>
+    {% if row.percent is not None %}<div class="progress mt-1" style="height:.45rem" role="progressbar" aria-label="{{ row.name }}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ row.percent }}"><div class="progress-bar{% if row.percent == 100 %} bg-warning{% endif %}" style="width: {{ row.percent }}%"></div></div>{% endif %}
+  </div>{% endfor %}
+  </div>
+</div>
+{% endfor %}
+<p class="small text-body-secondary px-3 pb-3 mb-0">{% trans "An administrator sets them. The VMs given to you count too, also while they are off." %}</p>

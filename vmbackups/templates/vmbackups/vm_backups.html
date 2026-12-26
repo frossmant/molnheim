@@ -25,5 +25,5 @@
     </table>
 </div>
 {% else %}
-    <p class="text-body-secondary mt-3 mb-0">{% trans "No backup of this VM yet." %}</p>
+    <p class="text-body-secondary mt-3 mb-0">{% if backups.by_others %}{% blocktrans with when=backups.by_others|when %}An administrator has backups of this VM, the last from {{ when }}. Ask them to restore it.{% endblocktrans %}{% else %}{% trans "No backup of this VM yet." %}{% endif %}</p>
 {% endif %}

@@ -4,16 +4,20 @@ database, so only MOLNHEIM_PASSWORD_KEY, which it leaves out, protects them ther
 import base64
 import json
 import logging
+import os
 from functools import lru_cache
 
+from cryptography.exceptions import InvalidTag
 from cryptography.fernet import Fernet, InvalidToken
 from cryptography.hazmat.primitives import hashes
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 from django.conf import settings
 from django.db import models, transaction
 
 logger = logging.getLogger(__name__)
 MARK = "sealed1:"
+SHORT = "sealed2:"  # a key of a one-time code: django-otp's column has room for 80 characters, which Fernet's text does not fit
 
 
 @lru_cache(maxsize=8)
@@ -53,9 +57,51 @@ def unseal(stored):
     return empty
 
 
+@lru_cache(maxsize=8)
+def _short_cipher(secret):
+    return AESGCM(HKDF(hashes.SHA256(), 32, None, b"molnheim one-time codes").derive(secret.encode()))
+
+
+def _open_short(stored, secret):
+    data = base64.urlsafe_b64decode(stored.removeprefix(SHORT))
+    return _short_cipher(secret).decrypt(data[:12], data[12:], None).hex()
+
+
+def seal_key(key):
+    """The key of a one-time code, hex, encrypted. One too long for the column, which the panel does not make, stays as it is."""
+    if not key or key.startswith(SHORT):
+        return key
+    nonce = os.urandom(12)
+    text = SHORT + base64.urlsafe_b64encode(nonce + _short_cipher(settings.PASSWORD_KEY or settings.SECRET_KEY).encrypt(nonce, bytes.fromhex(key), None)).decode()
+    return text if len(text) <= 80 else key
+
+
+def unseal_key(stored):
+    """The key as hex; None when none of the panel's keys opens it."""
+    if not stored.startswith(SHORT):
+        return stored
+    for secret in filter(None, (settings.PASSWORD_KEY, settings.SECRET_KEY)):
+        try:
+            return _open_short(stored, secret)
+        except (InvalidTag, ValueError):
+            continue
+    logger.error("The key of a one-time code cannot be read: the secret key or MOLNHEIM_PASSWORD_KEY is another one than it was saved with")
+    return None
+
+
+def is_sealed(stored):
+    return stored.startswith((MARK, SHORT))
+
+
 def opens(stored, *secrets):
     """Whether one of these keys opens what is stored."""
     for secret in filter(None, secrets):
+        if stored.startswith(SHORT):
+            try:
+                _open_short(stored, secret)
+                return True
+            except (InvalidTag, ValueError):
+                continue
         try:
             _cipher(secret).decrypt(stored.removeprefix(MARK).encode())
             return True
@@ -102,7 +148,30 @@ class UnreadableDict(dict):
 def fields():
     from django.apps import apps
 
-    return [(model, field) for model in apps.get_models() for field in model._meta.local_fields if isinstance(field, (SealedField, SealedJSONField))]
+    return [(model, field) for model in apps.get_models() for field in model._meta.local_fields if isinstance(field, (SealedField, SealedJSONField))] + [code_keys()]
+
+
+def code_keys():
+    from django_otp.plugins.otp_totp.models import TOTPDevice
+
+    return TOTPDevice, TOTPDevice._meta.get_field("key")
+
+
+def seal_code_keys():
+    """Has django-otp's devices keep their keys encrypted (accounts.apps)."""
+    from django.db.models.signals import pre_save
+
+    device, _field = code_keys()
+
+    def bin_key(self):
+        key = unseal_key(self.key)
+        return bytes.fromhex(key) if key is not None else os.urandom(20)  # no code is right then, but a recovery code is
+
+    def sealing(instance, raw=False, **_kwargs):
+        instance.key = seal_key(instance.key)
+
+    device.bin_key = property(bin_key)
+    pre_save.connect(sealing, sender=device, weak=False, dispatch_uid="molnheim.sealed")
 
 
 def _raw(model, field):
@@ -130,6 +199,12 @@ def reseal():
         for pk, stored in _raw(model, field):
             if not stored:
                 continue
+            if (model, field) == code_keys():
+                if not (is_sealed(stored) and opens(stored, settings.PASSWORD_KEY or settings.SECRET_KEY)):
+                    key = unseal_key(stored)
+                    if key is not None and (new := seal_key(key)) != stored:
+                        model.objects.filter(pk=pk, key=stored).update(key=new)
+                continue
             if stored.startswith(MARK):
                 try:
                     first.decrypt(stored.removeprefix(MARK).encode())
@@ -146,7 +221,8 @@ def reseal():
 
 def unreadable():
     """How many stored passwords no key opens."""
-    return sum(isinstance(unseal(stored), Unreadable) for model, field in fields() for _pk, stored in _raw(model, field))
+    return sum(unseal_key(stored) is None if stored and stored.startswith(SHORT) else isinstance(unseal(stored), Unreadable)
+               for model, field in fields() for _pk, stored in _raw(model, field))
 
 
 def migrate(app, model, *names, back=False):

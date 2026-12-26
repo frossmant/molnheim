@@ -292,11 +292,17 @@ def change_password(request):
     if not request.user.has_usable_password():  # an LDAP user: the password is changed in LDAP
         raise PermissionDenied
     form = PasswordChangeForm(request.user, request.POST or None)
+    # what signs in without the password, and so goes on with a new one
+    others = {"tokens": list(ApiToken.objects.filter(user=request.user)), "passkeys": list(Passkey.objects.filter(user=request.user))}
 
     if form.is_valid():
         with audit(request, None, f"User {request.user.username}", "change password"), transaction.atomic():
             user = form.save()
             UserAttributes.objects.filter(user=user).update(must_change_password=False)
+            for name, rows in others.items():
+                if name in request.POST.getlist("forget") and rows:
+                    with audit(request, None, f"User {user.username}", f"delete {'API tokens' if name == 'tokens' else 'passkeys'}: {', '.join(row.name for row in rows)}"[:900]):
+                        type(rows[0]).objects.filter(pk__in=[row.pk for row in rows]).delete()
         update_session_auth_hash(request, user)
         request.session.pop("must_change_password", None)
         if must_change and not UserAttributes.objects.filter(must_change_password=True).exists():
@@ -311,7 +317,8 @@ def change_password(request):
     if form.has_error("old_password", "password_incorrect"):  # someone at an open session guessing it
         failed(request, None, f"User {request.user.username}", "change password", "wrong old password")
 
-    return render(request, "accounts/change_password_form.html", {"form": form, "must_change": must_change})
+    return render(request, "accounts/change_password_form.html", {
+        "form": form, "must_change": must_change, **others, "forget": request.POST.getlist("forget")})
 
 
 @superuser_only

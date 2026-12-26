@@ -69,7 +69,7 @@ A superuser gives a VM on its **Settings → Users** tab or on the user's profil
 
 *Manage users* is not superuser. Its holder creates, edits, blocks and deletes users and resets passwords, but never touches a superuser, their own account, or a user with more access than they have. They put users only in groups they are in, or in groups whose permissions they all have. Resetting a password lets them sign in as that user, and so reach the VMs given to that user. A block or a reset also ends the user's sessions and deletes their API tokens, passkeys and, if they can sign in with a password, the single sign-on accounts they connected: someone who took the account over has no way back in.
 
-*Change the panel's settings* is not superuser either, but close to it: its holder can turn two-factor sign-in off for everyone, and set the mail server through which one-time code links are sent. Give it only to those you would trust with that.
+*Change the panel's settings* is not superuser either: how users sign in (two-factor, passkeys, the lock after failed sign-ins, how long a session lasts) and the mail server, through which links for one-time codes go, only a superuser changes.
 
 ## Updating from VM roles
 

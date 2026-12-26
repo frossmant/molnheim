@@ -38,6 +38,7 @@ from operations.utils import shown_label
 from . import attention, heatmap, levels
 from appsettings.setup import checklist
 
+from .mine import limited
 from .models import HostAlarm, HostSample, Instance, MonitorEvent
 from .alarm_words import told as alarm_words
 from .monitoring import METRICS, certificates, thresholds
@@ -246,6 +247,8 @@ def dashboard_data(request, charts=True):
         context["setup"] = checklist(user) if top else None
         context["setup_hidden"] = bool(top and not context["setup"] and checklist(user, hidden=True))
     names, hosts = (), None
+    if charts and not user.has_perm("accounts.monitor_hosts"):
+        context["mine"], context["limited"] = True, bool(limited(user))
     if user.has_perm("accounts.monitor_hosts"):
         names = levels.scope(request)
         hosts = levels.within(latest(), names)

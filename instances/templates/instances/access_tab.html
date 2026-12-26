@@ -20,7 +20,7 @@
                     </div>
                 </div>
                 <p class="small text-body-secondary mt-1 mb-0" id="vdi-help">{% trans "For virt-viewer or another VNC or SPICE client on your computer." %}</p>
-                {% else %}
+                {% elif user.is_superuser %}
                 <p class="small text-body-secondary mt-2 mb-0">{% trans "A remote viewer cannot reach this console: it listens on the host only, or it is a serial one." %}</p>
                 {% endif %}
                 {% else %}

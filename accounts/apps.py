@@ -158,6 +158,9 @@ class AccountsConfig(AppConfig):
 
     def ready(self):
         post_migrate.connect(create_admin, sender=self)
+        from molnheim import sealed
+
+        sealed.seal_code_keys()
         from django.conf import settings
         from django.db.models.signals import post_save
 

@@ -19,9 +19,9 @@ login_lockout = importlib.import_module("appsettings.migrations.0014_login_locko
 
 @unittest.skipUnless(connection.vendor == "postgresql", "id sequences are a PostgreSQL concern")
 class SequenceAfterFixedIdsTestCase(TransactionTestCase):
-    serialized_rollback = True
-
     def test_login_lockout_settings_insert_after_fixed_ids(self):
+        if not AppSettings.objects.exists():  # a test of this kind before it left the tables empty
+            AppSettings.objects.bulk_create(AppSettings(id=number, key=f"FIXED_{number}", name=f"Fixed {number}") for number in range(1, 6))
         with connection.schema_editor() as schema_editor:
             login_lockout.del_settings(apps, schema_editor)
             # the state after the fixed-id inserts: rows exist, the sequence starts at 1

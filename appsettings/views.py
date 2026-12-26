@@ -4,6 +4,7 @@ from pathlib import Path
 from admin.decorators import needs, superuser_only
 from django.conf import settings
 from django.contrib import messages
+from django.core.exceptions import PermissionDenied
 from django.db import DatabaseError, transaction
 from django.http import HttpResponseRedirect
 from django.shortcuts import redirect, render
@@ -79,6 +80,8 @@ GROUPS = [
         (gettext_noop("Tell when the panel itself is down"), ["HEARTBEAT_URL"]),
     ]),
 ]
+# how users sign in: who manages the settings but is no superuser sees these and changes none, as they guard the superusers' accounts too
+SUPERUSERS = {"TWO_FACTOR", "TWO_FACTOR_REQUIRED", "PASSKEYS", "LOGIN_FAILURE_LIMIT", "LOGIN_LOCKOUT_MINUTES", "LOGIN_SESSION_HOURS"}
 # what a choice is called; the others are said as they are
 DEFAULT = {"default": gettext_noop("Default")}
 CHOICES = {
@@ -144,6 +147,8 @@ def appsettings(request, mail_form=None):
         posted = sorted(((s, request.POST[s.key]) for s in settings_by_key.values() if s.key in request.POST and fixed(s.key) is None),
                         key=lambda item: item[0].name)
         changed = [(s, value) for s, value in posted if value != request.POST.get(f"was-{s.key}", s.value)]
+        if not request.user.is_superuser and any(s.key in SUPERUSERS for s, _v in changed):
+            raise PermissionDenied
         refusals = [refused for refused in (refusal(s, value) for s, value in changed) if refused]
         # checked only when the pair changes: a pair saved before does not block other settings
         pair = {"INSTANCE_VOLUME_DEFAULT_IO", "INSTANCE_VOLUME_DEFAULT_CACHE"}
@@ -181,7 +186,8 @@ def appsettings(request, mail_form=None):
     for title, sections in GROUPS:
         shown = [(heading, [settings_by_key.pop(key) for key in keys if key in settings_by_key]) for heading, keys in sections]
         tabs[slugify(title)] = (title, [section for section in shown if section[1]])
-    tabs["e-mail"] = (gettext_noop("E-mail"), [])
+    if request.user.is_superuser:  # links to set up a one-time code are sent through it
+        tabs["e-mail"] = (gettext_noop("E-mail"), [])
     if settings_by_key:
         tabs["other"] = (gettext_noop("Other"), [(None, sorted(settings_by_key.values(), key=lambda s: s.name))])
     selected = request.GET.get("section", "general") if mail_form is None else "e-mail"
@@ -195,6 +201,7 @@ def appsettings(request, mail_form=None):
         for setting in items:
             setting.bounds = NUMBERS.get(setting.key)
             setting.fixed = fixed(setting.key)
+            setting.locked = setting.key in SUPERUSERS and not request.user.is_superuser
             named = {**DEFAULT, **CHOICES.get(setting.key, {})}
             setting.options = [(choice, named.get(choice, choice)) for choice in setting.choices_as_list()]
     from computes.models import Compute

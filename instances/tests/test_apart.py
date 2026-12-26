@@ -182,7 +182,7 @@ class NewVMTests(Base):
         def read(hosts):
             for host in hosts:
                 host.status, host.ram_usage = True, {"percent": 10}
-                host.shown_capacity = {"memory": 64 * GIB, "cpus": 8, "assigned": {"running": GIB * host.pk}, "vcpus": {"running": 1}}
+                host.shown_capacity = {"memory": 64 * GIB, "cpus": 8, "assigned": {"running": GIB * (1 + self.hosts.index(host))}, "vcpus": {"running": 1}}
 
         rule = self.cluster.apart_rules.create(name="DCs")
         rule.instances.add(self.vms[0])

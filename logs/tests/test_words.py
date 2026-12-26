@@ -11,7 +11,7 @@ class WordsTests(SimpleTestCase):
             ("VM app: fix settings: file:vda", "Fix its settings: disk vda", "settings"),
             ("VM app: fix settings: crash, vcpu 6, nic:52:54:00:00:00:01", "Fix its settings: what happens after a crash, 6 vCPUs, network card 52:54:00:00:00:01", "settings"),
             ("VM app: fix settings: agent (failed)", "Fix its settings: guest agent", "settings"),
-            ("VM app: group Cinqore AB / Access / Apps → Cinqore AB / Apps", "Move it to the group Cinqore AB / Apps", "other"),
+            ("VM app: group Example AB / Access / Apps → Example AB / Apps", "Move it to the group Example AB / Apps", "other"),
             ("VM app: group Web → —", "Take it out of its group", "other"),
             ("VM app: backed up to nas_pool (frozen)", "Back up to nas_pool, file systems frozen", "backup"),
             ("VM app: back up to nas_pool (failed)", "Back up to nas_pool", "backup"),

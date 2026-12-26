@@ -26,7 +26,8 @@ def _where(target):
     """Where the target sends to, without its secrets."""
     config = target.config
     if target.kind == "rocketchat":
-        return f"{config.get('server') or _('Incoming webhook')} {config.get('channels', '')}".strip()
+        server = config.get("server") or _("An incoming webhook")
+        return f"{server} {config.get('channels', '')}".strip()
     if target.kind == "browser":
         return ngettext("%(count)s device", "%(count)s devices", count := PushDevice.objects.count()) % {"count": count}
     if target.kind in ("syslog", "snmp"):

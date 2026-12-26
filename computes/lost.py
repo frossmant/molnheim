@@ -555,7 +555,8 @@ def _start(request, host):
         except claims.Busy as busy:
             messages.error(request, f"{vm.name}: {busy_message(busy, request.user)}")
         except (ValueError, jobs.SubmissionConflict, libvirtError, Compute.DoesNotExist) as err:
-            messages.error(request, f"{vm.name}: {error_text(request, err) if isinstance(err, libvirtError) else _('Choose a host')}")
+            why = error_text(request, err) if isinstance(err, libvirtError) else _("Choose a host")
+            messages.error(request, f"{vm.name}: {why}")
     if queued:
         messages.success(request, ngettext("%(count)s VM is being started on another host", "%(count)s VMs are being started on other hosts", queued) % {"count": queued})
         return redirect("operations:jobs")

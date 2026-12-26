@@ -1,13 +1,9 @@
 <!-- Modified for Molnheim. -->
-# Adding a Compute Node
+# Adding a host
 
-A compute node is a KVM host the panel manages. The panel reaches it over SSH, for libvirt, consoles, uploads, hardware readings and power, so only the SSH port has to be open to the panel. A panel on the KVM host itself reaches it over SSH too; one added earlier as Local keeps using libvirt's socket.
+A host is a KVM machine the panel manages. The panel reaches it over SSH, for libvirt, consoles, uploads, hardware readings and power, so only the SSH port has to be open to the panel. A panel on the KVM host itself reaches it over SSH too; one added earlier as Local keeps using libvirt's socket.
 
-## Placement and storage
-
-Choose a datacenter when adding a host. Existing unassigned hosts appear under Default. Use Inventory to assign a customer or cluster. A host without a cluster cannot participate in live migration. Balance considers peers within the same datacenter, customer and cluster. Clearing a VM checkbox keeps it on its current host and recalculates the proposal.
-
-Under Storage pools, select New pool beside a cluster member. For directory, network filesystem and Ceph pools you can apply the same definition to all listed hosts. A local directory on each host does not provide shared storage. Verify the backing storage separately. If a host fails during creation, successful pools remain in place. Check each host before retrying. Use the pool detail page to designate an existing file pool for ISO uploads.
+Install libvirt on the host (step 1), then press **Add host** in the panel: its form takes you through steps 2 and 4. Step 3 is needed only to set passwords and keys in VMs that are shut off.
 
 ## 1. Install KVM and libvirt
 
@@ -78,13 +74,19 @@ Close TCP 16510 in the firewall if you opened it.
 
 A running VM gets its password and keys through its QEMU guest agent instead. On RHEL-family guests, SELinux lets the agent add SSH keys only after `sudo setsebool -P virt_qemu_ga_manage_ssh on` inside the guest.
 
-## 4. Add the compute
+## 4. Add the host
 
 Press **Add host** on the panel's Hosts page and enter the host's address and SSH user.
 
-You can test the connection before saving the compute. After saving, administrators can open **Diagnostics** from the host overview. Select **Check Linux host over SSH** to retrieve the kernel version, uptime and interface addresses.
+You can test the connection before saving the host. After saving, administrators can open **Diagnostics** from the host overview. Select **Check Linux host over SSH** to retrieve the kernel version, uptime and interface addresses.
 
 If libvirt warns `Host SMBIOS information is not available`, install `dmidecode` (`apt-get`, `dnf` or `zypper install -y dmidecode`) and restart `libvirtd` (`virtqemud` on the RHEL family 10).
+
+## Organization, site and cluster
+
+A host belongs to an organization, a site and a cluster, chosen in its form. A new host goes into the default cluster of the panel until you choose another. VMs move between the hosts of one cluster, and balancing, redundancy and the resource pool are the cluster's.
+
+On a cluster's **Storage** page, **New pool** makes a storage pool on all its hosts at once. A pool in a folder of each host is not shared storage: for that use NFS, Ceph or a cluster file system. If one host fails, the pools made on the others stay. Choose there too which pool holds the ISO images.
 
 ## Import a VM from VMware
 
@@ -102,8 +104,8 @@ Set `MOLNHEIM_READ_ONLY_HOSTS=192.0.2.11,kvm02.example.com` and recreate the con
 - Named volumes can migrate live when the same pool and volume resolve to the same shared data on both hosts. Matching names alone do not prove this. Molnheim offers disk copying for file sources with a path. Changing a disk reference does not move its data.
 - **Without shared storage:** after choosing the destination, the **Disks** list shows each disk and the destination pools that can take a copy (directory, filesystem and NFS pools; a pool with a file of the same name refuses it); a disk on storage both hosts share can stay there. Plain raw or qcow2 disks without a backing file are copied, through the destination's migration port range (49152-49215 by default). **Delete the source files of copied disks** removes them after the migration, unless another VM or volume uses them.
 - **Shut-off VMs:** a shut-off VM moves offline, with its NVRAM file (UEFI). When its disks are copied or it has a TPM, it is started paused for the migration instead (its CPUs never run) and shut off on the destination.
-- **Hosts that differ:** the Computes page's box above the hosts names a host that lacks an active network, a network filter or a secret the VMs of another host use, or has a filter of that name with other rules: the migration check refuses moving those VMs there.
-- **Address:** a migrating VM goes to the destination's address on the Computes page; for a dedicated migration network, set the compute's **Migration address** on its edit page.
+- **Hosts that differ:** the box above the hosts on the cluster's page names a host that lacks an active network, a network filter or a secret the VMs of another host use, or has a filter of that name with other rules: the migration check refuses moving those VMs there.
+- **Address:** a migrating VM goes to the destination's address; for a network of its own for migrations, set the host's **Migration address** in its form.
 - **Bandwidth:** **Settings → Jobs and history** gives libvirt a limit in MiB/s, so a migration leaves room for the VMs' own traffic. It applies to the memory transfer until the final switchover and to each copied disk on its own (two disks may take twice it); a shut-off VM's UEFI variables file is not limited. 0 leaves libvirt's default, no limit unless one was set on the host.
 - **Encryption:** QEMU sends a VM's memory and copied disks in the clear. With **Encrypt migrations (TLS)** ticked on both hosts' edit pages (Advanced), it sends them over TLS. Each host then needs:
   - QEMU's certificates from one CA in `/etc/pki/qemu`: `ca-cert.pem`, `server-cert.pem`, `server-key.pem`, `client-cert.pem` and `client-key.pem`

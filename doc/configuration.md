@@ -90,9 +90,9 @@ Use **Profile → Sign out other sessions** to end your other browser sessions. 
 
 ## Stored passwords
 
-The database holds the passwords of hosts, BMCs, patch servers and notification targets encrypted, with a key made from `MOLNHEIM_PASSWORD_KEY` or, without it, from the secret key. Those stored before are encrypted at the first migration.
+The database holds the passwords of hosts, BMCs, patch servers and notification targets, and the keys of two-factor sign-in, encrypted, with a key made from `MOLNHEIM_PASSWORD_KEY` or, without it, from the secret key. Those stored before are encrypted at the first migration.
 
-A copy of the database alone therefore no longer gives them away. A **panel backup** does: it holds the secret key beside the database, so that it can be restored. To keep them apart, set `MOLNHEIM_PASSWORD_KEY` to a long random text and store it elsewhere. The panel encrypts the passwords again with it within a few minutes. Without that text a restored panel cannot read the passwords; it says so under **Health → Needs attention**, and you type them again.
+A copy of the database alone therefore no longer gives them away. A **panel backup** does: it holds the secret key beside the database, so that it can be restored. To keep them apart, set `MOLNHEIM_PASSWORD_KEY` to a long random text and store it elsewhere. The panel encrypts the passwords again with it within a few minutes. Without that text a restored panel cannot read the passwords; it says so under **Health → Needs attention**, and you type them again. Users with two-factor sign-in then need a recovery code, or an administrator who resets it.
 
 ## Local settings
 

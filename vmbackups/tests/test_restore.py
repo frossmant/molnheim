@@ -122,6 +122,26 @@ class RestoreTests(TransactionTestCase):
                                                         mode="0600")
         self.conn.wvm.lookupByUUIDString.assert_not_called()  # not started
 
+    def test_the_vm_group_and_the_room(self):
+        from computes import pool
+        from computes.models import Cluster
+        from vmbackups.forms import RestoreForm
+
+        cluster = Cluster.default()
+        Compute.objects.filter(pk=self.compute.pk).update(datacenter=cluster.datacenter, customer=cluster.customer, cluster=cluster.name)
+        with self.assertRaisesMessage(OperationError, "The VM group is no longer available on this host."):
+            self.submit(vm_group="Web")
+        Cluster.objects.filter(pk=cluster.pk).update(vm_groups=["Web"])
+        form = RestoreForm({"name": "again", "compute": self.compute.pk, "pool": "default", "vm_group": "Web"}, backup=self.backup)
+        self.assertEqual(form.fields["vm_group"].choices, [("", "None"), ("Web", "Web")])
+        op = self.submit(vm_group="Web")
+        self.run_job(op)
+        op.refresh_from_db()
+        self.assertEqual(Instance.objects.get(uuid=op.intent["uuid"]).vm_group, "Web")
+        self.assertEqual(len(op.intent["takes"]), 2)
+        with pool.of_job(op):
+            self.assertEqual(pool.coming(), [])
+
     def test_start_after_restore(self):
         self.conn.wvm.lookupByUUIDString.side_effect = None
         op = self.submit(start=True, connect=True)

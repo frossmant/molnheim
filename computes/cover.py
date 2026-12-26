@@ -220,7 +220,7 @@ def of_vm(request, pk):
     where = {"backup": schedule("backup", "vmbackups:policy", "vmbackups:policy_new", _("New backup schedule")),
              "snapshots": schedule("snapshots", "instances:snapshot_schedule", "instances:snapshot_schedule_new", _("New snapshot schedule")),
              "redundancy": [(reverse("instances:instance", args=[vm.pk]) + "#options", _("Settings of the VM"), True)],
-             "order": [(reverse("availability") + f"?{place}#order", _("Start order"), True)] if vm.cover["order"][0] == GOOD else
+             "order": [(reverse("start_order") + f"?{place}", _("Start order"), True)] if vm.cover["order"][0] == GOOD else
                       [(reverse("cover_add", args=[cluster.pk, "order"]) + f"?vm={vm.pk}", _("Give it a number"), False)]}
     return render(request, "computes/cover_vm.html", {"vm": vm, "parts": [
         (title, *vm.cover[key][:3], vm.why.get(key, ([], []))[0], where[key] + [link for link in vm.why.get(key, ([], []))[1] if link[0] not in [one[0] for one in where[key]] and link[1] is not KINDS["backup"]])

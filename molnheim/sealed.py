@@ -53,6 +53,17 @@ def unseal(stored):
     return empty
 
 
+def opens(stored, *secrets):
+    """Whether one of these keys opens what is stored."""
+    for secret in filter(None, secrets):
+        try:
+            _cipher(secret).decrypt(stored.removeprefix(MARK).encode())
+            return True
+        except InvalidToken:
+            continue
+    return False
+
+
 class SealedField(models.CharField):
     """A CharField, whose max_length is the text's, kept encrypted. It cannot be searched for."""
 

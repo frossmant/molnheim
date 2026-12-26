@@ -13,6 +13,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST
 
 from admin.decorators import superuser_only
+from appsettings.panel_backup import trouble as panel_trouble
 from computes import bmc, elsewhere, focus, hardware, lost, pool, tools, writeback
 from computes.apart import broken
 from computes.models import Compute
@@ -43,6 +44,8 @@ KINDS = {
     "tools": (_("No tool to read the BMC"), "notice"),
     "loss": (_("VMs that fit on no other host"), "warning"),
     "pool": (_("More given to VMs than there is"), "warning"),
+    "share": (_("VM group that has nearly all of its share"), "notice"),
+    "panel": (_("Backup of the panel"), "warning"),
     "norestart": (_("VMs that could not start on another host"), "warning"),
     "outside": (_("VM outside its redundancy group"), "warning"),
     "bmc": (_("BMC that does not answer"), "warning"),
@@ -75,7 +78,7 @@ def _level(kind, row, outage):
 
 
 def _host(kind, row):
-    if kind == "pool":
+    if kind in ("pool", "share", "panel"):
         return None
     if kind == "jobs":
         return row.host
@@ -149,6 +152,10 @@ def _about(item):
         return row["name"]
     if kind == "together":
         return row["rule"].name
+    if kind == "panel":
+        return "Molnheim"
+    if kind == "share":
+        return row["group"]
     if kind == "pool":
         return row["cluster"].name
     if kind in ("unwritten", "loss", "tools", "unequal"):
@@ -173,6 +180,10 @@ def key_of(kind, row):
         return f"{row['host'].pk}:{row['name']}"[:255]
     if kind == "together":
         return f"{row['rule'].pk}:{row['host'].pk}"
+    if kind == "panel":
+        return "panel"
+    if kind == "share":
+        return f"{row['cluster'].pk}:{row['group']}"
     if kind == "pool":
         return str(row["cluster"].pk)
     if kind in ("unwritten", "loss", "tools", "unequal"):
@@ -187,7 +198,7 @@ def grouped(items):
     for item in items:
         cause, title = _cause(item)
         item["about"], item["key"] = _about(item), key_of(item["kind"], item["row"])
-        item["id"] = item["row"]["cluster"].pk if item["kind"] == "pool" else item["row"]["host"].pk if item["kind"] in ("unwritten", "loss", "tools", "unequal") else getattr(item["row"], "pk", "")
+        item["id"] = "" if item["kind"] == "panel" else item["row"]["cluster"].pk if item["kind"] in ("pool", "share") else item["row"]["host"].pk if item["kind"] in ("unwritten", "loss", "tools", "unequal") else getattr(item["row"], "pk", "")
         causes.setdefault((item["level"], item["kind"], cause), (title, []))[1].append(item)
     entries = []
     for (level, kind, cause), (title, same) in causes.items():  # in the order of each one's first
@@ -255,6 +266,8 @@ def found():
         "services": services.failing(),
         "loss": lost.unsafe(),
         "pool": pool.failing(),
+        "share": pool.nearly(),
+        "panel": [{"why": why}] if (why := panel_trouble()) else [],
         "norestart": elsewhere.failing(),
         "outside": focus.outside(),
         "bmc": bmc.failing(),

@@ -304,16 +304,17 @@ def log_words(log):
 
 
 @register.inclusion_tag("setup_choice.html", takes_context=True)
-def setup_choice(context, compute, template=None):
-    """What a VM that is made on the host is given (instances.setup): as sent before, as the template has it, or nothing. template: the VM that is cloned."""
+def setup_choice(context, compute, template=None, groups=False):
+    """What a VM that is made on the host is given (instances.setup): as sent before, as the template has it, or nothing. template: the VM that is cloned; groups: whether its VM group is chosen here
+    for one without a template too."""
     from computes.forms import TagsForm
     from instances import setup
 
     request = context["request"]
     kept, sent = setup.defaults(template) if template else {}, request.POST
-    group, tags = request.GET.get("group", "")[:80] if not template else kept.get("vm_group", ""), sent.getlist("vm-tags") or kept.get("tags", [])
+    group, tags = (sent.get("vm_group") or request.GET.get("group", ""))[:80] if not template else kept.get("vm_group", ""), sent.getlist("vm-tags") or kept.get("tags", [])
     return {**setup.backups(compute, group, tags, sent.get("backup_policy", kept.get("backup_policy"))), "tags_form": TagsForm(initial={"tags": tags}, prefix="vm"),
-            "paths": setup.paths(compute) if template else [], "group_chosen": group, "more": setup.more(kept), "redundant": sent.get("redundant", kept.get("redundant", ""))}
+            "paths": setup.paths(compute) if template or groups else [], "group_chosen": group, "more": setup.more(kept), "redundant": sent.get("redundant", kept.get("redundant", ""))}
 
 
 @register.inclusion_tag("redundancy_choice.html")

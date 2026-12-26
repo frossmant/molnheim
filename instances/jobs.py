@@ -674,8 +674,8 @@ class CloneInstance(Kind):
         # the source once a request: a running VM's NICs read its guest agent, which may take its whole timeout
         with instance.proxy.cached_reads():
             data, quota = clone_data(user, instance, params["fields"])
-            spare.refuse_new(instance.compute, data.get("memory") or instance.proxy.get_memory(config=True),
-                             REDUNDANT.get(params["fields"].get("redundant")) if user.is_superuser else None, data.get("vcpu") or instance.proxy.get_vcpu(config=True), group=params["fields"].get("vm_group", ""))
+            memory, vcpus = data.get("memory") or instance.proxy.get_memory(config=True), data.get("vcpu") or instance.proxy.get_vcpu(config=True)
+            spare.refuse_new(instance.compute, memory, REDUNDANT.get(params["fields"].get("redundant")) if user.is_superuser else None, vcpus, group=params["fields"].get("vm_group", ""))
             asked = {}
             for disk in instance.config_disks:
                 if data.get(f"disk-{disk['dev']}"):
@@ -691,7 +691,7 @@ class CloneInstance(Kind):
         return Plan(claims=keys, resource=claims.instance_key(instance.uuid),
                     label=f"{instance.compute.name}/{instance.name}",
                     intent={"compute": instance.compute_id, "uuid": str(uuid4()), "name": data["name"],
-                            "clone": data, "quota": quota})
+                            "clone": data, "quota": quota, "takes": [int(memory) << 10, int(vcpus)]})
 
     def precheck(self, op, ctx):
         instance = _clonable(op.user, op.params["instance"])
@@ -701,6 +701,9 @@ class CloneInstance(Kind):
         # a VM found on a host since the job was queued may have taken the name
         if Instance.objects.filter(name=op.intent["name"]).exists():
             raise util.OperationError(_("A VM named '%(clone_name)s' already exists"), clone_name=op.intent["name"])
+        if takes := op.intent.get("takes"):
+            with resource_pool.of_job(op):
+                spare.refuse_new(instance.compute, takes[0] >> 10, REDUNDANT.get(op.params["fields"].get("redundant")) if op.user.is_superuser else None, takes[1], group=op.params["fields"].get("vm_group", ""))
         _check_clone_state(instance.proxy, op.intent["clone"])
 
     def run(self, op, ctx):
@@ -1197,7 +1200,7 @@ class CreateInstance(Kind):
             key = claims.volume_key(compute.pk, pool, name)
             if keys.get(key) != Claim.EXCLUSIVE:  # one given twice keeps its writable claim
                 keys[key] = Claim.SHARED if device == "cdrom" else Claim.EXCLUSIVE
-        intent = {"compute": compute.pk, "uuid": str(uuid4()), "name": params["name"]}
+        intent = {"compute": compute.pk, "uuid": str(uuid4()), "name": params["name"], "takes": [int(params.get("max_memory") or params["memory"]) << 10, int(params.get("vcpu") or 0)]}
         if not user.is_superuser:  # it counts in the quotas until its VM is recorded; no other increase is let in meanwhile
             from .own_vm import quota_of
 
@@ -1219,7 +1222,8 @@ class CreateInstance(Kind):
         c = Compute.objects.get(pk=op.params["compute"])
         check_vm_folder(c, op.params)
         c.refuse_new_vms()  # put in maintenance since the job was queued
-        refuse_place(c, op.params)
+        with resource_pool.of_job(op):
+            refuse_place(c, op.params)
         conn = wvmCreate(c.hostname, c.login, c.type)
         if op.params["name"] in conn.get_instances():
             raise util.OperationError(_("A virtual machine with this name already exists"))

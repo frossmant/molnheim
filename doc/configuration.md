@@ -372,7 +372,7 @@ The names begin with `molnheim_`: for example `molnheim_host_up`, `molnheim_vm_c
 
 ### Cluster availability and balancing
 
-A VM is **redundant** when it is in a **redundancy group**: the panel starts it again when it crashes, and on another host of the group when its host is lost. A VM in no group waits until its host is back. You make the groups on **Infrastructure → Cluster → Availability**, which also holds the rules and what happened when a host was lost. The cluster's overview says how many of its VMs are redundant and links there. **Balance** keeps automatic balancing and the recommended moves.
+A VM is **redundant** when it is in a **redundancy group**: the panel starts it again when it crashes, and on another host of the group when its host is lost. A VM in no group waits until its host is back. You make the groups on **Infrastructure → Cluster → Availability**, which also holds the rules and what happened when a host was lost. [Readiness](#readiness) checks beforehand whether all of it would work. The cluster's overview says how many of its VMs are redundant and links there. **Balance** keeps automatic balancing and the recommended moves.
 
 Redundant does not mean that the VM runs on without a gap. When its host crashes it stops, and starts again, as after a power cut. After a crash of the VM that takes a minute or two, after the loss of a host the time you set and some minutes more. What the guest had only in memory is gone. How the panel makes sure that no VM runs twice is under [If a host fails](#if-a-host-fails). For planned work nothing stops: VMs move live.
 
@@ -493,7 +493,9 @@ What is left is free. Hosts that stand by or are in maintenance are listed, but 
 
 A processor may have 4 vCPUs unless you choose another number; 0 sets no limit. The same account is asked everywhere: new VM, clone, import, restore, the wastebasket, start, migration, more memory or vCPUs, and a changed XML. VMs that start again after a failure are not refused by it: they have the room of their group. Balancing and maintenance plan by the same account. While a host is in maintenance, only VMs that are on count where its VMs go, so that VMs that are off do not hold it up.
 
-**VM groups.** Under **Share** a VM group gets a limit of memory, vCPUs or both, for its VMs on or off and those of the groups inside it. It is refused more in every mode: a new VM, a clone, a restored one from the wastebasket, more memory or vCPUs, and a VM that is moved into the group. A share is a limit, not a reservation: nothing is kept free for the group.
+**VM groups.** Under **Share** a VM group gets a limit of memory, vCPUs or both, for its VMs on or off and those of the groups inside it. It is refused more in every mode: a new VM, a clone, a restored one from the wastebasket, more memory or vCPUs, and a VM that is moved into the group. A share is a limit, not a reservation: nothing is kept free for the group. Health tells when a group has 90% of its share, and a user who makes VMs in it sees what is left.
+
+A VM that is being made counts from the moment its job is asked for. Of two that would both fit alone, the second is refused.
 
 **What if** tries more VMs, more hosts or one host less, and tells how many VMs fit, where, and whether every host could still be lost. Nothing is changed.
 
@@ -504,6 +506,20 @@ A redundancy group that **always keeps room** refuses more in every mode: also a
 #### Recovery plan
 
 **Availability → Recovery plan** of a cluster is written for the day the panel may be down too: the hosts with their addresses and BMCs, which hosts take over, the VMs in start order with their newest backup, where the backups are, and the steps when everything was off, a host is lost or a VM's disks are. **Print** it, or **Download** it as one file, and keep it where you reach it without these hosts. It has logins but no passwords. It is as of the day it was made: print it anew when hosts, VMs or backups have changed. **E-mail** sends it by itself each month, and about an hour after the last change of hosts, redundancy groups, start order or backup targets. Choose a mailbox that is not on these hosts.
+
+#### Readiness
+
+**Availability → Readiness** of a cluster asks, when you press **Check now**, all that a failover, a power cut or a restore will need, and lists what to fix first:
+
+- whether each host answers, and its BMC, so that a lost host can be switched off
+- whether the other hosts reach it over SSH and can tell that it is really gone
+- whether its clock agrees with the panel's
+- whether there is room for the redundant VMs, and whether another host has their disks and networks, as last looked at
+- whether its UPS answers, and its battery is good
+- whether each VM has a new enough backup, and the panel too
+- whether anybody is told when something happens
+
+Nothing is changed, moved or restarted. The answers are kept until you check again. When nothing is left to fix, try it for real: [the failover drill](#if-a-host-fails) forces one VM off and starts it on another host.
 
 #### Which VMs a schedule is for
 
@@ -625,7 +641,7 @@ Under **Administration → Patch management**, connect a SUSE Multi-Linux Manage
 
 **Administration → Power cuts** is for superusers. The job worker does the work, apart from the jobs, so a queue of backups does not hold it up. Run the panel on a machine that is not one of the hosts it stops: one that runs there would be stopped itself, and could start nothing.
 
-**Start order** is on the **Availability** page of a cluster, one for all its hosts: a VM keeps its number on whichever host it runs. Hosts that start at the same time, as after a power cut, wait for each other's lower numbers, at most ten minutes in all. When several hosts are lost at once and their VMs start on others, those of each host start in order, but the hosts do not wait for each other. A VM with a number has no autostart: the panel turns it off, as the host would start the VM at once, and can turn it on again when you take the number away. Drag the VMs into order, or move them with the arrows; under **Settings** a VM can start together with the one above it. When their host has restarted, the panel starts those that ran before, number 1 first, and waits the given seconds before the next number. With **Wait for its guest agent** it also waits until the guest has started and its agent answers, for at most ten minutes. The same order holds for the VMs of a lost host. It tries a VM for five minutes, as its storage may come up after the host. The panel asks these hosts every minute whether they have restarted. VMs that stopped in the quarter of an hour before the restart start again too, as a host that restarts in good order shuts its VMs down first; one that was shut down in the panel stays off. VMs that were off before stay off, and a host in maintenance is left alone. Turn off autostart of these VMs, or libvirt starts them at once. Without the panel nothing starts them.
+**Availability → Start order** of a cluster is one for all its hosts: a VM keeps its number on whichever host it runs. Hosts that start at the same time, as after a power cut, wait for each other's lower numbers, at most ten minutes in all. When several hosts are lost at once and their VMs start on others, those of each host start in order, but the hosts do not wait for each other. A VM with a number has no autostart: the panel turns it off, as the host would start the VM at once, and can turn it on again when you take the number away. Drag the VMs into order, or move them with the arrows; under **Settings** a VM can start together with the one above it. When their host has restarted, the panel starts those that ran before, number 1 first, and waits the given seconds before the next number. With **Wait for its guest agent** it also waits until the guest has started and its agent answers, for at most ten minutes. The same order holds for the VMs of a lost host. It tries a VM for five minutes, as its storage may come up after the host. The panel asks these hosts every minute whether they have restarted. VMs that stopped in the quarter of an hour before the restart start again too, as a host that restarts in good order shuts its VMs down first; one that was shut down in the panel stays off. VMs that were off before stay off, and a host in maintenance is left alone. Turn off autostart of these VMs, or libvirt starts them at once. Without the panel nothing starts them.
 
 **Practice** beside a UPS shows on paper what the panel would do if the power went now: when the VMs are shut down, in which order on each host, and whether the battery lasts for it. Nothing is shut down.
 

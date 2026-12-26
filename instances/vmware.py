@@ -24,7 +24,7 @@ from lxml import etree
 from admin.decorators import superuser_only
 from appsettings.settings import app_settings
 from computes import inventory as fleet_tree
-from computes.models import Compute
+from computes.models import Cluster, Compute
 from computes.remote import ssh
 from molnheim.middleware import error_text, leave_panel, panel_form
 from operations import claims, jobs
@@ -361,6 +361,12 @@ class ImportForm(forms.Form):
         return [self[field] for field in self.cards]
 
 
+def group_of(compute, path):
+    """The VM group of the form, and its cluster, as a job has them."""
+    cluster = Cluster.of(compute)
+    return {"vm_group": path[:80], "cluster_id": cluster.pk} if path and cluster else {}
+
+
 def _params(compute, conn, data, source, found, cards):
     params = own_params(compute, None, conn, {
         "name": data["name"], "guest_profile": data["guest_profile"], "vcpu": data["vcpu"], "memory": data["memory"] / 1024, "hdd_size": 0, "storage": "",
@@ -410,7 +416,7 @@ def import_vm(request, compute_id=None):
                                        "firmware": wanted if wanted in firmwares else None})
             context.update(form=form, found=found, total=sum(disk["size"] for disk in found["disks"]), lacks=wanted if wanted not in firmwares else "")
             if form.is_valid():
-                op = jobs.submit("instance.import", request.user, {**_params(compute, conn, form.cleaned_data, source, found, form.cards), "redundant": request.POST.get("redundant", ""), "backup_policy": request.POST.get("backup_policy", "")[:18],
+                op = jobs.submit("instance.import", request.user, {**_params(compute, conn, form.cleaned_data, source, found, form.cards), "redundant": request.POST.get("redundant", ""), **group_of(compute, request.POST.get("vm_group", "")), "backup_policy": request.POST.get("backup_policy", "")[:18],
                                                                    "vm_tags": ",".join(tag_names(request.POST.getlist("vm-tags")))},
                                  request.POST.get("submission_key", ""))
                 jobs.remember_job(request, op)

@@ -258,6 +258,10 @@ def refuse(host, uuid, need, redundant=None, cpus=0, leaving=False):
     rules = Rules(hosts)
     if redundant is not None:
         (rules.known if redundant else rules.stay).add(uuid)
+    for vm in pool.coming():  # asked for a moment ago, and not there yet
+        if vm["compute"] in guests and vm["uuid"] not in rules.known and (vm["redundant"] == "yes" or rules.everyone and vm["redundant"] != "no"):
+            rules.known.add(vm["uuid"])
+            guests[vm["compute"]].setdefault(vm["uuid"], vm["size"][0])
     comes_from = next((pk for pk, there in guests.items() if uuid in there and pk != host.pk), None)
     kept_before = comes_from is None or not short(sizes, guests, rules)
     if comes_from is not None:

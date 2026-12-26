@@ -5,6 +5,7 @@ from django.utils.translation import gettext_lazy as _
 
 from computes.models import Compute
 from instances.chosen import ScopeMixin, days_field, in_groups
+from instances.setup import paths
 from instances.models import Instance
 
 from vrtManager.backup import TARGET_TYPES
@@ -56,6 +57,7 @@ class RestoreForm(forms.Form):
     name = forms.CharField(label=_("Name"), max_length=64)
     compute = forms.ModelChoiceField(Compute.objects.none(), label=_("Host"))
     pool = forms.CharField(label=_("Storage pool for the disks"), max_length=128, initial="default")
+    vm_group = forms.ChoiceField(label=_("VM group"), required=False, help_text=_("Its rules, its share and the backup schedules for it hold for the restored VM too."))
     connect = forms.BooleanField(label=_("Connect the network"), required=False,
                                  help_text=_("The restored guest keeps the VM's addresses and host name: "
                                              "connected beside the VM, they clash."))
@@ -68,8 +70,23 @@ class RestoreForm(forms.Form):
         offer_pools(self.fields["pool"])
         if backup.instance_id:  # the VM's host, when it has the target's pool
             self.fields["compute"].initial = self.fields["compute"].queryset.filter(instance=backup.instance_id).first()
-        if place:  # a VM owner's: the VM's compute and pool, shown on the page
+        known = {}
+        for host in self.fields["compute"].queryset:
+            for path in paths(host):
+                known.setdefault(path, []).append(host)
+        self.known, there = known, backup.instance.vm_group if backup.instance_id else ""
+        self.fields["vm_group"].choices = [("", _("None")), *((path, path) for path in sorted(known, key=str.casefold))]
+        self.fields["vm_group"].initial = there if there in known else ""
+        if place or not known:  # a VM owner's: the VM's compute, pool and group, shown on the page
+            del self.fields["vm_group"]
+        if place:
             del self.fields["compute"], self.fields["pool"]
+
+    def clean(self):
+        data = super().clean()
+        if data.get("vm_group") and data.get("compute") and data["compute"] not in self.known.get(data["vm_group"], ()):
+            self.add_error("vm_group", _("This host is in a cluster without that VM group."))
+        return data
 
 
 class RestoreDiskForm(forms.Form):

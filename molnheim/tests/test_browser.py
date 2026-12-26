@@ -124,7 +124,7 @@ class BrowserTests(StaticLiveServerTestCase):
         return [reverse("index"), reverse("index") + "?host=all", reverse("instances:index"), vm, vm + "#graphics", vm + "#disks", vm + "#processor", vm + "#network",
                 reverse("instances:compare") + f"?vm={self.vm.pk}", reverse("instances:index") + "?new=1",
                 reverse("computes"), reverse("computes") + scope, reverse("overview", args=[self.host.pk]), reverse("storages", args=[self.host.pk]),
-                reverse("networks", args=[self.host.pk]), reverse("instances:create_instance_select_type", args=[self.host.pk]) + "?machine=1", reverse("balance") + scope, reverse("availability") + scope, reverse("protection") + scope, reverse("recovery_plan") + scope, reverse("resources") + scope, reverse("protection"), reverse("resource_settings", args=[Cluster.objects.get(name="Main").pk]),
+                reverse("networks", args=[self.host.pk]), reverse("instances:create_instance_select_type", args=[self.host.pk]) + "?machine=1", reverse("balance") + scope, reverse("availability") + scope, reverse("protection") + scope, reverse("recovery_plan") + scope, reverse("resources") + scope, reverse("start_order") + scope, reverse("readiness") + scope, reverse("protection"), reverse("resource_settings", args=[Cluster.objects.get(name="Main").pk]),
                 *(reverse(name, args=[Cluster.objects.get(name="Main").pk]) for name in ("resource_share", "resource_what_if")), reverse("resource_vms", args=[Cluster.objects.get(name="Main").pk, "kept"]), reverse("plan_mail", args=[Cluster.objects.get(name="Main").pk]), reverse("cover_add", args=[Cluster.objects.get(name="Main").pk, "backup"]) + f"?vm={self.vm.pk}", reverse("instances:protection", args=[self.vm.pk]),
                 reverse("cluster_new"), reverse("host_failure", args=[self.host.pk]), *(reverse(name, args=[Cluster.objects.get(name="Main").pk]) for name in (
                     "cluster_redundancy", "redundancy_others", "restart_rule", "keep_apart", "auto_balance")), reverse("services"),
@@ -806,7 +806,7 @@ class BrowserTests(StaticLiveServerTestCase):
         for vm, place in zip(made, (1, 2, 2, 3)):
             StartOrder.objects.create(instance=vm, place=place)
         page = self.open("light")
-        page.goto(self.live_server_url + reverse("availability") + "?customer=Example&site=Site&cluster=Main#order")
+        page.goto(self.live_server_url + reverse("start_order") + "?customer=Example&site=Site&cluster=Main")
         rows = page.locator("#start-order [data-order] > li")
         said = lambda: rows.evaluate_all("rows => rows.map(row => row.dataset.vm + row.querySelector('[data-number]').textContent)")
         self.assertEqual(said(), ["one1", "six2", "two2", "four3"])

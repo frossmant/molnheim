@@ -4,6 +4,13 @@
 
 ### Fixes
 
+- **Availability → Readiness** checks with one button whether a cluster is ready to lose a host or the power: hosts, BMCs, clocks, shared disks, UPSes and backups. It lists what to fix first and changes nothing.
+- Each backup of the panel is tested right after it is made: it opens, belongs to this version, and its key reads the passwords in it. **Health** tells when it would not do, or when there is no new one.
+- Two VMs that are made at the same moment both count in the resource pool, so that they cannot take the same room.
+- Restoring a backup as a new VM and importing from VMware ask for the **VM group**. A restored VM goes to the group of the original unless you say otherwise.
+- Users who make their own VMs see what is left of their VM group's share.
+- **Health** tells when a VM group has 90% of its share.
+- **Start order** has a tab of its own under **Availability**.
 - A VM group can have a share of the resource pool, so that it cannot take the room of the others.
 - **What if** tries more VMs, another host or one host less on the resource pool, without changing anything.
 - The resource pool tells when it will be full, and which VMs each of its numbers is made of. It can refuse new disks beyond a percentage of a storage pool.

@@ -55,7 +55,7 @@ class BackupTests(SimpleTestCase):
     def backup(self, *args):
         out = StringIO()
         # These filesystem fixtures contain a standalone database without the jobs schema.
-        with patch("operations.jobs.system_run"):
+        with patch("operations.jobs.system_run"), patch("appsettings.archive_test.trial", return_value={"wrong": []}), patch("appsettings.archive_test.keep", side_effect=lambda found: found):
             call_command("backup", *args, stdout=out)
         return Path(out.getvalue().strip())
 

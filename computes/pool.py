@@ -6,11 +6,12 @@ import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
+from contextvars import ContextVar
 
 from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.db import close_old_connections, transaction
-from django.db.models import OuterRef, Subquery
+from django.db.models import Count, OuterRef, Q, Subquery
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -37,6 +38,7 @@ MODES = ((TELL, gettext_lazy("Only tell"), gettext_lazy("Nothing is refused. The
          (RUNNING, gettext_lazy("Refuse, counting the VMs that are on"), gettext_lazy("A VM is not started, moved or made where its memory or processors would be more than what is left.")),
          (ALL, gettext_lazy("Refuse, counting all VMs"), gettext_lazy("Those that are off count too, so all VMs can be on at once, also after a power cut. Nothing is given away twice.")))
 EVERY = 1800  # seconds between two looks of the worker
+NEARLY = 90  # percent of its share that a VM group has: soon it gets nothing more
 KEPT = 180  # days of what was taken, for when it will be full
 _running = None
 
@@ -49,6 +51,42 @@ def size_of(xml):
         return memory(xml), int(etree.fromstring(xml).findtext("vcpu") or 0)
     except (etree.Error, ValueError):
         return 0, 0
+
+
+_job = ContextVar("resource pool: the job that asks", default=None)
+MAKING = ("instance.create", "instance.import", "instance.clone", "backup.restore")
+
+
+@contextmanager
+def of_job(op):
+    """What is asked inside is asked by the job that makes a VM: only those asked for before it count beside it, and not itself."""
+    token = _job.set(op)
+    try:
+        yield
+    finally:
+        _job.reset(token)
+
+
+def coming():
+    """[{uuid, compute, size: (KiB, vCPUs), group, redundant}] of the VMs that jobs are to make or make now, and of those just made whose settings were not read
+    yet: two that are asked for at the same moment both count."""
+    from instances.models import Instance
+    from operations.models import Operation
+
+    mine, found = _job.get(), []
+    rows = Operation.objects.filter(kind__in=MAKING).filter(Q(state__in=(*Operation.ACTIVE, Operation.UNCERTAIN)) | Q(state=Operation.SUCCEEDED, finished_at__gt=timezone.now() - timezone.timedelta(days=1)))
+    if mine:
+        rows = rows.exclude(pk=mine.pk).filter(Q(created_at__lte=mine.created_at) | Q(kind="backup.restore"))  # a restore is known only once it was let in
+    rows = [op for op in rows.only("intent", "params", "state") if op.intent.get("takes")]
+    if not rows:
+        return found
+    there = dict(Instance.objects.filter(uuid__in=[op.intent["uuid"] for op in rows]).annotate(read=Count("saved_configs")).values_list("uuid", "read"))
+    for op in rows:
+        uuid, params = op.intent["uuid"], {**op.params.get("fields", {}), **op.params}
+        if there.get(uuid) or op.state == Operation.SUCCEEDED and uuid not in there:
+            continue  # counted by itself, or gone again
+        found.append({"uuid": uuid, "compute": op.intent["compute"], "size": tuple(op.intent["takes"]), "group": params.get("vm_group") or "", "redundant": params.get("redundant") or ""})
+    return found
 
 
 def load(hosts):
@@ -71,6 +109,9 @@ def load(hosts):
     off = {key: (pk, uuid) for key, pk, uuid in Instance.objects.filter(compute__in=found, is_template=False).values_list("pk", "compute", "uuid") if uuid not in found[pk]["on"]}
     for key, size in saved_sizes(off).items():
         found[off[key][0]]["off"][off[key][1]] = size
+    for vm in coming():
+        if vm["compute"] in found and vm["uuid"] not in found[vm["compute"]]["on"]:
+            found[vm["compute"]]["off"].setdefault(vm["uuid"], vm["size"])
     return found
 
 
@@ -168,7 +209,11 @@ def shares(cluster, but=""):
     from .focus import members
 
     vms = [(pk, group) for pk, group, uuid in Instance.objects.filter(compute__in=members(cluster), is_template=False).exclude(vm_group="").values_list("pk", "vm_group", "uuid") if uuid != but or not but]
-    sizes, found = saved_sizes([pk for pk, _group in vms]), {}
+    sizes, found, hosts = saved_sizes([pk for pk, _group in vms]), {}, {host.pk for host in members(cluster)}
+    for vm in coming():
+        if vm["compute"] in hosts and vm["group"] and vm["uuid"] != but:
+            vms.append((vm["uuid"], vm["group"]))
+            sizes[vm["uuid"]] = vm["size"]
     for path, share in sorted(cluster.shares.items()):
         mine = [sizes.get(pk, (0, 0)) for pk, group in vms if _within(group, path)]
         found[path] = {"memory": sum(size[0] for size in mine), "cpus": sum(size[1] for size in mine), "vms": len(mine), "most": int(share.get("memory", 0) * 2**20), "most_cpus": share.get("cpus", 0)}
@@ -413,6 +458,17 @@ def run():
     if due:
         _running = threading.Thread(target=_work, args=(min(due, key=lambda cluster: cluster.pool_seen.get("at", 0)),), name="resource-pool", daemon=True)
         _running.start()
+
+
+def nearly():
+    """For the Health page: [{cluster, group, percent, url}] of the VM groups that have NEARLY percent of their share or more."""
+    rows = []
+    for cluster in Cluster.objects.exclude(shares={}).order_by("name"):
+        for path, share in shares(cluster).items():
+            percent = max(100 * share["memory"] // share["most"] if share["most"] else 0, 100 * share["cpus"] // share["most_cpus"] if share["most_cpus"] else 0)
+            if percent >= NEARLY:
+                rows.append({"cluster": cluster, "group": path, "percent": percent, "url": address(cluster) + "#shares"})
+    return rows
 
 
 def failing():

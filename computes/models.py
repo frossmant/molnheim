@@ -106,6 +106,7 @@ class Cluster(Model):
     shares = JSONField(default=dict, editable=False)  # {path of a VM group: {memory: GiB, cpus}}, 0 or none: any (computes.pool.shares)
     pool_seen = JSONField(default=dict, editable=False)  # {at, storage: [{name, where, capacity, used, promised}], wrong: messages} (computes.pool.look)
     plan_mail = JSONField(default=dict, editable=False)  # {to: [address], seen, seen_at, sent, sent_at, error} (computes.plan_mail)
+    readiness = JSONField(default=dict, editable=False)  # {at, rows: [[part, state, who, message, address]]} (computes.ready)
     placement_rule = CharField(max_length=12, choices=POLICIES, default="balanced", editable=False)
     is_default = BooleanField(null=True, unique=True, editable=False)
     vm_groups = JSONField(default=list, editable=False)

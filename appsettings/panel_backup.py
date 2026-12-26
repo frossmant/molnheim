@@ -1,4 +1,5 @@
 import fcntl
+from datetime import timedelta
 import os
 import re
 import shutil
@@ -6,13 +7,15 @@ import shutil
 from django.core.management.base import CommandError
 from django.http import Http404
 
-from .integrity import verify
+from . import archive_test
 
 from django import forms
 from django.conf import settings
 from django.contrib import messages
 from django.shortcuts import redirect, render
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
+from django.utils.translation import gettext_noop
 from django.views.decorators.http import require_http_methods
 
 from admin.decorators import needs
@@ -21,8 +24,13 @@ from django.db import transaction
 from logs.audit import audit, request_ip
 from operations import jobs
 from operations.models import Operation
+from computes.models import Compute
+from operations.utils import say, words
 
 from .models import PanelBackup
+
+
+LATE = timedelta(days=2)
 
 
 def archives():
@@ -46,8 +54,12 @@ def manage_archive(request):
                 raise Http404
             with audit(request, None, name, f"{action} backup"):
                 if action == "verify":
-                    verify(root / name)
-                    messages.success(request, _("Backup verified · %s") % name)
+                    found = archive_test.trial(root / name)
+                    if name == archives()[0]:
+                        archive_test.keep(found)
+                    if found["wrong"]:
+                        raise CommandError(words(found["wrong"]))
+                    messages.success(request, _("It would do: %(name)s") % {"name": name})
                 else:
                     shutil.rmtree(root / name)
                     messages.success(request, _("Backup removed · %s") % name)
@@ -58,6 +70,21 @@ def manage_archive(request):
     except OSError:
         messages.error(request, _("Could not access backup · %s") % name)
     return redirect("vmbackups:panel")
+
+
+def trouble():
+    """For the Health page and a cluster's readiness: why the panel could not be put back from its newest backup, as messages, or []."""
+    schedule = PanelBackup.objects.filter(pk=1).first()
+    if schedule and schedule.tested.get("wrong"):
+        return schedule.tested["wrong"]
+    if not PanelBackup.scheduling_allowed() or schedule and not schedule.enabled:
+        return []  # it is backed up in another way, or not on purpose
+    newest = installation(settings.BASE_DIR).get("backup")
+    if newest and timezone.now() - newest > LATE:
+        return say(gettext_noop("The panel's newest backup is more than two days old."))
+    if not newest and Compute.objects.filter(instance__created__lt=timezone.now() - LATE).exists():
+        return say(gettext_noop("The panel was never backed up."))
+    return []
 
 
 class ScheduleForm(forms.ModelForm):
@@ -96,7 +123,7 @@ def panel_backup(request):
     return render(request, "panel_backup.html", {
         "backup_job": Operation.objects.filter(pk=schedule.job_id, kind="panel.backup").first(),
         "form": form, "schedule": schedule, "available": available, "zone": settings.TIME_ZONE,
-        "archives": archives(),
+        "archives": archives(), "tested": schedule.tested, "tested_at": timezone.datetime.fromtimestamp(schedule.tested["at"], timezone.get_current_timezone()) if schedule.tested else None,
         "latest": installation(settings.BASE_DIR).get("backup"),
         "keep": os.environ.get("MOLNHEIM_DAILY_BACKUP_KEEP", "7"),
     })

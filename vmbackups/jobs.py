@@ -1108,7 +1108,7 @@ class RestoreBackup(Kind):
         return {"backup": str(UUID(str(raw["backup"]))), "compute": int(raw["compute"]),
                 "pool": str(raw.get("pool", "")).strip(), "name": str(raw.get("name", "")).strip(),
                 "connect": str(raw.get("connect", "")).lower() in ("1", "true", "on"),
-                "start": str(raw.get("start", "")).lower() in ("1", "true", "on")}
+                "start": str(raw.get("start", "")).lower() in ("1", "true", "on"), "vm_group": str(raw.get("vm_group") or "")[:80]}
 
     @staticmethod
     def _owner_quota(user, params, backup):
@@ -1147,6 +1147,11 @@ class RestoreBackup(Kind):
         compute = Compute.objects.get(pk=params["compute"])
         _target_row(backup.target, compute)
         compute.refuse_new_vms()
+        if group := params["vm_group"]:  # an owner's is where the VM is that it was taken of
+            from instances.setup import paths
+
+            if group not in paths(compute) or not user.is_superuser and (backup.instance is None or group != backup.instance.vm_group):
+                raise util.OperationError(_("The VM group is no longer available on this host."))
         _check_name(params["name"])
         volumes = {f.dev: f"{params['name']}-{f.dev}.{'qcow2' if f.format == 'qcow2' else 'raw'}"
                    for f in backup.files.filter(role=BackupFile.DISK)}
@@ -1187,7 +1192,9 @@ class RestoreBackup(Kind):
         definition = get_file(conn, tpool, backup.files.get(role=BackupFile.DOMAIN).volume).decode()
         check_restore_host(conn, definition)
         memory, cpus = resource_pool.size_of(definition)
-        spare.refuse_new(compute, memory >> 10, cpus=cpus)
+        with resource_pool.of_job(op):
+            spare.refuse_new(compute, memory >> 10, cpus=cpus, group=p.get("vm_group", ""))
+        ctx.record_intent(takes=[memory, cpus])
         pools = conn.file_pools()
         if p["pool"] not in pools:
             raise util.OperationError(_("This host has no active directory storage pool %(pool)s"), pool=p["pool"])

@@ -26,7 +26,7 @@ from .models import HostPower, StartOrder, Ups
 
 def address(cluster):
     """Where the start order of the cluster is."""
-    return reverse("availability") + "?" + urlencode({"site": cluster.datacenter, "customer": cluster.customer, "cluster": cluster.name})
+    return reverse("start_order") + "?" + urlencode({"site": cluster.datacenter, "customer": cluster.customer, "cluster": cluster.name})
 
 
 def _set_autostart(request, vm, on):
@@ -97,7 +97,7 @@ def order_of(hosts):
 @require_GET
 def index(request):
     hosts = list(Compute.objects.prefetch_related("tags"))
-    clusters = [(cluster, address(cluster) + "#order", StartOrder.objects.filter(instance__compute__in=[host.pk for host in hosts if cluster.contains(host)]).count())
+    clusters = [(cluster, address(cluster), StartOrder.objects.filter(instance__compute__in=[host.pk for host in hosts if cluster.contains(host)]).count())
                 for cluster in Cluster.objects.order_by("customer", "datacenter", "name") if any(cluster.contains(host) for host in hosts)]
     acting = list(HostPower.objects.exclude(phase="").select_related("compute").order_by("compute__name"))
     for state in acting:
@@ -165,7 +165,7 @@ def save_order(request):
     if wrong := [f"{row.instance.name}: {why}" for row in gone if f"back-{row.pk}" in request.POST and (why := _set_autostart(request, row.instance, True))]:
         messages.warning(request, _("Autostart could not be turned on: %(names)s") % {"names": "; ".join(wrong)[:600]})
     messages.success(request, _("Saved."))
-    return redirect(address(cluster) + "#order") if cluster else redirect("power:index")
+    return redirect(address(cluster)) if cluster else redirect("power:index")
 
 
 @superuser_only

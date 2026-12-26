@@ -14,8 +14,10 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import connection, transaction
 from operations import jobs, utils
 from operations.models import Operation
+from operations.utils import words
 from django.utils import timezone
 
+from appsettings import archive_test
 from appsettings.models import PanelBackup
 
 from appsettings.integrity import MANIFEST, checksums, verify
@@ -132,6 +134,12 @@ class Command(BaseCommand):
         except BaseException:
             shutil.rmtree(partial, ignore_errors=True)
             raise
+        found = archive_test.keep(archive_test.trial(backups / name))
+        if found["wrong"]:
+            from instances.monitoring import event
+
+            event("Panel backup", "The new backup did not pass its test: " + words(found["wrong"]), True)
+            keep *= 2  # the older ones may be the ones that are needed
         # only after a good backup: a failing one never costs an older one;
         # the partial ones are what a killed run left behind
         # the newest by when they were made, not by name: a name is the local time, which goes back

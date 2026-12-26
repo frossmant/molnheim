@@ -74,11 +74,12 @@ class ChosenTests(TestCase):
         self.assertEqual(policy.vm_groups, [[self.cluster.pk, "Store / Data"], [self.cluster.pk + 1, "Shop"]])
 
     def test_the_start_order_is_at_the_cluster(self):
-        page = self.client.get(reverse("availability") + self.scope)
+        page = self.client.get(reverse("start_order") + self.scope)
         self.assertContains(page, "add-vms")
+        self.assertNotContains(self.client.get(reverse("availability") + self.scope), "add-vms")
         back = self.client.post(reverse("power:order"), {"cluster": self.cluster.pk, "vm": [self.web.pk]})
-        self.assertRedirects(back, reverse("availability") + self.scope + "#order", fetch_redirect_response=False)
-        self.assertContains(self.client.get(reverse("availability") + self.scope), f"place-{StartOrder.objects.get().pk}")
+        self.assertRedirects(back, reverse("start_order") + self.scope, fetch_redirect_response=False)
+        self.assertContains(self.client.get(reverse("start_order") + self.scope), f"place-{StartOrder.objects.get().pk}")
         self.assertContains(self.client.get(reverse("power:index")), "1 VM with a number")
 
     def test_protection(self):

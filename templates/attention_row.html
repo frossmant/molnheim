@@ -40,6 +40,12 @@
     {% elif item.kind == "bmc" %}
         <a class="fw-semibold" href="{% url 'overview' row.pk %}">{{ row.name }}</a>
         <div class="small">{{ row.bmc_why|words }} · {% trans "If the host is lost, the panel cannot switch it off and starts none of its VMs elsewhere." %}</div>
+    {% elif item.kind == "panel" %}
+        <a class="fw-semibold" href="{% url 'vmbackups:panel' %}">{% trans "Molnheim backup" %}</a>
+        <div class="small">{{ row.why|words }}</div>
+    {% elif item.kind == "share" %}
+        <a class="fw-semibold" href="{{ row.url }}">{{ row.group }}</a>
+        <div class="small">{% blocktrans with percent=row.percent cluster=row.cluster.name %}It has {{ percent }}% of its share of {{ cluster }}. Beyond it, no VM is made in the group or given more.{% endblocktrans %}</div>
     {% elif item.kind == "pool" %}
         <a class="fw-semibold" href="{{ row.url }}">{{ row.cluster.name }}</a>
         {% for one in row.wrong %}<div class="small">{{ one|words }}</div>{% endfor %}
@@ -87,7 +93,9 @@
         <a class="btn btn-sm btn-outline-primary" data-vm-panel="{{ row.name }}" href="{% url 'instances:instance' row.pk %}#options">{% trans "Settings" %}</a>
     {% elif item.kind == "bmc" %}
         <a class="btn btn-sm btn-outline-primary" data-own-panel="{% trans 'Host' %}" href="{% url 'compute_update' row.pk %}">{% trans "Edit connection" %}</a>
-    {% elif item.kind == "pool" %}
+    {% elif item.kind == "panel" %}
+        <a class="btn btn-sm btn-outline-primary" href="{% url 'vmbackups:panel' %}">{% trans "Open" context "verb" %}</a>
+    {% elif item.kind == "pool" or item.kind == "share" %}
         <a class="btn btn-sm btn-outline-primary" href="{{ row.url }}">{% trans "Resource pool" %}</a>
     {% elif item.kind == "unequal" %}
         <a class="btn btn-sm btn-outline-primary" href="{% url 'availability' %}?site={{ row.host.site_name|urlencode }}&amp;customer={{ row.host.customer|urlencode }}&amp;cluster={{ row.host.cluster|urlencode }}#redundancy">{% trans "Redundancy groups" %}</a>

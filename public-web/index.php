@@ -15,7 +15,7 @@ $work = [
     'Move' => 'Migrate a running VM to another host while it keeps working, with its disks if the hosts share no storage. Empty a host for maintenance, or balance a cluster.',
     'Undo' => 'Take snapshots by hand or by schedule. Every saved setting of a VM is kept, so you can compare versions and roll one back.',
     'Change' => 'Add a disk, more memory or another network card while the VM runs, where the guest can take it. Molnheim says what waits for the next start.',
-    'Survive' => 'Let a UPS tell when the power is gone, and Molnheim shuts the VMs down in order. When a host dies, start its VMs on the others. Molnheim tells you beforehand which ones would not fit.',
+    'Survive' => 'Let a UPS tell when the power is gone, and Molnheim shuts the VMs down in order. When a host dies, start its VMs on the others. Molnheim tells you beforehand which ones would not fit, and prints the plan for the day the panel is down too.',
     'Plan' => 'See a year of load for each VM, which ones are larger than they need to be, and when each storage pool will be full. Report what each organization used in a month, with your own prices.',
 ];
 page_start('index.php', 'Molnheim: a web panel for KVM hosts', 'Molnheim is a self-hosted web panel for KVM and libvirt. Create virtual machines, open their consoles, migrate them and back them up from your browser.');
@@ -153,9 +153,21 @@ page_start('index.php', 'Molnheim: a web panel for KVM hosts', 'Molnheim is a se
       <h2>A host fails, and its VMs start on another</h2>
       <p>Drag your hosts to A and B: B stands by for A, or both carry VMs. You see at once whether one side has room for all of the other. A DR site can wait behind them, and takes VMs only when neither can.</p>
       <p>Add the VMs that matter. When a host is lost, Molnheim makes sure through its BMC that it is off, and starts them on the others in the order you chose. The VMs do stop for that time: it is a restart, not a move without a gap.</p>
-      <p>It takes shared storage and a BMC in each host. A drill tells you beforehand whether everything is in place.</p>
+      <p>It takes shared storage and a BMC in each host. The readiness check asks all of it beforehand and lists what to fix first.</p>
     </div>
     <figure class="screen"><?= screenshot('availability', 'A redundancy group of a cluster: a host in A, one in B and two at the DR site, and whether each side has room for the other', '(min-width: 62rem) 46rem, 94vw') ?></figure>
+  </div>
+</section>
+
+<section class="feature turned tinted">
+  <div class="wide">
+    <div>
+      <h2>Never give away more than you have</h2>
+      <p>Each cluster has one account of its memory, processors and storage. VMs take from it, and so does the room that is kept for the day a host fails.</p>
+      <p>Let Molnheim only tell you when it runs short, or refuse the VM that no longer fits. A department can have a share of its own, so that it cannot take the room of the others.</p>
+      <p>Planning something bigger? Try twenty more VMs or one host less, and see what is left before you change anything.</p>
+    </div>
+    <figure class="screen"><?= screenshot('pool', 'The resource pool of a cluster: memory and processors that are free, and what each of its four hosts has left', '(min-width: 62rem) 46rem, 94vw') ?></figure>
   </div>
 </section>
 

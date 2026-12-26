@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n django_bootstrap5 common_tags %}
+{% load i18n django_bootstrap5 common_tags operations %}
 {% block title %}Molnheim · {% trans "Backups" %}{% endblock %}
 {% block page_heading %}{% trans "Molnheim backup" %}{% endblock %}
 {% block page_heading_extra %}<a class="btn btn-outline-secondary" href="{% url 'vmbackups:panel' %}">{% trans "Refresh" %}</a>{% endblock %}
@@ -10,6 +10,7 @@
     <section class="card card-body">
       <h2 class="h5">{% trans "Latest backup" %} · {{ latest|when|default:"—" }}</h2>
       <p>{% trans "Includes the panel database, settings and private keys. Back up VM disks separately." %}</p>
+      {% if tested %}<p>{% if tested.wrong %}<strong class="text-danger">{% trans "It would not do" %}</strong>: {{ tested.wrong|words }}{% else %}<strong class="text-success">{% trans "Tested" %}</strong>: {% if tested.users %}{% blocktrans with hosts=tested.hosts vms=tested.vms users=tested.users %}it opens, with {{ hosts }} hosts, {{ vms }} VMs and {{ users }} users.{% endblocktrans %}{% else %}{% trans "it opens." %}{% endif %}{% endif %} <span class="text-body-secondary">{{ tested_at|when }}</span>{% if tested.notes %}<br>{{ tested.notes|words }}{% endif %}</p>{% endif %}
       <p><code>/srv/molnheim/backups/</code> · {% trans "Backups to keep" %} {{ keep }}</p>
       {% if schedule.requested %}
         <p role="status">{% trans "Backup queued for the next minute." %}</p>
@@ -48,7 +49,7 @@
       <span class="me-auto text-break">{{ archive }}</span>
       <form method="post" class="d-flex gap-2">{% csrf_token %}
         <input type="hidden" name="archive" value="{{ archive }}">
-        <button class="btn btn-sm btn-outline-primary" name="action" value="verify">{% trans "Verify" %}</button>
+        <button class="btn btn-sm btn-outline-primary" name="action" value="verify">{% trans "Test" %}</button>
         <button class="btn btn-sm btn-outline-danger" name="action" value="delete"
                 data-confirm="{% blocktrans %}Permanently remove {{ archive }}?{% endblocktrans %}">{% trans "Remove" %}</button>
       </form>

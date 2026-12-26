@@ -16,7 +16,7 @@ from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
 from libvirt import VIR_ERR_NO_DOMAIN, libvirtError
 
-from computes.models import Compute
+from computes.models import Cluster, Compute
 from instances import vmware
 from instances.jobs import CreateInstance
 from operations.jobs import Cancelled
@@ -208,13 +208,14 @@ class JobTests(TestCase):
             with patch.object(vmware.jobs, "submit") as submit, patch.object(vmware.jobs, "remember_job"):
                 submit.return_value.pk = "7e4d0420-1c84-4817-a230-e73ea98b675e"
                 self.client.post(url, {"import": "1", "source": "vms/web.ova", "name": "web", "guest_profile": "sles15", "vcpu": 4, "memory": 6144, "firmware": "UEFI",
-                                       "storage": "vms", "drivers": "safe", "network0": "dmz", "submission_key": "key-import01"})
+                                       "storage": "vms", "drivers": "safe", "network0": "dmz", "submission_key": "key-import01", "vm_group": "Web"})
         kind, _user, raw, _key = submit.call_args.args
         self.assertEqual(kind, "instance.import")
         self.assertEqual({key: raw[key] for key in ("source_disks", "devices", "net_model", "networks", "memory", "firmware", "listener_addr", "import_pool")},
                          {"source_disks": ["d1.vmdk", "d2.vmdk"], "devices": [["disk", "sata"]], "net_model": "e1000e", "networks": "dmz", "memory": 6144,
                           "firmware": "UEFI", "listener_addr": "127.0.0.1", "import_pool": "vms"})
         json.dumps(vmware.ImportVMware().normalize(raw))
+        self.assertEqual((raw["vm_group"], raw["cluster_id"]), ("Web", Cluster.default().pk))
         for source in ("vms/x.qcow2", "vms/../a.ova", "no/web.ova", "vms/none.ova"):
             with self.subTest(source), self.assertRaises(OperationError):
                 vmware.source_path(self.compute, source)

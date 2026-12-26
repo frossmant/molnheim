@@ -509,7 +509,8 @@ def restore(request, uuid):
     if valid and step not in ("review", "edit"):
         data = {**form.cleaned_data, **(place or {})}
         raw = {"backup": str(backup.uuid), "compute": data["compute"].pk, "pool": data["pool"], "name": data["name"],
-               "connect": data["connect"], "start": data["start"]}
+               "connect": data["connect"], "start": data["start"],
+               "vm_group": data.get("vm_group", "") if request.user.is_superuser else backup.instance.vm_group if place else ""}
         try:
             op = jobs.submit("backup.restore", request.user, raw, request.POST.get("submission_key", ""))
         except claims.Busy as busy:

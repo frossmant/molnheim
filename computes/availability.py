@@ -69,8 +69,6 @@ def _cluster(request):
 @superuser_only
 @require_GET
 def page(request):
-    from power.views import order_of
-
     navigation, cluster = _cluster(request)
     members = focus.members(cluster)
     losses = list(cluster.losses.select_related("compute")[:10])
@@ -85,7 +83,18 @@ def page(request):
         "summary": summary(cluster, members), "losses": losses,
         "bmc_trouble": [(host, words(why)) for host in members if host.host_group and (why := bmc.trouble(host))],
         "restart_rules": _winners(cluster, list(cluster.restart_rules.select_related("tag"))), "crashes": Cluster.CRASHES,
-        **order_of(members), **redundancy.picture(cluster, members), "apart_rules": placement})
+        **redundancy.picture(cluster, members), "apart_rules": placement})
+
+
+@superuser_only
+@require_GET
+def start_order(request):
+    from power.models import Ups
+    from power.views import order_of
+
+    navigation, cluster = _cluster(request)
+    members = focus.members(cluster)
+    return render(request, "computes/start_order.html", {**navigation, "cluster": cluster, **order_of(members), "upses": Ups.objects.filter(hosts__in=members).distinct()})
 
 
 @superuser_only

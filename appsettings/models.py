@@ -29,6 +29,7 @@ class PanelBackup(models.Model):
     last_day = models.DateField(null=True)
     status = models.CharField(default="", max_length=12)
     started = models.DateTimeField(null=True)
+    tested = models.JSONField(default=dict)  # {name, at, wrong: [message], notes: [message], hosts, vms, users}: the last trial (appsettings.archive_test)
 
     @staticmethod
     def scheduling_allowed():

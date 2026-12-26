@@ -23,6 +23,6 @@
 </tr>{% endfor %}</tbody></table></div>
 {% else %}<p class="text-body-secondary">{% trans "None yet. With a UPS on a NUT server, such as a Synology NAS, the panel can shut VMs and hosts down before the battery is empty." %}</p>{% endif %}</section>
 <section aria-labelledby="order"><h2 class="h6" id="order">{% trans "Start order" %}</h2>
-<p class="text-body-secondary">{% trans "In which order VMs are started when their host is back, also after a failover, is set on the Availability page of the cluster." %}</p>
+<p class="text-body-secondary">{% trans "In which order VMs are started when their host is back, also after a failover, is set on the cluster, under Availability." %}</p>
 <div class="list-group">{% for cluster, url, count in clusters %}<a class="list-group-item list-group-item-action d-flex justify-content-between" href="{{ url }}"><span>{{ cluster.name }}</span><span class="text-body-secondary">{% blocktrans count counter=count %}{{ counter }} VM with a number{% plural %}{{ counter }} VMs with a number{% endblocktrans %}</span></a>{% endfor %}</div></section>
 {% endblock %}

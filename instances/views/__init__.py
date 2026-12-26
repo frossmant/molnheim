@@ -410,7 +410,7 @@ def _order_links(request, vm):
     from power.views import address
 
     cluster = Cluster.of(vm.compute) if request.user.is_superuser and not vm.is_template else None
-    return {"order_url": address(cluster) + "#order", "order_add": reverse("cover_add", args=[cluster.pk, "order"]) + f"?vm={vm.pk}"} if cluster else {}
+    return {"order_url": address(cluster), "order_add": reverse("cover_add", args=[cluster.pk, "order"]) + f"?vm={vm.pk}"} if cluster else {}
 
 
 @panel_page

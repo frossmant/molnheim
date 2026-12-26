@@ -239,7 +239,9 @@ def dashboard_data(request, charts=True):
     context["instance_count"] = sum(not vm["is_template"] for vm in context["vms"])
     context.update(may_clone=may_somewhere(user, "clone"), blueprints=[vm for vm in context["vms"] if vm["is_template"]], failed_count=failed.count())
     if user.is_superuser:
-        context["attention_count"] = attention.count()
+        from .workspace import new_alarms
+
+        context["attention_count"], context["alarm_count"] = attention.count(), len(new_alarms())
         top = charts and not levels.scope(request)
         context["setup"] = checklist(user) if top else None
         context["setup_hidden"] = bool(top and not context["setup"] and checklist(user, hidden=True))

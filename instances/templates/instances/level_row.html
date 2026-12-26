@@ -1,5 +1,5 @@
 {% load i18n common_tags %}{# a part of the level: its summary, a link to it but for the cluster shown itself, and its graphs (level_charts.js) #}
-<article class="level-row{% if open %} graphs-open{% endif %}" data-level="{{ card.name }}">
+<article class="level-row{% if open %} graphs-open{% endif %}" data-level="{{ card.name }}"{% if card.use.unreachable or card.alarms %} data-trouble{% endif %}>
   {% if card.url %}<a class="level-card" href="{{ card.url }}">{% else %}<div class="level-card">{% endif %}
     <span class="level-head"><i class="bi bi-{{ icon }}" aria-hidden="true"></i><strong class="text-break">{{ card.name }}</strong>
       {% if card.use.unreachable %}<span class="vm-state vm-state-danger">{% blocktrans count counter=card.use.unreachable %}{{ counter }} host unreachable{% plural %}{{ counter }} hosts unreachable{% endblocktrans %}</span>

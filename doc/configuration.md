@@ -467,7 +467,7 @@ Use **Preferably** where you can: **Only** and **Never** can leave a VM off when
 
 **More → Power saving** on a cluster's page holds its **power saving groups**: VMs that are shut down at a quiet time and started again afterwards, such as test machines. **New power saving group** opens at the side of the page. A group has a quiet time (from, until, and the evenings on which it begins) and its VMs. You choose them there, when you make, clone or import a VM, or in a VM's settings under **Power saving group**. A VM is in one group at a time.
 
-* The page tells how the last quiet time went: how many VMs were shut down and started again, and which did not shut down, were started by hand or could not be started again.
+* The page tells how the last quiet time went: how many VMs were shut down and started again, how many were already off, and which did not shut down, were started by hand or could not be started again.
 * The guests are asked to shut down. Nothing is forced: one that is still on after 20 minutes runs on, and the event **Power saving needs a look** is sent.
 * Afterwards only what the group shut down is started again. A VM that was off before stays off, and one that you start meanwhile is left alone.
 * Nothing is shut down for less than 30 minutes. A VM whose host is away or in maintenance is started when the host is back.

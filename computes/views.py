@@ -84,8 +84,8 @@ def shown_capacity(compute):
 
 
 def host_pools(compute):
-    """The compute's active storage pools, measured now: the default one (else
-    the first) to show, the others (a host may have dozens) to open on a
+    """The compute's active storage pools, measured now: the one its VMs' disks fill
+    most to show, not one for ISO images or backups when there is another, the others (a host may have dozens) to open on a
     click; or None when they cannot be read. As last measured while a job works
     on a VM of the host: a backup's files are not waited for."""
     try:
@@ -93,7 +93,11 @@ def host_pools(compute):
         pools = [pool for pool in storages.get_storages_info(measure=not compute.works_on_disks) if pool["status"]]
     except libvirtError:
         return None
-    pools.sort(key=lambda pool: (pool["name"] != "default", pool["name"]))
+    from instances.own_vm import kept_pools
+    from storages.models import managed_pool
+
+    kept = kept_pools(compute)
+    pools.sort(key=lambda pool: (pool["name"] in kept or managed_pool(compute, pool["name"]), -((pool.get("size") or 0) - (pool.get("free") or 0)), pool["name"] != "default", pool["name"]))
     return {"pool": pools[0] if pools else None, "more_pools": pools[1:]}
 
 

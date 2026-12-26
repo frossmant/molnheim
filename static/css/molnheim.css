@@ -970,7 +970,7 @@ body:has(#main.fleet-layout) .molnheim-nav { margin-bottom:0 !important; }
 .table tbody tr:hover > * { --bs-table-bg-state:var(--bs-table-hover-bg); }
 .table :is(td,th),.dock-job { font-variant-numeric:tabular-nums; }
 .table :is(th[scope=row],td a,.vm-place,.text-break) { font-variant-numeric:normal; }
-@media (max-width:1599.98px) { #favorites .narrow-hidden { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); } }
+@media (max-width:1399.98px) { .list-tools .narrow-hidden { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); } }
 .power-rest { font-size:var(--text-xs); color:var(--bs-secondary-color); white-space:nowrap; }
 td:has(.vm-state-success) .power-rest { display:none; }
 html[data-density=compact] .table > :not(caption) > * > * { padding:.32rem .45rem !important; font-size:var(--text-sm); }
@@ -1577,11 +1577,15 @@ body[data-panel] .host-form-foot { position:sticky; bottom:-1px; z-index:5; marg
     .card.table-responsive > .table-stack .stack-corner { right: .25rem; }
 }
 
-/* the dashboard on a phone: what is used two by two, the graphs of each part when asked for */
-@media (min-width:768px) { .level-toggle { display:none; } }
+/* the graphs of each part of a level when asked for */
+.level-row:not(.graphs-open) > .level-chart { display:none; }
+.level-row:has(> .level-toggle) { grid-template-columns:repeat(4,minmax(0,1fr)); gap:.6rem 1rem; }
+.level-row:has(> .level-toggle) > :is(.level-card,.level-toggle) { grid-column:1/-1; }
+.level-toggle { justify-self:start; }
+@media (max-width:1399.98px) { .level-row:has(> .level-toggle) { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+/* the dashboard on a phone: what is used two by two */
 @media (max-width:767.98px) {
-    .level-row:not(.graphs-open) > .level-chart { display:none; }
-    .level-toggle { justify-self:start; }
+    .level-row:has(> .level-toggle) { grid-template-columns:minmax(0,1fr); }
     .level-use { gap:.5rem; }
     .level-use .fleet-tile { padding:.75rem; }
 }
@@ -1854,6 +1858,7 @@ code { color:inherit; }
 .pg-hours b { position:absolute; inset-block:0; width:3px; background:var(--bs-body-color); outline:1px solid var(--bs-body-bg); }
 .pg-scale { display:flex; justify-content:space-between; margin-top:.2rem; font-size:var(--text-xs); color:var(--bs-secondary-color); font-variant-numeric:tabular-nums; }
 .host-form .pg-day { margin:1rem 0; }
+.save-bar { position:sticky; bottom:0; z-index:2; display:flex; align-items:center; justify-content:flex-end; gap:1rem; padding:.75rem 0; border-top:1px solid var(--bs-border-color); background:var(--bs-body-bg); box-shadow:0 2rem 0 var(--bs-body-bg); }
 .pg-story { margin-top:.85rem; font-size:var(--text-sm); }
 .pg-story ul { margin:.35rem 0 0; padding:0; list-style:none; }
 .pg-story li .bi { color:var(--bs-warning-text-emphasis); }

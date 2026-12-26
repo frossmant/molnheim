@@ -32,9 +32,14 @@ OWN = {"name", "compute", "arch", "machine", "vcpu", "memory", "max_memory", "hd
        "vm_group", "cluster_id"}
 
 
+def kept_pools(compute):
+    """The names of the host's pools for ISO images and backups."""
+    return set(BackupTargetPool.objects.filter(compute=compute).values_list("pool", flat=True)) | {compute.iso_pool}
+
+
 def vm_pools(compute, conn):
     """The host's running pools a VM's disk may go to: not those for ISO images or backups."""
-    kept = set(BackupTargetPool.objects.filter(compute=compute).values_list("pool", flat=True)) | {compute.iso_pool}
+    kept = kept_pools(compute)
     return sorted(name for name in conn.get_storages(only_actives=True) if name not in kept and not managed_pool(compute, name))
 
 

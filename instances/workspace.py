@@ -29,6 +29,13 @@ from .dashboard import latest
 from .models import HostAlarm, Instance
 
 
+def new_alarms():
+    """[(key, host, what is wrong)] of the hosts, as the Health page has them: one that is acknowledged is no longer told of."""
+    alarms = [(f"alarm-{alarm.pk}", alarm.compute.name, _("Unreachable") if alarm.category == "offline" else alarm_words(alarm.detail))
+              for alarm in HostAlarm.objects.filter(resolved_at=None, acknowledged_at=None).select_related("compute").order_by("-opened_at")]
+    return alarms + [(f"alarm-stale-{host.pk}", host.name, _("No recent data")) for host in latest() if not host.fresh]
+
+
 @login_required
 @never_cache
 @require_GET
@@ -37,12 +44,7 @@ def activity(request):
     ops = Operation.visible_to(user)
     active = ops.filter(state__in=Operation.ACTIVE)
     errors = ops.filter(state=Operation.UNCERTAIN, resolution="")
-    alarms = []
-    if user.has_perm("accounts.monitor_hosts"):
-        # what the Needs attention page has of the hosts: one that is acknowledged is no longer told of
-        alarms = [(f"alarm-{alarm.pk}", alarm.compute.name, _("Unreachable") if alarm.category == "offline" else alarm_words(alarm.detail))
-                  for alarm in HostAlarm.objects.filter(resolved_at=None, acknowledged_at=None).select_related("compute").order_by("-opened_at")]
-        alarms += [(f"alarm-stale-{host.pk}", host.name, _("No recent data")) for host in latest() if not host.fresh]
+    alarms = new_alarms() if user.has_perm("accounts.monitor_hosts") else []
     if active.exclude(worker=Operation.REQUEST).exists() and worker_gone(last_seen()):
         alarms.append(("alarm-worker", _("Jobs"), _("Worker unavailable")))
     failures = list(errors.order_by("-created_at")[:20])

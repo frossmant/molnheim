@@ -215,7 +215,7 @@
 {% if can_see_details and not instance.is_template %}<script src="{% static 'js/instance_stats.js' %}"></script><script src="{% static 'js/vm_meters.js' %}"></script><script src="{% static 'js/usage_charts.js' %}"></script>{% endif %}
 <script src="{% static 'js/vm_logs.js' %}"></script>
 <script src="{% static 'js/instance_status.js' %}"></script>
-<script src="{% static 'js/copy.js' %}" defer></script>{% if can_see_details %}<script src="{% static 'js/vm_addresses.js' %}" data-url="{% url 'instances:nic_addresses' instance.id %}"></script>{% endif %}
+<script src="{% static 'js/copy.js' %}" defer></script><script src="{% static 'js/save_together.js' %}" defer></script>{% if can_see_details %}<script src="{% static 'js/vm_addresses.js' %}" data-url="{% url 'instances:nic_addresses' instance.id %}"></script>{% endif %}
 {% job_panel_script job_resource %}
 <script src="{% static 'js/instance_tabs.js' %}"></script>
 <script src="{% static 'js/instance_page.js' %}"></script>

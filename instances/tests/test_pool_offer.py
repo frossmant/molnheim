@@ -6,6 +6,7 @@ from django.template import Context, Template
 from django.test import SimpleTestCase, TestCase
 
 from computes.models import Cluster, Compute, PowerGroup
+from computes.views import host_pools
 from instances import dashboard
 from instances.models import Instance
 from instances.own_vm import likely_pool
@@ -34,6 +35,16 @@ class PoolOfferTests(SimpleTestCase):
             Context({"pools": ["a", "b", "c", "<d>"], "facts": {"a": fact(1536), "b": fact(0)}}))
         self.assertEqual(page.replace("\xa0", " ").splitlines(), [
             '<option value="a">a · 1.5 TiB free</option>', '<option value="b" selected>b · 0 B free</option>', '<option value="&lt;d&gt;">&lt;d&gt;</option>'])
+
+
+class HostPoolTests(TestCase):
+    def test_a_host_shows_the_pool_with_its_disks_first(self):
+        host = Compute.objects.create(name="a", hostname="a", login="u", type=2, iso_pool="iso")
+        rows = [{"name": name, "status": True, "size": size * GIB, "free": free * GIB} for name, size, free in (("iso", 900, 0), ("default", 100, 99), ("vms", 500, 100))]
+        with patch("computes.views.wvmStorages") as storages:
+            storages.return_value.get_storages_info.return_value = [*rows, {"name": "odd", "status": True, "size": None, "free": None}]
+            found = host_pools(host)
+        self.assertEqual([found["pool"]["name"], *(pool["name"] for pool in found["more_pools"])], ["vms", "default", "odd", "iso"])
 
 
 class GuardedTests(TestCase):

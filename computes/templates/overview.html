@@ -143,7 +143,7 @@
         <div class="card h-100">
             <div class="card-header">{% bs_icon 'cpu' %} {% trans "Hardware" %}</div>
             <ul class="list-group list-group-flush">
-                {% if host.processor %}<li class="list-group-item d-flex justify-content-between align-items-baseline gap-3">
+                {% if host.processor and host.processor != "Unknown" %}<li class="list-group-item d-flex justify-content-between align-items-baseline gap-3">
                     <span class="text-body-secondary">{% trans "Processor" %}</span>
                     <span class="text-end text-break">{{ host.processor }}</span>
                 </li>{% endif %}

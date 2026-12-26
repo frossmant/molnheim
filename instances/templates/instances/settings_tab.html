@@ -443,10 +443,10 @@
     </form>
     {% endif %}
             {# General settings for the VM, including title, template status and tags. #}
-            <div class="list-group">
+            <div data-save-together><div class="list-group">
                 <div class="list-group-item p-3 p-md-4">
                     <h2 class="h6 mb-3" id="options-details">{% trans "VM details" %}</h2>
-                    <form action="{% url 'instances:change_options' instance.id %}" method="post" aria-labelledby="options-details">{% csrf_token %}
+                    <form action="{% url 'instances:change_options' instance.id %}" method="post" aria-labelledby="options-details" data-part>{% csrf_token %}
                         <div class="row g-2 mb-2">
                             <label class="col-sm-2 col-form-label" for="options-title">{% trans "Title" %}</label>
                             <div class="col-sm-10"><input class="form-control" type="text" id="options-title" name="title" value="{{ instance.config_title }}"></div>
@@ -460,7 +460,7 @@
                         </div>
                     </form>
                     {% if edits_templates %}
-                    <form class="border-top mt-3 pt-3" action="{% url 'instances:set_template' instance.id %}" method="post" data-save-changed>{% csrf_token %}
+                    <form class="border-top mt-3 pt-3" action="{% url 'instances:set_template' instance.id %}" method="post" data-part data-last>{% csrf_token %}
                         <div class="form-check form-switch mb-1">
                             <input class="form-check-input" type="checkbox" role="switch" name="is_template" value="True" id="is_template" aria-describedby="template-help"
                                    {% if instance.is_template %}checked{% endif %}
@@ -473,13 +473,13 @@
                     </form>
                     {% endif %}
                     {% if request.user.is_superuser %}
-                    {% if not instance.is_template %}<form class="border-top mt-3 pt-3" action="{% url 'instances:set_expiry' instance.id %}" method="post" data-save-changed>{% csrf_token %}
+                    {% if not instance.is_template %}<form class="border-top mt-3 pt-3" action="{% url 'instances:set_expiry' instance.id %}" method="post" data-part>{% csrf_token %}
                         <label class="form-label" for="expires">{% trans "Needed until" %}</label>
                         <div class="d-flex flex-wrap gap-2"><input class="form-control w-auto" type="date" id="expires" name="expires" value="{{ instance.expires|date:'Y-m-d' }}" aria-describedby="expires-help">
                             <button type="submit" class="btn btn-sm btn-primary">{% trans "Save" %}</button></div>
                         <p class="small text-body-secondary mb-0 mt-1" id="expires-help">{% trans "Its owners are told a week and a day before. On that day the VM is shut down. Nothing is deleted. Empty: no end." %}</p>
                     </form>{% endif %}
-                    {% if not instance.is_template %}<form class="border-top mt-3 pt-3" action="{% url 'instances:set_remote_restart' instance.id %}" method="post" data-save-changed>{% csrf_token %}
+                    {% if not instance.is_template %}<form class="border-top mt-3 pt-3" action="{% url 'instances:set_remote_restart' instance.id %}" method="post" data-part>{% csrf_token %}
                         <label class="form-label" for="remote-restart">{% trans "Redundancy" %}</label>
                         <select class="form-select" name="remote_restart" id="remote-restart" aria-describedby="remote-restart-help">
                             <option value="policy"{% if instance.remote_restart == None %} selected{% endif %}>{% if not group %}{% trans "None: its host is in no redundancy group" %}{% elif instance.remote_restart == None and restart_answer.tag %}{% if restart_answer.on %}{% blocktrans with tag=restart_answer.tag %}As the rule for {{ tag }}: redundant{% endblocktrans %}{% else %}{% blocktrans with tag=restart_answer.tag %}As the rule for {{ tag }}: it stays{% endblocktrans %}{% endif %}{% elif group.everyone %}{% blocktrans with name=group.name %}In {{ name }}, as all VMs on its hosts{% endblocktrans %}{% else %}{% blocktrans with name=group.name %}Not in {{ name }}{% endblocktrans %}{% endif %}</option>
@@ -496,13 +496,13 @@
                         {% if restart_state %}<ul class="list-unstyled small mt-2 mb-0" id="restart-state">{% for good, text in restart_state %}<li class="{% if good == False %}text-warning-emphasis{% endif %}">{% if good %}{% bs_icon 'check-circle' %}{% else %}{% bs_icon 'exclamation-triangle' %}{% endif %} {{ text }}</li>{% endfor %}</ul>{% endif %}
                         <button type="submit" class="btn btn-sm btn-primary mt-2">{% trans "Save" %}</button>
                     </form>{% endif %}
-                    {% if power_groups %}<form class="border-top mt-3 pt-3" action="{% url 'instances:set_power_group' instance.id %}" method="post" data-save-changed>{% csrf_token %}
+                    {% if power_groups %}<form class="border-top mt-3 pt-3" action="{% url 'instances:set_power_group' instance.id %}" method="post" data-part>{% csrf_token %}
                         <label class="form-label" for="power-group">{% trans "Power saving group" %}</label>
                         <select class="form-select" name="power_group" id="power-group" aria-describedby="power-group-help"><option value="">{% trans "None" %}</option>{% for row in power_groups %}<option value="{{ row.pk }}"{% if row.pk == instance.power_group_id %} selected{% endif %}>{{ row.name }} · {{ row.starts }}–{{ row.ends }}</option>{% endfor %}</select>
                         <p class="small text-body-secondary mb-0 mt-1" id="power-group-help">{% trans "The VM is shut down at the quiet time of its group, and started again afterwards." %} <a href="{{ power_url }}">{% trans "Power saving groups" %}</a></p>
                         <button type="submit" class="btn btn-sm btn-primary mt-2">{% trans "Save" %}</button>
                     </form>{% endif %}
-                    <form class="border-top mt-3 pt-3" action="{% url 'instances:set_protected' instance.id %}" method="post" data-save-changed>{% csrf_token %}
+                    <form class="border-top mt-3 pt-3" action="{% url 'instances:set_protected' instance.id %}" method="post" data-part>{% csrf_token %}
                         <div class="form-check form-switch mb-1">
                             <input class="form-check-input" type="checkbox" role="switch" name="protected" value="True" id="protected" aria-describedby="protected-help"
                                    {% if instance.protected %}checked{% endif %}>
@@ -516,7 +516,7 @@
                 {% if profile %}
                 <div class="list-group-item p-3 p-md-4">
                     <h2 class="h6 mb-2"><label for="vm-notes">{% trans "Administrators' notes" %}</label></h2>
-                    <form action="{% url 'instances:manage' instance.pk %}" method="post">{% csrf_token %}
+                    <form action="{% url 'instances:manage' instance.pk %}" method="post" data-part>{% csrf_token %}
                         <textarea class="form-control" id="vm-notes" name="notes" rows="3" maxlength="8192"{% if compute.read_only %} disabled{% endif %}>{{ profile.notes }}</textarea>
                         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-2">
                             <span class="small text-body-secondary">{% trans "Owners of the VM do not see them." %}</span>
@@ -528,7 +528,7 @@
                 {% if tags_form %}
                 <div class="list-group-item p-3 p-md-4">
                     <h2 class="h6 mb-2" id="options-tags"><label for="{{ tags_form.tags.id_for_label }}">{% trans "Tags" %}</label></h2>
-                    <form action="{% url 'instances:set_tags' instance.id %}" method="post">{% csrf_token %}
+                    <form action="{% url 'instances:set_tags' instance.id %}" method="post" data-part>{% csrf_token %}
                         {{ tags_form.tags }}
                         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-2">
                             <span class="small text-body-secondary">{% trans "Choose a tag or type a new one. Owners see the tags but cannot change them." %}</span>
@@ -537,6 +537,9 @@
                     </form>
                 </div>
                 {% endif %}
+            </div>
+            <div class="save-bar" data-save-bar hidden><span class="small text-body-secondary" role="status" data-changed="{% trans 'Not saved yet' %}" data-saving="{% trans 'Saving…' %}" data-failed="{% trans 'Not everything could be saved. Try again, or reload the page.' %}"></span>
+                <button type="button" class="btn btn-primary">{% trans "Save" %}</button></div>
             </div>
         </div>
         {% if request.user.is_superuser %}

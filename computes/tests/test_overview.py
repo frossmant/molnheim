@@ -71,18 +71,18 @@ class OverviewTestCase(TestCase):
         self.assertTrue(page.xpath("//canvas[@id='cpuChart']"))
 
     @patch("computes.views.wvmHostDetails")
-    def test_the_default_pool_shows_and_the_others_open_on_a_click(self, details):
+    def test_the_pool_with_most_in_it_shows_and_the_others_open_on_a_click(self, details):
         details.return_value.get_node_info.return_value = ("h", "x86_64", GIB, 2, None, "qemu+tcp://192.0.2.1/system")
         details.return_value.get_lib_version.side_effect = libvirtError("details are not this test's")
         pools = [pool("nfs", 2000, 1000), pool("off", 10, 0, status=0), pool("default", 500, 120),
                  pool("backup", 900, 800), pool("iso", 100, 90)]
         page = self.page(pools=pools)
         storage = page.xpath("//div[@class='card-header'][normalize-space()='Storage']/..")[0]
-        self.assertIn("default 380 GiB used · 120 GiB free · 500 GiB total", " ".join(" ".join(storage.xpath("./div/div//text()")).split()))
+        self.assertIn("nfs 1000 GiB used · 1000 GiB free · 2 TiB total", " ".join(" ".join(storage.xpath("./div/div//text()")).split()))
         (more,) = storage.xpath(".//details")
         self.assertEqual(" ".join(more.xpath("summary")[0].text_content().split()), "3 more pools")
-        # active pools only, by name after the default one
-        self.assertEqual(more.xpath(".//div[@class='small']/text()"), ["backup", "iso", "nfs"])
+        # active pools only, those with more in them first
+        self.assertEqual(more.xpath(".//div[@class='small']/text()"), ["default", "backup", "iso"])
 
     @patch("computes.views.wvmHostDetails")
     def test_pools_that_cannot_be_read_leave_the_rest(self, details):

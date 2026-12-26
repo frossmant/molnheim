@@ -71,6 +71,7 @@ class GroupTests(TestCase):
         self.assertContains(self.client.get(reverse("power_groups") + "?site=S&customer=C&cluster=lab"), "shut down</span>")
         page = reverse("power_groups") + "?site=S&customer=C&cluster=lab"
         self.assertContains(self.client.get(page), "2 of 2 shut down now")
+        self.assertContains(self.client.get(page), "1 was already off")
         on["test"] = 1  # by hand
         self.go(6)
         self.assertContains(self.client.get(page), "1 of 2 shut down now")
@@ -97,7 +98,7 @@ class GroupTests(TestCase):
         self.go(1)
         self.assertIn("runs on", words(Alert.objects.get().text))
         self.group.refresh_from_db()
-        self.assertEqual(set(self.group.resting["night"].values()), {"off", "stayed"})
+        self.assertEqual(set(self.group.resting["night"].values()), {"off", "stayed", "idle"})
         self.client.post(reverse("power_group", args=[self.cluster.pk]) + f"?group={self.group.pk}", {"delete": "1"})
         self.assertFalse(Instance.objects.exclude(power_group=None).exists())
         self.go(1)

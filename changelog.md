@@ -4,6 +4,9 @@
 
 ### Fixes
 
+- Save the general settings of a VM with one button, whatever you changed in them.
+- With several organizations, sites or clusters on the dashboard, only the graphs of those with a problem are open. Those you open stay open.
+- A host's page shows the storage pool with its VMs' disks first.
 - See the free space of each storage pool where you choose one. A new VM's disk starts in a pool meant for disks, a shared one first.
 - Choose the ISO file of a new VM, without choosing a CD-ROM drive first.
 - See when a disk is in no storage pool before you clone its VM, and get a clean file name for the copy.

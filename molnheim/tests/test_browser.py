@@ -292,8 +292,12 @@ class BrowserTests(StaticLiveServerTestCase):
         self.assertEqual(page.problems, [])
         page = self.open("light")
         page.goto(self.live_server_url + reverse("index"))
-        self.assertTrue(page.locator(".level-chart").first.is_visible())
-        self.assertFalse(page.locator(".level-toggle").first.is_visible())
+        rows = page.locator(".level-row")
+        self.assertEqual([rows.nth(n).locator(".level-chart").first.is_visible() for n in range(rows.count())],
+                         [rows.nth(n).get_attribute("data-trouble") is not None for n in range(rows.count())])
+        page.locator(".level-row:not([data-trouble]) .level-toggle").first.click()
+        page.reload()  # it stays open
+        self.assertTrue(page.locator(".level-row:not([data-trouble]) .level-chart").first.is_visible())
 
     def test_administration_opens_beside_the_page(self):
         page = self.open("light")
@@ -772,7 +776,7 @@ class BrowserTests(StaticLiveServerTestCase):
         self.assertEqual({key: value for key, value in page.evaluate(CHECK).items() if value}, {})
         page.frames[1].evaluate("location.hash = '#options'")
         frame.locator("#options-title").fill("Shown beside the list")
-        frame.locator("[name=change_options]").click()
+        frame.locator("[data-save-bar] button").click()
         frame.locator("#settings-dialog #messages .alert").wait_for()  # saved, and said in the panel
         self.assertEqual(page.url, health)
         page.keyboard.press("Escape")

@@ -34,6 +34,7 @@ SHORTEST = timedelta(minutes=30)  # a VM is not shut down for less
 PATIENCE = timedelta(minutes=20)  # for a guest to shut down
 # what became of a VM in the quiet time that was last: asked to shut down, off, started again, or one of these
 ENDS = {"stayed": gettext_noop("did not shut down"), "hand": gettext_noop("was started by hand"), "lost": gettext_noop("could not be started again"),
+        "away": gettext_noop("was left alone, its host did not answer"),
         "busy": gettext_noop("could not be shut down, something else was going on")}
 _running = None
 
@@ -97,12 +98,17 @@ def rest(group, end, now):
         state.update(until=end.isoformat(), at=now.isoformat())
         night = {uuid: "off" for uuid in vms}
         for vm in Instance.objects.filter(power_group=group, is_template=False).select_related("compute"):
-            if not group.cluster.contains(vm.compute) or vm.compute.read_only or vm.compute.status is not True or vm.uuid in vms:
+            if not group.cluster.contains(vm.compute) or vm.compute.read_only or vm.uuid in vms:
+                continue
+            if vm.compute.status is not True:
+                night[vm.uuid] = "away"
                 continue
             try:
                 if vm.proxy.get_status() == 1:
                     vms[vm.uuid] = {"is": "asked", "tries": 0, "op": _power(group, vm, "shutdown")}
                     night[vm.uuid] = "asked"
+                else:
+                    night[vm.uuid] = "idle"
             except (claims.Busy, OperationError, libvirtError) as error:  # a backup of it runs, for one
                 night[vm.uuid] = "busy"
                 _look(group, vm, said(error))
@@ -204,13 +210,14 @@ def _dressed(group):
 
 
 def story(group, names):
-    """What became of the group's VMs in its quiet time, the one that is now or the last: {at, all, off: how many are or were shut down, back: how many
+    """What became of the group's VMs in its quiet time, the one that is now or the last: {at, all: how many were on, idle: how many were not, off: how many are or were shut down, back: how many
     of them run again, odd: [(VM, what is to be told of it)]}, or None. names: {uuid: VM} of the cluster."""
     night = {uuid: end for uuid, end in group.resting.get("night", {}).items() if uuid in names}
     if not night:
         return None
-    ends = list(night.values())
-    return {"at": datetime.fromisoformat(group.resting["at"]), "all": len(ends), "back": ends.count("started"),
+    idle = list(night.values()).count("idle")
+    ends = [end for end in night.values() if end != "idle"]
+    return {"at": datetime.fromisoformat(group.resting["at"]), "all": len(ends), "idle": idle, "back": ends.count("started"),
             "off": len([end for end in ends if end in ("off", "started", "hand", "lost")]), "now": ends.count("off"),
             "odd": sorted(((names[uuid], _(ENDS[end])) for uuid, end in night.items() if end in ENDS), key=lambda row: row[0].name)}
 

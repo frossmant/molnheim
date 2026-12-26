@@ -3,7 +3,10 @@
 # worker, the two console daemons and cron (conf/docker).
 FROM docker.io/library/ubuntu:26.04@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd AS base
 
+# The base image is a fixed one: the security updates since then are installed here. Its service manager
+# (pebble) is not used, supervisord is.
 RUN apt-get update -qq \
+    && DEBIAN_FRONTEND=noninteractive apt-get upgrade -qqy --no-install-recommends \
     && DEBIAN_FRONTEND=noninteractive apt-get install -qqy --no-install-recommends \
         ca-certificates \
         cron \
@@ -18,7 +21,7 @@ RUN apt-get update -qq \
         python3 \
         supervisor \
         tzdata \
-    && rm -rf /var/lib/apt/lists/*
+    && rm -rf /var/lib/apt/lists/* /usr/bin/pebble
 
 WORKDIR /srv/molnheim
 
@@ -39,10 +42,12 @@ RUN apt-get update -qq \
     && rm -rf /var/lib/apt/lists/*
 
 COPY conf/requirements.txt conf/requirements-ldap.txt conf/runtime.lock conf/
-# Runtime wheels and source archives are verified before installation.
+# Runtime wheels and source archives are verified before installation. python-ldap brings its own test
+# server with private keys that everyone has.
 RUN python3 -m venv venv \
     && venv/bin/pip install --no-cache-dir --require-hashes -r conf/runtime.lock \
-    && venv/bin/pip uninstall -y pip
+    && venv/bin/pip uninstall -y pip \
+    && rm -rf venv/lib/python3*/site-packages/slapdtest
 
 # Linux test environment. BuildKit skips this stage for the runtime image.
 FROM build AS test

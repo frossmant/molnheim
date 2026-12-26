@@ -1,6 +1,7 @@
 """The main pages in a real browser, in a light and a dark theme and on a phone: they open without a script
 error, fit the window, name every control, repeat no id and can be read. Run with MOLNHEIM_BROWSER_TESTS=1 and
-playwright installed (dev/requirements.txt has neither Chrome nor playwright: CI installs them)."""
+playwright installed (dev/requirements.txt has neither Chrome nor playwright: CI installs them).
+MOLNHEIM_BROWSER_SLOW=4 makes the browser four times slower, as on a busy machine: it finds tests that do not wait."""
 import os
 from unittest import SkipTest, skipUnless
 from unittest.mock import patch
@@ -35,6 +36,9 @@ CAPABILITIES = """<domainCapabilities><path>/usr/bin/qemu-system-x86_64</path><d
 <enum name='diskDevice'><value>disk</value><value>cdrom</value></enum><enum name='bus'><value>virtio</value><value>sata</value></enum></disk>
 <graphics supported='yes'><enum name='type'><value>vnc</value></enum></graphics>
 <video supported='yes'><enum name='modelType'><value>virtio</value></enum></video></devices><features/></domainCapabilities>"""
+
+# the page in the side panel, once its scripts have run: what is done before that is lost on a slow machine
+PANEL = "#vm-panel .modal-body:not([aria-busy]) iframe:not(.coming)"
 
 CHECK = """() => {
   const seen = {}, shown = e => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden';
@@ -146,11 +150,24 @@ class BrowserTests(StaticLiveServerTestCase):
             context.add_cookies([{"name": "sessionid", "value": self.session, "url": self.live_server_url}])
         page = context.new_page()
         page.problems = []
+        if slow := float(os.getenv("MOLNHEIM_BROWSER_SLOW", 0)):
+            tools = context.new_cdp_session(page)
+            tools.send("Emulation.setCPUThrottlingRate", {"rate": slow})
+            tools.send("Network.enable")
+            tools.send("Network.emulateNetworkConditions", {"offline": False, "latency": 50 * slow, "downloadThroughput": -1, "uploadThroughput": -1})
         page.on("pageerror", lambda err: page.problems.append(str(err)))
         # a refused script or style too; an answer the page itself handles (404, 409, 500) is not one
         page.on("console", lambda m: page.problems.append(m.text)
                 if m.type == "error" and not m.text.startswith("Failed to load resource") else None)
         return page
+
+    def until(self, page, true):
+        """Waits as page.wait_for_function does, which needs an eval that the page's policy refuses."""
+        for _look in range(100):
+            if page.evaluate(true):
+                return
+            page.wait_for_timeout(100)
+        self.fail("never true: " + true)
 
     def test_the_pages(self):
         for look in self.LOOKS:
@@ -238,7 +255,7 @@ class BrowserTests(StaticLiveServerTestCase):
         page.goto(self.live_server_url + reverse("computes"))
         page.click("td .dropdown button")
         page.click(".dropdown-menu.show a[data-vm-panel]")
-        form = page.frame_locator("#vm-panel iframe:not(.coming)")
+        form = page.frame_locator(PANEL)
         self.assertEqual(form.locator("#host-site").input_value(), "s:Site")
         form.locator("#host-organization").select_option("o:")
         self.assertEqual(form.locator("#host-site option").count(), 2)  # that organization's alone, beside the empty one
@@ -284,7 +301,7 @@ class BrowserTests(StaticLiveServerTestCase):
         self.assertFalse(chart.is_visible())
         toggle.click()
         self.assertTrue(chart.is_visible())
-        page.wait_for_function("document.querySelector('.level-chart canvas').offsetHeight > 50")  # drawn once it has a size
+        self.until(page, "document.querySelector('.level-chart canvas').offsetHeight > 50")  # drawn once it has a size
         page.evaluate("foldLevels(document)")  # as when the dashboard is read again
         self.assertEqual(toggle.get_attribute("aria-expanded"), "true")
         toggle.click()
@@ -305,7 +322,7 @@ class BrowserTests(StaticLiveServerTestCase):
         jobs = self.live_server_url + reverse("operations:jobs")
         page.goto(jobs)
         page.click("#administration")
-        frame = page.frame_locator("#vm-panel iframe:not(.coming)")
+        frame = page.frame_locator(PANEL)
         frame.locator('.admin-menu a[data-section="tags"]').click()
         frame.locator('.admin-menu a[data-section="tags"].active').wait_for()
         self.assertEqual(page.url, jobs)
@@ -336,7 +353,7 @@ class BrowserTests(StaticLiveServerTestCase):
         page = self.open("light")
         page.goto(self.live_server_url + reverse("operations:jobs"))
         page.click("#administration")
-        frame = page.frame_locator("#vm-panel iframe:not(.coming)")
+        frame = page.frame_locator(PANEL)
         field, bar = frame.locator("[name=LOGS_PER_PAGE]"), page.locator("#vm-panel .unsaved-bar")
         field.click()
         page.keyboard.press("Escape")
@@ -369,7 +386,7 @@ class BrowserTests(StaticLiveServerTestCase):
         listed = self.live_server_url + reverse("vmbackups:index")
         page.goto(listed)
         page.locator("main, #main").get_by_role("link", name="Schedules", exact=True).click()
-        frame = page.frame_locator("#vm-panel iframe:not(.coming)")
+        frame = page.frame_locator(PANEL)
         frame.get_by_role("link", name="New schedule").first.click()
         frame.locator("[name=name]").fill("beside")
         frame.get_by_role("link", name="Cancel").click()  # asks nothing
@@ -385,7 +402,7 @@ class BrowserTests(StaticLiveServerTestCase):
         backup = Backup.objects.create(target=self.policy.target, vm_uuid=self.vm.uuid, vm_name="app01", instance=self.vm, compute_name="kvm01", state=Backup.READY)
         job = Operation.objects.create(kind="noop", state=Operation.SUCCEEDED, username="x", resource_label="kvm01/app01", finished_at=timezone.now())
         page = self.open("light")
-        title, frame = page.locator("#vm-panel-title"), page.frame_locator("#vm-panel iframe:not(.coming)")
+        title, frame = page.locator("#vm-panel-title"), page.frame_locator(PANEL)
 
         def closed():
             page.wait_for_selector("#vm-panel", state="hidden")
@@ -421,10 +438,7 @@ class BrowserTests(StaticLiveServerTestCase):
             page.reload()
             page.fill("#id_hostname", "192.0.2.9")
             page.locator("#host-form details summary").last.click()
-            for _look in range(50):  # not wait_for_function, which the page's policy may refuse
-                if page.input_value("#id_bmc_address"):
-                    break
-                page.wait_for_timeout(100)
+            self.until(page, "document.getElementById('id_bmc_address').value !== ''")
             self.assertEqual(page.input_value("#id_bmc_address"), "192.0.2.101")
             self.assertEqual(page.input_value("#id_bmc_login"), "ADMIN")
             self.assertIn("192.0.2.101", page.inner_text("#bmc-answer"))
@@ -526,7 +540,7 @@ class BrowserTests(StaticLiveServerTestCase):
         page.goto(listed)
         new = page.locator("a.btn[data-vm-panel][href*='new=1']")
         new.click()
-        frame = page.frame_locator("#vm-panel iframe:not(.coming)")
+        frame = page.frame_locator(PANEL)
         frame.locator("#AddInstance :checked").wait_for()  # the only host
         self.assertEqual({key: value for key, value in page.frames[1].evaluate(CHECK).items() if value}, {})
         frame.locator("[data-panel-cancel]").click()
@@ -536,7 +550,7 @@ class BrowserTests(StaticLiveServerTestCase):
         frame.locator("#AddInstance button").click()
         frame.locator("#next:enabled").click()
         frame.locator("#vm_name").fill("beside")
-        self.assertIn("3. Disk and network", frame.locator("#creation-steps").inner_text())
+        frame.locator("#creation-steps").get_by_text("3. Disk and network").wait_for()
         self.assertEqual(page.url, listed)
         frame.locator("[data-room]").wait_for()  # what fits on the host
         self.assertIn("free on this host", frame.locator("[data-room]").inner_text())
@@ -562,7 +576,7 @@ class BrowserTests(StaticLiveServerTestCase):
         address = self.live_server_url + reverse("instances:instance", args=[self.vm.pk])
         page.goto(address + "#options")
         page.wait_for_selector("#settings-dialog.show #options.active")
-        page.wait_for_function("document.querySelector('#settings-dialog').contains(document.activeElement)")
+        self.until(page, "document.querySelector('#settings-dialog').contains(document.activeElement)")
         page.keyboard.press("Escape")
         page.wait_for_selector("#settings-dialog", state="hidden")
         self.assertEqual(page.url, address)
@@ -570,7 +584,7 @@ class BrowserTests(StaticLiveServerTestCase):
         page.wait_for_selector("#settings-dialog.show")
         self.assertEqual(page.evaluate("document.querySelector('#vm-summary').getBoundingClientRect().top >= 0"), True)
         page.keyboard.press("Escape")
-        page.wait_for_function("document.activeElement.id === 'settings-tab'")
+        self.until(page, "document.activeElement.id === 'settings-tab'")
         self.assertEqual(page.problems, [])
 
     def test_a_host_s_card_opens_its_graphs(self):
@@ -748,7 +762,7 @@ class BrowserTests(StaticLiveServerTestCase):
             page = self.open(look)
             page.goto(self.live_server_url + reverse("availability") + "?customer=Example&site=Site&cluster=Main")
             page.click("#redundancy .rg-top a.btn")
-            frame = page.frame_locator("#vm-panel iframe:not(.coming)")
+            frame = page.frame_locator(PANEL)
             card, second = (frame.locator(f"[data-host='{host.pk}']") for host in (self.host, other))
             if look == "dark":
                 card.locator(".rg-grip").drag_to(frame.locator("[data-side=a]"))
@@ -779,7 +793,7 @@ class BrowserTests(StaticLiveServerTestCase):
         page.locator("a[href*='/redundancy/']").first.click()
         page.locator("#vm-panel iframe:not(.coming)").wait_for()
         # not while the script of its frame still runs: Safari does not go on from a frame that is gone
-        inside = page.frame_locator("#vm-panel iframe:not(.coming)")
+        inside = page.frame_locator(PANEL)
         inside.locator("#redundancy-form").wait_for()
         self.assertEqual(page.problems, [])
         self.assertTrue(page.evaluate("""() => {
@@ -840,7 +854,7 @@ class BrowserTests(StaticLiveServerTestCase):
         health = self.live_server_url + reverse("tuning")
         page.goto(health)
         page.locator("[data-vm-panel]").first.click()
-        frame = page.frame_locator("#vm-panel iframe:not(.coming)")
+        frame = page.frame_locator(PANEL)
         frame.locator("#vm-workspace").wait_for(state="attached")
         self.assertEqual(page.frames[1].evaluate("[...document.querySelectorAll('nav.molnheim-nav, .fleet-tree')].map(e => e.outerHTML.slice(0, 200))"), [])
         self.assertEqual({key: value for key, value in page.evaluate(CHECK).items() if value}, {})

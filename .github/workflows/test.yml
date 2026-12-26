@@ -194,8 +194,7 @@ jobs:
       - name: Set Up Buildx
         uses: docker/setup-buildx-action@v4
 
-      # The layers stay in GitHub's cache: a change of the code alone rebuilds
-      # only the last stage
+      # Without a cache: the security updates are those of today, as in the image that is published
       - name: Build Image
         uses: docker/build-push-action@v7
         with:
@@ -203,8 +202,6 @@ jobs:
           load: true
           tags: molnheim:ci
           build-args: MOLNHEIM_REVISION=${{ github.sha }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
 
       - name: No Runtime Data In Image
         run: |

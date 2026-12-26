@@ -91,8 +91,10 @@
                 event.preventDefault();
                 if (to.hash && to.href.split('#')[0] === here.href.split('#')[0]) return void (frame.contentWindow.location.hash = to.hash);
                 const go = () => pages(title, to.href);
-                if (link.closest('form') && link.classList.contains('btn')) go();  // Cancel
-                else guarded(go);
+                if (link.closest('form') && link.classList.contains('btn')) {  // Cancel: another link may be clicked before the page comes
+                    unsaved()?.forget();
+                    go();
+                } else guarded(go);
             });
             frame.contentDocument.addEventListener('submit', event => {
                 if (event.target.method === 'post' && !event.defaultPrevented) loads = 2;

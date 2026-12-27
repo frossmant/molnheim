@@ -19,6 +19,7 @@ from django.utils import timezone
 
 from appsettings import archive_test, panel_copy
 from appsettings.models import PanelBackup
+from appsettings.settings import get_settings
 
 from appsettings.panel_backup import archives
 from appsettings.integrity import MANIFEST, checksums, verify
@@ -90,6 +91,7 @@ class Command(BaseCommand):
     def copy_elsewhere(backups, keep):
         """The newest to the second place, a minute later at most when that was chosen only now."""
         if PanelBackup.objects.filter(pk=1).exclude(copy={}).exists() and (names := archives()):
+            get_settings()  # whose the files in a target are; only requests and the worker load them otherwise
             panel_copy.run(backups / names[0], keep)
 
     def run_due(self, backups, keep):

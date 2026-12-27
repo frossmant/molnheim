@@ -15,8 +15,10 @@ from django.urls import reverse
 
 from appsettings import panel_copy
 from appsettings.integrity import MANIFEST, checksums, verify
+from appsettings.management.commands.backup import Command
 from appsettings.models import PanelBackup
 from appsettings.panel_backup import second_place, trouble
+from appsettings.settings import app_settings, get_settings
 from computes.models import Compute
 from operations.utils import words
 from vmbackups.models import BackupTarget, BackupTargetPool
@@ -27,6 +29,7 @@ PASSWORD = "correct horse battery"
 
 class CopyTests(TestCase):
     def setUp(self):
+        get_settings()
         self.boss = get_user_model().objects.create_superuser("operator")
         self.client.force_login(self.boss)
         self.target = BackupTarget.objects.create(name="nas")
@@ -59,12 +62,12 @@ class CopyTests(TestCase):
     def lay(self, _conn, _pool, _name, data, *_args):
         self.lies = data
 
-    def run_copy(self, status=True, names=(), opens=None, wrong=(), size=1):
+    def run_copy(self, status=True, names=(), opens=None, wrong=(), size=1, run=None):
         pool = MagicMock(**{"listVolumes.return_value": list(names), "storageVolLookupByName.return_value.info.return_value": [0, size, 0]})
         with patch.object(Compute, "status", status), patch("vrtManager.connection.wvmConnect"), patch("vrtManager.backup.target_pool", return_value=pool) as asked, \
                 patch("vrtManager.backup.put_file", side_effect=self.lay) as put, patch("vrtManager.backup.get_file", side_effect=lambda *_args: opens or self.lies) as self.get, \
                 patch("appsettings.panel_copy.trial", return_value={"wrong": wrong}) as self.trial, patch("vrtManager.backup.remove_files") as removed, patch("appsettings.panel_copy.alert") as alert:
-            panel_copy.run(self.folder, 2)
+            (run or panel_copy.run)(self.folder, 2)
         self.asked, self.put, self.removed, self.alert = asked, put, removed, alert
         return PanelBackup.objects.get(pk=1).copy
 
@@ -76,6 +79,13 @@ class CopyTests(TestCase):
         self.assertEqual(self.removed.call_args.args[1], old[:1])
         self.run_copy()
         self.put.assert_not_called()
+
+    def test_the_backup_command_loads_the_settings_itself(self):
+        run = panel_copy.run
+        with patch.dict(vars(app_settings), clear=True), patch("appsettings.management.commands.backup.archives", return_value=[self.folder.name]), \
+                patch.object(panel_copy, "run", side_effect=lambda _folder, _keep: self.assertEqual(self.run_copy(run=run)["error"], [])) as ran:
+            Command.copy_elsewhere(self.tmp, 2)  # cron starts it as a process of its own
+        ran.assert_called_once()
 
     def test_what_fails_is_told_once_and_tried_again(self):
         self.assertIn("No host of the backup target nas answers", words(self.run_copy(status="down")["error"]))
@@ -111,7 +121,7 @@ class CopyTests(TestCase):
     def test_another_file_in_its_place_is_not_opened(self):
         kept = self.run_copy()
         self.assertEqual(kept["size"], len(self.lies))
-        for opens, size in ((self.lies[:-1] + b"x", 1), (None, kept["size"] + 1)):
+        for opens, size in ((self.lies[:-1] + bytes([self.lies[-1] ^ 1]), 1), (None, kept["size"] + 1)):
             PanelBackup.objects.update(copy={**kept, "opened": 0})
             with patch("appsettings.panel_copy.unpack") as unpacked:
                 failed = self.run_copy(opens=opens, size=size)

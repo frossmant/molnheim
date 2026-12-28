@@ -790,6 +790,8 @@ class BrowserTests(StaticLiveServerTestCase):
             {"id": name.lower(), "name": name, "mode": "spread", "same": False, "both": False, "everyone": False, "room": name == "Main",
              "sides": [{"hosts": [self.host.pk]}, {"hosts": [other.pk]}], "behaviour": {}} for name in ("Main", "Critical")])
         page = self.open("light")
+        # so tall that nothing scrolls beneath the pointer; from the start, as a change of size while a page fades in is an error in the console
+        page.set_viewport_size({"width": 1300, "height": 2600})
         page.goto(self.live_server_url + reverse("availability") + "?customer=Example&site=Site&cluster=Main")
         self.assertEqual(page.locator(".rg-card[data-group] .rg-toggle").count(), 2)
         page.locator("a[href*='only=vms'][href*='Critical']").first.click()
@@ -815,7 +817,6 @@ class BrowserTests(StaticLiveServerTestCase):
             page.wait_for_selector(".rg-card.is-over")
             page.mouse.up()
 
-        page.set_viewport_size({"width": 1300, "height": 2600})  # nothing scrolls beneath the pointer
         # dragged from none to a group, and to another
         with page.expect_navigation():
             drag(page.locator("#no-group [data-vm] span").first, page.locator("[data-group=critical] .rg-toggle"))

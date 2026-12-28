@@ -21,7 +21,7 @@ jobs:
         run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
       - name: Check that master has not moved
         run: test "$(git ls-remote origin refs/heads/master | cut -f1)" = "$GITHUB_SHA"
-      - uses: docker/login-action@v3
+      - uses: docker/login-action@v4
         with:
           registry: ghcr.io
           username: ${{ github.actor }}

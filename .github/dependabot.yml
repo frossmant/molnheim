@@ -3,12 +3,28 @@ updates:
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: weekly
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
   - package-ecosystem: docker
     directory: /
     schedule:
-      interval: weekly
+      interval: monthly
+  # dev/requirements.txt includes both files of conf/. A pull request does not
+  # change conf/runtime.lock, from which the image is installed: a test tells,
+  # and the command to run is at the top of that file.
   - package-ecosystem: pip
-    directories: ["/conf", "/dev"]
+    directory: /dev
     schedule:
-      interval: weekly
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      python:
+        patterns: ["*"]
+        update-types: [minor, patch]
+    ignore:
+      # 5.2 is the version with long support, until April 2028
+      - dependency-name: django
+        versions: [">=6"]

@@ -20,7 +20,7 @@ from operations.utils import busy_message, words
 
 from . import apart, bmc, elsewhere, focus, redundancy, rescue, spare
 from . import inventory as fleet_tree
-from .failover import behaviour
+from .failover import behaviour, key as group_key
 from .models import Cluster, Compute, RestartRule
 
 READY, LOOK, STAYS, OFF = "ready", "look", "stays", "off"
@@ -47,12 +47,12 @@ def standing(vms):
 
 
 def summary(cluster, members):
-    """{ready, look, on, all, short} for one line about the cluster. short: a group that is to keep room has none for some VMs of a host."""
+    """{ready, look, on, none, all, short} for one line about the cluster. short: a group that is to keep room has none for some VMs of a host."""
     from instances.models import Instance
 
     states = list(standing(list(Instance.objects.filter(compute__in=members, is_template=False).select_related("compute"))).values())
-    return {"overbooked": bool(cluster.pool_seen.get("wrong")), "free": cluster.pool_seen.get("free"), "all": len(states), "ready": states.count(READY), "look": states.count(LOOK), "on": states.count(READY) + states.count(LOOK),
-            "short": any(host.loss.get("stuck") for hosts in spare.rooms(cluster, members) for host in hosts)}
+    return {"overbooked": bool(cluster.pool_seen.get("wrong")), "free": cluster.pool_seen.get("free"), "all": len(states), "ready": states.count(READY), "look": states.count(LOOK), "on": states.count(READY) + states.count(LOOK), "none": states.count(STAYS) + states.count(OFF),
+            "short": any(host.loss.get("short", host.loss.get("stuck")) for hosts in spare.rooms(cluster, members) for host in hosts)}
 
 
 def at(cluster):
@@ -105,7 +105,7 @@ def save_tag_rule(request, pk):
     key = getattr(request, request.method).get("rule", "")
     rule = get_object_or_404(cluster.restart_rules.select_related("tag"), pk=key[:18]) if key.isdecimal() else None
     if request.method == "GET":
-        return render(request, "computes/tag_rule.html", {"cluster": cluster, "form": RuleForm(None, cluster, [], ("group", "tag"), rule), "crashes": Cluster.CRASHES, "rule": rule})
+        return render(request, "computes/tag_rule.html", {"cluster": cluster, "form": RuleForm(None, cluster, [], ("group", "tag"), rule), "crashes": Cluster.CRASHES, "rule": rule, "groups": [(group_key(group), group["name"]) for group in cluster.redundancy] if len(cluster.redundancy) > 1 else []})
     if "order" in request.POST or "move" in request.POST:
         return _reorder(request, cluster)
     back = redirect(same_origin_referer(request, reverse("restart_rule", args=[cluster.pk])))
@@ -116,22 +116,23 @@ def save_tag_rule(request, pk):
         focus.ask_again(cluster)
         return at(cluster)
     form = RuleForm(request.POST, cluster, [], ("group", "tag"))
-    restart, crash = request.POST.get("restart", "policy"), request.POST.get("on_crash", "")
-    if not form.is_valid() or restart not in focus.CHOICES or crash not in ("", *dict(Cluster.CRASHES)):
+    restart, crash = focus.chosen(request.POST.get("restart", "policy")), request.POST.get("on_crash", "")
+    if not form.is_valid() or restart is None or restart[1] and focus.named(restart[1])[0] != cluster or crash not in ("", *dict(Cluster.CRASHES)):
         messages.error(request, _("Choose a VM group or a tag, and what its VMs do."))
         return back
     pinned = request.POST.get("pinned") == "on"
-    if focus.CHOICES[restart] is None and not crash and not pinned:
+    if restart[0] is None and not crash and not pinned:
         messages.error(request, _("The rule would change nothing: choose at least one answer."))
         return back
-    said = focus.AUDITED[focus.CHOICES[restart]] + (f", after a crash: {crash}" if crash else "") + (", not moved by the panel" if pinned else "")
+    said = focus.AUDITED[restart[0]] + (f", in {focus.named(restart[1])[1]['name']}" if restart[1] else "") + (f", after a crash: {crash}" if crash else "") + (", not moved by the panel" if pinned else "")
     whom = {"tag": form.cleaned_data["tag"], "vm_groups": form.cleaned_data["vm_groups"]}
     same = cluster.restart_rules.filter(**whom).exclude(pk=rule.pk if rule else None).first()
     if rule and same:
         messages.error(request, _("There is a rule for %(name)s already.") % {"name": same.name})
         return back
     rule = rule or same or RestartRule(cluster=cluster, place=max(cluster.restart_rules.values_list("place", flat=True), default=0) + 1)
-    rule.tag, rule.vm_groups, rule.restart, rule.on_crash, rule.pinned = whom["tag"], whom["vm_groups"], focus.CHOICES[restart], crash, pinned
+    rule.tag, rule.vm_groups, rule.restart, rule.on_crash, rule.pinned = whom["tag"], whom["vm_groups"], restart[0], crash, pinned
+    rule.group = restart[1]
     with audit(request, None, f"Cluster {cluster}", f"restart rule for {rule.name}: {said}"), spare.keeping(cluster):
         rule.save()
     focus.ask_again(cluster)
@@ -163,10 +164,11 @@ def _winners(cluster, rules):
     for rule in rules:
         vms, beaten = list(in_groups(rule.vm_groups).filter(is_template=False) if rule.vm_groups else rule.tag.instances.filter(is_template=False)), {}
         vms = [vm for vm in vms if cluster.contains(vm.compute)]
+        rule.group_name = next((group["name"] for group in cluster.redundancy if rule.group and group_key(group) == rule.group), "")
         rule.count, rule.own = len(vms), [vm.name for vm in vms if vm.remote_restart is not None and rule.restart is not None]
         for vm in vms if rule.restart is not None else ():
             if vm.pk in first:
-                if vm.remote_restart is None and first[vm.pk].restart != rule.restart:
+                if vm.remote_restart is None and (first[vm.pk].restart, first[vm.pk].group) != (rule.restart, rule.group):
                     beaten.setdefault(first[vm.pk], []).append(vm.name)
             else:
                 first[vm.pk] = rule

@@ -17,7 +17,6 @@
     {% include "fleet_context.html" %}
 
 {% if summary %}{% include "computes/availability_line.html" %}{% endif %}
-{% include "cluster_checks.html" %}
 <div id="job-panel" aria-live="polite"></div>
 {% include "computes/attention.html" %}
 {% if not computes and active_cluster %}
@@ -86,7 +85,8 @@
                     </td>
                     <td data-label="{% trans "Status" %}"><div>{% include "computes/state_badge.html" %}
                         {% if compute.maintenance and not compute.off_text %}{# ready once none of its VMs runs; while that is not known, only asked for #}
-                        <div class="small text-warning-emphasis">{% if compute.shown_capacity and not compute.shown_capacity.active %}{% trans "In maintenance" %}{% else %}{% trans "Maintenance requested" %}{% endif %}</div>{% endif %}</div></td>
+                        <div class="small text-warning-emphasis">{% if compute.shown_capacity and not compute.shown_capacity.active %}{% trans "In maintenance" %}{% else %}{% trans "Maintenance requested" %}{% endif %}</div>{% endif %}
+                        {% for alarm in compute.alarms %}<div class="small"><a class="text-danger-emphasis" href="{% url 'attention' %}">{{ alarm.detail|alarm_words }}</a></div>{% endfor %}</div></td>
                     {% if given %}
                     <td data-label="{% trans "VMs" %}" data-sort="{{ given.vm_count }}"><div>
                         <a href="{% url 'instances' compute.id %}">{{ given.vm_count }}</a>
@@ -140,7 +140,7 @@
     </div>
 <h2 class="h5 mt-5">{% trans "QEMU versions" %}</h2>
 <p class="text-body-secondary">{% trans "A running VM moves only to a host whose QEMU has the VM's machine type, at the path the VM's settings name. Keep the hosts of a cluster on one version." %}</p>
-<div class="card" id="host-qemu" data-url="{% url 'tuning_host_qemu' %}" data-failed="{% trans "The hosts could not be read." %}"><div class="p-3">{% trans "Reading…" as reading %}{% include "common/skeleton.html" with text=reading %}</div></div>
+<div class="card" id="host-qemu" data-url="{% url 'tuning_host_qemu' %}{% if active_cluster or request.GET.customer or request.GET.site %}?{{ request.GET.urlencode }}{% endif %}" data-failed="{% trans "The hosts could not be read." %}"><div class="p-3">{% trans "Reading…" as reading %}{% include "common/skeleton.html" with text=reading %}</div></div>
 {% endif %}
 {% endblock content %}
 

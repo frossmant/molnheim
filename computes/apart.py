@@ -18,6 +18,7 @@ from django.urls import reverse
 from vrtManager.util import OperationError
 
 from . import focus, spare
+from .failover import key as group_key
 from .models import ApartRule, Cluster, Compute
 from .redundancy import everywhere, recovery, standing_by
 
@@ -33,10 +34,10 @@ def sync():
 class Apart:
     """Where the VMs of the rules are, as a plan moves them."""
 
-    def __init__(self, rules, places, groups=(), together=(), only=(), group_of=(), prefer=(), idle=(), closed=(), homes=()):
+    def __init__(self, rules, places, groups=(), together=(), only=(), group_of=(), prefer=(), idle=(), closed=(), homes=(), rests=()):
         """rules, groups, together: [the VMs of each], to be on different hosts, in different groups, on one host; only and prefer: [(VMs, the hosts they may
         be on, or had better be)]; places: {VM: its host}; group_of: {host: its group}; idle: the hosts that stand by; closed: of these the ones
-        at a DR site, where no plan but a rescue moves a VM; homes: {VM: the hosts of its redundancy group}, which it had better not leave."""
+        at a DR site, where no plan but a rescue moves a VM; homes: {VM: the hosts of its redundancy group}, which it had better not leave; rests: {VM: those of them that stand by for it}."""
         self.others, self.far, self.near, self.only, self.prefer = self._peers(rules), self._peers(groups), self._peers(together), {}, {}
         for members, hosts in prefer:
             for vm in members:
@@ -45,6 +46,7 @@ class Apart:
             for vm in members:
                 self.only[vm] = self.only[vm] & set(hosts) if vm in self.only else set(hosts)
         self.places, self.group_of, self.idle, self.closed, self.homes = dict(places), dict(group_of), set(idle), set(closed), dict(homes)
+        self.rests = dict(rests)
 
     @staticmethod
     def _peers(rules):
@@ -57,17 +59,17 @@ class Apart:
     @classmethod
     def read(cls, **scope):
         sync()
-        kinds, hosts, named = {kind: [] for kind, _name in ApartRule.KINDS}, list(Compute.objects.only("pk", "host_group")), ApartRule.NAMED
+        kinds, hosts, named = {kind: [] for kind, _name in ApartRule.KINDS}, list(Compute.objects.only("pk", "host_group", "host_groups")), ApartRule.NAMED
         for rule in ApartRule.objects.filter(**scope).prefetch_related("instances", "hosts"):
             members = [vm.pk for vm in rule.instances.all()]
             fine = rule.names if rule.kind == ApartRule.PREFER else rule.allows
             kinds[rule.kind].append((members, [host.pk for host in hosts if fine(host)]) if rule.kind in named else members)
         members = {pk for kind, rules in kinds.items() for rule in rules for pk in (rule[0] if kind in named else rule)}
         return cls(kinds["hosts"], Instance.objects.filter(pk__in=members).values_list("pk", "compute_id"), kinds["groups"], kinds["together"], kinds["only"] + kinds["never"],
-                   {host.pk: host.host_group for host in hosts}, kinds["prefer"], everywhere(standing_by), everywhere(recovery), focus.homes())
+                   {host.pk: host.host_group for host in hosts}, kinds["prefer"], everywhere(standing_by), everywhere(recovery), focus.homes(), focus.rests())
 
     def copy(self):
-        other = Apart((), self.places, group_of=self.group_of, idle=self.idle, closed=self.closed, homes=self.homes)
+        other = Apart((), self.places, group_of=self.group_of, idle=self.idle, closed=self.closed, homes=self.homes, rests=self.rests)
         other.others, other.far, other.near, other.only, other.prefer = self.others, self.far, self.near, self.only, self.prefer
         return other
 
@@ -81,7 +83,7 @@ class Apart:
         return (sum(self.places.get(peer) == host for peer in self.others.get(vm, ()))
                 + sum(self.places.get(peer) == host or bool(group) and self.group_of.get(self.places.get(peer)) == group for peer in self.far.get(vm, ()))
                 + sum(self.places.get(peer) != host for peer in self.near.get(vm, ())) + (not self.allows(vm, host))
-                + sum(host not in hosts for hosts in self.prefer.get(vm, ())) + (host in self.idle) + self.leaves(vm, host))
+                + sum(host not in hosts for hosts in self.prefer.get(vm, ())) + (host in self.idle or host in self.rests.get(vm, ())) + self.leaves(vm, host))
 
     def leaves(self, vm, host):
         """Whether the host is not in the VM's redundancy group."""
@@ -151,7 +153,7 @@ def save_rule(request, pk):
     if request.method == "GET":
         members = focus.members(cluster)
         return render(request, "computes/placement_rule.html", {
-            "cluster": cluster, "kinds": ApartRule.KINDS, "hosts": members, "groups": sorted({host.host_group for host in members} - {""}),
+            "cluster": cluster, "kinds": ApartRule.KINDS, "hosts": members, "groups": sorted({name for host in members for name in host.host_groups}),
             "form": chosen.RuleForm(None, cluster, members, ("instances", "group", "tag"), rule), "rule": rule, "where": [*(f"group-{name}" for name in rule.groups), *(f"host-{host.pk}" for host in rule.hosts.all())] if rule else []})
     back = redirect(same_origin_referer(request, reverse("keep_apart", args=[cluster.pk])))
     if "delete" in request.POST:
@@ -173,7 +175,7 @@ def save_rule(request, pk):
         return back
     where = request.POST.getlist("where") if kind in ApartRule.NAMED else []
     on = [host for host in Compute.objects.filter(pk__in=hosts) if f"host-{host.pk}" in where]
-    groups = sorted({host.host_group for host in Compute.objects.filter(pk__in=hosts).exclude(host_group="")} & {value.removeprefix("group-") for value in where if value.startswith("group-")})
+    groups = sorted({name for host in Compute.objects.filter(pk__in=hosts) for name in host.host_groups} & {value.removeprefix("group-") for value in where if value.startswith("group-")})
     if kind in ApartRule.NAMED and not on and not groups:
         messages.error(request, _("Choose the hosts or sides of the rule."))
         return back
@@ -189,8 +191,8 @@ def save_rule(request, pk):
         rule.hosts.set(on)
         focus.ask_again(cluster)
     if kind in ApartRule.MUST:
-        rules = spare.Rules(focus.members(cluster))
-        if bound := sorted(vm.name for vm in vms if vm.uuid not in rules.stay and rules.bound(vm.uuid, vm.compute_id)):
+        rules = spare.Rules(focus.members(cluster), {group_key(group) for group in cluster.redundancy})
+        if bound := sorted(vm.name for vm in vms if vm.uuid in rules.home and rules.bound(vm.uuid, vm.compute_id)):
             messages.warning(request, _("With this rule, these VMs have no other host to start on and wait if theirs is lost: %(vms)s") % {"vms": ", ".join(bound)})
     if lacking := spare.tight(cluster, focus.members(cluster)):
         messages.warning(request, _("With this rule, the VMs of these hosts would not all fit elsewhere if one was lost: %(hosts)s") % {"hosts": ", ".join(host.name for host in lacking)})

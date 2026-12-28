@@ -44,7 +44,7 @@ The first release of Molnheim. This is what it can do.
 
 ### When something fails
 
-- Put hosts in redundancy groups, with a DR site if you have one. When a host is lost, the panel switches it off through its BMC and starts its redundant VMs on the others.
+- Put hosts in redundancy groups, with a DR site if you have one. The same hosts can be in several, each with its own VMs and rules, such as whether room is always kept. When a host is lost, the panel switches it off through its BMC and starts its redundant VMs on the others.
 - Start VMs again when they crash or freeze.
 - Set the order in which VMs start.
 - Keep VMs together, apart, or on certain hosts with rules.
@@ -62,6 +62,7 @@ The first release of Molnheim. This is what it can do.
 - Get a list of what needs attention, and fix many settings with one click.
 - Change the rules it looks for, or write your own.
 - Read sensors, disks, RAID arrays, network ports and clocks of the hosts.
+- Be told when a host is slow to answer, and see which part is slow.
 - Check web pages, ports and certificates in the VMs.
 - See missing patches from SUSE Multi-Linux Manager or Uyuni, and install them.
 - Send events to Rocket.Chat, a webhook, e-mail, syslog, SNMP, or browsers and phones, with quiet hours.
@@ -76,7 +77,7 @@ The first release of Molnheim. This is what it can do.
 - Sign in with a password, two-factor codes, passkeys, LDAP or OpenID Connect.
 - See your own VMs, their last backup and what is left of your quota on the dashboard.
 - Read who changed what, when and from where.
-- Use the REST API with personal tokens.
+- Use the REST API with personal tokens, also to put VMs in redundancy groups.
 
 ### The panel
 

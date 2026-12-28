@@ -41,6 +41,7 @@ GROUPS = [
         "host.offline": Event(20, _("Host unreachable"), _("The panel cannot connect to the host."), CRITICAL, True),
         "host.usage": Event(21, _("Host short of CPU, memory or storage"), _("Above the limits of the Settings page's Monitoring tab."), WARNING, True),
         "host.hardware": Event(22, _("Host hardware fault"), _("A disk, a fan, a power supply, a temperature or its sensors."), CRITICAL, True),
+        "host.slow": Event(54, _("Host is slow to answer"), _("Or slow to look up names, twice in a row. Everything the panel does there takes longer."), WARNING, True),
         "host.patches": Event(24, _("Host misses new security patches"), _("As SUSE Multi-Linux Manager or Uyuni tells, when one is connected."), WARNING, True),
         "vm.no_restart": Event(51, _("VM could not start on another host"), _("It is to, but no other host has its disks and networks. Asked every 15 minutes."), WARNING, True),
         "host.bmc": Event(52, _("BMC does not answer"), _("Or refuses the login. Without it the panel cannot make sure that a lost host is off. Asked every half hour."), WARNING, True),

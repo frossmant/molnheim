@@ -11,6 +11,8 @@ RULES = [(re.compile(pattern, re.S), text) for pattern, text in (
     (r"Connected", _("Connected")),
     (r"(?P<metric>CPU|MEMORY|STORAGE) at (?P<value>[\d.]+)% \(threshold (?P<limit>\d+)%\)", _("%(metric)s at %(value)s%% (limit %(limit)s%%)")),
     (r"Hardware alert: (?P<name>.+) (?P<value>-?[\d.]+ \S+) · (?P<state>.+)", _("%(name)s: %(value)s (%(state)s)")),
+    (r"Slow to answer: (?P<value>[\d.]+) s for a small question", _("Slow to answer: %(value)s s for a small question")),
+    (r"Slow name lookup: (?P<value>[\d.]+) s to find its own name", _("Slow name lookup: %(value)s s to find its own name")),
     (r"Disk (?P<name>/dev/.+) reports that it is failing", _("The disk %(name)s reports that it is failing")),
     (r"Disk (?P<name>/dev/.+) has used (?P<value>\d+)% of its life", _("The disk %(name)s has used %(value)s%% of its life")),
     (r"Disk (?P<name>/dev/.+) has (?P<value>\d+)% spare space left", _("The disk %(name)s has %(value)s%% spare space left")),

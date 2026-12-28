@@ -8,7 +8,7 @@
         <div class="small">{{ item.name }} · {{ row.created_at|when }}</div>
     {% elif item.kind == "alarms" %}
         <a class="fw-semibold" href="{% url 'overview' row.compute_id %}">{{ row.compute.name }}</a>
-        <div class="small">{{ item.name }} · {{ row.detail|alarm_words }} · {{ row.opened_at|when }}</div>
+        <div class="small">{{ item.name }} · {{ row.detail|alarm_words }} · {{ row.opened_at|when }}{% if row.category == "slow" %} · <a href="{% url 'compute_diagnostics' row.compute_id %}#speed">{% trans "Find the slow part" %}</a>{% endif %}</div>
     {% elif item.kind == "filling" %}
         <strong>{{ row.name }}</strong> <span class="health-place">{% for host in row.hosts %}{{ host.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</span>
         <div class="small">{{ item.name }} · {% blocktrans count counter=row.left with percent=row.percent %}{{ percent }}% used, full in {{ counter }} day at this pace{% plural %}{{ percent }}% used, full in {{ counter }} days at this pace{% endblocktrans %}</div>

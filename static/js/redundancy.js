@@ -20,7 +20,9 @@
             return [...rows.querySelectorAll('[data-need]')].filter(row => ('off' in row.dataset ? off : on)).filter(row => all ? !('stays' in row.dataset) : row.firstElementChild.checked).reduce((sum, row) => sum + number(row, 'need'), 0);
         };
         const kept = host => needs(host, keeps(), false);  // of those that are off, where they are
-        const room = sides => inside(sides).reduce((sum, host) => sum + Math.max(0, number(host, 'size') - number(host, 'used') - kept(host) - OWN), 0);
+        // other: what the other groups on the host keep there
+        const free = host => Math.max(0, number(host, 'size') - number(host, 'used') - kept(host) - number(host, 'other') - OWN);
+        const room = sides => inside(sides).reduce((sum, host) => sum + free(host), 0);
 
         function verdict(lost, others, into) {
             const box = into?.querySelector('[data-verdict]'), hosts = inside(lost), need = hosts.reduce((sum, host) => sum + needs(host), 0);
@@ -30,12 +32,12 @@
             if (others.length > 1 && need <= room(others.slice(0, 1))) others = others.slice(0, 1);  // the DR site only where the other side is too small
             const there = inside(others);
             if (!hosts.length || !there.length) return;
-            const known = [...hosts, ...there].every(host => host.dataset.size), free = room(others);
+            const known = [...hosts, ...there].every(host => host.dataset.size), left = room(others);
             if (known && !need) return;
-            box.textContent = fill(known ? board.dataset[lost.length > 1 ? need <= free ? 'bothFits' : 'bothShort' : need <= free ? 'fits' : 'short'] : board.dataset.unknown,
-                {other: others.map(side => side.dataset.side.toUpperCase()).join(' + '), need: size(need), free: size(free)});
-            box.classList.toggle('is-fine', known && need <= free);
-            box.classList.toggle('is-short', known && need > free);
+            box.textContent = fill(known ? board.dataset[lost.length > 1 ? need <= left ? 'bothFits' : 'bothShort' : need <= left ? 'fits' : 'short'] : board.dataset.unknown,
+                {other: others.map(side => side.dataset.side.toUpperCase()).join(' + '), need: size(need), free: size(left)});
+            box.classList.toggle('is-fine', known && need <= left);
+            box.classList.toggle('is-short', known && need > left);
         }
         function one() {  // of a group without sides any host may be lost
             const box = a.querySelector('[data-verdict]'), hosts = inside([a]);
@@ -43,7 +45,6 @@
             box.className = 'rg-verdict';
             if (hosts.length < 2) return;
             const known = hosts.every(host => host.dataset.size), all = room([a]);
-            const free = host => Math.max(0, number(host, 'size') - number(host, 'used') - kept(host) - OWN);
             const tight = hosts.filter(host => needs(host) > all - free(host)).map(host => host.querySelector('.rg-host-name').textContent.trim());
             if (known && !hosts.some(needs)) return;
             box.textContent = known ? fill(board.dataset[tight.length ? 'poolShort' : 'poolFits'], {hosts: tight.join(', ')}) : board.dataset.unknown;
@@ -58,6 +59,13 @@
                 verdict([b], [a, ...last], b);
                 if (third()) verdict([a, b], [c], c);
             }
+            const word = board.closest('.rg-card')?.querySelector('[data-room-word]');  // of a group that is folded
+            if (word) {
+                const told = [...board.querySelectorAll('[data-verdict]')].filter(box => box.textContent), short = told.find(box => box.classList.contains('is-short'));
+                const fine = told.length && told.every(box => box.classList.contains('is-fine'));
+                word.textContent = short ? short.textContent : fine ? word.dataset.fine : told[0]?.textContent ?? '';
+                word.className = short ? 'text-warning-emphasis' : fine ? 'text-success-emphasis' : '';
+            }
             for (const row of form?.querySelectorAll('[data-when]') ?? [])
                 row.hidden = pool() || (row.dataset.when === 'third' ? !third() : inside([a]).length < 2 && inside([b]).length < 2);
             const none = form?.querySelector('[data-vms-none]');
@@ -66,6 +74,7 @@
             const placed = new Set(inside([a, b, ...last]).map(host => host.dataset.host)), chosen = form.elements.vms.value === 'chosen';
             for (const rows of list.children) rows.hidden = !placed.has(rows.dataset.of);
             list.hidden = !chosen || !placed.size;
+            form.querySelector('[data-vms-find]')?.classList.toggle('d-none', list.hidden);
             form.querySelector('[data-vms-none]').hidden = !chosen || placed.size > 0;
             form.querySelector('[data-vms-empty]').hidden = !chosen || !placed.size || Boolean(list.querySelector('div:not([hidden]) input:checked'));
             left(last);
@@ -76,7 +85,7 @@
                 const at = board.querySelector(`[data-host="${rows.dataset.of}"]`), side = at?.closest('[data-side]'), told = rows.querySelector('[data-left]');
                 const others = side === a ? [b, ...last] : side === b ? [a, ...last] : [], hosts = pool() ? inside([a]) : inside(others);
                 const known = at && hosts.length > (pool() ? 1 : 0) && [...inside([side]), ...hosts].every(host => host.dataset.size);
-                const own = host => Math.max(0, number(host, 'size') - number(host, 'used') - kept(host) - OWN);
+                const own = free;
                 const more = !known ? null : pool() ? room([a]) - own(at) - needs(at) : room(others) - inside([side]).reduce((sum, host) => sum + needs(host), 0);
                 told.textContent = known ? more > 0 ? fill(told.dataset.left, {size: size(more)}) : told.dataset.full : '';
                 for (const row of rows.querySelectorAll('[data-need]')) {
@@ -88,6 +97,15 @@
         }
         draw();
         if (!loose) continue;
+        const find = form.querySelector('[data-vms-find]');
+        if (find && list.querySelectorAll('label').length > 8) {
+            find.hidden = false;
+            find.addEventListener('input', event => {
+                event.stopPropagation();  // looking for one changes nothing
+                for (const row of list.querySelectorAll('label')) row.hidden = !row.textContent.toLowerCase().includes(find.value.trim().toLowerCase());
+            });
+            find.addEventListener('keydown', event => { if (event.key === 'Enter') event.preventDefault(); });
+        }
 
         let picked = null, held = null;
         const squares = () => pool() ? [loose, a] : [loose, a, b, ...(third() ? [c] : [])];

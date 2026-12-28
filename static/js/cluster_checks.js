@@ -1,7 +1,12 @@
-(() => {
-    const box = document.querySelector('[data-clusters]'), panels = box.querySelectorAll('[data-check]');
-    // one box for all clusters, shown while one of them has something to tell
-    const show = () => { box.hidden = ![...panels].some(panel => panel.dataset.failed || panel.querySelector('details')); };
+// What cannot be used of the storage of clusters, or of the hosts of a list, which stays as it is.
+for (const row of document.querySelectorAll('[data-clusters]')) {
+    const box = row.closest('[data-attention]'), panels = row.querySelectorAll('[data-check]');
+    // one row for all clusters, shown while one of them has something to tell, and the box while it has any
+    const show = () => {
+        if (row.dataset.clusters === 'list') return;
+        row.hidden = ![...panels].some(panel => panel.dataset.failed || panel.querySelector('details'));
+        if (box) box.hidden = row.hidden && !box.dataset.attention;
+    };
     let busy = false;
     async function check(panel) {
         if (panel.dataset.pending || window.sessionEnded) return;
@@ -37,4 +42,4 @@
     refresh();
     setInterval(refresh, 300000);
     document.addEventListener('visibilitychange', refresh);
-})();
+}

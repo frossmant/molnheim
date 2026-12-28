@@ -60,9 +60,10 @@ def host_software(host):
 @require_GET
 def host_qemu(request):
     """The hosts page's table of their QEMU, read from the hosts after the page loads."""
+    from computes.inventory import scoped
     from computes.views import read_hosts
 
-    hosts = sorted(Compute.objects.prefetch_related("tags"), key=lambda h: (h.site_name, h.customer, h.cluster, h.name))
+    hosts = sorted(scoped(request, list(Compute.objects.prefetch_related("tags"))), key=lambda h: (h.site_name, h.customer, h.cluster, h.name))
     read_hosts(hosts)
     for host in hosts:
         host.software = None
@@ -74,7 +75,7 @@ def host_qemu(request):
         peers = [peer for peer in read if peer.placement == host.placement and peer.software["arch"] == host.software["arch"]]
         host.older = host.software["number"] < max(peer.software["number"] for peer in peers)
         host.elsewhere = len({peer.software["emulator"] for peer in peers}) > 1
-    return render(request, "host_qemu.html", {"hosts": hosts})
+    return render(request, "host_qemu.html", {"hosts": hosts, "several": len({host.placement for host in hosts}) > 1})
 
 
 @superuser_only

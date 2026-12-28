@@ -36,5 +36,12 @@
 <div class="card-body pt-2"><h2 class="h6">{% trans "Storage" %}</h2>{% include "computes/capacity_storage.html" %}
 <a class="d-inline-block small mt-3" href="{% url 'interfaces' compute.id %}">{% trans "Network interfaces" %} &rarr;</a></div>
 </div></section></div>
+<section class="card mt-3" id="speed">
+<h2 class="card-header h6">{% trans "How fast it answers" %}</h2><div class="card-body">
+<p class="text-body-secondary">{% trans "Times each part of the way to the host, so that you see which one is slow." %}{% if answered is not None %} {% blocktrans with ms=answered|floatformat:0 %}At the last reading a small question took {{ ms }} ms.{% endblocktrans %}{% endif %}</p>
+{% if starts %}<p{% if starts.0 >= starts_long %} class="text-warning-emphasis"{% endif %}>{% blocktrans count counter=starts.2 with seconds=starts.0|floatformat:0 %}Starting a VM here takes {{ seconds }} s, by the last start.{% plural %}Starting a VM here takes {{ seconds }} s, the middle one of the last {{ counter }} starts.{% endblocktrans %}{% if starts.1 is not None %} {% blocktrans with seconds=starts.1|floatformat:0 %}On the other hosts it takes {{ seconds }} s.{% endblocktrans %}{% endif %}</p>{% endif %}
+{% if speed %}<ul class="list-unstyled speed-parts">{% for part in speed %}<li><span class="vm-state vm-state-{% if part.slow %}warning{% elif part.ms is None %}danger{% else %}success{% endif %}">{{ part.name }}</span><strong>{% if part.late %}{% blocktrans with seconds=part.wait %}more than {{ seconds }} s{% endblocktrans %}{% elif part.ms is None %}{% trans "Failed" %}{% elif part.ms >= 1000 %}{% widthratio part.ms 1000 1 as seconds %}{{ seconds }} s{% else %}{{ part.ms|floatformat:0 }} ms{% endif %}</strong>{% if part.slow %}<p class="small text-warning-emphasis mb-0">{{ part.why }}</p>{% endif %}</li>{% endfor %}</ul>{% endif %}
+<form method="post" action="#speed">{% csrf_token %}<button class="btn btn-sm btn-outline-primary" name="measure" value="1">{% trans "Measure now" %}</button> <span class="small text-body-secondary">{% trans "Takes 15 seconds at most." %}</span></form>
+</div></section>
 {% include "computes/hardware.html" with selected=compute %}
 {% endblock %}

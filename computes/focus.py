@@ -1,5 +1,5 @@
 """Which VMs are redundant: started on another host when they crash or their host is lost (computes.rescue). A redundancy group says so for the VMs on its
-hosts (computes.redundancy): for all, or for those added to it. A crash stops the VMs of the host: they are started again, not kept running. A group
+hosts (computes.redundancy): for all, or for those added to it. A host may be in several groups, each with rules of its own: a VM is in one of them, or in none. A crash stops the VMs of the host: they are started again, not kept running. A group
 that keeps room (computes.spare) wants an equal for every host, another of the group with as many CPUs and as much memory."""
 from typing import NamedTuple
 
@@ -11,7 +11,7 @@ from accounts.rights import in_vm_group
 from logs.audit import audit_vm
 
 from . import spare
-from .failover import behaviour, group_of
+from .failover import behaviour, does, everyone, group_of, groups_of, hosts_in, key
 from .models import Cluster, Compute
 
 SPREAD = 0.02  # of the memory, that two equal hosts may differ by
@@ -68,20 +68,20 @@ def alone(hosts, found):
         other.pk != host.pk and other.pk in found and equal(found[host.pk], found[other.pk]) for other in hosts)]
 
 
-def check(hosts):
-    """Refuses the hosts of a redundancy group that is to keep room, when it cannot."""
+def check(cluster, hosts):
+    """Refuses the hosts of a redundancy group that is to keep room, when it cannot, with what the other groups on these hosts keep."""
     found = sizes(hosts)
     if unknown := [host.name for host in hosts if host.pk not in found]:
         raise ValidationError(_("The memory and CPUs of these hosts are not known, so the room cannot be checked: %(hosts)s") % {"hosts": ", ".join(unknown)})
     if single := alone(hosts, found):
         raise ValidationError(_("To keep room, each host needs another in the group with the same memory and CPUs. These have none: %(hosts)s") % {
             "hosts": ", ".join(f"{host.name} ({size(found[host.pk])})" for host in single)})
-    lacking = spare.lacking(hosts)
+    lacking = spare.lacking(next(team for team in spare.rooms(cluster, members(cluster)) if hosts[0] in team))
     if lacking is None:
         raise ValidationError(_("To keep room, all hosts of the group must answer, so that it can be checked."))
     if lacking:
         raise ValidationError(_("There is no room for the VMs of these hosts on the others if one is lost: %(hosts)s. Add fewer VMs to the group, or choose “As far as there is room”.") % {
-            "hosts": ", ".join(host.name for host in lacking)})
+            "hosts": ", ".join(host.name for host in lacking)}, code="room")
 
 
 def size(measure):
@@ -96,10 +96,13 @@ def unequal():
     """[{host, size}] for the Health page: hosts of a group that keeps room which no other of it equals, as when one was changed."""
     rows = []
     for cluster in Cluster.objects.exclude(redundancy=[]):
-        for hosts in spare.rooms(cluster, members(cluster)):
+        fleet, single = members(cluster), {}
+        for group in cluster.redundancy if any(group.get("room") for group in cluster.redundancy) else ():
+            hosts = [host for host in fleet if group.get("room") and host.pk in hosts_in(group)]
             found = measured(hosts)
             if len(found) == len(hosts):  # one not read yet may be the equal
-                rows += [{"host": host, "size": size(found[host.pk])} for host in alone(hosts, found)]
+                single |= {host.pk: {"host": host, "size": size(found[host.pk])} for host in alone(hosts, found)}
+        rows += single.values()
     return rows
 
 
@@ -120,17 +123,16 @@ def told(name, value):
 
 
 def beside(host):
-    """The other hosts of its redundancy group."""
+    """The other hosts of its redundancy groups."""
     cluster = Cluster.of(host)
-    group = group_of(cluster, host.pk)
-    pks = {pk for side in group["sides"] for pk in side["hosts"]} - {host.pk} if group else set()
+    pks = set().union(*map(hosts_in, groups_of(cluster, host.pk))) - {host.pk}
     return [other for other in members(cluster) if other.pk in pks] if pks else []
 
 
 def keeps_room(hosts):
     """Whether these hosts, all of one cluster, are in groups that keep room."""
     cluster = Cluster.of(hosts[0])
-    return bool(cluster) and all((group_of(cluster, host.pk) or {}).get("room") for host in hosts)
+    return bool(cluster) and all(any(group.get("room") for group in groups_of(cluster, host.pk)) for host in hosts)
 
 
 class Answer(NamedTuple):
@@ -139,37 +141,47 @@ class Answer(NamedTuple):
     crash: str  # Cluster.CRASHES; empty: it is left off
     tag: str = ""  # or VM group, of the rule that says whether it is on
     outside: bool = False  # it was added to a redundancy group that its host is not in
+    group: str = ""  # the key of the redundancy group it is in, when it is on
+    hang: str = ""  # Cluster.HANGS: what is done when it is frozen
 
 
 def answers(hosts, cluster=None):
     """{VM: Answer} for the VMs of these hosts, all of one cluster: what the VM itself says, else the first rule for one of its tags or its VM group, else the redundancy group
-    of its host. On a host in no group none is redundant."""
+    of its host that has all VMs. On a host in no group none is redundant."""
     from instances.models import Instance
 
     cluster = cluster or (Cluster.of(hosts[0]) if hosts else None)
     if cluster is None:
         return {}
-    rules, found, as_group = list(cluster.restart_rules.select_related("tag")), {}, {host.pk: behaviour(cluster, host.pk) for host in hosts if group_of(cluster, host.pk)}
+    rules, found, on_host = list(cluster.restart_rules.select_related("tag")), {}, {host.pk: groups_of(cluster, host.pk) for host in hosts}
+    others = {host.pk: behaviour(cluster, host.pk) for host in hosts}
     tags = {}
     if rules:
         for vm, tag in Instance.tags.through.objects.filter(instance__compute__in=hosts, tag__in=[rule.tag_id for rule in rules]).values_list("instance", "tag"):
             tags.setdefault(vm, set()).add(tag)
     for pk, host, own, crash, home, pinned, place in Instance.objects.filter(compute__in=hosts, is_template=False).values_list(
             "pk", "compute", "remote_restart", "on_crash", "redundancy_group", "pinned", "vm_group"):
-        group = as_group.get(host)
-        outside = own is not False and bool(home) and home != (group.id if group else "")
+        groups = {key(group): group for group in on_host.get(host, ())}
+        outside = own is not False and bool(home) and home not in groups
         if outside:
             own = None  # here it is as any other
         mine = [rule for rule in rules if rule.tag_id in tags.get(pk, ()) or any(one == cluster.pk and in_vm_group(place, path) for one, path in rule.vm_groups)]
         said = next((rule for rule in mine if rule.restart is not None), None) if own is None else None
         wanted = own if own is not None else said.restart if said else None
-        on, stays = bool(group) and (group.everyone if wanted is None else wanted), pinned or any(rule.pinned for rule in mine)
+        if wanted is None:
+            group = everyone(groups.values())
+        elif not wanted:
+            group = None
+        else:
+            group = groups.get(home if own else said.group) or group_of(cluster, host)
+        on, stays = group is not None, pinned or any(rule.pinned for rule in mine)
+        acts = does(cluster, group) if on else others[host]
         crash = crash or next((rule.on_crash for rule in mine if rule.on_crash), "")
         said_so = bool(crash)
-        crash = crash or (group or cluster).on_crash
+        crash = crash or acts.on_crash
         if not on:  # it is not to go anywhere
-            crash = Cluster.HERE if said_so or (group or cluster).crash_others else ""
-        found[pk] = Answer(on, stays, crash, said.name if said else "", outside)
+            crash = Cluster.HERE if said_so or acts.crash_others else ""
+        found[pk] = Answer(on, stays, crash, said.name if said else "", outside, key(group) if on else "", acts.on_hang)
     return found
 
 
@@ -182,6 +194,13 @@ def _of(hosts, test):
 def restarted(hosts):
     """The VMs of these hosts, all of one cluster, that are started on another host when their host is lost."""
     return _of(hosts, lambda answer: answer.on)
+
+
+def roomy(hosts):
+    """The keys of the redundant VMs of these hosts, all of one cluster, whose group keeps room: when a host is lost, theirs is not for others."""
+    cluster = Cluster.of(hosts[0]) if hosts else None
+    groups = {key(group) for group in cluster.redundancy if group.get("room")} if cluster else set()
+    return {pk for pk, answer in answers(hosts, cluster).items() if answer.group in groups} if groups else set()
 
 
 def crashing(cluster, hosts):
@@ -229,16 +248,20 @@ def homes():
         hosts = members(cluster)
         said = answers(hosts, cluster)
         for group in cluster.redundancy:
-            pks = {pk for side in group["sides"] for pk in side["hosts"]}
-            inside = [pk for pk, _host in _rows([host for host in hosts if host.pk in pks]) if pk in said and said[pk].on and pk not in elsewhere]
+            pks = hosts_in(group)
+            inside = [pk for pk, answer in said.items() if answer.group == key(group) and pk not in elsewhere]
             found |= dict.fromkeys(inside, pks) | {pk: pks for pk, home in elsewhere.items() if home == group.get("id")}
     return found
 
 
-def _rows(hosts):
-    from instances.models import Instance
-
-    return Instance.objects.filter(compute__in=hosts, is_template=False).values_list("pk", "compute")
+def rests():
+    """{VM: the hosts of its redundancy group that stand by for it}: it runs on the others while these do. Such a host may run the VMs of another group."""
+    found = {}
+    for cluster in Cluster.objects.exclude(redundancy=[]):
+        idle = {key(group): {pk for side in group["sides"][1 if group["mode"] == "standby" else 2:] for pk in side["hosts"]} for group in cluster.redundancy}
+        if any(idle.values()):
+            found |= {pk: idle[answer.group] for pk, answer in answers(members(cluster), cluster).items() if answer.group and idle[answer.group]}
+    return found
 
 
 def own_answers(data, vm):
@@ -262,16 +285,35 @@ def own_answers(data, vm):
     return found
 
 
+def picked(cluster, host, choice):
+    """The key of the redundancy group on the host that a form chose for a VM, or None: "yes", or True, is that of its host, else a group's own key."""
+    groups = groups_of(cluster, host)
+    if choice in ("yes", True):
+        return key(group_of(cluster, host)) if groups else None
+    return next((choice for group in groups if key(group) == choice), None) if choice else None
+
+
 def start_as(vm, choice):
-    """A new VM is in the redundancy group of its host, "yes", or not, "no"; without a choice it is as the group does."""
-    group = group_of(Cluster.of(vm.compute), vm.compute_id)
-    if not group or choice not in ("yes", "no"):
+    """A new VM is in a redundancy group of its host, "yes" or the key of one, or in none, "no"; without a choice it is as the group does that has all."""
+    cluster = Cluster.of(vm.compute)
+    groups, home = groups_of(cluster, vm.compute_id), picked(cluster, vm.compute_id, choice)
+    if choice == "no" and groups:
+        wanted, home = False if everyone(groups) else None, ""
+    elif home:
+        wanted = None if everyone(groups) and key(everyone(groups)) == home else True
+        home = home if wanted else ""
+    else:
         return
-    wanted = (None if choice == "yes" else False) if group.get("everyone") else True if choice == "yes" else None
-    home = group.get("id", "") if wanted else ""
     if vm.remote_restart is not wanted or vm.redundancy_group != home:
         type(vm).objects.filter(pk=vm.pk).update(remote_restart=wanted, redundancy_group=home)
         vm.remote_restart, vm.redundancy_group = wanted, home
+
+
+def chosen(value):
+    """(whether the VM is redundant, a value of CHOICES; the key of the group, or empty) of what a form sent: a key of CHOICES, or "in-" and a group's; None when neither."""
+    if value and value.startswith("in-") and named(value[3:])[1]:
+        return True, value[3:]
+    return (CHOICES[value], "") if value in CHOICES else None
 
 
 def pin(request, vms, pinned):
@@ -283,17 +325,23 @@ def pin(request, vms, pinned):
     return len(changed)
 
 
-def set_restart(request, vms, wanted, **more):
-    """Whether these VMs are started on another host, a value of CHOICES; more: their failover_host_id, on_crash and pinned. How many it changed. Raises
-    ValidationError when a group that keeps room has none for them."""
-    here = {host.pk: (group_of(Cluster.of(host), host.pk) or {}).get("id", "") for host in {vm.compute for vm in vms}}
-    homes_ = {pk: key if wanted else "" for pk, key in here.items()}
-    values = {vm.pk: {"remote_restart": wanted, "redundancy_group": homes_[vm.compute_id] if wanted is not None or vm.redundancy_group != here[vm.compute_id] else vm.redundancy_group, **more} for vm in vms}
+def set_restart(request, vms, wanted, group="", **more):
+    """Whether these VMs are started on another host, a value of CHOICES, and in which redundancy group: its key, else that of their host; more: their
+    failover_host_id, on_crash and pinned. How many it changed. Raises ValidationError when a group that keeps room has none for them."""
+    homes_, open_, here = {}, {}, {}
+    for host in {vm.compute for vm in vms}:
+        cluster, groups = Cluster.of(host), groups_of(Cluster.of(host), host.pk)
+        here[host.pk], homes_[host.pk] = {key(one) for one in groups}, (picked(cluster, host.pk, group or True) or "") if wanted else ""
+        open_[host.pk] = key(everyone(groups)) if everyone(groups) else ""
+        if group and wanted and not homes_[host.pk]:
+            raise ValidationError(_("%(host)s is not in that redundancy group.") % {"host": host.name})
+    # what a VM in the group that has all remembers of it stays
+    values = {vm.pk: {"remote_restart": wanted, "redundancy_group": vm.redundancy_group if wanted is None and vm.remote_restart is None and vm.redundancy_group in here[vm.compute_id] else homes_[vm.compute_id], **more} for vm in vms}
     changed = [vm for vm in vms if any(getattr(vm, name) != value for name, value in values[vm.pk].items())]
     clusters, seen = {Cluster.of(host) for host in {vm.compute for vm in changed}} - {None}, set()
     for host in {vm.compute for vm in changed} if wanted is not False else ():
         hosts = spare.kept(host)
-        if host.pk in seen or not hosts or wanted is None and not behaviour(Cluster.of(host), host.pk).everyone:
+        if host.pk in seen or not hosts:
             continue
         seen |= {other.pk for other in hosts}
         found, mine = spare.read(hosts), [vm for vm in changed if vm.compute in hosts]
@@ -302,13 +350,14 @@ def set_restart(request, vms, wanted, **more):
         rules = spare.Rules(hosts)
         if spare.short(*found, rules):
             continue  # it is not kept now either
-        rules.stay -= {vm.uuid for vm in mine}
+        for vm in mine:
+            rules.put([vm.uuid], homes_[vm.compute_id] if wanted else open_[vm.compute_id])
         if "failover_host_id" in more:
             rules.own |= {vm.uuid: more["failover_host_id"] or vm.compute_id for vm in mine}
         if spare.short(*found, rules):
             raise ValidationError(_("The redundancy group keeps room for its VMs, and has none on the other hosts for: %(vms)s") % {"vms": ", ".join(sorted(vm.name for vm in mine))})
     for vm in changed:
-        said = AUDITED[wanted]
+        said = AUDITED[wanted] + (f", in {named(values[vm.pk]['redundancy_group'])[1]['name']}" if wanted and values[vm.pk]["redundancy_group"] and named(values[vm.pk]["redundancy_group"])[1] else "")
         if more.get("failover_host_id"):
             said += f", on {Compute.objects.get(pk=more['failover_host_id']).name}"
         if more.get("on_crash"):

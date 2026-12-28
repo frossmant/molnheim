@@ -784,6 +784,52 @@ class BrowserTests(StaticLiveServerTestCase):
             self.assertEqual(page.problems, [])
             Cluster.objects.update(redundancy=[], failover={})
 
+    def test_a_vm_is_added_to_a_group_and_taken_out_again(self):
+        other = Compute.objects.create(name="kvm02", hostname="localhost", type=CONN_SOCKET, login="", customer="Example", datacenter="Site", cluster="Main")
+        Cluster.objects.filter(name="Main").update(redundancy=[
+            {"id": name.lower(), "name": name, "mode": "spread", "same": False, "both": False, "everyone": False, "room": name == "Main",
+             "sides": [{"hosts": [self.host.pk]}, {"hosts": [other.pk]}], "behaviour": {}} for name in ("Main", "Critical")])
+        page = self.open("light")
+        page.goto(self.live_server_url + reverse("availability") + "?customer=Example&site=Site&cluster=Main")
+        self.assertEqual(page.locator(".rg-card[data-group] .rg-toggle").count(), 2)
+        page.locator("a[href*='only=vms'][href*='Critical']").first.click()
+        frame = page.frame_locator(PANEL)
+        frame.locator(f"input[name=vm][value='{self.vm.pk}']").check()
+        with page.expect_navigation():
+            frame.locator(".host-form-foot .btn-primary").click()
+        self.vm.refresh_from_db()
+        self.assertEqual((self.vm.remote_restart, self.vm.redundancy_group), (True, "critical"))
+        self.assertFalse(page.locator("form[action*='leave'] button").is_visible())  # of several groups each is one line
+        page.locator("[data-group=critical] .rg-toggle").click()
+        page.locator("form[action*='leave'] button").click()
+        with page.expect_navigation():
+            page.locator(".modal.show .modal-footer .btn:not([data-bs-dismiss])").click()
+        self.vm.refresh_from_db()
+        self.assertNotEqual(self.vm.remote_restart, True)
+        def drag(what, onto):
+            """As a hand does it: the pointer passes over the target before it lets go, which is where it stood when the pointer came."""
+            what.hover()
+            page.mouse.down()
+            for _time in range(3):
+                onto.hover(force=True)
+            page.wait_for_selector(".rg-card.is-over")
+            page.mouse.up()
+
+        page.set_viewport_size({"width": 1300, "height": 2600})  # nothing scrolls beneath the pointer
+        # dragged from none to a group, and to another
+        with page.expect_navigation():
+            drag(page.locator("#no-group [data-vm] span").first, page.locator("[data-group=critical] .rg-toggle"))
+        self.vm.refresh_from_db()
+        self.assertEqual(self.vm.redundancy_group, "critical")
+        self.assertEqual(page.locator("[data-group=critical] .rg-toggle").get_attribute("aria-expanded"), "true")  # as it was before
+        with page.expect_navigation():
+            drag(page.locator("[data-group=critical] [data-vm] span").first, page.locator("[data-group=main] .rg-toggle"))
+        self.vm.refresh_from_db()
+        self.assertEqual(self.vm.redundancy_group, "critical")  # refused: that one keeps room, and there is none
+        self.assertIn("keeps room", page.inner_text("body"))
+        self.assertEqual({key: value for key, value in page.evaluate(CHECK).items() if value}, {})
+        self.assertEqual(page.problems, [])
+
     def test_a_panel_that_is_done_leads_the_page_beneath_on(self):
         from playwright.sync_api import Error as PlaywrightError
 

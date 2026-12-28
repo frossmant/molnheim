@@ -14,7 +14,7 @@ from admin.decorators import superuser_only
 from appsettings.settings import app_settings
 from computes import focus, spare
 from computes import inventory as fleet_tree
-from computes.failover import group_of
+from computes.failover import everyone, groups_of, key as group_key
 from computes.forms import TagsForm
 from computes.models import Cluster, Compute, Tag
 from computes.validators import validate_hostname, validate_login
@@ -638,7 +638,8 @@ def _instance_page(request, pk, instance, compute, restart_context=None):
     answer = focus.answers([compute]).get(instance.pk) if request.user.is_superuser else None
     follows = bool(answer) and answer.on
     # the redundancy group it is in, or was added to
-    home = focus.named(instance.redundancy_group)[1] if answer and answer.outside else group_of(Cluster.of(compute), compute.pk) if follows else None
+    home = focus.named(answer.group if follows else instance.redundancy_group if answer and answer.outside else "")[1]
+    groups = groups_of(Cluster.of(compute), compute.pk) if request.user.is_superuser else []
     restart_state = restart_copy.state(instance) if request.user.is_superuser and not instance.is_template and follows else []
     return render(request, "instance.html", {
         "home_name": home["name"] if home else "", "home_hosts": {pk for side in home["sides"] for pk in side["hosts"]} if home else set(),
@@ -665,7 +666,7 @@ def _instance_page(request, pk, instance, compute, restart_context=None):
         "userinstances": userinstances,
         "can_see_details": "details" in rights,
         # the notifications under the overview's meters (instances/notifications.html)
-        "beside": focus.beside(compute) if request.user.is_superuser else [], "crashes": Cluster.CRASHES, "group": group_of(Cluster.of(compute), compute.pk) if request.user.is_superuser else None,
+        "beside": focus.beside(compute) if request.user.is_superuser else [], "crashes": Cluster.CRASHES, "groups": [(group_key(group), group["name"]) for group in groups], "open_group": everyone(groups), "in_group": answer.group if answer and instance.remote_restart and not answer.outside else "",
         "restart_answer": answer, "restart_state": restart_state, "restart_gaps": [text for good, text in restart_state if good is False],
         "service_checks": instance.service_checks.all(),
         "notice_count": len(recommendations) + bool(agent_issue) + show_snapshot_warning
@@ -1444,13 +1445,13 @@ def set_remote_restart(request, pk):
         else:
             focus.pin(request, [instance], more.get("pinned", instance.pinned))
             Instance.objects.filter(pk=instance.pk).update(on_crash=more.get("on_crash", instance.on_crash))
-    elif choice not in focus.CHOICES or instance.is_template:
+    elif (wanted := focus.chosen(choice)) is None or instance.is_template:
         messages.error(request, _("Choose what happens to the VM when it crashes or its host is lost."))
-    elif choice == "on" and not focus.beside(instance.compute):
+    elif wanted[0] and not focus.beside(instance.compute):
         messages.error(request, _("Its host is in no redundancy group. Make one, or add the host to one, on the Availability page of its cluster."))
     else:
         try:
-            focus.set_restart(request, [instance], focus.CHOICES[choice], **focus.own_answers(request.POST, instance))
+            focus.set_restart(request, [instance], wanted[0], group=wanted[1], **focus.own_answers(request.POST, instance))
         except ValidationError as error:
             messages.error(request, " ".join(error.messages))
     return _back(request, pk, "options")

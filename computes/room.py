@@ -9,13 +9,14 @@ from django.views.decorators.http import require_GET
 from admin.decorators import superuser_only
 
 from . import focus, pool, spare
-from .failover import group_of
+from .failover import groups_of, key
 from .models import Cluster, Compute
 
 
 def left(host):
-    """[{host, group, size, used, yes, no, kept}] of the host, first, and of the others of its cluster that take VMs. In KiB: yes and no are the most that a new VM
-    in the redundancy group and one outside it may take, kept what its group keeps free there. group is "" where no room is kept: then a VM may take more."""
+    """[{host, group, size, used, inside, no, kept}] of the host, first, and of the others of its cluster that take VMs. In KiB: inside is the most that a new VM may take
+    in each redundancy group that keeps room, {its key: KiB} and "yes" for the one that a VM is in without choosing; no the same of any other VM; kept what
+    these groups keep free there. group names them, and is "" where no room is kept: then a VM may take more."""
     from .redundancy import standing_by
 
     cluster = Cluster.of(host)
@@ -24,19 +25,22 @@ def left(host):
         if other.maintenance or other.read_only or other.off_since:
             continue
         hosts = spare.kept(other)
-        key = tuple(sorted(one.pk for one in hosts)) or (other.pk,)
-        if key not in seen:
-            seen[key] = spare.read(hosts or [other])
-            if seen[key] and hosts:
-                spare.promised(seen[key][1], cluster.reserved, "", time.time())
-        if (found := seen[key]) is None:
+        team = tuple(sorted(one.pk for one in hosts)) or (other.pk,)
+        if team not in seen:
+            seen[team] = spare.read(hosts or [other])
+            if seen[team] and hosts:
+                spare.promised(seen[team][1], cluster.reserved, "", time.time())
+        if (found := seen[team]) is None:
             continue
         size, used = found[0][other.pk], sum(found[1][other.pk].values())
         free = max(0, size - spare.own(cluster) - used)
-        row = {"host": other.pk, "name": other.name, "group": "", "size": size, "used": used, "yes": free, "no": free, "kept": 0}
+        row = {"host": other.pk, "name": other.name, "group": "", "size": size, "used": used, "inside": {}, "no": free, "kept": 0}
         if hosts:
             rules = spare.Rules(hosts)
-            row.update(group=group_of(cluster, other.pk)["name"], **{key: spare.largest(found, rules, other.pk, key == "yes") for key in ("yes", "no")})
+            keeping = [group for group in groups_of(cluster, other.pk) if group.get("room")]
+            row.update(group=", ".join(group["name"] for group in keeping), inside={key(group): spare.largest(found, rules, other.pk, key(group)) for group in keeping}, no=spare.largest(found, rules, other.pk))
+            if (usual := focus.picked(cluster, other.pk, "yes")) in row["inside"]:
+                row["inside"]["yes"] = row["inside"][usual]
             row["kept"] = free - row["no"]
         account = cluster.account if cluster else {"mode": pool.TELL, "cpu": 0}
         row["strict"], row["cpus"] = account["mode"] != pool.TELL, None

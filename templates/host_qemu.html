@@ -3,7 +3,7 @@
 <thead><tr><th>{% trans "Host" %}</th><th>QEMU</th><th>libvirt</th><th>{% trans "Newest machine type" %}</th><th>{% trans "Emulator" %}</th></tr></thead>
 <tbody>
 {% for host in hosts %}
-    {% ifchanged host.placement %}<tr class="table-active"><th colspan="5"><i class="bi bi-diagram-3"></i> {{ host.placement }}</th></tr>{% endifchanged %}
+    {% if several %}{% ifchanged host.placement %}<tr class="table-active"><th colspan="5"><i class="bi bi-diagram-3"></i> {{ host.placement }}</th></tr>{% endifchanged %}{% endif %}
     <tr {% include "health_scope.html" %}>
         <th scope="row"><a href="{% url 'overview' host.pk %}">{{ host.name }}</a></th>
         {% if host.software %}

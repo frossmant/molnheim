@@ -19,7 +19,7 @@ from power.models import StartOrder
 from vmbackups.models import Backup, BackupTargetPool
 
 from . import availability, bmc, drills, focus, lost
-from .failover import Where, behaviour, group_of
+from .failover import Where, behaviour, groups_of
 
 
 def _place(row):
@@ -40,11 +40,11 @@ def _place(row):
 def _hosts(cluster, members, answers, where, vms):
     by_pk = {host.pk: host for host in members}
     for host in members:
-        group = group_of(cluster, host.pk)
-        host.group_name = group["name"] if group else ""
-        host.takers = sorted(by_pk[pk].name for pk in where.near[host.pk])
-        host.minutes = behaviour(cluster, host.pk).lost_after if group else 0
-        host.by_itself = bool(group and host.takers) and not bmc.trouble(host)
+        groups = groups_of(cluster, host.pk)
+        host.group_name = ", ".join(group["name"] for group in groups)
+        host.takers = sorted(by_pk[pk].name for pk in where.takers(host.pk))
+        host.minutes = behaviour(cluster, host.pk).lost_after if groups else 0
+        host.by_itself = bool(groups and host.takers) and not bmc.trouble(host)
         host.guests = [vm for vm in vms if vm.compute_id == host.pk]
         host.ups_names = ", ".join(ups.name for ups in host.upses.all())
         host.address = host.hostname.rsplit("@", 1)[-1]
@@ -67,7 +67,7 @@ def told(cluster, panel=None):
     """What the plan of the cluster says. panel: the address of the panel; None: as its settings know it."""
     members = focus.members(cluster)
     vms = list(Instance.objects.filter(compute__in=members, is_template=False).select_related("compute").order_by("name"))
-    places, where = dict(StartOrder.objects.filter(instance__in=vms).values_list("instance", "place")), Where(members, cluster.failover)
+    places, where = dict(StartOrder.objects.filter(instance__in=vms).values_list("instance", "place")), Where(members, cluster)
     newest = {}
     for backup in Backup.objects.filter(instance__in=vms, state=Backup.READY, copy_of=None, damage=[]).select_related("target").order_by("created_at", "pk"):
         newest[backup.instance_id] = backup

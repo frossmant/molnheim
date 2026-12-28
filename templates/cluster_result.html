@@ -2,7 +2,7 @@
 <div data-cluster-result>
 {% if warnings %}
 <details class="text-break">
-<summary>{{ host.placement }} <span class="badge text-bg-warning">{{ warnings|length }}</span></summary>
+<summary>{% if request.GET.alone %}{% trans "Show them" %}{% else %}{{ host.placement }}{% endif %} <span class="badge text-bg-warning">{{ warnings|length }}</span></summary>
 <ul class="mt-1 mb-2">
 {% for member, item, detail in warnings %}
 <li><a class="alert-link" href="{% url 'storages' member.pk %}">{{ member.name }}</a> · {{ item }} · <code>{{ detail }}</code></li>

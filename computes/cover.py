@@ -24,7 +24,7 @@ from operations.utils import words
 from power.models import StartOrder
 
 from . import availability, bmc, focus
-from .failover import group_of
+from .failover import group_of, key
 from .models import Cluster, Compute
 
 GOOD, LOOK, BAD, NONE = "good", "look", "bad", "none"
@@ -122,10 +122,10 @@ def rows(vms, cluster):
     standing, answers = availability.standing(vms), focus.answers(list({vm.compute_id: vm.compute for vm in vms}.values()), cluster)
     runs = _last_runs([pk for pk, row in latest.items() if backups.get(pk) and (row.overdue or not row.point)])
     order = {row.instance_id: row for row in StartOrder.objects.filter(instance__in=keys)}
-    homes = {host.pk: group["name"] for host in {vm.compute for vm in vms} if (group := group_of(cluster, host.pk))}
+    names = {key(group): group["name"] for group in cluster.redundancy}
     for vm in vms:
         stands, place = standing.get(vm.pk), order.get(vm.pk)
-        home = homes.get(vm.compute_id, "")
+        home = names.get(answers[vm.pk].group, "") if vm.pk in answers else ""
         redundant = {availability.READY: (GOOD, home), availability.LOOK: (LOOK, _("It would not start on another host now.")),
                      availability.STAYS: (NONE, "")}.get(stands, (NONE, ""))
         vm.cover = {

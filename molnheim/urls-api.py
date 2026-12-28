@@ -3,6 +3,7 @@ from django.urls import include, path
 from accounts import devices
 from rest_framework_nested import routers
 
+from computes.api.redundancy import RedundancyViewSet
 from computes.api.viewsets import ComputeArchitecturesView, ComputeViewSet
 from networks.api.viewsets import NetworkViewSet
 from interfaces.api.viewsets import InterfaceViewSet
@@ -23,6 +24,7 @@ router.register(r'flavor', FlavorViewSet, basename='instance-flavor')
 router.register(r'instances', InstancesViewSet, basename='instance')
 router.register(r'operations', OperationViewSet, basename='operation')
 router.register(r'backups', BackupViewSet, basename='backup')
+router.register(r'redundancy', RedundancyViewSet, basename='redundancy')
 
 compute_router = routers.NestedSimpleRouter(router, r'computes', lookup='compute', use_regex_path=False)
 compute_router.register(r'instances', InstanceViewSet, basename='compute-instance')

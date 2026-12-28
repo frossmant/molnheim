@@ -128,7 +128,7 @@ def bulk_restart(request):
     if names := [vm.name for vm in vms if vm.compute_id in alone]:
         messages.error(request, _("The hosts of these VMs are in no redundancy group: %(vms)s") % {"vms": ", ".join(sorted(names))})
     try:
-        changed = focus.set_restart(request, [vm for vm in vms if vm.compute_id not in alone], focus.CHOICES[choice])
+        changed = focus.set_restart(request, [vm for vm in vms if vm.compute_id not in alone], focus.CHOICES[choice], group=request.POST.get("redundancy_group", "")[:12] if on else "")
     except ValidationError as error:
         messages.error(request, " ".join(error.messages))
         return _back_to_list(request)

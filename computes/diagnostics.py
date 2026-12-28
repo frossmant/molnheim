@@ -31,15 +31,17 @@ def hint(error):
     return _("Check host reachability and the libvirt service.")
 
 
+def ssh_args(host):
+    """The noninteractive ssh to a configured compute, without a command."""
+    validate_hostname(host.hostname)
+    validate_login(host.login)
+    return ["ssh", "-T", "-o", "BatchMode=yes", "-o", "StrictHostKeyChecking=yes", "-o", "ConnectTimeout=5", *(["-l", host.login] if host.login else []), host.hostname]
+
+
 def system_info(host):
     """One bounded, noninteractive SSH request to a configured compute."""
     try:
-        validate_hostname(host.hostname)
-        validate_login(host.login)
-        args = ["ssh", "-T", "-o", "BatchMode=yes", "-o", "StrictHostKeyChecking=yes", "-o", "ConnectTimeout=5"]
-        if host.login:
-            args += ["-l", host.login]
-        result = subprocess.run(args + [host.hostname, "uname -r && cat /proc/uptime && ip -brief address"],
+        result = subprocess.run([*ssh_args(host), "uname -r && cat /proc/uptime && ip -brief address"],
                                 stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=9)
         if result.returncode:
             return {"error": hint(result.stderr)}

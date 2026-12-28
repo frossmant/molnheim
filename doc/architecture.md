@@ -84,4 +84,4 @@ Long operations (create, clone, migrate and delete VMs, bulk power, move disks, 
 `/api/v1/`, used as [REST API](api.md) describes:
 
 - `computes/`, and per compute `instances/`, `instances/create/<arch>/<machine>/`, `networks/`, `interfaces/`, `storages/` (with `volumes/`), `archs/`
-- `instances/`, `flavor/`, `migrate/`, `operations/`, `backups/`
+- `instances/`, `flavor/`, `migrate/`, `operations/`, `backups/`, `redundancy/`

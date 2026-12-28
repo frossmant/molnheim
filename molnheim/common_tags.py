@@ -328,9 +328,23 @@ def share_left(instance, part):
 
 @register.inclusion_tag("redundancy_choice.html")
 def redundancy_choice(compute, chosen=""):
-    """Whether a VM made on the host is in its redundancy group (computes.focus.start_as); nothing when the host is in none."""
-    from computes.failover import group_of
+    """In which redundancy group of its host a VM is that is made there (computes.focus.start_as); nothing when the host is in none."""
+    from computes.failover import everyone, group_of, groups_of, key
     from computes.models import Cluster
 
-    group = group_of(Cluster.of(compute), compute.pk)
-    return {"group": group, "yes": chosen == "yes" or chosen != "no" and bool(group) and bool(group.get("everyone"))}
+    cluster = Cluster.of(compute)
+    groups, usual = groups_of(cluster, compute.pk), group_of(cluster, compute.pk)
+    rows = [("yes" if group is usual else key(group), group["name"]) for group in groups]
+    return {"groups": rows, "room": any(group.get("room") for group in groups), "chosen": chosen if chosen in {value for value, _name in rows} else "no" if chosen == "no" or not everyone(groups) else "yes"}
+
+
+@register.simple_tag
+def redundancy_groups():
+    """[(the key of a redundancy group, its name and cluster)] where a host is in more than one, so that one has to be chosen; else nothing."""
+    from computes.failover import groups_of, hosts_in, key
+    from computes.models import Cluster
+
+    clusters = list(Cluster.objects.exclude(redundancy=[]))
+    if not any(len(groups_of(cluster, pk)) > 1 for cluster in clusters for group in cluster.redundancy for pk in hosts_in(group)):
+        return []
+    return [(key(group), f"{group['name']} · {cluster.name}" if len(clusters) > 1 else group["name"]) for cluster in clusters for group in cluster.redundancy]

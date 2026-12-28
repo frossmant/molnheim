@@ -64,7 +64,7 @@
                 <thead>
                     <tr>
                         {% for label, query, direction in headers %}
-                        <th scope="col" class="text-nowrap{% if not forloop.first and not forloop.last %} d-none d-md-table-cell{% endif %}"{% if direction %} aria-sort="{{ direction }}" data-sort-method="none"{% endif %}>
+                        <th scope="col" class="text-nowrap{% if forloop.last %} text-end text-md-start{% elif not forloop.first %} d-none d-md-table-cell{% endif %}"{% if direction %} aria-sort="{{ direction }}" data-sort-method="none"{% endif %}>
                             <a class="text-body text-decoration-none" href="?{{ query }}">{{ label }} {% if direction == 'ascending' %}↑{% elif direction %}↓{% else %}<span class="text-body-secondary">↕</span>{% endif %}</a>
                         </th>
                         {% endfor %}
@@ -101,7 +101,7 @@
                             {% if request.user.is_superuser %}<td class="d-none d-md-table-cell">{{ row.username }}</td>{% endif %}
                             <td class="small d-none d-md-table-cell">{{ op.created_at|when }}</td>
                             <td class="small d-none d-md-table-cell">{% if op.started_at %}{{ op.started_at|duration:op.until }}{% else %}—{% endif %}</td>
-                            <td class="text-end">{% include "operations/state_badge.html" with state=op.state %}
+                            <td class="text-end text-md-start">{% include "operations/state_badge.html" with state=op.state %}
                                 {% if op.state == "failed" %}
                                 {% if op.resolution %}<div class="small text-body-secondary">{% trans "Acknowledged" %}</div>
                                 {% else %}<form method="post" action="{% url 'operations:acknowledge' op.pk %}" class="mt-1">{% csrf_token %}

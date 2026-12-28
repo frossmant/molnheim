@@ -30,7 +30,7 @@ from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_POST
 from molnheim.middleware import error_text, panel_form
 from instances.disk_io import live_reading
-from instances.models import HostSample, Instance, LostStart
+from instances.models import HostAlarm, HostSample, Instance, LostStart
 from instances.monitoring import thresholds
 from instances.utils import read_list_rows, vm_states
 from instances.views import vm_list_context
@@ -48,7 +48,7 @@ from vrtManager.storage import wvmStorages
 from computes.forms import HostForm
 from computes.models import ENDPOINT, Compute, Tag
 
-from . import availability, diagnostics, hardware, hostkeys, tools, utils
+from . import availability, diagnostics, hardware, hostkeys, speed, tools, utils
 
 logger = logging.getLogger(__name__)
 
@@ -302,6 +302,12 @@ def computes(request):
             totals["cpus"] += given["cpus"]
             totals["assigned"] += given["assigned"]["all"]
             totals["memory"] += given["memory"]
+    if request.user.is_superuser:
+        open_ = {}
+        for alarm in HostAlarm.objects.filter(resolved_at=None, compute__in=computes).order_by("-opened_at"):
+            open_.setdefault(alarm.compute_id, []).append(alarm)
+        for compute in computes:
+            compute.alarms = open_.get(compute.pk, [])
     if navigation.get("active_cluster"):
         if request.user.is_superuser:
             cluster = Cluster.objects.get(pk=navigation["active_cluster"])
@@ -313,7 +319,7 @@ def computes(request):
 
 def attention(computes):
     """What wants a look, for the box above the hosts; empty when nothing: the
-    computes not answering, their full pools and old snapshots (_read_attention),
+    computes not answering, their new alarms, their full pools and old snapshots (_read_attention),
     the backup jobs that failed and the backups a schedule did not take in the last 7 days
     (not for a host in maintenance: the operator's choice), the backups missing
     or damaged, and the jobs that ended uncertain or wait for over an hour."""
@@ -321,6 +327,7 @@ def attention(computes):
     vms = {(vm.compute_id, vm.name): vm for vm in Instance.objects.filter(compute__in=computes)}
     found = {
         "hosts": [c for c in computes if c.status is not True],
+        "alarms": [alarm for c in computes for alarm in getattr(c, "alarms", ()) if alarm.category != "offline" and alarm.acknowledged_at is None],
         "pools": [(c, pool) for c in computes for pool in (c.attention or {}).get("pools", [])],
         "snapshots": [(c, vms.get((c.pk, s["vm"])), s) for c in computes for s in (c.attention or {}).get("snapshots", [])],
         "failed": Operation.objects.filter(kind="backup.create", state=Operation.FAILED, finished_at__gte=week).count(),
@@ -426,8 +433,12 @@ def overview(request, compute_id):
                 compute.sample = HostSample.objects.filter(compute=compute).order_by("-at").first()
                 context["hardware_enabled"] = True
                 compute.sensors = sensors.arranged(compute, compute.sample)
-            if request.method == "POST":
+            if request.method == "POST" and "measure" not in request.POST:
                 context["system"] = diagnostics.system_info(compute)
+        if request.method == "POST" and "measure" in request.POST:
+            context["speed"] = speed.measure(compute)
+        context.update(starts=speed.starts(compute), starts_long=speed.LONG,
+                       answered=HostSample.objects.filter(compute=compute, answer_ms__isnull=False).order_by("-at").values_list("answer_ms", flat=True).first())
         if not context["connected"]:
             context["hint"] = diagnostics.hint(compute.connection_error)
         return render(request, "computes/diagnostics.html", context)

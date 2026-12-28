@@ -112,6 +112,14 @@ The panel's worker makes the connection, so the address must be reachable from t
 
 **Map** on a cluster's Networking page draws which ports of the hosts carry which networks and VLANs, and which VMs are on them. Point at one to see its paths.
 
+## Hosts that are slow
+
+At each reading the worker times two things on every host: a small question to its libvirt, and how long the host takes to look up its own name. When one is slow twice in a row, **Health → Needs attention** tells, and the event **Host is slow to answer** goes out. An answer is slow from one second, or from 0.3 seconds when it takes five times as long as on the other hosts of the cluster. A lookup is slow from two seconds.
+
+**Find the slow part** there, or **Diagnostics** on the host's page, has **Measure now**. It times each part of the way: the panel looking up the host's address, signing in over SSH, libvirt, and the host looking up its own name. It says what to check for the part that is slow. The page also compares how long VMs take to start here and on the other hosts.
+
+A job's page shows how long each of its steps took, so for a slow start you see whether the check or the host's own part took the time.
+
 ## Prometheus
 
 `/metrics` gives the hosts, VMs, service checks, storage pools, backups, alarms and jobs in Prometheus' text format, from what the worker has read: a scrape asks no host. Make an API token on the profile of a user with **See host health**; only the VMs that user sees are listed.

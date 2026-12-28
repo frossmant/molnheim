@@ -20,7 +20,7 @@ from operations.utils import say
 from vrtManager.instance import agent_command
 from vrtManager.util import OperationError
 
-from .failover import behaviour
+from . import focus
 from .models import Cluster
 
 logger = logging.getLogger(__name__)
@@ -83,6 +83,11 @@ def look(cluster, hosts, crashing, now):
     Cluster.objects.filter(pk=cluster.pk).update(restarts={**held, "pulse": pulse})
 
 
+def _hang(cluster, vm):
+    answer = focus.answers([vm.compute], cluster).get(vm.pk)
+    return answer.hang if answer else Cluster.TELL
+
+
 def _act(cluster, vm, tick):
     """How it is dealt with: "job", started again, or "alert", told of; False while a job works on it."""
     from .rescue import _user
@@ -92,7 +97,7 @@ def _act(cluster, vm, tick):
     user = _user()
     # once in the hour: a VM that freezes again at once is one to look at
     last = Operation.objects.filter(kind="instance.restart_frozen", resource=claims.instance_key(vm.uuid)).order_by("-created_at").first()
-    if behaviour(cluster, vm.compute_id).on_hang == Cluster.RESTART and user and not (last and tick - last.created_at.timestamp() < 3600):
+    if _hang(cluster, vm) == Cluster.RESTART and user and not (last and tick - last.created_at.timestamp() < 3600):
         try:
             jobs.submit("instance.restart_frozen", user, {"instance": vm.pk}, f"frozen-{vm.pk}-{tick}")
         except claims.Busy:

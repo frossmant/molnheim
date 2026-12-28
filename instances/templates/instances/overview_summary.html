@@ -20,7 +20,7 @@
                 <div><dt>{% trans "Memory" %}</dt><dd>{{ instance.cur_memory|mib_size }}</dd></div>
                 <div><dt>{% trans "Disks" %}</dt><dd>{% for disk in instance.disks %}{{ disk.dev }} {{ disk.size|binary_size }}{% if not forloop.last %} · {% endif %}{% empty %}{% trans "None" %}{% endfor %}</dd></div>
                 {% if not instance.is_template %}{% if can_see_details %}<div><dt>{% trans "Last backup" %}</dt><dd>{% if last_backup %}{{ last_backup|when }}{% else %}{% trans "None" %}{% endif %}</dd></div>{% endif %}
-                {% if request.user.is_superuser %}<div><dt>{% trans "Redundancy group" %}</dt><dd>{% if group and restart_answer.on %}<a href="#options">{{ group.name }}</a>{% elif group %}<a href="#options">{% trans "None" %}</a>{% else %}{% trans "None" %}{% endif %}</dd></div>
+                {% if request.user.is_superuser %}<div><dt>{% trans "Redundancy group" %}</dt><dd>{% if restart_answer.on %}<a href="#options">{{ home_name }}</a>{% elif groups %}<a href="#options">{% trans "None" %}</a>{% else %}{% trans "None" %}{% endif %}</dd></div>
 {% endif %}{% endif %}
             </dl>
             </div>

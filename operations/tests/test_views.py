@@ -106,7 +106,7 @@ class JobsPageTestCase(TransactionTestCase):
         detail = reverse("operations:job", args=[child.pk])
         self.client.force_login(self.user)
         response = self.client.get(url)
-        self.assertEqual([text for stamp, text in response.context["phases"]], ["Preparing", "Transferring"])
+        self.assertEqual([row[1] for row in response.context["phases"]], ["Preparing", "Transferring"])
         self.assertNotContains(response, detail)
         self.assertEqual(self.client.post(reverse("operations:retry", args=[child.pk])).status_code, 404)
         self.client.force_login(self.admin)

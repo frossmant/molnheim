@@ -289,7 +289,7 @@ def account(cluster, members):
     """{rows: [{host, memory: {size, own, on, off, kept, free, over}, cpus: {limit, on, off, free, over}, stands, away}], total: the same of the hosts that VMs run on,
     silent: hosts that do not answer}. Memory in KiB."""
     from . import spare
-    from .failover import group_of
+    from .failover import groups_of
     from .redundancy import standing_by
 
     say_, found, waiting, rows = cluster.account, load(members), standing_by(cluster), []
@@ -300,20 +300,20 @@ def account(cluster, members):
             rules = spare.Rules(hosts)
             for host in hosts:
                 free = max(0, taken[0][host.pk] - rules.keep - sum(taken[1][host.pk].values()))
-                kept[host.pk] = free - spare.largest(taken, rules, host.pk, False)
+                kept[host.pk] = free - spare.largest(taken, rules, host.pk)
             # in the sum one after another: what fills one host is no room for the VMs of the next any more
             for host in hosts:
                 if host.pk in waiting:
                     continue
                 free = max(0, taken[0][host.pk] - rules.keep - sum(taken[1][host.pk].values()))
-                most = spare.largest(taken, rules, host.pk, False)
+                most = spare.largest(taken, rules, host.pk)
                 together[host.pk] = free - most
-                rules.stay.add(f"filled-{host.pk}")
+                rules.put([f"filled-{host.pk}"], None)
                 taken[1][host.pk][f"filled-{host.pk}"] = most
     for host in members:
         if host.pk not in found:
             continue
-        row, group = found[host.pk], group_of(cluster, host.pk)
+        row = found[host.pk]
         own = say_["own"] << 20
         on, off = sum(size[0] for size in row["on"].values()), sum(size[0] for size in row["off"].values())
         counted = on + (off if say_["mode"] == ALL else 0)
@@ -321,7 +321,7 @@ def account(cluster, members):
         limit = int(row["cpus"] * say_["cpu"])
         on_cpus, off_cpus = sum(size[1] for size in row["on"].values()), sum(size[1] for size in row["off"].values())
         counted_cpus = on_cpus + (off_cpus if say_["mode"] == ALL else 0)
-        rows.append({"host": host, "group": group["name"] if group else "", "stands": host.pk in waiting, "away": bool(host.maintenance), "vms": len(row["on"]), "resting": len(row["off"]),
+        rows.append({"host": host, "group": ", ".join(group["name"] for group in groups_of(cluster, host.pk)), "stands": host.pk in waiting, "away": bool(host.maintenance), "vms": len(row["on"]), "resting": len(row["off"]),
                      "memory": {"size": row["size"], "own": own, "on": on, "off": off, "kept": min(kept.get(host.pk, 0), max(0, left)), "free": max(0, left - kept.get(host.pk, 0)),
                                 "over": max(0, -left), "all_over": max(0, on + off + own - row["size"])},
                      "cpus": {"cores": row["cpus"], "limit": limit, "on": on_cpus, "off": off_cpus, "free": max(0, limit - counted_cpus), "over": max(0, counted_cpus - limit) if limit else 0}})
@@ -344,6 +344,7 @@ def _gib(kib):
 def conflicts(cluster, members, found=None, gravest=False):
     """[a message] of where more is given away than there is. gravest: only what is so now, for Health, which has findings of its own for the rest."""
     from . import spare
+    from .failover import hosts_in, key
 
     found, told = found or account(cluster, members), []
     for row in found["rows"]:
@@ -357,13 +358,15 @@ def conflicts(cluster, members, found=None, gravest=False):
     if gravest:
         return told
     by_pk = {host.pk: host for host in members}
-    for group in cluster.redundancy:
-        hosts = [by_pk[pk] for side in group["sides"] for pk in side["hosts"] if pk in by_pk]
+    # those that keep room do so together
+    kept = [(pks, keys, ", ".join(group["name"] for group in cluster.redundancy if key(group) in keys)) for pks, keys in spare.teams(cluster)]
+    for pks, keys, name in [*kept, *((hosts_in(group), {key(group)}, group["name"]) for group in cluster.redundancy if not group.get("room"))]:
+        hosts = [by_pk[pk] for pk in sorted(pks) if pk in by_pk]
         if len(hosts) < 2 or any(host.maintenance for host in hosts):
             continue
-        if short := spare.lacking(hosts):
+        if short := spare.lacking(hosts, groups=keys):
             names = ", ".join(host.name for host in short)
-            told.append(say(gettext_noop("%(group)s: the redundant VMs of these hosts do not all fit on the others if one is lost: %(hosts)s"), group=group["name"], hosts=names))
+            told.append(say(gettext_noop("%(group)s: the redundant VMs of these hosts do not all fit on the others if one is lost: %(hosts)s"), group=name, hosts=names))
     for path, share in shares(cluster).items():
         if share["most"] and share["memory"] > share["most"] or share["most_cpus"] and share["cpus"] > share["most_cpus"]:
             told.append(say(gettext_noop("The VM group %(group)s has more than its share"), group=path))

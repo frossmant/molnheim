@@ -332,7 +332,7 @@ def _others(request, host):
 
 def outlook(vms, running, peers, room, reach, alive=True, first=(), where=None, near=None):
     """Of a host's VMs those to tell of (while it is alive, those that run), each with ran, memory (KiB), why it goes nowhere or goes, the name
-    of the host it fits on, and choices. first: the keys of those that get their room before the others.
+    of the host it fits on, and choices. first: [the keys of those that get their room before all others, then the next ones, ...].
     where(VM): the keys of the hosts it is to start on; choices has the others too, for an administrator.
     near(VM): of those the ones to take first, as failover.Where.of_first gives them. A host that does not answer is not asked: each of its VMs is checked as it starts."""
     from instances.restart_copy import blank, nvram_of, tpm_of
@@ -380,15 +380,18 @@ def outlook(vms, running, peers, room, reach, alive=True, first=(), where=None, 
                     "time": f"{timezone.localtime(backup.created_at):%Y-%m-%d %H:%M}"})
             if vm.ran:
                 sizes.append((vm.pk, vm.memory))
-    apart, ahead = Apart.read(), [row for row in sizes if row[0] in first]
+    apart = Apart.read()
     for vm in rows if near else ():
         if pks := near(vm):
             apart.prefer[vm.pk] = [*apart.prefer.get(vm.pk, []), *pks]
-    plan = place(ahead, room, allowed, apart)
-    left, needs = dict(room), dict(sizes)
-    for vm, pk in plan.items():
-        left[pk] -= needs[vm]
-    plan |= place([row for row in sizes if row not in ahead], left, allowed, apart)
+    left, plan, seen = dict(room), {}, set()
+    for turn in [*first, {vm for vm, _need in sizes}]:
+        now = [row for row in sizes if row[0] in turn and row[0] not in seen]
+        seen |= {vm for vm, _need in now}
+        there, needs = place(now, left, allowed, apart), dict(now)
+        for vm, pk in there.items():
+            left[pk] -= needs[vm]
+        plan |= there
     for vm in rows:
         vm.goes, vm.choices = names.get(plan.get(vm.pk)), [(pk, names[pk], pk == plan.get(vm.pk)) for pk in choices.get(vm.pk, ())]
         if vm.why is None and vm.ran and vm.goes is None:
@@ -420,16 +423,16 @@ def run():
     cluster = min(due)[2]
     members, hosts, instances, _loads, room, _sizes = read_fleet(cluster=cluster, leaving=True)
     whole = len(hosts) == len(members) and not any(host.maintenance for host in members)
-    reach, first = Reach(None), set(focus.restarted(members).values_list("pk", flat=True))
+    reach, first, roomy = Reach(None), set(focus.restarted(members).values_list("pk", flat=True)), focus.roomy(members)
     for host in members:
         if not whole:  # asked again in an hour, and what was found stays
             Compute.objects.filter(pk=host.pk).update(loss={**host.loss, "at": now if any(other.loss.get("stuck") for other in members) else now - ASKED + AGAIN})
             continue
         peers = [other for other in members if other.pk != host.pk and not other.read_only]
         vms = [vm for vm in instances if vm.compute_id == host.pk and not vm.is_template]
-        rows = outlook(vms, {vm.uuid for vm in vms if vm.info and vm.info[0] in (1, 2, 3)}, peers, {pk: left - (own(cluster) if cluster.account["mode"] == "tell" else 0) for pk, left in room.items()}, reach, first=first, where=(there := Where(members)).of, near=there.of_first)
+        rows = outlook(vms, {vm.uuid for vm in vms if vm.info and vm.info[0] in (1, 2, 3)}, peers, {pk: left - (own(cluster) if cluster.account["mode"] == "tell" else 0) for pk, left in room.items()}, reach, first=[roomy, first], where=(there := Where(members, cluster)).of, near=there.of_first)
         rows = [vm for vm in rows if vm.pk in first]
-        Compute.objects.filter(pk=host.pk).update(loss={"at": now, "all": len(rows), "stuck": sorted(vm.name for vm in rows if vm.goes is None)[:200]})
+        Compute.objects.filter(pk=host.pk).update(loss={"at": now, "all": len(rows), "stuck": sorted(vm.name for vm in rows if vm.goes is None)[:200], "short": any(vm.goes is None for vm in rows if vm.pk in roomy)})
 
 
 def sign(host):
@@ -464,8 +467,8 @@ def failure(request, compute_id):
         read_list_rows(vms, [host])
     cluster = Cluster.of(host)
     first = set(focus.restarted([host]).values_list("pk", flat=True))
-    there = Where(focus.members(cluster)) if cluster and host.host_group else None  # in no group, an administrator can start them on any
-    rows = sorted(outlook(vms, running, peers, room, Reach(request), alive, first, there.of if there else None, there.of_first if there else None), key=lambda vm: vm.pk not in first)
+    there = Where(focus.members(cluster), cluster) if cluster and host.host_group else None  # in no group, an administrator can start them on any
+    rows = sorted(outlook(vms, running, peers, room, Reach(request), alive, [focus.roomy([host]), first], there.of if there else None, there.of_first if there else None), key=lambda vm: vm.pk not in first)
     # those that are redundant are to go on; where there are none, any
     only = bool(first)
     for vm in rows:

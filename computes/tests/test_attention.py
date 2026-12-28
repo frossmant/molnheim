@@ -15,7 +15,7 @@ from lxml import html
 
 from computes import views
 from computes.models import Compute
-from instances.models import Instance
+from instances.models import HostAlarm, Instance
 from operations.models import Operation
 from operations.utils import say
 from vmbackups.models import Backup, BackupPolicy, BackupRun, BackupTarget
@@ -210,6 +210,12 @@ class AttentionBoxTests(TestCase):
         self.assertContains(page, reverse("operations:jobs") + "?state=uncertain")
         listed = self.client.get(reverse("vmbackups:index") + "?state=damaged")
         self.assertEqual([b.state for b in listed.context["rows"]], [Backup.READY])
+
+    def test_a_hosts_alarm_is_told_above_the_list_and_at_the_host(self):
+        alarm = HostAlarm.objects.create(compute=self.up, condition="cpu", detail="CPU 97%", observed_at=timezone.now())
+        for change, count in ({}, 2), ({"acknowledged_at": timezone.now()}, 1), ({"resolved_at": timezone.now()}, 0):
+            HostAlarm.objects.filter(pk=alarm.pk).update(**change) if change else None
+            self.assertEqual(self.page().content.decode().count("CPU 97%"), count)
 
 
 class HostAttentionTests(TestCase):

@@ -21,7 +21,7 @@
 </section>
 {% else %}
 {% if not clusters %}<script src="{% static 'js/cluster_checks.js' %}" defer></script>{% endif %}
-<div data-clusters>
+<div data-clusters="list">
 {% regroup hosts by placement as placements %}
 {% for group in placements %}
 <section class="card mb-3">

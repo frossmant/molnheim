@@ -1,5 +1,5 @@
-"""The room that a redundancy group keeps when it is to: whichever host or side of it is lost, its redundant VMs that run there fit on the others. What would
-end that is refused, a VM that is made, its start or its move, and so is the group where it cannot be kept. A redundant VM has its room also while it is off:
+"""The room that a redundancy group keeps when it is to: whichever host or side of it is lost, its redundant VMs that run there fit on the others. Groups on the same
+hosts keep it together: the VMs of all of them fit at once. A group that keeps none has no part in it: its VMs start where something is left. What would end that is refused, a VM that is made, its start or its move, and so is the group where it cannot be kept. A redundant VM has its room also while it is off:
 nothing else may take that. One that is not redundant needs no room elsewhere, but takes its own while it runs. While a host is away or in maintenance the room is in use, and nothing is refused."""
 import time
 from contextlib import contextmanager
@@ -12,7 +12,7 @@ from lxml import etree
 
 from vrtManager import util
 
-from .failover import Where, group_of
+from .failover import Where, everyone, groups_of, hosts_in, key
 from .models import Cluster, Compute
 
 OWN = 1 << 20  # KiB of memory left to a host, unless its cluster says more (own)
@@ -81,21 +81,27 @@ def fit(needs, rooms):
 
 
 class Rules:
-    """What says where the VMs of these hosts may start again: which do not, the hosts chosen for single ones, the redundancy group and the
-    placement rules. hosts: those of one group."""
+    """What says where the VMs of these hosts may start again: which do not, the hosts chosen for single ones, their redundancy group and the
+    placement rules. hosts: those of one cluster; groups: the keys of the redundancy groups whose VMs count, else those that keep room."""
 
-    def __init__(self, hosts, failover=None):
+    def __init__(self, hosts, groups=None):
         from instances.models import Instance
 
+        from . import focus
         from .models import ApartRule
 
-        self.stay, group = resting(hosts), group_of(Cluster.of(hosts[0]), hosts[0].pk) if hosts else None
-        self.everyone = bool(group and group.get("everyone"))  # also a VM that the panel does not know yet
-        self.where, self.keep = Where(hosts, failover), own(Cluster.of(hosts[0])) if hosts else OWN
-        self.own = {uuid: pk for uuid, pk in Instance.objects.filter(compute__in=hosts, failover_host__in=hosts).values_list("uuid", "failover_host")}
-        self.only, self.together = {}, []
-        self.known = known = set(Instance.objects.filter(compute__in=hosts).values_list("uuid", flat=True))
-        self.pks, self.sizes = [host.pk for host in hosts], {}
+        self.cluster = cluster = Cluster.of(hosts[0]) if hosts else None
+        self.groups = {key(group) for group in cluster.redundancy if (group.get("room") if groups is None else key(group) in groups)} if cluster else set()
+        # {host: the group that a VM is in which the panel does not know yet}
+        self.open = {host.pk: key(group) for host in hosts if (group := everyone(groups_of(cluster, host.pk))) and key(group) in self.groups}
+        self.where, self.keep = Where(hosts, cluster), own(cluster) if hosts else OWN
+        self.sides = [side for group, sides in self.where.sides.items() if group in self.groups for side in sides]
+        rows = list(Instance.objects.filter(compute__in=hosts).values_list("pk", "uuid", "failover_host"))
+        said, self.pks = focus.answers(hosts, cluster), [host.pk for host in hosts]
+        self.own = {uuid: host for _pk, uuid, host in rows if host in self.pks}
+        self.home = {uuid: said[pk].group for pk, uuid, _host in rows if pk in said and said[pk].group in self.groups}  # {uuid: its group}, of those that count
+        self.only, self.together, self.sizes = {}, [], {}
+        self.known = known = {uuid for _pk, uuid, _host in rows}  # and what they do: any other is as open says
         for rule in ApartRule.objects.filter(kind__in=(*ApartRule.MUST, ApartRule.TOGETHER), instances__compute__in=hosts).distinct().prefetch_related("instances", "hosts"):
             uuids = {vm.uuid for vm in rule.instances.all()} & known
             if rule.kind == ApartRule.TOGETHER:
@@ -105,27 +111,39 @@ class Rules:
             for uuid in uuids:
                 self.only[uuid] = self.only.get(uuid, allowed) & allowed
 
-    def redundant(self, uuid):
-        return uuid not in self.stay and (uuid in self.known or self.everyone)
+    def put(self, uuids, group):
+        """These VMs, new ones or not, are in the group of that key, or in none that counts."""
+        for uuid in uuids:
+            self.known.add(uuid)
+            self.home.pop(uuid, None)
+            if group and group in self.groups:
+                self.home[uuid] = group
+
+    def group(self, uuid, pk):
+        """The key of the group in which the VM on the host is, if that counts, else None."""
+        return self.home.get(uuid) or (None if uuid in self.known else self.open.get(pk))
+
+    def redundant(self, uuid, pk):
+        return self.group(uuid, pk) is not None
 
     def held(self, guests):
         """The guests with the redundant VMs that are off, as their settings say."""
         from instances.models import Instance, SavedConfig
 
         there = {uuid for part in guests.values() for uuid in part}
-        if away := self.known - self.stay - there - self.sizes.keys():
+        if away := self.home.keys() - there - self.sizes.keys():
             newest = SavedConfig.objects.filter(instance=OuterRef("pk")).values("xml")[:1]
             rows = Instance.objects.filter(compute__in=self.pks, uuid__in=away, is_template=False).annotate(saved=Subquery(newest)).values_list("uuid", "compute", "saved")
             self.sizes |= dict.fromkeys(away) | {uuid: (pk, memory(xml)) for uuid, pk, xml in rows if xml}
         full = {pk: dict(part) for pk, part in guests.items()}
         for uuid, row in self.sizes.items():
-            if row and uuid not in there and uuid not in self.stay and row[0] in full:
+            if row and uuid not in there and uuid in self.home and row[0] in full:
                 full[row[0]][uuid] = row[1]
         return full
 
     def hosts(self, uuid, pk):
         """Those it may start on, of those its rules allow."""
-        near = {self.own[uuid]} if self.own.get(uuid, pk) != pk else self.where.near[pk]
+        near = {self.own[uuid]} if self.own.get(uuid, pk) != pk else self.where.near.get((self.group(uuid, pk), pk), set())
         return near & self.only.get(uuid, near)
 
     def bound(self, uuid, pk, lost=()):
@@ -135,7 +153,7 @@ class Rules:
     def needs(self, pk, guests, lost=()):
         """[(memory, the hosts it may go to)] of a host's VMs; those that belong together are one. One that a rule keeps on this host, or on those lost
         with it, is as one that stays."""
-        rows = {uuid: (need, self.hosts(uuid, pk) - set(lost)) for uuid, need in guests.items() if self.redundant(uuid) and not self.bound(uuid, pk, lost)}
+        rows = {uuid: (need, self.hosts(uuid, pk) - set(lost)) for uuid, need in guests.items() if self.redundant(uuid, pk) and not self.bound(uuid, pk, lost)}
         for team in self.together:
             here = sorted(team & rows.keys())
             for uuid in here[1:]:
@@ -148,38 +166,38 @@ def short(sizes, guests, rules):
     """The hosts whose redundant VMs do not all fit on the others, when one is lost or a whole side, or not even where they are."""
     guests = rules.held(guests)
     left = {pk: size - rules.keep - sum(guests[pk].values()) for pk, size in sizes.items()}
-    found = {pk for pk in sizes if left[pk] < 0 and any(rules.redundant(uuid) for uuid in guests[pk])}
-    for lost in [*((pk,) for pk in sizes), *(side for side in rules.where.sides if set(side) <= sizes.keys())]:
+    found = {pk for pk in sizes if left[pk] < 0 and any(rules.redundant(uuid, pk) for uuid in guests[pk])}
+    for lost in [*((pk,) for pk in sizes), *(side for side in rules.sides if set(side) <= sizes.keys())]:
         if not set(lost) <= found and not fit([need for pk in lost for need in rules.needs(pk, guests[pk], lost)], left):
             found |= set(lost)
     return [pk for pk in sizes if pk in found]
 
 
-def _new(sizes, guests, rules, pk, need, redundant, count=1):
-    """Whether the redundant VMs still all fit when so many new VMs of that memory (KiB) are on the host, redundant ones or not."""
-    names = [f"new-{redundant}-{number}" for number in range(count)]
-    (rules.known if redundant else rules.stay).update(names)
+def _new(sizes, guests, rules, pk, need, group, count=1):
+    """Whether the redundant VMs still all fit when so many new VMs of that memory (KiB) are on the host, in the group of that key or in none."""
+    names = [f"new-{group}-{number}" for number in range(count)]
+    rules.put(names, group)
     return not short(sizes, {**guests, pk: {**guests[pk], **dict.fromkeys(names, need)}}, rules)
 
 
-def largest(found, rules, pk, redundant):
-    """The KiB that one new VM on the host may take at most, whole MiB."""
+def largest(found, rules, pk, group=None):
+    """The KiB that one new VM on the host, in the group of that key or in none, may take at most, whole MiB."""
     sizes, guests = found
     low, high = 0, max(0, sizes[pk] - rules.keep - sum(guests[pk].values())) >> 10
     while low < high:
         half = (low + high + 1) // 2
-        low, high = (half, high) if _new(sizes, guests, rules, pk, half << 10, redundant) else (low, half - 1)
+        low, high = (half, high) if _new(sizes, guests, rules, pk, half << 10, group) else (low, half - 1)
     return low << 10
 
 
-def more(found, rules, pks, need, most=99):
-    """How many more redundant VMs of that memory (KiB) the hosts pks take, each put where the most is left."""
+def more(found, rules, pks, need, group, most=99):
+    """How many more VMs of that memory (KiB) in the group the hosts pks take, each put where the most is left."""
     sizes, guests = found[0], {pk: dict(part) for pk, part in found[1].items()}
     for count in range(most):
         full = rules.held(guests)
         for pk in sorted(pks, key=lambda pk: sum(full[pk].values()) - sizes[pk]):
-            if _new(sizes, guests, rules, pk, need, True):
-                rules.known.add(name := f"more-{count}")
+            if _new(sizes, guests, rules, pk, need, group):
+                rules.put([name := f"more-{count}"], group)
                 guests[pk][name] = need
                 break
         else:
@@ -187,20 +205,33 @@ def more(found, rules, pks, need, most=99):
     return most
 
 
-def lacking(hosts, found=None):
-    """Those of a group's hosts whose VMs do not all fit on the others; None when one does not answer. found: what read gave."""
+def lacking(hosts, found=None, groups=None):
+    """Those of the hosts whose VMs do not all fit on the others; None when one does not answer. found: what read gave; groups: as Rules has them."""
     found = found or read(hosts)
     if found is None:
         return None
     pks = [host.pk for host in hosts]
-    short_of = short(*({pk: part[pk] for pk in pks} for part in found), Rules(hosts))
+    short_of = short(*({pk: part[pk] for pk in pks} for part in found), Rules(hosts, groups))
     return [host for host in hosts if host.pk in short_of]
 
 
+def teams(cluster, also=()):
+    """[(hosts, the keys of the groups)]: the groups that keep room, and those of the keys also, with the hosts that they have between them. What one keeps on a host
+    is no room for another."""
+    found = []
+    for group in cluster.redundancy if cluster else ():
+        if group.get("room") or key(group) in also:
+            pks, keys = set(hosts_in(group)), {key(group)}
+            for team in [team for team in found if team[0] & pks]:
+                found.remove(team)
+                pks, keys = pks | team[0], keys | team[1]
+            found.append((pks, keys))
+    return found
+
+
 def rooms(cluster, hosts):
-    """[the hosts, of these, of each redundancy group that keeps room]"""
-    groups = [{pk for side in group["sides"] for pk in side["hosts"]} for group in cluster.redundancy if group.get("room")]
-    return [mine for pks in groups if (mine := [host for host in hosts if host.pk in pks])]
+    """[the hosts, of these, on which room is kept together]"""
+    return [mine for pks, _keys in teams(cluster) if (mine := [host for host in hosts if host.pk in pks])]
 
 
 def tight(cluster, hosts, found=None):
@@ -210,11 +241,11 @@ def tight(cluster, hosts, found=None):
 
 
 def kept(host):
-    """The hosts of its redundancy group when that has room to keep now, else none."""
-    group = group_of(Cluster.of(host), host.pk)
-    if not group or not group.get("room"):
+    """The hosts that keep room together with it now, or none: it is in no redundancy group that does, or one of them is away and the room in use."""
+    pks = next((pks for pks, _keys in teams(Cluster.of(host)) if host.pk in pks), None)
+    if not pks:
         return []
-    hosts = list(Compute.objects.filter(pk__in=[pk for side in group["sides"] for pk in side["hosts"]]).order_by("name"))
+    hosts = list(Compute.objects.filter(pk__in=pks).order_by("name"))
     return [] if len(hosts) < 2 or any(other.maintenance or other.read_only or other.off_since for other in hosts) else hosts
 
 
@@ -240,9 +271,9 @@ def promised(guests, reserved, uuid, now):
 
 @transaction.atomic
 def refuse(host, uuid, need, redundant=None, cpus=0, leaving=False):
-    """redundant: whether the VM is to be so; None: as the panel has it, or as the group does with a new one. Refuses the VM on the host with that memory (KiB) when a host's VMs would then not fit on the others. One at a time in a cluster: what is let
+    """redundant: whether the VM is to be so: "yes" or the key of its group, "no"; None: as the panel has it, or as the group does with a new one. Refuses the VM on the host with that memory (KiB) when a host's VMs would then not fit on the others. One at a time in a cluster: what is let
     through counts for the next, though it does not run yet."""
-    from . import pool
+    from . import focus, pool
 
     pool.refuse(host, uuid, need, cpus, leaving)
     if not kept(host):
@@ -256,11 +287,14 @@ def refuse(host, uuid, need, redundant=None, cpus=0, leaving=False):
     now = time.time()
     held = promised(guests, cluster.reserved, uuid, now)
     rules = Rules(hosts)
-    if redundant is not None:
-        (rules.known if redundant else rules.stay).add(uuid)
+    if redundant not in (None, ""):
+        rules.put([uuid], focus.picked(cluster, host.pk, redundant))
     for vm in pool.coming():  # asked for a moment ago, and not there yet
-        if vm["compute"] in guests and vm["uuid"] not in rules.known and (vm["redundant"] == "yes" or rules.everyone and vm["redundant"] != "no"):
-            rules.known.add(vm["uuid"])
+        if vm["compute"] not in guests or vm["uuid"] in rules.known:
+            continue
+        if vm["redundant"]:
+            rules.put([vm["uuid"]], focus.picked(cluster, vm["compute"], vm["redundant"]))
+        if rules.redundant(vm["uuid"], vm["compute"]):
             guests[vm["compute"]].setdefault(vm["uuid"], vm["size"][0])
     comes_from = next((pk for pk, there in guests.items() if uuid in there and pk != host.pk), None)
     kept_before = comes_from is None or not short(sizes, guests, rules)
@@ -276,6 +310,23 @@ def refuse(host, uuid, need, redundant=None, cpus=0, leaving=False):
     if uuid:
         held[uuid] = {"host": host.pk, "need": need, "until": now + PROMISED}
         Cluster.objects.filter(pk=cluster.pk).update(reserved=held)
+
+
+def takes(host, uuid, need):
+    """Whether the VM may start on the host after a crash: one in a group that keeps room always, another only where that takes nothing of what is kept."""
+    hosts = kept(host)
+    found = read(hosts) if hosts else None
+    if found is None:
+        return True
+    rules = Rules(hosts)
+    if uuid in rules.home:
+        return True
+    guests = {pk: {other: size for other, size in part.items() if other != uuid} for pk, part in found[1].items()}
+    if short(found[0], guests, rules):
+        return True
+    guests[host.pk][uuid] = need
+    rules.put([uuid], None)
+    return not short(found[0], guests, rules)
 
 
 def strict(host):
@@ -339,7 +390,7 @@ def keeping(*clusters):
     """What is changed inside, a rule, a tag or a VM group, must not make more VMs redundant than the groups that keep room have it for: else all of it is undone
     and OperationError tells why. Only the clusters that have such rules are looked at."""
     before, teams = [], [hosts for cluster in set(clusters) - {None} for hosts in rooms(cluster, list(Compute.objects.filter(
-        pk__in=[pk for group in cluster.redundancy for side in group["sides"] for pk in side["hosts"]]).order_by("name")))]
+        pk__in=set().union(*map(hosts_in, cluster.redundancy))).order_by("name")))]
     for hosts in teams:
         if len(hosts) == len(kept(hosts[0])) and (found := read(hosts)) and not short(*found, Rules(hosts)):
             before.append((hosts, found))

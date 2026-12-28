@@ -675,7 +675,7 @@ class CloneInstance(Kind):
         with instance.proxy.cached_reads():
             data, quota = clone_data(user, instance, params["fields"])
             memory, vcpus = data.get("memory") or instance.proxy.get_memory(config=True), data.get("vcpu") or instance.proxy.get_vcpu(config=True)
-            spare.refuse_new(instance.compute, memory, REDUNDANT.get(params["fields"].get("redundant")) if user.is_superuser else None, vcpus, group=params["fields"].get("vm_group", ""))
+            spare.refuse_new(instance.compute, memory, params["fields"].get("redundant") if user.is_superuser else None, vcpus, group=params["fields"].get("vm_group", ""))
             asked = {}
             for disk in instance.config_disks:
                 if data.get(f"disk-{disk['dev']}"):
@@ -703,7 +703,7 @@ class CloneInstance(Kind):
             raise util.OperationError(_("A VM named '%(clone_name)s' already exists"), clone_name=op.intent["name"])
         if takes := op.intent.get("takes"):
             with resource_pool.of_job(op):
-                spare.refuse_new(instance.compute, takes[0] >> 10, REDUNDANT.get(op.params["fields"].get("redundant")) if op.user.is_superuser else None, takes[1], group=op.params["fields"].get("vm_group", ""))
+                spare.refuse_new(instance.compute, takes[0] >> 10, op.params["fields"].get("redundant") if op.user.is_superuser else None, takes[1], group=op.params["fields"].get("vm_group", ""))
                 resource_pool.refuse_disks(instance.compute, {pool: sum(disks.values()) for pool, disks in op.intent.get("disks", {}).items()})
         _check_clone_state(instance.proxy, op.intent["clone"])
 
@@ -1055,9 +1055,6 @@ def _disk_io(params):
     return io_mode
 
 
-REDUNDANT = {"yes": True, "no": False}  # the answer of a form that makes a VM
-
-
 def _new_disks(params):
     """{storage pool: {name of the disk, without its suffix: bytes}} of the disks that a new VM gets: empty ones, or those of an export."""
     if params.get("source_sizes"):  # those that an export is converted to
@@ -1071,7 +1068,7 @@ def refuse_place(compute, params):
     """Refuses a new VM on a host whose redundancy group has no room for it, or that the rule it joins does not let it run on."""
     from computes.models import ApartRule
 
-    spare.refuse_new(compute, params.get("max_memory") or params["memory"], REDUNDANT.get(params.get("redundant")), params.get("vcpu") or 0, group=params.get("vm_group") or "")
+    spare.refuse_new(compute, params.get("max_memory") or params["memory"], params.get("redundant"), params.get("vcpu") or 0, group=params.get("vm_group") or "")
     if params.get("hdd_size"):
         resource_pool.refuse_disks(compute, {pool: sum(disks.values()) for pool, disks in _new_disks(params).items()})
     rule = ApartRule.objects.filter(pk=params["apart"]).first() if params.get("apart") else None
@@ -1937,6 +1934,8 @@ class _Power(Kind):
     def plan(self, user, params):
         return _vm_plan(params)
 
+    asks = gettext_noop("Waiting for the host to do it")  # the step that is the host's own
+
     def precheck(self, op, ctx):
         if _powerable(op.user, op.params["instance"]).compute_id != op.intent["compute"]:
             raise util.OperationError(MOVED)
@@ -1954,8 +1953,10 @@ class _Power(Kind):
 
     def run(self, op, ctx):
         instance = _instance(op.params["instance"])
+        ctx.set_phase(gettext_noop("Checking the VM and its host"))
         self.check(instance)
         ctx.record_intent(powering=True)  # libvirt is asked from here: recovery reads what it did
+        ctx.set_phase(self.asks)
         slots = self.power(instance.proxy)
         if slots is not None:  # a start's
             instance.runs_as_saved()
@@ -1982,6 +1983,7 @@ class StartVM(_Power):
     name = "instance.start"
     label = gettext_noop("Start")
     action = "power on"
+    asks = gettext_noop("The host starts the VM")
     counted = True  # refused where high availability would lose its room; not a VM that ran a moment ago
 
     def plan(self, user, params):

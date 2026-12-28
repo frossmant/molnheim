@@ -132,9 +132,9 @@
                 <span class="text-body-secondary">{{ op.started_at|when:"s" }}</span>
             </li>
         {% endif %}
-        {% for stamp, phase in phases %}
+        {% for stamp, phase, end, long in phases %}
         <li class="list-group-item d-flex flex-wrap justify-content-between gap-2 small">
-            <span><i class="bi bi-clock" aria-hidden="true"></i> {{ phase }}</span>
+            <span><i class="bi bi-clock" aria-hidden="true"></i> {{ phase }}{% if end %} &middot; <span{% if long %} class="fw-semibold"{% endif %}>{{ stamp|duration:end }}</span>{% endif %}{% if forloop.last and slow_host %}<br><a href="{% url 'compute_diagnostics' slow_host.pk %}#speed" data-own-panel="{% trans 'Diagnostics' %}">{% blocktrans with name=slow_host.name %}Find out why {{ name }} takes so long{% endblocktrans %}</a>{% endif %}</span>
             <time class="text-body-secondary">{{ stamp|when:"s" }}</time>
         </li>
         {% endfor %}

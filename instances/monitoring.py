@@ -16,7 +16,7 @@ from django.utils import timezone
 from libvirt import VIR_CONNECT_LIST_STORAGE_POOLS_ACTIVE, libvirtError
 
 from appsettings.models import AppSettings
-from computes import diagnostics, hardware, hostpower, lost, writeback
+from computes import diagnostics, hardware, hostpower, lost, speed, writeback
 from computes.models import Compute
 from operations.alerts import alert
 from operations.events import WARNING
@@ -30,6 +30,7 @@ from .models import HostAlarm, HostSample, Instance, MonitorEvent, SavedConfig
 
 METRICS = ("cpu", "memory", "storage")
 _pending = {}
+_lookups = {}  # {host: the ms its last name lookup took}, until a reading has it
 _late = set()  # hosts that answered, but not yet to everything asked
 logger = logging.getLogger(__name__)
 
@@ -55,7 +56,7 @@ def event(subject, detail, warning=False, notify="", resolved=False, compute=Non
 
 def event_of(condition):
     """The event of a host's alarm."""
-    return "host.offline" if condition == "offline" else "host.usage" if condition in METRICS else "host.hardware"
+    return "host.offline" if condition == "offline" else "host.usage" if condition in METRICS else "host.slow" if condition.startswith("slow:") else "host.hardware"
 
 
 def level_of(condition):
@@ -86,6 +87,10 @@ def read(host, busy=(), found=None):
         values.update(ram=ram, cores=cores)
     except (libvirtError, AttributeError, TypeError, ValueError, IndexError):
         logger.debug("Size unavailable for host %s", host.pk)
+    try:
+        values["answer_ms"] = speed.answer(proxy.wvm)
+    except (libvirtError, AttributeError, TypeError):
+        logger.debug("Answer time unavailable for host %s", host.pk)
     for key, getter in (("memory", lambda: proxy.get_memory_usage()["percent"]),
                         ("cpu", lambda: proxy.get_cpu_usage()["usage"]), ("storage", lambda: storage(proxy))):
         try:
@@ -132,7 +137,8 @@ def update_alarms(host, sample, conditions, observed):
 
 @transaction.atomic
 def record(host, values, sensors=None):
-    first_sample = not HostSample.objects.filter(compute=host).exists()
+    before = HostSample.objects.filter(compute=host).order_by("-at", "-pk").first()
+    first_sample = before is None
     online = values is not None
     values = values or {}
     limits = thresholds()
@@ -149,10 +155,11 @@ def record(host, values, sensors=None):
         diagnostics.record_success(host)
         if first_sample:
             event(host.name, "Connected")
-    observed = {"offline", *values}
+    observed = {"offline", *values, *(f"slow:{name}" for name in ("answer", "lookup") if values.get(f"{name}_ms") is not None)}
     conditions = {} if online or host.off_since else {"offline": "Host unreachable"}  # switched off from the panel, it is no fault
     if online:
         hostpower.forget_late(host, sample.at)
+        conditions |= speed.found(host, values, before)
     for key in warnings:
         if key in limits:
             conditions[key] = f"{key.upper()} at {values[key]}% (threshold {limits[key]}%)"
@@ -299,6 +306,8 @@ def sample():
                 usage.note_pools(host)
                 lost.note(host)
                 order.note(host)
+                with suppress(libvirtError):  # last: a host whose DNS is broken takes many seconds, maybe until after this pass
+                    _lookups[host.pk] = speed.lookup(host.proxy.wvm)
         except Exception as error:
             logger.warning("Host %s monitoring failed (%s)", host.pk, type(error).__name__)
         finally:
@@ -325,6 +334,8 @@ def sample():
         if host.pk in current:
             # copied: its thread may still add to it
             values = dict(answers[host.pk]) if host.pk in answers else None
+            if values is not None and host.pk in _lookups:
+                values["lookup_ms"] = _lookups.pop(host.pk)
             if values is not None and _pending[host.pk].is_alive():
                 _late.add(host.pk)
             elif values is None and host.pk in _late:

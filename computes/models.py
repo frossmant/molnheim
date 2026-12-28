@@ -84,7 +84,7 @@ class Cluster(Model):
     POLICIES = (("balanced", _("Balanced")), ("memory", _("Most free memory")),
                 ("cpu", _("Most free CPUs")), ("manual", _("Manual")))
     automation = JSONField(default=dict, editable=False)
-    # [{name, mode, same: whether a host's VMs may go to its own side too, both, everyone, room,
+    # a host may be in several, a VM in one at most: [{id, name, mode, same: whether a host's VMs may go to its own side too, both, everyone, room,
     # behaviour: {field of computes.failover.BEHAVIOUR: value}, sides: [{hosts: [key]}, …]}] (computes.redundancy)
     redundancy = JSONField(default=list, editable=False)
     failover = JSONField(default=dict, editable=False)  # {group of hosts: [the groups its VMs start again in]}; one without an entry: any host (computes.failover)
@@ -164,7 +164,7 @@ class ApartRule(Model):
     groups = JSONField(default=list, editable=False)  # also of these
 
     def names(self, host):
-        return bool(host.host_group) and host.host_group in self.groups or any(host.pk == other.pk for other in self.hosts.all())
+        return not set(self.groups).isdisjoint(host.host_groups) or any(host.pk == other.pk for other in self.hosts.all())
 
     def allows(self, host):
         return self.kind not in self.MUST or self.names(host) == (self.kind == self.ONLY)
@@ -183,6 +183,7 @@ class RestartRule(Model):
     tag = ForeignKey("computes.Tag", null=True, blank=True, on_delete=CASCADE, related_name="+")
     vm_groups = JSONField(default=list, blank=True)  # [[cluster's key, path]], without a tag
     restart = BooleanField(null=True)  # as Instance.remote_restart; None: as the redundancy group
+    group = CharField(max_length=12, blank=True, default="", editable=False)  # the id of the group they are in, on its hosts; empty: that of their host
     pinned = BooleanField(default=False)  # as Instance.pinned
     on_crash = CharField(max_length=5, blank=True, default="")
     place = PositiveIntegerField(default=0, editable=False)  # the first rule for a VM decides
@@ -297,6 +298,7 @@ class Compute(Model):
     bmc_seen = JSONField(default=dict, editable=False)  # {at, address, error: why it did not answer, a message, or []} (computes.bmc.look)
     # its side of a redundancy group, as computes.redundancy names it
     host_group = CharField(max_length=100, blank=True, default="", editable=False)
+    host_groups = JSONField(default=list, editable=False)  # all its sides: it may be in several groups; host_group is the first, of those with sides if there is one
     # what the panel does since the host was lost: {since, off: when its power was off, tries: {uuid: [[at, target]]}, message} (computes.rescue)
     rescue = JSONField(default=dict, editable=False)
     # the VMs that fitted on no other host when that was last asked, and those an administrator accepted (computes.lost)

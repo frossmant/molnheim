@@ -1,5 +1,6 @@
 # Modified for Molnheim.
 from collections import Counter
+from datetime import timedelta
 from urllib.parse import urlencode
 
 from django.contrib import messages
@@ -28,6 +29,8 @@ from . import jobs as jobs_module
 from .api.serializers import OperationSerializer
 from .models import Operation, last_seen, worker_gone
 from .utils import may_see, said, words
+
+SLOW_STEP = timedelta(seconds=3)  # of a job, that is told apart
 
 
 def _get(user, pk):
@@ -287,6 +290,11 @@ def job(request, pk):
     phases = [(datetime.fromisoformat(stamp), _("Checking backup status") if
                op.kind == "backup.create" and text == jobs_module.WAITING_FOR_RECOVERY else _(text))
               for stamp, text in op.phase_log]
+    # each step with when it ended: the next one's begin, or the job's end
+    ends = [stamp for stamp, _text in phases[1:]] + [op.finished_at]
+    phases = [(stamp, text, end, end is not None and end - stamp >= SLOW_STEP) for (stamp, text), end in zip(phases, ends)]
+    slow_host = Compute.objects.filter(pk=op.intent["compute"]).first() if op.kind == "instance.start" and request.user.is_superuser and op.intent.get("compute") \
+        and phases and phases[-1][3] else None
     return render(request, "operations/job.html",
                   {"job": OperationSerializer(op, context={"request": request}).data, "op": op,
                    "progress_bytes": kind is not None and kind.progress_bytes,
@@ -294,7 +302,7 @@ def job(request, pk):
                    "waits_for": blocker if blocker is not None and may_see(blocker, request.user) else None,
                    "waits": blocker is not None,
                    "route": migration_route(op) if op.kind == "instance.migrate" and request.user.is_superuser else None,
-                   "phases": phases, "parent": parent, "children": children, "retry": can_retry(request.user, op),
+                   "phases": phases, "slow_host": slow_host, "parent": parent, "children": children, "retry": can_retry(request.user, op),
                    "follow": op.state in Operation.ACTIVE or any(c.state in Operation.ACTIVE for c in children)})
 
 

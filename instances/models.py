@@ -782,6 +782,8 @@ class HostSample(models.Model):
     warnings = models.JSONField(default=list)
     hardware = models.JSONField(default=dict)
     temperature = models.FloatField(null=True)
+    answer_ms = models.FloatField(null=True)  # how long a small question to its libvirt takes (computes.speed)
+    lookup_ms = models.FloatField(null=True)  # and how long it takes itself to look up its own name
 
     class Meta:
         indexes = [

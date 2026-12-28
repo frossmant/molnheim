@@ -199,6 +199,8 @@ def fleet(now):
     keys = dict(Compute.objects.values_list("name", "pk"))
     for name, mode, sides in (("Production", "spread", (("ber-prod-01",), ("ber-prod-02",), ("osl-dr-01", "osl-dr-02"))), ("Staging", "pool", (("ber-stag-01", "ber-stag-02", "ber-stag-03"),))):
         group = [{"name": "Main", "mode": mode, "same": False, "both": False, "everyone": mode == "pool", "room": False, "sides": [{"hosts": [keys[host] for host in side]} for side in sides]}]
+        if name == "Production":  # the same two hosts once more, for the VMs that must always find room
+            group.insert(0, {**group[0], "name": "Critical", "room": True, "sides": group[0]["sides"][:2], "behaviour": {"on_crash": "away", "on_hang": "restart", "lost_after": 5, "failback": True, "crash_others": False}})
         Cluster.objects.filter(name=name).update(redundancy=group, failover=redundancy.derive(group)[1])
     redundancy.tidy()
     production = Cluster.objects.get(name="Production")
@@ -206,7 +208,8 @@ def fleet(now):
         "at": now.timestamp(), "wrong": [], "storage": [{"name": "vm-disks", "where": "nas.example.com:/export/vm", "capacity": 8000 * GIB, "used": 4200 * GIB, "promised": 7100 * GIB}]})
     vms = Instance.objects.filter(compute__cluster="Production")
     vms.filter(name__in=("mail-01", "db-02", "files-02")).update(vm_group="Finance")
-    vms.exclude(name__in=("build-01", "cache-02")).update(remote_restart=True, redundancy_group=Cluster.objects.get(pk=production.pk).redundancy[0].get("id", ""))
+    vms.exclude(name__in=("build-01", "cache-02")).update(remote_restart=True, redundancy_group=Cluster.objects.get(pk=production.pk).redundancy[1]["id"])
+    vms.filter(name__startswith="db-").update(redundancy_group=Cluster.objects.get(pk=production.pk).redundancy[0]["id"])
     for vm in vms.filter(remote_restart=True):
         wrong = [{"text": "On %(host)s the disk %(path)s is not on storage that hosts share: it may be another file", "values": {"host": "ber-prod-02", "path": "/srv/local/files-01.qcow2"}}]
         Instance.objects.filter(pk=vm.pk).update(elsewhere={"at": now.timestamp(), "files": {}, "hosts": {str(keys["ber-prod-02"]): wrong if vm.name == "files-01" else []}})

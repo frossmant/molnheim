@@ -102,7 +102,7 @@ def look(cluster):
     Instance.objects.filter(compute__in=hosts).exclude(pk__in=[vm.pk for vm in vms]).exclude(elsewhere={}).update(elsewhere={})
     if len(hosts) < 2 or not vms:
         return
-    where, answers = Where(hosts, cluster.failover), {vm.pk: {} for vm in vms}
+    where, answers = Where(hosts, cluster), {vm.pk: {} for vm in vms}
     was = {vm.pk: ready(vm) for vm in vms}
     for host in hosts:
         numbered(host, [vm for vm in vms if vm.compute_id == host.pk])

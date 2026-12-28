@@ -28,7 +28,7 @@ from operations.utils import said, say
 from vrtManager.connection import CONN_SSH
 from vrtManager.util import OperationError
 
-from . import bmc, elsewhere, failover, focus, frozen, lost, redundancy
+from . import bmc, elsewhere, failover, focus, frozen, lost, redundancy, spare
 from .models import Cluster, Compute, Loss
 from .remote import ssh, words
 
@@ -138,7 +138,7 @@ def cut(host):
 def _placed(host, vms, tries, first):
     """{VM: host} and the names of those that go nowhere. first: those that get their room before the others."""
     peers, room = lost._others(None, host)
-    where = failover.Where([*peers, host], (Cluster.of(host) or Cluster()).failover)
+    where = failover.Where([*peers, host], Cluster.of(host))
     fits = {}  # {host: the VMs whose disks and networks it has}, asked now
     for peer in peers:
         there = [vm for vm in vms if peer.pk in where.of(vm)]
@@ -146,7 +146,7 @@ def _placed(host, vms, tries, first):
             fits[peer.pk] = {pk for pk, why in elsewhere.ask(there, peer).items() if not why} if there else set()
         except libvirtError as error:
             logger.warning("%s could not be asked for disks: %s", peer.name, error)
-    rows = lost.outlook(vms, {vm.uuid for vm in vms}, peers, room, None, alive=False, first={vm.pk for vm in first},
+    rows = lost.outlook(vms, {vm.uuid for vm in vms}, peers, room, None, alive=False, first=[(roomy := focus.roomy([host])) & {vm.pk for vm in first}, roomy, {vm.pk for vm in first}],
                         where=lambda vm: {pk for pk in where.of(vm) if vm.pk in fits.get(pk, ())}, near=where.of_first)
     goes, nowhere = {}, []
     for vm in rows:
@@ -224,8 +224,7 @@ def start(host, vms, now, user):
 def _of_others(cluster, host, other, others, gone):
     """Whether another host that does not answer is no matter of this one's: it is in no redundancy group, or another, and the hosts of this one that answer
     the panel reach each other, so that the network between them is fine."""
-    group = failover.group_of(cluster, host.pk)
-    own = {pk for side in group["sides"] for pk in side["hosts"]} if group else set()
+    own = set().union(*map(failover.hosts_in, failover.groups_of(cluster, host.pk)))
     if not own or other.pk in own:
         return False
     here = [peer for peer in others if peer.pk in own and peer.pk not in gone and peer.status is True]
@@ -273,13 +272,13 @@ def back(cluster, host, now):
     if failover.behaviour(cluster, host.pk).failback and host.rescue.get("off") and host.maintenance:
         if now.timestamp() - host.rescue["back"] < STEADY.total_seconds():
             return
-        _move_back(host)
+        _move_back(cluster, host)
     Loss.objects.filter(compute=host, ended=None).update(ended=now)
     Compute.objects.filter(pk=host.pk).update(rescue={})
 
 
-def _move_back(host):
-    """Removes the old copies, ends the maintenance and brings the VMs home. What stands against it is left to an administrator."""
+def _move_back(cluster, host):
+    """Removes the old copies, ends the maintenance and brings the VMs home that are in a group that wants it. What stands against it is left to an administrator."""
     from instances.models import LostStart
 
     from .jobs import brought_away, parallel_limit
@@ -297,7 +296,9 @@ def _move_back(host):
         message = say(gettext_noop("It answers again, but its old copies of VMs could not be removed. Remove them, then end its maintenance."))
         _step(host, message)
         return alert(say(gettext_noop("%(host)s is lost"), host=host.name), message, event="host.rescue", compute=host, path=reverse("host_failure", args=[host.pk]))
-    moves = brought_away(host)
+    wait = {failover.key(group) for group in failover.groups_of(cluster, host.pk) if not failover.does(cluster, group).failback}
+    stay = {pk for pk, answer in focus.answers(focus.members(cluster), cluster).items() if answer.group in wait}
+    moves = [move for move in brought_away(host) if move[0] not in stay]
     try:
         with transaction.atomic():  # out of maintenance, or no VM comes to it: both or neither
             Compute.objects.filter(pk=host.pk).update(maintenance_since=None)
@@ -363,11 +364,11 @@ def _target(vm):
     from .reach import Reach
 
     peers, room = lost._others(None, vm.compute)
-    where = failover.Where([*peers, vm.compute], (Cluster.of(vm.compute) or Cluster()).failover)
+    where = failover.Where([*peers, vm.compute], Cluster.of(vm.compute))
     peers = [peer for peer in peers if peer.pk in where.of(vm)]
     near = where.of_first(vm)
     reach, apart = Reach(None), Apart.read()
-    fits = [peer.pk for peer in peers if room[peer.pk] >= vm.info[1] and reach.refusal(vm, peer) is None] if vm.info else []
+    fits = [peer.pk for peer in peers if room[peer.pk] >= vm.info[1] and reach.refusal(vm, peer) is None and spare.takes(peer, vm.uuid, vm.info[1])] if vm.info else []
     return min(fits, key=lambda pk: (apart.clashes(vm.pk, pk), sum(pk not in pks for pks in near), -room[pk], pk), default=None)
 
 

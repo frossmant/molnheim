@@ -13,9 +13,9 @@
         let found = null;
         function draw() {
             if (!found?.here) return;
-            const need = memory.valueAsNumber * (unit ? units[unit.value] : 1024) || 0, inside = choice?.value === 'yes';
-            const most = row => inside && row.group ? row.yes : row.no, here = found.here, over = need > most(here);
-            const values = {most: size(most(here)), kept: size(here.kept), group: here.group};
+            const need = memory.valueAsNumber * (unit ? units[unit.value] : 1024) || 0, chosen = choice?.value, inside = Boolean(chosen) && chosen in found.here.inside;
+            const most = row => chosen in row.inside ? row.inside[chosen] : row.no, here = found.here, over = need > most(here);
+            const values = {most: size(most(here)), kept: size(here.kept), group: inside && here.group.includes(', ') ? choice.selectedOptions[0].text : here.group};
             let text = here.group ? (most(here) < 1024 ? 'none' : over ? inside ? 'overInside' : 'over' : inside ? 'inside' : 'kept') : over ? 'full' : 'free';
             if (text === 'kept' && here.kept < 1024) text = 'free';
             if (over && most(here) >= here.kept + here.no - 1024) text = 'full';  // all there is, not what the group leaves
